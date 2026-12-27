@@ -155,7 +155,7 @@ class PowerNameTests(unittest.TestCase):
     def test_effect(self):
         # (the Red Slaad's: paralysed for 2d4 rounds unless saved against; its dice are the time)
         gd = self.gd(SpellDamage(2, 0, 0, 1, 0, 4), 0, effect=34)
-        self.assertEqual(gd.spell_name(182), "Paralysing attack")
+        self.assertEqual(gd.spell_name(182), "Paralyzing attack")
         self.assertEqual(self.gd(None, 0, effect=13).spell_name(184), "Disease attack")
         self.assertEqual(self.gd(None, 0, effect=17).spell_name(184), "Fear attack")
 

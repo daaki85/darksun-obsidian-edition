@@ -1911,7 +1911,7 @@ class PowerNameTests(unittest.TestCase):
                 mock.patch.object(ravlog.RavGameData, "power_effect", lambda self, s: effects.get(s, 0)), \
                 mock.patch.object(ravlog.RavGameData, "_power_dice", lambda self, s: ""):
             self.assertEqual([gd.spell_name(n) for n in (305, 294, 272, 307, 275, 283)],
-                             ["Paralysing attack", "Fear attack", "Entangling attack", "special attack",
+                             ["Paralyzing attack", "Fear attack", "Entangling attack", "special attack",
                               "Corroding touch", "Corroding touch"])
 
     def test_turn_undead_is_the_sequels_spell(self):
@@ -2318,7 +2318,7 @@ class StartGearTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("DSUN_WOTR"), "DSUN_WOTR: the player's Wake of the Ravager folder")
     def test_from_the_game(self):
         import glob
-        from dsloader import dataitems, gff, ravlog
+        from dsloader import dataitems, gff, itemprices, ravlog
         path = next(f for f in glob.glob(os.path.join(os.environ["DSUN_WOTR"], "*")) if f.lower().endswith("objex.gff"))
         objects = gff.read_gff(open(path, "rb").read())
         records = set()
@@ -2328,7 +2328,10 @@ class StartGearTests(unittest.TestCase):
                     recs, _ = dataitems.records(chunk)
                 except Exception:
                     continue
-                records.update(r.data[:0x17] for r in recs[:1])
+                for r in recs[:1]:  # (at its price as the Loader's copy has it)
+                    data = r.data[:0x17]
+                    price = itemprices.sequel_price(data) if len(data) == 0x17 else None
+                    records.add(data if price is None else itemprices.repriced(data, price))
         ours = [r for c in ravlog.RAV_PLAIN.values() for _, r in c] + [r for _, r in ravlog.RAV_LEATHER] + [ravlog.RAV_CLOAK]
         for rec in ours:
             self.assertIn(rec, records, rec.hex())

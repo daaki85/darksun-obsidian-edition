@@ -88,7 +88,7 @@ class SaleTests(unittest.TestCase):
         """Twice a merchant's price, and never under the flask's 40."""
         price = lambda name: [w.price for w in k.weapons(name)]
         self.assertEqual(price("long sword"), [90, 150])
-        self.assertEqual(price("two-handed sword"), [200, 300])
+        self.assertEqual(price("two-handed sword"), [300, 500])
         self.assertEqual(price("dagger"), [40, 40, 40])
         self.assertEqual(price("lotulis"), [40, 60])
 

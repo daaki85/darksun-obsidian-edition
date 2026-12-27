@@ -222,13 +222,13 @@ DEARER = 29  # a fifth more, left as it is: Draj's cloak seller to a party that 
 
 def reprice(gd: GameData) -> int:
     """Plain cloaks, boots and belts anywhere in the region (carried, in a container, on the
-    ground, in a shop) priced GEAR_VALUE. How many were changed."""
-    from . import ring
+    ground, in a shop) priced GEAR_VALUE, but Koeatl's Cloak, 100 in the game. How many were changed."""
+    from . import itemprices, ring
     it = ring.Items(gd)
     done = set()
     for thing in range(ring.THING_COUNT):
         for index, rec in it.chain(thing):
-            if index in done or len(rec) < game.ITEM_SIZE \
+            if index in done or len(rec) < game.ITEM_SIZE or itemprices.is_koeatls_cloak(rec) \
                     or struct.unpack_from("<H", rec, game.ITEM_TYPE)[0] >= game.GAME_TYPES + 8:
                 continue  # (past the game's types and the Loader's: no type record)
             value, = struct.unpack_from("<H", rec, ITEM_VALUE)

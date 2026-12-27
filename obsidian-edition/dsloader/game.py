@@ -426,7 +426,7 @@ ITEM_ATTACKS = {ACID: "acid", TOUCH_ARMOUR: "corroding touch", TOUCH_WEAPON: "co
 POISON_POWERS = {176: "Poison (10 damage)", 177: "Poison (30 damage)"}
 POISON_DAMAGE = {176: 10, 177: 30}  # (theirs: no dice)
 # a monster's power the game has no name for, named by the effect its record puts on (+19h)
-POWER_EFFECT_NAMES = {34: "Paralysing attack", 13: "Disease attack", 51: "Entangling attack",
+POWER_EFFECT_NAMES = {34: "Paralyzing attack", 13: "Disease attack", 51: "Entangling attack",
                       35: "Poison attack", 17: "Fear attack", 8: "Blinding attack"}
 POWER_KIND_NAMES = {"pointed": "piercing", "edged": "slashing"}  # (else the damage kind's own name)
 # the Options' setting for each, all on unless unticked

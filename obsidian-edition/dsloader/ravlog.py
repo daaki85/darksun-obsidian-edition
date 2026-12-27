@@ -83,7 +83,7 @@ EFFECTS: Dict[str, object] = {
                       35: tuple(range(8)), 69: tuple(range(8)), 52: (0,), 91: (0,), 38: (0, 4), 46: (4,),
                       106: (0, 1, 6), 37: (7,)},
     "THIEF_CERTAIN": {26: (2,), 53: (4,)},
-    "POWER_EFFECT_NAMES": {69: "Paralysing attack", 27: "Disease attack", 66: "Entangling attack", 71: "Poison attack",
+    "POWER_EFFECT_NAMES": {69: "Paralyzing attack", 27: "Disease attack", 66: "Entangling attack", 71: "Poison attack",
                            35: "Fear attack", 10: "Blinding attack", 30: "Engulfing attack", 100: "Suffocating attack",
                            19: "Burning attack", 70: "Petrifying attack"},
 }
@@ -433,12 +433,12 @@ RAV_PLAIN: Dict[int, Tuple[Tuple[int, bytes], ...]] = {
     12: ((25, _rav_item("40fd00000f2701000f27190000000000000004ff170000")),),  # chatkcha (704)
     14: ((93, _rav_item("3ffd00000f2701000f275d0000000000000004ff350000")),),  # sling (705)
     0: ((73, _rav_item("9afd00000f274b000f27490000000000000004ff1a0000")),),   # long sword (614)
-    5: ((48, _rav_item("8bfd00000f270f000f27300000000000000005ff1f0000")),),   # axe (629)
-    6: ((51, _rav_item("a0fd00000f27f4010f27330000000000000005ff200000")),),   # great axe (608)
+    5: ((48, _rav_item("8bfd00000f2719000f27300000000000000005ff1f0000")),),   # axe (629)
+    6: ((51, _rav_item("a0fd00000f2732000f27330000000000000005ff200000")),),   # great axe (608)
     7: ((79, _rav_item("8cfd00000f2732000f274f0000000000000006ff220000")),),   # pick (628)
-    9: ((80, _rav_item("a2fd00000f2707000f27500000000000000004ff190000")),),   # polearm (606)
+    9: ((80, _rav_item("a2fd00000f271e000f27500000000000000004ff190000")),),   # polearm (606)
     10: ((52, _rav_item("99fd00000f2706000f27340000000000000004ff160000")),),  # gythka (615)
-    11: ((24, _rav_item("9dfd00000f2701000f27180000000000000004ff310000")),),  # cahulaks (611)
+    11: ((24, _rav_item("9dfd00000f270c000f27180000000000000004ff310000")),),  # cahulaks (611)
     13: ((18, _rav_item("44fd00000f271e000f27120000000000000004ff340000")),),  # bow (700): a Battle Dancer's
 }
 
@@ -459,7 +459,7 @@ RAV_CLOAK = _rav_item("b1f900000f2701000f271c0000000000000004ff260000")
 # and with the mod's new items (ravgear's, made with its picture: GD.new_items, the "new_items" setting), its
 # obsidian mace (the sequel's type 74, ravgear.PLAIN's): a fire cleric's, as in Shattered Lands
 RAV_PLAIN_NEW: Dict[int, Tuple[Tuple[int, bytes], ...]] = {
-    4: ((74, _rav_item("2aa800000f270f000f274a0000000000000004ff1c0000")),),  # obsidian mace (ravgear's)
+    4: ((74, _rav_item("2aa800000f2728000f274a0000000000000004ff1c0000")),),  # obsidian mace (ravgear's)
 }
 
 

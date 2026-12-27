@@ -628,6 +628,10 @@ each page's buttons, a rectangle with a target (a page, `CLOSE`, or `ASK` + a nu
 `Pages.ask(number)` gives the next pages for a click on an `ASK`, for a screen with too many to send at once,
 or None to close them.
 
+What is slow in a page (the stone, the burnt parchment, the maps, the scripts' index for the Journal) is drawn ahead by `pagescreen.warm`, in a
+thread the dice log starts once a game is loaded; a page opened meanwhile waits for the part being drawn (`_making`). Recompiled keeps
+the menu's picture until the page comes, so `show` sends a packet of no pages when none can be made.
+
 A button lights up under the pointer and shows that it is pressed; it acts when the mouse is let go on it. `Pages.looks` gives both
 pictures from the button's own pixels (`buttonlook.py`): the stone buttons take the colours the games' own have under the
 pointer (their USE screens' MAGE and LEVEL: the face 24 steps lighter, yellow letters) and sink while pressed, which the games' own don't;

@@ -760,6 +760,7 @@ class DiceLog:
         self._loot_seen: Optional[Tuple[int, int]] = None  # (DSCLOG's header, LOOT_SEQ as last acted on)
         self.quicksave = quicksave.QuickSave()  # the quick save and quick load keys, the autosave (quicksave.py)
         self._ride = camp.Ride()
+        self._pages_drawn = False  # (what the game menu's own pages take, being drawn ahead: pagescreen.warm)
         self._trip: Optional[travel.Trip] = None  # (a trip by the world map under way: travel.py)
         self._quick_dir: Optional[str] = None  # the game's folder, for it (played, once it is known)
         self._quick_look: Tuple[Optional[float], float] = (None, 0.0)  # (when it was first asked for in vain, when it is next)
@@ -1877,6 +1878,13 @@ class DiceLog:
         finally:
             if gate is not None:
                 gate.end()
+        if not self._pages_drawn:
+            self._pages_drawn = True
+            try:
+                from . import pagescreen
+                pagescreen.warm(self)
+            except Exception:
+                pass  # (each page draws what is missing when it is opened)
         # A modal pause must never overlap the item gate's short process hold.
         if self._panel.calendar_requested:
             self._panel.calendar_requested = False

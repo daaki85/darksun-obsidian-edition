@@ -2003,6 +2003,9 @@ tools, and where each is described:
   ([log](logs/2026-12-23-faces-sounds-festivals.md)).
 - In the pens a jump into the call's time brings Kurzak's arena call: go at once (`toarena.sh`, Y). A wait of a
   few minutes lets it run out, and the guards attack ("Help! Somebody sound the alarm!").
+- **How fast a page opens** (2026-12-27, logs/2026-12-27-pages-own-pointer.md): start the program with `DS_CALENDAR=FILE` (the file
+  holding `?`) and `pagedice.py PIDFILE FILE`; dsun.log then has `[page] up N ms after the click` for each click in the game menu. The first
+  seconds after a load the Loader is still drawing ahead, so time an opening then too. A film shows whether the map came between.
 - **Any page over the paused game, with no click: `pagedice.py`** (2026-12-25, logs/2026-12-25-world-map.md). In place of
   the kit's dice log (stop that one: only one may follow a game from this folder), run `/usr/bin/python3.12 -u
   pagedice.py $WORK/dsun.pid` with `DISPLAY` exported, then `echo map > $WORK/page` for the world map or `echo calendar`,
@@ -2017,7 +2020,9 @@ tools, and where each is described:
   start of a copy takes a minute or two before the window comes; wait for `xdotool search --name Recompiled`.
 - **A pretend controller** there: `DS_PAD_PLAY="110:start 113:go=940,765 116:a"` in the environment. Its seconds count from the
   window's opening and run on through the title, so put the first step after the load (110 for Shattered Lands, 85 for Wake).
-  It is plugged in at its first step: before that the game has no controller.
+  It is plugged in at its first step: before that the game has no controller. To try one button in many places, give it the same press
+  every 12 seconds, play on with xdotool, and grab the window at each `[pad] ... righttrigger=100` and `=0` line of the program's
+  log ([log](logs/2026-12-27-controller-fps-button.md)). Shattered Lands' title takes a click in the middle of the window for EXIT TO DOS: click its corner.
 - **A party that has been to many places** for the map: run `startat.py` from area to area; each arrival is remembered
   as a walked one is (`RGxx` in DARKRUN.GFF). Allow 15 to 20 seconds an area on Recompiled, and don't cut the list
   short with one long `timeout`.
