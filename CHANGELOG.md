@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A click ends a voice** (Wake of the Ravager, branch `claude/click-ends-a-voice`)
+
+- **New**: in the spoken scenes a click ends the voice that plays, and the text box it kept back comes at once. The original keeps
+  it back until the voice is over, up to 2 minutes 25 seconds at the Verini Temple's meeting, and nothing could end it
+  (`voice_wait`, the opening's `SPEECH_WAIT` at 22414h; no helper change, Dark Sun Recompiled needs a new lift). Log:
+  2026-12-27-click-ends-a-voice.md.
+
 **Ptar's rock contest and Firegazer's box** (Wake of the Ravager, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
 
 - **Fixed: the game** (Wake of the Ravager): after Ptar pushes his rock the party can walk to its own. It was held for good, and only a load got

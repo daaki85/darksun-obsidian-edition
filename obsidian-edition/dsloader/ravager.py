@@ -986,6 +986,10 @@ PATCHES: Tuple[Patch, ...] = (
     # (8335Ch: "test ax,3", after 1E8h:11h) and FLI_END as the film's frames are over (8324Dh: "mov
     # [bp-2],ax"): the arrow drawn, a click ending the narration (its speech stopped) or the film as Shift
     Patch("speech_wait", 0x69BE2, bytes.fromhex("0ac075f7"), _site(172, 4)),
+    # A map scene's voices the same (22414h: the same four bytes and the same way back, after 3611h:51h): the
+    # routine that plays SPCHn.VOC (222EAh, a script's request 44) keeps the next text box back until the voice
+    # is over, up to 2 minutes 25 seconds in the Verini Temple's meeting, with nothing to end it
+    Patch("voice_wait", 0x22414, bytes.fromhex("0ac075f7"), _site(172, 4)),
     # The opening's narration once (the game's own slip): START GAME notes narration 49 in a byte (selector 370h, the
     # load + 3E71h, +4: at 812C9h), a map script's request another, and the loading picture (71E9Eh) plays whatever is
     # noted there, 63h being none. Nothing takes the note away, so every later LOAD of that sitting played it again,

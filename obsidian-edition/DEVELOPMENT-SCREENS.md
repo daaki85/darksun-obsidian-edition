@@ -1967,7 +1967,7 @@ report's records (32 to 16, taken half as often).
 (FLI, the intro and the rest) with a player of its own (831D4h) in mode 13h,
 chained, and asks after each frame for the Shift keys only (`test ax,3` at
 8335Ch: Shift held about a second skips the intro; no other key does). Its
-narrated opening after START GAME, and any spoken map scene, waits in a loop
+narrated opening after START GAME waits in a loop
 for the speech to end (69BDDh: `call 230:51 / or al,al / jnz`), with a planar
 picture up, and can't be skipped at all. DSCLOG2 puts SL's arrow in both:
 `FLI_KEY` after each frame (a press makes the Shift bits, so the game's own
@@ -1983,6 +1983,13 @@ otherwise. The pointer's start and speed are SL's `MOUSE_SET` (2F110h, after
 the ranges) and `MOUSE_INIT` (39F0Bh, after the reset). The sequel has no ICON
 6001 or PAL 1, so the Loader writes `POINTER.BIN` from the Shattered Lands
 folder (`ravager.write_pointer`).
+
+**A map scene's voices** (`voice_wait`, since 2026-12-27). A script's request 44 plays `SPCHn.VOC` (222EAh)
+and waits in a loop of its own (2240Fh) with the same bytes as the opening's, so `SPEECH_WAIT` is put there
+too, at 22414h: a click ends that voice, and the text box kept back comes at once and stays up. The longest is
+the quarrel at the Verini Temple's meeting (`SPCH56.VOC`, 2 minutes 25 seconds). A key doesn't end it: DSCLOG2
+has no room for the test. In DOSBox the game's own arrow stays where it was when the voice began, so moving
+the mouse shows a second one until the text box; Dark Sun Recompiled shows one.
 
 **The opening told once** (the patches `narration_once*`, `test_narration_once`). START GAME notes narration
 49 (`INTR49.VOC`) in a byte, selector 370h +4 (812C9h), and a map script's request another number; the

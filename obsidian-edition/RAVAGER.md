@@ -295,7 +295,8 @@ which bugs of its own are mended. First, what differs at more length.
 - **[The pointer in scenes, and where it starts](FEATURES.md#the-pointer-in-scenes-and-where-it-starts)**:
   the arrow is on screen in the sequel's films and in the narrated opening after START GAME, and a click
   skips them (the sequel by itself skips its intro only with Shift held about a second, and its opening not
-  at all). The pointer starts in the middle, keeps its place between screens and moves as far up and down
+  at all). A click ends a voice in the sequel's spoken scenes too: the game keeps the next text box back until
+  the voice is over, about two and a half minutes for one of them. The pointer starts in the middle, keeps its place between screens and moves as far up and down
   as across, as in Shattered Lands. The arrow is Shattered Lands' (the sequel has none of its own for
   scenes), taken from your Shattered Lands folder each start.
 - **The sequel's messages are seen**: its message box (a scroll's [YOU LEARN THE
@@ -415,7 +416,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [Scrolling the map](FEATURES.md#scrolling-the-map) | yes, started from the Loader | the sequel by itself scrolls only at the screen's edge |
 | [The view in fights](FEATURES.md#the-view-in-fights) | yes | — |
 | [Looking round in the enemies' turns](FEATURES.md#looking-round-in-the-enemies-turns) | yes | — |
-| [The pointer in scenes](FEATURES.md#the-pointer-in-scenes-and-where-it-starts) | yes, started from the Loader | in its films and the narrated opening after START GAME, which a click ends ([above](#the-mod-in-the-sequel)) |
+| [The pointer in scenes](FEATURES.md#the-pointer-in-scenes-and-where-it-starts) | yes, started from the Loader | in its films, the narrated opening after START GAME and the spoken scenes, which a click ends ([above](#the-mod-in-the-sequel)) |
 | [The whole party in view](FEATURES.md#the-whole-party-in-view) | yes | — |
 | [Spells on the Effects screen](FEATURES.md#spells-on-the-effects-screen) | yes | — |
 | [THAC0, saves and thief skills](FEATURES.md#thac0-saves-and-thief-skills) | yes | — |
