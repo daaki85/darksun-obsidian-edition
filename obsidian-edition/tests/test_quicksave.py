@@ -161,7 +161,11 @@ class SlotTests(unittest.TestCase):
         self.assertEqual(q.auto_name("", clock), "Auto 26 Fifthover, 14:20")
         self.assertEqual(q.auto_name("Arena", None), "Auto Arena")
         long = q.auto_name("A very long name of an area that goes on", 86400 * 1234 - 8 * 3600 + 5)
-        self.assertEqual(long, "Auto 29 Morrow, 00:00 A very long name of")  # (cut at NAME_MOST)
+        self.assertEqual(long, "Auto 29, 00:00 A very long name of an area")  # (cut at NAME_MOST, the day's number alone)
+        from dsloader import ravlog  # (the sequel's: "Auto 16 Octavus Giants" twice, no hour)
+        self.assertRegex(q.auto_name(ravlog.region_short(0x41), clock, ravlog.RAV_NAME_MOST, sequel=True), r"^Auto \d+.*, \d\d:\d\d Giants$")
+        self.assertEqual([q.whole_words("Buried temple", n) for n in (13, 12, 9, 7, 6, 4)],
+                         ["Buried temple", "Buried", "Buried", "Buried", "Buried", ""])
 
     def test_autosave_names_fit_the_rows(self):
         """Every area's, and a fight's, on every day of the year: "Auto - 15 Macro, 08:06 - after a fight" ran over its row's edge."""
@@ -172,7 +176,11 @@ class SlotTests(unittest.TestCase):
                 self.assertLessEqual(q.row_dots(name), q.ROW_DOTS, name)
                 seen.add(name)
         self.assertIn("Auto 15 Macro, 07:59 Arena", seen)
-        self.assertIn("Auto 15 Macro, 07:59 Slave pen", seen)
+        self.assertIn("Auto 15, 07:59 Slave pens", seen)  # (the whole area rather than the day's name)
+        self.assertIn("Auto 07:59 Buried temple", seen)
+        areas = {what for what in map(lay.region_name, range(256)) if not what.startswith("Area")}
+        self.assertEqual({name for name in seen if ":59 " in name and name.split(":59 ")[1] not in areas | {q.AFTER_FIGHT}
+                          and "Area" not in name and "WW" not in name}, set())
         self.assertIn("Auto 25 Hexameron, 07:59 fight", seen)
         self.assertFalse(any("The arena" in name for name in seen))
         self.assertEqual(q.region_short(0x2B), journal.region_name(0x2B))
@@ -358,11 +366,13 @@ class PolicyTests(unittest.TestCase):
         self.press(0)
         self.assertEqual(self.tick(), ["Quick save: not in a fight (the game saves none there)"])
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)  # (not asked)
+        self.assertEqual(self.qs.label, q.NOT_IN_A_FIGHT)  # (over the leader: the log may be shut)
         self.gd.fight = False
         self.press(0)
         self.tick()
         self.answer(q.IN_FIGHT)  # (a fight begun before DSCLOG came to it)
         self.assertEqual(self.tick(), ["Quick save: not in a fight (the game saves none there)"])
+        self.qs.label = None  # (shown: the dice log's _quick_pass)
         self.press(0)
         self.tick()
         self.answer(q.FAILED)
@@ -1401,6 +1411,40 @@ class PolicyTests(unittest.TestCase):
             self.assertEqual(self.tick(), [])
         self.assertNotEqual(self.asked()[0], q.REQ_SAVE)
 
+    def test_no_autosave_for_the_fight_a_load_left(self):
+        """A game loaded in the middle of a fight: the fight flag stays up a while after it, and was taken for a
+        fight won there ("Auto ... fight" right after F9, 2026-12-27)."""
+        self.tick()
+        self.gd.fight = True
+        self.tick(20)
+        for _ in range(3):
+            self.tick(loading=True)
+        self.tick(2)  # (loaded, the flag still up)
+        self.gd.fight = False
+        self.tick()
+        self.tick(q.FIGHT_WAIT + 1)
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
+        # ... and the next fight has its save
+        self.gd.fight = True
+        self.tick(5)
+        self.gd.fight = False
+        self.tick()
+        self.tick(q.FIGHT_WAIT + 1)
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_SAVE)
+
+    def test_autosave_for_a_fight_that_starts_as_the_game_loads(self):
+        """The flag never seen down: the first round rolled says the fight is a new one."""
+        self.tick()
+        self.gd.fight = True
+        self.tick(loading=True)
+        self.qs.fight_begins()
+        self.tick(loading=True)
+        self.tick(20)
+        self.gd.fight = False
+        self.tick()
+        self.tick(q.FIGHT_WAIT + 1)
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_SAVE)
+
     def test_no_autosave_for_a_game_loaded(self):
         """A save of another area loaded: the dice log says a game is loading; where it is becomes
         where the party is, with no save."""
@@ -1506,6 +1550,8 @@ class HelperTests(unittest.TestCase):
 
     def setUp(self):
         self.scene = scene = Scene()
+        scene.word("pointer_ds", GAME_DS)
+        scene.mu.mem_write(GAME_DS * 16 + q.SCREEN_IS, struct.pack("<H", q.ON_MAP))
         self.hdr = scene.sym["hdr"]
         self.calls = []
         self.result = 1

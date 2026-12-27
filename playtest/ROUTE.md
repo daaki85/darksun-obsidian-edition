@@ -39,8 +39,8 @@ the step forward) ends in the arena's first fight (region 2Ah), party at about (
   crowd is awed...", the Announcer, and "Yell something back at the Announcer?" (N), then
   "Attention gladiators: Go back to the pens to heal your wounds." After a repeat fight it may
   say only that, with no YES/NO question (arenawaves.sh stops at either).
-- **Staying sends another fight, every time**: the clock after "Go back to the pens" is short (a
-  few walking clicks; it barely moves while the party stands), then "Since you will not leave, you
+- **Staying sends another fight, every time**: "Go back to the pens" starts 60 units of the game's clock (`gameclock.py`), some
+  35 seconds with the walk arrow up; under the eye and in a window it stands still, so take the coins with the eye. Then "Since you will not leave, you
   must fight!", "If you don't want to return to the pens, then you must want another fight!" or
   "Excellent! These gladiators wish to fight again!" and a wave (Silt Runners, a Screamer
   Beetle...), each able to bring a level-up screen, and "Go back to the pens" again, until the
@@ -297,6 +297,8 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   one (a click on the map walks the party off) and cancelling an EXIT menu an Escape brings up.
 
 ## Water for resting (an idea for later)
+
+- [The seed question](logs/2026-12-27-seed-question.md), the Sand Oasis (12h): the large pond in the middle, not drunk from.
 
 - [Leftover items](logs/2026-12-23-leftover-items.md), Cedrilte (31): the well at (82,83) is foul until Degula's Tear is dropped in,
   and then the party drinks from it each time it comes by. No waterskin or jug noticed.

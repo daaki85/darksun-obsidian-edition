@@ -139,11 +139,11 @@ class LoaderSideTests(unittest.TestCase):
         self.assertEqual([r.value for r in got], [speakers.RAV_PORTRAITS + 12, 0, 0])
         log = ravlog.RavDiceLog.__new__(ravlog.RavDiceLog)
         log.speaker_names, log.learned_speakers = {}, {}
-        # (SL's face 9, a Tari, is no face of the sequel's: its number stays a number there)
-        self.assertEqual(log.speaker(speakers.RAV_PORTRAITS + 9), "Portrait 9")
+        # (SL's face 13, the chief's daughter, is no face of the sequel's: its number stays a number there)
+        self.assertEqual(log.speaker(speakers.RAV_PORTRAITS + 13), "Portrait 13")
         self.assertEqual(log.speaker(0), "Narration")
-        log.learned_speakers[speakers.RAV_PORTRAITS + 9] = "Uhubito"
-        self.assertEqual(log.speaker(speakers.RAV_PORTRAITS + 9), "Uhubito")
+        log.learned_speakers[speakers.RAV_PORTRAITS + 13] = "Uhubito"
+        self.assertEqual(log.speaker(speakers.RAV_PORTRAITS + 13), "Uhubito")
         # the sequel's own faces by its own numbers: 18 Uhubito's alone (named), 56 a miner's (shared)
         self.assertEqual(log.speaker(speakers.RAV_PORTRAITS + 18), "Uhubito")
         self.assertEqual(log.speaker(speakers.RAV_PORTRAITS + 56), "Miner")
@@ -208,6 +208,7 @@ class LoaderSideTests(unittest.TestCase):
         layout = ravlog.layout()
         self.assertEqual((layout["REPLY_CHOSEN"], layout["REPLY_SCROLL"], layout["REPLY_TEXTS"], layout["TALK_SEG"]),
                          (0x25BA, 0x6321, 0x6356, 0x3C13))
+        self.assertEqual(layout["REPLY_SUM"], layout["REPLY_TEXTS"] + game.REPLY_MOST * game.REPLY_SIZE - 1)
         ravlog.apply_layout()
         try:
             self.assertEqual(journal.region_name(0x32), "Tyr")

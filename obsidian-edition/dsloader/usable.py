@@ -13,7 +13,8 @@ gives each one's kind and record):
 
 - a creature outside the party, alive: a person, if a talk trigger names it; else a foe, if it
   stands on another side than the party's (not a neutral one's); else nothing;
-- an item: a body (objects 1101, 2666, 4231 and 5796); a door (the two door types, unless named a wall: a
+- an item: a body (objects 1101, 2666, 4231 and 5796); a person, if a talk trigger names it (eleven in Shattered
+  Lands and fourteen in Wake of the Ravager are items: a prisoner in chains, a miner at the rock face); a door (the two door types, unless named a wall: a
   secret door stays secret); a container (its contents a list of the game's); anything a use, look
   or use-with trigger names (a haystack, a button, the fountain); and anything that can be picked
   up (its type not scenery). Plain scenery gets nothing.
@@ -30,7 +31,7 @@ import math
 import struct
 from typing import Dict, List, NamedTuple, Optional, Set, Tuple
 
-from . import game, labels, targeting
+from . import combatlog, game, labels, targeting
 
 KEY_FLAGS, ALT = 0x417, 0x08  # the BIOS's shift flags (0:0417h), and either Alt held
 STUCK_AFTER = 30.0  # seconds Alt may read as held before it is taken for stuck (Alt+Tab away)
@@ -50,6 +51,12 @@ TYPE_FLAGS = 8
 DOOR_TYPES = (0x17, 0x72)
 BODIES = (1101, 2666, 4231, 5796)  # the Dead Body's objects (a thri-kreen's the second, a golem's rubble, a braxat's)
 NAMELESS = {1387: "Ceramic pieces"}  # {object: its name here}: items to take that the game gives none (Merzol's stash, haystash.SACK)
+# Those to talk to that the games keep as items (item_kind) and their names here, by object: Shattered Lands' have none, or
+# another thing's ("Helm"), and Wake of the Ravager's are all "Voicetube". A name of one's own only for whoever tells it.
+TALKERS = {1202: "Prisoner", 1203: "Templar", 1288: "Statue", 1289: "Statue", 1290: "Statue", 1364: "Bridge",
+           2237: "Chief's daughter", 2246: "Villager", 2247: "Villager", 2256: "Trustee", 2601: "Slave",
+           3126: "Galinix", 5520: "Shandel", 5873: "Rune", 5900: "Kimindi", 5901: "Miner", 5902: "Slobogan",
+           5903: "Miner", 5904: "Miner", 5905: "Miner", 5906: "Head Digger", 5907: "Miner", 5908: "Miner", 5909: "Miner"}
 STATUS_DYING, STATUS_DEAD = 4, 5
 SIDE_NEUTRAL = 4
 # Wake of the Ravager's foes: those whose side's bit (1 << side) is in this mask (rings.HOSTILE_SIDES's, the game's
@@ -65,6 +72,12 @@ NEAR = 16  # rings go under what is in the view or this near it (a ring reaches 
 # feet): DSCLOG goes round every marked thing's ring at each of the game's floor passes, on the
 # screen or not (10 marked cost a walking party 13% of its pace, measured), so none are marked
 # that can't show; the view moved is seen at the next pass (Usable.changed)
+# Recompiled's wide picture (its runtime/wide_view.h, free words of the BIOS's; 0 in DOSBox): how far left of the game's
+# view a figure's corner can be and be seen, how wide that is altogether, how far above, how high; and, with HAND in the
+# word at combatlog.POINTER_PLACE, the hand's own place in that picture, two bytes of fours of dots from its corner.
+SEEN_VIEW = 0x4F4
+SEEN_SIDES = (72, 80, 80, 88)  # (what the largest figure adds to the four)
+HAND, HAND_AT, HAND_DOTS = 4, combatlog.POINTER_PLACE + 2, 4
 UP_LEAST, UP_MOST, UP_OVER = 12, labels.UP, 3  # a name's bottom row above the thing's feet
 UPS_MOST = 90  # ... and the farthest one goes to be clear of the others
 
@@ -131,12 +144,14 @@ def creature_kind(rec: bytes, index: int, leader: bytes, talk: Set[int]) -> Opti
 
 
 def item_kind(item: bytes, typ: bytes, obj: int, name: str, found: Dict[int, Set[int]]) -> Optional[str]:
-    """What an item on the map is to a click (BODY, DOOR, CONTAINER, USED, ITEM), or None: scenery."""
+    """What an item on the map is to a click (PERSON, BODY, DOOR, CONTAINER, USED, ITEM), or None: scenery."""
     if len(item) < game.ITEM_SIZE or len(typ) < game.ITEM_TYPE_SIZE:
         return None
     ident, = struct.unpack_from("<h", item, 0)
     if abs(obj) in BODIES:
         return BODY
+    if ident in found.get(TALK, ()):  # (somebody drawn with their surroundings, or a voice: the games keep them as items)
+        return PERSON
     if struct.unpack_from("<H", item, game.ITEM_TYPE)[0] in DOOR_TYPES:
         return None if "wall" in name.lower() else DOOR
     if struct.unpack_from("<H", item, ITEM_CONTENTS)[0] < game.THINGS:
@@ -180,16 +195,44 @@ def marks(gd) -> List[Mark]:
             obj, = struct.unpack_from("<h", record, MAP_OBJECT)
             name = name or NAMELESS.get(abs(obj), "")
             what = item_kind(item, typ, obj, name, found)
+            if what == PERSON:
+                name = TALKERS.get(abs(obj), name)
             if what:
                 out.append(Mark(thing, what, name[:1].upper() + name[1:], x, y, up))
     return out
 
 
-def ring_table(found: List[Mark], camera: Tuple[int, int]) -> bytes:
-    """DSCLOG's table of rings: one under each mark in the view or NEAR it."""
+class View(NamedTuple):
+    """What the player sees of the map, from the camera's corner: the game's screen, or Recompiled's wide picture."""
+    left: int = 0
+    top: int = 0
+    width: int = VIEW_W
+    height: int = VIEW_H
+
+    @property
+    def wide(self) -> bool:
+        return self.width > VIEW_W or self.height > VIEW_H
+
+
+def seen_view(guest) -> View:
+    left, width, above, height = (v - s for v, s in zip(struct.unpack("<4H", guest.read(SEEN_VIEW, 8)), SEEN_SIDES))
+    return View(-left, -above, width, height) if width > VIEW_W or height > VIEW_H else View()
+
+
+def hand(gd, view: View) -> Tuple[int, int]:
+    """Where the player's hand is, from the camera's corner: the game's pointer, or its own place in the wide picture."""
+    if view.wide and combatlog.pointer_place(gd.guest) & HAND:
+        x, y = gd.guest.read(HAND_AT, 2)
+        return view.left + x * HAND_DOTS, view.top + y * HAND_DOTS
+    return struct.unpack("<hh", gd.guest.read(gd.ds * 16 + POINTER, 4))
+
+
+def ring_table(found: List[Mark], camera: Tuple[int, int], view: View = View()) -> bytes:
+    """DSCLOG's table of rings: one under each mark in the view or NEAR it. In the wide picture under every mark, so
+    that the table, and with it all that is drawn, stays the same while the map scrolls."""
     out = bytearray(game.THINGS)
     for m in found:
-        if -NEAR <= m.x - camera[0] < VIEW_W + NEAR and -NEAR <= m.y - camera[1] < VIEW_H + NEAR:
+        if view.wide or -NEAR <= m.x - camera[0] < VIEW_W + NEAR and -NEAR <= m.y - camera[1] < VIEW_H + NEAR:
             out[m.thing] = RING
     return bytes(out)
 
@@ -198,12 +241,13 @@ Box = Tuple[int, int, int, int]  # x, y, width, height on the screen
 
 
 def nearest(found: List[Mark], camera: Tuple[int, int], pointer: Tuple[int, int], most: int = NAMED,
-            boxes: Optional[Dict[int, Box]] = None) -> List[Mark]:
+            boxes: Optional[Dict[int, Box]] = None, view: View = View()) -> List[Mark]:
     """The named marks in the view, the nearest to the pointer first, MOST of them. BOXES: where the names now up
     are, {thing: box}. The pointer near a name is as near its thing: the name stays as the pointer goes to it."""
     def on_screen(m: Mark) -> Tuple[int, int]:
         return m.x - camera[0], m.y - camera[1]
-    seen = [m for m in found if m.name and 0 <= on_screen(m)[0] < VIEW_W and 0 <= on_screen(m)[1] < VIEW_H]
+    seen = [m for m in found if m.name and 0 <= on_screen(m)[0] - view.left < view.width
+            and 0 <= on_screen(m)[1] - view.top < view.height]
     # (a thing's middle, not its feet: the pointer rests on the thing)
     def far(m: Mark) -> float:
         thing = math.hypot(on_screen(m)[0] - pointer[0], on_screen(m)[1] - m.up // 2 - pointer[1])
@@ -224,9 +268,13 @@ def name_box(m: Mark, camera: Tuple[int, int], font, up: int) -> Optional[Box]:
 
 def spread(wanted: List[Mark], camera: Tuple[int, int], font, ups: Dict[int, int]) -> List[Tuple[Mark, int]]:
     """WANTED's marks, each with how far above its feet its name goes so that no two names lie over each other:
-    where it is now (UPS) while that is free, else the free place nearest its own. One with no place is left out."""
+    where it is now (UPS) while that is free, else the free place nearest its own. One with no place is left out. One
+    beyond the game's own screen, in Recompiled's wide picture, keeps its own height: the program finds it its place."""
     out, taken = [], []
     for m in wanted:
+        if not (0 <= m.x - camera[0] < VIEW_W and 0 <= m.y - camera[1] < VIEW_H):
+            out.append((m, m.up))
+            continue
         own = sorted(range(UPS_MOST + 1), key=lambda up: (abs(up - m.up), -up))
         for up in ([ups[m.thing]] if m.thing in ups else []) + own:
             b = name_box(m, camera, font, up)
@@ -280,15 +328,16 @@ class Usable:
             return None
         found = marks(gd)
         camera = self._camera = _camera(gd)
+        view = seen_view(gd.guest)
         if names is not None:
-            pointer = struct.unpack("<hh", gd.guest.read(gd.ds * 16 + POINTER, 4))
+            pointer = hand(gd, view)
             wanted = []
             if names.font is not None:
                 ups = names.named()
                 boxes = {m.thing: name_box(m, camera, names.font, ups[m.thing]) for m in found if m.thing in ups}
-                wanted = spread(nearest(found, camera, pointer, boxes={t: b for t, b in boxes.items() if b}),
+                wanted = spread(nearest(found, camera, pointer, boxes={t: b for t, b in boxes.items() if b}, view=view),
                                 camera, names.font, ups)
             names.names(gd.guest, tsr_hdr, [(m.thing, m.name, FOE_INK if m.kind == FOE else NAME_INK, up)
                                             for m, up in wanted], now)
-        self._table = ring_table(found, camera)
+        self._table = ring_table(found, camera, view)
         return self._table

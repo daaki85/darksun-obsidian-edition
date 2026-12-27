@@ -809,7 +809,7 @@ class OptionsTests(unittest.TestCase):
                                    lambda *a, **kw: asked.append(a[1]) or answer):
                 self.viewer.take_party_to_wotr()
             self.assertEqual(calls, [] if want is None else [(args, {**want, "agreed": same, "without": False})])
-            self.assertIn("Jenna, place 7 of the roster", asked[-1])
+            self.assertIn("names:\n  Jenna\n", asked[-1])
         same.clear()
         lost.append("Jenna")  # (the file of an earlier transfer's items is gone: asked first)
         for answers, want in (([False], []), ([True, False], []),

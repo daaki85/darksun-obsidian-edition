@@ -9,6 +9,7 @@ being the list's title ("Answer Yes or No"), then the window is told to show
 them.
 """
 
+import re
 import struct
 from dataclasses import dataclass, field
 from typing import Callable, List, NamedTuple, Optional
@@ -18,6 +19,9 @@ KIND_MESSAGE = 16  # a message box
 RECORD_MARK = 0xFE
 HEADER = 10  # mark, kind, dword, word, length
 LONGEST = 400  # the most text a helper puts in one record (dsclog.asm, dsclog2.asm)
+# Wake of the Ravager's marks, sent like text and never shown: BOOK before a letter's or a book's words asks for the
+# parchment, MAP and a number for a drawn map
+WRITING, MAP_MARK = "BOOK", re.compile(r"MAP \d+")
 BUTTONS = {"END", "CLOSE", "MORE"}  # the window's buttons, sent like text
 IDLE_SECONDS = 1.5  # a dialogue without END is shown after this long
 
@@ -31,6 +35,17 @@ class TextRecord(NamedTuple):
     pointer: int  # the far pointer the game passed (for text: where it was)
     value: int  # the word the game passed (for a portrait: its number)
     text: str
+
+
+def writing(text: str) -> Optional[str]:
+    """A letter's or a book's words, from a TEXT that starts with the game's mark for one; None for any other."""
+    return text[len(WRITING):].lstrip() if text.startswith(WRITING) else None
+
+
+def shown(text: str) -> str:
+    """TEXT as the player reads it, without the mark."""
+    page = writing(text)
+    return text if page is None else page
 
 
 def parse_records(data: bytes, cut: bool = False) -> List[TextRecord]:
@@ -123,8 +138,8 @@ class Dialogue:
         elif rec.kind == KIND_TEXT:
             if rec.text in BUTTONS:
                 out += self.flush()
-            else:
-                if self.replies:  # text after a list of replies: a new message
+            elif not MAP_MARK.fullmatch(rec.text):
+                if self.replies or rec.text == WRITING:  # after a list of replies, or a page of writing: a new message
                     out += self.flush()
                 self.pieces.append(rec.text)
         return out

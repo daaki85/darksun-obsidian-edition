@@ -401,8 +401,8 @@ BLURBS = {
     "bird": "A small bird.",
     "bust": "A carved stone bust, a head and shoulders.",
 }
-# The mod's items with a name of their own, by the name the game keeps: what each is and where it comes from,
-# in place of its kind's line above. A weapon's trait comes first in the box: with four lines of it (a gythka's, a
+# The mod's items with a name of their own, and a few of the games', by the name the game keeps: what each is
+# and where it comes from, in place of its kind's line above. A weapon's trait comes first in the box: with four lines of it (a gythka's, a
 # staff sling's) there is room for one line here, with three (a polearm's) for two, with five (cahulaks') for none.
 # The numbered ones (Lotulis +1) keep their kind's. The same lore as Alagorn's stories (alagorn.py).
 OWN_BLURBS = {
@@ -475,6 +475,15 @@ OWN_BLURBS = {
     "Warden's Arms": "Bandits robbed the caravan that was taking these arm plates to Haldren's tomb. He was "
                      "buried without them.",
     "Warden's Legs": "Haldren's squire ran off to hide these leg plates, and he died for it.",
+    # (the games' own, in place of their kind's line: from Alagorn's stories)
+    "Llod's Rod": "Llod made this rod as a toy while he worked for a king. Nobody remembers the king's name.",
+    "Swiftbite": "The man who made this bone sword wanted to win every fight. Thieves hunted him for years to get "
+                 "it.",
+    "Hornblade": "Renegade halflings in the south carve these swords from horn. They'd sooner cut you with one than "
+                 "sell it.",
+    "Draketooth": "A sword made from a drake's tooth. It had to be pulled while the drake was alive.",
+    "El's Drinker": "The wizard El did great evil with this sword. They say it drank the blood of his enemies.",
+    "Dark Flame": "A sword made centuries ago, as fine as any from the Green Age. The smith never put a mark on it.",
     # (the sequel's)
     "Agafari Sage": "A sword carved from agafari wood. The words cut into the blade could get a slave killed "
                     "for reading them.",
@@ -514,7 +523,8 @@ OWN_BLURBS = {
 NAMED = (("Flame Blade", "flame blade"), ("Shillelagh", "shillelagh"), ("Spiritual Hammer", "spiritual hammer"),
          ("Spirit Hammer", "spiritual hammer"), ("Rainbow", "rainbow"), ("Net", "net"), ("Arrow of", "arrows"),
          ("Heartseeker", "arrows"), ("Air lens", "air lens"), ("Bramble staff", "bramble staff"),
-         ("Cloak/Displacmt", "displacement cloak"), ("Tome/Understand", "tome"), ("Smoking Mirror", "smoking mirror"),
+         ("Cloak/Displacmt", "displacement cloak"), ("Tome/Understand", "tome"), ("Manual/Quicknss", "manual"),
+         ("Smoking Mirror", "smoking mirror"),
          ("Maca", "maca"), ("Ring/FireResist", "fire ring"), ("Cloak/Arachnida", "arachnida cloak"),
          ("Stoneheart", "stoneheart"), ("Moonlight", "moonlight"), ("Jaguar Helm", "jaguar helm"), ("Moonscale", "moonscale"),
          ("Braxat Shield", "braxat shield"))
@@ -568,7 +578,7 @@ RAV_PACK_NAMES = {"Air drake hide": "air drake hide", "Fire drake hide": "fire d
                   "Bust": "bust", "Scroll": "rolled scroll",
                   "Coins": "coins", "Stick": "stick", "Hoe": "hoe", "Jar": "jar",
                   **{name: "ingredient" for name in ("Baya leaf", "Erdlu blood", "Randar", "Hervelian", "Bartini",
-                                                     "Garvinalia", "Sethuli oil")}}
+                                                     "Garvinalia", "Gavinalia", "Sethuli oil")}}
 # (the sequel's, from its walkthroughs; its names, which Shattered Lands' never are: "Crystal rod", not "Crystal Rod")
 VULTURE_MEAL = True  # (the cooked vulture switch, from the dice log: the vulture's blurb hints at a meal)
 CLOTHES = ("Pants", "Shirt", "Tunic", "Coat", "Robes", "Vest", "Hat")  # (worn clothing, the sequel's Pants,

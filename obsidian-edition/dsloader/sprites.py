@@ -44,6 +44,7 @@ SPRITE_BASE = 2450  # (pairs: object 300's walking picture 2450, its combat one 
 PARTY_OBJECTS = range(300, 314)
 PARTY_CREATURES = range(32000, 32000 + game.PARTY_SIZE)  # (the ready-made party's own objects)
 SPARES = range(314, 314 + game.PARTY_SIZE)  # (each party place's spare pair: 314 + the member)
+SHEET_NUMBER = 0x10  # in a character's sheet: their number (a word), 0 in an empty place
 TSR_SMALL_PICS = 1893  # DSCLOG's header: each member's walking picture for their small figure (SMALL_FIGURE)
 # Things on the map: 32 bytes each, by combatant; +0Fh the picture-cache slot it is drawn from,
 # +18h its walking picture's number
@@ -79,7 +80,7 @@ STALE = 0xFFFE
 # is left till the next area (the figure as it was) unless the store and the table keep room for
 # it and for the game's own (_room_for).
 SLOT_LENGTH, SLOT_PLACE = 0x02, 0x06
-STORE_SIZE = 0xB5000
+STORE_SIZE = 0x1B5000  # (the game's own is 0xB5000: gamepatch "picture_store")
 STORE_SPARE, SLOTS_SPARE = 0x10000, 24  # (left for the game's own new pictures: a monster's, a spell's)
 # The store is a handle of the game's paged memory manager (handle table DS:47FAh, 14 bytes: +0 the
 # first page link, +2 its id, the handle's high word, +4 its size; the page directory cached in
@@ -665,6 +666,14 @@ def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda 
     return gear, tuple(sorted(armour))
 
 
+def _same_member(before, now) -> bool:
+    """Whether two of Dresser._who's are one member: in their place still, or moved (told by the name too: new
+    characters share a sheet number); a new name in the same place is still them."""
+    if before is None or now is None:
+        return before is now
+    return before[1:] == now[1:] or (before[:2] == now[:2] and before[3] == now[3])
+
+
 class Dresser:
     """Keeps the party's sprites in the running game dressed in what they wear: each outfit
     written into the Loader's copy of SEGOBJEX (COPY_FILE) at its own length, and the game made to
@@ -734,6 +743,7 @@ class Dresser:
             # (the built pictures too: plain ones were chosen to fit the old copy's room, and a copy
             # with more room would hold them as they are: never dressed. Codex's #846)
             self.shown, self._built, self._reloads, self._changing = {}, {}, {}, {}
+            self._worn_by = {}
             try:
                 objects = gff.read_gff(data)
             except (gff.GffError, struct.error):
@@ -877,23 +887,63 @@ class Dresser:
                 out.setdefault(obj, (member, obj))
         return out
 
+    def _who(self, member: int) -> Optional[Tuple[int, int, bytes, int]]:
+        """Who is in a party place, to tell when somebody else is: (the place, their sheet's number, name,
+        figure), or None for an empty one (a dropped member's record stays behind, its sheet's number 0)."""
+        rec, sheet = self.gd.creature(member), self.gd.sheet(member)
+        if len(rec) < game.CREATURE_SIZE or not rec[game.CREATURE_NAME] or len(sheet) < SHEET_NUMBER + 2:
+            return None
+        number, = struct.unpack_from("<H", sheet, SHEET_NUMBER)
+        figure, = struct.unpack_from("<H", rec, CREATURE_FIGURE)
+        return (member, number, bytes(rec[game.CREATURE_NAME:game.CREATURE_NAME + 16]), figure) if number else None
+
     def small_pictures(self) -> List[int]:
-        """Each party member's (0-3) walking picture as the copy shows it dressed, 0 for one not
+        """Each party member's (0-3) walking picture as the copy shows it dressed for THEM, 0 for one not
         dressed yet: DSCLOG's SMALL_PICS, whose frame 0 the game draws as the member's small figure
-        (the inventory's party column; else the plain frame it read once at start-up)."""
+        (the inventory's party column; else the plain frame it read once at start-up). A pair still in the
+        outfit of who had it before (a member dropped, or moved to another pair by one added ahead of them)
+        is its wearer's until it is written anew: the column is drawn as ADD's list closes, before the
+        Loader has dressed anybody."""
         out = [0] * game.PARTY_SIZE
-        for obj, (member, _) in self.objects().items():
-            if obj in self.shown and member < game.PARTY_SIZE:
-                out[member] = picture_ids(obj)[0]
+        pairs = {member: obj for obj, (member, _) in self.objects().items()}
+        worn_by = {obj: who for obj, who in self._wearers().items() if obj in self.shown}
+        for member in pairs:
+            who = self._who(member)
+            if who is None or member >= game.PARTY_SIZE:
+                continue
+            for obj in [pairs[member]] + sorted(worn_by):
+                if obj in worn_by and _same_member(worn_by[obj], who):
+                    out[member] = picture_ids(obj)[0]
+                    break
         return out
 
+    def _wearers(self) -> Dict[int, Tuple[int, int, bytes, int]]:
+        """{object: who its pictures in the copy are dressed as (_who)}."""
+        return self.__dict__.setdefault("_worn_by", {})
+
+    def _being_made(self) -> List[int]:
+        """The party places (0-3) whose record is the creation screen's (its figure is creationfigure's)."""
+        first, made = (game.far_pointer(self.gd.guest, self.gd.ds, at)
+                       for at in (game.CREATURES_PTR, game.CREATION_CREATURE_PTR))
+        return [member for member in range(game.PARTY_SIZE) if first + member * game.CREATURE_SIZE == made]
+
     def write_small(self, tsr_hdr: int, creating: bool = False) -> None:
-        """SMALL_PICTURES written to DSCLOG's SMALL_PICS where they changed (all 0 while a character is
-        being made: the creation screen's figure is creationfigure's)."""
-        want = struct.pack("<%dH" % game.PARTY_SIZE,
-                           *([0] * game.PARTY_SIZE if creating else self.small_pictures()))
+        """SMALL_PICTURES written to DSCLOG's SMALL_PICS where they changed (0 for a character being made:
+        the creation screen's figure is creationfigure's. The others keep theirs: leaving the screen draws
+        the inventory's column at once)."""
+        pictures = self.small_pictures()
+        for member in self._being_made() if creating else ():
+            pictures[member] = 0
+        want = struct.pack("<%dH" % game.PARTY_SIZE, *pictures)
+        self._small_at = tsr_hdr, creating
         if self.gd.guest.read(tsr_hdr + TSR_SMALL_PICS, len(want)) != want:
             self.gd.guest.write(tsr_hdr + TSR_SMALL_PICS, want)
+
+    def _small_again(self) -> None:
+        """WRITE_SMALL in the middle of a pass, as soon as a pair is somebody else's."""
+        at = getattr(self, "_small_at", None)
+        if at is not None:
+            self.write_small(*at)
 
     def _point(self, member: int, figure: int, target: int, reload: bool = False) -> bool:
         """MEMBER's things on the map drawn with TARGET's pictures (their FIGURE's object's, or
@@ -954,7 +1004,11 @@ class Dresser:
         changed = []
         reloads = self.__dict__.setdefault("_reloads", {})
         changing = self.__dict__.setdefault("_changing", {})
-        for obj, (member, figure) in self.objects().items():
+        wearers = self._wearers()
+        dressing = [(obj, member, figure, self._who(member)) for obj, (member, figure) in self.objects().items()]
+        # (a pair another member still wears last: they have their own by then)
+        dressing.sort(key=lambda d: d[0] in wearers and not _same_member(wearers[d[0]], d[3]))
+        for obj, member, figure, who in dressing:
             if member in beasts:
                 continue
             if not pair_free(self.pics.chunks, obj):
@@ -990,6 +1044,7 @@ class Dresser:
                     # (dressed so before: the copy holds these already, written by the Dresser before
                     # a reconnect, and the game has loaded them or will: nothing to load anew)
                     self.shown[obj] = key
+                    wearers[obj] = who
                     if self._point(member, figure, obj, reload=False):
                         changed.append(obj)
                     continue
@@ -998,14 +1053,21 @@ class Dresser:
                 left = [p for p in pictures if p not in self._in_store(pictures, dry=True)]
                 if left and not self._room_for(sum(self._room(p) for p in left), len(left)):
                     continue  # (no room to load it anew: left as it is, tried again: STORE_SIZE)
+                if obj in wearers and not _same_member(wearers[obj], who):
+                    del wearers[obj]
+                    self._small_again()
                 if not self._write(pictures):
                     continue
                 # (shown before they are loaded anew: were it left out after a short read, the next
                 # pass's reconnect shortcut above would find the copy holding them and load nothing)
                 self.shown[obj] = key
                 reloads[obj] = pictures
+                wearers[obj] = who
+                self._small_again()
                 if role == shapeanim.ROLE and figure in shapeanim.FIGURES:  # (its change into a beast begins so)
                     changing[figure] = pictures[picture_ids(obj)[0]]
+            else:
+                wearers[obj] = who  # (the same outfit: whoever has the pair now, a new name too)
             pending = reloads.get(obj)
             if pending is not None:
                 placed = self._in_store(pending)

@@ -56,8 +56,16 @@
 
 (The talk in the Loader's [Journal tab](LOADER.md#the-journal-tab), which took the place of the Dialogue tab.)
 
-The game keeps the clicked reply's row at DS:1F0A while it flashes it; the log
-reads the reply's text from the game's own list.
+The game keeps the clicked reply's row at DS:1F0A (Wake of the Ravager: DS:25BA) while it flashes it, about 7 ms on Dark
+Sun Recompiled: too short to be sure of. So the patch `reply_kept` (7D9A2h; 88914h in the sequel) adds the reply's
+number, from 1, to a byte that stays (`game.REPLY_SUM`, DS:5734; DS:6553: the last of the tenth reply's text, which no
+reply is long enough to reach). When the byte has grown and no flash was seen, the log takes the reply of that number
+from the list it kept. Two answers missed between two looks would read as one, their sum;
+the log looks far more often than a player answers.
+
+**Letters and books** (Wake of the Ravager). A script sends `BOOK` as a piece of text of its own before a letter's
+words, for the parchment, and `MAP` with a number for a drawn map; neither is shown. `textlog.writing` takes the first
+off, the Journal's file keeps it as the mark of one, and the speaker is `speakers.WRITTEN`.
 
 **Learned speakers' names.** The dialogue window gets only a portrait number.
 When the game runs a script on someone (clicked, or coming up to the party) it
@@ -79,7 +87,7 @@ said under it ("I'm Kurzak, leader of the guards"), the replies offered ("You
 must be Magnolia"), the narration around it and the pictures themselves.
 Shattered Lands' scripts show 107 faces, every one named (103 with a 4Fh
 line under them; 8, 22, 23 and 109 only with replies or narration); Wake of
-the Ravager's show 161, 159 named. A name
+the Ravager's show 161 by number, 159 named, and seven more kept in a number (below). A name
 comes from, first to last:
 
 1. the player's own (`settings.json`'s `speakers`);
@@ -109,7 +117,10 @@ arena's prisoners (portrait 118, script 5) are the only pair. About nine lines i
 for you?") take the name of the nearest line that does, under the same face and in the same talk
 (`journal.names`), or keep the role. `test_speakers.test_the_words_tell_*` tries every line of both games.
 Known gaps: the ghosts of Korbnor's palace (portrait 120, script 101: a guard, a smith and a prince) are `Ghost`,
-and script 24's and 156's rumors, which many people tell, are under the face's role.
+and script 24's and 156's rumors, which many people tell, are under the face's role. Seven of the sequel's faces
+(`GIVEN_FACES` in the test) are set only by a number the script keeps (GPL 148, 155, 175), so a search for command
+54h with a number misses them: Tyr's passers-by (`CITIZEN`: script 155 draws their name from twenty), traders and
+the Veiled Alliance's members. The test also fails on a script where a face of two names speaks and no one is given.
 
 The sequel's tables are keyed by its own numbers (`RavDiceLog` keeps a sequel
 face as `RAV_PORTRAITS` + its number), so neither game's names stand for the
@@ -617,6 +628,10 @@ each page's buttons, a rectangle with a target (a page, `CLOSE`, or `ASK` + a nu
 `Pages.ask(number)` gives the next pages for a click on an `ASK`, for a screen with too many to send at once,
 or None to close them.
 
+What is slow in a page (the stone, the burnt parchment, the maps, the scripts' index for the Journal) is drawn ahead by `pagescreen.warm`, in a
+thread the dice log starts once a game is loaded; a page opened meanwhile waits for the part being drawn (`_making`). Recompiled keeps
+the menu's picture until the page comes, so `show` sends a packet of no pages when none can be made.
+
 A button lights up under the pointer and shows that it is pressed; it acts when the mouse is let go on it. `Pages.looks` gives both
 pictures from the button's own pixels (`buttonlook.py`): the stone buttons take the colours the games' own have under the
 pointer (their USE screens' MAGE and LEVEL: the face 24 steps lighter, yellow letters) and sink while pressed, which the games' own don't;
@@ -892,6 +907,36 @@ from the class: on NEW (`[0E9Ch]` -1, the sequel's `[112Eh]`) they keep the sphe
 words). The kit byte stays `KIT_OPEN` through the dice: DSCLOG2's `NEW_SHEET` makes it 0 only at
 DONE's copy (return address 6E162h).
 
+**No click and no key while DONE runs** (`cr_done_begun`, `cr_done_clicks`, both games). DONE (6649Ch; the sequel's 6E0B8h) opens the pick
+windows from inside the creation screen's own handler, and a click or key left waiting as one of them closes goes to that handler
+again: over the die it rolled the finished character once more, and Escape would drop it. DONE marks its start with FEh in DS:0046h, the
+CR of the C library's "Null pointer assignment" (a byte nothing reads in play), and the handler answers clicks and keys with 0 while it stands.
+DONE's end puts 0 there as the screen's windows go (`cr_done_over`): the opening's FFh (message 1) isn't sent for every board, and
+with the mark left standing the next new character's board took no click. Recompiled sets the same mark while its board's own pick windows
+are up. The five bytes come from a write that changed nothing: FFh to DS:1A58h (1C96h), the
+colour behind the hit points, which is FFh from the start. That byte itself can't be the mark: VIEW CHARACTER then draws
+the hit points on black.
+
+**The board closed at DONE** (`cr_done_board`, 66604h; 6E217h). DONE closes its two panels and then the window DS:11A4h (1431h) points to, the
+window on show. A preserver's CHOOSE A SPELL opens inside DONE, puts itself there and leaves 0, so the board (3011 in Shattered Lands, 19503 in Wake) stayed
+in the list of windows with the map drawn over it. Made with NEW in the middle of a game, no click reached the map again, and one where DONE had
+stood began DONE anew. DONE closes the list's first window now (far DS:A12Fh; A105h), which is the board once the panels are gone.
+
+**Five more of creation's faults** (2026-12-27, both games; all in DSUN.EXE):
+
+- `cr_blank_new_spells` (65C85h; 6D8AEh). The template a new character starts from is the last one's sheet, left there by DONE; the
+  opening sets it back field by field, but not the byte with the mod's new spells known (+45h; +3Fh), so a second preserver wasn't offered
+  those the first had learned.
+- `cr_new_alive` (65CF1h; 6D91Ah). The new character's creature record kept the status of the one before it in that place (+1Ch; +14h), and a
+  dead one is offered no spells: a preserver made in a dead member's place got no CHOOSE A SPELL.
+- `cr_marked_first`, `cr_marked_second` (63EFAh; 6BC81h, the rows marked on a page, as a mask). Leaving the spheres' page with an
+  Elementalist's two marks put both in DS:4982h (42C2h), and DONE took the higher for the cleric's own. The row of the sheet's second
+  sphere is left out now.
+- `cr_done_ranger` (66423h; 6E042h). DONE out of use for a ranger without a sphere, as for a cleric or druid.
+- `psi_table` (Wake of the Ravager, file 436F6h: selector 360h's table of the powers given). Power 0, Detonate, filled
+  places meant for others: P-KINESIS had it given and one pick fewer, P-METAB in place of Mind Blank, a psionicist three times. Now 4, 4
+  and 17 picks, Mind Blank everyone's.
+
 ## Spell slots on the USE screen
 
 ([In the features page](FEATURES.md#spell-slots-on-the-use-screen).)
@@ -1140,7 +1185,9 @@ When the game reads the key (not a peek: `MK_READ`), DSCLOG counts it in
 dice log's `_loot_pass` sees the count change and, once the window is shut,
 `dsloader/loot.py` moves each item into the backpack of the first member up and
 about with room, keeps what doesn't fit in the container, and writes a line of what
-each took. The Loader pauses the game and prepares the destination backpacks before
+each took. Coins (`loot.COINS`, SL's 56Dh-577h, the sequel's 384h-38Eh) go into the purse as the game's own click on
+them does, each worth its value times its count, and their records back on the free list. What was left behind, or
+the money, stands over the leader for a moment (`dicelog._float_over_leader`). The Loader pauses the game and prepares the destination backpacks before
 relinking the container. If a write fails, it restores the saved bytes in reverse
 order before the game resumes. Other keys, and T with no window open, pass as they were.
 
@@ -1151,8 +1198,16 @@ order before the game resumes. Other keys, and T with no window open, pass as th
 How: `SELL_KEY`, next in `OUR_KEY`, takes S (1F73h) or Shift+S (1F53h) only on a
 shop's screen. `SHOP_LOOP` (the shop's loop, [beside its
 shine](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures)) stamps the BIOS tick in `shop_at` (+1858) on
-each pass, and S counts only within `SHOP_FRESH` (2) ticks of it. When read it
-is counted in `sell_seq` (+1852) with the member on show (the game's 3931h:25Bh,
+each open pass. Both games clear it on exit. S needs a pass within `SHOP_FRESH`
+(2) ticks, the shop flag set and WIND 13500 first in the window list.
+The helper clears the stamp before publishing the press and only rearms S
+when the question has returned. The next pass consumes the request even
+if the shop closed or the press is more than two ticks old. The helper checks
+the front window before showing the offer and again after TAKE IT. The Loader
+checks the shop, merchant and pending request before offering and paying.
+A timeout withdraws the payment request.
+
+When read, S is counted in `sell_seq` (+1852) with the member on show (the game's 3931h:25Bh,
 `sell_member` +1854) and the merchant (DS:179Ch, `sell_merchant` +1856); the key
 goes on to the shop, which does nothing with it (not Escape, which shuts the shop). The dice log's `_sell_pass` sees the new count and puts the
 shop's offer in `SELL_BOX` (the tail's, right after `SAVE_TEXT`, which the header's
@@ -1594,6 +1649,13 @@ isn't 0, whatever the thing is and however many) and the four floating labels
   `LBL_CLICK` is on that label's thing. The Loader sets the bit (the byte after the four slots,
   `labels.CLICK`) for the names of what can be used only, and clears it before a slot is written
   again. What a click then does, how far it reaches and who minds is the game's as before.
+- **The wide picture of Dark Sun Recompiled** (2026-12-27). It shows the map far beyond the game's 320x200 screen, and the game's
+  pointer only stands in for the hand out there. The program says what it shows in four words at 0040:00F4h (`usable.seen_view`)
+  and where the hand is, in fours of dots from the picture's corner, in the two bytes at 0040:00FEh, given with bit 4 of the word
+  before them (`usable.hand`). The names go to what is nearest the hand anywhere in that picture. The table then marks all that can
+  be used in the region: it stays the same while the map scrolls, and each change of it draws the whole picture again. A name
+  beyond the game's screen is placed, and a click on it taken, by the program (`named_at` in its `runtime/wide.c`): it scrolls or
+  walks there and then clicks the thing. In DOSBox those words are 0 and nothing changes.
 - **Names of our own** (`usable.NAMELESS`): the sack in Merzol's hay (object 1387) has none in the game.
 - **Measured** in DOSBox (the slave pens' hall, the party walking, 20 s runs
   alternated): nothing marked 19.5 frames a second and 155 map units a second
@@ -1905,7 +1967,7 @@ report's records (32 to 16, taken half as often).
 (FLI, the intro and the rest) with a player of its own (831D4h) in mode 13h,
 chained, and asks after each frame for the Shift keys only (`test ax,3` at
 8335Ch: Shift held about a second skips the intro; no other key does). Its
-narrated opening after START GAME, and any spoken map scene, waits in a loop
+narrated opening after START GAME waits in a loop
 for the speech to end (69BDDh: `call 230:51 / or al,al / jnz`), with a planar
 picture up, and can't be skipped at all. DSCLOG2 puts SL's arrow in both:
 `FLI_KEY` after each frame (a press makes the Shift bits, so the game's own
@@ -1921,6 +1983,13 @@ otherwise. The pointer's start and speed are SL's `MOUSE_SET` (2F110h, after
 the ranges) and `MOUSE_INIT` (39F0Bh, after the reset). The sequel has no ICON
 6001 or PAL 1, so the Loader writes `POINTER.BIN` from the Shattered Lands
 folder (`ravager.write_pointer`).
+
+**A map scene's voices** (`voice_wait`, since 2026-12-27). A script's request 44 plays `SPCHn.VOC` (222EAh)
+and waits in a loop of its own (2240Fh) with the same bytes as the opening's, so `SPEECH_WAIT` is put there
+too, at 22414h: a click ends that voice, and the text box kept back comes at once and stays up. The longest is
+the quarrel at the Verini Temple's meeting (`SPCH56.VOC`, 2 minutes 25 seconds). A key doesn't end it: DSCLOG2
+has no room for the test. Dark Sun Recompiled only (`ravager.RECOMPILED_ONLY`): in DOSBox the game's own arrow
+stays on the map while a voice plays, and `SPEECH_WAIT` drew a second one beside it.
 
 **The opening told once** (the patches `narration_once*`, `test_narration_once`). START GAME notes narration
 49 (`INTR49.VOC`) in a byte, selector 370h +4 (812C9h), and a map script's request another number; the
@@ -2145,7 +2214,12 @@ no fight; not while a game is loading (the dice log's `_party_check`: the party 
 clock went back) and, after a fight, not within a minute of the last autosave. The Loader keeps
 observing the area and fight while a keypress or an in-progress request has priority. A due
 autosave waits for a free request slot and the usual map conditions. The dice log's load signal
-resets the area and fight timers. Slots 1-5 hold quick saves and slots 6-10 hold autosaves. Each
+resets the area and fight timers. The first running map after that signal sets the starting area.
+The region can still be the old one when the signal ends, so comparing against it could trigger
+another autosave four seconds later. Names alone cannot identify a save, since the clock shows
+only minutes and different areas can have the same shortened name.
+
+Slots 1-5 hold quick saves and slots 6-10 hold autosaves. Each
 kind takes its first empty slot, then its oldest file.
 
 **The disk.** The game's save shows "Disk Space Low !!!" in a box that waits for a click when
@@ -2203,6 +2277,10 @@ A New character counts as Okay wherever the game tests for Okay: a jump each
 (`NEW_AS_OKAY` in `dsloader/gamepatch.py`), and `game.py` does the same.
 
 ## Game speed
+
+The [speed presets](PLAYING-WITH-THE-MOD.md#speed-presets-by-engine) give cycles per millisecond.
+DOSBox-X uses the normal core at 8,000 and a dynamic core for Faster and Fastest.
+The higher settings compensate for less work per cycle than GOG's DOSBox 0.74 (see `dosboxx.SPEEDS`).
 
 ([In the features page](FEATURES.md#game-speed).)
 
@@ -2385,3 +2463,28 @@ Tests: `tests/test_launch.py` (the picture's lines for every window), `tests/tes
 stored choice read, anything unknown the default; DOSBox's `[midi]` lines; Windows' device names
 read through a stand-in for winmm; the Loader's list) and `tests/test_viewer_options.py` (the
 window's two choices).
+
+## Loader contrast, fonts and installed portraits
+
+Portraits and the title's lettering are read from your installed game at
+run time (GPLDATA.GFF and RESOURCE.GFF in the install folder the Loader
+remembers); nothing from the game is copied into the Loader. Without the game
+installed the window uses its own lettering and no portraits.
+
+The Loader aims at Ontario's accessibility standard (the AODA's) for software people read, WCAG 2.0
+level AA:
+
+- **Contrast:** every colour used for text has at least 4.5:1 contrast with
+  its background (the game's lighter stone is kept for bevels, not behind
+  text). The combat log in the game draws in the game's own palette: each
+  line takes the nearest of its colours that reads at 4.5:1 on the panel (5:1
+  in Wake of the Ravager).
+- **Colour is never the only signal:** log lines say `HIT`, `miss`, `saves`
+  and so on in words, and changed bytes in the record view are underlined as
+  well as highlighted.
+
+- **The game's font** is used only for the window's title and, where they fit, the names and short
+  readings on the character cards: it's a 9-pixel bitmap font, fine enlarged as a heading but harder
+  to read than ordinary text, so everything else is in the system's fonts. The combat log in the
+  game uses a small font of the Loader's (8 pixels a line; its header, buttons and filters in the game's); the
+  same lines are in the Dice log tab at any text size.

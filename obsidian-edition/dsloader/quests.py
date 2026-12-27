@@ -180,12 +180,16 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("notaku-bloom", "Notaku's second errand", NOTAKU,
           "A terror bloom was found and brought to Notaku.",
           "Notaku has a second, more dangerous errand for the party.",
-          given=(N(96, 2),), done=(N(96, 4),), confidence=MEDIUM, sites=((156, 636),)),
+          given=(N(96, 2),), done=(N(96, 4),), confidence=MEDIUM, sites=((156, 636),),
+          # (199 and 579: the errand told and taken on, script 155)
+          stages=((F(199), "Notaku needs a terror bloom for a client. Look for one due west of him, among the rampagers."),)),
     # (5 or 6 is set at the end of the talk the reward opens)
     Quest("notaku-stinger", "Notaku's urgent errand", NOTAKU,
           "A mastyrial's stinger was brought to Notaku.",
           "Notaku urgently needs a rare spell component for a client of his.",
-          given=(N(96, 4),), done=(N(96, 5),), confidence=MEDIUM, sites=((156, 1613),)),
+          given=(N(96, 4),), done=(N(96, 5),), confidence=MEDIUM, sites=((156, 1613),),
+          stages=((F(579), "Notaku needs a mastyrial's stinger for a client. It's worthless unless the mastyrial has "
+                           "eaten quirri birds."),)),
     # ---- the sand oasis (region 18) ----
     Quest("oasis-seed", "A seed for the oasis", "The sand oasis",
           "A seed was planted where it can grow, to the joy of the oasis's keeper.",

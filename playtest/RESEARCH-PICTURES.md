@@ -137,7 +137,7 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   logs/2026-11-08-memory-pass.md and logs/2026-11-09-memory-pass-2.md. Comparing builds: [builds,
   the Loader and the tests](PLAYTESTING.md#builds-the-loader-and-the-tests).
 - **The picture store** (logs/2026-11-09-missing-figures.md): the game's store (741,376 bytes,
-  fixed, DSUN.EXE 60D9Bh) and its table of 300 picture slots (load segment + 3E60h; DS:1F84h the
+  fixed, DSUN.EXE 60D9Bh; 1 MB more with the mod since 2026-12-27, 1,789,952, `picture_store`) and its table of 300 picture slots (load segment + 3E60h; DS:1F84h the
   slots taken) are given back only at an area load. The pens load 203 of the 300 slots on arrival
   and walking about adds none (`slotcount.py` at each stop; logs/2026-11-09-picture-slots-explore.md);
   fights add a few (bodies, dropped items, spells). Wake of the Ravager's "graphics disappear" note
@@ -150,7 +150,7 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   PIC_REUSE reuses free slots past 300. **Figures gone from the map** (the party, at times the foes,
   not drawn though their places are right; clicks on them miss) mean the store ran out: check
   `cachelist.py` (slots taken) and `cachelist.py all` (the last slot's place + length against
-  741,376), and reload the save or change area to start afresh; I then Escape draws them again for a
+  1,789,952), and reload the save or change area to start afresh; I then Escape draws them again for a
   while. How it was found and what it did before the fix: [the picture
   store](HISTORY.md#figures-gone-from-the-map-the-picture-store).
 - **Pictures after RESTART** (logs/2026-12-27-small-faults.md): test a new game after RESTART too, from a map with many pictures (the
@@ -860,6 +860,28 @@ The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-d
   of the desert at area 7, round square (42, 52), on Dark Sun Recompiled at 1920x1080, with the creatures put there
   ([how](logs/2026-12-26-feature-shorts.md#the-fourth-short-figures-that-move-2026-12-27)). `crop=960:600:480:180` from 0.3 seconds of the first
   film, `crop=960:690:480:180` from 5 seconds of the second. Colours as for `shapeshift-change.gif`.
+
+### Retakes of 2026-12-27
+
+[The log](logs/2026-12-27-manual-pictures.md), with what every picture of the manual was compared with. All on Dark Sun Recompiled at 1920x1080, the
+software renderer (`SDL_RENDER_DRIVER=software`), no autosave or quick save, never saved, both games' files beside the test copy (without
+Wake's the Loader draws stand-ins for the great axe, two-handed sword, lotulis, double spear, trikal and darts).
+
+- **Places in the wide view** (picture positions; the window at 0, 0 puts the picture at 5, 28): the title menu's CREATE CHARACTERS (960,503) and LOAD SAVED
+  GAME (1005,589); the game menu's Character (483,287), Journal (960,287), Saves (1216,287); View Character's four members (509,322), (766,322), (509,622),
+  (766,622), a right-click on an empty one, then NEW at (755,330), (995,330), (870,627), (1127,627); on the wide creation screen the classes at x 1000, y 195 and 31
+  a row, the lower parchment at x 990, y 565 and 31 a row, KITS (945,692), DONE (1112,868), EXIT (1140,780). The wide creation screen for a
+  title-menu character needs a dice log with the wide sheets on (`PT_WIDE_SHEETS=1`, `widedice.py`).
+- `wide-inventory-sl.png`, `wide-inventory-ravager.png`, `wide-inventory-thief.png`, `wide-creation-sl.png`: only the wide halves are new (a whole grab box-scaled to
+  959x541, at (733,33), the second row's at (733,619)); the game's own halves are as they were. The Battle Mage: a human, PRESERVER, KITS, BATTLMAGE.
+- `wide-creation-panels.png`: the four whole grabs box-scaled to 960x540, at (0,34), (972,34), (0,620) and (972,620).
+- `show-usable.png`, `creation-weapons.png`, `game-journal-talks.png`: whole grabs, 1920x1080. The Alt picture is `pens-after-arena` with the key held; the
+  gladiator's window opens on WEAPONS; the talk is Wake's Beggar in Tyr, "Why must you beg on the streets?", then the Journal's TALKS.
+- `weapon-of-choice.png` (a Swashbuckler, the pointer on the long sword) and `weapon-picker-options.png` (a fighter, a fighter/air cleric, the pointer on the
+  bow, 12 apart): the window cut out at 1080x921 from (420,81), three screen dots made two.
+- `xp-next.png`: View Character's lower panel, 690x246 from (888,600), Cilla of `pens-after-arena` picked.
+- `celgor-shop.png`, 1932x540: two whole grabs box-scaled to 960x540, 12 apart. `selling-junk-celgor`, `gameflags.py 760=0 761=0 762=0` in memory (he
+  hasn't met the party then), a look at Celgor, Talk, the first answer twice, "Show us what you have".
 
 ## Research with pictures, not for the docs
 

@@ -11,6 +11,7 @@
   - [An archer's last arrow and a dry quiver](#an-archers-last-arrow-and-a-dry-quiver)
   - [Three limits in the game's code](#three-limits-in-the-games-code)
   - [A fight against a charmed companion alone](#a-fight-against-a-charmed-companion-alone)
+  - [A fight with the last foe in a cloud](#a-fight-with-the-last-foe-in-a-cloud)
   - [Graphics disappearing in a busy area](#graphics-disappearing-in-a-busy-area)
   - [The game's script bugs](#the-games-script-bugs)
   - [Restored people and answers](#restored-people-and-answers)
@@ -33,6 +34,8 @@
   - [Our creatures in the arena](#our-creatures-in-the-arena)
   - [The cooked vulture](#the-cooked-vulture)
   - [Defilers' scrolls](#defilers-scrolls)
+  - [Gifts](#gifts)
+  - [Harm to the whole party](#harm-to-the-whole-party)
   - [Festivals](#festivals)
   - [The four messengers](#the-four-messengers)
   - [What a party brings into the sequel](#what-a-party-brings-into-the-sequel)
@@ -250,6 +253,10 @@ after the `ns_list_` patches):
   the sheet's +3Ch. DSCLOG's `NS_SIDE` (over the end routine's "jmp 788BBh",
   78785h, where an effect has no case of its own) sends Berserk and Confused
   to the charm's case (787E9h).
+- **`charm_end_foe`** (787E9h, Shattered Lands): that sheet calls the guards of the pens' fountain, and
+  others whom a script sets on the party, bystanders (4). One whose charm or Domination ended took no
+  more part in the fight. A 4 now becomes 2 (a foe) while the fight word (377Eh:19h) is up. Wake of the
+  Ravager keeps the side in the effect's own record (+256h) and needs nothing. `test_charm_end_foe.py`.
 - **The computer's walls**: the AI's cast (6466:0000h) gives a spell's two
   points the chosen cell's middle (5A38Ch, four pushes), and a wall (a record
   whose target, +0Ch, is 2) is as long as its points are apart: one point.
@@ -320,7 +327,9 @@ after the `ns_list_` patches):
   `menu_page_up` and `menu_page_down`); a halfling's +1, given for a sling or a staff sling alone, by the
   item type of the weapon of the attack in the attack set-up's frame (`halfling_range`, `halfling_sling`,
   `halfling_sling_types`, both games; `game.halfling_shot` for the dice logs and the THAC0 shown); Extra
-  Hit Points' renewal reading the record at its own number (`extra_hp_record_*`, Shattered Lands alone);
+  Hit Points' renewal left out (`extra_hp_ends`, Shattered Lands: the record's +9 it counts by is the hit points given, and
+  each renewal goes in front of the owner's records, so the removal took off a neighbour; the sequel's case for it
+  now does Return to the Earth's end, `dust_case` and `dust_ends`);
   the thri-kreen bite's race read only for a person (`kreen_bite_race`, `kreen_bite_test`, Shattered Lands
   alone); and two the report had first left, both games: a spell's area, laid out piece by piece, left out
   each square where a creature stood, its test of the walk map's figure bit asking for 1 where the bit is
@@ -432,8 +441,36 @@ in the game ends a charm early except the end of a fight. Byte patches in the pr
   fight's end (57291h on) takes the charm off and gives the member its side back, as it always did. In the sequel both sides look, so there
   a member on another side than the party's looks for nobody, nor does a dead foe or ally, and a foe that sees a member of the party's
   side still keeps the fight going. The middle of each loop is written again, shorter, to make room; the rest is as it was.
+  Since 3.0.1 a member with status 3 or more (Out Cold, Dying, Dead) looks for nobody either: with three of the party down among the
+  guards, the fourth, far off, was given turn after turn (rounds 13 to 16 in the play).
+- **`end_move_waits`** (1C84Eh; 1FED9h). The window that opens by itself when the one whose turn it is can't walk any more now asks the
+  list of enemies at 1 square first, and stays shut if there is one and a strike is left (the turn flags' bit 1). The second call
+  into the list's overlay is kept where it was: DOS relocates its segment word.
 
-Verified in both games: [log](../playtest/logs/2026-12-26-charmed-last-foe.md). Tests: `test_fight_over_charmed.py`.
+What a fight's end takes off the party (59D20h, 789D4h; the sequel's Paralyzed at 5E5FAh): Paralyzed, Stuck and Charmed. Whoever is Out
+Cold gets up with 1 hit point and summoned creatures leave. Every other effect, Bless among them, keeps its time and runs down on the map.
+
+A web's squares, like a cloud's, block sight for spells, slings and bows (80h), so two sides on either side of one can't shoot.
+
+Verified in both games: [log](../playtest/logs/2026-12-26-charmed-last-foe.md); the fallen and the window in Shattered Lands
+([log](../playtest/logs/2026-12-27-sl-faults-third.md)). Tests: `test_fight_over_charmed.py`, `test_end_move_waits.py`.
+
+## A fight with the last foe in a cloud
+
+([In the bugs fixed](GAME-BUGS.md#sides-and-blows).)
+
+The same list of living foes in sight (above) is what a cloud emptied: Produce Fire, Wall of Fog and the like mark their squares as
+blocking sight (80h in the area's square map; a wall is C0h), so a foe inside was seen by nobody and the fight ended round it. Byte
+patches in both programs, no helper code:
+
+- **`fight_in_cloud_from`, `fight_in_cloud_to`** (56D4Ch, 56D6Eh; the sequel's 5AA20h, 5AA45h). The list hands its caller's mode on to the
+  trace of sight. `fight_over_charmed` asks with 2, everybody else as before with 1.
+- **`fight_in_cloud_trace`** (1A4FFh; 1C993h). Asked with 2, only a square both blocking and taken for good (80h and 40h, a wall or a closed
+  door) stops the trace. A body in a cloud has those bits as well, but is marked as a creature's (20h), and passes.
+
+What a creature or a player sees, and may aim at, is unchanged.
+
+Verified in both games: [log](../playtest/logs/2026-12-27-wake-playtest-faults.md). Tests: `test_fight_in_cloud.py`.
 
 ## Graphics disappearing in a busy area
 
@@ -783,6 +820,12 @@ the debt before flag 357, pays 5,000 ceramic and drops the piece only if still o
 payment lines are new. The ssurrans leave and the debt clears. When Wyrmias is gone, MAS 3 can
 spend bit 8 and leave Red Slaads in the dead village even if the party has yet to collect.
 That ending now preserves the other bits of number 52.
+
+**The Gem Fields' false domes.** Region 6 has two (kind -2028, at (17, 52) and (65, 72)): a cord, and 500 XP to whoever
+disarms it. In the game as sold a dome kept its trap after that, or after the cord went. Every touch of one starts at 1271
+in GPL 164. The disarmed or sprung one is marked there (8192 for the west one, 16384 for the east one, in number 51) and its
+kind becomes -2025, the ordinary dome's, at the next touch. It can't be changed as the ambush is made: command 25h loads
+the area's things again once the script ends, and the dome comes back as it was.
 
 ## New spells (wizard and 6th-level priest)
 
@@ -1766,7 +1809,10 @@ log changes Celgor's map thing instead (`celgor.own_figure`, run from the `Show`
 3150): a thing of object 296 drawn as 2123 in the arena while the leader is on no side or 138 is 1 or 3
 (his walk to the gate, when the party may be on its side again), or of object 1000 in the pens with 138
 at 5, gets +18h = 3150 and +0Fh (its picture cache slot) = FFFFh; the view is drawn again (DSCLOG's
-redraw word) and the game loads 3150, and 3151 in a fight, as for any picture. The show's line at the
+redraw word) and the game loads 3150, and 3151 in a fight, as for any picture. Whether the copy holds his pair
+(`celgor.figure_in`) is asked once a game; on Dark Sun Recompiled 3150 has the frames of a figure that moves while it
+stands after its own 15 (`idle.grown_from`), and the steps are the Defiler's, whose picture has the same number of frames
+of the same sizes. The show's line at the
 gate and the pens' talk (`kalzith.conversation`: 121 with 138 at 5, the old face 101 else, which nobody sees now) show portrait 121.
 
 ## Semyon
@@ -2152,6 +2198,29 @@ sequel teaches from a 310xx object by its power (a 313xx one is cast instead), t
 DSCLOG2's `NS_SCROLL`. Checked in play (`playtest/logs/2026-11-27-ravager-defiler-scrolls.md`): a Draxan in
 Tyr's ambush made a defiler by its object (a test edit) was given a Spellbook of Blink (9,000), which lay in its
 body's container after it died, and Ar'Anda read it: `YOU LEARN THE SPELL`.
+
+## Gifts
+
+([In the bugs page](GAME-BUGS.md#scripts-that-stuck-or-ran-twice).) `gifts.py`, both games, over every script as the
+Loader's copy has it by then.
+
+- The scripts give with command 39h (how many, minus the object, to whom, from whom; 9999 for a new item). It returns 0 when
+  that pack is full or the giver hasn't the item, and the script then leaves a new one on the ground (25h).
+- Each such place tries things 0 to 3 of the map, the party's members, after the one talking. An object number of 0 or more
+  is a thing's index to the routine (DSUN.EXE file 6B121h).
+- `FULL` is said only where the script says nothing itself. `MADE` lists what was only ever dropped, `NOT_HIS` the gifts from
+  things the giver doesn't have (the Sage's wand and gem). The zombie's scroll (GPL 51) had no drop at all.
+- `UNSEEN` lists the gifts that vanished with every pack full, `MIS_LAID` those that fell as another item. The narrator's line opens a
+  box of its own (2Ah): text printed after the scripts' CLEAR and before a new box is never drawn.
+- A place that finds no room in its script (GPL 146, one of two in the Loader's copy) stays as it was.
+- Tests: `test_gifts.py`.
+
+## Harm to the whole party
+
+([In the bugs page](GAME-BUGS.md#scripts-that-stuck-or-ran-twice).) The scripts' command 2Dh with 7FFEh harms each member in turn
+(Shattered Lands' DSUN.EXE file A45Ah, Wake's D01Eh). It read how much again for each from the cell where every command puts its
+numbers (3781h:B8h, 3C13h:B8h), and a member's death runs scripts that write there. `script_harm_kept` and its two companions keep both
+numbers in the routine's own two words. No helper is in it. Test: `test_script_harm.py`.
 
 ## Festivals
 

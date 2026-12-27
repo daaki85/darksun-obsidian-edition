@@ -31,7 +31,8 @@
     "Crawlway open": {"number": 177, "bit": 11},
     "Crossed": {"number": 177, "bit": 12},
     "Saw the sledge": {"number": 177, "bit": 13},
-    "Met the Watcher": {"number": 177, "bit": 14}
+    "Met the Watcher": {"number": 177, "bit": 14},
+    "Told of the tunnel": {"number": 177, "bit": 15}
   },
   "encounter": {"visit": "Hunt roll", "ready": "Hunt ready", "repeat_after": "Stone", "chance": 35, "group": "Hunters"},
   "external": ["Night", "Watcher dead"],
@@ -3333,7 +3334,7 @@
     [null,[1464,1032,0,0,{"art":"grey-isles/watcher","base":114,"stats":{"name":"Old Watcher"}}]],
     [null,[1096,952,0,0,-165]], [null,[584,856,0,0,{"art":"grey-isles/wall-walker","base":53}]],
     [null,[632,808,0,0,{"art":"grey-isles/wall-walker","base":53}]],
-    [null,[1544,1064,0,0,{"art":"grey-isles/fire-pit"}]], [null,[1592,960,0,0,{"art":"grey-isles/jars"}]],
+    [null,[1544,1064,0,0,{"art":"grey-isles/fire-pit"}]], [null,[1560,984,0,0,{"art":"grey-isles/jars"}]],
     [null,[200,600,0,0,{"art":"grey-isles/chest"}]], [null,[976,976,0,0,{"art":"grey-isles/collapse"}]],
     [null,[912,334,0,12,{"art":"grey-isles/lamp-switch-1"}]],
     [null,[1424,1093,0,12,{"art":"grey-isles/lamp-switch-2"}]],
@@ -4354,7 +4355,7 @@
       }
     },
     {"at": [1544, 1064, {"art": "grey-isles/fire-pit"}], "rest": true},
-    {"at": [1592, 960, {"art": "grey-isles/jars"}], "water": {}},
+    {"at": [1560, 984, {"art": "grey-isles/jars"}], "water": {}},
     {
       "at": [200, 600, {"art": "grey-isles/chest"}],
       "use": {
@@ -4634,8 +4635,6 @@
     },
     {"rect": [6, 86, 16, 1], "actions": [{"clear": "At the lamps"}]},
     {"rect": [6, 88, 16, 1], "actions": [{"clear": "At the lamps"}]},
-    {"rect": [108, 24, 1, 15], "actions": [{"clear": "At the sign"}]},
-    {"rect": [111, 25, 1, 14], "actions": [{"clear": "At the sign"}]},
     {
       "rect": [25, 63, 1, 3],
       "unless": "Paving",

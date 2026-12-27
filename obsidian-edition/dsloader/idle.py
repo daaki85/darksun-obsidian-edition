@@ -155,6 +155,16 @@ def with_frames(picture: bytes, rows: Sequence[Rows]) -> bytes:
     return struct.pack(f"<IH{len(places)}I", start + shift + len(body), len(places), *places) + bytes(body)
 
 
+def grown_from(picture: bytes, own: bytes) -> bool:
+    """Whether PICTURE is OWN, as it is or with frames that with_frames put after its own."""
+    if len(picture) < len(own):
+        return False
+    count = frame_count(own)
+    more, start = 4 * (frame_count(picture) - count), 6 + 4 * count  # (the new frames' offsets stand before the first frame)
+    offsets = struct.pack(f"<{count}I", *(offset + more for offset in struct.unpack_from(f"<{count}I", own, 6))) if more >= 0 else b""
+    return picture[6:start] == offsets and picture[start + more:len(own) + more] == own[start:]
+
+
 def feet(script: bytes, picture: bytes) -> Dict[int, Point]:
     """Where each frame of the walking PICTURE stands on the ground, as SCRIPT places it."""
     places: Dict[int, Point] = {}
@@ -798,9 +808,8 @@ def chunks(objects: gff.Chunks, wake: bool, held: bool = False) -> gff.Chunks:
         if not number or ("BMP ", number) not in objects or drawn.get(number) and drawn[number] <= still:
             continue
         users: Dict[int, List[int]] = {}  # (the objects drawn with it, by their script)
-        for (kind, obj), data in sorted(objects.items()):
-            if not wake and kind == "OJFF" and obj in drawn.get(number, ()) and obj not in still:
-                users.setdefault(struct.unpack_from("<H", data, 14)[0], []).append(obj)
+        for obj in () if wake else sorted(drawn.get(number, set()) - still):
+            users.setdefault(struct.unpack_from("<H", objects["OJFF", obj], 14)[0], []).append(obj)
         if set(users) <= {number}:  # (a script of its own number: all of the sequel's, and ours in both games)
             users = {number: []}
         for script, theirs in sorted(users.items()):

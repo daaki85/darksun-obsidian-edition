@@ -26,7 +26,7 @@ Fine Bow and arrows (spellarrows.starting_gear).
 import struct
 from typing import List, Optional, Tuple
 
-from . import game, restrict, specialize
+from . import game, kits, restrict, specialize
 
 FIGHTER, GLADIATOR = 9, 10
 RANGERS = range(13, 17)
@@ -41,43 +41,43 @@ ITEM_PICTURE, ITEM_COUNT, ITEM_VALUE = 0x00, 0x02, 0x06
 ARROWS = (0xFBD2, 62, 0x36, 1, 20)  # (picture, type, name, price, how many)
 
 # By kind (specialize.KINDS): the plain weapon's type, name entry, picture (an item's +0: the
-# object's number negated) and price
+# object's number negated) and price (itemprices.py has the scale they are on)
 PLAIN: Tuple[Tuple[int, int, int, int], ...] = (
     (81, 0x1C, 0xFC0C, 45),    # long sword (bone)
     (18, 0x11, 0xFB5F, 1),     # club
-    (17, 0x10, 0xFB60, 2),     # dagger (obsidian)
-    (game.BONE_SHORT_SWORD_TYPE, 0x144, 0x10000 - 2419, 10),  # short sword (the Loader's, of bone)
-    (20, 0x13, 0xFB5D, 8),     # mace (bone)
-    (game.BONE_AXE_TYPE, 0x1A, 0x10000 - 2421, 8),  # axe (the Loader's, of bone: the game's is metal)
-    (game.BONE_GREAT_AXE_TYPE, 0x03, 0x10000 - 2574, 12),  # great axe (the Loader's, of bone: the game's only one is +3)
-    (112, 0xAD, 0x10000 - 2746, 8),  # pick (stone; icons.STONE_PICK, not the game's own two, which its scripts dig with)
+    (17, 0x10, 0xFB60, 10),     # dagger (obsidian)
+    (game.BONE_SHORT_SWORD_TYPE, 0x144, 0x10000 - 2419, 30),  # short sword (the Loader's, of bone)
+    (20, 0x13, 0xFB5D, 24),     # mace (bone)
+    (game.BONE_AXE_TYPE, 0x1A, 0x10000 - 2421, 15),  # axe (the Loader's, of bone: the game's is metal)
+    (game.BONE_GREAT_AXE_TYPE, 0x03, 0x10000 - 2574, 30),  # great axe (the Loader's, of bone: the game's only one is +3)
+    (112, 0xAD, 0x10000 - 2746, 35),  # pick (stone; icons.STONE_PICK, not the game's own two, which its scripts dig with)
     (3, 0x04, 0xFC05, 1),      # quarterstaff
-    (19, 0x12, 0xFB5E, 7),     # polearm (bone)
+    (19, 0x12, 0xFB5E, 30),     # polearm (bone)
     (44, 0x3A, 0xFC0D, 6),     # gythka (bone)
-    (21, 0x14, 0xFB5C, 10),    # cahulaks (bone)
+    (21, 0x14, 0xFB5C, 12),    # cahulaks (bone; the 1995 boxed set's price, p. 187)
     (48, 0x39, 0xFC0E, 2),     # chatkcha (obsidian)
     (1, 0x02, 0xFC07, 30),     # bow
     (64, 0x00, 0xFC09, 1),     # sling
     (0, 0x01, 0xFC08, 2),      # staff sling
     # Wake of the Ravager's kinds (DSCLOG's types, worldgear.py's names and prices)
-    (game.TWOHAND_SWORD_TYPE, 0x174, 0x10000 - 2680, 150),  # two-handed sword (obsidian)
+    (game.TWOHAND_SWORD_TYPE, 0x174, 0x10000 - 2680, 250),  # two-handed sword (obsidian)
     (game.LOTULIS_TYPE, 0x175, 0x10000 - 2682, 20),  # lotulis (stone)
     (game.DOUBLE_SPEAR_TYPE, 0x176, 0x10000 - 2684, 25),  # double spear (a gladiator's)
     (game.TRIKAL_TYPE, 0x177, 0x10000 - 2686, 24),  # trikal (a gladiator's)
     (game.JAVELIN_TYPE, 0x178, 0x10000 - 2688, 50),  # javelin (obsidian)
-    (game.DARTS_TYPE, 0x179, 0x10000 - 2690, 20),  # darts
+    (game.DARTS_TYPE, 0x179, 0x10000 - 2690, 1),  # darts
 )
 # Other plain weapons of a kind in the game, for a character who can't use PLAIN's (a fire cleric's
 # long sword obsidian, an earth cleric's metal or obsidian; SEGOBJEX's templates)
 OTHERS = {
     specialize.KINDS.index("long sword"): ((45, 0x1C, 0xFC0B, 75), (63, 0x1C, 0xFC0A, 500)),  # obsidian, metal
-    specialize.KINDS.index("dagger"): ((33, 0x10, 0xFB5A, 1), (game.BONE_DAGGER_TYPE, 0x10, 0x10000 - 2578, 2)),  # stone; bone (water)
-    specialize.KINDS.index("mace"): ((46, 0x13, 0x10000 - 2486, 15),),  # obsidian (the game's type: Blackmace's)
-    specialize.KINDS.index("short sword"): ((game.OBSIDIAN_SHORT_SWORD_TYPE, 0x144, 0x10000 - 2488, 20),),
-    specialize.KINDS.index("axe"): ((game.OBSIDIAN_AXE_TYPE, 0x1A, 0x10000 - 2490, 15),
+    specialize.KINDS.index("dagger"): ((33, 0x10, 0xFB5A, 10), (game.BONE_DAGGER_TYPE, 0x10, 0x10000 - 2578, 6)),  # stone; bone (water)
+    specialize.KINDS.index("mace"): ((46, 0x13, 0x10000 - 2486, 40),),  # obsidian (the game's type: Blackmace's)
+    specialize.KINDS.index("short sword"): ((game.OBSIDIAN_SHORT_SWORD_TYPE, 0x144, 0x10000 - 2488, 50),),
+    specialize.KINDS.index("axe"): ((game.OBSIDIAN_AXE_TYPE, 0x1A, 0x10000 - 2490, 25),
                                     (22, 0x1A, 0xFB61, 100)),  # obsidian (a fire cleric's), metal
     # the Loader's obsidian great axe (a fire or earth cleric's), and its metal ones (worldgear.py)
-    specialize.KINDS.index("great axe"): ((game.OBSIDIAN_GREAT_AXE_TYPE, 0x03, 0x10000 - 2576, 25),
+    specialize.KINDS.index("great axe"): ((game.OBSIDIAN_GREAT_AXE_TYPE, 0x03, 0x10000 - 2576, 50),
                                           (game.METAL_GREAT_AXE_TYPE, 0x03, 0x10000 - 2508, 300)),
     specialize.KINDS.index("polearm"): ((game.METAL_POLEARM_TYPE, 0x12, 0x10000 - 2512, 250),),
     # the Loader's obsidian cahulaks (an earth or fire cleric's start; the game's are bone, water's, and
@@ -85,7 +85,7 @@ OTHERS = {
     specialize.KINDS.index("cahulaks"): ((game.OBSIDIAN_CAHULAKS_TYPE, 0x14, 0x10000 - 2674, 15),),
     # the Loader's bone two-handed sword (a water cleric's) and obsidian lotulis (a fire cleric's;
     # worldgear.py sells them; the user's, 2026-11-25)
-    specialize.KINDS.index("two-handed sword"): ((game.BONE_GREAT_SWORD_TYPE, 0x174, 0x10000 - 2720, 100),),
+    specialize.KINDS.index("two-handed sword"): ((game.BONE_GREAT_SWORD_TYPE, 0x174, 0x10000 - 2720, 150),),
     specialize.KINDS.index("lotulis"): ((game.OBSIDIAN_LOTULIS_TYPE, 0x175, 0x10000 - 2718, 30),),
 }
 MISSILE_KINDS = frozenset(specialize.KINDS.index(k) for k in ("bow", "sling", "staff sling", "javelin", "darts"))
@@ -151,7 +151,7 @@ def start_weapon(sheet: bytes, kinds: List[int], type_record) -> Optional[Tuple[
     from . import restrict
     order = [k - 1 for k in kinds if k] + restrict.allowed_kinds(sheet, type_record)
     for kind in order:
-        for weapon in (PLAIN[kind],) + OTHERS.get(kind, ()):
+        for weapon in restrict.fitting_first(sheet, (PLAIN[kind],) + OTHERS.get(kind, ()), lambda w: w[0], type_record):
             if restrict.usable(sheet, weapon[0], type_record(weapon[0])):
                 return kind, weapon
     return None
@@ -183,20 +183,42 @@ def bow_ahead(gd, member: int) -> None:
     keeps the bow in its held list and the arrows in its worn one (pickpocket.list_for), and a
     swap across the two put the bow where the game doesn't look for a missile weapon (it couldn't
     shoot until the bow was taken off and put on again)."""
-    for field in game.CREATURE_ITEM_LISTS:
-        worn = [(index, item) for index, item, _ in gd._worn(member, (field,))]
-        order = [item[game.ITEM_SLOT] for _, item in worn]
-        if AMMO_SLOT in order and MISSILE_SLOT in order and order.index(AMMO_SLOT) < order.index(MISSILE_SLOT):
-            break
-    else:
+    found = _arrows_first(gd, member)
+    if found is None:
         return
-    (ammo, ammo_rec), (bow, bow_rec) = worn[order.index(AMMO_SLOT)], worn[order.index(MISSILE_SLOT)]
+    (ammo, ammo_rec), (bow, bow_rec) = found
     items = game.far_pointer(gd.guest, gd.ds, game.ITEMS_PTR)
     link = slice(game.ITEM_NEXT, game.ITEM_NEXT + 2)
     first, second = bytearray(bow_rec), bytearray(ammo_rec)
     first[link], second[link] = ammo_rec[link], bow_rec[link]
     gd.guest.write(items + ammo * game.ITEM_SIZE, bytes(first))
     gd.guest.write(items + bow * game.ITEM_SIZE, bytes(second))
+
+
+def _arrows_first(gd, member: int):
+    """The member's ammunition and missile weapon, (item number, record) each, where one of its item
+    lists has the ammunition before the weapon; None where none does."""
+    for field in game.CREATURE_ITEM_LISTS:
+        worn = [(index, item) for index, item, _ in gd._worn(member, (field,))]
+        order = [item[game.ITEM_SLOT] for _, item in worn]
+        if AMMO_SLOT in order and MISSILE_SLOT in order and order.index(AMMO_SLOT) < order.index(MISSILE_SLOT):
+            return worn[order.index(AMMO_SLOT)], worn[order.index(MISSILE_SLOT)]
+    return None
+
+
+def bows_ahead(gd, screen_up) -> None:
+    """bow_ahead for each of the party in play: one made before a new bow went ahead of its arrows, or
+    whose arrows were readied after the bow. The game shot such a bow as its arrows (1d6, half as
+    often). Out of fights and with no screen up that writes the items back (SCREEN_UP(gd))."""
+    if gd.in_combat() or screen_up(gd):
+        return
+    behind = lambda: [m for m in range(game.PARTY_SIZE) if len(gd.creature(m)) >= game.CREATURE_SIZE and _arrows_first(gd, m)]
+    if not behind():  # (looked for without the gate: most passes, none)
+        return
+    from . import ring
+    ring.held(gd)  # (then the gate held, and the lists read again)
+    for member in behind():
+        bow_ahead(gd, member)
 
 
 def arrows(template: bytes) -> bytes:
@@ -293,8 +315,9 @@ def finish_new(gd) -> List[str]:
                     new = plain_weapon(gd.guest.read(items + item_index * game.ITEM_SIZE, game.ITEM_SIZE),
                                        kind, weapon)[0]
                 gd.guest.write(items + item_index * game.ITEM_SIZE, new)
-                if packed and slot is None:
-                    pickpocket.place(gd, member, item_index, RIGHT_HAND)
+                if packed:  # (out of the backpack's list too: darts left in it couldn't be thrown, and a turn
+                    # the computer played with them never ended)
+                    pickpocket.place(gd, member, item_index, RIGHT_HAND if slot is None else slot)
                 if kind == BOW:
                     npcitems.add_to(gd, member, arrows(new), AMMO_SLOT)
                     bow_ahead(gd, member)
@@ -387,6 +410,10 @@ REPLACE_ORDER = tuple(specialize.KINDS.index(k) for k in ("long sword", "short s
                                                           "gythka", "polearm"))
 
 
+# The kits with a weapon spec of their own whose class starts with another weapon (_spec_in_hand)
+SPEC_IN_HAND = frozenset((kits.BATTLE_MAGE, kits.CRUSADER, kits.MIND_WARRIOR))
+
+
 def _replacement(sheet: bytes, kinds: List[int], read) -> Optional[Tuple[int, Tuple[int, int, int, int]]]:
     """(kind, plain weapon) for a hand's weapon its kit forbids: of the first of KINDS (else any
     kind its classes allow) with a melee weapon, in a material it may use, that the kit allows."""
@@ -401,6 +428,41 @@ def _replacement(sheet: bytes, kinds: List[int], read) -> Optional[Tuple[int, Tu
                     and not restrict.kit_forbids(sheet, weapon[0], typ):
                 return kind, weapon
     return None
+
+
+def _spec_in_hand(gd, member: int, sheet: bytes, kit: str, kind: int, read) -> List[str]:
+    """The plain weapon of a SPEC_IN_HAND kit's weapon spec (KIND) in the weapon hand, in place of the class's (a
+    preserver's or psionicist's quarterstaff or club, a cleric's club): lines for the log. Made once: not while it
+    has one of that kind."""
+    from . import npcitems
+    kind_of = lambda item: specialize.kind_of(struct.unpack_from("<H", item, game.ITEM_TYPE)[0])
+    owned = list(gd._worn(member))
+    new = start_weapon(sheet, [kind + 1], read)
+    if not owned or any(kind_of(item) == kind for _, item, _ in owned) or new is None or new[0] != kind:
+        return []
+    items = game.far_pointer(gd.guest, gd.ds, game.ITEMS_PTR)
+    held = next(((i, item) for i, item, _ in owned if item[game.ITEM_SLOT] == RIGHT_HAND), None)
+    moved: Optional[List[str]] = []
+    if two_handed(gd, sheet, new[1][0]):  # (the shield off first: else the weapon left as it is, #852)
+        moved = _shield_off(gd, member, owned, items)
+        if moved is None:
+            return []
+    who = f"{gd.creature_name(member)} starts with a plain {MATERIALS.get(read(new[1][0])[8] & 0x4F, '')}" \
+          f"{specialize.KINDS[kind]} for the {kit}'s weapon spec"
+    if held is None:  # (its classes left the game's weapon behind)
+        return [who] + moved if npcitems.add_to(gd, member, plain_weapon(owned[0][1], *new)[0], RIGHT_HAND) else moved
+    at = items + held[0] * game.ITEM_SIZE
+    # (the record as it is now: taking the shield out of the list may have changed its link)
+    gd.guest.write(at, plain_weapon(gd.guest.read(at, game.ITEM_SIZE), *new)[0])
+    was = gd.item_name(struct.unpack_from("<H", held[1], game.ITEM_NAME)[0])
+    return [f"{who}, in place of the {was}"] + moved
+
+
+def pack_reason(sheet: bytes, kit: str, type_: int, typ: bytes) -> str:
+    """Both games: a kit can rule out just the off hand."""
+    if restrict.usable(sheet, type_, typ):
+        return f"a {kit} needs the off hand free of weapons"
+    return f"a {kit} can't use it"
 
 
 def kit_gear(gd) -> List[str]:
@@ -448,7 +510,7 @@ def kit_gear(gd) -> List[str]:
                     continue  # (armour the kit forbids: no use in the backpack either)
                 cell = pickpocket.free_cell(gd, ring.Items(gd), member)
                 if cell is not None and pickpocket.place(gd, member, item_index, cell):
-                    out.append(f"{who}'s {name(item)} goes into the backpack: a {kit} can't use it")
+                    out.append(f"{who}'s {name(item)} goes into the backpack: {pack_reason(sheet, kit, type_, typ)}")
                 continue
             kind, weapon = new
             moved: List[str] = []
@@ -497,19 +559,8 @@ def kit_gear(gd) -> List[str]:
             out += _poisoner_daggers(gd, member, sheet, read, chosen)
         if kid == kits.GHETTO:
             out += _ghetto_dagger(gd, member, sheet, read)
-        if kid == kits.BATTLE_MAGE and chosen \
-                and not any(specialize.kind_of(struct.unpack_from("<H", i, game.ITEM_TYPE)[0]) == chosen[0]
-                            for _, i, _ in owned):
-            for item_index, item, _ in owned:
-                if item[game.ITEM_SLOT] == right:  # (the preserver's quarterstaff)
-                    new = start_weapon(sheet, [chosen[0] + 1], read)
-                    if new is None or new[0] != chosen[0]:
-                        break
-                    gd.guest.write(items + item_index * game.ITEM_SIZE, plain_weapon(item, *new)[0])
-                    material = MATERIALS.get(read(new[1][0])[8] & 0x4F, "")
-                    out.append(f"{who} starts with a plain {material}{specialize.KINDS[chosen[0]]} for the Battle "
-                               f"Mage's weapon spec, in place of the {name(item)}")
-                    break
+        if kid in SPEC_IN_HAND and chosen:
+            out += _spec_in_hand(gd, member, sheet, kit, chosen[0], read)
     return out
 
 

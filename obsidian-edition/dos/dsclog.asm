@@ -2101,8 +2101,11 @@ probe_use_item:
 
 ; the text at CS:[SHOW_TEXT] in the game's dialogue window, with "Continue" to click;
 ; DS = the game's
+LIT_SEG   equ 0x1587 - 0x4356   ; the routine that blinks the thing under the pointer (DSUN.EXE 1E126h):
+LIT_OFF   equ 0x34B6            ;   its segment less the data segment's
 show_window:
         mov byte [cs:showing], 1
+        SHARED_unlit
         mov ax, ds
         add ax, DLG_STUB
         mov [cs:dlg + 2], ax
@@ -2286,6 +2289,7 @@ KEY_PGDN   equ 0x5100
 ROW_ID     equ 0x80B            ; the rows' buttons: 80Bh on
 LOAD_ID    equ 0x809            ; LOAD (in the save window, SAVE)
 LOAD_SITE  equ NS_IMAGE + 167   ; 74ED1h: a row of the save/load window shown as chosen (LOAD_PICK)
+DUAL_GEAR_SITE equ NS_IMAGE + 168 ; 86E8Ah: DUAL gave a character not yet played its new gear (DUAL_GEAR)
 probe_save_page:
         push bp
         mov bp, sp              ; BP+2 the way back, BP+4 its segment
@@ -4038,8 +4042,15 @@ probe_dam_line:
         push bp
         mov bp, sp              ; BP+8 the count, +0Ah the sides, +0Ch the bonus
         push ax
-        call kit_melee          ; (a Ravager's, a Brute's)
+        push dx
+        push bp
+        mov bp, [bp]            ; (the routine's own frame)
+        mov ax, [bp + 0x14]     ; (the member)
+        pop bp
+        call line_kits
+        mov [cs:line_halves], dl
         add [bp + 0x0C], ax
+        pop dx
         pop ax
         pop bp
         mov al, [es:bx + 0x2a]
@@ -4082,6 +4093,7 @@ probe_dam_line:
         push cx                 ; (a Crusader's or Mind Warrior's extra attacks; the off hand's
         mov ch, ah              ;  one a round, the item DI; AH kept)
         xor ah, ah
+        add al, [cs:line_halves]
         push bx
         mov bx, di
         call off_hand_halves
@@ -4090,6 +4102,49 @@ probe_dam_line:
         mov ah, ch
         pop cx
         iret
+
+; LINE_KITS: what the kits, and a fight under way, add on a DAM line to party member AX's weapon of type SI, as its
+; attack has it (PROBE_SPEC_DAMAGE, PROBE_ATTACKS): AX to the damage, DX to the attacks a round (halves). The
+; attack routine's own frame is made for the routines that read it: [BP+18h] the attacker's thing, +16h the
+; kind of attack, +14h the weapon's type, +10h the sheet, +0Eh the attacker, -12h the damage. DS the game's;
+; others kept.
+line_halves db 0
+line_kits:
+        push bp
+        push bx
+        push es
+        push ax
+        imul bx, si, 0x14
+        les dx, [0x1669]
+        add bx, dx
+        movzx dx, byte [es:bx + 0x0A]   ; (1 melee, more a missile)
+        push dx
+        push si
+        push dx                         ; (+12h, the item: nobody asks)
+        imul bx, ax, 0x3A
+        les dx, [CREATURES]
+        add bx, dx
+        push word [es:bx + 4]
+        push ax
+        mov bp, sp
+        sub bp, 0x0E
+        sub sp, 0x22
+        mov word [bp - 0x12], 0
+        call kit_attack_damage
+        call kit_extra
+        add ax, [bp - 0x12]
+        xor dx, dx
+        call wild_passed                ; (Wild Fighting, its check passed)
+        jnc .out
+        add ax, WILD_DAMAGE
+        cmp word [bp + 0x16], 1
+        jg .out
+        mov dl, WILD_HALVES
+.out:   add sp, 0x22 + 12
+        pop es
+        pop bx
+        pop bp
+        ret
 
 ; PROBE_MISSILE_LINE: INT VEC_MISSILE_LINE replaces "mov al,es:[bx+0Bh]" (4 bytes: INT + 2 NOPs;
 ; DSUN.EXE 729FFh) in the same routine's branch for a missile weapon (the inventory screen's
@@ -4115,6 +4170,9 @@ probe_missile_line:
         push es
         cbw
         push ax
+        mov ax, [bp + 0x14]     ; (the member)
+        call line_kits
+        add [ss:di + 0x0C], ax
         les bx, [bp - 6]        ; the creature, its sheet
         mov ax, [es:bx + 4]
         call sheet_of_ax
@@ -4175,11 +4233,12 @@ probe_view_dam:
         mov es, [ss:di + 14]
         mov es, [es:bx - VIEW_DAM_WHO]
         mov ax, [es:0x25B]      ; the character on show, its sheet
-        call sheet_of_ax
         push ax
-        call kit_melee          ; (a Ravager's, a Brute's: the rule for kits being on)
+        call line_kits
         add [bp - 0x0E], ax
+        mov [cs:line_halves], dl
         pop ax
+        call sheet_of_ax
         call spec_of_sheet
         mov ax, si              ; a missile weapon (the type's +0, 2) keeps its rate
         imul ax, ax, 0x14
@@ -4231,6 +4290,7 @@ probe_view_dam:
         pop es
         jnz .gone
         mov ax, [bp - 6]
+        add al, [cs:line_halves]
         mov bx, [bp - 0x0A]             ; (the item: the off hand's one a round)
         call off_hand_halves
         mov [bp - 6], ax
@@ -6689,6 +6749,13 @@ sheet_of_ax:
         add bx, ax
         ret
 
+; ES:BX the creature numbered AX, AX its byte offset.
+creature_at_ax:
+        imul ax, ax, 0x3A
+        les bx, [CREATURES]
+        add bx, ax
+        ret
+
 ; CREATURE_SHEET: ES:BX the sheet of creature AX (its record's number). DS the game's; others kept.
 creature_sheet:
         push ax
@@ -6697,9 +6764,7 @@ creature_sheet:
         ret
 ; CREATURE_SHEET_AX: the same, AX its sheet's number x 47h (SHEET_OF_AX's). Flags as its ADD's.
 creature_sheet_ax:
-        les bx, [CREATURES]
-        imul ax, ax, 0x3A
-        add bx, ax
+        call creature_at_ax
         mov ax, [es:bx + 4]     ; (its sheet's number)
         jmp sheet_of_ax
 
@@ -7138,7 +7203,7 @@ probe_thac0:
 ; priest, [BP+0Ah] the spell level; [BP-2] the slots its classes give): AX the slots, with the
 ; kit's (kits.slots): a Battle
 ; Mage's 1 fewer, a Crusader's priest slots 1 fewer; an Elementalist's (a level behind:
-; PROBE_SLOT_LEVEL) at least 1 at a spell level its cleric level reaches; a Seeker's and a Justifier's priest slots
+; PROBE_SLOT_LEVEL) 1, and WIS's, at the spell level its cleric level has just reached; a Seeker's and a Justifier's priest slots
 ; their own tables' (SEEKER_SLOTS), by ranger level; a Shinobi's wizard slots the Seeker's, by
 ; thief level.
 SLOT_WIZARD  equ 1
@@ -7174,8 +7239,6 @@ probe_slots:
         jne .tables
         cmp byte [bp + 8], SLOT_PRIEST
         jne .tables
-        or cx, cx
-        jnz .tables
         call kit_level                  ; (a 6th-level slot too: AD&D's tables, always on)
         movzx ax, al
         push bx
@@ -7186,9 +7249,9 @@ probe_slots:
         jne .seventh
         inc bx                          ; (a 7th-level spell at 14th, as a cleric's)
 .seventh:
-        cmp ax, bx
+        cmp ax, bx                      ; (at that very level: the level behind gives none yet, and CX is WIS's)
         pop bx
-        jb .tables
+        jne .tables
         inc cx
 .tables:
         push dx
@@ -7495,9 +7558,7 @@ psi_defend:
         mov ax, cx
         call combatant_creature
         jc .next
-        imul ax, ax, 0x3A
-        les bx, [CREATURES]
-        add bx, ax
+        call creature_at_ax
         cmp byte [es:bx + 0x1C], 1
         ja .next                ; (not Okay or New: no help, nor its distance asked)
         mov ax, ds
@@ -7524,9 +7585,7 @@ psi_defend:
         inc word [cs:pd_taken]
         movzx ax, ah
         call combatant_creature
-        imul ax, ax, 0x3A
-        les bx, [CREATURES]
-        add bx, ax
+        call creature_at_ax
         mov ax, [cs:pd_cost]
         mov [bp - 4], ax
         sub [es:bx + 2], ax
@@ -7641,8 +7700,9 @@ game_die:
 ; DI the target, the game's [BP+8] the caster, [BP+0Eh] the spell) goes to the routine that heals:
 ; the caster's kit's (kits.cure): a Healer's Cure Light, Serious and Critical Wounds 1 more a die,
 ; a Lifebinder's those and Blood Flow a die more (CURE_DICE). Then CS pushed, as the code was.
-CURE_SPELLS: ; spell, dice, sides (kits.CURE_DICE)
-        db 71, 1, 8,  112, 2, 8,  127, 3, 8,  108, 2, 6
+KIND_CURE equ 16                ; AX the Lifebinder die, frame the spell handler's (caster +8, spell +0Eh)
+CURE_SPELLS: ; spell, Healer/Rescuer bonus (none for Blood Flow), Lifebinder die sides
+        db 71, 1, 8,  112, 2, 8,  127, 3, 8,  108, 0, 6
 CURE_SPELLS_END:
 probe_cure:
         call frame_down
@@ -7686,31 +7746,31 @@ probe_cure:
         mov ax, [es:bx + COMBATANT_CREATURE]
         pop es
         pop bx
+        movzx cx, byte [cs:bx + 1]  ; CR_IS and GAME_DIE keep CX
         mov dx, ax              ; (DX the creature)
         call cr_is
         db KIT_HEALER
         jne .lifebinder
-        cmp byte [cs:bx], 108   ; (Blood Flow: not a cure)
-        je .lifebinder
-        movzx ax, byte [cs:bx + 1]
-        add [bp + 0x0C], ax
+        add [bp + 0x0C], cx
 .lifebinder:
-        mov ax, dx
         call cr_is
         db KIT_LIFEBINDER
         jne .rescuer
         movzx ax, byte [cs:bx + 2]
         call game_die
         add [bp + 0x0C], ax
-.rescuer:                       ; (a Rescuer: 1 more a die of the cures)
+        push bp
+        lea si, [bp - 4]        ; SS:SI+6 points at the way back
+        mov bp, di              ; the game's BP, as in the dice call's parent
+        mov word [cs:kind], KIND_CURE
+        call record
+        pop bp
+.rescuer:
         mov ax, dx
         call cr_is
         db KIT_RESCUER
         jne .out
-        cmp byte [cs:bx], 108
-        je .out
-        movzx ax, byte [cs:bx + 1]
-        add [bp + 0x0C], ax
+        add [bp + 0x0C], cx
 .out:   popa
         pop bp
         iret
@@ -8892,21 +8952,9 @@ rl_try:
         iret
 
 ; RL_ROLL replaces "mov es:[bx+22h],al" (+ NOP) in the die's three loops (one for each kind of
-; class), SI the score: after CHR, the six's total is the die's (DI 1, a roll), or no less
-; (DI 0: the scores kept, raised to a new class's least).
+; class), SI the score, DI 1 a roll, 0 the scores kept, raised to a new class's least.
 rl_roll:
-        mov [es:bx + 0x22], al
-        cmp si, 5
-        jne .out
-        push dx
-        call rl_total
-        or di, di
-        jnz .set
-        cmp dx, [cs:rl_pool]
-        jbe .done
-.set:   mov [cs:rl_pool], dx
-.done:  pop dx
-.out:   iret
+        SHARED_rl_roll 0x22, {or di, di}
 
 ; RL_SUM replaces "add sp,4" (65185h) in the scores' redraw, after the game has put back what
 ; was under them (its box, RL_BOX, the line under CHR and to x 77 too: gamepatch.py's
@@ -8978,6 +9026,9 @@ rl_sum:
 rl_site  db 0
 rl_old_max dw 0                 ; (RL_HP_MAX before a score's click)
 rl_pool  dw 0                   ; (RL_POOL) the die's total, the most the six may add up to (0: none seen)
+rl_extra times 6 db 0           ;   ... what the class's leasts added to each score,
+rl_lent  db 0                   ;   ... and to the total (STORE keeps the three, RL_KEPT)
+RL_KEPT  equ $ - rl_pool
 rl_ip    dw 0
 rl_cs    dw 0
 rl_fl    dw 0
@@ -10138,9 +10189,7 @@ path_up:
         xor ax, ax
 .member:
         push ax
-        les bx, [CREATURES]
-        imul ax, ax, 0x3A
-        add bx, ax
+        call creature_at_ax
         cmp byte [es:bx + 0x1C], 1      ; (New or Okay)
         pop ax
         ja .next
@@ -12261,7 +12310,7 @@ rs_xfer:
         push cs
         pop es
         mov bx, rl_pool
-        mov cx, 2
+        mov cx, RL_KEPT
         call rs_bytes
         mov bx, cr_roll                 ; (the starting age's roll and its race: CR_AGE's)
         mov cx, 2
@@ -12271,7 +12320,7 @@ rs_xfer:
         SHARED_rs_bytes
 rs_fields db 0, 0x18, 1, 0, 0x19, 1, 0, 0x21, 3, 0, 0x43, 1   ; (RS_KEY: race, sex, classes, kit)
           db 0, 0x08, 6, 1, 0x00, 4, 1, 0x22, 6, 0xFF
-rs_buf    times 6 + 6 + 4 + 6 + 4 + 2 + 2 db 0
+rs_buf    times 6 + 6 + 4 + 6 + 4 + RL_KEPT + 2 db 0
 rs_have   db 0
 rs_tail   dw RS_TAIL, 0
 
@@ -12573,9 +12622,7 @@ area_dmg:
         call es_things
         imul bx, [bp - 0x18], 3
         mov ax, [es:bx + COMBATANT_CREATURE]
-        les bx, [CREATURES]
-        imul ax, ax, 0x3A
-        add bx, ax
+        call creature_at_ax
         mov bx, [es:bx]         ; (its hit points)
         mov ax, 4
         call game_die
@@ -13305,6 +13352,10 @@ formation_site:
         pop bp
 .out:   iret
         SHARED_formation_marks
+formation_pick:                 ; (the tail's: FORMATION_PICK_FAR)
+        call tail_go
+        dw formation_pick_far
+        ret
 
 ; MOUSE_SET: "mov word [0A12Dh],0" (2A912h; 6 bytes) just after the game gives the mouse its
 ; ranges (the screen's 320 by 200), as its screens start. A video mode set leaves the driver's
@@ -15143,9 +15194,7 @@ shadow_drain:
         mov ax, si
         call combatant_creature
         jc .out
-        imul ax, ax, 0x3A
-        les bx, [CREATURES]
-        add bx, ax
+        call creature_at_ax
         mov ax, [es:bx + 0x16]
         mov cx, [bp + 0x0E]
         cmp ax, SHADOW_KIND
@@ -15506,9 +15555,7 @@ rp_able:
         mov cx, ax
         call combatant_creature
         jc .no
-        imul ax, ax, 0x3A
-        les bx, [CREATURES]
-        add bx, ax
+        call creature_at_ax
         cmp byte [es:bx + 0x1C], 1
         ja .no
         mov bx, rp_stops
@@ -15538,9 +15585,7 @@ rp_alive:
         mov ax, si
         call combatant_creature
         jc .no
-        imul ax, ax, 0x3A
-        les bx, [CREATURES]
-        add bx, ax
+        call creature_at_ax
         cmp byte [es:bx + 0x1C], 3
         ja .no
         xor ax, ax
@@ -15665,9 +15710,7 @@ rp_cast_at:
         pop si
         mov ax, di
         call combatant_creature
-        imul ax, ax, 0x3A
-        les bx, [CREATURES]
-        add bx, ax
+        call creature_at_ax
         movzx ax, byte [es:bx + 0x1D]
         and al, 7
         push ax                         ; (the caster's side)
@@ -15707,11 +15750,17 @@ rp_psi_cast:
         jz .next
         mov ax, di
         call combatant_creature
-        imul ax, ax, 0x3A
-        les bx, [CREATURES]
-        add bx, ax
+        push ax
+        call psi_kit
+        mov cl, al
+        mov ax, CELL_PSP                ; (as its kit pays: a Titan Mind's 3)
+        mov bx, CELL_ADJUST - 138       ; (its power's number, 0-33)
+        call kit_psp_of
+        xchg ax, cx
+        pop ax
+        call creature_at_ax
         mov ax, [es:bx + 2]
-        sub ax, CELL_PSP
+        sub ax, cx
         jl .next
         mov [es:bx + 2], ax
         call rp_cast_at                 ; (AL the PSP left: below 256 for the line, at most)
@@ -15825,7 +15874,7 @@ rest_con:
 
 ; REST_HP (gamepatch "rest_hp"): pass 2's "mov [es:bx],ax" (808AFh; 3 bytes: ES:BX the creature, AX
 ; the sheet's most, SI the member), for an Okay member. With the rule and mode 0: natural healing,
-; REST_NATURAL and CON's part (REST_HEAL_OF), at most the most, never less than it had nor 1;
+; REST_NATURAL and CON's part (REST_HEAL_OF), at most the most, at least 1;
 ; recorded (RS_HEAL). CON 20 and up regenerates for the 8 hours as the clock jumps (REGEN_SITE).
 ;
 ; SAVE_SUM (gamepatch "save_natural", always applied): a natural 20 on a saving throw saves, but not
@@ -16469,9 +16518,7 @@ pierce_hit:
         jae .done
         call combatant_creature
         jc .done
-        imul ax, ax, 0x3A
-        les bx, [CREATURES]
-        add bx, ax
+        call creature_at_ax
         cmp word [es:bx], 0
         jle .done                   ; (felled by the blow)
         mov ax, [TARGET]
@@ -16548,9 +16595,7 @@ stink_hit:
         jae .out
         call combatant_creature
         jc .out
-        imul ax, ax, 0x3A
-        les bx, [CREATURES]
-        add bx, ax
+        call creature_at_ax
         cmp word [es:bx], 0
         jle .out                    ; (felled by the blow)
         mov ax, [TARGET]
@@ -18093,9 +18138,7 @@ helpless_of:                        ; AL: combatant AX helpless to the game, 1 P
         mov ax, dx
         call combatant_creature
         jc .no
-        les bx, [CREATURES]
-        imul ax, ax, 0x3A
-        add bx, ax
+        call creature_at_ax
         mov al, 2
         cmp byte [es:bx + 0x1C], HELD_OUT_COLD
         je .out
@@ -18126,11 +18169,8 @@ rest_hp:
         add ax, di
         cmp ax, cx
         jle .most
-        mov ax, cx
-.most:  cmp ax, di
-        jge .least
-        mov ax, di
-.least: cmp ax, 1
+        mov ax, cx              ; (more than the most, Aid's or Vampiric Touch's: gone after 8 hours)
+.most:  cmp ax, 1
         jge .set
         mov ax, 1
 .set:   mov [es:bx], ax
@@ -20764,6 +20804,7 @@ site_tab:
         site SHAPE_KREEN_SITE, shape_kreen
         site SHAPE_BLAST_SITE, shape_blast
         site LOAD_SITE, load_pick
+        site DUAL_GEAR_SITE, dual_gear
 SITE_COUNT equ ($ - site_tab) / 2
 
 own_spells:                     ; (OWN SPELLS, the tail's)
@@ -21418,14 +21459,10 @@ shop_shine:
 shop_loop:
         pushad
         push es
-        xor ax, ax                      ; (the shop's screen up now: SELL_KEY)
-        mov es, ax
-        mov ax, [es:0x46C]
-        mov [cs:shop_at], ax
+        cmp word [SHINE_SCREEN], 1
+        jne .closed
         call shine_turn
-        mov ax, [cs:sell_seq]
-        cmp ax, [cs:sell_asked]
-        je .test
+        SHARED_sell_due
         call ovr_frame                  ; (the offer's box may load overlays over the shop's: SELL_ASK)
         call tail_go
         dw sell_ask_far
@@ -21436,10 +21473,20 @@ shop_loop:
         mov [ss:bx + 34], ax
         mov [ss:bx + 36], dx
         call sound_tick                 ; (a sale's purse, the shop still open: SOUND_REQ, given before SB_DONE)
+.stamp: cmp word [SHINE_SCREEN], 1
+        jne .closed
+        call bios_now                   ; rearm only after the question has returned
+        jmp .save
+.closed:
+        mov ax, [cs:sell_seq]
+        mov [cs:sell_asked], ax
+        xor ax, ax
+.save:  mov [cs:shop_at], ax
 .test:  mov di, sp
         cmp word [SHINE_SCREEN], 1
         jmp ns_flags_iret
-sell_asked dw 0                         ; (the SELL_SEQ whose offer SELL_ASK has shown)
+sell_tick  dw 0                         ; tick of the S awaiting the next pass
+sell_asked dw 0                         ; (the SELL_SEQ shown or discarded)
 
 ; SHINE_TURN: the colour cycles turned if the timer asked and a character's screen is open. DS the
 ; game's; AX, BP and the flags not kept.
@@ -22079,6 +22126,28 @@ scr_go: call vga_save                   ; (AX, BX, DX changed)
 ; warm, over 2 s as a session's first. On a timeout GEAR_DUE stays set for GEAR_WAIT. All
 ; registers kept.
 GEAR_HOLD_TICKS equ 182         ; (about ten seconds, at most)
+; DUAL_GEAR (site DUAL_GEAR_SITE): "mov ax,[bp-2]" (86E8Ah; 3 bytes) in DUAL's routine, just after its call that
+; gives a character not yet played (SI, its creature "New") its new class's gear in place of the old's: the
+; Loader's part of the gear waited for as at DONE, or VIEW CHARACTER, drawn next, had the AC without it.
+dual_gear:
+        mov ax, [bp - 2]
+        push bx
+        push es
+        push ax
+        imul bx, si, 0x3A
+        les ax, [CREATURES]
+        add bx, ax
+        cmp byte [es:bx + 0x1C], 0
+        jne .out
+        mov ax, si
+        mov [cs:gear_who], al
+        mov byte [cs:gear_due], 1
+        sti
+        call gear_hold
+.out:   pop ax
+        pop es
+        pop bx
+        iret
 LOADER_FRESH equ 91             ; (about five seconds)
 gear_hold:
         call tail_go
@@ -26021,22 +26090,14 @@ panel_page  dw 0                ;   was last drawn (PANEL_DRAW), and its top the
 panel_drawn dw PANEL_Y0
 
 panel_tick:
-        push es                         ; (the map's main loop ran: L_ON_MAP; no screen of MAP_KEY's up)
-        xor ax, ax
-        mov es, ax
-        mov ax, [es:0x46C]
-        pop es
+        call bios_now                   ; (the map's main loop ran: L_ON_MAP; no screen of MAP_KEY's up)
         mov [cs:map_tick], ax
         mov byte [cs:qs_saving], 0
         mov byte [cs:overhead], 0
         call spread_tick
         cmp word [cs:panel_on], 0
         je .off
-        push es                         ; (the Loader gone: off, as if it had said so)
-        xor ax, ax
-        mov es, ax
-        mov ax, [es:0x46C]
-        pop es
+        call bios_now                   ; (the Loader gone: off, as if it had said so)
         sub ax, [cs:stats_stamp]
         cmp ax, STATS_FRESH
         jb .on
@@ -26990,28 +27051,22 @@ int16:
 L_FRESH    equ 2
 l_on_map:
         push ax
-        push es
         cmp word [cs:panel_seg], 0
         je .no
-        xor ax, ax
-        mov es, ax
-        mov ax, [es:0x46C]
-        sub ax, [cs:map_tick]
-        cmp ax, L_FRESH
+        call map_fresh
         ja .no
         cmp byte [cs:panel_shown], 0
         je .off
         call panel_live
         jmp .out
-.off:   mov ax, [es:0x46C]
+.off:   call bios_now
         sub ax, [cs:stats_stamp]
         cmp ax, STATS_FRESH
         jae .no
         xor ax, ax                      ; (ZF set)
         jmp .out
 .no:    or ax, 1                        ; (ZF clear)
-.out:   pop es
-        pop ax
+.out:   pop ax
         ret
 map_tick   dw 0
 
@@ -27034,6 +27089,7 @@ KEY_O       equ 0x186F
 KEY_SHIFT_O equ 0x184F
 KEY_NONE    equ 0xFFFF            ; (MAP_KEY's O on the map: taken by OUR_KEY, the game never sees it)
 KEY_ESCAPE  equ 0x011B
+        SHARED_key_clock
         SHARED_map_key
 mk_read db 0                    ; (1 when MAP_KEY's key is being read, 0 when peeked at)
 overhead db 0                   ; ('m', 'u' or 'i': the screen its key opened, 0 none)
@@ -27086,38 +27142,35 @@ our_key:                                ; AX a key: CF set (and counted) if it i
         SHARED_fl_space
 
 ; QS_KEY: (OUR_KEY's) the Loader's quick save key or quick load key (QS_KEYS) with the map's main
-; loop run within the last BIOS tick or two (no window, talk or menu waiting on keys), or standing still for
+; loop run within the last BIOS tick or two and the map still on show (ON_MAP), or standing still for
 ; a save the Loader asked for (QS_SAVING), and the Loader there: counted in its word of QS_SEQ, and CF set
 ; (taken from the game); else CF clear. Registers kept.
 qs_key:
         push bx
-        push es
         xor bx, bx
-        mov es, bx
         cmp ax, [cs:qs_keys]
         je .ours
         mov bl, 2
         cmp ax, [cs:qs_keys + 2]
         jne .no
 .ours:  push ax
-        mov ax, [es:0x46C]      ; (the BIOS tick)
+        call bios_now
         sub ax, [cs:stats_stamp]
         cmp ax, STATS_FRESH
         jae .late               ; (the Loader gone: the key is the game's again)
         cmp byte [cs:qs_saving], 0
         jne .take
-        mov ax, [es:0x46C]
-        sub ax, [cs:map_tick]
-        cmp ax, L_FRESH
+        call map_fresh
         ja .late
+        call on_map
+        jne .late
 .take:  pop ax
         inc word [cs:qs_seq + bx]
         stc
         jmp .out
 .late:  pop ax
 .no:    clc
-.out:   pop es
-        pop bx
+.out:   pop bx
 .ret:   ret
 qs_saving db 0                  ; (1 from SAVE_FAR's call of the game's save to the loop's next pass)
 
@@ -30403,24 +30456,28 @@ sell_key_far:                   ; (SELL_KEY, through TAIL_GO)
         xor ax, ax
         mov ds, ax
         mov ax, [0x46C]
+        mov [gs:sell_tick], ax
         sub ax, [gs:shop_at]
         cmp ax, SHOP_FRESH
         ja .out
         cmp byte [gs:mk_read], 0
         je .out                         ; (peeked: counted when read)
         mov ds, bx
+        call shop_front
+        jne .out
         mov ax, [SHOP_MERCHANT]
         mov [gs:sell_merchant], ax
         sub bx, SELL_WHO_SEG
         mov ds, bx
         mov ax, [0x25B]
         mov [gs:sell_member], ax
-        inc word [gs:sell_seq]
         mov word [gs:shop_at], 0        ; (once: the next S waits for the loop's next pass)
+        inc word [gs:sell_seq]          ; publish last, after disarming S
 .out:   pop ax
         pop bx
         pop ds
 .ret:   retf
+        SHARED_shop_front word, SHINE_SCREEN
 
 ; SELL_ASK: (SHOP_LOOP's, in the frame the overlay manager can fix up; DS the game's) S read on a shop's
 ; screen (SELL_SEQ new): the Loader's answer waited for (SELL_BOX: SB_OFFER the S it answered, at most
@@ -30447,11 +30504,14 @@ sell_ask_far:
         push si
         sti
         mov dx, [gs:sell_seq]
-        mov [gs:sell_asked], dx
+        call shop_front
+        jne .out
         mov bx, sb_offer
         mov si, SELL_WAIT
         call .wait
         jne .out                        ; (no Loader: nothing)
+        call shop_front
+        jne .out
         cmp word [cs:sb_kind], 0
         je .none
         mov ax, DK_STUB
@@ -30470,12 +30530,17 @@ sell_ask_far:
         add sp, 22
         dec ax
         jnz .out                        ; (LEAVE IT)
+        call shop_front
+        jne .out
         mov dx, [gs:sell_asked]
         mov [cs:sb_take], dx
         mov bx, sb_done
         mov si, SELL_DONE_WAIT
         call .wait
-        mov ax, SB_INV_STUB - DGROUP_SEG ; (as the game's shop after a sale: the cells, the money, SOLD!)
+        je .drawn
+        dec word [cs:sb_take]           ; no late payment after we resume
+        jmp .out
+.drawn: mov ax, SB_INV_STUB - DGROUP_SEG ; (as the game's shop after a sale: the cells, the money, SOLD!)
         mov bx, SB_CELLS
         call .far
         push word [gs:sell_member]
@@ -31196,6 +31261,10 @@ cha_price_far:                    ; (CHA_PRICE, through TAIL_GO)
         pop bx
         pop ax
 .out:   retf
+formation_pick_far:             ; (FORMATION_PICK, through TAIL_GO)
+        call formation_pick_run
+        retf
+        SHARED_formation_pick formation_pick_run, gs
 gear_hold_far:                    ; (GEAR_HOLD, through TAIL_GO)
         call gear_hold_t
         retf

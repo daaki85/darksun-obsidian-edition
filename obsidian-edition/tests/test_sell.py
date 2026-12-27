@@ -142,6 +142,11 @@ class SellTests(unittest.TestCase):
         log, hdr, box = self.log, 0x9000, 0x9100
         log.tsr_hdr, log._sell_box = hdr, lambda: box
 
+        base = self.gd.ds * 16
+        struct.pack_into("<H", self.m, base + 0x11B2, 1)
+        struct.pack_into("<HHH", self.m, base + 0xA12D, 1, 0, 0x7000)
+        struct.pack_into("<H", self.m, 0x70008, 13500)
+
         def s(seq, member=0):
             struct.pack_into("<HH", self.m, hdr + sell.TSR_SELL_SEQ, seq, member)
         s(1)

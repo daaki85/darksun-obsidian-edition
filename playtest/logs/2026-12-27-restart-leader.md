@@ -22,4 +22,17 @@ The kit and the class don't matter. A fresh start of the program is safe.
 
 **Saves.** Those on disk aren't touched. Shattered Lands stops before the new game can be saved. In Wake of the Ravager the broken start could be saved.
 
+## The leader chosen for a new party (the same day, branch `claude/second-patch`)
+
+The mend's first form put the leader back every time the title menu opened, so also as CREATE CHARACTERS was left. The playtest of 3.0.1 found it:
+a new party with the second member made leader had nobody on the map (Recompiled 2 of 2, DOSBox 1 of 1; without the patch the second member stood in the
+gate, 1 of 1). The menu's routine is told why it opens (1: the program's start or RESTART; 0: back from the characters or a save's window), and the
+leader goes back only for 1 now. Played on Recompiled:
+
+| What | Shattered Lands | Wake of the Ravager |
+|---|---|---|
+| Fresh start, two characters, the second made leader, START GAME | In the gate, spoken to by name, the show and the arena, 1 of 1 | On Tyr's street, spoken to, both in the fight, 1 of 1 |
+| Then RESTART with the second leading, one character, START GAME | In the gate, the show and the arena, 1 of 1 | On Tyr's street and in the fight, 1 of 1 |
+| The leader dropped again on VIEW CHARACTER | The game itself makes the first the leader | |
+
 No new area was seen; no water to note.

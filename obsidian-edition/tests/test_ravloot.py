@@ -171,15 +171,15 @@ def purged_queue(mu, tail, purge, ds, queue):
     return [struct.unpack_from("<H", left, n * 14 + 12)[0] for n in range(4)] + [struct.unpack_from("<H", left, 62)[0]]
 
 
-@unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
-class HelperTests(unittest.TestCase):
-    """DSCLOG2's LOOT_KEY, SELL_KEY, SHOP_LOOP and MAP_KEY."""
+class KeyRig:
+    """Run the installed helper's key handlers and window loop."""
+    asm = ASM
     TSR, GAME_DS, SS = 0x1000, 0x5000, 0x4000
 
     @classmethod
     def setUpClass(cls):
         from test_dsclog_drawing import build
-        exe, cls.sym = build(ASM)
+        exe, cls.sym = build(cls.asm)
         cls.image = exe[struct.unpack_from("<H", exe, 8)[0] * 16:]
 
     def setUp(self):
@@ -215,6 +215,14 @@ class HelperTests(unittest.TestCase):
     def key(self, key, read=1):
         self.mu.mem_write(self.TSR * 16 + self.sym["mk_read"], bytes((read,)))
         return self.go("our_key", eax=key)
+
+    def tick(self, n):
+        self.mu.mem_write(0x46C, struct.pack("<H", struct.unpack("<H", self.mu.mem_read(0x46C, 2))[0] + n))
+
+
+@unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
+class HelperTests(KeyRig, unittest.TestCase):
+    """DSCLOG2's LOOT_KEY, SELL_KEY, SHOP_LOOP and MAP_KEY."""
 
     def test_header(self):
         """DSCLOG's offsets (loot.py's and sell.py's TSR_ fields)."""
@@ -275,6 +283,7 @@ class HelperTests(unittest.TestCase):
                                       self.GAME_DS, 0x33C0), [4, 1, 0, 0, 0])
 
     def test_shop_loop_and_sell_key(self):
+        window_list(self.mu, self.GAME_DS * 16 + 0xA105)(13500)
         self.game(0x143D, 1, 1)
         self.game(0x1A30, 33)
         self.mu.mem_write((self.GAME_DS + 0x3E71 - 0x47E0) * 16 + 0x0B44, struct.pack("<H", 2))
@@ -321,12 +330,10 @@ class HelperTests(unittest.TestCase):
         self.go("shop_loop", frame=struct.pack("<HH", self.TSR, 0x0242))
         return len(hlts), struct.unpack("<H", self.mu.mem_read(self.SS * 16 + 0x7F4, 2))[0] & 0x40
 
-    def tick(self, n):
-        self.mu.mem_write(0x46C, struct.pack("<H", struct.unpack("<H", self.mu.mem_read(0x46C, 2))[0] + n))
-
     def test_the_way_out_is_never_held(self):
         """The shop shut (Escape, after S or not): its loop's way out never held (S shut it, held till the
         Loader had sold, before 2026-12-06)."""
+        window_list(self.mu, self.GAME_DS * 16 + 0xA105)(13500)
         self.game(0x143D, 1, 1)
         self.go("shop_loop", frame=struct.pack("<HH", self.TSR, 0x0202))
         self.key(0x1F73)

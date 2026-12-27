@@ -2491,7 +2491,10 @@ class SpecializeTests(unittest.TestCase):
         mu.mem_write(self.DS * 16 + 0x165D, struct.pack("<HH", 0, self.ITEMS))
         mu.mem_write(self.DS * 16 + 0x1669, struct.pack("<HH", 0, self.TYPES))
         mu.mem_write(self.ITEMS * 16 + 0x15 + 0x0A, struct.pack("<H", weapon))
+        mu.mem_write(self.DS * 16 + 0x1665, struct.pack("<HH", 0, self.CREATURES))
+        mu.mem_write(self.CREATURES * 16 + 2 * 0x3A + 4, struct.pack("<H", 2))
         mu.mem_write(self.TYPES * 16 + weapon * 0x14, bytes((2 if missile else 1,)))
+        mu.mem_write(self.TYPES * 16 + weapon * 0x14 + 0x0A, bytes((2 if missile else 1,)))
         mu.mem_write(self.TYPES * 16 + weapon * 0x14 + 8, bytes((material,)))
         mu.mem_write(self.ITEMS * 16 + 0x15 + 0x14, struct.pack("b", plus))
         mu.mem_write(self.WHO * 16 + 0x25B, struct.pack("<H", 2))
@@ -7660,12 +7663,14 @@ class KitTests(unittest.TestCase):
                          [[2, 2, 1, 0], [3, 2, 1, 0], [3, 2, 2, 0], [3, 3, 2, 1]])
         self.assertEqual([kits.slots(kits.SCHOLAR, kits.WIZARD, 5, 1, n) for n in (0, 2)], [0, 2])  # (no slot more: its spells more instead)
         self.assertEqual(kits.slots(kits.ARCANIST, kits.WIZARD, 5, 1, 2), 2)
-        # an Elementalist: a level behind, but 1 at each spell level its own level reaches (2 x - 1)
+        # an Elementalist: a level behind, but 1 as its own level reaches a spell level (2 x - 1)
         self.assertEqual([kits.slots(kits.ELEMENTALIST, kits.PRIEST, lv, sl, 0) for lv, sl in (
             (1, 1), (2, 2), (3, 2), (8, 5), (9, 5), (10, 6), (11, 6))], [1, 0, 1, 0, 1, 0, 1])
         self.assertEqual(kits.slots(kits.ELEMENTALIST, kits.PRIEST, 9, 4, 2), 2)
         self.assertEqual(kits.slots(kits.ELEMENTALIST, kits.PRIEST, 11, 6, 0, adnd=False), 0)  # (no 6th without AD&D's tables)
-        self.assertEqual(kits.slots(kits.ELEMENTALIST, kits.PRIEST, 11, 5, 0, adnd=False), 1)
+        self.assertEqual(kits.slots(kits.ELEMENTALIST, kits.PRIEST, 9, 5, 0, adnd=False), 1)
+        # ... and WIS's slots beside that 1: a 1st-level one with WIS 19 has a cleric's 4, not 3 (2026-12-27)
+        self.assertEqual([kits.slots(kits.ELEMENTALIST, kits.PRIEST, lv, 1, 3) for lv in (1, 2)], [4, 3])
         self.assertEqual(kits.slots(kits.ELEMENTALIST, kits.WIZARD, 9, 5, 0), 0)
         # a Wilderness Avenger (a half-elf druid/fighter): its priest slots 1 fewer, none below 0
         self.rules(game.RULE_KITS)
@@ -7879,6 +7884,7 @@ class KitTests(unittest.TestCase):
         self.assertEqual(self.image[at], 0xE8)
         self.mu.mem_write(VEC_CURE * 4, struct.pack("<HH", at, TSR))
         self.mu.hook_add(UC_HOOK_INTR, real_mode_interrupt)
+        ring = RING_SEG * 16 + struct.unpack_from("<H", self.image, 16)[0]
         site = 0x480
         for rules in (game.RULE_KITS, 0):
             self.rules(rules)
@@ -7891,6 +7897,7 @@ class KitTests(unittest.TestCase):
                         self.mu.mem_write(SS * 16 + BP + 0x0E, struct.pack("<H", spell))
                         seed = 0x12345678
                         self.mu.mem_write(self.DS * 16 + self.SEED, struct.pack("<I", seed))
+                        before = struct.unpack("<H", self.mu.mem_read(self.hdr + 8, 2))[0]
                         site += 0x10  # (code the emulator hasn't seen)
                         self.mu.mem_write(CALLER * 16 + site, bytes((0x50, 0x57, 0xCD, VEC_CURE, 0x90)))
                         for name, value in dict(cs=CALLER, ds=self.DS, ss=SS, esp=0x7FC, ebp=BP, eflags=IF | 2,
@@ -7906,6 +7913,13 @@ class KitTests(unittest.TestCase):
                             nxt = (seed * 0x015A4E35 + 1) & 0xFFFFFFFF
                             die = ((nxt >> 16) & 0x7FFF) * sides // 32768 + 1
                             self.assertEqual(struct.unpack("<I", self.mu.mem_read(self.DS * 16 + self.SEED, 4))[0], nxt)
+                        seq, slot, count = struct.unpack("<3H", self.mu.mem_read(self.hdr + 8, 6))
+                        self.assertEqual(seq, before + bool(sides))
+                        if sides:
+                            addr = ring + (slot - 1) % count * Entry.SIZE
+                            e = Entry.parse(bytes(self.mu.mem_read(addr, Entry.SIZE)))
+                            self.assertEqual((e.kind, e.raw, e.ss, e.bp, e.arg(8), e.arg(14)),
+                                             (16, die, SS, BP, 7, spell))
                         want = 10 + (kits.cure_bonus(kid, spell) if spell < 256 else 0) + die
                         self.assertEqual((pushed_cs, pushed_di, healing), (CALLER, 0x0505, want))
                         self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_AX, r.UC_X86_REG_BX,

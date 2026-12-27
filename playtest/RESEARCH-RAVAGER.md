@@ -475,6 +475,10 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   ore voucher sale was checked that way (460 vouchers given with `39 ...`, the sale's commands copied from GPL 143).
   Both tools find the talk by the copy's GFF index (`ravjump.talk_at`): a copy whose scripts the Loader lengthened
   keeps the old chunks' bytes too, unindexed, so a search by the talk's bytes finds two (2026-11-28).
+  What a probe can use (2026-12-27, logs/2026-12-27-more-slips-and-wrong-words.md): 22h request 23 puts an effect on somebody
+  (spell -1, caster 0), 40 takes one off, 46 casts the spell its last number ends in; a combatant's field 13 is its hit points,
+  22 its status (1 Okay, 7 Dead); `16270f8201`, then `168c3482018201` for each member, walks the party in 8028h, and `418928` makes
+  that member the active one. `14 at script` calls a part of a script as the Loader's copy has it, a mend's included.
 - **Mosaic museum** ([DOSBox playtest and captures](logs/2026-11-27-ravager-mosaic-museum.md)). Use `ravjump.py 0x3C 39 24` from the Roost fixture to reach the interactive rows. Row 13 lands across the wall. Look at the head of Horace or Ellith, dismiss the name, select the green hand and press 1 to remove the bust. Look picks the detached bust up. Click the empty stand to seat Horace, or open inventory with I and click a backpack slot to store Ellith. The sword breaks Khildril. Pick up the bookcase beside Fletch and set it elsewhere, then pick up the exposed book and click Biblid.
 - **Completing the museum mirror** ([playtest](logs/2026-11-27-ravager-mosaic-mirror.md)). Square (40, 34) puts the party near the cloth, hand mirror and bag. Carry them in the backpack to the stands. Drop them on clear floor so Look can pick them up again, then click the appropriate bust with the item. Once the busts match, pick up each of the eight shards and click the wall mirror. After the eighth, walk north through the repaired glass to the Veiled Alliance.
 - **Mines shelves and Yuan-ti storeroom.** In Mines 3, use the Bookcase at (35, 71) in sector 10 for the orbs or (93, 11) in sector 4 for the chemicals. In the northeast tunnel storeroom, flags 118 and 119 together open the eastern camera bound for a jump to (115, 6). [Room fixtures and stock controls](logs/2026-11-27-ravager-mine-and-tunnel-shelves.md)
@@ -544,6 +548,9 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
 - **Every item record from a map** (the far DS:19C1h, 17h each, as `ravshop.py` reads them): a scan for
   entities -14000 to -29999 lists the Loader's items loaded in the region (Tyr in a new game: Short Sword
   +1 and +2, Great Axe +1, the metal mace, dagger, pick and polearm).
+- **A click read off a screenshot**: `ravclick.py` takes the game's 200 lines, a 640x480 picture shows them as 480, so x / 2 and
+  y / 2.4. From `ravager-fayina`: hold Up 0.8 s, two right-clicks, look at Fayina (120, 54), the lips (148, 81)
+  (logs/2026-12-27-names-and-words.md).
 - **Tyr from the save**: the street runs north-south at x ~1175; its south end is the city gate ("The
   gates are locked."). Uhubito's building east of it (door on the street, y ~1340); an alley east at
   y ~1225 (entered from the street at y ~1225-1240), past Arslan's side and the beggar, along the
@@ -597,7 +604,8 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   ring if the test is a spread party's rest. `helpervars.py rp_spell rp_best` after a rest says whether the
   priests' pass ran at all (0 and 0: it didn't).
 - **Resting**: only at a fire ring (the Look icon on it), or a room at an inn (Tyr's Harbinger's Roost,
-  25 cp, southeast of the start). The Mines of Tyr level 1 have a fire ring in the room past exit C
+  25 cp, southeast of the start; a made party gets there without the walk:
+  [the steps](logs/2026-12-27-sheet-fight-numbers.md#learned)). The Mines of Tyr level 1 have a fire ring in the room past exit C
   (the owner's map, 2026-11-20: by the dying miner).
 
 **The inventory's full-length picture** (2026-11-27, logs/2026-11-27-ravager-inventory-portraits.md): the
@@ -758,6 +766,10 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   already selected. Click the figure and the mouth. Two more right clicks can select
   Attack (4). Check number 18 after entering the tunnels for El's second opening.
   [The relic tests](logs/2026-12-18-cut-content.md)
+- A click on a person with the eye opens their card; the lips on it start the talk. Wait two seconds between the clicks.
+- **Any letter, with no walk to it**: with the game off, make the start of the script of someone near call the letter's in
+  the built `dos/GPLDAT2.GFF` (made new at every start), load and talk to them: script 132's start calling script 26 at
+  24 shows Bakula's letter before Arslan speaks ([log](logs/2026-12-27-journal-playtest-faults.md)).
 
 (Shattered Lands' side, in the guide: [Controls](PLAYTESTING.md#controls).)
 
@@ -775,6 +787,11 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   key closes it at once and is used up by it (2026-11-27, [the sequel's scenes, pointer and message
   box](#wake-of-the-ravager)); its films and narrated opening show the arrow and skip on a click.
 - **The combat log panel**: in the sequel, `L` shows the panel out of a fight.
+- **A party brought over, as a player does it** (2026-12-27, [the first evening](logs/2026-12-27-first-evening.md)): `python3 -m dsloader
+  transfer` in `obsidian-edition/` opens the file window; it needs a Python with tkinter, and a display of its own while a game runs on another.
+  A question comes, then about 14 seconds, then the list of what came. In the sequel: CREATE CHARACTERS, a right click on an empty
+  place, ADD. In the wide view (1920x1080) the names stand at y 268, 324, 378 and 432, and the ADD button is at (490, 858).
+  After U wait 1.5 seconds before a click in the USE window; LEVEL is at (1143, 900).
 
 ### Its creation screen
 
@@ -1137,6 +1154,11 @@ From logs/2026-12-21-ravager-wardens-plate.md:
 - **The Volcano Core** (region 0x3F): `startat.py --rav 0x3F 63 14 --long 13=14000`. The scripts' long number 13 is the
   countdown's limit and 12 the time spent, so a jump that leaves 13 unset ends in the eruption within seconds. The Templar
   who breaks the bridge (object 210) stands beside the square; attack him there and the talk and the bridge's fall run.
+- **The seal scene, and the way into the core by the story's own talks** (2026-12-27): script flag 478 set (Wake's flags
+  are bits at the far pointer load + 3C13h:34Bh, flag N bit N % 8 of byte N / 8; numbers :347h, long numbers :343h),
+  `startat.py --rav 0x3E 91 47`, then `--run 141e1000bf` (GPL 191 at 7696): Nortemus's death, the quarrel, the walk to the
+  seal, Fori, and the core with its limit set. With flag 437 set and no limit the temple erupts at once. A second `--run`
+  in the same place does nothing while the leader stands in the first one's boxes: go to another area and back first.
 - **No memory edit while a region loads**: one hung the game. Wait until the area is drawn.
 - **The view left in another part of the map after a jump**: the view's bounds are DS:14D7h (left, top, right, bottom,
   words); `0 0 2048 1568` frees the camera (DS:1408h).

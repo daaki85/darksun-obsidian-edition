@@ -77,6 +77,7 @@ RAV_NAMED: Dict[int, str] = {
     29: "Blick", 30: "Glade", 31: "Kiril", 32: "Masina Windcaller", 33: "The Alliance trader", 35: "Asim Drac",
     36: "Velden", 39: "Donno", 40: "Donno", 42: "Kovar", 45: "Galinix", 46: "Mug", 47: "The Lord Warrior",
     54: "Bakula",  # (the opening talk's, script 146; Arslan names her in script 131; the face's only use)
+    57: "Kalaobuta",  # (script 299: Gripnens names her; before the fight she speaks under face 52, script 301)
     58: "Shandel", 61: "Raenika",
     63: "Aravinda", 70: "Fori", 72: "Snaggle", 79: "Heroga", 80: "Fayina", 83: "El", 84: "El", 88: "Cleave",
     89: "Zorani", 93: "Zeegrat", 98: "Winchester",
@@ -87,14 +88,16 @@ RAV_NAMED: Dict[int, str] = {
     177: "Galinix", 178: "Garzak", 179: "Hiuwar",
 }
 
+CITIZEN = "Citizen of Tyr"  # (script 155: one of twenty names at random, under five faces)
+
 # Wake of the Ravager: a face the game gives to several people
 RAV_SHARED: Dict[int, str] = {
-    5: "Magnolia", 19: "Davin / miner", 24: "Reyhan", 34: "Sirah / miner", 37: "Gargal", 41: "Draxan soldier",
+    5: "Magnolia", 9: CITIZEN, 14: CITIZEN, 19: "Davin / miner", 24: "Reyhan / the head digger", 26: "Merchant", 34: "Sirah / miner", 37: "Merchant", 41: "Draxan soldier",
     43: "Shopkeeper", 44: "Ikibod / Abelard", 48: "Sorrows guard", 49: "Sick miner", 50: "Draxan defiler",
-    51: "Shaima Kranix / Draxan", 52: "Draxan templar", 55: "Frangel / miner", 56: "Miner",
-    57: "Draxan templar", 59: "Merchant", 60: "Sorrows guard", 62: "Draxan", 64: "Miner", 65: "Asquir",
+    51: "Draxan", 52: "Draxan templar", 55: "Frangel / miner", 56: "Miner",
+    59: "Merchant", 60: "Sorrows guard", 62: "Draxan", 64: "Miner", 65: "Asquir",
     66: "Winter / Prosser", 67: "Rovel", 68: "Alliance member", 69: "Verini rebel", 71: "Ladle / the receptionist",
-    73: "Nortemus / Zydeko", 74: "Trader", 75: "Traveller", 76: "Acayib / guard", 77: "The Lady", 81: "Oberhan",
+    73: "Nortemus / Zydeko", 74: "Trader", 75: "Traveller", 76: CITIZEN, 77: "The Lady", 81: "Oberhan",
     82: "Scout / miner", 86: "Freed miner", 87: "Cleave", 91: "Alliance member", 92: "Melody", 94: "Ptar",
     95: "Miner", 96: "Temple guardian", 100: "Verini guard", 101: "Rhone / Talo / Silvan", 102: "Verini",
     103: "Yerath / Kell", 104: "Elovan / Xarax", 105: "Verini guard", 110: "Alliance member", 111: "Guard",
@@ -103,7 +106,7 @@ RAV_SHARED: Dict[int, str] = {
     141: "Humbleton warrior", 144: "Spy", 147: "Miner boss", 149: "Warrior", 150: "Traveller", 152: "Draxan",
     153: "Bandit", 154: "Irma / Kimindi", 156: "Jann guard", 159: "Yuan-ti guard", 163: "Yuan-ti", 164: "Voice",
     165: "Mind flayer", 168: "Thesisa / Raenika", 170: "Nnamdi", 173: "Voice", 175: "Islander",
-    106: "Keign",
+    106: "Keign", 130: "Alliance member", 135: "Merchant", 136: "Alliance member", 169: "Alliance member",
     90: "Jakath / Verini",
     97: "Grimmel / Warrior",
     99: "Slobogan / Warrior",
@@ -113,14 +116,16 @@ RAV_SHARED: Dict[int, str] = {
 # whose part is plain; a line from any other script keeps the face's word in the table above.
 SL_PEOPLE: Dict[int, Dict[str, Tuple[int, ...]]] = {
     1: {"The Trustee": (8, 146, 147), "Dagger's slaver": (135,)},
+    2: {"Scar": (4, 137, 144), "Warrior": (135,)},
     4: {"Nirveli": (134,), "Tuketu": (176,)},
-    21: {"Jake": (50, 51, 53), "Dagolar's prisoner": (55,)},
+    21: {"Dagolar": (48,), "Jake": (50, 51, 53), "Dagolar's prisoner": (55,)},
     26: {"Serf": (60, 61, 130), "Slave": (128,), "Dominy": (189,)},
     29: {"Ssurran": (88,), "The rogue shaman": (129,), "Ssovan": (160,)},
     38: {"Karas": (84, 97), "Gedron villager": (70,)},
     39: {"Freed slave": (63,), "Gladiator": (142,), "Kasha": (150,), "Uzoma": (151,), "Guard": (152, 173, 179),
-         "Warrior": (208,)},
+         "Warrior": (177, 208)},
     41: {"The ranger": (100,), "Teaquetzl elder": (184, 188)},
+    42: {"Cragg": (102,), "Spirit": (20, 82)},
     45: {"Keldar": (48, 52), "Theofil": (148, 153)},
     48: {"The elven leader": (46,), "Hototo": (132,), "Dagger": (135,), "Guard": (187,)},
     52: {"Kel": (25,), "Notaku": (86, 155, 156, 157, 158, 159)},
@@ -129,29 +134,39 @@ SL_PEOPLE: Dict[int, Dict[str, Tuple[int, ...]]] = {
     58: {"Makhlad": (31,), "Tidzio": (34,)},
     59: {"Lukyan": (40,), "Freed slave": (63,), "Melkor": (71,), "Teaquetzl villager": (188,)},
     60: {"Maris": (166,), "Father Garyn": (174,)},
-    63: {"Renegade": (99,), "The visionary": (186,)},
+    63: {"Renegade": (99,), "The visionary": (178, 186)},
     69: {"Churr-te-tunk!": (192,)},
     81: {"Linara": (67, 68), "Gilal": (140,)},
-    88: {"Balkazar": (6, 7, 162), "Egrus": (107,)},
-    92: {"The hermit": (79, 100), "Kalinin": (208,)},
+    88: {"Balkazar": (6, 7, 9, 81, 162), "Cragg": (102,), "Egrus": (107,)},
+    92: {"The hermit": (79, 100), "King Dwyer": (102,), "Kalinin": (208,)},
+    93: {"Drajian messenger": (58,), "Fighter": (62, 108, 144), "Armorer": (185,)},
     95: {"Guardian": (9,), "Arantarl": (109,)},
     118: {"Semyon": (2, 5)},
     120: {"A'Poss": (1,), "Zeefram": (64,), "King Dwyer": (105,), "Tanelyv": (161,), "Cragg": (168,),
-          "Tristram": (170,), "Tynan": (190,)},
+          "Tristram": (170,), "Tynan": (190,), "Ghost": (48, 49, 101, 102, 163, 217)},
 }
 RAV_PEOPLE: Dict[int, Dict[str, Tuple[int, ...]]] = {
-    19: {"Davin": (115,), "Miner": (270,)},
-    34: {"Sirah": (145,)},
-    37: {"Merchant": (39,), "Gargal": (328,)},
-    44: {"Abelard": (98,), "Ikibod": (113,)},
-    51: {"Shaima Kranix": (226,), "Draxan": (66, 299)},
-    55: {"Miner": (270,), "Frangel": (328,)},
-    65: {"Asquir": (104,)},
+    9: {CITIZEN: (155,)},
+    14: {CITIZEN: (155,), "Merchant": (148,)},
+    19: {"Davin": (115,), "Miner": (270, 284)},
+    24: {"Reyhan": (140,), "The head digger": (280,)},
+    34: {"Miner": (145, 278), "Sirah": (296,)},
+    37: {"Merchant": (39,), CITIZEN: (133,), "The Master Switchman": (295,), "Gargal": (328,)},
+    44: {"Abelard": (97, 98, 303, 304), "Ikibod": (113,)},
+    48: {CITIZEN: (155,), "Sorrows guard": (328,)},
+    51: {"Shaima Kranix": (226,), "Draxan": (9, 66), "Gripnens": (299, 301), "Draxan templar": (320,)},
+    52: {"Draxan templar": (7, 17, 187, 188), "Kalaobuta": (301,), "Draxan": (313,)},
+    55: {"Miner": (267, 270, 279), "Frangel": (328,)},
+    65: {"Asquir": (99, 104, 105)},
     66: {"Verini child": (187,), "Winter": (227,), "Prosser": (233,)},
+    68: {"Alliance member": (175, 181)},
     71: {"The receptionist": (143,), "Ladle": (329,)},
-    73: {"Nortemus": (206, 211, 212, 213, 214), "Zydeko": (230, 231)},
+    73: {"Nortemus": (206, 211, 212, 213, 214), "Zydeko": (199, 230, 231)},
+    74: {"Trader": (148,), "Thug": (149,)},
+    75: {"Traveller": (42,), "Alliance member": (175,)},
+    76: {CITIZEN: (133, 155), "Tyrian guard": (298,)},
     81: {"Merchant": (43,), "Tyrian soldier": (52,), "Oberhan": (297, 298, 300)},
-    82: {"Scout": (236, 237), "Miner": (270,)},
+    82: {"Scout": (236, 237), "Miner": (270, 285)},
     86: {"Freed miner": (86,), "Warrior": (253,)},
     90: {"Verini": (208,), "Jakath": (195, 224)},
     94: {"Ptar": (29, 38, 40, 45, 46, 47), "Beasthead giant": (261, 263)},
@@ -160,7 +175,14 @@ RAV_PEOPLE: Dict[int, Dict[str, Tuple[int, ...]]] = {
     101: {"Rhone": (200, 211, 215, 216, 232), "Talo": (217,), "Silvan": (223, 226)},
     103: {"Yerath": (223,), "Kell": (225,)},
     104: {"Elovan": (221,), "Xarax": (229,), "Farmer": (233,)},
+    111: {"Guard": (15, 106, 107, 300), "Draxan guard": (298,)},
+    113: {"Dream": (307,), "Miner": (324,)},
     121: {"Greshard": (36, 247), "Villager": (53,)},
+    133: {CITIZEN: (155,), "Miner": (283,)},
+    141: {"Humbleton warrior": (48,), "Miner": (282,)},
+    149: {"Alliance member": (175,), "Warrior": (246,)},
+    152: {"Draxan": (30, 141), "Miner": (291,)},
+    153: {"Bandit": (39, 42, 52), "Alliance member": (175,)},
     154: {"Irma": (36, 251), "Villager": (53,), "Kimindi": (274,)},
     168: {"Thesisa": (257,), "Raenika": (317,)},
 }
@@ -228,6 +250,7 @@ def shared(portrait: int) -> Optional[str]:
     return (RAV_SHARED if portrait >= RAV_PORTRAITS else SL_SHARED).get(number(portrait))
 
 
+WRITTEN = "A written page"  # (a letter, a book: Wake of the Ravager's parchment, textlog.writing)
 NARRATION = "Narration"  # (no one's: the window shows an emblem, not a face, or the face of the one before)
 
 

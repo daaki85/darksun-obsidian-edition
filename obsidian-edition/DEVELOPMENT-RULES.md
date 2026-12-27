@@ -153,6 +153,10 @@ use is left behind as SL's is (`weaponchoice.class_gear`, from `RavDiceLog._gear
 kit's own step, `ravkitstart.kit_gear`). [Played](../playtest/logs/2026-11-22-ravager-class-restrictions.md):
 the equip test, the thief skills, casting in armour and the backstab in a fight.
 
+The sequel marked clubs, bows and slings as having no material. That caused
+`SPHERE_ALLOWS` to reject them before the material test could match.
+`ravager.RAV_MATERIALS` gives clubs and bows wood and slings leather, as in Shattered Lands.
+
 ## Multiclass hit points
 
 ([In the features page](FEATURES.md#multiclass-hit-points).)
@@ -1291,7 +1295,7 @@ save): the spell kind's entry the spell save (`set_rules`, `game.kind_to_save`).
 ## Fire, cold and electricity: DEX instead of a doubled d20
 
 ([In the features
-page](FEATURES.md#fire-cold-and-electricity-dex-instead-of-a-doubled-d20).)
+page](FEATURES.md#fire-cold-and-electricity).)
 
 Part of Saving throws against spells (`spell_save`, always on: [above](#the-switches-always-on); `RULE_SPELL_SAVE` is `RULE_NO_DOUBLE`).
 
@@ -1476,7 +1480,7 @@ each the game's own instruction in mode 1:
   rule and mode 0, HP + `REST_NATURAL` (3) + CON's hit point bonus (`REST_CON`: the game's table,
   40B1h:0052h + CON, at most 25, as `CON_SHARE` reads it; a warrior's if one of the classes' groups,
   40B1h:0010h + class, is the warriors', else at most +2), at least 1 of healing, no more than the
-  most, no less than it had (Extra Hitpoints) nor 1. CON 20 and up regenerates the 8 hours as the
+  most (Aid's and Vampiric Touch's own end long before the 8 hours do), at least 1. CON 20 and up regenerates the 8 hours as the
   clock jumps (`REGEN_SITE`, the game's 227E5h, once 300 seconds have passed: after the rest).
 - Recorded: `KIND_REST` (`RS_REC`): `RS_CAST` (caster, target, spell, slot level or 0, left: slots or
   PSP; the sixth word 0), `RS_HEAL` (member, before, CON's part, after, most, CON).
@@ -1502,7 +1506,7 @@ charges or -9999 until removed; +12h's 80h a save negating the damage;
 +1Ch..+1Eh the damage's dice; +1Fh the save, bit 0 one allowed), changed in the
 Loader's copy of DSUN.EXE: Bestow Curse and Blood Flow allow a save, Bestow
 Curse lasts until removed (+7 -9999), a save
-negates Flaming Sphere, Solid Fog's and Minor Spell Turning's times, Cause
+negates Flaming Sphere, Grease holds for the round (0d0 of unit 0 before: the hold ended at the clock's next step), Solid Fog's and Minor Spell Turning's times, Cause
 Fear's, Quicksand no save, Ironskin a blow a caster level (its level divisor,
 shared with the damage formula, made 1), Turn Pebble to Boulder 3d6+8 (each
 patch named for it in `gamepatch.py`). Remove Curse's handler (79545h) ends

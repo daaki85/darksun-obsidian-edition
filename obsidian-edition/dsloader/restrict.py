@@ -37,10 +37,11 @@ first) is held only by that class; another race's classes (multiclass) all hold 
 no kind (spell-made weapons, gloves, the broken weapon) are as the game has them.
 """
 
-from typing import Iterable, List, Optional, Set
+from typing import Callable, Iterable, List, Optional, Sequence, Set, TypeVar
 
 from . import game, specialize
 
+Made = TypeVar("Made")  # (a weapon as its table has it)
 # Item type record fields (DSUN's IT1R, 20 bytes each)
 TYPE_FLAGS, TYPE_MATERIAL, TYPE_KIND_FLAGS, TYPE_CLASSES = 0x00, 0x08, 0x0F, 0x10
 MELEE, MISSILE, SHIELD, THROWN = 0x01, 0x02, 0x04, 0x10
@@ -208,6 +209,14 @@ def forbidding_kit(sheet: bytes, item_type: int, typ: bytes) -> Optional[int]:
         if kits.forbids(kid, typ, kind, half_giant, False, False, sphere, item_type in game.CAHULAKS_TYPES):
             return kid
     return None
+
+
+def fitting_first(sheet: bytes, weapons: Sequence[Made], type_of: Callable[[Made], int], type_record) -> List[Made]:
+    """A kind's WEAPONS (each a material) in the order to try them for a new character: those its kit has nothing
+    against first. A chosen weapon spec's weapon may be used in any material (kit_forbids), but a character starts
+    with one its kit's sphere allows where there is one: a fire or earth Seeker's long sword is obsidian, as a
+    Crusader's of that sphere. TYPE_OF(weapon) gives its item type, TYPE_RECORD(type) that type's record."""
+    return sorted(weapons, key=lambda w: forbidding_kit(sheet, type_of(w), type_record(type_of(w))) is not None)
 
 
 def kit_allows(sheet: bytes, item_type: int, typ: bytes) -> bool:

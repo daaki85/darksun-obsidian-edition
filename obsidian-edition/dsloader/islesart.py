@@ -92,7 +92,10 @@ CROWD_ROUND = {
     "crowd-rail-1": ((0, 45), (1, 40), *FIRST_CHEERS, (0, 40), (1, 35), *SECOND_CHEERS),
     "crowd-rail-2": ((1, 30), *SECOND_CHEERS, (0, 60), (1, 50), *FIRST_CHEERS, (0, 40)),
 }
-ANCHORS = {**PARKED, **BOX, **CROWD}  # pieces with an anchor of their own, that block no square
+# The sinkhole in the silt by the tribe's village. It lies out of sight until the party finds it (`show`), so it is hung
+# from the middle of a square at its north edge: whoever stands on the lane is in front of it.
+SINKHOLE = {"blackwash": (56, 8)}
+ANCHORS = {**PARKED, **BOX, **CROWD, **SINKHOLE}  # pieces with an anchor of their own, that block no square
 # The game draws what is anchored up to this far beside its view, and an anchor's rows go in a signed byte (cut).
 REACH, ANCHOR = 64, 127
 PIECES = frozenset(SCENERY + ACT_TWO + OUTER + LANDSCAPE + LATER + CROSSING + tuple(ANCHORS))
@@ -105,7 +108,9 @@ TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall",
 # names.EXTRA) and below the area items' (areaitems.finish: 400 on). The area builder writes them
 # into the Loader's copy of GPLDATA; the game reserves as much memory as the chunk is long.
 GATE, BOWL, STAND, LAMP, BELL = 396, 397, 398, 399, 394  # (395: messengers.UNSENT_NAME)
-NAMES = {BELL: b"Bell", GATE: b"Gate", BOWL: b"Bowl", STAND: b"Stand", LAMP: b"Lamp"}
+CRATE, WATER_JARS = 392, 393
+NAMES = {CRATE: b"Crate", WATER_JARS: b"Water Jars", BELL: b"Bell", GATE: b"Gate",
+         BOWL: b"Bowl", STAND: b"Stand", LAMP: b"Lamp"}
 # What the Look box calls scenery a script searches or works: the game's own names (SL's NAME chunk,
 # by number), or one of NAMES. Without one it shows the donor's, "Junk" or "Lever".
 LOOKS = {
@@ -234,23 +239,34 @@ def over(game, donor, number, chunk, grounds):
                           for x in range(16)] for y in range(16)])
 
 
+@lru_cache(maxsize=4)
+def _choices(game, palette):
+    """The colours of a map's PALETTE that a tile can have, and those of them that stay still."""
+    skip = ravshine.CYCLED if game == "wotr" else ravshine.SL_CYCLED
+    ripples = () if game == "wotr" else sum(ravshine.SL_RIPPLES, ())
+    choices = [(i, rgb) for i, rgb in enumerate(art.palette_colours(palette)) if i and (i not in skip or i in ripples)]
+    return choices, [c for c in choices if c[0] not in ripples]
+
+
+@lru_cache(maxsize=4096)  # (a tileset's drawings share their colours, and each search looks at every one of the map's)
+def _on_the_map(colour, game, palette):
+    """The number a drawing's COLOUR has on the map."""
+    def nearest(rgb, among):
+        return min(among, key=lambda c: sum((a-b)**2 for a, b in zip(rgb, c[1])))
+
+    choices, still = _choices(game, palette)
+    # A ripple's colour gives way to the still one nearest to it, which keeps the map's own hue: the one nearest to
+    # the drawing puts grey-green specks in Merchants' Isle's mauve market.
+    return nearest(nearest(colour, choices)[1], still)[0]
+
+
 @lru_cache(maxsize=512)
 def tile(game, donor, number, palette, alternate=False):
     drawn = bank(game, donor, number)
     if not 1 <= number <= len(drawn["tiles"]) or not drawn["tiles"][number-1]:
         raise ValueError("Unknown Isles tile")
     indices = bytes.fromhex(drawn["alternates"][str(number)] if alternate else drawn["tiles"][number-1])
-    skip = ravshine.CYCLED if game == "wotr" else ravshine.SL_CYCLED
-    ripples = () if game == "wotr" else sum(ravshine.SL_RIPPLES, ())
-    choices = [(i, rgb) for i, rgb in enumerate(art.palette_colours(palette)) if i and (i not in skip or i in ripples)]
-    still = [c for c in choices if c[0] not in ripples]
-
-    def nearest(rgb, among):
-        return min(among, key=lambda c: sum((a-b)**2 for a, b in zip(rgb, c[1])))
-
-    # A ripple's colour gives way to the still one nearest to it, which keeps the map's own hue: the one nearest to
-    # the drawing puts grey-green specks in Merchants' Isle's mauve market.
-    mapping = {i: nearest(nearest(drawn["colours"][i], choices)[1], still)[0] for i in set(indices)}
+    mapping = {i: _on_the_map(tuple(drawn["colours"][i]), game, palette) for i in set(indices)}
     return icons.encode([[mapping[p] for p in indices[j:j+16]] for j in range(0, 256, 16)])
 
 

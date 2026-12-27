@@ -541,6 +541,28 @@ class ListTests(unittest.TestCase):
         self.assertEqual(self.items_in(pickpocket.HOLD_LIST), [(5, game.WEAPON_HANDS[0])])
         self.assertEqual(pickpocket.mend_lists(self.gd), [])
 
+    def test_mend_a_missile_weapon_left_in_the_pack(self):
+        """A weapon in the missile place but the backpack's list (a new character's darts, made of a long sword in
+        the backpack: a turn under computer control never ended) goes to the held list, once; where another
+        weapon has the place, to a cell of the backpack."""
+        from unittest import mock
+        self.assertTrue(pickpocket.place(self.gd, 0, 6, 15))
+        self.m[ITEMS + 6 * game.ITEM_SIZE + game.ITEM_SLOT] = game.MISSILE_SLOT
+        with mock.patch.object(pickpocket, "_hand_weapon", lambda typ: True):
+            out = pickpocket.mend_lists(self.gd)
+            self.assertEqual(len(out), 1, out)
+            self.assertIn("now held, ready to use", out[0])
+            self.assertEqual(self.items_in(pickpocket.PACK_LIST), [])
+            self.assertEqual(sorted(self.items_in(pickpocket.HOLD_LIST)),
+                             [(5, game.WEAPON_HANDS[0]), (6, game.MISSILE_SLOT)])
+            self.assertEqual(pickpocket.mend_lists(self.gd), [])
+            self.assertTrue(pickpocket.place(self.gd, 0, 6, 15))
+            self.m[ITEMS + 6 * game.ITEM_SIZE + game.ITEM_SLOT] = game.WEAPON_HANDS[0]
+            out = pickpocket.mend_lists(self.gd)
+            self.assertIn("another weapon has its place", "".join(out))
+            self.assertEqual(self.items_in(pickpocket.PACK_LIST)[0][0], 6)
+            self.assertEqual(pickpocket.mend_lists(self.gd), [])
+
     def test_mend_worn(self):
         """Armour worn but in the held list (as earlier versions' starting gear gave it: there it
         counted for no AC) is moved to the worn list, once; the weapons stay held."""
@@ -551,6 +573,23 @@ class ListTests(unittest.TestCase):
         self.assertEqual(len(out), 1)
         self.assertIn("now counted as worn", out[0])
         self.assertEqual(self.items_in(pickpocket.WEAR_LIST), [(6, game.EQUIP_SLOTS.index("chest"))])
+        self.assertEqual(self.items_in(pickpocket.HOLD_LIST), [(5, game.WEAPON_HANDS[0])])
+        self.assertEqual(pickpocket.mend_lists(self.gd), [])
+
+    def test_mend_a_weapon_over_the_armour(self):
+        """A new character's bow in the chest's place (it hid the armour there once the character was dropped and added
+        again) goes to the backpack, once; without a free cell it stays."""
+        from unittest import mock
+        chest = game.EQUIP_SLOTS.index("chest")
+        typ, = struct.unpack_from("<H", self.m, ITEMS + 6 * game.ITEM_SIZE + game.ITEM_TYPE)
+        self.m[ITEM_TYPES + typ * game.ITEM_TYPE_SIZE + pickpocket.TYPE_WORN] = 12
+        self.m[ITEMS + 6 * game.ITEM_SIZE + game.ITEM_SLOT] = chest
+        with mock.patch.object(pickpocket, "free_cell", lambda *_: None):
+            self.assertEqual(pickpocket.mend_lists(self.gd), [])
+        out = pickpocket.mend_lists(self.gd)
+        self.assertEqual(len(out), 1, out)
+        self.assertIn("is put away in the backpack (it lay over the armor)", out[0])
+        self.assertEqual(self.items_in(pickpocket.PACK_LIST), [(6, 14)])
         self.assertEqual(self.items_in(pickpocket.HOLD_LIST), [(5, game.WEAPON_HANDS[0])])
         self.assertEqual(pickpocket.mend_lists(self.gd), [])
 

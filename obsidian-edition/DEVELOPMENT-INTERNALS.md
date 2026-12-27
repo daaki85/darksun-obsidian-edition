@@ -182,6 +182,13 @@ damage rolls apart) and the three counts (`dsloader/searches.py`): a haystack se
 `0-10 = 7, an old, soiled loincloth (the party's 2nd find of 6 in hay)`, as
 the game's own message says. Verified in play (before the playtest logs).
 
+Gedron's safe (GPL 71) rolls 0 to 99 at 6162. The record gives position 6165.
+The script adds one and opens the safe on 5 or less, with another 5 for each of
+STR 18, 20, 22 and 24 reached. The log reads the acting character as for the
+[Bowyer's target](#the-bowyers-archery-target). In Wake of the Ravager, GPL 87
+names whoever pulls or hacks at the safe. Both attempts always fail. The log
+uses that narration because the script rolls no dice.
+
 #### The Bowyer's archery target
 
 ([In How the game works](HOW-THE-GAME-WORKS.md#the-bowyers-archery-target).)
@@ -272,7 +279,7 @@ the one place for the sizes; the sections after them name the symbols only.
 | Conventional (0-9FFFh) | 640 KB | DOS and the shell 8 KB; the game the rest: 97 KB free with the map open (the unmodded game's 57 KB) |
 | C000h-C7FFh | 32 KB | the video BIOS (ROM) |
 | C800h-C9FFh | 8 KB | DOSBox's own tables (`DOS_PRIVATE_SEGMENT`, handed out from C800h up: to C8C0h with the game running) |
-| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 90.2 KB (92,336 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 167Bh) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); `UMB_KEPT`'s spare, below, is today's figure |
+| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 90.5 KB (92,640 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 168Eh) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); `UMB_KEPT`'s spare, below, is today's figure |
 | F000h-FFFFh | 64 KB | the BIOS (ROM) |
 | 1 MB-1 MB+64 KB | 64 KB | the HMA (A20 on): DSCLOG's [far block](#the-far-block), 65,484 bytes, 36 free |
 | above | 31 MB (`memsize=32`) | XMS: the game's memory layer (VMEM) |
@@ -302,7 +309,7 @@ So DSCLOG's needs (`UMB_NEED`, sized for D00Ah-F000h) fit with about 10 KB less 
 ### The limits
 
 Each fails the build when passed (a negative `times`). The figures are the committed `dos/DSCLOG.EXE`'s,
-92,112 bytes: the 32-byte header, the segment's image of 65,264 and the tail's 26,816 (`TAIL_BYTES`).
+92,416 bytes: the 32-byte header, the segment's image of 65,200 and the tail's 27,184 (`TAIL_BYTES`).
 `test_dsclog_room` fails when this page gives another build's (`test_the_page_gives_this_builds_room`,
 which names each figure to write), so a change to the helper brings them level in the same commit.
 What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and the memory passes' logs
@@ -310,10 +317,10 @@ What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and th
 
 | Limit | Used | Room | Spare |
 |---|---|---|---|
-| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 64,272 + `AFTER_INSTALL` 992) | 65,264 bytes | 65,536 | 272 bytes: 16 past `test_dsclog_room`'s margin of 256 |
+| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 64,208 + `AFTER_INSTALL` 992) | 65,200 bytes | 65,536 | 336 bytes: 80 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
-| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 7,851 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 331 |
-| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 9,473 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 245 (about 3.8 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so by Daaki's choice (2026-11-29). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log reports it (`heapcheck.GHOST_LOW_LINE`) |
+| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 7,870 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 312 |
+| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 9,492 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 226 (about 3.5 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so by Daaki's choice (2026-11-29). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log reports it (`heapcheck.GHOST_LOW_LINE`) |
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
 | the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 64 names, 50 types | the same | 0: a new one raises both sides' count (the steps, both games: `names.py`'s docstring); it costs no resident memory (the game's tables are as long as the chunks) |
 
@@ -539,8 +546,8 @@ there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops a
 ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 bytes; 30
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,488, so 2,048 bytes of the segment free, 0 past `MARGIN`; `UMB_NEED` 7,765 and
-`UMB_KEPT` 8,048 paragraphs of the 8,182 (`UMB_PLAIN`, above). A port that needs more of the segment
+`IMAGE_END` 63,440, so 2,096 bytes of the segment free, 48 past `MARGIN`; `UMB_NEED` 7,779 and
+`UMB_KEPT` 8,062 paragraphs of the 8,182 (`UMB_PLAIN`, above). A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted):
@@ -585,6 +592,7 @@ What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted)
 | | F5 and F9 kept for the Loader while the game writes a quick save (`QS_SAVING`) | 16 | - |
 | | the copied combat log panel drawn over at once as the view moves (`VIEW_MOVED`) | 48 | - |
 | 12-27 | F9's window left alone by the rest of the map's pass (`LOOP_OUT`; DSCLOG 48) | 16 | - |
+| | Enter's click straight to the game's mouse handler (`TARGET_MOUSE`) | 16 back | - |
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
 `section tail` / `section image` pair around it, in place, so the lines round it are untouched) and
@@ -674,8 +682,11 @@ once, as the program starts, and from a save as one is loaded. RESTART goes back
 region of a new game then ends a fight that never was, and hands the lead to the first member on their feet (59E3Fh): with
 the party gathered, the switch (1627:2FE0) sends the old leader's figure to (840h, 660h), off the map. An empty record's place in the list of figures is
 -1: the eight bytes before the list go, its block's header with them, then eight are put in at place 3072 of a list of 1,250. The next walk through the
-memory blocks (00A0:1857) never ends. `title_leader` (gamepatch.py; both games) puts the number to 0 in the title menu's own routine
-(77E68h; the patch is at 77F98h, the sequel's at 815E4h), where the state of a fight is cleared too. [Played](../playtest/logs/2026-12-27-restart-leader.md).
+memory blocks (00A0:1857) never ends. `title_leader` (gamepatch.py; the sequel's in ravager.py) puts the number to 0 in the title menu's own routine
+(77E68h; the patch is at 77F98h; the sequel's 814ABh and 815D3h), where the state of a fight is cleared too, and only when its argument is 1:
+as the program or RESTART opens the menu (1A6B9h; 1CC94h). With 0 it opens again after CREATE CHARACTERS, START or LOAD is left
+(708E2h, 716C3h, 74DDDh; 78E7Bh, 79CEEh, 7E000h), and the leader is then the player's own choice for the new party. A member made or added while
+nobody is in the leader's place is set down at (840h, 660h) too, as anyone but the leader (54713h, 66702h; 58D96h, 6E315h): `lone_leader` gives them the lead there. [Played](../playtest/logs/2026-12-27-restart-leader.md).
 
 ### Low memory in play
 
@@ -792,6 +803,15 @@ still holds its type and name is outside the party (dropped, in a container) and
 not reported, unless the record's first word went to 0 (`freed`): the game's
 free (1A0A:0A3Ah) zeroes only that word and the free-list link at +4, so a
 destroyed item keeps its type and name.
+
+In both games the watch also tells who receives a new item during dialogue or
+within two seconds of its last text. Only a new record in the party's lists
+counts. In Shattered Lands, GPL 8 leaves the small gem (object 1500) on the
+ground. Its search line names the searcher. The watch recognises this gem
+even outside dialogue, so whoever takes it later gets the receipt.
+The watch ignores purchases when the purse falls, replacements for broken weapons, items made by spells and transfers
+it can match. A stack growing in place or an item gone before the next look
+cannot be seen this way.
 
 Every place the game deletes an item goes through A0:1CD6h. Its ten callers:
 
@@ -1061,6 +1081,15 @@ builds the game it was started with and ends with code 75; only the Loader makes
 makes the other game's and starts the program on it with `--build-only --build-yes`, then shows its window with
 neither game started. Tests: `tests/test_launch.py`.
 
+*The build question first* (`earlystart.py`): a build reads only the patched program and the helper of what a start makes,
+so when slow copies are to be made (`begin` in `launch.prepare_patched_game` and `ravager.prepare`), Dark Sun Recompiled is
+started as soon as its program is written, and asks and builds beside their making. It starts no game until `launch._run`
+says that the files are ready. `DS_LOADER_FILES` in its environment is `<the Loader's process>:<a file>`, whose one byte
+is `?`, then `R` (ready) or `F` (they can't be made, or the window was closed: the question closes, a build is let
+finish, no game starts). The program notices the Loader's end by itself. To the locks and the saves no game runs before
+`R`. A program without that variable's name in it (0.3.0 and older) is started after the files, as is every program when
+all copies are kept. Tests: `tests/test_early_start.py`.
+
 ### Both games needed
 
 The mod starts only with both games on the computer, whichever is started (Daaki, 2026-12-26). `bothgames.go_on` is
@@ -1151,8 +1180,10 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
    The order changes only on proof. A note that can't be read, or is damaged, is no empty one: the Loader goes on with the order it last read or wrote,
    and if it never read one, F5 fills a free slot or makes no save. A save that can't be read as the note is written, or is away at that moment, keeps its place. The note goes
    along when saves are brought to a folder of their own (`brought`) and when the Loader makes one wider (`rewritten`), written before the saves.
-   Two notes joined there keep each its own order. Which save of the one goes before which of the other only their dates can say, so a
-   wrong clock can put the brought ones too early or too late, but never the newest of a note before the others in it.
+   Two notes joined there keep each its own order. A copy brought before has its place in both (`ownsaves.copied_from` tells it, made wider or
+   not), so a save made in the game folder after it comes after it, whatever the clock said (#1858). Which of the saves made in the one folder
+   goes before which of those made in the other only their dates can say, so a wrong clock can put the brought ones too early or too late among
+   those, but never the newest of a note before the others in it. Copies that were brought before there was a note are noted then too.
    While a save can't be read (a synced folder off line: it is only in the cloud), the newest of those that can isn't written over
    either: with one alone left to read, F5 makes no save and says why.
    A quick save that failed isn't a whole save: F9 passes it by, the next F5 takes its slot first, and the player is told. It is known by
@@ -1628,7 +1659,10 @@ lists swapped in memory, -2). So the Loader gives and moves the party's items
 through `pickpocket.list_for`, `party_list` and `place`, and `mend_lists`
 moves what is left in the held list: backpack items to the
 backpack's list, and worn things that aren't weapons (starting armour, a
-cloak) to the worn list. Worn items found in `+0x0c` are left alone (the
+cloak) to the worn list. A weapon in a hand's or the missile place found in `+0x0c`
+goes to `+0x0a` (`weapons_out_of_the_pack`): the computer's turn picks a missile weapon by its slot from
+any list (5AE08h), but the attack (58019h) wants it in `+0x0a` and refuses without a word, so the AI
+(5786Dh) picks it again for ever. Other worn items found in `+0x0c` are left alone (the
 game's own party starts with its armour in `+0x08`, where the screen puts it:
 Gerakis's arm armour in a new game).
 

@@ -163,9 +163,10 @@ them (`launch --ravager`).
 | `tests/` | the unit tests, and `make_fake_party.py` for [practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) (not in the release zip) |
 | `docs/` | the screenshots the documentation shows; `docs/items/`, the item icons (`docicons.py`), `docs/creatures/`, the creatures' figures (`doccreatures.py`), and `docs/outfits/`, the class outfits and paintings (`docoutfits.py`) ([Generated pages](#generated-pages)); `docs/class-outfits/`, the outfits' review galleries (not in the release zip) |
 | `*.bat` | what players double-click: `Start Obsidian Edition.bat` runs `view`, `Play Shattered Lands (no Loader window).bat` `play` (no console), `Play Wake of the Ravager (no Loader window).bat` `play --ravager`, `Show Save.bat` `save` on the file dropped on it, `Area Editor.bat` the [area editor](DEVELOPMENT-AREAS.md) (`python -m dsloader.editor`; it installs Pillow first if missing) |
-| `README.md`, `ENGINES.md`, `RECOMPILED.md`, `LOADER.md`, `PLAYER-GUIDE.md`, `AREA-EDITOR.md`, `CHARACTERS.md`, `MAGIC.md`, `PLAYING-WITH-THE-MOD.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `ITEMS-RAVAGER.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
+| `README.md`, `FIRST-EVENING.md`, `ENGINES.md`, `RECOMPILED.md`, `LOADER.md`, `PLAYER-GUIDE.md`, `CHARACTERS.md`, `MAGIC.md`, `PLAYING-WITH-THE-MOD.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `ITEMS-RAVAGER.md`, `PEOPLE.md`, `CREATURES.md`, `DICE-LOG.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
 | `DEVELOPMENT*.md` | these pages (not in the release zip) |
-| `manual/` | the manual: the player's pages and the patch notes as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens `manual/index.html` |
+| `AREA-EDITOR.md`, `GAME-BUGS.md`, `HOW-THE-GAME-WORKS.md` | references for map makers and developers outside the manual |
+| `manual/` | the manual: the player's pages as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens `manual/index.html` |
 | `../PATCH-NOTES.md`, `../patch-notes.html`, `../CHANGELOG.md`, `../CHANGELOG-archive.md`, `../release-notes/` | the repository's root: the patch notes and their web page, the record of every pull request (#94 and older in the archive), and each release's notes |
 | `../.github/workflows/` | `tests.yml` (the tests on Windows at every push and pull request, and again on Linux with both games' files: [Tests](#tests)), `release.yml` ([Making a release](#making-a-release)), `pages.yml` (the online manual: [Build](#build)) and `test-package.yml` (a pull request's test download: the release's zip with DOSBox-X, as a run artifact) and `branch-cleanup.yml` (deletes merged and stale branches); `../.github/scripts/add_dosbox_x.py` is the step both put DOSBox-X in with |
 | `../playtest/` | the in-game test kit: tools that drive the game in DOSBox, saves, logs and [its guide](../playtest/PLAYTESTING.md); outside this folder, so never in the zip |
@@ -212,19 +213,15 @@ python -c "from dsloader import ravager, ravspells; ravager.write_patched('WOTR_
 
 The web pages are made from Markdown. Edit the Markdown, then run the module:
 
-- **The manual**, `manual/` (`python -m dsloader.manual`): twenty-two pages, each from its Markdown, which
-  stays the source and reads the same on GitHub. `index.html`, the start page the Loader's
-  **Help** button opens, is made from `README.md`; then `engines.html`, `recompiled.html`, `loader.html`, `player-guide.html`, `area-editor.html`, `characters.html`, `magic.html`,
-  `playing-with-the-mod.html`, `features.html`,
-  `outfits.html`, `kits.html`, `ravager.html`, `weapon-specs.html`, `items.html`, `items-ravager.html`, `creatures.html`, `people.html`,
-  `game-bugs.html`, `dice-log.html`, `how-the-game-works.html` and `changes.html`
-  (`../PATCH-NOTES.md`, read by `patchnotes.py`). `manual.PAGES` lists them (every player's page
-  of `obsidian-edition/`, the DEVELOPMENT pages aside: `test_manual` checks). Each page has a bar
+- **The manual**, `manual/` (`python -m dsloader.manual`): nineteen pages from the Markdown files in
+  `manual.PAGES`. The Loader's **Help** opens `index.html`, made from `README.md`. The editor's
+  **F1** opens the local area editor guide. The release notes page stays separate from the manual. Each page has a bar
   of all of them (the spoiler pages marked), the search box (`manualsearch.py` writes every section's
   text and the script that searches it, `manualsearch.js`, into `manual/search.js`) and an index
-  of its own sections; the pages share `manual/manual.css` (`pagestyle.css` and the fonts). The
+  of its own sections. The bar stays at the window's top as the page scrolls, one row at every width (the menus'
+  short names on a narrow screen are `manual.SHORT`), and the script measures it so a heading a link goes to stops under it; the pages share `manual/manual.css` (`pagestyle.css` and the fonts). The
   generator rewrites the links, not the Markdown: a link to another of the pages (`KITS.md#x`,
-  `README.md`, `../PATCH-NOTES.md` or its GitHub address) goes to its HTML file with the same
+  `README.md` or its GitHub address) goes to its HTML file with the same
   anchor, a picture to `../docs/`, and anything else of the repository (these pages, the
   changelog) to its GitHub address at the release's tag. Headings keep GitHub's anchors (a
   repeated one `-1`, `-2`), so the Markdown's own links land. A page needing Markdown the generator
@@ -242,6 +239,8 @@ push that changes `manual/`, `docs/`, the root's `index.html` or `patch-notes.ht
 and pushed is online within minutes, ahead of the release; the zip's copy is the release's.
 
 ### Generated pages
+
+The manual build also writes `area-editor.html` beside `AREA-EDITOR.md`. F1 opens this local copy outside the player manual.
 
 Three more are made from the game's own data, so they need its folder (the one holding `DSUN.EXE`):
 
@@ -352,7 +351,7 @@ Tests that guard the whole project rather than one module:
 
 | Test | What it checks |
 |---|---|
-| `test_doclinks` | every relative link and anchor in the Markdown pages goes somewhere; what the release zip leaves out; and each section of the player's pages that a DEVELOPMENT page explains links to its explanation; every module of `dsloader/` has a row in the [module map](DEVELOPMENT-MODULES.md) |
+| `test_doclinks` | every relative link and anchor in the Markdown pages goes somewhere; what the release zip leaves out; and developer links, including the [feature notes](#feature-notes), reach their explanations; every module of `dsloader/` has a row in the [module map](DEVELOPMENT-MODULES.md) |
 | `test_compiles` | every module of the Loader compiles, the window's too |
 | `test_flagrange` | the Loader's game flags are in 756-807 and no two share one ([the table](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags)) |
 | `test_audit_flags` | every module constant from 756 up, Alagorn's overflow flags and aging's count among them, found by itself: no two share a number, and (with `DSUN_GPLDATA`) the scripts copy uses no flag the modules don't have |
@@ -387,7 +386,7 @@ and `dsloader/docoutfits.py` (no module that ships imports them: `test_release` 
 These stay in the repository and are linked from the manual at the release's tag (and from the
 Markdown pages at `obsidian-edition`). Also left out are git's own `.gitattributes` and `.gitignore`,
 `grey-isles/` (the writing style guide and any staged map), and the notes and trial script beside the layouts
-(`areas/sl/README.md`, `areas/sl/DRAJ.md`, `areas/sl/trial.py`). It holds the Isles' twelve layouts and Draj's nine in `areas/sl/`, the player's pages, the manual (whose `changes.html` is the zip's copy of the patch notes), the Loader, `dos/`,
+(`areas/sl/README.md`, `areas/sl/DRAJ.md`, `areas/sl/trial.py`). It holds the Isles' twelve layouts and Draj's nine in `areas/sl/`, the player's pages, the manual, the Loader, `dos/`,
 `layouts/`, `docs/`, `art/` and the .bat files. The top-level
 `patch-notes.html` is not in the zip; it is attached to the release as an asset of its own.
 
@@ -415,8 +414,6 @@ Before it:
    Retake the docs pictures that the release's changes made out of date: what the outfits and paintings
    change is in the guide's "Pictures for the docs" ([the 2.20.0 round's
    log](../playtest/logs/2026-11-29-release-pictures.md) is an example).
-   **Due now** (27 December 2026): `docs/wide-creation-sl.png`, whose Battle Mage's box has the longer text of 3.0.0
-   ([how](../playtest/RESEARCH-PICTURES.md)).
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
    and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
    pages and `reports/`.
@@ -534,13 +531,28 @@ the field at the offset its comment says, the constant a field's offset). If bot
 together, take the signature up (`sig` in `dsclog.asm` and `HDR_SIG` in `dicelog.py`). See
 [DSCLOG's header](DEVELOPMENT-INTERNALS.md#dsclogs-header).
 
+### Documentation rules
+
+1. Give each fact one home. Link to it from other pages.
+2. Give each new feature one line in the list of changes. Change a manual page only if the player
+   must do something differently or make a different choice.
+3. Set a word guideline for each section after you rewrite it. The report shows which sections
+   exceed their guidelines and by how many words.
+4. Put technical details and bug history in the developer notes.
+5. At the weekly documentation review, run `python3 tools/manual_length.py` from the repository root.
+   Trim, rewrite or move sections over their guidelines. Cut repeats and shorten long sentences.
+
+The report is advice only. Copy the section name it prints into
+[`manual_guidelines.txt`](../tools/manual_guidelines.txt) and add the word count after it.
+Each heading starts a section that ends at the next heading. The opening text counts separately.
+
 **A page of the manual**: a row in `manual.PAGES` (its HTML name, its Markdown, its name in the
 bar, and "spoilers" if it has them), `test_manual`'s count of pages, a link to it from the README,
 and `python -m dsloader.manual`. A page that should not ship goes in `.gitattributes` with
 `export-ignore` instead (and in `test_doclinks`' list of them).
 
 **A section a player's page explains**: its explanation goes under a `##` heading of the same name
-on a DEVELOPMENT page, and the player's section links to it (`test_doclinks` checks).
+on a DEVELOPMENT page, and the player's section links to it. For Features, put the link in [Feature notes](#feature-notes) (`test_doclinks` checks).
 
 ## How each part works
 
@@ -574,10 +586,121 @@ its own:
   the port found in the program (its addresses, records, screens, the transfer and the audit's checks) is
   in the playtest guide's [Wake of the Ravager recipes](../playtest/RESEARCH-RAVAGER.md) and the three
   pages it lists; what the sequel has only in part, and why, is on the
-  player's page ([not in the sequel yet](RAVAGER.md#not-in-the-sequel-yet)).
+  player's page ([the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel)).
 
 What was checked in the game, and how, is in the [playtest logs](../playtest/logs);
 the pages link the log where one was kept ("Verified: log").
+
+### Feature notes
+
+These notes follow the [player list](FEATURES.md) in order.
+
+- [The combat log in the game](DEVELOPMENT-SCREENS.md#the-combat-log-in-the-game)
+- [What hurts a monster (the Look box)](DEVELOPMENT-SCREENS.md#what-hurts-a-monster-the-look-box)
+- [Names over figures](DEVELOPMENT-SCREENS.md#names-over-figures)
+- [The chance to hit before the swing](DEVELOPMENT-SCREENS.md#the-chance-to-hit-before-the-swing)
+- [Squares in reach](DEVELOPMENT-SCREENS.md#squares-in-reach)
+- [F10 takes a whole move back](DEVELOPMENT-SCREENS.md#f10-takes-a-whole-move-back)
+- [Showing what can be used: Alt](DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt)
+- [Class restrictions](DEVELOPMENT-RULES.md#class-restrictions)
+- [Multiclass hit points](DEVELOPMENT-RULES.md#multiclass-hit-points)
+- [Hit dice: the better of two](DEVELOPMENT-RULES.md#hit-dice-the-better-of-two)
+- [Scores and hit points as rolled](DEVELOPMENT-RULES.md#scores-and-hit-points-as-rolled)
+- [AD&D's class tables](DEVELOPMENT-RULES.md#adds-class-tables)
+- [CON as in AD&D](DEVELOPMENT-RULES.md#con-as-in-add)
+- [Ages and magical aging](DEVELOPMENT-RULES.md#ages-and-magical-aging)
+- [Dual-classing as the manual has it](DEVELOPMENT-RULES.md#dual-classing-as-the-manual-has-it)
+- [Level cap by XP](DEVELOPMENT-CHARACTERS.md#level-cap-by-xp)
+- [Two weapons](DEVELOPMENT-RULES.md#two-weapons)
+- [Half-giants' two-handed weapons](DEVELOPMENT-RULES.md#half-giants-two-handed-weapons)
+- [Cahulaks](DEVELOPMENT-RULES.md#cahulaks)
+- [Gythka](DEVELOPMENT-RULES.md#the-gythkas-piercing-attack)
+- [Trikal](DEVELOPMENT-RULES.md#lotulis-double-spear-and-trikal)
+- [Staff sling stinkpots](DEVELOPMENT-RULES.md#staff-sling-stinkpots)
+- [Polearm reach](DEVELOPMENT-RULES.md#polearm-reach)
+- [Creature size](DEVELOPMENT-RULES.md#creature-size)
+- [Held targets](DEVELOPMENT-RULES.md#held-targets)
+- [Attacks of opportunity](DEVELOPMENT-RULES.md#attacks-of-opportunity)
+- [Rings and cloaks of protection](DEVELOPMENT-RULES.md#rings-and-cloaks-of-protection)
+- [Helms give AC 1](DEVELOPMENT-RULES.md#helms-give-ac-1)
+- [Items saving against acid](DEVELOPMENT-RULES.md#items-saving-against-acid)
+- [Wyverns in flight](DEVELOPMENT-RULES.md#the-monsters)
+- [Rangers' casting level](DEVELOPMENT-RULES.md#rangers-casting-level)
+- [Preservers' INT](DEVELOPMENT-RULES.md#preservers-int)
+- [Spells saved against with the spell save](DEVELOPMENT-RULES.md#spells-saved-against-with-the-spell-save)
+- [Fire, cold and electricity](DEVELOPMENT-RULES.md#fire-cold-and-electricity-dex-instead-of-a-doubled-d20)
+- [Enlarge multiplies the weapon's dice only](DEVELOPMENT-RULES.md#enlarge-multiplies-the-weapons-dice-only)
+- [Spells and psionics as the manual describes them](DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them)
+- [Spells roll to hit](DEVELOPMENT-RULES.md#spells-roll-to-hit)
+- [The enemies' strongest spells](DEVELOPMENT-RULES.md#the-enemies-strongest-spells)
+- [Resting as in AD&D](DEVELOPMENT-RULES.md#resting-as-in-add)
+- [Weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization)
+- [Kits](DEVELOPMENT-KITS.md)
+- [STORE and RECALL on the creation screen](DEVELOPMENT-CHARACTERS.md#store-and-recall-on-the-creation-screen)
+- [Fuller starting gear](DEVELOPMENT-CHARACTERS.md#fuller-starting-gear)
+- [The game's own party](DEVELOPMENT-CHARACTERS.md#the-games-own-party)
+- [New wizard spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)
+- [Nine high-level wizard spells (Wake of the Ravager)](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)
+- [6th-level priest spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)
+- [Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show)
+- [Semyon](DEVELOPMENT-CONTENT.md#semyon)
+- [The cooked vulture](DEVELOPMENT-CONTENT.md#the-cooked-vulture)
+- [Defilers' scrolls](DEVELOPMENT-CONTENT.md#defilers-scrolls)
+- [New items](DEVELOPMENT-CONTENT.md#new-items)
+- [The champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout)
+- [New creatures in the arena](DEVELOPMENT-CONTENT.md#our-creatures-in-the-arena)
+- [Uses for leftover items](DEVELOPMENT-CONTENT.md#the-games-script-bugs)
+- [Festivals](DEVELOPMENT-CONTENT.md#festivals)
+- [Make your own area](DEVELOPMENT-AREAS.md)
+- [The Grey Isles](DEVELOPMENT-AREAS.md#the-grey-isles)
+- [The engine: GOG's DOSBox or DOSBox-X](DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x)
+- [Game speed](DEVELOPMENT-SCREENS.md#game-speed)
+- [Day and night](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights)
+- [Travel time and waiting](DEVELOPMENT-RULES.md#travel-time-and-waiting)
+- [Travel by the world map](DEVELOPMENT-SCREENS.md#travel-by-the-world-map)
+- [The Merchants' Calendar](DEVELOPMENT-RULES.md#natural-aging)
+- [Picture and music](DEVELOPMENT-SCREENS.md#picture-and-music)
+- [More saves](DEVELOPMENT-SCREENS.md#more-saves)
+- [Quick save, quick load and autosave](DEVELOPMENT-SCREENS.md#quick-save-quick-load-and-autosave)
+- [Saves under their names](DEVELOPMENT-SCREENS.md#more-saves)
+- [The ADD list shows the character](DEVELOPMENT-SCREENS.md#the-add-lists-card)
+- [More characters](DEVELOPMENT-SCREENS.md#more-characters)
+- [The leader's CHA at shops](DEVELOPMENT-CHARACTERS.md#the-leaders-cha-at-shops)
+- [Buying back magical items](DEVELOPMENT-CHARACTERS.md#buying-back-magical-items)
+- [Shapeshift](DEVELOPMENT-KITS.md#shapeshift-and-the-druid-kits)
+- [Thief skills from AD&D's table](DEVELOPMENT-CHARACTERS.md#thief-skills-from-adds-table)
+- [Hiding in shadows to backstab](DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab)
+- [Picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets)
+- [Reading old writing](DEVELOPMENT-CHARACTERS.md#thief-skills-from-adds-table)
+- [Elves and half-elves](DEVELOPMENT-GRAPHICS.md#elves-and-half-elves)
+- [What the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears)
+- [The people's weapons](DEVELOPMENT-CONTENT.md#the-games-peoples-gear)
+- [Shadows](DEVELOPMENT-GRAPHICS.md#shadows)
+- [Dust](DEVELOPMENT-GRAPHICS.md#dust)
+- [See-through figures](DEVELOPMENT-GRAPHICS.md#see-through-figures)
+- [Choosing an enemy: Tab, Enter and the rings](DEVELOPMENT-SCREENS.md#choosing-an-enemy-tab-enter-and-the-rings)
+- [Scrolling the map](DEVELOPMENT-SCREENS.md#scrolling-the-map)
+- [The view in fights](DEVELOPMENT-SCREENS.md#the-view-in-fights)
+- [Looking round in the enemies' turns](DEVELOPMENT-SCREENS.md#looking-round-in-the-enemies-turns)
+- [The pointer in scenes, and where it starts](DEVELOPMENT-SCREENS.md#the-pointer-in-scenes-and-where-it-starts)
+- [The whole party in view](DEVELOPMENT-SCREENS.md#the-whole-party-in-view)
+- [Spells on the Effects screen](DEVELOPMENT-SCREENS.md#spells-on-the-effects-screen)
+- [THAC0, saves and thief skills](DEVELOPMENT-SCREENS.md#thac0-saves-and-thief-skills)
+- [The creation screen](DEVELOPMENT-SCREENS.md#the-creation-screen)
+- [Spell slots on the USE screen](DEVELOPMENT-SCREENS.md#spell-slots-on-the-use-screen)
+- [Charges in item boxes](DEVELOPMENT-SCREENS.md#charges-in-item-boxes)
+- [The Effects screen](DEVELOPMENT-CONTENT.md#the-games-spells)
+- [What a scroll says](DEVELOPMENT-RULES.md#preservers-int)
+- [No manual check](DEVELOPMENT-SCREENS.md#no-manual-check)
+- [Preservers' first spells](DEVELOPMENT-CHARACTERS.md#preservers-first-spells)
+- [Psionic powers at creation](DEVELOPMENT-CHARACTERS.md#psionic-powers-at-creation)
+- [Psionic defence modes](DEVELOPMENT-CHARACTERS.md#psionic-defence-modes)
+- [The game menu](DEVELOPMENT-SCREENS.md#the-game-menu)
+- [Looting a body: T and Shift+T](DEVELOPMENT-SCREENS.md#looting-a-body-t-and-shiftt)
+- [Selling plain gear: S](DEVELOPMENT-SCREENS.md#selling-plain-gear-s)
+- [M, U and I: open a screen, close it again](DEVELOPMENT-SCREENS.md#m-u-and-i-open-a-screen-close-it-again)
+- [Magic items' icons](DEVELOPMENT-CONTENT.md#new-items)
+- [Spells on the ground](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)
 
 ## Unverified
 
@@ -645,3 +768,37 @@ What these pages owe to others:
   the changelog mark each "Codex's #N").
 - **The user**, daaki85: the designs credited "the user's" on these pages (Legcrusher at the
   fountain, the grate's weapon search, looting and selling, the sounds chosen).
+
+## Loader files and recovery reference
+
+The first rows are in the Loader's own folder. From **your saves** on they are in the games' folders:
+
+| File or folder | What it holds |
+|---|---|
+| `settings.json` | your options, and what the Loader remembers (who has had their pockets picked, speakers' names); if it is ever damaged, it is kept as `settings.json.bad` (then `settings.json.bad-2` and on, none written over) and the defaults used |
+| `crash-logs` | crash, freeze and item reports |
+| `Named saves` and `Named saves (Wake of the Ravager)` | a copy of each save under the name you gave it, made while the Loader's window is open or a game started with no Loader window runs: one a slot. In it, `Earlier saves` has what the slots held before, by date. The Loader deletes none of them: delete the ones you don't need yourself. Copies from before 3.0.0 can be there as `Replaced - ...` |
+| `Journal` | the journal: everything said and every reward, for every game played, and the quests as last read from the game ([the Journal tab](LOADER.md#the-journal-tab)) |
+| `dosbox_dicelog.conf` | DOSBox's settings for the game the Loader starts, written at each start |
+| `dosbox-x` | [DOSBox-X](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x): on Windows the program itself (`dosbox-x.exe`, with its licence `COPYING.txt` and `SOURCE.txt`, where its source is); with it as the engine, its settings for the game (`obsidian.conf`), what it printed (`dosbox-x.log`) and anything it writes itself; and, while the game runs, a 32 MB file `obsidian-edition-....mem` in `/dev/shm` or the temp folder, removed when the game ends |
+| `area-test-saves` | only from the area editor's **Test from here**: your saves while a test runs, put back when it ends (or at the next start, if it was cut short). `made-in-test` in it keeps what was saved during your tests, and `from-before` your saves from before one, by name, if the Loader can't be sure the folder is still the tested game's or one of the kept copies is damaged |
+| `area-recovery-....json` | only from the area editor: a copy of a map not saved yet, offered at its next start if the editor was cut off; and beside it a small `area-editor-....lock`, by which the Loader knows that the editor still runs |
+| `play.log` | what went wrong, when the game was started with `Play Shattered Lands (no Loader window).bat` or `Play Wake of the Ravager (no Loader window).bat` |
+| `dos` | the Loader's helpers, and the patched copy of the game (`DSUNLOG.EXE`) with copies of its data; `PREPCACHE.JSON` notes what each copy was made from, so a copy whose game files, options and mod version are unchanged is kept for the next start instead of being made again. Some files in it are yours ([updating](README.md#updating)): `RAVITEMS.GFF`, the items made for Wake of the Ravager when a party is taken across, and `sl-area-items.json` and `wotr-area-items.json`, the numbers of the items you made for maps of your own |
+| `game.lock`, `settings.lock` | the first keeps a second window of this Loader off the game being played, the second keeps two of them from saving your options at once. They stay there, empty |
+| `layouts`, `.dsloader-search.json` | only from the Memory tools ([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)) |
+| your saves, in the game folder and its `cloud_saves` if it has one | page 1 in the game's own `SAVE` files, pages 2 to 4 as `SAVB`, `SAVC` and `SAVD`, the quick saves and autosaves as `SAVQ` |
+| `CHARSAVE.GFF`, beside them | your characters. The Loader sets two volumes in it at each start. The sound effects' goes a notch up for DOSBox-X and back for GOG's DOSBox and Dark Sun Recompiled; one you chose in the game stays. A music volume above the game's own 100 goes back to 100: an earlier Loader left 159 there, which played as 100 but spoiled the game's music bar |
+| `sl-area-numbers.json`, in the game folder | only if you made maps of your own: the numbers your saves know those maps' people and things by. Keep it there: a new version of the Loader reads it |
+| `quick-saves.json`, beside the saves of either game | the order the quick saves and autosaves were made in |
+| `obsidian-edition.lock`, there too | tells a Loader from another folder to leave the game alone while this one or its game runs. It stays there afterwards, empty; you can delete it once no Loader and no game is open |
+| `obsidian-edition.area-test-...`, there too | only while an area editor's test runs or its saves wait to be put back: by it the Loader knows the folder again if you move it |
+| Wake of the Ravager's folder | its roster (`CHARSAVE.GFF`, where the sound effects' starting volume is set to full, a volume you chose staying; the same in a `CHARSAVE.GFF` in its `cloud_saves`, with no copy kept), `DARKRUN.GFF`, `DARKSAVE.GFF` and saves, converted for the mod at each start from the Loader, each kept first as `NAME.42H`; `CHARSAVE.GFF.BAK`, `.BAK-2` and on, the roster from before each party transfer ([your sequel saves are converted](RAVAGER.md#your-sequel-saves-are-converted)); `RAVITEMS.GFF`, the items the Loader made for a party taken there (a damaged one is kept as `RAVITEMS.GFF.damaged-1`); `cloud-saves.json` and `copied-saves.json`, which saves were copied here from `cloud_saves`, and an older copy of such a save as `NAME.BAK`; and, for your own maps, `wotr-area-numbers.json`, as Shattered Lands' above |
+
+## Contents of saved diagnostic reports
+
+| Report | When | What else it holds |
+|---|---|---|
+| **Crash** (`crash-2026-10-04-213012.txt`) | the game stops with an error, or DOSBox closes while the game still runs | how DOSBox closed (its exit code), what the game left on the screen and the message it last wrote, with the calls that led to it; how long the game ran and the game speed; DOSBox's own `stdout.txt` and `stderr.txt`, if it wrote them (with DOSBox-X, the end of its `dosbox-x.log`; with Dark Sun Recompiled, of its `dsun.log`); any writes into the game the Loader refused as unsafe; the game's memory at the last reading and at its lowest |
+| **Freeze** (`freeze-2026-10-16-213012.zip`) | you press **Freeze report**; with Dark Sun Recompiled, also by itself when its window stops answering for 8 seconds or the game's code stops for 15 | where the game was running for the last few seconds (the helper notes it about 4 times a second; with Dark Sun Recompiled, the last functions the game entered, whether its window and the game still run, and the end of its `dsun.log`), whether the game's timer and the map still move, the helper's own state, and a copy of the game's memory (about 1 MB: the party, the map and the fight, nothing outside the game); and, to play the freeze again, the game's running files (`DARKRUN.GFF`, `DARKSAVE.GFF`, `CHARSAVE.GFF`), your five newest saves (autosaves and quick saves too), the Loader's `settings.json` and the logs (`dsun.log` and `dsun-previous.log` with Dark Sun Recompiled, DOSBox-X's log, and `play.log` with the no-Loader-window `.bat` files) |
+| **Item** (`item-2026-10-18-213012.txt`) | an item vanishes from the party | the item, who had it and where, what its record in the game's item table says now (freed, or reused for another item), the game's time, the region, whether a fight was on and whose turn, the item's record when last seen and now, and its type's record, and the owner's and the party's items |

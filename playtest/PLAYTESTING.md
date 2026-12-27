@@ -522,6 +522,10 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   DSUN_OBJECTS=$G/SEGOBJEX.GFF DSUN_RESOURCE=$G/RESOURCE.GFF DSUN_WOTR=$PLAYTEST_WORK/rav`
   (`G=$PLAYTEST_WORK/inst`). With them set, only the tests that need tkinter (or a display) are skipped ([the
   list](../obsidian-edition/DEVELOPMENT.md#tests)). `/usr/bin/python3.12` has tkinter.
+  The two are not alike: python3.12 lacks pytest, so give it one (`python3.12 -m pip install --target DIR pytest pillow`, then
+  `PYTHONPATH=DIR:tests DISPLAY=:55 python3.12 -m pytest ...`), or the window tests fail with "No module named 'tkinter'"
+  under the other. Leave the checkout alone while the whole suite runs, and kill the test game first: tests that start
+  the Loader see a file changed or DARKRUN.GFF left there and fail (2026-12-27).
 - **A failing tests/test_dsclog.py is slow** (each failing emulation runs to its count): 323 tests
   took 7 s passing and over 20 minutes failing, so a test run that drags means failures, not a
   slow machine.
@@ -876,6 +880,8 @@ who stands there, the ground and the doors.
   that the gate is shut ([log](logs/2026-12-26-draj-white-jaguar.md)).
 - **A new pale figure needs a look at night too** (the same log): colors 216, 217, 30, 31, 46 and 52 turn bright blue in the night's
   light. `nighttint.night_table` gives each color's night twin without a play.
+- **Run any part of a script from anywhere**: `startat.py ... --run HEX`, HEX a call (14h: address, script): `140efb0026` is the sequel's gift of
+  Dariya's fruit, `140ac50057` its safe in Mines 3 (logs/2026-12-27-log-lines-and-shop-key.md).
 - **Start the party anywhere: `startat.py`** (logs/2026-12-21-start-here.md): after any load, `python3
   startat.py tunnel` (a layout's name: its first arrival square), `startat.py far-sands 29 35`, `startat.py 0x0B 62 37`
   (a region number and a square), `--rav` for the sequel; `--list` names the layouts, `--shot FILE` takes a picture on
@@ -896,6 +902,9 @@ who stands there, the ground and the doors.
   every click gives the red sign, and a party member in the way is struck instead. A giant's trunk is 25 to 30 pixels above the
   foot, a person's 14 (logs/2026-12-24-playthrough-isles.md). An arrival near a guard opens his talk, and a jump then "did not step".
   Never run it with a talk open: the jump waits and fires when the talk ends.
+- **Walk after someone who leads the way** (the slavers' guard, 2026-12-27, [log](logs/2026-12-27-sl-playtest-faults.md)): start the
+  follower before closing his box, and let it read his place and click his feet every 0.6 s. A tool started after the box closes is
+  3 seconds late, and he is gone.
 - **Who is on the screen when a talk opens** (2026-12-26, [log](logs/2026-12-26-chimali.md)): a talk opened by `sight` or a walked-on
   trigger leaves the view where the walk left it, often with the leader near the edge walked toward, and the box hides the top 57
   lines. A talk the player clicks on brings the view to the speaker. For a scene with people to be seen, let somebody call with `say`,
@@ -910,6 +919,9 @@ who stands there, the ground and the doors.
   or a new game after RESTART too, from a party in a state of its own: another leader (keys 1 to 4), gathered or spread (the menu's Gather;
   6 in the sequel), in a fight. The way: Escape, Saves (240, 48), RESTART (145, 117), CREATE CHARACTERS (170, 97), a right-click on a slot (64, 52),
   ADD (110, 68), a name, ADD (66, 163), RETURN (266, 172), START GAME (170, 80). Gather leaves the menu open: Escape closes it.
+  And make another member than the first the leader on VIEW CHARACTER (the small mark left of the portrait) before START GAME: a mend that only
+  ever saw the first one lead left the arena empty. Try a party with the first place empty too ([log](logs/2026-12-27-empty-first-place.md)). In the sequel's creation board `ravclick_recomp.py` can leave the X pointer below the picture and
+  click nothing: use plain window coordinates (`xdotool mousemove`, then the button held 0.2 s).
 - **A freeze report whose newest functions are all `fn_02257`** (or the sequel's twin) is the walk through the game's memory blocks with a block's header
   written over: walk them in `memory.bin` from the word at load segment:0FE7h (size and previous block, 2 words each) to the first that makes no
   sense. What lies there says who wrote it.
@@ -1476,6 +1488,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
 - **Isles talk with flags set by hand**: set the flags (`gameflags.py nN=V`) before `startat.py`, since a sight trigger
   talks on arrival and night visits (Kivssan: Night and Met the Druid) roll as the party comes in. The look box's first
   icon shows the stats line first: Continue (20,157), then the talk. [Award lines](logs/2026-12-23-isles-award-lines.md)
+- **`click.py` counts in the 320x200 picture**, as `shot.sh` draws it: click a button just where the shot has it, not times 1.2 for the 320x240
+  window. Remove an old picture before `shot.sh`: a capture that fails leaves it there. [Seen](logs/2026-12-27-draj-isles-faults.md)
 - **A Look box click a pixel off the lips** prints the creature's whole stats line with PRESS CONTINUE
   instead of opening its talk. Click Continue (30,157) and click the lips again, a pixel lower or to the
   left. The dice log can name the speaker of a first line after an older portrait ("[Matriarch]" over
@@ -1776,6 +1790,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   talk ends in "You can't carry any more!" and nobody has it. `pens-after-arena` has room.
 - **A chest that can be lifted**: in its Look box the middle sign takes the chest onto the pointer, the right one opens
   it. [Items in the editor](logs/2026-12-23-items-in-the-editor.md)
+- **Using an item that has a use** (a Seedpod, a scroll): its box (a right-click, below) has an icon at the top right; a click on it uses
+  the item ([the seed's question](logs/2026-12-27-seed-question.md)).
 - **An item's box on the inventory screen**: a right-click on the item opens it (lower for a lower
   backpack cell), a left-click on the box closes it. Escape closes the whole inventory, and
   right-clicks after that cycle the map's pointer (`pointer.py walk` puts the arrow back). Click
@@ -1991,6 +2007,9 @@ tools, and where each is described:
   ([log](logs/2026-12-23-faces-sounds-festivals.md)).
 - In the pens a jump into the call's time brings Kurzak's arena call: go at once (`toarena.sh`, Y). A wait of a
   few minutes lets it run out, and the guards attack ("Help! Somebody sound the alarm!").
+- **How fast a page opens** (2026-12-27, logs/2026-12-27-pages-own-pointer.md): start the program with `DS_CALENDAR=FILE` (the file
+  holding `?`) and `pagedice.py PIDFILE FILE`; dsun.log then has `[page] up N ms after the click` for each click in the game menu. The first
+  seconds after a load the Loader is still drawing ahead, so time an opening then too. A film shows whether the map came between.
 - **Any page over the paused game, with no click: `pagedice.py`** (2026-12-25, logs/2026-12-25-world-map.md). In place of
   the kit's dice log (stop that one: only one may follow a game from this folder), run `/usr/bin/python3.12 -u
   pagedice.py $WORK/dsun.pid` with `DISPLAY` exported, then `echo map > $WORK/page` for the world map or `echo calendar`,
@@ -2005,7 +2024,9 @@ tools, and where each is described:
   start of a copy takes a minute or two before the window comes; wait for `xdotool search --name Recompiled`.
 - **A pretend controller** there: `DS_PAD_PLAY="110:start 113:go=940,765 116:a"` in the environment. Its seconds count from the
   window's opening and run on through the title, so put the first step after the load (110 for Shattered Lands, 85 for Wake).
-  It is plugged in at its first step: before that the game has no controller.
+  It is plugged in at its first step: before that the game has no controller. To try one button in many places, give it the same press
+  every 12 seconds, play on with xdotool, and grab the window at each `[pad] ... righttrigger=100` and `=0` line of the program's
+  log ([log](logs/2026-12-27-controller-fps-button.md)). Shattered Lands' title takes a click in the middle of the window for EXIT TO DOS: click its corner.
 - **A party that has been to many places** for the map: run `startat.py` from area to area; each arrival is remembered
   as a walked one is (`RGxx` in DARKRUN.GFF). Allow 15 to 20 seconds an area on Recompiled, and don't cut the list
   short with one long `timeout`.

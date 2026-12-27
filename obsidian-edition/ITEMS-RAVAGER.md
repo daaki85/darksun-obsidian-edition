@@ -1,8 +1,6 @@
 # Items in Wake of the Ravager
 
-*Part of Obsidian Edition's documentation. **Spoilers:** this page says where every item of the sequel (Wake of the
-Ravager) is. Shattered Lands' items are on the [Items](ITEMS.md) page. The mod [needs both
-games](README.md#requirements).*
+**Spoilers:** This page lists rewards and locations in Wake of the Ravager. See [Shattered Lands items](ITEMS.md) for the first game.
 
 ## Contents
 
@@ -18,39 +16,12 @@ games](README.md#requirements).*
 
 ## Wake of the Ravager's items
 
-Every item in [Wake of the Ravager](RAVAGER.md) with the mod: the sequel's own, read from its data
-(`OBJEX.GFF`: each item's type, material, plus and power, and the people, bodies and chests that hold it, in
-which area), and the mod's, in ***bold italics***. The data doesn't place an item the story hands out (a
-reward, a chest a quest fills, a merchant's later stock): those places are from a play of the sequel and
-are marked *(story)*. In **Where**, "—" means no person, body or chest in the data holds the item and no
-play found it; the sequel gives some magic items as random treasure. The sequel shows a magic weapon's plus
-before its name ("+1 Short Sword"), and names an item's material with it ("Metal Longsword").
+***Bold italics*** mark the mod's own items. *(Story)* means that a quest, a reward or a change in a shop's stock brings the item. A dash means that nobody has found a fixed place for it. Some treasure is random. To look for a weapon on this page, search for its name without the material or the bonus.
 
-Each power is the spell the item casts or carries (its power less 1 in the sequel's list of spells and
-psionic powers), as in Shattered Lands: a weapon's on whoever it hits, every hit (the sequel spent a charge a
-hit and destroyed the weapon at its last: with the mod no hit spends one, as in Shattered Lands), and a worn
-item's helpful spell on its wearer while it is worn. **Charges** are the uses an item has from the USE screen
-or its item box, as Shattered Lands' wands (the item box shows them: [charges in item
-boxes](FEATURES.md#charges-in-item-boxes)).
+[Weapon spells](ITEMS.md#every-magic-item) work the same way in both games.
+[Right-click the item in your inventory](PLAYING-WITH-THE-MOD.md#what-the-screens-show) to check how many charges you have left for **USE** or the item's own button.
 
-Eight powers are past that list, the sequel's own effects, which its item box calls UNKNOWN (the game has no
-text for them): six change an ability score (STR, DEX, CON, INT, WIS or CHA) by the item's charges number (a
-number under 16 is added, 16 to 31 is the score's least, as the Belt of Might's 24), one restores psionic
-strength, and one changes movement. **A score or movement counts on a worn item or a weapon in a hand**,
-not in the pack. The sequel counted only worn items (a weapon in a hand changed nothing); the Loader (the program that starts the game with the mod) counts
-the hands too, as Shattered Lands does for Draketooth and Dag's Dagger (a longsword of
-INT +3 readied took INT 18 to 21, a dagger of CHA +1 in the other hand CHA 18 to 19).
-
-**Icons.** Five of the sequel's items have no picture in its data, and showed as an empty slot. With
-the mod each has one: the Metal Dagger +1 and +2 (Shattered Lands' metal dagger, shining as the
-sequel's stone Dagger +1 and +2 do), Darts +1 (the sequel's own darts, their points and flights shining
-green, as Shattered Lands shows its Darts +1), the Net +1 (a rope mesh drawn for the mod, its knots
-violet) and the Crystal Rod (a rod picture of the sequel's own). The other icons are the sequel's own,
-but for 62 that are Shattered Lands' picture of the same item and 11 redrawn in the sequel's style by
-Claude and Codex ([the comparison](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-item-icons/README.md)).
-
-The sequel's people are kept in its **Limbo** region until a script brings them out, so for most people
-the data says who but not where; their places here are where the sequel's story puts them.
+Some item boxes say **UNKNOWN**. Such an item changes an ability score or your movement, or gives back psionic strength. A score or movement changes only while you wear the item, or hold it if it is a weapon. The number of a score item says how: below 16 it is added to the score, and from 16 to 31 the score becomes at least that high.
 
 ### Magic weapons in the sequel
 
@@ -95,11 +66,11 @@ the data says who but not where; their places here are where the sequel's story 
 | ![](docs/items/wotr-bloodletter.png) | Metal | Bloodletter | +4; cursed: its wielder's AC 4 worse while it is in a hand (no worse than 10), as the clue book has it (the mod) | the coffer at the north of Under Tyr, opened with the yellow key *(story)* |
 | ***[Short Sword +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** to ***+3***, ***Pick +1*** to ***+3***, ***Great Axe +1*** and ***+2***, ***Cahulaks +1*** and ***+2***, ***Polearm +1*** and ***+2*** | | | +1 to +3 | the mod's: [the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel) has each one's place |
 
-The sequel's priest spells make five more: Shillelagh (+1), the Bramble Staff (+2), the Magma Blade (+3),
-the Rainbow (a +2 bow) and the Heartseeker (an arrow); they last as long as the spell. The Magma Blade gives
-a torch's light, as the Flame Blade does ([carried lights](ITEMS.md#carried-lights)).
+Some priest spells make a weapon that lasts until the spell ends: Shillelagh +1, Bramble Staff +2, Magma Blade +3, Rainbow (a bow +2) and Heartseeker (an arrow). Magma Blade gives as much [light](ITEMS.md#carried-lights) as a torch.
 
 ### Missile weapons and ammunition in the sequel
+
+For the Staff Sling +2 look for Sureshot in Humbleton forest.
 
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
@@ -116,14 +87,12 @@ a torch's light, as the Flame Blade does ([carried lights](ITEMS.md#carried-ligh
 | ![](docs/items/wotr-arrows-plus3.png) | Wooden | Arrows +3 | +3 | sold by **Sureshot**; on two bodies in the crypt; lying in the Jann's camp and three times in Under Tyr |
 | ![](docs/items/wotr-arrow-of-harm.png) | Wooden | Arrow of Harm | Harm | carried by **Tantris**, the yuan-ti's leader in El's temple (the mod: no one had it) |
 | ![](docs/items/wotr-arrow-of-binding.png) | Wooden | Arrow of Binding | Thorns of Binding | sold by **Sureshot** in Humbleton forest (the mod: no one had it) |
-| ![](docs/items/wotr-net-plus1.png) | none | Net +1 | +1, no damage but its +1; a hit casts Hold Person (a saving throw allowed). Readied in the bow's place and thrown, never at a foe right beside; not used up | carried by **Helmine** (two), whom the party frees from the air drakes' nest in the Clouds: the mod has her give one with the Stalkercloak (in the game she kept both, so no player had one) |
+| ![](docs/items/wotr-net-plus1.png) | none | Net +1 | +1, no damage but its +1; a hit casts Hold Person (a saving throw allowed). Readied in the bow's place and thrown, never at a foe right beside; not used up | carried by **Helmine** (two), whom the party frees from the air drakes' nest in the Clouds: the mod has her give one with the Stalker Cloak (in the game she kept both, so no player had one) |
 | ***[Staff Sling +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** and ***+2*** | Leather | | +1, +2 | the mod's: the ranged weapons' stall in Tyr, and **Sureshot** |
 
 ### By weapon spec in the sequel
 
-The sequel's magic weapons and missile weapons above, for [weapon specialization](WEAPON-SPECS.md#in-wake-of-the-ravager)
-in the weapon window's order, as [Shattered Lands' list](ITEMS.md#by-weapon-spec); the mod's in ***bold italics***. A weapon
-with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md#in-wake-of-the-ravager)).
+The kinds stand in the same order as in the [weapon window](WEAPON-SPECS.md#in-wake-of-the-ravager). A weapon that has no kind of its own there counts as the closest one.
 
 | Weapon spec | Magic weapons |
 |---|---|
@@ -152,13 +121,7 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md#in-wa
 
 ### Magic weapons by class in the sequel
 
-The same rules hold as in [Shattered Lands](ITEMS.md#magic-weapons-by-class): the sequel's weapons
-are usable by the classes Shattered Lands' weapons of the same kind and material are (the Loader
-gives them Shattered Lands' lists; Agafari Sage, of a kind and material Shattered Lands hasn't, by its
-rule for wooden weapons), and the kits' rules are as there. The weapons are those of the table above, and the
-Net +1 (no weapon spec: the game's own list). The mod's are marked \*. Of these, Short Sword +3 and
-+1, Pick +3 and +1, and Great Axe and Polearm +1 are metal; Short Sword and Cahulaks +2
-obsidian; Pick +2 stone; Great Axe and Polearm +2 and Cahulaks +1 bone.
+These are the [rules for classes and kits](ITEMS.md#magic-weapons-by-class) in Shattered Lands too. An asterisk marks the mod's own items. The Agafari Sage counts as wood, and nobody can specialise in the Net +1. For a weapon's material, see the [weapon list](#magic-weapons-in-the-sequel).
 
 | Class | The sequel's magic weapons |
 |---|---|
@@ -221,6 +184,8 @@ Worn in a hand, as in Shattered Lands.
 
 ### Other worn items in the sequel
 
+The Cloak of Protection +2 is worth 30,000 ceramic pieces, the Ring of Protection +3 45,000 and the Dusk Robe 60,000. [Shops](PLAYING-WITH-THE-MOD.md#shops) pay a part of that.
+
 | Icon | Slot | Item | Bonus / power | Where |
 |---|---|---|---|---|
 | ![](docs/items/wotr-ioun-stone.png) | Head | Ioun Stone | two: one CON +1 while worn; the other WIS +1 while worn (the game's power was movement +0, which changed nothing; the mod's is the AD&D incandescent blue stone's) | the CON +1 one on the dead team from Urik in the Crypt, the WIS +1 one on Tantris, the yuan-ti's leader (the mod: no one had either) |
@@ -230,7 +195,7 @@ Worn in a hand, as in Shattered Lands.
 | ![](docs/items/wotr-bracers-plus3.png) | Arms | ***Bracers of Defense*** AC 2 (the sequel's Bracers +3) | AC 2 with no armour worn: [Bracers of Defense](ITEMS.md#bracers-of-defense) | carried by **Raenika** in Kalak's pyramid; in the Underdark's chest past the Elder Brain, with the rod of Magic Missile *(story)* |
 | ![](docs/items/wotr-belt.png) | Waist | Belt | STR at least 24 while worn (as Shattered Lands' Belt of Might) | only with a party from Shattered Lands: its Belt of Might |
 | ![](docs/items/wotr-boots.png) | Feet | ***Ranger Boots*** (the clue book's name; the game's "Boots": the mod's) | movement +6 while worn (a human's 12 is 18; the clue book's Ranger Boots); +20 to moving silently, where other boots add 10 (the mod's) | under the middle barrel in the tunnel north-east of Ptar's cave, Humbleton forest *(story)* |
-| ![](docs/items/wotr-stalker-cloak.png) | Cloak | Stalkercloak | Invisibility on its wearer while worn | carried by **Helmine**; the reward for freeing her in the Clouds *(story)* |
+| ![](docs/items/wotr-stalker-cloak.png) | Cloak | Stalker Cloak | Invisibility on its wearer while worn | carried by **Helmine**; the reward for freeing her in the Clouds *(story)* |
 | ![](docs/items/cloak-of-protection-plus2.png) | Cloak | ***Cloak of Protection +2*** | +2 AC and +2 on every saving throw, as Shattered Lands' Cloak of Protection +1 with a bigger plus (only without magical or metal armour and without a shield) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands |
 | ![](docs/items/wotr-dusk-robe.png) | Chest | ***Dusk Robe***, a Robe +3 | +3 AC; +1 on every save; a wizard slot more at each of spell levels 1-3 you can cast, as the [Veiled Robe](ITEMS.md#robes) (for those who go without armour) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Fermin**, the old defiler at the Crypt's door in Tyr |
 | ![](docs/items/wotr-scarab.png) | Neck | ***Scarab/Protectn***, the Scarab of Protection (the game's "Amulet": the mod's) | +1 AC, Protection from Evil 10' on its wearer while worn | the Scarab of Protection, at the Veiled Alliance's headquarters *(story)* |
@@ -261,19 +226,9 @@ Worn in a hand, as in Shattered Lands.
 
 ### Plain weapons and armour in the sequel
 
-By the sequel's type and material. **Sold by**: the **Weaponer** is Tyr's melee weapons' stall, the
-ranged weapons' stall is beside it, the **Armorers** sell armour; a **Salesperson** is one of the other
-stalls, and the **Receptionist** the mines' shop. **Carried by** names the kinds of people (many of a
-kind). ***new*** marks the mod's: [the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)
-has where each is. The club and the bow are wooden and the sling leather with the mod, as in Shattered
-Lands (by itself the sequel gives them no material, and the magic ones of their kinds too); so are the arrows and
-darts wooden and the plain helm leather. Of its magic items with no material the mod gives each Shattered Lands'
-for the same kind of item: the Gloves +3 leather (as Shattered Lands' gloves), the Helm +1 and +3 leather (as the
-Helm of Might) and the Helms of Gaze Reflection and Domination metal (as the Helm of Contemplation), the Crystal
-Sword obsidian (its crystal is glass) and the Promere Hammer metal. A magic weapon takes no weaker material's
-to-hit, so none fights differently; what changes is who may use it (an earth or water cleric, druid or ranger
-by its material, where nothing of no material was theirs). Rings, amulets, belts, boots, cloaks, the Ioun Stones
-and the Circlet have none, as in Shattered Lands.
+In Tyr, the Weaponer sells melee weapons, and the stall beside it sells missile weapons. The Armorers sell armour, and the Salespersons have the other stalls. In the mines, the Receptionist keeps the shop. **New** marks what the mod adds.
+
+A weapon's material decides who can use it, and a weak material makes a plain weapon hit worse. Darts are thrown two at a time each round. See [attack rates](WEAPON-SPECS.md#attacks-a-round).
 
 | Icon | Type | Material | Sold by | Carried by |
 |---|---|---|---|---|
@@ -318,8 +273,7 @@ and the Circlet have none, as in Shattered Lands.
 | ![](docs/items/wotr-helm.png) | helm | leather | Armorers, Receptionist | a Fighter |
 | ![](docs/items/bone-helm.png) | helm | bone | Armorers | ***new*** (AC 1, as the sequel's Helm: [helms give AC 1](FEATURES.md#helms-give-ac-1)) |
 
-**AC better by**, as [Shattered Lands' armour table](ITEMS.md#every-mundane-armour-piece) has it: what each plain piece takes off
-AC 10, the sequel's own numbers (a magic piece adds its plus):
+Your AC starts at 10. Each piece of armour lowers it by the number in the table, and its magical bonus lowers it further.
 
 | Armour | Material | Chest | Arms | Legs |
 |---|---|---|---|---|
@@ -329,45 +283,38 @@ AC 10, the sequel's own numbers (a magic piece adds its plus):
 | Scale armour | bone | 2 | 1 | 1 |
 | Chain armour | metal | 2 | 2 | 1 |
 
-A shield, leather or wooden, takes off 1. The sequel's Helm takes off 1 with
-[helms give AC 1](FEATURES.md#helms-give-ac-1) on (its type counts none of its own), as the mod's Bone Helm.
+A shield, leather or wooden, lowers it by 1. So does a helm, with [helms give AC 1](FEATURES.md#helms-give-ac-1) on.
 
 ### Shattered Lands' items in the sequel
 
-A party [taken to Wake of the Ravager](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) keeps its gear.
-SSI's transfer gives each item the sequel's object it pairs with, and many of its pairs are another thing. With the
-Loader these cross as themselves, with their own name, picture, power and place on the body:
+**This list gives away some finds in Shattered Lands.**
 
-| Shattered Lands' item | What SSI's transfer made of it |
-| --- | --- |
-| Light of Dawn (a ring of Dismissal) | a Rod, for wizards alone, not worn |
-| Dagolar's Wand (Control Body) | a thrown Chatchka of Focus Heat |
-| Cahulaks +1 (Cause Light Wounds) | Cahulaks of Poison |
-| Chatkcha +1 (Produce Fire) | a Chatchka +1 with no power |
-| Lime (Dispel Magic), Banana (Strength), one bunch of Grapes (Prayer) | Fruit of Cure Critical Wounds, Cure Disease and Bless |
-| the other fruit | "Fruit", the Starfruit a "Potion" |
-| Tynan's Heart, Tristram-heart, A'poss's Heart (worn at the neck) | Gems, not worn |
-| Rope, Shovel | a Grappling hook, a stone Pick |
-| Seeker, Phrain's Bow; Blackmace; Balk's Staff, Parting Staff | "Bow", "Mace", "Quarterstaff" |
-| Serpent Ring; Talisman Venom, Silver Necklace, Golden Pendant, Golden Torque | "Ring", "Necklace" |
-| Dapartea's Helm; Chameleon Gloves, Quicksilver Glove; Living Cloak | "Helm", "Gloves", "Cloak" |
-| Dreaming Eye, Degula's Tear, Mirlon's Gem | "Gem" |
+A party that you [take to Wake](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) keeps its gear, and the items keep their powers.
+See [every magic item of Shattered Lands](ITEMS.md#every-magic-item) for what each one does.
+If you took your party across with a mod older than 3.0.0, take it across again to get the items below as they are now.
 
-Plain things keep the sequel's own word (a Long Sword is a Longsword there, Leather Chest Armor an Armor, a scroll a
-Spellbook or a One-use Scroll, a psionic scroll a Bracelet of the same power). The Drake Shield keeps its
-AC of 2 beside its +1, where the sequel's own leather shields have 1. A party taken across before 3.0.0 keeps the items it has; take it across again to have these.
+**Some plain things have another name in Wake.**
 
-Some of the sequel's objects are in no person, body or chest of it, and come only by the transfer: El's Shield,
-a Leather El's Shield +2; the Steadfast Ring, the Ring of Insight, the Wind Ring and El's Ring, four Rings. The four Rings do what Shattered
-Lands' did, through the sequel's own effects: the Steadfast Ring CON +3, the Ring of Insight WIS +2, El's Ring
-DEX +3 while worn, and the Wind Ring Protection from Normal Missiles (the sequel's Protection from Missiles).
-The Helm of Might, the Belt of Might, Draketooth and Dag's Dagger keep their scores through the Loader
-([which way](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)). With the Loader the four Rings, the Belt and the two Helms keep their
-Shattered Lands names too (the sequel's showed "Ring", "Belt", "Helm"): Steadfast Ring, Ring of Insight, El's Ring,
-Wind Ring, Belt of Might, Helm of Might, Helm/Contempltn.
+- A Long Sword is a **Longsword**, and leather chest armour is just **Armor**.
+- A scroll becomes a **Spellbook** or a **One-use Scroll**. A psionic scroll becomes a **Bracelet** with the same power.
 
-With the mod a weapon keeps its kind and material where SSI's pair would change one. By itself SSI's
-transfer made Dark Flame a Metal Magic Weapon, Draketooth a wooden Longsword and Dag's Dagger a stone
-one, and changed Swiftbite too. Every item the
-sequel has no pair for, which SSI's transfer made a money bag, comes over as it is ([taking the
-party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) lists the rest).
+**These work as they did.**
+
+- Light of Dawn is a ring of Dismissal. Dagolar's Wand casts Control Body, Cahulaks +1 cast Cause Light Wounds,
+  and Chatkcha +1 casts Produce Fire. Fruit keeps its spell.
+- Tynan's Heart, Tristram-heart and A'poss's Heart are worn at the neck.
+- The Chameleon Gloves go in a hand and blind whoever they touch.
+- The Drake Shield gives AC 2 and its +1.
+- The Helm of Might, the Belt of Might, Draketooth and Dag's Dagger raise the same scores.
+  The helm that gives Gaze Reflection is called **Helm/Contempltn**.
+- Last Word still curses, and the gear from Draj keeps its powers. Moonlight is stronger at night in Wake too.
+
+**These change a little.**
+
+- The chest and helm of Grey's Scale become metal armour that protects as well.
+- The silt runners' weapons become a javelin and a bone short sword.
+- The Judge's Collar becomes a necklace.
+- The Golem's Heart and other quest items become keepsakes. You can carry and sell them, but they have no use in Wake.
+
+**Only a party from Shattered Lands can bring these to Wake**: El's Shield (leather, +2), the Steadfast Ring (Constitution +3),
+the Ring of Insight (Wisdom +2), El's Ring (Dexterity +3) and the Wind Ring (Protection from Missiles).

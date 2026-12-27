@@ -949,6 +949,36 @@ class PassTests(unittest.TestCase):
     def tearDown(self):
         ravlog.restore_layout()
 
+    def test_wake_talk_receipt(self):
+        log = ravlog.RavDiceLog(FakeGuest())
+        log.game = mock.Mock()
+        log.game.game_time.return_value = 600
+        log.game.money.return_value = 10
+        log.game.creature_name.side_effect = ("Garyn", "Nira", "Dinos", "Ester").__getitem__
+        log.game.party_items.return_value = []
+        self.assertEqual(log._items_pass(10), [])
+        log.dialogue.add(ravlog.textlog.TextRecord(dicelog.KIND_TEXT, 0, 98, "Here is the key."), 11)
+        log.game.party_items.return_value = [
+            game.ItemSeen(7, 1, "Nira", None, "Triangular Key", 9, bytes(game.ITEM_SIZE), b"")]
+        self.assertEqual(log._items_pass(12), ["Nira receives Triangular Key"])
+        self.assertEqual(log._items_pass(13), [])
+
+    def test_safe_attempts_have_no_roll(self):
+        log = ravlog.RavDiceLog(FakeGuest())
+        log.game = mock.Mock()
+        log._reply_choice = lambda: []
+        log.text = mock.Mock()
+        for ending, expected in (
+                (" strains against the safe, pulling and yanking, but is unable to open it. ",
+                 ["Dag pulls at the safe, but it holds"]),
+                (" hacks on the safe, but does not even chip the stone. ",
+                 ["Dag hacks at the safe, but it holds"]),
+                (" inserts in the key into the lock, and turns it. Immediately, the safe opens. ", [])):
+            log.text.poll.return_value = [ravlog.textlog.TextRecord(dicelog.KIND_TEXT, 0, 98, piece)
+                                          for piece in ("Dag", ending, "END")]
+            self.assertEqual(log._take_text(10), expected)
+            self.assertEqual(log.take_dialogue()[0].text, "Dag" + ending.rstrip())
+
     def test_attach_makes_the_lights_and_dresser_again(self):
         """A restart reattaches the same log: the tint, the ghosts and the Dresser are made again from the new
         game (the tint had kept the old helper's address), as Shattered Lands' attach makes its own."""
@@ -1406,8 +1436,8 @@ class CeramicsPassTests(unittest.TestCase):
             cre = bytearray(rt.CREATURE)
             cre[rt.CREATURE_NAME:rt.CREATURE_NAME + len(name)] = name
             chunks[("CHAR", place)] = dataitems_chunk(bytes(cre))
-            chunks[("CACT", place)] = b"\x18\x80"
-            chunks[("CERA", place)] = rt.ceramics_record(share, name)
+            chunks[("CACT", place)] = bytes((place, 0x80))
+            chunks[("CERA", place)] = rt.ceramics_record(share, name, 0x8000 + place)
         with open(os.path.join(self.dir.name, rt.ROSTER), "wb") as f:
             f.write(rt._gff_file(chunks))
         ravlog.apply_layout()
@@ -1418,11 +1448,13 @@ class CeramicsPassTests(unittest.TestCase):
         struct.pack_into("<HH", log.guest.mem, self.pointer, 0, self.numbers >> 4)
         struct.pack_into("<I", log.guest.mem, self.money_at, 5000)
         self.names = [b"Lex", b"Mara", b"Jenna", b""]
+        self.known = {b"Lex": 0x8026, b"Mara": 0x8015, b"Jenna": 0x8020}  # (their numbers)
         self.clock = 233
 
         def creature(i):
             rec = bytearray(game.CREATURE_SIZE)
             rec[rt.CREATURE_NAME:rt.CREATURE_NAME + len(self.names[i])] = self.names[i]
+            struct.pack_into("<H", rec, rt.CREATURE_NUMBER, self.known.get(self.names[i], 0))
             return bytes(rec)
         log.game = types.SimpleNamespace(creature=creature, guest=log.guest, ds=self.ds, load_seg=0x1000,
                                          game_time=lambda: self.clock, creating=lambda: False)
@@ -1500,6 +1532,7 @@ class CeramicsPassTests(unittest.TestCase):
         self.assertEqual(self.money(), 1001)
 
     def write_roster(self, shares):
+        """A roster of an older Loader's: the shares by name alone."""
         from dsloader import ravtransfer as rt
         chunks = {}
         for place, name, share in shares:
@@ -1507,7 +1540,7 @@ class CeramicsPassTests(unittest.TestCase):
             cre[rt.CREATURE_NAME:rt.CREATURE_NAME + len(name)] = name
             chunks[("CHAR", place)] = dataitems_chunk(bytes(cre))
             chunks[("CACT", place)] = b"\x18\x80"
-            chunks[("CERA", place)] = rt.ceramics_record(share, name)
+            chunks[("CERA", place)] = rt.CERAMICS_NO_NUMBER.pack(share, name)
         with open(os.path.join(self.dir.name, rt.ROSTER), "wb") as f:
             f.write(rt._gff_file(chunks))
 
@@ -1520,6 +1553,18 @@ class CeramicsPassTests(unittest.TestCase):
         self.assertEqual(self.money(), 0)
         paid = struct.unpack_from("<H", self.log.guest.mem, self.numbers + ravlog.CERAMICS_PAID * 2)[0]
         self.assertEqual(paid, (1 << 6) | 1)
+
+    def test_a_new_name(self):
+        """EDIT NAME on a crossed member before START GAME: the share and the story come all the same, by its number
+        (the roster keeps the old name), and another of the old name brings none of it."""
+        self.addCleanup(self.dir.cleanup)
+        self.bring(Lex=b"\1")
+        self.names[:2] = b"Rex", b"Lex"
+        self.known.update({b"Rex": 0x8026, b"Lex": 0x8015})
+        self.assertEqual(self.run_pass()[1:],
+                         ["Rex brings 501 ceramic pieces from Shattered Lands (the party's money: 501)",
+                          "Jenna brings 500 ceramic pieces from Shattered Lands (the party's money: 1,001)",
+                          "Rex brings the story so far from Shattered Lands"])
 
     def test_two_members_of_one_name(self):
         """Two members named alike each bring their own share (Codex's review of PR 755)."""
@@ -1640,12 +1685,12 @@ class LookTests(unittest.TestCase):
         self.assertEqual(ravlog.resist_percent(0x7FF, 0x14, 0x202), 0)
         self.assertEqual(ravlog.resist_percent(0x7FF, 0x14, 0x10), 50)  # (weapons: no magic needed)
 
-    def _lines(self, resist, immune, half):
+    def _lines(self, resist, immune, half, hp=25):
         ravlog.apply_layout()
         try:
             from dsloader import ravager
             rec = bytearray(ravager.CREATURE_SIZE)
-            rec[0:2] = (25).to_bytes(2, "little")
+            rec[0:2] = hp.to_bytes(2, "little")
             rec[ravager.creature_field(0x1F)] = 15
             rec[ravlog.CREATURE_RESIST] = resist
             rec[0x21:0x2F] = b"Giant Skeleton"
@@ -1661,6 +1706,10 @@ class LookTests(unittest.TestCase):
                 ravlog.resist_masks = real
         finally:
             ravlog.restore_layout()
+
+    def test_more_hit_points_than_the_sheets(self):
+        """One the game made with more than its sheet's most: "HP 53/50" (a psurlon, 2026-12-27)."""
+        self.assertEqual(self._lines(2, 0x7FF, 0x14, 28)[0][0], "HP 28/28 AC 6")
 
     def test_spells_immune(self):
         short, full = self._lines(2, 0x7FF, 0x14)
@@ -1811,6 +1860,31 @@ class ChangeLineTests(unittest.TestCase):
         struct.pack_into("<h", g.mem, self.CREATURES, 55)
         self.assertEqual(log.hp_changes(after), ["  Gerakis now 55 HP (+5)"])
 
+    def test_another_saves_hit_points_are_no_wounds(self):
+        """A game loaded: the difference between the two saves' hit points isn't told ("Terrannus now 1/64 HP (-39)",
+        2026-12-27), and the next wound is."""
+        g, log = self.make()
+        clock = [600]
+        log.game.game_time = lambda: clock[0]
+        log.game.combatants = lambda: {0: 0, 1: 1}
+        log._hp_pass(100.0)
+        log._hp_pass(110.0)
+        clock[0] = 300
+        struct.pack_into("<h", g.mem, self.CREATURES, 9)
+        self.assertEqual(log._hp_pass(111.0), [])
+        struct.pack_into("<h", g.mem, self.CREATURES, 4)
+        self.assertEqual(log._hp_pass(120.0), ["  Gerakis now 4 HP (-5)"])
+
+        def read_in():  # (the map begins to be read in the middle of the look)
+            struct.pack_into("<h", g.mem, self.CREATURES, 50)
+            screen[0] = dicelog.quicksave.MAP_LOADS
+            return changes(121.0)
+        changes, screen = log.hp_changes, [dicelog.quicksave.ON_MAP]
+        log._map_loads = lambda: screen[0] == dicelog.quicksave.MAP_LOADS
+        log.hp_changes = lambda now: read_in()
+        self.assertEqual(log._hp_pass(121.0), [])
+        self.assertEqual(log._hp[0], 4)
+
     def test_effects_start_and_end_with_the_sequels_names_and_rules(self):
         g, log = self.make()
         names = {9: "Blessed", 13: "Blur", 42: "Hasted", 120: "Own Effect"}
@@ -1860,14 +1934,15 @@ class PowerNameTests(unittest.TestCase):
         by its name (the sequel's Paralyzed is 69, SL's 34), as a thri-kreen's bite is in Shattered Lands."""
         from unittest import mock
         gd = ravlog.RavGameData.__new__(ravlog.RavGameData)
-        names = dict(game.EFFECT_NAMES)
-        names[69] = "Paralyzed"
-        with mock.patch.object(ravlog.RavGameData, "spell_names", [""] * 305 + ["Mons305", "Mons306", "Mons307"]), \
-                mock.patch.object(game, "EFFECT_NAMES", names), \
-                mock.patch.object(ravlog.RavGameData, "power_effect", lambda self, s: 69 if s == 305 else 0), \
+        ravlog.apply_layout()  # (its own numbers for the effects, POWER_EFFECT_NAMES among them: taken for Shattered
+        self.addCleanup(ravlog.restore_layout)  #  Lands', a feyr's fear was "special attack 294", 2026-12-27)
+        effects = {305: 69, 294: 35, 272: 66}
+        with mock.patch.object(ravlog.RavGameData, "spell_names", [""] * 270 + [f"Mons{n}" for n in range(270, 308)]), \
+                mock.patch.object(ravlog.RavGameData, "power_effect", lambda self, s: effects.get(s, 0)), \
                 mock.patch.object(ravlog.RavGameData, "_power_dice", lambda self, s: ""):
-            self.assertEqual(gd.spell_name(305), "Paralysing attack")
-            self.assertEqual(gd.spell_name(307), "special attack 307")
+            self.assertEqual([gd.spell_name(n) for n in (305, 294, 272, 307, 275, 283)],
+                             ["Paralyzing attack", "Fear attack", "Entangling attack", "special attack",
+                              "Corroding touch", "Corroding touch"])
 
     def test_turn_undead_is_the_sequels_spell(self):
         """Turn Undead is the sequel's spell 306 (the table's "Mons306"); SL's 190 is its Conjure Fire
@@ -1894,7 +1969,7 @@ class PowerNameTests(unittest.TestCase):
 
     def test_power_past_255_keeps_its_dice(self):
         """Issue #550: the damage dice come from the sequel's own record (its powers go past 255), so power 278,
-        6d6 fire, is "Fire attack (6d6 fire)" as SL's record 181 is, not "special attack 278"."""
+        6d6 fire, is "Fire attack (6d6)" as SL's record 181 is, not a "special attack"."""
         from unittest import mock
         gd = ravlog.RavGameData.__new__(ravlog.RavGameData)
         rec = bytearray(game.SPELL_SIZE)
@@ -1905,7 +1980,7 @@ class PowerNameTests(unittest.TestCase):
                 mock.patch.object(ravlog.RavGameData, "power_effect", lambda self, s: 0):
             rule = gd.spell_damage(278)
             self.assertEqual((rule.base_dice, rule.sides), (6, 6))
-            self.assertEqual(gd.spell_name(278), "Fire attack (6d6 fire)")
+            self.assertEqual(gd.spell_name(278), "Fire attack (6d6)")
 
 
 class LayoutHolderTests(unittest.TestCase):
@@ -2273,7 +2348,7 @@ class StartGearTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("DSUN_WOTR"), "DSUN_WOTR: the player's Wake of the Ravager folder")
     def test_from_the_game(self):
         import glob
-        from dsloader import dataitems, gff, ravlog
+        from dsloader import dataitems, gff, itemprices, ravlog
         path = next(f for f in glob.glob(os.path.join(os.environ["DSUN_WOTR"], "*")) if f.lower().endswith("objex.gff"))
         objects = gff.read_gff(open(path, "rb").read())
         records = set()
@@ -2283,7 +2358,10 @@ class StartGearTests(unittest.TestCase):
                     recs, _ = dataitems.records(chunk)
                 except Exception:
                     continue
-                records.update(r.data[:0x17] for r in recs[:1])
+                for r in recs[:1]:  # (at its price as the Loader's copy has it)
+                    data = r.data[:0x17]
+                    price = itemprices.sequel_price(data) if len(data) == 0x17 else None
+                    records.add(data if price is None else itemprices.repriced(data, price))
         ours = [r for c in ravlog.RAV_PLAIN.values() for _, r in c] + [r for _, r in ravlog.RAV_LEATHER] + [ravlog.RAV_CLOAK]
         for rec in ours:
             self.assertIn(rec, records, rec.hex())

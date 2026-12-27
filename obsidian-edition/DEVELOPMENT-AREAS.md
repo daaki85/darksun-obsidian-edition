@@ -965,7 +965,11 @@ full pack refuses it. For a trade use an `offer`, which gives everything or
 nothing. For a gift, put the flag and the XP for a reward inside
 `{"when": {"if": {"has": {"item": "relic"}}, ...}}`, so the line is offered again.
 Two reveal actions in one script leave the first only half changed, as the game
-keeps one arrival routine. An actor's `"unmasked"` gives its true form's stats,
+keeps one arrival routine. A layout `sheet` whose `hp` is below its `max hp` puts somebody down
+hurt (Draj's drained templar, 24 of 100). Both games fill everyone they put
+down to the most (SL 6836Ch, Wake 22996h), so the map's script writes the
+fewer points afterwards (command 40h, `areastory.HIT_POINTS`; Wake's field is
+worked out from its tables and no map uses it yet). An actor's `"unmasked"` gives its true form's stats,
 for example `{"level":9,"hp":65,"ac":0,"thac0":11,"xp":3000}` for the greater
 doppelgangers behind the patriarch and Dirssa. The `loot` of an actor with
 `unmasked` belongs to the true form: the disguise carries nothing, so nobody can
@@ -1888,7 +1892,7 @@ or relative to the load segment.
 | Draw list including four party members | 1,250 rows, far DS:6690, count DS:1F72 | 1,500 rows, far DS:67B7, count DS:264E |
 | Ordinary live records | 48–319 at DS:6694, stride 32 | 48–318 at DS:67BB, stride 37 |
 | Picture directory | 300 × 16 at load+3E60:0000, count DS:1F84 | 300 × 16 at load+42A2:0CA8, count DS:265D |
-| Picture store | 741,376 bytes, handle DS:4C33 | 1,192,800 bytes, handle DS:45A2 |
+| Picture store (the game's own; the mod gives Shattered Lands' 1 MB more) | 741,376 bytes, handle DS:4C33 | 1,192,800 bytes, handle DS:45A2 |
 | Trigger pool | 200 × 13, far DS:42CC | 200 × 13, far DS:40C0 |
 
 **ETAB and map things.** Every eight-byte placement takes a draw row.

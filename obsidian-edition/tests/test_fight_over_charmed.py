@@ -91,7 +91,7 @@ class Emulated(unittest.TestCase):
             if address == CS * 16 + game.near - base:
                 sp = mu.reg_read(r.UC_X86_REG_SP)
                 x, y, sides, far, to, last = struct.unpack("<6H", mu.mem_read(DS * 16 + sp + 4, 12))
-                self.assertEqual((y, far, last), (10, 24, 1))
+                self.assertEqual((y, far, last), (10, 24, 2 if patched else 1))  # (2: test_fight_in_cloud.py)
                 me = next(t for t, f in fighters.items() if f[2] == x)
                 if game is SL:
                     self.assertEqual(sides, 2)
@@ -149,6 +149,21 @@ class Emulated(unittest.TestCase):
         self.both(self.party, False)
         self.both(lambda game: {**self.party(game), 20: (game.foe, DEAD, 16)}, False)
         self.both(lambda game: {**self.party(game), 20: (game.foe, OKAY, 60)}, False)  # (too far off)
+
+    def test_the_fallen_do_not_keep_it_going(self):
+        """Three members down beside a foe, the fourth far from everybody: the game's own test never ended it."""
+        for game in (SL, WAKE):
+            for status in (3, 4, DEAD):
+                with self.subTest(game.name, status=status):
+                    fallen = {m: (game.party, status, 10 + m) for m in range(3)}
+                    foe = {20: (game.foe, OKAY, 14)}
+                    far = {**fallen, 3: (game.party, OKAY, 90), **foe}
+                    self.assertTrue(self.goes_on(game, False, far))
+                    self.assertFalse(self.goes_on(game, True, far))
+                    near = {**fallen, 3: (game.party, OKAY, 30), **foe}
+                    self.assertTrue(self.goes_on(game, True, near))
+                    held = {**fallen, 3: (game.party, 2, 30), **foe}  # (stunned or asleep, not down)
+                    self.assertTrue(self.goes_on(game, True, held))
 
     def test_a_foe_that_sees_you_first_in_wake(self):
         """Wake asks both ways: a foe who sees a member the member can't see keeps the fight going, as before."""

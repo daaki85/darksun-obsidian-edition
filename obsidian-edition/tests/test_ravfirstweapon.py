@@ -10,7 +10,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import game, ravager, ravfirstweapon, ravlog, specialize, weaponchoice  # noqa: E402
+from dsloader import game, kitpages, ravager, ravfirstweapon, ravlog, specialize, weaponchoice  # noqa: E402
 from test_specialize import FinishNewTests  # noqa: E402
 
 KIND = specialize.KINDS.index
@@ -43,7 +43,7 @@ class RecordTests(unittest.TestCase):
     def test_from_the_game(self):
         """The sequel's own: an OBJEX.GFF object's first item record; the mod's: ravgear.item_record's; one
         made +1: an object's record with a plus of 1 and MADE_VALUE."""
-        from dsloader import dataitems, gff, ravgear
+        from dsloader import dataitems, gff, itemprices, ravgear
         folder = os.environ["DSUN_WOTR"]
         find = lambda name: next(f for f in glob.glob(os.path.join(folder, "*")) if os.path.basename(f).lower() == name)
         objects = gff.read_gff(open(find("objex.gff"), "rb").read())
@@ -55,9 +55,15 @@ class RecordTests(unittest.TestCase):
                     recs, _ = dataitems.records(chunk)
                 except Exception:
                     continue
-                records.update(r.data[:0x17] for r in recs[:1])
+                for r in recs[:1]:  # (at its price as the Loader's copy has it)
+                    data = r.data[:0x17]
+                    price = itemprices.sequel_price(data) if len(data) == 0x17 else None
+                    records.add(data if price is None else itemprices.repriced(data, price))
         mod = {ravgear.item_record(k, objects, text) for k in ravgear.MAGIC if k.endswith("+1")}
         mace = ravgear.item_record("obsidian mace", objects, text)
+        plain_new = {ravgear.item_record(k, objects, text) for k in ravgear.PLAIN}
+        own_picture = {16: None, 144: 61, 145: 101}  # (the wooden one 685's without its spell; the mod's types the
+        # sequel has no item of: the lotulis's and two-handed sword's pictures)
         self.assertEqual(ravlog.RAV_PLAIN_NEW[KIND("mace")][0][1], mace)
         for weapons in W.PLUS_ONE.values():
             for w in weapons:
@@ -67,13 +73,73 @@ class RecordTests(unittest.TestCase):
                     plain = bytearray(w.record)
                     plain[0x16] = 0
                     self.assertEqual(struct.unpack_from("<H", w.record, 6)[0], W.MADE_VALUE)
-                    base = mace if w.new else next((r for r in records if r[:6] == bytes(plain[:6])
-                                                    and r[8:] == bytes(plain[8:])), None)
+                    if w.type in own_picture:
+                        like = own_picture[w.type] or w.type
+                        self.assertTrue(any(r[:2] == w.record[:2] and r[0x14:0x16] == w.record[0x14:0x16]
+                                            and struct.unpack_from("<H", r, 0x0A)[0] == like for r in records), w)
+                        self.assertEqual(w.record[0x0E:0x12], bytes(4), w)  # (no spell)
+                        continue
+                    base = next((r for r in (plain_new if w.new else records) if r[:6] == bytes(plain[:6])
+                                 and r[8:] == bytes(plain[8:])), None)
                     self.assertIsNotNone(base, w)
                     self.assertEqual(bytes(plain[:6]) + bytes(plain[8:]), base[:6] + base[8:], w)
                 else:
                     self.assertIn(w.record, records, w)
         self.assertIn(W.ARROWS_PLUS_ONE, records)
+
+
+class ChoiceTests(unittest.TestCase):
+    """Each kind the weapon window offers has a +1 weapon its chooser can use (a Mind Warrior's short sword and a water
+    Crusader's axe had none, and the club stayed: 2026-12-27)."""
+
+    @unittest.skipUnless(os.environ.get("DSUN_WOTR"), "DSUN_WOTR: the player's Wake of the Ravager folder")
+    def test_every_choice(self):
+        from dsloader import gff, kits, restrict
+        folder = os.environ["DSUN_WOTR"]
+        path = next(f for f in glob.glob(os.path.join(folder, "*"))
+                    if os.path.basename(f).lower() == "objex.gff")
+        table = ravager.mod_types_table(ravager.materialled_table(
+            gff.read_gff(open(path, "rb").read())[ravager.TYPES_CHUNK]))
+        size = ravager.TYPE_SIZE
+        types = [ravlog.sl_type(table[at:at + size]) for at in range(0, len(table), size)]
+        own = {}
+        for t, kind in ravager.rav_kinds().items():
+            own.setdefault(specialize.KINDS[kind], []).append(t)
+        read = lambda t: types[t] if t < len(types) else b""
+        flags = {**{c: 1 << (c - 1) for c in range(1, 5)}, 5: 0x10, 9: 0x20, 10: 0x40, 11: 0x80, 12: 0x100,
+                 **dict.fromkeys(range(13, 17), 0x200), 17: 0x400}
+        spec_kits = {kits.BATTLE_MAGE, kits.CRUSADER, kits.MIND_WARRIOR, kits.SWASHBUCKLER}
+        checked = 0
+        ravlog.apply_layout()
+        self.addCleanup(ravlog.restore_layout)
+        with mock.patch.object(game, "RULES_IN_FORCE", game.RULES_ALWAYS | game.RULE_KITS), \
+                mock.patch.object(specialize, "_TYPES", {k: own.get(k, ()) for k in specialize.KINDS}):
+            for classes in [(c,) for c in flags] + [(c, 9) for c in range(1, 5)] + [(9, 11), (9, 12), (9, 17), (11, 12)]:
+                for kit in range(4):
+                    sheet = bytearray(game.SHEET_SIZE)
+                    sheet[game.SHEET_RACE], sheet[kitpages.KIT_BYTE] = 1, kit
+                    for i, c in enumerate(classes):
+                        sheet[game.SHEET_CLASSES + i], sheet[game.SHEET_LEVELS + i] = c, 7
+                    struct.pack_into("<H", sheet, game.SHEET_FLAGS, sum(flags[c] for c in classes))
+                    ids = set(kitpages.kit_ids(bytes(sheet)))
+                    if not (ids & spec_kits or any(c in (9, 10, 13, 14, 15, 16) for c in classes)):
+                        continue  # (not asked for a weapon)
+                    for kind in restrict.allowed_kinds(bytes(sheet), read):
+                        picked = game.with_specs(bytes(sheet), (kind + 1, 0, 0, 0))
+                        self.assertEqual(game.spec_kinds(picked)[0], kind + 1)
+                        weapon = W.choice(None, picked, kind, read)
+                        self.assertIsNotNone(weapon, (classes, ids, specialize.KINDS[kind]))
+                        self.assertTrue(restrict.usable(picked, weapon.type, read(weapon.type)))
+                        if kits.SEEKER in ids and classes == (14,):
+                            if any(restrict.material(read(w.type)) == restrict.OBSIDIAN
+                                   and restrict.usable(picked, w.type, read(w.type)) for w in W.PLUS_ONE[kind]):
+                                self.assertEqual(restrict.material(read(weapon.type)), restrict.OBSIDIAN, specialize.KINDS[kind])
+                        if (kits.MIND_WARRIOR in ids and kind == KIND("short sword")
+                                or kits.CRUSADER in ids and classes == (4,) and kind == KIND("axe")):
+                            self.assertEqual(restrict.material(read(weapon.type)), restrict.BONE)
+                            self.assertIsNone(W.choice(None, picked, kind, read, new_items=False))
+                        checked += 1
+        self.assertGreater(checked, 200)
 
 
 class AirDaggerTests(unittest.TestCase):
@@ -291,6 +357,7 @@ class FillTests(FinishNewTests):
         self.fighter(["short sword"])
         out = W.fill(self.gd, new_items=False)
         self.assertIn("keeps the starting weapon", out[0])
+        self.assertNotIn("can use", out[0])
         self.assertEqual(self.item(0)[0], LONG_SWORD)
         W.fill(self.gd)
         self.assertEqual(self.item(0)[0], self.the("short sword").type)
@@ -321,17 +388,50 @@ class FillTests(FinishNewTests):
         self.assertEqual((self.item(0), self.plus(0)), ((73, right), 1))
 
 
+    def test_a_seekers_sphere(self):
+        """Earth and fire prefer obsidian. An earth Seeker can still start with metal if no obsidian is available."""
+        from dsloader import restrict
+        rules = game.RULES_IN_FORCE
+        self.addCleanup(setattr, game, "RULES_IN_FORCE", rules)
+        for cls, obsidian in ((15, True), (14, True), (14, False)):
+            with self.subTest(cls=cls, obsidian=obsidian):
+                self.setUp()
+                self.gd.rules = game.RULES_IN_FORCE = game.RULE_KITS
+                self.character((cls, 0, 0), ["long sword"])
+                self.mem[self.SHEETS + kitpages.KIT_BYTE] = 3
+                for type_, material in ((97, restrict.METAL), (73, restrict.OBSIDIAN)):
+                    self.mem[self.TYPES + type_ * game.ITEM_TYPE_SIZE + 8] = material
+                    self.mem[self.TYPES + type_ * game.ITEM_TYPE_SIZE] = restrict.MELEE
+                right, _ = game.WEAPON_HANDS
+                plain = bytearray(self.the("long sword").record)
+                plain[game.ITEM_PLUS] = 0
+                self.put(bytes(plain), right)
+                choices = W.PLUS_ONE[KIND("long sword")]
+                with mock.patch.dict(W.PLUS_ONE, {KIND("long sword"): choices if obsidian else choices[:1]}):
+                    out = W.fill(self.gd)
+                self.assertEqual((self.item(0), self.plus(0)), ((73 if obsidian else 97, right), 1))
+                self.assertNotIn("can't use", out[0])
+
+
 class WeaponFirstTests(unittest.TestCase):
     def test_the_weapon_first_others_in_order(self):
         """A chain sling, arrows, double spear (slot 3): the spear first, then the sling and arrows, each record
         keeping its link."""
+        self.assertEqual(self.order([(5, 93, 2), (7, 6, 1), (2, 39, 3)]), [(5, 39, 3), (7, 93, 2), (2, 6, 1)])
+
+    def test_a_bow_before_its_arrows(self):
+        """The game's own gear for a ranger, the arrows ahead of the bow: the weapon lines gave the arrows' numbers."""
+        self.assertEqual(self.order([(5, 6, 1), (7, 18, 2), (2, 39, 3)]), [(5, 39, 3), (7, 18, 2), (2, 6, 1)])
+        self.assertEqual(self.order([(5, 6, 1), (7, 18, 2)]), [(5, 18, 2), (7, 6, 1)])
+
+    def order(self, chain):
+        """The (item, type, slot) list of a New character with these, after weapon_first."""
         from types import SimpleNamespace
         ravlog.apply_layout()
         self.addCleanup(ravlog.restore_layout)
         mem = bytearray(0x10000)
         DS, ITEMS = 0x100, 0x3000
         struct.pack_into("<HH", mem, DS * 16 + game.ITEMS_PTR, ITEMS, 0)
-        chain = [(5, 93, 2), (7, 6, 1), (2, 39, 3)]  # (item, type, slot)
         for n, (index, type_, slot) in enumerate(chain):
             rec = bytearray(game.ITEM_SIZE)
             struct.pack_into("<H", rec, game.ITEM_TYPE, type_)
@@ -358,8 +458,7 @@ class WeaponFirstTests(unittest.TestCase):
             return bytes(rec)
         gd = SimpleNamespace(guest=guest, ds=DS, creature=creature, _worn=worn)
         W.weapon_first(gd)
-        got = [(i, struct.unpack_from("<H", r, game.ITEM_TYPE)[0], r[game.ITEM_SLOT]) for i, r, _ in worn(0, (game.CREATURE_ITEM_LISTS[1],))]
-        self.assertEqual(got, [(5, 39, 3), (7, 93, 2), (2, 6, 1)])
+        return [(i, struct.unpack_from("<H", r, game.ITEM_TYPE)[0], r[game.ITEM_SLOT]) for i, r, _ in worn(0, (game.CREATURE_ITEM_LISTS[1],))]
 
 
 for _name in [n for n in vars(FinishNewTests) if n.startswith("test") and n not in vars(FillTests)]:

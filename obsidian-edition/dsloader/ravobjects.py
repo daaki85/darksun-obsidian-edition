@@ -44,6 +44,22 @@ def free_action_potion(chunks: gff.Chunks) -> gff.Chunks:
     return {("RDFF", FREE_ACTION_POTION): rdff, ("OJFF", FREE_ACTION_POTION): icon}
 
 
+def great_feyr(chunks: gff.Chunks) -> gff.Chunks:
+    """Object 494, like 401 and 545, is a Great Feyr (2nd ed. Monstrous Manual, p. 116)."""
+    from . import dataitems
+    out = {}
+    at = creature_field(game.CREATURE_NAME)
+    # RDFF holds a C string. The matching creature in ALL 2 has a counted name.
+    for key, offset, before, after in (
+        (("RDFF", 494), dataitems.HEADER.size + at, b"Greater Feyr\0", b"Great Feyr\0\0\0"),
+        (("ALL ", 2), 112 * CREATURE_SIZE + at, b"\x0cGreater Feyr", b"\x0aGreat Feyr\0\0"),
+    ):
+        data = chunks.get(key, b"")
+        if data.startswith(before, offset):
+            out[key] = data[:offset] + after + data[offset + len(before):]
+    return out
+
+
 # The intellect devourers (objects named "Int.Devourer" or "Int. Devourer") get resistance class 17, theirs alone
 # (the game gave them 11 and 12, the Obsidian Golem's and a Scout's), for DSCLOG2's DV_HIT: the creature
 # record's +0Fh (ravlog.CREATURE_RESIST). The patch "devourer_class" makes the class's mask 0.
@@ -225,32 +241,92 @@ ITEM_NAME = 0x14
 
 
 def named(item: bytes) -> bytes:
-    """Item record ITEM with its object's name of RAV_NAMED (ravager.rav_name's number), else as it is."""
-    from .ravager import RAV_NAMED, rav_name
+    """Item record ITEM with its object's name of RAV_NAMED (ravager.rav_name's number) or GAME_NAMED, else as it is."""
+    from .ravager import GAME_NAMED, RAV_NAMED, rav_name
     if len(item) < ITEM_NAME + 2:
         return item
-    text = RAV_NAMED.get(-struct.unpack_from("<h", item, 0)[0])
-    if text is None:
+    obj = -struct.unpack_from("<h", item, 0)[0]
+    entry = rav_name(RAV_NAMED[obj]) if obj in RAV_NAMED else GAME_NAMED.get(obj)
+    if entry is None:
         return item
     out = bytearray(item)
-    struct.pack_into("<H", out, ITEM_NAME, rav_name(text))
+    struct.pack_into("<H", out, ITEM_NAME, entry)
     return bytes(out)
 
 
 def item_names(chunks: gff.Chunks) -> gff.Chunks:
-    """OBJEX.GFF's (CHUNKS) objects of RAV_NAMED with their names (named); none where they have them."""
+    """OBJEX.GFF's (CHUNKS) objects of RAV_NAMED and GAME_NAMED with their names (named), and those that carry one of
+    GAME_NAMED (the people in scale legs); none where they have them."""
     from . import dataitems
-    from .ravager import RAV_NAMED
+    from .ravager import GAME_NAMED, RAV_NAMED
     out: gff.Chunks = {}
-    for obj in RAV_NAMED:
+    marks = [struct.pack("<h", -obj) for obj in GAME_NAMED]
+    for (kind, obj), data in chunks.items():
+        if kind != "RDFF" or not (obj in RAV_NAMED or any(mark in data for mark in marks)):
+            continue
         try:
-            recs, end = dataitems.records(chunks[("RDFF", obj)])
-        except (KeyError, ValueError, struct.error):
+            recs, end = dataitems.records(data)
+        except (ValueError, struct.error):
             continue
         fixed = [r._replace(data=named(r.data)) if r.kind == dataitems.ITEM else r for r in recs]
         if fixed != list(recs):
             out[("RDFF", obj)] = dataitems.chunk(fixed, end)
     return out
+
+
+# The heap of 350 coins (object 908, one of the coins' 900-910) has the name number after theirs, a fountain's, so a
+# look at it said "Fountain" (the playtest's, 2026-12-27). It lies in two people's things as well (365, 516).
+COIN_HEAP, FOUNTAIN_NAME, COINS_NAME = 908, 9, 8
+COIN_NAME_FIX = "coin_heap_name"
+
+
+def coin_heap_name(chunks: gff.Chunks) -> gff.Chunks:
+    """OBJEX.GFF's (CHUNKS) RDFF chunks with an item of the coin heap's object (COIN_HEAP), named Coins as the
+    others are; none where it isn't named Fountain."""
+    from . import dataitems
+    out: gff.Chunks = {}
+    for (kind, obj), data in chunks.items():
+        if kind != "RDFF":
+            continue
+        try:
+            recs, end = dataitems.records(data)
+        except (ValueError, struct.error):
+            continue
+        fixed = [_coins_named(r) if r.kind == dataitems.ITEM else r for r in recs]
+        if fixed != list(recs):
+            out[(kind, obj)] = dataitems.chunk(fixed, end)
+    return out
+
+
+def _coins_named(rec):
+    item = rec.data
+    if len(item) < ITEM_NAME + 2 or struct.unpack_from("<h", item, 0)[0] != -COIN_HEAP \
+            or struct.unpack_from("<H", item, ITEM_NAME)[0] != FOUNTAIN_NAME:
+        return rec
+    return rec._replace(data=item[:ITEM_NAME] + struct.pack("<H", COINS_NAME) + item[ITEM_NAME + 2:])
+
+
+# A still thing's animation with no step (a playtest's find, 2026-12-27): seven things (10163 beside the Hourglass'
+# landing in the Lower Mines among them) have script 3626, whose 36 sequences are all "none" and which ends there.
+# The game plays its first step all the same (29999h), whatever lies in memory behind it. Mostly that was FFh, no
+# frame; with 0 and FFFFh there, "go to a random step" went from step 0 to step 0 for ever and the game stood still.
+STILL_SCRIPT_FIX = "still_script"
+SCRIPT_HEAD = 72  # (an SCMD's 36 words, the step each sequence starts at; its steps of 8 bytes follow)
+STILL_STEP = bytes((0xFF, 0, 2, 0, 0, 0, 0, 0))  # (no frame; bit 2: stay on it)
+
+
+def still_script(chunks: gff.Chunks) -> gff.Chunks:
+    """OBJEX.GFF's animation scripts with no step at all, given one that draws nothing and stays."""
+    return {key: data + STILL_STEP for key, data in chunks.items() if key[0] == "SCMD" and len(data) == SCRIPT_HEAD}
+
+
+PRICES_FIX = "item_prices"
+
+
+def item_prices(chunks: gff.Chunks) -> gff.Chunks:
+    """OBJEX.GFF's (CHUNKS) objects with an item whose price was out of line, at its price now (itemprices.py)."""
+    from . import itemprices
+    return itemprices.repriced_chunks(chunks, {}, itemprices.sequel_price)
 
 
 # The regions' mends, by file: each (its name, as a SKIP takes it; the chunks it makes from the region's)
@@ -260,8 +336,10 @@ REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, bes
 # The game's objects mended, each (its name, as a SKIP takes it; the chunks it makes from OBJEX.GFF's, none where
 # there's nothing to do): Xarax's potion of free action, the intellect devourers' resistance class, the crystal
 # rod's picture, the four pictureless magic items', the Ioun Stone that did nothing, the named items' names,
-# the crypt's bracelet of Mind Bar
+# the crypt's bracelet of Mind Bar, the coins named Fountain, the animation with no step, the prices out of line
 OBJECT_MENDS: Tuple[Tuple[str, Callable[[gff.Chunks], gff.Chunks]], ...] = (
+    ("great_feyr", great_feyr),
     (FREE_ACTION_POTION_FIX, free_action_potion), (DEVOURER_FIX, devourer_objects),
     (CRYSTAL_ROD_FIX, crystal_rod_picture), (PICTURELESS_FIX, pictureless_items),
-    (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names), (MIND_BAR_FIX, mind_bar_bracelet))
+    (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names), (MIND_BAR_FIX, mind_bar_bracelet),
+    (COIN_NAME_FIX, coin_heap_name), (STILL_SCRIPT_FIX, still_script), (PRICES_FIX, item_prices))

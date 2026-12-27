@@ -12,7 +12,7 @@ numbers; the real ones are given here.
 import re
 import string
 import struct
-from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import acidbreath
 from .guestmem import GuestMemory
@@ -53,6 +53,7 @@ CREATURE_STATUS = 0x1C
 OUT_COLD = 3
 STATUS_NAMES = {0: "New", 1: "Okay", 2: "Stunned", 3: "Out Cold", 4: "Dying", 5: "Dead", 6: "Animated",
                 7: "Petrified", 8: "Gone"}
+SCENERY = "something in the way"  # (what a blow meets that is no creature and no item: the arena's bone fence)
 PARTY_SIZE = 4  # the party are the first creatures in the table
 
 # Segments relative to the load segment
@@ -425,8 +426,8 @@ ITEM_ATTACKS = {ACID: "acid", TOUCH_ARMOUR: "corroding touch", TOUCH_WEAPON: "co
 POISON_POWERS = {176: "Poison (10 damage)", 177: "Poison (30 damage)"}
 POISON_DAMAGE = {176: 10, 177: 30}  # (theirs: no dice)
 # a monster's power the game has no name for, named by the effect its record puts on (+19h)
-POWER_EFFECT_NAMES = {34: "Paralysing attack", 13: "Disease attack", 51: "Entangling attack",
-                      35: "Poison attack"}
+POWER_EFFECT_NAMES = {34: "Paralyzing attack", 13: "Disease attack", 51: "Entangling attack",
+                      35: "Poison attack", 17: "Fear attack", 8: "Blinding attack"}
 POWER_KIND_NAMES = {"pointed": "piercing", "edged": "slashing"}  # (else the damage kind's own name)
 # the Options' setting for each, all on unless unticked
 RULE_SETTINGS = (("helm_ac", RULE_HELMS), ("new_spells", RULE_NEW_SPELLS), ("half_giant_hands", RULE_HALF_GIANT),
@@ -709,6 +710,10 @@ TALK_SEG, TALK_TARGET = 0x3781, 0x365
 # The dialogue window's replies: the game copies each into DS:5537 + n * 33h; the row the
 # player clicks goes in DS:1F0A (FFh until then), plus the list's scroll position at DS:5502
 REPLY_CHOSEN, REPLY_SCROLL, REPLY_TEXTS, REPLY_SIZE = 0x1F0A, 0x5502, 0x5537, 0x33
+# ... and what stays of it: each answer's number (from 1) added up in a byte (gamepatch's reply_kept), the last of the
+# tenth text's, the most a list has room for (past a text's 49 letters, so nothing else reads it)
+REPLY_MOST = 10
+REPLY_SUM = REPLY_TEXTS + REPLY_MOST * REPLY_SIZE - 1
 EVENT_QUEUE, EVENT_COUNT, EVENT_SIZE, EVENT_EFFECT_ENDS = 0x2FBE, 0x2FC6, 0x11, 7
 # Each round, per creature (4 bytes each): the initiative score (-1 once it has
 # acted) and the 0-199 roll that breaks ties
@@ -720,6 +725,7 @@ SPELL_FIRST = 0  # Armor, the first wizard spell: spells are 0 to SPELL_COUNT (O
 # Psionic powers are numbered after the spells (Detonate 138 ... Thought Shield 171) and share
 # the spells' records and casting code; higher numbers are monsters' own powers
 PSIONIC_FIRST, PSIONIC_COUNT = 138, 34
+PROJECT_FORCE_POWER = 2  # (its number from PSIONIC_FIRST: 1d6 and the target's AC)
 # The spells' rules, 32 bytes each; the saving throw reads a flags word at +0Ah
 # (0x86: the d20 is doubled) and a byte at +0Fh (bits 1-4: a save modifier,
 # bits 5-7: the kind of save)
@@ -940,6 +946,11 @@ def effect_text(effect: "Effect", charges: Optional[int], seconds: Optional[int]
 
 def ordinal(n: int) -> str:
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def an_ordinal(n: int) -> str:
+    """ "a 7th", "an 8th": N's ordinal with its article (eight, eleven, eighteen and the eighties take "an")."""
+    return f"{'an' if n in (8, 11, 18) or 80 <= n <= 89 else 'a'} {ordinal(n)}"
 
 
 def slots_text(levels) -> str:
@@ -1503,7 +1514,8 @@ class GameData:
 
     def creature_name(self, index: int) -> str:
         rec = self.creature(index)
-        name = rec[CREATURE_NAME:CREATURE_NAME + 16].split(b"\0", 1)[0].decode("cp437", "replace")
+        # (stripped: a name the game makes up can end with a space, "MadDog McClure 's turn")
+        name = rec[CREATURE_NAME:CREATURE_NAME + 16].split(b"\0", 1)[0].decode("cp437", "replace").strip()
         return name or f"creature {index}"
 
     def party_signature(self) -> bytes:
@@ -1594,9 +1606,10 @@ class GameData:
     def money(self) -> int:
         return struct.unpack("<I", self.guest.read((self.load_seg + MONEY_SEG) * 16 + MONEY, 4))[0]
 
-    def add_money(self, amount: int) -> None:
-        self.guest.write((self.load_seg + MONEY_SEG) * 16 + MONEY,
-                         struct.pack("<I", max(0, self.money() + amount) & 0xFFFFFFFF))
+    def add_money(self, amount: int, write: Optional[Callable[[int, bytes], None]] = None) -> None:
+        """AMOUNT more (or less) in the purse, by WRITE (one that can take it back) or straight into the game."""
+        (write or self.guest.write)((self.load_seg + MONEY_SEG) * 16 + MONEY,
+                                    struct.pack("<I", max(0, self.money() + amount) & 0xFFFFFFFF))
 
     def flags_ready(self) -> bool:
         """The flags have a place in memory now (flag, set_flag)."""
@@ -1666,7 +1679,31 @@ class GameData:
 
     def combatant_name(self, combatant: int) -> str:
         index = self.combatant_creature(combatant)
-        return self.creature_name(index) if index is not None else "?"
+        return self.creature_name(index) if index is not None else self.thing_name(combatant) or "?"
+
+    def target_name(self, combatant: int) -> str:
+        """combatant_name for what a blow is struck at: SCENERY for a thing on the map with no name of its own (the
+        arena's bone fence, a door), which the game strikes when it stands before the enemy."""
+        from . import locks
+        name = self.combatant_name(combatant)
+        if name != "?" or not 0 <= combatant < THINGS:
+            return name
+        kind = self.guest.read((self.load_seg + COMBATANTS_SEG) * 16 + COMBATANTS_OFF + combatant * 3, 1)
+        obj = self.guest.read(self.ds * 16 + locks.THING_OBJECT + combatant * locks.THING_SIZE, 2)
+        return SCENERY if kind in (b"\0", b"\1") and any(obj) else name
+
+    def thing_name(self, thing: int) -> str:
+        """The name of an item among the things on the map (the Bowyer's archery target, shot at as a foe is); "" for none."""
+        from .itemgate import ITEM_RECORDS
+        if not 0 <= thing < THINGS:
+            return ""
+        kind, index = struct.unpack("<Bh", self.guest.read(
+            (self.load_seg + COMBATANTS_SEG) * 16 + COMBATANTS_OFF + thing * 3, 3))
+        if kind != 1 or not 0 <= index < ITEM_RECORDS:
+            return ""
+        name, = struct.unpack("<H", self.guest.read(far_pointer(self.guest, self.ds, ITEMS_PTR) + index * ITEM_SIZE + ITEM_NAME, 2))
+        text = self.item_name(name)
+        return "" if text == f"item {name}" else text
 
     def difficulty(self) -> int:
         return self._word(DIFFICULTY)
@@ -1759,6 +1796,11 @@ class GameData:
         text = self.guest.read(self.ds * 16 + REPLY_TEXTS + n * REPLY_SIZE, REPLY_SIZE)
         return n, text.split(b"\0", 1)[0].decode("cp437", "replace").strip()
 
+    def replies_sum(self) -> int:
+        """The numbers of every reply picked so far, from 1, added up in a byte (REPLY_SUM; without the patch it never
+        moves). Unlike reply_chosen it stays, so an answer is known however short its flash."""
+        return self.guest.read(self.ds * 16 + REPLY_SUM, 1)[0]
+
     def in_combat(self) -> bool:
         """The party is in a fight: the game's IN_COMBAT flag, and its own test for a fight
         (fight_on). IN_COMBAT alone stays up while the party walks spread out with no one to fight,
@@ -1838,22 +1880,19 @@ class GameData:
             return 0
         return struct.unpack_from("b", rec, 0x19)[0] if len(rec) > 0x19 else 0
 
-    def sl_power_effect(self, spell: int) -> Optional[int]:
-        """power_effect in Shattered Lands' numbers (POWER_EFFECT_NAMES' keys): its own here."""
-        return self.power_effect(spell)
-
     def _power_name(self, spell: int) -> str:
         """A monster's power, named by what its record does: the effect it puts on ("Paralysing
-        attack"), else its damage's kind ("Fire attack (6d6 fire)"), else its number."""
+        attack"), else its damage's kind ("Fire attack (6d6)"); "special attack" for one that says neither."""
         dice = self._power_dice(spell)
         harms = " " in dice.strip(" ()")  # (dice with a damage kind: else they may be its time)
-        effect = self.sl_power_effect(spell)
+        effect = self.power_effect(spell)
         if effect in POWER_EFFECT_NAMES:
             return POWER_EFFECT_NAMES[effect] + (dice if harms else "")
         if harms:
-            kind = dice.strip(" ()").split(" ", 1)[1].split(",")[0]
-            return f"{POWER_KIND_NAMES.get(kind, kind).capitalize()} attack{dice}"
-        return f"special attack {spell}{dice}"
+            rolled, kinds = dice.strip(" ()").split(" ", 1)
+            kind = kinds.split(",")[0]
+            return f"{POWER_KIND_NAMES.get(kind, kind).capitalize()} attack" + (dice if "," in kinds else f" ({rolled})")
+        return f"special attack{dice}"
 
     def power_score_parts(self, combatant: int, power: int) -> Optional[Tuple[str, int, int]]:
         """A psionic power's check score parts for COMBATANT (as the game's 5D59Dh adds them): the
@@ -1948,14 +1987,16 @@ class GameData:
 
     def spell_duration(self, spell: int, level: int, roll: int) -> Optional[Tuple[int, str]]:
         """(game seconds, how) for a spell cast at `level` whose duration dice came up `roll`:
-        ((level + adjust) * per_level // per_levels + dice) * unit. 60 seconds are a round."""
+        ((level + adjust) * per_level // per_levels + dice) * unit. 60 seconds are a round, and a unit
+        of more is said (a turn: "2 + 1 from the dice, times 10 rounds")."""
         rec = self.spell_record(spell)
         if len(rec) < SPELL_SIZE:
             return None
         unit, = struct.unpack_from("<h", rec, 7)
         if unit <= 0:
             return None  # not timed: charges (see spell_charges), or -9999: permanent
-        return self._spell_amount(rec, spell, level, roll, unit)
+        units, how = self._spell_amount(rec, spell, level, roll, unit)
+        return units, how + (f", times {unit // 60} rounds" if unit > 60 and unit % 60 == 0 else "")
 
     def spell_charges(self, spell: int, level: int, roll: int) -> Optional[Tuple[int, str]]:
         """(charges, how) for an effect that lasts a number of uses rather than a time: the

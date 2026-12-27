@@ -263,7 +263,7 @@ the actual placements in pixels.
 | 24 | Warehouse | Arrive (88,73), leave (87,76,3,1). Follow the gallery from (71,51) to the east passage (88,54). |
 | 24 | Slave hold | Approach (81,69), door (81,68), inside (81,66), trough (77,66). |
 | 24 | Pens | Steps (93,62,7,3), alarm (92,61,9,1). Glyph door (96,67), approach (96,65). Clear (96,66). Inside (96,70). The young who talks (95,71), the other eleven around on rows 68 to 74. |
-| 16 | West shallows | Winding pale silt that a party can walk: rows 55 to 59, with bays up to row 52 and down to row 62. Close (0,52,17,11). Arrive (6,57), return across (1,55,1,5). Blackwash (7,61,7,4), stand at (12,59). Landing (23,57). |
+| 16 | West shallows | Winding pale silt that a party can walk: rows 55 to 59, with bays up to row 52 and down to row 62. Close (0,52,17,11). Arrive (6,57), return across (1,55,1,5). Blackwash (7,61,7,4), stand at (12,59): smooth silt until a ranger or druid spots it or the party falls in, then the picture `blackwash` (group Sinkhole) is shown for good. Landing (23,57). |
 | 16 | Huts | (35,31), (49,32), (90,55), (74,60), (35,60), (44,61), (56,63), (83,64), (63,66), (60,74). Gathering places (60,52) and (69,55). |
 | 16 | Chief | Seat (64,40), Dirssa (64,41), who carries Pehtucl's Ring of Protection +1 in his true shape. Horn totems (60,40), (67,40), (63,37), (65,37). |
 | 16 | Shaman | Hut (83,43), shaman (83,45), fire (82,47), approach (82,48). |

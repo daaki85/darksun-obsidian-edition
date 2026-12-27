@@ -1,44 +1,37 @@
 # Creatures
 
-*Part of Obsidian Edition's documentation. **Spoilers:** this page names every creature in both games, those met late
-in the story too. The mod [needs both games](README.md#requirements).*
+**Spoilers:** this page names every creature in both games, even those met late in the story.
 
-Every creature [Shattered Lands](#shattered-lands) and [Wake of the Ravager](#wake-of-the-ravager) define,
-each game's in its own tables, with its figure as the game draws it standing, its size, what it carries, and whether
-[cahulaks](PLAYER-GUIDE.md#cahulaks) can tangle it (a hit that does damage tangles a man-sized or smaller
-creature that fails a save against petrification, and it loses its next turn). The people the party meets
-in towns are here too: any of them can be fought. The mod's own people (Shattered Lands' slave pens' and
-arena's, and the champions) are on [their own page](PEOPLE.md). Those the mod adds in its two new parts of Shattered
-Lands have tables of their own: [the Grey Isles](#the-grey-isles) and [the City of Draj](#the-city-of-draj).
+The tables list everybody you can fight in [Shattered Lands](#shattered-lands) and
+[Wake of the Ravager](#wake-of-the-ravager), the people in towns too. Each row shows the figure as it stands, its size,
+what it carries and whether [cahulaks](PLAYER-GUIDE.md#cahulaks) can tangle it. The mod's new areas have tables of
+their own: [the Grey Isles](#the-grey-isles) and [the City of Draj](#the-city-of-draj). The people the mod adds to the
+slave pens and the arena are on [the page on people](PEOPLE.md).
 
-**Size** is AD&D's: T tiny, S small, M man-sized, L large, H huge, G gargantuan. Neither game keeps
-one, so the mod gives people theirs by race (a half-giant large, a halfling small) and the rest by name,
-from AD&D's and Dark Sun's monster books. A few differ from their book by the mod's own choice (the Xorn and
-the Psurlon, man-sized there, are large; so are both mastyrials, smaller there, as the game draws them
-taller than a half-giant). A **?** marks the mod's estimate, for the games' own creatures
-no book describes. [Creature size](PLAYER-GUIDE.md#size) matters in a fight: a large creature (or
-bigger) takes AD&D's large weapon dice, and Hold Person and Charm Person don't hold or charm it (nor, in
-Shattered Lands, does Charm Person or Mammal cast on a person). Check the Size column before you try
-Hold Person on a big foe.
+**Size** is T for tiny, S for small, M for man-sized, L for large, H for huge or G for gargantuan. It matters in a
+fight. A creature of size L or more takes [the damage weapons do to large foes](PLAYER-GUIDE.md#size), and Hold Person
+and Charm Person do nothing to it. In Shattered Lands, Charm Person or Mammal doesn't charm large people either. The
+sizes come from AD&D's and Dark Sun's monster books, but the Xorn, the Psurlon and both mastyrials are large here to
+fit their figures. A **?** marks the mod's own guess, for a creature that no book describes.
 
-**Carries** is what each has in a new game with the mod's switches as they come, the mod's own items among them.
-A merchant's list is what they sell. Where several people share a name (the Guards, the Templars), the list
-starts with what all of them carry. After **some** comes what only one or a few of them do. A number after × is how many,
-arrows counted one by one. Two things the list leaves out: [a scroll a defiler may have](FEATURES.md#defilers-scrolls) in a fight, and
-the [torches and lanterns](ITEMS.md#carried-lights) some carry at night. The magic items are explained in
-[Shattered Lands' items](ITEMS.md) and [the sequel's](ITEMS-RAVAGER.md).
+**Cahulaks** tangle a creature with a hit that does damage, unless it saves against petrification. It then loses its
+next turn. They can't tangle a half-giant, anything of size L or more, anyone Enlarged, or anything that a rope can't
+hold.
+
+**Carries** is what each has in a new game with the mod's standard options. A merchant's list is what they sell. Where
+several people share a name, such as the Guards, the list starts with what all of them carry. After **some** comes
+what only one or a few of them have. A number after × is how many, and arrows are counted one by one. The list leaves
+out [a scroll that a defiler may have](FEATURES.md#defilers-scrolls) in a fight, and the
+[torches and lanterns](ITEMS.md#carried-lights) that some people carry at night. The magic items are explained in
+[Shattered Lands' items](ITEMS.md) and [Wake of the Ravager's items](ITEMS-RAVAGER.md).
 
 ## Shattered Lands
 
-**Alhena** visits the Elven Caravan after the victory. She uses Katura's figure.
-Three **Tribesmen** join Ssovan in the salt flats after his vision, using the game's own
-Tribesman figure.
+The names are the game's own, and it cuts the long ones short: a "Lsr Fire Elem" is a lesser fire elemental. Where one
+name belongs to several kinds of creature, the brackets tell you where each is met.
 
-Who is too big for the cahulaks is the mod's call: half-giants and anything large or bigger can't be
-tangled (nor anyone Enlarged, while the spell lasts), nor anything with nothing a rope could hold, nor
-two the mod keeps from being tangled by name (the Sand Howler and the Strine). Names are the game's own,
-cut short as the game has them ("Lsr Fire Elem"). A name the game gives more than one kind of creature
-says, in brackets, where each is met.
+**Alhena** isn't in the tables. She visits the Elven Caravan after the victory, and she has Katura's figure. After his
+vision, three **Tribesmen** join Ssovan in the salt flats.
 
 ### People in Shattered Lands
 
@@ -114,7 +107,7 @@ says, in brackets, where each is met.
 | ![](docs/creatures/mow-human.png) | Mow | human | M | yes | Club |
 | ![](docs/creatures/nnamdi-human.png) | Nnamdi | human | M | yes | nothing |
 | ![](docs/creatures/notaku-human.png) | Notaku | human | M | yes | Quarterstaff, Obsidian Dagger, Leather Armor (chest, arms, legs), Ring, Orange, Lemon |
-| ![](docs/creatures/old-one-eye-human.png) | Old One Eye | human | M | yes | nothing |
+| ![](docs/creatures/old-one-eye-human.png) | Old One-Eye | human | M | yes | nothing |
 | ![](docs/creatures/prisoner-human.png) | Prisoner | human | M | yes | nothing |
 | ![](docs/creatures/psionicist-human.png) | Psionicist | human | M | yes | Stone Dagger |
 | ![](docs/creatures/ranger-human.png) | Ranger | human | M | yes | Bone Long Sword, Arrows ×24, Bow, Leather Armor (chest, arms, legs) |
@@ -197,6 +190,7 @@ says, in brackets, where each is met.
 | ![](docs/creatures/lsr-earth-elem-monster.png) | Lsr Earth Elem | M ? | no: nothing to tangle | nothing |
 | ![](docs/creatures/lsr-fire-elem-monster.png) | Lsr Fire Elem | M ? | no: nothing to tangle | nothing |
 | ![](docs/creatures/magera-monster.png) | Magera | L | no: too big | some: Drakejaw +1, Trikal +2 |
+| ![](docs/creatures/magera-guard-monster.png) | Magera Guard | L | no: too big | nothing |
 | ![](docs/creatures/mastyrial-monster.png) | Mastyrial | L | no: too big | nothing |
 | ![](docs/creatures/mountain-stalker-monster.png) | Mountain Stalker | L ? | no: too big | nothing |
 | ![](docs/creatures/otyugh-monster.png) | Otyugh | L | no: too big | nothing |
@@ -232,7 +226,6 @@ says, in brackets, where each is met.
 | ![](docs/creatures/tyrian-slime-monster.png) | Tyrian Slime | M | no: nothing to tangle | nothing |
 | ![](docs/creatures/undermt-folk-monster.png) | Undermt Folk | S ? | yes | Grapes; some also: Deepbiter +1 |
 | ![](docs/creatures/vrock-monster.png) | Vrock | L | no: too big | nothing |
-| ![](docs/creatures/wagon-guard-monster.png) | Wagon Guard | L | no: too big | nothing |
 | ![](docs/creatures/water-elemental-monster.png) | Water Elemental | L | no: nothing to tangle | nothing |
 | ![](docs/creatures/worker-monster.png) | Worker (a magera, in the Wyrm Belly) | L | no: too big | nothing |
 | ![](docs/creatures/wyvern-monster.png) | Wyvern | L ? | no: too big | nothing |
@@ -241,11 +234,11 @@ says, in brackets, where each is met.
 
 ## The Grey Isles
 
-The people and creatures the mod adds on [the Grey Isles](PEOPLE.md#on-the-grey-isles) and on
+These are the people and creatures that the mod adds on [the Grey Isles](PEOPLE.md#on-the-grey-isles) and on
 [the road there](PEOPLE.md#the-grey-isles-road). **Carries** is the most a person has at any point of the story, and
-**gives** is what they can hand the party. Some of the people here are doppelgangers in another's shape. In that
-shape they carry nothing: what they drop is in the Doppelganger's row or the Ruler's. These foes' levels, hit points
-and attacks are in the [Isles' creature ledger](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-stats/README.md).
+**gives** is what they can hand you. Some of them are doppelgangers in somebody else's shape. In that shape they carry
+nothing: what they drop is in the row of the Doppelganger or the Ruler. Their levels, hit points and attacks are in
+the [Isles' creature ledger](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-stats/README.md).
 
 ### People of the Grey Isles
 
@@ -307,8 +300,8 @@ and attacks are in the [Isles' creature ledger](https://github.com/daaki85/darks
 
 ## The City of Draj
 
-The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), after the last battle. **Carries** and
-**gives** are as for the Grey Isles.
+These are the people and creatures that the mod adds in [Draj](PEOPLE.md#the-city-of-draj) after the last battle.
+**Carries** and **gives** mean the same as for the Grey Isles.
 
 ### People of the City of Draj
 
@@ -377,41 +370,32 @@ The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), aft
 
 ## Wake of the Ravager
 
-**Danya**, Gilad's wife, comes back from hunting on a later visit to the island. Look for
-her near the crops after Gilad mentions her. She uses Helmine's figure. **El's spirit** in
-the Yuan-ti Tunnels uses the Shadow figure and speaks with El's recorded voice.
+These are the creatures that [Wake of the Ravager](RAVAGER.md) puts on its maps. The game's own four heroes, Terrannus,
+Thy'rokh, Gerakis and Ar'Anda, aren't among them. A name in two rows is two kinds of creature. A name that is in both
+games is a different creature in each. The game cuts long names short here too: a "Grt Air Elem" is a greater air
+elemental.
 
-**Surrakina's hires** keep their Wake figures when they flee El's Temple.
-Fleeing Humans 231 and 232 use warriors 458 and 459 (figures 2419 and 2462,
-portraits 99 and 97). Fleeing Dwarf 233 uses warrior 460 (figure 2422,
-portrait 86). All three leave without loot or an XP award.
+**Size** and the cahulaks work as in Shattered Lands. A size with a **?** is the mod's own guess.
 
-**Feyrs** come out in Tyr's streets at night, one to four together
-([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)). They are the mod's: small (S), with the Great
-Feyr's figure made smaller, so the cahulaks can tangle them.
+**Drawn** tells you whose figure you see. *Redrawn* ones have
+[Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel). *The game's* are as the original has them.
+*The game's (kept)* are originals that already fitted the style.
 
-Every creature [the sequel](RAVAGER.md) defines (its OBJEX.GFF), each with its figure as the mod draws it
-standing and facing you (the pose its animation script stands in, in Tyr's colours): the **Drawn** column
-says *redrawn* for the ones [redrawn in Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel) (the
-Loader puts them in each start), *the game's (kept)* for the few the redrawing looked at and kept as they
-are, and *the game's* for the rest. The sequel's own party (Terrannus, Thy'rokh, Gerakis, Ar'Anda) is left
-out, and so are the leftovers it defines but never places (no object record, on no map: Jhathar, Jumper, a
-halfling Prisoner). A name in two rows is two kinds of creature, each with its own figure, and a
-name met in both games is a different creature in each (its own figure and numbers), so it is in each
-game's tables. Names are the sequel's own, cut short as it has them ("Grt Air Elem").
+Some of them turn up late, or only for a while:
 
-**Size** goes by the sequel's own table, as Shattered Lands' does: people by race, the monsters the mod has
-looked up by name. A name the table doesn't have is taken as man-sized and marked **?**. The cahulaks in the
-sequel spare what Shattered Lands' do: a half-giant or anything large or bigger (nor anyone Enlarged), anything
-with nothing a rope could hold (a shadow, a dust devil, an elemental, Mordenkainen's Sword), and the creatures
-kept from being tangled by name.
+- **Danya**, Gilad's wife, comes back from hunting on a later visit to the island. Look for her near the crops after
+  Gilad has mentioned her.
+- **El's spirit** is in the Yuan-ti Tunnels. He looks like the Shadow and speaks with El's recorded voice.
+- **Surrakina's hires**, two humans and a dwarf, flee from El's Temple. They leave no loot and give no XP.
+- **Feyrs** come out in Tyr's streets [at night](PLAYING-WITH-THE-MOD.md#day-and-night), one to four together. The mod
+  made them from the Great Feyr, but small, so cahulaks can tangle them.
 
 ### People in Wake of the Ravager
 
 | Figure | Creature | Race | Size | Cahulaks can tangle it | Drawn | Carries |
 |---|---|---|---|---|---|---|
 | ![](docs/creatures/ravager/acar-human.png) | Acar | human | M | yes | redrawn | Metal Long Sword, Chain Armor (chest), Robes, Coins |
-| ![](docs/creatures/ravager/armorer-human.png) | Armorer | human | M | yes | redrawn | Leather Shield, Ring Armor (legs ×2), Leather Helm, Bone Helm, Cloak; some also: Leather Armor (chest ×2, arms ×2, legs ×2), Ring Armor (chest ×2, arms ×2), Bracers of Defense (AC 8), Brigandine Armor (chest ×2, arms ×2, legs ×2), Scale Armor (chest ×2, arms ×2), Vest, Boots |
+| ![](docs/creatures/ravager/armorer-human.png) | Armorer | human | M | yes | redrawn | Leather Shield, Leather Helm, Bone Helm, Cloak; some also: Leather Armor (chest ×2, arms ×2, legs ×2), Ring Armor (chest ×2, arms ×2, legs ×2), Bracers of Defense (AC 8), Brigandine Armor (chest ×2, arms ×2, legs ×2), Scale Armor (chest ×2, arms ×2, legs ×2), Vest, Boots |
 | ![](docs/creatures/ravager/arslan-dwarf.png) | Arslan | dwarf | M | yes | redrawn | Obsidian Great Axe, Ring Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/ash-halfling.png) | Ash | halfling | S | yes | redrawn | Obsidian Long Sword, Leather Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/axestopper-halfling.png) | Axestopper | halfling | S | yes | redrawn | Obsidian Great Axe, Ring Armor (chest, arms, legs) |
@@ -433,9 +417,9 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/dmitri-halfling.png) | Dmitri | halfling | S | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/dodger-halfling.png) | Dodger | halfling | S | yes | redrawn | Metal Long Sword, Ring Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/donno-halfling.png) | Donno | halfling | S | yes | redrawn | Obsidian Long Sword +2, Ring Armor (chest, arms, legs) |
-| ![](docs/creatures/ravager/draxan-human.png) | Draxan | human | M | yes | redrawn | some: Obsidian Long Sword, Metal Great Axe +1, Bone Mace ×2, Metal Long Sword, Bow, Arrows ×24, Obsidian Short Sword, Metal Axe, Obsidian Short Sword +2, Bone Cahulaks, Obsidian Cahulaks, Bone Cahulaks +1, Metal Long Sword +1, Bone Mace +2, Sling +2, Bone Polearm +2, Obsidian Long Sword +2, Trikal, Obsidian Great Axe, Bone Great Axe +2, Two-handed Sword, Ring Armor (chest, arms, legs), Bone Helm, Scale Armor (chest, arms), Chain Armor (chest, arms, legs), Leather Shield +1, Warden's Plate +1 (chest), Leather Armor (chest, arms, legs), Brigandine Armor (arms), Ring, Coins |
+| ![](docs/creatures/ravager/draxan-human.png) | Draxan | human | M | yes | redrawn | some: Obsidian Long Sword, Metal Great Axe +1, Bone Mace ×2, Metal Long Sword, Bow, Arrows ×24, Obsidian Short Sword, Metal Axe, Obsidian Short Sword +2, Bone Cahulaks, Obsidian Cahulaks, Bone Cahulaks +1, Metal Long Sword +1, Bone Mace +2, Sling +2, Bone Polearm +2, Obsidian Long Sword +2, Trikal, Obsidian Great Axe, Bone Great Axe +2, Two-handed Sword, Ring Armor (chest, arms, legs), Bone Helm, Scale Armor (chest, arms, legs), Chain Armor (chest, arms, legs), Leather Shield +1, Warden's Plate +1 (chest), Leather Armor (chest, arms, legs), Brigandine Armor (arms), Ring, Coins |
 | ![](docs/creatures/ravager/draxan-half-giant.png) | Draxan | half-giant | L | no: too big (a half-giant) | redrawn | Lotulis +2, Bow, Arrows +1 ×12, Ring Armor (chest, arms, legs) |
-| ![](docs/creatures/ravager/draxan-mul.png) | Draxan | mul | M | yes | redrawn | some: Lotulis, Bow, Arrows ×24, Metal Long Sword, Bone Polearm, Metal Polearm +1, Metal Axe +1, Metal Long Sword +1, Obsidian Long Sword +2, Arrows +2 ×6, Double Spear +1, Brigandine Armor (chest, arms, legs), Ring Armor (chest, arms, legs), Scale Armor (chest, arms) |
+| ![](docs/creatures/ravager/draxan-mul.png) | Draxan | mul | M | yes | redrawn | some: Lotulis, Bow, Arrows ×24, Metal Long Sword, Bone Polearm, Metal Polearm +1, Metal Axe +1, Metal Long Sword +1, Obsidian Long Sword +2, Arrows +2 ×6, Double Spear +1, Brigandine Armor (chest, arms, legs), Ring Armor (chest, arms, legs), Scale Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/dream-human.png) | Dream | human | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/drisha-elf.png) | Drisha | elf | M | yes | redrawn | Crystal Rod ×2 |
 | ![](docs/creatures/ravager/el-human.png) | El | human | M | yes | redrawn | El's Drinker +2, Chain Armor (chest, arms, legs) |
@@ -456,7 +440,7 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/halla-halfling.png) | Halla | halfling | S | yes | redrawn | Obsidian Long Sword, Leather Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/irma-halfling.png) | Irma | halfling | S | yes | redrawn | Obsidian Long Sword, Leather Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/jumah-human.png) | Jumah | human | M | yes | redrawn | Metal Long Sword, Chain Armor (chest, arms, legs) |
-| ![](docs/creatures/ravager/kalaobuta-human.png) | Kalaobuta | human | M | yes | redrawn | Toothed Club +2, Scale Armor (chest, arms), Ring Armor (legs), Fruit (Remove Fear), Coins, Spellbook (Pebble to Boulder), Bracelet (Life Drain), Spellbook (Spook) |
+| ![](docs/creatures/ravager/kalaobuta-human.png) | Kalaobuta | human | M | yes | redrawn | Toothed Club +2, Scale Armor (chest, arms, legs), Fruit (Remove Fear), Coins, Spellbook (Pebble to Boulder), Bracelet (Life Drain), Spellbook (Spook) |
 | ![](docs/creatures/ravager/kitchen-slave-human.png) | Kitchen slave | human | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/kovar-human.png) | Kovar | human | M | yes | redrawn | Robes |
 | ![](docs/creatures/ravager/kranix-human.png) | Kranix | human | M | yes | redrawn | nothing |
@@ -493,11 +477,11 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/sureshot-halfling.png) | Sureshot | halfling | S | yes | redrawn | Metal Long Sword, Bow ×2, Arrows +3 ×4, Arrows ×72, Arrows +2 ×18, Bow of Accuracy +3, Staff Sling +2, Darts +1 ×10, Arrows of Binding |
 | ![](docs/creatures/ravager/surrakina-human.png) | Surrakina | human | M | yes | redrawn | Obsidian Long Sword +2, Chain Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/switchman-mul.png) | Switchman | mul | M | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/templar-human.png) | Templar | human | M | yes | redrawn | some: Bone Mace +1, Metal Mace, Metal Dagger, Bow, Arrows +1 ×12, Bone Mace, Obsidian Long Sword, Staff Sling, Sling, Metal Long Sword, Arrows ×24, Obsidian Mace, Club, Ring Armor (chest, arms, legs), Brigandine Armor (chest, arms, legs), Scale Armor (chest, arms), Wooden Shield, Coins, Gem |
+| ![](docs/creatures/ravager/templar-human.png) | Templar | human | M | yes | redrawn | some: Bone Mace +1, Metal Mace, Metal Dagger, Bow, Arrows +1 ×12, Bone Mace, Obsidian Long Sword, Staff Sling, Sling, Metal Long Sword, Arrows ×24, Obsidian Mace, Club, Ring Armor (chest, arms, legs), Brigandine Armor (chest, arms, legs), Scale Armor (chest, arms, legs), Wooden Shield, Coins, Gem |
 | ![](docs/creatures/ravager/thesisa-human.png) | Thesisa | human | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/thief-human.png) | Thief | human | M | yes | redrawn | Obsidian Long Sword, Obsidian Dagger, Leather Armor (chest, arms, legs), Coins |
 | ![](docs/creatures/ravager/thug-human.png) | Thug | human | M | yes | redrawn | Club ×2, Leather Armor (chest, arms, legs), Coins |
-| ![](docs/creatures/ravager/tyrian-soldier-mul.png) | Tyrian Soldier | mul | M | yes | redrawn | Metal Axe; some also: another Metal Axe, Scale Armor (chest, arms), Ring Armor (legs), Brigandine Armor (chest, arms, legs) |
+| ![](docs/creatures/ravager/tyrian-soldier-mul.png) | Tyrian Soldier | mul | M | yes | redrawn | Metal Axe; some also: another Metal Axe, Scale Armor (chest, arms, legs), Brigandine Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/ulbin-halfling.png) | Ulbin | halfling | S | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/va-guard-human.png) | VA Guard | human | M | yes | redrawn | Bow, Arrows +1 ×12, Metal Long Sword +1, Ring Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/va-member-human.png) | VA Member | human | M | yes | redrawn | Quarterstaff, Bracers of Defense (AC 9) |
@@ -546,14 +530,13 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/gilad-monster.png) | Gilad | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/gr-fire-elem-elemental.png) | Gr. Fire Elem | H ? | no: nothing to tangle | redrawn | nothing |
 | ![](docs/creatures/ravager/great-feyr-monster.png) | Great Feyr | L ? | no: too big | redrawn | nothing |
-| ![](docs/creatures/ravager/greater-feyr-monster.png) | Greater Feyr | L ? | no: too big | redrawn | nothing |
 | ![](docs/creatures/ravager/grt-air-elem-elemental.png) | Grt Air Elem | H ? | no: nothing to tangle | redrawn | nothing |
 | ![](docs/creatures/ravager/grt-earth-elem-elemental.png) | Grt Earth Elem | H ? | no: nothing to tangle | redrawn | nothing |
 | ![](docs/creatures/ravager/grt-fire-elem-elemental.png) | Grt Fire Elem | H ? | no: nothing to tangle | redrawn | nothing |
 | ![](docs/creatures/ravager/grtr-water-elem-elemental.png) | Grtr Water Elem | H ? | no: nothing to tangle | redrawn | nothing |
 | ![](docs/creatures/ravager/guard-monster.png) | Guard | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/guard-monster-54.png) | Guard | M ? | yes | redrawn | some: Metal Long Sword +1, Bracers of Defense (AC 9) |
-| ![](docs/creatures/ravager/helmine-monster.png) | Helmine | M ? | yes | redrawn | Net +1 ×2, Leather Helm +1, Stalkercloak |
+| ![](docs/creatures/ravager/helmine-monster.png) | Helmine | M ? | yes | redrawn | Net +1 ×2, Leather Helm +1, Stalker Cloak |
 | ![](docs/creatures/ravager/int-devourer-monster.png) | Int. Devourer | T | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/int-devourer-monster-444.png) | Int.Devourer | T | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/jakath-monster.png) | Jakath | M ? | yes | redrawn | nothing |
