@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The night counts for claws, bites and fists** (both games, branch `claude/night-natural-attacks`, reported by Daaki)
+
+- **Fixed**: an attack with no weapon went past the night's rules. A thri-kreen's claws and bite had no moonlight (-1) or starlight (-3)
+  penalty, though the chance over the foe counted it; undead that fight with their own claws had no +1 at night; and magical darkness
+  changed nothing for either. They follow the rules every other attack does now.
+- **Dev**: `NIGHT_NATURAL` in both helpers, DSCLOG +16 bytes; Dark Sun Recompiled needs new entry lists for both.
+
 **Weapon specs follow the kit on the wide creation screen** (both games on Dark Sun Recompiled, branch
 `claude/spellarcher-weapon-choices`, reported by Daaki)
 - **Fixed**: the creation screen's WEAPONS button looked at a character that had no kit yet. A Spellarcher could pick any

@@ -181,6 +181,45 @@ class CahulaksTests(tg.SiteTests):
                        dict(attacker=7), dict(extra=0)):
             self.assertEqual(swing(**change), 12, change)
 
+    def test_night_natural(self):
+        """CAH_SWING's NIGHT_NATURAL: an attack with no weapon (the item [BP+12h] below 0: a thri-kreen's claws, a
+        monster's own attacks, fists) has the night's to hit (daynight.night_to_hit) and magical darkness's
+        (dark_to_hit) in [BP+0Ah], once a call: at its first swing ([BP-14h] = [BP-0Ah]). A weapon's has none here
+        (PROBE_ATTACKS gives it)."""
+        from dsloader import daynight, worldlights
+        from test_nighttint import tail_labels
+        tail, = struct.unpack("<H", self.mu.mem_read(self.hdr + 1834, 2))
+        profile = lambda thing, value: self.mu.mem_write(
+            tail * 16 + tail_labels(None)["world_profiles"] + 2 * thing, bytes((value,)))
+        dark = daynight.DN_NIGHT | daynight.DN_DARK
+
+        def swing(race, bits, item=-1, index=0, lit=0, mine=0):
+            self.target(thing=21, creature=5, race=race)  # (the attacker's sheet, 5)
+            self.target()  # (thing 20)
+            self.mu.mem_write(self.hdr + 350, bytes((bits,)))
+            profile(20, lit)
+            profile(21, mine)
+            self.frame(mA=0, m14=index, m8=4, p10=5, p12=item, p14=81, p16=1, p18=21, pA=15)
+            self.assertEqual(self.where("cahulaks_swing", ()), "end")
+            return struct.unpack("<h", self.mu.mem_read(SS * 16 + BP + 0x0A, 2))[0]
+        try:
+            for bits in (0, daynight.DN_NIGHT, dark, dark | daynight.DN_STARLIGHT):
+                for race in range(1, 10):
+                    with self.subTest(bits=bits, race=race):
+                        night = daynight.night_to_hit(bytes(game.SHEET_RACE) + bytes((race,)), bits)
+                        self.assertEqual(swing(race, bits), 15 - (night[1] if night else 0))
+            star = dark | daynight.DN_STARLIGHT
+            self.assertEqual(swing(8, star), 18)
+            self.assertEqual(swing(8, star, index=1), 15)  # (a later swing: the first's is still in)
+            self.assertEqual(swing(8, star, item=3), 15)
+            self.assertEqual(swing(8, star, lit=worldlights.LIT), 15)
+            self.assertEqual(swing(8, star, mine=worldlights.IN_DARK), 15 + daynight.DARK_BLIND)
+            self.assertEqual(swing(8, 0, lit=worldlights.IN_DARK), 15 - daynight.DARK_BLIND)
+        finally:
+            self.mu.mem_write(self.hdr + 350, bytes(1))
+            profile(20, 0)
+            profile(21, 0)
+
     def target(self, thing=20, creature=9, hp=10, race=1, pp=12):
         self.combatant(thing, creature)
         self.mu.mem_write(GAME_DS * 16 + 0x494A, struct.pack("<H", thing))

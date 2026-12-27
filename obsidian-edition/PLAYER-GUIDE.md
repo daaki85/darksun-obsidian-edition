@@ -199,7 +199,7 @@ To-hit changes with:
   target stand in a light (a party member's torch, lantern or coin, a burning brazier, fire or candle,
   or a light it carries itself)? A lamp the game has put out gives none. If either answer is yes, the
   dark doesn't count. If both are no:
-  - by moonlight (18:00 to midnight and 03:00 to 06:00), every attack, melee or shot, is **1 worse**;
+  - by moonlight (18:00 to midnight and 03:00 to 06:00), every attack, melee or shot, claws and bites too, is **1 worse**;
   - by starlight (midnight to 03:00, Athas's moons down), every attack is **3 worse**, and the
     attacker **can't shoot or throw at all**. Clicking the target does nothing, and no chance to hit
     is shown for the shot. A creature beside it, it can still strike (at −3); a polearm's reach
