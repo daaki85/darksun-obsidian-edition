@@ -41,6 +41,7 @@ with that icon (its map record's +0Fh), so each of these lies on the ground as i
 """
 
 import os
+import re
 import struct
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
@@ -79,29 +80,23 @@ def decode(chunk: bytes) -> Rows:
     return [list(r) for r in decode_frame(chunk)[2]]
 
 
+_ALIKE = re.compile(rb"(.)\1{2,127}", re.DOTALL)
+
+
 def _pack(pixels) -> bytes:
     """A run's pixels as the game packs them: a byte n (pixels n >> 1 plus one), then for n odd one
     pixel repeated, for n even that many pixels as they are; up to 128 a piece. A repeat for three
     alike or more (the game's own pictures are packed so: a window's marble and flat faces half
     their size or less, the game's memory for them the less)."""
-    out, i, literal = bytearray(), 0, []
-
-    def flush():
-        for k in range(0, len(literal), 128):
-            piece = literal[k:k + 128]
-            out.extend(bytes([(len(piece) - 1) << 1]) + bytes(piece))
-        literal.clear()
-    while i < len(pixels):
-        j = i
-        while j < len(pixels) and pixels[j] == pixels[i] and j - i < 128:
-            j += 1
-        if j - i >= 3:
-            flush()
-            out.extend(bytes([((j - i - 1) << 1) | 1, pixels[i]]))
-        else:
-            literal.extend(pixels[i:j])
-        i = j
-    flush()
+    data, out, done = bytes(pixels), bytearray(), 0
+    for start, end in [run.span() for run in _ALIKE.finditer(data)] + [(len(data), 0)]:
+        for k in range(done, start, 128):
+            piece = data[k:min(k + 128, start)]
+            out.append((len(piece) - 1) << 1)
+            out += piece
+        if end:
+            out += bytes([((end - start - 1) << 1) | 1, data[start]])
+        done = end
     return bytes(out)
 
 
@@ -116,13 +111,11 @@ def encode(rows: Rows) -> bytes:
     body = bytearray(struct.pack("<HH", width, height))
     for y, row in enumerate(rows):
         runs, x = [], 0
-        while x < len(row):
-            if row[x] is None:
-                x += 1
+        row = [*row, None]  # (list.index finds a run's end, many times quicker than a look at each pixel)
+        for start, pixel in enumerate(row):
+            if pixel is None or start < x:
                 continue
-            start = x
-            while x < len(row) and row[x] is not None:
-                x += 1
+            x = row.index(None, start)
             runs += [(at, row[at:min(at + RUN_MOST, x)]) for at in range(start, x, RUN_MOST)]
         if runs:
             body.append(y)

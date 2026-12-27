@@ -556,6 +556,11 @@ def drawn():
     return {rows(sl): wr.read_bytes() for sl, wr in pairs if wr.exists()}
 
 
+@functools.lru_cache(maxsize=1024)  # (the pictures share their colours)
+def _nearest(rgb: tuple, among: tuple) -> int:
+    return min(among, key=lambda e: sum((a - b) ** 2 for a, b in zip(e[1], rgb)))[0]
+
+
 def picture(sl_picture: bytes, sl_palette, stable) -> bytes:
     """A Shattered Lands picture, each colour the nearest of the sequel's STABLE ones (0 kept), but those
     Shattered Lands cycles: the sequel's cycled ones of the same colour (ravshine.sequel_colour), so a magic
@@ -566,14 +571,14 @@ def picture(sl_picture: bytes, sl_palette, stable) -> bytes:
     if own is not None:
         return own
     cache: Dict[int, int] = {}
+    among = tuple((number, tuple(rgb)) for number, rgb in stable)
 
     def nearest(p):
         if not p:
             return p
         if p not in cache:
-            rgb, cycled = sl_palette[p], ravshine.sequel_colour(p)
-            cache[p] = cycled if cycled is not None else \
-                min(stable, key=lambda e: sum((a - b) ** 2 for a, b in zip(e[1], rgb)))[0]
+            cycled = ravshine.sequel_colour(p)
+            cache[p] = cycled if cycled is not None else _nearest(tuple(sl_palette[p]), among)
         return cache[p]
     return icons.encode([[nearest(p) for p in row] for row in icons.decode(sl_picture)])
 
