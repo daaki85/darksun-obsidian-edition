@@ -85,6 +85,17 @@ Releases, newest first (2.20.0 and older in the archive):
   behind the loading picture. It is played once now, and such a load takes about 6 seconds. The fault is the original game's.
 - **Dev**: Dark Sun Recompiled needs its Wake of the Ravager program made again for these four patches; no new entry list.
 
+**ElWardoLoco's findings in Wake of the Ravager** (Preserver Engine; the hit point bar and the saves in both games)
+
+- **Fixed**: Protection from Evil 10' Radius reaches the companions near by, Power Word, Stun lasts as many rounds as the dice say, and
+  Anti-Magic Shell stands for its time (a click on its icon ends it). Breaking free of a strand, an engulfing creature or smothering is the
+  Player's Handbook's bend bars roll. The gravest condition is the one named, and the hit point bar of someone below 0 is empty.
+- **Fixed**: the disc's quiet tunes play once an area's own is over, a badly hurt party's fight has its own music, and two CD drives no longer
+  mean none. A lost fight's last picture is kept in a save, and the options' last switch sleeps under the help page.
+- **Fixed** (both games): a save made while someone stood in a web or a cloud forgot that they did: once it had ended, its effect stayed on them for good.
+  Loading a save that can't be opened no longer empties the game's working file.
+- **Dev**: patches in `ravager.py`, and `bar_below_nothing`, `area_pairs` and `copy_*` in `gamepatch.py`. No helper change; Dark Sun Recompiled needs both programs made again.
+
 **The combat log panel** (Wake of the Ravager)
 
 - **Fixed**: at the start of a turn a second panel could be seen for a moment above or beside the real one, as the view moved to whoever acts.

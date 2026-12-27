@@ -952,7 +952,8 @@ works:
 
 ### Spells on the Effects screen
 
-A click on a spell's icon on the Effects screen no longer ends it (a psionic power still ends).
+A click on a spell's icon on the Effects screen no longer ends it (a psionic power still ends, and so does Wake of the Ravager's Anti-Magic Shell,
+under which its caster can't cast).
 **Always on.** More: [what the screens show](PLAYING-WITH-THE-MOD.md#what-the-screens-show). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#spells-on-the-effects-screen). **Both games.**
 

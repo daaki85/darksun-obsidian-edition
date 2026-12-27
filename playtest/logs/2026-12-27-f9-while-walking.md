@@ -24,5 +24,5 @@ inside alone: fires and people go on beside the window's edge in the last frame.
 **Learned on Dark Sun Recompiled**: F9 needs `notegame.py ... recompiled` before the dice log starts (`start_recomp.sh` and `ravload_recomp.sh`
 do it now). A walk in Wake stood still with `ravclick.py`: the pointer stayed at 160,100. `xdotool mousemove` to the spot in the window, then
 `mousedown` and `mouseup`, walks. So look at a picture between two windows: a party that never moved proves nothing. `loadsave.sh`'s clicks can come
-before the title menu does: click LOAD SAVED GAME (170,109) once more. Saves left in `rav` by a play make `test_codex_995` fail
-("money bags"): take the `SAVQ*` files and `quick-saves.json` away after it.
+before the title menu does: click LOAD SAVED GAME (170,109) once more. The `DARKRUN.GFF` that a play leaves
+in `rav` makes `test_codex_995` fail ("money bags"), as its party has items from Shattered Lands: take it away before the tests.

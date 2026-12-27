@@ -1899,6 +1899,9 @@ is left on: two jumps in the screen's click handler (DSUN.EXE 7F226h and
 out instead of to the routine ending an effect. A psionic power's (spells 8Ah-ABh) still ends, as stopping it there is
 how a power is dropped.
 
+Wake of the Ravager's handler (8B08Fh, four patches `effects_click_*`) does the same, but for Anti-Magic Shell (spell 68):
+its caster can't cast while it stands, so a click ends it, by the way a power takes past its mark in the character's record.
+
 ## CHOOSE A SPELL's grid
 
 ([In the bugs fixed](GAME-BUGS.md#numbers-and-pointers-on-screen); `spellgrid.py`.) The window (WIND 17500 in RESOURCE.GFF) has 21

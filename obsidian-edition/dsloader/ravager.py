@@ -518,6 +518,23 @@ RESTART_PATCHES: Tuple[Patch, ...] = (
 
 RIFT_CASE_AT = 0x65828  # (Rift's case in the spell switch: rift_* below)
 
+
+def _condition_run() -> Tuple[bytes, bytes]:
+    """The weights' run (7A5BFh-7A6A9h; its first "inc dx" is at 7A5BEh): the sequel's jumps, all but the first back
+    to that one, and what "condition_weights" makes of them: an "inc dx" where each stood, and NOPs."""
+    first, at, end = 0x7A5BE, 0x7A5C2, 0x7A6AA
+    jumps, run = bytearray(b"\xE9" + struct.pack("<h", end - at)), bytearray(b"\x90" * 3)
+    while at < end:
+        back = first - (at + 2)
+        jump = b"\xEB" + struct.pack("<b", back) if back >= -128 else b"\xE9" + struct.pack("<h", back - 1)
+        jumps += jump
+        run += b"\x42" + b"\x90" * (len(jump) - 1)
+        at += len(jump)
+    return bytes(jumps), bytes(run)
+
+
+CONDITION_JUMPS, CONDITION_RUN = _condition_run()
+
 PATCHES: Tuple[Patch, ...] = (
     # rand(): INT VEC_RAND at its start, DSCLOG2's INT_RAND being it (the same function as SL's at
     # 5C22h, its seed at DS:384Ah): the dice log's every roll.
@@ -743,10 +760,16 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("view", 0x987FB, bytes.fromhex("666840010b00"), gamepatch._interrupt(VEC_VIEW, 6)),
     # The Effects screen: a click on an effect's icon ends it (its handler for the selected character's
     # effects, SL's code at 8B05Fh). Only a psionic power's effect (the sequel's powers EBh-10Ch) still
-    # ends so; a spell's is left on: the two "not a psionic power" jumps go to the handler's way out
-    # (8B104h's jump to 8B128h), as SL's "effects_click_low"/"_high" (the same bytes, the switch the same).
-    Patch("effects_click_low", 0x8B08F, bytes.fromhex("7c51"), bytes.fromhex("7c73")),
-    Patch("effects_click_high", 0x8B09F, bytes.fromhex("7d41"), bytes.fromhex("7d63")),
+    # ends so, and Anti-Magic Shell's (68: under it its caster can't cast); any other spell's is left on: to the handler's
+    # way out (8B104h's jump to 8B128h), as SL's "effects_click_low"/"_high". The sequel sets ES:BX to the entry over
+    # and over, which gives the room; its two compares stay where ravspells' sites take them. A mov leaves the flags
+    # alone, so the shell's "equal" lasts to the last jump, where a power comes with "less"
+    Patch("effects_click_low", 0x8B08F, bytes.fromhex("7c51" "8bd96bdb0a8ec0"),
+          bytes.fromhex("7d07" "268b875102" "eb0b")),  # jge 8B098h / mov ax,es:[bx+251h] / jmp 8B0A3h
+    Patch("effects_click_high", 0x8B09F, bytes.fromhex("7d41" "8bd96bdb0a"),
+          bytes.fromhex("7d63" "eb08" "83f844")),       # jge 8B104h / jmp 8B0ABh / 8B0A3h: cmp ax,68
+    Patch("effects_click_spell", 0x8B0A9, bytes.fromhex("8ec0"), bytes.fromhex("7559")),  # jne 8B104h
+    Patch("effects_click_shell", 0x8B0B3, bytes.fromhex("8ec2"), bytes.fromhex("742d")),  # je 8B0E2h: the effect's end
     # The Look box, its first status rows drawn (640FBh: "mov si,ax / mov word [bp-0Ah],0"; SL's
     # "mov si,ax / xor di,di" at 5FCDAh, the routine rewritten a little): DSCLOG2's PROBE_LOOK adds the
     # Loader's lines about the monster and does the moves.
@@ -1661,6 +1684,68 @@ PATCHES: Tuple[Patch, ...] = (
     # (ElWardoLoco's finding)
     Patch("two_class_level_bit", 0x6C44F, bytes.fromhex("ba0100"), bytes.fromhex("ba0400")),
     Patch("two_class_level_shift", 0x6C455, bytes.fromhex("d3e2"), bytes.fromhex("d3fa")),
+    # ElWardoLoco's findings of 2026-12-27 (Preserver Engine), each read and played here
+    # (logs/2026-12-27-wards-wake-faults.md):
+    # Protection from Evil 10' Radius shielded nobody but its holder: each round it looks for those near (568h:D4h), whose
+    # third word is a mask of sides, with the holder's side itself: 0 for the party, so nobody. 1 << the side, the
+    # record's two pushes (27 bytes, 2 to spare)
+    Patch("evil_radius_side", 0x8202D, bytes.fromhex("268a4715b400506a288bde6bdb25ffb7c7678bde6bdb25ffb7c567"),
+          bytes.fromhex("268a4f15b80100d3e0506a288bde6bdb25ffb7c767ffb7c5679090")),
+    # Power Word, Stun kept its time (the dice's rounds x 60) in a signed byte: 240 was -16, sixteen charges nothing ever
+    # spent, and most others too short. The product goes on as the word it is; over 90 hit points, where the dice are
+    # passed by, the game gave a time of 0: now nothing at all (7Dh's distance to the "jmp" out at 65A1Ah)
+    Patch("word_stun_over", 0x659FD, bytes.fromhex("7d14"), bytes.fromhex("7d1b")),
+    Patch("word_stun_time", 0x65A10, bytes.fromhex("8846f16a008a46f198660fbfc06650"),
+          bytes.fromhex("660fbfc06a006650eb05e915109090")),
+    # Anti-Magic Shell never stood: once up, its case ends every spell on its target, a kind of effect at a time (0 to 112),
+    # and with it the shell (kind 4), added a moment before (played 2026-12-27). And it asked the spell of the entry
+    # numbered as the kind, not of the entry found (AX, -1 none), so what stayed went by what lay in the table. The entry
+    # found now, and kind 4 passed by: "mov bx,ax / inc bx / jz next / dec bx / imul bx,bx,10 / cmp byte [bp-2],4 / je next"
+    Patch("shell_stands", 0x65DEC, bytes.fromhex("8946ee837eeeff742b8b5efe6bdb0a"),
+          bytes.fromhex("8bd843742f4b6bdb0a807efe047425")),
+    # The condition a creature is named by is meant to be its gravest: each kind's
+    # weight (7A5A7h) is where it stands in a run of "inc dx", which the sequel's compiler made 98 jumps to one, so
+    # all weigh 1 and the first found won. Shattered Lands' run (71F54h) again
+    Patch("condition_weights", 0x7A5BF, CONDITION_JUMPS, CONDITION_RUN),
+    # A bar's length (7AC83h: the number x 164 / the most / 2, without a sign) was full for a creature below 0 hit points:
+    # none below 0, and x 82 at once (33 bytes; Shattered Lands' 725ECh)
+    # And the number is first held to the most, without a sign again, by the box of a look (jae made jge) and here (jbe
+    # made jle): below 0 became the most
+    Patch("bar_box_signed", 0x64023, bytes.fromhex("7305"), bytes.fromhex("7d05")),
+    Patch("bar_most_signed", 0x7AC97, bytes.fromhex("7606"), bytes.fromhex("7e06")),
+    Patch("bar_below_nothing", 0x7AD17, gamepatch.BAR_LENGTH, gamepatch.BAR_LENGTH_SIGNED),
+    # Breaking free of a hold (Spider Strand, an engulfing elemental or shambling mound, an earth drake's or Lungs of Water's
+    # smothering): the game has AD&D's bend bars chance by STR (0, 1, 2, 7, 10, 13, 25, 50, 95, 99) and let go on a d100 of
+    # that much or more, so STR 11 was free at once and STR 25 hardly ever: on that much or less (jl made jg), the
+    # owner's choice of 2026-12-27 for all of them
+    Patch("bend_bars", 0x82D9E, bytes.fromhex("7c05"), bytes.fromhex("7f05")),
+    # A save's GREQ chunk is ten bytes at DS:444Fh, and nine were written: the last says which picture a lost fight ends with
+    # (REQUEST 19 and 35)
+    Patch("greq_whole", 0x7D8C9, bytes.fromhex("666a09"), bytes.fromhex("666a0a")),
+    # Who stands in which laid area (a web, a cloud) is SAVE 25, but how many such pairs there are (DS:2102h) was in no
+    # chunk: after a load a creature in one was in none, so its end left the web's effect on (played). The
+    # word beside it, the count of the effects, is SAVE 26: four bytes of it now for two. A chunk is read whole, so a save
+    # of either kind loads in either game, the mod's or the plain one
+    Patch("area_pairs", 0x445E4, bytes.fromhex("02000000"), bytes.fromhex("04000000")),
+    Patch("copy_source_first", 0x3A6BD, gamepatch.COPY_OPENS, gamepatch.COPY_OPENS_SOURCE_FIRST),
+    Patch("copy_way_out", 0x3A7A5, gamepatch.COPY_OUT, gamepatch.COPY_OUT_FROM_BP),
+    # Two texts joined that don't fit ended at the wrong byte (26410h: the end counted from the buffer's start, by the
+    # length still free): the end of what strncat's kin wrote, in DX:AX
+    Patch("join_cut", 0x26410, bytes.fromhex("c45e0626c640ff00"), bytes.fromhex("8ec28bd826c60000")),
+    # Turning the music or the sound off let go of nine records of twenty bytes where the program has one: the other
+    # eight's words are other things'
+    Patch("synth_one_record", 0x3BB90, bytes.fromhex("09"), bytes.fromhex("01")),
+    # A fight's track for a party at step 8 of 10 (two ninths to a third of its hit points left): the third list's test let
+    # only 9 and 10 through, so the first row of the first list played, whatever the area (jle made jl)
+    Patch("fight_track_step", 0x1D7D7, bytes.fromhex("7e0c"), bytes.fromhex("7c0c")),
+    # The CD's quiet tunes, for walking once the area's own is over: DJ.DAT has their rows (kind 2) and the routine their
+    # pauses, but its first test sent that state away (jne made jmp), the owner's choice of 2026-12-27
+    Patch("quiet_tunes", 0x1D583, bytes.fromhex("7503"), bytes.fromhex("eb03")),
+    # With two CD drives there was no music from the disc: the start asked for a count of exactly 1 (jne made jb)
+    Patch("second_cd", 0x1BE66, bytes.fromhex("75"), bytes.fromhex("72")),
+    # The last switch of the options stayed live under the help page: both loops over them stopped one short
+    Patch("help_last_switch", 0x8BB2A, bytes.fromhex("b5"), bytes.fromhex("b6")),
+    Patch("help_last_switch_back", 0x8BC74, bytes.fromhex("b5"), bytes.fromhex("b6")),
     # Resist Fire, Resist Cold, Protection from Fire and from Lightning and Fire Shield never halved a spell
     # (the walkthrough's bugs, 2026-11-28): the damage routine's halving (85178h, SL's 7B56Fh) halves when every
     # kind the spell does (its record's +1Ah, magic aside) is one the target's effects guard it from, but its
