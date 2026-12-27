@@ -448,9 +448,14 @@ ART: Dict[str, Tuple[int, str]] = {
 # What the Loader gives in the game itself (Shadowseeker: defaultparty; a new warrior's weapon and a fire cleric's mace:
 # ravfirstweapon.PLUS_ONE and ravlog.RAV_PLAIN_NEW), each with its picture where there is no Shattered Lands
 # (given_chunks): the mod's drawing for the sequel by its name, or the sequel's object that shows the like of it
+# Two new types reuse complete Wake objects. Never replace their records or icons.
+NATIVE_WEAPONS = {"obsidian lotulis": 600, "bone two-handed sword": 604}
 HANDED: Dict[str, Union[str, int]] = {
     SHADOWSEEKER: "shadowseeker", "polearm +1": ART["polearm +1"][1], "staff sling +1": ART["staff sling +1"][1],
-    "short sword +1": 633, "great axe +1": 608, "pick +1": 628, "cahulaks +1": 611, "obsidian mace": 610}
+    "short sword +1": 633, "great axe +1": 608, "pick +1": 628, "cahulaks +1": 611, "obsidian mace": 610,
+    **{key: PLAIN[key].like for key in ("bone dagger", "bone short sword", "obsidian short sword", "bone axe",
+                                        "bone great axe", "metal cahulaks", "obsidian cahulaks")},
+    **NATIVE_WEAPONS}
 
 
 def drawn() -> List[str]:
@@ -460,6 +465,8 @@ def drawn() -> List[str]:
 
 def picture_object(key: str) -> int:
     """The sequel object whose picture item KEY shows (a spellbook's its own object)."""
+    if key in NATIVE_WEAPONS:
+        return NATIVE_WEAPONS[key]
     if key in BOOKS:
         return BOOKS[key].object
     if key in OWN:
@@ -668,6 +675,8 @@ def given_chunks(objects: gff.Chunks, sequel_text: bytes) -> gff.Chunks:
     table = ravager.mod_types_table(objects[ravager.TYPES_CHUNK][:ravager.GAME_TYPES * ravager.TYPE_SIZE])
     out: gff.Chunks = {}
     for key, shown in HANDED.items():
+        if key in NATIVE_WEAPONS:
+            continue
         like = GEAR[key].like if isinstance(shown, str) else shown
         oj = objects[("OJFF", like)]
         icon, = struct.unpack_from("<H", oj, ravitems.OJFF_ICON)
