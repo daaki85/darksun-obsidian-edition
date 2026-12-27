@@ -2334,7 +2334,8 @@ SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear"
                    "sl_interface": True,  # (the sequel drawn with Shattered Lands' screens and icons, ravui)
                    # (Dark Sun Recompiled's section: recompiled_switches_env)
                    WIDE_VIEW_SETTING: True, GLIDE_SETTING: True, ZOOM_SETTING: "", RIM_SETTING: "",
-                   FPS_SETTING: False, FULL_LOG_SETTING: False}
+                   FPS_SETTING: False, FULL_LOG_SETTING: False,
+                   "new_release": True}  # (newrelease.SETTING, the line that a newer version is out)
 
 
 def _switch_keys() -> frozenset:

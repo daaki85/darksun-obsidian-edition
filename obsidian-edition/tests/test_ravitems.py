@@ -233,7 +233,7 @@ class GameTests(unittest.TestCase):
             self.assertEqual(again.counterparts, sequel.counterparts)
             copy, done = ravager.objects_fixed(open(os.path.join(WOTR, "OBJEX.GFF"), "rb").read(), frozenset(),
                                                ravager.read_added(d))
-            self.assertEqual(done, ["mod_types", "object_types", "bracers_of_defense", "free_action_potion", "devourers", "crystal_rod_picture", "pictureless_items", "ioun_stone", "item_names", "mind_bar_bracelet", "coin_heap_name", "transfer_items", "weights", "melee_range", "materials", ravager.RATES_SKIP, ravager.NECKS_SKIP,
+            self.assertEqual(done, ["mod_types", "object_types", "bracers_of_defense", "free_action_potion", "devourers", "crystal_rod_picture", "pictureless_items", "ioun_stone", "item_names", "mind_bar_bracelet", "coin_heap_name", "still_script", "item_prices", "transfer_items", "weights", "melee_range", "materials", ravager.RATES_SKIP, ravager.NECKS_SKIP,
                                     "item_shine", "item_icons", ravager.BOX_DONE, "figures", "wall_of_ash_art", ravager.SWORD_SKIP, "clenched_fist", "tyr_feyrs", "elven_evenings",
                                     "wide_sheets"])  # (the monsters' sheets 48h too)
             chunks = gff.read_gff(copy)
@@ -357,7 +357,7 @@ class GameTests(unittest.TestCase):
                "Ring Chest Armor": "Ring Armor", "Ring Arm Armor": "Ring Armor", "Ring Leg Armor": "Ring Armor",
                "Brgnd.Chst Armor": "Brigandine Armor", "Brgnd. Arm Armor": "Brigandine Armor",
                "Brgnd.Leg Armor": "Brigandine Armor", "Scale Chest Armor": "Scale Armor",
-               "Scale Arm Armor": "Scale Armor", "Scale Leg Armor": "Ring Armor", "Chain Chest Armor": "Chain Armor",
+               "Scale Arm Armor": "Scale Armor", "Scale Leg Armor": "Scale Armor", "Chain Chest Armor": "Chain Armor",
                "Chain Arm Armor": "Chain Armor", "Chain Leg Armor": "Chain Armor"}
     SCROLL_TYPES = (96, 97, 99)  # (scrolls and the psionic ones: the sequel's of the same spell, Spellbooks and Bracelets)
 

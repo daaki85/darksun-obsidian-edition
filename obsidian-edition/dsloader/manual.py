@@ -1,17 +1,13 @@
 """The manual: the player's pages as web pages that link to each other, in obsidian-edition/manual/,
 for the release zip. Each page is made from its Markdown, which stays the source (and reads the
-same on GitHub): README.md is the start page (index.html), then a new player's first evening, the engines (the two DOSBoxes, Dark Sun Recompiled), the Loader's window, the player's guide (the rules of play, the
-characters, magic, and playing with the mod), the features
-and rules, the outfits and portraits, the kits, Wake of the Ravager, the weapon specs, the items, the sequel's items, the creatures, the people, the game's bugs fixed, the dice log, how the original
-game works, and the patch notes (../PATCH-NOTES.md, as changes.html). The Loader's Help button
-opens the start page.
+same on GitHub). PAGES lists the sources. The Loader's Help button opens the start page
+(index.html), made from README.md.
 
 Every page shares the manual's bar of pages (the one on show marked, the spoiler pages marked so)
 and the patch notes' look (pagestyle.css, with the fonts from pagefonts.py, in one manual.css the
 pages share), and has its own index of its sections and their subsections. A link to another of
 these pages goes to its HTML file with the same anchor (KITS.md#x is kits.html#x; the README is
-index.html; the patch notes, here or by their GitHub address, changes.html); a picture goes to
-../docs/; a link to anything else of the repository (the development pages, the changelog) goes to
+index.html). A picture goes to ../docs/. A link to anything else in the repository goes to
 its GitHub address at the release's tag (blob/v and __version__, so a zip's links match its version;
 the Markdown's own blob/obsidian-edition (or blob/main) addresses are read as the repository's files too, and its links to the online
 manual's pages, ONLINE, as this manual's own). Headings have GitHub's anchors, a repeated one with -1, -2..., so the
@@ -26,8 +22,7 @@ date and that its links all land.
 The Markdown the pages use: headings, paragraphs, lists (nested, numbered, loose, with tables,
 pictures, code and paragraphs inside, and lazy continuation lines), tables (with pictures, and \\|
 in a cell), fenced code, block quotes, pictures, links and <https://...> addresses, code, bold,
-italic and both at once, and backslash escapes. The patch notes go through patchnotes.py, whose
-tags and developers' notes they use."""
+italic and both at once, and backslash escapes."""
 
 import collections
 import html
@@ -61,11 +56,10 @@ PAGES = (
     ("recompiled.html", "obsidian-edition/RECOMPILED.md", "Dark Sun Recompiled", ""),
     ("loader.html", "obsidian-edition/LOADER.md", "The Loader", ""),
     ("player-guide.html", "obsidian-edition/PLAYER-GUIDE.md", "Player's guide", ""),
-    ("area-editor.html", "obsidian-edition/AREA-EDITOR.md", "Area editor", ""),
     ("characters.html", "obsidian-edition/CHARACTERS.md", "Characters", ""),
     ("magic.html", "obsidian-edition/MAGIC.md", "Magic", ""),
     ("playing-with-the-mod.html", "obsidian-edition/PLAYING-WITH-THE-MOD.md", "Playing with the mod", ""),
-    ("features.html", "obsidian-edition/FEATURES.md", "Features and rules", ""),
+    ("features.html", "obsidian-edition/FEATURES.md", "Features and changes", ""),
     ("outfits.html", "obsidian-edition/OUTFITS.md", "Outfits and portraits", ""),
     ("kits.html", "obsidian-edition/KITS.md", "Kits", ""),
     ("ravager.html", "obsidian-edition/RAVAGER.md", "Wake of the Ravager", ""),
@@ -74,19 +68,16 @@ PAGES = (
     ("items-ravager.html", "obsidian-edition/ITEMS-RAVAGER.md", "Wake of the Ravager's items", "spoilers"),
     ("creatures.html", "obsidian-edition/CREATURES.md", "Creatures", "spoilers"),
     ("people.html", "obsidian-edition/PEOPLE.md", "People", "spoilers"),
-    ("game-bugs.html", "obsidian-edition/GAME-BUGS.md", "The game's bugs, fixed", "some spoilers"),
     ("dice-log.html", "obsidian-edition/DICE-LOG.md", "The dice log", ""),
-    ("how-the-game-works.html", "obsidian-edition/HOW-THE-GAME-WORKS.md", "How the game works, and the manual's rules", ""),
-    ("changes.html", "PATCH-NOTES.md", "Changes from the original game", ""),
 )
 # The bar's drop-down menus: every page in one, in PAGES' order within each (tests/test_manual.py)
 GROUPS = (
-    ("Getting started", ("index.html", "first-evening.html", "engines.html", "recompiled.html", "loader.html", "player-guide.html",
-                         "area-editor.html", "changes.html")),
+    ("Getting started", ("index.html", "first-evening.html", "engines.html", "recompiled.html", "loader.html",
+                         "player-guide.html")),
     ("Rules and play", ("characters.html", "magic.html", "playing-with-the-mod.html", "features.html", "outfits.html",
-                        "kits.html", "weapon-specs.html", "dice-log.html", "how-the-game-works.html")),
+                        "kits.html", "weapon-specs.html", "dice-log.html")),
     ("Wake of the Ravager", ("ravager.html", "items-ravager.html")),
-    ("Spoilers", ("items.html", "creatures.html", "people.html", "game-bugs.html")),
+    ("Spoilers", ("items.html", "creatures.html", "people.html")),
 )
 # Each menu's name on a narrow screen, where the four stand in one row
 SHORT = {"Getting started": "Start", "Rules and play": "Rules", "Wake of the Ravager": "Ravager", "Spoilers": "Spoilers"}
@@ -232,8 +223,8 @@ def linker(source: str) -> Callable[[str], str]:
             rel = os.path.normpath(os.path.join(os.path.dirname(source), path)).replace(os.sep, "/")
         if rel in BY_SOURCE:
             return frag if BY_SOURCE[rel] == page and frag else BY_SOURCE[rel] + frag
-        if rel == "patch-notes.html":  # (the root's page: the manual has the notes itself)
-            return BY_SOURCE["PATCH-NOTES.md"] + frag
+        if rel == "patch-notes.html":
+            return BLOB + "PATCH-NOTES.md" + frag
         if github:
             return BLOB + rel + frag  # (the release's own copy)
         if rel.startswith("obsidian-edition/") and not rel.endswith(".md") \
@@ -573,23 +564,9 @@ def _heading(title: str) -> str:
     return inline(name[:1].upper() + name[1:])
 
 
-def _changes(source: str) -> str:
-    """The patch notes in the manual (patchnotes.py's reading of them, tags and all)."""
-    from . import patchnotes
-    link = linker(source)
-    with open(os.path.join(ROOT, source), encoding="utf-8") as f:
-        content, sections, head = patchnotes.body(f.read(), link)
-    opening = "".join([f'<p class="meta">{html.escape(head["subtitle"])}</p>']
-                      + [f'<p class="meta">{s}</p>' for s in head["status"]] + [f'<p>{p}</p>' for p in [head["lede"]] + head["more"]])
-    return _page("changes.html", source, _heading(head["title"]), opening,
-                 _index([(a, t, []) for a, t in sections], link), content, "In these notes")
-
-
 def build(page: str) -> str:
     """The manual's page PAGE (index.html, kits.html, ...) as HTML."""
     source = next(s for p, s, _, _ in PAGES if p == page)
-    if source == "PATCH-NOTES.md":
-        return _changes(source)
     link = linker(source)
     with open(os.path.join(ROOT, source), encoding="utf-8") as f:
         parsed = Page(f.read(), link)
@@ -607,8 +584,29 @@ def outputs() -> Dict[str, str]:
     return out
 
 
+def editor_guide() -> str:
+    """Offline F1 help beside AREA-EDITOR.md, outside the player manual and its search."""
+    source = "obsidian-edition/AREA-EDITOR.md"
+
+    def local(target: str) -> str:
+        path, separator, anchor = target.partition("#")
+        page = BY_SOURCE.get("obsidian-edition/" + path)
+        return "manual/" + page + separator + anchor if page else target
+
+    with open(os.path.join(ROOT, source), encoding="utf-8") as f:
+        guide = Page(f.read(), local)
+    title = html.escape(guide.title)
+    return (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>{title}</title>\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            '<link rel="stylesheet" href="manual/manual.css"></head>\n'
+            f'<body><main><h1>{title}</h1>{guide.opening}\n'
+            f'<nav><ol>{_index(guide.sections, local)}</ol></nav>\n{guide.body}</main></body></html>\n')
+
+
 def write() -> None:
     os.makedirs(MANUAL, exist_ok=True)
+    with open(os.path.join(HERE, "area-editor.html"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(editor_guide())
     for path, text in outputs().items():
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
@@ -616,6 +614,7 @@ def write() -> None:
 
 def main() -> None:
     write()
+    print(os.path.join(HERE, "area-editor.html"))
     for page, _, _, _ in PAGES:
         print(os.path.join(MANUAL, page))
 

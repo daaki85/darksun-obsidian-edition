@@ -21,12 +21,13 @@ Here the Loader writes the figure's entry in the class's outfit (or plain, for a
 over the old one, moving the entries after it to keep them one after another (the handle has room
 after the last: about 51 KB), and their offsets with them, with DOSBox held still. The figures'
 entries for the others are left as they are (any written before: drawn each time the figure is
-written again, so never shown out of date). The entries before the figures' (the screen's other
-pictures) aren't touched.
+written again, so never shown out of date), and all are made plain again once the screen is left:
+the inventory's column draws them for a member not dressed yet (sprites.Dresser.small_pictures).
+The entries before the figures' (the screen's other pictures) aren't touched.
 """
 
 import struct
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 from . import classoutfits, game, kitpages, sprites
 from .game import GameData
@@ -153,6 +154,15 @@ class CreationFigure:
         self.figures = Figures(gd)
         self.shown: Optional[Tuple[int, Optional[str]]] = None  # (the figure, its role) last written
         self._built: Dict[Tuple[int, Optional[str]], bytes] = {}
+        self._in_outfit: Set[int] = set()  # (the figures whose entries are in a class's outfit)
+
+    def _chunk(self, pics: "sprites.Pictures", want: Tuple[int, Optional[str]]) -> bytes:
+        """The entry for WANT (the figure, its class outfit), made once."""
+        if want not in self._built:
+            figure, role = want
+            obj = sprites.PARTY_OBJECTS[0] + figure
+            self._built[want] = pics.build(obj, False, {}, (), pics.model(obj), obj, 0, role, only=0)
+        return self._built[want]
 
     def wanted(self, pics: "sprites.Pictures") -> Optional[Tuple[int, Optional[str]]]:
         """(the figure, its class outfit) of the character being made, or None."""
@@ -177,17 +187,16 @@ class CreationFigure:
         if self.gd.creating() and pics is not None:
             want = self.wanted(pics)
             if want is not None and want != self.shown:
-                chunk = self._built.get(want)
-                if chunk is None:
-                    figure, role = want
-                    obj = sprites.PARTY_OBJECTS[0] + figure
-                    chunk = pics.build(obj, False, {}, (), pics.model(obj), obj, 0, role, only=0)
-                    self._built[want] = chunk
-                if self.figures.put(want[0], chunk):
+                if self.figures.put(want[0], self._chunk(pics, want)):
                     self.shown = want
                     written = True
+                    if want[1] is not None:
+                        self._in_outfit.add(want[0])
         elif not self.gd.creating():
             self.shown = None  # (written again when the screen next opens: the game may have read anew)
+            for figure in sorted(self._in_outfit) if pics is not None else ():
+                if self.figures.put(figure, self._chunk(pics, (figure, None))):
+                    self._in_outfit.discard(figure)
         if tsr_hdr is not None and self.gd.guest.read(tsr_hdr + TSR_FIG_DUE, 1) != b"\0":
             self.gd.guest.write(tsr_hdr + TSR_FIG_DUE, b"\0")
         return written

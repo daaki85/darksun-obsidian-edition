@@ -628,6 +628,10 @@ each page's buttons, a rectangle with a target (a page, `CLOSE`, or `ASK` + a nu
 `Pages.ask(number)` gives the next pages for a click on an `ASK`, for a screen with too many to send at once,
 or None to close them.
 
+What is slow in a page (the stone, the burnt parchment, the maps, the scripts' index for the Journal) is drawn ahead by `pagescreen.warm`, in a
+thread the dice log starts once a game is loaded; a page opened meanwhile waits for the part being drawn (`_making`). Recompiled keeps
+the menu's picture until the page comes, so `show` sends a packet of no pages when none can be made.
+
 A button lights up under the pointer and shows that it is pressed; it acts when the mouse is let go on it. `Pages.looks` gives both
 pictures from the button's own pixels (`buttonlook.py`): the stone buttons take the colours the games' own have under the
 pointer (their USE screens' MAGE and LEVEL: the face 24 steps lighter, yellow letters) and sink while pressed, which the games' own don't;
@@ -1637,6 +1641,13 @@ isn't 0, whatever the thing is and however many) and the four floating labels
   `LBL_CLICK` is on that label's thing. The Loader sets the bit (the byte after the four slots,
   `labels.CLICK`) for the names of what can be used only, and clears it before a slot is written
   again. What a click then does, how far it reaches and who minds is the game's as before.
+- **The wide picture of Dark Sun Recompiled** (2026-12-27). It shows the map far beyond the game's 320x200 screen, and the game's
+  pointer only stands in for the hand out there. The program says what it shows in four words at 0040:00F4h (`usable.seen_view`)
+  and where the hand is, in fours of dots from the picture's corner, in the two bytes at 0040:00FEh, given with bit 4 of the word
+  before them (`usable.hand`). The names go to what is nearest the hand anywhere in that picture. The table then marks all that can
+  be used in the region: it stays the same while the map scrolls, and each change of it draws the whole picture again. A name
+  beyond the game's screen is placed, and a click on it taken, by the program (`named_at` in its `runtime/wide.c`): it scrolls or
+  walks there and then clicks the thing. In DOSBox those words are 0 and nothing changes.
 - **Names of our own** (`usable.NAMELESS`): the sack in Merzol's hay (object 1387) has none in the game.
 - **Measured** in DOSBox (the slave pens' hall, the party walking, 20 s runs
   alternated): nothing marked 19.5 frames a second and 155 map units a second
@@ -2247,6 +2258,10 @@ A New character counts as Okay wherever the game tests for Okay: a jump each
 
 ## Game speed
 
+The [speed presets](PLAYING-WITH-THE-MOD.md#speed-presets-by-engine) give cycles per millisecond.
+DOSBox-X uses the normal core at 8,000 and a dynamic core for Faster and Fastest.
+The higher settings compensate for less work per cycle than GOG's DOSBox 0.74 (see `dosboxx.SPEEDS`).
+
 ([In the features page](FEATURES.md#game-speed).)
 
 Measured in the slave pens with the whole party walking and everything on
@@ -2428,3 +2443,28 @@ Tests: `tests/test_launch.py` (the picture's lines for every window), `tests/tes
 stored choice read, anything unknown the default; DOSBox's `[midi]` lines; Windows' device names
 read through a stand-in for winmm; the Loader's list) and `tests/test_viewer_options.py` (the
 window's two choices).
+
+## Loader contrast, fonts and installed portraits
+
+Portraits and the title's lettering are read from your installed game at
+run time (GPLDATA.GFF and RESOURCE.GFF in the install folder the Loader
+remembers); nothing from the game is copied into the Loader. Without the game
+installed the window uses its own lettering and no portraits.
+
+The Loader aims at Ontario's accessibility standard (the AODA's) for software people read, WCAG 2.0
+level AA:
+
+- **Contrast:** every colour used for text has at least 4.5:1 contrast with
+  its background (the game's lighter stone is kept for bevels, not behind
+  text). The combat log in the game draws in the game's own palette: each
+  line takes the nearest of its colours that reads at 4.5:1 on the panel (5:1
+  in Wake of the Ravager).
+- **Colour is never the only signal:** log lines say `HIT`, `miss`, `saves`
+  and so on in words, and changed bytes in the record view are underlined as
+  well as highlighted.
+
+- **The game's font** is used only for the window's title and, where they fit, the names and short
+  readings on the character cards: it's a 9-pixel bitmap font, fine enlarged as a heading but harder
+  to read than ordinary text, so everything else is in the system's fonts. The combat log in the
+  game uses a small font of the Loader's (8 pixels a line; its header, buttons and filters in the game's); the
+  same lines are in the Dice log tab at any text size.

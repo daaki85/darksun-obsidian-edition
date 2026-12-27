@@ -424,6 +424,9 @@ improves. At its `mov al,es:[bx+6Ch]` the site gives the Handbook's save plus th
 so the game's `sub` leaves the Handbook's save (a dwarf's or halfling's bonus counts at the roll, `RACE_SAVE`:
 [CON as in AD&D](DEVELOPMENT-RULES.md#con-as-in-add)).
 
+Without the Loader's check, Shattered Lands can store up to 2,000,000,000 XP
+(`tracker.XP_MOST`). This limit on the stored value is separate from the level check.
+
 XP stops at the share too (the user's, 2026-11-25: XP banked past the top
 level would carry over to Wake of the Ravager). That is the Loader's, so it
 costs DSCLOG no memory: the dice log's party tracker (`tracker.py`,
@@ -966,7 +969,7 @@ feyrs, in Kalak's Pyramid and the Crypt. The *Monstrous Manual* has common ones 
 together. The Loader's copy adds them:
 
 - **The creature** is object 7000, made in the copy's OBJEX.GFF from the Great Feyr's (401) with the book's numbers and
-  the hit dice's average, 18. Its race is the Great Feyr's, so its bite's fear is the game's own (special attack 294:
+  the hit dice's average, 18. Its race is the Great Feyr's, so its bite's fear is the game's own (power 294, "Fear attack" in the log:
   Afraid for 2d6 rounds unless saved against as a spell). Its figure is the Great Feyr's picture at five ninths (`small_bank`), as the copy
   has it by then, so ours and not the original.
 - **The streets** are three box triggers (6Ah) put before the last command of Tyr's master script (MAS 50). Each runs a

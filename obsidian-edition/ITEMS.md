@@ -1,13 +1,6 @@
 # Items
 
-*Part of Obsidian Edition's documentation. **Spoilers:** this page says where every item is. The [player's
-guide](PLAYER-GUIDE.md#new-items) lists what the mod adds and who can use it, without saying where. The mod [needs
-both games](README.md#requirements).*
-
-Every magic item, mundane weapon and mundane armour piece in a game with the mod's [new
-items](FEATURES.md#new-items), the game's and the mod's, with their icons and where each is;
-then more on the mod's own items; last, each item's chance [against acid](#items-against-acid). [Wake of the
-Ravager's items](ITEMS-RAVAGER.md), the sequel's and the mod's in it, have a page of their own.
+**Spoilers:** These tables give locations and rewards in Shattered Lands. For the second game see [Wake of the Ravager's items](ITEMS-RAVAGER.md). To avoid spoilers, start with [what you can use](CHARACTERS.md#what-each-class-may-use).
 
 ## Contents
 
@@ -26,21 +19,14 @@ Ravager's items](ITEMS-RAVAGER.md), the sequel's and the mod's in it, have a pag
 
 ## Every magic item
 
-All the magic items in a game with the mod's new content on: the game's own,
-read from its data (each item type's slot and material, each item's plus and
-power, and who carries it), and the mod's, in ***bold italics***. In
-**Where**, "—" means nothing in the data or the scripts places or gives the item.
+Turn on [New items](FEATURES.md#new-items) for the full list. ***Bold italics*** mark additions. A dash under **Where** means no known source.
 
-A weapon's spell (Dark Flame's Burning Hands, Balk's Staff's Slow...) goes on
-whoever it hits, every hit, with no charge used; one the game counts as helpful
-(Shadowseeker's Detect Invisibility) is on its wielder instead while it is
-readied. The powers here are the item's own, from the data. What Alagorn says of
-an item when shown it isn't always what it does: the Golden Torque has no power
-(two of his stories are corrected: [Alagorn's stories](#alagorns-stories)). **The Loader** is the
-program that starts the game with the mod. The items that change a
-score (Draketooth, Dag's Dagger, the Helm and Belt of Might, El's Ring, Ular's
-Collar, the Steadfast Ring and the Ring of Insight) do it while worn (the two weapons while
-wielded), the Belt of Might making STR at least 24.
+Read **Bonus / power** to see what the item does. A story can be misleading. For example, the Golden Torque has no power.
+
+- If a weapon has an attack spell, it casts that spell on every hit without spending a charge.
+  A protective spell helps you while you have the weapon ready.
+- [Put the item on](PLAYER-GUIDE.md#playing) to get a bonus to an ability score.
+  For example, the Belt of Might raises Strength to at least 24.
 
 ### Weapons
 
@@ -58,13 +44,13 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/polearm-plus1.png) | Bone | Polearm +1 | +1; its reach as any polearm's ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) | carried by **Seref**, the Draj agent at the Elven Caravan, and by the Seref met on the road with his Drajian Guards and daggorans (his script makes a copy of him there). Placed by the mod: the game defines it but never places or gives it (the clue book says the Elven Caravan) |
 | ![](docs/items/thornwall.png) | Bone | ***Thornwall*** | a bone polearm +1; its reach as any polearm's ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) | on the slave pens' **weapon rack**, once **Semyon**, in his pen, has told of the weapon shipment ("Seen anything useful?") |
 | ![](docs/items/bone-great-sword-plus1.png) | Bone | ***Bone Great Sword +1*** | +1 (Wake of the Ravager's kind, in bone): a water cleric can wield it | carried by **Dakaren**, who comes once Jasmine is freed at the Silt Sea and the Silt Horrors are dead |
-| ![](docs/items/gythka-plus3.png) | Bone | Gythka +3 | +3 | carried by **Hototo**, chief of the White Sand Outlaws who burst from the sand (fought if the talk goes wrong; the mod's); and King Tectuktitlay's gift for the arena's [1000th trip](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights), at the [festival](PLAYING-WITH-THE-MOD.md#festivals) after it |
+| ![](docs/items/gythka-plus3.png) | Bone | Gythka +3 | +3 | carried by **Hototo**, chief of the White Sand Outlaws who burst from the sand (fought if the talk goes wrong; the mod's); and King Tectuktitlay's gift for the arena's [1000th trip](PEOPLE.md#arena-trips), at the [festival](PLAYING-WITH-THE-MOD.md#festivals) after it |
 | ![](docs/items/gythka-plus2.png) | Bone | ***Gythka +2*** | the game's Gythka +1, made +2 | the **Elven Leader**'s gift, after the fight with his men (he carries it too) |
 | ![](docs/items/kreenfang.png) | Bone | ***Kreenfang*** | a gythka +1 (2d4+1) | carried by the **Tohr-kreen** leading the champions in the arena, after **Scar** is killed ([the champions' bout](PEOPLE.md#the-champions-bout)) |
 | ![](docs/items/cahulaks-plus2.png) | Bone | ***Cahulaks +2*** | +2; casts Cause Light Wounds on a hit (the game's Cahulaks +1, made +2) | the Elven Caravan's buried chest (Kel's caravan), with the Boots of Elvenkind |
 | ![](docs/items/cahulaks-plus1.png) | Bone | ***Cahulaks +1*** | +1 | carried by **Arant**, who holds the captured gladiators |
 | ![](docs/items/dragonsbane.png) | Metal | Dragonsbane | +4 | Kraxis wields it in his right hand. Loot it from his body, or receive it at victory if the arena wins ended the war |
-| ![](docs/items/els-drinker.png) | Metal | El's Drinker | +2, Vampiric Touch | the safe in Gedron, with 2,000 ceramic pieces; and King Tectuktitlay's gift for the arena's [1000th trip](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights), at the [festival](PLAYING-WITH-THE-MOD.md#festivals) after it |
+| ![](docs/items/els-drinker.png) | Metal | El's Drinker | +2, Vampiric Touch | the safe in Gedron, with 2,000 ceramic pieces; and King Tectuktitlay's gift for the arena's [1000th trip](PEOPLE.md#arena-trips), at the [festival](PLAYING-WITH-THE-MOD.md#festivals) after it |
 | ![](docs/items/dags-dagger.png) | Metal | Dag's Dagger | +3, CHA +1 | Dagolar |
 | ![](docs/items/galefang.png) | Metal | ***Galefang*** | a metal dagger +2 an **air cleric** can wield | carried by the **Rogue Shaman**, with his Shaman Followers |
 | ![](docs/items/greenbright.png) | Metal | ***Greenbright*** | a metal short sword +2 | in an old grave the wind has opened, in the burial court beside the tomb in the Grey Isles' **ruins of the curse** (search the skeleton) |
@@ -106,6 +92,10 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 
 ### Missile weapons and ammunition
 
+For the Bowyer's prize in Teaquetzl, stand at least 14 squares from the target and within 25 of the Bowyer.
+Use an archer with at least 17 DEX. Equip a plain bow, Bow +2, Phrain's Bow or Dunesong.
+Hit the centre to win six Arrows +2 once per game.
+
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
 | ![](docs/items/sling-plus2.png) | Leather | Sling +2 | +2 | Chaya, and her apology chest |
@@ -123,10 +113,7 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/shocking-arrows.png) | Wooden | ***Shocking Arrows*** | cast Shocking Grasp on what they hit (no save, as the spell's) | made by a Spellarcher as the Chill Arrows (24 to start with if it picked the spell) |
 | ![](docs/items/vampiric-arrows.png) | Wooden | ***Vampiric Arrows*** | cast Vampiric Touch on what they hit (no save, as the spell's) | made by a Spellarcher as the others (none to start with: a 3rd-level spell) |
 
-The three spell arrows are +1 from the Spellarcher's 5th preserver level and +2 from its 9th (shot
-by anyone not in the party, its highest level counts); only a Spellarcher carries them (their item
-box's INFO heads its list "SPELLARCHERS:"); they are worth nothing and last until shot
-([Spellarcher](KITS.md#spellarcher)).
+See [Spellarcher](KITS.md#spellarcher) for making, carrying and improving spell arrows.
 
 ### By weapon spec
 
@@ -291,21 +278,7 @@ Worn in a hand, in this game.
 
 ## Every mundane weapon
 
-Every plain weapon in a game with the new items, the game's and the mod's,
-by type and material: who sells it and who carries it (by the names the game
-gives them; many are of a kind, such as every Renegade or Tari). **new** in Notes
-marks the mod's. The **Weapon
-Merchant** and the **Bowyer** are in Teaquetzl, **Jark** and **Kel** in the Elven
-Caravan (Kel's caravan). The game's plain stone pick is a
-[starting weapon](WEAPON-SPECS.md#starting-weapons), and two lie in the Hot
-Springs; Deepbiter is its magic one.
-
-Some of the people the party fights had nothing in hand in the game and struck bare-handed: Seref's
-Drajian Guards and the slave village's, the White Sand Outlaws, the Lower Castle's one unarmed
-Guard, Arant's lazy guard, the final battle's Psionicist, the arena's Tohr-kreen, the high warren's
-Tari guards, Zeefram, Mirlon, the Trustee, Dinos, Demothi, Karas and the captive gladiators,
-the warren chief's daughter, Mow, the Druid of the Steaming Waters, Balkazar's image, Jasmine, the Sage and the arena's Announcer. With the new
-items each carries what the armed of their kind carry, or plain gear to match (in the table below).
+Look for the Weapon Merchant and Bowyer in Teaquetzl and Jark and Kel in the Elven Caravan. **New** marks additions. You can start with a stone pick or find two in the Hot Springs. Deepbiter is the magic pick.
 
 | Icon | Type | Material | Sold by | Carried by, or found in | Notes |
 |---|---|---|---|---|---|
@@ -323,7 +296,7 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/bone-mace.png) | mace | bone | Jark, Weapon Merchant | Krikor, Templar, a chest in the Wyrm Belly, a chest in Dagolar's tunnels | — |
 | ![](docs/items/metal-mace.png) | mace | metal | — | Templar | **new**: the game's mace, in metal |
 | ![](docs/items/obsidian-mace.png) | mace | obsidian | Jark, Weapon Merchant | Tari | **new**: the game's Mace (1d6+1), in obsidian (its only obsidian mace is Blackmace) |
-| ![](docs/items/bone-axe.png) | axe | bone | Jark, Weapon Merchant | the high warren's Tari guards, Karas and the captive gladiators | **new**: 1d8; weighs 3 lb, so not HEAVY (over 3 lb): it goes in either hand with another weapon, and [backstabs](HOW-THE-GAME-WORKS.md#attacks-from-behind-and-backstabs) |
+| ![](docs/items/bone-axe.png) | axe | bone | Jark, Weapon Merchant | the high warren's Tari guards, Karas and the captive gladiators | **new**: 1d8; weighs 3 lb, so not HEAVY (over 3 lb): it goes in either hand with another weapon, and [backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs) |
 | ![](docs/items/metal-axe.png) | axe | metal | — | Slaver Guard, Uzoma, a weapon rack in the Lower Castle, a weapon rack in the Subterranean Temple, a weapon rack in the slave pens | — |
 | ![](docs/items/obsidian-axe.png) | axe | obsidian | Weapon Merchant | Merzol | **new**: 1d8; 3 lb, as the bone axe |
 | ![](docs/items/bone-great-axe.png) | great axe | bone | Jark, Weapon Merchant | Scar's henchmen | **new**: 1d10, two-handed; lighter than metal (and breaks as bone does); a warrior's starting great axe |
@@ -357,10 +330,7 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 
 ## Every mundane armour piece
 
-Every plain piece of armour and every plain shield in a game with the new
-items, as the weapons above: who sells it and who carries it. Ring, brigandine
-and scale armour are bone on Athas. **AC better by** is what each piece takes
-off AC 10 (the game's own numbers; a character's AC adds up its pieces).
+Ring, brigandine and scale armour are bone. Subtract each piece's improvement from armour class (AC) 10. Lower is better.
 
 | Worn on | Material | Item | AC better by | Sold by | Carried by, or found in | Notes |
 |---|---|---|---|---|---|---|
@@ -384,17 +354,11 @@ off AC 10 (the game's own numbers; a character's AC adds up its pieces).
 | Hand | wood | Shield | 1 | the Obsidian Smith (Draj) | Wyvern Master, Chaya, Elven Leader, Templar, a chest in the slave pens, Runner Leader and Court Guard (the Grey Isles), Count's Guard, Pehtucl, Balint and Maxtlixoco (Draj) | — |
 | Hand | leather | Shield | 1 | — | Keldar, Templar, Caravan Master, the arena's champions (the half-giant, the halfling, the elf) | — |
 
-The game has the bone scale set but places only its chest piece. The mod puts
-the arm and leg pieces and a Bone Helm of its own
-(![](docs/items/bone-scale-arm-armor.png) ![](docs/items/bone-scale-leg-armor.png)
-![](docs/items/bone-helm.png)) in the slave pens' chest with the chest piece and
-the Arrows +3, and the game's leather Helm (![](docs/items/leather-helm.png)) on
-**Kurzak**, in the slave pens.
+In the slave pens, search the chest for bone scale chest, arm ![](docs/items/bone-scale-arm-armor.png) and leg ![](docs/items/bone-scale-leg-armor.png) pieces, a Bone Helm ![](docs/items/bone-helm.png) and Arrows +3. Kurzak wears a leather helm ![](docs/items/leather-helm.png).
 
 ## The mod's new items
 
-Three things the game meant to give and never did (found by ElWardoLoco, Preserver Engine) are in it
-with the mod:
+Look for these three rewards.
 
 | Item | Value in ceramic | Where to find it |
 |---|---:|---|
@@ -402,62 +366,29 @@ with the mod:
 | Feather | 5 | Hit the arena's vulture for two feathers. One nest also holds a feather with the magical fruit. |
 | [Leather Helm +1](#head) | 4,000 | A chest in the Subterranean Temple beneath Teaquetzl. |
 
-What the mod's [new items](FEATURES.md#new-items) cost, the armour that needs saying more of,
-their icons and names, what Alagorn tells of them, and Pehtucl's chest. Where each is, and what it does, is in the
-tables above.
+Start a new game to find everything. In an existing game, look for new gear on people in regions you haven't entered yet. Keep the Loader running for the arena ring and Thornwall. A thief can [steal](FEATURES.md#picking-pockets) Shadowseeker, Gutterknot and Mindshard.
 
-**How they get into the game.** All but the arena's ring and Thornwall (which the Loader hands over
-itself, while it runs) are written into the game's own data each time the Loader starts it. So the
-game makes them with their people and chests, and then keeps and saves them like its own. An item
-carried by one of a group is given to one person there, so it shows only in a region the party
-hasn't yet entered in that game. People who
-fought bare-handed carry what the armed of their kind do. A thief can lift
-Shadowseeker, Gutterknot and Mindshard ([picking pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)).
+For two-handed swords, lotulis, double spears, trikals, javelins and darts try Teaquetzl and the Grey Isles' merchants' isle. The latter sells metal two-handed swords and lotulis. Take a metal javelin from the slave pens' rack. Try Melkor in Gedron for an obsidian lotulis or bone great sword.
 
-**Wake of the Ravager's weapons in Shattered Lands.** Six of the sequel's weapons the game has none
-of (a two-handed sword, the lotulis, double spear and trikal, the javelin and darts) are in the shops
-of Teaquetzl and the Grey Isles' merchants' isle, and on people of the like: the arena's gladiators, the
-Drajian Guards, a Templar in the slave pens, the Silt Runners, the White Sand Outlaws, Teaquetzl's Village Heroes and
-Elite Guards. Each has a [weapon spec](WEAPON-SPECS.md) of its own. Three come in metal too (a
-two-handed sword and a lotulis at the merchants' isle, a javelin on the slave pens' weapon rack), and
-there are an obsidian lotulis for fire clerics and a bone great sword for water clerics (at Melkor's in
-Gedron). Magic ones come along the way through the game, the weaker early (where each is: [weapons](#weapons),
-[missile weapons](#missile-weapons-and-ammunition)).
+**Grey Isles loot**
 
-**What the Grey Isles' foes carry.** The people the party fights there drop what they fight with. The silt runners'
-spearmen carry an obsidian javelin (1d6, thrown) and a bone polearm. Their leaders carry a bone short sword and
-a wooden shield. The outpost's house guards and the pens' guard carry bone polearms and wear leather on chest, arms and
-legs, which is all their AC; the house's captain wears a second Inixhide with leather arms and legs and swings Headsman, a great axe +2. The
-house's agent in the market has an obsidian short sword, a bow with 24 arrows and a leather chest. Some runners, guards and ssurran
-raiders carry a guava or grapes, as the slave pens' templar does. The judge's eight Court Guards each have an old obsidian long
-sword and a wooden shield. The people the party only talks to carry nothing worth taking.
+- Silt runners carry obsidian javelins (1d6 thrown) and bone polearms. Leaders have bone short swords and wooden shields.
+- Outpost and pens guards wear leather on chest, arms and legs and carry bone polearms. The captain wears Inixhide with leather arms and legs and wields Headsman. The market agent has an obsidian short sword, bow, 24 arrows and leather chest.
+- Check runners, guards, ssurran raiders and the pens' templar for fruit. Each of the judge's eight Court Guards carries an old obsidian long sword and wooden shield.
 
-**What Draj's foes carry.** The Drajian Guards of the market and of Balint's stores, and the Temple Guards, carry a
-lotulis, a bow and 24 arrows, and wear leather on chest, arms and legs. The Jaguar Warriors have an obsidian long
-sword and the same leather, and the Arena Guards of the old slave pens an obsidian long sword, a bow with 24 arrows and leather
-on chest and arms. The Elite Guards have a metal long sword and bone scale on chest, arms and legs, and the Moon
-Priests a lotulis and brigandine on chest, arms and legs. Pehtucl and Balint each have an obsidian long sword, a wooden
-shield and a set of bone scale, and Count Kalkin's two guards the same with a leather helm. House Tsalaxa's guards and the hired
-knives have bone long swords and leather, the villa's half-giants two obsidian long swords each and brigandine, and Ydris an
-obsidian dagger and leather. Some of them have a piece of fruit. The best is
-on Maxtlixoco: Moonlight, the Jaguar Helm, Moonscale's three pieces and a wooden shield. The golem leaves only
-its heart. Of the arena's two braxat one has the Braxat Shield and the other two gems, and each has a spiked club. The chests of the villa and the pyramid hold gems, rings, clothes and plain gear, and one in the
-pyramid's archive has two scrolls.
+**Draj loot**
 
-**Small finds.** On the Grey Isles' maps and Draj's, 97 chests, crates, cabinets, jars, bags, heaps of junk and skeletons
-can be searched too. They hold a few ceramic pieces or plain gear (daggers, clubs, bone maces, a pick, bows and arrows, helms, wooden
-shields, clothes, torches), and now and then a gem or a ring. Some are empty, and nobody minds the search. The
-tables above leave them out.
+- Market, store and temple guards have a lotulis, bow, 24 arrows and full leather. Jaguar Warriors carry obsidian long swords with full leather. Arena Guards carry those swords, bows and 24 arrows with leather chest and arms.
+- Elite Guards carry metal long swords with bone scale. Moon Priests carry lotulis with brigandine. Pehtucl, Balint and Kalkin's guards have obsidian long swords, wooden shields and bone scale. Kalkin's guards add leather helms.
+- House Tsalaxa guards and hired knives carry bone long swords with leather. Villa half-giants wear brigandine and carry two obsidian long swords each. Ydris has an obsidian dagger and leather. Check for fruit too.
+- Maxtlixoco carries Moonlight, Jaguar Helm, three Moonscale pieces and a wooden shield. The golem leaves its heart. Both arena braxat carry spiked clubs. One has the Braxat Shield, the other two gems.
+- Search villa and pyramid chests for gems, rings, clothes and gear. The archive has two scrolls.
 
-**Scrolls on defilers.** With [defilers' scrolls](FEATURES.md#defilers-scrolls) on, each defiler in a
-fight has a 1 in 20 chance of carrying a scroll of a random preserver spell (the game's 69, and the
-new ones with the new spells on), found on its body when it dies. The defilers are those the game
-makes defilers, on either side: Balkazar, Wyrmias, Tara, the Troop Leader, the arena's Defiler, the
-Dark Spiders and the Spider Mother, the Hermit, and the thri-kreen Click-tunk!, Churr-te-tunk! and
-Cheee-smak-tunk!. Celgor in the pens keeps his own. It is the game's own kind of scroll (3,000 a spell level to
-sell). Each defiler is rolled for once a fight, the arena's later ones too. A fight played again from
-a save is a new chance, and a game saved mid-fight keeps the scroll given. The dice log doesn't show
-the roll.
+Across both regions you can search 97 containers, skeletons and junk piles without offence. Some are empty. Others hold coins, plain gear, gems or rings.
+
+With [Defilers' scrolls](FEATURES.md#defilers-scrolls), check bodies on both sides for random preserver scrolls. Each defiler gets one hidden 1-in-20 roll per fight. Replaying the fight rolls again. Mid-fight saves keep the result. New spells join the 69 possible spells when enabled. Scrolls sell for 3,000 per spell level.
+
+Check Balkazar, Wyrmias, Tara, the Troop Leader, arena Defilers, Dark Spiders, Spider Mother, the Hermit, Click-tunk!, Churr-te-tunk! and Cheee-smak-tunk!. Celgor keeps his own in the pens.
 
 ### Carried lights
 
@@ -472,31 +403,12 @@ the roll.
 
 ![The Far Sands at night: a wide ring of white light around the party, one of them wearing the Lantern of Continual Light, and two salt traders in the dark beyond it](docs/lantern-continual-light.png)
 
-People carry them too: about one in three of a band of raiders, slavers, guards or Draxans at night,
-random encounters' bands included, and Celgor, the Defiler of the arena's opening show. A foe's falls with it as a
-real torch or lantern (a torch with an hour of fuel); a friend's is only seen.
+About one in three raiders, slavers, guards or Draxans carries a light at night. Celgor carries one too. Enemy lights drop as loot. Friendly lights stay with their owners. Prices exclude Charisma. The widest [light](FEATURES.md#day-and-night) counts.
 
-Prices are before [the leader's CHA](PLAYING-WITH-THE-MOD.md#shops). How far each lights (the widest worn
-counts): [day and night](PLAYING-WITH-THE-MOD.md#day-and-night).
-
-With **Day and night** on, a held torch burns for an hour of game time; stowed, or with the switch
-off, it keeps the fuel it has. After a completed rest the party relights every torch it still has,
-in hand or pack, with an hour's fuel (the hours of a rest, a [wait or a long way](PLAYING-WITH-THE-MOD.md#travel-and-waiting)
-don't burn it); an interrupted rest gives none, and a torch that burns out is
-gone. Other people's torches never burn down. The lanterns (the hooded one's oil included) and the
-coin, a magic necklace, never run out.
-
-**The Lantern of Continual Light** shines like the coin, 60 pixels around its bearer, and leaves the neck
-free for an amulet. **The Lantern of Continual Darkness** spreads magical darkness just as far, by day as well as
-at night, for whoever wears it, friend or foe. Torches, oil lanterns and fires don't shine in it, and where it meets
-continual light (the coin or the other lantern) both go out. It goes with its bearer and ends when they die. What it
-does in a fight: [magical darkness](PLAYER-GUIDE.md#magical-darkness).
-
-**Moonlight**, the high templar's sword, is a light too. While its owner wields it, it shines as far as the coin does,
-with the same light, so its owner needs no lamp. In a pack it is dark. Where it meets magical darkness both go out.
-With **Day and night** off it stays at +2 around the clock.
-
-**Other magic gear that gives light**, while it is worn or readied:
+- With **Day and night**, a held torch lasts one hour. Stow it or turn the option off to save fuel. Rest, waiting and long journeys use none. Completing a rest refills all surviving torches, including packed ones. An interrupted rest gives nothing. Burnt torches vanish. Other people's torches stay full.
+- Lanterns and the coin last forever. The coin, Continual Light lantern and drawn Moonlight sword reach 60 pixels. The sword stays +2 with Day and night off.
+- Continual Darkness follows the wearer day and night until death. Within 60 pixels it blocks fires, torches and oil lamps. Where it overlaps continual light, both cancel. See [magical darkness](PLAYER-GUIDE.md#magical-darkness).
+- These items also shine when equipped.
 
 | Item | Worn | Its light | Game |
 |---|---|---|---|
@@ -507,17 +419,13 @@ With **Day and night** off it stays at +2 around the clock.
 | Crystal Sword | A hand | blue-white, 30 pixels, as far as a torch | Wake of the Ravager |
 | Fire Ruby | Neck | a lantern's, 44 pixels | Wake of the Ravager |
 
-In a pack each is dark, and none burns down. Like a torch, they halve their bearer's hiding at night, and magical
-darkness puts them out.
+Packed gear gives no light. These lights need no fuel. Like torches they halve hiding at night and go dark in magical darkness.
 
-The lantern's own square, below the waist, leaves the girdle free for a belt. The square stays with
-**Day and night** off, and switching it moves nothing worn. A lantern worn on the girdle in an older
-save still gives light, and a lantern goes there if another mod has taken the square.
+The lantern slot below the waist leaves your belt free even with Day and night off. Switching moves nothing. Old belt lanterns still work. If another mod uses the slot, wear the lantern on your belt.
 
 ### Prices
 
-Prices follow the game's own (a price can't go past 65,535; the game's
-dearest, the Wand of Missiles, is 65,000):
+Prices in ceramic pieces top out at 65,535.
 
 | Item | Price |
 |---|---|
@@ -529,9 +437,12 @@ dearest, the Wand of Missiles, is 65,000):
 | Stoneheart | 65,000 |
 | Windlash, Javelin +1, Darts +1 | 2,800 (as the game's Sling +1; the sequel's Darts +1 2,000) |
 | Skycutter | 3,500 (as the game's Sling +2) |
-| Plain metal weapons | 50 to 500 (metal cahulaks 200, metal two-handed sword 500, lotulis and javelin 150) |
-| Plain obsidian cahulaks | 15 (bone 10, as the other obsidian weapons dearer than bone) |
-| Plain obsidian lotulis, bone two-handed sword | 30 (the stone lotulis 20), 100 (the obsidian one 150, the metal 500) |
+| Plain metal weapons | 50 to 500 (metal cahulaks 200, lotulis and javelin 150), and the two-handed sword 1,650 |
+| Plain bone weapons | dagger 6, axe 15, mace 24, short sword, polearm and great axe 30, two-handed sword 150 (the long sword 45) |
+| Plain obsidian and stone weapons | dagger 10, axe 25, pick 35, mace 40, short sword and great axe 50, two-handed sword 250 (the long sword 75) |
+| Plain obsidian cahulaks | 15 (bone 12, as the other obsidian weapons dearer than bone) |
+| Plain obsidian lotulis | 30 (the stone lotulis 20) |
+| Arrows, darts | 1 each |
 | Bracers of Defense | 3,000 a point of AC, as the *Dungeon Master's Guide* has them (AC 9 3,000, AC 8 6,000, AC 2 24,000) |
 | Ring of Protection +1 | 15,000 |
 | Cloak of Protection +1 | 15,000 |
@@ -572,61 +483,24 @@ dearest, the Wand of Missiles, is 65,000):
 
 ### The Warden's Plate
 
-The **Warden's Plate** is plate mail +1 in four pieces, found in [Wake of the
-Ravager](ITEMS-RAVAGER.md#body-armour-in-the-sequel), each piece in a different part of its story. Up to 2.21.7 it was in
-Shattered Lands instead: a game with pieces of it keeps them, and they go with the party into the sequel. A wearer with no other help goes from AC 10
-to **AC −2** in the full set (lower AC is better). Each piece takes points off: the chest 4 (its AC 3,
-+1), the arms and legs 3 each (AC 2, +1) and the helm 2 (a helm's AC 1 with [helms giving AC
-1](FEATURES.md#helms-give-ac-1), +1), 12 in all. With that rule off the helm takes off only its +1, and
-the set gives AC −1. The game adds up its pieces' AC this way for all armour, so a full set does better
-than AD&D's plate mail +1 (one suit, AC 2: 8 off AC 10). It is metal armour, worn by the classes that can
-wear the game's chain (no single-class thieves), and kept from more with
-[class restrictions](CHARACTERS.md#what-each-class-may-use). **Grey's Scale**'s arm and leg
-armour is +2 on scale's AC 1, 3 better each (the game's: AC 2 and no plus, where the cluebook says "Scale, +2").
+Find this metal set in [Wake](ITEMS-RAVAGER.md#body-armour-in-the-sequel). Pieces from old Shattered Lands saves carry over. You need a class that can wear chain. Check [class limits](CHARACTERS.md#what-each-class-may-use).
+
+From AC 10, subtract 4 for the chest, 3 each for arms and legs and 2 for the helm. The set gives AC −2. Turn off [Helms give AC 1](FEATURES.md#helms-give-ac-1) and the helm saves only one point, for AC −1. Grey's Scale +2 arms and legs also save 3 each.
 
 ### The Chitinward
 
-The **Chitinward** is armour only a thri-kreen can wear: a chest, arm and leg
-piece of shaped chitin, the one armour the game's rule for thri-kreen (held
-items, gloves, amulets and the like, nothing else) lets one put on. Anyone
-else is told they can't use it. A thri-kreen's own shell is already AC 5, so
-the set is light: in Shattered Lands each piece is 1 better, as leather's, with
-no plus, so the full set takes a thri-kreen from AC 5 to AC 2. In [Wake of the Ravager](ITEMS-RAVAGER.md#arm-and-leg-armour-in-the-sequel) there is a
-greater set, +1: each piece 2 better, AC 5 to AC −1, and its chest gives Free
-Action while worn. (Up to 2.21.7 the sets were +1 and +2; a saved game's pieces
-change to these as it plays.) Neither is armour to the class
-rules, as Bracers of Defense aren't, so a thri-kreen druid (Thy'rokh, K'ratchek)
-or psionicist may wear it under the [class restrictions](CHARACTERS.md#what-each-class-may-use);
-a kit that wears no armour may too. Its pieces have no material. The one rule that
-counts it as armour, every piece of it worn, is a thri-kreen gladiator's armour bonus (a fifth of its level), in both games.
+Only a thri-kreen can wear these shell plates. Even druids, psionicists and kits barred from armour can wear them. They have no material. Each piece counts for the gladiator armour bonus of one fifth of your level.
 
-The lesser set is spread over Shattered Lands' thri-kreen foes: the chest is worn by the
-champions' Tohr-kreen, so it is there only in a game where the [champions'
-bout](PEOPLE.md#the-champions-bout) happens; the arms are carried by the Guardian, the
-thri-kreen in the Wyrm School; the legs by the Gemfields thri-kreen
-with Skycutter. A party
-[taken to the sequel](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) keeps
-its lesser pieces as they are, with their green shell; the sequel's greater set is a second, better
-one with amber-bronze plates. Both sets shimmer green.
+- **Shattered Lands** gives one point per piece, taking AC 5 to 2. For the chest fight the Tohr-kreen in the champions' bout. Find the arms on the Wyrm School Guardian and the legs on the Gemfields thri-kreen with Skycutter.
+- **Wake** has amber plates worth two points each, taking AC 5 to −1. The chest gives Free Action. Imported green pieces keep their lesser protection. Older saves update to these values.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-chitinward).
 
 ### Bracers of Defense
 
-A preserver can't cast in armour ([class
-restrictions](CHARACTERS.md#what-each-class-may-use)), so the mod adds AD&D's Bracers of Defense
-([where](#every-magic-item)). They are worn on the arms, in the arm armour's place, and
-give the AC their name says: AC 6 is 4 better than no armour, AC 2 is 8 better.
-As in AD&D they give nothing while armour is worn: on the arms, legs or chest,
-or a helm (bone, leather or metal, magical or not). A shield, rings and cloaks
-of protection, and the mod's circlet and crown (worn on the head, but not
-armour) go with them. They aren't armour to anything else: a preserver casts in
-them, a thief wears them, and a ring or cloak of protection still counts. In the
-game they are **BRACERS/DEFNS** with their plus (Bracers/Defns+4 is AC 6);
-their price: [Prices](#prices).
+Wear **BRACERS/DEFNS** on your arms in either game. Subtract the plus from AC 10. A +4 pair gives AC 6. Any class can wear them and preservers can cast.
 
-They are the same item in Wake of the Ravager, where the sequel's own bracers become AC 9, AC 4 and AC 2 pairs
-([the sequel's items](ITEMS-RAVAGER.md#other-worn-items-in-the-sequel)).
+Arm, leg or chest armour or any helm cancels the benefit. Shields, rings, cloaks, circlets and crowns are compatible. See [Wake pairs](ITEMS-RAVAGER.md#arm-and-leg-armour-in-the-sequel).
 
 | AC 8 · Celgor | AC 6 · Arena defiler | AC 5 · Dagolar, Highest Sun's prize | AC 4 · Balkazar, Wyrmias | AC 2 · Wake of the Ravager |
 |---|---|---|---|---|
@@ -636,12 +510,7 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 ### Robes
 
-Three magic robes for those who go without armour: preservers, psionicists and
-druids alone may wear them. A robe is worn on the chest, in the chest armour's
-place; like the bracers its plus betters AC only while no armour is worn on
-the arms, legs or head, and it isn't armour to anything else: a preserver
-casts in it, and a ring or cloak of protection still counts. Bracers go with
-it.
+Only preservers, psionicists and druids can wear robes. Equip one on the chest. Armour on arms, legs or head cancels its AC bonus. You can still cast and benefit from bracers and protection rings or cloaks.
 
 | Icon | Robe | What it does |
 |---|---|---|
@@ -649,52 +518,13 @@ it.
 | ![](docs/items/veiled-robe.png) | **Veiled Robe** (+2), a robe of the Veiled Alliance | AC 2 better; +1 on every save; a wizard spell slot more at spell levels 1, 2 and 3 where the wearer has any |
 | ![](docs/items/wyrm-silk-robe.png) | **Wyrm Silk Robe** (+2) | AC 2 better; +1 on every save; Resist Fire while worn; a druid changes [shape](PLAYER-GUIDE.md#shapeshift) once more a day |
 
-Where they are: [Every magic item](#every-magic-item); their prices: [Prices](#prices).
-
-The dice log and the Loader name a robe among a save's modifiers. Alagorn tells the story of each.
+The dice log shows the robe's saving throw bonus.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#robes).
 
 ### Icons and names
 
-The [item tables](#every-magic-item) show each magic item's inventory icon. Many adapt the
-plain item's picture. The named weapons, shields and each tier of Bracers of Defense are
-drawn pixel by pixel (Codex drew the named weapons, the worn items and the bracers; Claude drew Last Word). Each shimmers in its story colour as the game cycles its palette. No glow
-covers more than about 15% of an icon (a small one keeps at least four pixels): where a whole blade or head would glow, sparks run along it.
-
-Bloodwrath is the original game's fire example. In the mod, the Searing Blade, Emberlash,
-Nightsliver, Drakejaw, Headsman, the Obsidian Lotulis +1 and the Drake Armor also use fire. Kreenfang, Thornwall, Gutterknot, Deepbiter, Inixhide, Hornblade, Blackmace,
-the Boots of Speed, the Sling +1, Greenbright, Ironbulwark and Last Word (all three from the Green Age) shine green. Silk Armor, the Living Cloak
-and the cloak and boots of Elvenkind share that green. Glasshewer, the Terror Blade, Dag's
-Dagger and Mindshard shine violet. Linebreaker, Gutterward, Dunesong, Light of Dawn, the
-arena's Ring of Protection +1, Stillwater, Hayneedle, the Cloak of Displacement and the Manual of Quickness in Action use water blue. The Ring of Fire Resistance's stone burns with fire. Windlash, Galefang
-and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark night-steel blade. The Bracers of Defense take the two colours the sequel gave its own bracers: green for AC 9, AC 8, AC 6 and AC 5, water blue for AC 4 and AC 2.
-
-The imported weapon kinds follow the sequel's colours. The Lotulis +1, Double Spear +1,
-Darts +1 and Javelin +1 shine green. The Lotulis +2, Trikals and Great Swords shine water
-blue, and the Double Spear +2 shines fire. The Cahulaks +2 shimmer blue; the Cahulaks +1,
-Emberlash and Ironwhirl carry fire. Spell arrows' heads, not the quiver, take their spell's colours, with icy blues for
-Chill Touch, gold and white for Shocking Grasp, and violet for Vampiric Touch.
-
-**The game's own magic items.** The game makes most of its magic items' icons shine in the
-inventory, a shop and on the ground, but left some still. The Loader gives 20 of them the shine of
-the others: the Parting Staff, the Chameleon Gloves, the Hornblade, the Cahulaks +1 (now
-Arant's), Dag's Dagger, the Terror Blade, Blackmace, the Shimmer, Drake and Silk Armor,
-Tanelyv's three pieces, Grey's arm and leg pieces, the Living Cloak, the Golden Torque, Light of
-Dawn, El's Ring and the Orb of Knowledge. The three that shared a plain item's picture get one of
-their own, and the Silk Armor and the Living Cloak shimmer green. Twelve more had a glint of a pixel
-or two, too small to see; they get a shine as the rest, in the same colour: the Helm of Might,
-Soulcrusher, the magic arrows, El's Drinker, Balk's Staff, El's Shield, the Helm of Contemplation, the
-Quicksilver Glove, the Wand of Missiles, the Wildwynd Wand and two necklaces. The mod's own magic
-items are never in fire by default: they shine as their story has it (fire for the burning ones,
-such as the Searing Blade), else in the colour Wake of the Ravager gives its own of that kind (water's
-blue, the air's white and blue, violet or green). Most of the games' own glows cover 3 to 20% of an icon.
-
-Dropped items show their icons on the map. A magic weapon glints on its wielder's figure
-in the same colours. The game's names are at most 15 letters, so the rings are
-**RING/PROTECTION** and the cloak **Cloak/Protectn**; the Loader's screens and
-the log give them in full. As with its own items, the game puts the material
-first: **Leather Inixhide**, **Metal +1 Shadowseeker** in the item box.
+Dropped items show their icons. A magic weapon glints in the same colours on its wielder. The game puts material first and shortens names to 15 letters. Check the Loader or log for full names like Ring of Protection (**RING/PROTECTION**) and Cloak of Protection (**Cloak/Protectn**).
 
 ![Two item icons from the inventory screen: Arrowbane, a silver circlet, and the Sunking Crown, a gold crown](docs/head-items.png)
 
@@ -702,65 +532,28 @@ first: **Leather Inixhide**, **Metal +1 Shadowseeker** in the item box.
 
 ### Alagorn's stories
 
-**Alagorn**, the wizard of the Painted Badlands who identifies magic items,
-tells the story of every one of the mod's magic items in [Every magic
-item](#every-magic-item) when the party carries it, but for Celgor's scrolls. The story is in the
-menu the game would put the item in (swords, weapons, rings, necklaces, armor, shields, clothes or
-other items), before "Nothing". Under "Weapons or Armor" he has two menus of the mod's own:
-**Arena weapons** (cahulaks, lotulis, double spears and trikals) and **Missile weapons** (Windlash,
-Dunesong, Skycutter, javelin, darts and the spell arrows). As with the
-game's own, one story for each kind: the five pairs of bracers share one, and
-so do the rings of protection, and the cloaks. The pieces of [the Warden's Plate](#the-wardens-plate) a game from
-before 3.0.0 may hold each tell a part of Haldren's, the last of the Wardens.
+Bring magic items to Alagorn in the Painted Badlands. Look under the item's kind before **Nothing**. Under **Weapons or Armor**, try **Arena weapons** for cahulaks, lotulis, double spears and trikals. Try **Missile weapons** for Windlash, Dunesong, Skycutter, javelins, darts and spell arrows.
 
-Two of the game's own stories now say what the item does (always, a fix of the
-game's text): the **Quicksilver Glove** (his menus called it "Quicksilver
-Gauntlets", grafting a weapon to the hand) "holds a psionic charge. Whatever it
-strikes is blasted from within, and the blast can shatter what the foe wears":
-it casts Detonate on every hit; the **Helm of Contemplation** (a "shield of
-thought against all psionic attacks") "turns a creature's gaze back on itself":
-Gaze Reflection.
+Celgor's scrolls have no story. Bracers, protection rings and cloaks share one story per kind. Each old Warden's Plate piece tells part of Haldren's story.
 
-In [the wide item box](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) of Dark Sun Recompiled, a magic item lists what it does (saving
-throws, ability scores, spells), in both games. Under that, an item with a name of its own says in a line or two what it is and where it
-comes from. Emberlash and Ironwhirl show the cahulaks' rule alone, which fills the box.
+In both games Recompiled's wide item box shows powers and often a short history. Emberlash and Ironwhirl use the space for the cahulaks rule.
 
 ### Pehtucl's chest
 
-The chest beside Pehtucl, the slave pens' head templar, holds the Cloak of
-Protection +1 and the Eternal Light Coin. It is locked, with a poisoned needle in the lock, and can only
-be worked from beside it. Used by a thief, it is first searched for traps
-(find/remove traps: the needle drawn out, or set off) and then picked (open
-locks; a failed try can be tried again (by the same thief only once
-they have gained a thief level; another thief may try at once)). Anyone else can try to bash it open
-(5% a try, and 5% more for each of STR 18, 20, 22 and 24), which sets the
-needle off if it is still there. A needle set off is a trap as the game's are:
-the party's best at find/remove traps may still spot it in time (or Detect
-Traps), else it does 2d6 poison damage to the one who sprang it. Once open, it stays open. It comes with a new game, with
-**New items, magical and mundane** on.
+Start a new game with **New items, magical and mundane**. Stand beside the head templar's chest in the slave pens for the Cloak of Protection +1 and Eternal Light Coin.
+
+- A thief checks the poisoned needle first, removing or triggering it, then picks the lock. After failure switch thieves or gain a thief level to retry.
+- Others can bash it. Start at 5% per try and add 5 percentage points at Strength 18, 20, 22 and 24. This triggers any remaining needle.
+- Detect Traps or the party's best trap finder may still catch it. Otherwise the opener takes 2d6 poison damage. The chest stays open.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#pehtucls-chest).
 
 ## Items against acid
 
-What each item's chance is, in the game and with
-[Items saving against acid as in AD&D](PLAYER-GUIDE.md#acid)
-(the easier of the game's number and AD&D's by material). Only armour worn on
-the arms, legs or chest can be lost, and the melee weapon held (the first in
-the character's list of held items with a melee reach: bows, slings and
-chatkchas never): helms, shields, cloaks, boots, belts, rings and amulets never
-are.
+With [item saves](PLAYER-GUIDE.md#acid), use the better chance in each row. Match material and magical bonus in both games. Only worn chest, arm and leg armour can break. Lose at most one piece per hit, the first to fail.
 
-- **In Shattered Lands** the danger is the Rampager's acid, to armour alone. The game checks on
-  every such hit, whether or not the target's save against the attack succeeds. The Babau's corroding
-  touch, which took weapons too, is [a deadly poison with the
-  mod](MAGIC.md#the-monsters-as-the-manual-describes-them).
-- **In Wake of the Ravager** it is the spell Crystal Brittle: the weapon first, then armour if the
-  weapon came through. An item of the sequel saves as the item of the same material and plus in these
-  tables.
-
-At most one piece of armour is lost to a hit: the first that fails, in the character's list. A worn
-piece with no magical power is lost at once in the game (0%); one with a power never is (100%).
+- **Shattered Lands** checks armour on each Rampager acid hit even if you save. Babau touch poisons instead.
+- **Wake** checks the first held melee weapon against Crystal Brittle. If it survives, check armour. Bows, slings and chatkchas are safe.
 
 ### Chest
 
@@ -802,10 +595,7 @@ Each piece on its own, as the chest.
 
 ### Weapons held
 
-The first melee weapon held, by material, the game's and the
-mod's. With the mod only the sequel's Crystal Brittle puts one at risk. A weapon's spell (Dark Flame's Burning Hands) is a magical power. Only a
-melee weapon is ever taken: chatkchas (the Chatkcha +1, ***Skycutter***),
-slings and bows never are:
+A weapon spell counts as a magical power.
 
 | Item | Saved in the game | Saved with the mod |
 |---|---|---|

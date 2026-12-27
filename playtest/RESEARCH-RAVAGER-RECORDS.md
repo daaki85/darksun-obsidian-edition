@@ -206,8 +206,11 @@ spell's summary. Escape goes back to the title menu, and S there starts a new ga
 The sequel's scrolls: types 4Dh (wizard: One-use Scroll, 313xx, +0Eh 1; Spellbook, 310xx) and 4Eh
 (priest), the spell at +2 and +10h; SL's wizard spell n is the sequel's spell_place(n) + 1, SL's
 priest scroll word w is w + 97.
-The roster the ADD list offers is CHAR 32-39, a place listed while its CACT word isn't 0 (the
-install's 32-35 are 0; CHAR 44-46 and 60 with CACT set weren't listed); the game's DELETE writes CACT
+The roster the ADD list offers is CHAR 1-39 (the list's builder at 58475h, "full" at 6FB12h), a place listed while its
+CACT word isn't 0 (the install's 32-35 are 0; CHAR 44-46 and 60 with CACT set weren't listed). The CACT is the
+character's number, its creature's +6: EDIT NAME writes the character into the place with its number (6E4D6h), and NEW
+takes the lowest free one from 8015h (6ED7Dh; the sheet's +0Eh has it too). Shattered Lands' parties all have 8001h-8004h or
+82FDh-8300h, so the Loader's transfer gives each member a free one from 82FCh down (`ravtransfer.NUMBERS`); the game's DELETE writes CACT
 0 at once and keeps the CHAR.
 **The party's money and the game's numbers in a new game** (2026-12-12, logs/2026-12-12-ravager-ceramics.md): the
 live far pointers are in the money's segment (the load + 3C13h, selector 2E8h): 343h, 347h the numbers, 34Bh the
@@ -828,7 +831,9 @@ and its [creation screen](PLAYTESTING.md#the-creation-screen), 2026-12-07.)
   640x480, so a game y is the window's / 2.4 (not / 2): Ar'Anda's left hand 173,90, missile 65,50, right
   hand 65,91, portraits 30,21 / 30,71, backpack 196,27 / 45 / 63 / 81, DROP 206,135. In Notaku's shop SELL is
   292,164 (an item on the pointer first), TAKE IT 145,92, the list's first place 253,88, MORE 255,164; the
-  list is drawn one change behind, so read `ravshop.py shop` before buying. **An item's AC in the sequel** (logs/2026-11-29-docs-pictures-bracers.md): the
+  list is drawn one change behind, so read `ravshop.py shop` before buying. From `ravager-after-ambush` at y 1224, x 296, y 936 with the look pointer up,
+  Notaku is at 175,16 and his Look box's talk button at 195,66; the keys 3, 1, 3, 2 then open the shop
+  (logs/2026-12-27-item-prices.md). **An item's AC in the sequel** (logs/2026-11-29-docs-pictures-bracers.md): the
   inventory panel's `AC:` line (with `ravdice.py` attached), after another portrait and back, twice; an item's
   slot byte (+13h) written in memory moves it (0 the arm slot, 14 and up the pack). Read each step right after its
   edit: a save left open in the inventory can run on into a fight. A one-use scroll's spell icon

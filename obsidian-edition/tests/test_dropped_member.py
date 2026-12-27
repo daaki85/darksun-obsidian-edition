@@ -35,7 +35,7 @@ class FakeGd:
         rec[game.CREATURE_NAME] = ord("A") + member
         rec[game.CREATURE_STATUS] = game.STATUS_OKAY
         for offset in game.CREATURE_ITEM_LISTS:
-            struct.pack_into("<h", rec, offset, 472)
+            struct.pack_into("<h", rec, offset, 472 + member)
         return bytes(rec)
 
     def creature_name(self, member):
@@ -58,7 +58,7 @@ class DroppedMemberTests(unittest.TestCase):
         with mock.patch.object(ring, "Items", lambda gd: None), \
                 mock.patch.object(pickpocket, "_chain", lambda it, thing: asked.append(thing) or []):
             self.assertEqual(pickpocket.mend_lists(FakeGd()), [])
-        self.assertEqual(len(asked), 4)  # (the held and the worn list of the two who are there)
+        self.assertEqual(set(asked), {472, 473})  # (the lists of the two who are there, nobody else's)
 
     def test_gets_no_loot(self):
         self.assertEqual(loot._takers(FakeGd()), [0, 1])

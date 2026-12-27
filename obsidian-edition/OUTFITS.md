@@ -1,15 +1,10 @@
 # Outfits and portraits
 
-*Part of Obsidian Edition's documentation, from the [README](README.md) and [Features and
-rules](FEATURES.md#what-the-party-wears): every class outfit the party wears on the map and every painting of the
-inventory and the creation screen, race by race, in both games. The mod [needs both games](README.md#requirements).*
+In both games, your character's classes decide what they wear under their equipment.
+The small figure on the map, in combat, beside the party and during creation shows this **class outfit**.
+The full-length portrait in the inventory and on the creation screen shows the same clothes.
 
-With the mod (always on, no switch, in both games), each party member is dressed for their classes.
-On the map, in a fight, in the party column and in the creation screen's small figure, they wear a
-**class outfit** drawn for the mod on the game's own figures and poses. On the inventory and at the top
-left of the creation screen, they are shown in a full-length **painting** dressed the same way. Whatever
-they carry or wear is drawn over the outfit, as the [features page](FEATURES.md#what-the-party-wears)
-tells. *Without the mod:* every character of a race and sex looks the same, whatever their classes.
+You can [see how equipment looks over the outfit](FEATURES.md#what-the-party-wears) or find your character's race below.
 
 How it works:
 [DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-the-party-wears).

@@ -86,6 +86,17 @@ SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     #   was healed. No count holds on every machine, and number 30 is other scripts' too, so the count and the way
     #   back are jumped over (as debug_sight's prints): she waits until the party comes.
     "healer_waits": (182, 0x75, bytes.fromhex("06871e18871ed9012c3e008413020f67"), bytes.fromhex("640085") + b"\x61" * 13),
+    #   melody_scale: Melody, the mines' foreman, takes the party's ore "over to the scale ... Follow me", runs 32 squares in
+    #   1.4 seconds and, where nobody is within 6 squares of her as she stops (76 at 1A35h), says "Where'd he go? Oh well.":
+    #   nobody can keep up, so the ore could never be sold. The scale is within 99 squares now: she weighs it.
+    "melody_scale": (76, 0x1A35, bytes.fromhex("18e28c8089268925e1d98f06"), bytes.fromhex("18e28c8089268925e1d98f63")),
+    #   tunnel_*, jump_across: a square's watch says whose step counts (its last number: 0 the leader's, 1 any member's, 2
+    #   anybody's). Two of the Upper Mines' 53 ways and one of the two places to jump at said 2, so a miner wandering
+    #   by asked the party "Do you wish to enter the tunnel?", wherever it stood. The leader's now, as the others.
+    "tunnel_miners": (("MAS ", 56), 0x22D, bytes.fromhex("688f1b8f44000100518f02"), bytes.fromhex("688f1b8f44000100518f00")),
+    "tunnel_north": (("MAS ", 56), 0x80, bytes.fromhex("688f708f07000100518f02"), bytes.fromhex("688f708f07000100518f00")),
+    "jump_across": (("MAS ", 63), 0x1A6, bytes.fromhex("6a8f5d8f248f028f01114600bc8f02"),
+                    bytes.fromhex("6a8f5d8f248f028f01114600bc8f00")),
     #   peon_look: a camp's peons each get the look handler of their kind's script (GPL 45 at C3Ch: the
     #   leaders' kinds -137, -131, -135, -133, the peons' -138, -132, -136, -134); the last peon's (CDBh)
     #   went to -133, its leader, so peon -134 said nothing when looked at.
@@ -182,7 +193,6 @@ def _object_sites(script, old, new, sites):
         SLIPS[f"object_{script}_{at:x}"] = (script, at, f"{prefix}91{old:04x}", f"{prefix}91{new:04x}")
 
 
-_object_sites(79, 5043, 5044, [(0xD50, "25"), (0xD63, "25"), (0xD76, "25"), (0xEA7, "5e")])
 # Ordinary hostile fire elementals, like the other volcano encounter in GPL 188.
 _object_sites(187, 412, 423, [(0x5ED, "25"), (0x5FB, "25"), (0x609, "25")])
 _object_sites(1, 421, 423, [(0x9E3, "25"), (0x9F1, "41"), (0x9FA, "25"), (0xA08, "41")])
@@ -202,7 +212,6 @@ _object_sites(123, 552, 551, [(0x15A, "18e28c808925"), (0x16A, "228f12"), (0x174
 # The miner in GPL 283 asks for this denomination or 100 loose ceramic.
 _object_sites(325, 911, 906, [(0x89D, "398f01")])
 _object_sites(283, 911, 906, [(0x3EE, "18e28c398f01")])
-_object_sites(79, 5042, 5044, [(0x16F6, "5e")])
 # Plain bodies and the emptied rack, as in the other scenes in these areas.
 _object_sites(58, 1016, 2216, [(0x169, "228f098927e28c1e")])
 _object_sites(29, 2205, 2216, [(0x18F, "228f098927e28c1e")])
@@ -1125,7 +1134,9 @@ def scenery(chunks):
             rows = [r._replace(data=bytes(buf)) for r, buf in zip(rows, (person, sheet))]
             made["RDFF", 455] = dataitems.renumbered(dataitems.chunk(rows, end), 455)
             made["OJFF", 455] = chunks["OJFF", 567]
-    for obj, src in ((5001, 1334), (5890, 5891)):
+    # The small ore car that comes to a switch (GPL 79, 5043) had no object. It is a thing of its own, with the picture of
+    # the big car's right half (5044): shown as 5044 itself, "Stay here" sent the first 5044 it found away, the big car's.
+    for obj, src in ((5001, 1334), (5890, 5891), (5043, 5044)):
         if any((kind, obj) in chunks or (kind, src) not in chunks for kind in ("OJFF", "RDFF")):
             continue
         made["OJFF", obj] = chunks["OJFF", src]

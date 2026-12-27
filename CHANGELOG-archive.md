@@ -4779,7 +4779,7 @@ and how each part works now in the [development notes](obsidian-edition/DEVELOPM
 - **How the game works** moved out of the README into `obsidian-edition/HOW-THE-GAME-WORKS.md` (the
   original game's own rules, about 490 lines), the README keeping a list of its sections.
 - **One source for the kits' numbers:** the README's kit tables.
-- **[The game's bugs, fixed](obsidian-edition/FEATURES.md#the-games-bugs-fixed):** a README section
+- **[The game's bugs, fixed](obsidian-edition/GAME-BUGS.md):** a README section
   with every bug of the game's own the Loader mends, the spells' among them, and a line for them
   under What it does on both front pages.
 - **Rules the game got wrong** (the README's bug fixes, and a paragraph under the patch notes' Bug

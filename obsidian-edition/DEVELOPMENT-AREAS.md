@@ -965,7 +965,11 @@ full pack refuses it. For a trade use an `offer`, which gives everything or
 nothing. For a gift, put the flag and the XP for a reward inside
 `{"when": {"if": {"has": {"item": "relic"}}, ...}}`, so the line is offered again.
 Two reveal actions in one script leave the first only half changed, as the game
-keeps one arrival routine. An actor's `"unmasked"` gives its true form's stats,
+keeps one arrival routine. A layout `sheet` whose `hp` is below its `max hp` puts somebody down
+hurt (Draj's drained templar, 24 of 100). Both games fill everyone they put
+down to the most (SL 6836Ch, Wake 22996h), so the map's script writes the
+fewer points afterwards (command 40h, `areastory.HIT_POINTS`; Wake's field is
+worked out from its tables and no map uses it yet). An actor's `"unmasked"` gives its true form's stats,
 for example `{"level":9,"hp":65,"ac":0,"thac0":11,"xp":3000}` for the greater
 doppelgangers behind the patriarch and Dirssa. The `loot` of an actor with
 `unmasked` belongs to the true form: the disguise carries nothing, so nobody can

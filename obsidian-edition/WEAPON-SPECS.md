@@ -1,16 +1,10 @@
 # Weapon specs
 
-*Part of Obsidian Edition's documentation, from the [README](README.md) and [Features and
-rules](FEATURES.md#weapon-specialization): weapon specialization in full, who picks which weapon spec and when, the
-attacks a round, and grand mastery's dice. The [kits](KITS.md) that pick a weapon spec of their own have their other
-rules on their page. The mod [needs both games](README.md#requirements).*
+A **weapon spec** is training with one kind of weapon. If you pick long sword, you can use that training
+with any long sword, whether it's bone, obsidian or steel.
 
-A **weapon spec** is a weapon type a character trains in, whatever its material: a fighter who picks
-long sword is trained with every long sword, bone, obsidian or steel. With the mod (always on),
-fighters, gladiators and rangers pick weapon specs, as in AD&D, and a few kits pick one too. *Without
-the mod:* every warrior has 3/2 attacks a round in melee (three every two rounds; 2 a round from 7th
-level) with any weapon, and no other bonus; missile weapons shoot at the weapon's own rate for
-everyone.
+In both games, fighters, gladiators and rangers choose their weapons this way. Some [kits](KITS.md) get a choice too.
+You can [check your choices](#who-picks-what) or [see how often you can attack](#attacks-a-round).
 
 How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#weapon-specialization).
 
@@ -225,10 +219,11 @@ class or kit asks for them again after DONE ([Choosing a kit](KITS.md#choosing-a
 A new character starts the game with a plain weapon of its first weapon spec in place of the bone
 long sword the game gives warriors, in a material it may use, and the log notes it (`Grog starts
 with a plain obsidian long sword for the weapon specialization chosen, in place of the bone long
-sword`). A kit with a weapon spec of its own starts with a plain weapon of it too
+sword`). A kit with a weapon spec of its own starts with a plain weapon of it too, a Seeker's in a
+material its sphere allows
 ([Starting gear](KITS.md#starting-gear)).
 
-| Weapon spec | Starting weapon | For a cleric's sphere that can't use it |
+| Weapon spec | Starting weapon | For a cleric's or Seeker's sphere that can't use it |
 |---|---|---|
 | long sword | the game's bone long sword | obsidian (fire, earth) |
 | club, quarterstaff, bow | wooden (a bow with 20 arrows) | — |
@@ -321,7 +316,9 @@ thri-kreen's chatkcha, goes to the backpack), the weapon in hand staying. A thri
 its own gythka or chatkcha keeps its own. The +1 weapons are the sequel's own where it has one (long sword, dagger, mace, axe, quarterstaff,
 gythka, chatkcha, sling, lotulis, double spear, darts), else the mod's new ones (short sword, great axe,
 pick, polearm, cahulaks, staff sling); the club, two-handed sword, trikal and javelin, which have no +1 in
-either, are the sequel's plain one with a +1, and the bow is the plain bow with +1 arrows. The sequel knows all twenty-two: a lotulis specialist from Shattered
+either, are the sequel's plain one with a +1, and the bow is the plain bow with +1 arrows. One who can't use that
+one for its material gets a plain one of another made +1: a psionicist's short sword is of bone, a fire cleric's
+weapons are of obsidian and a water cleric's of bone or wood. The sequel knows all twenty-two: a lotulis specialist from Shattered
 Lands is a lotulis specialist there, with the sequel's own Lotulis. Its weapons take these weapon
 specs (the six that came from the sequel by its own weapons of them; the rest by name and dice):
 

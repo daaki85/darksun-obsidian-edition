@@ -217,6 +217,14 @@ class NpcItemTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<hhh", self.gd.creature(LEGCRUSHER), 8)[0], game.NO_ITEM)
         self.assertEqual(len(pickpocket.mend_npc_lists(self.gd, lambda rec: True)), 1)  # (Legcrusher's, then)
 
+    def test_mend_npc_lists_leaves_a_shops_stock(self):
+        """An item in no slot (Celgor's scrolls for sale, 0FFh): nobody wears it, and nothing is moved or told."""
+        it = ring.Items(self.gd)
+        item = it.word(ring.FREE_ITEMS)
+        self.assertTrue(npcitems.add_to(self.gd, PEHTUCL, npcitems.CLOAK_ITEM, None))
+        self.m[ITEMS + item * game.ITEM_SIZE + game.ITEM_SLOT] = 0xFF
+        self.assertEqual(pickpocket.mend_npc_lists(self.gd, lambda rec: True), [])
+
     def test_mend_npc_lists_leaves_the_records_of_an_earlier_area(self):
         """Somebody not on the map: the record an earlier area left behind, its lists others' items now
         (Celgor's on the giants' isle came to Cermak's gear, moved to and fro for ever, 2026-12-24)."""

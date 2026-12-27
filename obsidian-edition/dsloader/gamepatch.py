@@ -409,6 +409,97 @@ def title_leader(at: int, window: int, leader: int) -> "Patch":
                  b"\x68" + struct.pack("<H", leader) + bytes.fromhex("07" "4e" "2621366903" "0bc2"))
 
 
+def lone_leader(made: int, added: int, step: bytes, figures: int, places: int,
+                leader: int) -> "Tuple[Patch, ...]":
+    """The first member of a new party leads it, whichever place they were made in.
+
+    A character made (MADE) or taken from the list (ADDED) is set down where the party starts if they are the leader,
+    else off the map at (840h, 660h), as the party walks gathered. The leader is the first place until the player picks
+    another member: with nobody there, everyone was off the map, and START GAME showed the arena's corner with nobody
+    in it, answering nothing (the original game's own fault, seen in review 2026-12-27). Here a leader who has no figure
+    gives way to the member who comes in.
+
+    The room is the leader's place read over again for each of its two halves. STEP turns BX, a member's number, into
+    their figure's place in the list, FIGURES is DS's address of the first one's number in the draw list (-1: none),
+    PLACES of where the first one stands, LEADER the leader's segment's number: its words stay where they were."""
+    seg = struct.pack("<H", leader)
+    es_leader = b"\xb8" + seg + b"\x8e\xc0"  # mov ax,LEADER / mov es,ax
+    lead = bytes.fromhex("268b1e6903") + step  # mov bx,es:[369h] / STEP
+    figure = b"\x83\xbf" + struct.pack("<H", figures) + b"\xff"  # cmp word [bx+FIGURES],-1
+    x, y = struct.pack("<H", places), struct.pack("<H", places + 2)
+    was = (bytes.fromhex("263b066903") + b"\x75\x5f" + es_leader + lead + figure + b"\x7e\x3d" + b"\x8e\xc0" + lead
+           + b"\x8b\x87" + x + bytes.fromhex("8946fe") + es_leader + lead + b"\x8b\x87" + y + bytes.fromhex("8946fc"))
+    now = (bytes.fromhex("263b066903") + b"\x75\x25" + es_leader + lead + figure + b"\x7e\x3d"  # (jne lone)
+           + b"\x8b\x87" + x + bytes.fromhex("8946fe") + b"\x8b\x87" + y + bytes.fromhex("8946fc") + b"\xeb\x15\x90"
+           # lone: mov dx,LEADER (it has that) / ... / jg off the map / jmp takes
+           + b"\xba" + seg + lead + figure + b"\x7f\x28" + b"\xeb\x12")
+    takes = Patch("lone_leader_takes", made + 0x50, bytes.fromhex("b400" "0bc0" "751a" "eb18"),
+                  # jmp on / takes: mov es:[369h],ax, then the start's place, as for a leader
+                  bytes.fromhex("eb1e" "26a36903" "9090"))
+    add_was = (b"\x75\x3c" + es_leader + lead + figure + b"\x7e\x1e" + b"\x8e\xc0" + lead + b"\x8b\x97" + x
+               + b"\x8e\xc0" + lead + b"\x8b\x9f" + y + b"\xeb\x10")
+    add_now = (b"\x75\x1e" + es_leader + lead + figure + b"\x7e\x1e" + b"\x8b\x97" + x + b"\x8b\x9f" + y + b"\xeb\x24"
+               + lead + figure + b"\x7f\x0f" + bytes.fromhex("2689366903"))  # jg off the map / mov es:[369h],si
+    assert len(was) == len(now) and len(add_was) == len(add_now)
+    return Patch("lone_leader", made, was, now), takes, Patch("lone_leader_add", added, add_was, add_now)
+
+
+def dead_lead() -> "Patch":
+    """The keys 1 to 4 on the map give the lead to nobody who can't walk (out cold, dying, dead: +1Ch over 1), as to
+    nobody in an empty place. The game gave it to a dead member too: the view slid off the party, clicks scrolled it
+    and nobody walked (the original game's own fault, the playtest's, 2026-12-27; its own leader after a fight is asked
+    the same, 1C97Fh). Each key's handler kept its number in the word of who is walking (DS:4979h) before it asked
+    whether a fight is on; now it is kept after.
+
+    The four handlers (1B8C9h, 22 bytes each) share their tests, in the room of the first two."""
+    at, end, out = 0x1B8C9, 0x1B93A, 0x1BC55
+    was = bytes.fromhex(
+        "c41e651626837f06007503e97e03c70679490000eb41" "c41e651626837f40007503e96803c70679490100eb2b"
+        "c41e651626837f7a007503e95203c70679490200eb15" "c41e65162683bfb400007503e93b03c70679490300"
+        "b87e378ec026833e1900007403e925036a01ff36794990")
+    tests = at + 3
+    second, third, fourth, walk = at + 22, at + 44, at + 66, 0x1B920
+    leave = second + 5 + 11
+    def short(op: int, here: int, to: int) -> bytes:
+        return bytes((op, to - here - 2 & 0xFF))
+    first = (bytes.fromhex("b80000" "6bd83a" "8e066716" "031e6516" "26807f1c01")  # mov ax,0 / tests: imul bx,ax,3Ah /
+             + short(0xEB, at + 19, second + 5) + b"\x90")      # les bx,[1665h] + bx / cmp byte es:[bx+1Ch],1 / jmp
+    rest = (bytes.fromhex("b80100") + short(0xEB, second + 3, tests)
+            + short(0x77, second + 5, leave) + bytes.fromhex("26837f0600")  # ja leave / cmp word es:[bx+6],0
+            + short(0x74, second + 12, leave) + short(0xEB, second + 14, walk)
+            + b"\xe9" + struct.pack("<h", out - leave - 3) + b"\x90" * 3)
+    now = first + rest
+    for number, key in ((2, third), (3, fourth)):
+        now += bytes((0xB8, number, 0)) + short(0xEB, key + 3, tests)
+        now = now.ljust((fourth if number == 2 else walk) - at, b"\x90")
+    # mov bx,377Eh / mov es,bx / a fight on? / push 1 / mov [4979h],ax / push ax
+    now += bytes.fromhex("bb7e37" "8ec3" "26833e190000" "7403" "e92503" "6a01" "a37949" "50" "90")
+    assert len(was) == len(now) + 0 and at + len(now) == 0x1B937
+    return Patch("dead_lead", at, was, now)
+
+
+def guard_not_aiming(guard: int, wait: int, leaves: Tuple[int, int], fight: int, turn: int, mode: int,
+                     out: int) -> "Tuple[Patch, Patch]":
+    """G (GUARD) and WAIT do nothing while a spell or a power is aimed. The game wrote "Jenna GUARDS" at each press, but the
+    aim kept the turn, so it was still hers (the original game's own fault, the playtest's, 2026-12-27).
+
+    GUARD and WAIT, the END MOVE window's two, start alike: a fight on? (FIGHT's segment :19h), a member's TURN (DS)?, each
+    with a jump to OUT of its own. Now each jumps to one of the LEAVES before it ("jmp OUT"), and the room asks the
+    pointer's MODE (DS; 5 the aim). The turn's word is in AX after it, as the code goes on to take it."""
+    es = b"\xb8" + struct.pack("<H", fight) + bytes.fromhex("8ec0" "26833e190000")
+    load = b"\xa1" + struct.pack("<H", turn)
+    out_word = lambda at: struct.pack("<h", out - at - 2)
+    def one(name: str, at: int, leave: int) -> "Patch":
+        assert -128 <= leave - (at + 28) < 0
+        was = (es + b"\x75\x03\xe9" + out_word(at + 14) + b"\x83\x3e" + struct.pack("<H", turn) + b"\x04\x7c\x03\xe9"
+               + out_word(at + 24) + load)
+        back = lambda op, end: bytes((op, leave - (at + end) & 0xFF))
+        now = (es + back(0x74, 13) + load + b"\x3d\x04\x00" + back(0x7D, 21) + b"\x80\x3e" + struct.pack("<H", mode) + b"\x05"
+               + back(0x74, 28)).ljust(len(was), b"\x90")
+        return Patch(name, at, was, now)
+    return one("guard_not_aiming", guard, leaves[0]), one("wait_not_aiming", wait, leaves[1])
+
+
 def save_exit_mark(events: int, saved: int, left: int, call: bytes, back: int,
                    store: bytes) -> Tuple["Patch", ...]:
     """The save and load window's EXIT (and Esc, which goes the same way) clearing the mark that EXIT: SAVE GAME?'s
@@ -516,6 +607,22 @@ def menu_map(at: int, close: bytes, target: int, answer: int) -> Tuple["Patch", 
                             "807e08417505")),  # cmp byte [bp+8],41h (10305's) / jne that jump out; else the call
         Patch("menu_map_answer", target, word(answer), word(answer + 0x1D)),
         Patch("menu_map_drawn", at + 0x37, bytes.fromhex("e97401"), bytes.fromhex("e9c8ff")),  # jmp the test
+    )
+
+
+def view_dam_sign(at: int, plus: int, call: bytes) -> Tuple["Patch", ...]:
+    """View Character's "DAM: 1.5x1D8+4" put a "+" before any damage bonus, so a penalty read "1D8+-1" (2026-12-27). AT
+    its routine's "push 14h" where it adds a "+" (DS:PLUS, by the far routine at offset CALL) to the dice's sides in its
+    buffer ([BP-5Eh], 50h bytes) before it adds that to the line. Now the "+" is put at [BP-50h] and the bonus written
+    after it ([BP-4Fh]), and the line is given that from the "+" on, or from the bonus's own "-". The far call jumped
+    over keeps its segment word: the overlay manager fills it in."""
+    return (
+        Patch("view_dam_plus", at, bytes.fromhex("6a141e68") + struct.pack("<H", plus) + bytes.fromhex("168d46a2509a") + call,
+              bytes.fromhex("c646b02beb0d"  # mov byte [bp-50h],'+' / jmp (the line given the sides)
+                            # (called, AX the bonus's text) cmp byte [bp-4Fh],'-' / je / dec ax / ret
+                            "807eb12d740148c3")),
+        Patch("view_dam_bonus", at + 0x2A, bytes.fromhex("8d46a2"), bytes.fromhex("8d46b1")),
+        Patch("view_dam_text", at + 0x4D, bytes.fromhex("8d46a2"), b"\xe8" + struct.pack("<h", 0x06 - 0x50)),
     )
 
 
@@ -635,7 +742,6 @@ COPY_OPENS_SOURCE_FIRST = bytes.fromhex("8bf0" "40" "7414" "90" "680230" "16" "8
 COPY_OUT = bytes.fromhex("5f5e8be55dcb" "5f5e8be5")  # (the second never reached; its last byte is the next segment's)
 COPY_OUT_FROM_BP = bytes.fromhex("8da6d2fe" "5f5e8be55dcb")
 
-EXTRA_HP_READS = (0x7878E, 0x787A4, 0x787BF, 0x787CF)  # (extra_hp_record's: Extra Hit Points' renewal)
 
 PATCHES = (
     # rand(): mov cx,[seed+2] / mov bx,... (the second instruction's first byte)
@@ -922,13 +1028,13 @@ PATCHES = (
     Patch("main_hand_first", MAIN_HAND_FIRST_SL, PICKER_SL,
           main_hand_first(MAIN_HAND_FIRST_SL, ITEM_RECORD, 0x165D, 0x11, 0x14, 0x1669, 0x0A, 0x58FBF, 0x4E,
                           len(PICKER_SL))),
-    # ... Extra Hit Points (effect 45h) ending (7872Fh, the routine an effect's removal calls first) renews
-    # itself from its record's count (+9) for another 600 ticks: but it read the record at index 45h, the
-    # effect's own number, not the one going (the routine isn't given it; another creature's record, or the
-    # bytes past the list's end). Both its callers (7662Dh, 766EAh) hold that record's index in SI, which
-    # the routine saves at [bp-0Eh]: "mov bx,[bp+8]" made "mov bx,[bp-0Eh]" in its four reads (the sequel
-    # is passed the index, 82924h)
-    *(Patch(f"extra_hp_record_{at:x}", at, bytes((0x08,)), bytes((0xF2,))) for at in EXTRA_HP_READS),
+    # ... Extra Hit Points (effect 45h: Aid's, Vampiric Touch's) ending (7872Fh, the routine an effect's removal calls first)
+    # put itself on again for another 600 ticks when its record's byte +9 was above 0. That byte is the hit points given,
+    # not a count, and the new record goes in front of all the creature's others: the removal then takes the record at the
+    # old one's place, its neighbour (Blur, Bless, a worn item's own), once for each hit point. The game was saved from it by
+    # reading record 45h, far down the list and nearly always empty; the mod made it read the right one up to 3.0.0, and
+    # Aid's end took other spells along (the playtests of 2026-12-27). It ends when its time is up: "jg" to the renewal gone
+    Patch("extra_hp_ends", 0x7879D, bytes.fromhex("7f03"), bytes.fromhex("9090")),
     # ... a thri-kreen's paralysing bite from 5th level (the power BDh) on a hit with its bite (the hit's
     # retaliations, 7A6BAh): the attacker's race was read ([bp-4]) only when it isn't a monster (its
     # creature's word +16h 0), and the test of it (7A7A5h) then read a stale word for every monster, so a
@@ -1034,8 +1140,41 @@ PATCHES = (
               "83fe047d148b46fe6bc03a8b1e651603d826807f1c037d0147837efc0075376a018d86fcfe506668020018008bdec1e3058b"
               "879f66c1e804508bdec1e3058b879d66c1e804500ee83fd783c40c0bc07e05c746fc0100"),
           bytes.fromhex(
-              "83fe047d0826807f1c037d0147837efc0075436a018d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
+              "83fe047d0826807f1c037d0147837efc0075436a028d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
               "e804500ee850d783c40c89c1e3168d9efefe833f047d0783c304e2f6eb06c746fc010090")),
+    # A script's harm to the whole party or to all of a kind (command 2Dh, so many points, and its twin, so much of a
+    # hundred; the routine at A45Ah): how much was read again for each of them from where the scripts' commands put their
+    # numbers (3781h:B8h, whom at B4h), and a death runs scripts of its own, which write there. So once one member died
+    # of it, all after them took another number: in Wake's Upper Mines a gas of 50 points took 223 from each and killed
+    # the party. Both are kept in the routine's own two words now (its test of the party's two numbers, two entries of
+    # a table, is two compares, which makes the room)
+    Patch("script_harm_kept", 0xA484, bytes.fromhex(
+        "668946fcb90200bb5a0d662e8b07663b46fc740783c304e2f1eb2e03c903d92eff6704eb7c6a00b881378ec026ff36b800"), bytes.fromhex(
+        "8946fc268b16b8008956fe663dfe7f00007426663dff7f00000f848400eb2a9090909090906a00b881379090ff76fe9090")),
+    Patch("script_harm_kept_each", 0xA4FB, bytes.fromhex("26ff36b800"), bytes.fromhex("ff76fe9090")),
+    Patch("script_harm_kept_whom", 0xA510, bytes.fromhex("26ff36b400"), bytes.fromhex("ff76fc9090")),
+    # ... and a foe hidden only by a cloud: the same test asked for a foe in sight (the trace of tiles 0DE24h; bit 80h of a
+    # tile blocks), and flames or fog laid over the foe block sight as a wall does. So a Produce Fire on a great feyr
+    # ended the fight at once, the feyr alive inside, standing there idle after the flames went out. The two tell apart:
+    # a wall's tile has 40h (taken) as well, C0h, a cloud's has not, or has 20h too (somebody stands there). This one
+    # test now asks for sight with 2, the list's routine (56CC0h) hands that on as a height of 1 (every caller's
+    # is 0, and with both ends alike it does nothing else), and with it only a wall's tile stops the trace
+    Patch("fight_in_cloud_trace", 0x1a4ff, bytes.fromhex("b880008b161900f7e203f8033e1700268a0524807405b8ffffeb03b80000"),
+          bytes.fromhex("b88000f726190003f8033e1700268a059824e03cc0740402261b008ac490")),
+    Patch("fight_in_cloud_from", 0x56d4c, bytes.fromhex("837e100074306a00"), bytes.fromhex("8b56104a78305290")),
+    Patch("fight_in_cloud_to", 0x56d6e, bytes.fromhex("6a00ff7608"), bytes.fromhex("5290ff7608")),
+    # A foe killed by a weapon that casts a harmful spell on its hit (El's Drinker's Vampiric Touch) ran the script of its
+    # death twice, once for the spell and once for the blow: Wyrmias turned into the statue and let the village fall at the
+    # same time. The weapon's cast hands on a mark, 2 for the 1 that only had to be something (its "push dword 10001h"),
+    # and with it the spell leaves the script to the attack's own end, which always runs it. The room comes from the lines
+    # before, which put a peaceful creature on the foes' side and start the fight: they do the same
+    Patch("weapon_cast_mark", 0x58BAF, bytes.fromhex("666801000100"), bytes.fromhex("666801000200")),
+    Patch("weapon_cast_script", 0x75548, bytes.fromhex(
+              "8ec026833e190000740a8ec026833e1900017542837ee8047e3c83fe047d378b5ee86bdb03b860038ec0268b8737"
+              "0c6bc03a8b1667168b1e651603d88956e0895ede8e46e026c6471d02b8b8028ec026c70619000100"),
+          bytes.fromhex(
+              "8ec026833e1900017743837ee8047e3d83fe047d3826c706190001008b5ee86bdb03909090b860038ec0268b8737"
+              "0c6bc03ac41e651601c326c6471d0290909090909090909090909090b8b802837e1a02740f909090")),
     # ... and the spell sign on an item's box (button 3BC9h, set as the box opens, 8B008h-8B1BAh): for a power
     # whose record has 0 in its low two bits, a cursed item (a plus below 0) gets no sign, but the plus was read
     # from the item whose number is this one's TYPE ("mov ax,di": DI the type, SI the item), so a cursed item
@@ -1199,6 +1338,12 @@ PATCHES = (
     Patch("held_pointer", 0x1D56C, bytes.fromhex("558beca1254c3b06b811740aa3b81150"),
           bytes.fromhex("a1254c833ea017ff7402b003a3b81150")),
     Patch("held_pointer_end", 0x1D581, bytes.fromhex("595dcb"), bytes.fromhex("5990cb")),
+    # A window opened with a thing held on the pointer (a chest, the box of a thing looked at) puts the map's pointer away
+    # twice, and the second time the mode to come back to was read again, 0 by then. With the thing left in the chest, or
+    # the box shut, the mode stayed 0, "a window is up": the left button did nothing on the map until a right-click. The
+    # routine that puts it away now notes the mode only while there is one.
+    Patch("pointer_kept", 0x1D552, bytes.fromhex("a1b811a3254c833eb8110074048916b811"),
+          bytes.fromhex("a1b8110bc07407a3254c8916b811909090")),
     # A right-click on the page of a spell closed it and then opened another, a spell called UNKNOWN: that click turns
     # an item's page to the item's power, and a spell's page has no item (33BCh is -1), so it read the record before
     # the first one. With no item the click now closes the page, as a left-click does. Rewritten in the same bytes:
@@ -1731,6 +1876,20 @@ PATCHES = (
     # the routine drawing the item box's INFO (USEABLE BY: and the members allowed), its heading's
     # far pointer pushed: push ds / push 3493h (DSCLOG's SPELLARCHERS: for spell arrows: INFO_HEAD)
     Patch("info_head", 0x8C1E0, bytes.fromhex("1e689334"), _site(INFO_HEAD_SITE, 4)),
+    # ... and that INFO named only the preservers for the Tome of Understanding and the Manual of Quickness in Action
+    # (tome.py), scrolls to the game, though anyone may read them (DSCLOG's PROBE_CAN_USE lets anyone click their icon).
+    # The routine's loop over the members written shorter, with room for a test of the item's spell byte (+0Fh, one past
+    # TOME_SPELL or MANUAL_SPELL: B1h, B2h): for those two every member there is named.
+    Patch("info_books", 0x8C1F3, bytes.fromhex(
+              "33ff8bc78946feeb628bc76bc047c41e611603d826837f1000744f8bc76bc0478b16611603d0ff366316526a00ff7606"),
+          bytes.fromhex(
+              "31ff897efec41e61166bc74701c3268b4f10e35606536a00ff7606c41e5d166b46061501c3268a470f2cb33cfe730690")),
+    Patch("info_books_next", 0x8C261, bytes.fromhex("7c99"), bytes.fromhex("7c95")),
+    # an item box's value line, left out of a thing worth 1 (the game's price for what has none: a door, a key), a
+    # torch's too though shops sell it for 1: the second read of the item's place in the table, still in ES:BX, gives way
+    # to a test of its name (+12h, 44: the game's torches, type 43h, and the mod's), and a torch's line is drawn.
+    Patch("box_torch_value", 0x8C018, bytes.fromhex("26837f060174618b46066bc0158b1e5d1603d8"),
+          bytes.fromhex("26837f0601750726837f122c755a9090909090")),
     # the end of the game's thief skill routine: mov ax,si (DSCLOG adds a worn belt's bonus to
     # picking pockets and opening locks)
     Patch("belt", 0x803B2, bytes.fromhex("8bc6"), _interrupt(VEC_BELT, 2)),
@@ -1754,6 +1913,12 @@ PATCHES = (
     Patch("load_down", 0x749E0, bytes.fromhex("8ec22680bf0200007437"), bytes.fromhex("26807f02007503e9e300")),
     # RESTART's title menu: the leader is the first member again (the last party's fourth stopped a smaller new one)
     title_leader(0x77F98, 0x398, 0x2C0),
+    # A new party's first member leads it, whichever place they were made in
+    # G and WAIT while a spell is aimed (the pointer's mode, DS:11B8h, 5)
+    *guard_not_aiming(0x713EF, 0x7148B, (0x713EC, 0x71454), 0x2B8, 0x4979, 0x11B8, 0x71BA0),
+    # A dead member's number key gives them the lead no more
+    dead_lead(),
+    *lone_leader(0x54713, 0x66702, bytes.fromhex("c1e305"), 0x6695, 0x669D, 0x2C0),
     # EXIT: SAVE GAME?'s SAVE marks "quit after the save" in the word DS:54FEh (7173Ah, 6177Dh; read after a save or
     # a load at 74D33h); leaving the save window by EXIT or Esc clears it
     *save_exit_mark(0x748E5, 0x74D40, 0x74DD6, bytes.fromhex("9a2000a005"), 0x74C1C, bytes.fromhex("a3fe54")),
@@ -1861,6 +2026,7 @@ PATCHES = (
     Patch("missile_line", 0x729FF, bytes.fromhex("268a470b"), _interrupt(VEC_MISSILE_LINE, 4)),
     # ... and on View Character's: "mov [bp-0Eh],dx", the damage bonus it stores
     Patch("view_dam", 0x64EB6, bytes.fromhex("8956f2"), _interrupt(VEC_VIEW_DAM, 3)),
+    *view_dam_sign(0x64F60, 0x0E75, b"\x4b\x32"),
     # ... and the inventory's line written with its count for one attack every other round (a
     # slowed character's 1 half: "0.5x1D8"), not as if one a round: its formatter's "cmp dx,2 /
     # jng" (no count for 2 halves or fewer) made "je" (no count for 2 alone; View Character's has one
@@ -2396,6 +2562,15 @@ PATCHES = (
     # (the walkthrough's bug in the sequel, which has the same code; ravager.py's "energy_kinds")
     Patch("energy_kinds", 0x7B589, bytes.fromhex("f7460c79fd750cc45e0826f6470420740233f6"),
           bytes.fromhex("8b460ca979fd750b85c0740726f647042075" + "19")),
+    # In a fight any click on the map with a spell, power or item on the pointer took the member's move and blows (59256h
+    # given 0, 1B7C5h), one the aim check refused too ("no line of sight", "too far away"), and a wall's first end: the pointer stayed,
+    # but a right-click to put the spell away then ended the turn. The click's routine (83FA0h) now says whether
+    # the cast was tried (carry: "test al,3" clears it, STC after 845C7h), and only that takes them; a power that failed still does.
+    # The stack is put right at the end (LEAVE for "pop bp"). The sequel asks its aim check (DS:43FAh, 1EB1Dh)
+    Patch("aim_try", 0x84027, bytes.fromhex("750a" "9a0b00c001" "a90300" "7405" "900ee88f05" "5e5dcb"),
+          bytes.fromhex("7509" "9a0b00c001" "a803" "7405" "0ee89105" "f9" "5e5dcb" "90")),
+    Patch("aim_keeps_turn", 0x1B7AF, bytes.fromhex("83c404"), bytes.fromhex("732190")),
+    Patch("aim_keeps_turn_end", 0x1B7D2, bytes.fromhex("5dcb"), bytes.fromhex("c9cb")),
     # A spell of more shots than one (Hold Person, Magical Stone, Hold Undead: its record's +0 bits 2-7)
     # is spent after its last shot (580h:B1h given 1, 720F4h); a right-click cancel gave 0 (1AECAh), so a
     # cast cancelled after a shot kept the slot, the scroll or the charge. DSCLOG's MS_SPEND (the

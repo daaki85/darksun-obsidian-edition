@@ -127,7 +127,8 @@ class ManualSearchTests(unittest.TestCase):
                  "how do I rest": "magic.html#resting",  # (question words left out, and another form of the word)
                  "update": "index.html#updating",
                  "quicksave": "features.html#quick-save-quick-load-and-autosave",  # (synonyms)
-                 "hotkeys": "how-the-game-works.html#the-games-keys"}
+                 "hotkeys": "player-guide.html#the-games-keys",
+                 "how to end a turn": "player-guide.html#how-to-end-a-turn"}
         queries = list(first) + ["charisma", "uninstall zzyzx", "zzyzx"]
         with tempfile.TemporaryDirectory() as folder:
             for path, text in self.made.items():
