@@ -1120,12 +1120,43 @@ PATCHES: Tuple[Patch, ...] = (
         "c83c01760a3c06740643e2efe96409e9f309ff36c242833e2e11ff7406c706c2420000e9dd18909090909090"
         "9abb00b805833e2e11ff7505a3c24230c9880eee42e92519")),
     Patch("cr_ready_done", 0x6E021, bytes.fromhex("750e"), bytes.fromhex("d604")),
+    # ... out of use for a ranger without a sphere too (SL's cr_done_ranger)
+    Patch("cr_done_ranger", 0x6E042, bytes.fromhex(
+        "c41e291403d826807f1b01740d8b1e291403d826807f1b02750bb201833ec242007502b100"), bytes.fromhex(
+        "c41e291403d8268a5f1b80fb077407fecb80fb02730fb201833ec242007502b10090909090")),
     # ... and once DONE has begun, a click is no button's of the screen under its windows (SL's cr_done_*: over the die it rolled
     # the finished character again). DONE's start (6E0B8h) marks it in DS:0046h in place of its FFh to DS:1C96h (the colour
     # behind the hit points' letters, FFh from the start), and the screen's own handler (6DE37h) takes no click and no key then.
+    # DONE's end takes the mark back (SL's cr_done_over).
     Patch("cr_done_begun", 0x6E0C8, bytes.fromhex("c606961cff"), bytes.fromhex("c6064600fe")),
     Patch("cr_done_clicks", 0x6DE3D, bytes.fromhex("8b46063d0100740d3d020074353d0600740ee94501c606621400b8ffffe95a01"),
           bytes.fromhex("8b4606487509a2621448a24600c9cb803e4600fe0f8460014874272c04750990")),
+    Patch("cr_done_over", 0x6E1F1, bytes.fromhex("83c40666c706341100000000"), bytes.fromhex("6633c066a33411a246009090")),
+    Patch("cr_done_over_stack", 0x6E209, bytes.fromhex("83c406"), bytes.fromhex("83c40c")),
+    # ... and closes the board itself, the first of the list of windows (far DS:A105h), not DS:1431h's (SL's cr_done_board)
+    Patch("cr_done_board", 0x6E217, bytes.fromhex("66ff363114"), bytes.fromhex("66ff3605a1")),
+    # The next new character's sheet without the last one's new spells (SL's cr_blank_new_spells; +3Fh here), and an
+    # Elementalist's second sphere not counted as its first (SL's cr_marked_*; 6BC81h, the sheet at DS:1429h).
+    Patch("cr_blank_new_spells", 0x6D8AE, bytes.fromhex(
+        "26c647120126c647130126c74708000026c64714056626c7070000000026c6471b0026c6471c0026c6471d00"), bytes.fromhex(
+        "26c74712010126c74708000026c64714056626c7070000000026c7471b000026c6471d0026c6473f00909090")),
+    # The new character's creature without its slot's last status (SL's cr_new_alive; +14h here, CHOOSE A SPELL none from 7 up).
+    Patch("cr_new_alive", 0x6D91A, bytes.fromhex("26c747080f2726c7470a0f2726c7470c0f27"),
+          bytes.fromhex("578d7f08b80f27ababab5f26c64714009090")),
+    Patch("cr_marked_first", 0x6BC94, bytes.fromhex(
+        "c706ee428000c706ec4200008b760aeb30168d46fe50660fb7c6665066ff7606"), bytes.fromhex(
+        "6a006800018b760a4e9090909046d17ef8168d46fe50660fb7c6665066ff7606")),
+    Patch("cr_marked_second", 0x6BCB9, bytes.fromhex(
+        "83c40c837efe02750aa1ec420b06ee42a3ec42a1ee42d1f8a3ee42468b460c403bc677c8a1ec42"), bytes.fromhex(
+        "83c40c837efe027516c41e29148bc62cf92632473fa80774068b46f80946fa3b760c72c4585890")),
+    # The powers a new character is given (selector 360h's table: five for each discipline, twenty for a psionicist; 30, Mind Blank,
+    # everyone's): the game gives psychokinesis Detonate (0) unasked and one pick fewer, psychometabolism Detonate in Mind
+    # Blank's place, and a psionicist Detonate three times over (2026-12-27). Project Force (2) is one of the picks for the first and the
+    # last, Mind Blank stands in the second's row, and the psionicist's two repeats are none: 4, 4 and 17 picks, Detonate among
+    # those on offer to whoever has psychokinesis (detonate_listed).
+    Patch("psi_table", 0x436F6, bytes.fromhex(
+        "000103051e" "080a0b1200" "171619" "1f1e" "0001040507080b0d0e101718191b1f1e20210000"), bytes.fromhex(
+        "020103051e" "080a0b121e" "171619" "1f1e" "0201040507080b0d0e101718191b1f1e2021ffff")),
     # ... and the hit points' routine (6D1EDh: a click on a class, the die) works its rolls out on the party's
     # sheet and copies it back (6EE5Eh, which EDIT uses to load a member too), working the sphere chosen out
     # again from the class there: none chosen came back as the first (AIR). For a new character (DS:112Eh
@@ -1825,6 +1856,8 @@ PATCHES: Tuple[Patch, ...] = (
     # The keyboard interrupt's guard against a second one (39E15h), which never held: a key pressed as another was
     # being read stopped every key and click for good (gamepatch "keys_once", the same code)
     Patch("keys_once", 0x39E1E, bytes.fromhex("2ef606100000"), bytes.fromhex("2ef606100001")),
+    # The powers left to pick, beside EXIT, drawn as a button in use (SL's pk_left_seen)
+    Patch("pk_left_seen", 0x93CFB, bytes.fromhex("6a01"), bytes.fromhex("6a00")),
     # Detonate never offered at a level up (the walkthrough's bugs): the psionicists' pop-up lists a
     # discipline's powers through 93DA6h (a power's discipline, the power 0-33 its record 235 on), whose
     # "or ax,ax / jle" (93DB1h) skips the 235 for power 0, Detonate, so its discipline was -1 and it never
