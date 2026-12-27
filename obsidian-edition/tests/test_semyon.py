@@ -1,3 +1,4 @@
+import os
 import struct
 import unittest
 
@@ -109,6 +110,33 @@ class SemyonTests(unittest.TestCase):
         tests = [o.args[0][1] for o in ops if o.code == 0x18 and o.args[0][0] == "expr"]
         self.assertIn(["(", ("var", 0x8D, semyon.ESCAPING), "==", ("n", 1), ")", "and",
                        "(", ("var", 0x8D, semyon.ESCAPED), "==", ("n", 0), ")"], tests)
+
+    STORY = ("Someone told the templars I'd been asking about the Veiled Alliance. "
+             "They tied me out in the sun to make me talk. I kept my mouth shut. "
+             "After the fight they threw me back in here.")
+
+    def test_why_he_is_back_in_the_pens(self):
+        for thornwall in (False, True):
+            ops = gpl.decode(semyon.conversation(thornwall), b"")
+            first = next(i for i, op in enumerate(ops) if op.code == 0x4F and
+                         op.args[1][0] == "str" and op.args[1][1].startswith("Someone told"))
+            end = next(i for i in range(first, len(ops)) if ops[i].code == 0x15)
+            lines = ops[first:end]
+            self.assertLessEqual(len(lines), kalzith.WINDOW)
+            self.assertTrue(all(op.code == 0x4F and op.args[1][0] == "str" for op in lines))
+            self.assertEqual("".join(op.args[1][1] for op in lines).strip(), self.STORY)
+
+    @unittest.skipUnless(os.environ.get("DSUN_RESOURCE"), "needs Shattered Lands' RESOURCE.GFF")
+    def test_story_fits_the_portrait_box(self):
+        from dsloader import art, gff
+        from test_spelltexts_fit import wrap
+
+        with open(os.environ["DSUN_RESOURCE"], "rb") as source:
+            chunks = gff.read_gff(source.read())
+        font = art.Font(chunks["FONT", art.FONT_ID])
+        width, = struct.unpack_from("<H", chunks["EBOX", 4002], 0x22)
+        self.assertEqual(width, 236)
+        self.assertLessEqual(len(wrap(self.STORY, width, font, 0)), kalzith.WINDOW)
 
     def test_numbers(self):
         """None of the game's: script past 217 (Kalzith's 218), flags past 755 (Kalzith's

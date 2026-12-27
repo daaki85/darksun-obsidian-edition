@@ -224,7 +224,8 @@ def conversation(thornwall: bool = True) -> bytes:
         ] if thornwall else []
         s.menu([("Why did they tie you up out there?", reply(
                     "Someone told the templars I'd been asking about the Veiled Alliance. "
-                    "They tied me out in the sun to make me talk. I kept my mouth shut."), ALWAYS),
+                    "They tied me out in the sun to make me talk. I kept my mouth shut. "
+                    "After the fight they threw me back in here."), ALWAYS),
                 ("Have you heard anything useful?", reply(
                     "Only the trustee, the head templar and Kurzak carry keys. The trustee keeps "
                     "his on his belt."), ALWAYS)] + tip + [
