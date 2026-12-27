@@ -59,6 +59,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed** wording and spacing in both games' talks and the names of Old One-Eye and the Great Feyr.
+
 **The Journal's names as it fills** (both games, branch `claude/journal-heading-refresh`, a find of Codex's on #1849)
 
 - **Fixed: the Journal**: with Everything shown, a line under a shared face kept both names above it after the next line had told who speaks.
