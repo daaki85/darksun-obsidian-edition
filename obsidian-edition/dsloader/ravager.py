@@ -1609,6 +1609,11 @@ PATCHES: Tuple[Patch, ...] = (
     # widened it with "mov ah,0", so 255 was taken for a cell and drawn from outside the table: "cbw / nop"
     # (ElWardoLoco's finding; Shattered Lands' keeps the word: 6CB90h)
     Patch("split_no_room", 0x753A7, bytes.fromhex("b400"), bytes.fromhex("9890")),
+    # A character the player made in Shattered Lands and brought over (by the game's import or by ours) turned the
+    # game's difficulty to Hideous without a word: the routine that seats a member (58F0Ah) sets it to 3 for a
+    # character number past 7FEBh, the first twenty that game gives. The jump over the store is always taken: the player's own setting stays
+    # (logs/2026-12-26-import-difficulty.md)
+    Patch("import_keeps_difficulty", 0x58F16, bytes.fromhex("7e06"), bytes.fromhex("eb06")),
     # A new member of two classes keeps the level its experience pays for: the pass that adds it (6C44Bh) read the
     # classes' bits from the other end, so the first of two was never asked and the empty third was. A druid with a
     # gladiator, preserver or ranger started at 6th level with a 7th's experience: the first pass's 4 >> n

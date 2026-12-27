@@ -65,6 +65,11 @@ Releases, newest first (2.20.0 and older in the archive):
   out of sight, and a chest came back with what it first held: anything the player had put in it was lost. A container that holds
   something is kept now.
 
+**The difficulty of a party brought over** (Wake of the Ravager, branch `claude/import-keeps-difficulty`)
+
+- **Fixed: the game**: a character the player had made in Shattered Lands turned GAME DIFFICULTY to Hideous without a word when
+  added to the party (58F16h). It stays as the player set it. A save made before keeps its setting.
+
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
 Obsidian Edition 3.0.0 ([release notes](release-notes/v3.0.0.md)). It was to be 2.22.0 until 26 December 2026: branches, issues, logs
