@@ -27180,7 +27180,8 @@ target_click:
 
 ; PROBE_HIT: INT VEC_HIT replaces "push bp / mov bp,sp / sub sp,10h" (6 bytes: INT + 4 NOPs) at the
 ; start of the routine that finds the thing under the pointer (camera x, y, x, y on screen; the
-; thing, or FFFFh): for a moment after TARGET_CLICK, the chosen enemy, wherever the pointer is.
+; thing, or FFFFh): for a moment after TARGET_CLICK, the chosen enemy, wherever the pointer is; with the
+; pointer on a name Alt shows (NAME_HIT), that name's thing.
 probe_hit:
         cmp byte [cs:hit_forced], 0
         je .plain
@@ -27205,8 +27206,21 @@ probe_hit:
         popf
         push bp
         mov bp, sp
+        push bx
+        push cx
+        mov bx, [bp + 10]               ; (the pointer, on the screen)
+        mov cx, [bp + 12]
+        call name_hit
+        pop cx
+        pop bx
+        jc .named
         sub sp, 0x10
         jmp far [cs:h_resume]
+.named: pop bp                          ; (back to the finder's caller, the name's thing its answer)
+        retf
+
+; NAME_HIT: the thing whose name is at a place on the screen
+        SHARED_name_hit
 
 ; PROBE_ITEM_BOX: INT VEC_ITEM_BOX replaces "push 0" (2 bytes) at the end of the routine that fills
 ; an item's box (right-click an item: its picture, price, name, damage, HEAVY, AC BONUS; DSUN.EXE
@@ -28686,6 +28700,7 @@ kept_end   equ resident_end + ((after_install_end - resident_end + 15) & ~15)
 section tail follows=image vstart=0 align=16
 tail_start:
 lbl_slots  times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's +1838)
+lbl_click  db 0                    ; (after them, the Loader's: a bit for each slot whose name can be clicked, NAME_HIT)
 large_bits times MAP_BITS + 1 db 0      ; (the Loader's: a bit a combatant large or bigger, SIZE, +1842)
 way_text   times WAY_SIZE db 0            ; (the Loader's: WAY_SAY's words, none once said; right before SAVE_TEXT)
 save_text  times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1888)

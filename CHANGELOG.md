@@ -76,6 +76,14 @@ Releases, newest first (2.20.0 and older in the archive):
   door shut and lock."). It was still drawn open, and the button did nothing. It stays open now, and opens again in a save where
   it had shut. The button says that nothing happens when the door is open already.
 - **Dev**: three repairs of script 137 (`scriptfixes._zombie_door`); no helper changed.
+**Things behind people** (both games)
+
+- **New**: while Alt is held, a click on a name acts on that name's thing, whoever stands in front of it. Hayneedle fell behind a gladiator
+  in Merzol's pen and couldn't be picked up. On a controller: LT held, then A on the name.
+- **Changed**: no two of the names lie over each other, and a name stays put as the pointer goes to it. The sack of money in Merzol's hay,
+  nameless in the game, is named "Ceramic pieces".
+- **Dev**: `NAME_HIT` in both helpers, asked by `PROBE_HIT`; `LBL_CLICK` after the label slots; `labels.place`, `usable.spread`. New helpers
+  (DSCLOG 0c161e3c, DSCLOG2 f45a1c08), so Recompiled needs its lists for them.
 
 **Weapon specs follow the kit on the wide creation screen** (both games on Dark Sun Recompiled, branch
 `claude/spellarcher-weapon-choices`, reported by Daaki)

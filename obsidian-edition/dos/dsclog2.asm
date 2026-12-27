@@ -144,6 +144,7 @@ LBL_H_MOST equ 11
 LBL_MASK   equ LBL_ROW * LBL_H_MOST
 LBL_SIZE   equ 8 + LBL_MASK         ; (the ink's mask; the edge's is worked out: LP_VROW)
 lbl_slots times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's +1834:+1838)
+lbl_click db 0                      ; (after them, the Loader's: a bit for each slot whose name can be clicked, NAME_HIT)
 LOOK_FULL_SIZE equ 700
 look_full times LOOK_FULL_SIZE db 0 ; (LOOK_FULL_OFF's, a buffer here too: with the segment shorter since
                                     ;   the header's room took code, the HLT at CS:FFF0 needs it)
@@ -27996,7 +27997,8 @@ section image
 
 ; PROBE_HIT (site 77): "push bp / mov bp,sp / sub sp,0Eh" (6 bytes: the site and 3 NOPs) at the start of
 ; the routine that finds the thing under the pointer (29DBDh: camera x, y, pointer x, y; the thing, or
-; FFFFh): for HIT_PASSES passes after TARGET_MOUSE's click, the chosen enemy, wherever the pointer is.
+; FFFFh): for HIT_PASSES passes after TARGET_MOUSE's click, the chosen enemy, wherever the pointer is; with
+; the pointer on a name Alt shows (NAME_HIT), that name's thing.
 probe_hit:
         pop word [cs:h_resume]
         pop word [cs:h_resume + 2]
@@ -28016,8 +28018,21 @@ probe_hit:
 .over:  mov byte [cs:hit_forced], 0
 .plain: push bp
         mov bp, sp
+        push bx
+        push cx
+        mov bx, [bp + 10]               ; (the pointer, on the screen)
+        mov cx, [bp + 12]
+        call name_hit
+        pop cx
+        pop bx
+        jc .named
         sub sp, 0x0E
         jmp far [cs:h_resume]
+.named: pop bp                          ; (back to the finder's caller, the name's thing its answer)
+        retf
+
+; NAME_HIT: the thing whose name is at a place on the screen
+        SHARED_name_hit
 
 ; RING_WANTED: CF set if a ring is to be drawn: RINGS_ON, an enemy chosen and the Loader there.
 ; Registers kept.

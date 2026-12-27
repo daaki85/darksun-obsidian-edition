@@ -798,7 +798,7 @@ RAV_FIGHT_KEYS = {
     shadows: {"TSR_VIEW_REDRAW": FK_VIEW_REDRAW},
     usable: {"DRAW_LIST": 0x67B7, "DRAW_COUNT": 0x264E, "DRAW_MOST": 2000, "MAP_OBJECT": 0x1B,
              "TRIGGERS_PTR": 0x40C0, "HEADS_SEG": 0x3C10, "STATUS_DEAD": 7, "HOSTILE_SIDES": 0xF80,
-             "DOOR_TYPES": (41,), "BODIES": (2200,)},
+             "DOOR_TYPES": (41,), "BODIES": (2200,), "NAMELESS": {}},
 }
 TYPE_FIELDS = {0: 0, 2: 1, 4: 2, 6: 3, **{sl: sl - 4 for sl in range(8, 19)}}  # SL's offset -> the sequel's
 TYPES_SHOWN = 256  # (the types a read of the table may name: SL's layout served for this many)
@@ -1909,7 +1909,7 @@ class RavDiceLog(dicelog.DiceLog):
         seg, _, off = struct.unpack("<HHH", self.guest.read(self.tsr_hdr + labels.TSR_TAIL_SEG, 6))
         if not seg or not off:
             return None
-        slots = (seg * 16 + off, labels.SLOTS * labels.SIZE)
+        slots = (seg * 16 + off, labels.CLICK + 1)
         self.guest.allow([slots])
         return slots[0]
 
