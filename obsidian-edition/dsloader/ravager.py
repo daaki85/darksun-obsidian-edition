@@ -1105,6 +1105,12 @@ PATCHES: Tuple[Patch, ...] = (
         "c83c01760a3c06740643e2efe96409e9f309ff36c242833e2e11ff7406c706c2420000e9dd18909090909090"
         "9abb00b805833e2e11ff7505a3c24230c9880eee42e92519")),
     Patch("cr_ready_done", 0x6E021, bytes.fromhex("750e"), bytes.fromhex("d604")),
+    # ... and once DONE has begun, a click is no button's of the screen under its windows (SL's cr_done_*: over the die it rolled
+    # the finished character again). DONE's start (6E0B8h) marks it in DS:0046h in place of its FFh to DS:1C96h (the colour
+    # behind the hit points' letters, FFh from the start), and the screen's own handler (6DE37h) takes no click and no key then.
+    Patch("cr_done_begun", 0x6E0C8, bytes.fromhex("c606961cff"), bytes.fromhex("c6064600fe")),
+    Patch("cr_done_clicks", 0x6DE3D, bytes.fromhex("8b46063d0100740d3d020074353d0600740ee94501c606621400b8ffffe95a01"),
+          bytes.fromhex("8b4606487509a2621448a24600c9cb803e4600fe0f8460014874272c04750990")),
     # ... and the hit points' routine (6D1EDh: a click on a class, the die) works its rolls out on the party's
     # sheet and copies it back (6EE5Eh, which EDIT uses to load a member too), working the sphere chosen out
     # again from the class there: none chosen came back as the first (AIR). For a new character (DS:112Eh
