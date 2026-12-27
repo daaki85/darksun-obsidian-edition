@@ -48,6 +48,24 @@ class ManualPagesTests(unittest.TestCase):
         extra = set(os.listdir(manual.MANUAL)) - {os.path.basename(p) for p in self.made}
         self.assertEqual(extra, set(), "files in manual/ the manual doesn't make")
 
+    def test_wake_lost_items_include_the_psionic_bracelets(self):
+        """The old count covers the original nineteen, before the seven bracelets were placed."""
+        from dsloader import ravgear
+
+        bracelets = [key.removeprefix("bracelet of ") for items in ravgear.WHERE.values()
+                     for key in items if key.startswith("bracelet of ")]
+        self.assertEqual(len(set(bracelets)), 7)
+        details = next(p.casefold() for p in re.findall(r"<p>(.*?)</p>", self.pages["ravager.html"], re.S)
+                       if "The sequel's lost items" in p)
+        for power in bracelets:
+            self.assertIn(power, details)
+
+        paragraphs = re.findall(r"<p>(.*?)</p>", self.pages["features.html"], re.S)
+        gear = next(p.casefold() for p in paragraphs if 'href="ravager.html#the-mods-gear-in-the-sequel"' in p)
+        # A combined total or a summary without a count can stand on its own.
+        if re.search(r"\b(nineteen|19) lost items\b", gear):
+            self.assertIn("bracelets", gear, "The nineteen exclude Wake's seven restored bracelets")
+
     def test_every_players_page_is_in_it(self):
         """Every Markdown page of obsidian-edition but the developers' (DEVELOPMENT*.md, left out of
         the release zip) is a page of the manual: one added and not listed in manual.PAGES would
