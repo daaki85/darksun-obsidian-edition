@@ -415,6 +415,30 @@ class ShinobiTests(unittest.TestCase):
         self.rules(0, RULE_HI_INT)
         self.assertEqual(self.scroll(0, 8)[0], 0)  # (the kits' rule off: no Shinobi)
 
+    def test_scroll_counts_the_new_spells(self):
+        """INT 16's most is 11 a level: three of the mod's 1st-level spells and eight of the game's fill it, and a
+        scroll of a ninth is kept (it was rolled for and learnt, 2026-12-27); a spell fewer, and it is rolled for."""
+        at = {n: self.sym[n] for n in ("ns_levels", "ns_known_at", "ns_known_bit")}
+        table = lambda n, i: self.image[at[n] + i]
+        in_sheet = [i for i in range(17) if table("ns_levels", i) == 1
+                    and table("ns_known_at", i) < ravager.SHEET_SIZE and table("ns_known_at", i) != 0x43][:3]
+        self.assertEqual(len(in_sheet), 3)
+        self.mu.mem_write(GDS * 16 + ravlog.SPELL_STARTS, bytes([0] + [12] * 9 + [115]))  # (0-11 of 1st level)
+        for rules in (RULE_NEW_SPELLS, 0):
+            for old in (7, 8):
+                sheet = bytearray(wotr_sheet((PRESERVER,), (9,), 1, 1))
+                for i in in_sheet:
+                    sheet[table("ns_known_at", i)] |= table("ns_known_bit", i)
+                self.rules(rules, RULE_HI_KITS | RULE_HI_INT)
+                self.member(1, bytes(sheet), tuple(range(old)), intelligence=16)
+                ax, _, result = self.scroll(1, 8)
+                full = bool(rules) and old == 8
+                with self.subTest(rules=rules, old=old):
+                    self.assertEqual((ax, result == 2), (int(full), full))
+                    if full:
+                        self.assertEqual(self.header(278), 11)  # (LEARN_ROLL: those known, for the log)
+                self.mu.mem_write(TSR * 16 + self.sym["learn_msg"], b"\0")
+
     def test_patches(self):
         """The two sites' patches and table entries; EL_SPHERE's three entries the Shinobi's way in."""
         by_name = {p.name: p for p in ravager.PATCHES}

@@ -5982,6 +5982,13 @@ scroll_learn_t:
 .next:  inc al
         cmp al, WIZ_SPELLS
         jb .count
+        push ax
+        mov byte [gs:ns_want], 1            ; (the new spells known of the level count too, as PICK_FULL's)
+        push word ns_level_new
+        call seg_call
+        mov dl, al
+        pop ax
+        add ah, dl
         mov [gs:learn_roll], ah
         cmp ah, ch
         jb .roll
