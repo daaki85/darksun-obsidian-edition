@@ -544,6 +544,9 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
 - **Every item record from a map** (the far DS:19C1h, 17h each, as `ravshop.py` reads them): a scan for
   entities -14000 to -29999 lists the Loader's items loaded in the region (Tyr in a new game: Short Sword
   +1 and +2, Great Axe +1, the metal mace, dagger, pick and polearm).
+- **A click read off a screenshot**: `ravclick.py` takes the game's 200 lines, a 640x480 picture shows them as 480, so x / 2 and
+  y / 2.4. From `ravager-fayina`: hold Up 0.8 s, two right-clicks, look at Fayina (120, 54), the lips (148, 81)
+  (logs/2026-12-27-names-and-words.md).
 - **Tyr from the save**: the street runs north-south at x ~1175; its south end is the city gate ("The
   gates are locked."). Uhubito's building east of it (door on the street, y ~1340); an alley east at
   y ~1225 (entered from the street at y ~1225-1240), past Arslan's side and the beggar, along the

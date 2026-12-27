@@ -291,6 +291,15 @@ def _zombie_door():
                  "the button of the zombie's secret door: a word when the door is open already", relocate)
 
 
+# The Sand Oasis' seed (GPL 109). Every other end of the talk prints its two last things (text 134's 3 and
+# 2, which let the box close); the No of "Do you plant the seed?" went straight to the question's own
+# end, so the box stood there and nothing could be done but end the game.
+def _seed_kept() -> Repair:
+    closing = b"".join(gpl.encode_op((PRINT, [("n", 98), ("var", 134, last)])) for last in (3, 2))
+    now, relocate = flow((IF, "no"), (JUMP, 0x804), ("label", "no"), closing, (JUMP, 0xA40))
+    return Repair(109, 0x801, bytes.fromhex("3e0a40"), now, "the Sand Oasis' seed: No closes the talk", relocate)
+
+
 # Gedron consumes bit 8 on arrival. Keep the debt separately in the next unused
 # Karas bit, even if the party visits Gedron before collecting. Fighting Karas
 # also sets 8, so only a peaceful exit with the offer accepted earns the price.
@@ -687,6 +696,7 @@ REPAIRS = SLIPS + RESTORATIONS + (
     Repair(5, 0x701, bytes.fromhex("13065e"), bytes.fromhex(PRISONER_NAME_NOW),
            "the arena's tied-up prisoner: telling him your name doesn't go round in circles"),
     *_zombie_door(),
+    _seed_kept(),
 )
 
 
@@ -728,6 +738,21 @@ TEXT_FIXES = (
     (63, 0x53E, "Teaqeatzl", "Teaquetzl"),
     (46, 0x139E, "Teaqetzl", "Teaquetzl"),
     (69, 0xF0A, "of out men to Teaqueatzl", "of our men to Teaquetzl"),
+    # The third sweep's (2026-12-27, as the sequel's):
+    (5, 0x108E, "You must escape the ", "You must escape from "),
+    (40, 0xB4C, "I once saw a ", "I once saw an "),
+    (51, 0x10AE, "Gobunrix", "Goburnix"),
+    (68, 0x709, "complain of", "complain of "),
+    (78, 0x8E1, "Drissa", "Dirssa"),
+    (92, 0xD3, "Is wasn't", "It wasn't"),
+    (120, 0x116, "repay you saving for my", "repay you for saving my"),
+    (125, 0x17E9, "the fact the she", "the fact that she"),
+    (136, 0x492, "Goodbye,gladiator", "Goodbye, gladiator"),
+    (140, 0x1234, "it'll open.", "it'll open. "),
+    (162, 0x6DF, "Of course! that's", "Of course! That's"),
+    (185, 0x189, "Excuse me, but I have have", "Please excuse me, but I have"),
+    (205, 0x5A3, "the fungus groves.", "the fungus groves. "),
+    (211, 0x372, "one of the plateaus.", "one of the plateaus. "),
 )
 
 
@@ -778,19 +803,23 @@ def _padded(x, pad: int):
 def text_repairs(fixes: Sequence[Tuple[int, int, str, str]], script: int, code: bytes,
                  field_types: bytes = b"", strict: bool = False) -> List[Repair]:
     """FIXES' (TEXT_FIXES' form) for GPL SCRIPT (CODE) as Repair's: each command whole, its strings
-    mended (a shorter command padded with spaces after its last string to its length). One not found as
-    expected is left out, or with STRICT raises gpl.ScriptError."""
-    out = []
+    mended (a shorter command padded with spaces after its last string to its length; a command with two
+    slips has a fix for each). One not found as expected is left out, or with STRICT raises gpl.ScriptError."""
+    here: Dict[int, List[Tuple[str, str]]] = {}
     for number, at, words, mended in fixes:
-        if number != script:
-            continue
+        if number == script:
+            here.setdefault(at, []).append((words, mended))
+    out = []
+    for at, slips in here.items():
         try:
             op = gpl.op_at(code, at, field_types)
             was = gpl.encode_op(op)
-            count = [0]
-            args = _mended(op.args, words, mended, count)
-            if code[at:at + len(was)] != was or count[0] != 1:
-                raise gpl.ScriptError(f"no {words!r} at {at:X}h")
+            args = op.args
+            for words, mended in slips:
+                count = [0]
+                args = _mended(args, words, mended, count)
+                if code[at:at + len(was)] != was or count[0] != 1:
+                    raise gpl.ScriptError(f"no {words!r} at {at:X}h")
             now, pad = gpl.encode_op((op.code, args)), 0
             while len(now) < len(was):
                 pad += 1

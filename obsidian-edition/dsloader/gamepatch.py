@@ -1958,6 +1958,10 @@ PATCHES = (
     # add [sum],al / mov byte [count],0 / mov byte [row],FFh"
     Patch("reply_kept", 0x7D9A2, bytes.fromhex("c606035500a00a1f020602558846ffc6060a1ffffec0"),
           bytes.fromhex("a00a1f020602554000063457c606035500c6060a1fff")),
+    # A thing picked up off the ground with another held on the pointer: the held one goes down where the new one lay, but its
+    # place was that one's Y for both numbers, so it landed far off, often where nobody can go (playtest 2026-12-27; the
+    # sequel's 63396h). "push word [bx+6697h]", the thing's X
+    Patch("swap_drop_x", 0x5EECF, bytes.fromhex("ffb79966"), bytes.fromhex("ffb79766")),
     # A stack bought: its price times its count, worked out in a word ("mov ax,cx / imul bx / movzx eax,ax",
     # 838ACh for the test against the party's money, 838C1h for the charge, and "imul dx" at 83C0Fh for the
     # price under it, sprintf's "%d$"): a total past 65,535 was charged what was left of it, and one past

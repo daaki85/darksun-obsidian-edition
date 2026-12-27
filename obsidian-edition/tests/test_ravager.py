@@ -1305,7 +1305,8 @@ class GameFileTests(unittest.TestCase):
             with self.subTest(f"{number} {words}"):
                 printed = " ".join(t for o in gpl.decode(scripts[("GPL ", number)], types) for t in gpl.strings(o) if t)
                 self.assertIn(mended, printed)
-                self.assertNotIn(words, printed)
+                if words not in mended:  # (a space added after it)
+                    self.assertNotIn(words, printed)
 
     def test_vouchers_sold_327_at_most(self):
         """Each cashier caps the vouchers counted at 327 before the game's sums (its total, vouchers times

@@ -37,11 +37,11 @@ class RecordResetTests(unittest.TestCase):
             self.log._spell_cast(game.ACID, 1.0)
             self.set(18, 18)
             lines = self.log.hp_changes(1.1)
-        self.assertEqual(lines, ["  Mountain Stalker now 18/18 HP (its record set anew: was 25/45)"])
+        self.assertEqual(lines, ["  Mountain Stalker now 18/18 HP, was 25/45"])
 
     def test_reset_out_of_a_spell(self):
         self.set(18, 18)
-        self.assertEqual(self.log.hp_changes(1.0), ["  Mountain Stalker now 18/18 HP (its record set anew: was 25/45)"])
+        self.assertEqual(self.log.hp_changes(1.0), ["  Mountain Stalker now 18/18 HP, was 25/45"])
 
     def test_wound_still_a_wound(self):
         """The control: the most HP as it was, a fall is a fall (and the reset's most kept for the next)."""
@@ -59,15 +59,21 @@ class RecordResetTests(unittest.TestCase):
         with mock.patch.object(self.log.game, "sheet", lambda i: real(i)[:-1]):
             self.set(18, 18)
             self.assertEqual(self.log.hp_changes(1.1), [])
-        self.assertEqual(self.log.hp_changes(1.15), ["  Mountain Stalker now 18/18 HP (its record set anew: was 25/45)"])
+        self.assertEqual(self.log.hp_changes(1.15), ["  Mountain Stalker now 18/18 HP, was 25/45"])
         self.set(12, 18)
         self.assertEqual(self.log.hp_changes(1.2), ["  Mountain Stalker now 12/18 HP (-6)"])
+
+    def test_name_ending_with_a_space(self):
+        """A name the game made up with a space at its end is told without it ("MadDog McClure 's turn")."""
+        at = self.rec + game.CREATURE_NAME
+        self.log.guest.mem[at:at + 16] = b"MadDog McClure \0"
+        self.assertEqual(self.log.game.creature_name(STALKER), "MadDog McClure")
 
     def test_pending_hit_dropped(self):
         """A hit waiting on the old record's HP isn't the next wound's (#954's review: "6 of the 7 rolled")."""
         self.log._hit(STALKER, 7, 1.0)
         self.set(18, 18)
-        self.assertEqual(self.log.hp_changes(1.1), ["  Mountain Stalker now 18/18 HP (its record set anew: was 25/45)"])
+        self.assertEqual(self.log.hp_changes(1.1), ["  Mountain Stalker now 18/18 HP, was 25/45"])
         self.set(12, 18)
         self.assertEqual(self.log.hp_changes(1.2), ["  Mountain Stalker now 12/18 HP (-6)"])
 
