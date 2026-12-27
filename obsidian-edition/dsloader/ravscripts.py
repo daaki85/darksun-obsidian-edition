@@ -182,7 +182,6 @@ def _object_sites(script, old, new, sites):
         SLIPS[f"object_{script}_{at:x}"] = (script, at, f"{prefix}91{old:04x}", f"{prefix}91{new:04x}")
 
 
-_object_sites(79, 5043, 5044, [(0xD50, "25"), (0xD63, "25"), (0xD76, "25"), (0xEA7, "5e")])
 # Ordinary hostile fire elementals, like the other volcano encounter in GPL 188.
 _object_sites(187, 412, 423, [(0x5ED, "25"), (0x5FB, "25"), (0x609, "25")])
 _object_sites(1, 421, 423, [(0x9E3, "25"), (0x9F1, "41"), (0x9FA, "25"), (0xA08, "41")])
@@ -202,7 +201,6 @@ _object_sites(123, 552, 551, [(0x15A, "18e28c808925"), (0x16A, "228f12"), (0x174
 # The miner in GPL 283 asks for this denomination or 100 loose ceramic.
 _object_sites(325, 911, 906, [(0x89D, "398f01")])
 _object_sites(283, 911, 906, [(0x3EE, "18e28c398f01")])
-_object_sites(79, 5042, 5044, [(0x16F6, "5e")])
 # Plain bodies and the emptied rack, as in the other scenes in these areas.
 _object_sites(58, 1016, 2216, [(0x169, "228f098927e28c1e")])
 _object_sites(29, 2205, 2216, [(0x18F, "228f098927e28c1e")])
@@ -1100,7 +1098,9 @@ def scenery(chunks):
             rows = [r._replace(data=bytes(buf)) for r, buf in zip(rows, (person, sheet))]
             made["RDFF", 455] = dataitems.renumbered(dataitems.chunk(rows, end), 455)
             made["OJFF", 455] = chunks["OJFF", 567]
-    for obj, src in ((5001, 1334), (5890, 5891)):
+    # The small ore car that comes to a switch (GPL 79, 5043) had no object. It is a thing of its own, with the picture of
+    # the big car's right half (5044): shown as 5044 itself, "Stay here" sent the first 5044 it found away, the big car's.
+    for obj, src in ((5001, 1334), (5890, 5891), (5043, 5044)):
         if any((kind, obj) in chunks or (kind, src) not in chunks for kind in ("OJFF", "RDFF")):
             continue
         made["OJFF", obj] = chunks["OJFF", src]

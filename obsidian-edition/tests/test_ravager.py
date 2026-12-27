@@ -64,7 +64,7 @@ class TableTests(unittest.TestCase):
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
         self.assertEqual(own - {p.name for p in idle.patches(True)}, {"list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
-                               "save_always_closed", "reply_kept", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
+                               "save_always_closed", "reply_kept", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "fight_in_cloud_from", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
                                "light_swap_effect", "light_clear", "light_load", "light_draw", "light_draw_next",
@@ -2107,11 +2107,16 @@ class WakeSlips(unittest.TestCase):
             self.assertEqual([r.kind for r in rows], [2, 3])
             self.assertEqual(int.from_bytes(rows[0].data[6:8], "little", signed=True), -n)
         self.assertFalse(ravscripts.scenery(built))
-        for obj in (5001, 5890):
+        # The small ore car is not the big one's right half: "Stay here" (EA7h) sends the car it brought away, no other.
+        self.assertEqual(made["OJFF", 5043], objects["OJFF", 5044])
+        self.assertEqual({(at, dict(ops).get("n")) for at, ops in (
+            (o.at, [a for a in o.args if a[0] == "n"][:1]) for o in gpl.decode(gpl.load_scripts(fixed)[0]["GPL ", 79], gpl.load_scripts(fixed)[1])
+            if o.at in (0xD50, 0xD63, 0xD76, 0xEA7))}, {(at, -5043) for at in (0xD50, 0xD63, 0xD76, 0xEA7)})
+        for obj in (5001, 5043, 5890):
             item = dataitems.records(built["RDFF", obj])[0][0].data
             self.assertEqual(int.from_bytes(item[:2], "little", signed=True), -obj)
         after = scriptchecks.missing_objects(*gpl.load_scripts(fixed), built)
-        self.assertEqual(set(before) - set(after), {412, 421, 455, 552, 800, 911, 1016, 2205, 4411, 5001, 5042, 5043, 5063, 5890})
+        self.assertEqual(set(before) - set(after), {412, 421, 455, 552, 800, 911, 1016, 2205, 4411, 5001, 5043, 5063, 5890})
         self.assertEqual(set(after) - set(before),
                          {tyrfeyrs.OBJECT, ee.FIRE, *ee.DANCERS, ee.GAMBLER, ee.TRADER})  # (made with the figures: objects_fixed)
         self.assertNotIn(("GPL", 74, 0x101E), after[281])
