@@ -1837,6 +1837,8 @@ PATCHES = (
     Patch("lv_pick", 0x87A9B, bytes.fromhex("837e080b"), _interrupt(VEC_LV_PICK, 4)),
     Patch("pk_count", 0x85F01, bytes.fromhex("8bd00bd2"), _interrupt(VEC_PK_COUNT, 4)),
     Patch("pk_win", 0x85FF4, bytes.fromhex("685d44"), _interrupt(VEC_PK_WIN, 3)),
+    # (the count itself, the pop-up's button 2C37h beside EXIT, was set out of use, 1, which drew it dark on dark marble: as in use, 0)
+    Patch("pk_left_seen", 0x8605B, bytes.fromhex("6a01"), bytes.fromhex("6a00")),
     Patch("pk_left", 0x8602D, bytes.fromhex("a0ec4a"), _interrupt(VEC_PK_LEFT, 3)),
     Patch("pk_title", 0x860C3, bytes.fromhex("1e682630"), _interrupt(VEC_PK_TITLE, 4)),
     Patch("pk_fill", 0x8610F, bytes.fromhex("33ff8bf7"), _interrupt(VEC_PK_FILL, 4)),
@@ -2103,6 +2105,11 @@ PATCHES = (
         "0a3c06740643e2efe95e09e9ed09ff368249833e9c0eff7406c70682490000e98f1790909ac0003805833e9c"
         "0eff7505a3824930c9880eae49e9d017")),
     Patch("cr_ready_done", 0x663D7, bytes.fromhex("650e"), bytes.fromhex("d004")),
+    # ... and DONE is out of use for a ranger without a sphere, as for a cleric or druid (66423h: the classes 1 and 2, and 7 too): it
+    # was lit and did nothing (2026-12-27)
+    Patch("cr_done_ranger", 0x66423, bytes.fromhex(
+        "c41e9c1103d826807f2101740d8b1e9c1103d826807f2102750cba0100833e824900750233c9"), bytes.fromhex(
+        "c41e9c1103d8268a5f2180fb077407fecb80fb027310ba0100833e824900750233c990909090")),
     # ... and once DONE has begun, a click is no button's of the screen under its windows. A click inside a pick window as it
     # closed ("... IS LEARNED!") waited and went to the screen: over the die it rolled the finished character again, its hit points
     # added to those it had and its kit gone (2026-12-27). DONE's start (6649Ch) marks it, FEh in DS:0046h, and the screen's own

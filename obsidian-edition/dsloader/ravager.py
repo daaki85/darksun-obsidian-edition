@@ -1105,6 +1105,10 @@ PATCHES: Tuple[Patch, ...] = (
         "c83c01760a3c06740643e2efe96409e9f309ff36c242833e2e11ff7406c706c2420000e9dd18909090909090"
         "9abb00b805833e2e11ff7505a3c24230c9880eee42e92519")),
     Patch("cr_ready_done", 0x6E021, bytes.fromhex("750e"), bytes.fromhex("d604")),
+    # ... out of use for a ranger without a sphere too (SL's cr_done_ranger)
+    Patch("cr_done_ranger", 0x6E042, bytes.fromhex(
+        "c41e291403d826807f1b01740d8b1e291403d826807f1b02750bb201833ec242007502b100"), bytes.fromhex(
+        "c41e291403d8268a5f1b80fb077407fecb80fb02730fb201833ec242007502b10090909090")),
     # ... and once DONE has begun, a click is no button's of the screen under its windows (SL's cr_done_*: over the die it rolled
     # the finished character again). DONE's start (6E0B8h) marks it in DS:0046h in place of its FFh to DS:1C96h (the colour
     # behind the hit points' letters, FFh from the start), and the screen's own handler (6DE37h) takes no click and no key then.
@@ -1827,6 +1831,8 @@ PATCHES: Tuple[Patch, ...] = (
     # The keyboard interrupt's guard against a second one (39E15h), which never held: a key pressed as another was
     # being read stopped every key and click for good (gamepatch "keys_once", the same code)
     Patch("keys_once", 0x39E1E, bytes.fromhex("2ef606100000"), bytes.fromhex("2ef606100001")),
+    # The powers left to pick, beside EXIT, drawn as a button in use (SL's pk_left_seen)
+    Patch("pk_left_seen", 0x93CFB, bytes.fromhex("6a01"), bytes.fromhex("6a00")),
     # Detonate never offered at a level up (the walkthrough's bugs): the psionicists' pop-up lists a
     # discipline's powers through 93DA6h (a power's discipline, the power 0-33 its record 235 on), whose
     # "or ax,ax / jle" (93DB1h) skips the 235 for power 0, Detonate, so its discipline was -1 and it never
