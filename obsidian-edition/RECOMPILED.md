@@ -94,6 +94,7 @@ In the original games somebody who isn't walking or fighting is a still picture.
 - **A druid changed into a beast** ([Shapeshift](PLAYER-GUIDE.md#shapeshift)) moves as the beast does.
 
 **A** or **F6** stops all this and starts it again. In DOSBox the figures stand still, and the same save plays in both.
+([Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand).)
 
 ![A moving picture: a wyvern beats its wings, a mastyrial works its pincers, a jaguar swings its tail and a screamer beetle clicks its jaws, while the party breathes](docs/moving-figures-beasts.gif)
 

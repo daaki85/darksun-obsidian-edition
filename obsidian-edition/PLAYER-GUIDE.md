@@ -160,7 +160,7 @@ Press **R** to mark every square you can reach with a small cross. Press it agai
 A square under a rug has no cross, but you can walk there. If a click on a far cross behind a wall does nothing, click a nearer one first.
 
 A **red** cross means that enemies get free attacks if you walk there. Point at it with Walk to see how many.
-The option *Attacks of opportunity before a walk* turns that number off.
+To turn that number off, use the Options tab's *Attacks of opportunity before a walk*.
 
 ![Red crosses warn of free attacks](docs/squares-in-reach.png)
 
@@ -567,9 +567,14 @@ You get back 1 PSP every five minutes of game time, also when you travel or wait
 
 The powers come in three disciplines:
 
-- **Psychokinesis** is mind over matter. It throws force at an enemy, tears things apart or holds a body still.
-- **Psychometabolism** is mind over body. It hardens or strengthens your own flesh, heals wounds and disease, and drains or lends life.
-- **Telepathy** is mind against mind. It takes over enemies, attacks their thoughts and hides you from sight.
+*Psychokinesis.* Mind over matter: force thrown at a foe, things hurled or torn apart, a body
+held still, a barrier against blows.
+
+*Psychometabolism.* Mind over body: the psionicist's own flesh made armour or a weapon, its
+strength and speed raised, wounds and disease healed, life drawn from others or lent to them.
+
+*Telepathy.* Mind against mind: foes dominated or struck by psychic attacks, the mind's own
+defences against them, and the psionicist hidden from sight.
 
 The costs are the same in both games. Some [psionicist kits](KITS.md#psionicist-kits) change them.
 Domination costs more against a target of a higher level, and USE shows the least it can cost.
