@@ -638,7 +638,13 @@ def _spent_domes():
     yield Repair(164, 1271, was, now, "Gem Fields: a spent dome is an ordinary one", places)
 
 
-REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
+# The elven slavers lead the party to their pen, and from it to their leader, and call "Escaping slaves! Get them!" once it
+# is 10 squares behind (8). They walk at the computer's speed: 4.5 to 8 seconds of standing still in the untouched game, and
+# under 4 now (12 of 12 captives lost in the playtests of 2026-12-27). 25 squares, a distance the game uses too, give them back.
+SLAVERS_LEAD = tuple(Repair(script, at, bytes.fromhex(was), bytes.fromhex(was[:-2] + "19"), f"slavers_lead_{script}") for script, at, was in (
+    (46, 0x1A8, "1c029c005e89268f0a"), (94, 0x76D, "1c029c005e892c8f08")))
+
+REPAIRS = SLIPS + SLAVERS_LEAD + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
     # GPL 5 sets global 29 on admission, before he agrees to fight (6).
     # Don't offer the question that sends him looking for an Alliance contact.
     Repair(5, 0xBF0, _flag(20), gpl.encode_op((0x16, [

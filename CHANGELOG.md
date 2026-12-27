@@ -65,6 +65,10 @@ Releases, newest first (2.20.0 and older in the archive):
   mod gave them from the game's manual killed on one failed save (Shattered Lands).
 - **Changed: the game.** Strength breaks through a Web: 3 rounds for STR 18 and more, 5 for 13 to 17 (`web_time`).
 - **Changed: the game.** A party with only a charmed member still standing has lost (`charmed_defeat`).
+- **Fixed: the game.** A bought statue piece, the promised wine and the trial sword go to any member with room, not to the
+  ground (`gifts.MADE`, Shattered Lands).
+- **Changed: the game.** The elven slavers' guard leading the party to the pen calls an escape at 25 squares, not 10 (8 on the
+  way to their leader): he walks at the computer's speed and nobody could keep up (`SLAVERS_LEAD`, Shattered Lands).
 - **Fixed: the game.** Webs, grease, vines and solid fog hold nobody once a fight is over (`area_holds_*`).
 
 **Ptar's rock contest** (both games, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
