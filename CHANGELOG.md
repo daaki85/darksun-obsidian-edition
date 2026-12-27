@@ -111,10 +111,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: after a change of the sound effects' volume an older roster could be copied to RecompLauncher's folder in place of the newer.
 - **Fixed**: with RecompLauncher and DOSBox used in turns, each start told of `DARKRUN.GFF`, the running game's file, as of an older save.
 - **Fixed**: the `dicelog` command ended with a bare error where the running game's folder couldn't be read for a moment.
+
 **3.0.0's release notes**
 
 - **Docs**: the known chest problem is in both games, not in Shattered Lands alone. Two links to the notes' own headings are plain words now:
   GitHub's release page has no anchors to jump to, and `test_version` keeps such links out of the next release's notes.
+
 **Chests left on the ground** (both games, branch `claude/chests-keep-contents`)
 
 - **Fixed: the game**: the known problem in 3.0.0's notes. When an area ran out of room for its things (272), it dropped the ones
@@ -163,14 +165,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: leaving the erupting temple by its tapestry lost the volcano for good, and going back through Tyr's archives killed the
   party on a slab in the lava, with no warning of either. Each tapestry asks first now (GPL 218, GPL 163; scripts only, no helper change).
 
-## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 **Quests of your own maps** (both games)
 
 - **Fixed**: a quest that uses another map's flag kept that flag's old place after it was moved in the other map. The Journal then listed the
   quest wrongly until the Loader was started again (#1816).
 - **Dev**: `areaquests.maps` looks at the files of the maps whose flags are shared, too. Tests in `test_gamelock.py` let the lock go that they take (#1820).
 
-## Pull request #1206 ([merged 2026-12-21](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
+## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
 Obsidian Edition 3.0.0 ([release notes](release-notes/v3.0.0.md)). It was to be 2.22.0 until 26 December 2026: branches, issues, logs
 and reports from before then call it so. The new number is for the new places to play, and because both games are now needed.
