@@ -2085,6 +2085,15 @@ PATCHES: Tuple[Patch, ...] = (
               "800f740383ca71f7c3580c740481ca8401f7c36409740481ca080608c9750481ca800f80f90b740481ca0008526bde258b87c7"
               "67c1e804508b87c567c1e804500ee8d4cb83c40c89c1e3288d9efafe8b3f83ff047d196bff31033ec9198e06cb1926807d1500"
               "740783c304e2e2eb04c646fb01eb38") + b"\x90" * 56),
+    # ... and a foe hidden only by a cloud, flames or fog (SL's fight_in_cloud_*: the trace is 10354h, the list's routine
+    # 5A920h; the test itself asks with 2 in fight_over_charmed above)
+    Patch("fight_in_cloud_trace", 0x1c993, bytes.fromhex("b880008b161900f7e203f8033e1700268a0524807405b8ffffeb03b80000"),
+          bytes.fromhex("b88000f726190003f8033e1700268a059824e03cc0740402261b008ac490")),
+    Patch("fight_in_cloud_from", 0x5aa20, bytes.fromhex("8a4610b4000bc074306a00"), bytes.fromhex("8a5610b6004a7831529090")),
+    Patch("fight_in_cloud_to", 0x5aa45, bytes.fromhex("6a00ff7608"), bytes.fromhex("5290ff7608")),
+    # Extra Hit Points ending (effect 34: Aid, Vampiric Touch, Soothe) puts itself on again and takes the creature's other
+    # effects off (SL's extra_hp_ends). The sequel reads the right record, so it does so without the mod too
+    Patch("extra_hp_ends", 0x82934, bytes.fromhex("7f03"), bytes.fromhex("9090")),
     # One death, one run of its script, for a weapon that casts a harmful spell too (SL's weapon_cast_mark, _script)
     Patch("weapon_cast_mark", 0x5D28D, bytes.fromhex("6a01"), bytes.fromhex("6a02")),
     Patch("weapon_cast_script", 0x7E7E9, bytes.fromhex(
@@ -2093,12 +2102,6 @@ PATCHES: Tuple[Patch, ...] = (
           bytes.fromhex(
               "8ec026833e190001772e837ee6047e2883fe047d2383feff7e1e26c706190001008a46e3b40050ff76e69090909a"
               "0e2eb00083c404b8e002807e1a027414909090")),
-    # ... and a foe hidden only by a cloud, flames or fog (SL's fight_in_cloud_*: the trace is 10354h, the list's routine
-    # 5A920h; the test itself asks with 2 in fight_over_charmed above)
-    Patch("fight_in_cloud_trace", 0x1c993, bytes.fromhex("b880008b161900f7e203f8033e1700268a0524807405b8ffffeb03b80000"),
-          bytes.fromhex("b88000f726190003f8033e1700268a059824e03cc0740402261b008ac490")),
-    Patch("fight_in_cloud_from", 0x5aa20, bytes.fromhex("8a4610b4000bc074306a00"), bytes.fromhex("8a5610b6004a7831529090")),
-    Patch("fight_in_cloud_to", 0x5aa45, bytes.fromhex("6a00ff7608"), bytes.fromhex("5290ff7608")),
     # The Effects screen's line under the pointer named with the effect's charges (SL's EF_CHARGES, its fix with
     # it: a spell lasting a number of uses, or a timed effect, not an item's power's stray 15): the cells' handler's
     # "push 2C06h / push dword [1431h]" (8ABBDh, SL's 7ED47h) made DSCLOG2's EF_CHARGES (site 247)
@@ -3393,7 +3396,8 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
             done.append(BRACERS_OBJECTS_SKIP)
     from .ravobjects import OBJECT_MENDS
     for name, mend in OBJECT_MENDS:  # (the objects' own fixes, each named in DONE where it changed something)
-        made = {} if name in skip else mend(chunks)
+        # (from the objects as mended so far: one can need two, as 516, with misnamed coins and bone cahulaks)
+        made = {} if name in skip else mend({**chunks, **{k: v for k, v in new.items() if k[0] == "RDFF" and k in chunks}})
         if made:
             new.update(made)
             done.append(name)

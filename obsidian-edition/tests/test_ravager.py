@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import dataitems, game, gamepatch, gff, icons, idle, launch, menuwindow, npcitems, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+from dsloader import dataitems, game, gamepatch, gff, icons, idle, itemprices, launch, menuwindow, npcitems, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -63,8 +63,8 @@ class TableTests(unittest.TestCase):
         for p in ravager.PATCHES:
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
-        self.assertEqual(own - {p.name for p in idle.patches(True)}, {"dual_spells", "fight_in_cloud_from", "weapon_cast_mark", "weapon_cast_script", "view_dam_plus", "list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
-                               "save_always_closed", "swap_place", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
+        self.assertEqual(own - {p.name for p in idle.patches(True)}, {"dual_spells", "view_dam_plus", "list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
+                               "fight_in_cloud_from", "weapon_cast_mark", "weapon_cast_script", "save_always_closed", "swap_place", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
                                "light_swap_effect", "light_clear", "light_load", "light_draw", "light_draw_next",
@@ -149,6 +149,29 @@ class TableTests(unittest.TestCase):
             self.assertEqual(changed, [(9, 8)] * len(changed))
             self.assertEqual(len(own[key]), len(chunk))
         self.assertEqual(ravobjects.coin_heap_name(made), {})
+
+    @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
+    def test_item_prices(self):
+        """The items whose price was out of line are at itemprices.SEQUEL_PRICES' wherever they are, and nothing else
+        changes; a gladiator's coins (516) keep their mended name."""
+        with open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb") as f:
+            data = f.read()
+        own = gff.read_gff(data)
+        made = ravobjects.item_prices(own)
+        self.assertLess({("RDFF", n) for n in (153, 203, 320, 514, 516, 611)}, set(made))  # (bone cahulaks among them)
+        moved = set()
+        for key, chunk in made.items():
+            for old, new in zip(dataitems.records(own[key])[0], dataitems.records(chunk)[0]):
+                if old != new:
+                    price, = struct.unpack_from("<H", new.data, itemprices.VALUE)
+                    self.assertEqual(new.data, itemprices.repriced(old.data, price))
+                    self.assertEqual(itemprices.sequel_price(old.data), price)
+                    moved.add((struct.unpack_from("<H", old.data, itemprices.VALUE)[0], price))
+        self.assertEqual(moved, {(1, 12), (7, 30), (15, 25), (20, 1), (200, 48), (250, 24), (250, 1800), (500, 50), (1500, 250),
+                                 (8000, 45000)})
+        whole = gff.read_gff(ravager.objects_fixed(data)[0])
+        self.assertEqual(ravobjects.item_prices(whole), {})
+        self.assertEqual(ravobjects.coin_heap_name(whole), {})
 
     @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
     def test_area_maps_fit_their_frame(self):
@@ -1216,7 +1239,9 @@ class GameFileTests(unittest.TestCase):
                              | set(ravobjects.ioun_stone(own))  # (the Ioun Stone of movement +0 WIS +1)
                              | set(ravobjects.item_names(own))  # (the named items' names)
                              | set(ravobjects.mind_bar_bracelet(own))  # (the crypt's bracelet of Mind Bar)
+                             | set(ravobjects.still_script(own))  # (the Lower Mines' animation with no step)
                              | set(ravobjects.coin_heap_name(own))  # (the coins named Fountain)
+                             | set(ravobjects.item_prices(own))  # (the prices out of line)
                              | {k for k in figures if k in own})  # (GFFI: the index)
             for name, copy in ravfigures.REGIONS.items():
                 with open(os.path.join(d, copy), "rb") as f:
@@ -1245,6 +1270,8 @@ class GameFileTests(unittest.TestCase):
             for k in sheets:
                 old, new = dataitems.records(weighed.get(k, own[k]))[0], dataitems.records(objs[k])[0]
                 old = [ravobjects._coins_named(r) if r.kind == dataitems.ITEM else r for r in old]
+                old = [r._replace(data=itemprices.repriced(r.data, itemprices.sequel_price(r.data))) if r.kind == dataitems.ITEM
+                       and itemprices.sequel_price(r.data) is not None else r for r in old]
                 old = [r._replace(data=ravobjects.named(r.data)) if r.kind == dataitems.ITEM else r for r in old]
                 if k in {("RDFF", 231), ("RDFF", 232), ("RDFF", 233)}:
                     # The zero-XP copies have their own sheet numbers.

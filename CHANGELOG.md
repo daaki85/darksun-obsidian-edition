@@ -76,6 +76,30 @@ Releases, newest first (2.20.0 and older in the archive):
   in the game's own file, and the game played the memory behind it. It has one step now (`still_script` in `dsloader/ravobjects.py`;
   [the play](playtest/logs/2026-12-27-hourglass-stands-still.md)).
 
+**The Journal, the calendar, the world map and the Keys page open at once** (both games, branch `claude/own-pointer`)
+
+- **Fixed**: the first opening of each took up to two seconds, more on a slow computer. The Loader now draws their stone, parchment and maps
+  ahead, in the background, once a game is loaded (`pagescreen.warm`). A page that can't be made tells Recompiled so, and it stops waiting.
+  With the Recompiled of the same release the menu stays until the page is there, and the pages show the game's own pointer.
+
+**The windows of character creation in mid-game** (from the playtests). Each small portrait in Shattered Lands' inventory is its own member's after ADD and
+after leaving NEW; they turned bare, or into another member's. EXIT is whole on the weapon window after the first of two picks, both games. In
+Wake of the Ravager the weapon window's crossed swords no longer lie on the temple's floor in the Cosmos: the two pictures had one number.
+Play log: `playtest/logs/2026-12-27-window-pictures.md`.
+
+**Item prices** (both games, branch `claude/item-prices`)
+
+- **Changed: the game**: prices that stood out from the rulebooks, or from the same item elsewhere, are set right. Up: plain bone cahulaks
+  (1 to 12), the stone, bone and obsidian daggers, short swords, axes, maces, picks, polearms and great weapons that were too cheap,
+  the metal Great Sword (500 to 1,650), Shattered Lands' scroll of Stoneskin (400 to 12,000), and Wake of the Ravager's Metal Dagger +2
+  (8,000 to 45,000) and Chatkcha +1 (250 to 1,800). Down: the wooden shield (100 to 10) and the mod's darts (20 to 1) in Shattered Lands;
+  the obsidian two-handed sword (1,500 to 250), great axe (500 to 50), scale armour (498 a suit to 120) and arrows (20 to 1) in Wake.
+  Items in a save follow. Kurzak asks twice an item's price, so some of his weapons cost more.
+- **Fixed** (Shattered Lands): Koeatl's Cloak keeps the game's price of 100. The mod took it for a plain cloak and made it 24.
+- **Fixed** (Wake of the Ravager): two mends of the same object no longer undo each other as the game's copy is made. The later one worked
+  on the original record, so object 516 would have lost the name of its coins.
+- **Dev**: `itemprices.py` holds every price before and now; no helper changed. `tests/test_itemprices.py`.
+
 **A quicker first start** (both games, branch `claude/quicker-first-start`)
 
 - **Changed**: a first start makes the game's files in about half the time for Shattered Lands (36 seconds to 18 on one machine) and three
@@ -148,6 +172,12 @@ manual's new page)
   answer once Laussa has told of it (the flag is the tunnel map's, `collapsed-tunnel.json`: `far-sands.json` has none left).
 - **New** (both games): more fires shine at night: burning hearths and fire rings, wall flames, ovens and braziers that threw no light, among them
   the party's house in Teaquetzl. **Dev**: `worldlights.py`.
+- **Fixed** (both games): Aid's and Vampiric Touch's hit points ran out and took other spells on the party with them, Blur, Bless or a worn
+  item's power, then began again. In Shattered Lands this came with an earlier mend of ours. `extra_hp_ends`.
+- **Fixed** (both games): somebody killed by a weapon that casts a spell ran the script of their death twice, so Wyrmias could turn into the
+  statue and let the village fall at once. `weapon_cast_mark`, `weapon_cast_script`.
+- **Fixed** (both games): a gift given while its giver no longer had it came with a line about full packs that wasn't true, as the bone crank's.
+- **Fixed** (Shattered Lands): a click with a spell on somebody it can't reach used up the turn. The spell stays in hand.
 - **Dev**: `swap_place` in both games' DSUN.EXE needs a new Recompiled lift; no helper changed.
 
 **A click or Escape while DONE makes a character** (both games, branch `claude/playtest-finds`)

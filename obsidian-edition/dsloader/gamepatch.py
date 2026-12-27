@@ -686,7 +686,6 @@ COPY_OPENS_SOURCE_FIRST = bytes.fromhex("8bf0" "40" "7414" "90" "680230" "16" "8
 COPY_OUT = bytes.fromhex("5f5e8be55dcb" "5f5e8be5")  # (the second never reached; its last byte is the next segment's)
 COPY_OUT_FROM_BP = bytes.fromhex("8da6d2fe" "5f5e8be55dcb")
 
-EXTRA_HP_READS = (0x7878E, 0x787A4, 0x787BF, 0x787CF)  # (extra_hp_record's: Extra Hit Points' renewal)
 
 PATCHES = (
     # rand(): mov cx,[seed+2] / mov bx,... (the second instruction's first byte)
@@ -973,13 +972,13 @@ PATCHES = (
     Patch("main_hand_first", MAIN_HAND_FIRST_SL, PICKER_SL,
           main_hand_first(MAIN_HAND_FIRST_SL, ITEM_RECORD, 0x165D, 0x11, 0x14, 0x1669, 0x0A, 0x58FBF, 0x4E,
                           len(PICKER_SL))),
-    # ... Extra Hit Points (effect 45h) ending (7872Fh, the routine an effect's removal calls first) renews
-    # itself from its record's count (+9) for another 600 ticks: but it read the record at index 45h, the
-    # effect's own number, not the one going (the routine isn't given it; another creature's record, or the
-    # bytes past the list's end). Both its callers (7662Dh, 766EAh) hold that record's index in SI, which
-    # the routine saves at [bp-0Eh]: "mov bx,[bp+8]" made "mov bx,[bp-0Eh]" in its four reads (the sequel
-    # is passed the index, 82924h)
-    *(Patch(f"extra_hp_record_{at:x}", at, bytes((0x08,)), bytes((0xF2,))) for at in EXTRA_HP_READS),
+    # ... Extra Hit Points (effect 45h: Aid's, Vampiric Touch's) ending (7872Fh, the routine an effect's removal calls first)
+    # put itself on again for another 600 ticks when its record's byte +9 was above 0. That byte is the hit points given,
+    # not a count, and the new record goes in front of all the creature's others: the removal then takes the record at the
+    # old one's place, its neighbour (Blur, Bless, a worn item's own), once for each hit point. The game was saved from it by
+    # reading record 45h, far down the list and nearly always empty; the mod made it read the right one up to 3.0.0, and
+    # Aid's end took other spells along (the playtests of 2026-12-27). It ends when its time is up: "jg" to the renewal gone
+    Patch("extra_hp_ends", 0x7879D, bytes.fromhex("7f03"), bytes.fromhex("9090")),
     # ... a thri-kreen's paralysing bite from 5th level (the power BDh) on a hit with its bite (the hit's
     # retaliations, 7A6BAh): the attacker's race was read ([bp-4]) only when it isn't a monster (its
     # creature's word +16h 0), and the test of it (7A7A5h) then read a stale word for every monster, so a
@@ -1087,6 +1086,16 @@ PATCHES = (
           bytes.fromhex(
               "83fe047d0826807f1c037d0147837efc0075436a028d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
               "e804500ee850d783c40c89c1e3168d9efefe833f047d0783c304e2f6eb06c746fc010090")),
+    # ... and a foe hidden only by a cloud: the same test asked for a foe in sight (the trace of tiles 0DE24h; bit 80h of a
+    # tile blocks), and flames or fog laid over the foe block sight as a wall does. So a Produce Fire on a great feyr
+    # ended the fight at once, the feyr alive inside, standing there idle after the flames went out. The two tell apart:
+    # a wall's tile has 40h (taken) as well, C0h, a cloud's has not, or has 20h too (somebody stands there). This one
+    # test now asks for sight with 2, the list's routine (56CC0h) hands that on as a height of 1 (every caller's
+    # is 0, and with both ends alike it does nothing else), and with it only a wall's tile stops the trace
+    Patch("fight_in_cloud_trace", 0x1a4ff, bytes.fromhex("b880008b161900f7e203f8033e1700268a0524807405b8ffffeb03b80000"),
+          bytes.fromhex("b88000f726190003f8033e1700268a059824e03cc0740402261b008ac490")),
+    Patch("fight_in_cloud_from", 0x56d4c, bytes.fromhex("837e100074306a00"), bytes.fromhex("8b56104a78305290")),
+    Patch("fight_in_cloud_to", 0x56d6e, bytes.fromhex("6a00ff7608"), bytes.fromhex("5290ff7608")),
     # A foe killed by a weapon that casts a harmful spell on its hit (El's Drinker's Vampiric Touch) ran the script of its
     # death twice, once for the spell and once for the blow: Wyrmias turned into the statue and let the village fall at the
     # same time. The weapon's cast hands on a mark, 2 for the 1 that only had to be something (its "push dword 10001h"),
@@ -1099,16 +1108,6 @@ PATCHES = (
           bytes.fromhex(
               "8ec026833e1900017743837ee8047e3d83fe047d3826c706190001008b5ee86bdb03909090b860038ec0268b8737"
               "0c6bc03ac41e651601c326c6471d0290909090909090909090909090b8b802837e1a02740f909090")),
-    # ... and a foe hidden only by a cloud: the same test asked for a foe in sight (the trace of tiles 0DE24h; bit 80h of a
-    # tile blocks), and flames or fog laid over the foe block sight as a wall does. So a Produce Fire on a great feyr
-    # ended the fight at once, the feyr alive inside, standing there idle after the flames went out. The two tell apart:
-    # a wall's tile has 40h (taken) as well, C0h, a cloud's has not, or has 20h too (somebody stands there). This one
-    # test now asks for sight with 2, the list's routine (56CC0h) hands that on as a height of 1 (every caller's
-    # is 0, and with both ends alike it does nothing else), and with it only a wall's tile stops the trace
-    Patch("fight_in_cloud_trace", 0x1a4ff, bytes.fromhex("b880008b161900f7e203f8033e1700268a0524807405b8ffffeb03b80000"),
-          bytes.fromhex("b88000f726190003f8033e1700268a059824e03cc0740402261b008ac490")),
-    Patch("fight_in_cloud_from", 0x56d4c, bytes.fromhex("837e100074306a00"), bytes.fromhex("8b56104a78305290")),
-    Patch("fight_in_cloud_to", 0x56d6e, bytes.fromhex("6a00ff7608"), bytes.fromhex("5290ff7608")),
     # ... and the spell sign on an item's box (button 3BC9h, set as the box opens, 8B008h-8B1BAh): for a power
     # whose record has 0 in its low two bits, a cursed item (a plus below 0) gets no sign, but the plus was read
     # from the item whose number is this one's TYPE ("mov ax,di": DI the type, SI the item), so a cursed item

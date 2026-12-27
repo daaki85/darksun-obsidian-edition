@@ -262,19 +262,44 @@ class SpriteTests(unittest.TestCase):
 
     def test_small_figures_named(self):
         """DSCLOG's SMALL_PICS: each dressed member's walking picture (a spare's for the second of a
-        figure), 0 for one not dressed yet, all 0 on the creation screen; written only on a change."""
+        figure), 0 for one not dressed yet or being made; written only on a change."""
         dresser = sprites.Dresser.__new__(sprites.Dresser)
         dresser.pics = sprites.Pictures(game_chunks())
         dresser.gd = FakeGame(figures=[0, 0, 0])
         dresser.shown = {300: (), 316: ()}
+        dresser._worn_by = {300: dresser._who(0), 316: dresser._who(2)}
         walk, spare = sprites.picture_ids(300)[0], sprites.picture_ids(316)[0]
         self.assertEqual(dresser.small_pictures(), [walk, 0, spare, 0])
-        hdr = 0x9000
+        hdr, gd = 0x9000, dresser.gd
         dresser.write_small(hdr)
         at = hdr + sprites.TSR_SMALL_PICS
-        self.assertEqual(struct.unpack("<4H", dresser.gd.guest.read(at, 8)), (walk, 0, spare, 0))
+        self.assertEqual(struct.unpack("<4H", gd.guest.read(at, 8)), (walk, 0, spare, 0))
+        # On the creation screen only the one being made has none: the others' column is drawn as it closes.
+        table, made = 0x20000, 0x20000 + 2 * sprites.game.CREATURE_SIZE
+        for pointer, where in ((sprites.game.CREATURES_PTR, table), (sprites.game.CREATION_CREATURE_PTR, made)):
+            gd.guest.write(gd.ds * 16 + pointer, struct.pack("<HH", where & 0xF, where >> 4))
         dresser.write_small(hdr, creating=True)
-        self.assertEqual(dresser.gd.guest.read(at, 8), bytes(8))
+        self.assertEqual(struct.unpack("<4H", gd.guest.read(at, 8)), (walk, 0, 0, 0))
+
+    def test_small_figure_is_never_another_members(self):
+        """ADD puts somebody of the fourth member's figure in the third place: the pair goes to the new one,
+        and until the Loader has dressed them both the fourth keeps the pair as their own and the new one has none."""
+        dresser = sprites.Dresser.__new__(sprites.Dresser)
+        dresser.pics = sprites.Pictures(game_chunks())
+        dresser.gd = gd = FakeGame(figures=[9, 9, 9, 0])  # (9: a figure this file has no picture for)
+        gd.numbers = [0x8001, 0x8002, 0x8003, 0x8004]
+        dresser.shown, dresser._worn_by = {300: ()}, {300: dresser._who(3)}
+        walk, spare = sprites.picture_ids(300)[0], sprites.picture_ids(317)[0]
+        self.assertEqual(dresser.small_pictures(), [0, 0, 0, walk])
+        gd.numbers[2], gd.figures[2] = 0x8005, 0
+        self.assertEqual(dresser.objects(), {300: (2, 300), 317: (3, 300)})
+        self.assertEqual(dresser.small_pictures(), [0, 0, 0, walk])
+        dresser.shown[317], dresser._worn_by[317] = (), dresser._who(3)  # (dressed: the fourth first)
+        self.assertEqual(dresser.small_pictures(), [0, 0, 0, spare])
+        dresser._worn_by[300] = dresser._who(2)
+        self.assertEqual(dresser.small_pictures(), [0, 0, walk, spare])
+        gd.numbers[2] = 0  # (dropped: the record stays behind)
+        self.assertEqual(dresser.small_pictures(), [0, 0, 0, spare])
 
     def test_pointed_at_the_spare(self):
         """On the map: the member's picture named the spare and their slot emptied (the game loads
@@ -843,6 +868,13 @@ class FakeGame:
             rec[sprites.game.CREATURE_NAME] = ord("A")
             struct.pack_into("<H", rec, sprites.CREATURE_FIGURE, self.figures[member])
         return bytes(rec)
+
+    def sheet(self, member):
+        """Each member's sheet: their number alone, 0 in an empty place."""
+        sheet = bytearray(sprites.game.SHEET_SIZE)
+        numbers = getattr(self, "numbers", [0x8001 + k for k in range(len(self.figures))])
+        struct.pack_into("<H", sheet, sprites.SHEET_NUMBER, numbers[member] if member < len(numbers) else 0)
+        return bytes(sheet)
 
     def combatants(self):
         return {c: c for c in range(len(self.figures))}

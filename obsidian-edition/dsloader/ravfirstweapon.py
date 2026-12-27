@@ -78,20 +78,20 @@ PLUS_ONE: Dict[int, Tuple[Weapon, ...]] = {
     KIND("mace"): (Weapon(67, _rec("86fd00000f27204e0f27430000000000000005ff1c0001")),         # 634, bone
                    Weapon(74, _rec("2aa800000f2740510f274a0000000000000004ff1c0001"), new=True, made=True)),  # obsidian
     KIND("axe"): (Weapon(8, _rec("85fd00000f27204e0f27080000000000000005ff1f0001")),           # 635, metal
-                  _made(48, "8bfd00000f270f000f27300000000000000005ff1f0000")),                 # 629, obsidian
+                  _made(48, "8bfd00000f2719000f27300000000000000005ff1f0000")),                 # 629, obsidian
     KIND("great axe"): (Weapon(113, _rec("e2a700000f2740510f27710000000000000005ff200001"), new=True),  # metal
-                        _made(51, "a0fd00000f27f4010f27330000000000000005ff200000")),           # 608, obsidian
+                        _made(51, "a0fd00000f2732000f27330000000000000005ff200000")),           # 608, obsidian
     KIND("pick"): (Weapon(114, _rec("41b200000f2740510f27720000000000000006ff220001"), new=True),  # metal
                    _made(79, "8cfd00000f2732000f274f0000000000000006ff220000")),                # 628, stone
     KIND("quarterstaff"): (Weapon(85, _rec("88fd00000f27983a0f27550000000000000005ff320001")),  # 632
                            ),
     KIND("polearm"): (Weapon(115, _rec("11b200000f2740510f27730000000000000004ff190001"), new=True),  # metal
-                      _made(80, "a2fd00000f2707000f27500000000000000004ff190000")),             # 606, bone
+                      _made(80, "a2fd00000f271e000f27500000000000000004ff190000")),             # 606, bone
     KIND("gythka"): (Weapon(52, _rec("8afd00000f2740510f27340000000000000005ff160001")),       # 630
                      ),
     KIND("cahulaks"): (Weapon(24, _rec("3eb200000f27502d0f27180000000000000004ff310001"), new=True),  # bone
-                       _made(24, "9dfd00000f2701000f27180000000000000004ff310000")),            # 611
-    KIND("chatkcha"): (Weapon(25, _rec("23fd00000f27fa000f27190000000000000005ff170001")),     # 733
+                       _made(24, "9dfd00000f270c000f27180000000000000004ff310000")),            # 611
+    KIND("chatkcha"): (Weapon(25, _rec("23fd00000f2708070f27190000000000000005ff170001")),     # 733
                        ),
     KIND("bow"): (Weapon(18, _rec("44fd00000f271e000f27120000000000000004ff340000")),          # 700 (+1 arrows)
                   ),

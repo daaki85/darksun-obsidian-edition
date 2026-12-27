@@ -69,6 +69,15 @@ def _layer(name):
     return read_png(FOLDER / f"{name}.png")
 
 
+def warm(sequel, wide):
+    """Read the pictures of a game's sheets, kept from then on."""
+    size = "wide" if wide else "small"
+    for name in ("wake",) if sequel else ("draj", "tablelands"):
+        for part in ("land", "marks", "items", "owner"):
+            _layer(f"{name}-{size}-{part}")
+    _layer(f"dust-{size}-edge"), _layer(f"dust-{size}-tone")
+
+
 def small_type():
     """The combat log's small type, with a plainer m."""
     font = smallfont.SmallFont()

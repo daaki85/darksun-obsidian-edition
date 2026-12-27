@@ -96,7 +96,7 @@ def _carried(value: int) -> tuple:
 
 
 # (a query's last value runs on to the next bracket: nothing may follow it inside the bracket)
-PICK_VALUE = weaponchoice.PLAIN[specialize.KINDS.index("pick")][3]
+PICK_VALUE = 8  # (the mod's stone pick of before 2.21.7, on the broken weapon's object: itemprices.sl_price leaves its price)
 SHOWN = ("expr", ["(", ("var", 0x8D, BRIBED), "==", ("n", 1), ")", "and", "(", ("var", 0x8E, REFUSED), "==", ("n", 0), ")",
                   "and", "(", _carried(0), ")"])
 NO_PICK = ("expr", ["(", _carried(PICK_VALUE), ")", "==", ("n", 0)])
