@@ -31,7 +31,8 @@ PICK_COUNT_BUTTON, PICK_EXIT = 0x2C37, 0x4396  # (the psionicists' window's: pic
 PICK_SLOT, PICK_PITCH, PICK_COLUMNS, PICK_TOP = 32, 34, 6, 7
 PICK_ROWS = 4  # (22 kinds: four rows of six, the last with two to spare)
 PICK_WIDTH, PICK_HEIGHT = 214, 182
-PICK_COUNT_GAP = 28  # (the picks left, a number centred in its 42-wide button, this far before EXIT)
+PICK_COUNT_GAP = 39  # (the picks left, this far before EXIT, as in the psionicists' window: nearer, it lay over
+                     # EXIT's E once drawn again after a pick)
 PICK_TITLE_Y = PICK_TOP + PICK_ROWS * PICK_PITCH + 3
 PICK_BACKGROUND = 3022  # (BMP chunks)
 WIND_WIDTH, WIND_HEIGHT, WIND_BACKGROUND = 0xBE, 0xC0, 0xC2
