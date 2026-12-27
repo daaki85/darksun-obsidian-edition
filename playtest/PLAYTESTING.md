@@ -230,6 +230,13 @@ push. Do it at each stop, not only at the end: a pause can lose the container.
    games at the end. Remove the workflow before the pull request merges. The gythka's
    [workflow](logs/files/2026-11-30-playcheck-gythka.yml) is the template (a fight in each game).
 
+6. **The player's own start on Linux** (`python3 -m dsloader play --game-dir FOLDER --dosbox`, or the window's Play
+   buttons: the real launch, locks, saves' copies and crash reports, which `start.sh` goes round): in a copy of the
+   game's folder, put a copy of `/usr/bin/dosbox` at `DOSBOX/DOSBox.exe`. A script there that runs dosbox won't do: the
+   process is then named otherwise than the lock file says, so the Loader takes the game as gone. On Dark Sun Recompiled
+   `--recompiled .../build/cmake/dsun`, with a link `build/cmake/build` to `build/`, where it looks for its builds. A first
+   start prepares the files for 20 to 60 seconds: wait for `play.log`'s "follows" line, not for a number of seconds.
+
 ## The walkthrough
 
 `sh setup_guide.sh` makes the user's copy of the walkthrough (from the private repository's

@@ -835,6 +835,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26](2026-12-26-wake-alone.md) | Wake of the Ravager with no Shattered Lands on the computer: the combat log's words, the names over the map, eight weapons' pictures, Bakula in the Journal |
 | [2026-12-26](2026-12-26-charmed-last-foe.md) | A charmed companion as the last foe: the fight ends there now, both games; and a computer-run archer with an arrow left that never ended its turn |
 | [2026-12-26](2026-12-26-both-games.md) | Both games needed: the Loader and Recompiled started with one of them missing, a wrong folder, an older settings file, Steam's layout and a stand-in disc copy |
+| [2026-12-26](2026-12-26-one-game-session.md) | One way of following the game: the window, the start with no window and `dicelog`, both games, DOSBox and Recompiled |
 | [2026-12-26](2026-12-26-idle-figures.md) | People and beasts that move while they stand, on Recompiled, and a picture loaded without its end that stopped the game |
 | [2026-12-26](2026-12-26-whole-map.md) | One whole map made in the area editor's windows and played in both games: no false questions, six pages that lost a typed word, the talk, shop, fight, reward and doorway |
 | [2026-12-26](2026-12-26-crowd-comes-in-once.md) | The arena's crowd took turns vanishing in the first bouts: a `show` in a script the game runs again and again |

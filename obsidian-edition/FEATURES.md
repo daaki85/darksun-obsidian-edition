@@ -776,7 +776,7 @@ More: [saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading). How it w
 
 ### Saves under their names
 
-While its window is open, the Loader copies each manual save into its **Named saves** folder under
+While its window is open, or a game started with no Loader window runs, the Loader copies each manual save into its **Named saves** folder under
 the name you typed. When you save over a slot, the older copy is kept too, in **Earlier saves**.
 **Buttons:** *Open the folder*, *Put a save in a slot...* More: [named
 saves](LOADER.md#named-saves). How it works:

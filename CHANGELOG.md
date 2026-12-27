@@ -172,6 +172,18 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a quest that uses another map's flag kept that flag's old place after it was moved in the other map. The Journal then listed the
   quest wrongly until the Loader was started again (#1816).
 - **Dev**: `areaquests.maps` looks at the files of the maps whose flags are shared, too. Tests in `test_gamelock.py` let the lock go that they take (#1820).
+**One way of following the game** (both games, branch `claude/one-game-session`)
+- **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
+  saves copied to **Named saves** too, a save made just before the game closed included, and a save that can't be
+  copied written in `play.log`. Only the Loader's window did.
+- **Fix**: `dicelog` begun before the game's helper had loaded waited for good when the game was Wake of the Ravager.
+- **Dev**: the window, the start with no window and `dicelog` each had the steps of following a game written out: the dice
+  log made, attached and let go, the saves copied, how the game ended. They are `following.py` now, held by
+  `test_following.py`.
+
+**launch.py's reports in a file of their own** (branch `claude/split-launch-reports`)
+- **Dev**: how a started game ended and what is told and kept of it (the log's lines, a first-start build's progress, the
+  crash report) is `gamereports.py` now, 300 lines out of `launch.py`'s 2,100. Moved, not changed.
 
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 

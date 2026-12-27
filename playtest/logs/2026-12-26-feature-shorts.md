@@ -46,3 +46,20 @@ Daaki chose both shapes for every short: 1920x1080, and an upright 1080x1920 cut
 - **The pointer in a corner of the window scrolls the map**: leave it on a wall, a little way in.
 - **GSEQ 8** has its big hits at 89.56 s and 109.56 s, with the same beat as GSEQ 9.
 - **Water**: a basin stands by the wall south-east of the market's middle in Draj, about (94, 71).
+
+## The third short: Shapeshift (2026-12-27)
+
+Driven with [the shapeshift plays' script](files/2026-12-26-shapeshift-drv.py) (its game 4, Recompiled, pointed at this kit's folder and display). Nothing saved.
+
+| Clip | Where | What it shows |
+| --- | --- | --- |
+| sh_wyv3, sh_mast3, sh_jag3 | `arena-celgor-user`, Cermak a druid of 7, 12 and 3 (Shapeshifter), a Dune Reaper (object 149) put at 36, 18 and Paralyzed, 25 to 9 hit points | the walk out, the USE screen's paw, the change, the charge and the kill |
+| sh_drake2 | `ravager-after-ambush`, Terrannus a druid of 17 (`ravlevel.py`), `startat.py --rav 0x32 113 75` | the change into a fire drake in Tyr's street, its charge at the thugs |
+
+- **Hold the foe for a clean shot**: the first takes had the Dune Reaper walk up to the party while the druid changed.
+- **Take `startat.py`'s boxes away once the fight is on** (`take_boxes`): with them left, the druid's walk put a second foe down on top of the first.
+- **An end-of-fight walk in the arena** puts the next jump a square further east each time; load the save again after four or five.
+- **Tyr's thieves without the long walk**: that jump lands behind the wall from them. Walk round to the open side, click south, answer 3, Space.
+- **A member of a race with a cleric's class before** may still have Turn Undead: the paw is then at 175, 146.
+- **GSEQ 13** has a beat of 6/13 s, drops at 49.3 s and has its big hits at 50.76 s and 69.22 s.
+- **Loading**: the title takes 12 to 15 seconds here, so `loadsl` clicks again until the party stands on a map.
