@@ -356,9 +356,11 @@ A druid starts with a club and sling.
 
 A druid without a kit changes shape three times a day from 7th level. Each change takes its whole turn. The druid
 heals 10 to 60% of its wounds (1d6 x 10%) on changing, and again on changing back. The [Wyrm Silk Robe](ITEMS.md#robes)
-gives any druid one more change. Two [multiclass kits](#multiclass-kits) have numbers of their own: a [Wasteland
-Seer](#wasteland-seer) has four changes under the open sky and two under a roof, and changing heals a [Wilderness
-Avenger](#wilderness-avenger) half as much.
+gives any druid one more change.
+
+Two [multiclass kits](#multiclass-kits) differ too. A [Wasteland Seer](#wasteland-seer) has four changes a day under the
+open sky and two under a roof. A [Wilderness Avenger](#wilderness-avenger) heals 5 to 30% of its wounds at each change,
+half as much as a druid without a kit.
 
 #### Grove Warden
 
@@ -386,9 +388,9 @@ From *The Complete Druid's Handbook*. It becomes a **jaguar from 2nd level** (AC
 and a bite of 1d8), and from 7th the same beasts as any other druid. It has **six changes a
 day**, and changing costs it nothing: it changes, or changes back, and still acts, once a round.
 
-From the **4th change in a day** on, each asks a save against spells, at −1 for each one failed that
-day. Failed, it can't change back until the fight ends, so it has no spells, powers or items till then.
-After the fight it has its own shape again.
+From the **4th change in a day** on, it can get stuck. Each time it becomes a beast it makes a save against
+spells, at −1 for each of these saves it has already failed that day. If it fails, it stays a beast until the fight
+ends, and until then it can't cast spells, use powers or use items.
 **Starts with** the druid's gear.
 
 It has the place of the Wanderer of 2.21 and earlier: a Wanderer in an older save is a Shapeshifter,

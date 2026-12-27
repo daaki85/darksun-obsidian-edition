@@ -3,10 +3,11 @@
 Spells in **Dark Sun: Shattered Lands** with the Obsidian Edition mod, which [needs both
 games](README.md#requirements): spell slots, how a preserver learns spells, how spells work, the spells and psionics
 as the game's manual describes them, the spell lists, status effects and resting. It is part of [the player's
-guide](PLAYER-GUIDE.md) and, like it, **spoiler-free** and written for the mod's **default options**; **Wake of the
-Ravager** (the sequel) plays by the same rules, unless an *In Wake of the Ravager* line says what differs. Psionics
-are in [the player's guide](PLAYER-GUIDE.md#psionics). **The Loader** is the program that starts the game with the
-mod.
+guide](PLAYER-GUIDE.md) and, like it, **spoiler-free**, but for one [table of
+monsters](#the-monsters-as-the-manual-describes-them) with mild spoilers. The page is written for the mod's
+**default options**. **Wake of the Ravager** (the sequel) plays by the same rules, unless an *In Wake of the Ravager*
+line says what differs. Psionics are in [the player's guide](PLAYER-GUIDE.md#psionics). **The Loader** is the program
+that starts the game with the mod.
 
 ## Contents
 
@@ -485,8 +486,8 @@ The dice log says the number, the roll and the outcome (`Seneca turns Zombie: d2
 
 *Mild spoilers: some monsters and people by name.*
 
-Where the manual (pp. 30-54, the bestiary) gives a monster a power its record hasn't, or the record
-a power the manual hasn't:
+In the original game some monsters lack a power that the manual gives them (pp. 30-54, the bestiary), or have one that
+it doesn't. **The game** is how the original plays. **As the manual** is how the monster is with the mod, always:
 
 | Monster | The game | As the manual |
 |---|---|---|

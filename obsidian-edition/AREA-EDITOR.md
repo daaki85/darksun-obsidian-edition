@@ -13,16 +13,17 @@ layout file, and the Loader makes a playable copy when you start the game.
 
 You'll copy a map, put a druid on it who answers two questions, and meet them
 in the game. You need the mod, with both games installed, and any saved game
-in Shattered Lands.
+of the one your map is for. The steps are for Shattered Lands.
 
-*In Wake of the Ravager* the steps are the same, but choose that game's folder
-in step 1. In step 2 the first map is **Forest**, and your copy gets number
-91. In step 3 pick a person you like, and in step 6 load a Wake save.
+*In Wake of the Ravager* they are the same, but choose that game's folder in
+step 1. In step 2 the first map is **Forest**, and the last free number is 91.
+In step 3 pick a person you like, and in step 6 load a Wake save.
 
 1. Double-click **Area Editor.bat** beside the Loader and choose the original
    game folder. Close the **Map numbers** list.
 2. Choose **File → New map**. Leave **Silt Sea north** selected and press
-   **Choose**, then **Create**. Your copy gets number 98, the last free one.
+   **Choose**, then **Create**. Your copy gets the last free number: 98, or a
+   lower one if you have maps of your own already.
 3. Click **Objects** above the pictures. Click the **Wind Druid**, then click
    open sand between the tents.
 4. Press **Scripts**, then **Talk**. Replace the sample with this:

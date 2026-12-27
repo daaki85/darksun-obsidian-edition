@@ -61,13 +61,18 @@ its latest conversion.
 ## Taking the party to Wake of the Ravager
 
 The Options tab's **Take the party to Wake of the Ravager...** button puts the party of a Shattered
-Lands save into the sequel's roster, for a game that goes on with the same characters. Choose the
-save; the save itself is not changed. Then start Wake of the Ravager from the Loader and **ADD** them
-on its CREATE CHARACTERS screen. A window lists what came across.
+Lands save into the sequel's roster, for a game that goes on with the same characters.
+
+1. Choose the save. The save itself is not changed.
+2. The Loader asks whether to go on. If the roster already has characters of the same names, it lists
+   them: **Yes** replaces them with this party, **No** keeps them and puts the party in free places,
+   and **Cancel** stops.
+3. A window lists what came across.
+4. Start Wake of the Ravager from the Loader and **ADD** the party on its CREATE CHARACTERS screen.
 
 On Dark Sun Recompiled, the picker has two buttons under **Transfer a party**. For a party played
-with the Obsidian Edition, choose **Obsidian Loader**: it is the Loader's transfer described here
-(choose the save, then read the report), and keeps the mod's items. **SSI transfer** runs SSI's own
+with the Obsidian Edition, choose **Obsidian Loader**: it is the Loader's transfer described here,
+and keeps the mod's items. **SSI transfer** runs SSI's own
 program (CHARTRAN), which is for a party from the original game: it knows only that game's items and
 turns the mod's into money bags.
 
