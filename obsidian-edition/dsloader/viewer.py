@@ -2384,6 +2384,14 @@ class Viewer:
         """Who says each of ENTRIES, the journal's (a line can need the ones round it to tell)."""
         self._journal_named = journal.names(entries, self.dice)
 
+    def _journal_renamed(self, entries, added) -> bool:
+        """The names worked out again with ADDED, the newest of ENTRIES: True when an entry shown before has another
+        name now. Only a line under a face its words tell apart can: it takes its name from the next line too."""
+        before, new = getattr(self, "_journal_named", None), {id(entry) for entry in added}
+        self._journal_names(entries)
+        return before is not None and any(before(entry) != self._journal_speaker(entry) for entry in entries
+                                          if entry.portrait and id(entry) not in new and speakers.told_apart(entry.portrait))
+
     def _journal_tick(self, keep_place: bool = False) -> None:
         """The Journal tab kept up: new entries added at its end; drawn again when the game's
         journal became another (a save loaded) or what to show was changed. KEEP_PLACE: drawn
@@ -2441,7 +2449,11 @@ class Viewer:
             self._journal_drawn = (-1, None, None)
             self._journal_tick(keep_place=not self._following.get(text, True))
             return
-        self._journal_names(self.journal.shown())
+        entries = self.journal.shown()
+        if self._journal_renamed(entries, added):  # (a line just told whose talk the ones before it are)
+            self._journal_drawn = (-1, None, None)
+            self._journal_tick(keep_place=not self._following.get(text, True))
+            return
         self._journal_insert(added)
         total = sum(1 for e in self.journal.shown() if e.kind != journal.CHOSEN)
         self.journal_count.set(f"{total} entr{'y' if total == 1 else 'ies'}")

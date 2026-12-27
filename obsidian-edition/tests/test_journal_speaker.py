@@ -82,6 +82,48 @@ class JournalRenameTests(unittest.TestCase):
 
 
 @unittest.skipIf(viewer is None, "needs tkinter")
+class JournalToldLaterTests(unittest.TestCase):
+    """Everything shown, a line at a time: one under a shared face is named with the next, which tells whose the talk is."""
+    def play(self, second, following=True, portrait=57):
+        view = JournalRenameTests.view(self)
+        view.dice.speaker.return_value = "Alhena / Azami"
+        view.dice.speaker_names = {}
+        view.journal_kind.get.return_value = "Everything"
+        entries = [journal.Entry(id=1, portrait=portrait, text="Hail!", clock=100, region=11)]
+        view.journal.shown.side_effect = lambda: list(entries)
+        view._portrait_image = Mock(return_value=None)
+        view._following = {view.journal_text: following}
+        with unittest.mock.patch.object(viewer.speakers, "told", side_effect=lambda p, text, r=(): {"I am Azami.": "Azami"}.get(text)):
+            view._journal_tick()
+            first = JournalRenameTests.shown(self, view)
+            for call in (view.journal_text.insert, view.journal_text.delete, view.journal_text.see, view.journal_text.yview):
+                call.reset_mock()
+            entries.append(journal.Entry(id=2, portrait=portrait, text=second, clock=101, region=11))
+            view.journal.take_added.side_effect = [[entries[1]], []]
+            view._journal_tick()
+        return view, first, JournalRenameTests.shown(self, view)
+
+    def test_the_line_before_takes_the_name(self):
+        for portrait in (57, 10073):  # (Shattered Lands', the sequel's)
+            view, first, then = self.play("I am Azami.", portrait=portrait)
+            self.assertIn("Alhena / Azami\n", first)
+            self.assertNotIn("Alhena", then)
+            self.assertEqual(then.count("Azami\n"), 2)
+            self.assertEqual(then.count("Hail!"), 1)
+            view.journal_text.see.assert_called_with("end")
+
+    def test_a_reader_scrolled_up_stays(self):
+        view, _, _ = self.play("I am Azami.", following=False)
+        view.journal_text.yview.assert_called_with("12.0")
+        view.journal_text.see.assert_not_called()
+
+    def test_a_line_that_tells_nothing_is_only_added(self):
+        view, _, then = self.play("Well?")
+        self.assertNotIn("Hail!", then)
+        view.journal_text.delete.assert_not_called()
+
+
+@unittest.skipIf(viewer is None, "needs tkinter")
 class JournalSpeakerFilterTests(unittest.TestCase):
     def test_filter_finds_the_speaker_name_shown_above_the_talk(self):
         view = viewer.Viewer.__new__(viewer.Viewer)
