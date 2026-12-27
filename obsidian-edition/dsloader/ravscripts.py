@@ -1223,9 +1223,10 @@ def _assault_ends():
         return _test(*parts)
 
     # What waits for a fight's end, and the Draxans of that fight: N32's stages 1, 4 and 5, and the last
-    # fight's flag 19. In between, the next ones are still to come, and nothing is owed.
+    # fight's flag 19. In between, the next ones are still to come, and nothing is owed. Stage 1's are of two
+    # sorts (GPL 183): 201 and 205, or, once the party has left by the stairs (N85's bit 4000h), 208, 211 and 213.
     stage = lambda n: _test(("var", 135, 32), "==", ("n", n))
-    waits = ((stage(1), (201, 205)), (stage(4), (200, 204)), (stage(5), (208, 211, 213)),
+    waits = ((stage(1), (201, 205, 208, 211, 213)), (stage(4), (200, 204)), (stage(5), (208, 211, 213)),
              (_test(("var", 141, 19)), (200, 204, 208, 211, 212)))
     parts = [_test("(", ("var", 137, 32), "==", ("n", 0), ")", "and", ("var", 141, 388)), "if"]
     for waiting, foes in waits:
