@@ -20,3 +20,15 @@ A click on a discipline puts it right.
 - `ravclick_recomp.py` loses the pointer in the lower right of Wake's creation screen (DONE): use `xdotool mousemove 258 216` and a held click.
 - `ravfight.py` reads `$WORK/rav.pid`: on Recompiled copy `dsun.pid` over it first.
 - `walktime.py` takes `PT_TARGET=recomp`. The pace reads low while a build runs beside it.
+
+## The joined release, played the same day
+
+3.0.1 was widened to hold everything meant for the patch after it. Mod 9c83a27c (DSCLOG 707391db, DSCLOG2 cfcd3c47) on Dark Sun Recompiled 1161147, 4:3 window; both games' lists clean in round 1; no "no function" line.
+
+- *Shattered Lands*: `fountain-user`'s ambush won (3 rounds, 6 kills, foes at 1 HP), the autosave, F5, F9's window; RESTART, the creation screen with no discipline marked; a Gladiator with three Psychokinesis powers and the club made; START GAME: the show fight, with the wall, the crowd, the bones and the figures all drawn.
+- *Wake of the Ravager*: `ravager-after-ambush` loaded, walked, F5 and F9's window; RESTART, the creation screen with no discipline marked; one click marks one and the others go grey, DONE opens the power picks.
+
+**Learned**
+
+- `click.py` reads *Shattered Lands*' pointer: on Wake its clicks land elsewhere and walk the party. Use `ravclick_recomp.py`.
+- In Wake F5 and F9 do nothing until `ravdice.py` runs (`cp $WORK/dsun.pid $WORK/rav.pid` first).
