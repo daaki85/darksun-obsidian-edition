@@ -428,6 +428,17 @@ def _copies(saves: str) -> Dict[str, List[str]]:
             if isinstance(copy, list) and len(copy) > 2 and all(isinstance(word, str) for word in copy)}
 
 
+def copied_from(saves: str, place: str) -> Dict[str, List[str]]:
+    """{save's name: COPIED_NOTE's SHA-256s} of those in SAVES that were copied from the folder PLACE. A note that can't be
+    read says of none."""
+    try:
+        copies = _copies(saves)
+    except OSError:
+        return {}
+    folder = _spelt_alike(look.real(place))
+    return {name: copy for name, (path, *copy) in copies.items() if _spelt_alike(os.path.dirname(path)) == folder}
+
+
 def _uncopied(cloud: str, note: Dict[str, List[int]]) -> List[str]:
     """The saves in CLOUD that aren't as NOTE says they were when they were copied."""
     from . import ravager

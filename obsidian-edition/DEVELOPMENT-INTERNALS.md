@@ -1154,8 +1154,10 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
    The order changes only on proof. A note that can't be read, or is damaged, is no empty one: the Loader goes on with the order it last read or wrote,
    and if it never read one, F5 fills a free slot or makes no save. A save that can't be read as the note is written, or is away at that moment, keeps its place. The note goes
    along when saves are brought to a folder of their own (`brought`) and when the Loader makes one wider (`rewritten`), written before the saves.
-   Two notes joined there keep each its own order. Which save of the one goes before which of the other only their dates can say, so a
-   wrong clock can put the brought ones too early or too late, but never the newest of a note before the others in it.
+   Two notes joined there keep each its own order. A copy brought before has its place in both (`ownsaves.copied_from` tells it, made wider or
+   not), so a save made in the game folder after it comes after it, whatever the clock said (#1858). Which of the saves made in the one folder
+   goes before which of those made in the other only their dates can say, so a wrong clock can put the brought ones too early or too late among
+   those, but never the newest of a note before the others in it. Copies that were brought before there was a note are noted then too.
    While a save can't be read (a synced folder off line: it is only in the cloud), the newest of those that can isn't written over
    either: with one alone left to read, F5 makes no save and says why.
    A quick save that failed isn't a whole save: F9 passes it by, the next F5 takes its slot first, and the player is told. It is known by
