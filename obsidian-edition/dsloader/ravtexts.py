@@ -27,6 +27,9 @@ SKIP = "spell_texts"  # (ravager.resources_fixed's name for them, a SKIP's to le
 # the sequel's spell: Shattered Lands' SPIN number (its spell + 1)
 SHARED: Dict[int, int] = {
     2: 3,      # Charm Person (the size rule)
+    8: 9,      # Magic Missile
+    17: 18,    # Invisibility
+    19: 20,    # Mirror Image
     23: 24,    # Strength (dice by class)
     28: 29,    # Flame Arrow (an arrow every 5 levels)
     30: 31,    # Hold Person, the wizard's (the size rule)
@@ -34,6 +37,7 @@ SHARED: Dict[int, int] = {
     46: 49,    # Minor Spell Turning (3 rounds a level)
     50: 52,    # Solid Fog (held fast)
     56: 57,    # Chaos (who may save)
+    120: 75,   # Invisibility to Undead
     131: 83,   # Charm Person or Mammal (the size rule)
     136: 87,   # Hold Person, the priest's (the size rule)
     157: 104,  # Remove Curse (ends Curse's and Bestow Curse's)
@@ -48,6 +52,8 @@ SHARED: Dict[int, int] = {
     215: 210,  # Water of Life (the caster keeps 5)
     247: 151,  # Body Weaponry (the arm a broadsword: DSCLOG2's KREEN_CLAWS and SIZE_DICE)
     241: 145,  # Animal Affinity (the claws cut: DSCLOG2's KREEN_CLAWS)
+    260: 164,  # Ego Whip
+    262: 166,  # Intellect Fortress
     267: 171,  # Synaptic Static (the contest, as the game has it)
     134: 86,  # Flame Blade (5 to 8, 7 to 10 on undead: DSCLOG2's SPELL_BLADES)
     141: 90,  # Spiritual Hammer (its plus by level: DSCLOG2's SPELL_BLADES)

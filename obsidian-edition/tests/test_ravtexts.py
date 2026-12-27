@@ -46,6 +46,30 @@ class TextsTests(unittest.TestCase):
         self.assertEqual(got[("SPIN", 137)], spelltexts.SIZE_TEXTS[87].encode() + b"\r\n")  # priest Hold Person
         self.assertEqual(got[("SPIN", 216)], spelltexts.TEXTS[210].encode() + b"\r\n")  # Water of Life
 
+    def test_shared_spell_descriptions(self):
+        # SPIN numbers in the two games, checked independently of ravtexts.SHARED.
+        sl, wake = spelltexts.chunks(), ravtexts.chunks()
+        for first, second, name, details in (
+            (9, 9, "MAGIC MISSILE", ("1 missile at 1st level", "1 more every 2 levels", "up to 5", "2 to 5 pts")),
+            (18, 18, "INVISIBILITY", ("Foes who can't see", "-4 to hit", "attacks or casts a spell at an enemy")),
+            (20, 20, "MIRROR IMAGE", ("1 to 4 images", "1 for every 3 caster levels")),
+            (75, 121, "INVISIBILITY TO UNDEAD", ("from undead until it attacks or casts a spell at an enemy",)),
+            (164, 261, "EGO WHIP", ("can't attack or cast harmful spells for 1 to 4 rounds",)),
+            (166, 263, "INTELLECT FORTRESS", ("party members within 1 square", "psionicist pays the PSP cost")),
+        ):
+            with self.subTest(name=name):
+                raw = sl["SPIN", first]
+                self.assertEqual(raw, wake["SPIN", second])
+                self.assertTrue(raw.endswith(b"\r\n"))
+                text = raw[:-2].decode("ascii")
+                self.assertTrue(text.startswith(name + ":  "))
+                for detail in details:
+                    self.assertIn(detail, text)
+                self.assertLessEqual(len(text), 163)
+                self.assertLessEqual(len(box_lines(text)), 7, text)
+                self.assertNotRegex(text.lower(), r"stun|movement|friendly|thac0|6 rounds|all minds")
+        self.assertNotRegex(sl["SPIN", 20].lower(), rb"maximum|up to|at most")
+
     def test_names_match(self):
         """Each text names its own spell (the sequel's 2: Charm Person; 94, Mass Charm, had Charm Person's)."""
         got = ravtexts.chunks()

@@ -20,6 +20,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from dsloader import spelltexts  # noqa: E402
 from dsloader import areanumbers, areas, dataitems, game, gamepatch, gff, icons, itemtables, launch, lightart, lightslot, prepcache, ravager, ravitems  # noqa: E402
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "playtest" / "areas"
@@ -115,6 +116,8 @@ class ShatteredLandsStartTests(unittest.TestCase):
             self.assertIsNone(launch.left_out_line())
             self.assertTrue(os.path.isfile(os.path.join(dos, launch.PATCHED_EXE)))
             copy = gff.read_gff(Path(dos, "RESOURCE.GFF").read_bytes())
+            for number in (9, 18, 20, 75, 164, 166):
+                self.assertEqual(copy["SPIN", number], spelltexts.TEXTS[number].encode("ascii") + b"\r\n")
             gaze = icons.decode(copy["ICON", 21006])
             turning = icons.decode(copy["ICON", 21048])
             self.assertEqual([len(row) for row in gaze], [16] * 16)
@@ -203,6 +206,9 @@ class RavagerStartTests(unittest.TestCase):
             with empty_areas(self, dos, "wotr"):
                 problem = ravager.prepare(WOTR, dos, dict(launch.SWITCH_DEFAULTS), SL)
             self.assertIsNone(problem)
+            copy = gff.read_gff(Path(dos, ravager.RESOURCE_COPY).read_bytes())
+            for number, sl in ((9, 9), (18, 18), (20, 20), (121, 75), (261, 164), (263, 166)):
+                self.assertEqual(copy["SPIN", number], spelltexts.TEXTS[sl].encode("ascii") + b"\r\n")
             for name in (ravager.PATCHED_EXE, ravager.RESOURCE_COPY, ravager.SCRIPT_COPY, ravager.OBJECTS_COPY):
                 self.assertTrue(os.path.getsize(os.path.join(dos, name)) > 0, name)
 
