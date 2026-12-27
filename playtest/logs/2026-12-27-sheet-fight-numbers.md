@@ -81,3 +81,26 @@ on that foe, so the first number can be one off (`game.attack_ac`'s note).
 The new lines of this round (the Loader's transfer windows and its report, "X's Longsword is put away in the backpack (it lay over the armor)", "Terrannus is now
 a 1st level Preserver") against the 21 checks: 1 to 3, 5, 6, 8, 9, 11, 12, 14 to 18 and 20 pass; 4, 7, 10, 13, 19 and 21 are about speakers, replies and lore, and
 there are none.
+
+## Third round
+
+- **"Stack overflow!" (Wake)**: SAVE and LOAD share the ADD list's scroll; after a scrolled ADD list the save list began past its
+  end. Mended by `roster_scroll`, seen before and after. Shattered Lands opens SAVE whole after a scrolled ADD list.
+- **A new preserver's memory**: with `cr_done_board` nothing more is kept. Wake in play 44 to 43 blocks, main menu 132 before and
+  after; Shattered Lands in play 49 to 41 blocks, main menu 137 before and after.
+- **STORE and RECALL under ADD**: they do nothing there in either game at the main menu, and CHARSAVE.GFF stays the same.
+- **Starting weapons**: Wake: Mind Warrior short sword +1, water Crusader axe +1 (its picture shows), fire Seeker long sword +1.
+  Shattered Lands: Crusader bone mace, Mind Warrior bone short sword. Its Seeker wasn't played.
+- Start-up tests 7 passed on 01f03928d. The whole suite has not run since the join.
+
+### The turn that stops taking orders after a free attack: NOT found (paused 14:15Z)
+
+- Not reproduced in about 70 free attacks on the party in Wake (the finder's save SAVQ09, most forced by a script). Not tried
+  in Shattered Lands.
+- Seen each time: the blow falls with the mover at rest between two steps, the order (3F49h:8A3h + 13h a slot, type 13h) stays,
+  and the walk goes on.
+- Ruled out by a test: the view moved away from the walker (the game brings it back).
+- Best guess, unproven: 1FD6Bh leaves early while the current thing's flag 20h (a step under way, DS:67BBh + 25h a slot) is set,
+  so neither a step nor the next turn is taken, though GUARD and END TURN are heard. That fits every symptom. What would leave the
+  flag set is not known. Setting it by hand (to 38h, then 39h) ran the walk into bad values and a black screen, so that test says nothing.
+- Next: on the next stuck turn read that flag, the order, 3F49h:373h-374h + 1Ch a slot, and the turn flags (3C4Fh:1D8h).
