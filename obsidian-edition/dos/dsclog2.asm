@@ -1039,7 +1039,8 @@ shape_off  dw shape_rows        ; +2150 offset of SHAPE_ROWS in the tail, behind
 shape_turn dw 0                 ; +2152 the Loader's, with ARROWS_REPLY: 1 the change is made, 2 and the turn is over (SHAPE_TURN), 3 SHAPE_AGAIN
 shape_powers times 4 dw 0xFFFF  ; +2154 the Loader's: the power each member's last attack casts as a beast (its poison)
 shape_saves times 4 db 0        ; +2162 the Loader's: what a foe adds to its save against that power (SHAPE_SAVE; DSCLOG's +1910)
-hdr_end:                        ; +2166 (HDR_LEN: the header's end; new words go above this line)
+over       times 4 dw 0         ; +2166 how far below 0 hit points party member N's blows went, all added up (OVER_COUNT; DSCLOG's +1914)
+hdr_end:                        ; +2174 (HDR_LEN: the header's end; new words go above this line)
 align 16
 kind     dw 0                   ; the entry kind RECORD writes (0: a rand() call)
 extra    dw 0                   ; RECORD's +186 (none yet)
@@ -4237,6 +4238,7 @@ text_enter:                     ; take the interrupt frame off, save registers, 
         add bp, 2               ; ... so that +16 is the first argument
         jmp [cs:xt_ret]
 
+REPLY_NAME equ 0x4079             ; DS: where the game makes the reply of the party's name (SL's 4285h)
 text_leave:                     ; record CL = kind, DS:SI = dword, DX = word, then return (DSCLOG's)
         mov bx, [cs:tpos]
         mov al, 0xFE
@@ -4271,6 +4273,7 @@ text_leave:                     ; record CL = kind, DS:SI = dword, DX = word, th
         jb .count
 .counted:
         pop si
+        SHARED_name_stop REPLY_NAME
 .len:
         mov cx, ax
         call tputw
@@ -6663,6 +6666,17 @@ small_fig:
 
 ; SMALL_KEY: AX SMALL_FIG's picture for the creature ES:BX. All other registers kept.
 small_key:
+        push word small_key_t
+        call tail_call
+        ret
+section tail
+small_key_t:                            ; (SMALL_KEY, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         mov ax, [es:bx + 0x10]
         cmp ax, INV_ART_FIGURES
         jae .stock
@@ -6683,7 +6697,8 @@ small_key:
         push es                         ; (the game leaves its pointers on the member made after DONE, the sheet
         push bx                         ;   then the member's own, classes numbered as any sheet's: as a member's)
         mov ax, [es:bx + 4]
-        call kit_sheet_ax
+        push word kit_sheet_ax
+        call seg_call
         mov di, es
         cmp di, [WP_CREATION + 2]
         jne .made
@@ -6711,7 +6726,8 @@ small_key:
         loop .crnx
         jmp .done
 .party: mov ax, [es:bx + 4]
-        call kit_sheet_ax               ; (ES:BX its sheet)
+        push word kit_sheet_ax
+        call seg_call               ; (ES:BX its sheet)
 .sheet: mov cx, 3
         cmp byte [es:bx + SHEET_RACE], 1
         jne .slots
@@ -6721,7 +6737,7 @@ small_key:
         dec di
         cmp di, 16
         ja .skip
-        movzx di, byte [cs:di + kit_class_of]
+        movzx di, byte [gs:di + kit_class_of]
         dec di
         bts dx, di
 .skip:  inc si
@@ -6741,6 +6757,7 @@ small_key:
         ret
 .stock: add ax, SMALL_PRELOAD
         ret
+section image
 
 ; INV_LOAD (site 252, "inventory_load"): "mov dword [bp-4],0" (7B831h, SL's 7303Eh), the preloaded
 ; picture SI's loader starting: an INV_FIGURE or SMALL_FIG key is read from the GFF as the game reads a
@@ -28185,19 +28202,33 @@ ring_pass:
         pop bx
         jmp .mnext
 
-; RING_AT: a ring of kind AL (1: outer and inner, 2: the extra too) round thing BX's feet, unless wholly
+; RING_AT: a ring of kind AL (1: outer and inner, 2: the extra too) round thing BX's feet (with RING_LYING
+; its picture, DSCLOG's: RING_PLACE_T), unless wholly
 ; outside the clip (CF clear then; set when drawn). ES the page; R_TAB and R_TIMES the tint.
+RING_LYING equ 4
+section tail
+ring_place_t:                           ; (thing BX, AL its ring's kind, DS the game's: AX, DX its middle on the map)
+        test al, RING_LYING
+        jnz .lying
+        imul bx, bx, THING_SIZE
+        mov ax, [bx + MAP_THINGS + THING_X]
+        mov dx, [bx + MAP_THINGS + THING_Y]
+        ret
+.lying:
+        SHARED_ring_middle MAP_THINGS, THING_SIZE, 0x0E, 0x13, 0x14
+        ret
+section image
 ring_at:
         mov [cs:r_kind], al
         push ds
         mov ds, [cs:game_ds]
-        imul bx, bx, THING_SIZE
-        mov ax, [bx + MAP_THINGS + THING_X]
+        push word ring_place_t
+        call tail_call
+        and byte [cs:r_kind], ~RING_LYING
         sub ax, [cs:cam_x]
         mov [cs:r_fx], ax
-        mov ax, [bx + MAP_THINGS + THING_Y]
-        sub ax, [cs:cam_y]
-        mov [cs:r_fy], ax
+        sub dx, [cs:cam_y]
+        mov [cs:r_fy], dx
         pop ds
         mov ax, [cs:r_fx]               ; (wholly outside the clip: nothing)
         add ax, RING_W
@@ -28448,6 +28479,7 @@ blast_ko:
         push bx
         mov bx, di
         add bx, bx
+        SHARED_over_count
         cmp word [cs:bx + blast_hp], 0
         pop bx
         jle .out

@@ -800,6 +800,8 @@ shape_live dw 0                 ; +1906 bit N while party member N is a beast (S
                                 ;      the member's row is written, the helper clears it as it puts them back
 shape_off  dw shape_rows        ; +1908 offset of SHAPE_ROWS in the tail, behind SHAPE_MARK
 shape_saves times 4 db 0        ; +1910 the Loader's: what a foe adds to its save against each member's sting as a beast (SHAPE_SAVE)
+over       times 4 dw 0         ; +1914 how far below 0 hit points party member N's blows went, all added up (OVER_COUNT; DSCLOG2's
+                                ;      +2166): the Loader watches it grow, never cleared here
 
 ; TEXT BUFFER: what the game sends to its dialogue window, as records of
 ;   byte 0FEh, byte kind (the dialogue window's: 0 = a reply to choose, the
@@ -1217,6 +1219,7 @@ text_enter:                     ; take the interrupt frame off, save registers, 
         add bp, 2               ; ... so that +16 is the first argument
         jmp [cs:t_ret]
 
+REPLY_NAME equ 0x4285             ; DS: where the game makes the reply of the party's name (D07Dh)
 text_leave:                     ; record CL = kind, DS:SI = dword, DX = word, then return
         mov bx, [cs:tpos]
         mov al, 0xFE
@@ -1251,6 +1254,7 @@ text_leave:                     ; record CL = kind, DS:SI = dword, DX = word, th
         jb .count
 .counted:
         pop si
+        SHARED_name_stop REPLY_NAME
 .len:
         mov cx, ax
         call tputw
@@ -5346,6 +5350,7 @@ probe_worn:
         push bx
         mov bx, di
         add bx, bx
+        SHARED_over_count
         cmp word [cs:bx + blast_hp], 0
         pop bx
         jle .ko_cmp
@@ -15971,7 +15976,7 @@ BOX_TALL_COUNT equ ($ - box_tall) / 2
 ; one reused and the STALE ones left out), else past the furthest end. Below 300 the game's own way.
 CACHE_MOST   equ 300            ; the game's slots
 CACHE_GAP    equ 0x4356 - CACHE_SEG ; (the table's segment, below the game's DS)
-CACHE_STORE  equ 0xB5000        ; the store's bytes (60D9Bh)
+CACHE_STORE  equ 0x1B5000       ; the store's bytes (60D9Bh: gamepatch's, 1 MB more than the game's)
 CACHE_STALE  equ 0xFFFE         ; a slot the Loader let go (sprites.STALE)
 WALL_SLOTS   equ 0x574E         ; DS: the walls' pictures' slots, a word every 4 bytes (24643h)
 WALL_COUNT   equ 31
@@ -19176,104 +19181,9 @@ probe_mc_uncon:
 LEVEL_HP_FROM_DS equ 0x4356 - 0x40B1    ; the game's hit point table: +group x 4 (die, its last
 LEVEL_HP_CON equ 0x52                   ;   level, then a fixed gain), +10h + class: its group
 WARRIOR_GROUP equ 1
-con_share:
-        push bx
-        push cx
-        push dx
-        push si
-        push di
-        push bp
-        push es
-        push fs
-        push ax                 ; (the game's: one class keeps it)
-        les bx, [0x1665]
-        imul ax, si, 0x3A
-        add bx, ax
-        mov al, [es:bx + 0x24]  ; CON
-        mov [cs:mc_con], al
-        les bx, [0x1661]
-        imul ax, si, 0x47
-        add bx, ax
-        call class_share
-        cmp ax, 1
-        jbe .game
-        mov bp, ax              ; BP the classes
-        mov si, bx              ; ES:SI the sheet
-        mov ax, ds
-        sub ax, LEVEL_HP_FROM_DS
-        mov fs, ax
-        xor cx, cx              ; (the levels, and before any were lost)
-        xor di, di
-        xor bx, bx
-.sum:   movzx ax, byte [es:si + bx + 0x24]
-        add cx, ax
-        movzx ax, byte [es:si + bx + 0x3F]
-        add di, ax
-        inc bx
-        cmp bx, 3
-        jb .sum
-        mov ax, [es:si + 0x0A]
-        or di, di
-        jz .total
-        imul cx
-        idiv di
-.total: mov [cs:mc_total], ax
-        xor cx, cx              ; CX the dice, DL 1 for a warrior's class
-        xor dx, dx
-        xor di, di
-.class: movzx bx, byte [es:si + 0x21]
-        or bx, bx
-        jz .next
-        cmp bx, 32
-        jae .next
-        movzx bx, byte [fs:bx + 0x10]
-        cmp bx, 4
-        jae .next
-        cmp bx, WARRIOR_GROUP
-        jne .dice
-        mov dl, 1
-.dice:  shl bx, 2
-        mov al, [fs:bx + 1]
-        cmp al, [es:si + 0x24]
-        jbe .count
-        mov al, [es:si + 0x24]
-.count: movzx ax, al
-        add cx, ax
-.next:  inc si                  ; (the next class)
-        inc di
-        cmp di, 3
-        jb .class
-        movzx bx, byte [cs:mc_con]
-        cmp bx, 25
-        jbe .con
-        mov bx, 25
-.con:   movsx ax, byte [fs:bx + LEVEL_HP_CON]
-        or dl, dl
-        jnz .bonus
-        cmp ax, 2
-        jle .bonus
-        mov ax, 2
-.bonus: imul cx                 ; (the bonus on every die)
-        add ax, [cs:mc_total]
-        cwd
-        idiv bp
-        mov cx, ax
-        mov ax, [cs:mc_total]
-        cwd
-        idiv bp
-        sub cx, ax
-        mov ax, cx
-        add sp, 2
-        jmp .out
-.game:  pop ax
-.out:   pop fs
-        pop es
-        pop bp
-        pop di
-        pop si
-        pop dx
-        pop cx
-        pop bx
+con_share:                              ; (the tail's: CON_SHARE_FAR)
+        call tail_go
+        dw con_share_far
         ret
 mc_total dw 0
 mc_con   db 0
@@ -26855,7 +26765,9 @@ sq_dots    db 0 << 3 | 0, 1 << 3 | 0, 2 << 3 | 0, 0 << 3 | 1, 0 << 3 | 2
 ; RINGS (RINGS_ON): a ring on the ground under each thing RING_TAB marks (the Loader marks the
 ; enemy chosen with Tab in a fight, kind 2), drawn in the floor pass as the shadows are, so the
 ; figure stands in it, the ground's colours reddened through RED (made by the Loader from the
-; palette): a kind 1 ring two pixels thick, a kind 2 one three, and redder.
+; palette): a kind 1 ring two pixels thick, a kind 2 one three, and redder. With RING_LYING the ring goes
+; round the thing's picture (RING_MIDDLE), not its point: the Loader's for bodies, bags, buttons and drains.
+RING_LYING equ 4
 ring_pass:
         cmp word [cs:rings_on], 0
         je .ret
@@ -26873,13 +26785,18 @@ ring_pass:
         push cx
         push di
         push es
+        mov dx, [es:di + 2]
+        test al, RING_LYING             ; (round its picture, not its feet)
         mov [cs:r_kind], al
         mov ax, [es:di]
-        sub ax, [cs:cam_x]
+        jz .feet
+        and byte [cs:r_kind], ~RING_LYING
+        call tail_go
+        dw ring_middle_far
+.feet:  sub ax, [cs:cam_x]
         mov [cs:r_fx], ax
-        mov ax, [es:di + 2]
-        sub ax, [cs:cam_y]
-        mov [cs:r_fy], ax
+        sub dx, [cs:cam_y]
+        mov [cs:r_fy], dx
         mov si, ring_outer
         mov cx, RING_OUTER
         call ring_points
@@ -31937,6 +31854,111 @@ body_of_far:                      ; (PROBE_WORN's .body, through TAIL_GO) AX the
 .out:   pop dx
         retf
 .kreen: mov ax, KREEN_BODY
+        retf
+con_share_far:                    ; (CON_SHARE, through TAIL_GO)
+        call con_share_t
+        retf
+con_share_t:
+        push bx
+        push cx
+        push dx
+        push si
+        push di
+        push bp
+        push es
+        push fs
+        push ax                 ; (the game's: one class keeps it)
+        les bx, [0x1665]
+        imul ax, si, 0x3A
+        add bx, ax
+        mov al, [es:bx + 0x24]  ; CON
+        mov [gs:mc_con], al
+        les bx, [0x1661]
+        imul ax, si, 0x47
+        add bx, ax
+        call class_share_t
+        cmp ax, 1
+        jbe .game
+        mov bp, ax              ; BP the classes
+        mov si, bx              ; ES:SI the sheet
+        mov ax, ds
+        sub ax, LEVEL_HP_FROM_DS
+        mov fs, ax
+        xor cx, cx              ; (the levels, and before any were lost)
+        xor di, di
+        xor bx, bx
+.sum:   movzx ax, byte [es:si + bx + 0x24]
+        add cx, ax
+        movzx ax, byte [es:si + bx + 0x3F]
+        add di, ax
+        inc bx
+        cmp bx, 3
+        jb .sum
+        mov ax, [es:si + 0x0A]
+        or di, di
+        jz .total
+        imul cx
+        idiv di
+.total: mov [gs:mc_total], ax
+        xor cx, cx              ; CX the dice, DL 1 for a warrior's class
+        xor dx, dx
+        xor di, di
+.class: movzx bx, byte [es:si + 0x21]
+        or bx, bx
+        jz .next
+        cmp bx, 32
+        jae .next
+        movzx bx, byte [fs:bx + 0x10]
+        cmp bx, 4
+        jae .next
+        cmp bx, WARRIOR_GROUP
+        jne .dice
+        mov dl, 1
+.dice:  shl bx, 2
+        mov al, [fs:bx + 1]
+        cmp al, [es:si + 0x24]
+        jbe .count
+        mov al, [es:si + 0x24]
+.count: movzx ax, al
+        add cx, ax
+.next:  inc si                  ; (the next class)
+        inc di
+        cmp di, 3
+        jb .class
+        movzx bx, byte [gs:mc_con]
+        cmp bx, 25
+        jbe .con
+        mov bx, 25
+.con:   movsx ax, byte [fs:bx + LEVEL_HP_CON]
+        or dl, dl
+        jnz .bonus
+        cmp ax, 2
+        jle .bonus
+        mov ax, 2
+.bonus: imul cx                 ; (the bonus on every die)
+        add ax, [gs:mc_total]
+        cwd
+        idiv bp
+        mov cx, ax
+        mov ax, [gs:mc_total]
+        cwd
+        idiv bp
+        sub cx, ax
+        mov ax, cx
+        add sp, 2
+        jmp .out
+.game:  pop ax
+.out:   pop fs
+        pop es
+        pop bp
+        pop di
+        pop si
+        pop dx
+        pop cx
+        pop bx
+        ret
+ring_middle_far:                  ; (RING_MIDDLE, through TAIL_GO)
+        SHARED_ring_middle MAP_THINGS, 32, 0x0D, 0x12, 0x13
         retf
 class_share_far:                  ; (CLASS_SHARE, through TAIL_GO)
         call class_share_t

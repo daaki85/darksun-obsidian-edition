@@ -1523,6 +1523,52 @@ rec_frame:
         jmp dx
 %endmacro
 
+; RING_MIDDLE: thing BX's ring round the picture of a thing lying there (a body, a bag, a drain: RING_TAB's bit 4), which
+; hangs down and right from its point: AX, DX the middle, map pixels: left + half the width, top - lift + height - 4. The
+; map things (DS the game's), a thing's size, and in it the lift (signed), the width and the height, bytes; its left and
+; top are the words +3 and +5 in both games. BX lost.
+%macro SHARED_ring_middle 5
+        imul bx, bx, %2
+        add bx, %1
+        mov al, [bx + %3]
+        cbw
+        movzx dx, byte [bx + %5]
+        sub dx, ax
+        add dx, [bx + 5]
+        sub dx, 4
+        movzx ax, byte [bx + %4]
+        shr ax, 1
+        add ax, [bx + 3]
+%endmacro
+
+; OVER_COUNT: (the damage routine's death test, DI a party member 0-3) damage DX past the hit points AX - 10 added to OVER,
+; BX twice DI: how far below 0 the blow went, for the Loader's death rules (the game keeps 0). Flags lost.
+%macro SHARED_over_count 0
+        push dx
+        sub dx, ax
+        add dx, 10
+        jle %%none
+        add [cs:bx + over], dx
+%%none: pop dx
+%endmacro
+
+; NAME_STOP: (TEXT_LEAVE, a text of AX characters at DS:SI, CL its kind) a reply of the party's name, "I'm <name>", the
+; one the game makes itself (in its own buffer, at %1): a full stop put after it. AX the length. BP lost.
+%macro SHARED_name_stop 1
+        or cl, cl
+        jnz %%no
+        cmp si, %1
+        jne %%no
+        cmp dword [si], "I'm "
+        jne %%no
+        mov bp, ax
+        cmp byte [ds:si + bp - 1], '.'
+        je %%no
+        mov word [ds:si + bp], '.'
+        inc ax
+%%no:
+%endmacro
+
 %macro SHARED_ring_points 0
 ring_points:                            ; CX points at CS:SI round (R_FX, R_FY): each a quarter's
 .pt:    push cx                         ;   (x << 3 | y, x and y not negative), with its mirror
