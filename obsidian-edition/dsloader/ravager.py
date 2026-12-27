@@ -1834,13 +1834,57 @@ PATCHES: Tuple[Patch, ...] = (
     # Someone who follows the party keeps up with it: the step of order 11 takes the wait between two pictures off its
     # figure (DS:67D0h) while it walks; orders 10 and 18 start later (Shattered Lands' 209AAh: gamepatch "follower_pace")
     Patch("follower_pace", 0x24272, bytes.fromhex(
-              "ff76fe56900ee8741983c4043d02007f7ae9f7feeb75ff76fe56900ee85e1983c4043d02007f64"),
+              "ff76fe56900ee8741983c4043d02007f7ae9f7feeb75ff76fe56900ee85e1983c4043d02007f64ff76fe569a3400"
+              "2f4783c404e9c4feeb53ff76fe56900ee83c1983c4043d04007f428bde6bdb13b8493f8ec026c787a70800008bde"
+              "6bdb1cb8493f8ec026c6877403ff8bde6bdb258b87c767c1e804508bde6bdb258b87c567c1e804509a6b000247eb"
+              "07"),
           bytes.fromhex(
-              "e833006bde25f687bb67017405c687d0670083f8027f74e9f1fe909090909090e8130048487f64")),
-    Patch("follower_far", 0x242A8, bytes.fromhex("eb53ff76fe56900ee83c1983c4043d04007f42"),
-          bytes.fromhex("ff76fe560ee83f195959c3e8f2ff83f8047f42")),
-    Patch("follower_next", 0x245C7, bytes.fromhex("881c"), bytes.fromhex("921c")),
+              "e833006bde25f687bb67017405c687d0670083f8027f748b46f680cc40eb51e8140048487f6590ff76fe569a3400"
+              "2f4783c404e9c4feff76fe560ee83f195959c3e8f2ff83f8047f426bde139090b8493f8ec026c787a70800006bde"
+              "1c9090b8493f26c6877403ffff76f6ff76f8eb1450ff76f80ee842fc595940740ee98bfe909090909a6b000247eb"
+              "07")),
+    Patch("follower_next", 0x245C7, bytes.fromhex("881c"), bytes.fromhex("911c")),
     Patch("follower_after", 0x245D7, bytes.fromhex("aa1c"), bytes.fromhex("b31c")),
+    # Whoever follows the party is no wall outside a fight (Shattered Lands' "follower_squares", where it is
+    # told; here the routine nothing calls is 15AFh:023Bh, and the test 1D40h:192Ch)
+    Patch("follower_squares", 0x1AF2B, bytes.fromhex(
+              "558bec5633f6e9aa008bde6bdb03b8493f8ec0268a87330cb4003d010074543d02007403e98b008bde6bdb258a87"
+              "bb67b400a98000757b8bde6bdb258a87bb67b400a92000756b68f9001e683c058bde6bdb258b87c767c1e804508b"
+              "de6bdb258b87c567c1e80450569ac532401d83c40ceb3f8bde6bdb25ffb7d6679a8e00bd46590ac0742c8bde6bdb"
+              "03b8493f8ec0268b87340c6bc017c41ec11903d8268b5710f7c20100740a52569a9300bd4683c4044681fe40017d"
+              "03e94dff5e5dcb"),
+          bytes.fromhex(
+              "90904683fe2f7736909090909090b8493f8ec06bde032680bf330c0275e46bde25f687bb678075da8b87c567c1e8"
+              "0439c875cf8b87c767c1e80439d075c4c331c05e5dcb5589e5568b4e068b560880fe40745c52510ee84dfe595aeb"
+              "11909090909090909090909090909090401d8b5e00368b5f043b5e04740b3c40eb0390bd4675beeb0908c075b8eb"
+              "2490493fbe0300e86eff75106bde132683bfa7080b75f0e8a4037499b001eb97909090bd4630f6beffffe84bffe8"
+              "48ff7583ebe890")),
+    Patch("follower_free", 0x1AECD, bytes.fromhex(
+              "558bec8b56068b5e0866833e380500741c81fa8000731683fb6273118bc3c1e007c41e380503d803da268027bf5d"
+              "cb558bec8b56068b5e0866833e380500741c81fa8000731683fb6273118bc3c1e007c41e380503d803da2680277f"
+              "5dcb"),
+          bytes.fromhex(
+              "b0405589e550ff7608ff76060ee89bfec9cb52510ee8b503eb0bff76060ee821050ee890048b76fec9cb90909090"
+              "90b080ebcf5589e5568b4e088b560abeffffe81d0075e03b760674f6f687bb672075efe8520475cf83fe0472bfeb"
+              "b590")),
+    Patch("follower_lift", 0x1B338, bytes.fromhex(
+              "558bec5633f68bde6bdb03b8493f8ec02680bf330c0275298bde6bdb258a87bb67b400a9800075198bdec1e302ff"
+              "b72a058bdec1e302ffb728050ee875ff83c4044683fe0472bf5e5dcb"),
+          bytes.fromhex(
+              "5631f6eb039090906bde03b8493f8ec02680bf330c02751b6bde25f687bb678075116bde04ffb72a05ffb728050e"
+              "e882ff59594683fe0472cf5ecb8cc02d39038ec026833e190000c390")),
+    Patch("follower_test", 0x23F3E, bytes.fromhex("9ae100"),
+          bytes.fromhex("9a7f02")),
+    Patch("follower_mark", 0x1F675, bytes.fromhex("8a84002a988b56f403d0528a84f729988b56f603d0529ae100"),
+          bytes.fromhex("ff76f4ff76f6ff366d429090909090909090909090909a1002")),
+    Patch("follower_mark_others", 0x1FB9E, bytes.fromhex("8b5eec8a87002a988b56f003d0528a87f729988bd703d0529ae100"),
+          bytes.fromhex("ff76f05756909090909090909090909090909090909090909a1002")),
+    Patch("follower_mark_end", 0x1F690, bytes.fromhex("83c404"), bytes.fromhex("83c406")),
+    Patch("follower_mark_others_end", 0x1FBBB, bytes.fromhex("83c404"), bytes.fromhex("83c406")),
+    # Gathering the party clears the square each member is marked on, not the one its picture is still on (Shattered Lands'
+    # "gather_marks": those were left shut for good; DS:0528h is the last mark's place)
+    Patch("gather_marks", 0x6A7D5, bytes.fromhex("8bde6bdb258b87c767c1e804508bde6bdb258b87c567c1e80450"),
+          bytes.fromhex("8bdec1e302ffb72a05ffb7280590909090909090909090909090")),
     # Shattered Lands' far_search: a search for a far way that found none was made again at every turn
     Patch("far_search", 0x23C3B, bytes.fromhex(
               "66a15e14662b06ae196683f8207348ff76f6ff76f8ff76faff76fc9a0c000b0b83c4088946f03d18007e2c8b"

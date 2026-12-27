@@ -59,12 +59,25 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Ptar's rock contest** (both games, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
+**Ptar's rock contest and Firegazer's box** (Wake of the Ravager, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
 
 - **Fixed: the game** (Wake of the Ravager): after Ptar pushes his rock the party can walk to its own. It was held for good, and only a load got
   out (`ptar_waits`). A save made while it was held is free again. The unmodded game does the same.
-- **Fixed: the game**: the same slip where the halfling waits for the box near the hole (`box_far_waits`), and in Shattered Lands with the
-  thri-kreen ally after the fungus grove. These two were found by reading the scripts, not in play.
+- **Fixed: the game** (Wake of the Ravager): with Firegazer's box of berries in a pack, the party can walk and put it down near the hole. The game
+  took nearly every click and key (`box_far_waits`).
+
+**Followers let the party pass** (both games, branch `claude/followers-step-aside`, the playtests' finds)
+
+- **Fixed: the game**: whoever follows the party and stands is no wall any more outside a fight. Scar's men in a doorway and Churrr's
+  thugs behind the leader shut the party in for good ("NO PATH FROM HERE"); now the party, and the followers themselves, walk past.
+  A follower doesn't stop on a square somebody stands on.
+- **Fixed: the game**: gathering the party (6, a talk, a fight's end) while a member walks no longer leaves the square they were
+  stepping to shut, which could close a doorway until the area was loaded again.
+- **Fixed: the game**: the leader's square stays taken when somebody walks over it.
+- **Dev**: the patches `follower_squares`, `follower_free`, `follower_lift`, `follower_test`, `follower_mark` (and its three others),
+  `gather_marks`, and `follower_pace` written anew (`follower_far` is in it now), in `gamepatch.py` and `ravager.py`. Their source is
+  `playtest/followers/` (`build.py`, `build.py check`). No helper changes; Dark Sun Recompiled needs a new lift of both games.
+  Log: 2026-12-27-followers-let-pass.md.
 
 **Spells that did nothing, or not what their text says** (branch `claude/wake-playtest-faults`, from the playtests; Daaki's choices)
 
@@ -184,6 +197,9 @@ even after earlier blows did half damage or were stopped by Stoneskin or a dodge
 - **Notaku** pays for the drake hides he takes. Sold hides leave the menu, and declining keeps the offer open.
 - **Gem Fields** in Shattered Lands. Each false dome gives the disarmer 500 XP once. A sprung or disarmed dome
   behaves like an ordinary dome, and the other trap remains independent.
+- **A sprung dome** (branch `claude/sprung-domes`): the line above now holds in play. The ambush gave the dome its trap
+  back, in the game as sold too, so touched during the fight or after it, it could still be disarmed for 500 XP, or bring
+  a second ambush.
 - **Asquir** in Wake of the Ravager pays 250 XP once for each of his fifteen questions (branch
   `claude/runner-eggs-and-asquir`). Several paid at every talk. A failed check leaves the question's reward available,
   and he is still rolled for and still answers.

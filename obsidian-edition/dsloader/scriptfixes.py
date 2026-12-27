@@ -588,19 +588,54 @@ def _quest_talks():
     yield Repair(125, 1438, was, now, "Warren Chief: recover an unanswered offer", places)
 
 
+# The next two unused Karas bits (arantnight.AWAY is 4096): the west and the east false dome, sprung or disarmed.
+WEST_DOME, EAST_DOME = 8192, 16384
+
+
 def _spent_domes():
-    # MAS 6 routes look and attack through N39, and both picks through
-    # N40. Change only the struck instance to the matching ordinary dome,
-    # as GPL 164 at 46 changes that dome to its open form. Rebinding events
-    # by kind would affect its neighbour and leave the pick handlers live.
-    was = bytes.fromhex("6603ea00a49107ec 6d029500a49107ec")
+    TRAPPED, ORDINARY = -2028, -2025
+    COLUMN = ("var", 137, 33)  # (what 9h finds: the domes stand at 17 and 65)
+    west = [COLUMN, "<", ("n", 40)]
+
+    def test(*parts):
+        return gpl.encode_op((TEST, [("expr", list(parts))]))
+
+    def marked(bit):
+        return ["(", _KARAS, "&", ("n", bit), ")", ">", ("n", 0)]
+
+    # MAS 6 sends every touch of a false dome to 1271: look and attack name it in N39 (field 32807), both picks in N40.
+    by_hand = test(("field", 32807, [72]), "==", ("n", TRAPPED))
+    column = (by_hand, (IF, "tool"), bytes.fromhex("098927"), ("label", "tool"), (ELSE, "found"),
+              bytes.fromhex("098928"), ("label", "found"), bytes((ENDIF,)))
+    mark = (*column, test(*west), (IF, "east"), _karas("|", WEST_DOME), ("label", "east"), (ELSE, "marked"),
+            _karas("|", EAST_DOME), ("label", "marked"), bytes((ENDIF,)))
+
+    # A disarmed or sprung dome is only marked here, and turned at its next touch: the ambush loads the area's things
+    # again as the script ends, and the dome would have its trap back. Another binding for its kind (the game's own
+    # way) would change its neighbour too, and leave the picks as they were.
+    now, places = flow(*mark)
+    yield Repair(164, 1526, bytes.fromhex("6603ea00a49107ec 6d029500a49107ec"), now,
+                 "Gem Fields: a disarmed dome is spent", places)
+    square = bytes.fromhex("098925")
+    now, places = flow(*mark, square)
+    yield Repair(164, 1784, square, now, "Gem Fields: a sprung dome is spent", places)
+
+    # The game's own way: look and pick of the whole kind rebound once one is sprung, so its neighbour hid its trap.
+    now, places = flow((JUMP, 1915), bytes(13))
+    yield Repair(164, 1899, bytes.fromhex("6603ea00a49107ec 6d029500a49107ec"), now,
+                 "Gem Fields: the other dome keeps its trap", places)
+
+    def turn(thing):
+        return gpl.encode_op((0x16, [("n", ORDINARY), ("field", thing, [72])]))
+
+    was = gpl.encode_op((0x16, [("field", 32805, [26]), ("var", 2, 3)]))
     now, places = flow(
-        gpl.encode_op((TEST, [("expr", [("field", 32807, [72]), "==", ("n", -2028)])])),
-        (IF, "tool"), bytes.fromhex("169107e9b280270148"),
-        ("label", "tool"), (ELSE, "done"), bytes.fromhex("169107e9b280280148"),
-        ("label", "done"), bytes((ENDIF,)))
-    for at in (1526, 1899):
-        yield Repair(164, at, was, now, "Gem Fields: spend only this false dome", places)
+        *column, test("(", "(", *west, ")", "and", "(", *marked(WEST_DOME), ")", ")", "or",
+                      "(", "(", COLUMN, ">", ("n", 40), ")", "and", "(", *marked(EAST_DOME), ")", ")"),
+        (IF, "trapped"), by_hand, (IF, "pick"), turn(32807), (JUMP, 1002),
+        ("label", "pick"), bytes((ENDIF,)), turn(32808), (JUMP, 1),
+        ("label", "trapped"), bytes((ENDIF,)), was)
+    yield Repair(164, 1271, was, now, "Gem Fields: a spent dome is an ordinary one", places)
 
 
 REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
@@ -809,12 +844,6 @@ REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) +
     # off and he answers with his plea for water, the game's own line (6D8h)
     Repair(5, 0x701, bytes.fromhex("13065e"), bytes.fromhex(PRISONER_NAME_NOW),
            "the arena's tied-up prisoner: telling him your name doesn't go round in circles"),
-    # The thri-kreen ally after the fungus grove (object -38): his idle handler, once he had given his thanks
-    # (flag 708), said nothing and still went on to the talk box's wait for a click (1BCh), so while he had no
-    # order it took every click of the party's. Now that way goes to the script's own end (1C6h). The same slip
-    # as Ptar's rock contest in Wake of the Ravager (ravscripts.py, ptar_waits)
-    Repair(202, 0x8D, bytes.fromhex("3e0164"), bytes.fromhex("3e01c6"),
-           "the thri-kreen ally: with nothing more to say he doesn't take the party's clicks"),
     *_zombie_door(),
     _seed_kept(),
 )
