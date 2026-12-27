@@ -12,6 +12,8 @@ The sequel has most of the mod, and your party can go on into it ([Wake of the R
 - **You have the mod's own download?** Double-click `Start Obsidian Edition.bat` and press **Play Shattered Lands**
   ([Running it](#running-it-windows)). It plays in DOSBox-X, which the Windows download brings, or on Dark Sun Recompiled
   if it finds that ([which engine starts](ENGINES.md#which-engine-starts)).
+- **Never played it before?** [Your first evening](FIRST-EVENING.md) takes you from the title menu to your first fight,
+  rest and save, click by click.
 - **You have Dark Sun Recompiled 0.3.0 or newer?** The mod is in it: double-click `dsun` and click a game marked OBSIDIAN
   EDITION. It runs both games without DOSBox, in a 16:9 [wide view](RECOMPILED.md#the-wide-view), and is still an alpha
   ([the program and the mod](RECOMPILED.md#the-program-and-the-mod)).

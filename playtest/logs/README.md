@@ -1114,3 +1114,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-sheet-fight-numbers.md) | A made character's numbers in both games: starting XP, saves and AC after DUAL, an Elementalist's slots, damage lines, Domination's cost, a new bow's line, Cell Adjustment at a rest, before and after |
 | [2026-12-27](2026-12-27-wake-playtest-faults.md) | Wake of the Ravager's faults from the playtests: spell pages, looted coins, F5 in a fight, Kalaobuta's things, warm rooms, area maps |
 | [2026-12-27](2026-12-27-sl-playtest-faults.md) | Shattered Lands' second half: the playtest's faults mended, and which were left and why (the slavers' guard, the tohr-kreen's bite) |
+| [2026-12-27](2026-12-27-first-evening.md) | A beginner's first evening, both games, for the manual's page: the opening, the first fights, the arena's clock, healing, the rest, a party made, a fight lost |

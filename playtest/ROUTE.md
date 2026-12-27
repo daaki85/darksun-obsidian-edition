@@ -39,8 +39,8 @@ the step forward) ends in the arena's first fight (region 2Ah), party at about (
   crowd is awed...", the Announcer, and "Yell something back at the Announcer?" (N), then
   "Attention gladiators: Go back to the pens to heal your wounds." After a repeat fight it may
   say only that, with no YES/NO question (arenawaves.sh stops at either).
-- **Staying sends another fight, every time**: the clock after "Go back to the pens" is short (a
-  few walking clicks; it barely moves while the party stands), then "Since you will not leave, you
+- **Staying sends another fight, every time**: "Go back to the pens" starts 60 units of the game's clock (`gameclock.py`), some
+  35 seconds with the walk arrow up; under the eye and in a window it stands still, so take the coins with the eye. Then "Since you will not leave, you
   must fight!", "If you don't want to return to the pens, then you must want another fight!" or
   "Excellent! These gladiators wish to fight again!" and a wave (Silt Runners, a Screamer
   Beetle...), each able to bring a level-up screen, and "Go back to the pens" again, until the
