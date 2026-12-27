@@ -6819,8 +6819,10 @@ RAVAGER_LEVELS equ $ - ravager_ac
 
 ; KIT_MELEE: AX what the kit of sheet ES:BX adds to hit and to damage with item type SI unless it
 ; is a missile weapon's (its type's +0, bit 2): a Ravager's 1; a Brute's 2 with a two-handed weapon
-; (+0Fh, 40h); a Ghetto Fighter's 1 with a dagger; else 0 (kits.melee). DS the game's; others kept.
+; (+0Fh, 40h); a Ghetto Fighter's 1 with a dagger; else 0 (kits.melee). SI NO_TYPE: an attack with no
+; weapon, a Ravager's alone. DS the game's; others kept.
 DAGGER_KIND equ 2
+NO_TYPE     equ 0xFFFF
 kit_melee:
         push bx
         push cx
@@ -6839,7 +6841,10 @@ kit_melee:
         cmp byte [cs:si + kind_of_type], DAGGER_KIND + 1
         jne .brute
         inc cx
-.brute: call kit_is_b
+.brute: mov ax, cx
+        cmp si, NO_TYPE         ; (claws, a bite, fists: no type to ask)
+        je .out
+        call kit_is_b
         db KIT_BRUTE
         mov ax, 0
         jne .type
@@ -27451,7 +27456,29 @@ night_natural:
         jne .out                ; (once a call: [BP+0Ah] holds for its swings)
         call night_hit
         sub [bp + 0x0A], ax
+        call kits_natural
 .out:   pop ax
+.ret:   ret
+; KITS_NATURAL (NIGHT_NATURAL's): what the attacker's kits add to hit ([BP+0Ah]) and to damage ([BP-12h]) with an
+; attack with no weapon, as PROBE_ATTACKS and PROBE_SPEC_DAMAGE give it with one: a Ravager's, an Arena Champion's and
+; a Sentinel's in melee, a Battle Dancer's dance, a Wilderness Avenger's, a Ghetto Fighter's -1, Wild Fighting's. A
+; druid's beast has its own already (shapekits.blows). AX changed.
+kits_natural:
+        mov ax, [bp + 0x0E]
+        call shape_is
+        jc .ret
+        push word [bp + 0x14]           ; (the item's type, left over from another attack)
+        mov word [bp + 0x14], NO_TYPE
+        call kit_to_hit
+        sub [bp + 0x0A], ax
+        call kit_extra
+        sub [bp + 0x0A], ax
+        add [bp - 0x12], ax
+        call kit_attack_damage
+        call wild_passed
+        jnc .tame
+        add word [bp - 0x12], WILD_DAMAGE
+.tame:  pop word [bp + 0x14]
 .ret:   ret
 ; NIGHT_SIGHT: NIGHT_HIT's AX for the attacker with sheet ES:BX at combatant AX. BX, ES changed.
 night_sight:

@@ -230,15 +230,16 @@ class AttackTests(unittest.TestCase):
 
     def test_night_to_hit_with_no_weapon(self):
         """An attack with no weapon (a thri-kreen's bite after its gythka) names the night's penalty too: the weapon
-        type left in the frame lends it no specialization's or kit's to hit (the helpers give it none)."""
+        type left in the frame lends it no specialization's to hit, and the kits are asked for no weapon."""
         from dsloader import daynight, specialize
         log = make_game()
         log.guest.mem[SHEETS + game.SHEET_RACE] = 8
         log.day_night = daynight.DN_NIGHT | daynight.DN_DARK | daynight.DN_STARLIGHT
         with mock.patch.object(log, "weapon_skill", return_value=specialize.MASTER), \
-                mock.patch.object(log, "_kit_attack", return_value=("Ravager", 1, 1)):
-            line = log.describe(self.attack(18, 13, 4, -1, 9, after_f1=10, hit_bonus=0))[1]
-            self.assertEqual(line, "    THAC0 16, +6 STR, -3 starlight = 13")
+                mock.patch.object(log, "_kit_attack", return_value=("Ravager", 1, 1)) as kit:
+            line = log.describe(self.attack(18, 12, 4, -1, 9, after_f1=10, hit_bonus=0))[1]
+            self.assertEqual(line, "    THAC0 16, +6 STR, +1 Ravager, -3 starlight = 12")
+            self.assertIsNone(kit.call_args.args[1])
             self.assertIn("mastery, +1 Ravager, -3 starlight", log.describe(
                 self.attack(18, 9, 4, 6, 9, after_f1=10, hit_bonus=0))[1])
 

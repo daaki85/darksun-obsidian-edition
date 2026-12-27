@@ -201,6 +201,13 @@ emulated tests hold DSCLOG to it. Each effect, the kits that have it, and where 
   Champion, Sentinel (melee without a shield in a hand: −1, `KIT_CHAMPION`), Battle Dancer, Wilderness Avenger, Wild Fury (fighting wild, passed or failed: −3, `WILD_TO_HIT` by
   `KIT_WILD`'s bit N). Where: `PROBE_ATTACKS` (`KIT_TO_HIT`: `KIT_CHAMPION`, `KIT_EXTRA`, and `KIT_MELEE` in
   melee).
+- **To hit and damage with no weapon** (claws, a bite, fists). The attack routine sends these past the two places above,
+  so until 2026-12-27 no kit's counted, though the chance under the pointer had some of them. Where: `KITS_NATURAL`
+  (from `NIGHT_NATURAL`, at the attack's first swing; in DSCLOG2 a part of `NIGHT_NATURAL`), which calls the same
+  routines with `NO_TYPE` in place of the item type left in the frame: a Ravager, an Arena Champion, a Sentinel, a Battle
+  Dancer, a Wilderness Avenger, a Ghetto Fighter and Wild Fighting. A druid's beast has its own already
+  (`shapekits.blows`). **Not given there**: Wild Fighting's 1 more attack a round, since the routine has counted the
+  attacks by then.
 - **AC.** Ravager (`RAVAGER_AC` by level against the sheet's base AC, `+27h`), Sentinel
   and Arena Champion (a shield in a hand: `PROT_SCAN`), Grove Warden, Battle Dancer (its dance:
   `KIT_DANCE`), Wild Fury (fighting wild, passed or failed: 3 worse, no worse than 10, `KIT_WILD`'s bit N). Where:
@@ -675,8 +682,8 @@ without a target (893F2h, both the pointer's mode and the one the screen puts ba
 
 **The gear.** The worn and held lists are empty, so nothing is found there to destroy. The pack's stays, and Detonate looks there too: `SHAPE_BLAST` (7AB0Bh; Wake 7CF70h) has it find nothing.
 
-**The kits.** What a kit adds to hit, damage and attacks the helpers give a weapon only, so the Loader writes it into the beast's THAC0
-and attacks (`shapekits.blows`), and the dice log takes it out again to name it.
+**The kits.** What a kit adds to hit, damage and attacks the Loader writes into the beast's THAC0 and attacks (the helpers leave a beast
+out: `KITS_NATURAL`) (`shapekits.blows`), and the dice log takes it out again to name it.
 
 **The kinds.** Shattered Lands' monster kinds bring more than poison, so the druid gets two that no creature has, made for it: kind 2, the
 wyvern's deadly sting without what lets spells on the ground pass a flier by (`wyvern_shape`), and kind 10, the mastyrial's sting and its class, which takes nothing from

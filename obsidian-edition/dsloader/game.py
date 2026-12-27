@@ -2843,12 +2843,14 @@ class GameData:
             parts = [("STR", table(STR_TO_HIT, strength))] + common
             if self.rules & RULE_NEW_SPELLS and CLAW_EFFECT in ids:
                 parts.append((EFFECT_NAMES[CLAW_EFFECT], 1))  # (DSCLOG's NS_FIST)
-            for kid in kids:  # (DSCLOG's KIT_TO_HIT and WILD_TO_HIT, unarmed too)
-                kit = kits.ghetto_to_hit(kid, None)
-                if kit:
-                    parts.append((kits.name(kid), kit))
-            if creature in self.wild and creature not in self.beasts:  # (a druid's beast has it in its THAC0: shapeshift.py)
-                parts.append(("Wild Fighting", kits.WILD_TO_HIT_MOD))
+            if creature not in self.beasts:  # (DSCLOG's KITS_NATURAL; a druid's beast has them in its THAC0: shapeshift.py)
+                for kid in kids:
+                    kit = kits.champion(kid, shield, True)[0] + kits.melee(kid, False) \
+                        + kits.extra(kid, self.dance.get(creature, 0)) + kits.ghetto_to_hit(kid, None)
+                    if kit:
+                        parts.append((kits.name(kid), kit))
+                if creature in self.wild:
+                    parts.append(("Wild Fighting", kits.WILD_TO_HIT_MOD))
             parts = [(why, n) for why, n in parts if n]
             out.append(WeaponHit(-1, -1, "unarmed", base - sum(n for _, n in parts), parts))
         return out
