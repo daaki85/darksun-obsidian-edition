@@ -1416,7 +1416,7 @@ class DiceLog:
         except (struct.error, IndexError, ValueError):
             return ""
         if chosen is None or turn is None or turn >= game.PARTY_SIZE or not self.hit_chance \
-                or not targeting.strikes(self.game):  # (a spell being aimed, the eye: no weapon's chance)
+                or not targeting.strikes(self.game, chosen):  # (a spell being aimed, the eye: no weapon's chance)
             return ""
         key, at, text = self._chance_seen
         if key != (turn, chosen) or not 0 <= now - at < CHANCE_EVERY:
@@ -3279,6 +3279,12 @@ class DiceLog:
             del self._hits[index]
             return min(sum(hits), lost), "", []
         unhurt = []
+        # Two halved blows can take more than the smaller roll alone. Match
+        # the whole loss before consuming that roll as an unreduced hit.
+        if lost and len(hits) > 1 and sum(n // 2 for n in hits) == lost \
+                and self._weapon_reason(index) == monsters.HALF_REASON:
+            del self._hits[index]
+            return lost, f": {lost} of the {sum(hits)} rolled, {monsters.HALF_REASON}", []
         if lost and len(hits) <= HITS_MATCHED and not self._hits_prefix(hits, lost) \
                 and self._weapon_reason(index) != monsters.HALF_REASON:  # (halved hits match nothing whole)
             match = self._hits_matching(hits, lost)

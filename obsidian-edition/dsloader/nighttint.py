@@ -52,6 +52,10 @@ HUE = 2  # ... and a difference in green against red and blue together (G - (R+B
 # (the playtest of 2026-12-27); higher than 0.8 the brick walls go violet.
 MOONLIT = 0.76
 BRIGHTNESS = (2 / 7, 4 / 7, 1 / 7)  # (red, green and blue in it)
+# A leaf's red left in the night, at midnight: with all of it Wake of the Ravager's yellow-green grass, red and green alike,
+# turned gray beside trees gone blue-green. A LEAF has this much green for its red (yellow has less) and at most this much blue for its green.
+LEAF_RED = 0.15
+LEAF = (1.06, 0.56)
 # Open regions omitted from stealth's skill-specific list: the Gemfields,
 # the Serf's trading field and the roofless slave pens.
 OPEN_SKY = frozenset((0x06, 0x26, 0x29))
@@ -175,7 +179,8 @@ def plain(rgb) -> bool:
 
 @functools.lru_cache(maxsize=32)
 def night_table(dac: bytes, rgb: Tuple[float, float, float], keep: FrozenSet[int] = CYCLED) -> bytes:
-    """Each colour's nearest among those not in KEEP to itself in the light RGB, a blue one's on all (MOONLIT) (DAC: 0-63 values, as
+    """Each colour's nearest among those not in KEEP to itself in the light RGB, a blue one's on all (MOONLIT), a leaf's red
+    mostly gone (LEAF_RED) (DAC: 0-63 values, as
     DSCLOG read the palette; nearest by WEIGHTS and HUE), a still colour's among the still ones and a
     ripple whole (RIPPLES); KEEP's as they are."""
     pal = [tuple(min(63, dac[i * 3 + k]) * 4 for k in range(3)) for i in range(256)]
@@ -184,11 +189,13 @@ def night_table(dac: bytes, rgb: Tuple[float, float, float], keep: FrozenSet[int
     free = [i for i in range(256) if i not in keep]
     still = [i for i in free if i not in moving]
     tilt = [p[1] - (p[0] + p[2]) / 2 for p in pal]
-    moonlit = MOONLIT * min(1.0, max(0.0, (1 - rgb[0] / rgb[2]) / (1 - LIGHT[0][1] / LIGHT[0][3])))
+    night = min(1.0, max(0.0, (1 - rgb[0] / rgb[2]) / (1 - LIGHT[0][1] / LIGHT[0][3])))
 
     def in_light(c):
-        blue = max(c[2], moonlit * sum(w * v for w, v in zip(BRIGHTNESS, c)))
-        return tuple(min(255.0, v * k) for v, k in zip((c[0], c[1], blue), rgb))
+        blue = max(c[2], night * MOONLIT * sum(w * v for w, v in zip(BRIGHTNESS, c)))
+        leaf = c[1] >= c[0] * LEAF[0] and c[2] <= c[1] * LEAF[1]
+        red = c[0] * (1 - night * (1 - LEAF_RED)) if leaf else c[0]
+        return tuple(min(255.0, v * k) for v, k in zip((red, c[1], blue), rgb))
 
     want = {i: in_light(pal[i]) for i in free}
 

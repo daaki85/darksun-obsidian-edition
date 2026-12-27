@@ -8,7 +8,9 @@ the mends; the blink in DOSBox. The finds: spells.md 2, grey-isles.md 7 and 8, d
 | Shattered Lands, `fountain-user`, the fight | `storefill.py 0`, a foe killed, turns ended | in round 2 every figure gone, then the fountain, the bones and the table; shadows stay. A screen opened and closed brings them back for a turn | 2 rounds, all drawn |
 | Wake of the Ravager, the save of wake-first-half's `feyr-in-fire`, a fight | `storefill.py rav 0`, turns fought, foes at 1 hit point | all drawn: the picture table fell from 147 slots to 31, and later from 32 to 29, by itself | (no mend needed) |
 | Shattered Lands, areas 10h (40, 40) and 19h (47, 66) at midnight | `startat.py`, `gameclock.py 0` | orange sand, bright green trees | both as blue as the rest |
-| Wake, area 1 (100, 50) at midnight | `startat.py --rav`, `ravclock.py 0` | yellow-green undergrowth | gray, the trees dark blue-green |
+| Wake, area 1 (100, 50) at midnight | `startat.py --rav`, `ravclock.py 0` | yellow-green undergrowth | gray at first, the trees dark blue-green: it read as dead ground. Played again with `LEAF_RED`, at (106, 35): grass, bushes and trees all dark blue-green, grass lighter than the undergrowth |
+| Wake, the Jann oasis (3Bh, 88, 47) at midnight | the same | gray bushes | dark blue-green, as the palms |
+| Shattered Lands, the crop field (26h, 45, 64) at midnight | `startat.py`, `gameclock.py 0` | gray-green plants, yellow stubble, brown banks | blue-green plants, the rest gray-blue |
 | Shattered Lands, `fountain-user`, 9 Tabs | after the sixth foe | a guard far off, the zombie in the locked room | the six in the fight, then the first again |
 | Wake, `feyr-in-fire`, 6 Tabs | one foe in the fight, an umber hulk and a great feyr elsewhere | not tried | the one, six times |
 | Shattered Lands in DOSBox, `pens-after-arena`, Cilla picks Legcrusher | a window opened by each try | black in 1 window of 4 | 0 of 6 (the helper's lines, handed to the thread that has the helpers) |
@@ -23,4 +25,7 @@ with the log opened (x 500 to 925, y 540 to 890), and in Wake a click on a foe t
 - **Who is in a fight**: the tie-break roll beside the initiative (`GameData.initiative`) is -1 for everybody the round's order hasn't, and stays for the round
   for those who have acted.
 - **A program "without the mend" needs its own mod folder and its own build/ folders** beside it (image.bin is compared at the start).
+- **A night table tried without a new start** (Wake): put the other nighttint.py in the test's mod folder and start `ravdice.py` again; the game and its view stay as they
+  are. Without `ravdice.py` running the map has no night at all.
+- El's temple (37h) and the cosmos (44h) are green inside, but count as under a roof: no blue night there.
 - `fightout.sh` stands still on "NO PATH FROM HERE": end that turn by a click on the member and E.

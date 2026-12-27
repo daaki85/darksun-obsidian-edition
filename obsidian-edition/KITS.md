@@ -173,7 +173,9 @@ one (another ranger isn't offered the bow: it has expertise with it already).
 
 **Starts with** the ranger's gear, its long sword of a material its sphere
 allows (obsidian for fire and earth), a bow its sphere forbids
-in the backpack. Can't dual to cleric.
+in the backpack. In Wake of the Ravager an earth Seeker gets obsidian for any pick
+that has it. See [starting weapons in the sequel](WEAPON-SPECS.md#in-wake-of-the-ravager)
+for the effect of **New items**. Can't dual to cleric.
 
 ## Thief kits
 
@@ -876,8 +878,9 @@ says, from the sequel's own items (its gear is mostly +1 where Shattered Lands' 
 - a Brute's one-handed weapons are left behind (its weapon is the +1 two-handed one of its first weapon
   spec), and anything else a kit or the classes can't use goes as in Shattered Lands.
 
-A warrior's weapon is first made a +1 of its first weapon spec ([Starting
-weapons](WEAPON-SPECS.md#starting-weapons)). A Spellarcher's bow is made its Fine Bow, and
+A warrior's weapon is first made a +1 of its first weapon spec where one is available.
+With **New items** off, some picks leave the original weapon in hand
+([starting weapons in the sequel](WEAPON-SPECS.md#in-wake-of-the-ravager)). A Spellarcher's bow is made its Fine Bow, and
 it starts with 24 of each touch spell's arrows it picked in place of the arrows its weapon spec gives (with none
 picked, it keeps those), as in Shattered Lands.
 

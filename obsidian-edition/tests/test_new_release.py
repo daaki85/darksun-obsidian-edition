@@ -37,6 +37,11 @@ class CheckTests(unittest.TestCase):
                                  (tag.replace("obsidian-edition", "recompiled") + "3.0.2", None), (None, None)):
             self.assertEqual(releasecheck.in_address(MOD, address), version, address)
 
+    def test_version_components_are_canonical(self):
+        for text in ("00.3.1", "3.01.2", "3.0.02"):
+            self.assertIsNone(releasecheck.numbers(text))
+            self.assertIsNone(releasecheck.in_address(MOD, releasecheck.OWNER + MOD + "/releases/tag/v" + text))
+
     def test_whatever_goes_wrong_is_no_answer(self):
         for error in (OSError("no internet"), ValueError("nonsense"), ImportError("no ssl"), RecursionError()):
             with mock.patch.object(releasecheck, "_open", side_effect=error):
@@ -66,6 +71,11 @@ class MineTests(unittest.TestCase):
         self.assertEqual(newrelease.mine({dosboxx.SETTING: dosboxx.GOG}), (MOD, __version__))
         with mock.patch.object(launch, "RECOMPILED_NOW", self.program):  # (opened from its picker, whatever is chosen)
             self.assertEqual(newrelease.mine({dosboxx.SETTING: dosboxx.GOG}), (RECOMPILED, "0.3.1"))
+
+    def test_the_whole_version_file_must_match(self):
+        for text in (" 0.3.1", "0.3.1\n\n", "0.3.1-extra", "0.3.1" + " " * 40 + "x"):
+            self.put("builder", "version.txt", text=text)
+            self.assertIsNone(newrelease.mine({}), text)
 
     def test_a_program_without_its_version(self):
         self.assertIsNone(newrelease.mine({}))  # (a developer's)
@@ -132,6 +142,31 @@ class NoticeTests(LoaderWindow):
         v._new_release_switched()
         self.assertIsNotNone(v.new_release.bar)
         self.assertIs(launch.load_settings()[newrelease.SETTING], True)
+
+    def test_turning_off_before_the_answer(self):
+        go = threading.Event()
+        self.addCleanup(go.set)
+
+        def slow(*_):
+            go.wait(30)
+            return "9.0.0"
+
+        v = self.asked(slow)
+        v.tell_new_release.set(False)
+        v._new_release_switched()
+        go.set()
+        for thread in threading.enumerate():
+            if thread.name == "new release":
+                thread.join(5)
+        self.assertEqual(v.new_release._answer, ["9.0.0"])
+        v.new_release._look(1)
+        self.assertIsNone(v.new_release.bar)
+        v.tell_new_release.set(True)
+        v._new_release_switched()
+        bar = v.new_release.bar
+        self.assertIsNotNone(bar)
+        v.new_release._look(1)
+        self.assertIs(v.new_release.bar, bar)
 
     def test_no_newer_one_is_no_line(self):
         self.assertIsNone(self.shown(self.asked(lambda *_: None)))

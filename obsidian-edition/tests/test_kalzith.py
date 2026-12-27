@@ -108,6 +108,29 @@ class KalzithTests(unittest.TestCase):
         flags = [a for a in sets if a[1][1] == 13]
         self.assertTrue(all(a[0][1] in (0, 1) and a[1][2] > 755 for a in flags), flags)
 
+    def test_only_a_scroll_sale_gets_the_warning(self):
+        ops = gpl.decode(kalzith.conversation(), b"")
+        shop, = [i for i, op in enumerate(ops) if op.code == 0x24]
+        # Two fresh counts per visit, one on either side of the shop.
+        scrolls = range(1440, 1446)
+        for start, slot in ((shop - 7, 0), (shop + 1, 1)):
+            self.assertEqual(ops[start].args, [("n", 0), ("var", 2, slot)])
+            for i, obj in enumerate(scrolls, 1):
+                add = ops[start + i]
+                self.assertEqual(add.code, 0x16)
+                self.assertEqual(add.args[1], ("var", 2, slot))
+                terms = add.args[0][1]
+                self.assertEqual(terms[:3], [("var", 130, slot), "+", "("])
+                query = terms[3][1]
+                self.assertEqual(query.code, 0x33)
+                self.assertEqual(query.args, [kalzith.SPEAKER, 77, 80, [(72, 4, ("n", -obj)), (72, 3, None)]])
+        test, skip, warn = ops[shop + 8:shop + 11]
+        self.assertEqual(test.code, 0x18)
+        self.assertEqual(test.args, [("expr", [("var", 130, 0), ">", ("var", 130, 1)])])
+        self.assertEqual(skip.code, 0x3E)
+        self.assertEqual(next(o.code for o in ops if o.at == skip.args[0][1]), 0x67)
+        self.assertIn("Learn them well", warn.args[1][1])
+
     def test_alarm(self):
         """With the escape's alarm sounding (the game's flag 20, only read), a line for the party by
         how he stands with them, and no menu before it."""

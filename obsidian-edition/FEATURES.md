@@ -746,7 +746,7 @@ party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager).
 Changed in the sequel alone: [RESTART](RAVAGER.md#saves-in-the-sequel) in its save window, [story timers on
 the game clock](RAVAGER.md#the-mod-in-the-sequel) with more time, [its own
 party](RAVAGER.md#the-sequels-own-party) fitted to the rules, and [its
-gear](RAVAGER.md#the-mods-gear-in-the-sequel): nineteen lost items placed, more magic weapons, the Warden's
+gear](RAVAGER.md#the-mods-gear-in-the-sequel): nineteen lost items and seven psionic bracelets placed, more magic weapons, the Warden's
 Plate and names for its nameless magic items. **Wake of the Ravager only.**
 
 ### Shattered Lands' screens and icons in the sequel
