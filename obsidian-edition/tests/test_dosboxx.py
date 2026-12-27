@@ -441,7 +441,7 @@ class LaunchTests(unittest.TestCase):
         launch.DBX_LOG = os.path.join(launch.DBX_DIR, "dosbox-x.log")
         launch.GAME_LOCK = os.path.join(d, "game.lock")
         launch.CONF = os.path.join(d, "dosbox_dicelog.conf")
-        launch.prepare_patched_game = lambda game_dir, settings=None, begin=None: None
+        launch.prepare_patched_game = lambda game_dir, settings=None, early=None: None
         launch.recompiled_program = lambda settings=None: None
         launch.process_name = lambda pid: "dosbox-x"  # (the stand-in is a shell script: the system names its shell)
         self.bundled = no_bundled(self)

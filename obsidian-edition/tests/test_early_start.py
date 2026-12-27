@@ -20,16 +20,29 @@ PROGRAM = """#!%s
 import os, sys, time
 def did(word):
     with open(%r, "a") as f: f.write(word + " ")
-given = os.environ.get("DS_LOADER_FILES", "")
+given = os.environ.get("DS_LOADER_START", "").partition(":")[2]
+how = open(%r).read()
+def answer(word):
+    with open(given + "-answer", "w") as f: f.write(word)
+def look():
+    try:
+        with open(given) as f: word = f.read()
+    except OSError: return
+    if word in ("R", "F"):
+        os.remove(given)
+        if word == "R": return True
+        did("ended"); sys.exit(1)
 did("early" if given else "late")
-if "--not-now" in open(%r).read(): did("no"); sys.exit(1)
-while given:
-    with open(given.split(":", 1)[1]) as f: word = f.read()
-    if word != "?":
-        os.remove(given.split(":", 1)[1])
-        if word == "F": did("ended"); sys.exit(1)
-        break
-    time.sleep(.01)
+if given:
+    if how == "not now": time.sleep(.6); did("no"); sys.exit(1)
+    if how == "both": answer("N"); time.sleep(.8); did("built"); sys.exit(0)
+    if how == "gone": os.remove(given)
+    if how == "read-only": os.chmod(given, 0o400)
+    if how == "a folder": os.remove(given); os.mkdir(given)
+    end = time.monotonic() + (.6 if how == "asks" else 0)
+    while time.monotonic() < end: look(); time.sleep(.01)
+    did("yes"); answer("G")
+    while not look(): time.sleep(.01)
 did("game")
 """
 
@@ -52,14 +65,19 @@ class EarlyStartTests(unittest.TestCase):
         self.fault, self.made = None, []
         self.slow = True
 
-        def make(_folder, _settings, begin=lambda: None):
+        self.saves = 0
+
+        def make(_folder, _settings, early):
             if self.slow:
-                begin()
-                begin()  # (each slow copy calls it)
+                early.begin()
+                early.begin()  # (each slow copy calls it)
                 time.sleep(.3)
-            self.made.append((launch.running_game(launch.GAME_LOCK), Path(self.did).read_text().split() if os.path.exists(self.did) else []))
             if self.fault:
                 raise self.fault
+            if not early.wanted():
+                return
+            self.saves += 1  # (the player's files changed)
+            self.made.append((launch.running_game(launch.GAME_LOCK), Path(self.did).read_text().split() if os.path.exists(self.did) else []))
         for patch in (
                 *(mock.patch.object(launch, name, self.here(value)) for name, value in (
                     ("HERE", "."), ("SETTINGS", "settings.json"), ("GAME_LOCK", "game.lock"))),
@@ -99,14 +117,14 @@ class EarlyStartTests(unittest.TestCase):
         for game in self.games:
             with self.subTest(game):
                 del self.made[:]
-                self.assertEqual(self.start(game), ["early", "game"])
-                self.assertEqual(self.made, [(0, ["early"])])  # (one program, no game yet, to the locks too)
+                self.assertEqual(self.start(game), ["early", "yes", "game"])
+                self.assertEqual(self.made, [(0, ["early", "yes"])])  # (one program, no game yet, to the locks too)
                 self.assertEqual(launch.STARTED, self.program)
 
     def test_a_start_with_nothing_slow_to_make_is_as_before(self):
         self.slow = False
         for game in self.games:
-            self.assertEqual(self.start(game), ["late", "game"])
+            self.assertEqual(self.start(game), ["early", "yes", "game"])
 
     def test_files_that_cannot_be_made(self):
         for game in self.games:
@@ -115,26 +133,71 @@ class EarlyStartTests(unittest.TestCase):
                 try:
                     self.start(game)
                 finally:
-                    self.assertEqual(Path(self.did).read_text().split(), ["early", "ended"])
+                    self.assertEqual(Path(self.did).read_text().split()[-1], "ended")
                     self.assertFalse(launch.holds_game())
 
-    def test_the_window_closed_as_they_are_made(self):
+    def test_the_window_closed_as_the_question_is_up(self):
+        Path(self.how).write_text("asks")
         for game in self.games:
             with self.subTest(game), self.assertRaises(launch.Cancelled):
                 try:
                     self.start(game, go_on=lambda: False)
                 finally:
                     self.assertEqual(Path(self.did).read_text().split(), ["early", "ended"])
+                    self.assertEqual(self.saves, 0)
+                    self.assertFalse(earlystart.asking)
 
-    def test_not_now(self):
-        Path(self.how).write_text("--not-now")
+    def test_not_now_leaves_the_saves_alone(self):
+        """However late it is said: before the files are made or long after, and with none to make."""
+        Path(self.how).write_text("not now")
         for game in self.games:
-            self.assertEqual(self.start(game), ["early", "no"])
+            for self.slow in (True, False):
+                asked = []
+                self.assertEqual(self.start(game, go_on=lambda: asked.append(earlystart.asking) or True), ["early", "no"])
+                self.assertEqual((self.saves, set(asked)), (0, {True}))
+
+    def test_build_both_leaves_the_saves_alone(self):
+        """Nothing is played after it, and it is known as running until it has built."""
+        Path(self.how).write_text("both")
+        for game in self.games:
+            proc, _ = launch.launch(self.games[game])
+            self.assertEqual((proc.poll(), launch.running_game(launch.GAME_LOCK)), (None, proc.pid))
+            proc.wait(10)
+            launch.release_game()
+            earlystart._tidy()
+            self.assertEqual((self.saves, [name for name in os.listdir(self.temp) if name.startswith("darksun-files")]), (0, []))
+
+    def test_the_word_s_file_taken_away_or_made_read_only(self):
+        for game in self.games:
+            for how in ("gone", "read-only"):
+                with self.subTest(game, how=how):
+                    Path(self.how).write_text(how)
+                    self.assertEqual(self.start(game), ["early", "yes", "game"])
+                    with self.assertRaisesRegex(launch.LaunchError, "no room"):
+                        self.fault = launch.LaunchError("no room")
+                        try:
+                            self.start(game)
+                        finally:
+                            self.fault = None
+                            self.assertEqual(Path(self.did).read_text().split()[-1], "ended")
+
+    def test_a_program_that_cannot_be_told_is_ended(self):
+        Path(self.how).write_text("a folder")
+        for game in self.games:
+            began = []
+            run = earlystart.Start._begin
+            with mock.patch.object(earlystart.Start, "_begin", lambda start: (run(start), began.append(start.proc))[0]), \
+                    self.assertRaises(OSError):
+                launch.launch(self.games[game])
+            self.assertIsNotNone(began[0].poll())
+            self.assertFalse(launch.holds_game())
+            self.assertNotIn("game", Path(self.did).read_text().split())
+            self.assertFalse([name for name in os.listdir(self.temp) if name.endswith(earlystart.ANSWER)])
 
     def test_a_program_that_would_not_wait(self):
         """0.3.0 and older start the game at once: only with the files made."""
         code = Path(self.program).read_text()
-        Path(self.program).write_text(code.replace("DS_LOADER_FILES", "DS_LOADER_OTHER"))
+        Path(self.program).write_text(code.replace("DS_LOADER_START", "DS_LOADER_OTHER"))
         for game in self.games:
             self.assertEqual(self.start(game), ["late", "game"])
 
@@ -142,14 +205,14 @@ class EarlyStartTests(unittest.TestCase):
         with mock.patch.object(areatest, "CURRENT", object()), mock.patch.object(areatest, "pending", lambda: False):
             self.slow = False
             seen = []
-            with mock.patch.object(launch, "prepare_patched_game", lambda folder, settings, begin: seen.append(begin()) or None), \
-                    mock.patch.object(earlystart.Start, "begin", side_effect=AssertionError):
-                self.assertEqual(self.start("sl"), ["late", "game"])
-            self.assertEqual(seen, [None])
+            with mock.patch.object(launch, "prepare_patched_game", lambda folder, settings, early: seen.extend(
+                    (early.begin(), early.proc, early.wanted())) or None):
+                self.assertEqual(self.start("sl"), ["early", "yes", "game"])
+            self.assertEqual(seen, [None, None, True])
         self.slow = True
         with mock.patch.object(earlystart.tempfile, "mkstemp", side_effect=OSError(28, "full")):
             self.made.clear()
-            early = earlystart.Start(self.program, lambda _: self.fail("run"))
+            early = earlystart.Start(self.program, lambda _: self.fail("run"), lambda: None)
             early.begin()
             self.assertIsNone(early.proc)
 
