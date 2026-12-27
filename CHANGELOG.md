@@ -60,7 +60,8 @@ Releases, newest first (2.20.0 and older in the archive):
 ## Unreleased (branch `obsidian-edition`)
 
 **The windows of character creation in mid-game** (from the playtests). Each small portrait in Shattered Lands' inventory is its own member's after ADD and
-after leaving NEW; they turned bare, or into another member's. EXIT is whole on the weapon window after the first of two picks, both games.
+after leaving NEW; they turned bare, or into another member's. EXIT is whole on the weapon window after the first of two picks, both games. In
+Wake of the Ravager the weapon window's crossed swords no longer lie on the temple's floor in the Cosmos: the two pictures had one number.
 Play log: `playtest/logs/2026-12-27-window-pictures.md`.
 
 **A quicker first start** (both games, branch `claude/quicker-first-start`)
