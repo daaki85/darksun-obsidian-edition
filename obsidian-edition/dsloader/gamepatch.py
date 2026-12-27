@@ -2106,12 +2106,22 @@ PATCHES = (
     # ... and once DONE has begun, a click is no button's of the screen under its windows. A click inside a pick window as it
     # closed ("... IS LEARNED!") waited and went to the screen: over the die it rolled the finished character again, its hit points
     # added to those it had and its kit gone (2026-12-27). DONE's start (6649Ch) marks it, FEh in DS:0046h, and the screen's own
-    # handler (6620Eh) takes no click and no key then (its Escape drops the character); its opening (message 1) puts FFh there. The byte is the CR of the C library's "Null
+    # handler (6620Eh) takes no click and no key then (its Escape drops the character). Its opening (message 1) puts FFh there, but isn't sent for
+    # every board, so DONE's end takes the mark back itself (cr_done_over), or the next character's board took no click. The byte is the CR of the C library's "Null
     # pointer assignment", printed only as a broken game quits. The write that makes room, FFh to DS:1A58h (the colour behind
     # the hit points' letters), changed nothing: it is FFh from the start. The handler's choice by message is the game's, shorter.
     Patch("cr_done_begun", 0x664AC, bytes.fromhex("c606581aff"), bytes.fromhex("c6064600fe")),
     Patch("cr_done_clicks", 0x66214, bytes.fromhex("8b46063d0100740d3d020074363d0600740fe94e01c706da110000b8ffffe96201"),
           bytes.fromhex("8b4606487509a3da1148a24600c9cb803e4600fe0f8469014874282c04750a9090")),
+    # (DONE's end, as its windows go: the disciplines' window, DS:0EA2h, forgotten a word at a time, with DS:0046h; the room
+    # from the "add sp,6" done by the next one)
+    Patch("cr_done_over", 0x665DE, bytes.fromhex("83c40666c706a20e00000000"), bytes.fromhex("6633c066a3a20ea246009090")),
+    Patch("cr_done_over_stack", 0x665F6, bytes.fromhex("83c406"), bytes.fromhex("83c40c")),
+    # (... and the board itself. DONE closes what DS:11A4h points to, the window on show; but a preserver's CHOOSE A SPELL, inside
+    # DONE, had put itself there and left 0. The board stayed in the list of windows with the map drawn over it: made in the
+    # middle of a game, no click walked the party again, and one on DONE's place began DONE anew (2026-12-27). The list's
+    # first window, far DS:A12Fh, is the board there, its two panels just closed)
+    Patch("cr_done_board", 0x66604, bytes.fromhex("66ff36a411"), bytes.fromhex("66ff362fa1")),
     # ... and the die (its hit points copied back from the party's stand-in, 670F8h, which EDIT uses to
     # load a member too) worked the sphere chosen out again from the class there: none chosen came back
     # as the first (AIR). For a new character (DS:0E9Ch FFFFh) the sphere marked is kept: "mov word
