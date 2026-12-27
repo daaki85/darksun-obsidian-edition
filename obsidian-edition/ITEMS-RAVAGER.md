@@ -77,7 +77,7 @@ the data says who but not where; their places here are where the sequel's story 
 | ![](docs/items/wotr-axe-plus1.png) | Metal | Axe +1 | +1 | carried by the **Draxans** of the volcano's third level and by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands; in the air drakes' nest in the Clouds, with the Lyre of the Winds *(story)* |
 | ![](docs/items/wotr-axe-plus2.png) | Metal | Axe +2 | +2 | carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands; **Oberhan**'s reward in Tyr *(story)* |
 | ![](docs/items/wotr-lotulis-plus1.png) | Stone | Lotulis +1 | +1 | carried by **Boric** in Tyr |
-| ![](docs/items/wotr-lotulis-plus2.png) | Stone | Lotulis +2 | +2 | carried by a **Draxan**; on a body in the crypt |
+| ![](docs/items/wotr-lotulis-plus2.png) | Stone | Lotulis +2 | +2 | carried by a **Draxan**; on a body in the crypt; given by **Quelles** in the mosaic |
 | ![](docs/items/wotr-double-spear-plus1.png) | Wooden | Double Spear +1 | +1 | carried by a **Draxan** |
 | ![](docs/items/wotr-double-spear-plus3.png) | Wooden | Double Spear +3 | +3 | carried by **Raenika** in Kalak's pyramid (the mod: no one had it) |
 | ![](docs/items/wotr-trikal-plus2.png) | Wooden | Trikal +2 | +2 | carried by **Raenika** in Kalak's pyramid (the mod: no one had it) |

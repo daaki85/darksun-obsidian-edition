@@ -96,6 +96,11 @@ SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
                         bytes.fromhex("6400b3") + b"\x61" * 17),
     "debug_pyramid": (("MAS ", 52), 0xA8, bytes.fromhex("4f0062920589161558ee904bd3b3665e4834f341932e6d3b32e45c0c"),
                       bytes.fromhex("6400c4") + b"\x61" * 25),
+    # Hiuwar and Quelles (the mosaic, GPL 108 and 109), 2026-12-26 (her weapon: SCRIPT_DETOURS):
+    #   quelles_remembers: number 74 keeps what each has said of the other (bits 1, 2, 4, 8). Asking her
+    #   too often set it to flag 286 & 16, always 0, and Hiuwar never says his part twice, so the peace
+    #   (75,000 XP) was out of reach. Now it keeps them (| 16, a bit nothing reads; its number as a word fills the line).
+    "quelles_remembers": (109, 0xFD, bytes.fromhex("16e2cd011edd8f10e1874a"), bytes.fromhex("16e2c7004ade8f10e1874a")),
 }
 
 
@@ -117,6 +122,12 @@ SCRIPT_DETOURS = tuple(
     for script, at, total in ((143, 0xC54, "8201"), (144, 0xAE7, "8202")))
 SCRIPT_FIXES.update({f"vouchers_{script}_take": (script, at, bytes.fromhex("5c7fff910b90"), bytes.fromhex("5c8200910b90"))
                      for script, at in ((143, 0xD5A), (144, 0xC84))})
+
+# Quelles (GPL 109) thanks the party with "Please take my weapon as a token" and drops object 652, a Lotulis
+# (2Fh at 134h: from her own pack), which she never carries, so nothing came (played 2026-12-26). One is
+# made and handed over by the game's own way (GPL 27 at 491: the leader's pack, or the ground if it is full).
+SCRIPT_DETOURS += (scriptfixes.Repair(
+    109, 0x134, bytes.fromhex("2f8f0191028c8926"), bytes.fromhex("16" "8c1e91028c" "8702" "1401eb001b"), "quelles_weapon"),)
 
 # As in GPL 322:116h, the total is a long and each individual payment fits
 # a signed word. Both the loop head and the remainder move with the detour.
