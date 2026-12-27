@@ -278,7 +278,7 @@ features.html#choosing-an-enemy-tab-enter-and-the-rings 19
 features.html#scrolling-the-map 11
 features.html#the-view-in-fights 13
 features.html#looking-round-in-the-enemies-turns 11
-features.html#the-pointer-in-scenes-and-where-it-starts 7
+features.html#the-pointer-in-scenes-and-where-it-starts 25
 features.html#the-whole-party-in-view 13
 features.html#spells-on-the-effects-screen 15
 features.html#always-on 0

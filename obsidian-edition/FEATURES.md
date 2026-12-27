@@ -535,6 +535,8 @@ Run `Area Editor.bat` to build a map and connect it to the game. **Both games.**
 
 [Click to skip a scene](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). **Both games.**
 
+Click to end a voice in a spoken scene, on Dark Sun Recompiled. **Wake of the Ravager only.**
+
 ### The whole party in view
 
 [Start or load a game with the whole party in view](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). **Both games.**

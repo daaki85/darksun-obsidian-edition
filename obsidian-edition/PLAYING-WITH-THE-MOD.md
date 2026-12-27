@@ -146,7 +146,7 @@ In Recompiled the marks cover the whole picture. To move its window, drag the ti
 - After combat the view returns to the leader if the party is off the screen.
 - The whole party shows on the map. **6** gathers everyone into the leader until the next fight or load, and **5** spreads them out again.
 - When the computer plays a turn, the pointer changes to Walk by itself. If it holds an item, put the item down first.
-- The pointer starts in the middle and stays where you leave it from one screen to the next. A click skips a scene, even at the logos. On Dark Sun Recompiled a click also ends a voice in *Wake of the Ravager*'s spoken scenes, and the text comes at once.
+- A click skips a scene, even at the logos. In Recompiled it also ends a voice in Wake's spoken scenes, and the text comes at once.
 
 ## Keys on the screens: T, S, M, U and I
 
