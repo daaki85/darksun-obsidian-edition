@@ -16,12 +16,12 @@
 
 ## Wake of the Ravager's items
 
-***Bold italics*** mark mod additions. *(Story)* means the item appears through a quest, reward or change in stock. A dash means no known fixed location. Some treasure is random. Search for the weapon name without its material or bonus.
+***Bold italics*** mark the mod's own items. *(Story)* means that a quest, a reward or a change in a shop's stock brings the item. A dash means that nobody has found a fixed place for it. Some treasure is random. To look for a weapon on this page, search for its name without the material or the bonus.
 
 [Weapon spells](ITEMS.md#every-magic-item) work the same way in both games.
 [Right-click the item in your inventory](PLAYING-WITH-THE-MOD.md#what-the-screens-show) to check how many charges you have left for **USE** or the item's own button.
 
-**UNKNOWN** can mean a score bonus, restored psionic strength or changed movement. Equip the item or hold the weapon for score and movement bonuses. For a score effect, add values below 16. Values from 16 to 31 set a minimum instead.
+Some item boxes say **UNKNOWN**. Such an item changes an ability score or your movement, or gives back psionic strength. A score or movement changes only while you wear the item, or hold it if it is a weapon. The number of a score item says how: below 16 it is added to the score, and from 16 to 31 the score becomes at least that high.
 
 ### Magic weapons in the sequel
 
@@ -66,7 +66,7 @@
 | ![](docs/items/wotr-bloodletter.png) | Metal | Bloodletter | +4; cursed: its wielder's AC 4 worse while it is in a hand (no worse than 10), as the clue book has it (the mod) | the coffer at the north of Under Tyr, opened with the yellow key *(story)* |
 | ***[Short Sword +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** to ***+3***, ***Pick +1*** to ***+3***, ***Great Axe +1*** and ***+2***, ***Cahulaks +1*** and ***+2***, ***Polearm +1*** and ***+2*** | | | +1 to +3 | the mod's: [the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel) has each one's place |
 
-Priest spells also create Shillelagh +1, Bramble Staff +2, Magma Blade +3, Rainbow (bow +2) and Heartseeker (arrow). They last until the spell ends. Magma Blade gives [torchlight](ITEMS.md#carried-lights).
+Some priest spells make a weapon that lasts until the spell ends: Shillelagh +1, Bramble Staff +2, Magma Blade +3, Rainbow (a bow +2) and Heartseeker (an arrow). Magma Blade gives as much [light](ITEMS.md#carried-lights) as a torch.
 
 ### Missile weapons and ammunition in the sequel
 
@@ -92,7 +92,7 @@ For the Staff Sling +2 look for Sureshot in Humbleton forest.
 
 ### By weapon spec in the sequel
 
-Use the order in the [weapon window](WEAPON-SPECS.md#in-wake-of-the-ravager). Weapons without their own choice use the closest kind.
+The kinds stand in the same order as in the [weapon window](WEAPON-SPECS.md#in-wake-of-the-ravager). A weapon that has no kind of its own there counts as the closest one.
 
 | Weapon spec | Magic weapons |
 |---|---|
@@ -121,7 +121,7 @@ Use the order in the [weapon window](WEAPON-SPECS.md#in-wake-of-the-ravager). We
 
 ### Magic weapons by class in the sequel
 
-Follow [class and kit restrictions](ITEMS.md#magic-weapons-by-class). Agafari Sage counts as wood. Net +1 has no specialization. An asterisk marks additions. Check material in the [weapon list](#magic-weapons-in-the-sequel) and [the grouped weapon locations](RAVAGER.md#the-mods-gear-in-the-sequel).
+These are the [rules for classes and kits](ITEMS.md#magic-weapons-by-class) in Shattered Lands too. An asterisk marks the mod's own items. The Agafari Sage counts as wood, and nobody can specialise in the Net +1. For a weapon's material, see the [weapon list](#magic-weapons-in-the-sequel).
 
 | Class | The sequel's magic weapons |
 |---|---|
@@ -184,7 +184,7 @@ Worn in a hand, as in Shattered Lands.
 
 ### Other worn items in the sequel
 
-Base values in ceramic pieces are 30,000 for Cloak of Protection +2, 45,000 for Ring of Protection +3 and 60,000 for the Dusk Robe.
+The Cloak of Protection +2 is worth 30,000 ceramic pieces, the Ring of Protection +3 45,000 and the Dusk Robe 60,000. [Shops](PLAYING-WITH-THE-MOD.md#shops) pay a part of that.
 
 | Icon | Slot | Item | Bonus / power | Where |
 |---|---|---|---|---|
@@ -226,9 +226,9 @@ Base values in ceramic pieces are 30,000 for Cloak of Protection +2, 45,000 for 
 
 ### Plain weapons and armour in the sequel
 
-In Tyr the Weaponer sells melee weapons beside the ranged stall. Look for Armorers for armour and Salespersons at other stalls. The mines' shopkeeper is the Receptionist. **New** marks additions.
+In Tyr, the Weaponer sells melee weapons, and the stall beside it sells missile weapons. The Armorers sell armour, and the Salespersons have the other stalls. In the mines, the Receptionist keeps the shop. **New** marks what the mod adds.
 
-Material affects who can use a weapon. Magic weapons avoid penalties for weaker materials. Darts and Darts +1 give two throws per round. See [attack rates](WEAPON-SPECS.md#attacks-a-round).
+A weapon's material decides who can use it, and a weak material makes a plain weapon hit worse. Darts are thrown two at a time each round. See [attack rates](WEAPON-SPECS.md#attacks-a-round).
 
 | Icon | Type | Material | Sold by | Carried by |
 |---|---|---|---|---|
@@ -273,7 +273,7 @@ Material affects who can use a weapon. Magic weapons avoid penalties for weaker 
 | ![](docs/items/wotr-helm.png) | helm | leather | Armorers, Receptionist | a Fighter |
 | ![](docs/items/bone-helm.png) | helm | bone | Armorers | ***new*** (AC 1, as the sequel's Helm: [helms give AC 1](FEATURES.md#helms-give-ac-1)) |
 
-Subtract each piece's improvement from AC 10. Add its magical bonus to the improvement.
+Your AC starts at 10. Each piece of armour lowers it by the number in the table, and its magical bonus lowers it further.
 
 | Armour | Material | Chest | Arms | Legs |
 |---|---|---|---|---|
@@ -283,15 +283,38 @@ Subtract each piece's improvement from AC 10. Add its magical bonus to the impro
 | Scale armour | bone | 2 | 1 | 1 |
 | Chain armour | metal | 2 | 2 | 1 |
 
-A shield, leather or wooden, takes off 1. The sequel's Helm takes off 1 with
-[helms give AC 1](FEATURES.md#helms-give-ac-1) on (its type counts none of its own), as the mod's Bone Helm.
+A shield, leather or wooden, lowers it by 1. So does a helm, with [helms give AC 1](FEATURES.md#helms-give-ac-1) on.
 
 ### Shattered Lands' items in the sequel
 
-Use [Obsidian Loader to transfer the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager). For a transfer before 3.0.0, transfer again to get the current versions. See [Shattered Lands](ITEMS.md#every-magic-item) for the full effects.
+**This list gives away some finds in Shattered Lands.**
 
-- Look for **Longsword** and **Armor**. Scrolls become Spellbooks or One-use Scrolls. Psionic scrolls become Bracelets.
-- Light of Dawn stays a ring of Dismissal. Dagolar's Wand keeps Control Body, Cahulaks +1 keeps Cause Light Wounds and Chatkcha +1 keeps Produce Fire. Fruit keeps its spell.
-- Wear Tynan's Heart, Tristram-heart or A'poss's Heart at the neck. Wear leather Chameleon Gloves in a hand to blind on contact. The Drake Shield keeps 2 points of protection plus its +1.
-- Only an imported party brings Leather El's Shield +2, Steadfast Ring (+3 Constitution), Ring of Insight (+2 Wisdom), El's Ring (+3 Dexterity) and Wind Ring (Protection from Missiles).
-- Helm of Might, Belt of Might, Draketooth and Dag's Dagger retain their score effects. Look for **Helm/Contempltn** for Gaze Reflection.
+A party that you [take to Wake](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) keeps its gear, and the items keep their powers.
+See [every magic item of Shattered Lands](ITEMS.md#every-magic-item) for what each one does.
+If you took your party across with a mod older than 3.0.0, take it across again to get the items below as they are now.
+
+**Some plain things have another name in Wake.**
+
+- A Long Sword is a **Longsword**, and leather chest armour is just **Armor**.
+- A scroll becomes a **Spellbook** or a **One-use Scroll**. A psionic scroll becomes a **Bracelet** with the same power.
+
+**These work as they did.**
+
+- Light of Dawn is a ring of Dismissal. Dagolar's Wand casts Control Body, Cahulaks +1 cast Cause Light Wounds,
+  and Chatkcha +1 casts Produce Fire. Fruit keeps its spell.
+- Tynan's Heart, Tristram-heart and A'poss's Heart are worn at the neck.
+- The Chameleon Gloves go in a hand and blind whoever they touch.
+- The Drake Shield gives AC 2 and its +1.
+- The Helm of Might, the Belt of Might, Draketooth and Dag's Dagger raise the same scores.
+  The helm that gives Gaze Reflection is called **Helm/Contempltn**.
+- Last Word still curses, and the gear from Draj keeps its powers. Moonlight is stronger at night in Wake too.
+
+**These change a little.**
+
+- The chest and helm of Grey's Scale become metal armour that protects as well.
+- The silt runners' weapons become a javelin and a bone short sword.
+- The Judge's Collar becomes a necklace.
+- The Golem's Heart and other quest items become keepsakes. You can carry and sell them, but they have no use in Wake.
+
+**Only a party from Shattered Lands can bring these to Wake**: El's Shield (leather, +2), the Steadfast Ring (Constitution +3),
+the Ring of Insight (Wisdom +2), El's Ring (Dexterity +3) and the Wind Ring (Protection from Missiles).
