@@ -20,7 +20,6 @@ The purses are counted after the words now, in a part of ours at the script's en
   Announcer?".
 - **A real bout, DOSBox, the fix**: a new game, the first bout and a second wave won with Computer Control: "The crowd is awed by
   your awesome fighting ability...", 6 piles.
-@@BOUT@@
 - **Not played**: a festival day (twice the purses); `test_festivals.py` runs its code at every roll. The 5,000th visit, which throws
   money too, was neither played nor tested.
 
