@@ -23,7 +23,7 @@ class Talk:
         self.flags = {n: 1 for n in flags}
         self.numbers, self.inventory, self.distances = {}, Counter(), {}
         self.xp, self.visits, self.moves = [], [], []
-        self.fields = {}
+        self.fields, self.squares, self.made = {}, {}, False
         self.disarm = True
         self.money, self.take_limit, self.near = 0, 32767, 999
 
@@ -144,6 +144,10 @@ class Talk:
                 self.money += self.value(a[0])
             elif code == 33:
                 self.xp.append(tuple(map(self.value, a)))
+            elif code == 9:  # where a thing stands
+                self.bank[9][33] = self.squares.get(a[0][2], 0)
+            elif code == 37:
+                self.made = True
             elif code == 60:
                 self.moves.append(tuple(map(self.value, a)))
             elif code in (65, 92):
@@ -152,7 +156,7 @@ class Talk:
                 kept = {local: dict(self.bank[local]) for local in (1, 2, 5, 14)}
             elif code == 34 and a[0] == ("n", 30):
                 self.bank.update(kept)
-            elif code not in (8, 9, 10, 27, 28, 29, 34, 37, 41, 42, 57, 64, 79, 80, 81, 84, 93, 94, 99, 111):
+            elif code not in (8, 10, 27, 28, 29, 34, 41, 42, 57, 64, 79, 80, 81, 84, 93, 94, 99, 111):
                 raise AssertionError((script, op))
         raise AssertionError(self.visits[-15:])
 
@@ -193,9 +197,12 @@ class SpringsAndWarrens(unittest.TestCase):
         target = 32808 if event < 0 else 32807
         game.fields[32807, 72] = event
         game.fields[target, 72] = domes[index]
+        game.squares = {39 if event > 0 else 40: (17, 65)[index]}
         script, at = self.handlers[event, domes[index]]
+        game.made = False
         game.run(script, at, *choices)
-        domes[index] = game.fields[target, 72]
+        if not game.made:  # (making the ambush loads the area again, and what the script changed is lost: played)
+            domes[index] = game.fields[target, 72]
 
     def test_domes(self):
         for event in (102, 101, -1381, -1382):
@@ -204,11 +211,10 @@ class SpringsAndWarrens(unittest.TestCase):
             self.dome(game, domes, 0, event)  # missed the cord
             game.fields[32805, 26] = 18
             self.dome(game, domes, 0, event, 1916)  # leave
-            self.assertEqual(domes, [-2028, -2028])
             self.dome(game, domes, 0, event, 1471)
-            self.assertEqual(domes, [-2025, -2028])
             self.dome(game, domes, 0, 102)
             self.dome(game, domes, 0, 101)
+            self.assertEqual(domes, [-2025, -2028])
             self.dome(game, domes, 0, -1381 if event > 0 else -1382)
             self.assertEqual(domes, [-2027, -2028])
             self.assertEqual(game.xp, [(1, 500)])
@@ -216,17 +222,31 @@ class SpringsAndWarrens(unittest.TestCase):
             self.assertEqual(game.xp, [(1, 500)] * 2)
 
     def test_sprung_domes(self):
-        for choice in (1471, 1636):
+        for first in (0, 1):
+            for event in (102, 101, -1381, -1382):
+                for choice in (1471, 1636):
+                    game = Talk(self.code)
+                    domes = [-2028, -2028]
+                    game.fields[32805, 26] = 18
+                    game.disarm = False
+                    self.dome(game, domes, first, event, choice)
+                    self.assertTrue(game.made)
+                    game.disarm = True
+                    self.dome(game, domes, first, 101)  # an ordinary dome, whatever touches it next
+                    self.dome(game, domes, first, -1381)
+                    self.assertEqual((domes[first], domes[1 - first]), (-2027, -2028))
+                    self.assertEqual(game.xp, [])
+                    self.dome(game, domes, 1 - first, event, 1471)  # the other dome still pays
+                    self.assertEqual(game.xp, [(1, 500)])
+
+    def test_sprung_dome_picked_first(self):
+        for tool in (-1381, -1382):
             game = Talk(self.code)
             domes = [-2028, -2028]
             game.fields[32805, 26] = 18
-            game.disarm = False
-            self.dome(game, domes, 1, -1382, choice)
-            self.assertIn((164, 1807), game.visits)
-            self.assertEqual(domes, [-2028, -2025])
-            self.dome(game, domes, 1, 101)
-            self.dome(game, domes, 1, -1381)
-            self.assertEqual(game.xp, [])
+            self.dome(game, domes, 1, tool, 1636)
+            self.dome(game, domes, 1, tool)
+            self.assertEqual((domes, game.xp), ([-2028, -2027], []))
 
     def test_both_clearances(self):
         for wand in (False, True):

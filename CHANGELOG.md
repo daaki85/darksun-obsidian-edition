@@ -185,6 +185,9 @@ even after earlier blows did half damage or were stopped by Stoneskin or a dodge
 - **Notaku** pays for the drake hides he takes. Sold hides leave the menu, and declining keeps the offer open.
 - **Gem Fields** in Shattered Lands. Each false dome gives the disarmer 500 XP once. A sprung or disarmed dome
   behaves like an ordinary dome, and the other trap remains independent.
+- **A sprung dome** (branch `claude/sprung-domes`): the line above now holds in play. The ambush gave the dome its trap
+  back, in the game as sold too, so touched during the fight or after it, it could still be disarmed for 500 XP, or bring
+  a second ambush.
 - **Asquir** in Wake of the Ravager pays 250 XP once for each of his fifteen questions (branch
   `claude/runner-eggs-and-asquir`). Several paid at every talk. A failed check leaves the question's reward available,
   and he is still rolled for and still answers.
