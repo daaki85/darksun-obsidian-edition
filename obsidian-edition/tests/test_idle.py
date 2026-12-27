@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import (art, beastforms, classoutfits, gff, icons, idle, idlepeople, idlerounds, idlewhole, launch, picturelimit, ravager,
+from dsloader import (art, beastforms, celgor, classoutfits, gff, icons, idle, idlepeople, idlerounds, idlewhole, launch, picturelimit, ravager,
                       ravdress, shapeanim, sprites)
 from dsloader.files import find_file
 
@@ -454,6 +454,15 @@ class Copies(unittest.TestCase):
         for wake in (False, True):
             self.assertFalse(idle.breathes(self.copies[wake, False]))
             self.assertTrue(idle.breathes(self.copies[wake, True]))
+
+    def test_celgor_is_himself_in_both(self):
+        """His own picture is known in the copy, whether figures move there or not, and has the frames the steps of the
+        Defiler he stands in for name (celgor.own_figure gives that one's place in the area his picture alone)."""
+        for moving in (False, True):
+            self.assertTrue(celgor.figure_in(Path(self.folders[moving], icons.OBJECTS_FILE).read_bytes()), moving)
+            his, stock = (self.copies[False, moving]["BMP ", number] for number in (celgor.FIGURE, celgor.STOCK))
+            self.assertEqual(*([idle.frame_size(picture, frame) for frame in range(idle.frame_count(picture))]
+                               for picture in (his, stock)), moving)
 
     def test_dosbox_has_the_scripts_a_save_names(self):
         """Shattered Lands' of ours, each the game's own there; the rest of DOSBox's copies as without all this."""
