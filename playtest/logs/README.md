@@ -1104,3 +1104,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-ask-about-lost-celgor.md) | The Trustee and Dinos asked about a Celgor who died in the arena's opening show, and about one who won it |
 | [2026-12-27](2026-12-27-save-after-a-failed-one.md) | A save made after one that failed can't be loaded: both games in DOSBox and on Recompiled, before and after, and a disk really full |
 | [2026-12-27](2026-12-27-journal-playtest-faults.md) | The Journal's missed answers, Wake of the Ravager's letters, and what Arslan and Notaku want, both games |
+| [2026-12-27](2026-12-27-playtest-finds.md) | The playtests' first finds: rolls lost at DONE, picks lost, another foe's chance to hit, a small reply list, the bright map round a window |
