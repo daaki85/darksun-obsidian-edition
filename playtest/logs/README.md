@@ -868,6 +868,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26](2026-12-26-followers.md) | Allies who stay behind: the far search made at every turn, the wait between steps, the spiders taken off the map |
 | [2026-12-27](2026-12-27-quick-patch.md) | 3.0.1 on Dark Sun Recompiled 0.3.1, both games: loading, walking, F9, a fight, RESTART into a party of one; psionic marks left on the creation screen after RESTART |
 | [2026-12-27](2026-12-27-quick-saves-and-old-map-names.md) | Quick saves with the older ones only in the cloud, with their folder gone, in turns with RecompLauncher and after a second start, and a friend's map under your map's old name: both games beside 3.0.0, two faults found |
+| [2026-12-27](2026-12-27-log-lines-and-shop-key.md) | The log's new lines (Lifebinder, class change, gifts, haystack, safes), S during a merchant's talk and the dead keyboard's cause, creation's free score points, figures under a window: both games |
 | [2026-12-27](2026-12-27-old-lists-last-rows.md) | Wake of the Ravager: the catacombs' black (the map's own rock), the difficulty window in the first scene, damaged saves, the tome and bracelets in the wide view |
 | [2026-12-27](2026-12-27-psionicist-taken-back.md) | A psionicist clicked on and off on the creation screen: the disciplines stuck, and a cleric keeping all three; both games, and the unmodded one |
 | [2026-12-27](2026-12-27-wards-wake-faults.md) | ElWardoLoco's findings in Wake: the shell, breaking free, the quiet tunes, a save made in a web, before and after |
@@ -1122,6 +1123,9 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-wide-area-arrivals.md) | Entering an area in the wide view, both games: the small first picture, green shadows, the view run off from the party, ways out in the hidden first row, the menu button over a doorway |
 | [2026-12-27](2026-12-27-sl-faults-second.md) | Shattered Lands: the computer's turn that never ends, a dead leader, Toonuu's price, G while aiming, Stuck beside a foe |
 | [2026-12-27](2026-12-27-combat-log-faults.md) | The combat log, both games: a fight's summary by the hit points that went, a save loaded in a fight or after one, another save's hit points told as wounds |
+| [2026-12-27](2026-12-27-sl-faults-third.md) | Shattered Lands' faults, third batch: the fallen that hold a fight on, END MOVE over a Stuck member, Grease that held nobody, what a fight's end leaves (Bless) |
+| [2026-12-27](2026-12-27-drawing-finds.md) | Every figure gone in a long fight (Shattered Lands), orange ground and green trees at midnight, Tab to foes outside the fight, both games, and the one-color figure under a window |
+| [2026-12-27](2026-12-27-creation-leftovers.md) | The creation playtest's last finds played again, both games: memory after each preserver, STORE and RECALL under ADD, spells passed on, a click on the ground after NEW, the earth Crusader's sword, the unmodded games' armor class |
 | [2026-12-27](2026-12-27-wake-quest-repeats.md) | Wake: Notaku's later hides, his talk staying open, and Generoe's patch dug twice |
 | [2026-12-27](2026-12-27-talks-keep-place.md) | Coming back from another script clears a talk's locals (measured); Notaku pays for his first deal and remembers it |
 | [2026-12-27](2026-12-27-runner-eggs-and-asquir.md) | Wake: the red egg taken, Asquir's fifteen questions, and the calls that keep a talk's locals |

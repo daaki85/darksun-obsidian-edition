@@ -221,7 +221,8 @@ RAV_NAMED = {685: b"Agafari Sage", 688: b"Sandstrider", 680: b"Drakeclaw Glove",
              844: b"Helm of Might", 837: b"Helm/Contempltn"}
 # The game's own name entry for an object that has another armour's: the scale legs (823, type 66) said "Ring Armor"
 # (70, the ring legs' of 822), where the scale chest and arms say "Scale Armor"
-GAME_NAMED = {823: 71}
+# The last Cloud Tops switch (3317) has name 0. Its twin 3318 uses Switch (163).
+GAME_NAMED = {823: 71, 3317: 163}
 
 
 def rav_name(text: bytes) -> int:
@@ -631,6 +632,7 @@ PATCHES: Tuple[Patch, ...] = (
     _sl("party_best", 0x8C60E),     # a thief skill rolled for the whole party went to the first member
     _sl("free_attack_striker", 0x239E1),  # a free attack's actions asked by the combat record's index
     _sl("free_attack_mover", 0x239FC),
+    gamepatch.walk_goes_on(0x2034A, 0x1440),  # a walk's step stopped half way while another pointer was up
     # A figure's held step drawn as its animation stops (the sequel's own bug): the strike loop (overlay
     # F25Dh:0986h, file 8F2D6h) ticks the animations once more when a figure's next step is a held one (its
     # step's byte 2, bit 2: the stand after a blow), so it is drawn, then takes the figure off the animated
@@ -808,6 +810,8 @@ PATCHES: Tuple[Patch, ...] = (
                         "1ec11903d8268b07"),
           bytes.fromhex("8b36622e4674f24e6bc617c41ec11903d8268b070bc07d02f7d8eb1c9090909090909090909090909090909090909090"
                         "9090909090909090")),
+    # SL's: a thing that only a script uses has no spell to show either
+    Patch("script_item_page", 0x996B4, bytes.fromhex("81ff17797e03e99307"), bytes.fromhex("81ff17797e00e99307")),
     # SL's: LEVEL and EXIT keep their colour when the page shuts (the page's pointer is 0E0h past the window's)
     Patch("spell_page_colours", 0x9954E, bytes.fromhex("e8048ec06626c706000000000000c706622effff66833e31140074156a04"),
           bytes.fromhex("c8048ec06633c06626a3e00048a3622e26833e0200011bc0d1e083c00650")),
@@ -1696,6 +1700,14 @@ PATCHES: Tuple[Patch, ...] = (
     title_leader(0x815D3, 0x3B8, 0x2E8),
     # G and WAIT while a spell is aimed (SL's; the pointer's mode here DS:1440h)
     *gamepatch.guard_not_aiming(0x79A07, 0x79AA3, (0x79A04, 0x79A6C), 0x2E0, 0x426D, 0x1440, 0x7A209),
+    # The END MOVE window over a turn in which an enemy beside the member could be struck (SL's end_move_waits: the list is
+    # 5AA79h's, and the sides are 7-11, a bit each)
+    Patch("end_move_waits", 0x1FED9, bytes.fromhex(
+              "0bc07503e99700ff366d429a89007146592401b4000bc07403e98200803ea70d01757b833e6d42047f748a46fdb4000bc075"
+              "6b8b1e6d426bdb13b8493f8ec02683bfa7081375228b1e6d42"),
+          bytes.fromhex(
+              "eb199090909090ff366d429a2500714681c4c8000bc07451e983000bc0747fa801757b803ea70d017574833e6d42047f6d80"
+              "7efd007567eb049090493f81ecc00089e0506a0168800febbc")),
     # A dead member's number key gives them the lead no more (SL's)
     dead_lead(),
     # A new party's first member leads it, whichever place they were made in (SL's)
@@ -2110,7 +2122,7 @@ PATCHES: Tuple[Patch, ...] = (
     # a fight goes on (5DC24h) goes through everybody whose side has a foe standing (5B278h) and lists the living
     # creatures of the sides hostile to it, near and in sight (5A920h). A member under Controlled has its caster's
     # side, one of 7-11, so the fight went on against it. Now a member on another side than the party's (0) looks
-    # for nobody, nor does a dead foe or ally, and one of those listed must be no member (4 or more) or a member on
+    # for nobody, nor does anybody who is down (status 3 or more), and one of those listed must be no member (4 or more) or a member on
     # the party's side. The middle of the loop written again, shorter: the same table of hostile sides, the search
     # after it; the NOPs are never reached
     Patch("fight_over_charmed", 0x5DCD5, bytes.fromhex(
@@ -2120,7 +2132,7 @@ PATCHES: Tuple[Patch, ...] = (
               "5a0bd0528bc76bc031c41ec91903d826807f150b750433c0eb03b800085a0bd0528bde6bdb258b87c767c1e804508bde6bdb"
               "258b87c567c1e804500ee876cb83c40c0bc07e04c646fb01"),
           bytes.fromhex(
-              "ff46fc83fe047d0408c9eb0926807f140318c0fec00f85c700807efb000f85bf006a028d86f8fe506a18bb0100d3e331d2f7c3"
+              "ff46fc26807f14030f83d40083fe047d0608c90f85c9009090807efb000f85bf006a028d86f8fe506a18bb0100d3e331d2f7c3"
               "800f740383ca71f7c3580c740481ca8401f7c36409740481ca080608c9750481ca800f80f90b740481ca0008526bde258b87c7"
               "67c1e804508b87c567c1e804500ee8d4cb83c40c89c1e3288d9efafe8b3f83ff047d196bff31033ec9198e06cb1926807d1500"
               "740783c304e2e2eb04c646fb01eb38") + b"\x90" * 56),
@@ -2276,6 +2288,7 @@ SPELL_FIXES: Dict[str, Tuple[int, int]] = {
     "brave_fear_21": (21, 0x12), "brave_fear_43": (41, 0x12), "brave_fear_78": (124, 0x12),
     "brave_fear_132": (199, 0x12), "scare_save": (21, 0x1F),
     "blood_flow_save": (166, 0x1F), "flaming_sphere_negates": (14, 0x12),
+    "grease_time": (7, 0x04), "grease_rounds": (7, 0x07),
     "solid_fog_time": (50, 0x04), "solid_fog_rounds": (50, 0x07),
     "spell_turning_time": (46, 0x04), "spell_turning_rounds": (46, 0x07),
     "cause_fear_time": (124, 0x04), "quicksand_no_save": (202, 0x1F),
@@ -2662,8 +2675,9 @@ def spell_fixed(data: bytes, skip=frozenset()) -> Tuple[bytes, List[str]]:
 RAV_SLAY_LIVING = 204
 ITEM_SLIPS = "item_name_slips"  # (resources_fixed's name for them)
 # The item names' slips in RESOURCE.GFF's TEXT 1000 (playtest 2026-12-27): Helmine's cloak in one word, and Xarax's blossom,
-# which his talk calls Gavinalia. Together they leave the list as long as it was.
-ITEM_NAME_SLIPS = ((b"\r\nStalkerCloak\r\n", b"\r\nStalker Cloak\r\n"), (b"\r\nGarvinalia\r\n", b"\r\nGavinalia\r\n"))
+# which his talk calls Gavinalia. Pad Ore car to the old name's width to keep the list the same size.
+ITEM_NAME_SLIPS = ((b"\r\nMine car\r\n", b"\r\nOre car \r\n"),
+                   (b"\r\nStalkerCloak\r\n", b"\r\nStalker Cloak\r\n"), (b"\r\nGarvinalia\r\n", b"\r\nGavinalia\r\n"))
 SLAY_TEXT = "slay_text"  # (resources_fixed's name for it, a SKIP's to leave it out)
 # CHOOSE A SPELL's window (WIND 17500) is Shattered Lands' to the byte: its 16th and 17th spells (the 4th level's
 # 16, the 1st's 17 with the new spells) in a seventh column right of the grid, as there; spellgrid's fix

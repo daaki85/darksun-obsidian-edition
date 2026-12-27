@@ -79,7 +79,7 @@ class Repair(NamedTuple):
     script: int  # GPL chunk
     at: int  # offset in it
     was: bytes
-    now: bytes  # (longer than WAS: run from after the script's end, the bytes at AT a jump there)
+    now: bytes  # (a different length from WAS: run from after the script's end, the bytes at AT a jump there)
     what: str
     relocate: Tuple[int, ...] = ()  # offsets in NOW of addresses written from its own start
 
@@ -134,6 +134,8 @@ def say(*texts) -> bytes:
     return b"".join(gpl.encode_op((PRINT, [("n", 98), ("str", t) if isinstance(t, str) else t])) for t in texts)
 
 
+# Printed: a wait for a click, then the box cleared
+WAITS = b"".join(gpl.encode_op((PRINT, [("n", 98), ("var", 0x86, n)])) for n in (2, 3))
 TRUE, FALSE = gpl.encode_op((TEST, [("n", 1)])), gpl.encode_op((TEST, [("n", 0)]))
 
 
@@ -602,6 +604,10 @@ def _spent_domes():
 
 
 REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
+    # GPL 5 sets global 29 on admission, before he agrees to fight (6).
+    # Don't offer the question that sends him looking for an Alliance contact.
+    Repair(5, 0xBF0, _flag(20), gpl.encode_op((0x16, [
+        ("expr", [("var", 141, 29), "==", ("n", 0)]), ("var", 14, 20)])), "Semyon: already a member"),
     Repair(41, 0x1D, bytes.fromhex("66090900c8"), bytes.fromhex("6600010029"),
            "Darkhold: the wyvern scene's creature keeps its look text"),
     Repair(195, 0x2B, bytes.fromhex("650909"), bytes.fromhex("65033b"),
@@ -614,6 +620,15 @@ REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) +
     # for the slave they gave the party, who stays drugged. After, the flag is set already
     Repair(80, 0x20B, bytes.fromhex("168f01cd0152"), gpl.encode_op((0x16, [("var", 0x8D, 338), ("var", 14, 9)])),
            "Messenger Route: Dagger still comes for the slave after a walk to the ssurran camp"),
+    # The grate's line waits for a click, as the game's others: the experience box came over it at once
+    Repair(137, 0x3E6, bytes.fromhex("4f00629205420c"), bytes.fromhex("4f00629205420c") + WAITS,
+           "the slave pens: 'You have escaped from the slavepens' stays to be read"),
+    # The two buttons' lines are the narrator's: they kept the face of whoever was last talked to
+    Repair(137, 0x1908, bytes.fromhex("18e28c8089268927e1d98f04" "3e1952"),
+           bytes.fromhex("2a" "18e28c8089268927e1d98f04" "3e1952"),
+           "the slave pens: the zombie's button has the narrator's box"),
+    Repair(137, 0x1AE8, bytes.fromhex("18e2cd0206d78f00e1" "3e1bad"), bytes.fromhex("2a" "18e2cd0206d78f00e1" "3e1bad"),
+           "the slave pens: the stalker pen's button has the narrator's box"),
     # He takes 0 less "the price" from the purse, but reads that from a number of another kind, always 0
     Repair(65, 0x805, bytes.fromhex("7f85018200"), bytes.fromhex("7f85018500"),
            "the Salt Oasis: Toonuu takes the price agreed on for his salt"),
@@ -791,6 +806,10 @@ TEXT_FIXES = (
     (117, 0x37, "destory", "destroy"),
     (12, 0xAEF, "castl.", "castle."),
     (123, 0x969, "warrrens", "warrens"),
+    (123, 0x969, "Where are the flushing tunnels", "Where are the flushing tunnels?"),
+    (139, 0x105A, "was the Trustee.", "was the Trustee. "),
+    (139, 0x1096, "is the Trustee.", "is the Trustee. "),
+    (142, 0x527, "So, You've heard", "So, you've heard"),
     (126, 0x80D, "parchement", "parchment"),
     (135, 0x721, "resorceless", "resourceless"),
     (139, 0x148B, "kepp", "keep"),
@@ -826,6 +845,12 @@ TEXT_FIXES = (
     (185, 0x189, "Excuse me, but I have have", "Please excuse me, but I have"),
     (205, 0x5A3, "the fungus groves.", "the fungus groves. "),
     (211, 0x372, "one of the plateaus.", "one of the plateaus. "),
+    # Another pass through the talks. In 141 the preceding print ends with a space.
+    (40, 0x9AF, "Nevermind about", "Never mind about"),
+    (139, 0x382, "Oh, its you", "Oh, it's you"),
+    (141, 0x12E7, " Now get moving!", "Now get moving!"),
+    (181, 0xC79, "Nevermind, then", "Never mind, then"),
+    (186, 0x1655, "to your victory.", "to your victory. "),
 )
 
 
@@ -876,7 +901,7 @@ def _padded(x, pad: int):
 def text_repairs(fixes: Sequence[Tuple[int, int, str, str]], script: int, code: bytes,
                  field_types: bytes = b"", strict: bool = False) -> List[Repair]:
     """FIXES' (TEXT_FIXES' form) for GPL SCRIPT (CODE) as Repair's: each command whole, its strings
-    mended (a shorter command padded with spaces after its last string to its length; a command with two
+    mended (a shorter command padded after its last string unless another print follows; a command with two
     slips has a fix for each). One not found as expected is left out, or with STRICT raises gpl.ScriptError."""
     here: Dict[int, List[Tuple[str, str]]] = {}
     for number, at, words, mended in fixes:
@@ -894,7 +919,9 @@ def text_repairs(fixes: Sequence[Tuple[int, int, str, str]], script: int, code: 
                 if code[at:at + len(was)] != was or count[0] != 1:
                     raise gpl.ScriptError(f"no {words!r} at {at:X}h")
             now, pad = gpl.encode_op((op.code, args)), 0
-            while len(now) < len(was):
+            # Padding between consecutive prints would show up as extra spaces in the talk.
+            more = op.code == PRINT and code.startswith(bytes((PRINT,)), at + len(was))
+            while not more and len(now) < len(was):
                 pad += 1
                 if pad > 8:
                     raise gpl.ScriptError(f"no string to pad at {at:X}h")
@@ -909,7 +936,7 @@ def text_repairs(fixes: Sequence[Tuple[int, int, str, str]], script: int, code: 
 
 def repaired(script: int, code: bytes, repairs=None, longest: int = 0) -> bytes:
     """CODE (GPL SCRIPT) with the repairs that fit it (REPAIRS, or Wake of the Ravager's), no longer
-    than LONGEST (else the game's: SCRIPT_BUFFER less a margin): a longer one run from after the
+    than LONGEST (else the game's: SCRIPT_BUFFER less a margin): one of a different length run from after the
     script's end (after an exit, so a script that ran off its end still stops there), its bytes at AT
     a jump there and exits, and it a jump back."""
     limit = longest or _longest()
@@ -917,9 +944,9 @@ def repaired(script: int, code: bytes, repairs=None, longest: int = 0) -> bytes:
         return code
     out, added = bytearray(code), bytearray()
     for r in (REPAIRS if repairs is None else repairs):
-        if r.script != script or out[r.at:r.at + len(r.was)] != r.was or len(r.now) < len(r.was):
+        if r.script != script or out[r.at:r.at + len(r.was)] != r.was:
             continue
-        if len(r.now) > len(r.was) and len(r.was) < 3:  # (no room there for the jump, 3 bytes)
+        if len(r.now) != len(r.was) and len(r.was) < 3:  # (no room there for the jump, 3 bytes)
             continue
         if len(r.now) == len(r.was):
             out[r.at:r.at + len(r.was)] = r.now

@@ -49,6 +49,9 @@ from .ravager import SCRIPT_FILE, RavagerError
 #   caller doesn't go on. 137 asks only of somebody outside the party (22h's action 50 gives 0, and
 #   gave 1 for the leader at Tyr's west gate), so no party has been seen to reach 331 yet.
 SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
+    # Kiril's two exits both call 06EF. Local 1 ("your troubles") starts
+    # set at 327h and is cleared as 18 is set at 15A0h, after his story.
+    "kiril_goodbye": (116, 0x533, bytes.fromhex("06ef0001"), bytes.fromhex("06ef8e01")),
     "inn_rest": (142, 1499, bytes.fromhex("1b002f00179105258f0f"), bytes.fromhex("6405e561616161616161")),
     "no_manual_check": (331, 1, bytes.fromhex(
         "2a4f00629205a9a32a0c3a7920c38b7f5e883cefea831f2c38f5eccbcd077d3d3420db873e9c787620c9a79e3d187967cbcd06141c37f7cbcb375d880180"),
@@ -387,8 +390,47 @@ SCRIPT_DETOURS += (scriptfixes.Repair(38, 0x5A4, _PAY_WAS, _PAY_NOW[0], "thief_r
 #   dialects, the yuan-ti's hisses and the run-together words of the mind flayer's victim are meant and left),
 #   each (script, the command printing it, the words, the words mended), as Shattered Lands' (scriptfixes.
 #   TEXT_FIXES). A mended string a different length is the whole command again from after the script's end
-#   (scriptfixes.text_repairs), a shorter one padded with spaces.
+#   (scriptfixes.text_repairs), a shorter one padded with spaces unless another print follows.
 TEXT_FIXES = (
+    (76, 0x1B1, "I fixed the broken orecar.", "I fixed the ore car."),
+    (77, 0x13B7, "Normally, all you'd need to do to get to the lower level is ride the large ",
+                  "Normally, you'd ride the large "),
+    (77, 0x13FF, "orecar to the elevator and use it.", "ore car to the elevator and take it down."),
+    (77, 0x14A5, "The main orecar is not working --", "The main ore car isn't working --"),
+    (78, 0xCC7, "use the orecar or follow the small tracks -- it'll take you right there.",
+                 "take the ore car or follow the small tracks. They'll lead you there."),
+    (78, 0xE07, "use the large orecar.", "use the big ore car."),
+    (78, 0xF4F, "use the orecar, or just follow the track", "by ore car, or just follow the track"),
+    (78, 0x1BEF, "Is this where the orecar is locked?", "Is the ore car locked at this end?"),
+    (78, 0x1BEF, "Do you mind if I release the orecar?", "Mind if I release the ore car here?"),
+    (79, 0x81F, "You touch the eerily glowing panel, and are bathed in an emission of sickly ",
+                 "You touch the glowing panel. A sickly "),
+    (79, 0x868, "green light. No orecar appears from the tunnel.",
+                 "green light bathes you. No ore car comes from the tunnel."),
+    (79, 0x8B0, "The orecar got off track somewhere, so it's not coming. I ",
+                 "The ore car ran off the track. I "),
+    (79, 0x8FA, "haven't had time to find where it derailed, but if you find it, do me a favor ",
+                 "haven't had time to look for it. If you find it, do me a favor "),
+    (79, 0x984, "The panel glows white, and a large orecar rumbles out of the tunnel, coming to ",
+                 "The panel glows white. A large ore car rumbles out and comes to "),
+    (79, 0xA3C, "mine car", "ore car"),
+    (79, 0xB34, "mine car", "ore car"),
+    (79, 0xBA4, "You touch the eerily glowing panel, and are bathed in an emission of sickly ",
+                 "You touch the glowing panel. A sickly "),
+    (79, 0xBED, "red light. Other than that, nothing happens.", "red light bathes you. Nothing else happens."),
+    (79, 0xCDC, "A small orecar rolls out of the tunnel, stopping before you.",
+                 "A small ore car rolls out of the tunnel and stops by you."),
+    (79, 0xE11, "mine car", "ore car"),
+    (79, 0xE5D, "mine car", "ore car"),
+    (79, 0x11B9, "an orecar as large as this one", "an ore car this large"),
+    (79, 0x16A2, "The orecar begins to roll", "The ore car rolls"),
+    (81, 0x5FD, "mine car", "ore car"),
+    (85, 0x513, "Melody said you knew about the orecar problem.", "Melody said you knew why the ore car stopped."),
+    (85, 0x513, "I'll fix the orecar.", "I'll fix Behemoth."),
+    (85, 0x513, "Why do you call the orecar 'Behemoth?'", "Why is the ore car called 'Behemoth'?"),
+    (116, 0xC60, "If you are honorable, why do you eagerly ask after our treasure? When our ",
+                  "Help us? Our village is dying, "),
+    (116, 0xCA7, "village is dying before your greedy eyes?", "and you come here to boast of your honor!"),
     (50, 0x17F1, "Its a long", "It's a long"),
     (51, 0x8BC, "Its too bad", "It's too bad"),
     (75, 0xBF3, "I makin' the stew", "I'm makin' the stew"),
@@ -574,6 +616,33 @@ TEXT_FIXES = (
     (330, 0x11E8, "aren't I? they're", "aren't I? They're"),
     (330, 0x17A2, "What what it that we all heard, then? Are you sure you didn't",
      "What was it that we all heard, then? Are you sure you did not"),
+    # Another pass through the talks. In 238 and 309 the preceding print ends with a space.
+    (71, 0x451, "Usually its better", "Usually it's better"),
+    (76, 0x1CE6, "so its either", "so it's either"),
+    (78, 0x1A26, "I glad I could", "I'm glad I could"),
+    (80, 0x696, "about a hour", "about an hour"),
+    (98, 0x754, "Elixer", "Elixir"),
+    (98, 0x887, "Elixer off the right", "Elixir off the right"),
+    (98, 0x887, "Elixer off the left", "Elixir off the left"),
+    (98, 0x1034, "Elixer", "Elixir"),
+    (98, 0x1176, "Elixer", "Elixir"),
+    (98, 0x13E7, "Elixer", "Elixir"),
+    (98, 0x16F9, "Elixer", "Elixir"),
+    (122, 0x349, "reparte'.", "repartee."),
+    # Aravinda supplies the Y or y in the preceding branch.
+    (127, 0x1EFC, "remind of the great", "remind me of the great"),
+    (127, 0x1FC2, "compared to destruction", "compared to the destruction"),
+    (127, 0x25FB, "Its life's force", "Its life force"),
+    (136, 0xC3D, "My  master", "My master"),
+    (216, 0x1C47, "and it's lessons", "and its lessons"),
+    (224, 0x1075, "fulfill it's wishes", "fulfill its wishes"),
+    (238, 0x1FE, " friendly and they're", "friendly and they're"),
+    (243, 0x1349, "volunteeer", "volunteer"),
+    (247, 0x1443, "Mirric", "Miric"),  # object 50 and GPL 257
+    (248, 0x19A7, "Lets get back", "Let's get back"),
+    (257, 0xAEB, "never faters", "never falters"),
+    (299, 0x34C, "Another  man", "Another man"),
+    (309, 0x57F, " Draxans, or whatever", "Draxans, or whatever"),
     # (not a typo: the Sorrows' chests open only for a character of strength 15 or more, GPL 325 at 6B7h, and the
     # lid "remains firmly shut" with no word of why, so a thief who has just disarmed one finds it won't open;
     # the sequel's other tests of strength say so: "isn't quite strong enough", GPL 313)

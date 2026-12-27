@@ -1198,8 +1198,16 @@ order before the game resumes. Other keys, and T with no window open, pass as th
 How: `SELL_KEY`, next in `OUR_KEY`, takes S (1F73h) or Shift+S (1F53h) only on a
 shop's screen. `SHOP_LOOP` (the shop's loop, [beside its
 shine](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures)) stamps the BIOS tick in `shop_at` (+1858) on
-each pass, and S counts only within `SHOP_FRESH` (2) ticks of it. When read it
-is counted in `sell_seq` (+1852) with the member on show (the game's 3931h:25Bh,
+each open pass. Both games clear it on exit. S needs a pass within `SHOP_FRESH`
+(2) ticks, the shop flag set and WIND 13500 first in the window list.
+The helper clears the stamp before publishing the press and only rearms S
+when the question has returned. The next pass consumes the request even
+if the shop closed or the press is more than two ticks old. The helper checks
+the front window before showing the offer and again after TAKE IT. The Loader
+checks the shop, merchant and pending request before offering and paying.
+A timeout withdraws the payment request.
+
+When read, S is counted in `sell_seq` (+1852) with the member on show (the game's 3931h:25Bh,
 `sell_member` +1854) and the merchant (DS:179Ch, `sell_merchant` +1856); the key
 goes on to the shop, which does nothing with it (not Escape, which shuts the shop). The dice log's `_sell_pass` sees the new count and puts the
 shop's offer in `SELL_BOX` (the tail's, right after `SAVE_TEXT`, which the header's
@@ -2199,7 +2207,12 @@ no fight; not while a game is loading (the dice log's `_party_check`: the party 
 clock went back) and, after a fight, not within a minute of the last autosave. The Loader keeps
 observing the area and fight while a keypress or an in-progress request has priority. A due
 autosave waits for a free request slot and the usual map conditions. The dice log's load signal
-resets the area and fight timers. Slots 1-5 hold quick saves and slots 6-10 hold autosaves. Each
+resets the area and fight timers. The first running map after that signal sets the starting area.
+The region can still be the old one when the signal ends, so comparing against it could trigger
+another autosave four seconds later. Names alone cannot identify a save, since the clock shows
+only minutes and different areas can have the same shortened name.
+
+Slots 1-5 hold quick saves and slots 6-10 hold autosaves. Each
 kind takes its first empty slot, then its oldest file.
 
 **The disk.** The game's save shows "Disk Space Low !!!" in a box that waits for a click when

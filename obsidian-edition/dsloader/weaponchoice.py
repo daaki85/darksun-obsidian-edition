@@ -458,6 +458,13 @@ def _spec_in_hand(gd, member: int, sheet: bytes, kit: str, kind: int, read) -> L
     return [f"{who}, in place of the {was}"] + moved
 
 
+def pack_reason(sheet: bytes, kit: str, type_: int, typ: bytes) -> str:
+    """Both games: a kit can rule out just the off hand."""
+    if restrict.usable(sheet, type_, typ):
+        return f"a {kit} needs the off hand free of weapons"
+    return f"a {kit} can't use it"
+
+
 def kit_gear(gd) -> List[str]:
     """The party's New characters' starting gear fitted to their kits (the module's notes): lines
     for the log. A change is made where the gear doesn't fit, so made once."""
@@ -503,7 +510,7 @@ def kit_gear(gd) -> List[str]:
                     continue  # (armour the kit forbids: no use in the backpack either)
                 cell = pickpocket.free_cell(gd, ring.Items(gd), member)
                 if cell is not None and pickpocket.place(gd, member, item_index, cell):
-                    out.append(f"{who}'s {name(item)} goes into the backpack: a {kit} can't use it")
+                    out.append(f"{who}'s {name(item)} goes into the backpack: {pack_reason(sheet, kit, type_, typ)}")
                 continue
             kind, weapon = new
             moved: List[str] = []

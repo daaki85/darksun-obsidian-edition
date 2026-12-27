@@ -80,7 +80,7 @@ STALE = 0xFFFE
 # is left till the next area (the figure as it was) unless the store and the table keep room for
 # it and for the game's own (_room_for).
 SLOT_LENGTH, SLOT_PLACE = 0x02, 0x06
-STORE_SIZE = 0xB5000
+STORE_SIZE = 0x1B5000  # (the game's own is 0xB5000: gamepatch "picture_store")
 STORE_SPARE, SLOTS_SPARE = 0x10000, 24  # (left for the game's own new pictures: a monster's, a spell's)
 # The store is a handle of the game's paged memory manager (handle table DS:47FAh, 14 bytes: +0 the
 # first page link, +2 its id, the handle's high word, +4 its size; the page directory cached in

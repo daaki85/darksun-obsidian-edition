@@ -422,6 +422,29 @@ class FileTests(unittest.TestCase):
             self.assertIn("Lex (roster place 35): 3 items, 2 of them a money bag", rt.report(moved))
 
 
+class DeadAgainTests(unittest.TestCase):
+    """dead_again: who crossed Animated, before the Loader renumbered the status, is Dead after a load."""
+
+    def test_party(self):
+        creatures = 0x100
+        mem = bytearray(0x400)
+        states = ((48, 1), (2, rt.ANIMATED), (-10, rt.ANIMATED), (-10, 6), (0, rt.ANIMATED))  # (the last not of the party)
+        with mock.patch.object(game, "CREATURE_SIZE", 0x31), mock.patch.object(game, "far_pointer", return_value=creatures):
+            for n, (hp, status) in enumerate(states):
+                struct.pack_into("<h", mem, creatures + n * 0x31, hp)
+                mem[creatures + n * 0x31 + rt.CREATURE_STATUS] = status
+            gd = mock.Mock(ds=0)
+            gd.guest.write = lambda at, data: mem.__setitem__(slice(at, at + len(data)), data)
+            gd.creature = lambda n: bytes(mem[creatures + n * 0x31:creatures + (n + 1) * 0x31])
+            gd.creature_name = lambda n: "ABCD"[n]
+            lines = rt.dead_again(gd)
+            self.assertEqual([line[0] for line in lines], ["B", "C"])
+            now = [(struct.unpack_from("<h", mem, creatures + n * 0x31)[0], mem[creatures + n * 0x31 + rt.CREATURE_STATUS])
+                   for n in range(5)]
+            self.assertEqual(now, [(48, 1), (0, rt.DEAD), (-10, rt.DEAD), (-10, 6), (0, rt.ANIMATED)])
+            self.assertEqual(rt.dead_again(gd), [])  # (once)
+
+
 class SafetyTests(unittest.TestCase):
     """What a transfer must never lose (Codex's follow-up audit, 6, 7, 8, 10)."""
 
