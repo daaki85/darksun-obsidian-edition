@@ -99,6 +99,8 @@ even after earlier blows did half damage or were stopped by Stoneskin or a dodge
   Autosave names now leave out any word that won't fit, even the first word of a place name.
 - **Docs** explain which work the GPL covers and why players need their own copies of the games.
 
+- **Fixed: spell descriptions** in both games for Ego Whip, Mirror Image, Invisibility, Invisibility to Undead, Intellect Fortress and Magic Missile. The spells and powers work as before.
+
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
 - The combat log shows what a Lifebinder rolled on the extra die for Cure Wounds and Blood Flow.
