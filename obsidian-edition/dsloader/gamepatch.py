@@ -1270,6 +1270,16 @@ PATCHES = (
     Patch("bless_keeps_curse", 0x7871B, bytes.fromhex("fb03"), bytes.fromhex("8c05")),
     # Flaming Sphere (14): a save negates its 2d4, not halves it
     Patch("flaming_sphere_negates", 0x42142, bytes.fromhex("40"), bytes.fromhex("c0")),
+    # A charm's end (0Ah; the Confused and the Berserk come here too) puts a creature's side back from its sheet (+3Ch). The guards of the
+    # pens' fountain, and others whom a script sets on the party, are bystanders there (4), so one who had been charmed or dominated took no
+    # more part in the fight. While a fight is on (the word at 377Eh:19h) such a one is a foe again (2). Wake keeps the side in the effect.
+    # The two segment words the game fills in (787EFh, 78818h) stay in their places; the second, less 1F4h, is the fight word's segment.
+    Patch("charm_end_foe", 0x787E9, bytes.fromhex(
+        "8bde6bdb03b860038ec0268b87370c6bc03ac41e651603d8268b47046bc047c41e611603d8268a473c8bde6bdb03ba60038e"
+        "c2268b97370c6bd23ac41e651603da2688471d"),
+          bytes.fromhex(
+        "6bde039090b860038ec0266b87370c3ac41e651603d80653266b470447c41e611603d8268a473c3c047514b9f401ba600329"
+        "ca8ec226833e1900007402b0025b072688471d")),
     # Grease (7): whoever slips is Stuck for the round (0d0 of 0 seconds, as the record had it, ended at the clock's next
     # step for everybody it held, so it stopped nobody); its text: "slips and cannot move for the round"
     Patch("grease_time", 0x42054, bytes.fromhex("00"), bytes.fromhex("11")),

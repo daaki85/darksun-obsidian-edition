@@ -33,3 +33,9 @@ Each run with `startat.py 0x29 104 21 --run HEX`: a face set (54h), then a call 
 3. **The Staff of Parting** (124:2E5h), the first two packs full (`giveitems.py 0 14`, `1 14 40`): it goes to the third member's. All four
    full: "Your packs are full, so it stays on the ground.", and it lies at the leader's feet.
 4. **The chief's helm** (125:D4Bh), the first two full: the third member has it.
+
+## A charm that ends in a fight (SL, `fountain-user`)
+
+An Arena Guard of the ambush (side 2, on his sheet 4) given a timed Charmed effect in memory (effect 10, a record in the effects and an end in
+the event queue, `fillevents.py`'s way; his side set to 1). When it ran out his side was 2 and he had his turns. Before `charm_end_foe` the
+same code wrote the sheet's 4.

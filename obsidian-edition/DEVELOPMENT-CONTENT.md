@@ -253,6 +253,10 @@ after the `ns_list_` patches):
   the sheet's +3Ch. DSCLOG's `NS_SIDE` (over the end routine's "jmp 788BBh",
   78785h, where an effect has no case of its own) sends Berserk and Confused
   to the charm's case (787E9h).
+- **`charm_end_foe`** (787E9h, Shattered Lands): that sheet calls the guards of the pens' fountain, and
+  others whom a script sets on the party, bystanders (4). One whose charm or Domination ended took no
+  more part in the fight. A 4 now becomes 2 (a foe) while the fight word (377Eh:19h) is up. Wake of the
+  Ravager keeps the side in the effect's own record (+256h) and needs nothing. `test_charm_end_foe.py`.
 - **The computer's walls**: the AI's cast (6466:0000h) gives a spell's two
   points the chosen cell's middle (5A38Ch, four pushes), and a wall (a record
   whose target, +0Ch, is 2) is as long as its points are apart: one point.

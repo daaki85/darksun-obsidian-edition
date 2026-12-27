@@ -65,6 +65,8 @@ Releases, newest first (2.20.0 and older in the archive):
   covers the turn of somebody Stuck who can strike the enemy beside them (`end_move_waits`).
 - **Fixed: the game**: Grease holds whoever slips for the round, as its description says. It held them for no time at all (`grease_time`,
   `grease_rounds`).
+- **Fixed: the game** (Shattered Lands): a charmed or dominated guard of the fountain's ambush is an enemy again when the spell ends
+  (`charm_end_foe`). They stood by for the rest of the fight.
 - **Fixed: the game** (Shattered Lands): "You have escaped from the slavepens" waits to be read; the experience box covered it at once. The lines
   of the pens' two secret buttons come in the narrator's box, not under the face of whoever was last talked to.
 - **Fixed: the combat log**: "Enter attacks it" stands for a Stuck member too when the chosen enemy is next to them.
