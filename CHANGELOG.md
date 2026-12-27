@@ -78,6 +78,11 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: after a new game, every save loaded in the same sitting, by F9 or by the menu, played the opening's 48 seconds of narration again
   behind the loading picture. It is played once now, and such a load takes about 6 seconds. The fault is the original game's.
 - **Dev**: Dark Sun Recompiled needs its Wake of the Ravager program made again for these four patches; no new entry list.
+**The combat log panel** (Wake of the Ravager)
+
+- **Fixed**: at the start of a turn a second panel could be seen for a moment above or beside the real one, as the view moved to whoever acts.
+  The place it is copied to is drawn again at once now, before the rest of the map.
+- **Dev**: DSCLOG2's `VIEW_MOVED`, as DSCLOG does it (48 bytes). Dark Sun Recompiled needs a new entry list for this DSCLOG2.EXE.
 
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 **Quests of your own maps** (both games)
