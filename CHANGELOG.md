@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The kits count for claws, bites and fists** (both games, branch `claude/kits-natural-attacks`)
+
+- **Fixed**: an attack with no weapon went past the kits' to hit and damage too. Wild Fighting's -3 to hit and, when its check passes,
+  +3 damage, a Ravager's +1 to both, a Sentinel's and an Arena Champion's -1 without a shield, a Battle Dancer's dance, a Wilderness
+  Avenger's +1 to both and a Ghetto Fighter's -1 now count for claws, a bite and bare fists. The chance over the foe shows them all,
+  and the dice log names them. A druid's beast had its own already. Wild Fighting's extra attack still needs a weapon in hand.
+- **Fixed**: the dice log showed a weapon spec's damage on a bite that followed that weapon's blows.
+- **Dev**: `KITS_NATURAL` in DSCLOG, a part of `NIGHT_NATURAL` in DSCLOG2; Dark Sun Recompiled needs new entry lists for both.
+
 **The night counts for claws, bites and fists** (both games, branch `claude/night-natural-attacks`, reported by Daaki)
 
 - **Fixed**: an attack with no weapon went past the night's rules. A thri-kreen's claws and bite had no moonlight (-1) or starlight (-3)

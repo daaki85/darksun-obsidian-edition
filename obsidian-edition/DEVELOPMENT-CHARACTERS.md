@@ -880,8 +880,8 @@ member under the sky or on such a map. The low four bits stay each member's open
 - `NIGHT_NATURAL` (`CAH_SWING`'s, at the attack routine's first swing): the same `NIGHT_HIT`, magical darkness with it,
   for an attack with no weapon (`[BP+12h]` below 0: claws, bites, fists, most monsters' attacks). The routine sends those
   past the weapon branch the other sites sit in (SL 58865h, the sequel's 5CEB3h), so until 2026-12-27 they had none of
-  it. **Another change to an attack's to hit needs both places too.** The kits' to hit (`KIT_TO_HIT`, `KIT_EXTRA`)
-  still has the weapon branch alone.
+  it. **Another change to an attack's to hit needs both places too.** The kits have theirs in
+  [`KITS_NATURAL`](DEVELOPMENT-KITS.md#where-each-effect-goes).
 - `UNSEEN` (SL: site `LINE_SITE`, NS_IMAGE + 149, over the line test's `mov ax,0` at 898:013Ah, 0DEBAh; the
   sequel: `INT VEC_UNSEEN` F6h at 0B0Bh:013Ah, 103EAh, its site table being full): the game's own line test,
   when the line is clear, made "a wall" (AX -1) for a shot that can't see its target: the way back is the

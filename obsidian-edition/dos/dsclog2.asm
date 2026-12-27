@@ -17630,7 +17630,8 @@ RAVAGER_LEVELS equ $ - ravager_ac
 
 ; KIT_MELEE: AX what the kits of sheet ES:BX add to hit and to damage with item type SI unless it is a
 ; missile weapon's: a Ravager's 1; a Brute's 2 with a two-handed weapon; a Ghetto Fighter's 1 with a
-; dagger (kits.melee). Others kept.
+; dagger (kits.melee). SI NO_TYPE: an attack with no weapon, a Ravager's alone. Others kept.
+NO_TYPE     equ 0xFFFF
 kit_melee:
         push bx
         push cx
@@ -17649,7 +17650,10 @@ kit_melee:
         cmp byte [cs:si + kind_of_type], DAGGER_KIND + 1
         jne .brute
         inc cx
-.brute: call kit_is_b
+.brute: mov ax, cx
+        cmp si, NO_TYPE         ; (claws, a bite, fists: no type to ask)
+        je .out
+        call kit_is_b
         db KIT_BRUTE
         mov ax, 0
         jne .type
@@ -33324,8 +33328,17 @@ night_natural:
         push ax
         mov ax, [bp - 0x16]
         cmp ax, [bp - 0x0C]
-        pop ax
-        je night_hit                    ; (once a call: [BP+0Ah] holds for its swings)
+        jne .out                        ; (once a call: [BP+0Ah] holds for its swings)
+        call night_hit
+        mov ax, [bp + 0x0E]             ; KITS_NATURAL, as DSCLOG's: the kits' to hit and damage with no weapon; a
+        call shape_is                   ;   druid's beast has its own already (shapekits.blows)
+        jc .out
+        push word [bp + 0x14]           ; (the item's type, left over from another attack)
+        mov word [bp + 0x14], NO_TYPE
+        call kit_attacks
+        call kit_damage
+        pop word [bp + 0x14]
+.out:   pop ax
 .ret:   ret
 ; NIGHT_DARK: AX MOONLIGHT, or STARLIGHT with DN_STARLIGHT, when the attacker with sheet ES:BX, of a race
 ; without infravision (NO_INFRAVISION), is in the dark (DN_DARK) at combatant AX in no light (a target

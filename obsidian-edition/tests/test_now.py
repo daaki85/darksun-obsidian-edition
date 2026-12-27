@@ -170,7 +170,9 @@ class HitTests(unittest.TestCase):
         struct.pack_into("<h", log.guest.mem, CREATURES + 8, game.NO_ITEM)
         g = log.game
         for kid, wild, thac0 in ((kits.POISONER, None, 10), (kits.GHETTO, None, 11),
-                                 (kits.WILD_FURY, False, 13), (kits.WILD_FURY, True, 13)):
+                                 (kits.WILD_FURY, False, 13), (kits.WILD_FURY, True, 13),
+                                 (kits.RAVAGER, None, 9), (kits.SENTINEL, None, 11), (kits.CHAMPION, None, 11),
+                                 (kits.AVENGER, None, 9), (kits.BRUTE, None, 10)):
             g.kit_ids = lambda creature, kid=kid: [kid]
             g.wild = {} if wild is None else {0: wild}
             self.assertEqual([(h.name, h.thac0) for h in g.weapon_hits(0)], [("unarmed", thac0)], kits.name(kid))

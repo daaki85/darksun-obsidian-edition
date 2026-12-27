@@ -1959,6 +1959,57 @@ class SpecializeTests(unittest.TestCase):
         finally:
             self.mu.mem_write(hdr + 355, bytes(1))
 
+    def test_kits_with_no_weapon(self):
+        """KITS_NATURAL (NIGHT_NATURAL's): the kits' to hit ([BP+0Ah]) and damage ([BP-12h]) with an attack with no
+        weapon, whatever type is left in the frame (a dagger's here); a druid's beast none (it has its own); the
+        frame's type kept."""
+        from dsloader import kits
+        import test_dsclog_drawing as tdd
+        _, sym = tdd.build()
+        hdr = TSR * 16 + load_image().find(HDR_SIG)
+        mu = self.mu
+        cases = [((9, 0, 0), 1, 0, kits.MYRMIDON, {}, 0, 0), ((9, 0, 0), 1, 2, kits.SENTINEL, {}, -1, 0),
+                 ((9, 0, 0), 1, 3, kits.RAVAGER, {}, 1, 1), ((10, 0, 0), 1, 1, kits.CHAMPION, {}, -1, 0),
+                 ((10, 0, 0), 1, 3, kits.BRUTE, {}, 0, 0), ((6, 9, 0), 4, 1, kits.AVENGER, {}, 1, 1),
+                 ((9, 17, 0), 2, 1, kits.GHETTO, {}, -1, 0),
+                 ((1, 9, 0), 3, 1, kits.BATTLE_DANCER, {351 + 2: 1}, 1, 1),
+                 ((1, 9, 0), 3, 1, kits.BATTLE_DANCER, {351 + 2: 0xFF}, -1, -1),
+                 ((5, 9, 0), 7, 1, kits.WILD_FURY, {355: 0x04}, -3, 0),
+                 ((5, 9, 0), 7, 1, kits.WILD_FURY, {355: 0x44}, -3, 3), ((5, 9, 0), 7, 1, kits.WILD_FURY, {355: 0xBB}, 0, 0)]
+        cases.append(((10, 0, 0), 1, 1, "shield", {}, 1, 1))
+
+        def bare(weapon):
+            mu.mem_write(SS * 16 + BP + 0x0A, struct.pack("<H", 15))
+            mu.mem_write(SS * 16 + BP - 0x12, struct.pack("<H", 0))
+            mu.mem_write(SS * 16 + BP + 0x14, struct.pack("<H", weapon))
+            mu.mem_write(SS * 16 + 0x7FC, struct.pack("<H", 0xFFF0))
+            for name, value in dict(cs=TSR, ds=self.DS, ss=SS, esp=0x7FC, ebp=BP, eflags=2, ebx=0x2222, ecx=0x3333,
+                                    edx=0x4444, esi=0x5555, edi=0x6666, es=0x7777).items():
+                mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+            mu.emu_start(TSR * 16 + sym["kits_natural"], TSR * 16 + 0xFFF0)
+            self.assertEqual([mu.reg_read(getattr(r, "UC_X86_REG_" + x)) for x in ("SP", "BX", "CX", "DX", "SI", "DI", "ES")],
+                             [0x7FE, 0x2222, 0x3333, 0x4444, 0x5555, 0x6666, 0x7777])
+            self.assertEqual(struct.unpack("<H", mu.mem_read(SS * 16 + BP + 0x14, 2))[0], weapon)
+            return (15 - struct.unpack("<h", mu.mem_read(SS * 16 + BP + 0x0A, 2))[0],
+                    struct.unpack("<h", mu.mem_read(SS * 16 + BP - 0x12, 2))[0])
+        try:
+            for classes, race, kit, kid, header, hit, damage in cases:
+                for at, value in header.items():
+                    mu.mem_write(hdr + at, bytes((value,)))
+                with self.subTest(kit=kid, header=header):
+                    for weapon in (self.DAGGER, self.BOW, 0x7FFF):  # (a leftover)
+                        self.attack(2, self.AXE, classes=classes, levels=(3, 3 if classes[1] else 0, 0), race=race, kit=kit,
+                                    rules=game.RULE_KITS, me=2, shield=kid == "shield")
+                        self.assertEqual(bare(weapon), (hit, damage))
+                    mu.mem_write(TSR * 16 + sym["shape_live"], struct.pack("<H", 4))
+                    self.assertEqual(bare(self.DAGGER), (0, 0))
+                    mu.mem_write(TSR * 16 + sym["shape_live"], bytes(2))
+                for at in header:
+                    mu.mem_write(hdr + at, bytes(1))
+        finally:
+            mu.mem_write(TSR * 16 + sym["shape_live"], bytes(2))
+            mu.mem_write(hdr + 351, bytes(5))
+
     def test_multiclass_kits(self):
         """KIT_EXTRA and KIT_MELEE for the multiclass kits (kits on): a Battle Dancer's dance (the
         header's +351, party member 2's) to hit and damage, melee or missile; a Wilderness Avenger's

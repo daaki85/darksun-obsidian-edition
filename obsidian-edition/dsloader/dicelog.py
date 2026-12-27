@@ -4480,12 +4480,12 @@ class DiceLog:
         head = (f"{g.creature_name(attacker)} attacks {target}{how}{with_what}: d20 = {d20}{note}, "
                 f"{needs} ({chance}%), hits AC {thac0 - d20}, target AC {ac} -> {'HIT' if hit else 'miss'}"
                 + (" (Cloak of Displacement)" if e.displaced else ""))  # (why, for the panel: it leaves the working out)
-        # an attack with no weapon (claws, a bite, fists) goes past the helpers' skill and kits, a druid's beast's own
-        # numbers aside; its item type is a leftover (a thri-kreen's gythka's, at its bite)
-        bare = item == -1 and attacker not in self._shape.live
+        # an attack with no weapon (claws, a bite, fists) has no skill, and the kits' for no weapon (DSCLOG's
+        # KITS_NATURAL); its item type is a leftover (a thri-kreen's gythka's, at its bite)
+        bare = item == -1
         skill = specialize.NONE if bare else self.weapon_skill(attacker, item_type)
-        kit_name, kit_hit, _ = self._kit_attack(attacker, item_type, mode, target_combatant)
-        kit_parts = [(kit_name, kit_hit)] if kit_hit and not bare else []
+        kit_name, kit_hit, _ = self._kit_attack(attacker, None if bare else item_type, mode, target_combatant)
+        kit_parts = [(kit_name, kit_hit)] if kit_hit else []
         kit_parts += self._after_setup(attacker_combatant, target_combatant, e, item)
         if weapon and g.is_fine_bow(item):  # (the Spellarcher's Fine Bow: DSCLOG's FINE_HIT, with the kits')
             kit_parts.append(("fine", game.FINE_TO_HIT))
@@ -4864,9 +4864,10 @@ class DiceLog:
         g = self.game
         attacker, mode = e.parent_arg(0x0E), e.parent_arg(0x16)
         total = max(sum(faces) + bonus, 1)
-        skill = self.weapon_skill(attacker, e.parent_arg(0x14))
+        bare = e.parent_arg(0x12) == -1  # (no weapon: its type a leftover, as in the THAC0 line)
+        skill = specialize.NONE if bare else self.weapon_skill(attacker, e.parent_arg(0x14))
         extra = specialize.damage(skill)
-        kit_name, _, kit = self._kit_attack(attacker, e.parent_arg(0x14), mode, e.glob[0])
+        kit_name, _, kit = self._kit_attack(attacker, None if bare else e.parent_arg(0x14), mode, e.glob[0])
         # (a weak material's: game.MATERIAL_DAMAGE, for a real weapon with no plus)
         weapon = g.weapon(e.parent_arg(0x12), e.parent_arg(0x14)) if e.parent_arg(0x12) is not None else None
         material = MATERIAL_DAMAGE.get(weapon.material, 0) if weapon and weapon.sides and not weapon.plus \
