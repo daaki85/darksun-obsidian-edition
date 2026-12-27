@@ -90,7 +90,7 @@ class TableTests(unittest.TestCase):
                             "import_keeps_difficulty",
                             "heal_over_most", "lend_over_most", "lend_nothing",
                             "walk_goes_on", "follower_pace", "follower_next", "follower_after", "follower_squares", "follower_free", "follower_lift", "follower_test",
-                            "follower_mark", "follower_mark_others", "gather_marks", "far_search", "far_search_time", "no_way_ends",
+                            "follower_mark", "follower_mark_others", "gather_marks", "stray_line", "stray_line_mirrored", "far_search", "far_search_time", "no_way_ends",
                             "evil_radius_side", "word_stun_over", "word_stun_time", "shell_stands", "condition_weights", "bar_box_signed", "bar_most_signed", "bend_bars", "quiet_tunes",
                             "effects_click_low", "effects_click_high", "effects_click_spell", "effects_click_shell",
                             "greq_whole", "join_cut", "synth_one_record", "fight_track_step", "second_cd", "help_last_switch", "help_last_switch_back",

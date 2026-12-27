@@ -1899,6 +1899,11 @@ PATCHES: Tuple[Patch, ...] = (
     # widened it with "mov ah,0", so 255 was taken for a cell and drawn from outside the table: "cbw / nop"
     # (ElWardoLoco's finding; Shattered Lands' keeps the word: 6CB90h)
     Patch("split_no_room", 0x753A7, bytes.fromhex("b400"), bytes.fromhex("9890")),
+    # A picture ending just above what is drawn left a line across the ground, a dot high, of whatever memory held after
+    # it: the two routines that draw the planar pictures (whole and mirrored) left out only what ends higher still ("jl",
+    # now "jle"). Shattered Lands draws its pictures a row at a time and has no such line
+    Patch("stray_line", 0x1941D, bytes.fromhex("0f8cc706"), bytes.fromhex("0f8ec706")),
+    Patch("stray_line_mirrored", 0x1A2E8, bytes.fromhex("0f8c5105"), bytes.fromhex("0f8e5105")),
     # A character the player made in Shattered Lands and brought over (by the game's import or by ours) turned the
     # game's difficulty to Hideous without a word: the routine that seats a member (58F0Ah) sets it to 3 for a
     # character number past 7FEBh, the first twenty that game gives. The jump over the store is always taken: the player's own setting stays
