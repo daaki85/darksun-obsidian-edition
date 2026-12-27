@@ -81,6 +81,7 @@ def _codes(data: bytes, bits: int) -> Iterator[int]:
         while n >= bits:
             n -= bits
             yield (acc >> n) & ((1 << bits) - 1)
+        acc &= (1 << n) - 1  # (what is read is dropped, or the number grows with the picture and slows each step)
 
 
 def decode_plnr(chunk: bytes, index: int = 0) -> List[List[int]]:

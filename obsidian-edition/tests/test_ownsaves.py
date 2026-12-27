@@ -5,6 +5,7 @@ RecompLauncher starts it: the game's folder is never changed. Run from the obsid
 import hashlib
 import json
 import os
+import random
 import shutil
 import sys
 import tempfile
@@ -371,6 +372,99 @@ class OwnSaves(unittest.TestCase):
             order = quicksave.read_order(str(self.own()))
             self.assertEqual(quicksave.newest_slot(str(self.game), order=order), 2)
             self.assertEqual(quicksave.next_slot(str(self.game), quicksave.QUICK_SLOTS, order=order), 3)
+
+    def evenings(self, sequel):
+        """A new game folder, Wake of the Ravager's if SEQUEL: (a quick save made in a folder, that one with DOSBox or its saves'
+        own with RecompLauncher; RecompLauncher's start; a folder's saves by name, from the oldest; the saves' own)."""
+        self.sequel, self.game = sequel, Path(tempfile.mkdtemp(dir=self.root))
+        saves, names = Path(tempfile.mkdtemp(dir=self.root)), {}
+        own = saves / self.own().name
+
+        def play(folder, slots, name, when):
+            order = quicksave.read_order(str(folder))
+            slot = quicksave.next_slot(str(folder), slots, sequel, False, order)
+            path, data = folder / quicksave.slot_file(slot), save(name)
+            path.write_bytes(data)
+            os.utime(path, (when, when))
+            names[hashlib.sha256(data).hexdigest()] = name
+            maker = quicksave.QuickSave(wotr=sequel)
+            maker._game_dir, maker.overlay = str(folder), False
+            maker._note(slot)
+            return slot
+
+        def start():
+            with mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: str(saves)}):
+                ownsaves.bring(str(self.game))
+            for path in own.glob("SAVQ*.SAV") if sequel else ():  # (the sequel's sheets made wider: ravager.widen_files)
+                was = path.read_bytes()
+                chunks, when = gff.read_gff(was), os.stat(path).st_mtime
+                if ("WIDE", 1) not in chunks:
+                    wide = build_gff({**chunks, ("WIDE", 1): b"wider"})
+                    names[hashlib.sha256(wide).hexdigest()] = names[hashlib.sha256(was).hexdigest()]
+                    ownsaves.rewritten(str(path), was, wide)
+                    quicksave.rewritten(str(own), path.name, was, wide)
+                    path.write_bytes(wide)
+                    os.utime(path, (when, when))
+
+        def aged(folder):
+            saves = quicksave._all_saved(str(folder), quicksave.QUICK_SLOTS + quicksave.AUTO_SLOTS, sequel, False)
+            return [names[one.stamp[1]] for one in quicksave._by_age(saves, quicksave.read_order(str(folder)))]
+        os.environ.pop(ownsaves.SAVES_ENV, None)  # (each folder is asked for by itself; setUp puts it back)
+        return play, start, aged, own
+
+    def test_a_save_made_in_dosbox_with_the_clock_put_back_is_the_newest(self):
+        """F9 offered an older save, and F5 went over the newest (#1858)."""
+        for sequel in (False, True):
+            for slots in (quicksave.QUICK_SLOTS, quicksave.AUTO_SLOTS):
+                for again in (1, 3, 5):  # (all five made anew: only that they were copied before says that they are newer)
+                    with self.subTest(sequel=sequel, slots=slots, again=again):
+                        play, start, aged, own = self.evenings(sequel)
+                        for n in range(5):
+                            play(self.game, slots, f"Quick {n}", 1001 + n)
+                        start()
+                        for n in range(again):
+                            play(self.game, slots, f"Anew {n}", 990 + n)
+                        for _ in range(2):  # (a second start changes nothing)
+                            start()
+                            self.assertEqual(aged(own), aged(self.game))
+                            order = quicksave.read_order(str(own))
+                            self.assertEqual(quicksave.newest_slot(str(own), sequel, False, order), slots[again - 1])
+                            self.assertEqual(quicksave.next_slot(str(own), slots, sequel, False, order), slots[again % 5])
+
+    def test_saves_copied_before_the_game_folder_had_an_order(self):
+        """Made by an earlier Loader, with no note: the first save of a newer one counted as older than all of them."""
+        play, start, aged, own = self.evenings(False)
+        for n in range(5):
+            play(self.game, quicksave.QUICK_SLOTS, f"Quick {n}", 1001 + n)
+        (self.game / quicksave.ORDER).unlink()
+        start()
+        self.assertEqual(quicksave.read_order(str(own)), [])
+        play(self.game, quicksave.QUICK_SLOTS, "Anew", 1010)
+        start()
+        self.assertEqual(aged(own), ["Quick 1", "Quick 2", "Quick 3", "Quick 4", "Anew"])
+
+    def test_evenings_in_both_with_any_clock(self):
+        """With a clock that is right the order is the true one; with any clock, the saves from each folder keep theirs."""
+        chance = random.Random(1858)
+        for turn in range(40):
+            right = turn % 2 == 0
+            play, start, aged, own = self.evenings(turn % 4 < 2)
+            when, made, theirs = 1000, [], {}
+            for n in range(chance.randint(4, 18)):
+                when = when + 10 if right else chance.randint(1000, 1100)
+                folder = own if own.exists() and chance.random() < .4 else self.game
+                name = f"{'Own' if folder == own else 'Game'} {n}"
+                play(folder, chance.choice([quicksave.QUICK_SLOTS, quicksave.AUTO_SLOTS]), name, when)
+                made.append(name)
+                if chance.random() < .5:
+                    start()
+                    now = aged(own)
+                    with self.subTest(turn=turn, n=n):
+                        for kind in ("Own", "Game"):
+                            mine = [name for name in now if name.startswith(kind)]
+                            self.assertEqual(mine, [name for name in made if name in mine])
+                        if right:
+                            self.assertEqual(now, [name for name in made if name in now])
 
     def test_a_save_that_comes_back_spelt_in_another_way_is_the_same_one(self):
         """On Linux a sync can bring SAVE01.SAV back as save01.sav, or its folder as Cloud_Saves: the older copy stayed (#1818)."""

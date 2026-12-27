@@ -234,23 +234,34 @@ def over(game, donor, number, chunk, grounds):
                           for x in range(16)] for y in range(16)])
 
 
+@lru_cache(maxsize=4)
+def _choices(game, palette):
+    """The colours of a map's PALETTE that a tile can have, and those of them that stay still."""
+    skip = ravshine.CYCLED if game == "wotr" else ravshine.SL_CYCLED
+    ripples = () if game == "wotr" else sum(ravshine.SL_RIPPLES, ())
+    choices = [(i, rgb) for i, rgb in enumerate(art.palette_colours(palette)) if i and (i not in skip or i in ripples)]
+    return choices, [c for c in choices if c[0] not in ripples]
+
+
+@lru_cache(maxsize=4096)  # (a tileset's drawings share their colours, and each search looks at every one of the map's)
+def _on_the_map(colour, game, palette):
+    """The number a drawing's COLOUR has on the map."""
+    def nearest(rgb, among):
+        return min(among, key=lambda c: sum((a-b)**2 for a, b in zip(rgb, c[1])))
+
+    choices, still = _choices(game, palette)
+    # A ripple's colour gives way to the still one nearest to it, which keeps the map's own hue: the one nearest to
+    # the drawing puts grey-green specks in Merchants' Isle's mauve market.
+    return nearest(nearest(colour, choices)[1], still)[0]
+
+
 @lru_cache(maxsize=512)
 def tile(game, donor, number, palette, alternate=False):
     drawn = bank(game, donor, number)
     if not 1 <= number <= len(drawn["tiles"]) or not drawn["tiles"][number-1]:
         raise ValueError("Unknown Isles tile")
     indices = bytes.fromhex(drawn["alternates"][str(number)] if alternate else drawn["tiles"][number-1])
-    skip = ravshine.CYCLED if game == "wotr" else ravshine.SL_CYCLED
-    ripples = () if game == "wotr" else sum(ravshine.SL_RIPPLES, ())
-    choices = [(i, rgb) for i, rgb in enumerate(art.palette_colours(palette)) if i and (i not in skip or i in ripples)]
-    still = [c for c in choices if c[0] not in ripples]
-
-    def nearest(rgb, among):
-        return min(among, key=lambda c: sum((a-b)**2 for a, b in zip(rgb, c[1])))
-
-    # A ripple's colour gives way to the still one nearest to it, which keeps the map's own hue: the one nearest to
-    # the drawing puts grey-green specks in Merchants' Isle's mauve market.
-    mapping = {i: nearest(nearest(drawn["colours"][i], choices)[1], still)[0] for i in set(indices)}
+    mapping = {i: _on_the_map(tuple(drawn["colours"][i]), game, palette) for i in set(indices)}
     return icons.encode([[mapping[p] for p in indices[j:j+16]] for j in range(0, 256, 16)])
 
 
