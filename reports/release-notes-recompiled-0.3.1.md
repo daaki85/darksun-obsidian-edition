@@ -1,79 +1,81 @@
-Dark Sun Recompiled runs *Dark Sun: Shattered Lands* and *Wake of the Ravager* on Windows and Linux without DOSBox. From 0.3.1 alpha, both games warn you if they find damage in a new save before it takes the older one's place.
+Dark Sun Recompiled 0.3.1 alpha checks new saves before they replace older ones. Both **Dark Sun: Shattered Lands** and **Wake of the Ravager** get this check. It works with or without Obsidian Edition.
 
-**This is an alpha.** Keep your DOSBox install and back up your saves.
+**This is an alpha for Windows and Linux.** Keep your DOSBox install and back up your saves.
 
 ## Your saved games and your things
 
-- **Both games, with or without the mod.** After a save failed, the next one could look good and never load. The program now checks that it can read the list of what's in the save. If it can't, choose **Keep older** and save once more. If it happens again, restart the game and load your last good save. **Save anyway** replaces the older save with the damaged one.
-- **Both games on Linux.** If two slots were linked to the same save, writing to one could cost you the other. They now get separate copies. A link to a drive that's off no longer keeps you from using the other slots.
-- **Both games with the mod.** This download includes Obsidian Edition 3.0.1. Chests and bags left on the ground keep what you put in them when the area fills up. Swap something for an item on the ground and yours lands where that one lay. If a gift won't fit in your pack, another party member takes it. If nobody has room, the game tells you it fell.
+**Both games**
+
+- After a failed save, the next one could look good and never load. Recompiled now warns you if it can't read the list of what's inside. Choose **Keep older** and try saving again. If it happens again, restart and load your last good save. **Save anyway** replaces the older save with the damaged one.
+- **On Linux**, saving in one slot could erase another if they shared a file. Each now gets its own copy. A disconnected drive no longer blocks the other slots.
+- **With Obsidian Edition 3.0.1**, chests and bags on the ground keep their contents. The chest problem in 3.0.0 affected both games. When you swap items, yours lands where the other lay.
+- **With the mod**, another member takes a gift if your pack is full. If nobody has room, the game tells you the gift fell to the ground.
 
 ## Where you couldn't go on
 
-- **Both games, in the wide view.** A few ways out lay just beyond the first row or column you could see. Click the last visible squares to go through. The menu button also moves aside for doorways, as in the Upper Mines in Wake of the Ravager.
-- **Shattered Lands, with the mod.** Saying No to planting the seed at the Sand Oasis no longer stops the game. Starting with a smaller party after RESTART no longer freezes the game.
-- **Wake of the Ravager, with the mod.** The mine car ride to the Hourglass no longer leaves the game stuck. Opening SAVE or LOAD after adding somebody from farther down the ADD list could also stop the game. That's fixed too.
-
-<!-- Pending. Add a line here if the Wake of the Ravager fight turn that stops taking orders is fixed. -->
+- **Both games, in the wide view.** Click the last visible squares to use exits just beyond the map's edge. The menu button moves aside for doorways, including one in Wake's Upper Mines.
+- **Both games, with the mod.** Right-clicking as you move in combat no longer stops you mid-step. Pressing **S** while a merchant talks can't freeze the game. It offers a sale only with the shop in front.
+- **Shattered Lands, with the mod.** You can finish talking at the Sand Oasis and Hot Springs. You can restart with a smaller party without freezing the game.
+- **Wake of the Ravager, with the mod.** The ore car ride in the Lower Mines no longer stops the game. SAVE and LOAD work after you choose someone far down the ADD list. You can raise dead companions who arrived from Shattered Lands as Animated.
 
 ## What's new in both games
 
-- **From this version on, the start screen tells you when a newer release is out.** A button takes you to its page. The program asks GitHub for the version number. It doesn't download the update. **Stop telling me** turns the notice off.
-- **F12** shows the frames a second in the corner. The first number counts the pictures the window draws. The second counts new pictures from the game. Press F12 again to hide them. On a controller, hold RT and press the left stick.
-- **On a ROG Ally**, a tip tells you when to switch the controls from Desktop to Gamepad.
+- **The start screen** tells you when a newer release is out. It asks GitHub for the version number and links to the download page. It doesn't download the update. **Stop telling me** turns the notice off. A faulty version number no longer blocks the Loader's own check.
+- **F12** shows frames per second. The first number counts pictures the window draws. The second counts new pictures from the game. Press F12 again to hide them. On a controller, hold RT and press the left stick.
+- **On a ROG Ally**, a tip tells you when to switch from Desktop to Gamepad.
 
-<!-- Pending. Add a line here if the view changes to move only for what you can't see. -->
+## The wide view in both games
 
-**With Obsidian Edition, in both games**
+- Click distant clear ground and the party walks there. The look and attack pointers show who's within reach, even at the far edge. The red ring stays if a wall blocks you. It stays beyond 20 squares too.
+- The pointer keeps its shape as the map scrolls to whoever you clicked. Scrolling stops at the map's edge and reverses at once.
+- After you take an exit, the pointer won't scroll the party out of sight. The old view stays until the next area fills the window.
+- The pointer returns when you level up. Spell, power and class windows no longer fill the screen. If you become a preserver, the spell list stays whole after your first choice.
+- When all the words fit, there's no MORE arrow. A blow's red burst stays bright. Arrows passing over a figure at rest stay sharp.
 
-- **Hold Alt outside a fight and click a name** to reach something behind a person. The names and gold rings now reach across the wide view. On a controller, hold LT and press A. The Keys page lists the buttons while the controller is connected.
-- **In a fight**, the chance to hit, spell names and “Miss” stay with the figures as the map moves. They make room for one another and the combat log.
+## Both games without the mod
 
-A thief who is already hidden stays hidden when they wait in a fight. There's one try to hide each round.
+New characters get the right armor class. In Wake of the Ravager, you could see -4057 instead of 8. Recompiled rebuilds each game once for this fix.
 
-The rest of the mod's changes are in [Obsidian Edition 3.0.1's notes](https://github.com/daaki85/darksun-obsidian-edition/releases/tag/v3.0.1).
+## Both games with Obsidian Edition
 
-## Main fixes
+- Outside a fight, **hold Alt and click a name**. You can reach items behind people. Names and gold rings span the wide view. On a controller, hold LT and press A. The Keys page lists the buttons.
+- The Journal, calendar, world map and Keys page use the game's pointer. The menu stays until the page opens.
+- The party walks at its old pace again. A step or blow could take a second to begin.
+- **R** marks the squares you can reach in a fight. You can attack a foe behind the open combat log. Spell names and chances to hit follow the figures as the map moves.
+- The combat log credits the killing blow to whoever struck it. Loading a save clears the last fight's lines. You can see a Lifebinder's extra healing roll.
+- Hidden thieves and rangers stay hidden while waiting. They get one try to hide each round.
+- The wide creation screen keeps the spells and powers you picked. Choices you dropped with EXIT stay canceled. Right-clicking another portrait no longer mixes two characters' numbers on one sheet.
 
-**In the wide view, both games**
+See [Obsidian Edition 3.0.1's notes](https://github.com/daaki85/darksun-obsidian-edition/releases/tag/v3.0.1) for the other changes in both games.
 
-- Click a distant spot on clear ground and the party heads for it. A wall at the edge of the original picture could make the game say there was no path.
-- Scrolling stops at the map's edge. After you click a way out, the pointer at the edge no longer scrolls the party out of sight in the next area.
-- The mouse pointer is back when you level up. The windows for spells, powers and changing class no longer fill the screen.
-- A blow's red burst stays bright. Arrows passing over a figure at rest stay sharp.
+## Music and pictures
 
-**With the mod, both games**
+- **Shattered Lands, with the mod.** Music plays on under the Journal, calendar, Keys page and world map.
+- **Wake of the Ravager.** Films that sometimes went black now play in full. The whole wide picture fades as you rest. With the mod, shadows no longer turn green when you enter an area.
 
-- The party walks at its old pace again. A first step or a blow could take up to a second to begin.
-- In a fight, **R** once again marks the squares you can reach. You can point at and attack a foe behind the open combat log.
-- On the wide creation screen, the spells and powers you picked carry over to the new character. Choices you gave up with EXIT stay cancelled.
+## Getting started with either game
 
-**Shattered Lands**
-
-- With the mod, the music plays on under the Journal, calendar, Keys page and world map.
-
-**Wake of the Ravager**
-
-- The ending film could play with a black picture. You can see it again.
-- The whole wide picture fades as you rest. With the mod, shadows no longer turn green as you enter an area.
-
-## Getting started
-
-1. Install your GOG copies. You need both games for Obsidian Edition. Without the mod, the game you want to play is enough.
+1. Install your GOG copies. You need both games for Obsidian Edition. Without the mod, install just the game you want.
 2. Download 0.3.1 alpha for Windows or Linux below. Unzip it into a new, empty folder beside the old one.
-3. Start Dark Sun Recompiled. **Updating the mod?** On the first start, press an **OBSIDIAN EDITION** button and choose **New version**. This copies your old settings, named saves, Journal and own maps. If it doesn't ask, follow the [upgrade checklist](https://github.com/daaki85/darksun-obsidian-edition/blob/v3.0.1/obsidian-edition/README.md#updating) before you play. Your game saves stay where they are.
-4. To play without the mod, pick the plain game instead. If the program can't find a game, click its button and show it the game's folder.
+3. Start Dark Sun Recompiled. **Updating the mod?** Press an **OBSIDIAN EDITION** button and choose **New version** on first start. This copies your settings, named saves, Journal and own maps. If it doesn't ask, follow the [upgrade checklist](https://github.com/daaki85/darksun-obsidian-edition/blob/v3.0.1/obsidian-edition/README.md#updating) before you play. Your game saves stay where they are.
+4. To play without the mod, pick the plain game. If Recompiled can't find it, click its button and show it the game's folder.
 5. The first time you start each game, click **Build it**. Your computer builds the game from your own copy.
 
-<!-- Pending. Add a line to the first start instructions if the faster build is confirmed for release. -->
-
-[The guide to playing](https://github.com/daaki85/darksun-recompiled/blob/v0.3.1-alpha/docs/PLAYING.md) covers the wide view, controllers, music and switching between Recompiled and DOSBox. The [changelog](https://github.com/daaki85/darksun-recompiled/blob/v0.3.1-alpha/CHANGELOG.md) has the full list of changes.
+[The guide to playing](https://github.com/daaki85/darksun-recompiled/blob/v0.3.1-alpha/docs/PLAYING.md) covers the wide view, controllers, music and switching to DOSBox. The [changelog](https://github.com/daaki85/darksun-recompiled/blob/v0.3.1-alpha/CHANGELOG.md) lists all the changes.
 
 ## Known issues
 
-- **Both games.** If the game stops because the first build left something out, the next start offers to build it again.
-- **Wake of the Ravager.** At the two widest zoom steps, figures at rest near the edge of the picture can move a little late.
+- **Both games.** If an incomplete build stops play, the next start offers to build the game again.
+- **Wake of the Ravager.** At the two widest zoom steps, watch the edges. Figures at rest there can move a little late.
 
-## Reporting a problem
+## Reporting a problem in either game
 
 [Open an issue](https://github.com/daaki85/darksun-recompiled/issues) with the game, what you were doing and the log. If the build failed, include the build log too. With the mod, the Loader's freeze report helps most.
+
+<!-- Pending | Both games
+The view stays still while the game moves within it.
+-->
+
+<!-- Pending | Both games
+A faster first build. Awaiting final details.
+-->
