@@ -883,10 +883,6 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-night-natural-attacks.md) | The night's penalty on claws, bites and fists, in both games |
 | [2026-12-27](2026-12-27-level-up-windows.md) | A level up's windows on Recompiled's wide view: the pointer and the size, both games |
 | [2026-12-27](2026-12-27-celgor-own-sheet.md) | Celgor and the Tari on character sheets of their own: from saves, and a new game with the show won |
-||||||| merged common ancestors
->>=======
-| [2026-12-27](2026-12-27-level-up-windows.md) | A level up's windows on Recompiled's wide view: the pointer and the size, both games |
->>>>>>> a8e68bff5abb95f07f2236bc8aefdb0bd3ef97c2
 
 ## files/
 
