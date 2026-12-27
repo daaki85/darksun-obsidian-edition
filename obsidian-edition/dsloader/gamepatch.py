@@ -586,6 +586,14 @@ BAR_LENGTH_SIGNED = bytes.fromhex("8b4e10"      # mov cx,[bp+10h]
                                   "33d2" "f7760e"       # xor dx,dx / div word [bp+0Eh]
                                   "8bc8") + b"\x90" * 6  # mov cx,ax
 
+# The games' copy of a file onto another (the sequel's 3A640h, SL's 35E2Ah: a save made of DARKRUN.GFF, and DARKRUN.GFF
+# of a save) opened, and so emptied, the target even when the source hadn't opened. The source's handle in SI, a -1 goes
+# past the target's opening, DI still -1; the way out takes SP from BP, over what the skipped call leaves on the stack
+COPY_OPENS = bytes.fromhex("83c406" "8bf0" "b8023050" "16" "8d86d6fe" "50")
+COPY_OPENS_SOURCE_FIRST = bytes.fromhex("8bf0" "40" "7414" "90" "680230" "16" "8d86d6fe" "50")
+COPY_OUT = bytes.fromhex("5f5e8be55dcb" "5f5e8be55dcb")  # (the second never reached)
+COPY_OUT_FROM_BP = bytes.fromhex("8da6d2fe" "5f5e8be55dcb" "9090")
+
 EXTRA_HP_READS = (0x7878E, 0x787A4, 0x787BF, 0x787CF)  # (extra_hp_record's: Extra Hit Points' renewal)
 
 PATCHES = (
@@ -1890,6 +1898,11 @@ PATCHES = (
     Patch("price_afford", 0x8310C, bytes.fromhex("66260fbf4706"), _interrupt(VEC_PRICE_EAX, 6)),
     # The hit point bar of a creature below 0 hit points was drawn full (ElWardoLoco's finding, Preserver Engine)
     Patch("bar_below_nothing", 0x725EC, BAR_LENGTH, BAR_LENGTH_SIGNED),
+    # The sequel's "area_pairs": SAVE 25 is the count of the effects, and the count of who stands in which laid area beside
+    # it (DS:1E26h; the pairs are SAVE 24) was left out
+    Patch("area_pairs", 0x3EA80, bytes.fromhex("02000000"), bytes.fromhex("04000000")),
+    Patch("copy_source_first", 0x35EA7, COPY_OPENS, COPY_OPENS_SOURCE_FIRST),
+    Patch("copy_way_out", 0x35F8F, COPY_OUT, COPY_OUT_FROM_BP),
     # A stack bought: its price times its count, worked out in a word ("mov ax,cx / imul bx / movzx eax,ax",
     # 838ACh for the test against the party's money, 838C1h for the charge, and "imul dx" at 83C0Fh for the
     # price under it, sprintf's "%d$"): a total past 65,535 was charged what was left of it, and one past

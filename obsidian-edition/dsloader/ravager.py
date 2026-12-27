@@ -1717,6 +1717,13 @@ PATCHES: Tuple[Patch, ...] = (
     # A save's GREQ chunk is ten bytes at DS:444Fh, and nine were written: the last says which picture a lost fight ends with
     # (REQUEST 19 and 35)
     Patch("greq_whole", 0x7D8C9, bytes.fromhex("666a09"), bytes.fromhex("666a0a")),
+    # Who stands in which laid area (a web, a cloud) is SAVE 25, but how many such pairs there are (DS:2102h) was in no
+    # chunk: after a load a creature in one was in none, so walking out of it, or its end, left the area's effect on. The
+    # word beside it, the count of the effects, is SAVE 26: four bytes of it now for two. A chunk is read whole, so a save
+    # of either kind loads in either game, the mod's or the plain one
+    Patch("area_pairs", 0x445E4, bytes.fromhex("02000000"), bytes.fromhex("04000000")),
+    Patch("copy_source_first", 0x3A6BD, gamepatch.COPY_OPENS, gamepatch.COPY_OPENS_SOURCE_FIRST),
+    Patch("copy_way_out", 0x3A7A5, gamepatch.COPY_OUT, gamepatch.COPY_OUT_FROM_BP),
     # Two texts joined that don't fit ended at the wrong byte (26410h: the end counted from the buffer's start, by the
     # length still free): the end of what strncat's kin wrote, in DX:AX
     Patch("join_cut", 0x26410, bytes.fromhex("c45e0626c640ff00"), bytes.fromhex("8ec28bd826c60000")),

@@ -484,6 +484,48 @@ class WardsFaultsTests(unittest.TestCase):
             self.assertGreater(self.bar(folder, patches, start, -3, 50, False), 82)
             self.assertEqual(self.bar(folder, patches, start, -3, 50, True), 0)
 
+    def test_a_copy_empties_nothing_it_has_no_source_for(self):
+        """The file copy, its calls answered here: the opens asked for, its answer, and SI, DI and SP as they were."""
+        for folder, patches, start, less in ((WOTR, ravager.PATCHES, 0x3A640, 0), (SL, gamepatch.PATCHES, 0x35E2A, 10)):
+            if not folder:
+                continue
+            for patched in (False, True):
+                for source in (5, 0xFFFF):
+                    with self.subTest(start=hex(start), patched=patched, source=source):
+                        code = self.code(folder, patches, start, start + 0x171, patched)
+                        opens, left = [], [300]
+                        near = lambda uc, n: struct.unpack("<%dH" % n, uc.mem_read(SS * 16 + uc.reg_read(r.UC_X86_REG_SP), 2 * n))
+
+                        def step(uc, at, size, _):
+                            offset = at - TSR * 16
+                            if offset >= len(code) or code[offset] != 0x9A or size != 5:
+                                return
+                            routine = struct.unpack_from("<H", code, offset + 1)[0] - less  # (SL's routines 10 bytes on)
+                            ax = dx = 0
+                            if routine == 0x86:  # open: the path, the mode
+                                opens.append(near(uc, 3)[2])
+                                ax = source if opens[-1] == 1 else 6
+                            elif routine == 0x127:  # the length
+                                ax = left[0]
+                            elif routine in (0x1AF, 0x22C):  # read, write: the count
+                                ax = near(uc, 5)[3]
+                            uc.reg_write(r.UC_X86_REG_AX, ax)
+                            uc.reg_write(r.UC_X86_REG_DX, dx)
+                            uc.reg_write(r.UC_X86_REG_IP, offset + 5)
+                        mu = Uc(UC_ARCH_X86, UC_MODE_16)
+                        mu.mem_map(0, 0x100000)
+                        mu.mem_write(TSR * 16, code)
+                        mu.mem_write(TSR * 16 + 0x800, b"\xf4")
+                        mu.mem_write(SS * 16 + 0x7C0, struct.pack("<10H", 0x800, TSR, 0, 0, 0, 0, 0, 0, 0, 0))
+                        for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x7C0, ebp=0x1234, esi=0x111, edi=0x222).items():
+                            mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+                        mu.hook_add(UC_HOOK_CODE, step)
+                        mu.emu_start(TSR * 16, TSR * 16 + 0x800, count=2000)
+                        self.assertEqual(opens, [1] if patched and source == 0xFFFF else [1, 0x3002])
+                        self.assertEqual(mu.reg_read(r.UC_X86_REG_AX), 0 if source == 0xFFFF else 1)
+                        self.assertEqual([mu.reg_read(x) for x in (r.UC_X86_REG_SI, r.UC_X86_REG_DI, r.UC_X86_REG_BP, r.UC_X86_REG_SP)],
+                                         [0x111, 0x222, 0x1234, 0x7C4])
+
     def test_a_click_ends_a_power_and_the_shell(self):
         """The Effects screen's click from the entry found (CX) on: a power (EBh to 10Ch) ends as before, Anti-Magic Shell
         (68) too; any other spell stays, a new one whose low byte is 68's (144h) among them."""
