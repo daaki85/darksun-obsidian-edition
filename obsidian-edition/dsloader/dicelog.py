@@ -879,6 +879,7 @@ class DiceLog:
         self._charged_before: set = set()
         self._sun_burn = False  # a Sunstroke heat line just given (the same)
         self._spell_name = ""
+        self._rest_cures: Dict[int, List[str]] = {}  # (by combatant: the cures cast on it at rest, not yet told)
         self._spell_id: Optional[int] = None
         self._fixed_time: Optional[Tuple[int, int]] = None  # (a cast's duration with no dice, said: its spell and level)
         self._cast: Tuple[Optional[int], Optional[int]] = (None, None)  # (the last spell cast: its caster, the spell)
@@ -2994,6 +2995,8 @@ class DiceLog:
         snapshot, self._snapshot = getattr(self, "_snapshot", None), None
         spell_on = now <= self._spell_until or self._spell_in_snapshot
         self._spell_in_snapshot = False
+        if not spell_on:
+            self._rest_cures.clear()  # (a cure at rest on someone already whole)
         # (a creature destroyed outright whose fall isn't seen in DESTROYED_WAIT, removed or the
         # game loaded first, is forgotten: its record, reused by a later fight's monster, would
         # have that one's wound read "destroyed by Turn Undead")
@@ -3131,7 +3134,8 @@ class DiceLog:
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
                 out.append(f"  {who} regenerates 1 HP (CON {con}), {left}")
             elif spell_on and hp > before and not changed:
-                out.append(f"  {who} regains {hp - before} HP from {self._spell_name}, {left}")
+                cures = " and ".join(self._rest_cures.pop(combatant, None) or [self._spell_name])
+                out.append(f"  {who} regains {hp - before} HP from {cures}, {left}")
             elif hp < before:
                 out.append(f"  {who} {left} (-{before - hp}{resisted})")
             else:
@@ -3362,6 +3366,7 @@ class DiceLog:
             self._spell_name = self.game.spell_name(spell)
             self._spell_id = spell
             self._spell_until = now + SPELL_WINDOW
+            self._rest_cures.clear()
 
     def area(self) -> Optional[int]:
         """The map the party is on, or None while it can't be read."""
@@ -3723,6 +3728,13 @@ class DiceLog:
             self._names[combatant] = name
         return self._names.get(combatant, name)
 
+    @staticmethod
+    def _no_giver(eff: game.Effect, spell: int) -> game.Effect:
+        """EFF as its line has it. The scripts' own effects (a trap's, a book's) come with no SPELL (-1) and the
+        number 0 as their caster, which is the first member's: nobody gave them, so they are the owner's own
+        (Matthias's tome feebleminded Morg and the log had "JohnBoy gives Feebleminded to Morg", 2026-12-27)."""
+        return eff._replace(caster=eff.owner) if spell == -1 and eff.caster == 0 else eff
+
     def effect_changes(self, now: float = 0.0) -> List[str]:
         """Report starts, ends and replacements, including same-record refreshes of timed effects."""
         current = Counter(self.game.effect_records())
@@ -3747,13 +3759,13 @@ class DiceLog:
             theirs = lambda record: record[0].owner < game.PARTY_SIZE
             self._effects = Counter({r: n for r, n in self._effects.items() if theirs(r)})
             self._effect_deadlines = {r: d for r, d in self._effect_deadlines.items() if theirs(r)}
-        started = [eff for eff, _, _ in (current - self._effects).elements()]
+        started = [self._no_giver(eff, spell) for eff, spell, _ in (current - self._effects).elements()]
         ended = [eff for eff, _, _ in (self._effects - current).elements()]
         refreshed = []
         for record, previous in self._effect_deadlines.items():
             # The event can briefly disappear while the effect is still active.
             if record in current and deadlines.setdefault(record, previous) != previous:
-                refreshed.append(record[0])
+                refreshed.append(self._no_giver(*record[:2]))
         if refreshed and Counter(self.game.effect_records()) != current:
             # A different caster or spell may have replaced the record during the queue read.
             return []
@@ -4403,15 +4415,21 @@ class DiceLog:
 
     def _rest(self, e: Entry, now: float) -> List[str]:
         """What DSCLOG's rest did (KIND_REST): a priest's or psionicist's cast before it, a member's
-        natural healing in it. A cast names the healing that follows it: the sequel's Cell Adjustment
-        brings no cast line of the game's own, so its healing was put down to the cure before it."""
+        natural healing in it. A cast names the healing that follows it, on whom it was cast (_rest_cures: the
+        hit points are read once several are cast, and the last one's name went on everybody's healing,
+        2026-12-27); the sequel's Cell Adjustment brings no cast line of the game's own."""
         args = [e.arg(at) for at in (6, 8, 0x0A, 0x0C, 0x0E, 0x10)]
         if None in args[:5]:
             return []
         if e.raw == REST_CAST:
             caster, target, spell, level, left = args[:5]
+            cures = dict(self._rest_cures)  # (the others cast at this rest: _spell_cast forgets them)
             self._spell_cast(spell, now)
             name = self.game.spell_name(spell)
+            cures.setdefault(target, [])
+            if name not in cures[target]:
+                cures[target].append(name)
+            self._rest_cures = cures
             if level:
                 what = f"{game.ordinal(level)}-level slots: {left} left"
             else:

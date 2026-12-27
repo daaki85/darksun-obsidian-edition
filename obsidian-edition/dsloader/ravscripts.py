@@ -380,7 +380,24 @@ SCRIPT_DETOURS += (scriptfixes.Repair(38, 0x5A4, _PAY_WAS, _PAY_NOW[0], "thief_r
 #   TEXT_FIXES). A mended string a different length is the whole command again from after the script's end
 #   (scriptfixes.text_repairs), a shorter one padded with spaces.
 TEXT_FIXES = (
+    (50, 0x17F1, "Its a long", "It's a long"),
+    (51, 0x8BC, "Its too bad", "It's too bad"),
+    (75, 0xBF3, "I makin' the stew", "I'm makin' the stew"),
+    (75, 0xE20, "any of my desert", "any of my dessert"),
+    (77, 0xC00, "need ore, so  ", "need more, so "),
+    (79, 0x190, "You turn to the fan, facing it southward.", "You turn the fan so it now faces south."),
+    (82, 0x211E, "debris block", "debris blocks"),
+    (120, 0x944, "You're armor's", "Your armor's"),
+    (127, 0x1949, "no time to for it now", "no time for it now"),
     (134, 0xC02, "acquaintence", "acquaintance"),
+    (164, 0x604, "You're prophecies", "Your prophecies"),
+    (173, 0x11EA, "suppose to find", "supposed to find"),
+    (174, 0xA1F, "in the mines who's digs like", "in the mines who digs just like"),
+    (182, 0x1844, "It would be disaster", "It would be a disaster"),
+    (184, 0x36C, "struck by jolt", "struck by a jolt"),
+    (248, 0x3C3, "Its a pleasure", "It's a pleasure"),
+    (250, 0x944, "I've change my mind", "I've changed my mind"),
+    (252, 0xFF7, "you're turn", "your turn"),
     (261, 0x3E8, "acquaintence", "acquaintance"),
     (69, 0x1142, "adressed", "addressed"),
     (34, 0x504, "Aliance", "Alliance"),
@@ -400,6 +417,7 @@ TEXT_FIXES = (
     (88, 0x77, "cretures", "creatures"),
     (83, 0x5AC, "embarassing", "embarrassing"),
     (60, 0x1DE1, "encorcelled", "ensorcelled"),
+    (262, 0xD59, "know whats' good", "know what's good"),
     (330, 0x1973, "endebted", "indebted"),
     (129, 0x9B7, "formidible", "formidable"),
     (128, 0x12EA, "infomation", "information"),
@@ -706,6 +724,13 @@ SCRIPT_DETOURS += (
     scriptfixes.Repair(184, 0x2D2, bytes.fromhex("06871c"), bytes((0x06, 0x87, TOME_READS)) + gpl.encode_op(
         (0x16, [("expr", _HOUR), ("var", 7, TOME_HOUR)])), "tome_read"),
 )
+
+#   font_raise: the healing font of the Veiled Alliance (GPL 165 at 45Ch) casts Raise Dead on whoever drinks, then Heal, so
+#   the living were told "Cannot raise" as they were healed (the original's; playtest 2026-12-27). Now it is cast only on
+#   a dead one (status, field 22, 7). A dead elf still gets the word: no spell raises an elf.
+_RAISE = bytes.fromhex("228f2e892c85028b00a9ae4b")
+_FONT_NOW, _FONT_PLACES = _code(_test(("field", 0x802C, [22]), "==", ("n", 7)), "if", _RAISE, "endif")
+SCRIPT_DETOURS += (scriptfixes.Repair(165, 0x45C, _RAISE, _FONT_NOW, "font_raise", relocate=_FONT_PLACES),)
 
 
 def _number(value: int, size: int) -> str:

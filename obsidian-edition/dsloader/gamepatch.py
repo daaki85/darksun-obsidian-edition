@@ -1047,6 +1047,18 @@ PATCHES = (
     Patch("sight_past_webs", 0x1A4FF, bytes.fromhex(
               "b880008b161900f7e203f8033e1700268a0524807405b8ffffeb03b800005f075acb"),
           bytes.fromhex("690619008000" "03f8033e1700268a05" "24c0" "803e1b0000" "7502" "0c40" "0440" "1bc0" "5f075acb")),
+    # A foe killed by a weapon that casts a harmful spell on its hit (El's Drinker's Vampiric Touch) ran the script of its
+    # death twice, once for the spell and once for the blow: Wyrmias turned into the statue and let the village fall at the
+    # same time. The weapon's cast hands on a mark, 2 for the 1 that only had to be something (its "push dword 10001h"),
+    # and with it the spell leaves the script to the attack's own end, which always runs it. The room comes from the lines
+    # before, which put a peaceful creature on the foes' side and start the fight: they do the same
+    Patch("weapon_cast_mark", 0x58BAF, bytes.fromhex("666801000100"), bytes.fromhex("666801000200")),
+    Patch("weapon_cast_script", 0x75548, bytes.fromhex(
+              "8ec026833e190000740a8ec026833e1900017542837ee8047e3c83fe047d378b5ee86bdb03b860038ec0268b8737"
+              "0c6bc03a8b1667168b1e651603d88956e0895ede8e46e026c6471d02b8b8028ec026c70619000100"),
+          bytes.fromhex(
+              "8ec026833e1900017743837ee8047e3d83fe047d3826c706190001008b5ee86bdb03909090b860038ec0268b8737"
+              "0c6bc03ac41e651601c326c6471d0290909090909090909090909090b8b802837e1a02740f909090")),
     # ... and the spell sign on an item's box (button 3BC9h, set as the box opens, 8B008h-8B1BAh): for a power
     # whose record has 0 in its low two bits, a cursed item (a plus below 0) gets no sign, but the plus was read
     # from the item whose number is this one's TYPE ("mov ax,di": DI the type, SI the item), so a cursed item
@@ -2026,6 +2038,15 @@ PATCHES = (
     # add [sum],al / mov byte [count],0 / mov byte [row],FFh"
     Patch("reply_kept", 0x7D9A2, bytes.fromhex("c606035500a00a1f020602558846ffc6060a1ffffec0"),
           bytes.fromhex("a00a1f020602554000063457c606035500c6060a1fff")),
+    # The status under a portrait: "Feeblemind" is as wide as the place between two portraits, so two of them side by side
+    # ran together (playtest 2026-12-27, the sequel's "FeeblemindFeebleminded"). Now its first six letters are copied there,
+    # "Feeble" (7 with the end, 80 for any other word), the room made by not looking the creature's record up twice; the
+    # Effects screen's own lines keep the whole word. DX and BX are the effect's number, as ns_entry_status has them
+    Patch("status_feeble", 0x71DBB,
+          bytes.fromhex("741e6a508bc76bc03a8b1e651603d8268a471c98c1e0028bd866ffb7dc11eb28"
+                        "57900ee87900598bd00bd275096a5066ff36e011eb126a508bda"),
+          bytes.fromhex("74136a50268a471c98c1e00289c366ffb7dc11eb33570ee885005989c289c309"
+                        "db75096a5066ff36e011eb1c80fb1375046a07eb056a50909090")),
     # A stack bought: its price times its count, worked out in a word ("mov ax,cx / imul bx / movzx eax,ax",
     # 838ACh for the test against the party's money, 838C1h for the charge, and "imul dx" at 83C0Fh for the
     # price under it, sprintf's "%d$"): a total past 65,535 was charged what was left of it, and one past
