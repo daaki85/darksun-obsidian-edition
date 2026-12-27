@@ -1,0 +1,43 @@
+# 2026-12-27: keys, windows, the log and words, both games
+
+Under test: branch `claude/keys-windows-words` (with the death rules, the log's lines and the Draxan assault joined in), DSCLOG
+5c1b4e95, DSCLOG2 80bca9db (md5), in DOSBox and on Dark Sun Recompiled lifted anew, 1920x1080. No game saved after a test edit.
+
+## What was played
+
+| What | Shattered Lands | Wake of the Ravager |
+|---|---|---|
+| A body with a thing put in | stays, with it, after leaving and coming back; the others go | the same |
+| Escape, Space, Enter: a talk with one reply left, the Look box, the defeat window | each closes it | the same |
+| 6 to 9 under MORE | the reply of that number | the same |
+| Escape at a name being typed | the old name back, the sheet stays open | the same |
+| LOAD at the title | the newest save's page | the same |
+| CHOOSE A SPELL, LEVEL then CANCEL | the title and the row's words stay | the same |
+| END MOVE, its member far off the view | the view centers first, then it opens | wide view: it opens at the left or right edge |
+| Aid, Bless, a cone that reaches nobody | the log says so; Aid's hit points last its whole time | the same |
+| Enter with no way to the foe | the log says why | the same |
+| An attack click with no way to the foe | in code only | in code only |
+| Tab behind the game menu | nothing happens | the same |
+| EDIT after another character was made | a 95 shows 95/95, not the other's 99 | a 100 shows 100/100, not 98 |
+| The eye pointer up and still | "Paused (right-click)" over the leader | the same |
+| People who forgot | A'Poss: by the script's test only, see Left | the Pickmen's man and Kimindi greet the party again as known |
+| The Journal | speakers as the window shows them | the Lord Warrior and the torn tapestry listed |
+| Creation | | a ranger's sphere picked after the weapon: the weapon's mark stays (Recompiled's `tests/wide_creation.c`) |
+
+## The lantern's light, looked at for the drawing thread
+
+Square bites were seen in the light of a lantern on the move (Shattered Lands, area 0Bh, 72,60, midnight). Two walks filmed at 20
+frames a second, the lantern on the leader and on another member: about 320 frames and no bite. Nothing changed for it.
+
+## Left
+
+- A'Poss's talk was not played on screen: its new order is held by the script's test alone.
+- "Did he send you after me?" (A'Poss) has no answer for a party that says nothing of it, as in the original.
+- The bar under the inventory still says BACKPACK after a thing is put down, as in the original.
+
+## Learned
+
+- Recompiled's Journal stops the game while its window is up: the game's window then grabs black, and keys wait. Grab the root window,
+  and close it with DONE before the next step.
+- A jump by `startat.py --run` on a build whose entry lists aren't converged can end the game with "Stack overflow!": the first "no
+  function" line before it names the entry that is missing. Converge first.

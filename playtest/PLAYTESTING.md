@@ -880,6 +880,12 @@ who stands there, the ground and the doors.
   that the gate is shut ([log](logs/2026-12-26-draj-white-jaguar.md)).
 - **A new pale figure needs a look at night too** (the same log): colors 216, 217, 30, 31, 46 and 52 turn bright blue in the night's
   light. `nighttint.night_table` gives each color's night twin without a play.
+- **Keys that close a window** (2026-12-27): Escape, Space and Enter close a talk with one reply left, the Look box and the defeat
+  window; a step that waits for a window must look before it sends one.
+- **Recompiled's Journal stops the game while it is up** (logs/2026-12-27-keys-windows-words.md): the game's window grabs black and keys
+  wait. Grab the root window and close it with DONE first. It needs the dice log under `python3.12` (Tk).
+- **"Stack overflow!" after a `startat.py --run`** on Recompiled: read the first "no function" line in `dsun.log`. An entry is missing
+  from the lists: converge the build before the play.
 - **Run any part of a script from anywhere**: `startat.py ... --run HEX`, HEX a call (14h: address, script): `140efb0026` is the sequel's gift of
   Dariya's fruit, `140ac50057` its safe in Mines 3 (logs/2026-12-27-log-lines-and-shop-key.md).
 - **Start the party anywhere: `startat.py`** (logs/2026-12-21-start-here.md): after any load, `python3

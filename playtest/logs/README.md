@@ -1145,3 +1145,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-click-ends-a-voice.md) | A click ends a voice in Wake's spoken scenes on Dark Sun Recompiled, and the second arrow it showed in DOSBox |
 | [2026-12-27](2026-12-27-manual-pictures.md) | Every picture of the manual beside the games as they are: 12 taken again in widescreen, and what the comparing found |
 | [2026-12-27](2026-12-27-death-rules.md) | The fallen bleed and are bound, Raise Dead works and fails by CON, both games: what the plays found |
+| [2026-12-27](2026-12-27-keys-windows-words.md) | Keys that close windows, bodies kept, END MOVE at the edge, the log's words and people who remember, both games |
