@@ -58,6 +58,7 @@ taken into a fresh roster by `ravtransfer.transfer`.
 | EDIT NAME on Lex before START GAME | "Rex brings 39 ceramic pieces", the purse 285 with Finster's 246, and the story; the third party's Finster brought his own share |
 | The scale legs in the inventory | BONE SCALE ARMOR (it said RING ARMOR) |
 | A right-click on another portrait in the inventory, both games | the sheet's birthday, class, kit and damage stay the shown member's |
+| A sword put in the chest's place of `ravager-fayina`'s Gerakis (a memory edit, not saved) | it hides the armour, as in the find; the Loader puts it in the backpack |
 
 **Learned**: EDIT NAME on the title menu's board doesn't write the roster (the CHAR keeps the old name): only the creature's number (+6) ties a member to its
 place. With the menu of another portrait the game sets the inventory's member (Wake 3F11h:B44h) some 20 ms before the menu's window is in the list, and prints
