@@ -298,8 +298,8 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
 **A smaller party after RESTART** (both games, branch `claude/restart-leader-freeze`)
 - **Fixed: the game**: Shattered Lands could stand still as a new game began after RESTART. The game kept the number of the last
   party's leader; with nobody in that place of the new party, it moved the missing member and wrote over its own memory.
-  Wake of the Ravager began with the new character missing from the map. The first member leads again at the title menu
-  (`title_leader`; [how it was found](playtest/logs/2026-12-27-restart-leader.md)).
+  Wake of the Ravager began with the new character missing from the map. The first member leads after RESTART
+  (a leader you choose for the new party stays; `title_leader`; [how it was found](playtest/logs/2026-12-27-restart-leader.md)).
 
 **Asking about a Celgor who died in the opening show** (Shattered Lands, branch `claude/ask-about-lost-celgor`, the user's report)
 - **Fixed**: Dinos and the Trustee can be asked about Celgor when he lost to the rampager, with an answer of their own each; until

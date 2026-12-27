@@ -1,6 +1,6 @@
 """The title menu putting the leader's number back to the first member (gamepatch's title_leader), run in an emulator
 from the games' own files: RESTART left the last party's leader, and a new party with nobody in that slot stood still
-as its game began, its memory list written over (Shattered Lands), or had nobody on the map (Wake of the Ravager)."""
+as its game began, its memory list written over (Shattered Lands), or had nobody on the map (Wake of the Ravager). A leader chosen as the new party is made stays."""
 
 import os
 import struct
@@ -21,23 +21,25 @@ SL_EXE = os.environ.get("DSUN_EXE") or "/tmp/playtest/inst/DSUN.EXE"
 WOTR_EXE = os.path.join(os.environ.get("DSUN_WOTR") or "/tmp/playtest/rav", "DSUN.EXE")
 CS, SS = 0x6000, 0x4000
 LEADER = 0x369  # (in the leader's segment)
+FRAME = 0x8000
 
 
-def title(code, patch, window):
-    """The routine's test of its window's far pointer, WINDOW, up to the message for none, or past it: (the leader's
-    number after it, a third member's before; whether it took the window as opened)."""
-    window_seg, leader_seg = struct.unpack_from("<H", patch.original, 1)[0], struct.unpack_from("<H", patch.replacement, 1)[0]
-    at = patch.offset
+def title(code, start, jne, window_seg, leader_seg, window, argument):
+    """The title menu's routine from its window's far pointer, WINDOW, just made (START), to its test of it (JNE), its
+    argument ARGUMENT: (the leader's number after it, a third member's before; whether it took the window as opened)."""
     mu = Uc(UC_ARCH_X86, UC_MODE_16)
     mu.mem_map(0, 0x110000)
-    mu.mem_write(CS * 16, code[at:at + 0x20])
+    length = jne - start
+    mu.mem_write(CS * 16, code[start:jne + 0x10])
     # (the game's loader turns the segments' numbers into addresses; here the numbers are the addresses)
-    mu.mem_write(window_seg * 16, struct.pack("<HH", *window))
     mu.mem_write(leader_seg * 16 + LEADER, b"\x03\x00")
-    for reg, value in ((r.UC_X86_REG_CS, CS), (r.UC_X86_REG_SS, SS), (r.UC_X86_REG_SP, 0x8000),
-                       (r.UC_X86_REG_ES, window_seg), (r.UC_X86_REG_AX, window[0]), (r.UC_X86_REG_DX, window[1])):
+    mu.mem_write(SS * 16 + FRAME + 6, struct.pack("<H", argument))
+    # (Shattered Lands' routine has its argument in SI, the sequel's keeps SI for its caller)
+    for reg, value in ((r.UC_X86_REG_CS, CS), (r.UC_X86_REG_SS, SS), (r.UC_X86_REG_SP, FRAME - 0x20),
+                       (r.UC_X86_REG_BP, FRAME), (r.UC_X86_REG_SI, argument), (r.UC_X86_REG_DI, 0x1234),
+                       (r.UC_X86_REG_AX, window[0]), (r.UC_X86_REG_DX, window[1])):
         mu.reg_write(reg, value)
-    refused, opened = CS * 16 + 14, CS * 16 + 14 + 9  # (after the "jne", and where it goes)
+    refused, opened = CS * 16 + length + 2, CS * 16 + length + 2 + 9  # (after the "jne", and where it goes)
     seen = []
 
     def step(uc, address, size, _):
@@ -45,40 +47,63 @@ def title(code, patch, window):
             seen.append(address == opened)
             uc.emu_stop()
     mu.hook_add(UC_HOOK_CODE, step)
-    mu.emu_start(CS * 16, CS * 16 + 0x20, count=40)
-    assert mu.reg_read(r.UC_X86_REG_SP) == 0x8000
+    mu.emu_start(CS * 16, CS * 16 + length + 0x10, count=40)
+    assert struct.unpack("<HH", mu.mem_read(window_seg * 16, 4)) == window
+    assert mu.reg_read(r.UC_X86_REG_DI) == 0x1234 and mu.reg_read(r.UC_X86_REG_BP) == FRAME
+    assert mu.reg_read(r.UC_X86_REG_SP) <= FRAME - 4  # (its own words stay below its frame's)
     return struct.unpack("<H", mu.mem_read(leader_seg * 16 + LEADER, 2))[0], seen[0]
 
 
 class Titles:
     path, patches, size = "", (), 0
+    start = jne = window_seg = leader_seg = 0
 
     def setUp(self):
         with open(self.path, "rb") as f:
             self.game = f.read()
-        self.patch = next(p for p in self.patches if p.name == "title_leader")
         self.ours = gamepatch.patched(self.game, patches=self.patches, size=self.size)
 
-    def test_the_game_left_the_leader(self):
-        self.assertEqual(title(self.game, self.patch, (0x10, 0x5000)), (3, True))
+    def run_title(self, code, window, argument):
+        return title(code, self.start, self.jne, self.window_seg, self.leader_seg, window, argument)
 
-    def test_the_first_member_leads_again(self):
+    def test_the_game_left_the_leader(self):
+        for argument in (0, 1):
+            self.assertEqual(self.run_title(self.game, (0x10, 0x5000), argument), (3, True))
+
+    def test_the_first_member_leads_after_a_restart(self):
         for window in ((0x10, 0x5000), (0, 0x5000), (4, 0)):
-            self.assertEqual(title(self.ours, self.patch, window), (0, True), window)
+            self.assertEqual(self.run_title(self.ours, window, 1), (0, True), window)
+
+    def test_the_leader_chosen_for_the_new_party_stays(self):
+        """The menu opens again after CREATE CHARACTERS (a second member as leader had nobody on the map)."""
+        for window in ((0x10, 0x5000), (0, 0x5000), (4, 0)):
+            self.assertEqual(self.run_title(self.ours, window, 0), (3, True), window)
 
     def test_a_window_that_did_not_open_is_still_told(self):
         for code in (self.game, self.ours):
-            self.assertFalse(title(code, self.patch, (0, 0))[1])
+            for argument in (0, 1):
+                self.assertFalse(self.run_title(code, (0, 0), argument)[1])
+
+    def test_the_segments_words_stay_in_place(self):
+        """The game's overlay loader writes an address over the words it knows of, wherever they are."""
+        patch = next(p for p in self.patches if p.name == "title_leader")
+        for at in (self.jne - 11, self.jne - 25):
+            if patch.offset <= at < patch.offset + len(patch.original):
+                self.assertEqual(struct.unpack_from("<H", self.game, at)[0], self.window_seg)
+                self.assertIn(self.ours[at - 1], (0x68, 0xB8, 0xBB))  # (push, mov ax, mov bx)
+                self.assertIn(struct.unpack_from("<H", self.ours, at)[0], (self.window_seg, self.leader_seg))
 
 
 @unittest.skipUnless(Uc and os.path.exists(SL_EXE), "needs unicorn and the game's DSUN.EXE")
 class ShatteredLands(Titles, unittest.TestCase):
     path, patches, size = SL_EXE, gamepatch.PATCHES, gamepatch.GOG_SIZE
+    start, jne, window_seg, leader_seg = 0x77F87, 0x77FA4, 0x398, 0x2C0
 
 
 @unittest.skipUnless(Uc and os.path.exists(WOTR_EXE), "needs unicorn and Wake of the Ravager's DSUN.EXE")
 class Wake(Titles, unittest.TestCase):
     path, patches, size = WOTR_EXE, ravager.PATCHES, ravager.WOTR_SIZE
+    start, jne, window_seg, leader_seg = 0x815D3, 0x815F0, 0x3B8, 0x2E8
 
 
 if __name__ == "__main__":

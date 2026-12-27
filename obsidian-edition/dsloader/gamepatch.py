@@ -395,13 +395,17 @@ def title_leader(at: int, window: int, leader: int) -> "Patch":
     of a fight moved that missing member off the map. An empty record's place in the list of figures is -1, so the
     game wrote before and past the list, over its table of memory blocks, and stood still (2026-12-27).
 
+    Only as the program or RESTART opens the menu (its argument, held in SI, is 1). It opens again after the party is
+    made or a save's window is left (0), and there the leader is the player's own choice: put back then, the chosen
+    member stood at the gate and the rest off the map.
+
     The room is the routine's test of its window's far pointer, read back from WINDOW:0 though DX:AX still hold it.
-    WINDOW and LEADER are the segments' numbers, which the game turns into addresses as it loads the overlay: the
-    word stays where it was, with another number."""
+    SI is not read again. WINDOW and LEADER are the segments' numbers, which the game turns into addresses as it
+    loads the overlay: the word stays where it was, with another number. The sequel's is ravager.title_leader."""
     return Patch("title_leader", at,
                  b"\xb8" + struct.pack("<H", window) + bytes.fromhex("8ec06626833e000000"),
-                 # push LEADER / pop es / and byte [es:369h],0 / or ax,dx (and the "jne" after it, as it was)
-                 b"\x68" + struct.pack("<H", leader) + bytes.fromhex("07" "268026690300" "0bc2"))
+                 # push LEADER / pop es / dec si / and es:[369h],si / or ax,dx (and the "jne" after it, as it was)
+                 b"\x68" + struct.pack("<H", leader) + bytes.fromhex("07" "4e" "2621366903" "0bc2"))
 
 
 def save_exit_mark(events: int, saved: int, left: int, call: bytes, back: int,

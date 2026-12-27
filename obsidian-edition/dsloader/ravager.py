@@ -464,6 +464,23 @@ def gear_table_fixed() -> bytes:
     return bytes(table)
 
 
+def title_leader(at: int, window: int, leader: int) -> Patch:
+    """gamepatch.title_leader in the sequel: the leader's number is put back as the program or RESTART opens the title
+    menu ([BP+6] is 1), never as it opens again after the party is made or a save's window is left (0).
+
+    This routine keeps its argument on the stack alone, so the words that store its window's far pointer (DX:AX) are
+    written again too, shorter. "add sp,0Ah" before them goes: the routine's "leave" takes those words off."""
+    word = struct.pack("<H", window)
+    return Patch("title_leader", at,
+                 bytes.fromhex("83c40a" "bb") + word + bytes.fromhex("8ec3" "2689160200" "26a30000" "b8") + word
+                 + bytes.fromhex("8ec0" "6626833e000000"),
+                 bytes.fromhex("8b5e06" "68") + word  # mov bx,[bp+6] / push WINDOW
+                 + bytes.fromhex("07" "2689160200" "26a30000"  # pop es / mov es:[2],dx / mov es:[0],ax
+                                 "4b" "68") + struct.pack("<H", leader)  # dec bx / push LEADER
+                 # pop es / and es:[369h],bx / nop / or ax,dx (and the "jne" after it, as it was)
+                 + bytes.fromhex("07" "26211e6903" "90" "0bc2"))
+
+
 def _stride(at: int) -> Patch:
     modrm = 0xC0 if at in SHEET_STRIDES_AX else 0xD2
     return Patch("sheet_stride_%x" % at, at, bytes((0x6B, modrm, GAME_SHEET_SIZE)), bytes((0x6B, modrm, 0x48)))
@@ -1557,8 +1574,8 @@ PATCHES: Tuple[Patch, ...] = (
     *gamepatch.menu_key(0x79C93, 0x79D0A, 0x798ED, 0x7A2D2, 0x15A3, 0x1EC9),
     gamepatch.menu_map_button(0x68340, bytes.fromhex("6668010001009a3403"), bytes.fromhex("6668010000009a9107")),
     *gamepatch.menu_map(0x68136, bytes.fromhex("e88403"), 0x6831C, 0x289),
-    # RESTART's title menu: the leader is the first member again (SL's)
-    gamepatch.title_leader(0x815E4, 0x3B8, 0x2E8),
+    # RESTART's title menu: the leader is the first member again (SL's title_leader)
+    title_leader(0x815D3, 0x3B8, 0x2E8),
     # The save window left by EXIT or Esc clears "quit after the save" (SL's save_exit_*; here the byte DS:627Ch, set by
     # EXIT: SAVE GAME?'s SAVE at 67FE1h and 79D65h, read after a save or a load at 7DF0Fh).
     *gamepatch.save_exit_mark(0x7DAA0, 0x7DF1B, 0x7DFF9, bytes.fromhex("9a20001006"), 0x7DDCE,

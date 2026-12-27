@@ -674,8 +674,10 @@ once, as the program starts, and from a save as one is loaded. RESTART goes back
 region of a new game then ends a fight that never was, and hands the lead to the first member on their feet (59E3Fh): with
 the party gathered, the switch (1627:2FE0) sends the old leader's figure to (840h, 660h), off the map. An empty record's place in the list of figures is
 -1: the eight bytes before the list go, its block's header with them, then eight are put in at place 3072 of a list of 1,250. The next walk through the
-memory blocks (00A0:1857) never ends. `title_leader` (gamepatch.py; both games) puts the number to 0 in the title menu's own routine
-(77E68h; the patch is at 77F98h, the sequel's at 815E4h), where the state of a fight is cleared too. [Played](../playtest/logs/2026-12-27-restart-leader.md).
+memory blocks (00A0:1857) never ends. `title_leader` (gamepatch.py; the sequel's in ravager.py) puts the number to 0 in the title menu's own routine
+(77E68h; the patch is at 77F98h; the sequel's 814ABh and 815D3h), where the state of a fight is cleared too, and only when its argument is 1:
+as the program or RESTART opens the menu (1A6B9h; 1CC94h). With 0 it opens again after CREATE CHARACTERS, START or LOAD is left
+(708E2h, 716C3h, 74DDDh; 78E7Bh, 79CEEh, 7E000h), and the leader is then the player's own choice for the new party. [Played](../playtest/logs/2026-12-27-restart-leader.md).
 
 ### Low memory in play
 
