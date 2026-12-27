@@ -186,4 +186,4 @@ jobs:
         with: { pattern: test-counts-*, path: counts }
       - name: Every test file ran, and nothing skipped for want of a game
         if: env.TOKEN
-        run: python3 .github/scripts/run_tests.py --total counts 12
+        run: python3 .github/scripts/run_tests.py --total counts 13

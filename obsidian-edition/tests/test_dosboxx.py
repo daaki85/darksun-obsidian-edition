@@ -441,7 +441,7 @@ class LaunchTests(unittest.TestCase):
         launch.DBX_LOG = os.path.join(launch.DBX_DIR, "dosbox-x.log")
         launch.GAME_LOCK = os.path.join(d, "game.lock")
         launch.CONF = os.path.join(d, "dosbox_dicelog.conf")
-        launch.prepare_patched_game = lambda game_dir, settings=None: None
+        launch.prepare_patched_game = lambda game_dir, settings=None, begin=None: None
         launch.recompiled_program = lambda settings=None: None
         launch.process_name = lambda pid: "dosbox-x"  # (the stand-in is a shell script: the system names its shell)
         self.bundled = no_bundled(self)
@@ -571,7 +571,7 @@ class LaunchTests(unittest.TestCase):
         saved = ravager.prepare, ravager.widen_files
         self.addCleanup(lambda: (setattr(ravager, "prepare", saved[0]), setattr(ravager, "widen_files", saved[1])))
         made = []
-        ravager.prepare = lambda game_dir, dos_dir, settings=None, sl_dir=None: made.append((game_dir, sl_dir))
+        ravager.prepare = lambda game_dir, dos_dir, settings=None, sl_dir=None, begin=None: made.append((game_dir, sl_dir))
         ravager.widen_files = lambda game_dir, size=None: []
         saved_find = launch.find_game_dir
         self.addCleanup(setattr, launch, "find_game_dir", saved_find)
@@ -620,7 +620,7 @@ class LaunchTests(unittest.TestCase):
         saved = ravager.prepare, ravager.widen_files
         self.addCleanup(lambda: (setattr(ravager, "prepare", saved[0]), setattr(ravager, "widen_files", saved[1])))
         done = []
-        ravager.prepare = lambda game_dir, dos_dir, settings=None, sl_dir=None: done.append("prepare")
+        ravager.prepare = lambda game_dir, dos_dir, settings=None, sl_dir=None, begin=None: done.append("prepare")
         ravager.widen_files = lambda game_dir, size=None: done.append("widen") or []
         saved_find = launch.find_game_dir
         self.addCleanup(setattr, launch, "find_game_dir", saved_find)
