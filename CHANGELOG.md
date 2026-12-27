@@ -77,6 +77,7 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: Wake of the Ravager didn't start, and took no party, where its `RAVITEMS.GFF` had a name in small letters (Linux). With *New items* off
   it warned of missing items at every start.
 - **Fixed**: after a change of the sound effects' volume an older roster could be copied to RecompLauncher's folder in place of the newer.
+- **Fixed**: with RecompLauncher and DOSBox used in turns, each start told of `DARKRUN.GFF`, the running game's file, as of an older save.
 - **Fixed**: the `dicelog` command ended with a bare error where the running game's folder couldn't be read for a moment.
 
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
