@@ -721,7 +721,7 @@ class Viewer:
             for control in engine_controls:
                 control.state(["disabled"])
         # the switches only Dark Sun Recompiled reads, either game (launch.recompiled_switches_env): its
-        # wide view, the wide map's glide and zoom, Ravager's rim rate, the MT-32's ROMs, the GUS patches
+        # wide view, the wide map's glide and zoom, Ravager's rim rate, the frames a second, the MT-32's ROMs, the GUS patches
         # and the full log
         part = section("recompiled", "Dark Sun Recompiled: wide view and music (from the next start)")
         self.recompiled_status = tk.StringVar(value=self._recompiled_line(settings))
@@ -748,6 +748,9 @@ class Viewer:
                               "lower it if Wake of the Ravager's wide map runs slowly on your PC.",
                               style="Status.TLabel", wraplength=460, justify="left")
         about_rim.pack(anchor="w", pady=(2, 0))
+        self.recompiled_fps = tk.BooleanVar(value=settings.get(launch.FPS_SETTING) is True)
+        ttk.Checkbutton(part, text="Show FPS: the frames a second in the picture's corner (F12 while playing)",
+                        variable=self.recompiled_fps, command=self._options_changed).pack(anchor="w", pady=(6, 0))
         # the MT-32's ROMs (launch.MT32_SETTING) and the GUS patches (launch.GUS_SETTING): either
         # music, from the player's own files
         self.mt32_roms = settings.get(launch.MT32_SETTING) if isinstance(
@@ -1144,6 +1147,7 @@ class Viewer:
                     self.hit_chance, self.hit_hover, self.aoo_count, self.night_tint, self.move_back, self.quick_save, self.autosave,
                     self.sl_interface, self.recompiled_wide, self.recompiled_glide):
             var.set(True)
+        self.recompiled_fps.set(False)
         self.recompiled_full_log.set(False)
         self._wide_controls_state()  # (the wide view on again: its controls with it; a variable set here runs no command)
         self.recompiled_zoom.set(self._labelled(ZOOM_CHOICES, ""))
@@ -2172,7 +2176,7 @@ class Viewer:
                   launch.WIDE_VIEW_SETTING: self.recompiled_wide.get(), launch.GLIDE_SETTING: self.recompiled_glide.get(),
                   launch.ZOOM_SETTING: ZOOM_CHOICES.get(self.recompiled_zoom.get(), ""),
                   launch.RIM_SETTING: RIM_CHOICES.get(self.recompiled_rim.get(), ""),
-                  launch.FULL_LOG_SETTING: self.recompiled_full_log.get()}
+                  launch.FPS_SETTING: self.recompiled_fps.get(), launch.FULL_LOG_SETTING: self.recompiled_full_log.get()}
         device = self._midi_value()  # (something typed that is no device: the one remembered stays)
         values[midiout.SETTING] = getattr(self, "_options_shown", {}).get(
             midiout.SETTING, midiout.DEFAULT) if device is None else device

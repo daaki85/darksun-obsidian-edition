@@ -53,6 +53,7 @@ if [ -n "$PT_AUDIO" ]; then export SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE="$PT_A
 cd "$F" && (setsid "$DSUN" --game "$F" --build "$B" --cd "$REPO/obsidian-edition/dos" > "$WORK/dsun.log" 2>&1 < /dev/null & echo $! > "$WORK/dsun.pid")
 for i in $(seq 1 30); do W=$(timeout 5 xdotool search --name Recompiled | head -1); [ -n "$W" ] && break; sleep 1; done
 [ -z "$W" ] && { echo "no window (see $WORK/dsun.log)"; exit 1; }
+python3 "$PT/notegame.py" "$WORK/dsun.pid" "$F" recompiled
 grep -q "Obsidian Edition" "$WORK/dsun.log" || { echo "not the mod's build: $(grep -m1 'Dark Sun' "$WORK/dsun.log")"; exit 1; }
 timeout 5 xdotool windowmove $W 0 0; timeout 5 xdotool windowsize $W $RECOMP_W $RECOMP_H; sleep 2   # (a 320x240 picture under the bar)
 for t in 1 2 3; do xdotool keydown --window "$W" Shift_L; sleep 1; xdotool keyup --window "$W" Shift_L; sleep 3; done

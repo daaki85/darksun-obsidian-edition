@@ -5,6 +5,7 @@ RecompLauncher starts it: the game's folder is never changed. Run from the obsid
 import hashlib
 import json
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -144,6 +145,17 @@ class OwnSaves(unittest.TestCase):
                 (self.game / ownsaves.CLOUD_NOTE).write_bytes(note)
             self.assertEqual(bring(), ["SAVE01.SAV"])
         self.assertEqual({p.read_bytes() for p in cloud.iterdir()}, {save("Cloud")})
+
+    def test_the_running_games_file_is_not_told_of(self):
+        """RecompLauncher and DOSBox in turns: each start said that DARKRUN.GFF was left out, and to put it in a slot."""
+        cloud = self.game / "cloud_saves"
+        cloud.mkdir()
+        for name in ("SAVE01.SAV", "DARKRUN.GFF"):
+            (cloud / name).write_bytes(save("Older"))
+            os.utime(cloud / name, (1000, 1000))
+            (self.game / name).write_bytes(save("Newer"))
+        ownsaves.bring(str(self.game))
+        self.assertEqual(list(ownsaves.NOT_BROUGHT.items()), [(ownsaves.OLDER, [str(cloud / "SAVE01.SAV")])])
 
     def test_each_save_is_read_from_its_own_folder_first(self):
         for self.sequel in (False, True):
@@ -335,6 +347,42 @@ class OwnSaves(unittest.TestCase):
         self.assertEqual((self.own() / "SAVQ03.SAV").read_bytes(), save("Finished"))
         self.assertEqual(quicksave.read_order(str(self.own())),
                          [*order[:2], [3, hashlib.sha256(save("Finished")).hexdigest()], order[2]])
+
+    def test_a_save_that_comes_back_spelt_in_another_way_is_the_same_one(self):
+        """On Linux a sync can bring SAVE01.SAV back as save01.sav, or its folder as Cloud_Saves: the older copy stayed (#1818)."""
+        for sequel, own in ((False, True), (True, True), (True, False)):
+            for folder, name in (("cloud_saves", "save01.sav"), ("Cloud_Saves", "SAVE01.SAV"), ("CLOUD_SAVES", "Save01.Sav")):
+                with self.subTest(sequel=sequel, own=own, folder=folder, name=name):
+                    cloud, saves, start = self.caught(sequel, own)
+                    cloud.unlink()
+                    self.assertEqual(start(), [])  # (gone, for now or for good: the copy stays)
+                    self.assertEqual((saves / "SAVE01.SAV").read_bytes(), save("Half of each"))
+                    cloud.parent.rmdir()
+                    (self.game / folder).mkdir()
+                    (self.game / folder / name).write_bytes(save("Half of each"))
+                    self.assertEqual(start(), [])  # (another name alone is no change)
+                    (self.game / folder / name).write_bytes(save("Finished"))
+                    self.assertEqual(start(), [(ownsaves.AGAIN, [str(saves / "SAVE01.SAV")])])
+                    self.assertEqual((saves / "SAVE01.SAV").read_bytes(), save("Finished"))
+                    self.assertEqual((saves / "SAVE01.SAV.BAK").read_bytes(), save("Half of each"))
+                    self.assertEqual(start(), [])
+                    (saves / "SAVE01.SAV").write_bytes(save("Played on"))
+                    (self.game / folder / name).write_bytes(save("Later"))
+                    start()
+                    self.assertEqual((saves / "SAVE01.SAV").read_bytes(), save("Played on"))
+                shutil.rmtree(self.game / folder)
+                shutil.rmtree(saves if own else self.root / "none", ignore_errors=True)
+                for path in self.game.iterdir():
+                    path.unlink()
+
+    def test_a_second_file_for_the_slot_replaces_nothing(self):
+        """The file it was copied from is there and as it was: a save01.sav beside it is another save."""
+        cloud, saves, start = self.caught()
+        (cloud.parent / "save01.sav").write_bytes(save("Another"))
+        if len(list(cloud.parent.iterdir())) < 2:
+            self.skipTest("one name in any case here")
+        self.assertEqual(start(), [])
+        self.assertEqual((saves / "SAVE01.SAV").read_bytes(), save("Half of each"))
 
     def test_a_copy_an_area_test_has_is_left_alone(self):
         cloud, saves, start = self.caught()

@@ -182,7 +182,8 @@ def _lacking(paths: Iterable[str], saves: str) -> Dict[str, Optional[str]]:
 
 
 def _left_out(why: Tuple[str, str], path: str) -> None:
-    NOT_BROUGHT.setdefault(why, []).append(path)
+    if is_save(os.path.basename(path)):  # (DARKRUN.GFF is the running game's: no save that a player can pick)
+        NOT_BROUGHT.setdefault(why, []).append(path)
 
 
 def _the_players(paths: Iterable[str]) -> List[str]:
@@ -318,7 +319,7 @@ def bring(game_dir: str) -> str:
     slots = {name: sorted(both, key=lambda path: found[path][1], reverse=True)
              for name, both in slots.items() if all(path in found for path in both)}
     for place in dict.fromkeys(os.path.dirname(newer) for newer, *_ in slots.values()):
-        quicksave.brought(place, own, {name: found[newer][0] for name, (newer, *_) in slots.items()
+        quicksave.brought(place, own, {name: found[newer] for name, (newer, *_) in slots.items()
                                       if os.path.dirname(newer) == place})
     for name, both in slots.items():
         taken = next((path for path in both if _bring(path, os.path.join(own, name), *found[path], lacking[path])), None)
@@ -354,6 +355,12 @@ def rewritten(path: str, before: bytes, after: bytes) -> None:
         _write_note(saves, COPIED_NOTE, note)
 
 
+def _spelt_alike(folder: str) -> str:
+    """FOLDER, for comparing: a cloud_saves in small letters, however it is spelt."""
+    parent, name = os.path.split(folder)
+    return os.path.join(parent, CLOUD_SAVES) if name.lower() == CLOUD_SAVES else folder
+
+
 def _copied_again(saves: str, *places: Optional[str]) -> None:
     """The saves in SAVES copied from one of the folders PLACES at an earlier start, copied again where that file is another
     by now: it may have been caught half written, for a program that syncs can stop longer than any wait in the middle of
@@ -365,11 +372,14 @@ def _copied_again(saves: str, *places: Optional[str]) -> None:
         copies = _copies(saves)
     except OSError:
         return  # (which of them the player saved over can't be told: a later start's)
-    there = {look.real(place) for place in places if place and look.is_folder(place)}
+    there = {_spelt_alike(look.real(place)): look.real(place) for place in places if place and look.is_folder(place)}
     for name, (path, was, *ours) in copies.items():
-        mine = find_file(saves, name, sure=True) if os.path.dirname(path) in there else None
+        folder = there.get(_spelt_alike(os.path.dirname(path)))
+        mine = find_file(saves, name, sure=True) if folder else None
         try:
-            if mine and look.found(path) and _sha(read(path)) != was:
+            if mine and not look.found(path):  # (a program that syncs may bring it back as save01.sav: #1818)
+                path = find_file(folder, name, sure=True)
+            if mine and path and _sha(read(path)) != was:
                 changed[path] = name, mine, ours
         except OSError:
             continue  # (what can't be read now is a later start's)

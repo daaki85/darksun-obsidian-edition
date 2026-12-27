@@ -1632,7 +1632,7 @@ RAV_NAME_MOST = 28
 QUICK_LAYOUT = quicksave.Layout(keys=1904, seq=1908, req=1912, save_off=1914, tail_seg=1834, main_ticks=260,
                                 greq=1916, greq_saves=1918, limits=0x14D7, screen_is=0x0DAB,
                                 save_path=0x44F2, camp=None, region_name=region_short, name_most=RAV_NAME_MOST,
-                                name_join=" ", after_fight="fight", hide_log=False)
+                                name_dots=0, hide_log=False)
 QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = QUICK_LAYOUT.greq_saves, 1920  # (DSCLOG2's counts of the GREQ chunks written and read)
 
 
@@ -3104,9 +3104,11 @@ class RavDiceLog(dicelog.DiceLog):
         if not gd.rules & (game.RULE_SPECIALIZE | game.RULE_KITS):
             return out
         before = self.guest.writable
-        self.guest.writable = before + defaultparty.rav_ranges(gd)
+        # (and a Spellarcher made with another weapon spec than the bow)
+        archers = [(at + game.SPEC_SLOTS, 6) for _, at, _ in weaponchoice.archers_due(gd)]
+        self.guest.writable = before + defaultparty.rav_ranges(gd) + archers
         try:
-            return out + defaultparty.rav_ready(gd, gd.rules)
+            return out + defaultparty.rav_ready(gd, gd.rules) + weaponchoice.archers_bow(gd)
         finally:
             self.guest.writable = before
 

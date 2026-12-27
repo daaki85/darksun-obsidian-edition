@@ -69,6 +69,186 @@ Releases, newest first (2.20.0 and older in the archive):
   the last talk in the game's Journal. It stands by itself.
 - **Fix**: the pages on Semyon and the ring took the two prisoners for one.
 
+**Weapon specs follow the kit on the wide creation screen** (both games on Dark Sun Recompiled, branch
+`claude/spellarcher-weapon-choices`, reported by Daaki)
+- **Fixed**: the creation screen's WEAPONS button looked at a character that had no kit yet. A Spellarcher could pick any
+  weapon, not the bow alone; a Crusader could pick none; a Seeker was offered weapons outside its sphere; a gladiator was not
+  offered the double spear or the trikal. Each gets its own list now, the one DONE uses.
+- **Fixed** (*Wake of the Ravager*): EDIT with another race, class or kit kept the old weapon specs. It asks for them again,
+  as *Shattered Lands* does.
+- **New**: a Spellarcher in the party with a weapon spec other than the bow gets the bow alone when the game is loaded. Its
+  gear is left as it is.
+- **Dev**: DSCLOG +240 bytes, DSCLOG2 +352, nearly all in the tails; `tests/test_boardweapons.py`. Recompiled needs new
+  entry lists for both.
+
+**The music**
+
+- **Fixed** (Shattered Lands): it stopped while the Journal, the calendar, the Keys page or the world map was open. It plays on under them now, in
+  Dark Sun Recompiled (its own change) and in DOSBox, where Wake of the Ravager's CD stopped too. The game and its clock stand still, as before. A page opened
+  while the game doesn't come round to its main loop within 0.6 seconds (a creature's turn) still pauses all of DOSBox, music too.
+- **Fixed** (Shattered Lands, a bug of the original): after RESTART, or the party's death, the area's song went on through the main menu and character
+  creation. The menu's own song plays.
+- **Dev**: `SAVE_REQ` 8001h (`stand_still`) in both helpers, `quicksave.hold`, `pagescreen.held`; the patch `music_playing`. Dark Sun Recompiled needs new entry
+  lists for both helpers. `pagedice.py` opens the Journal and the Keys page too.
+**The arena's crowd** (Shattered Lands; `claude/arena-crowd-coins`)
+
+- **Fixed**: after a win over one wave the game said "The crowd throws money down to you." and no money fell. Only a win over a second wave
+  paid. The festivals' words, since 2.21.6, wiped the count of purses before they were thrown; they are counted after the words now.
+- **Dev**: script 2 only; no helper changed, so Dark Sun Recompiled needs no new entry list.
+
+**Still objects on your own maps** (Shattered Lands, in Dark Sun Recompiled)
+
+- **Fixed**: an object made to stand still, drawn with a person's picture, breathed and struck as that person does (#1822).
+- **Dev**: `idle.alike` compares the slots and all that a changed step keeps, not only that it is a jump.
+
+**Shapeshift** (both games)
+
+- **Fixed**: a druid turned back from a mastyrial as the fight ended could get the beast's 3 hit points of the round itself, if the end fell in the
+  Loader's short wait for the game (#1824). The Loader looks again after the wait, and a blow that lands in it now counts too.
+
+**The save window** (both games)
+
+- **Fixed**: F9 within two seconds of F5 opened the LOAD window with a piece of the map over it, or the whole map. "Quick save" over the leader
+  is now taken off first, and nothing on the map is drawn while that window is up.
+- **Fixed**: F9 while the party walked could open the LOAD window with floor, strange tiles or shadows drawn over it: nearly every time in Wake of
+  the Ravager, now and then in Shattered Lands, and in Wake sometimes with the party standing too. The map's drawing stops where the window opens now.
+- **Dev**: DSCLOG and DSCLOG2's `PROBE_SCROLL` (48 and 16 bytes). Dark Sun Recompiled needs new entry lists for both.
+- **Fixed**: an autosave's name could run over the edge of its row. It is shorter now: "Auto 15 Macro, 08:06 fight", "Auto 15 Macro, 16:31 Arena".
+- **Docs**: the README's updating steps say that a save made beside a door to a map of your own needs one change of area too.
+
+**The opening's narration** (Wake of the Ravager)
+
+- **Fixed**: after a new game, every save loaded in the same sitting, by F9 or by the menu, played the opening's 48 seconds of narration again
+  behind the loading picture. It is played once now, and such a load takes about 6 seconds. The fault is the original game's.
+- **Dev**: Dark Sun Recompiled needs its Wake of the Ravager program made again for these four patches; no new entry list.
+
+**ElWardoLoco's findings in Wake of the Ravager** (Preserver Engine; the hit point bar and the saves in both games)
+
+- **Fixed**: Protection from Evil 10' Radius reaches the companions near by, Power Word, Stun lasts as many rounds as the dice say, and
+  Anti-Magic Shell stands for its time (a click on its icon ends it). Breaking free of a strand, an engulfing creature or smothering is the
+  Player's Handbook's bend bars roll. The gravest condition is the one named, and the hit point bar of someone below 0 is empty.
+- **Fixed**: the disc's quiet tunes play once an area's own is over, a badly hurt party's fight has its own music, and two CD drives no longer
+  mean none. A lost fight's last picture is kept in a save, and the options' last switch sleeps under the help page.
+- **Fixed** (both games): a save made while someone stood in a web or a cloud forgot that they did: once it had ended, its effect stayed on them for good.
+  Loading a save that can't be opened no longer empties the game's working file.
+- **Dev**: patches in `ravager.py`, and `bar_below_nothing`, `area_pairs` and `copy_*` in `gamepatch.py`. No helper change; Dark Sun Recompiled needs both programs made again.
+
+**The combat log panel** (Wake of the Ravager)
+
+- **Fixed**: at the start of a turn a second panel could be seen for a moment above or beside the real one, as the view moved to whoever acts.
+  The place it is copied to is drawn again at once now, before the rest of the map.
+- **Dev**: DSCLOG2's `VIEW_MOVED`, as DSCLOG does it (48 bytes). Dark Sun Recompiled needs a new entry list for this DSCLOG2.EXE.
+
+**The party walks at its old pace again** (both games, on Dark Sun Recompiled). Since 3.0.0's movements at rest, each square of a walk stood still for an eighth of
+a second, and a first step or a blow could wait up to a second. **Fixed**: a figure that rests starts at once. **New**: *Show FPS* on the
+Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idle/start.asm`.
+
+**Saves and own maps** (both games, the last reviews' faults that didn't hold 3.0.0)
+
+- **Fixed**: with a synced folder off line and four of the five quick saves only in the cloud, each F5 went over the one that was there, the
+  newest. It makes no save then and says why. With two there, the older goes.
+- **Fixed**: with RecompLauncher and DOSBox used in turns, F9 could offer Monday's quick save though Tuesday's was in the list, and F5 could go
+  over the copy of the newest.
+- **Fixed**: a quick save that failed but can be read was the newest for a Loader started later. F9 offers it last now.
+- **Fixed**: a friend's map under the old name of a map of yours that you renamed, or one from 2.21.7 for the same area, could take the items that
+  your saves have from yours, where both maps name an item alike.
+- **Fixed**: after you gave an item on your map another name, a second map that was once on the same area, with an item of the old name, took the
+  item's place in your saves (#1829). The Loader notes the whole of each item as it builds it now. **Dev**: "made" in `dos/sl-area-items.json`.
+- **Fixed**: one half-written map file in *My own areas* could keep all your other maps out of the game. It is left out by itself now, and the
+  Loader names it.
+- **Fixed**: on Linux, a save that a sync brings back as `save01.sav`, or in a `Cloud_Saves`, is known for the one that was copied, so the newer one
+  is copied again too (#1818).
+- **Fixed**: with the saves' folder gone, F5 blamed `quick-saves.json` and said to delete it, and F9 said that there was no quick save yet. Both
+  name the missing folder.
+- **Fixed**: a quick save asked for as the Loader was stopped was made later, of the next game loaded. F5 and F9 work again in a game started a
+  second time in one DOSBox window.
+- **Fixed**: Wake of the Ravager didn't start, and took no party, where its `RAVITEMS.GFF` had a name in small letters (Linux). With *New items* off
+  it warned of missing items at every start.
+- **Fixed**: after a change of the sound effects' volume an older roster could be copied to RecompLauncher's folder in place of the newer.
+- **Fixed**: with RecompLauncher and DOSBox used in turns, each start told of `DARKRUN.GFF`, the running game's file, as of an older save.
+- **Fixed**: the `dicelog` command ended with a bare error where the running game's folder couldn't be read for a moment.
+
+**3.0.0's release notes**
+
+- **Docs**: the known chest problem is in both games, not in Shattered Lands alone. Two links to the notes' own headings are plain words now:
+  GitHub's release page has no anchors to jump to, and `test_version` keeps such links out of the next release's notes.
+
+**Chests left on the ground** (both games, branch `claude/chests-keep-contents`)
+
+- **Fixed: the game**: the known problem in 3.0.0's notes. When an area ran out of room for its things (272), it dropped the ones
+  out of sight, and a chest came back with what it first held: anything the player had put in it was lost. A container that holds
+  something is kept now.
+
+**The difficulty of a party brought over** (Wake of the Ravager, branch `claude/import-keeps-difficulty`)
+
+- **Fixed: the game**: a character the player had made in Shattered Lands turned GAME DIFFICULTY to Hideous without a word when
+  added to the party (58F16h). It stays as the player set it. A save made before keeps its setting.
+
+**Healing past the maximum** (both games, branch `claude/healing-stops-at-maximum`)
+
+- **Fixed: the game** (Wake of the Ravager): a cure on someone already above their maximum added its whole amount, every time. It adds
+  nothing now.
+- **Fixed: the game** (both): Lend Health, Altruism and Water of Life on such a one cost the giver all but 5 hit points in Wake and
+  gave the giver some in Shattered Lands. Now they do nothing.
+
+**Matthias's tome fills again in a week** (Wake of the Ravager, branch `claude/tome-keeps-count`)
+
+- **Fixed: the game**: the tome's pages go blank after seven reads, as it says, and are full again seven days of game time after the
+  last. Its count was shared with other areas' scripts, so leaving and coming back filled it at once, without end.
+
+**Quelles keeps her word** (Wake of the Ravager, branch `claude/quelles-keeps-her-word`)
+
+- **Fixed: the game**: the weapon Quelles promises for making peace (a Stone Lotulis +2) is handed over; it never came.
+- **Fixed: the game**: asking her too often no longer makes the peace, and its 75,000 experience, impossible.
+
+**The bracelet of Mind Bar** (Wake of the Ravager, branch `claude/psionic-bracelets`)
+
+- **Fixed: the game**: the bracelet in the crypt's niche teaches Mind Bar, as the clue book has it. It held Mental Barrier, a
+  defence every psionicist has.
+- **Added**: the seven psionic bracelets that were in the game's data but nowhere to be found, one each: Life Drain with
+  Kalaobuta, Animal Affinity with Ptar, Flesh Armor with Senturnis, Energy Containment on a body in the crypt, and Intellect
+  Fortress, Psionic Blast and Synaptic Static with three mind flayers of the Underdark.
+
+**Allies keep up with the party** (both games, branch `claude/followers-keep-up`)
+
+- **Fixed: the game**: those who follow the party walk without the wait the game put between their steps.
+- **Fixed: the game**: a creature that can't reach the party no longer searches the whole map for a way at every turn, which
+  slowed everyone else.
+- **Fixed: the game**: a freed dark spider left more than 30 squares behind waits. It was taken off the map for good.
+
+**The volcano's tapestries warn** (Wake of the Ravager, branch `claude/volcano-tapestry-warning`)
+
+- **Fixed**: leaving the erupting temple by its tapestry lost the volcano for good, and going back through Tyr's archives killed the
+  party on a slab in the lava, with no warning of either. Each tapestry asks first now (GPL 218, GPL 163; scripts only, no helper change).
+
+**Quests of your own maps** (both games)
+
+- **Fixed**: a quest that uses another map's flag kept that flag's old place after it was moved in the other map. The Journal then listed the
+  quest wrongly until the Loader was started again (#1816).
+- **Dev**: `areaquests.maps` looks at the files of the maps whose flags are shared, too. Tests in `test_gamelock.py` let the lock go that they take (#1820).
+
+**A smaller party after RESTART** (both games, branch `claude/restart-leader-freeze`)
+- **Fixed: the game**: Shattered Lands could stand still as a new game began after RESTART. The game kept the number of the last
+  party's leader; with nobody in that place of the new party, it moved the missing member and wrote over its own memory.
+  Wake of the Ravager began with the new character missing from the map. The first member leads again at the title menu
+  (`title_leader`; [how it was found](playtest/logs/2026-12-27-restart-leader.md)).
+
+**A thief who fails a pick can slip away again** (both games, branch `claude/slip-away-unnoticed`, the user's ask)
+- **Changed**: a failed pick rolls move silently first, as until 2.21.7. Made, nobody notices, there is no fight and the thief may
+  try the same person again at once; missed, the thief is caught and talks fast or is attacked, as in 3.0.0. The chance is a fight's
+  (boots, kits), +10 at night. The Trustee's own pocket too, in his talk ([picking
+  pockets](obsidian-edition/PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)).
+- **Dev**: the Loader alone (`pickpocket.slips_away`; `TrusteeTalk` throws both dice ahead for his full script): DSCLOG and DSCLOG2 are
+  unchanged. `pickdice.py` takes the move silently roll too. [Played](playtest/logs/2026-12-27-slip-away.md).
+
+**The controller's buttons on the Keys page** (both games, on Dark Sun Recompiled)
+
+- **New**: with a game controller connected, the game menu's **Keys** page shows what its buttons do, on two pages before the
+  keyboard's: on the map, in a fight, in a window and with RT held. The D-pad or the right stick turns them. Without a
+  controller, and in DOSBox, the page is as it was. It needs a Dark Sun Recompiled after 0.3.0.
+- **Dev**: `keysscreen.CONTROLLER`, `pagescreen.controller` (the third letter of the mailbox's word). Recompiled's
+  `tests/unit/test_pad_words.py` fails when this list, its manual and what its buttons send differ. No helper change.
+
 **One way of following the game** (both games, branch `claude/one-game-session`)
 - **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
   saves copied to **Named saves** too, a save made just before the game closed included, and a save that can't be
@@ -81,6 +261,13 @@ Releases, newest first (2.20.0 and older in the archive):
 **launch.py's reports in a file of their own** (branch `claude/split-launch-reports`)
 - **Dev**: how a started game ended and what is told and kept of it (the log's lines, a first-start build's progress, the
   crash report) is `gamereports.py` now, 300 lines out of `launch.py`'s 2,100. Moved, not changed.
+
+**Psionic disciplines on the creation screen** (both games)
+
+- **Fixed**: a psionicist clicked on and off again left all three disciplines greyed out with none marked, so none could be picked and DONE
+  stayed out of use until the race or class was changed. They are free to pick again. The mod's own fault, since the screen starts with nothing chosen.
+- **Fixed**: a cleric or druid who gave up the psionicist class kept all three disciplines. One is picked now. The fault is the original game's.
+- **Dev**: `cr_blank_psi_disc` replaces the game's code there; no helper change, no new entry lists.
 
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 

@@ -53,13 +53,23 @@ are open. **Done** or **Esc** closes a page.
 - **Log** shows or hides the [combat log](#the-combat-log-on-the-map), as **L** does.
 - **World map** opens [the land seen from above](#the-world-map).
 - **Keys** lists the keys on one page: the screens, saving, the party and fights. With [quick
-  save](#saving-and-loading) switched off, F5 and F9 are left out.
+  save](#saving-and-loading) switched off, F5 and F9 are left out. With a game controller connected to Dark Sun
+  Recompiled, two pages of [its buttons](#the-controllers-buttons) come first.
 
 ![The Keys page on two sheets of torn parchment: the keys of the screens and of saving on the left, those of the party and of a fight on the right, each with what it does, and a Done button below.](docs/game-keys.png)
 
 **In a fight** Esc opens the menu too, and **Tab** [chooses an enemy](#choosing-an-enemy-tab-and-enter). The mouse
 opens it as well: click the button at the map's top left, which opens the USE screen, then the shield beside the arch at that
 screen's lower right.
+
+### The controller's buttons
+
+With a game controller, on Dark Sun Recompiled in both games, **Start** opens the menu and **Keys** shows its buttons: on the map,
+in a fight, in a window, and with the right trigger (RT) held. The D-pad or the right stick turns the pages, the
+keyboard's last, and **B** closes them. The buttons have an Xbox controller's names. Without a controller Keys is the one page above. (After
+3.0.0, with a Dark Sun Recompiled after 0.3.0.)
+
+![The Keys page with a controller connected, in Shattered Lands: ON THE MAP on the left sheet, from L stick, move the pointer, to Back, area map, and HOLD RT AND PRESS on the right, with PREV, NEXT and DONE buttons below.](docs/game-keys-controller.png)
 
 ### The Journal in the game
 
@@ -411,7 +421,8 @@ the Ravager:* the same messages flash in the game's own message box over the inv
   the level, Flesh Armor 10 less the psionicist level, Magical Vestments 5, 1 better for each 3
   levels above 5). Armour already better is kept.
 - **A click on a spell's icon leaves the spell on**; a psionic power still ends, as that is how a
-  power is stopped. *Without the mod:* a click on an effect's icon ended it, so a stray click lost a
+  power is stopped, and so does Anti-Magic Shell in Wake of the Ravager, as nobody can cast inside
+  it. *Without the mod:* a click on an effect's icon ended it, so a stray click lost a
   spell.
 
 *In Wake of the Ravager:* the effect's own name carries the charges (ARMOR (14 CHARGES)). An item's
@@ -437,8 +448,7 @@ are the same.
   (or LOAD) loads it. While the game is still saving or has just loaded, **F5** and **F9** wait
   until it is ready.
 - **Autosave.** The game saves by itself a few seconds after the party comes into another area
-  (`Auto - 15 Macro, 16:31 - The arena`) and after a fight ends (`Auto - 15 Macro, 08:56 - after a
-  fight`; at most one a minute, so the arena's waves don't fill the page). An autosave due during a
+  (`Auto 15 Macro, 16:31 Arena`) and after a fight ends (`Auto 15 Macro, 08:56 fight`; at most one a minute, so the arena's waves don't fill the page). An autosave due during a
   quick save or quick load waits until the game is back on the map and ready. When the Loader sees
   a save loaded, it drops any autosave that was waiting.
 - **The QUICK page.** Its first five rows are the quick saves and the last five the autosaves. Each

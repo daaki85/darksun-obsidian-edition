@@ -17,8 +17,9 @@ The Trustee's script is then longer than the game's buffer for scripts allows (1
 less some): the Loader's copy of the game has a bigger one (gamepatch.SCRIPT_BUFFER).
 """
 
+import random
 import struct
-from typing import Callable, List, NamedTuple, Optional, Sequence, Union
+from typing import Callable, List, NamedTuple, Optional, Sequence, Tuple, Union
 
 from . import fasttalk, game, gamepatch, gpl, kalzith, pickpocket, semyon, vulture
 from .kalzith import _Script
@@ -425,23 +426,26 @@ def key_kept(script: bytes, field_types: bytes, original: Optional[bytes] = None
 
 # His own pickpocket (script 146's roll at 0B37h) only said "You fail to pick the trustee's pocket." and went back
 # to his menu, to be tried again at once. The user's rules: a thief who fails is attacked, him too (2026-12-23),
-# unless the thief talks the way out of it (2026-12-25: fasttalk.py). The Loader (TrusteeTalk) keeps what the d20
-# needs in one of the scripts' long numbers, TALK (0, as in a new game: a fight; WARY: not tried again at this thief
-# level, so not offered), and the script leaves its roll there (ROLLED + 0 to 19).
+# unless the thief slips away unnoticed (2026-12-27: pickpocket.slips_away; the pick is offered again) or talks the way
+# out of it (2026-12-25: fasttalk.py). The Loader (TrusteeTalk) throws those dice ahead, for the script has little room
+# left, and keeps what a failed pick comes to in one of the scripts' long numbers, TALK: 0, as in a new game, or FOUGHT a
+# fight, UNNOTICED, TALKED, or WARY (not tried again at this thief level, so not offered). The script puts USED there as
+# it goes by it, and the Loader tells the dice and throws the next.
 FAILED = "You fail to pick the trustee's pocket. "
 GRABBED = "He grabs your hand!"
+NOT_NOTICED = "He doesn't notice."
 EXCUSE = "He grabs your hand! You tell him a beetle was crawling into his pocket."
 BELIEVED = "A beetle? Did you get it? Tell me you got it!"
 HAND_KEPT = "He keeps a hand on his pocket."
 TRUSTEE, SIDE, FOE, HUNT, FIGHT = -89, 18, 2, 0x08, 0x35  # (22h/18: a side given, 2 the foes'; as his own script at 1 when attacked)
-LONG, SET_LONG, RANDOM = 0x8A, 0x0A, 0x52
+LONG, SET_LONG = 0x8A, 0x0A
 TALK = 18  # (areastory.LOADER_LONGS)
-WARY, ROLLED = 50, 100
-OFFERED = 13  # (the script's local: the reply to pick his pocket is shown; 0 as it is picked, so the roll waits there)
+UNNOTICED, TALKED, FOUGHT, WARY, USED = 1, 2, 3, 50, 100
+OFFERED = 13  # (the script's local: the reply to pick his pocket is shown; 0 as it is picked)
 
 
 def pick_caught(script: bytes, field_types: bytes, original: Optional[bytes] = None) -> bytes:
-    """SCRIPT (the Trustee's talk) with a failed pick of his pocket talked away, back to his menu, or ending the talk
+    """SCRIPT (the Trustee's talk) with a failed pick of his pocket unnoticed or talked away, back to his menu, or ending the talk
     in a fight with him; and the pick offered only while he isn't WARY. Unchanged if the lines aren't there as the
     game has them (or already done). ORIGINAL: the game's script, as for with_asks."""
     original = original or script
@@ -453,18 +457,23 @@ def pick_caught(script: bytes, field_types: bytes, original: Optional[bytes] = N
     s = _Script()
     s.label("caught")
     s.say(FAILED, NARRATES)
-    s.op(SET, ("op", gpl.Op(0, RANDOM, [("n", fasttalk.DIE - 1)])), ("var", SET_LOCAL, OFFERED))
-    s.op(TEST, ("expr", [("var", LOCAL, OFFERED), "<", ("var", LONG, TALK)]))
+    s.op(TEST, ("expr", [("var", LONG, TALK), "==", ("n", UNNOTICED)]))
+    s.op(SKIP_UNLESS, ("label", "noticed"))
+    s.op(SET, ("n", USED), ("var", SET_LONG, TALK))
+    s.set(OFFERED, 1)
+    s.say(NOT_NOTICED, NARRATES)
+    s.op(GOTO, ("n", ops[i + 1].at))
+    s.label("noticed")
+    s.op(TEST, ("expr", [("var", LONG, TALK), "==", ("n", TALKED)]))
     s.op(SKIP_UNLESS, ("label", "fight"))
-    s.op(SET, ("expr", [("var", LOCAL, OFFERED), "+", ("n", ROLLED)]), ("var", SET_LONG, TALK))
-    s.set(OFFERED, 0)
+    s.op(SET, ("n", USED), ("var", SET_LONG, TALK))
     s.say(EXCUSE, NARRATES)
     s.page()
     s.say(BELIEVED)
     s.say(HAND_KEPT, NARRATES)
     s.op(GOTO, ("n", ops[i + 1].at))
     s.label("fight")
-    s.op(SET, ("expr", [("var", LOCAL, OFFERED), "+", ("n", ROLLED)]), ("var", SET_LONG, TALK))
+    s.op(SET, ("n", USED), ("var", SET_LONG, TALK))
     s.say(GRABBED, NARRATES)
     s.page()  # (without the click the fight waits for good behind his open menu: played, 2026-12-23)
     s.op(0x22, ("n", SIDE), ("n", TRUSTEE), ("n", FOE), ("n", 0))
@@ -481,25 +490,47 @@ def pick_caught(script: bytes, field_types: bytes, original: Optional[bytes] = N
     return bytes(out)
 
 
+class Outcome(NamedTuple):
+    """What the thief's next failed pick at the Trustee's pocket comes to."""
+    log: List[str]
+    key: Optional[str]  # to remember, once caught and talked away (pickpocket.caught_key)
+
+
 class TrusteeTalk:
-    """The Loader's side of a thief caught at the Trustee's pocket: the need written, the roll told."""
+    """The Loader's side of a thief's failed pick at the Trustee's pocket: the dice thrown ahead, and told once used."""
 
     REGION, NAME = 0x29, "Trustee"  # (the slave pens)
 
     def __init__(self):
-        self.told = None  # (what the need was last written for: the thief's name, the chance, their key)
+        self.dice = self.throw()
+        self.next: Optional[Outcome] = None  # (what TALK was last written for)
 
-    def _now(self, gd):
-        """The thief who would pick his pocket (the leader), or None."""
+    @staticmethod
+    def throw() -> Tuple[int, int]:
+        """The next failed pick's move silently (d100) and fast talk (d20)."""
+        return random.randint(1, 100), random.randint(1, fasttalk.DIE)
+
+    def _comes_to(self, gd, tried) -> Tuple[int, Optional[Outcome]]:
+        """What TALK should hold now, for the thief who would pick his pocket (the leader): (0, None) with none."""
         thief = gd.whose_turn()
         if thief is None or not 0 <= thief < game.PARTY_SIZE or not gd.class_level(thief, game.THIEF):
-            return None
+            return 0, None
         him = next((c for c in sorted(set(gd.combatants().values())) if gd.living_npc(c) and gd.creature_name(c) == self.NAME), None)
         if him is None:
-            return None
+            return 0, None
         name = gd.creature_name(thief)
         key = pickpocket.caught_key(f"{gd.creature_name(0)}|{self.REGION}|{self.NAME}", name, pickpocket.thief_level(gd, thief))
-        return name, fasttalk.chance(gd, thief, him), key
+        if key in tried:
+            return WARY, None
+        d100, d20 = self.dice
+        unnoticed, line = pickpocket.slips_away(gd, thief, lambda: d100)
+        if unnoticed:
+            return UNNOTICED, Outcome([line, f"  {self.NAME} doesn't notice ({name} may try again)"], None)
+        said = fasttalk.talk(gd, thief, him, lambda: d20, lambda excuses: excuses[0])
+        if said.out:
+            told = f"  {self.NAME} starts no fight ({name} may try {self.NAME} again once a thief level is gained)"
+            return TALKED, Outcome([line, "  " + said.log, told], key)
+        return FOUGHT, Outcome([line, "  " + said.log, f"  {self.NAME} attacks the party"], None)
 
     def watch(self, gd, tried, remember) -> List[str]:
         """Each pass: TRIED the picks remembered, REMEMBER(key) one more."""
@@ -509,19 +540,14 @@ class TrusteeTalk:
         if not longs:
             return []
         now, out = struct.unpack("<i", gd.guest.read(longs + 4 * TALK, 4))[0], []
-        if self.told is not None and self.told[1].need is not None and ROLLED <= now < ROLLED + fasttalk.DIE:
-            name, found, key = self.told
-            d20 = now - ROLLED + 1
-            out.append(fasttalk.told(name, self.NAME, found, d20))
-            if d20 <= found.need:
-                out.append(f"  {self.NAME} starts no fight ({name} may try {self.NAME} again once a thief level is gained)")
-                remember(key)
-            else:
-                out.append(f"  {self.NAME} attacks the party")
-        self.told = self._now(gd)
-        need = 0 if self.told is None else WARY if self.told[2] in tried else self.told[1].need or 0
-        if need != now:
-            gd.guest.write(longs + 4 * TALK, struct.pack("<i", need))
+        if self.next is not None and now == USED:
+            out = self.next.log  # (after the game's own pick pockets line)
+            if self.next.key:
+                remember(self.next.key)
+            self.dice = self.throw()
+        want, self.next = self._comes_to(gd, tried)
+        if want != now:
+            gd.guest.write(longs + 4 * TALK, struct.pack("<i", want))
         return out
 
 

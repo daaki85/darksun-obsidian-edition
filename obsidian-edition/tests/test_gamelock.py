@@ -681,6 +681,9 @@ class SettingsTests(unittest.TestCase):
 
 
 class ConnectTests(unittest.TestCase):
+    def setUp(self):
+        self.addCleanup(launch.release_game)  # (cmd_dicelog lets the lock go, and these call its work alone: #1820)
+
     def test_dicelog_closes_the_process_when_log_construction_fails(self):
         guest = mock.Mock(**{"proc.pid": 7})
         with mock.patch.object(cli, "connect", return_value=guest), \

@@ -261,6 +261,7 @@ which bugs of its own are mended. First, what differs at more length.
   stood still in the Look pointer and the menus. With more time too: the volcano's core 4 hours, 3, 2½ or 2 by
   difficulty, the escape 90, 75, 60 or 45 minutes, half an hour left on the way back through the temple; the
   countdown still flashes red at each quarter, and resting at the temple's fire ring still sets off the eruption.
+  Leaving the erupting temple by its tapestry loses it for good, so the tapestry asks first.
   The temple's crafts take a sixth of the time: Kell's crystal sword and Elovan's gloves 4 hours of game time (a day
   before), Zydeko's scrolls and Xarax's potions 8 to 36 hours; and Romila waits 15 minutes for the party where she waited 6. Aravinda's and the Cup of Life's times
   were on the game clock already and are as they were.
@@ -382,7 +383,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [The Grey Isles](FEATURES.md#the-grey-isles) | no | Shattered Lands only; its items come with a party that has them |
 | [The City of Draj](FEATURES.md#the-city-of-draj) | no | Shattered Lands only; its items come with a party that has them |
 | [Picture and music](FEATURES.md#picture-and-music) | the picture | the music device isn't needed: the sequel's music is its CD's audio |
-| [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) | Wide view, Smooth scrolling, Map zoom at the start, the map edge and Full log | the MT-32 ROMs and GUS patches change nothing (its music is the CD's); the map edge's rate is the sequel's alone |
+| [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) | Wide view, Smooth scrolling, Map zoom at the start, the map edge, Show FPS and Full log | the MT-32 ROMs and GUS patches change nothing (its music is the CD's); the map edge's rate is the sequel's alone |
 | [Shattered Lands' screens and icons in the sequel](FEATURES.md#shattered-lands-screens-and-icons-in-the-sequel) | the sequel's alone | [Shattered Lands' look](#shattered-lands-look-in-the-sequel) |
 | [More saves](FEATURES.md#more-saves), [quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave), [saves under their names](FEATURES.md#saves-under-their-names) | yes | in the sequel's own save window, the named saves in a folder of their own ([saves in the sequel](#saves-in-the-sequel)) |
 | [The ADD list shows the character](FEATURES.md#the-add-list-shows-the-character) | yes | — |
@@ -658,8 +659,8 @@ from the air drakes' nest ([the net's row](ITEMS-RAVAGER.md#wake-of-the-ravagers
 **Kalaobuta's book and club when she is charmed.** A charm (Charm Person, Charm Mammal) that ends the fight in
 the templars' meeting room takes Kalaobuta off the map, as the game does with every charmed foe when its fight
 ends, and in the game her things went with her: the sequel's only Spellbook of Pebble to Boulder and her Toothed
-Club +2. With the Loader she leaves both on the floor where she stood, beside her note. Killed, she drops them
-as before.
+Club +2. With the Loader she leaves both on the floor where she stood, and the Bracelet of Life Drain the mod gives
+her, beside her note. Killed, she drops them as before.
 
 **The sequel's lost items.** Some of the sequel's own items were in its data but in no one's hands: no
 person, body, chest or script gave them, and two only SSI's own party transfer (CHARTRAN) made, for
@@ -668,7 +669,8 @@ nineteen (Agafari Sage, Sandstrider, the Metal Dagger +1, the Trikal +2, the Dou
 +3, the Darts +1 and Arrow of Binding, the Javelin +2 and Javelin Lightning, the Arrow of Harm, the Helm +3,
 the Shield +3, the Leather Armor +3 of Free Action, the Scale Armor +1, the two Ioun Stones, the Circlet of
 Clarity and the Gem of Sunray) is in a new game, with the sequel's own stats; the Ioun Stone that gave
-movement +0 gives WIS +1. Where each is: [the sequel's items](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) (marked
+movement +0 gives WIS +1. So are the seven psionic bracelets nobody gave (Life Drain, Animal Affinity, Flesh Armor,
+Energy Containment, Intellect Fortress, Psionic Blast and Synaptic Static). Where each is: [the sequel's items](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) (marked
 "the mod: no one had it").
 
 A game saved before keeps what its people and chests had, but Notaku's stall gets the dagger as the mod's

@@ -20,6 +20,8 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   (r 0.11 over the whole fight); a hide heard alone matched r 0.996. The game plays nothing much on its own while the party stands about: a
   recording of minutes was silence but for a second at the start. The game's own 53 and 96 recorded
   at peaks near 2,800.
+- **Shattered Lands' music in DOSBox records as silence** with GOG's `SOUND.CFG` (it picks the MT-32): choose the Sound Blaster's in the test copy
+  ([log](logs/2026-12-27-music-on-pages.md)).
 - **A sound under the music, on Recompiled** ([log](logs/2026-12-26-draj-three-stories.md)): `soundheard.py $PT_AUDIO A B 72 53 36` takes the
   sounds by number out of the game's files. r is 0.15 to 0.25 for the one played and 0.03 or less for the others.
 - **Comparing loudness** (logs/2026-11-09-sounds-louder.md): `playsound.py N` for each sound with 3 s

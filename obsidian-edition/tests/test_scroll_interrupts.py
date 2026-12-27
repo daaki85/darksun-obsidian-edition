@@ -21,6 +21,7 @@ TSR, GAME_DS, SS, CALLER, IF = td.TSR, td.GAME_DS, td.SS, td.CALLER, td.IF
 STUBS = 0x7800                  # the INT 33h stand-in and the game's mouse handler's
 DGROUP_SEG, CENTRE_SEG = 0x4356, 0x191F
 MAP_THINGS, CAM_X = 0x6694, 0x1178
+LOOP_ON, LOOP_OUT = 0x0BB6, 0x1CBEE - 0x1CAB1  # (0 while a window is up; the way out, from the call's end)
 
 # INT 33h: function 3 notes its caller's flags (STUBS:0100h) and gives buttons 0 at (100, 100);
 # function 4 notes nothing. The game's handler notes its flags (0102h) and counts (0104h). The
@@ -96,6 +97,7 @@ class ScrollInterruptTests(unittest.TestCase):
         code = assemble(CENTRE_ASM % (centre_off + 0x200, centre_off + 0x202))
         mu.mem_write(self.centre, code)
         mu.mem_write(GAME_DS * 16 + CAM_X, struct.pack("<HH", 0, 0))
+        mu.mem_write(GAME_DS * 16 + LOOP_ON, b"\x01")  # (no window is up)
 
     def word(self, name, value=None, plus=0):
         at = TSR * 16 + self.sym[name] + plus
@@ -158,6 +160,20 @@ class ScrollInterruptTests(unittest.TestCase):
         drew_flags, drew = self.notes(self.centre + 0x200, 2)
         self.assertEqual(drew, 1)
         self.assertFalse(drew_flags & IF)
+
+    def test_a_window_opened_in_the_pass(self):
+        """F9's: the pass goes to the loop's own end, with the call's four words off the stack and the registers kept."""
+        mu, r = self.mu, td.r
+        mu.mem_write(GAME_DS * 16 + LOOP_ON, b"\0")
+        mu.mem_write(CALLER * 16 + 0x100, bytes((0xCD, self.vec, 0xA9, 0, 0)))
+        mu.mem_write(SS * 16 + 0x800 - 8, struct.pack("<HHHH", 0, CALLER, 2, CALLER))
+        kept = dict(ds=GAME_DS, ss=SS, ebp=td.BP, esi=0x1234, edi=0x5678)
+        for name, value in dict(kept, cs=CALLER, esp=0x800 - 8, eflags=IF | 2).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+        out = 0x105 + LOOP_OUT
+        mu.emu_start(CALLER * 16 + 0x100, CALLER * 16 + out, count=2_000_000)
+        self.assertEqual((mu.reg_read(r.UC_X86_REG_IP), mu.reg_read(r.UC_X86_REG_SP)), (out, 0x800))
+        self.assertEqual({name: mu.reg_read(getattr(r, "UC_X86_REG_" + name.upper())) for name in kept}, kept)
 
 
 if __name__ == "__main__":

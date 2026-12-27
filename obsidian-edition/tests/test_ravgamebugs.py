@@ -15,11 +15,11 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import gff, ravager, spelltexts  # noqa: E402
+from dsloader import gamepatch, gff, ravager, spelltexts  # noqa: E402
 from test_ravkits import ASM  # noqa: E402
 
 try:
-    from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
+    from unicorn import Uc, UC_ARCH_X86, UC_HOOK_CODE, UC_MODE_16
     from unicorn import x86_const as r
 except ImportError:
     Uc = None
@@ -28,7 +28,7 @@ TSR, GDS, SS = 0x1000, 0x6000, 0x7000
 CREATURES, ITEMS, TYPES, SHEETS = 0x4800, 0x4900, 0x4A00, 0x4B00
 FIGHTERS = GDS + 0x3F49 - 0x47E0  # (the combatants' segment: DSCLOG2's FIGHTERS_SEG)
 HLT = 0xFFF0
-WOTR = os.environ.get("DSUN_WOTR")
+SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
 
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
@@ -420,6 +420,213 @@ class ShotFacingTests(unittest.TestCase):
         self.assertEqual([self.facing(*way, False) for way in ((10, -80), (80, -10), (10, 80), (-80, 10))], [2, 0, 2, 4])
 
 
+@unittest.skipIf(Uc is None or not (WOTR or SL), "needs unicorn and the games' files")
+class WardsFaultsTests(unittest.TestCase):
+    """ElWardoLoco's findings of 2026-12-27: the games' own routines, as they are and with the Loader's patches."""
+
+    def code(self, folder: str, patches, start: int, end: int, patched: bool) -> bytes:
+        if not folder:
+            self.skipTest("needs this game's files")
+        with open(os.path.join(folder, "DSUN.EXE"), "rb") as f:
+            f.seek(start)
+            code = bytearray(f.read(end - start))
+        for p in patches if patched else ():
+            if start <= p.offset and p.offset + len(p.original) <= end:
+                at = p.offset - start
+                self.assertEqual(bytes(code[at:at + len(p.original)]), p.original, p.name)
+                code[at:at + len(p.original)] = p.replacement
+        return bytes(code)
+
+    def run_code(self, code: bytes, at: int, end: int, stack=(), **regs):
+        """CODE, its first byte at offset AT, run from there until END; BP and SP over the words of STACK."""
+        mu = Uc(UC_ARCH_X86, UC_MODE_16)
+        mu.mem_map(0, 0x100000)
+        mu.mem_write(TSR * 16 + at, code)
+        mu.mem_write(SS * 16 + 0x800, struct.pack("<%dH" % len(stack), *stack))
+        for reg, value in dict(dict(cs=TSR, ds=GDS, es=0, ss=SS, esp=0x7C0, ebp=0x800), **regs).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+        mu.emu_start(TSR * 16 + at, TSR * 16 + end, count=1000)
+        return mu
+
+    def test_the_gravest_condition_weighs_most(self):
+        """The weights' routine with each of its 99 ways in: the game's all 1, the Loader's 1 to 99."""
+        for patched, want in ((False, {1}), (True, set(range(1, 100)))):
+            code = self.code(WOTR, ravager.PATCHES, 0x7A5AF, 0x7A6AE, patched)
+            starts, at = [0x7A5BE], 0x7A5C2
+            while at < 0x7A6AA:
+                starts.append(at)
+                at += 2 if at < 0x7A63E else 3
+            got = set()
+            for start in starts:
+                mu = Uc(UC_ARCH_X86, UC_MODE_16)
+                mu.mem_map(0, 0x100000)
+                mu.mem_write(TSR * 16, code)
+                mu.reg_write(r.UC_X86_REG_CS, TSR)
+                mu.reg_write(r.UC_X86_REG_DX, 0)
+                mu.emu_start(TSR * 16 + start - 0x7A5AF, TSR * 16 + 0x7A6AA - 0x7A5AF)
+                got.add(mu.reg_read(r.UC_X86_REG_DX))
+            self.assertEqual(len(starts), 99)
+            self.assertEqual(got, want)
+
+    def bar(self, folder, patches, start, number, most, patched):
+        code = self.code(folder, patches, start, start + 33, patched)
+        stack = [0] * 7 + [most, number & 0xFFFF]
+        return self.run_code(code, 0x100, 0x100 + 33, stack).reg_read(r.UC_X86_REG_CX)
+
+    def test_a_bar_below_nothing_is_empty(self):
+        for folder, patches, start in ((WOTR, ravager.PATCHES, 0x7AD17), (SL, gamepatch.PATCHES, 0x725EC)):
+            if not folder:
+                continue
+            for number, most in ((0, 50), (1, 50), (25, 50), (49, 50), (50, 50), (300, 300), (7, 0), (3, 7), (333, 399)):
+                with self.subTest(start=hex(start), number=number, most=most):
+                    self.assertEqual(self.bar(folder, patches, start, number, most, True),
+                                     self.bar(folder, patches, start, number, most, False))
+            self.assertGreater(self.bar(folder, patches, start, -3, 50, False), 82)
+            self.assertEqual(self.bar(folder, patches, start, -3, 50, True), 0)
+
+    def test_a_copy_empties_nothing_it_has_no_source_for(self):
+        """The file copy, its calls answered here: the opens asked for, its answer, and SI, DI and SP as they were."""
+        for folder, patches, start, less in ((WOTR, ravager.PATCHES, 0x3A640, 0), (SL, gamepatch.PATCHES, 0x35E2A, 10)):
+            if not folder:
+                continue
+            for patched in (False, True):
+                for source in (5, 0xFFFF):
+                    with self.subTest(start=hex(start), patched=patched, source=source):
+                        code = self.code(folder, patches, start, start + 0x171, patched)
+                        opens, left = [], [300]
+                        near = lambda uc, n: struct.unpack("<%dH" % n, uc.mem_read(SS * 16 + uc.reg_read(r.UC_X86_REG_SP), 2 * n))
+
+                        def step(uc, at, size, _):
+                            offset = at - TSR * 16
+                            if offset >= len(code) or code[offset] != 0x9A or size != 5:
+                                return
+                            routine = struct.unpack_from("<H", code, offset + 1)[0] - less  # (SL's routines 10 bytes on)
+                            ax = dx = 0
+                            if routine == 0x86:  # open: the path, the mode
+                                opens.append(near(uc, 3)[2])
+                                ax = source if opens[-1] == 1 else 6
+                            elif routine == 0x127:  # the length
+                                ax = left[0]
+                            elif routine in (0x1AF, 0x22C):  # read, write: the count
+                                ax = near(uc, 5)[3]
+                            uc.reg_write(r.UC_X86_REG_AX, ax)
+                            uc.reg_write(r.UC_X86_REG_DX, dx)
+                            uc.reg_write(r.UC_X86_REG_IP, offset + 5)
+                        mu = Uc(UC_ARCH_X86, UC_MODE_16)
+                        mu.mem_map(0, 0x100000)
+                        mu.mem_write(TSR * 16, code)
+                        mu.mem_write(TSR * 16 + 0x800, b"\xf4")
+                        mu.mem_write(SS * 16 + 0x7C0, struct.pack("<10H", 0x800, TSR, 0, 0, 0, 0, 0, 0, 0, 0))
+                        for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x7C0, ebp=0x1234, esi=0x111, edi=0x222).items():
+                            mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+                        mu.hook_add(UC_HOOK_CODE, step)
+                        mu.emu_start(TSR * 16, TSR * 16 + 0x800, count=2000)
+                        self.assertEqual(opens, [1] if patched and source == 0xFFFF else [1, 0x3002])
+                        self.assertEqual(mu.reg_read(r.UC_X86_REG_AX), 0 if source == 0xFFFF else 1)
+                        self.assertEqual([mu.reg_read(x) for x in (r.UC_X86_REG_SI, r.UC_X86_REG_DI, r.UC_X86_REG_BP, r.UC_X86_REG_SP)],
+                                         [0x111, 0x222, 0x1234, 0x7C4])
+
+    def test_a_click_ends_a_power_and_the_shell(self):
+        """The Effects screen's click from the entry found (CX) on: a power (EBh to 10Ch) ends as before, Anti-Magic Shell
+        (68) too; any other spell stays, a new one whose low byte is 68's (144h) among them."""
+        code = self.code(WOTR, ravager.PATCHES, 0x8B07E, 0x8B106, True)
+        code = bytearray(code)
+        with open(os.path.join(WOTR, "DSUN.EXE"), "rb") as f:  # (the two compares ravspells' sites take, as the game's)
+            f.seek(0x8B088)
+            code[0x0A:0x11] = f.read(7)
+            f.seek(0x8B098)
+            code[0x1A:0x21] = f.read(7)
+        ends = {68, *range(0xEB, 0x10D)}
+        for spell in (1, 67, 68, 69, 234, *range(0xEB, 0x10D), 0x10D, 0x12A, 0x140, 0x144, 0x145):
+            with self.subTest(spell=spell):
+                mu = Uc(UC_ARCH_X86, UC_MODE_16)
+                mu.mem_map(0, 0x100000)
+                mu.mem_write(TSR * 16, bytes(code))
+                mu.mem_write(0x3700 + 0x24F + 30, struct.pack("<HHBB", 2, spell, 0, 9))
+                mu.mem_write(0x3700 + 0xB44, struct.pack("<H", 2))
+                marks = 0x3700 + 0x8E2
+                mu.mem_write(marks, b"\x01" * 0x200)
+                for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x7C0, ecx=3).items():
+                    mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+                hit = []  # the effect's end (8B0E2h) or the way out (8B104h, its jump)
+
+                def step(uc, at, size, _):
+                    if at - TSR * 16 in (0x64, 0x86):
+                        hit.append(at - TSR * 16)
+                        uc.emu_stop()
+                mu.hook_add(UC_HOOK_CODE, step)
+                mu.emu_start(TSR * 16, TSR * 16 + len(code), count=100)
+                self.assertEqual(hit, [0x64 if spell in ends else 0x86])
+                cleared = [i for i, b in enumerate(mu.mem_read(marks, 0x200)) if b != 1 and i != 0x262]
+                self.assertEqual(cleared, [2 * 0x22 + spell] if 0xEB <= spell < 0x10D else [])
+
+    def test_the_radius_asks_for_the_holder_s_side(self):
+        """The words pushed for the search (568h:D4h), the last the mask of sides."""
+        for side, was in ((0, 0), (1, 1), (2, 2)):
+            for patched, mask in ((False, was), (True, 1 << side)):
+                code = self.code(WOTR, ravager.PATCHES, 0x8202D, 0x82048, patched)
+                mu = Uc(UC_ARCH_X86, UC_MODE_16)
+                mu.mem_map(0, 0x100000)
+                mu.mem_write(TSR * 16, code)
+                mu.mem_write(CREATURES * 16 + 0x15, bytes((side,)))
+                mu.mem_write(GDS * 16 + 0x67C5 + 3 * 0x25, struct.pack("<HH", 0x1234, 0x5678))
+                for reg, value in dict(cs=TSR, ds=GDS, es=CREATURES, ss=SS, esp=0x7C0, ebx=0, esi=3).items():
+                    mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+                mu.emu_start(TSR * 16, TSR * 16 + len(code))
+                self.assertEqual(struct.unpack("<4H", mu.mem_read(SS * 16 + 0x7C0 - 8, 8)), (0x1234, 0x5678, 0x28, mask))
+
+    def test_power_word_stun_lasts_the_dice_s_rounds(self):
+        def seconds(dice, patched):
+            code = self.code(WOTR, ravager.PATCHES, 0x65A0D, 0x65A1F, patched)
+            mu = self.run_code(code, 0x100, 0x112, eax=dice)
+            self.assertEqual(mu.reg_read(r.UC_X86_REG_SP), 0x7C0 - 6)
+            return struct.unpack("<iH", mu.mem_read(SS * 16 + 0x7C0 - 6, 6))
+        for dice in range(1, 17):
+            self.assertEqual(seconds(dice, True), (dice * 60, 0))
+        self.assertEqual([seconds(dice, False)[0] for dice in (2, 4, 16)], [120, -16, -64])
+
+    def test_power_word_stun_leaves_the_strong_alone(self):
+        """From the test for 91 hit points: its jump lands on the "jmp" to the handler's way out (66A32h)."""
+        code = self.code(WOTR, ravager.PATCHES, 0x659FD, 0x65A1F, True)
+        at = 2 + code[1]
+        self.assertEqual(code[at], 0xE9)
+        self.assertEqual(0x659FD + at + 3 + struct.unpack_from("<h", code, at + 1)[0], 0x66A32)
+
+    def test_the_shell_ends_the_spells_and_stands(self):
+        """The sweep's step for one kind of effect ([bp-2]) whose entry is AX: whether it goes on to end the kind."""
+        spells = {3: 60, 5: 0xEB, 60: 0xEB}  # (entry: its spell; a power, 0EBh on, stays)
+        for kind, entry, ends, was in ((52, 3, True, False), (13, 5, False, True), (13, -1, False, False),
+                                       (4, 3, False, True), (60, 3, True, False)):
+            for patched, want in ((True, ends), (False, was)):
+                code = self.code(WOTR, ravager.PATCHES, 0x65DEC, 0x65E20, patched)
+                code = code[:20] + bytes.fromhex("2681bf5102eb00") + code[27:]  # (the mod's own site there: its compare)
+                code = code.replace(bytes.fromhex("b87003"), b"\xB8" + struct.pack("<H", TYPES))
+                mu = Uc(UC_ARCH_X86, UC_MODE_16)
+                mu.mem_map(0, 0x100000)
+                mu.mem_write(TSR * 16, code)
+                for n in range(113):
+                    mu.mem_write(TYPES * 16 + 0x251 + 10 * n, struct.pack("<H", spells.get(n, 0xEB if n in (52,) else 0)))
+                mu.mem_write(SS * 16 + 0x800 - 2, struct.pack("<H", kind))
+                for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x7C0, ebp=0x800, eax=entry & 0xFFFF).items():
+                    mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+                mu.hook_add(4, lambda uc, at, size, _: uc.emu_stop() if at - TSR * 16 in (0x1D, 0x34) else None)
+                mu.emu_start(TSR * 16, TSR * 16 + 0x34)
+                with self.subTest(kind=kind, entry=entry, patched=patched):
+                    self.assertEqual(mu.reg_read(r.UC_X86_REG_IP) == 0x1D, want)
+
+    def test_joined_texts_end_where_they_are_cut(self):
+        """26410h: the text's end is written at the place the copy's answer (DX:AX) and what is left (SI) say."""
+        code = self.code(WOTR, ravager.PATCHES, 0x26410, 0x26418, True)
+        mu = Uc(UC_ARCH_X86, UC_MODE_16)
+        mu.mem_map(0, 0x100000)
+        mu.mem_write(TSR * 16, code)
+        mu.mem_write(SHEETS * 16, b"x" * 32)
+        for reg, value in dict(cs=TSR, ds=GDS, es=0, ss=SS, esp=0x7C0, ebp=0x800, edx=SHEETS, eax=5, esi=4).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+        mu.emu_start(TSR * 16, TSR * 16 + len(code))
+        self.assertEqual(bytes(mu.mem_read(SHEETS * 16, 12)), b"xxxxxxxxx\0xx")
+
+
 class SlipBytesTests(unittest.TestCase):
     def test_a_two_class_member_s_second_pass_asks_the_first_s_bits(self):
         """The game's first pass over the classes asks 4 >> n (6C387h); the second asked 1 << n."""
@@ -430,6 +637,12 @@ class SlipBytesTests(unittest.TestCase):
     def test_split_widens_no_room_with_its_sign(self):
         patches = {p.name: p for p in ravager.PATCHES}
         self.assertEqual(patches["split_no_room"].replacement, bytes.fromhex("9890"))  # cbw / nop
+
+    def test_a_character_brought_over_leaves_the_difficulty_alone(self):
+        """The jump over "mov word [143Ah],3" (Hideous) is taken for every member, not only the game's own."""
+        patch = next(p for p in ravager.PATCHES if p.name == "import_keeps_difficulty")
+        self.assertEqual((patch.offset, patch.replacement), (0x58F16, bytes.fromhex("eb06")))  # jmp short, the same place
+        self.assertEqual(patch.offset + 2 + patch.replacement[1], 0x58F18 + len(bytes.fromhex("c7063a140300")))
 
 
 if __name__ == "__main__":

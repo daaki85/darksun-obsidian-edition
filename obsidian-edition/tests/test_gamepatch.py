@@ -230,6 +230,12 @@ class GamePatchTests(unittest.TestCase):
         p = {p.name: p for p in gamepatch.PATCHES}["music_fade"]
         self.assertEqual((p.offset, p.original, p.replacement), (0x1FB2A, bytes.fromhex("688813"), bytes.fromhex("68e803")))
 
+    def test_music_playing(self):
+        """A script's song is skipped only while that song plays (DS:3D75h), not when a script asked for it last (DS:1671h):
+        the main menu's after RESTART."""
+        p = {p.name: p for p in gamepatch.PATCHES}["music_playing"]
+        self.assertEqual((p.offset, p.original, p.replacement), (0x1FB1F, bytes.fromhex("39167116"), bytes.fromhex("3816753d")))
+
     def test_party_spread(self):
         """The whole party in view: the loading routine's "mov word [1168h],0" DSCLOG's SPREAD_LOAD,
         and the gathering routine's (after a fight) SPREAD_GATHER, one switch (PARTY_SPREAD)."""
@@ -583,9 +589,10 @@ class JumpIntoSiteTests(unittest.TestCase):
     # "jmp rel16" and "call rel16" bytes a byte scan finds landing in a patch that are no instruction
     # (data or the middle of one, checked against a disassembly): rand's, camera_still's, party_spread's
     # pp_click's and main_hand_first's (5C832h, in a table of words), and cr_ready's (67790h, in a table of words,
-    # its far call's kept segment), and timed_events_full's (208E1h, the middle of "cmp word [bp-18h],0"). (Short jumps, the switch tables' targets and the overlays' entries were checked
+    # its far call's kept segment), and timed_events_full's (208E1h, the middle of "cmp word [bp-18h],0"),
+    # and far_search_time's (1B5E8h, the middle of "shr ax,4"). (Short jumps, the switch tables' targets and the overlays' entries were checked
     # once against a disassembly too: only "path"'s jnz at 60D82h, in code that patch steps over.)
-    NOT_CODE = {0x7BE9, 0x1BFCA, 0x208E1, 0x5C832, 0x6BBCC, 0x67790, 0x89251}
+    NOT_CODE = {0x7BE9, 0x1B5E8, 0x1BFCA, 0x208E1, 0x5C832, 0x6BBCC, 0x67790, 0x89251}
 
     @staticmethod
     def target(at: int, code: bytes) -> int:

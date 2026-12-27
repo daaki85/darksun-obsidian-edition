@@ -817,6 +817,10 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-25](2026-12-25-speakers-who-knew-too-much.md) | The old gardener, Cuetzal, Xicotencatl, the villa's guard and the temple hall: lines that no longer count on what the party may not have met |
 | [2026-12-25](2026-12-25-stronger-animals.md) | The Far Sands' soldier kanks and the jaguars under Draj's pyramid made stronger: twenty-one fights at levels 7 to 12, the paralyzing bite, the rake, an old save |
 | [2026-12-25](2026-12-25-world-map-travel.md) | Travel by the world map, both games: every refusal with its reason, foes near the way in, the hours in the log, the waylaid banner |
+| [2026-12-26](2026-12-26-tome.md) | Matthias's tome: a count of its own, blank after seven reads, full again seven days later |
+| [2026-12-26](2026-12-26-quelles.md) | Hiuwar and Quelles: her weapon handed over, the peace no longer lost |
+| [2026-12-26](2026-12-26-bracelets.md) | The psionic bracelets: Mind Bar's power, and which seven nobody has |
+| [2026-12-26](2026-12-26-volcano-tapestry.md) | Wake's volcano tapestries: the way to the lava slab, and the two questions that warn of it; the monsters that stop fighting |
 | [2026-12-26](2026-12-26-shapeshift-helper-room.md) | Room for the druid's Shapeshift in both helpers: four routines to the tails, old against new |
 | [2026-12-26](2026-12-26-shapeshifter-kit.md) | The Shapeshifter on both games' kit page, and an older roster's Wanderer opened in the new build |
 | [2026-12-26](2026-12-26-beast-figures.md) | The druid's beasts as figures: every pose on a druid in both games, the animation script that goes with a picture, falling in time |
@@ -856,6 +860,23 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26](2026-12-26-feature-shorts.md) | The first one-feature short, the wide view: clips, clicks and music |
 | [2026-12-26](2026-12-26-beast-form-study.md) | A study for the druid's Shapeshift: poison by attack, a spell's weapon in the hand, what a fight writes anew on the sheet, both games |
 | [2026-12-26](2026-12-26-draj-play-notes.md) | Notes from Draj's side stories played through, and the item box's words after Codex's check (issues #1809 to #1813), on Dark Sun Recompiled |
+| [2026-12-26](2026-12-26-wake-panel-and-opening.md) | Wake's second log panel, the opening's narration told again after F9, F9 soon after F5, and a false alarm from writing past the creatures' table |
+| [2026-12-27](2026-12-27-f9-while-walking.md) | F9 while the party walks: the map drawn over the LOAD window, both games, the cause, before and after |
+| [2026-12-26](2026-12-26-chests-left-behind.md) | Chests left on the ground kept through a full area, both games: the cause, before and after |
+| [2026-12-26](2026-12-26-import-difficulty.md) | Wake of the Ravager: the difficulty that jumps to Hideous with a character the player made in Shattered Lands, before and after |
+| [2026-12-26](2026-12-26-healing-over-the-maximum.md) | Healing past the maximum: the cause in both games, before and after |
+| [2026-12-26](2026-12-26-followers.md) | Allies who stay behind: the far search made at every turn, the wait between steps, the spiders taken off the map |
+| [2026-12-27](2026-12-27-quick-saves-and-old-map-names.md) | Quick saves with the older ones only in the cloud, with their folder gone, in turns with RecompLauncher and after a second start, and a friend's map under your map's old name: both games beside 3.0.0, two faults found |
+| [2026-12-27](2026-12-27-old-lists-last-rows.md) | Wake of the Ravager: the catacombs' black (the map's own rock), the difficulty window in the first scene, damaged saves, the tome and bracelets in the wide view |
+| [2026-12-27](2026-12-27-psionicist-taken-back.md) | A psionicist clicked on and off on the creation screen: the disciplines stuck, and a cleric keeping all three; both games, and the unmodded one |
+| [2026-12-27](2026-12-27-wards-wake-faults.md) | ElWardoLoco's findings in Wake: the shell, breaking free, the quiet tunes, a save made in a web, before and after |
+| [2026-12-27](2026-12-27-walk-without-waits.md) | Each square of a walk waited an eighth of a second since 3.0.0: found and mended, both games on Recompiled |
+| [2026-12-27](2026-12-27-sheet-columns.md) | The wide character sheet's columns in line, both games on Recompiled |
+| [2026-12-27](2026-12-27-bracelet-carriers.md) | Wake of the Ravager: the six foes with a bracelet killed, followers who fall behind, the Underdark white after a second test jump |
+| [2026-12-27](2026-12-27-restart-leader.md) | A new game stood still after RESTART with a smaller party: the last leader's number, both games, the mend |
+| [2026-12-27](2026-12-27-controller-keys-page.md) | The controller's buttons on the Keys page, both games on Recompiled |
+| [2026-12-27](2026-12-27-music-on-pages.md) | The music under the Journal, calendar, Keys and map pages, and the menu's song after RESTART: before and after, both games, both programs |
+| [2026-12-27](2026-12-27-arena-coins.md) | The arena's crowd money: said, not thrown, after a win over one wave; counted after the words now |
 
 ## files/
 
@@ -1065,3 +1086,6 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26-whole-map-build.py](files/2026-12-26-whole-map-build.py) | [The whole map](2026-12-26-whole-map.md): makes the map, with every page opened and closed after each step, saves it and opens it again |
 | [2026-12-26-whole-map-sweep.py](files/2026-12-26-whole-map-sweep.py) | [The whole map](2026-12-26-whole-map.md): types in every box of every Scripts page, changes tab and comes back: kept, refused or lost |
 | [2026-12-26-whole-map-test.py](files/2026-12-26-whole-map-test.py) | [The whole map](2026-12-26-whole-map.md): opens the saved map and starts **Test from here** |
+| [2026-12-27-cloud-only-saves.c](files/2026-12-27-cloud-only-saves.c) | [Quick saves and old map names](2026-12-27-quick-saves-and-old-map-names.md): a library for `LD_PRELOAD` that lists the saves named in a file but can't open them, as a synced folder without internet |
+| [2026-12-27-own-map.py](files/2026-12-27-own-map.py) | [Quick saves and old map names](2026-12-27-quick-saves-and-old-map-names.md): writes a small map of a player's own with one item on the way, for either game |
+| [2026-12-27](2026-12-27-slip-away.md) | A failed pick slipped away from unnoticed, both games and the Trustee |

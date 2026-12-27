@@ -276,6 +276,8 @@ def _follow_once(args) -> None:
             lost = folderlock.follow(guest.proc.pid, "the dicelog command")
         except launch.GameBusy as e:
             raise CliError(str(e)) from None
+        except OSError as e:
+            raise CliError(f"The folder of the game that runs can't be read now ({e}). Run this command again.") from None
         if lost:
             launch.say(lost)
         while True:  # (read strictly: one held elsewhere isn't the defaults, every rule on, no pockets tried)

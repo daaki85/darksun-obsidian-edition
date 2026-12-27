@@ -42,9 +42,10 @@ in play (`ghost_draws`, `spec_hits`, ...): `helpervars.py NAME...` (`--sl` for D
 **The ambush for a party taken over from Shattered Lands** (2026-12-26, [Recompiled's own saves](logs/2026-12-26-recompiled-own-saves.md)):
 a level 5 party loses it. Hold it up with `ravmem.py hp=0:250 hp=1:250 hp=2:250 hp=3:250` every few seconds, and let
 `ravfight.py tabfight` fight with the dice log attached: without it Tab picks no foe and nobody attacks. Don't write to the foes
-with a loop over `ravfoeset.py`'s list. It also shows slots past the last creature (204 there), and a save made after a
-write to one of those never finishes loading. **Loading while INTR49 is spoken** (the ambush's narration) waits on the loading
-picture until the 48 seconds are over: that is the game's own loop, not a hang.
+with a loop over `ravfoeset.py`'s list. Write to no slot past 63: the table holds 64
+creatures, and the map's things follow it. A write there leaves a map with no party and few walls, and a save made after it is the same
+(a false alarm of 2026-12-26, [log](logs/2026-12-26-wake-panel-and-opening.md)). **Loading while INTR49 is spoken** (the ambush's narration) waits on
+the loading picture until the 48 seconds are over. Until the patches `narration_once*` every load in the sitting of a new game played it again.
 
 **A readied item's power, and saving in the sequel** (2026-12-04, logs/2026-12-04-ravager-aranda-shadowseeker.md): the
 game puts a weapon's helpful power on its wielder (an effect record at the game's effects, 10 bytes: owner, caster,
@@ -513,7 +514,8 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   jump, write the view's top left (DS:1408h, two words) to the spot less (160, 100), then U and Escape (USE
   opened and closed) redraw the map there, the party left where it stands: a picture of any placement
   without walking. Pick the jump's square as the open GMAP square (0) nearest the spot. A jump into Mines 3
-  near the throne (3Ah, 15, 46) lands in a fight.
+  near the throne (3Ah, 15, 46) lands in a fight. A second jump into 3Ah is all white unless flag 212 is set first: the test's doing
+  ([log](logs/2026-12-27-bracelet-carriers.md)).
 - **The other half of a two-layout region, for a look** (2026-11-28, [log](logs/2026-11-28-ravager-furniture-remaining.md)). After a jump, writing the camera (DS:1408h) into the half the story state hides (the Alliance HQ east of x 1024, the ruined layout) and USE / Escape draws it: enough for a picture, not for walking. Mosaic (0x3C, 18 37) lands in Ikibod's talk, which holds the camera; Cosmos (0x44, 37 27) is clear of the Tarrasque's area. `logs/files/2026-11-28-ravager-furniture-region.sh` takes a list of spots in one load.
 - **Auditing furniture coverage.** Start with every ETAB object and resolve its OJFF picture before filtering by artwork. Adjacent pieces can have unrelated picture IDs. Compare both stock and installed masks in map coordinates, then look in the room for a broken join. Stock-identical pictures under different IDs can receive different treatments. [Audit, reproduction command and example rooms](../reports/ravager-furniture/coverage-audit/README.md)
 - **Checking the two-piece red bed** ([join playtest](logs/2026-11-27-ravager-furniture-joins.md)). In a private Roost travel fixture, Alliance square (6, 26), Tyr (27, 5) and Mines 1 (122, 83) show the beds. The second Alliance layout requires the destroyed-headquarters story state. For that throwaway visit, set bit 2000h of script variable 87h:55h just before travelling to (70, 26). Region script MAS 51 reads that bit to select the eastern camera bounds. Launch fresh for each fixture if the game reuses the previous talk script. Confirm the scenery against the region map. Never save the fixture state.
@@ -746,6 +748,9 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   `__support/save/*` into the folder first (as `ravstart.sh` does; without them the game stops at once with
   `DARKSAVE.GFF to DARKRUN.GFF failed`). `play.log` in `obsidian-edition/` says when the dice log
   attaches ([the run](logs/2026-11-27-ravager-ingame-rolls.md)).
+- **Hearing the quiet tunes** ([log](logs/2026-12-27-wards-wake-faults.md)): Tyr's street, where a save loads, has a tune
+  of 106 seconds, so one can be waited for. DS:08BCh is the kind asked for (1 arriving, 2 walking, 3 a fight), DS:08BEh
+  the kind last played, DS:08BAh set while a pause runs, DS:43F8h the pause's count.
 
 ### Its controls
 
@@ -1087,6 +1092,14 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 - **Hit points raised for a test, then a level-up** (logs/2026-11-27-ravager-shinobi-spells.md): the level's hit points
   are worked from the edited ones and can come out negative. Raise them after a level-up, not before.
 
+- **A web's end without the wait** ([log](logs/2026-12-27-wards-wake-faults.md)): the web's event is in the first queue of
+  timed events (its address at DS:2A63h, how many at DS:2A6Bh, 17 bytes each). Its first dword, the due time, made 1
+  ends it at once.
+- **`ravknow.py` serves DOSBox alone**: its address is fixed there. On Recompiled write the bit yourself, at the program's
+  load + 3D620h + 39Ch + 15 a member (bit n is spell n).
+- **Who stands in a laid area** (the same log): 3 bytes a pair at 3B0h:0Fh (the creature, then the area's number), how
+  many at DS:2102h, beside the effects' own count at DS:2100h.
+
 ### Volcano floor checks
 
 From ravager-roost use the Reyhan fixture with flag 478 for Volcano 1 (120,48) beside the disc or (55,74) beside the fire ring. With camera (752,1088), Look at (91,116) and press Space to finish the rest. In Volcano 2 use 442 and (111,7) for the pit. F2, slot 1 and Return reload the Roost. Locate Reyhan visually after loading as the camera can shift. [Captures and script checks](logs/2026-12-18-ravager-floor.md)
@@ -1110,6 +1123,12 @@ From logs/2026-12-23-enemy-strong-spells.md:
 - **Several games at once**: a work folder, a display and a **copy of the mod's folder and the kit** for each. With one copy
   between two, the second game's Loader makes the shared copies of the game's files again under the first, and the first one's
   jumps then do nothing. Four at 35,000 cycles run at full speed on four processors, with little else beside them.
+
+### Looking at a thing on the map after a jump
+
+From logs/2026-12-26-volcano-tapestry.md: right-click at (160, 170), not near an edge (the view scrolls while the pointer is there), until the
+eye is up; click the thing, take a picture (the box opens left or right of it), then its green hand. A wall hanging answers only a leader who
+faces it. Set flags with `startat.py --rav ... --run` (gameflags.py reads Shattered Lands' alone; the tool then says NOT MOVED).
 
 ### Loot checks across the story
 

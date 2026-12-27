@@ -126,6 +126,12 @@ class Labels:
         self._slots[n] = None
         self._stale = True
 
+    def clear(self, guest, tsr_hdr: Optional[int]) -> None:
+        """All of them taken off, before a window that they would show through."""
+        for n, s in enumerate(self._slots):
+            if s is not None and tsr_hdr is not None:
+                self._clear(guest, tsr_hdr, n)
+
     def show(self, guest, tsr_hdr: Optional[int], thing: Optional[int], text: str, colour, now: float,
              priority: int = 0) -> None:
         """TEXT over map thing THING (a combatant) for SHOW_FOR seconds (CHARGE_FOR with PRIORITY 1),

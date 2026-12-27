@@ -1,6 +1,6 @@
 # pagedice.py PIDFILE [MAILBOX]: the Loader's dice log on the game whose pid is in PIDFILE, which also opens the
 # pages over the paused game when asked, with no click on the panel: `echo map > $WORK/page` opens the world map
-# (`calendar`, the calendar; `journal`, the Journal), and `trip Red Sands` starts the trip there (travel.py) as the map's TRAVEL does;
+# (`calendar`, `journal` and `keys` the others), and `trip Red Sands` starts the trip there (travel.py) as the map's TRAVEL does;
 # `head 109` gives the game the Journal that ends with entry 109 (never save after);
 # `waylaid` leaves "You have been waylaid!" for the next fight in this area. In DOSBox the pages need Tk: run it with /usr/bin/python3.12 and DISPLAY exported.
 # Wake of the Ravager: its folder is $RAV, by default $WORK/rav.
@@ -11,10 +11,10 @@ import types
 
 PT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(PT, "..", "obsidian-edition"))
-from dsloader import __main__, calendarscreen, dicelog, journalscreen, pagescreen, worldmap, worldmapscreen
+from dsloader import __main__, calendarscreen, dicelog, journalscreen, keysscreen, pagescreen, travel, worldmap, worldmapscreen
 
 ASKED = os.path.join(os.environ.get("PLAYTEST_WORK", "/tmp/playtest"), "page")
-SCREENS = {"map": worldmapscreen, "calendar": calendarscreen, "journal": journalscreen}
+SCREENS = {"map": worldmapscreen, "calendar": calendarscreen, "journal": journalscreen, "keys": keysscreen}
 with open(sys.argv[1]) as f:
     pid = int(f.read())
 if len(sys.argv) > 2:

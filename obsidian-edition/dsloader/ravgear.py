@@ -37,7 +37,7 @@ teaches (DSCLOG2's NS_SCROLL).
 """
 
 import struct
-from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
 from . import arms, dataitems, game, gff, icons, itemart, lightart, npcitems, ravitems, ravspells, ring, worldgear
 from .files import opened
@@ -247,6 +247,10 @@ OWN: Dict[str, int] = {
     "arrow of harm": 30024, "arrow of binding": 30025, "shield +3": 843, "armor +3": 834,
     "scale armor +1 chest": 852, "scale armor +1 arms": 850, "scale armor +1 legs": 851, "ioun stone": 30013,
     "circlet of clarity": 30018, "gem": 30020, "ioun stone wis": 30012,
+    # the psionic bracelets nobody could find (Daaki's, 2026-12-27: "Spread them over foes and chests")
+    "bracelet of flesh armor": 31403, "bracelet of animal affinity": 31407, "bracelet of energy containment": 31408,
+    "bracelet of intellect fortress": 31410, "bracelet of life drain": 31411, "bracelet of psionic blast": 31414,
+    "bracelet of synaptic static": 31416,
 }
 
 # Who carries or sells what: {the sequel's object: keys}. The shops (their sellers, in Limbo until their
@@ -309,9 +313,18 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     210: (WARDENS_CHEST,),
     436: ("wooden longsword +1", "lantern of continual darkness"),
     496: ("trikal +2", "double spear +3", "circlet of clarity", RING_OF_PROTECTION, WARDENS_HELM),
-    464: ("shield +3",),
+    464: ("shield +3", "bracelet of flesh armor"),
     438: ("scale armor +1 chest", "scale armor +1 arms", "scale armor +1 legs", "ioun stone wis", "arrow of harm"),
     3086: ("polearm +3", "ioun stone"),
+    # The seven psionic bracelets no one gave (Daaki's pick of places, 2026-12-27), each on someone the game places
+    # once: Senturnis (464, above), the Urik team's dead (3089, below), Kalaobuta (290), a preserver who attacks at the
+    # way out of Tyr; Ptar (139), the druid who fights the halflings of Humbleton forest; and three mind flayers of the
+    # Underdark: the kitchen's chef (533), the laboratory's with its key (537) and the Primarch (527).
+    290: ("bracelet of life drain",),
+    139: ("bracelet of animal affinity",),
+    533: ("bracelet of intellect fortress",),
+    537: ("bracelet of psionic blast",),
+    527: ("bracelet of synaptic static",),
     # plain carriers: people the party fights (the user's rule, 2026-11-30: "on NPCs the party fights or in shops
     # the party has access to, or in treasure chests the party is able to loot"), the bodies and chests below. Not the
     # Humbleton halflings (the Halfling 98, Strongrip 102, Axestopper 87, Cleave 83, whom the party heals), Irma (a
@@ -333,7 +346,7 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     11: ("bone dagger",),        # Nnamdi, a preserver, whose figure holds one
     160: (ROBE,),                    # Fermin, the defiler at the Crypt's door (the walkthrough's old man, killed)
     3088: ("metal dagger", "armor +3", "gem"),
-    3089: ("bone helm", "torch", "lantern of continual light"),
+    3089: ("bone helm", "torch", "lantern of continual light", "bracelet of energy containment"),
     2217: ("bone short sword",),
     3124: ("obsidian short sword",),
 }
@@ -460,6 +473,12 @@ def picture_object(key: str) -> int:
     if own is None:
         raise ValueError(f"no object number for Shattered Lands' {pic.sl}")
     return own
+
+
+def picture_objects() -> Set[int]:
+    """The objects whose pictures the items of GEAR show, those of an older version's saves (OLD_ART, OLD_CHITINWARD) too."""
+    old = (ravitems.own_object(gear.picture.sl) for gear in GEAR.values() if gear.picture.sl)
+    return {*map(picture_object, GEAR), *filter(None, old)}
 
 
 # Saves before #496 gave the greater pieces, +2 then, the lesser ones' (a transferred party's) object number: the

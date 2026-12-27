@@ -30,7 +30,7 @@ How to read an entry:
   [Wake of the Ravager](RAVAGER.md), entry by entry, is in [one
   table](RAVAGER.md#every-feature-in-the-sequel).
 
-**Every game switch is on by default** but Dark Sun Recompiled's Full log (the Loader's own **For
+**Every game switch is on by default** but Dark Sun Recompiled's Show FPS and Full log (the Loader's own **For
 developers** box starts off, and **Restore defaults** leaves it); untick one and the game's own way
 is back from then on, but what a saved game already has (people met, items given) stays in it. Each
 one's label, default, choices and when it takes effect are in the Loader's page's [Options tab at a
@@ -722,7 +722,7 @@ picture](ENGINES.md#the-picture), [the music device](ENGINES.md#the-music-device
 The switches only [Dark Sun Recompiled](RECOMPILED.md) reads (a separate program, still an
 alpha). **Switches** (Dark Sun
 Recompiled, from the next start): *Wide view*, *Smooth scrolling*, *Map zoom at the start*, *Wake of
-the Ravager's map edge*, *MT-32 ROMs*, *GUS patches* and *Full log*. In its wide view the creation
+the Ravager's map edge*, *Show FPS*, *MT-32 ROMs*, *GUS patches* and *Full log*. In its wide view the creation
 board's **SPELLS**, **PSIONICS** and **WEAPONS** buttons open the game's own pick windows
 before DONE ([on the creation screen](CHARACTERS.md#on-the-creation-screen)). More: [its
 switches](RECOMPILED.md#its-switches-on-the-options-tab). **Both games.**
@@ -841,7 +841,7 @@ the kits that hide their own way in [Kits](KITS.md). How it works: [DEVELOPMENT-
 #### Picking pockets
 
 A thief's **Pick Pockets** button, then a click on anyone in sight, out of a fight; the game had one
-pocket to pick. A thief who fails talks fast ([fast-talking](PLAYER-GUIDE.md#fast-talking)) or is attacked. At night, out of the light, the thief hides in shadows
+pocket to pick. A thief who fails rolls move silently to slip away unnoticed; one who fails that too talks fast ([fast-talking](PLAYER-GUIDE.md#fast-talking)) or is attacked. At night, out of the light, the thief hides in shadows
 first, for +20 to the pick. **Always on.** Rules: [thieves' skills and picking
 pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#picking-pockets). **Both games.**
 
@@ -952,7 +952,8 @@ works:
 
 ### Spells on the Effects screen
 
-A click on a spell's icon on the Effects screen no longer ends it (a psionic power still ends).
+A click on a spell's icon on the Effects screen no longer ends it (a psionic power still ends, and so does Wake of the Ravager's Anti-Magic Shell,
+under which its caster can't cast).
 **Always on.** More: [what the screens show](PLAYING-WITH-THE-MOD.md#what-the-screens-show). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#spells-on-the-effects-screen). **Both games.**
 

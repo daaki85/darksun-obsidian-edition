@@ -389,6 +389,21 @@ def menu_places(offset: int, segment: bytes) -> "Patch":
                                  "2689877d02"))  # mov es:[bx+27Dh],ax
 
 
+def title_leader(at: int, window: int, leader: int) -> "Patch":
+    """The title menu's routine putting the leader's number back to the first member, as a fresh start has it. RESTART
+    left the last party's: with nobody in that slot of the new party, and the party gathered, the first region's end
+    of a fight moved that missing member off the map. An empty record's place in the list of figures is -1, so the
+    game wrote before and past the list, over its table of memory blocks, and stood still (2026-12-27).
+
+    The room is the routine's test of its window's far pointer, read back from WINDOW:0 though DX:AX still hold it.
+    WINDOW and LEADER are the segments' numbers, which the game turns into addresses as it loads the overlay: the
+    word stays where it was, with another number."""
+    return Patch("title_leader", at,
+                 b"\xb8" + struct.pack("<H", window) + bytes.fromhex("8ec06626833e000000"),
+                 # push LEADER / pop es / and byte [es:369h],0 / or ax,dx (and the "jne" after it, as it was)
+                 b"\x68" + struct.pack("<H", leader) + bytes.fromhex("07" "268026690300" "0bc2"))
+
+
 def save_exit_mark(events: int, saved: int, left: int, call: bytes, back: int,
                    store: bytes) -> Tuple["Patch", ...]:
     """The save and load window's EXIT (and Esc, which goes the same way) clearing the mark that EXIT: SAVE GAME?'s
@@ -573,6 +588,26 @@ def main_hand_first(at: int, item_size: int, items: int, slot: int, type_size: i
     assert len(code) == 0xA5 <= length
     return code + b"\x90" * (length - len(code))
 
+
+# A bar's length in pixels (cx: the number x 164 / the most / 2, the same bytes in both games' programs: the number
+# [bp+10h], the most [bp+0Eh]) as the game has it, and with none for a number below 0, which it read as past 65,000
+BAR_LENGTH = bytes.fromhex("8b4e10" "69c9a400" "837e0e00" "7409" "8bc1" "33d2" "f7760e" "8bc8"
+                           "bb0200" "8bc1" "33d2" "f7f3" "8bc8")
+BAR_LENGTH_SIGNED = bytes.fromhex("8b4e10"      # mov cx,[bp+10h]
+                                  "0bc9" "7d02" "33c9"  # or cx,cx / jge / xor cx,cx: none below 0
+                                  "6bc952"      # imul cx,cx,82
+                                  "8bc1"        # mov ax,cx
+                                  "837e0e00" "7405"     # cmp word [bp+0Eh],0 / je
+                                  "33d2" "f7760e"       # xor dx,dx / div word [bp+0Eh]
+                                  "8bc8") + b"\x90" * 6  # mov cx,ax
+
+# The games' copy of a file onto another (the sequel's 3A640h, SL's 35E2Ah: a save made of DARKRUN.GFF, and DARKRUN.GFF
+# of a save) opened, and so emptied, the target even when the source hadn't opened. The source's handle in SI, a -1 goes
+# past the target's opening, DI still -1; the way out takes SP from BP, over what the skipped call leaves on the stack
+COPY_OPENS = bytes.fromhex("83c406" "8bf0" "b8023050" "16" "8d86d6fe" "50")
+COPY_OPENS_SOURCE_FIRST = bytes.fromhex("8bf0" "40" "7414" "90" "680230" "16" "8d86d6fe" "50")
+COPY_OUT = bytes.fromhex("5f5e8be55dcb" "5f5e8be5")  # (the second never reached; its last byte is the next segment's)
+COPY_OUT_FROM_BP = bytes.fromhex("8da6d2fe" "5f5e8be55dcb")
 
 EXTRA_HP_READS = (0x7878E, 0x787A4, 0x787BF, 0x787CF)  # (extra_hp_record's: Extra Hit Points' renewal)
 
@@ -1244,6 +1279,10 @@ PATCHES = (
     # pointed damage) already, in its damage adjustments (79BF9h), but left none of a blow of 2 or
     # less: at least 1, as the manual's, at its "sub si,2" (79C83h: DSCLOG's BIO_SITE)
     Patch("biofeedback_least", 0x79C83, bytes.fromhex("83ee02"), _site(BIO_SITE, 3)),
+    # Lend Health, Altruism and Water of Life (the giver's hit points for the target's wounds, 795A6h) on someone
+    # above the maximum, as Aid and Vampiric Touch leave them: under 0 was missing, read without its sign, so
+    # nothing was healed and the GIVER gained the difference. "ja" made "jg": nothing missing, nothing done
+    Patch("lend_over_most", 0x795DF, bytes.fromhex("77"), bytes.fromhex("7f")),
     # Cell Adjustment (psionic 151): 1d4 HP, not 2 ("push 2 / jmp", 795A2h: DSCLOG's CELL_SITE); its
     # record already cures disease (effect -13)
     Patch("cell_adjustment_heal", 0x795A2, bytes.fromhex("6a02eb72"), _site(CELL_SITE, 4)),
@@ -1441,6 +1480,12 @@ PATCHES = (
     # routine 35D1:265h, which waits the fade out with the game held: the grey screen after the intro
     # before the main menu). Wake of the Ravager's script command for it does nothing, no wait at all.
     Patch("music_fade", 0x1FB2A, bytes.fromhex("688813"), bytes.fromhex("68e803")),
+    # ... and it plays unless that very song is on. The game compared the script's song with the last one a
+    # script had asked for (DS:1671h), not with the one playing (DS:3D75h, kept by the music routine; an area's
+    # song doesn't touch the other): RESTART, or a party's death, runs the opening's script again, which asks
+    # for the main menu's song, 17, as it did at the start, so the area's song went on over the menu and the
+    # character creation. "cmp [1671h],dx" made "cmp [3D75h],dl".
+    Patch("music_playing", 0x1FB1F, bytes.fromhex("39167116"), bytes.fromhex("3816753d")),
     # the pointer starts in the middle of the screen, not at its right edge, and moves as far up and
     # down as across, from the game's start (DSCLOG's MOUSE_SET, MOUSE_INIT)
     Patch("mouse_set", 0x2A912, bytes.fromhex("c7062da10000"), _site(MOUSE_SET, 6)),
@@ -1644,6 +1689,8 @@ PATCHES = (
     # no row shown as chosen and LOAD left in use (it started a broken game). It goes on now as Up does from the last row,
     # which looks upwards for a save, once ("mov es,dx" was needless; "jz 74A21h" is "jnz 749EAh / jmp 74ACDh")
     Patch("load_down", 0x749E0, bytes.fromhex("8ec22680bf0200007437"), bytes.fromhex("26807f02007503e9e300")),
+    # RESTART's title menu: the leader is the first member again (the last party's fourth stopped a smaller new one)
+    title_leader(0x77F98, 0x398, 0x2C0),
     # EXIT: SAVE GAME?'s SAVE marks "quit after the save" in the word DS:54FEh (7173Ah, 6177Dh; read after a save or
     # a load at 74D33h); leaving the save window by EXIT or Esc clears it
     *save_exit_mark(0x748E5, 0x74D40, 0x74DD6, bytes.fromhex("9a2000a005"), 0x74C1C, bytes.fromhex("a3fe54")),
@@ -1872,6 +1919,13 @@ PATCHES = (
     Patch("price_buy", 0x8384B, bytes.fromhex("268b4f06"), _interrupt(VEC_PRICE, 4)),
     Patch("price_shown", 0x83BB1, bytes.fromhex("268b4f06"), _interrupt(VEC_PRICE, 4)),
     Patch("price_afford", 0x8310C, bytes.fromhex("66260fbf4706"), _interrupt(VEC_PRICE_EAX, 6)),
+    # The hit point bar of a creature below 0 hit points was drawn full (ElWardoLoco's finding, Preserver Engine)
+    Patch("bar_below_nothing", 0x725EC, BAR_LENGTH, BAR_LENGTH_SIGNED),
+    # The sequel's "area_pairs": SAVE 25 is the count of the effects, and the count of who stands in which laid area beside
+    # it (DS:1E26h; the pairs are SAVE 24) was left out
+    Patch("area_pairs", 0x3EA80, bytes.fromhex("02000000"), bytes.fromhex("04000000")),
+    Patch("copy_source_first", 0x35EA7, COPY_OPENS, COPY_OPENS_SOURCE_FIRST),
+    Patch("copy_way_out", 0x35F8F, COPY_OUT, COPY_OUT_FROM_BP),
     # A stack bought: its price times its count, worked out in a word ("mov ax,cx / imul bx / movzx eax,ax",
     # 838ACh for the test against the party's money, 838C1h for the charge, and "imul dx" at 83C0Fh for the
     # price under it, sprintf's "%d$"): a total past 65,535 was charged what was left of it, and one past
@@ -1978,7 +2032,7 @@ PATCHES = (
     # sphere or kit marked by itself. The game put in a fighter with P-KINESIS as the screen opened
     # and at a new race or sex ("push 3" before its two calls to 63C95h: class 0, none; DS:4980h, the
     # disciplines marked, 80h: none), and the first sphere at a click on a cleric, druid or ranger
-    # (DS:4982h); and P-KINESIS again at a psionicist taken back. DSCLOG puts no kit (KIT_OPEN).
+    # (DS:4982h). DSCLOG puts no kit (KIT_OPEN).
     Patch("cr_blank_open_disc", 0x65CB1, bytes.fromhex("c70680498000"), bytes.fromhex("c70680490000")),
     Patch("cr_blank_race_disc", 0x633B0, bytes.fromhex("c70680498000"), bytes.fromhex("c70680490000")),
     Patch("cr_blank_open_class", 0x660E0, bytes.fromhex("6a03"), bytes.fromhex("6a00")),
@@ -1986,7 +2040,18 @@ PATCHES = (
     Patch("cr_blank_cleric_sphere", 0x634E6, bytes.fromhex("c70682498000"), bytes.fromhex("c70682490000")),
     Patch("cr_blank_ranger_sphere", 0x63527, bytes.fromhex("c70682498000"), bytes.fromhex("c70682490000")),
     Patch("cr_blank_druid_sphere", 0x63568, bytes.fromhex("c70682498000"), bytes.fromhex("c70682490000")),
-    Patch("cr_blank_psi_disc", 0x635CC, bytes.fromhex("c70680498000"), bytes.fromhex("c70680490000")),
+    # A psionicist taken back: none of its three disciplines left marked, all three open to a click. The
+    # game marked P-KINESIS again and put the other two out of use (a click on P-KINESIS freed them); with
+    # only the mark left out, all three stood out of use with nothing to click (Daaki, 2026-12-27). And a
+    # cleric or druid kept all three: the spheres' window opening (640E4h) reads the marks still on the
+    # disciplines'. So: DS:4980h 0, the disciplines' window (DS:0EA2h, when up) cleared (63F85h), then the
+    # spheres (640E4h) for a cleric or druid, else the disciplines (641B9h), as the game had it. It ends
+    # before the old loop's far calls (6362Ah on), whose segments the overlay manager still fills in.
+    Patch("cr_blank_psi_disc", 0x635CC, bytes.fromhex(
+        "c7068049800068d20766ff36a411900ee8d80a83c4060bc0751468d30766ff36a411900ee8c40a83c4060bc0"
+        "7408900ee8e50ae99200900ee8b20bc706ae498000bef60733ffeb7aa1ae498506804975676a0366"), bytes.fromhex(
+        "c7068049000066833ea20e0074126668f607f80766ff36a20e0ee89c0983c40868d20766ff36a4110ee8bf0a"
+        "83c40608c0751a68d30766ff36a4110ee8ac0a83c40608c075070ee8a30be97b000ee8c70ae97400")),
     # ... and the die rolls the six scores with no class too (the game's die rolled them in one of
     # three loops, by how many classes, and with none only the age): the classes' count worked out
     # (DS:63B32h's mask: its bits counted into [BP-2], free till 659C5h) and the one-class loop run
@@ -2085,6 +2150,65 @@ PATCHES = (
     *(Patch(f"records_table_{at:x}", at, bytes.fromhex(f"8d{reg:02x}08fe"), bytes.fromhex(f"8d{reg:02x}18fd"))
       for at, reg in RECORDS_TABLE),
     Patch("records_most", 0x68294, bytes.fromhex("837eee50"), bytes.fromhex(f"837eee{RECORDS_MOST:02x}")),
+    # A chest left on the ground lost what the player had put in it. An area makes its things as the party comes near
+    # and has room for 272 (numbers 48 to 319); when it runs out, this loop (242ACh) drops every one out of sight that
+    # matters no more than the one wanted, and each is made again from its object's own records: a chest with what it
+    # held at first, a slain foe's body with none of his things. The same loop, written shorter, passes over an item
+    # that holds something (its record's +8 a list's number, not 9999: logs/2026-12-26-chests-left-behind.md)
+    Patch("chest_kept", 0x242C7, bytes.fromhex(
+              "33f6e9b600c45efc268a4f0580e10726837f06047d03e9a100268b073b064a577c2e3b0646577f28268a4704"
+              "98268b57022bd03b1648577c17268a470498268b57022bd03b1644577f06837e0800746ac45efc26837f0630"
+              "7c603a4e06775b268b5f06c1e3058b87ae668946fa80f9067305b80100eb0233c085460a741b666a006a0156"
+              "0ee8eaf883c408b8e2042b06721f3d64007623eb40666a00c45efc26ff77060ee8a9fd83c4060bc0740cc45e"
+              "fc8b46faf7d826894706468bc6c1e0038b1692668b1e906603d88956fe895efc3b36721f7303e92cff"),
+          bytes.fromhex(
+              "31f6e9ca00c41e906689f0"  # xor si,si; jmp next; again: les bx,[6690h]; mov ax,si
+              "c1e00301c3895efc8c46fe"  # shl ax,3; add bx,ax; mov [bp-4],bx; mov [bp-2],es
+              "26837f06300f8caf00268a4f05"  # cmp word [es:bx+6],byte 30h; jl more; mov cl,[es:bx+5]
+              "80e1073a4e060f87a100837e0800"  # and cl,7; cmp cl,[bp+6]; ja more; cmp word [bp+8],byte 0
+              "7526268b073b064a577c1d"  # jne away; mov ax,[es:bx]; cmp ax,[574Ah]; jl away
+              "3b0646577f17268a470498"  # cmp ax,[5746h]; jg away; mov al,[es:bx+4]; cbw
+              "268b570229c23b1648577c06"  # mov dx,[es:bx+2]; sub dx,ax; cmp dx,[5748h]; jl away
+              "3b1644577e75268b570689d3"  # cmp dx,[5744h]; jle more; away: mov dx,[es:bx+6]; mov bx,dx
+              "c1e3058b87ae668946fa6bda03"  # shl bx,5; mov ax,[bx+66AEh]; mov [bp-6],ax; imul bx,dx,byte 3
+              "8cd82de4098ec0"  # mov ax,ds; sub ax,4356h-3972h; mov es,ax
+              "2680bf360c017514"  # cmp byte [es:bx+0C36h],1; jne free
+              "266b9f370c15c4065d1601c3"  # imul bx,[es:bx+0C37h],byte 15h; les ax,[165Dh]; add bx,ax
+              "26817f080f27723f80f906731e"  # cmp word [es:bx+8],270Fh; jb more; free: cmp cl,6; jae drop
+              "f6460a0174186a006a00"  # test byte [bp+0Ah],1; jz drop; push byte 0; push byte 0
+              "6a01560ee8cdf883c408"  # push byte 1; push si; push cs; call 0x3c39; add sp,byte 8
+              "813e721f7e047227eb1c"  # cmp word [1F72h],4E2h-64h; jb done; jmp short more
+              "6a006a00520ee895fd"  # drop: push byte 0; push byte 0; push dx; push cs; call 0x4117
+              "83c40609c0740cc45efc8b46fa"  # add sp,byte 6; or ax,ax; jz more; les bx,[bp-4]; mov ax,[bp-6]
+              "f7d826894706463b36721f"  # neg ax; mov [es:bx+6],ax; more: inc si; next: cmp si,[1F72h]
+              "0f822eff"  # jb again
+              "9090")),  # 2 nops
+    # Someone who follows the party (order 11: "Yes, follow us") couldn't keep up. A figure waits a few ticks between
+    # two pictures of its walk; the party's walk waits none, so on a computer faster than the game's own days the party
+    # leaves a dark spider far behind. The game means its followers to hurry: 25572h spares them the wait
+    # other people have at each square. The step of order 11, which each pass of the map runs, takes the wait off its
+    # figure too (the picture record's +14h, DS:66A8h). It takes 4 bytes of the next order's step (10, walk up and
+    # talk), written shorter and starting 4 later: its place in the jump table is moved (2026-12-26-followers.md)
+    Patch("follower_pace", 0x209AA, bytes.fromhex(
+              "ff76fe56900ee8921683c4043d02007f76e9f7feeb71ff76fe56900ee87c1683c4043d01007f60ff76fe56"),
+          bytes.fromhex(
+              "ff76fe560ee893166bde20c687a866005b5b83f8027f70e9f1feff76fe560ee879165b5b487f60ff76fe56")),
+    Patch("follower_next", 0x20CFD, bytes.fromhex("2015"), bytes.fromhex("2415")),
+    # The game means to look for only one way of over 24 squares in 32 ticks (a third of a second), as each takes 3 or
+    # 4 of them: 203C8h skips one sooner than that after the last. But the time is noted only when a way was found,
+    # and by a distance nobody measured (it is worked out in the skip's own branch). So whoever can't reach the
+    # party (a spider beyond a wall that goes for it) looked again at every turn, and with six of them everybody
+    # else on the map, the followers too, took one step in the time of six searches. The distance is measured first
+    # now, and every far search notes its time and who made it (DS:164Ch and 164Eh, a dword before): the next one is
+    # 16 ticks later for those after them in the list, 24 for the others, so that all get their turn
+    # (2026-12-26-followers.md)
+    Patch("far_search", 0x203C8, bytes.fromhex(
+              "66a1d611662b064c166683f8207348ff76f6ff76f8ff76faff76fc9a0c00980883c4088946f03d18007e2c8b"
+              "de6bdb1cb872398ec026c6877703ff8bde6bdb13b87239baffff8ec0268b87aa08f7ea268987aa08e9d201"),
+          bytes.fromhex(
+              "8b3ed6112b3e4c16c1ef0383ef0390ff76f6ff76f8ff76faff76fc9a0c00980883c4088946f03d18007e2c39"
+              "364e1690b872398ec083d700781189364e169090b87239a1d611a34c16eb0c6bde1326f79faa08e9b7fd90")),
+    Patch("far_search_time", 0x205E9, bytes.fromhex("66a1d61166a34c16"), bytes.fromhex("9090909090909090")),
     # (not changed: DSCLOG reads the segment this "mov dx,<segment>" loads, the pointer's items')
     Patch("use_item_seg", 0x73A14, bytes.fromhex("ba8003"), bytes.fromhex("ba8003")),
     # The data path is argv[0] cut after its last \ or :, kept at DS:4B81h. The

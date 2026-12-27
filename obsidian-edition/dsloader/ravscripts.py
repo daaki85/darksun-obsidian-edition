@@ -96,6 +96,11 @@ SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
                         bytes.fromhex("6400b3") + b"\x61" * 17),
     "debug_pyramid": (("MAS ", 52), 0xA8, bytes.fromhex("4f0062920589161558ee904bd3b3665e4834f341932e6d3b32e45c0c"),
                       bytes.fromhex("6400c4") + b"\x61" * 25),
+    # Hiuwar and Quelles (the mosaic, GPL 108 and 109), 2026-12-26 (her weapon: SCRIPT_DETOURS):
+    #   quelles_remembers: number 74 keeps what each has said of the other (bits 1, 2, 4, 8). Asking her
+    #   too often set it to flag 286 & 16, always 0, and Hiuwar never says his part twice, so the peace
+    #   (75,000 XP) was out of reach. Now it keeps them (| 16, a bit nothing reads; its number as a word fills the line).
+    "quelles_remembers": (109, 0xFD, bytes.fromhex("16e2cd011edd8f10e1874a"), bytes.fromhex("16e2c7004ade8f10e1874a")),
 }
 
 
@@ -117,6 +122,12 @@ SCRIPT_DETOURS = tuple(
     for script, at, total in ((143, 0xC54, "8201"), (144, 0xAE7, "8202")))
 SCRIPT_FIXES.update({f"vouchers_{script}_take": (script, at, bytes.fromhex("5c7fff910b90"), bytes.fromhex("5c8200910b90"))
                      for script, at in ((143, 0xD5A), (144, 0xC84))})
+
+# Quelles (GPL 109) thanks the party with "Please take my weapon as a token" and drops object 652, a Lotulis
+# (2Fh at 134h: from her own pack), which she never carries, so nothing came (played 2026-12-26). One is
+# made and handed over by the game's own way (GPL 27 at 491: the leader's pack, or the ground if it is full).
+SCRIPT_DETOURS += (scriptfixes.Repair(
+    109, 0x134, bytes.fromhex("2f8f0191028c8926"), bytes.fromhex("16" "8c1e91028c" "8702" "1401eb001b"), "quelles_weapon"),)
 
 # As in GPL 322:116h, the total is a long and each individual payment fits
 # a signed word. Both the loop head and the remainder move with the detour.
@@ -231,6 +242,12 @@ CRAFT_CLOCKS = {60: (161, ((225, (0xB1, "18cd01bbd5e2873cd78f00e1"), (0x53F, "18
 SCRIPT_FIXES.update({f"craft_clock_{script}_{at:x}": (script, at, bytes.fromhex(was),
                                                       bytes.fromhex(was.replace(f"87{old:02x}", f"87{new:02x}")))
                      for old, (new, scripts) in CRAFT_CLOCKS.items() for script, *sites in scripts for at, was in sites})
+
+#   tome_*: Matthias's tome (GPL 184) goes blank after seven reads, but it counted them in number 28, which many
+#   areas' scripts share and GPL 27 (at 11Bh) sets to 0 as a new area starts: out and in again, and it was full. Its
+#   reads are number 187 now, its own (the scripts use 0-150; the Loader's others: areastory.LOADER_WORDS).
+TOME_READS, TOME_HOUR, TOME_WAIT = 187, 186, 7 * 24
+SCRIPT_FIXES["tome_266"] = (184, 0x266, bytes.fromhex("18871cd98f01"), bytes.fromhex("1887bbd98f01"))
 
 #   race_sex_*: a character's race and sex are its own record's (field 15: `.15.41`, `.15.42`, as the sequel's
 #   scripts read them over 140 times), but 17 places read field 41 or 42 straight off the active member (or the
@@ -538,6 +555,54 @@ SCRIPT_DETOURS += (
 PORTAL_VIEW_NOW = bytes.fromhex("220022892800000000" "220021892800008b0001f462" "5e7ffe892482018f068f00")
 SCRIPT_DETOURS += (
     scriptfixes.Repair(300, 0x411, bytes.fromhex("5e7ffe892482018f068f00"), PORTAL_VIEW_NOW, "portal_view"),
+)
+
+#   tapestry_*: the volcano's temple left by its tapestry while the volcano erupts (flag 437, before the core is
+#   sealed) sets flag 397 (GPL 218 at ABAh), and from then on the tapestry in Tyr's archives (GPL 163 at 4C3h) leads
+#   to a slab in the lava, where every member loses 40 hit points each ten seconds and nothing leads out. The story
+#   goes on without the volcano, but the game warned of neither step. Now each asks first: no at the temple leaves
+#   the party there to seal the core, no in the archives leaves it in Tyr.
+ERUPTING, TAPESTRY_ON, VOLCANO_LOST = ("var", 141, 437), ("var", 141, 479), ("var", 141, 397)
+LEAVE_TEMPLE = "The volcano is erupting! If you leave now, the temple is lost. Do you really want to leave?"
+ENTER_LAVA = ("Searing heat pours from the tapestry. You hear magma bubbling on the other side! Do you really want to "
+              "step through?")
+_CLOSE_BOX = gpl.encode_op((scriptfixes.PRINT, [("n", 98), ("var", 134, 3)]))
+_SAID_NO = bytes.fromhex("18e28c38e1d78f00")  # (if the yes or no answered is a no)
+
+
+def _ask_first(when: bytes, question: str, then: bytes) -> Tuple[bytes, Tuple[int, ...]]:
+    """THEN, the script's own commands, but if WHEN holds only after a yes to QUESTION (asked as GPL 218 at 22Eh asks
+    a party that rests in the eruption); a no ends the script."""
+    end = bytes((scriptfixes.ENDIF,))
+    return scriptfixes.flow(when, (scriptfixes.IF, "go"), scriptfixes.say(question), _SAID_NO, (scriptfixes.IF, "yes"),
+                            _CLOSE_BOX, bytes((scriptfixes.EXIT,)), ("label", "yes"), end, _CLOSE_BOX,
+                            ("label", "go"), end, then)
+
+
+_LEAVES = _test("(", ERUPTING, "and", TAPESTRY_ON, ")", "==", ("n", 1))  # (GPL 129 at 32h tests flags so)
+_IS_ON = bytes.fromhex("18cd01dfd78f003e0a5d")  # (the game's test that the tapestry is active, its IF too)
+_STEPS_IN = bytes.fromhex("4f007386031311f3")  # (the first command after the archives' own yes)
+_LEAVE_NOW, _LEAVE_PLACES = _ask_first(_LEAVES, LEAVE_TEMPLE, _IS_ON)
+_LAVA_NOW, _LAVA_PLACES = _ask_first(gpl.encode_op((scriptfixes.TEST, [VOLCANO_LOST])), ENTER_LAVA, _STEPS_IN)
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(218, 0xA22, _IS_ON, _LEAVE_NOW, "tapestry_leaves_eruption", relocate=_LEAVE_PLACES),
+    scriptfixes.Repair(163, 0x4B3, _STEPS_IN, _LAVA_NOW, "tapestry_into_lava", relocate=_LAVA_PLACES),
+)
+
+
+
+#   tome_filled, tome_read (TOME_READS, above): seven days after the read that left the tome blank its pages are full
+#   again (the user's, 2026-12-27: seven reads, seven days). Each read notes the game clock's hour in number 186.
+_TOME_FILLED, _TOME_PLACES = _code(
+    _test("(", ("var", 135, TOME_READS), ">", ("n", 6), ")", "and",
+          "(", "(", *_HOUR, "-", ("var", 135, TOME_HOUR), ")", ">=", ("n", TOME_WAIT), ")"), "if",
+    gpl.encode_op((0x16, [("n", 0), ("var", 7, TOME_READS)])), "endif",
+    _test(("var", 135, TOME_READS), ">", ("n", 6)), bytes.fromhex("3e025b"))  # (its IF too, as _RUMBLE_IF)
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(184, 0x1FF, bytes.fromhex("18871cd98f06" "3e025b"), _TOME_FILLED, "tome_filled",
+                       relocate=_TOME_PLACES),
+    scriptfixes.Repair(184, 0x2D2, bytes.fromhex("06871c"), bytes((0x06, 0x87, TOME_READS)) + gpl.encode_op(
+        (0x16, [("expr", _HOUR), ("var", 7, TOME_HOUR)])), "tome_read"),
 )
 
 
@@ -863,10 +928,10 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
 #   does with every charmed foe when its fight ends, with what she carries: the sequel's only Spellbook of Pebble to
 #   Boulder (object 31033) and her Toothed Club +2 (30014). Her handler for leaving the fight (GPL 133 at 2C0h, run
 #   at her death and at her charm's end alike) drops the note there unless storming the offices dropped it (flag
-#   350); now, first, each of the two she still holds is taken from her (5Ch) and left on the ground where she
+#   350); now, first, each of the things below she still holds is taken from her (5Ch) and left on the ground where she
 #   stood (25h), as the note is (the user's choice, 2026-11-30). The game's test of 350 and its IF come after (the
 #   jump back keeps no test), the IF's ENDIF the game's own.
-KALAOBUTA_DROPS = (-31033, -30014)  # (the book, the club)
+KALAOBUTA_DROPS = (-31033, -30014, -31411)  # (the book, the club, the mod's bracelet of Life Drain: ravgear.WHERE)
 _HER = ("var", 137, 38)  # (the one leaving: the game's command 09h at 2FAh gives her square from it)
 _NOTE_TEST = bytes.fromhex("18cd015ed78f00" "3e0354")  # (flag 350 clear, and its IF)
 _SQUARE = (("var", 137, 33), ("var", 137, 34))

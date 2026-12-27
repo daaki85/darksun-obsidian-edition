@@ -729,9 +729,11 @@ click, turns him on the party (22h 18 and 08h, as his own attacked part), starts
 **The click is needed**: with 35h run behind an open menu, the fight waited for good and the menu stayed up. Verified in
 play: [log](../playtest/logs/2026-12-23-caught-thief.md). Tests: `PickCaughtTests`.
 
-First the thief may talk the way out ([fast-talking](DEVELOPMENT-CHARACTERS.md#picking-pockets)). The Loader (`TrusteeTalk`, each pass
-in the pens) keeps what the leader's d20 needs in long number 18 (`TALK`); the script leaves its roll there (100 to 119), which the
-Loader tells in the dice log and puts the need back. Under the need, the excuse and his answer are said and his menu goes on. The
+First the thief may slip away unnoticed, then talk the way out ([picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets)). The script
+has 21 bytes of room left, so it rolls neither: the Loader (`TrusteeTalk`, each pass in the pens) throws both dice ahead and keeps what the
+leader's next failed pick comes to in long number 18 (`TALK`: 1 unnoticed, 2 talked away, 3 a fight). The script goes by it and
+puts 100 (`USED`) there; the Loader then tells the dice in the dice log and throws the next. Unnoticed, "He doesn't notice." is said and his menu
+goes on with the pick in it. Talked away, the excuse and his answer are said and his menu goes on without it. The
 Loader then remembers the thief and writes 50 (`WARY`): the command that offers the pick (local 13, at 8ABh) jumps to a test of it, so he isn't
 tried again at that thief level. With no Loader running, it is a new game's 0 and every failure is a fight. Tests: `TrusteeTalkTests`.
 
@@ -2144,9 +2146,12 @@ body's container after it died, and Ar'Anda read it: `YOU LEARN THE SPELL`.
   welcome to code after the script's end (`greeting_chunks`; the sequel's through `ravscripts`).
 - **The arena, Shattered Lands only** (script 2, `arena_script`, made in `kalzith`'s script pass): on a
   festival day the Announcer opens the visit with the festival (`OPENING`), a won wave's crowd throws
-  twice the purses (`CROWD`, and the quick win's awed crowd, `AWED_AT`), and the 1,000th visit promises
-  King Tectuktitlay's gifts that the next festival visit gives (`KING_GIFTS`, number 146). The words are in
-  the Loader's own script 225 (`WORDS_SCRIPT`, called from script 2; `kalzith.LOADER_SCRIPTS`).
+  twice the purses (`CROWD_AT`, and `AWED_AT` for the crowd awed by a win over a second wave, flag 13), and the
+  1,000th visit promises King Tectuktitlay's gifts that the next festival visit gives (`KING_GIFTS`, number 146). The
+  words are in the Loader's own script 225 (`WORDS_SCRIPT`, called from script 2; `kalzith.LOADER_SCRIPTS`). The
+  purses are counted after that call, in a part of ours ("count"): a call to another script (14h) clears the caller's
+  locals, the count too, so from 2.21.6 to 3.0.0 "The crowd throws money down to you." threw none
+  ([the log](../playtest/logs/2026-12-27-arena-coins.md)).
 - **The prizes, Shattered Lands only** (the sequel has none): the first arena visit on each festival of
   the game's first year gives two items (`PRIZES`, `PRIZE_WORDS`; numbers 141-145, `GIVEN`); in Teaquetzl
   (script 184, `village_script`) Chahl names a festival day, and prizes no visit gave are left in the

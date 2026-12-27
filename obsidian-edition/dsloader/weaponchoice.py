@@ -307,6 +307,41 @@ def finish_new(gd) -> List[str]:
     return out
 
 
+def archers_due(gd) -> List[Tuple[int, int, bytes]]:
+    """The party's Spellarchers with a weapon spec other than the bow: (member, the sheet's address, the
+    sheet). None with no spec at all: its weapon window may be up."""
+    from . import kitpages, kits
+    out = []
+    if gd.rules & (game.RULE_KITS | game.RULE_SPECIALIZE) != game.RULE_KITS | game.RULE_SPECIALIZE:
+        return out
+    sheets = game.table_pointer(gd.guest, gd.ds, game.SHEETS_PTR)
+    for member in range(game.PARTY_SIZE):
+        rec = gd.creature(member)
+        if len(rec) < game.CREATURE_SIZE or not rec[game.CREATURE_NAME]:
+            continue
+        at = sheets + struct.unpack_from("<H", rec, game.CREATURE_SHEET_INDEX)[0] * game.SHEET_SIZE
+        sheet = gd.guest.read(at, game.SHEET_SIZE)
+        if len(sheet) == game.SHEET_SIZE and kits.SPELLARCHER in kitpages.kit_ids(sheet) \
+                and {k for k in game.spec_kinds(sheet) if k} - {BOW + 1}:
+            out.append((member, at, sheet))
+    return out
+
+
+def archers_bow(gd) -> List[str]:
+    """A Spellarcher's weapon spec made the bow again, its only one, where it has another: Dark Sun
+    Recompiled's creation screen offered it every weapon up to 3.0.0 (Daaki, 2026-12-27). Its gear is left
+    as it is. Lines for the log."""
+    out = []
+    for member, at, sheet in archers_due(gd):
+        had = [specialize.KINDS[k - 1] for k in game.spec_kinds(sheet) if k and k != BOW + 1]
+        gd.guest.write(at + game.SPEC_SLOTS, game.respecced(sheet, [BOW + 1]))
+        if game.SPEC_MORE:  # (the sequel's four more)
+            gd.guest.write(at + game.SPEC_MORE, bytes(3))
+        out.append(f"{gd.creature_name(member)} is a Spellarcher: specialized in the bow alone, no longer in the "
+                   f"{' and the '.join(had)}.")
+    return out
+
+
 def class_gear(gd) -> List[str]:
     """The party's New characters' starting weapons, armour and shields that their classes can't
     use (restrict.usable: a druid's leather armour, given for its fighter class) left behind:

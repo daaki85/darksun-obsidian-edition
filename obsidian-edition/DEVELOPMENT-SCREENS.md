@@ -619,8 +619,10 @@ pointer (their USE screens' MAGE and LEVEL: the face 24 steps lighter, yellow le
 a list's lines get lighter parchment, darker while pressed. A screen whose places need another look overrides `looks`.
 
 - **DOSBox, DOSBox-X and an older Recompiled:** the first page is made, then a full-screen Tk window
-  takes the focus (so SDL lets go of the mouse) and the game is paused (`process.suspend`) until a button
-  closes it, Escape or the window closes. The
+  takes the focus (so SDL lets go of the mouse) and the game stands still until a button
+  closes it, Escape or the window closes. In DOSBox the helper holds the map's main loop (`quicksave.hold`: `SAVE_REQ` 8001h,
+  `STAND_STILL` in both helpers), interrupts on, so the music plays on. When the loop doesn't come round within 0.6 seconds (a
+  creature's turn in a fight), and in an older Recompiled, the whole program is paused (`process.suspend`), its music too. The
   game's window gets the focus and the pointer back after (`_game_window`: Windows, and Linux with
   `xdotool`; DOSBox's own Ctrl+F10 if its mouse was captured); when that fails the combat log says
   "Click the game to recapture the mouse."
@@ -871,7 +873,10 @@ THAC0. Verified in play (no log kept). Tests: `test_thac0_line`.
 `cr_keep_sphere*`; the sequel's the same names in `ravager.py`). The game gave a new character class
 3 (fighter) and the discipline mask 80h (psychokinesis) as the screen opened (65CB1h, 660E0h) and
 again on a race change (633B0h, 633FCh), and a priest's click put AIR in the sphere mask (4982h;
-the sequel's 42C0h/42C2h): those bytes are 0 now. The die switched on the class-slot count (one,
+the sequel's 42C0h/42C2h): those bytes are 0 now.
+A psionicist taken back (6358Bh's second half, 635CCh; 6B352h) marked P-KINESIS and put the other two
+out of use; `cr_blank_psi_disc` clears the disciplines' window instead (63F85h, 6BD0Ch: no mark, all in
+use) before the spheres' or the disciplines' window opens, as the first reads the marks still on it. The die switched on the class-slot count (one,
 two or three classes) and with none rolled nothing but the age: `cr_roll_any` counts the class
 bits into the first loop's count, so every case runs the one loop (the least scores are already 3
 for no class, `least_scores`). The two loops it no longer reaches hold `cr_ready`, DONE's check (a
@@ -1109,7 +1114,12 @@ stone with two parchments (`calendarboard.background`), and its one button. `COL
 if it is true in both games: check the key in the program's tables ([the game's
 keys](HOW-THE-GAME-WORKS.md#the-games-keys), `playtest/gamekeys.py`) and in DSCLOG's and DSCLOG2's `OUR_KEY` and
 `MAP_KEY`, not in the manual alone, which is wrong about Q. The page has room for 12 lines a side at 320 by 200, each
-meaning 20 letters at most. F5 and F9 show only while quick save is on (`log.quicksave.keys`). Test:
+meaning 20 letters at most. F5 and F9 show only while quick save is on (`log.quicksave.keys`).
+
+With a game controller on Dark Sun Recompiled, `CONTROLLER`'s two pages come first. `pagescreen.controller()` tells of one: the
+third letter of the word the program leaves in the mailbox (`G`; `S` when its A and B are changed over, `SWAPPED`). The
+buttons are the program's (`runtime/pad.c`), in the words of its `docs/PLAYING.md`: its `tests/unit/test_pad_words.py` reads
+`CONTROLLER`, the manual and what `pad.c` sends, and fails when they differ. Change a button there, its manual and this list together. Test:
 `test_keysscreen.py`, on the games' own files too with `DSUN_SL` and `DSUN_WOTR` set.
 
 ## Looting a body: T and Shift+T
@@ -1834,6 +1844,10 @@ arrow, or a palette cut short of its colours (a damaged game file), leaves no fi
   same time. That hold was the grey screen of about 5 seconds before the main menu. The patch makes
   it 3E8h (1 second), for every script's change of song. Wake of the Ravager's script command for
   it is an empty routine (no fade, no wait).
+- **The main menu's song after RESTART** (`music_playing`, always applied): the same command (1FB1Fh) skipped a song the
+  scripts had asked for last (DS:1671h), whatever played by then. An area's song (62363h) isn't noted there, so after RESTART or a
+  party's death the opening's request for song 17 was skipped and the area's song went on. It is compared with the song
+  playing (DS:3D75h) now.
 - **At the end** (`CINE_END`, the scenes' routine's `or si,si / jz`, where
   every scene comes, played or skipped) the arrow is wiped.
 
@@ -1888,6 +1902,12 @@ the ranges) and `MOUSE_INIT` (39F0Bh, after the reset). The sequel has no ICON
 6001 or PAL 1, so the Loader writes `POINTER.BIN` from the Shattered Lands
 folder (`ravager.write_pointer`).
 
+**The opening told once** (the patches `narration_once*`, `test_narration_once`). START GAME notes narration
+49 (`INTR49.VOC`) in a byte, selector 370h +4 (812C9h), and a map script's request another number; the
+loading picture (71E9Eh) plays what is noted there, 63h being none. The original never takes the note away,
+so every later LOAD in that sitting, F9's too, played the opening's 48 seconds again behind the picture (a click
+ended it). Now the note is 63h again once the wait is over. Shattered Lands has no such narration.
+
 **The message box in the sequel** (NO PATH FROM HERE, NO LINE OF SIGHT, a
 scroll's YOU LEARN THE SPELL) waits Shattered Lands' time from `MSG_SHOWN`
 (5 of the game's clock, 52 ms, as SL's box counts 10,000 event passes, about
@@ -1906,6 +1926,9 @@ is left on: two jumps in the screen's click handler (DSUN.EXE 7F226h and
 7F236h, the patches `effects_click_low` and `effects_click_high`) go to its way
 out instead of to the routine ending an effect. A psionic power's (spells 8Ah-ABh) still ends, as stopping it there is
 how a power is dropped.
+
+Wake of the Ravager's handler (8B08Fh, four patches `effects_click_*`) does the same, but for Anti-Magic Shell (spell 68):
+its caster can't cast while it stands, so a click ends it, by the way a power takes past its mark in the character's record.
 
 ## CHOOSE A SPELL's grid
 
@@ -2001,6 +2024,11 @@ silent for five seconds (`STATS_FRESH`) both are the game's again.
 **A key pressed while something is under way** isn't lost (`_held`): during an autosave, while a new save isn't seen in its folder yet, and for the
 three seconds in which a loaded game or a new companion settles, F5 and F9 wait and are done after it. Of a window that opens first the player is
 told (`BUSY`). F5 while a quick save is being written is that save: the game stands still meanwhile. F9 again while its window is on its way does nothing.
+
+**The pass F9's window opens in.** `SAVE_TICK` opens it in the middle of a pass of the map's main loop, where the game itself never does. The loop
+asks only at its start whether the map is up (DS:0BB6h, the sequel's 0D9Ch, 0 under a window), so the rest of the pass went on: when somebody had
+moved, their piece of floor, their shadows and the corner button were drawn over the window. It draws through the memory that then holds the
+window's art, hence the strange tiles. `PROBE_SCROLL` now asks the same after `SAVE_TICK` and goes where the loop goes (`LOOP_OUT`).
 
 **A save.** The Loader writes the file (the game's save path, DS:4B81h, `.\` as the Loader starts
 it, then `SAVQnn.SAV`) and the name into `SAVE_TEXT` (112 bytes in the tail, its offset at +1888)

@@ -23772,6 +23772,9 @@ section image
 ; loop asking where the pointer is (far pointers to x and y on the stack). The labels' pass done with
 ; interrupts off, then the call made as the game would (its segment read from the code, relocated),
 ; interrupts on again first if the caller had them on.
+LOOP_ON    equ 0x0D9C           ; DS: 0 while a window or a screen is up: the map's main loop does nothing then
+LOOP_ASKED equ 0x20235          ; (DSUN.EXE: after the loop's call that PROBE_SCROLL replaces ...
+LOOP_OUT   equ 0x20376          ;   ... and its end, where it goes with LOOP_ON 0)
 probe_scroll:
         pop word [cs:s_ip]
         pop word [cs:s_cs]
@@ -23820,7 +23823,10 @@ probe_scroll:
         call edge_mouse                 ; (the panel off while the game scrolls at the edge: EDGE_HOLD)
         call panel_mouse                ; (AX the buttons: a press on the panel kept from the game)
         call target_mouse               ; (... Enter's click on the chosen enemy: TARGETING)
-        push word [cs:s_fl]
+        cmp word [LOOP_ON], 0           ; (F9's window opened in this pass, or a script's: the rest of the pass
+        jne .on                         ;   drew the map and its figures over it. The game's own way out, as
+        add word [cs:s_ip], LOOP_OUT - LOOP_ASKED   ; where it asks this at the pass's start: a LEAVE)
+.on:    push word [cs:s_fl]
         push word [cs:s_cs]
         push word [cs:s_ip]
         iret
@@ -25095,8 +25101,11 @@ probe_follow:
         iret
 
 ; VIEW_MOVED: if the view has moved (CAM_X, CAM_Y not the panel's PANEL_CX, PANEL_CY) while the panel
-; is shown on the map, it is drawn again AL times (VIEW_AGAIN); CENTRE_BUSY keeps those draws from
-; coming here again. DS the game's; keeps all.
+; is shown on the map: with AL 1 (the game drew the move) only the place its scroll copied the panel to
+; (the panel's, moved by the old view less the new) is drawn again, the panel put again, and the whole view
+; left to the map's next pass (VIEW_REDRAW), as DSCLOG does: VIEW_AGAIN at once draws the top first, and the copy
+; was seen as long as that took, up to a second on a busy computer (a turn's start, 2026-12-26). Else drawn again
+; AL times (VIEW_AGAIN). CENTRE_BUSY keeps those draws from coming here again. DS the game's; keeps all.
 view_moved:
         cmp byte [cs:centre_busy], 0
         jne .ret
@@ -25113,17 +25122,32 @@ view_moved:
         mov bx, [CAM_Y]
         cmp bx, [cs:panel_cy]
         je .same
-.moved: mov bx, [CAM_X]
-        mov [cs:panel_cx], bx
-        mov bx, [CAM_Y]
-        mov [cs:panel_cy], bx
-        mov byte [cs:centre_busy], 1
-        push ax
+.moved: mov byte [cs:centre_busy], 1
+        pusha
+        mov si, [CAM_X]                 ; (SI, DI: how far the view moved; the panel's noted as it is now)
+        xchg si, [cs:panel_cx]
+        sub si, [cs:panel_cx]
+        mov di, [CAM_Y]
+        xchg di, [cs:panel_cy]
+        sub di, [cs:panel_cy]
+        cmp al, 1
+        jne .again
+        lea ax, [si + PANEL_X0]
+        lea cx, [si + PANEL_X0 + PANEL_W - 1]
+        mov bx, [cs:panel_drawn]
+        add bx, di
+        mov dx, bx
+        add dx, [cs:panel_rows]
+        dec dx
+        call redraw_rect
+        call panel_draw_pointer
+        inc byte [cs:view_redraw]
+        jmp .done
 .again: mov byte [cs:va_done], 0
         call view_again
         dec al
         jnz .again
-        pop ax
+.done:  popa
         mov byte [cs:centre_busy], 0
         inc word [cs:centre_redraws]
 .same:  pop bx
@@ -28674,13 +28698,35 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
         mov ax, 3
         jmp .set
 .notice:                                ; 8000h: WAY_TEXT's words
+        cmp ax, HOLD_REQ
+        je .still
         call way_say
+        jmp .called
+.still: call stand_still
         jmp .called
 .entry: mov [gs:qs_call], bx            ; (QS_FAR's, from here)
         mov bx, ds
         add ax, bx
         sub ax, QS_DGROUP
         mov [gs:qs_call + 2], ax
+        ret
+
+; STAND_STILL: DSCLOG's: (SAVE_REQ 8001h) the map's main loop held here, interrupts on, while a page of the Loader's
+; lies over the game, until the Loader writes in SAVE_REQ or is gone (LOADER_BEAT). DS the game's; AX, BX, ES changed.
+HOLD_REQ equ 0x8001
+stand_still:
+        les bx, [CLOCK_AT]
+        push dword [es:bx]
+        xor ax, ax
+        mov es, ax
+.wait:  cmp word [gs:save_req], 0
+        jne .on
+        mov ax, [es:0x46C]              ; (the BIOS timer)
+        sub ax, [gs:loader_beat]
+        cmp ax, LOADER_FRESH
+        jb .wait
+.on:    les bx, [CLOCK_AT]              ; (the game's clock, which its timer moves, is put back)
+        pop dword [es:bx]
         ret
 
 ; WAY_SAY, WAY_ROUND: DSCLOG's: WAY_TEXT, if the Loader has written one, in the game's banner for two seconds, once; and
@@ -31026,7 +31072,12 @@ cr_weapons:
         mov byte [cs:psi_keep], 0 ; character made closed the game, 2026-11-28)
         call scr_back
         push si
-        call board_put          ; (those picked on Recompiled's board first: BOARD_PUT)
+        cmp si, 4
+        jae .fresh
+        call board_sheet
+        push word ed_fresh_t    ; (an EDIT with other classes or another kit: its weapon specs asked again)
+        call tail_call
+.fresh: call board_put          ; (those picked on Recompiled's board first: BOARD_PUT)
         mov byte [cs:wp_fills], 1       ; (EXIT's picks left: the defaults, at creation only)
         call wp_ask             ; (SI the member, as the game has it)
         mov byte [cs:wp_fills], 0
@@ -31115,7 +31166,8 @@ wp_fills   db 0                 ; (1 while CR_WEAPONS asks: EXIT's picks left ge
 ; window as DONE's CR_WEAPONS would (WP_ASK; EXIT leaves the rest unpicked, no defaults), its WEAPONS button.
 ; The kinds it picks are kept in BOARD_SPECS (kind + 1 each, 0 none), BOARD_WHO the member + 1 (0 none), and
 ; the sheet's specs (+42h to +47h) put back as they were: at DONE, BOARD_PUT puts the picks in before WP_ASK,
-; which asks only for any left. A call again starts them over. All registers kept.
+; which asks only for any left. A call again starts them over. The slot's sheet has the kit, the sphere and the
+; class flags for the while only (BOARD_DRESS_T: DONE hasn't put them in yet). All registers kept.
 board_weapons:
         jmp short board_go
 board_who   db 0
@@ -31135,9 +31187,13 @@ board_go: push bp
         mov di, board_was
         call board_read
         push si
+        push word board_dress_t         ; (the kit, spheres and class flags DONE would give it: DSCLOG's)
+        call tail_call
         call wp_ask
         pop si
         call board_sheet
+        push word board_undress_t
+        call tail_call
         mov di, board_specs
         call board_read
         xor di, di              ; (those new: the picks)
@@ -31165,6 +31221,117 @@ board_go: push bp
         pop bp
         retf
 
+section tail
+; BOARD_DRESS_T, BOARD_UNDRESS_T (TAIL_CALL): DSCLOG's BOARD_DRESS_FAR and BOARD_UNDRESS_FAR on the sequel's
+; sheet. DS the game's; all registers kept.
+board_dress_t:
+        pushad
+        mov eax, [es:bx + SH_CLASSES]
+        mov [cs:board_kept], eax
+        mov ax, [es:bx + SH_CLASS_FLAGS]
+        mov [cs:board_kept + 4], ax
+        mov al, [es:bx + KIT_BYTE]
+        mov [cs:board_kept + 6], al
+        push es
+        push bx
+        les bx, [WP_CREATION]
+        mov al, [es:bx + KIT_BYTE]      ; (the kit on the kit page)
+        pop bx
+        pop es
+        mov [es:bx + KIT_BYTE], al
+        mov cl, [WP_SPHERE_MASK]      ; CL the sphere marked, from 1 (80h air, 40h earth, 20h fire,
+        movzx cx, cl                    ;   10h water), 0 none
+        jcxz .classes
+        bsf cx, cx
+        neg cl
+        add cl, 8
+        cmp cl, 4
+        jbe .classes
+        xor cl, cl
+.classes:
+        xor dx, dx                      ; DX the class flags
+        xor si, si
+.class: push bx
+        add bx, si
+        movzx di, byte [es:bx + SH_CLASSES]
+        cmp di, 17
+        ja .none
+        mov ah, [cs:di + board_first]   ; (the first of a priest's or a ranger's four, by sphere)
+        or ah, ah
+        jz .flag
+        or cl, cl
+        jz .flag
+        add ah, cl
+        dec ah
+        mov [es:bx + SH_CLASSES], ah
+        movzx di, ah
+.flag:  add di, di
+        or dx, [cs:di + board_flags]
+.none:  pop bx
+        inc si
+        cmp si, 3
+        jb .class
+        mov [es:bx + SH_CLASS_FLAGS], dx
+        popad
+        ret
+board_undress_t:
+        push eax
+        mov eax, [cs:board_kept]
+        mov [es:bx + SH_CLASSES], ax
+        shr eax, 16
+        mov [es:bx + SH_CLASSES + 2], al
+        mov ax, [cs:board_kept + 4]
+        mov [es:bx + SH_CLASS_FLAGS], ax
+        mov al, [cs:board_kept + 6]
+        mov [es:bx + KIT_BYTE], al
+        pop eax
+        ret
+board_kept  times 7 db 0                ; (the classes' three bytes and the next, the flags, the kit)
+board_first db 0, 1, 1, 1, 1, 5, 5, 5, 5, 0, 0, 0, 0, 13, 13, 13, 13, 0   ; (by class, 0-17)
+board_flags dw 0, 1, 2, 4, 8, 0x10, 0x10, 0x10, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0x200, 0x200, 0x200, 0x400
+
+; ED_FRESH_T (TAIL_CALL, from CR_WEAPONS): sheet ES:BX, an EDIT's just made at DONE with another race, other
+; classes or another kit than it opened with (ED_*): its weapon specs cleared, to be picked again, as DSCLOG's
+; ED_SAME has it (a fighter made a Spellarcher kept its long sword: 2026-12-27). All registers kept.
+ed_fresh_t:
+        push gs
+        call seg_gs
+        pushad
+        cmp byte [gs:ed_on], 0
+        je .out
+        mov al, [es:bx + SH_RACE]
+        cmp al, [gs:ed_race]
+        jne .clear
+        xor si, si
+.class: movzx di, byte [es:bx + si + SH_CLASSES]
+        xor al, al
+        dec di
+        cmp di, 16
+        ja .same
+        mov al, [gs:di + kit_class_of]  ; (as the creation screen numbers them)
+.same:  cmp al, [gs:si + ed_classes]
+        jne .clear
+        inc si
+        cmp si, 3
+        jb .class
+        mov al, [es:bx + KIT_BYTE]
+        call .kit
+        mov ah, al
+        mov al, [gs:ed_kit]
+        call .kit
+        cmp al, ah
+        je .out
+.clear: mov dword [es:bx + SPEC_SLOTS], 0
+        mov word [es:bx + SPEC_SLOTS + 4], 0
+.out:   popad
+        pop gs
+        ret
+.kit:   cmp al, KIT_OPEN
+        jne .bits
+        xor al, al
+.bits:  and al, 0x3F
+        ret
+section image
 ; BOARD_SHEET: ES:BX member SI's sheet. BOARD_READ: its specs (SPEC_ALL) at CS:DI. Others kept.
 board_sheet:
         push ax

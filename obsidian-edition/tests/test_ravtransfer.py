@@ -646,6 +646,21 @@ class SafetyTests(unittest.TestCase):
                 with self.assertRaises(gff.GffError):
                     share(part, None)
 
+    @unittest.skipIf(os.name == "nt", "names there have no case")
+    def test_the_items_file_in_small_letters(self):
+        """A folder whose files were all renamed so: the start and the next transfer stopped."""
+        from dsloader import ravager, ravitems
+        with tempfile.TemporaryDirectory() as d:
+            dos, game = Path(d, "dos"), Path(d, "game")
+            dos.mkdir(), game.mkdir()
+            (game / "ravitems.gff").write_bytes(_gff({("OJFF", 21010): b"x"}))
+            ravager.share_added(str(dos), str(game))
+            self.assertEqual(set(ravager.read_added(str(dos))), {("OJFF", 21010)})
+            (dos / ravitems.ADDED_FILE).write_bytes(_gff({("OJFF", 21010): b"x", ("OJFF", 21011): b"y"}))
+            ravager.share_added(str(dos), str(game))
+            self.assertEqual([path.name for path in game.iterdir()], ["ravitems.gff"])
+            self.assertEqual(set(ravager.read_added(str(game))), {("OJFF", 21010), ("OJFF", 21011)})
+
     def test_the_first_transfer_with_a_folder_of_their_own(self):
         """The file went to the game's folder, which that start may not write (round 9, 9S2)."""
         from unittest import mock

@@ -194,6 +194,31 @@ def ioun_stone(chunks: gff.Chunks) -> gff.Chunks:
     return {("RDFF", IOUN_STONE): dataitems.chunk(fixed, end)}
 
 
+# The crypt's bracelet of Mind Bar (object 31412, in a niche of the Crypt of the Cosmos with a star fruit, GPL 18 at
+# 2CFh). The official clue book has Mind Bar there and in its list of bracelets; the object holds the power one
+# before it in the table, Mental Barrier, a defence every psionicist has (seen 2026-12-26).
+MIND_BAR_BRACELET, MENTAL_BARRIER_POWER, MIND_BAR_POWER = 31412, 0x108, 0x109  # (the powers' numbers + 1)
+MIND_BAR_FIX = "mind_bar_bracelet"
+
+
+def mind_bar_bracelet(chunks: gff.Chunks) -> gff.Chunks:
+    """OBJEX.GFF's (CHUNKS) bracelet of Mental Barrier (MIND_BAR_BRACELET's RDFF) made Mind Bar's; none where it
+    isn't the game's."""
+    from . import dataitems
+    try:
+        recs, end = dataitems.records(chunks[("RDFF", MIND_BAR_BRACELET)])
+    except (KeyError, ValueError, struct.error):
+        return {}
+    for i, r in enumerate(recs):
+        if r.kind == dataitems.ITEM and len(r.data) >= 0x12 and struct.unpack_from("<hH", r.data, 0) == \
+                (-MIND_BAR_BRACELET, MENTAL_BARRIER_POWER) and struct.unpack_from("<H", r.data, 0x10)[0] == MENTAL_BARRIER_POWER:
+            item = bytearray(r.data)
+            struct.pack_into("<H", item, 2, MIND_BAR_POWER)
+            struct.pack_into("<H", item, 0x10, MIND_BAR_POWER)
+            return {("RDFF", MIND_BAR_BRACELET): dataitems.chunk([*recs[:i], r._replace(data=bytes(item)), *recs[i + 1:]], end)}
+    return {}
+
+
 # The sequel's items of a power of their own given names (ravager.RAV_NAMED; the user's, 2026-11-30)
 NAMES_FIX = "item_names"
 ITEM_NAME = 0x14
@@ -234,8 +259,9 @@ REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, bes
 
 # The game's objects mended, each (its name, as a SKIP takes it; the chunks it makes from OBJEX.GFF's, none where
 # there's nothing to do): Xarax's potion of free action, the intellect devourers' resistance class, the crystal
-# rod's picture, the four pictureless magic items', the Ioun Stone that did nothing, the named items' names
+# rod's picture, the four pictureless magic items', the Ioun Stone that did nothing, the named items' names,
+# the crypt's bracelet of Mind Bar
 OBJECT_MENDS: Tuple[Tuple[str, Callable[[gff.Chunks], gff.Chunks]], ...] = (
     (FREE_ACTION_POTION_FIX, free_action_potion), (DEVOURER_FIX, devourer_objects),
     (CRYSTAL_ROD_FIX, crystal_rod_picture), (PICTURELESS_FIX, pictureless_items),
-    (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names))
+    (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names), (MIND_BAR_FIX, mind_bar_bracelet))

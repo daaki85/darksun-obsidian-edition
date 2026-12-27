@@ -738,6 +738,28 @@ class Copies(unittest.TestCase):
             self.assertTrue(made)
             self.assertLess(max(s[0] for s in made), idle.frame_count(objects["BMP ", 9990]))
 
+    def test_a_maps_still_object_stays_still(self):
+        """One drawn with a moving person's picture and a stock script of a single frame got that person's breath (#1822)."""
+        objects, stock = self.copies[False, True], self.copies[False, False]
+        man, script = next((d, s) for (k, n), d in stock.items() if k == "OJFF" and len(d) >= 16 for s in struct.unpack_from("<H", d, 14)
+                           if struct.unpack_from("<H", objects[k, n], 14)[0] == idle.SCRIPTS + struct.unpack_from("<H", d, 12)[0])
+        for own, moves in ((85, False), (script, True)):
+            thing = man[:14] + struct.pack("<H", own) + man[16:]
+            theirs = idle.again({**objects, ("OJFF", 9990): thing}, False)
+            self.assertEqual(theirs.get(("OJFF", 9990), thing) != thing, moves, own)
+
+    def test_a_script_of_ours_is_known_by_the_games_own(self):
+        """Each object's old script by the new one, in the maps' objects and in a saved game's (Waker)."""
+        objects, stock, seen = self.copies[False, True], self.copies[False, False], 0
+        for (kind, n), data in stock.items():
+            if kind == "OJFF" and len(data) >= 16:
+                was, now = (struct.unpack_from("<H", d, 14)[0] for d in (data, objects[kind, n]))
+                if now != was and now >= idle.SCRIPTS:
+                    seen += 1
+                    self.assertTrue(idle.alike(stock["SCMD", was], objects["SCMD", now]), (n, was, now))
+                    self.assertFalse(idle.alike(stock["SCMD", 85], objects["SCMD", now]), (n, now))
+        self.assertGreater(seen, 40)
+
     def test_a_map_brings_a_copy_no_more_than_its_own_people_need(self):
         """In DOSBox's copy a number for the script of the map's own man; in a file that was not gone over, nothing."""
         with open(find_file(SL, icons.OBJECTS_FILE), "rb") as f:

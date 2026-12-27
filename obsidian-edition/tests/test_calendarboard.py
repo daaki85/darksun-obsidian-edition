@@ -119,6 +119,7 @@ class CalendarTests(unittest.TestCase):
         log = Mock()
         log.played.return_value = None  # (the folder of the game's pictures alone)
         log.game.sequel = False
+        log.quicksave.hold.return_value = False  # (DOSBox paused)
         log.game.game_time.return_value = 0
         proc = log.guest.guest.proc
         for captured in (True, False):

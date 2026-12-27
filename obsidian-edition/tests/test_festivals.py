@@ -137,6 +137,76 @@ class PrizeObjectTests(unittest.TestCase):
                     self.assertIn(("OJFF", obj), chunks)
 
 
+class Arena:
+    """Script 2's part that throws the crowd's money (PURSES_AT), run as the game runs it."""
+    FILLER = {0x09, 0x27, 0x2A, 0x4F, 0x5D, 0x67}  # (squares, faces, words, sounds and which picture a purse has)
+
+    def __init__(self, script, field_types):
+        ops = gpl.decode(script, field_types)
+        self.ops, self.next = {o.at: o for o in ops}, {a.at: b.at for a, b in zip(ops, ops[1:])}
+
+    def value(self, term):
+        if term[0] == "n":
+            return term[1]
+        if term[0] == "var":
+            return self.numbers.get((term[1] & 0x7F, term[2]), 0)
+        if term[0] == "op":
+            self.assertion(term[1].code == 0x52, term)
+            return min(self.roll, self.value(term[1].args[0]))
+        parts = [t if isinstance(t, str) else self.value(t) for t in term[1] if t not in ("(", ")")]
+        total = parts[0]
+        for sign, right in zip(parts[1::2], parts[2::2]):
+            total = {"==": total == right, "!=": total != right, "<": total < right, ">": total > right,
+                     "*": total * right, "+": total + right, "-": total - right}[sign]
+        return int(total)
+
+    @staticmethod
+    def assertion(holds, what):
+        if not holds:
+            raise AssertionError(what)
+
+    def thrown(self, roll, waves, awed, festival=0):
+        """How many purses fall, every die at ROLL (or its most); WAVES, AWED: a second wave sent (flag 13) and the "awed" words said."""
+        self.roll = roll
+        self.numbers = {(13, 13): waves, (14, 9): awed, (7, festivals.NUMBER[False]): festival}
+        at, back, purses, held, switches = festivals.PURSES_AT, [], set(), True, 0
+        for _ in range(2000):
+            op = self.ops[at]
+            at, args = self.next[at], op.args
+            if op.code == festivals.RETURN:
+                if not back:
+                    return sum(n for _, n in purses)
+                at = back.pop()
+            elif op.code == festivals.DO_PART:
+                back.append(at)
+                at = args[0][1]
+            elif op.code == festivals.CALL:
+                self.numbers = {k: v for k, v in self.numbers.items() if k[0] not in (1, 2, 14)}
+            elif op.code == festivals.SET:
+                self.numbers[args[1][1], args[1][2]] = self.value(args[0])
+            elif op.code in (0x03, 0x06, 0x7A):
+                key = (args[0][1] & 0x7F, args[0][2])
+                self.numbers[key] = self.value(args[0]) + {0x03: -1, 0x06: 1}.get(op.code, 0) + (
+                    self.value(args[1]) if op.code == 0x7A else 0)
+            elif op.code == festivals.TEST:
+                held = self.value(args[0])
+            elif op.code in (festivals.IF_NOT, 0x63):
+                at = at if held else args[0][1]
+            elif op.code == festivals.GOTO:
+                at = args[0][1]
+            elif op.code == 0x17:
+                switches += 1
+            elif op.code == gpl.FILL:  # (a switch's end: run with none open, "BAD GPL EXIT")
+                self.assertion(switches, op)
+                switches -= 1
+            elif op.code == festivals.DROP:
+                # (a switch's cases one after another here: a purse is counted once a turn of the loop)
+                purses.add((self.value(festivals.PURSES), self.value(args[1])))
+            else:
+                self.assertion(op.code in self.FILLER, op)
+        raise AssertionError("the part never ends")
+
+
 @unittest.skipUnless(GPLDATA and os.path.isfile(GPLDATA), "needs the game's GPLDATA.GFF (DSUN_GPLDATA)")
 class ArenaTests(unittest.TestCase):
     @classmethod
@@ -156,7 +226,7 @@ class ArenaTests(unittest.TestCase):
         ops = {o.at: o for o in gpl.decode(script, self.ft)}
         places = festivals.words_script()[1]
         self.assertEqual(ops[festivals.OPENING_AT].code, festivals.GOTO)
-        self.assertEqual(ops[festivals.PURSES_AT].code, festivals.GOTO)
+        self.assertEqual(ops[festivals.PURSES_AT].code, festivals.DO_PART)
         for name, at in (("crowd", festivals.CROWD_AT), ("thousand", festivals.THOUSAND_AT)):
             self.assertEqual(ops[at].args, [("n", places[name]), ("n", festivals.WORDS_SCRIPT)])
         opening = ops[ops[festivals.OPENING_AT].args[0][1]]
@@ -168,29 +238,27 @@ class ArenaTests(unittest.TestCase):
         said = " ".join(str(a) for o in ops.values() for a in o.args)
         self.assertIn("Scar is dead", said)
 
-    def test_purses(self):
-        script = self.all_on[("GPL ", 2)]
-        ops = {o.at: o for o in gpl.decode(script, self.ft)}
-        tail = ops[ops[festivals.PURSES_AT].args[0][1]]
-        self.assertEqual(tail.args[1:], [festivals.PURSES_SET])  # (the game's count first)
-        later = [o for at, o in sorted(ops.items()) if at > tail.at][:8]
-        self.assertTrue(any(o.code == festivals.SET and o.args[0] == ("expr", [festivals.PURSES, "*", ("n", 2)])
-                            for o in later))
+    def test_the_crowds_money_falls(self):
+        """The purses on the floor after each kind of win, script 2 run as the game runs it: a call into another
+        script clears its locals. The count was lost there, and the crowd threw nothing (Daaki, 2026-12-27)."""
+        stock, ours = (Arena(chunks[("GPL ", 2)], self.ft) for chunks in (self.chunks, self.all_on))
+        for roll in range(4):
+            for waves in (0, 1):
+                for awed in (0, 1):
+                    with self.subTest(roll=roll, waves=waves, awed=awed):
+                        thrown = roll + 1 + 2 * waves
+                        self.assertEqual(stock.thrown(roll, waves, awed), thrown)
+                        self.assertEqual(ours.thrown(roll, waves, awed), thrown)
+                        self.assertEqual(ours.thrown(roll, waves, awed, festival=2), max(2 * roll, 2) + 1 + 2 * waves)
 
-    def test_awed_purses(self):
-        """The game's other crowd money (a quick win's "The crowd is awed..."): doubled on a festival day too."""
-        script = self.all_on[("GPL ", 2)]
-        ops = {o.at: o for o in gpl.decode(script, self.ft)}
+    def test_the_awed_crowds_line(self):
+        """"The crowd is awed...", after a second wave: a festival's line after it, and then the game's own music (action 16)."""
+        ops = {o.at: o for o in gpl.decode(self.all_on[("GPL ", 2)], self.ft)}
         self.assertEqual(ops[festivals.AWED_AT].code, festivals.GOTO)
-        tail = [o for at, o in sorted(ops.items()) if at >= ops[festivals.AWED_AT].args[0][1]][:10]
-        places = festivals.words_script()[1]
-        self.assertEqual(tail[0].args, [("n", places["awed"]), ("n", festivals.WORDS_SCRIPT)])
-        self.assertTrue(any(o.code == festivals.SET and o.args == [
-            ("expr", [festivals.AWED_PURSES, "*", ("n", 2)]), festivals.AWED_SET] for o in tail))
-        drop = next(o for o in tail if o.code == festivals.DO_ACTION)
-        self.assertEqual(drop.args[0], ("n", festivals.ACTION_PURSES))
-        back = tail[tail.index(drop) + 1]
-        self.assertEqual((back.code, back.args), (festivals.GOTO, [("n", festivals.AWED_NEXT)]))
+        tail = [o for at, o in sorted(ops.items()) if at >= ops[festivals.AWED_AT].args[0][1]][:3]
+        self.assertEqual(tail[0].args, [("n", festivals.words_script()[1]["awed"]), ("n", festivals.WORDS_SCRIPT)])
+        self.assertEqual(tail[1].args[1], festivals.AWED_SET)  # (chosen after the call, which clears it)
+        self.assertEqual((tail[2].code, tail[2].args), (festivals.GOTO, [("n", festivals.AWED_NEXT)]))
 
     def test_unchanged_when_not_the_games(self):
         self.assertEqual(festivals.arena_script(b"\x19\x31", self.ft), b"\x19\x31")

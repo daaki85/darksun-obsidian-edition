@@ -153,6 +153,38 @@ class ShapeTests(test_shapeshift.AnimationTests):
                         shape.update(gd, test_shapeshift.HDR)
                     self.assertEqual(gd.records(), self.after)
 
+    def mastyrial(self, wake):
+        """A wounded druid as a mastyrial, a round further on: (its hit points now, what sets them)."""
+        gd, shape = self.start(wake, level=13)
+        self.ask()
+        shape.update(gd, test_shapeshift.HDR)
+        gd.time += 60
+        return (lambda: struct.unpack_from("<h", gd.guest.mem, gd.at)[0]), (lambda hp: struct.pack_into("<h", gd.guest.mem, gd.at, hp))
+
+    def test_no_healing_for_the_druid_itself(self):
+        """The fight ends in the wait for the animation (#1824) or in the healing's own: the druid keeps its hit points."""
+        for wake in (False, True):
+            for animated in (False, True):
+                with self.subTest(wake=wake, animated=animated):
+                    hp, _ = self.mastyrial(wake)
+                    gd, shape = self.gd, self.shape
+                    if animated:
+                        struct.pack_into("<H", gd.guest.mem, gd.thing + gd.lay.picture, sh.shapeanim.picture(300 + self.FIGURE, "mastyrial"))
+                        shape._moving.pop(test_shapeshift.DRUID, None)
+                        self.clock += 1000
+                    with in_the_wait(self.helper_undoes):
+                        shape.update(gd, test_shapeshift.HDR)
+                    self.assertEqual((hp(), gd.records(), shape.mended), (32, self.after, {}))
+
+    def test_a_blow_in_the_wait_is_kept(self):
+        for wake in (False, True):
+            for blow, want in ((20, 23), (-2, -2)):
+                with self.subTest(wake=wake, blow=blow):
+                    hp, put = self.mastyrial(wake)
+                    with in_the_wait(lambda: put(blow)):
+                        self.shape.update(self.gd, test_shapeshift.HDR)
+                    self.assertEqual(hp(), want)
+
 
 # (the classes these stand on have their own tests in their own files)
 for _case in (ChestTests, ShapeTests):
