@@ -61,10 +61,45 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Fixed** wording and spacing in both games' talks and the names of Old One-Eye and the Great Feyr.
 
+**What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
+
+- **Fixed: the fight's summary** counts the hit points that really went. It counted the dice, so blows that did nothing and the part of a blow past
+  a foe's last hit point were damage dealt too. A fight the game starts again at round 1 (no foe in sight for a moment) keeps its earlier rounds
+  and kills. A fight left by loading a game has no summary, and no autosave named after it.
+- **Fixed: names**. A feyr's fear is "Fear attack" where the log had "special attack 294"; *Wake of the Ravager*'s other paralyzing, disease, entangling
+  and poison attacks have their names too, and its acid and corroding touches. A blow that meets a fence or a door strikes "something in the way",
+  not "?". A weapon that breaks is told by its own name, not as "Broken Weapon".
+- **Fixed: lines that were wrong**. "Enter attacks it" stands only where Enter does (not with the eye or a spell on the pointer, nor for a Stuck
+  member); the panel's heading shows no weapon's chance while a spell is aimed. A lost fight no longer heals everybody "from Psychic Crush". Nobody's
+  turn is told before round 1. A ranger in the slave pens hides "halved away from the wilds", beside a thief "halved in daylight". A duration
+  counted in turns says so ("times 10 rounds"), and a monster's own power has no caster level. The Look box never shows more hit points than the most.
+- **Fixed: loading another save of the same party**. The hit points that differ between the two are no longer told as wounds and healing, no item is
+  told as "gone", and the panel is cleared of the last game's lines. The Loader knows the load by the clock and the area too, also by F9.
+- **Changed**: an old dwarf's or halfling's saving throws, worked out again at a load, come with the reason they rise: the bonus now counts at the roll.
+- **Changed**: "Script: ..." lines come only with "Show unlabelled rolls". Celgor's scrolls for sale are no longer "counted as worn", and nobody is
+  told to "walk on".
+- **Dev**: `fighttally.py`; no helper and no game file changed.
+
 **The Journal's names as it fills** (both games, branch `claude/journal-heading-refresh`, a find of Codex's on #1849)
 
 - **Fixed: the Journal**: with Everything shown, a line under a shared face kept both names above it after the next line had told who speaks.
   It takes the one name at once now, and a reader scrolled up stays where they were.
+
+**The gas in the mines, and gifts with every pack full** (both games, branch `claude/wake-playtest-faults`, from the playtests, #1859, #1860)
+
+- **Fixed: the game**: harm a script does to the whole party takes the same from everybody. Once a member died of it, those after them lost
+  another number: the gas of Wake of the Ravager's Upper Mines took 223 points for its 50 and killed the party (`script_harm_kept`).
+- **Fixed: the game**: with every pack full, a gift that was lost for good lies on the ground, and the narrator says so: Shattered Lands'
+  genie's bottle and Wake's tapestry and egg among them. Zydeko's gift fell as another item (#1859), and the ichor's jar fell though a
+  member had room (#1860).
+- **Dev**: `tests/test_script_harm.py`, `tests/test_gifts.py`.
+
+**Ore for Melody, and questions a passer-by set off** (both games, branch `claude/wake-playtest-faults`, from the playtests)
+
+- **Fixed: the game** (Wake of the Ravager): Melody weighs the party's ore. She ran to her scale too fast to follow and gave up (`melody_scale`).
+- **Fixed: the game**: "Do you wish to enter the tunnel?" in the Upper Mines, a jump across in the sequel, the arena's "Enter the arena?" and two more ways out in
+  Shattered Lands ask at the leader's step alone, not a companion's or a wandering miner's.
+
 
 **The Loader says when a newer version is out** (branch `claude/new-release-notice`, Daaki)
 
@@ -202,6 +237,11 @@ manual's new page)
   the party's house in Teaquetzl. **Dev**: `worldlights.py`.
 - **Fixed** (both games): Aid's and Vampiric Touch's hit points ran out and took other spells on the party with them, Blur, Bless or a worn
   item's power, then began again. In Shattered Lands this came with an earlier mend of ours. `extra_hp_ends`.
+- **Fixed** (both games): G and WAIT do nothing while a spell or power is aimed. The game said "GUARDS" at each press and the turn went on.
+  `guard_not_aiming`, `wait_not_aiming`, in both games' DSUN.EXE: needs a new Recompiled lift.
+- **Fixed** (both games): the number key of a dead member no longer gives them the lead, which left the party standing with a sliding view.
+  `dead_lead`, in both games' DSUN.EXE: needs a new Recompiled lift.
+- **Fixed** (Shattered Lands): Toonuu of the Salt Oasis takes the price agreed on for his salt. He gave it away. `scriptfixes.py`.
 - **Fixed** (Shattered Lands): with Computer Control on, a turn could go on for ever for somebody whose weapon specialization is darts, a
   javelin or a sling and whose class or kit forbids the long sword the game gives. Their first weapon looked ready but still counted as
   in the backpack, so it couldn't be thrown either. A character made before is mended as the save loads. `finish_new`, `weapons_out_of_the_pack`.

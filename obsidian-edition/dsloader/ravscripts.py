@@ -86,6 +86,17 @@ SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     #   was healed. No count holds on every machine, and number 30 is other scripts' too, so the count and the way
     #   back are jumped over (as debug_sight's prints): she waits until the party comes.
     "healer_waits": (182, 0x75, bytes.fromhex("06871e18871ed9012c3e008413020f67"), bytes.fromhex("640085") + b"\x61" * 13),
+    #   melody_scale: Melody, the mines' foreman, takes the party's ore "over to the scale ... Follow me", runs 32 squares in
+    #   1.4 seconds and, where nobody is within 6 squares of her as she stops (76 at 1A35h), says "Where'd he go? Oh well.":
+    #   nobody can keep up, so the ore could never be sold. The scale is within 99 squares now: she weighs it.
+    "melody_scale": (76, 0x1A35, bytes.fromhex("18e28c8089268925e1d98f06"), bytes.fromhex("18e28c8089268925e1d98f63")),
+    #   tunnel_*, jump_across: a square's watch says whose step counts (its last number: 0 the leader's, 1 any member's, 2
+    #   anybody's). Two of the Upper Mines' 53 ways and one of the two places to jump at said 2, so a miner wandering
+    #   by asked the party "Do you wish to enter the tunnel?", wherever it stood. The leader's now, as the others.
+    "tunnel_miners": (("MAS ", 56), 0x22D, bytes.fromhex("688f1b8f44000100518f02"), bytes.fromhex("688f1b8f44000100518f00")),
+    "tunnel_north": (("MAS ", 56), 0x80, bytes.fromhex("688f708f07000100518f02"), bytes.fromhex("688f708f07000100518f00")),
+    "jump_across": (("MAS ", 63), 0x1A6, bytes.fromhex("6a8f5d8f248f028f01114600bc8f02"),
+                    bytes.fromhex("6a8f5d8f248f028f01114600bc8f00")),
     #   peon_look: a camp's peons each get the look handler of their kind's script (GPL 45 at C3Ch: the
     #   leaders' kinds -137, -131, -135, -133, the peons' -138, -132, -136, -134); the last peon's (CDBh)
     #   went to -133, its leader, so peon -134 said nothing when looked at.

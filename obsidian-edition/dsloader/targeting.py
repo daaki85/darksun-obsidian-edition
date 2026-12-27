@@ -15,6 +15,7 @@ from . import game
 
 TSR_TARGET_ON, TSR_TAB, TSR_BACK, TSR_TARGET, TSR_ATTACK = 250, 252, 254, 256, 258  # DSCLOG's header
 NONE = 0xFFFF
+HELD = ("Stuck", "Cannot Move")  # (the effects that hold somebody in place: Shattered Lands' name, the sequel's)
 MAP_THINGS, MAP_THING_SIZE, MAP_FEET = 0x6694, 32, 9  # DS: things on the map, their feet (x, y)
 CAMERA = 0x1178  # DS: the view's top left on the map
 TSR_PAN = 230  # DSCLOG's PAN_X, PAN_Y: the view scrolled by as many pixels
@@ -29,6 +30,17 @@ def by_distance(gd, me: int, enemies: List[int]) -> List[int]:
     """The enemies, the nearest to ME first."""
     mx, my = feet(gd, me)
     return sorted(enemies, key=lambda e: (math.hypot(feet(gd, e)[0] - mx, feet(gd, e)[1] - my), e))
+
+
+def strikes(gd) -> bool:
+    """Enter strikes the chosen enemy: with the walk or the attack pointer up (the eye looks at it, a spell is
+    cast at it), and the one whose turn it is not held in place (Stuck: the game turns the attack down)."""
+    from . import hover
+    if hover.look(gd).mode not in (hover.WALK, hover.ATTACK):
+        return False
+    turn = gd.whose_turn()
+    held = {n for n, name in game.EFFECT_NAMES.items() if name in HELD}
+    return not any(e.owner == turn and e.id in held for e in gd.effects())
 
 
 class Targeting:
@@ -89,7 +101,7 @@ class Targeting:
                 hp = struct.unpack_from("<h", rec, 0)[0] if len(rec) >= 2 else None
                 needs = chance(turn, self.chosen) if chance is not None else ""
                 out.append(f"Chosen with Tab: {gd.creature_name(index)}" + (f" ({hp} HP)" if hp is not None else "")
-                           + (f", {needs}" if needs else "") + " - Enter attacks it")
+                           + (f", {needs}" if needs else "") + (" - Enter attacks it" if strikes(gd) else ""))
         if self.chosen is not None and self.chosen not in enemies:
             self.chosen = None
         guest.write(tsr_hdr + TSR_TARGET, struct.pack("<H", NONE if self.chosen is None else self.chosen))

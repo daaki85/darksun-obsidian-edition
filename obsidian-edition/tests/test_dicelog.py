@@ -863,6 +863,20 @@ class ThingNameTests(unittest.TestCase):
         self.assertEqual(log.game.combatant_name(thing), "?")
 
 
+class StruckTests(unittest.TestCase):
+    def test_what_a_blow_meets(self):
+        """A thing on the map that is no creature and no item (the arena's bone fence was "Varesh attacks ?"), one who
+        fell in this fight and is gone, and nothing at all."""
+        log = make_game()
+        m = log.guest.mem
+        struct.pack_into("<h", m, DS * 16 + game.THING_OBJECT + 0x50 * 32, 9651)
+        self.assertEqual(log._struck(0x50), "something in the way")
+        log.round_order = [(0x50, "Slig", 25)]
+        self.assertEqual(log._struck(0x50), "Slig")
+        self.assertEqual(log._struck(0x51), "?")
+        self.assertEqual(log._struck(0x29), "Mountain Stalker")
+
+
 class SaveTests(unittest.TestCase):
     def save_roll(self, log, natural, target=0x29, caster=0, spell=HOLD_PERSON):
         # the saving throw's frame: [BP+6] target, [BP+8] caster, [BP+0Ah] spell;
@@ -902,14 +916,14 @@ class SaveTests(unittest.TestCase):
         """A monster's power the game names none of (the Red Slaad's 182): named by its effect, and
         the dice rolled before the save said to be how long it would last."""
         log = make_game()
-        log.game.spell_name = lambda spell: "Paralysing attack"
+        log.game.spell_name = lambda spell: "Paralyzing attack"
         log.game.power_effect = lambda spell: 34  # (Paralyzed)
         log.game.spell_duration = lambda spell, level, roll: (roll * 60, f"{roll} from the dice")
         for f in (4, 3):
             log.describe(entry(raw_for(f, 4), dicelog.DICE_SITE, words(0, 0, 2, 4), words(0, 0, 0x29, 182)),
                          now=1.0)
         self.assertEqual(log.describe(self.save_roll(log, 13, spell=182), now=1.1),
-                         ["Paralysing attack: lasts 7 rounds unless saved against (2d4 = [4 + 3] = 7)"])
+                         ["Paralyzing attack: lasts 7 rounds unless saved against (2d4 = [4 + 3] = 7)"])
 
     def test_save_shows_what_it_leaves(self):
         """Fireball's damage for this target, then its save: the save line says what's left."""
@@ -1277,10 +1291,11 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.hp_changes(2.0), ["  Zed now -3 HP (-3)"])
 
     def test_script_request(self):
-        """A script's REQUEST (DSCLOG's REQ_SITE), named; the everyday ones only with all rolls shown."""
+        """A script's REQUEST (DSCLOG's REQ_SITE), named: with all rolls shown only, a maker's line."""
         log = make_game()
         e = entry(8, frame=words(0, 0, 8, 0x7FFE, 1, 0), kind=dicelog.KIND_REQUEST)
-        self.assertEqual(log.describe(e), ["Script: random monsters come (request 8: 32766, 1, 0)"])
+        self.assertEqual(log.describe(e), [])
+        self.assertEqual(log.describe(e, show_all=True), ["Script: random monsters come (request 8: 32766, 1, 0)"])
         e = entry(10, frame=words(0, 0, 10, 3, 40, 12), kind=dicelog.KIND_REQUEST)
         self.assertEqual(log.describe(e), [])
         self.assertEqual(log.describe(e, show_all=True), ["Script: a map cell blocked (request 10: 3, 40, 12)"])
@@ -1653,6 +1668,20 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.describe(e), ["    Fireball has 7 charges (caster level 5: 1 for each caster level "
                                            "= 5 + 2 from the dice; dice 1d4 = [2])"])
 
+    def test_duration_in_turns(self):
+        """A record whose unit is a turn: the sum says so ("1 + 1" made 20 rounds, 2026-12-27); a monster's own
+        power has no caster level."""
+        log = make_game()
+        self.damage_formula(log, FIREBALL, 0, 0x01, 0)
+        record = (LOAD_SEG + game.SPELLS_SEG) * 16 + game.SPELLS_OFF - 0x10 + FIREBALL * game.SPELL_SIZE
+        struct.pack_into("<Hh", log.guest.mem, record + 5, 1, 600)
+        e = entry(raw_for(3, 4), dicelog.DICE_SITE, words(0, 0, 1, 4), words(0, 0, FIREBALL, 5),
+                  parent_code=dicelog.SPELL_DURATION_RETURN)
+        self.assertEqual(log.describe(e), ["    Fireball lasts 80 rounds (caster level 5: 1 for each caster level "
+                                           "= 5 + 3 from the dice, times 10 rounds; dice 1d4 = [3])"])
+        with mock.patch.object(game, "cast_spell", lambda spell: False):
+            self.assertEqual(log.describe(e), ["    Fireball lasts 80 rounds (dice 1d4 = [3])"])
+
     def test_a_fixed_duration_said_once(self):
         """Bless's 6 rounds are a number of its record, made for each one it lands on: said once a cast, with no
         "dice 6d1", and not again under the next one's turn (the playtest of 2026-12-27)."""
@@ -1847,6 +1876,27 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.hp_changes(30.0), ["  Mountain Stalker now 20 HP (-7)"])
         struct.pack_into("<h", m, stalker, 25)
         self.assertEqual(log.hp_changes(31.0), ["  Mountain Stalker now 25 HP (+5)"])
+
+    def test_a_fights_end_puts_the_fallen_at_1(self):
+        """The game gives each who is down 1 hit point as a fight ends: not the last spell's healing ("Lanthazar
+        regains 1 HP from Psychic Crush", 2026-12-27); with the whole party down (lost) nothing is told."""
+        log = make_game()
+        m = log.guest.mem
+
+        def party(*hp):
+            for member, points in enumerate(hp):
+                struct.pack_into("<h", m, CREATURES + member * game.CREATURE_SIZE, points)
+        party(20, 0, -3)
+        log.hp_changes(0.5)
+        log._spell_until, log._spell_name = 9.0, "Psychic Crush"
+        party(20, 1, 1)
+        self.assertEqual(log.hp_changes(1.0), ["  Daaki now 1 HP (+1)", "  Jellybelly now 1 HP (+4)"])
+        party(0, 0, 0)
+        log.hp_changes(1.5)
+        party(1, 1, 1)
+        self.assertEqual(log.hp_changes(2.0), [])
+        party(1, 1, 9)
+        self.assertEqual(log.hp_changes(2.5), ["  Jellybelly regains 8 HP from Psychic Crush, now 9 HP"])
 
     def test_regeneration(self):
         """A hit point back by itself, CON 20 or more (the game's own rule): said so."""
@@ -2662,6 +2712,11 @@ class NewLinesTests(unittest.TestCase):
         log.describe(entry(raw_for(1, 8), dicelog.BREAK_ROLL_1, wooden))
         self.assertEqual(log.describe(entry(raw_for(1, 20), dicelog.BREAK_ROLL_2, wooden)),
                          ["    Dag's Wooden Long Sword BREAKS: 0 on 0-7 and 0 on 0-19 (1 in 160 after each hit)"])
+        # (the game has put its Broken Weapon there by the time the roll is read: "Bone Broken Weapon BREAKS")
+        log._struck_with = (6, "Bone Great Axe")
+        log.describe(entry(raw_for(1, 8), dicelog.BREAK_ROLL_1, wooden))
+        self.assertEqual(log.describe(entry(raw_for(1, 20), dicelog.BREAK_ROLL_2, wooden)),
+                         ["    Dag's Bone Great Axe BREAKS: 0 on 0-7 and 0 on 0-19 (1 in 160 after each hit)"])
         # a magical metal sword never breaks
         self.assertEqual(log.describe(entry(raw_for(1, 8), dicelog.BREAK_ROLL_1, words(0, 0, 5, 9))), [])
 
@@ -3794,6 +3849,17 @@ class RoundAndTurnTests(unittest.TestCase):
         struct.pack_into("<h", m, DS * 16 + game.WHOSE_TURN, 0x29)
         self.assertEqual(self.log.turn_lines(), ["Mountain Stalker's turn"])
 
+    def test_no_turn_before_the_first_round(self):
+        """The next fight on, its first round not rolled yet: whoever the game has there takes no turn (the log had
+        "C'lex'at's turn", then "Round 1", then the turn again, 2026-12-27)."""
+        m = self.log.guest.mem
+        self.round(600)
+        self.log._kits_due = True  # (the last fight seen over)
+        struct.pack_into("<h", m, DS * 16 + game.WHOSE_TURN, 1)
+        self.assertEqual(self.log.turn_lines(), [])
+        self.log._kits_due = False  # (as the round is rolled)
+        self.assertEqual(self.log.turn_lines(), ["Daaki's turn"])
+
     def test_no_turn_out_of_a_fight(self):
         """Just after a fight (game time barely moves out of one) the leader changed: whose turn
         changes, but the game's own test says no fight is on: no turn line, and so no thief's hiding
@@ -4421,14 +4487,17 @@ class LoadSeenTests(unittest.TestCase):
         lower level nor the party's own coming back is news (2026-12-24: "Gerakis is now a 7th level
         Gladiator" after every way out). An award of the click that took the way out is still told."""
         log, clock = make_game(), [5000]
+        here = [2]  # (the region)
+        log.game.region = lambda: here[0]
         look = self._watched(log, clock)
         self._xp(log, 80486, 7, 138)
         self.assertEqual(look(5, 1), [])
         self._xp(log, 53863, 6, 120)
         self.assertEqual(look(6, 4), [])
         self._xp(log, 80486, 7, 138)
-        clock[0] = 5010
+        clock[0], here[0] = 5010, 3
         self.assertEqual(look(70, 1), [])
+        here[0] = 4
         self._xp(log, 53863, 6, 120)
         self.assertEqual(look(6, 4), [])
         self._xp(log, 80586, 7, 138)
@@ -4451,6 +4520,38 @@ class LoadSeenTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<I", log.guest.mem, SHEETS)[0], xp)
             self._xp(log, xp + 500, level, 120)
             self.assertEqual(look(2, 1), ["XP: Dag +550 (+50 for Gladiator, STR 18)"])
+
+    def test_another_save_with_the_same_xp(self):
+        """The same party's save with the same XP and a later clock is a load all the same: its other gear was "gone"
+        and the last game's lines stayed on the panel (2026-12-27). A road's whole hours, asked for in a window too,
+        are none, and what is gone there is still told."""
+        up, on = dicelog.quicksave.WINDOW_UP, dicelog.quicksave.ON_MAP  # (F9's LOAD window leaves SCREEN_IS at 1)
+        for later, load, before, region in ((9000, True, up, 3), (9000, True, on, 3), (4 * 3600 + 5, False, up, 3),
+                                            (8 * 3600, False, up, 2), (30, False, on, 3), (10, True, on, 2)):
+            log, clock = make_game(), [5000]
+            here = [2]
+            log.game.region = lambda here=here: here[0]
+            look = self._watched(log, clock)
+            log._items_pass(100.0)
+            look(5, 1), look(2, before)
+            log._panel.log.add(["Ulf now 4/35 HP (-3)"])
+            at = log._party_changed_at
+            log.itemwatch._started = True
+            look(3, 4)
+            clock[0], here[0] = 5000 + later, region
+            look(1, 4), look(2, 1)
+            self.assertEqual(log._party_changed_at > at, load, later)
+            self.assertEqual(not log._panel.log.lines, load, later)
+            self.assertEqual(not log.itemwatch._started, load, later)
+
+    def test_someone_who_joins_keeps_the_panels_lines(self):
+        log, clock = make_game(), [5000]
+        look = self._watched(log, clock)
+        look(5, 1)
+        log._panel.log.add(["Ulf now 4/35 HP (-3)"])
+        log._party = b"others"
+        look(1, 1)
+        self.assertEqual(len(log._panel.log.lines), 1)
 
     def test_an_earlier_save_loads_longer_than_it_settles(self):
         """An earlier save, known by its clock as its map begins to be read: still a load once the map is
@@ -4676,6 +4777,11 @@ class DestroyedTests(unittest.TestCase):
         log._party = b"another"  # (a game loaded: another party)
         log._party_check(2.0)
         self.assertEqual(log._destroyed, {})
+        log._tally.feed(["Round 1: Dag 25", "Guard is killed"])
+        log._tally_seen = True
+        log._party = b"a third"  # (another, in the middle of a fight: nothing is told of the fight left)
+        log._party_check(3.0)
+        self.assertEqual((log._tally.started, log._tally_seen), (False, False))
         log._destroyed[STALKER] = "slain by Cloudkill"
         log._tally = mock.Mock(started=True, end=mock.Mock(return_value=[]))
         log._tally_seen, log._tally_out = True, 0.0

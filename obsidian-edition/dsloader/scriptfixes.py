@@ -341,7 +341,14 @@ def _payment():
 _SALE, _SALE_ADDR = _sell()
 _PAY, _PAY_ADDR = _payment()
 _MASTER = (Repair(3, 0x24F, bytes.fromhex("16e28733de0100e18734"), bytes.fromhex("16e28734de0100e18734"),
-                  "Gedron: keep Wyrmias's state when the village falls"),)
+                  "Gedron: keep Wyrmias's state when the village falls"),
+           # (a watched square's last number: whose step counts, 0 the leader's, 1 any member's, 2 anybody's)
+           Repair(13, 0xAA, bytes.fromhex("688f008f41012500098f02"), bytes.fromhex("688f008f41012500098f00"),
+                  "Region 13: the way out in the west asks at the leader's step alone"),
+           Repair(41, 0x35D, bytes.fromhex("6a8f708f1b8f038f010bc500898f02"), bytes.fromhex("6a8f708f1b8f038f010bc500898f00"),
+                  "The arena's gate: \"Enter the arena?\" at the leader's step alone"),
+           Repair(44, 0x108, bytes.fromhex("6a8f258f008f038f010cec00a28f02"), bytes.fromhex("6a8f258f008f038f010cec00a28f00"),
+                  "Region 44: the way out in the north asks at the leader's step alone"))
 
 # The guards share the surrender roll between meetings. Only the return menu's
 # missing answer (local flag 27, on with the advice) adds two to the roll.
@@ -544,6 +551,9 @@ REPAIRS = SLIPS + RESTORATIONS + (
     # for the slave they gave the party, who stays drugged. After, the flag is set already
     Repair(80, 0x20B, bytes.fromhex("168f01cd0152"), gpl.encode_op((0x16, [("var", 0x8D, 338), ("var", 14, 9)])),
            "Messenger Route: Dagger still comes for the slave after a walk to the ssurran camp"),
+    # He takes 0 less "the price" from the purse, but reads that from a number of another kind, always 0
+    Repair(65, 0x805, bytes.fromhex("7f85018200"), bytes.fromhex("7f85018500"),
+           "the Salt Oasis: Toonuu takes the price agreed on for his salt"),
     Repair(100, 0x684, bytes.fromhex("1b00560064"), bytes.fromhex("1b01bd0064"),
            "the Lava Rifts: the ranger keeps his own sight trigger, not the hermit's"),
     Repair(68, 0xAA, bytes.fromhex("13134e"), bytes.fromhex("1300d1"),

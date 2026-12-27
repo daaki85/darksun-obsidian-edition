@@ -356,10 +356,6 @@ KIND_AIM = 7  # DSCLOG's AIM_SITE: a spell cast with a click, refused: raw = the
 # extra the caster. The aim check's (84C54h) answers:
 AIM_REASONS = {-1: "no creature there", -2: "not a creature that spell can be cast on",
                -3: "the wall would be too long", -4: "no line of sight", -5: "too far away"}
-# the requests worth a line of their own (the others only with "Show unlabelled rolls"; skill
-# checks and traps have their rolls' lines; a creature changing sides, 18, comes in runs of a
-# dozen as a fight's scripts set up)
-REQUESTS_SHOWN = frozenset((1, 6, 8, 9, 14, 19))  # (17, an object placed, says nothing to a player: the rod's flying party)
 FIGHT_LINES_AFTER = 5.0  # seconds after a fight its lines still go into the combat log's panel (XP, the last kill)
 REGENERATES = 20  # CON from which a creature regains a hit point now and then by itself
 
@@ -427,6 +423,7 @@ NEAR_SPEAKER = 4 * 16  # map units: a speaker beside the party (a talk without r
 SEEN_SPEAKER = 12 * 16  # ... and one on the screen with it: a talk with replies is with no one farther off
 FOLDER_AGAIN = 2.0  # seconds between two looks for the folder the running game plays from (_quick_pass)
 FOLDER_WAIT = 10.0  # ... and how long it is looked for before the player is told that quick saves are off
+ROAD_HOUR, READ_LEAST = 3600, 30  # (_another_saves_map: a road's hours are whole ones; seconds the clock may move besides: it stands still while a map is read)
 LOAD_SETTLE = 3.0  # seconds after the party changes (a game was loaded) when effects are not news
 DRESSER_RETRY = 30.0  # seconds before the party's figures are tried again when the game's files couldn't be read
 # Game seconds between looks past which the clock may be a load's: aging waits a look. The caravan's two days (camp.py) and
@@ -815,6 +812,7 @@ class DiceLog:
         self._fight_seen = False  # (the flag seen up since the dances and Wild Fighting were rolled)
         self._kits_due = False  # (a fight is over: the next round rolls the dances and Wild Fighting)
         self._tally = fighttally.FightTally(self._is_party)  # (the fight's summary, said at its end)
+        self._struck_with: Tuple[Optional[int], str] = (None, "")  # (the last attack's weapon: its item, its name)
         self._tally_seen = False  # (the fight flag seen up since the tally's fight began)
         self._tally_out: Optional[float] = None  # (when the flag was first seen down after that)
         self._stale_turn: Optional[int] = None  # the last round's last turn, until the new one's first
@@ -836,6 +834,7 @@ class DiceLog:
         self._saves_mended_at: Optional[float] = None  # (the load whose party's saves _mend_saves has put)
         self._empty_lists_at: Optional[float] = None  # (the load whose empty item lists _empty_lists has given back)
         self._screen_seen: Optional[int] = None  # (quicksave.SCREEN_IS at _party_check's last look with no map being read)
+        self._before_map: Optional[Tuple[int, int]] = None  # (... and the game's clock and the region then)
         self._map_read = False  # (a map was being read at _party_check's last look)
         self._map_save = False  # (... and it is known to be a saved game's)
         self._party_clock: Optional[int] = None  # (the game's clock at _party_check's last look: back means a game loaded)
@@ -1399,7 +1398,8 @@ class DiceLog:
             turn = self.game.whose_turn()
         except (struct.error, IndexError, ValueError):
             return ""
-        if chosen is None or turn is None or turn >= game.PARTY_SIZE or not self.hit_chance:
+        if chosen is None or turn is None or turn >= game.PARTY_SIZE or not self.hit_chance \
+                or not targeting.strikes(self.game):  # (a spell being aimed, the eye: no weapon's chance)
             return ""
         key, at, text = self._chance_seen
         if key != (turn, chosen) or not 0 <= now - at < CHANCE_EVERY:
@@ -1995,8 +1995,14 @@ class DiceLog:
     def _tally_end(self, now: float) -> List[str]:
         """The fight's summary (fighttally.py) once it is over: the game's fight flag, seen up in
         it, down FIGHT_OVER (as a fight ends and between the arena's waves), or the game's clock
-        FIGHT_GAP past the last round or gone back (a game loaded)."""
-        if not self._tally.started or self.game is None:
+        FIGHT_GAP past the last round. A game loaded in the middle of it (the clock gone back, or
+        _party_check): the fight is left, and its summary with it. While the game reads a map in, nothing
+        is known yet."""
+        if not self._tally.started or self.game is None or self._map_loads():
+            return []
+        now_game = self.game.game_time()
+        if now_game is not None and self._round_time is not None and now_game < self._round_time:
+            self._tally_drop()
             return []
         if self.game.in_combat():
             self._tally_seen, self._tally_out = True, None
@@ -2004,15 +2010,19 @@ class DiceLog:
         if self._tally_out is None:
             self._tally_out = now
         over = self._tally_seen and now - self._tally_out >= FIGHT_OVER
-        now_game = self.game.game_time()
-        if now_game is not None and self._round_time is not None \
-                and (now_game - self._round_time > FIGHT_GAP or now_game < self._round_time):
+        if now_game is not None and self._round_time is not None and now_game - self._round_time > FIGHT_GAP:
             over = True
         if not over:
             return []
         self._tally_seen, self._tally_out = False, None
         self._forget_destroyed()  # (the fight over: none destroyed in it still to fall)
         return self._tally.end()
+
+    def _tally_drop(self) -> None:
+        """A game loaded: the fight that was on is left, with no summary (its last part was told after the
+        load, as if the party had won or lost it there)."""
+        self._tally.drop()
+        self._tally_seen, self._tally_out = False, None
 
     def _error_once(self, err: Exception) -> List[str]:
         """A line for an error the dice log's pass didn't expect, once for each kind (with where it
@@ -2176,12 +2186,25 @@ class DiceLog:
         """Hit points, PSP and abilities changed (always read, to keep up, but while a map is read: the
         party's records are an older copy then), said unless a game is loading (its records half-filled);
         Psionic Blast's imagined wounds."""
-        if self._map_loads():
-            return []
-        changes = self.hp_changes(now) + self.psp_changes() + self.ability_changes()
+        changes = self._on_the_map(lambda: self.hp_changes(now) + self.psp_changes() + self.ability_changes())
         if self._party_check(now):
             return []
         return changes + self._blast.tick(self.game, self.tsr_hdr, now)
+
+    LAST_SEEN = ("_hp", "_hp_who", "_hp_most", "_out_cold", "_psp")  # (what hp_changes and psp_changes compare with)
+
+    def _on_the_map(self, changes: Callable[[], List[str]]) -> List[str]:
+        """CHANGES' lines, but none while a map is read, nor where one began to be read as they were worked out: what
+        they had then is the map's, or another save's (F9: "Terrannus now 20/64 HP (+19)", 2026-12-27), so the next
+        look compares with what was seen before."""
+        if self._map_loads():
+            return []
+        kept = {name: dict(getattr(self, name, {})) for name in self.LAST_SEEN}
+        out = changes()
+        if not self._map_loads():
+            return out
+        self.__dict__.update(kept)
+        return []
 
     def _take_text(self, now: float) -> List[str]:
         """The messages DSCLOG copied (lines), and the dialogue (kept for take_dialogue)."""
@@ -2475,7 +2498,7 @@ class DiceLog:
             out += self._natural_aging()  # (a year of the game's clock: each a year older)
             if not self.game.in_combat():  # (items an earlier version put in the wrong list)
                 out += pickpocket.mend_lists(self.game)
-                out += pickpocket.mend_npc_lists(self.game, kalzith.named)  # (his gear, worn again)
+                pickpocket.mend_npc_lists(self.game, kalzith.named)  # (his gear, worn again: no line, no player knows him)
             itemgate.release(self.game)
         return still
 
@@ -2506,7 +2529,7 @@ class DiceLog:
         quiet(lambda: worldgear.mend_items(self.game))  # (a saved game's Flame Blade, Grey's Scale and Chitinward, as now)
         quiet(lambda: worldgear.mend_kin(self.game))  # (a clone's person one of their kind to the scripts again)
         quiet(lambda: tools.repaint(self.game))  # (sets of Thieves' Tools an earlier version gave: their name and picture)
-        out += quiet(lambda: [stuckwalk.stopped_line(name) for name in self.walkers.check(self.game)])
+        quiet(lambda: self.walkers.check(self.game))  # (nothing said: a player only sees them walk)
         out += quiet(lambda: [kurzakdoor.opened_line()] if self.kurzak_door.check(self.game) else [])
         # (the game's memory: a crash report's, and a word when it runs low)
         out += quiet(lambda: heapcheck.WATCH.take(self.guest.read, self.game.load_seg, self.game.ds, self.tsr_hdr))
@@ -3089,6 +3112,9 @@ class DiceLog:
                            f"each round, now {before}" + (f"/{most} HP" if most and most > 0 else " HP"))
             if before is None or before == hp or not -100 <= before <= 2000:
                 continue  # unchanged, or a record still being loaded
+            up = index < game.PARTY_SIZE and before <= 0 and hp == 1  # (the game's own, as a fight ends: no spell's)
+            if up and all(self._hp.get(i, 0) <= 0 for i in range(game.PARTY_SIZE)):
+                continue  # (the whole party down, and lost: nobody got up)
             changed = hp > before and self._shape.healing.pop(index, 0)  # (a druid's change of shape: no spell's healing)
             who = g.creature_name(index)
             gone = self._destroyed.get(index)
@@ -3141,7 +3167,7 @@ class DiceLog:
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
                 out.append(f"  {who} regenerates 1 HP (CON {con}), {left}")
-            elif spell_on and hp > before and not changed:
+            elif spell_on and hp > before and not changed and not up:
                 cures = " and ".join(self._rest_cures.pop(combatant, None) or [self._spell_name])
                 out.append(f"  {who} regains {hp - before} HP from {cures}, {left}")
             elif hp < before:
@@ -3653,10 +3679,15 @@ class DiceLog:
             back = True
         if clock is not None:  # (its own: _forget_undone_picks has read the clock this pass already)
             self._party_clock = clock
-        if self._save_read(party != self._party or back):  # (the same party loaded again: its clock goes back)
+        joined = party != self._party and not self._map_loads() and not self._map_read  # (someone who came or left on the map)
+        if self._save_read(party != self._party or back, clock):  # (the same party loaded again: its clock goes back)
+            if back or not joined:
+                self._panel.log.clear()  # (the last game's lines are none of this one's)
+                self._panel.first = self._fight_at = None
             self._party, self._party_changed_at = party, now
             self.game._light_region = None
             self._forget_destroyed()  # (a game loaded: its creatures aren't the ones destroyed)
+            self._tally_drop()
             self.round_order = []  # (nor is the round in view its own: round_status, till one is rolled)
             self._spell_until = 0.0  # (nor a spell rolled before it the doing of hit points changed after)
         if now - self._party_changed_at < LOAD_SETTLE:
@@ -3670,14 +3701,29 @@ class DiceLog:
             return True
         return False
 
+    def _items_pass(self, now: float) -> List[str]:
+        """The party's items looked at (itemwatch.py), but while a map is read: whether it is another saved game's, with
+        other gear, is known once it is there (_party_check)."""
+        return [] if self.game is not None and self._map_loads() else self.itemwatch.check(self.game, now, self._settings)
+
     def _map_loads(self) -> bool:
         """The game is reading a map in, for a way out or a saved game: the party's records hold an older
         copy of it for a while, which is no news."""
         return self.game._word(quicksave.SCREEN_IS) == quicksave.MAP_LOADS
 
-    def _save_read(self, known: bool) -> bool:
-        """Whether a saved game was read in: KNOWN (_party_check's names and clock), or seen by the
-        party's XP changed over a map read straight from a window (LOAD): the same party's save with a
+    def _another_saves_map(self, now: Optional[Tuple[int, int]]) -> bool:
+        """Whether NOW, the clock and the region once a map is read, is another saved game's, by what they were at the
+        last look before: the clock moved on by other than whole hours, which a road or a rest puts on it (ROADS), or
+        the same region read again with no hour gone. Whether or not a window was up: F9's LOAD window can be up with
+        SCREEN_IS still 1 (quicksave.Layout.hide_log)."""
+        if now is None or self._before_map is None:
+            return False
+        gone = now[0] - self._before_map[0]
+        return gone % ROAD_HOUR > READ_LEAST or gone < ROAD_HOUR and now[1] == self._before_map[1]
+
+    def _save_read(self, known: bool, clock: Optional[int] = None) -> bool:
+        """Whether a saved game was read in: KNOWN (_party_check's names and clock), or seen by the CLOCK (_another_saves_map),
+        or by the party's XP changed over a map read straight from a window (LOAD): the same party's save with a
         later clock (up to 2.21.7 its XP was told as the party's own gain or loss at its next kill, a gain
         with the prime requisites' bonus on it). One known while its map is read is said again once the
         map is there: the party's records are an older copy till then, for longer than LOAD_SETTLE."""
@@ -3685,10 +3731,12 @@ class DiceLog:
             self._map_read, self._map_save = True, self._map_save or known
             return known
         window, self._screen_seen = self._screen_seen == quicksave.WINDOW_UP, self.game._word(quicksave.SCREEN_IS)
+        place = None if clock is None else (clock, self.game.region())
+        other, self._before_map = self._another_saves_map(place), place
         if not self._map_read:
             return known
         known, self._map_read, self._map_save = known or self._map_save, False, False
-        return known or (window and self.tracker is not None and self.tracker.another_save())
+        return known or other or window and self.tracker is not None and self.tracker.another_save()
 
     # ---- effects (spells and powers on creatures) ------------------------------
 
@@ -3735,6 +3783,13 @@ class DiceLog:
         if name != "?":
             self._names[combatant] = name
         return self._names.get(combatant, name)
+
+    def _struck(self, combatant: int) -> str:
+        """Whom or what a blow is struck at: one who fell and is gone by now by the name they fought under."""
+        name = self.game.combatant_name(combatant)
+        if name == "?":
+            name = next((n for c, n, _ in self.round_order if c == combatant), None) or self.game.target_name(combatant)
+        return name
 
     @staticmethod
     def _no_giver(eff: game.Effect, spell: int) -> game.Effect:
@@ -3859,8 +3914,8 @@ class DiceLog:
         if self._initiative or self._initiative_roll is not None:
             return found  # a round is starting: its order comes first
         turn = self.game.whose_turn()
-        if turn is None or turn == self._turn:
-            return found
+        if turn is None or turn == self._turn or self._kits_due:  # (the last fight over: whoever the game has
+            return found                                          #   there, no turn is taken before round 1)
         first = self._first_able()
         if self._turn is None and turn == self._stale_turn and first is not None and first != turn:
             return found  # (the last round's last turn, still shown before the new round's first)
@@ -4149,6 +4204,7 @@ class DiceLog:
         start, self._kits_due = first == 1, False  # (a new fight, or one after a fight's end)
         if start:
             self._fight_seen, self._out_of_fight = False, None
+            self.quicksave.fight_begins()
         danced = []
         for each in range(first, number + 1):  # (a dance's rounds run out in the rounds passed too)
             danced += self._dances.round(g, self.tsr_hdr, each, start=start and each == first)
@@ -4620,9 +4676,11 @@ class DiceLog:
             asked = attacker, e.parent_local(game.SETUP_NATURAL_LOCAL), [x.id for x in g.effects() if x.owner == attacker_combatant]
             natural = self._shape.attack(g, *asked) if attacker in self._shape.live else g.natural_attack(*asked)
         self._last_natural = (attacker, natural[0].split()[-1], asked[1]) if natural else None
+        if weapon:
+            self._struck_with = item, g.weapon_name(weapon)  # (its name still: one that breaks is a Broken Weapon by then)
         with_what = f" with {g.weapon_name(weapon)} ({weapon.dice()})" if weapon else \
             f" with {natural[0]} ({natural[1]})" if natural else ""
-        target = g.combatant_name(target_combatant)
+        target = self._struck(target_combatant)
         if self._put_off(target_combatant) and self._found_hiding(target_combatant):  # (hit or miss)
             self._hiding_found.append(f"{target} is found, and hidden no longer")
         # the attack's own arguments: [BP+1Eh] a backstab, [BP+20h] from behind (a missile only as a
@@ -5132,7 +5190,7 @@ class DiceLog:
         target = g.combatant_creature(e.glob[0])
         if target is not None:  # so the HP it takes isn't put down to a spell being cast
             self._hit(target, total, now)
-        line = f"{g.creature_name(attacker)} hits {g.combatant_name(e.glob[0])} for {total}: {steps}"
+        line = f"{g.creature_name(attacker)} hits {self._struck(e.glob[0])} for {total}: {steps}"
         out = ["  " + line]
         # (a Poisoner's melee hit uses that hand's dose whatever the target: DSCLOG's PROBE_POISON;
         # up to 2.17 only a helpless target's hit was counted, so a held foe's later hit with the
@@ -5209,7 +5267,7 @@ class DiceLog:
         a number in the spell's record and no dice, or None."""
         if fixed is not None:
             how = how.replace(f"{fixed} from the dice", str(fixed))
-            if how == str(fixed):
+            if how.split(", times ")[0] == str(fixed):
                 return "at any caster level"
         return f"caster level {level}: {how}"
 
@@ -5236,6 +5294,8 @@ class DiceLog:
         found = g.spell_duration(spell, level, sum(faces))
         if found is not None:
             units, how = found
+            if not game.cast_spell(spell):  # (a monster's own power: no caster level)
+                return [f"    {g.spell_name(spell)} lasts {game.game_time(units)}" + (f" ({dice[2:]})" if dice else "")]
             by = self._by_level(level, how, sum(faces) if fixed else None)
             if acid:
                 rounds = min(max(-(-units // ROUND_SECONDS), 1), 0x7F)
@@ -5373,11 +5433,12 @@ class DiceLog:
         return scriptchecks.describe(check, result, score, self.game.creature_name(index))
 
     def _request(self, e: Entry, show_all: bool) -> List[str]:
-        """A script's REQUEST (DSCLOG's REQ_SITE), named; the everyday ones only with "Show
-        unlabelled rolls"."""
-        number = e.raw & 0xFFFF
-        if number not in REQUESTS_SHOWN and not show_all:
+        """A script's REQUEST (DSCLOG's REQ_SITE), named, with "Show unlabelled rolls": what a script asks the
+        game for is a maker's to read, and a player sees it happen ("Script: a creature transforms (request 9:
+        -1309, 30107, -30107)" came as the Elder's bowls could be used, 2026-12-27)."""
+        if not show_all:
             return []
+        number = e.raw & 0xFFFF
         name = REQUEST_NAMES.get(number, "an unknown request")
         values = ", ".join(str(v) for v in (e.arg(8), e.arg(0x0A), e.arg(0x0C)) if v is not None)
         return [f"Script: {name} (request {number}: {values})"]
@@ -5480,7 +5541,8 @@ class DiceLog:
         obsidian break when a 0-7 roll and then a 0-19 roll both come up 0 (1 in 160)."""
         item, item_type = e.arg(6), e.arg(8)
         weapon = self.game.weapon(item, item_type)
-        name = self.game.weapon_name(weapon) if weapon else "weapon"
+        struck, called = self._struck_with
+        name = called if struck == item and called else self.game.weapon_name(weapon) if weapon else "weapon"
         who = f"{self._last_attacker}'s " if self._last_attacker else ""
         if not self.game.item_breaks(item, item_type):
             return [f"    {who}{name} can't break"] if show_all and first else []
@@ -6392,7 +6454,7 @@ DiceLog.PASS = (
     #  nothing at the gate: dressed late, Gerakis stood there stock till "Step forward". The sequel's
     #  dressing never waited: ravlog's "dress")
     PassStep("dress", lambda log, now, loading: log._dress_now(now), says=False),
-    PassStep("itemwatch", lambda log, now, loading: log.itemwatch.check(log.game, now, log._settings), LOADED),
+    PassStep("itemwatch", lambda log, now, loading: log._items_pass(now), LOADED),
     PassStep("scroll", lambda log, now, loading: log._scroll(), says=False),
     PassStep("usable_key", lambda log, now, loading: log._usable_key(now), says=False, quiet=True),
     PassStep("hover", lambda log, now, loading: log._hover_pass(now), says=False, quiet=True),

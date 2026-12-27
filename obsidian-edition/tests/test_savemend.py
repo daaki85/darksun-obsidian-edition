@@ -143,6 +143,18 @@ class MendTests(unittest.TestCase):
         self.assertEqual(len(savemend.mend(gd)), 1)
         self.assertEqual(gd.saves(0), [5, 7, 6, 5, 8])
 
+    def test_a_race_bonus_moved_to_the_roll(self):
+        """An old save's dwarf or halfling with their bonus in the five numbers: the line says why they rise
+        (2026-12-27: "PPD 6 to 11 ..." alone read as a loss). Nothing of it where the numbers only fall."""
+        gd = FakeGame([("Cenna", 18, sheet(DWARF, (FIGHTER,), (7,), (5, 7, 6, 7, 8))),
+                       ("Dag", 18, sheet(DWARF, (FIGHTER,), (7,), (11, 12, 11, 12, 13))),
+                       ("Kel", 18, sheet(HUMAN, (FIGHTER,), (7,), (5, 12, 11, 12, 13)))])
+        first, second, third = savemend.mend(gd)
+        self.assertTrue(first.endswith("SP 8 to 13. A dwarf's bonus is no longer in them. It counts at the roll: "
+                                       "against poison, rods, staves, wands and wizard spells."), first)
+        self.assertEqual((second, third), ("Dag's saving throws worked out again: PPD 11 to 10.",
+                                           "Kel's saving throws worked out again: PPD 5 to 10."))
+
     def test_told_once(self):
         """CREATE CHARACTERS' ADD list reads the same never-aged character into the party at each opening
         (the game's own Borzak): mended each time, its line in the dice log once."""

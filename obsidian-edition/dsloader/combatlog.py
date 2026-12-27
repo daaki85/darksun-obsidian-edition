@@ -240,6 +240,13 @@ class Log:
         self.dropped = 0
         self._keep = True  # (out of a fight: whether the last line not indented was kept, its lines under it with it)
 
+    def clear(self) -> None:
+        """No lines: another game is loaded."""
+        if self.lines:
+            self.lines.clear()
+            self.version += 1
+        self._keep = True
+
     def add(self, lines: Sequence[str], rolls_only: bool = False) -> None:
         """LINES into the log; ROLLS_ONLY (out of a fight), only those with a roll in them (a
         thief's skill, a save, a scroll learned), a birthday, a festival's day, and the lines under them."""
