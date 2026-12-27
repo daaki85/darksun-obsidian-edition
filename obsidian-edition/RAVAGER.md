@@ -306,8 +306,8 @@ which bugs of its own are mended. First, what differs at more length.
 
 - **The Loader's Journal tab follows the sequel**: every conversation with the replies
   offered and the one chosen (`You chose: Who are you?`), each speaker named from its face from
-  the first line, as in Shattered Lands (`Matthias Morthen`; a face several people share shows a role or
-  the two it stands for until a talk shows whose it is; or name it with **Name speaker...**, kept apart
+  the first line, as in Shattered Lands (`Matthias Morthen`; a face several people share is told apart
+  by what is said, or shows a role or the two it stands for; or name it with **Name speaker...**, kept apart
   from Shattered Lands' faces), and each message box in the journal and in the dice log (`Message: YOU ALREADY KNOW THIS
   SPELL`). The journal follows the sequel's saves as Shattered Lands' does: its place is kept in the
   save, so a game loaded shows its own journal. The Journal tab's **Quests** list the sequel's own: 43 deeds read from its

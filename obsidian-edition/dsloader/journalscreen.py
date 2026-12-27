@@ -15,7 +15,7 @@ import struct
 from functools import lru_cache
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import art, journal, journalboard as board, pagescreen, quests, speakers, tyrcalendar
+from . import art, journal, journalboard as board, pagescreen, quests, saidin, speakers, tyrcalendar
 from .files import find_file
 from .journalboard import DARK, GOLD, INK, SHADE, SHADOW, SMALL
 from .pagescreen import ASK, CLOSE, Button
@@ -26,7 +26,7 @@ QUESTS, TALKS = 0, 1
 TABS = ("QUESTS", "TALKS")
 LAST = -1  # (Spot.page: the last page, for PREV into the item before)
 
-NARRATION, UNKNOWN = "Narration", "Someone"
+NARRATION, UNKNOWN = speakers.NARRATION, "Someone"
 NO_QUESTS, NO_TALKS = "No quests yet.", "No talks written down yet."
 QUESTS_UNREAD = "The quests can't be read just now."
 NOT_KEPT = "No journal is being kept. To start one, turn on Keep a journal in the Loader's Journal tab."
@@ -36,7 +36,7 @@ _TITLES = ("what do you say", "answer yes or no")
 
 # Game seconds from one entry to the next (journal entries don't say where a talk ends): the same person after a
 # longer wait is another talk, and someone who speaks again this soon after another speaks in the same scene.
-TALK_GAP, SCENE_GAP = 120, 5
+TALK_GAP, SCENE_GAP = journal.TALK_GAP, 5
 
 
 class Words(NamedTuple):
@@ -88,17 +88,12 @@ def _words(entry, who: Optional[str]) -> List[Words]:
     return [Words("text" if who else "narration", text)] if text.strip() else []
 
 
-def _near(before, entry, gap: int) -> bool:
-    """ENTRY came within GAP game seconds of BEFORE, on the same day in the same place."""
-    if journal.place(before) != journal.place(entry):
-        return False
-    return before.clock is None or 0 <= entry.clock - before.clock <= gap
-
-
 def talks(entries: Sequence[journal.Entry], speaker) -> List[Tuple[Optional[str], List[Tuple]]]:
     """The talks among a journal's ENTRIES, oldest first, each (who, [(entry, who says it), ...]); who is SPEAKER's
     word, None for narration. A talk is what one person says and is told, with the narration round it; one who
-    speaks again as a scene goes on makes the scene one talk, under the first one's name."""
+    speaks again as a scene goes on makes the scene one talk, under the first one's name. Narration that the game's
+    scripts have in another place (_elsewhere) is a talk of its own: the arena's vulture loses its feathers in the
+    same game second as the prisoner beneath it dies."""
     out: List[Tuple[Optional[str], List[Tuple]]] = []
     scene = 0  # (the first of the talks in the scene now)
     for entry in entries:
@@ -112,13 +107,19 @@ def talks(entries: Sequence[journal.Entry], speaker) -> List[Tuple[Optional[str]
                 out.append((None, [(entry, None)]))
             continue
         who = speaker(entry) if entry.portrait else None
-        if last is None or not _near(last, entry, SCENE_GAP):
+        if who == NARRATION:
+            who = None
+        if last is None or not journal.near(last, entry, SCENE_GAP):
             scene = len(out)
-        if last is not None and _near(last, entry, TALK_GAP):
+        if last is not None and journal.near(last, entry, TALK_GAP):
+            if who is None and _elsewhere(entry, out[-1][1]):
+                out.append((None, [(entry, None)]))
+                continue
             if who is None or who == out[-1][0]:
                 out[-1][1].append((entry, who))
                 continue
-            if out[-1][0] is None and _near(last, entry, SCENE_GAP):  # (the narration that led to them)
+            if out[-1][0] is None and journal.near(last, entry, SCENE_GAP) \
+                    and not _elsewhere(entry, out[-1][1]):  # (the narration that led to them)
                 out[-1] = (who, out[-1][1] + [(entry, who)])
                 continue
             back = next((i for i in range(scene, len(out)) if out[i][0] == who), None)
@@ -130,20 +131,29 @@ def talks(entries: Sequence[journal.Entry], speaker) -> List[Tuple[Optional[str]
     return out
 
 
+def _elsewhere(entry, lines: Sequence[Tuple]) -> bool:
+    """ENTRY can't be of the talk LINES, one of them narration: the one's words come from scripts that have nothing
+    to do with the other's (saidin.Scripts.apart). Not known: it can be."""
+    scripts = saidin.scripts(entry.game == quests.WOTR)
+    if scripts is None:
+        return False
+    # (what was said, not the narration round it, which can be another place's itself)
+    said = [line for line, who in lines if who] or [line for line, _ in lines]
+    return scripts.apart((entry.text, *entry.replies), [words for line in said for words in (line.text, *line.replies)])
+
+
 def _talk_items(log, sequel: bool) -> List[Item]:
-    names: Dict[Tuple, str] = {}
+    entries = log.journal.own()
+    named = journal.names(entries, log)
 
     def speaker(entry) -> str:
-        key = entry.portrait, entry.region, entry.speaker
-        if key not in names:
-            name = journal.speaker_of(entry, log)
-            names[key] = UNKNOWN if not name or name.startswith(journal.UNNAMED) else name
-        return names[key]
+        name = named(entry)
+        return UNKNOWN if not name or name.startswith(journal.UNNAMED) else name
 
     region = lru_cache(maxsize=None)(journal.region_name)
     out: List[Item] = []
     group, here = -1, None
-    for who, lines in talks(log.journal.own(), speaker):
+    for who, lines in talks(entries, speaker):
         first = lines[0][0]
         place, name = journal.place(first), region(first.region, first.game)
         if place != here:

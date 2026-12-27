@@ -135,9 +135,9 @@ menu](PLAYING-WITH-THE-MOD.md#the-journal-in-the-game).
 name. Each talk in the journal shows the speaker's portrait, as the game's own dialogue window
 does, and their name. The Loader knows who each portrait is in both games, from a read of every
 line the game's scripts show with it: portrait 5 is `Kurzak`, 119 `The
-Announcer`, and a face the game gives several people shows the role or the two
-people it stands for (`Guard`, `Alhena / Lukyan`) until a conversation started
-on its speaker teaches the name. You can name any speaker yourself:
+Announcer`. A face the game gives several people is told apart by what is said:
+`Alhena` in one village, `Azami` in another. Where the words don't tell, it shows the role or the
+people it stands for (`Guard`, `Alhena / Azami`). Talks from older saves are named the same way. You can name any speaker yourself:
 right-click the name line, or press **Name speaker...** (it
 names the latest speaker). Your name wins and replaces the old one on every
 line; leave it empty to go back to the Loader's. Names are

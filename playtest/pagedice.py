@@ -1,6 +1,7 @@
 # pagedice.py PIDFILE [MAILBOX]: the Loader's dice log on the game whose pid is in PIDFILE, which also opens the
 # pages over the paused game when asked, with no click on the panel: `echo map > $WORK/page` opens the world map
 # (`calendar`, `journal` and `keys` the others), and `trip Red Sands` starts the trip there (travel.py) as the map's TRAVEL does;
+# `head 109` gives the game the Journal that ends with entry 109 (never save after);
 # `waylaid` leaves "You have been waylaid!" for the next fight in this area. In DOSBox the pages need Tk: run it with /usr/bin/python3.12 and DISPLAY exported.
 # Wake of the Ravager: its folder is $RAV, by default $WORK/rav.
 # In Dark Sun Recompiled MAILBOX is the file the program was started with (DS_CALENDAR), holding "?" at its start.
@@ -43,6 +44,8 @@ def lines(self, *args, **kwargs):
             self.quicksave._hdr = self.tsr_hdr
             self.quicksave.banner(self.game, name[7:])
             self.quicksave.notice(self.game)
+        elif name.startswith("head "):  # (the Journal's place in the game's numbers: the entry of that id is the last)
+            print("journal's head:", name[5:], self._journal_write(int(name[5:])), flush=True)
         elif name == "waylaid":  # (as a trip leaves it: up as the next fight in this area starts, before its first round)
             self.quicksave._hdr = self.tsr_hdr
             self.quicksave.banner(self.game, travel.WAYLAID, self.area())

@@ -121,8 +121,9 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 ## Semyon
 
-Untie the arena's prisoner and he is **Semyon**, a slave the templars tied up in the sun for asking
-after the Veiled Alliance, "much more of a scout than a warrior", as he says. In the game he meets
+Two prisoners are tied up in the arena. The one by the vulture is past saving: water or a cut rope, and
+he dies ([his ring](ITEMS.md)). Give the other one water, untie him, and he is **Semyon**, a slave the
+templars tied up in the sun for asking after the Veiled Alliance, "much more of a scout than a warrior", as he says. In the game he meets
 the party again in the arena's bone area, takes them for the Alliance and asks to join; made a
 member and asked to help, he fights beside them in the next fight and, if he lives, leaves to find
 more members (some of his replies in the bone area send him off before that). Each way he walks
