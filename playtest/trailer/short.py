@@ -40,10 +40,16 @@ def put(fr,cap,t,rise=.12):
     fr.paste(im,(x,y+dy),im)
 ease=lambda u: 1-(1-min(1,max(0,u)))**3
 class Out:
-    def __init__(s,path,music,mstart,dur,size=(W,H),crf=17,fade=1.2):
+    def __init__(s,path,music,mstart,dur,size=(W,H),crf=17,fade=1.2,rate='9M'):
         s.size=size
         s.p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','%dx%d'%size,'-r',str(FPS),'-i','-','-ss',str(mstart),'-t',str(dur),'-i',music,
-          '-af',f'aformat=sample_rates=48000:channel_layouts=stereo,afade=t=in:d=0.05,afade=t=out:st={dur-fade}:d={fade},loudnorm=I=-14:TP=-1.2:LRA=11,aresample=48000','-c:v','libx264','-preset','medium','-crf',str(crf),'-maxrate','9M','-bufsize','18M','-pix_fmt','yuv420p',
+          '-af',f'aformat=sample_rates=48000:channel_layouts=stereo,afade=t=in:d=0.05,afade=t=out:st={dur-fade}:d={fade},loudnorm=I=-14:TP=-1.2:LRA=11,aresample=48000','-c:v','libx264','-preset','medium','-crf',str(crf),'-maxrate',rate,'-bufsize','18M','-pix_fmt','yuv420p',
           '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709','-c:a','aac','-b:a','256k','-t',str(dur),'-movflags','+faststart',path],stdin=subprocess.PIPE)
     def write(s,im): s.p.stdin.write(im.tobytes())
     def close(s): s.p.stdin.close(); s.p.wait()
+UW,UH=1080,1920   # the upright cut: YouTube's Shorts feed; its buttons cover the right edge and the lowest fifth
+def upright(fr,cx,z=1.0):
+    """A wide picture filling the upright one: the full height round column cx (z > 1: closer)."""
+    h=1080/z; w=h*9/16; x=min(max(cx-w/2,0),W-w); y=(1080-h)/2
+    return fr.resize((UW,UH),Image.BICUBIC,box=(x,y,x+w,y+h))
+def ucap(text,size=104,y=1290,color=SAND): return caption(text,size,y,color,maxw=940,w=UW,h=UH)

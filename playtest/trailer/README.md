@@ -20,6 +20,9 @@ project's files (`trailer/`), never in this public repository.
 | `spec_wide.py`, `cards_wide.py` | That cut's segments and its title and end cards. |
 | `short.py` | The one-feature shorts' composer (2026-12-26): clips read frame by frame at 60 fps, captions that come up on a beat, the music cut to its hit. |
 | `short_wide_view.py OUT.mp4` | The first short, the wide view: the unchanged game's screen drawn back into the wide picture on the music's hit. [Its log](../logs/2026-12-26-feature-shorts.md). |
+| `short_wide_view_upright.py OUT.mp4` | The first short's upright cut (1080x1920), for the Shorts feed: the 1993 screen above, the wide view under it. |
+| `short_day_night.py OUT.mp4 [upright] [--still T ...]` | The second short, day and night, in either shape; `--still` writes pictures at those seconds (a clip shows its first frame there). |
+| `lapse.py sl\|rav NAME FROM TO [STEP]` | The clock moved a quarter hour at a time with a picture of the window at each, for nightfall and sunrise. Memory only: don't save after. |
 | `short_env.sh` | Sourced for filming: the 1920x1080 picture, clicks, `rec NAME SECONDS`, `loadsl SAVE`. |
 
 The music bed and the final file (ffmpeg, in the log): the intro's music (CINE.GFF's GSEQ 26) from 16.6 s so its
