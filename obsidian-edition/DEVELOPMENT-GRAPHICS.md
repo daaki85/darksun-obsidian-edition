@@ -987,3 +987,30 @@ Quicksilver Glove, the Wand of Missiles, the Wildwynd Wand and two necklaces. Th
 items are never in fire by default: they shine as their story has it (fire for the burning ones,
 such as the Searing Blade), else in the colour Wake of the Ravager gives its own of that kind (water's
 blue, the air's white and blue, violet or green). Most of the games' own glows cover 3 to 20% of an icon.
+
+## Wake item picture sources
+
+**Icons.** Five of the sequel's items have no picture in its data, and showed as an empty slot. With
+the mod each has one: the Metal Dagger +1 and +2 (Shattered Lands' metal dagger, shining as the
+sequel's stone Dagger +1 and +2 do), Darts +1 (the sequel's own darts, their points and flights shining
+green, as Shattered Lands shows its Darts +1), the Net +1 (a rope mesh drawn for the mod, its knots
+violet) and the Crystal Rod (a rod picture of the sequel's own). The other icons are the sequel's own,
+but for 62 that are Shattered Lands' picture of the same item and 11 redrawn in Shattered Lands' style by
+Claude and Codex ([the comparison](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-item-icons/README.md)).
+
+## Legacy item substitutions in CHARTRAN
+
+| Shattered Lands' item | What SSI's transfer made of it |
+| --- | --- |
+| Light of Dawn (a ring of Dismissal) | a Rod, for wizards alone, not worn |
+| Dagolar's Wand (Control Body) | a thrown Chatchka of Focus Heat |
+| Cahulaks +1 (Cause Light Wounds) | Cahulaks of Poison |
+| Chatkcha +1 (Produce Fire) | a Chatchka +1 with no power |
+| Lime (Dispel Magic), Banana (Strength), one bunch of Grapes (Prayer) | Fruit of Cure Critical Wounds, Cure Disease and Bless |
+| the other fruit | "Fruit", the Starfruit a "Potion" |
+| Tynan's Heart, Tristram-heart, A'poss's Heart (worn at the neck) | Gems, not worn |
+| Rope, Shovel | a Grappling hook, a stone Pick |
+| Seeker, Phrain's Bow; Blackmace; Balk's Staff, Parting Staff | "Bow", "Mace", "Quarterstaff" |
+| Serpent Ring; Talisman Venom, Silver Necklace, Golden Pendant, Golden Torque | "Ring", "Necklace" |
+| Dapartea's Helm; Chameleon Gloves, Quicksilver Glove; Living Cloak | "Helm", "Gloves", "Cloak" |
+| Dreaming Eye, Degula's Tear, Mirlon's Gem | "Gem" |
