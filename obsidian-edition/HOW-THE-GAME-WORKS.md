@@ -49,7 +49,7 @@ Ravager](RAVAGER.md).
 - [Resting](#resting)
 - [Searching junk, hay and wardrobes](#searching-junk-hay-and-wardrobes)
 - [The Bowyer's archery target](#the-bowyers-archery-target)
-- [The arena's count of fights](#the-arenas-count-of-fights)
+- [The arena's count of fights](#the-arenas-count-of-fights) (spoilers)
 - [How fast the party walks](#how-fast-the-party-walks)
 
 ## Character creation
@@ -958,6 +958,8 @@ the dice log with the distances and what it needed.
 How it works: [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#the-bowyers-archery-target).
 
 ## The arena's count of fights
+
+*Spoilers: the table and the lines under it tell of special fights and of the game's ending.*
 
 The game counts the party's trips into Draj's arena (the Loader's [combat
 log](FEATURES.md#the-combat-log-in-the-game) shows the count between fights in

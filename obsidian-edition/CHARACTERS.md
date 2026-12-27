@@ -893,7 +893,7 @@ for 2nd level 2,000, for 10th 125,000*
 
 **How it plays.** A priest of the land and its element: no armour, but any non-gladiator weapon save great axes and two-handed swords, the cheapest
 levels in the game, and greater access to the Sphere of the Cosmos. Druids have +2 to saves against
-fire and electricity. From 7th level they can [take a beast's shape](PLAYER-GUIDE.md#shapeshift) in a fight, three times a day.
+fire and electricity. From 7th level they can [take a beast's shape](PLAYER-GUIDE.md#shapeshift) in a fight, three times a day ([the kits differ](KITS.md#druid-kits)).
 
 **What the mod changes.**
 
