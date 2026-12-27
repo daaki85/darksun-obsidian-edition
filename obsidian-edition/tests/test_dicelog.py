@@ -11,7 +11,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import tracker as tracker_module
-from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, monsters, names, prismatic, wild
+from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, monsters, names, prismatic, textlog, wild
 from dsloader.dicelog import AcDetail, DiceLog, Entry, KIND_AC, KIND_ROLL, KIND_SAVE
 from dsloader.textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_TEXT, TextBuffer
 from dsloader.tracker import PartyTracker
@@ -3131,6 +3131,15 @@ class NewLinesTests(unittest.TestCase):
         struct.pack_into("<I", m, SHEETS, 1050)  # back, and 150 more
         self.assertEqual(tracker.check(302.0) + tracker.check(303.0), ["XP: Dag +150"])
 
+    def test_a_level_takes_the_article_it_is_said_with(self):
+        self.assertEqual([n for n in range(1, 101) if game.an_ordinal(n).startswith("an ")], [8, 11, 18, *range(80, 90)])
+        self.assertEqual([game.an_ordinal(n) for n in (1, 8, 11, 12, 18)], ["a 1st", "an 8th", "an 11th", "a 12th", "an 18th"])
+        log = make_game()
+        log.guest.mem[SHEETS + game.SHEET_LEVELS] = 7
+        log.tracker.check(1.0)
+        log.guest.mem[SHEETS + game.SHEET_LEVELS] = 8
+        self.assertIn(" is now an 8th level ", log.tracker.check(2.0)[0])
+
     def test_level_up_without_hit_points(self):
         log = make_game()
         tracker, m = log.tracker, log.guest.mem
@@ -3339,13 +3348,52 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual(log.take_dialogue(), [])
         m[DS * 16 + game.REPLY_CHOSEN] = 0  # the second row clicked, the list scrolled down one
         m[DS * 16 + game.REPLY_SCROLL] = 1
-        log.lines(now=1.1)
-        self.assertEqual([d.chosen for d in log.take_dialogue()], ["No"])
-        log.lines(now=1.2)  # still flashing: not again
+        log.lines(now=1.1)  # still flashing: told once it is over, with the answers' sum
         self.assertEqual(log.take_dialogue(), [])
         m[DS * 16 + game.REPLY_CHOSEN] = 0xFF
+        log.lines(now=1.2)
+        self.assertEqual([d.chosen for d in log.take_dialogue()], ["No"])
         log.lines(now=1.3)
         self.assertEqual(log.take_dialogue(), [])
+
+    def test_a_reply_whose_flash_was_missed(self):
+        # (playtest 2026-12-27: Uhubito's "Is there an inn where I can rest in town?" left out of the Journal)
+        log = make_game()
+        m, waiting = log.guest.mem, []
+        m[DS * 16 + game.REPLY_CHOSEN] = 0xFF
+        m[DS * 16 + game.REPLY_SUM] = 250
+        log.text = type("Text", (), {"poll": staticmethod(lambda: [waiting.pop(0) for _ in waiting[:]])})()
+
+        def text(words):
+            waiting.append(textlog.TextRecord(textlog.KIND_TEXT, 0, 0, words))
+
+        def ask(*replies):
+            waiting.extend(textlog.TextRecord(textlog.KIND_REPLY, 0, 0, r) for r in ("What do you say?", *replies))
+            waiting.append(textlog.TextRecord(textlog.KIND_SHOW_REPLIES, 0, 0, ""))
+
+        def answer(row, flashed=False):
+            m[DS * 16 + game.REPLY_SUM] = (m[DS * 16 + game.REPLY_SUM] + row + 1) & 0xFF
+            if flashed:
+                log._replies.append((row, "seen"))
+
+        def told(now):
+            log.lines(now=now)
+            return [d.chosen or d.text or d.replies for d in log.take_dialogue()]
+        log.lines(now=1.0)
+        text("Tyr is a marvelous city.")
+        ask("Is there an inn?", "Farewell.")
+        self.assertEqual(told(1.1), ["Tyr is a marvelous city."])
+        self.assertEqual(told(1.2), [])
+        answer(0)  # its words and the next list come before the next look
+        text("Yes, the Roost.")
+        ask("Thanks.", "Where?", "Farewell.")
+        self.assertEqual(told(1.3), ["Is there an inn?", "Yes, the Roost."])
+        answer(2, flashed=True)  # (a flash seen: once)
+        self.assertEqual(told(1.4), ["seen"])
+        self.assertEqual(told(1.5), [])
+        ask("Yes", "No")
+        answer(1)  # a key pressed ahead: the list and its answer in one look (the sum past 255 here)
+        self.assertEqual(told(1.6), [["Yes", "No"], "No"])
 
     def test_a_reply_flashed_between_two_passes(self):
         # Dark Sun Recompiled flashes a reply for about 7 ms: only the stats thread's millisecond

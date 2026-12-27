@@ -56,8 +56,16 @@
 
 (The talk in the Loader's [Journal tab](LOADER.md#the-journal-tab), which took the place of the Dialogue tab.)
 
-The game keeps the clicked reply's row at DS:1F0A while it flashes it; the log
-reads the reply's text from the game's own list.
+The game keeps the clicked reply's row at DS:1F0A (Wake of the Ravager: DS:25BA) while it flashes it, about 7 ms on Dark
+Sun Recompiled: too short to be sure of. So the patch `reply_kept` (7D9A2h; 88914h in the sequel) adds the reply's
+number, from 1, to a byte that stays (`game.REPLY_SUM`, DS:5734; DS:6553: the last of the tenth reply's text, which no
+reply is long enough to reach). When the byte has grown and no flash was seen, the log takes the reply of that number
+from the list it kept. Two answers missed between two looks would read as one, their sum;
+the log looks far more often than a player answers.
+
+**Letters and books** (Wake of the Ravager). A script sends `BOOK` as a piece of text of its own before a letter's
+words, for the parchment, and `MAP` with a number for a drawn map; neither is shown. `textlog.writing` takes the first
+off, the Journal's file keeps it as the mark of one, and the speaker is `speakers.WRITTEN`.
 
 **Learned speakers' names.** The dialogue window gets only a portrait number.
 When the game runs a script on someone (clicked, or coming up to the party) it

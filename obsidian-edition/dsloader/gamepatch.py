@@ -1941,6 +1941,12 @@ PATCHES = (
     # 70C8Dh): "mov si,ax / push cs / call close / and si,ax / jz out"
     Patch("save_always_closed", 0x691BD, bytes.fromhex("0bc07450837efe007407900ee8bf0d8bf00bf67441"),
           bytes.fromhex("8bf00ee8c80d21c6744c") + b"\x90" * 11),
+    # A talk's answer: its row was kept only while it flashed, about 7 ms on Dark Sun Recompiled, and the Loader's Journal
+    # missed one now and then (playtest 2026-12-27: 4 of 27). The game wrote its number into a local nobody reads; it is
+    # added up in a byte no one uses now (game.REPLY_SUM), which stays: "mov al,[row] / add al,[first] / inc ax /
+    # add [sum],al / mov byte [count],0 / mov byte [row],FFh"
+    Patch("reply_kept", 0x7D9A2, bytes.fromhex("c606035500a00a1f020602558846ffc6060a1ffffec0"),
+          bytes.fromhex("a00a1f020602554000063457c606035500c6060a1fff")),
     # A stack bought: its price times its count, worked out in a word ("mov ax,cx / imul bx / movzx eax,ax",
     # 838ACh for the test against the party's money, 838C1h for the charge, and "imul dx" at 83C0Fh for the
     # price under it, sprintf's "%d$"): a total past 65,535 was charged what was left of it, and one past

@@ -16,7 +16,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import gamepatch, gff, ravager, spelltexts  # noqa: E402
+from dsloader import game, gamepatch, gff, ravager, ravlog, spelltexts  # noqa: E402
 from test_ravkits import ASM  # noqa: E402
 
 try:
@@ -526,6 +526,28 @@ class WardsFaultsTests(unittest.TestCase):
                         self.assertEqual(mu.reg_read(r.UC_X86_REG_AX), 0 if source == 0xFFFF else 1)
                         self.assertEqual([mu.reg_read(x) for x in (r.UC_X86_REG_SI, r.UC_X86_REG_DI, r.UC_X86_REG_BP, r.UC_X86_REG_SP)],
                                          [0x111, 0x222, 0x1234, 0x7C4])
+
+    def test_an_answer_is_added_up(self):
+        """The end of the wait for a talk's answer: its number, from 1, given back as before, the row and the list cleared,
+        and the number added to the byte the Loader reads (game.REPLY_SUM), the list scrolled or not."""
+        for folder, patches, start, row_at, first_at, count_at, sum_at in (
+                (SL, gamepatch.PATCHES, 0x7D9A2, game.REPLY_CHOSEN, game.REPLY_SCROLL, game.REPLY_SCROLL + 1, game.REPLY_SUM),
+                (WOTR, ravager.PATCHES, 0x88914, 0x25BA, 0x6321, 0x6322, ravlog.layout()["REPLY_SUM"])):
+            if not folder:
+                continue
+            for patched, row, first, before in itertools.product((False, True), (0, 4), (0, 5), (0, 250)):
+                with self.subTest(start=hex(start), patched=patched, row=row, first=first, before=before):
+                    mu = Uc(UC_ARCH_X86, UC_MODE_16)
+                    mu.mem_map(0, 0x100000)
+                    mu.mem_write(TSR * 16, self.code(folder, patches, start, start + 22, patched))
+                    for at, value in ((row_at, row), (first_at, first), (count_at, 10), (sum_at, before)):
+                        mu.mem_write(GDS * 16 + at, bytes((value,)))
+                    for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x600, ebp=0x700, eax=0).items():
+                        mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+                    mu.emu_start(TSR * 16, TSR * 16 + 22, count=20)
+                    self.assertEqual(mu.reg_read(r.UC_X86_REG_AX) & 0xFF, row + first + 1)
+                    self.assertEqual([mu.mem_read(GDS * 16 + at, 1)[0] for at in (row_at, count_at, sum_at)],
+                                     [0xFF, 0, before + (row + first + 1) * patched & 0xFF])
 
     def test_a_failed_save_leaves_nothing_open(self):
         """The save's end, from its pieces' answer on: the working file closed whatever they said and whoever opened it, and

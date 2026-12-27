@@ -31,7 +31,7 @@ import struct
 import time
 from typing import Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
-from . import game, ownfiles, quests, speakers
+from . import game, ownfiles, quests, speakers, textlog
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDER = os.path.join(HERE, "Journal")
@@ -118,10 +118,11 @@ def kind_of_message(text: str) -> Optional[str]:
 
 
 class Entry:
-    """One thing said or done. Its fields are the JSON line's."""
+    """One thing said or done. Its fields are the JSON line's, but for a letter's or a book's words (WRITTEN): the line
+    keeps the game's mark before them (textlog.writing), and here they are without it, no one's to say."""
 
     __slots__ = ("id", "parent", "kind", "clock", "region", "portrait", "speaker", "text", "replies", "title",
-                 "game")
+                 "game", "written")
 
     def __init__(self, id: int = 0, parent: int = 0, kind: str = TALK, clock: Optional[int] = None,
                  region: Optional[int] = None, portrait: Optional[int] = None, speaker: str = "",
@@ -129,6 +130,10 @@ class Entry:
         self.id, self.parent, self.kind, self.clock, self.region = id, parent, kind, clock, region
         self.portrait, self.speaker, self.text, self.replies, self.title = portrait, speaker, text, list(replies), title
         self.game = game  # the game it was written in, for its area's name (None: an older Loader's entry)
+        page = textlog.writing(text) if kind == TALK else None
+        self.written = page is not None
+        if page is not None:
+            self.portrait, self.speaker, self.text = None, speakers.WRITTEN, page
 
     def line(self) -> str:
         out = {"id": self.id, "parent": self.parent, "kind": self.kind}
@@ -138,6 +143,8 @@ class Entry:
         for name in ("speaker", "text", "replies", "title", "game"):
             if getattr(self, name):
                 out[name] = getattr(self, name)
+        if self.written:
+            out["text"] = textlog.WRITING + self.text
         return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 
     @classmethod

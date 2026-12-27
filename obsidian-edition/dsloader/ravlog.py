@@ -170,6 +170,7 @@ ADDRESSES: Dict[str, object] = {
     # (5502h); the thing a script was started on (who is talked to), the load + 3C13h at 365h (SL's 3781h,
     # the same offset: "mov ax,3C13h / mov es,ax / mov es:[365h],di" at BEA4h)
     "REPLY_CHOSEN": 0x25BA, "REPLY_SCROLL": 0x6321, "REPLY_TEXTS": 0x6356, "TALK_SEG": 0x3C13,
+    "REPLY_SUM": 0x6553,  # (what stays of an answer: ravager's reply_kept; SL's 5734h)
     # the event queues (far pointers, then their counts: SL's 2FBEh and 2FC6h; ravds), 11h bytes an event,
     # an effect's end kind 7 there with its owner and handle (the queue routines at 2C4FCh on: "imul eax,11h")
     "EVENT_QUEUE": 0x2A63, "EVENT_COUNT": 0x2A6B,

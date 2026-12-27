@@ -224,8 +224,8 @@ class SpellArrows:
         at = gd.ds * 16 + game.SLOTS_LEFT["Wizard"] + member * game.SLOTS_STRIDE + arrow.level
         gd.guest.write(at, bytes((slots_left(gd, member, arrow.level) - 1,)))
         total = had + ARROWS_A_SLOT
-        log = f"{who} makes one of the {name}{where} ({total} of {STACK_MOST} now): a " \
-              f"{_nth(arrow.level)}-level slot used; it casts {arrow.spell_name} on what it hits, " \
+        log = f"{who} makes one of the {name}{where} ({total} of {STACK_MOST} now): " \
+              f"{game.an_ordinal(arrow.level)}-level slot used; it casts {arrow.spell_name} on what it hits, " \
               f"and lasts until shot"
         return pickpocket.Attempt("", [log])  # (no window: only a refusal is shown)
 
