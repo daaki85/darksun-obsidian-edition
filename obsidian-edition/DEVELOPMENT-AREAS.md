@@ -487,11 +487,11 @@ word 1000 (passes to wait after a failed chance), then rows of 6 bytes:
 | +0 | the area, or 255 for any. Areas 56 to 58 look for 56 |
 | +1 | the chance: 10 always, 9 always too, and N below that N + 1 in 10. Unused for kind 1 |
 | +2 | how hurt the party is, for kind 3 alone: 1, 2 or 3 |
-| +3 (a word) | the kind: 1 as the party arrives, 3 in a fight. 2 is what the game asks for after a fight, and it then plays nothing, so those rows are never used |
+| +3 (a word) | the kind: 1 as the party arrives, 3 in a fight, 2 for walking once the area's own is over. The game's first test sent kind 2 away, so its 18 rows never played; the Loader's `quiet_tunes` (1D583h) lets them |
 | +5 | the track. The CD's own number is one more: track 1 is `Track02.ogg` |
 
 - The party's state is 10, less nine times its hit points over their full number (21784h): 1 to 3 reads the rows with
-  1, 4 to 7 those with 2, 9 and 10 those with 3. At 8 the game takes the first row with 1, whatever the area.
+  1, 4 to 7 those with 2, 8 to 10 those with 3. (At 8 the game took the first row with 1, whatever the area: the Loader's `fight_track_step`, 1D7D7h.)
 - An area's own row wins. With none, the game draws one of the others, but never the last (`dec ax` at 1D6BEh and
   1D7E0h, then a remainder by it). So it never draws tracks 5, 9, 10 and 20.
 - For kind 3 that draw takes other areas' rows too. `areamusic.fights` puts a map's rows in the last place, where

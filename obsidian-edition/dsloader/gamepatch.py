@@ -574,6 +574,18 @@ def main_hand_first(at: int, item_size: int, items: int, slot: int, type_size: i
     return code + b"\x90" * (length - len(code))
 
 
+# A bar's length in pixels (cx: the number x 164 / the most / 2, the same bytes in both games' programs: the number
+# [bp+10h], the most [bp+0Eh]) as the game has it, and with none for a number below 0, which it read as past 65,000
+BAR_LENGTH = bytes.fromhex("8b4e10" "69c9a400" "837e0e00" "7409" "8bc1" "33d2" "f7760e" "8bc8"
+                           "bb0200" "8bc1" "33d2" "f7f3" "8bc8")
+BAR_LENGTH_SIGNED = bytes.fromhex("8b4e10"      # mov cx,[bp+10h]
+                                  "0bc9" "7d02" "33c9"  # or cx,cx / jge / xor cx,cx: none below 0
+                                  "6bc952"      # imul cx,cx,82
+                                  "8bc1"        # mov ax,cx
+                                  "837e0e00" "7405"     # cmp word [bp+0Eh],0 / je
+                                  "33d2" "f7760e"       # xor dx,dx / div word [bp+0Eh]
+                                  "8bc8") + b"\x90" * 6  # mov cx,ax
+
 EXTRA_HP_READS = (0x7878E, 0x787A4, 0x787BF, 0x787CF)  # (extra_hp_record's: Extra Hit Points' renewal)
 
 PATCHES = (
@@ -1872,6 +1884,8 @@ PATCHES = (
     Patch("price_buy", 0x8384B, bytes.fromhex("268b4f06"), _interrupt(VEC_PRICE, 4)),
     Patch("price_shown", 0x83BB1, bytes.fromhex("268b4f06"), _interrupt(VEC_PRICE, 4)),
     Patch("price_afford", 0x8310C, bytes.fromhex("66260fbf4706"), _interrupt(VEC_PRICE_EAX, 6)),
+    # The hit point bar of a creature below 0 hit points was drawn full (ElWardoLoco's finding, Preserver Engine)
+    Patch("bar_below_nothing", 0x725EC, BAR_LENGTH, BAR_LENGTH_SIGNED),
     # A stack bought: its price times its count, worked out in a word ("mov ax,cx / imul bx / movzx eax,ax",
     # 838ACh for the test against the party's money, 838C1h for the charge, and "imul dx" at 83C0Fh for the
     # price under it, sprintf's "%d$"): a total past 65,535 was charged what was left of it, and one past
