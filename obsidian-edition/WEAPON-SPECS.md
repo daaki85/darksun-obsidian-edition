@@ -322,7 +322,9 @@ thri-kreen's chatkcha, goes to the backpack), the weapon in hand staying. A thri
 its own gythka or chatkcha keeps its own. The +1 weapons are the sequel's own where it has one (long sword, dagger, mace, axe, quarterstaff,
 gythka, chatkcha, sling, lotulis, double spear, darts), else the mod's new ones (short sword, great axe,
 pick, polearm, cahulaks, staff sling); the club, two-handed sword, trikal and javelin, which have no +1 in
-either, are the sequel's plain one with a +1, and the bow is the plain bow with +1 arrows. The sequel knows all twenty-two: a lotulis specialist from Shattered
+either, are the sequel's plain one with a +1, and the bow is the plain bow with +1 arrows. One who can't use that
+one for its material gets a plain one of another made +1: a psionicist's short sword is of bone, a fire cleric's
+weapons are of obsidian and a water cleric's of bone or wood. The sequel knows all twenty-two: a lotulis specialist from Shattered
 Lands is a lotulis specialist there, with the sequel's own Lotulis. Its weapons take these weapon
 specs (the six that came from the sequel by its own weapons of them; the rest by name and dice):
 
