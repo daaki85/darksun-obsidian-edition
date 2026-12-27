@@ -21,7 +21,11 @@ Save `ravager-roost`, two of 31412 given by `startat.py --run` (39h), carried by
 - Its box says 6,000 and shows the power; a right-click on that says "MIND BAR: Gives Psionicist 75% magic resistance to
   mind-affecting spells such as charm and feeblemind."
 - A click on it uses the bracelet up and teaches the power. A second one: "PSIONIC MIND BAR ENHANCED TO 2".
-- **Not played**: the niche itself, and Recompiled (a changed data file, no program code).
+- All seven of the others given the same way (31403, 31407, 31408, 31410, 31411, 31414, 31416): each has its own colour and
+  its box names the right power. Three were used up by a click on the power's picture.
+- They are placed by ravgear's WHERE where Daaki chose (2026-12-27): 464, 139, 3089, 533, 290, 537, 527. In a new visit to
+  the crypt (43h) the body at 92,14 held 31408 with its own things (read from memory).
+- **Not played**: the fights with the six who carry one, the niche itself, and Recompiled (a changed data file, no program code).
 
 Learned: a script's 39h (1, -object, the leader, 9999) through `startat.py --run` puts any object in the leader's pack.
 

@@ -456,7 +456,7 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/halla-halfling.png) | Halla | halfling | S | yes | redrawn | Obsidian Long Sword, Leather Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/irma-halfling.png) | Irma | halfling | S | yes | redrawn | Obsidian Long Sword, Leather Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/jumah-human.png) | Jumah | human | M | yes | redrawn | Metal Long Sword, Chain Armor (chest, arms, legs) |
-| ![](docs/creatures/ravager/kalaobuta-human.png) | Kalaobuta | human | M | yes | redrawn | Toothed Club +2, Scale Armor (chest, arms), Ring Armor (legs), Fruit (Remove Fear), Coins, Spellbook (Pebble to Boulder), Spellbook (Spook) |
+| ![](docs/creatures/ravager/kalaobuta-human.png) | Kalaobuta | human | M | yes | redrawn | Toothed Club +2, Scale Armor (chest, arms), Ring Armor (legs), Fruit (Remove Fear), Coins, Spellbook (Pebble to Boulder), Bracelet (Life Drain), Spellbook (Spook) |
 | ![](docs/creatures/ravager/kitchen-slave-human.png) | Kitchen slave | human | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/kovar-human.png) | Kovar | human | M | yes | redrawn | Robes |
 | ![](docs/creatures/ravager/kranix-human.png) | Kranix | human | M | yes | redrawn | nothing |
@@ -568,20 +568,20 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/magma-golem-monster.png) | Magma Golem | L | no: too big | redrawn | nothing |
 | ![](docs/creatures/ravager/masina-monster.png) | Masina | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/melantha-monster.png) | Melantha | M ? | yes | redrawn | One-use Scroll (Spell Immunity), Bracelet (Project Force), Potion (Cure Light Wounds), Fruit (Psionic Restore), Crystal Rod |
-| ![](docs/creatures/ravager/mind-flayer-illithid.png) | Mind Flayer | M | yes | redrawn | some: Chitinward +1, Chitinward Arms +1, Chitinward Legs +1, Key |
-| ![](docs/creatures/ravager/mindflayer-illithid.png) | Mindflayer | M | yes | redrawn | some: Key |
+| ![](docs/creatures/ravager/mind-flayer-illithid.png) | Mind Flayer | M | yes | redrawn | some: Chitinward +1, Chitinward Arms +1, Chitinward Legs +1, Key, Bracelet (Intellect Fortress) |
+| ![](docs/creatures/ravager/mindflayer-illithid.png) | Mindflayer | M | yes | redrawn | some: Key, Bracelet (Psionic Blast) |
 | ![](docs/creatures/ravager/mordenks-sword-monster.png) | Mordenk's Sword | M ? | no: nothing to tangle | the game's (kept) | nothing |
 | ![](docs/creatures/ravager/nortemus-monster.png) | Nortemus | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/obsidian-golem-monster.png) | Obsidian Golem | L | no: too big | redrawn | nothing |
-| ![](docs/creatures/ravager/prim-marakian-illithid.png) | Prim. Marakian | M ? | yes | redrawn | Key |
+| ![](docs/creatures/ravager/prim-marakian-illithid.png) | Prim. Marakian | M ? | yes | redrawn | Key, Bracelet (Synaptic Static) |
 | ![](docs/creatures/ravager/prosser-monster.png) | Prosser | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/psurlon-monster.png) | Psurlon | L | no: too big | the game's (kept) | nothing |
-| ![](docs/creatures/ravager/ptar-monster.png) | Ptar | M ? | yes | redrawn | Beast Club +2, Chain Armor (chest, arms, legs), Leather Shield +1 |
+| ![](docs/creatures/ravager/ptar-monster.png) | Ptar | M ? | yes | redrawn | Beast Club +2, Chain Armor (chest, arms, legs), Leather Shield +1, Bracelet (Animal Affinity) |
 | ![](docs/creatures/ravager/ptars-friend-monster.png) | Ptar's Friend | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/revenant-undead.png) | Revenant | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/rhone-monster.png) | Rhone | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/scout-monster.png) | Scout | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/senturnis-yuan-ti.png) | Senturnis | M ? | yes | redrawn | Leather Shield +3 |
+| ![](docs/creatures/ravager/senturnis-yuan-ti.png) | Senturnis | M ? | yes | redrawn | Leather Shield +3, Bracelet (Flesh Armor) |
 | ![](docs/creatures/ravager/shadow-undead.png) | Shadow | M | no: nothing to tangle | redrawn | nothing |
 | ![](docs/creatures/ravager/shambling-mound-monster.png) | Shambling Mound | L | no: too big | redrawn | nothing |
 | ![](docs/creatures/ravager/silvan-monster.png) | Silvan | M ? | yes | redrawn | nothing |

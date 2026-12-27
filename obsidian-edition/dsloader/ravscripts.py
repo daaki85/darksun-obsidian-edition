@@ -863,10 +863,10 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
 #   does with every charmed foe when its fight ends, with what she carries: the sequel's only Spellbook of Pebble to
 #   Boulder (object 31033) and her Toothed Club +2 (30014). Her handler for leaving the fight (GPL 133 at 2C0h, run
 #   at her death and at her charm's end alike) drops the note there unless storming the offices dropped it (flag
-#   350); now, first, each of the two she still holds is taken from her (5Ch) and left on the ground where she
+#   350); now, first, each of the things below she still holds is taken from her (5Ch) and left on the ground where she
 #   stood (25h), as the note is (the user's choice, 2026-11-30). The game's test of 350 and its IF come after (the
 #   jump back keeps no test), the IF's ENDIF the game's own.
-KALAOBUTA_DROPS = (-31033, -30014)  # (the book, the club)
+KALAOBUTA_DROPS = (-31033, -30014, -31411)  # (the book, the club, the mod's bracelet of Life Drain: ravgear.WHERE)
 _HER = ("var", 137, 38)  # (the one leaving: the game's command 09h at 2FAh gives her square from it)
 _NOTE_TEST = bytes.fromhex("18cd015ed78f00" "3e0354")  # (flag 350 clear, and its IF)
 _SQUARE = (("var", 137, 33), ("var", 137, 34))
