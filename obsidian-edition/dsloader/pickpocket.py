@@ -55,6 +55,7 @@ BACKPACK = range(14, 26)  # the backpack's 12 cells, as the inventory screen sho
 WEAR_LIST, HOLD_LIST, PACK_LIST = 0x08, 0x0A, 0x0C
 WEAPON_KINDS = restrict.MELEE | restrict.MISSILE | restrict.THROWN
 TYPE_WEIGHT, TYPE_WORN = 0x04, 0x09  # in an item type's record: its weight; where it's worn
+HANDS_WORN = (0x05, 0x0C)  # (TYPE_WORN: in a hand; a bow or a sling, in the missile place)
 LIFTABLE_TYPES = (game.SHORT_SWORD_TYPE,)  # lifted whatever their weight: Kurzak's short sword
 # ... and these by their name entry, with what the conversation says was lifted: Churrr's club
 # (worldgear.GUTTERKNOT), Maris's short sword (worldgear.MINDSHARD)
@@ -341,6 +342,33 @@ def place(gd: GameData, member: int, item: int, slot: int) -> bool:
     return False
 
 
+def _typ(gd: GameData, data: bytes) -> bytes:
+    return gd.item_type_record(data) if struct.unpack_from("<H", data, game.ITEM_TYPE)[0] < game.NO_ITEM else b""
+
+
+def _hand_weapon(typ: bytes) -> bool:
+    """A weapon for the hands or the missile place by its type record TYP."""
+    return len(typ) == game.ITEM_TYPE_SIZE and bool(typ[0] & WEAPON_KINDS) and typ[TYPE_WORN] in HANDS_WORN
+
+
+def weapons_off_armour(gd: GameData) -> List[str]:
+    """The party's weapons in an armour place on the body put in a free cell of the backpack, lines for the log: a new
+    character's dagger or bow could have the chest's place beside the armour, which it hid once the character was
+    dropped and added again."""
+    out: List[str] = []
+    for member in filter(gd.in_party, range(game.PARTY_SIZE)):
+        rec = gd.creature(member)
+        misplaced = [(item, data) for offset in game.CREATURE_ITEM_LISTS
+                     for item, data in _chain(ring.Items(gd), struct.unpack_from("<h", rec, offset)[0])
+                     if data[game.ITEM_SLOT] in game.ARMOUR_SLOTS and _hand_weapon(_typ(gd, data))]
+        for item, data in misplaced:
+            cell = free_cell(gd, ring.Items(gd), member)
+            if cell is not None and place(gd, member, item, cell):
+                out.append(f"{gd.creature_name(member)}'s {gd.item_name(struct.unpack_from('<H', data, game.ITEM_NAME)[0])} "
+                           "is put away in the backpack (it lay over the armor)")
+    return out
+
+
 def mend_lists(gd: GameData) -> List[str]:
     """What earlier versions left in the held list put where the inventory screen keeps it:
     lines for the log. A backpack item goes to the backpack's list (they gave the backpack's
@@ -348,9 +376,10 @@ def mend_lists(gd: GameData) -> List[str]:
     worn that isn't a weapon to the worn list (they gave starting armour, a cloak, a shield, a
     ring to the held list, where it counted for no AC; arrows given with a bow, swapped into the
     held list by an earlier bow_ahead); a weapon in the worn list to the held one (that swap's bow,
-    which the game didn't shoot with until it was put on again). Nothing else: a worn item in the
+    which the game didn't shoot with until it was put on again). A weapon in armour's place goes to the
+    backpack (weapons_off_armour). Nothing else: a worn item in the
     backpack's list is left as the game has it."""
-    out: List[str] = []
+    out = weapons_off_armour(gd)
     for member in range(game.PARTY_SIZE):
         rec = gd.creature(member)
         if not gd.in_party(member):
@@ -383,10 +412,6 @@ def mend_lists(gd: GameData) -> List[str]:
 
 
 NPCS_SEEN = 64  # creature records looked at for mend_npc_lists
-
-
-def _typ(gd: GameData, data: bytes) -> bytes:
-    return gd.item_type_record(data) if struct.unpack_from("<H", data, game.ITEM_TYPE)[0] < game.NO_ITEM else b""
 
 
 def mend_npc_lists(gd: GameData, who: Callable[[bytes], bool]) -> List[str]:

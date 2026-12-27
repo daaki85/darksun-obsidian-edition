@@ -22,8 +22,9 @@ def script(talk: bytes = b"", giver=GIVER, item=GEM) -> bytes:
     return test + gpl.encode_op((IF, [("n", after)])) + talk + DROP + bytes([ENDIF, 0x31])
 
 
-def run(code: bytes, room=()):
-    """What the script does with room in the packs ROOM: who was asked, in order, and what else it did."""
+def run(code: bytes, room=(), has=True):
+    """What the script does with room in the packs ROOM: who was asked, in order, and what else it did. HAS: whether the
+    giver has the item; a new one (from nobody) always is."""
     ops, asked, did = {o.at: o for o in gpl.decode(code, FIELDS)}, [], []
     order = sorted(ops)
     at, true = 0, False
@@ -33,7 +34,7 @@ def run(code: bytes, room=()):
         if op.code == TEST:
             give = op.args[0][1][1][1]
             asked.append(give.args[2])
-            true = give.args[2] not in room
+            true = give.args[2] not in room or not (has or give.args[3] == gifts.NEW)
         elif op.code == IF and not true:
             following = op.args[0][1]
         elif op.code == gifts.JUMP:
@@ -112,8 +113,13 @@ class Gifts(unittest.TestCase):
     def test_every_pack_full(self):
         for sequel in (False, True):
             asked, did = run(self.mended(script(), sequel=sequel))
-            self.assertEqual(len(asked), 5)
+            self.assertEqual(asked, [ACTOR, *(("n", n) for n in range(4))] * 2)
             self.assertEqual(did, [gifts.FULL.format("it"), "falls"])
+
+    def test_a_giver_without_it(self):
+        """The bone crank that not every guard at the Skull Temple carries: a new one, to the one talking."""
+        asked, did = run(self.mended(script()), room=(ACTOR,), has=False)
+        self.assertEqual((asked[-1], did), (ACTOR, []))
 
     def test_words_the_giver_has_already(self):
         talk = gpl.encode_op((gifts.PRINT, [("n", 115), ("str", "I will leave it here.")]))
