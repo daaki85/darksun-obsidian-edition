@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A click or Escape while DONE makes a character** (both games, branch `claude/playtest-finds`)
+
+- **Fixed**: a click as the last spell's window closed ("... IS LEARNED!") went to the creation screen under it. On the die it rolled the finished
+  character again: the new hit points were added to the old (81 of 37) and the kit was lost. The screen takes no click and no key now from DONE until
+  it closes. **Dev**: `cr_done_begun`, `cr_done_clicks`; no helper changes, but Recompiled needs a new lift; `tests/test_creation_done.py`.
+
 **The END MOVE window whole at the screen's left edge** (both games, branch `claude/final-play-faults`)
 
 - **Fixed: the game**: the window could open past the left edge, its first letters cut off, beside a wide figure a little left of the

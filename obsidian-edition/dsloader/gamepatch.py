@@ -2103,6 +2103,15 @@ PATCHES = (
         "0a3c06740643e2efe95e09e9ed09ff368249833e9c0eff7406c70682490000e98f1790909ac0003805833e9c"
         "0eff7505a3824930c9880eae49e9d017")),
     Patch("cr_ready_done", 0x663D7, bytes.fromhex("650e"), bytes.fromhex("d004")),
+    # ... and once DONE has begun, a click is no button's of the screen under its windows. A click inside a pick window as it
+    # closed ("... IS LEARNED!") waited and went to the screen: over the die it rolled the finished character again, its hit points
+    # added to those it had and its kit gone (2026-12-27). DONE's start (6649Ch) marks it, FEh in DS:0046h, and the screen's own
+    # handler (6620Eh) takes no click and no key then (its Escape drops the character); its opening (message 1) puts FFh there. The byte is the CR of the C library's "Null
+    # pointer assignment", printed only as a broken game quits. The write that makes room, FFh to DS:1A58h (the colour behind
+    # the hit points' letters), changed nothing: it is FFh from the start. The handler's choice by message is the game's, shorter.
+    Patch("cr_done_begun", 0x664AC, bytes.fromhex("c606581aff"), bytes.fromhex("c6064600fe")),
+    Patch("cr_done_clicks", 0x66214, bytes.fromhex("8b46063d0100740d3d020074363d0600740fe94e01c706da110000b8ffffe96201"),
+          bytes.fromhex("8b4606487509a3da1148a24600c9cb803e4600fe0f8469014874282c04750a9090")),
     # ... and the die (its hit points copied back from the party's stand-in, 670F8h, which EDIT uses to
     # load a member too) worked the sphere chosen out again from the class there: none chosen came back
     # as the first (AIR). For a new character (DS:0E9Ch FFFFh) the sphere marked is kept: "mov word
