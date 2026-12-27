@@ -492,6 +492,19 @@ class RangesOfTheirOwn(unittest.TestCase):
                 areastory.validate_flags(stock, made["flags"], areastory.reservations(game), made["counters"])
 
     @unittest.skipUnless(WOTR, "needs Wake of the Ravager")
+    def test_a_counter_of_3_0_0s_on_the_tomes_numbers(self):
+        """Matthias's tome has 186 and 187 since: a map whose count of the dead or finds had one was left out."""
+        from dsloader import areastory
+        stock, area = areas.Stock(WOTR, "wotr"), str(max(areas.PAST["wotr"]))
+        for name in ("Deaths: Kin", "Finds 1"):
+            for was in (186, 187, 185):
+                story = areastory.Story(stock, {"area": int(area)}, dict(stock.scripts))
+                story.numbers = Book({}, {area: {WORD: {name: was}}}).of(area)
+                word = story.automatic(name)
+                self.assertEqual(word == was, was == 185, (name, was))
+                areastory.validate_flags(stock, {}, {}, story.counters)
+
+    @unittest.skipUnless(WOTR, "needs Wake of the Ravager")
     def test_the_talks_of_older_maps_leave_the_numbers_free(self):
         """2.21.7 gave each map with a long talk two numbers of its own: a few such maps had them all (round 9, 9M3)."""
         from dsloader import arearenumber, areastory
