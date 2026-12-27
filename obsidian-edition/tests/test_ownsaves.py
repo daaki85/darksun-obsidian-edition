@@ -146,6 +146,17 @@ class OwnSaves(unittest.TestCase):
             self.assertEqual(bring(), ["SAVE01.SAV"])
         self.assertEqual({p.read_bytes() for p in cloud.iterdir()}, {save("Cloud")})
 
+    def test_the_running_games_file_is_not_told_of(self):
+        """RecompLauncher and DOSBox in turns: each start said that DARKRUN.GFF was left out, and to put it in a slot."""
+        cloud = self.game / "cloud_saves"
+        cloud.mkdir()
+        for name in ("SAVE01.SAV", "DARKRUN.GFF"):
+            (cloud / name).write_bytes(save("Older"))
+            os.utime(cloud / name, (1000, 1000))
+            (self.game / name).write_bytes(save("Newer"))
+        ownsaves.bring(str(self.game))
+        self.assertEqual(list(ownsaves.NOT_BROUGHT.items()), [(ownsaves.OLDER, [str(cloud / "SAVE01.SAV")])])
+
     def test_each_save_is_read_from_its_own_folder_first(self):
         for self.sequel in (False, True):
             (self.game / "SAVQ01.SAV").write_bytes(b"game")

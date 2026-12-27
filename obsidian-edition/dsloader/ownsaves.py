@@ -182,7 +182,8 @@ def _lacking(paths: Iterable[str], saves: str) -> Dict[str, Optional[str]]:
 
 
 def _left_out(why: Tuple[str, str], path: str) -> None:
-    NOT_BROUGHT.setdefault(why, []).append(path)
+    if is_save(os.path.basename(path)):  # (DARKRUN.GFF is the running game's: no save that a player can pick)
+        NOT_BROUGHT.setdefault(why, []).append(path)
 
 
 def _the_players(paths: Iterable[str]) -> List[str]:

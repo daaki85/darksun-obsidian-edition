@@ -994,7 +994,9 @@ class PolicyTests(unittest.TestCase):
         os.rename(self.dir, self.dir + "-off")
         try:
             self.press(0)
-            self.assertEqual(self.tick(), [q.FOLDER_GONE.format("Quick save", self.dir)])
+            self.assertEqual(self.tick(), [q.FOLDER_GONE.format("Quick save: not made", self.dir, "save")])
+            self.press(1)
+            self.assertEqual(self.tick(), [q.FOLDER_GONE.format("Quick load: not done", self.dir, "load")])
         finally:
             os.rename(self.dir + "-off", self.dir)
 

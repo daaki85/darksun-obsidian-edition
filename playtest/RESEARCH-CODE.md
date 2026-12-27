@@ -179,6 +179,9 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   libfluidsynth-dev libgl-dev libxkbfile-dev libxrandr-dev libasound2-dev libsdl2-net-dev`, then
   `./autogen.sh && ./configure --enable-sdl2 && make -j4`; the program is `src/dosbox-x`). It is
   lost with the container: build it again.
+  **Quicker, with no build** (2026-12-27): Ubuntu's own later package runs on 24.04 as it is. Fetch
+  `dosbox-x_2025.02.01+dfsg-1_amd64.deb` from `archive.ubuntu.com/ubuntu/pool/universe/d/dosbox-x/`,
+  `dpkg-deb -x` it into a folder and use `usr/bin/dosbox-x` there.
 - **`PT_DISPLAY=:59 PLAYTEST_WORK=DIR sh start_dosboxx.sh /path/to/dosbox-x [name=value ...]`**
   starts the mod in DOSBox-X with the Loader's own configuration for it (window single, no quick
   saves or autosaves), an Xvfb on that display if there is none (1600x1000), and the dice log
