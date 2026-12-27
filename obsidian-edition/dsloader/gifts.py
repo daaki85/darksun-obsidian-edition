@@ -1,0 +1,169 @@
+"""Gifts that no longer fall to the ground without a word (the games' scripts, both games; the playtests of 2026-12-27).
+
+A person's gift is the script command 39h: so many items of an object, into the pack of the one talking, from
+the giver or new. When it returns 0 (that pack is full), most scripts leave the item on the ground (25h), many without a
+word, and at night a gem is a few dark dots there. In the Loader's copy such a gift tries the other members' packs
+next (things 0 to 3 of the map are the party's). Only with every pack full does it fall as before, and where the
+script says nothing of it a line does. A place whose giver says so keeps its words.
+
+Shattered Lands only:
+
+- The Red Sands Sage's wand and gem were given from his own things, but his record holds neither, so both always
+  fell. They are new items now, and so is the scroll that the Undead's zombie hands over (GPL 51), which nobody ever got.
+- MADE: what the script makes for the party and only laid at its feet goes into a pack too.
+"""
+
+from typing import Dict, Iterator, List, NamedTuple, Optional, Tuple
+
+from . import gpl
+from .scriptfixes import ACTOR, IF, JUMP, ENDIF, PRINT, TEST, Repair, flow, repaired
+
+GIVE, DROP = 0x39, 0x25
+NEW, PARTY = ("n", 9999), ("n", 32766)  # (from nobody: a new item; to the party)
+MEMBERS = 4  # (things 0 to 3 of the map)
+NARRATOR = ("n", 98)
+FULL = "Your packs are full, so {} stays on the ground."
+
+
+class Made(NamedTuple):
+    script: int
+    at: int  # the script's DROP
+    item: int  # its object
+    name: str
+    before: str = ""  # what the script never said of it
+
+
+MADE = {False: (
+    Made(178, 0x12D, 30109, "the rod"),  # (from the forge)
+    Made(178, 0x253, 1552, "the extract", "You mix the pith with the concoctions by the wall."),  # (Father Garyn's)
+    Made(187, 0x2117, 1189, "the shield"),  # ("Yes, I have it right here.")
+), True: ()}
+
+# {(script, its test of the gift): (the giver, the item, its name)}: a giver who doesn't have it
+NOT_HIS = {False: {(211, 0xAF): (-78, 30120, "the wand"), (211, 0xF7): (-78, 1348, "the gem")}, True: {}}
+
+
+def _give(item, to, giver) -> tuple:
+    return ("op", gpl.Op(0, GIVE, [("n", 1), item, to, giver]))
+
+
+def _fails(give: tuple) -> bytes:
+    return gpl.encode_op((TEST, [("expr", ["(", give, ")", "==", ("n", 0)])]))
+
+
+def _chain(item, giver, first=None) -> List:
+    """The gift tried on each pack (FIRST's before the party's): to "got" once one has it, on from here if none does."""
+    parts: List = []
+    for to in ([first] if first else []) + [("n", n) for n in range(MEMBERS)]:
+        parts += [_fails(_give(item, to, giver)), (IF, "got"), bytes([ENDIF])]
+    return parts
+
+
+def _says(text: str) -> bytes:
+    return gpl.encode_op((PRINT, [NARRATOR, ("str", text)]))
+
+
+def _words(name: str) -> bytes:
+    return _says(FULL.format(name))
+
+
+def _asked(op) -> Optional[list]:
+    """What the test OP gives, if it is "this one item couldn't be given": [1, item, to, giver]."""
+    if op.code != TEST or len(op.args) != 1 or op.args[0][0] != "expr":
+        return None
+    e = list(op.args[0][1])
+    if len(e) == 5 and e[0] == "(" and e[2] == ")":
+        e[:3] = [e[1]]
+    if len(e) != 3 or e[1] != "==" or e[2] != ("n", 0) or not isinstance(e[0], tuple) or e[0][0] != "op":
+        return None
+    give = e[0][1]
+    return give.args if give.code == GIVE and give.args[0] == ("n", 1) and give.args[2] in (ACTOR, PARTY) else None
+
+
+def _same(a, b) -> bool:
+    return gpl.encode_expr(a) == gpl.encode_expr(b)
+
+
+def _sites(script: int, code: bytes, ops: List, sequel: bool) -> Iterator[Tuple[Repair, Repair]]:
+    """Each gift of the script that may fall: the repair, and the same without its words (for a script with little room)."""
+    made = {m.at: m for m in MADE[sequel] if m.script == script}
+    for i, op in enumerate(ops[:-2]):
+        if op.at in made and op.code == DROP and op.args[0] == ("n", -made[op.at].item):
+            end = ops[i + 1].at
+            drop = code[op.at:end]
+            mine = made[op.at]
+            for words in (_words(mine.name), b""):
+                now, relocate = flow(_says(mine.before) if mine.before else b"", *_chain(op.args[0], NEW, ACTOR), words, drop, (JUMP, end),
+                                     ("label", "got"), bytes([ENDIF]))
+                yield Repair(script, op.at, drop, now, f"gift {script}:{op.at:X}", relocate)
+            continue
+        asked = _asked(op)
+        if asked is None or ops[i + 1].code != IF:
+            continue
+        _, item, to, giver = asked
+        body, says = i + 2, False
+        while body < len(ops) and ops[body].code not in (DROP, IF, ENDIF):
+            says = says or ops[body].code == PRINT
+            body += 1
+        if body == len(ops) or ops[body].code != DROP or not _same(ops[body].args[0], item):
+            continue
+        who, what, name = NOT_HIS[sequel].get((script, op.at), (0, 0, "it"))
+        if (giver, item) == (("n", who), ("n", -what)):
+            giver = NEW
+        was = code[op.at:ops[i + 2].at]
+        after = ops[i + 1].args[0][1]  # (where the script goes on with the gift given)
+        for words in (b"" if says else _words(name), b""):
+            now, relocate = flow(_fails(_give(item, to, giver)), (IF, after), *_chain(item, giver), words,
+                                 (JUMP, ops[i + 2].at), ("label", "got"), bytes([ENDIF]), (JUMP, after))
+            yield Repair(script, op.at, was, now, f"gift {script}:{op.at:X}", relocate)
+
+
+def _scroll(script: int, code: bytes, ops: List) -> Optional[Repair]:
+    """The zombie's scroll (GPL 51), given from his own things, where there is none: a new one."""
+    at = next((i for i, op in enumerate(ops[:-1]) if script == 51 and op.at == 0xA67 and op.code == GIVE
+               and op.args == [("n", 1), ("n", -30055), ACTOR, ("n", -235)]), None)
+    if at is None:
+        return None
+    was = code[0xA67:ops[at + 1].at]
+    drop = gpl.encode_op((0x09, [ACTOR])) + gpl.encode_op(
+        (DROP, [("n", -30055), ("n", 1), ("var", 137, 33), ("var", 137, 34), ("n", 6), ("n", 0)]))
+    now, relocate = flow(*_chain(("n", -30055), NEW, ACTOR), _words("the scroll"), drop, (JUMP, 0xA67 + len(was)),
+                         ("label", "got"), bytes([ENDIF]))
+    return Repair(51, 0xA67, was, now, "gift 51:A67", relocate)
+
+
+def with_gifts(script: int, code: bytes, field_types: bytes, sequel: bool, longest: int) -> bytes:
+    """CODE (GPL SCRIPT) with its gifts tried on every pack; those that find no room in the script stay as they are."""
+    if bytes([GIVE]) not in code and not any(m.script == script for m in MADE[sequel]):
+        return code
+    try:
+        ops = gpl.decode(code, field_types)
+    except gpl.ScriptError:  # (what another change left after the end)
+        return code
+    done = set()
+    sites = list(_sites(script, code, ops, sequel))
+    scroll = None if sequel else _scroll(script, code, ops)
+    if scroll:
+        sites.append(scroll)
+    for r in sites:
+        if r.at in done:
+            continue
+        fixed = repaired(script, code, [r], longest)
+        if fixed != code:
+            code = fixed
+            done.add(r.at)
+    return code
+
+
+def script_chunks(chunks, out: Dict[Tuple[str, int], bytes], field_types: bytes, sequel: bool = False,
+                  longest: int = 0) -> Dict[Tuple[str, int], bytes]:
+    """The scripts whose gifts are mended, each from OUT (the Loader's changes so far) or else CHUNKS (the game's)."""
+    if not longest:
+        from .pensasks import LONGEST as longest
+    changed = {}
+    for key in sorted(k for k in chunks if k[0] == "GPL "):
+        code = out.get(key, chunks[key])
+        fixed = with_gifts(key[1], code, field_types, sequel, longest)
+        if fixed != code:
+            changed[key] = fixed
+    return changed

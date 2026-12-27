@@ -3651,7 +3651,7 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     """GPLDATA.GFF's copy with the script fixes and the smaller portraits (script_fixed, their colours from
     the game's RESOURCE.GFF) and the words of the letters a party brings from Shattered Lands in SL_DIR
     (carried.script_chunks), written to DEST unless already so; the fixes applied."""
-    from . import camp, carried, icons, ravscripts, travel
+    from . import camp, carried, gifts, gpl, icons, ravscripts, travel
     palette = None
     source = find_file(game_dir, RESOURCE_FILE)
     if source:
@@ -3675,6 +3675,7 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
         # (a fire ring's menu, which the program runs: camp.py, always)
         ours = {**letters, **camp.script_chunks("wotr")}
         ours.update(travel.script_chunks(gff.read_gff(data), ours, True))
+        ours.update(gifts.script_chunks(gff.read_gff(data), ours, gpl.load_scripts(data)[1], True))  # (always)
         return icons.with_chunks(data, ours), done + ["letters"] * bool(letters)
     return _write_copy(game_dir, SCRIPT_FILE, dest, fixed, skip)
 

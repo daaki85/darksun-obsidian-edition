@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Gifts go into a pack** (both games, branch `claude/sl-playtest-faults`, from the playtests of 3.0.1)
+
+- **Fixed: the game**: a gift fell to the ground when the member talking had a full pack, mostly without a word. It goes to another
+  member with room now; with every pack full it falls, and the game says so.
+- **Fixed: the game** (Shattered Lands): the Red Sands Sage's wand and gem always fell, because the scripts gave them from things the Sage
+  doesn't have. The slave pens' zombie's scroll never came for the same reason. Father Garyn's extract, the forge's rod and the shield of
+  script 187 were only laid at the party's feet. All of them go into a pack.
+- **Dev**: `gifts.py`, over each script as the Loader's copy has it; no helper changed. `tests/test_gifts.py`.
+
 **The END MOVE window whole at the screen's left edge** (both games, branch `claude/final-play-faults`)
 
 - **Fixed: the game**: the window could open past the left edge, its first letters cut off, beside a wide figure a little left of the
