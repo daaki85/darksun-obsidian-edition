@@ -25,7 +25,7 @@ class Talk:
         self.xp, self.visits, self.moves = [], [], []
         self.fields = {}
         self.disarm = True
-        self.money, self.take_limit = 0, 32767
+        self.money, self.take_limit, self.near = 0, 32767, 999
 
     def value(self, t):
         if t[0] == "n":
@@ -63,7 +63,7 @@ class Talk:
         if op.code == 34 and self.value(a[0]) == 3:
             return self.disarm
         if op.code == 128:
-            return self.distances.get(self.value(a[1]), 999)
+            return self.distances.get(self.value(a[1]), self.near)
         if op.code == 51:
             return self.inventory[self.value(a[3][0][2])]
         if op.code == 56:
@@ -82,17 +82,24 @@ class Talk:
     def run(self, script, at, *choices, answers=()):
         self.bank = {10: {}, 5: {}, 1: {}, 6: {}, 2: {}, 7: self.numbers, 9: {37: 1, 38: 2}, 13: self.flags, 14: {}}
         self.answers = list(answers)
-        replies, stack, switches = list(choices), [], []
+        replies, stack, switches, tests = list(choices), [], [], []
         for _ in range(1500):
             self.visits.append((script, at))
             op, at = self.scripts[script][at]
             code, a = op.code, op.args
             if code == 24:
                 test = self.value(a[0])
-            elif code == 62 and not test:
-                # False enters after ELSE or ENDIF.
-                at = self.scripts[script][a[0][1]][1]
-            elif code in (63, 100) or (code == 99 and not test):
+            elif code == 62:
+                # The game keeps the test's low byte for the ELSE, and a false IF goes to the ELSE or ENDIF itself.
+                tests.append(test & 255)
+                if not test:
+                    at = a[0][1]
+            elif code == 63:
+                if tests[-1]:
+                    at = a[0][1]
+            elif code == 103:
+                tests.pop()  # (none left: the game ends the script)
+            elif code == 100 or (code == 99 and not test):
                 at = a[0][1]
             elif code == 22 and a[1][0] == "field":
                 self.fields[a[1][1], *a[1][2]] = self.value(a[0])
@@ -110,7 +117,7 @@ class Talk:
             elif code == 97:
                 switches.pop()
             elif code in (19, 20, 72):
-                stack.append((script, at))
+                stack.append((script, at, tests[:]))
                 if code == 72:
                     offered = [r["goto"][1] for r in a[0]["replies"] if self.value(r["if"])]
                     self.offered = offered
@@ -124,7 +131,7 @@ class Talk:
                 assert not replies and not self.answers, (replies, self.answers)
                 return
             elif code in (21, 25):
-                script, at = stack.pop()
+                script, at, tests = stack.pop()
             elif code == 6:
                 self.bank[a[0][1] & 127][a[0][2]] = self.value(a[0]) + 1
             elif code == 12:
@@ -135,7 +142,7 @@ class Talk:
                 self.moves.append(tuple(map(self.value, a)))
             elif code in (65, 92):
                 self.action(op)
-            elif code not in (8, 9, 10, 27, 28, 29, 34, 37, 41, 42, 64, 62, 79, 80, 81, 84, 93, 94, 99, 103, 111):
+            elif code not in (8, 9, 10, 27, 28, 29, 34, 37, 41, 42, 64, 79, 80, 81, 84, 93, 94, 99, 111):
                 raise AssertionError((script, op))
         raise AssertionError(self.visits[-15:])
 
@@ -278,7 +285,7 @@ class SpringsAndWarrens(unittest.TestCase):
 class Wake(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.code = scripts(os.environ["DSUN_WOTR"], (27, 69, 70, 104, 150), True)
+        cls.code = scripts(os.environ["DSUN_WOTR"], (27, 69, 70, 104, 150, 264), True)
 
     def test_limited_then_proof(self):
         for stage, picks in ((0, 2), (1, 1), (2, 3)):
@@ -341,6 +348,24 @@ class Wake(unittest.TestCase):
                 self.assertEqual(len(game.xp), int(not paid and limit))
             self.assertEqual(game.inventory[-3019], 2)
 
+    def test_no_second_first_deal(self):
+        for offer, paid in ((4114, 128), (4260, 512)):
+            for answer in (0, 1):
+                game = Talk(self.code)
+                game.numbers[86] = 32 | 128 | 512
+                game.inventory.update({-3019: 2, -3335: 2})
+                game.run(150, 1, offer, 2454, answers=[answer])
+                self.assertEqual((game.money, game.xp, len(game.answers)), (2000 * answer, [], 0))
+
+    def test_generoe_pays_once(self):
+        game = Talk(self.code)
+        game.near = 1
+        game.run(264, 132)
+        self.assertEqual(game.xp, [(32766, 5000)])
+        self.assertTrue(game.flags[598])
+        game.run(264, 132)
+        self.assertEqual(game.xp, [(32766, 5000)])
+
     def test_asquir(self):
         game = Talk(self.code)
         game.run(104, 1, 863, 967)
@@ -355,3 +380,33 @@ class Wake(unittest.TestCase):
         self.assertEqual(game.xp, [(1, 250)])
         game.run(104, 1, 1506)  # How did you die?
         self.assertEqual(game.xp, [(1, 250)] * 2)
+
+
+class Elses(unittest.TestCase):
+    """An ELSE goes by its IF's low byte alone: no test that can be 256, 512... may have one."""
+
+    def test_wide_masks(self):
+        for name, wake in (("DSUN_SL", False), ("DSUN_WOTR", True)):
+            with self.subTest(name):
+                if not os.environ.get(name):
+                    self.skipTest(f"requires {name}")
+                data = (Path(os.environ[name]) / "GPLDATA.GFF").read_bytes()
+                chunks, types = gpl.load_scripts(ravscripts.script_fixed(data)[0] if wake else data)
+                if not wake:
+                    chunks.update(scriptfixes.script_chunks(chunks, {}))
+                found = []
+                for key, code in chunks.items():
+                    try:
+                        ops = gpl.decode(code, types)
+                    except gpl.ScriptError:
+                        continue
+                    codes = {op.at: op.code for op in ops}
+                    for test, then in zip(ops, ops[1:]):
+                        if test.code == 24 and then.code == 62 and codes.get(then.args[0][1]) == 63 \
+                                and test.args[0][0] == "expr" and "&" in test.args[0][1]:
+                            words = test.args[0][1]
+                            mask = words[words.index("&") + 1]
+                            if not {"==", "!=", "<", ">", "<=", ">="} & {w for w in words if isinstance(w, str)} \
+                                    and not (mask[0] == "n" and 0 < mask[1] < 256):
+                                found.append((key, test.at))
+                self.assertEqual(found, [])

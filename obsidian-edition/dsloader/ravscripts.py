@@ -657,8 +657,10 @@ def _hide_sales():
     def count(item):
         return ("op", gpl.Op(0, 51, [("n", 32766), 16, 18, [(0, 4, item), (1, 2, None)]]))
 
-    for at, item, slot, was in ((4247, -3019, 3, "188e113e10a2168f008203"),
-                                (4332, -3335, 4, "188e113e10f7168f008204")):
+    # (The old test's ENDIF goes with it: one with no IF drops the talk's nesting below 0, and the game
+    # ends the script. Played 2026-12-27: the talk closed after every offer.)
+    for at, item, slot, was in ((4247, -3019, 3, "188e113e10a2168f00820367"),
+                                (4332, -3335, 4, "188e113e10f7168f00820467")):
         now = gpl.encode_op((22, [count(("n", item)), ("var", 2, slot)]))
         yield scriptfixes.Repair(150, at, bytes.fromhex(was), now, f"hide_count_{slot}")
 
@@ -681,6 +683,21 @@ def _hide_sales():
 
 
 SCRIPT_DETOURS += tuple(_hide_sales())
+
+# An ELSE goes by the low byte alone of its IF's test (DA78h; Shattered Lands' the same), so after "number 86 &
+# 512", an air drake's hide paid for before, both halves ran: he bought the new hides, or was told no, and made his
+# first deal again, gem, 30,000 XP and all. The one such test in either game's scripts (tests/test_quest_repairs.py).
+_AIR_PAID = "(", ("var", 135, 86), "&", ("n", 512), ")"
+SCRIPT_DETOURS += (scriptfixes.Repair(150, 4275, _test(*_AIR_PAID), _test(*_AIR_PAID, "!=", ("n", 0)), "notaku_second_air_hide"),)
+
+# Generoe's treasure paid its 5,000 XP at every dig: flag 598 is set there and never read. The words for a second
+# dig are Shattered Lands' own (GPL 89).
+_DIG = bytes.fromhex("2a") + gpl.encode_op((scriptfixes.PRINT, [("n", 98), ("field", 32805, [34])]))
+_DUG, _DUG_PLACES = scriptfixes.flow(
+    _test(("var", 141, 598)), (scriptfixes.IF, "first"), b"\x2a", scriptfixes.say(
+        "You dig and dig, but find nothing. ", ("var", 134, 2), ("var", 134, 3)),
+    bytes((scriptfixes.ENDIF,)), (scriptfixes.JUMP, 323), ("label", "first"), bytes((scriptfixes.ENDIF,)), _DIG)
+SCRIPT_DETOURS += (scriptfixes.Repair(264, 197, _DIG, _DUG, "generoe_dug_once", _DUG_PLACES),)
 
 
 # Asquir's "Where am I?" already sets topic bit 2. Wake never writes
@@ -831,6 +848,7 @@ for _name, (_script, _at, _was, _now) in list(SCRIPT_FIXES.items()):
             raise RavagerError(f"{_name}: no {_old} to retime")
         SCRIPT_FIXES[_name] = (_script, _at, _was, bytes.fromhex(_now.hex().replace(_old, _new)))
 TEXT_FIXES += (
+    (264, 206, "must be the Generoe's", "must be Generoe's"),
     (225, 0x603, "at least 24 hours", "at least 4 hours"),
     (225, 0x760, "in a day or so", "in a few hours"),
     (221, 0x115E, "in a day or so", "in a few hours"),
