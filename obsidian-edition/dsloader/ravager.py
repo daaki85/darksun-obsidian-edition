@@ -1893,6 +1893,42 @@ PATCHES: Tuple[Patch, ...] = (
               "8b3e5e142b3eae19c1ef0383ef0390ff76f6ff76f8ff76faff76fc9a0c000b0b83c4088946f03d18007e2c39"
               "36b01990b8493f8ec083d70078118936b0199090b8493fa15e14a3ae19eb0c6bde1326f79fa708e945ff90")),
     Patch("far_search_time", 0x23E9A, bytes.fromhex("66a15e1466a3ae19"), bytes.fromhex("9090909090909090")),
+    # Two of the party on one square as a fight starts (Shattered Lands' "fight_apart", where it is told; here
+    # a routine of its own, 1969h:2C9Eh, sets each member out: playtest/spread/)
+    Patch("fight_apart", 0x5AF60, bytes.fromhex("6a019a2a00b00559680f27900ee80d02599ac500b005be0f27"),
+          bytes.fromhex("6a019ac500b00559680f27900ee80d02909a2a00b0055e9090")),
+    Patch("party_apart", 0x6A6D1, bytes.fromhex(
+              "558bec83ec0456803efa13017503e98800c606fa1301b8e8028ec026a169036bc02505bb678c5efe8946fc33f6b8"
+              "e8028ec0263936690374328bde6bdb2583bfbc67ff74268bde6bdb258b87bc67c1e003c41eb76703d826f6470508"
+              "740d66ff76fc569a9e2cb00083c4064683fe047cbc807e06007422833e4014017505b80100eb0233c0509a7102b8"
+              "00599a3901b8006a019a812ab000595ec9cb"),
+          bytes.fromhex(
+              "5589e55050b0018606fa13d0c83c0118e42266065056b8e8028ec026a169036bc02505bb678c5efe8946fc31f6b8"
+              "e8028ec0263936690374326bde258b87bc6783f8ff7426c1e003c41eb76701c326f6470508741666ff76fc89f00a"
+              "66fa50909090909a9e2cb00083c4064683fe047cbc807efb007422833e4014017505b80100eb0231c0509a7102b8"
+              "00599a3901b8006a019a812ab000595ec9cb")),
+    Patch("member_apart", 0x20B2E, bytes.fromhex(
+              "558bec83ec0656578b76068bc6ba2500f7ea8bd880a7bb677f8bded1e303deb8493f8ec0268b87340cba3100f7ea"
+              "c41ec91903d8"),
+          bytes.fromhex(
+              "5589e583ec048b46069952565701c0d1e8966bfe2509d2753c80a5bb677f90b8493fe8fc00eb098d85bb67894608"
+              "ebe990909090")),
+    Patch("member_apart_2", 0x20B68, bytes.fromhex(
+              "03e98600569a0818e02183c4028bded1e303deb8493f8ec0268b87340cba3100f7eac41ec91903d8268a471fb400"
+              "8bf80bff7c0583ff077e0233ff8a851c14b400d1e0508bc6ba2500f7ea8bf88bd88b87d167ba4800f7eac41e7365"
+              "03d85803d8268b178a85d367b4003bc2740a52569a1e27e02183c4048bc6ba2500f7ea8bd8808fbb6701c646fb01"
+              "c45e08268b470a8946fe268b470c8946fc8d46fc508d46fe509aa200bd4683c404b4000bc0ff76fcff76fe569a29"
+              "41e02183c406807efb00741b8bc6ba2500f7ea8bd88b87bc67c1e003c41eb76703d826806705bf8bc6ba2500f7ea"
+              "8bf88bd88b87c567c1e804508bc6ba1300f7ea8bc8ba493f8bd88ec258268987a3088b85c767c1e8048bd9ba493f"
+              "8ec2268987a508b8493f8ec026c787a7080f006a01569aae10401d83c4045f5ec9cb"),
+          bytes.fromhex(
+              "03e97f00569a0818e02183c402909090909090b8493fe8ce00eb1c31db39fb740c668b87c567663b85c56774c083"
+              "c32580fb9472e8eb4c260fb65f1f83fb07760231db0fb6871c1401c0c41e736501c36b85d1674801c3268b170fb6"
+              "85d36739d07415525690909090909090909090909a1e27e02183c404808dbb6701c646fb01eb0c807efa000f85a7"
+              "00c646fb00c45e082666ff770a668f46fc8d46fe50484850909aa200bd4683c40466ff76fc569090909090909a29"
+              "41e02183c406807efb0074128b85bc67c1e003c41eb76701c326806705bf6bde13668b85c56766c1e80480e40feb"
+              "148ec06bde03266b87340c31c41ec91901c3c39090ba493f8ec226668987a308eb1658d066fa7424e90affba493f"
+              "90909090909090ba493f26c787a7080f006a015690909aae10401d58ebd65f5ec9cb")),
     # Somebody sent off the map's edge with no way there stopped the game (Shattered Lands' 205ACh, gamepatch.py)
     Patch("no_way_ends", 0x23E5C, bytes.fromhex("c646eb01c646e901"), bytes.fromhex("c646e901e958fd90")),
     # SPLIT with a full backpack: the routine for the half (77AE9h) answers -1 for no room, as a byte, and its caller
