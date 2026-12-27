@@ -4487,14 +4487,17 @@ class LoadSeenTests(unittest.TestCase):
         lower level nor the party's own coming back is news (2026-12-24: "Gerakis is now a 7th level
         Gladiator" after every way out). An award of the click that took the way out is still told."""
         log, clock = make_game(), [5000]
+        here = [2]  # (the region)
+        log.game.region = lambda: here[0]
         look = self._watched(log, clock)
         self._xp(log, 80486, 7, 138)
         self.assertEqual(look(5, 1), [])
         self._xp(log, 53863, 6, 120)
         self.assertEqual(look(6, 4), [])
         self._xp(log, 80486, 7, 138)
-        clock[0] = 5010
+        clock[0], here[0] = 5010, 3
         self.assertEqual(look(70, 1), [])
+        here[0] = 4
         self._xp(log, 53863, 6, 120)
         self.assertEqual(look(6, 4), [])
         self._xp(log, 80586, 7, 138)
@@ -4523,8 +4526,11 @@ class LoadSeenTests(unittest.TestCase):
         and the last game's lines stayed on the panel (2026-12-27). A road's whole hours, asked for in a window too,
         are none, and what is gone there is still told."""
         up, on = dicelog.quicksave.WINDOW_UP, dicelog.quicksave.ON_MAP  # (F9's LOAD window leaves SCREEN_IS at 1)
-        for later, load, before in ((9000, True, up), (9000, True, on), (4 * 3600 + 5, False, up), (30, False, on)):
+        for later, load, before, region in ((9000, True, up, 3), (9000, True, on, 3), (4 * 3600 + 5, False, up, 3),
+                                            (8 * 3600, False, up, 2), (30, False, on, 3), (10, True, on, 2)):
             log, clock = make_game(), [5000]
+            here = [2]
+            log.game.region = lambda here=here: here[0]
             look = self._watched(log, clock)
             log._items_pass(100.0)
             look(5, 1), look(2, before)
@@ -4532,7 +4538,7 @@ class LoadSeenTests(unittest.TestCase):
             at = log._party_changed_at
             log.itemwatch._started = True
             look(3, 4)
-            clock[0] = 5000 + later
+            clock[0], here[0] = 5000 + later, region
             look(1, 4), look(2, 1)
             self.assertEqual(log._party_changed_at > at, load, later)
             self.assertEqual(not log._panel.log.lines, load, later)

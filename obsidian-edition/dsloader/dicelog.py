@@ -423,7 +423,7 @@ NEAR_SPEAKER = 4 * 16  # map units: a speaker beside the party (a talk without r
 SEEN_SPEAKER = 12 * 16  # ... and one on the screen with it: a talk with replies is with no one farther off
 FOLDER_AGAIN = 2.0  # seconds between two looks for the folder the running game plays from (_quick_pass)
 FOLDER_WAIT = 10.0  # ... and how long it is looked for before the player is told that quick saves are off
-ROAD_HOUR, READ_LEAST = 3600, 120  # (_other_clock: a road's hours are whole ones; what else a map's reading may put on the clock)
+ROAD_HOUR, READ_LEAST = 3600, 30  # (_another_saves_map: a road's hours are whole ones; seconds the clock may move besides: it stands still while a map is read)
 LOAD_SETTLE = 3.0  # seconds after the party changes (a game was loaded) when effects are not news
 DRESSER_RETRY = 30.0  # seconds before the party's figures are tried again when the game's files couldn't be read
 # Game seconds between looks past which the clock may be a load's: aging waits a look. The caravan's two days (camp.py) and
@@ -833,7 +833,7 @@ class DiceLog:
         self._saves_mended_at: Optional[float] = None  # (the load whose party's saves _mend_saves has put)
         self._empty_lists_at: Optional[float] = None  # (the load whose empty item lists _empty_lists has given back)
         self._screen_seen: Optional[int] = None  # (quicksave.SCREEN_IS at _party_check's last look with no map being read)
-        self._clock_before_map: Optional[int] = None  # (... and the game's clock then)
+        self._before_map: Optional[Tuple[int, int]] = None  # (... and the game's clock and the region then)
         self._map_read = False  # (a map was being read at _party_check's last look)
         self._map_save = False  # (... and it is known to be a saved game's)
         self._party_clock: Optional[int] = None  # (the game's clock at _party_check's last look: back means a game loaded)
@@ -3703,16 +3703,18 @@ class DiceLog:
         copy of it for a while, which is no news."""
         return self.game._word(quicksave.SCREEN_IS) == quicksave.MAP_LOADS
 
-    def _other_clock(self, clock: Optional[int]) -> bool:
-        """Whether CLOCK is another saved game's: moved on since the last look before the map was read, by other than
-        whole hours, which a road puts on it (ROADS). Whether or not a window was up: F9's LOAD window is up with
+    def _another_saves_map(self, now: Optional[Tuple[int, int]]) -> bool:
+        """Whether NOW, the clock and the region once a map is read, is another saved game's, by what they were at the
+        last look before: the clock moved on by other than whole hours, which a road or a rest puts on it (ROADS), or
+        the same region read again with no hour gone. Whether or not a window was up: F9's LOAD window can be up with
         SCREEN_IS still 1 (quicksave.Layout.hide_log)."""
-        if clock is None or self._clock_before_map is None:
+        if now is None or self._before_map is None:
             return False
-        return (clock - self._clock_before_map) % ROAD_HOUR > READ_LEAST
+        gone = now[0] - self._before_map[0]
+        return gone % ROAD_HOUR > READ_LEAST or gone < ROAD_HOUR and now[1] == self._before_map[1]
 
     def _save_read(self, known: bool, clock: Optional[int] = None) -> bool:
-        """Whether a saved game was read in: KNOWN (_party_check's names and clock), or seen by the CLOCK (_other_clock),
+        """Whether a saved game was read in: KNOWN (_party_check's names and clock), or seen by the CLOCK (_another_saves_map),
         or by the party's XP changed over a map read straight from a window (LOAD): the same party's save with a
         later clock (up to 2.21.7 its XP was told as the party's own gain or loss at its next kill, a gain
         with the prime requisites' bonus on it). One known while its map is read is said again once the
@@ -3721,7 +3723,8 @@ class DiceLog:
             self._map_read, self._map_save = True, self._map_save or known
             return known
         window, self._screen_seen = self._screen_seen == quicksave.WINDOW_UP, self.game._word(quicksave.SCREEN_IS)
-        other, self._clock_before_map = self._other_clock(clock), clock
+        place = None if clock is None else (clock, self.game.region())
+        other, self._before_map = self._another_saves_map(place), place
         if not self._map_read:
             return known
         known, self._map_read, self._map_save = known or self._map_save, False, False
