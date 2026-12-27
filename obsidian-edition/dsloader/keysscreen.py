@@ -36,7 +36,7 @@ CONTROLLER = (
                       ("Start", "the game menu"), ("Back", "area map"))),),
      (("HOLD RT AND PRESS", (("A, B", "yes, no"), ("X", "loot a body or chest"), ("Y", "sell plain gear"), SAVE,
                              ("RB", "load a save"), ("Up", "spells and psionics"), ("Left", "view character"),
-                             ("Right", "use an item"), ("Down", "combat log on or off"), ("Start", "Enter"))),)),
+                             ("Down", "combat log on or off"), ("Start", "Enter"))),)),
     ((("IN A FIGHT", (("LB, RB", "choose an enemy"), ("Y", "attack that enemy"), ("A", "click: move, attack"),
                       ("D-pad", "nudge the pointer"), ("Others", "as on the map"))),
       ("IN A WINDOW", (("A", "click"), ("X", "right click"), ("B", "close it")))),

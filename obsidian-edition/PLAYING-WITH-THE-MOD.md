@@ -64,7 +64,7 @@ screen's lower right.
 
 ### The controller's buttons
 
-**With a controller**, on Dark Sun Recompiled in both games, **Start** opens the menu and **Keys** shows its buttons: on the map,
+With a game controller, on Dark Sun Recompiled in both games, **Start** opens the menu and **Keys** shows its buttons: on the map,
 in a fight, in a window, and with the right trigger (RT) held. The D-pad or the right stick turns the pages, the
 keyboard's last, and **B** closes them. The buttons have an Xbox controller's names. Without a controller Keys is the one page above. (After
 3.0.0, with a Dark Sun Recompiled after 0.3.0.)

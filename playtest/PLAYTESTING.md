@@ -1953,6 +1953,13 @@ tools, and where each is described:
   An empty combat log panel (its frame and nothing in it) means the log was given no game folder, so it has no font:
   not a fault of the build (2026-12-26). `pagedice.py` names Wake's itself (`$RAV`); in a fresh worktree set `game_dir`
   in `obsidian-edition/settings.json` for Shattered Lands.
+- **The Loader's own start on Recompiled, pages and all** (2026-12-27, [log](logs/2026-12-27-controller-keys-page.md)): `python3 -m dsloader play
+  --recompiled PROGRAM` (`--ravager FOLDER` for the sequel) in a copy of `obsidian-edition`, with `game_dir`, `wotr_dir` and
+  `"autosave": false` in its `settings.json`, needs no `pagedice.py`. PROGRAM's folder must hold `build/ds1o` and `build/ds2o` (links do). The first
+  start of a copy takes a minute or two before the window comes; wait for `xdotool search --name Recompiled`.
+- **A pretend controller** there: `DS_PAD_PLAY="110:start 113:go=940,765 116:a"` in the environment. Its seconds count from the
+  window's opening and run on through the title, so put the first step after the load (110 for Shattered Lands, 85 for Wake).
+  It is plugged in at its first step: before that the game has no controller.
 - **A party that has been to many places** for the map: run `startat.py` from area to area; each arrival is remembered
   as a walked one is (`RGxx` in DARKRUN.GFF). Allow 15 to 20 seconds an area on Recompiled, and don't cut the list
   short with one long `timeout`.
