@@ -5060,6 +5060,8 @@ class DiceLog:
                 return self._creation_ability(e, sum(faces), now)
             if count == 1 and e.parent_code.startswith(LEVEL_HP_RETURNS) and e.parent_arg(2) == CREATION_HP_CALLER:
                 return self._creation_hp_roll(e, sides, faces[0], now)
+            if count == 1 and e.parent_code.startswith(LEVEL_HP_RETURNS) and self.game.creation_up():
+                return []  # (the sequel's creation screen: worked out on a member's sheet, whose CON isn't the new character's)
             if count == 1 and any(e.parent_code.startswith(c) for c in SOUND_PICK_RETURNS):
                 return [f"    A fighter's sound picked at random: 1d{sides} = {faces[0]}"] if show_all else []
             if count == 1 and any(e.parent_code.startswith(c) for c in RANDOM_NAME_RETURNS):

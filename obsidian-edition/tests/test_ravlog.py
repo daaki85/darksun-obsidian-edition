@@ -2315,6 +2315,20 @@ class BlastSaveCreationTests(unittest.TestCase):
             self.assertEqual(log.describe(e), [])
         self.assertEqual(log.flush(60.0, force=True), [])
 
+    def test_the_rings_creation_hit_dice_say_nothing(self):
+        """A hit die on the creation screen is rolled on a party member's sheet: no "7th Ranger level" of that
+        member's, with that member's CON; a real level, with the screen gone, still has its line."""
+        g, log, _ = self.make()
+        sheet = self.SHEETS
+        g.mem[sheet + game.SHEET_CLASSES], g.mem[sheet + game.SHEET_LEVELS] = 11, 7
+        g.mem[sheet + game.SHEET_ABILITIES + 2] = 19
+        e = SpellRollTests.roll(8, 10, 0, dicelog.LEVEL_HP_RETURNS[1])
+        e.parent_arg = {6: 0, 8: 11, 0x0A: 7}.get
+        with mock.patch.object(log, "_level_hp", return_value=["a level"]):
+            self.assertEqual(log.describe(e), ["a level"])
+            struct.pack_into("<HH", g.mem, self.DS * 16 + ravlog.RAV_CREATION_WINDOWS[0], 0, 0x5000)
+            self.assertEqual(log.describe(e), [])
+
     def test_creation_dice_code_is_the_patchs(self):
         """The code the log knows the 4d4 by is what the Loader's patch leaves after the dice call (rl_try: the
         game's "add ax,[42DAh]" under "add sp,4"; with the sequel's files, DSUN_WOTR, those bytes its own),
