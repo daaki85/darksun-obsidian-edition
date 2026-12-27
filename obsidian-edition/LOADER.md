@@ -11,6 +11,7 @@ page. Installing and running the mod, the engines, updating and troubleshooting 
 ## Contents
 
 - [The Loader's window](#the-loaders-window)
+  - [New versions](#new-versions)
   - [The Characters tab](#the-characters-tab)
   - [The Journal tab](#the-journal-tab)
   - [The dice log](#the-dice-log)
@@ -56,6 +57,16 @@ and are hidden unless **For developers** on the Options tab shows them.
 
 To see what a spell does, open the game's USE screen (**U**) and right-click the spell. The
 [Magic](MAGIC.md#spell-lists) page lists the spells.
+
+### New versions
+
+When a newer version is out, a line under the title says so. **Open its page** opens the download page in your browser.
+The Loader downloads and changes nothing itself: [Updating](README.md#updating) has the steps. **Stop telling me** turns
+the line off, and **What runs the game** on the Options tab turns it on again.
+
+The line is about the download you need: Dark Sun Recompiled, which has the mod in it, if your games run on it, or else
+the mod. Recompiled's start screen shows the same line, and then the Loader doesn't repeat it. With no internet there is
+no line, and nothing waits for it.
 
 ### The Characters tab
 
@@ -275,6 +286,7 @@ program runs the games started there.
 |---|---|---|---|
 | Dark Sun Recompiled (the default when it is found) / DOSBox-X (the default when there is no Recompiled: it comes with the mod on Windows; elsewhere choose your own below) / DOSBox 0.74, which comes with the game | none chosen: Dark Sun Recompiled when it is found (only then is it in the list), else DOSBox-X when there is one, else GOG's DOSBox | next start | [Engine](ENGINES.md); [which engine starts](ENGINES.md#which-engine-starts) |
 | Choose the DOSBox-X program... | (a button) |  | your own DOSBox-X (2025.01.01 or later): [Engine](ENGINES.md) |
+| Tell me when a new version is out: the Loader asks GitHub for its number each time this window opens, and sends nothing about you | on | at once | [New versions](#new-versions) |
 
 **In fights**
 

@@ -24,7 +24,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, following, gamereports, journal, ledger, freeze, game, gff, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
+from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, following, gamereports, journal, ledger, freeze, game, gff, kits, launch, manual, midiout, namedsaves, newrelease, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
 from .dicelog import DiceLog
 from .guestmem import GuestMemory, GuestMemoryError, text_bytes
 from .layout import Layout
@@ -234,6 +234,7 @@ class Viewer:
         starts.grid(row=0, column=0, sticky="w")
         top.grid(row=0, column=1, sticky="e")
         self.top_row = (row, starts, top)
+        self.new_release = newrelease.Notice(row, self._stop_new_release, lambda text: self.status.set(text))
         row.bind("<Configure>", lambda _e: self._wrap_top(), add="+")
         self.status = self.banner.status
         self.connection_light = self.banner.light
@@ -640,6 +641,11 @@ class Viewer:
                             "setting. The game's saves are the same on both engines.", style="Status.TLabel",
                             wraplength=460, justify="left")
         about_x.pack(anchor="w", pady=(4, 0))
+        # (newrelease: the line over the window. Here, as the choice above says which of the two downloads it is about)
+        self.tell_new_release = tk.BooleanVar(value=settings.get(newrelease.SETTING, True) is not False)
+        ttk.Checkbutton(motor, text="Tell me when a new version is out: the Loader asks GitHub for its number each time this "
+                        "window opens, and sends nothing about you", variable=self.tell_new_release,
+                        command=self._new_release_switched).pack(anchor="w", pady=(8, 0))
         motor.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20))
                                              for label in (*wrapped, about_x)], add="+")
         # the game's speed (DOSBox's CPU)
@@ -1145,7 +1151,7 @@ class Viewer:
             var.set(True)
         for var in (self.monster_info, self.floating_names, self.starting_gear, self.strong_spells, self.steady_pace,
                     self.hit_chance, self.hit_hover, self.aoo_count, self.night_tint, self.move_back, self.quick_save, self.autosave,
-                    self.sl_interface, self.recompiled_wide, self.recompiled_glide):
+                    self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.tell_new_release):
             var.set(True)
         self.recompiled_fps.set(False)
         self.recompiled_full_log.set(False)
@@ -2176,7 +2182,8 @@ class Viewer:
                   launch.WIDE_VIEW_SETTING: self.recompiled_wide.get(), launch.GLIDE_SETTING: self.recompiled_glide.get(),
                   launch.ZOOM_SETTING: ZOOM_CHOICES.get(self.recompiled_zoom.get(), ""),
                   launch.RIM_SETTING: RIM_CHOICES.get(self.recompiled_rim.get(), ""),
-                  launch.FPS_SETTING: self.recompiled_fps.get(), launch.FULL_LOG_SETTING: self.recompiled_full_log.get()}
+                  launch.FPS_SETTING: self.recompiled_fps.get(), launch.FULL_LOG_SETTING: self.recompiled_full_log.get(),
+                  newrelease.SETTING: self.tell_new_release.get()}
         device = self._midi_value()  # (something typed that is no device: the one remembered stays)
         values[midiout.SETTING] = getattr(self, "_options_shown", {}).get(
             midiout.SETTING, midiout.DEFAULT) if device is None else device
@@ -2232,6 +2239,19 @@ class Viewer:
             self.dice.defiler_scrolls = self.content_vars["defiler_scrolls"].get()
             self.dice.set_rules(self._rules())
         return True
+
+    def _new_release_switched(self) -> None:
+        self._options_changed()
+        if self.tell_new_release.get():
+            self.new_release.ask({newrelease.SETTING: True, **launch.load_settings()})
+        else:
+            self.new_release.hide()
+
+    def _stop_new_release(self) -> None:
+        """The line's Stop telling me: the switch off, and where to turn it on again."""
+        self.tell_new_release.set(False)
+        if self._options_changed(retry="choose it again on the Options tab"):
+            self.status.set("You won't be told of new versions. The Options tab, under What runs the game, turns it on again.")
 
     def _rules(self) -> int:
         return game.rules_from_settings({key: var.get() for key, var in self.rule_vars.items()})
@@ -3124,6 +3144,7 @@ def run(layout: Layout, connect: Callable[[], GuestMemory], game_dir: Optional[s
         ctypes.windll.user32.DisableProcessWindowsGhosting()
     root = tk.Tk()
     viewer = Viewer(root, layout, connect, connect_pid, opening=game_dir is not None)
+    viewer.new_release.ask(launch.load_settings())
     if game_dir is not None:  # (its first lines need the window drawn: a moment after it opens)
         root.after(300, lambda: viewer._start_first(game_dir))
     else:  # (a start does it itself)
