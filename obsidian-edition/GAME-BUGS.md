@@ -168,6 +168,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 | The game's **Quicksilver Glove** | Its type had no material, which the game read as wood: it fought at -3 to hit and -2 damage | Leather, as the Chameleon Gloves are: "Leather Quicksilver Glove", 1D6+2 | Shattered Lands' item: it crosses with [the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) mended |
 | The game's **leather chest armour** | Weighed 75 lb, five times AD&D's whole suit of leather (no rule reads it, so nothing changes in play) | 9.6 lb, as in Wake of the Ravager | Not needed: the sequel's weighs 9.6 lb |
 | The **air cleric's daggers** | None: no dagger in the game listed the air cleric among those who may use it, though its sphere allows daggers | Every dagger lists it ([how](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items)) | Fixed |
+| **Chests left on the ground** | An area has room for 272 things. When it ran out, it dropped the ones out of sight, and a chest came back with what it first held: anything the player had put in it was gone | A chest, or any container, that holds something is never dropped | The same fault, fixed there too |
 
 ## Screens and memory
 
