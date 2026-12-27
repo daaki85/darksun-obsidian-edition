@@ -1491,17 +1491,19 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(rolls(ravscripts.script_fixed(data)[0]), ["find/remove traps"] * 2)
 
     def test_healer_waits(self):
-        """The Alliance's healer (GPL 182) waits at her font for about a minute of the game's loop, about 240 passes a
-        second: the game's own 300 were over before the party could follow her."""
+        """The Alliance's healer (GPL 182) waits at her font until the party comes: her count of the game's loop, which sent her
+        back within a second, is jumped over, to the ELSE its IF goes on to."""
         from dsloader import gpl
         data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
-        def waits(blob):
+        def wait(blob):
             scripts, types = gpl.load_scripts(blob)
-            ops = {op.at: op for op in gpl.decode(scripts[("GPL ", 182)], types)}
-            self.assertEqual((ops[0x75].code, ops[0x75].args), (6, [("var", 135, 30)]))  # (counted just before)
-            return ops[0x78].args
-        self.assertEqual(waits(data), [("expr", [("var", 135, 30), ">", ("n", 300)])])
-        self.assertEqual(waits(ravscripts.script_fixed(data)[0]), [("expr", [("var", 135, 30), ">", ("n", 14400)])])
+            code = scripts[("GPL ", 182)]
+            self.assertEqual(gpl.op_at(code, 0x72, types).args, [("n", 0x85)])
+            self.assertEqual(gpl.op_at(code, 0x85, types).code, 63)
+            return gpl.op_at(code, 0x75, types)
+        was, now = wait(data), wait(ravscripts.script_fixed(data)[0])
+        self.assertEqual((was.code, was.args), (6, [("var", 135, 30)]))
+        self.assertEqual((now.code, now.args), (100, [("n", 0x85)]))
 
     def test_craft_clocks(self):
         """Kell's and Elovan's crafts count their hours in numbers 161 and 162, which no game script used; the
