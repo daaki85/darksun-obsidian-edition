@@ -276,3 +276,14 @@ ravager.html#the-sequels-figures-redrawn 7
 ravager.html#the-mods-gear-in-the-sequel 303
 ravager.html#the-sequels-colours 11
 ravager.html#not-in-the-sequel-yet 14
+dice-log.html 176
+dice-log.html#fights 825
+dice-log.html#spells-saves-and-effects 992
+dice-log.html#checks-thief-skills-and-searches 661
+dice-log.html#inventory-and-shops 74
+dice-log.html#hit-points-kills-and-levels 289
+dice-log.html#character-creation 128
+dice-log.html#starting-gear-and-kits 287
+dice-log.html#ages 145
+dice-log.html#everything-else 699
+dice-log.html#in-wake-of-the-ravager 367
