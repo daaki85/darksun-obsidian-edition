@@ -995,6 +995,11 @@ PATCHES: Tuple[Patch, ...] = (
     # (8335Ch: "test ax,3", after 1E8h:11h) and FLI_END as the film's frames are over (8324Dh: "mov
     # [bp-2],ax"): the arrow drawn, a click ending the narration (its speech stopped) or the film as Shift
     Patch("speech_wait", 0x69BE2, bytes.fromhex("0ac075f7"), _site(172, 4)),
+    # A map scene's voices the same (22414h: the same four bytes and the same way back, after 3611h:51h): the
+    # routine that plays SPCHn.VOC (222EAh, a script's request 44) keeps the next text box back until the voice
+    # is over, up to 2 minutes 25 seconds in the Verini Temple's meeting, with nothing to end it. Dark Sun
+    # Recompiled only (RECOMPILED_ONLY)
+    Patch("voice_wait", 0x22414, bytes.fromhex("0ac075f7"), _site(172, 4)),
     # The opening's narration once (the game's own slip): START GAME notes narration 49 in a byte (selector 370h, the
     # load + 3E71h, +4: at 812C9h), a map script's request another, and the loading picture (71E9Eh) plays whatever is
     # noted there, 63h being none. Nothing takes the note away, so every later LOAD of that sitting played it again,
@@ -4083,6 +4088,11 @@ RAV_SPELLS_MANUAL = ("water_of_life_lends", "remove_curse_ends_curse_rav", "disp
                      "bless_keeps_curse_rav")
 
 
+# The patches DOSBox's and DOSBox-X's starts leave out: there SPEECH_WAIT draws its arrow beside the game's own, which
+# stays on the map while a voice plays (two arrows, 2026-12-27); Dark Sun Recompiled shows the one.
+RECOMPILED_ONLY = frozenset({"voice_wait"})
+
+
 def skipped(settings: dict) -> frozenset:
     """The patches and spell fixes the switches leave out: the new items (Shattered Lands' switch,
     "new_items": ravgear's), the new spells ("new_spells": ravspells'), Shattered Lands' screens and icons
@@ -4091,7 +4101,7 @@ def skipped(settings: dict) -> frozenset:
     switches gone from the tab leave nothing out, as in Shattered Lands (game.ALWAYS_ON: the spells as the
     manual describes them, gamepatch.SPELLS_MANUAL and RAV_SPELLS_MANUAL, and spells kept on the Effects
     screen, gamepatch.EFFECTS_KEPT, among them). And the figures that move while they stand, but for a start
-    of Dark Sun Recompiled (idle.held)."""
+    of Dark Sun Recompiled (idle.held), and the click that ends a map scene's voice (RECOMPILED_ONLY)."""
     items = settings.get("new_items", True) is not False
     spells = game.setting_on(settings, "new_spells")  # (the new spells' switch: ravspells)
     screens = settings.get(ravui.SETTING, True) is not False  # (Shattered Lands' screens and icons: ravui)
@@ -4100,15 +4110,17 @@ def skipped(settings: dict) -> frozenset:
     night = settings.get("night_tint", True) is not False  # (Day and night, Shattered Lands' switch)
     return (frozenset() if night else {tyrfeyrs.STILL, elvenevenings.STILL}) \
         | (frozenset() if pace else frozenset(gamepatch.STEADY_PACE)) \
-        | ({idle.SKIP, *idle.PATCH_NAMES} if idle.held(settings) else frozenset()) \
+        | ({idle.SKIP, *idle.PATCH_NAMES, *RECOMPILED_ONLY} if idle.held(settings) else frozenset()) \
         | (frozenset() if screens else {ravui.SKIP}) | (frozenset() if items else {"new_items"}) \
         | (frozenset() if spells else {ravspells.SKIP, *ravspells.SWITCHED_PATCHES})
 
 
-def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] = None) -> Optional[str]:
+def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] = None,
+            begin: Callable[[], None] = lambda: None) -> Optional[str]:
     """Write DSUNLOG2.EXE and the RESOURCE.GFF, GPLDATA.GFF and OBJEX.GFF copies into DOS_DIR (the mod's new
     items in OBJEX.GFF's with Shattered Lands' folder SL_DIR, their pictures'). The three GFF copies, the slow
-    ones, are kept from the last start when nothing they are made from has changed (prepcache). Returns why
+    ones, are kept from the last start when nothing they are made from has changed (prepcache). BEGIN is
+    called once DSUNLOG2.EXE is as it stays and one of the other two is next to be made (earlystart.py). Returns why
     the game can't be patched, or None."""
     from . import elvenevenings, menuwindow, prepcache, ravitems, ravlog, tyrfeyrs
     # (Shattered Lands' layout back first, as launch.prepare_patched_game does: the writers work out the sequel's
@@ -4137,11 +4149,11 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)
         share_added(dos_dir, game_dir)
-        objects = cached(OBJECTS_COPY, lambda dest: write_objects(game_dir, dest, skip, sl_dir),
+        objects = cached(OBJECTS_COPY, lambda dest: (begin(), write_objects(game_dir, dest, skip, sl_dir))[1],
                          prepcache.file_stamp(ravitems.file_in(dos_dir)))
         # (no scripts for the people the objects' copy has no room for: a number taken, a source missing)
         skip |= {tyrfeyrs.SKIP, elvenevenings.SKIP} - set(objects)
-        cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip, sl_dir))
+        cached(SCRIPT_COPY, lambda dest: (begin(), write_scripts(game_dir, dest, skip, sl_dir))[1])
         write_regions(game_dir, dos_dir, skip)
     except (RavagerError, gamepatch.PatchError, gff.GffError, OSError, struct.error) as e:
         return str(e)

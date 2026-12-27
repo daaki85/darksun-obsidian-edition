@@ -44,6 +44,9 @@ MADE = {False: (
     Made(178, 0x12D, 30109, "the rod"),  # (from the forge)
     Made(178, 0x253, 1552, "the extract", "You mix the pith with the concoctions by the wall."),  # (Father Garyn's)
     Made(187, 0x2117, 1189, "the shield"),  # ("Yes, I have it right here.")
+    Made(29, 0xE09, 1069, "the wine"),  # ("Here is the wine I promised." Two of them)
+    Made(35, 0x8A2, 1013, "the sword"),  # ("Here, I'll give you this sword")
+    Made(88, 0x9C, 2011, "the statue piece"),  # (bought from the ssurrans)
 ), True: ()}
 
 # {(script, its test of the gift): (the giver, the item, its name)}: a giver who doesn't have it
@@ -144,7 +147,7 @@ def _sites(script: int, code: bytes, ops: List, sequel: bool) -> Iterator[Tuple[
             drop = code[op.at:end]
             mine = made[op.at]
             for words in (_words(mine.name, ops, i), b""):
-                now, relocate = flow(_says(mine.before) if mine.before else b"", *_chain(op.args[0], NEW, ACTOR), words, drop, (JUMP, end),
+                now, relocate = flow(_says(mine.before) if mine.before else b"", *_chain(op.args[0], NEW, ACTOR, many=op.args[1]), words, drop, (JUMP, end),
                                      ("label", "got"), bytes([ENDIF]))
                 yield Repair(script, op.at, drop, now, f"gift {script}:{op.at:X}", relocate)
             continue

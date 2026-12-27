@@ -71,6 +71,13 @@ class RepairTests(unittest.TestCase):
                 # and back to the bytes after WAS
                 self.assertEqual(detour[len(r.now):], bytes((sf.JUMP,)) + (r.at + len(r.was)).to_bytes(2, "big"))
 
+    def test_the_slavers_wait_for_a_party_further_behind(self):
+        for script, at, squares, more in ((46, 0x1A8, 10, 25), (94, 0x76D, 8, 18)):
+            repair, = (r for r in sf.SLAVERS_LEAD if r.script == script)
+            self.assertIn(repair, sf.REPAIRS)
+            self.assertEqual((repair.at, len(repair.now)), (at, len(repair.was)))
+            self.assertEqual((repair.was[:-1], repair.was[-1], repair.now[-1]), (repair.now[:-1], squares, more))
+
     def test_slime_book_thief(self):
         """Dagolar's slime book: magical training reads it as before; without it, a read languages roll by the
         character acting, whose success prints the thief's line and goes on at the passage (1A7h), its failure

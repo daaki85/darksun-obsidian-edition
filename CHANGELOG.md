@@ -65,6 +65,66 @@ Releases, newest first (2.20.0 and older in the archive):
   big caravan makes 30 miles a day at best (The Wanderer's Journal, p. 48). A birthday on the way still counts, and no other
   jump of more than 49 hours does (`_steady_clock`). DSCLOG2's `roads` holds the same hours.
 
+**The combat log stays through the foes' turns** (both games on Dark Sun Recompiled, found in the last play of 3.0.1)
+
+- **Fixed: the Loader**: a window of the game's in a fight, even the moment's "GUARDS" as a turn ends, could take the combat log away for
+  all of the foes' turns after it. The program hides the log under a window by itself, so the Loader leaves it on there
+  (`_window_hides_panel`). In DOSBox it can still go away so: the next helper round's.
+
+**The elven slavers' guard waits longer** (Shattered Lands, branch `claude/slavers-guard-lead`; Daaki's choice)
+
+- **Changed: the game.** The guard leading the captured party to the pen calls an escape at 25 squares, not 10, and at 18, not 8, on the
+  way to their leader. He walks at the computer's speed, and a party that stood still for under 4 seconds was attacked (`SLAVERS_LEAD`).
+
+**Four of the playtests' small finds** (Wake of the Ravager, branch `claude/wake-quick-finds`)
+
+- **Fixed: Loader**: a save copied under another number, or played with another roster file, shows the party again. The game keeps the part
+  of the map the view may show by the save's slot, so the map stood on another place in the wrong colors. **Dev**: `ravview.py`.
+- **Changed** (Daaki): the miner of the Order of the Earthbound Mother asks anew at each talk until somebody joins.
+- **Fixed: the game**: thugs paid off on the forest's road leave the party alone.
+- **Changed** (Daaki): Alhena's own guards only watch her duel. They killed her for the party.
+
+**Things given with a full pack** (Shattered Lands, branch `claude/full-pack-gifts`, from the playtests)
+
+- **Fixed: the game.** A bought statue piece, the promised wine and the trial sword go to any member with room, not to the
+  ground (`gifts.MADE`).
+
+**A click ends a voice** (Wake of the Ravager on Dark Sun Recompiled, branch `claude/click-ends-a-voice`)
+
+- **New**: in the spoken scenes a click ends the voice that plays, and the text box it kept back comes at once. The original keeps
+  it back until the voice is over, up to 2 minutes 25 seconds at the Verini Temple's meeting, and nothing could end it
+  (`voice_wait`, the opening's `SPEECH_WAIT` at 22414h; no helper change, Dark Sun Recompiled needs a new lift). DOSBox and DOSBox-X
+  play the voices as before: a second arrow showed there. Log:
+  2026-12-27-click-ends-a-voice.md.
+
+**The manual is less than half as long, and begins with your first evening** (both games; Daaki, from a new player's review of it)
+
+- **New page: Your first evening.** From the title menu to the first fight, the first rest and the first save, click by click. It has a party of
+  four to make yourself, and how to win the first fight of *Wake of the Ravager*.
+- **Every page is shorter and in plain words**: about 88,000 words in place of 196,000. Features and changes share one list, the player's guide has the keys,
+  and the area editor, the games' rules and the games' bugs have moved out of the manual to guides of their own.
+- **New on the pages**: making a party, casting, learning a spell and resting step by step; what each cleric spell and psionic power does; which save
+  file is which when you take a party into *Wake of the Ravager*; what a crossed-out spell means; what to choose when Dark Sun Recompiled
+  tells you that a save came out damaged.
+- **Every main step was played** in both games on Dark Sun Recompiled, and the pages mended where the games did something else
+  ([play log](playtest/logs/2026-12-27-first-evening.md)).
+- The manual on scrolls above the caster's level: a preserver may learn a spell of any level, and it waits until that level is
+  reached ([play log](playtest/logs/2026-12-27-creation-leftovers.md)).
+- **The pictures**: all 903 looked at, and all but 16 compared with the games as they are now. Twelve are new, in widescreen where they can be:
+  the inventories, the wide creation screen, the weapon windows, the experience line, the names under Alt, the Journal's talks and Celgor's shop.
+  The films of the Journal and the world map still show the old white pointer ([log](playtest/logs/2026-12-27-manual-pictures.md)).
+- **Dev**: `tools/manual_length.py` lists the sections over their word guideline (`tools/manual_guidelines.txt`) and the long sentences. It only reports.
+
+**Fixed** F1 in the area editor opens a local guide even when offline.
+
+**Celgor is himself again** (Shattered Lands, branch `claude/celgor-figure-recompiled`, found while the manual's pictures were checked)
+
+- **Fixed: the Loader**: on Dark Sun Recompiled Celgor was drawn as a stock old man with a white beard since 3.0.0: in the arena's opening show, on
+  his walk to the party and in the slave pens. He has his own figure again, and moves while he stands. DOSBox was right.
+- **Fixed: the Loader**: the dice log read the whole 14 MB file of the figures again on every pass while it looked for his. It reads it once a game.
+- **Dev**: `idle.grown_from` (a picture with a moving figure's frames after its own is still that picture), used by `celgor.figure_in`. No helper or
+  program change, so no new lift. Log: `playtest/logs/2026-12-27-celgor-figure-recompiled.md`.
+
 **Ptar's rock contest and Firegazer's box** (Wake of the Ravager, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
 
 - **Fixed: the game** (Wake of the Ravager): after Ptar pushes his rock the party can walk to its own. It was held for good, and only a load got
@@ -143,10 +203,6 @@ Releases, newest first (2.20.0 and older in the archive):
   the temple, not an empty slab. These maps and the volcano temple's lost their bright magenta dots.
 - **Dev**: `playtest/storefill.py`. Play log: `playtest/logs/2026-12-27-drawing-finds.md`.
 
-- **The manual on scrolls above the caster's level.** MAGIC.md said a preserver learns from scrolls "of a level it can cast". The game
-  lets it learn any, and the 2nd edition rules do too: the spell waits until its level is reached. The creation playtest's last finds, played again:
-  [play log](playtest/logs/2026-12-27-creation-leftovers.md).
-
 **A turn that took no orders, and the Animated dead** (branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
 
 - **Fixed: a turn that took no orders** (both games). A right-click that changed the pointer while a member walked in a fight stopped them in
@@ -157,6 +213,17 @@ Releases, newest first (2.20.0 and older in the archive):
   lets it learn any, and the 2nd edition rules do too: the spell waits until its level is reached. The creation playtest's last finds, played again:
   [play log](playtest/logs/2026-12-27-creation-leftovers.md).
 
+
+**Six small finds in Draj and the Grey Isles** (Shattered Lands, branch `codex/draj-isles-small-finds`, the playtests' finds)
+
+- **Fixed**: the look box calls Draj's three silk crates "Crate", not "Chest", and the drinking jars by the Watcher's fire "Water Jars", not "Well".
+  The jars stand two squares nearer the hall, where no rock hides them.
+- **Fixed**: the captive ssurran young have 2 hit dice and 9 hit points. They were stronger than the tribe's grown warriors.
+- **Fixed**: the sinkhole in the silt by the tribe's village is hidden until somebody finds it, and then it shows on the map for good. It was drawn
+  as a black pit from the start (`blackwash`, set down by `show`).
+- **Changed**: the Druid no longer says that the brew takes a night, since it is an eight-hour rest at any time of day.
+- **Fixed**: the warning cut into the Collapsed Tunnel's rock comes up once, not each time the party walks past.
+- In a save made in 3.0.0, places already visited keep their old jars, crate names and young. Log: 2026-12-27-draj-isles-small-finds.md.
 - **Fixed** wording and spacing in both games' talks and the names of Old One-Eye and the Great Feyr.
 - **Fixed** (#1861, #1863). Switching off new version notices hides late answers too. The Loader ignores release numbers with extra leading zeroes.
 - **Fixed** (#1865, #1866). In Wake of the Ravager an earth Seeker gets obsidian when the chosen weapon comes in it.
@@ -207,6 +274,10 @@ even after earlier blows did half damage or were stopped by Stoneskin or a dodge
   dig finds nothing, in Shattered Lands' own words. The line about the find no longer says "the Generoe's".
 - The Hot Springs workers' talk ends once they are told where to go. With the repair above, the question
   came back with no replies and the game stopped: Shattered Lands clears a talk's local flags after an award.
+
+**Fixed** (Wake of the Ravager). The Draxans' assault on the Alliance's headquarters ends when a shot from outside a fight kills the last of them: before, the story waited for good for a fight to end. A save already stuck goes on at the stairs. `assault_last_draxan`, `assault_left_open` (`ravscripts.py`); scripts only, no helper change and no new lift.
+
+**Fixed** (Wake of the Ravager). Rhone comes to open the Verini temple when a shot from outside a fight kills the last Draxan attacking its guards: before, the temple could stay shut for good. A save already stuck goes on where the Verini first came out of the rocks. `verini_last_draxan`, `verini_left_open` (`ravscripts.py`); scripts only, no helper change and no new lift.
 
 **Fixed** (both games). S only offers a sale with the shop in front. Closing or covering it cancels the request, and a late offer cannot carry over to the next shop. S pressed while a merchant was still talking took the sale before the shop was open, wrote over the bottom of memory and left the keyboard dead or the game stopped. In Shattered Lands, F5 and F9 now check that the map is still on screen when pressed.
 
@@ -314,6 +385,11 @@ Play log: `playtest/logs/2026-12-27-window-pictures.md`.
   screen. Now all that can be used in the picture has its ring, and the names are those nearest the hand, wherever it is. A click on a far name
   goes to its thing.
 - **Dev**: `usable.seen_view` and `usable.hand` read what Recompiled says of its picture (0040:00F4h, 0040:00FCh); nothing changes in DOSBox.
+
+**The build question first** (both games, branch `claude/build-question-first`; needs Dark Sun Recompiled 0.3.1)
+- **Changed**: a first start, or the first after an update, asks to build at once (2 seconds after the launch in place of 18 for Shattered
+  Lands on one machine, 5 in place of 13 for Wake), and builds while the Loader makes the rest of the game's files. The game starts when both are done.
+- **Dev**: `earlystart.py`, `test_early_start.py`; [how](obsidian-edition/DEVELOPMENT-INTERNALS.md#dark-sun-recompileds-settings).
 
 **A quicker first start** (both games, branch `claude/quicker-first-start`)
 

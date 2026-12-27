@@ -85,7 +85,7 @@ class TableTests(unittest.TestCase):
                             "el_sphere_know", "el_sphere_level", "el_sphere_cast",
                             "psionic_blast", "blast_knockout", "rl_try", "roll_store", "gear_done",
                             "price_shown", "price_afford", "price_buy", "sell_price", "sell_count", "stack_price_unit", "stack_price_line", "sell_keep",
-                            "message_window", "message_shown", "message_delay", "text", "message", "mouse_init", "mouse_set", "speech_wait", "narration_once_seg", "narration_once", "narration_once_push", "narration_once_stack", "fli_key", "fli_end",
+                            "message_window", "message_shown", "message_delay", "text", "message", "mouse_init", "mouse_set", "speech_wait", "voice_wait", "narration_once_seg", "narration_once", "narration_once_push", "narration_once_stack", "fli_key", "fli_end",
                             "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "shot_facing", "split_no_room", "chest_kept", "two_class_level_bit", "two_class_level_shift", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "spell_page_again", "spell_page_colours", "held_pointer", "pointer_kept", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
                             "import_keeps_difficulty",
                             "heal_over_most", "lend_over_most", "lend_nothing",
@@ -220,6 +220,7 @@ class TableTests(unittest.TestCase):
         self.assertEqual(ravobjects.mind_bar_bracelet(gff.read_gff(copy)), {})  # (once only)
         self.assertNotIn(ravobjects.MIND_BAR_FIX, ravager.objects_fixed(data, {ravobjects.MIND_BAR_FIX})[1])
 
+    @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
     def test_no_animation_without_a_step(self):
         """The game plays a script's step 0 even where it has none, from whatever lies in memory: the Lower Mines stood
         still at the Hourglass. The one script without a step gets one that draws nothing (FFh) and stays (bit 2)."""
@@ -1135,7 +1136,7 @@ class GameFileTests(unittest.TestCase):
             exe = open(os.path.join(d, ravager.PATCHED_EXE), "rb").read()
             orig = open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()
             for p in ravager.PATCHES:
-                if p.name not in idle.PATCH_NAMES:  # (Dark Sun Recompiled's alone)
+                if p.name not in idle.PATCH_NAMES | ravager.RECOMPILED_ONLY:  # (Dark Sun Recompiled's alone)
                     self.assertEqual(exe[p.offset:p.offset + len(p.replacement)], p.replacement, p.name)
             changed = sum(len(p.original) for p in ravager.PATCHES)
             self.assertEqual(sum(a != b for a, b in zip(exe, orig)) <= changed, True)
@@ -1831,6 +1832,59 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(added[2].args[-1], ("n", 11120203))
         self.assertEqual(added[4].args, [("n", 0x468)])
         self.assertEqual((ops[0x45C].code, ops[0x468].code), (0x64, 0x22))
+
+    def test_headquarters_assault_ends(self):
+        """The assault on the headquarters goes on when a fight ends (GPL 162 at 29Dh). A Draxan killed with no fight on
+        sets a watch on the leader, whose script calls that once it is owed; the stairs (GPL 163) do the same first."""
+        from dsloader import gpl as gplmod, scriptfixes
+        scripts, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        over = (0x14, [("n", 0x29D), ("n", 162)])
+        for number, at in ((162, 0x20E), (163, 0x10CA)):
+            old = scripts["GPL ", number]
+            fixed = scriptfixes.repaired(number, old, [r for r in ravscripts.SCRIPT_DETOURS if r.script == number],
+                                         ravscripts.SEQUEL_LONGEST)
+            ops = [o for o in sorted(gplmod.decode(fixed, types), key=lambda o: o.at)]
+            places = {o.at for o in ops}
+            jump = next(o for o in ops if o.at == at)
+            self.assertEqual(jump.code, scriptfixes.JUMP)
+            added = [o for o in ops if o.at >= jump.args[0][1]]
+            # (stages 1, 4 and 5, the last fight, and nobody left at all: each leaves the script after it)
+            calls = [i for i, o in enumerate(added) if (o.code, o.args) == over]
+            self.assertEqual(len(calls), 5)
+            self.assertTrue(all(added[i + 1].code == scriptfixes.EXIT for i in calls))
+            for o in added:
+                if o.code in (scriptfixes.IF, scriptfixes.JUMP):
+                    self.assertIn(o.args[0][1], places)
+            watches = [o for o in added if o.code == scriptfixes.SIGHT]
+            self.assertEqual(len(watches), 1 if number == 162 else 0)
+            for watch in watches:  # (its script's first command: the test for no fight on)
+                self.assertEqual(watch.args[1:], [("n", 162), ("var", 137, 37), ("n", 10)])
+                look = next(o for o in added if o.at == watch.args[0][1])
+                self.assertEqual(look.code, scriptfixes.TEST)
+                self.assertIn(("var", 137, 32), look.args[0][1])
+
+    def test_rhone_comes(self):
+        """Rhone comes once the Draxans' attack on the Verini guards is over (GPL 232 at C0Eh). A Draxan of it killed with
+        no fight on sets a watch on the leader that calls that; the box where the Verini came out calls it for a stuck save."""
+        from dsloader import gpl as gplmod, scriptfixes
+        scripts, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        over = [("n", 0xC0E), ("n", 232)]
+        for number, at, code, args in ((218, 0x1, scriptfixes.SIGHT, over + [("var", 137, 37), ("n", 10)]),
+                                       (232, 0xC, 0x14, over)):
+            old = scripts["GPL ", number]
+            fixed = scriptfixes.repaired(number, old, [r for r in ravscripts.SCRIPT_DETOURS if r.script == number],
+                                         ravscripts.SEQUEL_LONGEST)
+            ops = sorted(gplmod.decode(fixed, types), key=lambda o: o.at)
+            start = next(o for o in ops if o.at == at)
+            self.assertEqual(start.code, scriptfixes.JUMP)
+            test, branch, call, *rest = [o for o in ops if o.at >= start.args[0][1]]
+            self.assertEqual((test.code, branch.code), (scriptfixes.TEST, scriptfixes.IF))
+            for flag in (480, 513):
+                self.assertIn(("var", 141, flag), test.args[0][1])
+            self.assertEqual(("var", 137, 32) in test.args[0][1], number == 218)  # (the box has its own test for a fight)
+            self.assertEqual((call.code, call.args), (code, args))
+            self.assertEqual(rest[0].code == scriptfixes.EXIT, number == 232)
+            self.assertIn(branch.args[0][1], [o.at for o in rest])
 
     def test_helmine_net(self):
         """Helmine's talk (GPL 3) gives one of her Nets +1 after the Stalker Cloak: taken from her, made and handed

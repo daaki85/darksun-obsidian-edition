@@ -204,7 +204,7 @@ class RealScripts(unittest.TestCase):
 
     def test_shattered_lands(self):
         changed, fields = self.check(game("DSUN_SL"), False, 20)
-        for key, at in ((211, 0xAF), (211, 0xF7), (51, 0xA67), (178, 0x12D), (178, 0x253), (187, 0x2117)):
+        for key, at in ((211, 0xAF), (211, 0xF7), (51, 0xA67), (178, 0x12D), (178, 0x253), (187, 0x2117), (29, 0xE09), (35, 0x8A2), (88, 0x9C)):
             jumps = [o for o in gpl.decode(changed["GPL ", key], fields) if o.at == at]
             self.assertEqual([o.code for o in jumps], [gifts.JUMP], (key, hex(at)))
         self.unseen(changed, fields, False)
