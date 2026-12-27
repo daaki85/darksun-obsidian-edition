@@ -59,8 +59,19 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-<<<<<<< HEAD
-=======
+**Slips in the games' scripts, and Alt** (both games, branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
+
+- **Fixed: the game** (Wake): Alhena's test at the snakes' nest no longer hangs in "Get over here!". Agree to it from far off, and the box came
+  back each time it was closed, for ever; she calls once in 20 seconds now (`alhena_waits_*`).
+- **Fixed: the game** (Shattered Lands): the Wand of Metal Detection points to metal on the ground. It never named a direction: it measured from
+  itself, in a pack, which has no place on the map, and had south and north the wrong way round (GPL 85's repairs).
+- **Fixed: the game** (Wake): a thief who picks the pocket of the miner in The Gaunt gets back the ceramic paid for the talk. It gave 0
+  (`gaunt_pay`, `gaunt_pocket`).
+- **Fixed: the Loader**: Alt rings and names the people the games keep as items: Kimindi, Slobogan and the miners like them, the Trustee on the
+  rack, the chief's daughter and more, 25 in all (`usable.TALKERS`).
+- **Dev**: `tests/test_left_to_right.py` (the scripts reckon left to right, with no order of operators); the play log
+  `playtest/logs/2026-12-27-sheet-fight-numbers.md`, fifth round.
+
 **Fallen members, Stuck members and Grease** (both games, branch `claude/sl-playtest-faults`, from the playtests of 3.0.1)
 
 - **Fixed: the game**: a fight no longer goes on for party members who are down (`fight_over_charmed`), and the END MOVE window no longer
@@ -90,19 +101,15 @@ Releases, newest first (2.20.0 and older in the archive):
   lets it learn any, and the 2nd edition rules do too: the spell waits until its level is reached. The creation playtest's last finds, played again:
   [play log](playtest/logs/2026-12-27-creation-leftovers.md).
 
->>>>>>> origin/claude/second-patch
 **A turn that took no orders, and the Animated dead** (branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
 
 - **Fixed: a turn that took no orders** (both games). A right-click that changed the pointer while a member walked in a fight stopped them in
   the middle of a step, and nothing counted until the walk arrow was back. The walk now goes on whatever the pointer shows (`walk_goes_on`).
 - **Fixed: dead members who crossed into *Wake of the Ravager* as Animated.** Such a member had no turn, stayed behind and couldn't be raised.
   Loading the game makes them Dead (`ravtransfer.dead_again`), and Raise Dead works.
-<<<<<<< HEAD
 - **The manual on scrolls above the caster's level.** MAGIC.md said a preserver learns from scrolls "of a level it can cast". The game
   lets it learn any, and the 2nd edition rules do too: the spell waits until its level is reached. The creation playtest's last finds, played again:
   [play log](playtest/logs/2026-12-27-creation-leftovers.md).
-
-=======
 
 - **Fixed** wording and spacing in both games' talks and the names of Old One-Eye and the Great Feyr.
 - **Fixed** (#1861, #1863). Switching off new version notices hides late answers too. The Loader ignores release numbers with extra leading zeroes.
@@ -157,7 +164,6 @@ even after earlier blows did half damage or were stopped by Stoneskin or a dodge
 
 **Fixed** (both games). Clicking a class on and off on the creation screen gave free score points: what the class's least scores added now goes back with the class.
 A person who blinks under the pointer is drawn as themselves again when a message window opens, no longer in one flat color.
->>>>>>> origin/claude/second-patch
 
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
@@ -203,7 +209,6 @@ A person who blinks under the pointer is drawn as themselves again when a messag
 - **Fixed: the game** (Wake of the Ravager): Melody weighs the party's ore. She ran to her scale too fast to follow and gave up (`melody_scale`).
 - **Fixed: the game**: "Do you wish to enter the tunnel?" in the Upper Mines, a jump across in the sequel, the arena's "Enter the arena?" and two more ways out in
   Shattered Lands ask at the leader's step alone, not a companion's or a wandering miner's.
-
 
 **The Loader says when a newer version is out** (branch `claude/new-release-notice`, Daaki)
 
