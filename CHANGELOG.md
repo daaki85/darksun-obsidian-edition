@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The combat log stays through the foes' turns** (both games on Dark Sun Recompiled, found in the last play of 3.0.1)
+
+- **Fixed: the Loader**: a window of the game's in a fight, even the moment's "GUARDS" as a turn ends, could take the combat log away for
+  all of the foes' turns after it. The program hides the log under a window by itself, so the Loader leaves it on there
+  (`_window_hides_panel`). In DOSBox it can still go away so: the next helper round's.
+
 **A click ends a voice** (Wake of the Ravager on Dark Sun Recompiled, branch `claude/click-ends-a-voice`)
 
 - **New**: in the spoken scenes a click ends the voice that plays, and the text box it kept back comes at once. The original keeps
