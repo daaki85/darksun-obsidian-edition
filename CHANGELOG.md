@@ -176,6 +176,14 @@ Releases, newest first (2.20.0 and older in the archive):
   behind the loading picture. It is played once now, and such a load takes about 6 seconds. The fault is the original game's.
 - **Dev**: Dark Sun Recompiled needs its Wake of the Ravager program made again for these four patches; no new entry list.
 
+**A save made after one that failed** (both games, branch `claude/save-after-failed`, ElWardoLoco's find and patch, Preserver Engine)
+
+**Fixed: the game.** When a save failed (no memory for it, or a full disk), the game left its working file open. The next save could then say that it
+worked, take the older one's place and be impossible to load. The file is now closed whatever happened. Saves made that way before can't be mended.
+After a disk that was really full, load your last save before you save again: the working file was cut short, and the next save would end the game (the older save stays good).
+**Dev**: `save_always_closed` in both patch lists (Shattered Lands 0x691BD, Wake 0x70C8D); no helper change, so Recompiled needs no new entry lists.
+Its own check of each save is on its branch `claude/save-reads-back`.
+
 **ElWardoLoco's findings in Wake of the Ravager** (Preserver Engine; the hit point bar and the saves in both games)
 
 - **Fixed**: Protection from Evil 10' Radius reaches the companions near by, Power Word, Stun lasts as many rounds as the dice say, and

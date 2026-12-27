@@ -641,6 +641,12 @@ its first events, a print of them showed): `xdotool keyup Return` before startin
   build/ds1`, no `--cd`): a hang there is in the translated game, not the helper. The grate hang was the
   game reading a null animation pointer and walking the interrupt table; under DOS the table's contents
   end the walk, on the program they never did (recompiled #27 changed the unused vectors' segment).
+- **Make a lifted routine fail** (2026-12-27, logs/2026-12-27-save-after-a-failed-one.md): changing the game's code in memory does nothing on the program. With gdb, break
+  on the lifted function (`ds1o_fn_D3C24`; `$rdi` is the CPU at its entry), `finish`, and write its answer into ax (+0). The program stands still while gdb is
+  attached, so arm it in a Python script that detaches by itself.
+- **On a wide page of the sequel's, `ravclick.py` never arrives** (the inventory on the program: "pointer (160, 3)"), and walks the pointer out of the window. Put it back with
+  `xdotool mousemove 165 150`, and click the page's buttons at their places in the window.
+- **A full disk** for a test: the game's folder on a tmpfs of its own (`mount -t tmpfs -o size=400m`), filled with `dd` once the game is loaded.
 - **The sequel's `ravclick.py` needs DOSBox's window at 640x480**: a DOSBox window resized to 320x240 (to
   match the program's) makes every click land in the wrong place.
 - **Rebuild the program's mod entries before a comparison** (2026-11-29, logs/2026-11-29-recompiled-ravager-offices.md):

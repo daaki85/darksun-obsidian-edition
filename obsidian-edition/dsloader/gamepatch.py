@@ -1934,6 +1934,13 @@ PATCHES = (
     Patch("area_pairs", 0x3EA80, bytes.fromhex("02000000"), bytes.fromhex("04000000")),
     Patch("copy_source_first", 0x35EA7, COPY_OPENS, COPY_OPENS_SOURCE_FIRST),
     Patch("copy_way_out", 0x35F8F, COPY_OUT, COPY_OUT_FROM_BP),
+    # A save that fails (no memory for its pieces, or a full disk) left the working file, DARKRUN.GFF, open (DS:13DAh 1), and
+    # the next save took it for someone else's and didn't close it either. The file's list of pieces is written at the close
+    # alone, so with one more thing on the ground that save said GAME SAVED and couldn't be read (played 2026-12-27: four things
+    # dropped). It is closed now whatever came before, then the answers looked at (ElWardoLoco's find; the sequel's
+    # 70C8Dh): "mov si,ax / push cs / call close / and si,ax / jz out"
+    Patch("save_always_closed", 0x691BD, bytes.fromhex("0bc07450837efe007407900ee8bf0d8bf00bf67441"),
+          bytes.fromhex("8bf00ee8c80d21c6744c") + b"\x90" * 11),
     # A stack bought: its price times its count, worked out in a word ("mov ax,cx / imul bx / movzx eax,ax",
     # 838ACh for the test against the party's money, 838C1h for the charge, and "imul dx" at 83C0Fh for the
     # price under it, sprintf's "%d$"): a total past 65,535 was charged what was left of it, and one past
