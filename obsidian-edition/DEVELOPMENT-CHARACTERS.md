@@ -93,6 +93,12 @@ asks through `WP_ASK` with `WP_FILLS` 0: EXIT leaves the rest unpicked), keeps t
 `BOARD_SPECS` (after `BOARD_WHO`, the member + 1, two bytes into the routine, over which it jumps) and puts
 the specs back. `CR_WEAPONS` puts them in with `BOARD_PUT` (after `AGE_PUT` in DSCLOG, before `WP_ASK` in
 DSCLOG2), each in the first slot empty, and clears `BOARD_WHO`; the window then opens only for picks left.
+Before DONE the member's sheet has its classes, but not its kit, its sphere or its class flags (those are the
+last character's, or a fighter's): `BOARD_DRESS_FAR` (DSCLOG2's `BOARD_DRESS_T`) gives it the three for the
+while, from the creation screen, and `BOARD_UNDRESS_FAR` puts them back. Without them a Spellarcher was
+offered every weapon, a Crusader none, and a gladiator neither the double spear nor the trikal (up to 3.0.0).
+A Spellarcher made so has its weapon spec put right by the Loader (`weaponchoice.archers_bow`): the bow alone.
+Tests: `tests/test_boardweapons.py`.
 On Recompiled the weapon window opens with the creation screen up (its far heap has room above 1 MB).
 
 Window 3021 uses the psionicists' window 17501 as a template. Its own BMP 3022
@@ -218,7 +224,8 @@ The kinds offered are `WP_KINDS`' (DSCLOG's `KINDS_ALLOWED`: the classes' limits
 `KIT_ALLOWS` and `KIT_FORBIDS` with `KF_SPEC`); a pick goes in `SPEC_SLOTS` (`SPEC_SET`), EXIT on the
 creation screen leaves the rest to `WP_FILL` (`weaponchoice.kinds_for`'s order: the kit's weapon, a
 thri-kreen's chatkcha, the long sword, a gladiator's second the club; only while `WP_FILLS` is set,
-so a level up and DUAL leave picks unmade, as SL's), and EDIT asks only for picks still due. After
+so a level up and DUAL leave picks unmade, as SL's). EDIT asks only for picks still due; with another race,
+other classes or another kit it clears the old ones first (`ED_FRESH_T`, as `ED_SAME` does in SL). After
 DUAL, `DUAL_KIT` (site 76) calls `WP_ASK`, DSCLOG's `LV_CHECK` there. The Loader then makes a new
 warrior's weapon the +1 of its first pick (`ravfirstweapon.py`). Tests:
 `tests/test_ravweaponpicks.py`, `tests/test_ravfirstweapon.py`, `tests/test_ravkits.py`
