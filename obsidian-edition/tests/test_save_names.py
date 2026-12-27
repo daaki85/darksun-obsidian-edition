@@ -148,3 +148,35 @@ class SaveNames(unittest.TestCase):
                 self.assertEqual(tick(), q.REQ_SAVE)
                 self.assertIn(qs._asked[3], q.AUTO_SLOTS)
                 self.assertEqual(qs._asked[4], next_name)  # a real arrival, even with a matching name
+
+    @patch.object(q, "TAKE_WATCH", 0)
+    def test_unseen_autosave_retry_protects_a_linked_player_save(self):
+        for game, layout, sequel in ((sl, q.SL_LAYOUT, False), (rav, rav.LAY, True)):
+            with self.subTest(sequel=sequel), tempfile.TemporaryDirectory() as folder:
+                gd, qs = game.Game(), q.QuickSave(layout, sequel)
+                make = rav.save_file if sequel else save
+                for slot in range(1, 11):
+                    path = Path(folder, q.slot_file(slot))
+                    path.write_bytes(make(str(slot)))
+                    os.utime(path, (1000 + slot, 1000 + slot))
+
+                def tick(now):
+                    gd.hdr(layout.main_ticks, gd.hdr(layout.main_ticks) + 1)
+                    return qs.tick(gd, game.HDR, folder, False, now)
+
+                tick(100)
+                gd.area += 1
+                tick(101)
+                tick(110)
+                self.assertEqual(qs._asked[3], 6)
+                gd.hdr(layout.req, q.DONE)  # reported saved, but the file did not change
+                tick(111)
+                self.assertTrue(tick(111 + q.MADE_WAIT))
+                # Linking leaves the file's date and contents unchanged.
+                mine = Path(folder, namedsaves.slot_file(1, 1))
+                os.link(Path(folder, q.slot_file(6)), mine)
+                gd.area += 1
+                tick(200)
+                tick(210)
+                self.assertEqual(gd.hdr(layout.req), 0)
+                self.assertEqual(mine.read_bytes(), make("6"))

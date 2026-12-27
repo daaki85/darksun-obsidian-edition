@@ -627,8 +627,11 @@ class QuickSave:
         """The next of SLOTS asked for, or why not."""
         slot, had = self._unseen.get((self._game_dir, kind), (0, None))
         if slot and self._stamp(slot) == had:  # (the same again: wherever the game saves, no second good save goes)
-            return self._ask_save(gd, kind, slot, name, now)
-        self._unseen.pop((self._game_dir, kind), None)
+            # A new link to a player's save need not change the stamp.
+            # Recheck the original slot without risking a second save.
+            slots = (slot,)
+        else:
+            self._unseen.pop((self._game_dir, kind), None)
         order = self._known_order()
         slot = next_slot(self._game_dir, slots, self.wotr, self.overlay, order,
                          self._failed.get(self._game_dir, {}), self._refused.get(self._game_dir, {}))
