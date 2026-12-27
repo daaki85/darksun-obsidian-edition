@@ -134,7 +134,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: the look box calls Draj's three silk crates "Crate", not "Chest", and the drinking jars by the Watcher's fire "Water Jars", not "Well".
   The jars stand two squares nearer the hall, where no rock hides them.
 - **Fixed**: the captive ssurran young have 2 hit dice and 9 hit points. They were stronger than the tribe's grown warriors.
-- **Fixed**: the sinkhole in the silt by the tribe's village is hidden until somebody finds it. It was drawn as a black pit from the start.
+- **Fixed**: the sinkhole in the silt by the tribe's village is hidden until somebody finds it, and then it shows on the map for good. It was drawn
+  as a black pit from the start (`blackwash`, set down by `show`).
 - **Changed**: the Druid no longer says that the brew takes a night, since it is an eight-hour rest at any time of day.
 - **Fixed**: the warning cut into the Collapsed Tunnel's rock comes up once, not each time the party walks past.
 - In a save made in 3.0.0, places already visited keep their old jars, crate names and young. Log: 2026-12-27-draj-isles-small-finds.md.

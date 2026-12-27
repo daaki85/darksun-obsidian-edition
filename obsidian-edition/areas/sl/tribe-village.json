@@ -5949,7 +5949,8 @@
     [null,[599,1539,0,8,{"art":"grey-isles/driftweed"}]],
     [null,[946,1541,0,8,{"art":"grey-isles/driftweed"}]],
     [null,[554,1541,0,8,{"art":"grey-isles/driftweed"}]],
-    [null,[941,1556,0,8,{"art":"grey-isles/driftweed"}]], [null,[602,1563,0,8,{"art":"grey-isles/driftweed"}]]
+    [null,[941,1556,0,8,{"art":"grey-isles/driftweed"}]],
+    [null,[602,1563,0,8,{"art":"grey-isles/driftweed"}]], [null,[168,984,0,8,{"art":"grey-isles/blackwash"}]]
   ],
   "flags": {
     "Lane found": {"number": 181, "bit": 0},
@@ -7516,7 +7517,8 @@
     {"at": [680, 936, {"art": "grey-isles/jars"}], "loot": []},
     {"at": [1240, 968, {"art": "grey-isles/jars"}], "loot": [1399]},
     {"at": [1032, 1192, {"art": "grey-isles/jars"}], "loot": [1502]},
-    {"at": [328, 1304, 2294], "loot": [1186, 1384]}
+    {"at": [328, 1304, 2294], "loot": [1186, 1384]},
+    {"at": [168, 984, {"art": "grey-isles/blackwash"}], "group": "Sinkhole"}
   ],
   "triggers": [
     {"rect": [1, 55, 1, 5], "actions": [{"move": [36, 121, 57]}]},
@@ -7529,6 +7531,7 @@
             "if": {"member": "Ranger"},
             "actions": [
               {"set": "Lane found"},
+              {"show": "Sinkhole"},
               {"message": "The silt to the south is too smooth. A sinkhole! You find a way around it."}
             ],
             "else": [
@@ -7537,6 +7540,7 @@
                   "if": {"member": "Druid"},
                   "actions": [
                     {"set": "Lane found"},
+                    {"show": "Sinkhole"},
                     {"message": "The silt to the south is too smooth. A sinkhole! You find a way around it."}
                   ]
                 }
@@ -7551,6 +7555,7 @@
       "unless": "Lane found",
       "actions": [
         {"set": "Lane found"},
+        {"show": "Sinkhole"},
         {
           "when": {
             "if": {"check": ["STR", 0, 0]},
@@ -7565,6 +7570,8 @@
         }
       ]
     },
+    {"rect": [7, 55, 1, 5], "if": "Lane found", "actions": [{"show": "Sinkhole"}]},
+    {"rect": [14, 55, 1, 5], "if": "Lane found", "actions": [{"show": "Sinkhole"}]},
     {
       "rect": [61, 38, 7, 7],
       "if": ["Dirssa unmasked", "Shaman dead"],

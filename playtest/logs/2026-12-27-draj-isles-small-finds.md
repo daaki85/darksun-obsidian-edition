@@ -7,7 +7,7 @@ Mod: `codex/draj-isles-small-finds` (107f3651e) on `claude/followers-step-aside`
 |---|---|
 | Draj's silk crates | Crate for all three (villa 82,60; market 73,78 and 73,79). The villa's still opens on the silk |
 | Ssurran Young in the pens | Level 2, HP 9/9, AC 4, THAC0 19 |
-| The sinkhole | Smooth silt. Without a ranger or druid the party falls in once at row 59 and isn't told before. With a druid it is spotted at column 8 |
+| The sinkhole | Smooth silt. Without a ranger or druid the party falls in once at row 59 and isn't told before. With a druid it is spotted at column 8. Either way the hole then shows, and stays after leaving, saving and loading, also in saves of 3.0.0 that had been to the village or had found it |
 | The Druid's brew | All four ways ("We'll wait" with and without "Have you ever made it before?", the boy alive and dead): the rest is eight hours and the cure is given |
 | The tunnel's warning | Once in four crossings, and not after leaving and coming back |
 | The Watcher's jars | In sight at (97,61), Water Jars, and the party can drink |

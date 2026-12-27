@@ -92,7 +92,10 @@ CROWD_ROUND = {
     "crowd-rail-1": ((0, 45), (1, 40), *FIRST_CHEERS, (0, 40), (1, 35), *SECOND_CHEERS),
     "crowd-rail-2": ((1, 30), *SECOND_CHEERS, (0, 60), (1, 50), *FIRST_CHEERS, (0, 40)),
 }
-ANCHORS = {**PARKED, **BOX, **CROWD}  # pieces with an anchor of their own, that block no square
+# The sinkhole in the silt by the tribe's village. It lies out of sight until the party finds it (`show`), so it is hung
+# from the middle of a square at its north edge: whoever stands on the lane is in front of it.
+SINKHOLE = {"blackwash": (56, 8)}
+ANCHORS = {**PARKED, **BOX, **CROWD, **SINKHOLE}  # pieces with an anchor of their own, that block no square
 # The game draws what is anchored up to this far beside its view, and an anchor's rows go in a signed byte (cut).
 REACH, ANCHOR = 64, 127
 PIECES = frozenset(SCENERY + ACT_TWO + OUTER + LANDSCAPE + LATER + CROSSING + tuple(ANCHORS))

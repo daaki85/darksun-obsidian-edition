@@ -32,6 +32,16 @@ class TextTests(unittest.TestCase):
         self.assertEqual(scout["rect"], [8, 55, 1, 5])
         self.assertEqual(fall["rect"], [9, 59, 5, 1])
         self.assertEqual(fall["actions"][0], {"set": "Lane found"})
+        # The hole shows once somebody finds it, however they do, and for a save that had found it before.
+        show = {"show": "Sinkhole"}
+        self.assertEqual(fall["actions"][1], show)
+        spotted = scout["actions"][0]["when"]
+        for finder in (spotted, spotted["else"][0]["when"]):
+            self.assertEqual(finder["actions"][:2], [{"set": "Lane found"}, show])
+        found = [t["rect"] for t in village["triggers"] if t.get("if") == "Lane found"]
+        self.assertEqual(found, [[7, 55, 1, 5], [14, 55, 1, 5]])  # (clear of the two above: the game runs one of those that overlap)
+        hole, = [a for a in village["actors"] if a.get("group") == "Sinkhole"]
+        self.assertEqual(hole["at"], [168, 984, {"art": "grey-isles/blackwash"}])
 
     def test_brew_at_any_hour(self):
         grove = json.loads((STAGED / "druids-isle.json").read_bytes())
