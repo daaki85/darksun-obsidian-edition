@@ -1125,3 +1125,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-combat-log-faults.md) | The combat log, both games: a fight's summary by the hit points that went, a save loaded in a fight or after one, another save's hit points told as wounds |
 | [2026-12-27](2026-12-27-drawing-finds.md) | Every figure gone in a long fight (Shattered Lands), orange ground and green trees at midnight, Tab to foes outside the fight, both games, and the one-color figure under a window |
 | [2026-12-27](2026-12-27-creation-leftovers.md) | The creation playtest's last finds played again, both games: memory after each preserver, STORE and RECALL under ADD, spells passed on, a click on the ground after NEW, the earth Crusader's sword, the unmodded games' armor class |
+| [2026-12-27](2026-12-27-volcano-arrival.md) | Wake's seal scene and the arrival in the Volcano Core, its clock over a save and load, lava drawn in patches |
