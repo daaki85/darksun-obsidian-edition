@@ -195,6 +195,19 @@ class Update(unittest.TestCase):
         self.assertFalse(figure.update(pics, hdr))  # (the same: not again)
         self.assertEqual(len(pics.built), 1)
 
+    def test_plain_again_once_the_screen_is_left(self):
+        """The inventory's column draws the entry for a member not dressed yet: not in the last one's outfit."""
+        gd = self.game([3])
+        figure, pics = cf.CreationFigure(gd), self.Pics()
+        figure.update(pics, None)
+        gd.creating = lambda: False
+        self.assertFalse(figure.update(None, None))
+        self.assertEqual(gd.entry(cf.FIRST), chunk(77, 340))
+        figure.update(pics, None)
+        self.assertEqual(gd.entry(cf.FIRST), chunk(77, 333))
+        figure.update(pics, None)
+        self.assertEqual([role for _, role, _ in pics.built], ["Warrior", None])
+
     def test_due_cleared_without_pictures(self):
         gd = self.game([3])
         hdr = 0x90000

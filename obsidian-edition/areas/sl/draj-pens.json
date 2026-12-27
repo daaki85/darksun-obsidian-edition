@@ -3043,6 +3043,6 @@
       "value": 15000,
       "of": 50
     },
-    "ular-sword": {"base": 1012, "name": "Short Sword", "type": "obsidian short sword", "value": 20, "of": 50}
+    "ular-sword": {"base": 1012, "name": "Short Sword", "type": "obsidian short sword", "value": 50, "of": 50}
   }
 }

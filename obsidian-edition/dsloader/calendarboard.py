@@ -6,6 +6,7 @@ type from the player's installation. No image library or shipped bitmaps.
 import math
 import random
 from functools import lru_cache
+from itertools import chain
 from pathlib import Path
 
 from . import art, game, pagescreen, seamless, tyrcalendar as cal, wotrart
@@ -102,7 +103,7 @@ def _resource(folder):
     return picture, art.Font(chunks["FONT", art.FONT_ID])
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=4)
 def stone(folder, wide):
     """The stone board with nothing on it, one surface from edge to edge, and the font."""
     picture, font = _resource(folder)
@@ -110,7 +111,7 @@ def stone(folder, wide):
     return [[p or DARK for p in row] for row in seamless.widen(_drawn_out(picture(13001), height), width)], font
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=8)  # (both games' calendar, Journal and Keys)
 def background(folder, wide, sheets=None):
     """The stone board with its parchment SHEETS ((left, top, width, height) each; None: the calendar's), and the
     game's font. Read once: draw on a copy of the rows."""
@@ -133,7 +134,7 @@ class Sheet:
 
     def data(self):
         """The rows as RGB24 bytes."""
-        return bytes(channel for row in self.rows for pixel in row for channel in pixel)
+        return bytes(chain.from_iterable(chain.from_iterable(self.rows)))
 
     def span(self, left, right, y, color):
         self.rows[y][left:right+1] = [color] * (right - left + 1)

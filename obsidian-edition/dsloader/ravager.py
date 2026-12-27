@@ -764,6 +764,9 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("held_pointer", 0x2039A, bytes.fromhex("558beca196453b064014740aa3401450"),
           bytes.fromhex("a19645833e341aff7402b003a3401450")),
     _sl("held_pointer_end", 0x203AF),
+    # SL's: the pointer's mode kept as a window opens with a thing held
+    Patch("pointer_kept", 0x20380, bytes.fromhex("a14014a39645833e401400740489164014"),
+          bytes.fromhex("a140140bc07407a3964589164014909090")),
     # SL's: a right-click on a spell's page closes it, no more
     Patch("spell_page_again", 0x995F6,
           bytes.fromhex("8b36622ea1622e6bc017c41ec11903d826833f007d13a1622e6bc0178b1ec11903d8268b07f7d8eb0fa1622e6bc017c4"
@@ -2075,10 +2078,27 @@ PATCHES: Tuple[Patch, ...] = (
               "5a0bd0528bc76bc031c41ec91903d826807f150b750433c0eb03b800085a0bd0528bde6bdb258b87c767c1e804508bde6bdb"
               "258b87c567c1e804500ee876cb83c40c0bc07e04c646fb01"),
           bytes.fromhex(
-              "ff46fc83fe047d0408c9eb0926807f140318c0fec00f85c700807efb000f85bf006a018d86f8fe506a18bb0100d3e331d2f7c3"
+              "ff46fc83fe047d0408c9eb0926807f140318c0fec00f85c700807efb000f85bf006a028d86f8fe506a18bb0100d3e331d2f7c3"
               "800f740383ca71f7c3580c740481ca8401f7c36409740481ca080608c9750481ca800f80f90b740481ca0008526bde258b87c7"
               "67c1e804508b87c567c1e804500ee8d4cb83c40c89c1e3288d9efafe8b3f83ff047d196bff31033ec9198e06cb1926807d1500"
               "740783c304e2e2eb04c646fb01eb38") + b"\x90" * 56),
+    # ... and a foe hidden only by a cloud, flames or fog (SL's fight_in_cloud_*: the trace is 10354h, the list's routine
+    # 5A920h; the test itself asks with 2 in fight_over_charmed above)
+    Patch("fight_in_cloud_trace", 0x1c993, bytes.fromhex("b880008b161900f7e203f8033e1700268a0524807405b8ffffeb03b80000"),
+          bytes.fromhex("b88000f726190003f8033e1700268a059824e03cc0740402261b008ac490")),
+    Patch("fight_in_cloud_from", 0x5aa20, bytes.fromhex("8a4610b4000bc074306a00"), bytes.fromhex("8a5610b6004a7831529090")),
+    Patch("fight_in_cloud_to", 0x5aa45, bytes.fromhex("6a00ff7608"), bytes.fromhex("5290ff7608")),
+    # Extra Hit Points ending (effect 34: Aid, Vampiric Touch, Soothe) puts itself on again and takes the creature's other
+    # effects off (SL's extra_hp_ends). The sequel reads the right record, so it does so without the mod too
+    Patch("extra_hp_ends", 0x82934, bytes.fromhex("7f03"), bytes.fromhex("9090")),
+    # One death, one run of its script, for a weapon that casts a harmful spell too (SL's weapon_cast_mark, _script)
+    Patch("weapon_cast_mark", 0x5D28D, bytes.fromhex("6a01"), bytes.fromhex("6a02")),
+    Patch("weapon_cast_script", 0x7E7E9, bytes.fromhex(
+              "8ec026833e190000740a8ec026833e190001752d837ee6047e2783fe047d2283feff7e1d8a46e3b40050ff76e69a"
+              "0e2eb00083c404b8e0028ec026c70619000100"),
+          bytes.fromhex(
+              "8ec026833e190001772e837ee6047e2883fe047d2383feff7e1e26c706190001008a46e3b40050ff76e69090909a"
+              "0e2eb00083c404b8e002807e1a027414909090")),
     # The Effects screen's line under the pointer named with the effect's charges (SL's EF_CHARGES, its fix with
     # it: a spell lasting a number of uses, or a timed effect, not an item's power's stray 15): the cells' handler's
     # "push 2C06h / push dword [1431h]" (8ABBDh, SL's 7ED47h) made DSCLOG2's EF_CHARGES (site 247)
@@ -3097,15 +3117,19 @@ def rated_table(types: bytes) -> bytes:
 # (7B99Ah, as an item is put on), so Ular's Collar, DEX +3 by its charges, gave DEX 25 once it was taken off and put on
 # again. Without the bit its power goes to +2, as any other worn item's, the charges stay, and it is one item at its
 # own price (playtest/logs/2026-12-26-silk-robe-and-collar.md). RAV_SKIP=single_necks is the control.
+# The Metal Daggers +1 and +2 (objects 731 and 745) are of a stacking type of their own (99) too, each a stack of none: a
+# shop asked and paid their price times 0, so one cost nothing and sold for nothing. Without the bit each is one dagger at
+# its price, in a saved game as well (playtest/logs/2026-12-27-wake-playtest-faults.md).
 TYPE_FLAGS = 0x0B
 STACKS = 0x02
 NECK_TYPE = 70
+SINGLE_TYPES = (NECK_TYPE, 99)
 NECKS_SKIP = "single_necks"
 
 
 def single(record: bytes, kind: int) -> bytes:
-    """The sequel's type record RECORD of type KIND, the neck's (NECK_TYPE) without its stacking bit; any other as it is."""
-    if kind != NECK_TYPE or len(record) != TYPE_SIZE or not record[TYPE_FLAGS] & STACKS:
+    """The sequel's type record RECORD of type KIND, one of SINGLE_TYPES without its stacking bit; any other as it is."""
+    if kind not in SINGLE_TYPES or len(record) != TYPE_SIZE or not record[TYPE_FLAGS] & STACKS:
         return record
     out = bytearray(record)
     out[TYPE_FLAGS] &= ~STACKS
@@ -3113,7 +3137,7 @@ def single(record: bytes, kind: int) -> bytes:
 
 
 def single_table(types: bytes) -> bytes:
-    """The sequel's type table TYPES (ALL 4) with neck items that don't stack."""
+    """The sequel's type table TYPES (ALL 4) with neck items and metal daggers that don't stack."""
     return b"".join(single(types[k * TYPE_SIZE:(k + 1) * TYPE_SIZE], k) for k in range(len(types) // TYPE_SIZE))
 
 
@@ -3376,7 +3400,8 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
             done.append(BRACERS_OBJECTS_SKIP)
     from .ravobjects import OBJECT_MENDS
     for name, mend in OBJECT_MENDS:  # (the objects' own fixes, each named in DONE where it changed something)
-        made = {} if name in skip else mend(chunks)
+        # (from the objects as mended so far: one can need two, as 516, with misnamed coins and bone cahulaks)
+        made = {} if name in skip else mend({**chunks, **{k: v for k, v in new.items() if k[0] == "RDFF" and k in chunks}})
         if made:
             new.update(made)
             done.append(name)

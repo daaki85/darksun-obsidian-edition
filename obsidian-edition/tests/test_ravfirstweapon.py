@@ -43,7 +43,7 @@ class RecordTests(unittest.TestCase):
     def test_from_the_game(self):
         """The sequel's own: an OBJEX.GFF object's first item record; the mod's: ravgear.item_record's; one
         made +1: an object's record with a plus of 1 and MADE_VALUE."""
-        from dsloader import dataitems, gff, ravgear
+        from dsloader import dataitems, gff, itemprices, ravgear
         folder = os.environ["DSUN_WOTR"]
         find = lambda name: next(f for f in glob.glob(os.path.join(folder, "*")) if os.path.basename(f).lower() == name)
         objects = gff.read_gff(open(find("objex.gff"), "rb").read())
@@ -55,7 +55,10 @@ class RecordTests(unittest.TestCase):
                     recs, _ = dataitems.records(chunk)
                 except Exception:
                     continue
-                records.update(r.data[:0x17] for r in recs[:1])
+                for r in recs[:1]:  # (at its price as the Loader's copy has it)
+                    data = r.data[:0x17]
+                    price = itemprices.sequel_price(data) if len(data) == 0x17 else None
+                    records.add(data if price is None else itemprices.repriced(data, price))
         mod = {ravgear.item_record(k, objects, text) for k in ravgear.MAGIC if k.endswith("+1")}
         mace = ravgear.item_record("obsidian mace", objects, text)
         plain_new = {ravgear.item_record(k, objects, text) for k in ravgear.PLAIN}
