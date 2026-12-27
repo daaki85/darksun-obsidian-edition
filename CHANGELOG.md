@@ -499,6 +499,22 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
 - **Docs**: Characters names two rules where a party is made: only a druid or a Healer cures poison or casts Raise Dead, and the spell never
   works on an elf (Shattered Lands 0x7AEDC, Wake 0x66F26). They stood only in the player's guide.
 
+**More slips, and four wrong words on screen and in the log** (branch `claude/playtest-words-two`, the playtests' finds)
+
+- **Fixed: the dice log's healing at rest** (both games): with several cures cast before a rest, everybody's healing carried
+  the name of the last one. Now each member's line names the spells cast on them ("from Cure Serious Wounds and Cure Light Wounds").
+- **Fixed: "JohnBoy gives Feebleminded to Morg"** (both games' log) as Morg read Matthias's tome: an effect a script puts on
+  somebody is no longer put down to the first member. The line is "Feebleminded on Morg".
+- **Fixed: the Veiled Alliance's healing font** told a living drinker "Cannot raise" as it healed them: its script cast Raise
+  Dead on everybody. Now only on the dead (Wake of the Ravager's alone).
+- **Fixed: two members feebleminded side by side** (both games): the words under their portraits ran together. They read "Feeble"
+  there now; the Effects screen's own line has the whole word.
+- **Fixed: the game's text** (Wake of the Ravager): 18 slips more in the talk ("You're armor's done", "Its a pleasure", "any of my
+  desert"), and two item names: Helmine's "StalkerCloak" is the Stalker Cloak, "Garvinalia" is Gavinalia as in the talk.
+- **Dev**: `dicelog._no_giver`, `_rest_cures`; the patches `status_feeble` (71DBBh; 7A457h and 7A422h in the sequel), so Dark Sun
+  Recompiled must be built again; DSCLOG and DSCLOG2 are as they were. `ravscripts`' `font_raise`; `ravager.ITEM_NAME_SLIPS`.
+  Log: 2026-12-27-more-slips-and-wrong-words.md.
+
 **Names, slips and the log's words** (branch `claude/playtest-names-and-words`, the playtests' finds, both games)
 
 - **Fixed**: Wake's Journal gave some people two names or another's: Sirah was "Sirah / miner", Gripnens and Kalaobuta were someone else.

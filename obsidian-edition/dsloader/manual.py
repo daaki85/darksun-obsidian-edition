@@ -87,6 +87,8 @@ GROUPS = (
     ("Wake of the Ravager", ("ravager.html", "items-ravager.html")),
     ("Spoilers", ("items.html", "creatures.html", "people.html", "game-bugs.html")),
 )
+# Each menu's name on a narrow screen, where the four stand in one row
+SHORT = {"Getting started": "Start", "Rules and play": "Rules", "Wake of the Ravager": "Ravager", "Spoilers": "Spoilers"}
 BY_SOURCE = {source: page for page, source, _, _ in PAGES}
 
 EXTRA_STYLE = """
@@ -106,18 +108,29 @@ pre { background: var(--panel); border: 1px solid var(--line); border-radius: 3p
 pre code { font-size: inherit; white-space: pre; }
 blockquote { margin: 14px 0; padding: 4px 18px; border-left: 3px solid var(--sun-deep); background: var(--panel); }
 blockquote p { margin: 8px 0; }
-nav.manual { max-width: 1080px; margin: 0 auto; padding-block: 14px 10px; border-bottom: 1px solid var(--line);
-             display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 15px; }
-nav.manual .home { font-family: var(--font-display); font-size: 18px; color: var(--fg); text-decoration: none; margin-right: 6px; }
-nav.manual .menus { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+/* The bar stays at the window's top while the page scrolls; the masthead over it scrolls away. --bar is the bar's
+   height and --room the window's height under it: manualsearch.js measures both, these are for before it has. */
+html { --bar: 54px; --room: calc(100vh - 120px); scroll-padding-top: calc(var(--bar) + 12px); }
+.masthead { max-width: 1080px; margin: 0 auto; padding-top: 14px; display: flex; flex-wrap: wrap; align-items: baseline;
+            gap: 6px 16px; font-size: 14px; color: var(--muted); }
+.masthead .home { font-family: var(--font-display); font-size: 18px; color: var(--fg); text-decoration: none; }
+.masthead .home:hover { color: var(--sun); }
+.masthead .get { margin: 0; }
+nav.manual { max-width: 1080px; margin: 0 auto; padding-block: 9px; border-bottom: 1px solid var(--line);
+             display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px;
+             position: sticky; top: 0; z-index: 30; background: var(--bg);
+             box-shadow: -24px 0 var(--bg), 24px 0 var(--bg); }
+nav.manual .menus { flex: none; display: flex; gap: 8px; }
 details.menu { position: relative; }
-details.menu summary { cursor: pointer; list-style: none; padding: 4px 12px; border: 1px solid var(--line); border-radius: 3px; }
+details.menu summary .short { display: none; }
+details.menu summary { cursor: pointer; list-style: none; white-space: nowrap; padding: 4px 12px; border: 1px solid var(--line); border-radius: 3px; }
 details.menu summary::-webkit-details-marker { display: none; }
 details.menu summary::after { content: " \\25BE"; color: var(--muted); }
 details.menu summary:hover, details.menu[open] summary { color: var(--sun); border-color: var(--sun); }
 details.menu.here summary { color: var(--sun); }
 details.menu ol { list-style: none; margin: 0; position: absolute; z-index: 20; top: calc(100% + 4px); left: 0;
-                  width: max-content; max-width: calc(100vw - 32px); display: grid; gap: 2px; padding: 6px;
+                  width: max-content; max-width: calc(100vw - 32px); display: grid;
+                  max-height: var(--room); overflow-y: auto; overscroll-behavior: contain; gap: 2px; padding: 6px;
                   background: var(--panel); border: 1px solid var(--line); border-radius: 3px;
                   box-shadow: 0 6px 18px rgb(0 0 0 / .25); }
 details.menu.flip ol { left: auto; right: 0; }
@@ -127,18 +140,18 @@ nav.manual a { color: var(--fg); text-decoration: none; }
 nav.manual a:hover { color: var(--sun); }
 nav.manual a[aria-current="page"] { color: var(--sun); text-decoration: underline; text-decoration-thickness: 2px; }
 nav.manual .spoil { color: var(--muted); font-size: 13px; }
-nav.manual .get { display: inline; margin: 0 0 0 10px; font-size: 14px; color: var(--muted); }
-nav.manual .get a { color: var(--sun); text-decoration: underline; }
 .banner { padding-block: 40px 32px; }
-nav.index { max-height: calc(100vh - 40px); overflow-y: auto; }
+nav.index { top: calc(var(--bar) + 20px); max-height: calc(100vh - var(--bar) - 40px); overflow-y: auto; }
 nav.index ol ol { gap: 3px; margin: 4px 0 4px 12px; font-size: 13px; }
-form.search { flex: 1 0 100%; margin: 4px 0 0; }
-form.search input { width: 100%; max-width: 420px; font: 15px var(--font-body); color: var(--fg); background: var(--panel);
+form.search { flex: 0 1 380px; min-width: 0; margin: 0; }
+nav.manual .find { display: none; }
+form.search input { width: 100%; font: 15px var(--font-body); color: var(--fg); background: var(--panel);
                     border: 1px solid var(--line); border-radius: 3px; padding: 6px 10px; }
 form.search input:focus { outline: 2px solid var(--sun); outline-offset: 1px; border-color: var(--sun); }
-.search-results { max-width: 1080px; margin: 0 auto; padding: 6px 0 10px; border-bottom: 1px solid var(--line);
-                  max-height: 70vh; overflow-y: auto; }
-.search-results .search-count { font-family: var(--font-data); font-size: 13px; color: var(--muted); margin: 4px 0 8px; }
+.search-results { position: absolute; top: calc(100% + 1px); left: 0; right: 0; padding: 6px 0 10px; background: var(--bg);
+                  border-bottom: 1px solid var(--line); box-shadow: 0 10px 18px rgb(0 0 0 / .3);
+                  max-height: var(--room); overflow-y: auto; overscroll-behavior: contain; }
+.search-results .search-count { font-family: var(--font-data); font-size: 13px; color: var(--muted); margin: 4px 10px 8px; }
 .search-results ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
 .search-results li { margin: 0; }
 .search-results a { display: block; padding: 6px 10px; border-radius: 3px; color: var(--fg); text-decoration: none; }
@@ -150,6 +163,31 @@ form.search input:focus { outline: 2px solid var(--sun); outline-offset: 1px; bo
 .search-more { margin: 8px 10px; font: 500 14px var(--font-body); color: var(--sun); background: none;
                border: 1px solid var(--sun); border-radius: 3px; padding: 4px 12px; cursor: pointer; }
 @media (max-width: 900px) { nav.index { max-height: none; } nav.index ol ol { display: none; } }
+/* On a narrow screen the bar is one row: the menus by their short names and a button that puts the search box in their place. */
+@media (max-width: 760px) {
+  nav.manual { gap: 6px; }
+  nav.manual .menus { flex: 1 1 auto; flex-wrap: wrap; gap: 6px; }
+  details.menu { position: static; flex: 1 1 auto; }
+  details.menu summary { padding: 5px 4px; text-align: center; }
+  details.menu summary::after { content: "\\25BE"; margin-left: 3px; }
+  details.menu summary .long { display: none; }
+  details.menu summary .short { display: inline; }
+  details.menu ol, details.menu.flip ol { left: 0; right: 0; width: auto; max-width: none; top: calc(100% + 1px); }
+  details.menu li a { padding: 7px 8px; }
+  nav.manual .find:not([hidden]) { display: flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px;
+                                   color: var(--fg); background: none; border: 1px solid var(--line); border-radius: 3px; padding: 0; cursor: pointer; }
+  nav.manual form.search { flex: 1 1 auto; }
+  nav.manual form.search input { font-size: 16px; }
+  nav.manual:not(.searching) form.search, nav.manual.searching .menus { display: none; }
+  nav.manual .find .shut, nav.manual.searching .find .glass { display: none; }
+  nav.manual.searching .find .shut { display: block; }
+}
+@media (max-width: 350px) {
+  nav.manual, nav.manual .menus { gap: 4px; }
+  details.menu summary { font-size: 14px; padding: 5px 1px; }
+  details.menu summary::after { margin-left: 1px; }
+}
+@media print { nav.manual { position: static; } }
 """
 
 
@@ -458,8 +496,8 @@ def style() -> str:
 
 
 def _bar(current: str) -> str:
-    """The bar: the manual's name, the latest releases, the pages in their groups' drop-down menus (the
-    group of the page on show marked), and the search box."""
+    """The masthead (the manual's name and the latest releases), then the bar that stays in view: the pages
+    in their groups' drop-down menus (the group of the page on show marked), and the search box."""
     names = {page: (name, spoilers) for page, _, name, spoilers in PAGES}
     menus = []
     for group, pages in GROUPS:
@@ -470,14 +508,20 @@ def _bar(current: str) -> str:
             note = f' <span class="spoil">({spoilers})</span>' if spoilers else ""
             links.append(f'<li><a href="{page}"{mark}>{html.escape(name)}</a>{note}</li>')
         here = ' class="menu here"' if current in pages else ' class="menu"'
-        menus.append(f'<details{here}><summary>{html.escape(group)}</summary><ol>{"".join(links)}</ol></details>')
-    return ('<nav class="manual" aria-label="The manual\'s pages">\n'
+        menus.append(f'<details{here}><summary><span class="long">{html.escape(group)}</span>'
+                     f'<span class="short">{html.escape(SHORT[group])}</span></summary><ol>{"".join(links)}</ol></details>')
+    return ('<div class="masthead">\n'
             '  <a class="home" href="index.html">Obsidian Edition manual</a>\n'
             f'  <p class="get">Latest releases: <a href="{REPO}/releases/latest">Obsidian Edition</a> \u00b7 '
-            f'<a href="{RECOMPILED}/releases/latest">Dark Sun Recompiled</a></p>\n'
+            f'<a href="{RECOMPILED}/releases/latest">Dark Sun Recompiled</a></p>\n</div>\n'
+            '<nav class="manual" aria-label="The manual\'s pages">\n'
             f'  <div class="menus">{"".join(menus)}</div>\n'
             '  <form class="search" role="search" hidden><input type="search" name="q" autocomplete="off" '
-            'placeholder="Search the manual ( / )" aria-label="Search the manual"></form>\n</nav>')
+            'placeholder="Search the manual ( / )" aria-label="Search the manual"></form>\n'
+            '  <button type="button" class="find" aria-label="Search the manual" aria-expanded="false" hidden>'
+            '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+            'aria-hidden="true"><path class="glass" d="M12 7.5a4.5 4.5 0 1 1-9 0a4.5 4.5 0 0 1 9 0zM11 11l5 5"/>'
+            '<path class="shut" d="M4 4l10 10M14 4L4 14"/></svg></button>\n</nav>')
 
 
 def _index(sections, link) -> str:

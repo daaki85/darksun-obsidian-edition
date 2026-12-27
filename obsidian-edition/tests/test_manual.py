@@ -90,8 +90,21 @@ class ManualPagesTests(unittest.TestCase):
             self.assertEqual(list(pages), sorted(pages, key=order.index), group)
         for page, page_html in self.pages.items():
             with self.subTest(page=page):
-                here = re.findall(r'<details class="menu here"><summary>([^<]+)</summary>', page_html)
+                here = re.findall(r'<details class="menu here"><summary><span class="long">([^<]+)</span>', page_html)
                 self.assertEqual(here, [next(g for g, ps in manual.GROUPS if page in ps).replace("'", "&#x27;")])
+
+    def test_the_bar_stays_in_view(self):
+        """The bar with the menus and the search stays at the window's top; the title and the releases' links
+        are over it, and scroll away. A heading a link goes to stops under the bar, and every menu has a short
+        name, for a narrow screen."""
+        css = manual.style()
+        self.assertRegex(css, r"nav\.manual \{[^}]*position: sticky; top: 0;")
+        self.assertRegex(css, r"html \{[^}]*scroll-padding-top: calc\(var\(--bar\)")
+        self.assertEqual(list(manual.SHORT), [group for group, _ in manual.GROUPS])
+        for page, html in self.pages.items():
+            with self.subTest(page=page):
+                self.assertLess(html.index('<div class="masthead">'), html.index('<nav class="manual"'))
+                self.assertNotIn("releases/latest", html[html.index('<nav class="manual"'):html.index("</nav>")])
 
     def test_links_land(self):
         """Every relative link and picture is a file of the release zip (inside obsidian-edition), a

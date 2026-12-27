@@ -553,7 +553,7 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/grtr-water-elem-elemental.png) | Grtr Water Elem | H ? | no: nothing to tangle | redrawn | nothing |
 | ![](docs/creatures/ravager/guard-monster.png) | Guard | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/guard-monster-54.png) | Guard | M ? | yes | redrawn | some: Metal Long Sword +1, Bracers of Defense (AC 9) |
-| ![](docs/creatures/ravager/helmine-monster.png) | Helmine | M ? | yes | redrawn | Net +1 ×2, Leather Helm +1, Stalkercloak |
+| ![](docs/creatures/ravager/helmine-monster.png) | Helmine | M ? | yes | redrawn | Net +1 ×2, Leather Helm +1, Stalker Cloak |
 | ![](docs/creatures/ravager/int-devourer-monster.png) | Int. Devourer | T | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/int-devourer-monster-444.png) | Int.Devourer | T | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/jakath-monster.png) | Jakath | M ? | yes | redrawn | nothing |
