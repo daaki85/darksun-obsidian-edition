@@ -1457,10 +1457,15 @@ PATCHES = (
     Patch("spell_words_frame", 0x85BC2, bytes.fromhex("8ec06626ff360000"), bytes.fromhex("eb0e558bece9eafc")),
     Patch("spell_words_stay", 0x85C2A, bytes.fromhex("66ff36a4119a"), bytes.fromhex("0ee896ffeb07")),
     # A member's END MOVE menu goes right of the figure, or its 146 pixels left of it where the right has no room. Left of a wide
-    # figure a little left of the middle (130 to 145 pixels from the edge) it began past the screen's left edge, cut off there.
-    # The same routine in as many bytes (left edge = x + the figure's width, or x - the menu's), now never below 0.
-    Patch("menu_left", 0x62746, bytes.fromhex("558bec8b56068b5e088b4e0a8bc203c303c13d40017e042bd1eb0203d38bc25dcb"),
-          bytes.fromhex("558bec8b56068b460803c28b4e0a8bd803d981fb40017e07922bc17d0233c05dcb")),
+    # figure a little left of the middle (130 to 145 pixels from the edge) it began past the screen's left edge, cut off there; and
+    # with the view far from the member (Tab, then Q) past an edge altogether, where the game opens no window but waits for its
+    # answer all the same (Escape gave one). The same routine and the one after it, for the menu's top (62767h: beside the figure's
+    # middle, kept on the screen), in fewer bytes with one end for both: never below 0, never past the right or the bottom.
+    Patch("menu_left", 0x62746, bytes.fromhex(
+        "558bec8b56068b5e088b4e0a8bc203c303c13d40017e042bd1eb0203d38bc25dcb558bec568b5e068b76088b4e0a8bc1992bc2d1f88b"
+        "d32bd08bc652992bc2d1f85a03d07d04"), bytes.fromhex(
+        "558bec8b4e0aba40012bd18b46060346083bc27e058b46062bc1eb1c9090909090558bec8b4608d1e88b4e0abac7002bd1d1e92bc103"
+        "46063bc27e028bc20bc07d0233c05dcb")),
     # A look click that picks a thing up with another on the pointer lays the held one where the new one was (73F90h). For a
     # plain item the click's code gave its top edge (6699h) for both numbers, so the held one went to the square (y, y), often
     # past a wall or off the map: lost. Now its feet's x and y (669Dh, 669Fh), as the Look box's own Take gives them (5F6E0h).
