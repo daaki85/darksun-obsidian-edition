@@ -27,6 +27,13 @@ class Game:
             self.guest.write(DS * 16 + targeting.MAP_THINGS + thing * 32 + targeting.MAP_FEET, struct.pack("<HH", x, y))
         self.guest.write(DS * 16 + targeting.CAMERA, struct.pack("<HH", 400, 400))
         self.turn = 0
+        self.outside = set()  # (the things with no place in the round's order)
+
+    def combatants(self):
+        return {thing: thing for thing in (0, *FOES)}
+
+    def initiative(self, count):
+        return [(-1, -1 if n in self.outside else 100) for n in range(count)]  # (all have acted)
 
     def in_combat(self):
         return True
@@ -92,6 +99,24 @@ class TargetingTests(unittest.TestCase):
         gd.press(backs=2)
         t.update(gd, HDR, True, foes)
         self.assertEqual(gd.target(), 44)
+
+    def test_only_those_in_the_fight(self):
+        """A foe with no place in the round's order isn't chosen (a guard far off, one behind a locked door), but for one in view."""
+        for outside, chosen in (({45}, [42, 44, 42]), ({44, 45}, [42, 42, 42]), ({42, 45}, [42, 44, 42]), (set(FOES), [42] * 3)):
+            gd, t = Game(), targeting.Targeting()
+            gd.outside = outside
+            t.update(gd, HDR, True, list(FOES))
+            for thing in chosen:
+                gd.press(tabs=1)
+                t.update(gd, HDR, True, list(FOES))
+                with self.subTest(outside=outside):
+                    self.assertEqual(gd.target(), thing)
+        gd, t = Game(), targeting.Targeting()
+        gd.outside = {45}
+        t.update(gd, HDR, True, [45])
+        gd.press(tabs=1)
+        t.update(gd, HDR, True, [45])
+        self.assertEqual(gd.target(), targeting.NONE)
 
     def test_far_one_scrolled_to(self):
         """Choosing one out of view has the view scrolled to it."""

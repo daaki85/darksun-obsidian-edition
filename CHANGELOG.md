@@ -59,19 +59,114 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+<<<<<<< HEAD
+=======
+**Fallen members, Stuck members and Grease** (both games, branch `claude/sl-playtest-faults`, from the playtests of 3.0.1)
+
+- **Fixed: the game**: a fight no longer goes on for party members who are down (`fight_over_charmed`), and the END MOVE window no longer
+  covers the turn of somebody Stuck who can strike the enemy beside them (`end_move_waits`).
+- **Fixed: the game**: Grease holds whoever slips for the round, as its description says. It held them for no time at all (`grease_time`,
+  `grease_rounds`).
+- **Fixed: the game** (Shattered Lands): a charmed or dominated guard of the fountain's ambush is an enemy again when the spell ends
+  (`charm_end_foe`). They stood by for the rest of the fight.
+- **Fixed: the game**: a right-click with the page of the Staff of Parting, the Elder's Bowl or another thing that works by a script open
+  opened an empty page, UNKNOWN. It closes the page (`script_item_page`).
+- **Fixed: the game** (Shattered Lands): "You have escaped from the slavepens" waits to be read; the experience box covered it at once. The lines
+  of the pens' two secret buttons come in the narrator's box, not under the face of whoever was last talked to.
+- **Fixed: the combat log**: "Enter attacks it" stands for a Stuck member too when the chosen enemy is next to them.
+- **Dev**: `tests/test_end_move_waits.py`; the play log `playtest/logs/2026-12-27-sl-faults-third.md`.
+
+**Things drawn wrong, round five** (both games, branch `claude/window-pictures`, from the playtests of 3.0.1)
+
+- **Fixed: the game** (Shattered Lands): in a long fight with many spells every figure left the map and only the shadows stayed. The room the
+  game keeps its pictures in was full; it has 1 MB more. (Wake of the Ravager clears its own and goes on.)
+- **Fixed: Tab** goes only to the foes in the fight. It went on to guards at the other end of the pens and showed the zombie behind the
+  locked door.
+- **Fixed: the night's colors**: orange ground and bright green leaves turn with the night like all round them (Shattered Lands' tribe's village
+  and Druid's Isle, Wake of the Ravager's forest, and yellow-green grass and crops turn dark blue-green like the trees, in both games).
+- **Dev**: `playtest/storefill.py`. Play log: `playtest/logs/2026-12-27-drawing-finds.md`.
+
+- **The manual on scrolls above the caster's level.** MAGIC.md said a preserver learns from scrolls "of a level it can cast". The game
+  lets it learn any, and the 2nd edition rules do too: the spell waits until its level is reached. The creation playtest's last finds, played again:
+  [play log](playtest/logs/2026-12-27-creation-leftovers.md).
+
+>>>>>>> origin/claude/second-patch
 **A turn that took no orders, and the Animated dead** (branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
 
 - **Fixed: a turn that took no orders** (both games). A right-click that changed the pointer while a member walked in a fight stopped them in
   the middle of a step, and nothing counted until the walk arrow was back. The walk now goes on whatever the pointer shows (`walk_goes_on`).
 - **Fixed: dead members who crossed into *Wake of the Ravager* as Animated.** Such a member had no turn, stayed behind and couldn't be raised.
   Loading the game makes them Dead (`ravtransfer.dead_again`), and Raise Dead works.
+<<<<<<< HEAD
 - **The manual on scrolls above the caster's level.** MAGIC.md said a preserver learns from scrolls "of a level it can cast". The game
   lets it learn any, and the 2nd edition rules do too: the spell waits until its level is reached. The creation playtest's last finds, played again:
   [play log](playtest/logs/2026-12-27-creation-leftovers.md).
 
+=======
+
+- **Fixed** wording and spacing in both games' talks and the names of Old One-Eye and the Great Feyr.
+- **Fixed** (#1861, #1863). Switching off new version notices hides late answers too. The Loader ignores release numbers with extra leading zeroes.
+- **Fixed** (#1865, #1866). In Wake of the Ravager an earth Seeker gets obsidian when the chosen weapon comes in it.
+  The log no longer calls another material unusable just because the Loader picked a different one.
+  In both games it distinguishes an off-hand limit from a ban on the weapon.
+- **Docs** (#1862). The manual explains which starting weapons in Wake need **New items** and what happens with it off.
+
+**Fixed** (both games, #1868). A fight that starts as a saved game loads gets its autosave even when the
+first round comes before the Loader sees the load or the fight ends before the map runs again.
+
+**Fixed** (both games, #1867). The fight summary gives the killing blow to the member who struck it
+even after earlier blows did half damage or were stopped by Stoneskin or a dodge.
+
+**Saved games** (both games)
+
+- **Fixed** an unwanted autosave after defeat when a banner was still up at the title screen and the party reloaded.
+- **Fixed** a retry that could overwrite a player save if the quick save or autosave file had been linked to it
+  since the last attempt.
+- **Fixed** an extra autosave when a loaded map resumed in a different area after the load signal ended.
+  Autosave names now leave out any word that won't fit, even the first word of a place name.
+- **Docs** explain which work the GPL covers and why players need their own copies of the games.
+
+- **Fixed: spell descriptions** in both games for Ego Whip, Mirror Image, Invisibility, Invisibility to Undead, Intellect Fortress and Magic Missile. The spells and powers work as before.
+
+**The freed workers, the Warren Chief and the Sultan** (both games, branch `codex/quest-repairs`)
+
+- **Fixed in Shattered Lands**. With the alliance task, the party can send the Hot Springs workers to Teaquetzl
+  after the fight or the wand bargain. Each member receives 500 XP once. The Warren Chief waits for an answer
+  even after the last question about Mikquetzl. He offers the rescue again in older saves that missed the choice.
+- **Fixed in Wake of the Ravager**. The Sultan waits for proof against Asim Drac before offering the whole treasury.
+  The earlier choice of treasure and the 75,000 XP for showing the note are unchanged.
+- **Notaku** pays for the drake hides he takes. Sold hides leave the menu, and declining keeps the offer open.
+- **Gem Fields** in Shattered Lands. Each false dome gives the disarmer 500 XP once. A sprung or disarmed dome
+  behaves like an ordinary dome, and the other trap remains independent.
+- **Asquir** in Wake of the Ravager awards 250 XP once for calming him about the gray things. A failed check
+  leaves the reward available.
+- **Notaku's later hides** (Wake of the Ravager, branch `claude/wake-quest-repeats`). Once an air drake's hide was paid
+  for, he made his first deal again after every Yes or No for more, psionic gem and 30,000 XP included. The game's
+  scripts run an ELSE when the low byte of the test is 0, and 512 has a low byte of 0. No other script of either game
+  is affected. The talk also comes back to his replies after an offer; the hide repair above had closed it.
+- **Generoe's treasure** (Wake of the Ravager). The patch of ground pays its 5,000 XP once. It paid at every dig. A later
+  dig finds nothing, in Shattered Lands' own words. The line about the find no longer says "the Generoe's".
+- **Notaku's first deal** (Wake of the Ravager) for a fire or air drake's hide pays his 1,000$ a hide, and he
+  remembers it. Coming back from another script, as an award does, clears a talk's local flags and numbers in both
+  games: the price and the note of the deal were lost, so he paid nothing and made it again.
+- **Asquir** answers whoever calms him on the first try as calmed. The same loss gave the words for a failed check.
+- The Hot Springs workers' talk ends once they are told where to go. With the repair above, the same loss brought the
+  question back with no replies, and the game stopped.
+
+**Fixed** (both games). S only offers a sale with the shop in front. Closing or covering it cancels the request, and a late offer cannot carry over to the next shop. S pressed while a merchant was still talking took the sale before the shop was open, wrote over the bottom of memory and left the keyboard dead or the game stopped. In Shattered Lands, F5 and F9 now check that the map is still on screen when pressed.
+
+**Fixed** (both games). Clicking a class on and off on the creation screen gave free score points: what the class's least scores added now goes back with the class.
+A person who blinks under the pointer is drawn as themselves again when a message window opens, no longer in one flat color.
+>>>>>>> origin/claude/second-patch
 
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
+- The combat log shows what a Lifebinder rolled on the extra die for Cure Wounds and Blood Flow.
+- The combat log names both classes when a character changes class, who receives an item in a talk or search,
+  and who tries to force a safe and how it goes. Gedron's safe shows the roll.
+- A character who changes class no longer has a line for the XP "lost" (the new class starts from none).
+- What the party drops and picks up again, and what a companion who joins brings along, is not told as received.
+- *Wake of the Ravager*: the most spells a level a wizard's INT allows counts the mod's own spells when a scroll is read, as it does at a level up.
 - **Fixed: the fight's summary** counts the hit points that really went. It counted the dice, so blows that did nothing and the part of a blow past
   a foe's last hit point were damage dealt too. A fight the game starts again at round 1 (no foe in sight for a moment) keeps its earlier rounds
   and kills. A fight left by loading a game has no summary, and no autosave named after it.
@@ -204,7 +299,7 @@ manual's new page)
   the ADD window now clears it as it closes (`roster_scroll`).
 - **Fixed: starting weapons**: a Crusader and a Mind Warrior start with a plain weapon of the kind picked on the weapon window (Shattered Lands gave
   them their class's club, so the kit's THAC0 and attacks did nothing); a Seeker's long sword is of a material its sphere allows, obsidian for fire
-  (both games) and earth, also when the long sword is its weapon spec. In Wake of the Ravager every kind the weapon window offers now
+  (both games) and earth, also when the long sword is its weapon spec. In Wake of the Ravager, with **New items** on, every kind the weapon window offers now
   brings a weapon its chooser can use: a Mind Warrior with the short sword, a water Crusader with the axe and others kept their club.
 - **Fixed: a weapon in the chest's place**: a new character's dagger or bow that lay over the armor after DROP and ADD, and struck from there, goes to the
   backpack (both games, one in a save too). A new thief's spare dagger in Wake of the Ravager no longer strikes from the backpack every turn.

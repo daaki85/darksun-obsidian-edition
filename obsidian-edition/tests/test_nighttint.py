@@ -499,6 +499,31 @@ class LoaderTests(unittest.TestCase):
         for c in range(256):  # (each its own nearest, or a colour just like it)
             self.assertEqual(dac[same[c] * 3:same[c] * 3 + 3], dac[c * 3:c * 3 + 3])
 
+    def test_no_colour_stays_out_of_the_night(self):
+        """Orange sand and pure green turn with the ground round them: a blue is there at midnight, none at dusk,
+        and a colour with a blue of its own is as it was."""
+        dac = bytearray(768)
+        colours = {40: (50, 29, 0), 41: (0, 38, 0), 42: (30, 30, 40),           # sand, leaves, silt
+                   60: (18, 13, 0), 61: (0, 17, 0), 62: (11, 13, 30), 63: (18, 13, 16), 64: (0, 17, 13)}
+        for i, c in colours.items():
+            dac[i * 3:i * 3 + 3] = bytes(c)
+        midnight = nighttint.night_table(bytes(dac), nighttint.light(0))
+        self.assertEqual([midnight[i] for i in (40, 41, 42)], [63, 64, 62])
+        dusk = nighttint.night_table(bytes(dac), (0.36, 0.44, 0.36))
+        self.assertEqual([dusk[i] for i in (40, 41)], [60, 61])
+
+    def test_yellow_green_grass_turns_as_the_trees_do(self):
+        """The sequel's grass, red and green nearly alike, goes to the trees' blue-green and not to gray; yellow doesn't."""
+        dac = bytearray(768)
+        colours = {40: (18, 20, 0), 41: (29, 35, 0), 42: (50, 50, 0),            # grass, bushes, gold
+                   60: (8, 8, 8), 61: (13, 13, 13), 62: (0, 11, 11), 63: (0, 16, 16), 64: (22, 22, 27)}
+        for i, c in colours.items():
+            dac[i * 3:i * 3 + 3] = bytes(c)
+        midnight = nighttint.night_table(bytes(dac), nighttint.light(0))
+        self.assertEqual([midnight[i] for i in (40, 41, 42)], [62, 63, 64])
+        by_day = nighttint.night_table(bytes(dac), (1.0, 1.0, 1.0))
+        self.assertEqual([by_day[i] for i in (40, 41)], [40, 41])
+
     def test_still_ground_stays_still_and_a_ripple_whole(self):
         """Shattered Lands moves 224-239 too, in colours of each area's own: ground given one would pulse, and a run
         with some of its colours moved together or stopped would flicker."""

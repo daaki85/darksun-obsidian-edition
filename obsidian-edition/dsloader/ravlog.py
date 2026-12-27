@@ -552,12 +552,13 @@ def rav_items() -> Dict[object, Dict[str, object]]:
             # sequel's others)
             pickpocket: {"LIFTABLE_TYPES": (), "LIFTABLE_NAMES": {}, "OWN_POCKETS": (),
                          "pocket_sized": rav_pocket_sized},
+            sell: {"SHOP_FLAG": 0x143D, "FLAG_SIZE": 1, "WINDOWS": 0xA105, "MERCHANT": 0x1A30},
             loot: {"OPEN": RAV_LOOT_OPEN, "STATUS_GONE": RAV_DEAD_STATUS, "COINS": RAV_COINS},
             icons: {"fit": lambda gd, item: None},
             startgear: {"LEATHER": RAV_LEATHER, "CLOAK": RAV_CLOAK, "_weapon": rav_weapon,
                         "HANDS": game.WEAPON_HANDS},
             weaponchoice: {"arrows": rav_arrows},
-            itemwatch: {"USED_UP": RAV_USED_UP, "SPELL_MADE": RAV_SPELL_MADE, "BROKEN": RAV_BROKEN},
+            itemwatch: {"USED_UP": RAV_USED_UP, "SPELL_MADE": RAV_SPELL_MADE, "BROKEN": RAV_BROKEN, "HAY_GEM": None},
             defilerscrolls: {"DEFILER_OBJECTS": RAV_DEFILER_OBJECTS, "SCROLL_OBJECT": RAV_BOOK_OBJECT,
                              "WIZARD_SPELLS": range(0, ravager.RAV_WIZARD_LAST + 1), "MOST_LEVEL": 9,
                              "NEW": tuple(ravspells.SPELLS), "MAKE": rav_book, "DEAD_STATUS": RAV_DEAD_STATUS}}
@@ -1738,6 +1739,19 @@ class RavDiceLog(dicelog.DiceLog):
             return False
         mine, theirs = (0 if s == MC_SUMMONS else s for s in sides)
         return mine == theirs
+
+    def _take_text(self, now: float) -> List[str]:
+        # GPL 87 names the acting character and always fails both attempts, without
+        # rolling. Keep the full narration in the dialogue tab, including the name.
+        start = len(self._dialogue)
+        out = super()._take_text(now)
+        for entry in self._dialogue[start:]:
+            for ending, verb in (
+                    (" strains against the safe, pulling and yanking, but is unable to open it.", "pulls"),
+                    (" hacks on the safe, but does not even chip the stone.", "hacks")):
+                if entry.text.endswith(ending):
+                    out.append(f"{entry.text[:-len(ending)]} {verb} at the safe, but it holds")
+        return out
 
     def __init__(self, guest, *args, **kwargs):
         apply_layout()

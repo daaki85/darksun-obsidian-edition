@@ -92,6 +92,17 @@ class RepairTests(unittest.TestCase):
         self.assertEqual((ops[-1].code, ops[-1].args), (sf.JUMP, [("n", 0x134)]))
         self.assertTrue(any("thief's knowledge" in t for o in ops for t in gpl.strings(o.args)))
 
+    def test_shorter_print_before_another_print_leaves_one_space(self):
+        first = sf.say("One  small ")
+        code = first + sf.say("step.")
+        repairs = sf.text_repairs([(1, 0, "One  small", "One small")], 1, code, strict=True)
+        fixed = sf.repaired(1, code, repairs)
+        jump = gpl.op_at(fixed, 0)
+        self.assertEqual(jump.code, sf.JUMP)
+        line, back = gpl.decode(fixed[jump.args[0][1]:], b"")
+        self.assertEqual((back.code, back.args), (sf.JUMP, [("n", len(first))]))
+        self.assertEqual("".join(gpl.strings([line, gpl.op_at(fixed, len(first))])), "One small step.")
+
     def test_same_length_repairs_keep_the_length(self):
         self.assertEqual(len(sf.repaired(100, script_with(100))), 0x800)
         self.assertTrue(all(len(r.now) >= len(r.was) >= 3 or len(r.now) == len(r.was) for r in sf.REPAIRS))
@@ -470,7 +481,7 @@ class TextTests(unittest.TestCase):
                 scripts, types = gpl.load_scripts(f.read())
         for number, at, words, mended in sf.TEXT_FIXES:
             with self.subTest(f"{number} {words}"):
-                printed = " ".join(t for o in gpl.decode(scripts[("GPL ", number)], types) for t in gpl.strings(o) if t)
+                printed = "\n".join(t for o in gpl.decode(scripts[("GPL ", number)], types) for t in gpl.strings(o) if t)
                 self.assertIn(mended, printed)
                 if words not in mended:  # (a space added after it)
                     self.assertNotIn(words, printed)
@@ -481,7 +492,27 @@ class TextTests(unittest.TestCase):
             scripts, types = gpl.load_scripts(f.read())
         r, = [r for r in sf.text_repairs(sf.TEXT_FIXES, 123, scripts[("GPL ", 123)], types, strict=True) if r.at == 0x969]
         self.assertEqual(len(r.now), len(r.was))
+        replies = list(gpl.strings(gpl.op_at(r.now, 0, types)))
+        self.assertIn("  Where are the flushing tunnels?", replies)
+        self.assertIn("  What do you know about the high warrens?", replies)
+        # The question mark uses the byte saved by the spelling fix.
+        # Exercise padding with the original shorter correction alone as well.
+        shorter = [(123, 0x969, "warrrens", "warrens")]
+        r, = sf.text_repairs(shorter, 123, scripts["GPL ", 123], types, strict=True)
+        self.assertEqual(len(r.now), len(r.was))
         self.assertIn("high warrens? ", "".join(gpl.strings(gpl.op_at(r.now, 0, types))))
+
+    def test_semyon_stops_asking_after_admission(self):
+        with open(os.path.join(SL, "GPLDATA.GFF"), "rb") as f:
+            scripts, types = gpl.load_scripts(f.read())
+        code = sf.repaired(5, scripts["GPL ", 5])
+        jump = gpl.op_at(code, 0xBF0, types)
+        self.assertEqual(jump.code, 0x64)
+        set_question = gpl.op_at(code, jump.args[0][1], types)
+        self.assertEqual(set_question.args, [("expr", [("var", 141, 29), "==", ("n", 0)]), ("var", 14, 20)])
+        menu = gpl.op_at(code, 0xBFE, types).args[0]["replies"]
+        question, = [r for r in menu if r["goto"] == ("n", 0x1682)]
+        self.assertEqual(question["if"], ("var", 142, 20))
 
 
 @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs Shattered Lands")

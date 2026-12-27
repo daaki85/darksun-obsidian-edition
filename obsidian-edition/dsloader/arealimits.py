@@ -11,6 +11,7 @@ PARTY = 4
 # Includes a replaced SL outfit. Layers are composited into banks.
 BASE_CACHE = {"sl": (5, 42729), "wotr": (4, 33744)}
 DRAW = {"sl": 1250, "wotr": 1500}
+# (the games' own size: the mod's megabyte more, gamepatch "picture_store", is for what fights and spells add)
 STORE = {"sl": 0xb5000, "wotr": 0x123360}
 HOOKS = {0x1b, 0x65, 0x66, 0x68, 0x69, *range(0x6a, 0x71)}
 

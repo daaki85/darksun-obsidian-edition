@@ -36,6 +36,8 @@ class Creature(NamedTuple):
 
 def creatures(chunks) -> List[Creature]:
     """One for each name and race, its lowest object with a picture, sorted people first, then by name."""
+    from . import icons
+    chunks = {**chunks, **icons.mended_names(chunks)}
     seen: Dict[Tuple[str, int], Creature] = {}
     for (kind, obj), data in sorted(chunks.items()):
         if kind != "RDFF" or len(data) < monsters.RDFF_SHEET + game.SHEET_SIZE:
@@ -242,7 +244,8 @@ def rav_creatures(chunks, mod=None) -> List[RavCreature]:
     creature record and a sheet, the game's sizes: ravager.CREATURE_SIZE, GAME_SHEET_SIZE), one for each name
     and race, its lowest object with a picture (in MOD, the chunks as the mod has them), or the lowest
     without; the sequel's party left out; people first, then by name."""
-    from . import dataitems, ravager
+    from . import dataitems, ravager, ravobjects
+    chunks = {**chunks, **ravobjects.great_feyr(chunks)}
     mod = mod if mod is not None else chunks
     name_at = ravager.creature_field(game.CREATURE_NAME)
     race_at = ravager.sheet_field(game.SHEET_RACE)
