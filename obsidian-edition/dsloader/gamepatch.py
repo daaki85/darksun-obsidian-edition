@@ -2071,15 +2071,17 @@ PATCHES = (
         "c41ea01103de268847224683fe067ccf"), bytes.fromhex(
         "c41e9c1126807f2100742c833e8049007425833e824900751beb059ac0003805b90300268a4721fec83c0176"
         "0a3c06740643e2efe95e09e9ed09ff368249833e9c0eff7406c70682490000e98f1790909ac0003805833e9c"
-        "0eff7503a38249c706ae498000e9d017")),
+        "0eff7505a3824930c9880eae49e9d017")),
     Patch("cr_ready_done", 0x663D7, bytes.fromhex("650e"), bytes.fromhex("d004")),
     # ... and the die (its hit points copied back from the party's stand-in, 670F8h, which EDIT uses to
     # load a member too) worked the sphere chosen out again from the class there: none chosen came back
     # as the first (AIR). For a new character (DS:0E9Ch FFFFh) the sphere marked is kept: "mov word
     # [4982h],0" (67127h) and "mov word [49AEh],80h" after the classes' loop (67182h) go to two pieces of
     # CR_READY's room (the mask pushed, then put back; EDIT's still worked out as the game does).
+    # What follows works the disciplines' marks out of the member's own (a table, slot by slot): for a new character it
+    # starts from 0, not 80h (CL), and finds none, since after RESTART the table still holds the last party's (2026-12-27).
     Patch("cr_keep_sphere", 0x67127, bytes.fromhex("c70682490000"), bytes.fromhex("e960e8909090")),
-    Patch("cr_keep_sphere_back", 0x67182, bytes.fromhex("c706ae498000"), bytes.fromhex("58e91fe89090")),
+    Patch("cr_keep_sphere_back", 0x67182, bytes.fromhex("c706ae498000"), bytes.fromhex("58b180e91de8")),
     # the creation screen's ability labels (STR: to CHR:, 6511Fh) in its own white (34h): the
     # routine prints them in the colour the last screen left (DS:326Eh: a character screen's
     # yellow, 2Fh), and the creation screen never sets it before they're drawn. The inventory

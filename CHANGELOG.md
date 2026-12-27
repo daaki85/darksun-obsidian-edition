@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The creation screen after RESTART** (both games)
+
+- **Fixed**: after RESTART the creation screen opened with psionic disciplines marked that the last party had. It opens with none now, as
+  after a fresh start.
+
 **The Journal names the right person** (both games, branch `claude/journal-speaker-names`)
 - **Fix**: the arena's dying prisoner, with the ring sewn in his loincloth, was `Semyon` in the Journal. Semyon is the
   other bound prisoner; the game gives both one portrait. The words of a line now tell who says it, for 47 portraits

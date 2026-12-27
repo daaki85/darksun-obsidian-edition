@@ -1085,7 +1085,7 @@ PATCHES: Tuple[Patch, ...] = (
         "9abb00b80583c40ac41e2d1403de268847194683fe067ccb"), bytes.fromhex(
         "c41e291426807f1b007430833ec042007429833ec24200751feb09909090909abb00b805b90300268a471bfe"
         "c83c01760a3c06740643e2efe96409e9f309ff36c242833e2e11ff7406c706c2420000e9dd18909090909090"
-        "9abb00b805833e2e11ff7503a3c242c706ee428000e92519")),
+        "9abb00b805833e2e11ff7505a3c24230c9880eee42e92519")),
     Patch("cr_ready_done", 0x6E021, bytes.fromhex("750e"), bytes.fromhex("d604")),
     # ... and the hit points' routine (6D1EDh: a click on a class, the die) works its rolls out on the party's
     # sheet and copies it back (6EE5Eh, which EDIT uses to load a member too), working the sphere chosen out
@@ -1093,8 +1093,9 @@ PATCHES: Tuple[Patch, ...] = (
     # FFFFh) the sphere marked is kept: "mov word [42C2h],0" (6EE8Fh) and "mov word [42EEh],80h" after the
     # classes' loop (6EEF5h) go to two pieces of CR_READY's room (the mask pushed, then put back; EDIT's
     # still worked out as the game does).
+    # And no marks from the last party's disciplines after RESTART (SL's: the search starts from 0 for a new character).
     Patch("cr_keep_sphere", 0x6EE8F, bytes.fromhex("c706c2420000"), bytes.fromhex("e912e7909090")),
-    Patch("cr_keep_sphere_back", 0x6EEF5, bytes.fromhex("c706ee428000"), bytes.fromhex("58e9cae69090")),
+    Patch("cr_keep_sphere_back", 0x6EEF5, bytes.fromhex("c706ee428000"), bytes.fromhex("58b180e9c8e6")),
     Patch("rl_con", 0x6B6CF, bytes.fromhex("c41e2914"), _site(30, 4)),
     Patch("rl_sum", 0x6CD98, bytes.fromhex("83c404"), _site(31, 3)),
     # ... and every try's 4d4 for the dice log (SL's rl_try, whatever the rule): DSCLOG2's RL_TRY (site 81) at the
