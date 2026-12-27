@@ -1332,6 +1332,8 @@ PATCHES = (
     # level: +0's count (bits 2-7, Magical Stone's 3) made 5, the damage 1d4 whatever the level
     Patch("meteors_count", 0x42390, bytes.fromhex("06"), bytes.fromhex("16")),
     Patch("meteors_damage", 0x423AC, bytes.fromhex("200104"), bytes.fromhex("000904")),
+    # Hold Undead (31): up to three undead, as its text and the sequel's manual have it, not two (+0's count; Daaki's choice)
+    Patch("hold_undead_three", 0x42350, bytes.fromhex("08"), bytes.fromhex("0c")),
     # Flame Arrow (28): a bolt of 1d6 + 4d6 fire (5d6) for every five caster levels, each its own
     # cast and landing (AD&D's), not one of 5d6 for every five levels: the damage 5d6 whatever the
     # level, the count the cast's tail reads (7567Fh, "mov dl,[es:bx]", the record's +0) one for
@@ -2691,7 +2693,7 @@ SPELLS_MANUAL = ("bestow_curse_save", "bestow_curse_until_removed", "remove_curs
                  "solid_fog_rounds", "spell_turning_time", "spell_turning_rounds", "cause_fear_time",
                  "quicksand_no_save", "psychic_crush_negates", "entangle_turn", "pebble_damage", "ironskin_charges", "ironskin_per_level",
                  "stinking_cloud_dice", "stinking_cloud_round", "chaos_int",
-                 "classless_save_level", "color_spray_level", "hold_undead_level",
+                 "classless_save_level", "color_spray_level", "hold_undead_level", "hold_undead_three",
                  "free_action_stuck", "free_action_loop", "free_action_word", "remove_paralysis_word",
                  "protection_paralysis_word", "meteors_count", "meteors_damage", "flame_arrow_damage",
                  "flame_arrow_count", "turn_undead_manual", "chill_touch_time", "blur_save", "fire_shield_save", "cloudkill_save",

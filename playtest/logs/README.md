@@ -1116,6 +1116,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-playtest-finds.md) | The playtests' first finds: rolls lost at DONE, picks lost, another foe's chance to hit, a small reply list, the bright map round a window |
 | [2026-12-27](2026-12-27-sheet-fight-numbers.md) | A made character's numbers in both games: starting XP, saves and AC after DUAL, an Elementalist's slots, damage lines, Domination's cost, a new bow's line, Cell Adjustment at a rest, before and after |
 | [2026-12-27](2026-12-27-wake-playtest-faults.md) | Wake of the Ravager's faults from the playtests: spell pages, looted coins, F5 in a fight, Kalaobuta's things, warm rooms, area maps |
+| [2026-12-27](2026-12-27-wake-spells-against-the-book.md) | Nine spells of Wake of the Ravager cast beside the book: Control Undead, Return to the Earth, Death Fog, Restore, Delayed Blast Fireball and more; damage spells do nothing to undead. Then the seven mends, played in both games |
 | [2026-12-27](2026-12-27-controller-fps-button.md) | A controller's RT and left stick pressed show the frames a second or hide them: the map, a fight and windows in both games |
 | [2026-12-27](2026-12-27-sl-playtest-faults.md) | Shattered Lands' second half: the playtest's faults mended, and which were left and why (the slavers' guard, the tohr-kreen's bite) |
 | [2026-12-27](2026-12-27-draj-isles-faults.md) | Draj's and the Isles' faults from the playtests: the drained high templar, the stones, INFO on the Manual, a torch's value |

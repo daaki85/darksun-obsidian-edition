@@ -59,6 +59,20 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Spells that did nothing, or not what their text says** (branch `claude/wake-playtest-faults`, from the playtests; Daaki's choices)
+
+- **Fixed: Wake of the Ravager**: Fireball, Lightning Bolt and every other damage spell hurt the undead, as in Shattered Lands. They did
+  nothing. `undead_hurt`.
+- **Fixed: Wake of the Ravager**: Control Undead turns up to three undead for 3d4 rounds + 1 a level (they were immune to it), and Return to
+  the Earth turns one within 60 feet to dust after 3 rounds (it was out of range everywhere). Both leave the living alone. `undead_only`,
+  `dust_case`, `dust_ends` (where `extra_hp_ends` was).
+- **Fixed: Wake of the Ravager**: Restore takes off Life Drained, not poison. Delayed Blast Fireball is one blast, with no fire left burning.
+  Death Fog does 1d8 a round, not up to 24.
+- **Changed, both games**: Hold Undead takes up to three undead, as its description says, not two. `hold_undead_three`.
+- **Changed**: the descriptions of Control Undead, Delayed Blast Fireball and Return to the Earth say what they do.
+- **Dev**: both games' DSUN.EXE change, so Recompiled needs a new lift; no helper changed. `test_return_to_earth.py`. What each did and does:
+  `playtest/logs/2026-12-27-wake-spells-against-the-book.md`.
+
 **Fallen members, Stuck members and Grease** (both games, branch `claude/sl-playtest-faults`, from the playtests of 3.0.1)
 
 - **Fixed: the game**: a fight no longer goes on for party members who are down (`fight_over_charmed`), and the END MOVE window no longer
