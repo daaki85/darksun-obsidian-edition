@@ -15,6 +15,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `gamereports.py` | how a started game ended and what is told and kept of it: the log's lines, a first-start build's progress, the crash report | [INTERNALS: crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) |
 | `bothgames.py` | both games needed, whichever is started: the missing one asked for before a start, and its folder remembered | [INTERNALS: both games](DEVELOPMENT-INTERNALS.md#both-games-needed) |
 | `askwindow.py` | a question before a start, over the Loader's window or, with none, on a hidden one | [INTERNALS: both games](DEVELOPMENT-INTERNALS.md#both-games-needed) |
+| `earlystart.py` | Dark Sun Recompiled started before the slow copies are made, so that it asks and builds beside their making; it starts the game on the Loader's word | [INTERNALS: Build both](DEVELOPMENT-INTERNALS.md#dark-sun-recompileds-settings) |
 | `oldrecompiled.py` | a Dark Sun Recompiled older than 0.3.0 told before a start on it, with the download page; the player can start anyway | [RECOMPILED](RECOMPILED.md) |
 | `releasecheck.py` | asks GitHub for the newest release's number, with nothing about the player; the same file as Dark Sun Recompiled's `tools/release_check.py`, to be changed in both | [LOADER: new versions](LOADER.md#new-versions) |
 | `newrelease.py` | the line in the Loader's window that a new version is out, its two buttons, and which download it names | [LOADER: new versions](LOADER.md#new-versions) |
@@ -74,6 +75,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 |---|---|---|
 | `restrict.py` | class restrictions: what a character's classes may not equip | [RULES: class restrictions](DEVELOPMENT-RULES.md#class-restrictions) |
 | `tables.py` | AD&D's class tables: XP, priests' THAC0, spell slots | [RULES: AD&D's class tables](DEVELOPMENT-RULES.md#adds-class-tables) |
+| `deathrules.py` | the fallen bleeding, wounds bound, and Raise Dead by the book | [RULES: bleeding](DEVELOPMENT-RULES.md#bleeding-and-raise-dead) |
 | `aging.py` | ages and magical aging | [RULES: ages](DEVELOPMENT-RULES.md#ages-and-magical-aging) |
 | `tyrcalendar.py` | the Merchants' Calendar: year names, months, each character's birthday and birth year | [RULES: natural aging](DEVELOPMENT-RULES.md#natural-aging) |
 | `calendarboard.py` | the Merchants' Calendar's pages (each month, today marked), drawn from the player's copy of the game, for the paused game and Dark Sun Recompiled's own window | [SCREENS: the Merchants' Calendar](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
@@ -243,6 +245,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `squares.py` | squares in reach: in a fight, a mark on each square the party member whose turn it is can still walk to, counted by the game's rules | [SCREENS: squares in reach](DEVELOPMENT-SCREENS.md#squares-in-reach) |
 | `keywatch.py` | the keys pressed in the game, read from the BIOS keyboard buffer: R, which shows and hides the squares in reach, at no cost to DSCLOG | [SCREENS: squares in reach](DEVELOPMENT-SCREENS.md#squares-in-reach) |
 | `moveback.py` | F10 after the last step: the move taken back can be walked again | [SCREENS: F10 takes a whole move back](DEVELOPMENT-SCREENS.md#f10-takes-a-whole-move-back) |
+| `unreached.py` | spells cast in a fight that did nothing, or left somebody out (Bless and Aid beside an enemy, a cone that ends short of everyone), said in the dice log | [SCREENS: the dice log](DEVELOPMENT-SCREENS.md) |
 | `usable.py` | showing what can be used: while Alt is held, a ring under every door, container, body, item and person in view, and the nearest ones' names | [SCREENS: showing what can be used](DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt) |
 | `scrolling.py` | scrolling the map with the mouse | [SCREENS: scrolling the map](DEVELOPMENT-SCREENS.md#scrolling-the-map) |
 | `wheel.py` | the mouse wheel, for the combat log's panel | [SCREENS: the combat log](DEVELOPMENT-SCREENS.md#the-panel) |
@@ -269,6 +272,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 |---|---|---|
 | `ravager.py` | the sequel's side of the Loader: `PATCHES` (DSUNLOG2.EXE), the spell and object fixes, the copies of its files, its DOSBox lines | [the playtest guide's Ravager notes](../playtest/RESEARCH-RAVAGER.md); [RAVAGER: the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel) |
 | `ravlog.py` | the sequel's dice log, `RavDiceLog`, on DSCLOG2's header | [the playtest guide's Ravager notes](../playtest/RESEARCH-RAVAGER.md) |
+| `ravview.py` | Wake of the Ravager's view back on the party: after a load whose slot in the roster file holds another place's limits (`ravlog._view_pass`) | [GAME-BUGS](GAME-BUGS.md#in-wake-of-the-ravager) |
 | `ravtransfer.py` | the party's way from a Shattered Lands save into the sequel's roster, as SSI's CHARTRAN.EXE makes it, and each member's share of the party's ceramic pieces (the Loader's `CERA` chunk; the dice log's `_ceramics_pass` pays it) | [RAVAGER: taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
 | `carried.py` | Wake of the Ravager: the story, the letters' words and the changed items a party brings from Shattered Lands, and the tests maps ask for them with | [CONTENT: what a party brings](DEVELOPMENT-CONTENT.md#what-a-party-brings-into-the-sequel) |
 | `ravitems.py` | the transfer's items the sequel lacks, made as the Loader's own objects | [RAVAGER: taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |

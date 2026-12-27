@@ -31,8 +31,8 @@ import threading
 import time
 from typing import Callable, Dict, Iterable, Iterator, List, Optional, Tuple
 
-from . import (arenafoes, champions, dosboxx, elvenevenings, enemyspells, folderlock, gamepatch, gff, gpl, icons, look,
-               itemtables, kalzith, messengers, midiout, ownfiles, ownsaves, scenepointer, sfxvolume, tome, worldgear)
+from . import (arenafoes, champions, deathrules, dosboxx, earlystart, elvenevenings, enemyspells, folderlock, gamepatch, gff, gpl, icons,
+               itemtables, kalzith, look, messengers, midiout, ownfiles, ownsaves, scenepointer, sfxvolume, tome, worldgear)
 from .files import find_file, temporary_beside, unread
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -183,11 +183,17 @@ def recompiled_program(settings: Optional[dict] = None) -> Optional[str]:
 # engine the Options tab chose (which otherwise comes before a program found), as Dark Sun Recompiled's picker asks when it hands the mod to the Loader
 RECOMPILED_NOW: Optional[str] = None
 
+# set in one start's own copy of the settings, never saved: the program there is can't play this game (the sequel, by one
+# without it), so DOSBox does, even with the program named on the command line (_launch_wotr)
+DOSBOX_INSTEAD = "dosbox_instead"
+
 
 def recompiled_now(settings: dict) -> Optional[str]:
     """The recompiled program this start uses: the one the command line named, else the one found
     or remembered unless an engine is chosen outright on the Options tab (DOSBox-X or GOG's DOSBox:
-    an emulator the player picked wins over a program found); None for DOSBox."""
+    an emulator the player picked wins over a program found); None for DOSBox (DOSBOX_INSTEAD's start too)."""
+    if settings.get(DOSBOX_INSTEAD):
+        return None
     if RECOMPILED_NOW is not None:
         return RECOMPILED_NOW
     return None if dosboxx.chosen(settings) is not None else recompiled_program(settings)
@@ -1043,7 +1049,7 @@ def left_out_line() -> Optional[str]:
             "made with them may not load: start the game again once the cause is put right.")
 
 
-def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Optional[str]:
+def prepare_patched_game(game_dir: str, settings: Optional[dict] = None, begin: Callable[[], None] = lambda: None) -> Optional[str]:
     """Write DSUNLOG.EXE next to DSCLOG.EXE, and the copies of the game's files with the
     companion's additions: SEGOBJEX.GFF with its item icons (icons.py; without it the items keep
     the plain icons) and Kalzith's object, RESOURCE.GFF with Cat's Grace's icon, GPLDATA.GFF and
@@ -1052,7 +1058,8 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     lists any additions that were skipped. Raises LaunchError if an unusable override remains.
     The one thing written in the game's own folder is the roster's volumes (sfxvolume: the sound
     effects' for the engine, and a music volume or its bar's top above the game's 100 set back to it),
-    last: a call that returns a reason or raises leaves that folder as it was."""
+    last: a call that returns a reason or raises leaves that folder as it was. BEGIN is called once the EXE is as it
+    stays and slow copies are next: not with every copy kept (earlystart.py)."""
     del LEFT_OUT[:]
     from . import alagorn, ravlog
     # (Shattered Lands' layout back first: a sequel's game played from this Loader leaves game.py's
@@ -1107,7 +1114,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     else:
         prepcache.forget(os.path.join(DOS_DIR, SL_START))
         with unread() as missed:
-            problem, lantern_slot = _make_copies(game_dir, source, made_from, chosen, on, skip)
+            problem, lantern_slot = _make_copies(game_dir, source, made_from, chosen, on, skip, begin)
         if problem:
             return problem
         _leave_out_unread(missed)
@@ -1145,10 +1152,10 @@ def _sl_copies() -> List[str]:
 
 
 def _make_copies(game_dir: str, source: str, made_from: tuple, chosen: dict, on: dict,
-                 skip: frozenset) -> Tuple[Optional[str], Optional[bool]]:
+                 skip: frozenset, begin: Callable[[], None]) -> Tuple[Optional[str], Optional[bool]]:
     """Shattered Lands' program (SOURCE patched, without SKIP's patches) and its copies made for
-    prepare_patched_game, the new areas built into them. (Why the program can't be patched or None, whether
-    the lantern's square is in)."""
+    prepare_patched_game, BEGIN called between the two, the new areas built into them. (Why the program can't
+    be patched or None, whether the lantern's square is in)."""
     from . import alagorn, prepcache
     resources = find_file(game_dir, icons.RESOURCE_FILE)
     dest = os.path.join(DOS_DIR, icons.RESOURCE_FILE)
@@ -1177,6 +1184,7 @@ def _make_copies(game_dir: str, source: str, made_from: tuple, chosen: dict, on:
             gamepatch.write_patched(source, exe, made)
         except (gamepatch.PatchError, OSError) as e:
             return str(e), None
+    begin()  # (a build's own files are all there now: nothing below writes the program again)
     from . import areas, isles, kraxis
     pair = None
     objects_ok, new_objects, kalzith_object = False, (), False
@@ -2331,6 +2339,7 @@ SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear"
                    dosboxx.SETTING: None,  # (none chosen: Dark Sun Recompiled where it is set up, else DOSBox-X when one is found, else GOG's)
                    "combat_log_level": "short", "defiler_scrolls": True, NEW_ITEMS: True,  # (combat_log_level: combatlog.SHORT, the panel's level unless chosen)
                    enemyspells.SETTING: True,  # (the games' own enemies' strongest spells)
+                   deathrules.SETTING: True,  # (falling, dying and Raise Dead by the book)
                    "sl_interface": True,  # (the sequel drawn with Shattered Lands' screens and icons, ravui)
                    # (Dark Sun Recompiled's section: recompiled_switches_env)
                    WIDE_VIEW_SETTING: True, GLIDE_SETTING: True, ZOOM_SETTING: "", RIM_SETTING: "",
@@ -2385,14 +2394,17 @@ _go_on: Callable[[], bool] = lambda: True  # (the last launch's GO_ON)
 _starting = ""  # (... and its game's folder)
 
 
-def _run(command: List[str], recompiled: bool = False, **how) -> subprocess.Popen:
+def _run(command: List[str], recompiled: bool = False, early: Optional[earlystart.Start] = None, **how) -> subprocess.Popen:
     """The game's program run, either game, every engine: the only place that does. Cancelled if the start isn't wanted
     any more, asked last of all, with the files, the configuration and COMMAND made: each step before it can take
     seconds (a slow disk, an antivirus), and a window closed in one of them got its game all the same (#1737).
-    RECOMPILED: Dark Sun Recompiled, which plays from the folder of the saves' own if there is one."""
+    RECOMPILED: Dark Sun Recompiled, which plays from the folder of the saves' own if there is one. EARLY: its program is
+    up already, building; it starts no game until it is let go on here, where another would be run."""
     if not _go_on():
         raise Cancelled()
     _may_run(not recompiled)
+    if early is not None:
+        return _let_go_on(early, command[0])
     kind = subprocess.Popen
     proc = kind.__new__(kind) if isinstance(kind, type) else None
     try:
@@ -2409,6 +2421,17 @@ def _run(command: List[str], recompiled: bool = False, **how) -> subprocess.Pope
         raise
     _noted(proc.pid, command[0], recompiled)  # (at once, before anything else can fail; launch() adds what is known later)
     return proc
+
+
+def _let_go_on(early: earlystart.Start, program: str) -> subprocess.Popen:
+    """_run's, for Dark Sun Recompiled started early (EARLY), which may start the game from here on."""
+    try:
+        early.go()
+    except BaseException:
+        _not_run()
+        raise
+    _noted(early.proc.pid, program, True)
+    return early.proc
 
 
 def _noted(pid: int, program: str, recompiled: bool) -> None:
@@ -2529,17 +2552,17 @@ RAVAGER_NO_LOG = ("Wake of the Ravager runs with the mod's fixes, rules and in-g
                   "(the manual's Wake of the Ravager page, RAVAGER.md)")
 
 
-def _prepare_wotr(game_dir: str, settings: dict) -> None:
+def _prepare_wotr(game_dir: str, settings: dict, begin: Callable[[], None] = lambda: None) -> None:
     """What every start of Wake of the Ravager does first, whatever runs it (GOG's DOSBox, DOSBox-X or
     Dark Sun Recompiled): the Loader's copies of its program and data in the dos folder (ravager.prepare,
     with Shattered Lands' folder for the new items' pictures), the roster's and the saves' sheets the
-    copy's 48h (ravager.widen_files), and a loaded game's sound effect volume full (sfxvolume).
-    Raises LaunchError for a copy or a file that can't be made."""
+    copy's 48h (ravager.widen_files), and a loaded game's sound effect volume full (sfxvolume). BEGIN: as
+    prepare_patched_game's. Raises LaunchError for a copy or a file that can't be made."""
     from . import ravager, ravtransfer
     from . import areanumbers, areas
     areanumbers.fetch(game_dir, DOS_DIR, "wotr")
     with unread() as missed:
-        problem = ravager.prepare(game_dir, DOS_DIR, settings, sl_files_dir())
+        problem = ravager.prepare(game_dir, DOS_DIR, settings, sl_files_dir(), begin)
     if problem:
         raise LaunchError(f"Wake of the Ravager's copy couldn't be made: {problem}")
     _leave_out_unread(missed)
@@ -2585,6 +2608,7 @@ def _launch_wotr(game_dir: str, settings: dict, build_only: bool = False) -> Tup
     if own:  # (DOSBox would play from the game folder's saves, and the Loader look after these)
         raise LaunchError(f"This Dark Sun Recompiled can't play Wake of the Ravager with the mod, and DOSBox can't use the "
                           f"saves in {own}. Get the newest Dark Sun Recompiled, or start the Loader by itself to play in DOSBox.")
+    settings = {**settings, DOSBOX_INSTEAD: True}  # (its files DOSBox's: none of what only the program gets, idle.held)
     if dosboxx.engine(settings) == dosboxx.DOSBOX_X:
         return _launch_wotr_dosbox_x(game_dir, settings)
     dosbox_dir = find_file(game_dir, "DOSBOX")
@@ -2603,25 +2627,38 @@ def _launch_wotr(game_dir: str, settings: dict, build_only: bool = False) -> Tup
 def _launch_wotr_recompiled(game_dir: str, settings: dict, program: str,
                             build_only: bool = False) -> Tuple[subprocess.Popen, Optional[str]]:
     """Wake of the Ravager with the mod as Dark Sun Recompiled: its copies made and the roster's and
-    saves' sheets widened as for DOSBox, then the program started (_start_recompiled)."""
+    saves' sheets widened as for DOSBox, and the program started (_start_recompiled)."""
     if not find_file(game_dir, "DSUN.EXE"):
         raise LaunchError(f"{game_dir} does not look like the GOG install of Wake of the Ravager")
-    _prepare_wotr(game_dir, settings)
-    return _start_recompiled(program, game_dir, settings, build_only)
+    return _start_recompiled(program, game_dir, settings, build_only, lambda begin: _prepare_wotr(game_dir, settings, begin))
 
 
-def _start_recompiled(program: str, game_dir: str, settings: dict, build_only: bool) -> Tuple[subprocess.Popen, None]:
-    """Dark Sun Recompiled started on either game, its files made: with the game's folder and the mod's
+def _start_recompiled(program: str, game_dir: str, settings: dict, build_only: bool,
+                      make: Callable[[Callable[[], None]], None]) -> Tuple[subprocess.Popen, None]:
+    """Dark Sun Recompiled started on either game, its files made by MAKE: with the game's folder and the mod's
     dos folder as D: (recompiled_command; the program puts the CD on F:, as the DOSBox autoexec does,
-    from game.gog), the Options tab's switches and Build both's offer in its environment."""
+    from game.gog), the Options tab's switches and Build both's offer in its environment. MAKE is given what starts
+    the program before the slow files, to ask and build beside them (earlystart.py)."""
     global STARTED
-    from . import gamereports
-    gamereports.clear_end_files()
-    from . import bothgames, pagescreen
-    env = build_both_env(recompiled_env(settings), program, game_dir, build_only)
-    env.update(bothgames.environment(game_dir))
-    proc = _run(recompiled_command(program, game_dir, build_only), recompiled=True, cwd=os.path.dirname(os.path.abspath(program)),
-                env=pagescreen.environment(widesheet.environment(env)))
+    from . import areatest, bothgames, gamereports, pagescreen
+
+    def how() -> dict:
+        gamereports.clear_end_files()
+        env = build_both_env(recompiled_env(settings), program, game_dir, build_only)
+        env.update(bothgames.environment(game_dir))
+        return dict(args=recompiled_command(program, game_dir, build_only), cwd=os.path.dirname(os.path.abspath(program)),
+                    env=pagescreen.environment(widesheet.environment(env)))
+
+    def run(more: Dict[str, str]) -> subprocess.Popen:
+        with_it = how()
+        return subprocess.Popen(**dict(with_it, env=dict(with_it["env"], **more)))
+    with earlystart.Start(program, run) as early:
+        make((lambda: None) if areatest.CURRENT else early.begin)  # (an area's test makes its files at every start)
+        if early.proc is not None:
+            proc = _run([program], recompiled=True, early=early)
+        else:
+            alone = how()
+            proc = _run(alone.pop("args"), recompiled=True, **alone)
     pagescreen.started(proc.pid)
     widesheet.started(proc.pid)
     STARTED = program
@@ -2714,10 +2751,12 @@ def _launch(game_dir: str, settings: dict, build_only: bool = False) -> Tuple[su
     if program is not None:
         if not find_file(game_dir, "DSUN.EXE"):
             raise LaunchError(f"{game_dir} has no DSUN.EXE; pick the GOG install folder")
-        problem = prepare_patched_game(game_dir, settings)
-        if problem:
-            raise LaunchError(f"The recompiled program runs the game with the helper, which needs the patched game ({problem}).")
-        return _start_recompiled(program, game_dir, settings, build_only)
+
+        def make(begin: Callable[[], None]) -> None:
+            problem = prepare_patched_game(game_dir, settings, begin)
+            if problem:
+                raise LaunchError(f"The recompiled program runs the game with the helper, which needs the patched game ({problem}).")
+        return _start_recompiled(program, game_dir, settings, build_only, make)
     STARTED = None
     dosbox_dir = find_file(game_dir, "DOSBOX")
     settings_conf = find_file(game_dir, "dosbox_darksun.conf") or find_file(

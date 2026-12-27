@@ -926,7 +926,8 @@ RACE_NAMES = {1: "human", 2: "dwarf", 3: "elf", 4: "half-elf", 5: "half-giant", 
 CREATION_CLASS_NAMES = {1: "Cleric", 2: "Druid", 3: "Fighter", 4: "Gladiator", 5: "Preserver",
                         6: "Psionicist", 7: "Ranger", 8: "Thief"}
 
-SMALL_WORDS = {"of", "from", "to", "the", "and", "or", "in"}
+SMALL_WORDS = {"of", "from", "to", "the", "and", "or", "in", "into"}
+NUMERALS = {"Ii": "II", "Iii": "III", "Iv": "IV"}  # (Monster Summoning's)
 
 
 def signed_text(n: int) -> str:
@@ -969,7 +970,7 @@ def game_time(seconds: int) -> str:
 def title(text: str) -> str:
     """'CONE OF COLD' -> 'Cone of Cold'."""
     words = string.capwords(text).split(" ")
-    return " ".join(w.lower() if i and w.lower() in SMALL_WORDS else w for i, w in enumerate(words))
+    return " ".join(w.lower() if i and w.lower() in SMALL_WORDS else NUMERALS.get(w, w) for i, w in enumerate(words))
 
 
 def find_data_segment(guest: GuestMemory, low: Optional[bytes] = None) -> Optional[int]:

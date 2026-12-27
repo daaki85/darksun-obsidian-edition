@@ -24,3 +24,21 @@ class RavagerFolderTests(unittest.TestCase):
             status = cli.main(["launch", "--ravager", ""])
             start.assert_not_called()
             self.assertNotEqual(status, 0)
+
+    def test_shattered_lands_folder_beside_ravagers(self):
+        """--game-dir with --ravager says where Shattered Lands is: remembered, or refused when it isn't there."""
+        for there in (True, False):
+            with self.subTest(there), \
+                    patch.object(launch, "load_settings", return_value={}), \
+                    patch.object(ravager, "find_dir", return_value="wake"), \
+                    patch.object(launch, "is_sl_dir", return_value=there), \
+                    patch.object(launch, "why_not_sl", return_value="sl isn't Shattered Lands"), \
+                    patch.object(launch, "update_settings") as kept:
+                args = cli.argparse.Namespace(ravager="wake", game_dir="sl")
+                if there:
+                    self.assertEqual(cli._ravager_dir(args), "wake")
+                    kept.assert_called_once_with({"game_dir": os.path.abspath("sl")})
+                else:
+                    with self.assertRaisesRegex(cli.CliError, "sl isn't"):
+                        cli._ravager_dir(args)
+                    kept.assert_not_called()

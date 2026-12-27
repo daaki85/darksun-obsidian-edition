@@ -355,6 +355,10 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   the program with `DS_WIDE=0` for it. The sequel's `ravgo.py` and `ravfight.py` don't follow the program (the
   party walked but they read it standing still, 2026-12-20): walk with `ravclick_recomp.py` clicks (the plain arrow up
   the street meets Tyr's thieves) and fight with Computer Control on the USE screen.
+- **In a death's script the dying one still counts as near** (2026-12-27, logs/2026-12-27-headquarters-assault.md): the distance test (80h)
+  finds it. Set a sight watch (1Bh) on the leader (local big number 37) and look in its script, on the next pass. A fight's end (event F461h in
+  Wake) comes only from a fight: a foe killed by one shot from outside brings its death (F460h) alone.
+  Set the watch last: it can end the script that sets it (logs/2026-12-27-rhone-and-the-temple.md).
 - **What a script changes on a thing is lost if it then makes creatures** (2026-12-27, logs/2026-12-27-sprung-domes.md): after
   command 25h the game loads the area's things again as the script ends, and the changed one has its old kind back. N39 and N40
   name the new creature from then on. Keep the change in a saved number and make it at the thing's next touch.

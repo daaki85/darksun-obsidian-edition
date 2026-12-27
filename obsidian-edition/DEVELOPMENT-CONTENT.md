@@ -1809,7 +1809,10 @@ log changes Celgor's map thing instead (`celgor.own_figure`, run from the `Show`
 3150): a thing of object 296 drawn as 2123 in the arena while the leader is on no side or 138 is 1 or 3
 (his walk to the gate, when the party may be on its side again), or of object 1000 in the pens with 138
 at 5, gets +18h = 3150 and +0Fh (its picture cache slot) = FFFFh; the view is drawn again (DSCLOG's
-redraw word) and the game loads 3150, and 3151 in a fight, as for any picture. The show's line at the
+redraw word) and the game loads 3150, and 3151 in a fight, as for any picture. Whether the copy holds his pair
+(`celgor.figure_in`) is asked once a game; on Dark Sun Recompiled 3150 has the frames of a figure that moves while it
+stands after its own 15 (`idle.grown_from`), and the steps are the Defiler's, whose picture has the same number of frames
+of the same sizes. The show's line at the
 gate and the pens' talk (`kalzith.conversation`: 121 with 138 at 5, the old face 101 else, which nobody sees now) show portrait 121.
 
 ## Semyon
@@ -2107,6 +2110,12 @@ It is twice the Dead Body's size, so its OJFF has a place of its own (+2 and +4)
 the figure fell. Its name stays the game's Dead Body. A new kind of body takes the next number, 1565 on (7361, if free), and the next end byte
 (E3h) in `bodies_cleared`, a kind and INT that no one else has in `body_of_far`, its picture in `champions.body_chunks` and its number in
 `usable.BODIES`.
+
+**Bodies the party put something in stay** (both games, Daaki's choice of 2026-12-27). A body and what it holds go when the party leaves
+the area, which is the games' own way; what the player had put in one went too. The routine that puts what is held into the open
+container marks the container's map thing (DS:05E6h) with 40h in the first byte of its map record, a bit neither game reads or sets and a save
+keeps, and the clearing passes over a thing so marked. Tested in `tests/test_bodies_cleared.py` and in play
+([log](../playtest/logs/2026-12-27-keys-windows-words.md)).
 
 ## Our creatures in the arena
 

@@ -745,7 +745,7 @@ class AgingTests(unittest.TestCase):
         return g, log
 
     def test_a_birthday_on_the_caravan(self):
-        """The caravan's two days, with some seconds of play between the looks (#1561)."""
+        """The caravan's ten days, with some seconds of play between the looks (#1561)."""
         for extra in (0, 1, 600):
             with self.subTest(extra=extra):
                 g, log = self.make()
@@ -753,10 +753,15 @@ class AgingTests(unittest.TestCase):
                 log.game.clock = tyrcalendar.birthday_clock(tyrcalendar.birthday("Gerakis", 5), True) - 3600
                 log._aging_pass()
                 before = g.mem[self.SHEETS + game.SHEET_AGE]
-                log.game.clock += 48 * 3600 + extra
+                log.game.clock += 240 * 3600 + extra
                 self.assertIn("Gerakis's birthday", log._aging_pass()[0])
                 self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before + 1)
                 self.assertEqual(log._aging_pass(), [])
+
+    def test_a_clock_that_may_be_a_loads(self):
+        hours = [n for n in (0, 49, 50, 72, 239, 240, 241, 242, 480) if ravlog.RavDiceLog._steady_clock(n * 3600)]
+        self.assertEqual(hours, [0, 49, 240, 241])
+        self.assertFalse(ravlog.RavDiceLog._steady_clock(-1))
 
     def test_ages_given_alone_in_their_byte(self):
         g, log = self.make()
@@ -2309,6 +2314,20 @@ class BlastSaveCreationTests(unittest.TestCase):
             e = SpellRollTests.roll(face, 4, 0, bytes.fromhex("83c404cdf551908946fe3bc67e038b76"), count=4)
             self.assertEqual(log.describe(e), [])
         self.assertEqual(log.flush(60.0, force=True), [])
+
+    def test_the_rings_creation_hit_dice_say_nothing(self):
+        """A hit die on the creation screen is rolled on a party member's sheet: no "7th Ranger level" of that
+        member's, with that member's CON; a real level, with the screen gone, still has its line."""
+        g, log, _ = self.make()
+        sheet = self.SHEETS
+        g.mem[sheet + game.SHEET_CLASSES], g.mem[sheet + game.SHEET_LEVELS] = 11, 7
+        g.mem[sheet + game.SHEET_ABILITIES + 2] = 19
+        e = SpellRollTests.roll(8, 10, 0, dicelog.LEVEL_HP_RETURNS[1])
+        e.parent_arg = {6: 0, 8: 11, 0x0A: 7}.get
+        with mock.patch.object(log, "_level_hp", return_value=["a level"]):
+            self.assertEqual(log.describe(e), ["a level"])
+            struct.pack_into("<HH", g.mem, self.DS * 16 + ravlog.RAV_CREATION_WINDOWS[0], 0, 0x5000)
+            self.assertEqual(log.describe(e), [])
 
     def test_creation_dice_code_is_the_patchs(self):
         """The code the log knows the 4d4 by is what the Loader's patch leaves after the dice call (rl_try: the

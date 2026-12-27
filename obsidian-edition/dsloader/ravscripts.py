@@ -22,7 +22,7 @@ script_fixed applies them all to GPLDATA.GFF's bytes, with the talk portraits ma
 and reports/ravager-walkthrough-bugs-2026-11-28.md.
 """
 
-from typing import Dict, List, Tuple
+from typing import Dict, Iterator, List, Tuple
 
 from . import gff, gpl, pensasks, ravportraits, scriptfixes
 from .ravager import SCRIPT_FILE, RavagerError
@@ -106,9 +106,10 @@ SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     #   waited for a click with no box up and took it: the party couldn't walk to its rock, no window opened, and only a
     #   load got out (6 of 6 on Recompiled, the game's own program in DOSBox too, 2026-12-27). It ends there now.
     "ptar_waits": (45, 0x74A, bytes.fromhex("4f007386024f00738603"), bytes.fromhex("31") + b"\x61" * 9),
-    # The same slip in the talk of Humbleton's halfling with the box (GPL 35): after "Put the box down near the
-    # hole." he looks for the box on every pass, and with it 16 squares or more away he said nothing and waited
-    # for a click (1944h). Now that way goes to the routine's own return (194Eh).
+    #   box_far_waits: the same slip in Firegazer's berries (GPL 35). After "Put the box down near the hole." he looks
+    #   for the box on every pass, and with it 16 squares or more away, or in a pack, he said nothing and waited for a
+    #   click (1944h): 0 of 8 walking clicks and 0 of 6 tries to open the inventory, so the box couldn't be put down
+    #   (Recompiled, 2026-12-27). That way goes to the routine's own return (194Eh) now.
     "box_far_waits": (35, 0x17B6, bytes.fromhex("3e1943"), bytes.fromhex("3e194e")),
     #   alhena_waits_*: Alhena (GPL 56), once the party takes her test at the snakes' nest, calls "Get over here!" to a leader
     #   more than 20 squares off, once in 20 seconds. The scripts reckon left to right, so "clock > last + 20" without
@@ -455,6 +456,7 @@ TEXT_FIXES = (
     (79, 0x11B9, "an orecar as large as this one", "an ore car this large"),
     (79, 0x16A2, "The orecar begins to roll", "The ore car rolls"),
     (81, 0x5FD, "mine car", "ore car"),
+    (85, 0x286, "all said how", "said how"),  # (some of the three may have died)
     (85, 0x513, "Melody said you knew about the orecar problem.", "Melody said you knew why the ore car stopped."),
     (85, 0x513, "I'll fix the orecar.", "I'll fix Behemoth."),
     (85, 0x513, "Why do you call the orecar 'Behemoth?'", "Why is the ore car called 'Behemoth'?"),
@@ -474,6 +476,7 @@ TEXT_FIXES = (
     (164, 0x604, "You're prophecies", "Your prophecies"),
     (173, 0x11EA, "suppose to find", "supposed to find"),
     (174, 0xA1F, "in the mines who's digs like", "in the mines who digs just like"),
+    (182, 0x1638, "Matthias is certain", "Matthias was certain"),  # (he may be dead by then)
     (182, 0x1844, "It would be disaster", "It would be a disaster"),
     (184, 0x36C, "struck by jolt", "struck by a jolt"),
     (248, 0x3C3, "Its a pleasure", "It's a pleasure"),
@@ -813,6 +816,43 @@ _DUG, _DUG_PLACES = scriptfixes.flow(
     bytes((scriptfixes.ENDIF,)), (scriptfixes.JUMP, 323), ("label", "first"), bytes((scriptfixes.ENDIF,)), _DIG)
 SCRIPT_DETOURS += (scriptfixes.Repair(264, 197, _DIG, _DUG, "generoe_dug_once", _DUG_PLACES),)
 
+# Alhena's challenge at the jann oasis (GPL 54), one against the party in the combat circle, makes her a foe (side 7).
+# Her own guards stay on side 4, whose foes are 2, 7 and 8 (the fight's masks, 5B649h), so they killed her for the party,
+# and nobody said a word (playtest 2026-12-27, the original's own). They go to side 1, which fights nobody, as the
+# duel begins: the kinds that turn on the party with her (GPL 58 at 282h) but her. Struck, they still do.
+_JANN_GUARDS = (281, 472, 473, 474, 475, 235, 476, 477, 372, 373, 374, 375, 478, 468)
+_DUEL = bytes.fromhex("228f12892c8f078f00")
+SCRIPT_DETOURS += (scriptfixes.Repair(54, 0x7A5, _DUEL, b"".join(
+    gpl.encode_op((34, [("n", 18), ("n", -kind), ("n", 1), ("n", 1)])) for kind in _JANN_GUARDS) + _DUEL,
+    "alhena_guards_watch"),)
+
+# The bands of thugs on the forest's road (GPL 42) come up to a party within 6 squares, and each new band the road's
+# script makes (GPL 45 at C49h) sets that watch for all of them again: one that had its twenty, said goodbye and was
+# left in peace stopped the party anew seconds later (playtest 2026-12-27). The one who has talked keeps 8 in his
+# number 25 (1 to 3 his voice, 4 met), and doesn't come up again by himself. Talked to, he answers as before.
+_THUG = ("var", 137, 38)
+_COMES_UP, _SAID_BYE = bytes.fromhex("418926"), bytes.fromhex("4f00738602")
+_LEFT_ALONE, _LEFT_ALONE_PLACES = _code(
+    _test("(", ("op", gpl.Op(0, 0x22, [("n", 48), _THUG, ("n", 25), ("n", 0)])), ")", ">=", ("n", 8)), "if",
+    _test(("var", 137, 32), "==", ("n", 0)), "if", bytes((scriptfixes.EXIT,)), "endif", "endif", _COMES_UP)
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(42, 0x25, _COMES_UP, _LEFT_ALONE, "thugs_leave_alone", _LEFT_ALONE_PLACES),
+    scriptfixes.Repair(42, 0x4CD, _SAID_BYE, gpl.encode_op((22, [
+        ("expr", ["(", ("var", 130, 0), "|", ("n", 8), ")"]), ("var", 2, 0)])) + _SAID_BYE, "thugs_talked"))
+
+# The miner of the Mothersmilk Mine (GPL 278) asks whoever gives a name to join the Order of the Earthbound Mother, but
+# the reply with the name was only in his first talk. He sends away one who has no pick, "Come back when you have a
+# good sturdy pick in your hands", and never asked again. Until somebody has joined (flag 627), each later talk has the
+# reply too. "Glad to meet you" stays the first talk's (local 20 marks a later one: the script uses 0 to 16).
+_WELCOME_AGAIN = bytes.fromhex("4f00629205af97663dfb72a0dfbb1e541873e1d3b9074de83a68ca826efe9a32f2e7b74ecd6826e9dd9418")
+_GLAD = bytes.fromhex("4f006292058fb30e441d37a0db972f441e77f55c8018")
+_GLAD_ONCE, _GLAD_PLACES = _code(_test(("var", 142, 20), "==", ("n", 0)), "if", _GLAD, "endif")
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(278, 0x6B, _WELCOME_AGAIN, gpl.encode_op((22, [
+        ("expr", [("var", 141, 627), "==", ("n", 0)]), ("var", 14, 0)])) + scriptfixes._flag(20) + _WELCOME_AGAIN,
+        "order_asks_again"),
+    scriptfixes.Repair(278, 0x3BD, _GLAD, _GLAD_ONCE, "order_glad_once", _GLAD_PLACES))
+
 
 # Asquir pays 250 XP for each Charisma check that calms him, fifteen questions in all, and only some of them stop
 # being asked: the rest paid at every visit. Each pays once now, by a bit of its own in ASQUIR_CALMED (a number no
@@ -984,6 +1024,62 @@ TEXT_FIXES += (
     (225, 0x603, "at least 24 hours", "at least 4 hours"),
     (225, 0x760, "in a day or so", "in a few hours"),
     (221, 0x115E, "in a day or so", "in a few hours"),
+    # what the playthroughs of 2026-12-27 still met. (GPL 236 at 5A7h showed its writer's note on the trap; "Silvan" of the
+    # temple, in GPL 216, 223 and 226, is a man of his own, not the healer Silvain)
+    (9, 0x71E, "unmistakeable", "unmistakable"),
+    (33, 0x1170, "about his area", "about this area"),
+    (38, 0xFF1, "pry root the root", "pry the root"),
+    (40, 0x1894, "for awhile", "for a while"),
+    (48, 0x7DC, "for awhile", "for a while"),
+    (55, 0xC64, "I have not time", "I have no time"),
+    (69, 0x1622, "Guards, Let", "Guards, let"),
+    (72, 0x332, "for awhile", "for a while"),
+    (72, 0x879, "I've have the dye", "I have the dye"),
+    (73, 0x321, "Tyrean", "Tyrian"),
+    (73, 0x9AB, "Tyrean", "Tyrian"),
+    (76, 0x971, "useable", "usable"),
+    (76, 0x16AD, "the mines comes first", "the mines come first"),
+    (76, 0x1891, "your mate gave died", "your mate died"),
+    (79, 0x1491, "tries to upright the car", "tries to right the car"),
+    (80, 0x1278, " pick, sending", "pick, sending"),
+    (86, 0x734, "useable", "usable"),
+    (98, 0x191, "This is a real progress. Where's my quill.", "This is real progress. Where's my quill?"),
+    (98, 0x13E7, "to over-reaction", "to prevent an over-reaction"),
+    (118, 0x10D6, "for awhile", "for a while"),
+    (119, 0xA43, "useable", "usable"),
+    (119, 0xCF6, "useable", "usable"),
+    (132, 0x839, "volcanos", "volcanoes"),
+    (148, 0x752, "have much need", "has much need"),
+    (160, 0x156, "I should to talk", "I should talk"),
+    (160, 0x7A6, "are doing what", "is doing what"),
+    (161, 0x521, "appear to scholarly", "appear to be scholarly"),
+    (171, 0x163, "one of the them", "one of them"),
+    (181, 0x78, "she invokes", "she inspires"),
+    (187, 0xD1C, "pulls it taught", "pulls it taut"),
+    (187, 0x15AB, "S-sorval", "S-Sorval"),
+    (187, 0x16D6, "N-nortemus", "N-Nortemus"),
+    (191, 0x2, "assumably", "presumably"),
+    (191, 0x3D, "ringing mountains", "Ringing Mountains"),
+    (191, 0x139, "veiled alliance", "Veiled Alliance"),
+    (191, 0x10AC, "cower then the water", "cower when the water"),
+    (195, 0x188E, "ringing mountains", "Ringing Mountains"),
+    (201, 0x1A0, "ringing mountains", "Ringing Mountains"),
+    (201, 0x2E5, "volcanos", "volcanoes"),
+    (206, 0x174B, "You name has", "Your name has"),
+    (212, 0x119B, "volcanos", "volcanoes"),
+    (218, 0x551, "there is folded", "there is a folded"),
+    (229, 0x1F2E, "never know him", "never known him"),
+    (232, 0x501, "ringing mountains", "Ringing Mountains"),
+    (236, 0x5A7, "Runner has a chance to run away without the trap being sprung", "Runner sees a chance to slip away from the trap, and bolts!"),
+    (250, 0x5ED, "would horde", "would hoard"),
+    (252, 0x99E, "Jestrism", "Jestris"),
+    (254, 0xD79, "or horde", "or hoard"),
+    (257, 0xB5E, "KalaK", "Kalak"),
+    (267, 0x3B, "Sorry to not disturb you", "Sorry to disturb you"),
+    (328, 0x1318, "Make Sense! What are you taking about?!", "Make sense! What are you talking about?!"),
+    (329, 0x359, "for awhile", "for a while"),
+    (330, 0x889, "for awhile", "for a while"),
+    (330, 0x13A5, "Again, thank you again", "Thank you again"),
 )
 
 
@@ -1008,6 +1104,60 @@ def _arrive(region, at, original, actor, x, y, gate, script, name):
     now, places = _code(gate, "if", _test("(", distance, ")", "==", ("n", 999)), "if",
                         spawn, "endif", "endif", was, extra)
     return scriptfixes.Repair(region, at, was, now, name, places)
+
+
+FACE = 0x54  # (the command that sets the talk window's face)
+
+# The Sultan's two tent guards (GPL 59) take their faces (155, 156) in the talk's first lines, which the talk
+# they open themselves as the party comes near (their box trigger's part, 260h) never runs: they spoke with no
+# face, and the Journal called them Narration. That part's own way in gives them theirs.
+_THEIR_LINE = bytes.fromhex("418926168f018e00")
+_GUARD_FACE, _GUARD_IF = _code(
+    gpl.encode_op((FACE, [("n", 156)])), _test(("field", 32806, [0]), "==", ("n", -476)), "if",
+    gpl.encode_op((FACE, [("n", 155)])), "endif", _THEIR_LINE)
+SCRIPT_DETOURS += (scriptfixes.Repair(59, 0x311, _THEIR_LINE, _GUARD_FACE, "tent_guards_faces", _GUARD_IF),)
+
+
+PICK_GIVEN, HIRED = 1024, 2048  # (number 136's)
+BACK_ALREADY = "Back already? There's still plenty of ground to grub."
+
+
+def _remember() -> Iterator[scriptfixes.Repair]:
+    """People who forget what the party did or was told."""
+    local = scriptfixes._flag  # (a talk's own flag set)
+    # Ptar: "Who is the girl?" leads to buying her, and to her key, with her already free (his flag 1). And the offer he
+    # turns down as a weakling's left the same menu up, for the same answer each time: he has said his last word, as
+    # when the same offer is made in his other menu.
+    yield scriptfixes.Repair(46, 0x6A7, local(8), gpl.encode_op((0x16, [
+        ("expr", [("var", 142, 1), "==", ("n", 0)]), ("var", 14, 8)])), "ptar_sold_her_free")
+    sold = bytes.fromhex("168f04872d")
+    yield scriptfixes.Repair(46, 0x143A, sold, local(3) + sold, "ptar_repeats_himself")
+    # Masina: "That's all I need about Magnolia." (flag 12) was never taken back, so that asking again gave no
+    # questions; and the one about enemies (19), which has its answer, was never offered.
+    yield scriptfixes.Repair(65, 0x10C9, local(14), local(14) + local(12, 0) + local(19), "masina_asked_again")
+    # Kimindi: with the pick hers, money still made her ask for one, and on the next visit she dug with her hands
+    # again. The talks here keep who has been met in the bits of number 136, 1 to 512; the next one is hers.
+    paid, met = bytes.fromhex("217ffe1388"), ("var", 135, 136)
+    yield scriptfixes.Repair(274, 0x730, paid, paid + local(10, 0) + gpl.encode_op((0x16, [
+        ("expr", ["(", met, "|", ("n", PICK_GIVEN), ")"]), ("var", 7, 136)])), "kimindi_has_her_pick")
+    asks = gpl.encode_op((0x16, [("expr", ["(", met, "&", ("n", PICK_GIVEN), ")", "==", ("n", 0)]), ("var", 14, 6)]))
+    for at in (0x48B, 0x605):
+        yield scriptfixes.Repair(274, at, local(6), asks, f"kimindi_hands_{at:x}")
+    # The Pickmen's man in Stumbledowns took the party on, then met it as strangers and hired it again. He opens with
+    # the work now, and the question that follows his offer is there at once.
+    new, hired = (["(", met, "&", ("n", HIRED), ")", sign, ("n", 0)] for sign in ("==", ">"))
+    ends = scriptfixes.WAITS
+    yield scriptfixes.Repair(282, 0x4D3, ends, ends + gpl.encode_op((0x16, [
+        ("expr", ["(", met, "|", ("n", HIRED), ")"]), ("var", 7, 136)])), "pickmen_hire")
+    first = local(0)
+    now, places = _code(first, _test(*hired), "if", local(8), gpl.encode_op((scriptfixes.PRINT, [
+        ("n", 98), ("str", BACK_ALREADY)])), bytes((scriptfixes.ENDIF, scriptfixes.JUMP, 0, 0x9E)), "endif")  # (past his question, to its ENDIF)
+    yield scriptfixes.Repair(282, 0x22, first, now, "pickmen_know_their_own", places)
+    yield scriptfixes.Repair(282, 0xA4, local(2), gpl.encode_op((0x16, [("expr", new), ("var", 14, 2)])),
+                             "pickmen_offer_once")
+
+
+SCRIPT_DETOURS += tuple(_remember())
 
 
 # The farmer sets 301 only after mentioning his wife. The shadow haunts the
@@ -1169,6 +1319,120 @@ _RUNNER_TALKS = b"".join(gpl.encode_op((0x6E, [("n", 1), ("n", 253), ("n", -runn
                          for _, runner, _ in _HIRES)
 _RETURN = _finish_retreat(55, 0x5B, _HIRE_TALKS, "deserters_on_return")
 MASTER_DETOURS += (_RETURN._replace(now=_RETURN.now + _RUNNER_TALKS),)
+
+
+def _assault_ends():
+    """The Draxans' assault on the Alliance's headquarters goes on when a fight ends (GPL 162:29D). A last
+    Draxan killed with no fight on (one arrow at a wounded foe) ends none, and it stayed open for good."""
+    def op(code, *args):
+        return gpl.encode_op((code, [("n", a) if isinstance(a, int) else a for a in args]))
+
+    def gone(*kinds):
+        parts = []
+        for kind in kinds:
+            parts.extend((["and"] if parts else []) + [
+                "(", "(", ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", -kind)])), ")", ">=", ("n", 999), ")"])
+        return _test(*parts)
+
+    # What waits for a fight's end, and the Draxans of that fight: N32's stages 1, 4 and 5, and the last
+    # fight's flag 19. In between, the next ones are still to come, and nothing is owed. Stage 1's are of two
+    # sorts (GPL 183): 201 and 205, or, once the party has left by the stairs (N85's bit 4000h), 208, 211 and 213.
+    stage = lambda n: _test(("var", 135, 32), "==", ("n", n))
+    waits = ((stage(1), (201, 205, 208, 211, 213)), (stage(4), (200, 204)), (stage(5), (208, 211, 213)),
+             (_test(("var", 141, 19)), (200, 204, 208, 211, 212)))
+    parts = [_test("(", ("var", 137, 32), "==", ("n", 0), ")", "and", ("var", 141, 388)), "if"]
+    for waiting, foes in waits:
+        parts.extend((waiting, "if", gone(*foes), "if", op(0x14, 0x29D, 162), b"\x31", "endif", "endif"))
+    # South of the hidden doors, with the Lord Warrior's scene played (flag 389), no more of them come: the
+    # assault is over when no Draxan is left, whatever the stage.
+    parts.extend((op(0x09, ("var", 137, 37)), _test(("var", 141, 389), "and", "(", ("var", 137, 34), ">", ("n", 20), ")"),
+                  "if", gone(*range(200, 207)), "if", gone(*range(207, 214)), "if", op(0x14, 0x29D, 162), b"\x31",
+                  "endif", "endif", "endif"))
+    owed = parts + ["endif"]
+
+    # The death handler's switch has no case for a Draxan (-213 to -200). The dying one still counts as
+    # standing here, so the look round waits for the next pass: a watch for somebody within 10 squares of
+    # the leader, which the leader is.
+    fallen = ("field", 32806, [0])
+    old = bytes.fromhex("17b180260100")
+    watch = op(0x1B, 0x7FFF, 162, ("var", 137, 37), 10)
+    parts = [_test("(", fallen, ">=", ("n", -213), ")", "and", "(", fallen, "<=", ("n", -200), ")", "and",
+                   "(", ("var", 137, 32), "==", ("n", 0), ")", "and", ("var", 141, 388)),
+             "if", watch, "endif", old, bytes((scriptfixes.JUMP,)) + (0x20E + len(old)).to_bytes(2, "big")]
+    look = len(_code(*parts)[0])
+    now, reloc = _code(*parts, *owed, b"\x31")
+    at = now.index(watch) + 1
+    now = now[:at] + look.to_bytes(2, "big") + now[at + 2:]
+    reloc = tuple(sorted(reloc + (at,)))
+    yield scriptfixes.Repair(162, 0x20E, old, now, "assault_last_draxan", reloc)
+
+    # A save already left so: the stairs out of the headquarters, before their question.
+    old = bytes.fromhex("2a18cd0184")
+    now, reloc = _code(*owed, old)
+    yield scriptfixes.Repair(163, 0x10CA, old, now, "assault_left_open", reloc)
+
+
+SCRIPT_DETOURS += tuple(_assault_ends())
+
+
+def _rhone_comes():
+    """Rhone opens the Verini temple, and comes when the Draxans' attack on its guards is over (GPL 232 at C0Eh, run
+    as a fight ends). A last Draxan killed with no fight on ended none, so Rhone never came and the temple stayed shut."""
+    def op(code, *args):
+        return gpl.encode_op((code, [("n", a) if isinstance(a, int) else a for a in args]))
+
+    # The attack begun (flag 480) and not yet over (flag 513, set as Rhone is called).
+    waits = [("var", 141, 480), "and", "(", ("var", 141, 513), "==", ("n", 0), ")"]
+    # The area's death script. The dying one still counts as standing here, so the look round waits for the next
+    # pass, as in _assault_ends: a watch for somebody within 10 squares of the leader, which the leader is.
+    fallen = ("field", 32806, [0])
+    old = bytes.fromhex("098925")
+    now, reloc = _code(_test("(", ("var", 137, 32), "==", ("n", 0), ")", "and", *waits, "and",
+                             "(", "(", fallen, "==", ("n", -207), ")", "or", "(", fallen, "==", ("n", -203), ")", ")"),
+                       "if", op(0x1B, 0xC0E, 232, ("var", 137, 37), 10), "endif", old)
+    yield scriptfixes.Repair(218, 0x1, old, now, "verini_last_draxan", reloc)
+
+    # A save already left so: the squares where the Verini first came out, walked over again.
+    old = bytes.fromhex("18cd01e0")
+    now, reloc = _code(_test(*waits), "if", op(0x14, 0xC0E, 232), bytes((scriptfixes.EXIT,)), "endif", old)
+    yield scriptfixes.Repair(232, 0xC, old, now, "verini_left_open", reloc)
+
+
+SCRIPT_DETOURS += tuple(_rhone_comes())
+
+
+def _last_shots():
+    """Two smaller scenes with the gap of _assault_ends, a last foe killed with no fight on: what follows the Lord
+    Warrior's and the Tarrasque's deaths in the Cosmos (GPL 123 at E4h, which asks for both deaths' flags), and the
+    levels of the Lord Warrior's keep (GPL 5 at 1F8h: 100,000 experience for clearing one)."""
+    def op(code, *args):
+        return gpl.encode_op((code, [("n", a) if isinstance(a, int) else a for a in args]))
+
+    calm = ["(", ("var", 137, 32), "==", ("n", 0), ")"]
+    unset = lambda flag: ["(", ("var", 141, flag), "==", ("n", 0), ")"]
+    fallen = ("field", 32806, [0])
+    # The watch can end the script that sets it, so what the death script does comes before it: here the two
+    # deaths' flags (317 the Tarrasque's, 318 the Lord Warrior's), which its own switch then sets again.
+    parts = [_test(*calm, "and", *unset(54), "and", *unset(56)), "if"]
+    for kind, flag in ((430, 317), (3, 318)):
+        parts.extend((_test(fallen, "==", ("n", -kind)), "if", op(0x16, 1, ("var", 13, flag)),
+                      op(0x1B, 0xE4, 123, ("var", 137, 37), 10), "endif"))
+    old = bytes.fromhex("188d36d78f00")
+    now, reloc = _code(*parts, "endif", old)
+    yield scriptfixes.Repair(123, 0x2A9, old, now, "cosmos_last_shot", reloc)
+    # In the keep the watch goes to the end of the death script's switch, after what the dead leave behind.
+    old = bytes.fromhex("279101a201d2" "1301e6" "61" "31")
+    done, reloc = _code(_test(*calm), "if", op(0x1B, 0x1F8, 5, ("var", 137, 37), 10), "endif")
+    now = old[:4] + (9).to_bytes(2, "big") + old[6:10]  # (the case's own way to the switch's end)
+    reloc = (4,) + tuple(len(now) + at for at in reloc)
+    done = bytearray(done)
+    for at in reloc[1:]:
+        at -= len(now)
+        done[at:at + 2] = (int.from_bytes(done[at:at + 2], "big") + len(now)).to_bytes(2, "big")
+    yield scriptfixes.Repair(5, 0x1C9, old, now + bytes(done) + old[10:], "keep_last_shot", reloc)
+
+
+SCRIPT_DETOURS += tuple(_last_shots())
 
 
 def script_fix_names() -> List[str]:

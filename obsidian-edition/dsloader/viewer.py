@@ -25,7 +25,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, Iterator, List, Optional, Set, Tuple
 
-from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, following, gamereports, journal, ledger, freeze, game, gff, kits, launch, manual, midiout, namedsaves, newrelease, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
+from . import __version__, art, bothgames, combatlog, deathrules, dicelog, dosboxx, enemyspells, folderlock, following, gamereports, journal, ledger, freeze, game, gff, kits, launch, manual, midiout, namedsaves, newrelease, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
 from .dicelog import DiceLog
 from .guestmem import GuestMemory, GuestMemoryError, text_bytes
 from .layout import Layout
@@ -570,7 +570,7 @@ class Viewer:
                          "giving something and costing something (chosen on the creation panel's KIT "
                          "page, or after DUAL by a human with none)"),
                 ("travel_time", "Travel time: the way from one region to another takes hours of the game's day (two to "
-                                "six across the desert, two days with the caravan to the Jann)"),
+                                "six across the desert, ten days with the caravan to the Jann)"),
                 ("new_spells", "New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, "
                                "Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...); "
                                "in Wake of the Ravager also nine 8th and 9th-level wizard spells")):
@@ -589,6 +589,12 @@ class Viewer:
                         "Lands druids cast Flame Strike; in Wake of the Ravager strong wizards cast Chain Lightning, high "
                         "templars Blade Barrier and Firestorm, and the Lord Warrior spells up to Meteor Swarm",
                         variable=self.strong_spells, command=self._options_changed).pack(anchor="w", pady=(4, 0))
+
+        self.death_rules = tk.BooleanVar(value=deathrules.chosen(settings))
+        ttk.Checkbutton(rules, text="Falling, dying and Raise Dead by the book: a member at 0 hit points or below bleeds, "
+                        "losing one more each round, and dies at -10 unless healed or tended by a companion; Raise "
+                        "Dead can fail, by CON",
+                        variable=self.death_rules, command=self._options_changed).pack(anchor="w", pady=(4, 0))
 
         self.content_vars: Dict[str, tk.BooleanVar] = {}
         for key, text in (
@@ -1150,7 +1156,7 @@ class Viewer:
             return
         for var in list(self.rule_vars.values()) + list(self.content_vars.values()):
             var.set(True)
-        for var in (self.monster_info, self.floating_names, self.starting_gear, self.strong_spells, self.steady_pace,
+        for var in (self.monster_info, self.floating_names, self.starting_gear, self.strong_spells, self.death_rules, self.steady_pace,
                     self.hit_chance, self.hit_hover, self.aoo_count, self.night_tint, self.move_back, self.quick_save, self.autosave,
                     self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.tell_new_release):
             var.set(True)
@@ -1983,6 +1989,7 @@ class Viewer:
                 self.dice.night_tint = self.night_tint.get()
                 self.dice.move_back = self.move_back.get()
                 self.dice.strong_spells = self.strong_spells.get()
+                self.dice.deaths.on = self.death_rules.get()
                 self.dice.quicksave.keys = self.quick_save.get()
                 self.dice.quicksave.auto = self.autosave.get()
                 self.dice.vulture_on = self.content_vars["vulture"].get()
@@ -2179,7 +2186,8 @@ class Viewer:
                   "combat_log_level": self.combat_log_level.get(), "starting_gear": self.starting_gear.get(),
                   "rings": self.ring_mode.get(), "steady_pace": self.steady_pace.get(),
                   "hit_chance": self.hit_chance.get(), "hit_hover": self.hit_hover.get(), AOO_COUNT: self.aoo_count.get(), "night_tint": self.night_tint.get(), "move_back": self.move_back.get(),
-                  enemyspells.SETTING: self.strong_spells.get(), "quick_save": self.quick_save.get(),
+                  enemyspells.SETTING: self.strong_spells.get(), deathrules.SETTING: self.death_rules.get(),
+                  "quick_save": self.quick_save.get(),
                   "autosave": self.autosave.get(), "picture": self.picture.get(), "sl_interface": self.sl_interface.get(),
                   dosboxx.SETTING: self.engine.get(),
                   launch.WIDE_VIEW_SETTING: self.recompiled_wide.get(), launch.GLIDE_SETTING: self.recompiled_glide.get(),
@@ -2236,6 +2244,7 @@ class Viewer:
             self.dice.night_tint = self.night_tint.get()
             self.dice.move_back = self.move_back.get()
             self.dice.strong_spells = self.strong_spells.get()
+            self.dice.deaths.on = self.death_rules.get()
             self.dice.quicksave.keys = self.quick_save.get()
             self.dice.quicksave.auto = self.autosave.get()
             self.dice.vulture_on = self.content_vars["vulture"].get()

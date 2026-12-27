@@ -248,6 +248,30 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(self.tick(), [])
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
 
+    def test_load_at_the_title(self):
+        """The title menu's LOAD window opens on the save made last, whatever its page, and stays where the player turned it."""
+        def shown():
+            segment, at = self.qs.layout.row_chosen
+            letters = {bytes(self.gd.guest.read(DS * 16 + where, 1)) for where in self.qs.layout.page_letters}
+            return letters, struct.unpack("<H", self.gd.guest.read((DS + segment) * 16 + at, 2))[0]
+
+        def title():
+            self.screen(q.ON_MAP)
+            self.tick()
+            self.screen(q.AT_TITLE)
+            self.tick()
+            return shown()
+        self.assertEqual(title(), ({b"\0"}, 0))  # (no save: left alone)
+        self.write(2, 1000)
+        self.write(7, 2000)
+        self.assertEqual(title(), ({b"Q"}, 6))
+        self.gd.guest.write(DS * 16 + self.qs.layout.page_letters[0], b"C")
+        self.tick()
+        self.assertIn(b"C", shown()[0])
+        with open(os.path.join(self.dir, "SAVB03.SAV"), "wb") as f:
+            f.write(SAVE)
+        self.assertEqual(title(), ({b"B"}, 2))
+
     def test_camping_leaves_the_keys_to_the_game(self):
         """The party in the game's camp (its F9 breaks it): the keys the game's, and no autosave."""
         self.tick()

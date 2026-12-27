@@ -867,9 +867,22 @@ PATCHES = (
     # delete at 69DD0h, the finder at 69DDFh) stay where they are, between the three patches.
     Patch("bodies_cleared", 0x69DA2,
           bytes.fromhex("558bec83ec02c746fe0000eb298bdac1e3058a879466b4002507003d06007d16666a006a018bdac1e305ffb79566"),
-          bytes.fromhex("5589e55068d001807efde9743f8146fce3f98366fe00eb1e6bd8208a87946624073c067d11666a006a01ffb79566")),
+          bytes.fromhex("5589e55068d001807efde9743f8146fce3f98366fe00eb1e6bd8208a87946624473c067d11666a006a01ffb79566")),
     Patch("bodies_search", 0x69DD5, bytes.fromhex("83c40868b3fb8d46fe50"), bytes.fromhex("83c408ff76fc8d46fe50")),
     Patch("bodies_round", 0x69DE4, bytes.fromhex("83c4048bd03d0f2775c1c9cb"), bytes.fromhex("83c4043d0f2775ceebbbc9cb")),
+    # ... but not a body the party has put something in (Daaki's pick, 2026-12-27: what was left in one was gone when the
+    # party came back). The routine that puts what is held into the open container (5BEC9h; the container's map thing
+    # DS:05E6h) marks it: 40h in the first byte of its map record, which neither game reads or sets, and which a save and
+    # an area keep with the rest of that byte. The clearing above skips a thing so marked ("and al,47h"). The routine is
+    # shorter by one search written with LOOP and the item's number kept in SI; the far calls and the words the overlay
+    # manager fills in stay where they are.
+    Patch("body_used", 0x5BF17,
+          bytes.fromhex("8bc833d23bd17d178bda6bdb0ab880038ec02683bf4200017405423bd17ce98bda6bdb0ab880038ec0268b87"
+                      "44008946fcff76fe5666ff364e496aff526880036840009aec20a00083c4100bc0741b8b46fc6bc015c41e5d"
+                      "1603d88a4606fec026884711c706a017ffff5ec9cb"),
+          bytes.fromhex("999131dbeb07808f946640eb5db880038ec0e30d26837f4201740683c30a42e2f3eb0490b880036a4f56268b"
+                      "774466ff364e496aff52909090909090906880036840009aec20a00083c41009c0741b6bf615c41e5d168a46"
+                      "064026884011830ea017ff6b1ee60520eb9c5ec9cb")),
     # the routine that lists a creature's weapons (the inventory screen, the Look box), straight
     # after drawing one: add sp,10h (DSCLOG does it, then adds that weapon's THAC0)
     Patch("weapon", 0x7276E, bytes.fromhex("83c410"), _interrupt(VEC_WEAPON, 3)),
@@ -1069,6 +1082,22 @@ PATCHES = (
     # reading record 45h, far down the list and nearly always empty; the mod made it read the right one up to 3.0.0, and
     # Aid's end took other spells along (the playtests of 2026-12-27). It ends when its time is up: "jg" to the renewal gone
     Patch("extra_hp_ends", 0x7879D, bytes.fromhex("7f03"), bytes.fromhex("9090")),
+    # ... and Aid's hit points went after 10 rounds whatever its caster's level, while its Bless kept to the spell's time (the
+    # playtests of 2026-12-27, the dice log's "Aid lasts 11 rounds"). The routine giving them (7BCE2h, Aid's alone: Vampiric
+    # Touch has 7BD0Eh) pushed 600: the time its caller, the routine a spell takes effect in, works by ([bp+18h] there)
+    Patch("aid_hp_time", 0x7BCE5, bytes.fromhex("568b76068a460a506668580200006a45ff760cff760856"),
+          bytes.fromhex("ff760a"        # push word [bp+0Ah]: the hit points
+                        "6a00"          # push 0
+                        "8b5e00"        # mov bx,[bp]: the caller's frame
+                        "36ff7718"      # push word ss:[bx+18h]: its time
+                        "6a45"          # push 45h
+                        "ff760cff7608"  # (as it was)
+                        "ff7606")),     # push word [bp+6]
+    Patch("aid_hp_time_end", 0x7BD01, bytes.fromhex("83c40e56900ee8c304595e5d"),
+          bytes.fromhex("8be5"          # mov sp,bp
+                        "ff7606"        # push word [bp+6]
+                        "0ee8c304"      # push cs / call 7C1CDh
+                        "59905d")),     # pop cx / nop / pop bp
     # ... a thri-kreen's paralysing bite from 5th level (the power BDh) on a hit with its bite (the hit's
     # retaliations, 7A6BAh): the attacker's race was read ([bp-4]) only when it isn't a monster (its
     # creature's word +16h 0), and the test of it (7A7A5h) then read a stale word for every monster, so a
@@ -1422,11 +1451,21 @@ PATCHES = (
     # own pointer (438h:0) is reached from there, 2F0h on. The redraw it calls passes over an empty pointer itself.
     Patch("spell_page_colours", 0x8B24F, bytes.fromhex("38048ec06626c706000000000000c706bc33ffff66833ea4110074156a04"),
           bytes.fromhex("18048ec06633c06626a3f00248a3bc3326833e0200011bc0d1e083c00650")),
+    # CHOOSE A SPELL writes its words ("CHOOSE A SPELL," and who chooses) as it opens. LEVEL, and CANCEL in its question about spells
+    # not chosen, draw the window anew without them. Both now end in the opening's own last part, called as a
+    # routine (its frame made where a closed page's drawing was, drawn again at the end anyway).
+    Patch("spell_words_frame", 0x85BC2, bytes.fromhex("8ec06626ff360000"), bytes.fromhex("eb0e558bece9eafc")),
+    Patch("spell_words_stay", 0x85C2A, bytes.fromhex("66ff36a4119a"), bytes.fromhex("0ee896ffeb07")),
     # A member's END MOVE menu goes right of the figure, or its 146 pixels left of it where the right has no room. Left of a wide
-    # figure a little left of the middle (130 to 145 pixels from the edge) it began past the screen's left edge, cut off there.
-    # The same routine in as many bytes (left edge = x + the figure's width, or x - the menu's), now never below 0.
-    Patch("menu_left", 0x62746, bytes.fromhex("558bec8b56068b5e088b4e0a8bc203c303c13d40017e042bd1eb0203d38bc25dcb"),
-          bytes.fromhex("558bec8b56068b460803c28b4e0a8bd803d981fb40017e07922bc17d0233c05dcb")),
+    # figure a little left of the middle (130 to 145 pixels from the edge) it began past the screen's left edge, cut off there; and
+    # with the view far from the member (Tab, then Q) past an edge altogether, where the game opens no window but waits for its
+    # answer all the same (Escape gave one). The same routine and the one after it, for the menu's top (62767h: beside the figure's
+    # middle, kept on the screen), in fewer bytes with one end for both: never below 0, never past the right or the bottom.
+    Patch("menu_left", 0x62746, bytes.fromhex(
+        "558bec8b56068b5e088b4e0a8bc203c303c13d40017e042bd1eb0203d38bc25dcb558bec568b5e068b76088b4e0a8bc1992bc2d1f88b"
+        "d32bd08bc652992bc2d1f85a03d07d04"), bytes.fromhex(
+        "558bec8b4e0aba40012bd18b46060346083bc27e058b46062bc1eb1c9090909090558bec8b4608d1e88b4e0abac7002bd1d1e92bc103"
+        "46063bc27e028bc20bc07d0233c05dcb")),
     # A look click that picks a thing up with another on the pointer lays the held one where the new one was (73F90h). For a
     # plain item the click's code gave its top edge (6699h) for both numbers, so the held one went to the square (y, y), often
     # past a wall or off the map: lost. Now its feet's x and y (669Dh, 669Fh), as the Look box's own Take gives them (5F6E0h).
@@ -2253,6 +2292,53 @@ PATCHES = (
     # 70C8Dh): "mov si,ax / push cs / call close / and si,ax / jz out"
     Patch("save_always_closed", 0x691BD, bytes.fromhex("0bc07450837efe007407900ee8bf0d8bf00bf67441"),
           bytes.fromhex("8bf00ee8c80d21c6744c") + b"\x90" * 11),
+    # KEYS THAT CLOSE A BOX (playtest 2026-12-27: these closed with the mouse only, or with 1). In all three any key of 0Dh to 20h
+    # is taken for Enter, Space or Escape (the others there are letters held with Ctrl); a window's routine gets a key as its
+    # kind 6, the key in [bp+12h].
+    # - A talk's window (its routine, 7D9BAh) looked a key up in its own table, 1 to 5, Y, N and the arrows, and dropped any
+    #   other. With one reply to choose from ("Continue", a last "Goodbye.") these keys choose it, as 1 does. The room comes from
+    #   writing the tests of the kind and the search shorter, and from a jump nothing went to (7DA04h).
+    #   The number keys: 1 to 5 choose the lines on show, as before. The rest of a longer list, under MORE, had no key, though the
+    #   log and the Journal number every reply: 6 to 9 choose those by their number now (DS:5502h, the list's first line on show, is
+    #   moved so that the reply is the fifth; DS:5503h is the count), and the number pad's keys do the same as the row's. Y and N
+    #   share one comparing of the question with YES and NO, which makes the room; the segment word at 7DA4Fh stays, jumped over.
+    # - The Look box (its routine, 5F2B7h) took no key at all: these go to its own way out, a right-click's (5F30Ch).
+    #   A key reaches a window through the screen's own routine for keys (DS:A11Bh; the map's is taken off while a window is
+    #   open), so the box puts its routine there as it opens: "imul di,si,3" (DI isn't used again), and the far pointer
+    #   its caller left on the stack for its button goes to A11Bh. The map puts its own back as the box closes.
+    # - The defeat window (7E459h) waited for a click (110h:83Ch). It asks for the next event of any kind instead (110h:965h, as
+    #   the character's screen does) and closes at any but "none" (3), so at any key.
+    Patch("one_reply_keys", 0x7D9C2,
+          bytes.fromhex("c746fe000033ff8b46063d01007503e9a5033d02007503e9c8003d06007403e98c038b46128946f4b90d00bb"
+                        "80112e8b073b46f4740883c302e2f3e970032eff671ae96f01"),
+          bytes.fromhex("31ff897efe8b4606487503e9a903487503e9ce002c0475268b4612b90d00bb7e1143432e3b07e0f974172c0d"
+                        "3c1376052c2498eb5c803e0355010f846700e96d032eff671a")),
+    Patch("reply_numbers", 0x7DA3F,
+          bytes.fromhex("7423e92c031e68611f1e6804559a0d38000083c4080bc0740fe91503ff46feff46feff46feff46fe"),
+          bytes.fromhex("7403e92c038a4612402401eb1898eb0200002c313c05720d3a06035573202c04a20255b0048946fe")),
+    Patch("reply_number_keys", 0x7DDCA,
+          bytes.fromhex("370e340e310e2e0e2b0e140e140e"),
+          bytes.fromhex("1c0e1c0e1c0e1c0e1c0efd0dfd0d")),
+    Patch("look_box_keys", 0x5F2BF,
+          bytes.fromhex("837e06017503e92605837e06057403e9a1028b46083d603b7403e909058b460a8946f2b90600bb790b2e8b07"
+                      "3b46f2740883c302e2f3e9ed042eff670c"),
+          bytes.fromhex("8b4606480f8427052c047411480f85a2028a46122c0d3c137633e90905817e08603b75f68b460abb770bb906"
+                      "0043432e3b07e0f975e42eff670c909090")),
+    Patch("look_box_hears", 0x5F1CA, bytes.fromhex("83c40c66ff36a4119a1806180183c4048bde6bdb03b860038ec02680bf360c01"),
+          bytes.fromhex("6bfe0366ff36a4119a1806180183c40c668f061ba1b860038ec02680bd360c01")),
+    Patch("defeat_keys", 0x7E4FC,
+          bytes.fromhex("168d46e450b8d8038ec06626ff3600009a3c08100183c4080bc0b8d8038ec06626833e0000007405"),
+          bytes.fromhex("168d46e450b8d8038ec06626ff3600009a6509100183c4080bc0b8d803807ee403740a9090909090")),
+    # - A name being typed (the inventory's, after a click on it) took Escape and did nothing with it. Escape ends the typing now
+    #   and goes on to the window as if nothing had been typed: the inventory, or the SAVE window, closes, and the name stays as
+    #   it was (it is written at Enter alone). The field's routine (320E3h; Enter's part 321DDh, written shorter to make room;
+    #   its table of keys at 3233Dh) answers 2 for it, and the reader of keys that called it (2B13Ah) then goes on at 2B181h.
+    #   Not at the creation screen's name (the field at y 7Dh), whose Escape leaves without the character: there it does nothing.
+    Patch("field_escape", 0x321DD, bytes.fromhex("c45e0626f78796000800742026837f18007419ff760853900ee8460483c404c45e06268b4718a32ba1e92e01c45e0626f78796000400752ee91f01"),
+          bytes.fromhex("c45e06268a879600a8087427268b4f18e321890e2ba1eb0ac45e0626807f207d741506530ee83a0483c40489f883e002e92901a804752fe9200190")),
+    Patch("field_escape_key", 0x32385, bytes.fromhex("b00e"), bytes.fromhex("650e")),
+    Patch("field_escape_on", 0x2B14A, bytes.fromhex("3dffff7503e93bff833e2ba1007503e954ffc45e0aa12ba126894702"),
+          bytes.fromhex("407503e93dff3c03742da12ba109c07503e952ffc45e0a2689470290")),
     # A talk's answer: its row was kept only while it flashed, about 7 ms on Dark Sun Recompiled, and the Loader's Journal
     # missed one now and then (playtest 2026-12-27: 4 of 27). The game wrote its number into a local nobody reads; it is
     # added up in a byte no one uses now (game.REPLY_SUM), which stays: "mov al,[row] / add al,[first] / inc ax /

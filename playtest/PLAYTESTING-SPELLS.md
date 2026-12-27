@@ -82,7 +82,8 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   worked with Move left) or the next. Moving a combatant in memory (DS:669Dh + 32n) moves neither
   its figure nor what a click finds.
 - **Crossed-out icons**: a caster hit just before its turn ("YOU WERE HIT" in the bar) has every
-  icon crossed for that turn; plain again the next round. Clicks on them do nothing, and RETURN TO
+  icon crossed for that turn, the psionic powers too; plain again the next round. Pointing at a crossed icon still
+  shows its name. Clicks on them do nothing, and RETURN TO
   GAME then a map click walks the caster instead. A caster hit before its turn can also fail to
   cast with its icons plain: try again the next round. Archers doing it turn after turn:
   [paralyze them](PLAYTESTING-FIGHTS.md#foes-in-a-test-fight).

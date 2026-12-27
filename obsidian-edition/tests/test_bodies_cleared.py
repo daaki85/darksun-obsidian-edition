@@ -125,6 +125,11 @@ class BodiesClearedTests(unittest.TestCase):
                   80: (0, -body - 1565)}
         self.assertEqual(run(routine(True), things), [5, 30, 319, 9, 20, 60, 70, 72])
 
+    def test_a_body_the_party_used_stays(self):
+        """body_used's mark, 40h, on a body the party put something in: kept whatever its kind (Daaki, 2026-12-27)."""
+        self.assertEqual(run(routine(True), {5: (0x40, -1101), 6: (0, -1101), 9: (0x42, -2666), 60: (0x65, -champions.RUBBLE),
+                                             61: (0x25, -champions.RUBBLE)}), [6, 61])
+
 
 if __name__ == "__main__":
     unittest.main()

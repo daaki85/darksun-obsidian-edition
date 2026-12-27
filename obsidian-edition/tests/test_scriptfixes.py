@@ -71,6 +71,13 @@ class RepairTests(unittest.TestCase):
                 # and back to the bytes after WAS
                 self.assertEqual(detour[len(r.now):], bytes((sf.JUMP,)) + (r.at + len(r.was)).to_bytes(2, "big"))
 
+    def test_the_slavers_wait_for_a_party_further_behind(self):
+        for script, at, squares, more in ((46, 0x1A8, 10, 25), (94, 0x76D, 8, 18)):
+            repair, = (r for r in sf.SLAVERS_LEAD if r.script == script)
+            self.assertIn(repair, sf.REPAIRS)
+            self.assertEqual((repair.at, len(repair.now)), (at, len(repair.was)))
+            self.assertEqual((repair.was[:-1], repair.was[-1], repair.now[-1]), (repair.now[:-1], squares, more))
+
     def test_slime_book_thief(self):
         """Dagolar's slime book: magical training reads it as before; without it, a read languages roll by the
         character acting, whose success prints the thief's line and goes on at the passage (1A7h), its failure
@@ -154,11 +161,6 @@ class RepairTests(unittest.TestCase):
             self.assertEqual(int.from_bytes(r.now[13:15], "big"), len(r.now) - 1)  # to its ENDIF
         serf = next(r for r in sf.REPAIRS if r.script == 60)
         self.assertEqual((serf.was[-1], serf.now[-1], serf.now[:-1]), (14, 127, serf.was[:-1]))
-
-    def test_silent_thri_kreen_ally_goes_to_the_scripts_end(self):
-        """His thanks given, his idle handler skips the talk box's wait for a click (GPL 202 at 1BCh)."""
-        ally = next(r for r in sf.REPAIRS if (r.script, r.at) == (202, 0x8D))
-        self.assertEqual((ally.was.hex(), ally.now.hex()), ("3e0164", "3e01c6"))
 
     def test_ambush_orders_its_own_guards(self):
         # each guard made alone, then the orders to the one made (local big number 40); no kind of

@@ -1523,6 +1523,63 @@ rec_frame:
         jmp dx
 %endmacro
 
+; RING_MIDDLE: thing BX's ring round the picture of a thing lying there (a body, a bag, a drain: RING_TAB's bit 4), which
+; hangs down and right from its point: AX, DX the middle, map pixels: left + half the width, top - lift + height - 4. The
+; map things (DS the game's), a thing's size, and in it the lift (signed), the width and the height, bytes; its left and
+; top are the words +3 and +5 in both games. BX lost.
+%macro SHARED_ring_middle 5
+        imul bx, bx, %2
+        add bx, %1
+        mov al, [bx + %3]
+        cbw
+        movzx dx, byte [bx + %5]
+        sub dx, ax
+        add dx, [bx + 5]
+        sub dx, 4
+        movzx ax, byte [bx + %4]
+        shr ax, 1
+        add ax, [bx + 3]
+%endmacro
+
+; OVER_COUNT: (the damage routine's death test, DI a party member 0-3) damage DX past the hit points AX - 10 added to OVER,
+; BX twice DI: how far below 0 the blow went, for the Loader's death rules (the game keeps 0). Flags lost.
+%macro SHARED_over_count 0
+        push dx
+        sub dx, ax
+        add dx, 10
+        jle %%none
+        add [cs:bx + over], dx
+%%none: pop dx
+%endmacro
+
+; NAME_STOP: (TEXT_LEAVE, a text of AX characters at DS:SI, CL its kind, the game's DS in [BP]) a reply of the party's name,
+; "I'm <name>", as the game has just made it itself (in its own buffer, at %1; what is shown is a copy of that): a full stop
+; put after it, in the copy. AX the length.
+%macro SHARED_name_stop 1
+        or cl, cl
+        jnz %%no
+        cmp dword [si], "I'm "
+        jne %%no
+        push es
+        push di
+        push si
+        mov es, [bp]
+        mov di, %1
+        mov cx, ax
+        inc cx                  ; (with the NUL)
+        cld
+        repe cmpsb
+        mov cl, 0               ; (the flags kept)
+        jne %%other
+        mov word [si - 1], '.'
+        inc ax
+%%other:
+        pop si
+        pop di
+        pop es
+%%no:
+%endmacro
+
 %macro SHARED_ring_points 0
 ring_points:                            ; CX points at CS:SI round (R_FX, R_FY): each a quarter's
 .pt:    push cx                         ;   (x << 3 | y, x and y not negative), with its mirror
@@ -1572,6 +1629,22 @@ rp_choose:
         jb .up
         stc
 .ok:    ret
+%endmacro
+
+; RL_OWN: as the creation screen opens for EDIT, the most the six scores may add up to (RL_POOL) is this character's own six
+; added up, and nothing is lent by a class's leasts (RL_EXTRA, RL_LENT): the three stayed those of the character rolled last, so
+; one of 92 could be raised to 97. DS the game's; all kept.
+%macro SHARED_rl_own 0
+rl_own:
+        push edx
+        call rl_total
+        mov [cs:rl_pool], dx
+        xor edx, edx
+        mov [cs:rl_extra], edx
+        mov [cs:rl_extra + 4], dx
+        mov [cs:rl_lent], dl
+        pop edx
+        ret
 %endmacro
 
 ; RL_ROLL's body (%1 the scores' place in the creature, %2 what clears ZF for a roll): SI the score, AL the game's

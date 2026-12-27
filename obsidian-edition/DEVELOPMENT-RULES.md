@@ -27,6 +27,7 @@
 - [Creature size](#creature-size)
   - [Wake of the Ravager's weapons](#wake-of-the-ravagers-weapons)
 - [Held targets](#held-targets)
+- [Bleeding and Raise Dead](#bleeding-and-raise-dead)
 - [The Cloak of Displacement](#the-cloak-of-displacement)
 - [The Cloak of Arachnida](#the-cloak-of-arachnida)
 - [Attacks of opportunity](#attacks-of-opportunity)
@@ -152,6 +153,10 @@ warrior, can't cast; the dice log's `no_spells` follows it. A new character's ge
 use is left behind as SL's is (`weaponchoice.class_gear`, from `RavDiceLog._gear_pass` after the
 kit's own step, `ravkitstart.kit_gear`). [Played](../playtest/logs/2026-11-22-ravager-class-restrictions.md):
 the equip test, the thief skills, casting in armour and the backstab in a fight.
+
+The sequel marked clubs, bows and slings as having no material. That caused
+`SPHERE_ALLOWS` to reject them before the material test could match.
+`ravager.RAV_MATERIALS` gives clubs and bows wood and slings leather, as in Shattered Lands.
 
 ## Multiclass hit points
 
@@ -607,13 +612,13 @@ thri-kreen's antennae greyed were tried and left out). Verified in play (no log 
 
 In Wake of the Ravager (`RULE_AGING` in `RULES_PORTED`) the Loader's `RavDiceLog._aging_pass` does it
 all, four times a second on a steady look (the same party, the clock on by no more than
-`NATURAL_JUMP`): `give_ages`, each member's birthdays the clock passes from the last look
+`NATURAL_JUMP`, or by the caravan's days, `_steady_clock`): `give_ages`, each member's birthdays the clock passes from the last look
 (`aging.birthdays`, [Natural aging](#natural-aging)), and Haste's aging for each Hasted effect (42) not there at the last look (`hasted`).
 The age is kept alone in the sheet's +41h (`SHEET_AGE` there, `AGE_PLAIN`: no roll and no weapon specs
 beside it), a byte no instruction of the sequel's touches; the only other such bytes, +3Dh and +3Fh,
 hold CHARTRAN's kit and second sphere. The sequel's flags have no place for SL's count of the years,
 so only the birthdays the clock passes while the Loader watches count (as in SL now): one crossed with the
-Loader not running, or inside one jump of the clock of more than `NATURAL_JUMP` (49 hours: the caravan's two days and one more), is lost.
+Loader not running, or inside one jump of the clock of more than `NATURAL_JUMP` (49 hours) that isn't the caravan's ten days, is lost.
 None is counted twice: the age is saved with the sheet (seen: saved and loaded again, the four ages
 came back the same, and the dice log gave none again), and a load's first look only records. Dead is the sequel's status 7 (`RAV_DEAD_STATUS`, bound to `kalzith.DEAD_STATUS`
 by `apply_layout`). DSCLOG2's `PROBE_CHAR` writes `AGE: 23` between SP and STR (`AGE_Y` 2Bh, SL's `AGE_INV_Y`: the sequel draws
@@ -917,6 +922,33 @@ target's state at the roll at +188 (8000h, plus 1 Paralyzed or 2 Out Cold), read
 line is written still reads right (an older DSCLOG's entries fall back to `GameData.helpless`).
 The attack's line says HIT, with `Paralyzed: hit
 automatically, for normal damage (AD&D's held target)` under it, and the damage line has no x2.
+
+## Bleeding and Raise Dead
+
+`deathrules.py`, the switch `death_rules`, both games, party members only. All of it is the Loader's: with no Loader attached
+the games' own rules hold. From the Dungeon Master's Guide's "Hovering on Death's Door" (pp. 74-75) and the Player's
+Handbook's Raise Dead (p. 224) and table 3 (p. 15).
+
+**Bleeding.** Both games set a fallen creature's hit points to 0 (SL 5859Ah, Wake 5CBE4h), so how far below 0 a member is
+lives in the Loader (`Bleeding.below`), and only while the fight lasts. The helpers' `OVER_COUNT` adds what each blow took past the last hit point
+to a word for each party member (`OVER`, header +1914 in DSCLOG, +2166 in DSCLOG2), and the Loader reads what it has grown by, so a 6 on
+somebody with 2 left starts them at -4. `Bleeding.tick`, on every pass in a fight, sees who is
+newly Out Cold; `Bleeding.round`, called with the round's initiative lines, takes a point from each, or binds the wounds when a
+companion had a turn beside them since the last round and neither attacked nor cast (`acted`). At -10 the status becomes the
+game's own Dead, so the raising, the defeat and the sharing of XP are the games' own. A cure or the fight's end wakes the
+fallen as ever, and `tick` forgets them. A game loaded with somebody Out Cold in a fight starts them from 0. Hit points that
+Psionic Blast took are imagined: a member it alone put down doesn't bleed.
+
+**Raise Dead.** A raising is known by its signs: a member Dead at the last pass, now able to act, with a point of CON less, the
+same name and the same race (Reincarnation changes the race). So the scripts' raisings are covered as well. In Shattered Lands
+the d100 is the Loader's; Wake rolls its own at 667C1h, whose chance, (CON - 9) x 5 + 70, is higher than the book's from CON 14
+to 17, so a roll the book fails is made a failure here. The d100 and the raising can come through a few passes apart, and wait
+for each other (`ROLL_PASSES`). A failure is status 8, Gone, in both games. The lost CON's hit points come off the sheet's most
+at once (`_lose_hp`); the games' next level works the total out from CON again. Shattered Lands' raised one gets
+four effects of its own (`WEAK`: Can't Attack, No spell use, Stuck, Mind Bar) with no timer, for Wake's 41h to 44h; a rest or
+Free Action takes them off. They are the game's records, so a save keeps them.
+
+Verified in play in both games, 2026-12-27 ([log](../playtest/logs/2026-12-27-death-rules.md)).
 
 ## The Cloak of Displacement
 
@@ -1291,7 +1323,7 @@ save): the spell kind's entry the spell save (`set_rules`, `game.kind_to_save`).
 ## Fire, cold and electricity: DEX instead of a doubled d20
 
 ([In the features
-page](FEATURES.md#fire-cold-and-electricity-dex-instead-of-a-doubled-d20).)
+page](FEATURES.md#fire-cold-and-electricity).)
 
 Part of Saving throws against spells (`spell_save`, always on: [above](#the-switches-always-on); `RULE_SPELL_SAVE` is `RULE_NO_DOUBLE`).
 
@@ -1429,7 +1461,7 @@ Tests: `tests/test_enemyspells.py`. [Played in both games](../playtest/logs/2026
   INT and number, not past its NOPs: counted from there first, the wait came out two bytes early in the rest's end.
 - **The log**: `KIND_REST` with `RS_TIME`: a trip or a wait, its seconds, the two areas, the wait asked for. A rest's own
   hours are read off the clock once its members' lines are told (`DiceLog._rest_pass`).
-- **Not done**: the drugged wine at the elven caravan (GPL 29) passes no hours, and two days with Tyr's caravan are no
+- **Not done**: the drugged wine at the elven caravan (GPL 29) passes no hours, and ten days with Tyr's caravan are no
   rest.
 
 ## Resting as in AD&D

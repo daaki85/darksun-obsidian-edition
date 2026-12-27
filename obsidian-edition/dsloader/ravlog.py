@@ -27,9 +27,9 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
-    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
-    gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, wallshade, weaponchoice
+from . import aging, travel, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ravview, ring, rings, \
+    gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, unreached, usable, wallshade, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
 
@@ -361,6 +361,7 @@ RAV_TARGETING = {
     # the map up (SL's DS:0BC9h word; hover's ON_MAP here): the combat log's panel is drawn only while it is
     # 1 (DiceLog._map_up), and SL's address read 0A2Eh in the sequel, so L never showed the panel
     quicksave: {"SCREEN_IS": 0x0DAB},
+    unreached: {"BLESS": 115, "AID": 127},  # (its own numbers for the two)
 }
 # The ring's colours: the sequel cycles 1-31 (water, flame, a turn's marker) and its street's floor has
 # greys up to 255 (WALL SHADOWS' WS_FIRST, WS_LAST)
@@ -1634,7 +1635,8 @@ RAV_NAME_MOST = 28
 QUICK_LAYOUT = quicksave.Layout(keys=1904, seq=1908, req=1912, save_off=1914, tail_seg=1834, main_ticks=260,
                                 greq=1916, greq_saves=1918, limits=0x14D7, screen_is=0x0DAB,
                                 save_path=0x44F2, camp=None, region_name=region_short, name_most=RAV_NAME_MOST,
-                                name_dots=0, hide_log=False)
+                                name_dots=0, page_letters=(0x2088, 0x20B9), row_chosen=(0x3C4C - 0x47E0, 0),
+                                hide_log=False)
 QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = QUICK_LAYOUT.greq_saves, 1920  # (DSCLOG2's counts of the GREQ chunks written and read)
 
 
@@ -1770,6 +1772,7 @@ class RavDiceLog(dicelog.DiceLog):
         keys, auto = self.quicksave.keys, self.quicksave.auto
         self.quicksave = quicksave.QuickSave(QUICK_LAYOUT, wotr=True)  # (the sequel's: DSCLOG2's QUICK SAVES)
         self.quicksave.keys, self.quicksave.auto = keys, auto
+        self._view = ravview.View()  # (the view back on the party after a load: _view_pass)
 
     def attach(self) -> str:
         found = game.find_data_segment(self.guest.guest)
@@ -2132,7 +2135,8 @@ class RavDiceLog(dicelog.DiceLog):
             return []
         foes = self._foes = rings.enemies(self.game)
         out = self._targeting.update(self.game, self.tsr_hdr, True, foes,
-                                     lambda turn, chosen: hitchance.line(self._swings(turn, chosen)))
+                                     lambda turn, chosen: hitchance.line(self._swings(turn, chosen)),
+                                     lambda turn, chosen: any(s.missile for s in self._swings(turn, chosen)))
         on = self.ring_mode != rings.OFF
         changes, = struct.unpack("<H", self.guest.read(self.tsr_hdr + DSCLOG2_DAC_CHANGES, 2))
         if on and changes and changes != self._red_at and not self._gold:  # (RED gold while Alt marks: _marks)
@@ -2359,6 +2363,14 @@ class RavDiceLog(dicelog.DiceLog):
         self.guest.allow(self.quicksave.ranges(self.game, self.tsr_hdr))
         return True
 
+    def _view_pass(self, loading: bool) -> None:
+        """The view back on the party after a load that left it elsewhere (ravview.py)."""
+        if self.tsr_hdr is None or self.game is None or self._target_ranges() is None \
+                or self.game._word(QUICK_LAYOUT.screen_is) != quicksave.ON_MAP:
+            return
+        with self._writable([(self.game.ds * 16 + ravview.LIMITS, 8)]):
+            self._view.update(self.game, self.tsr_hdr, loading)
+
     def _quick_pass(self, loading: bool, now: float) -> List[str]:
         """Shattered Lands' (quicksave.py: F5, F9, the autosaves; "Quick save" over the leader), on DSCLOG2's
         QUICK SAVES."""
@@ -2468,6 +2480,12 @@ class RavDiceLog(dicelog.DiceLog):
             return False
         table = game.far_pointer(self.guest, self.game.ds, game.CREATURES_PTR)
         return (seg & 0xFFFF) * 16 + (off & 0xFFFF) == table + index * game.CREATURE_SIZE
+
+    def _deaths_pass(self, loading: bool) -> List[str]:
+        """SL's, the hit points, status and most hit points it writes made writable."""
+        if self.game is not None and not loading:
+            self.guest.allow(deathrules.ranges(self.game))
+        return super()._deaths_pass(loading)
 
     def _blast_pass(self, now: float) -> List[str]:
         """Psionic Blast's imagined wounds given back as a fight ends (SL's psiblast.BlastWatch): DSCLOG2's
@@ -3301,9 +3319,16 @@ class RavDiceLog(dicelog.DiceLog):
         """None here: the sequel's Haste aging is _aging_pass's (RULE_AGING, a steady look only)."""
         return []
 
+    @staticmethod
+    def _steady_clock(gone: int) -> bool:
+        """Whether the clock may be GONE seconds on from the last look with no game loaded: NATURAL_JUMP, or the caravan's
+        days and an hour, for what goes by round the trip itself (to the second, a birthday on the way was lost, #1561)."""
+        caravan = travel.CARAVAN * 3600
+        return 0 <= gone <= dicelog.NATURAL_JUMP or caravan <= gone <= caravan + 3600
+
     def _aging_pass(self) -> List[str]:
         """Ages (RULE_AGING, aging.py), on a steady look only (the same party as the last, the clock
-        on by no more than NATURAL_JUMP: not a game being loaded): a starting age for each member
+        on by what _steady_clock takes: not a game being loaded): a starting age for each member
         without one (give_ages), a year for each member's birthday the clock passes from the last look
         (aging.birthdays: those it passes while the Loader watches; the sequel has no place for
         Shattered Lands' count of the clock's years, natural_years_due's flags), and Haste's aging (hasted: a
@@ -3317,7 +3342,7 @@ class RavDiceLog(dicelog.DiceLog):
                   if e.id == game.HASTED_EFFECT}
         before, self._hastes = self._hastes, hastes
         if clock is None or last is None or last[0] != party or last[1] is None \
-                or not 0 <= clock - last[1] <= dicelog.NATURAL_JUMP:
+                or not self._steady_clock(clock - last[1]):
             self._hastes = None  # (what a loaded game has already is not news)
             # (where this watch begins: years before it may be the old 365-day year's, given by an
             # earlier Loader; those after it are watched, the 375-day year's: aging.natural_years).
@@ -3487,12 +3512,14 @@ RavDiceLog.PASS = (
     _own("panel", lambda log, now, loading: log._panel_pass(now), dicelog.EFFECTS),  # (the combat log's panel)
     _own("night", lambda log, now, loading: log._night_pass(now), says=False),  # (the map by the hour: nighttint)
     _take("effect_changes"),  # (effects starting, ending, put in again)
+    _take("unreached"),  # (a spell that did nothing to anyone: unreached.py)
     _own("aging", lambda log, now, loading: log._aging_pass()
          if log.game is not None and log.game.rules & game.RULE_AGING else None, dicelog.EFFECTS),
     _own("own_party", lambda log, now, loading: log._party_pass(), dicelog.EFFECTS),  # (its weapon specs and features)
     _own("memory", lambda log, now, loading: log._memory_pass(), dicelog.EFFECTS, quiet=True),  # (heapcheck)
     _take("loading"),
     _take("torch_fuel"),
+    _take("deaths"),  # (falling, bleeding and Raise Dead by the book: deathrules.py)
     _take("rest_time"),
     _take("moonlight"),  # (the sword's plus and dice by the hour)
     _own("item_watches", lambda log, now, loading: log._item_watches_pass(), dicelog.LOADED),  # (defilers' scrolls)
@@ -3504,6 +3531,7 @@ RavDiceLog.PASS = (
     _take("itemwatch"),  # (an item gone from the party with nothing ordinary to show for it: the item report)
     _take("area_test"),  # (the area editor's "Test from here")
     _take("trip"),  # (travel by the world map: travel.py)
+    _own("view", lambda log, now, loading: log._view_pass(loading), dicelog.AFTER_CHECK, says=False),  # (ravview.py)
     _take("quick_saves"),  # (F5, F9, the autosaves: DSCLOG2's QUICK SAVES)
     _take("quest_look"),  # (the Journal tab's quests: the sequel's flags and numbers, ravquests' table)
     _take("flush"),  # (dice no spell claimed in PENDING_SECONDS, as Shattered Lands')

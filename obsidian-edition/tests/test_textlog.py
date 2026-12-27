@@ -66,6 +66,20 @@ class DialogueTests(unittest.TestCase):
             out += d.add(rec, 1.0)
         self.assertEqual([(e.portrait, e.text) for e in out], [(119, "Do not worry, Gerakis. Stand back.")])
 
+    def test_a_face_named_before_the_words_end_is_theirs(self):
+        """Some scripts name the speaker between the words and their END (Wake's GPL 173, "But, Romila...."): the
+        window shows them under that face, and so does the Journal. The emblem (0) starts a new talk."""
+        d = Dialogue()
+        out = []
+        for face, text in ((151, ""), (0, "It is a blow."), (0, "END"), (0, "But, Romila...."), (110, ""),
+                           (0, " How can we hope to fight him?"), (0, "END"), (0, "We will."), (151, ""), (0, "END"),
+                           (0, "Halt!"), (None, ""), (0, "You see a door."), (0, "END")):
+            rec = (TextRecord(KIND_TEXT, 0, 115, text) if text else TextRecord(KIND_PORTRAIT, 0, face or 0, ""))
+            out += d.add(rec, 1.0)
+        self.assertEqual([(e.portrait, e.text) for e in out], [
+            (151, "It is a blow."), (110, "But, Romila.... How can we hope to fight him?"), (151, "We will."),
+            (151, "Halt!"), (0, "You see a door.")])
+
     def test_replies_and_idle(self):
         d = Dialogue()
         d.add(TextRecord(KIND_PORTRAIT, 0, 7, ""), 1.0)

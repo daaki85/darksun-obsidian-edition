@@ -523,6 +523,11 @@ RESTORATIONS = (
     _answers(147, 0x4B5, (2, 1), "Freed Trustee: other prisoners", 7),
     _answers(147, 0x883, (8, 1), "Freed Trustee: the Alliance and Draj", 9, 10),
     _answers(1, 0xD5, (1, 1), "A'poss: introduce the speaker", 0),
+    # "How can I free you?" and "What do I have to do to free you?" stood in one menu, with one answer. The second,
+    # which leads on to the scroll, follows once he has told what the crystal is, or at once with it in hand.
+    Repair(1, 0xE4, _flag(4), _flag(4, 0), "A'poss: one way to ask how"),
+    _answers(1, 0xFF, (6, 1), "A'poss: the crystal in hand", 4),
+    _answers(1, 0x32D, (9, 0), "A'poss: where the crystal went", 4),
     _answers(1, 0x53C, (3, 0), "A'poss: heard his account of betrayal", remember=287),
     _answers(1, 0x120D, (24, 0), "A'poss: the princess's wishes", 25),
     _answers(64, 0x8F1, (8, 0), "Zeefram: the three people in the temple", 15, 16, 17),
@@ -638,7 +643,15 @@ def _spent_domes():
     yield Repair(164, 1271, was, now, "Gem Fields: a spent dome is an ordinary one", places)
 
 
-REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
+# The elven slavers lead the party to their pen, and from it to their leader, and call "Escaping slaves! Get them!" once it
+# is 10 squares behind (8). They walk at the computer's speed: 4.5 to 8 seconds of standing still in the untouched game, and
+# under 4 now (12 of 12 captives lost in the playtests of 2026-12-27). 25 squares, a distance the game uses too, give them back.
+# (18 on the second walk, 23 squares long from end to end: at 25 the leader's scene began with the party still in the pen.)
+SLAVERS_LEAD = tuple(Repair(script, at, bytes.fromhex(was), bytes.fromhex(was[:-2]) + bytes([squares]), f"slavers_lead_{script}")
+                     for script, at, was, squares in ((46, 0x1A8, "1c029c005e89268f0a", 25), (94, 0x76D, "1c029c005e892c8f08", 18)))
+
+
+REPAIRS = SLIPS + SLAVERS_LEAD + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
     # GPL 5 sets global 29 on admission, before he agrees to fight (6).
     # Don't offer the question that sends him looking for an Alliance contact.
     Repair(5, 0xBF0, _flag(20), gpl.encode_op((0x16, [
@@ -844,12 +857,6 @@ REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) +
     # off and he answers with his plea for water, the game's own line (6D8h)
     Repair(5, 0x701, bytes.fromhex("13065e"), bytes.fromhex(PRISONER_NAME_NOW),
            "the arena's tied-up prisoner: telling him your name doesn't go round in circles"),
-    # The thri-kreen ally after the fungus grove (object -38): his idle handler, once he had given his thanks
-    # (flag 708), said nothing and still went on to the talk box's wait for a click (1BCh), so while he had no
-    # order it took every click of the party's. Now that way goes to the script's own end (1C6h). The same slip
-    # as Ptar's rock contest in Wake of the Ravager (ravscripts.py, ptar_waits)
-    Repair(202, 0x8D, bytes.fromhex("3e0164"), bytes.fromhex("3e01c6"),
-           "the thri-kreen ally: with nothing more to say he doesn't take the party's clicks"),
     *_zombie_door(),
     _seed_kept(),
 )
@@ -918,6 +925,16 @@ TEXT_FIXES = (
     (141, 0x12E7, " Now get moving!", "Now get moving!"),
     (181, 0xC79, "Nevermind, then", "Never mind, then"),
     (186, 0x1655, "to your victory.", "to your victory. "),
+    # (what the playthroughs of 2026-12-27 still met)
+    (8, 0x484, "for awhile", "for a while"),
+    (25, 0x119F, "was gift from", "was a gift from"),
+    (27, 0x1504, "who knows were they", "who knows where they"),
+    (44, 0x170, "What do want", "What do you want"),
+    (150, 0x1B8, "prophesized", "prophesied"),
+    (156, 0xC59, "loathe to", "loath to"),
+    (172, 0xC83, "Do enjoy", "Do you enjoy"),
+    (141, 0x17D5, "  I'm not interested", "  I'm not interested."),
+    (172, 0xD92, "a matter fact", "a matter of fact"),
 )
 
 

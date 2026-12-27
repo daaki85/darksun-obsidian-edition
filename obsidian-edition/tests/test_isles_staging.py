@@ -221,6 +221,20 @@ class Staging(unittest.TestCase):
                 self.assertEqual((record[20], record[15], struct.unpack_from("<H", record, 2)[0]), (2, power, power))
                 self.assertEqual(struct.unpack_from("<H", record, 6)[0], value)
 
+    def test_the_twelve_captives_are_weaker_than_adults(self):
+        pens = json.loads((LIVE / "tsalaxa-outpost.json").read_bytes())
+        young = [a["at"][2] for a in pens["actors"] if a.get("group") == "Young"]
+        self.assertEqual(len(young), 12)
+        for n, ref in enumerate(young, 20201):
+            rows, _ = dataitems.records(isles.creature(self.stock, self.stock.objects, ref, n))
+            sheet = areasheet.read(rows, False)
+            self.assertEqual([sheet[k] for k in ("name", "level 1", "base CON", "hp", "max hp", "thac0",
+                                                 "dice 1", "sides 1", "bonus 1", "award")],
+                             ["Ssurran Young", 2, 12, 9, 9, 19, 1, 4, 0, 65])
+            self.assertEqual(tuple(sheet[k] for k in sheet if k.startswith("save ")), (14, 16, 15, 17, 17))
+            self.assertLess(sheet["hp"], islesrules.SSURRAN.hp)
+            self.assertGreater(sheet["thac0"], islesrules.SSURRAN.thac0)
+
     def test_the_foes_carry_their_gear(self):
         # Terrors of the Desert's silt runner (PDF p. 82): two claws and a bite, or one blow by weapon; the
         # spearmen's javelin is ours (1d6, thrown as the chatkcha). Talking guards a fight or ambush names may

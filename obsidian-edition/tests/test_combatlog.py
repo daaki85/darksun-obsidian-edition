@@ -663,6 +663,37 @@ class OnlyOnTheMapTests(unittest.TestCase):
         log._update_panel(0.0)
         self.assertFalse(asked[-1])
 
+    def test_a_window_in_a_fight_leaves_the_panel_on_in_recompiled(self):
+        """Dark Sun Recompiled hides it under a window by itself; taken off, it was gone for all of the foes' turns."""
+        import struct
+        from test_now import dag
+        from test_dicelog import DS
+        from dsloader import guestmem, quicksave
+        log = dag()
+        log.combat_log, log._panel.open, log._font_tried = True, True, True
+        g = log.game
+        fight = [True]
+        g.in_combat, g.region, g.number, g.game_time = (lambda: fight[0]), (lambda: 0x29), (lambda n: None), (lambda: 0)
+        g.combatants, log.round_status = dict, lambda: ""
+        asked = []
+        log._panel.update = lambda gd, hdr, on, *rest, **kw: asked.append(bool(on))
+
+        def shown(screen):
+            struct.pack_into("<H", log.guest.mem, DS * 16 + quicksave.SCREEN_IS, screen)
+            log._update_panel(0.0)
+            return asked[-1]
+        self.assertFalse(shown(quicksave.WINDOW_UP))  # (DOSBox: the helper would draw it over the window)
+        mark = guestmem.RECOMPILED_MARK
+        log.guest.mem[guestmem.RECOMPILED_ADDR:guestmem.RECOMPILED_ADDR + len(mark)] = mark
+        self.assertTrue(shown(quicksave.WINDOW_UP))
+        self.assertFalse(shown(quicksave.MAP_LOADS))
+        self.assertTrue(shown(quicksave.ON_MAP))
+        log.quicksave.load_up = True
+        self.assertFalse(shown(quicksave.WINDOW_UP))
+        log.quicksave.load_up = False
+        fight[0] = False
+        self.assertFalse(shown(quicksave.WINDOW_UP))
+
 
 class ArenaHeaderTests(unittest.TestCase):
     def test_arena_count_only_once_known(self):

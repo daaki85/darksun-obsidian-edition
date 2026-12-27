@@ -297,6 +297,44 @@ class AmongTheLabels(unittest.TestCase):
         self.assertEqual(texts(self.log), [(FOE, "12+ (45%)")])
 
 
+class StandsStill(unittest.TestCase):
+    """The look pointer up and still: "Paused (right-click)" over the leader (hover.Paused)."""
+    def setUp(self):
+        self.log = scene()
+        self.log.game.in_combat = lambda: False
+        self.paused = hover.Paused()
+
+    def at(self, now):
+        return self.paused.update(self.log.game, HDR, 0, now, self.log._labels)
+
+    def test_after_five_seconds_with_the_look_pointer_still(self):
+        point(self.log, 170, 120, mode=hover.LOOK)
+        self.assertFalse(self.at(100.0))
+        self.assertFalse(self.at(104.9))
+        self.assertTrue(self.at(105.0))
+        self.assertEqual([thing for thing, _ in slots(self.log)], [0])
+
+    def test_moved_or_changed_it_goes(self):
+        point(self.log, 170, 120, mode=hover.LOOK)
+        self.at(100.0)
+        self.assertTrue(self.at(106.0))
+        point(self.log, 171, 120, mode=hover.LOOK)
+        self.assertFalse(self.at(106.1))
+        self.assertEqual(slots(self.log), [])
+        self.assertTrue(self.at(112.0))
+        point(self.log, 171, 120, mode=hover.WALK)
+        self.assertFalse(self.at(112.1))
+
+    def test_not_with_a_window_up_nor_on_a_members_turn(self):
+        point(self.log, 170, 120, mode=hover.LOOK, on_map=0)
+        self.at(100.0)
+        self.assertFalse(self.at(106.0))
+        point(self.log, 170, 120, mode=hover.LOOK)
+        self.log.game.in_combat = lambda: True
+        self.at(107.0)
+        self.assertFalse(self.at(115.0))
+
+
 class WhenItShows(unittest.TestCase):
     def look(self, log, now, on=True):
         return log._hover.update(log.game, HDR, on, now, log._labels, lambda: log._foes, log._predict)

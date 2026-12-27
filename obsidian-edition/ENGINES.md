@@ -1,8 +1,10 @@
 # Obsidian Edition: DOSBox-X or GOG's DOSBox
 
-What runs the game: the two DOSBoxes, which of them starts, how they differ, and their **Picture**
-and **Music** settings. A third way, with no DOSBox and in 16:9, is [Dark Sun Recompiled](RECOMPILED.md).
-Installing and starting the mod is in the [README](README.md).
+An engine is the program that runs your game. DOSBox-X and GOG's DOSBox both let your computer run DOS games.
+Use this page to check [which one starts](#which-engine-starts) and to adjust the picture and music.
+
+For a wide view without DOSBox, see [Dark Sun Recompiled](RECOMPILED.md).
+If you haven't installed the mod yet, [start here](README.md).
 
 ## Contents
 

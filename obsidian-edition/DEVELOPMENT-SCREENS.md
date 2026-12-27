@@ -38,6 +38,7 @@
 - [Showing what can be used: Alt](#showing-what-can-be-used-alt)
 - [Scrolling the map](#scrolling-the-map)
 - [M, U and I: open a screen, close it again](#m-u-and-i-open-a-screen-close-it-again)
+- [Keys that close a box, and replies by number](#keys-that-close-a-box-and-replies-by-number)
 - [The whole party in view](#the-whole-party-in-view)
 - [The view in fights](#the-view-in-fights)
 - [Looking round in the enemies' turns](#looking-round-in-the-enemies-turns)
@@ -1719,6 +1720,21 @@ second key's interrupt between the two took the key and the read waited for ever
 (`MK_READ`), and both give the same key. `PANEL_TICK` clears `OVERHEAD` when the
 map runs again.
 
+## Keys that close a box, and replies by number
+
+Playtest, 2026-12-27; both games, and all in DSUN.EXE (`gamepatch`, the comments beside the patches have the addresses). A window's routine
+gets a key as its kind 6. The talk's window looked keys up in a table of its own and dropped the rest: with one reply to choose, Escape,
+Space and Enter choose it now, and 6 to 9 (the row's or the number pad's) choose the replies under MORE by the number the log and the Journal give
+them. The Look box took no key: its routine for keys is put at DS:A11Bh as it opens. The defeat window waits for any event, not a click
+alone. Escape ends a name being typed, but for the creation screen's, where Escape would leave without the character.
+
+**Clicks and Enters that do nothing** have a line in the log (`targeting.py`): `QUIET` seconds after Enter, or after the attack pointer became the
+walk arrow, with no step, blow or window since.
+
+**Lines for spells that reached nobody** (Aid, Bless, a cone): `unreached.py`.
+
+**LOAD at the title** opens on the page of the save made last (`quicksave.py`, `_page_at_title`), and the page used last is put back after.
+
 ## The whole party in view
 
 ([In the features page](FEATURES.md#the-whole-party-in-view).)
@@ -1967,7 +1983,7 @@ report's records (32 to 16, taken half as often).
 (FLI, the intro and the rest) with a player of its own (831D4h) in mode 13h,
 chained, and asks after each frame for the Shift keys only (`test ax,3` at
 8335Ch: Shift held about a second skips the intro; no other key does). Its
-narrated opening after START GAME, and any spoken map scene, waits in a loop
+narrated opening after START GAME waits in a loop
 for the speech to end (69BDDh: `call 230:51 / or al,al / jnz`), with a planar
 picture up, and can't be skipped at all. DSCLOG2 puts SL's arrow in both:
 `FLI_KEY` after each frame (a press makes the Shift bits, so the game's own
@@ -1983,6 +1999,13 @@ otherwise. The pointer's start and speed are SL's `MOUSE_SET` (2F110h, after
 the ranges) and `MOUSE_INIT` (39F0Bh, after the reset). The sequel has no ICON
 6001 or PAL 1, so the Loader writes `POINTER.BIN` from the Shattered Lands
 folder (`ravager.write_pointer`).
+
+**A map scene's voices** (`voice_wait`, since 2026-12-27). A script's request 44 plays `SPCHn.VOC` (222EAh)
+and waits in a loop of its own (2240Fh) with the same bytes as the opening's, so `SPEECH_WAIT` is put there
+too, at 22414h: a click ends that voice, and the text box kept back comes at once and stays up. The longest is
+the quarrel at the Verini Temple's meeting (`SPCH56.VOC`, 2 minutes 25 seconds). A key doesn't end it: DSCLOG2
+has no room for the test. Dark Sun Recompiled only (`ravager.RECOMPILED_ONLY`): in DOSBox the game's own arrow
+stays on the map while a voice plays, and `SPEECH_WAIT` drew a second one beside it.
 
 **The opening told once** (the patches `narration_once*`, `test_narration_once`). START GAME notes narration
 49 (`INTR49.VOC`) in a byte, selector 370h +4 (812C9h), and a map script's request another number; the
@@ -2023,6 +2046,10 @@ sat right of centre: the game's 4th level has 16 wizard spells, and with the new
 Loader's copy of RESOURCE.GFF (`icons.py`'s chunks) has the first 18 places six to a row, 19 apart,
 filled row by row and centred where the seven columns were (x 38 to 133): room for 18, one more than any level offers, and
 the last three stay as they are. The routine and its clicks are the game's: only the places move.
+
+**Its words stay.** The opening routine writes "CHOOSE A SPELL," and the chooser's name after the window is drawn; LEVEL and CANCEL drew the
+window anew without them. `spell_words_stay` ends both in the opening's last part (858B4h; the sequel's 934D1h), called as a routine whose
+frame `spell_words_frame` makes where a closed page's drawing was.
 
 ## More saves
 
@@ -2271,6 +2298,10 @@ A New character counts as Okay wherever the game tests for Okay: a jump each
 
 ## Game speed
 
+The [speed presets](PLAYING-WITH-THE-MOD.md#speed-presets-by-engine) give cycles per millisecond.
+DOSBox-X uses the normal core at 8,000 and a dynamic core for Faster and Fastest.
+The higher settings compensate for less work per cycle than GOG's DOSBox 0.74 (see `dosboxx.SPEEDS`).
+
 ([In the features page](FEATURES.md#game-speed).)
 
 Measured in the slave pens with the whole party walking and everything on
@@ -2452,3 +2483,28 @@ Tests: `tests/test_launch.py` (the picture's lines for every window), `tests/tes
 stored choice read, anything unknown the default; DOSBox's `[midi]` lines; Windows' device names
 read through a stand-in for winmm; the Loader's list) and `tests/test_viewer_options.py` (the
 window's two choices).
+
+## Loader contrast, fonts and installed portraits
+
+Portraits and the title's lettering are read from your installed game at
+run time (GPLDATA.GFF and RESOURCE.GFF in the install folder the Loader
+remembers); nothing from the game is copied into the Loader. Without the game
+installed the window uses its own lettering and no portraits.
+
+The Loader aims at Ontario's accessibility standard (the AODA's) for software people read, WCAG 2.0
+level AA:
+
+- **Contrast:** every colour used for text has at least 4.5:1 contrast with
+  its background (the game's lighter stone is kept for bevels, not behind
+  text). The combat log in the game draws in the game's own palette: each
+  line takes the nearest of its colours that reads at 4.5:1 on the panel (5:1
+  in Wake of the Ravager).
+- **Colour is never the only signal:** log lines say `HIT`, `miss`, `saves`
+  and so on in words, and changed bytes in the record view are underlined as
+  well as highlighted.
+
+- **The game's font** is used only for the window's title and, where they fit, the names and short
+  readings on the character cards: it's a 9-pixel bitmap font, fine enlarged as a heading but harder
+  to read than ordinary text, so everything else is in the system's fonts. The combat log in the
+  game uses a small font of the Loader's (8 pixels a line; its header, buttons and filters in the game's); the
+  same lines are in the Dice log tab at any text size.

@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import (art, beastforms, classoutfits, gff, icons, idle, idlepeople, idlerounds, idlewhole, launch, picturelimit, ravager,
+from dsloader import (art, beastforms, celgor, classoutfits, dosboxx, gff, icons, idle, idlepeople, idlerounds, idlewhole, launch, picturelimit, ravager,
                       ravdress, shapeanim, sprites)
 from dsloader.files import find_file
 
@@ -50,13 +50,39 @@ def picture():
 
 class Engines(unittest.TestCase):
     def test_only_the_recompiled_program_has_them(self):
-        names = {idle.SKIP, *idle.PATCH_NAMES}
+        names = {idle.SKIP, *idle.PATCH_NAMES, *ravager.RECOMPILED_ONLY}
         with mock.patch.object(launch, "RECOMPILED_NOW", None), mock.patch.object(launch, "recompiled_program", lambda s: None):
             self.assertTrue(idle.held({}))
             self.assertLessEqual(names, set(ravager.skipped({})))
         with mock.patch.object(launch, "RECOMPILED_NOW", "dsun"):
             self.assertFalse(idle.held({}))
             self.assertFalse(names & set(ravager.skipped({})))
+
+    def test_a_program_without_the_sequel_leaves_dosbox_its_own_files(self):
+        """Dark Sun Recompiled found, or named on the command line, but with no Wake of the Ravager in it: DOSBox-X or
+        GOG's DOSBox starts the game, so nothing that is Dark Sun Recompiled's alone goes in (the click that ends a
+        voice showed a second pointer there, Codex's review of 3.0.1)."""
+        names = {idle.SKIP, *idle.PATCH_NAMES, *ravager.RECOMPILED_ONLY}
+        for named in (None, "dsun"):
+            for engine in (dosboxx.DOSBOX_X, dosboxx.GOG):
+                with self.subTest(named=named, engine=engine), tempfile.TemporaryDirectory() as folder:
+                    for file in ("DSUN.EXE", "dosbox_darksun2.conf", "DOSBOX/DOSBox.exe"):
+                        os.makedirs(os.path.dirname(os.path.join(folder, file)), exist_ok=True)
+                        open(os.path.join(folder, file), "wb").close()
+                    given = []
+
+                    def prepare(_game, _dos, settings, *_):
+                        given.append(ravager.skipped(settings))
+                        return "enough"
+                    with mock.patch.object(launch, "RECOMPILED_NOW", named), \
+                            mock.patch.object(launch, "recompiled_program", lambda *_: "dsun"), \
+                            mock.patch.object(launch, "recompiled_has_sequel", lambda *_: False), \
+                            mock.patch.object(dosboxx, "engine", lambda *_: engine), \
+                            mock.patch.object(dosboxx, "problem", lambda *_: None), \
+                            mock.patch.object(ravager, "prepare", prepare), \
+                            self.assertRaisesRegex(launch.LaunchError, "enough"):
+                        launch._launch_wotr(folder, {})
+                    self.assertLessEqual(names, given[0])
 
     def test_every_patch_is_in_the_list(self):
         self.assertEqual({p.name for wake in (False, True) for p in idle.patches(wake)}, idle.PATCH_NAMES)
@@ -454,6 +480,15 @@ class Copies(unittest.TestCase):
         for wake in (False, True):
             self.assertFalse(idle.breathes(self.copies[wake, False]))
             self.assertTrue(idle.breathes(self.copies[wake, True]))
+
+    def test_celgor_is_himself_in_both(self):
+        """His own picture is known in the copy, whether figures move there or not, and has the frames the steps of the
+        Defiler he stands in for name (celgor.own_figure gives that one's place in the area his picture alone)."""
+        for moving in (False, True):
+            self.assertTrue(celgor.figure_in(Path(self.folders[moving], icons.OBJECTS_FILE).read_bytes()), moving)
+            his, stock = (self.copies[False, moving]["BMP ", number] for number in (celgor.FIGURE, celgor.STOCK))
+            self.assertEqual(*([idle.frame_size(picture, frame) for frame in range(idle.frame_count(picture))]
+                               for picture in (his, stock)), moving)
 
     def test_dosbox_has_the_scripts_a_save_names(self):
         """Shattered Lands' of ours, each the game's own there; the rest of DOSBox's copies as without all this."""
