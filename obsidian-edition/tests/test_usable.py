@@ -3,6 +3,7 @@ table and its colours shared with the Tab ring (rings.py), the names (labels.py)
 
 import struct
 import unittest
+from unittest import mock
 
 from dsloader import combatlog, game, labels, rings, shadows, targeting, usable
 
@@ -156,6 +157,8 @@ class WhatIsMarked(unittest.TestCase):
         struct.pack_into("<h", gd.guest.mem, TRIGGERS + usable.TRIGGER_ID, -2050)  # (the plain haystack talks)
         found = {m.thing: (m.kind, m.name) for m in usable.marks(gd)}
         self.assertEqual(found[PLAIN_HAY], (usable.PERSON, "A haystack"))
+        with mock.patch.dict(usable.TALKERS, {2050: "Kimindi"}):  # (the game's name for her is another thing's)
+            self.assertIn((usable.PERSON, "Kimindi"), [(m.kind, m.name) for m in usable.marks(gd)])
         self.assertEqual(found[BODY][0], usable.BODY)
 
     def test_name_heights(self):
