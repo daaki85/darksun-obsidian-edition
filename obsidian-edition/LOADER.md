@@ -139,7 +139,8 @@ does, and their name. The Loader knows who each portrait is in both games, from 
 line the game's scripts show with it: portrait 5 is `Kurzak`, 119 `The
 Announcer`. A face the game gives several people is told apart by what is said:
 `Alhena` in one village, `Azami` in another. Where the words don't tell, it shows the role or the
-people it stands for (`Guard`, `Alhena / Azami`). Talks from older saves are named the same way. You can name any speaker yourself:
+people it stands for (`Guard`, `Alhena / Azami`). Tyr's passers-by, who draw a name by chance, are
+`Citizen of Tyr`. Talks from older saves are named the same way. You can name any speaker yourself:
 right-click the name line, or press **Name speaker...** (it
 names the latest speaker). Your name wins and replaces the old one on every
 line; leave it empty to go back to the Loader's. Names are
