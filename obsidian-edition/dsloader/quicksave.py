@@ -805,8 +805,6 @@ class QuickSave:
         if self._loading:
             self._region, self._arrival = region, None
             screen = gd._word(self.layout.screen_is)
-            if screen == AT_TITLE:  # a defeat before the loaded map ever ran
-                self._begun = False
             # Initiative can arrive before the first loading check. Keep that round
             # even if the fight ends before the map runs. A flag alone may be stale.
             self._left_fight = fighting and not self._begun
@@ -892,6 +890,10 @@ class QuickSave:
         self._set_keys(gd)
         ticks = self._word(gd, self.layout.main_ticks)
         self._running, self._ticks = self._ticks is not None and ticks != self._ticks, ticks
+        # A defeat can return to the title while a banner owns SAVE_REQ.
+        # Discard that fight's initiative even if _auto_due misses the title.
+        if self._begun and gd._word(self.layout.screen_is) == AT_TITLE:
+            self._begun = False
         if self._others_turn(gd):
             if loading:
                 self.loaded()

@@ -67,6 +67,7 @@ even after earlier blows did half damage or were stopped by Stoneskin or a dodge
 
 **Saved games** (both games)
 
+- **Fixed** an unwanted autosave after defeat when a banner was still up at the title screen and the party reloaded.
 - **Fixed** an extra autosave when a loaded map resumed in a different area after the load signal ended.
   Autosave names now leave out any word that won't fit, even the first word of a place name.
 - **Docs** explain which work the GPL covers and why players need their own copies of the games.

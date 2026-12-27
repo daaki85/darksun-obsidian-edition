@@ -53,7 +53,8 @@ class SaveNames(unittest.TestCase):
     @patch.object(q, "TAKE_WATCH", 0)
     def test_round_one_around_a_load(self):
         for game, layout, sequel in ((sl, q.SL_LAYOUT, False), (rav, rav.LAY, True)):
-            for when in ("before check", "after check", "short fight", "lost fight", "lost at once", "no fight"):
+            for when in ("before check", "after check", "short fight", "lost fight", "lost at once",
+                         "lost under banner", "no fight"):
                 with self.subTest(sequel=sequel, when=when), tempfile.TemporaryDirectory() as folder:
                     gd, qs = game.Game(), q.QuickSave(layout, sequel)
                     make = rav.save_file if sequel else save
@@ -77,13 +78,17 @@ class SaveNames(unittest.TestCase):
                     if when == "lost fight":
                         tick()  # round one already seen in the abandoned game
                     tick(loading=True)
-                    if when in ("after check", "short fight", "lost at once"):
+                    if when in ("after check", "short fight", "lost at once", "lost under banner"):
                         qs.fight_begins()
                     tick(loading=True)
-                    if when == "lost at once":
+                    if when in ("lost at once", "lost under banner"):
+                        if when == "lost under banner":
+                            qs.run(gd, q.REQ_NOTICE)
                         screen = gd.ds * 16 + layout.screen_is
                         gd.guest.m[screen] = q.AT_TITLE
                         tick(loading=True)
+                        if when == "lost under banner":
+                            qs.take_back(gd)
                         gd.guest.m[screen] = q.ON_MAP
                         tick(loading=True)
                     if when == "short fight":
