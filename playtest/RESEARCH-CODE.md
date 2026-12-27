@@ -9,7 +9,8 @@ The game's scripts and code, the unchanged game, a game in DOSBox-X and the engi
 **A script's IF and ELSE** (both games, Wake's DSUN.EXE DA47h, DAA2h and E02Eh; 2026-12-27,
 [log](logs/2026-12-27-wake-quest-repeats.md)). An IF jumps on the whole test, but keeps only its low byte for the ELSE. Coming back
 from another script clears every local flag, number and text ([log](logs/2026-12-27-talks-keep-place.md)): set what the talk still reads again
-after an award.
+after an award. Wake keeps them where the call stands between `34 (29, ...)` and `34 (30, ...)`, as 197 of its 797 calls
+into another script do ([log](logs/2026-12-27-runner-eggs-and-asquir.md)). Shattered Lands has no such pair.
 After a true test of 256, 512 and so on, both halves run, so write `(n & 512) != 0`. A true test from a plain `& 128` is
 safe. An ENDIF with no IF drops the nesting below 0 and the game ends the script: a repair that takes a TEST and its IF
 takes the ENDIF too. A call keeps the nesting, so a return inside an IF is fine. `tests/test_quest_repairs.py` runs talks

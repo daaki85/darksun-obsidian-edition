@@ -351,8 +351,8 @@ alone**: a script, person, creature or item Shattered Lands hasn't. A link: the 
 | **Alhena's strap** (ElWardoLoco, Preserver Engine) | Her armour vanished when the strap broke | The chain chest piece falls at her feet | The sequel's alone |
 | **Sultan's guard** (ElWardoLoco, Preserver Engine) | Two calls for help went unanswered | A guard appears beside the caller | The sequel's alone |
 | **Generoe's treasure** | The patch paid its 5,000 XP at every dig | It pays once | The sequel's alone |
-| **Notaku's first deal** | He took the drake hides, paid none of the money he had offered, and made the deal again the next time | He pays, and remembers it | The sequel's alone |
-| **Calming Asquir** | Whoever calmed him at the first try heard what he tells those who failed | He answers as calmed | The sequel's alone |
+| **Calming Asquir** | Several of his fifteen questions paid their 250 XP at every talk | Each question pays once | The sequel's alone |
+| **The red egg** | It lay "too far away" for whoever took it, and then hung on the pointer | It becomes one of the eggs Notaku buys, once | The sequel's alone |
 | **Notaku's air drake hides** | With one hide paid for, a Yes or No for more brought his first deal again, with its gem and 30,000 XP | He pays for the new hides, or keeps the offer open | The sequel's alone |
 | **Psurlon ambush** (ElWardoLoco, Preserver Engine) | Four arrived in place of five | The fifth joins the attack | The sequel's alone |
 | **Kartang attack** (ElWardoLoco, Preserver Engine) | The second band and two reinforcement choices had no creature | The band and the reinforcements use the same kartang and follow their own orders | The sequel's alone |
