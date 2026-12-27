@@ -466,6 +466,7 @@ class StealthTests(unittest.TestCase):
         """A foe's attack on a waiting thief, hit or miss, or a wound from anything ends the hiding, once."""
         from test_dicelog import dicelog, entry, locals_at, raw_for, words
         self.fight(2, 5)
+        self.score(0, 10)
         self.passes(0x29)
         frame = words(0, 0, 0, 0, 11, 4, STALKER, 0, -1, 0, 1, 0x29, 0, 0, 0, 0)
         attack = entry(raw_for(1, 20), dicelog.ATTACK_SITE, frame, glob=(0, 0, 0, 0), parent_locals=locals_at(0x28, m20=11, m8=0))
@@ -477,15 +478,40 @@ class StealthTests(unittest.TestCase):
         self.log._hide_tried, self.log._turn = set(), None
         self.log.stealth_roll = rolls(2, 5)
         self.passes(0)
+        self.score(0, 9)
         self.passes(0x29)
         struct.pack_into("<h", self.m, CREATURES, 12)
         self.assertEqual(self.log.turn_lines(), ["Dag is hurt, and hidden no longer"])
         self.assertEqual((self.hidden(), self.log.turn_lines()), (0, []))
 
+    def test_found_before_the_turn_is_seen(self):
+        """The foe's turn, its attack or the wound all in one pass, the turn not seen to change yet, or come back
+        already: the hiding ends all the same (#1856). An attack before any WAIT doesn't end it."""
+        from test_dicelog import dicelog, entry, locals_at, raw_for, words
+        frame = words(0, 0, 0, 0, 11, 4, STALKER, 0, -1, 0, 1, 0x29, 0, 0, 0, 0)
+        attack = entry(raw_for(1, 20), dicelog.ATTACK_SITE, frame, glob=(0, 0, 0, 0), parent_locals=locals_at(0x28, m20=11, m8=0))
+        for foe_acts in (0x29, 0):  # (whose turn the game shows by then)
+            self.log._hide_tried, self.log._turn = set(), None
+            self.fight(2, 5)
+            self.log.describe(attack)
+            self.assertEqual((self.hidden(), self.log.turn_lines()), (1, []))
+            self.score(0, 10)
+            struct.pack_into("<h", self.m, DS * 16 + game.WHOSE_TURN, foe_acts)
+            self.log.describe(attack)
+            self.assertEqual(self.hidden(), 0)
+            self.assertEqual(self.log.turn_lines()[0], "Dag is found, and hidden no longer")
+            self.log._hide_tried, self.log._turn = set(), None
+            self.fight(2, 5)
+            self.score(0, 10)
+            struct.pack_into("<h", self.m, CREATURES, 12)
+            self.assertEqual(self.passes(foe_acts)[0], "Dag is hurt, and hidden no longer")
+            self.assertEqual(self.hidden(), 0)
+
     def test_two_wait_hidden(self):
         """One member's hiding doesn't end another's who waits."""
         self.fight(2, 5)
         self.log._hide_tried.add(1)
+        self.log._hidden_since[1] = 12, self.log._member_hp(1)
         self.score(1, 9)
         struct.pack_into("<H", self.m, HDR + stealth.TSR_STEALTH, 3)
         self.passes(0x29)

@@ -8,7 +8,7 @@ up to someone. Both succeeding, the thief's next
 attack this turn counts as one from behind (DSCLOG's PROBE_STEALTH), and so as a backstab with
 a weapon that can backstab; attacking gives them away, and the turn ending ends the hiding.
 A turn put off with WAIT isn't over: they stay hidden until it comes round again, unless a foe
-attacks or hurts them meanwhile (DiceLog._waiting_hidden). There is one try a round, so waiting
+attacks or hurts them meanwhile (DiceLog._put_off). There is one try a round, so waiting
 gives no second one.
 Worn, a cloak adds CLOAK_HIDE to hiding in shadows and boots BOOTS_QUIET to moving silently
 (at most MOST), before the light halves it.
@@ -317,11 +317,11 @@ def quiet_chance(gd: GameData, creature: int, ranger: bool, gear: bool = True) -
     return quiet, boots
 
 
-def still_to_come(gd: GameData, combatant: int) -> bool:
-    """The combatant's turn this round isn't over: put off with WAIT (its initiative 1 less, 10 at most:
-    59208h, the sequel's 5D93Dh), or not come yet. A turn's end makes the initiative -1 (59288h, 5D9BDh)."""
+def initiative(gd: GameData, combatant: int) -> int:
+    """The combatant's initiative this round: -1 once their turn is over (59288h, the sequel's 5D9BDh), and
+    1 less, 10 at most, each time they put it off with WAIT (59208h, 5D93Dh)."""
     creature = gd.combatant_creature(combatant)
-    return creature is not None and gd.initiative(creature + 1)[creature][0] >= 0
+    return gd.initiative(creature + 1)[creature][0] if creature is not None else -1
 
 
 def from_behind(gd: GameData, creature: int, ranger: bool) -> str:
