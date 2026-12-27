@@ -4522,11 +4522,12 @@ class LoadSeenTests(unittest.TestCase):
         """The same party's save with the same XP and a later clock is a load all the same: its other gear was "gone"
         and the last game's lines stayed on the panel (2026-12-27). A road's whole hours, asked for in a window too,
         are none, and what is gone there is still told."""
-        for later, load in ((9000, True), (4 * 3600 + 5, False), (30, False)):
+        up, on = dicelog.quicksave.WINDOW_UP, dicelog.quicksave.ON_MAP  # (F9's LOAD window leaves SCREEN_IS at 1)
+        for later, load, before in ((9000, True, up), (9000, True, on), (4 * 3600 + 5, False, up), (30, False, on)):
             log, clock = make_game(), [5000]
             look = self._watched(log, clock)
             log._items_pass(100.0)
-            look(5, 1), look(2, dicelog.quicksave.WINDOW_UP)
+            look(5, 1), look(2, before)
             log._panel.log.add(["Ulf now 4/35 HP (-3)"])
             at = log._party_changed_at
             log.itemwatch._started = True

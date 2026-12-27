@@ -3260,17 +3260,17 @@ class RavDiceLog(dicelog.DiceLog):
     def _hp_pass(self, now: float) -> List[str]:
         """The hit points' lines, as SL's _changes: none while a map is read or a game loads (another save's hit points
         read as wounds and healing, 2026-12-27)."""
-        if self.game is not None and self._map_loads():
-            return []
-        changes = self.hp_changes(now)
-        return [] if self.game is not None and self._party_check(now) else changes
+        if self.game is None:
+            return self.hp_changes(now)
+        changes = self._on_the_map(lambda: self.hp_changes(now))
+        return [] if self._party_check(now) else changes
 
     def _psp_ability_changes(self, now: float) -> List[str]:
         """Shattered Lands' PSP and ability score lines (psp_changes, ability_changes: always read, to keep
         up), said unless a game is loading (its records half-filled), as SL's _changes."""
-        if self.game is None or self._map_loads():
+        if self.game is None:
             return []
-        changes = self.psp_changes() + self.ability_changes()
+        changes = self._on_the_map(lambda: self.psp_changes() + self.ability_changes())
         return [] if self._party_check(now) else changes
 
     def effect_changes(self, now: float = 0.0) -> List[str]:

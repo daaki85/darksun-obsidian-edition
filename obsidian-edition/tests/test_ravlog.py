@@ -1845,6 +1845,16 @@ class ChangeLineTests(unittest.TestCase):
         struct.pack_into("<h", g.mem, self.CREATURES, 4)
         self.assertEqual(log._hp_pass(120.0), ["  Gerakis now 4 HP (-5)"])
 
+        def read_in():  # (the map begins to be read in the middle of the look)
+            struct.pack_into("<h", g.mem, self.CREATURES, 50)
+            screen[0] = dicelog.quicksave.MAP_LOADS
+            return changes(121.0)
+        changes, screen = log.hp_changes, [dicelog.quicksave.ON_MAP]
+        log._map_loads = lambda: screen[0] == dicelog.quicksave.MAP_LOADS
+        log.hp_changes = lambda now: read_in()
+        self.assertEqual(log._hp_pass(121.0), [])
+        self.assertEqual(log._hp[0], 4)
+
     def test_effects_start_and_end_with_the_sequels_names_and_rules(self):
         g, log = self.make()
         names = {9: "Blessed", 13: "Blur", 42: "Hasted", 120: "Own Effect"}
