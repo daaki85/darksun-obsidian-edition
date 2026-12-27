@@ -854,9 +854,15 @@ class OptionsTests(unittest.TestCase):
             self.addCleanup(p.stop)
         real_tk = tk.Tk
 
-        def closing_tk():  # (the report closed as soon as it is up)
+        def closing_tk():  # (the report closed as soon as it is up, not the small windows that say what goes on before it)
             root = real_tk()
-            root.after(50, root.destroy)
+
+            def close():
+                if any(isinstance(part, tk.Text) for window in root.winfo_children() for part in window.winfo_children()):
+                    root.destroy()
+                else:
+                    root.after(50, close)
+            root.after(50, close)
             return root
         with mock.patch.object(mod.tk, "Tk", closing_tk):
             self.assertEqual(cli.main(["transfer"]), 0)

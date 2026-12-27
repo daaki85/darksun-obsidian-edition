@@ -1852,6 +1852,29 @@ class GameFileTests(unittest.TestCase):
                 self.assertEqual(look.code, scriptfixes.TEST)
                 self.assertIn(("var", 137, 32), look.args[0][1])
 
+    def test_rhone_comes(self):
+        """Rhone comes once the Draxans' attack on the Verini guards is over (GPL 232 at C0Eh). A Draxan of it killed with
+        no fight on sets a watch on the leader that calls that; the box where the Verini came out calls it for a stuck save."""
+        from dsloader import gpl as gplmod, scriptfixes
+        scripts, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        over = [("n", 0xC0E), ("n", 232)]
+        for number, at, code, args in ((218, 0x1, scriptfixes.SIGHT, over + [("var", 137, 37), ("n", 10)]),
+                                       (232, 0xC, 0x14, over)):
+            old = scripts["GPL ", number]
+            fixed = scriptfixes.repaired(number, old, [r for r in ravscripts.SCRIPT_DETOURS if r.script == number],
+                                         ravscripts.SEQUEL_LONGEST)
+            ops = sorted(gplmod.decode(fixed, types), key=lambda o: o.at)
+            start = next(o for o in ops if o.at == at)
+            self.assertEqual(start.code, scriptfixes.JUMP)
+            test, branch, call, *rest = [o for o in ops if o.at >= start.args[0][1]]
+            self.assertEqual((test.code, branch.code), (scriptfixes.TEST, scriptfixes.IF))
+            for flag in (480, 513):
+                self.assertIn(("var", 141, flag), test.args[0][1])
+            self.assertEqual(("var", 137, 32) in test.args[0][1], number == 218)  # (the box has its own test for a fight)
+            self.assertEqual((call.code, call.args), (code, args))
+            self.assertEqual(rest[0].code == scriptfixes.EXIT, number == 232)
+            self.assertIn(branch.args[0][1], [o.at for o in rest])
+
     def test_helmine_net(self):
         """Helmine's talk (GPL 3) gives one of her Nets +1 after the Stalker Cloak: taken from her, made and handed
         over by GPL 27 at 491 as the cloak is, then back to her script."""

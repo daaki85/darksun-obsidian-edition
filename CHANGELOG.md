@@ -65,6 +65,25 @@ Nothing yet.
 
 Obsidian Edition 3.0.1 ([release notes](release-notes/v3.0.1.md)).
 
+**The combat log stays through the foes' turns** (both games on Dark Sun Recompiled, found in the last play of 3.0.1)
+
+- **Fixed: the Loader**: a window of the game's in a fight, even the moment's "GUARDS" as a turn ends, could take the combat log away for
+  all of the foes' turns after it. The program hides the log under a window by itself, so the Loader leaves it on there
+  (`_window_hides_panel`). In DOSBox it can still go away so: the next helper round's.
+
+**The elven slavers' guard waits longer** (Shattered Lands, branch `claude/slavers-guard-lead`; Daaki's choice)
+
+- **Changed: the game.** The guard leading the captured party to the pen calls an escape at 25 squares, not 10, and at 18, not 8, on the
+  way to their leader. He walks at the computer's speed, and a party that stood still for under 4 seconds was attacked (`SLAVERS_LEAD`).
+
+**Four of the playtests' small finds** (Wake of the Ravager, branch `claude/wake-quick-finds`)
+
+- **Fixed: Loader**: a save copied under another number, or played with another roster file, shows the party again. The game keeps the part
+  of the map the view may show by the save's slot, so the map stood on another place in the wrong colors. **Dev**: `ravview.py`.
+- **Changed** (Daaki): the miner of the Order of the Earthbound Mother asks anew at each talk until somebody joins.
+- **Fixed: the game**: thugs paid off on the forest's road leave the party alone.
+- **Changed** (Daaki): Alhena's own guards only watch her duel. They killed her for the party.
+
 **A click ends a voice** (Wake of the Ravager on Dark Sun Recompiled, branch `claude/click-ends-a-voice`)
 
 - **New**: in the spoken scenes a click ends the voice that plays, and the text box it kept back comes at once. The original keeps
@@ -252,6 +271,8 @@ even after earlier blows did half damage or were stopped by Stoneskin or a dodge
   came back with no replies and the game stopped: Shattered Lands clears a talk's local flags after an award.
 
 **Fixed** (Wake of the Ravager). The Draxans' assault on the Alliance's headquarters ends when a shot from outside a fight kills the last of them: before, the story waited for good for a fight to end. A save already stuck goes on at the stairs. `assault_last_draxan`, `assault_left_open` (`ravscripts.py`); scripts only, no helper change and no new lift.
+
+**Fixed** (Wake of the Ravager). Rhone comes to open the Verini temple when a shot from outside a fight kills the last Draxan attacking its guards: before, the temple could stay shut for good. A save already stuck goes on where the Verini first came out of the rocks. `verini_last_draxan`, `verini_left_open` (`ravscripts.py`); scripts only, no helper change and no new lift.
 
 **Fixed** (both games). S only offers a sale with the shop in front. Closing or covering it cancels the request, and a late offer cannot carry over to the next shop. S pressed while a merchant was still talking took the sale before the shop was open, wrote over the bottom of memory and left the keyboard dead or the game stopped. In Shattered Lands, F5 and F9 now check that the map is still on screen when pressed.
 

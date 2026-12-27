@@ -31,7 +31,7 @@ from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, 
 from . import aging, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
-from .guestmem import GuestMemory, WriteRefused
+from .guestmem import GuestMemory, WriteRefused, recompiled
 from .process import ProcessError
 from .itemwatch import ItemWatch
 from .textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_SHOW_REPLIES, KIND_TEXT, Dialogue, DialogueEntry, TextBuffer, writing
@@ -2753,6 +2753,14 @@ class DiceLog:
         except (struct.error, IndexError, ValueError):
             return True
 
+    def _window_hides_panel(self) -> bool:
+        """A window of the game's is up, over which the program doesn't draw the combat log: Dark Sun Recompiled."""
+        try:
+            return (not self.quicksave.load_up and self.game._word(quicksave.SCREEN_IS) == quicksave.WINDOW_UP
+                    and recompiled(self.guest))
+        except (struct.error, IndexError, ValueError):
+            return False
+
     def _update_panel(self, now: float) -> None:
         """The combat log: the panel over the map while shown (L shows and hides it); in a fight with who acts and who is next in the header, the newest
         lines again when a fight starts."""
@@ -2764,7 +2772,10 @@ class DiceLog:
             self._fight_at = now
         # (shown only while the map is the screen: over a window, a screen or a talk DSCLOG would
         # draw it on top, as it did over the save and load windows; back when the map is)
-        on = self._panel.open and self._map_up()
+        # (but not taken off for a window in a fight on Dark Sun Recompiled, which hides it by itself: panel.c's
+        # panel_live. The helper puts it back only from the map's main loop, which doesn't run in foes' turns, so the
+        # moment's "GUARDS" of a turn's end took the log away for all of theirs, 27 December 2026)
+        on = self._panel.open and (self._map_up() or fighting and self._window_hides_panel())
         area = self._area_palette.ahead(self.game.region(), self._shadows.palettes,
                                         lambda: combatlog.tsr_dac(self.guest, self.tsr_hdr))
         drawn = on or self._panel.open and self._panel.stale(area)  # (drawn anew for the next area while hidden)
