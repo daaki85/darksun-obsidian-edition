@@ -385,9 +385,14 @@ def _copied_again(saves: str, *places: Optional[str]) -> None:
             continue  # (what can't be read now is a later start's)
     wanted = _the_players(changed)
     found = settled(wanted)
+    olds = {path: read(changed[path][1]) for path in wanted}
+    # (a slot that the game saved anew in DOSBox comes after what was saved before that: not in the place of its older save)
+    newer = {path: found[path] for path in found if _whole(found[path][0]) and _sha(olds[path]) in changed[path][2]}
+    for place in dict.fromkeys(map(os.path.dirname, newer)):
+        quicksave.brought(place, saves, {changed[path][0]: save for path, save in newer.items() if os.path.dirname(path) == place})
     for path in wanted:
         name, mine, ours = changed[path]
-        old, (data, when) = read(mine), found.get(path, (b"", 0))
+        old, (data, when) = olds[path], found.get(path, (b"", 0))
         if not _whole(data):
             if _sha(old) in ours:
                 _left_out(STILL, path)
