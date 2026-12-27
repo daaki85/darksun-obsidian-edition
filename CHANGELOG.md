@@ -59,11 +59,21 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**A click or Escape while DONE makes a character** (both games, branch `claude/playtest-finds`)
+**The creation screen, from the playtests of 3.0.1** (both games, branch `claude/playtest-finds`)
 
+- **Fixed**: a preserver made after another was not offered the mod's new spells that one had learned (Friends, Fogbolt and the others).
+- **Fixed**: once a preserver had been made with NEW in the middle of a game, clicks on the ground no longer walked the party until the game was
+  started again: the creation screen stayed open, unseen, and took them.
+- **Fixed**: a preserver made in a dead member's place is asked for its spells.
+- **Fixed**: an Elementalist's first sphere could be lost and the second one count twice, if the page was turned after the second was marked.
+- **Fixed**: in *Wake of the Ravager* Detonate was given unasked. A character with P-KINESIS picks four powers now, one with P-METAB has Mind
+  Blank as everyone does, and a psionicist picks 17, Detonate among those on offer.
+- **Fixed**: DONE isn't lit for a ranger who has no sphere yet, and the number of powers left to pick, beside EXIT, can be read.
+- **Dev**: `cr_done_board`, `cr_blank_new_spells`, `cr_new_alive`, `cr_marked_first`, `cr_marked_second`, `psi_table`, `cr_done_ranger`,
+  `pk_left_seen`; no helper changes, a new lift; `tests/test_creation_done.py`.
 - **Fixed**: a click as the last spell's window closed ("... IS LEARNED!") went to the creation screen under it. On the die it rolled the finished
   character again: the new hit points were added to the old (81 of 37) and the kit was lost. The screen takes no click and no key now from DONE until
-  it closes. **Dev**: `cr_done_begun`, `cr_done_clicks`; no helper changes, but Recompiled needs a new lift; `tests/test_creation_done.py`.
+  it closes. **Dev**: `cr_done_begun`, `cr_done_clicks`, `cr_done_over`; no helper changes, but Recompiled needs a new lift; `tests/test_creation_done.py`.
 
 **The END MOVE window whole at the screen's left edge** (both games, branch `claude/final-play-faults`)
 

@@ -195,7 +195,7 @@ the same caps from these larger ones.)
 wrong there).
 
 **Alignment:** a druid must be true neutral, a ranger good (lawful, neutral
-or chaotic good). The others may be any good or neutral alignment.
+or chaotic good). The others may be any good or neutral alignment, but a thief is never lawful good.
 
 ### Ages
 
@@ -356,7 +356,7 @@ Beside the game's own scores and hit points, the creation screen shows:
 - **AGE** under it ([ages](#ages)), and **SUM** under CHR (the screen's word for CHA; [ability scores](#ability-scores)).
 - **STORE** and **RECALL** under the hit points. STORE keeps the whole roll on screen: the scores,
   the die's total, hit points, PSP and age. RECALL brings it back however many times the die has been
-  rolled since.
+  rolled since. A new race or class drops the stored roll.
 - **KITS** at the end of the disciplines' or spheres' panel ([choosing a kit](KITS.md#choosing-a-kit)).
 - The small figure at the top wears the outfit of the class (or classes) picked, and the full-length
   picture at the top left is that class's painting ([how the party looks](PLAYING-WITH-THE-MOD.md#how-the-party-looks)).
@@ -387,7 +387,7 @@ screen, and the next was drawn over it.
    (and more at higher starting levels).
 2. **Psionic powers**, on the game's **PICK A PSIONIC POWER** window: anyone not a psionicist picks
    **four** of its chosen discipline's; a psionicist as many as the game gives for its starting level
-   (5 at 2nd, 10 at 3rd, more than rising to 3rd brings; 16 at 7th in Wake of the Ravager), from all three. Everyone still knows **Mind Blank**. **EDIT** on
+   (6 at 2nd, 10 at 3rd, more than rising to 3rd brings; 17 at 7th in Wake of the Ravager), from all three. Everyone still knows **Mind Blank**. **EDIT** on
    a member that keeps its classes, race, kit and discipline keeps its powers. *Without the mod:* the
    game always handed out the same ones.
 3. **Weapon specs**, for a warrior and a few kits ([choosing at
