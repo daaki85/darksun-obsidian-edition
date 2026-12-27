@@ -221,7 +221,7 @@ those same lines. **Clear** empties the log, for **Save...** too, so save first 
 ### Named saves
 
 The game's save files have numbers, not names: only its own list says which file is which save. So
-while the Loader's window is open, the Loader keeps **one copy of each manual save slot** (the mod's save window has [four pages of
+while the Loader's window is open, or a game started with no Loader window runs, the Loader keeps **one copy of each manual save slot** (the mod's save window has [four pages of
 ten](PLAYING-WITH-THE-MOD.md#saving-and-loading)), under the name you typed for it, in its **Named saves** folder (`Page 2 slot 05 - Before Scar's battle.SAV`).
 When you save over a slot, its old copy moves to **Earlier saves** in the same folder, with the date it was saved in its
 name (`Page 2 slot 05 - Before Scar's battle - 2026-12-26 21.40.SAV`). The Loader never deletes a save there, so delete

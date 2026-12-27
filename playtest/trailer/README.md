@@ -22,6 +22,8 @@ project's files (`trailer/`), never in this public repository.
 | `short_wide_view.py OUT.mp4` | The first short, the wide view: the unchanged game's screen drawn back into the wide picture on the music's hit. [Its log](../logs/2026-12-26-feature-shorts.md). |
 | `short_wide_view_upright.py OUT.mp4` | The first short's upright cut (1080x1920), for the Shorts feed: the 1993 screen above, the wide view under it. |
 | `short_day_night.py OUT.mp4 [upright] [--still T ...]` | The second short, day and night, in either shape; `--still` writes pictures at those seconds (a clip shows its first frame there). |
+| `short_shapeshift.py OUT.mp4 [upright] [--still T ...]` | The third short, the druid's Shapeshift: four beasts, each a change and an attack, in either shape. |
+| `short_idle_figures.py OUT.mp4 [upright] [--still T ...]` | The fourth short, people and creatures that move while they stand: the 1993 game's still hall, then the same hall and seven more shots, in either shape. |
 | `lapse.py sl\|rav NAME FROM TO [STEP]` | The clock moved a quarter hour at a time with a picture of the window at each, for nightfall and sunrise. Memory only: don't save after. |
 | `short_env.sh` | Sourced for filming: the 1920x1080 picture, clicks, `rec NAME SECONDS`, `loadsl SAVE`. |
 

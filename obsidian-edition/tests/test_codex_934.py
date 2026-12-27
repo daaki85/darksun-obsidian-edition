@@ -14,7 +14,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from dsloader import freeze, launch, ravager  # noqa: E402
+from dsloader import freeze, gamereports, launch, ravager  # noqa: E402
 import test_freeze as fixture  # noqa: E402
 
 
@@ -49,9 +49,9 @@ class RunningEngineTests(unittest.TestCase):
                         def read(a, n):
                             return bytes(mem[a:a + n])
                         self.assertEqual(freeze.is_recompiled(read), native)
-                        with mock.patch.multiple(launch, STARTED=None, STARTED_DIR=None, HERE=tmp,
-                                                 SETTINGS=settings, CRASH_DIR=tmp,
-                                                 GAME_LOCK=os.path.join(tmp, "game.lock"),
+                        with mock.patch.object(gamereports, "CRASH_DIR", tmp), \
+                            mock.patch.multiple(launch, STARTED=None, STARTED_DIR=None, HERE=tmp,
+                                                 SETTINGS=settings, GAME_LOCK=os.path.join(tmp, "game.lock"),
                                                  DBX_LOG=os.path.join(tmp, "no.log")), \
                                 mock.patch.object(ravager, "find_dir", return_value=game), \
                                 mock.patch.object(freeze, "WATCH_SECONDS", 0):

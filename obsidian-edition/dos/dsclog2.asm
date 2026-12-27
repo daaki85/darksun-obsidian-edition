@@ -23825,7 +23825,7 @@ probe_scroll:
         call target_mouse               ; (... Enter's click on the chosen enemy: TARGETING)
         cmp word [LOOP_ON], 0           ; (F9's window opened in this pass, or a script's: the rest of the pass
         jne .on                         ;   drew the map and its figures over it. The game's own way out, as
-        add word [cs:s_ip], LOOP_OUT - LOOP_ASKED   ; where it asks this at the pass's start)
+        add word [cs:s_ip], LOOP_OUT - LOOP_ASKED   ; where it asks this at the pass's start: a LEAVE)
 .on:    push word [cs:s_fl]
         push word [cs:s_cs]
         push word [cs:s_ip]

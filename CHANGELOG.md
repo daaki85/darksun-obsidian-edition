@@ -85,7 +85,7 @@ Releases, newest first (2.20.0 and older in the archive):
   is now taken off first, and nothing on the map is drawn while that window is up.
 - **Fixed**: F9 while the party walked could open the LOAD window with floor, strange tiles or shadows drawn over it: nearly every time in Wake of
   the Ravager, now and then in Shattered Lands, and in Wake sometimes with the party standing too. The map's drawing stops where the window opens now.
-- **Dev**: DSCLOG and DSCLOG2's `PROBE_SCROLL` (32 and 16 bytes). Dark Sun Recompiled needs new entry lists for both.
+- **Dev**: DSCLOG and DSCLOG2's `PROBE_SCROLL` (48 and 16 bytes). Dark Sun Recompiled needs new entry lists for both.
 - **Fixed**: an autosave's name could run over the edge of its row. It is shorter now: "Auto 15 Macro, 08:06 fight", "Auto 15 Macro, 16:31 Arena".
 - **Docs**: the README's updating steps say that a save made beside a door to a map of your own needs one change of area too.
 
@@ -94,6 +94,17 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: after a new game, every save loaded in the same sitting, by F9 or by the menu, played the opening's 48 seconds of narration again
   behind the loading picture. It is played once now, and such a load takes about 6 seconds. The fault is the original game's.
 - **Dev**: Dark Sun Recompiled needs its Wake of the Ravager program made again for these four patches; no new entry list.
+
+**ElWardoLoco's findings in Wake of the Ravager** (Preserver Engine; the hit point bar and the saves in both games)
+
+- **Fixed**: Protection from Evil 10' Radius reaches the companions near by, Power Word, Stun lasts as many rounds as the dice say, and
+  Anti-Magic Shell stands for its time (a click on its icon ends it). Breaking free of a strand, an engulfing creature or smothering is the
+  Player's Handbook's bend bars roll. The gravest condition is the one named, and the hit point bar of someone below 0 is empty.
+- **Fixed**: the disc's quiet tunes play once an area's own is over, a badly hurt party's fight has its own music, and two CD drives no longer
+  mean none. A lost fight's last picture is kept in a save, and the options' last switch sleeps under the help page.
+- **Fixed** (both games): a save made while someone stood in a web or a cloud forgot that they did: once it had ended, its effect stayed on them for good.
+  Loading a save that can't be opened no longer empties the game's working file.
+- **Dev**: patches in `ravager.py`, and `bar_below_nothing`, `area_pairs` and `copy_*` in `gamepatch.py`. No helper change; Dark Sun Recompiled needs both programs made again.
 
 **The combat log panel** (Wake of the Ravager)
 
@@ -112,6 +123,8 @@ Releases, newest first (2.20.0 and older in the archive):
   your saves have from yours, where both maps name an item alike.
 - **Fixed**: after you gave an item on your map another name, a second map that was once on the same area, with an item of the old name, took the
   item's place in your saves (#1829). The Loader notes the whole of each item as it builds it now. **Dev**: "made" in `dos/sl-area-items.json`.
+- **Fixed**: one half-written map file in *My own areas* could keep all your other maps out of the game. It is left out by itself now, and the
+  Loader names it.
 - **Fixed**: on Linux, a save that a sync brings back as `save01.sav`, or in a `Cloud_Saves`, is known for the one that was copied, so the newer one
   is copied again too (#1818).
 - **Fixed**: with the saves' folder gone, F5 blamed `quick-saves.json` and said to delete it, and F9 said that there was no quick save yet. Both
@@ -182,6 +195,25 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a quest that uses another map's flag kept that flag's old place after it was moved in the other map. The Journal then listed the
   quest wrongly until the Loader was started again (#1816).
 - **Dev**: `areaquests.maps` looks at the files of the maps whose flags are shared, too. Tests in `test_gamelock.py` let the lock go that they take (#1820).
+**One way of following the game** (both games, branch `claude/one-game-session`)
+- **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
+  saves copied to **Named saves** too, a save made just before the game closed included, and a save that can't be
+  copied written in `play.log`. Only the Loader's window did.
+- **Fix**: `dicelog` begun before the game's helper had loaded waited for good when the game was Wake of the Ravager.
+- **Dev**: the window, the start with no window and `dicelog` each had the steps of following a game written out: the dice
+  log made, attached and let go, the saves copied, how the game ended. They are `following.py` now, held by
+  `test_following.py`.
+
+**launch.py's reports in a file of their own** (branch `claude/split-launch-reports`)
+- **Dev**: how a started game ended and what is told and kept of it (the log's lines, a first-start build's progress, the
+  crash report) is `gamereports.py` now, 300 lines out of `launch.py`'s 2,100. Moved, not changed.
+
+**Psionic disciplines on the creation screen** (both games)
+
+- **Fixed**: a psionicist clicked on and off again left all three disciplines greyed out with none marked, so none could be picked and DONE
+  stayed out of use until the race or class was changed. They are free to pick again. The mod's own fault, since the screen starts with nothing chosen.
+- **Fixed**: a cleric or druid who gave up the psionicist class kept all three disciplines. One is picked now. The fault is the original game's.
+- **Dev**: `cr_blank_psi_disc` replaces the game's code there; no helper change, no new entry lists.
 
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 

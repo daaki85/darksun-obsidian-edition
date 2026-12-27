@@ -776,7 +776,7 @@ More: [saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading). How it w
 
 ### Saves under their names
 
-While its window is open, the Loader copies each manual save into its **Named saves** folder under
+While its window is open, or a game started with no Loader window runs, the Loader copies each manual save into its **Named saves** folder under
 the name you typed. When you save over a slot, the older copy is kept too, in **Earlier saves**.
 **Buttons:** *Open the folder*, *Put a save in a slot...* More: [named
 saves](LOADER.md#named-saves). How it works:
@@ -952,7 +952,8 @@ works:
 
 ### Spells on the Effects screen
 
-A click on a spell's icon on the Effects screen no longer ends it (a psionic power still ends).
+A click on a spell's icon on the Effects screen no longer ends it (a psionic power still ends, and so does Wake of the Ravager's Anti-Magic Shell,
+under which its caster can't cast).
 **Always on.** More: [what the screens show](PLAYING-WITH-THE-MOD.md#what-the-screens-show). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#spells-on-the-effects-screen). **Both games.**
 

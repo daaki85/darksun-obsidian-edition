@@ -629,12 +629,16 @@ def install(folder, dos, game, other_folder=None):
 
 
 def layouts_of(paths):
-    """{file: its layout} of those in PATHS, but for any that can't be read (said as they are built)."""
+    """{file: its layout} of those in PATHS, but for any that can't be read or is half written (said as they are built)."""
     out = {}
     for path in paths:
         with contextlib.suppress(*ERRORS):
             layout = read_layout(path)
-            number(layout["area"], 1, 255)
+            for area in (layout["area"], *layout.get("was", ())):
+                number(area, 1, 255)
+            if not (all(isinstance(spec, dict) for spec in layout.get("items", {}).values()) and
+                    all(isinstance(layout.get(kind, []), list) for kind in ("triggers", "actors"))):
+                raise ValueError("Unfinished")
             out[path.name] = layout
     return out
 

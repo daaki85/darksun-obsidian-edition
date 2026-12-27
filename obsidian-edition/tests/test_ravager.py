@@ -90,6 +90,9 @@ class TableTests(unittest.TestCase):
                             "import_keeps_difficulty",
                             "heal_over_most", "lend_over_most", "lend_nothing",
                             "follower_pace", "follower_next", "far_search", "far_search_time",
+                            "evil_radius_side", "word_stun_over", "word_stun_time", "shell_stands", "condition_weights", "bar_box_signed", "bar_most_signed", "bend_bars", "quiet_tunes",
+                            "effects_click_low", "effects_click_high", "effects_click_spell", "effects_click_shell",
+                            "greq_whole", "join_cut", "synth_one_record", "fight_track_step", "second_cd", "help_last_switch", "help_last_switch_back",
                             "sound_3c", "sound_3e", "sfx_volume_full", "sunstroke_saved", "sunstroke_held", "sheet_party_loop", "sheet_table", "sheet_record_size",
                             "sheet_record_load", "sheet_save_size", "sheet_new_tail", "thief_table", "backstab_dice",
                             "cr_picks", "psi_grant", "psi_grant_psionicist", "psi_count", "psi_list", "psi_cycle",
@@ -134,6 +137,7 @@ class TableTests(unittest.TestCase):
         self.assertEqual(after[0x17], (633, 3))   # (its +1 long sword)
         self.assertEqual(after[0x13], (633, 10))  # (the gladiator's second)
 
+    @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
     def test_mind_bar_bracelet(self):
         """The crypt's bracelet (31412) holds Mental Barrier in the game; the copy makes it Mind Bar's, and changes
         nothing else of it."""

@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from dsloader import launch  # noqa: E402
+from dsloader import gamereports  # noqa: E402
 
 CUT = 4_000_000
 
@@ -28,9 +28,9 @@ class RecompiledLogCutTests(unittest.TestCase):
             body += b"[sb]" + b"y" * (pad - len(body) - 5) + b"\n" if pad - len(body) else b""
             data = first + body + last
             self.assertEqual(len(data), total)
-            with open(os.path.join(d, launch.RECOMPILED_LOG), "wb") as f:
+            with open(os.path.join(d, gamereports.RECOMPILED_LOG), "wb") as f:
                 f.write(data)
-            return launch.recompiled_log_tail(program, time.time() - 10)
+            return gamereports.recompiled_log_tail(program, time.time() - 10)
 
     def test_cut_inside_the_first_line_drops_it(self):
         """6 bytes past the cut: '/home/' is cut off, so the rest of that line goes, not kept as 'ExamplePlayer/game'."""
@@ -55,17 +55,17 @@ class TextEndTests(unittest.TestCase):
 
     def test_cut_inside_a_line(self):
         text = "/home/ExamplePlayer/game\n" + "x" * 19990 + "\nend\n"
-        out = launch._text_end(text)
+        out = gamereports._text_end(text)
         self.assertNotIn("ExamplePlayer", out)
         self.assertTrue(out.endswith("end"))
 
     def test_cut_on_a_line_start(self):
         line = "/home/ExamplePlayer/game\n"
         text = "abc\n" + line + "x" * (20000 - len(line) - 4) + "\nend"
-        self.assertTrue(launch._text_end(text).startswith(line.strip()))
+        self.assertTrue(gamereports._text_end(text).startswith(line.strip()))
 
     def test_short_text_whole(self):
-        self.assertEqual(launch._text_end("a\nb\n"), "a\nb")
+        self.assertEqual(gamereports._text_end("a\nb\n"), "a\nb")
 
 
 if __name__ == "__main__":

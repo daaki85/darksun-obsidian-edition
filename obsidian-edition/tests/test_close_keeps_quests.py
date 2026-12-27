@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import dicelog, journal, quests, ravlog
+from dsloader import dicelog, gamereports, journal, quests, ravlog
 
 try:
     import tkinter  # noqa: F401  (the only thing allowed to be missing: the viewer's own imports must not hide)
@@ -110,7 +110,7 @@ class FinalSnapshotTests(unittest.TestCase):
             view.guest = SimpleNamespace(proc=Mock(by_file=True), refused=[])
             view.status, view.dice_status = Mock(), Mock()
             view._append_dice, view._start_state = Mock(), Mock()
-            with patch.object(viewer.launch, "game_end_note", return_value=""):
+            with patch.object(gamereports, "game_end_note", return_value=""):
                 view._dosbox_closed()
             self.assertIsNone(view.dice)
 

@@ -856,7 +856,10 @@ THAC0. Verified in play (no log kept). Tests: `test_thac0_line`.
 `cr_keep_sphere*`; the sequel's the same names in `ravager.py`). The game gave a new character class
 3 (fighter) and the discipline mask 80h (psychokinesis) as the screen opened (65CB1h, 660E0h) and
 again on a race change (633B0h, 633FCh), and a priest's click put AIR in the sphere mask (4982h;
-the sequel's 42C0h/42C2h): those bytes are 0 now. The die switched on the class-slot count (one,
+the sequel's 42C0h/42C2h): those bytes are 0 now.
+A psionicist taken back (6358Bh's second half, 635CCh; 6B352h) marked P-KINESIS and put the other two
+out of use; `cr_blank_psi_disc` clears the disciplines' window instead (63F85h, 6BD0Ch: no mark, all in
+use) before the spheres' or the disciplines' window opens, as the first reads the marks still on it. The die switched on the class-slot count (one,
 two or three classes) and with none rolled nothing but the age: `cr_roll_any` counts the class
 bits into the first loop's count, so every case runs the one loop (the least scores are already 3
 for no class, `least_scores`). The two loops it no longer reaches hold `cr_ready`, DONE's check (a
@@ -1902,6 +1905,9 @@ is left on: two jumps in the screen's click handler (DSUN.EXE 7F226h and
 out instead of to the routine ending an effect. A psionic power's (spells 8Ah-ABh) still ends, as stopping it there is
 how a power is dropped.
 
+Wake of the Ravager's handler (8B08Fh, four patches `effects_click_*`) does the same, but for Anti-Magic Shell (spell 68):
+its caster can't cast while it stands, so a click ends it, by the way a power takes past its mark in the character's record.
+
 ## CHOOSE A SPELL's grid
 
 ([In the bugs fixed](GAME-BUGS.md#numbers-and-pointers-on-screen); `spellgrid.py`.) The window (WIND 17500 in RESOURCE.GFF) has 21
@@ -1941,7 +1947,8 @@ window never sees them: it puts each save it finds in the row its number names,
 with room for ten, and a `SAVE11.SAV` would be written past the end.
 
 Saves under their names (`dsloader/namedsaves.py`): every few seconds the
-Loader looks at the 40 slots' files of pages 1 to 4 (not the QUICK page's: its slots are written
+Loader (its window, the start with no window and `dicelog`: `following.NamedSaves`; `play` once more as the game has
+closed, and never in an area test) looks at the 40 slots' files of pages 1 to 4 (not the QUICK page's: its slots are written
 over in turn, each with the day and time in its name, so a copy of each would only come and go;
 `cloud_saves` before the game folder, as
 GOG's DOSBox mounts it over the folder), and copies a save whose bytes differ to

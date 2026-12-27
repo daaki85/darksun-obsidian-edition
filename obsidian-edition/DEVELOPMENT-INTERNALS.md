@@ -271,7 +271,7 @@ the one place for the sizes; the sections after them name the symbols only.
 | Conventional (0-9FFFh) | 640 KB | DOS and the shell 8 KB; the game the rest: 97 KB free with the map open (the unmodded game's 57 KB) |
 | C000h-C7FFh | 32 KB | the video BIOS (ROM) |
 | C800h-C9FFh | 8 KB | DOSBox's own tables (`DOS_PRIVATE_SEGMENT`, handed out from C800h up: to C8C0h with the game running) |
-| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 89.7 KB (91,808 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 165Ah) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); `UMB_KEPT`'s spare, below, is today's figure |
+| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 89.7 KB (91,840 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 165Ch) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); `UMB_KEPT`'s spare, below, is today's figure |
 | F000h-FFFFh | 64 KB | the BIOS (ROM) |
 | 1 MB-1 MB+64 KB | 64 KB | the HMA (A20 on): DSCLOG's [far block](#the-far-block), 65,484 bytes, 36 free |
 | above | 31 MB (`memsize=32`) | XMS: the game's memory layer (VMEM) |
@@ -301,7 +301,7 @@ So DSCLOG's needs (`UMB_NEED`, sized for D00Ah-F000h) fit with about 10 KB less 
 ### The limits
 
 Each fails the build when passed (a negative `times`). The figures are the committed `dos/DSCLOG.EXE`'s,
-91,584 bytes: the 32-byte header, the segment's image of 64,976 and the tail's 26,576 (`TAIL_BYTES`).
+91,616 bytes: the 32-byte header, the segment's image of 64,992 and the tail's 26,592 (`TAIL_BYTES`).
 `test_dsclog_room` fails when this page gives another build's (`test_the_page_gives_this_builds_room`,
 which names each figure to write), so a change to the helper brings them level in the same commit.
 What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and the memory passes' logs
@@ -309,10 +309,10 @@ What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and th
 
 | Limit | Used | Room | Spare |
 |---|---|---|---|
-| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 63,984 + `AFTER_INSTALL` 992) | 64,976 bytes | 65,536 | 560 bytes: 304 past `test_dsclog_room`'s margin of 256 |
+| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 64,000 + `AFTER_INSTALL` 992) | 64,992 bytes | 65,536 | 544 bytes: 288 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
-| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 7,818 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 364 |
-| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 9,440 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 278 (about 4.4 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so by Daaki's choice (2026-11-29). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log reports it (`heapcheck.GHOST_LOW_LINE`) |
+| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 7,820 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 362 |
+| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 9,442 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 276 (about 4.4 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so by Daaki's choice (2026-11-29). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log reports it (`heapcheck.GHOST_LOW_LINE`) |
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
 | the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 64 names, 50 types | the same | 0: a new one raises both sides' count (the steps, both games: `names.py`'s docstring); it costs no resident memory (the game's tables are as long as the chunks) |
 
@@ -538,8 +538,8 @@ there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops a
 ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 bytes; 30
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,280, so 2,256 bytes of the segment free, 208 past `MARGIN`; `UMB_NEED` 7,730 and
-`UMB_KEPT` 8,013 paragraphs of the 8,182 (`UMB_PLAIN`, above). A port that needs more of the segment
+`IMAGE_END` 63,280, so 2,256 bytes of the segment free, 208 past `MARGIN`; `UMB_NEED` 7,731 and
+`UMB_KEPT` 8,014 paragraphs of the 8,182 (`UMB_PLAIN`, above). A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted):
@@ -583,7 +583,7 @@ What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted)
 | | no wizard slot for a robe +2 with a power of its own (`VEILED_SLOT`) | 16 | 16 |
 | | F5 and F9 kept for the Loader while the game writes a quick save (`QS_SAVING`) | 16 | - |
 | | the copied combat log panel drawn over at once as the view moves (`VIEW_MOVED`) | 48 | - |
-| 12-27 | F9's window left alone by the rest of the map's pass (`LOOP_OUT`; DSCLOG 32) | 16 | - |
+| 12-27 | F9's window left alone by the rest of the map's pass (`LOOP_OUT`; DSCLOG 48) | 16 | - |
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
 `section tail` / `section image` pair around it, in place, so the lines round it are untouched) and
@@ -712,10 +712,10 @@ DOSBox closing with no error noted and no `GAMEOK.TXT` means the game was cut
 off while it ran (`launch.CUT_OFF`), and that is a crash report too.
 
 With DOSBox-X as the engine the same files are written (the autoexec is the same), the report's
-first line names DOSBox-X (`launch.closed_line`; on Linux a DOSBox killed or crashed has a
+first line names DOSBox-X (`gamereports.closed_line`; on Linux a DOSBox killed or crashed has a
 negative exit code, told as "ended by signal N"), and in place of GOG's DOSBox's `stdout.txt` and
 `stderr.txt` the report has the end of `dosbox-x/dosbox-x.log`, what DOSBox-X printed
-(`launch.dosbox_output`).
+(`gamereports.dosbox_output`).
 
 ### The freeze report
 
@@ -816,7 +816,7 @@ the [recompiled program](RECOMPILED.md) when it is found or remembered; DOSBox-X
 default; GOG's DOSBox. For the sequel the recompiled program is taken only when it has the sequel's
 mod built (`build/ds2o`) or a release's `builder` folder to build it on first start
 (`launch.recompiled_has_sequel`), else DOSBox. While that first-start build runs the game can't be connected to, so the
-window's status line says how far it has got (`launch.recompiled_build_line`, from the `build/<tag>/progress.json` the
+window's status line says how far it has got (`gamereports.recompiled_build_line`, from the `build/<tag>/progress.json` the
 builder writes beside the program every two seconds: percent, step, time so far and left; taken as running while
 written in the last `BUILD_PROGRESS_FRESH`, 20 s; `tests/test_recompiled_build_line.py`). Restore defaults removes `engine` (`SWITCH_DEFAULTS` has `None` for it). Wake of the
 Ravager follows the same engine (`launch._launch_wotr`): with DOSBox-X, `_launch_wotr_dosbox_x`
@@ -871,7 +871,7 @@ taken (`process.is_dosbox_x`: a `dosbox-x` beside a `dosbox` is never taken for 
 other way), and two of a kind are listed for `--pid` as before. The window's status line says
 "Connected to the game (DOSBox-X, process N, through its memory file PATH)".
 
-**The end.** `launch.closed_line` names what closed ("DOSBox-X closed."; ended by a signal on
+**The end.** `gamereports.closed_line` names what closed ("DOSBox-X closed."; ended by a signal on
 Linux, "it was ended by signal 9 (killed)"), `GAMEEND.COM` and `GAMEOK.TXT` work as on 0.74 (a
 DOSBox-X closed mid-game is a [crash report](#the-crash-report) with
 "The game didn't end on its own"), and `launch.release_game` removes the memory file once the
@@ -1802,3 +1802,7 @@ The addresses are Shattered Lands'. The sequel is likely alike where nothing say
 | The exclusive-or line and point read plane 0, not the point's plane (the read map is never set), so a point in columns 1 to 3 of a group of four is not erased by drawing it again (2026-12-10) | the line 166B5h and the point 16B58h (the `xor` at 16967h, 16993h, 16B0Bh, 16B2Fh; the sequel 18BE5h, 19088h); the box of four lines 2E8E4h | drew with them and erased by drawing again over a picture whose four pixels of a group differ |
 | A new character without the psionicist class has only the CON, INT and WIS bonus as PSP; the level-up check, run for every member at each XP award, also gives 4 a level, so the first award raises it (a 7th-level gladiator by 28), once (2026-12-24) | the creation routine's way out for no psionicist (the sequel's 6D75Dh) against the level-up check's (95091h, 95164h) | worked out PSP at creation, or read a rise of it as a level gained |
 | The cutscene request (REQUEST 6) tests DS:1162h, a music device installed, not the game menu's music switch (DS:11AAh): the Preserver Engine's "cutscenes need a music device" (2026-12-15) | REQUEST 6, 809F7h | let a copy run with no music device set (GOG's and Steam's set one) |
+| Wake: a base price of -100 to -1 makes a better price dearer (ElWardoLoco, 2026-12-27) | 9152Ah, 9163Dh | gave a shop such a price (no script of the game does) |
+| Wake: an item of 256 charges or more keeps only the low byte (ElWardoLoco, 2026-12-27; Shattered Lands the same, 721E4h) | 7A942h | gave an item so many (the most any has is 114) |
+| Wake: a drain of levels divides by nothing (ElWardoLoco, 2026-12-27) | 95D45h | let a drain of levels reach a member of the party (no spell or foe's does) |
+| Wake: the draw of a tune never comes to the list's last (ElWardoLoco, 2026-12-27) | 1D6BEh, 1D839h | mended the draw: `areamusic.fights` counts on it to keep other maps' tunes out of a fight |

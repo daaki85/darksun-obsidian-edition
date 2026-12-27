@@ -230,6 +230,13 @@ push. Do it at each stop, not only at the end: a pause can lose the container.
    games at the end. Remove the workflow before the pull request merges. The gythka's
    [workflow](logs/files/2026-11-30-playcheck-gythka.yml) is the template (a fight in each game).
 
+6. **The player's own start on Linux** (`python3 -m dsloader play --game-dir FOLDER --dosbox`, or the window's Play
+   buttons: the real launch, locks, saves' copies and crash reports, which `start.sh` goes round): in a copy of the
+   game's folder, put a copy of `/usr/bin/dosbox` at `DOSBOX/DOSBox.exe`. A script there that runs dosbox won't do: the
+   process is then named otherwise than the lock file says, so the Loader takes the game as gone. On Dark Sun Recompiled
+   `--recompiled .../build/cmake/dsun`, with a link `build/cmake/build` to `build/`, where it looks for its builds. A first
+   start prepares the files for 20 to 60 seconds: wait for `play.log`'s "follows" line, not for a number of seconds.
+
 ## The walkthrough
 
 `sh setup_guide.sh` makes the user's copy of the walkthrough (from the private repository's
@@ -301,7 +308,11 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   keep in `saves/`, use F1 (2026-12-08; `qsave.py 1` then said "no answer (1) in 20 s" in a new
   game's pens).
   - F5, F9 and the autosaves need the game's folder in the Loader's lock file. `start.sh`, `ravstart.sh` and
-    `start_dosboxx.sh` put it there (`notegame.py`); for a DOSBox started another way: `notegame.py PIDFILE FOLDER`.
+    `start_dosboxx.sh` put it there (`notegame.py`); for a DOSBox started another way: `notegame.py PIDFILE FOLDER`, and
+    with `recompiled` after it for Dark Sun Recompiled (`start_recomp.sh` and `ravload_recomp.sh` do).
+  - F5 and F9 within one pass of the dice log (0.25 s): the F9 is dropped, so wait a second between them. In Shattered
+    Lands F9 up to 1.5 s after F5 draws a patch of map tiles over the LOAD window (Recompiled, 2026-12-26; left for
+    after 2.22.0).
   - `qsave.py SLOT [NAME]` asks DSCLOG for a save as the Loader does and times it; `qsave.py load`
     opens the LOAD window; `qsave.py state` prints the keys, the counts, `SAVE_REQ`, the main
     loop's count, DS:0BC9h (1 on the map, 2 with a window, a talk or a screen up) and the game's

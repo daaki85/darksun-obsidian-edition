@@ -835,6 +835,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26](2026-12-26-wake-alone.md) | Wake of the Ravager with no Shattered Lands on the computer: the combat log's words, the names over the map, eight weapons' pictures, Bakula in the Journal |
 | [2026-12-26](2026-12-26-charmed-last-foe.md) | A charmed companion as the last foe: the fight ends there now, both games; and a computer-run archer with an arrow left that never ended its turn |
 | [2026-12-26](2026-12-26-both-games.md) | Both games needed: the Loader and Recompiled started with one of them missing, a wrong folder, an older settings file, Steam's layout and a stand-in disc copy |
+| [2026-12-26](2026-12-26-one-game-session.md) | One way of following the game: the window, the start with no window and `dicelog`, both games, DOSBox and Recompiled |
 | [2026-12-26](2026-12-26-idle-figures.md) | People and beasts that move while they stand, on Recompiled, and a picture loaded without its end that stopped the game |
 | [2026-12-26](2026-12-26-whole-map.md) | One whole map made in the area editor's windows and played in both games: no false questions, six pages that lost a typed word, the talk, shop, fight, reward and doorway |
 | [2026-12-26](2026-12-26-crowd-comes-in-once.md) | The arena's crowd took turns vanishing in the first bouts: a `show` in a script the game runs again and again |
@@ -866,6 +867,11 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26](2026-12-26-healing-over-the-maximum.md) | Healing past the maximum: the cause in both games, before and after |
 | [2026-12-26](2026-12-26-followers.md) | Allies who stay behind: the far search made at every turn, the wait between steps, the spiders taken off the map |
 | [2026-12-27](2026-12-27-quick-saves-and-old-map-names.md) | Quick saves with the older ones only in the cloud, with their folder gone, in turns with RecompLauncher and after a second start, and a friend's map under your map's old name: both games beside 3.0.0, two faults found |
+| [2026-12-27](2026-12-27-old-lists-last-rows.md) | Wake of the Ravager: the catacombs' black (the map's own rock), the difficulty window in the first scene, damaged saves, the tome and bracelets in the wide view |
+| [2026-12-27](2026-12-27-psionicist-taken-back.md) | A psionicist clicked on and off on the creation screen: the disciplines stuck, and a cleric keeping all three; both games, and the unmodded one |
+| [2026-12-27](2026-12-27-wards-wake-faults.md) | ElWardoLoco's findings in Wake: the shell, breaking free, the quiet tunes, a save made in a web, before and after |
+| [2026-12-27](2026-12-27-sheet-columns.md) | The wide character sheet's columns in line, both games on Recompiled |
+| [2026-12-27](2026-12-27-bracelet-carriers.md) | Wake of the Ravager: the six foes with a bracelet killed, followers who fall behind, the Underdark white after a second test jump |
 
 ## files/
 

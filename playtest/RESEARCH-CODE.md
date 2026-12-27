@@ -419,6 +419,12 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   Loader that started the game wide would: for a 4:3 check (`DS_WIDE=0`) attach `python3 -m dsloader dicelog --pid PID`
   from `obsidian-edition/` instead (2026-12-09, logs/2026-12-09-wide-effects-read-lang.md). At 1920x1080, E on the map
   opens the Effects screen; its portraits are at window 510,320, 765,320, 510,620 and 765,620, and its inventory icon is at 535,900.
+- **The wide inventory by clicks, and beside the 4:3 page** (2026-12-27, logs/2026-12-27-sheet-columns.md): on a display of
+  1940x1130, `xdotool windowsize $W 1930 1113`, and add 5,28 to every place here. The title's LOAD SAVED GAME is at 960,592,
+  the first slot at 660,270 (Wake 795,270), LOAD at 1425,270. At this size Shattered Lands' title can take over a minute after
+  `start_recomp.sh`: look at a grab before the clicks. The four members are at 138,170 / 365 / 557 / 750. For
+  Recompiled's `tests/wide_sheet.py`, take the 4:3 page with `DS_WIDE=0` in a window of 970x753 (the picture 960x720) and read
+  pixel (3x + 1, 3.6y + 1.8) for each of the 320x200.
 - **A shop on the wide view, both games** (2026-12-12, logs/2026-12-12-wide-shop-shelf.md): at 1920x1080 (Xvfb
   1920x1200) the clicks are the window's own: from `selling-junk-celgor` (`selling-junk-user` has no pens' defiler since 2026-12-20) he is at window (905, 405) (the eye, his
   Look box, the lips at 990,470, then 1, two text-box clicks, 1, one click); from `ravager-after-ambush` `ravgo.py y

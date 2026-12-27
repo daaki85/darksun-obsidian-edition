@@ -411,7 +411,8 @@ the Ravager:* the same messages flash in the game's own message box over the inv
   the level, Flesh Armor 10 less the psionicist level, Magical Vestments 5, 1 better for each 3
   levels above 5). Armour already better is kept.
 - **A click on a spell's icon leaves the spell on**; a psionic power still ends, as that is how a
-  power is stopped. *Without the mod:* a click on an effect's icon ended it, so a stray click lost a
+  power is stopped, and so does Anti-Magic Shell in Wake of the Ravager, as nobody can cast inside
+  it. *Without the mod:* a click on an effect's icon ended it, so a stray click lost a
   spell.
 
 *In Wake of the Ravager:* the effect's own name carries the charges (ARMOR (14 CHARGES)). An item's

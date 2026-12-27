@@ -574,6 +574,26 @@ def main_hand_first(at: int, item_size: int, items: int, slot: int, type_size: i
     return code + b"\x90" * (length - len(code))
 
 
+# A bar's length in pixels (cx: the number x 164 / the most / 2, the same bytes in both games' programs: the number
+# [bp+10h], the most [bp+0Eh]) as the game has it, and with none for a number below 0, which it read as past 65,000
+BAR_LENGTH = bytes.fromhex("8b4e10" "69c9a400" "837e0e00" "7409" "8bc1" "33d2" "f7760e" "8bc8"
+                           "bb0200" "8bc1" "33d2" "f7f3" "8bc8")
+BAR_LENGTH_SIGNED = bytes.fromhex("8b4e10"      # mov cx,[bp+10h]
+                                  "0bc9" "7d02" "33c9"  # or cx,cx / jge / xor cx,cx: none below 0
+                                  "6bc952"      # imul cx,cx,82
+                                  "8bc1"        # mov ax,cx
+                                  "837e0e00" "7405"     # cmp word [bp+0Eh],0 / je
+                                  "33d2" "f7760e"       # xor dx,dx / div word [bp+0Eh]
+                                  "8bc8") + b"\x90" * 6  # mov cx,ax
+
+# The games' copy of a file onto another (the sequel's 3A640h, SL's 35E2Ah: a save made of DARKRUN.GFF, and DARKRUN.GFF
+# of a save) opened, and so emptied, the target even when the source hadn't opened. The source's handle in SI, a -1 goes
+# past the target's opening, DI still -1; the way out takes SP from BP, over what the skipped call leaves on the stack
+COPY_OPENS = bytes.fromhex("83c406" "8bf0" "b8023050" "16" "8d86d6fe" "50")
+COPY_OPENS_SOURCE_FIRST = bytes.fromhex("8bf0" "40" "7414" "90" "680230" "16" "8d86d6fe" "50")
+COPY_OUT = bytes.fromhex("5f5e8be55dcb" "5f5e8be5")  # (the second never reached; its last byte is the next segment's)
+COPY_OUT_FROM_BP = bytes.fromhex("8da6d2fe" "5f5e8be55dcb")
+
 EXTRA_HP_READS = (0x7878E, 0x787A4, 0x787BF, 0x787CF)  # (extra_hp_record's: Extra Hit Points' renewal)
 
 PATCHES = (
@@ -1882,6 +1902,13 @@ PATCHES = (
     Patch("price_buy", 0x8384B, bytes.fromhex("268b4f06"), _interrupt(VEC_PRICE, 4)),
     Patch("price_shown", 0x83BB1, bytes.fromhex("268b4f06"), _interrupt(VEC_PRICE, 4)),
     Patch("price_afford", 0x8310C, bytes.fromhex("66260fbf4706"), _interrupt(VEC_PRICE_EAX, 6)),
+    # The hit point bar of a creature below 0 hit points was drawn full (ElWardoLoco's finding, Preserver Engine)
+    Patch("bar_below_nothing", 0x725EC, BAR_LENGTH, BAR_LENGTH_SIGNED),
+    # The sequel's "area_pairs": SAVE 25 is the count of the effects, and the count of who stands in which laid area beside
+    # it (DS:1E26h; the pairs are SAVE 24) was left out
+    Patch("area_pairs", 0x3EA80, bytes.fromhex("02000000"), bytes.fromhex("04000000")),
+    Patch("copy_source_first", 0x35EA7, COPY_OPENS, COPY_OPENS_SOURCE_FIRST),
+    Patch("copy_way_out", 0x35F8F, COPY_OUT, COPY_OUT_FROM_BP),
     # A stack bought: its price times its count, worked out in a word ("mov ax,cx / imul bx / movzx eax,ax",
     # 838ACh for the test against the party's money, 838C1h for the charge, and "imul dx" at 83C0Fh for the
     # price under it, sprintf's "%d$"): a total past 65,535 was charged what was left of it, and one past
@@ -1988,7 +2015,7 @@ PATCHES = (
     # sphere or kit marked by itself. The game put in a fighter with P-KINESIS as the screen opened
     # and at a new race or sex ("push 3" before its two calls to 63C95h: class 0, none; DS:4980h, the
     # disciplines marked, 80h: none), and the first sphere at a click on a cleric, druid or ranger
-    # (DS:4982h); and P-KINESIS again at a psionicist taken back. DSCLOG puts no kit (KIT_OPEN).
+    # (DS:4982h). DSCLOG puts no kit (KIT_OPEN).
     Patch("cr_blank_open_disc", 0x65CB1, bytes.fromhex("c70680498000"), bytes.fromhex("c70680490000")),
     Patch("cr_blank_race_disc", 0x633B0, bytes.fromhex("c70680498000"), bytes.fromhex("c70680490000")),
     Patch("cr_blank_open_class", 0x660E0, bytes.fromhex("6a03"), bytes.fromhex("6a00")),
@@ -1996,7 +2023,18 @@ PATCHES = (
     Patch("cr_blank_cleric_sphere", 0x634E6, bytes.fromhex("c70682498000"), bytes.fromhex("c70682490000")),
     Patch("cr_blank_ranger_sphere", 0x63527, bytes.fromhex("c70682498000"), bytes.fromhex("c70682490000")),
     Patch("cr_blank_druid_sphere", 0x63568, bytes.fromhex("c70682498000"), bytes.fromhex("c70682490000")),
-    Patch("cr_blank_psi_disc", 0x635CC, bytes.fromhex("c70680498000"), bytes.fromhex("c70680490000")),
+    # A psionicist taken back: none of its three disciplines left marked, all three open to a click. The
+    # game marked P-KINESIS again and put the other two out of use (a click on P-KINESIS freed them); with
+    # only the mark left out, all three stood out of use with nothing to click (Daaki, 2026-12-27). And a
+    # cleric or druid kept all three: the spheres' window opening (640E4h) reads the marks still on the
+    # disciplines'. So: DS:4980h 0, the disciplines' window (DS:0EA2h, when up) cleared (63F85h), then the
+    # spheres (640E4h) for a cleric or druid, else the disciplines (641B9h), as the game had it. It ends
+    # before the old loop's far calls (6362Ah on), whose segments the overlay manager still fills in.
+    Patch("cr_blank_psi_disc", 0x635CC, bytes.fromhex(
+        "c7068049800068d20766ff36a411900ee8d80a83c4060bc0751468d30766ff36a411900ee8c40a83c4060bc0"
+        "7408900ee8e50ae99200900ee8b20bc706ae498000bef60733ffeb7aa1ae498506804975676a0366"), bytes.fromhex(
+        "c7068049000066833ea20e0074126668f607f80766ff36a20e0ee89c0983c40868d20766ff36a4110ee8bf0a"
+        "83c40608c0751a68d30766ff36a4110ee8ac0a83c40608c075070ee8a30be97b000ee8c70ae97400")),
     # ... and the die rolls the six scores with no class too (the game's die rolled them in one of
     # three loops, by how many classes, and with none only the age): the classes' count worked out
     # (DS:63B32h's mask: its bits counted into [BP-2], free till 659C5h) and the one-class loop run

@@ -46,3 +46,42 @@ Daaki chose both shapes for every short: 1920x1080, and an upright 1080x1920 cut
 - **The pointer in a corner of the window scrolls the map**: leave it on a wall, a little way in.
 - **GSEQ 8** has its big hits at 89.56 s and 109.56 s, with the same beat as GSEQ 9.
 - **Water**: a basin stands by the wall south-east of the market's middle in Draj, about (94, 71).
+
+## The third short: Shapeshift (2026-12-27)
+
+Driven with [the shapeshift plays' script](files/2026-12-26-shapeshift-drv.py) (its game 4, Recompiled, pointed at this kit's folder and display). Nothing saved.
+
+| Clip | Where | What it shows |
+| --- | --- | --- |
+| sh_wyv3, sh_mast3, sh_jag3 | `arena-celgor-user`, Cermak a druid of 7, 12 and 3 (Shapeshifter), a Dune Reaper (object 149) put at 36, 18 and Paralyzed, 25 to 9 hit points | the walk out, the USE screen's paw, the change, the charge and the kill |
+| sh_drake2 | `ravager-after-ambush`, Terrannus a druid of 17 (`ravlevel.py`), `startat.py --rav 0x32 113 75` | the change into a fire drake in Tyr's street, its charge at the thugs |
+
+- **Hold the foe for a clean shot**: the first takes had the Dune Reaper walk up to the party while the druid changed.
+- **Take `startat.py`'s boxes away once the fight is on** (`take_boxes`): with them left, the druid's walk put a second foe down on top of the first.
+- **An end-of-fight walk in the arena** puts the next jump a square further east each time; load the save again after four or five.
+- **Tyr's thieves without the long walk**: that jump lands behind the wall from them. Walk round to the open side, click south, answer 3, Space.
+- **A member of a race with a cleric's class before** may still have Turn Undead: the paw is then at 175, 146.
+- **GSEQ 13** has a beat of 6/13 s, drops at 49.3 s and has its big hits at 50.76 s and 69.22 s.
+- **Loading**: the title takes 12 to 15 seconds here, so `loadsl` clicks again until the party stands on a map.
+
+## The fourth short: figures that move (2026-12-27)
+
+Creatures put down with [own-idle-put.py](files/2026-12-26-own-idle-put.py), then `startat.py` back to the party's square. Nothing saved.
+
+| Clip | Where | What it shows |
+| --- | --- | --- |
+| stock_pens | `pens-after-arena` in the unchanged game | two figures in the pens' hall, still |
+| id_pens | the same save on Recompiled, the party where it loads | the party and a guard breathing |
+| id_market | `startat.py 0x2e 83 88` by day | Draj's captives in their pen of bones, and its guards |
+| id_des1 | area 7 at (42, 52): wyvern `160,36,48`, jaguar `5274,48,48`, mastyrial `162,36,55`, screamer beetle `150,48,55` | each one's own movement |
+| id_des2 | the same place after a fresh load: floater `5000,36,47`, silt spawn `5036,36,55`, Sand Howler `166,49,48`, fire elemental `172,48,55`, braxat `5312,42,58` | the same |
+| id_tyr | Wake, area 32h at (100, 78): mind flayer `439,106,74`, yuan-ti `433,95,82`, fire elemental `420,106,82` | not used: the street is dark |
+| id_forest | Wake, area 1 at (106, 86): giant snake `5,99,83`, mind flayer `439,113,90`, yuan-ti `433,96,86` | the mind flayer |
+
+- **None of these start a fight** while the party stands still, so the film can run for 24 seconds.
+- **`camera.py` leaves strips of the old view** in the wide picture: move the party with `startat.py` instead.
+- **In the pens, squares near (97, 28) start the guard's talk**, and one near the forest road in Wake starts the bandits' about 20 seconds after
+  the party arrives, and another man's 10 seconds after theirs. End a talk before filming and look at the last picture of the film.
+- **Most of the snake's time is spent lying still**: film it for longer than 10 seconds.
+- **GSEQ 15** has a beat of 5/12 s, is quiet from 90.6 s, comes in at 93.73 s and has a last hit at 109.56 s.
+- **Water**: none in the desert or on the forest road.
