@@ -63,7 +63,7 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
    party first (`foeset.py N ... hp=200`, autosave and quick saves off), click the speech away and pass every
    party turn with `passto.sh 99` (it never reaches turn 99, so it passes until PASS_LIMIT). Hide the combat
    log panel first (`panel.sh hide`), or passto's clicks land on it and the turn waits.
-7. **Shots**: a bow is used only against a foe not beside the archer: Tab + Return walks it up and
+7. **Shots**: a bow is used only against a foe not beside the archer: with the Walk pointer Tab + Return walks it up and
    strikes (with its melee weapon, or bare-handed with none), even from afar. To shoot: on its
    turn `pointer.py attack`, then a click on the foe's figure 10 pixels above its feet (`foepos.py`
    lists each living foe's place on the screen), the archer not next to that foe (one beside a foe

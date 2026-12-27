@@ -117,7 +117,8 @@ The game underneath is the same. It still sees only its own small view, a part o
   combat log, it glides to them. **H** brings it back to the leader.
 - **Click anywhere to walk there.** The party finds its own way, up to 80 squares.
 - **Looking and talking** reach 20 squares, but not through walls. The pointer has a red ring over whoever you can't reach.
-- **The chance to hit** shows over enemies near the member whose turn it is, not over those far out.
+- **The chance to hit** shows over enemies near the member whose turn it is. To see it for one farther
+  out, choose them with [**Tab**](PLAYING-WITH-THE-MOD.md#choosing-an-enemy-tab-and-enter) first.
 - **Enemies may step in from the side.** The game brings some of them on where it thinks that you can't see them.
 - **To scroll**, put the pointer at the window's edge, or hold the mouse wheel down and drag.
 

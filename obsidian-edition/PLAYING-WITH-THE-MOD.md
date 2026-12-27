@@ -111,11 +111,11 @@ Up to four messages appear together. Near the top edge they appear below the fig
 ## Choosing an enemy: Tab and Enter
 
 On your turn **Tab** chooses the nearest enemy. Press it again for the next one. **Shift+Tab** goes back.
-A red ring marks your choice and the view moves to it. You can turn the ring off in Options.
+A red ring marks your choice. If the enemy is out of sight, the view moves there. You can turn the ring off in Options.
 
 Check [your chance to hit](PLAYER-GUIDE.md#the-chance-shown-before-the-swing), then press **Enter** to attack.
-If the enemy is out of reach, you walk up to it first.
-This works even when another figure stands in front, and with the keypad's Enter too.
+With the Attack pointer you shoot, if your bow or sling can. Otherwise you walk up to the enemy and strike.
+This works even when another figure stands in front.
 
 ![Selected enemy in a red ring](docs/rings.png)
 

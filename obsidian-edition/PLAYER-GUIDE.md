@@ -238,7 +238,7 @@ Point at an enemy on your turn, and a number floats over it. **12+ (45%)** means
 It is the number for the attack a click would make. With Walk that is your melee weapon. With Attack it is your bow or sling, if it can shoot now.
 Look shows none.
 
-**Tab** shows the same number in the top line of the combat log. The dice log then lists every weapon you hold.
+**Tab** shows your melee weapon's number in the top line of the combat log. The dice log then lists every weapon you hold.
 
 - **Behind 10+ (55%)** is your chance from behind. If you have to walk first, you may see both numbers.
 - **Unseen 10+ (55%)** is the shot of a hidden archer.
