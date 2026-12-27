@@ -33,7 +33,8 @@ class Game:
         return self.returncode
 
 
-class WindowTests(unittest.TestCase):
+class LoaderWindow(unittest.TestCase):
+    """A Loader window with settings of its own and no game, for WindowTests and test_new_release.py."""
     def setUp(self):
         try:
             self.root = tk.Tk()
@@ -69,6 +70,8 @@ class WindowTests(unittest.TestCase):
         self.root.update_idletasks()
         return v
 
+
+class WindowTests(LoaderWindow):
     def test_says_it_is_getting_ready_before_the_files_are_made(self):
         v, said = self.window(), []
         with mock.patch.object(launch, "launch", lambda *_, **__: said.append(v.status.get()) or (Game(), None)):

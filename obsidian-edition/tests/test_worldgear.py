@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import dataitems, game, icons, names, npcitems, restrict, worldgear  # noqa: E402
+from dsloader import dataitems, game, icons, names, npcitems, restrict, weaponchoice, worldgear  # noqa: E402
 
 
 def gift(name):
@@ -264,7 +264,7 @@ class WorldGearTests(unittest.TestCase):
     def test_mend_items(self):
         """A saved game's Flame Blade (an obsidian long sword +1 of the name's entry) made the
         Searing Blade wherever it is, once, and its Grey's Scale with no plus made +2, and
-        its Chitinward +1 made plain; any other obsidian long sword, and a piece as it is now, left alone."""
+        its Chitinward +1 made plain, and its items at their prices now, Koeatl's Cloak at the game's own; any other obsidian long sword, and a piece as it is now, left alone."""
         from dsloader import greyscale
         from unittest import mock
         from dsloader import ring
@@ -286,6 +286,13 @@ class WorldGearTests(unittest.TestCase):
                     bytearray.fromhex("1ffa00000000e80300003c000000000006ff0f2700"),      # (the Announcer's gem)
                     bytearray.fromhex("94fa010000000500000005000000000006ff0f2700")]      # (not coins)
 
+        bone = worldgear.weapon(weaponchoice.PLAIN[worldgear.KIND("cahulaks")])
+        pairs = len(records)
+        for value, plus in ((1, 0), (10, 0), (12, 0), (11600, 1)):  # (the last two as they should be)
+            records.append(bytearray(bone))
+            struct.pack_into("<H", records[-1], 6, value)
+            records[-1][game.ITEM_PLUS] = plus
+
         class Guest:
             def write(self, at, data):
                 records[at // game.ITEM_SIZE][at % game.ITEM_SIZE:at % game.ITEM_SIZE + len(data)] = data
@@ -303,14 +310,15 @@ class WorldGearTests(unittest.TestCase):
         class Game:
             guest = Guest()
         with mock.patch.object(ring, "Items", Items):
-            self.assertEqual(worldgear.mend_items(Game()), 7)
+            self.assertEqual(worldgear.mend_items(Game()), 9)
             self.assertEqual(bytes(records[0]), worldgear.SEARING_BLADE)
             self.assertEqual(bytes(records[1]), plain)
             self.assertEqual(records[3][game.ITEM_PLUS], greyscale.PLUS)
             self.assertEqual(records[3], records[4])
             self.assertEqual(tuple(map(bytes, records[5:whole])), worldgear.CHITINWARD)
-            self.assertEqual([struct.unpack_from("<H", r, game.ITEM_NAME)[0] for r in records[whole:]],
+            self.assertEqual([struct.unpack_from("<H", r, game.ITEM_NAME)[0] for r in records[whole:pairs]],
                              [worldgear.HELM_NAME, worldgear.COINS_NAME, worldgear.GEM_NAME, worldgear.NO_NAME])
+            self.assertEqual([struct.unpack_from("<H", r, 6)[0] for r in records[pairs:]], [12, 12, 12, 11600])
             self.assertEqual(worldgear.mend_items(Game()), 0)
 
     def test_kin(self):

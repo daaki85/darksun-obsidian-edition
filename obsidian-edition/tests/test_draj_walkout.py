@@ -6,7 +6,7 @@ import struct
 import unittest
 from pathlib import Path
 
-from dsloader import areaart, areacheck, areaitems, areanumbers, areas, areastory, quests, stealth
+from dsloader import areaart, areacheck, areaitems, areanumbers, areas, areastory, quests, itemprices, stealth
 from tests.test_areahooks import GAMES
 from tests.test_draj_arena import screens, words
 
@@ -53,7 +53,9 @@ class Market(unittest.TestCase):
         for group in SELLERS:
             dear = seller(group + ", dearer")
             for n, price in zip(dear["shop"], dear["prices"]):
-                usual, = struct.unpack_from("<H", areastory.item(stock.objects, n), stealth.ITEM_VALUE)
+                item = areastory.item(stock.objects, n)
+                usual, = struct.unpack_from("<H", item, stealth.ITEM_VALUE)
+                usual = itemprices.sl_price(item) or usual  # (the game's own, set right as its files are copied)
                 if group == "Cloak seller":  # (plain cloaks, boots and belts all cost the same in play)
                     usual = stealth.GEAR_VALUE
                     self.assertEqual(price, stealth.DEARER)

@@ -116,7 +116,7 @@ class ResourceTests(unittest.TestCase):
         self.game = gff.read_gff(self.data)
 
     def test_chunks(self):
-        """rav_chunks: the weapon window (WIND 3021, its obsidian BMP 3022) and a slot for each of the 22 kinds
+        """rav_chunks: the weapon window (WIND 3021, its obsidian BMP 10990) and a slot for each of the 22 kinds
         in its four frames, none of the sequel's ids; the slots where weaponpages.PICKER has them."""
         added = wp.rav_chunks(self.game, self.objects)
         self.assertFalse(set(added) & set(self.game))
@@ -126,6 +126,13 @@ class ResourceTests(unittest.TestCase):
         self.assertEqual(sorted(slots), list(range(wp.PICK_FIRST, wp.PICK_FIRST + 22)))
         for cid in slots:
             self.assertIn(("ICON", cid), added)
+
+    def test_no_map_picture_taken(self):
+        """The game looks for a map picture in RESOURCE.GFF first: nothing the Loader adds there has the number of
+        one in OBJEX.GFF (3022, a piece of the Cosmos temple's floor, showed the weapon window's crossed swords)."""
+        out, _ = ravager.resources_fixed(self.data, objects=self.raw_objects)
+        added = set(gff.read_gff(out)) - set(self.game)
+        self.assertEqual([key for key in sorted(added & set(self.objects)) if key[0] != "GFFI"], [])
 
     def test_copy(self):
         """resources_fixed adds them with the objects given, and not without."""

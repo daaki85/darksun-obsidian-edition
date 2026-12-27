@@ -59,6 +59,50 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Loader says when a newer version is out** (branch `claude/new-release-notice`, Daaki)
+
+- **New**: a line over the window with a button to the download page: Dark Sun Recompiled's when the games run on it, else the mod's. The
+  Loader asks GitHub for the number alone, on a thread nothing waits for, and downloads nothing. **Stop telling me**, or the Options tab
+  under **What runs the game**, turns it off. Recompiled's picker has the same line, and then the Loader shows none.
+- **Dev**: `newrelease.py`, and `releasecheck.py`, the same file as Recompiled's `tools/release_check.py`; `tests/test_new_release.py`.
+
+**The mine car's ride to the Hourglass** (Wake of the Ravager, a playtest's find)
+
+- **Fixed: the game**: it stood still as the party landed in the Lower Mines' Hourglass. A thing there has an animation (3626) with no step
+  in the game's own file, and the game played the memory behind it. It has one step now (`still_script` in `dsloader/ravobjects.py`;
+  [the play](playtest/logs/2026-12-27-hourglass-stands-still.md)).
+
+**The Journal, the calendar, the world map and the Keys page open at once** (both games, branch `claude/own-pointer`)
+
+- **Fixed**: the first opening of each took up to two seconds, more on a slow computer. The Loader now draws their stone, parchment and maps
+  ahead, in the background, once a game is loaded (`pagescreen.warm`). A page that can't be made tells Recompiled so, and it stops waiting.
+  With the Recompiled of the same release the menu stays until the page is there, and the pages show the game's own pointer.
+
+**The windows of character creation in mid-game** (from the playtests). Each small portrait in Shattered Lands' inventory is its own member's after ADD and
+after leaving NEW; they turned bare, or into another member's. EXIT is whole on the weapon window after the first of two picks, both games. In
+Wake of the Ravager the weapon window's crossed swords no longer lie on the temple's floor in the Cosmos: the two pictures had one number.
+Play log: `playtest/logs/2026-12-27-window-pictures.md`.
+
+**Item prices** (both games, branch `claude/item-prices`)
+
+- **Changed: the game**: prices that stood out from the rulebooks, or from the same item elsewhere, are set right. Up: plain bone cahulaks
+  (1 to 12), the stone, bone and obsidian daggers, short swords, axes, maces, picks, polearms and great weapons that were too cheap,
+  the metal Great Sword (500 to 1,650), Shattered Lands' scroll of Stoneskin (400 to 12,000), and Wake of the Ravager's Metal Dagger +2
+  (8,000 to 45,000) and Chatkcha +1 (250 to 1,800). Down: the wooden shield (100 to 10) and the mod's darts (20 to 1) in Shattered Lands;
+  the obsidian two-handed sword (1,500 to 250), great axe (500 to 50), scale armour (498 a suit to 120) and arrows (20 to 1) in Wake.
+  Items in a save follow. Kurzak asks twice an item's price, so some of his weapons cost more.
+- **Fixed** (Shattered Lands): Koeatl's Cloak keeps the game's price of 100. The mod took it for a plain cloak and made it 24.
+- **Fixed** (Wake of the Ravager): two mends of the same object no longer undo each other as the game's copy is made. The later one worked
+  on the original record, so object 516 would have lost the name of its coins.
+- **Dev**: `itemprices.py` holds every price before and now; no helper changed. `tests/test_itemprices.py`.
+
+**Alt over the whole wide picture** (both games, branch `claude/far-names`; needs the Recompiled of the same release)
+
+- **Fixed**: with Alt held in Recompiled's wide view, the gold rings and the names reached only the middle of the picture, the game's own small
+  screen. Now all that can be used in the picture has its ring, and the names are those nearest the hand, wherever it is. A click on a far name
+  goes to its thing.
+- **Dev**: `usable.seen_view` and `usable.hand` read what Recompiled says of its picture (0040:00F4h, 0040:00FCh); nothing changes in DOSBox.
+
 **A quicker first start** (both games, branch `claude/quicker-first-start`)
 
 - **Changed**: a first start makes the game's files in about half the time for Shattered Lands (36 seconds to 18 on one machine) and three
@@ -70,6 +114,17 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: quick saves and autosaves**: a save made in DOSBox after the computer's clock was put back counts as newer than the ones that
   RecompLauncher had copied before it. F9 offered an older save, and F5 went over the newest. The same happened, with the clock right too, to
   the first save made in DOSBox after saves of a Loader older than 3.0.0 had been copied.
+
+**The frames a second on a controller** (both games, Dark Sun Recompiled 0.3.1, branch `claude/controller-fps-button`)
+
+- **Changed**: the Keys page's controller pages name RT and the left stick pressed, which shows the frames a second or hides them as F12
+  does.
+**Enter on an enemy behind the combat log** (Wake of the Ravager, branch `claude/enter-under-the-log`, from a play for the
+manual's new page)
+
+- **Fixed: the game**: **Enter** attacks the enemy chosen with Tab also where the open combat log lies over their part of the map. The helper's click
+  went through its own mouse handler, which keeps a click on the log from the game, so the turn stood still though the log said "Enter attacks it".
+  Shattered Lands' Enter calls the game's handler itself and never had this.
 
 **A made character's numbers** (both games, branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
 
@@ -153,13 +208,16 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed, both games**: T and Shift+T put coins in the purse, not in a backpack, and say over the leader what found no room or how
   much money it was. F5 in a fight says "No saving in a fight" there too. A right-click on a spell's page shuts it (it opened one called
   UNKNOWN), and LEVEL and EXIT keep their colour under it. A thing carried out of the inventory is on the pointer at once, not after a
-  first click. The elves' evening words come once. The dice log names a trap's spell so ("Fireball from a trap", not "from ?").
+  first click. A window opened with a thing held no longer leaves the left button dead till a right-click. A fight no longer ends while the last foe near stands
+  in flames, fog or another cloud. The elves' evening words come once. The dice log names a trap's spell so ("Fireball from a trap", not "from ?").
 - **Fixed: Wake of the Ravager**: Kalaobuta killed left her club and book twice, one set spoiled: what she leaves when charmed came as
   well. Tyr's bath house and the south half of the templars' hall have their warm light at night. The area maps too large for their
   frame show. The heap of coins called Fountain is Coins. The Alliance's healer Silvain waits at her font until the party
-  comes, and heals it; she left after a second.
+  comes, and heals it; she left after a second. Notaku's Metal Dagger +1, and Magnolia's +2, cost
+  and pay their price: they were free, and sold for nothing. The small
+  ore car in the Upper Mines no longer takes the right half of the big one away with it (a change of ours in 3.0.0).
 - **Docs**: only Shattered Lands' cleric/thief has both buttons, Turn Undead and picking pockets.
-- **Dev**: `ravmaps.py`; `spell_page_again`, `spell_page_colours` and `held_pointer` in both programs, so Recompiled needs a new lift; no helper changes.
+- **Dev**: `ravmaps.py`; `spell_page_again`, `spell_page_colours`, `held_pointer`, `pointer_kept` and `fight_in_cloud_*` in both programs, so Recompiled needs a new lift; no helper changes.
 
 **The END MOVE window whole at the screen's left edge** (both games, branch `claude/final-play-faults`)
 

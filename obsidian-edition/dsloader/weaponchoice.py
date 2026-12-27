@@ -41,43 +41,43 @@ ITEM_PICTURE, ITEM_COUNT, ITEM_VALUE = 0x00, 0x02, 0x06
 ARROWS = (0xFBD2, 62, 0x36, 1, 20)  # (picture, type, name, price, how many)
 
 # By kind (specialize.KINDS): the plain weapon's type, name entry, picture (an item's +0: the
-# object's number negated) and price
+# object's number negated) and price (itemprices.py has the scale they are on)
 PLAIN: Tuple[Tuple[int, int, int, int], ...] = (
     (81, 0x1C, 0xFC0C, 45),    # long sword (bone)
     (18, 0x11, 0xFB5F, 1),     # club
-    (17, 0x10, 0xFB60, 2),     # dagger (obsidian)
-    (game.BONE_SHORT_SWORD_TYPE, 0x144, 0x10000 - 2419, 10),  # short sword (the Loader's, of bone)
-    (20, 0x13, 0xFB5D, 8),     # mace (bone)
-    (game.BONE_AXE_TYPE, 0x1A, 0x10000 - 2421, 8),  # axe (the Loader's, of bone: the game's is metal)
-    (game.BONE_GREAT_AXE_TYPE, 0x03, 0x10000 - 2574, 12),  # great axe (the Loader's, of bone: the game's only one is +3)
-    (112, 0xAD, 0x10000 - 2746, 8),  # pick (stone; icons.STONE_PICK, not the game's own two, which its scripts dig with)
+    (17, 0x10, 0xFB60, 10),     # dagger (obsidian)
+    (game.BONE_SHORT_SWORD_TYPE, 0x144, 0x10000 - 2419, 30),  # short sword (the Loader's, of bone)
+    (20, 0x13, 0xFB5D, 24),     # mace (bone)
+    (game.BONE_AXE_TYPE, 0x1A, 0x10000 - 2421, 15),  # axe (the Loader's, of bone: the game's is metal)
+    (game.BONE_GREAT_AXE_TYPE, 0x03, 0x10000 - 2574, 30),  # great axe (the Loader's, of bone: the game's only one is +3)
+    (112, 0xAD, 0x10000 - 2746, 35),  # pick (stone; icons.STONE_PICK, not the game's own two, which its scripts dig with)
     (3, 0x04, 0xFC05, 1),      # quarterstaff
-    (19, 0x12, 0xFB5E, 7),     # polearm (bone)
+    (19, 0x12, 0xFB5E, 30),     # polearm (bone)
     (44, 0x3A, 0xFC0D, 6),     # gythka (bone)
-    (21, 0x14, 0xFB5C, 10),    # cahulaks (bone)
+    (21, 0x14, 0xFB5C, 12),    # cahulaks (bone; the 1995 boxed set's price, p. 187)
     (48, 0x39, 0xFC0E, 2),     # chatkcha (obsidian)
     (1, 0x02, 0xFC07, 30),     # bow
     (64, 0x00, 0xFC09, 1),     # sling
     (0, 0x01, 0xFC08, 2),      # staff sling
     # Wake of the Ravager's kinds (DSCLOG's types, worldgear.py's names and prices)
-    (game.TWOHAND_SWORD_TYPE, 0x174, 0x10000 - 2680, 150),  # two-handed sword (obsidian)
+    (game.TWOHAND_SWORD_TYPE, 0x174, 0x10000 - 2680, 250),  # two-handed sword (obsidian)
     (game.LOTULIS_TYPE, 0x175, 0x10000 - 2682, 20),  # lotulis (stone)
     (game.DOUBLE_SPEAR_TYPE, 0x176, 0x10000 - 2684, 25),  # double spear (a gladiator's)
     (game.TRIKAL_TYPE, 0x177, 0x10000 - 2686, 24),  # trikal (a gladiator's)
     (game.JAVELIN_TYPE, 0x178, 0x10000 - 2688, 50),  # javelin (obsidian)
-    (game.DARTS_TYPE, 0x179, 0x10000 - 2690, 20),  # darts
+    (game.DARTS_TYPE, 0x179, 0x10000 - 2690, 1),  # darts
 )
 # Other plain weapons of a kind in the game, for a character who can't use PLAIN's (a fire cleric's
 # long sword obsidian, an earth cleric's metal or obsidian; SEGOBJEX's templates)
 OTHERS = {
     specialize.KINDS.index("long sword"): ((45, 0x1C, 0xFC0B, 75), (63, 0x1C, 0xFC0A, 500)),  # obsidian, metal
-    specialize.KINDS.index("dagger"): ((33, 0x10, 0xFB5A, 1), (game.BONE_DAGGER_TYPE, 0x10, 0x10000 - 2578, 2)),  # stone; bone (water)
-    specialize.KINDS.index("mace"): ((46, 0x13, 0x10000 - 2486, 15),),  # obsidian (the game's type: Blackmace's)
-    specialize.KINDS.index("short sword"): ((game.OBSIDIAN_SHORT_SWORD_TYPE, 0x144, 0x10000 - 2488, 20),),
-    specialize.KINDS.index("axe"): ((game.OBSIDIAN_AXE_TYPE, 0x1A, 0x10000 - 2490, 15),
+    specialize.KINDS.index("dagger"): ((33, 0x10, 0xFB5A, 10), (game.BONE_DAGGER_TYPE, 0x10, 0x10000 - 2578, 6)),  # stone; bone (water)
+    specialize.KINDS.index("mace"): ((46, 0x13, 0x10000 - 2486, 40),),  # obsidian (the game's type: Blackmace's)
+    specialize.KINDS.index("short sword"): ((game.OBSIDIAN_SHORT_SWORD_TYPE, 0x144, 0x10000 - 2488, 50),),
+    specialize.KINDS.index("axe"): ((game.OBSIDIAN_AXE_TYPE, 0x1A, 0x10000 - 2490, 25),
                                     (22, 0x1A, 0xFB61, 100)),  # obsidian (a fire cleric's), metal
     # the Loader's obsidian great axe (a fire or earth cleric's), and its metal ones (worldgear.py)
-    specialize.KINDS.index("great axe"): ((game.OBSIDIAN_GREAT_AXE_TYPE, 0x03, 0x10000 - 2576, 25),
+    specialize.KINDS.index("great axe"): ((game.OBSIDIAN_GREAT_AXE_TYPE, 0x03, 0x10000 - 2576, 50),
                                           (game.METAL_GREAT_AXE_TYPE, 0x03, 0x10000 - 2508, 300)),
     specialize.KINDS.index("polearm"): ((game.METAL_POLEARM_TYPE, 0x12, 0x10000 - 2512, 250),),
     # the Loader's obsidian cahulaks (an earth or fire cleric's start; the game's are bone, water's, and
@@ -85,7 +85,7 @@ OTHERS = {
     specialize.KINDS.index("cahulaks"): ((game.OBSIDIAN_CAHULAKS_TYPE, 0x14, 0x10000 - 2674, 15),),
     # the Loader's bone two-handed sword (a water cleric's) and obsidian lotulis (a fire cleric's;
     # worldgear.py sells them; the user's, 2026-11-25)
-    specialize.KINDS.index("two-handed sword"): ((game.BONE_GREAT_SWORD_TYPE, 0x174, 0x10000 - 2720, 100),),
+    specialize.KINDS.index("two-handed sword"): ((game.BONE_GREAT_SWORD_TYPE, 0x174, 0x10000 - 2720, 150),),
     specialize.KINDS.index("lotulis"): ((game.OBSIDIAN_LOTULIS_TYPE, 0x175, 0x10000 - 2718, 30),),
 }
 MISSILE_KINDS = frozenset(specialize.KINDS.index(k) for k in ("bow", "sling", "staff sling", "javelin", "darts"))

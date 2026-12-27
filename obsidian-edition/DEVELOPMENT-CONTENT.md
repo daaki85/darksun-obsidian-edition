@@ -11,6 +11,7 @@
   - [An archer's last arrow and a dry quiver](#an-archers-last-arrow-and-a-dry-quiver)
   - [Three limits in the game's code](#three-limits-in-the-games-code)
   - [A fight against a charmed companion alone](#a-fight-against-a-charmed-companion-alone)
+  - [A fight with the last foe in a cloud](#a-fight-with-the-last-foe-in-a-cloud)
   - [Graphics disappearing in a busy area](#graphics-disappearing-in-a-busy-area)
   - [The game's script bugs](#the-games-script-bugs)
   - [Restored people and answers](#restored-people-and-answers)
@@ -436,6 +437,23 @@ in the game ends a charm early except the end of a fight. Byte patches in the pr
   side still keeps the fight going. The middle of each loop is written again, shorter, to make room; the rest is as it was.
 
 Verified in both games: [log](../playtest/logs/2026-12-26-charmed-last-foe.md). Tests: `test_fight_over_charmed.py`.
+
+## A fight with the last foe in a cloud
+
+([In the bugs fixed](GAME-BUGS.md#sides-and-blows).)
+
+The same list of living foes in sight (above) is what a cloud emptied: Produce Fire, Wall of Fog and the like mark their squares as
+blocking sight (80h in the area's square map; a wall is C0h), so a foe inside was seen by nobody and the fight ended round it. Byte
+patches in both programs, no helper code:
+
+- **`fight_in_cloud_from`, `fight_in_cloud_to`** (56D4Ch, 56D6Eh; the sequel's 5AA20h, 5AA45h). The list hands its caller's mode on to the
+  trace of sight. `fight_over_charmed` asks with 2, everybody else as before with 1.
+- **`fight_in_cloud_trace`** (1A4FFh; 1C993h). Asked with 2, only a square both blocking and taken for good (80h and 40h, a wall or a closed
+  door) stops the trace. A body in a cloud has those bits as well, but is marked as a creature's (20h), and passes.
+
+What a creature or a player sees, and may aim at, is unchanged.
+
+Verified in both games: [log](../playtest/logs/2026-12-27-wake-playtest-faults.md). Tests: `test_fight_in_cloud.py`.
 
 ## Graphics disappearing in a busy area
 
