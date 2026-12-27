@@ -11,7 +11,9 @@ fight is over (the game's fight flag down a moment after it was up), and writes 
 
 A kill is put to whoever hurt the creature last (a weapon's hit, or the caster of the spell that
 hurt it: the cast's record names the caster, cast(), as do a saving throw against the spell and its
-attack roll). A spell's damage counts as the party's only when its caster is a party member (a
+attack roll). The game ends a fight as soon as nobody has a foe in sight and starts it again, at round 1,
+as one comes in sight: within a moment of each other the two are told as one fight, with all its rounds,
+kills and damage (played, 2026-12-27: five kills, and the last line told one). A spell's damage counts as the party's only when its caster is a party member (a
 monster's spells on its own side are not the party's)."""
 
 import re
@@ -41,6 +43,7 @@ class FightTally:
 
     def _reset(self) -> None:
         self.rounds = 0
+        self._before = 0  # (the rounds before the game last began to count at 1 again)
         self.kills = 0
         self.dealt = 0  # (by the whole party, spells too)
         self.took = 0
@@ -63,9 +66,9 @@ class FightTally:
         m = ROUND.match(line)
         if m:
             first = int(m.group("first"))
-            if first == 1 and self.rounds > 1:  # (a new fight never told as over: start afresh)
-                self._reset()
-            self.rounds = max(self.rounds, int(m.group("last") or first))
+            if first == 1:  # (started already: the fight that broke off a moment ago, with no foe in sight, goes on)
+                self._before = self.rounds
+            self.rounds = max(self.rounds, self._before + int(m.group("last") or first))
             return
         if not self.started:
             return

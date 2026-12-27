@@ -219,7 +219,8 @@ shown before the swing](PLAYER-GUIDE.md#the-chance-shown-before-the-swing).
 
 Hold **Alt** on the map, out of a fight. A gold ring appears on the ground under everything in view
 that a click does something with, and the four nearest the pointer have their names over them. Move
-the pointer and the names move to what is nearest it. Let go of Alt and all of it is gone.
+the pointer and the names move to what is nearest it. Let go of Alt and all of it is gone. In Dark
+Sun Recompiled's wide picture this goes for the whole picture, however far you zoom out.
 
 What gets a ring:
 
