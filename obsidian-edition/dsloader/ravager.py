@@ -1033,8 +1033,7 @@ PATCHES: Tuple[Patch, ...] = (
     # The creation screen starts with nothing chosen (SL's cr_blank_*, cr_roll_any, cr_ready; Daaki,
     # 2026-12-06): no class at the screen's opening and a new race or sex ("push 3" before the call to
     # 6BA1Eh, SL's 63C95h: 6DD06h, 6B18Ah), no discipline then (DS:42C0h, SL's 4980h: 6D8DAh, 6B140h) nor
-    # at a psionicist taken back ("mov ax,80h", 6B352h, which also starts the rows' loop's bit, 42EEh, set
-    # again at 6B390h before the loop), no sphere at a cleric, druid or ranger (DS:42C2h: 6B272h, 6B2B1h,
+    # at a psionicist taken back (6B352h), no sphere at a cleric, druid or ranger (DS:42C2h: 6B272h, 6B2B1h,
     # 6B2F0h); the die rolls the six with no class (its classes' mask counted into [BP-2], free till
     # 6D5E6h, and the one-class loop run with it); and DONE (4B68h, the click routine's table at 6DFCBh in
     # the overlay from 6D090h) goes to CR_READY, in the room of the die's other two loops (their far
@@ -1047,7 +1046,13 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("cr_blank_cleric_sphere", 0x6B272, bytes.fromhex("c706c2428000"), bytes.fromhex("c706c2420000")),
     Patch("cr_blank_ranger_sphere", 0x6B2B1, bytes.fromhex("c706c2428000"), bytes.fromhex("c706c2420000")),
     Patch("cr_blank_druid_sphere", 0x6B2F0, bytes.fromhex("c706c2428000"), bytes.fromhex("c706c2420000")),
-    Patch("cr_blank_psi_disc", 0x6B352, bytes.fromhex("b88000"), bytes.fromhex("b80000")),
+    # (a psionicist taken back, SL's cr_blank_psi_disc: DS:42C0h 0, the disciplines' window, DS:1134h, cleared by
+    # 6BD0Ch, then the spheres, 6BE6Bh, or the disciplines, 6BF3Fh; it ends before the old loop's far calls, 6B3B3h)
+    Patch("cr_blank_psi_disc", 0x6B352, bytes.fromhex(
+        "b88000a3c042a3ee4268d20766ff363114900ee8d60a83c4060ac0751468d30766ff363114900ee8c20a83c4"
+        "060ac07408900ee8e30ae99200900ee8af0bc706ee428000bef60733ffeb64a1ee428506c0427551"), bytes.fromhex(
+        "c706c042000066833e34110074126668f607f80766ff3634110ee89d0983c40868d20766ff3631140ee8c00a"
+        "83c40608c0751a68d30766ff3631140ee8ad0a83c40608c075070ee8a30be97e000ee8c80ae97700")),
     Patch("cr_roll_any", 0x6D51B, bytes.fromhex("3d0400740d3d060074413d07007475e9a90033f66a01"),
           bytes.fromhex("33f633d2d1e813d60bc075f88956fe90909090ff76fe")),
     Patch("cr_roll_any_loop", 0x6D562, bytes.fromhex("7ccb"), bytes.fromhex("7cca")),
