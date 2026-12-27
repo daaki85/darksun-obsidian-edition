@@ -119,6 +119,32 @@ def swing(swings: List["hitchance.Swing"], mode: int, loaded: bool) -> Optional[
     return next((s for s in swings if not s.missile), None)
 
 
+class Paused:
+    """The game stands still while the look pointer is up: nobody walks, and a scene that is due (after a thing is used with the
+    pointer, mostly) doesn't start, with nothing to say so (playtest 2026-12-27, find 68). With the pointer up and still for STILL
+    seconds, WORDS stand over the leader; the pointer moved or changed takes them off."""
+    WORDS = "Paused (right-click)"
+    STILL = 5.0
+
+    def __init__(self):
+        self._pointer: Optional[Tuple[int, int]] = None
+        self._since = 0.0
+        self.shown = False
+
+    def update(self, gd, tsr_hdr: Optional[int], leader: Optional[int], now: float, names: "labels.Labels") -> bool:
+        seen = look(gd) if tsr_hdr is not None else None
+        turn = gd.whose_turn() if gd.in_combat() else None
+        # (on a party member's turn the fight waits for the player anyway)
+        up = seen is not None and seen.on_map and seen.mode == LOOK and (turn is None or turn >= game.PARTY_SIZE)
+        if not up or seen.pointer != self._pointer:
+            self._pointer, self._since = seen.pointer if up else None, now
+        want = up and leader is not None and now - self._since >= self.STILL
+        if want or self.shown:
+            names.hover(gd.guest, tsr_hdr, leader if want else None, self.WORDS if want else "", INK, now)
+        self.shown = want
+        return want
+
+
 class Hover:
     def __init__(self):
         self.thing: Optional[int] = None  # the enemy the label is over

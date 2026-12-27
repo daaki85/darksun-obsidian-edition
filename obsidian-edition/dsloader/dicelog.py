@@ -755,6 +755,7 @@ class DiceLog:
         self._usable = usable.Usable()
         self.hit_hover = True  # the chance to hit over the enemy under the pointer (hover.py)
         self._hover = hover.Hover()
+        self._paused = hover.Paused()
         self.aoo_count = True  # ... and the attacks of opportunity a walk draws over the walker (aoo.Count)
         self._aoo_count = aoo.Count()
         self._foes: List[int] = []  # the fight's enemies as _drawn last found them (rings.enemies)
@@ -964,6 +965,7 @@ class DiceLog:
         self._strong = enemyspells.Switch(self.CASTS)
         self._usable = usable.Usable()
         self._hover = hover.Hover()
+        self._paused = hover.Paused()
         self._aoo_count = aoo.Count()
         self._foes = []
         self._labels.attached()
@@ -2677,9 +2679,10 @@ class DiceLog:
         at _drawn's next look."""
         if self.tsr_hdr is None or self.game is None or self.quicksave.load_up:
             return
-        if (self.hit_hover or self.aoo_count) and self._labels.font is None and not self._labels_font_tried:
+        if self._labels.font is None and not self._labels_font_tried:
             self._labels_font_tried = True
             self._labels.font = _game_font(self.game_dir)
+        self._paused.update(self.game, self.tsr_hdr, 0, now, self._labels)  # (0: the leader's figure)
         self._hover.update(self.game, self.tsr_hdr, self.hit_hover, now, self._labels,
                            lambda: self._foes, self._predict)
         # the attacks of opportunity a walk draws
