@@ -55,7 +55,7 @@ class LootTests(unittest.TestCase):
         return out
 
     def test_take_all(self):
-        lines, took = loot.take(self.gd, BODY, loot.ALL)
+        lines, took, word = loot.take(self.gd, BODY, loot.ALL)
         self.assertTrue(took)
         self.assertEqual(lines, ["Dag takes Bag, Wooden Long Sword, Cell Key, Wooden Boots"])
         self.assertIsNone(self.contents())  # (the body's list given back: +08h 9999)
@@ -65,7 +65,7 @@ class LootTests(unittest.TestCase):
         self.assertEqual(len(cells), 4)  # (each in a cell of its own)
 
     def test_no_plain_weapons(self):
-        lines, took = loot.take(self.gd, BODY, loot.NO_PLAIN_WEAPONS)
+        lines, took, word = loot.take(self.gd, BODY, loot.NO_PLAIN_WEAPONS)
         self.assertTrue(took)
         self.assertEqual(lines, ["Dag takes Bag, Cell Key, Wooden Boots", "Plain weapons left: Wooden Long Sword"])
         self.assertEqual(self.contents(), [SWORD])
@@ -83,19 +83,74 @@ class LootTests(unittest.TestCase):
         orig = loot._used
         loot._used = lambda gd, it, member: set(free[:-2])
         try:
-            lines, took = loot.take(self.gd, BODY, loot.ALL)
+            lines, took, word = loot.take(self.gd, BODY, loot.ALL)
         finally:
             loot._used = orig
         self.assertTrue(took)
         self.assertEqual(lines, ["Dag takes Bag, Wooden Long Sword", "No room in the backpacks for: Cell Key, Wooden Boots"])
         self.assertEqual(self.contents(), [KEY, BOOTS])
+        self.assertEqual(word, "No room for 2 things")
+
+    def purse(self, *items):
+        """ITEMS made heaps of 350 coins; an empty purse."""
+        for item in items:
+            struct.pack_into("<h", self.m, ITEMS + item * game.ITEM_SIZE, -loot.COINS[8])
+            struct.pack_into("<H", self.m, ITEMS + item * game.ITEM_SIZE + 6, 350)
+        self.gd.add_money(-self.gd.money())
+
+    def free_items(self, most=4):
+        it, out = ring.Items(self.gd), []
+        at = it.word(ring.FREE_ITEMS)
+        while len(out) < most and at < game.NO_ITEM:
+            out.append(at)
+            at = struct.unpack_from("<H", it.item(at), game.ITEM_NEXT)[0]
+        return out
+
+    def test_coins_go_into_the_purse(self):
+        self.purse(CLUB, KEY)
+        lines, took, word = loot.take(self.gd, BODY, loot.ALL)
+        self.assertTrue(took)
+        self.assertEqual(self.gd.money(), 700)
+        self.assertEqual((lines[1], word), ("Into the purse: 700 ceramic pieces", "You get 700$"))
+        self.assertIsNone(self.contents())
+        self.assertFalse({CLUB, KEY} & set(self.dags()))
+        self.assertEqual(self.free_items(2), [KEY, CLUB])  # (their records the game's to use again)
+
+    def test_coins_need_no_room(self):
+        from dsloader import pickpocket
+        self.purse(CLUB)
+        with patch.object(loot, "_used", lambda gd, it, member: set(pickpocket.BACKPACK)):
+            lines, took, word = loot.take(self.gd, BODY, loot.ALL)
+        self.assertTrue(took)
+        self.assertEqual(self.gd.money(), 350)
+        self.assertEqual(self.contents(), [SWORD, KEY, BOOTS])
+        self.assertEqual(word, "No room for 3 things")
+
+    def test_coins_taken_back_when_a_write_fails(self):
+        self.purse(CLUB)
+        guest, old = self.gd.guest, bytes(self.m)
+        with patch.object(guest, "write", wraps=guest.write) as writes:
+            loot.take(self.gd, BODY, loot.ALL)
+            count = writes.call_count
+        for fail_at in range(1, count + 1):
+            self.m[:] = old
+            write, calls = guest.write, []
+
+            def fail_once(at, data):
+                calls.append(at)
+                if len(calls) == fail_at:
+                    raise ProcessError("simulated")
+                write(at, data)
+            with patch.object(guest, "write", side_effect=fail_once), self.assertRaises(ProcessError):
+                loot.take(self.gd, BODY, loot.ALL)
+            self.assertTrue(self.m == old, fail_at)
 
     def test_no_list_to_be_had(self):
         """Dag has no backpack list and the game too few free things to make one: nothing is taken,
         and nothing lost (the body keeps all four)."""
         from unittest import mock
         with mock.patch.object(ring.Items, "spare_things", lambda self: False):
-            lines, took = loot.take(self.gd, BODY, loot.ALL)
+            lines, took, word = loot.take(self.gd, BODY, loot.ALL)
         self.assertFalse(took)
         self.assertEqual(self.contents(), [CLUB, SWORD, KEY, BOOTS])
         self.assertEqual(lines, ["The party's backpacks are full: nothing taken."])
@@ -178,7 +233,7 @@ class LootTests(unittest.TestCase):
                          "Grapes, Guava (3), Bloodwrath")
 
     def test_not_a_container(self):
-        self.assertEqual(loot.take(self.gd, 5, loot.ALL), ([], False))
+        self.assertEqual(loot.take(self.gd, 5, loot.ALL), ([], False, ""))
 
 
 if __name__ == "__main__":

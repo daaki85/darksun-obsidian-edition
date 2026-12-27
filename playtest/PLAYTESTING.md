@@ -522,6 +522,10 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   DSUN_OBJECTS=$G/SEGOBJEX.GFF DSUN_RESOURCE=$G/RESOURCE.GFF DSUN_WOTR=$PLAYTEST_WORK/rav`
   (`G=$PLAYTEST_WORK/inst`). With them set, only the tests that need tkinter (or a display) are skipped ([the
   list](../obsidian-edition/DEVELOPMENT.md#tests)). `/usr/bin/python3.12` has tkinter.
+  The two are not alike: python3.12 lacks pytest, so give it one (`python3.12 -m pip install --target DIR pytest pillow`, then
+  `PYTHONPATH=DIR:tests DISPLAY=:55 python3.12 -m pytest ...`), or the window tests fail with "No module named 'tkinter'"
+  under the other. Leave the checkout alone while the whole suite runs, and kill the test game first: tests that start
+  the Loader see a file changed or DARKRUN.GFF left there and fail (2026-12-27).
 - **A failing tests/test_dsclog.py is slow** (each failing emulation runs to its count): 323 tests
   took 7 s passing and over 20 minutes failing, so a test run that drags means failures, not a
   slow machine.
@@ -896,6 +900,9 @@ who stands there, the ground and the doors.
   every click gives the red sign, and a party member in the way is struck instead. A giant's trunk is 25 to 30 pixels above the
   foot, a person's 14 (logs/2026-12-24-playthrough-isles.md). An arrival near a guard opens his talk, and a jump then "did not step".
   Never run it with a talk open: the jump waits and fires when the talk ends.
+- **Walk after someone who leads the way** (the slavers' guard, 2026-12-27, [log](logs/2026-12-27-sl-playtest-faults.md)): start the
+  follower before closing his box, and let it read his place and click his feet every 0.6 s. A tool started after the box closes is
+  3 seconds late, and he is gone.
 - **Who is on the screen when a talk opens** (2026-12-26, [log](logs/2026-12-26-chimali.md)): a talk opened by `sight` or a walked-on
   trigger leaves the view where the walk left it, often with the leader near the edge walked toward, and the box hides the top 57
   lines. A talk the player clicks on brings the view to the speaker. For a scene with people to be seen, let somebody call with `say`,

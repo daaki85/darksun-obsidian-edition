@@ -185,7 +185,7 @@ creatures save again as they stay in them; those lines have no "from".
 
 | Line | Meaning |
 |---|---|
-| `Ester takes Bone Axe, Guava (4)` | **T** or **Shift+T** with a body's or chest's window open ([Looting a body](FEATURES.md#looting-a-body-t-and-shiftt)): what each member took, what didn't fit, and with Shift+T the plain weapons left behind. Other lines of the kind: `No room in the backpacks for: Leather Chest Armour`; `Plain weapons left: Wooden Club`. |
+| `Ester takes Bone Axe, Guava (4)` | **T** or **Shift+T** with a body's or chest's window open ([Looting a body](FEATURES.md#looting-a-body-t-and-shiftt)): what each member took, what didn't fit, and with Shift+T the plain weapons left behind. Other lines of the kind: `Into the purse: 2,350 ceramic pieces`; `No room in the backpacks for: Leather Chest Armour`; `Plain weapons left: Wooden Club`. |
 | `Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 4, ...` | **S** on a shop's screen, then **TAKE IT** on the sell box ([Selling plain gear](FEATURES.md#selling-plain-gear-s)): what the member on show sold, each with its price. Other lines of the kind: `Gerakis has no plain gear in the backpack to sell.` |
 
 ## Hit points, kills and levels

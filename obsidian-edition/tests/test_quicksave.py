@@ -161,7 +161,11 @@ class SlotTests(unittest.TestCase):
         self.assertEqual(q.auto_name("", clock), "Auto 26 Fifthover, 14:20")
         self.assertEqual(q.auto_name("Arena", None), "Auto Arena")
         long = q.auto_name("A very long name of an area that goes on", 86400 * 1234 - 8 * 3600 + 5)
-        self.assertEqual(long, "Auto 29 Morrow, 00:00 A very long name of")  # (cut at NAME_MOST)
+        self.assertEqual(long, "Auto 29, 00:00 A very long name of an area")  # (cut at NAME_MOST, the day's number alone)
+        from dsloader import ravlog  # (the sequel's: "Auto 16 Octavus Giants" twice, no hour)
+        self.assertRegex(q.auto_name(ravlog.region_short(0x41), clock, ravlog.RAV_NAME_MOST, sequel=True), r"^Auto \d+.*, \d\d:\d\d Giants$")
+        self.assertEqual([q.whole_words("Buried temple", n) for n in (13, 12, 9, 7, 6, 4)],
+                         ["Buried temple", "Buried templ", "Buried", "Buried", "Buried", "Buri"])
 
     def test_autosave_names_fit_the_rows(self):
         """Every area's, and a fight's, on every day of the year: "Auto - 15 Macro, 08:06 - after a fight" ran over its row's edge."""
@@ -172,7 +176,11 @@ class SlotTests(unittest.TestCase):
                 self.assertLessEqual(q.row_dots(name), q.ROW_DOTS, name)
                 seen.add(name)
         self.assertIn("Auto 15 Macro, 07:59 Arena", seen)
-        self.assertIn("Auto 15 Macro, 07:59 Slave pen", seen)
+        self.assertIn("Auto 15, 07:59 Slave pens", seen)  # (the whole area rather than the day's name)
+        self.assertIn("Auto 07:59 Buried temple", seen)
+        areas = {what for what in map(lay.region_name, range(256)) if not what.startswith("Area")}
+        self.assertEqual({name for name in seen if ":59 " in name and name.split(":59 ")[1] not in areas | {q.AFTER_FIGHT}
+                          and "Area" not in name and "WW" not in name}, set())
         self.assertIn("Auto 25 Hexameron, 07:59 fight", seen)
         self.assertFalse(any("The arena" in name for name in seen))
         self.assertEqual(q.region_short(0x2B), journal.region_name(0x2B))
@@ -358,11 +366,13 @@ class PolicyTests(unittest.TestCase):
         self.press(0)
         self.assertEqual(self.tick(), ["Quick save: not in a fight (the game saves none there)"])
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)  # (not asked)
+        self.assertEqual(self.qs.label, q.NOT_IN_A_FIGHT)  # (over the leader: the log may be shut)
         self.gd.fight = False
         self.press(0)
         self.tick()
         self.answer(q.IN_FIGHT)  # (a fight begun before DSCLOG came to it)
         self.assertEqual(self.tick(), ["Quick save: not in a fight (the game saves none there)"])
+        self.qs.label = None  # (shown: the dice log's _quick_pass)
         self.press(0)
         self.tick()
         self.answer(q.FAILED)

@@ -13,14 +13,23 @@ EVENING = {7010: (1, 11)}  # (elvenevenings.FIRE_PICTURE)
 SL = {**ISLES, **EVENING, **PYRES, **{ssiart.CAMPFIRE + n: (1, 20) for n in range(1, 46)},
       140: (1, 3), 255: (1, 9), 870: (1, 6), 532: (5, 4), 260: (2, 14),
       206: (4, 3), 208: (4, 2), 790: (4, 7), 882: (4, 3), 1033: (4, 7),
-      1705: (4, 1), 1810: (4, 1), 1077: (2, 23)}
+      1705: (4, 1), 1810: (4, 1), 1077: (2, 23),
+      158: (1, 9), 43: (1, 9), 1636: (1, 36), 1637: (1, 36),  # a ring of stones and a spit with a fire, a gate of flames
+      **dict.fromkeys((706, 707, 806, 1368, 1982, 2011), (1, 4)), **dict.fromkeys((1983, 1990, 1996), (1, 6)),
+      1198: (1, 8), 580: (1, 37), 581: (1, 38),  # braziers on a foot; torches in a wall's corner
+      **dict.fromkeys((735, 736), (1, 23)), **dict.fromkeys((1168, 1169, 1761, 1762), (1, 35)),  # ovens and a forge
+      134: (5, 33), 1396: (5, 33), 153: (5, 9), 261: (5, 8),  # a clay stove, a pot on coals
+      **dict.fromkeys((498, 499, 500, 603), (4, 33)), 515: (4, 2), 740: (4, 2), 530: (4, 1)}  # a wall's niches, candles, a lamp
 RAV = {**ISLES, **EVENING, **PYRES, **{ssiart.CAMPFIRE + n: (1, 20) for n in (1, *range(50, 70))},
        2569: (5, 6), 3818: (5, 5), 3819: (5, 5), 3820: (5, 5),
        3121: (4, 5), 3821: (4, 5), 3822: (4, 4), 3343: (1, 30),
-       1162: (1, 7), 2540: (2, 12), 2557: (2, 25)}
+       1162: (1, 7), 2540: (2, 12), 2557: (2, 25),
+       648: (1, 15), 2634: (1, 24), 2638: (1, 31),  # a ring of stones with a fire, a forge from above and beside
+       563: (5, 40), 564: (5, 40), 1516: (5, 9), 3061: (5, 10), 2999: (4, 11)}  # stoves, coals, a stone lamp
 ELEMENTALS = {1077, 2540, 2557}
 # {picture: the frame with no flame}: an empty bracket, a cold tripod, candles put out, an unlit pyre.
-DARK = {140: 2, 532: 1, 206: 1, 208: 1, 882: 0, 1033: 0, 1705: 0, 1810: 1, 8180: 0}
+DARK = {140: 2, 532: 1, 206: 1, 208: 1, 882: 0, 1033: 0, 1705: 0, 1810: 1, 8180: 0,
+        158: 0, 648: 0, 530: 1, 1636: 1, 1637: 1}
 
 # A light copied to a map of other colours, or into the other game, is a new picture (areaart.Imports).
 # Its number says which light it is of and which area it stands in, so it shines like the original.

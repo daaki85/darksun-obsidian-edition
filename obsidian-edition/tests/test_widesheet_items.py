@@ -163,13 +163,14 @@ class ItemRows(unittest.TestCase):
             self.assertIn(key, widesheet.BLURBS)
 
     def test_own_blurbs(self):
-        """An item of the mod's with a name of its own has its own text; every name is one of the mod's."""
+        """An item of the mod's with a name of its own has its own text; every name is one of the mod's or of the game's."""
         from dsloader import messengers, names, ravager
         self.assertEqual(blurb_of(self.data, "Kreenfang"), widesheet.OWN_BLURBS["Kreenfang"])
         ours = {n.decode() for n in (*names.NAMES.values(), *ravager.RAV_NAMES, *messengers.NAMES.values())}
         ours |= {"Grey's Scale", "Messenger's Scroll", "Kalkin's Necklace"}  # (the game's names; Draj's, draj-villa.json)
         ours |= {"Last Word", "Judge's Collar"}  # (the ruins', curse-ruins.json)
         ours |= {"Wyrm Silk Robe", "Ular's Collar"}  # (Draj's side stories)
+        ours |= {"Llod's Rod", "Swiftbite", "Hornblade", "Draketooth", "El's Drinker", "Dark Flame"}  # (the game's: Alagorn's)
         self.assertLessEqual(set(widesheet.OWN_BLURBS), ours)
 
     def test_rules_off(self):

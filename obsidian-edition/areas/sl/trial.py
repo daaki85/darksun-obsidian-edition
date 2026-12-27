@@ -56,7 +56,7 @@ def trial(source):
             for n, path in zip(AREAS[1:], regions):
                 if ("GMAP", n) not in gff.read_gff(path.read_bytes()):
                     raise RuntimeError(f"Missing grid in {path.name}")
-            for key in (("MAS ", 20), ("GPL ", 78), ("GPL ", 211), ("GPL ", 212)):
+            for key in (("MAS ", 20), ("GPL ", 78), ("GPL ", 211)):
                 if clean[key] == campaign[key]:
                     raise RuntimeError(f"Missing hook in {key}")
             active.rename(root / "removed")

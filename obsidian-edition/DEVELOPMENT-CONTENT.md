@@ -33,6 +33,7 @@
   - [Our creatures in the arena](#our-creatures-in-the-arena)
   - [The cooked vulture](#the-cooked-vulture)
   - [Defilers' scrolls](#defilers-scrolls)
+  - [Gifts](#gifts)
   - [Festivals](#festivals)
   - [The four messengers](#the-four-messengers)
   - [What a party brings into the sequel](#what-a-party-brings-into-the-sequel)
@@ -2152,6 +2153,20 @@ sequel teaches from a 310xx object by its power (a 313xx one is cast instead), t
 DSCLOG2's `NS_SCROLL`. Checked in play (`playtest/logs/2026-11-27-ravager-defiler-scrolls.md`): a Draxan in
 Tyr's ambush made a defiler by its object (a test edit) was given a Spellbook of Blink (9,000), which lay in its
 body's container after it died, and Ar'Anda read it: `YOU LEARN THE SPELL`.
+
+## Gifts
+
+([In the bugs page](GAME-BUGS.md#scripts-that-stuck-or-ran-twice).) `gifts.py`, both games, over every script as the
+Loader's copy has it by then.
+
+- The scripts give with command 39h (how many, minus the object, to whom, from whom; 9999 for a new item). It returns 0 when
+  that pack is full or the giver hasn't the item, and the script then leaves a new one on the ground (25h).
+- Each such place tries things 0 to 3 of the map, the party's members, after the one talking. An object number of 0 or more
+  is a thing's index to the routine (DSUN.EXE file 6B121h).
+- `FULL` is said only where the script says nothing itself. `MADE` lists what was only ever dropped, `NOT_HIS` the gifts from
+  things the giver doesn't have (the Sage's wand and gem). The zombie's scroll (GPL 51) had no drop at all.
+- A place that finds no room in its script (GPL 146, one of two in the Loader's copy) stays as it was.
+- Tests: `test_gifts.py`.
 
 ## Festivals
 

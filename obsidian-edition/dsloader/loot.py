@@ -11,13 +11,17 @@ pickpocket.give), up and about (not dying or dead). What has no room stays in th
 do plain weapons for Shift+T (a weapon with no plus and no power: the guards' bone swords). The
 container's list is linked again from what stays, or given back to the game's free things when
 nothing does (as the game leaves an emptied container: +08h 9999). What was taken, and what stayed,
-is in the dice log, with the purse's sound."""
+is in the dice log, with the purse's sound.
+
+Coins need no room: they go into the party's purse, as a click on them in the window does (YOU GET 350$), full
+backpacks or not (the playtest's, 2026-12-27: they filled a cell of a pack, or stayed behind). The money got, or that
+something had to stay, floats over the leader (Loot.word)."""
 
 import struct
 from contextlib import contextmanager
-from typing import Callable, Dict, Iterator, List, Optional, Tuple
+from typing import Callable, Dict, Iterator, List, NamedTuple, Optional, Tuple
 
-from . import game, icons, itemgate, pickpocket, ring
+from . import game, icons, itemgate, pickpocket, restrict, ring, sell
 from .game import GameData
 from .process import ProcessError
 
@@ -26,6 +30,25 @@ OPEN = 0x05E6  # the game's DS: the container whose window is open (NONE: none)
 NONE = 9999
 ALL, NO_PLAIN_WEAPONS = 0, 1
 STATUS_GONE = (4, 5)  # (Dying, Dead)
+COINS = range(0x56D, 0x578)  # the objects that are money to the game's own click (5C0CEh, 5C131h)
+
+
+class Loot(NamedTuple):
+    lines: List[str]  # the dice log's
+    took: bool  # whether anything was taken
+    word: str = ""  # a few words to float over the leader
+
+
+def coins(gd: GameData, rec: bytes) -> int:
+    """What item REC is worth as money: its value, times its count for a kind that stacks, in 16 bits as the game's
+    click has it; 0 for what isn't money."""
+    if abs(struct.unpack_from("<h", rec, 0)[0]) not in COINS:
+        return 0
+    value, = struct.unpack_from("<H", rec, sell.VALUE)
+    typ = gd.item_type_record(rec)
+    if len(typ) > restrict.TYPE_KIND_FLAGS and typ[restrict.TYPE_KIND_FLAGS] & sell.STACKS:
+        value = value * struct.unpack_from("<H", rec, sell.COUNT)[0] & 0xFFFF
+    return value
 
 
 def release(gd: GameData, tsr_hdr: int) -> None:
@@ -133,42 +156,64 @@ def _destinations(gd: GameData, it: ring.Items, contents: int,
                 yield member, thing, cell
 
 
-def take(gd: GameData, thing: int, mode: int) -> Tuple[List[str], bool]:
-    """Container THING's things into the party's backpacks (mode ALL or NO_PLAIN_WEAPONS): the dice
-    log's lines, and whether anything was taken."""
+def take(gd: GameData, thing: int, mode: int) -> Loot:
+    """Container THING's things into the party's backpacks, its coins into the purse (mode ALL or
+    NO_PLAIN_WEAPONS)."""
     # (the gate held before the lists are read: the game busy with them, ItemsBusy, tried again in
     # a later pass; what is moved worked out from them as they are with the game held still)
     itemgate.hold(gd, require_pause=True)
     it = ring.Items(gd)
     found = _contents(gd, it, thing)
     if found is None:
-        return [], False
+        return Loot([], False)
     container, contents = found
     records = dict(it.chain(contents, inside=False))
     names = {i: gd.item_label(rec, gd.item_type_record(rec)) for i, rec in records.items()}
     plain = [i for i, rec in records.items() if mode == NO_PLAIN_WEAPONS and plain_weapon(gd, rec)]
     if plain and len(plain) == len(records):
-        return ["Only plain weapons there: left where they are."], False
+        return Loot(["Only plain weapons there: left where they are."], False)
+    purse = {i: worth for i, rec in records.items() for worth in (coins(gd, rec),) if worth}
     got: Dict[int, List[str]] = {}
     with _loot_writes(gd) as write:
-        candidates = (i for i in records if i not in plain)
+        candidates = [i for i in records if i not in plain and i not in purse]
         plan = dict(zip(candidates, _destinations(gd, it, contents, write)))
-        if not plan:
-            return (["The party's backpacks are full: nothing taken."] if records else []), False
-        kept = [i for i in records if i not in plan]
-        _relink(gd, it, container, contents, kept, write)
+        no_room = [names[i] for i in candidates if i not in plan]
+        if not plan and not purse:
+            return Loot(["The party's backpacks are full: nothing taken."] if records else [], False, _no_room(no_room))
+        _relink(gd, it, container, contents, [i for i in records if i not in plan and i not in purse], write)
         for item, (member, destination, cell) in plan.items():
             pickpocket.link_item(it, destination, item, cell, write)
             got.setdefault(member, []).append(names[item])
+        if purse:
+            _spend(gd, it, list(purse), write)
+            gd.add_money(sum(purse.values()), write)
     for item in plan:
         icons.fit(gd, item)
+    for item in purse:
+        ring.took(item, "coins into the purse")
     lines = [f"{gd.creature_name(m)} takes {_listed(n)}" for m, n in got.items()]
-    left_room = [names[i] for i in kept if i not in plain]
-    if left_room:
-        lines.append(f"No room in the backpacks for: {_listed(left_room)}")
+    if purse:
+        lines.append(f"Into the purse: {sum(purse.values()):,} ceramic pieces")
+    if no_room:
+        lines.append(f"No room in the backpacks for: {_listed(no_room)}")
     if plain:
         lines.append(f"Plain weapons left: {_listed([names[i] for i in plain])}")
-    return lines, bool(got)
+    return Loot(lines, True, _no_room(no_room) or (f"You get {sum(purse.values())}$" if purse else ""))
+
+
+def _no_room(names: List[str]) -> str:
+    if len(names) > 1:
+        return f"No room for {len(names)} things"
+    return f"No room: {names[0]}" if names else ""
+
+
+def _spend(gd: GameData, it: ring.Items, items: List[int], write: Callable[[int, bytes], None]) -> None:
+    """ITEMS' records, in no list any more, put back first on the game's free list of them (ring.free's)."""
+    head = it.word(ring.FREE_ITEMS)
+    for item in items:
+        write(it.items + item * game.ITEM_SIZE + game.ITEM_NEXT, struct.pack("<H", head))
+        head = item
+    write(gd.ds * 16 + ring.FREE_ITEMS, struct.pack("<H", head))
 
 
 def _listed(names: List[str]) -> str:

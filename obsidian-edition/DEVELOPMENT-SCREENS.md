@@ -1159,7 +1159,9 @@ When the game reads the key (not a peek: `MK_READ`), DSCLOG counts it in
 dice log's `_loot_pass` sees the count change and, once the window is shut,
 `dsloader/loot.py` moves each item into the backpack of the first member up and
 about with room, keeps what doesn't fit in the container, and writes a line of what
-each took. The Loader pauses the game and prepares the destination backpacks before
+each took. Coins (`loot.COINS`, SL's 56Dh-577h, the sequel's 384h-38Eh) go into the purse as the game's own click on
+them does, each worth its value times its count, and their records back on the free list. What was left behind, or
+the money, stands over the leader for a moment (`dicelog._float_over_leader`). The Loader pauses the game and prepares the destination backpacks before
 relinking the container. If a write fails, it restores the saved bytes in reverse
 order before the game resumes. Other keys, and T with no window open, pass as they were.
 

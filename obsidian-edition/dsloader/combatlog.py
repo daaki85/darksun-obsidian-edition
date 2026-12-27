@@ -750,7 +750,7 @@ def filtered(lines: List[Line], filt: str) -> List[Line]:
     if filt == "party":
         return [ln for ln in lines if ln.side == "party" or ln.kind == "round"]
     if filt == "damage":
-        return [ln for ln in lines if ln.kind in ("hit", "damage", "round") or " is killed" in ln.text]
+        return [ln for ln in lines if ln.kind in ("hit", "damage", "round") or ln.text.endswith((" is killed", " is dying", " has died"))]
     if filt == "saves":
         return [ln for ln in lines if ln.kind in ("save", "round")]
     return lines

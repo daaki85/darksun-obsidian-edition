@@ -848,6 +848,21 @@ class HelplessTests(unittest.TestCase):
             self.assertEqual(len(self.hit(log, now=9.5)), 1)  # (that weapon's dose used this fight: no poison)
 
 
+class ThingNameTests(unittest.TestCase):
+    def test_a_target_that_is_no_creature(self):
+        """The Bowyer's archery target is an item on the map: "Rick attacks ? with Wooden Bow" (2026-12-27)."""
+        log = make_game()
+        m, thing, item, name = log.guest.mem, 60, 7, 3
+        struct.pack_into("<Bh", m, (LOAD_SEG + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF + thing * 3, 1, item)
+        at = game.far_pointer(log.game.guest, DS, game.ITEMS_PTR) + item * game.ITEM_SIZE
+        struct.pack_into("<H", m, at + game.ITEM_NAME, name)
+        text = game.far_pointer(log.game.guest, DS, game.ITEM_NAMES_PTR) + name * game.ITEM_NAME_SIZE
+        m[text:text + 15] = b"Archery Target\0"
+        self.assertEqual(log._name(thing), "Archery Target")
+        struct.pack_into("<H", m, at + game.ITEM_NAME, 9999)  # (no name of its own)
+        self.assertEqual(log.game.combatant_name(thing), "?")
+
+
 class SaveTests(unittest.TestCase):
     def save_roll(self, log, natural, target=0x29, caster=0, spell=HOLD_PERSON):
         # the saving throw's frame: [BP+6] target, [BP+8] caster, [BP+0Ah] spell;
@@ -878,6 +893,10 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.describe(self.probe(15)),
                          ["Mountain Stalker's saving throw vs Hold Person from Dag (spell): d20 = 13 +2 other = 15, "
                           "needs 14 (45% to save) -> saved"])
+
+    def test_a_trap_s_spell_is_from_a_trap(self):
+        line = make_game()._save_line(0x29, 0x3F, FIREBALL, 5, 13, 15, 14)
+        self.assertTrue(line.startswith("Mountain Stalker's saving throw vs Fireball from a trap (spell): d20 = 13"), line)
 
     def test_power_duration_named(self):
         """A monster's power the game names none of (the Red Slaad's 182): named by its effect, and
@@ -1164,6 +1183,7 @@ class SaveTests(unittest.TestCase):
         ("Mind Bar ends on Drajian Guard" on leaving the villa in Draj, 2026-12-24)."""
         log = make_game()
         screen = DS * 16 + dicelog.quicksave.SCREEN_IS
+        struct.pack_into("<H", log.guest.mem, screen, dicelog.quicksave.ON_MAP)
         set_effects(log, [])
         log.effect_changes(10.0)
         set_effects(log, [(0x29, 0x29, game.AFRAID_EFFECT), (0, 0, game.AFRAID_EFFECT)])
@@ -3702,7 +3722,7 @@ class RoundAndTurnTests(unittest.TestCase):
             struct.pack_into("<hh", m, self.table + creature * 4, 25, tie)
             self.log.describe(entry(raw_for(6, 10), dicelog.INITIATIVE_ROLL), now=1.0)
             self.log.describe(entry(raw_for(tie + 1, 200), dicelog.INITIATIVE_TIE), now=1.0)
-        self.assertEqual(self.log.initiative_lines()[0], "Round 2: Dag 25, Daaki 25, ? 25")
+        self.assertEqual(self.log.initiative_lines()[0], "Round 2: Dag 25, Daaki 25")  # (nobody known by the third)
         # (the pair's rolls twice, the clock not on a round since the last heading: no round passed)
         for creature, tie in ((0, 70), (1, 80)):
             struct.pack_into("<hh", m, self.table + creature * 4, 25, tie)
@@ -4298,6 +4318,40 @@ class LoadSeenTests(unittest.TestCase):
             log._forget_undone_picks()  # (as in a pass: it reads the clock first)
             self.assertTrue(log._party_check(now=300.0))
             self.assertIsNone(log.game._light_region)
+
+    def test_a_members_fall(self):
+        """A member who begins to die, then dies, is told after the wound's own line, once (2026-12-27: "Sarthana now 0/20
+        HP (-1)" and no more)."""
+        log, clock = make_game(), [5000]
+        look = self._watched(log, clock)
+        status = CREATURES + game.CREATURE_STATUS
+        log.guest.mem[status] = 1
+        said = {0: 5}
+        log.tracker.said_hp = said.get
+        self.assertEqual(look(5, 1), [])
+        log.guest.mem[status] = 4
+        self.assertEqual(look(0.5, 1), [])  # (its HP line not said yet)
+        said[0] = -1
+        self.assertEqual(look(5, 1), ["Dag is dying"])
+        log.guest.mem[status] = 5
+        self.assertEqual(look(5, 1), ["Dag has died"])
+        log.guest.mem[status] = 1  # (raised)
+        self.assertEqual(look(5, 1), [])
+
+    def test_loaded_from_the_title_menu(self):
+        """After a lost fight or RESTART the title menu's clock is 0, so the save's own is no going back; the names are the
+        same (2026-12-27: "XP: Tezral -550", and the area the save was made in autosaved again)."""
+        log, clock = make_game(), [5000]
+        look = self._watched(log, clock)
+        self._xp(log, 8038, 6, 100)
+        self.assertEqual(look(5, 1), [])
+        clock[0] = 0
+        self.assertEqual(look(20, dicelog.quicksave.AT_TITLE), [])
+        self._xp(log, 7433, 6, 100)
+        clock[0] = 4900
+        self.assertEqual(look(2, dicelog.quicksave.AT_TITLE), [])
+        self.assertEqual(look(20, dicelog.quicksave.ON_MAP), [])
+        self.assertTrue(log._party_changed_at > 100.0 + 5 + 20)  # (a load, so no autosave: quicksave.tick's LOADING)
 
     def _xp(self, log, xp, level, max_hp):
         m = log.guest.mem
