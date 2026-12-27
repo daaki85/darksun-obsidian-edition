@@ -59,12 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Ptar's rock contest** (both games, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
+**Ptar's rock contest and Firegazer's box** (Wake of the Ravager, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
 
 - **Fixed: the game** (Wake of the Ravager): after Ptar pushes his rock the party can walk to its own. It was held for good, and only a load got
   out (`ptar_waits`). A save made while it was held is free again. The unmodded game does the same.
-- **Fixed: the game**: the same slip where the halfling waits for the box near the hole (`box_far_waits`), and in Shattered Lands with the
-  thri-kreen ally after the fungus grove. These two were found by reading the scripts, not in play.
+- **Fixed: the game** (Wake of the Ravager): with Firegazer's box of berries in a pack, the party can walk and put it down near the hole. The game
+  took nearly every click and key (`box_far_waits`).
 
 **Spells that did nothing, or not what their text says** (branch `claude/wake-playtest-faults`, from the playtests; Daaki's choices)
 
