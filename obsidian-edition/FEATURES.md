@@ -113,7 +113,8 @@ too. A held or stuck member stays put (always on). **Switch:** *F10 takes a whol
 ### Showing what can be used: Alt
 
 Hold **Alt** on the map, out of a fight: a gold ring under everything a click does something with,
-and the names of the four nearest the pointer. No switch: nothing shows until Alt is held. More:
+and the names of the four nearest the pointer. A click on a name is a click on its thing, so an item
+somebody stands in front of can still be picked up. No switch: nothing shows until Alt is held. More:
 [Alt](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt). **Both games.**
 

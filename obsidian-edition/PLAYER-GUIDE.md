@@ -1157,6 +1157,7 @@ The game's own Grey's Scale arm and leg armour is +2 with the mod, AC 3 each
 | How do I bring back someone who died? | [Raise Dead](#falling-dying-and-raising-the-dead). |
 | Do the dead share the XP? | No, and their share is lost ([experience and levels](CHARACTERS.md#experience-and-levels)). |
 | Can the party split up? | No, it walks together. In a fight each moves alone. |
+| Somebody stands on the item I want. How do I pick it up? | Hold **Alt** and click the item's name with the look pointer ([showing what can be used](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt)). |
 | How do I find things lying about? | Hold **Alt** ([showing what can be used](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt)). |
 | Must I walk everywhere? | No: click a place your party has been to on the [world map](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map). |
 | Where are the game's menu and its keys? | **Esc** opens the menu, in a fight too, and its Keys button lists them ([the game menu](PLAYING-WITH-THE-MOD.md#the-game-menu-esc)). |

@@ -13,12 +13,13 @@ never replaced by a "Miss" or a spell's name while it shows. A slot is written w
 never puts a half-written one, then a new number for the new label.
 
 The same slots carry the names of things that can be used while Alt is held (usable.py; Labels.names):
-standing labels of the lowest priority, which take free slots only; and, in a fight, the chance to
+standing labels of the lowest priority, which take free slots only, and which a click acts on as on
+their things (CLICK: DSCLOG's NAME_HIT); and, in a fight, the chance to
 hit over the enemy under the pointer (hover.py; Labels.hover), one standing label lower still.
 """
 
 import struct
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from . import combatlog
 
@@ -29,6 +30,8 @@ WIDTH_MOST = ROW * 8
 HEIGHT_MOST = 11        # (LBL_H_MOST)
 MASK = ROW * HEIGHT_MOST
 SIZE = 8 + MASK         # (LBL_SIZE: the header and the ink's mask)
+CLICK = SLOTS * SIZE    # (LBL_CLICK, after the slots: a bit for each slot whose label is a thing's name, to be clicked)
+SCREEN_W, SCREEN_H, TOP = 320, 200, 40  # (LBL_TOP: a label that would start above it goes under the feet)
 SHOW_FOR = 1.5          # seconds a label stays
 NAME, NAME_FOR = -1, 1.0  # a usable thing's name (usable.py): its priority, the least; seconds it outlasts its last asking
 HOVER, HOVER_FOR = -2, 1.0  # the chance to hit over the enemy under the pointer (hover.py): the least of all; seconds it outlasts its last asking
@@ -81,6 +84,23 @@ def masks(font, text: str) -> Masks:
     return w, h, _bits(ink), _bits(edge)
 
 
+def box(font, text: str) -> Tuple[int, int]:
+    """The width and height of TEXT's label."""
+    return width(font, fit(font, text)), min(font.height + 2, HEIGHT_MOST)
+
+
+def place(feet: Tuple[int, int], size: Tuple[int, int], up: int) -> Optional[Tuple[int, int]]:
+    """The top left on the screen of a label of SIZE, UP rows over FEET (on the screen), as DSCLOG places it
+    (LABEL_WHERE); None: not shown."""
+    (fx, fy), (w, h) = feet, size
+    y = fy - up - h
+    if y < TOP:
+        y = fy + 2
+        if y < 0:
+            return None
+    return min(max(fx - w // 2, 0), SCREEN_W - w), min(y, SCREEN_H - h)
+
+
 def _bits(rows: List[List[bool]]) -> bytes:
     out = bytearray(MASK)
     for y, row in enumerate(rows):
@@ -104,6 +124,8 @@ class Labels:
         self._number = 0
         # (until, thing, text, priority)
         self._slots: List[Optional[Tuple[float, int, str, int]]] = [None] * SLOTS
+        self._clicks = 0  # LBL_CLICK as last written
+        self._ups = {}  # {slot: how far over its thing's feet its name is}
         self._stale = False  # a label was taken off or changed since took_off() was last asked
         self._swept = False  # the slots another Loader left filled have been emptied (tick)
 
@@ -111,6 +133,8 @@ class Labels:
         """A game newly attached: none of its slots is this Loader's yet."""
         self._slots = [None] * SLOTS
         self._swept = False
+        self._clicks = 0
+        self._ups = {}
 
     def took_off(self) -> bool:
         """Whether a label has been taken off, moved or reworded since the last asking. DSCLOG has
@@ -121,7 +145,15 @@ class Labels:
         stale, self._stale = self._stale, False
         return stale
 
+    def _clickable(self, guest, tsr_hdr: int, n: int, on: bool) -> None:
+        """Slot N's bit of LBL_CLICK: its label is a name a click acts on."""
+        clicks = self._clicks | 1 << n if on else self._clicks & ~(1 << n)
+        if clicks != self._clicks:
+            guest.write(slots_at(guest, tsr_hdr) + CLICK, bytes([clicks]))
+            self._clicks = clicks
+
     def _clear(self, guest, tsr_hdr: int, n: int) -> None:
+        self._clickable(guest, tsr_hdr, n, False)
         guest.write(slots_at(guest, tsr_hdr) + n * SIZE, b"\0")
         self._slots[n] = None
         self._stale = True
@@ -161,12 +193,19 @@ class Labels:
         self._number = self._number % 255 + 1
         at = slots_at(guest, tsr_hdr) + n * SIZE
         self._stale = self._stale or self._slots[n] is not None
+        self._clickable(guest, tsr_hdr, n, False)
         guest.write(at, b"\0")
         data = slot_bytes(self._number, thing, masks(self.font, text), combatlog.nearest(dac, colour, self.ink_first),
                           combatlog.nearest(dac, EDGE, self.ink_first), up)
         guest.write(at + 1, data[1:])
         guest.write(at, data[:1])
         self._slots[n] = (until, thing, text, priority)
+        self._ups[n] = up
+        self._clickable(guest, tsr_hdr, n, priority == NAME)
+
+    def named(self) -> Dict[int, int]:
+        """{thing: how far over its feet} for each name up (names())."""
+        return {s[1]: self._ups[n] for n, s in enumerate(self._slots) if s is not None and s[3] == NAME}
 
     def names(self, guest, tsr_hdr: Optional[int], wanted, now: float) -> None:
         """The standing names of things that can be used (usable.py): WANTED, (thing, text, colour,
@@ -186,7 +225,9 @@ class Labels:
         for thing, text, colour, up in wanted:
             same = next((n for n, s in enumerate(self._slots) if s and s[1] == thing), None)
             if same is not None:
-                if self._slots[same][3] == NAME:
+                if self._slots[same][3] == NAME and self._ups[same] != up:  # (moved clear of another's)
+                    self._put(guest, tsr_hdr, same, thing, text, colour, now + NAME_FOR, NAME, up)
+                elif self._slots[same][3] == NAME:
                     self._slots[same] = (now + NAME_FOR, thing, text, NAME)
                 continue  # (or another label over it: left)
             free = next((n for n, s in enumerate(self._slots) if s is None), None)
@@ -226,6 +267,8 @@ class Labels:
             # (a Loader stopped with a label up left it in its slot for good: the pointer's chance
             # stands as long as the pointer rests, so a restarted dice log met one, 2026-11-18)
             self._swept = True
+            if guest.read(slots_at(guest, tsr_hdr) + CLICK, 1)[0] != self._clicks:
+                guest.write(slots_at(guest, tsr_hdr) + CLICK, bytes([self._clicks]))
             for n, s in enumerate(self._slots):
                 if s is None and guest.read(slots_at(guest, tsr_hdr) + n * SIZE, 1)[0]:
                     self._clear(guest, tsr_hdr, n)

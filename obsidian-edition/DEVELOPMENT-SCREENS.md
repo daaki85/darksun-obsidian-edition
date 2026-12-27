@@ -1496,7 +1496,7 @@ with its points every time, no Loader line; the pin taken off, F10 the game's ag
 
 ([In the features page](FEATURES.md#showing-what-can-be-used-alt).)
 
-The Loader's alone (`dsloader/usable.py`); DSCLOG has nothing new. It reuses two
+The Loader's (`dsloader/usable.py`), but for a click on a name (below). It reuses two
 things the helper already draws for whatever the Loader names: the rings
 (`RING_PASS` rings every thing of the game's draw list whose byte in `RING_TAB`
 isn't 0, whatever the thing is and however many) and the four floating labels
@@ -1552,6 +1552,20 @@ isn't 0, whatever the thing is and however many) and the four floating labels
   and stay while asked for whether or not the floating names are switched on. A
   name's bottom row is 3 rows over the thing's picture (the map record's `+8`),
   at most a man's 34.
+- **No two names over each other** (`usable.spread`, 2026-12-27): the Loader works out each name's box
+  as DSCLOG will place it (`labels.place`, `LABEL_WHERE`'s rule) and gives a name that would lie over an
+  earlier one another height, the free one nearest its own (up to `UPS_MOST`, 90 rows); it stays at that
+  height while the place is free, and a name with no place is left out. The pointer near a name counts
+  as near its thing (`nearest`'s `boxes`), so a name doesn't give way as the pointer goes to it.
+- **A click on a name** (2026-12-27). Everything the pointer does on the map asks one routine what is
+  under it (`DSUN.EXE` 25B52h, the sequel's 29DBDh): the lighting up, the pointer's shape and the
+  click. It goes by the pictures' pixels, the frontmost first, so an item behind somebody couldn't be
+  reached. `PROBE_HIT`, already at its start for Tab's target, asks `NAME_HIT` first (both helpers,
+  `shared_routines.inc`): the pointer in the box of a label on the screen whose bit is set in
+  `LBL_CLICK` is on that label's thing. The Loader sets the bit (the byte after the four slots,
+  `labels.CLICK`) for the names of what can be used only, and clears it before a slot is written
+  again. What a click then does, how far it reaches and who minds is the game's as before.
+- **Names of our own** (`usable.NAMELESS`): the sack in Merzol's hay (object 1387) has none in the game.
 - **Measured** in DOSBox (the slave pens' hall, the party walking, 20 s runs
   alternated): nothing marked 19.5 frames a second and 155 map units a second
   walked; 3 marked and 2 names 18.0 and 131; Alt held with the switch off as
@@ -1564,7 +1578,8 @@ isn't 0, whatever the thing is and however many) and the four floating labels
 Tests: `tests/test_usable.py` (what is marked on a made-up map: people, foes, doors, containers,
 bodies, items, things with a trigger; not the party, the dead, secret doors or scenery; the
 trigger lists walked; Alt's flag and a stuck one; the rings' table and colours shared with the
-Tab ring, gold out of a fight and red in one; the names' slots).
+Tab ring, gold out of a fight and red in one; the names' slots, their places apart),
+`tests/test_labels.py` (`LBL_CLICK`) and `tests/test_dsclog_drawing.py` (`NAME_HIT` in both helpers).
 
 Verified: [log](../playtest/logs/2026-11-17-show-usable.md) (the marks in the pens and at the
 fountain, a fight beginning with Alt held, bodies after it, Alt+Tab and Alt+Enter leaving nothing

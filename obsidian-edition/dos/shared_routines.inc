@@ -733,6 +733,54 @@ label_adopt:
         ret
 %endmacro
 
+; NAME_HIT: CF set and AX the thing whose name is on the screen at BX, CX (LABELS: a slot the Loader marks in
+; LBL_CLICK, the names Alt shows; the one drawn last first): a click on a name is a click on its thing, whoever
+; stands in front of it (PROBE_HIT). CF clear, AX not kept: none there. Keeps the rest.
+%macro SHARED_name_hit 0
+name_hit:
+        push fs
+        push si
+        push di
+        push dx
+        mov fs, [cs:tail_seg]
+        mov dl, [fs:lbl_click]
+        shl dl, 8 - LBL_SLOTS           ; (the last slot's bit the first out)
+        mov si, lbl_state + (LBL_SLOTS - 1) * 8
+        mov di, lbl_slots + (LBL_SLOTS - 1) * LBL_SIZE
+.slot:  shl dl, 1
+        jnc .next
+        cmp byte [cs:si + LS_SHOWN], 0
+        je .next
+        mov al, [fs:di]                 ; (the slot as it is on the screen, not one being rewritten)
+        cmp al, [cs:si + LS_SEEN]
+        jne .next
+        mov ax, bx
+        sub ax, [cs:si + LS_X]
+        or ah, ah                       ; (left of it: below 0)
+        jnz .next
+        cmp al, [cs:si + LS_W]
+        jae .next
+        mov ax, cx
+        sub ax, [cs:si + LS_Y]
+        or ah, ah
+        jnz .next
+        cmp al, [cs:si + LS_H]
+        jae .next
+        mov ax, [fs:di + 6]
+        stc
+        jmp .out
+.next:  sub di, LBL_SIZE
+        sub si, 8
+        cmp si, lbl_state
+        jae .slot
+        clc
+.out:   pop dx
+        pop di
+        pop si
+        pop fs
+        ret
+%endmacro
+
 ; T_BACK: the interrupt's frame put back from T_IP, T_CS and T_FL and taken; a site's way back, inline
 ; at the first, the others jump to it (2026-11-28: 13 bytes each)
 %macro SHARED_t_back 0

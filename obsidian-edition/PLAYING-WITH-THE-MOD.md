@@ -223,7 +223,15 @@ What gets a ring:
   pot can be filled at.
 
 Plain scenery gets nothing, nor does the party, and a secret door stays secret. A thing the game has
-no name for is ringed without one.
+no name for is ringed without one, except the sack of money in Merzol's hay: Alt calls it "Ceramic
+pieces".
+
+**A click on a name is a click on its thing**, whoever stands in front of it. If somebody stands over
+an item you want, hold Alt, bring the look pointer (the eye) to the item's name and click: you pick
+it up as if nobody were there. The attack pointer works the same way, and so do doors, chests and
+people. A name goes no farther than a click on the thing itself: what is too far away, behind a
+wall or somebody else's stays so. No two names lie over each other, so each can be clicked. In
+Dark Sun Recompiled, Alt and a drag on the picture no longer moves the window; its title bar does.
 
 Walking and clicking work as ever while Alt is held. In a fight Alt does nothing: the ring there is
 the red one under the enemy chosen with Tab, and a fight that starts while Alt is held takes the

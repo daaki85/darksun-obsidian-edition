@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Things behind people** (both games)
+
+- **New**: while Alt is held, a click on a name acts on that name's thing, whoever stands in front of it. Hayneedle fell behind a gladiator
+  in Merzol's pen and couldn't be picked up. On a controller: LT held, then A on the name.
+- **Changed**: no two of the names lie over each other, and a name stays put as the pointer goes to it. The sack of money in Merzol's hay,
+  nameless in the game, is named "Ceramic pieces".
+- **Dev**: `NAME_HIT` in both helpers, asked by `PROBE_HIT`; `LBL_CLICK` after the label slots; `labels.place`, `usable.spread`. New helpers
+  (DSCLOG 5f60cae9, DSCLOG2 c4ef54f3), so Recompiled needs its lists for them.
+
 **Still objects on your own maps** (Shattered Lands, in Dark Sun Recompiled)
 
 - **Fixed**: an object made to stand still, drawn with a person's picture, breathed and struck as that person does (#1822).
