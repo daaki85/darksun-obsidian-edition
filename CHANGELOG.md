@@ -87,6 +87,18 @@ Releases, newest first (2.20.0 and older in the archive):
   In both games it distinguishes an off-hand limit from a ban on the weapon.
 - **Docs** (#1862). The manual explains which starting weapons in Wake need **New items** and what happens with it off.
 
+**Fixed** (both games, #1868). A fight that starts as a saved game loads gets its autosave even when the
+first round comes before the Loader sees the load or the fight ends before the map runs again.
+
+**Fixed** (both games, #1867). The fight summary gives the killing blow to the member who struck it
+even after earlier blows did half damage or were stopped by Stoneskin or a dodge.
+
+**Saved games** (both games)
+
+- **Fixed** an extra autosave when a loaded map resumed in a different area after the load signal ended.
+  Autosave names now leave out any word that won't fit, even the first word of a place name.
+- **Docs** explain which work the GPL covers and why players need their own copies of the games.
+
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
 - The combat log shows what a Lifebinder rolled on the extra die for Cure Wounds and Blood Flow.

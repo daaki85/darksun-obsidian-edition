@@ -183,7 +183,7 @@ class ShatteredLandsStartTests(unittest.TestCase):
                 return gff.read_gff((dos / "GPLDATA.GFF").read_bytes())
 
             with mock.patch.object(launch, "DOS_DIR", str(dos)), mock.patch.object(areas, "LAYOUTS", active.parent.parent), \
-                    mock.patch.object(areanumbers, "leave"):  # (it writes to the game's own folder)
+                    mock.patch.object(launch, "RECOVERED", []), mock.patch.object(areanumbers, "leave"):  # (it writes to the game's own folder)
                 normal = build(False)
                 shutil.copyfile(staged, active)
                 self.assertNotEqual(build(True)["MAS ", 20], normal["MAS ", 20])
