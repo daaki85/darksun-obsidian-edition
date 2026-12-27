@@ -1550,6 +1550,8 @@ class HelperTests(unittest.TestCase):
 
     def setUp(self):
         self.scene = scene = Scene()
+        scene.word("pointer_ds", GAME_DS)
+        scene.mu.mem_write(GAME_DS * 16 + q.SCREEN_IS, struct.pack("<H", q.ON_MAP))
         self.hdr = scene.sym["hdr"]
         self.calls = []
         self.result = 1

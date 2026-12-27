@@ -3308,10 +3308,13 @@ class NewLinesTests(unittest.TestCase):
         m[SHEETS + game.SHEET_RACE] = game.HUMAN
         m[SHEETS + game.SHEET_CLASSES:SHEETS + game.SHEET_CLASSES + 3] = bytes((10, 0, 0))
         m[SHEETS + game.SHEET_LEVELS:SHEETS + game.SHEET_LEVELS + 3] = bytes((7, 0, 0))
+        struct.pack_into("<I", m, SHEETS + game.SHEET_XP, 14937)
         tracker.check(1.0)
+        struct.pack_into("<I", m, SHEETS + game.SHEET_XP, 0)
         m[SHEETS + game.SHEET_CLASSES:SHEETS + game.SHEET_CLASSES + 3] = bytes((11, 10, 0))
         m[SHEETS + game.SHEET_LEVELS:SHEETS + game.SHEET_LEVELS + 3] = bytes((1, 7, 0))
         self.assertEqual(tracker.check(2.0), ["Dag changes class from Gladiator to Preserver (1st level)"])
+        self.assertEqual([line for t in (3.0, 63.0, 64.0, 65.0) for line in tracker.check(t)], [])  # (no "XP: Dag -14937")
 
     def test_dual_change_at_third_level_then_a_real_gain(self):
         log = make_game()

@@ -67,7 +67,6 @@ class ItemWatch:
         self.folder = folder              # where reports go (None: the crash-logs folder)
         self._seen: Dict[int, ItemSeen] = {}
         self._missing: Dict[Tuple, Tuple[ItemSeen, float]] = {}
-        self._away: Dict[int, Tuple[int, ...]] = {}  # dropped items can return long after GONE_WAIT
         self._next = 0.0
         self._clock: Optional[int] = None  # (the game's clock at the last look)
         self._place: Optional[tuple] = None  # (the region and the party's leader's spot at the last look)
@@ -75,6 +74,7 @@ class ItemWatch:
         self._gains: List[Tuple[float, int]] = []  # (each rise in the party's money: when, by how much)
         self._broke_at: Dict[int, float] = {}  # (member: when a Broken Weapon last came to them)
         self._arrived: Dict[Tuple[int, ...], List[float]] = {}  # (items new to the party, by kind: when each came)
+        self._put_down: collections.Counter = collections.Counter()  # (items that left the party whole, by kind)
         self._bulk: Optional[Tuple[Dict[int, ItemSeen], float]] = None  # (the items before most were renumbered, and when)
         self._bulk_last: Optional[frozenset] = None  # (the numbers at the last look meanwhile)
         self._started = False             # (a first look made since the last reset)
@@ -86,11 +86,11 @@ class ItemWatch:
         """Forget everything (a game was loaded: the party's items are a new set)."""
         self._seen.clear()
         self._missing.clear()
-        self._away.clear()
         self._clock = self._money = self._place = None
         self._gains.clear()
         self._broke_at.clear()
         self._arrived.clear()
+        self._put_down.clear()
         self._bulk = self._bulk_last = None
         self._started = False
 
@@ -137,7 +137,7 @@ class ItemWatch:
             self._seen, self._started = current, True
             return []
         arrivals = [i for n, i in current.items() if n not in self._seen]
-        out = self._received_items(current, arrivals, talking, bought)
+        out = self._received_items(current, arrivals, talking) if arrivals and not bought else []
         for i in arrivals:
             self._arrived.setdefault(_same(i.record), []).append(now)
             if i.type in BROKEN:
@@ -162,16 +162,19 @@ class ItemWatch:
             if now - since < GONE_WAIT:
                 continue
             del self._missing[key]
-            if changed_in_place(was, current) or left_party(data, was):
+            if changed_in_place(was, current):
                 continue              # (made another item where it was: the Loader's starting gear)
+            if left_party(data, was):
+                self._put_down[_same(was.record)] += 1
+                continue
             try:
                 record = data.item_record(was.index)
             except Exception:
                 record = b""
             if outside(was, record):
+                if was.index not in current and not gains & sale_prices(was.record):
+                    self._put_down[_same(was.record)] += 1  # (dropped, or held on the pointer: no gift if it comes back)
                 continue              # (not lost: and it leaves any arrival for a copy that was, Codex's review of #959)
-            if self._away.get(was.index) == _same(was.record):
-                del self._away[was.index]
             if self._handed_over(was, since):
                 continue              # (handed over: the same item with another member, a new number, come
                 # as or after this one went; its own pickup before it went is no hand-over, Codex's #883)
@@ -180,25 +183,33 @@ class ItemWatch:
         self._seen = current              # (what the next look compares with; the rest wait in _missing)
         return out
 
-    def _received_items(self, current: Dict[int, ItemSeen], arrivals: List[ItemSeen],
-                        talking: bool, bought: bool) -> List[str]:
-        # Match departures once, even on a quiet pass. The loss watch needs its own
-        # evidence of a hand-over, and stops watching a dropped item after GONE_WAIT.
-        for n, old in self._seen.items():
-            if n not in current or _same(current[n].record) != _same(old.record):
-                self._away[n] = _same(old.record)
+    def _received_items(self, current: Dict[int, ItemSeen], arrivals: List[ItemSeen], talking: bool) -> List[str]:
+        # Count a returning item or a hand-over against its earlier copy even
+        # under a new number. Leave the loss watch's arrival records alone.
+        missing = collections.Counter(_same(i.record) for i, _ in self._missing.values())
+        # (gone also when another item has its number already)
+        missing.update(_same(i.record) for n, i in self._seen.items()
+                       if n not in current or _same(current[n].record) != _same(i.record))
+        # (someone who joins during a talk brings their own things)
+        known = {(i.member, i.owner) for i in self._seen.values()}
+        joined = {who for who, n in collections.Counter((i.member, i.owner) for i in arrivals).items()
+                  if n > 1 and who not in known}
         out = []
         for item in arrivals:
             key = _same(item.record)
-            previous = item.index if self._away.get(item.index) == key else next(
-                (n for n, kind in self._away.items() if kind == key), None)
-            if previous is not None:
-                del self._away[previous]
-            elif not bought and (talking or item.record[:2] == HAY_GEM):
-                if item.type not in BROKEN and item.type not in SPELL_MADE:
-                    out.append(f"{item.owner} receives {item.label}")
-        for n in current:
-            self._away.pop(n, None)
+            if missing[key]:
+                missing[key] -= 1
+                continue
+            if self._put_down[key]:
+                self._put_down[key] -= 1
+                continue
+            if (item.member, item.owner) in joined:
+                continue
+            if not talking and item.record[:2] != HAY_GEM:
+                continue
+            if item.type in BROKEN or item.type in SPELL_MADE:
+                continue
+            out.append(f"{item.owner} receives {item.label}")
         return out
 
     def _handed_over(self, was: ItemSeen, since: float) -> bool:
@@ -227,7 +238,7 @@ class ItemWatch:
         before = {index: was for index, was in before.items() if not left_party(data, was)}
         unmatched = renumbered(before, current)
         if len(before) - len(unmatched) < BULK_MATCH * len(before):
-            self._away.clear()
+            self._put_down.clear()
             return []                     # (another set of items: a game loaded)
         out: List[str] = []
         for was in unmatched:

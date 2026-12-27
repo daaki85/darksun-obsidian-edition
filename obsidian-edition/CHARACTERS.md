@@ -62,8 +62,9 @@ Each click of the die rolls a whole character:
   click, and the points freed raise others with a left click, but the six
   never add up to more than the die gave. Under CHR, `SUM:99/101` is what
   they add up to now and the most they may: 2 points to spare. A new class
-  that raises a score to its minimum raises the most with it. *Without the
-  mod:* a click raises any score to its most.
+  that raises a score to its minimum raises the most with it, and both go
+  back when the class goes. *Without the mod:* a click raises any score to
+  its most.
 - **STORE and RECALL**, under the hit points, keep a roll and bring it back
   (scores, hit points and PSP), as in Baldur's Gate: store a good roll, try
   the die again, and recall it if nothing better comes. Changing the race,

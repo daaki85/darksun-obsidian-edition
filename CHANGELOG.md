@@ -141,11 +141,19 @@ even after earlier blows did half damage or were stopped by Stoneskin or a dodge
 - The Hot Springs workers' talk ends once they are told where to go. With the repair above, the same loss brought the
   question back with no replies, and the game stopped.
 
+**Fixed** (both games). S only offers a sale with the shop in front. Closing or covering it cancels the request, and a late offer cannot carry over to the next shop. S pressed while a merchant was still talking took the sale before the shop was open, wrote over the bottom of memory and left the keyboard dead or the game stopped. In Shattered Lands, F5 and F9 now check that the map is still on screen when pressed.
+
+**Fixed** (both games). Clicking a class on and off on the creation screen gave free score points: what the class's least scores added now goes back with the class.
+A person who blinks under the pointer is drawn as themselves again when a message window opens, no longer in one flat color.
+
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
 - The combat log shows what a Lifebinder rolled on the extra die for Cure Wounds and Blood Flow.
 - The combat log names both classes when a character changes class, who receives an item in a talk or search,
   and who tries to force a safe and how it goes. Gedron's safe shows the roll.
+- A character who changes class no longer has a line for the XP "lost" (the new class starts from none).
+- What the party drops and picks up again, and what a companion who joins brings along, is not told as received.
+- *Wake of the Ravager*: the most spells a level a wizard's INT allows counts the mod's own spells when a scroll is read, as it does at a level up.
 - **Fixed: the fight's summary** counts the hit points that really went. It counted the dice, so blows that did nothing and the part of a blow past
   a foe's last hit point were damage dealt too. A fight the game starts again at round 1 (no foe in sight for a moment) keeps its earlier rounds
   and kills. A fight left by loading a game has no summary, and no autosave named after it.

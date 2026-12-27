@@ -1244,6 +1244,10 @@ class DiceLog:
             except Exception:
                 self._sell_seen = (self.tsr_hdr, seq)  # (once: not tried again each pass)
                 raise
+            if not sell.pending(self.game, self.tsr_hdr, seq, member):
+                self._sell_seen = (self.tsr_hdr, seq)
+                self._sell_offered = None
+                return []
             sell.write_offer(self.game, box, seq, kind, text)
             self._sell_seen = (self.tsr_hdr, seq)
             self._sell_offered = (seq, member) if kind == sell.OFFER else None
@@ -1254,6 +1258,9 @@ class DiceLog:
             return []
         take, done = struct.unpack("<HH", self.guest.read(box + sell.SB_TAKE, 4))
         if take != seq or done == seq:
+            return []
+        if not sell.pending(self.game, self.tsr_hdr, seq, self._sell_offered[1]):
+            self._sell_offered = None
             return []
         try:
             lines, paid = sell.sell(self.game, self._sell_offered[1])
