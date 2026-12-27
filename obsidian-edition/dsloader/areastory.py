@@ -450,7 +450,7 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
             rdff = dataitems.chunk(records, end)
         # The donor provides the use behaviour. Keep the original Look name
         # on named scenery, including chests with a lock or trap.
-        named = look is not None and mode in ("use", "switch") and not rav
+        named = look is not None and mode in ("use", "switch", "water") and not rav
         if mode == "rest" or named or (donor != original and ("RDFF", original) in objects):
             at = 20 if rav else game.ITEM_NAME
             if mode == "rest":
@@ -2717,7 +2717,14 @@ class Story:
                 # Single leaf, shut on frame zero. Leave stock doors alone.
                 source = 2421 if rav else 1131
             # (a piece redrawn for this map's colours is known by the game's own object it is a copy of)
-            look = islesart.LOOKS.get(islesart.scenery(ref) or (ref if isinstance(ref, int) else stock_id))
+            scenery = islesart.scenery(ref) or (ref if isinstance(ref, int) else stock_id)
+            # Draj's switch crates and the Watcher's drinking water share art with loot containers.
+            if "water" in actor:
+                look = islesart.WATER_JARS if scenery == "jars" else None
+            elif "switch" in actor and scenery == "crate":
+                look = islesart.CRATE
+            else:
+                look = islesart.LOOKS.get(scenery)
             if "loot" in actor and "mood" not in actor:
                 source, look = container(self.stock, objects, stock_id, look, ref or stock_id)
             if "lock" in actor or "trap" in actor:
