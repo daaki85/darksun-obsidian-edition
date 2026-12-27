@@ -62,14 +62,13 @@ RAV_NAMES: Dict[str, str] = {
     "Air Elemental": "L", "Earth Elemental": "L", "Fire Elemental": "L", "Water Elemental": "L",
     "Gr. Fire Elem": "H", "Grt Air Elem": "H", "Grt Earth Elem": "H", "Grt Fire Elem": "H", "Grtr Water Elem": "H",
     "Beasthead Giant": "H", "Umber Hulk": "L", "Shambling Mound": "L", "Magma Golem": "L", "Obsidian Golem": "L",
-    "Giant Skeleton": "L", "Giant Snake": "L", "Great Feyr": "L", "Greater Feyr": "L", "Psurlon": "L", "Feyr": "S",
+    "Giant Skeleton": "L", "Giant Snake": "L", "Great Feyr": "L", "Psurlon": "L", "Feyr": "S",
     "Female Hlfgnt": "L", "Int. Devourer": "T", "Int.Devourer": "T", "Aurumvorax": "S",
     # (man-sized as the books have them, the table's default made sure: CREATURES.md marks the rest "?")
     "Yuan-ti": "M", "Mind Flayer": "M", "Mindflayer": "M", "SkeletonWarrior": "M", "Revenant": "M", "Shadow": "M",
 }
 RAV_UNSURE = frozenset(("Air Drake", "Earth Drake", "Fire Drake", "Gr. Fire Elem", "Grt Air Elem", "Grt Earth Elem",
-                        "Grt Fire Elem", "Grtr Water Elem", "Beasthead Giant", "Giant Snake", "Great Feyr",
-                        "Greater Feyr"))
+                        "Grt Fire Elem", "Grtr Water Elem", "Beasthead Giant", "Giant Snake", "Great Feyr"))
 RAV_SPELLS = {2: "Charm Person", 30: "Hold Person", 136: "Hold Person"}  # (the sequel's numbers: no Charm Person or Mammal)
 RAV_SHILLELAGH_TYPE, RAV_HAMMER_TYPE = 90, 95  # (the sequel's item types: Shillelagh, Spirit hammer)
 TABLE = NAMES  # (the names' table in force: RAV_NAMES while the sequel's dice log is attached)
@@ -92,6 +91,8 @@ def borrowed(name: str, race: int) -> bool:
 def size(name: str, race: int) -> str:
     """A creature's size letter: for peoples (races 1-8) their race's; otherwise its name's in the
     game's table in force (TABLE), else "M" (#1095: a human Guard is M, a race-12 Guard L)."""
+    if TABLE is RAV_NAMES and name == "Greater Feyr":  # an older save
+        name = "Great Feyr"
     if not 1 <= race <= 8 and name in TABLE:
         return TABLE[name]
     if borrowed(name, race):

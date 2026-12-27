@@ -93,8 +93,18 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: dead members who crossed into *Wake of the Ravager* as Animated.** Such a member had no turn, stayed behind and couldn't be raised.
   Loading the game makes them Dead (`ravtransfer.dead_again`), and Raise Dead works.
 
+- **Fixed** wording and spacing in both games' talks and the names of Old One-Eye and the Great Feyr.
+- **Fixed** (#1861, #1863). Switching off new version notices hides late answers too. The Loader ignores release numbers with extra leading zeroes.
+- **Fixed** (#1865, #1866). In Wake of the Ravager an earth Seeker gets obsidian when the chosen weapon comes in it.
+  The log no longer calls another material unusable just because the Loader picked a different one.
+  In both games it distinguishes an off-hand limit from a ban on the weapon.
+- **Docs** (#1862). The manual explains which starting weapons in Wake need **New items** and what happens with it off.
+
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
+- The combat log shows what a Lifebinder rolled on the extra die for Cure Wounds and Blood Flow.
+- The combat log names both classes when a character changes class, who receives an item in a talk or search,
+  and who tries to force a safe and how it goes. Gedron's safe shows the roll.
 - **Fixed: the fight's summary** counts the hit points that really went. It counted the dice, so blows that did nothing and the part of a blow past
   a foe's last hit point were damage dealt too. A fight the game starts again at round 1 (no foe in sight for a moment) keeps its earlier rounds
   and kills. A fight left by loading a game has no summary, and no autosave named after it.
@@ -227,7 +237,7 @@ manual's new page)
   the ADD window now clears it as it closes (`roster_scroll`).
 - **Fixed: starting weapons**: a Crusader and a Mind Warrior start with a plain weapon of the kind picked on the weapon window (Shattered Lands gave
   them their class's club, so the kit's THAC0 and attacks did nothing); a Seeker's long sword is of a material its sphere allows, obsidian for fire
-  (both games) and earth, also when the long sword is its weapon spec. In Wake of the Ravager every kind the weapon window offers now
+  (both games) and earth, also when the long sword is its weapon spec. In Wake of the Ravager, with **New items** on, every kind the weapon window offers now
   brings a weapon its chooser can use: a Mind Warrior with the short sword, a water Crusader with the axe and others kept their club.
 - **Fixed: a weapon in the chest's place**: a new character's dagger or bow that lay over the armor after DROP and ADD, and struck from there, goes to the
   backpack (both games, one in a save too). A new thief's spare dagger in Wake of the Ravager no longer strikes from the backpack every turn.

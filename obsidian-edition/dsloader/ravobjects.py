@@ -44,6 +44,22 @@ def free_action_potion(chunks: gff.Chunks) -> gff.Chunks:
     return {("RDFF", FREE_ACTION_POTION): rdff, ("OJFF", FREE_ACTION_POTION): icon}
 
 
+def great_feyr(chunks: gff.Chunks) -> gff.Chunks:
+    """Object 494, like 401 and 545, is a Great Feyr (2nd ed. Monstrous Manual, p. 116)."""
+    from . import dataitems
+    out = {}
+    at = creature_field(game.CREATURE_NAME)
+    # RDFF holds a C string. The matching creature in ALL 2 has a counted name.
+    for key, offset, before, after in (
+        (("RDFF", 494), dataitems.HEADER.size + at, b"Greater Feyr\0", b"Great Feyr\0\0\0"),
+        (("ALL ", 2), 112 * CREATURE_SIZE + at, b"\x0cGreater Feyr", b"\x0aGreat Feyr\0\0"),
+    ):
+        data = chunks.get(key, b"")
+        if data.startswith(before, offset):
+            out[key] = data[:offset] + after + data[offset + len(before):]
+    return out
+
+
 # The intellect devourers (objects named "Int.Devourer" or "Int. Devourer") get resistance class 17, theirs alone
 # (the game gave them 11 and 12, the Obsidian Golem's and a Scout's), for DSCLOG2's DV_HIT: the creature
 # record's +0Fh (ravlog.CREATURE_RESIST). The patch "devourer_class" makes the class's mask 0.
@@ -322,6 +338,7 @@ REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, bes
 # rod's picture, the four pictureless magic items', the Ioun Stone that did nothing, the named items' names,
 # the crypt's bracelet of Mind Bar, the coins named Fountain, the animation with no step, the prices out of line
 OBJECT_MENDS: Tuple[Tuple[str, Callable[[gff.Chunks], gff.Chunks]], ...] = (
+    ("great_feyr", great_feyr),
     (FREE_ACTION_POTION_FIX, free_action_potion), (DEVOURER_FIX, devourer_objects),
     (CRYSTAL_ROD_FIX, crystal_rod_picture), (PICTURELESS_FIX, pictureless_items),
     (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names), (MIND_BAR_FIX, mind_bar_bracelet),
