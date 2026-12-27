@@ -555,8 +555,7 @@ A fighter with other classes is held to theirs.
 **Kits.**
 
 *Myrmidon.* Drilled in a sorcerer-king's legions, where a soldier who falls out of step is left for
-the kanks. They master the polearm and a weapon of their own, but years of orders leave them waiting
-for commands and their minds open to any voice that commands.
+the kanks. Years of orders have left their minds open to any voice that commands.
 
 *Sentinel.* Caravan guards and city-gate wardens who live behind their shields
 and are lost without one, last to give ground. They trust bone and
@@ -729,12 +728,10 @@ blade as any soldier. Their luck is another matter: a lock that opens for them o
 next, and every try at a thief's craft may go a little or a lot worse.
 
 *Assassin.* Knives for hire in the templars' cities, where a noble house pays
-well to see a rival fall. They learn to vanish in the full glare of the sun,
-strike from behind deadlier than any other thief, and leave locks and purses
-to lesser thieves.
+well to see a rival fall. They leave locks and purses to lesser thieves.
 
 *Shinobi.* Spies trained in secret by the Veiled Alliance, who carry a few spells beside their
-knives. Their masters teach them only what they need, so a scroll is theirs only if they can make
+knives. Their masters teach them only what they need. They learn from a scroll only if they can make
 out its script. The Effects screen (Current Spell Effects) shows a Shinobi's chance to read a scroll
 under its kit ([the Effects screen's kit line](KITS.md#the-kits-in-play)).
 
@@ -786,14 +783,11 @@ from the sequel's own [spell lists](MAGIC.md#spell-lists). The level up offers a
 
 **Kits.**
 
-*Scholar.* Keepers of forbidden lore who have spent more time over hidden libraries than learning to
-hold a weapon. A Scholar learns two spells at each level where another preserver learns only one,
-and so has the right one on hand more often; however, they are less proficient in combat so some of
-their spells miss a little more often for it.
+*Scholar.* Keepers of forbidden lore who have spent more time in hidden libraries than learning to
+hold a weapon.
 
-*Battle Mage.* Preservers who learned in the arena or the legions that a spell is no use if you are
-dead before you finish it. They fight in leather with a chosen weapon and keep casting even while
-bleeding, at the cost of a little of their magic.
+*Battle Mage.* Preservers of the arena and the legions, where a spell is no use if you are dead before
+you finish it. They keep casting even while bleeding.
 
 *Arcanist.* Scholars of the Veiled Alliance who live for the Art, hoarding
 spells while their bodies wither from years of study in hiding. Their spells
@@ -868,8 +862,7 @@ once and wield both powers. Divided worship comes slowly, and their spells lag
 a level behind.
 
 *Healer.* Water priests who walk the caravan roads and city gates, tending the dying. They pray to
-the cosmos as well as to water, so they have access to the Greater Sphere of the Cosmos' curative
-magics. They keep a free hand for the work and won't fill it with a weapon.
+the cosmos as well as to water. They keep a free hand for the work and won't fill it with a weapon.
 
 *Crusader.* Warrior priests who carry their element's anger into battle, as
 deadly with a weapon as any soldier. Their prayers are fewer for it.
@@ -913,11 +906,10 @@ lists ([what each class may use](#what-each-class-may-use)).
 they keep watch. They take up only the weapons their element allows.
 
 *Lifebinder.* Druids devoted to the life in what defilers have left behind, mending wounds as they
-would mend a dying field. They fight only with blunt weapons, and never learn any spells that can
-harm.
+would mend a dying field.
 
-*Shapeshifter.* Druids more at home in a beast's skin than in their own, changing shape years before
-the others learn to. They change so often that sometimes the beast won't let go.
+*Shapeshifter.* Druids more at home in a beast's skin than in their own. They change so often that
+sometimes the beast won't let go.
 
 Each kit's gains, costs and starting gear:
 [Druid kits](KITS.md#druid-kits) on the Kits page.
@@ -1041,8 +1033,7 @@ spells it picked ([spell arrows](KITS.md#spellarcher)).
 inward, to their own great bodies; other minds remain a puzzle to them.
 
 *Poisoner* (halfling fighter/thief). Halfling hunters of the Forest Ridge whose blades carry its
-venoms: their blade's first wound in a fight can poison. They train with the dagger and the short
-sword alone, and travel light.
+venoms.
 
 *Spirit Caller* (halfling cleric/psionicist). Shamans of the halfling tribes,
 who speak to the spirits of sky and land. Under the open sky the spirits answer

@@ -287,6 +287,11 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   whose records have one word one character sheet, and the pens' defiler had Dinos's; he has a word of his own now.
 - **Fix**: the Low Warrens' thugs had the Tari's numbers from the Monstrous Manual (HD 3, AC 6) by the same fault.
 - **Dev**: `ownsheet.py`, held by `test_ownsheet.py`. [Played](playtest/logs/2026-12-27-celgor-own-sheet.md).
+**The long kit boxes are shorter** (both games, branch `claude/shapeshifter-info-box`, Daaki's ask)
+
+- **Changed**: the wide creation screen's text for the Shapeshifter, Battle Mage, Shinobi, Scholar, Assassin, Healer, Poisoner,
+  Myrmidon and Lifebinder, from KITS.md's rows and CHARACTERS.md's paragraphs: what stood there twice is told once, and the
+  finer points (the harming spells by name, the armour limit after a change of class) are in each kit's section on the Kits page.
 
 **One way of following the game** (both games, branch `claude/one-game-session`)
 - **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
