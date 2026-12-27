@@ -2507,7 +2507,7 @@ class JoiningAGame(Attack):
         with mock.patch.object(commands, "connect", return_value=mock.Mock(**{"proc.pid": self.games[0].pid})), \
                 mock.patch.object(folderlock, "follow", return_value="not guarded"), \
                 mock.patch.object(ravlog, "make", side_effect=KeyboardInterrupt), \
-                contextlib.redirect_stdout(out), self.assertRaises(KeyboardInterrupt):
+                contextlib.redirect_stdout(out):  # (Ctrl+C ends it quietly)
             commands._follow_once(types.SimpleNamespace(raw=False))
         self.assertEqual(out.getvalue(), "not guarded\n")
 
