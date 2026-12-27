@@ -1123,3 +1123,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-sl-faults-second.md) | Shattered Lands: the computer's turn that never ends, a dead leader, Toonuu's price, G while aiming, Stuck beside a foe |
 | [2026-12-27](2026-12-27-combat-log-faults.md) | The combat log, both games: a fight's summary by the hit points that went, a save loaded in a fight or after one, another save's hit points told as wounds |
 | [2026-12-27](2026-12-27-wake-quest-repeats.md) | Wake: Notaku's later hides, his talk staying open, and Generoe's patch dug twice |
+| [2026-12-27](2026-12-27-talks-keep-place.md) | Coming back from another script clears a talk's locals (measured); Notaku pays for his first deal and remembers it |

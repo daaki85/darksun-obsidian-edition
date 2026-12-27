@@ -566,6 +566,11 @@ def _quest_talks():
     now, places = flow(bytes.fromhex("188e09"), (IF, "end"), (0x13, 2264), ("label", "end"), bytes((ENDIF,)))
     yield Repair(128, 2096, bytes.fromhex("1308d8"), now, "Hot Springs: ask where only after an invitation", places)
 
+    # The award is another script's, and coming back from it clears the local flags (0D0BEh): without this the
+    # destination menu came again with no replies, and the game stopped (played 2026-12-27).
+    was = bytes.fromhex("140087004a")
+    yield Repair(128, 2740, was, was + _flag(0), "Hot Springs: the talk ends after an answer")
+
     # The chief's first menu still offers local 23 when all the questions are gone.
     topics = bytes.fromhex("18e28e00d68e01d68e16d68e11d68e15d68e13d68e24")
     empty = bytes.fromhex("e1d78f003e02b9")

@@ -77,6 +77,12 @@ Releases, newest first (2.20.0 and older in the archive):
   is affected. The talk also comes back to his replies after an offer; the hide repair above had closed it.
 - **Generoe's treasure** (Wake of the Ravager). The patch of ground pays its 5,000 XP once. It paid at every dig. A later
   dig finds nothing, in Shattered Lands' own words. The line about the find no longer says "the Generoe's".
+- **Notaku's first deal** (Wake of the Ravager) for a fire or air drake's hide pays his 1,000$ a hide, and he
+  remembers it. Coming back from another script, as an award does, clears a talk's local flags and numbers in both
+  games: the price and the note of the deal were lost, so he paid nothing and made it again.
+- **Asquir** answers whoever calms him on the first try as calmed. The same loss gave the words for a failed check.
+- The Hot Springs workers' talk ends once they are told where to go. With the repair above, the same loss brought the
+  question back with no replies, and the game stopped.
 
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 

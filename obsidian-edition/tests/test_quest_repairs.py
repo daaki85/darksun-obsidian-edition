@@ -131,7 +131,11 @@ class Talk:
                 assert not replies and not self.answers, (replies, self.answers)
                 return
             elif code in (21, 25):
-                script, at, tests = stack.pop()
+                back, at, tests = stack.pop()
+                if back != script:  # back from another script the game clears the locals (0D0BEh)
+                    for local in (1, 2, 5, 14):
+                        self.bank[local].clear()
+                script = back
             elif code == 6:
                 self.bank[a[0][1] & 127][a[0][2]] = self.value(a[0]) + 1
             elif code == 12:
