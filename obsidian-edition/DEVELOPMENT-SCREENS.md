@@ -445,6 +445,10 @@ dice log running:
   letting them by), so nothing the game draws there covers it: the routine
   itself is left out (its caller's way back kept in a frame of its own shape,
   for the overlay manager), and the inline one goes on at its end (24C65h).
+  The routine first puts back the ground under the game's own boxes at the top
+  (191F:07DD). In a step of the view's scroll (the inline one with no flip:
+  only the scroll calls it so) that ground is the step before's, so `RP_CALL`
+  has the game keep it anew (191F:075A) before each part (`RP_SCROLL`).
   With the routine's last argument the screens are flipped and the rectangle
   copied to the other, so the panel is put on the screen not shown first
   (`PANEL_DRAW_OTHER`). What still reaches it is the view drawn whole

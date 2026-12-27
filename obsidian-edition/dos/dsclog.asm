@@ -24103,8 +24103,32 @@ redraw_parts:
         popa
         ret
 
-; RP_CALL: the routine for the part AX x0, BX y0, CX x1, DX y1 (AX to DX and ES not kept)
+; RP_CALL: the routine for the part AX x0, BX y0, CX x1, DX y1 (AX to DX and ES not kept).
+; The routine first puts back the ground under the game's two boxes at the top of the view (the name
+; box, the corner's button) as it was last kept (191F:07DD, from the copy 191F:075A makes). In a step
+; of the view's scroll (RP_SCROLL) the game has put that ground back already, moved with the view,
+; and keeps it anew only after the figures are drawn: put back again here, it was the ground of the
+; step before, 32 dots off, and stayed beside the box as a strip of old map (2026-12-27; seen since
+; the figures move while they stand, as something is then drawn in every step). So it is kept
+; before each part: the page holds neither box yet.
 rp_call:
+        cmp byte [cs:rp_scroll], 0
+        je .part
+        push ax
+        push bx
+        push cx
+        push dx
+        mov ax, ds
+        sub ax, DGROUP_SEG - KEEP_SEG
+        mov [cs:keep_far + 2], ax
+        push word [cs:rp_page]
+        call far [cs:keep_far]
+        pop ax                          ; (its argument)
+        pop dx
+        pop cx
+        pop bx
+        pop ax
+.part:
         push word [cs:rp_flag]
         push dx
         push cx
@@ -24117,6 +24141,10 @@ rp_call:
         add sp, 16
         ret
 redraw_far dw REDRAW_OFF, 0
+KEEP_SEG equ 0x191F             ; (DSUN.EXE 1ED4Ah: 191F:075A, the ground under the boxes kept)
+KEEP_OFF equ 0x075A
+keep_far dw KEEP_OFF, 0
+rp_scroll db 0
 rp_busy  db 0
 rp_camx  dw 0
 rp_camy  dw 0
@@ -24180,10 +24208,14 @@ probe_redraw_all:
         mov [cs:rp_page], ax
         mov ax, [bp+0x0E]
         mov [cs:rp_flag], ax
-        push word [cs:resume_fl]        ; (the way back kept: the parts' routine, and the floor's
+        or ax, ax                       ; (no flip: a step of the view's scroll, RP_SCROLL)
+        jnz .on
+        inc byte [cs:rp_scroll]
+.on:    push word [cs:resume_fl]        ; (the way back kept: the parts' routine, and the floor's
         push word [cs:resume + 2]       ;   within it, come through probes that use RESUME too)
         push word [cs:resume]
         call redraw_parts
+        mov byte [cs:rp_scroll], 0
         pop word [cs:resume]
         pop word [cs:resume + 2]
         pop word [cs:resume_fl]

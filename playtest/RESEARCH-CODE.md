@@ -408,6 +408,9 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   At 5x with the camera as `pens-after-arena` loads, Legcrusher stands at about window (560,190); the eye
   at (578,175) opens his Look box beside him. `DS_WIDE_DUMP=FILE` writes each window frame's picture,
   the map picture before it (uint16 a pixel) and the window mask, for a look at what the mask kept.
+- **Is the game's own page out of step with the map?** (2026-12-27, logs/2026-12-27-red-hits-and-strip.md) `DS_WIDE_STATS=1` writes
+  `[wide-centre] different=N` in `dsun.log`, the dots of the live page that aren't the map's. Play a fight whose view scrolls, count
+  the lines of 1,500 or more, and do it again on the change: a leftover strip shows there before anyone sees it.
 - **The wide inventory's Loader lines need `PT_WIDE_SHEETS=1`** (2026-12-08, logs/2026-12-08-natural-attack-thac0.md): the
   class and kit lines under the portrait and the bite and claw THAC0 come from the Loader's party file
   (`widesheet.py`), which only the Loader's launch made. With it set, `start_recomp.sh` and `ravload_recomp.sh` give
