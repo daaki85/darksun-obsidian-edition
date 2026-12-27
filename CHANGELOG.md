@@ -217,6 +217,7 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   party's leader; with nobody in that place of the new party, it moved the missing member and wrote over its own memory.
   Wake of the Ravager began with the new character missing from the map. The first member leads again at the title menu
   (`title_leader`; [how it was found](playtest/logs/2026-12-27-restart-leader.md)).
+
 **A thief who fails a pick can slip away again** (both games, branch `claude/slip-away-unnoticed`, the user's ask)
 - **Changed**: a failed pick rolls move silently first, as until 2.21.7. Made, nobody notices, there is no fight and the thief may
   try the same person again at once; missed, the thief is caught and talks fast or is attacked, as in 3.0.0. The chance is a fight's
@@ -224,6 +225,7 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   pockets](obsidian-edition/PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)).
 - **Dev**: the Loader alone (`pickpocket.slips_away`; `TrusteeTalk` throws both dice ahead for his full script): DSCLOG and DSCLOG2 are
   unchanged. `pickdice.py` takes the move silently roll too. [Played](playtest/logs/2026-12-27-slip-away.md).
+
 **The controller's buttons on the Keys page** (both games, on Dark Sun Recompiled)
 
 - **New**: with a game controller connected, the game menu's **Keys** page shows what its buttons do, on two pages before the
