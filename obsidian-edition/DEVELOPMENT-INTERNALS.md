@@ -1043,7 +1043,9 @@ DOSBox-X are not given it.
 *The Dark Sun Recompiled section* (the Options tab, both games; `launch.recompiled_switches_env`, its settings
 `launch.WIDE_VIEW_SETTING` and the rest): the switches only the recompiled program reads, passed as its
 environment: Wide view off `DS_WIDE=0`, Smooth scrolling off `DS_WIDE_GLIDE=0`, Map zoom at the start
-`DS_WIDE_ZOOM` (2-5), Wake of the Ravager's map edge `DS_RAV_RIM_HZ` (20 or 15), Show FPS `DS_FPS=1`, MT-32 ROMs `DS_MT32_ROMS` (a
+`DS_WIDE_ZOOM` (2-5), Wake of the Ravager's map edge `DS_RAV_RIM_HZ` (20 or 15), Show FPS `DS_FPS=1 since T`
+(T the time its box was last clicked, `launch.FPS_SINCE`: F12's choice in the game goes over it until the next click, and a box
+clicked off again passes `0 since T`), MT-32 ROMs `DS_MT32_ROMS` (a
 folder that is there), Full log `DS_LOG=full`, and the GUS patches above. A switch left at its default passes
 nothing, and the program goes by a variable set by hand, else by its own settings. Only some of them are in
 its `dsun.ini`: `fps=1`, `mt32roms=`, `guspatches=`, `log=full` and the last zoom (`zoom=`). The wide view, smooth

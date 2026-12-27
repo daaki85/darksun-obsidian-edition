@@ -205,7 +205,14 @@ class OptionsTests(unittest.TestCase):
         v._options_changed()
         env = launch.recompiled_env(self.saved())
         self.assertEqual([env.get(k) for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_FPS", "DS_LOG")],
-                         ["0", "0", "4", "20", "1", "full"])
+                         ["0", "0", "4", "20", f"1 since {self.saved()[launch.FPS_SINCE]}", "full"])
+        with unittest.mock.patch.object(viewer.time, "time", lambda: 5.0):
+            v.recompiled_glide.set(True)
+            v._options_changed()
+            self.assertNotEqual(self.saved()[launch.FPS_SINCE], 5)  # (another box's click is none of this one's)
+            v.recompiled_fps.set(False)
+            v._options_changed()
+        self.assertEqual(launch.recompiled_env(self.saved()).get("DS_FPS"), "0 since 5")
         v.recompiled_wide.set(True)
         v._recompiled_wide_chosen()
         self.assertIn("Wide (960x540)", v.window_box.cget("values"))
