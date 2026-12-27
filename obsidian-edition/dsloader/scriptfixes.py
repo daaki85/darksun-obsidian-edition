@@ -588,19 +588,54 @@ def _quest_talks():
     yield Repair(125, 1438, was, now, "Warren Chief: recover an unanswered offer", places)
 
 
+# The next two unused Karas bits (arantnight.AWAY is 4096): the west and the east false dome, sprung or disarmed.
+WEST_DOME, EAST_DOME = 8192, 16384
+
+
 def _spent_domes():
-    # MAS 6 routes look and attack through N39, and both picks through
-    # N40. Change only the struck instance to the matching ordinary dome,
-    # as GPL 164 at 46 changes that dome to its open form. Rebinding events
-    # by kind would affect its neighbour and leave the pick handlers live.
-    was = bytes.fromhex("6603ea00a49107ec 6d029500a49107ec")
+    TRAPPED, ORDINARY = -2028, -2025
+    COLUMN = ("var", 137, 33)  # (what 9h finds: the domes stand at 17 and 65)
+    west = [COLUMN, "<", ("n", 40)]
+
+    def test(*parts):
+        return gpl.encode_op((TEST, [("expr", list(parts))]))
+
+    def marked(bit):
+        return ["(", _KARAS, "&", ("n", bit), ")", ">", ("n", 0)]
+
+    # MAS 6 sends every touch of a false dome to 1271: look and attack name it in N39 (field 32807), both picks in N40.
+    by_hand = test(("field", 32807, [72]), "==", ("n", TRAPPED))
+    column = (by_hand, (IF, "tool"), bytes.fromhex("098927"), ("label", "tool"), (ELSE, "found"),
+              bytes.fromhex("098928"), ("label", "found"), bytes((ENDIF,)))
+    mark = (*column, test(*west), (IF, "east"), _karas("|", WEST_DOME), ("label", "east"), (ELSE, "marked"),
+            _karas("|", EAST_DOME), ("label", "marked"), bytes((ENDIF,)))
+
+    # A disarmed or sprung dome is only marked here, and turned at its next touch: the ambush loads the area's things
+    # again as the script ends, and the dome would have its trap back. Another binding for its kind (the game's own
+    # way) would change its neighbour too, and leave the picks as they were.
+    now, places = flow(*mark)
+    yield Repair(164, 1526, bytes.fromhex("6603ea00a49107ec 6d029500a49107ec"), now,
+                 "Gem Fields: a disarmed dome is spent", places)
+    square = bytes.fromhex("098925")
+    now, places = flow(*mark, square)
+    yield Repair(164, 1784, square, now, "Gem Fields: a sprung dome is spent", places)
+
+    # The game's own way: look and pick of the whole kind rebound once one is sprung, so its neighbour hid its trap.
+    now, places = flow((JUMP, 1915), bytes(13))
+    yield Repair(164, 1899, bytes.fromhex("6603ea00a49107ec 6d029500a49107ec"), now,
+                 "Gem Fields: the other dome keeps its trap", places)
+
+    def turn(thing):
+        return gpl.encode_op((0x16, [("n", ORDINARY), ("field", thing, [72])]))
+
+    was = gpl.encode_op((0x16, [("field", 32805, [26]), ("var", 2, 3)]))
     now, places = flow(
-        gpl.encode_op((TEST, [("expr", [("field", 32807, [72]), "==", ("n", -2028)])])),
-        (IF, "tool"), bytes.fromhex("169107e9b280270148"),
-        ("label", "tool"), (ELSE, "done"), bytes.fromhex("169107e9b280280148"),
-        ("label", "done"), bytes((ENDIF,)))
-    for at in (1526, 1899):
-        yield Repair(164, at, was, now, "Gem Fields: spend only this false dome", places)
+        *column, test("(", "(", *west, ")", "and", "(", *marked(WEST_DOME), ")", ")", "or",
+                      "(", "(", COLUMN, ">", ("n", 40), ")", "and", "(", *marked(EAST_DOME), ")", ")"),
+        (IF, "trapped"), by_hand, (IF, "pick"), turn(32807), (JUMP, 1002),
+        ("label", "pick"), bytes((ENDIF,)), turn(32808), (JUMP, 1),
+        ("label", "trapped"), bytes((ENDIF,)), was)
+    yield Repair(164, 1271, was, now, "Gem Fields: a spent dome is an ordinary one", places)
 
 
 REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
@@ -636,6 +671,32 @@ REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) +
            "the Lava Rifts: the ranger keeps his own sight trigger, not the hermit's"),
     Repair(68, 0xAA, bytes.fromhex("13134e"), bytes.fromhex("1300d1"),
            "Gedron: Linara's talk goes on to her menu after the extract"),
+    # The Wand of Metal Detection never pointed anywhere: it measured from itself (object 39), which lies in a pack and
+    # has no place on the map (0, 0). The metal found is 40 and whoever uses the wand 38. Mended, its four tests of which
+    # way the metal lies are wrong too: the scripts reckon left to right, so "x > y + 2" is "(x > y) + 2", true of any x;
+    # south and north are the wrong way round; one of the two margins starts at 111 for 0. Turned round they need no
+    # brackets: "y + 2 < x"
+    Repair(85, 0x143, bytes.fromhex("18e28c808927892ce1da8f06"), bytes.fromhex("18e28c8089268928e1da8f06"),
+           "the Wand of Metal Detection measures from its user to the metal"),
+    Repair(85, 0x15F, bytes.fromhex("098927168921"), bytes.fromhex("098926168921"),
+           "the Wand of Metal Detection takes its user's place, not the wand's"),
+    Repair(85, 0x229, bytes.fromhex("16006f8205"), bytes.fromhex("1600008205"),
+           "the Wand of Metal Detection: metal far to the north or south has its west or east margin"),
+    Repair(85, 0x27A, bytes.fromhex("188202d98200d18205"), bytes.fromhex("188200d18205da8202"),
+           "the Wand of Metal Detection names west only for metal to the west"),
+    Repair(85, 0x291, bytes.fromhex("188202da8200d28205"), bytes.fromhex("188202d18205da8200"),
+           "the Wand of Metal Detection names east only for metal to the east"),
+    Repair(85, 0x2A8, bytes.fromhex("188203d98201d18204"), bytes.fromhex("188203d18204da8201"),
+           "the Wand of Metal Detection names south only for metal to the south"),
+    Repair(85, 0x2C0, bytes.fromhex("188203da8201d28204"), bytes.fromhex("188201d18204da8203"),
+           "the Wand of Metal Detection names north only for metal to the north"),
+    # Its searches are written "(how far) < 8 or (how far) < 8", which left to right is "(near, or how far) < 8": one of
+    # two metals close by was never found without the other. Each test in its own brackets
+    *(Repair(85, at, bytes.fromhex(f"18e28c80892691{a}e1da8f08d6e28c80892691{b}e1da8f083e{end:04x}"),
+             bytes.fromhex(f"18e2e28c80892691{a}e1da8f08e1d6e2e28c80892691{b}e1da8f08e13e{end:04x}"),
+             f"the Wand of Metal Detection finds either of two metals ({at:X}h)")
+      for at, a, b, end in ((0x44C, "7564", "7553", 0x46E), (0x478, "056b", "7553", 0x49A), (0x6C7, "0441", "7924", 0x6E9),
+                            (0x6F4, "03f6", "040c", 0x716), (0x721, "040d", "040e", 0x743), (0x74E, "049f", "08ec", 0x76B))),
     # Checks that read a field the record they read has none of, so always 0 (yuan-ti's, and the
     # Loader's own sweep of the scripts for more). A lengthened test takes its branch along to
     # where it runs, so the branch follows it there as in the game's.

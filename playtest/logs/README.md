@@ -1133,3 +1133,6 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-wake-quest-repeats.md) | Wake: Notaku's later hides, his talk staying open, and Generoe's patch dug twice |
 | [2026-12-27](2026-12-27-talks-keep-place.md) | Coming back from another script clears a talk's locals (measured); Notaku pays for his first deal and remembers it |
 | [2026-12-27](2026-12-27-runner-eggs-and-asquir.md) | Wake: the red egg taken, Asquir's fifteen questions, and the calls that keep a talk's locals |
+| [2026-12-27](2026-12-27-sprung-domes.md) | The Gem Fields' false domes once sprung: why a changed thing gets its old kind back after an ambush; Wake's trapped grates pay once |
+| [2026-12-27](2026-12-27-jann-camp-place.md) | Wake's world map: the Jann's oasis moved to the shore of the Sea of Silt, with the sources |
+| [2026-12-27](2026-12-27-defeat-and-reload.md) | A defeat, a reload and no autosave, both games; the still view at a fight in the wide picture |

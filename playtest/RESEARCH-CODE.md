@@ -354,6 +354,9 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   the program with `DS_WIDE=0` for it. The sequel's `ravgo.py` and `ravfight.py` don't follow the program (the
   party walked but they read it standing still, 2026-12-20): walk with `ravclick_recomp.py` clicks (the plain arrow up
   the street meets Tyr's thieves) and fight with Computer Control on the USE screen.
+- **What a script changes on a thing is lost if it then makes creatures** (2026-12-27, logs/2026-12-27-sprung-domes.md): after
+  command 25h the game loads the area's things again as the script ends, and the changed one has its old kind back. N39 and N40
+  name the new creature from then on. Keep the change in a saved number and make it at the thing's next touch.
 - **A helper that sends the game elsewhere** (2026-12-17, logs/2026-12-17-free-look.md): the program numbers each
   routine's code from the routine's own segment (SL's in-view test 0AC0:AC7A runs as 1627:000A), so an INT
   handler that writes a game offset as the way back (`mov word [bp+..], 0xACC0`) sends it nowhere, and a

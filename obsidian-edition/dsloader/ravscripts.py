@@ -100,6 +100,29 @@ SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "tunnel_north": (("MAS ", 56), 0x80, bytes.fromhex("688f708f07000100518f02"), bytes.fromhex("688f708f07000100518f00")),
     "jump_across": (("MAS ", 63), 0x1A6, bytes.fromhex("6a8f5d8f248f028f01114600bc8f02"),
                     bytes.fromhex("6a8f5d8f248f028f01114600bc8f00")),
+    #   ptar_waits: Ptar's rock contest (Humbleton). His idle handler (GPL 45 at 658h) runs whenever he has no order, and
+    #   its switch has no end after it: it ran on into the next routine's first two commands (74Ah: wait for a click,
+    #   close the box). While he waits for the party to push its rock he has no order, so every pass of the game's loop
+    #   waited for a click with no box up and took it: the party couldn't walk to its rock, no window opened, and only a
+    #   load got out (6 of 6 on Recompiled, the game's own program in DOSBox too, 2026-12-27). It ends there now.
+    "ptar_waits": (45, 0x74A, bytes.fromhex("4f007386024f00738603"), bytes.fromhex("31") + b"\x61" * 9),
+    #   box_far_waits: the same slip in Firegazer's berries (GPL 35). After "Put the box down near the hole." he looks
+    #   for the box on every pass, and with it 16 squares or more away, or in a pack, he said nothing and waited for a
+    #   click (1944h): 0 of 8 walking clicks and 0 of 6 tries to open the inventory, so the box couldn't be put down
+    #   (Recompiled, 2026-12-27). That way goes to the routine's own return (194Eh) now.
+    "box_far_waits": (35, 0x17B6, bytes.fromhex("3e1943"), bytes.fromhex("3e194e")),
+    #   alhena_waits_*: Alhena (GPL 56), once the party takes her test at the snakes' nest, calls "Get over here!" to a leader
+    #   more than 20 squares off, once in 20 seconds. The scripts reckon left to right, so "clock > last + 20" without
+    #   brackets is "(clock > last) + 20", true at once: the box came back as it closed, for ever, and the game had to be
+    #   shut from outside (playtest 2026-12-27). Bracketed as her two other waits are (6D3h, 875h): the party can walk to her.
+    **{f"alhena_waits_{at:x}": (56, at, bytes.fromhex("18e28929d98a05d1e28f14d38f01e1e1"),
+                                bytes.fromhex("188929d9e28a05d1e28f14d38f01e1e1")) for at in (0x706, 0x74D, 0x808, 0x84F)},
+    #   gaunt_*: the miner in The Gaunt (GPL 277) takes 30 ceramic a talk, and a thief may pick the pocket "which bulges
+    #   with your coins". It gave back 0: the coins were to go to 38 and were counted on 39, and neither ever has the coin
+    #   object (910) that is asked for. What the party paid in this talk is summed in local 12, and that is what comes back.
+    "gaunt_pay": (277, 0x66E, bytes.fromhex("5c8f1e91038e270f8926"), bytes.fromhex("16e2820cd18f1ee1820c")),
+    "gaunt_pocket": (277, 0x31E, bytes.fromhex("168c3389271012000491038e5303028200"),
+                     bytes.fromhex("16820c820064032f") + b"\x61" * 9),
     #   peon_look: a camp's peons each get the look handler of their kind's script (GPL 45 at C3Ch: the
     #   leaders' kinds -137, -131, -135, -133, the peons' -138, -132, -136, -134); the last peon's (CDBh)
     #   went to -133, its leader, so peon -134 said nothing when looked at.

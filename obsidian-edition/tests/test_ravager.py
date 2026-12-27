@@ -1439,6 +1439,17 @@ class GameFileTests(unittest.TestCase):
                 self.assertEqual(detour[3].code, 0x67)
                 self.assertEqual(by[take].args[0], ("var", 0x82, 0))
 
+    def test_silent_idle_handlers_take_no_click(self):
+        """Ptar's idle handler ends after its switch, and the halfling with the box returns when the box is far:
+        neither goes on, with nothing said, to a wait for a click (which held the party in Ptar's contest)."""
+        from dsloader import gpl
+        fixed, _ = ravscripts.script_fixed(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        scripts, types = gpl.load_scripts(fixed)
+        ptar = {op.at: op for op in gpl.decode(scripts[("GPL ", 45)], types)}
+        self.assertEqual((ptar[0x749].code, ptar[0x74A].code), (0x61, 0x31))  # the switch's end, the script's end
+        box = {op.at: op for op in gpl.decode(scripts[("GPL ", 35)], types)}
+        self.assertEqual((box[0x17B6].args, box[0x194E].code), ([("n", 0x194E)], 0x15))
+
     def test_ptar_key_is_taken_once(self):
         """What asks whether Ptar's key is gone reads the flag his picked pocket sets (131), and nothing
         reads 82 (never set) any more."""
