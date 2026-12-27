@@ -142,6 +142,8 @@ turns the mod's into money bags.
 - **Time passes between the games**: 3 to 12 months, rolled once. Each member ages a year with a
   chance of the months in twelve, with the [age rule](FEATURES.md#ages-and-magical-aging)'s usual effects.
 - **The dead stay dead.** A dead member comes across dead, and the report says so.
+  In a party taken across earlier, a dead member may stand as "Animated": no turn in a fight, left behind as the
+  others walk, and Raise Dead refused. Loading that game makes them Dead, so Raise Dead works.
 - **The roster**: the sequel's own is kept first as `CHARSAVE.GFF.BAK`, and before each later
   transfer as `.BAK-2` and on; none is written over. If the roster
   already has a character of a member's name, the Loader names it and asks: **Yes**

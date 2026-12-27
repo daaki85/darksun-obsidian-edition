@@ -137,7 +137,7 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   logs/2026-11-08-memory-pass.md and logs/2026-11-09-memory-pass-2.md. Comparing builds: [builds,
   the Loader and the tests](PLAYTESTING.md#builds-the-loader-and-the-tests).
 - **The picture store** (logs/2026-11-09-missing-figures.md): the game's store (741,376 bytes,
-  fixed, DSUN.EXE 60D9Bh) and its table of 300 picture slots (load segment + 3E60h; DS:1F84h the
+  fixed, DSUN.EXE 60D9Bh; 1 MB more with the mod since 2026-12-27, 1,789,952, `picture_store`) and its table of 300 picture slots (load segment + 3E60h; DS:1F84h the
   slots taken) are given back only at an area load. The pens load 203 of the 300 slots on arrival
   and walking about adds none (`slotcount.py` at each stop; logs/2026-11-09-picture-slots-explore.md);
   fights add a few (bodies, dropped items, spells). Wake of the Ravager's "graphics disappear" note
@@ -150,7 +150,7 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   PIC_REUSE reuses free slots past 300. **Figures gone from the map** (the party, at times the foes,
   not drawn though their places are right; clicks on them miss) mean the store ran out: check
   `cachelist.py` (slots taken) and `cachelist.py all` (the last slot's place + length against
-  741,376), and reload the save or change area to start afresh; I then Escape draws them again for a
+  1,789,952), and reload the save or change area to start afresh; I then Escape draws them again for a
   while. How it was found and what it did before the fix: [the picture
   store](HISTORY.md#figures-gone-from-the-map-the-picture-store).
 - **Pictures after RESTART** (logs/2026-12-27-small-faults.md): test a new game after RESTART too, from a map with many pictures (the

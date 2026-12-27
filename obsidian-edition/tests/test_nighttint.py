@@ -499,6 +499,19 @@ class LoaderTests(unittest.TestCase):
         for c in range(256):  # (each its own nearest, or a colour just like it)
             self.assertEqual(dac[same[c] * 3:same[c] * 3 + 3], dac[c * 3:c * 3 + 3])
 
+    def test_no_colour_stays_out_of_the_night(self):
+        """Orange sand and pure green turn with the ground round them: a blue is there at midnight, none at dusk,
+        and a colour with a blue of its own is as it was."""
+        dac = bytearray(768)
+        colours = {40: (50, 29, 0), 41: (0, 38, 0), 42: (30, 30, 40),           # sand, leaves, silt
+                   60: (18, 13, 0), 61: (0, 17, 0), 62: (11, 13, 30), 63: (18, 13, 16), 64: (0, 17, 13)}
+        for i, c in colours.items():
+            dac[i * 3:i * 3 + 3] = bytes(c)
+        midnight = nighttint.night_table(bytes(dac), nighttint.light(0))
+        self.assertEqual([midnight[i] for i in (40, 41, 42)], [63, 64, 62])
+        dusk = nighttint.night_table(bytes(dac), (0.36, 0.44, 0.36))
+        self.assertEqual([dusk[i] for i in (40, 41)], [60, 61])
+
     def test_still_ground_stays_still_and_a_ripple_whole(self):
         """Shattered Lands moves 224-239 too, in colours of each area's own: ground given one would pulse, and a run
         with some of its colours moved together or stopped would flicker."""

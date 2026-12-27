@@ -2804,6 +2804,13 @@ class RavDiceLog(dicelog.DiceLog):
             return []
         return self._shape.update(self.game, self.tsr_hdr)
 
+    def _dead_again_pass(self) -> List[str]:
+        """A member who crossed from Shattered Lands Animated made Dead (ravtransfer.dead_again), out of a fight."""
+        if self.game is None or self.game.in_combat():
+            return []
+        from . import ravtransfer
+        return ravtransfer.dead_again(self.game)
+
     def _strays_pass(self) -> List[str]:
         """Spell arrows another party member carries given back to the Spellarcher, or taken out of its quiver
         (ravarrows.return_strays: Shattered Lands' return_strays, with the kits; out of a fight, the map up), the
@@ -3437,6 +3444,7 @@ RavDiceLog.PASS = (
     _own("answer_pick", lambda log, now, loading: log._answer_pick()),  # (Pick Pockets: DSCLOG2's PICK POCKETS)
     _own("answer_arrows", lambda log, now, loading: log._answer_arrows()),  # (a Spellarcher's: SPELL ARROWS)
     _own("strays", lambda log, now, loading: log._strays_pass()),  # (spell arrows only a Spellarcher carries)
+    _own("dead_again", lambda log, now, loading: log._dead_again_pass()),  # (crossed Animated: Dead)
     _own("hp_changes", lambda log, now, loading: log._hp_pass(now)),
     _own("shapeshift", lambda log, now, loading: log._shape_pass()),  # (its healing: the next pass's HP)
     _own("tracker", lambda log, now, loading: log._tracker_pass(now)),  # (kills, XP, level-ups)
