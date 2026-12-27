@@ -2063,13 +2063,6 @@ PATCHES: Tuple[Patch, ...] = (
               "800f740383ca71f7c3580c740481ca8401f7c36409740481ca080608c9750481ca800f80f90b740481ca0008526bde258b87c7"
               "67c1e804508b87c567c1e804500ee8d4cb83c40c89c1e3288d9efafe8b3f83ff047d196bff31033ec9198e06cb1926807d1500"
               "740783c304e2e2eb04c646fb01eb38") + b"\x90" * 56),
-    # A Web or a cloud between the party and the last foes ended the fight, which began again at round 1 (SL's fight_past_webs):
-    # the question whether a fight goes on looks through them, by the same three changes
-    Patch("fight_past_webs", 0x5AA29, bytes.fromhex("6a008bde6bdb258b87c767c1e804508bde6bdb258b87c567c1e804506a00ff7608ff7606"),
-          bytes.fromhex("48508bd08bde6bdb258b87c767c1e804508b87c567c1e8045052ff7608ff7606" "90909090")),
-    Patch("sight_past_webs", 0x1C993, bytes.fromhex(
-              "b880008b161900f7e203f8033e1700268a0524807405b8ffffeb03b800005f075acb"),
-          bytes.fromhex("690619008000" "03f8033e1700268a05" "24c0" "803e1b0000" "7502" "0c40" "0440" "1bc0" "5f075acb")),
     # One death, one run of its script, for a weapon that casts a harmful spell too (SL's weapon_cast_mark, _script)
     Patch("weapon_cast_mark", 0x5D28D, bytes.fromhex("6a01"), bytes.fromhex("6a02")),
     Patch("weapon_cast_script", 0x7E7E9, bytes.fromhex(
@@ -2078,6 +2071,12 @@ PATCHES: Tuple[Patch, ...] = (
           bytes.fromhex(
               "8ec026833e190001772e837ee6047e2883fe047d2383feff7e1e26c706190001008a46e3b40050ff76e69090909a"
               "0e2eb00083c404b8e002807e1a027414909090")),
+    # ... and a foe hidden only by a cloud, flames or fog (SL's fight_in_cloud_*: the trace is 10354h, the list's routine
+    # 5A920h; the test itself asks with 2 in fight_over_charmed above)
+    Patch("fight_in_cloud_trace", 0x1c993, bytes.fromhex("b880008b161900f7e203f8033e1700268a0524807405b8ffffeb03b80000"),
+          bytes.fromhex("b88000f726190003f8033e1700268a059824e03cc0740402261b008ac490")),
+    Patch("fight_in_cloud_from", 0x5aa20, bytes.fromhex("8a4610b4000bc074306a00"), bytes.fromhex("8a5610b6004a7831529090")),
+    Patch("fight_in_cloud_to", 0x5aa45, bytes.fromhex("6a00ff7608"), bytes.fromhex("5290ff7608")),
     # The Effects screen's line under the pointer named with the effect's charges (SL's EF_CHARGES, its fix with
     # it: a spell lasting a number of uses, or a timed effect, not an item's power's stray 15): the cells' handler's
     # "push 2C06h / push dword [1431h]" (8ABBDh, SL's 7ED47h) made DSCLOG2's EF_CHARGES (site 247)

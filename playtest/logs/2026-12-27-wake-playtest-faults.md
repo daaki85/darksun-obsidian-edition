@@ -28,6 +28,13 @@ attached, nothing saved after a test edit. The faults are the playtests' of the 
    the mode kept is 2, the eye comes back, and a click opens the cabinet again; in SL the thing is back on the pointer.
 13. **Notaku's Metal Dagger +1**, Recompiled in the wide view (the record of object 731 put on Notaku's stall): before, 0$ and free. After, 20000$;
    bought, 28,550 to 8,550; sold back, 28,550. Readied by Gerakis in the missile place and thrown at Notaku: it stays in its place.
+14. **Produce Fire on the last foe**, the first half's `feyr-in-fire`: a fight begun, the fire cast over the feyr. Before, "Fight over" with
+   the feyr alive and idle in the flames. After, it takes its turns and the fight goes on. Shattered Lands, one foe 12 squares off in fog put on
+   the map by hand: before, the fight ends with the turn; after, it goes on. The flames go out by the clock (some 300 seconds), which stands
+   still while the eye or the sword is up.
+15. **The small ore car**, `mines-before-small-ore-car`, "Stay here": before, the right half of the big car went with it. After, the small one
+   goes, the big car is whole. A save made with the half gone stays so.
+16. **Winchester's whistle**, the leader's pack full (12 of 12): the whistle goes to another member's pack.
 
 ## Learned
 
