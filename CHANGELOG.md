@@ -80,6 +80,11 @@ Releases, newest first (2.20.0 and older in the archive):
   creation. The menu's own song plays.
 - **Dev**: `SAVE_REQ` 8001h (`stand_still`) in both helpers, `quicksave.hold`, `pagescreen.held`; the patch `music_playing`. Dark Sun Recompiled needs new entry
   lists for both helpers. `pagedice.py` opens the Journal and the Keys page too.
+**The arena's crowd** (Shattered Lands; `claude/arena-crowd-coins`)
+
+- **Fixed**: after a win over one wave the game said "The crowd throws money down to you." and no money fell. Only a win over a second wave
+  paid. The festivals' words, since 2.21.6, wiped the count of purses before they were thrown; they are counted after the words now.
+- **Dev**: script 2 only; no helper changed, so Dark Sun Recompiled needs no new entry list.
 
 **Still objects on your own maps** (Shattered Lands, in Dark Sun Recompiled)
 
