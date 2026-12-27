@@ -1960,6 +1960,17 @@ PATCHES: Tuple[Patch, ...] = (
     # and [bp-2],al / jz out"
     Patch("save_always_closed", 0x70C8D, bytes.fromhex("0ac07454807eff007408900ee8ba0d8846fe807efe007444"),
           bytes.fromhex("8846fe0ee8c20d2046fe7450") + b"\x90" * 12),
+    # A body the party has put something in stays (Shattered Lands' body_used, gamepatch.py: its putting routine 60AF0h,
+    # the container DS:05D6h, 40h in the first byte of a map record): the sequel's clearing of its bodies (object -2200, 71869h)
+    # skips it
+    Patch("body_used", 0x60B3E,
+          bytes.fromhex("8bc833d23bd17d178bda6bdb0ab8a0038ec02683bf4200017405423bd17ce98bda6bdb0ab8a0038ec0268b87"
+                      "44008946fcff76fe5666ff3610426aff5268a0036840009a8c28c80083c4100ac0741b8b46fc6bc017c41ec1"
+                      "1903d88a4606fec026884713c706341affff5ec9cb"),
+          bytes.fromhex("999131dbeb07808fbb6740eb5db8a0038ec0e30d26837f4201740683c30a42e2f3eb0490b8a0036a0456268b"
+                      "774466ff3610426aff529090909090909068a0036840009a8c28c80083c41008c0741b6bf617c41ec1198a46"
+                      "064026884013830e341aff6b1ed60525eb9c5ec9cb")),
+    Patch("bodies_kept", 0x71881, bytes.fromhex("250700"), bytes.fromhex("254700")),
     # Keys that close a box, as Shattered Lands' (gamepatch, KEYS THAT CLOSE A BOX): a talk's window with one reply, the Look box
     # (its way out one byte nearer: the test before it is of a byte here) and the defeat window
     Patch("one_reply_keys", 0x88934,
@@ -1972,6 +1983,8 @@ PATCHES: Tuple[Patch, ...] = (
                       "3b46f2740883c302e2f3e904052eff670c"),
           bytes.fromhex("8b4606480f843e052c047411480f85a1028a46122c0d3c137632e92005817e08603b75f68b460abb510cb906"
                       "0043432e3b07e0f975e42eff670c909090")),
+    Patch("look_box_hears", 0x636AF, bytes.fromhex("83c40c66ff3631149a0d06400183c4048bde6bdb03b888038ec02680bf330c01"),
+          bytes.fromhex("6bfe0366ff3631149a0d06400183c40c668f06f1a0b888038ec02680bd330c01")),
     Patch("defeat_keys", 0x89CC3,
           bytes.fromhex("168d46e450b890048ec06626ff3600009a5408380183c4080bc0b890048ec06626833e0000007405"),
           bytes.fromhex("168d46e450b890048ec06626ff3600009a7d09380183c4080bc0b89004807ee403740a9090909090")),

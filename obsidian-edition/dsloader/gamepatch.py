@@ -867,9 +867,22 @@ PATCHES = (
     # delete at 69DD0h, the finder at 69DDFh) stay where they are, between the three patches.
     Patch("bodies_cleared", 0x69DA2,
           bytes.fromhex("558bec83ec02c746fe0000eb298bdac1e3058a879466b4002507003d06007d16666a006a018bdac1e305ffb79566"),
-          bytes.fromhex("5589e55068d001807efde9743f8146fce3f98366fe00eb1e6bd8208a87946624073c067d11666a006a01ffb79566")),
+          bytes.fromhex("5589e55068d001807efde9743f8146fce3f98366fe00eb1e6bd8208a87946624473c067d11666a006a01ffb79566")),
     Patch("bodies_search", 0x69DD5, bytes.fromhex("83c40868b3fb8d46fe50"), bytes.fromhex("83c408ff76fc8d46fe50")),
     Patch("bodies_round", 0x69DE4, bytes.fromhex("83c4048bd03d0f2775c1c9cb"), bytes.fromhex("83c4043d0f2775ceebbbc9cb")),
+    # ... but not a body the party has put something in (Daaki's pick, 2026-12-27: what was left in one was gone when the
+    # party came back). The routine that puts what is held into the open container (5BEC9h; the container's map thing
+    # DS:05E6h) marks it: 40h in the first byte of its map record, which neither game reads or sets, and which a save and
+    # an area keep with the rest of that byte. The clearing above skips a thing so marked ("and al,47h"). The routine is
+    # shorter by one search written with LOOP and the item's number kept in SI; the far calls and the words the overlay
+    # manager fills in stay where they are.
+    Patch("body_used", 0x5BF17,
+          bytes.fromhex("8bc833d23bd17d178bda6bdb0ab880038ec02683bf4200017405423bd17ce98bda6bdb0ab880038ec0268b87"
+                      "44008946fcff76fe5666ff364e496aff526880036840009aec20a00083c4100bc0741b8b46fc6bc015c41e5d"
+                      "1603d88a4606fec026884711c706a017ffff5ec9cb"),
+          bytes.fromhex("999131dbeb07808f946640eb5db880038ec0e30d26837f4201740683c30a42e2f3eb0490b880036a4f56268b"
+                      "774466ff364e496aff52909090909090906880036840009aec20a00083c41009c0741b6bf615c41e5d168a46"
+                      "064026884011830ea017ff6b1ee60520eb9c5ec9cb")),
     # the routine that lists a creature's weapons (the inventory screen, the Look box), straight
     # after drawing one: add sp,10h (DSCLOG does it, then adds that weapon's THAC0)
     Patch("weapon", 0x7276E, bytes.fromhex("83c410"), _interrupt(VEC_WEAPON, 3)),
@@ -2260,6 +2273,9 @@ PATCHES = (
     #   other. With one reply to choose from ("Continue", a last "Goodbye.") these keys choose it, as 1 does. The room comes from
     #   writing the tests of the kind and the search shorter, and from a jump nothing went to (7DA04h).
     # - The Look box (its routine, 5F2B7h) took no key at all: these go to its own way out, a right-click's (5F30Ch).
+    #   A key reaches a window through the screen's own routine for keys (DS:A11Bh; the map's is taken off while a window is
+    #   open), so the box puts its routine there as it opens: "imul di,si,3" (DI isn't used again), and the far pointer
+    #   its caller left on the stack for its button goes to A11Bh. The map puts its own back as the box closes.
     # - The defeat window (7E459h) waited for a click (110h:83Ch). It asks for the next event of any kind instead (110h:965h, as
     #   the character's screen does) and closes at any but "none" (3), so at any key.
     Patch("one_reply_keys", 0x7D9C2,
@@ -2272,6 +2288,8 @@ PATCHES = (
                       "3b46f2740883c302e2f3e9ed042eff670c"),
           bytes.fromhex("8b4606480f8427052c047411480f85a2028a46122c0d3c137633e90905817e08603b75f68b460abb770bb906"
                       "0043432e3b07e0f975e42eff670c909090")),
+    Patch("look_box_hears", 0x5F1CA, bytes.fromhex("83c40c66ff36a4119a1806180183c4048bde6bdb03b860038ec02680bf360c01"),
+          bytes.fromhex("6bfe0366ff36a4119a1806180183c40c668f061ba1b860038ec02680bd360c01")),
     Patch("defeat_keys", 0x7E4FC,
           bytes.fromhex("168d46e450b8d8038ec06626ff3600009a3c08100183c4080bc0b8d8038ec06626833e0000007405"),
           bytes.fromhex("168d46e450b8d8038ec06626ff3600009a6509100183c4080bc0b8d803807ee403740a9090909090")),

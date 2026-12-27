@@ -2623,7 +2623,7 @@ time_rec:
         SHARED_time_passes
 trip_magic:
         db 0
-roads:  db 1, 50, 2, 50, 59, 48, 0, 0
+roads:  db 1, 50, 2, 50, 59, 240, 0, 0
 
 ; Draw one dust puff using resident view state and a row buffer in the tail.
 puff_draw_far:                          ; FS:SI is the puff, GS is the resident segment
