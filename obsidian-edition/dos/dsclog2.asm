@@ -11888,7 +11888,7 @@ th_frame_end:
 ; member). With the rule and mode 0: HP + REST_NATURAL (3) + CON's hit point bonus (the creature's
 ; +1Bh, at most 25; the game's level hit point table, load + 45BEh (selector 4D0h, SL's 40B1h): +52h +
 ; CON, a warrior's in full if one of the sheet's classes (+1Bh..+1Dh) is of group 1 there (+10h +
-; class), else at most +2), at least 1, no more than the most, never less than it had nor 1. Mode 1
+; class), else at most +2), at least 1, no more than the most. Mode 1
 ; (the scripts' full restore) and the rule off: the move as the game's. Recorded (KIND_REST, RS_HEAL:
 ; the member, HP before, CON's part, after, the most, CON; dicelog's rest lines).
 RULE_HI_REST  equ 4096
@@ -11922,11 +11922,8 @@ rest_hp:
 .heal:  add ax, di
         cmp ax, cx
         jle .most
-        mov ax, cx
-.most:  cmp ax, di
-        jge .least
-        mov ax, di
-.least: cmp ax, 1
+        mov ax, cx              ; (more than the most, Aid's or Vampiric Touch's: gone after 8 hours)
+.most:  cmp ax, 1
         jge .set
         mov ax, 1
 .set:   mov [es:bx], ax

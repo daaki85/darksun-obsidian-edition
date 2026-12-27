@@ -2791,12 +2791,16 @@ class RavDiceLog(dicelog.DiceLog):
     def _strays_pass(self) -> List[str]:
         """Spell arrows another party member carries given back to the Spellarcher, or taken out of its quiver
         (ravarrows.return_strays: Shattered Lands' return_strays, with the kits; out of a fight, the map up), the
-        item moves writable while it runs; the game's item lists moving: a later pass."""
-        if self.tsr_hdr is None or self.game is None or not self.game.rules & game.RULE_KITS:
+        item moves writable while it runs, and a bow put ahead of its arrows (weaponchoice.bows_ahead); the
+        game's item lists moving: a later pass."""
+        if self.tsr_hdr is None or self.game is None:
             return []
-        from . import ravarrows
+        from . import ravarrows, weaponchoice
         try:
             with self._items_writable():
+                weaponchoice.bows_ahead(self.game, ravarrows.map_screen_off)
+                if not self.game.rules & game.RULE_KITS:
+                    return []
                 return ravarrows.return_strays(self.game)
         except itemgate.ItemsBusy:
             return []

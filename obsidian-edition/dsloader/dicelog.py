@@ -2453,6 +2453,7 @@ class DiceLog:
                 for member in range(game.PARTY_SIZE):  # (and a Wilderness Avenger's healing spells)
                     out += kits.cosmos_spells(self.game, member) + kits.avenger_heals(self.game, member)
                 out += spellarrows.return_strays(self.game)  # (spell arrows only a Spellarcher carries)
+            weaponchoice.bows_ahead(self.game, spellarrows.inventory_up)  # (a saved bow behind its arrows)
             if self.starting_gear and new_ok:  # (new characters' starting gear filled out)
                 out += startgear.fill(self.game)
             out += defaultparty.ready(self.game, self.rules, self._party_done, self.starting_gear)  # (the game's own party, once)
@@ -4433,6 +4434,8 @@ class DiceLog:
             got = after - before
             if got == 0 and after == most:
                 return [f"{self._name(member)} rests 8 hours: already at full health, now {after}/{most} HP"]
+            if got < 0:
+                return [f"{self._name(member)} rests 8 hours: the {-got} HP above the maximum are gone, now {after}/{most} HP"]
             note = f" (+{got} was enough for full health)" if got < natural else ""
             return [f"{self._name(member)} rests 8 hours: +{game.REST_NATURAL}, {con_part:+d} (CON {con}) = "
                     f"+{natural}{note}, now {after}/{most} HP"]

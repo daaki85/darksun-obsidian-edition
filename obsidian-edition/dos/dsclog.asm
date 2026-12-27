@@ -15892,7 +15892,7 @@ rest_con:
 
 ; REST_HP (gamepatch "rest_hp"): pass 2's "mov [es:bx],ax" (808AFh; 3 bytes: ES:BX the creature, AX
 ; the sheet's most, SI the member), for an Okay member. With the rule and mode 0: natural healing,
-; REST_NATURAL and CON's part (REST_HEAL_OF), at most the most, never less than it had nor 1;
+; REST_NATURAL and CON's part (REST_HEAL_OF), at most the most, at least 1;
 ; recorded (RS_HEAL). CON 20 and up regenerates for the 8 hours as the clock jumps (REGEN_SITE).
 ;
 ; SAVE_SUM (gamepatch "save_natural", always applied): a natural 20 on a saving throw saves, but not
@@ -18193,11 +18193,8 @@ rest_hp:
         add ax, di
         cmp ax, cx
         jle .most
-        mov ax, cx
-.most:  cmp ax, di
-        jge .least
-        mov ax, di
-.least: cmp ax, 1
+        mov ax, cx              ; (more than the most, Aid's or Vampiric Touch's: gone after 8 hours)
+.most:  cmp ax, 1
         jge .set
         mov ax, 1
 .set:   mov [es:bx], ax
