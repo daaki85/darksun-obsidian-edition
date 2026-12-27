@@ -357,7 +357,7 @@ class GameTests(unittest.TestCase):
                "Ring Chest Armor": "Ring Armor", "Ring Arm Armor": "Ring Armor", "Ring Leg Armor": "Ring Armor",
                "Brgnd.Chst Armor": "Brigandine Armor", "Brgnd. Arm Armor": "Brigandine Armor",
                "Brgnd.Leg Armor": "Brigandine Armor", "Scale Chest Armor": "Scale Armor",
-               "Scale Arm Armor": "Scale Armor", "Scale Leg Armor": "Ring Armor", "Chain Chest Armor": "Chain Armor",
+               "Scale Arm Armor": "Scale Armor", "Scale Leg Armor": "Scale Armor", "Chain Chest Armor": "Chain Armor",
                "Chain Arm Armor": "Chain Armor", "Chain Leg Armor": "Chain Armor"}
     SCROLL_TYPES = (96, 97, 99)  # (scrolls and the psionic ones: the sequel's of the same spell, Spellbooks and Bracelets)
 

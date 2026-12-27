@@ -20,6 +20,7 @@ query's test takes a value when the byte after it can start one (_query), and it
 field term, B3h, read as B1h.
 """
 
+from functools import lru_cache
 from typing import Callable, Dict, Iterator, List, NamedTuple, Optional, Tuple
 
 from .gff import read_gff
@@ -126,10 +127,13 @@ def _string(r: _Reader) -> tuple:
         return ("str", bytes(out).decode("cp437"))
     if kind == 5:
         r.byte()
-        w, shift, out = 0, 1, []
+        w, shift, out, data, at = 0, 1, bytearray(), r.d, r.i  # (r.byte() is too slow for each of a text's bytes)
         while True:
             if shift > 0:
-                w = ((w << 8) & 0xFF00) | r.byte()
+                if at >= len(data):
+                    raise ScriptError("past the end")
+                w = ((w << 8) & 0xFF00) | data[at]
+                at += 1
             c = (w >> shift) & 0x7F
             if c == 3:
                 break
@@ -137,7 +141,8 @@ def _string(r: _Reader) -> tuple:
             shift = shift + 1 if shift < 7 else 0
             if len(out) > 2000:
                 raise ScriptError("string too long")
-        return ("str", bytes(out).decode("cp437"))
+        r.i = at
+        return ("str", out.decode("cp437"))
     return ("str", None)
 
 
@@ -380,6 +385,7 @@ def _w(v: int) -> bytes:
     return bytes(((v >> 8) & 0xFF, v & 0xFF))
 
 
+@lru_cache(maxsize=4096)  # (the maps say the same lines over and over as they are built)
 def _put_string(s: Optional[str]) -> bytes:
     """A string's bytes (after the 92h of a value): 1 for the name the game fills in, else 5 and
     the text, each character's 7 bits in a row (most significant first) as _string unpacks them,
