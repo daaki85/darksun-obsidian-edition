@@ -151,6 +151,8 @@ A person who blinks under the pointer is drawn as themselves again when a messag
 - The combat log shows what a Lifebinder rolled on the extra die for Cure Wounds and Blood Flow.
 - The combat log names both classes when a character changes class, who receives an item in a talk or search,
   and who tries to force a safe and how it goes. Gedron's safe shows the roll.
+- That receipt line also comes when a like item lies where the party dropped it (#1871), and for several items at
+  once to a member who had none (#1870).
 - A character who changes class no longer has a line for the XP "lost" (the new class starts from none).
 - What the party drops and picks up again, and what a companion who joins brings along, is not told as received.
 - *Wake of the Ravager*: the most spells a level a wizard's INT allows counts the mod's own spells when a scroll is read, as it does at a level up.
