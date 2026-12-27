@@ -2913,9 +2913,10 @@ class DiceLog:
 
     def _celgor_figure(self) -> None:
         """Celgor's own figure shown (celgor.own_figure) once the game has the Loader's SEGOBJEX copy
-        and it holds his pictures (a copy of the game with their numbers taken has none)."""
+        and it holds his pictures (a copy of the game with their numbers taken has none). The copy, 14 MB, is
+        read once for each game."""
         show = self.celgor
-        if show.figure_ready or self.tsr_hdr is None or not icons.ready(self.game, self.tsr_hdr):
+        if show.figure_ready is not None or self.tsr_hdr is None or not icons.ready(self.game, self.tsr_hdr):
             return
         from . import gff, launch
         copy = os.path.join(launch.DOS_DIR, icons.OBJECTS_FILE)

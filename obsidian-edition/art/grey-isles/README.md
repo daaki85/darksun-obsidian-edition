@@ -375,6 +375,9 @@ The Druid's maze is made that way.
 `chief-hut`, `squat-hut` and `fallen-hut` are the giants' three homes, in the basalt and earth
 colours of the lava maps (source areas 6 and 27). On another Shattered Lands palette their colours are wrong.
 
+`blackwash` is the sinkhole in the silt by the tribe's village, in the silt's greys (a map from area 7). It lies flat, blocks
+nothing and hangs from the middle of a square at its north edge. A script sets it down with `show`.
+
 `fallen-column`, `fallen-shaft` and `fallen-drum` lie beside Shattered Lands' own standing
 columns (scenery 10158 and 10165) and take their greys. They block the squares under them.
 On a map from area 6 they match: their shade is drawn for its dark paving, and `fallen-column-earth`,

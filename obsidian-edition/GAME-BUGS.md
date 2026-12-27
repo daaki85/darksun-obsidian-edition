@@ -1,6 +1,6 @@
 # The game's bugs, fixed
 
-*Part of Obsidian Edition's documentation, from [Features and rules](FEATURES.md#the-games-bugs-fixed). **Spoilers:**
+*Part of Obsidian Edition's documentation, for developers. **Spoilers:**
 some of these name places and people from later in the game, most of them under [People and
 quests](#people-and-quests). The mod [needs both games](README.md#requirements).*
 
@@ -131,7 +131,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 
 | Bug | The game | With the Loader | In Wake of the Ravager |
 |---|---|---|---|
-| The game's **people's weapons and armour** | Carried in their packs until each one's first action in a fight: until then AC 10, armour unworn, no weapon in the Look box; anyone hit before acting (an opening blow, a backstab, the first round) met no armour | Worn and in hand as they come on the map, as the game puts them on: the best weapon in the main hand, a shield or a second weapon in the other, a bow and its arrows, armour and a helm. Each counts by the same rules as the party's (and what else the mod puts on them: [the people's other gear](FEATURES.md#the-games-bugs-fixed)) | Not needed: the sequel puts them on as they come |
+| The game's **people's weapons and armour** | Carried in their packs until each one's first action in a fight: until then AC 10, armour unworn, no weapon in the Look box; anyone hit before acting (an opening blow, a backstab, the first round) met no armour | Worn and in hand as they come on the map, as the game puts them on: the best weapon in the main hand, a shield or a second weapon in the other, a bow and its arrows, armour and a helm. Each counts by the same rules as the party's (and what else the mod puts on them: [the people's gear](FEATURES.md#the-peoples-weapons)) | Not needed: the sequel puts them on as they come |
 | **Random monsters** (a vanishing body, a survivor's warning) | How many came was worked out from the wrong monster's strength: the next one on the region's list | Worked out from the monster that comes: 1 to 6, fewer of the strong ones | Fixed |
 | A creature **sent to someone** (to fetch, follow or attack them) | Measured how far it had to go to the wrong square: both numbers taken from where the other stood north to south, so one more than 24 squares off that way could skip its walk, or go on when it should have waited | Measured to where the other stands (found by Shattered Lands Enhanced) | Fixed |
 | A fight's **music** | An attack that starts a fight asks for the music level the region gives its creature, but read it wrongly, so every creature but the region's first got another's level | The creature's own level (found by yuan-ti) | Not needed: its music is the CD's |
@@ -318,9 +318,32 @@ scripts puts them back, in SSI's own lines (found by ElWardoLoco, Preserver Engi
 
 ## Rules it got wrong
 
-Most of the mod's [rule changes](FEATURES.md#rule-changes) put right a rule the game gets wrong: they
-are listed with the rule changes, as [rules the game got wrong](FEATURES.md#rules-the-game-got-wrong),
-each with its word on Wake of the Ravager. Each is always on, with no switch.
+The [rule changes](FEATURES.md#rule-changes) list the games each change affects.
+
+| Rule | The game | Entry |
+|---|---|---|
+| Saves against spells | Petrification or polymorph for almost every spell | [Spells saved against with the spell save](FEATURES.md#spells-saved-against-with-the-spell-save) |
+| Fire, cold and electricity | The save's d20 doubled (70% to save a Fireball where 35% is due), which the manual and AD&D don't have | [Fire, cold and electricity](FEATURES.md#fire-cold-and-electricity) |
+| Spells, psionics and monsters | Saves, times, damage and effects that part from its own manual (pp. 30-86: the bestiary, spells and psionics) | [As the manual describes them](FEATURES.md#spells-and-psionics-as-the-manual-describes-them) |
+| Turn Undead | A d20 against a number of its own, a row too easy for undead of 2 and 3 HD (hit dice) and a row too hard for 5 HD; a success destroys, there is no fleeing, and a priest may try the same undead as often as they like | [As the manual describes them](FEATURES.md#spells-and-psionics-as-the-manual-describes-them) (it goes with the spells) |
+| Missile and touch spells | Every one lands, every time | [Spells roll to hit](FEATURES.md#spells-roll-to-hit) |
+| Enlarge | Grows the whole hit, STR's bonus and magic's too, rounded down | [Enlarge](FEATURES.md#enlarge-multiplies-the-weapons-dice-only) |
+| A ranger's spells | Spell levels by its level less 7, but duration and damage by its whole level | [Rangers' casting level](FEATURES.md#rangers-casting-level) |
+| Preservers' spells | Any spell learnt from any scroll, every spell known | [Preservers' INT](FEATURES.md#preservers-int) |
+| Dual-classing | From 2nd level, one prime requisite a class | [Dual-classing](FEATURES.md#dual-classing-as-the-manual-has-it) |
+| Class restrictions | The game's item lists, one class allowing an item enough | [Class restrictions](FEATURES.md#class-restrictions) |
+| Multiclass hit points | CON's bonus once a level | [Multiclass hit points](FEATURES.md#multiclass-hit-points) |
+| Class tables | Priests' THAC0 a level early, short spell slots, a little too little XP for 2nd level, saves that stop improving | [AD&D's class tables](FEATURES.md#adds-class-tables) |
+| CON 20 and up; dwarves' and halflings' saves | A hit point back every 5 minutes at any CON; a dwarf's or halfling's CON bonus on every save of a warrior's, and again on any paralysis/poison/death save | [CON as in AD&D](FEATURES.md#con-as-in-add) |
+| Two weapons | No penalty (a small bonus at DEX 5 or less), the full rate in each hand | [Two weapons](FEATURES.md#two-weapons) |
+| Warriors' attacks | 3/2 with any weapon | [Weapon specialization](FEATURES.md#weapon-specialization) |
+| Held and Out Cold targets | A roll to hit as ever, and double damage | [Held targets](FEATURES.md#held-targets) |
+| Acid on armour | The item destroyed outright | [Items saving against acid](FEATURES.md#items-saving-against-acid) |
+| Thief skills and backstabs | Skills too high (a 3rd-level elf with move silently 66); a backstab multiplied STR's bonus too | [Thieves as in AD&D](FEATURES.md#thief-skills-from-adds-table) |
+
+Two more of the game's bugs are mended for good too: Cilla's figure (the game gives the elf the
+half-elf woman's; see [Elves and half-elves](FEATURES.md#elves-and-half-elves)), and a click on a spell's icon
+on the Effects screen ending it ([Spells on the Effects screen](FEATURES.md#spells-on-the-effects-screen)). **Both games.**
 
 ## In Wake of the Ravager
 
@@ -408,7 +431,8 @@ alone**: a script, person, creature or item Shattered Lands hasn't. A link: the 
 | **The inn's room** in Tyr | Never rested: Reyhan's ring's script deleted the ring on the last paid night before the rest could run, so a night paid gave no rest | The night rests; the spent ring goes at the next look | The sequel's alone |
 | **SAVE and LOAD after a scrolled ADD list** | The ADD window left how far its list was scrolled, and SAVE and LOAD took that for their own: after somebody was added from further down the list, saving stopped the game or ended it with "Stack overflow!" | The ADD window clears it as it closes | Its SAVE window has numbers of its own |
 | **Ptar's key** (Humbleton) | Picking the sleeping giant's pocket could be done again and again: a key to Magnolia's chains and 2,000 XP each time, and he still had the key when killed or asked for it | Once: after it his pockets are empty, his body has no second key, and he says he can't find it | The sequel's alone |
-| **Ptar's rock contest** (Humbleton) | Once Ptar had pushed his rock and said "It is your turn now, little one.", the party couldn't walk to its own, and no window opened: his script lacks an end and waited for a click, with nothing on the screen, again and again. Only loading got out, and a save made then was held too | The party walks to its rock, and he answers whether it wins or loses. A save made while it was held is free again. The halfling who has the party put a box down near a hole had the same slip | A smaller case, mended: the thri-kreen ally after the fungus grove, once he has given his thanks |
+| **Ptar's rock contest** (Humbleton) | Once Ptar had pushed his rock and said "It is your turn now, little one.", the party couldn't walk to its own, and no window opened: his script lacks an end and waited for a click, with nothing on the screen, again and again. Only loading got out, and a save made then was held too | The party walks to its rock, and he answers whether it wins or loses. A save made while it was held is free again. | The sequel's alone |
+| **Firegazer's box of berries** (Humbleton) | After "Put the box down near the hole.", with the box still in a pack, the game took nearly every click and key for itself, so the party couldn't walk or open the inventory to put the box down | The party walks and puts it down, and he says how many paces to move it | The sequel's alone |
 | **Ore vouchers** (the mines' cashiers) | Past 327 vouchers the sum went negative, so cashing them in took money away (460 vouchers: a total of -19,536 and -7,818 paid) | A sale takes 327 vouchers at most, its sums right; the rest stay for the next sale | The sequel's alone |
 | **DEBUG messages** on screen | "DEBUG : got to here!", "DEBUG: sur_main" and two more of the developers' messages printed in play | Not printed | The sequel's alone |
 | Ptar's **"warrior"** and **"I let Magnolia go!"**, a camp **peon's look**, a **"magician"** in the forest | A druid or cleric was called a warrior and a fighter wasn't; the taunt missed one of the two ways she is freed; one peon had no look text; an air cleric or a druid was told "we could use another sword-arm" | As meant ([the report](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-script-bugs-2026-11-28.md)) | The sequel's alone |

@@ -112,7 +112,8 @@ class Building(unittest.TestCase):
         adds them (islesart.NAMES)."""
         for art, mode, shown in (("device-stand", "use", "Stand"), ("mirror-door", "switch", "Mirrors"),
                                  ("curse-door", "switch", "Door"), ("lamp-switch-1", "switch", "Lamp"),
-                                 ("lit-orb", "switch", "Lamp"),
+                                 ("lit-orb", "switch", "Lamp"), ("crate", "switch", "Crate"),
+                                 ("jars", "water", "Water Jars"), ("jars", "use", "Jar"),
                                  ("skimmer", "switch", "Lever"), ("table", "use", "Junk"),
                                  (9902, "use", "Skeleton")):
             row = [320, 320, 0, 0, art if isinstance(art, int) else {"art": "grey-isles/" + art}]

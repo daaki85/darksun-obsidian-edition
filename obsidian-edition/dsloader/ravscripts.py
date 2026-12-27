@@ -106,9 +106,10 @@ SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     #   waited for a click with no box up and took it: the party couldn't walk to its rock, no window opened, and only a
     #   load got out (6 of 6 on Recompiled, the game's own program in DOSBox too, 2026-12-27). It ends there now.
     "ptar_waits": (45, 0x74A, bytes.fromhex("4f007386024f00738603"), bytes.fromhex("31") + b"\x61" * 9),
-    # The same slip in the talk of Humbleton's halfling with the box (GPL 35): after "Put the box down near the
-    # hole." he looks for the box on every pass, and with it 16 squares or more away he said nothing and waited
-    # for a click (1944h). Now that way goes to the routine's own return (194Eh).
+    #   box_far_waits: the same slip in Firegazer's berries (GPL 35). After "Put the box down near the hole." he looks
+    #   for the box on every pass, and with it 16 squares or more away, or in a pack, he said nothing and waited for a
+    #   click (1944h): 0 of 8 walking clicks and 0 of 6 tries to open the inventory, so the box couldn't be put down
+    #   (Recompiled, 2026-12-27). That way goes to the routine's own return (194Eh) now.
     "box_far_waits": (35, 0x17B6, bytes.fromhex("3e1943"), bytes.fromhex("3e194e")),
     #   alhena_waits_*: Alhena (GPL 56), once the party takes her test at the snakes' nest, calls "Get over here!" to a leader
     #   more than 20 squares off, once in 20 seconds. The scripts reckon left to right, so "clock > last + 20" without

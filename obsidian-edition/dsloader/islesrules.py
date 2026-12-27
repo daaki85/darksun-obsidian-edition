@@ -50,6 +50,8 @@ def average(hd):
 MASK = Profile(6, average(6), 6, 15, 12, "L", 975, ((2, 2, 4, 2), (1, 1, 4, 0)),
                alignment=9, sl_kind=24, save_as=10)
 SSURRAN = Profile(3, average(3), 4, 17, 12, "M", 270, ((1, 1, 8, 4),), alignment=2, sl_kind=19)
+# The pens (Terrors Beyond Tyr p. 103 gives only adult stats). One HD less, smaller claws.
+PENS_YOUNG = Profile(2, average(2), 4, 19, 12, "M", 65, ((1, 1, 4, 0),), alignment=2, sl_kind=19)
 CHIEF = Profile(8, average(8), 4, 13, 12, "M", 975, SSURRAN.strikes, alignment=2, sl_kind=19)
 RAAIG = Profile(8, average(8), 0, 13, 9, "M", 3000, ((1, 1, 8, 0),), alignment=2, race=9,
                 resistance=50, sl_kind=8, wake_resist=9)
