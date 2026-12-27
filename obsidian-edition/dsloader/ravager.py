@@ -2082,6 +2082,13 @@ PATCHES: Tuple[Patch, ...] = (
               "800f740383ca71f7c3580c740481ca8401f7c36409740481ca080608c9750481ca800f80f90b740481ca0008526bde258b87c7"
               "67c1e804508b87c567c1e804500ee8d4cb83c40c89c1e3288d9efafe8b3f83ff047d196bff31033ec9198e06cb1926807d1500"
               "740783c304e2e2eb04c646fb01eb38") + b"\x90" * 56),
+    # A script's harm to the whole party, taken again for each of them (D01Eh, SL's A45Ah: gamepatch "script_harm_kept"):
+    # once a member died of the gas in the Upper Mines, the next lost 223 points for its 50
+    Patch("script_harm_kept", 0xD039, bytes.fromhex(
+        "668946fcb90200bb280c662e8b07663b46fc740783c304e2f1eb3203c903d92eff6704e985006a00b8133c8ec026ff36b800"), bytes.fromhex(
+        "8946fc268b16b8008956fe663dfe7f0000742a663dff7f00000f848e00eb2e909090909090906a00b8133c9090ff76fe9090")),
+    Patch("script_harm_kept_each", 0xD0B7, bytes.fromhex("26ff36b800"), bytes.fromhex("ff76fe9090")),
+    Patch("script_harm_kept_whom", 0xD0CF, bytes.fromhex("26ff36b400"), bytes.fromhex("ff76fc9090")),
     # ... and a foe hidden only by a cloud, flames or fog (SL's fight_in_cloud_*: the trace is 10354h, the list's routine
     # 5A920h; the test itself asks with 2 in fight_over_charmed above)
     Patch("fight_in_cloud_trace", 0x1c993, bytes.fromhex("b880008b161900f7e203f8033e1700268a0524807405b8ffffeb03b80000"),

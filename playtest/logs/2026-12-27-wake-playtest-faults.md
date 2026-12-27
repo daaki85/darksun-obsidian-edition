@@ -35,6 +35,14 @@ attached, nothing saved after a test edit. The faults are the playtests' of the 
 15. **The small ore car**, `mines-before-small-ore-car`, "Stay here": before, the right half of the big car went with it. After, the small one
    goes, the big car is whole. A save made with the half gone stays so.
 16. **Winchester's whistle**, the leader's pack full (12 of 12): the whistle goes to another member's pack.
+17. **Zydeko's gift (#1859)**, every pack full: before, item 3104 (a powder) on the floor. After, 3108 (his sphere) lies there and the
+   narrator says "Your packs are full, so it stays on the ground."
+18. **The ichor's jar (#1860)**, the first packs full: it goes to the fourth member, who had room.
+19. **The tapestry and the egg**, every pack full: before, gone for good. After, on the floor.
+20. **The gas in the Upper Mines.** The harm of 50 alone: before, with hit points 250, 20, 30000 and 30000, the second member died and the
+   last two lost 223 each. After, with 250, 20, 150 and 100, they lost 50 each. The walk itself, 40, 35, 109 and 74 as the second gas
+   came: two die, two live at 59 and 24. The words after it kill whoever is left, as they say. Shattered Lands has the same loop; its own
+   code was run in `test_script_harm.py`, not played.
 
 ## Learned
 
@@ -51,5 +59,7 @@ attached, nothing saved after a test edit. The faults are the playtests' of the 
 - A 640x480 window shows 320x200: a click's x is the picture's / 2, its y / 2.4.
 - A patch in an overlay may change a word the overlay manager fixes up to another selector the game uses. Two data segments keep their distance,
   so one selector reaches both.
+- Text a script prints after its CLEAR, with no new box, is never drawn: open the narrator's box (2Ah) first.
+- `startat.py --run HEX` takes about 31 bytes and needs the walk pointer.
 
 Water: none new.

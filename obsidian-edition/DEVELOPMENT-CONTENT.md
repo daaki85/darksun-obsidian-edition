@@ -35,6 +35,7 @@
   - [The cooked vulture](#the-cooked-vulture)
   - [Defilers' scrolls](#defilers-scrolls)
   - [Gifts](#gifts)
+  - [Harm to the whole party](#harm-to-the-whole-party)
   - [Festivals](#festivals)
   - [The four messengers](#the-four-messengers)
   - [What a party brings into the sequel](#what-a-party-brings-into-the-sequel)
@@ -2184,8 +2185,17 @@ Loader's copy has it by then.
   is a thing's index to the routine (DSUN.EXE file 6B121h).
 - `FULL` is said only where the script says nothing itself. `MADE` lists what was only ever dropped, `NOT_HIS` the gifts from
   things the giver doesn't have (the Sage's wand and gem). The zombie's scroll (GPL 51) had no drop at all.
+- `UNSEEN` lists the gifts that vanished with every pack full, `MIS_LAID` those that fell as another item. The narrator's line opens a
+  box of its own (2Ah): text printed after the scripts' CLEAR and before a new box is never drawn.
 - A place that finds no room in its script (GPL 146, one of two in the Loader's copy) stays as it was.
 - Tests: `test_gifts.py`.
+
+## Harm to the whole party
+
+([In the bugs page](GAME-BUGS.md#scripts-that-stuck-or-ran-twice).) The scripts' command 2Dh with 7FFEh harms each member in turn
+(Shattered Lands' DSUN.EXE file A45Ah, Wake's D01Eh). It read how much again for each from the cell where every command puts its
+numbers (3781h:B8h, 3C13h:B8h), and a member's death runs scripts that write there. `script_harm_kept` and its two companions keep both
+numbers in the routine's own two words. No helper is in it. Test: `test_script_harm.py`.
 
 ## Festivals
 

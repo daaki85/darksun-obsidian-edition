@@ -1086,6 +1086,17 @@ PATCHES = (
           bytes.fromhex(
               "83fe047d0826807f1c037d0147837efc0075436a028d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
               "e804500ee850d783c40c89c1e3168d9efefe833f047d0783c304e2f6eb06c746fc010090")),
+    # A script's harm to the whole party or to all of a kind (command 2Dh, so many points, and its twin, so much of a
+    # hundred; the routine at A45Ah): how much was read again for each of them from where the scripts' commands put their
+    # numbers (3781h:B8h, whom at B4h), and a death runs scripts of its own, which write there. So once one member died
+    # of it, all after them took another number: in Wake's Upper Mines a gas of 50 points took 223 from each and killed
+    # the party. Both are kept in the routine's own two words now (its test of the party's two numbers, two entries of
+    # a table, is two compares, which makes the room)
+    Patch("script_harm_kept", 0xA484, bytes.fromhex(
+        "668946fcb90200bb5a0d662e8b07663b46fc740783c304e2f1eb2e03c903d92eff6704eb7c6a00b881378ec026ff36b800"), bytes.fromhex(
+        "8946fc268b16b8008956fe663dfe7f00007426663dff7f00000f848400eb2a9090909090906a00b881379090ff76fe9090")),
+    Patch("script_harm_kept_each", 0xA4FB, bytes.fromhex("26ff36b800"), bytes.fromhex("ff76fe9090")),
+    Patch("script_harm_kept_whom", 0xA510, bytes.fromhex("26ff36b400"), bytes.fromhex("ff76fc9090")),
     # ... and a foe hidden only by a cloud: the same test asked for a foe in sight (the trace of tiles 0DE24h; bit 80h of a
     # tile blocks), and flames or fog laid over the foe block sight as a wall does. So a Produce Fire on a great feyr
     # ended the fight at once, the feyr alive inside, standing there idle after the flames went out. The two tell apart:
