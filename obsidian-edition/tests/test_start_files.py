@@ -20,7 +20,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import areanumbers, areas, dataitems, game, gamepatch, gff, icons, itemtables, launch, lightart, lightslot, prepcache, ravager, ravitems  # noqa: E402
+from dsloader import areanumbers, areas, dataitems, game, gamepatch, gff, gpl, icons, itemtables, launch, lightart, lightslot, prepcache, ravager, ravitems  # noqa: E402
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "playtest" / "areas"
 SL = os.environ.get("DSUN_SL")
@@ -118,6 +118,12 @@ class ShatteredLandsStartTests(unittest.TestCase):
             objects = gff.read_gff(Path(dos, icons.OBJECTS_FILE).read_bytes())
             eye = dataitems.records(objects["RDFF", 11])[0][0].data
             self.assertEqual(eye[game.CREATURE_NAME:].split(b"\0", 1)[0], b"Old One-Eye")
+            # The dice ring identifies Gedron's safe only by script position and range.
+            scripts, fields = gpl.load_scripts(Path(dos, "GPLDATA.GFF").read_bytes())
+            rolls = [key for key, data in scripts.items()
+                     for op in gpl.walk(gpl.decode(data, fields))
+                     if op.at + 3 == 6165 and op.code == 0x52 and op.args == [("n", 99)]]
+            self.assertEqual(rolls, [("GPL ", 71)])
             gaze = icons.decode(copy["ICON", 21006])
             turning = icons.decode(copy["ICON", 21048])
             self.assertEqual([len(row) for row in gaze], [16] * 16)

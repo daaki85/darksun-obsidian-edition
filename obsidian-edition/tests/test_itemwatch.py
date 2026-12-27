@@ -176,6 +176,21 @@ class ItemWatchTest(unittest.TestCase):
         out, _ = self.run_for(5, start=3)
         self.assertEqual(out, [])
 
+    def test_receipts_leave_out_handovers_purchases_and_loads(self):
+        self.data.money = lambda: 100
+        self.assertEqual(self.watch.check(self.data, 1, talking=True), [])
+        self.data.items = [self.sword, self.armour._replace(index=40, member=1, owner="Nira")]
+        self.assertEqual(self.watch.check(self.data, 2, talking=True), [])
+        self.data.money = lambda: 80
+        self.data.items.append(item(41, 0, "Water Flask", None, 60))
+        self.assertEqual(self.watch.check(self.data, 3, talking=True), [])
+        self.watch.reset()
+        self.data.items.append(item(42, 2, "Small Gem", None, 61))
+        self.assertEqual(self.watch.check(self.data, 4, talking=True), [])
+        self.data.items.extend([item(43, 2, "Small Gem", None, 61), item(44, 3, "Key", None, 61)])
+        self.assertEqual(self.watch.check(self.data, 5, talking=True),
+                         ["Dinos receives Small Gem", "Kalzith receives Key"])
+
     def test_an_item_handed_over_or_back_soon_is_not_news(self):
         self.run_for(2)
         self.data.items = [self.sword]            # away for one look only

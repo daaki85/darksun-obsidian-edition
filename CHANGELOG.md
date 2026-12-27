@@ -68,6 +68,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
+- The combat log names both classes when a character changes class, who receives an item in a talk or search,
+  and who tries to force a safe and how it goes. Gedron's safe shows the roll.
 - **Fixed: the fight's summary** counts the hit points that really went. It counted the dice, so blows that did nothing and the part of a blow past
   a foe's last hit point were damage dealt too. A fight the game starts again at round 1 (no foe in sight for a moment) keeps its earlier rounds
   and kills. A fight left by loading a game has no summary, and no autosave named after it.
