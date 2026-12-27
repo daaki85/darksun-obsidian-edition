@@ -785,6 +785,9 @@ PATCHES: Tuple[Patch, ...] = (
     # "pop si / leave / retf" at 2B4F0h in the same segment (window_fail; SL's gamepatch has the same
     # jump into its window patch, 264FCh to 267ABh in SL's image)
     Patch("window_fail", 0x30111, bytes.fromhex("e9ac02"), bytes.fromhex("e9dc05")),
+    # (a torch worth 1 has its value line: SL's box_torch_value; its type here is TORCH_TYPE)
+    Patch("box_torch_value", 0x9A36D, bytes.fromhex("26837f060174648b46066bc0178b1ec11903d8"),
+          bytes.fromhex("26837f0601750826817f0a9700755c90909090")),
     # Charges in item boxes (SL's item_box): DSCLOG2's PROBE_ITEM_BOX at the end of the routine filling an
     # item's box (9A4FEh, SL's 8C1A1h: "push 0"), the item's charges, or a plain weapon's material's to-hit.
     Patch("item_box", 0x9A4FE, bytes.fromhex("6a00"), gamepatch._interrupt(VEC_ITEM_BOX, 2)),

@@ -523,7 +523,8 @@ OWN_BLURBS = {
 NAMED = (("Flame Blade", "flame blade"), ("Shillelagh", "shillelagh"), ("Spiritual Hammer", "spiritual hammer"),
          ("Spirit Hammer", "spiritual hammer"), ("Rainbow", "rainbow"), ("Net", "net"), ("Arrow of", "arrows"),
          ("Heartseeker", "arrows"), ("Air lens", "air lens"), ("Bramble staff", "bramble staff"),
-         ("Cloak/Displacmt", "displacement cloak"), ("Tome/Understand", "tome"), ("Smoking Mirror", "smoking mirror"),
+         ("Cloak/Displacmt", "displacement cloak"), ("Tome/Understand", "tome"), ("Manual/Quicknss", "manual"),
+         ("Smoking Mirror", "smoking mirror"),
          ("Maca", "maca"), ("Ring/FireResist", "fire ring"), ("Cloak/Arachnida", "arachnida cloak"),
          ("Stoneheart", "stoneheart"), ("Moonlight", "moonlight"), ("Jaguar Helm", "jaguar helm"), ("Moonscale", "moonscale"),
          ("Braxat Shield", "braxat shield"))
