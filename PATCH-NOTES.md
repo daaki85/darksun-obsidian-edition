@@ -296,6 +296,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** Creatures that **can't save** saved anyway; **Scare** allowed no save at all; **Psionic Blast**'s imagined wounds were taken for good.
 - **[Fixed]** A click on a spell's icon on the Effects screen ended it by mistake.
 - **[Fixed]** **Energy Containment** shut out every spell of no damage kind, a heal or Bless as well; a spell of **several shots** (Hold Person and the like) stopped after a shot kept its slot.
+- **[Fixed]** Starting **darts**, javelins and slings that couldn't be thrown, and a turn under **Computer Control** that never ended because of them.
 - **[Fixed]** **Extra Hit Points** (Aid, Vampiric Touch) could take other spells and worn powers off with them as they ran out.
 - **[Fixed]** With 100 **timed effects** running at once, a new spell's effect never ended: the effect with the least time left now ends early to make room (found by ElWardoLoco of the Preserver Engine).
 - **[Fixed]** A spell's **area** (Web, Grease, the fogs and clouds, Entangle, the walls, Insect Plague, Quicksand) was laid out with a gap at each square where a creature stood; it is laid over those squares too.

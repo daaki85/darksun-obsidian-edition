@@ -503,6 +503,19 @@ class FinishNewTests(unittest.TestCase):
         self.assertEqual(self.item(0), (staff_sling, weaponchoice.MISSILE_SLOT))
         self.assertEqual(self.item(1), (36, left))
 
+    def test_a_missile_weapon_made_of_a_packed_sword_leaves_the_pack(self):
+        """A missile weapon made of the long sword the game put in the backpack are moved to the missile place's list, not only
+        given its number (left in the backpack's, the computer's turn with them never ended)."""
+        from unittest import mock
+        from dsloader import weaponchoice
+        self.setup_character("staff sling")
+        self.mem[self.ITEMS + game.ITEM_SLOT] = 14
+        placed = []
+        with mock.patch("dsloader.weaponchoice._packed_start", lambda item, owned: item[game.ITEM_SLOT] == 14), \
+                mock.patch("dsloader.pickpocket.place", lambda gd, m, i, slot: placed.append((i, slot)) or True):
+            weaponchoice.finish_new(self.gd)
+        self.assertEqual(placed, [(0, weaponchoice.MISSILE_SLOT)])
+
     def test_a_half_giant_keeps_the_shield(self):
         from dsloader import weaponchoice
         right, left = self.setup_character("great axe", race=game.RACE_HALF_GIANT)
