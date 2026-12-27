@@ -153,6 +153,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `alagorn.py` | Alagorn tells of the Loader's magic items | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `elvenleader.py` | the Elven Leader's gift, the Cloak of Elvenkind | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `garyn.py` | Father Garyn's gift, the Tome of Understanding | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
+| `gifts.py` | people's gifts tried on every member's pack before they fall to the ground, both games | [CONTENT: gifts](DEVELOPMENT-CONTENT.md#gifts) |
 | `tome.py` | the Tome of Understanding, +1 WIS | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `haystash.py` | Merzol's hay stash, Hayneedle | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `bonescale.py` | the rest of the bone scale armour, in the chest with its chest piece | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
@@ -281,6 +282,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `ravquests.py` | the sequel's quests, for the Journal tab | [SCREENS: the quests](DEVELOPMENT-SCREENS.md#the-quests) |
 | `ravscripts.py` | the sequel's own script bugs, mended in GPLDAT2.GFF, and Helmine's gift of one Net +1 (`helmine_net`) | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 | `ravobjects.py` | the sequel's own slips in its objects (OBJEX.GFF), mended in OBJEX2.GFF | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
+| `ravmaps.py` | the sequel's area maps that are larger than their frame, made to fit it | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 | `ravui.py` | Shattered Lands' interface in the sequel: its screens' pictures and icons, from the player's SL copy | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravfigures.py` | the sequel's figures redrawn in Shattered Lands' style (`ravager-figures.zip`) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravdress.py` | the class outfits on the sequel's party | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |

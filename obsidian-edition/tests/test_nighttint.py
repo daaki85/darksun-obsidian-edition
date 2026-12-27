@@ -792,7 +792,10 @@ class LoaderTests(unittest.TestCase):
         gd.where = 0x32
         nt = nighttint.NightTint(outdoors=ravlog.RAV_NIGHT_OUTDOORS, buildings=ravlog.TYR_BUILDINGS)
         for x, y, indoor in ((73, 86, False), (80, 85, False), (81, 85, True),
-                             (85, 85, True), (19, 56, False)):
+                             (85, 85, True), (19, 56, False),
+                             (93, 16, True), (93, 18, True), (93, 29, True), (93, 33, False),  # (the templars' hall)
+                             (8, 75, True), (18, 88, True), (18, 93, False), (23, 85, False),  # (the bath house)
+                             (82, 60, True), (52, 36, True), (75, 30, True), (75, 38, False), (92, 82, False)):
             with self.subTest(x=x, y=y):
                 gd.pos = (x * 16 + 8, y * 16 + 8)
                 self.assertEqual(nt.under_sky(gd), not indoor)

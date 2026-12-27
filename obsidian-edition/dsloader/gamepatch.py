@@ -309,6 +309,7 @@ DEAD_LEAVE_SITE, ATTACK_OVER_SITE, DEAD_LISTED_SITE = NS_IMAGE + 157, NS_IMAGE +
 ATTACK_OVER_SITES = (0x57CD6, 0x1E069, 0x20175, 0x2099E)  # (after each call of the attack routine, 58019h)
 SHAPE_HIT_SITE, SHAPE_ITEM_SITE, SHAPE_PUT_SITE, SHAPE_KREEN_SITE, SHAPE_BLAST_SITE = NS_IMAGE + 162, NS_IMAGE + 163, NS_IMAGE + 164, NS_IMAGE + 165, NS_IMAGE + 166  # (a druid changed into a beast casts, uses and takes nothing, DSCLOG's SHAPESHIFT ...
 SHAPE_OVER_SITE = NS_IMAGE + 24  # ... and is itself again as the fight ends)
+DUAL_GEAR_SITE = NS_IMAGE + 168  # (DUAL gave a character not yet played its new gear: the Loader's waited for, DSCLOG's DUAL_GEAR)
 LOAD_SITE = NS_IMAGE + 167  # (the save and load window's row shown as chosen: LOAD in use or not for it, DSCLOG's LOAD_PICK)
 CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
 # The lantern square's twelve sites (DSCLOG's INVENTORY_LIGHT, its SLOT_FIRST): numbers no site of the
@@ -591,6 +592,27 @@ def main_hand_first(at: int, item_size: int, items: int, slot: int, type_size: i
             + bytes.fromhex("46e976ff"))       # .skip: inc si / jmp .test
     assert len(code) == 0xA5 <= length
     return code + b"\x90" * (length - len(code))
+
+
+# A new character's XP: the least its 3rd level needs (two or three classes: 2nd, or 3rd where the XP reach it), from
+# the game's own table (340h:27Ch; class rows 1-8 of 20 words, 2nd level first, in hundreds). That is not AD&D's for the
+# gladiator, the ranger and the thief (4,000 for 4,500; 2,200 for 2,250), and hundreds can't hold 2,250. The level up
+# and View Character take AD&D's from DSCLOG (XP_NEED), so only creation reads these two words of a row.
+XP_TABLE, XP_ROW, STARTING_XP_UNIT = 0x3E5A6, 40, 50
+STARTING_XP_READS = (0x64608, 0x64634, 0x64658, 0x646A6, 0x646C7, 0x646F2, 0x64716, 0x64744,
+                     0x64768, 0x6478C, 0x647E5, 0x64806, 0x64831, 0x64852, 0x6487D, 0x6489E)
+STARTING_XP = ((15, 30), (20, 40), (20, 40), (20, 40), (25, 50), (22, 44), (22, 45), (12, 25))
+
+
+def starting_xp() -> Tuple[Patch, ...]:
+    """AD&D's XP for 2nd and 3rd level (tables.XP) in the table, in fifties, and creation's reads of them."""
+    from . import tables
+    words = tuple(Patch(f"xp_start_{row}", XP_TABLE + n * XP_ROW, struct.pack("<2H", *old),
+                        struct.pack("<2H", *(xp // STARTING_XP_UNIT for xp in tables.XP[row][1:3])))
+                  for n, (row, old) in enumerate(zip(tables.ROWS, STARTING_XP)))
+    reads = tuple(Patch(f"xp_start_read_{n}", at, bytes.fromhex("666bc064"), bytes((0x66, 0x6B, 0xC0, STARTING_XP_UNIT)))
+                  for n, at in enumerate(STARTING_XP_READS))
+    return words + reads
 
 
 # A bar's length in pixels (cx: the number x 164 / the most / 2, the same bytes in both games' programs: the number
@@ -1171,11 +1193,35 @@ PATCHES = (
     Patch("pic_restart", 0x1CD61, bytes.fromhex("9a1313"), bytes.fromhex("9ab503")),
     Patch("pic_restart_skip", 0x236CD, bytes.fromhex("7e16"), bytes.fromhex("7e1e")),
     Patch("pic_restart_flush", 0x236E5, bytes.fromhex("c45efc26837f1500"), bytes.fromhex("0ee8a5ffe9570f90")),
+    # A thing carried out of the inventory (held on the pointer, DS:17A0h) as the screen shut: the map's pointer came back as
+    # it was before (the eye, the sword, the arrow) and the first click was that pointer's, not the thing's. The routine
+    # that puts the pointer back (4C25h to 11B8h) now gives the held thing's, 3, as a chest's window does when it shuts.
+    Patch("held_pointer", 0x1D56C, bytes.fromhex("558beca1254c3b06b811740aa3b81150"),
+          bytes.fromhex("a1254c833ea017ff7402b003a3b81150")),
+    Patch("held_pointer_end", 0x1D581, bytes.fromhex("595dcb"), bytes.fromhex("5990cb")),
+    # A right-click on the page of a spell closed it and then opened another, a spell called UNKNOWN: that click turns
+    # an item's page to the item's power, and a spell's page has no item (33BCh is -1), so it read the record before
+    # the first one. With no item the click now closes the page, as a left-click does. Rewritten in the same bytes:
+    # the item's number is read once, not four times.
+    Patch("spell_page_again", 0x8B2F7,
+          bytes.fromhex("8b36bc33a1bc336bc015c41e5d1603d826833f007d13a1bc336bc0158b1e5d1603d8268b07f7d8eb0fa1bc336bc015c4"
+                        "1e5d1603d8268b07"),
+          bytes.fromhex("8b36bc334674f24e6bc615c41e5d1603d8268b070bc07d02f7d8eb1c9090909090909090909090909090909090909090"
+                        "9090909090909090")),
+    # ... and closing the page over CHOOSE A SPELL (creation, a new level) wrote LEVEL and EXIT in the other windows' blue (colour set 4, where this window
+    # has 6). The set now goes by CHOOSE A SPELL's window (selector 418h:0, nothing while it is shut); the page's
+    # own pointer (438h:0) is reached from there, 2F0h on. The redraw it calls passes over an empty pointer itself.
+    Patch("spell_page_colours", 0x8B24F, bytes.fromhex("38048ec06626c706000000000000c706bc33ffff66833ea4110074156a04"),
+          bytes.fromhex("18048ec06633c06626a3f00248a3bc3326833e0200011bc0d1e083c00650")),
     # A member's END MOVE menu goes right of the figure, or its 146 pixels left of it where the right has no room. Left of a wide
     # figure a little left of the middle (130 to 145 pixels from the edge) it began past the screen's left edge, cut off there.
     # The same routine in as many bytes (left edge = x + the figure's width, or x - the menu's), now never below 0.
     Patch("menu_left", 0x62746, bytes.fromhex("558bec8b56068b5e088b4e0a8bc203c303c13d40017e042bd1eb0203d38bc25dcb"),
           bytes.fromhex("558bec8b56068b460803c28b4e0a8bd803d981fb40017e07922bc17d0233c05dcb")),
+    # A look click that picks a thing up with another on the pointer lays the held one where the new one was (73F90h). For a
+    # plain item the click's code gave its top edge (6699h) for both numbers, so the held one went to the square (y, y), often
+    # past a wall or off the map: lost. Now its feet's x and y (669Dh, 669Fh), as the Look box's own Take gives them (5F6E0h).
+    Patch("swap_place", 0x5EEC6, bytes.fromhex("ffb799668bdec1e305ffb79966"), bytes.fromhex("ffb79f668bdec1e305ffb79d66")),
     # The map's picture drawer (0980:672Ah, 1532Ah) given a clip window with nothing in it, its right edge
     # left of its left one (the piece of view to draw again outside the view, as the view jumps with the
     # eye pointer up). A row wholly left or right of the window is skipped, but one wide enough to
@@ -1864,6 +1910,10 @@ PATCHES = (
     Patch("psp_failed", 0x5CCA2, bytes.fromhex("268a870100"), _interrupt(VEC_PSP_TABLE, 5)),
     # ... and shown under the pointer on the USE screen (its line's PSP: the kit's for the character on show)
     Patch("psp_hover", 0x890A1, bytes.fromhex("268a870100"), _site(PSP_HOVER_SITE, 5)),
+    # Domination and Mass Domination cost 3, 8, 13 or 18 by their target's level, worked out as they are used, and
+    # the powers' table had 0 for them: the USE screen said so, and they could be tried with no PSP. The least, 3.
+    Patch("domination_least", 0x45031, b"\x00", b"\x03"),
+    Patch("mass_domination_least", 0x45039, b"\x00", b"\x03"),
     Patch("psp_defence", 0x5D820, bytes.fromhex("26294702"), _interrupt(VEC_PSP_DEFENCE, 4)),
     # a psionic defence: a party member's best defence mode it knows (or Intellect Fortress lent by a
     # member a square away), at the manual's power score, picked by the game and paid for (DSCLOG's
@@ -1930,6 +1980,13 @@ PATCHES = (
     Patch("xp_level_up", 0x87BBB, bytes.fromhex("666bc064"), _interrupt(VEC_XP, 4)),
     Patch("xp_view", 0x67D41, bytes.fromhex("666bc064"), _interrupt(VEC_XP, 4)),
     Patch("priest_thac0", 0x876AB, bytes.fromhex("8946fe"), _interrupt(VEC_PRIEST_THAC0, 3)),
+    *starting_xp(),
+    # A sheet's saving throws, worked out anew (after a DUAL too), counted the old class's while its THAC0 slept: the
+    # routine that lists the classes was asked for all of them. Now, as for the THAC0, for those awake.
+    # DUAL of a character not yet played gives it the new class's gear: the Loader's part of that waited for, as at
+    # DONE (VIEW CHARACTER, drawn next, showed the armor class without it)
+    Patch("dual_gear", 0x86E8A, bytes.fromhex("8b46fe"), _site(DUAL_GEAR_SITE, 3)),
+    Patch("dual_saves_sleep", 0x877F6, bytes.fromhex("6a01"), bytes.fromhex("6a00")),
     Patch("adnd_slots", 0x5E240, bytes.fromhex("900ee87d02"), _interrupt(VEC_ADND_SLOTS, 5)),
     # the leader's CHA lowers what a shop asks (game.RULE_CHA_PRICES, prices.py): the price charged,
     # the one shown under an item, and the one the list greys an item it can't afford by
@@ -1965,10 +2022,6 @@ PATCHES = (
                         "57900ee87900598bd00bd275096a5066ff36e011eb126a508bda"),
           bytes.fromhex("74136a50268a471c98c1e00289c366ffb7dc11eb33570ee885005989c289c309"
                         "db75096a5066ff36e011eb1c80fb1375046a07eb056a50909090")),
-    # A thing picked up off the ground with another held on the pointer: the held one goes down where the new one lay, but its
-    # place was that one's Y for both numbers, so it landed far off, often where nobody can go (playtest 2026-12-27; the
-    # sequel's 63396h). "push word [bx+6697h]", the thing's X
-    Patch("swap_drop_x", 0x5EECF, bytes.fromhex("ffb79966"), bytes.fromhex("ffb79766")),
     # A stack bought: its price times its count, worked out in a word ("mov ax,cx / imul bx / movzx eax,ax",
     # 838ACh for the test against the party's money, 838C1h for the charge, and "imul dx" at 83C0Fh for the
     # price under it, sprintf's "%d$"): a total past 65,535 was charged what was left of it, and one past
@@ -2275,6 +2328,11 @@ PATCHES = (
               "8b3ed6112b3e4c16c1ef0383ef0390ff76f6ff76f8ff76faff76fc9a0c00980883c4088946f03d18007e2c39"
               "364e1690b872398ec083d700781189364e169090b87239a1d611a34c16eb0c6bde1326f79faa08e9b7fd90")),
     Patch("far_search_time", 0x205E9, bytes.fromhex("66a1d61166a34c16"), bytes.fromhex("9090909090909090")),
+    # Somebody sent off the map's edge (column -1) with no way there stopped the game: after a search that found none the
+    # routine marks the column it looks for with -1, its "none", and goes round again, and the test of that column
+    # before its way out (20336h) took the mark for the one wanted. It goes straight to the way out (20348h) now
+    # (a miner in Wake's Upper Mines, playtest 2026-12-27; the sequel's 23E5Ch)
+    Patch("no_way_ends", 0x205AC, bytes.fromhex("c746ea0100c746e60100"), bytes.fromhex("c746e60100e994fd9090")),
     # (not changed: DSCLOG reads the segment this "mov dx,<segment>" loads, the pointer's items')
     Patch("use_item_seg", 0x73A14, bytes.fromhex("ba8003"), bytes.fromhex("ba8003")),
     # The data path is argv[0] cut after its last \ or :, kept at DS:4B81h. The

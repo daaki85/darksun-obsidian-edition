@@ -754,7 +754,22 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("pic_place", 0x2A6FD, bytes.fromhex("c45efc"), gamepatch._interrupt(VEC_PIC_PLACE, 3)),
     Patch("pic_count", 0x2A75C, bytes.fromhex("8b365d26ff065d26"), gamepatch._interrupt(VEC_PIC_COUNT, 8)),
     Patch("pic_fail", 0x2A58E, bytes.fromhex("b8ffff"), gamepatch._interrupt(VEC_PIC_FAIL, 3)),
+    # A thing picked up with another on the pointer: the held one goes where the new one was (SL's swap_place)
+    Patch("swap_place", 0x6338D, bytes.fromhex("ffb7c0678bde6bdb25ffb7c067"), bytes.fromhex("ffb7c7678bde6bdb25ffb7c567")),
     _sl("menu_left", 0x6900C),      # a member's END MOVE menu whole at the screen's left edge
+    # SL's: a thing carried out of the inventory is on the map's pointer at once
+    Patch("held_pointer", 0x2039A, bytes.fromhex("558beca196453b064014740aa3401450"),
+          bytes.fromhex("a19645833e341aff7402b003a3401450")),
+    _sl("held_pointer_end", 0x203AF),
+    # SL's: a right-click on a spell's page closes it, no more
+    Patch("spell_page_again", 0x995F6,
+          bytes.fromhex("8b36622ea1622e6bc017c41ec11903d826833f007d13a1622e6bc0178b1ec11903d8268b07f7d8eb0fa1622e6bc017c4"
+                        "1ec11903d8268b07"),
+          bytes.fromhex("8b36622e4674f24e6bc617c41ec11903d8268b070bc07d02f7d8eb1c9090909090909090909090909090909090909090"
+                        "9090909090909090")),
+    # SL's: LEVEL and EXIT keep their colour when the page shuts (the page's pointer is 0E0h past the window's)
+    Patch("spell_page_colours", 0x9954E, bytes.fromhex("e8048ec06626c706000000000000c706622effff66833e31140074156a04"),
+          bytes.fromhex("c8048ec06633c06626a3e00048a3622e26833e0200011bc0d1e083c00650")),
     _sl("pic_window", 0x1788F),     # the map's drawer given an empty clip window: its own code written over
     # Spell slots on the USE screen (SL's use and window probes, the same code at the sequel's offsets):
     # DSCLOG2's PROBE_USE after the LEVEL button is labelled (79543h, SL's 70FBBh: "add sp,0Ch"), and
@@ -1141,6 +1156,12 @@ PATCHES: Tuple[Patch, ...] = (
     # RAV_XP's past the game's 20 entries)
     *(Patch("xp_need_%x" % at, at - 3, bytes.fromhex("83c406666bc064"), _site(32, 7))
       for at in XP_READS),
+    # SL's dual_gear, by GEAR_DONE (site 85, whose place no other number is left for): DUAL's routine keeps the
+    # number of the character on show, [112Eh], in SI over its call that gives the new gear, not in its frame, and
+    # the POP after the site takes it back from where GEAR_DONE puts SI
+    Patch("dual_gear_member", 0x94AED, bytes.fromhex("a12e118946fc89362e1156"), bytes.fromhex("5687362e11") + b"\x90" * 6),
+    Patch("dual_gear", 0x94AFD, bytes.fromhex("598b46fca32e11"), _site(85, 3) + bytes.fromhex("8f062e11")),
+    Patch("dual_saves_sleep", 0x954DD, bytes.fromhex("6a01"), bytes.fromhex("6a00")),  # (SL's)
     Patch("priest_thac0", 0x95391, bytes.fromhex("8946fe"), _site(33, 3)),
     # A kit's THAC0 (SL's PROBE_THAC0, kits.thac0): the THAC0 routine's end, "mov ax,14h / sub ax,si" (953A1h,
     # SL's 876BBh): DSCLOG2's SCHOLAR_THAC0 (site 248), a Scholar's 1 worse.
@@ -1344,6 +1365,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("psp_failed", 0x6183D, bytes.fromhex("268a87e107"), _site(192, 5)),
     # ... and shown under the pointer on the USE screen (SL's psp_hover: DSCLOG2's PSP_HOVER, site 109)
     Patch("psp_hover", 0x97135, bytes.fromhex("268a87e107"), _site(109, 5)),
+    Patch("domination_least", 0x4792D, b"\x00", b"\x03"),  # (SL's)
+    Patch("mass_domination_least", 0x47930, b"\x00", b"\x03"),
     Patch("psp_defence", 0x61FA1, bytes.fromhex("26294702"), _site(193, 4)),
     # a psionic defence: a party member's best defence mode it knows (or Intellect Fortress lent by a member
     # a square away), at the manual's power score, picked by the game and paid for (DSCLOG2's PSI_DEFEND,
@@ -1699,6 +1722,8 @@ PATCHES: Tuple[Patch, ...] = (
               "8b3e5e142b3eae19c1ef0383ef0390ff76f6ff76f8ff76faff76fc9a0c000b0b83c4088946f03d18007e2c39"
               "36b01990b8493f8ec083d70078118936b0199090b8493fa15e14a3ae19eb0c6bde1326f79fa708e945ff90")),
     Patch("far_search_time", 0x23E9A, bytes.fromhex("66a15e1466a3ae19"), bytes.fromhex("9090909090909090")),
+    # Somebody sent off the map's edge with no way there stopped the game (Shattered Lands' 205ACh, gamepatch.py)
+    Patch("no_way_ends", 0x23E5C, bytes.fromhex("c646eb01c646e901"), bytes.fromhex("c646e901e958fd90")),
     # SPLIT with a full backpack: the routine for the half (77AE9h) answers -1 for no room, as a byte, and its caller
     # widened it with "mov ah,0", so 255 was taken for a cell and drawn from outside the table: "cbw / nop"
     # (ElWardoLoco's finding; Shattered Lands' keeps the word: 6CB90h)
@@ -1764,8 +1789,6 @@ PATCHES: Tuple[Patch, ...] = (
     # and [bp-2],al / jz out"
     Patch("save_always_closed", 0x70C8D, bytes.fromhex("0ac07454807eff007408900ee8ba0d8846fe807efe007444"),
           bytes.fromhex("8846fe0ee8c20d2046fe7450") + b"\x90" * 12),
-    # The thing held on the pointer goes down where the one picked up lay (Shattered Lands' 5EECFh, gamepatch.py)
-    Patch("swap_drop_x", 0x63396, bytes.fromhex("ffb7c067"), bytes.fromhex("ffb7be67")),
     # A talk's answer added up in a byte that stays, for the Journal (Shattered Lands' 7D9A2h, gamepatch.py; ravlog's REPLY_SUM)
     Patch("reply_kept", 0x88914, bytes.fromhex("c606226300a0ba25020621638846ffc606ba25fffec0"),
           bytes.fromhex("a0ba25020621634000065365c606226300c606ba25ff")),
@@ -2546,7 +2569,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     interface pictures and icons (ravui: from SL_DIR, the regions' palettes from GAME_DIR, the sequel's folder)
     where the copy still has the game's own, unless ravui.SKIP is in SKIP; then the save and load window's page
     buttons (savepages.rav_chunks, made from its EXIT as ravui left it) unless savepages.SKIP is in SKIP."""
-    from . import addlist, art, druidicons, icons, inventoryart, kitpages, lightslot, menuwindow, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
+    from . import addlist, art, druidicons, icons, inventoryart, kitpages, lightslot, menuwindow, ravmaps, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
     out, done = spell_fixed(data, skip)
     if SLAY_TEXT not in skip:  # (Slay Living's description: SL's spelltexts fix, GAME-BUGS.md)
         try:
@@ -2634,6 +2657,8 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         # (the ADD list with a card of the chosen character: DSCLOG2's LIST_CARD, site 133; none: the game's own list)
         (addlist.SKIP, addlist.rav_chunks, plain),
 
+        # (the area maps too large for their frame, which never showed: ravmaps)
+        (ravmaps.SKIP, lambda c: ravmaps.chunks(c, game_dir), (OSError,) + plain),
         # (the pointer while a pick is armed, after ravui: from the boxed face the copy shows; DSCLOG2's PP_POINTER,
         # site 127, shows it; none: prepare leaves that site out, the face as before)
         (PICK_POINTER, pick_pointer, plain),
@@ -3678,7 +3703,7 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     """GPLDATA.GFF's copy with the script fixes and the smaller portraits (script_fixed, their colours from
     the game's RESOURCE.GFF) and the words of the letters a party brings from Shattered Lands in SL_DIR
     (carried.script_chunks), written to DEST unless already so; the fixes applied."""
-    from . import camp, carried, icons, ravscripts, travel
+    from . import camp, carried, gifts, gpl, icons, ravscripts, travel
     palette = None
     source = find_file(game_dir, RESOURCE_FILE)
     if source:
@@ -3702,6 +3727,7 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
         # (a fire ring's menu, which the program runs: camp.py, always)
         ours = {**letters, **camp.script_chunks("wotr")}
         ours.update(travel.script_chunks(gff.read_gff(data), ours, True))
+        ours.update(gifts.script_chunks(gff.read_gff(data), ours, gpl.load_scripts(data)[1], True))  # (always)
         return icons.with_chunks(data, ours), done + ["letters"] * bool(letters)
     return _write_copy(game_dir, SCRIPT_FILE, dest, fixed, skip)
 

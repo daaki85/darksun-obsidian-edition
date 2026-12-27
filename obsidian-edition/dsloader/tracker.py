@@ -51,6 +51,8 @@ XP_MOST = 2_000_000_000  # (the game's own cap, in its XP routine 6B817h)
 # The XP cap in force and a sheet's share of it: Shattered Lands' (game.XP_CAP, game.xp_share), rebound to
 # Wake of the Ravager's while the sequel runs (ravlog.apply_layout, as quests.QUESTS is)
 CAP: int = game.XP_CAP
+# A party member's status (CREATURE_STATUS) that is news in the log, and its words (the sequel's dead are 7)
+FALLEN: Dict[int, str] = {4: "is dying", 5: "has died"}
 SHARE: Callable[[bytes], int] = game.xp_share
 
 
@@ -120,6 +122,7 @@ class PartyTracker:
         # combatant: another may have taken its slot, and be killed there, before its line is said (issue #1676)
         self.held: Dict[int, Tuple[str, int, float]] = {}
         self.members: Optional[List[Optional[Member]]] = None
+        self.fallen: Dict[int, Tuple[str, int, Optional[float]]] = {}  # member -> (name, status, when seen if not said yet)
         self.monsters: Dict[int, Tuple[int, str, int]] = {}  # combatant -> (creature, name, HP)
         self.region: Optional[int] = None
         self.kills: List[Kill] = []
@@ -132,6 +135,7 @@ class PartyTracker:
     def reset(self) -> None:
         """Forget everything (a game was loaded)."""
         self.members = None
+        self.fallen = {}
         self.monsters = {}
         self.held = {}
         self.region = None
@@ -170,7 +174,7 @@ class PartyTracker:
             # (the party's sheets hold an older copy while a map is read, for some 6 s: its lower levels and
             # XP are no news, nor is the party's own coming back, told as new levels up to 2.21.7)
             return []
-        out = self._check_monsters(now)
+        out = self._check_monsters(now) + self._party_falls(now)
         members = [self._member(i) for i in range(game.PARTY_SIZE)]
         out += self.hold_at_cap(members)
         self.regrant(members, now)
@@ -197,6 +201,27 @@ class PartyTracker:
         elif self.loss is not None and self.xp_before is None and now - self.loss[1] >= LOSS_WAIT:
             before, self.loss = self.loss[0], None
             out += self._xp_line(before, members)
+        return out
+
+    def _party_falls(self, now: float) -> List[str]:
+        """The members who began to die or died since the last look (FALLEN), each after the line of the wound that did it,
+        as a monster's kill (KILL_WAIT at most)."""
+        out = []
+        for i in range(game.PARTY_SIZE):
+            rec = self.game.creature(i)
+            if len(rec) < game.CREATURE_SIZE or not rec[game.CREATURE_NAME]:
+                self.fallen.pop(i, None)
+                continue
+            name, status = self.game.creature_name(i), rec[game.CREATURE_STATUS]
+            was = self.fallen.get(i)
+            since = was[2] if was and was[:2] == (name, status) else \
+                now if was and was[0] == name and status in FALLEN else None
+            if since is not None:
+                said = self.said_hp(i) if self.said_hp is not None else None
+                if said is None or said <= 0 or now - since >= KILL_WAIT:
+                    out.append(f"{name} {FALLEN[status]}")
+                    since = None
+            self.fallen[i] = (name, status, since)
         return out
 
     def hold_at_cap(self, members: List[Optional[Member]]) -> List[str]:

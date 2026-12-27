@@ -147,7 +147,7 @@ class LoaderTests(unittest.TestCase):
         for _ in range(6):
             self.tick()
         name = self.gd.guest.read(TAIL_SEG * 16 + SAVE_OFF + q.SAVE_FILE, q.SAVE_NAME).split(b"\0")[0]
-        self.assertEqual(name, b"Auto 15 Octavus Mines 1")  # (the sequel's short names: its narrow rows; no room for the hour)
+        self.assertEqual(name, b"Auto 15, 09:05 Mines 1")  # (its narrow rows have no room for the month: the hour tells the saves of a day apart)
         self.assertEqual(self.gd.hdr(LAY.greq), q.GREQ_QUICK + 6)
 
     def test_autosave_names_fit_the_sequels_rows(self):

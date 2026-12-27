@@ -195,7 +195,8 @@ the same caps from these larger ones.)
 wrong there).
 
 **Alignment:** a druid must be true neutral, a ranger good (lawful, neutral
-or chaotic good). The others may be any good or neutral alignment.
+or chaotic good), and a thief can't be lawful good. The others may be any good or neutral
+alignment.
 
 ### Ages
 
@@ -336,9 +337,10 @@ with **DUAL** on a portrait's right-click menu when:
   psionicist, thief;
 - its alignment suits the new class (a druid true neutral, a ranger good).
 
-The new class starts at 1st level. The old class stops rising, and what it
-gives (its hit points, THAC0, saves, weapon specs and kit) **sleeps until the
-new class's level passes the old one's**; then both count. A human keeps its kit and takes no
+The new class starts at 1st level. The old class stops rising. Its hit points
+stay, as in AD&D, but the rest it gives (its THAC0, saves, weapon specs and kit)
+**sleeps until the new class's level passes the old one's**; then both count. *Without the mod:*
+the old class's saves counted all along. A human keeps its kit and takes no
 other; one with none may take one for the new class, and some kits rule out
 classes ([kits](#kits)).
 
@@ -387,7 +389,7 @@ screen, and the next was drawn over it.
    (and more at higher starting levels).
 2. **Psionic powers**, on the game's **PICK A PSIONIC POWER** window: anyone not a psionicist picks
    **four** of its chosen discipline's; a psionicist as many as the game gives for its starting level
-   (5 at 2nd, 10 at 3rd, more than rising to 3rd brings; 16 at 7th in Wake of the Ravager), from all three. Everyone still knows **Mind Blank**. **EDIT** on
+   (6 at 2nd, 10 at 3rd, more than rising to 3rd brings; 16 at 7th in Wake of the Ravager), from all three. Everyone still knows **Mind Blank**. **EDIT** on
    a member that keeps its classes, race, kit and discipline keeps its powers. *Without the mod:* the
    game always handed out the same ones.
 3. **Weapon specs**, for a warrior and a few kits ([choosing at
@@ -947,8 +949,8 @@ gives, from all three; all know Mind Blank ([after DONE](#on-the-creation-screen
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
 
 **In Wake of the Ravager** (to 27th alone, by the psionicist's own XP table; [its levels, THAC0, hit points and saves](#in-wake-of-the-ravager)): it still
-picks a power at each level (two at odd levels and at 4th); with all 34 known, a pick raises a known power's
-number instead ([psionics](PLAYER-GUIDE.md#psionics)).
+picks a power at each level (two at odd levels and at 4th). A pick can raise a known power's number
+instead, and with all 34 known every pick does ([psionics](PLAYER-GUIDE.md#psionics)).
 
 **Weapons and armour.** Light armour, or one of the mod's
 robes. Small weapons: the game's lists leave out its maces, slings and the metal short sword, which it
@@ -1154,8 +1156,8 @@ AD&D's tables:
 | 12 | 1,000,000 | 1,200,000 | 440,000 | 750,000 | 900,000 | 300,000 | 800,000 |
 | 13 | 1,250,000 | 1,500,000 | 660,000 | 1,125,000 | 1,125,000 | 750,000 | 1,000,000 |
 
-*Without the mod:* a gladiator needs what a fighter does, a ranger 2,200 for
-2nd level and a thief 1,200.
+A new character starts with the XP of the level it starts at. *Without the mod:* a gladiator needs
+what a fighter does, a ranger 2,200 for 2nd level and a thief 1,200.
 
 ### XP stops at the cap
 
@@ -1249,8 +1251,8 @@ What the higher levels bring there:
   row. **THAC0** stops at AD&D's best (High Level Campaigns): a warrior's 1
   (reached at 20th), a priest's 8, a thief's or psionicist's 11, a preserver's 14
   ([the table](#thac0-by-level)).
-- **Psionic powers**: a psionicist still picks one a level (two at odd levels and at 4th);
-  with all 34 known, a pick raises a known power's number instead.
+- **Psionic powers**: a psionicist still picks one a level (two at odd levels and at 4th).
+  A pick can raise a known power's number instead, and with all 34 known every pick does.
 - **View Character** shows no next level at the cap, and for a character of two
   or three classes it names the class the next XP is for (`(2,000,000 F)`).
 - **The level up's message** says "21st", "22nd", "23rd" past 20th. *Without

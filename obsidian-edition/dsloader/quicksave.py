@@ -65,6 +65,7 @@ PREFIX, LETTER, PAGE = "SAVQ", "Q", 5
 QUICK_SLOTS, AUTO_SLOTS = (1, 2, 3, 4, 5), (6, 7, 8, 9, 10)
 SAVE_PATH = 0x4B81  # DS: the folder the game writes saves to, as it puts it before a file's name
 SCREEN_IS, ON_MAP = 0x0BC9, 1  # DS word: 1 on the map
+AT_TITLE = 0  # (the title menu, and a game loading from it: the clock is 0 there, the area Celgor's show)
 WINDOW_UP, MAP_LOADS = 2, 4  # (2 a window, a talk, a screen or a menu; 4 a map being read, for a way out or a saved game)
 CAMP_BYTE, CAMPING = 0x1D, 4  # a creature's record: 4 while the party is in the camp the game's rest
                               # routine at DSUN.EXE 80Fxxh makes (F9 is the game's key that breaks it)
@@ -81,6 +82,7 @@ MADE_WAIT = 4.0  # seconds a save DSCLOG calls made has to be seen on the disk (
 LOG_PASSES = 2  # passes of the map's main loop for DSCLOG to take the combat log off (PANEL_TICK) before F9's window
 DISK_LEAST = 4 * 1024 * 1024  # bytes free in the saves' folder, or nothing is saved
 QUICK, AUTO = "Quick", "Auto"
+NOT_IN_A_FIGHT = "No saving in a fight"
 WHAT = {QUICK: "Quick save", AUTO: "Autosave"}
 LIMITS_SIZE = 8
 GREQ_QUICK = 100  # (a quick save's GREQ chunk: this and its slot, Layout.greq: DSCLOG2's GREQ_PAGE)
@@ -323,7 +325,7 @@ ROOM_LEAST = 8  # (auto_name: an area cut to fewer letters than this drops the t
 
 
 def auto_name(what: str, clock: Optional[int], most: int = NAME_MOST, dots: int = 0, sequel: bool = False) -> str:
-    """ "Auto 16 Fortuary, 14:20 Slave pens": the time first, so that it is WHAT that is cut short if the name would be longer
+    """ "Auto 16 Fortuary, 14:20 Slave pens": the time first, so that it is WHAT that is cut short, after a word, if the name would be longer
     than MOST letters or wider than DOTS (Layout.name_most, name_dots); SEQUEL: Wake of the Ravager's calendar day
     (journal.time_of)."""
     def fitted(when: str) -> str:
@@ -332,9 +334,26 @@ def auto_name(what: str, clock: Optional[int], most: int = NAME_MOST, dots: int 
                      if len(head) + n <= most and (not dots or row_dots(head + what[:n].rstrip()) <= dots)), "")
 
     when = journal.time_of(clock, sequel)
+    if when and len(fitted(when)) < len(what):  # (the day's number and the time, so that more of the area is there)
+        day, hour = when.split(" ")[0], when.split(", ")[-1]
+        short = f"{day}, {hour}" if day.isdigit() else hour  # ("Highest Sun, 14:20": the time alone)
+        when = short if len(fitted(short)) >= min(len(what), ROOM_LEAST) else when
     if when and what and len(fitted(when)) < min(len(what), ROOM_LEAST):  # (too little of it: the day alone, so the area fits)
         when = when.split(",")[0]
-    return " ".join(part for part in (AUTO, when, fitted(when).rstrip()) if part)
+    return " ".join(part for part in (AUTO, when, whole_words(what, len(fitted(when)))) if part)
+
+
+def whole_words(what: str, letters: int) -> str:
+    """WHAT cut to LETTERS or fewer, at the end of a word: "Buried", not "Buried te"; but "Slave pen", with one letter gone.
+    A first word that is longer is cut."""
+    cut = what[:letters]
+    left, gone = cut.rsplit(" ", 1)[-1], what[letters:].split(" ")[0]
+    if gone and not (len(gone) == 1 and len(left) > 2) and " " in cut.strip():
+        cut = cut.rsplit(" ", 1)[0]
+    words = cut.split()
+    while letters < len(what) and len(words) > 1 and words[-1].lower() in ("a", "an", "and", "in", "of", "on", "the", "to"):
+        words.pop()
+    return " ".join(words)
 
 
 def disk_free(game_dir: str, wotr: bool = False, overlay: bool = True) -> Optional[int]:
@@ -710,7 +729,7 @@ class QuickSave:
             self.load_up = False  # (shut since _look_at_load: with the answer taken here, it never learned)
             return []
         if got == IN_FIGHT:
-            return ["Quick save: not in a fight (the game saves none there)"] if kind == QUICK else []
+            return [self._no_fight_save()] if kind == QUICK else []
         if got == DONE:
             self._note(slot)
             if kind == AUTO:
@@ -720,6 +739,11 @@ class QuickSave:
         self._not_made(slot)
         return [f"{WHAT[kind]}: not made, for the game could not write {slot_file(slot)}. Check that the disk isn't full and "
                 "the file isn't read-only. Then save again"]
+
+    def _no_fight_save(self) -> str:
+        """F5 in a fight: a word over the leader, the log being shut as often as not, and the log's line."""
+        self.label = NOT_IN_A_FIGHT
+        return "Quick save: not in a fight (the game saves none there)"
 
     def _edges_kept(self, gd, slot: int) -> List[str]:
         """A line where the sequel's roster hasn't got the map's limits that go with the save just made in SLOT."""
@@ -860,7 +884,7 @@ class QuickSave:
         self._held = False, pressed[0] and pressed[1]
         if pressed[0]:
             if gd.fight_on():
-                line = "Quick save: not in a fight (the game saves none there)"
+                line = self._no_fight_save()
             elif self._disk_ok(game_dir, out, True):
                 line = self._save(gd, QUICK, QUICK_SLOTS, quick_name(gd.game_time(), self.wotr), now)
         elif pressed[1]:

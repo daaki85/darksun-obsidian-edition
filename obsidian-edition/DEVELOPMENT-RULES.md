@@ -1476,7 +1476,7 @@ each the game's own instruction in mode 1:
   rule and mode 0, HP + `REST_NATURAL` (3) + CON's hit point bonus (`REST_CON`: the game's table,
   40B1h:0052h + CON, at most 25, as `CON_SHARE` reads it; a warrior's if one of the classes' groups,
   40B1h:0010h + class, is the warriors', else at most +2), at least 1 of healing, no more than the
-  most, no less than it had (Extra Hitpoints) nor 1. CON 20 and up regenerates the 8 hours as the
+  most (Aid's and Vampiric Touch's own end long before the 8 hours do), at least 1. CON 20 and up regenerates the 8 hours as the
   clock jumps (`REGEN_SITE`, the game's 227E5h, once 300 seconds have passed: after the rest).
 - Recorded: `KIND_REST` (`RS_REC`): `RS_CAST` (caster, target, spell, slot level or 0, left: slots or
   PSP; the sixth word 0), `RS_HEAL` (member, before, CON's part, after, most, CON).

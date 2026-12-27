@@ -2569,8 +2569,12 @@ fm_lx    dw 0
 fm_ly    dw 0
 fm_draw  dw 0
 fm_offs  times FR_MOST dw 0
-formation_pick:
-        cmp word [cs:fm_count], 0
+%endmacro
+; FORMATION_PICK's code as %1, in either helper's tail; %2 the segment register of the marks' FM_COUNT (DSCLOG's
+; marks are in its segment). SS:BP the game's frame; CF set when the member's goal is the one it has.
+%macro SHARED_formation_pick 2
+%1:
+        cmp word [%2:fm_count], 0
         je .no
         pushad
         push es

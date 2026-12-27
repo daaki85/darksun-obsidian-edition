@@ -302,8 +302,9 @@ switching windows can't leave them up.
 - **T and Shift+T: looting.** With a body's (or a chest's) window open, **T** takes everything in it
   and **Shift+T** everything but plain weapons (no plus and no power). Each thing goes into the
   first backpack, in the party's order, with a free cell. What doesn't fit stays, and so do the
-  plain weapons for Shift+T (press T to take them too). The purse jingles, and the dice log says who
-  took what (`Lex takes Slavepen key, Grapes, Guava (4), Obsidian Bloodwrath +1`). *Without the
+  plain weapons for Shift+T (press T to take them too), and the words "No room for 2 things" stand over
+  the leader. Ceramic pieces need no room: they go into the purse ("You get 350$"). The purse jingles,
+  and the dice log says who took what (`Lex takes Slavepen key, Grapes, Guava (4), Obsidian Bloodwrath +1`). *Without the
   mod:* two clicks a thing, a body at a time.
 - **S: selling plain gear.** On a shop's screen, **S** offers to sell everything plain in the
   backpack of the party member on show: weapons, armour, shields and clothing with no plus and no
@@ -356,7 +357,7 @@ They are the numbers as they stand, worked out as the game's own attack and savi
 do. They are brought up to date each time the screen is drawn (a spell that starts or ends shows the
 next time the screen opens).
 
-- **THAC0**: the classes' best (a kit's warrior THAC0 with its chosen weapon), less STR's to-hit
+- **THAC0** (each weapon's): the classes' best (a kit's warrior THAC0 with its chosen weapon), less STR's to-hit
   adjustment (DEX's for a missile weapon), the weapon's plus or its material's penalty, its weapon
   spec's to-hit, a kit's, the two-weapon penalty for the hand, Bless and Prayer, Curse, Slow and
   Graft Weapon. That is the number at the end of each weapon's damage line. The THAC0 at the top is
@@ -463,8 +464,8 @@ are the same.
   kind fills its empty rows and then writes over its oldest, so the last five of each are kept. "Oldest" goes by the
   order they were made in, not by your computer's clock. They
   are saves like any other, and load in a game started by the `(no Loader window)` files too.
-- **When nothing is saved.** Never in a fight (the game itself saves none there: F5 tells you in the
-  dice log), nor while a window, a talk, a screen or a menu is up; there F5 and F9 stay the game's
+- **When nothing is saved.** Never in a fight (the game itself saves none there: F5 says so over the
+  leader and in the dice log), nor while a window, a talk, a screen or a menu is up; there F5 and F9 stay the game's
   keys. With less than 4 MB free on the disk no quick save or autosave is made, and the dice log
   tells you. The game's own F1 (its SAVE window) and F2 (LOAD) work as always.
 - **When quick saves are off.** F5, F9 and the autosaves need to know which folder the game keeps its saves in. The Loader knows

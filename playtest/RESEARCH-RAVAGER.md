@@ -604,7 +604,8 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   ring if the test is a spread party's rest. `helpervars.py rp_spell rp_best` after a rest says whether the
   priests' pass ran at all (0 and 0: it didn't).
 - **Resting**: only at a fire ring (the Look icon on it), or a room at an inn (Tyr's Harbinger's Roost,
-  25 cp, southeast of the start). The Mines of Tyr level 1 have a fire ring in the room past exit C
+  25 cp, southeast of the start; a made party gets there without the walk:
+  [the steps](logs/2026-12-27-sheet-fight-numbers.md#learned)). The Mines of Tyr level 1 have a fire ring in the room past exit C
   (the owner's map, 2026-11-20: by the dying miner).
 
 **The inventory's full-length picture** (2026-11-27, logs/2026-11-27-ravager-inventory-portraits.md): the
