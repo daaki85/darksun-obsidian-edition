@@ -59,6 +59,22 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
+
+- **Fixed: the fight's summary** counts the hit points that really went. It counted the dice, so blows that did nothing and the part of a blow past
+  a foe's last hit point were damage dealt too. A fight the game starts again at round 1 (no foe in sight for a moment) keeps its earlier rounds
+  and kills. A fight left by loading a game has no summary, and no autosave named after it.
+- **Fixed: names**. A feyr's fear is "Fear attack" where the log had "special attack 294"; *Wake of the Ravager*'s other paralysing, disease, entangling
+  and poison attacks have their names too, and its acid and corroding touches. A blow that meets a fence or a door strikes "something in the way",
+  not "?". A weapon that breaks is told by its own name, not as "Broken Weapon".
+- **Fixed: lines that were wrong**. "Enter attacks it" stands only where Enter does (not with the eye or a spell on the pointer, nor for a Stuck
+  member); the panel's heading shows no weapon's chance while a spell is aimed. A lost fight no longer heals everybody "from Psychic Crush". Nobody's
+  turn is told before round 1. A ranger in the slave pens hides "halved away from the wilds", beside a thief "halved in daylight". A duration
+  counted in turns says so ("times 10 rounds"), and a monster's own power has no caster level. The Look box never shows more hit points than the most.
+- **Changed**: "Script: ..." lines come only with "Show unlabelled rolls". Celgor's scrolls for sale are no longer "counted as worn", and nobody is
+  told to "walk on".
+- **Dev**: `fighttally.py`; no helper and no game file changed.
+
 **A made character's numbers** (both games, branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
 
 - **Fixed: the game**: a new character starts with the XP of the level it starts at (Shattered Lands' gladiators had 500 too few, a multiclass
