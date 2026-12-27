@@ -1,7 +1,7 @@
 # Obsidian Edition: magic
 
-These instructions cover **Shattered Lands** and **Wake of the Ravager** with the mod's default settings.
-**Wake** marks changes in the second game.
+This page tells how to cast spells, who can learn which, and what they do. It holds for **Shattered Lands** and for
+**Wake of the Ravager**, and says where the two differ.
 
 ## Contents
 
@@ -13,29 +13,32 @@ These instructions cover **Shattered Lands** and **Wake of the Ravager** with th
 
 ## Magic
 
-1. Press **U** or click **USE**. In a fight, wait for the turn of the person who will cast the spell or use the power.
-   Outside combat, click that person's portrait.
-2. Choose **MAGE** for wizard spells, **CLERIC** for priest spells or **PSIONIC** for mental powers.
-   Click **LEVEL** until you see the page you want. The game remembers your last page.
-3. Point at an icon for its name. Right-click for details. In Wake, click the description itself to close it.
-4. Left-click the icon. A spell on yourself may take effect immediately.
-   If USE stays open, click the recipient's portrait. Try this with Cure Light Wounds.
-   If the map appears, click a creature inside the ring or place the box over the area you want.
-   Move closer for a touch attack. In Wake, click both ends of a wall. Watch for friends in the area, including the caster.
+1. In a fight, wait for the turn of the person who is to cast. Then press **U** or click **USE**. Outside a fight, press **U** and click
+   the person's portrait in the window.
+2. Choose **MAGE** for wizard spells, **CLERIC** for priest spells or **PSIONIC** for mental powers. Click **LEVEL** until you
+   see the page you want. The game remembers your last page.
+3. Point at an icon to see its name, and right-click it for a description. In Wake of the Ravager, click the description to close it.
+4. Left-click the icon to cast. What comes next depends on the spell:
+   - A spell on yourself takes effect at once.
+   - If the window stays open, click the portrait of the person it is for. Cure Light Wounds works like this.
+   - If the map comes back, click a creature inside the ring, or put the box over the place you want. An area spell hits friends too, and
+     the caster.
+   - For a spell that works by touch, stand next to the creature first.
+   - In Wake of the Ravager a wall needs two clicks, one for each end.
 
 Look up [cleric spells](#cleric-spells) or [psionic powers](PLAYER-GUIDE.md#psionics) by name.
 
 ### Spell slots
 
-A slot pays for one spell at that spell level. Choose the spell when you cast it.
-You can spend two slots of the same level to cast the same spell twice.
-USE shows what's left. [Rest](#resting) to refill slots. Powers use mental energy (PSP) instead.
+Each spell you cast uses up one **slot** of its spell level. You don't have to prepare spells: with a slot of a level left, you can cast any
+spell you know of that level, even the same one twice. The USE window shows how many are left, and a [rest](#resting) fills them
+all again. Psionic powers have no slots. They use mental energy (PSP).
 
-Find your class level on the left. Read across inside your class's box.
-For example, **4 2 1** gives four first-level casts, two second-level casts and one third-level cast.
-A dash means none. Add slots from different classes. Check [kit adjustments](KITS.md#kits-spell-slots).
+In the tables below, find the level of your class on the left and read across to your class. **4 2 1** means four slots of spell level 1,
+two of level 2 and one of level 3, and a dash means none. With several classes, add their slots together.
+[Some kits](KITS.md#kits-spell-slots) have more or fewer.
 
-**Shattered Lands** (all levels). **Wake** uses rows 1–10.
+This is the table for Shattered Lands. Its levels 1 to 10 are right for Wake of the Ravager too:
 
 | Level | Cleric, druid | Preserver | Ranger |
 |---|---|---|---|
@@ -52,7 +55,7 @@ A dash means none. Add slots from different classes. Check [kit adjustments](KIT
 | 11 | 5 4 4 3 2 1 | 4 4 4 3 3 | – |
 | 12 (druid) | 6 5 5 3 2 2 | – | – |
 
-**Wake from level 11**. Check [maximum levels](CHARACTERS.md#in-wake-of-the-ravager) before planning ahead.
+In Wake of the Ravager it goes on like this from level 11. [How high a class can go](CHARACTERS.md#in-wake-of-the-ravager) is on another page.
 
 | Level | Cleric | Druid | Preserver | Ranger |
 |---|---|---|---|---|
@@ -77,8 +80,9 @@ A dash means none. Add slots from different classes. Check [kit adjustments](KIT
 | 29 | 9 9 9 9 9 9 7 4 3 2 | the same | 7 7 7 7 6 6 6 6 6 4 | the same |
 | 30 | 9 9 9 9 9 9 8 4 3 3 | the same | 7 7 7 7 7 7 7 6 6 4 | the same |
 
-**Thieves in Wake** learn one illusion per level from 21 and can [read scrolls like a Shinobi](KITS.md#shinobi).
-Use MAGE. Cast at thief level minus 14. Thief/preservers use preserver magic instead.
+**A thief in Wake of the Ravager** learns illusions from level 21, one at each new level. Scrolls teach more, if the thief can read them,
+[as with a Shinobi](KITS.md#shinobi). The spells are on the MAGE page, and a thief casts them at 14 levels less than their own. A thief who is also
+a preserver casts as a preserver instead.
 
 | Thief level | Slots |
 |---|---|
@@ -91,15 +95,15 @@ Use MAGE. Cast at thief level minus 14. Thief/preservers use preserver magic ins
 | 27 | 5 5 5 4 3 1 |
 | 28 | 5 5 5 5 4 2 |
 
-- 1st — Color Spray, Wall of Fog, Reflected Image, Spook
-- 2nd — Invisibility, Mirror Image, Blur
-- 3rd — Blink, Protection from Normal Missiles
-- 4th — Improved Invisibility, Fear, Rainbow Pattern
-- 5th — Summon Shadow
-- 7th — Mass Invisibility (requires [Shinobi slots](KITS.md#shinobi))
+- **Level 1:** Color Spray, Wall of Fog, Reflected Image, Spook
+- **Level 2:** Invisibility, Mirror Image, Blur
+- **Level 3:** Blink, Protection from Normal Missiles
+- **Level 4:** Improved Invisibility, Fear, Rainbow Pattern
+- **Level 5:** Summon Shadow
+- **Level 7:** Mass Invisibility (only [a Shinobi](KITS.md#shinobi) has a slot for it)
 
-**Wisdom (WIS)** gives clerics and druids extra slots only at levels they can already cast.
-Rangers get none. In Wake, WIS 25 also gives one seventh-level slot.
+**Wisdom (WIS)** gives clerics and druids more slots, but only of spell levels that they can already cast. Rangers get none.
+In Wake of the Ravager, WIS 25 also gives a slot of level 7.
 
 | WIS | 1st | 2nd | 3rd | 4th | 5th | 6th |
 |---|---|---|---|---|---|---|
@@ -119,16 +123,18 @@ Rangers get none. In Wake, WIS 25 also gives one seventh-level slot.
 
 ### Learning preserver spells
 
-Pick [starting spells](CHARACTERS.md#on-the-creation-screen) and one more spell each time you gain a level.
-[Scholars](KITS.md#scholar) learn extra spells.
+A preserver [picks the first spells](CHARACTERS.md#on-the-creation-screen) when you make the character, and one more at every new level.
+A [Scholar](KITS.md#scholar) picks more.
 
-To learn from a scroll, choose a spell level you can cast. Right-click the scroll in your inventory, then click its spell icon.
-In Wake, use a spellbook the same way outside combat after leaving the shop. Read the message below your character.
+Scrolls teach spells too. Right-click the scroll in the inventory and click the spell's icon. In Wake of the Ravager a spellbook works in the same
+way, but not in a fight or while a shop is open. You can learn a spell of a higher level than you can cast yet. It waits until you reach
+that level. The line below the character's picture shows what came of the try:
 
-- **YOU FAIL TO LEARN THE SPELL** means the attempt used up the scroll.
-- **TOO MANY SPELLS OF THAT LEVEL** means you keep the scroll. That spell level also disappears from your choices when you gain a level.
+- **YOU FAIL TO LEARN THE SPELL:** the scroll is used up for nothing.
+- **TOO MANY SPELLS OF THAT LEVEL:** you know as many spells of this level as your INT allows, and you keep the scroll. At a new level you
+  can't pick a spell of a full level either.
 
-Intelligence (INT) sets both your chance of success and how many spells you can learn at each level.
+Your intelligence (INT) sets both the chance and the number of spells:
 
 | INT | Chance to learn from a scroll | Most spells of each level |
 |---|---|---|
@@ -146,7 +152,8 @@ Intelligence (INT) sets both your chance of success and how many spells you can 
 | 20-23 | 96-99% | all |
 | 24-25 | 100% | all |
 
-Search fallen defilers (enemy wizards). Each normally has a 5% chance per fight to carry a teaching scroll, called a Spellbook in Wake.
+Search the bodies of defilers, the enemy wizards. In each fight, every one of them has a 5% chance to carry such a scroll. In Wake of the Ravager it
+is a spellbook.
 
 ![Wizard spells on USE](docs/new-spells.png)
 
@@ -154,102 +161,124 @@ Search fallen defilers (enemy wizards). Each normally has a 5% chance per fight 
 
 ### How spells work
 
-Can't cast? Check slots, [armour](CHARACTERS.md#what-each-class-may-use) and [interruptions](PLAYER-GUIDE.md#initiative).
+If someone can't cast, look at the slots left, at the [armour](CHARACTERS.md#what-each-class-may-use) worn, and at whether
+[a hit has stopped the casting](PLAYER-GUIDE.md#initiative) this round.
 
-**Caster level** means your highest eligible class level. It affects damage and duration. One round lasts a minute. [Read the dice](PLAYER-GUIDE.md#glossary).
-Rangers subtract seven levels (Seekers five, Justifiers nine). Ordinary rangers stop at caster level 9.
-Apply the [fire sphere's daylight bonus](CHARACTERS.md#cleric). Damage dice stop growing at level 10. Fireball and Lightning Bolt reach 10d6.
-A helpless target who's Out Cold or Paralyzed takes maximum damage without a save.
+**Caster level.** Many spells get stronger with the caster's level. This is your level in the class that the spell belongs to.
 
-You may need to [hit armour class (AC)](PLAYER-GUIDE.md#hitting).
-A miss spends the slot. On a hit, the target may get a [saving throw](PLAYER-GUIDE.md#saving-throws), a roll to escape or reduce the effect.
+- A ranger casts at 7 levels less, and never above level 9. A Seeker casts at 5 less and a Justifier at 9 less.
+- A priest of fire casts [1 level higher by day](CHARACTERS.md#cleric) under the open sky.
+- Damage dice stop growing at level 10. A Fireball or a Lightning Bolt does 10d6 at most. ([What 10d6 means](PLAYER-GUIDE.md#glossary).)
+- How long a spell lasts often grows with the level too. A round is one minute.
 
-- Use your dexterity adjustment for Acid Arrow, Turn Pebble to Boulder, Magical Stone, Condense and Minute Meteors.
-  Acid Arrow uses a fighter's attack score at your level. Each of five meteors rolls separately at +2 for 1d4.
-- Use your strength adjustment for hostile touches like Chill Touch, Shocking Grasp, Vampiric Touch, Cause Wounds, Cause Disease and Poison.
-- Monster spines roll too. Friendly touches, powers carried by a hit, Magic Missile, Flame Arrow, areas, cones and psionics skip this roll.
+Anyone who is Out Cold or Paralyzed gets no saving throw, and takes the most damage that the dice can do.
 
-**Immunity** prevents a spell before any save. Check the dice log.
+**Some spells must hit first.** They roll against the target's [armour class](PLAYER-GUIDE.md#hitting), as a weapon does. A miss does nothing, and
+still uses the slot. After a hit the target may still get a [saving throw](PLAYER-GUIDE.md#saving-throws), a roll to escape the spell or to suffer
+less from it.
 
-- Hold Person and Charm Person fail on monsters, thri-kreen and [large targets](PLAYER-GUIDE.md#size).
-  Shattered Lands spends the cast on a thri-kreen or monster. Wake refuses the target. Charm Person or Mammal can still affect large beasts.
-- Free Action and Protection from Paralysis block holds and slowing. Minor Globe blocks spell levels 1–3.
-- WIS 19 blocks first-level mind spells. INT 19 does the same for illusions. Each point higher blocks another level.
-- Fire clerics resist all fire from level 5. Check [undead defences](PLAYER-GUIDE.md#monsters).
+- **Missiles:** Acid Arrow, Turn Pebble to Boulder, Magical Stone, Condense and Minute Meteors. Your DEX counts for them. Acid Arrow hits as well as
+  a fighter of your level would. Minute Meteors are five globes of 1d4, and each rolls for itself at +2.
+- **Hostile touches:** Chill Touch, Shocking Grasp, Vampiric Touch, the Cause Wounds spells, Cause Disease and Poison. Your STR counts for them.
+- **No roll** is needed for Magic Missile, Flame Arrow, a spell over an area or in a cone, a touch on your own side or a psionic power.
+
+**Some creatures are immune to a spell.** It then does nothing, and no saving throw is rolled. The dice log tells why.
+
+- **Hold Person and Charm Person** work only on people, not on monsters, thri-kreen or [anybody large](PLAYER-GUIDE.md#size). In Shattered Lands
+  such a cast is lost. In Wake of the Ravager you can't pick a thri-kreen or a monster. Charm Person or Mammal works on beasts too, even large ones.
+- **Free Action and Protection from Paralysis** keep holds and slowing away. **Minor Globe of Invulnerability** keeps spells of levels 1 to 3 away.
+- **A high WIS** keeps spells on the mind away. WIS 19 does it for those of level 1, WIS 20 for level 2 as well, and so on. **A high INT** does the same
+  with illusions.
+- **A fire cleric** of level 5 or more takes no harm from fire. The undead have [immunities of their own](PLAYER-GUIDE.md#monsters).
 
 ### Spell effects
 
 #### Quick reference
 
-See also [cleric spells](#cleric-spells) and [psionic powers](PLAYER-GUIDE.md#psionics).
+Here are some wizard spells in short. There are tables for [cleric spells](#cleric-spells) and [psionic powers](PLAYER-GUIDE.md#psionics) too.
 
 | Spell | What happens |
 |---|---|
-| Flaming Sphere | 2d4 fire. A save avoids it. |
-| Solid Fog | Stuck for 1d3 rounds plus one per level. |
-| Minor Spell Turning | Reflects levels 1–3 for three rounds per caster level. |
+| Flaming Sphere | Burns for 2d4. A save avoids it. |
+| Solid Fog | Holds those inside for 1d3 rounds and one more for each caster level. |
+| Minor Spell Turning | Turns spells of levels 1 to 3 back on their caster, for three rounds per caster level. |
 | Turn Pebble to Boulder | Deals 3d6+8. |
 | Stinking Cloud | Lasts 1d4+1 rounds. |
-| Confusion and Chaos | One save on impact. Only warriors and creatures with INT below 5 or above 20 can save against Chaos. |
-| Color Spray | Only targets above your level can save. |
-| Hold Undead | Only affects undead at or below your level. |
-| Flame Arrow | Aim one bolt per five levels, minimum one. Each deals 1d6 plus 4d6 fire without a save. |
-| Fire Shield | Halves fire and cold spell damage, adds 2 to saves against both and hurts melee attackers. |
-| Blur | Attackers take −2 to hit. Gain +1 on saves. |
-| Shield | AC 4. Stops Magic Missile. |
+| Confusion, Chaos | The victim saves once, when the spell hits. Against Chaos only warriors get a save, and creatures with INT below 5 or above 20. |
+| Color Spray | Only creatures above your level get a save. |
+| Hold Undead | Works only on undead of your level or lower. |
+| Flame Arrow | Shoots one bolt for every five caster levels, at least one, and you aim each. A bolt does 1d6 plus 4d6 by fire, with no save. |
+| Fire Shield | Halves the damage from fire and cold spells, gives +2 to saves against both, and hurts whoever strikes you up close. |
+| Blur | Attackers have −2 to hit you, and you have +1 on saves. |
+| Shield | Gives you AC 4 and stops Magic Missile. |
 
 #### Choosing a spell in combat
 
-See [hit dice (HD)](PLAYER-GUIDE.md#glossary) for monster levels. No save means even a 20 can't help.
+A monster's level, for these spells, is its [hit dice (HD)](PLAYER-GUIDE.md#glossary).
 
-- Cloudkill strikes immediately and each round. Below level 4 it kills outright.
-  Levels 4–5 must save against poison at −2 or die. Higher levels take 1d10, half on a save.
-- Rainbow Pattern lasts 2d3 rounds. Everyone inside saves each turn, including you.
-  Paralysis lasts one round per level or until hurt.
-- Enlarge adds 10% per level to weapon dice. Round up before other bonuses. The target becomes large.
+**Against many**
+
+- **Cloudkill** strikes at once and again each round. It kills everything below level 4. Creatures of level 4 or 5 die too, unless they save against
+  poison at −2. Higher ones take 1d10, or half with a save.
+- **Rainbow Pattern** stays for 2d3 rounds. Everyone in it saves each turn, you too, or is paralysed for a round per caster level. Any damage
+  frees them.
 
 **Against one enemy**
 
 ![Fogbolt in flight](docs/fogbolt.png)
 
-- Chill Touch costs 1 STR per failed save for an hour each. Undead flee for 1d4 rounds instead, unharmed, without a save.
-- Feeblemind sets INT and WIS to 3. Spells stop. Powers fail for half PSP. Heal cures it. Dispel Magic can't.
-- Lower Resistance cuts magic resistance by 30 percentage points plus one per level, down to zero. Use only the strongest reduction.
-- Fogbolt needs a clear line. A failed save gives −3 to hit and gives attackers +2 for 2d4 rounds.
-- Spook makes a living target flee three rounds. Its save suffers −1 per two levels, up to −6. Magic resistance applies.
+- **Chill Touch** takes 1 STR for an hour, unless the victim saves. Every further touch takes 1 more. It doesn't hurt the undead, but they flee for
+  1d4 rounds with no save.
+- **Feeblemind** brings INT and WIS down to 3. The victim can't cast spells, and psionic powers fail and still cost half their PSP. Heal cures it.
+  Dispel Magic doesn't.
+- **Lower Resistance** takes 30% off a creature's magic resistance, and 1% more for each caster level. A second one counts only if it is stronger.
+- **Fogbolt** needs a clear line to its target. If the target fails its save, it has −3 to hit for 2d4 rounds, and everybody has +2 to hit it.
+- **Spook** makes a living creature flee for three rounds. Its save is 1 harder for every two caster levels, at most 6.
 
 **Protecting the party**
 
-- Mirror Image intercepts three in four hits or enemy spells aimed at you alone. Reflected Image intercepts half.
-  Each interception costs one image. Images last until struck or dispelled. The spells replace each other. Friendly spells pass through.
-- Stoneskin gives 1d4 charges plus one per two caster levels. Each damaging hit uses one, even fire. Only physical blows are stopped.
-- Armor spends one charge per damaging hit. A hit and its added power count once for images, Armor, Stoneskin and Ironskin.
-- Protection from Normal Missiles (touch, ten rounds per level), Deflection (self, level plus 5d3 rounds) and Inertial Barrier (while maintained) stop missile weapons and breath attacks.
-  Spells still get through.
+- **Mirror Image** makes copies of the caster. Three times in four, a hit or an enemy's spell aimed at the caster alone strikes a copy instead, and
+  that copy is gone. **Reflected Image** makes one copy, which is struck half the time. The copies last until they are struck or dispelled. The two
+  spells replace each other. Your friends' spells always reach the caster.
+- **Stoneskin** has 1d4 charges and one more for every two caster levels. It stops the blow of any weapon for one charge. Fire and other magic get
+  through, and use up a charge too.
+- **Armor** loses one charge for each hit that does damage. If a hit brings a power with it, such as acid, the two together use one charge. That goes for
+  Stoneskin, Ironskin and the images too.
+- **Protection from Normal Missiles** (by touch, ten rounds per caster level) stops missiles and breath, but not spells. So do **Deflection** (on
+  the caster, for the caster level plus 5d3 rounds) and the power **Inertial Barrier** (as long as you keep it up).
 
-**Improving scores.** Use the best class die. Recasting replaces the bonus.
+**For better scores**
 
-- Strength raises STR up to 24. Warriors roll 1d8, wizards 1d4, others 1d6. Only the higher of this and Adrenalin Control (1d6) counts.
-- Cat's Grace adds DEX for an hour per level, up to 24. Thieves roll 1d8, priests 1d4, others 1d6.
-- Friends gives the caster 2d4 CHA up to 25 for 1d4 rounds plus one per level. Try it [before shopping](CHARACTERS.md#ability-scores).
+Strength and Cat's Grace roll a die that goes by the class of the person you cast them on. With several classes, the best die counts. A second
+casting replaces the first.
 
-**Weapons.** Keep a hand free. Changing shape ends these three spells.
+- **Strength** adds 1d8 STR to a warrior, 1d4 to a wizard and 1d6 to anyone else, up to 24. The power Adrenalin Control adds 1d6. With both, only the
+  higher one counts.
+- **Cat's Grace** adds 1d8 DEX to a thief, 1d4 to a priest and 1d6 to anyone else, up to 24. It lasts an hour per caster level.
+- **Friends** gives the caster 2d4 CHA, up to 25, for 1d4 rounds and one more per caster level. Your leader can cast it
+  [before you go shopping](CHARACTERS.md#ability-scores).
 
-- Shillelagh uses club training.
-- Flame Blade uses long sword training. It lights the way and deals 2 extra damage to undead.
-- Spiritual Hammer uses mace training. Add 1 to hit and damage, 2 from level 7 and 3 from level 13.
+**For a weapon in the hand**
 
-Erdlu Claw improves unarmed attacks for five rounds per level. It gives +1 to hit and magical edged attacks for at least 1d6+1.
-For thri-kreen it affects claws but leaves the bite alone. Add 1 to Body Weaponry or Animal Affinity damage on the first natural attack.
+These three need an empty hand, and end when a druid changes shape.
+
+- **Shillelagh** makes a club. Training in the club counts for it.
+- **Flame Blade** makes a blade that counts as a long sword. It gives light and does 2 more damage to the undead.
+- **Spiritual Hammer** makes a hammer that counts as a mace. It has +1 to hit and damage, +2 from caster level 7 and +3 from level 13.
+
+**Erdlu Claw** gives talons to somebody who fights with bare hands or claws, for five rounds per caster level. They hit at +1, count as magical and do
+at least 1d6+1. A thri-kreen's claws gain from it, but not the bite. With the powers Body Weaponry and Animal Affinity, the first blow of a round
+does 1 more damage.
 
 #### AD&D's turning table
 
-Clerics can choose **Turn Undead** on USE. It takes your turn but no slot. It starts combat if needed.
-Check magic resistance first for each undead in range. Add one HD at night.
-Find its row and your priest level. Roll at least the number shown on a 20-sided die to make it flee for 3d4 rounds.
-After a failed roll another priest can try, but you must wait until the next fight.
+A cleric can drive the undead away. **Turn Undead** is a button in the USE window. It uses no slot, but it takes the whole turn, and outside a
+fight it starts one. The game rolls a d20 for each undead in reach, after its magic resistance. The table shows the number that the roll must
+reach, by the undead's hit dice (one more at night) and the cleric's level.
 
-**T** turns automatically. **D** destroys. **D\*** also destroys up to 2d4 more of that kind in range. Dashes mean no chance.
+If the roll is high enough, the undead flees for 3d4 rounds. If it isn't, this cleric can't try it again in this fight, but another cleric can.
+**T** means that the undead flees without a roll, and **D** that it is destroyed. **D\*** destroys up to 2d4 more of its kind in reach as well. Dashes
+mean that there is no chance.
 
 | Hit dice \ priest level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10-11 | 12-13 | 14+ |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -266,7 +295,7 @@ After a failed roll another priest can try, but you must wait until the next fig
 
 ### Spell lists
 
-**Preservers (wizards) in Shattered Lands**
+**Preservers, the wizards, in Shattered Lands:**
 
 | Level | Spells |
 |---|---|
@@ -276,9 +305,9 @@ After a failed roll another priest can try, but you must wait until the next fig
 | 4 | Black Tentacles, Charm Monster, Confusion, Fear, Fire Shield, Ice Storm, Improved Invisibility, Minor Globe of Invulnerability, Minor Spell Turning, Monster Summoning II, Rainbow Pattern, Solid Fog, Stoneskin, Turn Pebble to Boulder, Wall of Fire, Wall of Ice |
 | 5 | Chaos, Cloudkill, Cone of Cold, Conjure Elemental, Dismissal, Domination, Feeblemind, Hold Monster, Lower Resistance to Magic, Monster Summoning III, Summon Shadow, Wall of Force, Wall of Stone |
 
-**Priests** get common spells and their element's column. Elementalists get both chosen elements.
-[Healers](KITS.md#healer) share the druid column. Check [Healer](KITS.md#healer) and [Lifebinder](KITS.md#lifebinder) limits on harming spells.
-See the [cleric descriptions](#cleric-spells).
+**Priests** are the clerics, druids and rangers. They get the common spells in the first table, and those of their own element in the second. An
+Elementalist gets two elements. A cleric with the [Healer](KITS.md#healer) kit gets the druids' column as well. A Healer and a
+[Lifebinder](KITS.md#lifebinder) never learn the spells that harm. [What the spells do](#cleric-spells) is further down.
 
 | Level | Every priest | Druids only |
 |---|---|---|
@@ -289,7 +318,7 @@ See the [cleric descriptions](#cleric-spells).
 | 5 | | Cause Critical Wounds, Cure Critical Wounds, Dispel Evil, Raise Dead, Slay Living |
 | 6 | | Harm, Heal, Restore Youth |
 
-**Shattered Lands elements**
+**The elements' spells in Shattered Lands:**
 
 | Level | Air | Earth | Fire | Water |
 |---|---|---|---|---|
@@ -304,21 +333,24 @@ See the [cleric descriptions](#cleric-spells).
 
 ![Sixth-level priest spell descriptions](docs/new-priest-spells.png)
 
-- Touch with Heal to restore full health and cure disease, blindness and Feeblemind.
-  Harm leaves 1d4 HP and disease even on helpless targets. No save.
-- Restore Youth removes one magical year per level by touch. Check [survival chances](CHARACTERS.md#ages) first. Monsters have no age.
-- Water of Life (Waters of Life in Wake) transfers wounds by touch to you, leaving you at least 5 HP.
-- Blade Barrier deals 8d8 cutting damage unless saved against. Wall of Thorns deals 8 plus AC without a save.
-  Multiple walls can hurt anyone inside or crossing.
-- Sunstroke paralyses for two rounds per level unless saved against. Take 1d4 fire each round until free.
-- Fire Seeds explodes once for 8d8 fire, half on a save. Heartseeker kills unless the target saves against death for half of 4d8 damage.
-- Whirlwind blocks shots and spells for one round per level. It deals 2d8 crushing immediately and at each round's start, half on a save.
-  Failure costs the next available turn but leaves defences intact. Entering between rounds is safe until the next round.
+- **Heal** (by touch) restores all hit points, and cures disease, blindness and Feeblemind.
+- **Harm** (by touch) leaves the victim with 1d4 hit points and a disease. There is no save.
+- **Restore Youth** (by touch) takes back a year that magic added, for each caster level. [It has the same risk as Haste](CHARACTERS.md#ages).
+- **Water of Life** (by touch) moves somebody's wounds to you, and leaves you at least 5 hit points. In Wake of the Ravager it is called Waters of Life.
+- **Blade Barrier** does 8d8 damage to everyone in it or going through it, unless they save.
+- **Wall of Thorns** does 8 plus the victim's AC, with no save, so good armour helps. This wall and Blade Barrier hurt your own party too.
+- **Sunstroke** paralyses one creature for two rounds per caster level, unless it saves. The heat does 1d4 damage each round until the creature is free.
+- **Fire Seeds** is one burst of 8d8 fire, or half with a save.
+- **Heartseeker** kills one creature, unless it saves against death. Then it takes half of 4d8.
+- **Whirlwind** stays in one place for a round per caster level, and nothing can be shot or cast through it. When it appears, and at the start of
+  each round, everyone in it takes 2d8, or half with a save. Whoever fails the save loses a turn too. It doesn't spare your party.
 
 #### Wake of the Ravager
 
-Names vary. For example, Flame Arrow appears as Flaming Arrow.
-Preservers lose Monster Summoning I–III and Black Tentacles. Add Otiluke's Resilient Sphere, Psionic Dampener and Spider Strand at level 4.
+Some names differ a little in Wake of the Ravager. Flame Arrow is Flaming Arrow there, for example.
+
+**Preservers** have the spells of the list above, without Monster Summoning I to III and Black Tentacles. At level 4 they also have Otiluke's
+Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have these:
 
 | Level | Spells |
 |---|---|
@@ -327,8 +359,7 @@ Preservers lose Monster Summoning I–III and Black Tentacles. Add Otiluke's Res
 | 8 | Bigby's Clenched Fist, Incendiary Cloud, Iron Body, Laeral's Invisible Blade, Lightning Storm, Mass Charm, Mind Blank, Monster Summoning VI, Mystic Shield, Otiluke's Telekinetic Sphere, Otto's Irresistible Dance, Power Word Blind, Prismatic Wall, Spell Immunity, Sunburst, Sunstrike |
 | 9 | Bigby's Crushing Hand, Crystal Brittle, Immunity to Undeath, Level Drain, Meteor Swarm, Monster Summoning VII, Mordenkainen's Disjunction, Power Word Kill, Prismatic Sphere, Tempest, Time Stop, Volcanic Circle |
 
-Add these common priest spells. Use the following element table instead of the first game's.
-See also [Wake's spell changes](RAVAGER.md#every-feature-in-the-sequel).
+**Priests** have the common spells above and these more. The page on the second game tells [what the mod changes there](RAVAGER.md#every-feature-in-the-sequel).
 
 | Level | Every priest, more | Druids only, more |
 |---|---|---|
@@ -338,6 +369,8 @@ See also [Wake's spell changes](RAVAGER.md#every-feature-in-the-sequel).
 | 4 |  | Intensification of Weather, Protection from Weather |
 | 5 |  | Rainbow |
 | 7 | | Confusion, Creeping Doom, Energy Drain, Restore, Sunray, Symbol of Hopelessness, Symbol of Pain, Symbol of Persuasion |
+
+**The elements' spells** are these, in place of the first game's:
 
 | Level | Air | Earth | Fire | Water |
 |---|---|---|---|---|
@@ -349,6 +382,8 @@ See also [Wake's spell changes](RAVAGER.md#every-feature-in-the-sequel).
 | 6 | Blade Barrier, Whirlwind | Heartseeker, Wall of Thorns | Fire Seeds, Sunstroke | Heartseeker, Water of Life |
 | 7 | Conjure Greater Air Elemental, Scirocco, Sunray | Conjure Greater Earth Elemental, Glass Storm | Conjure Greater Fire Elemental, Firestorm, Sunray | Conjure Greater Water Elemental |
 
+**The highest levels**, from class level 20:
+
 | Level | Spells |
 |---|---|
 | Preserver 10th | Dome of Invulnerability, Magical Plague, Wall of Ash |
@@ -356,39 +391,54 @@ See also [Wake's spell changes](RAVAGER.md#every-feature-in-the-sequel).
 | Cleric 9th | Disruption (air) |
 | Cleric 10th | Insect Host (air) |
 
-**Nine wizard spells you can only learn at level-up**
+**Nine wizard spells** can only be picked at a new level, never learnt from a scroll:
 
-- Lightning Storm deals 6d12 electricity across an area. Sunstrike deals 8d8 to one creature through fire protection. Saves halve both.
-- Laeral's Invisible Blade fights at your full wizard level. Mordenkainen's Sword uses half.
-- Mystic Shield blocks spells through level 7 by touch for one round per level.
-- Sunburst blinds for 2d4 rounds unless saved against.
-- Iron Body lasts one round per level. Gain STR 20, immunity to lightning and weapons below +3, and half fire damage.
-  Wizard spells fizzle and still cost slots.
-- Tempest deals 20d10 unless saved against. Volcanic Circle deals 8d10 fire without a save.
-- Immunity to Undeath (Undead Ward) gives allies and summons +20 to saves against monster powers, drains, paralysis, fear, charm and domination.
+- **Lightning Storm** does 6d12 damage by lightning over a wide area, or half with a save.
+- **Sunstrike** does 8d8 to one creature, or half with a save. Protection from fire doesn't help against it.
+- **Laeral's Invisible Blade** is a sword that fights for you at your full wizard level. Mordenkainen's Sword does it at half that level.
+- **Mystic Shield** (by touch) keeps spells of level 7 and lower away, for a round per caster level.
+- **Sunburst** blinds everyone in its area for 2d4 rounds, unless they save.
+- **Iron Body** gives you STR 20 for a round per caster level. Lightning and weapons below +3 don't harm you, and fire does half damage. Your own
+  wizard spells fail in that time, and still use their slots.
+- **Tempest** does 20d10 over a wide area, or nothing with a save.
+- **Volcanic Circle** does 8d10 by fire, with no save. Keep your party out of it.
+- **Immunity to Undeath** gives your party and the creatures you summon +20 to saves against monsters' powers, level drain, paralysis, fear, charm
+  and domination. The Effects screen calls it Undead Ward.
 
 #### Other high spells in Wake
 
-- Dome of Invulnerability blocks levels 1–4. Magical Plague stops casting for one round per level on a failed save.
-- Wall of Ash kills anyone inside or crossing unless they save against death at +6.
-- Reverse Winds gives missiles −5 crossing or inside for one round per level.
-- Aim Disruption centrally to stop enemies casting all fight without a save. Insect Host deals 5 each round and prevents casting that round.
-- Only monsters cast Rift. Undead gain nine times their HP.
-- Flesh to Stone petrifies on a failed spell save until combat ends. Kill petrified foes to finish. Stone to Flesh frees victims.
-- Bigby's Clenched Fist fights at full level. Monster Summoning IV–VII draw from different groups.
-- Incendiary Cloud deals 1d2 fire per two levels each round (maximum 5d2), half on a save.
-- Mass Charm spares allies. Level Drain costs two levels and 4 on saves. Disjunction dispels across both sides.
-- Prismatic Spray rolls one random ray per target, two for one in eight.
-  Red, orange and yellow deal 20, 40 and 80 damage respectively, half on a save.
-  Green kills (20 damage on a save). Blue petrifies, indigo drives mad and violet banishes permanently unless saved against.
-  Below 8 HD, suffer blindness for 2d4 rounds regardless. Party petrification and madness end after combat.
-- Prismatic Wall hits crossing foes with all three damage rays, poison (10 on a save) and petrification. Save separately.
-  Prismatic Sphere adds 10d8 each round's start to everyone inside without a save.
+**Spells of levels 6 to 9**
+
+- **Flesh to Stone** turns a creature to stone until the fight ends, unless it saves. An enemy of stone must still be struck down to end the fight.
+  **Stone to Flesh** sets somebody free.
+- **Prismatic Spray** strikes each creature in its cone with one of seven rays, and one creature in eight with two. Red, orange and yellow do 20, 40
+  and 80 damage, or half with a save. Green kills, or does 20 with a save. Blue turns the victim to stone, indigo drives it mad, and violet sends it away
+  for good, unless it saves. Creatures below 8 hit dice are blind for 2 to 8 rounds as well. Stone and madness end with the fight for your party.
+- **Mass Charm** leaves your own side alone.
+- **Bigby's Clenched Fist** is a giant fist that fights for you at your full level.
+- **Incendiary Cloud** burns for 1d2 each round for every two caster levels, 5d2 at most, or half with a save.
+- **Monster Summoning IV to VII** each call creatures of their own.
+- **Prismatic Wall** hurts every enemy that crosses it. It does 20, 40 and 80 damage, then a poison that kills or does 10, and then it may turn the
+  enemy to stone. There is a save against each. Your party can cross it.
+- **Prismatic Sphere** works like the wall, and also does 10d8 to everyone in it at the start of each round, with no save. That includes your party.
+- **Level Drain** takes two levels from a creature, which then has −4 on its saves.
+- **Mordenkainen's Disjunction** dispels magic on everyone in a wide area, your friends too.
+
+**Spells of levels 8 to 10 from class level 20**
+
+- **Dome of Invulnerability** keeps spells of levels 1 to 4 away from everyone under it.
+- **Magical Plague** stops everyone in its area from casting for a round per caster level, unless they save.
+- **Wall of Ash** kills whoever stands in it or crosses it, unless they save against death at +6. Keep your party away from it.
+- **Reverse Winds** gives every missile shot into, out of or inside its area −5 to hit, for a round per caster level.
+- **Disruption** stops the enemies it reaches from casting for the rest of the fight, with no save. It spreads from the point you click, so aim at
+  the middle of them.
+- **Insect Host** does 5 damage each round to everyone in its area, and they can't cast in that round.
+- **Rift** is for monsters only. It gives the undead nine times their hit points on top.
 
 ### Cleric spells
 
-Use the [spell lists](#spell-lists) to check who gets each spell. Jump to [level 6](#sixth-level-priest-spells-in-both-games) or [levels 8–10](#other-high-spells-in-wake).
-See [status effects](#status-effects) for words like Charmed.
+The [spell lists](#spell-lists) tell who gets which of these. The spells of [level 6](#sixth-level-priest-spells-in-both-games) and of
+[levels 8 to 10](#other-high-spells-in-wake) stand above. Words like Charmed are under [status effects](#status-effects).
 
 | Spell | What it does in both games unless marked |
 |---|---|
@@ -456,7 +506,7 @@ See [status effects](#status-effects) for words like Charmed.
 | Creeping Doom | Sends a deadly swarm at enemies. |
 | Crumble, Return to Earth | Damage or destroy undead respectively. |
 | Energy Drain | Touch to drain one level. Each drained level costs 2 on saves. Draining the last level kills. |
-| Restore | Described as reversing level drain. Don't count on it. Plan to earn lost levels again. |
+| Restore | Is meant to undo a level drain, but don't count on it. You can earn a lost level again. |
 | Firestorm | Burns for 2d8 plus your level. |
 | Glass Storm | Cuts and blinds. |
 | Heat Exhaustion | −2 on attacks and saves. No save. |
@@ -487,45 +537,47 @@ See [status effects](#status-effects) for words like Charmed.
 
 | Effect | Does |
 |---|---|
-| Blessed / Cursed | Bless gives +1 to hit and save. A curse ends Bless and gives −1 to hit. Bless cast later offsets the penalty temporarily. Only Remove Curse ends it. |
-| Hasted | Double movement and attacks. +2 initiative. [Check the risks](CHARACTERS.md#ages). |
-| Slowed | Half movement and attacks. Lose alternate turns. −4 to hit, AC 4 worse, −2 initiative. |
-| Paralyzed | Lose every turn and fail every save. Every blow hits. |
-| Petrified (Wake) | Lose every turn [until freed](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead). |
-| Stuck | Can't move. Use Free Action. |
-| Tangled by [cahulaks](PLAYER-GUIDE.md#cahulaks) | Lose your next turn. |
+| Blessed, Cursed | Bless gives +1 to hit and on saves. A curse ends it and gives −1 to hit, until Remove Curse. A Bless cast on somebody cursed makes up for the −1 while it lasts. |
+| Hasted | Twice the movement and attacks, and +2 initiative. [Haste can kill](CHARACTERS.md#ages). |
+| Slowed | Half the movement and attacks, and every other turn is lost. −4 to hit, AC 4 worse, −2 initiative. |
+| Paralyzed | Loses every turn and fails every save. Every blow hits. |
+| Petrified (in Wake of the Ravager) | Is made of stone and loses every turn [until freed](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead). |
+| Stuck, in a Web for example | Can't move. Free Action helps. |
+| Tangled by [cahulaks](PLAYER-GUIDE.md#cahulaks) | Loses the next turn. |
 | Nauseated by a [stinkpot](PLAYER-GUIDE.md#stinkpots) | −2 to hit. |
-| Afraid | Run away. Can't attack or cast. |
-| Charmed | Fight for the caster. |
-| Confused | Each turn, flee, stand still, fight for a random side or act normally. |
-| Berserk | Fight for a random side. Can't cast. |
-| Can't attack | No attacks or harmful spells. |
-| Blind | AC 4 worse, −2 initiative. Can't cast spells requiring sight. |
-| Acid | 2d4 damage each round. |
-| Poisoned | [Cure before time passes](PLAYER-GUIDE.md#getting-started) outside combat or die. |
-| Stoneskin, Mirror Image | See [how hits use charges](#choosing-a-spell-in-combat). |
-| Invisible | One attack or hostile spell ends ordinary Invisibility. Improved Invisibility lasts until its timer runs out, even when you attack. Foes who can't see you take −4 to hit. |
+| Afraid | Runs away, and can't attack or cast. |
+| Charmed | Fights for the caster. |
+| Confused | Each turn runs away, does nothing, fights for either side or acts as usual, by chance. |
+| Berserk | Fights for either side, by chance, and can't cast. |
+| Can't attack | Can't attack or cast spells that harm. |
+| Blind | AC 4 worse and −2 initiative. Can't cast spells that need sight. |
+| Acid | Takes 2d4 damage each round. |
+| Poisoned | Dies if time passes outside a fight, in a rest for example, before [a cure](PLAYER-GUIDE.md#getting-started). |
+| Stoneskin, Mirror Image | [Take a number of hits](#choosing-a-spell-in-combat) in place of the one they protect. |
+| Invisible | Enemies who can't see you have −4 to hit you. Invisibility ends when you attack or cast a spell that harms. Improved Invisibility lasts its full time all the same. |
 
 ### Resting
 
-Outside combat, click a fire ring with the Look pointer (the eye). Choose **Rest for eight hours**.
-In Wake you can also pay to rest at an inn.
-A [short wait](PLAYING-WITH-THE-MOD.md#travel-and-waiting) won't refill your spells.
+A rest brings back your spells, your mental energy and some hit points. You can rest outside a fight:
 
-**If someone is poisoned**, [cure them](PLAYER-GUIDE.md#getting-started) first if you can.
-At camp the game tries the cures below before it checks for poison. If nobody can cure them, resting is fatal.
+1. Right-click the ground until the pointer is an eye, the look pointer.
+2. Click a **fire ring**, a ring of stones for a campfire.
+3. Choose **Rest for eight hours**. The other choices [only pass the time](PLAYING-WITH-THE-MOD.md#travel-and-waiting).
 
-**What happens during a rest?**
+In Wake of the Ravager you can also pay for a room at an inn.
 
-1. Priests who can cast, including rangers, spend remaining slots on poison, blindness and disease in that order.
-   Keep a fourth-level slot for Neutralize Poison. Charmed, paralysed or feebleminded characters and anyone barred from casting can't help.
-2. Anyone who knows Cell Adjustment can spend [PSP](PLAYER-GUIDE.md#psionics) on disease.
-3. The worst wounds get cures first, allowing for natural healing. The game picks the strongest cure that fits. Light needs 4 missing HP, Serious 10, Critical 16 and Heal 30.
-   If none fits, it uses the smallest available cure. Cell Adjustment can help when spells run out.
-4. Recover 3 HP plus your [constitution bonus](CHARACTERS.md#hit-points). Regeneration continues. Excess HP vanish.
-   Rest again if needed.
+**[Cure poison](PLAYER-GUIDE.md#getting-started) before you rest.** Whoever is still poisoned at the end of the rest dies. Your priests try to cure
+it during the rest, but that takes a slot of level 4 for Neutralize Poison, or a druid of level 7.
 
-A cleric or druid of level 5 or higher who can act clears disease, curses and paralysis without spending a spell slot.
-A druid of level 7 or higher can also cure poison at camp without spending a spell slot.
+This is what a rest does, in this order:
 
-After resting, you get your spell slots and psionic strength points (PSP) back. Strength returns unless disease prevents it.
+1. Your clerics, druids and rangers use the slots they have left. They cure poison first, then blindness and then disease.
+2. Somebody with the power Cell Adjustment cures a disease that is left, if there is mental energy (PSP) for it.
+3. The priests heal wounds, the worst first. The game picks the cure that fits the wound. When no priest has a slot left, Cell Adjustment
+   heals.
+4. If you have a cleric or a druid of level 5 or more, disease, curses and paralysis are gone, at no cost. With a druid of level 7, poison is too.
+5. Everybody heals 3 hit points and the [bonus for CON](CHARACTERS.md#hit-points). That isn't much, so rest again if someone is badly hurt.
+   Extra hit points above the usual most, as Aid gives them, are gone.
+6. All slots and all mental energy are back. Lost strength is too, but not for someone diseased.
+
+A priest who is charmed, paralysed, feebleminded or kept from casting can't help.
