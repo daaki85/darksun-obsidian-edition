@@ -458,7 +458,15 @@ fix). With all 300 taken, four sites (`gamepatch` "pic_full", "pic_place", "pic_
 
 `pf_count` counts the slots reused and `pf_failed` those let go after a failed read, for the tests
 (`test_dsclog`'s `PictureSlotTests`) and playtests (`playtest/slotcount.py`; the log is
-`playtest/logs/2026-11-09-picture-slot-reuse.md`). The picture store the
+`playtest/logs/2026-11-09-picture-slot-reuse.md`).
+
+**After RESTART** the slots weren't given back either: the map opened from the title (1CC55h, a new game or a save)
+isn't an area load. From the slave pens 209 slots stayed taken, and the arena's pictures came to lie past the store's
+end: one can't be read back once it is let go, and each try keeps the memory it took, so the 60,000 bytes for pictures
+ran out and figures, walls and ground went from the map until a load or another area. `pic_restart` has 1CD61h call
+the area load's own flush (2368Eh) first (`tests/test_restart_pictures.py`). The sequel's map gives them back as it closes.
+
+The picture store the
 [party's outfits](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) fill is a different limit.
 
 ## The game's script bugs

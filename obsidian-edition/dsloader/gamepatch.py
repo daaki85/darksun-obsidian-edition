@@ -1159,6 +1159,14 @@ PATCHES = (
     Patch("pic_place", 0x260CC, bytes.fromhex("c45efc"), _site(PIC_PLACE_SITE, 3)),
     Patch("pic_count", 0x2612B, bytes.fromhex("8b36841fff06841f"), _site(PIC_COUNT_SITE, 8)),
     Patch("pic_fail", 0x25FD0, bytes.fromhex("b8ffff"), _site(PIC_FAIL_SITE, 3)),
+    # The map opened anew (1CD61h: a new game, or a save loaded at the title) gives the slots and their room back too,
+    # as an area load does (2368Eh). After RESTART the last game's pictures kept both, so the arena's found no room in
+    # the store: they couldn't be read back, and figures, walls and ground went from the map. The sequel's own code
+    # gives them back as the map closes. The call goes to 8 bytes of 2368Eh that did nothing (a test nobody reads):
+    # push cs / call 2368Eh / jmp 24643h, the routine called there before.
+    Patch("pic_restart", 0x1CD61, bytes.fromhex("9a1313"), bytes.fromhex("9ab503")),
+    Patch("pic_restart_skip", 0x236CD, bytes.fromhex("7e16"), bytes.fromhex("7e1e")),
+    Patch("pic_restart_flush", 0x236E5, bytes.fromhex("c45efc26837f1500"), bytes.fromhex("0ee8a5ffe9570f90")),
     # The map's picture drawer (0980:672Ah, 1532Ah) given a clip window with nothing in it, its right edge
     # left of its left one (the piece of view to draw again outside the view, as the view jumps with the
     # eye pointer up). A row wholly left or right of the window is skipped, but one wide enough to
