@@ -219,6 +219,9 @@ RAV_NAMED = {685: b"Agafari Sage", 688: b"Sandstrider", 680: b"Drakeclaw Glove",
              30010: b"Scarab/Protectn", 31200: b"Ring/Strength", 805: b"Cloud Helm", 31205: b"Steadfast Ring",
              31206: b"Ring of Insight", 31207: b"Wind Ring", 31208: b"El's Ring", 836: b"Belt of Might",
              844: b"Helm of Might", 837: b"Helm/Contempltn"}
+# The game's own name entry for an object that has another armour's: the scale legs (823, type 66) said "Ring Armor"
+# (70, the ring legs' of 822), where the scale chest and arms say "Scale Armor"
+GAME_NAMED = {823: 71}
 
 
 def rav_name(text: bytes) -> int:
@@ -1190,6 +1193,19 @@ PATCHES: Tuple[Patch, ...] = (
     # SL's dual_gear, by GEAR_DONE (site 85, whose place no other number is left for): DUAL's routine keeps the
     # number of the character on show, [112Eh], in SI over its call that gives the new gear, not in its frame, and
     # the POP after the site takes it back from where GEAR_DONE puts SI
+    # SL's dual_spells, by CR_PICKS (site 87, whose place no other number is left for): DUAL to preserver knew the
+    # game's four first spells (94AB3h). They are set as before, then CR_PICKS takes them back and has as many
+    # picked on CHOOSE A SPELL, a Scholar one more, as for a new preserver: a frame like the creation routine's, the
+    # member its argument ([BP+6]) and [BP-5] "spells given", with [112Eh] -1 (a new member) while the site runs
+    Patch("dual_spells", 0x94ABD, bytes.fromhex(
+        "26808f9c03808bde6bdb0fb820038ec026808f9d03018bde6bdb0f8ec026808f9d03028bde6bdb0f8ec026808f9d0308"),
+        bytes.fromhex("26818f9c03800b"          # or word [es:bx+39Ch],0B80h (the four's bits)
+                      "566a0090"                # push si / push 0 / nop (the member, the frame's way back)
+                      "b82003"                  # (the game's "mov ax,320h", kept: the overlay manager fills it in)
+                      "6a00558bec"              # push 0 / push bp / mov bp,sp
+                      "ff362e116affc7062e11ffff"  # push [112Eh] / push -1 / mov word [112Eh],-1
+                      "6aff")                   # push -1
+        + _site(87, 4) + bytes.fromhex("83c4048f062e115d83c406")),  # add sp,4 / pop [112Eh] / pop bp / add sp,6
     Patch("dual_gear_member", 0x94AED, bytes.fromhex("a12e118946fc89362e1156"), bytes.fromhex("5687362e11") + b"\x90" * 6),
     Patch("dual_gear", 0x94AFD, bytes.fromhex("598b46fca32e11"), _site(85, 3) + bytes.fromhex("8f062e11")),
     Patch("dual_saves_sleep", 0x954DD, bytes.fromhex("6a01"), bytes.fromhex("6a00")),  # (SL's)
@@ -1478,6 +1494,7 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("dam_line", 0x7B19E, bytes.fromhex("268a4724"), _site(70, 4)),
     Patch("missile_line", 0x7B124, bytes.fromhex("268a4707"), _site(71, 4)),
     Patch("view_dam", 0x6CAC9, bytes.fromhex("8956f2"), _site(72, 3)),
+    *gamepatch.view_dam_sign(0x6CB73, 0x1109, b"\xc2\x3d"),
     # ... and in the same line routine, the line about to be drawn ("push word [bp+14h]", 7B1B2h): Shillelagh's
     # 1D6+1, and an item box's with its dice against a large foe after it, made to fit before the box's INFO
     # button ("1D8+4/1D12+4", else the game's line), as Shattered Lands' box (gamepatch's size_pre): DSCLOG2's SIZE_PRE

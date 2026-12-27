@@ -225,27 +225,32 @@ ITEM_NAME = 0x14
 
 
 def named(item: bytes) -> bytes:
-    """Item record ITEM with its object's name of RAV_NAMED (ravager.rav_name's number), else as it is."""
-    from .ravager import RAV_NAMED, rav_name
+    """Item record ITEM with its object's name of RAV_NAMED (ravager.rav_name's number) or GAME_NAMED, else as it is."""
+    from .ravager import GAME_NAMED, RAV_NAMED, rav_name
     if len(item) < ITEM_NAME + 2:
         return item
-    text = RAV_NAMED.get(-struct.unpack_from("<h", item, 0)[0])
-    if text is None:
+    obj = -struct.unpack_from("<h", item, 0)[0]
+    entry = rav_name(RAV_NAMED[obj]) if obj in RAV_NAMED else GAME_NAMED.get(obj)
+    if entry is None:
         return item
     out = bytearray(item)
-    struct.pack_into("<H", out, ITEM_NAME, rav_name(text))
+    struct.pack_into("<H", out, ITEM_NAME, entry)
     return bytes(out)
 
 
 def item_names(chunks: gff.Chunks) -> gff.Chunks:
-    """OBJEX.GFF's (CHUNKS) objects of RAV_NAMED with their names (named); none where they have them."""
+    """OBJEX.GFF's (CHUNKS) objects of RAV_NAMED and GAME_NAMED with their names (named), and those that carry one of
+    GAME_NAMED (the people in scale legs); none where they have them."""
     from . import dataitems
-    from .ravager import RAV_NAMED
+    from .ravager import GAME_NAMED, RAV_NAMED
     out: gff.Chunks = {}
-    for obj in RAV_NAMED:
+    marks = [struct.pack("<h", -obj) for obj in GAME_NAMED]
+    for (kind, obj), data in chunks.items():
+        if kind != "RDFF" or not (obj in RAV_NAMED or any(mark in data for mark in marks)):
+            continue
         try:
-            recs, end = dataitems.records(chunks[("RDFF", obj)])
-        except (KeyError, ValueError, struct.error):
+            recs, end = dataitems.records(data)
+        except (ValueError, struct.error):
             continue
         fixed = [r._replace(data=named(r.data)) if r.kind == dataitems.ITEM else r for r in recs]
         if fixed != list(recs):

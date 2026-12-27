@@ -201,6 +201,9 @@ class SaveBaseTests(unittest.TestCase):
             with self.subTest(psi=psi, thief=thief):
                 got = [self.save(TABLES, 3, max(psi, thief), s, classes=((12, psi), (17, thief))) for s in range(5)]
                 self.assertEqual(got, list(tables.class_saves([(12, psi), (17, thief)])))
+        # (a psionicist of 7th level made a thief by DUAL: the group's level the thief's, the psionicist asleep)
+        self.assertEqual([self.save(TABLES, 3, 1, s, classes=((17, 1), (12, 7))) for s in range(5)],
+                         list(tables.rav_saves(3, 1)))
         # (a half-giant fighter/psionicist: the rogues' its psionicist level, the warriors' as before)
         self.assertEqual([self.save(TABLES, 3, 7, s, classes=((9, 8), (12, 7))) for s in range(5)],
                          list(tables.rav_saves(3, 7, psionicist=True)))

@@ -10,7 +10,7 @@ are put as the game's routine would put them now, and the dice log says whose ch
 
 The routine, as both games have it: each save starts at 99; for each class group (0 priest, 1 warrior,
 2 wizard, 3 rogue: tables.CLASS_GROUPS) at the best level of the character's classes in it (a human's
-dual-class old class too: the routine asks for every class), the Handbook's save for that level (the
+class from before a DUAL not while it sleeps: gamepatch's dual_saves_sleep), the Handbook's save for that level (the
 rogues: the better of a thief's at its thief level and a psionicist's, Dark Sun's table, at its
 psionicist level: SAVE_BASE), 2 at least (SAVE_BASE's SAVE_LEAST); the sheet keeps the lowest, compared as the game does (the sheet's byte unsigned against the new number signed,
 the new number put as a byte).
@@ -24,9 +24,10 @@ old lower numbers until this mends them at the next load."""
 
 from typing import List, Optional, Sequence, Tuple
 
-from . import game, tables
+from . import game, kitpages, tables
 
 SAVE_NAMES = ("PPD", "RSW", "PP", "BW", "SP")
+HUMAN = game.HUMAN  # (alone can DUAL)
 START = 99  # (the routine's first value of each save: 63h)
 LEAST = 2  # (SAVE_BASE's SAVE_LEAST: no save under it)
 
@@ -39,6 +40,14 @@ def group_levels(classes: Sequence[int], levels: Sequence[int]) -> List[int]:
         if group is not None and level > out[group]:
             out[group] = level
     return out
+
+
+def awake_levels(sheet: bytes) -> bytes:
+    """The sheet's three levels, 0 for a human's earlier class that sleeps (kitpages.kit_awake's rule)."""
+    levels = sheet[game.SHEET_LEVELS:game.SHEET_LEVELS + 3]
+    if sheet[game.SHEET_RACE] != HUMAN:
+        return bytes(levels)
+    return bytes(level if kitpages.kit_awake(sheet, place) else 0 for place, level in enumerate(levels))
 
 
 def rogue_saves(classes: Sequence[int], levels: Sequence[int], group_level: int) -> Tuple[int, ...]:
@@ -57,7 +66,7 @@ def routine_saves(sheet: bytes, con: int) -> Optional[bytes]:
     """The five saves the game's routine puts in SHEET (with SAVE_BASE's Handbook tables), CON the
     creature's (no longer counted: the racial bonus is at the roll); None for one with no class."""
     classes = sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3]
-    levels = sheet[game.SHEET_LEVELS:game.SHEET_LEVELS + 3]
+    levels = awake_levels(sheet)
     groups = group_levels(classes, levels)
     if not any(level and level < 0x80 for level in groups):
         return None

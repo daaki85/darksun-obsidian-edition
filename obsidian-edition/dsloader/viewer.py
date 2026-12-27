@@ -10,6 +10,7 @@ view of a record that highlights bytes as they change; click a byte to see it
 decoded as each value type) and the Options tab (named saves under its Saves).
 """
 
+import contextlib
 import os
 import re
 import struct
@@ -22,7 +23,7 @@ from collections import deque
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
-from typing import Callable, Dict, List, Optional, Set, Tuple
+from typing import Callable, Dict, Iterator, List, Optional, Set, Tuple
 
 from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, following, gamereports, journal, ledger, freeze, game, gff, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
 from .dicelog import DiceLog
@@ -3018,6 +3019,31 @@ class Viewer:
 TAKE_PARTY = "Take the party to Wake of the Ravager"
 
 
+def _saves_start(sl_dir: str) -> str:
+    """The folder the transfer's question about the save opens in: Named saves, or the game's own saves where one is newer
+    (a quick save or an autosave, which have no named copy)."""
+    def newest(folder: str) -> float:
+        times = [0.0]
+        with contextlib.suppress(OSError), os.scandir(folder) as entries:
+            times += [e.stat().st_mtime for e in entries if e.name.upper().endswith(".SAV")]
+        return max(times)
+    saves = namedsaves.saves_dir(sl_dir)
+    return max((namedsaves.NAMED, saves), key=newest) if os.path.isdir(namedsaves.NAMED) else saves
+
+
+@contextlib.contextmanager
+def _at_work(parent, title: str, text: str) -> Iterator[None]:
+    """A small window with TEXT while the Loader works, so that it doesn't look closed."""
+    window = tk.Toplevel(parent)
+    window.title(title)
+    ttk.Label(window, text=text, padding=24).pack()
+    window.update()
+    try:
+        yield
+    finally:
+        window.destroy()
+
+
 def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional[tk.Toplevel]":
     """A Shattered Lands save's party into Wake of the Ravager's roster (ravtransfer.transfer), after
     asking which save and whether to, and the report in a window of its own (returned; None if nothing
@@ -3030,14 +3056,14 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
         messagebox.showinfo(title, "The Loader hasn't found Wake of the Ravager (GOG's release): choose its "
                             "folder in the Loader's Options tab first.", parent=parent)
         return None
-    start = namedsaves.NAMED if os.path.isdir(namedsaves.NAMED) else namedsaves.saves_dir(sl_dir)
     save = filedialog.askopenfilename(parent=parent, title="Whose party? (a Shattered Lands save)",
-                                      initialdir=start, filetypes=[("Saves", "*.SAV *.sav"), ("All files", "*")])
+                                      initialdir=_saves_start(sl_dir), filetypes=[("Saves", "*.SAV *.sav"), ("All files", "*")])
     if not save:
         return None
     try:
-        same = ravtransfer.same_named_in(save, wotr_dir)
-        lost = ravtransfer.without_items(wotr_dir, sl_dir, launch.DOS_DIR)
+        with _at_work(parent, title, "Reading the save and Wake of the Ravager's characters..."):
+            same = ravtransfer.same_named_in(save, wotr_dir)
+            lost = ravtransfer.without_items(wotr_dir, sl_dir, launch.DOS_DIR)
     except (OSError, ravtransfer.GffError, struct.error) as e:
         messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
                              parent=parent)
@@ -3053,19 +3079,20 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
            "itself isn't changed. The roster is kept first as CHARSAVE.GFF.BAK (then .BAK-2 and on). It can take half a minute.")
     replace = False
     if same:
-        listed = "\n".join(f"  {name}, place {place} of the roster" for name, place in same)
+        listed = "\n".join(f"  {name}" for name, _ in same)
         answer = messagebox.askyesnocancel(title, ask + "\n\nThe roster already has characters of these "
-                                           f"names:\n{listed}\n\nYes: replace them (they are this party, from "
-                                           "an earlier transfer). No: keep them, and put the whole party in "
-                                           "free places.", parent=parent)
+                                           f"names:\n{listed}\n\nAre they this party, from an earlier transfer?\n\n"
+                                           "Yes: this transfer replaces them.\nNo: they stay, and the whole party "
+                                           "is added beside them.", default="no", parent=parent)
         if answer is None:
             return None
         replace = answer
     elif not messagebox.askyesno(title, ask + " The party takes free places in it.", parent=parent):
         return None
     try:
-        text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR, replace=replace, agreed=same,
-                                    without=bool(lost))
+        with _at_work(parent, title, "Taking the party across. It can take half a minute..."):
+            text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR, replace=replace, agreed=same,
+                                        without=bool(lost))
     except (OSError, ravtransfer.GffError, StopIteration, KeyError, struct.error) as e:
         messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
                              parent=parent)

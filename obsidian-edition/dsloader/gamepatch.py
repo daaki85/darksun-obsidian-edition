@@ -554,6 +554,22 @@ def menu_map(at: int, close: bytes, target: int, answer: int) -> Tuple["Patch", 
     )
 
 
+def view_dam_sign(at: int, plus: int, call: bytes) -> Tuple["Patch", ...]:
+    """View Character's "DAM: 1.5x1D8+4" put a "+" before any damage bonus, so a penalty read "1D8+-1" (2026-12-27). AT
+    its routine's "push 14h" where it adds a "+" (DS:PLUS, by the far routine at offset CALL) to the dice's sides in its
+    buffer ([BP-5Eh], 50h bytes) before it adds that to the line. Now the "+" is put at [BP-50h] and the bonus written
+    after it ([BP-4Fh]), and the line is given that from the "+" on, or from the bonus's own "-". The far call jumped
+    over keeps its segment word: the overlay manager fills it in."""
+    return (
+        Patch("view_dam_plus", at, bytes.fromhex("6a141e68") + struct.pack("<H", plus) + bytes.fromhex("168d46a2509a") + call,
+              bytes.fromhex("c646b02beb0d"  # mov byte [bp-50h],'+' / jmp (the line given the sides)
+                            # (called, AX the bonus's text) cmp byte [bp-4Fh],'-' / je / dec ax / ret
+                            "807eb12d740148c3")),
+        Patch("view_dam_bonus", at + 0x2A, bytes.fromhex("8d46a2"), bytes.fromhex("8d46b1")),
+        Patch("view_dam_text", at + 0x4D, bytes.fromhex("8d46a2"), b"\xe8" + struct.pack("<h", 0x06 - 0x50)),
+    )
+
+
 def new_as_okay(offset: int, jump: int, test: bytes = OKAY_TEST) -> "Patch":
     """A test for Okay (TEST then the jump JUMP at OFFSET) that takes New as Okay too: its jump made jbe or ja."""
     return Patch(f"new_okay_{offset:x}", offset, test + bytes((jump,)), test + bytes((OKAY_JUMPS[jump],)))
@@ -1898,6 +1914,7 @@ PATCHES = (
     Patch("missile_line", 0x729FF, bytes.fromhex("268a470b"), _interrupt(VEC_MISSILE_LINE, 4)),
     # ... and on View Character's: "mov [bp-0Eh],dx", the damage bonus it stores
     Patch("view_dam", 0x64EB6, bytes.fromhex("8956f2"), _interrupt(VEC_VIEW_DAM, 3)),
+    *view_dam_sign(0x64F60, 0x0E75, b"\x4b\x32"),
     # ... and the inventory's line written with its count for one attack every other round (a
     # slowed character's 1 half: "0.5x1D8"), not as if one a round: its formatter's "cmp dx,2 /
     # jng" (no count for 2 halves or fewer) made "je" (no count for 2 alone; View Character's has one
