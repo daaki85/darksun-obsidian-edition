@@ -1,6 +1,6 @@
 # Wake of the Ravager
 
-Wake of the Ravager (Wake) is the second game, and a harder one from its first fight on. Play it with [its own four](#the-sequels-own-party), with a party you make, or with [your party from Shattered Lands](#taking-the-party-to-wake-of-the-ravager). [Your first evening](FIRST-EVENING.md#if-you-start-with-wake-of-the-ravager) shows how to win that first fight.
+Wake of the Ravager (Wake) is the second game, and a harder one from its first fight on. New characters start it at level 7, so finish Shattered Lands first if you can. Play it with [its own four](#the-sequels-own-party), with a party you make, or with [your party from Shattered Lands](#taking-the-party-to-wake-of-the-ravager). [Your first evening](FIRST-EVENING.md#if-you-start-with-wake-of-the-ravager) shows how to win that first fight.
 
 **Back up Wake's folder before the first start.** The mod changes Wake's save files, and after that the game can't read them without the Loader. You can [change them back](#your-sequel-saves-are-converted).
 
@@ -45,7 +45,7 @@ Wake's list has room for twelve characters of yours beside its own four. If too 
 
 **Don't delete `RAVITEMS.GFF`.** It holds the items that the Loader made for Wake, and it lies beside Wake's saves. Without it your party would lose them. If it's missing, the Loader names the characters and saves that need it. [Updating from 2.21.7 or older?](README.md#updating) Copy it from the old Loader's `dos` folder.
 
-**Did your party cross before 3.0.0?** Their letters can be read now. For their money, their story and items that a map maker changed, take them across again and start a new game.
+**Did your party cross before 3.0.0?** Their letters can be read now. For their money, their story and items that a map maker changed, take them across again and start a new game. If a dead member shows as **Animated** there, load the game once. That makes them Dead, and then Raise Dead works.
 
 ## The sequel's own party
 

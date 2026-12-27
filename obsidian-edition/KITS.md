@@ -137,6 +137,7 @@ You cast as a priest of your ranger level minus 5, and no higher than level 11.
 
 You choose from [your sphere's weapons](#sphere-weapon-limits). You don't have a ranger's skill with the bow unless you
 choose the bow. Your starting long sword is of a material that your sphere allows, which is obsidian for fire and earth.
+In Wake an earth Seeker gets an obsidian weapon whenever the chosen one comes in it.
 If your sphere forbids the bow, it goes into your pack.
 
 ## Thief kits

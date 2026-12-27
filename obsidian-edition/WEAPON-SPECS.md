@@ -305,7 +305,8 @@ the next level.
   The bow is a plain one with +1 arrows. A missile weapon that was in the slot goes to the backpack.
 - A thri-kreen who picks the gythka or the chatkcha keeps the one it has.
 - A character who can't use the usual weapon's material gets the same kind in another: a psionicist's short sword
-  is of bone, a fire cleric's weapons are of obsidian, and a water cleric's of bone or wood.
+  is of bone, a fire cleric's weapons are of obsidian, and a water cleric's of bone or wood. A Seeker of fire gets
+  obsidian, and so does one of earth if the weapon comes in it. A water Seeker's long sword is of wood.
 
 **Two of these need [New items](FEATURES.md#new-items) on**: any short sword, and a weapon in a material that Wake
 hasn't got, such as a water Crusader's bone axe. With **New items** off, that character keeps the weapon the game

@@ -18,6 +18,7 @@ This page tells how to cast spells, who can learn which, and what they do. It ho
 2. Choose **MAGE** for wizard spells, **CLERIC** for priest spells or **PSIONIC** for mental powers. Click **LEVEL** until you
    see the page you want. The game remembers your last page.
 3. Point at an icon to see its name, and right-click it for a description. In Wake of the Ravager, click the description to close it.
+   A spell whose icon is crossed out can't be cast now ([why](#how-spells-work)).
 4. Left-click the icon to cast. What comes next depends on the spell:
    - A spell on yourself takes effect at once.
    - If the window stays open, click the portrait of the person it is for. Cure Light Wounds works like this.

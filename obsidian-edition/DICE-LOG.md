@@ -143,13 +143,15 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `    X's Bone Long Sword BREAKS: 0 on 0-7 and 0 on 0-19 (1 in 160 after each hit)` | Both rolls came up zero. Replace the weapon. |
 | `  Rampager's acid on Gerakis's Leather Chest Armor: d20 = 12, needs 10 (AD&D's, 10 for leather; the game's: destroyed without a roll) -> safe` (or `-> CORRODED`) | A 10 or more saves the armour. Without the mod's rule the game would destroy it with no roll. |
 | `  Detonate's blast on Cilla's Bone Helm: d20 = 7, breaks it under 15 (15) -> DESTROYED` | A roll under 15 destroys the item. |
-| `Haystack searched: 0-10 = 7, an old, soiled loincloth (the party's 2nd find of 6 in hay)` | What the search found, and how many finds the party has had in hay. |
+| `Dag searches the haystack: 0-10 = 10, a small gem (the party's 2nd find of 6 in hay)` | What Dag found, and how many finds the party has had in hay. It lies on the ground until somebody takes it. |
+| `Dag bashes the safe: d100 = 15, needs 15 or less -> opens` | Strength helps to break open the safe in Gedron. In Wake the safe always holds, so nothing is rolled. |
 
 ## Inventory and shops
 
 | Line | Meaning |
 |---|---|
 | `Ester takes Bone Axe, Guava (4)` | What Ester took from the body. The number is how many. |
+| `Dag receives Gem` | Dag got it in a talk or from a search, also when somebody else did the talking. |
 | `Plain weapons left: Wooden Club` | **Shift+T** left the ordinary weapons behind. |
 | `No room in the backpacks for: Leather Chest Armour` | These didn't fit. Make room and try again. |
 | `Into the purse: 2,350 ceramic pieces` | Coins go straight to the party's money. |
@@ -170,6 +172,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `XP: Dag +137 (+12 for Fighter, STR 17) (for Mountain Stalker 500)` | The bonus for a high score, which goes to one of Dag's classes. |
 | `Lex's XP held at the cap: 374,999, 749,999 shared by 2 classes (15 not counted)` | Lex has reached the most XP that count. The last number is what was lost. |
 | `Cilla is now a 3rd level Ranger` | The named class advanced. |
+| `Dag changes class from Gladiator to Preserver (1st level)` | Dag learns the new class from its 1st level on. |
 | `    max HP unchanged: the game divides the hit point total by the classes, ...` | Hit points are shared between the classes, so a low roll can leave no gain. |
 | `Cilla's 3rd Ranger level: hit points d10 = 2, raised to 3 for CON 21` | Read the die first, then any second roll and Constitution adjustment. |
 | `Kel's saving throws worked out again: PPD 11 to 10, BW 13 to 12` | Lower targets make future saves easier. PPD covers paralysis, poison and death. BW means breath weapon. |
