@@ -36,6 +36,7 @@ RAISE_DEAD = "Raise Dead"
 CURES = ("Heal", "Free Action")  # (what frees the raised one before a rest, as in the sequel)
 # Can't Attack, No spell use, Stuck and Mind Bar: the sequel's four for its raised ones (41h-44h), in SL's numbers
 WEAK = (33, 50, 51, 32)
+ROLL_PASSES = 20  # passes the sequel's d100 and the raising it belongs to wait for each other
 GONE = 8  # (a creature's status in both games: no raising brings it back)
 INK = (255, 90, 70)  # (the words over a fallen member)
 
@@ -300,23 +301,37 @@ class Raising:
         self.rng = rng or random.Random()
         self._last: Dict[int, Member] = {}
         self.rolled: Optional[int] = None  # the sequel's own d100, just rolled
+        self._kept = 0  # passes it has been kept for the raising it belongs to
+        self._waited: Dict[int, int] = {}  # member raised, or gone -> passes waited for the d100
 
     def clear(self) -> None:
-        self._last, self.rolled = {}, None
+        self._last, self.rolled, self._kept = {}, None, 0
+        self._waited.clear()
 
     def tick(self, gd, party: Dict[int, Member], spell: Optional[int]) -> List[str]:
         """Whoever is up since the last pass with a point of CON less was raised. SPELL: Raise Dead's number."""
         out: List[str] = []
+        waiting: Dict[int, Member] = {}
         for member, now in party.items():
             was = self._last.get(member)
             if was is None or was.name != now.name or was.race != now.race or was.status != kalzith.DEAD_STATUS[1]:
                 continue
-            if gd.sequel and now.status == GONE and self.rolled is not None:  # (the sequel's own failure)
-                out.append(f"{self._roll_line(was, self.rolled)} -> fails: {was.name} is gone for good")
-            elif now.status in game.STATUS_ABLE and now.con == was.con - 1:
+            failed = gd.sequel and now.status == GONE  # (the sequel's own failure)
+            if not failed and not (now.status in game.STATUS_ABLE and now.con == was.con - 1):
+                continue
+            if gd.sequel and self.rolled is None and self._waited.get(member, 0) < ROLL_PASSES:
+                waiting[member] = was  # (seen before the d100 came through: a scripted raising has none)
+                continue
+            if not failed:
                 out += self._raised(gd, member, was, spell)
-        self._last = members(gd) if out else party
-        self.rolled = None
+            elif self.rolled is not None:
+                out.append(f"{self._roll_line(was, self.rolled)} -> fails: {was.name} is gone for good")
+            self.rolled = None
+        self._waited = {member: self._waited.get(member, 0) + 1 for member in waiting}
+        self._last = {**(members(gd) if out else party), **waiting}
+        self._kept = self._kept + 1 if self.rolled is not None else 0
+        if self._kept > ROLL_PASSES:
+            self.rolled, self._kept = None, 0
         return out
 
     @staticmethod
@@ -387,9 +402,8 @@ class Rules:
         return out
 
     def new_round(self, gd, rounds: int, start: bool) -> List[str]:
-        """A round's start, the last of ROUNDS gone by; START: a new fight's first."""
-        if start:
-            self.bleeding.clear()
+        """A round's start, the last of ROUNDS gone by; START: a new fight's first, which costs nobody anything (one
+        who fell to a blow before it, in an ambush, is bleeding already)."""
         return self.bleeding.round(gd, rounds) if self.on and not start else []
 
     def cast(self, gd, name: str, caster: Optional[int], target: Optional[int]) -> List[str]:

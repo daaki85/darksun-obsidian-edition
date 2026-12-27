@@ -292,6 +292,27 @@ class RaisingTests(Case):
             self.assertEqual(self.tick(), ["Dag's resurrection survival: d100 = 100, needs 96 or less (CON 16) "
                                            "-> fails: Dag is gone for good"])
 
+    def test_the_sequels_roll_read_a_pass_late(self):
+        with mock.patch.object(type(self.gd), "sequel", True):
+            self.put(0, status=deathrules.GONE)
+            self.assertEqual((self.tick(), self.tick()), ([], []))
+            self.rules.raising.rolled = 100
+            self.assertIn("fails: Dag is gone for good", self.tick()[0])
+            self.assertEqual(self.tick(), [])
+
+    def test_the_sequels_roll_read_a_pass_early(self):
+        with mock.patch.object(type(self.gd), "sequel", True):
+            self.rules.raising.rolled = 97
+            self.assertEqual((self.tick(), self.tick()), ([], []))
+            self.assertIn("fails: Dag is gone for good", self.raise_up()[0])
+
+    def test_a_raising_with_no_roll_in_the_sequel(self):
+        """A script's: told once no roll has come."""
+        with mock.patch.object(type(self.gd), "sequel", True):
+            said = [self.raise_up()] + [self.tick() for _ in range(deathrules.ROLL_PASSES + 2)]
+            self.assertEqual([len(s) for s in said if s], [1])
+            self.assertEqual(self.most(0), 36)
+
     def test_the_sequels_font_heals_at_once(self):
         """Raise Dead, then Heal, before a look: no more hit points than the new most."""
         with mock.patch.object(type(self.gd), "sequel", True):
