@@ -1986,6 +1986,13 @@ tools, and where each is described:
   puts the party in region 0Bh before the council hall; flags 135=1
   and 650=1 make Chahl's talk his "Welcome back" (script 184; 630=0 lets it come again). Walking up to him
   starts it. The hut's large chests are at squares (107, 59) and (114, 59); rewards lie on the floor in front.
+- **Draj's assault on Teaquetzl** ([log](logs/2026-12-26-teaquetzl-assault.md)): `startat.py 0x0B 53 96`, pay for water, one step in,
+  hit the guard, "Now die!", then step back over row 94 (the gate). Number 107 is its stage, 105, 106 and 108 count its dead.
+- **Before saying a script can't be reached**, look through the map's master script (MAS) for boxes that run it: one runs at every
+  crossing, not only on arrival (the same log).
+- **Foes killed in memory (`killfoes.py`) still stand for the scripts** that ask whether any are left, and `fightout.sh` without
+  `KEEP_HP=1` gives them a hit point again. A story's waves need real kills; `gameflags.py nN=V` moves their counts on.
+- **`qsave.py 1 NAME` wrote `SAVQ01.SAV`, not `SAVE01.SAV`** on Recompiled (2026-12-26): F1's window makes the save `loadsave.sh` takes.
 - **A leak check: `memtour.py`** (logs/2026-12-22-memory-pass.md) takes the party round a list of areas several times
   with `startat.py` and prints the game's spare memory by area and round, in either game and program. Its header names
   the sequel's areas to leave out. **If a jump says NOT MOVED in the sequel**, walk the leader a few squares and jump again.
