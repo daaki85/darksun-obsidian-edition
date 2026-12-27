@@ -916,8 +916,8 @@ they keep watch. They take up only the weapons their element allows.
 would mend a dying field. They fight only with blunt weapons, and never learn any spells that can
 harm.
 
-*Shapeshifter.* Druids more at home in a beast's skin than in their own, changing shape years before
-the others learn to. They change so often that sometimes the beast won't let go.
+*Shapeshifter.* Druids more at home in a beast's skin than in their own. They change so often that
+sometimes the beast won't let go.
 
 Each kit's gains, costs and starting gear:
 [Druid kits](KITS.md#druid-kits) on the Kits page.

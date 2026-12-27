@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Shapeshifter's box is shorter** (both games, branch `claude/shapeshifter-info-box`, Daaki's ask)
+
+- **Changed**: the wide creation screen's panel for the druid's Shapeshifter kit, from KITS.md's row and CHARACTERS.md's
+  paragraph: the same rules in fewer words. The save's kind (against spells) is told on the Kits page.
+
 **One way of following the game** (both games, branch `claude/one-game-session`)
 - **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
   saves copied to **Named saves** too, a save made just before the game closed included, and a save that can't be
