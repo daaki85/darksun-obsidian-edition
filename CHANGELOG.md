@@ -90,6 +90,13 @@ Releases, newest first (2.20.0 and older in the archive):
   Kalaobuta, Animal Affinity with Ptar, Flesh Armor with Senturnis, Energy Containment on a body in the crypt, and Intellect
   Fortress, Psionic Blast and Synaptic Static with three mind flayers of the Underdark.
 
+**Allies keep up with the party** (both games, branch `claude/followers-keep-up`)
+
+- **Fixed: the game**: those who follow the party walk without the wait the game put between their steps.
+- **Fixed: the game**: a creature that can't reach the party no longer searches the whole map for a way at every turn, which
+  slowed everyone else.
+- **Fixed: the game**: a freed dark spider left more than 30 squares behind waits. It was taken off the map for good.
+
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
 Obsidian Edition 3.0.0 ([release notes](release-notes/v3.0.0.md)). It was to be 2.22.0 until 26 December 2026: branches, issues, logs
