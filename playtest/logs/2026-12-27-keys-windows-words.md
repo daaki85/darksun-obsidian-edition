@@ -20,7 +20,7 @@ Under test: branch `claude/keys-windows-words` (with the death rules, the log's 
 | Tab behind the game menu | nothing happens | the same |
 | EDIT after another character was made | a 95 shows 95/95, not the other's 99 | a 100 shows 100/100, not 98 |
 | The eye pointer up and still | "Paused (right-click)" over the leader | the same |
-| People who forgot | A'Poss: by the script's test only, see Left | the Pickmen's man and Kimindi greet the party again as known |
+| People who forgot | A'Poss: one way to ask how to free him, the other later | the Pickmen's man and Kimindi greet the party again as known |
 | The Journal | speakers as the window shows them | the Lord Warrior and the torn tapestry listed |
 | Creation | | a ranger's sphere picked after the weapon: the weapon's mark stays (Recompiled's `tests/wide_creation.c`) |
 
@@ -31,7 +31,6 @@ frames a second, the lantern on the leader and on another member: about 320 fram
 
 ## Left
 
-- A'Poss's talk was not played on screen: its new order is held by the script's test alone.
 - "Did he send you after me?" (A'Poss) has no answer for a party that says nothing of it, as in the original.
 - The bar under the inventory still says BACKPACK after a thing is put down, as in the original.
 
@@ -39,5 +38,8 @@ frames a second, the lantern on the leader and on another member: about 320 fram
 
 - Recompiled's Journal stops the game while its window is up: the game's window then grabs black, and keys wait. Grab the root window,
   and close it with DONE before the next step.
-- A jump by `startat.py --run` on a build whose entry lists aren't converged can end the game with "Stack overflow!": the first "no
-  function" line before it names the entry that is missing. Converge first.
+- A number key in any talk ended Recompiled's build of this branch, both games ("Stack overflow!"). Its finder missed the talk window's
+  new list of keys, since what a miss does stands between the search and its jump. Mended in Recompiled (`tools/find_funcs.py`, with a
+  test). It had shown in no run: the automatic runs and the wide plays had clicked every reply. **After a change to a window's keys,
+  press them on Recompiled too.**
+- `import -window ""` waits for a click and holds the whole display: every other X tool then hangs. Look for the window's number first.

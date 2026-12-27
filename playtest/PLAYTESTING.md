@@ -884,8 +884,8 @@ who stands there, the ground and the doors.
   window; a step that waits for a window must look before it sends one.
 - **Recompiled's Journal stops the game while it is up** (logs/2026-12-27-keys-windows-words.md): the game's window grabs black and keys
   wait. Grab the root window and close it with DONE first. It needs the dice log under `python3.12` (Tk).
-- **"Stack overflow!" after a `startat.py --run`** on Recompiled: read the first "no function" line in `dsun.log`. An entry is missing
-  from the lists: converge the build before the play.
+- **"Stack overflow!" on Recompiled** (logs/2026-12-27-keys-windows-words.md): read the first "no function" line in `dsun.log`: an
+  entry or a list of cases its finder missed. Press every key a changed window takes on Recompiled too, not in DOSBox alone.
 - **Run any part of a script from anywhere**: `startat.py ... --run HEX`, HEX a call (14h: address, script): `140efb0026` is the sequel's gift of
   Dariya's fruit, `140ac50057` its safe in Mines 3 (logs/2026-12-27-log-lines-and-shop-key.md).
 - **Start the party anywhere: `startat.py`** (logs/2026-12-21-start-here.md): after any load, `python3
