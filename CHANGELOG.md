@@ -59,6 +59,7 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+<<<<<<< HEAD
 **For the release after 3.0.1** (the leftover finds of the 12-27 playtests; both games but where one is named)
 
 - **Changed: the game.** The Blue Slaad has its disease and the Babau its corroding touch again. The deadly poison the
@@ -74,6 +75,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **Fixed: the game.** A bought statue piece, the promised wine and the trial sword go to any member with room, not to the
   ground (`gifts.MADE`).
+=======
+**The elven slavers' guard waits longer** (Shattered Lands, branch `claude/slavers-guard-lead`; Daaki's choice)
+
+- **Changed: the game.** The guard leading the captured party to the pen calls an escape at 25 squares, not 10, and at 18, not 8, on the
+  way to their leader. He walks at the computer's speed, and a party that stood still for under 4 seconds was attacked (`SLAVERS_LEAD`).
+>>>>>>> claude/slavers-guard-lead
 
 **A click ends a voice** (Wake of the Ravager on Dark Sun Recompiled, branch `claude/click-ends-a-voice`)
 
