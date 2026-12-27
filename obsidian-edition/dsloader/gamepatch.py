@@ -591,8 +591,8 @@ BAR_LENGTH_SIGNED = bytes.fromhex("8b4e10"      # mov cx,[bp+10h]
 # past the target's opening, DI still -1; the way out takes SP from BP, over what the skipped call leaves on the stack
 COPY_OPENS = bytes.fromhex("83c406" "8bf0" "b8023050" "16" "8d86d6fe" "50")
 COPY_OPENS_SOURCE_FIRST = bytes.fromhex("8bf0" "40" "7414" "90" "680230" "16" "8d86d6fe" "50")
-COPY_OUT = bytes.fromhex("5f5e8be55dcb" "5f5e8be55dcb")  # (the second never reached)
-COPY_OUT_FROM_BP = bytes.fromhex("8da6d2fe" "5f5e8be55dcb" "9090")
+COPY_OUT = bytes.fromhex("5f5e8be55dcb" "5f5e8be5")  # (the second never reached; its last byte is the next segment's)
+COPY_OUT_FROM_BP = bytes.fromhex("8da6d2fe" "5f5e8be55dcb")
 
 EXTRA_HP_READS = (0x7878E, 0x787A4, 0x787BF, 0x787CF)  # (extra_hp_record's: Extra Hit Points' renewal)
 
