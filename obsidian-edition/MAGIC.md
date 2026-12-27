@@ -152,7 +152,8 @@ fewer. The game's USE screen shows what is left of each level.
 
 A preserver chooses a spell at each level up, and can learn more from scrolls
 (right-click the scroll in the inventory, then click its icon; the result
-shows on the line under the paper doll), of a level it can cast. INT sets two
+shows on the line under the paper doll). A spell of a higher level than it can
+cast yet may be learnt too, and waits until that level is reached. INT sets two
 limits:
 
 | INT | Chance to learn from a scroll | Most spells of each level |
