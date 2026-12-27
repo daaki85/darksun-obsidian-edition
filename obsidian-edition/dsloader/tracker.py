@@ -390,7 +390,8 @@ class PartyTracker:
         bonuses = bonuses or {}
         gains = [f"{new.name} {new.xp - old.xp:+d}" + (f" ({bonuses[i]})" if i in bonuses else "")
                  for i, (old, new) in enumerate(zip(before, after))
-                 if old and new and old.name == new.name and new.xp != old.xp]
+                 if old and new and old.name == new.name and new.xp != old.xp
+                 and not (new.xp < old.xp and new.classes != old.classes)]  # (a change of class starts at no XP)
         if not gains:
             return []
         kills = [k for k in self.kills if self.xp_started_at - KILL_WINDOW <= k.at]

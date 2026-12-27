@@ -27,6 +27,9 @@ SKIP = "spell_texts"  # (ravager.resources_fixed's name for them, a SKIP's to le
 # the sequel's spell: Shattered Lands' SPIN number (its spell + 1)
 SHARED: Dict[int, int] = {
     2: 3,      # Charm Person (the size rule)
+    8: 9,      # Magic Missile
+    17: 18,    # Invisibility
+    19: 20,    # Mirror Image
     23: 24,    # Strength (dice by class)
     28: 29,    # Flame Arrow (an arrow every 5 levels)
     30: 31,    # Hold Person, the wizard's (the size rule)
@@ -34,6 +37,7 @@ SHARED: Dict[int, int] = {
     46: 49,    # Minor Spell Turning (3 rounds a level)
     50: 52,    # Solid Fog (held fast)
     56: 57,    # Chaos (who may save)
+    120: 75,   # Invisibility to Undead
     131: 83,   # Charm Person or Mammal (the size rule)
     136: 87,   # Hold Person, the priest's (the size rule)
     157: 104,  # Remove Curse (ends Curse's and Bestow Curse's)
@@ -48,6 +52,8 @@ SHARED: Dict[int, int] = {
     215: 210,  # Water of Life (the caster keeps 5)
     247: 151,  # Body Weaponry (the arm a broadsword: DSCLOG2's KREEN_CLAWS and SIZE_DICE)
     241: 145,  # Animal Affinity (the claws cut: DSCLOG2's KREEN_CLAWS)
+    260: 164,  # Ego Whip
+    262: 166,  # Intellect Fortress
     267: 171,  # Synaptic Static (the contest, as the game has it)
     134: 86,  # Flame Blade (5 to 8, 7 to 10 on undead: DSCLOG2's SPELL_BLADES)
     141: 90,  # Spiritual Hammer (its plus by level: DSCLOG2's SPELL_BLADES)
@@ -111,6 +117,11 @@ FIXED: Dict[int, str] = {
     48: 'PSIONIC DAMPENER:  Allows the caster to disrupt the psionic activities of one individual. The target is unable to use psionics if they fail a saving throw.',
     130: 'CHANNEL STENCH:  A cone of noxious stench gags those in it who fail a saving throw: they cannot cast spells for 1 to 6 rounds.',
     151: 'HEAT EXHAUSTION:  The target is overcome by the heat, with no saving throw: -2 to its attacks and saving throws for 1 turn per caster level.',
+    82: "CONTROL UNDEAD:  Up to 3 undead that fail a saving throw change sides and fight for the caster for "
+        "3 to 12 rounds + 1 a level.",
+    83: "DELAYED BLAST FIREBALL:  Goes off at once, stronger than Fireball: 2 to 7 pts of fire damage per level of "
+        "caster, 70 at most. Half on a saving throw.",
+    186: "RETURN TO THE EARTH:  Turns one undead creature to dust after 3 rounds. A saving throw negates it.",
     84: "FINGER OF DEATH:  Snuffs out one creature's life force: it dies unless it saves against death, and even then takes half of 2d8 + 1 a caster level.",
     68: 'ANTI-MAGIC SHELL:  Places an invisible barrier that is totally impervious to all magic, magic spell effects, and magic items within the shell.',
     74: "IMPROVED HASTE:  Doubles the target's movement and number of attacks per round. This spell will also negate the slow spell.",

@@ -132,7 +132,9 @@ class Talk:
                 return
             elif code in (21, 25):
                 back, at, tests = stack.pop()
-                if back != script:  # back from another script the game clears the locals (0D0BEh)
+                # Back from another script the game clears the locals (0D0BEh). A 34 of 29 before the call and of 30
+                # after it, the sequel's alone, keep them.
+                if back != script:
                     for local in (1, 2, 5, 14):
                         self.bank[local].clear()
                 script = back
@@ -150,7 +152,11 @@ class Talk:
                 self.moves.append(tuple(map(self.value, a)))
             elif code in (65, 92):
                 self.action(op)
-            elif code not in (8, 10, 27, 28, 29, 34, 41, 42, 64, 79, 80, 81, 84, 93, 94, 99, 111):
+            elif code == 34 and a[0] == ("n", 29):
+                kept = {local: dict(self.bank[local]) for local in (1, 2, 5, 14)}
+            elif code == 34 and a[0] == ("n", 30):
+                self.bank.update(kept)
+            elif code not in (8, 10, 27, 28, 29, 34, 41, 42, 57, 64, 79, 80, 81, 84, 93, 94, 99, 111):
                 raise AssertionError((script, op))
         raise AssertionError(self.visits[-15:])
 
@@ -404,6 +410,47 @@ class Wake(unittest.TestCase):
         self.assertEqual(game.xp, [(1, 250)])
         game.run(104, 1, 1506)  # How did you die?
         self.assertEqual(game.xp, [(1, 250)] * 2)
+
+    def test_asquir_pays_each_question_once(self):
+        chunks, types = gpl.load_scripts((Path(os.environ["DSUN_WOTR"]) / "GPLDATA.GFF").read_bytes())
+        places = [op.at for op in gpl.decode(chunks["GPL ", 104], types) if op.code == 19 and op.args[0][1] == 7156]
+        self.assertEqual(len(places), 15)
+        game = Talk(self.code)
+        for visit in range(2):
+            for at in places:
+                self.check(game, at, calm=False)
+                self.assertEqual(len(game.xp), 15 if visit else places.index(at))
+                self.check(game, at, calm=True)
+                self.assertEqual(len(game.xp), 15 if visit else places.index(at) + 1)
+        self.assertEqual(set(game.xp), {(1, 250)})
+
+    def check(self, game, at, calm):
+        """Asquir's Charisma check as the question at AT asks it, up to its answer."""
+        game.fields[32805, 31] = 18 if calm else 0
+        code, after = self.code[104], at + 3
+        held = code[after]
+        code[after] = held[0]._replace(code=49, args=[]), after
+        try:
+            game.run(104, at)
+        finally:
+            code[after] = held
+        self.assertEqual(bool(game.bank[14].get(33)), calm)
+
+
+class RedEgg(unittest.TestCase):
+    """Traxiss's red egg gives one of Notaku's eggs, however far off its script thinks it lies."""
+
+    def test_taken(self):
+        if not os.environ.get("DSUN_WOTR"):
+            self.skipTest("requires DSUN_WOTR")
+        game = Talk(scripts(os.environ["DSUN_WOTR"], (241,), wake=True))
+        game.inventory[-1703] = 1
+        game.near = 999
+        game.run(241, 866)
+        given = [op.args for script, at in game.visits for op in [game.scripts[script][at][0]] if op.code == 57]
+        self.assertEqual(len(given), 1)
+        self.assertIn(("n", -3018), given[0])
+        self.assertEqual(game.inventory[-1703], 0)
 
 
 class Elses(unittest.TestCase):

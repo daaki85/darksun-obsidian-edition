@@ -355,6 +355,7 @@ spell: [How the game works](HOW-THE-GAME-WORKS.md#spells-and-effects).
 | Dispel Magic, Bless | end a curse | leave it |
 | Blood Flow | Paralyzed 1d4 rounds, no save | a save negates it |
 | Flaming Sphere | 2d4 fire, a save halves it | a save negates it |
+| Grease | whoever slipped was Stuck for no time at all, so it stopped nobody | whoever slips is Stuck for the round, and saves again each round in it |
 | Solid Fog | Stuck until removed | Stuck 1d3 rounds + 1 a caster level |
 | Minor Spell Turning | turns one spell, then never ends | turns 1st- to 3rd-level spells for 3 rounds a caster level |
 | Cause Fear | Afraid 1 round a caster level | Afraid 1d4 rounds |
@@ -365,7 +366,7 @@ spell: [How the game works](HOW-THE-GAME-WORKS.md#spells-and-effects).
 | Chaos | only warriors may save | warriors, and creatures of INT 21 or more or 4 or less |
 | Free Action | ends Paralyzed and Slowed only | also frees the Stuck: Web, Solid Fog, Quicksand, Entangle, Grease (a Poisoned creature stays Paralyzed, as in the game) |
 | Color Spray | every creature saves | only creatures of more levels than the caster save (the rest at −100: they can't, even on a natural 20, as against Chaos and Cloudkill) |
-| Hold Undead | any undead | only undead of no more levels (hit dice) than the caster's level; the rest are immune |
+| Hold Undead | two undead of any level | up to three undead, as its description says, of no more levels (hit dice) than the caster's level; the rest are immune |
 | Minute Meteors | one blast of 1d4 a caster level (at most 10d4) | five globes of 1d4, each aimed and landing on its own (with [Spells roll to hit](#how-spells-work), each rolls with +2) |
 | Flame Arrow | one blast of 5d6 for every five caster levels (10d6 at level 10) | a bolt of 1d6 + 4d6 fire (5d6) for every five caster levels, at least one, each aimed and landing on its own (AD&D's bolts; no attack roll, no save, as the manual) |
 | Fire Shield | the caster takes half damage from fire and cold spells, and a melee attacker takes damage back | and saves at +2 against them (its description includes this) |

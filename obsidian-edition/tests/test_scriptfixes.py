@@ -155,6 +155,11 @@ class RepairTests(unittest.TestCase):
         serf = next(r for r in sf.REPAIRS if r.script == 60)
         self.assertEqual((serf.was[-1], serf.now[-1], serf.now[:-1]), (14, 127, serf.was[:-1]))
 
+    def test_silent_thri_kreen_ally_goes_to_the_scripts_end(self):
+        """His thanks given, his idle handler skips the talk box's wait for a click (GPL 202 at 1BCh)."""
+        ally = next(r for r in sf.REPAIRS if (r.script, r.at) == (202, 0x8D))
+        self.assertEqual((ally.was.hex(), ally.now.hex()), ("3e0164", "3e01c6"))
+
     def test_ambush_orders_its_own_guards(self):
         # each guard made alone, then the orders to the one made (local big number 40); no kind of
         # guard ordered as a whole; Pehtucl's by his kind
@@ -492,7 +497,27 @@ class TextTests(unittest.TestCase):
             scripts, types = gpl.load_scripts(f.read())
         r, = [r for r in sf.text_repairs(sf.TEXT_FIXES, 123, scripts[("GPL ", 123)], types, strict=True) if r.at == 0x969]
         self.assertEqual(len(r.now), len(r.was))
+        replies = list(gpl.strings(gpl.op_at(r.now, 0, types)))
+        self.assertIn("  Where are the flushing tunnels?", replies)
+        self.assertIn("  What do you know about the high warrens?", replies)
+        # The question mark uses the byte saved by the spelling fix.
+        # Exercise padding with the original shorter correction alone as well.
+        shorter = [(123, 0x969, "warrrens", "warrens")]
+        r, = sf.text_repairs(shorter, 123, scripts["GPL ", 123], types, strict=True)
+        self.assertEqual(len(r.now), len(r.was))
         self.assertIn("high warrens? ", "".join(gpl.strings(gpl.op_at(r.now, 0, types))))
+
+    def test_semyon_stops_asking_after_admission(self):
+        with open(os.path.join(SL, "GPLDATA.GFF"), "rb") as f:
+            scripts, types = gpl.load_scripts(f.read())
+        code = sf.repaired(5, scripts["GPL ", 5])
+        jump = gpl.op_at(code, 0xBF0, types)
+        self.assertEqual(jump.code, 0x64)
+        set_question = gpl.op_at(code, jump.args[0][1], types)
+        self.assertEqual(set_question.args, [("expr", [("var", 141, 29), "==", ("n", 0)]), ("var", 14, 20)])
+        menu = gpl.op_at(code, 0xBFE, types).args[0]["replies"]
+        question, = [r for r in menu if r["goto"] == ("n", 0x1682)]
+        self.assertEqual(question["if"], ("var", 142, 20))
 
 
 @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs Shattered Lands")

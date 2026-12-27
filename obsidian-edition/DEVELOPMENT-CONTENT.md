@@ -253,6 +253,10 @@ after the `ns_list_` patches):
   the sheet's +3Ch. DSCLOG's `NS_SIDE` (over the end routine's "jmp 788BBh",
   78785h, where an effect has no case of its own) sends Berserk and Confused
   to the charm's case (787E9h).
+- **`charm_end_foe`** (787E9h, Shattered Lands): that sheet calls the guards of the pens' fountain, and
+  others whom a script sets on the party, bystanders (4). One whose charm or Domination ended took no
+  more part in the fight. A 4 now becomes 2 (a foe) while the fight word (377Eh:19h) is up. Wake of the
+  Ravager keeps the side in the effect's own record (+256h) and needs nothing. `test_charm_end_foe.py`.
 - **The computer's walls**: the AI's cast (6466:0000h) gives a spell's two
   points the chosen cell's middle (5A38Ch, four pushes), and a wall (a record
   whose target, +0Ch, is 2) is as long as its points are apart: one point.
@@ -323,8 +327,9 @@ after the `ns_list_` patches):
   `menu_page_up` and `menu_page_down`); a halfling's +1, given for a sling or a staff sling alone, by the
   item type of the weapon of the attack in the attack set-up's frame (`halfling_range`, `halfling_sling`,
   `halfling_sling_types`, both games; `game.halfling_shot` for the dice logs and the THAC0 shown); Extra
-  Hit Points' renewal left out (`extra_hp_ends`, both games: the record's +9 it counts by is the hit points given, and
-  each renewal goes in front of the owner's records, so the removal took off a neighbour);
+  Hit Points' renewal left out (`extra_hp_ends`, Shattered Lands: the record's +9 it counts by is the hit points given, and
+  each renewal goes in front of the owner's records, so the removal took off a neighbour; the sequel's case for it
+  now does Return to the Earth's end, `dust_case` and `dust_ends`);
   the thri-kreen bite's race read only for a person (`kreen_bite_race`, `kreen_bite_test`, Shattered Lands
   alone); and two the report had first left, both games: a spell's area, laid out piece by piece, left out
   each square where a creature stood, its test of the walk map's figure bit asking for 1 where the bit is
@@ -436,8 +441,19 @@ in the game ends a charm early except the end of a fight. Byte patches in the pr
   fight's end (57291h on) takes the charm off and gives the member its side back, as it always did. In the sequel both sides look, so there
   a member on another side than the party's looks for nobody, nor does a dead foe or ally, and a foe that sees a member of the party's
   side still keeps the fight going. The middle of each loop is written again, shorter, to make room; the rest is as it was.
+  Since 3.0.1 a member with status 3 or more (Out Cold, Dying, Dead) looks for nobody either: with three of the party down among the
+  guards, the fourth, far off, was given turn after turn (rounds 13 to 16 in the play).
+- **`end_move_waits`** (1C84Eh; 1FED9h). The window that opens by itself when the one whose turn it is can't walk any more now asks the
+  list of enemies at 1 square first, and stays shut if there is one and a strike is left (the turn flags' bit 1). The second call
+  into the list's overlay is kept where it was: DOS relocates its segment word.
 
-Verified in both games: [log](../playtest/logs/2026-12-26-charmed-last-foe.md). Tests: `test_fight_over_charmed.py`.
+What a fight's end takes off the party (59D20h, 789D4h; the sequel's Paralyzed at 5E5FAh): Paralyzed, Stuck and Charmed. Whoever is Out
+Cold gets up with 1 hit point and summoned creatures leave. Every other effect, Bless among them, keeps its time and runs down on the map.
+
+A web's squares, like a cloud's, block sight for spells, slings and bows (80h), so two sides on either side of one can't shoot.
+
+Verified in both games: [log](../playtest/logs/2026-12-26-charmed-last-foe.md); the fallen and the window in Shattered Lands
+([log](../playtest/logs/2026-12-27-sl-faults-third.md)). Tests: `test_fight_over_charmed.py`, `test_end_move_waits.py`.
 
 ## A fight with the last foe in a cloud
 

@@ -40,7 +40,7 @@ NAMES: Dict[str, str] = {
     "First Folk": "S", "Undermt Folk": "S", "Outcast": "M", "Drummer": "L", "Slave": "L",
     # (the six of one great tusked figure, the game's race 12 and kind 31: large, the user's call; the
     # game has no other non-person creature of these names, so no kind check: tests/test_sizenames.py)
-    "Blind One": "L", "Guard": "L", "Slave Leaders": "L", "Wagon Guard": "L", "Worker": "L",
+    "Blind One": "L", "Guard": "L", "Slave Leaders": "L", "Magera Guard": "L", "Worker": "L",
 }
 
 # the guesses (no book to go by for the game's own creatures, or the books disagree)
@@ -71,6 +71,8 @@ RAV_UNSURE = frozenset(("Air Drake", "Earth Drake", "Fire Drake", "Gr. Fire Elem
                         "Grt Fire Elem", "Grtr Water Elem", "Beasthead Giant", "Giant Snake", "Great Feyr"))
 RAV_SPELLS = {2: "Charm Person", 30: "Hold Person", 136: "Hold Person"}  # (the sequel's numbers: no Charm Person or Mammal)
 RAV_SHILLELAGH_TYPE, RAV_HAMMER_TYPE = 90, 95  # (the sequel's item types: Shillelagh, Spirit hammer)
+# what an older save still calls a creature the Loader has renamed since (icons.mended_names, ravobjects.great_feyr)
+EARLIER = {"Greater Feyr": "Great Feyr", "Wagon Guard": "Magera Guard"}
 TABLE = NAMES  # (the names' table in force: RAV_NAMES while the sequel's dice log is attached)
 
 
@@ -91,8 +93,7 @@ def borrowed(name: str, race: int) -> bool:
 def size(name: str, race: int) -> str:
     """A creature's size letter: for peoples (races 1-8) their race's; otherwise its name's in the
     game's table in force (TABLE), else "M" (#1095: a human Guard is M, a race-12 Guard L)."""
-    if TABLE is RAV_NAMES and name == "Greater Feyr":  # an older save
-        name = "Great Feyr"
+    name = EARLIER.get(name, name)
     if not 1 <= race <= 8 and name in TABLE:
         return TABLE[name]
     if borrowed(name, race):

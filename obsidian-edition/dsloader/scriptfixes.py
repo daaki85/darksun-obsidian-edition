@@ -134,6 +134,8 @@ def say(*texts) -> bytes:
     return b"".join(gpl.encode_op((PRINT, [("n", 98), ("str", t) if isinstance(t, str) else t])) for t in texts)
 
 
+# Printed: a wait for a click, then the box cleared
+WAITS = b"".join(gpl.encode_op((PRINT, [("n", 98), ("var", 0x86, n)])) for n in (2, 3))
 TRUE, FALSE = gpl.encode_op((TEST, [("n", 1)])), gpl.encode_op((TEST, [("n", 0)]))
 
 
@@ -637,6 +639,10 @@ def _spent_domes():
 
 
 REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
+    # GPL 5 sets global 29 on admission, before he agrees to fight (6).
+    # Don't offer the question that sends him looking for an Alliance contact.
+    Repair(5, 0xBF0, _flag(20), gpl.encode_op((0x16, [
+        ("expr", [("var", 141, 29), "==", ("n", 0)]), ("var", 14, 20)])), "Semyon: already a member"),
     Repair(41, 0x1D, bytes.fromhex("66090900c8"), bytes.fromhex("6600010029"),
            "Darkhold: the wyvern scene's creature keeps its look text"),
     Repair(195, 0x2B, bytes.fromhex("650909"), bytes.fromhex("65033b"),
@@ -649,6 +655,15 @@ REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) +
     # for the slave they gave the party, who stays drugged. After, the flag is set already
     Repair(80, 0x20B, bytes.fromhex("168f01cd0152"), gpl.encode_op((0x16, [("var", 0x8D, 338), ("var", 14, 9)])),
            "Messenger Route: Dagger still comes for the slave after a walk to the ssurran camp"),
+    # The grate's line waits for a click, as the game's others: the experience box came over it at once
+    Repair(137, 0x3E6, bytes.fromhex("4f00629205420c"), bytes.fromhex("4f00629205420c") + WAITS,
+           "the slave pens: 'You have escaped from the slavepens' stays to be read"),
+    # The two buttons' lines are the narrator's: they kept the face of whoever was last talked to
+    Repair(137, 0x1908, bytes.fromhex("18e28c8089268927e1d98f04" "3e1952"),
+           bytes.fromhex("2a" "18e28c8089268927e1d98f04" "3e1952"),
+           "the slave pens: the zombie's button has the narrator's box"),
+    Repair(137, 0x1AE8, bytes.fromhex("18e2cd0206d78f00e1" "3e1bad"), bytes.fromhex("2a" "18e2cd0206d78f00e1" "3e1bad"),
+           "the slave pens: the stalker pen's button has the narrator's box"),
     # He takes 0 less "the price" from the purse, but reads that from a number of another kind, always 0
     Repair(65, 0x805, bytes.fromhex("7f85018200"), bytes.fromhex("7f85018500"),
            "the Salt Oasis: Toonuu takes the price agreed on for his salt"),
@@ -656,6 +671,32 @@ REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) +
            "the Lava Rifts: the ranger keeps his own sight trigger, not the hermit's"),
     Repair(68, 0xAA, bytes.fromhex("13134e"), bytes.fromhex("1300d1"),
            "Gedron: Linara's talk goes on to her menu after the extract"),
+    # The Wand of Metal Detection never pointed anywhere: it measured from itself (object 39), which lies in a pack and
+    # has no place on the map (0, 0). The metal found is 40 and whoever uses the wand 38. Mended, its four tests of which
+    # way the metal lies are wrong too: the scripts reckon left to right, so "x > y + 2" is "(x > y) + 2", true of any x;
+    # south and north are the wrong way round; one of the two margins starts at 111 for 0. Turned round they need no
+    # brackets: "y + 2 < x"
+    Repair(85, 0x143, bytes.fromhex("18e28c808927892ce1da8f06"), bytes.fromhex("18e28c8089268928e1da8f06"),
+           "the Wand of Metal Detection measures from its user to the metal"),
+    Repair(85, 0x15F, bytes.fromhex("098927168921"), bytes.fromhex("098926168921"),
+           "the Wand of Metal Detection takes its user's place, not the wand's"),
+    Repair(85, 0x229, bytes.fromhex("16006f8205"), bytes.fromhex("1600008205"),
+           "the Wand of Metal Detection: metal far to the north or south has its west or east margin"),
+    Repair(85, 0x27A, bytes.fromhex("188202d98200d18205"), bytes.fromhex("188200d18205da8202"),
+           "the Wand of Metal Detection names west only for metal to the west"),
+    Repair(85, 0x291, bytes.fromhex("188202da8200d28205"), bytes.fromhex("188202d18205da8200"),
+           "the Wand of Metal Detection names east only for metal to the east"),
+    Repair(85, 0x2A8, bytes.fromhex("188203d98201d18204"), bytes.fromhex("188203d18204da8201"),
+           "the Wand of Metal Detection names south only for metal to the south"),
+    Repair(85, 0x2C0, bytes.fromhex("188203da8201d28204"), bytes.fromhex("188201d18204da8203"),
+           "the Wand of Metal Detection names north only for metal to the north"),
+    # Its searches are written "(how far) < 8 or (how far) < 8", which left to right is "(near, or how far) < 8": one of
+    # two metals close by was never found without the other. Each test in its own brackets
+    *(Repair(85, at, bytes.fromhex(f"18e28c80892691{a}e1da8f08d6e28c80892691{b}e1da8f083e{end:04x}"),
+             bytes.fromhex(f"18e2e28c80892691{a}e1da8f08e1d6e2e28c80892691{b}e1da8f08e13e{end:04x}"),
+             f"the Wand of Metal Detection finds either of two metals ({at:X}h)")
+      for at, a, b, end in ((0x44C, "7564", "7553", 0x46E), (0x478, "056b", "7553", 0x49A), (0x6C7, "0441", "7924", 0x6E9),
+                            (0x6F4, "03f6", "040c", 0x716), (0x721, "040d", "040e", 0x743), (0x74E, "049f", "08ec", 0x76B))),
     # Checks that read a field the record they read has none of, so always 0 (yuan-ti's, and the
     # Loader's own sweep of the scripts for more). A lengthened test takes its branch along to
     # where it runs, so the branch follows it there as in the game's.
@@ -803,6 +844,12 @@ REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) +
     # off and he answers with his plea for water, the game's own line (6D8h)
     Repair(5, 0x701, bytes.fromhex("13065e"), bytes.fromhex(PRISONER_NAME_NOW),
            "the arena's tied-up prisoner: telling him your name doesn't go round in circles"),
+    # The thri-kreen ally after the fungus grove (object -38): his idle handler, once he had given his thanks
+    # (flag 708), said nothing and still went on to the talk box's wait for a click (1BCh), so while he had no
+    # order it took every click of the party's. Now that way goes to the script's own end (1C6h). The same slip
+    # as Ptar's rock contest in Wake of the Ravager (ravscripts.py, ptar_waits)
+    Repair(202, 0x8D, bytes.fromhex("3e0164"), bytes.fromhex("3e01c6"),
+           "the thri-kreen ally: with nothing more to say he doesn't take the party's clicks"),
     *_zombie_door(),
     _seed_kept(),
 )
@@ -826,6 +873,10 @@ TEXT_FIXES = (
     (117, 0x37, "destory", "destroy"),
     (12, 0xAEF, "castl.", "castle."),
     (123, 0x969, "warrrens", "warrens"),
+    (123, 0x969, "Where are the flushing tunnels", "Where are the flushing tunnels?"),
+    (139, 0x105A, "was the Trustee.", "was the Trustee. "),
+    (139, 0x1096, "is the Trustee.", "is the Trustee. "),
+    (142, 0x527, "So, You've heard", "So, you've heard"),
     (126, 0x80D, "parchement", "parchment"),
     (135, 0x721, "resorceless", "resourceless"),
     (139, 0x148B, "kepp", "keep"),

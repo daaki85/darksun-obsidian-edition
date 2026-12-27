@@ -37,7 +37,7 @@ class Creature(NamedTuple):
 def creatures(chunks) -> List[Creature]:
     """One for each name and race, its lowest object with a picture, sorted people first, then by name."""
     from . import icons
-    chunks = {**chunks, **icons.old_one_eye(chunks)}
+    chunks = {**chunks, **icons.mended_names(chunks)}
     seen: Dict[Tuple[str, int], Creature] = {}
     for (kind, obj), data in sorted(chunks.items()):
         if kind != "RDFF" or len(data) < monsters.RDFF_SHEET + game.SHEET_SIZE:

@@ -128,6 +128,19 @@ class ImmunityTests(unittest.TestCase):
             SPELLS.clear()
             SPELLS.update(saved)
 
+    def test_sequel_only_the_undead(self):
+        """The sequel's Control Undead and Return to the Earth, marked 400h, leave the living alone. 40h is a spell that
+        can be dodged, such as Fireball."""
+        immunity.RULES = immunity.RAV
+        SPELLS[82] = (0x4600, 68, 0, 7)
+        SPELLS[27] = (0x4040, 255, 8, 3)
+        try:
+            self.assertEqual(immunity.reason(Gd([1]), 82, 0), "is not undead")
+            self.assertIsNone(immunity.reason(Gd([9]), 82, 0))
+            self.assertIsNone(immunity.reason(Gd([1]), 27, 0))
+        finally:
+            del SPELLS[82], SPELLS[27]
+
     def test_sequel_spells_past_255(self):
         """Codex #702: the sequel's Id Insinuation (261) is Paralyzed (69): a Free Action target says so."""
         immunity.RULES = immunity.RAV
