@@ -130,13 +130,13 @@ magic.html#spell-slots 992
 magic.html#learning-preserver-spells 239
 magic.html#how-spells-work 431
 magic.html#spell-effects 0
-magic.html#quick-reference 197
+magic.html#quick-reference 218
 magic.html#choosing-a-spell-in-combat 658
 magic.html#adds-turning-table 256
 magic.html#spell-lists 427
 magic.html#sixth-level-priest-spells-in-both-games 229
 magic.html#wake-of-the-ravager 646
-magic.html#other-high-spells-in-wake 433
+magic.html#other-high-spells-in-wake 500
 magic.html#cleric-spells 672
 magic.html#cleric-spells-only-in-wake 321
 magic.html#status-effects 252
@@ -213,7 +213,7 @@ features.html#preservers-int 17
 features.html#spells-saved-against-with-the-spell-save 10
 features.html#fire-cold-and-electricity 11
 features.html#enlarge-multiplies-the-weapons-dice-only 11
-features.html#spells-and-psionics-as-the-manual-describes-them 109
+features.html#spells-and-psionics-as-the-manual-describes-them 143
 features.html#spells-roll-to-hit 10
 features.html#the-enemies-strongest-spells 11
 features.html#resting-as-in-add 16
@@ -479,7 +479,7 @@ people.html#the-two-braxat-in-the-arena 234
 people.html#the-way-through-draj 2053
 dice-log.html 207
 dice-log.html#fights 967
-dice-log.html#spells-saves-and-effects 1134
+dice-log.html#spells-saves-and-effects 1143
 dice-log.html#checks-thief-skills-and-searches 813
 dice-log.html#inventory-and-shops 106
 dice-log.html#hit-points-kills-and-levels 329

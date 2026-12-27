@@ -214,6 +214,8 @@ which game it is in. [The Loader's options](LOADER.md#the-options-tab-at-a-glanc
 - Monsters without a class use their hit dice for saves. **Both games.**
 - Body Weaponry lets you cut with your bare arm like a broadsword. **Both games.**
 - Flame Blade deals extra damage to undead. **Both games.**
+- Fireball and other damage spells hurt the undead, as in Shattered Lands. **Wake of the Ravager only.**
+- Control Undead, Return to Earth and Restore do what they are for. **Wake of the Ravager only.**
 - Spiritual Hammer gains power every six caster levels. **Both games.**
 - Insect Plague hurts foes each round if they fail a save. **Wake of the Ravager only.**
 - Entangle holds for ten rounds. **Both games.**

@@ -95,7 +95,7 @@ A bonus from a [kit](KITS.md) has the kit's name, such as `+1 Healer`. An Arcani
 | `The party traveled 4 hours.` | The time a journey took. Resting and waiting have lines like it. |
 | `    Dispel Magic on Slig's Blessed: d100 = 60, needs 85 or less (50 + 5 x 7 - 5 x 0 (its caster's level)) -> dispelled` | The spell tries each effect on the target separately. This roll was low enough to end it. |
 | `Cilla can't cast Fireball there: no line of sight` | The game refused the spot, and this is why. Choose one that Cilla can see. |
-| `Script: random monsters come (request 8: 32766, 1, 0)` | The story called for an encounter. The numbers in brackets are only for reports. |
+| `Script: random monsters come (request 8: 32766, 1, 0)` | The story called for an encounter. The numbers in brackets are only for reports. Such lines show only with **Show unlabelled rolls** on. |
 | `Cilla's STR 12 -> 16` | The score before and after. |
 | `    Abjure on Y: d20 = 14, needs 12 or more (11 - caster level 5 + its level 6) -> sent away` | The roll was high enough, so the summoned creature is sent away. Creatures that nobody summoned stay. |
 | `Seneca turns Zombie: d20 = 14, needs 10+ (priest level 3 vs 2 HD, AD&D's table) -> turned: flees 3d4 = 7 rounds (Afraid)` | The roll needed goes by the priest's level and the undead's hit dice (HD, a measure of a creature's strength). Turned undead flee, and weak ones can be destroyed. |

@@ -207,7 +207,8 @@ Here are some wizard spells in short. There are tables for [cleric spells](#cler
 | Stinking Cloud | Lasts 1d4+1 rounds. |
 | Confusion, Chaos | The victim saves once, when the spell hits. Against Chaos only warriors get a save, and creatures with INT below 5 or above 20. |
 | Color Spray | Only creatures above your level get a save. |
-| Hold Undead | Works only on undead of your level or lower. |
+| Hold Undead | Holds up to three undead of your level or lower. Each gets a save. |
+| Grease | Whoever is in it saves each round, or slips and is Stuck for that round. |
 | Flame Arrow | Shoots one bolt for every five caster levels, at least one, and you aim each. A bolt does 1d6 plus 4d6 by fire, with no save. |
 | Fire Shield | Halves the damage from fire and cold spells, gives +2 to saves against both, and hurts whoever strikes you up close. |
 | Blur | Attackers have −2 to hit you, and you have +1 on saves. |
@@ -417,6 +418,9 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
   for good, unless it saves. Creatures below 8 hit dice are blind for 2 to 8 rounds as well. Stone and madness end with the fight for your party.
 - **Mass Charm** leaves your own side alone.
 - **Bigby's Clenched Fist** is a giant fist that fights for you at your full level.
+- **Control Undead** makes up to three undead fight for you, unless they save. It lasts 3d4 rounds and one more for each caster level.
+- **Death Fog** does 1d8 each round to everyone in it, with no save. Keep your party out of it.
+- **Delayed Blast Fireball** goes off at once. It does 1d6+1 for each caster level, 10 dice at most, or half with a save.
 - **Incendiary Cloud** burns for 1d2 each round for every two caster levels, 5d2 at most, or half with a save.
 - **Monster Summoning IV to VII** each call creatures of their own.
 - **Prismatic Wall** hurts every enemy that crosses it. It does 20, 40 and 80 damage, then a poison that kills or does 10, and then it may turn the
@@ -505,9 +509,10 @@ The [spell lists](#spell-lists) tell who gets which of these. The spells of [lev
 | Conjure Greater Elemental | Call a stronger elemental ally. |
 | Create Smoke | Blinds those caught in the smoke. |
 | Creeping Doom | Sends a deadly swarm at enemies. |
-| Crumble, Return to Earth | Damage or destroy undead respectively. |
+| Crumble | Does 1d6 for each caster level to undead. |
 | Energy Drain | Touch to drain one level. Each drained level costs 2 on saves. Draining the last level kills. |
-| Restore | Is meant to undo a level drain, but don't count on it. You can earn a lost level again. |
+| Restore | Ends a level drain. |
+| Return to Earth | Turns one undead creature to dust after three rounds, unless it saves. |
 | Firestorm | Burns for 2d8 plus your level. |
 | Glass Storm | Cuts and blinds. |
 | Heat Exhaustion | −2 on attacks and saves. No save. |
