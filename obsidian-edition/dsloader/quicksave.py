@@ -7,8 +7,8 @@ over its oldest save, so five of each are kept and neither pushes the other out.
 - **The quick save key** (F5) on the map saves at once, with no window: "Quick - 16 Fortuary, 14:20".
 - **The quick load key** (F9) opens the game's own LOAD window on the QUICK page with the newest
   save there chosen: Enter loads it, Escape or EXIT goes back to the game.
-- **Autosave**: a few seconds after the party comes into another area ("Auto - 16 Fortuary, 14:20 -
-  The slave pens"), and after a fight ends ("Auto - 16 Fortuary, 14:20 - after a fight").
+- **Autosave**: a few seconds after the party comes into another area ("Auto 16 Fortuary, 14:20
+  Slave pens"), and after a fight ends ("Auto 16 Fortuary, 14:20 fight").
 
 How: DSCLOG counts the two keys (QS_SEQ, header +1882; its keys are the Loader's to set, QS_KEYS
 +1878, FFFFh for none: the switch off leaves them the game's) when the map's main loop is running,
@@ -84,6 +84,20 @@ LIMITS_SIZE = 8
 GREQ_QUICK = 100  # (a quick save's GREQ chunk: this and its slot, Layout.greq: DSCLOG2's GREQ_PAGE)
 
 
+ROW_DOTS = 161  # the room for a name in a row of Shattered Lands' save window; past it the name ran over the row's edge
+DOTS = {**dict.fromkeys(" !*+,.:;Ij", 4), **dict.fromkeys("?fhknrstu", 5), "i": 2, "l": 2, **dict.fromkeys("$^|", 7)}  # its letters' widths (the rest: 6)
+
+
+def row_dots(text: str) -> int:
+    return sum(DOTS.get(letter, 6) for letter in text)
+
+
+def region_short(region: Optional[int]) -> str:
+    """A Shattered Lands area's name for an autosave, without its "The"."""
+    name = journal.region_name(region)
+    return name[4:5].upper() + name[5:] if name.startswith("The ") else name
+
+
 class Layout(NamedTuple):
     """Where the quick saves' words are: the helper's header fields and the game's addresses (Shattered
     Lands' by default; the sequel's in ravlog.QUICK_LAYOUT)."""
@@ -99,10 +113,9 @@ class Layout(NamedTuple):
     screen_is: int = SCREEN_IS  # the game's DS: 1 on the map
     save_path: int = SAVE_PATH
     camp: Optional[Tuple[int, int]] = (CAMP_BYTE, CAMPING)  # (a creature's byte, its value while camping)
-    region_name: Callable[[Optional[int]], str] = journal.region_name
-    name_most: int = NAME_MOST  # an autosave's name at most this long (the sequel's rows are narrower)
-    name_join: str = " - "  # between an autosave name's parts
-    after_fight: str = "after a fight"  # an autosave's after a fight, in its name
+    region_name: Callable[[Optional[int]], str] = region_short
+    name_most: int = NAME_MOST  # an autosave's name at most this many letters (the sequel's rows are narrower)
+    name_dots: int = ROW_DOTS  # ... and this wide in Shattered Lands' own letters (0: as wide as it comes)
     passing: Tuple[int, ...] = ()  # areas the party only passes through: no autosave there, but in the next one
     hide_log: bool = True  # SCREEN_IS stays 1 under the LOAD window F9 opens: the combat log taken off first (LOAD_UP)
 
@@ -288,20 +301,23 @@ def quick_name(clock: Optional[int], sequel: bool = False) -> str:
     return " - ".join(part for part in (QUICK, journal.time_of(clock, sequel)) if part)[:NAME_MOST]
 
 
+AFTER_FIGHT = "fight"
 ROOM_LEAST = 8  # (auto_name: an area cut to fewer letters than this drops the time of day instead)
 
 
-def auto_name(what: str, clock: Optional[int], most: int = NAME_MOST, join: str = " - ", sequel: bool = False) -> str:
-    """ "Auto - 16 Fortuary, 14:20 - The slave pens": the time first (a row of the window shows about 32
-    letters, so it is the place that is cut off there), WHAT cut short if the name would be longer
-    than MOST (the game's 42; the sequel's row and name field show about 29: Layout.name_most), the
-    parts joined by JOIN; SEQUEL: Wake of the Ravager's calendar day (journal.time_of)."""
+def auto_name(what: str, clock: Optional[int], most: int = NAME_MOST, dots: int = 0, sequel: bool = False) -> str:
+    """ "Auto 16 Fortuary, 14:20 Slave pens": the time first, so that it is WHAT that is cut short if the name would be longer
+    than MOST letters or wider than DOTS (Layout.name_most, name_dots); SEQUEL: Wake of the Ravager's calendar day
+    (journal.time_of)."""
+    def fitted(when: str) -> str:
+        head = " ".join(part for part in (AUTO, when) if part) + " "
+        return next((what[:n] for n in range(len(what), 0, -1)
+                     if len(head) + n <= most and (not dots or row_dots(head + what[:n].rstrip()) <= dots)), "")
+
     when = journal.time_of(clock, sequel)
-    room = most - len(AUTO) - len(join) - (len(when) + len(join) if when else 0)
-    if when and len(what) > room and room < ROOM_LEAST:  # (the sequel's narrow names: the day alone, so the area fits)
+    if when and what and len(fitted(when)) < min(len(what), ROOM_LEAST):  # (too little of it: the day alone, so the area fits)
         when = when.split(",")[0]
-        room = most - len(AUTO) - len(join) - len(when) - len(join)
-    return join.join(part for part in (AUTO, when, what[:max(0, room)].rstrip()) if part)
+    return " ".join(part for part in (AUTO, when, fitted(when).rstrip()) if part)
 
 
 def disk_free(game_dir: str, wotr: bool = False, overlay: bool = True) -> Optional[int]:
@@ -711,7 +727,7 @@ class QuickSave:
             # A fight that comes due during the cooldown is skipped, even if a request is active.
             if now - self._fight_over_at >= FIGHT_WAIT and (can_request or not spaced):
                 self._fought, self._fight_over_at = False, None
-                return self.layout.after_fight if spaced else None
+                return AFTER_FIGHT if spaced else None
         return None
 
     def _pressed_again(self, pressed: Tuple[bool, bool], out: List[str]) -> Tuple[bool, bool]:
@@ -788,8 +804,7 @@ class QuickSave:
         elif pressed[1]:
             line = self._ask_load(gd, game_dir, now)
         elif due is not None and self._disk_ok(game_dir, out, False):
-            name = auto_name(due, gd.game_time(), self.layout.name_most, self.layout.name_join,
-                              self.wotr)
+            name = auto_name(due, gd.game_time(), self.layout.name_most, self.layout.name_dots, self.wotr)
             line = self._save(gd, AUTO, AUTO_SLOTS, name, now)
         if line:
             out.append(line)

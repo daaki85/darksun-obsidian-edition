@@ -67,6 +67,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **Fixed**: a druid turned back from a mastyrial as the fight ended could get the beast's 3 hit points of the round itself, if the end fell in the
   Loader's short wait for the game (#1824). The Loader looks again after the wait, and a blow that lands in it now counts too.
+**The save window** (both games' Loader; the faults were Shattered Lands')
+
+- **Fixed**: F9 within two seconds of F5 opened the LOAD window with a piece of the map over it, or the whole map. "Quick save" over the leader
+  is now taken off first, and nothing on the map is drawn while that window is up.
+- **Fixed**: an autosave's name could run over the edge of its row. It is shorter now: "Auto 15 Macro, 08:06 fight", "Auto 15 Macro, 16:31 Arena".
+- **Docs**: the README's updating steps say that a save made beside a door to a map of your own needs one change of area too.
 
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 **Quests of your own maps** (both games)

@@ -18,7 +18,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import quicksave as q  # noqa: E402
+from dsloader import journal, quicksave as q  # noqa: E402
 from test_dsclog_drawing import GAME_DS, SS, TICK, TSR, Scene, Uc  # noqa: E402
 from test_ravsheet import gff_file  # noqa: E402
 
@@ -157,11 +157,32 @@ class SlotTests(unittest.TestCase):
         clock = 86400 * 46 + 6 * 3600 + 20 * 60  # (14:20: the clock's 0 is 08:00 of day 1, game.CLOCK_START)
         self.assertEqual(q.quick_name(clock), "Quick - 26 Fifthover, 14:20")
         self.assertEqual(q.quick_name(None), "Quick")
-        self.assertEqual(q.auto_name("The slave pens", clock), "Auto - 26 Fifthover, 14:20 - The slave pen")  # (cut at NAME_MOST)
-        self.assertEqual(q.auto_name("after a fight", clock), "Auto - 26 Fifthover, 14:20 - after a fight")
+        self.assertEqual(q.auto_name("Slave pens", clock), "Auto 26 Fifthover, 14:20 Slave pens")
+        self.assertEqual(q.auto_name("", clock), "Auto 26 Fifthover, 14:20")
+        self.assertEqual(q.auto_name("Arena", None), "Auto Arena")
         long = q.auto_name("A very long name of an area that goes on", 86400 * 1234 - 8 * 3600 + 5)
-        self.assertLessEqual(len(long), q.NAME_MOST)
-        self.assertTrue(long.startswith("Auto - 29 Morrow, 00:00 - A very long"), long)
+        self.assertEqual(long, "Auto 29 Morrow, 00:00 A very long name of")  # (cut at NAME_MOST)
+
+    def test_autosave_names_fit_the_rows(self):
+        """Every area's, and a fight's, on every day of the year: "Auto - 15 Macro, 08:06 - after a fight" ran over its row's edge."""
+        lay, seen = q.SL_LAYOUT, set()
+        for clock in range(86399, 86400 * 375, 86400):
+            for what in {q.AFTER_FIGHT, "WWWWWWWWWWWWWWWWWWWWWWWWWW", *map(lay.region_name, range(256))}:
+                name = q.auto_name(what, clock, lay.name_most, lay.name_dots)
+                self.assertLessEqual(q.row_dots(name), q.ROW_DOTS, name)
+                seen.add(name)
+        self.assertIn("Auto 15 Macro, 07:59 Arena", seen)
+        self.assertIn("Auto 15 Macro, 07:59 Slave pen", seen)
+        self.assertIn("Auto 25 Hexameron, 07:59 fight", seen)
+        self.assertFalse(any("The arena" in name for name in seen))
+        self.assertEqual(q.region_short(0x2B), journal.region_name(0x2B))
+
+    @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs the game's font")
+    def test_the_rows_widths_are_the_games_fonts(self):
+        from dsloader import dicelog, labels
+        font = dicelog._game_font(os.environ["DSUN_SL"])
+        for letter in map(chr, range(32, 123)):
+            self.assertEqual(labels.width(font, 9 * letter) - labels.width(font, 8 * letter), q.row_dots(letter), letter)
 
 
 class PolicyTests(unittest.TestCase):
@@ -1087,9 +1108,9 @@ class PolicyTests(unittest.TestCase):
         self.tick(q.AREA_WAIT - 1.5)
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)  # (not yet: the area settling)
         self.tick(2)
-        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto - 26 Fifthover, 14:20 - The arena"))
+        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto 26 Fifthover, 14:20 Arena"))
         self.answer(q.DONE)
-        self.assertEqual(self.tick(), ['Autosave: "Auto - 26 Fifthover, 14:20 - The arena" (the QUICK page, slot 6)'])
+        self.assertEqual(self.tick(), ['Autosave: "Auto 26 Fifthover, 14:20 Arena" (the QUICK page, slot 6)'])
         self.assertEqual(self.qs.label, "Autosave")
         self.tick(30)
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)  # (once for the area)
@@ -1104,7 +1125,7 @@ class PolicyTests(unittest.TestCase):
         self.gd.area = 0x2A
         self.tick()
         self.tick(q.AREA_WAIT)
-        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto - 26 Fifthover, 14:20 - The arena"))
+        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto 26 Fifthover, 14:20 Arena"))
 
     def test_area_autosave_waits_for_quick_save_key(self):
         self.tick()
@@ -1116,9 +1137,9 @@ class PolicyTests(unittest.TestCase):
 
         self.answer(q.DONE)
         self.assertEqual(self.tick(), ['Quick save: "Quick - 26 Fifthover, 14:20" (the QUICK page, slot 1)'])
-        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto - 26 Fifthover, 14:20 - The arena"))
+        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto 26 Fifthover, 14:20 Arena"))
         self.answer(q.DONE)
-        self.assertEqual(self.tick(), ['Autosave: "Auto - 26 Fifthover, 14:20 - The arena" (the QUICK page, slot 6)'])
+        self.assertEqual(self.tick(), ['Autosave: "Auto 26 Fifthover, 14:20 Arena" (the QUICK page, slot 6)'])
         self.tick(30)
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
 
@@ -1131,7 +1152,7 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
 
         self.tick()
-        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto - 26 Fifthover, 14:20 - The arena"))
+        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto 26 Fifthover, 14:20 Arena"))
 
     def test_deferred_area_autosave_waits_in_the_next_area(self):
         self.tick()
@@ -1147,7 +1168,7 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
         self.tick(q.AREA_WAIT)
         self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV",
-                                        q.auto_name(q.journal.region_name(0x2B), self.gd.clock)))
+                                        q.auto_name(q.region_short(0x2B), self.gd.clock, dots=q.ROW_DOTS)))
 
     def test_deferred_autosave_after_the_quick_load_window_closes(self):
         for loaded in (False, True):
@@ -1268,7 +1289,7 @@ class PolicyTests(unittest.TestCase):
         self.tick(q.FIGHT_WAIT - 1)
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
         self.tick(1.5)
-        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto - 26 Fifthover, 14:20 - after a fight"))
+        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto 26 Fifthover, 14:20 fight"))
         self.answer(q.DONE)
         self.tick()
         # another fight over within AUTO_GAP of that save: none
@@ -1299,7 +1320,7 @@ class PolicyTests(unittest.TestCase):
 
         self.answer(q.DONE)
         self.tick()
-        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto - 26 Fifthover, 14:20 - after a fight"))
+        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto 26 Fifthover, 14:20 fight"))
 
     def test_autosave_switched_off(self):
         self.qs.auto = False

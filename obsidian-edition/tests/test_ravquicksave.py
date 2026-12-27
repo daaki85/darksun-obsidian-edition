@@ -154,12 +154,11 @@ class LoaderTests(unittest.TestCase):
         """Every area's autosave name, and the fight's, at most RAV_NAME_MOST letters (its LOAD window cut
         "Auto - 1 Dominary, 00:06 - after a fight" at 29), on every day of the year (the festivals' names
         among them: "Highest Sun")."""
-        self.assertEqual(q.auto_name(LAY.after_fight, 366, LAY.name_most, LAY.name_join, True), "Auto 15 Octavus, 08:06 fight")
+        self.assertEqual(q.auto_name(q.AFTER_FIGHT, 366, LAY.name_most, LAY.name_dots, True), "Auto 15 Octavus, 08:06 fight")
         for clock in [366] + [86400 * d + 86399 for d in range(375)]:
             for region in list(ravlog.REGIONS) + [0x77]:
-                name = q.auto_name(LAY.region_name(region), clock, LAY.name_most, LAY.name_join, True)
+                name = q.auto_name(LAY.region_name(region), clock, LAY.name_most, LAY.name_dots, True)
                 self.assertLessEqual(len(name), ravlog.RAV_NAME_MOST, name)
-        self.assertEqual(q.auto_name("after a fight", 366), "Auto - 15 Macro, 08:06 - after a fight")  # (SL's)
 
     def test_no_camp(self):
         """SL's camp byte reads 4 in the sequel's records (Game.creature): the keys stay the Loader's."""

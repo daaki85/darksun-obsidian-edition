@@ -444,8 +444,9 @@ original Shattered Lands, somebody may be out of sight until they move. The mod 
      `draj-teaquetzl.json` and `draj-villa.json`), for areas 11, 38, 40, 41, 42, 46, 47, 48 and 50. If a game of yours is saved
      on a map of your own with one of these numbers, load it in the old version first, leave that map and save. The Loader's
      line "Started without ..." names what it left out. Open yours in the new area editor: it offers to give the map free numbers,
-     and its items stay what they are in your saves. If a save from 2.21.7 or older was made on a map of your own, let the party
-     leave that map and come back once: its people, doors and talk have other numbers now.
+     and its items stay what they are in your saves. If a save from 2.21.7 or older was made on a map of your own, or in an area with a door to one,
+     let the party leave that area and come back once: the people, doors and talk of your maps have other numbers now. Until then the
+     door does nothing.
    - `settings.json.bad` and numbered copies (`settings.json.bad-2` and on), if any, are options the
      Loader couldn't read. Keep them until you have mended them or no longer want them.
 4. Your old [Dark Sun Recompiled](#dark-sun-recompiled) folder, if you have one, holds `dsun.ini`: your settings for the
