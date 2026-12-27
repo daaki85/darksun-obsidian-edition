@@ -85,3 +85,20 @@ Creatures put down with [own-idle-put.py](files/2026-12-26-own-idle-put.py), the
 - **Most of the snake's time is spent lying still**: film it for longer than 10 seconds.
 - **GSEQ 15** has a beat of 5/12 s, is quiet from 90.6 s, comes in at 93.73 s and has a last hit at 109.56 s.
 - **Water**: none in the desert or on the forest road.
+
+## The fifth short: every class (2026-12-27)
+
+| Clip | Where | What it shows |
+| --- | --- | --- |
+| stock_create | the unchanged game's CREATE CHARACTERS, NEW, each class clicked on and off (x 250, y 13 to 69 by 8) | one portrait and one figure for all eight classes |
+| cr_new | the same on Recompiled with `DS_WIDE_CREATION` set; the classes at picture (1010, 194 to 418 by 32) | a human man in each class |
+| cr_races | the portrait at (220, 380) clicked on to the next race, then the classes | eight races and their builds |
+| cr_wake | the sequel's (`RAV_MENU=1`), the same places | four women |
+| of_1 to of_8 | `pens-after-arena`, class bytes written in the sheets (+21h), then `startat.py 0x2e 83 74` and a click at (960, 880) | the party walking Draj's market in eight sets of outfits |
+
+- **A class stays picked until it is clicked off**: click it again before the next one, or the other clicks do nothing.
+- **The unchanged game stopped at once with an error too quick to read** under a bare DOSBox config. With the settings of GOG's own
+  `dosbox_darksun.conf` (SB16, IRQ 5, EMS on) and `SDL_AUDIODRIVER=dummy` it starts.
+- **New outfits show after the next jump**: write the class bytes, wait 4 seconds for the Loader's copy, then `startat.py`. Nothing saved.
+- **GSEQ 10** has a beat of 5/12 s, comes in at 66.23 s, and starts a new part at 92.06 s.
+- **Water**: a stone basin and a jug stand in Draj's market, about (96, 71).
