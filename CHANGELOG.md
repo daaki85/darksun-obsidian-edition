@@ -59,6 +59,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Things drawn wrong, round six** (branch `claude/drawing-leftovers`, from the playtests of 3.0.1; for the release after it)
+
+- **Fixed: the game** (both games): two of the party no longer share a square, one hiding the other, when a fight starts while somebody walks (`fight_apart`,
+  `party_apart`, `member_apart`; source and check in `playtest/spread/`).
+- **Fixed: the game** (both games): the menu button's flames go out after a click on it (`map_button_out`); PICK A PSIONIC POWER is written in light words
+  (`power_words_*`); a long DAM line stays inside View Character's frame (`view_dam_place`).
+- **Fixed: Wake of the Ravager**: lava glows at night, with no dark patches; no thin line of dots on the ground beside some pictures; Kalak's statue and two stairs in
+  Tyr are whole.
+- **Dev**: both games' DSUN.EXE change, so Recompiled needs a new lift; no helper change. Alt's rings carry a mark that lays them under a picture that hangs from its
+  point, for a helper change to come. `storefill.py --table N`. Log: 2026-12-27-drawing-leftovers.md.
+
 **Ptar's rock contest** (both games, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
 
 - **Fixed: the game** (Wake of the Ravager): after Ptar pushes his rock the party can walk to its own. It was held for good, and only a load got
