@@ -1167,6 +1167,11 @@ PATCHES = (
     Patch("pic_restart", 0x1CD61, bytes.fromhex("9a1313"), bytes.fromhex("9ab503")),
     Patch("pic_restart_skip", 0x236CD, bytes.fromhex("7e16"), bytes.fromhex("7e1e")),
     Patch("pic_restart_flush", 0x236E5, bytes.fromhex("c45efc26837f1500"), bytes.fromhex("0ee8a5ffe9570f90")),
+    # A member's END MOVE menu goes right of the figure, or its 146 pixels left of it where the right has no room. Left of a wide
+    # figure a little left of the middle (130 to 145 pixels from the edge) it began past the screen's left edge, cut off there.
+    # The same routine in as many bytes (left edge = x + the figure's width, or x - the menu's), now never below 0.
+    Patch("menu_left", 0x62746, bytes.fromhex("558bec8b56068b5e088b4e0a8bc203c303c13d40017e042bd1eb0203d38bc25dcb"),
+          bytes.fromhex("558bec8b56068b460803c28b4e0a8bd803d981fb40017e07922bc17d0233c05dcb")),
     # The map's picture drawer (0980:672Ah, 1532Ah) given a clip window with nothing in it, its right edge
     # left of its left one (the piece of view to draw again outside the view, as the view jumps with the
     # eye pointer up). A row wholly left or right of the window is skipped, but one wide enough to

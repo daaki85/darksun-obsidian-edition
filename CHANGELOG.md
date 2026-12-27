@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The END MOVE window whole at the screen's left edge** (both games, branch `claude/final-play-faults`)
+
+- **Fixed: the game**: the window could open past the left edge, its first letters cut off, beside a wide figure a little left of the
+  middle. **Dev**: `menu_left` in `gamepatch.py`; no helper changes, but Recompiled needs a new lift; `tests/test_menu_place.py`.
+
 **The creation screen after RESTART** (both games)
 
 - **Fixed**: after RESTART the creation screen opened with psionic disciplines marked that the last party had. It opens with none now, as
