@@ -91,7 +91,7 @@ class Emulated(unittest.TestCase):
             if address == CS * 16 + game.near - base:
                 sp = mu.reg_read(r.UC_X86_REG_SP)
                 x, y, sides, far, to, last = struct.unpack("<6H", mu.mem_read(DS * 16 + sp + 4, 12))
-                self.assertEqual((y, far, last), (10, 24, 1))
+                self.assertEqual((y, far, last), (10, 24, 2 if patched else 1))  # (2: fight_past_webs)
                 me = next(t for t, f in fighters.items() if f[2] == x)
                 if game is SL:
                     self.assertEqual(sides, 2)

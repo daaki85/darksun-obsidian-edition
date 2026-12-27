@@ -1012,8 +1012,19 @@ PATCHES = (
               "83fe047d148b46fe6bc03a8b1e651603d826807f1c037d0147837efc0075376a018d86fcfe506668020018008bdec1e3058b"
               "879f66c1e804508bdec1e3058b879d66c1e804500ee83fd783c40c0bc07e05c746fc0100"),
           bytes.fromhex(
-              "83fe047d0826807f1c037d0147837efc0075436a018d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
+              "83fe047d0826807f1c037d0147837efc0075436a028d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
               "e804500ee850d783c40c89c1e3168d9efefe833f047d0783c304e2f6eb06c746fc010090")),
+    # ... and a Web, a cloud or a fog between the party and the last foes ended the fight: its squares get the bit that stops
+    # sight (80h of the map's grid), so with nobody in anyone's sight the fight was over, Bless and the like
+    # and the web's hold came off, members knocked out woke, and the next step near the foe began it again at round 1 (seen in play,
+    # 2026-12-27). The question whether a fight goes on now looks through them, and is still stopped by a wall (C0h).
+    # It asks 56CC0h for sight with 2, not 1; that gives the sight line's two heights, 0 for all else, as that less 1;
+    # and the line's look at one square (150F:0002h) reads its height (37B7h:1Bh). Spells, shots and the foes' own eyes see as before
+    Patch("fight_past_webs", 0x56D52, bytes.fromhex("6a008bdec1e3058b879f66c1e804508bdec1e3058b879d66c1e804506a00ff7608ff7606"),
+          bytes.fromhex("8b56104a528bdec1e3058b879f66c1e804508b879d66c1e8045052ff7608ff7606" "909090")),
+    Patch("sight_past_webs", 0x1A4FF, bytes.fromhex(
+              "b880008b161900f7e203f8033e1700268a0524807405b8ffffeb03b800005f075acb"),
+          bytes.fromhex("690619008000" "03f8033e1700268a05" "24c0" "803e1b0000" "7502" "0c40" "0440" "1bc0" "5f075acb")),
     # ... and the spell sign on an item's box (button 3BC9h, set as the box opens, 8B008h-8B1BAh): for a power
     # whose record has 0 in its low two bits, a cursed item (a plus below 0) gets no sign, but the plus was read
     # from the item whose number is this one's TYPE ("mov ax,di": DI the type, SI the item), so a cursed item
