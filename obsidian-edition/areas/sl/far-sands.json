@@ -25,7 +25,8 @@
     "Raid roll": {"number": 178, "bit": 12},
     "Hadra dead": {"number": 178, "bit": 13},
     "Reaper roll": {"number": 178, "bit": 14},
-    "Howler roll": {"number": 178, "bit": 15}
+    "Howler roll": {"number": 178, "bit": 15},
+    "Told of the tunnel": {"number": 182, "bit": 2}
   },
   "external": ["Night"],
   "night flag": "Night",
@@ -38,26 +39,41 @@
     "cleanup": true
   },
   "arrivals": [[124, 56]],
+  "hooks": [
+    {
+      "script": 78,
+      "before": 1639,
+      "actions": [{"set": "Told of the tunnel"}]
+    }
+  ],
   "questions": [
     {
       "menu": 78,
       "beside": "Who are you?",
       "question": "Where is the tunnel to the Grey Isles?",
-      "answer": "East of the elven pens, but it is blocked, unscaled one. The stones lead to its black arch in the cliff. Leave the shore before dark or you will be prey!"
+      "answer": "East of the elven pens, but it is blocked, unscaled one. The stones lead to its black arch in the cliff. Leave the shore before dark or you will be prey!",
+      "if": "Told of the tunnel"
+    },
+    {
+      "menu": 78,
+      "beside": "Can you show me the tunnel?",
+      "question": "Where is the tunnel to the Grey Isles?",
+      "answer": "East of the elven pens, but it is blocked, unscaled one. The stones lead to its black arch in the cliff. Leave the shore before dark or you will be prey!",
+      "if": "Told of the tunnel"
     },
     {
       "menu": 211,
       "beside": "Do you know anything about this area?",
-      "script": 212,
       "question": "Is there a tunnel to the Grey Isles?",
-      "answer": "The halflings built one in the Green Age. They lit its lamps with their minds. The Druid of the Grey Isles can tell you more."
+      "answer": "The halflings built one in the Green Age. They lit its lamps with their minds. The Druid of the Grey Isles can tell you more.",
+      "if": "Told of the tunnel"
     },
     {
       "menu": 211,
       "beside": "Tell me about this area.",
-      "script": 212,
       "question": "Is there a tunnel to the Grey Isles?",
-      "answer": "The halflings built one in the Green Age. They lit its lamps with their minds. The Druid of the Grey Isles can tell you more."
+      "answer": "The halflings built one in the Green Age. They lit its lamps with their minds. The Druid of the Grey Isles can tell you more.",
+      "if": "Told of the tunnel"
     }
   ],
   "tiles": [
