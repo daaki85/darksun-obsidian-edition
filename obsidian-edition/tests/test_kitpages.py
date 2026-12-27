@@ -8,6 +8,11 @@ from dsloader import game, kitpages, weaponpages  # noqa: E402
 
 
 class KitPageTests(unittest.TestCase):
+    def test_the_picks_left_are_clear_of_exit(self):
+        """The weapon window's number of picks is drawn again after a pick, whole: over EXIT's E, it read XIT. As
+        far before EXIT as in the psionicists' window, where the two buttons' edges alone meet."""
+        self.assertGreaterEqual(weaponpages.PICK_COUNT_GAP, 39)
+
     def test_ids_clear(self):
         """The kit pages' buttons come after the weapon window's slots (to 86Fh), and their windows
         are none of the game's (3000-3013, 3020, 3024) nor the weapon window's (3021)."""

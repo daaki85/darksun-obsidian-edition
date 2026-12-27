@@ -1117,4 +1117,5 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-wake-playtest-faults.md) | Wake of the Ravager's faults from the playtests: spell pages, looted coins, F5 in a fight, Kalaobuta's things, warm rooms, area maps |
 | [2026-12-27](2026-12-27-controller-fps-button.md) | A controller's RT and left stick pressed show the frames a second or hide them: the map, a fight and windows in both games |
 | [2026-12-27](2026-12-27-sl-playtest-faults.md) | Shattered Lands' second half: the playtest's faults mended, and which were left and why (the slavers' guard, the tohr-kreen's bite) |
+| [2026-12-27](2026-12-27-window-pictures.md) | The creation windows in mid-game, both games: wrong small portraits after ADD and NEW, a preserver's spell windows, the cut EXIT |
 | [2026-12-27](2026-12-27-wide-area-arrivals.md) | Entering an area in the wide view, both games: the small first picture, green shadows, the view run off from the party, ways out in the hidden first row, the menu button over a doorway |
