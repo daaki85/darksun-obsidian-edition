@@ -86,6 +86,30 @@ Releases, newest first (2.20.0 and older in the archive):
   The log no longer calls another material unusable just because the Loader picked a different one.
   In both games it distinguishes an off-hand limit from a ban on the weapon.
 - **Docs** (#1862). The manual explains which starting weapons in Wake need **New items** and what happens with it off.
+**The freed workers, the Warren Chief and the Sultan** (both games, branch `codex/quest-repairs`)
+
+- **Fixed in Shattered Lands**. With the alliance task, the party can send the Hot Springs workers to Teaquetzl
+  after the fight or the wand bargain. Each member receives 500 XP once. The Warren Chief waits for an answer
+  even after the last question about Mikquetzl. He offers the rescue again in older saves that missed the choice.
+- **Fixed in Wake of the Ravager**. The Sultan waits for proof against Asim Drac before offering the whole treasury.
+  The earlier choice of treasure and the 75,000 XP for showing the note are unchanged.
+- **Notaku** pays for the drake hides he takes. Sold hides leave the menu, and declining keeps the offer open.
+- **Gem Fields** in Shattered Lands. Each false dome gives the disarmer 500 XP once. A sprung or disarmed dome
+  behaves like an ordinary dome, and the other trap remains independent.
+- **Asquir** in Wake of the Ravager awards 250 XP once for calming him about the gray things. A failed check
+  leaves the reward available.
+- **Notaku's later hides** (Wake of the Ravager, branch `claude/wake-quest-repeats`). Once an air drake's hide was paid
+  for, he made his first deal again after every Yes or No for more, psionic gem and 30,000 XP included. The game's
+  scripts run an ELSE when the low byte of the test is 0, and 512 has a low byte of 0. No other script of either game
+  is affected. The talk also comes back to his replies after an offer; the hide repair above had closed it.
+- **Generoe's treasure** (Wake of the Ravager). The patch of ground pays its 5,000 XP once. It paid at every dig. A later
+  dig finds nothing, in Shattered Lands' own words. The line about the find no longer says "the Generoe's".
+- **Notaku's first deal** (Wake of the Ravager) for a fire or air drake's hide pays his 1,000$ a hide, and he
+  remembers it. Coming back from another script, as an award does, clears a talk's local flags and numbers in both
+  games: the price and the note of the deal were lost, so he paid nothing and made it again.
+- **Asquir** answers whoever calms him on the first try as calmed. The same loss gave the words for a failed check.
+- The Hot Springs workers' talk ends once they are told where to go. With the repair above, the same loss brought the
+  question back with no replies, and the game stopped.
 
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
