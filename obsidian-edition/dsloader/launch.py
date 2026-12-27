@@ -183,11 +183,17 @@ def recompiled_program(settings: Optional[dict] = None) -> Optional[str]:
 # engine the Options tab chose (which otherwise comes before a program found), as Dark Sun Recompiled's picker asks when it hands the mod to the Loader
 RECOMPILED_NOW: Optional[str] = None
 
+# set in one start's own copy of the settings, never saved: the program there is can't play this game (the sequel, by one
+# without it), so DOSBox does, even with the program named on the command line (_launch_wotr)
+DOSBOX_INSTEAD = "dosbox_instead"
+
 
 def recompiled_now(settings: dict) -> Optional[str]:
     """The recompiled program this start uses: the one the command line named, else the one found
     or remembered unless an engine is chosen outright on the Options tab (DOSBox-X or GOG's DOSBox:
-    an emulator the player picked wins over a program found); None for DOSBox."""
+    an emulator the player picked wins over a program found); None for DOSBox (DOSBOX_INSTEAD's start too)."""
+    if settings.get(DOSBOX_INSTEAD):
+        return None
     if RECOMPILED_NOW is not None:
         return RECOMPILED_NOW
     return None if dosboxx.chosen(settings) is not None else recompiled_program(settings)
@@ -2601,6 +2607,7 @@ def _launch_wotr(game_dir: str, settings: dict, build_only: bool = False) -> Tup
     if own:  # (DOSBox would play from the game folder's saves, and the Loader look after these)
         raise LaunchError(f"This Dark Sun Recompiled can't play Wake of the Ravager with the mod, and DOSBox can't use the "
                           f"saves in {own}. Get the newest Dark Sun Recompiled, or start the Loader by itself to play in DOSBox.")
+    settings = {**settings, DOSBOX_INSTEAD: True}  # (its files DOSBox's: none of what only the program gets, idle.held)
     if dosboxx.engine(settings) == dosboxx.DOSBOX_X:
         return _launch_wotr_dosbox_x(game_dir, settings)
     dosbox_dir = find_file(game_dir, "DOSBOX")
