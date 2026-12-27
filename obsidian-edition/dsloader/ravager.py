@@ -1130,6 +1130,14 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("cr_marked_second", 0x6BCB9, bytes.fromhex(
         "83c40c837efe02750aa1ec420b06ee42a3ec42a1ee42d1f8a3ee42468b460c403bc677c8a1ec42"), bytes.fromhex(
         "83c40c837efe027516c41e29148bc62cf92632473fa80774068b46f80946fa3b760c72c4585890")),
+    # The powers a new character is given (selector 360h's table: five for each discipline, twenty for a psionicist; 30, Mind Blank,
+    # everyone's): the game gives psychokinesis Detonate (0) unasked and one pick fewer, psychometabolism Detonate in Mind
+    # Blank's place, and a psionicist Detonate three times over (2026-12-27). Project Force (2) is one of the picks for the first and the
+    # last, Mind Blank stands in the second's row, and the psionicist's two repeats are none: 4, 4 and 17 picks, Detonate among
+    # those on offer to whoever has psychokinesis (detonate_listed).
+    Patch("psi_table", 0x436F6, bytes.fromhex(
+        "000103051e" "080a0b1200" "171619" "1f1e" "0001040507080b0d0e101718191b1f1e20210000"), bytes.fromhex(
+        "020103051e" "080a0b121e" "171619" "1f1e" "0201040507080b0d0e101718191b1f1e2021ffff")),
     # ... and the hit points' routine (6D1EDh: a click on a class, the die) works its rolls out on the party's
     # sheet and copies it back (6EE5Eh, which EDIT uses to load a member too), working the sphere chosen out
     # again from the class there: none chosen came back as the first (AIR). For a new character (DS:112Eh
