@@ -123,7 +123,7 @@ class Bleeding:
 
     def __init__(self, float_: Callable[[int, str], None] = lambda member, text: None):
         self.float = float_  # (words over a member's figure)
-        self.below: Dict[int, int] = {}  # member -> points below 0
+        self.below: Dict[int, int] = {}  # member -> points below 0 (less than none: Psionic Blast's wounds)
         self.bound: Set[int] = set()  # ... whose wounds are bound
         self._beside: Dict[int, Set[int]] = {}  # a fallen one -> members who have had a turn since it fell, this round
         self._busy: Set[int] = set()  # members who attacked or cast this round
@@ -165,17 +165,19 @@ class Bleeding:
             if who.status != game.OUT_COLD:
                 continue
             if member not in self.below:
-                self.below[member] = max(0, past[member] - self._imagined(gd, tsr_hdr, member))
+                self.below[member] = past[member] - self._imagined(gd, tsr_hdr, member)
                 self._beside[member] = set()
-                if self.below[member] < DEAD_AT:
+                if 0 <= self.below[member] < DEAD_AT:  # (one that only Psionic Blast put down doesn't bleed)
                     out.append(f"{who.name} falls, bleeding at {-self.below[member]}: dead at -{DEAD_AT}")
                     self.float(member, f"Bleeding {-self.below[member]}")
             elif past[member]:
+                was = self.below[member]
                 self.below[member] += past[member]
                 self.bound.discard(member)
                 self._beside[member] = set()
-                if self.below[member] < DEAD_AT:
-                    out.append(f"{who.name} takes {past[member]} more, bleeding at {-self.below[member]}")
+                if 0 <= self.below[member] < DEAD_AT:
+                    out.append(f"{who.name} falls, bleeding at {-self.below[member]}: dead at -{DEAD_AT}" if was < 0 else
+                               f"{who.name} takes {past[member]} more, bleeding at {-self.below[member]}")
                     self.float(member, f"Bleeding {-self.below[member]}")
             out += self._dies(gd, member, who.name)
         turn = gd.whose_turn()
@@ -219,7 +221,7 @@ class Bleeding:
         out: List[str] = []
         party = members(gd)
         for member in sorted(self.below):
-            if member not in party or party[member].status != game.OUT_COLD:
+            if member not in party or party[member].status != game.OUT_COLD or self.below[member] < 0:
                 continue
             name = party[member].name
             helper = None if member in self.bound else self._helper(gd, member, party)
@@ -245,10 +247,15 @@ def members(gd) -> Dict[int, Member]:
 
 # Raise Dead --------------------------------------------------------------------
 
+def ours(gd, effect: game.Effect, spell: int, handle: int) -> bool:
+    """Whether an active effect is one of the raised one's (WEAK), put on by `weaken`."""
+    return handle >= wornpower.FIRST_HANDLE and effect.id in WEAK and gd.spell_name(spell) == RAISE_DEAD
+
+
 def _ours(entry: bytes, gd) -> bool:
-    """Whether an active effect's record is one of the raised one's (WEAK), put on by `weaken`."""
-    _, _, spell, effect, handle, _, _ = struct.unpack("<hhhBBBb", entry)
-    return handle >= wornpower.FIRST_HANDLE and effect in WEAK and gd.spell_name(spell) == RAISE_DEAD
+    """`ours` for a record of the game's table."""
+    owner, caster, spell, effect, handle, _, _ = struct.unpack("<hhhBBBb", entry)
+    return ours(gd, game.Effect(owner, caster, effect), spell, handle)
 
 
 def _effects_at(gd) -> int:

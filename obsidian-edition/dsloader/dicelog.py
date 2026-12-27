@@ -749,6 +749,7 @@ class DiceLog:
         self.deaths = deathrules.Rules(
             lambda member, text: self._float(member, text, deathrules.INK, time.monotonic(), 1))
         self._raise_dead: Optional[int] = None  # (Raise Dead's number in this game)
+        self._deaths_due: List[str] = []  # (the death rules' lines of the last pass: _deaths_pass)
         self._big = cahulaks.Big()
         self._large = sizes.Large()
         self._casts = areacasts.Table(self.CASTS)
@@ -970,6 +971,7 @@ class DiceLog:
         self._strong = enemyspells.Switch(self.CASTS)
         self.deaths.clear()
         self._raise_dead = None
+        self._deaths_due = []
         self._usable = usable.Usable()
         self._hover = hover.Hover()
         self._aoo_count = aoo.Count()
@@ -2667,12 +2669,14 @@ class DiceLog:
                 else "Squares in reach: hidden (R shows them)"]
 
     def _deaths_pass(self, loading: bool) -> List[str]:
-        """Falling, bleeding and Raise Dead by the book (deathrules.py)."""
+        """Falling, bleeding and Raise Dead by the book (deathrules.py). Its lines wait one pass, for the hit's own
+        "now 0/28 HP" to be said first (the pass's changes were read before the blow landed)."""
         if self.game is None:
             return []
         if self._raise_dead is None:
             self._raise_dead = deathrules.raise_dead(self.game)
-        return self.deaths.tick(self.game, self.tsr_hdr, loading, self._raise_dead)
+        due, self._deaths_due = self._deaths_due, self.deaths.tick(self.game, self.tsr_hdr, loading, self._raise_dead)
+        return due
 
     def _strong_pass(self) -> None:
         """The strongest spells on the enemies' lists as the Options tab's box is (enemyspells.py)."""
@@ -3868,8 +3872,9 @@ class DiceLog:
             theirs = lambda record: record[0].owner < game.PARTY_SIZE
             self._effects = Counter({r: n for r, n in self._effects.items() if theirs(r)})
             self._effect_deadlines = {r: d for r, d in self._effect_deadlines.items() if theirs(r)}
-        started = [self._no_giver(eff, spell) for eff, spell, _ in (current - self._effects).elements()]
-        ended = [eff for eff, _, _ in (self._effects - current).elements()]
+        told = lambda records: [r for r in records.elements() if not deathrules.ours(self.game, *r)]  # (they say their own)
+        started = [self._no_giver(eff, spell) for eff, spell, _ in told(current - self._effects)]
+        ended = [eff for eff, _, _ in told(self._effects - current)]
         refreshed = []
         for record, previous in self._effect_deadlines.items():
             # The event can briefly disappear while the effect is still active.

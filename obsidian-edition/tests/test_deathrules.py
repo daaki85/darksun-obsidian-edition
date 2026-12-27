@@ -202,6 +202,15 @@ class BleedingTests(Case):
         struct.pack_into("<h", self.m, HDR + psiblast.TSR_BLAST, 12)
         self.assertEqual(self.fall(0, 14), ["Dag falls, bleeding at -2: dead at -10"])
 
+    def test_put_down_by_psionic_blast_alone(self):
+        """Imagined wounds put them down with hit points of their own left: no bleeding, till real ones run out."""
+        self.tick()
+        struct.pack_into("<h", self.m, HDR + psiblast.TSR_BLAST, 12)
+        self.assertEqual(self.fall(0, 2), [])
+        self.assertEqual(self.round(20), [])
+        self.assertEqual(self.state(0), (0, game.OUT_COLD))
+        self.assertEqual(self.fall(0, 13), ["Dag falls, bleeding at -3: dead at -10"])
+
     def test_foes_and_followers_are_the_games(self):
         self.tick()
         at = CREATURES + 7 * game.CREATURE_SIZE
