@@ -31,12 +31,11 @@ import math
 import struct
 from typing import Dict, List, NamedTuple, Optional, Set, Tuple
 
-from . import combatlog, game, labels, targeting
+from . import combatlog, game, hover, labels, targeting
 
 KEY_FLAGS, ALT = 0x417, 0x08  # the BIOS's shift flags (0:0417h), and either Alt held
 STUCK_AFTER = 30.0  # seconds Alt may read as held before it is taken for stuck (Alt+Tab away)
 DRAW_LIST, DRAW_COUNT, DRAW_SIZE, DRAW_MOST = 0x6690, 0x1F72, 8, 600  # DS: the game's draw list
-POINTER = 0xA133  # DS: the game's pointer, x and y on the screen
 MAP_HEIGHT = 8  # a map thing's record: how far its picture reaches above its feet
 MAP_OBJECT = 0x1A  # ... and its object's number
 TRIGGERS_PTR, TRIGGER_SIZE, TRIGGERS_MOST = 0x42CC, 13, 512  # DS: far pointer to the triggers
@@ -64,6 +63,8 @@ SIDE_NEUTRAL = 4
 HOSTILE_SIDES: Optional[int] = None
 PERSON, FOE, DOOR, CONTAINER, BODY, ITEM, USED = "person", "foe", "door", "container", "body", "item", "use"
 RING = 1  # (DSCLOG's ring kind: two pixels thick, tinted twice)
+UNDER_PICTURE = 4  # ... and this with it: the ring's middle at the foot of the thing's picture, not at its point
+OFF_POINT = 6  # (a picture whose foot is farther than this from the thing's point, across or down, gets that)
 NAMED = labels.SLOTS
 NAME_INK = (255, 236, 170)
 FOE_INK = (255, 120, 100)
@@ -89,6 +90,7 @@ class Mark(NamedTuple):
     x: int     # its feet on the map
     y: int
     up: int    # how far above them its name goes
+    aside: bool = False  # its picture isn't over its feet (aside)
 
 
 def alt_held(guest) -> bool:
@@ -163,6 +165,17 @@ def item_kind(item: bytes, typ: bytes, obj: int, name: str, found: Dict[int, Set
     return None
 
 
+def aside(record: bytes) -> bool:
+    """The picture of the map thing with this RECORD stands off its point: a body, a bag, a button or a drain hangs down
+    and right from it, where a chest or a person stands on it. (False too while its picture isn't loaded: no size.)"""
+    box = hover.box(record, (0, 0))
+    if box is None:
+        return False
+    x, y = struct.unpack_from("<hh", record, targeting.MAP_FEET)
+    left, top, right, bottom = box
+    return abs((left + right) // 2 - x) > OFF_POINT or abs(bottom - y) > OFF_POINT
+
+
 def marks(gd) -> List[Mark]:
     """Everything on the map a click does something with, wherever the view is."""
     guest, ds = gd.guest, gd.ds * 16
@@ -198,7 +211,10 @@ def marks(gd) -> List[Mark]:
             if what == PERSON:
                 name = TALKERS.get(abs(obj), name)
             if what:
-                out.append(Mark(thing, what, name[:1].upper() + name[1:], x, y, up))
+                off = aside(record)
+                if off:  # (its picture hangs from its point: the name just over that, not a figure's height)
+                    up = max(UP_OVER, y - hover.box(record, (0, 0))[1] + UP_OVER)
+                out.append(Mark(thing, what, name[:1].upper() + name[1:], x, y, up, off))
     return out
 
 
@@ -224,7 +240,7 @@ def hand(gd, view: View) -> Tuple[int, int]:
     if view.wide and combatlog.pointer_place(gd.guest) & HAND:
         x, y = gd.guest.read(HAND_AT, 2)
         return view.left + x * HAND_DOTS, view.top + y * HAND_DOTS
-    return struct.unpack("<hh", gd.guest.read(gd.ds * 16 + POINTER, 4))
+    return struct.unpack("<hh", gd.guest.read(gd.ds * 16 + targeting.POINTER, 4))
 
 
 def ring_table(found: List[Mark], camera: Tuple[int, int], view: View = View()) -> bytes:
@@ -233,7 +249,7 @@ def ring_table(found: List[Mark], camera: Tuple[int, int], view: View = View()) 
     out = bytearray(game.THINGS)
     for m in found:
         if view.wide or -NEAR <= m.x - camera[0] < VIEW_W + NEAR and -NEAR <= m.y - camera[1] < VIEW_H + NEAR:
-            out[m.thing] = RING
+            out[m.thing] = RING | (UNDER_PICTURE if m.aside else 0)
     return bytes(out)
 
 

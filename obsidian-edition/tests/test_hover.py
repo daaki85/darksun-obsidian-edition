@@ -51,7 +51,7 @@ def scene(near=True, **more):
 
 def point(log, x, y, under=FOE, mode=hover.WALK, on_map=1):
     m, ds = log.guest.mem, DS * 16
-    struct.pack_into("<hh", m, ds + usable.POINTER, x, y)
+    struct.pack_into("<hh", m, ds + targeting.POINTER, x, y)
     struct.pack_into("<HH", m, ds + hover.ON_MAP, on_map, under)
     struct.pack_into("<H", m, ds + hover.MODE, mode)
 

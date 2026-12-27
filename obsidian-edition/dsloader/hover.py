@@ -32,7 +32,7 @@ same figure takes its place and it never takes theirs).
 import struct
 from typing import Callable, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import combatlog, game, hitchance, labels, quiver, targeting, usable
+from . import combatlog, game, hitchance, labels, quiver, targeting
 
 UNDER = 0xBCB  # DS: the thing the game last found under the pointer (FFFFh: none)
 ON_MAP = 0xBC9  # DS: 1 with the map up and nothing over it (2: a window, a menu, a talk, a screen)
@@ -64,7 +64,7 @@ def look(gd) -> Look:
     guest, ds = gd.guest, gd.ds * 16
     on_map, under = struct.unpack("<HH", guest.read(ds + ON_MAP, 4))
     mode, = struct.unpack("<H", guest.read(ds + MODE, 2))
-    return Look(on_map == 1, under, mode, struct.unpack("<hh", guest.read(ds + usable.POINTER, 4)),
+    return Look(on_map == 1, under, mode, struct.unpack("<hh", guest.read(ds + targeting.POINTER, 4)),
                 struct.unpack("<hh", guest.read(ds + targeting.CAMERA, 4)))
 
 
