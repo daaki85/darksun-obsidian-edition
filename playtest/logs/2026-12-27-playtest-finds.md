@@ -12,13 +12,12 @@ Dark Sun Recompiled in the wide view, two programs side by side: 3.0.1 as it sto
 | Both games, SPELLS, a level turned to that isn't asked for yet | "IS LEARNED!", then forgotten; the highest level shows after each pick | refused, with PICK 1ST LEVEL SPELLS FIRST; the window opens at the level to pick from |
 | Shattered Lands, `fountain-user`, the hand on a foe beyond the game's own view | "Unseen 5+ (80%)", another guard's | no chance until the view has come nearer |
 | Wake, a reply list with no words above it (a script of the test's own) | small, no numbers | as wide as the others, numbered |
+| Wake, the playtester's save after Tyr's ambush, the look pointer on a body | the body a second time, larger, under the loot window | once, where it lies |
 | Shattered Lands, a window opened while the view moves | the bright map round it | the map as it is lit |
 
 ## Not played, or not seen
 
 - The hit label in Wake and the reply list in Shattered Lands: the same code for both games.
-- The second body beside Wake's loot window did not come in three openings of the program before; its cause (pixels kept under the pointer drawn
-  as the pointer's) was read from the code and the playtest's picture.
 
 ## Learned
 
@@ -26,3 +25,5 @@ Dark Sun Recompiled in the wide view, two programs side by side: 3.0.1 as it sto
   the camera set to the same place.
 - A reply list for a test in Wake needs no walk: `ravprobe.py` with a few bytes of script on a talk that can be reached.
 - In Wake's `ravager-roost`, Reyhan rents the room by the replies 1, 1, 2; the bed is in the room at the far right.
+- The second body shows only when the game's own small view (its corner: DS:1408h and 140Ah in Wake) has the body near its middle, so the window
+  opens at its upper left. Scroll there with the pointer at the picture's edge; a camera written into memory leaves stale pictures behind.

@@ -18,12 +18,15 @@ attached, nothing saved after a test edit. The faults are the playtests' of the 
    after, the key is the pointer at once (DS:1440h 3), and back in the pack the arrow returns. `selling-junk-celgor`, a bow: the same.
 9. **Kalaobuta charmed** (Thy'rokh's Charm Mammal; her saves set to fail after two she made): the fight ends, she is gone, and her club, her book
    and the note lie on the ground, each once and unspoiled (the item records read: 30014 and 31033 with their own powers, 11 and 54).
-10. **Silvain, the Alliance's healer** (the first half's save, SAVQ03): before, global 30 went from 0 past 252 in 1.2 seconds and she was back; after,
-   she waited, said "Just step over here to the font", healed the party there and said "There, now".
+10. **Silvain, the Alliance's healer** (the first half's save, SAVQ03): before, global 30 went from 0 past 252 in 1.2 seconds and she was back.
+   A longer count (14,400: a minute in DOSBox) was over in some ten seconds on Recompiled, so the count is jumped over. After, on Recompiled in the
+   wide view: still at the font after 25 seconds, "Just step over here to the font", the party healed there, "There, now".
+11. **The bath house at 23:00 in the wide view**, Recompiled with this branch lifted: the old table's blue inside, the new one's warm light.
 
 ## Learned
 
-- A script's handler that counts (06h) counts passes of the game's loop, about 240 a second in DOSBox: a wait of 300 is 1.2 seconds. GPL 182's was the only
+- A script's handler that counts (06h) counts passes of the game's loop, about 240 a second in DOSBox: a wait of 300 is 1.2 seconds,
+  and less on Recompiled, so no such count holds. GPL 182's was the only
   such wait past 20 in either game's scripts.
 
 - A script's TAKE (5Ch) with a count of 1 spoils a thing that isn't a stack: its word at +02h is its power, not a count. 32767 takes it whole.

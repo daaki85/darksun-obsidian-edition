@@ -100,10 +100,21 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Dev**: `swap_place` in both games' DSUN.EXE needs a new Recompiled lift; no helper changed.
 
 **A click or Escape while DONE makes a character** (both games, branch `claude/playtest-finds`)
+**The creation screen, from the playtests of 3.0.1** (both games, branch `claude/playtest-finds`)
 
+- **Fixed**: a preserver made after another was not offered the mod's new spells that one had learned (Friends, Fogbolt and the others).
+- **Fixed**: once a preserver had been made with NEW in the middle of a game, clicks on the ground no longer walked the party until the game was
+  started again: the creation screen stayed open, unseen, and took them.
+- **Fixed**: a preserver made in a dead member's place is asked for its spells.
+- **Fixed**: an Elementalist's first sphere could be lost and the second one count twice, if the page was turned after the second was marked.
+- **Fixed**: in *Wake of the Ravager* Detonate was given unasked. A character with P-KINESIS picks four powers now, one with P-METAB has Mind
+  Blank as everyone does, and a psionicist picks 17, Detonate among those on offer.
+- **Fixed**: DONE isn't lit for a ranger who has no sphere yet, and the number of powers left to pick, beside EXIT, can be read.
+- **Dev**: `cr_done_board`, `cr_blank_new_spells`, `cr_new_alive`, `cr_marked_first`, `cr_marked_second`, `psi_table`, `cr_done_ranger`,
+  `pk_left_seen`; no helper changes, a new lift; `tests/test_creation_done.py`.
 - **Fixed**: a click as the last spell's window closed ("... IS LEARNED!") went to the creation screen under it. On the die it rolled the finished
   character again: the new hit points were added to the old (81 of 37) and the kit was lost. The screen takes no click and no key now from DONE until
-  it closes. **Dev**: `cr_done_begun`, `cr_done_clicks`; no helper changes, but Recompiled needs a new lift; `tests/test_creation_done.py`.
+  it closes. **Dev**: `cr_done_begun`, `cr_done_clicks`, `cr_done_over`; no helper changes, but Recompiled needs a new lift; `tests/test_creation_done.py`.
 
 **Wake's faults from the playtests** (branch `claude/wake-playtest-faults`, from the playtests of 3.0.1)
 
@@ -113,8 +124,8 @@ Releases, newest first (2.20.0 and older in the archive):
   first click. The elves' evening words come once. The dice log names a trap's spell so ("Fireball from a trap", not "from ?").
 - **Fixed: Wake of the Ravager**: Kalaobuta killed left her club and book twice, one set spoiled: what she leaves when charmed came as
   well. Tyr's bath house and the south half of the templars' hall have their warm light at night. The area maps too large for their
-  frame show. The heap of coins called Fountain is Coins. The Alliance's healer Silvain waits about a minute at her font for
-  the party to follow, and heals it; she left after a second.
+  frame show. The heap of coins called Fountain is Coins. The Alliance's healer Silvain waits at her font until the party
+  comes, and heals it; she left after a second.
 - **Docs**: only Shattered Lands' cleric/thief has both buttons, Turn Undead and picking pockets.
 - **Dev**: `ravmaps.py`; `spell_page_again`, `spell_page_colours` and `held_pointer` in both programs, so Recompiled needs a new lift; no helper changes.
 

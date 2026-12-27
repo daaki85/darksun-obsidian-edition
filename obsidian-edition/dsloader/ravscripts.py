@@ -82,9 +82,10 @@ SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "chest_disarm": (325, 0x58B, bytes.fromhex("18e28c228f0389258f00"), bytes.fromhex("18e28c228f0389258f02")),
     #   healer_waits: Silvain, the Alliance's healer, says "Come with me", runs to her font (5, 70) and waits there for the
     #   party while her handler (GPL 182 at 1h) counts global number 30 past 300, then goes back. It counts passes of the
-    #   game's loop, about 240 a second: 1.2 seconds, so she was back before anyone could follow and nobody was healed.
-    #   14,400 now, about a minute (the only wait of the kind longer than 20 passes in the game's scripts).
-    "healer_waits": (182, 0x78, bytes.fromhex("18871ed9012c"), bytes.fromhex("18871ed93840")),
+    #   game's loop, 240 a second in DOSBox and several times that on Recompiled: she was back within a second, and nobody
+    #   was healed. No count holds on every machine, and number 30 is other scripts' too, so the count and the way
+    #   back are jumped over (as debug_sight's prints): she waits until the party comes.
+    "healer_waits": (182, 0x75, bytes.fromhex("06871e18871ed9012c3e008413020f67"), bytes.fromhex("640085") + b"\x61" * 13),
     #   peon_look: a camp's peons each get the look handler of their kind's script (GPL 45 at C3Ch: the
     #   leaders' kinds -137, -131, -135, -133, the peons' -138, -132, -136, -134); the last peon's (CDBh)
     #   went to -133, its leader, so peon -134 said nothing when looked at.
