@@ -1160,7 +1160,7 @@ DOSBox-X).
 - The follow-up code audit's P1 (the sequel figures zip) settled by the owner: it stays in the mod.
 
 **Docs: the follow-up docs review** (#263)
-- [Wake of the Ravager's page](obsidian-edition/RAVAGER.md#not-in-the-sequel-yet) now ends with what
+- [Wake of the Ravager's page](obsidian-edition/RAVAGER.md#the-mod-in-the-sequel) now ends with what
   Shattered Lands has from the mod and the sequel doesn't yet, each checked against the code.
 - The README says the in-game-rolls start and Show Save are Shattered Lands only; DEVELOPMENT-KITS no
   longer calls the Shinobi's casting, the arrows' cast sound and `ARROWS_FORBID` missing in the sequel.

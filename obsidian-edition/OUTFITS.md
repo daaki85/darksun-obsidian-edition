@@ -32,7 +32,7 @@ How it works:
   a Cleric's or a Fighter's, but one of its own, with something of each (a Cleric/Fighter dwarf wears
   pale bone caps over cream linen).
 - **The thri-kreen** has no outfit on the map. It has one painting for every build.
-- **A combination outside the roster** keeps the game's own figure on the map. The ready-made
+- **A combination of classes with no outfit** keeps the game's own figure on the map. The ready-made
   party's elf [Cilla](#cilla) has a dedicated outfit for her three classes.
 - **The creation screen** changes the painting and the small figure as a class, the race or the sex is
   picked. With no class picked, the painting is Shattered Lands' own picture of the figure (the
@@ -41,8 +41,8 @@ How it works:
   figure, standing, in their outfit and what they wear.
 - **The Loader's [Characters tab](LOADER.md#the-characters-tab)** shows each member's painting on
   their card; a build with none keeps the game's own creation figure.
-- A game whose figures have been changed to other sizes (another mod's) keeps the game's own
-  pictures, where the outfits wouldn't fit.
+- **If another mod has changed the size of the game's figures**, the game keeps its own pictures, as
+  the outfits wouldn't fit.
 
 How many each race has:
 
@@ -57,9 +57,8 @@ How many each race has:
 | Mul | 18 (the game has a mul man only) | 18 |
 | Thri-kreen | none | 1 |
 
-In the pictures below, the man is on the left and the woman on the right. The map's figures stand
-facing you, with nothing worn, as each is drawn in the game, twice the size; the paintings are
-twice the size too, on the inventory's parchment.
+In the pictures below, the man is on the left and the woman on the right. They carry no equipment and are
+shown at twice their size in the game.
 
 ## Humans
 
@@ -169,13 +168,10 @@ the start.
 
 ## In Wake of the Ravager
 
-Started from the Loader, the sequel dresses the party as Shattered Lands does: the same outfits on the
-map, in a fight, in the party column and in the creation screen's small figure, the same paintings on
-the inventory and the creation screen, and the gear drawn over them. The pictures are taken from your
-Shattered Lands folder at each start and put in the sequel's colours, the ones no area of it changes.
-So they look a little different, the skin a little tanner (the sequel's own colours are [left as they are](RAVAGER.md#the-sequels-colours)).
-More of Shattered Lands' look in the sequel, the talk portraits at Shattered Lands' size among it:
-[Shattered Lands' look in the sequel](RAVAGER.md#shattered-lands-look-in-the-sequel).
+When you start Wake from the Loader, your party wears the same outfits there: on the map, in a fight, beside
+the party and in the paintings, with the gear drawn over them. The pictures come from your own Shattered
+Lands folder and use Wake's colours, so the skin looks a little tanner.
+[More of Shattered Lands' look in the sequel](RAVAGER.md#shattered-lands-look-in-the-sequel).
 
 ![The human man's and woman's inventory paintings in Wake of the Ravager's colours, in each of the eight classes](docs/outfits/ravager-portraits-human.png)
 

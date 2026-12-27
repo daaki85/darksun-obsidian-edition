@@ -476,7 +476,7 @@ Run `Area Editor.bat` to build a map and connect it to the game. **Both games.**
 
 #### Reading old writing
 
-[Thieves can decipher Dagolar's book in Shattered Lands and two texts in the sequel](RAVAGER.md#the-mod-in-the-sequel). **Both games.**
+[Thieves can decipher Dagolar's book in Shattered Lands and two texts in the sequel](RAVAGER.md#other-deadlines-and-encounters). **Both games.**
 
 ## Graphics
 
@@ -508,7 +508,7 @@ Run `Area Editor.bat` to build a map and connect it to the game. **Both games.**
 
 ### The sequel redrawn
 
-[People and monsters match the look of Shattered Lands](RAVAGER.md#the-sequels-figures-redrawn). **Wake of the Ravager only.**
+[People and monsters match the look of Shattered Lands](RAVAGER.md#shattered-lands-look-in-the-sequel). **Wake of the Ravager only.**
 
 ## Controls
 

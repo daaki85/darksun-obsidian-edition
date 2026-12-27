@@ -244,7 +244,7 @@ Attacking or ending the turn or fight reveals you. WAIT preserves hiding until a
 - Sunlight outdoors halves a thief's hiding except for Assassins, Military Scouts and Cilla. A roof shelters you. Turning off Day and night means permanent day.
 - Rangers use thief chances at ranger level. Halve hiding indoors instead.
 - Carrying a [lit item](ITEMS.md#carried-lights) at night halves hiding even indoors.
-- Cloaks add 10 to hiding, boots 10 to silent movement. Elvenkind cloaks guarantee at least 95 outdoors or 90 indoors regardless of light. Matching boots guarantee at least 95 silent movement. See [Wake gear](RAVAGER.md#the-mod-in-the-sequel).
+- Cloaks add 10 to hiding, boots 10 to silent movement. Elvenkind cloaks guarantee at least 95 outdoors or 90 indoors regardless of light. Matching boots guarantee at least 95 silent movement. See [hiding in Wake](RAVAGER.md#every-feature-in-the-sequel).
 - At Merzol's haystack in Shattered Lands the best thief or ranger tries both rolls to search unseen. Add 10 to silent movement at night.
 
 ### Saving throws
@@ -359,7 +359,7 @@ Exits don't work during combat. Enemies can start another fight.
 ### Difficulty
 
 Choose **Esc → Options → Game Difficulty**. Balanced is standard. Changes affect everyone outside the party, including allies.
-HP change only for new arrivals. Check older imported parties for Hideous. In Wake this also sets your [volcano deadline](RAVAGER.md#the-mod-in-the-sequel).
+HP change only for new arrivals. Check older imported parties for Hideous. In Wake this also sets your [volcano deadline](RAVAGER.md#the-volcano).
 
 | | Easy | Balanced | Hard | Hideous |
 |---|---|---|---|---|

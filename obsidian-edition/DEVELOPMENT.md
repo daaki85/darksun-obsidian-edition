@@ -588,7 +588,7 @@ its own:
   the port found in the program (its addresses, records, screens, the transfer and the audit's checks) is
   in the playtest guide's [Wake of the Ravager recipes](../playtest/RESEARCH-RAVAGER.md) and the three
   pages it lists; what the sequel has only in part, and why, is on the
-  player's page ([not in the sequel yet](RAVAGER.md#not-in-the-sequel-yet)).
+  player's page ([the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel)).
 
 What was checked in the game, and how, is in the [playtest logs](../playtest/logs);
 the pages link the log where one was kept ("Verified: log").

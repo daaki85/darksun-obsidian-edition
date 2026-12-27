@@ -1,55 +1,55 @@
 # Wake of the Ravager
 
-Wake of the Ravager is the second game. Start fresh with [its party](#the-sequels-own-party), make your own or [bring your party from Shattered Lands](#taking-the-party-to-wake-of-the-ravager).
+Wake of the Ravager (Wake) is the second game, and a harder one from its first fight on. Play it with [its own four](#the-sequels-own-party), with a party you make, or with [your party from Shattered Lands](#taking-the-party-to-wake-of-the-ravager). [Your first evening](FIRST-EVENING.md#if-you-start-with-wake-of-the-ravager) shows how to win that first fight.
 
-**Back up your saves before you start.** The Loader converts them. Always use it to play afterwards. The game alone can show items as money bags or stop during a fight.
+**Back up Wake's folder before the first start.** The mod changes Wake's save files, and after that the game can't read them without the Loader. You can [change them back](#your-sequel-saves-are-converted).
 
 ## Starting the sequel
 
-[Install both games](README.md#requirements). Click **Play Wake of the Ravager**. If asked, choose each game's folder. On Windows you can also use `Play Wake of the Ravager (no Loader window).bat`. Check `play.log` if it fails.
+Install [both games](README.md#requirements), then press **Play Wake of the Ravager** in the Loader. If it asks for a game, choose the folder with that game's `DSUN.EXE` in it.
+
+On Windows you can also double-click `Play Wake of the Ravager (no Loader window).bat`. If the game doesn't start that way, the reason is in `play.log`.
 
 ### Your sequel saves are converted
 
-At each launch the Loader checks the [sequel's save folder](README.md#where-your-saves-are). It converts the roster (`CHARSAVE.GFF`), `DARKRUN.GFF`, `DARKSAVE.GFF` and saves 01–10 with prefixes SAVE, SAVB, SAVC, SAVD or SAVQ. It skips converted files and copies with other names.
+A saved character in Wake has no room for the mod's weapon training. So the Loader makes that room at every start, in the list of characters (`CHARSAVE.GFF`), in `DARKRUN.GFF`, in `DARKSAVE.GFF` and in every save, the quick saves too. **From then on play Wake only from the Loader.** On its own, the game shows the mod's items as money bags and can stop in the middle of a fight.
 
-Each conversion backs up the file first, for example as `CHARSAVE.GFF.42H`. A later conversion **replaces that backup**. Keep separate copies.
+The Loader copies each file before it changes it. The copy has `.42H` at the end of its name, and the next one replaces it, so keep a backup of your own too.
 
-**Before removing the Loader or playing without it**, restore your original files or convert back. Converting back drops weapon specializations and backs up each file as `NAME.48H`. In the Loader folder run the command for your system. Replace FOLDER with the sequel's game folder.
+**To play Wake without the Loader again**, put your backup back or have the Loader change the files back. Do that before you delete the Loader. When the files change back, your characters lose their weapon training. Open a command prompt in the Loader's folder and type this, with the path of Wake's folder in place of FOLDER:
 
-- Windows `py -3-64 -m dsloader.ravager narrow "FOLDER"`
-- Linux `python3 -m dsloader.ravager narrow "FOLDER"`
+- Windows: `py -3-64 -m dsloader.ravager narrow "FOLDER"`
+- Linux: `python3 -m dsloader.ravager narrow "FOLDER"`
 
-Starting through the Loader again converts them again.
+This copies each file first as well, with `.48H` at the end. The next start from the Loader changes them again.
 
 ## Taking the party to Wake of the Ravager
 
-In the Loader, open **Options → Wake of the Ravager**. Click **Take the party to Wake of the Ravager...**. In Dark Sun Recompiled use **Transfer a party → Obsidian Loader**. SSI transfer can turn mod items into money bags.
+1. In the Loader, open **Options**, then **Wake of the Ravager**, and press **Take the party to Wake of the Ravager...**.
+2. Choose the Shattered Lands save with your party in it. The save itself isn't changed.
+3. The Loader asks before it goes on. If Wake already has characters with the same names, the question lists them: **Yes** replaces them with this party, **No** keeps them and adds the party beside them, and **Cancel** stops.
+4. Wait up to half a minute. Then a window lists what came across.
+5. Start Wake from the Loader, choose **CREATE CHARACTERS** and **ADD** your party there. Then press **START GAME**.
 
-1. Choose the Shattered Lands save that holds your party. The Loader copies them to Wake's list of available characters (the roster).
-   Your original save stays as it was.
-2. The Loader asks whether to go on. If the roster already has characters of the same names, it lists
-   them: **Yes** replaces them with this party, **No** keeps them and puts the party in free places,
-   and **Cancel** stops.
-3. A window lists what came across.
-4. Start Wake of the Ravager from the Loader and **ADD** the party on its CREATE CHARACTERS screen.
+**Playing on Dark Sun Recompiled?** Its own menu has the same button: **Obsidian Loader**, under **Transfer a party**. The **SSI transfer** beside it is for a party that never played with the mod. It turns the mod's items into money bags.
 
-The Loader reserves four places for the supplied characters and can import up to twelve others. If there isn't room, remove unwanted characters in the sequel and try again. A failed transfer leaves the roster alone. Each transfer saves the previous roster as `CHARSAVE.GFF.BAK`, then `.BAK-2` and so on.
+Wake's list has room for twelve characters of yours beside its own four. If too few places are free, nothing is changed: delete some characters in Wake, then try again. The Loader also keeps the list as it was, as `CHARSAVE.GFF.BAK`, then `.BAK-2` and so on.
 
 ### What comes with you
 
-- **Experience.** Each member can bring 749,999 XP in one class, 374,999 each in two or 249,999 each in three. For humans who changed class, subtract the XP needed for the old levels from the cap. The transfer report shows any excess.
-- **Characters.** You keep spells, [kits](KITS.md#in-wake-of-the-ravager) and [weapon choices](WEAPON-SPECS.md#in-wake-of-the-ravager). Dead members stay dead. The game rolls 3 to 12 months once for everyone. Each member has that many chances in twelve to [age a year](FEATURES.md#ages-and-magical-aging).
-- **Money.** Imported members split your coins equally. The first gets the remainder. Add them on day one to collect their shares in place of the starting 5,000. Late arrivals bring nothing. Renaming a member preserves the share. Each pays once per new game, even if you reload or remove and add them again.
-- **Story.** Custom maps can use past decisions. The first member with a history supplies it. The sequel's own dialogue stays the same. Check the dice log for the story and money on day one.
-- **Gear.** Bring everything except weapons made by spells. Weapons keep their kind and material. Map makers' changes carry over. Some names shorten to about 18 letters. Use **USE** to read letters. Scrolls for missing spells and old quest objects become keepsakes. See [imported items](ITEMS-RAVAGER.md#shattered-lands-items-in-the-sequel).
+- **Your characters**, with their spells, powers, [kits](KITS.md#in-wake-of-the-ravager) and [weapon training](WEAPON-SPECS.md#in-wake-of-the-ravager). Three to twelve months pass between the games, so some of them may be [a year older](CHARACTERS.md#ages). The dead stay dead.
+- **Experience**, up to Shattered Lands' limit: 749,999 points for one class, 374,999 in each of two or 249,999 in each of three. A human who changed class brings that limit less what the old class's levels cost. The list at the end tells you what stayed behind.
+- **Money.** Each of you carries an equal share of the party's coins. Add all four before you press START GAME: whoever joins after the first day brings nothing. Your coins replace the 5,000 that a new game starts with.
+- **Gear.** Weapons, armour and magic items keep their powers. A scroll becomes Wake's scroll or spellbook of the same spell. Quest items, and scrolls of spells that Wake hasn't got, become keepsakes, which you can only carry and sell. You can still read letters: right-click one and press **USE**. Only weapons made by a spell stay behind. [What becomes of each item](ITEMS-RAVAGER.md#shattered-lands-items-in-the-sequel) (spoilers).
+- **Your story.** Wake's own people don't speak of what you did in Shattered Lands. Maps that players make for Wake can.
 
-**Location spoilers for Shattered Lands.** Grey's Scale chest and helm become metal pieces of equal protection. The silt runners' weapons become a javelin and a bone short sword. Last Word stays cursed. The Judge's Collar becomes a necklace. Draj gear keeps its powers, including Moonlight's night bonus. The Golem's Heart is a keepsake.
+**Don't delete `RAVITEMS.GFF`.** It holds the items that the Loader made for Wake, and it lies beside Wake's saves. Without it your party would lose them. If it's missing, the Loader names the characters and saves that need it. [Updating from 2.21.7 or older?](README.md#updating) Copy it from the old Loader's `dos` folder.
 
-Keep `RAVITEMS.GFF` with the saves. When [updating](README.md#updating) from 2.21.7 or earlier, copy it from the old Loader's `dos` folder too. If it's missing, check the launch warning for affected saves and members before transferring again. For transfers before 3.0.0, letters work on load. Transfer again and start fresh for changed items, money and history.
+**Did your party cross before 3.0.0?** Their letters can be read now. For their money, their story and items that a map maker changed, take them across again and start a new game.
 
 ## The sequel's own party
 
-Start a new game for full spell slots. Loading keeps the slots left. Check **Effects** for each member's bonuses.
+Press **START GAME** with no characters made and you get these four. The mod gives each of them weapon training and, with **Kits** on, something of a kit.
 
 | Character | Weapon specialization | With kits |
 |---|---|---|
@@ -58,106 +58,96 @@ Start a new game for full spell slots. Loading keeps the slots left. Check **Eff
 | **Terrannus**, human earth cleric | the long sword, his kit's chosen weapon spec | a **Crusader** (a warrior's THAC0, expertise with the long sword, a warrior's extra attacks), at the kit's full cost: one fewer spell slot at each spell level |
 | **Ar'Anda**, elf preserver, psionicist and thief | | the **Elven Shadow-walker's** hiding (never halved in daylight), and she **casts in light armour** (leather, or of no material), though a multiclass preserver |
 
-On start or load Terrannus holds his sword on the right and shield on the left. With **New items**, Ar'Anda gets Shadowseeker, a short sword +1 that reveals invisible creatures. If there's no room for another effect, try loading later. Until then, or with the option off, she keeps her long sword +1. She can't equip it again once she puts it down.
+The **Effects** screen lists what each of them has. Ar'Anda holds **Shadowseeker**, a short sword +1 that lets her see invisible enemies. With **New items** off she has a long sword +1 instead. Don't put that one down: she can't take it up again.
 
 ## Saves in the sequel
 
-Use **RESTART** to return to the title even in combat.
+Saving and loading work [as in Shattered Lands](PLAYING-WITH-THE-MOD.md#saving-and-loading), quick saves and autosaves too. Two things differ:
 
-- When you [load a game](PLAYING-WITH-THE-MOD.md#saving-and-loading), PgUp and PgDn skip empty pages.
-  Close QUICK to return to your last regular page. Long area names can take the place of the time on autosaves.
-- Restore [named saves](LOADER.md#named-saves) from **Named saves (Wake of the Ravager)**.
-  The Loader converts them as needed. Restart to see them.
-- With quick saves on, F5 saves your game. Use the game menu to change sound effects.
+- **F5** is the quick save. In the original game it turned the sound effects on and off. That switch is in the game menu now.
+- The Loader keeps [copies of your saves under their names](LOADER.md#named-saves) in a folder of Wake's own, **Named saves (Wake of the Ravager)**. If you put one back while Wake is running, start the game again to see it.
 
 ![Wake of the Ravager's load window opened with F9 on the QUICK page (its button greyed): two quick saves named by the date and time, Quick - 15 Octavus, 08:04 and 08:06, the newest chosen, and the PAGE 1 to PAGE 4 and QUICK buttons under LOAD and EXIT](docs/ravager-save-pages.png)
 
 ## The mod in the sequel
 
-- Click to skip a film or the narrated opening. Raise **MESSAGE DELAY** for up to eight extra seconds to read notices. Click or press a key to dismiss one.
-- See [the map controls](PLAYER-GUIDE.md#the-games-keys) and [how to open a body](PLAYER-GUIDE.md#playing).
-- To undo a move after your last step, close **END MOVE** with **Escape**, then press **F10**.
-- **Journal → Quests** tracks 43 deeds. Six can appear before you finish them.
-- If people share a portrait, use **Name speaker...** to label it. Each game keeps its own names.
-- At creation, **DONE** offers spells, then powers, then weapons. **EXIT** lets the game finish. **EDIT** keeps powers if classes and disciplines stay the same.
-- A new warrior gets a +1 weapon of the first kind chosen. Twohand Sword and Crystal Sword share a choice. Bloodletter counts as a long sword.
+Most of the mod works the same way in both games, [the keys](PLAYER-GUIDE.md#the-games-keys) too. A few things are different in Wake:
 
-See [starting levels and advancement](CHARACTERS.md#in-wake-of-the-ravager), [magic](MAGIC.md) and [the dice log](DICE-LOG.md#in-wake-of-the-ravager).
+- **Notices** such as NO PATH FROM HERE are gone in a blink. To have more time to read them, raise **MESSAGE DELAY** in the game's options. A click or a key closes a notice at once.
+- **Taking a move back.** After your last step Wake opens the **END MOVE** box. Press **Escape** to close it, then **F10** to go back to where you started.
+- **Quests.** The Journal knows 43 of Wake's deeds. Most of them appear only when you have done them.
+- **Names.** Many people in Wake share a face, so the Loader's Journal may show the wrong name. Put it right with **Name speaker...**.
+- **Music** comes from the game's CD, so choosing a music device, MT-32 or GUS changes nothing.
+
+[The levels](CHARACTERS.md#in-wake-of-the-ravager) go up to 30, and [the spells](MAGIC.md#wake-of-the-ravager) to the tenth. The Grey Isles, the City of Draj and the mod's other new stories are in Shattered Lands only.
 
 ### Every feature in the sequel
 
-Use [Features and changes](FEATURES.md) for the full list. These details matter in Wake.
+[Features and changes](FEATURES.md) marks every feature that works in both games. In Wake these follow rules of their own:
 
-- For hiding, Tyr's streets, the forest, the Jann's desert, the Silt Sea Islands, the Clouds and Limbo count as outdoors. See [Ranger Boots](ITEMS-RAVAGER.md#other-worn-items-in-the-sequel) and [Drakeclaw Glove](ITEMS-RAVAGER.md#shields-and-gloves-in-the-sequel) for skill bonuses.
-- A cleric/thief sees Turn Undead instead of the purse on USE. Right-clicking the purse gives no description. No weapon here earns experience points (XP) for theft.
-- Lower Resistance lasts 10 rounds plus one per level. Heat Exhaustion gives −2 to hit and to saves for ten rounds per level with no save. Focus Heat from an item deals 2d6+6 damage.
-- Read the Tome of Understanding or Manual of Quickness in Action **in combat**, on the reader's turn. Right-click it in the pack and click its icon. See [when and how to learn from spellbooks](MAGIC.md#learning-preserver-spells).
-- The sequel uses CD music. MT-32 and GUS settings have no effect.
-- When changing class to preserver, choose four starting spells, or five as a Scholar.
-- **New spells** takes effect next launch. With [Defilers' scrolls](FEATURES.md#defilers-scrolls), enemies can drop teaching spellbooks worth 3,000 per spell level.
+- **Hiding.** Tyr's streets, the forest, the Jann's desert, the Silt Sea Islands, the Clouds and Limbo count as the open sky. [Ranger Boots](ITEMS-RAVAGER.md#other-worn-items-in-the-sequel) help you to move silently and the [Drakeclaw Glove](ITEMS-RAVAGER.md#shields-and-gloves-in-the-sequel) to climb.
+- **Picking pockets.** A cleric who is also a thief can't do it in Wake: the USE screen has room only for Turn Undead.
+- **Two books.** Read the Tome of Understanding and the Manual of Quickness in Action **during a fight**, on their reader's turn. Right-click the book in the pack, then click its icon.
+- **Spells.** Lower Resistance lasts ten rounds and one more for each level. Heat Exhaustion lasts ten rounds for each level. An item that casts Focus Heat deals 2d6+6 damage.
+- **Scrolls that teach** are spellbooks here. [Any defiler can drop one](FEATURES.md#defilers-scrolls).
 
-**Story spoilers ahead.** The rest of this page names people, places and timed events.
+## Places and deadlines
 
-#### Travelling and shopping
+**Story spoilers.** The rest of this page names people, places and events in Wake.
 
-- The caravan from Tyr goes to the Jann Oasis. For the forest, take the road to Humbleton.
-  Check [travel times](PLAYING-WITH-THE-MOD.md#travel-and-waiting) before setting out.
-- At night watch for feyrs in Tyr. Visit Shadow Square to trade or gamble, or [rest at an inn](MAGIC.md#resting).
-- The year is Wind's Reverence. Shops give 10% off on festivals. Personal discounts such as Tasarla's for the Veiled Alliance add to the leader's Charisma discount. There are no arena prizes.
+### Travelling and shopping
 
-#### The volcano
+- For the forest, take the road to Humbleton, which is two hours from Tyr. For the Jann Oasis, ask the caravan master at Tyr's main gate. The caravan takes two days, and two more to come back.
+- After dark, feyrs hunt in the streets of Tyr. In Shadow Square elves trade and gamble until morning.
+- You can rest at a fire ring, or in a room that you have paid for [at an inn](MAGIC.md#resting).
+- Shops take 10% off on festival days. A shopkeeper's own discount, such as Tasarla's for friends of the Veiled Alliance, is added to the one for your leader's Charisma.
 
-**Resting at the fire ring triggers the eruption.** If you leave by tapestry during the eruption, you lose the temple for good.
-See [how to get there](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map).
+### The volcano
 
-There are two countdowns on the game clock. Read the times from easiest to hardest difficulty.
+**Resting at the temple's fire ring sets off the eruption**, so do your resting before you go there. If you leave by the tapestry during the eruption, you can never come back to the temple. [How to get there](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map).
 
-1. In the core you have **4, 3, 2½ or 2 hours**. A red flash marks each quarter of the countdown.
-2. To escape you have **90, 75, 60 or 45 minutes**.
+You have two deadlines, by the game's own clock, and both depend on the [difficulty](PLAYER-GUIDE.md#difficulty).
 
-Each second left on the two countdowns earns 4 XP. On the way back through the temple you have half an hour.
+| | Easy | Balanced | Hard | Hideous |
+|---|---|---|---|---|
+| In the core | 4 hours | 3 hours | 2½ hours | 2 hours |
+| The escape | 90 minutes | 75 minutes | 60 minutes | 45 minutes |
 
-#### Other deadlines and encounters
+The screen flashes red after each quarter of the time. Every second left at the end earns 4 experience points. On the way back through the temple you have half an hour more.
 
-- Allow four hours for Kell's sword or Elovan's gloves and 8–36 hours for Zydeko's scrolls or Xarax's potions.
-- Romila waits 15 minutes after the Lord Warrior's men fall.
-- A thief tries Read Languages on the Pay Schedule first. Otherwise, or on failure, roll a twenty-sided die at or below Intelligence minus 16. Look again to retry. Reading it changes no quest. A thief who reads Zydeko's shelf records earns 500 XP and a Stone Skin scroll once per game.
-- With [strongest spells](FEATURES.md#the-enemies-strongest-spells), watch for six spells from level 14 wizards, level 15 templars and the Lord Warrior. Defilers include the Lord Warrior, El, Fermin, the Pyramid's defilers, the Yuan-ti, Solurnis and Raenika.
+### Other deadlines and encounters
+
+- Kell needs four hours for the crystal sword, and Elovan four hours for the gloves. Zydeko's scrolls and Xarax's potions take 8 to 36 hours.
+- Romila waits for you for 15 minutes once the Lord Warrior's men have fallen.
+- The Pay Schedule is in old writing. A thief may be able to read it. Anyone else needs an Intelligence of 17 or more and some luck, but can look again as often as they like. The story doesn't depend on it.
+- A thief who reads the old records on Zydeko's scroll shelf earns 500 experience points and a scroll of Stone Skin.
+- [The strongest spells](FEATURES.md#the-enemies-strongest-spells) come from wizards of level 14, templars of level 15 and the Lord Warrior.
+- The defilers who may drop a spellbook are the Lord Warrior, El, Fermin, the Pyramid's defilers, the yuan-ti, Solurnis and Raenika.
 
 ## Shattered Lands' look in the sequel
 
-For the sequel's menus and icons, clear **Shattered Lands' screens and icons in Wake of the Ravager** in Options and restart. See [class outfits](OUTFITS.md#in-wake-of-the-ravager).
+Wake's people, monsters and furniture are redrawn in the style of Shattered Lands, and your party wears the same [class outfits](OUTFITS.md#in-wake-of-the-ravager). [The list of monsters](CREATURES.md#monsters-in-wake-of-the-ravager) marks the redrawn ones. The colours are still Wake's own, so a picture from Shattered Lands can look a little different here.
 
-## The sequel's figures redrawn
-
-The [monster list](CREATURES.md#monsters-in-wake-of-the-ravager) marks the redrawn creatures.
+The menus and icons are Shattered Lands' too. For Wake's own, clear **Shattered Lands' screens and icons in Wake of the Ravager** in Options and start the game again.
 
 ## The mod's gear in the sequel
 
-Look up [gear, effects and locations](ITEMS-RAVAGER.md#wake-of-the-ravagers-items).
+[Wake's items](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) lists everything and where it is. The mod adds weapons of kinds that Wake hardly had, and armour, rings and robes. Nineteen of Wake's own items and seven psionic bracelets were in the game's files but nobody had them. Now somebody does.
 
-For the weapons grouped together in the item list, use this table. Read across for the bonus you want.
+**Start a new game to find it all.** In an older save the shops get the new stock once, but people and chests keep what they had.
+
+This table has the places of the weapons that the item list groups together:
 
 | Weapon | +1 | +2 | +3 |
 |---|---|---|---|
-| Short Sword | Metal, Notaku in Tyr | Obsidian, a Draxan in Tyr | Metal, a body from Urik in the Crypt |
-| Pick | Metal, the mines' Receptionist | Stone, the kitchen crate in the Underdark on the third mine level, with Warden's Arms | Metal, Keign on the Silt Sea Islands |
-| Great Axe | Metal, a Draxan in Tyr | Bone, a Draxan in the Pyramid | [Miner](ITEMS-RAVAGER.md#magic-weapons-in-the-sequel) |
-| Cahulaks | Bone, a Draxan who uses them | Obsidian, the Runner in the yuan-ti tunnels | [Tantris](ITEMS-RAVAGER.md#magic-weapons-in-the-sequel) |
-| Polearm | Metal, a Draxan with a polearm in Tyr | Bone, a Draxan on the volcano's third level | [Urik team](ITEMS-RAVAGER.md#magic-weapons-in-the-sequel) |
+| Short sword | metal: Notaku's stall in Tyr | obsidian: a Draxan in Tyr | metal: a body in the Crypt |
+| Pick | metal: the Receptionist in the mines | stone: the crate in the Underdark's kitchen | metal: Keign on the Silt Sea Islands |
+| Great axe | metal: a Draxan in Tyr | bone: a Draxan in the Pyramid | obsidian: a Miner |
+| Cahulaks | bone: a Draxan who fights with them | obsidian: the Runner in the yuan-ti tunnels | bone: Tantris in El's temple |
+| Polearm | metal: a Draxan in Tyr who fights with one | bone: a Draxan on the volcano's third level | bone: the dead team from Urik in the Crypt |
 
-The weaponer sells the plain weapons except picks. Try the receptionist or two other stalls for those. Armourers sell the Bone Helm.
-
-Start a new game for all the loot, including Warden's Plate and Chitinward +1. The bridge guard carrying the chest piece appears as a Draxan. Warden's Plate doesn't slow you down. Older saves keep existing names, bracers, chest contents and people's gear. Shops get new stock once. Bought items stay sold.
-
-- With **New spells**, look after the Short Sword +1 on pages two and three at Notaku's. Cat's Grace costs 6,000. Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends cost 3,000 each. Only four fit in an older game. Three wizards also carry Fogbolt, Spook or Reflected Image. Learn [high-level spells](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager) when you gain a level.
-- With **New items**, the Armorer and a Salesperson sell AC 8 [bracers](ITEMS.md#bracers-of-defense) for 6,000 instead of AC 9. Older saves offer both.
-- If you charm Kalaobuta in the templars' meeting room, look where she stood for Pebble to Boulder, Toothed Club +2, Bracelet of Life Drain and her note.
-
-## The sequel's colours
-
-Wake keeps its own colours, even on pictures from Shattered Lands.
-
-## Not in the sequel yet
-
-Shattered Lands quests stay in that game. You can still bring their rewards across.
+- **Plain weapons.** Tyr's Weaponer sells them all but the picks. The Receptionist and two other stalls have those. The Armorers sell the Bone Helm.
+- **[New spells](FEATURES.md#new-wizard-spells).** Notaku in Tyr sells a spellbook for each of the six, on the second and third pages of his list. Cat's Grace costs 6,000 ceramic pieces and the others 3,000 each. Three of Wake's wizards carry one too. In an older save Notaku has room for only four.
+- **Bracers of Defense.** An Armorer and a Salesperson in Tyr sell a pair of [AC 8](ITEMS.md#bracers-of-defense) for 6,000.
+- **Warden's Plate** is the best metal armour in Wake but for Promere's, and it doesn't slow you down. The Templar who breaks the bridge in the volcano's core wears its chest piece, and looks like a Draxan. [The item list](ITEMS-RAVAGER.md#body-armour-in-the-sequel) has the places of the other three.
+- **Kalaobuta**, in the templars' meeting room, leaves her things on the floor if you win her over with a charm: a spellbook of Pebble to Boulder, the Toothed Club +2, a Bracelet of Life Drain and her note.

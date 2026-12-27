@@ -328,7 +328,7 @@ Preservers lose Monster Summoning I–III and Black Tentacles. Add Otiluke's Res
 | 9 | Bigby's Crushing Hand, Crystal Brittle, Immunity to Undeath, Level Drain, Meteor Swarm, Monster Summoning VII, Mordenkainen's Disjunction, Power Word Kill, Prismatic Sphere, Tempest, Time Stop, Volcanic Circle |
 
 Add these common priest spells. Use the following element table instead of the first game's.
-See also [Wake's spell changes](RAVAGER.md#the-mod-in-the-sequel).
+See also [Wake's spell changes](RAVAGER.md#every-feature-in-the-sequel).
 
 | Level | Every priest, more | Druids only, more |
 |---|---|---|
