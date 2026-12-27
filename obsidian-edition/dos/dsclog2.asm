@@ -27691,8 +27691,9 @@ h_resume   dd 0
 ; TARGET_MOUSE: after PANEL_MOUSE (DS the game's): Enter's click (T_CLICK): the pointer put a little
 ; above the chosen enemy's feet (INT 33h 4) and the game's own mouse handler called there with a left
 ; press and a letting go, as the mouse driver calls it (the game reads clicks from the handler it set
-; with INT 33h 0Ch, not from its main loop's call for the pointer: that handler found by INT 33h 14h,
-; given back at once). Registers kept.
+; with INT 33h 0Ch, not from its main loop's call for the pointer). It is the game's (GAME_HANDLER, as SL's
+; TARGET_CLICK has it), not the driver's MOUSE_EVENT: that one's PANEL_EVENT kept the click from the game when the
+; enemy stood where the combat log's panel lies, and Enter did nothing (2026-12-27). Registers kept.
 EVENT_LEFT_PRESS equ 2
 EVENT_LEFT_LEAVE equ 4
 target_mouse:
@@ -27722,21 +27723,12 @@ target_mouse:
         jl .out
         cmp dx, 198
         jg .out
+        cmp word [cs:game_handler + 2], 0
+        je .out
         mov [cs:t_x], cx
         mov [cs:t_y], dx
-        mov ax, 0x14                    ; the game's handler: swapped for none, then given back
-        xor cx, cx
-        push cs
-        pop es
-        mov dx, t_none
-        int 0x33
-        mov [cs:t_handler], dx
-        mov [cs:t_handler + 2], es
-        mov [cs:t_mask], cx
-        mov ax, 0x14
-        int 0x33                        ; (CX, ES:DX: the game's again)
-        cmp word [cs:t_handler + 2], 0
-        je .out
+        mov [cs:mp_x], cx               ; (where the pointer is from here on, as MOUSE_EVENT keeps it)
+        mov [cs:mp_y], dx
         mov ax, [cs:main_ticks]
         add ax, HIT_PASSES
         mov [cs:hit_until], ax
@@ -27767,14 +27759,11 @@ t_event:                                ; the game's handler called with event A
         mov dx, [cs:t_y]
         xor si, si
         xor di, di
-        call far [cs:t_handler]
+        call far [cs:game_handler]
         pop es
         pop ds
         popa
         ret
-t_none: retf                            ; (the handler for the moment of the swap)
-t_handler dd 0
-t_mask    dw 0
 
 ; PAN_TICK: (PROBE_SCROLL's, DS the game's) DSCLOG's PAN: the Loader adds to PAN_X and PAN_Y (wrapping)
 ; the pixels the view is to scroll by (targeting.py: to the enemy chosen with Tab, when it is off the

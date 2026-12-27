@@ -70,6 +70,34 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed** (both games): a torch's box shows its value. The game leaves the line out of anything worth 1.
 - **Fixed: the dice log**: a fight that stops with no foe in sight and goes on at once from round 1 (the game's own rule) is summed up as one.
 - **Dev**: layout sheets with `hp` under `max hp`. `tests/test_wounded_people.py`, `test_item_box_lines.py`.
+**The mine car's ride to the Hourglass** (Wake of the Ravager, a playtest's find)
+
+- **Fixed: the game**: it stood still as the party landed in the Lower Mines' Hourglass. A thing there has an animation (3626) with no step
+  in the game's own file, and the game played the memory behind it. It has one step now (`still_script` in `dsloader/ravobjects.py`;
+  [the play](playtest/logs/2026-12-27-hourglass-stands-still.md)).
+
+**A quicker first start** (both games, branch `claude/quicker-first-start`)
+
+- **Changed**: a first start makes the game's files in about half the time for Shattered Lands (36 seconds to 18 on one machine) and three
+  quarters of it for Wake of the Ravager (16 to 12). Every file comes out the same. `loader.log` says when the window was up and when the files were ready.
+- **Dev**: `test_quick_start.py` holds the quicker parts to plain readings of their rules.
+
+**Quick saves after the clock was put back** (both games, branch `claude/quick-saves-in-order`, #1858)
+
+- **Fixed: quick saves and autosaves**: a save made in DOSBox after the computer's clock was put back counts as newer than the ones that
+  RecompLauncher had copied before it. F9 offered an older save, and F5 went over the newest. The same happened, with the clock right too, to
+  the first save made in DOSBox after saves of a Loader older than 3.0.0 had been copied.
+
+**The frames a second on a controller** (both games, Dark Sun Recompiled 0.3.1, branch `claude/controller-fps-button`)
+
+- **Changed**: the Keys page's controller pages name RT and the left stick pressed, which shows the frames a second or hides them as F12
+  does.
+**Enter on an enemy behind the combat log** (Wake of the Ravager, branch `claude/enter-under-the-log`, from a play for the
+manual's new page)
+
+- **Fixed: the game**: **Enter** attacks the enemy chosen with Tab also where the open combat log lies over their part of the map. The helper's click
+  went through its own mouse handler, which keeps a click on the log from the game, so the turn stood still though the log said "Enter attacks it".
+  Shattered Lands' Enter calls the game's handler itself and never had this.
 
 **A made character's numbers** (both games, branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
 
@@ -82,10 +110,21 @@ Releases, newest first (2.20.0 and older in the archive):
   way with two weapons; a new ranger's or psionicist's bow in the sequel is listed as the bow, not as its arrows
   (a bow in a save too, and one whose arrows are readied after it); a rest takes away hit points above the most (Aid's, Vampiric Touch's stayed for
   good); the log's rows don't go wrong for one picture as the view moves (Wake of the Ravager).
+- **Fixed: a weapon in the chest's place**: a new character's dagger or bow that lay over the armor after DROP and ADD, and struck from there, goes to the
+  backpack (both games, one in a save too). A new thief's spare dagger in Wake of the Ravager no longer strikes from the backpack every turn.
+- **Fixed: DUAL to preserver in Wake of the Ravager**: the first four spells are picked on CHOOSE A SPELL (a Scholar one more), as Shattered Lands' first
+  two are. The game handed out Grease, Magic Missile, Shield and Wall of Fog.
+- **Fixed: the game**: View Character writes a damage penalty as "1D8-1", not "1D8+-1".
+- **Fixed: the party's way into Wake of the Ravager**: a member given a new name there keeps the share of the party's money and the story; the dead come
+  across dead, not Animated, and the report says so; there is room for three parties beside the sequel's own four characters, which are no longer offered
+  for replacing; members of two parties have no number twice (EDIT NAME could write one over the other); scale legs are called Scale Armor, not Ring
+  Armor; a window says that the Loader is working, and the save is asked for where the newest one is.
 - **Fixed: the expanded combat log**: the foes under it can be pointed at and attacked (Recompiled), and the chance to hit is never another foe's.
-- **Fixed: the dice log**: Project Force's line gives the whole of its damage roll's target, and a spell with a fixed duration (Bless) says so once.
+- **Fixed: the dice log**: Project Force's line gives the whole of its damage roll's target, and a spell with a fixed duration (Bless) says so once; after
+  DUAL the log names the new class ("Terrannus is now a 1st level Preserver"), where it named the old one.
 - **Docs**: what a DUAL puts to sleep (not the hit points), a thief's alignments, a 2nd-level psionicist's six powers, a pick that raises a known
   power, which THAC0 is where. **Dev**: both helpers change; `tests/test_line_kits.py`.
+
 **Gifts go into a pack** (both games, branch `claude/sl-playtest-faults`, from the playtests of 3.0.1)
 
 - **Fixed: the game**: a gift fell to the ground when the member talking had a full pack, mostly without a word. It goes to another
@@ -406,6 +445,10 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
 **An item swapped for one on the ground** (both games, a playtest's find)
 - **Fixed: the game**: an item held on the pointer went far off, often where nobody can go, when another was picked up from the
   ground. It is put down where that one lay (`swap_place`: its feet, not the top of its picture; [the play](playtest/logs/2026-12-27-swapped-item.md)).
+
+**A new party with the first place empty** (both games). Characters made only in the second to fourth places: START GAME showed the arena's
+  corner with nobody in it. Whoever isn't the leader is set down off the map as they are made, and the empty first place counted as the
+  leader. Now the first member made or added leads (`lone_leader` in `dsloader/gamepatch.py`). The original game's own fault, found in review.
 
 **A smaller party after RESTART** (both games, branch `claude/restart-leader-freeze`)
 - **Fixed: the game**: Shattered Lands could stand still as a new game began after RESTART. The game kept the number of the last

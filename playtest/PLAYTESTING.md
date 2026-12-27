@@ -918,7 +918,7 @@ who stands there, the ground and the doors.
   6 in the sequel), in a fight. The way: Escape, Saves (240, 48), RESTART (145, 117), CREATE CHARACTERS (170, 97), a right-click on a slot (64, 52),
   ADD (110, 68), a name, ADD (66, 163), RETURN (266, 172), START GAME (170, 80). Gather leaves the menu open: Escape closes it.
   And make another member than the first the leader on VIEW CHARACTER (the small mark left of the portrait) before START GAME: a mend that only
-  ever saw the first one lead left the arena empty. In the sequel's creation board `ravclick_recomp.py` can leave the X pointer below the picture and
+  ever saw the first one lead left the arena empty. Try a party with the first place empty too ([log](logs/2026-12-27-empty-first-place.md)). In the sequel's creation board `ravclick_recomp.py` can leave the X pointer below the picture and
   click nothing: use plain window coordinates (`xdotool mousemove`, then the button held 0.2 s).
 - **A freeze report whose newest functions are all `fn_02257`** (or the sequel's twin) is the walk through the game's memory blocks with a block's header
   written over: walk them in `memory.bin` from the word at load segment:0FE7h (size and previous block, 2 words each) to the first that makes no
@@ -2019,7 +2019,9 @@ tools, and where each is described:
   start of a copy takes a minute or two before the window comes; wait for `xdotool search --name Recompiled`.
 - **A pretend controller** there: `DS_PAD_PLAY="110:start 113:go=940,765 116:a"` in the environment. Its seconds count from the
   window's opening and run on through the title, so put the first step after the load (110 for Shattered Lands, 85 for Wake).
-  It is plugged in at its first step: before that the game has no controller.
+  It is plugged in at its first step: before that the game has no controller. To try one button in many places, give it the same press
+  every 12 seconds, play on with xdotool, and grab the window at each `[pad] ... righttrigger=100` and `=0` line of the program's
+  log ([log](logs/2026-12-27-controller-fps-button.md)). Shattered Lands' title takes a click in the middle of the window for EXIT TO DOS: click its corner.
 - **A party that has been to many places** for the map: run `startat.py` from area to area; each arrival is remembered
   as a walked one is (`RGxx` in DARKRUN.GFF). Allow 15 to 20 seconds an area on Recompiled, and don't cut the list
   short with one long `timeout`.

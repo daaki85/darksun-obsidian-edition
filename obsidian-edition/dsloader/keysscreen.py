@@ -29,6 +29,7 @@ COLUMNS = (
 # The controller's pages, two sheets each, by an Xbox controller's names. (LS and RS are the sticks pressed in.)
 PRESSED = ("LS, RS", "press: zoom out, in")  # (the wide view's alone)
 SAVE = ("LB", "quick save")
+FRAMES = ("LS", "press: FPS on or off")
 CONTROLLER = (
     ((("ON THE MAP", (("L stick", "move the pointer"), ("A", "click: walk, talk"), ("X", "right click"),
                       ("B", "close a screen"), ("Y", "inventory"), ("D-pad", "walk"), ("LB, RB", "choose the leader"),
@@ -36,7 +37,7 @@ CONTROLLER = (
                       ("Start", "the game menu"), ("Back", "area map"))),),
      (("HOLD RT AND PRESS", (("A, B", "yes, no"), ("X", "loot a body or chest"), ("Y", "sell plain gear"), SAVE,
                              ("RB", "load a save"), ("Up", "spells and psionics"), ("Left", "view character"),
-                             ("Down", "combat log on or off"), ("Start", "Enter"))),)),
+                             ("Down", "combat log on or off"), FRAMES, ("Start", "Enter"))),)),
     ((("IN A FIGHT", (("LB, RB", "choose an enemy"), ("Y", "attack that enemy"), ("A", "click: move, attack"),
                       ("D-pad", "nudge the pointer"), ("Others", "as on the map"))),
       ("IN A WINDOW", (("A", "click"), ("X", "right click"), ("B", "close it")))),

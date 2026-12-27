@@ -10,10 +10,12 @@ fold() puts the pictures that look most alike together until 240 are left. On th
 differ by a few pixels of sand.
 """
 from collections import Counter
+from operator import getitem
 
 from .areas import SQ
 
 ROOM = 240
+WIDE = 20  # (bits: more than a picture's 256 pixels of 255 need)
 
 
 def _sheet(region, numbers, palette):
@@ -50,17 +52,18 @@ def _plain_differences(region, numbers, palette):
     """differences() without Pillow: each channel's mean of min(255, 4 * |a - b|) over the picture, rounded."""
     from .areashadows import pixels
     rgb = [bytes(v * 255 // 63 for v in palette[i*3:i*3+3]).ljust(3, b"\0") for i in range(256)]
-    flat = [b"".join(rgb[p or 0] for row in pixels(region["TILE", n]) for p in row) for n in numbers]
-    near = [min(255, 4 * abs(d)) for d in range(-255, 256)]
+    flat = [bytes(p or 0 for row in pixels(region["TILE", n]) for p in row) for n in numbers]
+    # (a pixel's three channels are summed as one number, WIDE bits each: with a sum for each, made pixel by pixel, a
+    # map with too many pictures took seconds of a start)
+    colours = sorted(set().union(*flat))
+    table = {a: {b: sum(min(255, 4 * abs(x - y)) << WIDE * k for k, (x, y) in enumerate(zip(rgb[a], rgb[b]))) for b in colours}
+             for a in colours}
     count, area, apart = len(numbers), SQ * SQ, {}
     for i in range(count):
-        a, pa = numbers[i], flat[i]
+        a, rows = numbers[i], [table[p] for p in flat[i]]
         for j in range(i):
-            b, pb = numbers[j], flat[j]
-            sums = [0, 0, 0]
-            for k in range(3):
-                sums[k] = sum(near[x - y + 255] for x, y in zip(pa[k::3], pb[k::3]))
-            apart[a, b] = apart[b, a] = sum((t + area // 2) // area for t in sums)
+            b, whole = numbers[j], sum(map(getitem, rows, flat[j]))
+            apart[a, b] = apart[b, a] = sum(((whole >> WIDE * k & (1 << WIDE) - 1) + area // 2) // area for k in range(3))
     return apart
 
 
@@ -73,10 +76,23 @@ def fold(region, key, palette, room=ROOM):
         return {}
     apart = differences(region, sorted(squares), palette)
     stands = {n: [n] for n in squares}  # The pictures each one is shown for.
+    # What it costs to show B for all that A is shown for. A join adds the one's costs to the other's, so only what the
+    # join changed is looked for again.
+    costs = {a: {b: squares[a] * apart[a, b] ** 2 for b in squares if a != b} for a in squares}
+    best = {a: min((cost, b) for b, cost in to.items()) for a, to in costs.items()} if len(squares) > 1 else {}
+    weight = dict(squares)
     while len(stands) > room:
-        _, _, gone, kept = min((sum(squares[n] * apart[n, b] ** 2 for n in stands[a]), sum(squares[n] for n in stands[a]),
-                                a, b) for a in stands for b in stands if a != b)
+        _, _, gone, kept = min((cost, weight[a], a, b) for a, (cost, b) in best.items())
         stands[kept] += stands.pop(gone)
+        weight[kept] += weight.pop(gone)
+        added = costs.pop(gone)
+        del best[gone]
+        for a, to in costs.items():
+            del to[gone]
+            if a == kept:
+                costs[a] = to = {b: cost + added[b] for b, cost in to.items()}
+            if (a == kept or best[a][1] == gone) and to:
+                best[a] = min((cost, b) for b, cost in to.items())
     shown = {n: kept for kept, group in stands.items() for n in group if n != kept}
     region[key] = bytes(shown.get(n, n) for n in region[key])
     return shown
