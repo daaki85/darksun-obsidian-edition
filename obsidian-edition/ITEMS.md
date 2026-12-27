@@ -19,14 +19,14 @@
 
 ## Every magic item
 
-Turn on [New items](FEATURES.md#new-items) for the full list. ***Bold italics*** mark additions. A dash under **Where** means no known source.
+These are the magic items in a game with [New items](FEATURES.md#new-items) on. ***Bold italics*** mark the mod's own. A dash under **Where** means that nobody has the item.
 
-Read **Bonus / power** to see what the item does. A story can be misleading. For example, the Golden Torque has no power.
+**Bonus / power** tells what an item really does. The stories you hear about an item can be wrong. The Golden Torque, for example, has no power.
 
 - If a weapon has an attack spell, it casts that spell on every hit without spending a charge.
   A protective spell helps you while you have the weapon ready.
-- [Put the item on](PLAYER-GUIDE.md#playing) to get a bonus to an ability score.
-  For example, the Belt of Might raises Strength to at least 24.
+- An item that raises an ability score does so while you [wear or hold it](PLAYER-GUIDE.md#playing).
+  The Belt of Might, for example, raises Strength to at least 24.
 
 ### Weapons
 
@@ -92,9 +92,9 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 
 ### Missile weapons and ammunition
 
-For the Bowyer's prize in Teaquetzl, stand at least 14 squares from the target and within 25 of the Bowyer.
-Use an archer with at least 17 DEX. Equip a plain bow, Bow +2, Phrain's Bow or Dunesong.
-Hit the centre to win six Arrows +2 once per game.
+The Bowyer in Teaquetzl gives six Arrows +2, once in a game, to an archer who hits the centre of the target.
+The archer needs DEX 17 or more and one of these bows: a plain bow, Bow +2, Phrain's Bow or Dunesong.
+Stand at least 14 squares from the target, and within 25 squares of the Bowyer.
 
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
@@ -278,7 +278,7 @@ Worn in a hand, in this game.
 
 ## Every mundane weapon
 
-Look for the Weapon Merchant and Bowyer in Teaquetzl and Jark and Kel in the Elven Caravan. **New** marks additions. You can start with a stone pick or find two in the Hot Springs. Deepbiter is the magic pick.
+The Weapon Merchant and the Bowyer are in Teaquetzl, and Jark and Kel are in the Elven Caravan. **New** marks what the mod adds. A stone pick can be your first weapon, and two more lie in the Hot Springs. Deepbiter is the magic pick.
 
 | Icon | Type | Material | Sold by | Carried by, or found in | Notes |
 |---|---|---|---|---|---|
@@ -330,7 +330,7 @@ Look for the Weapon Merchant and Bowyer in Teaquetzl and Jark and Kel in the Elv
 
 ## Every mundane armour piece
 
-Ring, brigandine and scale armour are bone. Subtract each piece's improvement from armour class (AC) 10. Lower is better.
+Ring, brigandine and scale armour are made of bone. Your armour class (AC) starts at 10, and each piece lowers it by the number in the table. Lower is better.
 
 | Worn on | Material | Item | AC better by | Sold by | Carried by, or found in | Notes |
 |---|---|---|---|---|---|---|
@@ -354,11 +354,11 @@ Ring, brigandine and scale armour are bone. Subtract each piece's improvement fr
 | Hand | wood | Shield | 1 | the Obsidian Smith (Draj) | Wyvern Master, Chaya, Elven Leader, Templar, a chest in the slave pens, Runner Leader and Court Guard (the Grey Isles), Count's Guard, Pehtucl, Balint and Maxtlixoco (Draj) | — |
 | Hand | leather | Shield | 1 | — | Keldar, Templar, Caravan Master, the arena's champions (the half-giant, the halfling, the elf) | — |
 
-In the slave pens, search the chest for bone scale chest, arm ![](docs/items/bone-scale-arm-armor.png) and leg ![](docs/items/bone-scale-leg-armor.png) pieces, a Bone Helm ![](docs/items/bone-helm.png) and Arrows +3. Kurzak wears a leather helm ![](docs/items/leather-helm.png).
+In the slave pens, a chest holds bone scale for the chest, the arms ![](docs/items/bone-scale-arm-armor.png) and the legs ![](docs/items/bone-scale-leg-armor.png), a Bone Helm ![](docs/items/bone-helm.png) and Arrows +3. Kurzak wears a leather helm ![](docs/items/leather-helm.png).
 
 ## The mod's new items
 
-Look for these three rewards.
+The game's makers meant to give you these three things, but the game never did. The mod does.
 
 | Item | Value in ceramic | Where to find it |
 |---|---:|---|
@@ -366,29 +366,39 @@ Look for these three rewards.
 | Feather | 5 | Hit the arena's vulture for two feathers. One nest also holds a feather with the magical fruit. |
 | [Leather Helm +1](#head) | 4,000 | A chest in the Subterranean Temple beneath Teaquetzl. |
 
-Start a new game to find everything. In an existing game, look for new gear on people in regions you haven't entered yet. Keep the Loader running for the arena ring and Thornwall. A thief can [steal](FEATURES.md#picking-pockets) Shadowseeker, Gutterknot and Mindshard.
+A new game has everything. In a game you have already begun, people carry the new gear only in areas you haven't entered yet. The arena's ring and Thornwall come from the Loader itself, so keep it running. A thief can [steal](FEATURES.md#picking-pockets) Shadowseeker, Gutterknot and Mindshard.
 
-For two-handed swords, lotulis, double spears, trikals, javelins and darts try Teaquetzl and the Grey Isles' merchants' isle. The latter sells metal two-handed swords and lotulis. Take a metal javelin from the slave pens' rack. Try Melkor in Gedron for an obsidian lotulis or bone great sword.
+The shops of Teaquetzl and of the Grey Isles' merchants' isle sell six kinds of weapon from Wake: two-handed swords, lotulis, double spears, trikals, javelins and darts. The merchants' isle has a metal two-handed sword and a metal lotulis. A metal javelin lies on the weapon rack in the slave pens. Melkor in Gedron sells an obsidian lotulis and a bone great sword.
 
 **Grey Isles loot**
 
-- Silt runners carry obsidian javelins (1d6 thrown) and bone polearms. Leaders have bone short swords and wooden shields.
-- Outpost and pens guards wear leather on chest, arms and legs and carry bone polearms. The captain wears Inixhide with leather arms and legs and wields Headsman. The market agent has an obsidian short sword, bow, 24 arrows and leather chest.
-- Check runners, guards, ssurran raiders and the pens' templar for fruit. Each of the judge's eight Court Guards carries an old obsidian long sword and wooden shield.
+- **Silt runners** carry obsidian javelins (1d6 when thrown) and bone polearms. Their leaders have bone short swords and wooden shields.
+- **The outpost's guards** and the guard at the pens carry bone polearms and wear leather on chest, arms and legs. Their captain wears Inixhide with leather arms and legs, and wields Headsman. The house's agent in the market has an obsidian short sword, a bow, 24 arrows and a leather chest.
+- **The judge's eight Court Guards** each have an old obsidian long sword and a wooden shield.
+- Some runners, guards and ssurran raiders have a piece of fruit.
 
 **Draj loot**
 
-- Market, store and temple guards have a lotulis, bow, 24 arrows and full leather. Jaguar Warriors carry obsidian long swords with full leather. Arena Guards carry those swords, bows and 24 arrows with leather chest and arms.
-- Elite Guards carry metal long swords with bone scale. Moon Priests carry lotulis with brigandine. Pehtucl, Balint and Kalkin's guards have obsidian long swords, wooden shields and bone scale. Kalkin's guards add leather helms.
-- House Tsalaxa guards and hired knives carry bone long swords with leather. Villa half-giants wear brigandine and carry two obsidian long swords each. Ydris has an obsidian dagger and leather. Check for fruit too.
-- Maxtlixoco carries Moonlight, Jaguar Helm, three Moonscale pieces and a wooden shield. The golem leaves its heart. Both arena braxat carry spiked clubs. One has the Braxat Shield, the other two gems.
-- Search villa and pyramid chests for gems, rings, clothes and gear. The archive has two scrolls.
+| Who | Weapons | Armour |
+|---|---|---|
+| Guards of the market, the stores and the temple | lotulis, bow, 24 arrows | leather on chest, arms and legs |
+| Jaguar Warriors | obsidian long sword | leather on chest, arms and legs |
+| Arena Guards | obsidian long sword, bow, 24 arrows | leather on chest and arms |
+| Elite Guards | metal long sword | bone scale |
+| Moon Priests | lotulis | brigandine |
+| Pehtucl, Balint, Count Kalkin's guards | obsidian long sword, wooden shield | bone scale, and a leather helm for Kalkin's |
+| House Tsalaxa's guards, the hired knives | bone long sword | leather |
+| The villa's half-giants | two obsidian long swords | brigandine |
+| Ydris | obsidian dagger | leather |
+| Maxtlixoco | Moonlight, wooden shield | Jaguar Helm, three pieces of Moonscale |
+| The two braxat in the arena | spiked club | one has the Braxat Shield, the other two gems |
 
-Across both regions you can search 97 containers, skeletons and junk piles without offence. Some are empty. Others hold coins, plain gear, gems or rings.
+The golem leaves its heart. Some people have a piece of fruit. The chests in the villa and the pyramid hold gems, rings, clothes and gear, and the pyramid's archive has two scrolls.
 
-With [Defilers' scrolls](FEATURES.md#defilers-scrolls), check bodies on both sides for random preserver scrolls. Each defiler gets one hidden 1-in-20 roll per fight. Replaying the fight rolls again. Mid-fight saves keep the result. New spells join the 69 possible spells when enabled. Scrolls sell for 3,000 per spell level.
+**Containers.** On the Isles and in Draj you can search 97 chests, jars, skeletons and heaps of junk. Nobody minds. Some are empty. The others hold a few coins or plain gear, and sometimes a gem or a ring.
 
-Check Balkazar, Wyrmias, Tara, the Troop Leader, arena Defilers, Dark Spiders, Spider Mother, the Hermit, Click-tunk!, Churr-te-tunk! and Cheee-smak-tunk!. Celgor keeps his own in the pens.
+**Defilers' scrolls.** With [this option](FEATURES.md#defilers-scrolls) on, each defiler in a fight has a 1 in 20 chance of carrying a scroll of a preserver spell. Look for it on the body. If you load a save from before the fight, the chance is new. A scroll sells for 3,000 ceramic pieces for each level of its spell.
+The defilers are Balkazar, Wyrmias, Tara, the Troop Leader, the arena's Defiler, the Dark Spiders, the Spider Mother, the Hermit, and the thri-kreen Click-tunk!, Churr-te-tunk! and Cheee-smak-tunk!. Celgor in the pens has a scroll of his own.
 
 ### Carried lights
 
@@ -403,29 +413,34 @@ Check Balkazar, Wyrmias, Tara, the Troop Leader, arena Defilers, Dark Spiders, S
 
 ![The Far Sands at night: a wide ring of white light around the party, one of them wearing the Lantern of Continual Light, and two salt traders in the dark beyond it](docs/lantern-continual-light.png)
 
-About one in three raiders, slavers, guards or Draxans carries a light at night. Celgor carries one too. Enemy lights drop as loot. Friendly lights stay with their owners. Prices exclude Charisma. The widest [light](FEATURES.md#day-and-night) counts.
+[How far each light reaches](PLAYING-WITH-THE-MOD.md#day-and-night) is on another page. If you carry more than one, the widest counts. The prices are before your leader's Charisma.
+At night about one in three raiders, slavers, guards and Draxans carries a light. So does Celgor. You can take it from an enemy's body.
 
-- With **Day and night**, a held torch lasts one hour. Stow it or turn the option off to save fuel. Rest, waiting and long journeys use none. Completing a rest refills all surviving torches, including packed ones. An interrupted rest gives nothing. Burnt torches vanish. Other people's torches stay full.
-- Lanterns and the coin last forever. The coin, Continual Light lantern and drawn Moonlight sword reach 60 pixels. The sword stays +2 with Day and night off.
-- Continual Darkness follows the wearer day and night until death. Within 60 pixels it blocks fires, torches and oil lamps. Where it overlaps continual light, both cancel. See [magical darkness](PLAYER-GUIDE.md#magical-darkness).
-- These items also shine when equipped.
+- **Torches** burn for one hour while you hold them, with **Day and night** on. In the pack they don't burn. A rest, a wait or a long journey uses no fuel.
+  A completed rest gives every torch you still have a full hour again. A torch that burns out is gone.
+- **Lanterns and the Eternal Light Coin** never run out.
+- **The Lantern of Continual Darkness** spreads darkness almost four squares around its bearer, by day too. Torches, oil lamps and fires don't shine in it.
+  Where it meets the coin or the Lantern of Continual Light, both go out. See [magical darkness](PLAYER-GUIDE.md#magical-darkness).
+- **Moonlight**, the sword, shines as far as the coin while you wield it.
+
+These items shine too, while you wear or hold them:
 
 | Item | Worn | Its light | Game |
 |---|---|---|---|
-| Dark Flame, ***Searing Blade*** | A hand | a torch's, 30 pixels | both |
-| Chatkcha +1 (the one that burns what it hits) | Missile slot or a hand | a torch's, 30 pixels | both |
-| The blade of the Flame Blade spell, and in the sequel of Magma Blade | A hand | a torch's, 30 pixels, until the spell ends | both |
-| Light of Dawn | A finger | blue-white, 44 pixels, as far as a lantern | both |
-| Crystal Sword | A hand | blue-white, 30 pixels, as far as a torch | Wake of the Ravager |
-| Fire Ruby | Neck | a lantern's, 44 pixels | Wake of the Ravager |
+| Dark Flame, ***Searing Blade*** | A hand | as far as a torch | both |
+| Chatkcha +1 (the one that burns what it hits) | Missile slot or a hand | as far as a torch | both |
+| The blade of the Flame Blade spell, and in the sequel of Magma Blade | A hand | as far as a torch, until the spell ends | both |
+| Light of Dawn | A finger | blue-white, as far as a hooded lantern | both |
+| Crystal Sword | A hand | blue-white, as far as a torch | Wake of the Ravager |
+| Fire Ruby | Neck | as far as a hooded lantern | Wake of the Ravager |
 
-Packed gear gives no light. These lights need no fuel. Like torches they halve hiding at night and go dark in magical darkness.
+They need no fuel, and in the pack they are dark. Like a torch, they halve their bearer's hiding at night, and magical darkness puts them out.
 
-The lantern slot below the waist leaves your belt free even with Day and night off. Switching moves nothing. Old belt lanterns still work. If another mod uses the slot, wear the lantern on your belt.
+A lantern has its own place below the waist, so you can wear a belt too. In an older save, a lantern in the belt's place still works.
 
 ### Prices
 
-Prices in ceramic pieces top out at 65,535.
+These are the prices in ceramic pieces. The game can't ask more than 65,535 for anything.
 
 | Item | Price |
 |---|---|
@@ -483,24 +498,25 @@ Prices in ceramic pieces top out at 65,535.
 
 ### The Warden's Plate
 
-Find this metal set in [Wake](ITEMS-RAVAGER.md#body-armour-in-the-sequel). Pieces from old Shattered Lands saves carry over. You need a class that can wear chain. Check [class limits](CHARACTERS.md#what-each-class-may-use).
+This set of plate mail +1 is in [Wake](ITEMS-RAVAGER.md#body-armour-in-the-sequel), a piece at a time. It used to be in Shattered Lands, and a party from an older save keeps its pieces.
+It is metal, for [classes that can wear chain](CHARACTERS.md#what-each-class-may-use).
 
-From AC 10, subtract 4 for the chest, 3 each for arms and legs and 2 for the helm. The set gives AC −2. Turn off [Helms give AC 1](FEATURES.md#helms-give-ac-1) and the helm saves only one point, for AC −1. Grey's Scale +2 arms and legs also save 3 each.
+The full set takes you from AC 10 to AC −2. The chest lowers your AC by 4, the arms and legs by 3 each and the helm by 2. With [helms give AC 1](FEATURES.md#helms-give-ac-1) off, the helm lowers it by 1, and the set gives AC −1.
 
 ### The Chitinward
 
-Only a thri-kreen can wear these shell plates. Even druids, psionicists and kits barred from armour can wear them. They have no material. Each piece counts for the gladiator armour bonus of one fifth of your level.
+Only a thri-kreen can wear these plates of shell: one each for the chest, arms and legs. Classes and kits that wear no armour can wear them too.
 
-- **Shattered Lands** gives one point per piece, taking AC 5 to 2. For the chest fight the Tohr-kreen in the champions' bout. Find the arms on the Wyrm School Guardian and the legs on the Gemfields thri-kreen with Skycutter.
-- **Wake** has amber plates worth two points each, taking AC 5 to −1. The chest gives Free Action. Imported green pieces keep their lesser protection. Older saves update to these values.
+- **In Shattered Lands** the set takes a thri-kreen from AC 5 to AC 2. The Tohr-kreen in the [champions' bout](PEOPLE.md#the-champions-bout) has the chest. The Guardian in the Wyrm School has the arms, and the thri-kreen with Skycutter in the Gemfields has the legs.
+- **In Wake** a better set, with amber plates, goes from AC 5 to AC −1. Its chest also gives Free Action. The green pieces from Shattered Lands stay as they are.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-chitinward).
 
 ### Bracers of Defense
 
-Wear **BRACERS/DEFNS** on your arms in either game. Subtract the plus from AC 10. A +4 pair gives AC 6. Any class can wear them and preservers can cast.
+In the game these are called **BRACERS/DEFNS**, and you wear them on the arms. Any class can. They give you a fixed AC: 10 less their plus, so a +4 pair gives AC 6. A preserver can cast in them.
 
-Arm, leg or chest armour or any helm cancels the benefit. Shields, rings, cloaks, circlets and crowns are compatible. See [Wake pairs](ITEMS-RAVAGER.md#arm-and-leg-armour-in-the-sequel).
+They work only while you wear no armour on chest, arms or legs, and no helm. A shield, rings, cloaks, a circlet and a crown are fine. [Wake has pairs](ITEMS-RAVAGER.md#arm-and-leg-armour-in-the-sequel) of its own.
 
 | AC 8 · Celgor | AC 6 · Arena defiler | AC 5 · Dagolar, Highest Sun's prize | AC 4 · Balkazar, Wyrmias | AC 2 · Wake of the Ravager |
 |---|---|---|---|---|
@@ -510,7 +526,7 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 ### Robes
 
-Only preservers, psionicists and druids can wear robes. Equip one on the chest. Armour on arms, legs or head cancels its AC bonus. You can still cast and benefit from bracers and protection rings or cloaks.
+Only preservers, psionicists and druids can wear these robes. A robe goes on the chest and lowers your AC by its plus, as long as you wear no armour on arms, legs or head. You can cast in it. Bracers, and rings and cloaks of protection, add to it.
 
 | Icon | Robe | What it does |
 |---|---|---|
@@ -524,7 +540,8 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 ### Icons and names
 
-Dropped items show their icons. A magic weapon glints in the same colours on its wielder. The game puts material first and shortens names to 15 letters. Check the Loader or log for full names like Ring of Protection (**RING/PROTECTION**) and Cloak of Protection (**Cloak/Protectn**).
+An item on the ground shows its icon. A magic weapon glints in the colours of its icon while somebody holds it.
+The game has room for 15 letters, so it shortens some names: **RING/PROTECTION** is a Ring of Protection and **Cloak/Protectn** a Cloak of Protection. The Loader and the dice log have the full names.
 
 ![Two item icons from the inventory screen: Arrowbane, a silver circlet, and the Sunking Crown, a gold crown](docs/head-items.png)
 
@@ -532,28 +549,30 @@ Dropped items show their icons. A magic weapon glints in the same colours on its
 
 ### Alagorn's stories
 
-Bring magic items to Alagorn in the Painted Badlands. Look under the item's kind before **Nothing**. Under **Weapons or Armor**, try **Arena weapons** for cahulaks, lotulis, double spears and trikals. Try **Missile weapons** for Windlash, Dunesong, Skycutter, javelins, darts and spell arrows.
+Alagorn in the Painted Badlands knows a story for almost every magic item. Bring the item, and choose its kind in the talk. Under **Weapons or Armor**, choose **Arena weapons** for cahulaks, lotulis, double spears and trikals, and **Missile weapons** for Windlash, Dunesong, Skycutter, javelins, darts and spell arrows.
 
-Celgor's scrolls have no story. Bracers, protection rings and cloaks share one story per kind. Each old Warden's Plate piece tells part of Haldren's story.
+Celgor's scrolls have no story. All bracers share one, and so do the rings and the cloaks of protection.
 
-In both games Recompiled's wide item box shows powers and often a short history. Emberlash and Ironwhirl use the space for the cahulaks rule.
+In Dark Sun Recompiled's wide view, the item box itself shows an item's powers, and often a short history.
 
 ### Pehtucl's chest
 
-Start a new game with **New items, magical and mundane**. Stand beside the head templar's chest in the slave pens for the Cloak of Protection +1 and Eternal Light Coin.
+The head templar's chest in the slave pens holds a Cloak of Protection +1 and the Eternal Light Coin. It is there in games that you start with **New items, magical and mundane** on. It is locked and has a poisoned needle.
 
-- A thief checks the poisoned needle first, removing or triggering it, then picks the lock. After failure switch thieves or gain a thief level to retry.
-- Others can bash it. Start at 5% per try and add 5 percentage points at Strength 18, 20, 22 and 24. This triggers any remaining needle.
-- Detect Traps or the party's best trap finder may still catch it. Otherwise the opener takes 2d6 poison damage. The chest stays open.
+- **A thief** looks for the needle first, and then picks the lock. After a failure, use another thief or come back with one more thief level.
+- **Anyone else** can bash the chest open. The chance is 5% for each try, and 5% more at Strength 18, 20, 22 and 24. This sets the needle off if it is still there.
+- **If the needle goes off**, your best trap finder may still avoid it. With the spell Find Traps you always do. Otherwise whoever opens the chest takes 2d6 damage from the poison.
+
+Once open, the chest stays open.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#pehtucls-chest).
 
 ## Items against acid
 
-With [item saves](PLAYER-GUIDE.md#acid), use the better chance in each row. Match material and magical bonus in both games. Only worn chest, arm and leg armour can break. Lose at most one piece per hit, the first to fail.
+The tables show how often an item [survives acid](PLAYER-GUIDE.md#acid), by its material and its magical bonus. The better number in a row counts. In both games only the armour on your chest, arms and legs can break, and no more than one piece for each hit.
 
-- **Shattered Lands** checks armour on each Rampager acid hit even if you save. Babau touch poisons instead.
-- **Wake** checks the first held melee weapon against Crystal Brittle. If it survives, check armour. Bows, slings and chatkchas are safe.
+- **In Shattered Lands** the danger is the Rampager's acid. Each of its hits can take a piece of armour, even if you make your saving throw.
+- **In Wake** it is the spell Crystal Brittle. It can take the melee weapon in your hand, or else a piece of armour. Bows, slings and chatkchas are safe.
 
 ### Chest
 
@@ -574,7 +593,7 @@ With [item saves](PLAYER-GUIDE.md#acid), use the better chance in each row. Matc
 
 ### Arms and legs
 
-Each piece on its own, as the chest.
+Each piece is checked on its own.
 
 | Item | Saved in the game | Saved with the mod |
 |---|---|---|
@@ -595,7 +614,7 @@ Each piece on its own, as the chest.
 
 ### Weapons held
 
-A weapon spell counts as a magical power.
+A weapon that casts a spell counts as one with a magical power.
 
 | Item | Saved in the game | Saved with the mod |
 |---|---|---|
