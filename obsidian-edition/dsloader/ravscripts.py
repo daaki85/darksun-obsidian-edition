@@ -651,6 +651,38 @@ _THANKS, _THANKS_PLACES = _code(_test(("var", 135, 46), "==", ("n", 5)), "if", _
 SCRIPT_DETOURS += (scriptfixes.Repair(70, 286, _TREASURY, _THANKS, "sultan_treasury", _THANKS_PLACES),)
 
 
+def _hide_sales():
+    # Recount on return even after a refusal. L17 belongs to the whole talk,
+    # so it can also describe a previous sale of the other kind.
+    def count(item):
+        return ("op", gpl.Op(0, 51, [("n", 32766), 16, 18, [(0, 4, item), (1, 2, None)]]))
+
+    for at, item, slot, was in ((4247, -3019, 3, "188e113e10a2168f008203"),
+                                (4332, -3335, 4, "188e113e10f7168f008204")):
+        now = gpl.encode_op((22, [count(("n", item)), ("var", 2, slot)]))
+        yield scriptfixes.Repair(150, at, bytes.fromhex(was), now, f"hide_count_{slot}")
+
+    # TAKE removes a batch. Use the difference in party counts, even for a
+    # partial transfer. Keep the first deal's full price for two or more.
+    take = bytes.fromhex("5c7fffe28c1f820ae17ffe270f")
+    held = count(("op", gpl.Op(0, 31, [("var", 130, 10)])))
+    sold = ("var", 130, 9)
+    for at in (4693, 5093):
+        price = []
+        if at == 4693:  # The repeat path already multiplies after TAKE.
+            price = [gpl.encode_op((22, [("n", 0), ("var", 5, 0)])),
+                     _test(sold, ">", ("n", 1)), "if",
+                     gpl.encode_op((22, [("expr", [("n", 1000), "*", sold]), ("var", 5, 0)])), "endif"]
+        now, places = _code(
+            gpl.encode_op((22, [held, ("var", 2, 9)])), take,
+            gpl.encode_op((22, [("expr", [sold, "-", "(", held, ")"]), ("var", 2, 9)])),
+            _test(sold, "<=", ("n", 0)), "if", b"\x15", "endif", *price)
+        yield scriptfixes.Repair(150, at, take, now, f"hide_payment_{at}", places)
+
+
+SCRIPT_DETOURS += tuple(_hide_sales())
+
+
 _SINCE = ["(", CLOCK, "-", _long(VOLCANO_LAST), ")"]
 _VOLCANO_NOW, _VOLCANO_PLACES = _code(
     _test("(", *_SINCE, ">", ("n", 0), ")", "and", "(", *_SINCE, "<", ("n", CLOCK_JUMP), ")"), "if",

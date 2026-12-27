@@ -14,7 +14,7 @@ class Talk:
     """The GPL subset used here. Model the party and map inputs, follow the
     decoded tests, calls, replies and awards. Ignore presentation and animation.
     """
-    operators = {"==": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt,
+    operators = {"<=": operator.le, "==": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt,
                  "+": operator.add, "-": operator.sub, "*": operator.mul, "&": operator.and_,
                  "|": operator.or_, "^": operator.xor, "and": lambda a, b: a and b, "or": lambda a, b: a or b}
 
@@ -24,6 +24,7 @@ class Talk:
         self.numbers, self.inventory, self.distances = {}, Counter(), {}
         self.xp, self.visits, self.moves = [], [], []
         self.fields = {}
+        self.money, self.take_limit = 0, 32767
 
     def value(self, t):
         if t[0] == "n":
@@ -52,6 +53,12 @@ class Talk:
 
     def action(self, op):
         a = op.args
+        if op.code in (30, 31):
+            return self.value(a[0])
+        if op.code == 82:
+            return 1
+        if op.code == 57:
+            return 1
         if op.code == 128:
             return self.distances.get(self.value(a[1]), 999)
         if op.code == 51:
@@ -64,13 +71,13 @@ class Talk:
             return self.distances.get(self.value(a[0]), 999) < 999
         if op.code == 92:
             item = self.value(a[1])
-            taken = min(self.value(a[0]), self.inventory[item])
+            taken = min(self.take_limit, self.value(a[0]), self.inventory[item])
             self.inventory[item] -= taken
             return taken
         raise AssertionError(op)
 
     def run(self, script, at, *choices, answers=()):
-        self.bank = {2: {}, 7: self.numbers, 9: {37: 1, 38: 2}, 13: self.flags, 14: {}}
+        self.bank = {5: {}, 1: {}, 6: {}, 2: {}, 7: self.numbers, 9: {37: 1, 38: 2}, 13: self.flags, 14: {}}
         self.answers = list(answers)
         replies, stack, switches = list(choices), [], []
         for _ in range(1500):
@@ -99,6 +106,7 @@ class Talk:
                 stack.append((script, at))
                 if code == 72:
                     offered = [r["goto"][1] for r in a[0]["replies"] if self.value(r["if"])]
+                    self.offered = offered
                     assert replies and replies[0] in offered, (script, op.at, replies, offered)
                     at = replies.pop(0)
                 else:
@@ -110,13 +118,15 @@ class Talk:
                 return
             elif code in (21, 25):
                 script, at = stack.pop()
+            elif code == 12:
+                self.money += self.value(a[0])
             elif code == 33:
                 self.xp.append(tuple(map(self.value, a)))
             elif code == 60:
                 self.moves.append(tuple(map(self.value, a)))
             elif code in (65, 92):
                 self.action(op)
-            elif code not in (8, 9, 27, 28, 29, 34, 42, 62, 79, 80, 81, 84, 93, 94, 99, 103, 111):
+            elif code not in (8, 9, 10, 41, 27, 28, 29, 34, 42, 62, 79, 80, 81, 84, 93, 94, 99, 103, 111):
                 raise AssertionError((script, op))
         raise AssertionError(self.visits[-15:])
 
@@ -205,10 +215,10 @@ class SpringsAndWarrens(unittest.TestCase):
 
 
 @unittest.skipUnless(os.environ.get("DSUN_WOTR"), "requires Wake of the Ravager")
-class Sultan(unittest.TestCase):
+class Wake(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.code = scripts(os.environ["DSUN_WOTR"], (27, 69, 70), True)
+        cls.code = scripts(os.environ["DSUN_WOTR"], (27, 69, 70, 150), True)
 
     def test_limited_then_proof(self):
         for stage, picks in ((0, 2), (1, 1), (2, 3)):
@@ -239,3 +249,34 @@ class Sultan(unittest.TestCase):
         game.inventory[-30052] = 1
         game.run(69, 1, 335)
         self.assertIn((70, 1094), game.visits)
+
+    def test_hide_sales(self):
+        for item, offer, paid in ((-3019, 4114, 128), (-3335, 4260, 512)):
+            game = Talk(self.code)
+            game.numbers[86] = 32
+            game.inventory[item] = 2
+            game.run(150, 1, offer, offer, 2454, answers=[0, 1])
+            self.assertNotIn(offer, game.offered)
+            self.assertEqual(game.money, 2000)
+            self.assertTrue(game.numbers[86] & paid)
+            for qty in (2, 1):
+                game.inventory[item] = qty
+                game.run(150, 1, offer, offer, 2454, answers=[0, 1])
+                self.assertNotIn(offer, game.offered)
+                self.assertEqual(game.inventory[item], 0)
+            self.assertEqual(game.money, 5000)
+            self.assertEqual(game.xp, [(32766, 30000)])
+
+    def test_hides_remaining(self):
+        for paid in (0, 128):
+            game = Talk(self.code)
+            game.numbers[86] = 32 | paid
+            game.inventory.update({-3019: 3, -3335: 1})
+            for limit in (0, 1):
+                game.take_limit = limit
+                game.run(150, 1, 4114, 4260, 2454, answers=[1, 0])
+                self.assertIn(4114, game.offered)
+                self.assertIn(4260, game.offered)
+                self.assertEqual(game.money, 1000 if paid and limit else 0)
+                self.assertEqual(len(game.xp), int(not paid and limit))
+            self.assertEqual(game.inventory[-3019], 2)

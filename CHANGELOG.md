@@ -66,6 +66,7 @@ Releases, newest first (2.20.0 and older in the archive):
   even after the last question about Mikquetzl. He offers the rescue again in older saves that missed the choice.
 - **Fixed in Wake of the Ravager**. The Sultan waits for proof against Asim Drac before offering the whole treasury.
   The earlier choice of treasure and the 75,000 XP for showing the note are unchanged.
+- **Notaku** pays for the drake hides he takes. Sold hides leave the menu, and declining keeps the offer open.
 
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
