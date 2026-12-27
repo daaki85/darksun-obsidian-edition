@@ -66,6 +66,12 @@ Releases, newest first (2.20.0 and older in the archive):
   under **What runs the game**, turns it off. Recompiled's picker has the same line, and then the Loader shows none.
 - **Dev**: `newrelease.py`, and `releasecheck.py`, the same file as Recompiled's `tools/release_check.py`; `tests/test_new_release.py`.
 
+**The mine car's ride to the Hourglass** (Wake of the Ravager, a playtest's find)
+
+- **Fixed: the game**: it stood still as the party landed in the Lower Mines' Hourglass. A thing there has an animation (3626) with no step
+  in the game's own file, and the game played the memory behind it. It has one step now (`still_script` in `dsloader/ravobjects.py`;
+  [the play](playtest/logs/2026-12-27-hourglass-stands-still.md)).
+
 **A quicker first start** (both games, branch `claude/quicker-first-start`)
 
 - **Changed**: a first start makes the game's files in about half the time for Shattered Lands (36 seconds to 18 on one machine) and three
@@ -77,6 +83,17 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: quick saves and autosaves**: a save made in DOSBox after the computer's clock was put back counts as newer than the ones that
   RecompLauncher had copied before it. F9 offered an older save, and F5 went over the newest. The same happened, with the clock right too, to
   the first save made in DOSBox after saves of a Loader older than 3.0.0 had been copied.
+
+**The frames a second on a controller** (both games, Dark Sun Recompiled 0.3.1, branch `claude/controller-fps-button`)
+
+- **Changed**: the Keys page's controller pages name RT and the left stick pressed, which shows the frames a second or hides them as F12
+  does.
+**Enter on an enemy behind the combat log** (Wake of the Ravager, branch `claude/enter-under-the-log`, from a play for the
+manual's new page)
+
+- **Fixed: the game**: **Enter** attacks the enemy chosen with Tab also where the open combat log lies over their part of the map. The helper's click
+  went through its own mouse handler, which keeps a click on the log from the game, so the turn stood still though the log said "Enter attacks it".
+  Shattered Lands' Enter calls the game's handler itself and never had this.
 
 **A made character's numbers** (both games, branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
 

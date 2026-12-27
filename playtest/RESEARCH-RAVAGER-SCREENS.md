@@ -413,8 +413,9 @@ flag a byte at DS:0442h (the direction routine 1109Dh, SL's word DS:01F8h). `rav
 Tab words and these; `ravtab.py feet` each combatant's feet and screen place. **Clicks** reach the game
 through the handler it sets with INT 33h 0Ch (its mouse routines at 35B9:0000 on: 35B9:0034 is INT 33h 3,
 the pointer's place for edge scrolling only; the button bits it returns aren't the clicks): to give the game
-a click, find that handler (INT 33h 14h, swapped and given back) and call it with event 2 then 4 (DSCLOG2's
-TARGET_MOUSE). **Tab** opened the game's own menu until 2026-12-25 (Escape opens
+a click, call that handler with event 2 then 4 (DSCLOG2's TARGET_MOUSE; the helper keeps its address in
+GAME_HANDLER). Not the one the driver holds, which INT 33h 14h finds: that is the helper's MOUSE_EVENT, and it
+keeps a press on the combat log's panel from the game. **Tab** opened the game's own menu until 2026-12-25 (Escape opens
 it since); on a party member's turn in a fight, with the dice log attached, it is the Loader's. **A DSCLOG2 routine must go above
 RESIDENT_END**: code after it is freed as the helper goes resident, and the next allocation writes over it
 (the upper memory chain "broken" just past DSCLOG2's block in `dosmem.py`; it ran by luck until then). **DSCLOG2's room** (2026-11-27, claude/dsclog2-segment-room): the helper is three parts, the segment
