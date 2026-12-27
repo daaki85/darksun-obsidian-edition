@@ -1,9 +1,12 @@
 # Kits
 
-A kit changes how your class plays. **Kits** is on by default in [Options](LOADER.md#the-options-tab-at-a-glance).
-Each character can take one kit or play without one.
+A kit changes how your class plays: it gives you something, and it costs you something. Each character can take one kit
+or play without one. **Kits** is on by default in [Options](LOADER.md#the-options-tab-at-a-glance).
 
-These rules apply in Shattered Lands and Wake of the Ravager. Use the level of the class that took the kit. The gear listed here is for Shattered Lands. See [Wake starting gear](#in-wake-of-the-ravager), [weapon training](WEAPON-SPECS.md) and [class choices](CHARACTERS.md#kits).
+The rules are the same in both games. A kit goes by the level of the class that took it. A **weapon spec** in the tables
+is the kind of weapon a character trains in ([weapon training](WEAPON-SPECS.md)). The starting gear on this page is
+Shattered Lands'. New characters in Wake of the Ravager [get other gear](#in-wake-of-the-ravager). For a list of the
+kits by class, see [Characters](CHARACTERS.md#kits).
 
 [Developer notes on kits](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md).
 
@@ -55,17 +58,22 @@ armour.
 
 #### Myrmidon
 
-After **DONE**, pick any fighter weapon except the polearm. You get that too, with a plain one in your pack. Both reach mastery at level 5 and grand mastery at 9. Older saves keep their second choice.
+After **DONE** you pick any fighter weapon except the polearm. You get the polearm on top of it, with a plain one in your
+pack. You reach mastery with both at level 5 and grand mastery at level 9. A Myrmidon in an older save keeps the second
+weapon it chose.
 
-The save penalty covers Charm Person, Charm Monster, Charm Person or Mammal, Domination (spell or power) and Mass Domination.
+The charms that you save at −4 against are Charm Person, Charm Monster, Charm Person or Mammal, Domination (the spell and
+the power) and Mass Domination.
 
 #### Sentinel
 
-The shield bonus starts at level 1. Keep the starting shield ready.
+The better AC counts from level 1, as long as you hold a shield. You start with one.
 
 #### Ravager
 
-Base AC starts at 7. Improve it by one at every odd level from 3 to 15, when it reaches 0. Armour still helps. You may use cahulaks. You start with a second matching weapon instead of a shield unless you need both hands.
+Your base AC is 7 at level 1. It gets 1 better at every odd level, until it is 0 at level 15, and your armour still
+improves it. You may use cahulaks. You start with a second weapon of your kind in place of the shield, unless yours takes
+both hands.
 
 ## Gladiator kits
 
@@ -80,15 +88,18 @@ armour.
 
 #### Arena Champion
 
-You start with a shield instead of the club. The benefits start immediately.
+You start with a shield in place of the club, and the gains count from level 1.
 
 #### Twin-blade
 
-Start with the sword and club. The penalty also disappears for both heads of cahulaks in light armour. Heavier armour brings the usual penalties back. The two-handed ban includes bows and staff slings. The half-giant rule still allows weapons you can hold in one hand.
+In light armour or none, neither of your weapons has a penalty, and neither does either head of the cahulaks. In heavier
+armour the usual penalties are back. Bows and staff slings take two hands, so you can't use them. A half-giant may still
+use a two-handed weapon that it can hold in one hand. You start with the long sword and the club.
 
 #### Brute
 
-Start with your chosen two-handed melee weapon and leave the club behind. Cahulaks count as two blades. A half-giant can also carry a shield. Bows and staff slings get no bonus.
+You start with a two-handed melee weapon of the kind you choose, and the club stays behind. Cahulaks don't count, because
+they are two blades. You may use bows and staff slings, but they get no bonus. A half-giant can carry a shield as well.
 
 ## Ranger kits
 
@@ -103,15 +114,18 @@ armour.
 
 #### Stalker
 
-[Fuller starting gear](FEATURES.md#fuller-starting-gear) adds a cloak. See [hiding](PLAYER-GUIDE.md#hiding-in-shadows).
+With [fuller starting gear](FEATURES.md#fuller-starting-gear) you also start with a cloak. The guide explains
+[how to hide in a fight](PLAYER-GUIDE.md#hiding-in-shadows).
 
 #### Justifier
 
-Specialization gives +1 to hit and +2 damage. The bow keeps normal expertise unless chosen. Cast at ranger level minus 9, up to 7. See [slots](#kits-spell-slots).
+You get +1 to hit and +2 damage with the weapon you choose. With the bow you stay as good as any ranger. You cast as a
+priest of your ranger level minus 9, and no higher than level 7. [The table of spell slots](#kits-spell-slots) shows how
+many spells you get.
 
 #### Seeker
 
-Cast at most as a level 11 priest.
+You cast as a priest of your ranger level minus 5, and no higher than level 11.
 
 | Ranger level | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16+ |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -121,7 +135,9 @@ Cast at most as a level 11 priest.
 | 3rd-level slots | – | – | – | – | 1 | 1 | 2 | 2 | 3 | 3 | 3 |
 | 4th-level slots | – | – | – | – | – | – | – | 1 | 1 | 1 | 2 |
 
-Choose from [your sphere's weapons](#sphere-weapon-limits). Only choosing the bow gives expertise with it. The starting long sword fits your sphere, obsidian for fire or earth. A forbidden bow goes in the pack.
+You choose from [your sphere's weapons](#sphere-weapon-limits). You don't have a ranger's skill with the bow unless you
+choose the bow. Your starting long sword is of a material that your sphere allows, which is obsidian for fire and earth.
+If your sphere forbids the bow, it goes into your pack.
 
 ## Thief kits
 
@@ -135,24 +151,32 @@ A thief starts with a bone long sword, sling, leather chest armour.
 
 #### Swashbuckler
 
-After **DONE**, pick a long sword, dagger or short sword. **EXIT** picks the long sword. You start with that type. You gain neither the specialization bonus nor extra attacks.
+After **DONE** you pick your weapon of choice: the long sword, the dagger or the short sword. **EXIT** picks the long
+sword. You start with a plain one. It gives you a warrior's THAC0, but no specialist's bonus and no extra attacks.
 
 ![A new Swashbuckler's weapon window: only the long sword's, dagger's and short sword's pictures, over the window's crossed swords, the pointer on the long sword's, and WEAPON OF CHOICE / LONG SWORD under them](docs/weapon-of-choice.png)
 
-Bad luck rolls anew for each skill check. The sheet leaves it out. See the actual penalty in the dice log.
+The bad luck is rolled anew for every attempt. Your sheet shows the skills without it, and the dice log shows what it cost
+you.
 
 #### Assassin
 
-Backstab multiplies the dice by 3 at levels 1–4, 4 at 5–8, 5 at 9–12 and 6 from 13. Fuller gear adds a cloak. Like the Shinobi, you must wear light armour even with an earlier warrior or cleric class while the kit is active.
+Your backstab multiplies the weapon's dice by 3 at levels 1 to 4, by 4 at 5 to 8, by 5 at 9 to 12 and by 6 from level 13.
+With fuller starting gear you also get a cloak. If you were a warrior or a cleric before, you must still keep to light
+armour while the kit is awake.
 
 #### Shinobi
 
-From thief level 6 learn one [listed spell](#kits-spell-slots) per level. You can cast in light armour. Subtract 5 from thief level for casting level, up to 11 through level 20. In Wake from level 21 remove that limit.
+From thief level 6 you learn one spell from [your own list](#kits-spell-slots) at each level. You cast them as a preserver
+of your thief level minus 5, in light armour too. That is at most level 11, but in Wake of the Ravager the limit ends at
+thief level 21.
 
-You can learn a listed spell early from a scroll. Pass Read Languages and then the Intelligence check to learn it. Either failure consumes the scroll. Wait for a suitable slot to cast it.
+A scroll of one of these spells can teach it to you sooner. You must first pass a Read Languages roll, and then the usual
+roll to learn a spell. If either fails, the scroll is gone. You still need a slot of the spell's level to cast it.
 
-Its weapons: dagger, short sword, quarterstaff, chatkcha, sling, staff sling,
-bow and darts only; start with a bone short sword instead of the long sword. Fuller gear adds a cloak.
+You can use only the dagger, short sword, quarterstaff, chatkcha, sling, staff sling, bow and darts. You start with a bone
+short sword in place of the long sword, and with a cloak if fuller starting gear is on. If you were a warrior or a cleric
+before, you must still keep to light armour while the kit is awake.
 
 ## Preserver kits
 
@@ -167,15 +191,20 @@ picks](CHARACTERS.md#preserver).
 
 #### Scholar
 
-Pick one extra spell per starting level and one extra when changing class to preserver. Scroll learning and slots stay the same. The penalty includes touch attacks, Minute Meteors, Turn Pebble to Boulder and even Acid Arrow.
+You pick one more spell for each level you start at, and one more at every level up. You also get one more when you change
+class to preserver. Scrolls and spell slots are the same as any preserver's. The −1 counts for the spells that must hit
+too: Chill Touch, Shocking Grasp, Vampiric Touch, Minute Meteors, Turn Pebble to Boulder and Acid Arrow.
 
 #### Battle Mage
 
-After **DONE**, choose long sword (the default), club, dagger, short sword, mace, axe or pick. It replaces the staff. Keep access to preserver weapons too. Only the chosen kind gets expert attacks at your preserver level. You can cast in light armour.
+After **DONE** you choose the long sword, club, dagger, short sword, mace, axe or pick. **EXIT** chooses the long sword. You
+start with that weapon in place of the staff, and you may still use a preserver's other weapons. Only the chosen kind has
+the better THAC0 and [an expert's extra attacks](WEAPON-SPECS.md#attacks-a-round). You can cast in light armour.
 
 #### Arcanist
 
-Only damage and duration use the higher level. You still unlock spells at the usual levels.
+The higher level counts for how long your spells last and how much damage they do. You still learn the next level of spells
+when any preserver does.
 
 ## Cleric kits
 
@@ -190,26 +219,36 @@ backpack.
 
 #### Elementalist
 
-Learn both spheres from the start. Cast at full cleric level. You always have at least one slot at each spell level your class can cast.
+You know the spells of both spheres from the start, and you cast them at your full cleric level. You always have at least one
+slot at each spell level that a cleric of your level can cast. [Choosing a kit](#choosing-a-kit) tells how to pick the
+second sphere.
 
 #### Healer
 
-Mark **WATER** before choosing Healer. Clearing WATER cancels the kit.
-You can carry a shield. With fuller starting gear, you begin with your club in hand.
+Mark **WATER** before you choose Healer. If you clear WATER, the kit goes too. You can carry a shield. With fuller starting
+gear you begin with the club in hand.
 
-Cure Light Wounds restores 1 extra hit point. Cure Serious Wounds restores 2 extra and Cure Critical Wounds restores 3 extra.
-Cell Adjustment heals one extra point.
+Cure Light Wounds heals 1 more, Cure Serious Wounds 2 more and Cure Critical Wounds 3 more. The power Cell Adjustment heals
+1 more.
 
-Cosmos gives you spells all druids know and ordinary clerics lack. You know them from the start and cast at cleric level.
+**The sphere of the cosmos** holds the spells that every druid casts and no other cleric does. You know them from the start,
+and you cast them at your cleric level.
 
-- **Shattered Lands** gives Abjure, Cloak of Bravery, Cloak of Fear, Cure Serious Wounds, Free Action, Neutralize Poison and Protection from Evil 10' Radius at spell level 4. Level 5 adds Cure Critical Wounds, Dispel Evil and Raise Dead. With new priest spells, level 6 adds Heal and Restore Youth.
-- **Wake** includes the higher druid spells, such as Blade Barrier, Restore and Creeping Doom. You still get Restore Youth. Whirlwind requires air in both games.
+- **In Shattered Lands:** at spell level 4, Abjure, Cloak of Bravery, Cloak of Fear, Cure Serious Wounds, Free Action,
+  Neutralize Poison and Protection from Evil 10' Radius. At level 5, Cure Critical Wounds, Dispel Evil and Raise Dead. At
+  level 6, with the new priest spells on, Heal and Restore Youth.
+- **In Wake of the Ravager:** the druids' higher spells as well, such as Blade Barrier, Restore and Creeping Doom.
+  Whirlwind isn't among them, because it belongs to the air sphere.
 
-**Healers and Lifebinders** lose Cause Light, Serious and Critical Wounds, Cause Disease, Poison, Slay Living and Harm wherever available. In Wake also exclude Heartseeker, Energy Drain and Symbol of Pain. Elemental damage, fear, curses and the Symbols of Hopelessness and Persuasion remain possible.
+**Healers and Lifebinders never know the harming spells.** These are Cause Light, Serious and Critical Wounds, Cause Disease,
+Poison, Slay Living and Harm. In Wake of the Ravager they are also Heartseeker, Energy Drain and Symbol of Pain. You can still
+use the elements, fear and curses against your enemies.
 
 #### Crusader
 
-Pick a permitted melee weapon after **DONE**. It replaces the club. **EXIT** chooses long sword or the first allowed by your sphere. Only this type gets expert attacks.
+After **DONE** you pick a melee weapon that your sphere allows. **EXIT** picks the long sword, or the first weapon on your
+sphere's list if it forbids the long sword. You start with that weapon in place of the club. Only the chosen kind has the
+better THAC0 and [the extra attacks](WEAPON-SPECS.md#attacks-a-round).
 
 ## Druid kits
 
@@ -221,23 +260,33 @@ A druid starts with a club and sling.
 | [Lifebinder](#lifebinder) | cures heal a die more; changing shape heals 20 to 70% of its wounds | blunt weapons only; no harming spells; −1 damage in beast shape |
 | [Shapeshifter](#shapeshifter) | jaguar shape from 2nd level; six changes a day; can change and act in the same turn | from the 4th change each day, save or stay a beast until the fight ends |
 
-See [changing shape](PLAYER-GUIDE.md#shapeshift) for forms and healing. The Wyrm Silk Robe grants any druid one more change a day. See also [Wasteland Seer](#wasteland-seer) and [Wilderness Avenger](#wilderness-avenger).
+The guide's part on [changing shape](PLAYER-GUIDE.md#shapeshift) has the beasts and the healing. The Wyrm Silk Robe gives any
+druid one more change a day. The [Wasteland Seer](#wasteland-seer) and the [Wilderness Avenger](#wilderness-avenger) change
+shape by rules of their own.
 
 #### Grove Warden
 
-Check [what counts as outdoors](#multiclass-kits) and [which weapons you can use](#sphere-weapon-limits).
+Your AC is 1 better at level 3, 2 at level 6, 3 at level 9 and so on, as yourself and as a beast. You can't change shape
+under a roof ([what counts as one](#multiclass-kits)). Your sphere limits [the weapons you can use](#sphere-weapon-limits).
 
 #### Lifebinder
 
-Add 1d8 to Cure Light, Serious or Critical Wounds, 1d6 to Blood Flow and 1d4 to Cell Adjustment. See [excluded spells](#healer). Use a club, mace, quarterstaff, sling or staff sling. Changing either way heals (1d6 + 1) × 10% of missing HP. Beast damage never falls below 1.
+Cure Light, Serious and Critical Wounds heal 1d8 more, Blood Flow 1d6 and Cell Adjustment 1d4. The harming spells you give up
+are [the same as the Healer's](#healer). You may use a club, mace, quarterstaff, sling or staff sling. Changing shape heals
+(1d6 + 1) × 10% of the hit points you have lost, and so does changing back. As a beast, your hits always do at least 1
+damage.
 
 #### Shapeshifter
 
-The jaguar has AC 6, two claws for 1d3 each and a bite for 1d8. Other forms open at level 7. Change either way once per round and still act.
+The jaguar has AC 6, two claws of 1d3 and a bite of 1d8. The other beasts come at level 7, as for any druid. Once a round you
+can change, or change back, and still act.
 
-From change four, save against spells each time you become a beast. Take −1 per earlier failure today. If stuck, you lose access to spells, powers and items until combat ends.
+From the fourth change of the day on, you must save against spells each time you become a beast. Every such save that has
+failed that day makes the next one 1 harder. If you fail, you stay a beast until the fight ends, and you can't use spells,
+powers or items.
 
-Old Wanderers become Shapeshifters and lose their fire and cold resistance and AC penalty.
+A Wanderer in an older save is a Shapeshifter now. The Wanderer's resistance to fire and cold is gone, and so is the worse
+AC.
 
 ## Psionicist kits
 
@@ -253,21 +302,27 @@ The USE screen's line under the pointer shows each power's cost with the kit's c
 
 #### Mind Bender
 
-Cost changes apply both to activation and upkeep. A cost can't fall below 1. Free upkeep stays free.
+The 2 points count when you use a power and again each round that you keep it up. A power never costs less than 1. A power
+that is free to keep up stays free.
 
 #### Mind Warrior
 
-Pick a permitted melee weapon after **DONE**. You start with that kind and gain expert attacks only with it. **EXIT** picks club, or chatkcha for a thri-kreen. A thri-kreen can choose chatkcha and gets the usual extra throw.
+After **DONE** you pick a melee weapon that a psionicist can use. **EXIT** picks the club, or the chatkcha for a thri-kreen.
+You start with that weapon. Only this kind has the better THAC0 and
+[the extra attacks](WEAPON-SPECS.md#attacks-a-round). A thri-kreen who takes the chatkcha throws it once more a round, as
+every thri-kreen does.
 
-Round the lost fifth of your psionic strength points (PSP) down. This loss stays even while the kit sleeps.
+You lose a fifth of your psionic strength points (PSP), so 25 becomes 20. The loss stays even while the kit is asleep.
 
 #### Kineticist
 
-Use the [Mind Bender](#mind-bender) cost rules with the disciplines reversed.
+This is the [Mind Bender](#mind-bender) the other way round, with the same limits.
 
 ## Multiclass kits
 
-Match both race and classes. See [multiclass notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md#multiclass-kits). Outdoors includes open ground outside city buildings. The slave pens, Gemfields and serfs' trading field count as indoors even without a roof.
+Each of these kits is for one race with one set of classes. **Under the open sky** means a map outdoors, or the open ground
+between a city's buildings. The slave pens, the Gemfields and the serfs' trading field have no roof, but they count as
+under one.
 
 | Kit | Race and classes | Gives | Costs |
 |---|---|---|---|
@@ -285,27 +340,37 @@ Match both race and classes. See [multiclass notes](https://github.com/daaki85/d
 | [Wasteland Seer](#wasteland-seer) | thri-kreen druid/fighter/psionicist | under the open sky, druid spells cast 2 levels higher and powers 2 PSP less; four changes of shape a day | under a roof, spells 1 level lower and powers 1 PSP more; only two changes |
 | [Wild Fury](#wild-fury) | mul druid/fighter | Wild Fighting, in beast shape too: at best one more attack a round in melee and +3 damage | in every fight, its check passed or not, −3 to hit and AC 3 worse |
 
-Start with the usual class gear unless stated below. Thief skills never fall below zero. Multiclass characters can't change class.
+You start with your classes' usual gear unless the kit's own part tells you otherwise. A kit never brings a thief's skill
+below 0. A character with several classes can't change class.
+([Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md#multiclass-kits).)
 
 #### Battle Dancer
 
-Roll a twenty-sided die at the start of every fight or arena wave. Roll Dexterity minus 4 or less. A 20 fails. Success lasts as many rounds as you beat the target by, at least one, until combat ends.
+The dance begins by itself at the start of every fight, and of every wave in the arena. The game rolls a twenty-sided die
+(d20) against your Dexterity minus 4. If the roll is that or lower, you have the bonuses for as many rounds as it was lower,
+and at least for one. If it is higher, you stumble. A 20 always stumbles.
 
-Your sphere doesn't limit either weapon. In light armour you pay no two-weapon penalty. Long sword is the default. Start with a second long sword instead of a shield. Fuller gear adds a bow and arrows if you lack a missile weapon.
+Your cleric's sphere doesn't limit your long swords and bows, and in light armour two weapons bring no penalty. You start with
+two long swords and no shield, and you train in the long sword unless you choose the bow. With fuller starting gear you also
+get a bow and arrows if you have nothing to shoot with.
 
 #### Shadowblade
 
-Start without a shield. You may try to hide even if an enemy stands next to you.
+You start without a shield. You may try to hide even when an enemy stands right beside you.
 
 #### Military Scout
 
-The four skills are finding and removing traps, moving silently, hiding and climbing. Daylight doesn't halve hiding outdoors. Attacking from behind still gives +2 to hit.
+The four skills are finding and removing traps, moving silently, hiding and climbing. Under the open sky, daylight doesn't
+halve your hiding. Attacking from behind still gives you +2 to hit.
 
 #### Wilderness Avenger
 
-Use your higher level, then apply race and Dexterity adjustments. Hiding allows a rear attack (+2 to hit) without backstab damage. Your damage bonus covers melee and missiles.
+The table shows your hiding and moving silently by the higher of your two levels. Your race and Dexterity change the numbers.
+An attack out of hiding gets +2 to hit, but not a backstab's damage. The +1 to hit and damage counts for melee and for
+missiles.
 
-Lose Cure Light, Serious and Critical Wounds, Blood Flow, Heal and Water of Life. Changing shape heals 1d6 × 5% of missing HP.
+The healing spells you give up are Cure Light, Serious and Critical Wounds, Blood Flow, Heal and Water of Life. Changing shape
+heals 1d6 × 5% of the hit points you have lost.
 
 | Level (its best class's) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -313,70 +378,94 @@ Lose Cure Light, Serious and Critical Wounds, Blood Flow, Heal and Water of Life
 
 #### Rescuer
 
-Start without a shield. Use the [Healer's bonuses](#healer) for the three Cure Wounds spells and Cell Adjustment.
+You start without a shield. Your cures heal as much more as [the Healer's](#healer).
 
 #### Ghetto Fighter
 
-Start with a dagger regardless of training. It's also the default choice. The bonus applies in melee. Dexterity still adjusts both hands. The penalty includes missiles and unarmed attacks.
+You start with a dagger whatever you train in, and you train in the dagger unless you choose something else. The bonus
+counts in melee. The −1 to hit counts for missiles and bare hands too. Dexterity still changes the numbers of both hands.
 
 #### Wayfinder
 
-Path-finder works while the Wayfinder's condition is Okay. The +3 already includes the party bonus.
+Path-finder works while the Wayfinder is on their feet (Okay). The +3 already has the party's +1 in it.
 
 #### Spellarcher
 
-Start with a Fine Bow (+1 to hit, nonmagical, usable by other archers too). Pick Chill Touch or Shocking Grasp for 24 matching arrows each. Pick neither for 24 plain arrows. Bracers of Defense, robes and a cloak of protection are allowed.
+You start with a Fine Bow. It has +1 to hit, but it isn't magic, and any archer can use it. Pick Chill Touch, Shocking Grasp
+or both as spells, and you also start with 24 arrows of each. With neither, you get 24 plain arrows. You may wear Bracers of
+Defense, robes and a cloak of protection.
 
-1. Outside combat open **USE**. Choose a touch spell you know. Chill Touch and Shocking Grasp use level 1 slots. Vampiric Touch uses level 3.
-2. Spend one slot per arrow. Each spell has one stack of up to 24. A full stack costs nothing. A new stack goes in an empty quiver or else in your pack.
-3. Ready and shoot as usual. A hit casts the spell at your preserver level. Only Chill Touch allows a save. Spell arrows gain +1 at preserver level 5, +2 at 9 and +3 at 13. They can then hurt targets requiring magic weapons.
+1. Out of a fight, open **USE** and click the button of a touch spell that you know. Chill Touch and Shocking Grasp cost a
+   level 1 slot, and Vampiric Touch a level 3 slot.
+2. Each click makes one arrow. You can have up to 24 arrows of each spell, and a click on a full stack costs nothing. A new
+   stack goes into the quiver if that is empty, and into the pack if not.
+3. Ready the arrows and shoot as usual. A hit casts the spell at your preserver level. Only Chill Touch lets the target save.
+   The arrows are +1 from preserver level 5, +2 from level 9 and +3 from level 13, so they hurt creatures that only magic
+   weapons hurt.
 
-Spell arrows last through a rest. You can't sell them for money.
-Only a Spellarcher in your party can keep them. If you give them to someone else, they come back.
-If you have no Spellarcher, any spell arrows in a quiver go back into the pack.
-In Shattered Lands, check **INFO** under **SPELLARCHERS** to see who can use them.
+Spell arrows last through a rest, and nobody buys them. Only a Spellarcher can carry them. If you give them to somebody else,
+they come back. In a party with no Spellarcher, they go from the quiver into the pack.
 
-When enemies shoot spell arrows, they use their highest class level for the spell.
+An enemy who shoots spell arrows casts the spell at their own highest level.
 
 ##### Spellarcher in Wake of the Ravager
 
-Make sure the Loader finds Shattered Lands before creation. Otherwise you lose the arrow buttons and starting pictures. In old saves, arrows on other members return outside combat.
+It works the same way there. The arrows use Shattered Lands' pictures, so make a new Spellarcher only when the Loader has
+[found both games](README.md#requirements). Without them there are no arrow buttons.
 
 #### Titan Mind
 
-Use the [Mind Bender](#mind-bender) rules for minimum cost and upkeep.
+The limits are the [Mind Bender's](#mind-bender): a power never costs less than 1, and one that is free to keep up stays
+free.
 
 #### Poisoner
 
-Start with your choice in each hand, dagger by default. Each weapon gets one dose per fight. Shots and throws don't count. Save against paralysis, poison or death or take 10 damage. A weapon's own spell works separately. Terror Blade can force two saves.
+You start with one of your weapons in each hand. It's the dagger unless you choose the short sword. Each weapon carries one
+dose into every fight, and shots and throws carry none. The target saves against paralysis, poison or death, or takes 10
+damage. A weapon's own magic works as well, so the Terror Blade's first hit can ask for two saves.
 
 #### Spirit Caller
 
-Only duration and damage change. Casting level never drops below 1. Keep your usual slots and spell choices.
+The higher or lower level counts for how long your spells last and how much damage they do. It never goes below 1. Your slots
+and the spells you can cast stay the same.
 
 #### Wasteland Seer
 
-Use the [Spirit Caller](#spirit-caller) rules for casting and [Mind Bender](#mind-bender) rules for upkeep. Count all changes today against the limit where you stand now.
+Your spells follow the [Spirit Caller's](#spirit-caller) rule and your powers the [Mind Bender's](#mind-bender). All your changes
+of the day count together. Under the open sky you can change while you have changed fewer than four times, and under a roof
+fewer than two.
 
 #### Wild Fury
 
-Each fight or arena wave roll a twenty-sided die at or below Constitution minus 4. A 20 fails. Success adds damage to missiles too. The penalties apply even on failure. AC can't get worse than 10 from this penalty.
+Wild Fighting begins by itself at the start of every fight, and of every wave in the arena. The game rolls a d20 against your
+Constitution minus 4. If the roll is that or lower, you get the extra attack and the damage, which counts for missiles too. A
+20 always fails. The penalties come either way, but they never make your AC worse than 10.
 
 ## Choosing a kit
 
-1. Click **KITS** below clerical spheres or psionic disciplines. Click **NO KIT** to clear the current mark, then pick a kit. Click a marked kit again to change it.
-2. For Elementalist, return to **CLERICAL SPHERE** and click a second sphere. Click again to clear it. Clearing the first clears both.
-3. Check HP and PSP. Choosing or removing Battle Mage, Arcanist or Mind Warrior recalculates them. Click **DONE** and make any weapon choices.
+1. On the creation screen, click **KITS**. It is the last line of the list under the classes, below the clerical spheres or
+   the psionic disciplines. A new character has **NO KIT**. Click that line to clear it, then click the kit you want. To
+   change your mind, click the marked kit first.
+2. An Elementalist then goes back to **CLERICAL SPHERE** and clicks a second sphere. Click it again to clear it. If you clear
+   the first sphere, the second goes too.
+3. Look at the hit points and psionic points. They change when you take or drop the Battle Mage, the Arcanist or the Mind
+   Warrior. Then click **DONE**, and choose a weapon if the game asks for one.
 
-Rerolling keeps the kit. Changing class clears it. In Wake, **EDIT** restores it if you switch back. Editing a name or roll keeps weapon training when kit and classes stay the same. Changing either asks again.
+A new roll of the dice keeps the kit, and another class clears it. **EDIT** on a finished character keeps the weapon training
+as long as the class and the kit stay the same. If you change either, the game asks for it again.
 
 ## Starting gear
 
-On **DONE**, the game fits your class gear to the kit. It replaces or removes forbidden gear. Check the dice log for changes. See [starting weapons](WEAPON-SPECS.md#starting-weapons) and [fuller starting gear](FEATURES.md#fuller-starting-gear).
+When you click **DONE**, you get your class's gear, fitted to your kit. What the kit forbids is swapped or taken away, and the
+dice log shows each change. [Starting weapons](WEAPON-SPECS.md#starting-weapons) and
+[fuller starting gear](FEATURES.md#fuller-starting-gear) tell the rest.
 
 ## The kits in play
 
-Check **Effects** or the Loader's **Characters** tab for your kit. Some names appear shortened. Click **MORE: CLICK HERE** to cycle through pages. For a thief's scroll chance look for **READ LANG.** In Recompiled wide view use **Skills → READ**. The [dice log](DICE-LOG.md) shows kit adjustments.
+The **Effects** screen and the Loader's **Characters** tab name your kit, and long names are cut short. When the Effects screen
+has more lines than fit, click **MORE: CLICK HERE** for the next page. **READ LANG.** there is a thief's chance to read a
+scroll. In Dark Sun Recompiled's wide view it is in the inventory, under **Skills → READ**. The [dice log](DICE-LOG.md) shows
+what a kit adds to each roll.
 
 ![The Effects screen, a page at a time: a Twin-blade gladiator with four weapon specs, KIT: TWIN-BLADE, SPECIALIZED IN, the long sword and club, MORE: CLICK HERE; then SPECIALIZED IN again, the dagger and short sword](docs/effects-pages.png)
 
@@ -384,14 +473,16 @@ Check **Effects** or the Loader's **Characters** tab for your kit. Some names ap
 
 ### A warrior's THAC0
 
-With their chosen weapon, a Swashbuckler, Battle Mage, Crusader or Mind Warrior uses 21 minus class level (minimum 1) if better than normal. Look at the weapon's line in the inventory or dice log. The general score on your sheet stays the same.
+THAC0 is the roll you need to hit armour class 0, so lower is better. A Swashbuckler, Battle Mage, Crusader or Mind Warrior
+fights as well as a warrior, but only with the chosen weapon. The THAC0 with it is 21 minus the class's level, and 1 at
+best. The sheet still shows the class's own THAC0. You see the better one on the weapon's line in the inventory and in the
+dice log.
 
 ### Sphere weapon limits
 
-A cleric uses only the weapons its sphere allows ([what each class may
-use](CHARACTERS.md#what-each-class-may-use)); the Seeker and Grove Warden keep
-to their own sphere's limits as a cleric of it does, the bow too, and an
-Elementalist adds its second sphere's weapons to its own's:
+A cleric can use only the weapons that the sphere allows
+([what each class may use](CHARACTERS.md#what-each-class-may-use)). The same goes for a Seeker and a Grove Warden, and for
+their bows. An Elementalist can use the weapons of both spheres.
 
 | Sphere | Weapons | Bow |
 |---|---|---|
@@ -402,7 +493,10 @@ Elementalist adds its second sphere's weapons to its own's:
 
 ## Kits' spell slots
 
-Read each row from spell level 1 up. A dash means no slots. These [class tables](FEATURES.md#adds-class-tables) exclude Wisdom bonuses. Shattered Lands stops preservers and clerics at 11, rangers at 10 and thieves at 13. Higher rows are for Wake. Compare [normal slots](MAGIC.md#spell-slots).
+A slot is one spell that you can cast before you rest. In each cell the first number is for spell level 1, the next for level
+2, and so on. A dash means none. Slots for a high Wisdom come on top. Shattered Lands stops at level 11 for preservers and
+clerics, at 10 for rangers and at 13 for thieves, so the rows below are for Wake of the Ravager. Compare them with
+[the classes' usual slots](MAGIC.md#spell-slots).
 
 | Level | Battle Mage (preserver) | Elementalist (cleric) | Crusader (cleric) | Justifier (ranger) | Seeker (ranger) | Shinobi (thief) |
 |---|---|---|---|---|---|---|
@@ -437,22 +531,25 @@ Read each row from spell level 1 up. A dash means no slots. These [class tables]
 | 29 | 6 6 6 6 5 5 5 5 5 3 | 9 9 9 9 9 9 6 4 3 1 | 8 8 8 8 8 8 6 3 2 1 | 3 2 2 | 4 4 3 2 | 7 7 7 7 6 5 3 |
 | 30 | 6 6 6 6 6 6 6 5 5 3 | 9 9 9 9 9 9 7 4 3 2 | 8 8 8 8 8 8 7 3 2 2 | 3 2 2 | 4 4 3 2 | 7 7 7 7 6 5 3 |
 
-Crusaders and Elementalists add normal Wisdom bonuses. Justifiers, Seekers and Shinobi get none. Losing one slot per spell level can leave none. Other kits keep normal slots.
+Crusaders and Elementalists get a cleric's extra slots for Wisdom. Justifiers, Seekers and Shinobi get none. A kit that costs
+one slot at each spell level can leave you with none at some of them. Kits that aren't in the table keep their class's usual
+slots.
 
-- A **Shinobi** casts preserver spells at its thief level less 5, from its own
-  list, learning one at each level up from 6th: **1st level** Gaze Reflection,
-  Charm Person, Shield, Color Spray, Wall of Fog, Fogbolt, Reflected Image,
-  Spook, Friends (the last four with the new spells on); **2nd** Invisibility,
-  Mirror Image, Blur, Detect Invisibility, Fog Cloud; **3rd** Blink, Haste,
-  Protection from Normal Missiles, Hold Person; **4th** (from thief level 13,
-  where its 4th-level slot comes) Improved Invisibility, Solid Fog, Confusion, Fear, Rainbow Pattern; in
-  Wake of the Ravager, past 20th, **5th** Summon Shadow and **7th** Mass Invisibility.
+A **Shinobi** learns from this list, one spell at each thief level from 6 on:
 
-In Wake, a new Shinobi picks one spell for every thief level from 6 onward. Cast from **USE → MAGE**. Rest after transfer to refresh your slots.
+- **Level 1:** Gaze Reflection, Charm Person, Shield, Color Spray and Wall of Fog. With the new spells on, also Fogbolt,
+  Reflected Image, Spook and Friends.
+- **Level 2:** Invisibility, Mirror Image, Blur, Detect Invisibility, Fog Cloud.
+- **Level 3:** Blink, Haste, Protection from Normal Missiles, Hold Person.
+- **Level 4**, from thief level 13: Improved Invisibility, Solid Fog, Confusion, Fear, Rainbow Pattern.
+- **In Wake of the Ravager**, past thief level 20: Summon Shadow (level 5) and Mass Invisibility (level 7).
+
+A new Shinobi in Wake picks one spell for every thief level from 6 on. Cast them from **USE → MAGE**. If you bring a Shinobi
+over, rest once to get the slots.
 
 ## Past 13th level
 
-See [Wake's higher levels](CHARACTERS.md#in-wake-of-the-ravager).
+Only Wake of the Ravager has [these levels](CHARACTERS.md#in-wake-of-the-ravager). This is what they bring to a kit:
 
 | Kit | Past Shattered Lands' levels |
 |---|---|
@@ -469,26 +566,37 @@ See [Wake's higher levels](CHARACTERS.md#in-wake-of-the-ravager).
 | Battle Mage, Arcanist | past 10th, the fixed hit points a level: a Battle Mage 2, an Arcanist 1, as a preserver's 1 (in Wake of the Ravager; Shattered Lands' 11th, a preserver's last there, still gives them the preserver's 1) |
 | Gladiator, fighter (and Myrmidon) | a weapon spec more every 4 gladiator levels past 9th; a fighter's second weapon spec at 13th ([Weapon specs](WEAPON-SPECS.md#past-13th-level)) |
 
-What carries on by itself: a warrior-THAC0 kit's THAC0 (a warrior's, 1 at best), the Assassin's
-backstab, a thief kit's skills (the thief's table to 17th, then 95 at most), a Mind Warrior's PSP.
+The rest goes on as before: a warrior's THAC0 (1 at best), the Assassin's backstab, a thief's skills (95 at most) and a Mind
+Warrior's PSP.
 
 ## In Wake of the Ravager
 
-All kits carry over with [your party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager). Keep HP, PSP and gear. The supplied party has [individual bonuses](RAVAGER.md#the-sequels-own-party).
+[The party you bring over](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) keeps its kits, hit points, PSP and gear. The
+game's own party has [bonuses of its own](RAVAGER.md#the-sequels-own-party).
 
-New characters use local gear. Replacement weapons keep their grade. Added weapons like the Myrmidon's polearm are plain. Arena Champions get a Shield +1. Ravagers and Battle Dancers get a second blade. Brutes keep their +1 two-handed choice. Forbidden armour becomes leather where allowed, otherwise it goes. Twin-blades and Battle Dancers start in leather. Check [Spellarcher setup](#spellarcher-in-wake-of-the-ravager).
+New characters start with Wake's gear, which is mostly +1. A weapon that a kit swaps stays as good as it was, and one that a
+kit adds, such as the Myrmidon's polearm, is plain. An Arena Champion gets a Shield +1. A Ravager and a Battle Dancer get a
+second blade, and a Brute keeps the +1 two-handed weapon. Armour that a kit forbids becomes leather, or goes if the kit allows
+no armour. A Twin-blade and a Battle Dancer start in leather too.
 
 ## Changing class
 
-From level 3, right-click a human's portrait and choose **DUAL**. If you have no kit, choose one after the new class and sphere or click **KIT: NONE**. Elementalists then choose **SPHERE 2**. Pick any [new weapon training](WEAPON-SPECS.md#changing-class).
+A human of level 3 or higher can change class. Right-click the portrait and choose **DUAL**. A character with no kit is then
+asked for one. Click **KIT: NONE** to go on without. An Elementalist also picks **SPHERE 2**, and some classes and kits choose
+[a weapon to train in](WEAPON-SPECS.md#changing-class).
 
-An existing kit stays with its class. **ASLEEP** means its gains, costs and training pause until the new level exceeds the old one. The Mind Warrior's PSP loss stays. Each class uses its own hit die. When training returns you can use those weapon types despite other class or kit limits. Off-hand limits still apply.
+A character has one kit at most, and it stays with the class that took it. **(ASLEEP)** after its name means that its gains and
+costs wait until the new class's level is higher than the old one's. Only the Mind Warrior's loss of PSP stays. When the old
+class wakes, you can use the weapons it trained in, even if the new class forbids them. A kit's limits for the off hand still
+hold.
 
 ![The KIT menu after DUAL for a human with no kit yet: a preserver turned thief, offered Swashbuckler and Assassin (not the Shinobi)](docs/dual-kit-menu.png)
 
 ## Kits that rule out classes and each other
 
-These limits work both ways. DUAL greys out blocked classes. KIT omits blocked kits. Clerics and druids can't switch to each other. Druids must be true neutral and rangers good.
+Some kits don't go with some classes, whichever came first. The **DUAL** window greys out those classes, and the menu of kits
+leaves out those kits. The game has limits of its own too: a cleric and a druid can't become each other, a druid must be true
+neutral and a ranger good.
 
 | Kit | Can't dual to | Why |
 |---|---|---|
@@ -501,7 +609,5 @@ These limits work both ways. DUAL greys out blocked classes. KIT omits blocked k
 | Grove Warden | gladiator | its AC would add to a gladiator's own, which betters with level too |
 | Healer | ranger of air, earth or fire | its sphere is water's only (after DUAL to a ranger, the sphere menu offers WATER ONLY) |
 
-For a Brute, CLERIC stays open on the DUAL window for earth, fire and water, and
-the sphere menu's AIR (or closing the menu) changes nothing.
-
-A Healer changing to ranger sees WATER ONLY. Older saves may retain several kits. Effects lists the oldest first.
+A Brute can still become a cleric of earth, fire or water. A character in an older save can have several kits, and the Effects
+screen lists the oldest first.
