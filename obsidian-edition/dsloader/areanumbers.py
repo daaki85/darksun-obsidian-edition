@@ -155,11 +155,14 @@ class Book:
         """The file of the player's map whose numbers AREA's are, or None."""
         return self.files.get(str(area))
 
-    def recognise(self, maps, names):
+    def recognise(self, maps, names, made=None):
         """Before settle: of several of the player's MAPS, {file: its layout}, that are or were on one area, the one its
         numbers belong to, by the items in them (NAMES, {slot: the item's name as last built}). The file noted for the area
         can have another's map by now, the player's own renamed, and an older Loader's list notes no file. Only where one
-        alone has such an item, and no trigger or person of it is in the others: else one is a copy of it."""
+        alone has such an item, and no trigger or person of it is in the others: else one is a copy of it. A file that is
+        still there with an item of that key can also be the player's own, the item given another name: from that one only a
+        map that has an item just as it was last built takes them (MADE, {slot: its whole definition}, #1829)."""
+        made = made or {}
         def parts(layout):
             return {json.dumps(row, sort_keys=True) for kind in ("triggers", "actors") for row in layout.get(kind, ())}
         groups = {(area, True): kinds.get(ITEM, {}) for area, kinds in self.own().items() if int(area) > 0}
@@ -168,8 +171,11 @@ class Book:
             groups.setdefault((area, False), {})[name] = n
         for (area, here), items in groups.items():
             on = {file: layout for file, layout in maps.items() if area in map(str, (layout["area"], *layout.get("was", ())))}
+            noted = maps.get(self.files.get(area)) if here else None
+            stays = noted is not None and str(noted["area"]) == area and noted.get("items", {}).keys() & items.keys()
             mine = [file for file, layout in on.items() if any(
-                n in names and layout.get("items", {}).get(name, {}).get("name") == names[n] for name, n in items.items())]
+                (n in made and layout.get("items", {}).get(name) == made[n]) if stays else
+                (n in names and layout.get("items", {}).get(name, {}).get("name") == names[n]) for name, n in items.items())]
             if (len(on) > 1 and len(mine) == 1 and mine[0] not in self.files.values()
                     and all(parts(on[mine[0]]).isdisjoint(parts(on[file])) for file in on.keys() - {mine[0]})):
                 (self.files if here else self.heirs)[area] = mine[0]

@@ -382,20 +382,32 @@ class TwoMapsOnOneArea(unittest.TestCase):
         """The player's is renamed and the friend's has the name noted for the area, or none is noted (2.21.7's list): the
         items' names tell (round 9, 9M2 d and e)."""
         names = {0: "my sword", 1: "my well"}
+        made = dict(enumerate(self.map(98, "my")["items"].values()))
         for files in (("98", "area-98.json"),), ():
             for area, more in (98, {}), (97, {"was": [98]}):
                 with self.subTest(files=files, area=area):
                     maps = {"area-98.json": self.map(98, "Wand"), "mine.json": self.map(area, "my", **more)}
                     book = self.book(*files)
-                    book.recognise(maps, names)
+                    book.recognise(maps, names, made)
                     book.settle({file: layout["area"] for file, layout in maps.items()})
                     self.assertEqual((book.owner(area), book.maps[str(area)][ITEM]["sword"]), ("mine.json", 0))
         # a copy put aside, and the player's own items given other names: the file noted stays the one
         for names_now in "my", "his":
             book = self.book(("98", "area-98.json"))
             maps["area-98.json"] = {**self.map(98, names_now), "triggers": maps["mine.json"]["triggers"]}
-            book.recognise(maps, names)
+            book.recognise(maps, names, made)
             self.assertEqual(book.owner(98), "area-98.json")
+
+    def test_the_players_item_given_another_name(self):
+        """A second map, once on the same area, has an item of the old name: the numbers stay the first one's (#1829)."""
+        maps = {"mine.json": self.map(97, "Better"), "friend.json": self.map(98, "my", was=[97])}
+        maps["friend.json"]["items"]["sword"]["base"] = maps["friend.json"]["items"]["well"]["base"] = 1034
+        for made in dict(enumerate(self.map(97, "my")["items"].values())), None:  # (None: 3.0.0's list, names alone)
+            with self.subTest(made=made):
+                book = Book({}, {"97": {ITEM: {"sword": 0, "well": 1}}}, {"97": "mine.json"})
+                book.recognise(maps, {0: "my sword", 1: "my well"}, made)
+                book.settle({file: layout["area"] for file, layout in maps.items()}, ["97"])
+                self.assertEqual((book.owner(97), book.of(97).item("sword")), ("mine.json", 0))
 
     def test_two_maps_with_an_item_of_the_same_name(self):
         """Nothing tells whose the numbers are: the file noted stays the one, and none is noted where none was."""
@@ -675,6 +687,36 @@ class ShippedMaps(unittest.TestCase):
                 self.start(dos)
             maps = areanumbers.whole(areanumbers.own_file(dos, "sl"))
             self.assertEqual((maps[str(well)][ITEM], maps[str(new)][ITEM]), ({"cure": 0}, {"cure": 1}))
+
+    def test_a_name_changed_and_a_file_changed(self):
+        """Two starts with the player's map on an area, then a friend's once on it: the player's item has another name by now
+        (#1829), or his map another file and area, and the friend's its old name. It keeps its slot."""
+        for renamed in False, True:
+            with self.subTest(renamed=renamed), tempfile.TemporaryDirectory() as tmp:
+                root, dos = Path(tmp), Path(tmp, "dos")
+                dos.mkdir()
+                shutil.copytree(areas.LAYOUTS, root / "areas")
+                ships = {json.loads(p.read_text(encoding="utf-8"))["area"] for p in (root / "areas" / "sl").glob("*.json")}
+                one, two = sorted(areas.FREE["sl"] - ships)[-2:]
+
+                def put(file, area, base, name, said, **more):
+                    (root / "areas" / "sl" / file).write_text(json.dumps(dict(
+                        version=1, game="sl", source=2, area=area, items={"cure": {"base": base, "name": name}},
+                        triggers=[{"rect": [5, 5, 1, 1], "actions": [{"message": said}, {"give": {"item": "cure"}}]}], **more)))
+                put("mine.json", one, 1033, "Cure", "mine")
+                with patch.object(areas, "LAYOUTS", root / "areas"):
+                    self.start(dos)
+                    if renamed:
+                        put("cellar.json", two, 1033, "Cure", "mine", was=[one])
+                        put("mine.json", one, 1034, "Wand", "friend")
+                    else:
+                        put("mine.json", one, 1033, "Better Cure", "mine")
+                        put("friend.json", two, 1034, "Cure", "friend", was=[one])
+                    for _ in range(2):
+                        self.start(dos)
+                active = json.loads((dos / "sl-area-items.json").read_text())["active"]
+                self.assertEqual({row["name"]: row["slot"] for row in active.values() if row["slot"] < 2},
+                                 {"Cure": 0, "Wand": 1} if renamed else {"Better Cure": 0, "Cure": 1})
 
     def test_two_maps_from_the_older_loader_on_one_area(self):
         """Both are left out at the first start, as their area ships now, and get others after it: the list's own names of

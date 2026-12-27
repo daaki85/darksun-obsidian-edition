@@ -100,6 +100,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a quick save that failed but can be read was the newest for a Loader started later. F9 offers it last now.
 - **Fixed**: a friend's map under the old name of a map of yours that you renamed, or one from 2.21.7 for the same area, could take the items that
   your saves have from yours, where both maps name an item alike.
+- **Fixed**: after you gave an item on your map another name, a second map that was once on the same area, with an item of the old name, took the
+  item's place in your saves (#1829). The Loader notes the whole of each item as it builds it now. **Dev**: "made" in `dos/sl-area-items.json`.
 - **Fixed**: on Linux, a save that a sync brings back as `save01.sav`, or in a `Cloud_Saves`, is known for the one that was copied, so the newer one
   is copied again too (#1818).
 - **Fixed**: with the saves' folder gone, F5 blamed `quick-saves.json` and said to delete it, and F9 said that there was no quick save yet. Both
