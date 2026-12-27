@@ -78,7 +78,7 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: the game**: thugs paid off on the forest's road leave the party alone.
 - **Changed** (Daaki): Alhena's own guards only watch her duel. They killed her for the party.
 
-**Things given with a full pack, and the arena's gate** (Shattered Lands, branch `claude/spare-script-fixes`, from the playtests)
+**Things given with a full pack** (Shattered Lands, branch `claude/full-pack-gifts`, from the playtests)
 
 - **Fixed: the game.** A bought statue piece, the promised wine and the trial sword go to any member with room, not to the
   ground (`gifts.MADE`).
