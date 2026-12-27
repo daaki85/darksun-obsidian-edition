@@ -172,7 +172,8 @@ offers it only its sphere's weapons, the bow among them where the sphere allows
 one (another ranger isn't offered the bow: it has expertise with it already).
 
 **Starts with** the ranger's gear, its long sword of a material its sphere
-allows, a bow its sphere forbids in the backpack. Can't dual to cleric.
+allows (any, if the long sword is its weapon spec), a bow its sphere forbids
+in the backpack. Can't dual to cleric.
 
 ## Thief kits
 

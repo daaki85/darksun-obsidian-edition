@@ -1900,6 +1900,8 @@ PATCHES = (
     Patch("lv_pick", 0x87A9B, bytes.fromhex("837e080b"), _interrupt(VEC_LV_PICK, 4)),
     Patch("pk_count", 0x85F01, bytes.fromhex("8bd00bd2"), _interrupt(VEC_PK_COUNT, 4)),
     Patch("pk_win", 0x85FF4, bytes.fromhex("685d44"), _interrupt(VEC_PK_WIN, 3)),
+    # (the count itself, the pop-up's button 2C37h beside EXIT, was set out of use, 1, which drew it dark on dark marble: as in use, 0)
+    Patch("pk_left_seen", 0x8605B, bytes.fromhex("6a01"), bytes.fromhex("6a00")),
     Patch("pk_left", 0x8602D, bytes.fromhex("a0ec4a"), _interrupt(VEC_PK_LEFT, 3)),
     Patch("pk_title", 0x860C3, bytes.fromhex("1e682630"), _interrupt(VEC_PK_TITLE, 4)),
     Patch("pk_fill", 0x8610F, bytes.fromhex("33ff8bf7"), _interrupt(VEC_PK_FILL, 4)),
@@ -2030,6 +2032,15 @@ PATCHES = (
     # add [sum],al / mov byte [count],0 / mov byte [row],FFh"
     Patch("reply_kept", 0x7D9A2, bytes.fromhex("c606035500a00a1f020602558846ffc6060a1ffffec0"),
           bytes.fromhex("a00a1f020602554000063457c606035500c6060a1fff")),
+    # The status under a portrait: "Feeblemind" is as wide as the place between two portraits, so two of them side by side
+    # ran together (playtest 2026-12-27, the sequel's "FeeblemindFeebleminded"). Now its first six letters are copied there,
+    # "Feeble" (7 with the end, 80 for any other word), the room made by not looking the creature's record up twice; the
+    # Effects screen's own lines keep the whole word. DX and BX are the effect's number, as ns_entry_status has them
+    Patch("status_feeble", 0x71DBB,
+          bytes.fromhex("741e6a508bc76bc03a8b1e651603d8268a471c98c1e0028bd866ffb7dc11eb28"
+                        "57900ee87900598bd00bd275096a5066ff36e011eb126a508bda"),
+          bytes.fromhex("74136a50268a471c98c1e00289c366ffb7dc11eb33570ee885005989c289c309"
+                        "db75096a5066ff36e011eb1c80fb1375046a07eb056a50909090")),
     # A stack bought: its price times its count, worked out in a word ("mov ax,cx / imul bx / movzx eax,ax",
     # 838ACh for the test against the party's money, 838C1h for the charge, and "imul dx" at 83C0Fh for the
     # price under it, sprintf's "%d$"): a total past 65,535 was charged what was left of it, and one past
@@ -2177,15 +2188,52 @@ PATCHES = (
         "0a3c06740643e2efe95e09e9ed09ff368249833e9c0eff7406c70682490000e98f1790909ac0003805833e9c"
         "0eff7505a3824930c9880eae49e9d017")),
     Patch("cr_ready_done", 0x663D7, bytes.fromhex("650e"), bytes.fromhex("d004")),
+    # ... and DONE is out of use for a ranger without a sphere, as for a cleric or druid (66423h: the classes 1 and 2, and 7 too): it
+    # was lit and did nothing (2026-12-27)
+    Patch("cr_done_ranger", 0x66423, bytes.fromhex(
+        "c41e9c1103d826807f2101740d8b1e9c1103d826807f2102750cba0100833e824900750233c9"), bytes.fromhex(
+        "c41e9c1103d8268a5f2180fb077407fecb80fb027310ba0100833e824900750233c990909090")),
     # ... and once DONE has begun, a click is no button's of the screen under its windows. A click inside a pick window as it
     # closed ("... IS LEARNED!") waited and went to the screen: over the die it rolled the finished character again, its hit points
     # added to those it had and its kit gone (2026-12-27). DONE's start (6649Ch) marks it, FEh in DS:0046h, and the screen's own
-    # handler (6620Eh) takes no click and no key then (its Escape drops the character); its opening (message 1) puts FFh there. The byte is the CR of the C library's "Null
+    # handler (6620Eh) takes no click and no key then (its Escape drops the character). Its opening (message 1) puts FFh there, but isn't sent for
+    # every board, so DONE's end takes the mark back itself (cr_done_over), or the next character's board took no click. The byte is the CR of the C library's "Null
     # pointer assignment", printed only as a broken game quits. The write that makes room, FFh to DS:1A58h (the colour behind
     # the hit points' letters), changed nothing: it is FFh from the start. The handler's choice by message is the game's, shorter.
     Patch("cr_done_begun", 0x664AC, bytes.fromhex("c606581aff"), bytes.fromhex("c6064600fe")),
     Patch("cr_done_clicks", 0x66214, bytes.fromhex("8b46063d0100740d3d020074363d0600740fe94e01c706da110000b8ffffe96201"),
           bytes.fromhex("8b4606487509a3da1148a24600c9cb803e4600fe0f8469014874282c04750a9090")),
+    # (DONE's end, as its windows go: the disciplines' window, DS:0EA2h, forgotten a word at a time, with DS:0046h; the room
+    # from the "add sp,6" done by the next one)
+    Patch("cr_done_over", 0x665DE, bytes.fromhex("83c40666c706a20e00000000"), bytes.fromhex("6633c066a3a20ea246009090")),
+    Patch("cr_done_over_stack", 0x665F6, bytes.fromhex("83c406"), bytes.fromhex("83c40c")),
+    # (... and the board itself. DONE closes what DS:11A4h points to, the window on show; but a preserver's CHOOSE A SPELL, inside
+    # DONE, had put itself there and left 0. The board stayed in the list of windows with the map drawn over it: made in the
+    # middle of a game, no click walked the party again, and one on DONE's place began DONE anew (2026-12-27). The list's
+    # first window, far DS:A12Fh, is the board there, its two panels just closed)
+    Patch("cr_done_board", 0x66604, bytes.fromhex("66ff36a411"), bytes.fromhex("66ff362fa1")),
+    # A new character's sheet starts as a copy of the last one's (DS:119Ch; DONE leaves it there), and the opening sets it back
+    # field by field (65C85h), but not +45h: a preserver made after another was taken to know the mod's new spells that one had
+    # learned, and they weren't in its list (2026-12-27). The byte is cleared too, the others written in pairs for the room.
+    Patch("cr_blank_new_spells", 0x65C85, bytes.fromhex(
+        "26c647180126c647190126c74708000026c6471a056626c7070000000026c647210026c647220026c6472300"), bytes.fromhex(
+        "26c74718010126c74708000026c6471a056626c7070000000026c74721000026c647230026c6474500909090")),
+    # The new character's creature starts as a copy of its party slot's, whose status (+1Ch) the opening left: NEW in the place of a
+    # member who had died made one marked dead till the first step on the map, and CHOOSE A SPELL (85595h: none from 5 up) closed
+    # at once, the spells the game's own choice (2026-12-27). The status is cleared too; the hit points' three words are written
+    # by STOSW for the room.
+    Patch("cr_new_alive", 0x65CF1, bytes.fromhex("26c747080f2726c7470a0f2726c7470c0f27"),
+          bytes.fromhex("578d7f08b80f27ababab5f26c6471c009090")),
+    # The rows marked on a page of the creation screen (63EFAh: the window, its first and last row), as a mask: the spheres' page
+    # left with an Elementalist's two marks gave both, and DONE took the first of them for the cleric's own, so the
+    # character could have one sphere twice and lose the other (2026-12-27). The row of the second sphere (the sheet's +45h, 1 to 4 for
+    # 7FAh to 7FDh; the disciplines' 7F6h to 7F8h are never it) isn't counted. The mask is kept on the stack, not in DS:49ACh/49AEh.
+    Patch("cr_marked_first", 0x63F0D, bytes.fromhex(
+        "c706ae498000c706ac4900008b760aeb30168d46fe50660fb7c6665066ff7606"), bytes.fromhex(
+        "6a006800018b760a4e9090909046d17ef8168d46fe50660fb7c6665066ff7606")),
+    Patch("cr_marked_second", 0x63F32, bytes.fromhex(
+        "83c40c837efe02750aa1ac490b06ae49a3ac49a1ae49d1f8a3ae49468b460c403bc677c8a1ac49"), bytes.fromhex(
+        "83c40c837efe027516c41e9c118bc62cf926324745a80774068b46f80946fa3b760c72c4585890")),
     # ... and the die (its hit points copied back from the party's stand-in, 670F8h, which EDIT uses to
     # load a member too) worked the sphere chosen out again from the class there: none chosen came back
     # as the first (AIR). For a new character (DS:0E9Ch FFFFh) the sphere marked is kept: "mov word

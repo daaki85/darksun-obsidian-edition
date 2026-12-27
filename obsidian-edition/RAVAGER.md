@@ -661,7 +661,7 @@ preservers alone). The Armorer and a Salesperson sell the AC 8 pair, at 6,000, i
 two shops beside the plain one, and the bracers it already holds stay the sequel's own, in the new pictures.
 
 **Helmine's Net +1.** The sequel's only Nets +1 are the two Helmine carries, and in the game she kept both, so
-no player ever had one. With the Loader she gives one of them with the Stalkercloak when the party frees her
+no player ever had one. With the Loader she gives one of them with the Stalker Cloak when the party frees her
 from the air drakes' nest ([the net's row](ITEMS-RAVAGER.md#wake-of-the-ravagers-items)).
 
 **Kalaobuta's book and club when she is charmed.** A charm (Charm Person, Charm Mammal) that ends the fight in

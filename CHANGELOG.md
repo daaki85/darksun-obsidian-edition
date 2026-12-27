@@ -111,10 +111,21 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Dev**: `swap_place` in both games' DSUN.EXE needs a new Recompiled lift; no helper changed.
 
 **A click or Escape while DONE makes a character** (both games, branch `claude/playtest-finds`)
+**The creation screen, from the playtests of 3.0.1** (both games, branch `claude/playtest-finds`)
 
+- **Fixed**: a preserver made after another was not offered the mod's new spells that one had learned (Friends, Fogbolt and the others).
+- **Fixed**: once a preserver had been made with NEW in the middle of a game, clicks on the ground no longer walked the party until the game was
+  started again: the creation screen stayed open, unseen, and took them.
+- **Fixed**: a preserver made in a dead member's place is asked for its spells.
+- **Fixed**: an Elementalist's first sphere could be lost and the second one count twice, if the page was turned after the second was marked.
+- **Fixed**: in *Wake of the Ravager* Detonate was given unasked. A character with P-KINESIS picks four powers now, one with P-METAB has Mind
+  Blank as everyone does, and a psionicist picks 17, Detonate among those on offer.
+- **Fixed**: DONE isn't lit for a ranger who has no sphere yet, and the number of powers left to pick, beside EXIT, can be read.
+- **Dev**: `cr_done_board`, `cr_blank_new_spells`, `cr_new_alive`, `cr_marked_first`, `cr_marked_second`, `psi_table`, `cr_done_ranger`,
+  `pk_left_seen`; no helper changes, a new lift; `tests/test_creation_done.py`.
 - **Fixed**: a click as the last spell's window closed ("... IS LEARNED!") went to the creation screen under it. On the die it rolled the finished
   character again: the new hit points were added to the old (81 of 37) and the kit was lost. The screen takes no click and no key now from DONE until
-  it closes. **Dev**: `cr_done_begun`, `cr_done_clicks`; no helper changes, but Recompiled needs a new lift; `tests/test_creation_done.py`.
+  it closes. **Dev**: `cr_done_begun`, `cr_done_clicks`, `cr_done_over`; no helper changes, but Recompiled needs a new lift; `tests/test_creation_done.py`.
 
 **Wake's faults from the playtests** (branch `claude/wake-playtest-faults`, from the playtests of 3.0.1)
 
@@ -124,8 +135,8 @@ Releases, newest first (2.20.0 and older in the archive):
   first click. The elves' evening words come once. The dice log names a trap's spell so ("Fireball from a trap", not "from ?").
 - **Fixed: Wake of the Ravager**: Kalaobuta killed left her club and book twice, one set spoiled: what she leaves when charmed came as
   well. Tyr's bath house and the south half of the templars' hall have their warm light at night. The area maps too large for their
-  frame show. The heap of coins called Fountain is Coins. The Alliance's healer Silvain waits about a minute at her font for
-  the party to follow, and heals it; she left after a second.
+  frame show. The heap of coins called Fountain is Coins. The Alliance's healer Silvain waits at her font until the party
+  comes, and heals it; she left after a second.
 - **Docs**: only Shattered Lands' cleric/thief has both buttons, Turn Undead and picking pockets.
 - **Dev**: `ravmaps.py`; `spell_page_again`, `spell_page_colours` and `held_pointer` in both programs, so Recompiled needs a new lift; no helper changes.
 
@@ -491,6 +502,22 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   first map is one list of six steps again, and Pehtucl's ring has one place, since the Isles have no switch.
 - **Docs**: Characters names two rules where a party is made: only a druid or a Healer cures poison or casts Raise Dead, and the spell never
   works on an elf (Shattered Lands 0x7AEDC, Wake 0x66F26). They stood only in the player's guide.
+
+**More slips, and four wrong words on screen and in the log** (branch `claude/playtest-words-two`, the playtests' finds)
+
+- **Fixed: the dice log's healing at rest** (both games): with several cures cast before a rest, everybody's healing carried
+  the name of the last one. Now each member's line names the spells cast on them ("from Cure Serious Wounds and Cure Light Wounds").
+- **Fixed: "JohnBoy gives Feebleminded to Morg"** (both games' log) as Morg read Matthias's tome: an effect a script puts on
+  somebody is no longer put down to the first member. The line is "Feebleminded on Morg".
+- **Fixed: the Veiled Alliance's healing font** told a living drinker "Cannot raise" as it healed them: its script cast Raise
+  Dead on everybody. Now only on the dead (Wake of the Ravager's alone).
+- **Fixed: two members feebleminded side by side** (both games): the words under their portraits ran together. They read "Feeble"
+  there now; the Effects screen's own line has the whole word.
+- **Fixed: the game's text** (Wake of the Ravager): 18 slips more in the talk ("You're armor's done", "Its a pleasure", "any of my
+  desert"), and two item names: Helmine's "StalkerCloak" is the Stalker Cloak, "Garvinalia" is Gavinalia as in the talk.
+- **Dev**: `dicelog._no_giver`, `_rest_cures`; the patches `status_feeble` (71DBBh; 7A457h and 7A422h in the sequel), so Dark Sun
+  Recompiled must be built again; DSCLOG and DSCLOG2 are as they were. `ravscripts`' `font_raise`; `ravager.ITEM_NAME_SLIPS`.
+  Log: 2026-12-27-more-slips-and-wrong-words.md.
 
 **Names, slips and the log's words** (branch `claude/playtest-names-and-words`, the playtests' finds, both games)
 
