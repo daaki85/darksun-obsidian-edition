@@ -14669,6 +14669,7 @@ rl_sum:
         push word [cs:rl_ip]
         iret
 rl_old_max dw 0                 ; (RL_HP_MAX before a score's click)
+        SHARED_rl_own
 rl_pool  dw 0                   ; the die's total, the most the six may add up to (0: none seen)
 rl_extra times 6 db 0           ;   ... what the class's leasts added to each score,
 rl_lent  db 0                   ;   ... and to the total (STORE keeps the three, RL_KEPT)
@@ -22053,7 +22054,10 @@ kp_open:
         mov dword [cs:wp_classes_seen], 0xFFFFFFFF
         mov byte [cs:cr_thac0_scholar], 0
         call psi_snap           ; (an EDIT's powers, for PSI_KEEP)
-        iret
+        cmp word [CR_EDITING], -1
+        je .new
+        call rl_own
+.new:   iret
 
 ; KP_DISC_WIN (site 62) and KP_SPHERE_WIN (site 63): the window's id pushed under the INT's frame: the
 ; game's or the kits' (WP_IDS). The disciplines' opened but on the way back to them (KIT_KEEP): a new

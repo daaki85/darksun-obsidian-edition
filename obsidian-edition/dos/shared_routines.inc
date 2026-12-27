@@ -1631,6 +1631,22 @@ rp_choose:
 .ok:    ret
 %endmacro
 
+; RL_OWN: as the creation screen opens for EDIT, the most the six scores may add up to (RL_POOL) is this character's own six
+; added up, and nothing is lent by a class's leasts (RL_EXTRA, RL_LENT): the three stayed those of the character rolled last, so
+; one of 92 could be raised to 97. DS the game's; all kept.
+%macro SHARED_rl_own 0
+rl_own:
+        push edx
+        call rl_total
+        mov [cs:rl_pool], dx
+        xor edx, edx
+        mov [cs:rl_extra], edx
+        mov [cs:rl_extra + 4], dx
+        mov [cs:rl_lent], dl
+        pop edx
+        ret
+%endmacro
+
 ; RL_ROLL's body (%1 the scores' place in the creature, %2 what clears ZF for a roll): SI the score, AL the game's
 ; for it, ES:BX the creature + SI. A roll: after CHR the six's total is the die's. The scores kept: AL is raised to a
 ; new class's least. What that adds is remembered (RL_EXTRA a score, RL_LENT the die's total) and taken back at the

@@ -2134,7 +2134,8 @@ class RavDiceLog(dicelog.DiceLog):
             return []
         foes = self._foes = rings.enemies(self.game)
         out = self._targeting.update(self.game, self.tsr_hdr, True, foes,
-                                     lambda turn, chosen: hitchance.line(self._swings(turn, chosen)))
+                                     lambda turn, chosen: hitchance.line(self._swings(turn, chosen)),
+                                     lambda turn, chosen: any(s.missile for s in self._swings(turn, chosen)))
         on = self.ring_mode != rings.OFF
         changes, = struct.unpack("<H", self.guest.read(self.tsr_hdr + DSCLOG2_DAC_CHANGES, 2))
         if on and changes and changes != self._red_at and not self._gold:  # (RED gold while Alt marks: _marks)

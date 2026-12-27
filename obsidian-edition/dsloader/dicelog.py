@@ -2606,7 +2606,8 @@ class DiceLog:
             self._labels_gone()
             foes = self._foes = rings.enemies(self.game)
             out = self._targeting.update(self.game, self.tsr_hdr, True, foes,
-                                         lambda turn, chosen: hitchance.line(self._swings(turn, chosen)))
+                                         lambda turn, chosen: hitchance.line(self._swings(turn, chosen)),
+                                         lambda turn, chosen: any(s.missile for s in self._swings(turn, chosen)))
             self._marks(now)
             self._dust.update(self.game, self.tsr_hdr, True, self._shadows.palettes)
             self._squares.update(self.game, self.tsr_hdr, self.show_squares and self.squares_shown,

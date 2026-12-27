@@ -9030,6 +9030,7 @@ rl_sum:
 
 rl_site  db 0
 rl_old_max dw 0                 ; (RL_HP_MAX before a score's click)
+        SHARED_rl_own
 rl_pool  dw 0                   ; (RL_POOL) the die's total, the most the six may add up to (0: none seen)
 rl_extra times 6 db 0           ;   ... what the class's leasts added to each score,
 rl_lent  db 0                   ;   ... and to the total (STORE keeps the three, RL_KEPT)
@@ -9103,6 +9104,7 @@ cr_open:
         mov al, [es:bx + KIT_BYTE]
         mov [cs:ed_kit], al
         mov byte [cs:ed_on], 1
+        call rl_own
         call psi_snap                   ; (its disciplines and powers: PSI_KEEP)
         push si
         push di
@@ -27031,6 +27033,8 @@ our_key:                                ; AX a key: CF set (and counted) if it i
         ret
 .tabs:  cmp word [cs:target_on], 0
         je .no
+        call map_fresh                  ; (not behind the game menu or a window: the map's loop stands still there)
+        ja .no
         cmp ax, KEY_TAB
         jne .back
         inc word [cs:tab_seq]
