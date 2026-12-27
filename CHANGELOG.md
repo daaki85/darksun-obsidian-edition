@@ -59,6 +59,19 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Item prices** (both games, branch `claude/item-prices`)
+
+- **Changed: the game**: prices that stood out from the rulebooks, or from the same item elsewhere, are set right. Up: plain bone cahulaks
+  (1 to 12), the stone, bone and obsidian daggers, short swords, axes, maces, picks, polearms and great weapons that were too cheap,
+  the metal Great Sword (500 to 1,650), Shattered Lands' scroll of Stoneskin (400 to 12,000), and Wake of the Ravager's Metal Dagger +2
+  (8,000 to 45,000) and Chatkcha +1 (250 to 1,800). Down: the wooden shield (100 to 10) and the mod's darts (20 to 1) in Shattered Lands;
+  the obsidian two-handed sword (1,500 to 250), great axe (500 to 50), scale armour (498 a suit to 120) and arrows (20 to 1) in Wake.
+  Items in a save follow. Kurzak asks twice an item's price, so some of his weapons cost more.
+- **Fixed** (Shattered Lands): Koeatl's Cloak keeps the game's price of 100. The mod took it for a plain cloak and made it 24.
+- **Fixed** (Wake of the Ravager): two mends of the same object no longer undo each other as the game's copy is made. The later one worked
+  on the original record, so object 516 would have lost the name of its coins.
+- **Dev**: `itemprices.py` holds every price before and now; no helper changed. `tests/test_itemprices.py`.
+
 **A made character's numbers** (both games, branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
 
 - **Fixed: the game**: a new character starts with the XP of the level it starts at (Shattered Lands' gladiators had 500 too few, a multiclass

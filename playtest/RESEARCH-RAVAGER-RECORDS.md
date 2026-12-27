@@ -828,7 +828,9 @@ and its [creation screen](PLAYTESTING.md#the-creation-screen), 2026-12-07.)
   640x480, so a game y is the window's / 2.4 (not / 2): Ar'Anda's left hand 173,90, missile 65,50, right
   hand 65,91, portraits 30,21 / 30,71, backpack 196,27 / 45 / 63 / 81, DROP 206,135. In Notaku's shop SELL is
   292,164 (an item on the pointer first), TAKE IT 145,92, the list's first place 253,88, MORE 255,164; the
-  list is drawn one change behind, so read `ravshop.py shop` before buying. **An item's AC in the sequel** (logs/2026-11-29-docs-pictures-bracers.md): the
+  list is drawn one change behind, so read `ravshop.py shop` before buying. From `ravager-after-ambush` at y 1224, x 296, y 936 with the look pointer up,
+  Notaku is at 175,16 and his Look box's talk button at 195,66; the keys 3, 1, 3, 2 then open the shop
+  (logs/2026-12-27-item-prices.md). **An item's AC in the sequel** (logs/2026-11-29-docs-pictures-bracers.md): the
   inventory panel's `AC:` line (with `ravdice.py` attached), after another portrait and back, twice; an item's
   slot byte (+13h) written in memory moves it (0 the arm slot, 14 and up the pack). Read each step right after its
   edit: a save left open in the inventory can run on into a fight. A one-use scroll's spell icon

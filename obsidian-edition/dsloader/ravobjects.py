@@ -285,6 +285,15 @@ def _coins_named(rec):
     return rec._replace(data=item[:ITEM_NAME] + struct.pack("<H", COINS_NAME) + item[ITEM_NAME + 2:])
 
 
+PRICES_FIX = "item_prices"
+
+
+def item_prices(chunks: gff.Chunks) -> gff.Chunks:
+    """OBJEX.GFF's (CHUNKS) objects with an item whose price was out of line, at its price now (itemprices.py)."""
+    from . import itemprices
+    return itemprices.repriced_chunks(chunks, {}, itemprices.sequel_price)
+
+
 # The regions' mends, by file: each (its name, as a SKIP takes it; the chunks it makes from the region's)
 REGION_MENDS = {SORROWS: ((SORROWS_BAGS_FIX, sorrows_bags),)}
 REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, beside ravfigures.REGIONS')
@@ -292,9 +301,9 @@ REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, bes
 # The game's objects mended, each (its name, as a SKIP takes it; the chunks it makes from OBJEX.GFF's, none where
 # there's nothing to do): Xarax's potion of free action, the intellect devourers' resistance class, the crystal
 # rod's picture, the four pictureless magic items', the Ioun Stone that did nothing, the named items' names,
-# the crypt's bracelet of Mind Bar, the coins named Fountain
+# the crypt's bracelet of Mind Bar, the coins named Fountain, the prices out of line
 OBJECT_MENDS: Tuple[Tuple[str, Callable[[gff.Chunks], gff.Chunks]], ...] = (
     (FREE_ACTION_POTION_FIX, free_action_potion), (DEVOURER_FIX, devourer_objects),
     (CRYSTAL_ROD_FIX, crystal_rod_picture), (PICTURELESS_FIX, pictureless_items),
     (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names), (MIND_BAR_FIX, mind_bar_bracelet),
-    (COIN_NAME_FIX, coin_heap_name))
+    (COIN_NAME_FIX, coin_heap_name), (PRICES_FIX, item_prices))
