@@ -1,7 +1,7 @@
 # Obsidian Edition: characters
 
-Use these rules in **Shattered Lands** and **Wake of the Ravager** with the default settings.
-Differences are marked **Wake**. The Loader starts the game with the mod.
+This page is about the people you play: how to make them, what each class can do, and how they grow. It holds for **Shattered Lands**
+and for **Wake of the Ravager**, and says where the two differ.
 
 ## Contents
 
@@ -30,25 +30,26 @@ Differences are marked **Wake**. The Loader starts the game with the mod.
 For a quick start, choose **START GAME** with no characters. You'll get [four ready-made adventurers](#the-games-own-party).
 
 To make your own, choose **CREATE CHARACTERS**. Right-click an empty slot and choose **NEW**.
-You have room for one to four people. A **class** is a job. Here's one way to cover five jobs with four people.
+You have room for one to four people. A **class** is a job. Here's one way to cover five jobs with four people:
 
-- Put a fighter and a gladiator in front to fight up close.
-- Take a druid to [heal wounds and later cure poison](PLAYER-GUIDE.md#getting-started). Choose **true neutral** for the druid's alignment. Alignment describes a character's values.
-- Make a half-elf who is both a preserver (wizard) and a thief. They can cast spells and open locks.
-  Leave their [armour](#what-each-class-may-use) off, even their helm, so they can cast.
+- A mul gladiator and a dwarf fighter in front, to fight up close.
+- A human druid, to [heal wounds and later cure poison](PLAYER-GUIDE.md#getting-started). A druid must be **true neutral**, and every new character already is.
+- A half-elf who is both a preserver (a wizard) and a thief, to cast spells and open locks.
+  Leave their [armour](#what-each-class-may-use) off, even the helm, or they can't cast.
 
 You can leave everyone on **NO KIT** while you learn. If you'd like a speciality, try [these two beginner kits](KITS.md#choosing-a-first-kit).
 
 **For each new character**
 
-1. Pick a [race](#races). It sets which [classes](#the-classes) you can choose.
-2. Choose an [alignment](#races) and a class or [classes](#more-than-one-class). Pick a [discipline](PLAYER-GUIDE.md#psionics), a group of mental powers.
-   Clerics, druids and rangers also choose an element called a [sphere](#cleric).
-3. Optionally, open **KITS** for a [specialisation](#kits). Roll your [scores](#ability-scores).
-4. Press **DONE** and [finish your choices](#on-the-creation-screen).
+1. Pick a [race](#races). Left-click the large painting for the next race and right-click it for the one before. The race sets which [classes](#the-classes) you can choose.
+2. Click a class, or [more than one](#more-than-one-class). To change your mind, click it again first. Pick an [alignment](#races) too, which describes the character's values.
+3. The list under the classes has several pages, and its last line turns to the next. Pick a [discipline](PLAYER-GUIDE.md#psionics) there, a group of mental powers.
+   Clerics, druids and rangers also pick an element, called a [sphere](#cleric). **KITS** is a page of it too, if you want [a kit](#kits).
+4. Click the die until you like the [scores](#ability-scores).
+5. Click **DONE** and [make the choices that follow](#on-the-creation-screen).
 
-In **Shattered Lands** you start at level 3, or level 2 in each class. A thief/preserver starts at thief level 3.
-**Wake** starts you at level 7, or level 6 or 7 in each class. You can also [bring your party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager).
+In **Shattered Lands** you start at level 3, or at level 2 in each of two or three classes. A thief who is also a preserver starts at thief level 3.
+In **Wake of the Ravager** you start at level 7, or at 6 or 7 in each class. You can also [bring your party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager).
 
 ### Ability scores
 
@@ -59,9 +60,9 @@ In **Shattered Lands** you start at level 3, or level 2 in each class. A thief/p
 - **WIS** (wisdom) helps resist mind magic and gives priests [extra spells](MAGIC.md#spell-slots).
 - **CHA** (charisma, CHR on screen) affects reactions and prices.
 
-Click the die to reroll everything. For each score the game rolls four dice with four sides each and adds 4.
-It keeps the best of four attempts, adds the race adjustment and raises low scores to the highest minimum your classes require.
-**Prime requisites** are the scores that earn [extra experience](#experience-and-levels) and let humans change class.
+Click the die to roll everything again. For each score the game rolls four dice with four sides each and adds 4. It keeps the
+best of four tries, adds what the race changes, and raises a score that is too low for the class.
+**Prime requisites** are the scores that matter most to a class. High ones earn [extra experience](#experience-and-levels), and a human needs them to change class.
 
 | Class | Prime requisites | Least at creation |
 |---|---|---|
@@ -74,16 +75,16 @@ It keeps the best of four attempts, adds the race adjustment and raises low scor
 | Druid | WIS, CHA | WIS 12, CHA 15 |
 | Psionicist | CON, WIS | CON 11, INT 12, WIS 15 |
 
-Right-click a score to free points. Left-click another to spend them. SUM 99/101 means two points remain.
-A higher class minimum can raise your total. **STORE** keeps your roll, including age, hit points and mental power points (PSP).
-Try again and press **RECALL** to go back. Changing race, sex, classes or kit clears it.
+You can move points from one score to another. Right-click a score to free points, and left-click another to spend them. **SUM:99/101**
+means that two points are left. **STORE** keeps a good roll, with its age, hit points and psionic points (PSP). Then roll
+again, and press **RECALL** if you liked the stored one better. Changing the race, sex, class or kit forgets it.
 
 ![Store and recall a roll](docs/creation-store-recall.png)
 
-Put someone persuasive in front. Shops give 5% off at leader CHA 18 and another 5% per point above.
-[Festivals](PLAYING-WITH-THE-MOD.md#festivals) add ten percentage points. Together they stop at 40%.
-**Wake** shopkeepers can offer further discounts. You sell for 60% of base price.
-Only items with a plus or power and the Eternal Light Coin stay for sale at the usual discount.
+**Shops** go by your leader's CHA, so put somebody with charm in front. They take 5% off at CHA 18 and 5% more for each point
+above it. On a [festival day](PLAYING-WITH-THE-MOD.md#festivals) they take off 10% more. The most is 40%. In Wake of the
+Ravager some shopkeepers have a discount of their own on top. When you sell, you get 60% of an item's price. A shop keeps the
+magic items you sell and the Eternal Light Coin, so you can buy those back. Anything else you sell is gone.
 
 ### Races
 
@@ -125,12 +126,13 @@ is their armour.
 **AC** means armour class. Lower makes you harder to hit. Infravision helps you [see in the dark](PLAYER-GUIDE.md#hitting).
 A save is a [roll to resist harm](PLAYER-GUIDE.md#saving-throws).
 
-- Check [size](PLAYER-GUIDE.md#size) for half-giants and [reviving elves](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead). In **Wake**, Bloodletter counts as a long sword.
-- A thri-kreen strikes four times for 1d4 and bites for 1d4+1 each round. All five attacks cut.
-  Weapons replace the claws. A chatkcha gets one extra throw. At level 5 in any class, a bite paralyses for 2d8 rounds unless the victim saves against paralysis.
-  From level 7, 60% of missile hits do nothing. You can't wear cloaks, belts, boots, rings or armour except the [Chitinward](ITEMS.md#the-chitinward).
+- A **half-giant** is [a large target](PLAYER-GUIDE.md#size). Many weapons do more damage to one, but Hold Person, Charm Person and cahulaks don't work.
+- An **elf** can't be brought back by [Raise Dead](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead). In Wake of the Ravager, Bloodletter counts as a long sword for an elf's bonus.
+- A **thri-kreen** has four claws of 1d4 and a bite of 1d4+1 each round, and all of them cut. A weapon in hand takes the claws' place.
+  From level 5 the bite paralyses for 2d8 rounds unless the victim saves. From level 7 a thri-kreen dodges 60% of the missiles that would hit.
+  It throws a chatkcha once more a round. It can't wear cloaks, belts, boots, rings or any armour except the [Chitinward](ITEMS.md#the-chitinward).
 
-Ticks show available classes.
+A tick shows a class that the race can take.
 
 | Race | Cleric | Druid | Fighter | Gladiator | Preserver | Psionicist | Ranger | Thief |
 |---|---|---|---|---|---|---|---|---|
@@ -143,13 +145,14 @@ Ticks show available classes.
 | Mul | ✓ | ✓ | ✓ | ✓ | | ✓ | | ✓ |
 | Thri-kreen | ✓ | ✓ | ✓ | ✓ | | ✓ | ✓ | |
 
-**Alignment** describes your values. Lawful characters follow rules. Chaotic characters prize freedom.
-Choose good or neutral. Rangers must be good, druids true neutral. Thieves can't be lawful good.
+**Alignment** describes a character's values. Lawful characters follow rules, and chaotic ones prize freedom. A character can be
+good or neutral, but not evil. A ranger must be good and a druid true neutral. A thief can't be lawful good.
 
 ### Ages
 
-Rolling or changing race, sex or class gives a fresh age. DONE keeps it. The Loader assigns missing ages.
-In dice rolls, 2d4 means two four-sided dice. The game secretly rolls your age at death.
+Every character has an age. The game rolls it with the scores, and **DONE** keeps it. A character from before the mod had ages
+gets one from the Loader. In the table, 2d4 means two dice with four sides. The last column is rolled in secret: it is the
+age at which the character dies.
 
 | Race | Starting age | Middle age | Old age | Venerable | Most it lives |
 |---|---|---|---|---|---|
@@ -162,24 +165,24 @@ In dice rolls, 2d4 means two four-sided dice. The game secretly rolls your age a
 | Mul | 15 + 1d6 | 40 | 53 | 80 | 80 + 1d10 |
 | Thri-kreen | 6 | – | – | 25 | 25 + 1d10 |
 
-Changes add up and last.
+A new age changes the scores for good, and the changes add up:
 
-- Middle age brings grey streaks, −1 STR and CON, +1 INT and WIS.
-- Old age brings grey hair, −2 STR and DEX, −1 CON, +1 WIS.
-- Venerable characters have white hair, −1 STR, DEX and CON, +1 INT and WIS.
-  Thri-kreen only lose 1 STR and DEX. They, dwarves and muls have no hair.
+- **Middle age** brings grey streaks, −1 STR and CON, and +1 INT and WIS.
+- **Old age** brings grey hair, −2 STR and DEX, −1 CON, and +1 WIS.
+- **Venerable** characters have white hair, −1 STR, DEX and CON, and +1 INT and WIS. A thri-kreen has only this age, and loses 1 STR and 1 DEX.
+  Dwarves, muls and thri-kreen have no hair to turn grey.
 
-Check age in inventory or the Loader's Characters tab. The tab and wide inventory show birthdays.
-The Loader counts [birthdays](PLAYING-WITH-THE-MOD.md#the-merchants-calendar) as time passes. It misses jumps over two days.
+The inventory and the Loader's Characters tab show a character's age. Each has a [birthday](PLAYING-WITH-THE-MOD.md#the-merchants-calendar)
+too, which the tab and the wide inventory show. The Loader counts birthdays as the days go by, but not over a jump of more than two days.
 
-**Haste can kill.** Each target rolls to survive (system shock). Survivors in your party age a year.
-Restore Youth removes magical years but also risks death if you have any to lose.
-Survival at CON 13 through 17 is 85%, 88%, 90%, 95% and 97% respectively. At 18–24 it's 99%, at 25 it's certain.
+**Haste can kill.** Everyone it speeds up must survive the shock. The chance goes by CON: 85% at 13, 88% at 14, 90% at 15, 95% at 16,
+97% at 17 and 99% from 18 to 24. At 25 it is certain. A party member who survives is a year older. Restore Youth takes back the
+years that magic added, with the same risk.
 
 ### More than one class
 
-Except for gladiators, non-humans can take two or three classes together (multiclass). They share experience and [hit points](#hit-points).
-Check [equipment limits](#what-each-class-may-use) before choosing.
+A character who isn't human can take two or three classes at once, but never the gladiator. The classes share the experience and the
+[hit points](#hit-points), and the strictest of them decides [what you may use](#what-each-class-may-use).
 
 | Classes | What it gives | What it may use | Races |
 |---|---|---|---|
@@ -224,9 +227,9 @@ Check [equipment limits](#what-each-class-may-use) before choosing.
 | preserver/ranger/thief | A preserver's spells; a ranger's bow, two weapons and hiding outdoors; a thief's skills and backstab. | Any armour; leather shields only; any non-gladiator weapon. No spells in armour; no thief skills or backstab in armour heavier than light. | elf, half-elf |
 | psionicist/ranger/thief | A psionicist's powers; a ranger's bow, two weapons and hiding outdoors; a thief's skills and backstab. | Light armour only; a leather shield; a psionicist's weapons. | elf, half-elf, halfling |
 
-**Humans** can change class twice. From level 3, right-click your portrait and choose **DUAL**.
-You need 15 in every current prime requisite and 17 in every new one.
-Keep your alignment. Pick a group you haven't tried yet.
+**Humans** have one class at a time, but they can change it twice. From level 3, right-click the portrait and choose **DUAL**.
+Every [prime requisite](#ability-scores) must be 15 or more for the class you have, and 17 or more for the new one. Your
+alignment must suit the new class. The new class must also be from a group that you haven't had yet:
 
 - Warrior (fighter, gladiator, ranger)
 - Priest (cleric, druid)
@@ -234,51 +237,52 @@ Keep your alignment. Pick a group you haven't tried yet.
 - Psionicist
 - Thief
 
-Check [kit restrictions](KITS.md#kits-that-rule-out-classes-and-each-other). Keep your kit or choose one if you have none.
-You keep your hit points. Your old class stops advancing. Its skills, saves, attack score, specialisations and kit return when your new level **exceeds** the old one.
-Start at level 1 with zero experience. Change as soon as you reach your chosen level to avoid [wasting experience](#xp-stops-at-the-cap).
+The new class starts at level 1 with no experience. You keep your hit points, but the old class rests. Its skills, saves, attack
+score, weapon training and kit come back when the new level is **higher** than the old one. The old class never rises again.
+Change as soon as you reach the level you want, because experience past it [is wasted](#xp-stops-at-the-cap). You keep your kit,
+or choose one if you have none. [Some kits rule out some classes](KITS.md#kits-that-rule-out-classes-and-each-other).
 
 ### On the creation screen
 
-You start with nothing selected. Changing race clears your choices. DONE waits for a class, discipline and any required sphere.
-Then finish these windows in order.
+Nothing is chosen for you at first, and changing the race clears your choices. **DONE** works once you have a class, a discipline
+and, for a cleric, druid or ranger, a sphere. Then up to three windows follow, one after another:
 
-1. **CHOOSE A SPELL** (preservers). Pick four first-level spells and two up to second level. Skip the last two if multiclass.
-   **Wake** gives four, three, two and one up to levels 1–4 respectively. Skip the last if multiclass.
-   Humans changing to preserver pick two (four in Wake). [Scholars](KITS.md#scholar) pick one extra first-level spell per preserver level.
-2. **PICK A PSIONIC POWER**. Everyone knows Mind Blank. Choose four powers from your discipline and use them at level 1.
-   Psionicists choose across all three disciplines (six at level 2, ten at 3, seventeen at 7).
-   EDIT keeps powers if race, classes, kit and discipline stay the same.
-3. [Choose weapons](#weapon-specialization-and-attacks) if offered.
+1. **CHOOSE A SPELL**, for a preserver. Pick four spells of level 1 and two of level 2. A preserver with other classes picks only the four.
+   In Wake of the Ravager you pick four of level 1, three of level 2 and two of level 3, and with no other class one of level 4 too.
+   A human who changes to preserver picks two, or four in Wake. A [Scholar](KITS.md#scholar) picks one more for each preserver level.
+2. **PICK A PSIONIC POWER**, for everyone. Pick four powers of your discipline. You can use all four from the start, and you know Mind Blank as well.
+   A psionicist picks from all three disciplines: six powers at level 2, ten at level 3 and seventeen at level 7.
+3. **A weapon to train in**, for warriors and a few kits ([who picks what](WEAPON-SPECS.md#who-picks-what)).
 
-Pressing EXIT twice during spells or powers lets the game finish. You've already saved the character.
-In Dark Sun Recompiled's wide view you can use SPELLS, PSIONICS and WEAPONS before DONE.
-A diamond means finished. Press again to redo that group.
+If you click **EXIT** twice in the first two windows, the game picks the rest for you. In Dark Sun Recompiled's wide view, the
+buttons **SPELLS**, **PSIONICS** and **WEAPONS** let you do all this before DONE. A diamond on a button means that its choices are
+made, and another click starts them over. **EDIT** on a finished character keeps the powers if race, classes, kit and discipline
+stay the same.
 
 ![Standard and wide creation screens](docs/wide-creation-sl.png)
 
 ### The game's own party
 
-**Wake** has [its own four](RAVAGER.md#the-sequels-own-party). In **Shattered Lands**, the four keep their original powers.
-Here's what they start with under the default settings.
+**START GAME** with no party of your own gives you Shattered Lands' four adventurers. The mod adds training, gear and kits to them.
+Wake of the Ravager has [four of its own](RAVAGER.md#the-sequels-own-party).
 
-- **Gerakis**, half-giant gladiator, specialises in the bone gythka in his right hand and long sword in his left. He gains leather chest and leg armour, a sling and Wild Fighting.
-- **K'ratchek**, thri-kreen fighter/druid/psionicist, specialises in the chatkcha. Her powers and spells work like a [Wasteland Seer's](KITS.md#multiclass-kits).
-- **Cermak**, human preserver, keeps his gear, spells and health. His Arcanist die applies from next level. His long sword and axe training returns with his gladiator abilities.
-- **Cilla**, elf preserver/druid/thief, keeps her spells and gets Armor instead of leather. Daylight never halves her chance to hide.
+- **Gerakis** is a half-giant gladiator. He holds a bone gythka in his right hand and a long sword in his left, and he is trained in both. He also gets leather armour for the chest and legs, a sling, and Wild Fighting, as [a Wild Fury](KITS.md#wild-fury) has it.
+- **K'ratchek** is a thri-kreen fighter, druid and psionicist, trained in the chatkcha. Her spells and powers work like [a Wasteland Seer's](KITS.md#wasteland-seer).
+- **Cermak** is a human preserver who used to be a gladiator, and he is [an Arcanist](KITS.md#arcanist). His training in the long sword and the axe comes back with his gladiator levels.
+- **Cilla** is an elf preserver, druid and thief. A druid can't wear her leather armour, so she knows the spell Armor. Daylight never halves her chance to hide.
 
-![Cilla’s Armor spell](docs/default-party-armor.png)
+![Cilla's Armor spell](docs/default-party-armor.png)
 
-![Gerakis’s starting weapons](docs/default-party-gerakis.png)
+![Gerakis's starting weapons](docs/default-party-gerakis.png)
 
 ## The classes
 
-Each entry starts with the die for [hit points](#hit-points), key scores and who qualifies.
-[THAC0](#thac0-by-level) measures how easily you hit.
+Under each class's name stand its [hit die](#hit-points), its [prime requisites](#ability-scores) and the races that can take it.
 
 ### What each class may use
 
-One class must allow the item. Then apply the strictest limits below.
+The game must allow an item to at least one of the character's classes. After that the limits below count for every class, and the
+strictest wins.
 
 | Class | Armour and helms | Shields | Weapons |
 |---|---|---|---|
@@ -291,19 +295,24 @@ One class must allow the item. Then apply the strictest limits below.
 | Druid | none but the mod's magic robes | none | every one but great axes, two-handed swords, double spears and trikals |
 | Cleric | any | any | its sphere's: [weapons by sphere](#cleric) lists them |
 
-- Rangers keep bows unless a Seeker's sphere forbids them.
-- A second class can allow armour. Even a helm blocks all preserver casting, including priest spells. Shields, robes and Bracers of Defense are safe.
-- Heavy armour also prevents backstabs. Active Assassin and Shinobi kits forbid it.
-- After DUAL follow your current class. When earlier training returns you can use specialised weapons again.
-  Warriors paired with thieves or preservers regain armour options, as do clerics paired with thieves. Former warriors and clerics can also use heavier shields as thieves.
+- A **ranger** can always use a bow, except a Seeker whose sphere forbids it.
+- A **preserver** with another class can wear the armour that class allows, but can't cast in it, not even that class's priest spells. A helm
+  counts as armour. Shields, robes and Bracers of Defense don't.
+- A **thief** in armour heavier than leather, hide or silk has no thief skills and no backstab. An Assassin or a Shinobi can't wear such armour at all.
+- A **human who changed class** goes by the new class. Once the old class is back, its weapon training counts again. A former warrior who is
+  now a thief or a preserver can then wear heavy armour again, and so can a former cleric who is now a thief, but the limits above still count
+  in it. Such a thief can use any shield too.
 
-Right-click a weapon for its hit adjustment and damage. Wood costs 3 to hit and 2 damage, bone 1 each, stone and obsidian 2 and 1.
-Exceptions include clubs, staves and weapons with a plus.
-Check magic weapons in [Shattered Lands](ITEMS.md#magic-weapons-by-class) or [Wake](ITEMS-RAVAGER.md#magic-weapons-by-class-in-the-sequel).
+**Weaker materials.** Metal is rare on Athas, and a weapon of anything else is worse. Wood has −3 to hit and −2 damage, bone −1 and −1, and stone
+and obsidian −2 and −1. Clubs, staves and weapons with a plus don't suffer from this. Right-click a weapon to see its numbers.
 
-**Starting gear** comes from your first class in this table. You leave unusable items behind.
+Which magic weapons each class can use is on the items' pages, for [Shattered Lands](ITEMS.md#magic-weapons-by-class) and
+[Wake of the Ravager](ITEMS-RAVAGER.md#magic-weapons-by-class-in-the-sequel).
 
-| Class | Shattered Lands gear before extras |
+**Starting gear** depends on the class. With several classes, the first of yours in this table counts. Whatever the character can't use is
+left behind.
+
+| Class | Starting gear in Shattered Lands |
 |---|---|
 | Fighter | Chosen weapon, shield, full leather |
 | Gladiator | First weapon, club, leather arms |
@@ -314,10 +323,10 @@ Check magic weapons in [Shattered Lands](ITEMS.md#magic-weapons-by-class) or [Wa
 | Preserver | Quarterstaff, sling |
 | Druid | Club, sling |
 
-Fuller starting gear fills gaps with a usable weapon, sling and leather where allowed. Multiclass preservers start unarmoured.
-Stalkers, Assassins and Shinobi get cloaks. Thri-kreen get no extras.
-Air clerics get an obsidian dagger, fire clerics an obsidian mace. Fire and earth get chatkchas. Water gets no missile weapon.
-[Kit gear](KITS.md#starting-gear) varies. Wake uses its own items.
+The Loader's switch *Fuller starting gear*, on by default, fills the gaps: a weapon in hand, a sling, and leather armour where the class can
+wear it. A Stalker, an Assassin and a Shinobi get a cloak too. An air cleric's weapon is an obsidian dagger and a fire cleric's an obsidian mace.
+Clerics of fire and earth get a chatkcha to throw, and those of water nothing. A preserver with other classes starts without armour, to be able
+to cast. A thri-kreen gets nothing more. [A kit can change the gear](KITS.md#starting-gear), and Wake of the Ravager hands out items of its own.
 
 ### Fighter
 
@@ -327,7 +336,7 @@ Air clerics get an obsidian dagger, fire clerics an obsidian mace. Fire and eart
 best THAC0, and it masters its weapon spec. Choose your weapon specialization with care: fighters
 increase in skill with their weapon as they level.
 
-See [fighting with two weapons](PLAYER-GUIDE.md#two-weapons). [Fighter kits](KITS.md#fighter-kits)
+More: [fighter kits](KITS.md#fighter-kits), [fighting with two weapons](PLAYER-GUIDE.md#two-weapons).
 
 **Kits.**
 
@@ -349,7 +358,9 @@ with every season. They prefer to stay in melee, and have adapted to such combat
 adjust their armour for better AC. A gladiator is **always a single class** (a human may still change
 class).
 
-In armour, improve AC by 1 every five gladiator levels. [Gladiator kits](KITS.md#gladiator-kits)
+Any armour a gladiator wears counts 1 AC better from level 5, and 1 more every five levels after that.
+
+More: [gladiator kits](KITS.md#gladiator-kits).
 
 **Kits.**
 
@@ -374,7 +385,7 @@ alignment*
 can wield two weapons with no penalty in light armour. They are able to hide and move silently under
 the open sky to strike from behind, and learn clerical magic later on. Any non-gladiator weapon and any armour.
 
-See [hiding indoors and outside](PLAYER-GUIDE.md#hiding-in-shadows) and [priest spells](MAGIC.md#spell-slots). [Ranger kits](KITS.md#ranger-kits)
+More: [ranger kits](KITS.md#ranger-kits), [hiding indoors and outside](PLAYER-GUIDE.md#hiding-in-shadows), [priest spells](MAGIC.md#spell-slots).
 
 **Kits.**
 
@@ -399,7 +410,7 @@ would carry.
 will attempt to remain unnoticed to backstab their enemies. Any non-gladiator weapon but a javelin; light armour only (leather,
 hide or silk) and leather shields.
 
-See [pockets, traps and locks](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), [backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs) and [illusions in Wake](MAGIC.md#spell-slots). [Thief kits](KITS.md#thief-kits)
+More: [thief kits](KITS.md#thief-kits), [pockets, traps and locks](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), [backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs), [a thief's illusions in Wake of the Ravager](MAGIC.md#spell-slots).
 
 **Kits.**
 
@@ -424,7 +435,7 @@ hit in a round, the preserver is [unable to cast](PLAYER-GUIDE.md#initiative) th
 character creation, and at every level up. Preservers may also learn new spells from scrolls found
 around Athas. No armour or shield; daggers, darts, quarterstaffs, slings and staff slings.
 
-See [learning spells](MAGIC.md#learning-preserver-spells). [Preserver kits](KITS.md#preserver-kits)
+More: [preserver kits](KITS.md#preserver-kits), [learning spells](MAGIC.md#learning-preserver-spells).
 
 **Kits.**
 
@@ -447,7 +458,7 @@ wear any armour. They have greater access to their elemental sphere and minor ac
 of the Cosmos. They receive bonus spell slots based on their WIS score. Each elemental sphere has
 its own limitation for the weapons the priest is able to use.
 
-**Spheres** determine your elemental spells. The Cosmos supplies common priest spells.
+Every cleric has the common priest spells, called the **Cosmos**. The **sphere** you pick adds the spells of one element:
 
 *Air.* The wind and the open sky: storms of dust and of insects, missiles turned aside, blades
 of wind, and the air's elementals.
@@ -469,7 +480,7 @@ water's elementals.
 | Fire | obsidian | obsidian long sword, dagger, short sword, mace, axe, great axe and cahulaks; chatkcha; obsidian two-handed sword, lotulis and javelin |
 | Water | bone, wood | bone long sword, dagger, short sword, mace, axe, great axe, polearm, gythka and cahulaks; club; quarterstaff; bow; bone two-handed sword; darts |
 
-See [spells by sphere](MAGIC.md#spell-lists). [Cleric kits](KITS.md#cleric-kits)
+More: [cleric kits](KITS.md#cleric-kits), [spells by sphere](MAGIC.md#spell-lists).
 
 **Kits.**
 
@@ -491,7 +502,7 @@ deadly with a weapon as any soldier. Their prayers are fewer for it.
 levels in the game, and greater access to the Sphere of the Cosmos. Druids have +2 to saves against
 fire and electricity. From 7th level they can [take a beast's shape](PLAYER-GUIDE.md#shapeshift) in a fight, three times a day ([the kits differ](KITS.md#druid-kits)).
 
-See [priest spells](MAGIC.md#spell-slots). [Druid kits](KITS.md#druid-kits)
+More: [druid kits](KITS.md#druid-kits), [priest spells](MAGIC.md#spell-slots).
 
 **Kits.**
 
@@ -512,7 +523,10 @@ sometimes the beast won't let go.
 odd levels and at 4th) paid for in PSP. +2 on saves against mind-affecting spells and charms. Light
 armour or a robe; daggers, darts, bone and obsidian short swords, clubs, chatkchas and bows.
 
-You can improve a power instead of learning one. Once you know all 34, spend every pick this way. See [psionics](PLAYER-GUIDE.md#psionics). [Psionicist kits](KITS.md#psionicist-kits)
+At a new level you can raise a power you know in place of learning another. Once you know all 34, every pick does that. All other classes
+have one discipline, and use it as a psionicist of level 1 would.
+
+More: [psionicist kits](KITS.md#psionicist-kits), [psionics](PLAYER-GUIDE.md#psionics).
 
 **Kits.**
 
@@ -528,7 +542,8 @@ and flame with a thought. Reaching into another mind costs them more.
 
 ## Kits
 
-A [kit](KITS.md#choosing-a-kit) trades some class abilities for others. You can have one or none.
+A [kit](KITS.md#choosing-a-kit) is a special kind of a class. It gives some things and takes others away. A character has one kit or none.
+Each class above names its own.
 
 ### Multiclass kits
 
@@ -586,22 +601,23 @@ the wastes, and found the land's own fury waiting there. When the blood starts
 to flow they call on it: some days it answers; some days it only makes them
 reckless.
 
-Compare [multiclass kits](KITS.md#multiclass-kits).
+What each gives and costs is under [multiclass kits](KITS.md#multiclass-kits).
 
 ## Weapon specialization and attacks
 
-A weapon spec covers one kind of weapon in every material.
-See [who chooses](WEAPON-SPECS.md#who-picks-what), [how to pick](WEAPON-SPECS.md#choosing-at-creation), [attacks per round](WEAPON-SPECS.md#attacks-a-round) and [later choices in Wake](WEAPON-SPECS.md#past-13th-level).
+A warrior trains in one kind of weapon or more, whatever the weapons are made of, and hits better and harder with them. The weapon's window
+calls this specialization, and this manual a weapon spec. The [weapon specs](WEAPON-SPECS.md) page tells [who picks what](WEAPON-SPECS.md#who-picks-what),
+[how to pick](WEAPON-SPECS.md#choosing-at-creation), [how many attacks a round you get](WEAPON-SPECS.md#attacks-a-round) and
+[what comes later in Wake of the Ravager](WEAPON-SPECS.md#past-13th-level).
 
 ## Experience and levels
 
-Earn experience points (XP) for deeds and kills, even kills by allies.
-The party splits kill XP evenly. Anyone Out Cold, Dead or Petrified loses their share.
-Levels come automatically. View Character shows the next target until you reach your limit.
+You earn experience points (XP) for deeds and for kills, and it doesn't matter who strikes the last blow. Everyone gets an equal share
+of a kill. Whoever is Out Cold, Dead or Petrified at that moment loses theirs. New levels come by themselves, and **View Character** shows
+how much the next one needs.
 
-New characters start with the XP for their level. The Loader adds 10% if all [prime requisites](#ability-scores) reach 16 without gear or spells.
-Humans count only their current class. Average the bonuses for multiple classes.
-If the bonus takes you over the threshold, you advance on the next award.
+A class whose [prime requisites](#ability-scores) are all 16 or more earns 10% more XP. Gear and spells don't count for it. With several
+classes, each one adds its part of the 10%. If the extra XP alone would bring a level, it comes with the next award.
 
 | To reach level | Fighter | Gladiator, ranger | Thief | Preserver | Cleric | Druid | Psionicist |
 |---|---|---|---|---|---|---|---|
@@ -620,9 +636,8 @@ If the bonus takes you over the threshold, you advance on the next award.
 
 ### XP stops at the cap
 
-**Shattered Lands** allows 749,999 XP. Divide awards and the cap equally between simultaneous classes, rounding down.
-Excess XP is lost. After DUAL subtract the XP needed for each previous class's final level from the cap.
-These are the highest levels in Shattered Lands.
+In **Shattered Lands** a character can earn 749,999 XP. Two or three classes share that evenly, and anything above it is lost. A human who
+changes class has less for the new one: the XP that the old class's level needed are taken off. These are the highest levels:
 
 | Class | One class | Two classes | Three classes |
 |---|---|---|---|
@@ -637,8 +652,9 @@ These are the highest levels in Shattered Lands.
 
 ### In Wake of the Ravager
 
-The cap rises to **5,625,000 XP**. One award can raise a class at most four levels.
-View Character identifies which class advances next. See [what carries over](RAVAGER.md#taking-the-party-to-wake-of-the-ravager).
+The cap is **5,625,000 XP** here, shared in the same way. One award can raise a class by four levels at most. For a character with several
+classes, **View Character** names the one that rises next. [What carries over](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) from Shattered
+Lands is on another page.
 
 | Class | One class | Two classes | Three classes | XP for level 20 | Each further level |
 |---|---|---|---|---|---|
@@ -651,18 +667,19 @@ View Character identifies which class advances next. See [what carries over](RAV
 | Ranger | 26 | 17 | 14 | 3,600,000 | +300,000 |
 | Thief | 28 | 22 | 18 | 2,200,000 | see below |
 
-XP needed from level 21 to the highest you can reach, in millions
+Two classes need this much from level 21 on, in millions of XP:
 
-- Psionicist — 3.3, 3.6, 4, 4.4, 4.8, 5.2, 5.6
-- Thief — 2.5, 2.8, 3.15, 3.5, 3.9, 4.3, 4.75, 5.2
+- **Psionicist:** 3.3, 3.6, 4, 4.4, 4.8, 5.2, 5.6
+- **Thief:** 2.5, 2.8, 3.15, 3.5, 3.9, 4.3, 4.75, 5.2
 
 ### Hit points
 
-Hit points (HP) measure how much damage you can take [before falling](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead).
-Hit dice determine the HP you gain per level, including starting levels. A d10 rolls 1 to 10.
-By default each hit die gets two rolls. Keep the higher one.
-Changing race or sex can roll your starting HP twice, first with the old scores and then with the new ones.
-**Only the last total counts.** You can't edit HP directly. Changing CON updates them.
+Hit points (HP) are how much damage you can take [before you fall](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead). Each level, the
+starting ones too, brings the roll of a hit die. A d10 is a die that rolls 1 to 10. By default the game rolls each one twice and keeps the
+better.
+
+On the creation screen you can't change the hit points by hand, but changing CON changes them. After a new race or sex the combat log may show
+them rolled twice. **Only the last total counts.**
 
 | Class | Hit die | At 10th level | Past 10th |
 |---|---|---|---|
@@ -672,15 +689,21 @@ Changing race or sex can roll your starting HP twice, first with the old scores 
 | Thief | d6 | d6 | +2 |
 | Preserver | d4 | d4 | +1 |
 
-- Battle Mages roll d6, Arcanists d3. Half-giants roll double. Minimum rolls are 2 at CON 20, 3 at 21–22 and 4 at 23+.
-- CON 1 costs 3 HP per die, 2–3 costs 2 and 4–6 costs 1. At 15–18 add 1, 2, 3 or 4 respectively. Add 5 at 19–20, 6 at 21–23 and 7 at 24–25.
-  Without a warrior class, add at most 2. Multiclass characters add the bonus to each die before dividing by the number of classes.
-- Regain 1 HP per hour at CON 20. Each extra point shortens the wait by ten minutes. Partial intervals count.
+- **Kits and races.** A Battle Mage rolls a d6 and an Arcanist a d3. What a half-giant rolls counts double.
+- **CON** changes each die:
+
+  | CON | 1 | 2–3 | 4–6 | 7–14 | 15 | 16 | 17 | 18 | 19–20 | 21–23 | 24–25 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | HP for each die | −3 | −2 | −1 | 0 | +1 | +2 | +3 | +4 | +5 | +6 | +7 |
+
+  Without the fighter's, gladiator's or ranger's class, +2 is the most. A die also counts as at least 2 with CON 20, 3 with 21 or 22, and 4 with 23 or more.
+- **Several classes.** All their dice are added up, with CON's bonus on each, and the total is divided by the number of classes.
+- **Healing by itself.** With CON 20 you get back 1 HP an hour. Each point above that makes it ten minutes faster.
 
 ### THAC0 by level
 
-THAC0 is the roll needed to [hit armour class zero](PLAYER-GUIDE.md#hitting). Lower is better. Use your best active class.
-Creation shows melee (M) with STR and ranged (R) with DEX. Inventory includes your weapon too.
+THAC0 is the roll you need to [hit armour class 0](PLAYER-GUIDE.md#hitting), so lower is better. With several classes, the best one counts.
+The creation screen shows it twice: **M** for melee, with your STR in it, and **R** for missiles, with your DEX. The inventory adds the weapon too.
 
 | Level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -690,7 +713,7 @@ Creation shows melee (M) with STR and ranged (R) with DEX. Inventory includes yo
 | Psionicist | 20 | 20 | 19 | 19 | 18 | 18 | 17 | 17 | 16 | 16 | 15 | 15 | 14 |
 | Preserver | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 17 | 17 | 17 | 16 |
 
-Only **Wake** reaches these levels.
+Only Wake of the Ravager has these levels:
 
 | Level | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21-30 |
 |---|---|---|---|---|---|---|---|---|
