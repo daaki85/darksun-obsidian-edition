@@ -1,6 +1,7 @@
 """The title menu putting the leader's number back to the first member (gamepatch's title_leader), run in an emulator
 from the games' own files: RESTART left the last party's leader, and a new party with nobody in that slot stood still
-as its game began, its memory list written over (Shattered Lands), or had nobody on the map (Wake of the Ravager). A leader chosen as the new party is made stays."""
+as its game began, its memory list written over (Shattered Lands), or had nobody on the map (Wake of the Ravager). A leader chosen as
+the new party is made stays, and one who isn't there gives way to somebody who is (first_leader)."""
 
 import os
 import struct
@@ -54,6 +55,39 @@ def title(code, start, jne, window_seg, leader_seg, window, argument):
     return struct.unpack("<H", mu.mem_read(leader_seg * 16 + LEADER, 2))[0], seen[0]
 
 
+RECORDS = 0x7000  # (a segment for the four members' records)
+
+
+def left(code, patch, filled, leader):
+    """CREATE CHARACTERS' loop over the four records as the screen is left, FILLED of them (a member number: its status)
+    with LEADER leading: (the leader after it, each filled member's status)."""
+    size, records, status = patch.replacement[0x1C], struct.unpack_from("<H", patch.original, 9)[0], patch.original[-8]
+    below = struct.unpack_from("<H", patch.replacement, 4)[0]
+    data = 0x5000
+    mu = Uc(UC_ARCH_X86, UC_MODE_16)
+    mu.mem_map(0, 0x110000)
+    length = len(patch.original)
+    mu.mem_write(CS * 16, code[patch.offset:patch.offset + length])
+    mu.mem_write(data * 16 + records, struct.pack("<HH", 0x123, RECORDS))
+    mu.mem_write((data - below) * 16 + LEADER, struct.pack("<H", leader))
+    place = RECORDS * 16 + 0x123
+    for member, state in filled.items():
+        mu.mem_write(place + member * size + 6, b"\x07\x00")
+        mu.mem_write(place + member * size + status, bytes([state]))
+    for reg, value in ((r.UC_X86_REG_CS, CS), (r.UC_X86_REG_SS, SS), (r.UC_X86_REG_SP, FRAME), (r.UC_X86_REG_DS, data),
+                       (r.UC_X86_REG_BP, FRAME), (r.UC_X86_REG_SI, 0x55), (r.UC_X86_REG_DI, 0x1234)):
+        mu.reg_write(reg, value)
+    mu.emu_start(CS * 16, CS * 16 + length, count=400)
+    assert mu.reg_read(r.UC_X86_REG_IP) == length and mu.reg_read(r.UC_X86_REG_SP) == FRAME
+    assert mu.reg_read(r.UC_X86_REG_DI) == 0x1234 and mu.reg_read(r.UC_X86_REG_DS) == data
+    if code[patch.offset] == 0x56:  # (ours keeps SI: the first of the two routines doesn't save its caller's)
+        assert mu.reg_read(r.UC_X86_REG_SI) == 0x55
+    for member in set(range(4)) - set(filled):
+        assert not any(mu.mem_read(place + member * size, size))
+    return (struct.unpack("<H", mu.mem_read((data - below) * 16 + LEADER, 2))[0],
+            {member: mu.mem_read(place + member * size + status, 1)[0] for member in filled})
+
+
 class Titles:
     path, patches, size = "", (), 0
     start = jne = window_seg = leader_seg = 0
@@ -83,6 +117,20 @@ class Titles:
         for code in (self.game, self.ours):
             for argument in (0, 1):
                 self.assertFalse(self.run_title(code, (0, 0), argument)[1])
+
+    def test_somebody_who_is_there_leads_the_new_party(self):
+        """CREATE CHARACTERS left (RETURN or Esc) with the first place empty, or the chosen leader dropped again."""
+        ways = [p for p in self.patches if p.name.startswith("first_leader")]
+        self.assertEqual(len(ways), 2)
+        for patch in ways:
+            self.assertEqual(self.game[patch.offset:patch.offset + len(patch.original)], patch.original)
+            for places in range(16):
+                filled = {m: (0, 1, 3, 0x80)[(m + places) % 4] for m in range(4) if places >> m & 1}
+                states = {m: state or 1 for m, state in filled.items()}
+                for leader in range(4):
+                    after = next((m % 4 for m in range(leader, leader + 4) if m % 4 in filled), leader)
+                    self.assertEqual(left(self.game, patch, filled, leader), (leader, states))
+                    self.assertEqual(left(self.ours, patch, filled, leader), (after, states), (patch.name, filled, leader))
 
     def test_the_segments_words_stay_in_place(self):
         """The game's overlay loader writes an address over the words it knows of, wherever they are."""

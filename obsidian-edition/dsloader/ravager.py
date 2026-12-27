@@ -1636,6 +1636,9 @@ PATCHES: Tuple[Patch, ...] = (
     *gamepatch.menu_map(0x68136, bytes.fromhex("e88403"), 0x6831C, 0x289),
     # RESTART's title menu: the leader is the first member again (SL's title_leader)
     title_leader(0x815D3, 0x3B8, 0x2E8),
+    # ... and CREATE CHARACTERS left with nobody in the leader's place (SL's first_leader)
+    gamepatch.first_leader("first_leader", 0x78E31, 2, 0x19C9, 0x31, 0x14, b"\xb4\x00", 0xBCD),
+    gamepatch.first_leader("first_leader_esc", 0x79CA4, 6, 0x19C9, 0x31, 0x14, b"\xb4\x00", 0xBCD),
     # The save window left by EXIT or Esc clears "quit after the save" (SL's save_exit_*; here the byte DS:627Ch, set by
     # EXIT: SAVE GAME?'s SAVE at 67FE1h and 79D65h, read after a save or a load at 7DF0Fh).
     *gamepatch.save_exit_mark(0x7DAA0, 0x7DF1B, 0x7DFF9, bytes.fromhex("9a20001006"), 0x7DDCE,
