@@ -849,6 +849,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26](2026-12-26-smoother-beasts.md) | The wyvern's wings and the jaguar's tail with more drawings, and how large a picture each game takes |
 | [2026-12-26](2026-12-26-varied-idle-movements.md) | People, giants and creatures that come in numbers move each in their own time while they stand, on Recompiled, both games, and how often two of a kind move as one |
 | [2026-12-26](2026-12-26-leave-in-stride.md) | The game stood still at PLEASE WAIT as the party left an area with somebody in mid-stride: the cause, the mend |
+| [2026-12-26](2026-12-26-teaquetzl-assault.md) | Draj's assault on Teaquetzl after the party turns on it: what starts it, its waves, what skips it |
 | [2026-12-26](2026-12-26-quick-saves-in-order.md) | Quick saves in both games: the order kept, a wrong clock, a slot that cannot be written, F2, F1 and loads right behind F5 |
 | [2026-12-26](2026-12-26-quick-saves-two-mod-folders.md) | Quick saves with two mod folders on one game, and off where nobody names the game's folder |
 | [2026-12-26](2026-12-26-recompiled-own-saves.md) | Dark Sun Recompiled 0.3.0's own way of saving, both games: autosave, quick save, slots, save and exit, a party taken over, a drive that fails, against 0.2.7 |
