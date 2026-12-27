@@ -630,5 +630,58 @@ class StoryRepairs(unittest.TestCase):
         self.assertEqual(sum(it[:2] == helm[:2] for it in dataitems.items_of(built["RDFF", 1205])), 1)
 
 
+@unittest.skipUnless(GPLDATA and os.path.isfile(GPLDATA), "needs the game's GPLDATA.GFF (DSUN_GPLDATA)")
+class QuestionsClosedTests(unittest.TestCase):
+    """No answer to a yes or no question leaves the talk at once with nothing said: its box would stand for ever."""
+
+    @staticmethod
+    def left_open(scripts, types):
+        """(script, question's address) of each test of an answer whose Yes or No goes straight to an exit."""
+        found = []
+        for (kind, number), code in sorted(scripts.items()):
+            try:
+                ops = gpl.decode(code, types)
+            except gpl.ScriptError:
+                continue
+            place = {op.at: i for i, op in enumerate(ops)}
+            for i, op in enumerate(ops[:-1]):
+                asks = any(q.code == 0x38 for a in op.args for q in gpl.walk(a))
+                if not asks or op.code != sf.TEST or ops[i + 1].code != sf.IF:
+                    continue
+                for j in (i + 2, place[ops[i + 1].args[0][1]]):
+                    j += ops[j].code == sf.ELSE and j != i + 2  # (No's side of an IF with an ELSE)
+                    while ops[j].code in (sf.ENDIF, sf.ELSE, sf.JUMP):
+                        j = j + 1 if ops[j].code == sf.ENDIF else place[ops[j].args[0][1]]
+                    if ops[j].code == sf.EXIT:
+                        found.append((kind, number, op.at))
+        return found
+
+    def test_shattered_lands(self):
+        from dsloader import kalzith
+        with open(GPLDATA, "rb") as f:
+            data = f.read()
+        scripts, types = gpl.load_scripts(data)
+        self.assertEqual(self.left_open(scripts, types), [("GPL ", 109, 0x7F9)])  # (the seed's No)
+        self.assertEqual(self.left_open({**scripts, **kalzith.script_chunks(data)}, types), [])
+
+    @unittest.skipUnless(os.environ.get("DSUN_WOTR"), "needs Wake of the Ravager (DSUN_WOTR)")
+    def test_wake_of_the_ravager(self):
+        with open(os.path.join(os.environ["DSUN_WOTR"], "GPLDATA.GFF"), "rb") as f:
+            self.assertEqual(self.left_open(*gpl.load_scripts(f.read())), [])
+
+    def test_the_seed_kept(self):
+        """No prints the two last things and goes on at the question's own end; Yes as before."""
+        with open(GPLDATA, "rb") as f:
+            scripts, types = gpl.load_scripts(f.read())
+        code = sf.repaired(109, scripts["GPL ", 109])
+        ops = {op.at: op for op in gpl.decode(code, types)}
+        ask = ops[ops[0x801].args[0][1]]
+        self.assertEqual((ops[0x801].code, ask.code), (sf.JUMP, sf.IF))
+        self.assertEqual(ops[ask.at + 3].args, [("n", 0x804)])
+        no = ask.args[0][1]
+        self.assertEqual([(ops[at].code, ops[at].args[-1]) for at in (no, no + 5, no + 10)],
+                         [(sf.PRINT, ("var", 134, 3)), (sf.PRINT, ("var", 134, 2)), (sf.JUMP, ("n", 0xA40))])
+
+
 if __name__ == "__main__":
     unittest.main()

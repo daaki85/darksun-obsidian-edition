@@ -291,6 +291,15 @@ def _zombie_door():
                  "the button of the zombie's secret door: a word when the door is open already", relocate)
 
 
+# The Sand Oasis' seed (GPL 109). Every other end of the talk prints its two last things (text 134's 3 and
+# 2, which let the box close); the No of "Do you plant the seed?" went straight to the question's own
+# end, so the box stood there and nothing could be done but end the game.
+def _seed_kept() -> Repair:
+    closing = b"".join(gpl.encode_op((PRINT, [("n", 98), ("var", 134, last)])) for last in (3, 2))
+    now, relocate = flow((IF, "no"), (JUMP, 0x804), ("label", "no"), closing, (JUMP, 0xA40))
+    return Repair(109, 0x801, bytes.fromhex("3e0a40"), now, "the Sand Oasis' seed: No closes the talk", relocate)
+
+
 # Gedron consumes bit 8 on arrival. Keep the debt separately in the next unused
 # Karas bit, even if the party visits Gedron before collecting. Fighting Karas
 # also sets 8, so only a peaceful exit with the offer accepted earns the price.
@@ -687,6 +696,7 @@ REPAIRS = SLIPS + RESTORATIONS + (
     Repair(5, 0x701, bytes.fromhex("13065e"), bytes.fromhex(PRISONER_NAME_NOW),
            "the arena's tied-up prisoner: telling him your name doesn't go round in circles"),
     *_zombie_door(),
+    _seed_kept(),
 )
 
 

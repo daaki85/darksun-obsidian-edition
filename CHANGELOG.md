@@ -312,6 +312,12 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   quest wrongly until the Loader was started again (#1816).
 - **Dev**: `areaquests.maps` looks at the files of the maps whose flags are shared, too. Tests in `test_gamelock.py` let the lock go that they take (#1820).
 
+**"Do you plant the seed?"** (Shattered Lands, a playtest's find)
+
+- **Fixed: the game**: No to this question in the Sand Oasis stopped the game: the question stayed and nothing answered it. No keeps the
+  seed now and closes the talk (GPL 109 at 801h; [the play](playtest/logs/2026-12-27-seed-question.md)). Every other yes or no question of both
+  games was read for the same fault, and none has it (`QuestionsClosedTests`).
+
 **An item swapped for one on the ground** (both games, a playtest's find)
 - **Fixed: the game**: an item held on the pointer went far off, often where nobody can go, when another was picked up from the
   ground. It is put down where that one lay (`swap_drop_x`; [the play](playtest/logs/2026-12-27-swapped-item.md)).
