@@ -994,7 +994,9 @@ class PolicyTests(unittest.TestCase):
         os.rename(self.dir, self.dir + "-off")
         try:
             self.press(0)
-            self.assertEqual(self.tick(), [q.FOLDER_GONE.format("Quick save", self.dir)])
+            self.assertEqual(self.tick(), [q.FOLDER_GONE.format("Quick save: not made", self.dir, "save")])
+            self.press(1)
+            self.assertEqual(self.tick(), [q.FOLDER_GONE.format("Quick load: not done", self.dir, "load")])
         finally:
             os.rename(self.dir + "-off", self.dir)
 
@@ -1750,6 +1752,30 @@ class HelperTests(unittest.TestCase):
         sym = self.scene.sym
         self.assertEqual(purged_queue(self.scene.mu, TSR + sym["TAIL_PARAS"],
                                       sym["pick_purge"] - sym["TAIL_PARAS"] * 16, GAME_DS, 0x3CDA), [4, 1, 0, 0, 0])
+
+
+class WindowOpenedInAPassTests(unittest.TestCase):
+    """F9's window opens inside a pass of the map's main loop. The rest of that pass drew the map over it (the party
+    walking, 7 windows of 8 in the sequel), so PROBE_SCROLL leaves the loop where the game's own test does."""
+
+    def test_the_way_out_is_the_games_own(self):
+        import re
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        for source, folder in (("dsclog.asm", "DSUN_SL"), ("dsclog2.asm", "DSUN_WOTR")):
+            with self.subTest(source), open(os.path.join(here, "dos", source), encoding="latin-1") as f:
+                text = f.read()
+                on, asked, out = (int(re.search(rf"^{name} +equ +(0x\w+)", text, re.M)[1], 16)
+                                  for name in ("LOOP_ON", "LOOP_ASKED", "LOOP_OUT"))
+                self.assertIn("cmp word [LOOP_ON], 0", text)
+                if not os.environ.get(folder):
+                    self.skipTest("needs the games")
+                with open(os.path.join(os.environ[folder], "DSUN.EXE"), "rb") as exe:
+                    code = exe.read()
+                self.assertEqual(code[asked - 5], 0x9A)  # (the call PROBE_SCROLL replaces, a far one)
+                # cmp word [LOOP_ON],0 / jnz over / jmp LOOP_OUT, shortly before it
+                test = b"\x83\x3e" + struct.pack("<H", on) + b"\x00\x75\x03\xe9"
+                at = code.index(test, asked - 0x60, asked) + len(test)
+                self.assertEqual(at + 2 + struct.unpack_from("<h", code, at)[0], out)
 
 
 if __name__ == "__main__":

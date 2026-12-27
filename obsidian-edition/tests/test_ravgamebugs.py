@@ -596,6 +596,12 @@ class SlipBytesTests(unittest.TestCase):
         patches = {p.name: p for p in ravager.PATCHES}
         self.assertEqual(patches["split_no_room"].replacement, bytes.fromhex("9890"))  # cbw / nop
 
+    def test_a_character_brought_over_leaves_the_difficulty_alone(self):
+        """The jump over "mov word [143Ah],3" (Hideous) is taken for every member, not only the game's own."""
+        patch = next(p for p in ravager.PATCHES if p.name == "import_keeps_difficulty")
+        self.assertEqual((patch.offset, patch.replacement), (0x58F16, bytes.fromhex("eb06")))  # jmp short, the same place
+        self.assertEqual(patch.offset + 2 + patch.replacement[1], 0x58F18 + len(bytes.fromhex("c7063a140300")))
+
 
 if __name__ == "__main__":
     unittest.main()

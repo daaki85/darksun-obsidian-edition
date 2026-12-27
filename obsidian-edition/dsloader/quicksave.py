@@ -139,8 +139,8 @@ DAMAGED_ORDER = "{} is damaged. It has the order of your quick saves. Delete tha
 NO_FOLDER = ("{} off: the Loader can't find this game's saves folder. Save with F1 and load with F2. To turn them on, start the "
              "game with a Play button")
 UNSEEN = "{}: the game's new save isn't in {}. Save with F1 to be sure"
-FOLDER_GONE = ("{}: not made, for the folder of your saves, {}, isn't there now. If it is on another drive or a network, connect "
-               "that. Then save again")
+FOLDER_GONE = ("{}, for the folder of your saves, {}, isn't there now. If it is on another drive or a network, connect that. "
+               "Then {} again")
 NO_SLOT = ("{}: not made, for none of its slots in {} can be written. Check that the disk isn't full and nothing there is "
            "read-only. Then save again")
 BUSY = "Quick save: not made, the game was busy"
@@ -574,19 +574,26 @@ class QuickSave:
                          self._failed.get(self._game_dir, {}), self._refused.get(self._game_dir, {}))
         if slot in (UNWRITABLE, UNKNOWN_AGE):
             folder = namedsaves.saves_dir(self._game_dir, self.wotr, self.overlay)
-            with contextlib.suppress(OSError):
-                if look.found(folder) is None:
-                    return FOLDER_GONE.format(WHAT[kind], folder)
+            if gone := self._folder_gone(f"{WHAT[kind]}: not made", "save"):
+                return gone
             if slot == UNWRITABLE:
                 return NO_SLOT.format(WHAT[kind], folder)
             return (UNREAD_ORDER if order is None else UNREAD_DATE).format(WHAT[kind], os.path.join(folder, ORDER))
         return self._ask_save(gd, kind, slot, name, now)
 
+    def _folder_gone(self, what: str, again: str) -> Optional[str]:
+        """FOLDER_GONE of WHAT where the saves' folder isn't there, on a drive that is off, say; None where it is."""
+        with contextlib.suppress(OSError):
+            folder = namedsaves.saves_dir(self._game_dir, self.wotr, self.overlay)
+            if look.found(folder) is None:
+                return FOLDER_GONE.format(what, folder, again)
+        return None
+
     def _ask_load(self, gd, game_dir: str, now: float) -> Optional[str]:
         slot = newest_slot(game_dir, self.wotr, self.overlay, self._known_order() or (),
                            self._failed.get(game_dir, {}))
         if slot is None:
-            return "Quick load: no quick save or autosave yet"
+            return self._folder_gone("Quick load: not done", "load") or "Quick load: no quick save or autosave yet"
         gd.guest.write(self._tail(gd), struct.pack("<H", slot - 1))
         self._asked = (REQ_LOAD, now, "", slot, "")
         if self.layout.hide_log:  # (the log off first: taken off with the window up, the map is drawn over it)

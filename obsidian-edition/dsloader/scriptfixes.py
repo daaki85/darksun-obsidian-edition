@@ -639,6 +639,11 @@ REPAIRS = SLIPS + RESTORATIONS + (
     # accusation. Now to 583h, the menu routine's own return, as the others come back
     Repair(46, 0x57E, bytes.fromhex("0898"), bytes.fromhex("0583"),
            "the elven slavers' leader: Goodbye returns as the other replies do, it doesn't arrest the party"),
+    # Undermountain's dark spiders, freed from the entity and following the party: one more than 30 squares behind
+    # when it had nothing to do (after a fight, or a jump of the party's) was taken off the map for good. Now it
+    # waits where it is, and follows when the party comes near. One that isn't on the map is still "999 away"
+    Repair(200, 0x1F, bytes.fromhex("8f1e"), bytes.fromhex("03e6"),
+           "the freed dark spiders: one left far behind waits for the party, it isn't gone for good"),
     # The arena's Tied-up Prisoner (Semyon, script 5), before he has had water: his mumble (the routine
     # at 65Eh, one of four at random) can be "I... I... who are you?", which offers the party's name
     # as a reply (flag 6 of the talk's own). That reply (701h) only mumbled again, at random, and

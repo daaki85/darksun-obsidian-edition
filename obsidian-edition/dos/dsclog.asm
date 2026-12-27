@@ -25061,6 +25061,9 @@ mouse_event:                            ; AX = events, BX = buttons held, CX, DX
 ; its pointer from the mouse's interrupt (keeping what is under it, to put back when it moves), and
 ; one drawn in the middle of those left images of itself on the map as it moved (the user's report
 ; after 2.15.0, in a fight). The rest of the pass (the sounds, the clicks) keeps them on.
+LOOP_ON    equ 0x0BB6           ; DS: 0 while a window or a screen is up: the map's main loop does nothing then
+LOOP_ASKED equ 0x1CAB1          ; (DSUN.EXE: after the loop's call that PROBE_SCROLL replaces ...
+LOOP_OUT   equ 0x1CBEE          ;   ... and its end, where it goes with LOOP_ON 0)
 probe_scroll:
         pop word [cs:s_resume]
         pop word [cs:s_resume + 2]
@@ -25090,6 +25093,8 @@ probe_scroll:
         call sound_tick
         call shape_tick                 ; (before SAVE_TICK: no save holds a beast)
         call save_tick
+        cmp word [LOOP_ON], 0           ; (F9's window opened in this pass, or a script's: nothing more of the pass)
+        je .shut
         call stink_sides                ; (the rule switched since: the staff sling's dice)
         call target_click
         call thing_off
@@ -25169,7 +25174,7 @@ probe_scroll:
         les di, [bp + 6]
         mov [es:di], dx
         mov ax, bx
-        pop di
+.back:  pop di
         pop si
         pop dx
         pop cx
@@ -25180,6 +25185,8 @@ probe_scroll:
         push word [cs:s_resume + 2]
         push word [cs:s_resume]
         iret
+.shut:  add word [cs:s_resume], LOOP_OUT - LOOP_ASKED   ; (the game's own way out, as where it asks this at the
+        jmp .back                       ;   pass's start: the rest drew the map and its figures over the window)
 
 ; EDGE_HOLD (PROBE_SCROLL: CX and DX the pointer just read): the panel off while the game scrolls the map
 ; at the screen's edge (1CAACh: x 0 or 13Eh and more, y 0 or C7h and more; 1B249h moves the view and

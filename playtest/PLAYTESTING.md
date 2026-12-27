@@ -294,6 +294,7 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   F9's window opens about half a second after the key in SL, the combat log first taken off; look at it with the log shown
   (`panel.sh show`), as DS:0BC9h stays 1 under it. End a test with the window shut (Escape): a dice log started with it still up
   puts the log and the map's tiles over it (2026-12-25).
+  Try F9 with the party walking too, a far walk: that is when the map was drawn over the window (2026-12-27).
   With `quick_save` off, F9's window opens on the ordinary saves and Return loads `SAVE01`: copy the wanted save there.
   A game saved on the skimmer lands by itself some 8 seconds after it is loaded (2026-12-24).
   An autosave writes only its `SAVQ` file (no `CHARSAVE.GFF` or `DARKSAVE.GFF`): for a save to
@@ -365,6 +366,18 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   the commander saved without the sword. Check 272 is set and 396 clear.
   Wait until after the movie to read item labels. See the
   [play log](logs/2026-12-18-kraxis.md) for the shorter two-foe test.
+
+**Quick saves in odd places** ([2026-12-27](logs/2026-12-27-quick-saves-and-old-map-names.md)):
+
+- `startat.py` switches quick saves and autosaves off in `settings.json`: turn both on again before you press F5.
+- Saves that are only in the cloud: [2026-12-27-cloud-only-saves.c](logs/files/2026-12-27-cloud-only-saves.c), built with
+  `gcc -shared -fPIC -o cloudoff.so FILE -ldl`, in the Loader's `LD_PRELOAD`, with `CLOUD_OFF` naming a list of the files. For the
+  sequel, fill the list after the start: it doesn't start with a save it can't read.
+- A start as RecompLauncher makes it: `RECOMPLAUNCHER_DATA` names its data folder and `DS_LOADER_SAVES` the `saves` folder in it.
+  Recompiled holds on to the output of the shell that started it, so send that to a file or a pipe after it waits for ever.
+- The sequel has no `cloud_saves`: put a save's `DARKRUN.GFF`, `CHARSAVE.GFF` and `DARKSAVE.GFF` in the game's folder itself.
+- A map of a player's own for a test: [2026-12-27-own-map.py](logs/files/2026-12-27-own-map.py). The sequel's area names hold 15
+  letters at most. Put its trigger on open floor on every side of the landing square: the leader stops at the first pedestal.
 
 ## Reading the game
 
@@ -1973,6 +1986,13 @@ tools, and where each is described:
   puts the party in region 0Bh before the council hall; flags 135=1
   and 650=1 make Chahl's talk his "Welcome back" (script 184; 630=0 lets it come again). Walking up to him
   starts it. The hut's large chests are at squares (107, 59) and (114, 59); rewards lie on the floor in front.
+- **Draj's assault on Teaquetzl** ([log](logs/2026-12-26-teaquetzl-assault.md)): `startat.py 0x0B 53 96`, pay for water, one step in,
+  hit the guard, "Now die!", then step back over row 94 (the gate). Number 107 is its stage, 105, 106 and 108 count its dead.
+- **Before saying a script can't be reached**, look through the map's master script (MAS) for boxes that run it: one runs at every
+  crossing, not only on arrival (the same log).
+- **Foes killed in memory (`killfoes.py`) still stand for the scripts** that ask whether any are left, and `fightout.sh` without
+  `KEEP_HP=1` gives them a hit point again. A story's waves need real kills; `gameflags.py nN=V` moves their counts on.
+- **`qsave.py 1 NAME` wrote `SAVQ01.SAV`, not `SAVE01.SAV`** on Recompiled (2026-12-26): F1's window makes the save `loadsave.sh` takes.
 - **A leak check: `memtour.py`** (logs/2026-12-22-memory-pass.md) takes the party round a list of areas several times
   with `startat.py` and prints the game's spare memory by area and round, in either game and program. Its header names
   the sequel's areas to leave out. **If a jump says NOT MOVED in the sequel**, walk the leader a few squares and jump again.

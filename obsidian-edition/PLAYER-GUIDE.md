@@ -492,7 +492,9 @@ Balanced. It changes two things for every creature outside the party, allies amo
 
 Hit points are set when a creature first appears, so a change leaves those already on the map as they were.
 
-*In Wake of the Ravager* it also sets how long the party has at [the volcano](RAVAGER.md#the-mod-in-the-sequel).
+*In Wake of the Ravager* the original game turns it to Hideous when a character you made in Shattered Lands joins; the mod
+leaves it as you set it. A party brought over before that was mended may still be on Hideous, so look at the
+preferences. The setting also decides how long the party has at [the volcano](RAVAGER.md#the-mod-in-the-sequel).
 
 ### Monsters
 

@@ -86,10 +86,13 @@ class TableTests(unittest.TestCase):
                             "psionic_blast", "blast_knockout", "rl_try", "roll_store", "gear_done",
                             "price_shown", "price_afford", "price_buy", "sell_price", "sell_count", "stack_price_unit", "stack_price_line", "sell_keep",
                             "message_window", "message_shown", "message_delay", "text", "message", "mouse_init", "mouse_set", "speech_wait", "narration_once_seg", "narration_once", "narration_once_push", "narration_once_stack", "fli_key", "fli_end",
-                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "evil_radius_side", "word_stun_over", "word_stun_time", "shell_stands", "condition_weights", "bar_box_signed", "bar_most_signed", "bend_bars", "quiet_tunes",
+                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "shot_facing", "split_no_room", "chest_kept", "two_class_level_bit", "two_class_level_shift", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
+                            "import_keeps_difficulty",
+                            "heal_over_most", "lend_over_most", "lend_nothing",
+                            "follower_pace", "follower_next", "far_search", "far_search_time",
+                            "evil_radius_side", "word_stun_over", "word_stun_time", "shell_stands", "condition_weights", "bar_box_signed", "bar_most_signed", "bend_bars", "quiet_tunes",
                             "effects_click_low", "effects_click_high", "effects_click_spell", "effects_click_shell",
                             "greq_whole", "join_cut", "synth_one_record", "fight_track_step", "second_cd", "help_last_switch", "help_last_switch_back",
-                            "shot_facing", "split_no_room", "two_class_level_bit", "two_class_level_shift", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
                             "sound_3c", "sound_3e", "sfx_volume_full", "sunstroke_saved", "sunstroke_held", "sheet_party_loop", "sheet_table", "sheet_record_size",
                             "sheet_record_load", "sheet_save_size", "sheet_new_tail", "thief_table", "backstab_dice",
                             "cr_picks", "psi_grant", "psi_grant_psionicist", "psi_count", "psi_list", "psi_cycle",
@@ -133,6 +136,21 @@ class TableTests(unittest.TestCase):
         self.assertEqual(after[0x16], (842, 10))  # (the fighter's +1 shield)
         self.assertEqual(after[0x17], (633, 3))   # (its +1 long sword)
         self.assertEqual(after[0x13], (633, 10))  # (the gladiator's second)
+
+    def test_mind_bar_bracelet(self):
+        """The crypt's bracelet (31412) holds Mental Barrier in the game; the copy makes it Mind Bar's, and changes
+        nothing else of it."""
+        data = open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read()
+        copy, done = ravager.objects_fixed(data)
+        self.assertIn(ravobjects.MIND_BAR_FIX, done)
+        old, new = (dataitems.records(gff.read_gff(d)[("RDFF", ravobjects.MIND_BAR_BRACELET)])[0][0].data for d in (data, copy))
+        expected = bytearray(old)
+        for at in (2, 0x10):
+            self.assertEqual(struct.unpack_from("<H", old, at)[0], ravobjects.MENTAL_BARRIER_POWER)
+            struct.pack_into("<H", expected, at, ravobjects.MIND_BAR_POWER)
+        self.assertEqual(new, bytes(expected))
+        self.assertEqual(ravobjects.mind_bar_bracelet(gff.read_gff(copy)), {})  # (once only)
+        self.assertNotIn(ravobjects.MIND_BAR_FIX, ravager.objects_fixed(data, {ravobjects.MIND_BAR_FIX})[1])
 
     def test_item_names(self):
         """The helper's header names ITEM_NAMES (+196) and its room (+198), as ravager has them; the mod's
@@ -1145,6 +1163,7 @@ class GameFileTests(unittest.TestCase):
                              | set(ravager.retyped_objects(own))  # (Dragonsbane metal, the Chameleon Gloves SL's)
                              | set(ravobjects.ioun_stone(own))  # (the Ioun Stone of movement +0 WIS +1)
                              | set(ravobjects.item_names(own))  # (the named items' names)
+                             | set(ravobjects.mind_bar_bracelet(own))  # (the crypt's bracelet of Mind Bar)
 
                              | {k for k in figures if k in own})  # (GFFI: the index)
             for name, copy in ravfigures.REGIONS.items():
@@ -1642,6 +1661,53 @@ class GameFileTests(unittest.TestCase):
         self.assertTrue(any(c == 0x16 and repr(net) in repr(a) for c, a in ops))  # (the net made)
         self.assertEqual(fixed[0x4EA], 0x64)  # (the jump to it, where the cloak's hand-over was)
 
+    def test_quelles(self):
+        """Quelles (GPL 109): the weapon she promises is made and handed over (GPL 27 at 491), and what the two have
+        said of each other (number 74) is kept when she has been asked too often."""
+        own = gff.read_gff(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        from dsloader import gpl as gplmod, scriptfixes
+        _, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        code = bytearray(own[("GPL ", 109)])
+        _, at, was, now = ravscripts.SCRIPT_FIXES["quelles_remembers"]
+        self.assertEqual(bytes(code[at:at + len(was)]), was)
+        code[at:at + len(now)] = now
+        fixed = scriptfixes.repaired(109, bytes(code), [r for r in ravscripts.SCRIPT_DETOURS if r.script == 109],
+                                     ravscripts.SEQUEL_LONGEST)
+        ops = {o.at: o for o in gplmod.decode(fixed, types)}
+        kept = ("expr", ["(", ("var", 135, 74), "|", ("n", 16), ")"])
+        self.assertEqual((ops[at].code, ops[at].args), (0x16, [kept, ("var", 7, 74)]))
+        self.assertEqual(ops[at + len(now)].code, scriptfixes.ENDIF)
+        self.assertEqual(ops[0x134].code, 0x64)
+        added = [(o.code, o.args) for o in ops.values() if o.at > len(code)]
+        self.assertTrue(any(c == 0x16 and repr(("n", -652)) in repr(a) for c, a in added))
+        self.assertIn((0x14, [("n", 491), ("n", 27)]), added)
+
+    def test_tome_reads(self):
+        """Matthias's tome (GPL 184) counts its reads in a number of its own, no longer in 28, which a new area's
+        start (GPL 27) sets to 0, and is full again a week after the last; no script of the game uses its numbers."""
+        from dsloader import gpl as gplmod, scriptfixes
+        scripts, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        old = scripts["GPL ", 184]
+        chunk, at, was, now = ravscripts.SCRIPT_FIXES["tome_266"]
+        self.assertEqual((chunk, old[at:at + len(was)], len(now)), (184, was, len(was)))
+        code = old[:at] + now + old[at + len(now):]
+        repairs = [r for r in ravscripts.SCRIPT_DETOURS if r.script == 184]
+        self.assertEqual([r.what for r in repairs], ["tome_filled", "tome_read"])
+        fixed = scriptfixes.repaired(184, code, repairs, ravscripts.SEQUEL_LONGEST)
+        ops = gplmod.decode(fixed, types)
+        reads, hour = ("var", 135, ravscripts.TOME_READS), ("var", 135, ravscripts.TOME_HOUR)
+        self.assertNotIn(repr(("var", 135, 28)), repr([o.args for o in ops]))
+        added = [(o.code, o.args) for o in ops if o.at > len(old)]
+        since = ["(", "(", ravscripts.CLOCK, "/", ("n", 3600), ")", "-", hour, ")", ">=", ("n", 168)]
+        self.assertEqual(added[0], (scriptfixes.TEST, [("expr", ["(", reads, ">", ("n", 6), ")", "and", "(", *since, ")"])]))
+        self.assertEqual([c for c, _ in added], [0x18, 0x3E, 0x16, 0x67, 0x18, 0x3E, 0x64, 0x06, 0x16, 0x64])
+        full = next(o for o in ops if o.at > len(old) and o.code == 0x3E)
+        self.assertEqual(fixed[full.args[0][1]], scriptfixes.ENDIF)  # (not yet a week: past the setting to 0)
+        for key, code in scripts.items():
+            text = repr([o.args for o in gplmod.decode(code, types)])
+            for number in (ravscripts.TOME_READS, ravscripts.TOME_HOUR):
+                self.assertFalse(f"('var', 135, {number})" in text or f"('var', 7, {number})" in text, key)
+
     def test_portal_view(self):
         """The Templar building's cabinet portal (GPL 300) sets the region's sector and whole-map view limits
         before it moves the party to the meeting room, then goes back to unfreeze the view."""
@@ -1658,6 +1724,36 @@ class GameFileTests(unittest.TestCase):
         self.assertIn((0x22, [("n", 33), region, ("n", 0), ("n", 128098)]), ops)
         self.assertEqual(ops[-1], (0x64, [("n", 0x41C)]))  # (back to the view's unfreeze)
         self.assertEqual(fixed[0x411], 0x64)
+
+    def test_tapestry_warnings(self):
+        """The temple's tapestry in the eruption (GPL 218) and the archives' one after it (GPL 163) ask first. A no ends
+        the script; a yes, or no eruption, runs the command the detour took the place of and goes back after it."""
+        own = gff.read_gff(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        from dsloader import gpl as gplmod, scriptfixes
+        _, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        test, jump, jump_if = scriptfixes.TEST, scriptfixes.JUMP, scriptfixes.IF
+        for name, flags, question in (
+                ("tapestry_leaves_eruption", (ravscripts.ERUPTING, ravscripts.TAPESTRY_ON), ravscripts.LEAVE_TEMPLE),
+                ("tapestry_into_lava", (ravscripts.VOLCANO_LOST,), ravscripts.ENTER_LAVA)):
+            with self.subTest(name):
+                repair, = (r for r in ravscripts.SCRIPT_DETOURS if r.what == name)
+                code = own[("GPL ", repair.script)]
+                fixed = scriptfixes.repaired(repair.script, code, [repair], ravscripts.SEQUEL_LONGEST)
+                self.assertEqual(fixed[repair.at], jump)
+                ops = [o for o in gplmod.decode(fixed, types) if o.at > len(code)]
+                self.assertEqual(ops[0].code, test)
+                self.assertTrue(all(repr(flag) in repr(ops[0].args) for flag in flags))
+                self.assertIn(("str", question), [a for o in ops for a in o.args])
+                after = {o.at: o for o in ops}
+                asked = [o.args[0][1] for o in ops if o.code == jump_if and o.args[0][1] in after]
+                self.assertEqual(len(asked), 2)  # (no eruption: past the question; a yes: past the exit)
+                self.assertEqual([after[at].code for at in asked], [scriptfixes.ENDIF] * 2)
+                leaves, = (o.at for o in ops if o.code == scriptfixes.EXIT)
+                self.assertLess(leaves, asked[1])
+                own_ops = [(o.code, repr(o.args)) for o in gplmod.decode(code, types)
+                           if repair.at <= o.at < repair.at + len(repair.was)]
+                self.assertEqual([(o.code, repr(o.args)) for o in ops if o.at > asked[0]][:-1], own_ops)
+                self.assertEqual(ops[-1].args, [("n", repair.at + len(repair.was))])
 
     def test_charm_drops(self):
         """Kalaobuta's leaving handler (GPL 133) takes her Pebble to Boulder book and Toothed Club +2 from her and

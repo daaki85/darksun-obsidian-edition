@@ -69,10 +69,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a druid turned back from a mastyrial as the fight ended could get the beast's 3 hit points of the round itself, if the end fell in the
   Loader's short wait for the game (#1824). The Loader looks again after the wait, and a blow that lands in it now counts too.
 
-**The save window** (both games' Loader; the faults were Shattered Lands')
+**The save window** (both games)
 
 - **Fixed**: F9 within two seconds of F5 opened the LOAD window with a piece of the map over it, or the whole map. "Quick save" over the leader
   is now taken off first, and nothing on the map is drawn while that window is up.
+- **Fixed**: F9 while the party walked could open the LOAD window with floor, strange tiles or shadows drawn over it: nearly every time in Wake of
+  the Ravager, now and then in Shattered Lands, and in Wake sometimes with the party standing too. The map's drawing stops where the window opens now.
+- **Dev**: DSCLOG and DSCLOG2's `PROBE_SCROLL` (32 and 16 bytes). Dark Sun Recompiled needs new entry lists for both.
 - **Fixed**: an autosave's name could run over the edge of its row. It is shorter now: "Auto 15 Macro, 08:06 fight", "Auto 15 Macro, 16:31 Arena".
 - **Docs**: the README's updating steps say that a save made beside a door to a map of your own needs one change of area too.
 
@@ -106,24 +109,80 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a quick save that failed but can be read was the newest for a Loader started later. F9 offers it last now.
 - **Fixed**: a friend's map under the old name of a map of yours that you renamed, or one from 2.21.7 for the same area, could take the items that
   your saves have from yours, where both maps name an item alike.
+- **Fixed**: after you gave an item on your map another name, a second map that was once on the same area, with an item of the old name, took the
+  item's place in your saves (#1829). The Loader notes the whole of each item as it builds it now. **Dev**: "made" in `dos/sl-area-items.json`.
 - **Fixed**: on Linux, a save that a sync brings back as `save01.sav`, or in a `Cloud_Saves`, is known for the one that was copied, so the newer one
   is copied again too (#1818).
-- **Fixed**: with the saves' folder gone, F5 blamed `quick-saves.json` and said to delete it. It names the missing folder.
+- **Fixed**: with the saves' folder gone, F5 blamed `quick-saves.json` and said to delete it, and F9 said that there was no quick save yet. Both
+  name the missing folder.
 - **Fixed**: a quick save asked for as the Loader was stopped was made later, of the next game loaded. F5 and F9 work again in a game started a
   second time in one DOSBox window.
 - **Fixed**: Wake of the Ravager didn't start, and took no party, where its `RAVITEMS.GFF` had a name in small letters (Linux). With *New items* off
   it warned of missing items at every start.
 - **Fixed**: after a change of the sound effects' volume an older roster could be copied to RecompLauncher's folder in place of the newer.
+- **Fixed**: with RecompLauncher and DOSBox used in turns, each start told of `DARKRUN.GFF`, the running game's file, as of an older save.
 - **Fixed**: the `dicelog` command ended with a bare error where the running game's folder couldn't be read for a moment.
 
-## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
+**3.0.0's release notes**
+
+- **Docs**: the known chest problem is in both games, not in Shattered Lands alone. Two links to the notes' own headings are plain words now:
+  GitHub's release page has no anchors to jump to, and `test_version` keeps such links out of the next release's notes.
+
+**Chests left on the ground** (both games, branch `claude/chests-keep-contents`)
+
+- **Fixed: the game**: the known problem in 3.0.0's notes. When an area ran out of room for its things (272), it dropped the ones
+  out of sight, and a chest came back with what it first held: anything the player had put in it was lost. A container that holds
+  something is kept now.
+
+**The difficulty of a party brought over** (Wake of the Ravager, branch `claude/import-keeps-difficulty`)
+
+- **Fixed: the game**: a character the player had made in Shattered Lands turned GAME DIFFICULTY to Hideous without a word when
+  added to the party (58F16h). It stays as the player set it. A save made before keeps its setting.
+
+**Healing past the maximum** (both games, branch `claude/healing-stops-at-maximum`)
+
+- **Fixed: the game** (Wake of the Ravager): a cure on someone already above their maximum added its whole amount, every time. It adds
+  nothing now.
+- **Fixed: the game** (both): Lend Health, Altruism and Water of Life on such a one cost the giver all but 5 hit points in Wake and
+  gave the giver some in Shattered Lands. Now they do nothing.
+
+**Matthias's tome fills again in a week** (Wake of the Ravager, branch `claude/tome-keeps-count`)
+
+- **Fixed: the game**: the tome's pages go blank after seven reads, as it says, and are full again seven days of game time after the
+  last. Its count was shared with other areas' scripts, so leaving and coming back filled it at once, without end.
+
+**Quelles keeps her word** (Wake of the Ravager, branch `claude/quelles-keeps-her-word`)
+
+- **Fixed: the game**: the weapon Quelles promises for making peace (a Stone Lotulis +2) is handed over; it never came.
+- **Fixed: the game**: asking her too often no longer makes the peace, and its 75,000 experience, impossible.
+
+**The bracelet of Mind Bar** (Wake of the Ravager, branch `claude/psionic-bracelets`)
+
+- **Fixed: the game**: the bracelet in the crypt's niche teaches Mind Bar, as the clue book has it. It held Mental Barrier, a
+  defence every psionicist has.
+- **Added**: the seven psionic bracelets that were in the game's data but nowhere to be found, one each: Life Drain with
+  Kalaobuta, Animal Affinity with Ptar, Flesh Armor with Senturnis, Energy Containment on a body in the crypt, and Intellect
+  Fortress, Psionic Blast and Synaptic Static with three mind flayers of the Underdark.
+
+**Allies keep up with the party** (both games, branch `claude/followers-keep-up`)
+
+- **Fixed: the game**: those who follow the party walk without the wait the game put between their steps.
+- **Fixed: the game**: a creature that can't reach the party no longer searches the whole map for a way at every turn, which
+  slowed everyone else.
+- **Fixed: the game**: a freed dark spider left more than 30 squares behind waits. It was taken off the map for good.
+
+**The volcano's tapestries warn** (Wake of the Ravager, branch `claude/volcano-tapestry-warning`)
+
+- **Fixed**: leaving the erupting temple by its tapestry lost the volcano for good, and going back through Tyr's archives killed the
+  party on a slab in the lava, with no warning of either. Each tapestry asks first now (GPL 218, GPL 163; scripts only, no helper change).
+
 **Quests of your own maps** (both games)
 
 - **Fixed**: a quest that uses another map's flag kept that flag's old place after it was moved in the other map. The Journal then listed the
   quest wrongly until the Loader was started again (#1816).
 - **Dev**: `areaquests.maps` looks at the files of the maps whose flags are shared, too. Tests in `test_gamelock.py` let the lock go that they take (#1820).
 
-## Pull request #1206 ([merged 2026-12-21](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
+## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
 Obsidian Edition 3.0.0 ([release notes](release-notes/v3.0.0.md)). It was to be 2.22.0 until 26 December 2026: branches, issues, logs
 and reports from before then call it so. The new number is for the new places to play, and because both games are now needed.

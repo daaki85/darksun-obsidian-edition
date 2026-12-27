@@ -362,7 +362,7 @@ Tests that guard the whole project rather than one module:
 | `test_dsclog_room`, `test_dsclog2_room` | each helper keeps a margin in its segment and in upper memory, and [DEVELOPMENT-INTERNALS' limits](DEVELOPMENT-INTERNALS.md#the-limits) give the committed builds' figures: a helper changed without its page fails, and the message says what to write |
 | `test_header_offsets` | every field of DSCLOG's header is at the offset its comment gives, in a fresh build; every `TSR_*` constant of the Loader's is a field's; the spell arrows' table and names are `spellarrows.ARROWS`' and the names' room `names.EXTRA` |
 | `test_interrupt_hygiene` | DSCLOG's handlers leave interrupts as their caller had them, INT 33h's handler forgotten when the game removes it, the timer's tick with the direction flag clear, the scenes' arrow off the screen during a latch copy, A20 turned on again |
-| `test_version` | the version is the same in `__init__.py`, the patch notes and the front page, and its release notes exist |
+| `test_version` | the version is the same in `__init__.py`, the patch notes and the front page, and its release notes exist and link to none of their own headings |
 | `test_release` | the Release workflow zips and publishes as below, what the zip leaves out (and that nothing shipped imports it), and the patch notes' page's links work |
 | `test_manual`, `test_patchnotes` | the web pages are up to date with their Markdown (every player's page of `obsidian-edition/` one of the manual's), and their links work: each of the manual's lands on a file in the zip and an anchor its page has, with no link to a Markdown file and no id twice; Help opens the manual's start page |
 
@@ -401,7 +401,8 @@ Before it:
 2. Finish `release-notes/v<version>.md` and the CHANGELOG's entry, and rebuild `DSCLOG.EXE` if its
    source changed, and the web pages (`python -m dsloader.manual` and `python -m
    dsloader.patchnotes`) if their Markdown did; `test_manual` and `test_patchnotes` fail until they
-   are.
+   are. Don't link the notes to their own headings (`#...`): GitHub's release page has no anchors to
+   jump to, so 3.0.0's two such links went nowhere.
 3. Run the tests with both games' files too (CI runs them in the tests workflow's `game-files`
    job alone, and not for a pull request from a fork: the games aren't in the repository), from
    `obsidian-edition/`, with [Tests](#tests)' command that sets every variable, the folders unmodded

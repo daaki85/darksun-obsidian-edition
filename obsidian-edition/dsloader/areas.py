@@ -654,12 +654,15 @@ def _install(folder, dos, game, other_folder, paths=None):
     names = {**book.get("names", {}), **{str(row["slot"]): row["name"] for row in book.get("active", {}).values()}}
     if names:  # (the items' names as last built, kept while their map is left out: areanumbers.Book.recognise)
         before_numbers["names"] = names
+    made_as = book.get("made", {})  # (... and the whole of each, as its map had it)
+    if made_as:
+        before_numbers["made"] = made_as
     inventory = {}
     numbers = areanumbers.load(dos, game)
     theirs = [p for p in layout_files(LAYOUTS / game) if p.name not in ours]  # (those left out too)
     layouts = layouts_of(theirs)
     was = {name: set(map(str, layout.get("was", ()))) for name, layout in layouts.items()}
-    numbers.recognise(layouts, {int(n): name for n, name in names.items()})
+    numbers.recognise(layouts, *({int(n): what for n, what in kept.items()} for kept in (names, made_as)))
     numbers.settle({name: layout["area"] for name, layout in layouts.items()}, set().union(*was.values()))
     paths = sorted(paths, key=lambda p: numbers.turn(p.name, bool(was.get(p.name))) if p.name not in ours else -1)
     if Path(folder).resolve() == dos.resolve():
@@ -813,9 +816,13 @@ def _install(folder, dos, game, other_folder, paths=None):
         writes.append((object_path, packed_objects))
     reserved = before_numbers.get("reserved", {}) if numbers.odd else numbers.reserved()
     if inventory or reserved:
-        names = {n: name for n, name in names.items() if int(n) in reserved.values()}
+        for name in keep & layouts.keys():
+            here = numbers.maps[str(layouts[name]["area"])][areanumbers.ITEM]
+            made_as = {**made_as, **{str(here[key]): spec for key, spec in layouts[name].get("items", {}).items() if key in here}}
+        names, made_as = ({n: what for n, what in kept.items() if int(n) in reserved.values()} for kept in (names, made_as))
         writes.append((item_path, json.dumps({**({"reserved": reserved} if reserved else {}), "active": inventory,
-                                              **({"names": names} if names else {})}).encode()))
+                                              **({"names": names} if names else {}),
+                                              **({"made": made_as} if made_as else {})}).encode()))
     writes.append((marker, json.dumps(weather if any(weather.values()) else list(built)).encode()))
     writes += [(dos / stock.filename(n, True), data) for n, data in built.items()]
     writes += areamusic.files(stock, dos, music)
