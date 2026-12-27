@@ -4,8 +4,15 @@ Obsidian Edition adds adventures, character choices and visible dice rolls to **
 Install both games. Start with Shattered Lands if you're new. You can [take your party into Wake](RAVAGER.md#taking-the-party-to-wake-of-the-ravager).
 
 - [Install on Windows](#running-it-windows) or [Linux](#linux). Already have [Dark Sun Recompiled](#dark-sun-recompiled)? You may already have the mod.
-- [Update an older copy](#updating) or [find a save](#where-your-saves-are).
-- [Make a party](CHARACTERS.md), [learn the controls](PLAYER-GUIDE.md#the-games-keys) or [look up a word](PLAYER-GUIDE.md#glossary).
+- [Trouble starting?](#troubleshooting) You can also [update an older copy](#updating) or [find a save file](#where-your-saves-are).
+
+**Your first game**
+
+- [Choose a party](CHARACTERS.md#making-a-party) and [beginner kits](KITS.md#choosing-a-first-kit) or [change the mod's settings](LOADER.md#the-options-tab-at-a-glance).
+- [Walk, talk, pick things up and put on armour](PLAYER-GUIDE.md#playing). You can also [look up a key](PLAYER-GUIDE.md#the-games-keys) or [a word](PLAYER-GUIDE.md#glossary).
+- [Fight and end your turn](PLAYER-GUIDE.md#how-to-end-a-turn) or [cast a spell or use a psionic power](MAGIC.md#magic).
+- [Heal wounds and cure poison](PLAYER-GUIDE.md#getting-started), [rest](MAGIC.md#resting) or [bring someone back to life](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead).
+- [Save your game or load an earlier one](PLAYING-WITH-THE-MOD.md#saving-and-loading).
 
 Press **Help** in the Loader or open `manual/index.html` for this manual offline.
 Press **/** to search. The [online manual](https://daaki85.github.io/darksun-obsidian-edition/) follows work in progress.
@@ -74,8 +81,9 @@ On X11 install `xdotool` to return the mouse to DOSBox after closing a menu page
 5. In the mod's folder, start the Loader: `python3 -m dsloader view`.
 6. **Before the first Play**, open the Options tab's **What runs the game** section, press **Choose the
    DOSBox-X program...** and pick yours. The line under the engine must name it.
-7. Press **Play Shattered Lands**. The Loader has no usual places to look in on Linux, so the first time
-   it asks for the folder that holds `DSUN.EXE`, and then for Wake of the Ravager's unless that is beside it.
+7. Click **Play Shattered Lands** or **Play Wake of the Ravager**. [Wake converts your saves at launch](RAVAGER.md#your-sequel-saves-are-converted).
+   When the Loader asks for a game, choose the folder that contains that game's `DSUN.EXE`.
+   It may find the other game beside it.
 
 ### Suggested system requirements
 

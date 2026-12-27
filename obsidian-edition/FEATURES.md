@@ -259,7 +259,7 @@ to see what you can turn off. [Wake of the Ravager](RAVAGER.md#every-feature-in-
 
 ## New content
 
-- Meet returning visitors and hear more conversations. **Both games.**
+- **Story spoilers ahead.** You can meet returning visitors and hear more conversations. **Both games.**
 
 ### New wizard spells
 

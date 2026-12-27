@@ -81,6 +81,10 @@ The Loader copies each manual save under its page, slot and name, even when play
 
 ## The Options tab at a glance
 
+To turn a feature off, press **Alt+O** in the Loader. Click a heading to open it, then clear the box beside the feature.
+For example, open **Saves** and clear **Quick save and quick load**. You can leave **Autosave** on.
+
+Check **Takes effect** below to see when your change will work.
 These settings apply when starting through the Loader or its batch files. A slash separates choices. **Restore defaults** asks first and [keeps these settings](#settings-restore-defaults-leaves-alone), including developer options.
 
 - **At once** changes the current game.

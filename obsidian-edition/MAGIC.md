@@ -13,7 +13,8 @@ These instructions cover **Shattered Lands** and **Wake of the Ravager** with th
 
 ## Magic
 
-1. Click **USE** on the caster's turn. Outside combat, open USE and click the caster's portrait.
+1. Press **U** or click **USE**. In a fight, wait for the turn of the person who will cast the spell or use the power.
+   Outside combat, click that person's portrait.
 2. Choose **MAGE** for wizard spells, **CLERIC** for priest spells or **PSIONIC** for mental powers.
    Click **LEVEL** until you see the page you want. The game remembers your last page.
 3. Point at an icon for its name. Right-click for details. In Wake, click the description itself to close it.
@@ -26,7 +27,8 @@ Look up [cleric spells](#cleric-spells) or [psionic powers](PLAYER-GUIDE.md#psio
 
 ### Spell slots
 
-A slot lets you cast any spell you know at that level once. No preparation needed.
+A slot pays for one spell at that spell level. Choose the spell when you cast it.
+You can spend two slots of the same level to cast the same spell twice.
 USE shows what's left. [Rest](#resting) to refill slots. Powers use mental energy (PSP) instead.
 
 Find your class level on the left. Read across inside your class's box.
@@ -117,10 +119,16 @@ Rangers get none. In Wake, WIS 25 also gives one seventh-level slot.
 
 ### Learning preserver spells
 
-Pick [starting spells](CHARACTERS.md#on-the-creation-screen) and one spell whenever you gain a level.
-To learn another, right-click a scroll in inventory, then click its spell icon. Read the result below your character.
-Choose a level you can cast. [Scholars](KITS.md#scholar) learn extra spells. A failed attempt consumes the scroll.
-Full levels disappear from level-up choices and leave scrolls intact. Intelligence (INT) sets both limits.
+Pick [starting spells](CHARACTERS.md#on-the-creation-screen) and one more spell each time you gain a level.
+[Scholars](KITS.md#scholar) learn extra spells.
+
+To learn from a scroll, choose a spell level you can cast. Right-click the scroll in your inventory, then click its spell icon.
+In Wake, use a spellbook the same way outside combat after leaving the shop. Read the message below your character.
+
+- **YOU FAIL TO LEARN THE SPELL** means the attempt used up the scroll.
+- **TOO MANY SPELLS OF THAT LEVEL** means you keep the scroll. That spell level also disappears from your choices when you gain a level.
+
+Intelligence (INT) sets both your chance of success and how many spells you can learn at each level.
 
 | INT | Chance to learn from a scroll | Most spells of each level |
 |---|---|---|
@@ -500,8 +508,12 @@ See [status effects](#status-effects) for words like Charmed.
 
 ### Resting
 
-[Cure poison](PLAYER-GUIDE.md#getting-started) before you rest. Outside combat, use Look on a fire ring and choose **Rest for eight hours**.
-In Wake you can also rest at an inn for a fee. [Passing time](PLAYING-WITH-THE-MOD.md#travel-and-waiting) alone won't do.
+Outside combat, click a fire ring with the Look pointer (the eye). Choose **Rest for eight hours**.
+In Wake you can also pay to rest at an inn.
+A [short wait](PLAYING-WITH-THE-MOD.md#travel-and-waiting) won't refill your spells.
+
+**If someone is poisoned**, [cure them](PLAYER-GUIDE.md#getting-started) first if you can.
+At camp the game tries the cures below before it checks for poison. If nobody can cure them, resting is fatal.
 
 **What happens during a rest?**
 
@@ -513,5 +525,7 @@ In Wake you can also rest at an inn for a fee. [Passing time](PLAYING-WITH-THE-M
 4. Recover 3 HP plus your [constitution bonus](CHARACTERS.md#hit-points). Regeneration continues. Excess HP vanish.
    Rest again if needed.
 
-An able level 5 cleric or druid clears disease, curses and paralysis free, so disease needs no slot.
-A level 7 druid also neutralises poison free. After resting, slots and PSP refill. Strength returns unless disease prevents it.
+A cleric or druid of level 5 or higher who can act clears disease, curses and paralysis without spending a spell slot.
+A druid of level 7 or higher can also cure poison at camp without spending a spell slot.
+
+After resting, you get your spell slots and psionic strength points (PSP) back. Strength returns unless disease prevents it.

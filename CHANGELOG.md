@@ -61,6 +61,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Docs** Shorter player manual
 
+- Added first-game directions, a four-person party and clearer instructions for healing, taking loot and protecting Wake saves.
+
 - Shortened the player's manual. Features and changes share one list, the player's guide has the keys, and technical guides sit outside the manual.
 - Put installation, first launch and safe updates on the start page
 - Explain Wake save conversion, party transfer and sequel rules

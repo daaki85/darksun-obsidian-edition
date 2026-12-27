@@ -2,7 +2,9 @@
 
 **Spoilers throughout.** These people and quests are in **Shattered Lands**. For Wake of the Ravager see [the sequel guide](RAVAGER.md).
 
-Use **Look → Talk**. Try another speaker if a conversation stalls. Experience points (XP) go to each member and split between that member's classes.
+[Use the eye to talk](PLAYER-GUIDE.md#playing). If a conversation stalls, try another party member as the speaker.
+
+Each member gets the experience points (XP) shown. A character with several classes [splits the points between them](CHARACTERS.md#experience-and-levels).
 
 Under **Options → New content** you can turn off Celgor, Semyon or the cooked vulture. **New items, magical and mundane** includes the champions' bout. All start on. Restart after changes. A save keeps the people in places you've visited.
 

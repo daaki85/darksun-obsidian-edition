@@ -1,8 +1,8 @@
 # Obsidian Edition: Dark Sun Recompiled
 
-Both games without DOSBox, in a 16:9 wide view, with the mod: installing the program,
-its first start, what the wide view does screen by screen, and its switches on the Options tab. How
-the other engines start and differ: [DOSBox-X or GOG's DOSBox](ENGINES.md).
+Dark Sun Recompiled runs both games without DOSBox. You can play with the mod in a wide view (16:9).
+This page covers installation, your first start and what changes on each screen.
+If you use DOSBox, see [DOSBox-X or GOG's DOSBox](ENGINES.md).
 
 ## Contents
 

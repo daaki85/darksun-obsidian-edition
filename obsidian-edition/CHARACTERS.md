@@ -30,11 +30,19 @@ Differences are marked **Wake**. The Loader starts the game with the mod.
 For a quick start, choose **START GAME** with no characters. You'll get [four ready-made adventurers](#the-games-own-party).
 
 To make your own, choose **CREATE CHARACTERS**. Right-click an empty slot and choose **NEW**.
-Make one to four people. For [healing](MAGIC.md#resting), take a druid or a water cleric with the [Healer kit](KITS.md#healer).
-Check [how to cure poison](PLAYER-GUIDE.md#getting-started) before you rest.
+You have room for one to four people. A **class** is a job. Here's one way to cover five jobs with four people.
 
-1. Pick a [race](#races). It sets which [classes](#the-classes) you can choose. A class is a job, such as fighter or thief.
-2. Choose your alignment and class or [classes](#more-than-one-class). Pick a [discipline](PLAYER-GUIDE.md#psionics), a group of mental powers.
+- Put a fighter and a gladiator in front to fight up close.
+- Take a druid to [heal wounds and later cure poison](PLAYER-GUIDE.md#getting-started). Choose **true neutral** for the druid's alignment. Alignment describes a character's values.
+- Make a half-elf who is both a preserver (wizard) and a thief. They can cast spells and open locks.
+  Leave their [armour](#what-each-class-may-use) off, even their helm, so they can cast.
+
+You can leave everyone on **NO KIT** while you learn. If you'd like a speciality, try [these two beginner kits](KITS.md#choosing-a-first-kit).
+
+**For each new character**
+
+1. Pick a [race](#races). It sets which [classes](#the-classes) you can choose.
+2. Choose an [alignment](#races) and a class or [classes](#more-than-one-class). Pick a [discipline](PLAYER-GUIDE.md#psionics), a group of mental powers.
    Clerics, druids and rangers also choose an element called a [sphere](#cleric).
 3. Optionally, open **KITS** for a [specialisation](#kits). Roll your [scores](#ability-scores).
 4. Press **DONE** and [finish your choices](#on-the-creation-screen).
@@ -45,7 +53,7 @@ In **Shattered Lands** you start at level 3, or level 2 in each class. A thief/p
 ### Ability scores
 
 - **STR** (strength) helps you hit harder and more often up close.
-- **DEX** (dexterity) helps you shoot, dodge, act early, use two weapons and use thief skills. AC improves by 1 at 15 and by 6 at 24.
+- **DEX** (dexterity) helps you shoot, dodge, act early, use two weapons and use thief skills. Armour class (AC) improves by 1 at 15 and by 6 at 24.
 - **CON** (constitution) affects [hit points](#hit-points) and resistance to paralysis, poison and death.
 - **INT** (intelligence) helps preservers [learn spells](MAGIC.md#learning-preserver-spells).
 - **WIS** (wisdom) helps resist mind magic and gives priests [extra spells](MAGIC.md#spell-slots).

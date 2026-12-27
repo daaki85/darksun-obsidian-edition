@@ -1,6 +1,7 @@
 # Kits
 
-Turn on **Kits** in Options. A kit changes how your class plays. Read both the gain and the cost before you [choose one](#choosing-a-kit). You can also play without a kit. Each character can take **one**.
+A kit changes how your class plays. **Kits** is on by default in [Options](LOADER.md#the-options-tab-at-a-glance).
+Each character can take one kit or play without one.
 
 These rules apply in Shattered Lands and Wake of the Ravager. Use the level of the class that took the kit. The gear listed here is for Shattered Lands. See [Wake starting gear](#in-wake-of-the-ravager), [weapon training](WEAPON-SPECS.md) and [class choices](CHARACTERS.md#kits).
 
@@ -8,6 +9,7 @@ These rules apply in Shattered Lands and Wake of the Ravager. Use the level of t
 
 ## Contents
 
+- [Choosing a first kit](#choosing-a-first-kit)
 - [Fighter kits](#fighter-kits)
 - [Gladiator kits](#gladiator-kits)
 - [Ranger kits](#ranger-kits)
@@ -28,6 +30,17 @@ These rules apply in Shattered Lands and Wake of the Ravager. Use the level of t
 - [Changing class](#changing-class)
 - [Kits that rule out classes and each
   other](#kits-that-rule-out-classes-and-each-other)
+
+## Choosing a first kit
+
+Try one of these if you want a benefit you can use without learning another set of controls.
+
+- **[Sentinel](#sentinel)** suits a fighter who keeps a shield in hand. The shield makes you harder to hit.
+  Without it you hit less often up close. With or without it, you resist spells less well.
+- **[Healer](#healer)** suits a water cleric in place of the druid in the [example party](CHARACTERS.md#making-a-party).
+  Choose **WATER** first. Your cures heal more, but you give up some harmful spells and can't use a second weapon.
+
+Read the gains and costs in your class's table, then [choose your kit](#choosing-a-kit).
 
 ## Fighter kits
 
@@ -181,7 +194,11 @@ Learn both spheres from the start. Cast at full cleric level. You always have at
 
 #### Healer
 
-Mark **WATER** before choosing Healer. Clearing WATER cancels the kit. You can carry a shield. Fuller gear puts the club in hand. Add 1, 2 or 3 HP to Cure Light, Serious or Critical Wounds respectively. Cell Adjustment heals one extra point.
+Mark **WATER** before choosing Healer. Clearing WATER cancels the kit.
+You can carry a shield. With fuller starting gear, you begin with your club in hand.
+
+Cure Light Wounds restores 1 extra hit point. Cure Serious Wounds restores 2 extra and Cure Critical Wounds restores 3 extra.
+Cell Adjustment heals one extra point.
 
 Cosmos gives you spells all druids know and ordinary clerics lack. You know them from the start and cast at cleric level.
 
@@ -314,7 +331,12 @@ Start with a Fine Bow (+1 to hit, nonmagical, usable by other archers too). Pick
 2. Spend one slot per arrow. Each spell has one stack of up to 24. A full stack costs nothing. A new stack goes in an empty quiver or else in your pack.
 3. Ready and shoot as usual. A hit casts the spell at your preserver level. Only Chill Touch allows a save. Spell arrows gain +1 at preserver level 5, +2 at 9 and +3 at 13. They can then hurt targets requiring magic weapons.
 
-They last through rest and have no sale value. Only a Spellarcher can carry them in the party. Handed away, they return. Without one, readied arrows go into the pack. Enemy archers use their highest level.
+Spell arrows last through a rest. You can't sell them for money.
+Only a Spellarcher in your party can keep them. If you give them to someone else, they come back.
+If you have no Spellarcher, any spell arrows in a quiver go back into the pack.
+In Shattered Lands, check **INFO** under **SPELLARCHERS** to see who can use them.
+
+When enemies shoot spell arrows, they use their highest class level for the spell.
 
 ##### Spellarcher in Wake of the Ravager
 

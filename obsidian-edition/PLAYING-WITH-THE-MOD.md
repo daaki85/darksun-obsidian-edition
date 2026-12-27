@@ -195,14 +195,20 @@ End that to cast inside again.
 
 ## Saving and loading
 
-**Keep important saves on pages 1–4.** F1 saves and F2 loads. Use the page buttons or PgUp and PgDn.
-Each page holds ten saves. The window remembers the last numbered page. Without the mod only page 1 is visible.
+**Keep important saves on pages 1–4.** Each page holds ten saves.
+
+1. Outside combat, press **F1**. Choose a numbered page and an empty slot. Give the save a name you'll recognise.
+2. To return to it, press **F2**, select the save and click **LOAD**.
+
+Use the page buttons or PgUp and PgDn to change pages. The window remembers the last numbered page.
+Without the mod only page 1 is visible.
 [Check Wake compatibility](RAVAGER.md#your-sequel-saves-are-converted) before switching back.
 
 - **F5** saves immediately on the map outside combat. **F9** opens QUICK with the newest entry selected.
   It could be an autosave. Check the name before pressing Enter or LOAD.
 - QUICK holds five quick saves followed by five autosaves. Each group replaces its oldest.
-  Load and save on a numbered page to keep one or include it in [named saves](LOADER.md#named-saves).
+  To keep a quick save or autosave, load it first. Then press **F1** and save on a numbered page.
+  The Loader also keeps a [copy under the name you gave it](LOADER.md#named-saves).
 - Expect autosaves a few seconds after entering an area or ending combat, at most once a minute.
   Saving and loading can delay requests. Loading cancels a pending autosave.
 - Close menus, windows and conversations first. Keep at least 4 MB free. If the Loader can't find the save folder,
@@ -277,12 +283,15 @@ Wake has only the Tablelands.
 3. Each area takes the usual time and can bring enemies. YOU HAVE BEEN WAYLAID means the journey stopped.
    Conversations and scenes also interrupt travel. Reopen the map to continue.
 
-Read the bottom bar if blocked. Start on open ground outside combat.
-Finish escorts and story restrictions first. Tyr streets work. Humbleton tree houses, tunnels and Jann tents don't.
+If you can't travel, read the message at the bottom. Start on open ground outside a fight.
+You may need to finish an escort or another part of the story first.
+
+**Location and story spoilers for both games follow.**
 
 - **Shattered Lands**. No travel from the pens or arena or during the final war. Walk into Draj, caves, castles and temples.
   Cross the silt on foot or by skimmer for the Grey Isles.
-- **Wake**. Take the Veiled Alliance tapestries to the volcano and giants' isles.
+- **Wake**. You can leave from the streets of Tyr. Leave tree houses, tunnels and the tents of the Jann before trying to travel.
+  Take the Veiled Alliance tapestries to the volcano and giants' isles.
   For the Jann's oasis ask the caravan master at Tyr's main gate. Take the caravan back too.
 
 ## Day and night
@@ -327,8 +336,8 @@ Disable **Travel time** to remove these journey times immediately.
 | the Grey Isles on foot | 2 or 4 |
 | the merchants' isle and the ssurrans', on foot or by skimmer | 2 |
 | the skimmer: between the other isles, and to the ruins | 4, and 6 |
-| Wake of the Ravager: Tyr and the forest | 2 |
-| the caravan between Tyr and the Jann | 2 days |
+| Wake of the Ravager: Tyr and Humbleton forest | 2 |
+| the caravan between Tyr and the Jann Oasis | 2 days |
 
 Outside combat use Look on a fire ring.
 
@@ -336,7 +345,8 @@ Outside combat use Look on a fire ring.
 - Wait until dawn or dusk. Eight hours or longer counts as one rest.
 - Wait one, two or four hours. Short waits restore no spells or health except regeneration from Constitution 20 or higher.
 
-Wake inns rest you immediately when you pay. The volcano ring has its own rules.
+In Wake, paying for a room at an inn starts your rest immediately.
+Check [the volcano warning](RAVAGER.md#the-volcano) before resting there (story spoilers).
 
 ![Rest and wait choices](docs/fire-ring-menu.png)
 

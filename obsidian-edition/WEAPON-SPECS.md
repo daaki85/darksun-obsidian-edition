@@ -1,16 +1,10 @@
 # Weapon specs
 
-*Part of Obsidian Edition's documentation, from the [README](README.md) and [Features and
-rules](FEATURES.md#weapon-specialization): weapon specialization in full, who picks which weapon spec and when, the
-attacks a round, and grand mastery's dice. The [kits](KITS.md) that pick a weapon spec of their own have their other
-rules on their page. The mod [needs both games](README.md#requirements).*
+A **weapon spec** is training with one kind of weapon. If you pick long sword, you can use that training
+with any long sword, whether it's bone, obsidian or steel.
 
-A **weapon spec** is a weapon type a character trains in, whatever its material: a fighter who picks
-long sword is trained with every long sword, bone, obsidian or steel. With the mod (always on),
-fighters, gladiators and rangers pick weapon specs, as in AD&D, and a few kits pick one too. *Without
-the mod:* every warrior has 3/2 attacks a round in melee (three every two rounds; 2 a round from 7th
-level) with any weapon, and no other bonus; missile weapons shoot at the weapon's own rate for
-everyone.
+In both games, fighters, gladiators and rangers choose their weapons this way. Some [kits](KITS.md) get a choice too.
+You can [check your choices](#who-picks-what) or [see how often you can attack](#attacks-a-round).
 
 How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#weapon-specialization).
 

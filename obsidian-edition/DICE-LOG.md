@@ -6,9 +6,15 @@ In **Readable layout**, start with the result. In `● Seneca hits Arena Guard f
 
 - `19/30 (−11)` means 19 hit points (HP) left out of 30. A coral **!** marks a party member down to a third or less.
 - `d20 15 vs 4+ (85%)` means a roll of 15 on a twenty-sided die. A 4 or higher would hit. The chance was 85%.
-- A solid dot marks your party, a hollow one a monster. Blue favours you, coral hurts you, dim marks a miss or a monster's save, gold a kill. **▸** starts a turn.
+- A solid dot marks someone in your party. A hollow dot marks a monster. **▸** marks the start of a turn.
+- Blue means the result favours you. Coral means it hurts you. Misses and monsters' successful [saving throws](PLAYER-GUIDE.md#saving-throws) appear dim.
+  Gold draws attention to kills and rewards.
 
-Turn on **Show details** for the sums. Turn off **Readable layout** to match **Save...** and reports. Events start at the left, results two spaces in and details four spaces in. In the examples X acts on Y. Follow the arrow for the outcome.
+Turn on **Show details** to see how the game worked out the result.
+To read the lines as they appear in **Save...** and in reports, turn off **Readable layout**.
+Events start on the left. Results start two spaces in and details four spaces in.
+
+In the examples, X acts on Y. Follow the arrow to see what happened.
 
 ## Contents
 

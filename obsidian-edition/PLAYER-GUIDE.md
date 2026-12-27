@@ -7,20 +7,41 @@ These rules cover **Shattered Lands** and **Wake of the Ravager** (Wake) with th
 
 - [Get started](#getting-started), [find a key](#the-games-keys) or [end a turn](#how-to-end-a-turn)
 - [Worth knowing](#worth-knowing), [common questions](#common-questions) and [glossary](#glossary)
-- [Fighting](#fighting), [hiding](#hiding-in-shadows), [saves](#saving-throws) and [death](#falling-dying-and-raising-the-dead)
+- [Fighting](#fighting), [hiding](#hiding-in-shadows), [saving throws](#saving-throws) and [death](#falling-dying-and-raising-the-dead)
 - [Thief skills](#thieves-skills-and-picking-pockets), [shapeshifting](#shapeshift), [psionics](#psionics) and [equipment](#equipment)
 
 ## Getting started
 
-**Cure poison before time passes outside a fight.** Even a long journey can kill a poisoned companion.
-Use Neutralize Poison, a fourth-level spell for druids and [Healers](KITS.md#healer).
-Check [resting](MAGIC.md#resting) before camping.
+**To heal a wound**, press **U** outside a fight. Click your druid's or cleric's portrait, then **CLERIC**.
+Use **LEVEL** to find **Cure Light Wounds** at spell level 1. Click its icon, then the injured person's portrait.
+Check their hit points (HP) to see how much health they have left.
+See [how to aim other spells and mental powers](MAGIC.md#magic).
+
+**Cure poison before you travel or rest.** Healing a wound won't cure poison.
+A druid or a water cleric with the [Healer kit](KITS.md#healer) can cast **Neutralize Poison**.
+Once your druid or Healer reaches level 7, look under **CLERIC** at spell level 4.
+In Wake, you can also eat [fruit with the Neutralize Poison spell](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel) (shop spoilers).
+
+If you can't cast it now, check [what happens at camp](MAGIC.md#resting) before you let time pass.
+Anyone still poisoned after the night's cures dies. A long journey can also kill them.
 
 ## Playing
 
-Right-click to switch between **Walk**, **Attack** and **Look**. Left-click to act.
-Look pauses time. Use it to talk, pick things up or inspect enemies. Switch back to Walk to let time pass.
-The party travels together. In combat you move each member separately.
+Right-click on the map to switch between **Walk**, **Attack** and **Look**. Left-click to act.
+
+- **Walk** to a spot by clicking the ground. Outside a fight the whole party follows.
+  Press **1** to **4** to choose who leads. In a fight you move one person at a time.
+- **Talk** to someone by choosing **Look** (the eye) and clicking the person. If a box opens, click the lips.
+  Look pauses time. Switch back to Walk when you're ready to move.
+- **Pick something up** by clicking it with the eye. If it's hidden behind someone, [hold Alt and click its name](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt).
+  If the item stays on your pointer, press **I** to open the inventory and click an empty space in the pack.
+- **Open a body** by standing beside it and clicking it with the eye. If your party covers it, step aside.
+  Click one item and then a party member to give it to them. For everything at once, [press T to take what fits](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i).
+- **Put on armour** outside a fight. Press **I**, click the wearer's portrait, then click the armour in the pack.
+  Click the matching place beside the figure. For example, put a breastplate in the chest slot.
+  If the game refuses it, check [what that character can wear](CHARACTERS.md#what-each-class-may-use).
+
+You can also use the eye to [inspect an enemy](PLAYING-WITH-THE-MOD.md#looking-at-a-monster).
 
 ### The game's keys
 
@@ -48,6 +69,9 @@ Press **Esc** on the map and choose **Keys** to see the controls in either game.
 
 ### How to end a turn
 
+On your turn, press **Tab** to choose an enemy and **Enter** to attack.
+You can also click an enemy with the Attack pointer. To use magic instead, [press U](MAGIC.md#magic).
+
 Press **Q** in a fight to open **END MOVE**. Choose **END TURN** to finish.
 Choose **WAIT** (**W**) to act later this round. You keep your remaining movement and attacks.
 Choose **GUARD** (**G**) to finish and [strike an enemy that steps beside you](#moving-in-a-fight).
@@ -62,7 +86,7 @@ Choose **GUARD** (**G**) to finish and [strike an enemy that steps beside you](#
 
 ## Worth knowing
 
-- Take two front-line fighters, a druid or Healer, a preserver for spells and a thief for locks. [Combine classes](CHARACTERS.md#making-a-party) to fit four places.
+- See [how to cover five jobs with four adventurers](CHARACTERS.md#making-a-party).
 - Ready both a missile weapon and a hand weapon. If you run out of arrows mid-turn you can still move or fight up close.
 - Use a [weapon you've trained with](WEAPON-SPECS.md#attacks-a-round) for extra attacks.
 - [Cast](MAGIC.md#magic) before anyone [hits you](#initiative). Aim fireballs and clouds clear of friends and yourself.
@@ -83,7 +107,7 @@ Choose **GUARD** (**G**) to finish and [strike an enemy that steps beside you](#
 | Must I walk back? | [Travel by map](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map). |
 | Where can I see the time or my spells? | [Combat log](PLAYING-WITH-THE-MOD.md#the-combat-log-on-the-map) and [Effects](PLAYING-WITH-THE-MOD.md#what-the-screens-show). |
 | Can I use a controller? | [Controller buttons](PLAYING-WITH-THE-MOD.md#the-controllers-buttons). |
-| Can I play with just the bug fixes? | No. For original rules start without the Loader. |
+| Can I play with just the bug fixes? | No. Some [changes always apply](FEATURES.md#always-on). Before playing Wake without the Loader, [restore or convert your saves](RAVAGER.md#your-sequel-saves-are-converted). |
 
 ## Glossary
 
@@ -141,7 +165,10 @@ Hover with Walk for a count. To hide it, clear the Options tab's *Attacks of opp
 - shoot or throw at someone else the round it first comes beside you, or
 - attack an armed target bare-handed. All adjacent foes can strike. Claws and natural attacks count as armed.
 
-Casting is safe. Each round a warrior or monster gets three free blows, others one. Add one per five levels in the highest class or five HD.
+Casting a spell doesn't give enemies a free attack. A [hit earlier in the round](#initiative) can still stop you casting.
+
+Each round a warrior or monster gets three free attacks. Everyone else gets one.
+Add one for every five levels in the highest class or every five [hit dice](#glossary).
 Each victim can draw one per attacker until that attacker's next turn. Monsters use their full attack sequence.
 Falling stops your move or shot. Helpless, paralysed, petrified or frightened creatures can't strike.
 
@@ -307,16 +334,22 @@ Add 4 against a spell aimed only at you if the caster can't see you.
 
 ### Falling, dying and raising the dead
 
-At 0 to −9 HP you're Out Cold. Healing wakes you. You don't bleed out. You wake after combat with at least 1 HP.
-At −10 you're dead. Rest won't help. Check [who earns XP](CHARACTERS.md#experience-and-levels).
+Check the character's hit points (HP) first.
 
-A druid or [Healer](KITS.md#healer) can cast fifth-level Raise Dead even long afterwards.
-You return with 1 HP and permanently lose 1 Constitution (CON). Elves can't return this way.
-A story healer who restores everyone can also revive companions.
+- **0 to −9 HP** means **Out Cold**. Your companion won't bleed to death.
+  Heal them to wake them now, or wait until combat ends. They'll wake with at least 1 HP.
+- **−10 HP or less** means **dead**. Rest won't bring them back.
+  See [who earns experience](CHARACTERS.md#experience-and-levels).
 
-In Wake, Raise Dead can fail permanently (69% success at CON 9, 94% at 14, certain from 16).
-Rest or use Heal or Free Action before acting. Reincarnation gives a random new race and works on elves.
-Rest, Stone to Flesh, Heal, Free Action or Remove Paralysis frees petrified friends.
+At level 9 a druid or [Healer](KITS.md#healer) can [cast](MAGIC.md#magic) **Raise Dead** at spell level 5.
+You can wait until you learn it. It brings someone back with 1 HP and costs them 1 point of Constitution permanently.
+It won't work on elves. A healer you meet in the story who restores the whole party can also revive companions.
+
+**In Wake**, Raise Dead can fail for good. The chance of success depends on Constitution.
+It's 69% at 9, 94% at 14 and certain from 16. After a successful revival, rest or cast Heal or Free Action before the character can act.
+Reincarnation, a [level 6 wizard spell](MAGIC.md#wake-of-the-ravager), works even on elves. It gives the character a random new race.
+
+If a companion has turned to stone in Wake, try resting or casting Stone to Flesh, Heal, Free Action or Remove Paralysis.
 
 ### Leaving a fight
 
@@ -473,9 +506,11 @@ On a druid's combat turn click the green paw on USE. Click the person to change 
 ## Psionics
 
 Psionics are [mental powers you pick at creation](CHARACTERS.md#on-the-creation-screen).
-[Choose a power](MAGIC.md#magic). Roll d20 at or below its score. Start with the [ability](CHARACTERS.md#ability-scores) shown and subtract the number beside it.
+[Choose a power on USE](MAGIC.md#magic). Each attempt costs psionic strength points (PSP).
+To find your score, start with the [ability](CHARACTERS.md#ability-scores) shown and subtract the number beside it.
+The game rolls a twenty-sided die. You need your score or less.
 Choosing a known power again adds 1 to its score. A 1 succeeds and 20 fails.
-Failure costs half the PSP. Pay upkeep at each round's start until you [stop](PLAYING-WITH-THE-MOD.md#what-the-screens-show) or run short.
+If you fail, you pay half the cost. Some powers also cost points each round. You pay this upkeep until you [stop](PLAYING-WITH-THE-MOD.md#what-the-screens-show) or run short.
 Recover 1 PSP every five game minutes, even travelling or waiting. [Rest](MAGIC.md#resting) for a full refill.
 
 *Psychokinesis.* Mind over matter: force thrown at a foe, things hurled or torn apart, a body
@@ -621,7 +656,8 @@ Other item sections reveal locations.
 
 ### Armour
 
-Combine chest, arms, legs and helm (1 AC) with shield and DEX. Inventory shows the total.
+[Put on your armour](#playing), then check your total armour class (AC) in the inventory. Lower is better.
+Your chest, arm and leg armour count, along with your shield and Dexterity. A helm improves AC by 1.
 The Loader's Characters tab explains AC on the last attack.
 
 ### Protection

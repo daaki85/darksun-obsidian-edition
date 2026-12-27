@@ -18,7 +18,8 @@
 
 ***Bold italics*** mark mod additions. *(Story)* means the item appears through a quest, reward or change in stock. A dash means no known fixed location. Some treasure is random. Search for the weapon name without its material or bonus.
 
-[Weapon spells](ITEMS.md#every-magic-item) work the same way in both games. Hits cost no charges. Check the [item box](FEATURES.md#charges-in-item-boxes) for uses left through **USE** or the box.
+[Weapon spells](ITEMS.md#every-magic-item) work the same way in both games.
+[Right-click the item in your inventory](PLAYING-WITH-THE-MOD.md#what-the-screens-show) to check how many charges you have left for **USE** or the item's own button.
 
 **UNKNOWN** can mean a score bonus, restored psionic strength or changed movement. Equip the item or hold the weapon for score and movement bonuses. For a score effect, add values below 16. Values from 16 to 31 set a minimum instead.
 

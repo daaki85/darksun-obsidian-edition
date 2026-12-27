@@ -21,7 +21,12 @@
 
 Turn on [New items](FEATURES.md#new-items) for the full list. ***Bold italics*** mark additions. A dash under **Where** means no known source.
 
-A weapon casts its attack spell on every hit without spending a charge. Helpful spells protect the wielder while the weapon is ready. Equip an item to get its score bonus. The Belt of Might raises Strength to at least 24. Trust the effect column over a story. The Golden Torque has no power.
+Read **Bonus / power** to see what the item does. A story can be misleading. For example, the Golden Torque has no power.
+
+- If a weapon has an attack spell, it casts that spell on every hit without spending a charge.
+  A protective spell helps you while you have the weapon ready.
+- [Put the item on](PLAYER-GUIDE.md#playing) to get a bonus to an ability score.
+  For example, the Belt of Might raises Strength to at least 24.
 
 ### Weapons
 

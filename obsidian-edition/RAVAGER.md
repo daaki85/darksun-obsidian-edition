@@ -23,9 +23,10 @@ Starting through the Loader again converts them again.
 
 ## Taking the party to Wake of the Ravager
 
-On **Options**, click **Take the party to Wake of the Ravager...**. In Dark Sun Recompiled use **Transfer a party → Obsidian Loader**. SSI transfer can turn mod items into money bags.
+In the Loader, open **Options → Wake of the Ravager**. Click **Take the party to Wake of the Ravager...**. In Dark Sun Recompiled use **Transfer a party → Obsidian Loader**. SSI transfer can turn mod items into money bags.
 
-1. Choose the save. The save itself is not changed.
+1. Choose the Shattered Lands save that holds your party. The Loader copies them to Wake's list of available characters (the roster).
+   Your original save stays as it was.
 2. The Loader asks whether to go on. If the roster already has characters of the same names, it lists
    them: **Yes** replaces them with this party, **No** keeps them and puts the party in free places,
    and **Cancel** stops.
@@ -61,18 +62,25 @@ On start or load Terrannus holds his sword on the right and shield on the left. 
 
 ## Saves in the sequel
 
-Use **RESTART** to return to the title even in combat. PgUp and PgDn skip empty pages on LOAD. The four pages hold ten saves each. Restore [named saves](FEATURES.md#saves-under-their-names) from **Named saves (Wake of the Ravager)**. The Loader converts them as needed. Restart to see them.
+Use **RESTART** to return to the title even in combat.
 
-With [quick saves](FEATURES.md#quick-save-quick-load-and-autosave) on, **F5** saves. Use the game menu for sound effects instead. **F9** opens QUICK with the newest save selected. Close it to return to your last regular page. Long area names can replace the time in autosave labels.
+- When you [load a game](PLAYING-WITH-THE-MOD.md#saving-and-loading), PgUp and PgDn skip empty pages.
+  Close QUICK to return to your last regular page. Long area names can take the place of the time on autosaves.
+- Restore [named saves](LOADER.md#named-saves) from **Named saves (Wake of the Ravager)**.
+  The Loader converts them as needed. Restart to see them.
+- With quick saves on, F5 saves your game. Use the game menu to change sound effects.
 
 ![Wake of the Ravager's load window opened with F9 on the QUICK page (its button greyed): two quick saves named by the date and time, Quick - 15 Octavus, 08:04 and 08:06, the newest chosen, and the PAGE 1 to PAGE 4 and QUICK buttons under LOAD and EXIT](docs/ravager-save-pages.png)
 
 ## The mod in the sequel
 
 - Click to skip a film or the narrated opening. Raise **MESSAGE DELAY** for up to eight extra seconds to read notices. Click or press a key to dismiss one.
-- **M** opens the overhead map. Open a body with the eye. To undo a move after your last step, close **END MOVE** with **Escape**, then press **F10**.
-- **Journal → Quests** tracks 43 deeds. Six can appear before you finish them. Use **Name speaker...** for a shared face. Names stay separate for each game.
-- At creation, **DONE** offers spells, then powers, then weapons. **EXIT** lets the game finish. **EDIT** keeps powers if classes and disciplines stay the same. A new warrior gets a +1 weapon of the first kind chosen. Twohand Sword and Crystal Sword share a choice. Bloodletter counts as a long sword.
+- See [the map controls](PLAYER-GUIDE.md#the-games-keys) and [how to open a body](PLAYER-GUIDE.md#playing).
+- To undo a move after your last step, close **END MOVE** with **Escape**, then press **F10**.
+- **Journal → Quests** tracks 43 deeds. Six can appear before you finish them.
+- If people share a portrait, use **Name speaker...** to label it. Each game keeps its own names.
+- At creation, **DONE** offers spells, then powers, then weapons. **EXIT** lets the game finish. **EDIT** keeps powers if classes and disciplines stay the same.
+- A new warrior gets a +1 weapon of the first kind chosen. Twohand Sword and Crystal Sword share a choice. Bloodletter counts as a long sword.
 
 See [starting levels and advancement](CHARACTERS.md#in-wake-of-the-ravager), [magic](MAGIC.md) and [the dice log](DICE-LOG.md#in-wake-of-the-ravager).
 
@@ -80,18 +88,39 @@ See [starting levels and advancement](CHARACTERS.md#in-wake-of-the-ravager), [ma
 
 Use [Features and changes](FEATURES.md) for the full list. These details matter in Wake.
 
-- For hiding, Tyr's streets, the forest, the Jann's desert, the Silt Sea Islands, the Clouds and Limbo count as outdoors. See [Ranger Boots](ITEMS-RAVAGER.md#other-worn-items-in-the-sequel) and [Drakeclaw Glove](ITEMS-RAVAGER.md#shields-and-gloves-in-the-sequel) for skill bonuses. A cleric/thief sees Turn Undead instead of the purse on USE. Right-clicking the purse gives no description. No weapon here earns XP for theft.
+- For hiding, Tyr's streets, the forest, the Jann's desert, the Silt Sea Islands, the Clouds and Limbo count as outdoors. See [Ranger Boots](ITEMS-RAVAGER.md#other-worn-items-in-the-sequel) and [Drakeclaw Glove](ITEMS-RAVAGER.md#shields-and-gloves-in-the-sequel) for skill bonuses.
+- A cleric/thief sees Turn Undead instead of the purse on USE. Right-clicking the purse gives no description. No weapon here earns experience points (XP) for theft.
 - Lower Resistance lasts 10 rounds plus one per level. Heat Exhaustion gives −2 to hit and to saves for ten rounds per level with no save. Focus Heat from an item deals 2d6+6 damage.
-- Read the Tome of Understanding or Manual of Quickness in Action **in combat**, on the reader's turn. Right-click it in the pack and click its icon. Learn spells from spellbooks the same way **outside combat**, after leaving the shop.
+- Read the Tome of Understanding or Manual of Quickness in Action **in combat**, on the reader's turn. Right-click it in the pack and click its icon. See [when and how to learn from spellbooks](MAGIC.md#learning-preserver-spells).
 - The sequel uses CD music. MT-32 and GUS settings have no effect.
 - When changing class to preserver, choose four starting spells, or five as a Scholar.
 - **New spells** takes effect next launch. With [Defilers' scrolls](FEATURES.md#defilers-scrolls), enemies can drop teaching spellbooks worth 3,000 per spell level.
 
 **Story spoilers ahead.** The rest of this page names people, places and timed events.
 
-- Tyr to the forest takes two hours, or two days by caravan. Pay for a room at an inn to rest overnight. At night watch for feyrs in Tyr and visit Shadow Square to trade or gamble. The year is Wind's Reverence. Shops give 10% off on festivals. Personal discounts such as Tasarla's for the Veiled Alliance add to the leader's Charisma discount. There are no arena prizes.
-- Use the Veiled Alliance's tapestries to reach the volcano and the giants' islands. From easiest to hardest, the volcano core gives you **4, 3, 2½ or 2 hours** on the game clock. Red flashes mark quarters. Resting at the fire ring triggers the eruption. Escape in **90, 75, 60 or 45 minutes**. You have half an hour on the way back through the temple. Each second left on the two countdowns is worth 4 XP. Leave by tapestry during the eruption and you lose the temple for good.
-- Allow four hours for Kell's sword or Elovan's gloves and 8–36 hours for Zydeko's scrolls or Xarax's potions. Romila waits 15 minutes after the Lord Warrior's men fall.
+#### Travelling and shopping
+
+- The caravan from Tyr goes to the Jann Oasis. For the forest, take the road to Humbleton.
+  Check [travel times](PLAYING-WITH-THE-MOD.md#travel-and-waiting) before setting out.
+- At night watch for feyrs in Tyr. Visit Shadow Square to trade or gamble, or [rest at an inn](MAGIC.md#resting).
+- The year is Wind's Reverence. Shops give 10% off on festivals. Personal discounts such as Tasarla's for the Veiled Alliance add to the leader's Charisma discount. There are no arena prizes.
+
+#### The volcano
+
+**Resting at the fire ring triggers the eruption.** If you leave by tapestry during the eruption, you lose the temple for good.
+See [how to get there](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map).
+
+There are two countdowns on the game clock. Read the times from easiest to hardest difficulty.
+
+1. In the core you have **4, 3, 2½ or 2 hours**. A red flash marks each quarter of the countdown.
+2. To escape you have **90, 75, 60 or 45 minutes**.
+
+Each second left on the two countdowns earns 4 XP. On the way back through the temple you have half an hour.
+
+#### Other deadlines and encounters
+
+- Allow four hours for Kell's sword or Elovan's gloves and 8–36 hours for Zydeko's scrolls or Xarax's potions.
+- Romila waits 15 minutes after the Lord Warrior's men fall.
 - A thief tries Read Languages on the Pay Schedule first. Otherwise, or on failure, roll a twenty-sided die at or below Intelligence minus 16. Look again to retry. Reading it changes no quest. A thief who reads Zydeko's shelf records earns 500 XP and a Stone Skin scroll once per game.
 - With [strongest spells](FEATURES.md#the-enemies-strongest-spells), watch for six spells from level 14 wizards, level 15 templars and the Lord Warrior. Defilers include the Lord Warrior, El, Fermin, the Pyramid's defilers, the Yuan-ti, Solurnis and Raenika.
 
