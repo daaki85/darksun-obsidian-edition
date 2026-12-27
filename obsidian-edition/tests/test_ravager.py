@@ -133,6 +133,21 @@ class TableTests(unittest.TestCase):
         self.assertEqual(after[0x17], (633, 3))   # (its +1 long sword)
         self.assertEqual(after[0x13], (633, 10))  # (the gladiator's second)
 
+    def test_mind_bar_bracelet(self):
+        """The crypt's bracelet (31412) holds Mental Barrier in the game; the copy makes it Mind Bar's, and changes
+        nothing else of it."""
+        data = open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read()
+        copy, done = ravager.objects_fixed(data)
+        self.assertIn(ravobjects.MIND_BAR_FIX, done)
+        old, new = (dataitems.records(gff.read_gff(d)[("RDFF", ravobjects.MIND_BAR_BRACELET)])[0][0].data for d in (data, copy))
+        expected = bytearray(old)
+        for at in (2, 0x10):
+            self.assertEqual(struct.unpack_from("<H", old, at)[0], ravobjects.MENTAL_BARRIER_POWER)
+            struct.pack_into("<H", expected, at, ravobjects.MIND_BAR_POWER)
+        self.assertEqual(new, bytes(expected))
+        self.assertEqual(ravobjects.mind_bar_bracelet(gff.read_gff(copy)), {})  # (once only)
+        self.assertNotIn(ravobjects.MIND_BAR_FIX, ravager.objects_fixed(data, {ravobjects.MIND_BAR_FIX})[1])
+
     def test_item_names(self):
         """The helper's header names ITEM_NAMES (+196) and its room (+198), as ravager has them; the mod's
         names land at their places (the Short Sword, SL's 144h, at 258)."""
@@ -1144,6 +1159,7 @@ class GameFileTests(unittest.TestCase):
                              | set(ravager.retyped_objects(own))  # (Dragonsbane metal, the Chameleon Gloves SL's)
                              | set(ravobjects.ioun_stone(own))  # (the Ioun Stone of movement +0 WIS +1)
                              | set(ravobjects.item_names(own))  # (the named items' names)
+                             | set(ravobjects.mind_bar_bracelet(own))  # (the crypt's bracelet of Mind Bar)
 
                              | {k for k in figures if k in own})  # (GFFI: the index)
             for name, copy in ravfigures.REGIONS.items():

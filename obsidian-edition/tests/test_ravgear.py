@@ -175,7 +175,11 @@ class TableTests(unittest.TestCase):
         self.assertEqual(len(set(ravgear.OWN.values())), len(ravgear.OWN))
         # (none where a usual playthrough can miss it, by the walkthrough, 2026-11-30: Zorani is scared off, a Mind
         # Flayer may be skipped, the Mosaic is a side trip, a pyramid Gladiator's or Draxan's fight isn't sure)
-        self.assertFalse({obj for obj, _ in where} & {470, 533, 2217, 3089, 518, 503, 210})
+        found = {obj for obj, k in where if not k.startswith("bracelet of ")}
+        self.assertFalse(found & {470, 533, 2217, 3089, 518, 503, 210})
+        # (but the seven bracelets are where Daaki chose, 2026-12-27, each on its own)
+        self.assertEqual({obj: ravgear.OWN[k] for obj, k in where if k.startswith("bracelet of ")},
+                         {464: 31403, 139: 31407, 3089: 31408, 533: 31410, 290: 31411, 537: 31414, 527: 31416})
 
     def test_own_item_record(self):
         """An OWN item's record is its object's own first item record, as the sequel has it, but a named one's

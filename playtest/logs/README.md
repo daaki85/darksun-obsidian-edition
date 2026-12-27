@@ -818,6 +818,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-25](2026-12-25-stronger-animals.md) | The Far Sands' soldier kanks and the jaguars under Draj's pyramid made stronger: twenty-one fights at levels 7 to 12, the paralyzing bite, the rake, an old save |
 | [2026-12-25](2026-12-25-world-map-travel.md) | Travel by the world map, both games: every refusal with its reason, foes near the way in, the hours in the log, the waylaid banner |
 | [2026-12-26](2026-12-26-quelles.md) | Hiuwar and Quelles: her weapon handed over, the peace no longer lost |
+| [2026-12-26](2026-12-26-bracelets.md) | The psionic bracelets: Mind Bar's power, and which seven nobody has |
 | [2026-12-26](2026-12-26-shapeshift-helper-room.md) | Room for the druid's Shapeshift in both helpers: four routines to the tails, old against new |
 | [2026-12-26](2026-12-26-shapeshifter-kit.md) | The Shapeshifter on both games' kit page, and an older roster's Wanderer opened in the new build |
 | [2026-12-26](2026-12-26-beast-figures.md) | The druid's beasts as figures: every pose on a druid in both games, the animation script that goes with a picture, falling in time |

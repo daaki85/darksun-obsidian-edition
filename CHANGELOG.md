@@ -82,6 +82,14 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: the game**: the weapon Quelles promises for making peace (a Stone Lotulis +2) is handed over; it never came.
 - **Fixed: the game**: asking her too often no longer makes the peace, and its 75,000 experience, impossible.
 
+**The bracelet of Mind Bar** (Wake of the Ravager, branch `claude/psionic-bracelets`)
+
+- **Fixed: the game**: the bracelet in the crypt's niche teaches Mind Bar, as the clue book has it. It held Mental Barrier, a
+  defence every psionicist has.
+- **Added**: the seven psionic bracelets that were in the game's data but nowhere to be found, one each: Life Drain with
+  Kalaobuta, Animal Affinity with Ptar, Flesh Armor with Senturnis, Energy Containment on a body in the crypt, and Intellect
+  Fortress, Psionic Blast and Synaptic Static with three mind flayers of the Underdark.
+
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
 Obsidian Edition 3.0.0 ([release notes](release-notes/v3.0.0.md)). It was to be 2.22.0 until 26 December 2026: branches, issues, logs

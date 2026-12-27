@@ -658,8 +658,8 @@ from the air drakes' nest ([the net's row](ITEMS-RAVAGER.md#wake-of-the-ravagers
 **Kalaobuta's book and club when she is charmed.** A charm (Charm Person, Charm Mammal) that ends the fight in
 the templars' meeting room takes Kalaobuta off the map, as the game does with every charmed foe when its fight
 ends, and in the game her things went with her: the sequel's only Spellbook of Pebble to Boulder and her Toothed
-Club +2. With the Loader she leaves both on the floor where she stood, beside her note. Killed, she drops them
-as before.
+Club +2. With the Loader she leaves both on the floor where she stood, and the Bracelet of Life Drain the mod gives
+her, beside her note. Killed, she drops them as before.
 
 **The sequel's lost items.** Some of the sequel's own items were in its data but in no one's hands: no
 person, body, chest or script gave them, and two only SSI's own party transfer (CHARTRAN) made, for
@@ -668,7 +668,8 @@ nineteen (Agafari Sage, Sandstrider, the Metal Dagger +1, the Trikal +2, the Dou
 +3, the Darts +1 and Arrow of Binding, the Javelin +2 and Javelin Lightning, the Arrow of Harm, the Helm +3,
 the Shield +3, the Leather Armor +3 of Free Action, the Scale Armor +1, the two Ioun Stones, the Circlet of
 Clarity and the Gem of Sunray) is in a new game, with the sequel's own stats; the Ioun Stone that gave
-movement +0 gives WIS +1. Where each is: [the sequel's items](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) (marked
+movement +0 gives WIS +1. So are the seven psionic bracelets nobody gave (Life Drain, Animal Affinity, Flesh Armor,
+Energy Containment, Intellect Fortress, Psionic Blast and Synaptic Static). Where each is: [the sequel's items](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) (marked
 "the mod: no one had it").
 
 A game saved before keeps what its people and chests had, but Notaku's stall gets the dagger as the mod's
