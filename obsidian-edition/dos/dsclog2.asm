@@ -28714,20 +28714,7 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
 ; STAND_STILL: DSCLOG's: (SAVE_REQ 8001h) the map's main loop held here, interrupts on, while a page of the Loader's
 ; lies over the game, until the Loader writes in SAVE_REQ or is gone (LOADER_BEAT). DS the game's; AX, BX, ES changed.
 HOLD_REQ equ 0x8001
-stand_still:
-        les bx, [CLOCK_AT]
-        push dword [es:bx]
-        xor ax, ax
-        mov es, ax
-.wait:  cmp word [gs:save_req], 0
-        jne .on
-        mov ax, [es:0x46C]              ; (the BIOS timer)
-        sub ax, [gs:loader_beat]
-        cmp ax, LOADER_FRESH
-        jb .wait
-.on:    les bx, [CLOCK_AT]              ; (the game's clock, which its timer moves, is put back)
-        pop dword [es:bx]
-        ret
+        SHARED_stand_still
 
 ; WAY_SAY, WAY_ROUND: DSCLOG's: WAY_TEXT, if the Loader has written one, in the game's banner for two seconds, once; and
 ; that as a fight starts in the area the words are for (from ACID_ROUND, SS:BX+34 the INT's way back, in a frame the overlay manager can fix up). DS

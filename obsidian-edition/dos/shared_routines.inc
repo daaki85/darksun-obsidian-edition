@@ -3959,3 +3959,21 @@ shape_fall:
         shape_tail shape_undo_far
 .ret:   ret
 %endmacro
+
+; STAND_STILL: the map's main loop held while a page of the Loader's lies over the game (each helper's own comment says when)
+%macro SHARED_stand_still 0
+stand_still:
+        les bx, [CLOCK_AT]
+        push dword [es:bx]
+        xor ax, ax
+        mov es, ax
+.wait:  cmp word [gs:save_req], 0
+        jne .on
+        mov ax, [es:0x46C]              ; (the BIOS timer)
+        sub ax, [gs:loader_beat]
+        cmp ax, LOADER_FRESH
+        jb .wait
+.on:    les bx, [CLOCK_AT]              ; (the game's clock, which its timer moves, is put back)
+        pop dword [es:bx]
+        ret
+%endmacro
