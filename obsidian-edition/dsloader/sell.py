@@ -31,8 +31,8 @@ SB_TEXT_LEN = 24  # (with its NUL)
 OFFER, NOTHING = 1, 0  # (SB_KIND)
 OFFER_TEXT = "I'll give you {}$"  # (the game's own offer for an item sold, DS:2F1Ah)
 NOTHING_TEXT = "NOTHING TO SELL"  # (where the game says SOLD!)
-BIOS_TICK = 0x46C
-SHOP_FRESH = 2  # (DSCLOG's: the shop's screen up while its loop ran this recently)
+# DS offsets, rebound by ravlog.rav_items. The shop board is WIND 13500 in both games.
+SHOP_FLAG, FLAG_SIZE, WINDOWS, MERCHANT = 0x11B2, 2, 0xA12F, 0x179C
 NOT_FOR_SALE = 9999
 STACKS = 0x02  # (a type's +0Fh: a stack, its count at the item's +02h)
 COUNT = 0x02
@@ -42,14 +42,20 @@ WORN_AT = 0x09
 AMMUNITION = 11  # (a type's worn place, +09h: the quiver's; arrows, bolts, sling stones: never sold, the user's choice)
 
 
-def bios_tick(gd: GameData) -> int:
-    return struct.unpack("<H", gd.guest.read(BIOS_TICK, 2))[0]
+def pending(gd: GameData, hdr: int, seq: int, member: int) -> bool:
+    """Only while this shop still has the floor and its helper is waiting for this S.
 
-
-def shop_up(gd: GameData, tsr_hdr: int) -> bool:
-    at, = struct.unpack("<H", gd.guest.read(tsr_hdr + TSR_SHOP_AT, 2))
-    now = bios_tick(gd)
-    return at != 0 and (now - at) & 0xFFFF <= SHOP_FRESH
+    SHOP_AT is cleared by the key and rearmed when the loop resumes. A stale
+    TAKE IT must never move gear, even if the Loader was busy until another visit.
+    """
+    read, base = gd.guest.read, gd.ds * 16
+    if int.from_bytes(read(base + SHOP_FLAG, FLAG_SIZE), "little") != 1:
+        return False
+    count, off, seg = struct.unpack("<HHH", read(base + WINDOWS - 2, 6))
+    if not count or not seg or read(seg * 16 + off + 8, 2) != struct.pack("<H", 13500):
+        return False
+    merchant, = struct.unpack("<H", read(base + MERCHANT, 2))
+    return struct.unpack("<4H", read(hdr + TSR_SELL_SEQ, 8)) == (seq, member, merchant, 0)
 
 
 def box_at(gd: GameData, tsr_hdr: int, save_off: int = TSR_SAVE_OFF) -> int:

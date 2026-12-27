@@ -84,7 +84,7 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: Tab** goes only to the foes in the fight. It went on to guards at the other end of the pens and showed the zombie behind the
   locked door.
 - **Fixed: the night's colors**: orange ground and bright green leaves turn with the night like all round them (Shattered Lands' tribe's village
-  and Druid's Isle, Wake of the Ravager's forest).
+  and Druid's Isle, Wake of the Ravager's forest, and yellow-green grass and crops turn dark blue-green like the trees, in both games).
 - **Dev**: `playtest/storefill.py`. Play log: `playtest/logs/2026-12-27-drawing-finds.md`.
 
 - **The manual on scrolls above the caster's level.** MAGIC.md said a preserver learns from scrolls "of a level it can cast". The game
@@ -105,11 +105,61 @@ Releases, newest first (2.20.0 and older in the archive):
   In both games it distinguishes an off-hand limit from a ban on the weapon.
 - **Docs** (#1862). The manual explains which starting weapons in Wake need **New items** and what happens with it off.
 
+**Fixed** (both games, #1868). A fight that starts as a saved game loads gets its autosave even when the
+first round comes before the Loader sees the load or the fight ends before the map runs again.
+
+**Fixed** (both games, #1867). The fight summary gives the killing blow to the member who struck it
+even after earlier blows did half damage or were stopped by Stoneskin or a dodge.
+
+**Saved games** (both games)
+
+- **Fixed** an unwanted autosave after defeat when a banner was still up at the title screen and the party reloaded.
+- **Fixed** a retry that could overwrite a player save if the quick save or autosave file had been linked to it
+  since the last attempt.
+- **Fixed** an extra autosave when a loaded map resumed in a different area after the load signal ended.
+  Autosave names now leave out any word that won't fit, even the first word of a place name.
+- **Docs** explain which work the GPL covers and why players need their own copies of the games.
+
+- **Fixed: spell descriptions** in both games for Ego Whip, Mirror Image, Invisibility, Invisibility to Undead, Intellect Fortress and Magic Missile. The spells and powers work as before.
+
+**The freed workers, the Warren Chief and the Sultan** (both games, branch `codex/quest-repairs`)
+
+- **Fixed in Shattered Lands**. With the alliance task, the party can send the Hot Springs workers to Teaquetzl
+  after the fight or the wand bargain. Each member receives 500 XP once. The Warren Chief waits for an answer
+  even after the last question about Mikquetzl. He offers the rescue again in older saves that missed the choice.
+- **Fixed in Wake of the Ravager**. The Sultan waits for proof against Asim Drac before offering the whole treasury.
+  The earlier choice of treasure and the 75,000 XP for showing the note are unchanged.
+- **Notaku** pays for the drake hides he takes. Sold hides leave the menu, and declining keeps the offer open.
+- **Gem Fields** in Shattered Lands. Each false dome gives the disarmer 500 XP once. A sprung or disarmed dome
+  behaves like an ordinary dome, and the other trap remains independent.
+- **Asquir** in Wake of the Ravager awards 250 XP once for calming him about the gray things. A failed check
+  leaves the reward available.
+- **Notaku's later hides** (Wake of the Ravager, branch `claude/wake-quest-repeats`). Once an air drake's hide was paid
+  for, he made his first deal again after every Yes or No for more, psionic gem and 30,000 XP included. The game's
+  scripts run an ELSE when the low byte of the test is 0, and 512 has a low byte of 0. No other script of either game
+  is affected. The talk also comes back to his replies after an offer; the hide repair above had closed it.
+- **Generoe's treasure** (Wake of the Ravager). The patch of ground pays its 5,000 XP once. It paid at every dig. A later
+  dig finds nothing, in Shattered Lands' own words. The line about the find no longer says "the Generoe's".
+- **Notaku's first deal** (Wake of the Ravager) for a fire or air drake's hide pays his 1,000$ a hide, and he
+  remembers it. Coming back from another script, as an award does, clears a talk's local flags and numbers in both
+  games: the price and the note of the deal were lost, so he paid nothing and made it again.
+- **Asquir** answers whoever calms him on the first try as calmed. The same loss gave the words for a failed check.
+- The Hot Springs workers' talk ends once they are told where to go. With the repair above, the same loss brought the
+  question back with no replies, and the game stopped.
+
+**Fixed** (both games). S only offers a sale with the shop in front. Closing or covering it cancels the request, and a late offer cannot carry over to the next shop. S pressed while a merchant was still talking took the sale before the shop was open, wrote over the bottom of memory and left the keyboard dead or the game stopped. In Shattered Lands, F5 and F9 now check that the map is still on screen when pressed.
+
+**Fixed** (both games). Clicking a class on and off on the creation screen gave free score points: what the class's least scores added now goes back with the class.
+A person who blinks under the pointer is drawn as themselves again when a message window opens, no longer in one flat color.
+
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
 - The combat log shows what a Lifebinder rolled on the extra die for Cure Wounds and Blood Flow.
 - The combat log names both classes when a character changes class, who receives an item in a talk or search,
   and who tries to force a safe and how it goes. Gedron's safe shows the roll.
+- A character who changes class no longer has a line for the XP "lost" (the new class starts from none).
+- What the party drops and picks up again, and what a companion who joins brings along, is not told as received.
+- *Wake of the Ravager*: the most spells a level a wizard's INT allows counts the mod's own spells when a scroll is read, as it does at a level up.
 - **Fixed: the fight's summary** counts the hit points that really went. It counted the dice, so blows that did nothing and the part of a blow past
   a foe's last hit point were damage dealt too. A fight the game starts again at round 1 (no foe in sight for a moment) keeps its earlier rounds
   and kills. A fight left by loading a game has no summary, and no autosave named after it.
