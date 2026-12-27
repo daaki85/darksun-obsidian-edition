@@ -568,7 +568,7 @@ RAV_PACK_NAMES = {"Air drake hide": "air drake hide", "Fire drake hide": "fire d
                   "Bust": "bust", "Scroll": "rolled scroll",
                   "Coins": "coins", "Stick": "stick", "Hoe": "hoe", "Jar": "jar",
                   **{name: "ingredient" for name in ("Baya leaf", "Erdlu blood", "Randar", "Hervelian", "Bartini",
-                                                     "Garvinalia", "Sethuli oil")}}
+                                                     "Garvinalia", "Gavinalia", "Sethuli oil")}}
 # (the sequel's, from its walkthroughs; its names, which Shattered Lands' never are: "Crystal rod", not "Crystal Rod")
 VULTURE_MEAL = True  # (the cooked vulture switch, from the dice log: the vulture's blurb hints at a meal)
 CLOTHES = ("Pants", "Shirt", "Tunic", "Coat", "Robes", "Vest", "Hat")  # (worn clothing, the sequel's Pants,

@@ -1107,4 +1107,5 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-save-after-a-failed-one.md) | A save made after one that failed can't be loaded: both games in DOSBox and on Recompiled, before and after, and a disk really full |
 | [2026-12-27](2026-12-27-journal-playtest-faults.md) | The Journal's missed answers, Wake of the Ravager's letters, and what Arslan and Notaku want, both games |
 | [2026-12-27](2026-12-27-names-and-words.md) | People with two names in Wake's Journal, spelling slips in both games' talk, and the dice log's line for a rest at full health |
+| [2026-12-27](2026-12-27-more-slips-and-wrong-words.md) | More slips in Wake's talk, healing at rest named rightly, the font's "Cannot raise", and "Feebleminded" under two portraits |
 | [2026-12-27](2026-12-27-playtest-finds.md) | The playtests' first finds: rolls lost at DONE, picks lost, another foe's chance to hit, a small reply list, the bright map round a window |

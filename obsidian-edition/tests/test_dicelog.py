@@ -2057,6 +2057,36 @@ class OtherTests(unittest.TestCase):
         set_effects(log, [(0, 0, 46)])
         self.assertEqual(log.effect_changes(21.0), ["Blessed ends on Dag, Daaki"])
 
+    def test_a_scripts_effect_has_no_giver(self):
+        """A script's own effect (Matthias's tome: no spell, -1, and the number 0 as its caster) isn't put down to
+        the first member, as a spell's of that member's is (2026-12-27)."""
+        log = make_game()
+        set_effects(log, [])
+        log.effect_changes(10.0)
+        set_effects(log, [(1, 0, 34, -1, 0), (2, 0, 34, HOLD_PERSON, 0)])
+        rule = ": loses its turns, can't move, fails every saving throw"
+        self.assertEqual(log.effect_changes(20.0), [f"Paralyzed on Daaki{rule}", f"Dag gives Paralyzed to Jellybelly{rule}"])
+
+    def test_healing_at_rest_named_by_whom_it_was_cast_on(self):
+        """Several cures cast at a rest before the hit points are read: each one's healing by the spells cast on
+        them, not by the last one cast (2026-12-27)."""
+        log = make_game()
+        log.hp_changes(0.0)
+        cast = lambda target, spell: log.describe(entry(dicelog.REST_CAST, frame=words(0, 0, 0, target, spell, 1, 2, 0),
+                                                        kind=dicelog.KIND_REST), 1.0)
+        spells = [log.game.spell_name(s) for s in (71, 72, 73)]
+        cast(1, 73), cast(2, 72), cast(2, 71)
+        for member in (1, 2):
+            at = CREATURES + member * game.CREATURE_SIZE
+            struct.pack_into("<h", log.guest.mem, at, struct.unpack_from("<h", log.guest.mem, at)[0] + 5)
+        lines = log.hp_changes(2.0)
+        self.assertEqual(len(lines), 2)
+        self.assertIn(f"regains 5 HP from {spells[2]}, ", lines[0])
+        self.assertIn(f"regains 5 HP from {spells[1]} and {spells[0]}, ", lines[1])
+        cast(1, 73)
+        log.hp_changes(60.0)
+        self.assertEqual(log._rest_cures, {})  # (none left for a later healing)
+
     def test_an_effect_put_on_again_takes_the_old_ones_place(self):
         """The game puts an effect on a creature that has it by taking the old record out and adding
         a new one (a new handle, the new spell's time): said as the new one in the old one's place,

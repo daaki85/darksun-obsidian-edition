@@ -64,7 +64,7 @@ class TableTests(unittest.TestCase):
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
         self.assertEqual(own - {p.name for p in idle.patches(True)}, {"list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
-                               "save_always_closed", "reply_kept", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
+                               "save_always_closed", "reply_kept", "swap_drop_x", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
                                "light_swap_effect", "light_clear", "light_load", "light_draw", "light_draw_next",
@@ -1646,6 +1646,37 @@ class GameFileTests(unittest.TestCase):
             self.assertEqual(table[at:at + ravager.NAME_KEPT].rstrip(b"\0"), text)
         self.assertEqual(ravager.RAV_NAMES_FIRST + len(ravager.RAV_NAMES), 415)
         self.assertEqual(table[160 * 16:161 * 16], bytes(16))  # saved overflow name 416
+
+    def test_item_name_slips(self):
+        """The item list's own slips mended, in place: the same length, every other name as it was."""
+        data = open(os.path.join(WOTR, "RESOURCE.GFF"), "rb").read()
+        old = gff.read_gff(data)["TEXT", 1000]
+        copy, done = ravager.resources_fixed(data)
+        self.assertIn(ravager.ITEM_SLIPS, done)
+        new = gff.read_gff(copy)["TEXT", 1000]
+        self.assertEqual(len(new), len(old))
+        self.assertEqual({(a, b) for a, b in zip(old.splitlines(), new.splitlines(), strict=True) if a != b},
+                         {(b"StalkerCloak", b"Stalker Cloak"), (b"Garvinalia", b"Gavinalia")})
+        copy, done = ravager.resources_fixed(data, {ravager.ITEM_SLIPS})
+        self.assertNotIn(ravager.ITEM_SLIPS, done)
+        self.assertEqual(gff.read_gff(copy)["TEXT", 1000], old)
+
+    def test_font_raises_only_the_dead(self):
+        """The Veiled Alliance's healing font (GPL 165) casts Raise Dead only on a dead drinker (field 22, 7); what
+        follows, the cures and Heal, is for everyone."""
+        from dsloader import gpl as gplmod, scriptfixes
+        scripts, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        old = scripts["GPL ", 165]
+        fixed = scriptfixes.repaired(165, old, [r for r in ravscripts.SCRIPT_DETOURS if r.script == 165],
+                                     ravscripts.SEQUEL_LONGEST)
+        ops = {o.at: o for o in gplmod.decode(fixed, types)}
+        added = [o for at, o in sorted(ops.items()) if at > len(old)]
+        self.assertEqual([o.code for o in added], [0x18, 0x3E, 0x22, 0x67, 0x64])
+        self.assertEqual(added[0].args, [("expr", [("field", 0x802C, [22]), "==", ("n", 7)])])
+        self.assertEqual(added[1].args, [("n", added[3].at)])
+        self.assertEqual(added[2].args[-1], ("n", 11120203))
+        self.assertEqual(added[4].args, [("n", 0x468)])
+        self.assertEqual((ops[0x45C].code, ops[0x468].code), (0x64, 0x22))
 
     def test_helmine_net(self):
         """Helmine's talk (GPL 3) gives one of her Nets +1 after the Stalker Cloak: taken from her, made and handed
