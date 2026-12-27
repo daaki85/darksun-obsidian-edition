@@ -635,7 +635,6 @@ COPY_OPENS_SOURCE_FIRST = bytes.fromhex("8bf0" "40" "7414" "90" "680230" "16" "8
 COPY_OUT = bytes.fromhex("5f5e8be55dcb" "5f5e8be5")  # (the second never reached; its last byte is the next segment's)
 COPY_OUT_FROM_BP = bytes.fromhex("8da6d2fe" "5f5e8be55dcb")
 
-EXTRA_HP_READS = (0x7878E, 0x787A4, 0x787BF, 0x787CF)  # (extra_hp_record's: Extra Hit Points' renewal)
 
 PATCHES = (
     # rand(): mov cx,[seed+2] / mov bx,... (the second instruction's first byte)
@@ -922,13 +921,13 @@ PATCHES = (
     Patch("main_hand_first", MAIN_HAND_FIRST_SL, PICKER_SL,
           main_hand_first(MAIN_HAND_FIRST_SL, ITEM_RECORD, 0x165D, 0x11, 0x14, 0x1669, 0x0A, 0x58FBF, 0x4E,
                           len(PICKER_SL))),
-    # ... Extra Hit Points (effect 45h) ending (7872Fh, the routine an effect's removal calls first) renews
-    # itself from its record's count (+9) for another 600 ticks: but it read the record at index 45h, the
-    # effect's own number, not the one going (the routine isn't given it; another creature's record, or the
-    # bytes past the list's end). Both its callers (7662Dh, 766EAh) hold that record's index in SI, which
-    # the routine saves at [bp-0Eh]: "mov bx,[bp+8]" made "mov bx,[bp-0Eh]" in its four reads (the sequel
-    # is passed the index, 82924h)
-    *(Patch(f"extra_hp_record_{at:x}", at, bytes((0x08,)), bytes((0xF2,))) for at in EXTRA_HP_READS),
+    # ... Extra Hit Points (effect 45h: Aid's, Vampiric Touch's) ending (7872Fh, the routine an effect's removal calls first)
+    # put itself on again for another 600 ticks when its record's byte +9 was above 0. That byte is the hit points given,
+    # not a count, and the new record goes in front of all the creature's others: the removal then takes the record at the
+    # old one's place, its neighbour (Blur, Bless, a worn item's own), once for each hit point. The game was saved from it by
+    # reading record 45h, far down the list and nearly always empty; the mod made it read the right one up to 3.0.0, and
+    # Aid's end took other spells along (the playtests of 2026-12-27). It ends when its time is up: "jg" to the renewal gone
+    Patch("extra_hp_ends", 0x7879D, bytes.fromhex("7f03"), bytes.fromhex("9090")),
     # ... a thri-kreen's paralysing bite from 5th level (the power BDh) on a hit with its bite (the hit's
     # retaliations, 7A6BAh): the attacker's race was read ([bp-4]) only when it isn't a monster (its
     # creature's word +16h 0), and the test of it (7A7A5h) then read a stale word for every monster, so a

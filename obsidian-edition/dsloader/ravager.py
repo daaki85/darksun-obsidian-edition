@@ -2060,6 +2060,9 @@ PATCHES: Tuple[Patch, ...] = (
               "800f740383ca71f7c3580c740481ca8401f7c36409740481ca080608c9750481ca800f80f90b740481ca0008526bde258b87c7"
               "67c1e804508b87c567c1e804500ee8d4cb83c40c89c1e3288d9efafe8b3f83ff047d196bff31033ec9198e06cb1926807d1500"
               "740783c304e2e2eb04c646fb01eb38") + b"\x90" * 56),
+    # Extra Hit Points ending (effect 34: Aid, Vampiric Touch, Soothe) puts itself on again and takes the creature's other
+    # effects off (SL's extra_hp_ends). The sequel reads the right record, so it does so without the mod too
+    Patch("extra_hp_ends", 0x82934, bytes.fromhex("7f03"), bytes.fromhex("9090")),
     # A Web or a cloud between the party and the last foes ended the fight, which began again at round 1 (SL's fight_past_webs):
     # the question whether a fight goes on looks through them, by the same three changes
     Patch("fight_past_webs", 0x5AA29, bytes.fromhex("6a008bde6bdb258b87c767c1e804508bde6bdb258b87c567c1e804506a00ff7608ff7606"),
