@@ -161,6 +161,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `kalzith.py` | the pens' defiler (Celgor; Kalzith in the code, the defiler before him) | [CONTENT: The pens' defiler](DEVELOPMENT-CONTENT.md#the-pens-defiler) |
 | `kalzithface.py` | the pens' defiler's old face (portrait 101, unused since Celgor's own) | [CONTENT: The pens' defiler](DEVELOPMENT-CONTENT.md#the-pens-defiler) |
 | `celgor.py` | Celgor in the arena's opening show (stronger, his win told, his walk to the pens) and in the slave pens | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
+| `ownsheet.py` | a creature on a character sheet of its own, where the game would share one: the pens' defiler, the Tari | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
 | `celgorart.py` | Celgor's own map figure (pictures 3150, 3151) and talk portrait (121), Codex's pictures | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
 | `semyon.py` | Semyon in the slave pens after his fight | [CONTENT: Semyon](DEVELOPMENT-CONTENT.md#semyon) |
 | `storyitems.py` | missing Shattered Lands objects found by ElWardoLoco (Preserver Engine), built in the Loader's copy only (Katura's record and figure, a quirri feather, the ceramic sacks) | [CONTENT: restored people and answers](DEVELOPMENT-CONTENT.md#restored-people-and-answers) |

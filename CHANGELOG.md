@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Celgor's strength is his own** (Shattered Lands, branch `claude/celgor-own-sheet`)
+- **Fix**: once Celgor had won the opening show, the Trustee, Gilal, Mirlon, Dinos and Scar's three henchmen in the slave pens
+  were as strong as he was (10th level, 3/2 attacks, 2,000 XP each), and in any game with a defiler in the pens they were
+  5th-level defilers. They are the game's 3rd-level gladiators again, in saved games too. The game gives all creatures
+  whose records have one word one character sheet, and the pens' defiler had Dinos's; he has a word of his own now.
+- **Fix**: the Low Warrens' thugs had the Tari's numbers from the Monstrous Manual (HD 3, AC 6) by the same fault.
+- **Dev**: `ownsheet.py`, held by `test_ownsheet.py`. [Played](playtest/logs/2026-12-27-celgor-own-sheet.md).
+
 **One way of following the game** (both games, branch `claude/one-game-session`)
 - **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
   saves copied to **Named saves** too, a save made just before the game closed included, and a save that can't be

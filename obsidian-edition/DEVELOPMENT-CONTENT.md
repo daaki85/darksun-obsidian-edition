@@ -1716,6 +1716,13 @@ off the map there (5Eh to region 255), as the game's own Semyon is (the party fi
 on ends where it starts). 138 is then 5. One held up on his way is taken off after 30,000 runs.
 Then the party's turn, as in the game.
 
+**His sheet.** The game gives a new creature the sheet already in memory whose own word (+10h) is its record's, and
+fills a free one of its twelve only when there is none (21A0Fh); it frees a sheet once nobody has it (211DFh). The pens'
+defiler was made from Dinos's record with its word, -78, which the Trustee, Gilal, Mirlon and Scar's henchmen have
+too, so all eight had his classes and, after a win, his strength. His record has a word of his own now (-1000);
+`ownsheet.give` moves him in a save from before, and `celgor.mend_slaves` puts the others' sheet and hit points right.
+The pens use eight of the twelve. The Tari's word (-7) is the Low Warrens' thugs' too: -1060 now (`monsters.Manual.own`).
+
 **The pens.** The pens' entity table puts the defiler (object 1000, named Kalzith in the record) in his pen
 in every game the Loader made. With 138 at 5 the dice log
 names that creature Celgor in the pens (`rename`, its object 1000) and gives him the arena's
