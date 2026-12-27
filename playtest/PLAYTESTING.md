@@ -905,6 +905,9 @@ who stands there, the ground and the doors.
 - **Walk after someone who leads the way** (the slavers' guard, 2026-12-27, [log](logs/2026-12-27-sl-playtest-faults.md)): start the
   follower before closing his box, and let it read his place and click his feet every 0.6 s. A tool started after the box closes is
   3 seconds late, and he is gone.
+- **The slavers' second walk** ([log](logs/2026-12-27-sl-leftovers.md)): give the leader CHA 20 in memory, give in, and in the pen walk to 280,296, then
+  216,280 and 216,296: the gate's guard speaks, and "I must speak to your leader!" starts it.
+- **A stopped game**: `session.py stop` says nothing when it finds nothing to stop. Look that the pid is gone before you start the other game.
 - **Who is on the screen when a talk opens** (2026-12-26, [log](logs/2026-12-26-chimali.md)): a talk opened by `sight` or a walked-on
   trigger leaves the view where the walk left it, often with the leader near the edge walked toward, and the box hides the top 57
   lines. A talk the player clicks on brings the view to the speaker. For a scene with people to be seen, let somebody call with `say`,
