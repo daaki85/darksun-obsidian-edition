@@ -206,8 +206,11 @@ spell's summary. Escape goes back to the title menu, and S there starts a new ga
 The sequel's scrolls: types 4Dh (wizard: One-use Scroll, 313xx, +0Eh 1; Spellbook, 310xx) and 4Eh
 (priest), the spell at +2 and +10h; SL's wizard spell n is the sequel's spell_place(n) + 1, SL's
 priest scroll word w is w + 97.
-The roster the ADD list offers is CHAR 32-39, a place listed while its CACT word isn't 0 (the
-install's 32-35 are 0; CHAR 44-46 and 60 with CACT set weren't listed); the game's DELETE writes CACT
+The roster the ADD list offers is CHAR 1-39 (the list's builder at 58475h, "full" at 6FB12h), a place listed while its
+CACT word isn't 0 (the install's 32-35 are 0; CHAR 44-46 and 60 with CACT set weren't listed). The CACT is the
+character's number, its creature's +6: EDIT NAME writes the character into the place with its number (6E4D6h), and NEW
+takes the lowest free one from 8015h (6ED7Dh; the sheet's +0Eh has it too). Shattered Lands' parties all have 8001h-8004h or
+82FDh-8300h, so the Loader's transfer gives each member a free one from 82FCh down (`ravtransfer.NUMBERS`); the game's DELETE writes CACT
 0 at once and keeps the CHAR.
 **The party's money and the game's numbers in a new game** (2026-12-12, logs/2026-12-12-ravager-ceramics.md): the
 live far pointers are in the money's segment (the load + 3C13h, selector 2E8h): 343h, 347h the numbers, 34Bh the

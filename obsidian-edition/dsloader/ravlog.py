@@ -401,7 +401,7 @@ def ef_stats(g) -> bytes:
                                     for e in (game.EFFECT_BARKSKIN, game.EFFECT_FLESH_ARMOR, game.EFFECT_VESTMENTS)))
     return out
 # The transferred party's ceramic pieces (_ceramics_pass): the roster places whose share was paid, a bit each
-# (place 32 bit 0), in the game's number 164 (the scripts use 0-150; the Loader 160-163, 198, 199), paid only in
+# (ravtransfer.place_bit: place 32 bit 0), in the game's number 164 (the scripts use 0-150; the Loader 160-163, 198, 199), paid only in
 # a game's first CERAMICS_DAYS days (the game's clock, from 0 at a new game's start)
 CERAMICS_PAID = 164
 CERAMICS_DAYS = 1
@@ -2562,6 +2562,7 @@ class RavDiceLog(dicelog.DiceLog):
                         out += weaponchoice.class_gear(self.game)
                     if self.starting_gear:
                         out += startgear.fill(self.game)
+                    out += pickpocket.mend_lists(self.game)  # (the game had a thief's spare dagger in the list of held things)
                     if self.first_pick_weapon or self.kit_start_gear:  # (the weapon in hand first in its list: the weapon lines)
                         ravfirstweapon.weapon_first(self.game)
             finally:
@@ -2794,17 +2795,19 @@ class RavDiceLog(dicelog.DiceLog):
     def _strays_pass(self) -> List[str]:
         """Spell arrows another party member carries given back to the Spellarcher, or taken out of its quiver
         (ravarrows.return_strays: Shattered Lands' return_strays, with the kits; out of a fight, the map up), the
-        item moves writable while it runs, and a bow put ahead of its arrows (weaponchoice.bows_ahead); the
-        game's item lists moving: a later pass."""
+        item moves writable while it runs, a bow put ahead of its arrows (weaponchoice.bows_ahead) and what is in the
+        wrong list or lies over the armour put right (pickpocket.mend_lists: a new thief's spare dagger struck from
+        the backpack, 2026-12-27); the game's item lists moving: a later pass."""
         if self.tsr_hdr is None or self.game is None:
             return []
-        from . import ravarrows, weaponchoice
+        from . import pickpocket, ravarrows, weaponchoice
         try:
             with self._items_writable():
                 weaponchoice.bows_ahead(self.game, ravarrows.map_screen_off)
+                out = [] if self.game.in_combat() or ravarrows.map_screen_off(self.game) else pickpocket.mend_lists(self.game)
                 if not self.game.rules & game.RULE_KITS:
-                    return []
-                return ravarrows.return_strays(self.game)
+                    return out
+                return out + ravarrows.return_strays(self.game)
         except itemgate.ItemsBusy:
             return []
         finally:
@@ -2955,22 +2958,14 @@ class RavDiceLog(dicelog.DiceLog):
         money, = struct.unpack("<I", self.guest.read(money_at, 4))
         out: List[str] = []
         was = paid, money
-        if not paid and money == RAV_START_MONEY and any(n in shares for n in self._party_names(gd)):
+        joining = ravtransfer.shares_joining(shares, self._party_known(gd))
+        if joining and not paid and money == RAV_START_MONEY:
             # (a transferred party brings its own money in place of the new game's 5,000: Daaki, 2026-12-12)
             money = 0
             out.append(f"The new game's {RAV_START_MONEY:,} ceramic pieces left out: the party brings its own")
-        met: Dict[bytes, int] = {}
         joined: List[Tuple[bytes, int]] = []  # (the members paid now, and their roster places)
-        for name in self._party_names(gd):
-            # (the name's Nth member in the party is its Nth place in the roster, paid or not: two members of
-            # one name each bring their own share, and one of them alone after a load is not paid the other's,
-            # Codex's #882; which of two same-named characters is which the name alone can't tell)
-            nth = met[name] = met.get(name, 0) + 1
-            places = shares.get(name, ())
-            if nth > len(places):
-                continue
-            place, share = places[nth - 1]
-            bit = 1 << (place - ravtransfer.ROSTER_PLACES[0])
+        for name, (place, _, _, share) in joining:
+            bit = ravtransfer.place_bit(place)
             if paid & bit:
                 continue
             paid |= bit
@@ -3001,13 +2996,15 @@ class RavDiceLog(dicelog.DiceLog):
         return []
 
     @staticmethod
-    def _party_names(gd) -> List[bytes]:
-        """The party's names as the sequel's creatures hold them (+21h, as the roster's)."""
-        names = []
+    def _party_known(gd) -> List[Tuple[bytes, int]]:
+        """The party's names and numbers as the sequel's creatures hold them (+21h and +6, as the roster's)."""
+        known = []
         for member in range(game.PARTY_SIZE):
             rec = gd.creature(member)
-            names.append(rec[ravtransfer.CREATURE_NAME:ravtransfer.CREATURE_NAME + ravtransfer.NAME_LENGTH].split(b"\0", 1)[0])
-        return names
+            name = rec[ravtransfer.CREATURE_NAME:ravtransfer.CREATURE_NAME + ravtransfer.NAME_LENGTH].split(b"\0", 1)[0]
+            if name:
+                known.append((name, int.from_bytes(rec[ravtransfer.CREATURE_NUMBER:ravtransfer.CREATURE_NUMBER + 2], "little")))
+        return known
 
     def _loot_pass(self, now: float) -> List[str]:
         """Shattered Lands' (T or Shift+T with a container's window open: what is in it into the party's
