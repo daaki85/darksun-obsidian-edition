@@ -1283,7 +1283,7 @@ THIEF_SKILLS = ("pick pockets", "open locks", "find/remove traps", "move silentl
 READ_LANGUAGES = 7  # (a Shinobi reads a scroll with it: intlearn.py)
 CLIMB_WALLS = 6
 # the ones shown: those the game ever rolls (no script asks for the other three), and move
-# silently, which the Loader rolls when a pocket isn't picked (pickpocket.py)
+# silently, which the Loader rolls when a pocket isn't picked (pickpocket.slips_away)
 ROLLED_SKILLS = (0, 1, 2, 3, 5, 6)
 # the ones the game's inventory screen shows (DSCLOG's STATS): hide in shadows, which the Loader's
 # stealth rule rolls, in hear noise's place (one script check in the game, and no room for both)

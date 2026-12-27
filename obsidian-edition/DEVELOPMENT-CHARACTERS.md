@@ -1111,7 +1111,7 @@ manager can fix up. The handler tells the two by its button ([BP+8]); another
 character on show takes the slot's handler off, and the game's redraw clears
 it. Verified in play (no log kept).
 
-**Caught, and attacked** (the user's rule, 2026-12-23, both games). Every failed pick is a thief caught: the Loader
+**Caught, and attacked** (the user's rule, 2026-12-23, both games). A failed pick that isn't slipped away from (below) is a thief caught: the Loader
 answers with `PICK_CAUGHT` (3) in `USE_TAKEN` (the sequel's `PICK_TAKEN`), and once the words are read the helper does
 what the game does for a hostile spell outside a fight. Shattered Lands' `CAUGHT_FAR` (the tail's, as 75570h-755A7h):
 the person's side (+1Dh) made the foes' (2; the things table is at 3972h, the 360h in that code the overlay manager's number for it), the fight's state (377Eh:19h) set to 1, so the map's main loop starts the
@@ -1122,7 +1122,13 @@ action, or else its `attacked`. A layout tells the two apart by the game's saved
 both games): the Loader writes 1 there as it answers a failed pick, and 0 at any other pick and once the fight's first
 initiative is rolled; the `caught` script clears it too. A person with neither fights alone. In the same frame as the message window, as a script may load overlays.
 
-**Talking the way out** (the user's rule, 2026-12-25, both games; `fasttalk.py`). A caught thief first rolls *The Complete Thief's
+**Slipping away** (the user's rule, 2026-12-27, both games; the mod's own, as until 2.21.7: the Player's Handbook has the one roll). After a
+failed pick `pickpocket.slips_away` rolls move silently, by a fight's chance (`stealth.quiet_chance`: boots, the Elvenkind pair, the kits,
+a Swashbuckler's bad luck), `stealth.DROWSY` more at night, at most `THIEF_MOST`. Made, `Attempt` has neither `caught` nor a key: the
+helpers show the words (`USE_TAKEN` 1), number 196 stays 0, and the thief may try again at once. Being hidden adds nothing to it.
+Played: [log](../playtest/logs/2026-12-27-slip-away.md).
+
+**Talking the way out** (the user's rule, 2026-12-25, both games; `fasttalk.py`). A thief caught, both rolls failed, first rolls *The Complete Thief's
 Handbook*'s fast-talking (p. 17): a d20 at or under CHA, a natural 20 failing, less Table 3's modifiers for the listener's INT and
 WIS (`INTELLIGENCE`, `WISDOM`; the book adds them to the die), more or less the kit's (`fasttalk.kit`: the dwarves' two are *The Complete Book of
 Dwarves*' reaction modifiers, the rest ours). INT 3 or less, INT 20 or WIS 19 on: no roll. Both games give beasts plain 12s, so those
