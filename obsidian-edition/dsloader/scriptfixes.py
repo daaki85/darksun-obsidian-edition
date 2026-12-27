@@ -783,6 +783,12 @@ REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) +
     # off and he answers with his plea for water, the game's own line (6D8h)
     Repair(5, 0x701, bytes.fromhex("13065e"), bytes.fromhex(PRISONER_NAME_NOW),
            "the arena's tied-up prisoner: telling him your name doesn't go round in circles"),
+    # The thri-kreen ally after the fungus grove (object -38): his idle handler, once he had given his thanks
+    # (flag 708), said nothing and still went on to the talk box's wait for a click (1BCh), so while he had no
+    # order it took every click of the party's. Now that way goes to the script's own end (1C6h). The same slip
+    # as Ptar's rock contest in Wake of the Ravager (ravscripts.py, ptar_waits)
+    Repair(202, 0x8D, bytes.fromhex("3e0164"), bytes.fromhex("3e01c6"),
+           "the thri-kreen ally: with nothing more to say he doesn't take the party's clicks"),
     *_zombie_door(),
     _seed_kept(),
 )

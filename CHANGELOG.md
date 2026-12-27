@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Ptar's rock contest** (both games, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
+
+- **Fixed: the game** (Wake of the Ravager): after Ptar pushes his rock the party can walk to its own. It was held for good, and only a load got
+  out (`ptar_waits`). A save made while it was held is free again. The unmodded game does the same.
+- **Fixed: the game**: the same slip where the halfling waits for the box near the hole (`box_far_waits`), and in Shattered Lands with the
+  thri-kreen ally after the fungus grove. These two were found by reading the scripts, not in play.
+
 **Fallen members, Stuck members and Grease** (both games, branch `claude/sl-playtest-faults`, from the playtests of 3.0.1)
 
 - **Fixed: the game**: a fight no longer goes on for party members who are down (`fight_over_charmed`), and the END MOVE window no longer
