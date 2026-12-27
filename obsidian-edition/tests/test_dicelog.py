@@ -3671,7 +3671,9 @@ class RoundAndTurnTests(unittest.TestCase):
         self.round(600)
         struct.pack_into("<h", m, DS * 16 + game.WHOSE_TURN, 1)
         self.assertEqual(self.log.turn_lines(), ["Daaki's turn"])
+        self.log._hide_tried, self.log._waiting_hidden = {1}, {1: 5}
         self.round(660)
+        self.assertEqual((self.log._hide_tried, self.log._waiting_hidden), (set(), {}))  # (a try a round)
         self.log.round_order = [(1, "Daaki", 25)]
         self.assertEqual(self.log.turn_lines(), ["Daaki's turn"])
         self.round(720)

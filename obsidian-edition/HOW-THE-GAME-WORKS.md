@@ -101,6 +101,7 @@ The DEX adjustment has its own table: −6 at DEX 1, −4 at 2, −3 at 3, −2 
 highest score acts first; a second roll, 0-199, decides between equal scores
 (the log shows it only for those). Choosing Wait lowers the character's score
 to 10 (or by one, if it's 10 or less already) so they act later in the round.
+It doesn't end the turn: the character keeps the Move and attacks they have left.
 
 ## Moving in a fight
 

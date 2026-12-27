@@ -1872,7 +1872,7 @@ class RavDiceLog(dicelog.DiceLog):
         self.guest.allow([(at, 2)])
         return at
 
-    def _set_stealth(self, hidden: bool, member: int = 0) -> None:
+    def _set_stealth(self, hidden: bool, member: int = 0, keep: int = 0) -> None:
         """SL's: DSCLOG2's STEALTH (its header's +204) made writable and set, this party member's next
         attack one from behind (MISSILE_REAR), the member drawn see-through while it is set (DSCLOG2's
         GHOST_WANTED); hidden, with the hiding's sound (SOUND_REQ, +1822: DSCLOG2's SOUND_TICK plays it from
@@ -1884,7 +1884,7 @@ class RavDiceLog(dicelog.DiceLog):
         redraw = (self.tsr_hdr + FK_VIEW_REDRAW, 2)
         self.guest.allow([word, sound, redraw])
         was = self.guest.read(word[0], 2)
-        now = struct.pack("<H", 1 << member if hidden else 0)
+        now = struct.pack("<H", struct.unpack("<H", was)[0] & keep | (1 << member if hidden else 0))
         self.guest.write(word[0], now)
         if hidden:
             self.guest.write(sound[0], struct.pack("<H", sounds.HIDE_SOUND))

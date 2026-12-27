@@ -846,6 +846,15 @@ from behind. The dice log clears it once the game's own test says no fight is on
 the view again (`VIEW_REDRAW`, as SL's `shadows.redraw`), so the figure turns solid at once.
 Tests: test_dicelog's `test_hiding_ends_with_the_fight`, test_ravlog's `StealthPortTests`.
 
+**WAIT keeps the hiding** (Daaki, 2026-12-27, both games). The Loader took every pass of the turn for its end. WAIT
+(the turn's end routine with 2: 59208h, the sequel's 5D93Dh) lowers the member's initiative and leaves it above 0; a turn
+that is over has it at -1 (59288h, 5D9BDh). So as the turn passes, `DiceLog._keep_waiting` keeps the `STEALTH` bits of the
+members who hid this round and whose initiative isn't -1 (`stealth.still_to_come`). `_hide_tried` has who rolled this round,
+emptied with each round's initiative: one try each, as waiting used to give a new roll. A waiting one a foe attacks
+(`_attack`) or whose hit points fall (`_found_waiting`) is hidden no longer. An attack of opportunity a waiting one strikes
+is their next attack, so it is the one from behind. No helper change: `STEALTH` always had a bit a member.
+Tests: test_stealth's `test_waiting_*`.
+
 How many attacks: the attack routine multiplies when both backstab flags are set
 and the round's count of attacks so far (`[BP-14h]`) is 1 or less (58A71h), so
 the first two swings of the round, an off-hand one too. With the next rule only

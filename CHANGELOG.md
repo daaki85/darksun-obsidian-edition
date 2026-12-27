@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A hidden thief stays hidden while they wait** (both games, branch `claude/hidden-thief-waits`, Daaki's report)
+- **Fixed**: WAIT in a fight ended a thief's or ranger's hiding, though it only moves the turn later in the round. They stay
+  hidden until it comes round again, and the attack from behind with it, unless a foe attacks them or they are hurt meanwhile.
+- **Changed**: one try to hide a round. Waiting gave a new roll to one who had been seen, or had attacked.
+
 **One way of following the game** (both games, branch `claude/one-game-session`)
 - **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
   saves copied to **Named saves** too, a save made just before the game closed included, and a save that can't be

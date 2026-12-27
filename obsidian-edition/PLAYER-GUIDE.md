@@ -334,6 +334,12 @@ silently**. With both, their next attack that turn is from behind: a thief's is
 a backstab with a light enough weapon (not a Military Scout's). Attacking,
 ending the turn or the fight's end gives them away. A soft breath sounds as one hides.
 
+**Waiting keeps a hider hidden.** WAIT only moves the turn later in the round, and a hidden thief
+stays hidden *only as long as he remains virtually motionless* (Player's Handbook, Hide in Shadows).
+So the hiding, and the backstab, are still there when the turn comes round again. A foe that attacks
+the waiting hider, hit or miss, or a wound from anything, ends it. There is one try to hide a round:
+one who was seen or heard, or has attacked, gets no second try by waiting.
+
 **Why a thief can't hide:**
 
 - **An enemy is beside them** (diagonals too) as their turn comes. Step away, and they try at the start
@@ -1130,7 +1136,7 @@ The game's own Grey's Scale arm and leg armour is +2 with the mod, AC 3 each
   (3 from midnight to 03:00) but for a dwarf, elf or half-elf; a foe in anyone's torchlight is seen
   ([hitting](#hitting)).
 - **Spell damage stops growing at caster level 10.**
-- **Wait** puts a character later in the round.
+- **Wait** puts a character later in the round. A hidden thief or ranger stays hidden meanwhile.
 - **Ready a missile weapon and a melee weapon:** the game uses whichever fits
   the target's distance.
 - **The look pointer pauses the game.** While it is up, no time passes: no one
