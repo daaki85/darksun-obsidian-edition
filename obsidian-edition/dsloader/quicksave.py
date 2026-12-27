@@ -627,8 +627,11 @@ class QuickSave:
         """The next of SLOTS asked for, or why not."""
         slot, had = self._unseen.get((self._game_dir, kind), (0, None))
         if slot and self._stamp(slot) == had:  # (the same again: wherever the game saves, no second good save goes)
-            return self._ask_save(gd, kind, slot, name, now)
-        self._unseen.pop((self._game_dir, kind), None)
+            # A new link to a player's save need not change the stamp.
+            # Recheck the original slot without risking a second save.
+            slots = (slot,)
+        else:
+            self._unseen.pop((self._game_dir, kind), None)
         order = self._known_order()
         slot = next_slot(self._game_dir, slots, self.wotr, self.overlay, order,
                          self._failed.get(self._game_dir, {}), self._refused.get(self._game_dir, {}))
@@ -805,8 +808,6 @@ class QuickSave:
         if self._loading:
             self._region, self._arrival = region, None
             screen = gd._word(self.layout.screen_is)
-            if screen == AT_TITLE:  # a defeat before the loaded map ever ran
-                self._begun = False
             # Initiative can arrive before the first loading check. Keep that round
             # even if the fight ends before the map runs. A flag alone may be stale.
             self._left_fight = fighting and not self._begun
@@ -892,6 +893,10 @@ class QuickSave:
         self._set_keys(gd)
         ticks = self._word(gd, self.layout.main_ticks)
         self._running, self._ticks = self._ticks is not None and ticks != self._ticks, ticks
+        # A defeat can return to the title while a banner owns SAVE_REQ.
+        # Discard that fight's initiative even if _auto_due misses the title.
+        if self._begun and gd._word(self.layout.screen_is) == AT_TITLE:
+            self._begun = False
         if self._others_turn(gd):
             if loading:
                 self.loaded()

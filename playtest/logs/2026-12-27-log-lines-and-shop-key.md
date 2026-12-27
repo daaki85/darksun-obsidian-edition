@@ -34,7 +34,6 @@ A pocket picked says both "lifts Dye from Notaku unnoticed" and "Ar'Anda receive
 
 ## Left
 
-- A thing dropped and then the same kind given in a talk: the gift has no line (it's taken for the dropped one coming back).
 - S typed in the name field inside a shop still asks to sell.
 - Not played: a Lifebinder near full hit points in Shattered Lands (the same routine; its test passes).
 
@@ -48,3 +47,18 @@ A pocket picked says both "lifts Dye from Notaku unnoticed" and "Ar'Anda receive
   `0b0000`, kit `02`, and casts left at DS:446Ah + 22h a member + 0Bh.
 - Gedron's safe is under the rug by Wyrmias's bed (area 3, party at 57,42).
 - The purse in the wide view: scroll the map (pointer at the top edge) until the person is between the two windows, else they are covered.
+
+## Later the same day: gifts that had no line (#1870, #1871)
+
+The Loader alone (`itemwatch.py`); helpers unchanged. Each arrival and going was written down with the item's number.
+
+| | Shattered Lands | Wake |
+|---|---|---|
+| Something like it lying on the ground | the haystack's gem dropped, another given: its line comes | Dariya's fruit dropped, her next two: a line each |
+| The dropped one picked up | no line | no line, fruit and chatchka |
+| Three gifts at once to someone with nothing | the 2,000$ treasure (`--run 1419ad0047`), K'ratchek empty-handed: three lines | the same routine, its test passes, not played |
+
+- **An item keeps its number** on the ground and when it is taken up again, both games, until the area changes. So a like item with
+  another number, the first still lying there, is another item.
+- The script command that gives an item: `18e28c398f01` + `91` and the object's number less its sign + `8925270fe1d78f003e000067`
+  (`9105dc` the haystack's gem, object -1500), for `--run`.

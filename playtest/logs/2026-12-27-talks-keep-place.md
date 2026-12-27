@@ -1,5 +1,9 @@
 # Talks that lost their place after an award (2026-12-27)
 
+**Corrected the same day** ([log](2026-12-27-runner-eggs-and-asquir.md)): the measured calls had no `34 (29)` and `34 (30)`
+round them. Notaku's and Asquir's have, which keeps the locals, so their two mends here do nothing the game didn't. They
+stay as guards. The Hot Springs' mend is needed.
+
 Branch `claude/talks-keep-place`, on `claude/wake-quest-repeats`. The Hot Springs repair stopped the game (a play of
 `codex/quest-repairs`, 2 of 2). DOSBox, Wake of the Ravager, the Loader's copies, `ravload.sh`.
 
