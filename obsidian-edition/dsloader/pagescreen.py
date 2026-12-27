@@ -26,6 +26,7 @@ _session = None
 _pid = None
 _mail = threading.Lock()  # held to look in Recompiled's mailbox and write there
 _opening = 0  # the last opening's number: an older one's answers are never written
+_making = threading.Lock()  # held to draw: a page asked for while `warm` draws ahead waits for its picture, not twice for both
 
 
 class Button(NamedTuple):
@@ -117,20 +118,60 @@ def closing(wide):
     return b"PAG1" + bytes((wide, True, 0, 0))
 
 
+def _folder(log, native):
+    """The game's own folder, or None. Only pictures are read there, so another copy's do where it can't be told."""
+    from . import launch, ravlog
+    played = log.played()
+    return played[0] if played else (ravlog.wotr_folder(log.game_dir) if log.game.sequel
+                                     else launch.running_dir(False) or launch.find_game_dir(log.game_dir, native))
+
+
+def _mode(path):
+    """The first two letters of Recompiled's word in the mailbox at PATH, b"" with none there."""
+    try:
+        with path.open("rb") as f:
+            return f.read(2)
+    except OSError:
+        return b""
+
+
+def warm(log):
+    """Draw ahead, on a thread of its own, what every page of ours takes from the game's files and keeps: the first opening of
+    each took from half a second to three, and longer on a slow computer (Daaki, 2026-12-27)."""
+    from . import launch
+    guest = getattr(log.guest, "guest", log.guest)
+    native = freeze.is_recompiled(guest.read)
+    folder, sequel = _folder(log, native), bool(log.game.sequel)
+    if not folder:
+        return
+    mode = _mode(Path(_session.name) / "calendar")[:1] if native and _session and guest.proc.pid == _pid else b""
+    wide = mode == b"W" if mode in (b"W", b"C") else bool(native and launch.recompiled_wide(settings=launch.load_settings()))
+    threading.Thread(target=_warm, args=(folder, wide, sequel), daemon=True).start()
+
+
+def _warm(folder, wide, sequel):
+    from . import calendarboard, calendarscreen, journalboard, journalscreen, keysscreen, saidin, worldmapart, worldmapscreen  # noqa: F401
+    for draw in (lambda: calendarboard.stone(folder, wide), lambda: journalboard.Board(folder, wide), lambda: saidin.scripts(sequel),
+                 lambda: calendarboard.background(folder, wide, keysscreen.SHEETS[wide]), lambda: worldmapart.warm(sequel, wide),
+                 lambda: calendarboard.background(folder, wide)):
+        try:
+            with _making:
+                draw()
+        except Exception:
+            pass  # (the page itself says what is wrong, when it is opened)
+        time.sleep(.05)
+
+
 def show(log, title, make, older=None):
     """Open the pages MAKE(folder, wide) gives, None for none. Gives back a line for the combat log, or None.
 
     OLDER makes the packet for a Recompiled that has the calendar alone; without it such a program gets the
     window DOSBox does."""
-    from . import launch, ravlog
-    gd = log.game
+    from . import launch
     guest = getattr(log.guest, "guest", log.guest)
     proc = guest.proc
     native = freeze.is_recompiled(guest.read)
-    # (the pictures alone are read there, so another copy's do where the game's own folder can't be told)
-    played = log.played()
-    folder = played[0] if played else (ravlog.wotr_folder(log.game_dir) if gd.sequel
-                                       else launch.running_dir(False) or launch.find_game_dir(log.game_dir, native))
+    folder = _folder(log, native)
     if not folder:
         raise FileNotFoundError(f"Cannot find the game folder for {title}")
     if native and _session and proc.pid == _pid:
@@ -143,7 +184,13 @@ def show(log, title, make, older=None):
                     return None  # an opening is already pending
                 write = packet if mode[1:] == b"P" else older
                 if mode[:1] in (b"W", b"C") and write:
-                    pages = make(folder, mode[:1] == b"W")
+                    pages = None
+                    try:
+                        with _making:
+                            pages = make(folder, mode[:1] == b"W")
+                    finally:
+                        if not pages:  # (Recompiled keeps the menu's picture up until it has an answer)
+                            gff.write_atomic(str(path), closing(mode[:1] == b"W"))
                     if pages:
                         global _opening
                         _opening += 1
@@ -157,7 +204,8 @@ def show(log, title, make, older=None):
         import tkinter as tk
     except ImportError:
         return f"{title} needs Tk"
-    pages = make(folder, native and launch.recompiled_wide(settings=launch.load_settings()))
+    with _making:
+        pages = make(folder, native and launch.recompiled_wide(settings=launch.load_settings()))
     if not pages:
         return None
     pages.page(pages.first)
