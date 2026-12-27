@@ -1,8 +1,8 @@
 # Obsidian Edition: playing with the mod
 
-Press **Esc** for the menu in **Shattered Lands** or **Wake of the Ravager** (Wake).
-See [all keys](PLAYER-GUIDE.md#the-games-keys), [end a turn](PLAYER-GUIDE.md#how-to-end-a-turn)
-or [change the defaults](LOADER.md#the-options-tab-at-a-glance).
+This page explains the menus, keys and screens that the mod adds to **Shattered Lands** and **Wake of the Ravager** (Wake).
+See also [all the keys](PLAYER-GUIDE.md#the-games-keys), [how to end a turn](PLAYER-GUIDE.md#how-to-end-a-turn)
+and [the Loader's options](LOADER.md#the-options-tab-at-a-glance).
 
 ## Contents
 
@@ -17,9 +17,11 @@ or [change the defaults](LOADER.md#the-options-tab-at-a-glance).
 
 ## The game menu: Esc
 
-Click a button or its name. **Esc** closes the top window first. On the map it opens the menu even in combat.
-With the mouse, open USE at top left, then click the shield beside the arch at bottom right.
-Choose **Return** or press Esc to resume. Choose **Exit** to quit.
+**Esc** on the map opens the menu, in combat too. With a window open, Esc closes that window first.
+Click a button or its name. **Return** or Esc goes back to the game, and **Exit** quits it.
+
+With the mouse alone, click the arch at the top left of the map.
+In the window that opens, click the shield beside the arch at the bottom right.
 
 | PARTY | WORLD | GAME |
 |---|---|---|
@@ -35,25 +37,27 @@ Choose **Return** or press Esc to resume. Choose **Exit** to quit.
 ![Wake menu](docs/game-menu-ravager.png)
 
 The game pauses while you read. Close a page with **Done** or Esc.
-**Keys** leaves out F5 and F9 when quick saves are off.
+**Keys** lists every key. It leaves out F5 and F9 when quick saves are off.
 
 ### The controller's buttons
 
 In Dark Sun Recompiled press **Start**, then choose **Keys**.
-Two Xbox button pages come before the keyboard. Check the second set of actions with the right trigger held.
-Turn pages with the D-pad or right stick. **B** closes them.
-These pages need mod 3.0.1 and Recompiled 0.3.1 or later. Use mouse and keyboard in DOSBox.
+The first two pages show an Xbox controller's buttons: on the map, in a fight, in a window, and with the right trigger held.
+The keyboard's page comes last. Turn pages with the D-pad or the right stick. **B** closes them.
+These pages need mod 3.0.1 and Recompiled 0.3.1 or later. In DOSBox, use the mouse and keyboard.
 
 ![Controller buttons](docs/game-keys-controller.png)
 
 ### The Journal in the game
 
-Choose **Journal → Quests** for unfinished tasks first or **Talks** for conversations by day and place.
-Talks opens at the latest entry. Your replies appear in green.
+Choose **Journal** in the menu. **Quests** lists your unfinished tasks first.
+**Talks** lists your conversations by day and place, and opens at the latest one. Your answers are in green.
 
-- Click a name to read. Scroll the list with the wheel or up and down arrows. Click a red **more** line to jump.
-- Use **Prev**, **Next** or left and right arrows to turn pages and continue to the next entry.
-- Enable **Keep a journal** to record talks. Search, check rewards and messages or switch games in the [Loader's Journal](LOADER.md#the-journal-tab).
+- Click a name to read it. The wheel or the up and down arrows move through the list.
+  A red line such as **(5 more)** jumps to the rest.
+- **Prev** and **Next**, or the left and right arrows, turn the pages and go on to the next entry.
+- Talks are recorded only while **Keep a journal** is on. The [Loader's Journal tab](LOADER.md#the-journal-tab)
+  also has a search, your rewards and messages, and the journals of your other games.
 
 ![Browsing quests and conversations](docs/journal-tour.gif)
 
@@ -61,135 +65,151 @@ Talks opens at the latest entry. Your replies appear in green.
 
 ## The combat log on the map
 
-**L** or **Log** toggles the panel at bottom right. It remembers visibility and size.
-Read the top line for date and time, [arena count](PEOPLE.md#arena-trips) between bouts or round and remaining turns during combat.
-Click the date for the [calendar](#the-merchants-calendar). If folded, expand first.
+**L**, or **Log** in the menu, shows or hides the panel at the bottom right. It stays as you left it.
+Its top line shows the date and time. Between arena fights it shows the [arena count](PEOPLE.md#arena-trips).
+In combat it shows the round and who is still to act.
+Click the date for the [calendar](#the-merchants-calendar). If the panel is folded to one message, click **+** first.
 
-| Control | What you can do |
+| Control | What it does |
 |---|---|
-| Least | See outcomes only. |
-| Short (default) | Compare rolls with the numbers needed. 20 vs 16+ means a roll of 20 beat a target of 16. |
-| Detail | See every [dice log](DICE-LOG.md) line, including attack bonuses. |
-| − and + | Show 1, 7 or 12 lines. At 12, filter by All, Party, Damage (including deaths) or Saves (including magic resistance). |
-| Scrollbar | Drag or click above or below to page through 200 lines. The wheel works here on Windows. |
-| Latest | Check the count of unread lines and resume following play. |
+| Least | Shows only what came of each attack and spell. |
+| Short (default) | Shows each roll and the number it needed. "20 vs 16+" means a roll of 20 where 16 or more would hit. |
+| Detail | Shows every [dice log](DICE-LOG.md) line, with each attack's bonuses. |
+| − and + | Change the size: 1, 7 or 12 lines. At 12 you can choose All, Party, Damage (deaths too) or Saves (magic resistance too). |
+| Scrollbar | Goes back through the last 200 lines. Drag it, or click above or below its handle. The wheel works here too on Windows. |
+| Latest | Shows how many new lines have come since you scrolled back. Click it to follow the fight again. |
 
-Hits are green, misses grey, damage amber and saves blue. Red names are monsters.
-Look here for skill rolls and level gains too. Clicking the panel never moves you.
-Menus and conversations hide it. Scrolling at the edge hides it temporarily in DOSBox and DOSBox-X.
-Shrink it if it covers damage numbers.
+Hits are green, misses grey, damage amber and saves blue. Monsters' names are red.
+Skill rolls and level gains appear here too. Clicking the panel never moves the party.
+Menus and conversations hide it. In DOSBox and DOSBox-X it also steps aside while the map scrolls at the screen's edge.
+Shrink the panel if it covers the damage numbers over the figures.
 
 ![Expanded combat log in Detail mode](docs/combat-log-detail.png)
 
 ## Looking at a monster
 
-In combat switch to the eye with right-click, then click the enemy.
-Read its level, [HP, AC, THAC0 and magic resistance](PLAYER-GUIDE.md#glossary), alignment, main defence and condition.
-AC comes from the last attack or an estimate until then.
+In combat, right-click until the pointer is the eye, then click the enemy.
+The box shows its level, [HP, AC, THAC0 and magic resistance](PLAYER-GUIDE.md#glossary), alignment, main defence and condition.
+The AC is the one that counted in the last attack against it. Until somebody attacks it, the box works the AC out from its armour.
 
-Close the box for further [defences](PLAYER-GUIDE.md#monsters), required weapons and special attacks.
-The dice log keeps them. [Wide view](RECOMPILED.md#the-other-screens-in-the-wide-view) fits more in the box.
+Close the box to read the rest: its other [defences](PLAYER-GUIDE.md#monsters), the weapons it takes to hurt it and its special attacks.
+The dice log keeps these lines. In the [wide view](RECOMPILED.md#the-other-screens-in-the-wide-view) more of them fit in the box.
 
 ![Inspecting a zombie](docs/look-box.png)
 
 ## Names over figures
 
-Watch the caster for a spell's name, including weapon spells. **Miss** appears over the target.
-Blue text shows remaining charges or the end of protection.
-After a shot check arrows or sling stones above the archer. Out of ammunition, computer control closes for melee if possible or ends the turn.
-Up to four messages appear together. Look below figures near the top edge.
+A spell's name appears over its caster, or over the owner of a weapon that casts it. **Miss** appears over the target.
+Light blue text shows how many charges a protection has left, or that it has ended.
+
+After a shot, the arrows or sling stones left appear above the archer.
+When they run out, a character under computer control walks up to fight if possible, and otherwise ends the turn.
+Up to four messages appear together. Near the top edge they appear below the figure.
 
 ![Remaining Armor charges](docs/floating-charges.png)
 
 ## Choosing an enemy: Tab and Enter
 
-On your turn **Tab** starts with the nearest enemy. Tab again cycles forward. **Shift+Tab** goes back.
-The view follows the choice. You can disable the red ring in Options.
-Check [your chance](PLAYER-GUIDE.md#the-chance-shown-before-the-swing), then press **Enter** to walk up if necessary and attack.
-This works through overlapping figures and with keypad Enter.
+On your turn **Tab** chooses the nearest enemy. Press it again for the next one. **Shift+Tab** goes back.
+A red ring marks your choice and the view moves to it. You can turn the ring off in Options.
+
+Check [your chance to hit](PLAYER-GUIDE.md#the-chance-shown-before-the-swing), then press **Enter** to attack.
+If the enemy is out of reach, you walk up to it first.
+This works even when another figure stands in front, and with the keypad's Enter too.
 
 ![Selected enemy in a red ring](docs/rings.png)
 
 ## Showing what can be used: Alt
 
-Outside fights hold **Alt**. Gold rings mark doors, containers, bodies, loose items, people and objects you can use.
-Secret doors stay hidden. Move to see names for the four nearest the pointer.
-Pale gold names mean you can talk. Red means you can only fight. Unnamed objects still get rings.
+Outside combat, hold **Alt**. Gold rings mark everything you can use: doors, containers, bodies, loose items, people,
+and things such as levers and fountains. Secret doors stay hidden.
 
-**Click the name** with Look to pick up something under a figure. Attack works on names too.
-Distance, walls and ownership still matter. You can walk with Alt held but may slow down.
-Release and press again after 30 seconds. Combat clears the marks.
-In Recompiled this covers the whole view. Drag the title bar to move the window.
+The four nearest the pointer also show their names. Move the pointer to see others.
+Pale gold is someone you can talk to. Red is someone you can only fight. Some things have a ring but no name.
+
+**Click a name** with the Look pointer to use what it names, even when a figure stands in front of it.
+The Attack pointer works on names too. You must still be near enough, with no wall between, and what belongs to others stays theirs.
+
+You can walk while you hold Alt, but a little more slowly.
+After 30 seconds the marks go away. Let go of the key and press it again. A fight also clears them.
+In Recompiled the marks cover the whole picture. To move its window, drag the title bar.
 
 ![Hold Alt to find things to use](docs/show-usable.png)
 
 ## The map, the view and the pointer
 
-- Hold the wheel down and drag or touch the screen edge to scroll. Turn the wheel to [zoom in Recompiled's wide view](RECOMPILED.md#zoom). DOSBox has one scale.
-- In combat the camera follows when a figure leaves the screen. Move the view on an enemy turn to keep it there.
-  Attacks and spells briefly take you to the action. **Space** or your next turn resumes tracking.
-- After combat the view returns to the leader if necessary. Everyone appears after fights and loads.
-  Press **6** to gather behind the leader until then. **5** spreads the party out.
-- Computer control switches to Walk. Put down anything on the pointer first.
-- The pointer starts centred and keeps its position between screens. Click to skip scenes, even during logos.
+- To scroll the map, hold the wheel down and drag, or touch the edge of the screen.
+  Turning the wheel [zooms in Recompiled's wide view](RECOMPILED.md#zoom). DOSBox can't zoom.
+- In combat the view follows a figure only when it walks off the screen. If you move the view in an enemy's turn, it stays where you put it.
+  It still goes to each attack and spell for a moment. **Space** or your next turn makes it follow the enemies again.
+- After combat the view returns to the leader if the party is off the screen.
+- The whole party shows on the map. **6** gathers everyone into the leader until the next fight or load, and **5** spreads them out again.
+- When the computer plays a turn, the pointer changes to Walk by itself. If it holds an item, put the item down first.
+- The pointer starts in the middle and stays where you leave it from one screen to the next. A click skips a scene, even at the logos.
 
 ## Keys on the screens: T, S, M, U and I
 
-| Key | Action |
+| Key | What it does |
 |---|---|
-| T | Open a body or chest first. Take everything that fits, filling packs in party order. Coins need no space. Check the dice log for who got what. |
-| Shift+T | Leave weapons with neither bonus nor power. T takes them later. |
-| S | At a shop, offer the displayed member's plain spare weapons, armour, shields and clothes. Review the total. TAKE IT sells everything offered. LEAVE IT cancels. |
-| M | Toggle the area map. O has no effect here. |
-| U, I | Open USE or inventory. Repeat to close or press the other key to switch. |
+| T | Takes everything that fits from an open body or chest. It fills the packs in party order. Coins need no space. The dice log tells who took what. |
+| Shift+T | Does the same, but leaves plain weapons (no plus and no power). T takes them later. |
+| S | In a shop, offers to sell the plain spare weapons, armour, shields and clothes of the character on show. Check the total. TAKE IT sells everything offered and LEAVE IT sells nothing. |
+| M | Opens and closes the area map. The game's own O key does nothing here. |
+| U, I | Open the USE window and the inventory. Press the same key again to close, or the other key to switch. |
 
-**S** leaves worn and held gear, metal, magic, ammunition, keys, scrolls, provisions, gems, quest items and anything the shop refuses.
+**S** never offers what you wear or hold, metal, magic, ammunition, keys, scrolls, food and drink, gems, quest items
+or anything the shop won't buy.
 
 ## Shops
 
-Put a leader with high [Charisma](CHARACTERS.md#ability-scores) in front.
-[Festivals](#festivals) add 10 percentage points to the discount, up to 40% total.
-Shops pay 60% whether you sell individually or together. You can buy back magic items.
+Shops ask less when your leader has a high [Charisma](CHARACTERS.md#ability-scores), so put that character in front.
+A [festival](#festivals) takes off another 10%, up to 40% in all.
+Shops pay 60% of an item's price, whether you sell one item or many. You can buy back a magic item you have sold.
 
 ## What the screens show
 
-**Inventory** updates when opened. The top THAC0 is your best base attack number.
-T14 beside a weapon means THAC0 14 with that weapon, including training, equipment and active effects.
-[Target-specific changes](PLAYER-GUIDE.md#hitting) appear in the dice log.
+**The inventory** shows your numbers as they were when you opened it. The THAC0 at the top is your base number, before any weapon.
+T14 beside a weapon means THAC0 14 with that weapon. It counts training, equipment and active effects.
+[What depends on the target](PLAYER-GUIDE.md#hitting), such as an attack from behind, appears only in the dice log.
 
-- [Saves](PLAYER-GUIDE.md#saving-throws) show 2–20 with general bonuses and Constitution for PPD.
-  Add spell-specific bonuses when rolling. Spirit Armor adds 3 except on PPD.
-- REAC affects initiative and fighting with two weapons. DEF already counts towards AC. Reverse its sign for dodging.
-- [Thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) include gear but omit situational adjustments.
-  PICK, LOCK, TRAP, SLNT, HIDE and CLMB cover pockets, locks, traps, silent movement, hiding and climbing.
-  Zero means unavailable and 100 means certain. Rangers see SLNT and HIDE. Check [age](CHARACTERS.md#ages) here too.
+- [Saves](PLAYER-GUIDE.md#saving-throws) show the roll you need, from 2 to 20. They count your items and active spells.
+  PPD (paralysis, poison and death) counts Constitution too. A bonus against one kind of spell isn't included.
+- REAC is what Dexterity adds to initiative and to fighting with two weapons. DEF is what it adds to AC, which already counts it.
+- [Thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) are percentages: PICK (pockets), LOCK, TRAP, SLNT (moving silently), HIDE and CLMB (climbing).
+  They include your gear, but not a hard lock or bright daylight. At 0 you can't use the skill now. At 100 it can't fail.
+  Rangers have SLNT and HIDE only.
+- AGE is your character's [age](CHARACTERS.md#ages).
 
 ![Inventory numbers and thief skills](docs/inventory.png)
 
-**View Character** shows saves under the icons and movement and THAC0 beside health and mental energy.
-For multiple simultaneous classes, the XP line names the next class to advance. Read initials, Pr for preserver and Ps for psionicist.
-Ties show both. Classes at maximum level drop out.
+**View Character** shows your saves under the icons, and MOVE and THAC0 beside your health and mental energy.
+With more than one class, the XP line shows which class gains a level next.
+It gives the first letter, Pr for preserver or Ps for psionicist. Classes that are due together both show.
+A class at its highest level never does.
 
 ![Which class gains a level next](docs/xp-next.png)
 
-**USE** shows [spell slots](MAGIC.md#spell-slots) for the selected list and level, including Wisdom bonuses.
-PRI 3/5 means three priest spells left out of five. WIZ means wizard. Check for an armour warning.
+**USE** shows how many [spells you can still cast](MAGIC.md#spell-slots) from the list and level on show.
+PRI 3/5 means three priest spells left out of five, with Wisdom's extra spells counted. WIZ is the wizard's list.
+A preserver in armour sees NO SPELLS IN ARMOUR there. Two spells have new icons: a mirrored eye for Gaze Reflection
+and, in Wake, a blue shield for Serten's Spell Immunity.
 
 ![Spells left at this level](docs/use-slots.png)
 
-**Right-click an item** in inventory for charges, skill bonuses, [material penalties](CHARACTERS.md#what-each-class-may-use)
-and [weapon dice](PLAYER-GUIDE.md#size). The Fine Bow shows Hit +1 (in Wake only in wide view).
-After [using a scroll](MAGIC.md#learning-preserver-spells), read the result under the figure.
-Wake flashes it over inventory. Increase MESSAGE DELAY to keep it longer.
+**Right-click an item** in the inventory to see its charges, what it adds to thief skills, its [material's penalty](CHARACTERS.md#what-each-class-may-use)
+and its [dice](PLAYER-GUIDE.md#size) against large targets.
+After you [use a scroll](MAGIC.md#learning-preserver-spells), the line under the figure tells you if you learned the spell.
+In Wake the message flashes over the inventory. Raise MESSAGE DELAY in the game's options to keep it up longer.
 
 ![Checking wand charges](docs/wand-charges.png)
 
-**Effects** lists kits and weapon training. Hover for charges, spell armour class or Enlarge's extra damage dice.
-Better existing armour wins. Enlarge doesn't add twice. The dice log includes it but inventory damage doesn't.
-Wake displays charges in the effect name.
+**Effects** lists your kits, your weapon training and the spells and powers that are active.
+Point at a spell to see its charges, the AC it gives, or how much Enlarge adds to your damage dice. In Wake the charges are part of the name.
+A spell's AC counts only if your armour isn't better already, and a second Enlarge adds nothing.
+The inventory's damage leaves Enlarge out, but the dice log counts it.
 
-**Click a power to stop it.** Spells stay active when clicked except Wake's Anti-Magic Shell.
-End that to cast inside again.
+**Click a power to stop it.** A click doesn't end a spell, with one exception.
+In Wake you can end Anti-Magic Shell this way, because nobody can cast inside it.
 
 ![Active effects and remaining charges](docs/effects-charges.png)
 
@@ -200,44 +220,48 @@ End that to cast inside again.
 1. Outside combat, press **F1**. Choose a numbered page and an empty slot. Give the save a name you'll recognise.
 2. To return to it, press **F2**, select the save and click **LOAD**.
 
-Use the page buttons or PgUp and PgDn to change pages. The window remembers the last numbered page.
-Without the mod only page 1 is visible.
-[Check Wake compatibility](RAVAGER.md#your-sequel-saves-are-converted) before switching back.
+Change pages with the page buttons, or with PgUp and PgDn. The window opens at the numbered page you used last.
+**Saves** in the game menu offers the same LOAD and SAVE, and **RESTART**, which goes back to the title menu for a new game.
+If you play without the mod, only page 1 shows. For Wake, [read this first](RAVAGER.md#your-sequel-saves-are-converted).
 
-- **F5** saves immediately on the map outside combat. **F9** opens QUICK with the newest entry selected.
-  It could be an autosave. Check the name before pressing Enter or LOAD.
-- QUICK holds five quick saves followed by five autosaves. Each group replaces its oldest.
-  To keep a quick save or autosave, load it first. Then press **F1** and save on a numbered page.
-  The Loader also keeps a [copy under the name you gave it](LOADER.md#named-saves).
-- Expect autosaves a few seconds after entering an area or ending combat, at most once a minute.
-  Saving and loading can delay requests. Loading cancels a pending autosave.
-- Close menus, windows and conversations first. Keep at least 4 MB free. If the Loader can't find the save folder,
-  use F1 and F2 and start with a Play button next time. Check the dice log for failures.
-- Change quick saves and autosaves separately under **Options → Saves**. Changes apply immediately.
-  With quick saves off or the Loader closed, F5 redraws Shattered Lands or toggles sound effects in Wake.
-  At camp F9 still breaks camp.
+**Quick saves and autosaves**
+
+- **F5** saves at once. **F9** opens the QUICK page with the newest save selected.
+  That can be an autosave, so read its name before you press Enter or LOAD.
+- The game saves by itself a few seconds after you enter another area or end a fight, at most once a minute.
+- QUICK holds your last five quick saves and your last five autosaves. A new one replaces the oldest of its kind.
+  To keep one, load it, press **F1** and save it on a numbered page.
+  The Loader also keeps a [copy under the name you give it](LOADER.md#named-saves).
+- Both keys work on the map, outside combat. Close menus, windows and conversations first.
+  While the game is still saving or has just loaded, F5 and F9 wait, and then do their work.
+  Loading a game cancels an autosave that was waiting.
+- The dice log tells you when a save couldn't be made. Keep at least 4 MB free on the disk.
+  If the Loader doesn't know the save folder, use F1 and F2, and start with a Play button next time.
+- You can turn quick saves and autosaves off separately under **Options → Saves**. This works at once.
+  With quick saves off or the Loader closed, the games' own F5 and F9 come back. F5 redraws the view in Shattered Lands
+  and turns the sound effects on or off in Wake. F9 breaks camp.
 
 ![Numbered saves and QUICK](docs/save-pages.png)
 
 **Adding characters**
 
 Right-click an empty place on View Character and choose ADD.
-Click a name to preview the portrait, race, sex, levels and scores. Scroll to see the full roster.
-Shattered Lands holds 29 created or dropped characters (only 19 visible without the Loader). Wake holds 40.
+Click a name to see that character's portrait, race, sex, levels and scores. Scroll for the rest of the list.
+Shattered Lands keeps up to 29 characters that you created or dropped from the party. Without the Loader it shows only 19. Wake keeps 40.
 
 ![Preview before adding a character](docs/add-list.png)
 
 ## The Merchants' Calendar
 
-Choose **Calendar** even during combat. Browse with Prev and Next or left and right arrows.
-**Today** or Home returns to today. Click once in DOSBox if asked to restore mouse control.
+Choose **Calendar** in the menu, even in combat. Turn the months with Prev and Next or the left and right arrows.
+**Today** or Home returns to today. In DOSBox, click the game window once afterwards if it asks for the mouse.
 
-Both games begin at 08:00. Shattered Lands starts on 15 Macro in Priest's Defiance.
-Wake starts on 15 Octavus the following year, Wind's Reverence.
-Check the Journal for the year and saves for the date. [Birthdays](CHARACTERS.md#ages) count.
+Both games begin at 08:00. Shattered Lands starts on 15 Macro in the year of Priest's Defiance.
+Wake starts on 15 Octavus of the following year, Wind's Reverence. The combat log and your quick saves show the date,
+and the Journal adds the year. Characters grow a year older on their [birthdays](CHARACTERS.md#ages).
 
-A year lasts 375 days. Each of twelve months lasts 30 days.
-A five-day festival follows every fourth month. A king's age lasts 77 years.
+A year has 375 days: twelve months of 30 days, and a festival of five days after every fourth month.
+A king's age has 77 years.
 
 ![Months and festivals in order](docs/merchants-calendar.png)
 
@@ -245,15 +269,16 @@ A five-day festival follows every fourth month. A king's age lasts 77 years.
 
 ### Festivals
 
-**Prize spoilers for Shattered Lands.** Both games mark Dessalia, Assalia and Zenalia below the month.
-Highest Sun opens the year and Lowest Sun marks its middle. Look for gold dates.
-Wide view lists all five. After 16 days visit [shops](#shops) for Dessalia in Shattered Lands or Assalia in Wake.
-Watch the log and listen for merchants' greetings.
+**Prize spoilers for Shattered Lands.** Both games keep five festivals. Dessalia, Assalia and Zenalia last five days each.
+Highest Sun is the first day of the year and Lowest Sun the middle one. The calendar shows their days in gold.
+The first festival comes after 16 days: Dessalia in Shattered Lands, Assalia in Wake.
+On a festival day [shops](#shops) are cheaper, the combat log names the festival, and some merchants wish you a happy one.
 
-In Shattered Lands the arena crowd throws twice as many purses on festival days.
-During your first 375 days collect each pair once, including the next Highest Sun.
-Look at the leader's feet on your first arena visit that festival or by the big chests in your Teaquetzl hut.
-Talk to Chahl to hear which festival it is.
+In Shattered Lands the arena crowd also throws twice as many coins on a festival day.
+During your first 375 days, each festival brings one pair of prizes. The Highest Sun after them counts too.
+On your first arena visit of the festival, the prizes lie at your leader's feet.
+Once you have a hut in Teaquetzl, prizes you haven't won in the arena wait there, by the big chests.
+Chahl tells you which festival it is.
 
 | Festival | Prizes |
 |---|---|
@@ -263,14 +288,14 @@ Talk to Chahl to hear which festival it is.
 | Zenalia | Mace +2, El's Shield |
 | Highest Sun | Great Sword +2, Bracers of Defense AC 5 |
 
-From fight 1,000 onwards, visit the arena on a festival day for the king's gifts, El's Drinker +2 and Bone Gythka +3.
+From your 1,000th arena fight on, your first visit on a festival day brings the king's gifts: El's Drinker +2 and the Bone Gythka +3.
 
 ## The world map
 
-Choose **World map** to pause and see visited places and roads, including those from older saves.
-Blue marks your party. Dust hides unexplored country. Major Tablelands cities appear immediately.
-Shattered Lands has Draj and Tablelands pages. Switch with their buttons or the arrow keys.
-Wake has only the Tablelands.
+Choose **World map** in the menu. The game pauses while the map shows the places you have been to and the roads you know.
+Places from an older save are there too. The blue arrow is your party. Dust covers the land you haven't seen,
+but the great cities of the Tablelands have their names from the start.
+Shattered Lands has two pages, Draj and Tablelands. Change them with the buttons or the arrow keys. Wake has only the Tablelands.
 
 ![Choosing a destination and travelling](docs/world-map-tour.gif)
 
@@ -278,55 +303,64 @@ Wake has only the Tablelands.
 
 ### Travel by the world map
 
-1. Hover over a visited place. Click to turn its name gold and check [journey time](#travel-and-waiting).
-2. Click it again to cancel or choose **Travel** to follow known roads.
-3. Each area takes the usual time and can bring enemies. YOU HAVE BEEN WAYLAID means the journey stopped.
-   Conversations and scenes also interrupt travel. Reopen the map to continue.
+1. Point at a place you have been to and click it. Its name turns gold, and the bar below shows the [journey time](#travel-and-waiting).
+2. Choose **Travel** to set out along the roads you know. A second click on the place takes the choice back.
+3. Each area on the way takes its usual time and can bring enemies. YOU HAVE BEEN WAYLAID! means they stopped you.
+   Conversations and scenes stop the journey too. Open the map again to go on.
 
-If you can't travel, read the message at the bottom. Start on open ground outside a fight.
-You may need to finish an escort or another part of the story first.
+If you can't travel, the bar at the bottom tells you why. Start on open ground, outside a fight.
+You may first have to finish leading somebody out, or another part of the story.
 
 **Location and story spoilers for both games follow.**
 
-- **Shattered Lands**. No travel from the pens or arena or during the final war. Walk into Draj, caves, castles and temples.
-  Cross the silt on foot or by skimmer for the Grey Isles.
-- **Wake**. You can leave from the streets of Tyr. Leave tree houses, tunnels and the tents of the Jann before trying to travel.
-  Take the Veiled Alliance tapestries to the volcano and giants' isles.
-  For the Jann's oasis ask the caravan master at Tyr's main gate. Take the caravan back too.
+- **Shattered Lands**: You can't travel from the slave pens or the arena, or during the last war.
+  Walk into Draj, caves, castles and temples from the land beside them. Cross the silt to the Grey Isles on foot or by skimmer.
+- **Wake**: You can set out from the streets of Tyr, but not from Humbleton's tree houses and tunnels or the tents of the Jann.
+  The Veiled Alliance's tapestries take you to the volcano and the giants' isles.
+  The caravan master at Tyr's main gate takes you to the Jann's oasis, and the same caravan brings you back.
 
 ## Day and night
 
-With **Day and night** enabled, the leader's square sets the light for the whole view.
-Outside, warm dusk gives way to blue night. Indoors the light dims at 18:00 and returns at 06:00.
-Turning the option off gives constant day. Lighting changes immediately.
+With **Day and night** on, the light outside follows the clock, warm at dusk and blue at night.
+Under a roof it dims at 18:00 and brightens again at 06:00. The place where your leader stands sets the light for the whole view.
+With the option off it is always day. A change works at once.
 
-Your strongest [carried light](ITEMS.md#carried-lights) counts. A torch lights 30 pixels around you, a hooded lantern 44
-and the Eternal Light Coin or Lantern of Continual Light 60.
-Candles reach 18 pixels, coals 24, wall torches and braziers 30, open fires and fire elementals 44.
-Cold hearths stay dark. Check fallen enemies for usable lights.
-Check [attacks](PLAYER-GUIDE.md#hitting), [fire priests](MAGIC.md#how-spells-work) and [hiding](PLAYER-GUIDE.md#hiding-in-shadows).
+Your party's lights show the ground around them. The strongest [light a character carries](ITEMS.md#carried-lights) counts.
+
+| Light | How far it reaches, in map squares |
+|---|---|
+| Candle | 1 |
+| Glowing coals | 1½ |
+| Torch, wall torch, brazier | 2 |
+| Hooded lantern, open fire, fire elemental | almost 3 |
+| Eternal Light Coin, Lantern of Continual Light | almost 4 |
+
+Some enemies carry a torch or a lantern, and you can take it from their bodies.
+The hour also changes [attacks](PLAYER-GUIDE.md#hitting), [a fire priest's spells](MAGIC.md#how-spells-work) and [hiding](PLAYER-GUIDE.md#hiding-in-shadows).
 
 **Night encounter spoilers**
 
-- **Shattered Lands**. Enter wilderness at night for twice the chance of wandering foes.
-  Wild Rampagers hunt only at night. Arena and story encounters stay fixed. Restart for this option to affect hunters.
-  At Arant's camp ten guards sleep and two stand watch. You'll miss the sleepers' XP. Once attacked the camp stops changing.
-- **Wake**. Once a night in Tyr, one to four feyrs appear on the first route you walk by the Pyramid, middle street or south road.
-  Each has 18 HP and AC 2. A bite deals 1d4. Save against spells or flee for 2d6 rounds.
-  Each kill earns 975 XP. Dawn removes survivors for no XP. Killing the Mistress of the Garden ends visits.
-- **Both**. Visit the Elven Caravan in Shattered Lands or Shadow Square in Tyr after dark.
-  Regular shops and quests remain. Bet 5, 20 or 50 ceramic pieces against the Elven Gambler. Roll two dice. He wins ties.
-  Attack anyone in the night gathering and they scatter. Visit by day before they return.
-  In older saves leave and re-enter for new night encounters.
-- At the caravan Madame Larissa offers a clue for 50 pieces. No clue, no fee.
-  South of the Shadow Square fire, the Night Trader restocks [twelve items](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel) each evening.
+- **Shattered Lands**: Enter the wilderness between 18:00 and 06:00 and wandering foes are twice as likely.
+  The wild rampager hunts only then. Fights in the arena and the story stay as they are.
+  After you switch Day and night on or off, this changes from the next start.
+  In Arant's camp ten of the twelve guards sleep at night. A raid is easier then, but you miss the sleepers' XP.
+  Once you have attacked the camp, the hour no longer matters there.
+- **Wake**: Once a night in Tyr, one to four feyrs appear near the Pyramid, in the middle street or on the south road.
+  Each has 18 HP and AC 2, and its bite does 1d4. Save against spells, or you flee for 2d6 rounds. Each is worth 975 XP.
+  Those left at dawn disappear, for no XP. They stop coming after the death of the Mistress of the Garden.
+- **Both games**: After dark, elves dance at the Elven Caravan in Shattered Lands and in Shadow Square in Tyr. The usual shops and quests are still there.
+  The Elven Gambler bets 5, 20 or 50 ceramic pieces on two dice each. A tie goes to the elf.
+  Attack one of them and all of them run. They come back at night after you have been there by day.
+  If your save was made there with an older version of the mod, leave the area and come back.
+- At the caravan, Madame Larissa sells you a clue for 50 ceramic pieces. If there is none left, it costs nothing.
+  South of the fire in Shadow Square, the Night Trader sells [twelve things](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel), new each evening.
 
 ## Travel and waiting
 
-**Check for [poison](PLAYER-GUIDE.md#getting-started) before leaving.** Timed spells can expire and [PSP](PLAYER-GUIDE.md#psionics) recover.
-Torches don't burn down during travel or waits. Check the log for elapsed time.
-Doors, stairs, caves, city crossings and magical shortcuts take no time.
-Disable **Travel time** to remove these journey times immediately.
+Going from one region to the next takes hours of the game's day. The combat log tells you how many.
+**Cure anyone who is [poisoned](PLAYER-GUIDE.md#getting-started) before you set out**, or they die on the way.
+Timed spells can end, and [PSP](PLAYER-GUIDE.md#psionics) come back. Torches in hand don't burn down.
+Doors, stairs, caves, city streets and magical shortcuts take no time. Turn off **Travel time** in Options and no journey does.
 
 | Way | Hours |
 | --- | --- |
@@ -339,20 +373,20 @@ Disable **Travel time** to remove these journey times immediately.
 | Wake of the Ravager: Tyr and Humbleton forest | 2 |
 | the caravan between Tyr and the Jann Oasis | 2 days |
 
-Outside combat use Look on a fire ring.
+Outside combat, click a fire ring with the Look pointer (the eye) and choose:
 
-- [Rest](MAGIC.md#resting) eight hours.
-- Wait until dawn or dusk. Eight hours or longer counts as one rest.
-- Wait one, two or four hours. Short waits restore no spells or health except regeneration from Constitution 20 or higher.
+- **Rest for eight hours**: a full [rest](MAGIC.md#resting).
+- **Wait until dusk** (18:00) or **until dawn** (06:00). A wait of eight hours or more counts as one rest.
+- **Wait a few hours**: one, two or four. This brings back PSP but no spells, and no health unless Constitution is 20 or higher.
 
-In Wake, paying for a room at an inn starts your rest immediately.
-Check [the volcano warning](RAVAGER.md#the-volcano) before resting there (story spoilers).
+In Wake, paying for a room at an inn starts your rest at once.
+Read [the volcano warning](RAVAGER.md#the-volcano) before you rest there (story spoilers).
 
 ![Rest and wait choices](docs/fire-ring-menu.png)
 
 ## Game speed
 
-Choose a speed under **Options → DOSBox** before the next start.
+Choose a speed under **Options → DOSBox**. It counts from the next start.
 See [system requirements](README.md#suggested-system-requirements).
 
 ### Speed presets by engine
@@ -367,82 +401,86 @@ Both DOSBox versions offer the same choices. Recompiled ignores this setting.
 
 ### Steady pace
 
-Leave **Steady pace** on to keep walking smoothly. On busy maps it skips pictures to maintain speed.
-Fights show every frame. Recompiled asks to rebuild after a change.
+Leave **Steady pace** on for smooth walking. On a busy map the game then skips pictures instead of slowing down.
+Fights show every picture. Recompiled asks to build the game again after a change.
 
 ![Same walk at half speed. Steady pace is on at right.](docs/steady-pace.gif)
 
 ## How the party looks
 
-Change race, sex or class in creation to preview [outfits and portraits](OUTFITS.md).
-Humans show the active class. Other races show class combinations except thri-kreen, who keep one portrait.
-Elves have pointed ears. Half-elves have their own figures. Cilla uses the elf figure after loading or changing areas.
+Change the race, sex or class on the creation screen to see each [outfit and portrait](OUTFITS.md).
+Humans wear the outfit of their active class. Other races have one for each combination of classes, but thri-kreen have a single look.
+Elves have pointed ears, and half-elves have figures of their own.
 
 ![Humans, elves and half-elves](docs/half-elves.png)
 
-Gear changes show immediately. Thri-kreen show only weapons and shields.
-A druid's cape can hide armour and belts. Some figures have little clothing to recolour.
+What a character wears and holds shows on the figure at once. Thri-kreen show only weapons and shields.
+A druid's cape can hide armour and belts, and a figure with few clothes shows little of its armour.
 
-| Look for | Meaning |
+| What you see | What it means |
 |---|---|
-| Weapons in hand | Shape and colour show type and material. Check the back for bows and the hip for slings or chatkchas. |
-| Circlet | Feather for leather, dark stone for iron, spikes for bone. |
-| Colour changes | Armour, cloak, boots or belt. Hair greys with age. |
-| Glints or sparks | [Magic equipment](ITEMS.md#icons-and-names). Conjured weapons glow. |
-| Shadow or dust | Living figures cast shadows. Walking on sand or dirt raises dust. |
-| See-through figure | Hidden or invisible. Detect Invisibility or ready Shadowseeker to see invisible foes clearly. |
+| Weapons | The shape is the type and the colour the material. Bows hang on the back, slings and chatkchas at the hip. |
+| A circlet | A helm: a feather for leather, a dark stone for iron, spikes for bone. |
+| New colours | Armour, a cloak, boots or a belt. Hair goes grey with age. |
+| Glints or sparks | [Magic equipment](ITEMS.md#icons-and-names). Weapons made by a spell glow. |
+| Shadows and dust | Living figures cast shadows. Steps on sand or dirt raise dust. |
+| A see-through figure | Someone hidden or invisible. With Detect Invisibility, or Shadowseeker in hand, you see invisible foes as usual. |
 
 ![Party with magic weapons](docs/magic-glint.gif)
 
 ![A hidden thief becomes visible on attacking](docs/backstab-see-through.gif)
 
-Other people can show different weapons even with the same face.
-Look for a mirrored eye for Gaze Reflection and a blue shield for Wake's Serten's Spell Immunity.
-On the ground watch for circling blades, thorns, Fire Seeds bursts and Whirlwind's dust funnel.
+People you meet show the weapons they carry, even when two of them share a face.
+Some spells show on the ground: Blade Barrier as a ring of blades, Wall of Thorns as thorns, Fire Seeds as bursts of fire
+and Whirlwind as a funnel of dust.
 
 ![Whirlwind in the arena](docs/whirlwind.gif)
 
 ## The Grey Isles
 
-**Shattered Lands only. Mild spoilers.** Available in every mod game. Aim for levels 7–10.
-Bring a +2 weapon or better to hurt the tunnel guardian.
+**Shattered Lands only. Mild spoilers.** The Isles are open in every game with the mod. They suit levels 7–10.
+Bring a weapon of +2 or better, because a lesser one can't hurt the guardian of the tunnel.
 
-- Ask Laussa or the sage about the tunnel. Take the eastern ridge opening in the Elven Slavers' area.
-  Cross the Far Sands past the salt traders. Follow the tunnel lamps to the merchants' isle. Take a skimmer between isles.
-- Rest at the traders' camp, by the tunnel lamp keeper (water nearby) or in the Druid's grove.
-  Earn the tribe's trust to use the shaman's fire.
-  Rest before the merchants' isle. Neither it nor the outpost has a bed.
-- Visit the outpost gate and the market's only shop, the relic trader, by day. Return at night for different encounters.
-  Some enemies return. Search containers, junk and skeletons. Complete armour and earn XP for helping people.
-- Heed the [tomb warning](PEOPLE.md#the-judge-in-the-tomb). That hard fight is optional.
-  Check the Journal under The Grey Isles road and The Grey Isles or [read the walkthrough](PEOPLE.md#the-way-through-the-isles).
-  Turning off new items replaces magic finds with plain gear.
+- **The way there**: Laussa and the sage can tell you about the tunnel. Go through the opening in the ridge on the east side of the
+  Elven Slavers' area. Cross the Far Sands, past the salt traders, and follow the tunnel's lamps to the merchants' isle.
+  A skimmer sails between the isles.
+- **Resting**: Use the traders' camp, the fire by the tunnel's lamp keeper (with water nearby) or the Druid's grove.
+  Once the tribe trusts you, the shaman's fire is yours too.
+  The merchants' isle and the outpost have no bed, so rest before you cross.
+- **By day**: The outpost's gate and the only shop, the relic trader in the market, are open. Other people and foes come at night.
+- **Searching**: Look into containers, heaps of junk and skeletons. There is a set of armour to complete, and helping people earns XP.
+  Some enemies come back. With new items off, plain gear takes the place of the magic finds.
+- **One fight to leave alone**: Take the [warning on the tomb](PEOPLE.md#the-judge-in-the-tomb) seriously. No quest needs that fight.
+- **Stuck?** Look in the Journal under The Grey Isles road and The Grey Isles, or [read the walkthrough](PEOPLE.md#the-way-through-the-isles).
 
 ![Crossing the silt by skimmer](docs/skimmer-ride.gif)
 
 ## The City of Draj
 
-**Shattered Lands only. Mild spoilers.** Win the final battle, even in an older save.
-Aim for levels 8–12. Bring spells and +1 weapons or better. Small parties may need to talk their way through.
+**Shattered Lands only. Mild spoilers.** The city opens once you have won the final battle, even in an older save.
+It suits levels 8–12. Bring spells and weapons of +1 or better. A small party may have to talk its way through.
 
-- Ask the serf in Teaquetzl for directions or go straight to the field drain.
-  In the sewers climb the broken pipe leaking green dye.
-- Talk, pay or back away from guards. Helping people opens doors. Change leaders to try other race or class replies.
-  Killing or insulting a guard turns all guards hostile. Leave through the sewers until night or morning to clear the alarm.
-- By day shop with the Obsidian Smith, Fruit Seller and Cloak Seller. The smith and Cloak Seller each have two magic items.
-  Search jars and chests. Replace the west wall obelisk's gem to travel there with Llod's Rod.
-- Take the east alley to House Tsalaxa's villa. With new items off one treasure becomes Arrows +2.
-  Head north for the pyramid. At night fewer guards patrol and you can pass the temple gate.
-- Rest north of the Warren Chief in the sewers. Try the wheel or Tari guard for the gate.
-  In the pyramid rest with the jaguar keeper or behind the kitchen. No market or villa fires, but a friend in the villa offers a bed.
-- Follow the arena corridor to the old pens. The arena fight is difficult and optional.
-  Find side stories at a market seller, in the pens and at chapter end. Choices affect each outcome.
-  Check The city of Draj in the Journal or [read the walkthrough](PEOPLE.md#the-way-through-draj).
+- **The way in**: A serf in Teaquetzl tells you how, or you can go straight to the drain in the fields.
+  In the sewers, climb the broken pipe that leaks green dye. You come out in the market.
+- **Guards**: Talk, pay or step back. Helping people opens doors, and some replies are only for one race or class, so try another leader.
+  If you kill or insult a guard, all of them attack. Leave by the sewers and come back after the next dusk or dawn.
+- **Shops**: The Obsidian Smith, the Fruit Seller and the Cloak Seller trade by day. The smith and the Cloak Seller have two magic items each.
+  Search the jars and chests as well.
+- **Other places**: An alley on the market's east side leads to House Tsalaxa's villa, and the pyramid stands to the north.
+  At night fewer guards patrol, and you can pass the temple's gate.
+  Put the gem back into the obelisk by the west wall, and Llod's Rod can bring you there.
+- **Resting**: In the sewers, rest north of the Warren Chief. A wheel or the Tari guard opens the gate.
+  In the pyramid, rest with the jaguar keeper or behind the kitchen. The market and the villa have no fire, but a friend in the villa offers a bed.
+- **The old pens and the arena**: A corridor joins them. The fight in the arena is hard, and you don't have to take it.
+- **Side stories**: One starts with a seller in the market, one in the old pens and one at the end of the chapter. Your choices change how they end.
+- **Stuck?** Look in the Journal under The city of Draj, or [read the walkthrough](PEOPLE.md#the-way-through-draj).
+
+With new items off, one treasure in the villa becomes Arrows +2.
 
 ![Draj market by day](docs/draj-market.png)
 
-You can [save normally](#saving-and-loading) throughout Draj and the Isles. [Older saves](README.md#compatibility-with-older-saves) carry over.
+You can [save as usual](#saving-and-loading) in Draj and on the Isles. [Older saves](README.md#compatibility-with-older-saves) work there too.
 
 ## No manual check
 
-Start either game through the Loader to skip the manual word question.
+Both games once asked for a word from their printed manual. Start them through the Loader and they don't ask.
