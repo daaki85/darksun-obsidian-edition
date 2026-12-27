@@ -219,6 +219,20 @@ See [aging](FEATURES.md#ages-and-magical-aging) for the risks of changing age.
 | `Gerakis's system shock (Restore Youth): d100 = 40, needs 99 or less (CON 22) -> survives` | Growing younger can kill in the same way. |
 | `Restore Youth: Gerakis has no magical years to take back (27, Gerakis's true age).` | The spell takes back only years that magic added. |
 
+## Falling and raising the dead
+
+See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead) for the rules.
+
+| Line | Meaning |
+|---|---|
+| `Jenna falls, bleeding at -3: dead at -10` | Jenna is Out Cold, 3 below 0, and has seven rounds to live. |
+| `Jenna bleeds, now at -4` | A round has passed without help. |
+| `Jenna takes 4 more, bleeding at -8` | A hit on someone who is down brings death closer. |
+| `Lex binds Jenna's wounds: Jenna stays at -8` | Lex spent the round beside Jenna. The bleeding has stopped. |
+| `Jenna is at -10: Jenna dies` | Only Raise Dead can help now. |
+| `Cenna's resurrection survival: d100 = 88, needs 98 or less (CON 17) -> survives` | Raise Dead worked. A higher roll than 98 would have lost Cenna for good. |
+| `Cenna is raised with 1 less CON and 3 hit points less at most, and can't act before a rest` | What the raising cost. |
+
 ## Everything else
 
 | Line | Meaning |

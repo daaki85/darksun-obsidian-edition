@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: bleeding, and Raise Dead by the book** (both games; Daaki, from the *Dungeon Master's Guide*'s pages on death)
+
+- A party member brought to 0 hit points loses one each round and dies at -10, unless cured, or helped by a companion who spends a turn
+  beside them. Raise Dead needs a roll by CON in both games and a failure is final; the raised one's most hit points fall with
+  the lost CON, and in Shattered Lands too they can't act until a rest. One switch in the Options tab, on by default.
+- **Fixed: Wake of the Ravager**: a Raise Dead roll equal to the chance failed.
+  ([play log](playtest/logs/2026-12-27-death-rules.md))
+
 **The manual is less than half as long, and begins with your first evening** (both games; Daaki, from a new player's review of it)
 
 - **New page: Your first evening.** From the title menu to the first fight, the first rest and the first save, click by click. It has a party of
