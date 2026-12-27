@@ -183,6 +183,20 @@ class TableTests(unittest.TestCase):
         self.assertEqual(ravobjects.mind_bar_bracelet(gff.read_gff(copy)), {})  # (once only)
         self.assertNotIn(ravobjects.MIND_BAR_FIX, ravager.objects_fixed(data, {ravobjects.MIND_BAR_FIX})[1])
 
+    def test_no_animation_without_a_step(self):
+        """The game plays a script's step 0 even where it has none, from whatever lies in memory: the Lower Mines stood
+        still at the Hourglass. The one script without a step gets one that draws nothing (FFh) and stays (bit 2)."""
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            data = f.read()
+        bare = {key for key, chunk in gff.read_gff(data).items() if key[0] == "SCMD" and len(chunk) < 80}
+        self.assertEqual(bare, {("SCMD", 3626)})
+        copy, done = ravager.objects_fixed(data)
+        self.assertIn(ravobjects.STILL_SCRIPT_FIX, done)
+        made = gff.read_gff(copy)
+        self.assertEqual(made["SCMD", 3626], b"\xff" * 72 + bytes((0xFF, 0, 2, 0, 0, 0, 0, 0)))
+        self.assertFalse([key for key, chunk in made.items() if key[0] == "SCMD" and len(chunk) < 80])
+        self.assertEqual(ravobjects.still_script(made), {})
+
     def test_item_names(self):
         """The helper's header names ITEM_NAMES (+196) and its room (+198), as ravager has them; the mod's
         names land at their places (the Short Sword, SL's 144h, at 258)."""
