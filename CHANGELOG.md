@@ -385,6 +385,16 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   `idlewhole.py` has its row in the module map. `docs/wide-creation-sl.png` is on the list of pictures to retake.
 - **Dev**: `test_doclinks` fails when a module has no row in the map.
 
+**Wrong lines in the manual** (branch `claude/manual-wrong-lines`, found by reading the manual as a new player)
+
+- **Docs**: fifteen lines were wrong or broken, and each was checked against the code before it was changed. The player's guide let a party
+  shoot at a foe in the dark from midnight to 03:00, didn't say where the difficulty setting is, and promised no places or people past the
+  arena while it names a few. The examples of the dice log are lines that it writes. A thief alone reaches 28th level in Wake, not 30th. The
+  Loader's page sent readers to Magic for what each spell does, which isn't there: a right-click in the USE screen tells it. The area editor's
+  first map is one list of six steps again, and Pehtucl's ring has one place, since the Isles have no switch.
+- **Docs**: Characters names two rules where a party is made: only a druid or a Healer cures poison or casts Raise Dead, and the spell never
+  works on an elf (Shattered Lands 0x7AEDC, Wake 0x66F26). They stood only in the player's guide.
+
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
 Obsidian Edition 3.0.0 ([release notes](release-notes/v3.0.0.md)). It was to be 2.22.0 until 26 December 2026: branches, issues, logs

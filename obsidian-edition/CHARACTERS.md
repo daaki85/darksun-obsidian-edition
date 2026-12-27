@@ -45,6 +45,10 @@ A new character starts at **3rd level**, or with several classes at **2nd level 
 also a preserver starts at 3rd as a thief).
 *In Wake of the Ravager:* 7th level, or 6th in each class, some of them 7th.
 
+**Take a druid, or a cleric with the [Healer](KITS.md#healer) kit.** No other class can cure poison
+(from 7th level) or cast Raise Dead (from 9th). A character who is still poisoned when the party rests
+dies ([getting started](PLAYER-GUIDE.md#getting-started)).
+
 ### Ability scores
 
 Each click of the die rolls a whole character:
@@ -163,6 +167,10 @@ poison and death). From 7th level it dodges missiles, the game's own rule: an ar
 a thrown weapon that hits it does nothing on a d20 over 8 (60%), with no save (the dice log shows the
 roll). It throws a chatkcha once more a round, and wears no armour (but the
 [Chitinward](ITEMS.md#the-chitinward), made for it), cloaks, belts, boots or rings.
+
+**An elf** can't be brought back by the spell Raise Dead ([raising the
+dead](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead)). *In Wake of the Ravager* the wizard spell
+Reincarnation can bring one back, in a new race.
 
 With each score rolled 8 to 20 before the adjustment, a race's scores run from
 8 to 20 plus its adjustment: a half-giant's STR 12 to 24, its DEX and INT 3 to
@@ -707,7 +715,7 @@ hide or silk) and leather shields.
 - A d6 at 10th too; hit dice rolled twice; levels up to the
   [XP cap](#experience-and-levels).
 
-**In Wake of the Ravager** (to 30th alone; [its levels, THAC0, hit points and saves](#in-wake-of-the-ravager)): the [skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)
+**In Wake of the Ravager** (to 28th alone; [its levels, THAC0, hit points and saves](#in-wake-of-the-ravager)): the [skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)
 go on to 17th (the table's open locks and find/remove traps reach 99 at 17th, hide in shadows from 15th;
 still no chance above 95), the same past it; a backstab
 multiplies the weapon's dice ×5 from 13th (an Assassin's ×6).

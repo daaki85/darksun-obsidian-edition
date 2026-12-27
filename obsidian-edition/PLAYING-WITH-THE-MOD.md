@@ -804,8 +804,7 @@ bare, as drawn for the mod.
 wear the outfit of their class (the mage in a plum mantle, the thief hooded, the psionicist in
 teal, the druid in a long green cape). Dwarves, elves, half-elves, half-giants, halflings and the mul
 wear an outfit for their whole class combination. Each half-elf has 48 outfits, among them the Cleric/Preserver's cream and
-plum robe. The thri-kreen, and combinations outside the outfit roster (such as an elf with Druid
-among her classes), keep the game's own figure. The creation screen's small figure wears the outfit
+plum robe. The thri-kreen keeps the game's own figure. The creation screen's small figure wears the outfit
 of the class (or classes) picked, and changes as the class, race or sex does. The outfits were drawn
 for the mod on the game's own figures and poses: every outfit and painting, race by race, is on
 [Outfits and portraits](OUTFITS.md).

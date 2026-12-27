@@ -15,9 +15,9 @@ thieves' skills, psionics and equipment), with the tables you need.
   (what the mod adds to the screens and controls: looking at a monster, shops, day and night, game
   speed, how the party looks).
 
-It is **spoiler-free**: no places, people or quests past the opening arena but those the labels of
-[the Options tab](LOADER.md#the-options-tab-at-a-glance) name (the slave pens, Celgor, Semyon, Dinos's
-cooked vulture, Scar and the champions' bout), and no word of where any item is found.
+It is **spoiler-free** but for small things. It names a few people and places from after the arena, such as
+the slave pens and Celgor, who sells scrolls there. It says what Celgor sells and which scrolls defilers
+carry. It doesn't tell the story, solve a quest or say where any other item is.
 
 Everything here is the mod with its **default options**, as **the Loader** (the program that starts the
 game with the mod) sets them. Most rule changes are
@@ -210,7 +210,7 @@ To-hit changes with:
   night](PLAYING-WITH-THE-MOD.md#day-and-night)). Bring a light, or wait for the moons.
 
   ```
-  Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 12+ (45%), hits AC 3, target AC 2 -> miss
+  Tezral attacks Zombie with Wooden Bow (1d8): d20 = 5, needs 6+ (75%), hits AC 9, target AC 8 -> miss
       THAC0 14, +1 DEX, -1 moonlight = 14
   ```
 
@@ -488,8 +488,8 @@ Foes who find it again start a new fight.
 
 ### Difficulty
 
-The game's own setting, **GAME DIFFICULTY** in its preferences, is Easy, Balanced, Hard or Hideous, and starts at
-Balanced. It changes two things for every creature outside the party, allies among them:
+Press **Esc** and choose **Options**. The third bar is the game's own setting, **GAME DIFFICULTY**: Easy, Balanced,
+Hard or Hideous. It starts at Balanced. It changes two things for every creature outside the party, allies among them:
 
 | | Easy | Balanced | Hard | Hideous |
 |---|---|---|---|---|
@@ -499,8 +499,8 @@ Balanced. It changes two things for every creature outside the party, allies amo
 Hit points are set when a creature first appears, so a change leaves those already on the map as they were.
 
 *In Wake of the Ravager* the original game turns it to Hideous when a character you made in Shattered Lands joins; the mod
-leaves it as you set it. A party brought over before that was mended may still be on Hideous, so look at the
-preferences. The setting also decides how long the party has at [the volcano](RAVAGER.md#the-mod-in-the-sequel).
+leaves it as you set it. A party brought over before that was mended may still be on Hideous, so check this
+bar. The setting also decides how long the party has at [the volcano](RAVAGER.md#the-mod-in-the-sequel).
 
 ### Monsters
 
@@ -999,9 +999,8 @@ outright, plus or no plus, and the Babau's touch can destroy armour and weapons 
 
 ### New items
 
-The mod adds items the game never had, or never placed: here is what each
-is, not where it is ([Items](ITEMS.md) lists that, with spoilers, for those
-who want it). [Magic weapons by class](#magic-weapons-by-class) has a table of who can wield which. *In Wake of the Ravager:* the mod's weapons, its lights and some
+The mod adds items the game never had, or never placed. Here is what each
+is. To find them, see [Items](ITEMS.md), which has spoilers. [Magic weapons by class](#magic-weapons-by-class) has a table of who can wield which. *In Wake of the Ravager:* the mod's weapons, its lights and some
 of its armour and magic clothes are in the shops and on the people, and the game's own bracers are Bracers of Defense ([the mod's
 gear](RAVAGER.md#the-mods-gear-in-the-sequel)); the rest come with a party taken across.
 
@@ -1140,9 +1139,9 @@ The game's own Grey's Scale arm and leg armour is +2 with the mod, AC 3 each
   first. Daylight halves their chance, and rangers' indoors.
 - **Plain wood, bone, stone and obsidian weapons can break** (clubs and
   quarterstaffs can't); magic ones never do.
-- **Fight at night by a light.** Under the open sky a blow or shot at a foe in the dark is 1 worse
-  (3 from midnight to 03:00) but for a dwarf, elf or half-elf; a foe in anyone's torchlight is seen
-  ([hitting](#hitting)).
+- **Fight at night by a light.** Under the open sky, an attack on a foe in the dark is 1 worse. From
+  midnight to 03:00 it is 3 worse, and you can't shoot or throw at that foe. Dwarves, elves and half-elves
+  see in the dark, and anyone can see a foe who stands in a light ([hitting](#hitting)).
 - **Spell damage stops growing at caster level 10.**
 - **Wait** puts a character later in the round. A hidden thief or ranger stays hidden meanwhile.
 - **Ready a missile weapon and a melee weapon:** the game uses whichever fits
