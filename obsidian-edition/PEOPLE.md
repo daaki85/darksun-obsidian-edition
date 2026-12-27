@@ -62,7 +62,7 @@ If you insult him, take it back and he is friendly again. If you threaten to tel
 
 If you attack him, the guards near him join in. He has no spells up there, but he has AC 1, a fighter's accuracy and the saves of both his classes. Killing him gives **2,000 XP**. On his body you find what he still wears and one of his unsold scrolls.
 
-![Celgor's talk with "Show us what you have", and his shop: his face over his Cloak, Ashen Robe (6,000 ceramic) and Quarterstaff and the first three of his scrolls (9,000, 9,000 and 6,000), MORE for the rest](docs/celgor-shop.png)
+![Celgor's talk with "Show us what you have", and his shop in the wide view: six scrolls from 3,000 to 9,000 ceramic, his cloak, the Ashen Robe and his quarterstaff](docs/celgor-shop.png)
 
 ## Semyon
 

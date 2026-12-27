@@ -414,8 +414,6 @@ Before it:
    Retake the docs pictures that the release's changes made out of date: what the outfits and paintings
    change is in the guide's "Pictures for the docs" ([the 2.20.0 round's
    log](../playtest/logs/2026-11-29-release-pictures.md) is an example).
-   **Due now** (27 December 2026): `docs/wide-creation-sl.png`, whose Battle Mage's box has the longer text of 3.0.0
-   ([how](../playtest/RESEARCH-PICTURES.md)).
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
    and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
    pages and `reports/`.

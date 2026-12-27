@@ -387,6 +387,7 @@ Run `Area Editor.bat` to build a map and connect it to the game. **Both games.**
 - See people and creatures move while standing still. **Both games.**
 - Choose spells, powers and a kit on the wide character screen. **Both games.**
 - Set your starting zoom and adjust how the map scrolls. **Both games.**
+- Watch a fight without the map jumping to whoever acts. **Both games.**
 - Read class and kit advice on the wide creation screen. **Both games.**
 - Examine an item in wide view to see its full name and powers. **Both games.**
 

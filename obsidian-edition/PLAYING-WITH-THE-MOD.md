@@ -142,6 +142,7 @@ In Recompiled the marks cover the whole picture. To move its window, drag the ti
   Turning the wheel [zooms in Recompiled's wide view](RECOMPILED.md#zoom). DOSBox can't zoom.
 - In combat the view follows a figure only when it walks off the screen. If you move the view in an enemy's turn, it stays where you put it.
   It still goes to each attack and spell for a moment. **Space** or your next turn makes it follow the enemies again.
+  In Recompiled's wide view [the map stays where you put it](RECOMPILED.md#the-map-in-the-wide-view).
 - After combat the view returns to the leader if the party is off the screen.
 - The whole party shows on the map. **6** gathers everyone into the leader until the next fight or load, and **5** spreads them out again.
 - When the computer plays a turn, the pointer changes to Walk by itself. If it holds an item, put the item down first.

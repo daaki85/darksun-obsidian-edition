@@ -71,6 +71,9 @@ Releases, newest first (2.20.0 and older in the archive):
   ([play log](playtest/logs/2026-12-27-first-evening.md)).
 - The manual on scrolls above the caster's level: a preserver may learn a spell of any level, and it waits until that level is
   reached ([play log](playtest/logs/2026-12-27-creation-leftovers.md)).
+- **The pictures**: all 903 compared with both games as they are now. Twelve are new, in widescreen where they can be: the inventories, the wide
+  creation screen, the weapon windows, the experience line, the names under Alt, the Journal's talks and Celgor's shop
+  ([log](playtest/logs/2026-12-27-manual-pictures.md)).
 - **Dev**: `tools/manual_length.py` lists the sections over their word guideline (`tools/manual_guidelines.txt`) and the long sentences. It only reports.
 
 **Fixed** F1 in the area editor opens a local guide even when offline.

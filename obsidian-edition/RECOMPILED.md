@@ -105,7 +105,7 @@ In the original games somebody who isn't walking or fighting is a still picture.
 Dark Sun Recompiled fills a wide screen (16:9). DOSBox shows the games' own squarer picture (4:3). The pictures below put the two side
 by side. If you'd rather play in 4:3 here too, switch off **Wide view** on the Options tab.
 
-The game underneath is the same. It still sees only its own small view, in the middle of the window, so a few things happen only there.
+The game underneath is the same. It still sees only its own small view, a part of the wide one, so a few things happen only there.
 
 ### The map in the wide view
 
@@ -113,12 +113,13 @@ The game underneath is the same. It still sees only its own small view, in the m
 
 ![Tyr in Wake of the Ravager, in the game's own picture and in the wide view](docs/wide-map-ravager.png)
 
+- **The map stays where you put it** while others act. When your party or whoever acts is off the picture, near its edge or under the
+  combat log, it glides to them. **H** brings it back to the leader.
 - **Click anywhere to walk there.** The party finds its own way, up to 80 squares.
 - **Looking and talking** reach 20 squares, but not through walls. The pointer has a red ring over whoever you can't reach.
-- **In a fight**, or with the look pointer, a spell or a shot, a click far out first scrolls the map there. Then it counts.
-- **The chance to hit and words such as "Miss"** show only over figures in the middle of the map.
+- **The chance to hit** shows over enemies near the member whose turn it is, not over those far out.
 - **Enemies may step in from the side.** The game brings some of them on where it thinks that you can't see them.
-- **To scroll**, put the pointer at the window's edge, or hold the mouse wheel down and drag. The map glides, where DOSBox moves it in small jumps.
+- **To scroll**, put the pointer at the window's edge, or hold the mouse wheel down and drag.
 
 ### Zoom
 

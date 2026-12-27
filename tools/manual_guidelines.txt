@@ -43,7 +43,7 @@ recompiled.html 38
 recompiled.html#the-program-and-the-mod 610
 recompiled.html#figures-that-move-while-they-stand 127
 recompiled.html#the-wide-view 71
-recompiled.html#the-map-in-the-wide-view 129
+recompiled.html#the-map-in-the-wide-view 134
 recompiled.html#zoom 102
 recompiled.html#the-inventory-and-shops-in-the-wide-view 129
 recompiled.html#making-characters-in-the-wide-view 99
@@ -150,7 +150,7 @@ playing-with-the-mod.html#looking-at-a-monster 93
 playing-with-the-mod.html#names-over-figures 86
 playing-with-the-mod.html#choosing-an-enemy-tab-and-enter 77
 playing-with-the-mod.html#showing-what-can-be-used-alt 160
-playing-with-the-mod.html#the-map-the-view-and-the-pointer 169
+playing-with-the-mod.html#the-map-the-view-and-the-pointer 180
 playing-with-the-mod.html#keys-on-the-screens-t-s-m-u-and-i 146
 playing-with-the-mod.html#shops 51
 playing-with-the-mod.html#what-the-screens-show 461
@@ -247,7 +247,7 @@ features.html#travel-time-and-waiting 15
 features.html#travel-by-the-world-map 13
 features.html#the-merchants-calendar 12
 features.html#picture-and-music 20
-features.html#dark-sun-recompiled 75
+features.html#dark-sun-recompiled 87
 features.html#wake-of-the-ravager 193
 features.html#shattered-lands-screens-and-icons-in-the-sequel 29
 features.html#saves 0
