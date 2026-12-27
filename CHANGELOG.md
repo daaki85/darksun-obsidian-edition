@@ -406,6 +406,16 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
 - **Docs**: Characters names two rules where a party is made: only a druid or a Healer cures poison or casts Raise Dead, and the spell never
   works on an elf (Shattered Lands 0x7AEDC, Wake 0x66F26). They stood only in the player's guide.
 
+**Names, slips and the log's words** (branch `claude/playtest-names-and-words`, the playtests' finds, both games)
+
+- **Fixed**: Wake's Journal gave some people two names or another's: Sirah was "Sirah / miner", Gripnens and Kalaobuta were someone else.
+  Each is named now, and Tyr's passers-by are `Citizen of Tyr`. All shared portraits of both games were gone through.
+- **Fixed: the game's text**: 101 slips more, 87 in Wake and 14 in Shattered Lands: misspellings, names spelled two ways, small letters after
+  a full stop, doubled words, and sentences printed with no space between them. Dialects and the psurlons' hiss stay.
+- **Changed**: the dice log says "already at full health" for a rest that heals nothing and "was 8/26" when the most hit points change,
+  and a name the game made with a space at its end is written without it.
+- **Dev**: `text_repairs` takes two fixes in one command. The names' test fails when a face of two names speaks and no one is given.
+
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
 Obsidian Edition 3.0.0 ([release notes](release-notes/v3.0.0.md)). It was to be 2.22.0 until 26 December 2026: branches, issues, logs

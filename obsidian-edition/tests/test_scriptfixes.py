@@ -472,7 +472,8 @@ class TextTests(unittest.TestCase):
             with self.subTest(f"{number} {words}"):
                 printed = " ".join(t for o in gpl.decode(scripts[("GPL ", number)], types) for t in gpl.strings(o) if t)
                 self.assertIn(mended, printed)
-                self.assertNotIn(words, printed)
+                if words not in mended:  # (a space added after it)
+                    self.assertNotIn(words, printed)
 
     def test_shorter_text_padded(self):
         """A mended string shorter than the game's keeps the command's length, spaces after its last string."""
