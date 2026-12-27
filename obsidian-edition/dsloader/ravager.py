@@ -761,6 +761,9 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("held_pointer", 0x2039A, bytes.fromhex("558beca196453b064014740aa3401450"),
           bytes.fromhex("a19645833e341aff7402b003a3401450")),
     _sl("held_pointer_end", 0x203AF),
+    # SL's: the pointer's mode kept as a window opens with a thing held
+    Patch("pointer_kept", 0x20380, bytes.fromhex("a14014a39645833e401400740489164014"),
+          bytes.fromhex("a140140bc07407a3964589164014909090")),
     # SL's: a right-click on a spell's page closes it, no more
     Patch("spell_page_again", 0x995F6,
           bytes.fromhex("8b36622ea1622e6bc017c41ec11903d826833f007d13a1622e6bc0178b1ec11903d8268b07f7d8eb0fa1622e6bc017c4"
@@ -3086,15 +3089,19 @@ def rated_table(types: bytes) -> bytes:
 # (7B99Ah, as an item is put on), so Ular's Collar, DEX +3 by its charges, gave DEX 25 once it was taken off and put on
 # again. Without the bit its power goes to +2, as any other worn item's, the charges stay, and it is one item at its
 # own price (playtest/logs/2026-12-26-silk-robe-and-collar.md). RAV_SKIP=single_necks is the control.
+# The Metal Daggers +1 and +2 (objects 731 and 745) are of a stacking type of their own (99) too, each a stack of none: a
+# shop asked and paid their price times 0, so one cost nothing and sold for nothing. Without the bit each is one dagger at
+# its price, in a saved game as well (playtest/logs/2026-12-27-wake-playtest-faults.md).
 TYPE_FLAGS = 0x0B
 STACKS = 0x02
 NECK_TYPE = 70
+SINGLE_TYPES = (NECK_TYPE, 99)
 NECKS_SKIP = "single_necks"
 
 
 def single(record: bytes, kind: int) -> bytes:
-    """The sequel's type record RECORD of type KIND, the neck's (NECK_TYPE) without its stacking bit; any other as it is."""
-    if kind != NECK_TYPE or len(record) != TYPE_SIZE or not record[TYPE_FLAGS] & STACKS:
+    """The sequel's type record RECORD of type KIND, one of SINGLE_TYPES without its stacking bit; any other as it is."""
+    if kind not in SINGLE_TYPES or len(record) != TYPE_SIZE or not record[TYPE_FLAGS] & STACKS:
         return record
     out = bytearray(record)
     out[TYPE_FLAGS] &= ~STACKS
@@ -3102,7 +3109,7 @@ def single(record: bytes, kind: int) -> bytes:
 
 
 def single_table(types: bytes) -> bytes:
-    """The sequel's type table TYPES (ALL 4) with neck items that don't stack."""
+    """The sequel's type table TYPES (ALL 4) with neck items and metal daggers that don't stack."""
     return b"".join(single(types[k * TYPE_SIZE:(k + 1) * TYPE_SIZE], k) for k in range(len(types) // TYPE_SIZE))
 
 
