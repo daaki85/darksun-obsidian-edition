@@ -798,9 +798,8 @@ def chunks(objects: gff.Chunks, wake: bool, held: bool = False) -> gff.Chunks:
         if not number or ("BMP ", number) not in objects or drawn.get(number) and drawn[number] <= still:
             continue
         users: Dict[int, List[int]] = {}  # (the objects drawn with it, by their script)
-        for (kind, obj), data in sorted(objects.items()):
-            if not wake and kind == "OJFF" and obj in drawn.get(number, ()) and obj not in still:
-                users.setdefault(struct.unpack_from("<H", data, 14)[0], []).append(obj)
+        for obj in () if wake else sorted(drawn.get(number, set()) - still):
+            users.setdefault(struct.unpack_from("<H", objects["OJFF", obj], 14)[0], []).append(obj)
         if set(users) <= {number}:  # (a script of its own number: all of the sequel's, and ours in both games)
             users = {number: []}
         for script, theirs in sorted(users.items()):

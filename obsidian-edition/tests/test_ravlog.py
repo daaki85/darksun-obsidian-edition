@@ -1406,8 +1406,8 @@ class CeramicsPassTests(unittest.TestCase):
             cre = bytearray(rt.CREATURE)
             cre[rt.CREATURE_NAME:rt.CREATURE_NAME + len(name)] = name
             chunks[("CHAR", place)] = dataitems_chunk(bytes(cre))
-            chunks[("CACT", place)] = b"\x18\x80"
-            chunks[("CERA", place)] = rt.ceramics_record(share, name)
+            chunks[("CACT", place)] = bytes((place, 0x80))
+            chunks[("CERA", place)] = rt.ceramics_record(share, name, 0x8000 + place)
         with open(os.path.join(self.dir.name, rt.ROSTER), "wb") as f:
             f.write(rt._gff_file(chunks))
         ravlog.apply_layout()
@@ -1418,11 +1418,13 @@ class CeramicsPassTests(unittest.TestCase):
         struct.pack_into("<HH", log.guest.mem, self.pointer, 0, self.numbers >> 4)
         struct.pack_into("<I", log.guest.mem, self.money_at, 5000)
         self.names = [b"Lex", b"Mara", b"Jenna", b""]
+        self.known = {b"Lex": 0x8026, b"Mara": 0x8015, b"Jenna": 0x8020}  # (their numbers)
         self.clock = 233
 
         def creature(i):
             rec = bytearray(game.CREATURE_SIZE)
             rec[rt.CREATURE_NAME:rt.CREATURE_NAME + len(self.names[i])] = self.names[i]
+            struct.pack_into("<H", rec, rt.CREATURE_NUMBER, self.known.get(self.names[i], 0))
             return bytes(rec)
         log.game = types.SimpleNamespace(creature=creature, guest=log.guest, ds=self.ds, load_seg=0x1000,
                                          game_time=lambda: self.clock, creating=lambda: False)
@@ -1500,6 +1502,7 @@ class CeramicsPassTests(unittest.TestCase):
         self.assertEqual(self.money(), 1001)
 
     def write_roster(self, shares):
+        """A roster of an older Loader's: the shares by name alone."""
         from dsloader import ravtransfer as rt
         chunks = {}
         for place, name, share in shares:
@@ -1507,7 +1510,7 @@ class CeramicsPassTests(unittest.TestCase):
             cre[rt.CREATURE_NAME:rt.CREATURE_NAME + len(name)] = name
             chunks[("CHAR", place)] = dataitems_chunk(bytes(cre))
             chunks[("CACT", place)] = b"\x18\x80"
-            chunks[("CERA", place)] = rt.ceramics_record(share, name)
+            chunks[("CERA", place)] = rt.CERAMICS_NO_NUMBER.pack(share, name)
         with open(os.path.join(self.dir.name, rt.ROSTER), "wb") as f:
             f.write(rt._gff_file(chunks))
 
@@ -1520,6 +1523,18 @@ class CeramicsPassTests(unittest.TestCase):
         self.assertEqual(self.money(), 0)
         paid = struct.unpack_from("<H", self.log.guest.mem, self.numbers + ravlog.CERAMICS_PAID * 2)[0]
         self.assertEqual(paid, (1 << 6) | 1)
+
+    def test_a_new_name(self):
+        """EDIT NAME on a crossed member before START GAME: the share and the story come all the same, by its number
+        (the roster keeps the old name), and another of the old name brings none of it."""
+        self.addCleanup(self.dir.cleanup)
+        self.bring(Lex=b"\1")
+        self.names[:2] = b"Rex", b"Lex"
+        self.known.update({b"Rex": 0x8026, b"Lex": 0x8015})
+        self.assertEqual(self.run_pass()[1:],
+                         ["Rex brings 501 ceramic pieces from Shattered Lands (the party's money: 501)",
+                          "Jenna brings 500 ceramic pieces from Shattered Lands (the party's money: 1,001)",
+                          "Rex brings the story so far from Shattered Lands"])
 
     def test_two_members_of_one_name(self):
         """Two members named alike each bring their own share (Codex's review of PR 755)."""
