@@ -280,6 +280,13 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
 - **Fixed**: WAIT in a fight ended a thief's or ranger's hiding, though it only moves the turn later in the round. They stay
   hidden until it comes round again, and the attack from behind with it, unless a foe attacks them or they are hurt meanwhile.
 - **Changed**: one try to hide a round. Waiting gave a new roll to one who had been seen, or had attacked.
+**Celgor's strength is his own** (Shattered Lands, branch `claude/celgor-own-sheet`)
+- **Fix**: once Celgor had won the opening show, the Trustee, Gilal, Mirlon, Dinos and Scar's three henchmen in the slave pens
+  were as strong as he was (10th level, 3/2 attacks, 2,000 XP each), and in any game with a defiler in the pens they were
+  5th-level defilers. They are the game's 3rd-level gladiators again, in saved games too. The game gives all creatures
+  whose records have one word one character sheet, and the pens' defiler had Dinos's; he has a word of his own now.
+- **Fix**: the Low Warrens' thugs had the Tari's numbers from the Monstrous Manual (HD 3, AC 6) by the same fault.
+- **Dev**: `ownsheet.py`, held by `test_ownsheet.py`. [Played](playtest/logs/2026-12-27-celgor-own-sheet.md).
 
 **One way of following the game** (both games, branch `claude/one-game-session`)
 - **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its

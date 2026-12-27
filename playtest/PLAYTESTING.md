@@ -1095,6 +1095,9 @@ who stands there, the ground and the doors.
 - **An ambush whose line shows but nobody comes, or one person of a crowd missing**: count the kinds of people on the map
   at that hour. The game has 12 character sheets besides the party's, one for each kind (`tests/test_draj_people.py` counts
   them for Draj). [Draj](logs/2026-12-23-draj-endings.md)
+- **Somebody with another creature's level or hit points**: creatures whose sheets have the same own word (+10h) share one sheet, and
+  the first made gives it its numbers. A creature the mod changes needs a word of its own (`dsloader/ownsheet.py`). The show in
+  the arena can be had either way by holding the Defiler or the Rampager at 1 hit point. [Celgor](logs/2026-12-27-celgor-own-sheet.md)
 - **Names in the talk log on a new map** come from its layout in `areas/sl/` (Draj's and the Isles' live there): leave a staged
   map's copies there until the play is over, or the log names whoever has the face in the stock game. [Draj](logs/2026-12-23-draj-endings.md)
 - **How hard is it? Several parties side by side** ([Draj](logs/2026-12-23-draj-side-by-side.md)): a checkout, a work folder, a

@@ -207,7 +207,8 @@ class WatchTests(unittest.TestCase):
         gd.recs[0] = _rec(32000, b"Gerakis", side=1)
         show.watch(gd)
         self.assertIsNone(show.fighters)
-        show.watch(self._gd(_rec(celgor.OBJECT, b"Defiler"), _rec(celgor.RAMPAGER, b"Rampager"), area=0x29))
+        with mock.patch.object(celgor, "mend_slaves", return_value=False):  # (test_ownsheet.py has it)
+            show.watch(self._gd(_rec(celgor.OBJECT, b"Defiler"), _rec(celgor.RAMPAGER, b"Rampager"), area=0x29))
         self.assertIsNone(show.fighters)
 
 
@@ -346,7 +347,9 @@ class PensStatsTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<h", mem, at)[0], celgor.HP)
             self.assertEqual(mem[at + game.CREATURE_THAC0], celgor.THAC0)
             self.assertEqual(mem[at + game.CREATURE_ABILITIES], celgor.STR)
-            got = mem[sheets + 7 * game.SHEET_SIZE:sheets + 8 * game.SHEET_SIZE]
+            number, = struct.unpack_from("<H", mem, at + game.CREATURE_SHEET_INDEX)  # (his own: ownsheet.py)
+            self.assertNotEqual(number, 7)
+            got = mem[sheets + number * game.SHEET_SIZE:sheets + (number + 1) * game.SHEET_SIZE]
             self.assertEqual(got[game.SHEET_LEVELS:game.SHEET_LEVELS + 3], celgor.LEVELS)
             self.assertEqual(mem[at + game.CREATURE_ABILITIES + 1], celgor.DEX)
             self.assertEqual(struct.unpack_from("b", got, game.SHEET_BASE_AC)[0], celgor.BASE_AC)
@@ -354,8 +357,8 @@ class PensStatsTests(unittest.TestCase):
             struct.pack_into("<h", mem, at, 30)  # (hurt later: not healed by the next pass)
             self.assertFalse(celgor.rename(gd))
             self.assertEqual(struct.unpack_from("<h", mem, at)[0], 30)
-        gd.numbers[celgor.RESULT] = 0  # (a game from before: Kalzith as he was)
-        self.assertFalse(celgor.rename(gd))
+            gd.numbers[celgor.RESULT] = 0  # (a game from before: Kalzith as he was)
+            self.assertFalse(celgor.rename(gd))
 
 
 class ShowSpellsTests(unittest.TestCase):
