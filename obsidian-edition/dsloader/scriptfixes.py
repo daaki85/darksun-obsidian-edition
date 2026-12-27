@@ -79,7 +79,7 @@ class Repair(NamedTuple):
     script: int  # GPL chunk
     at: int  # offset in it
     was: bytes
-    now: bytes  # (longer than WAS: run from after the script's end, the bytes at AT a jump there)
+    now: bytes  # (a different length from WAS: run from after the script's end, the bytes at AT a jump there)
     what: str
     relocate: Tuple[int, ...] = ()  # offsets in NOW of addresses written from its own start
 
@@ -763,6 +763,12 @@ TEXT_FIXES = (
     (185, 0x189, "Excuse me, but I have have", "Please excuse me, but I have"),
     (205, 0x5A3, "the fungus groves.", "the fungus groves. "),
     (211, 0x372, "one of the plateaus.", "one of the plateaus. "),
+    # Another pass through the talks. In 141 the preceding print ends with a space.
+    (40, 0x9AF, "Nevermind about", "Never mind about"),
+    (139, 0x382, "Oh, its you", "Oh, it's you"),
+    (141, 0x12E7, " Now get moving!", "Now get moving!"),
+    (181, 0xC79, "Nevermind, then", "Never mind, then"),
+    (186, 0x1655, "to your victory.", "to your victory. "),
 )
 
 
@@ -813,7 +819,7 @@ def _padded(x, pad: int):
 def text_repairs(fixes: Sequence[Tuple[int, int, str, str]], script: int, code: bytes,
                  field_types: bytes = b"", strict: bool = False) -> List[Repair]:
     """FIXES' (TEXT_FIXES' form) for GPL SCRIPT (CODE) as Repair's: each command whole, its strings
-    mended (a shorter command padded with spaces after its last string to its length; a command with two
+    mended (a shorter command padded after its last string unless another print follows; a command with two
     slips has a fix for each). One not found as expected is left out, or with STRICT raises gpl.ScriptError."""
     here: Dict[int, List[Tuple[str, str]]] = {}
     for number, at, words, mended in fixes:
@@ -831,7 +837,9 @@ def text_repairs(fixes: Sequence[Tuple[int, int, str, str]], script: int, code: 
                 if code[at:at + len(was)] != was or count[0] != 1:
                     raise gpl.ScriptError(f"no {words!r} at {at:X}h")
             now, pad = gpl.encode_op((op.code, args)), 0
-            while len(now) < len(was):
+            # Padding between consecutive prints would show up as extra spaces in the talk.
+            more = op.code == PRINT and code.startswith(bytes((PRINT,)), at + len(was))
+            while not more and len(now) < len(was):
                 pad += 1
                 if pad > 8:
                     raise gpl.ScriptError(f"no string to pad at {at:X}h")
@@ -846,7 +854,7 @@ def text_repairs(fixes: Sequence[Tuple[int, int, str, str]], script: int, code: 
 
 def repaired(script: int, code: bytes, repairs=None, longest: int = 0) -> bytes:
     """CODE (GPL SCRIPT) with the repairs that fit it (REPAIRS, or Wake of the Ravager's), no longer
-    than LONGEST (else the game's: SCRIPT_BUFFER less a margin): a longer one run from after the
+    than LONGEST (else the game's: SCRIPT_BUFFER less a margin): one of a different length run from after the
     script's end (after an exit, so a script that ran off its end still stops there), its bytes at AT
     a jump there and exits, and it a jump back."""
     limit = longest or _longest()
@@ -854,9 +862,9 @@ def repaired(script: int, code: bytes, repairs=None, longest: int = 0) -> bytes:
         return code
     out, added = bytearray(code), bytearray()
     for r in (REPAIRS if repairs is None else repairs):
-        if r.script != script or out[r.at:r.at + len(r.was)] != r.was or len(r.now) < len(r.was):
+        if r.script != script or out[r.at:r.at + len(r.was)] != r.was:
             continue
-        if len(r.now) > len(r.was) and len(r.was) < 3:  # (no room there for the jump, 3 bytes)
+        if len(r.now) != len(r.was) and len(r.was) < 3:  # (no room there for the jump, 3 bytes)
             continue
         if len(r.now) == len(r.was):
             out[r.at:r.at + len(r.was)] = r.now

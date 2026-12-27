@@ -655,8 +655,9 @@ class KitGearTests(FinishNewTests):
                     self.mem[self.TYPES + t * game.ITEM_TYPE_SIZE + restrict.TYPE_MATERIAL] = material
                     self.mem[self.TYPES + t * game.ITEM_TYPE_SIZE] = 0x01
                 self.give(weaponchoice.START_TYPE, weaponchoice.START_NAME, right)
-                weaponchoice.finish_new(self.gd)
+                lines = weaponchoice.finish_new(self.gd)
                 self.assertEqual(self.item(0), (type_, right))
+                self.assertNotIn("can't use", " ".join(lines))
 
     def test_war_kits_start_with_their_spec(self):
         """A Crusader's club and a Mind Warrior's become the weapon chosen on the weapon window; once. One whose
@@ -910,6 +911,15 @@ class KitGearTests(FinishNewTests):
         self.assertEqual(self.item(1), (4, left))
         self.assertIn("shield", out[0])
         self.assertEqual(weaponchoice.kit_gear(self.gd), [])
+
+    def test_battle_mage_can_use_the_weapon_in_the_other_hand(self):
+        from dsloader import weaponchoice
+        right, left = self.character(11, 2, ("dagger",))
+        self.give(17, 0x10, right)
+        self.give(17, 0x10, left)
+        lines = weaponchoice.kit_gear(self.gd)
+        self.assertIn("off hand", lines[0])
+        self.assertNotIn("can't use it", lines[0])
 
     def test_battle_mage_weapon(self):
         from dsloader import weaponchoice
