@@ -1,0 +1,48 @@
+# The first one-feature short: the wide view (2026-12-26)
+
+Daaki asked for fast shorts of one feature each in place of a trailer, the most noticeable changes first. Filmed on
+`obsidian-edition` a2bb34ae2 (3.0.0 before its release step) and Recompiled 5c44b8b. No game was saved. The film and
+the stills are in the project's files (`trailer/shorts/`).
+
+## The clips
+
+| Clip | Where | What it shows |
+| --- | --- | --- |
+| stock_open | `arena-celgor-user` in the unchanged game, plain DOSBox, `aspect=false` and a 320x200 window | the arena's gate as the 1993 game shows it |
+| sl_open | the same save on Recompiled, `gameclock.py 12` | the same moment wide; the wheel out to 2x, in to 5x, out; the walk to the platform |
+| sl_fight2 | the bout, the log hidden with L | two charges at a beetle |
+| pl_village, pl_pyramid, pl_market, pl_wild | `startat.py` 0x10 30 57, 0x30 83 84, 0x2e 83 66, 7 60 50 | places, a walk in each |
+| rav_street, rav_volcano | `ravager-after-ambush`; `startat.py --rav 0x3F 63 14 --long 13=14000` | Tyr with the wheel from 5x to 2x; the lava |
+
+## What was learnt
+
+- **The unchanged game and the wide view line up exactly**: a save loads with the same camera in both. In the picture
+  at the 2x zoom the 1993 screen is 640x400 at (640, 128) for that save; the wide picture holds 960x540 of the map
+  against 320x200, 8.1 times as much.
+- **Loading on Recompiled at 1920x1080**: `loadsave.sh` stays at the title menu there. In the picture, LOAD SAVED GAME is at (960, 590) and
+  LOAD at (1424, 272); start the dice log again after the load (`loadsl` in `trailer/short_env.sh`).
+- **A script that sources `env.sh` from another shell** gets `PT` as `/bin`: call `session.py` from `playtest/` yourself.
+- **The music**: RESOURCE.GFF's GSEQ 9 is quiet from 30.8 s and comes in hard at 34.14 s; its beat is 0.4167 s, so cuts
+  fall on whole beats. Another hit at 52.06 s takes the end card.
+- **Water**: nothing new.
+
+## The second short: day and night (2026-12-27)
+
+Daaki chose both shapes for every short: 1920x1080, and an upright 1080x1920 cut.
+
+| Clip | Where | What it shows |
+| --- | --- | --- |
+| stock_pens | `pens-after-arena` in the unchanged game | the slave pens' hall by day |
+| tl_pens, pens_night | the same save and place on Recompiled, `gameflags.py 497=1`, `lapse.py sl tl_pens 16.25 21.5` | nightfall, the braziers and the guard's torch lit |
+| light_1, light_2, light_3 | the same, `lightprobe.py 1 0 0 0`, then 2, then 3 | a torch, a lantern, the Eternal Light coin |
+| draj_guard, draj_walk | `startat.py 0x2e 83 66` at 23:00 | the guard who stops a party after dark; a walk with the lantern |
+| tl_isles | `startat.py 0x10 30 57`, `lapse.py sl tl_isles 4 8.5` | sunrise |
+| tl_tyr | `ravager-after-ambush`, `lapse.py rav tl_tyr 16.25 21.5` | nightfall in Tyr |
+
+- **Moving the clock in the pens brings Kurzak's call**, whose box dims the whole map. Flag 497 set first keeps him quiet.
+- **The colours change between about 17:00 and 21:00, and 4:30 and 7:00**; the rest of the day looks the same.
+- **A light from `lightprobe.py` is a flat disc** until a light of the map comes into view, since the Loader writes the light tables only
+  then. Walk past a wall torch before filming.
+- **The pointer in a corner of the window scrolls the map**: leave it on a wall, a little way in.
+- **GSEQ 8** has its big hits at 89.56 s and 109.56 s, with the same beat as GSEQ 9.
+- **Water**: a basin stands by the wall south-east of the market's middle in Draj, about (94, 71).
