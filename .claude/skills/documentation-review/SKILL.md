@@ -78,7 +78,12 @@ report, even when the answer is "nothing found" (say what was checked):
    notes to self, details of removed features, material that belongs in the changelog or the
    playtest guide).
 3. **Bloat**: pages, sections, paragraphs and sentences that can shrink without losing a fact.
-   Give the size of the page and the cut you propose.
+   Give the size of the page and the cut you propose. At each weekly review, run
+   `python3 tools/manual_length.py` from the repository root.
+   Follow the [documentation rules](../../../obsidian-edition/DEVELOPMENT.md#documentation-rules).
+   Trim, rewrite or move sections over their guidelines. Cut repeats and split long sentences,
+   starting with the sections that have the most sentences over 25 words. Set a guideline only
+   after rewriting a section. No finding blocks a change, test or build.
 4. **Inconsistency**: the same thing named, numbered or described differently across pages (item
    and creature names, stats, class and kit names, key bindings, version numbers, option names,
    menu wording, capitalisation, units); tables whose columns or order differ for the same data.
@@ -130,9 +135,9 @@ report, even when the answer is "nothing found" (say what was checked):
 3. **Complete for the reader's task.** A reader must be able to do the thing the page promises
    (install, start, play a class, build, test, release) with no unstated step. Flag missing
    prerequisites, missing "what you should see", missing failure cases.
-4. **Changes are documented.** A user-visible change has a changelog or patch-notes entry, and the
-   feature docs it touches are updated in the same branch. Flag a diff that changes behaviour and
-   leaves its docs behind.
+4. **Changes are documented.** Give each new feature one line in the list of changes. Update the
+   manual only when the player must act or choose differently. Put technical details and bug
+   history in the developer notes.
 5. **Structure and findability.** The README and index pages point to every page that matters. No
    orphan pages, dead links, broken anchors, or pages whose title does not say what is inside.
    Headings are in a sensible order and tables beat prose for lookup data.

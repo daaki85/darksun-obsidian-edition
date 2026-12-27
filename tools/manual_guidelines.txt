@@ -1,0 +1,1 @@
+# After a rewrite, copy the report's page.html#anchor (page.html for an introduction), then add a space and the word count.

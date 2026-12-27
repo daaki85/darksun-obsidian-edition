@@ -535,6 +535,21 @@ the field at the offset its comment says, the constant a field's offset). If bot
 together, take the signature up (`sig` in `dsclog.asm` and `HDR_SIG` in `dicelog.py`). See
 [DSCLOG's header](DEVELOPMENT-INTERNALS.md#dsclogs-header).
 
+### Documentation rules
+
+1. Give each fact one home. Link to it from other pages.
+2. Give each new feature one line in the list of changes. Change a manual page only if the player
+   must do something differently or make a different choice.
+3. Set a word guideline for each section after you rewrite it. The report shows which sections
+   exceed their guidelines and by how many words.
+4. Put technical details and bug history in the developer notes.
+5. At the weekly documentation review, run `python3 tools/manual_length.py` from the repository root.
+   Trim, rewrite or move sections over their guidelines. Cut repeats and shorten long sentences.
+
+The report is advice only. Copy the section name it prints into
+[`manual_guidelines.txt`](../tools/manual_guidelines.txt) and add the word count after it.
+Each heading starts a section that ends at the next heading. The opening text counts separately.
+
 **A page of the manual**: a row in `manual.PAGES` (its HTML name, its Markdown, its name in the
 bar, and "spoilers" if it has them), `test_manual`'s count of pages, a link to it from the README,
 and `python -m dsloader.manual`. A page that should not ship goes in `.gitattributes` with
