@@ -1512,7 +1512,9 @@ class Viewer:
             if not self._still_open():
                 raise launch.Cancelled()
             self._game_dir, self._started = game_dir, time.time()
-            self.dosbox, problem = launch.launch(game_dir, "the Loader's window", build_only, self._still_open)
+            launch.say(f"{time.strftime('%H:%M:%S')} The window is up; the game's files are next.")  # (loader.log: where a slow
+            self.dosbox, problem = launch.launch(game_dir, "the Loader's window", build_only, self._still_open)  # start's time went)
+            launch.say(f"{time.strftime('%H:%M:%S')} The game's files are ready and its program runs.")
         except (launch.LaunchError, OSError):
             if not self._still_open():  # (a box about it would stand there with no window)
                 raise launch.Cancelled() from None

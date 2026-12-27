@@ -59,6 +59,18 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A quicker first start** (both games, branch `claude/quicker-first-start`)
+
+- **Changed**: a first start makes the game's files in about half the time for Shattered Lands (36 seconds to 18 on one machine) and three
+  quarters of it for Wake of the Ravager (16 to 12). Every file comes out the same. `loader.log` says when the window was up and when the files were ready.
+- **Dev**: `test_quick_start.py` holds the quicker parts to plain readings of their rules.
+
+**Quick saves after the clock was put back** (both games, branch `claude/quick-saves-in-order`, #1858)
+
+- **Fixed: quick saves and autosaves**: a save made in DOSBox after the computer's clock was put back counts as newer than the ones that
+  RecompLauncher had copied before it. F9 offered an older save, and F5 went over the newest. The same happened, with the clock right too, to
+  the first save made in DOSBox after saves of a Loader older than 3.0.0 had been copied.
+
 **A made character's numbers** (both games, branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
 
 - **Fixed: the game**: a new character starts with the XP of the level it starts at (Shattered Lands' gladiators had 500 too few, a multiclass
@@ -408,6 +420,10 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
 **An item swapped for one on the ground** (both games, a playtest's find)
 - **Fixed: the game**: an item held on the pointer went far off, often where nobody can go, when another was picked up from the
   ground. It is put down where that one lay (`swap_place`: its feet, not the top of its picture; [the play](playtest/logs/2026-12-27-swapped-item.md)).
+
+**A new party with the first place empty** (both games). Characters made only in the second to fourth places: START GAME showed the arena's
+  corner with nobody in it. Whoever isn't the leader is set down off the map as they are made, and the empty first place counted as the
+  leader. Now the first member made or added leads (`lone_leader` in `dsloader/gamepatch.py`). The original game's own fault, found in review.
 
 **A smaller party after RESTART** (both games, branch `claude/restart-leader-freeze`)
 - **Fixed: the game**: Shattered Lands could stand still as a new game began after RESTART. The game kept the number of the last

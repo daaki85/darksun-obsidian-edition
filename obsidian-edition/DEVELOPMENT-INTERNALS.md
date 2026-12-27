@@ -677,7 +677,8 @@ the party gathered, the switch (1627:2FE0) sends the old leader's figure to (840
 memory blocks (00A0:1857) never ends. `title_leader` (gamepatch.py; the sequel's in ravager.py) puts the number to 0 in the title menu's own routine
 (77E68h; the patch is at 77F98h; the sequel's 814ABh and 815D3h), where the state of a fight is cleared too, and only when its argument is 1:
 as the program or RESTART opens the menu (1A6B9h; 1CC94h). With 0 it opens again after CREATE CHARACTERS, START or LOAD is left
-(708E2h, 716C3h, 74DDDh; 78E7Bh, 79CEEh, 7E000h), and the leader is then the player's own choice for the new party. [Played](../playtest/logs/2026-12-27-restart-leader.md).
+(708E2h, 716C3h, 74DDDh; 78E7Bh, 79CEEh, 7E000h), and the leader is then the player's own choice for the new party. A member made or added while
+nobody is in the leader's place is set down at (840h, 660h) too, as anyone but the leader (54713h, 66702h; 58D96h, 6E315h): `lone_leader` gives them the lead there. [Played](../playtest/logs/2026-12-27-restart-leader.md).
 
 ### Low memory in play
 
@@ -1153,8 +1154,10 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
    The order changes only on proof. A note that can't be read, or is damaged, is no empty one: the Loader goes on with the order it last read or wrote,
    and if it never read one, F5 fills a free slot or makes no save. A save that can't be read as the note is written, or is away at that moment, keeps its place. The note goes
    along when saves are brought to a folder of their own (`brought`) and when the Loader makes one wider (`rewritten`), written before the saves.
-   Two notes joined there keep each its own order. Which save of the one goes before which of the other only their dates can say, so a
-   wrong clock can put the brought ones too early or too late, but never the newest of a note before the others in it.
+   Two notes joined there keep each its own order. A copy brought before has its place in both (`ownsaves.copied_from` tells it, made wider or
+   not), so a save made in the game folder after it comes after it, whatever the clock said (#1858). Which of the saves made in the one folder
+   goes before which of those made in the other only their dates can say, so a wrong clock can put the brought ones too early or too late among
+   those, but never the newest of a note before the others in it. Copies that were brought before there was a note are noted then too.
    While a save can't be read (a synced folder off line: it is only in the cloud), the newest of those that can isn't written over
    either: with one alone left to read, F5 makes no save and says why.
    A quick save that failed isn't a whole save: F9 passes it by, the next F5 takes its slot first, and the player is told. It is known by

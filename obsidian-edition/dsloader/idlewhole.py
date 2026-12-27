@@ -37,6 +37,34 @@ def parts(dots: Set[Point]) -> List[Set[Point]]:
     return sorted(found, key=lambda part: (-len(part), min(part)))
 
 
+def in_one(frame: Places) -> bool:
+    """Whether the dots of FRAME are all one part (parts), found by the runs of each row: a dot touches the eight around it."""
+    apart: List[List[Tuple[int, int]]] = []  # (the parts so far that reach the last row, each by its runs there)
+    ended = False
+    for row in frame:
+        runs, x = [], 0
+        line = [*row, None]
+        for start, dot in enumerate(line):
+            if dot is not None and start >= x:
+                x = line.index(None, start)
+                runs.append((start, x))
+        if not runs:
+            if len(apart) > 1:
+                return False
+            ended = bool(apart)
+            continue
+        if ended:
+            return False
+        reach: List[List[Tuple[int, int]]] = [[run] for run in runs]
+        for above in apart:
+            touched = [part for part in reach if any(a <= end and start <= b for a, b in above for start, end in part)]
+            if not touched:
+                return False  # (it goes no further down, and there is another part or more to come)
+            reach = [part for part in reach if part not in touched] + [sum(touched, [])]
+        apart = reach
+    return len(apart) < 2
+
+
 def whole(rows: Rows, frame: Places) -> Rows:
     """The new FRAME of the figure in ROWS (made of its places) in its colours, with nothing loose that wasn't before."""
     return [[dot and dot[2] for dot in row] for row in together(rows, frame)]
@@ -44,6 +72,8 @@ def whole(rows: Rows, frame: Places) -> Rows:
 
 def together(rows: Rows, frame: Places) -> Places:
     """FRAME with nothing loose, its dots still knowing where they stood: for a part that isn't done yet."""
+    if in_one(frame):  # (as nearly all are, and the search dot by dot below takes long)
+        return [list(row) for row in frame]
     drawn = {(x, y): dot for y, row in enumerate(rows) for x, dot in enumerate(row) if dot is not None}
     now = {(x, y): dot for y, row in enumerate(frame) for x, dot in enumerate(row) if dot is not None}
     for _ in range(AGAIN):
