@@ -59,6 +59,20 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The review's smaller faults** (both games, branch `claude/review-small-faults`, found by the review of 3.0.1)
+
+- **Fixed: the game**: a follower standing beside the leader moves at its own pace again. Since the followers' walk was mended it ran
+  through its standing movement many times a second in *Wake of the Ravager*, and stood frozen in *Shattered Lands*.
+- **Fixed: the game** (*Shattered Lands*): RESTART and then START GAME no longer leaves the arena's figures, walls and ground undrawn.
+  The last game's pictures kept their places; they are let go as the map opens from the title. The original game does it too.
+- **Fixed**: F9's window shut at once no longer leaves the labels and rings off the map.
+- **Fixed**: a slot saved again in DOSBox is the newest quick save, so F9 offers it and F5 doesn't write over it.
+- **Fixed** (*Wake of the Ravager*): a map of your own that has used saved number 186 or 187 since 3.0.0 is kept. On Linux, a second
+  party transfer's items are no longer money bags when its file's name is in small letters.
+- **Fixed** (Dark Sun Recompiled): F12's choice of the frame rate is kept with Show FPS on. The combat log has no line at each press.
+- **Dev**: `follower_pace`, `pic_restart`, `pic_restart_skip` and `pic_restart_flush` in `gamepatch.py`; no helper changes, but
+  Recompiled needs a new lift of both games; `tests/test_restart_pictures.py`.
+
 **Weapon specs follow the kit on the wide creation screen** (both games on Dark Sun Recompiled, branch
 `claude/spellarcher-weapon-choices`, reported by Daaki)
 - **Fixed**: the creation screen's WEAPONS button looked at a character that had no kit yet. A Spellarcher could pick any
@@ -190,6 +204,7 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
 
 - **Fixed: the game**: the weapon Quelles promises for making peace (a Stone Lotulis +2) is handed over; it never came.
 - **Fixed: the game**: asking her too often no longer makes the peace, and its 75,000 experience, impossible.
+  A save in which she had already forgotten what she was told stays so.
 
 **The bracelet of Mind Bar** (Wake of the Ravager, branch `claude/psionic-bracelets`)
 
