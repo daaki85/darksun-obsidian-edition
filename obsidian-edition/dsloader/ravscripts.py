@@ -681,6 +681,21 @@ def _hide_sales():
             _test(sold, "<=", ("n", 0)), "if", b"\x15", "endif", *price)
         yield scriptfixes.Repair(150, at, take, now, f"hide_payment_{at}", places)
 
+    # The first deal's gift (27 from 491) and its award (27 from 112) are another script's. Coming back from one
+    # clears every local (F6ADh), but these calls stand between 34 (29) and 34 (30), which keep them: played
+    # without this, he pays and notes the deal. A guard only: it notes the deal and pays first, then gives the gift,
+    # and sets again what the rest of the talk reads (number 86's 128 a fire drake's hide, 512 an air drake's).
+    number, both = ("var", 135, 86), ("n", 640)
+    gift = bytes.fromhex("228f1d89288f008f00 1401eb001b 228f1e89288f008f00")
+    paid = b"\x13" + (7429).to_bytes(2, "big")
+    yield scriptfixes.Repair(150, 4711, gift + paid, b"".join((
+        gpl.encode_op((22, [("expr", [number, "|", ("var", 130, 11)]), ("var", 7, 86)])), paid, gift,
+        gpl.encode_op((22, [("expr", ["(", "(", number, "&", both, ")", "==", both, ")", "*", ("n", 128)]),
+                            ("var", 2, 12)])),
+        gpl.encode_op((22, [count(("n", -3019)), ("var", 2, 3)])),
+        gpl.encode_op((22, [count(("n", -3335)), ("var", 2, 4)])),
+        scriptfixes._flag(4), scriptfixes._flag(10))), "hide_deal_kept")
+
 
 SCRIPT_DETOURS += tuple(_hide_sales())
 
@@ -710,11 +725,15 @@ _QUESTION, _CALMED = ("var", 130, 1), ("var", 135, ASQUIR_CALMED)
 _AWARD, _AWARD_PLACES = _code(
     _test("(", _CALMED, "&", _QUESTION, ")", "==", ("n", 0)), "if", _CALM_XP,
     gpl.encode_op((22, [("expr", [_CALMED, "|", _QUESTION]), ("var", 7, ASQUIR_CALMED)])), "endif")
+# A guard only: the award's call to 27 stands between 34 (29) and 34 (30), which keep the local flags, 33 (he is
+# calm) among them. Played without it, he answers as calmed.
+_CALM_PAID = bytes.fromhex("140094001b")
 SCRIPT_DETOURS += tuple(
     scriptfixes.Repair(104, at, _CALM, gpl.encode_op((22, [("n", 1 << n), ("var", 2, 1)])) + _CALM,
                        f"asquir_question_{at}")
     for n, at in enumerate(_QUESTIONS)) + (
-    scriptfixes.Repair(104, 7220, _CALM_XP, _AWARD, "asquir_award", _AWARD_PLACES),)
+    scriptfixes.Repair(104, 7220, _CALM_XP, _AWARD, "asquir_award", _AWARD_PLACES),
+    scriptfixes.Repair(104, 7328, _CALM_PAID, _CALM_PAID + scriptfixes._flag(33), "asquir_calmed"))
 
 
 # The red egg in Traxiss's pit (GPL 241) was made to give one of Notaku's white eggs, and never did: the hand has it off

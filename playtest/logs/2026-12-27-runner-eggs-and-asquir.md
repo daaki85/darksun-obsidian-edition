@@ -25,15 +25,17 @@ Runner near. The game's own story, in the walkthroughs of the original too. Left
 | "How can I kill the soul shards?" | 250 | 2 |
 | The same in a later talk | none, the calmed answer | 2 |
 | "Who is the other shadow?" | 250 | 34 |
+| "What are those gray things?" | 250, the calmed answer | 16 of a fresh count |
 
 The tests ask all fifteen, failed and calmed, in two rounds.
 
 **Calls that keep a talk's locals**. The list of 211 calls that lose a talk's locals was too long: with a `34 (29, ...)` before the
 call and a `34 (30, ...)` after it Wake keeps them. Played: two eggs sold to Notaku pay 2,400$ (the count is read after the
 bracelet's call), and without the mends of the log before this his first deal for two air drake hides pays 2,000$ and is
-noted (number 86 from 32 to 800), and Asquir answers as calmed at the first try. Both mends are out again.
+noted (number 86 from 32 to 800), and Asquir answers as calmed at the first try, on the gray things and on the soul shards. The same on b230819fe, before any
+of these mends (there the talk closes after the deal, which `hide_count_3` and `hide_count_4` mend). The two stay as guards.
 
 Read, of the calls with no such pair: none left that costs a player anything. In Shattered Lands a gift to the
 beggar woman (GPL 33 at 936) takes no money, because the sum is lost at the award before it.
 
-Not played: Asquir's other thirteen questions, and the recompiled program.
+Not played: Asquir's other twelve questions, and the recompiled program.
