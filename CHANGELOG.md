@@ -70,6 +70,10 @@ Releases, newest first (2.20.0 and older in the archive):
   way with two weapons; a new ranger's or psionicist's bow in the sequel is listed as the bow, not as its arrows
   (a bow in a save too, and one whose arrows are readied after it); a rest takes away hit points above the most (Aid's, Vampiric Touch's stayed for
   good); the log's rows don't go wrong for one picture as the view moves (Wake of the Ravager).
+- **Fixed: the party's way into Wake of the Ravager**: a member given a new name there keeps the share of the party's money and the story; the dead come
+  across dead, not Animated, and the report says so; there is room for three parties beside the sequel's own four characters, which are no longer offered
+  for replacing; members of two parties have no number twice (EDIT NAME could write one over the other); scale legs are called Scale Armor, not Ring
+  Armor; a window says that the Loader is working, and the save is asked for where the newest one is.
 - **Fixed: the expanded combat log**: the foes under it can be pointed at and attacked (Recompiled), and the chance to hit is never another foe's.
 - **Fixed: the dice log**: Project Force's line gives the whole of its damage roll's target, and a spell with a fixed duration (Bless) says so once.
 - **Docs**: what a DUAL puts to sleep (not the hit points), a thief's alignments, a 2nd-level psionicist's six powers, a pick that raises a known

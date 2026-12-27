@@ -45,3 +45,20 @@ Dark Sun Recompiled in the wide view, two programs side by side with the same cl
 Bless's length, Project Force's sum, the Twin-blade's leather and the rest's lost hit points are lines of the log, nobody's talk. Read
 against all 21 checks: 1 to 3, 5, 6, 8, 9, 11, 12, 14 to 18 and 20 pass (5: "armour" as the log and the inventory spell it already); 4, 7,
 10, 13, 19 and 21 are about speakers, replies and lore, and there are none.
+
+## Second round: the crossing into Wake, and another portrait's menu
+
+In Dark Sun Recompiled, 1920x1080, the party of `temple-saved` (one copy with Finster set Dead in the save's own record) and that of `fountain-user`
+taken into a fresh roster by `ravtransfer.transfer`.
+
+| What | Seen |
+|---|---|
+| Three parties in one roster, places 24 to 35, a fourth refused before the question | ADD lists all sixteen |
+| A dead member | VIEW CHARACTER says -10/53 Dead (it said Animated) |
+| EDIT NAME on Lex before START GAME | "Rex brings 39 ceramic pieces", the purse 285 with Finster's 246, and the story; the third party's Finster brought his own share |
+| The scale legs in the inventory | BONE SCALE ARMOR (it said RING ARMOR) |
+| A right-click on another portrait in the inventory, both games | the sheet's birthday, class, kit and damage stay the shown member's |
+
+**Learned**: EDIT NAME on the title menu's board doesn't write the roster (the CHAR keeps the old name): only the creature's number (+6) ties a member to its
+place. With the menu of another portrait the game sets the inventory's member (Wake 3F11h:B44h) some 20 ms before the menu's window is in the list, and prints
+that member's damage lines at once. After START GAME the black picture with the orb stays up for a minute or more before the keys count.

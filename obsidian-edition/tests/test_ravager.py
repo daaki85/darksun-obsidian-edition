@@ -1639,6 +1639,10 @@ class GameFileTests(unittest.TestCase):
         for obj, text in ravager.RAV_NAMED.items():
             rec = next(r.data for r in dataitems.records(chunks[("RDFF", obj)])[0] if r.kind == dataitems.ITEM)
             self.assertEqual(struct.unpack_from("<H", rec, 0x14)[0], ravager.rav_name(text), obj)
+        for obj, data in ((key[1], data) for key, data in chunks.items() if key[0] == "RDFF"):  # (a wearer's too)
+            for r in dataitems.records(data)[0]:
+                if r.kind == dataitems.ITEM and struct.unpack_from("<h", r.data)[0] == -823:
+                    self.assertEqual(r.data[0x14], 71, obj)  # (the scale legs' name: Scale Armor)
         table = ravager.item_names([b"Keep%d" % i for i in range(200)])
         for text in ravager.RAV_NAMES:
             self.assertLessEqual(len(text), ravager.NAME_KEPT - 1, text)

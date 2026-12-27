@@ -219,6 +219,9 @@ RAV_NAMED = {685: b"Agafari Sage", 688: b"Sandstrider", 680: b"Drakeclaw Glove",
              30010: b"Scarab/Protectn", 31200: b"Ring/Strength", 805: b"Cloud Helm", 31205: b"Steadfast Ring",
              31206: b"Ring of Insight", 31207: b"Wind Ring", 31208: b"El's Ring", 836: b"Belt of Might",
              844: b"Helm of Might", 837: b"Helm/Contempltn"}
+# The game's own name entry for an object that has another armour's: the scale legs (823, type 66) said "Ring Armor"
+# (70, the ring legs' of 822), where the scale chest and arms say "Scale Armor"
+GAME_NAMED = {823: 71}
 
 
 def rav_name(text: bytes) -> int:

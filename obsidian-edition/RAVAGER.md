@@ -131,7 +131,7 @@ turns the mod's into money bags.
   across keeps the 5,000. The dice log sets the money (`Lex brings 454 ceramic pieces from Shattered Lands
   (the party's money: 1,810)`), so start the sequel from the Loader. Each new game started with the party gets the
   money again, as it gets the party's items again. Loading a save never pays a second time, and nor does
-  dropping a member and adding them back. A game saved before this came in gets no money when loaded.
+  dropping a member and adding them back. A member given a new name with **EDIT NAME** keeps the share. A game saved before this came in gets no money when loaded.
 - **The story comes across.** The transfer keeps what the party did in Shattered Lands, and a new game started with that party
   remembers the main turns of it: the last battle, the letters stopped, who lived and who died in Draj and on the Grey Isles.
   The sequel's own people don't speak of it. Maps made for the sequel with the [area editor](AREA-EDITOR.md#what-the-party-brings-into-wake)
@@ -141,11 +141,13 @@ turns the mod's into money bags.
   its story were not kept then: take the party across again from its Shattered Lands save, for a new game.
 - **Time passes between the games**: 3 to 12 months, rolled once. Each member ages a year with a
   chance of the months in twelve, with the [age rule](FEATURES.md#ages-and-magical-aging)'s usual effects.
+- **The dead stay dead.** A dead member comes across dead, and the report says so.
 - **The roster**: the sequel's own is kept first as `CHARSAVE.GFF.BAK`, and before each later
   transfer as `.BAK-2` and on; none is written over. If the roster
-  already has a character of a member's name, the Loader names it and its place and asks: **Yes**
+  already has a character of a member's name, the Loader names it and asks: **Yes**
   replaces it (the same character, taken across before), **No** keeps it and puts the whole party in
-  free places. With too few free, the Loader tells you and changes nothing: delete characters in the
+  free places. The four characters that come with the sequel are never replaced. There is room for the four and twelve
+  of yours. With too few places free, the Loader tells you and changes nothing: delete characters in the
   sequel first. A transfer that fails changes nothing in the roster, so it can be tried again.
 
 ## The sequel's own party

@@ -411,7 +411,7 @@ kept from being tangled by name.
 | Figure | Creature | Race | Size | Cahulaks can tangle it | Drawn | Carries |
 |---|---|---|---|---|---|---|
 | ![](docs/creatures/ravager/acar-human.png) | Acar | human | M | yes | redrawn | Metal Long Sword, Chain Armor (chest), Robes, Coins |
-| ![](docs/creatures/ravager/armorer-human.png) | Armorer | human | M | yes | redrawn | Leather Shield, Ring Armor (legs ×2), Leather Helm, Bone Helm, Cloak; some also: Leather Armor (chest ×2, arms ×2, legs ×2), Ring Armor (chest ×2, arms ×2), Bracers of Defense (AC 8), Brigandine Armor (chest ×2, arms ×2, legs ×2), Scale Armor (chest ×2, arms ×2), Vest, Boots |
+| ![](docs/creatures/ravager/armorer-human.png) | Armorer | human | M | yes | redrawn | Leather Shield, Leather Helm, Bone Helm, Cloak; some also: Leather Armor (chest ×2, arms ×2, legs ×2), Ring Armor (chest ×2, arms ×2, legs ×2), Bracers of Defense (AC 8), Brigandine Armor (chest ×2, arms ×2, legs ×2), Scale Armor (chest ×2, arms ×2, legs ×2), Vest, Boots |
 | ![](docs/creatures/ravager/arslan-dwarf.png) | Arslan | dwarf | M | yes | redrawn | Obsidian Great Axe, Ring Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/ash-halfling.png) | Ash | halfling | S | yes | redrawn | Obsidian Long Sword, Leather Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/axestopper-halfling.png) | Axestopper | halfling | S | yes | redrawn | Obsidian Great Axe, Ring Armor (chest, arms, legs) |
@@ -433,9 +433,9 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/dmitri-halfling.png) | Dmitri | halfling | S | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/dodger-halfling.png) | Dodger | halfling | S | yes | redrawn | Metal Long Sword, Ring Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/donno-halfling.png) | Donno | halfling | S | yes | redrawn | Obsidian Long Sword +2, Ring Armor (chest, arms, legs) |
-| ![](docs/creatures/ravager/draxan-human.png) | Draxan | human | M | yes | redrawn | some: Obsidian Long Sword, Metal Great Axe +1, Bone Mace ×2, Metal Long Sword, Bow, Arrows ×24, Obsidian Short Sword, Metal Axe, Obsidian Short Sword +2, Bone Cahulaks, Obsidian Cahulaks, Bone Cahulaks +1, Metal Long Sword +1, Bone Mace +2, Sling +2, Bone Polearm +2, Obsidian Long Sword +2, Trikal, Obsidian Great Axe, Bone Great Axe +2, Two-handed Sword, Ring Armor (chest, arms, legs), Bone Helm, Scale Armor (chest, arms), Chain Armor (chest, arms, legs), Leather Shield +1, Warden's Plate +1 (chest), Leather Armor (chest, arms, legs), Brigandine Armor (arms), Ring, Coins |
+| ![](docs/creatures/ravager/draxan-human.png) | Draxan | human | M | yes | redrawn | some: Obsidian Long Sword, Metal Great Axe +1, Bone Mace ×2, Metal Long Sword, Bow, Arrows ×24, Obsidian Short Sword, Metal Axe, Obsidian Short Sword +2, Bone Cahulaks, Obsidian Cahulaks, Bone Cahulaks +1, Metal Long Sword +1, Bone Mace +2, Sling +2, Bone Polearm +2, Obsidian Long Sword +2, Trikal, Obsidian Great Axe, Bone Great Axe +2, Two-handed Sword, Ring Armor (chest, arms, legs), Bone Helm, Scale Armor (chest, arms, legs), Chain Armor (chest, arms, legs), Leather Shield +1, Warden's Plate +1 (chest), Leather Armor (chest, arms, legs), Brigandine Armor (arms), Ring, Coins |
 | ![](docs/creatures/ravager/draxan-half-giant.png) | Draxan | half-giant | L | no: too big (a half-giant) | redrawn | Lotulis +2, Bow, Arrows +1 ×12, Ring Armor (chest, arms, legs) |
-| ![](docs/creatures/ravager/draxan-mul.png) | Draxan | mul | M | yes | redrawn | some: Lotulis, Bow, Arrows ×24, Metal Long Sword, Bone Polearm, Metal Polearm +1, Metal Axe +1, Metal Long Sword +1, Obsidian Long Sword +2, Arrows +2 ×6, Double Spear +1, Brigandine Armor (chest, arms, legs), Ring Armor (chest, arms, legs), Scale Armor (chest, arms) |
+| ![](docs/creatures/ravager/draxan-mul.png) | Draxan | mul | M | yes | redrawn | some: Lotulis, Bow, Arrows ×24, Metal Long Sword, Bone Polearm, Metal Polearm +1, Metal Axe +1, Metal Long Sword +1, Obsidian Long Sword +2, Arrows +2 ×6, Double Spear +1, Brigandine Armor (chest, arms, legs), Ring Armor (chest, arms, legs), Scale Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/dream-human.png) | Dream | human | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/drisha-elf.png) | Drisha | elf | M | yes | redrawn | Crystal Rod ×2 |
 | ![](docs/creatures/ravager/el-human.png) | El | human | M | yes | redrawn | El's Drinker +2, Chain Armor (chest, arms, legs) |
@@ -456,7 +456,7 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/halla-halfling.png) | Halla | halfling | S | yes | redrawn | Obsidian Long Sword, Leather Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/irma-halfling.png) | Irma | halfling | S | yes | redrawn | Obsidian Long Sword, Leather Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/jumah-human.png) | Jumah | human | M | yes | redrawn | Metal Long Sword, Chain Armor (chest, arms, legs) |
-| ![](docs/creatures/ravager/kalaobuta-human.png) | Kalaobuta | human | M | yes | redrawn | Toothed Club +2, Scale Armor (chest, arms), Ring Armor (legs), Fruit (Remove Fear), Coins, Spellbook (Pebble to Boulder), Bracelet (Life Drain), Spellbook (Spook) |
+| ![](docs/creatures/ravager/kalaobuta-human.png) | Kalaobuta | human | M | yes | redrawn | Toothed Club +2, Scale Armor (chest, arms, legs), Fruit (Remove Fear), Coins, Spellbook (Pebble to Boulder), Bracelet (Life Drain), Spellbook (Spook) |
 | ![](docs/creatures/ravager/kitchen-slave-human.png) | Kitchen slave | human | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/kovar-human.png) | Kovar | human | M | yes | redrawn | Robes |
 | ![](docs/creatures/ravager/kranix-human.png) | Kranix | human | M | yes | redrawn | nothing |
@@ -493,11 +493,11 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/sureshot-halfling.png) | Sureshot | halfling | S | yes | redrawn | Metal Long Sword, Bow ×2, Arrows +3 ×4, Arrows ×72, Arrows +2 ×18, Bow of Accuracy +3, Staff Sling +2, Darts +1 ×10, Arrows of Binding |
 | ![](docs/creatures/ravager/surrakina-human.png) | Surrakina | human | M | yes | redrawn | Obsidian Long Sword +2, Chain Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/switchman-mul.png) | Switchman | mul | M | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/templar-human.png) | Templar | human | M | yes | redrawn | some: Bone Mace +1, Metal Mace, Metal Dagger, Bow, Arrows +1 ×12, Bone Mace, Obsidian Long Sword, Staff Sling, Sling, Metal Long Sword, Arrows ×24, Obsidian Mace, Club, Ring Armor (chest, arms, legs), Brigandine Armor (chest, arms, legs), Scale Armor (chest, arms), Wooden Shield, Coins, Gem |
+| ![](docs/creatures/ravager/templar-human.png) | Templar | human | M | yes | redrawn | some: Bone Mace +1, Metal Mace, Metal Dagger, Bow, Arrows +1 ×12, Bone Mace, Obsidian Long Sword, Staff Sling, Sling, Metal Long Sword, Arrows ×24, Obsidian Mace, Club, Ring Armor (chest, arms, legs), Brigandine Armor (chest, arms, legs), Scale Armor (chest, arms, legs), Wooden Shield, Coins, Gem |
 | ![](docs/creatures/ravager/thesisa-human.png) | Thesisa | human | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/thief-human.png) | Thief | human | M | yes | redrawn | Obsidian Long Sword, Obsidian Dagger, Leather Armor (chest, arms, legs), Coins |
 | ![](docs/creatures/ravager/thug-human.png) | Thug | human | M | yes | redrawn | Club ×2, Leather Armor (chest, arms, legs), Coins |
-| ![](docs/creatures/ravager/tyrian-soldier-mul.png) | Tyrian Soldier | mul | M | yes | redrawn | Metal Axe; some also: another Metal Axe, Scale Armor (chest, arms), Ring Armor (legs), Brigandine Armor (chest, arms, legs) |
+| ![](docs/creatures/ravager/tyrian-soldier-mul.png) | Tyrian Soldier | mul | M | yes | redrawn | Metal Axe; some also: another Metal Axe, Scale Armor (chest, arms, legs), Brigandine Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/ulbin-halfling.png) | Ulbin | halfling | S | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/va-guard-human.png) | VA Guard | human | M | yes | redrawn | Bow, Arrows +1 ×12, Metal Long Sword +1, Ring Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/va-member-human.png) | VA Member | human | M | yes | redrawn | Quarterstaff, Bracers of Defense (AC 9) |
