@@ -19,9 +19,9 @@ less some): the Loader's copy of the game has a bigger one (gamepatch.SCRIPT_BUF
 
 import random
 import struct
-from typing import Callable, List, NamedTuple, Optional, Sequence, Tuple, Union
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
 
-from . import fasttalk, game, gamepatch, gpl, kalzith, pickpocket, semyon, vulture
+from . import celgor, fasttalk, game, gamepatch, gpl, kalzith, pickpocket, semyon, vulture
 from .kalzith import _Script
 
 GOTO, MENU, SET, TEST, SKIP_UNLESS, CALL = 0x64, 0x48, 0x16, 0x18, 0x63, 0x14
@@ -57,7 +57,15 @@ def _all(*parts: list) -> tuple:
 # (Kalzith, the pens' defiler before Celgor, is asked about no more: Daaki's, 2026-12-15. Celgor's
 # questions have the flags Kalzith's had, 766, 768 and 773: each shown only until it's answered in that
 # talk, as the game's own questions and Semyon's are, #950.)
-_WON = ["(", ("var", 0x87, 138), "==", ("n", 5), ")"]  # (celgor.RESULT, celgor.GONE)
+# Dead in the show itself (RESULT at LOST_GONE once the pens' master script has run), he is asked about as well:
+# the Announcer names him to the party before the fight (Daaki's, 2026-12-27). Not at OLD_GONE, a show no Loader
+# watched: he may have won it.
+def _show(result: int) -> list:
+    return ["(", ("var", 0x87, celgor.RESULT), "==", ("n", result), ")"]
+
+
+_WON = _show(celgor.GONE)
+CELGOR_LOST = _all(_show(celgor.LOST_GONE))
 CELGOR_KNOWN = _all(_is(kalzith.STOCKED), _WON)
 CELGOR_ALIVE = _all(_is(kalzith.STOCKED), _is(kalzith.DIED, 0), _WON)
 CELGOR_DEAD = _all(_is(kalzith.STOCKED), _is(kalzith.DIED), _WON)
@@ -71,8 +79,8 @@ class Ask(NamedTuple):
     shown: tuple  # (values) shown when any of them is true (with no flag: the one, tested as
     # the menu is shown)
     answer: str
-    dead: Optional[tuple] = None  # (a value) when true, DEAD_ANSWER instead (as Dinos does)
-    dead_answer: str = ""
+    instead: Tuple[Tuple[tuple, str], ...] = ()  # (a value, the answer when it is true) in ANSWER's place, the
+    # first true one's (as Dinos does for the dead)
     then: Optional[Callable[[_Script], None]] = None  # what comes of it, after the answer
 
 
@@ -108,28 +116,34 @@ def _meal(s: _Script) -> None:
 # the question and answers otherwise.
 DINOS_SCRIPT, TRUSTEE_SCRIPT = 139, 146
 DINOS_ASKS = (
-    Ask("  What do you know about Celgor?", 766, (CELGOR_KNOWN,),
+    Ask("  What do you know about Celgor?", 766, (CELGOR_KNOWN, CELGOR_LOST),
         "The defiler who killed the rampager? The whole arena's still talking about it. They put "
         "him back in the middle pens. He's polite enough to me, and grateful for the scraps I "
         "save him. Don't let the guards hear you asking about him.",
-        CELGOR_DEAD,
-        "You know what happened to him better than I do. He beat a rampager, and it still came to "
-        "that. He was polite enough to me, defiler or not."),
+        ((CELGOR_LOST,
+          "The guards came back laughing, so I knew he was dead. He'd asked me for something hot the "
+          "night before. I saved him a bowl of the templar's stew, and it came back licked clean."),
+         (CELGOR_DEAD,
+          "You know what happened to him better than I do. He beat a rampager, and it still came to "
+          "that. He was polite enough to me, defiler or not."))),
     Ask("  What do you know about Semyon?", 767, (SEMYON_ALIVE, SEMYON_DEAD),
         "Semyon? The templars had him tied out in the arena for a while. Word is he was asking too "
         "many questions about the Veiled Alliance. He's back in his pen now and keeps his head "
         "down. Smart man.",
-        SEMYON_DEAD,
-        "Semyon? Dead, from what I hear. Asking too many questions about the Veiled Alliance will "
-        "do that."),
+        ((SEMYON_DEAD,
+          "Semyon? Dead, from what I hear. Asking too many questions about the Veiled Alliance will "
+          "do that."),)),
 )
 VULTURE = Ask("  We cooked the vulture from the arena.", None, (CARRIED,), vulture.MEAL_TEXT, then=_meal)
 TRUSTEE_ASKS = (
     Ask("  What can you tell me about Celgor?", 768, (CELGOR_ALIVE,),
         "Keep clear of that one. A defiler, and he killed a rampager. Mind you, he never gave me "
         "any trouble."),
-    Ask("  What was Celgor like?", 773, (CELGOR_DEAD,),
-        "He beat a rampager and died anyway."),
+    Ask("  What was Celgor like?", 773, (CELGOR_DEAD, CELGOR_LOST),
+        "He beat a rampager and died anyway.",
+        ((CELGOR_LOST,
+          "He was a gladiator once, same as me, before he took up defiling. A quiet one. Yes, a quiet "
+          "one. I'd swept his cell before the crowd was done cheering."),)),
     Ask("  What can you tell me about Semyon?", 769, (SEMYON_ALIVE,),
         "Semyon? The templars tied him out in the arena for asking after the Veiled Alliance. "
         "He's back in his pen now. Mouthy. If he talks to you about rebels, you didn't hear it "
@@ -149,22 +163,46 @@ MENUS = ((DINOS_SCRIPT, "  What do you know about Gilal?", DINOS_ASKS, None),
 
 
 def _answer(s: _Script, ask: Ask) -> None:
-    if ask.dead is None:
-        s.say(ask.answer)
-    else:
-        s.when(ask.dead, lambda: s.say(ask.dead_answer), lambda: s.say(ask.answer))
+    def answer(instead) -> None:
+        if instead:
+            (shown, text), *rest = instead
+            s.when(shown, lambda: s.say(text), lambda: answer(rest))
+        else:
+            s.say(ask.answer)
+    answer(ask.instead)
     if ask.then:
         ask.then(s)
 
 
+def _answer_sub(s: _Script, name: str, ask: Ask) -> None:
+    """In S, the subroutine NAME: ASK's answer, its question then gone from the menu."""
+    s.sub(name, lambda: (_answer(s, ask), ask.flag is not None and s.flag(ask.flag, 0)))
+
+
+def _in_old_menu(asks: Sequence[Ask], at: int, end: int) -> Tuple[Dict[str, int], bytes]:
+    """Those of ASKS' answers that fit between AT and END: (each question's place, their bytes)."""
+    places: Dict[str, int] = {}
+    out = b""
+    for ask in asks:
+        s = _Script()
+        _answer_sub(s, "reply", ask)
+        code = s.bytes(base=at + len(out), end=False)
+        if at + len(out) + len(code) <= end:
+            places[ask.text] = at + len(out)
+            out += code
+    return places, out
+
+
 def with_asks(script: bytes, field_types: bytes, first: str, asks: Sequence[Ask],
-              before: Union[str, tuple, None] = None, original: Optional[bytes] = None, holding: str = "") -> bytes:
+              before: Union[str, tuple, None] = None, original: Optional[bytes] = None, holding: str = "",
+              reuse: bool = False) -> bytes:
     """SCRIPT with ASKS in its menu whose first question is FIRST (and which has the reply HOLDING, where the script
     has two that start alike), once; unchanged without it:
     after its last question about someone, or just before the reply BEFORE (its words, or the
     variable holding them). ORIGINAL: the game's
     script SCRIPT was made from by an earlier call (its commands are where they were, but the
-    jumps put over two of them don't decode as a whole), to find the menu in."""
+    jumps put over two of them don't decode as a whole), to find the menu in. REUSE: the answers that fit
+    go where the game's menu was, after the jump put over it, for a script with little room left."""
     if gpl.encode_expr(("str", asks[0].text)) in script:
         return script
     original = original or script
@@ -210,11 +248,17 @@ def with_asks(script: bytes, field_types: bytes, first: str, asks: Sequence[Ask]
         at = next((i for i, r in enumerate(replies) if r["text"] == last), None)
         if at is None:
             return script
+    room = menu_op.at + len(gpl.encode_op((GOTO, [("n", 0)])))  # (what the jump leaves of the game's menu)
+    places, moved = _in_old_menu(asks, room, ops[m + 1].at) if reuse else ({}, b"")
     for ask in asks:
-        name = s._new("reply")
-        s.sub(name, lambda ask=ask: (_answer(s, ask), ask.flag is not None and s.flag(ask.flag, 0)))
+        if ask.text in places:
+            goto = ("n", places[ask.text])
+        else:
+            name = s._new("reply")
+            _answer_sub(s, name, ask)
+            goto = ("label", name)
         shown = ("var", FLAG, ask.flag) if ask.flag is not None else ask.shown[0]
-        replies.insert(at, {"text": ("str", ask.text), "goto": ("label", name),
+        replies.insert(at, {"text": ("str", ask.text), "goto": goto,
                             "if": shown, "before": [], "after": []})
         at += 1
     s.label("menu")
@@ -227,6 +271,7 @@ def with_asks(script: bytes, field_types: bytes, first: str, asks: Sequence[Ask]
         return script
     gpl.put_jumps(out, script, field_types,
                   [(where, s.at[label]) for where, label in jumps] + [(menu_op.at, s.at["menu"])])
+    out[room:room + len(moved)] = moved
     return bytes(out)
 
 
@@ -563,7 +608,8 @@ def script_chunks(chunks, field_types: bytes, vulture: bool = True) -> dict:
         key = ("GPL ", number)
         if key in chunks:
             script = out.get(key, chunks[key])
-            changed = with_asks(script, field_types, first, asks, before, chunks[key])
+            changed = with_asks(script, field_types, first, asks, before, chunks[key],
+                                reuse=number == TRUSTEE_SCRIPT)
             if changed != script:
                 out[key] = changed
     key = ("GPL ", TRUSTEE_SCRIPT)
