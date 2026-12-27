@@ -171,7 +171,9 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
                     if slot >= BACKPACK and at(worn_at) is None:
                         pickpocket.place(gd, member, item_index, worn_at)
                     why = "fights best in light armour" if kid in LIGHT_FIGHTERS else "wears light armour only"
-                    out.append(f"{who} starts with leather armour in place of the {name(item)}: a {kit} {why}")
+                    line = f"{who} starts with leather armour in place of the {name(item)}: a {kit} {why}"
+                    if line not in out:  # (arm and leg pieces can have one name)
+                        out.append(line)
                 elif ring.unlink(gd, ring.Items(gd), item_index, "kit gear", empty=True):
                     out.append(f"{who}'s {name(item)} is left behind: a {kit} wears no armour")
                 continue

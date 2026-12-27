@@ -1658,7 +1658,9 @@ class SaveTests(unittest.TestCase):
         log = make_game()
         e = entry(raw_for(6, 6), dicelog.DICE_SITE, words(0, 0, 1, 6), words(0, 0, game.PSIONIC_FIRST + 2, 3),
                   parent_code=dicelog.SPELL_DAMAGE_RETURN)
-        self.assertTrue(log.describe(e)[0].endswith("damage: 1d6 = [6] = 6, plus the target's AC"), log.describe(e))
+        for rule in (None, game.SpellDamage(1, 0, 0, 1, 0, 6)):     # (the game's own record: a die, whatever the level)
+            log.game.spell_damage = lambda spell, rule=rule: rule
+            self.assertTrue(log.describe(e)[0].endswith("damage: 1d6 = [6] = 6, plus the target's AC"), log.describe(e))
 
     def test_acid_each_round(self):
         log = make_game()

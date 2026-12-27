@@ -5254,9 +5254,9 @@ class DiceLog:
             kit_text = f" {signed(kit)} {kits.name(kits.AVENGER)}"
         self._last_damage = (spell, sum(faces) + kit)
         self._recent_damage.append(self._last_damage)
+        # (Project Force's: the game adds the AC where the damage lands)
+        more = ", plus the target's AC" if spell == game.PSIONIC_FIRST + game.PROJECT_FORCE_POWER else ""
         if rule is None or rule.sides != sides:
-            # (Project Force's: the game adds the AC where the damage lands)
-            more = ", plus the target's AC" if spell == game.PSIONIC_FIRST + game.PROJECT_FORCE_POWER else ""
             return f"{text}{kit_text} = {sum(faces) + kit}{more}"
         steps = rule.steps(level) if missile_steps is None else missile_steps
         bonus = rule.step_bonus * steps
@@ -5264,7 +5264,7 @@ class DiceLog:
         self._recent_damage[-1] = self._last_damage
         if bonus:
             text += f" {signed(bonus)}"
-        text += f"{kit_text} = {sum(faces) + bonus + kit}"
+        text += f"{kit_text} = {sum(faces) + bonus + kit}{more}"
         per = (f"{rule.step_dice}d{sides}" if rule.step_dice else "") + \
             (f"{signed(rule.step_bonus)}" if rule.step_dice and rule.step_bonus else
              f"{rule.step_bonus}" if rule.step_bonus else "")
