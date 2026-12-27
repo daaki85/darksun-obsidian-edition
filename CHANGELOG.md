@@ -69,6 +69,7 @@ Releases, newest first (2.20.0 and older in the archive):
   ground (`gifts.MADE`, Shattered Lands).
 - **Changed: the game.** The elven slavers' guard leading the party to the pen calls an escape at 25 squares, not 10 (8 on the
   way to their leader): he walks at the computer's speed and nobody could keep up (`SLAVERS_LEAD`, Shattered Lands).
+- **Fixed: the game.** The arena's gate says why it stays shut while a foe is alive out of sight (Shattered Lands).
 - **Fixed: the game.** Webs, grease, vines and solid fog hold nobody once a fight is over (`area_holds_*`).
 
 **Ptar's rock contest** (both games, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
