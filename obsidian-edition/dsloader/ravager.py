@@ -4057,10 +4057,12 @@ def skipped(settings: dict) -> frozenset:
         | (frozenset() if spells else {ravspells.SKIP, *ravspells.SWITCHED_PATCHES})
 
 
-def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] = None) -> Optional[str]:
+def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] = None,
+            begin: Callable[[], None] = lambda: None) -> Optional[str]:
     """Write DSUNLOG2.EXE and the RESOURCE.GFF, GPLDATA.GFF and OBJEX.GFF copies into DOS_DIR (the mod's new
     items in OBJEX.GFF's with Shattered Lands' folder SL_DIR, their pictures'). The three GFF copies, the slow
-    ones, are kept from the last start when nothing they are made from has changed (prepcache). Returns why
+    ones, are kept from the last start when nothing they are made from has changed (prepcache). BEGIN is
+    called once DSUNLOG2.EXE is as it stays and one of the other two is next to be made (earlystart.py). Returns why
     the game can't be patched, or None."""
     from . import elvenevenings, menuwindow, prepcache, ravitems, ravlog, tyrfeyrs
     # (Shattered Lands' layout back first, as launch.prepare_patched_game does: the writers work out the sequel's
@@ -4089,11 +4091,11 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)
         share_added(dos_dir, game_dir)
-        objects = cached(OBJECTS_COPY, lambda dest: write_objects(game_dir, dest, skip, sl_dir),
+        objects = cached(OBJECTS_COPY, lambda dest: (begin(), write_objects(game_dir, dest, skip, sl_dir))[1],
                          prepcache.file_stamp(ravitems.file_in(dos_dir)))
         # (no scripts for the people the objects' copy has no room for: a number taken, a source missing)
         skip |= {tyrfeyrs.SKIP, elvenevenings.SKIP} - set(objects)
-        cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip, sl_dir))
+        cached(SCRIPT_COPY, lambda dest: (begin(), write_scripts(game_dir, dest, skip, sl_dir))[1])
         write_regions(game_dir, dos_dir, skip)
     except (RavagerError, gamepatch.PatchError, gff.GffError, OSError, struct.error) as e:
         return str(e)

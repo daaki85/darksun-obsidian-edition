@@ -1,0 +1,165 @@
+"""Dark Sun Recompiled started before the game's files are all made (earlystart.py): it asks and builds beside their
+making, and starts no game until the Loader says so. launch.launch is run on both games, a small program in
+Dark Sun Recompiled's place and the files' making stood in for."""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from dsloader import areatest, bothgames, earlystart, gamereports, launch, oldrecompiled, ravager
+
+# what Dark Sun Recompiled's loader_files.c does, and a word of each step in the file "did"
+PROGRAM = """#!%s
+import os, sys, time
+def did(word):
+    with open(%r, "a") as f: f.write(word + " ")
+given = os.environ.get("DS_LOADER_FILES", "")
+did("early" if given else "late")
+if "--not-now" in open(%r).read(): did("no"); sys.exit(1)
+while given:
+    with open(given.split(":", 1)[1]) as f: word = f.read()
+    if word != "?":
+        os.remove(given.split(":", 1)[1])
+        if word == "F": did("ended"); sys.exit(1)
+        break
+    time.sleep(.01)
+did("game")
+"""
+
+
+@unittest.skipIf(os.name == "nt", "its stand-in program is a script")
+class EarlyStartTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        self.did, self.how, self.temp = self.here("did"), self.here("how"), self.here("temp")
+        os.mkdir(self.temp)
+        Path(self.how).write_text("")
+        self.program = self.here("dsun")
+        Path(self.program).write_text(PROGRAM % (sys.executable, self.did, self.how))
+        os.chmod(self.program, 0o755)
+        self.games = {name: self.here(name) for name in ("sl", "wotr")}
+        for folder in self.games.values():
+            os.mkdir(folder)
+            Path(folder, "DSUN.EXE").write_bytes(b"")
+        self.fault, self.made = None, []
+        self.slow = True
+
+        def make(_folder, _settings, begin=lambda: None):
+            if self.slow:
+                begin()
+                begin()  # (each slow copy calls it)
+                time.sleep(.3)
+            self.made.append((launch.running_game(launch.GAME_LOCK), Path(self.did).read_text().split() if os.path.exists(self.did) else []))
+            if self.fault:
+                raise self.fault
+        for patch in (
+                *(mock.patch.object(launch, name, self.here(value)) for name, value in (
+                    ("HERE", "."), ("SETTINGS", "settings.json"), ("GAME_LOCK", "game.lock"))),
+                *(mock.patch.object(gamereports, name, self.here(value)) for name, value in (
+                    ("GAME_END", "end"), ("GAME_OK", "ok"), ("GAME_MESSAGE", "message"))),
+                *(mock.patch.object(launch, name, None) for name in ("STARTED", "STARTED_DIR")),
+                mock.patch.object(launch, "prepare_patched_game", make), mock.patch.object(launch, "_prepare_wotr", make),
+                mock.patch.object(launch, "find_game_dir", lambda *_: self.games["sl"]),
+                mock.patch.object(launch, "recompiled_program", lambda *_: self.program),
+                mock.patch.object(launch, "recompiled_has_sequel", lambda *_: True),
+                mock.patch.object(ravager, "is_wotr_dir", lambda folder, *_: folder == self.games["wotr"]),
+                mock.patch.object(ravager, "find_dir", lambda *_: self.games["wotr"]),
+                mock.patch.object(areatest, "recover", lambda: None),
+                mock.patch.object(bothgames, "go_on", lambda *_: True), mock.patch.object(oldrecompiled, "go_on", lambda *_: True),
+                mock.patch.object(tempfile, "tempdir", self.temp)):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.addCleanup(setattr, launch, "_go_on", launch._go_on)
+        self.addCleanup(launch.release_game)
+
+    def here(self, name):
+        return os.path.join(self.dir, name)
+
+    def start(self, game, **how):
+        """The words of one start's program, the program ended."""
+        Path(self.did).unlink(missing_ok=True)
+        try:
+            proc, _ = launch.launch(self.games[game], **how)
+            proc.wait(10)
+        finally:
+            launch.release_game()
+            earlystart._tidy()
+            self.assertEqual([name for name in os.listdir(self.temp) if name.startswith("darksun-files")], [])
+        return Path(self.did).read_text().split()
+
+    def test_the_program_is_up_as_the_files_are_made_and_the_game_after_them(self):
+        for game in self.games:
+            with self.subTest(game):
+                del self.made[:]
+                self.assertEqual(self.start(game), ["early", "game"])
+                self.assertEqual(self.made, [(0, ["early"])])  # (one program, no game yet, to the locks too)
+                self.assertEqual(launch.STARTED, self.program)
+
+    def test_a_start_with_nothing_slow_to_make_is_as_before(self):
+        self.slow = False
+        for game in self.games:
+            self.assertEqual(self.start(game), ["late", "game"])
+
+    def test_files_that_cannot_be_made(self):
+        for game in self.games:
+            with self.subTest(game), self.assertRaisesRegex(launch.LaunchError, "no room"):
+                self.fault = launch.LaunchError("no room")
+                try:
+                    self.start(game)
+                finally:
+                    self.assertEqual(Path(self.did).read_text().split(), ["early", "ended"])
+                    self.assertFalse(launch.holds_game())
+
+    def test_the_window_closed_as_they_are_made(self):
+        for game in self.games:
+            with self.subTest(game), self.assertRaises(launch.Cancelled):
+                try:
+                    self.start(game, go_on=lambda: False)
+                finally:
+                    self.assertEqual(Path(self.did).read_text().split(), ["early", "ended"])
+
+    def test_not_now(self):
+        Path(self.how).write_text("--not-now")
+        for game in self.games:
+            self.assertEqual(self.start(game), ["early", "no"])
+
+    def test_a_program_that_would_not_wait(self):
+        """0.3.0 and older start the game at once: only with the files made."""
+        code = Path(self.program).read_text()
+        Path(self.program).write_text(code.replace("DS_LOADER_FILES", "DS_LOADER_OTHER"))
+        for game in self.games:
+            self.assertEqual(self.start(game), ["late", "game"])
+
+    def test_an_areas_test_and_a_temporary_folder_that_takes_nothing(self):
+        with mock.patch.object(areatest, "CURRENT", object()), mock.patch.object(areatest, "pending", lambda: False):
+            self.slow = False
+            seen = []
+            with mock.patch.object(launch, "prepare_patched_game", lambda folder, settings, begin: seen.append(begin()) or None), \
+                    mock.patch.object(earlystart.Start, "begin", side_effect=AssertionError):
+                self.assertEqual(self.start("sl"), ["late", "game"])
+            self.assertEqual(seen, [None])
+        self.slow = True
+        with mock.patch.object(earlystart.tempfile, "mkstemp", side_effect=OSError(28, "full")):
+            self.made.clear()
+            early = earlystart.Start(self.program, lambda _: self.fail("run"))
+            early.begin()
+            self.assertIsNone(early.proc)
+
+    def test_the_real_program_waits(self):
+        program = os.environ.get("DSUN")
+        if not program:
+            self.skipTest("set DSUN to a built Dark Sun Recompiled")
+        self.assertTrue(earlystart.waits(program))
+        self.assertFalse(earlystart.waits(self.here("none")))
+
+
+if __name__ == "__main__":
+    unittest.main()

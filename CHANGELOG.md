@@ -309,6 +309,11 @@ Play log: `playtest/logs/2026-12-27-window-pictures.md`.
   goes to its thing.
 - **Dev**: `usable.seen_view` and `usable.hand` read what Recompiled says of its picture (0040:00F4h, 0040:00FCh); nothing changes in DOSBox.
 
+**The build question first** (both games, branch `claude/build-question-first`; needs Dark Sun Recompiled 0.3.1)
+- **Changed**: a first start, or the first after an update, asks to build at once (2 seconds after the launch in place of 18 for Shattered
+  Lands on one machine, 5 in place of 13 for Wake), and builds while the Loader makes the rest of the game's files. The game starts when both are done.
+- **Dev**: `earlystart.py`, `test_early_start.py`; [how](obsidian-edition/DEVELOPMENT-INTERNALS.md#dark-sun-recompileds-settings).
+
 **A quicker first start** (both games, branch `claude/quicker-first-start`)
 
 - **Changed**: a first start makes the game's files in about half the time for Shattered Lands (36 seconds to 18 on one machine) and three
