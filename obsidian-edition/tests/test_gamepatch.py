@@ -230,6 +230,12 @@ class GamePatchTests(unittest.TestCase):
         p = {p.name: p for p in gamepatch.PATCHES}["music_fade"]
         self.assertEqual((p.offset, p.original, p.replacement), (0x1FB2A, bytes.fromhex("688813"), bytes.fromhex("68e803")))
 
+    def test_music_playing(self):
+        """A script's song is skipped only while that song plays (DS:3D75h), not when a script asked for it last (DS:1671h):
+        the main menu's after RESTART."""
+        p = {p.name: p for p in gamepatch.PATCHES}["music_playing"]
+        self.assertEqual((p.offset, p.original, p.replacement), (0x1FB1F, bytes.fromhex("39167116"), bytes.fromhex("3816753d")))
+
     def test_party_spread(self):
         """The whole party in view: the loading routine's "mov word [1168h],0" DSCLOG's SPREAD_LOAD,
         and the gathering routine's (after a fight) SPREAD_GATHER, one switch (PARTY_SPREAD)."""

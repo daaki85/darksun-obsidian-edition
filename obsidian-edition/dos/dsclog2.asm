@@ -28698,13 +28698,35 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
         mov ax, 3
         jmp .set
 .notice:                                ; 8000h: WAY_TEXT's words
+        cmp ax, HOLD_REQ
+        je .still
         call way_say
+        jmp .called
+.still: call stand_still
         jmp .called
 .entry: mov [gs:qs_call], bx            ; (QS_FAR's, from here)
         mov bx, ds
         add ax, bx
         sub ax, QS_DGROUP
         mov [gs:qs_call + 2], ax
+        ret
+
+; STAND_STILL: DSCLOG's: (SAVE_REQ 8001h) the map's main loop held here, interrupts on, while a page of the Loader's
+; lies over the game, until the Loader writes in SAVE_REQ or is gone (LOADER_BEAT). DS the game's; AX, BX, ES changed.
+HOLD_REQ equ 0x8001
+stand_still:
+        les bx, [CLOCK_AT]
+        push dword [es:bx]
+        xor ax, ax
+        mov es, ax
+.wait:  cmp word [gs:save_req], 0
+        jne .on
+        mov ax, [es:0x46C]              ; (the BIOS timer)
+        sub ax, [gs:loader_beat]
+        cmp ax, LOADER_FRESH
+        jb .wait
+.on:    les bx, [CLOCK_AT]              ; (the game's clock, which its timer moves, is put back)
+        pop dword [es:bx]
         ret
 
 ; WAY_SAY, WAY_ROUND: DSCLOG's: WAY_TEXT, if the Loader has written one, in the game's banner for two seconds, once; and

@@ -58,6 +58,7 @@ SAVE_FILE, SAVE_NAME = 64, 48  # SAVE_TEXT: the file's bytes, then the name's (e
 NAME_MOST = 42  # the save window keeps 43 bytes of a name
 REQ_SAVE, REQ_LOAD, DONE, FAILED, IN_FIGHT = 1, 2, 3, 4, 5
 REQ_NOTICE = 0x8000  # (the numbers between are scripts: travel.py)
+REQ_HOLD = 0x8001
 KEY_SAVE, KEY_LOAD, NO_KEY = 0x3F00, 0x4300, 0xFFFF  # F5 and F9, as INT 16h gives them
 KEY_NAMES = ("F5", "F9")
 PREFIX, LETTER, PAGE = "SAVQ", "Q", 5
@@ -74,6 +75,7 @@ SAVING_WAIT = 60.0  # seconds a save DSCLOG has taken may last (a slow drive) be
 SAVING_PASSES = 100  # ... and passes of the map's main loop with no answer that say that none will come (a game started again)
 ANSWER_WAIT = 6.0  # seconds DSCLOG has to take a request (given up then)
 STILL_WAIT = 0.5  # ... with the map's main loop standing still: a window opened meanwhile
+HOLD_WAIT = 0.6  # seconds DSCLOG has to hold the game (hold): the map's main loop passes many times a second
 TAKE_WATCH = 0.1  # seconds a request is watched as it is written, till DSCLOG has it: a window may open that very moment
 MADE_WAIT = 4.0  # seconds a save DSCLOG calls made has to be seen on the disk (a shared drive shows it late)
 LOG_PASSES = 2  # passes of the map's main loop for DSCLOG to take the combat log off (PANEL_TICK) before F9's window
@@ -425,6 +427,24 @@ class QuickSave:
         """run()'s, not taken yet, asked for no more."""
         gd.guest.write(self._hdr + self.layout.req, struct.pack("<H", 0))
         self._other = None
+
+    def hold(self, gd) -> bool:
+        """The game made to stand still in the map's main loop, its music playing on, until let_go(). False where it doesn't
+        come there soon (a creature's turn), or has another request."""
+        if self._hdr is None or self._asked or self._others_turn(gd) or gd._word(self.layout.screen_is) != ON_MAP:
+            return False
+        self.run(gd, REQ_HOLD)
+        end = time.monotonic() + HOLD_WAIT
+        while time.monotonic() < end:
+            if self._word(gd, self.layout.req) != REQ_HOLD:
+                return True
+            time.sleep(0.005)
+        self.let_go(gd)
+        return False
+
+    def let_go(self, gd) -> None:
+        """The game goes on. (DONE, not 0: were the hold taken this very moment, a 0 would leave the game in it.)"""
+        gd.guest.write(self._hdr + self.layout.req, struct.pack("<H", DONE))
 
     def _others_turn(self, gd) -> bool:
         """Whether run()'s has SAVE_REQ yet. It is over with DSCLOG's answer, or once it is seen taken back or lost: the

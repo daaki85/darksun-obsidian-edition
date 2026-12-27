@@ -28961,12 +28961,35 @@ save_far:
         add sp, 6
         jmp .done
 .notice:                        ; 8000h: WAY_TEXT's words
+        cmp ax, HOLD_REQ
+        je .still
         call way_say
+        jmp .done
+.still: call stand_still
         jmp .done
 .entry: mov [gs:sp_call], bx    ; SP_CALL: the game's routine at AX (from its DS):BX
         mov bx, ds
         add ax, bx
         mov [gs:sp_call + 2], ax
+        ret
+
+; STAND_STILL: (SAVE_REQ 8001h) the map's main loop held here while a page of the Loader's lies over the game (the
+; Journal, the calendar: pagescreen.py), with interrupts on: the game stands still and its music plays on. It goes on
+; once the Loader writes in SAVE_REQ, or is gone (LOADER_BEAT). GS DSCLOG's segment, DS the game's; AX, BX, ES changed.
+HOLD_REQ equ 0x8001
+stand_still:
+        les bx, [CLOCK_AT]
+        push dword [es:bx]
+        xor ax, ax
+        mov es, ax
+.wait:  cmp word [gs:save_req], 0
+        jne .on
+        mov ax, [es:0x46C]              ; (the BIOS timer)
+        sub ax, [gs:loader_beat]
+        cmp ax, LOADER_FRESH
+        jb .wait
+.on:    les bx, [CLOCK_AT]              ; (the game's clock, which its timer moves, is put back)
+        pop dword [es:bx]
         ret
 
 ; WAY_SAY: WAY_TEXT, if the Loader has written one, in the game's own banner, as SAVING GAME, held there two
