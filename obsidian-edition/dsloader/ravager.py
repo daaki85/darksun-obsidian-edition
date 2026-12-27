@@ -759,6 +759,9 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("held_pointer", 0x2039A, bytes.fromhex("558beca196453b064014740aa3401450"),
           bytes.fromhex("a19645833e341aff7402b003a3401450")),
     _sl("held_pointer_end", 0x203AF),
+    # SL's: the pointer's mode kept as a window opens with a thing held
+    Patch("pointer_kept", 0x20380, bytes.fromhex("a14014a39645833e401400740489164014"),
+          bytes.fromhex("a140140bc07407a3964589164014909090")),
     # SL's: a right-click on a spell's page closes it, no more
     Patch("spell_page_again", 0x995F6,
           bytes.fromhex("8b36622ea1622e6bc017c41ec11903d826833f007d13a1622e6bc0178b1ec11903d8268b07f7d8eb0fa1622e6bc017c4"

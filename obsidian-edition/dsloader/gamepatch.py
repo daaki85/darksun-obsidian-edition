@@ -1177,6 +1177,12 @@ PATCHES = (
     Patch("held_pointer", 0x1D56C, bytes.fromhex("558beca1254c3b06b811740aa3b81150"),
           bytes.fromhex("a1254c833ea017ff7402b003a3b81150")),
     Patch("held_pointer_end", 0x1D581, bytes.fromhex("595dcb"), bytes.fromhex("5990cb")),
+    # A window opened with a thing held on the pointer (a chest, the box of a thing looked at) puts the map's pointer away
+    # twice, and the second time the mode to come back to was read again, 0 by then. With the thing left in the chest, or
+    # the box shut, the mode stayed 0, "a window is up": the left button did nothing on the map until a right-click. The
+    # routine that puts it away now notes the mode only while there is one.
+    Patch("pointer_kept", 0x1D552, bytes.fromhex("a1b811a3254c833eb8110074048916b811"),
+          bytes.fromhex("a1b8110bc07407a3254c8916b811909090")),
     # A right-click on the page of a spell closed it and then opened another, a spell called UNKNOWN: that click turns
     # an item's page to the item's power, and a spell's page has no item (33BCh is -1), so it read the record before
     # the first one. With no item the click now closes the page, as a left-click does. Rewritten in the same bytes:

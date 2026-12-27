@@ -1,4 +1,5 @@
-"""The map's pointer as the inventory shuts: a thing held on it stays there (both games' "held_pointer"). The game's own
+"""The map's pointer as the inventory shuts: a thing held on it stays there (both games' "held_pointer"), and its mode
+is kept as a window opens (both games' "pointer_kept"). The game's own
 routine is in the patches but for its far call, so it runs here without the game's files."""
 import os
 import struct
@@ -39,6 +40,20 @@ def shut(module, before, held, which="replacement"):
     return struct.unpack("<H", mu.mem_read(mode, 2))[0], drawn[0] if drawn else None
 
 
+def put_away(module, mode, times, which="replacement"):
+    """(the mode to come back to, the mode) once the map's pointer was put away TIMES times for a window, from MODE."""
+    was, at, _ = GAMES[module]
+    code = getattr(next(p for p in module.PATCHES if p.name == "pointer_kept"), which)
+    mu = Uc(UC_ARCH_X86, UC_MODE_16)
+    mu.mem_map(0, 0x10000)
+    mu.mem_write(CODE, code)
+    mu.mem_write(at, struct.pack("<H", mode))
+    for _ in range(times):
+        mu.reg_write(r.UC_X86_REG_DX, 0)
+        mu.emu_start(CODE, CODE + len(code), count=100)
+    return tuple(struct.unpack("<H", mu.mem_read(place, 2))[0] for place in (was, at))
+
+
 @unittest.skipUnless(Uc, "needs unicorn")
 class HeldPointerTests(unittest.TestCase):
     def test_a_held_thing_is_the_pointer_and_else_the_one_before_comes_back(self):
@@ -48,6 +63,14 @@ class HeldPointerTests(unittest.TestCase):
                 self.assertEqual(shut(module, before, 0), (HELD, HELD))
                 self.assertEqual(shut(module, before, NOTHING, "original"), (before, before))
                 self.assertEqual(shut(module, before, 37, "original"), (before, before))     # (the game's: the thing forgotten)
+
+    def test_the_mode_is_kept_though_a_window_puts_the_pointer_away_twice(self):
+        for module in GAMES:
+            for mode in (1, 2, 3, 4):
+                for times in (1, 2, 3):
+                    self.assertEqual(put_away(module, mode, times), (mode, 0))
+                self.assertEqual(put_away(module, mode, 1, "original"), (mode, 0))
+                self.assertEqual(put_away(module, mode, 2, "original"), (0, 0))     # (the game's: the mode lost)
 
 
 if __name__ == "__main__":
