@@ -31,7 +31,7 @@ import threading
 import time
 from typing import Callable, Dict, Iterable, Iterator, List, Optional, Tuple
 
-from . import (arenafoes, champions, dosboxx, elvenevenings, enemyspells, folderlock, gamepatch, gff, gpl, icons, look,
+from . import (arenafoes, champions, deathrules, dosboxx, elvenevenings, enemyspells, folderlock, gamepatch, gff, gpl, icons, look,
                itemtables, kalzith, messengers, midiout, ownfiles, ownsaves, scenepointer, sfxvolume, tome, worldgear)
 from .files import find_file, temporary_beside, unread
 
@@ -2331,6 +2331,7 @@ SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear"
                    dosboxx.SETTING: None,  # (none chosen: Dark Sun Recompiled where it is set up, else DOSBox-X when one is found, else GOG's)
                    "combat_log_level": "short", "defiler_scrolls": True, NEW_ITEMS: True,  # (combat_log_level: combatlog.SHORT, the panel's level unless chosen)
                    enemyspells.SETTING: True,  # (the games' own enemies' strongest spells)
+                   deathrules.SETTING: True,  # (falling, dying and Raise Dead by the book)
                    "sl_interface": True,  # (the sequel drawn with Shattered Lands' screens and icons, ravui)
                    # (Dark Sun Recompiled's section: recompiled_switches_env)
                    WIDE_VIEW_SETTING: True, GLIDE_SETTING: True, ZOOM_SETTING: "", RIM_SETTING: "",

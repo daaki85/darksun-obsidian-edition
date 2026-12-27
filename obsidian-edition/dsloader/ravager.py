@@ -1351,6 +1351,9 @@ PATCHES: Tuple[Patch, ...] = (
     # death test ("add ax,0Ah", 5CC51h: SL's "cmp ax,dx" at 5860Bh, 5CC54h here), a knock-out while it is owed
     Patch("psionic_blast", 0x6662D, bytes.fromhex("8956ea"), _site(79, 3)),
     Patch("blast_knockout", 0x5CC51, bytes.fromhex("050a00"), _site(80, 3)),
+    # Raise Dead's d100 (667C1h) had to be under its chance, one short of it ("cmp ax,dx / jl"): the chance itself
+    # lives too (jle; deathrules.py)
+    Patch("raise_dead_roll", 0x667DB, bytes.fromhex("3bc27c03"), bytes.fromhex("3bc27e03")),
     # Weapon specialization (SL's PROBE_ATTACKS and PROBE_SPEC_DAMAGE, game.RULE_SPECIALIZE, always on;
     # the transferred party's specs at the sheet's +42h..+44h): OFF_HAND above makes the attacks a round
     # and the THAC0 the skill's (DSCLOG2's SPEC_ATTACKS), and DSCLOG2's SPEC_DAMAGE (site 51) adds its
