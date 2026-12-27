@@ -366,6 +366,18 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   Wait until after the movie to read item labels. See the
   [play log](logs/2026-12-18-kraxis.md) for the shorter two-foe test.
 
+**Quick saves in odd places** ([2026-12-27](logs/2026-12-27-quick-saves-and-old-map-names.md)):
+
+- `startat.py` switches quick saves and autosaves off in `settings.json`: turn both on again before you press F5.
+- Saves that are only in the cloud: [2026-12-27-cloud-only-saves.c](logs/files/2026-12-27-cloud-only-saves.c), built with
+  `gcc -shared -fPIC -o cloudoff.so FILE -ldl`, in the Loader's `LD_PRELOAD`, with `CLOUD_OFF` naming a list of the files. For the
+  sequel, fill the list after the start: it doesn't start with a save it can't read.
+- A start as RecompLauncher makes it: `RECOMPLAUNCHER_DATA` names its data folder and `DS_LOADER_SAVES` the `saves` folder in it.
+  Recompiled holds on to the output of the shell that started it, so send that to a file or a pipe after it waits for ever.
+- The sequel has no `cloud_saves`: put a save's `DARKRUN.GFF`, `CHARSAVE.GFF` and `DARKSAVE.GFF` in the game's folder itself.
+- A map of a player's own for a test: [2026-12-27-own-map.py](logs/files/2026-12-27-own-map.py). The sequel's area names hold 15
+  letters at most. Put its trigger on open floor on every side of the landing square: the leader stops at the first pedestal.
+
 ## Reading the game
 
 - `python3 state.py [FLAG...]`: fight on, whose turn (0-3 the party), region, the leader's map
