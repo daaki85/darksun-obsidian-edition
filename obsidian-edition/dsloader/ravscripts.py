@@ -100,6 +100,12 @@ SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "tunnel_north": (("MAS ", 56), 0x80, bytes.fromhex("688f708f07000100518f02"), bytes.fromhex("688f708f07000100518f00")),
     "jump_across": (("MAS ", 63), 0x1A6, bytes.fromhex("6a8f5d8f248f028f01114600bc8f02"),
                     bytes.fromhex("6a8f5d8f248f028f01114600bc8f00")),
+    #   ptar_waits: Ptar's rock contest (Humbleton). His idle handler (GPL 45 at 658h) runs whenever he has no order, and
+    #   its switch has no end after it: it ran on into the next routine's first two commands (74Ah: wait for a click,
+    #   close the box). While he waits for the party to push its rock he has no order, so every pass of the game's loop
+    #   waited for a click with no box up and took it: the party couldn't walk to its rock, no window opened, and only a
+    #   load got out (6 of 6 on Recompiled, the game's own program in DOSBox too, 2026-12-27). It ends there now.
+    "ptar_waits": (45, 0x74A, bytes.fromhex("4f007386024f00738603"), bytes.fromhex("31") + b"\x61" * 9),
     #   peon_look: a camp's peons each get the look handler of their kind's script (GPL 45 at C3Ch: the
     #   leaders' kinds -137, -131, -135, -133, the peons' -138, -132, -136, -134); the last peon's (CDBh)
     #   went to -133, its leader, so peon -134 said nothing when looked at.
