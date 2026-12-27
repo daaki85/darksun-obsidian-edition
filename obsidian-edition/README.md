@@ -682,14 +682,16 @@ from just before it happened helps most of all.
 (`Dark-Sun-Shattered-Lands-Obsidian-Edition-<version>`). What each version changed is in its
 release notes, on [the Releases page](https://github.com/daaki85/darksun-obsidian-edition/releases).
 
-**Licence:** Obsidian Edition's own code and documentation are free software under the GNU General
-Public License v3.0 (`LICENSE`, in this folder). That doesn't extend to the game's own art shown in
-these pages, which isn't the project's to license. The Loader's own artwork (its carved controls, weathered stone
+**Licence:** The GNU General Public License v3.0 (`LICENSE`, in this folder) covers Obsidian Edition's
+own work. It gives you no rights to the original games or to the original art, text or code that the
+mod's redrawn figures, outfits and patches build on. You need your own copy of each game you play.
+
+The Loader's own artwork (its carved controls, weathered stone
 borders, silver name plates, portrait backdrops, connection light, and the title strip's stone rail
 and jewel) is original and under the same licence; its title is drawn in your installed game's font,
 or a system font without it. Obsidian Edition is a fan project, not affiliated
 with or endorsed by the owners of Dark Sun or Dungeons & Dragons, whose names and trademarks are
-theirs, and it includes none of the game's files: you need your own copy of the GOG release.
+theirs. It includes none of the games' files.
 
 **Credits:** the code and documentation were written by Claude, Anthropic's AI model, in Claude
 Code, under the direction and testing of daaki85. Most of the mod's own art (the class outfits, the

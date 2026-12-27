@@ -4324,8 +4324,11 @@ DLG_WAIT  equ 0x34              ; wait for a reply to be clicked
 S_PRESS   equ 0x1956            ; DS: "Press continue" (SL's 15E8h)
 S_CONT    equ 0x1965            ; DS: "Continue" (15F7h)
 S_CLOSE   equ 0x25C8            ; DS: "CLOSE" (1F11h)
+LIT_SEG   equ 0x18C9 - 0x47E0   ; the routine that blinks the thing under the pointer (DSUN.EXE 21062h):
+LIT_OFF   equ 0x31D2            ;   its segment less the data segment's
 show_window:
         mov byte [cs:showing], 1
+        SHARED_unlit
         mov ax, ds
         add ax, DLG_STUB
         mov [cs:dlg + 2], ax
@@ -5275,9 +5278,7 @@ el_sphere:                          ; ([BP+2] the game's AX, +4 the INT's IP, CS
         cmp ax, 400                 ; (a combatant: its creature, as the game reads it, 388h:0C34h)
         jae .out
         imul bx, ax, 3
-        mov ax, ds
-        add ax, FIGHTERS_SEG
-        mov es, ax
+        call es_fighters_seg
         mov ax, [es:bx + FIGHTERS_OFF + 1]
         call kit_sheet
         cmp word [bp + 0x0A], RIFT_PRIEST
@@ -5385,9 +5386,7 @@ shinobi_mage:
         cmp ax, 400                 ; (a combatant: its creature, as the game reads it, 388h:0C34h)
         jae .out
         imul bx, ax, 3
-        mov ax, ds
-        add ax, FIGHTERS_SEG
-        mov es, ax
+        call es_fighters_seg
         mov ax, [es:bx + FIGHTERS_OFF + 1]
         call kit_sheet
         call sh_sheet_is            ; (a Shinobi's thief class, or a thief's from ROGUE_FIRST)
@@ -5594,20 +5593,13 @@ kit_cast_level:
 ; Counted (KC_CURES).
 CURE_BACK  equ 0x65811 - (0x66545 + 3)
 BLOOD_FLOW equ 166
+KIND_CURE equ 16                ; AX the Lifebinder die, frame the spell handler's (caster +8, spell +0Eh)
 cure_dice db 117, 1, 8,  170, 2, 8,  194, 3, 8,  BLOOD_FLOW, 2, 6    ; spell, dice, sides (kits.CURE_DICE)
 CURE_DICE_END:
 kit_cure:
-        sub sp, 2
+        call frame_down         ; the INT's frame a word down: [BP+8] the game's push
         push bp
-        mov bp, sp                      ; ([BP+2] the room, +4 the INT's IP, CS, FLAGS)
-        push ax
-        mov ax, [bp + 4]
-        mov [bp + 2], ax
-        mov ax, [bp + 6]
-        mov [bp + 4], ax
-        mov ax, [bp + 8]
-        mov [bp + 6], ax                ; (the INT's frame a word down: [BP+8] the game's push)
-        pop ax
+        mov bp, sp
         add word [bp + 2], CURE_BACK
         push ax
         call cure_more
@@ -5651,6 +5643,13 @@ cure_more:
         movzx ax, byte [cs:bx + 2]
         call game_die
         add cx, ax
+        push bp
+        xchg bp, si             ; BP the game's, SI the interrupt frame's BP
+        sub si, 4               ; SS:SI+6 points at the way back
+        cld
+        mov word [cs:kind], KIND_CURE
+        call record
+        pop bp
         jmp .count
 .plus:  cmp dl, BLOOD_FLOW              ; (a Healer's and a Rescuer's: the cures alone)
         je .done
@@ -5986,6 +5985,13 @@ scroll_learn_t:
 .next:  inc al
         cmp al, WIZ_SPELLS
         jb .count
+        push ax
+        mov byte [gs:ns_want], 1            ; (the new spells known of the level count too, as PICK_FULL's)
+        push word ns_level_new
+        call seg_call
+        mov dl, al
+        pop ax
+        add ah, dl
         mov [gs:learn_roll], ah
         cmp ah, ch
         jb .roll
@@ -6164,9 +6170,7 @@ pick_list:
         push cx
         push si
         push es
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_use_who_seg
         mov si, [es:USE_WHO_OFF]
         call ns_page_add                    ; (the new spells: NEW SPELLS)
         call rift_cut                       ; (the monsters' Rift: never a player's)
@@ -9344,9 +9348,7 @@ ns_scroll:
         mov ax, [bp - 4]
         call ns_new
         jnc .game
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_use_who_seg
         mov si, [es:USE_WHO_OFF]
         cmp si, 3
         ja .known
@@ -9400,9 +9402,7 @@ ns_page_add:
         ja .ret
         pusha
         push es
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_use_who_seg
         mov cl, [PICK_SHOWN]
         xor bx, bx
 .each:  cmp [cs:bx + ns_levels], cl
@@ -9652,9 +9652,7 @@ sh_fighter_is:
         push bx
         push es
         imul bx, ax, 3
-        mov ax, ds
-        add ax, FIGHTERS_SEG
-        mov es, ax
+        call es_fighters_seg
         mov ax, [es:bx + FIGHTERS_OFF + 1]
         call kit_sheet
         call sh_sheet_is
@@ -10516,9 +10514,7 @@ cloud_kill:
         cmp di, 400
         jae .done
         imul bx, di, 3
-        mov ax, ds
-        add ax, FIGHTERS_SEG
-        mov es, ax
+        call es_fighters_seg
         cmp byte [es:bx + FIGHTERS_OFF], 2
         jne .done
         mov ax, [es:bx + FIGHTERS_OFF + 1]
@@ -10660,9 +10656,7 @@ strength_dice:
         cmp di, 400
         jae .put
         imul bx, di, 3
-        mov ax, ds
-        add ax, FIGHTERS_SEG
-        mov es, ax
+        call es_fighters_seg
         cmp byte [es:bx + FIGHTERS_OFF], 2
         jne .put
         mov ax, [es:bx + FIGHTERS_OFF + 1]
@@ -10867,9 +10861,7 @@ hold_hd:
         cmp di, 400
         jae .no
         imul bx, di, 3
-        mov ax, ds
-        add ax, FIGHTERS_SEG
-        mov es, ax
+        call es_fighters_seg
         cmp byte [es:bx + FIGHTERS_OFF], 2
         jne .no
         mov ax, [es:bx + FIGHTERS_OFF + 1]
@@ -11128,9 +11120,7 @@ tu_creature:
         cmp ax, TU_MOST
         jae .none
         imul bx, ax, 3
-        mov ax, ds
-        add ax, FIGHTERS_SEG
-        mov es, ax
+        call es_fighters_seg
         cmp byte [es:bx + FIGHTERS_OFF], 2
         jne .none
         mov ax, [es:bx + FIGHTERS_OFF + 1]
@@ -11618,9 +11608,7 @@ join_ready:
         and ax, FLAGS_MASK
         and word [ss:di + 38], ~FLAGS_MASK
         or [ss:di + 38], ax
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_use_who_seg
         mov ax, [es:USE_WHO_OFF]
         mov [cs:jr_who], ax
         mov bx, sp
@@ -11637,9 +11625,7 @@ join_ready:
         cmp dx, NO_ITEM
         jae .next
         imul bx, dx, 3
-        mov ax, ds
-        add ax, FIGHTERS_SEG
-        mov es, ax
+        call es_fighters_seg
         cmp byte [es:bx + FIGHTERS_OFF], 1
         jne .next                       ; not an item
         mov dx, [es:bx + FIGHTERS_OFF + 1]
@@ -14143,9 +14129,7 @@ armour_worn:
         cmp dx, NO_ITEM
         jae .next
         imul bx, dx, 3
-        mov ax, ds
-        add ax, FIGHTERS_SEG
-        mov es, ax
+        call es_fighters_seg
         cmp byte [es:bx + FIGHTERS_OFF], 1
         jne .next                       ; not an item
         mov dx, [es:bx + FIGHTERS_OFF + 1]
@@ -14597,18 +14581,12 @@ rl_hp:
 ; the scores kept (raised to a new class's least): after CHR the six's total is the die's (a roll),
 ; or no less.
 rl_roll:
+        test word [cs:rules_hi], RULE_HI_ROLLED
+        jnz .ours
         mov [es:bx + RL_SCORES], al
-        cmp si, 5
-        jne .out
-        push dx
-        call rl_total
-        cmp byte [bp + 6], 0
-        jne .set
-        cmp dx, [cs:rl_pool]
-        jbe .done
-.set:   mov [cs:rl_pool], dx
-.done:  pop dx
-.out:   iret
+        iret
+.ours:
+        SHARED_rl_roll RL_SCORES, {cmp byte [bp + 6], 0}
 ; RL_CON (site 30, "rl_con"): "les bx,[1429h]" (6B6CFh, SL's 63946h) after a click on CON has had the
 ; game work out the hit points' least and most again: with the rule the sheet's hit points (+8) move
 ; as far as the most did (RL_SCORE kept it before the click); the game then keeps them in range.
@@ -14675,6 +14653,9 @@ rl_sum:
         iret
 rl_old_max dw 0                 ; (RL_HP_MAX before a score's click)
 rl_pool  dw 0                   ; the die's total, the most the six may add up to (0: none seen)
+rl_extra times 6 db 0           ;   ... what the class's leasts added to each score,
+rl_lent  db 0                   ;   ... and to the total (STORE keeps the three, RL_KEPT)
+RL_KEPT  equ $ - rl_pool
 rl_count dw 0                   ; (raises cut, for a look in play)
 rl_drawn dw 0                   ; (SUM lines drawn)
 rl_ip    dw 0
@@ -15827,9 +15808,7 @@ melee_in:
         cmp dx, NO_ITEM                 ; (the party's lists are things 201h and up)
         jae .next
         imul bx, dx, 3
-        mov ax, ds
-        add ax, FIGHTERS_SEG
-        mov es, ax
+        call es_fighters_seg
         cmp byte [es:bx + FIGHTERS_OFF], 1
         jne .next                       ; not an item
         mov dx, [es:bx + FIGHTERS_OFF + 1]
@@ -16591,9 +16570,7 @@ view_dam:
         mov si, [es:bx + ITEM_TYPE]
         mov di, [bp - 0x0A]
         mov dl, SPEC_NONE
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_use_who_seg
         mov ax, [es:USE_WHO_OFF] ; the character on show, its sheet
         cmp ax, SHEETS_COUNT
         jae .out
@@ -16645,9 +16622,7 @@ view_dam:
         call next_die
         mov [bp - 4], ax
 .done:  call view_material      ; (a weak material's damage, as the game's attack and the inventory's line have it)
-        mov ax, ds              ; (Hasted twice, Slowed half, as the attack: whatever the rules, a missile
-        add ax, USE_WHO_SEG     ;  weapon too)
-        mov es, ax
+        call es_use_who_seg     ; (Hasted twice, Slowed half, as the attack: a missile weapon too)
         mov dx, [es:USE_WHO_OFF]
         mov ax, [bp - 6]
         call speed_halves
@@ -16722,9 +16697,7 @@ ef_rows:
         push es
         cmp word [bp - 4], EF_CELLS
         jg .pops
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_use_who_seg
         mov ax, [es:USE_WHO_OFF]
         cmp ax, EF_PARTY
         jae .pops
@@ -18468,9 +18441,7 @@ psp_hover:
         push es
         movzx cx, byte [es:bx + 0x7E1]
         call psp_power
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_use_who_seg
         mov ax, [es:USE_WHO_OFF]
         call psi_kit
         xchg ax, cx             ; (CL the kit, AX the cost)
@@ -18728,9 +18699,7 @@ fighter_cr:
         push bx
         push es
         imul bx, si, 3
-        mov ax, ds
-        add ax, FIGHTERS_SEG
-        mov es, ax
+        call es_fighters_seg
         mov ax, [es:bx + FIGHTERS_OFF + 1]
         pop es
         pop bx
@@ -19076,9 +19045,7 @@ cr_kit_stale:
         je .out
         mov byte [es:bx + KIT_BYTE], KIT_OPEN   ; (none chosen: the rows all open, 2026-12-06)
         and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_use_who_seg
         mov ax, [es:USE_WHO_OFF]
         call kit_sheet_ax
         mov byte [es:bx + KIT_BYTE], 0
@@ -19546,9 +19513,7 @@ prot_here:
         pusha
         push es
         imul bx, si, 3
-        mov ax, ds
-        add ax, FIGHTERS_SEG
-        mov es, ax
+        call es_fighters_seg
         cmp byte [es:bx + FIGHTERS_OFF], 2
         jne .not
         mov dx, [es:bx + FIGHTERS_OFF + 1]
@@ -20055,9 +20020,7 @@ two_handed:
         push ax
         push bx
         push es
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_use_who_seg
         imul ax, [es:USE_WHO_OFF], SHEET_SIZE
         les bx, [SHEETS_PTR]
         add bx, ax
@@ -21231,9 +21194,7 @@ reach_hands:
         mov si, [es:bx]
         cmp si, ITEM_LISTS_MOST         ; (item lists are things 201h and on in the table)
         jae .next
-        mov ax, ds
-        add ax, FIGHTERS_SEG
-        mov es, ax
+        call es_fighters_seg
         imul si, si, 3
         cmp byte [es:si + FIGHTERS_OFF], 1
         jne .next                       ; (not an item list)
@@ -22084,16 +22045,10 @@ kp_open:
 ; back to the member's own: its kit (and an Elementalist's second sphere) given back, a Healer's only with
 ; the water sphere marked, as DSCLOG's PROBE_WP_DISC_WIN.
 kp_disc_win:
-        sub sp, 2               ; push the window's id: the frame down a word
+        call frame_down         ; the INT's frame a word down: [BP+8] the game's push
         push bp
         mov bp, sp
         push ax
-        mov ax, [bp + 4]
-        mov [bp + 2], ax
-        mov ax, [bp + 6]
-        mov [bp + 4], ax
-        mov ax, [bp + 8]
-        mov [bp + 6], ax
         push dx
         call wp_ids
         mov [bp + 8], ax
@@ -22151,16 +22106,10 @@ kp_disc_win:
         pop bp
         iret
 kp_sphere_win:
-        sub sp, 2
+        call frame_down         ; the INT's frame a word down: [BP+8] the game's push
         push bp
         mov bp, sp
         push ax
-        mov ax, [bp + 4]
-        mov [bp + 2], ax
-        mov ax, [bp + 6]
-        mov [bp + 4], ax
-        mov ax, [bp + 8]
-        mov [bp + 6], ax
         push dx
         call wp_ids
         mov [bp + 8], dx
@@ -25760,14 +25709,9 @@ our_key:                                ; AX a key: CF set (and counted) if it i
 ; 2026-12-06) and on the map; then the panel on screen, or off and the Loader there; registers kept
 l_on_map:
         push ax
-        push es
         cmp word [cs:panel_seg], 0
         je .no
-        xor ax, ax
-        mov es, ax
-        mov ax, [es:0x46C]
-        sub ax, [cs:map_tick]
-        cmp ax, L_FRESH
+        call map_fresh
         ja .no
         call on_map
         jne .no
@@ -25776,8 +25720,7 @@ l_on_map:
         call loader_fresh
         jmp .out
 .no:    or ax, 1
-.out:   pop es
-        pop ax
+.out:   pop ax
         ret
 
 align 2
@@ -28603,15 +28546,7 @@ qs_key:
         jne .no
 .ours:  cmp byte [cs:qs_saving], 0
         jne .take
-        push ax
-        push es
-        xor ax, ax
-        mov es, ax
-        mov ax, [es:0x46C]
-        sub ax, [cs:map_tick]
-        pop es
-        cmp ax, L_FRESH
-        pop ax
+        call map_fresh
         ja .no
         call on_map
         jne .no
@@ -29389,24 +29324,41 @@ sell_key:
         xor ax, ax
         mov ds, ax
         mov ax, [0x46C]
+        mov [cs:sell_tick], ax
         sub ax, [cs:shop_at]
         cmp ax, SHOP_FRESH
         ja .out
         cmp byte [cs:mk_read], 0
         je .out                         ; (peeked: counted when read)
         mov ds, bx
+        call shop_front
+        jne .out
         mov ax, [SHOP_MERCHANT]
         mov [cs:sell_merchant], ax
         add bx, SELL_WHO_SEG
         mov ds, bx
         mov ax, [SELL_WHO_OFF]
         mov [cs:sell_member], ax
-        inc word [cs:sell_seq]
         mov word [cs:shop_at], 0        ; (once: the next S waits for the loop's next pass)
+        inc word [cs:sell_seq]          ; publish last, after disarming S
 .out:   pop ax
         pop bx
         pop ds
 .ret:   ret
+        SHARED_shop_front byte, SHOP_SCREEN
+
+; Common lookups from the game DS. AX and ES both get the segment.
+es_fighters_seg:
+        mov ax, ds
+        add ax, FIGHTERS_SEG
+        mov es, ax
+        ret
+
+es_use_who_seg:
+        mov ax, ds
+        add ax, USE_WHO_SEG
+        mov es, ax
+        ret
 
 ; SHOP_LOOP (site 82, "shop_loop"): "cmp byte [143Dh],1" (88D99h; 5 bytes: the site's INT, its number and
 ; 2 NOPs), the test of the shop's own loop (88D52h, run while a merchant's shop is open): the BIOS tick
@@ -29420,20 +29372,12 @@ shop_loop:
         mov bp, sp
         push ax
         cmp byte [SHOP_SCREEN], 1
-        jne .test
-        push es
-        xor ax, ax
-        mov es, ax
-        mov ax, [es:0x46C]
-        mov [cs:shop_at], ax
-        pop es
+        jne .closed
         inc word [cs:shop_passes]
         push bp
         call shine_turn                 ; (the magic items' shine, as the map's loop turns it)
         pop bp
-        mov ax, [cs:sell_seq]
-        cmp ax, [cs:sell_asked]
-        je .test
+        SHARED_sell_due
         sti
         pushad
         push es
@@ -29449,6 +29393,15 @@ shop_loop:
         pop es
         popad
         cli
+.stamp: cmp byte [SHOP_SCREEN], 1
+        jne .closed
+        call bios_now                   ; rearm only after the question has returned
+        jmp .save
+.closed:
+        mov ax, [cs:sell_seq]
+        mov [cs:sell_asked], ax
+        xor ax, ax
+.save:  mov [cs:shop_at], ax
 .test:  cmp byte [SHOP_SCREEN], 1
         lahf
         mov [bp + 6], ah                ; (the flags' low byte: ZF for the loop's JE)
@@ -29579,7 +29532,8 @@ shine_turn:
         mov byte [SHINE_DUE], 0
         inc word [cs:shine_turns]
 .out:   ret
-sell_asked dw 0                 ; (the SELL_SEQ whose offer SELL_ASK has shown)
+sell_tick  dw 0                         ; tick of the S awaiting the next pass
+sell_asked dw 0                 ; (the SELL_SEQ shown or discarded)
 
 ; MAP_KEY: (DSCLOG's) M on the map (its main loop run within the last tick or two, the map the screen on
 ; show) made O, the game's key for its overhead map, and O there dropped (KEY_NONE, taken by OUR_KEY: M
@@ -29599,6 +29553,7 @@ KEY_SHIFT_I equ 0x1749
 KEY_O       equ 0x186F
 KEY_SHIFT_O equ 0x184F
 KEY_NONE    equ 0xFFFF            ; (MAP_KEY's O on the map: taken by OUR_KEY, the game never sees it)
+        SHARED_key_clock
         SHARED_map_key
 mk_read db 0                    ; (1 when MAP_KEY's key is being read, 0 when peeked at)
 overhead db 0                   ; ('m', 'u' or 'i': the screen its key opened, 0 none)
@@ -29646,6 +29601,11 @@ SB_SHOP_STUB   equ 0x47A0       ; (the shop's stub, selector 678h: its 2Fh draws
 SB_MONEY       equ 0x2F
 SB_REDRAW_SEG  equ 0x18C9       ; (DSUN.EXE, selector 0B0h: what was drawn put on screen, (1))
 SB_REDRAW      equ 0x2A81
+shop_front_t:
+        push word shop_front
+        call seg_call
+        ret
+
 sell_ask_t:
         push gs
         call seg_gs
@@ -29653,7 +29613,8 @@ sell_ask_t:
         sub ax, DGROUP_GAP
         mov [cs:sb_load], ax            ; (the game's load segment: its DS less DGROUP_GAP)
         mov dx, [gs:sell_seq]
-        mov [gs:sell_asked], dx
+        call shop_front_t
+        jne .out
         xor ax, ax
         mov es, ax
         mov cx, [es:0x46C]
@@ -29664,7 +29625,10 @@ sell_ask_t:
         cmp ax, SELL_WAIT
         jb .offer
         jmp .out                        ; (no Loader: nothing)
-.got:   cmp word [cs:sb_kind], 0
+.got:
+        call shop_front_t
+        jne .out
+        cmp word [cs:sb_kind], 0
         jne .ask
         mov ax, SB_INV_STUB             ; (nothing: the Loader's words where SOLD! goes)
         mov bx, SB_SAY
@@ -29689,7 +29653,9 @@ sell_ask_t:
         add sp, 22
         cmp ax, 1
         jne .out
-        mov dx, [cs:sb_offer]
+        call shop_front_t
+        jne .out
+        mov dx, [gs:sell_asked]
         mov [cs:sb_take], dx
         xor ax, ax
         mov es, ax
@@ -29700,6 +29666,8 @@ sell_ask_t:
         sub ax, cx
         cmp ax, SELL_DONE_WAIT
         jb .sold
+        dec word [cs:sb_take]           ; no late payment after we resume
+        jmp .out
 .drawn: mov ax, SB_INV_STUB             ; (as the game's shop after a sale: the cells, the money, SOLD!)
         mov bx, SB_CELLS
         call .far_at
@@ -29879,7 +29847,7 @@ rs_xfer:
         push cs
         pop es
         mov bx, rl_pool
-        mov cx, 2
+        mov cx, RL_KEPT
         call rs_bytes
         pop es
         ret
@@ -29888,7 +29856,7 @@ rs_xfer:
 ; and most PSP; the creature's hit points and PSP, and its six scores
 rs_fields db 0, 0x12, 1, 0, 0x13, 1, 0, 0x1B, 3, 0, 0x3D, 1
           db 0, 0x08, 6, 1, 0x00, 4, 1, 0x19, 6, 0, SHEET_AGE, 1, 0xFF
-rs_buf    times 6 + 6 + 4 + 6 + 1 + 4 + 2 db 0
+rs_buf    times 6 + 6 + 4 + 6 + 1 + 4 + RL_KEPT db 0
 rs_have   db 0
 rs_tail   dw RS_TAIL, 0
 rs_stores  dw 0                 ; (STOREs and RECALLs taken, for a look in play)
@@ -32423,9 +32391,7 @@ pp_arm:
         call pp_restore                 ; (no spell readied: as before the screen was closed)
         push ax
         push es
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_use_who_seg
         mov al, [es:USE_WHO_OFF]        ; the thief: the character on show
         mov [cs:pp_who], al
         mov byte [cs:pp_armed], PP_FRESH ; (the view drawn again: PP_DISARM)
@@ -32834,9 +32800,7 @@ arrows_arm:
 ; ARROWS_WHO and ARROWS_ROW), PICK_WAIT ticks at most; refused, the Loader's words (PICK_TEXT) shown. DS
 ; the game's; registers changed.
 arrows_ask:
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_use_who_seg
         movzx di, byte [es:USE_WHO_OFF]
         cmp di, 4
         jae .done
@@ -33062,9 +33026,7 @@ arrow_knows:
         call kit_is_b
         db KIT_SPELLARCHER
         jne .no
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_use_who_seg
         movzx si, byte [es:USE_WHO_OFF]
         cmp si, 4
         jae .no
@@ -34254,9 +34216,7 @@ ef_charges:
         cmp ax, EC_EFFECTS
         jae .out
         mov cl, al                      ; (CL the effect)
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_use_who_seg
         mov ax, [es:USE_WHO_OFF]        ; (AX the character on show)
         call ec_counted                 ; (BL its charges, or CF clear; DX the spell)
         setc ch                         ; (CH 1: charges to name)
@@ -34344,9 +34304,7 @@ ef_icon:
         jne .out
         pushad
         push es
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_use_who_seg
         mov ax, [es:USE_WHO_OFF]
         mov cl, MIRROR_EFFECT
         call ec_counted

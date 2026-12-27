@@ -16,7 +16,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import daynight, game, kitpages, kits, ravager, ravlog, ravspells  # noqa: E402
+from dsloader import daynight, dicelog, game, kitpages, kits, ravager, ravlog, ravspells  # noqa: E402
 from test_ravkits import ASM, characters, wotr_sheet  # noqa: E402
 from test_ravsphere import sphere_bytes  # noqa: E402
 
@@ -214,6 +214,8 @@ class KitCastTests(unittest.TestCase):
         a Healer's and Rescuer's Cure Light, Serious and Critical Wounds 1 more a die, a Lifebinder's those and
         Blood Flow a die more, GAME_DIE's roll from the game's seed) and goes on at 65811h, for any caster;
         Cell Adjustment (248, its more CELL_HEAL's) and any other spell kept."""
+        ring = 0xC000
+        self.mu.mem_write(TSR * 16 + self.sym["ring_seg"], struct.pack("<H", ring))
         seen = set()
         cures = sorted(ravager.RAV_CURE_DICE) + [248, ravager.RAV_CAUSE_LIGHT, 0x10A]
         for n, (classes, levels, race, byte) in enumerate(characters()):
@@ -223,10 +225,21 @@ class KitCastTests(unittest.TestCase):
             kid = next((k for k in kitpages.kit_ids(sheet) if k in (kits.HEALER, kits.RESCUER, kits.LIFEBINDER)), 0)
             for spell in cures:
                 healing = 9
+                before = self.counter("seq")
                 pushed, back, seed = self.cure(combatant, spell, healing)
                 want = healing + kits.cure_bonus(kid, spell)
-                if kits.cure_die(kid, spell):
-                    want += game_die(seed, kits.cure_die(kid, spell))[0]
+                sides = kits.cure_die(kid, spell)
+                self.assertEqual(self.counter("seq"), before + bool(sides))
+                if sides:
+                    die, after = game_die(seed, sides)
+                    want += die
+                    self.assertEqual(self.mu.mem_read(GDS * 16 + SEED, 4), struct.pack("<I", after))
+                    count = struct.unpack_from("<H", self.image, self.sym["hdr"] + 12)[0]
+                    slot = (self.counter("widx") - 1) % count
+                    addr = ring * 16 + self.sym["FAR_RING"] + slot * dicelog.Entry.SIZE
+                    e = dicelog.Entry.parse(bytes(self.mu.mem_read(addr, dicelog.Entry.SIZE)))
+                    self.assertEqual((e.kind, e.raw, e.ss, e.bp, e.arg(8), e.arg(14)),
+                                     (16, die, SS, 0x900, combatant, spell))
                 with self.subTest(classes=classes, byte=byte, spell=spell):
                     self.assertEqual(back, CURE_BACK & 0xFFFF)
                     self.assertEqual(pushed, want)

@@ -54,6 +54,33 @@ Bytes of the spells' records changed in the Loader's RESOURC2.GFF after the star
   not tried yet.
 - **Aims**: the record's first byte, shifted right by 2 (Hold Person 4, Hold Undead 2, Control Undead 1).
 
+## Mended, and played again
+
+Daaki chose all seven (six for Wake, Hold Undead for both games). Played on Dark Sun Recompiled in its wide view (1920x1080) on
+real undead, and before that in DOSBox on Draxans made undead. Wake: the forest's four Skeleton Warriors (area 0x44, `startat.py --rav
+0x44 11 53`), their 90% magic resistance set to 0 for the play. Shattered Lands: the four zombies of area 0x27 (`startat.py 0x27 95 95`,
+Return at their line).
+
+| Spell | What it did now |
+| --- | --- |
+| Fireball | 60 to each held Skeleton Warrior, two killed; the living take theirs as before |
+| Lightning Bolt (DOSBox) | 60 to a held undead |
+| Control Undead | three Skeleton Warriors in one casting, 25 and 26 rounds; they attacked the fourth. In DOSBox a living Draxan: "is not undead" |
+| Return to the Earth | the fourth fell at the start of the 4th round, with 47 HP left; 4,000 XP shared. A living Draxan: "is not undead" |
+| Hold Undead, both games | three aims, each with its save |
+| Death Fog | 1d8 each turn, 8 to a held one |
+| Delayed Blast Fireball | 70 to each held one, one blast, nothing burning the next round |
+| Restore | Life Drained gone; in DOSBox Poisoned stayed |
+
+- One turned to dust leaves the same body lying as any other death, as the game's own Disintegrate does.
+- Death Fog can hurt twice in the round it is cast: as it lands and at the creature's own turn. From then on once a round.
+- The bit for "only the undead" was first 40h in a spell's +11h word, which marks the spells that can be dodged (`test_dodge` found it:
+  Fireball would have spared the living). It is 400h now, which no spell has and nothing in the program tests.
+- Escape shuts a spell's page and the USE window together. A second Escape opens the game menu, and the fight waits behind it: G there
+  still says GUARDS. It looked like a stuck turn for a while.
+- The tools' clicks on the wide view: the map is drawn 3 times its size at 1920x1080 and the windows 5 times (window x*5 + 160, y*5 + 42 with
+  the guide's 320x200 places).
+
 ## Learned
 
 - A caster hurt this round has their icons crossed out. Get them out of a burning area first.

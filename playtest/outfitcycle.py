@@ -2,7 +2,7 @@
 # slot byte, +11h, of the item it has in SLOT set to 50, no place, and back), waiting each time for
 # the Loader to dress the figure (its copy of SEGOBJEX.GFF written: obsidian-edition/dos/, beside
 # this kit; at most SECONDS, default 4), then prints the game's picture slots taken (DS:1F84h), the
-# STALE (FFFEh) ones, the store's end (the last slot's place + length, of 741,376), the member's
+# STALE (FFFEh) ones, the store's end (the last slot's place + length, of 1,789,952), the member's
 # walking and fighting pictures' slots (in memory or not) and whether its figure is drawn (map
 # thing +0 bit 80h clear). Unlike fillcache.py it doesn't need the slots to grow: with the
 # picture store's cells reused (2026-11-09, logs/2026-11-09-picture-store.md) they shouldn't. Ends

@@ -668,6 +668,41 @@ class TabTests(unittest.TestCase):
         self.assertNotIn("Cilla", self.shown())
         self.assertEqual(v.journal_count.get(), "1 entry")
 
+    def check_greeting(self, game, area, face, name):
+        """Everything should give the same names as a fresh drawing of the same talk."""
+        from dsloader import dicelog, speakers
+
+        class Log:
+            attached = False
+            speaker_names = {}
+            learned_speakers = {}
+            speaker = dicelog.DiceLog.speaker
+
+        view = self.viewer
+        view.dice = Log()
+
+        def identify(portrait, text, replies):
+            return name if text == "It's me." else None
+
+        with mock.patch.object(quests, "GAME", game), mock.patch.object(speakers, "told", identify):
+            look(view.journal, self.numbers)
+            view.journal_kind.set("Everything")
+            view.journal.add(TALK, "Hail!", 100, area, face)
+            self.assertIn(speakers.shared(face) + "\nHail!", self.shown())
+            view.journal.add(TALK, "It's me.", 101, area, face)
+            live = self.shown()
+            view.journal_kind.set("Talk")
+            redrawn = self.shown()
+            self.assertIn(name + "\nHail!\n\n" + name + "\nIt's me.", redrawn)
+            self.assertEqual(live, redrawn)
+
+    def test_live_greeting_in_shattered_lands(self):
+        self.check_greeting(quests.SL, 0x29, 57, "Azami")
+
+    def test_live_greeting_in_wake(self):
+        from dsloader import speakers
+        self.check_greeting(quests.WOTR, 0x32, speakers.RAV_PORTRAITS + 73, "Nortemus")
+
     def test_show_and_words(self):
         v, j = self.viewer, self.viewer.journal
         look(j, self.numbers)

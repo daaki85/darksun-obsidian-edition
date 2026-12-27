@@ -39,6 +39,12 @@ class ManualPagesTests(unittest.TestCase):
         cls.made = manual.outputs()
         cls.pages = {os.path.basename(p): t for p, t in cls.made.items() if p.endswith(".html")}
 
+    def test_wake_starting_weapons_explain_new_items(self):
+        with open(os.path.join(HERE, "WEAPON-SPECS.md"), encoding="utf-8") as f:
+            wake = f.read().split("## In Wake of the Ravager", 1)[1]
+        for phrase in ("New items", "switched off", "keeps the starting weapon", "Mind Warrior", "water Crusader"):
+            self.assertIn(phrase, wake, phrase)
+
     def test_up_to_date(self):
         """Each page (and the style they share) is what its Markdown makes now."""
         for path, text in self.made.items():
@@ -47,6 +53,24 @@ class ManualPagesTests(unittest.TestCase):
                 self.assertEqual(read(path), text, f"{os.path.relpath(path, HERE)}: {MADE}")
         extra = set(os.listdir(manual.MANUAL)) - {os.path.basename(p) for p in self.made}
         self.assertEqual(extra, set(), "files in manual/ the manual doesn't make")
+
+    def test_wake_lost_items_include_the_psionic_bracelets(self):
+        """The old count covers the original nineteen, before the seven bracelets were placed."""
+        from dsloader import ravgear
+
+        bracelets = [key.removeprefix("bracelet of ") for items in ravgear.WHERE.values()
+                     for key in items if key.startswith("bracelet of ")]
+        self.assertEqual(len(set(bracelets)), 7)
+        details = next(p.casefold() for p in re.findall(r"<p>(.*?)</p>", self.pages["ravager.html"], re.S)
+                       if "The sequel's lost items" in p)
+        for power in bracelets:
+            self.assertIn(power, details)
+
+        paragraphs = re.findall(r"<p>(.*?)</p>", self.pages["features.html"], re.S)
+        gear = next(p.casefold() for p in paragraphs if 'href="ravager.html#the-mods-gear-in-the-sequel"' in p)
+        # A combined total or a summary without a count can stand on its own.
+        if re.search(r"\b(nineteen|19) lost items\b", gear):
+            self.assertIn("bracelets", gear, "The nineteen exclude Wake's seven restored bracelets")
 
     def test_every_players_page_is_in_it(self):
         """Every Markdown page of obsidian-edition but the developers' (DEVELOPMENT*.md, left out of
