@@ -78,6 +78,19 @@ class ChunkTests(unittest.TestCase):
             with self.subTest(taken=sorted(taken)):
                 self.assertFalse(celgor.figure_in(copy({**base, **taken})))
 
+    def test_figure_in_a_copy_whose_figures_move(self):
+        """With the frames of a figure that moves while it stands after his own (idle.py, on Dark Sun Recompiled) it is
+        still his picture (since 3.0.0 it wasn't, and he stayed the stock Defiler); another's with such frames is not."""
+        from dsloader import art, idle
+        from test_core import build_gff as copy
+        walk, fight = celgor.figure_chunks({}).values()
+        more = [art.decode_frame(walk, frame)[2] for frame in (0, 5, 10)]
+        for picture, his in ((idle.with_frames(walk, more), True), (idle.with_frames(fight, more), False),
+                             (idle.with_frames(sprites.encode_frames(more * 5), more), False), (walk[:-1], False)):
+            with self.subTest(frames=idle.frame_count(picture), his=his):
+                found = celgor.figure_in(copy({("BMP ", celgor.FIGURE): picture, ("BMP ", celgor.FIGURE + 1): fight}))
+                self.assertEqual(found, his)
+
     def test_face_chunk(self):
         self.assertEqual(icons.decode(celgor.face_chunk()), celgorart.face())
 

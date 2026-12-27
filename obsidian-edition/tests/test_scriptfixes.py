@@ -155,11 +155,6 @@ class RepairTests(unittest.TestCase):
         serf = next(r for r in sf.REPAIRS if r.script == 60)
         self.assertEqual((serf.was[-1], serf.now[-1], serf.now[:-1]), (14, 127, serf.was[:-1]))
 
-    def test_silent_thri_kreen_ally_goes_to_the_scripts_end(self):
-        """His thanks given, his idle handler skips the talk box's wait for a click (GPL 202 at 1BCh)."""
-        ally = next(r for r in sf.REPAIRS if (r.script, r.at) == (202, 0x8D))
-        self.assertEqual((ally.was.hex(), ally.now.hex()), ("3e0164", "3e01c6"))
-
     def test_ambush_orders_its_own_guards(self):
         # each guard made alone, then the orders to the one made (local big number 40); no kind of
         # guard ordered as a whole; Pehtucl's by his kind

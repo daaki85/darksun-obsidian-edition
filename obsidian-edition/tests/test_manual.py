@@ -7,6 +7,7 @@ import os
 import re
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -61,31 +62,30 @@ class ManualPagesTests(unittest.TestCase):
         bracelets = [key.removeprefix("bracelet of ") for items in ravgear.WHERE.values()
                      for key in items if key.startswith("bracelet of ")]
         self.assertEqual(len(set(bracelets)), 7)
-        details = next(p.casefold() for p in re.findall(r"<p>(.*?)</p>", self.pages["ravager.html"], re.S)
-                       if "The sequel's lost items" in p)
+        details = next(row.casefold() for row in re.findall(r"<tr>(.*?)</tr>", self.pages["items-ravager.html"], re.S)
+                       if "Psionic bracelet" in row)
         for power in bracelets:
             self.assertIn(power, details)
 
-        paragraphs = re.findall(r"<p>(.*?)</p>", self.pages["features.html"], re.S)
-        gear = next(p.casefold() for p in paragraphs if 'href="ravager.html#the-mods-gear-in-the-sequel"' in p)
+        lines = re.findall(r"<li>(.*?)</li>", self.pages["features.html"], re.S)
+        gear = next(line.casefold() for line in lines if 'href="items-ravager.html#wake-of-the-ravagers-items"' in line)
         # A combined total or a summary without a count can stand on its own.
-        if re.search(r"\b(nineteen|19) lost items\b", gear):
+        if re.search(r"\b(nineteen|19)\b", gear):
             self.assertIn("bracelets", gear, "The nineteen exclude Wake's seven restored bracelets")
 
     def test_every_players_page_is_in_it(self):
-        """Every Markdown page of obsidian-edition but the developers' (DEVELOPMENT*.md, left out of
-        the release zip) is a page of the manual: one added and not listed in manual.PAGES would
-        ship as Markdown only, linked to on GitHub."""
-        sources = {source for _, source, _, _ in manual.PAGES}
-        for name in sorted(os.listdir(HERE)):
-            if name.endswith(".md") and not name.startswith("DEVELOPMENT"):
-                self.assertIn("obsidian-edition/" + name, sources, f"{name} has no page in manual.PAGES")
+        """Only the developer references and map editor guide sit outside the manual."""
+        references = {"GAME-BUGS.md", "HOW-THE-GAME-WORKS.md", "AREA-EDITOR.md"}
+        files = {name for name in os.listdir(HERE) if name.endswith(".md") and not name.startswith("DEVELOPMENT")}
+        self.assertTrue(references <= files)
+        self.assertEqual({source for _, source, _, _ in manual.PAGES},
+                         {"obsidian-edition/" + name for name in files - references})
 
     def test_every_page(self):
-        """The twenty-two pages, the start page first, each from its Markdown, each with the bar of all
+        """The nineteen pages, the start page first, each from its Markdown, each with the bar of all
         of them (itself marked) and its own index; the spoiler pages marked so in the bar."""
         self.assertEqual(manual.PAGES[0][0], "index.html")
-        self.assertEqual(len(manual.PAGES), 22)
+        self.assertEqual(len(manual.PAGES), 19)
         for page, source, name, _ in manual.PAGES:
             self.assertTrue(os.path.exists(os.path.join(manual.ROOT, source)), source)
             html = self.pages[page]
@@ -99,8 +99,7 @@ class ManualPagesTests(unittest.TestCase):
         bar = self.pages["index.html"]
         for page in ("items.html", "items-ravager.html", "creatures.html", "people.html"):
             self.assertRegex(bar, re.escape(f'href="{page}"') + r'>[^<]+</a> <span class="spoil">\(spoilers\)')
-        self.assertRegex(bar, r'href="game-bugs.html">[^<]+</a> <span class="spoil">\(some spoilers\)')
-        for page in ("items.html", "items-ravager.html", "game-bugs.html"):  # (the pages' own warnings, at their top)
+        for page in ("items.html", "items-ravager.html"):  # (the pages' own warnings, at their top)
             intro = self.pages[page].split('<div class="intro">', 1)[1].split("</header>", 1)[0]
             self.assertIn("Spoilers:", intro)
 
@@ -165,13 +164,57 @@ class ManualPagesTests(unittest.TestCase):
         guide, start = self.pages["player-guide.html"], self.pages["index.html"]
         self.assertIn('href="kits.html#', guide)
         self.assertIn('href="index.html#running-it-windows"', guide)
-        for page in (start, guide):
-            self.assertIn('href="area-editor.html"', page.split("</nav>", 1)[1])
+        for name in ("AREA-EDITOR.md", "GAME-BUGS.md", "HOW-THE-GAME-WORKS.md"):
+            self.assertEqual(start.count(f'href="{manual.DOCS}{name}"'), 1)
         self.assertIn('href="player-guide.html#glossary"', start)
-        self.assertIn('href="changes.html"', start)  # (the patch notes, by their GitHub address)
-        self.assertIn('href="items.html#every-magic-item"', self.pages["changes.html"])
-        self.assertIn(f'href="{manual.DOCS}DEVELOPMENT-RULES.md#', self.pages["features.html"])
+        self.assertIn('href="features.html"', start.split("</nav>", 1)[1])
+        self.assertIn('href="items.html#every-magic-item"', self.pages["features.html"])
+        self.assertNotIn("DEVELOPMENT", self.pages["features.html"])
+        self.assertNotIn(">Notes</a>", self.pages["features.html"])
+        # The feature notes moved. Check release-tag rewriting on their actual links.
+        notes = read(os.path.join(HERE, "DEVELOPMENT.md")).split("### Feature notes\n")[1].split("\n## ")[0]
+        rendered = manual.Page("## Notes\n" + notes, manual.linker("obsidian-edition/DEVELOPMENT.md"))
+        self.assertIn(f'href="{manual.DOCS}DEVELOPMENT-RULES.md#', rendered.body)
         self.assertIn('src="../docs/creatures/', self.pages["creatures.html"])
+
+    def test_spell_and_power_descriptions_stay_in_the_manual(self):
+        from dsloader import game
+        magic = self.pages["magic.html"].split("<main>")[1]
+        guide = self.pages["player-guide.html"].split("<main>")[1]
+        for text in (magic, guide):
+            self.assertNotIn("HOW-THE-GAME-WORKS", text)
+        self.assertIn('href="#cleric-spells"', magic)
+        self.assertIn('href="player-guide.html#psionics"', magic)
+        priests = magic.split('id="cleric-spells"')[1].split('id="status-effects"')[0]
+        for spell in ("Cure Light Wounds", "Summon Insects", "Protection from Fire", "Symbol of Pain"):
+            self.assertIn(spell, priests)
+        powers = guide.split('id="psionics"')[1].split('id="equipment"')[0]
+        rows = re.findall(r"<tr><td>(.*?)</td></tr>", powers)
+        self.assertEqual(len(rows), game.PSIONIC_COUNT)
+        self.assertEqual(len({row.split("</td>")[0] for row in rows}), game.PSIONIC_COUNT)
+        for row in rows:
+            self.assertTrue(row.split("<td>")[-1].strip(), row)
+
+    def test_editor_help_is_local(self):
+        from dsloader import areaeditmenus
+        page = areaeditmenus.GUIDE
+        self.assertEqual(page.parent, type(page)(HERE))
+        self.assertEqual(read(page), manual.editor_guide())
+        self.assertNotIn(page.name, self.pages)
+        self.assertIn("Your first map in ten minutes", read(page))
+        resources = re.findall(r'(?:src|href)="([^"]+)"', read(page))
+        self.assertNotRegex(read(page), r'(?:src|<link [^>]*href)="(?:https?:)?//')
+        self.assertIn("manual/manual.css", resources)
+        self.assertTrue(any(url.startswith("docs/area-editor/") for url in resources))
+        for url in resources:
+            if not url.startswith(("#", "https://")):
+                self.assertTrue((page.parent / url.split("#")[0]).is_file(), url)
+        with mock.patch.object(areaeditmenus.webbrowser, "open") as opened:
+            help_menu = areaeditmenus.commands(mock.MagicMock())["Help"]
+            [shortcut] = [command for command in help_menu if command and command.key == "F1"]
+            self.assertEqual(shortcut.label, "The guide")
+            shortcut.run()
+            opened.assert_called_once_with(page.as_uri())
 
     def test_markdown_comes_out(self):
         """No Markdown left showing on any page: bold, links, table rows, headings, escapes."""
@@ -184,12 +227,20 @@ class ManualPagesTests(unittest.TestCase):
                 self.assertIsNone(re.search(r"(^|\s)\|\s.*\s\|(\s|$)", text, re.M), "a table not made")
 
     def test_changes(self):
-        """The patch notes in the manual: their tags, the old values and the developers' notes, as on
-        the root's page."""
-        page = self.pages["changes.html"]
-        self.assertIn('<span class="tag new">New</span>', page)
-        self.assertIn('<span class="was">(was 10)</span>', page)
-        self.assertIn('<div class="dev"><b>Developers\' Notes</b>', page)
+        """Players get one list. The full change history stays on the standalone page."""
+        from dsloader import patchnotes
+        notes = patchnotes.build()
+        page = self.pages["features.html"]
+        for tag in ('<span class="tag new">New</span>', '<span class="was">(was 10)</span>',
+                    "<div class=\"dev\"><b>Developers' Notes</b>"):
+            self.assertIn(tag, notes)
+            self.assertNotIn(tag, page)
+        self.assertNotIn("changes.html", self.pages)
+        body = page.split("<main>")[1].split("</main>")[0]
+        entries = re.findall(r"<(?:li|p)>(.*?)</(?:li|p)>", body, re.S)
+        self.assertTrue(entries)
+        for line in entries:
+            self.assertRegex(line, r"<strong>(Both games|Shattered Lands only|Wake of the Ravager only)\.</strong>$")
         self.assertNotIn("github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/KITS.md", page)
 
 
@@ -262,8 +313,8 @@ class MarkdownTests(unittest.TestCase):
         self.assertEqual(to("KITS.md#thief-kits"), "kits.html#thief-kits")
         self.assertEqual(to("README.md"), "index.html")
         self.assertEqual(to("PLAYER-GUIDE.md#glossary"), "#glossary")
-        self.assertEqual(to("../PATCH-NOTES.md#combat"), "changes.html#combat")
-        self.assertEqual(to(manual.BLOB + "PATCH-NOTES.md"), "changes.html")
+        self.assertEqual(to("../PATCH-NOTES.md#combat"), manual.BLOB + "PATCH-NOTES.md#combat")
+        self.assertEqual(to(manual.BLOB + "PATCH-NOTES.md"), manual.BLOB + "PATCH-NOTES.md")
         self.assertEqual(to(manual.DOCS + "ITEMS.md#x"), "items.html#x")
         self.assertEqual(to("docs/combat-log.png"), "../docs/combat-log.png")
         self.assertEqual(to("DEVELOPMENT.md#build"), manual.DOCS + "DEVELOPMENT.md#build")
@@ -271,15 +322,15 @@ class MarkdownTests(unittest.TestCase):
         self.assertEqual(to("https://example.org/x.md"), "https://example.org/x.md")
         self.assertEqual(to("#a"), "#a")
         notes = manual.linker("PATCH-NOTES.md")
-        self.assertEqual(notes("patch-notes.html"), "changes.html")
+        self.assertEqual(notes("patch-notes.html"), manual.BLOB + "PATCH-NOTES.md")
         self.assertEqual(notes("obsidian-edition/KITS.md"), "kits.html")
-        self.assertEqual(to(manual.MAIN + "PATCH-NOTES.md"), "changes.html")  # (the Markdown's own addresses)
+        self.assertEqual(to(manual.MAIN + "PATCH-NOTES.md"), manual.BLOB + "PATCH-NOTES.md")  # (the Markdown's own addresses)
         self.assertEqual(to(manual.MAIN + "obsidian-edition/DEVELOPMENT.md#x"), manual.DOCS + "DEVELOPMENT.md#x")
         self.assertEqual(to(manual.MAIN + "CHANGELOG.md"), manual.BLOB + "CHANGELOG.md")
         # (the online manual's pages, as the patch notes link them: this manual's own copies)
         self.assertEqual(notes(manual.ONLINE + "kits.html#x"), "kits.html#x")
         self.assertEqual(notes(manual.ONLINE), "index.html")
-        self.assertEqual(notes(manual.ONLINE + "changes.html#x"), "#x")
+        self.assertEqual(to(manual.ONLINE + "player-guide.html#x"), "#x")
         # (the root's patch-notes.html links the branch the work is on)
         self.assertEqual(manual.href("KITS.md#x"), manual.DEV + "obsidian-edition/KITS.md#x")
         self.assertEqual(to(manual.DEV + "obsidian-edition/ITEMS.md#x"), "items.html#x")
