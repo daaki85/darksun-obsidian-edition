@@ -1066,3 +1066,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26-whole-map-sweep.py](files/2026-12-26-whole-map-sweep.py) | [The whole map](2026-12-26-whole-map.md): types in every box of every Scripts page, changes tab and comes back: kept, refused or lost |
 | [2026-12-26-whole-map-test.py](files/2026-12-26-whole-map-test.py) | [The whole map](2026-12-26-whole-map.md): opens the saved map and starts **Test from here** |
 | [2026-12-27](2026-12-27-slip-away.md) | A failed pick slipped away from unnoticed, both games and the Trustee |
+| [2026-12-27](2026-12-27-ask-about-lost-celgor.md) | The Trustee and Dinos asked about a Celgor who died in the arena's opening show, and about one who won it |
