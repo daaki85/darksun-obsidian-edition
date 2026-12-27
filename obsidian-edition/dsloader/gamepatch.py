@@ -2122,6 +2122,18 @@ PATCHES = (
     # middle of a game, no click walked the party again, and one on DONE's place began DONE anew (2026-12-27). The list's
     # first window, far DS:A12Fh, is the board there, its two panels just closed)
     Patch("cr_done_board", 0x66604, bytes.fromhex("66ff36a411"), bytes.fromhex("66ff362fa1")),
+    # A new character's sheet starts as a copy of the last one's (DS:119Ch; DONE leaves it there), and the opening sets it back
+    # field by field (65C85h), but not +45h: a preserver made after another was taken to know the mod's new spells that one had
+    # learned, and they weren't in its list (2026-12-27). The byte is cleared too, the others written in pairs for the room.
+    Patch("cr_blank_new_spells", 0x65C85, bytes.fromhex(
+        "26c647180126c647190126c74708000026c6471a056626c7070000000026c647210026c647220026c6472300"), bytes.fromhex(
+        "26c74718010126c74708000026c6471a056626c7070000000026c74721000026c647230026c6474500909090")),
+    # The new character's creature starts as a copy of its party slot's, whose status (+1Ch) the opening left: NEW in the place of a
+    # member who had died made one marked dead till the first step on the map, and CHOOSE A SPELL (85595h: none from 5 up) closed
+    # at once, the spells the game's own choice (2026-12-27). The status is cleared too; the hit points' three words are written
+    # by STOSW for the room.
+    Patch("cr_new_alive", 0x65CF1, bytes.fromhex("26c747080f2726c7470a0f2726c7470c0f27"),
+          bytes.fromhex("578d7f08b80f27ababab5f26c6471c009090")),
     # ... and the die (its hit points copied back from the party's stand-in, 670F8h, which EDIT uses to
     # load a member too) worked the sphere chosen out again from the class there: none chosen came back
     # as the first (AIR). For a new character (DS:0E9Ch FFFFh) the sphere marked is kept: "mov word

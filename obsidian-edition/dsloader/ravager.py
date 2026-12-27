@@ -1116,6 +1116,14 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("cr_done_over_stack", 0x6E209, bytes.fromhex("83c406"), bytes.fromhex("83c40c")),
     # ... and closes the board itself, the first of the list of windows (far DS:A105h), not DS:1431h's (SL's cr_done_board)
     Patch("cr_done_board", 0x6E217, bytes.fromhex("66ff363114"), bytes.fromhex("66ff3605a1")),
+    # The next new character's sheet without the last one's new spells (SL's cr_blank_new_spells; +3Fh here), and an
+    # Elementalist's second sphere not counted as its first (SL's cr_marked_*; 6BC81h, the sheet at DS:1429h).
+    Patch("cr_blank_new_spells", 0x6D8AE, bytes.fromhex(
+        "26c647120126c647130126c74708000026c64714056626c7070000000026c6471b0026c6471c0026c6471d00"), bytes.fromhex(
+        "26c74712010126c74708000026c64714056626c7070000000026c7471b000026c6471d0026c6473f00909090")),
+    # The new character's creature without its slot's last status (SL's cr_new_alive; +14h here, CHOOSE A SPELL none from 7 up).
+    Patch("cr_new_alive", 0x6D91A, bytes.fromhex("26c747080f2726c7470a0f2726c7470c0f27"),
+          bytes.fromhex("578d7f08b80f27ababab5f26c64714009090")),
     # ... and the hit points' routine (6D1EDh: a click on a class, the die) works its rolls out on the party's
     # sheet and copies it back (6EE5Eh, which EDIT uses to load a member too), working the sphere chosen out
     # again from the class there: none chosen came back as the first (AIR). For a new character (DS:112Eh
