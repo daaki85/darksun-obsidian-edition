@@ -9,7 +9,7 @@ from dsloader import gpl, ravager, ravscripts, ravview, scriptfixes, targeting
 
 WOTR = os.environ.get("DSUN_WOTR", "")
 HDR = 0x20000
-NAMES = ("order_asks_again", "order_glad_once")
+NAMES = ("order_asks_again", "order_glad_once", "thugs_leave_alone", "thugs_talked")
 class Guest:
     def __init__(self):
         self.mem = bytearray(0x40000)

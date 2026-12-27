@@ -64,6 +64,7 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: Loader**: a save copied under another number, or played with another roster file, shows the party again. The game keeps the part
   of the map the view may show by the save's slot, so the map stood on another place in the wrong colors. **Dev**: `ravview.py`.
 - **Changed** (Daaki): the miner of the Order of the Earthbound Mother asks anew at each talk until somebody joins.
+- **Fixed: the game**: thugs paid off on the forest's road leave the party alone.
 
 **A click ends a voice** (Wake of the Ravager on Dark Sun Recompiled, branch `claude/click-ends-a-voice`)
 

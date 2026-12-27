@@ -381,6 +381,7 @@ alone**: a script, person, creature or item Shattered Lands hasn't. A link: the 
 | **Switch** (ElWardoLoco, Preserver Engine) | A second roll overwrote the first and two results named a missing creature | The switch keeps the first roll when no foes are near. Two results summon fire elementals | The sequel's alone |
 | **Alhena's strap** (ElWardoLoco, Preserver Engine) | Her armour vanished when the strap broke | The chain chest piece falls at her feet | The sequel's alone |
 | **Alhena's test at the snakes' nest** | Agree to it while more than 20 squares from the nest, and her "Get over here!" came back each time it was closed, for ever: the game had to be shut from outside. The script's sum for "20 seconds since the last call" lacks a pair of brackets, so it was always true | She calls once in 20 seconds, and the party can walk to her | The sequel's alone |
+| **Thugs on the forest's road** | One paid off and left in peace stopped the party again seconds later, for as long as new bands came | He lets it pass; talked to, he answers | The sequel's alone |
 | **The miner's pocket in The Gaunt** | He takes 30 ceramic a talk, and the thief who picked the pocket that "bulges with your coins" got 0 back | What the party paid him in that talk comes back | The sequel's alone |
 | **Sultan's guard** (ElWardoLoco, Preserver Engine) | Two calls for help went unanswered | A guard appears beside the caller | The sequel's alone |
 | **Generoe's treasure** | The patch paid its 5,000 XP at every dig | It pays once | The sequel's alone |

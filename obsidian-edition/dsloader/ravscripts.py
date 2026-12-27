@@ -814,6 +814,20 @@ _DUG, _DUG_PLACES = scriptfixes.flow(
     bytes((scriptfixes.ENDIF,)), (scriptfixes.JUMP, 323), ("label", "first"), bytes((scriptfixes.ENDIF,)), _DIG)
 SCRIPT_DETOURS += (scriptfixes.Repair(264, 197, _DIG, _DUG, "generoe_dug_once", _DUG_PLACES),)
 
+# The bands of thugs on the forest's road (GPL 42) come up to a party within 6 squares, and each new band the road's
+# script makes (GPL 45 at C49h) sets that watch for all of them again: one that had its twenty, said goodbye and was
+# left in peace stopped the party anew seconds later (playtest 2026-12-27). The one who has talked keeps 8 in his
+# number 25 (1 to 3 his voice, 4 met), and doesn't come up again by himself. Talked to, he answers as before.
+_THUG = ("var", 137, 38)
+_COMES_UP, _SAID_BYE = bytes.fromhex("418926"), bytes.fromhex("4f00738602")
+_LEFT_ALONE, _LEFT_ALONE_PLACES = _code(
+    _test("(", ("op", gpl.Op(0, 0x22, [("n", 48), _THUG, ("n", 25), ("n", 0)])), ")", ">=", ("n", 8)), "if",
+    _test(("var", 137, 32), "==", ("n", 0)), "if", bytes((scriptfixes.EXIT,)), "endif", "endif", _COMES_UP)
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(42, 0x25, _COMES_UP, _LEFT_ALONE, "thugs_leave_alone", _LEFT_ALONE_PLACES),
+    scriptfixes.Repair(42, 0x4CD, _SAID_BYE, gpl.encode_op((22, [
+        ("expr", ["(", ("var", 130, 0), "|", ("n", 8), ")"]), ("var", 2, 0)])) + _SAID_BYE, "thugs_talked"))
+
 # The miner of the Mothersmilk Mine (GPL 278) asks whoever gives a name to join the Order of the Earthbound Mother, but
 # the reply with the name was only in his first talk. He sends away one who has no pick, "Come back when you have a
 # good sturdy pick in your hands", and never asked again. Until somebody has joined (flag 627), each later talk has the
