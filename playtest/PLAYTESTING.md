@@ -1429,6 +1429,9 @@ to check the clear approach to the seat.
 - A caster with a foe next to him stabs. Set him eight squares off with a clear view, and look for his spells in the log.
 - A friend's `gear` is only drawn. In a fight they hit with their sheet's `dice 1` and `sides 1`.
 
+**An item behind somebody**: hold Alt (`xdotool keydown --window W alt`), put the eye on its name and click; the name acts as the thing itself. The names
+move with the pointer, so read the place again just before the click (`labels.place`). [Log](logs/2026-12-27-names-to-click.md).
+
 **A talk left open swallows every click after it.** Answer Goodbye before the next jump or Look.
 
 **A wide picture on Recompiled in a container**: `SDL_RENDER_DRIVER=software` and a window of 1930x1113 give a picture of 1920x1080. A click is the picture's place
