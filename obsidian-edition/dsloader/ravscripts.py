@@ -49,6 +49,9 @@ from .ravager import SCRIPT_FILE, RavagerError
 #   caller doesn't go on. 137 asks only of somebody outside the party (22h's action 50 gives 0, and
 #   gave 1 for the leader at Tyr's west gate), so no party has been seen to reach 331 yet.
 SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
+    # Kiril's two exits both call 06EF. Local 1 ("your troubles") starts
+    # set at 327h and is cleared as 18 is set at 15A0h, after his story.
+    "kiril_goodbye": (116, 0x533, bytes.fromhex("06ef0001"), bytes.fromhex("06ef8e01")),
     "inn_rest": (142, 1499, bytes.fromhex("1b002f00179105258f0f"), bytes.fromhex("6405e561616161616161")),
     "no_manual_check": (331, 1, bytes.fromhex(
         "2a4f00629205a9a32a0c3a7920c38b7f5e883cefea831f2c38f5eccbcd077d3d3420db873e9c787620c9a79e3d187967cbcd06141c37f7cbcb375d880180"),
@@ -389,6 +392,45 @@ SCRIPT_DETOURS += (scriptfixes.Repair(38, 0x5A4, _PAY_WAS, _PAY_NOW[0], "thief_r
 #   TEXT_FIXES). A mended string a different length is the whole command again from after the script's end
 #   (scriptfixes.text_repairs), a shorter one padded with spaces unless another print follows.
 TEXT_FIXES = (
+    (76, 0x1B1, "I fixed the broken orecar.", "I fixed the ore car."),
+    (77, 0x13B7, "Normally, all you'd need to do to get to the lower level is ride the large ",
+                  "Normally, you'd ride the large "),
+    (77, 0x13FF, "orecar to the elevator and use it.", "ore car to the elevator and take it down."),
+    (77, 0x14A5, "The main orecar is not working --", "The main ore car isn't working --"),
+    (78, 0xCC7, "use the orecar or follow the small tracks -- it'll take you right there.",
+                 "take the ore car or follow the small tracks. They'll lead you there."),
+    (78, 0xE07, "use the large orecar.", "use the big ore car."),
+    (78, 0xF4F, "use the orecar, or just follow the track", "by ore car, or just follow the track"),
+    (78, 0x1BEF, "Is this where the orecar is locked?", "Is the ore car locked at this end?"),
+    (78, 0x1BEF, "Do you mind if I release the orecar?", "Mind if I release the ore car here?"),
+    (79, 0x81F, "You touch the eerily glowing panel, and are bathed in an emission of sickly ",
+                 "You touch the glowing panel. A sickly "),
+    (79, 0x868, "green light. No orecar appears from the tunnel.",
+                 "green light bathes you. No ore car comes from the tunnel."),
+    (79, 0x8B0, "The orecar got off track somewhere, so it's not coming. I ",
+                 "The ore car ran off the track. I "),
+    (79, 0x8FA, "haven't had time to find where it derailed, but if you find it, do me a favor ",
+                 "haven't had time to look for it. If you find it, do me a favor "),
+    (79, 0x984, "The panel glows white, and a large orecar rumbles out of the tunnel, coming to ",
+                 "The panel glows white. A large ore car rumbles out and comes to "),
+    (79, 0xA3C, "mine car", "ore car"),
+    (79, 0xB34, "mine car", "ore car"),
+    (79, 0xBA4, "You touch the eerily glowing panel, and are bathed in an emission of sickly ",
+                 "You touch the glowing panel. A sickly "),
+    (79, 0xBED, "red light. Other than that, nothing happens.", "red light bathes you. Nothing else happens."),
+    (79, 0xCDC, "A small orecar rolls out of the tunnel, stopping before you.",
+                 "A small ore car rolls out of the tunnel and stops by you."),
+    (79, 0xE11, "mine car", "ore car"),
+    (79, 0xE5D, "mine car", "ore car"),
+    (79, 0x11B9, "an orecar as large as this one", "an ore car this large"),
+    (79, 0x16A2, "The orecar begins to roll", "The ore car rolls"),
+    (81, 0x5FD, "mine car", "ore car"),
+    (85, 0x513, "Melody said you knew about the orecar problem.", "Melody said you knew why the ore car stopped."),
+    (85, 0x513, "I'll fix the orecar.", "I'll fix Behemoth."),
+    (85, 0x513, "Why do you call the orecar 'Behemoth?'", "Why is the ore car called 'Behemoth'?"),
+    (116, 0xC60, "If you are honorable, why do you eagerly ask after our treasure? When our ",
+                  "Help us? Our village is dying, "),
+    (116, 0xCA7, "village is dying before your greedy eyes?", "and you come here to boast of your honor!"),
     (50, 0x17F1, "Its a long", "It's a long"),
     (51, 0x8BC, "Its too bad", "It's too bad"),
     (75, 0xBF3, "I makin' the stew", "I'm makin' the stew"),

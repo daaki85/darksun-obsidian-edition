@@ -124,6 +124,9 @@ class ShatteredLandsStartTests(unittest.TestCase):
                      for op in gpl.walk(gpl.decode(data, fields))
                      if op.at + 3 == 6165 and op.code == 0x52 and op.args == [("n", 99)]]
             self.assertEqual(rolls, [("GPL ", 71)])
+            for obj, name in ((94, b"Magera Guard"), (71, b"Magera")):
+                raider = dataitems.records(objects["RDFF", obj])[0][0].data
+                self.assertEqual(raider[game.CREATURE_NAME:].split(b"\0", 1)[0], name)
             gaze = icons.decode(copy["ICON", 21006])
             turning = icons.decode(copy["ICON", 21048])
             self.assertEqual([len(row) for row in gaze], [16] * 16)
@@ -215,6 +218,12 @@ class RavagerStartTests(unittest.TestCase):
             for name in (ravager.PATCHED_EXE, ravager.RESOURCE_COPY, ravager.SCRIPT_COPY, ravager.OBJECTS_COPY):
                 self.assertTrue(os.path.getsize(os.path.join(dos, name)) > 0, name)
             objects = gff.read_gff(Path(dos, ravager.OBJECTS_COPY).read_bytes())
+            names = gff.read_gff(Path(dos, ravager.RESOURCE_COPY).read_bytes())["TEXT", 1000].splitlines()
+            for obj, name in ((3317, b"Switch"), (3318, b"Switch"), (5043, b"Ore car"), (5044, b"Ore car")):
+                item = dataitems.records(objects["RDFF", obj])[0][0].data
+                index = int.from_bytes(item[ravitems.ITEM_NAME:ravitems.ITEM_NAME + 2], "little")
+                self.assertGreater(index, 0)
+                self.assertEqual(names[index - 1].strip(), name)
             at = ravager.creature_field(game.CREATURE_NAME)
             for number in (401, 494, 545):
                 feyr = dataitems.records(objects["RDFF", number])[0][0].data

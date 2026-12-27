@@ -40,7 +40,7 @@ NAMES: Dict[str, str] = {
     "First Folk": "S", "Undermt Folk": "S", "Outcast": "M", "Drummer": "L", "Slave": "L",
     # (the six of one great tusked figure, the game's race 12 and kind 31: large, the user's call; the
     # game has no other non-person creature of these names, so no kind check: tests/test_sizenames.py)
-    "Blind One": "L", "Guard": "L", "Slave Leaders": "L", "Wagon Guard": "L", "Worker": "L",
+    "Blind One": "L", "Guard": "L", "Slave Leaders": "L", "Magera Guard": "L", "Wagon Guard": "L", "Worker": "L",
 }
 
 # the guesses (no book to go by for the game's own creatures, or the books disagree)

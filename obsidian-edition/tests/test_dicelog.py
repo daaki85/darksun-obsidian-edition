@@ -3599,6 +3599,19 @@ class NewLinesTests(unittest.TestCase):
         answer(1)  # a key pressed ahead: the list and its answer in one look (the sum past 255 here)
         self.assertEqual(told(1.6), [["Yes", "No"], "No"])
 
+        # The Sage's item list and Notaku's question, both picked between
+        # passes. The answer belongs to the old list even as the next opens.
+        fruit = ["Guava", "Blue Pear", "Banana", "Apple", "Lemon", "Purple Grapes"]
+        ask(*fruit)
+        self.assertEqual(told(1.7), [fruit])
+        answer(4)
+        text("The sour taste of a lemon clears the mind.")
+        ask("Where is Cedrilte?", "Goodbye.")
+        self.assertEqual(told(1.8), ["Lemon", "The sour taste of a lemon clears the mind."])
+        answer(0)
+        self.assertEqual(told(1.9), ["Where is Cedrilte?"])
+        self.assertEqual(told(2.0), [])
+
     def test_a_reply_flashed_between_two_passes(self):
         # Dark Sun Recompiled flashes a reply for about 7 ms: only the stats thread's millisecond
         # looks see it, and the next pass still tells it, each one once (the same row twice too).

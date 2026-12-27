@@ -11,7 +11,7 @@ PEOPLES = {*range(1, 9), 15, 16}
 HANDS = {
     "Convert", "Skull Elder", "Tara's Follower", "Zombie", "Magera", "Silt Runner", "Laussa", "Shaman Follower",
     "Ssovan", "Ssurran", "Tribesman", "First Folk", "Outcast", "Undermt Folk", "Blind One", "Drummer", "Guard",
-    "Slave", "Slave Leaders", "Wagon Guard", "Worker", "Slig",
+    "Slave", "Slave Leaders", "Magera Guard", "Wagon Guard", "Worker", "Slig",
     "Aravinda", "Beasthead Giant", "Garzak", "Giant Skeleton", "Lord Warrior", "Ptar", "Ptar's Friend", "Revenant",
     "Scout", "SkeletonWarrior"}
 TOWNSFOLK = 12, 15  # the race and kind of Wake's farmers and guards, Kell and Nortemus among them
