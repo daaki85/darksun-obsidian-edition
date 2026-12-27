@@ -13,6 +13,8 @@ from dsloader.scriptfixes import ACTOR, ELSE, ENDIF, IF, TEST
 GEM, GIVER = ("n", -1348), ("n", -78)
 DROP = gpl.encode_op((gifts.DROP, [GEM, ("n", 1), ("var", 130, 0), ("var", 130, 1), ("n", 6), ("n", 0)]))
 FIELDS = bytes(256)
+SHOWN = {gifts.MORE: "a wait", gifts.CLEAR: "cleared"}
+FACE = gpl.encode_op((gifts.FACE, [("n", 49)]))
 
 
 def script(talk: bytes = b"", giver=GIVER, item=GEM) -> bytes:
@@ -40,7 +42,7 @@ def run(code: bytes, room=(), has=True):
         elif op.code == gifts.JUMP:
             following = op.args[0][1]
         elif op.code == gifts.PRINT:
-            did.append(op.args[1][1])
+            did.append(op.args[1][1] if op.args[1][0] == "str" else SHOWN[op.args[1]])
         elif op.code == gifts.DROP:
             did.append("falls")
         elif op.code == 0x31:
@@ -114,7 +116,7 @@ class Gifts(unittest.TestCase):
         for sequel in (False, True):
             asked, did = run(self.mended(script(), sequel=sequel))
             self.assertEqual(asked, [ACTOR, *(("n", n) for n in range(4))] * 2)
-            self.assertEqual(did, [gifts.FULL.format("it"), "falls"])
+            self.assertEqual(did, [gifts.FULL.format("it"), "a wait", "cleared", "falls"])
 
     def test_a_giver_without_it(self):
         """The bone crank that not every guard at the Skull Temple carries: a new one, to the one talking."""
@@ -124,6 +126,29 @@ class Gifts(unittest.TestCase):
     def test_words_the_giver_has_already(self):
         talk = gpl.encode_op((gifts.PRINT, [("n", 115), ("str", "I will leave it here.")]))
         self.assertEqual(run(self.mended(script(talk)))[1], ["I will leave it here.", "falls"])
+
+    def test_other_ways_to_write_it(self):
+        """Asked as "less than one", more than one of it, or laid down from the giver's own things."""
+        def written(sign, value, many, down):
+            test = gpl.encode_op((TEST, [("expr", ["(", ("op", gpl.Op(0, gifts.GIVE, [("n", many), GEM, ACTOR, GIVER])), ")", sign, ("n", value)])]))
+            return test + gpl.encode_op((IF, [("n", len(test) + 3 + len(down))])) + down + bytes([ENDIF, 0x31])
+        his = gpl.encode_op((gifts.HIS_DROP, [("n", 1), GEM, GIVER]))
+        for code in (written("<", 1, 1, DROP), written("==", 0, 6, DROP), written("==", 0, 1, his)):
+            self.assertEqual(run(self.mended(code), room=(("n", 1),))[0], [ACTOR, ("n", 0), ("n", 1)])
+
+    def test_the_line_is_seen(self):
+        """After a CLEAR a line alone was never drawn: it gets a box, and the speaker's face comes back. Beside words it joins them."""
+        said = gpl.encode_op((gifts.PRINT, [("n", 115), ("str", "Here. ")]))
+        cleared = b"".join(gpl.encode_op((gifts.PRINT, [gifts.NARRATOR, w])) for w in (gifts.MORE, gifts.CLEAR))
+        line = gpl.encode_op((gifts.PRINT, [gifts.NARRATOR, ("str", gifts.FULL.format("it"))]))
+        for before, words in ((FACE + said + cleared, bytes([gifts.NARRATES]) + line + cleared + FACE), (FACE + said, line)):
+            # (the script's own addresses move by what stands before it)
+            code = script()
+            jump = code.index(bytes([IF])) + 1
+            code = before + code[:jump] + (int.from_bytes(code[jump:jump + 2], "big") + len(before)).to_bytes(2, "big") + code[jump + 2:]
+            now = self.mended(code)
+            self.assertIn(words, now)
+            self.assertEqual(now.count(bytes([gifts.NARRATES]) + line), int(words != line))
 
     def test_only_a_gift_that_falls_is_touched(self):
         code = script().replace(DROP, b"\x31" * len(DROP))
@@ -182,13 +207,32 @@ class RealScripts(unittest.TestCase):
         for key, at in ((211, 0xAF), (211, 0xF7), (51, 0xA67), (178, 0x12D), (178, 0x253), (187, 0x2117)):
             jumps = [o for o in gpl.decode(changed["GPL ", key], fields) if o.at == at]
             self.assertEqual([o.code for o in jumps], [gifts.JUMP], (key, hex(at)))
+        self.unseen(changed, fields, False)
+        arrows = [o.args[1] for o in gpl.decode(changed["GPL ", 178], fields) if o.code == gifts.DROP and o.args[0] == ("n", -2274)]
+        self.assertEqual(arrows, [("n", 6)])  # (all of the archery prize falls, not one arrow)
         # the Sage's wand is a new item: he holds none
         gives = [e[1].args for o in gpl.decode(changed["GPL ", 211], fields) if o.code == TEST and o.args[0][0] == "expr"
                  for e in o.args[0][1] if isinstance(e, tuple) and e[0] == "op" and e[1].code == gifts.GIVE]
         self.assertNotIn(("n", -78), [g[3] for g in gives if g[1] in (("n", -30120), ("n", -1348))])
 
     def test_wake_of_the_ravager(self):
-        self.check(game("DSUN_WOTR"), True, 15)
+        changed, fields = self.check(game("DSUN_WOTR"), True, 15)
+        self.unseen(changed, fields, True)
+        # (Zydeko lays down the sphere he was lent, #1859; the crate's ichor is tried on every pack, #1860)
+        falls = [o.args[0] for o in gpl.decode(changed["GPL ", 231], fields) if o.code == gifts.DROP]
+        self.assertIn(("n", -3108), falls)
+        self.assertEqual(falls.count(("n", -3104)), 1)  # (the powder itself, when that is what he had)
+        self.assertEqual(changed["GPL ", 89][0xCAE], gifts.JUMP)
+
+    def unseen(self, changed, fields, sequel):
+        """A gift nothing asked after: every pack is tried, then it is said and on the ground."""
+        for (script, at), (item, name) in gifts.UNSEEN[sequel].items():
+            code = changed["GPL ", script]
+            self.assertEqual(code[at], gifts.JUMP, (script, hex(at)))
+            detour = [o for o in gpl.decode(code, fields) if o.at >= int.from_bytes(code[at + 1:at + 3], "big")]
+            words = next(i for i, o in enumerate(detour) if o.code == gifts.PRINT and o.args[1] == ("str", gifts.FULL.format(name)))
+            self.assertEqual(next(o.args[0] for o in detour[words:] if o.code == gifts.DROP), ("n", -item))
+            self.assertGreaterEqual(len([o for o in detour[:words] if o.code == TEST]), 5)
 
 
 if __name__ == "__main__":
