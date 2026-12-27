@@ -877,6 +877,18 @@ PATCHES: Tuple[Patch, ...] = (
     # (8335Ch: "test ax,3", after 1E8h:11h) and FLI_END as the film's frames are over (8324Dh: "mov
     # [bp-2],ax"): the arrow drawn, a click ending the narration (its speech stopped) or the film as Shift
     Patch("speech_wait", 0x69BE2, bytes.fromhex("0ac075f7"), _site(172, 4)),
+    # The opening's narration once (the game's own slip): START GAME notes narration 49 in a byte (selector 370h, the
+    # load + 3E71h, +4: at 812C9h), a map script's request another, and the loading picture (71E9Eh) plays whatever is
+    # noted there, 63h being none. Nothing takes the note away, so every later LOAD of that sitting played it again,
+    # 48 seconds behind the picture. Here, with the wait for it over, the note is 63h again. The words of a selector
+    # are filled in as the overlay loads, only where the game has them, so the segment is DS's less 96Fh, in SI (free
+    # here: set to 0 at 69C84h). The room: a local set to 0 and not read (69C0Ch), and one kept only to be pushed
+    # again (69C25h: pushed at once instead, the stack put right at 69C44h).
+    Patch("narration_once_seg", 0x69C0C, bytes.fromhex("66c746fa00000000"), bytes.fromhex("8cde81ee6f099090")),
+    Patch("narration_once", 0x69C22, bytes.fromhex("83c408" "8956fc" "8946fa" "666800000001" "5250"),
+          bytes.fromhex("5250" "8ec6" "26c606040063" "680001" "6a00" "5250")),
+    Patch("narration_once_push", 0x69C3B, bytes.fromhex("66ff76fa"), bytes.fromhex("90909090")),
+    Patch("narration_once_stack", 0x69C44, bytes.fromhex("83c404"), bytes.fromhex("83c40c")),
     Patch("fli_key", 0x8335C, bytes.fromhex("a90300"), _site(173, 3)),
     Patch("fli_end", 0x8324D, bytes.fromhex("8946fe"), _site(174, 3)),
     # ... and at a level up (SL's pick_any and pick_list): DSCLOG2's PICK_ANY where the preserver's level up

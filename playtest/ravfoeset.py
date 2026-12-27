@@ -4,7 +4,8 @@
 # (+1Bh); with an INDEX writes its sheet's race (creatures of one kind share a sheet, so all of them change) and its
 # CON. Then DSCLOG2's race_save_count and con_save_count (RACE_SAVE, RACE_POISON, CON_SAVE) and its rules_hi
 # (1024: CON as in AD&D). Made for the dwarves' and halflings' saves (2026-12-15,
-# logs/2026-12-15-dwarf-halfling-saves.md): the Tyr ambush's Draxans made dwarves.
+# logs/2026-12-15-dwarf-halfling-saves.md): the Tyr ambush's Draxans made dwarves. The table holds 64 creatures (the save's
+# chunk 9): what follows it are the map's things, and a write there leaves a save with no party and no walls.
 import argparse, os, struct, sys
 PT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, PT); sys.path.insert(0, os.path.join(PT, '..', 'obsidian-edition'))
@@ -13,6 +14,7 @@ from dsloader.__main__ import connect  # noqa: E402
 from dsloader import game  # noqa: E402
 from paths import WORK  # noqa: E402
 
+MOST = 64
 g = connect(argparse.Namespace(pid=int(open(os.path.join(WORK, 'rav.pid')).read()), host_base=None))
 ds = game.find_data_segment(g)
 
@@ -33,7 +35,7 @@ if args:
             g.write(sheets + sheet * 0x48 + 0x12, bytes((int(value),)))
         elif key == 'con':
             g.write(cr + 0x1B, bytes((int(value),)))
-for i in range(255):
+for i in range(MOST):
     cr = creatures + i * 0x31
     hp = struct.unpack('<h', g.read(cr, 2))[0]
     if g.read(cr + 0x15, 1)[0] == 7 and hp > 0:

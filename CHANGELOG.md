@@ -73,6 +73,11 @@ Releases, newest first (2.20.0 and older in the archive):
   is now taken off first, and nothing on the map is drawn while that window is up.
 - **Fixed**: an autosave's name could run over the edge of its row. It is shorter now: "Auto 15 Macro, 08:06 fight", "Auto 15 Macro, 16:31 Arena".
 - **Docs**: the README's updating steps say that a save made beside a door to a map of your own needs one change of area too.
+**The opening's narration** (Wake of the Ravager)
+
+- **Fixed**: after a new game, every save loaded in the same sitting, by F9 or by the menu, played the opening's 48 seconds of narration again
+  behind the loading picture. It is played once now, and such a load takes about 6 seconds. The fault is the original game's.
+- **Dev**: Dark Sun Recompiled needs its Wake of the Ravager program made again for these four patches; no new entry list.
 
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 **Quests of your own maps** (both games)
