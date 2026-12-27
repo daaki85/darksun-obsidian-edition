@@ -33,6 +33,8 @@ The fight was won by Thy'rokh alone: Gerakis woke with 1 hit point, the two dead
 - Wake's d100 and the raising it belongs to are read a pass or more apart: a failure had no line, and a roll the book fails
   could have passed. They wait for each other now.
 - One who fell in an ambush, before "Round 1", was told as fallen twice.
+- A walk can end on the fallen one's own square, and a turn spent there didn't bind the wounds: it does now.
+- Out of a fight the combat log's panel showed the survival roll alone. It now has "is raised with 1 less CON" or "is gone for good" too.
 
 ## Learned
 
@@ -41,5 +43,10 @@ The fight was won by Thy'rokh alone: Gerakis woke with 1 hit point, the two dead
   text under the pointer before a click.
 - The pens' fire ring answers the eye at (200, 54) with the camera at (1728, 800); a few pixels off gives the barred eye.
 - Raise Dead on an elf spends the slot and says nothing in the log.
-- A walk can end on the fallen one's own square, and a turn spent there didn't bind the wounds: it does now.
-- Out of a fight the combat log's panel showed the survival roll alone. It now has "is raised with 1 less CON" or "is gone for good" too.
+- For a fall that bleeds, the last hit points must be within 9 of the blow: the opening's Draxans do 9 to 15, so 7 works and 2 is a death
+  at once (10 below 0, the games' own rule).
+- In a fight in the sequel the arrow keys walk the one whose turn it is a square at a time: surer than a click in the wide view.
+- The new game's fight (`RAV_MENU=1 ravload_recomp.sh`, START GAME, 70 s of film, 3, Return x4) numbers its Draxans anew each time:
+  find them by side 7.
+- Filmed on Dark Sun Recompiled's wide view, both games: a fall, the bleeding, a death, wounds bound, the waking, Raise Dead working and
+  failing.
