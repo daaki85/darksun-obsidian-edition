@@ -372,6 +372,10 @@ The button works only in a fight, on the druid's own turn ([the plays of 2026-12
 - **A druid of the level you want**, Shattered Lands, before the fight: `kitset.py 2 6 LEVEL KIT` makes member 2 a druid (class 6),
   KIT 0 none, 1 Grove Warden, 2 Lifebinder, 3 Shapeshifter. Wake: `ravlevel.py set 1 200000 1 6,0,0 LEVEL,0,0`. The Loader sees the new class at its next pass.
   7 is a wyvern, 12 a mastyrial, 17 in Wake a fire drake; the Shapeshifter's jaguar from 2.
+- **Bare hands**: in Shattered Lands put the weapons in the pack before the fight (`itemedit.py 0 3 slot=22`, `0 10 slot=23`). In
+  *Wake* a changed slot byte leaves the weapon in use: set the creature's list of held items (its record's word at +0Ah) to 9999
+  before the fight. The first Return then only warns of the attack of opportunity, and a second one attacks
+  ([log](logs/2026-12-27-kits-natural-attacks.md)).
 - **Any fight at hand**: `startat.py 0x05 88 32 --run` with [an area fight's script](#foes-in-a-test-fight), or Wake's `ravager-after-ambush` and its robbers.
 - **The button**: U, then a click at 156,146 (175,146 when the druid has Turn Undead too). The same place changes back.
 - **What to read**: the dice log's line (`Taru becomes a wyvern, healed 15 HP: ...`), the creature's scores (12 and 12 as a beast) and the map
