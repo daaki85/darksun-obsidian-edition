@@ -79,6 +79,14 @@ class SfxVolumeTests(unittest.TestCase):
         self.assertEqual(pref, bytes.fromhex("0000ff7fff01010001"))  # (the rest as it was)
         self.assertEqual(sfxvolume.set_roster(d, *sfxvolume.ravager_level()), [])  # (once)
 
+    def test_its_date_stays(self):
+        """Made anew, an older roster passed for the newer of two (ownsaves.bring; round eleven)."""
+        d = self.folder(RAV_PREF)
+        path = os.path.join(d, "CHARSAVE.GFF")
+        os.utime(path, (1000, 1000))
+        self.assertEqual(sfxvolume.set_roster(d, *sfxvolume.ravager_level()), [path])
+        self.assertEqual(os.path.getmtime(path), 1000)
+
     def test_a_volume_the_player_chose_stays(self):
         chosen = bytes.fromhex("0000502801")  # (music 80, effects 40)
         d = self.folder(chosen + RAV_PREF[5:])

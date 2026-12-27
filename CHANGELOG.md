@@ -83,6 +83,24 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: at the start of a turn a second panel could be seen for a moment above or beside the real one, as the view moved to whoever acts.
   The place it is copied to is drawn again at once now, before the rest of the map.
 - **Dev**: DSCLOG2's `VIEW_MOVED`, as DSCLOG does it (48 bytes). Dark Sun Recompiled needs a new entry list for this DSCLOG2.EXE.
+**Saves and own maps** (both games, the last reviews' faults that didn't hold 3.0.0)
+
+- **Fixed**: with a synced folder off line and four of the five quick saves only in the cloud, each F5 went over the one that was there, the
+  newest. It makes no save then and says why. With two there, the older goes.
+- **Fixed**: with RecompLauncher and DOSBox used in turns, F9 could offer Monday's quick save though Tuesday's was in the list, and F5 could go
+  over the copy of the newest.
+- **Fixed**: a quick save that failed but can be read was the newest for a Loader started later. F9 offers it last now.
+- **Fixed**: a friend's map under the old name of a map of yours that you renamed, or one from 2.21.7 for the same area, could take the items that
+  your saves have from yours, where both maps name an item alike.
+- **Fixed**: on Linux, a save that a sync brings back as `save01.sav`, or in a `Cloud_Saves`, is known for the one that was copied, so the newer one
+  is copied again too (#1818).
+- **Fixed**: with the saves' folder gone, F5 blamed `quick-saves.json` and said to delete it. It names the missing folder.
+- **Fixed**: a quick save asked for as the Loader was stopped was made later, of the next game loaded. F5 and F9 work again in a game started a
+  second time in one DOSBox window.
+- **Fixed**: Wake of the Ravager didn't start, and took no party, where its `RAVITEMS.GFF` had a name in small letters (Linux). With *New items* off
+  it warned of missing items at every start.
+- **Fixed**: after a change of the sound effects' volume an older roster could be copied to RecompLauncher's folder in place of the newer.
+- **Fixed**: the `dicelog` command ended with a bare error where the running game's folder couldn't be read for a moment.
 
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 **Quests of your own maps** (both games)

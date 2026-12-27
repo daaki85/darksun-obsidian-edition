@@ -1512,8 +1512,10 @@ numbers move when the other grows. The book also keeps each map's `file`: when t
 stays in the game (`settle`), and a map saved under a new name or number takes its items' slots along (`inherit`). A friend's map
 can say that it had the same area, so the maps whose numbers are known are built first (`Book.turn`), and others get only what
 those leave. A map that says nothing of the kind gets no slot of an area that another says it had (`Book.was`): one made after an
-update, before the first start, would take an older map's items. For two maps from 2.21.7 that both say so at the first start,
-nothing tells whose the numbers are. A copy for
+update, before the first start, would take an older map's items. A file's name can be another map's by now, a friend's under
+the old name of the player's renamed one, and 2.21.7's list names no files. So where several maps are or were on one area, the items'
+names as last built (`names` in `dos/sl-area-items.json`) tell whose the numbers are (`Book.recognise`): the one map that has
+such an item, unless a trigger or person of it is in another of them too, as in a copy put aside. A copy for
 2.21.7 beside it (`reserved`) lists the slots that ship as taken, without gaps, for a player who goes back. Each start copies that file beside the game's
 saves (`areanumbers.leave`) and first takes in the copy it finds there (`fetch`), so a new version
 in a new folder gives the maps the numbers the saves know. Where the two differ, the copy beside the saves wins.

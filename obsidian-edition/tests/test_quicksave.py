@@ -298,10 +298,10 @@ class PolicyTests(unittest.TestCase):
                 f.write(SAVE)
             os.utime(path, (1000 + slot,) * 2)
         self.tick()
-        for answer in (q.FAILED, 0, q.FAILED, q.IN_FIGHT, q.DONE, q.DONE):
+        for answer, slot in (q.FAILED, 1), (0, 1), (q.FAILED, 1), (q.IN_FIGHT, 1), (q.DONE, 1), (q.DONE, 2):
             self.press(0)
             self.tick()
-            self.assertEqual(self.asked()[1], "SAVQ02.SAV" if q.read_order(self.dir) else "SAVQ01.SAV")
+            self.assertEqual(self.asked()[1], q.slot_file(slot))
             if answer != q.IN_FIGHT:
                 self.write(1, 5000 + self.made)  # (as far as the game came)
             self.answer(answer)
@@ -922,12 +922,89 @@ class PolicyTests(unittest.TestCase):
         with mock.patch("builtins.open", held), mock.patch.object(q, "_writable", return_value=False):
             self.assertEqual(q.next_slot(self.dir, q.QUICK_SLOTS, order=order), q.UNKNOWN_AGE)
 
+    def test_most_of_them_only_in_the_cloud(self):
+        """A synced folder without internet: what can't be read now is older, and the newest was written over by each F5
+        (round eleven, 11Q2). With two here, the older of them goes."""
+        self.full()
+        self.tick()
+        self.assertEqual([self.f5()[0] for _ in range(2)], [1, 2])
+        read = open
+        for away, slots in ((3, 4, 5), [1, 2, 1]), ((1, 3, 4, 5), [None, None]):
+            def held(name, *mode, **how):
+                if str(name).endswith(tuple(map(q.slot_file, away))) and mode[:1] == ("rb",):
+                    raise OSError(22, "the cloud file provider is not running", name)
+                return read(name, *mode, **how)
+            with mock.patch("builtins.open", held):
+                for slot in slots:
+                    if slot:
+                        self.assertEqual(self.f5()[0], slot)
+                    else:
+                        self.press(0)
+                        self.assertEqual(self.tick(), [q.UNREAD_DATE.format("Quick save")])
+
     def test_a_free_slot_that_fails_takes_no_good_save(self):
         """A full disk: the game can't make the new file, and would cut a good save off in its place."""
         self.full()
         self.tick()
         os.remove(os.path.join(self.dir, "SAVQ04.SAV"))
         self.assertEqual([self.f5(q.FAILED)[0] for _ in range(4)], [4] * 4)
+
+    def test_one_that_failed_but_can_be_read_and_a_loader_started_later(self):
+        """That one took it for the newest. Now it comes last at F9, and is the first to be written over."""
+        self.full()
+        self.tick()
+        self.assertEqual([self.f5()[0] for _ in range(3)], [1, 2, 3])
+        self.press(0)
+        self.tick()
+        self.write(4, 9000)
+        self.answer(q.FAILED)
+        self.tick()
+        self.assertEqual(q.read_order(self.dir)[0][0], 4)
+        self.qs = q.QuickSave()
+        self.answer(0)
+        self.tick()
+        self.assertEqual(q.newest_slot(self.dir, order=self.qs._known_order()), 3)
+        self.assertEqual([self.f5()[0] for _ in range(2)], [4, 5])
+
+    def test_what_a_loader_that_was_stopped_had_asked_for(self):
+        """The game took it once another saved game was loaded, and saved that one unasked (round 6, D5)."""
+        for asked, left in (q.REQ_SAVE, 0), (q.REQ_LOAD, 0), (0x8000, 0x8000):  # (a script's is not the quick saves')
+            self.qs = q.QuickSave()
+            self.answer(asked)
+            self.tick()
+            self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), left)
+
+    def test_a_game_started_again_in_one_dosbox(self):
+        """DSCLOG is in the same place, new: it has no keys, and counts from nothing (round 6, D6)."""
+        self.tick()
+        self.press(0)
+        self.tick()
+        self.answer(0)
+        self.qs._asked = None
+        for field, value in (q.TSR_QS_KEYS, q.NO_KEY), (q.TSR_QS_KEYS + 2, q.NO_KEY), (q.TSR_QS_SEQ, 0):
+            self.gd.hdr(field, value)
+        self.tick()
+        self.assertEqual((self.gd.hdr(q.TSR_QS_KEYS), self.gd.hdr(q.TSR_SAVE_REQ)), (q.KEY_SAVE, 0))
+        self.assertEqual(self.f5()[0], 1)
+
+    def test_the_saves_folder_gone(self):
+        """That is said, not the note of the order blamed."""
+        self.full()
+        self.tick()
+        os.rename(self.dir, self.dir + "-off")
+        try:
+            self.press(0)
+            self.assertEqual(self.tick(), [q.FOLDER_GONE.format("Quick save", self.dir)])
+        finally:
+            os.rename(self.dir + "-off", self.dir)
+
+    def test_autosaves_switched_on_where_the_game_folder_is_not_known(self):
+        self.dir, folder = "", self.dir
+        self.qs.keys = self.qs.auto = False
+        self.assertEqual(self.tick() + self.tick(), [])
+        self.qs.auto = True
+        self.assertEqual(self.tick() + self.tick(), [q.NO_FOLDER.format("Quick saves and autosaves are")])
+        self.dir = folder
 
     def test_the_game_folder_not_known(self):
         """Nothing is saved or loaded, and the player told once, and at every key; from then on as in a game just joined."""
@@ -958,6 +1035,29 @@ class PolicyTests(unittest.TestCase):
             self.tick()
         self.assertNotEqual(self.asked()[0], q.REQ_SAVE)
 
+    def test_saves_brought_from_evenings_in_turns(self):
+        """RecompLauncher on Monday and Wednesday, DOSBox on Tuesday: F9 offered Monday's, and F5 went over Tuesday's last
+        (round eleven, 11Q1). Each folder's own order stays, whatever the dates in it say."""
+        own = os.path.join(self.dir, "own")
+        os.mkdir(own)
+        for folder, dates in (own, {1: 100, 2: 90, 3: 500}), (self.dir, {4: 300, 5: 200, 6: 310}):
+            order = []
+            for slot, when in dates.items():
+                self.write(slot, when)
+                path = os.path.join(self.dir, q.slot_file(slot))
+                order.append([slot, q._saved(slot, path).stamp[1]])
+                if folder == own:
+                    os.rename(path, os.path.join(own, q.slot_file(slot)))
+            with open(os.path.join(folder, q.ORDER), "w", encoding="utf-8") as f:
+                json.dump(order, f)
+        saves = {}
+        for slot in (4, 5, 6):
+            with open(os.path.join(self.dir, q.slot_file(slot)), "rb") as f:
+                saves[q.slot_file(slot)] = f.read(), os.fstat(f.fileno()).st_mtime_ns
+        for _ in range(2):
+            q.brought(self.dir, own, saves)
+            self.assertEqual([slot for slot, _ in q.read_order(own)], [1, 2, 4, 5, 6, 3])
+
     def test_saves_brought_and_made_wider_keep_their_places(self):
         """Their order goes with them, whatever their dates say, before the saves that are in the new folder already."""
         own = os.path.join(self.dir, "own")
@@ -965,24 +1065,25 @@ class PolicyTests(unittest.TestCase):
         self.full()
         self.tick()
         self.assertEqual([self.f5()[0] for _ in range(7)], [1, 2, 3, 4, 5, 1, 2])
-        saves = {}
+        read = {}
         for slot in q.QUICK_SLOTS + q.AUTO_SLOTS:
             with open(os.path.join(self.dir, q.slot_file(slot)), "rb") as f:
-                saves[q.slot_file(slot)] = f.read()
-        last = saves.pop("SAVQ07.SAV")
+                read[q.slot_file(slot)] = f.read()
+        last = read.pop("SAVQ07.SAV")
+        saves = {name: (data, 0) for name, data in read.items()}
         with open(os.path.join(own, q.ORDER), "w", encoding="utf-8") as f:
             json.dump([[7, "7"]], f)
         for _ in range(2):  # (a second start that brings them again changes nothing)
             q.brought(self.dir, own, saves)
             self.assertEqual([slot for slot, _ in q.read_order(own)], [6, 8, 9, 10, 3, 4, 5, 1, 2, 7])
-        q.brought(self.dir, own, {"SAVE01.SAV": last, "SAVQ07.SAV": b"another"})
+        q.brought(self.dir, own, {"SAVE01.SAV": (last, 0), "SAVQ07.SAV": (b"another", 0)})
         self.assertEqual(len(q.read_order(own)), 10)
-        wide = saves["SAVQ04.SAV"] + b"wider"
-        for name, was in (("SAVQ04.SAV", saves["SAVQ04.SAV"]), ("SAVE04.SAV", last), ("SAVQ09.SAV", b"not noted")):
+        wide = read["SAVQ04.SAV"] + b"wider"
+        for name, was in (("SAVQ04.SAV", read["SAVQ04.SAV"]), ("SAVE04.SAV", last), ("SAVQ09.SAV", b"not noted")):
             q.rewritten(self.dir, name, was, wide)
         order = q.read_order(self.dir)
         self.assertEqual([slot for slot, _ in order], [6, 7, 8, 9, 10, 3, 4, 4, 5, 1, 2])
-        for data in (saves["SAVQ04.SAV"], wide):  # (before the save itself is, and after)
+        for data in (read["SAVQ04.SAV"], wide):  # (before the save itself is, and after)
             self.write(4, time.time() + 9000, data)
             self.assertEqual(q.newest_slot(self.dir, order=order), 2)
 

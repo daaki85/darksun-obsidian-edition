@@ -2209,6 +2209,16 @@ class JoiningAGame(Attack):
             commands.cmd_dicelog(mock.Mock(raw=False))
         self.assertEqual(looks, [([], False), ([str(self.game)], True), ([], False), ([], False)])
 
+    def test_dicelog_where_the_games_folder_cannot_be_read(self):
+        """A bare error (round eight, L5)."""
+        from dsloader import __main__ as commands
+        self.start()
+        with mock.patch.object(commands, "connect", return_value=mock.Mock(**{"proc.pid": self.games[0].pid})), \
+                mock.patch.object(folderlock, "follow", side_effect=OSError(5, "Input/output error")), \
+                self.assertRaisesRegex(commands.CliError, "can't be read now"):
+            commands.cmd_dicelog(mock.Mock(raw=False))
+        self.assertEqual((self.held(), launch.holds_game()), ([], False))
+
     def test_a_game_that_2_21_7_started(self):
         """Its lock file says no folder and no engine, and it has its saves in its own folder: by that, not by what this Loader's
         next start would be (round nine, L2)."""

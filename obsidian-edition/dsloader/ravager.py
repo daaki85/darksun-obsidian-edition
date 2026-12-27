@@ -3313,7 +3313,7 @@ def read_added(dos_dir: str, strict: bool = False) -> gff.Chunks:
     again: what it holds from earlier transfers must not be lost; a start, whose copy of the game's objects would lack
     them, and be kept for the next starts) raises GffError, with the file's path."""
     from . import ravitems
-    path = os.path.join(dos_dir, ravitems.ADDED_FILE)
+    path = ravitems.file_in(dos_dir)
     try:
         data = added_bytes(path)
         return {} if data is None else ravitems.papers_moved(gff.read_gff(data))
@@ -3350,7 +3350,7 @@ def share_added(dos_dir: str, game_dir: str, must: bool = False) -> None:
     brought there from the game folder at any start: what is beside those is taken in too, and never written."""
     from . import ownsaves, ravitems, ravtransfer
     own = ownsaves.folder(game_dir, sure=True)
-    places = [os.path.join(folder, ravitems.ADDED_FILE) for folder in filter(None, (dos_dir, own, game_dir))]
+    places = [ravitems.file_in(folder) for folder in filter(None, (dos_dir, own, game_dir))]
     here, there = places[:2]
 
     def read(path):

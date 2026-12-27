@@ -27,11 +27,12 @@ the Loader's copy of OBJEX.GFF takes them in (ravager.objects_fixed).
 
 import collections
 import functools
+import os
 import struct
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 from . import dataitems, gff
-from .files import listed, opened
+from .files import find_file, listed, opened
 
 OWN_FIRST, OWN_HIGH, SL_HIGH = 20000, 14000, 30000
 KEEPSAKE_TYPE = 9  # (the sequel's type of its money bag, its fruit and its plain things)
@@ -75,6 +76,12 @@ SL_TYPE_SIZE, SL_TYPE_SLOT = 20, 9  # (an SL item type, IT1R's; where it is worn
 ITEM_RECORD = bytes.fromhex("0000" "0000" "0f27" "0100" "0f27" "0000" "0000" "0000" "0000" "04ff" "0000" "00")
 TOME_LIKE = 31300  # (the sequel's One-use Scroll whose object record the tome's copies, its icon its own)
 ITEM_NUMBER_FIRST = 2000  # (the RDFF item records' numbers: the sequel's go to 1316)
+
+
+def file_in(folder: str) -> str:
+    """ADDED_FILE in FOLDER, however it is spelt there."""
+    path = os.path.join(folder, ADDED_FILE)
+    return path if os.path.exists(path) else find_file(folder, ADDED_FILE) or path
 
 
 def own_object(sl_object: int) -> Optional[int]:
