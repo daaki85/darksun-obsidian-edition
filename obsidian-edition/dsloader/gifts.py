@@ -16,9 +16,10 @@ Shattered Lands only:
 from typing import Dict, Iterator, List, NamedTuple, Optional, Tuple
 
 from . import gpl
-from .scriptfixes import ACTOR, IF, JUMP, ENDIF, PRINT, TEST, Repair, flow, repaired
+from .scriptfixes import ACTOR, ELSE, IF, JUMP, ENDIF, PRINT, TEST, Repair, flow, repaired
 
 GIVE, DROP = 0x39, 0x25
+ELSE_SIZE = 3  # (the command and where it goes when its IF was true)
 NEW, PARTY = ("n", 9999), ("n", 32766)  # (from nobody: a new item; to the party)
 MEMBERS = 4  # (things 0 to 3 of the map)
 NARRATOR = ("n", 98)
@@ -112,9 +113,12 @@ def _sites(script: int, code: bytes, ops: List, sequel: bool) -> Iterator[Tuple[
             giver = NEW
         was = code[op.at:ops[i + 2].at]
         after = ops[i + 1].args[0][1]  # (where the script goes on with the gift given)
+        # (an ELSE there, the next gift or the talk's end, runs only when its IF was false; that one was true here, with
+        # the first pack full, so a gift another pack took goes into the ELSE itself. Seen in review, 2026-12-27)
+        got = after + ELSE_SIZE if code[after] == ELSE else after
         for words in (b"" if says else _words(name), b""):
             now, relocate = flow(_fails(_give(item, to, giver)), (IF, after), *_chain(item, giver), words,
-                                 (JUMP, ops[i + 2].at), ("label", "got"), bytes([ENDIF]), (JUMP, after))
+                                 (JUMP, ops[i + 2].at), ("label", "got"), bytes([ENDIF]), (JUMP, got))
             yield Repair(script, op.at, was, now, f"gift {script}:{op.at:X}", relocate)
 
 
