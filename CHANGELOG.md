@@ -387,6 +387,8 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   arena while it names a few. The examples of the dice log are lines that it writes. A thief alone reaches 28th level in Wake, not 30th. The
   Loader's page sent readers to Magic for what each spell does, which isn't there: a right-click in the USE screen tells it. The area editor's
   first map is one list of six steps again, and Pehtucl's ring has one place, since the Isles have no switch.
+- **Docs**: Characters names two rules where a party is made: only a druid or a Healer cures poison or casts Raise Dead, and the spell never
+  works on an elf (Shattered Lands 0x7AEDC, Wake 0x66F26). They stood only in the player's guide.
 
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
