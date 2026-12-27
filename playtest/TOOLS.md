@@ -148,7 +148,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `picmove.py DX DY` | move the hand DX, DY screen pixels (xdotool, relative: DOSBox has the mouse) and print how far the game's pointer (DS:A133, game pixels) went. |
 | `picpattern.sh WHERE:SCALE:PICTURE ...` | the Loader's display settings (launch.display_lines) tried in a DOSBox of its own, without the game and without the DOSBox lock: a 33-byte program puts a pattern on the game's screen mode (13h, 320x200) and waits. |
 | `picstart.sh PICTURE [SCALE] [OUT_DIR]` | the game started with one of the Loader's pictures (plain, scanlines, tv, sharp) in a window SCALE times the game's (default 3), NOT the kit's 320x240 start: pens-after-arena loaded by the pointer (click.py), then... |
-| `picstore.py [check\|dump SLOT\|stale]` | the game's picture store (the 741,376 bytes behind memory handle DS:4C33h) as the Loader can reach it (2026-11-09, logs/2026-11-09-picture-store.md). |
+| `picstore.py [check\|dump SLOT\|stale]` | the game's picture store (the 1,789,952 bytes (741,376 without the mod) behind memory handle DS:4C33h) as the Loader can reach it (2026-11-09, logs/2026-11-09-picture-store.md). |
 | `pixmatch.py X Y R G B [X Y R G B ...]` | exit 0 if every named pixel of a fresh 320x240 window grab is that colour, within 3 a channel and one row up or down. |
 | `placefoe.py THING DX DY [MEMBER]` | map thing THING (a foe's combatant number) put DX, DY squares from party member MEMBER (default 1) in memory (DS:669Dh + 20h a thing, in sixteenths): a foe beside a member for a melee test, or two squares off for a... |
 | `playsound.py N` | have DSCLOG play sound N from the map's main loop (its header's SOUND_REQ, +1822): a game sound (0-130) or one of the mod's (140, 141). |
@@ -254,7 +254,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `simloot.py THING` | T on map thing THING (a body: bodyitems.py lists them) without its window, as DSCLOG's LOOT_KEY counts it (LOOT_THING, LOOT_MODE 0, LOOT_SEQ + 1), for the dice log to loot it: a test where clicking is awkward. |
 | `slmsgwatch.py` | Shattered Lands' message box timed: polls its countdown, DS:4938h (10,000 passes of the box's event loop, set as it opens, 0 as it closes; |
 | `slotcheck.py [LABEL]` | every map thing with a picture slot (+0Fh) finds its own picture's number in that slot (+18h, the walking picture, or +18h + 1 for its fighting one), and every wall's slot is taken. |
-| `slotcount.py [LABEL]` | one line: the leader's place, the game's picture slots taken (of 300), the store's end (of 741,376), how many are in memory and STALE, and with DSCLOG's PIC_REUSE how many slots it has reused. |
+| `slotcount.py [LABEL]` | one line: the leader's place, the game's picture slots taken (of 300), the store's end (of 1,789,952), how many are in memory and STALE, and with DSCLOG's PIC_REUSE how many slots it has reused. |
 | `soundheard.py RAW START END N...` | which of Shattered Lands' own sounds N are in a recording of Recompiled (PT_AUDIO=RAW, 16-bit stereo at 49,716 Hz), between two byte offsets. |
 | `soundlevels.py [--sequel] [--pid PID] [--rate HZ] [--gap S] N...` | play each sound N and print how loud it came out in the recording PT_AUDIO names (start.sh's, ravstart.sh's, start_recomp.sh's or ravload_recomp.sh's): the loudest sample, the loudest 400 ms RMS in dBFS and the... |
 | `soundmatch.py RAW START END WAV...` | in DOSBox's recorded output (RAW: 16-bit stereo at 44100 Hz, from start.sh with PT_AUDIO set; |

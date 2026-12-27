@@ -1332,6 +1332,12 @@ PATCHES = (
     Patch("pic_restart", 0x1CD61, bytes.fromhex("9a1313"), bytes.fromhex("9ab503")),
     Patch("pic_restart_skip", 0x236CD, bytes.fromhex("7e16"), bytes.fromhex("7e1e")),
     Patch("pic_restart_flush", 0x236E5, bytes.fromhex("c45efc26837f1500"), bytes.fromhex("0ee8a5ffe9570f90")),
+    # The store those pictures are kept in while out of memory has 1 MB more (sprites.STORE_SIZE), and so has the paged
+    # memory it is part of. A picture past its end could not be read back, and each try kept the memory it took: over a
+    # long fight with many spells every figure went from the map, and only the shadows stayed (2026-12-27). The sequel needs
+    # none of it: it empties its store when a picture can't be read, and loads what is on the map again.
+    Patch("picture_store_all", 0x60D8C, bytes.fromhex("00001000"), bytes.fromhex("00002000")),
+    Patch("picture_store", 0x60D9D, bytes.fromhex("00500b00"), bytes.fromhex("00501b00")),
     # A thing carried out of the inventory (held on the pointer, DS:17A0h) as the screen shut: the map's pointer came back as
     # it was before (the eye, the sword, the arrow) and the first click was that pointer's, not the thing's. The routine
     # that puts the pointer back (4C25h to 11B8h) now gives the held thing's, 3, as a chest's window does when it shuts.

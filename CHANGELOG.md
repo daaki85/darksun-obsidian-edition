@@ -61,6 +61,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Things drawn wrong, round five** (both games, branch `claude/window-pictures`, from the playtests of 3.0.1)
 
+- **Fixed: the game** (Shattered Lands): in a long fight with many spells every figure left the map and only the shadows stayed. The room the
+  game keeps its pictures in was full; it has 1 MB more. (Wake of the Ravager clears its own and goes on.)
+- **Fixed: Tab** goes only to the foes in the fight. It went on to guards at the other end of the pens and showed the zombie behind the
+  locked door.
 - **Fixed: the night's colors**: orange ground and bright green leaves turn with the night like all round them (Shattered Lands' tribe's village
   and Druid's Isle, Wake of the Ravager's forest).
 
