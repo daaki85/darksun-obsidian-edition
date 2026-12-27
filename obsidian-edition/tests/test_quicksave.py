@@ -1201,6 +1201,20 @@ class PolicyTests(unittest.TestCase):
         self.tick()
         self.assertFalse(self.qs.load_up)
 
+    def test_a_load_window_shut_between_two_looks(self):
+        """DSCLOG's answer came after _look_at_load and before _answer: the labels and rings were gone until the next F5 or F9."""
+        self.f9()
+        self.window_asked()
+        self.answer(0)
+        looked = self.qs._look_at_load
+
+        def shut(gd):
+            looked(gd)
+            self.answer(q.DONE)
+        with mock.patch.object(self.qs, "_look_at_load", shut):
+            self.tick()
+        self.assertEqual((self.qs._asked, self.qs.load_up), (None, False))
+
     def test_a_load_window_never_opened_brings_the_log_back(self):
         for hidden in (False, True):  # (the loop never ran again; the request never taken)
             with self.subTest(hidden=hidden):
