@@ -1082,6 +1082,22 @@ PATCHES = (
     # reading record 45h, far down the list and nearly always empty; the mod made it read the right one up to 3.0.0, and
     # Aid's end took other spells along (the playtests of 2026-12-27). It ends when its time is up: "jg" to the renewal gone
     Patch("extra_hp_ends", 0x7879D, bytes.fromhex("7f03"), bytes.fromhex("9090")),
+    # ... and Aid's hit points went after 10 rounds whatever its caster's level, while its Bless kept to the spell's time (the
+    # playtests of 2026-12-27, the dice log's "Aid lasts 11 rounds"). The routine giving them (7BCE2h, Aid's alone: Vampiric
+    # Touch has 7BD0Eh) pushed 600: the time its caller, the routine a spell takes effect in, works by ([bp+18h] there)
+    Patch("aid_hp_time", 0x7BCE5, bytes.fromhex("568b76068a460a506668580200006a45ff760cff760856"),
+          bytes.fromhex("ff760a"        # push word [bp+0Ah]: the hit points
+                        "6a00"          # push 0
+                        "8b5e00"        # mov bx,[bp]: the caller's frame
+                        "36ff7718"      # push word ss:[bx+18h]: its time
+                        "6a45"          # push 45h
+                        "ff760cff7608"  # (as it was)
+                        "ff7606")),     # push word [bp+6]
+    Patch("aid_hp_time_end", 0x7BD01, bytes.fromhex("83c40e56900ee8c304595e5d"),
+          bytes.fromhex("8be5"          # mov sp,bp
+                        "ff7606"        # push word [bp+6]
+                        "0ee8c304"      # push cs / call 7C1CDh
+                        "59905d")),     # pop cx / nop / pop bp
     # ... a thri-kreen's paralysing bite from 5th level (the power BDh) on a hit with its bite (the hit's
     # retaliations, 7A6BAh): the attacker's race was read ([bp-4]) only when it isn't a monster (its
     # creature's word +16h 0), and the test of it (7A7A5h) then read a stale word for every monster, so a

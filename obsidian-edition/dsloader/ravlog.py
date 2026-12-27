@@ -29,7 +29,7 @@ from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import aging, travel, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
-    gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, wallshade, weaponchoice
+    gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, unreached, usable, wallshade, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
 
@@ -362,6 +362,7 @@ RAV_TARGETING = {
     # the map up (SL's DS:0BC9h word; hover's ON_MAP here): the combat log's panel is drawn only while it is
     # 1 (DiceLog._map_up), and SL's address read 0A2Eh in the sequel, so L never showed the panel
     quicksave: {"SCREEN_IS": 0x0DAB},
+    unreached: {"BLESS": 115, "AID": 127},  # (its own numbers for the two)
 }
 # The ring's colours: the sequel cycles 1-31 (water, flame, a turn's marker) and its street's floor has
 # greys up to 255 (WALL SHADOWS' WS_FIRST, WS_LAST)
@@ -3497,6 +3498,7 @@ RavDiceLog.PASS = (
     _own("panel", lambda log, now, loading: log._panel_pass(now), dicelog.EFFECTS),  # (the combat log's panel)
     _own("night", lambda log, now, loading: log._night_pass(now), says=False),  # (the map by the hour: nighttint)
     _take("effect_changes"),  # (effects starting, ending, put in again)
+    _take("unreached"),  # (a spell that did nothing to anyone: unreached.py)
     _own("aging", lambda log, now, loading: log._aging_pass()
          if log.game is not None and log.game.rules & game.RULE_AGING else None, dicelog.EFFECTS),
     _own("own_party", lambda log, now, loading: log._party_pass(), dicelog.EFFECTS),  # (its weapon specs and features)

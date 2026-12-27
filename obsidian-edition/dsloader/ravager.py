@@ -755,6 +755,15 @@ PATCHES: Tuple[Patch, ...] = (
     # armor_charge, the same bytes): the routine at 84B60h is SL's 7A539h, the sequel numbering Armor's
     # effect 5 (its flag 20h; SL's 2 and 4), its damage routine's charge at 66CF0h as SL's 79A3Bh.
     _sl("armor_charge", 0x84B7E),
+    # Aid's hit points went after 10 rounds whatever its caster's level, while its Bless kept to the spell's time: the
+    # routine giving them (86240h) pushed 600. It takes the time of its caller, as SL's aid_hp_time; SI, no longer
+    # loaded, is read again below as [bp+6], and what the routine worked out three times over is kept from the first.
+    Patch("aid_hp_time", 0x86243, bytes.fromhex("568b76068a460a506668580200006a22ff760cff760856"),
+          bytes.fromhex("ff760a" "6a00" "8b5e00" "36ff7718" "6a22" "ff760cff7608" "ff7606")),
+    Patch("aid_hp_time_end", 0x8625F, bytes.fromhex("83c40e8bde"), bytes.fromhex("8be5" "8b5e06")),
+    Patch("aid_hp_time_stunned", 0x8627F, bytes.fromhex("741f8bde"), bytes.fromhex("7437eb16")),
+    Patch("aid_hp_time_cold", 0x862A0, bytes.fromhex("8bde"), bytes.fromhex("eb16")),
+    Patch("aid_hp_time_out", 0x862BD, bytes((0x5E,)), bytes((0x90,))),
     # Bless and Aid leave out those of the caster's side with an enemy near, measured from (x, x) of where
     # each stands: the routine (86638h; SL's 7B03Dh, the side's mask its own) pushes the map thing's fine x
     # (+0Ah, DS:67C5h) twice; its first push made the y (+0Ch, 67C7h), as SL's bless_from_cell.
