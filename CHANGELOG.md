@@ -137,6 +137,12 @@ manual's new page)
   answer once Laussa has told of it (the flag is the tunnel map's, `collapsed-tunnel.json`: `far-sands.json` has none left).
 - **New** (both games): more fires shine at night: burning hearths and fire rings, wall flames, ovens and braziers that threw no light, among them
   the party's house in Teaquetzl. **Dev**: `worldlights.py`.
+- **Fixed** (both games): Aid's and Vampiric Touch's hit points ran out and took other spells on the party with them, Blur, Bless or a worn
+  item's power, then began again. In Shattered Lands this came with an earlier mend of ours. `extra_hp_ends`.
+- **Fixed** (both games): somebody killed by a weapon that casts a spell ran the script of their death twice, so Wyrmias could turn into the
+  statue and let the village fall at once. `weapon_cast_mark`, `weapon_cast_script`.
+- **Fixed** (both games): a gift given while its giver no longer had it came with a line about full packs that wasn't true, as the bone crank's.
+- **Fixed** (Shattered Lands): a click with a spell on somebody it can't reach used up the turn. The spell stays in hand.
 - **Dev**: `swap_place` in both games' DSUN.EXE needs a new Recompiled lift; no helper changed.
 
 **A click or Escape while DONE makes a character** (both games, branch `claude/playtest-finds`)

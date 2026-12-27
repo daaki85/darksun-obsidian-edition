@@ -283,7 +283,7 @@ The sequel, started from the Loader, has most of the mod too ([what differs ther
 
 The main fixes; every bug of the original games the mod mends, with what the game did and which game it is in, is in [the game's bugs, fixed](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/game-bugs.html). Many were found by yuan-ti, the OpenDS project, Shattered Lands Enhanced and the Preserver Engine ([credits](https://github.com/daaki85/darksun-obsidian-edition#credits)). The first five groups are Shattered Lands' bugs, and each group's heading says whether Wake of the Ravager, started from the Loader, has the fixes too ([how each was checked there](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/game-bugs.html#shattered-lands-fixes-in-the-sequel)); the last group is the sequel's own bugs.
 
-**Spells and psionics** (both games, but Dispel Magic and Extra Hit Points: SSI mended those in the sequel)
+**Spells and psionics** (both games, but Dispel Magic: SSI mended that in the sequel)
 
 - **[Fixed]** **Mirror Image** stopped no blow and swallowed the caster's own spells; **Armor** spent two charges a hit, and one for a friend's Bless.
 - **[Fixed]** A blow that carries a power (the rampager's acid claw) spent one charge of **Stoneskin**, **Ironskin** or **Armor** for the blow and another for its power; it spends one.
@@ -294,7 +294,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** Creatures that **can't save** saved anyway; **Scare** allowed no save at all; **Psionic Blast**'s imagined wounds were taken for good.
 - **[Fixed]** A click on a spell's icon on the Effects screen ended it by mistake.
 - **[Fixed]** **Energy Containment** shut out every spell of no damage kind, a heal or Bless as well; a spell of **several shots** (Hold Person and the like) stopped after a shot kept its slot.
-- **[Fixed]** **Extra Hit Points** that renew themselves looked for their renewals in another effect's record, so they lasted too long or not long enough.
+- **[Fixed]** **Extra Hit Points** (Aid, Vampiric Touch) could take other spells and worn powers off with them as they ran out.
 - **[Fixed]** With 100 **timed effects** running at once, a new spell's effect never ended: the effect with the least time left now ends early to make room (found by ElWardoLoco of the Preserver Engine).
 - **[Fixed]** A spell's **area** (Web, Grease, the fogs and clouds, Entangle, the walls, Insect Plague, Quicksand) was laid out with a gap at each square where a creature stood; it is laid over those squares too.
 - **[Fixed]** A game saved while somebody stood in a **web or a cloud** left its effect on them for good (found by ElWardoLoco).

@@ -2088,6 +2088,17 @@ PATCHES: Tuple[Patch, ...] = (
           bytes.fromhex("b88000f726190003f8033e1700268a059824e03cc0740402261b008ac490")),
     Patch("fight_in_cloud_from", 0x5aa20, bytes.fromhex("8a4610b4000bc074306a00"), bytes.fromhex("8a5610b6004a7831529090")),
     Patch("fight_in_cloud_to", 0x5aa45, bytes.fromhex("6a00ff7608"), bytes.fromhex("5290ff7608")),
+    # Extra Hit Points ending (effect 34: Aid, Vampiric Touch, Soothe) puts itself on again and takes the creature's other
+    # effects off (SL's extra_hp_ends). The sequel reads the right record, so it does so without the mod too
+    Patch("extra_hp_ends", 0x82934, bytes.fromhex("7f03"), bytes.fromhex("9090")),
+    # One death, one run of its script, for a weapon that casts a harmful spell too (SL's weapon_cast_mark, _script)
+    Patch("weapon_cast_mark", 0x5D28D, bytes.fromhex("6a01"), bytes.fromhex("6a02")),
+    Patch("weapon_cast_script", 0x7E7E9, bytes.fromhex(
+              "8ec026833e190000740a8ec026833e190001752d837ee6047e2783fe047d2283feff7e1d8a46e3b40050ff76e69a"
+              "0e2eb00083c404b8e0028ec026c70619000100"),
+          bytes.fromhex(
+              "8ec026833e190001772e837ee6047e2883fe047d2383feff7e1e26c706190001008a46e3b40050ff76e69090909a"
+              "0e2eb00083c404b8e002807e1a027414909090")),
     # The Effects screen's line under the pointer named with the effect's charges (SL's EF_CHARGES, its fix with
     # it: a spell lasting a number of uses, or a timed effect, not an item's power's stray 15): the cells' handler's
     # "push 2C06h / push dword [1431h]" (8ABBDh, SL's 7ED47h) made DSCLOG2's EF_CHARGES (site 247)
