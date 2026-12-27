@@ -59,6 +59,18 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Weapon specs follow the kit on the wide creation screen** (both games on Dark Sun Recompiled, branch
+`claude/spellarcher-weapon-choices`, reported by Daaki)
+- **Fixed**: the creation screen's WEAPONS button looked at a character that had no kit yet. A Spellarcher could pick any
+  weapon, not the bow alone; a Crusader could pick none; a Seeker was offered weapons outside its sphere; a gladiator was not
+  offered the double spear or the trikal. Each gets its own list now, the one DONE uses.
+- **Fixed** (*Wake of the Ravager*): EDIT with another race, class or kit kept the old weapon specs. It asks for them again,
+  as *Shattered Lands* does.
+- **New**: a Spellarcher in the party with a weapon spec other than the bow gets the bow alone when the game is loaded. Its
+  gear is left as it is.
+- **Dev**: DSCLOG +240 bytes, DSCLOG2 +352, nearly all in the tails; `tests/test_boardweapons.py`. Recompiled needs new
+  entry lists for both.
+
 **Still objects on your own maps** (Shattered Lands, in Dark Sun Recompiled)
 
 - **Fixed**: an object made to stand still, drawn with a person's picture, breathed and struck as that person does (#1822).

@@ -21955,8 +21955,10 @@ cr_weapons:
 ; BOARD_WEAPONS (far; its offset the header's +174): Dark Sun Recompiled's wide creation board, before
 ; DONE, has the new member [SP+4] (DS the game's) pick its weapon specs on the weapon window, as DONE's
 ; CR_WEAPONS would (LV_CHECK, with no specs in its sheet, as AGE_PUT leaves it), its WEAPONS button. What it
-; picks is kept in BOARD_SPECS (kind + 1 each, 0 none), BOARD_WHO the member + 1 (0 none), and the
-; sheet's +14h..+17h put back as they were: at DONE, BOARD_PUT puts the picks in after AGE_PUT, and
+; picks is kept in BOARD_SPECS (kind + 1 each, 0 none), BOARD_WHO the member + 1 (0 none). The slot's
+; sheet has the classes by now, but not the kit, the sphere or the class flags (DONE's to put in): it has
+; them for the while (BOARD_DRESS_FAR), else a Spellarcher was offered every weapon and a Crusader none
+; (Daaki, 2026-12-27). They and the sheet's +14h..+17h are put back as they were: at DONE, BOARD_PUT puts the picks in after AGE_PUT, and
 ; LV_CHECK asks only for any left. A call again starts them over. All registers kept.
 board_weapons:
         jmp short board_go
@@ -21981,12 +21983,16 @@ board_go: push bp
         mov [cs:lv_psi + 2], ax
         mov byte [cs:lv_creating], 1
         push si
+        mov ax, board_dress_far         ; (the kit, spheres and class flags DONE would give it)
+        call tail_call
         call lv_check
         pop si
         mov byte [cs:lv_creating], 0
         les bx, [LV_SHEETS]
         imul ax, si, 0x47
         add bx, ax
+        mov ax, board_undress_far
+        call tail_call
         xor di, di
 .each:  push si
         mov si, di
@@ -31841,6 +31847,75 @@ sp_now_t:
 .found: mov al, bl
         pop bx
         ret
+; BOARD_DRESS_FAR, BOARD_UNDRESS_FAR (TAIL_CALL, from BOARD_WEAPONS): the new member's sheet ES:BX, which DONE
+; hasn't made yet, given the kit chosen on the creation screen, its classes' sphere (the slot's say air till
+; DONE) and the flags of its classes (+12h: the last character's or a fighter's till DONE), and put back. DS
+; the game's; all registers kept.
+board_dress_far:
+        pushad
+        mov eax, [es:bx + 0x21]
+        mov [cs:board_kept], eax
+        mov ax, [es:bx + 0x12]
+        mov [cs:board_kept + 4], ax
+        mov al, [es:bx + KIT_BYTE]
+        mov [cs:board_kept + 6], al
+        push es
+        push bx
+        les bx, [WP_CREATION]
+        mov al, [es:bx + KIT_BYTE]      ; (the kit on the kit page)
+        pop bx
+        pop es
+        mov [es:bx + KIT_BYTE], al
+        mov cl, [WP_SPHERE_MASK]      ; CL the sphere marked, from 1 (80h air, 40h earth, 20h fire,
+        movzx cx, cl                    ;   10h water), 0 none
+        jcxz .classes
+        bsf cx, cx
+        neg cl
+        add cl, 8
+        cmp cl, 4
+        jbe .classes
+        xor cl, cl
+.classes:
+        xor dx, dx                      ; DX the class flags
+        xor si, si
+.class: push bx
+        add bx, si
+        movzx di, byte [es:bx + 0x21]
+        cmp di, 17
+        ja .none
+        mov ah, [cs:di + board_first]   ; (the first of a priest's or a ranger's four, by sphere)
+        or ah, ah
+        jz .flag
+        or cl, cl
+        jz .flag
+        add ah, cl
+        dec ah
+        mov [es:bx + 0x21], ah
+        movzx di, ah
+.flag:  add di, di
+        or dx, [cs:di + board_flags]
+.none:  pop bx
+        inc si
+        cmp si, 3
+        jb .class
+        mov [es:bx + 0x12], dx
+        popad
+        retf
+board_undress_far:
+        push eax
+        mov eax, [cs:board_kept]
+        mov [es:bx + 0x21], ax
+        shr eax, 16
+        mov [es:bx + 0x21 + 2], al
+        mov ax, [cs:board_kept + 4]
+        mov [es:bx + 0x12], ax
+        mov al, [cs:board_kept + 6]
+        mov [es:bx + KIT_BYTE], al
+        pop eax
+        retf
+board_kept  times 7 db 0                ; (the classes' three bytes and the next, the flags, the kit)
+board_first db 0, 1, 1, 1, 1, 5, 5, 5, 5, 0, 0, 0, 0, 13, 13, 13, 13, 0   ; (by class, 0-17)
+board_flags dw 0, 1, 2, 4, 8, 0x10, 0x10, 0x10, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0x200, 0x200, 0x200, 0x400
 kit_forbids_one_far:              ; (KIT_FORBIDS_ONE, through TAIL_GO: AL the kit, KIT_WHERE its class's place)
         push ax
         push bx
