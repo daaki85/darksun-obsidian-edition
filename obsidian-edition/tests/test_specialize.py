@@ -628,6 +628,56 @@ class KitGearTests(FinishNewTests):
                 if out:
                     self.assertIn("a Seeker can't use it", out[0])
 
+    def test_seeker_long_sword(self):
+        """A Seeker whose weapon spec is the long sword starts with one its sphere allows, though it may use any: a
+        fire or earth Seeker's obsidian; a water Seeker's stays the game's bone one."""
+        from dsloader import weaponchoice
+        obsidian = weaponchoice.OTHERS[specialize.KINDS.index("long sword")][0][0]
+        materials = {weaponchoice.START_TYPE: restrict.BONE, obsidian: restrict.OBSIDIAN}
+        for cls, type_ in ((15, obsidian), (14, obsidian), (16, weaponchoice.START_TYPE)):
+            with self.subTest(cls=cls):
+                self.setUp()
+                right, _ = self.character(cls, 3, ("long sword",))
+                for t, material in materials.items():
+                    self.mem[self.TYPES + t * game.ITEM_TYPE_SIZE + restrict.TYPE_MATERIAL] = material
+                    self.mem[self.TYPES + t * game.ITEM_TYPE_SIZE] = 0x01
+                self.give(weaponchoice.START_TYPE, weaponchoice.START_NAME, right)
+                weaponchoice.finish_new(self.gd)
+                self.assertEqual(self.item(0), (type_, right))
+
+    def test_war_kits_start_with_their_spec(self):
+        """A Crusader's club and a Mind Warrior's become the weapon chosen on the weapon window; once. One whose
+        classes left the game's weapon behind is given it."""
+        from dsloader import weaponchoice
+        club = weaponchoice.PLAIN[specialize.KINDS.index("club")]
+        for cls, kit, kind in ((4, "Crusader", "mace"), (12, "Mind Warrior", "dagger")):
+            for held in (True, False):
+                with self.subTest(kit=kit, held=held):
+                    self.setUp()
+                    number = next(i for i in range(1, 9) if self.kit_name(cls, i) == kit)
+                    right, _ = self.character(cls, number, (kind,))
+                    self.give(club[0], club[1], right if held else 0x20)
+
+                    def add_to(gd, creature, rec, slot=None):
+                        rec = bytearray(rec)
+                        rec[game.ITEM_SLOT] = slot
+                        at = self.ITEMS + self.items * game.ITEM_SIZE
+                        self.mem[at:at + game.ITEM_SIZE] = rec
+                        self.items += 1
+                        return True
+                    with mock.patch("dsloader.npcitems.add_to", add_to):
+                        out = weaponchoice.kit_gear(self.gd)
+                        self.assertEqual(weaponchoice.kit_gear(self.gd), [])
+                    self.assertEqual(self.item(0 if held else 1),
+                                     (weaponchoice.PLAIN[specialize.KINDS.index(kind)][0], right))
+                    self.assertIn(f"{kind} for the {kit}'s weapon spec", out[0])
+
+    def kit_name(self, cls, number):
+        from dsloader import kitpages
+        self.character(cls, number)
+        kid = kitpages.kit_at(bytes(self.mem[self.SHEETS:self.SHEETS + game.SHEET_SIZE]), 0)
+        return kitpages.name_of(kid) if kid else ""
+
     def test_poisoner_daggers(self):
         """A Poisoner (a halfling fighter/thief): a dagger in each hand, its long sword made one and
         its shield left behind; once. With the short sword its weapon spec, a short sword in each."""

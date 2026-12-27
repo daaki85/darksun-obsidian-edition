@@ -225,10 +225,11 @@ class or kit asks for them again after DONE ([Choosing a kit](KITS.md#choosing-a
 A new character starts the game with a plain weapon of its first weapon spec in place of the bone
 long sword the game gives warriors, in a material it may use, and the log notes it (`Grog starts
 with a plain obsidian long sword for the weapon specialization chosen, in place of the bone long
-sword`). A kit with a weapon spec of its own starts with a plain weapon of it too
+sword`). A kit with a weapon spec of its own starts with a plain weapon of it too, a Seeker's in a
+material its sphere allows
 ([Starting gear](KITS.md#starting-gear)).
 
-| Weapon spec | Starting weapon | For a cleric's sphere that can't use it |
+| Weapon spec | Starting weapon | For a cleric's or Seeker's sphere that can't use it |
 |---|---|---|
 | long sword | the game's bone long sword | obsidian (fire, earth) |
 | club, quarterstaff, bow | wooden (a bow with 20 arrows) | — |

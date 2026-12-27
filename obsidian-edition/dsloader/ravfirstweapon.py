@@ -118,11 +118,9 @@ NEW_PLUS_ONE = frozenset(w.type for ws in PLUS_ONE.values() for w in ws if w.new
 
 def choice(gd, sheet: bytes, kind: int, read: Callable[[int], bytes], new_items: bool = True) -> Optional[Weapon]:
     """The +1 weapon of KIND the character can use (PLUS_ONE's first; the mod's only with NEW_ITEMS), or None."""
-    for weapon in PLUS_ONE.get(kind, ()):
-        if weapon.new and not new_items:
-            continue
-        typ = read(weapon.type)
-        if len(typ) >= game.ITEM_TYPE_SIZE and restrict.usable(sheet, weapon.type, typ):
+    known = [w for w in PLUS_ONE.get(kind, ()) if (new_items or not w.new) and len(read(w.type)) >= game.ITEM_TYPE_SIZE]
+    for weapon in restrict.fitting_first(sheet, known, lambda w: w.type, read):
+        if restrict.usable(sheet, weapon.type, read(weapon.type)):
             return weapon
     return None
 

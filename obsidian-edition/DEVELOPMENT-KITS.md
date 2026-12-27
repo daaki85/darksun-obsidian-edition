@@ -476,7 +476,7 @@ More effects, each explained below the table:
 | a new preserver's spells, at creation | every preserver | `PROBE_CR_SPELLS`, `PICK_SPELLS`, `PICK_FILL` |
 | sound numbers on the sheet | every character | `PROBE_SOUND_42`, `PROBE_SOUND_44` |
 | a kit for a dual-classing human's new class | every kit | `PROBE_DUAL_KIT` |
-| starting gear fitted to the kit | Ravager, Brute, Shinobi, Seeker, Shadowblade, Ghetto Fighter, Rescuer, Arena Champion, Poisoner, Battle Mage, Battle Dancer, Myrmidon, Spellarcher | `weaponchoice.kit_gear`, `spellarrows.starting_gear` |
+| starting gear fitted to the kit | Ravager, Brute, Shinobi, Seeker, Shadowblade, Ghetto Fighter, Rescuer, Arena Champion, Poisoner, Battle Mage, Crusader, Mind Warrior, Battle Dancer, Myrmidon, Spellarcher | `weaponchoice.kit_gear`, `spellarrows.starting_gear` |
 | caster level, a spell's level | Elementalist, Healer | `PROBE_EL_CAST`, `PROBE_EL_LEVEL` |
 | weapons | Elementalist | `CLASS_FORBIDS`, `KINDS_ALLOWED` |
 | choosing it | Elementalist, Healer | `EL_CLICK`, `PROBE_WP_CLASS`, `KIT_ROW` |
@@ -572,7 +572,8 @@ How each of these is done:
 - **Starting gear fitted to the kit.** Ravager, Brute, Shinobi, Seeker (a forbidden hand item),
   Shadowblade, Rescuer (the shield left behind), Arena Champion (a shield), Ghetto Fighter (the
   shield left behind, a dagger in hand: `_ghetto_dagger`), Poisoner (one of its weapon spec in each hand, the
-  dagger or the short sword: `_poisoner_daggers`), Battle Mage (its weapon spec's weapon), Battle
+  dagger or the short sword: `_poisoner_daggers`), Battle Mage, Crusader and Mind Warrior (their weapon
+  spec's weapon, `_spec_in_hand`), Battle
   Dancer (a second long sword in the left hand in place of the shield, `_kit_second_weapon`, and a
   bow and arrows, with fuller starting gear: `startgear.py`); Myrmidon (its second weapon spec's
   weapon, the polearm, in the backpack); Spellarcher (its armour, helm and shield left behind; a Fine

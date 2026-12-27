@@ -10,7 +10,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import game, ravager, ravfirstweapon, ravlog, specialize, weaponchoice  # noqa: E402
+from dsloader import game, kitpages, ravager, ravfirstweapon, ravlog, specialize, weaponchoice  # noqa: E402
 from test_specialize import FinishNewTests  # noqa: E402
 
 KIND = specialize.KINDS.index
@@ -319,6 +319,29 @@ class FillTests(FinishNewTests):
         self.put(bytes(plain), right)
         W.fill(self.gd)
         self.assertEqual((self.item(0), self.plus(0)), ((73, right), 1))
+
+
+    def test_a_seekers_sphere(self):
+        """A fire Seeker's long sword is the obsidian one made +1, though its weapon spec would let it use the metal
+        one; an earth Seeker, whose sphere allows metal, keeps that."""
+        from dsloader import restrict
+        rules = game.RULES_IN_FORCE
+        self.addCleanup(setattr, game, "RULES_IN_FORCE", rules)
+        for cls, obsidian in ((15, True), (14, False)):
+            with self.subTest(cls=cls):
+                self.setUp()
+                self.gd.rules = game.RULES_IN_FORCE = game.RULE_KITS
+                self.character((cls, 0, 0), ["long sword"])
+                self.mem[self.SHEETS + kitpages.KIT_BYTE] = 3
+                for type_, material in ((97, restrict.METAL), (73, restrict.OBSIDIAN)):
+                    self.mem[self.TYPES + type_ * game.ITEM_TYPE_SIZE + 8] = material
+                    self.mem[self.TYPES + type_ * game.ITEM_TYPE_SIZE] = restrict.MELEE
+                right, _ = game.WEAPON_HANDS
+                plain = bytearray(self.the("long sword").record)
+                plain[game.ITEM_PLUS] = 0
+                self.put(bytes(plain), right)
+                W.fill(self.gd)
+                self.assertEqual((self.item(0), self.plus(0)), ((73 if obsidian else 97, right), 1))
 
 
 class WeaponFirstTests(unittest.TestCase):
