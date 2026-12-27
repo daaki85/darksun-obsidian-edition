@@ -180,7 +180,7 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
             cell = pickpocket.free_cell(gd, ring.Items(gd), member)
             if cell is not None and pickpocket.place(gd, member, item_index, cell):
                 moved.add(item_index)
-                out.append(f"{who}'s {name(item)} goes into the backpack: a {kit} can't use it")
+                out.append(f"{who}'s {name(item)} goes into the backpack: {weaponchoice.pack_reason(sheet, kit, type_, typ)}")
             continue
         kind, weapon = new
         off: List[str] = []

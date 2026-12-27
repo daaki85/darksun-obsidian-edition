@@ -33,8 +33,10 @@ def program_version(program: str) -> Optional[str]:
     it: builder/version.txt since 0.3.1, so one without it is 0.3.0 at the newest. None for a developer's build."""
     builder = os.path.join(os.path.dirname(os.path.abspath(program)), "builder")
     try:
-        with open(os.path.join(builder, "version.txt"), encoding="ascii") as f:
-            return f.read(40).strip()
+        with open(os.path.join(builder, "version.txt"), encoding="ascii", newline="") as f:
+            text = f.read(40)
+            version = text[:-2] if text.endswith("\r\n") else text[:-1] if text.endswith("\n") else text
+            return version if releasecheck.numbers(version) else None
     except FileNotFoundError:
         return "0.3.0" if os.path.isfile(os.path.join(builder, "tools", "build_game.py")) else None
     except (OSError, ValueError):
@@ -64,15 +66,16 @@ class Notice:
 
     def __init__(self, row, stop, say):
         self.row, self.stop, self.say = row, stop, say
+        self._enabled = False
         self.have: Optional[Mine] = None
         self.bar: Optional[ttk.Frame] = None
         self._answer: List[Optional[str]] = []  # (the thread's: one item once it is there)
 
     def ask(self, settings: dict) -> None:
         """Ask, unless there is nothing to ask; asked already, the line again when it was put away."""
+        self._enabled = True
         if self.have is not None:
-            if self.bar is None and self._answer and self._answer[0]:
-                self._show(self.have, self._answer[0])
+            self._look(0)  # reuse an answer, leaving any pending poll to run once
             return
         self.have = mine(settings)
         if self.have is None:
@@ -86,7 +89,7 @@ class Notice:
         if not self._answer:
             if left > 1:
                 self.row.after(LOOK_AGAIN, self._look, left - 1)
-        elif self._answer[0] and self.have:
+        elif self._enabled and self.bar is None and self._answer[0] and self.have:
             self._show(self.have, self._answer[0])
 
     def _show(self, have: Mine, newer: str) -> None:
@@ -100,6 +103,7 @@ class Notice:
         bar.pack(fill="x", before=self.row)
 
     def hide(self) -> None:
+        self._enabled = False
         if self.bar is not None:
             self.bar.destroy()
             self.bar = None
