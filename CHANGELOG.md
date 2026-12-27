@@ -64,6 +64,7 @@ Nothing yet.
 ## Pull request #1855 ([merged 2026-12-27](https://github.com/daaki85/darksun-obsidian-edition/pull/1855))
 
 Obsidian Edition 3.0.1 ([release notes](release-notes/v3.0.1.md)).
+
 **The creation screen after RESTART** (both games)
 
 - **Fixed**: after RESTART the creation screen opened with psionic disciplines marked that the last party had. It opens with none now, as
