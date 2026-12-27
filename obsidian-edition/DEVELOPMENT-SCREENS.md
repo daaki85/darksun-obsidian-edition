@@ -903,6 +903,14 @@ from the class: on NEW (`[0E9Ch]` -1, the sequel's `[112Eh]`) they keep the sphe
 words). The kit byte stays `KIT_OPEN` through the dice: DSCLOG2's `NEW_SHEET` makes it 0 only at
 DONE's copy (return address 6E162h).
 
+**No click and no key while DONE runs** (`cr_done_begun`, `cr_done_clicks`, both games). DONE (6649Ch; the sequel's 6E0B8h) opens the pick
+windows from inside the creation screen's own handler, and a click or key left waiting as one of them closes goes to that handler
+again: over the die it rolled the finished character once more, and Escape would drop it. DONE marks its start with FEh in DS:0046h, the
+CR of the C library's "Null pointer assignment" (a byte nothing reads in play), the handler answers clicks and keys with 0 while it stands,
+and the screen's opening puts FFh there. The five bytes come from a write that changed nothing: FFh to DS:1A58h (1C96h), the
+colour behind the hit points, which is FFh from the start. That byte itself can't be the mark: VIEW CHARACTER then draws
+the hit points on black.
+
 ## Spell slots on the USE screen
 
 ([In the features page](FEATURES.md#spell-slots-on-the-use-screen).)
