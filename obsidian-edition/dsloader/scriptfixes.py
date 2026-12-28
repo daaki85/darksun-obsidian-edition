@@ -850,6 +850,14 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + RESTORATIONS + tuple(_q
     # the script took that member off for good (the original's too). Now it takes the vrock off as it finds it
     Repair(162, 0x62, _DISMISS_SHOW + _DISMISS, _DISMISS + _DISMISS_SHOW,
            "Balkazar's summoning: only his vrocks are dismissed, never a party member who steps aside"),
+    # The magera leaders' thanks once Balkazar is dead (GPL 215 at 16A8h, "How can we repay you?"): "You're
+    # welcome. Goodbye." and the next menu's "Goodbye." led to the goodbye of the first meeting (0DFCh), where
+    # whoever isn't Balkazar's ally hears "You're going nowhere!" and has the whole warren to fight. Now both
+    # lead to the talk's own "We'll be here if you need anything in the future." (18A0h)
+    Repair(215, 0x176A, bytes.fromhex("0dfc00014a"), bytes.fromhex("18a000014a"),
+           "the magera leaders' thanks: a goodbye is no challenge"),
+    Repair(215, 0x1804, bytes.fromhex("8e2a86050dfc8e294a"), bytes.fromhex("8e2a860518a08e294a"),
+           "the magera leaders' thanks: a goodbye is no challenge (the second menu)"),
     # The slave pens' main door (GPL 137's menu at 1554h): once Mirlon has the gem (flag 512) it
     # offers "Let me in! Mirlon sent me." beside the two asking for a fight, but all three only send
     # for Kurzak, and Kurzak's arrival (GPL 141 at 7EDh) asks flag 512 (or 498, Mirlon coming along,

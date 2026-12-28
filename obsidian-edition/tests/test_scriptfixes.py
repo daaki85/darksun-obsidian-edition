@@ -190,6 +190,13 @@ class RepairTests(unittest.TestCase):
         self.assertEqual([code for code, _ in was[:3]], [0x5D, 0x22, 0x5E])
         self.assertEqual((len(repair.now), now[0][1][0]), (len(repair.was), sf.MADE))
 
+    def test_magera_thanks_end_in_peace(self):
+        """Both goodbyes of the leaders' thanks go to the thanks' own farewell, not to the first meeting's challenge."""
+        both = [r for r in sf.REPAIRS if r.script == 215 and "goodbye" in r.what]
+        self.assertEqual([r.at for r in both], [0x176A, 0x1804])
+        for r in both:
+            self.assertEqual(r.was.replace(b"\x0d\xfc", b"\x18\xa0"), r.now)
+
     def test_ambush_orders_its_own_guards(self):
         # each guard made alone, then the orders to the one made (local big number 40); no kind of
         # guard ordered as a whole; Pehtucl's by his kind
