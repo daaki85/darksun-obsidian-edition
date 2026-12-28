@@ -12,7 +12,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import game, prismatic, ravager, ravhigh, ravlog, ravpriest
+from dsloader import art, game, icons, priestart, prismatic, ravager, ravhigh, ravlog, ravpriest
 from test_far_init import TSR, Uc
 from test_mislead import CASTER, CREATURES, DS, FIGHTERS, SHEETS, STACK_SEG, SWORD_CODE, DoubleTests
 from test_ravhigh import helper_source, table
@@ -40,6 +40,31 @@ class TableTests(unittest.TestCase):
         self.assertLessEqual(set(ravpriest.SPELLS), set(ravager.RAV_NEW_PRIEST_SPELLS))
         for name in ravpriest.SPELLS.values():
             self.assertLess(len(name), ravhigh.NAME)
+
+    def test_pictures(self):
+        """Their pictures on the ground (priestart): the helper's numbers and frame count, a picture that decodes with no
+        colour the game cycles, and the object's foot inside it."""
+        for name, number in (("NP_STARS_PICTURE", priestart.STARS), ("NP_STORM_PICTURE", priestart.STORM),
+                             ("NP_BARRIER_PICTURE", priestart.BARRIER), ("NP_FRAMES", priestart.FRAMES)):
+            self.assertEqual(constant(self.src, name), number, name)
+        for stage, name in zip(ravpriest.STAGES, priestart.DRAWN[priestart.STORM]):
+            self.assertIn(name.split("-")[1], stage.name)
+        self.assertEqual(len(ravpriest.STAGES), len(priestart.DRAWN[priestart.STORM]))
+        like = {("OJFF", n): bytearray(16) for n in priestart.LIKE.values()}
+        script = priestart.LIKE[priestart.STARS]
+        struct.pack_into("<H", like["OJFF", script], icons.OJFF_ICON, 388)
+        made = priestart.chunks({**like, ("SCMD", 388): b"script"})
+        self.assertEqual(made["SCMD", priestart.STARS], b"script")
+        for number, names in priestart.DRAWN.items():
+            record, picture = made["OJFF", number], made["BMP ", number]
+            self.assertEqual(struct.unpack_from("<H", record, icons.OJFF_ICON)[0], number)
+            count = struct.unpack_from("<H", picture, 4)[0]
+            self.assertEqual(count, priestart.FRAMES * len(names))
+            x, y = struct.unpack_from("<hh", record, 2)
+            for i in range(count):
+                rows = art.decode_frame(picture, i)[2]
+                self.assertTrue(x < len(rows[0]) < 256 and y < len(rows) < 256)
+                self.assertFalse({p for row in rows for p in row if p} & (set(range(16)) | set(range(240, 256))))
 
     def test_the_gaps_are_filled(self):
         """The air's own reach the 10th level; with these every element has a 9th- or 10th-level spell of its own."""

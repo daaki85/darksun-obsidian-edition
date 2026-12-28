@@ -3700,7 +3700,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     ravglow's) unless ravglow.SKIP is; and the beasts a druid turns into (BEASTS(the copy's chunks so far):
     beastforms') unless beastforms.SKIP is; and always the item box's small copies of the tall weapon pictures
     (box_copies; BOX_DONE in DONE) and Wall of Ash (ashart), even without the new spells."""
-    from . import ashart, beastforms, elvenevenings, icons, itemart, ravitems, ravscripts, shapeanim, tyrfeyrs
+    from . import ashart, beastforms, elvenevenings, icons, itemart, priestart, ravitems, ravscripts, shapeanim, tyrfeyrs
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
     if types is None or len(types) != GAME_TYPES * TYPE_SIZE:
@@ -3833,6 +3833,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     if funnel and ravspells.SKIP not in skip:
         new.update(funnel(chunks))
         done.append("whirlwind_art")
+        new.update(priestart.chunks(chunks))
     sword = sword_fixed({**chunks, **new})
     fist = fist_chunks({**chunks, **new, **sword}) if sword else {}
     if sword and SWORD_SKIP not in skip:

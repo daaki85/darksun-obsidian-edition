@@ -7972,6 +7972,9 @@ ww_setup:
         mov word [es:WA_AREA * 18 + 3], WA_PICTURE ; (Wall of Ash: its own ridge in place of Wall of Fire's flames)
         or byte [es:NP_STORM_AREA * 18 + 2], 0x10
         or byte [es:NP_BARRIER_AREA * 18 + 2], 1 ; (a wall that acts too: its rock strikes who stands where it rises)
+        mov word [es:NP_STARS_AREA * 18 + 3], NP_STARS_PICTURE     ; (the priests' three: priestart's)
+        mov word [es:NP_STORM_AREA * 18 + 3], NP_STORM_PICTURE
+        mov word [es:NP_BARRIER_AREA * 18 + 3], NP_BARRIER_PICTURE
         mov word [es:RW_AREA * 18 + 3], RW_PICTURE ; (Reverse Winds: its own swirl, not Insect Host's swarm)
         push cs
         pop ds
@@ -8051,6 +8054,10 @@ RW_AREA equ 0x5F
 RW_PICTURE equ 0x20DA                   ; (its own area's +3, the pink swirl)
 DS_SPELL equ 232
 WA_PICTURE equ 8434                     ; (ashart.OBJECT)
+NP_STARS_PICTURE   equ 8435             ; (priestart.STARS, STORM, BARRIER)
+NP_STORM_PICTURE   equ 8436
+NP_BARRIER_PICTURE equ 8437
+NP_FRAMES          equ 4                ; (priestart.FRAMES)
 hs_areas:
         dw 0x2D * 18, 0x4C * 18, NS_FIRST + 8, 0          ; Lightning Storm: Chain Lightning's
         dw 0x3A * 18, 0x4D * 18, NS_FIRST + 10, 0         ; Tempest: Meteor Swarm's (3 squares every way)
@@ -8231,10 +8238,28 @@ ww_draw:
         xor ax, [es:di + 2]
         add al, [cs:wa_frame]
         and al, 7                       ; ashart.FRAMES - 1
-        mov [bx + 0x12], al
-        mov byte [cs:wa_visible], 1
+.moves: mov byte [cs:wa_visible], 1
+.still: mov [bx + 0x12], al
         jmp .plain
-.wind:
+.wind:  mov ax, [es:di + 2]             ; (the priests' storm and wall: a frame by the copy's place, the next copy's
+        add ax, ax                      ;   the next one)
+        add ax, [es:di]
+        shr ax, 4
+        cmp word [bx + 0x1B], NP_BARRIER_PICTURE
+        je .rock
+        cmp word [bx + 0x1B], NP_STORM_PICTURE
+        jne .funnel
+        add al, [cs:wa_frame]
+        and al, NP_FRAMES - 1
+        mov ah, [cs:st_round]           ; (its stage's four: 0, just cast, the first's)
+        dec ah
+        jle .moves
+        shl ah, 2
+        add al, ah
+        jmp .moves
+.rock:  and al, NP_FRAMES - 1
+        jmp .still
+.funnel:
         cmp word [bx + 0x1B], WW_OBJECT
         jne .plain
         test byte [es:di + 5], 0x20
