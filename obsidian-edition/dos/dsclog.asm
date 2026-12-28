@@ -16953,6 +16953,9 @@ unseen:
         mov bx, di
         call in_the_dark
         jc .blind
+        mov bx, si              ; (Night Vision: a shot by starlight)
+        call sees_by_night
+        jc .out
         xchg ax, si
         call thing_sheet
         xchg ax, di

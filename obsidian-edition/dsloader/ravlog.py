@@ -3477,6 +3477,7 @@ RavDiceLog.PASS = (
     _own("blast", lambda log, now, loading: log._blast_pass(now)),
     _own("creation", lambda log, now, loading: log._creation_pass(now)),
     _take("kit_tick"),  # (the kits: who is under the open sky, a fight's end)
+    _take("night_vision"),
     _take("answer_look", run=lambda log, now, loading: log._look_answered()),
     _own("labels", lambda log, now, loading: log._labels_tick(now), says=False),
     _own("targeting", lambda log, now, loading: log._target_pass(now)),  # (Tab, Enter and the ring)
@@ -3531,6 +3532,7 @@ RavDiceLog.PASS = (
     _take("itemwatch"),  # (an item gone from the party with nothing ordinary to show for it: the item report)
     _take("area_test"),  # (the area editor's "Test from here")
     _take("trip"),  # (travel by the world map: travel.py)
+    _take("night_vision_load"),
     _own("view", lambda log, now, loading: log._view_pass(loading), dicelog.AFTER_CHECK, says=False),  # (ravview.py)
     _take("quick_saves"),  # (F5, F9, the autosaves: DSCLOG2's QUICK SAVES)
     _take("quest_look"),  # (the Journal tab's quests: the sequel's flags and numbers, ravquests' table)

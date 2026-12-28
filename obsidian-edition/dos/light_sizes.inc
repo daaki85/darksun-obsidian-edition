@@ -38,5 +38,6 @@ dark_tables  times 3*256 db 0
 KIND_COIN equ 3
 KIND_DARK equ 6                         ; (past it, KIND_DARK + 1 and 2: the sizes of kinds 1 and 2 in blue-white)
 DARK_PAGE equ 9                         ; (DARK_TABLES' place in 256-byte tables from NIGHT_TAB: a light_mask value)
-LIT_BITS  equ 0xC0                      ; (a WORLD_PROFILES kind byte's: 80h in a light, 40h in magical darkness)
+LIT_BITS  equ 0xE0                      ; (a WORLD_PROFILES kind byte's: 80h in a light, 40h in magical darkness, 20h Night Vision)
 IN_DARK   equ 0x40
+NIGHT_EYES equ 0x20                     ; (... the thing sees in the dark: worldlights.NIGHT_EYES, nightvision.py)

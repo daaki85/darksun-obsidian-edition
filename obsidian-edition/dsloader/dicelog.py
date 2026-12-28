@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
-from . import aging, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached
+from . import nightvision, aging, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused, recompiled
@@ -823,6 +823,7 @@ class DiceLog:
         self._blast = psiblast.BlastWatch()  # (Psionic Blast's imagined wounds, given back as a fight ends)
         self._arrows = spellarrows.SpellArrows()  # (the Spellarchers' spell arrows, made)
         self._kit_check = 0.0  # (when KIT_OUTDOORS was last brought up to date)
+        self.night_vision = nightvision.NightVision()  # (the thieves who see in the dark)
         self.day_night = 0  # (its bits as last written: daynight.header_bits', for the dice log's lines)
         self._out_of_fight: Optional[float] = None  # (since when the game's fight flag is down)
         self._fight_seen = False  # (the flag seen up since the dances and Wild Fighting were rolled)
@@ -968,6 +969,7 @@ class DiceLog:
         self._squares = squares.Squares()
         self._area_palette = areapalette.AreaPalette(self._region_palette)
         self._night = nighttint.NightTint(floor_map=self._region_map, area_palette=self._area_palette)
+        self.night_vision = nightvision.NightVision()
         self._keys.forget()
         self._move_back = moveback.MoveBack()
         self._strong = enemyspells.Switch(self.CASTS)
@@ -1818,6 +1820,14 @@ class DiceLog:
                     self._kits_due, self._fight_seen = True, False
         except (struct.error, IndexError, ValueError):
             pass
+
+    def _night_vision_pass(self, now: float) -> List[str]:
+        """Who of the party sees in the dark, for the night pass to mark (nightvision.py), and the rolls' lines."""
+        if self.game is None or self.tsr_hdr is None:
+            return []
+        said = self.night_vision.update(self.game, self.day_night, now)
+        self.night_pass.eyes = self.night_vision.eyes
+        return said
 
     def _kit_attack(self, attacker: Optional[int], item_type: Optional[int], mode: Optional[int],
                     target: Optional[int] = None) -> Tuple[str, int, int]:
@@ -4800,8 +4810,8 @@ class DiceLog:
                    target_combatant: Optional[int]) -> Optional[Tuple[str, int]]:
         """What the night itself adds to creature ATTACKER's to hit (daynight.night_to_hit); its penalty not
         besides magical darkness (DARK_HIT)."""
-        night = daynight.night_to_hit(self.game.sheet(attacker), self.day_night,
-                                      target_combatant in self.night_pass.lit) if attacker is not None else None
+        night = daynight.night_to_hit(self.game.sheet(attacker), self.day_night, target_combatant in self.night_pass.lit,
+                                      attacker_combatant in self.night_vision.eyes) if attacker is not None else None
         dark = self.night_pass.dark
         return None if night and night[1] < 0 and (attacker_combatant in dark or target_combatant in dark) else night
 
@@ -6514,6 +6524,7 @@ class DiceLog:
 DiceLog.PASS = (
     PassStep("forget_undone_picks", lambda log, now, loading: log._forget_undone_picks(), says=False),
     PassStep("kit_tick", lambda log, now, loading: log._kit_tick(now), says=False),
+    PassStep("night_vision", lambda log, now, loading: log._night_vision_pass(now)),  # (nightvision.py)
     PassStep("answer_stats", lambda log, now, loading: log._answer_stats(), says=False),
     PassStep("answer_use", lambda log, now, loading: log._answer_use()),
     PassStep("gear_due", lambda log, now, loading: log._gear_due()),
@@ -6532,6 +6543,7 @@ DiceLog.PASS = (
     PassStep("write_slots", lambda log, now, loading: log._write_slots(), EFFECTS, says=False),
     PassStep("write_stats", lambda log, now, loading: log._write_stats(), EFFECTS, says=False),
     PassStep("loading", lambda log, now, loading: None, CHECK),
+    PassStep("night_vision_load", lambda log, now, loading: log.night_vision.loading(loading), AFTER_CHECK, says=False),
     PassStep("torch_fuel", lambda log, now, loading: log._torch_pass(loading), AFTER_CHECK),
     PassStep("rest_time", lambda log, now, loading: log._rest_pass(loading), AFTER_CHECK),
     PassStep("ride", lambda log, now, loading: log._ride_pass(), AFTER_CHECK, says=False),  # (camp.py)
