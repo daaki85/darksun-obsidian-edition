@@ -893,6 +893,8 @@ who stands there, the ground and the doors.
   entry or a list of cases its finder missed. Press every key a changed window takes on Recompiled too, not in DOSBox alone.
 - **Run any part of a script from anywhere**: `startat.py ... --run HEX`, HEX a call (14h: address, script): `140efb0026` is the sequel's gift of
   Dariya's fruit, `140ac50057` its safe in Mines 3 (logs/2026-12-27-log-lines-and-shop-key.md).
+- **Compare with the original**: a save from the mod loads in the stock game, so put a copy in a stock folder and start that
+  in DOSBox on another display ([log](logs/2026-12-28-sl-second-half.md)).
 - **Start the party anywhere: `startat.py`** (logs/2026-12-21-start-here.md): after any load, `python3
   startat.py tunnel` (a layout's name: its first arrival square), `startat.py far-sands 29 35`, `startat.py 0x0B 62 37`
   (a region number and a square), `--rav` for the sequel; `--list` names the layouts, `--shot FILE` takes a picture on
