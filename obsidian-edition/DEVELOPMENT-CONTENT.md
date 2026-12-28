@@ -1262,7 +1262,8 @@ picture is drawn as many copies scattered over it, so `WW_DRAW` picks each copy'
   Recompiled's wide view took it for another place and left it out.
 
 An area's size is its record's +7 and +8 (squares each way), which `HS_AREAS`' last word sets; the low four bits of +6 crowd its copies to the
-middle. Until 2026-12-28 the word went to +6 and +7, so Volcanic Circle's fire bunched up and stood 3 squares high in place of 2.
+middle. Until 2026-12-28 the word went to +6 and +7, so Volcanic Circle's fire crowded to the
+middle with a height of 3 in place of 2: a small difference in play.
 
 The game draws no picture over 37,600 bytes. The brief's star strike and the swarm's four bursts aren't used: those moments have no picture in the
 game.

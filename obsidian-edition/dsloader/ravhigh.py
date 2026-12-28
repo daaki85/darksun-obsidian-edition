@@ -79,7 +79,7 @@ SUMMONS_USE, OWN_RANGE = 0x07, b"\xff\xff"  # (+0: Summon Shadow's; +1: the rang
 # its own. DSCLOG2's HS_AREAS (in WW_SETUP's copy of the table) puts one for each in a place no record of the game's
 # names (Return to Earth's, Soothe's, Thorns of Binding's, Summon Insects' and Creeping Doom's: their spells name
 # none): (the template's area, the place). Tempest's reaches 3 squares every way from where it lands, as
-# Meteor Swarm's; Volcanic Circle's 2 (its width and height, +6 and +7, made 2).
+# Meteor Swarm's; Volcanic Circle's 2 (its width and height, +7 and +8, made 2).
 AREAS: Dict[int, Tuple[int, int]] = {
     LIGHTNING_STORM: (0x2D, 0x4C), TEMPEST: (0x3A, 0x4D), VOLCANIC_CIRCLE: (0x3A, 0x4E), SUNBURST: (0x36, 0x4F),
     UNDEATH_WARD: (0x20, 0x57)}

@@ -64,7 +64,7 @@ Releases, newest first (2.20.0 and older in the archive):
 - **New**: the earth, fire and water clerics had no 9th-level spell, and none but the air's had a 10th. Mountainous Barrier (earth 9th), Shooting Stars
   (fire 9th), Storm of Vengeance (water 9th) and Elemental Swarm (every element, 10th) fill them (`ravpriest.py`, [MAGIC](obsidian-edition/MAGIC.md#other-high-spells-in-wake)).
 - **New**: Codex's drawings for their icons, the rain of stars, the storm's four stages and the rising rock (`priestart.py`).
-- **Fixed: the game**: Volcanic Circle's fire bunched up in its middle and stood 3 squares high in place of 2. Its picture now fills the area it burns.
+- **Fixed: the game**: Volcanic Circle's fire crowded toward the middle of its area; it is spread evenly now. The difference is small, and what it burns is the same.
 - **Dev**: DSCLOG2 changes, so Recompiled needs a new entry list.
 
 **More upper memory for Wake's helper** (Wake of the Ravager, branch `claude/wake-upper-memory`)

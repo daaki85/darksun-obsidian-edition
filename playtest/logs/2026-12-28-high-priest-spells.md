@@ -17,8 +17,9 @@ Faults found in play and mended:
 
 - Shooting Stars struck nobody: the record's reach (+9) was still Flame Strike's one square.
 - The game takes an instant spell's picture away in a tenth of a second. The rain now stays a second.
-- The new areas' size was written a byte early, so the rain bunched up in the middle. Volcanic Circle has had the same fault since it came in: its
-  mended picture wasn't cast in this play.
+- The new areas' size was written a byte early, so the rain bunched up in the middle. Volcanic Circle has had the same fault since it came in.
+  Cast once with the mended size and once with the old one put back in memory: four fireballs apart in a square, then the same few in a
+  clump, about as wide and no taller. A small difference, gone in a tenth of a second. The damage was as before (8d10, no save, party too).
 - A wide picture of the rain covered so much that Recompiled's wide view left it out. It is one small drawing scattered now.
 
 Not tried: two storms at once, the wizard's summons while an elemental is out, a save and load with a storm up. Water: none new.
