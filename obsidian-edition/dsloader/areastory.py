@@ -1891,6 +1891,16 @@ class Story:
             return 1
         return struct.unpack_from("<H", record, kalzith.ITEM_SPELL)[0]
 
+    def given_count(self, value):
+        """How much of an item TAKE must ask for to take back all of what one GIVE gave: the record's own word at +2,
+        a bundle's count or the spell a fruit holds. 1 taken from the maze's fruit (70) left it in the pack, holding
+        another spell, after "You put everything back", to be found again each time (played, 2026-12-28)."""
+        if self.stock.game != "sl" or not isinstance(value, int):
+            return 1
+        from . import worldgear
+        record = worldgear.game_object_item(self.objects, value)
+        return max(1, struct.unpack_from("<H", record, 2)[0]) if record else 1
+
     def party_item(self, value):
         """What the queries know an item by that a test asks for or a talk takes: object VALUE's, or one the party brought
         from Shattered Lands ({"brought": its object there, or its map and name})."""
@@ -1932,7 +1942,8 @@ class Story:
             # Last given first: with one item given twice, each copy is checked against its own count.
             for value, local in reversed(gives):
                 script.when(("expr", [*self.carried(value), ">", ("var", 0x82, local)]),
-                            lambda value=value: command(script, 0x5c, 1, self.known_by(value), kalzith.ACTOR, 9999))
+                            lambda value=value: command(script, 0x5c, self.given_count(value), self.known_by(value),
+                                                        kalzith.ACTOR, 9999))
             refused()
         script.when(("expr", missed), put_back, rest)
 
