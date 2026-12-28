@@ -6,6 +6,7 @@ type from the player's installation. No image library or shipped bitmaps.
 import math
 import random
 from functools import lru_cache
+from itertools import chain
 from pathlib import Path
 
 from . import art, game, pagescreen, seamless, tyrcalendar as cal, wotrart
@@ -13,6 +14,7 @@ from . import art, game, pagescreen, seamless, tyrcalendar as cal, wotrart
 INK, DARK, GOLD, PAPER = (166, 60, 28), (105, 34, 15), (255, 218, 128), (255, 203, 166)
 WAX, SHADE, LIGHT = (223, 0, 0), (182, 4, 0), (255, 32, 12)
 EDGE, SHADOW = (203, 125, 89), (235, 170, 130)
+STONE_SHADOW, DIM = (24, 24, 41), (128, 128, 153)
 MONTHS = tuple(m for m in cal.MONTHS if m[0] not in cal.FESTIVALS)
 FEASTS = tuple(m for m in cal.MONTHS if m[0] in cal.FESTIVALS)
 SUN_DAYS = tuple((cal.today_name(day), day, 1) for day in (cal.HIGHEST_SUN, cal.LOWEST_SUN))
@@ -101,7 +103,7 @@ def _resource(folder):
     return picture, art.Font(chunks["FONT", art.FONT_ID])
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=4)
 def stone(folder, wide):
     """The stone board with nothing on it, one surface from edge to edge, and the font."""
     picture, font = _resource(folder)
@@ -109,7 +111,7 @@ def stone(folder, wide):
     return [[p or DARK for p in row] for row in seamless.widen(_drawn_out(picture(13001), height), width)], font
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=8)  # (both games' calendar, Journal and Keys)
 def background(folder, wide, sheets=None):
     """The stone board with its parchment SHEETS ((left, top, width, height) each; None: the calendar's), and the
     game's font. Read once: draw on a copy of the rows."""
@@ -132,7 +134,7 @@ class Sheet:
 
     def data(self):
         """The rows as RGB24 bytes."""
-        return bytes(channel for row in self.rows for pixel in row for channel in pixel)
+        return bytes(chain.from_iterable(chain.from_iterable(self.rows)))
 
     def span(self, left, right, y, color):
         self.rows[y][left:right+1] = [color] * (right - left + 1)
@@ -164,7 +166,15 @@ class Sheet:
             self.span(l + k, r - k, b - k, lo)
             for j in range(y + k, b - k):
                 self.rows[j][l + k], self.rows[j][r - k] = hi, lo
-        self.text((l + r)//2, y + 4, label, color, (24, 24, 41))
+        self.text((l + r)//2, y + 4, label, color, STONE_SHADOW)
+
+    def stone(self, rect, label, on=True):
+        """A button below; one that does nothing now (ON false) has its word dimmed."""
+        if on:
+            self.button(*rect, label)
+        else:
+            self.button(*rect, "")
+            self.text((rect[0] + rect[2]) // 2, rect[1] + 4, label, DIM, STONE_SHADOW)
 
 
 class Board(Sheet):

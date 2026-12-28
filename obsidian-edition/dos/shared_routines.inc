@@ -733,6 +733,54 @@ label_adopt:
         ret
 %endmacro
 
+; NAME_HIT: CF set and AX the thing whose name is on the screen at BX, CX (LABELS: a slot the Loader marks in
+; LBL_CLICK, the names Alt shows; the one drawn last first): a click on a name is a click on its thing, whoever
+; stands in front of it (PROBE_HIT). CF clear, AX not kept: none there. Keeps the rest.
+%macro SHARED_name_hit 0
+name_hit:
+        push fs
+        push si
+        push di
+        push dx
+        mov fs, [cs:tail_seg]
+        mov dl, [fs:lbl_click]
+        shl dl, 8 - LBL_SLOTS           ; (the last slot's bit the first out)
+        mov si, lbl_state + (LBL_SLOTS - 1) * 8
+        mov di, lbl_slots + (LBL_SLOTS - 1) * LBL_SIZE
+.slot:  shl dl, 1
+        jnc .next
+        cmp byte [cs:si + LS_SHOWN], 0
+        je .next
+        mov al, [fs:di]                 ; (the slot as it is on the screen, not one being rewritten)
+        cmp al, [cs:si + LS_SEEN]
+        jne .next
+        mov ax, bx
+        sub ax, [cs:si + LS_X]
+        or ah, ah                       ; (left of it: below 0)
+        jnz .next
+        cmp al, [cs:si + LS_W]
+        jae .next
+        mov ax, cx
+        sub ax, [cs:si + LS_Y]
+        or ah, ah
+        jnz .next
+        cmp al, [cs:si + LS_H]
+        jae .next
+        mov ax, [fs:di + 6]
+        stc
+        jmp .out
+.next:  sub di, LBL_SIZE
+        sub si, 8
+        cmp si, lbl_state
+        jae .slot
+        clc
+.out:   pop dx
+        pop di
+        pop si
+        pop fs
+        ret
+%endmacro
+
 ; T_BACK: the interrupt's frame put back from T_IP, T_CS and T_FL and taken; a site's way back, inline
 ; at the first, the others jump to it (2026-11-28: 13 bytes each)
 %macro SHARED_t_back 0
@@ -751,28 +799,68 @@ learn_back:
         iret
 %endmacro
 
+; Consume S on the next pass only, even when too late to show an offer.
+%macro SHARED_sell_due 0
+        mov ax, [cs:sell_seq]
+        cmp ax, [cs:sell_asked]
+        je .stamp
+        mov [cs:sell_asked], ax
+        call bios_now
+        sub ax, [cs:sell_tick]
+        cmp ax, SHOP_FRESH
+        ja .stamp
+%endmacro
+
+; DS the game's. A recent pass alone can't distinguish the shop from a
+; question over it. The front window must be the shop's own board.
+%macro SHARED_shop_front 2
+shop_front:
+        cmp %1 [%2], 1
+        jne .out
+        cmp word [WIN_LIST - 2], 1
+        jb .out
+        cmp word [WIN_LIST + 2], 1
+        jb .out
+        push bx
+        push ds
+        lds bx, [WIN_LIST]
+        cmp word [bx + WIN_ID], 13500
+        pop ds
+        pop bx
+.out:   ret
+%endmacro
+
+; Read the clock without disturbing the game's ES. MAP_FRESH gives the
+; unsigned comparison used by the map keys, keeping AX for the key itself.
+%macro SHARED_key_clock 0
+map_fresh:
+        push ax
+        call bios_now
+        sub ax, [cs:map_tick]
+        cmp ax, L_FRESH
+        pop ax
+        ret
+bios_now:
+        push es
+        xor ax, ax
+        mov es, ax
+        mov ax, [es:0x46C]
+        pop es
+        ret
+%endmacro
+
 %macro SHARED_map_key 0
 map_key:
         push bx
-        mov bl, 'o'                     ; (O, the game's overhead map key: dropped on the map, M is it)
-        cmp ax, KEY_O
+        mov bx, ax
+        or bl, 0x20                     ; either case, still check the scan code
+        cmp bx, KEY_O
         je .key
-        cmp ax, KEY_SHIFT_O
+        cmp bx, KEY_M
         je .key
-        mov bl, 'm'
-        cmp ax, KEY_M
+        cmp bx, KEY_U
         je .key
-        cmp ax, KEY_SHIFT_M
-        je .key
-        mov bl, 'u'
-        cmp ax, KEY_U
-        je .key
-        cmp ax, KEY_SHIFT_U
-        je .key
-        mov bl, 'i'
-        cmp ax, KEY_I
-        je .key
-        cmp ax, KEY_SHIFT_I
+        cmp bx, KEY_I
         je .key
         cmp byte [cs:overhead], 'm'     ; another key: the overhead map's are its own
         je .ret
@@ -780,15 +868,7 @@ map_key:
         je .ret
         mov byte [cs:overhead], 0
         jmp .ret
-.key:   push ax
-        push es
-        xor ax, ax
-        mov es, ax
-        mov ax, [es:0x46C]
-        sub ax, [cs:map_tick]
-        pop es
-        cmp ax, L_FRESH
-        pop ax
+.key:   call map_fresh
         ja .up
         call on_map
         jne .ret
@@ -1492,6 +1572,85 @@ rp_choose:
         jb .up
         stc
 .ok:    ret
+%endmacro
+
+; RL_ROLL's body (%1 the scores' place in the creature, %2 what clears ZF for a roll): SI the score, AL the game's
+; for it, ES:BX the creature + SI. A roll: after CHR the six's total is the die's. The scores kept: AL is raised to a
+; new class's least. What that adds is remembered (RL_EXTRA a score, RL_LENT the die's total) and taken back at the
+; next change of class, before its own leasts: the scores put back at the first score, and SI -1 has the game's loop
+; begin again. So a class clicked on and off gives no points.
+%macro SHARED_rl_roll 2
+        push cx
+        mov cl, al
+        sub cl, [es:bx + %1]            ; (CL what a class's least adds)
+        %2
+        jz .kept
+        xor cl, cl
+        jmp .put
+.kept:  or si, si
+        jnz .put
+        call rl_give_back
+        jc .out                         ; (the loop again: this score isn't set yet)
+.put:   mov [cs:rl_extra + si], cl
+        mov [es:bx + %1], al
+        cmp si, 5
+        jne .out
+        push dx
+        call rl_total
+        %2
+        jz .least
+        mov [cs:rl_pool], dx
+        xor dx, dx
+        jmp .lent
+.least: sub dx, [cs:rl_pool]            ; (kept: the die's total no less than the six's)
+        ja .more
+        xor dx, dx
+.more:  add [cs:rl_pool], dx
+.lent:  mov [cs:rl_lent], dl
+        pop dx
+.out:   pop cx
+        iret
+; RL_GIVE_BACK: what the last class's leasts added (RL_EXTRA, RL_LENT) off the scores ES:BX and the die's total:
+; CF set and SI -1 if there was any. SI 0; others kept.
+rl_give_back:
+        push ax
+        push bx
+        push di
+        xor di, di
+        xor ax, ax
+.each:  mov al, [cs:rl_extra + di]
+        or ah, al
+        sub [es:bx + %1], al
+        mov byte [cs:rl_extra + di], 0
+        inc bx
+        inc di
+        cmp di, 6
+        jb .each
+        movzx bx, byte [cs:rl_lent]
+        sub [cs:rl_pool], bx
+        mov byte [cs:rl_lent], 0
+        neg ah                          ; (CF: anything added)
+        sbb si, si                      ; (-1, or 0; CF kept)
+        pop di
+        pop bx
+        pop ax
+        ret
+%endmacro
+
+; For SHOW_WINDOW: the thing the game blinks under the pointer (the eye, the purse) drawn as itself again, by the game's
+; own routine (LIT_SEG:LIT_OFF, FFFFh nothing under the pointer): under a window the blink stands still, and it stayed
+; one flat color. On the map alone (SCREEN_IS 1): the routine draws the map. DS the game's; AX, BX, CX, DX lost.
+%macro SHARED_unlit 0
+        cmp word [SCREEN_IS], 1
+        jne .unlit
+        mov ax, ds
+        add ax, LIT_SEG
+        mov [cs:dlg + 2], ax
+        mov word [cs:dlg], LIT_OFF
+        push word 0xFFFF
+        call far [cs:dlg]
+        add sp, 2
+.unlit:
 %endmacro
 
 %macro SHARED_rs_bytes 0
@@ -2521,8 +2680,12 @@ fm_lx    dw 0
 fm_ly    dw 0
 fm_draw  dw 0
 fm_offs  times FR_MOST dw 0
-formation_pick:
-        cmp word [cs:fm_count], 0
+%endmacro
+; FORMATION_PICK's code as %1, in either helper's tail; %2 the segment register of the marks' FM_COUNT (DSCLOG's
+; marks are in its segment). SS:BP the game's frame; CF set when the member's goal is the one it has.
+%macro SHARED_formation_pick 2
+%1:
+        cmp word [%2:fm_count], 0
         je .no
         pushad
         push es
@@ -3958,4 +4121,22 @@ shape_fall:
         jae .ret
         shape_tail shape_undo_far
 .ret:   ret
+%endmacro
+
+; STAND_STILL: the map's main loop held while a page of the Loader's lies over the game (each helper's own comment says when)
+%macro SHARED_stand_still 0
+stand_still:
+        les bx, [CLOCK_AT]
+        push dword [es:bx]
+        xor ax, ax
+        mov es, ax
+.wait:  cmp word [gs:save_req], 0
+        jne .on
+        mov ax, [es:0x46C]              ; (the BIOS timer)
+        sub ax, [gs:loader_beat]
+        cmp ax, LOADER_FRESH
+        jb .wait
+.on:    les bx, [CLOCK_AT]              ; (the game's clock, which its timer moves, is put back)
+        pop dword [es:bx]
+        ret
 %endmacro

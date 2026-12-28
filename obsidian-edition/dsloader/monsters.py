@@ -26,7 +26,7 @@ wyvern's movement goes the same way, whatever that switch says.
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
-from . import acidbreath, game
+from . import acidbreath, game, ownsheet
 
 CREATURE_KIND = 0x16  # word: the monster's kind (0 for people)
 MOVE, BASE_MOVE = 0x1B, 0x28  # a creature record's movement, and its sheet's
@@ -289,6 +289,7 @@ def monster_lines(gd, tables: MonsterTables, creature: int, ac: Optional[int]) -
     d = tables.defences(kind, undead, _manual(gd))
     if ac is None:  # (no attack on it yet: counted as the game would, its armour and DEX)
         ac = gd.counted_ac(creature)
+    max_hp = max(max_hp, hp)  # (one the game made with more than its sheet's: "53/50" said nothing)
     ac_text = str(ac) if ac is not None else str(struct.unpack_from("b", sheet, 0x27)[0])
     alignment = ALIGNMENTS.get(sheet[SHEET_ALIGNMENT])
     # magic resistance beside the game's LEVEL; the alignment after THAC0 where it fits (the
@@ -324,13 +325,15 @@ class Manual(NamedTuple):
     objects: Tuple[int, ...]  # (its SEGOBJEX records)
     fields: Tuple[Tuple[str, int, int, int], ...]
     always: bool = False  # (whether the switch is on or off)
+    own: int = 0  # (a sheet word of its own, ownsheet.py, where others have its record's: the Tari's is also
+    # that of the Low Warrens' thugs, on the same map, and whichever was made first gave both its numbers)
 
 
 MANUAL_MONSTERS = (
     Manual(b"Styr", 12, (99,), (("c", CREATURE_KIND, 0, STYR_KIND), ("c", 0x1F, 11, 7), ("s", 0x24, 10, 14))),
     Manual(b"Djinn", 14, (122,), (("c", CREATURE_KIND, 0, DJINN_KIND),)),
     Manual(b"Tari", 1, (60, 65, 243), (("c", CREATURE_KIND, 0, TARI_KIND), ("c", 0x1F, 18, 17), ("s", 0x24, 2, 3),
-                                         ("s", 0x27, 10, 6), ("s", 0x31, 2, 3))),
+                                         ("s", 0x27, 10, 6), ("s", 0x31, 2, 3)), own=-1060),
     # The wyvern moves as it flies, 24 (Monstrous Manual, PDF p. 369), up from its 6 on the ground (Daaki's, 2026-12-26):
     # the one of the map and the one the scripts bring in, 160 and 260, and the Curse Ruins' copies of the first.
     Manual(b"Wyvern", 13, (160, 260), (("c", MOVE, 6, 24), ("s", BASE_MOVE, 6, 24)), always=True),
@@ -373,6 +376,8 @@ def object_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
             new = bytearray(rec)
             for part, at, _, value in m.fields:
                 _set(new, base[part] + at, value, _size(at))
+            if m.own:
+                struct.pack_into("<h", new, RDFF_SHEET + ownsheet.OWN_WORD, m.own)
             out[("RDFF", number)] = bytes(new)
     return out
 
@@ -392,6 +397,26 @@ def _order(have: List[int], want: List[int], other: List[int]) -> Optional[List[
         if have == other[:k] + want[k:]:
             return [i for i in reversed(range(k)) if have[i] != want[i]]
     return None
+
+
+def _shared(gd, m: Manual, number: int, sheet: bytes) -> bool:
+    """Whether M's creature on sheet NUMBER has it with creatures of other names, whose numbers M's must not be."""
+    return bool(m.own) and ownsheet.word(sheet) != m.own and any(
+        gd.creature(i)[game.CREATURE_NAME:game.CREATURE_NAME + 16].split(b"\0", 1)[0] != m.name
+        for i in ownsheet.users(gd, number))
+
+
+def _part(gd, m: Manual, index: int, at: int, sheet: bytes) -> Optional[int]:
+    """M's creature INDEX, whose sheet (SHEET, at AT) others have too, on one of M's own; theirs as the game has it
+    first, so that a refused write is tried again while the creature is still on it. Its new number, or None, with nothing changed, when no sheet is free."""
+    if not ownsheet.room(gd, m.own):
+        return None
+    fields = [f[1:] for f in m.fields if f[0] == "s"]
+    if all(_get(sheet, where, _size(where)) in (old, new) for where, old, new in fields):
+        for where, old, _ in fields:
+            if _get(sheet, where, _size(where)) != old:
+                gd.guest.write(at + where, struct.pack("<H", old) if _size(where) == 2 else bytes((old,)))
+    return ownsheet.give(gd, index, m.own)
 
 
 def mend(gd, manual: bool) -> List[str]:
@@ -417,6 +442,11 @@ def mend(gd, manual: bool) -> List[str]:
         sheet = gd.guest.read(sheets + sheet_index * game.SHEET_SIZE, game.SHEET_SIZE)
         if len(sheet) < game.SHEET_SIZE or sheet[game.SHEET_RACE] != m.race:
             continue
+        if (manual or m.always) and _shared(gd, m, sheet_index, sheet):
+            own = _part(gd, m, index, sheets + sheet_index * game.SHEET_SIZE, sheet)
+            if own is None:
+                continue
+            sheet_index, sheet = own, gd.guest.read(sheets + own * game.SHEET_SIZE, game.SHEET_SIZE)
         parts = {"c": (rec, creatures + index * game.CREATURE_SIZE), "s": (sheet, sheets + sheet_index * game.SHEET_SIZE)}
         have = [_get(parts[part][0], at, _size(at)) for part, at, _, _ in m.fields]
         old, new = [f[2] for f in m.fields], [f[3] for f in m.fields]

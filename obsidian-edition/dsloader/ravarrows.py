@@ -39,7 +39,7 @@ ARROWS = (SequelArrow(1, 3), SequelArrow(2, 10), SequelArrow(3, 38))  # Chill To
 BY_ROW = {a.row: a for a in ARROWS}
 KNOWN_SEG, KNOWN_OFF, KNOWN_SIZE = 0x3D62, 0x39C, 15  # (selector 320h: the load + 3D62h, a bitset a member)
 DGROUP = 0x47E0  # (the game's DS less its load segment: ravager.DGROUP)
-PLAIN_ARROWS = bytes.fromhex("43fd18000f2714000f27060000000000000004ff1e0000")  # (the sequel's Arrows, object 701)
+PLAIN_ARROWS = bytes.fromhex("43fd18000f2701000f27060000000000000004ff1e0000")  # (the sequel's Arrows, object 701)
 ITEM_POWER = 0x10  # (the sequel's: a word, the spell + 1)
 ICON_FIRST = 3049  # (PP_ICON - 1 + PP_ARROWS + the row: 3050-3052; DSCLOG2's PP_PUT)
 SEQUEL_SPELL_ICON = 21000  # (the sequel's spell icons: ICON 21000 + its spell)
@@ -127,7 +127,7 @@ def make(gd: GameData, member: int, row: int) -> pickpocket.Attempt:
     at = gd.ds * 16 + game.SLOTS_LEFT["Wizard"] + member * game.SLOTS_STRIDE + sl.level
     gd.guest.write(at, bytes((spellarrows.slots_left(gd, member, sl.level) - 1,)))
     total = had + spellarrows.ARROWS_A_SLOT
-    log = f"{who} makes one of the {name}{where} ({total} of {most} now): a {spellarrows._nth(sl.level)}-level " \
+    log = f"{who} makes one of the {name}{where} ({total} of {most} now): {game.an_ordinal(sl.level)}-level " \
           f"slot used; it casts {sl.spell_name} on what it hits, at {who}'s preserver level, and lasts until shot"
     return pickpocket.Attempt("", [log])
 

@@ -6822,6 +6822,6 @@
       "charges": 3,
       "value": 15000
     },
-    "ular-sword": {"base": 1012, "name": "Short Sword", "type": "obsidian short sword", "value": 20}
+    "ular-sword": {"base": 1012, "name": "Short Sword", "type": "obsidian short sword", "value": 50}
   }
 }

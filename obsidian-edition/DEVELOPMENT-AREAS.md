@@ -387,7 +387,7 @@ part has its own number in `sl-numbers.json` ("scenery chief-hut from 98 90": th
   everything, the area's arrival too, while 19h goes back to the script that called it (14h) and 15h to a call within the script (13h) (`areahooks.ending`).
   A part called from another script that ends with 15h leaves its caller unfinished, silently. When the stock
   script has no room for such a scene (11,376 bytes is the engine's limit, and the Loader's own patches fill the arena's
-  GPL 2 to 11,302), it goes in a script of its own.
+  GPL 2 to 11,349), it goes in a script of its own.
   Two hooks before the same command run newest map first, and an `instead` in that one shuts the other out: put both in one hook.
 * `{"spawn":{"group":"War band","at":[[87,20],[88,21]],"side":"ally"}}` creates
   a group's custom figures on the map the party is on, with 25h, one square
@@ -487,11 +487,11 @@ word 1000 (passes to wait after a failed chance), then rows of 6 bytes:
 | +0 | the area, or 255 for any. Areas 56 to 58 look for 56 |
 | +1 | the chance: 10 always, 9 always too, and N below that N + 1 in 10. Unused for kind 1 |
 | +2 | how hurt the party is, for kind 3 alone: 1, 2 or 3 |
-| +3 (a word) | the kind: 1 as the party arrives, 3 in a fight. 2 is what the game asks for after a fight, and it then plays nothing, so those rows are never used |
+| +3 (a word) | the kind: 1 as the party arrives, 3 in a fight, 2 for walking once the area's own is over. The game's first test sent kind 2 away, so its 18 rows never played; the Loader's `quiet_tunes` (1D583h) lets them |
 | +5 | the track. The CD's own number is one more: track 1 is `Track02.ogg` |
 
 - The party's state is 10, less nine times its hit points over their full number (21784h): 1 to 3 reads the rows with
-  1, 4 to 7 those with 2, 9 and 10 those with 3. At 8 the game takes the first row with 1, whatever the area.
+  1, 4 to 7 those with 2, 8 to 10 those with 3. (At 8 the game took the first row with 1, whatever the area: the Loader's `fight_track_step`, 1D7D7h.)
 - An area's own row wins. With none, the game draws one of the others, but never the last (`dec ax` at 1D6BEh and
   1D7E0h, then a remainder by it). So it never draws tracks 5, 9, 10 and 20.
 - For kind 3 that draw takes other areas' rows too. `areamusic.fights` puts a map's rows in the last place, where
@@ -965,7 +965,11 @@ full pack refuses it. For a trade use an `offer`, which gives everything or
 nothing. For a gift, put the flag and the XP for a reward inside
 `{"when": {"if": {"has": {"item": "relic"}}, ...}}`, so the line is offered again.
 Two reveal actions in one script leave the first only half changed, as the game
-keeps one arrival routine. An actor's `"unmasked"` gives its true form's stats,
+keeps one arrival routine. A layout `sheet` whose `hp` is below its `max hp` puts somebody down
+hurt (Draj's drained templar, 24 of 100). Both games fill everyone they put
+down to the most (SL 6836Ch, Wake 22996h), so the map's script writes the
+fewer points afterwards (command 40h, `areastory.HIT_POINTS`; Wake's field is
+worked out from its tables and no map uses it yet). An actor's `"unmasked"` gives its true form's stats,
 for example `{"level":9,"hp":65,"ac":0,"thac0":11,"xp":3000}` for the greater
 doppelgangers behind the patriarch and Dirssa. The `loot` of an actor with
 `unmasked` belongs to the true form: the disguise carries nothing, so nobody can
@@ -1512,8 +1516,10 @@ numbers move when the other grows. The book also keeps each map's `file`: when t
 stays in the game (`settle`), and a map saved under a new name or number takes its items' slots along (`inherit`). A friend's map
 can say that it had the same area, so the maps whose numbers are known are built first (`Book.turn`), and others get only what
 those leave. A map that says nothing of the kind gets no slot of an area that another says it had (`Book.was`): one made after an
-update, before the first start, would take an older map's items. For two maps from 2.21.7 that both say so at the first start,
-nothing tells whose the numbers are. A copy for
+update, before the first start, would take an older map's items. A file's name can be another map's by now, a friend's under
+the old name of the player's renamed one, and 2.21.7's list names no files. So where several maps are or were on one area, the items'
+names as last built (`names` in `dos/sl-area-items.json`) tell whose the numbers are (`Book.recognise`): the one map that has
+such an item, unless a trigger or person of it is in another of them too, as in a copy put aside. A copy for
 2.21.7 beside it (`reserved`) lists the slots that ship as taken, without gaps, for a player who goes back. Each start copies that file beside the game's
 saves (`areanumbers.leave`) and first takes in the copy it finds there (`fetch`), so a new version
 in a new folder gives the maps the numbers the saves know. Where the two differ, the copy beside the saves wins.
@@ -1886,7 +1892,7 @@ or relative to the load segment.
 | Draw list including four party members | 1,250 rows, far DS:6690, count DS:1F72 | 1,500 rows, far DS:67B7, count DS:264E |
 | Ordinary live records | 48–319 at DS:6694, stride 32 | 48–318 at DS:67BB, stride 37 |
 | Picture directory | 300 × 16 at load+3E60:0000, count DS:1F84 | 300 × 16 at load+42A2:0CA8, count DS:265D |
-| Picture store | 741,376 bytes, handle DS:4C33 | 1,192,800 bytes, handle DS:45A2 |
+| Picture store (the game's own; the mod gives Shattered Lands' 1 MB more) | 741,376 bytes, handle DS:4C33 | 1,192,800 bytes, handle DS:45A2 |
 | Trigger pool | 200 × 13, far DS:42CC | 200 × 13, far DS:40C0 |
 
 **ETAB and map things.** Every eight-byte placement takes a draw row.

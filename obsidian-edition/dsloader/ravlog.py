@@ -28,7 +28,7 @@ from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import aging, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
-    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
+    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ravview, ring, rings, \
     gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, wallshade, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
@@ -83,7 +83,9 @@ EFFECTS: Dict[str, object] = {
                       35: tuple(range(8)), 69: tuple(range(8)), 52: (0,), 91: (0,), 38: (0, 4), 46: (4,),
                       106: (0, 1, 6), 37: (7,)},
     "THIEF_CERTAIN": {26: (2,), 53: (4,)},
-    "POWER_EFFECT_NAMES": {69: "Paralysing attack", 27: "Disease attack", 71: "Poison attack"},
+    "POWER_EFFECT_NAMES": {69: "Paralyzing attack", 27: "Disease attack", 66: "Entangling attack", 71: "Poison attack",
+                           35: "Fear attack", 10: "Blinding attack", 30: "Engulfing attack", 100: "Suffocating attack",
+                           19: "Burning attack", 70: "Petrifying attack"},
 }
 # Its effects' names: 31-byte records in the program's data at load + 3C870h (its file's 41A70h), the
 # name in the first 29 bytes, OWN_EFFECTS of them the game's (some numbers unused: an empty name)
@@ -170,6 +172,7 @@ ADDRESSES: Dict[str, object] = {
     # (5502h); the thing a script was started on (who is talked to), the load + 3C13h at 365h (SL's 3781h,
     # the same offset: "mov ax,3C13h / mov es,ax / mov es:[365h],di" at BEA4h)
     "REPLY_CHOSEN": 0x25BA, "REPLY_SCROLL": 0x6321, "REPLY_TEXTS": 0x6356, "TALK_SEG": 0x3C13,
+    "REPLY_SUM": 0x6553,  # (what stays of an answer: ravager's reply_kept; SL's 5734h)
     # the event queues (far pointers, then their counts: SL's 2FBEh and 2FC6h; ravds), 11h bytes an event,
     # an effect's end kind 7 there with its owner and handle (the queue routines at 2C4FCh on: "imul eax,11h")
     "EVENT_QUEUE": 0x2A63, "EVENT_COUNT": 0x2A6B,
@@ -373,6 +376,7 @@ RED_FIRST, RED_LAST = 32, 255
 # (the allocation of 23F0h bytes, 72FF7h); its things 0-519, the backpack's cells 14-25 (DSCLOG2's
 # THING_COUNT, PACK_FIRST). No icons of the Loader's own (icons.fit: Shattered Lands' pictures).
 RAV_FREE_THINGS, RAV_THINGS_USED, RAV_FREE_ITEMS, RAV_LOOT_OPEN = 0x56EF, 0x55C6, 0x5AF3, 0x05D6
+RAV_COINS = range(0x384, 0x38F)  # (the objects its click counts as money, 76F31h and 76F97h: SL's 56Dh-577h)
 RAV_THING_OBJECT = 0x67D6  # (each map thing's object number: the 25h-byte records' +1Bh, SL's +1Ah)
 # A lock failed (locks.py; DSCLOG2's LOCK_SITE, site 241): LOCK_BARRED's offset in the tail, the header's +2114,
 # and the checks it put out of reach, +2116
@@ -399,7 +403,7 @@ def ef_stats(g) -> bytes:
                                     for e in (game.EFFECT_BARKSKIN, game.EFFECT_FLESH_ARMOR, game.EFFECT_VESTMENTS)))
     return out
 # The transferred party's ceramic pieces (_ceramics_pass): the roster places whose share was paid, a bit each
-# (place 32 bit 0), in the game's number 164 (the scripts use 0-150; the Loader 160-163, 198, 199), paid only in
+# (ravtransfer.place_bit: place 32 bit 0), in the game's number 164 (the scripts use 0-150; the Loader 160-163, 198, 199), paid only in
 # a game's first CERAMICS_DAYS days (the game's clock, from 0 at a new game's start)
 CERAMICS_PAID = 164
 CERAMICS_DAYS = 1
@@ -429,12 +433,12 @@ RAV_PLAIN: Dict[int, Tuple[Tuple[int, bytes], ...]] = {
     12: ((25, _rav_item("40fd00000f2701000f27190000000000000004ff170000")),),  # chatkcha (704)
     14: ((93, _rav_item("3ffd00000f2701000f275d0000000000000004ff350000")),),  # sling (705)
     0: ((73, _rav_item("9afd00000f274b000f27490000000000000004ff1a0000")),),   # long sword (614)
-    5: ((48, _rav_item("8bfd00000f270f000f27300000000000000005ff1f0000")),),   # axe (629)
-    6: ((51, _rav_item("a0fd00000f27f4010f27330000000000000005ff200000")),),   # great axe (608)
+    5: ((48, _rav_item("8bfd00000f2719000f27300000000000000005ff1f0000")),),   # axe (629)
+    6: ((51, _rav_item("a0fd00000f2732000f27330000000000000005ff200000")),),   # great axe (608)
     7: ((79, _rav_item("8cfd00000f2732000f274f0000000000000006ff220000")),),   # pick (628)
-    9: ((80, _rav_item("a2fd00000f2707000f27500000000000000004ff190000")),),   # polearm (606)
+    9: ((80, _rav_item("a2fd00000f271e000f27500000000000000004ff190000")),),   # polearm (606)
     10: ((52, _rav_item("99fd00000f2706000f27340000000000000004ff160000")),),  # gythka (615)
-    11: ((24, _rav_item("9dfd00000f2701000f27180000000000000004ff310000")),),  # cahulaks (611)
+    11: ((24, _rav_item("9dfd00000f270c000f27180000000000000004ff310000")),),  # cahulaks (611)
     13: ((18, _rav_item("44fd00000f271e000f27120000000000000004ff340000")),),  # bow (700): a Battle Dancer's
 }
 
@@ -455,7 +459,7 @@ RAV_CLOAK = _rav_item("b1f900000f2701000f271c0000000000000004ff260000")
 # and with the mod's new items (ravgear's, made with its picture: GD.new_items, the "new_items" setting), its
 # obsidian mace (the sequel's type 74, ravgear.PLAIN's): a fire cleric's, as in Shattered Lands
 RAV_PLAIN_NEW: Dict[int, Tuple[Tuple[int, bytes], ...]] = {
-    4: ((74, _rav_item("2aa800000f270f000f274a0000000000000004ff1c0000")),),  # obsidian mace (ravgear's)
+    4: ((74, _rav_item("2aa800000f2728000f274a0000000000000004ff1c0000")),),  # obsidian mace (ravgear's)
 }
 
 
@@ -548,12 +552,13 @@ def rav_items() -> Dict[object, Dict[str, object]]:
             # sequel's others)
             pickpocket: {"LIFTABLE_TYPES": (), "LIFTABLE_NAMES": {}, "OWN_POCKETS": (),
                          "pocket_sized": rav_pocket_sized},
-            loot: {"OPEN": RAV_LOOT_OPEN, "STATUS_GONE": RAV_DEAD_STATUS},
+            sell: {"SHOP_FLAG": 0x143D, "FLAG_SIZE": 1, "WINDOWS": 0xA105, "MERCHANT": 0x1A30},
+            loot: {"OPEN": RAV_LOOT_OPEN, "STATUS_GONE": RAV_DEAD_STATUS, "COINS": RAV_COINS},
             icons: {"fit": lambda gd, item: None},
             startgear: {"LEATHER": RAV_LEATHER, "CLOAK": RAV_CLOAK, "_weapon": rav_weapon,
                         "HANDS": game.WEAPON_HANDS},
             weaponchoice: {"arrows": rav_arrows},
-            itemwatch: {"USED_UP": RAV_USED_UP, "SPELL_MADE": RAV_SPELL_MADE, "BROKEN": RAV_BROKEN},
+            itemwatch: {"USED_UP": RAV_USED_UP, "SPELL_MADE": RAV_SPELL_MADE, "BROKEN": RAV_BROKEN, "HAY_GEM": None},
             defilerscrolls: {"DEFILER_OBJECTS": RAV_DEFILER_OBJECTS, "SCROLL_OBJECT": RAV_BOOK_OBJECT,
                              "WIZARD_SPELLS": range(0, ravager.RAV_WIZARD_LAST + 1), "MOST_LEVEL": 9,
                              "NEW": tuple(ravspells.SPELLS), "MAKE": rav_book, "DEAD_STATUS": RAV_DEAD_STATUS}}
@@ -664,7 +669,9 @@ def apply_layout() -> int:
     from . import tracker  # (the XP cap the party's XP is held at: the sequel's, DSCLOG2's LEVEL_ROOM)
     _SAVED.append((tracker, "CAP", tracker.CAP))
     _SAVED.append((tracker, "SHARE", tracker.SHARE))
+    _SAVED.append((tracker, "FALLEN", tracker.FALLEN))
     tracker.CAP, tracker.SHARE = ravager.RAV_XP_CAP, rav_xp_share
+    tracker.FALLEN = {RAV_DEAD_STATUS[0]: "is dying", RAV_DEAD_STATUS[1]: "has died"}
     from . import kalzith  # (dying and dead: the sequel's 4 and 7, SL's 4 and 5; aging.kill's dead)
     _SAVED.append((kalzith, "DEAD_STATUS", kalzith.DEAD_STATUS))
     kalzith.DEAD_STATUS = RAV_DEAD_STATUS
@@ -741,16 +748,16 @@ RW_BITS, RW_TO_HIT = 512 // 8, 5  # (Reverse Winds' marks, a bit a combatant; DS
 # (region 1) holds the forest and, in its west corner (x 0-23, y 0-56), Ptar's cave, whose floors (tiles 132-177)
 # are the cave's alone (RGN001's MAP, 2026-12-01; Codex's review of #497). Tyr's shops' floors are its yards' dirt
 # tiles, so their bounds determine whether the party is under a roof.
-# Inclusive tile rectangles traced from RGN032's town plan. Split the stepped
-# outlines at their changes of width so alleys and the open market keep the sky.
+# Inclusive tile rectangles, each building's walls from its back wall's top to its front wall's foot, traced from
+# RGN032's map drawn with its blocked squares (GMAP's 80h) on 2026-12-27: every room is in one, the alleys, the
+# yard at 89-97 x 80-83 and the market's stalls and tent are not.
 TYR_BUILDINGS = {0x32: (
-    (1, 0, 21, 23), (23, 0, 44, 25), (24, 26, 43, 29),
-    (46, 0, 55, 19), (57, 0, 78, 18),
-    (83, 0, 91, 26), (92, 0, 107, 17), (108, 0, 117, 15), (118, 0, 125, 10),
-    (1, 31, 12, 44), (51, 27, 62, 73), (63, 27, 71, 36),
-    (63, 38, 68, 73), (70, 24, 78, 31),
-    (86, 46, 95, 74), (96, 38, 107, 75), (108, 43, 116, 73), (117, 51, 121, 69),
-    (61, 81, 69, 95), (81, 81, 126, 95),
+    (1, 0, 21, 23), (23, 0, 45, 29), (46, 0, 55, 19), (56, 0, 78, 19),
+    (82, 0, 97, 32), (98, 0, 107, 24), (108, 0, 117, 19), (118, 0, 125, 11),  # (the templars' offices)
+    (1, 31, 13, 45), (50, 27, 70, 74), (62, 24, 78, 36),
+    (85, 37, 96, 45), (96, 40, 107, 45), (80, 46, 116, 76), (117, 55, 120, 72),
+    (60, 80, 69, 96), (81, 80, 88, 96), (89, 84, 97, 96), (98, 80, 126, 96),
+    (1, 70, 14, 96), (15, 75, 21, 92),  # (the bath house)
 )}
 RAV_NIGHT_OUTDOORS = RAV_OUTDOORS - {0x01}
 RAV_NIGHT_INDOOR = {0x01: frozenset(range(132, 178))}
@@ -798,7 +805,7 @@ RAV_FIGHT_KEYS = {
     shadows: {"TSR_VIEW_REDRAW": FK_VIEW_REDRAW},
     usable: {"DRAW_LIST": 0x67B7, "DRAW_COUNT": 0x264E, "DRAW_MOST": 2000, "MAP_OBJECT": 0x1B,
              "TRIGGERS_PTR": 0x40C0, "HEADS_SEG": 0x3C10, "STATUS_DEAD": 7, "HOSTILE_SIDES": 0xF80,
-             "DOOR_TYPES": (41,), "BODIES": (2200,)},
+             "DOOR_TYPES": (41,), "BODIES": (2200,), "NAMELESS": {}},
 }
 TYPE_FIELDS = {0: 0, 2: 1, 4: 2, 6: 3, **{sl: sl - 4 for sl in range(8, 19)}}  # SL's offset -> the sequel's
 TYPES_SHOWN = 256  # (the types a read of the table may name: SL's layout served for this many)
@@ -1018,6 +1025,7 @@ def monster_lines(gd, creature: int, ac: Optional[int]) -> Tuple[List[str], List
     d = monsters.defences([], 0, False, percent=lambda kinds: resist_percent(immune, half, kinds))
     if ac is None:
         ac = gd.counted_ac(creature)
+    max_hp = max(max_hp, hp)
     ac_text = str(ac) if ac is not None else str(struct.unpack_from("b", sheet, ravager.sheet_field(0x27))[0])
     alignment = monsters.ALIGNMENTS.get(sheet[ravager.sheet_field(monsters.SHEET_ALIGNMENT)])
     second = f"THAC0 {thac0}"
@@ -1547,6 +1555,8 @@ class RavGameData(game.GameData):
     def spell_name(self, spell: int) -> str:
         if spell in game.POISON_POWERS:  # (the monsters' poison, a Poisoner's: the records' "Mons273" and on)
             return game.POISON_POWERS[spell]
+        if spell in game.ITEM_ATTACKS and spell >= game.PSIONIC_FIRST:  # (the acid and the corroding touches)
+            return game.ITEM_ATTACKS[spell].capitalize()
         if spell == game.TURN_UNDEAD:  # (the table's "Mons306")
             return "Turn Undead"
         if 0 <= spell < len(self.spell_names) and self.spell_names[spell]:
@@ -1555,13 +1565,6 @@ class RavGameData(game.GameData):
                 return self._power_name(spell)    #  paralysing bite, named as SL's are, by what its record does)
             return name
         return super().spell_name(spell)
-
-    def sl_power_effect(self, spell: int) -> Optional[int]:
-        """The effect a power puts on, as Shattered Lands numbers it (the one of the same name: the sequel's
-        Paralyzed is 69, SL's 34; EFFECT_NAMES is the sequel's after attach), so game.GameData._power_name names
-        it as SL's; None for one SL hasn't."""
-        effect = game.EFFECT_NAMES.get(self.power_effect(spell), "").lower()
-        return next((n for n, name in SL_EFFECT_NAMES.items() if name.lower() == effect), None) if effect else None
 
     def items_readable(self, creature: int) -> bool:
         """Whether a creature's items read as items: each name in the sequel's list, its type in range."""
@@ -1632,7 +1635,7 @@ RAV_NAME_MOST = 28
 QUICK_LAYOUT = quicksave.Layout(keys=1904, seq=1908, req=1912, save_off=1914, tail_seg=1834, main_ticks=260,
                                 greq=1916, greq_saves=1918, limits=0x14D7, screen_is=0x0DAB,
                                 save_path=0x44F2, camp=None, region_name=region_short, name_most=RAV_NAME_MOST,
-                                name_join=" ", after_fight="fight", hide_log=False)
+                                name_dots=0, hide_log=False)
 QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = QUICK_LAYOUT.greq_saves, 1920  # (DSCLOG2's counts of the GREQ chunks written and read)
 
 
@@ -1737,6 +1740,19 @@ class RavDiceLog(dicelog.DiceLog):
         mine, theirs = (0 if s == MC_SUMMONS else s for s in sides)
         return mine == theirs
 
+    def _take_text(self, now: float) -> List[str]:
+        # GPL 87 names the acting character and always fails both attempts, without
+        # rolling. Keep the full narration in the dialogue tab, including the name.
+        start = len(self._dialogue)
+        out = super()._take_text(now)
+        for entry in self._dialogue[start:]:
+            for ending, verb in (
+                    (" strains against the safe, pulling and yanking, but is unable to open it.", "pulls"),
+                    (" hacks on the safe, but does not even chip the stone.", "hacks")):
+                if entry.text.endswith(ending):
+                    out.append(f"{entry.text[:-len(ending)]} {verb} at the safe, but it holds")
+        return out
+
     def __init__(self, guest, *args, **kwargs):
         apply_layout()
         super().__init__(ReadOnlyGuest(guest), *args, **kwargs)
@@ -1755,6 +1771,7 @@ class RavDiceLog(dicelog.DiceLog):
         keys, auto = self.quicksave.keys, self.quicksave.auto
         self.quicksave = quicksave.QuickSave(QUICK_LAYOUT, wotr=True)  # (the sequel's: DSCLOG2's QUICK SAVES)
         self.quicksave.keys, self.quicksave.auto = keys, auto
+        self._view = ravview.View()  # (the view back on the party after a load: _view_pass)
 
     def attach(self) -> str:
         found = game.find_data_segment(self.guest.guest)
@@ -1872,7 +1889,7 @@ class RavDiceLog(dicelog.DiceLog):
         self.guest.allow([(at, 2)])
         return at
 
-    def _set_stealth(self, hidden: bool, member: int = 0) -> None:
+    def _set_stealth(self, hidden: bool, member: int = 0, keep: int = 0) -> None:
         """SL's: DSCLOG2's STEALTH (its header's +204) made writable and set, this party member's next
         attack one from behind (MISSILE_REAR), the member drawn see-through while it is set (DSCLOG2's
         GHOST_WANTED); hidden, with the hiding's sound (SOUND_REQ, +1822: DSCLOG2's SOUND_TICK plays it from
@@ -1884,7 +1901,7 @@ class RavDiceLog(dicelog.DiceLog):
         redraw = (self.tsr_hdr + FK_VIEW_REDRAW, 2)
         self.guest.allow([word, sound, redraw])
         was = self.guest.read(word[0], 2)
-        now = struct.pack("<H", 1 << member if hidden else 0)
+        now = struct.pack("<H", struct.unpack("<H", was)[0] & keep | (1 << member if hidden else 0))
         self.guest.write(word[0], now)
         if hidden:
             self.guest.write(sound[0], struct.pack("<H", sounds.HIDE_SOUND))
@@ -1909,7 +1926,7 @@ class RavDiceLog(dicelog.DiceLog):
         seg, _, off = struct.unpack("<HHH", self.guest.read(self.tsr_hdr + labels.TSR_TAIL_SEG, 6))
         if not seg or not off:
             return None
-        slots = (seg * 16 + off, labels.SLOTS * labels.SIZE)
+        slots = (seg * 16 + off, labels.CLICK + 1)
         self.guest.allow([slots])
         return slots[0]
 
@@ -2344,6 +2361,14 @@ class RavDiceLog(dicelog.DiceLog):
         self.guest.allow(self.quicksave.ranges(self.game, self.tsr_hdr))
         return True
 
+    def _view_pass(self, loading: bool) -> None:
+        """The view back on the party after a load that left it elsewhere (ravview.py)."""
+        if self.tsr_hdr is None or self.game is None or self._target_ranges() is None \
+                or self.game._word(QUICK_LAYOUT.screen_is) != quicksave.ON_MAP:
+            return
+        with self._writable([(self.game.ds * 16 + ravview.LIMITS, 8)]):
+            self._view.update(self.game, self.tsr_hdr, loading)
+
     def _quick_pass(self, loading: bool, now: float) -> List[str]:
         """Shattered Lands' (quicksave.py: F5, F9, the autosaves; "Quick save" over the leader), on DSCLOG2's
         QUICK SAVES."""
@@ -2558,6 +2583,7 @@ class RavDiceLog(dicelog.DiceLog):
                         out += weaponchoice.class_gear(self.game)
                     if self.starting_gear:
                         out += startgear.fill(self.game)
+                    out += pickpocket.mend_lists(self.game)  # (the game had a thief's spare dagger in the list of held things)
                     if self.first_pick_weapon or self.kit_start_gear:  # (the weapon in hand first in its list: the weapon lines)
                         ravfirstweapon.weapon_first(self.game)
             finally:
@@ -2787,16 +2813,29 @@ class RavDiceLog(dicelog.DiceLog):
             return []
         return self._shape.update(self.game, self.tsr_hdr)
 
+    def _dead_again_pass(self) -> List[str]:
+        """A member who crossed from Shattered Lands Animated made Dead (ravtransfer.dead_again), out of a fight."""
+        if self.game is None or self.game.in_combat():
+            return []
+        from . import ravtransfer
+        return ravtransfer.dead_again(self.game)
+
     def _strays_pass(self) -> List[str]:
         """Spell arrows another party member carries given back to the Spellarcher, or taken out of its quiver
         (ravarrows.return_strays: Shattered Lands' return_strays, with the kits; out of a fight, the map up), the
-        item moves writable while it runs; the game's item lists moving: a later pass."""
-        if self.tsr_hdr is None or self.game is None or not self.game.rules & game.RULE_KITS:
+        item moves writable while it runs, a bow put ahead of its arrows (weaponchoice.bows_ahead) and what is in the
+        wrong list or lies over the armour put right (pickpocket.mend_lists: a new thief's spare dagger struck from
+        the backpack, 2026-12-27); the game's item lists moving: a later pass."""
+        if self.tsr_hdr is None or self.game is None:
             return []
-        from . import ravarrows
+        from . import pickpocket, ravarrows, weaponchoice
         try:
             with self._items_writable():
-                return ravarrows.return_strays(self.game)
+                weaponchoice.bows_ahead(self.game, ravarrows.map_screen_off)
+                out = [] if self.game.in_combat() or ravarrows.map_screen_off(self.game) else pickpocket.mend_lists(self.game)
+                if not self.game.rules & game.RULE_KITS:
+                    return out
+                return out + ravarrows.return_strays(self.game)
         except itemgate.ItemsBusy:
             return []
         finally:
@@ -2947,22 +2986,14 @@ class RavDiceLog(dicelog.DiceLog):
         money, = struct.unpack("<I", self.guest.read(money_at, 4))
         out: List[str] = []
         was = paid, money
-        if not paid and money == RAV_START_MONEY and any(n in shares for n in self._party_names(gd)):
+        joining = ravtransfer.shares_joining(shares, self._party_known(gd))
+        if joining and not paid and money == RAV_START_MONEY:
             # (a transferred party brings its own money in place of the new game's 5,000: Daaki, 2026-12-12)
             money = 0
             out.append(f"The new game's {RAV_START_MONEY:,} ceramic pieces left out: the party brings its own")
-        met: Dict[bytes, int] = {}
         joined: List[Tuple[bytes, int]] = []  # (the members paid now, and their roster places)
-        for name in self._party_names(gd):
-            # (the name's Nth member in the party is its Nth place in the roster, paid or not: two members of
-            # one name each bring their own share, and one of them alone after a load is not paid the other's,
-            # Codex's #882; which of two same-named characters is which the name alone can't tell)
-            nth = met[name] = met.get(name, 0) + 1
-            places = shares.get(name, ())
-            if nth > len(places):
-                continue
-            place, share = places[nth - 1]
-            bit = 1 << (place - ravtransfer.ROSTER_PLACES[0])
+        for name, (place, _, _, share) in joining:
+            bit = ravtransfer.place_bit(place)
             if paid & bit:
                 continue
             paid |= bit
@@ -2993,15 +3024,17 @@ class RavDiceLog(dicelog.DiceLog):
         return []
 
     @staticmethod
-    def _party_names(gd) -> List[bytes]:
-        """The party's names as the sequel's creatures hold them (+21h, as the roster's)."""
-        names = []
+    def _party_known(gd) -> List[Tuple[bytes, int]]:
+        """The party's names and numbers as the sequel's creatures hold them (+21h and +6, as the roster's)."""
+        known = []
         for member in range(game.PARTY_SIZE):
             rec = gd.creature(member)
-            names.append(rec[ravtransfer.CREATURE_NAME:ravtransfer.CREATURE_NAME + ravtransfer.NAME_LENGTH].split(b"\0", 1)[0])
-        return names
+            name = rec[ravtransfer.CREATURE_NAME:ravtransfer.CREATURE_NAME + ravtransfer.NAME_LENGTH].split(b"\0", 1)[0]
+            if name:
+                known.append((name, int.from_bytes(rec[ravtransfer.CREATURE_NUMBER:ravtransfer.CREATURE_NUMBER + 2], "little")))
+        return known
 
-    def _loot_pass(self) -> List[str]:
+    def _loot_pass(self, now: float) -> List[str]:
         """Shattered Lands' (T or Shift+T with a container's window open: what is in it into the party's
         backpacks once the window is shut, loot.py), on DSCLOG2's LOOT_KEY (its header's +1846 to +1851,
         DSCLOG's), the item moves writable while it runs (_items_writable), and SOUND_REQ (+1822) for the
@@ -3009,7 +3042,7 @@ class RavDiceLog(dicelog.DiceLog):
         if self.tsr_hdr is None or self.game is None:
             return []
         with self._items_writable((loot.TSR_LOOT_THING, dicelog.TSR_SOUND_REQ)):
-            return super()._loot_pass()
+            return super()._loot_pass(now)
 
     def _sell_box(self) -> int:
         """SELL_BOX in DSCLOG2's tail, right after SAVE_TEXT (its offset at the header's +1914, DSCLOG's +1888)."""
@@ -3104,9 +3137,11 @@ class RavDiceLog(dicelog.DiceLog):
         if not gd.rules & (game.RULE_SPECIALIZE | game.RULE_KITS):
             return out
         before = self.guest.writable
-        self.guest.writable = before + defaultparty.rav_ranges(gd)
+        # (and a Spellarcher made with another weapon spec than the bow)
+        archers = [(at + game.SPEC_SLOTS, 6) for _, at, _ in weaponchoice.archers_due(gd)]
+        self.guest.writable = before + defaultparty.rav_ranges(gd) + archers
         try:
-            return out + defaultparty.rav_ready(gd, gd.rules)
+            return out + defaultparty.rav_ready(gd, gd.rules) + weaponchoice.archers_bow(gd)
         finally:
             self.guest.writable = before
 
@@ -3249,14 +3284,23 @@ class RavDiceLog(dicelog.DiceLog):
             return []
         base = (gd.load_seg + stuckwalk.TABLE_SEG) * 16 + stuckwalk.TABLE_OFF
         with self._writable([(base, stuckwalk.PEOPLE * stuckwalk.ENTRY)]):
-            return self._step(lambda: [stuckwalk.stopped_line(n) for n in self.walkers.check(gd)])
+            self._step(lambda: self.walkers.check(gd))
+        return []
+
+    def _hp_pass(self, now: float) -> List[str]:
+        """The hit points' lines, as SL's _changes: none while a map is read or a game loads (another save's hit points
+        read as wounds and healing, 2026-12-27)."""
+        if self.game is None:
+            return self.hp_changes(now)
+        changes = self._on_the_map(lambda: self.hp_changes(now))
+        return [] if self._party_check(now) else changes
 
     def _psp_ability_changes(self, now: float) -> List[str]:
         """Shattered Lands' PSP and ability score lines (psp_changes, ability_changes: always read, to keep
         up), said unless a game is loading (its records half-filled), as SL's _changes."""
-        if self.game is None or self._map_loads():
+        if self.game is None:
             return []
-        changes = self.psp_changes() + self.ability_changes()
+        changes = self._on_the_map(lambda: self.psp_changes() + self.ability_changes())
         return [] if self._party_check(now) else changes
 
     def effect_changes(self, now: float = 0.0) -> List[str]:
@@ -3409,7 +3453,8 @@ RavDiceLog.PASS = (
     _own("answer_pick", lambda log, now, loading: log._answer_pick()),  # (Pick Pockets: DSCLOG2's PICK POCKETS)
     _own("answer_arrows", lambda log, now, loading: log._answer_arrows()),  # (a Spellarcher's: SPELL ARROWS)
     _own("strays", lambda log, now, loading: log._strays_pass()),  # (spell arrows only a Spellarcher carries)
-    _own("hp_changes", lambda log, now, loading: log.hp_changes(now)),
+    _own("dead_again", lambda log, now, loading: log._dead_again_pass()),  # (crossed Animated: Dead)
+    _own("hp_changes", lambda log, now, loading: log._hp_pass(now)),
     _own("shapeshift", lambda log, now, loading: log._shape_pass()),  # (its healing: the next pass's HP)
     _own("tracker", lambda log, now, loading: log._tracker_pass(now)),  # (kills, XP, level-ups)
     _take("initiative"),  # (the round's order once its rolls are still: INITIATIVE_WAIT)
@@ -3469,6 +3514,7 @@ RavDiceLog.PASS = (
     _take("itemwatch"),  # (an item gone from the party with nothing ordinary to show for it: the item report)
     _take("area_test"),  # (the area editor's "Test from here")
     _take("trip"),  # (travel by the world map: travel.py)
+    _own("view", lambda log, now, loading: log._view_pass(loading), dicelog.AFTER_CHECK, says=False),  # (ravview.py)
     _take("quick_saves"),  # (F5, F9, the autosaves: DSCLOG2's QUICK SAVES)
     _take("quest_look"),  # (the Journal tab's quests: the sequel's flags and numbers, ravquests' table)
     _take("flush"),  # (dice no spell claimed in PENDING_SECONDS, as Shattered Lands')

@@ -285,7 +285,7 @@ wider image. To see one picture of an outfit in the running game, use `playtest/
 ([play log](../playtest/logs/2026-12-22-outfit-pixels.md)).
 
 The game keeps every picture it loads in a table of 300 slots and a store of
-a fixed 741,376 bytes, appends a slot (and the room after the last) for each
+a fixed 741,376 bytes (1,789,952 with the mod), appends a slot (and the room after the last) for each
 picture number it hasn't got, and gives neither back until an area loads. So
 the Loader puts each new picture where the game already keeps one
 (`Dresser._in_store`), finding a picture by its number as the game does: a
@@ -640,6 +640,12 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   1F78Ah), and starts it unless the figure is on that very step. A breath is four steps, so it was cut short at its second, every
   time. Both places are written again, shorter, in their own room (`playtest/idle/stance.asm`): they go back from the figure's step
   while the steps have the flag 8, and leave alone one that comes to the stance's first.
+- **What begins at once**: a figure keeps the wait of the step it was on, and both games count that wait again from the start of the
+  next script they start it on. Their own figures rest on steps without a wait; ours rest on steps of up to a second, and a walk's last stride
+  on one of 12 ticks (`idle.SETTLE`). So in 3.0.0 every square of a walk waited 125 ms (the party went at a third of its pace in Shattered
+  Lands, under half in the sequel), and the first step, or a blow, up to a second. The routine that starts a script (25690h, the
+  sequel's 2971Eh, and 297A8h for what is tied to a figure) is written again, shorter, in its own place (`playtest/idle/start.asm`): a figure at rest whose wait
+  is over 10 ticks begins with none (the games' own people and beasts rest on 10 at most, a few of the sequel's doors on more). `tests/test_idlestart.py` runs it.
 - **Who is in front**: both games draw the figures from a list, back to front, in the order of the row of their feet, the column and the height
   (Shattered Lands' at DS:6690h, the sequel's at DS:67B7h, 8 bytes an entry). Each step took the figure out of the list and put it in again, and
   the search for its place ends at any of those with the same three. So two on the very same spot, as the party often stands in a narrow place,
@@ -781,7 +787,9 @@ hour's rules: [DEVELOPMENT-CHARACTERS](DEVELOPMENT-CHARACTERS.md#day-and-night-r
 **The hour's colours** (`nighttint.py`). The game's clock has no time of day; the Loader reads it
 (`game_time`, 0 is 08:00 of the game's opening day, `game.CLOCK_START`, as the combat log's header and the save names count it too) and, every quarter of an hour of it (`STEP`), makes a table
 of 256 colours: each palette colour's nearest among the palette's own to itself in the hour's light (`night_table`,
-`WEIGHTS` and `HUE`, which keeps grey streets from going violet). The palette itself is never changed, so the
+`WEIGHTS` and `HUE`, which keeps grey streets from going violet). A colour
+with next to no blue of its own gets some first, by its brightness and by how blue the hour's light is (`MOONLIT`): the light only takes
+colours down, so orange sand and pure green leaves stayed orange and green all night among blue ground (2026-12-27). The palette itself is never changed, so the
 interface, portraits and screens keep their colours. DSCLOG's `NIGHT_PASS` (SL: `NIGHT_SITE`, `NS_IMAGE` + 147, at
 six `add sp,8` after the game's map drawing calls, `gamepatch.NIGHT_SITES`; the sequel's site 128) puts each pixel
 of the map the game has just drawn through the table, before its boxes and the pointer go on. The cycled colours
@@ -800,7 +808,8 @@ palette meanwhile: `PAL ` of the region's number, in GPLDATA.GFF in Shattered La
 areas') and in the region's RGN file in the sequel. Once the helper's copy has the same colours, in any order, it is
 used again, since an area may cycle colours beyond `CYCLED` (the sequel's mosaic museum: 32-36). The combat log's
 picture is drawn anew in that palette too, the panel hidden or not (`Panel.stale`): DSCLOG puts the picture it has back on
-the new area's first view.
+the new area's first view. The same in a fade inside an
+area (the sequel's mine cars): a copy darker than `FADED` of the area's own is a step of the fade, and the file's is used.
 
 **Carried lights.** Five new items, drawn once for both games (`lightart.py`: objects 2750 torch, 2752 lantern,
 2754 Eternal Light Coin, 2758 and 2760 the Lanterns of Continual Light and Continual Darkness, 8-bit indexed PNGs beside the module; the sequel's own numbers through
@@ -877,3 +886,134 @@ Defiler's and the pens' defiler's object, fought with the party on its side.
 
 Tests: `tests/test_nighttint.py`, `test_daynight.py`, `test_lightart.py`, `test_npc_lights.py`,
 `test_torch_rest.py`, `test_stealth.py` (the switch reaching the clock).
+
+## Wake portrait, animation and furniture comparisons
+
+- **Talk portraits at Shattered Lands' size**: the sequel's faces in its talk and message boxes were 72 by
+  72 in a box 72 high, the text starting a quarter of the way across. The Loader's copy draws them as
+  Shattered Lands does: a 32 by 32 face in a 48-pixel stone frame at the box's top left, the box 58 high
+  and the text from the same place as Shattered Lands' (five lines, as there). The empty frame at the end
+  of a fight ("Each party member receives ... experience points!") and the merchant's face in a shop are
+  the smaller size too. The faces are the sequel's own made smaller
+  ([side by side](docs/ravager-portrait-resample.png)), the eyes, nose and mouth touched up so they read at
+  that size.
+  ![Uhubito's talk box: the sequel's own, with its 72 by 72 face (left), and the Loader's, with the face at Shattered Lands' size (right)](docs/ravager-small-portraits.png)
+  With no speaker the frame holds Shattered Lands' stone dark-sun emblem, as there (or the sequel's grey
+  wash, with the box for Shattered Lands' screens and icons unticked), and the shop's
+  right-hand panel is laid out as Shattered Lands': the merchant's face at the top, SELL under it, MORE
+  alone at the bottom.
+  ![The no-speaker frame: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-no-speaker.png)
+  ![The shop's right-hand panel: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-shop-panel.png)
+
+![Eight of the sequel's monsters, the sequel's figure above and the redraw below: the Umber Hulk, the Mind Flayer, the Yuan-ti, the Giant Snake, the Shambling Mound, the Revenant, the SkeletonWarrior and the Magma Golem, each smaller, darker and more outlined when redrawn](docs/ravager-redraws-1.png)
+
+![Eight more: the Intellect Devourer, the Fire Elemental, the Jann, the Ptar, the Snappersaw, the Sundew, the Shadow and the Obsidian Golem, the sequel's figure above and the redraw below](docs/ravager-redraws-2.png)
+
+**Rising.** In the Crypt the Giant Skeletons lie as piles of bones until the scene wakes them, and
+each rises from the floor. Recorded in the game, the sequel on the left and the Loader's redraw on the
+right, slowed down so the rise can be seen:
+
+![The Crypt in the game, the party by the stone portal: on the left the sequel's piles of bones rise into tall white skeletons with glowing yellow ribcages; on the right the same piles rise into the redraw, smaller grey skeletons with a sword and a round shield at Shattered Lands' size](docs/ravager-skeleton-rising.gif)
+
+The rise up close, at the game's size, from the design study made before the redraw went in: the
+sequel's skeleton and the redraw in the Crypt, and the redraw beside a Shattered Lands creature (the
+Outcast) for scale:
+
+![A pile of bones rising, frame by frame: on the left the sequel's tall white skeleton in the Crypt ("Ravager in the Crypt"); in the middle the redraw in the same place ("Obsidian Edition in the Crypt"); on the right the redraw alone ("The redraw") beside Shattered Lands' Outcast, the two the same size](docs/ravager-skeleton-rising-close.gif)
+
+**Moving.** The sequel's figure above and the redraw below, in each facing, standing, walking and
+attacking:
+
+![The SkeletonWarrior, a skeleton in a red cloak with a curved sword: above, the sequel's figure; below, the redraw at Shattered Lands' size, walking and striking in each facing](docs/ravager-skeleton-warrior.gif)
+
+![The Umber Hulk, a horned grey beast with green eyes: above, the sequel's big smooth figure; below, the redraw, smaller and outlined, walking and striking in each facing](docs/ravager-umber-hulk.gif)
+
+**In their fights.** The same moment in each game, the sequel's figure on the left and the redraw on
+the right:
+
+![The sequel's air drakes in their fight at the Cloud, the same moment of the fight in each game: on the left the sequel's own figures, long cyan and white serpents; on the right the Loader's redraw, winged grey drakes with teal wings at Shattered Lands' scale around the party](docs/ravager-air-drakes.gif)
+
+![The Aurumvorax prowling the room behind the Templars' offices in Limbo: on the left the sequel's own figure, a spiky golden blob; on the right the Loader's redraw, a golden badger-like beast with legs, head and tail at Shattered Lands' scale](docs/ravager-aurumvorax.gif)
+
+**The Tarrasque.** The cinematic of the Tarrasque rising before its fight, the sequel's on the left
+and the redraw on the right, frame by frame:
+
+![The Tarrasque's cinematic: on the left the sequel's pale, rounded beast with a curled tail; on the right the redraw, a darker, more muscled Tarrasque with tusks, its tail sweeping and its head lunging toward the viewer](docs/ravager-tarrasque-cinematic.gif)
+
+The redraws are of the people lying or sitting in its scenes too, a mul or an elf of the sequel on the
+same body as Shattered Lands', and its elementals Shattered Lands' own; the redrawn Elderbrain appears in
+its tank and when the glass breaks, and freeing Kovar leaves his shackles on the wall.
+
+**The furniture.** The sequel's tables, beds, chests, jars and thrones were drawn for its bigger
+people, so beside the redrawn party they stood too tall. The Loader lowers them for Shattered Lands'
+steeper view in all twenty of the sequel's areas, keeping each one's place on the floor (Tyr's to
+two-thirds of its height), with what stands on them kept at its size and pieces drawn in two still
+meeting; the Mines' dining room is laid out again for its smaller furniture, five soup bowls in front of
+the seated mind flayers. The sequel's room before, the same room after, and a Shattered Lands room for
+scale:
+
+![Three rooms of the sequel before and after, with a Shattered Lands room beside each: the Forest dining room, its table, chairs and pot lowered; the Veiled Alliance's crate and vase, smaller; the throne in the third mine, shorter and narrower; and beside them Gedron's table, the upper castle's chest and Gedron's throne from Shattered Lands](docs/ravager-furniture-squash.png)
+
+Every room checked in play: [the furniture review](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-furniture/README.md).
+
+## Shattered Lands icon colours and drawing credits
+
+The [item tables](ITEMS.md#every-magic-item) show each magic item's inventory icon. Many adapt the
+plain item's picture. The named weapons, shields and each tier of Bracers of Defense are
+drawn pixel by pixel (Codex drew the named weapons, the worn items and the bracers; Claude drew Last Word). Each shimmers in its story colour as the game cycles its palette. No glow
+covers more than about 15% of an icon (a small one keeps at least four pixels): where a whole blade or head would glow, sparks run along it.
+
+Bloodwrath is the original game's fire example. In the mod, the Searing Blade, Emberlash,
+Nightsliver, Drakejaw, Headsman, the Obsidian Lotulis +1 and the Drake Armor also use fire. Kreenfang, Thornwall, Gutterknot, Deepbiter, Inixhide, Hornblade, Blackmace,
+the Boots of Speed, the Sling +1, Greenbright, Ironbulwark and Last Word (all three from the Green Age) shine green. Silk Armor, the Living Cloak
+and the cloak and boots of Elvenkind share that green. Glasshewer, the Terror Blade, Dag's
+Dagger and Mindshard shine violet. Linebreaker, Gutterward, Dunesong, Light of Dawn, the
+arena's Ring of Protection +1, Stillwater, Hayneedle, the Cloak of Displacement and the Manual of Quickness in Action use water blue. The Ring of Fire Resistance's stone burns with fire. Windlash, Galefang
+and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark night-steel blade. The Bracers of Defense take the two colours the sequel gave its own bracers: green for AC 9, AC 8, AC 6 and AC 5, water blue for AC 4 and AC 2.
+
+The imported weapon kinds follow the sequel's colours. The Lotulis +1, Double Spear +1,
+Darts +1 and Javelin +1 shine green. The Lotulis +2, Trikals and Great Swords shine water
+blue, and the Double Spear +2 shines fire. The Cahulaks +2 shimmer blue; the Cahulaks +1,
+Emberlash and Ironwhirl carry fire. Spell arrows' heads, not the quiver, take their spell's colours, with icy blues for
+Chill Touch, gold and white for Shocking Grasp, and violet for Vampiric Touch.
+
+**The game's own magic items.** The game makes most of its magic items' icons shine in the
+inventory, a shop and on the ground, but left some still. The Loader gives 20 of them the shine of
+the others: the Parting Staff, the Chameleon Gloves, the Hornblade, the Cahulaks +1 (now
+Arant's), Dag's Dagger, the Terror Blade, Blackmace, the Shimmer, Drake and Silk Armor,
+Tanelyv's three pieces, Grey's arm and leg pieces, the Living Cloak, the Golden Torque, Light of
+Dawn, El's Ring and the Orb of Knowledge. The three that shared a plain item's picture get one of
+their own, and the Silk Armor and the Living Cloak shimmer green. Twelve more had a glint of a pixel
+or two, too small to see; they get a shine as the rest, in the same colour: the Helm of Might,
+Soulcrusher, the magic arrows, El's Drinker, Balk's Staff, El's Shield, the Helm of Contemplation, the
+Quicksilver Glove, the Wand of Missiles, the Wildwynd Wand and two necklaces. The mod's own magic
+items are never in fire by default: they shine as their story has it (fire for the burning ones,
+such as the Searing Blade), else in the colour Wake of the Ravager gives its own of that kind (water's
+blue, the air's white and blue, violet or green). Most of the games' own glows cover 3 to 20% of an icon.
+
+## Wake item picture sources
+
+**Icons.** Five of the sequel's items have no picture in its data, and showed as an empty slot. With
+the mod each has one: the Metal Dagger +1 and +2 (Shattered Lands' metal dagger, shining as the
+sequel's stone Dagger +1 and +2 do), Darts +1 (the sequel's own darts, their points and flights shining
+green, as Shattered Lands shows its Darts +1), the Net +1 (a rope mesh drawn for the mod, its knots
+violet) and the Crystal Rod (a rod picture of the sequel's own). The other icons are the sequel's own,
+but for 62 that are Shattered Lands' picture of the same item and 11 redrawn in Shattered Lands' style by
+Claude and Codex ([the comparison](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-item-icons/README.md)).
+
+## Legacy item substitutions in CHARTRAN
+
+| Shattered Lands' item | What SSI's transfer made of it |
+| --- | --- |
+| Light of Dawn (a ring of Dismissal) | a Rod, for wizards alone, not worn |
+| Dagolar's Wand (Control Body) | a thrown Chatchka of Focus Heat |
+| Cahulaks +1 (Cause Light Wounds) | Cahulaks of Poison |
+| Chatkcha +1 (Produce Fire) | a Chatchka +1 with no power |
+| Lime (Dispel Magic), Banana (Strength), one bunch of Grapes (Prayer) | Fruit of Cure Critical Wounds, Cure Disease and Bless |
+| the other fruit | "Fruit", the Starfruit a "Potion" |
+| Tynan's Heart, Tristram-heart, A'poss's Heart (worn at the neck) | Gems, not worn |
+| Rope, Shovel | a Grappling hook, a stone Pick |
+| Seeker, Phrain's Bow; Blackmace; Balk's Staff, Parting Staff | "Bow", "Mace", "Quarterstaff" |
+| Serpent Ring; Talisman Venom, Silver Necklace, Golden Pendant, Golden Torque | "Ring", "Necklace" |
+| Dapartea's Helm; Chameleon Gloves, Quicksilver Glove; Living Cloak | "Helm", "Gloves", "Cloak" |
+| Dreaming Eye, Degula's Tear, Mirlon's Gem | "Gem" |

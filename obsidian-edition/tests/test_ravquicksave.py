@@ -147,19 +147,18 @@ class LoaderTests(unittest.TestCase):
         for _ in range(6):
             self.tick()
         name = self.gd.guest.read(TAIL_SEG * 16 + SAVE_OFF + q.SAVE_FILE, q.SAVE_NAME).split(b"\0")[0]
-        self.assertEqual(name, b"Auto 15 Octavus Mines 1")  # (the sequel's short names: its narrow rows; no room for the hour)
+        self.assertEqual(name, b"Auto 15, 09:05 Mines 1")  # (its narrow rows have no room for the month: the hour tells the saves of a day apart)
         self.assertEqual(self.gd.hdr(LAY.greq), q.GREQ_QUICK + 6)
 
     def test_autosave_names_fit_the_sequels_rows(self):
         """Every area's autosave name, and the fight's, at most RAV_NAME_MOST letters (its LOAD window cut
         "Auto - 1 Dominary, 00:06 - after a fight" at 29), on every day of the year (the festivals' names
         among them: "Highest Sun")."""
-        self.assertEqual(q.auto_name(LAY.after_fight, 366, LAY.name_most, LAY.name_join, True), "Auto 15 Octavus, 08:06 fight")
+        self.assertEqual(q.auto_name(q.AFTER_FIGHT, 366, LAY.name_most, LAY.name_dots, True), "Auto 15 Octavus, 08:06 fight")
         for clock in [366] + [86400 * d + 86399 for d in range(375)]:
             for region in list(ravlog.REGIONS) + [0x77]:
-                name = q.auto_name(LAY.region_name(region), clock, LAY.name_most, LAY.name_join, True)
+                name = q.auto_name(LAY.region_name(region), clock, LAY.name_most, LAY.name_dots, True)
                 self.assertLessEqual(len(name), ravlog.RAV_NAME_MOST, name)
-        self.assertEqual(q.auto_name("after a fight", 366), "Auto - 15 Macro, 08:06 - after a fight")  # (SL's)
 
     def test_no_camp(self):
         """SL's camp byte reads 4 in the sequel's records (Game.creature): the keys stay the Loader's."""

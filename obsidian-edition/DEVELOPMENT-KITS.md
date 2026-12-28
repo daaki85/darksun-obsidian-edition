@@ -196,11 +196,19 @@ emulated tests hold DSCLOG to it. Each effect, the kits that have it, and where 
   `KIT_EXTRA`, the dance's `KIT_DANCE` byte, or the Avenger's 1 against anything), Arena Champion
   (melee, a shield in a hand: `KIT_CHAMPION`, by `PROT_SCAN` of the attacker's thing, `[BP+18h]`),
   Wild Fury (Wild Fighting passed: +3, melee or missile, `WILD_PASSED`). Where: `PROBE_SPEC_DAMAGE`
-  (`KIT_ATTACK_DAMAGE`), and the DAM lines (`PROBE_DAM_LINE`, `PROBE_VIEW_DAM`: `KIT_MELEE` only).
+  (`KIT_ATTACK_DAMAGE`), and the DAM lines (`PROBE_DAM_LINE`, `PROBE_MISSILE_LINE`, `PROBE_VIEW_DAM`), where
+  `LINE_KITS` adds the same parts and `LINE_HALVES` the extra attack, for the character on show.
 - **To hit.** Ravager, Brute, Ghetto Fighter (and 1 worse with anything but a dagger), Arena
   Champion, Sentinel (melee without a shield in a hand: −1, `KIT_CHAMPION`), Battle Dancer, Wilderness Avenger, Wild Fury (fighting wild, passed or failed: −3, `WILD_TO_HIT` by
   `KIT_WILD`'s bit N). Where: `PROBE_ATTACKS` (`KIT_TO_HIT`: `KIT_CHAMPION`, `KIT_EXTRA`, and `KIT_MELEE` in
   melee).
+- **To hit and damage with no weapon** (claws, a bite, fists). The attack routine sends these past the two places above,
+  so until 2026-12-27 no kit's counted, though the chance under the pointer had some of them. Where: `KITS_NATURAL`
+  (from `NIGHT_NATURAL`, at the attack's first swing; in DSCLOG2 a part of `NIGHT_NATURAL`), which calls the same
+  routines with `NO_TYPE` in place of the item type left in the frame: a Ravager, an Arena Champion, a Sentinel, a Battle
+  Dancer, a Wilderness Avenger, a Ghetto Fighter and Wild Fighting. A druid's beast has its own already
+  (`shapekits.blows`). **Not given there**: Wild Fighting's 1 more attack a round, since the routine has counted the
+  attacks by then.
 - **AC.** Ravager (`RAVAGER_AC` by level against the sheet's base AC, `+27h`), Sentinel
   and Arena Champion (a shield in a hand: `PROT_SCAN`), Grove Warden, Battle Dancer (its dance:
   `KIT_DANCE`), Wild Fury (fighting wild, passed or failed: 3 worse, no worse than 10, `KIT_WILD`'s bit N). Where:
@@ -236,6 +244,11 @@ emulated tests hold DSCLOG to it. Each effect, the kits that have it, and where 
   DSUN.EXE 79619h in the handler for spells with rules of their own, where the healing, pushed with
   the target, goes to the routine that heals; the caster its `[BP+8]`, the spell `[BP+0Eh]`; the
   probe pushes CS itself). The Cell Adjustment's jump into 79618h is clear of it.
+  For Cure Wounds and Blood Flow in both games, the helper records the result of `GAME_DIE`
+  in `KIND_CURE`'s raw word just after adding it to the healing. The Loader looks for that
+  entry immediately after the spell's last die, with the same spell frame, caster and spell.
+  Without it the line names the extra die alone. The change in hit points can be smaller than
+  the roll when the target reaches full health. Cell Adjustment still carries its own extra die.
 - **A spell's damage.** Wilderness Avenger (+1 a die of Cause Light, Serious, Critical Wounds:
   spells 72, 113, 128). Where: `AV_CAUSE`, from `AREA_DMG` (754ECh, "mov [bp-12h],ax" where the
   routine dealing a spell's damage to the creatures it reaches, 7511Bh, the Cause spells' way too,
@@ -468,7 +481,7 @@ More effects, each explained below the table:
 | a new preserver's spells, at creation | every preserver | `PROBE_CR_SPELLS`, `PICK_SPELLS`, `PICK_FILL` |
 | sound numbers on the sheet | every character | `PROBE_SOUND_42`, `PROBE_SOUND_44` |
 | a kit for a dual-classing human's new class | every kit | `PROBE_DUAL_KIT` |
-| starting gear fitted to the kit | Ravager, Brute, Shinobi, Seeker, Shadowblade, Ghetto Fighter, Rescuer, Arena Champion, Poisoner, Battle Mage, Battle Dancer, Myrmidon, Spellarcher | `weaponchoice.kit_gear`, `spellarrows.starting_gear` |
+| starting gear fitted to the kit | Ravager, Brute, Shinobi, Seeker, Shadowblade, Ghetto Fighter, Rescuer, Arena Champion, Poisoner, Battle Mage, Crusader, Mind Warrior, Battle Dancer, Myrmidon, Spellarcher | `weaponchoice.kit_gear`, `spellarrows.starting_gear` |
 | caster level, a spell's level | Elementalist, Healer | `PROBE_EL_CAST`, `PROBE_EL_LEVEL` |
 | weapons | Elementalist | `CLASS_FORBIDS`, `KINDS_ALLOWED` |
 | choosing it | Elementalist, Healer | `EL_CLICK`, `PROBE_WP_CLASS`, `KIT_ROW` |
@@ -564,7 +577,8 @@ How each of these is done:
 - **Starting gear fitted to the kit.** Ravager, Brute, Shinobi, Seeker (a forbidden hand item),
   Shadowblade, Rescuer (the shield left behind), Arena Champion (a shield), Ghetto Fighter (the
   shield left behind, a dagger in hand: `_ghetto_dagger`), Poisoner (one of its weapon spec in each hand, the
-  dagger or the short sword: `_poisoner_daggers`), Battle Mage (its weapon spec's weapon), Battle
+  dagger or the short sword: `_poisoner_daggers`), Battle Mage, Crusader and Mind Warrior (their weapon
+  spec's weapon, `_spec_in_hand`), Battle
   Dancer (a second long sword in the left hand in place of the shield, `_kit_second_weapon`, and a
   bow and arrows, with fuller starting gear: `startgear.py`); Myrmidon (its second weapon spec's
   weapon, the polearm, in the backpack); Spellarcher (its armour, helm and shield left behind; a Fine
@@ -675,8 +689,8 @@ without a target (893F2h, both the pointer's mode and the one the screen puts ba
 
 **The gear.** The worn and held lists are empty, so nothing is found there to destroy. The pack's stays, and Detonate looks there too: `SHAPE_BLAST` (7AB0Bh; Wake 7CF70h) has it find nothing.
 
-**The kits.** What a kit adds to hit, damage and attacks the helpers give a weapon only, so the Loader writes it into the beast's THAC0
-and attacks (`shapekits.blows`), and the dice log takes it out again to name it.
+**The kits.** What a kit adds to hit, damage and attacks the Loader writes into the beast's THAC0 and attacks (the helpers leave a beast
+out: `KITS_NATURAL`) (`shapekits.blows`), and the dice log takes it out again to name it.
 
 **The kinds.** Shattered Lands' monster kinds bring more than poison, so the druid gets two that no creature has, made for it: kind 2, the
 wyvern's deadly sting without what lets spells on the ground pass a flier by (`wyvern_shape`), and kind 10, the mastyrial's sting and its class, which takes nothing from

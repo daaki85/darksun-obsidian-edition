@@ -93,6 +93,20 @@ class KitGearTests(test_ravfirstweapon.FillTests):
         self.assertIn("second", out[2])
         self.assertEqual(K.kit_gear(self.gd), [])
 
+    def test_two_weapon_kits_start_in_light_armour(self):
+        """A Twin-blade's ring armour made leather: in it the kit's two weapons had the full penalty (2026-12-27);
+        leather armour, and another kit's ring armour, as they are."""
+        self.kit(GLADIATOR, 2)
+        self.armour(RING_CHEST)
+        out = K.kit_gear(self.gd)
+        self.assertEqual(self.item(0), (LEATHER_CHEST, CHEST))
+        self.assertIn("a Twin-blade fights best in light armour", out[0])
+        self.assertEqual(K.kit_gear(self.gd), [])
+        self.mem[self.SHEETS + kitpages.KIT_BYTE] = 1
+        self.armour(RING_CHEST)
+        K.kit_gear(self.gd)
+        self.assertEqual(self.item(1)[0], RING_CHEST)
+
     def test_packed_armour_made_leather_and_worn(self):
         """The game's give routine drops armour the kit refuses into the backpack: made leather, worn in its slot."""
         self.kit(FIGHTER, 3)
@@ -154,6 +168,14 @@ class KitGearTests(test_ravfirstweapon.FillTests):
         out = K.kit_gear(self.gd)
         self.assertEqual(self.taken, [])
         self.assertIn("goes into the backpack: a Shinobi can't use it", out[-1])
+
+    def test_battle_mage_can_use_the_weapon_in_the_other_hand(self):
+        right, left = self.kit(PRESERVER, 2, ["dagger"])
+        self.put(self.the("dagger").record, right)
+        self.put(self.the("dagger").record, left)
+        lines = K.kit_gear(self.gd)
+        self.assertIn("off hand", lines[0])
+        self.assertNotIn("can't use it", lines[0])
 
     def test_battle_mage_its_spec(self):
         right, _ = self.kit(PRESERVER, 2, ["axe"])

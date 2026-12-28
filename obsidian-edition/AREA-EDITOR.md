@@ -13,34 +13,35 @@ layout file, and the Loader makes a playable copy when you start the game.
 
 You'll copy a map, put a druid on it who answers two questions, and meet them
 in the game. You need the mod, with both games installed, and any saved game
-in Shattered Lands.
+of the one your map is for. The steps are for Shattered Lands.
 
-*In Wake of the Ravager* the steps are the same, but choose that game's folder
-in step 1. In step 2 the first map is **Forest**, and your copy gets number
-91. In step 3 pick a person you like, and in step 6 load a Wake save.
+*In Wake of the Ravager* they are the same, but choose that game's folder in
+step 1. In step 2 the first map is **Forest**, and the last free number is 91.
+In step 3 pick a person you like, and in step 6 load a Wake save.
 
 1. Double-click **Area Editor.bat** beside the Loader and choose the original
    game folder. Close the **Map numbers** list.
 2. Choose **File → New map**. Leave **Silt Sea north** selected and press
-   **Choose**, then **Create**. Your copy gets number 98, the last free one.
+   **Choose**, then **Create**. Your copy gets the last free number: 98, or a
+   lower one if you have maps of your own already.
 3. Click **Objects** above the pictures. Click the **Wind Druid**, then click
    open sand between the tents.
 4. Press **Scripts**, then **Talk**. Replace the sample with this:
 
-```
-Line Good, a new face. What do you want?
-Answer 2 Who are you?
-Answer 3 Is it safe here?
-Answer end Goodbye.
+   ```
+   Line Good, a new face. What do you want?
+   Answer 2 Who are you?
+   Answer 3 Is it safe here?
+   Answer end Goodbye.
 
-Line I am the druid of this place.
-Answer 3 Is it safe here?
-Answer end Goodbye.
+   Line I am the druid of this place.
+   Answer 3 Is it safe here?
+   Answer end Goodbye.
 
-Line By day it is. Stay by the fire at night.
-Answer 2 Who are you?
-Answer end Goodbye.
-```
+   Line By day it is. Stay by the fire at night.
+   Answer 2 Who are you?
+   Answer end Goodbye.
+   ```
 
    The lines are numbered from the top. **Answer 2** goes on to the second
    one, and **Answer end** closes the talk. Press **Apply**.
@@ -86,8 +87,8 @@ of them use areas 46, 47, 48 and 50, and five change the game's own areas 11, 38
 
 ![Map numbers in Shattered Lands: eleven used by the Grey Isles' maps and four by the City of Draj's, each with Open, and 17, 23, 32 and 51 to 98 free](docs/area-editor/modal-sl-free.png)
 
-And a Wake of the Ravager folder where Tyr Gardens uses 53. There is room for
-22 more maps at **64, 70 to 73 and 75 to 91**.
+Wake of the Ravager has 23 free numbers: **53, 64, 70 to 73 and 75 to 91**. In
+this picture a map called Tyr Gardens uses 53, so 22 are left.
 
 ![Wake of the Ravager with 64, 70 to 73 and 75 to 91 still free](docs/area-editor/modal-wotr-free.png)
 

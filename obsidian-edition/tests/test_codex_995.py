@@ -160,6 +160,9 @@ class RepeatTransferTests(unittest.TestCase):
                 f.write(rt._gff_file({("SAVE", rt.WOTR_ITEMS): b"".join(
                     (-n).to_bytes(2, "little", signed=True).ljust(rt.ITEM, b"\0") for n in made)}))
             self.assertEqual(rt.without_items(rav, SL, dos), [])
+            ravager.write_objects(rav, objects, skip={"new_items"}, sl_dir=SL)  # (with "New items" off they are missing on purpose)
+            self.assertIn("SAVE02.SAV", rt.money_bags(rav, dos) or "")
+            self.assertIsNone(rt.money_bags(rav, dos, new_items=False))
 
 
 def open_bytes(path: str) -> bytes:

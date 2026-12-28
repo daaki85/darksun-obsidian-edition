@@ -254,6 +254,15 @@ class TableTests(unittest.TestCase):
         open_, finished = quests.listing(with_flags(*flags))
         return {q.key: q.told for q in open_}, {q.key: q.ended for q in finished}
 
+    def test_notakus_errands_are_named_once_he_has_told_them(self):
+        """Before the talk the page only says that he has one."""
+        for key, stage, taken, wanted in (("notaku-bloom", 2, 199, "a terror bloom"),
+                                          ("notaku-stinger", 4, 579, "a mastyrial's stinger")):
+            with self.subTest(quest=key):
+                told = lambda *flags: {q.key: q.told for q in quests.listing(state(*flags, numbers={96: stage}))[0]}[key]
+                self.assertNotIn(wanted, told())
+                self.assertIn(wanted, told(taken))
+
     def test_the_alliance_gone_at_each_stage_of_the_green_test(self):
         """Gone before the test, nobody held it; after Ohtli's spell nobody judged him. The spell quest comes only after the verdict."""
         stages = "Test asked", "Field burnt", "Fight won", "Test over"
@@ -761,7 +770,7 @@ class TabTests(unittest.TestCase):
     def game(self, reading):
         """A game attached, its flags read as READING."""
         self.viewer.dice = SimpleNamespace(attached=True, quest_state=reading, journal=None,
-                                           speaker=lambda portrait, area=None: f"Portrait {portrait}",
+                                           speaker=lambda portrait, area=None, said=None: f"Portrait {portrait}",
                                            detach=lambda: None, close=lambda: None)
 
     def test_the_show_box_offers_them(self):

@@ -11,6 +11,7 @@
   - [An archer's last arrow and a dry quiver](#an-archers-last-arrow-and-a-dry-quiver)
   - [Three limits in the game's code](#three-limits-in-the-games-code)
   - [A fight against a charmed companion alone](#a-fight-against-a-charmed-companion-alone)
+  - [A fight with the last foe in a cloud](#a-fight-with-the-last-foe-in-a-cloud)
   - [Graphics disappearing in a busy area](#graphics-disappearing-in-a-busy-area)
   - [The game's script bugs](#the-games-script-bugs)
   - [Restored people and answers](#restored-people-and-answers)
@@ -33,6 +34,8 @@
   - [Our creatures in the arena](#our-creatures-in-the-arena)
   - [The cooked vulture](#the-cooked-vulture)
   - [Defilers' scrolls](#defilers-scrolls)
+  - [Gifts](#gifts)
+  - [Harm to the whole party](#harm-to-the-whole-party)
   - [Festivals](#festivals)
   - [The four messengers](#the-four-messengers)
   - [What a party brings into the sequel](#what-a-party-brings-into-the-sequel)
@@ -250,6 +253,10 @@ after the `ns_list_` patches):
   the sheet's +3Ch. DSCLOG's `NS_SIDE` (over the end routine's "jmp 788BBh",
   78785h, where an effect has no case of its own) sends Berserk and Confused
   to the charm's case (787E9h).
+- **`charm_end_foe`** (787E9h, Shattered Lands): that sheet calls the guards of the pens' fountain, and
+  others whom a script sets on the party, bystanders (4). One whose charm or Domination ended took no
+  more part in the fight. A 4 now becomes 2 (a foe) while the fight word (377Eh:19h) is up. Wake of the
+  Ravager keeps the side in the effect's own record (+256h) and needs nothing. `test_charm_end_foe.py`.
 - **The computer's walls**: the AI's cast (6466:0000h) gives a spell's two
   points the chosen cell's middle (5A38Ch, four pushes), and a wall (a record
   whose target, +0Ch, is 2) is as long as its points are apart: one point.
@@ -320,7 +327,9 @@ after the `ns_list_` patches):
   `menu_page_up` and `menu_page_down`); a halfling's +1, given for a sling or a staff sling alone, by the
   item type of the weapon of the attack in the attack set-up's frame (`halfling_range`, `halfling_sling`,
   `halfling_sling_types`, both games; `game.halfling_shot` for the dice logs and the THAC0 shown); Extra
-  Hit Points' renewal reading the record at its own number (`extra_hp_record_*`, Shattered Lands alone);
+  Hit Points' renewal left out (`extra_hp_ends`, Shattered Lands: the record's +9 it counts by is the hit points given, and
+  each renewal goes in front of the owner's records, so the removal took off a neighbour; the sequel's case for it
+  now does Return to the Earth's end, `dust_case` and `dust_ends`);
   the thri-kreen bite's race read only for a person (`kreen_bite_race`, `kreen_bite_test`, Shattered Lands
   alone); and two the report had first left, both games: a spell's area, laid out piece by piece, left out
   each square where a creature stood, its test of the walk map's figure bit asking for 1 where the bit is
@@ -432,8 +441,36 @@ in the game ends a charm early except the end of a fight. Byte patches in the pr
   fight's end (57291h on) takes the charm off and gives the member its side back, as it always did. In the sequel both sides look, so there
   a member on another side than the party's looks for nobody, nor does a dead foe or ally, and a foe that sees a member of the party's
   side still keeps the fight going. The middle of each loop is written again, shorter, to make room; the rest is as it was.
+  Since 3.0.1 a member with status 3 or more (Out Cold, Dying, Dead) looks for nobody either: with three of the party down among the
+  guards, the fourth, far off, was given turn after turn (rounds 13 to 16 in the play).
+- **`end_move_waits`** (1C84Eh; 1FED9h). The window that opens by itself when the one whose turn it is can't walk any more now asks the
+  list of enemies at 1 square first, and stays shut if there is one and a strike is left (the turn flags' bit 1). The second call
+  into the list's overlay is kept where it was: DOS relocates its segment word.
 
-Verified in both games: [log](../playtest/logs/2026-12-26-charmed-last-foe.md). Tests: `test_fight_over_charmed.py`.
+What a fight's end takes off the party (59D20h, 789D4h; the sequel's Paralyzed at 5E5FAh): Paralyzed, Stuck and Charmed. Whoever is Out
+Cold gets up with 1 hit point and summoned creatures leave. Every other effect, Bless among them, keeps its time and runs down on the map.
+
+A web's squares, like a cloud's, block sight for spells, slings and bows (80h), so two sides on either side of one can't shoot.
+
+Verified in both games: [log](../playtest/logs/2026-12-26-charmed-last-foe.md); the fallen and the window in Shattered Lands
+([log](../playtest/logs/2026-12-27-sl-faults-third.md)). Tests: `test_fight_over_charmed.py`, `test_end_move_waits.py`.
+
+## A fight with the last foe in a cloud
+
+([In the bugs fixed](GAME-BUGS.md#sides-and-blows).)
+
+The same list of living foes in sight (above) is what a cloud emptied: Produce Fire, Wall of Fog and the like mark their squares as
+blocking sight (80h in the area's square map; a wall is C0h), so a foe inside was seen by nobody and the fight ended round it. Byte
+patches in both programs, no helper code:
+
+- **`fight_in_cloud_from`, `fight_in_cloud_to`** (56D4Ch, 56D6Eh; the sequel's 5AA20h, 5AA45h). The list hands its caller's mode on to the
+  trace of sight. `fight_over_charmed` asks with 2, everybody else as before with 1.
+- **`fight_in_cloud_trace`** (1A4FFh; 1C993h). Asked with 2, only a square both blocking and taken for good (80h and 40h, a wall or a closed
+  door) stops the trace. A body in a cloud has those bits as well, but is marked as a creature's (20h), and passes.
+
+What a creature or a player sees, and may aim at, is unchanged.
+
+Verified in both games: [log](../playtest/logs/2026-12-27-wake-playtest-faults.md). Tests: `test_fight_in_cloud.py`.
 
 ## Graphics disappearing in a busy area
 
@@ -458,7 +495,15 @@ fix). With all 300 taken, four sites (`gamepatch` "pic_full", "pic_place", "pic_
 
 `pf_count` counts the slots reused and `pf_failed` those let go after a failed read, for the tests
 (`test_dsclog`'s `PictureSlotTests`) and playtests (`playtest/slotcount.py`; the log is
-`playtest/logs/2026-11-09-picture-slot-reuse.md`). The picture store the
+`playtest/logs/2026-11-09-picture-slot-reuse.md`).
+
+**After RESTART** the slots weren't given back either: the map opened from the title (1CC55h, a new game or a save)
+isn't an area load. From the slave pens 209 slots stayed taken, and the arena's pictures came to lie past the store's
+end: one can't be read back once it is let go, and each try keeps the memory it took, so the 60,000 bytes for pictures
+ran out and figures, walls and ground went from the map until a load or another area. `pic_restart` has 1CD61h call
+the area load's own flush (2368Eh) first (`tests/test_restart_pictures.py`). The sequel's map gives them back as it closes.
+
+The picture store the
 [party's outfits](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) fill is a different limit.
 
 ## The game's script bugs
@@ -486,7 +531,11 @@ the game has them: Alhena (flag 123 is the wagon train's alarm), Keldar (script 
 disguised creature stood, not on the party's square) and the Hound Necklaces (script 55's "life force drains
 away" is deliberate). [The OpenDS cross-read](../reports/opends-cross-read-2026-11-16.md#6-the-changelogs-account-2026-11-17) has the evidence, and what else is left undone.
 
-The arena's tied-up prisoner (Semyon, script 5): before he has had water,
+The arena has two bound prisoners, both with portrait 118 and script 5. Object 318, the "Tied-up Prisoner", is Semyon
+(freed: 280, or the "Delirious Man", 319, without water). Object 1202, by the vulture's post, has no name: he dies when
+watered or untied, and his body (1258) has the ring (`ring.py`).
+
+Semyon: before he has had water,
 his mumble (65Eh, one of four lines at random) can be "I... I... who are you?", which offers the party's name
 (the talk's flag 6). That reply (701h) only mumbled again and never took the flag off, as his other one-off
 replies do theirs, so the talk could go round in circles. The repair (`PRISONER_NAME_NOW`) takes flag 6 off
@@ -725,9 +774,11 @@ click, turns him on the party (22h 18 and 08h, as his own attacked part), starts
 **The click is needed**: with 35h run behind an open menu, the fight waited for good and the menu stayed up. Verified in
 play: [log](../playtest/logs/2026-12-23-caught-thief.md). Tests: `PickCaughtTests`.
 
-First the thief may talk the way out ([fast-talking](DEVELOPMENT-CHARACTERS.md#picking-pockets)). The Loader (`TrusteeTalk`, each pass
-in the pens) keeps what the leader's d20 needs in long number 18 (`TALK`); the script leaves its roll there (100 to 119), which the
-Loader tells in the dice log and puts the need back. Under the need, the excuse and his answer are said and his menu goes on. The
+First the thief may slip away unnoticed, then talk the way out ([picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets)). The script
+had 21 bytes of room left, so it rolls neither: the Loader (`TrusteeTalk`, each pass in the pens) throws both dice ahead and keeps what the
+leader's next failed pick comes to in long number 18 (`TALK`: 1 unnoticed, 2 talked away, 3 a fight). The script goes by it and
+puts 100 (`USED`) there; the Loader then tells the dice in the dice log and throws the next. Unnoticed, "He doesn't notice." is said and his menu
+goes on with the pick in it. Talked away, the excuse and his answer are said and his menu goes on without it. The
 Loader then remembers the thief and writes 50 (`WARY`): the command that offers the pick (local 13, at 8ABh) jumps to a test of it, so he isn't
 tried again at that thief level. With no Loader running, it is a new game's 0 and every failure is a fight. Tests: `TrusteeTalkTests`.
 
@@ -769,6 +820,12 @@ the debt before flag 357, pays 5,000 ceramic and drops the piece only if still o
 payment lines are new. The ssurrans leave and the debt clears. When Wyrmias is gone, MAS 3 can
 spend bit 8 and leave Red Slaads in the dead village even if the party has yet to collect.
 That ending now preserves the other bits of number 52.
+
+**The Gem Fields' false domes.** Region 6 has two (kind -2028, at (17, 52) and (65, 72)): a cord, and 500 XP to whoever
+disarms it. In the game as sold a dome kept its trap after that, or after the cord went. Every touch of one starts at 1271
+in GPL 164. The disarmed or sprung one is marked there (8192 for the west one, 16384 for the east one, in number 51) and its
+kind becomes -2025, the ordinary dome's, at the next touch. It can't be changed as the ambush is made: command 25h loads
+the area's things again once the script ends, and the dome comes back as it was.
 
 ## New spells (wizard and 6th-level priest)
 
@@ -1716,6 +1773,13 @@ off the map there (5Eh to region 255), as the game's own Semyon is (the party fi
 on ends where it starts). 138 is then 5. One held up on his way is taken off after 30,000 runs.
 Then the party's turn, as in the game.
 
+**His sheet.** The game gives a new creature the sheet already in memory whose own word (+10h) is its record's, and
+fills a free one of its twelve only when there is none (21A0Fh); it frees a sheet once nobody has it (211DFh). The pens'
+defiler was made from Dinos's record with its word, -78, which the Trustee, Gilal, Mirlon and Scar's henchmen have
+too, so all eight had his classes and, after a win, his strength. His record has a word of his own now (-1000);
+`ownsheet.give` moves him in a save from before, and `celgor.mend_slaves` puts the others' sheet and hit points right.
+The pens use eight of the twelve. The Tari's word (-7) is the Low Warrens' thugs' too: -1060 now (`monsters.Manual.own`).
+
 **The pens.** The pens' entity table puts the defiler (object 1000, named Kalzith in the record) in his pen
 in every game the Loader made. With 138 at 5 the dice log
 names that creature Celgor in the pens (`rename`, its object 1000) and gives him the arena's
@@ -1745,7 +1809,10 @@ log changes Celgor's map thing instead (`celgor.own_figure`, run from the `Show`
 3150): a thing of object 296 drawn as 2123 in the arena while the leader is on no side or 138 is 1 or 3
 (his walk to the gate, when the party may be on its side again), or of object 1000 in the pens with 138
 at 5, gets +18h = 3150 and +0Fh (its picture cache slot) = FFFFh; the view is drawn again (DSCLOG's
-redraw word) and the game loads 3150, and 3151 in a fight, as for any picture. The show's line at the
+redraw word) and the game loads 3150, and 3151 in a fight, as for any picture. Whether the copy holds his pair
+(`celgor.figure_in`) is asked once a game; on Dark Sun Recompiled 3150 has the frames of a figure that moves while it
+stands after its own 15 (`idle.grown_from`), and the steps are the Defiler's, whose picture has the same number of frames
+of the same sizes. The show's line at the
 gate and the pens' talk (`kalzith.conversation`: 121 with 138 at 5, the old face 101 else, which nobody sees now) show portrait 121.
 
 ## Semyon
@@ -1808,8 +1875,17 @@ menu's part goes to the same command followed by the new questions' flags
 with the new questions after its last about someone. Each then jumps back to
 where the game's script carries on.
 
+Celgor's questions show with 138 at 5 (found in the pens, alive or dead) or at 6, `LOST_GONE`: dead in the
+opening show, where the Announcer names him to the party ("This day the mage Celgor will battle a fearsome
+rampager.", script 2 at 2536h). An `Ask`'s `instead` lists the answers that take the usual one's place, each
+with its test. At 7 (`OLD_GONE`, a show no Loader watched) there is no question: he may have won it.
+
+The Trustee's script is nearly full, so his answers go where the game's own menu was (`with_asks`' `reuse`,
+`_in_old_menu`): the jump put over that menu leaves some 390 bytes of it that nothing runs. An answer that
+doesn't fit there goes after the script's end like the rest.
+
 That (with [his busy line](DEVELOPMENT-CHARACTERS.md#picking-pockets)) makes the Trustee's script
-11,355 bytes, and the game reads every script into one buffer of 10,000 bytes
+11,237 bytes of the 11,376 it may have (`pensasks.LONGEST`), and the game reads every script into one buffer of 10,000 bytes
 (a script that calls into another reads it in over its own). One of 9,800
 bytes ran; one of 10,000 ended with "BAD GPL EXIT" (the game's own largest is
 9,792). So the Loader's copy of the game makes the buffer 11,776 bytes where
@@ -2052,7 +2128,7 @@ each) and the stats the Isles' maps give them (`test_arenafoes` compares the two
   but the giant, the second the Wall-Walker or the giant) and takes one pick in five for it, while fewer than
   seven kinds are in. It counts as one kind (local flag 28), so a wave's size and picture memory stay the game's.
 
-The script is 11,364 bytes with every change of ours, of the 11,376 it may have (`pensasks.LONGEST`): 12 left. The
+The script is 11,349 bytes with every change of ours, of the 11,376 it may have (`pensasks.LONGEST`): 27 left. The
 objects' copy is made again when `art/grey-isles` changes (`prepcache.key`). Wake of the Ravager has no such arena.
 Verified: [log](../playtest/logs/2026-12-22-arena-new-creatures.md).
 
@@ -2123,6 +2199,29 @@ DSCLOG2's `NS_SCROLL`. Checked in play (`playtest/logs/2026-11-27-ravager-defile
 Tyr's ambush made a defiler by its object (a test edit) was given a Spellbook of Blink (9,000), which lay in its
 body's container after it died, and Ar'Anda read it: `YOU LEARN THE SPELL`.
 
+## Gifts
+
+([In the bugs page](GAME-BUGS.md#scripts-that-stuck-or-ran-twice).) `gifts.py`, both games, over every script as the
+Loader's copy has it by then.
+
+- The scripts give with command 39h (how many, minus the object, to whom, from whom; 9999 for a new item). It returns 0 when
+  that pack is full or the giver hasn't the item, and the script then leaves a new one on the ground (25h).
+- Each such place tries things 0 to 3 of the map, the party's members, after the one talking. An object number of 0 or more
+  is a thing's index to the routine (DSUN.EXE file 6B121h).
+- `FULL` is said only where the script says nothing itself. `MADE` lists what was only ever dropped, `NOT_HIS` the gifts from
+  things the giver doesn't have (the Sage's wand and gem). The zombie's scroll (GPL 51) had no drop at all.
+- `UNSEEN` lists the gifts that vanished with every pack full, `MIS_LAID` those that fell as another item. The narrator's line opens a
+  box of its own (2Ah): text printed after the scripts' CLEAR and before a new box is never drawn.
+- A place that finds no room in its script (GPL 146, one of two in the Loader's copy) stays as it was.
+- Tests: `test_gifts.py`.
+
+## Harm to the whole party
+
+([In the bugs page](GAME-BUGS.md#scripts-that-stuck-or-ran-twice).) The scripts' command 2Dh with 7FFEh harms each member in turn
+(Shattered Lands' DSUN.EXE file A45Ah, Wake's D01Eh). It read how much again for each from the cell where every command puts its
+numbers (3781h:B8h, 3C13h:B8h), and a member's death runs scripts that write there. `script_harm_kept` and its two companions keep both
+numbers in the routine's own two words. No helper is in it. Test: `test_script_harm.py`.
+
 ## Festivals
 
 ([In the features page](FEATURES.md#festivals).) `festivals.py`; the days themselves are
@@ -2140,9 +2239,12 @@ body's container after it died, and Ar'Anda read it: `YOU LEARN THE SPELL`.
   welcome to code after the script's end (`greeting_chunks`; the sequel's through `ravscripts`).
 - **The arena, Shattered Lands only** (script 2, `arena_script`, made in `kalzith`'s script pass): on a
   festival day the Announcer opens the visit with the festival (`OPENING`), a won wave's crowd throws
-  twice the purses (`CROWD`, and the quick win's awed crowd, `AWED_AT`), and the 1,000th visit promises
-  King Tectuktitlay's gifts that the next festival visit gives (`KING_GIFTS`, number 146). The words are in
-  the Loader's own script 225 (`WORDS_SCRIPT`, called from script 2; `kalzith.LOADER_SCRIPTS`).
+  twice the purses (`CROWD_AT`, and `AWED_AT` for the crowd awed by a win over a second wave, flag 13), and the
+  1,000th visit promises King Tectuktitlay's gifts that the next festival visit gives (`KING_GIFTS`, number 146). The
+  words are in the Loader's own script 225 (`WORDS_SCRIPT`, called from script 2; `kalzith.LOADER_SCRIPTS`). The
+  purses are counted after that call, in a part of ours ("count"): a call to another script (14h) clears the caller's
+  locals, the count too, so from 2.21.6 to 3.0.0 "The crowd throws money down to you." threw none
+  ([the log](../playtest/logs/2026-12-27-arena-coins.md)).
 - **The prizes, Shattered Lands only** (the sequel has none): the first arena visit on each festival of
   the game's first year gives two items (`PRIZES`, `PRIZE_WORDS`; numbers 141-145, `GIVEN`); in Teaquetzl
   (script 184, `village_script`) Chahl names a festival day, and prizes no visit gave are left in the

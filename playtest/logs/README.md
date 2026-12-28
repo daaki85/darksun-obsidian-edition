@@ -817,6 +817,10 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-25](2026-12-25-speakers-who-knew-too-much.md) | The old gardener, Cuetzal, Xicotencatl, the villa's guard and the temple hall: lines that no longer count on what the party may not have met |
 | [2026-12-25](2026-12-25-stronger-animals.md) | The Far Sands' soldier kanks and the jaguars under Draj's pyramid made stronger: twenty-one fights at levels 7 to 12, the paralyzing bite, the rake, an old save |
 | [2026-12-25](2026-12-25-world-map-travel.md) | Travel by the world map, both games: every refusal with its reason, foes near the way in, the hours in the log, the waylaid banner |
+| [2026-12-26](2026-12-26-tome.md) | Matthias's tome: a count of its own, blank after seven reads, full again seven days later |
+| [2026-12-26](2026-12-26-quelles.md) | Hiuwar and Quelles: her weapon handed over, the peace no longer lost |
+| [2026-12-26](2026-12-26-bracelets.md) | The psionic bracelets: Mind Bar's power, and which seven nobody has |
+| [2026-12-26](2026-12-26-volcano-tapestry.md) | Wake's volcano tapestries: the way to the lava slab, and the two questions that warn of it; the monsters that stop fighting |
 | [2026-12-26](2026-12-26-shapeshift-helper-room.md) | Room for the druid's Shapeshift in both helpers: four routines to the tails, old against new |
 | [2026-12-26](2026-12-26-shapeshifter-kit.md) | The Shapeshifter on both games' kit page, and an older roster's Wanderer opened in the new build |
 | [2026-12-26](2026-12-26-beast-figures.md) | The druid's beasts as figures: every pose on a druid in both games, the animation script that goes with a picture, falling in time |
@@ -856,7 +860,39 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26](2026-12-26-feature-shorts.md) | The first one-feature short, the wide view: clips, clicks and music |
 | [2026-12-26](2026-12-26-beast-form-study.md) | A study for the druid's Shapeshift: poison by attack, a spell's weapon in the hand, what a fight writes anew on the sheet, both games |
 | [2026-12-26](2026-12-26-draj-play-notes.md) | Notes from Draj's side stories played through, and the item box's words after Codex's check (issues #1809 to #1813), on Dark Sun Recompiled |
+| [2026-12-26](2026-12-26-wake-panel-and-opening.md) | Wake's second log panel, the opening's narration told again after F9, F9 soon after F5, and a false alarm from writing past the creatures' table |
+| [2026-12-27](2026-12-27-f9-while-walking.md) | F9 while the party walks: the map drawn over the LOAD window, both games, the cause, before and after |
+| [2026-12-26](2026-12-26-chests-left-behind.md) | Chests left on the ground kept through a full area, both games: the cause, before and after |
+| [2026-12-26](2026-12-26-import-difficulty.md) | Wake of the Ravager: the difficulty that jumps to Hideous with a character the player made in Shattered Lands, before and after |
+| [2026-12-26](2026-12-26-healing-over-the-maximum.md) | Healing past the maximum: the cause in both games, before and after |
+| [2026-12-26](2026-12-26-followers.md) | Allies who stay behind: the far search made at every turn, the wait between steps, the spiders taken off the map |
+| [2026-12-27](2026-12-27-quick-patch.md) | 3.0.1 on Dark Sun Recompiled 0.3.1, both games: loading, walking, F9, a fight, RESTART into a party of one; psionic marks left on the creation screen after RESTART |
+| [2026-12-27](2026-12-27-quick-saves-and-old-map-names.md) | Quick saves with the older ones only in the cloud, with their folder gone, in turns with RecompLauncher and after a second start, and a friend's map under your map's old name: both games beside 3.0.0, two faults found |
+| [2026-12-27](2026-12-27-log-lines-and-shop-key.md) | The log's new lines (Lifebinder, class change, gifts, haystack, safes), S during a merchant's talk and the dead keyboard's cause, creation's free score points, figures under a window: both games |
+| [2026-12-27](2026-12-27-old-lists-last-rows.md) | Wake of the Ravager: the catacombs' black (the map's own rock), the difficulty window in the first scene, damaged saves, the tome and bracelets in the wide view |
+| [2026-12-27](2026-12-27-psionicist-taken-back.md) | A psionicist clicked on and off on the creation screen: the disciplines stuck, and a cleric keeping all three; both games, and the unmodded one |
+| [2026-12-27](2026-12-27-wards-wake-faults.md) | ElWardoLoco's findings in Wake: the shell, breaking free, the quiet tunes, a save made in a web, before and after |
+| [2026-12-27](2026-12-27-walk-without-waits.md) | Each square of a walk waited an eighth of a second since 3.0.0: found and mended, both games on Recompiled |
+| [2026-12-27](2026-12-27-small-faults.md) | The review's smaller faults: a follower beside the leader, the arena after RESTART, the king's scroll, F12, both games before and after |
+| [2026-12-27](2026-12-27-end-move-window.md) | The END MOVE window cut off at the left edge, both games before and after; the grey-green screen of a new game is the original's |
+| [2026-12-27](2026-12-27-sheet-columns.md) | The wide character sheet's columns in line, both games on Recompiled |
+| [2026-12-27](2026-12-27-bracelet-carriers.md) | Wake of the Ravager: the six foes with a bracelet killed, followers who fall behind, the Underdark white after a second test jump |
+| [2026-12-27](2026-12-27-restart-leader.md) | A new game stood still after RESTART with a smaller party: the last leader's number, both games, the mend |
+| [2026-12-27](2026-12-27-swapped-item.md) | An item held on the pointer, swapped for one on the ground: where it goes, both games before and after |
+| [2026-12-27](2026-12-27-seed-question.md) | No to "Do you plant the seed?" in the Sand Oasis stopped the game: the cause, and every other yes or no question read |
+| [2026-12-27](2026-12-27-no-way-ends.md) | The Upper Mines stood still: somebody sent off the map's edge, both games, the cause and the mend |
+| [2026-12-27](2026-12-27-hourglass-stands-still.md) | Wake's Lower Mines stand still at the Hourglass: an animation with no steps |
+| [2026-12-27](2026-12-27-empty-first-place.md) | A new party with the first place empty, both games: nobody on the map, the cause and the mend |
+| [2026-12-27](2026-12-27-names-to-click.md) | A click on a name Alt shows, for things behind people and walls: both games, DOSBox and Recompiled, mouse and controller |
+| [2026-12-27](2026-12-27-controller-keys-page.md) | The controller's buttons on the Keys page, both games on Recompiled |
+| [2026-12-27](2026-12-27-music-on-pages.md) | The music under the Journal, calendar, Keys and map pages, and the menu's song after RESTART: before and after, both games, both programs |
+| [2026-12-27](2026-12-27-arena-coins.md) | The arena's crowd money: said, not thrown, after a win over one wave; counted after the words now |
+| [2026-12-27](2026-12-27-hidden-thief-waits.md) | A hidden thief who waits stays hidden, both games, to the backstab |
+| [2026-12-27](2026-12-27-night-natural-attacks.md) | The night's penalty on claws, bites and fists, in both games |
+| [2026-12-27](2026-12-27-kits-natural-attacks.md) | The kits' to hit and damage on claws, bites and fists, in both games, before and after |
 | [2026-12-27](2026-12-27-level-up-windows.md) | A level up's windows on Recompiled's wide view: the pointer and the size, both games |
+| [2026-12-27](2026-12-27-celgor-own-sheet.md) | Celgor and the Tari on character sheets of their own: from saves, and a new game with the show won |
+| [2026-12-27](2026-12-27-red-hits-and-strip.md) | Red hits that faded with the idle movements, and a strip of old map after a scroll |
 
 ## files/
 
@@ -1066,3 +1102,44 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26-whole-map-build.py](files/2026-12-26-whole-map-build.py) | [The whole map](2026-12-26-whole-map.md): makes the map, with every page opened and closed after each step, saves it and opens it again |
 | [2026-12-26-whole-map-sweep.py](files/2026-12-26-whole-map-sweep.py) | [The whole map](2026-12-26-whole-map.md): types in every box of every Scripts page, changes tab and comes back: kept, refused or lost |
 | [2026-12-26-whole-map-test.py](files/2026-12-26-whole-map-test.py) | [The whole map](2026-12-26-whole-map.md): opens the saved map and starts **Test from here** |
+| [2026-12-27-cloud-only-saves.c](files/2026-12-27-cloud-only-saves.c) | [Quick saves and old map names](2026-12-27-quick-saves-and-old-map-names.md): a library for `LD_PRELOAD` that lists the saves named in a file but can't open them, as a synced folder without internet |
+| [2026-12-27-own-map.py](files/2026-12-27-own-map.py) | [Quick saves and old map names](2026-12-27-quick-saves-and-old-map-names.md): writes a small map of a player's own with one item on the way, for either game |
+| [2026-12-27](2026-12-27-slip-away.md) | A failed pick slipped away from unnoticed, both games and the Trustee |
+| [2026-12-27](2026-12-27-journal-speakers.md) | People who share a portrait told apart in the Journal, both games; the arena's other bound prisoner |
+| [2026-12-27](2026-12-27-zombie-door.md) | The secret door of the pens' zombie, shut for good by a way back in, and the repair |
+| [2026-12-27](2026-12-27-ask-about-lost-celgor.md) | The Trustee and Dinos asked about a Celgor who died in the arena's opening show, and about one who won it |
+| [2026-12-27](2026-12-27-save-after-a-failed-one.md) | A save made after one that failed can't be loaded: both games in DOSBox and on Recompiled, before and after, and a disk really full |
+| [2026-12-27](2026-12-27-journal-playtest-faults.md) | The Journal's missed answers, Wake of the Ravager's letters, and what Arslan and Notaku want, both games |
+| [2026-12-27](2026-12-27-creation-round-two.md) | The creation screens' finds, round two: a board that never closed, Detonate given unasked, spheres and spells lost, and Wake's resting light |
+| [2026-12-27](2026-12-27-names-and-words.md) | People with two names in Wake's Journal, spelling slips in both games' talk, and the dice log's line for a rest at full health |
+| [2026-12-27](2026-12-27-more-slips-and-wrong-words.md) | More slips in Wake's talk, healing at rest named rightly, the font's "Cannot raise", and "Feebleminded" under two portraits |
+| [2026-12-27](2026-12-27-playtest-finds.md) | The playtests' first finds: rolls lost at DONE, picks lost, another foe's chance to hit, a small reply list, the bright map round a window |
+| [2026-12-27](2026-12-27-sheet-fight-numbers.md) | A made character's numbers in both games: starting XP, saves and AC after DUAL, an Elementalist's slots, damage lines, Domination's cost, a new bow's line, Cell Adjustment at a rest, before and after |
+| [2026-12-27](2026-12-27-wake-playtest-faults.md) | Wake of the Ravager's faults from the playtests: spell pages, looted coins, F5 in a fight, Kalaobuta's things, warm rooms, area maps |
+| [2026-12-27](2026-12-27-wake-spells-against-the-book.md) | Nine spells of Wake of the Ravager cast beside the book: Control Undead, Return to the Earth, Death Fog, Restore, Delayed Blast Fireball and more; damage spells do nothing to undead. Then the seven mends, played in both games |
+| [2026-12-27](2026-12-27-controller-fps-button.md) | A controller's RT and left stick pressed show the frames a second or hide them: the map, a fight and windows in both games |
+| [2026-12-27](2026-12-27-sl-playtest-faults.md) | Shattered Lands' second half: the playtest's faults mended, and which were left and why (the slavers' guard, the tohr-kreen's bite) |
+| [2026-12-27](2026-12-27-first-evening.md) | A beginner's first evening, both games, for the manual's page: the opening, the first fights, the arena's clock, healing, the rest, a party made, a fight lost |
+| [2026-12-27](2026-12-27-draj-isles-faults.md) | Draj's and the Isles' faults from the playtests: the drained high templar, the stones, INFO on the Manual, a torch's value |
+| [2026-12-27](2026-12-27-window-pictures.md) | The creation windows in mid-game, both games: wrong small portraits after ADD and NEW, a preserver's spell windows, the cut EXIT |
+| [2026-12-27](2026-12-27-wide-area-arrivals.md) | Entering an area in the wide view, both games: the small first picture, green shadows, the view run off from the party, ways out in the hidden first row, the menu button over a doorway |
+| [2026-12-27](2026-12-27-sl-faults-second.md) | Shattered Lands: the computer's turn that never ends, a dead leader, Toonuu's price, G while aiming, Stuck beside a foe |
+| [2026-12-27](2026-12-27-combat-log-faults.md) | The combat log, both games: a fight's summary by the hit points that went, a save loaded in a fight or after one, another save's hit points told as wounds |
+| [2026-12-27](2026-12-27-draj-isles-small-finds.md) | Six small finds in Draj and the Isles on Recompiled (crates, ssurran young, the sinkhole, the brew, the warning, water jars), and saves of 3.0.0 |
+| [2026-12-27](2026-12-27-followers-let-pass.md) | Followers who shut the party in, both games: Scar's men, Churrr's thugs, gathering on the move |
+| [2026-12-27](2026-12-27-sl-faults-third.md) | Shattered Lands' faults, third batch: the fallen that hold a fight on, END MOVE over a Stuck member, Grease that held nobody, what a fight's end leaves (Bless) |
+| [2026-12-27](2026-12-27-drawing-finds.md) | Every figure gone in a long fight (Shattered Lands), orange ground and green trees at midnight, Tab to foes outside the fight, both games, and the one-color figure under a window, the mine car's orange flash, the Ringing Mountains' area map |
+| [2026-12-27](2026-12-27-creation-leftovers.md) | The creation playtest's last finds played again, both games: memory after each preserver, STORE and RECALL under ADD, spells passed on, a click on the ground after NEW, the earth Crusader's sword, the unmodded games' armor class |
+| [2026-12-27](2026-12-27-volcano-arrival.md) | Wake's seal scene and the arrival in the Volcano Core, its clock over a save and load, lava drawn in patches |
+| [2026-12-27](2026-12-27-wake-quest-repeats.md) | Wake: Notaku's later hides, his talk staying open, and Generoe's patch dug twice |
+| [2026-12-27](2026-12-27-talks-keep-place.md) | Coming back from another script clears a talk's locals (measured); Notaku pays for his first deal and remembers it |
+| [2026-12-27](2026-12-27-runner-eggs-and-asquir.md) | Wake: the red egg taken, Asquir's fifteen questions, and the calls that keep a talk's locals |
+| [2026-12-27](2026-12-27-sprung-domes.md) | The Gem Fields' false domes once sprung: why a changed thing gets its old kind back after an ambush; Wake's trapped grates pay once |
+| [2026-12-27](2026-12-27-headquarters-assault.md) | The Draxans' assault that never ended after one shot from outside a fight: when a death's script runs, a watch on the leader, two stuck saves freed |
+| [2026-12-27](2026-12-27-rhone-and-the-temple.md) | Rhone, who opens the Verini temple, never came after one shot from outside a fight: seen, mended, a stuck save freed; which other scenes can and can't hang |
+| [2026-12-27](2026-12-27-jann-camp-place.md) | Wake's world map: the Jann's oasis moved to the shore of the Sea of Silt, with the sources |
+| [2026-12-27](2026-12-27-defeat-and-reload.md) | A defeat, a reload and no autosave, both games; the still view at a fight in the wide picture |
+| [2026-12-27](2026-12-27-log-window-in-a-fight.md) | The combat log's window that went away while the foes acted, on Dark Sun Recompiled: why, and the mend played |
+| [2026-12-27](2026-12-27-celgor-figure-recompiled.md) | Celgor drawn as himself again on Dark Sun Recompiled: why the dice log no longer knew his picture |
+| [2026-12-27](2026-12-27-click-ends-a-voice.md) | A click ends a voice in Wake's spoken scenes on Dark Sun Recompiled, and the second arrow it showed in DOSBox |
+| [2026-12-27](2026-12-27-manual-pictures.md) | Every picture of the manual beside the games as they are: 12 taken again in widescreen, and what the comparing found |

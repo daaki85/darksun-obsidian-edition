@@ -78,6 +78,7 @@ class OptionsTests(unittest.TestCase):
         v.picture.set("tv")
         v.engine.set("dosbox-x")
         v._show_midi(2)
+        v.recompiled_fps.set(True)
         v.recompiled_full_log.set(True)  # (Dark Sun Recompiled's section: off by default)
         v.recompiled_zoom.set("3x")
         v.recompiled_rim.set("15 times a second")
@@ -199,11 +200,19 @@ class OptionsTests(unittest.TestCase):
         v.recompiled_glide.set(False)
         v.recompiled_zoom.set("4x")
         v.recompiled_rim.set("20 times a second")
+        v.recompiled_fps.set(True)
         v.recompiled_full_log.set(True)
         v._options_changed()
         env = launch.recompiled_env(self.saved())
-        self.assertEqual([env.get(k) for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_LOG")],
-                         ["0", "0", "4", "20", "full"])
+        self.assertEqual([env.get(k) for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_FPS", "DS_LOG")],
+                         ["0", "0", "4", "20", f"1 since {self.saved()[launch.FPS_SINCE]}", "full"])
+        with unittest.mock.patch.object(viewer.time, "time", lambda: 5.0):
+            v.recompiled_glide.set(True)
+            v._options_changed()
+            self.assertNotEqual(self.saved()[launch.FPS_SINCE], 5)  # (another box's click is none of this one's)
+            v.recompiled_fps.set(False)
+            v._options_changed()
+        self.assertEqual(launch.recompiled_env(self.saved()).get("DS_FPS"), "0 since 5")
         v.recompiled_wide.set(True)
         v._recompiled_wide_chosen()
         self.assertIn("Wide (960x540)", v.window_box.cget("values"))
@@ -800,7 +809,7 @@ class OptionsTests(unittest.TestCase):
                                    lambda *a, **kw: asked.append(a[1]) or answer):
                 self.viewer.take_party_to_wotr()
             self.assertEqual(calls, [] if want is None else [(args, {**want, "agreed": same, "without": False})])
-            self.assertIn("Jenna, place 7 of the roster", asked[-1])
+            self.assertIn("names:\n  Jenna\n", asked[-1])
         same.clear()
         lost.append("Jenna")  # (the file of an earlier transfer's items is gone: asked first)
         for answers, want in (([False], []), ([True, False], []),
@@ -845,9 +854,15 @@ class OptionsTests(unittest.TestCase):
             self.addCleanup(p.stop)
         real_tk = tk.Tk
 
-        def closing_tk():  # (the report closed as soon as it is up)
+        def closing_tk():  # (the report closed as soon as it is up, not the small windows that say what goes on before it)
             root = real_tk()
-            root.after(50, root.destroy)
+
+            def close():
+                if any(isinstance(part, tk.Text) for window in root.winfo_children() for part in window.winfo_children()):
+                    root.destroy()
+                else:
+                    root.after(50, close)
+            root.after(50, close)
             return root
         with mock.patch.object(mod.tk, "Tk", closing_tk):
             self.assertEqual(cli.main(["transfer"]), 0)

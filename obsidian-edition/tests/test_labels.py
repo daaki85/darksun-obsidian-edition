@@ -2,8 +2,9 @@
 
 import struct
 import unittest
+from unittest import mock
 
-from dsloader import combatlog, labels
+from dsloader import combatlog, dicelog, labels, shadows
 
 HDR, BASE, DAC, TAIL, SLOTS_OFF = 0x2000, 0x1F00, 0x3000, 0x350, 0x20
 
@@ -57,6 +58,34 @@ class LabelTests(unittest.TestCase):
         self.assertLessEqual(labels.width(font, name), labels.WIDTH_MOST)
         self.assertTrue(name.startswith("Lesser Water Elem."))
 
+    def test_none_under_the_load_window(self):
+        """F9 soon after F5: "Quick save" over the leader came off with the LOAD window up, and the map was drawn over it."""
+        guest = Guest()
+        log = object.__new__(dicelog.DiceLog)
+        log.__dict__.update(_trip=None, _quick_dir="there", game_dir="there", tsr_hdr=HDR, guest=guest, floating_names=True,
+                            game=mock.Mock(guest=guest), _labels=labels.Labels(), _labels_font_tried=True, _panel=mock.Mock(),
+                            _shadows=mock.Mock(), _big=mock.Mock(), _large=mock.Mock(), _casts=mock.Mock(), hit_hover=True)
+        log._labels.font = Font()
+        log.game.whose_turn.return_value = 0
+        log.quicksave = mock.Mock(log_going=False, load_up=False, label="Quick save", **{"tick.return_value": []})
+        log._quick_pass(False, 1.0)
+        self.assertTrue(slot(guest, 0)[0])
+        guest.write(HDR + shadows.TSR_VIEW_REDRAW, b"\0\0")
+        log.quicksave.log_going = log.quicksave.load_up = True
+        log.quicksave.label = "Quick save"  # (a save that ends in the pass that asks for the window)
+        log.quicksave.log_hidden.side_effect = lambda gd: self.assertEqual(  # (off, and the map drawn again, before the window)
+            (slot(guest, 0)[0], guest.read(HDR + shadows.TSR_VIEW_REDRAW, 2)), (0, b"\1\0"))
+        log._quick_pass(False, 1.5)
+        log.quicksave.log_hidden.assert_called_once()
+        guest.writes.clear()
+        log.quicksave.log_going = False
+        log._quick_pass(False, 1.6)
+        self.assertEqual(log._drawn(9.0), [])
+        log._hover_pass(9.0)
+        log._usable_key(9.0)
+        self.assertEqual(guest.writes, [])
+        log._big.update.assert_called_once()  # (the rules' tables go on)
+
     def test_show_and_tick(self):
         """A label's slot: its number written last (DSCLOG never puts a half-written one); the same
         text over the same figure kept longer; a full set's oldest taken; gone when its time is up."""
@@ -105,6 +134,42 @@ class LabelTests(unittest.TestCase):
         self.assertEqual([slot(guest, n)[0] != 0 for n in range(2)], [True, False])
         lab.tick(guest, HDR, 11.0 + labels.CHARGE_FOR)
         self.assertEqual(slot(guest, 0)[0], 0)
+
+    def test_a_name_can_be_clicked(self):
+        """LBL_CLICK: a bit for each slot with a thing's name in it, off while the slot is rewritten and for any other label."""
+        guest, lab = Guest(), labels.Labels()
+        lab.font = Font()
+        mask = lambda: guest.read(TAIL * 16 + SLOTS_OFF + labels.CLICK, 1)[0]
+        lab.show(guest, HDR, 2, "Miss", labels.MISS_INK, 1.0)
+        self.assertEqual(mask(), 0)
+        lab.names(guest, HDR, [(5, "Door", labels.MISS_INK, 20), (6, "Chest", labels.MISS_INK, 30)], 1.0)
+        self.assertEqual((mask(), lab.named()), (0b110, {5: 20, 6: 30}))
+        guest.writes.clear()
+        lab.names(guest, HDR, [(5, "Door", labels.MISS_INK, 32), (6, "Chest", labels.MISS_INK, 30)], 1.1)  # (moved up)
+        self.assertEqual((mask(), lab.named(), slot(guest, 1)[3]), (0b110, {5: 32, 6: 30}, 32))
+        at = TAIL * 16 + SLOTS_OFF
+        self.assertEqual(guest.writes[:2], [(at + labels.CLICK, b"\4"), (at + labels.SIZE, b"\0")])
+        self.assertEqual(guest.writes[-1], (at + labels.CLICK, b"\6"))
+        lab.show(guest, HDR, 7, "Miss", labels.MISS_INK, 1.2)
+        lab.show(guest, HDR, 8, "Miss", labels.MISS_INK, 1.2)  # (no slot free: a name's)
+        self.assertEqual(bin(mask()).count("1"), 1)
+        lab.names(guest, HDR, [], 1.3)
+        self.assertEqual((mask(), lab.named()), (0, {}))
+
+    def test_a_restarted_loader_clears_the_clicks(self):
+        guest, lab = Guest(), labels.Labels()
+        guest.mem[TAIL * 16 + SLOTS_OFF + labels.CLICK] = 0b1010
+        lab.tick(guest, HDR, 1.0)
+        self.assertEqual(guest.read(TAIL * 16 + SLOTS_OFF + labels.CLICK, 1), b"\0")
+
+    def test_place(self):
+        """As DSCLOG's LABEL_WHERE: over the feet, kept on the screen; under the feet near the view's top."""
+        self.assertEqual(labels.place((100, 150), (40, 11), 34), (80, 105))
+        self.assertEqual(labels.place((5, 150), (40, 11), 34), (0, 105))
+        self.assertEqual(labels.place((315, 150), (40, 11), 34), (280, 105))
+        self.assertEqual(labels.place((100, 60), (40, 11), 34), (80, 62))
+        self.assertIsNone(labels.place((100, -5), (40, 11), 34))
+        self.assertEqual(labels.box(Font(), "ab"), labels.masks(Font(), "ab")[:2])
 
 
 if __name__ == "__main__":

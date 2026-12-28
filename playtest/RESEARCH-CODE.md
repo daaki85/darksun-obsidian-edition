@@ -6,6 +6,16 @@ The game's scripts and code, the unchanged game, a game in DOSBox-X and the engi
 
 ## Scripts and the game's code
 
+**A script's IF and ELSE** (both games, Wake's DSUN.EXE DA47h, DAA2h and E02Eh; 2026-12-27,
+[log](logs/2026-12-27-wake-quest-repeats.md)). An IF jumps on the whole test, but keeps only its low byte for the ELSE. Coming back
+from another script clears every local flag, number and text ([log](logs/2026-12-27-talks-keep-place.md)): set what the talk still reads again
+after an award. Wake keeps them where the call stands between `34 (29, ...)` and `34 (30, ...)`, as 197 of its 797 calls
+into another script do ([log](logs/2026-12-27-runner-eggs-and-asquir.md)). Shattered Lands has no such pair.
+After a true test of 256, 512 and so on, both halves run, so write `(n & 512) != 0`. A true test from a plain `& 128` is
+safe. An ENDIF with no IF drops the nesting below 0 and the game ends the script: a repair that takes a TEST and its IF
+takes the ENDIF too. A call keeps the nesting, so a return inside an IF is fine. `tests/test_quest_repairs.py` runs talks
+by these rules.
+
 - **What is under the pointer** (logs/2026-11-18-hit-chance-hover.md): **DS:0BCBh** is the thing
   the game last found under its pointer on the map (FFFFh: none), from the finder a click uses
   (25B52h: the front figure with a pixel there); the routine that keeps it (1E126h) lights the
@@ -77,7 +87,7 @@ The game's scripts and code, the unchanged game, a game in DOSBox-X and the engi
   DS:42CCh (+0 the place in the script, +2 the script, +4 the object's id, the number negated as
   the scripts write it, +6 a use-with's other id, +0Bh the next record's index, FFFFh the last),
   the lists' heads words in segment 377Eh plus the load segment (+0Fh talk, +11h attack, +13h
-  look, +15h use, +17h use with; +09h the tile and box triggers). DSUN.EXE 967Ah is the game's own
+  look, +15h use, +17h use with; +05h the one-square triggers, +09h the boxes). DSUN.EXE 967Ah is the game's own
   "what can be done with this thing" (bits 4 talk, 2 attack, 8 look, 10h use, 20h use with). A
   thing's id: an item record's first word, a creature record's +6. `dsloader.usable.triggers(gd)`
   reads the lists; `usable.py` prints what the Loader would mark.
@@ -135,6 +145,13 @@ layout's `hooks`, `"instead":true`, before the exit's move or its question's yes
 square: the arrow keys do the rest. A loaded save keeps the triggers its map had, so a trigger added to that map shows only
 after the party has left and come back. After `ravload.sh`, kill `$WORK/rav.pid` before the next one: it leaves the last DOSBox running.
 
+**Who holds a square** (2026-12-27, [log](logs/2026-12-27-followers-let-pass.md)): the walk map (far pointer DS:0556h, the sequel's DS:0538h;
+128 x 98, a byte a square) has 80h for a wall and 40h for a taken square. Routines (Shattered Lands, segment 142Fh): 0DCh asks for the 40h,
+52h marks, 83h clears, 26Dh takes the party's own marks off and 2B9h puts the living members' back, by the places at DS:0546h (4 bytes a
+member; 129, 99 is "nowhere"). The sequel's (15AFh): 0E1h, 5AAh, 5FBh, 648h, 692h, DS:0528h. An order is 13h bytes at 3972h:08A6h (3F49h:08A3h):
+whom or where, and the order at +4 (11 follows, 10 walks up to talk, 18 goes for the party). The source of the code that lets people
+past followers is `followers/`; `python3 followers/build.py check` holds it against the patches.
+
 ## The unchanged game
 
 For a comparison with the game as it shipped (no DSCLOG, no Loader, no dice log;
@@ -179,6 +196,9 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   libfluidsynth-dev libgl-dev libxkbfile-dev libxrandr-dev libasound2-dev libsdl2-net-dev`, then
   `./autogen.sh && ./configure --enable-sdl2 && make -j4`; the program is `src/dosbox-x`). It is
   lost with the container: build it again.
+  **Quicker, with no build** (2026-12-27): Ubuntu's own later package runs on 24.04 as it is. Fetch
+  `dosbox-x_2025.02.01+dfsg-1_amd64.deb` from `archive.ubuntu.com/ubuntu/pool/universe/d/dosbox-x/`,
+  `dpkg-deb -x` it into a folder and use `usr/bin/dosbox-x` there.
 - **`PT_DISPLAY=:59 PLAYTEST_WORK=DIR sh start_dosboxx.sh /path/to/dosbox-x [name=value ...]`**
   starts the mod in DOSBox-X with the Loader's own configuration for it (window single, no quick
   saves or autosaves), an Xvfb on that display if there is none (1600x1000), and the dice log
@@ -334,6 +354,13 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   the program with `DS_WIDE=0` for it. The sequel's `ravgo.py` and `ravfight.py` don't follow the program (the
   party walked but they read it standing still, 2026-12-20): walk with `ravclick_recomp.py` clicks (the plain arrow up
   the street meets Tyr's thieves) and fight with Computer Control on the USE screen.
+- **In a death's script the dying one still counts as near** (2026-12-27, logs/2026-12-27-headquarters-assault.md): the distance test (80h)
+  finds it. Set a sight watch (1Bh) on the leader (local big number 37) and look in its script, on the next pass. A fight's end (event F461h in
+  Wake) comes only from a fight: a foe killed by one shot from outside brings its death (F460h) alone.
+  Set the watch last: it can end the script that sets it (logs/2026-12-27-rhone-and-the-temple.md).
+- **What a script changes on a thing is lost if it then makes creatures** (2026-12-27, logs/2026-12-27-sprung-domes.md): after
+  command 25h the game loads the area's things again as the script ends, and the changed one has its old kind back. N39 and N40
+  name the new creature from then on. Keep the change in a saved number and make it at the thing's next touch.
 - **A helper that sends the game elsewhere** (2026-12-17, logs/2026-12-17-free-look.md): the program numbers each
   routine's code from the routine's own segment (SL's in-view test 0AC0:AC7A runs as 1627:000A), so an INT
   handler that writes a game offset as the way back (`mov word [bp+..], 0xACC0`) sends it nowhere, and a
@@ -405,6 +432,9 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   At 5x with the camera as `pens-after-arena` loads, Legcrusher stands at about window (560,190); the eye
   at (578,175) opens his Look box beside him. `DS_WIDE_DUMP=FILE` writes each window frame's picture,
   the map picture before it (uint16 a pixel) and the window mask, for a look at what the mask kept.
+- **Is the game's own page out of step with the map?** (2026-12-27, logs/2026-12-27-red-hits-and-strip.md) `DS_WIDE_STATS=1` writes
+  `[wide-centre] different=N` in `dsun.log`, the dots of the live page that aren't the map's. Play a fight whose view scrolls, count
+  the lines of 1,500 or more, and do it again on the change: a leftover strip shows there before anyone sees it.
 - **The wide inventory's Loader lines need `PT_WIDE_SHEETS=1`** (2026-12-08, logs/2026-12-08-natural-attack-thac0.md): the
   class and kit lines under the portrait and the bite and claw THAC0 come from the Loader's party file
   (`widesheet.py`), which only the Loader's launch made. With it set, `start_recomp.sh` and `ravload_recomp.sh` give
@@ -416,6 +446,12 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   Loader that started the game wide would: for a 4:3 check (`DS_WIDE=0`) attach `python3 -m dsloader dicelog --pid PID`
   from `obsidian-edition/` instead (2026-12-09, logs/2026-12-09-wide-effects-read-lang.md). At 1920x1080, E on the map
   opens the Effects screen; its portraits are at window 510,320, 765,320, 510,620 and 765,620, and its inventory icon is at 535,900.
+- **The wide inventory by clicks, and beside the 4:3 page** (2026-12-27, logs/2026-12-27-sheet-columns.md): on a display of
+  1940x1130, `xdotool windowsize $W 1930 1113`, and add 5,28 to every place here. The title's LOAD SAVED GAME is at 960,592,
+  the first slot at 660,270 (Wake 795,270), LOAD at 1425,270. At this size Shattered Lands' title can take over a minute after
+  `start_recomp.sh`: look at a grab before the clicks. The four members are at 138,170 / 365 / 557 / 750. For
+  Recompiled's `tests/wide_sheet.py`, take the 4:3 page with `DS_WIDE=0` in a window of 970x753 (the picture 960x720) and read
+  pixel (3x + 1, 3.6y + 1.8) for each of the 320x200.
 - **A shop on the wide view, both games** (2026-12-12, logs/2026-12-12-wide-shop-shelf.md): at 1920x1080 (Xvfb
   1920x1200) the clicks are the window's own: from `selling-junk-celgor` (`selling-junk-user` has no pens' defiler since 2026-12-20) he is at window (905, 405) (the eye, his
   Look box, the lips at 990,470, then 1, two text-box clicks, 1, one click); from `ravager-after-ambush` `ravgo.py y
@@ -629,6 +665,12 @@ its first events, a print of them showed): `xdotool keyup Return` before startin
   build/ds1`, no `--cd`): a hang there is in the translated game, not the helper. The grate hang was the
   game reading a null animation pointer and walking the interrupt table; under DOS the table's contents
   end the walk, on the program they never did (recompiled #27 changed the unused vectors' segment).
+- **Make a lifted routine fail** (2026-12-27, logs/2026-12-27-save-after-a-failed-one.md): changing the game's code in memory does nothing on the program. With gdb, break
+  on the lifted function (`ds1o_fn_D3C24`; `$rdi` is the CPU at its entry), `finish`, and write its answer into ax (+0). The program stands still while gdb is
+  attached, so arm it in a Python script that detaches by itself.
+- **On a wide page of the sequel's, `ravclick.py` never arrives** (the inventory on the program: "pointer (160, 3)"), and walks the pointer out of the window. Put it back with
+  `xdotool mousemove 165 150`, and click the page's buttons at their places in the window.
+- **A full disk** for a test: the game's folder on a tmpfs of its own (`mount -t tmpfs -o size=400m`), filled with `dd` once the game is loaded.
 - **The sequel's `ravclick.py` needs DOSBox's window at 640x480**: a DOSBox window resized to 320x240 (to
   match the program's) makes every click land in the wrong place.
 - **Rebuild the program's mod entries before a comparison** (2026-11-29, logs/2026-11-29-recompiled-ravager-offices.md):

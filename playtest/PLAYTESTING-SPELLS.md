@@ -71,6 +71,7 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   the screen up and wait for a **portrait** (66,62 / 112,62 / 66,108 / 112,108): their icon
   "does nothing" until one is clicked, and through a portrait even Blood Flow lands on the party.
   Self spells (Minor Spell Turning) cast at the icon's click.
+  In Wake of the Ravager Blood Flow closes the screen instead and is aimed at a creature on the map.
 - **A cast that leaves the aiming pointer up holds the turn** (logs/2026-12-15-dwarf-halfling-saves.md): after a
   cast, G on that member said "Ester GUARDS" again and again and the turn stayed; `pointer.py walk` first, then G.
   **A foe's race for a saving-throw test**: `foeset.py C race=2 con=17` (the sheet's race is shared by its kind);
@@ -81,7 +82,8 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   worked with Move left) or the next. Moving a combatant in memory (DS:669Dh + 32n) moves neither
   its figure nor what a click finds.
 - **Crossed-out icons**: a caster hit just before its turn ("YOU WERE HIT" in the bar) has every
-  icon crossed for that turn; plain again the next round. Clicks on them do nothing, and RETURN TO
+  icon crossed for that turn, the psionic powers too; plain again the next round. Pointing at a crossed icon still
+  shows its name. Clicks on them do nothing, and RETURN TO
   GAME then a map click walks the caster instead. A caster hit before its turn can also fail to
   cast with its icons plain: try again the next round. Archers doing it turn after turn:
   [paralyze them](PLAYTESTING-FIGHTS.md#foes-in-a-test-fight).

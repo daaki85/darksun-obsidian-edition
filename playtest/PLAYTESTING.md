@@ -301,13 +301,16 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   F9's window opens about half a second after the key in SL, the combat log first taken off; look at it with the log shown
   (`panel.sh show`), as DS:0BC9h stays 1 under it. End a test with the window shut (Escape): a dice log started with it still up
   puts the log and the map's tiles over it (2026-12-25).
+  Try F9 with the party walking too, a far walk: that is when the map was drawn over the window (2026-12-27).
   With `quick_save` off, F9's window opens on the ordinary saves and Return loads `SAVE01`: copy the wanted save there.
   A game saved on the skimmer lands by itself some 8 seconds after it is loaded (2026-12-24).
   An autosave writes only its `SAVQ` file (no `CHARSAVE.GFF` or `DARKSAVE.GFF`): for a save to
   keep in `saves/`, use F1 (2026-12-08; `qsave.py 1` then said "no answer (1) in 20 s" in a new
   game's pens).
   - F5, F9 and the autosaves need the game's folder in the Loader's lock file. `start.sh`, `ravstart.sh` and
-    `start_dosboxx.sh` put it there (`notegame.py`); for a DOSBox started another way: `notegame.py PIDFILE FOLDER`.
+    `start_dosboxx.sh` put it there (`notegame.py`); for a DOSBox started another way: `notegame.py PIDFILE FOLDER`, and
+    with `recompiled` after it for Dark Sun Recompiled (`start_recomp.sh` and `ravload_recomp.sh` do).
+  - F5 and F9 within one pass of the dice log (0.25 s): the F9 is dropped, so wait a second between them.
   - `qsave.py SLOT [NAME]` asks DSCLOG for a save as the Loader does and times it; `qsave.py load`
     opens the LOAD window; `qsave.py state` prints the keys, the counts, `SAVE_REQ`, the main
     loop's count, DS:0BC9h (1 on the map, 2 with a window, a talk or a screen up) and the game's
@@ -372,6 +375,18 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   the commander saved without the sword. Check 272 is set and 396 clear.
   Wait until after the movie to read item labels. See the
   [play log](logs/2026-12-18-kraxis.md) for the shorter two-foe test.
+
+**Quick saves in odd places** ([2026-12-27](logs/2026-12-27-quick-saves-and-old-map-names.md)):
+
+- `startat.py` switches quick saves and autosaves off in `settings.json`: turn both on again before you press F5.
+- Saves that are only in the cloud: [2026-12-27-cloud-only-saves.c](logs/files/2026-12-27-cloud-only-saves.c), built with
+  `gcc -shared -fPIC -o cloudoff.so FILE -ldl`, in the Loader's `LD_PRELOAD`, with `CLOUD_OFF` naming a list of the files. For the
+  sequel, fill the list after the start: it doesn't start with a save it can't read.
+- A start as RecompLauncher makes it: `RECOMPLAUNCHER_DATA` names its data folder and `DS_LOADER_SAVES` the `saves` folder in it.
+  Recompiled holds on to the output of the shell that started it, so send that to a file or a pipe after it waits for ever.
+- The sequel has no `cloud_saves`: put a save's `DARKRUN.GFF`, `CHARSAVE.GFF` and `DARKSAVE.GFF` in the game's folder itself.
+- A map of a player's own for a test: [2026-12-27-own-map.py](logs/files/2026-12-27-own-map.py). The sequel's area names hold 15
+  letters at most. Put its trigger on open floor on every side of the landing square: the leader stops at the first pedestal.
 
 ## Reading the game
 
@@ -507,6 +522,10 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   DSUN_OBJECTS=$G/SEGOBJEX.GFF DSUN_RESOURCE=$G/RESOURCE.GFF DSUN_WOTR=$PLAYTEST_WORK/rav`
   (`G=$PLAYTEST_WORK/inst`). With them set, only the tests that need tkinter (or a display) are skipped ([the
   list](../obsidian-edition/DEVELOPMENT.md#tests)). `/usr/bin/python3.12` has tkinter.
+  The two are not alike: python3.12 lacks pytest, so give it one (`python3.12 -m pip install --target DIR pytest pillow`, then
+  `PYTHONPATH=DIR:tests DISPLAY=:55 python3.12 -m pytest ...`), or the window tests fail with "No module named 'tkinter'"
+  under the other. Leave the checkout alone while the whole suite runs, and kill the test game first: tests that start
+  the Loader see a file changed or DARKRUN.GFF left there and fail (2026-12-27).
 - **A failing tests/test_dsclog.py is slow** (each failing emulation runs to its count): 323 tests
   took 7 s passing and over 20 minutes failing, so a test run that drags means failures, not a
   slow machine.
@@ -537,9 +556,8 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   the Loader's `Named saves` (ignored by git). Stop the window by its pid when done: it needs a second or two
   to go. A DOSBox killed under a window that attached by itself shows
   "Disconnected (Read at ... failed: [Errno 5] Input/output error). Waiting for the game..." (the
-  Reconnect path says "process N has ended"); either way no party table error. **`start.sh` starts no Xvfb when `:55`'s socket is there**. That is wrong when the socket is left in `/tmp/.X11-unix` by an Xvfb
-  that has gone (2026-12-14: env.sh takes the socket for a display that is up, and DOSBox then finds none):
-  `pgrep -x Xvfb` first, and start the missing one by hand. A `/tmp/.X55-lock` left behind keeps the new one from starting:
+  Reconnect path says "process N has ended"); either way no party table error. **`start.sh` starts an Xvfb when `:55` doesn't answer** (since 2026-12-26; before, a socket left in
+  `/tmp/.X11-unix` counted as a display). A `/tmp/.X55-lock` left behind can keep the new one from starting:
   remove it when no Xvfb has that number ([log](logs/2026-12-22-act-2-map-relief.md)).
   Look at the Characters tab once: an error there shows as
   a line in the dice log's pane ("Loader error in the party table") and only with a game attached.
@@ -862,6 +880,8 @@ who stands there, the ground and the doors.
   that the gate is shut ([log](logs/2026-12-26-draj-white-jaguar.md)).
 - **A new pale figure needs a look at night too** (the same log): colors 216, 217, 30, 31, 46 and 52 turn bright blue in the night's
   light. `nighttint.night_table` gives each color's night twin without a play.
+- **Run any part of a script from anywhere**: `startat.py ... --run HEX`, HEX a call (14h: address, script): `140efb0026` is the sequel's gift of
+  Dariya's fruit, `140ac50057` its safe in Mines 3 (logs/2026-12-27-log-lines-and-shop-key.md).
 - **Start the party anywhere: `startat.py`** (logs/2026-12-21-start-here.md): after any load, `python3
   startat.py tunnel` (a layout's name: its first arrival square), `startat.py far-sands 29 35`, `startat.py 0x0B 62 37`
   (a region number and a square), `--rav` for the sequel; `--list` names the layouts, `--shot FILE` takes a picture on
@@ -882,6 +902,9 @@ who stands there, the ground and the doors.
   every click gives the red sign, and a party member in the way is struck instead. A giant's trunk is 25 to 30 pixels above the
   foot, a person's 14 (logs/2026-12-24-playthrough-isles.md). An arrival near a guard opens his talk, and a jump then "did not step".
   Never run it with a talk open: the jump waits and fires when the talk ends.
+- **Walk after someone who leads the way** (the slavers' guard, 2026-12-27, [log](logs/2026-12-27-sl-playtest-faults.md)): start the
+  follower before closing his box, and let it read his place and click his feet every 0.6 s. A tool started after the box closes is
+  3 seconds late, and he is gone.
 - **Who is on the screen when a talk opens** (2026-12-26, [log](logs/2026-12-26-chimali.md)): a talk opened by `sight` or a walked-on
   trigger leaves the view where the walk left it, often with the leader near the edge walked toward, and the box hides the top 57
   lines. A talk the player clicks on brings the view to the speaker. For a scene with people to be seen, let somebody call with `say`,
@@ -892,6 +915,16 @@ who stands there, the ground and the doors.
   is a routine of the game's), three times over: the innermost frame that stays is the loop. Its C, with the game's
   instructions as comments, is in `build/ds1o/gen/`; the same bytes are in DSUN.EXE (logs/2026-12-26-leave-in-stride.md). Try a jump's freeze by a real
   exit too before calling it the tool's: that one was the game's, and met by the jump because the leader's step has the others walking.
+- **What the last game leaves behind** (2026-12-27, [log](logs/2026-12-27-restart-leader.md)): a fresh start of the program hides it. Try a change to creation
+  or a new game after RESTART too, from a party in a state of its own: another leader (keys 1 to 4), gathered or spread (the menu's Gather;
+  6 in the sequel), in a fight. The way: Escape, Saves (240, 48), RESTART (145, 117), CREATE CHARACTERS (170, 97), a right-click on a slot (64, 52),
+  ADD (110, 68), a name, ADD (66, 163), RETURN (266, 172), START GAME (170, 80). Gather leaves the menu open: Escape closes it.
+  And make another member than the first the leader on VIEW CHARACTER (the small mark left of the portrait) before START GAME: a mend that only
+  ever saw the first one lead left the arena empty. Try a party with the first place empty too ([log](logs/2026-12-27-empty-first-place.md)). In the sequel's creation board `ravclick_recomp.py` can leave the X pointer below the picture and
+  click nothing: use plain window coordinates (`xdotool mousemove`, then the button held 0.2 s).
+- **A freeze report whose newest functions are all `fn_02257`** (or the sequel's twin) is the walk through the game's memory blocks with a block's header
+  written over: walk them in `memory.bin` from the word at load segment:0FE7h (size and previous block, 2 words each) to the first that makes no
+  sense. What lies there says who wrote it.
 - **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Isles' twelve layouts and Draj's nine are in
   `obsidian-edition/areas/sl/`; `startat.py tunnel` (or `cliff`, `far-sands`, or another's file name) puts the party there.
   The old way, kept for probes: from `selling-junk-celgor` run `kalprobe.py` with a
@@ -1072,6 +1105,9 @@ who stands there, the ground and the doors.
 - **An ambush whose line shows but nobody comes, or one person of a crowd missing**: count the kinds of people on the map
   at that hour. The game has 12 character sheets besides the party's, one for each kind (`tests/test_draj_people.py` counts
   them for Draj). [Draj](logs/2026-12-23-draj-endings.md)
+- **Somebody with another creature's level or hit points**: creatures whose sheets have the same own word (+10h) share one sheet, and
+  the first made gives it its numbers. A creature the mod changes needs a word of its own (`dsloader/ownsheet.py`). The show in
+  the arena can be had either way by holding the Defiler or the Rampager at 1 hit point. [Celgor](logs/2026-12-27-celgor-own-sheet.md)
 - **Names in the talk log on a new map** come from its layout in `areas/sl/` (Draj's and the Isles' live there): leave a staged
   map's copies there until the play is over, or the log names whoever has the face in the stock game. [Draj](logs/2026-12-23-draj-endings.md)
 - **How hard is it? Several parties side by side** ([Draj](logs/2026-12-23-draj-side-by-side.md)): a checkout, a work folder, a
@@ -1412,10 +1448,16 @@ to check the clear approach to the seat.
 - A caster with a foe next to him stabs. Set him eight squares off with a clear view, and look for his spells in the log.
 - A friend's `gear` is only drawn. In a fight they hit with their sheet's `dice 1` and `sides 1`.
 
+**An item behind somebody**: hold Alt (`xdotool keydown --window W alt`), put the eye on its name and click; the name acts as the thing itself. The names
+move with the pointer, so read the place again just before the click (`labels.place`). [Log](logs/2026-12-27-names-to-click.md).
+
 **A talk left open swallows every click after it.** Answer Goodbye before the next jump or Look.
 
 **A wide picture on Recompiled in a container**: `SDL_RENDER_DRIVER=software` and a window of 1930x1113 give a picture of 1920x1080. A click is the picture's place
 plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the shot.
+In a fight the figures' `foepos.py` places are the picture's (X - 480) / 3 and (Y - 240) / 3, and with the panel's Detail and + pressed
+a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For a night picture of *Wake* attach the Loader's own log
+(`python3 -m dsloader dicelog --pid`), not `ravdice.py`, which only reads and leaves the map in daylight.
 
 ## Talking
 
@@ -1446,6 +1488,8 @@ plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the sh
 - **Isles talk with flags set by hand**: set the flags (`gameflags.py nN=V`) before `startat.py`, since a sight trigger
   talks on arrival and night visits (Kivssan: Night and Met the Druid) roll as the party comes in. The look box's first
   icon shows the stats line first: Continue (20,157), then the talk. [Award lines](logs/2026-12-23-isles-award-lines.md)
+- **`click.py` counts in the 320x200 picture**, as `shot.sh` draws it: click a button just where the shot has it, not times 1.2 for the 320x240
+  window. Remove an old picture before `shot.sh`: a capture that fails leaves it there. [Seen](logs/2026-12-27-draj-isles-faults.md)
 - **A Look box click a pixel off the lips** prints the creature's whole stats line with PRESS CONTINUE
   instead of opening its talk. Click Continue (30,157) and click the lips again, a pixel lower or to the
   left. The dice log can name the speaker of a first line after an older portrait ("[Matriarch]" over
@@ -1470,8 +1514,9 @@ plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the sh
   (57, 45). Run no more than three games on four cores: with four, the looks came too late and people seemed to be missing.
 - **Who is he in the talk log?** Pehtucl is "Templar" at (136, 1416) in the stock pens, and fact 218 (he is dead) is set only
   as the party leaves by the grate. [Draj](logs/2026-12-23-draj-opens.md)
-- **A pick that must succeed or fail**: `pickdice.py` in place of the dice log, its rolls in $WORK/pick.txt (`100 20 0`: caught, not believed;
-  `100 1 0`: talked away, [fast talk](logs/2026-12-25-fast-talk.md)). For a fight after it, look for
+- **A pick that must succeed or fail**: `pickdice.py` in place of the dice log, its rolls in $WORK/pick.txt (`100 1 20 0`: slips away;
+  `100 100 20 0`: caught, not believed; `100 100 1 0`: talked away, [slipping away](logs/2026-12-27-slip-away.md)). The Trustee's pick
+  is the game's own roll: make Cilla the leader (key 4), then write -100 over her race's pick pockets byte (the log). For a fight after it, look for
   the other side's names in the log's "Round 1" line, not only for the line itself.
   [The count](logs/2026-12-23-draj-kalkin.md)
 - **`click.py` counts in the game's 200 rows, a 320x240 grab in 240**: divide a height read off the grab by 1.2, or a
@@ -1525,6 +1570,15 @@ plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the sh
   walk click there starts the first bout. His Look box's talk button: the box's left + 12, his figure's y + 24
   (logs/2026-12-06-arena-prisoner-name.md). Script tests that loop on menu lines: pass `xdotool key` a digit
   only, never text parsed from the dice log (letters are the game's keys: U opens USE).
+- **The arena's other bound prisoner**, who dies and has the ring (object 1202, no creature, so `whereis.py` hasn't him):
+  map (347, 579), under the vulture. From `arena-celgor-user`, `arenawaves.sh` first (seven waves), then the leader to
+  (300, 600) with `teleport.py`. **After a teleport the eye is crossed out on everything until the party has walked a
+  step.** A look at him starts his talk at once (no Look box); the body lies where the post's rope was, and a look at
+  it finds the ring. The game's clock stood still through the talk, the search and the vulture's line, all at 938
+  seconds (logs/2026-12-27-journal-speakers.md): lines can't be told apart by the clock.
+- **A Journal of your own making, to see one page**: lines of `journal.jsonl` with ids from 1 up, then
+  `gameflags.py n198=ID n199=0` (the last line's id) with the dice log stopped, the dice log again, and never a save.
+  In either game: `echo "head ID" > $WORK/page` with `pagedice.py`, then `echo journal`.
 - **The Trustee's pocket** (his talk's "(PICK THE TRUSTEE'S POCKETS)"): offered only if the one
   talking is a thief, within 4 squares of him as the talk opens, and the key isn't stolen (flag 55;
   script 146 at 884h-8ABh): a talk opened from the Look box across a room has no such line. "You
@@ -1542,7 +1596,7 @@ plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the sh
   is a narration box with a Continue line (click it, 30,157). From `pens-after-scar`
   (logs/2026-11-07-release-check.md): walkto (1816,408), (1704,408), (1592,440), `viewto.py 1592
   470`, and Kurzak stands just south of the party (thing 47 at 1592,504; his figure at 190,118).
-  Every failure not talked away (fast-talking, 2026-12-25) starts a fight (since 2026-12-23): press 1 for the window's Continue, then click once more if a layout's
+  Every failure not slipped away from (2026-12-27) or talked away (fast-talking, 2026-12-25) starts a fight (since 2026-12-23): press 1 for the window's Continue, then click once more if a layout's
   `caught` or `attacked` line shows. The Trustee's own pick is in his talk; his line waits for a click, then the fight begins.
   A person out of the line of sight can't be picked. **A script's 35h behind an open talk menu never starts its fight**:
   show the last words and wait for a click first (`_Script.page`). `pocket.sh X Y NAME`: one pocket
@@ -1736,6 +1790,8 @@ plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the sh
   talk ends in "You can't carry any more!" and nobody has it. `pens-after-arena` has room.
 - **A chest that can be lifted**: in its Look box the middle sign takes the chest onto the pointer, the right one opens
   it. [Items in the editor](logs/2026-12-23-items-in-the-editor.md)
+- **Using an item that has a use** (a Seedpod, a scroll): its box (a right-click, below) has an icon at the top right; a click on it uses
+  the item ([the seed's question](logs/2026-12-27-seed-question.md)).
 - **An item's box on the inventory screen**: a right-click on the item opens it (lower for a lower
   backpack cell), a left-click on the box closes it. Escape closes the whole inventory, and
   right-clicks after that cycle the map's pointer (`pointer.py walk` puts the arrow back). Click
@@ -1951,14 +2007,26 @@ tools, and where each is described:
   ([log](logs/2026-12-23-faces-sounds-festivals.md)).
 - In the pens a jump into the call's time brings Kurzak's arena call: go at once (`toarena.sh`, Y). A wait of a
   few minutes lets it run out, and the guards attack ("Help! Somebody sound the alarm!").
+- **How fast a page opens** (2026-12-27, logs/2026-12-27-pages-own-pointer.md): start the program with `DS_CALENDAR=FILE` (the file
+  holding `?`) and `pagedice.py PIDFILE FILE`; dsun.log then has `[page] up N ms after the click` for each click in the game menu. The first
+  seconds after a load the Loader is still drawing ahead, so time an opening then too. A film shows whether the map came between.
 - **Any page over the paused game, with no click: `pagedice.py`** (2026-12-25, logs/2026-12-25-world-map.md). In place of
   the kit's dice log (stop that one: only one may follow a game from this folder), run `/usr/bin/python3.12 -u
-  pagedice.py $WORK/dsun.pid` with `DISPLAY` exported, then `echo map > $WORK/page` for the world map or `echo calendar`
-  for the calendar. For Recompiled start the program with `DS_CALENDAR=FILE` (a full path; FILE holds `?`) and give FILE
+  pagedice.py $WORK/dsun.pid` with `DISPLAY` exported, then `echo map > $WORK/page` for the world map or `echo calendar`,
+  `journal` or `keys` for the others. In DOSBox close one with Escape sent to the page's own window, not the game's. For Recompiled start the program with `DS_CALENDAR=FILE` (a full path; FILE holds `?`) and give FILE
   as the second argument. Left, Right and Escape work by `xdotool key` once the game's window has the focus.
   An empty combat log panel (its frame and nothing in it) means the log was given no game folder, so it has no font:
   not a fault of the build (2026-12-26). `pagedice.py` names Wake's itself (`$RAV`); in a fresh worktree set `game_dir`
   in `obsidian-edition/settings.json` for Shattered Lands.
+- **The Loader's own start on Recompiled, pages and all** (2026-12-27, [log](logs/2026-12-27-controller-keys-page.md)): `python3 -m dsloader play
+  --recompiled PROGRAM` (`--ravager FOLDER` for the sequel) in a copy of `obsidian-edition`, with `game_dir`, `wotr_dir` and
+  `"autosave": false` in its `settings.json`, needs no `pagedice.py`. PROGRAM's folder must hold `build/ds1o` and `build/ds2o` (links do). The first
+  start of a copy takes a minute or two before the window comes; wait for `xdotool search --name Recompiled`.
+- **A pretend controller** there: `DS_PAD_PLAY="110:start 113:go=940,765 116:a"` in the environment. Its seconds count from the
+  window's opening and run on through the title, so put the first step after the load (110 for Shattered Lands, 85 for Wake).
+  It is plugged in at its first step: before that the game has no controller. To try one button in many places, give it the same press
+  every 12 seconds, play on with xdotool, and grab the window at each `[pad] ... righttrigger=100` and `=0` line of the program's
+  log ([log](logs/2026-12-27-controller-fps-button.md)). Shattered Lands' title takes a click in the middle of the window for EXIT TO DOS: click its corner.
 - **A party that has been to many places** for the map: run `startat.py` from area to area; each arrival is remembered
   as a walked one is (`RGxx` in DARKRUN.GFF). Allow 15 to 20 seconds an area on Recompiled, and don't cut the list
   short with one long `timeout`.
@@ -1980,9 +2048,12 @@ tools, and where each is described:
   `pagescreen._session` (an object whose `name` is FILE's folder) and `_pid` before `__main__.main(['dicelog', ...])`.
   FILE begins with `PAG1` while the calendar is up and reads `WP` again after Done. The window made 960x540, the date is window
   (560, 361); NEXT (588, 495), DONE (805, 495).
-- **The arena's crowd money** comes two ways: script 2's 0x192 purses ("The crowd throws money down to you.") and,
-  with flag 13 set (a quick win), the 0x130C "The crowd is awed..." purses. `gameflags.py 13=1` during the waves
-  makes the second sure to run.
+- **The arena's crowd money** has one count (script 2 at 0x192) and two messages: "The crowd throws money down to you."
+  after a win over a single wave, and "The crowd is awed..." with flag 13 set (a second wave was sent; `gameflags.py 13=1`),
+  which throws two purses more. Test both. The end of a won bout runs from any arena save, no fight needed:
+  `startat.py 0x2A 30 12 --run 140b69000231` ([log](logs/2026-12-27-arena-coins.md)).
+- **A 14h call clears the calling script's locals, and a 61h run with no switch open ends the script** ("BAD GPL EXIT"):
+  count after a call, and end code put over the game's with a jump past the filler (the same log).
 - **Teaquetzl for a test** (logs/2026-12-16-festivals.md): from `selling-junk-celgor`, `startat.py 0x0B 62 37`
   puts the party in region 0Bh before the council hall; flags 135=1
   and 650=1 make Chahl's talk his "Welcome back" (script 184; 630=0 lets it come again). Walking up to him

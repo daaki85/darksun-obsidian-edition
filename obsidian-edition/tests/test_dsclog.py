@@ -1959,6 +1959,57 @@ class SpecializeTests(unittest.TestCase):
         finally:
             self.mu.mem_write(hdr + 355, bytes(1))
 
+    def test_kits_with_no_weapon(self):
+        """KITS_NATURAL (NIGHT_NATURAL's): the kits' to hit ([BP+0Ah]) and damage ([BP-12h]) with an attack with no
+        weapon, whatever type is left in the frame (a dagger's here); a druid's beast none (it has its own); the
+        frame's type kept."""
+        from dsloader import kits
+        import test_dsclog_drawing as tdd
+        _, sym = tdd.build()
+        hdr = TSR * 16 + load_image().find(HDR_SIG)
+        mu = self.mu
+        cases = [((9, 0, 0), 1, 0, kits.MYRMIDON, {}, 0, 0), ((9, 0, 0), 1, 2, kits.SENTINEL, {}, -1, 0),
+                 ((9, 0, 0), 1, 3, kits.RAVAGER, {}, 1, 1), ((10, 0, 0), 1, 1, kits.CHAMPION, {}, -1, 0),
+                 ((10, 0, 0), 1, 3, kits.BRUTE, {}, 0, 0), ((6, 9, 0), 4, 1, kits.AVENGER, {}, 1, 1),
+                 ((9, 17, 0), 2, 1, kits.GHETTO, {}, -1, 0),
+                 ((1, 9, 0), 3, 1, kits.BATTLE_DANCER, {351 + 2: 1}, 1, 1),
+                 ((1, 9, 0), 3, 1, kits.BATTLE_DANCER, {351 + 2: 0xFF}, -1, -1),
+                 ((5, 9, 0), 7, 1, kits.WILD_FURY, {355: 0x04}, -3, 0),
+                 ((5, 9, 0), 7, 1, kits.WILD_FURY, {355: 0x44}, -3, 3), ((5, 9, 0), 7, 1, kits.WILD_FURY, {355: 0xBB}, 0, 0)]
+        cases.append(((10, 0, 0), 1, 1, "shield", {}, 1, 1))
+
+        def bare(weapon):
+            mu.mem_write(SS * 16 + BP + 0x0A, struct.pack("<H", 15))
+            mu.mem_write(SS * 16 + BP - 0x12, struct.pack("<H", 0))
+            mu.mem_write(SS * 16 + BP + 0x14, struct.pack("<H", weapon))
+            mu.mem_write(SS * 16 + 0x7FC, struct.pack("<H", 0xFFF0))
+            for name, value in dict(cs=TSR, ds=self.DS, ss=SS, esp=0x7FC, ebp=BP, eflags=2, ebx=0x2222, ecx=0x3333,
+                                    edx=0x4444, esi=0x5555, edi=0x6666, es=0x7777).items():
+                mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+            mu.emu_start(TSR * 16 + sym["kits_natural"], TSR * 16 + 0xFFF0)
+            self.assertEqual([mu.reg_read(getattr(r, "UC_X86_REG_" + x)) for x in ("SP", "BX", "CX", "DX", "SI", "DI", "ES")],
+                             [0x7FE, 0x2222, 0x3333, 0x4444, 0x5555, 0x6666, 0x7777])
+            self.assertEqual(struct.unpack("<H", mu.mem_read(SS * 16 + BP + 0x14, 2))[0], weapon)
+            return (15 - struct.unpack("<h", mu.mem_read(SS * 16 + BP + 0x0A, 2))[0],
+                    struct.unpack("<h", mu.mem_read(SS * 16 + BP - 0x12, 2))[0])
+        try:
+            for classes, race, kit, kid, header, hit, damage in cases:
+                for at, value in header.items():
+                    mu.mem_write(hdr + at, bytes((value,)))
+                with self.subTest(kit=kid, header=header):
+                    for weapon in (self.DAGGER, self.BOW, 0x7FFF):  # (a leftover)
+                        self.attack(2, self.AXE, classes=classes, levels=(3, 3 if classes[1] else 0, 0), race=race, kit=kit,
+                                    rules=game.RULE_KITS, me=2, shield=kid == "shield")
+                        self.assertEqual(bare(weapon), (hit, damage))
+                    mu.mem_write(TSR * 16 + sym["shape_live"], struct.pack("<H", 4))
+                    self.assertEqual(bare(self.DAGGER), (0, 0))
+                    mu.mem_write(TSR * 16 + sym["shape_live"], bytes(2))
+                for at in header:
+                    mu.mem_write(hdr + at, bytes(1))
+        finally:
+            mu.mem_write(TSR * 16 + sym["shape_live"], bytes(2))
+            mu.mem_write(hdr + 351, bytes(5))
+
     def test_multiclass_kits(self):
         """KIT_EXTRA and KIT_MELEE for the multiclass kits (kits on): a Battle Dancer's dance (the
         header's +351, party member 2's) to hit and damage, melee or missile; a Wilderness Avenger's
@@ -2440,7 +2491,10 @@ class SpecializeTests(unittest.TestCase):
         mu.mem_write(self.DS * 16 + 0x165D, struct.pack("<HH", 0, self.ITEMS))
         mu.mem_write(self.DS * 16 + 0x1669, struct.pack("<HH", 0, self.TYPES))
         mu.mem_write(self.ITEMS * 16 + 0x15 + 0x0A, struct.pack("<H", weapon))
+        mu.mem_write(self.DS * 16 + 0x1665, struct.pack("<HH", 0, self.CREATURES))
+        mu.mem_write(self.CREATURES * 16 + 2 * 0x3A + 4, struct.pack("<H", 2))
         mu.mem_write(self.TYPES * 16 + weapon * 0x14, bytes((2 if missile else 1,)))
+        mu.mem_write(self.TYPES * 16 + weapon * 0x14 + 0x0A, bytes((2 if missile else 1,)))
         mu.mem_write(self.TYPES * 16 + weapon * 0x14 + 8, bytes((material,)))
         mu.mem_write(self.ITEMS * 16 + 0x15 + 0x14, struct.pack("b", plus))
         mu.mem_write(self.WHO * 16 + 0x25B, struct.pack("<H", 2))
@@ -7609,12 +7663,14 @@ class KitTests(unittest.TestCase):
                          [[2, 2, 1, 0], [3, 2, 1, 0], [3, 2, 2, 0], [3, 3, 2, 1]])
         self.assertEqual([kits.slots(kits.SCHOLAR, kits.WIZARD, 5, 1, n) for n in (0, 2)], [0, 2])  # (no slot more: its spells more instead)
         self.assertEqual(kits.slots(kits.ARCANIST, kits.WIZARD, 5, 1, 2), 2)
-        # an Elementalist: a level behind, but 1 at each spell level its own level reaches (2 x - 1)
+        # an Elementalist: a level behind, but 1 as its own level reaches a spell level (2 x - 1)
         self.assertEqual([kits.slots(kits.ELEMENTALIST, kits.PRIEST, lv, sl, 0) for lv, sl in (
             (1, 1), (2, 2), (3, 2), (8, 5), (9, 5), (10, 6), (11, 6))], [1, 0, 1, 0, 1, 0, 1])
         self.assertEqual(kits.slots(kits.ELEMENTALIST, kits.PRIEST, 9, 4, 2), 2)
         self.assertEqual(kits.slots(kits.ELEMENTALIST, kits.PRIEST, 11, 6, 0, adnd=False), 0)  # (no 6th without AD&D's tables)
-        self.assertEqual(kits.slots(kits.ELEMENTALIST, kits.PRIEST, 11, 5, 0, adnd=False), 1)
+        self.assertEqual(kits.slots(kits.ELEMENTALIST, kits.PRIEST, 9, 5, 0, adnd=False), 1)
+        # ... and WIS's slots beside that 1: a 1st-level one with WIS 19 has a cleric's 4, not 3 (2026-12-27)
+        self.assertEqual([kits.slots(kits.ELEMENTALIST, kits.PRIEST, lv, 1, 3) for lv in (1, 2)], [4, 3])
         self.assertEqual(kits.slots(kits.ELEMENTALIST, kits.WIZARD, 9, 5, 0), 0)
         # a Wilderness Avenger (a half-elf druid/fighter): its priest slots 1 fewer, none below 0
         self.rules(game.RULE_KITS)
@@ -7828,6 +7884,7 @@ class KitTests(unittest.TestCase):
         self.assertEqual(self.image[at], 0xE8)
         self.mu.mem_write(VEC_CURE * 4, struct.pack("<HH", at, TSR))
         self.mu.hook_add(UC_HOOK_INTR, real_mode_interrupt)
+        ring = RING_SEG * 16 + struct.unpack_from("<H", self.image, 16)[0]
         site = 0x480
         for rules in (game.RULE_KITS, 0):
             self.rules(rules)
@@ -7840,6 +7897,7 @@ class KitTests(unittest.TestCase):
                         self.mu.mem_write(SS * 16 + BP + 0x0E, struct.pack("<H", spell))
                         seed = 0x12345678
                         self.mu.mem_write(self.DS * 16 + self.SEED, struct.pack("<I", seed))
+                        before = struct.unpack("<H", self.mu.mem_read(self.hdr + 8, 2))[0]
                         site += 0x10  # (code the emulator hasn't seen)
                         self.mu.mem_write(CALLER * 16 + site, bytes((0x50, 0x57, 0xCD, VEC_CURE, 0x90)))
                         for name, value in dict(cs=CALLER, ds=self.DS, ss=SS, esp=0x7FC, ebp=BP, eflags=IF | 2,
@@ -7855,6 +7913,13 @@ class KitTests(unittest.TestCase):
                             nxt = (seed * 0x015A4E35 + 1) & 0xFFFFFFFF
                             die = ((nxt >> 16) & 0x7FFF) * sides // 32768 + 1
                             self.assertEqual(struct.unpack("<I", self.mu.mem_read(self.DS * 16 + self.SEED, 4))[0], nxt)
+                        seq, slot, count = struct.unpack("<3H", self.mu.mem_read(self.hdr + 8, 6))
+                        self.assertEqual(seq, before + bool(sides))
+                        if sides:
+                            addr = ring + (slot - 1) % count * Entry.SIZE
+                            e = Entry.parse(bytes(self.mu.mem_read(addr, Entry.SIZE)))
+                            self.assertEqual((e.kind, e.raw, e.ss, e.bp, e.arg(8), e.arg(14)),
+                                             (16, die, SS, BP, 7, spell))
                         want = 10 + (kits.cure_bonus(kid, spell) if spell < 256 else 0) + die
                         self.assertEqual((pushed_cs, pushed_di, healing), (CALLER, 0x0505, want))
                         self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_AX, r.UC_X86_REG_BX,

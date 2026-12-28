@@ -20,6 +20,8 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   (r 0.11 over the whole fight); a hide heard alone matched r 0.996. The game plays nothing much on its own while the party stands about: a
   recording of minutes was silence but for a second at the start. The game's own 53 and 96 recorded
   at peaks near 2,800.
+- **Shattered Lands' music in DOSBox records as silence** with GOG's `SOUND.CFG` (it picks the MT-32): choose the Sound Blaster's in the test copy
+  ([log](logs/2026-12-27-music-on-pages.md)).
 - **A sound under the music, on Recompiled** ([log](logs/2026-12-26-draj-three-stories.md)): `soundheard.py $PT_AUDIO A B 72 53 36` takes the
   sounds by number out of the game's files. r is 0.15 to 0.25 for the one played and 0.03 or less for the others.
 - **Comparing loudness** (logs/2026-11-09-sounds-louder.md): `playsound.py N` for each sound with 3 s
@@ -135,7 +137,7 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   logs/2026-11-08-memory-pass.md and logs/2026-11-09-memory-pass-2.md. Comparing builds: [builds,
   the Loader and the tests](PLAYTESTING.md#builds-the-loader-and-the-tests).
 - **The picture store** (logs/2026-11-09-missing-figures.md): the game's store (741,376 bytes,
-  fixed, DSUN.EXE 60D9Bh) and its table of 300 picture slots (load segment + 3E60h; DS:1F84h the
+  fixed, DSUN.EXE 60D9Bh; 1 MB more with the mod since 2026-12-27, 1,789,952, `picture_store`) and its table of 300 picture slots (load segment + 3E60h; DS:1F84h the
   slots taken) are given back only at an area load. The pens load 203 of the 300 slots on arrival
   and walking about adds none (`slotcount.py` at each stop; logs/2026-11-09-picture-slots-explore.md);
   fights add a few (bodies, dropped items, spells). Wake of the Ravager's "graphics disappear" note
@@ -148,9 +150,17 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   PIC_REUSE reuses free slots past 300. **Figures gone from the map** (the party, at times the foes,
   not drawn though their places are right; clicks on them miss) mean the store ran out: check
   `cachelist.py` (slots taken) and `cachelist.py all` (the last slot's place + length against
-  741,376), and reload the save or change area to start afresh; I then Escape draws them again for a
+  1,789,952), and reload the save or change area to start afresh; I then Escape draws them again for a
   while. How it was found and what it did before the fix: [the picture
   store](HISTORY.md#figures-gone-from-the-map-the-picture-store).
+- **Pictures after RESTART** (logs/2026-12-27-small-faults.md): test a new game after RESTART too, from a map with many pictures (the
+  pens). Until 3.0.1 the last game's slots stayed taken there, and the arena's own found no room. Watch the slots taken (DS:1F84h): they
+  drop to about 10 as the arena opens. The pool is whole when its free blocks (DS:8E94h, 8 bytes each) and the pictures in memory
+  add up to 60,000.
+- **A person of the map told to follow the leader**: write 0, 0, 11 (three words) to the thing's order row. Rows are 13h bytes, one a
+  thing: *Shattered Lands* (load segment + 3972h):08A6h, Wake (data segment - 47E0h + 3F49h):08A3h. Pick somebody with a free way to
+  the party: some never set out. How often the thing's own record changes tells whether it moves at its own pace (about 2 a second
+  standing; 50 was the fault). Never save after it.
 - **Watching figures and pictures**: `figwatch.py SECONDS [EVERY] [TAG]` (passive, no writes: each
   member's screen place, its map record's +0 (80h: not drawn), its picture slot (+0Fh) with that
   slot's number and flags (2: in memory), the draw list's order and the member's place in it, and a
@@ -782,7 +792,8 @@ The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-d
   folder first in `PATH` whose `dosbox` runs a renamed copy with `SDL_VIDEO_X11_WMCLASS=dosbox` lets the kit's scripts work. The Loader
   window attaches to any DOSBox it finds: give it `--pid`.
 - `options.png`: crop 696x3564 at (620,116) under openbox (26 December: **What runs the game** first, `runs` first in
-  `options_open`; both games as links in `/opt/GOG Games`, named in `settings.json`). The Options tab at (840,137); click the
+  `options_open`; both games as links in `/opt/GOG Games`, named in `settings.json`; 27 December: 696x3594, and with no
+  window manager at (619,96)). The Options tab at (840,137); click the
   Characters tab last, or a yellow frame shows round the page. `picture-modes.png`: crops 294x290 at (380,204).
 - `magic-glint.gif`: `setitem.py 15 63`, `itemplus.py 15 2` (the metal long sword; a bone one glints in fire's colours).
 - `effects-charges.png`: cast Armor before any `spellsetup.py`, which raises her level (10 charges became 13).
@@ -849,6 +860,28 @@ The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-d
   of the desert at area 7, round square (42, 52), on Dark Sun Recompiled at 1920x1080, with the creatures put there
   ([how](logs/2026-12-26-feature-shorts.md#the-fourth-short-figures-that-move-2026-12-27)). `crop=960:600:480:180` from 0.3 seconds of the first
   film, `crop=960:690:480:180` from 5 seconds of the second. Colours as for `shapeshift-change.gif`.
+
+### Retakes of 2026-12-27
+
+[The log](logs/2026-12-27-manual-pictures.md), with what every picture of the manual was compared with. All on Dark Sun Recompiled at 1920x1080, the
+software renderer (`SDL_RENDER_DRIVER=software`), no autosave or quick save, never saved, both games' files beside the test copy (without
+Wake's the Loader draws stand-ins for the great axe, two-handed sword, lotulis, double spear, trikal and darts).
+
+- **Places in the wide view** (picture positions; the window at 0, 0 puts the picture at 5, 28): the title menu's CREATE CHARACTERS (960,503) and LOAD SAVED
+  GAME (1005,589); the game menu's Character (483,287), Journal (960,287), Saves (1216,287); View Character's four members (509,322), (766,322), (509,622),
+  (766,622), a right-click on an empty one, then NEW at (755,330), (995,330), (870,627), (1127,627); on the wide creation screen the classes at x 1000, y 195 and 31
+  a row, the lower parchment at x 990, y 565 and 31 a row, KITS (945,692), DONE (1112,868), EXIT (1140,780). The wide creation screen for a
+  title-menu character needs a dice log with the wide sheets on (`PT_WIDE_SHEETS=1`, `widedice.py`).
+- `wide-inventory-sl.png`, `wide-inventory-ravager.png`, `wide-inventory-thief.png`, `wide-creation-sl.png`: only the wide halves are new (a whole grab box-scaled to
+  959x541, at (733,33), the second row's at (733,619)); the game's own halves are as they were. The Battle Mage: a human, PRESERVER, KITS, BATTLMAGE.
+- `wide-creation-panels.png`: the four whole grabs box-scaled to 960x540, at (0,34), (972,34), (0,620) and (972,620).
+- `show-usable.png`, `creation-weapons.png`, `game-journal-talks.png`: whole grabs, 1920x1080. The Alt picture is `pens-after-arena` with the key held; the
+  gladiator's window opens on WEAPONS; the talk is Wake's Beggar in Tyr, "Why must you beg on the streets?", then the Journal's TALKS.
+- `weapon-of-choice.png` (a Swashbuckler, the pointer on the long sword) and `weapon-picker-options.png` (a fighter, a fighter/air cleric, the pointer on the
+  bow, 12 apart): the window cut out at 1080x921 from (420,81), three screen dots made two.
+- `xp-next.png`: View Character's lower panel, 690x246 from (888,600), Cilla of `pens-after-arena` picked.
+- `celgor-shop.png`, 1932x540: two whole grabs box-scaled to 960x540, 12 apart. `selling-junk-celgor`, `gameflags.py 760=0 761=0 762=0` in memory (he
+  hasn't met the party then), a look at Celgor, Talk, the first answer twice, "Show us what you have".
 
 ## Research with pictures, not for the docs
 

@@ -367,16 +367,16 @@ def slot_level(kid: int, level: int) -> int:
 def slots(kid: int, magic: int, level: int, spell_level: int, game_slots: int, adnd: bool = True) -> int:
     """The spell slots at SPELL_LEVEL of a character of kit KID and class level LEVEL, the game
     giving GAME_SLOTS of MAGIC (WIZARD or PRIEST) (PROBE_SLOTS): a Battle Mage's wizard slots 1 fewer, a Crusader's priest slots 1 fewer, an
-    Elementalist's (slot_level: a level behind) at least 1 at a spell level its LEVEL reaches; a
+    Elementalist's (slot_level: a level behind) 1, beside WIS's, at the spell level its LEVEL has just reached; a
     Seeker's and a Justifier's priest slots their own tables' (SEEKER_SLOTS), WIS's left out, and a
     Shinobi's wizard slots the Seeker's by its thief level (from ROGUE_FIRST its SHINOBI_HIGH row, spell levels 1-7:
     the sequel's alone, DSCLOG2's KIT_TABLE)."""
     if (kid == BATTLE_MAGE and magic == WIZARD) or (kid == CRUSADER and magic == PRIEST):
         return max(0, game_slots - 1)
-    if kid == ELEMENTALIST and magic == PRIEST and not game_slots \
-            and level >= (2 * spell_level - 1 + (spell_level == 7) if spell_level < 8 else 20 + 3 * (spell_level - 8)) \
+    if kid == ELEMENTALIST and magic == PRIEST \
+            and level == (2 * spell_level - 1 + (spell_level == 7) if spell_level < 8 else 20 + 3 * (spell_level - 8)) \
             and (spell_level < 6 or adnd):
-        return 1  # (its slots a level behind, but 1 at a spell level its own level reaches, a 7th at 14th
+        return game_slots + 1  # (its slots a level behind, WIS's in GAME_SLOTS, but 1 as its own level reaches a spell level, a 7th at 14th
         # as a cleric's, the sequel's 8th to 10th at 20th, 23rd and 26th; a 6th-level one only with AD&D's tables, ADND: the game's own give a cleric none)
     if kid == SHINOBI and magic == WIZARD:
         if level >= ROGUE_FIRST:

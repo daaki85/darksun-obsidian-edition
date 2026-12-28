@@ -37,7 +37,7 @@ teaches (DSCLOG2's NS_SCROLL).
 """
 
 import struct
-from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
 from . import arms, dataitems, game, gff, icons, itemart, lightart, npcitems, ravitems, ravspells, ring, worldgear
 from .files import opened
@@ -91,15 +91,15 @@ def _shine(run, test):
 # The plain items: (its key, Gear). The pictures: the Loader's Shattered Lands objects (icons.ICONS).
 OBSIDIAN_MACE_TYPE = 74  # (the sequel's: its Mace +1 of Shocking Grasp's; ravager._RAV_OWN_KINDS)
 PLAIN: Dict[str, Gear] = {
-    "bone short sword": Gear(_mod(game.BONE_SHORT_SWORD_TYPE), SHORT_SWORD_NAME, 10, 0, Picture(2419), 614),
+    "bone short sword": Gear(_mod(game.BONE_SHORT_SWORD_TYPE), SHORT_SWORD_NAME, 30, 0, Picture(2419), 614),
     "metal short sword": Gear(_mod(game.METAL_SHORT_SWORD_TYPE), SHORT_SWORD_NAME, 300, 0, Picture(2427), 614),
-    "obsidian short sword": Gear(_mod(game.OBSIDIAN_SHORT_SWORD_TYPE), SHORT_SWORD_NAME, 20, 0, Picture(2488), 614),
-    "bone dagger": Gear(_mod(game.BONE_DAGGER_TYPE), b"DAGGER", 2, 0, Picture(2578), 612),
+    "obsidian short sword": Gear(_mod(game.OBSIDIAN_SHORT_SWORD_TYPE), SHORT_SWORD_NAME, 50, 0, Picture(2488), 614),
+    "bone dagger": Gear(_mod(game.BONE_DAGGER_TYPE), b"DAGGER", 6, 0, Picture(2578), 612),
     "metal dagger": Gear(_mod(game.METAL_DAGGER_TYPE), b"DAGGER", 50, 0, Picture(2504), 612),
     "metal mace": Gear(_mod(game.METAL_MACE_TYPE), b"MACE", 200, 0, Picture(2506), 610),
-    "obsidian mace": Gear(OBSIDIAN_MACE_TYPE, b"MACE", 15, 0, Picture(2486), 610),
-    "bone axe": Gear(_mod(game.BONE_AXE_TYPE), b"AXE", 8, 0, Picture(2421), 629),
-    "bone great axe": Gear(_mod(game.BONE_GREAT_AXE_TYPE), b"GREAT AXE", 12, 0, Picture(2574), 608),
+    "obsidian mace": Gear(OBSIDIAN_MACE_TYPE, b"MACE", 40, 0, Picture(2486), 610),
+    "bone axe": Gear(_mod(game.BONE_AXE_TYPE), b"AXE", 15, 0, Picture(2421), 629),
+    "bone great axe": Gear(_mod(game.BONE_GREAT_AXE_TYPE), b"GREAT AXE", 30, 0, Picture(2574), 608),
     "metal great axe": Gear(_mod(game.METAL_GREAT_AXE_TYPE), b"GREAT AXE", 300, 0, Picture(2508), 608),
     "metal pick": Gear(_mod(game.METAL_PICK_TYPE), b"PICK", 150, 0, Picture(2510), 628),
     "metal polearm": Gear(_mod(game.METAL_POLEARM_TYPE), b"POLEARM", 250, 0, Picture(2512), 606),
@@ -247,6 +247,10 @@ OWN: Dict[str, int] = {
     "arrow of harm": 30024, "arrow of binding": 30025, "shield +3": 843, "armor +3": 834,
     "scale armor +1 chest": 852, "scale armor +1 arms": 850, "scale armor +1 legs": 851, "ioun stone": 30013,
     "circlet of clarity": 30018, "gem": 30020, "ioun stone wis": 30012,
+    # the psionic bracelets nobody could find (Daaki's, 2026-12-27: "Spread them over foes and chests")
+    "bracelet of flesh armor": 31403, "bracelet of animal affinity": 31407, "bracelet of energy containment": 31408,
+    "bracelet of intellect fortress": 31410, "bracelet of life drain": 31411, "bracelet of psionic blast": 31414,
+    "bracelet of synaptic static": 31416,
 }
 
 # Who carries or sells what: {the sequel's object: keys}. The shops (their sellers, in Limbo until their
@@ -309,9 +313,18 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     210: (WARDENS_CHEST,),
     436: ("wooden longsword +1", "lantern of continual darkness"),
     496: ("trikal +2", "double spear +3", "circlet of clarity", RING_OF_PROTECTION, WARDENS_HELM),
-    464: ("shield +3",),
+    464: ("shield +3", "bracelet of flesh armor"),
     438: ("scale armor +1 chest", "scale armor +1 arms", "scale armor +1 legs", "ioun stone wis", "arrow of harm"),
     3086: ("polearm +3", "ioun stone"),
+    # The seven psionic bracelets no one gave (Daaki's pick of places, 2026-12-27), each on someone the game places
+    # once: Senturnis (464, above), the Urik team's dead (3089, below), Kalaobuta (290), a preserver who attacks at the
+    # way out of Tyr; Ptar (139), the druid who fights the halflings of Humbleton forest; and three mind flayers of the
+    # Underdark: the kitchen's chef (533), the laboratory's with its key (537) and the Primarch (527).
+    290: ("bracelet of life drain",),
+    139: ("bracelet of animal affinity",),
+    533: ("bracelet of intellect fortress",),
+    537: ("bracelet of psionic blast",),
+    527: ("bracelet of synaptic static",),
     # plain carriers: people the party fights (the user's rule, 2026-11-30: "on NPCs the party fights or in shops
     # the party has access to, or in treasure chests the party is able to loot"), the bodies and chests below. Not the
     # Humbleton halflings (the Halfling 98, Strongrip 102, Axestopper 87, Cleave 83, whom the party heals), Irma (a
@@ -333,7 +346,7 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     11: ("bone dagger",),        # Nnamdi, a preserver, whose figure holds one
     160: (ROBE,),                    # Fermin, the defiler at the Crypt's door (the walkthrough's old man, killed)
     3088: ("metal dagger", "armor +3", "gem"),
-    3089: ("bone helm", "torch", "lantern of continual light"),
+    3089: ("bone helm", "torch", "lantern of continual light", "bracelet of energy containment"),
     2217: ("bone short sword",),
     3124: ("obsidian short sword",),
 }
@@ -435,9 +448,14 @@ ART: Dict[str, Tuple[int, str]] = {
 # What the Loader gives in the game itself (Shadowseeker: defaultparty; a new warrior's weapon and a fire cleric's mace:
 # ravfirstweapon.PLUS_ONE and ravlog.RAV_PLAIN_NEW), each with its picture where there is no Shattered Lands
 # (given_chunks): the mod's drawing for the sequel by its name, or the sequel's object that shows the like of it
+# Two new types reuse complete Wake objects. Never replace their records or icons.
+NATIVE_WEAPONS = {"obsidian lotulis": 600, "bone two-handed sword": 604}
 HANDED: Dict[str, Union[str, int]] = {
     SHADOWSEEKER: "shadowseeker", "polearm +1": ART["polearm +1"][1], "staff sling +1": ART["staff sling +1"][1],
-    "short sword +1": 633, "great axe +1": 608, "pick +1": 628, "cahulaks +1": 611, "obsidian mace": 610}
+    "short sword +1": 633, "great axe +1": 608, "pick +1": 628, "cahulaks +1": 611, "obsidian mace": 610,
+    **{key: PLAIN[key].like for key in ("bone dagger", "bone short sword", "obsidian short sword", "bone axe",
+                                        "bone great axe", "metal cahulaks", "obsidian cahulaks")},
+    **NATIVE_WEAPONS}
 
 
 def drawn() -> List[str]:
@@ -447,6 +465,8 @@ def drawn() -> List[str]:
 
 def picture_object(key: str) -> int:
     """The sequel object whose picture item KEY shows (a spellbook's its own object)."""
+    if key in NATIVE_WEAPONS:
+        return NATIVE_WEAPONS[key]
     if key in BOOKS:
         return BOOKS[key].object
     if key in OWN:
@@ -460,6 +480,12 @@ def picture_object(key: str) -> int:
     if own is None:
         raise ValueError(f"no object number for Shattered Lands' {pic.sl}")
     return own
+
+
+def picture_objects() -> Set[int]:
+    """The objects whose pictures the items of GEAR show, those of an older version's saves (OLD_ART, OLD_CHITINWARD) too."""
+    old = (ravitems.own_object(gear.picture.sl) for gear in GEAR.values() if gear.picture.sl)
+    return {*map(picture_object, GEAR), *filter(None, old)}
 
 
 # Saves before #496 gave the greater pieces, +2 then, the lesser ones' (a transferred party's) object number: the
@@ -477,11 +503,12 @@ FINE_BOW = ravitems.own_object(itemart.FINE_BOW)  # (the Spellarcher's bow's obj
 
 def mended(item: bytes) -> Optional[Tuple[int, int, int]]:
     """The object, plus and price a saved game's ITEM should have, if not those it has: the Chitinward's
-    (mended_shell), the drawn gear's own object (OLD_ART), the Fine Bow's and a letter's."""
+    (mended_shell), the drawn gear's own object (OLD_ART), the Fine Bow's and a letter's, and a price set right since
+    (itemprices.py)."""
     shell = mended_shell(item)
     if shell is not None:
         return shell
-    from . import ravager
+    from . import itemprices, ravager
     picture, = struct.unpack_from("<h", item)
     kind, name = struct.unpack_from("<H", item, ravitems.ITEM_TYPE)[0], struct.unpack_from("<H", item, ravitems.ITEM_NAME)[0]
     plus, = struct.unpack_from("b", item, ITEM_PLUS)
@@ -491,7 +518,11 @@ def mended(item: bytes) -> Optional[Tuple[int, int, int]]:
     if name == ravager.FINE_BOW_NAME and -picture != FINE_BOW:
         want = FINE_BOW
     want = ravitems.OLD_PAPERS.get(-picture, want)
-    return None if want is None else (want, plus, struct.unpack_from("<H", item, ITEM_VALUE)[0])
+    price = itemprices.sequel_price(item)
+    if want is None and price is None:
+        return None
+    return (-picture if want is None else want, plus,
+            struct.unpack_from("<H", item, ITEM_VALUE)[0] if price is None else price)
 
 
 def mended_shell(item: bytes) -> Optional[Tuple[int, int, int]]:
@@ -644,6 +675,8 @@ def given_chunks(objects: gff.Chunks, sequel_text: bytes) -> gff.Chunks:
     table = ravager.mod_types_table(objects[ravager.TYPES_CHUNK][:ravager.GAME_TYPES * ravager.TYPE_SIZE])
     out: gff.Chunks = {}
     for key, shown in HANDED.items():
+        if key in NATIVE_WEAPONS:
+            continue
         like = GEAR[key].like if isinstance(shown, str) else shown
         oj = objects[("OJFF", like)]
         icon, = struct.unpack_from("<H", oj, ravitems.OJFF_ICON)

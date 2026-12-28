@@ -571,7 +571,7 @@ class SiteTests(unittest.TestCase):
     def test_rest_hp(self):
         """REST_HP (808AFh, "mov [es:bx],ax": ES:BX the creature, AX the most, SI the member): the most
         in mode 1; else (the rule always on, its bit clear too) 3 + CON's part (a warrior's, else at most +2), at most the
-        most, no less than before nor 1; recorded (kind 15, 2)."""
+        most (more than it, Aid's, is gone after the rest), at least 1; recorded (kind 15, 2)."""
         self.party()
         mu = self.mu
         def rest(rules, mode, member, hp, most=40, con=16, cls=9):
@@ -591,7 +591,8 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(rest(4096, 0, 1, 20, con=19), 27)  # (a warrior's +4 at 19, this table's)
         self.assertEqual(rest(4096, 0, 1, 20, con=19, cls=11), 25)  # (a preserver's at most +2)
         self.assertEqual(rest(4096, 0, 1, 38), 40)  # (no more than the most)
-        self.assertEqual(rest(4096, 0, 1, 45), 45)  # (no less than before: Extra Hitpoints)
+        self.assertEqual(rest(4096, 0, 1, 45), 40)  # (Aid's own are gone, as in the game's own rest)
+        self.assertEqual(self.entry(), (15, 2, 1, 45, 2, 40))
         self.assertEqual(rest(4096, 0, 3, -4, con=10), 1)  # (out cold: at least 1)
         self.assertEqual(rest(4096, 0, 2, 10, con=3), 13)  # (CON 3: +3 + 0 in this table)
 

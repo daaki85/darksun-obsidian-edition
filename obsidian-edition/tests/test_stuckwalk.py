@@ -69,13 +69,28 @@ class StuckWalkerTests(unittest.TestCase):
         self.gd.place(TRUSTEE, 1464, 1400)
         self.w = stuckwalk.StuckWalkers()
 
+    def later(self, seconds):
+        """SECONDS of the game's clock with a look at each of them; who walked on."""
+        out = []
+        for _ in range(seconds):
+            self.gd.clock += 1
+            out += self.w.check(self.gd)
+        return out
+
+    def test_a_rest_is_no_standing_still(self):
+        """The clock goes on by hours at one look: whoever was walking then has not stopped (2026-12-27)."""
+        self.w.check(self.gd)
+        self.assertEqual(self.later(5), [])
+        self.gd.clock += 8 * 3600
+        self.assertEqual(self.w.check(self.gd), [])
+        self.assertEqual(self.later(stuckwalk.STILL_FOR - 1), [])
+        self.assertEqual(self.later(1), ["Trustee"])
+
     def test_stuck_walk_taken_back(self):
         """A walk his script gave that hasn't moved him in STILL_FOR game seconds: no order."""
         self.assertEqual(self.w.check(self.gd), [])
-        self.gd.clock += stuckwalk.STILL_FOR - 1
-        self.assertEqual(self.w.check(self.gd), [])
-        self.gd.clock += 1
-        self.assertEqual(self.w.check(self.gd), ["Trustee"])
+        self.assertEqual(self.later(stuckwalk.STILL_FOR - 1), [])
+        self.assertEqual(self.later(1), ["Trustee"])
         self.assertEqual(self.gd.order(TRUSTEE), 0)
 
     def test_walking_left_alone(self):
@@ -94,8 +109,7 @@ class StuckWalkerTests(unittest.TestCase):
         self.assertEqual(self.w.check(self.gd), [])
         self.gd.fight = False
         self.assertEqual(self.w.check(self.gd), [])  # (the fight started the count again)
-        self.gd.clock += 100
-        self.assertEqual(self.w.check(self.gd), ["Trustee"])
+        self.assertEqual(self.later(100), ["Trustee"])
         self.assertEqual(self.gd.order(10), stuckwalk.WALK)
 
     def test_a_new_walk_at_the_same_place_has_its_own_time(self):
@@ -106,15 +120,13 @@ class StuckWalkerTests(unittest.TestCase):
                 self.gd.entry(TRUSTEE, stuckwalk.WALK, 8)
                 self.w.forget()
                 self.assertEqual(self.w.check(self.gd), [])
-                self.gd.clock += stuckwalk.STILL_FOR - 1
+                self.assertEqual(self.later(stuckwalk.STILL_FOR - 1), [])
                 self.gd.entry(TRUSTEE, stuckwalk.WALK, script, address)
                 with mock.patch.object(Items, "thing", lambda it, t: (2, who) if t == TRUSTEE else (0, 0)):
                     self.gd.clock += 1
                     self.assertEqual(self.w.check(self.gd), [])
-                    self.gd.clock += stuckwalk.STILL_FOR - 1
-                    self.assertEqual(self.w.check(self.gd), [])
-                    self.gd.clock += 1
-                    self.assertEqual(len(self.w.check(self.gd)), 1)  # (it really stopped)
+                    self.assertEqual(self.later(stuckwalk.STILL_FOR - 1), [])
+                    self.assertEqual(len(self.later(1)), 1)  # (it really stopped)
                 self.assertEqual(self.gd.order(TRUSTEE), 0)
 
     def test_clock_back(self):
@@ -122,8 +134,7 @@ class StuckWalkerTests(unittest.TestCase):
         self.w.check(self.gd)
         self.gd.clock -= 500
         self.assertEqual(self.w.check(self.gd), [])
-        self.gd.clock += stuckwalk.STILL_FOR
-        self.assertEqual(self.w.check(self.gd), ["Trustee"])
+        self.assertEqual(self.later(stuckwalk.STILL_FOR), ["Trustee"])
 
 
 class RavagerTests(unittest.TestCase):

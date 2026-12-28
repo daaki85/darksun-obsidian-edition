@@ -93,6 +93,12 @@ asks through `WP_ASK` with `WP_FILLS` 0: EXIT leaves the rest unpicked), keeps t
 `BOARD_SPECS` (after `BOARD_WHO`, the member + 1, two bytes into the routine, over which it jumps) and puts
 the specs back. `CR_WEAPONS` puts them in with `BOARD_PUT` (after `AGE_PUT` in DSCLOG, before `WP_ASK` in
 DSCLOG2), each in the first slot empty, and clears `BOARD_WHO`; the window then opens only for picks left.
+Before DONE the member's sheet has its classes, but not its kit, its sphere or its class flags (those are the
+last character's, or a fighter's): `BOARD_DRESS_FAR` (DSCLOG2's `BOARD_DRESS_T`) gives it the three for the
+while, from the creation screen, and `BOARD_UNDRESS_FAR` puts them back. Without them a Spellarcher was
+offered every weapon, a Crusader none, and a gladiator neither the double spear nor the trikal (up to 3.0.0).
+A Spellarcher made so has its weapon spec put right by the Loader (`weaponchoice.archers_bow`): the bow alone.
+Tests: `tests/test_boardweapons.py`.
 On Recompiled the weapon window opens with the creation screen up (its far heap has room above 1 MB).
 
 Window 3021 uses the psionicists' window 17501 as a template. Its own BMP 3022
@@ -218,7 +224,8 @@ The kinds offered are `WP_KINDS`' (DSCLOG's `KINDS_ALLOWED`: the classes' limits
 `KIT_ALLOWS` and `KIT_FORBIDS` with `KF_SPEC`); a pick goes in `SPEC_SLOTS` (`SPEC_SET`), EXIT on the
 creation screen leaves the rest to `WP_FILL` (`weaponchoice.kinds_for`'s order: the kit's weapon, a
 thri-kreen's chatkcha, the long sword, a gladiator's second the club; only while `WP_FILLS` is set,
-so a level up and DUAL leave picks unmade, as SL's), and EDIT asks only for picks still due. After
+so a level up and DUAL leave picks unmade, as SL's). EDIT asks only for picks still due; with another race,
+other classes or another kit it clears the old ones first (`ED_FRESH_T`, as `ED_SAME` does in SL). After
 DUAL, `DUAL_KIT` (site 76) calls `WP_ASK`, DSCLOG's `LV_CHECK` there. The Loader then makes a new
 warrior's weapon the +1 of its first pick (`ravfirstweapon.py`). Tests:
 `tests/test_ravweaponpicks.py`, `tests/test_ravfirstweapon.py`, `tests/test_ravkits.py`
@@ -416,6 +423,9 @@ min((level - 1) x rate / 100, the table's third byte), that byte AD&D's last sav
 improves. At its `mov al,es:[bx+6Ch]` the site gives the Handbook's save plus the game's whole `[BP-2]`,
 so the game's `sub` leaves the Handbook's save (a dwarf's or halfling's bonus counts at the roll, `RACE_SAVE`:
 [CON as in AD&D](DEVELOPMENT-RULES.md#con-as-in-add)).
+
+Without the Loader's check, Shattered Lands can store up to 2,000,000,000 XP
+(`tracker.XP_MOST`). This limit on the stored value is separate from the level check.
 
 XP stops at the share too (the user's, 2026-11-25: XP banked past the top
 level would carry over to Wake of the Ravager). That is the Loader's, so it
@@ -846,6 +856,15 @@ from behind. The dice log clears it once the game's own test says no fight is on
 the view again (`VIEW_REDRAW`, as SL's `shadows.redraw`), so the figure turns solid at once.
 Tests: test_dicelog's `test_hiding_ends_with_the_fight`, test_ravlog's `StealthPortTests`.
 
+**WAIT keeps the hiding** (Daaki, 2026-12-27, both games). The Loader took every pass of the turn for its end. WAIT
+(the turn's end routine with 2: 59208h, the sequel's 5D93Dh) lowers the member's initiative and leaves it above 0; a turn
+that is over has it at -1 (59288h, 5D9BDh). So as the turn passes, `DiceLog._keep_waiting` keeps the `STEALTH` bits of the
+members who hid this round and whose initiative isn't -1 (`stealth.still_to_come`). `_hide_tried` has who rolled this round,
+emptied with each round's initiative: one try each, as waiting used to give a new roll. A waiting one a foe attacks
+(`_attack`) or whose hit points fall (`_found_waiting`) is hidden no longer. An attack of opportunity a waiting one strikes
+is their next attack, so it is the one from behind. No helper change: `STEALTH` always had a bit a member.
+Tests: test_stealth's `test_waiting_*`.
+
 How many attacks: the attack routine multiplies when both backstab flags are set
 and the round's count of attacks so far (`[BP-14h]`) is 1 or less (58A71h), so
 the first two swings of the round, an off-hand one too. With the next rule only
@@ -870,6 +889,11 @@ member under the sky or on such a map. The low four bits stay each member's open
   every combatant inside the outer octagon of a party light, a map light or its own (`worldlights.lit_things`,
   the radii read from the helper's `light_sizes.inc` tables; Daaki's, 2026-12-08). Only dwarves, elves and half-elves have infravision (60 feet) in the Dark
   Sun races' write-ups for 2nd edition (athas.org's "Dark Sun Races"); the games' own manuals give races none.
+- `NIGHT_NATURAL` (`CAH_SWING`'s, at the attack routine's first swing): the same `NIGHT_HIT`, magical darkness with it,
+  for an attack with no weapon (`[BP+12h]` below 0: claws, bites, fists, most monsters' attacks). The routine sends those
+  past the weapon branch the other sites sit in (SL 58865h, the sequel's 5CEB3h), so until 2026-12-27 they had none of
+  it. **Another change to an attack's to hit needs both places too.** The kits have theirs in
+  [`KITS_NATURAL`](DEVELOPMENT-KITS.md#where-each-effect-goes).
 - `UNSEEN` (SL: site `LINE_SITE`, NS_IMAGE + 149, over the line test's `mov ax,0` at 898:013Ah, 0DEBAh; the
   sequel: `INT VEC_UNSEEN` F6h at 0B0Bh:013Ah, 103EAh, its site table being full): the game's own line test,
   when the line is clear, made "a wall" (AX -1) for a shot that can't see its target: the way back is the
@@ -900,7 +924,8 @@ member under the sky or on such a map. The low four bits stay each member's open
 
 The dice log names the night's part in the THAC0 breakdown (`daynight.night_to_hit`), the HD on the turning
 line, and a fire cleric's cast. Tests: `tests/test_daynight.py`, and the helpers' in `test_dsclog.py`
-(`test_night_hit`, `test_fire_sun`, `test_turn_undead_manual`), `test_ravpoison.py` (`test_night_hit`,
+(`test_night_hit`, `test_fire_sun`, `test_turn_undead_manual`), `test_cahulaks.py` (`test_night_natural`),
+`test_ravpoison.py` (`test_night_hit`, `test_night_natural`,
 `test_night_hd`), `test_ravkitcast.py` (`test_fire_sun`).
 
 **Hunters after dark** (SL, `nighthunters.py`; Daaki's pick, 2026-12-22). Every wilderness map's master script
@@ -931,7 +956,7 @@ as the party arrives:
   off and made by that number too. `worldgear.mend_kin` gives him 82 back.
 - That they are away is bit 4096 of the camp's quest number, 51. The game's scripts test that number by its bits only
   and never touch this one, nor does Karas's payment (`scriptfixes.SOLD`, 2048); a test checks both. So no saved
-  number is used.
+  number is used. (8192 and 16384 are the Gem Fields' two false domes: `scriptfixes.WEST_DOME`, `EAST_DOME`.)
 - Nothing moves once flag 351 (the guards attacked) or 393 (the gladiators attacked the camp) is set, while the camp's
   number says someone is leaving, or without Arant on the map. So nobody the party killed comes back.
 - With Day and night off, the part only brings back the ones a night has sent away.
@@ -944,7 +969,7 @@ feyrs, in Kalak's Pyramid and the Crypt. The *Monstrous Manual* has common ones 
 together. The Loader's copy adds them:
 
 - **The creature** is object 7000, made in the copy's OBJEX.GFF from the Great Feyr's (401) with the book's numbers and
-  the hit dice's average, 18. Its race is the Great Feyr's, so its bite's fear is the game's own (special attack 294:
+  the hit dice's average, 18. Its race is the Great Feyr's, so its bite's fear is the game's own (power 294, "Fear attack" in the log:
   Afraid for 2d6 rounds unless saved against as a spell). Its figure is the Great Feyr's picture at five ninths (`small_bank`), as the copy
   has it by then, so ours and not the original.
 - **The streets** are three box triggers (6Ah) put before the last command of Tyr's master script (MAS 50). Each runs a
@@ -1104,7 +1129,7 @@ manager can fix up. The handler tells the two by its button ([BP+8]); another
 character on show takes the slot's handler off, and the game's redraw clears
 it. Verified in play (no log kept).
 
-**Caught, and attacked** (the user's rule, 2026-12-23, both games). Every failed pick is a thief caught: the Loader
+**Caught, and attacked** (the user's rule, 2026-12-23, both games). A failed pick that isn't slipped away from (below) is a thief caught: the Loader
 answers with `PICK_CAUGHT` (3) in `USE_TAKEN` (the sequel's `PICK_TAKEN`), and once the words are read the helper does
 what the game does for a hostile spell outside a fight. Shattered Lands' `CAUGHT_FAR` (the tail's, as 75570h-755A7h):
 the person's side (+1Dh) made the foes' (2; the things table is at 3972h, the 360h in that code the overlay manager's number for it), the fight's state (377Eh:19h) set to 1, so the map's main loop starts the
@@ -1115,7 +1140,13 @@ action, or else its `attacked`. A layout tells the two apart by the game's saved
 both games): the Loader writes 1 there as it answers a failed pick, and 0 at any other pick and once the fight's first
 initiative is rolled; the `caught` script clears it too. A person with neither fights alone. In the same frame as the message window, as a script may load overlays.
 
-**Talking the way out** (the user's rule, 2026-12-25, both games; `fasttalk.py`). A caught thief first rolls *The Complete Thief's
+**Slipping away** (the user's rule, 2026-12-27, both games; the mod's own, as until 2.21.7: the Player's Handbook has the one roll). After a
+failed pick `pickpocket.slips_away` rolls move silently, by a fight's chance (`stealth.quiet_chance`: boots, the Elvenkind pair, the kits,
+a Swashbuckler's bad luck), `stealth.DROWSY` more at night, at most `THIEF_MOST`. Made, `Attempt` has neither `caught` nor a key: the
+helpers show the words (`USE_TAKEN` 1), number 196 stays 0, and the thief may try again at once. Being hidden adds nothing to it.
+Played: [log](../playtest/logs/2026-12-27-slip-away.md).
+
+**Talking the way out** (the user's rule, 2026-12-25, both games; `fasttalk.py`). A thief caught, both rolls failed, first rolls *The Complete Thief's
 Handbook*'s fast-talking (p. 17): a d20 at or under CHA, a natural 20 failing, less Table 3's modifiers for the listener's INT and
 WIS (`INTELLIGENCE`, `WISDOM`; the book adds them to the die), more or less the kit's (`fasttalk.kit`: the dwarves' two are *The Complete Book of
 Dwarves*' reaction modifiers, the rest ours). INT 3 or less, INT 20 or WIS 19 on: no roll. Both games give beasts plain 12s, so those

@@ -718,6 +718,59 @@ class LabelPutTests(unittest.TestCase):
 
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
+class NameHitTests(unittest.TestCase):
+    """PROBE_HIT's NAME_HIT, both helpers: a click on a name Alt shows is a click on its thing, whoever stands in
+    front of it; anywhere else, and on any other label, the game's own finder runs."""
+
+    PLACES = {0: (77, 40, 60, 30, 11), 2: (1234, 60, 65, 40, 11)}  # {slot: (thing, x, y, width, height)}
+
+    def finder(self, asm, pointer, clicks=0b0101, seen=True):
+        """The finder's answer with the pointer at POINTER; None: the game's own code goes on."""
+        from dsloader import labels
+        scene = Scene(asm)
+        mu = scene.mu
+        tail = struct.unpack_from("<H", scene.image, 1836)[0]
+        slots = (TSR + tail) * 16 + struct.unpack_from("<H", scene.image, scene.sym["hdr"] + 1838)[0]
+        scene.word("tail_seg", TSR + tail)
+        for n, (thing, x, y, w, h) in self.PLACES.items():
+            mu.mem_write(slots + n * labels.SIZE, struct.pack("<BBBBBBH", 9, w, h, 12, 1, 2, thing))
+            scene.put("lbl_state", struct.pack("<BBBBHH", 9 if seen else 8, 1, w, h, x, y), n * 8)
+        mu.mem_write(slots + labels.CLICK, bytes([clicks]))
+        sp, regs = 0x7F0, dict(ebx=0x1111, ecx=0x2222, edx=0x3333, esi=0x4444, edi=0x5555, ebp=0x6666)
+        # the site's INT (IP, CS, flags), then the finder's own frame: its way back, the camera, the pointer
+        mu.mem_write(SS * 16 + sp, struct.pack("<HHHHHhhhh", 0x100, CALLER, 0x202, 0x200, CALLER, *CAM, *pointer))
+        for name, value in dict(regs, cs=TSR, ds=GAME_DS, es=GAME_DS, fs=0x7777, ss=SS, esp=sp).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+        ended = []
+
+        def stop(uc, address, size, _):
+            ended.append(address - CALLER * 16)
+            uc.emu_stop()
+        mu.hook_add(UC_HOOK_CODE, stop, begin=CALLER * 16, end=CALLER * 16 + 0x400)
+        mu.emu_start(TSR * 16 + scene.sym["probe_hit"], 0, count=10_000)
+        get = lambda name: mu.reg_read(getattr(r, "UC_X86_REG_" + name.upper())) & 0xFFFF
+        self.assertEqual([get(n) for n in ("ebx", "ecx", "edx", "esi", "edi", "fs")],
+                         [0x1111, 0x2222, 0x3333, 0x4444, 0x5555, 0x7777], asm)
+        if 0x200 in ended:
+            self.assertEqual((get("ebp"), get("esp")), (0x6666, sp + 10), asm)  # (its four words left to the caller)
+            return get("eax")
+        self.assertTrue(ended and 0x100 <= ended[0] < 0x110, (asm, ended))
+        self.assertEqual(get("ebp"), sp + 4, asm)  # (its frame made: BP pushed over the way back)
+        return None
+
+    def test_both_helpers(self):
+        for asm in (ASM, os.path.join(DOS, "dsclog2.asm")):
+            with self.subTest(asm=os.path.basename(asm)):
+                self.assertEqual(self.finder(asm, (40, 60)), 77)     # (its first pixel)
+                self.assertEqual(self.finder(asm, (69, 65)), 1234)   # (both there: the one drawn last)
+                self.assertEqual(self.finder(asm, (99, 75)), 1234)   # (its last)
+                for off in ((39, 60), (100, 70), (70, 76), (40, 59), (319, 199), (0, 0), (-3, 65), (310, 65)):
+                    self.assertIsNone(self.finder(asm, off), off)
+                self.assertIsNone(self.finder(asm, (40, 60), clicks=0b0100))  # (a "Miss" there: not a name)
+                self.assertIsNone(self.finder(asm, (40, 60), seen=False))     # (not the one on the screen)
+
+
+@unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
 class CopiesTests(unittest.TestCase):
     """PROBE_DOS_OPEN: a file the Loader has a copy of opened from D:\\ instead, matched on the path's
     end (after \\, : or /, any case), its flag set; anything else DOS's as asked. COPIES' entries are as

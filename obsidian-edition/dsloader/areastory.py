@@ -19,7 +19,7 @@ LOADER_WORDS = {
            *festivals.GIVEN.values(), festivals.GIVEN_KING, haysneak.HIDE_NEED, haysneak.QUIET_NEED,
            haysneak.HIDE_ROLL, haysneak.QUIET_ROLL, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
     "wotr": {ravscripts.POTION_CLOCK_NUMBER, *(n for n, _ in ravscripts.CRAFT_CLOCKS.values()),
-             ravscripts.SHELF_READ, ravlog.CERAMICS_PAID, *carried.WORDS, festivals.NUMBER[True], tyrfeyrs.NUMBER, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
+             ravscripts.SHELF_READ, ravscripts.TOME_READS, ravscripts.TOME_HOUR, ravlog.CERAMICS_PAID, *carried.WORDS, festivals.NUMBER[True], tyrfeyrs.NUMBER, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
 }
 POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
          for game, first in (("sl", 137), ("wotr", 151))}
@@ -82,6 +82,10 @@ def wholes(stock):
     return whole + halves[-2::-2]
 
 
+# The scripts' field of a creature's record that holds its hit points now (the sheet, whole, is four further on).
+HIT_POINTS = {"sl": 67, "wotr": 11}
+
+
 def place(word, bit):
     """Where the scripts find a flag's BIT of WORD: the variable's kind, its number and the bit there. From
     quests.NUMBER_COUNT up a WORD is half of a long number, the low half first."""
@@ -134,7 +138,7 @@ def shared_flags(game, layout):
         path = next((folder / game / owner for folder in (areas.LAYOUTS, *STAGED)
                      if (folder / game / owner).exists()), areas.LAYOUTS / game / owner)
         try:
-            flags = json.loads(path.read_text(encoding="utf-8")).get("flags", {})
+            flags = areas.read_numbers(path).get("flags", {})
         except (OSError, ValueError, AttributeError):
             raise ValueError(f"Shared flag {name}: cannot read {owner}") from None
         if name not in flags:
@@ -168,7 +172,7 @@ def reservations(game, exclude=None, *, staged=True, recorded=True):
         result = {word: f"{file} ({part})" if file else LONG_TALKS
                   for word, (file, part) in areanumbers.shipped_words(game).items()
                   if exclude is None or file != Path(exclude).name}
-    for path, data in areas.saved_layouts(game, exclude, staged=staged):
+    for path, data in areas.saved_layouts(game, exclude, staged=staged, read=areas.read_numbers):
         for table in ("flags", "counters"):
             values = data.get(table)
             if isinstance(values, dict):
@@ -446,7 +450,7 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
             rdff = dataitems.chunk(records, end)
         # The donor provides the use behaviour. Keep the original Look name
         # on named scenery, including chests with a lock or trap.
-        named = look is not None and mode in ("use", "switch") and not rav
+        named = look is not None and mode in ("use", "switch", "water") and not rav
         if mode == "rest" or named or (donor != original and ("RDFF", original) in objects):
             at = 20 if rav else game.ITEM_NAME
             if mode == "rest":
@@ -908,9 +912,14 @@ def numbered(lines):
 def most_shown(answers):
     """The most of a line's ANSWERS that can show at once: each flag or fact they test is either so or not."""
     tested = [[(negate, json.dumps(test, sort_keys=True)) for negate, test in conditions(answer)] for answer in answers]
+    return _most_shown(tuple(map(tuple, tested)))
+
+
+@lru_cache(maxsize=1024)  # (a story asks the same of its lines more than once)
+def _most_shown(tested):
     names = sorted({name for tests in tested for _, name in tests})
     if len(names) > 12:  # (4,096 cases, a tenth of a second)
-        return len(answers)
+        return len(tested)
     return max(sum(all((name in true) != negate for negate, name in tests) for tests in tested)
                for n in range(len(names) + 1) for true in map(set, itertools.combinations(names, n)))
 
@@ -992,6 +1001,7 @@ class Story:
         self.shown = {}  # {(show or hide, a group of them): its routine} (showing)
         self.packs = set()  # creatures of an encounter that hunts as a pack
         self.ambushes = set()
+        self.wounds = {}  # the hit points of whoever stands wounded, for the scripts to set (wounded)
         self.sights = {}  # {figure: its sight orders, 1Bh}, for "dusk"
         self.rerolls = []  # (each every encounter's roll with a night or day test, for "dusk")
         self.stock = stock
@@ -1044,8 +1054,9 @@ class Story:
             candidates = (places if finds(name) else wholes)(self.stock)
             if talk:  # (first the pair that the others' talks have)
                 candidates = sorted(candidates, key=lambda n: whose.get(n) != LONG_TALKS)
-            word = numbers.take(areanumbers.WORD, name, candidates,
-                                     lambda n: used.isdisjoint(spans(n, name)) and others.isdisjoint(spans(n, name)))
+            # (one it had before is asked too: the Loader may keep that number for itself by now)
+            word = numbers.take(areanumbers.WORD, name, candidates, lambda n: n in candidates and used.isdisjoint(spans(n, name))
+                                and others.isdisjoint(spans(n, name)))
             if word is None:
                 raise ValueError(NO_COUNTER)
             if len(spans(word, name)) > 1:  # (so that no other map is given it)
@@ -1396,8 +1407,28 @@ class Story:
             areas.square(x, y)
             # As the last battle brings its allies (SL GPL 62 at 576h).
             command(script, 0x25, -obj, 1, x, y, 6, 0)
+            self.wounded(script, obj)
             command(script, 0x22, 18, -obj, side, 0)
         self.ambushes.update(group)
+
+    def wounded(self, script, obj):
+        """OBJ, just put on the map, left with the hit points of its sheet: the engine gives everyone it puts there
+        their most (SL 6836Ch, Wake 22996h), so the scripts set fewer afterwards, as SL GPL 41 does at 29Dh."""
+        if obj in self.wounds:
+            command(script, 0x40, ("field", obj, [HIT_POINTS[self.stock.game]]), self.wounds[obj])
+
+    def wounded_here(self):
+        """The same for those who stand there from the start, as the party arrives. Nobody is healed by it."""
+        here = sorted(self.wounds.keys() - self.ambushes)
+        if not here:
+            return
+        script = kalzith._Script()
+        for obj in here:
+            whole = ("expr", [("field", obj, [HIT_POINTS[self.stock.game]]), ">", number(self.wounds[obj])])
+            present = ("expr", ["(", ("op", gpl.Op(0, 0x80, [kalzith.ACTOR, number(-obj)])), ")", "!=", number(999)])
+            script.when(present, lambda obj=obj, whole=whole: script.when(whole, lambda: self.wounded(script, obj)))
+        script.op(0x19)
+        self.append(areas._command(0x14, 1, self.routine(script, "wounded", end=False)))
 
     def form(self, kind, obj, make):
         """The picture or true form made for disguise OBJ, once however many reveals name it."""
@@ -1564,6 +1595,7 @@ class Story:
                 for obj in group:
                     x, y = self.squares[obj]
                     command(script, 0x25, -obj, 1, x, y, 6, 0)
+                    self.wounded(script, obj)
                 self.ambushes.update(group)
                 self.fight(script, group)
             elif key in ("fight", *REVEALS):
@@ -2399,6 +2431,7 @@ class Story:
             # The whole pack at one square: the game puts each on the nearest free one, as it does its own.
             x, y = (("var", 0x82, col), ("var", 0x82, row)) if pack else self.squares[obj]
             command(script, 0x25, -obj, 1, x, y, 6, 0)
+            self.wounded(script, obj)
             if pack:
                 command(script, 0x22, 18, -obj, self.foe, 0)
             for order in orders.get(obj, ()):
@@ -2684,7 +2717,14 @@ class Story:
                 # Single leaf, shut on frame zero. Leave stock doors alone.
                 source = 2421 if rav else 1131
             # (a piece redrawn for this map's colours is known by the game's own object it is a copy of)
-            look = islesart.LOOKS.get(islesart.scenery(ref) or (ref if isinstance(ref, int) else stock_id))
+            scenery = islesart.scenery(ref) or (ref if isinstance(ref, int) else stock_id)
+            # Draj's switch crates and the Watcher's drinking water share art with loot containers.
+            if "water" in actor:
+                look = islesart.WATER_JARS if scenery == "jars" else None
+            elif "switch" in actor and scenery == "crate":
+                look = islesart.CRATE
+            else:
+                look = islesart.LOOKS.get(scenery)
             if "loot" in actor and "mood" not in actor:
                 source, look = container(self.stock, objects, stock_id, look, ref or stock_id)
             if "lock" in actor or "trap" in actor:
@@ -2712,6 +2752,11 @@ class Story:
                     self.casters[obj] = spells, sets[part]
             if (spells or "sheet" in actor) and "mood" in actor:
                 self.share_sheet(made, actor, source, obj)
+            if "hp" in actor.get("sheet", {}):
+                from . import areasheet
+                values = areasheet.read(dataitems.records(made["RDFF", obj])[0], rav)
+                if values["hp"] < values["max hp"]:
+                    self.wounds[obj] = values["hp"]
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
                 # The Tyr double gate uses colours missing from regional palettes.
                 from . import areaart
@@ -2861,6 +2906,7 @@ class Story:
                     self.append(areas._command(0x65, 1, index, -obj))
         for obj, script in strikes.items():
             self.register(script, 0x65, -obj)
+        self.wounded_here()
         areahooks.register(self.chunks, self.master, b"".join(self.hooks))
         if self.ambushes:
             self.imports.ambush_rows = [e for e in entries if abs(e[-1]) in self.ambushes]

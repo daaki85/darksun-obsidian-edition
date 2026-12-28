@@ -1,4 +1,4 @@
-"""Shattered Lands' interface in the sequel (ravui): the pictures and icons wanted, the colour table's targets, a
+"""Shattered Lands' interface in the sequel (ravmaps, ravui): the pictures and icons wanted, the colour table's targets, a
 chunk put in only where the Loader's copy still has the game's own, the MORE and scroll buttons kept; with
 DSUN_SL and DSUN_WOTR the player's files: every picture and icon made, each decoding, in the colours every
 region keeps, and the Loader's RESOURC2.GFF holding them after the mod's own chunks."""
@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, gff, icons, menuwindow, ravager, ravui, savepages, sequelicons  # noqa: E402
+from dsloader import art, gff, icons, menuwindow, ravager, ravmaps, ravui, savepages, sequelicons  # noqa: E402
 from dsloader.files import find_file
 
 SL = os.environ.get("DSUN_SL")
@@ -131,7 +131,8 @@ class GameFileTests(unittest.TestCase):
 
     def test_the_loaders_copy_holds_them_after_the_mods_own(self):
         out, done = ravager.resources_fixed(self.data, frozenset(), None, SL, WOTR)
-        self.assertEqual(done[-6:], [ravui.SKIP, savepages.SKIP, menuwindow.SKIP, "light_slot", "add_list_card", ravager.PICK_POINTER])  # (the pick pointer
+        self.assertEqual(done[-7:], [ravui.SKIP, savepages.SKIP, menuwindow.SKIP, "light_slot", "add_list_card", ravmaps.SKIP,
+                                     ravager.PICK_POINTER])  # (the pick pointer
         # from the face ravui put in: Shattered Lands' 6007, the purse in its window)
         look = icons.decode(gff.read_gff(out)[("ICON", icons.RAV_LOOK_POINTER)])
         self.assertEqual(icons.decode(gff.read_gff(out)[("ICON", icons.RAV_PICK_POINTER)]),

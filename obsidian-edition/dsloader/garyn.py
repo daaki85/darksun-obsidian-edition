@@ -24,9 +24,8 @@ ACTOR = ("var", 137, 37)  # the one talking to him
 AT_X, AT_Y = ("var", 137, 33), ("var", 137, 34)  # where 09h puts him
 DELIVERED = ("var", 13, FLAG)  # (setting it)
 FIRST_TIME = ("expr", [("var", 141, FLAG), "==", ("n", 0)])  # (reading it)
-WORDS = ("Before you go, take this, for your kindness to a village that has little to give. It is a "
-         "tome of the old understanding, older than the sorcerer-kings. Whoever reads it will see "
-         "more clearly than before. Then its pages will be blank.")
+WORDS = ("Take this tome, for your kindness to a poor village. It is older than the sorcerer-kings. "
+         "Whoever reads it will see more clearly, and then its pages will be blank.")
 CANT = "You cannot carry it just now. I will leave it here, by the wall."
 EXTRACT = ("str", " She is a colleague in Gedron, a village northwest of here.")
 

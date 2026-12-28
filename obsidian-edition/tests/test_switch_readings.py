@@ -17,7 +17,7 @@ from dsloader import dicelog, game, gamepatch, launch, ravager, ravspells, ravui
 
 try:
     import tkinter as tk
-    from dsloader import viewer
+    from dsloader import newrelease, viewer
     from dsloader.layout import Layout
 except ImportError:  # no tkinter in this Python
     viewer = None
@@ -164,7 +164,12 @@ class BoxTests(unittest.TestCase):
                     ("steady_pace", "the sequel's copy"): not set(gamepatch.STEADY_PACE) <= skip,
                     (launch.WIDE_VIEW_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE") != "0",
                     (launch.GLIDE_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_GLIDE") != "0",
+                    (launch.FPS_SETTING, "Dark Sun Recompiled"): env.get("DS_FPS", "").startswith("1"),
                     (launch.FULL_LOG_SETTING, "Dark Sun Recompiled"): env.get("DS_LOG") == "full"})
+        with mock.patch.object(launch, "recompiled_now", return_value=None), mock.patch.dict(os.environ):
+            for name in (newrelease.SAID, "RECOMPLAUNCHER_DATA"):
+                os.environ.pop(name, None)
+            out[(newrelease.SETTING, "the question for a new version")] = newrelease.mine(settings) is not None
         for key, on in launch.effective_switches(settings).items():  # (a report's list, where it says on or off)
             if key in self.KEYS and (key in copy or key in dict(game.RULE_SETTINGS)):
                 out[(key, "a report's list")] = on

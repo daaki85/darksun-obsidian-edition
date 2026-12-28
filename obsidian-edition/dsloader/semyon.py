@@ -1,6 +1,7 @@
 """Semyon in the slave pens, after he has fought beside the party and left the arena.
 
-Semyon (the arena's Tied-up Prisoner, untied: object SEMYON) meets the party again in the
+Semyon (the arena's Tied-up Prisoner, object 318, once untied object SEMYON; the other bound prisoner, who dies, is
+ring.py's) meets the party again in the
 arena's bone area, takes them for the Veiled Alliance and asks to join; made a member (the
 game's flag 6) and asked to help, he fights beside them in the next fight and, if he survives,
 leaves: "That's enough for me. I'm leaving. I'll go find more members for the Alliance."
@@ -29,7 +30,7 @@ game's talks.
 from . import gpl, kalzith
 from .kalzith import START, _Script, ALWAYS, _is, leaves
 
-SEMYON = 280  # his object (RDFF 280, "Semyon"; the Tied-up Prisoner is 319)
+SEMYON = 280  # his object (RDFF 280, "Semyon"; still tied up he is 318, and 319, the "Delirious Man", if freed with no water)
 SCRIPT = 219  # his conversation in the pens (Kalzith's is 218; the game's run to 217)
 PORTRAIT = 118  # the game's portrait for him
 GONE = 7  # the game's flag: he has gone to the holding pens (any way he left)
@@ -222,9 +223,9 @@ def conversation(thornwall: bool = True) -> bytes:
                 ("expr", _flag(TOLD) + ["and"] + _flag(FOUND))),
         ] if thornwall else []
         s.menu([("Why did they tie you up out there?", reply(
-                    "I was asking around the pens about the Veiled Alliance. Someone told the "
-                    "templars, so they tied me out in the arena under the sun to see if I'd talk. "
-                    "I didn't. After the fight they threw me back in here."), ALWAYS),
+                    "Someone told the templars I'd been asking about the Veiled Alliance. "
+                    "They tied me out in the sun to make me talk. I kept my mouth shut. "
+                    "After the fight they threw me back in here."), ALWAYS),
                 ("Have you heard anything useful?", reply(
                     "Only the trustee, the head templar and Kurzak carry keys. The trustee keeps "
                     "his on his belt."), ALWAYS)] + tip + [
@@ -244,8 +245,8 @@ def conversation(thornwall: bool = True) -> bytes:
     def at_home():
         s.when(_is(met, 1),
                lambda: s.say("Hail, comrade! Still in one piece, I see."),
-               lambda: (s.say("There you are! I told you I'd see you in the holding pens. Keep your "
-                              "voice down. The walls in here have ears."), s.flag(MET, 1)))
+               lambda: (s.say("Back in the holding pens, comrade! Keep your voice down. "
+                              "The walls in here have ears."), s.flag(MET, 1)))
         s.call("menu")
 
     s.sub("menu", menu)

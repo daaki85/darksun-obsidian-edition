@@ -282,7 +282,7 @@ class Installed(unittest.TestCase):
             ticks = {w["text"]: w for w in parts(dialog) if isinstance(w, tk.Checkbutton)}
             self.assertEqual(list(ticks), ["Asked about Toma", "At the stones", "Garr paid", "Hadra dead", "Heard about Toma",
                                            "Knows he's dead", "Met Hadra", "Met Toma", "Saw the cord",
-                                           "Snubbed Hadra", "Told Hadra",
+                                           "Snubbed Hadra", "Told Hadra", "Told of the tunnel",
                                            "Toma cured", "Toma dead", "Wants proof", "Won't believe it"])
             ticks["Told Hadra"].invoke()
             with tempfile.TemporaryDirectory() as tmp, patch.object(editor.tempfile, "gettempdir", return_value=tmp), \

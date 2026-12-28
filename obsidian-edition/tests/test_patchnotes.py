@@ -61,11 +61,11 @@ class BodyTests(unittest.TestCase):
         self.assertIn("wake-of-the-ravager-quality-of-life", entries)
 
     def test_the_built_pages_carry_the_warning(self):
-        """Codex #1073: both HTML versions show the second opening paragraph as text."""
+        """Codex #1073: the release notes and manual warn players about save conversion."""
         import re
         from dsloader import manual
         warning = "converted in place, after a backup"
-        for page in (patchnotes.build(), manual.build("changes.html")):
+        for page in (patchnotes.build(), manual.build("features.html")):
             shown = re.sub(r"<script.*?</script>", "", page, flags=re.S)
             self.assertIn(warning, shown)
 

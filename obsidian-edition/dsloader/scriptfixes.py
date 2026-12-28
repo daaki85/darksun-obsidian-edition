@@ -45,6 +45,10 @@ as it is).
 - The arena's tied-up prisoner: telling him your name when he asks "who are you?" only made him
   mumble again, and the reply stayed, so the talk could go round in circles; now the reply goes
   and he pleads for water.
+- The slave pens' zombie: its secret door shuts as it dies, and the button in its cell opens it again.
+  Each way back into the pens shut it once more, for good: it was drawn open, and the button did
+  nothing. Now it shuts once and stays as the button leaves it; a save where it is shut so has it
+  open again.
 
 ElWardoLoco (Preserver Engine) found these:
 - Gedron's Mayor and the Lava Rift hermit announce 4,000 XP without paying it.
@@ -75,7 +79,7 @@ class Repair(NamedTuple):
     script: int  # GPL chunk
     at: int  # offset in it
     was: bytes
-    now: bytes  # (longer than WAS: run from after the script's end, the bytes at AT a jump there)
+    now: bytes  # (a different length from WAS: run from after the script's end, the bytes at AT a jump there)
     what: str
     relocate: Tuple[int, ...] = ()  # offsets in NOW of addresses written from its own start
 
@@ -130,6 +134,8 @@ def say(*texts) -> bytes:
     return b"".join(gpl.encode_op((PRINT, [("n", 98), ("str", t) if isinstance(t, str) else t])) for t in texts)
 
 
+# Printed: a wait for a click, then the box cleared
+WAITS = b"".join(gpl.encode_op((PRINT, [("n", 98), ("var", 0x86, n)])) for n in (2, 3))
 TRUE, FALSE = gpl.encode_op((TEST, [("n", 1)])), gpl.encode_op((TEST, [("n", 0)]))
 
 
@@ -257,6 +263,45 @@ MIRLON_SENT = 137
 # "Uuunh.... I'm so thirsty... help me!" in his portrait's window (the game's PRINT at script 5's 6D8h)
 PRISONER_NAME_NOW = ("168f008e06" "4f00739205abd7aeed0b972e5c824a7da839ef41d3469e5cfa795cb9720d19767041b72a1400c0")
 
+# The zombie's cell in the pens. The cell door (object 2147) has an idle handler from the breeze on (137
+# at 177Ah): the zombie gone, it shuts the secret door west (four squares) and says so. It asked only flag
+# 317, which the pens' master script clears at every way in (GPL 74 at 251), so it shut the door again
+# after the button had opened it (flag 516); and the button does nothing with 516 set.
+ZOMBIE_DOOR, DOOR_SQUARES = -2147, ((81, 53), (82, 53), (81, 54), (82, 54))
+DOOR_SHUT_TOLD, DOOR_OPENED = 317, 516
+IDLE = 0x6F  # (place, script, object): what the object does with nothing to do
+
+
+def _zombie_door():
+    """The three repairs: the handler, its end, and the button."""
+    def is_flag(number, value):
+        return gpl.encode_op((TEST, [("expr", ["(", ("var", 141, number), "==", ("n", value), ")"])]))
+
+    opened = b"".join(gpl.encode_op((gpl.DO_ACTION, [("n", action), ("var", 137, 39), ("n", x), ("n", y)]))
+                      for action in (11, 13) for x, y in DOOR_SQUARES)  # (to walk through, to see through: the button's)
+    done = gpl.encode_op((IDLE, [("n", 0x182D), ("n", 137), ("n", ZOMBIE_DOOR)]))  # (a lone exit: never again)
+    now, relocate = flow(is_flag(DOOR_OPENED, 1), (IF, "shut"), opened, done, (JUMP, 0x182B),  # (the ends of the script's own IFs)
+                         ("label", "shut"), bytes([ENDIF]), is_flag(DOOR_SHUT_TOLD, 0), (IF, 0x182B))
+    yield Repair(137, 0x178A, bytes.fromhex("18e2cd013dd78f00e1" "3e182b"), now,
+                 "the zombie's secret door: open again once the button has opened it", relocate)
+    told = bytes.fromhex("168f01cd013d")  # (317 set)
+    yield Repair(137, 0x1824, told, told + done, "the zombie's secret door: shuts only once")
+    now, relocate = flow(is_flag(DOOR_OPENED, 0), (IF, "open"), (JUMP, 0x1967),
+                         ("label", "open"), say(" presses the button, but nothing happens. ", ("var", 134, 2), ("var", 134, 3)),
+                         (JUMP, 0x1AE6))
+    yield Repair(137, 0x195B, bytes.fromhex("18e2cd0204d78f00e1" "3e1ae6"), now,
+                 "the button of the zombie's secret door: a word when the door is open already", relocate)
+
+
+# The Sand Oasis' seed (GPL 109). Every other end of the talk prints its two last things (text 134's 3 and
+# 2, which let the box close); the No of "Do you plant the seed?" went straight to the question's own
+# end, so the box stood there and nothing could be done but end the game.
+def _seed_kept() -> Repair:
+    closing = b"".join(gpl.encode_op((PRINT, [("n", 98), ("var", 134, last)])) for last in (3, 2))
+    now, relocate = flow((IF, "no"), (JUMP, 0x804), ("label", "no"), closing, (JUMP, 0xA40))
+    return Repair(109, 0x801, bytes.fromhex("3e0a40"), now, "the Sand Oasis' seed: No closes the talk", relocate)
+
+
 # Gedron consumes bit 8 on arrival. Keep the debt separately in the next unused
 # Karas bit, even if the party visits Gedron before collecting. Fighting Karas
 # also sets 8, so only a peaceful exit with the offer accepted earns the price.
@@ -298,7 +343,14 @@ def _payment():
 _SALE, _SALE_ADDR = _sell()
 _PAY, _PAY_ADDR = _payment()
 _MASTER = (Repair(3, 0x24F, bytes.fromhex("16e28733de0100e18734"), bytes.fromhex("16e28734de0100e18734"),
-                  "Gedron: keep Wyrmias's state when the village falls"),)
+                  "Gedron: keep Wyrmias's state when the village falls"),
+           # (a watched square's last number: whose step counts, 0 the leader's, 1 any member's, 2 anybody's)
+           Repair(13, 0xAA, bytes.fromhex("688f008f41012500098f02"), bytes.fromhex("688f008f41012500098f00"),
+                  "Region 13: the way out in the west asks at the leader's step alone"),
+           Repair(41, 0x35D, bytes.fromhex("6a8f708f1b8f038f010bc500898f02"), bytes.fromhex("6a8f708f1b8f038f010bc500898f00"),
+                  "The arena's gate: \"Enter the arena?\" at the leader's step alone"),
+           Repair(44, 0x108, bytes.fromhex("6a8f258f008f038f010cec00a28f02"), bytes.fromhex("6a8f258f008f038f010cec00a28f00"),
+                  "Region 44: the way out in the north asks at the leader's step alone"))
 
 # The guards share the surrender roll between meetings. Only the return menu's
 # missing answer (local flag 27, on with the advice) adds two to the roll.
@@ -488,7 +540,117 @@ RESTORATIONS = (
 )
 
 
-REPAIRS = SLIPS + RESTORATIONS + (
+def _quest_talks():
+    # Both clearances send the workers off at once. Call their unused conversation
+    # before the walk, even if the last guard's death still counts as combat.
+    pending = [("var", 141, 135), "and", "(", ("var", 141, 483), "==", ("n", 0), ")",
+               "and", "(", ("var", 141, 484), "==", ("n", 0), ")"]
+    for script, at, move in ((148, 2217, "1c0001004a9100618f0a"), (153, 2344, "3c8f3d8f02910061")):
+        was = bytes.fromhex(move)
+        yield Repair(script, at, was, bytes.fromhex("1406ed0080") + was, "Hot Springs: speak before leaving")
+
+    # 1773 was called only behind contradictory tests of 485. Return to the
+    # clearing script (19h), keeping its own award and departure orders.
+    face = bytes.fromhex("548f1a")
+    here = ("op", gpl.Op(0, 0x80, [ACTOR, ("n", -97)]))
+    now, places = flow(gpl.encode_op((TEST, [("expr", pending + ["and", "(", "(", here, ")", "<", ("n", 999), ")"])])),
+                       (IF, "end"), face, (0x13, 1952), bytes.fromhex("4f00738602 4f00738603"),
+                       ("label", "end"), bytes((ENDIF, 0x19)))
+    yield Repair(128, 1773, face, now, "Hot Springs: invite the freed workers", places)
+
+    # An older save may already have cleared the springs with workers still there.
+    was = bytes.fromhex("18cd01e5d78f013e00e1")
+    now, places = flow(gpl.encode_op((TEST, [("expr", [("var", 141, 485), "and"] + pending)])),
+                       (IF, "old"), (JUMP, 1811), ("label", "old"), bytes((ENDIF,)), was)
+    yield Repair(128, 63, was, now, "Hot Springs: ask workers still on the map", places)
+    # Only the two invitations enable the destination menu. Goodbye and dismissal
+    # already sent them away and must not reset the loop with no choices left.
+    now, places = flow(bytes.fromhex("188e09"), (IF, "end"), (0x13, 2264), ("label", "end"), bytes((ENDIF,)))
+    yield Repair(128, 2096, bytes.fromhex("1308d8"), now, "Hot Springs: ask where only after an invitation", places)
+
+    # The award is another script's, and coming back from it clears the local flags (0D0BEh): without this the
+    # destination menu came again with no replies, and the game stopped (played 2026-12-27).
+    was = bytes.fromhex("140087004a")
+    yield Repair(128, 2740, was, was + _flag(0), "Hot Springs: the talk ends after an answer")
+
+    # The chief's first menu still offers local 23 when all the questions are gone.
+    topics = bytes.fromhex("18e28e00d68e01d68e16d68e11d68e15d68e13d68e24")
+    empty = bytes.fromhex("e1d78f003e02b9")
+    yield Repair(125, 663, topics + empty, topics + bytes.fromhex("d68e17") + empty,
+                 "Warren Chief: count the rescue offer")
+    # GPL 120 dispatches a return before the rescue to 1438. Replay the original
+    # greeting only if neither acceptance nor refusal was recorded.
+    was = bytes.fromhex("18cd01ca3e05f4")
+    freed, accepted, refused, lost = (("var", 141, f) for f in (449, 479, 480, 426))
+    test = gpl.encode_op((TEST, [("expr", ["(", freed, "or", accepted, "or", refused, "or",
+                                           lost, ")", "==", ("n", 0)])]))
+    now, places = flow(test, (IF, "old"), (JUMP, 35), ("label", "old"), bytes((ENDIF,)), was)
+    yield Repair(125, 1438, was, now, "Warren Chief: recover an unanswered offer", places)
+
+
+# The next two unused Karas bits (arantnight.AWAY is 4096): the west and the east false dome, sprung or disarmed.
+WEST_DOME, EAST_DOME = 8192, 16384
+
+
+def _spent_domes():
+    TRAPPED, ORDINARY = -2028, -2025
+    COLUMN = ("var", 137, 33)  # (what 9h finds: the domes stand at 17 and 65)
+    west = [COLUMN, "<", ("n", 40)]
+
+    def test(*parts):
+        return gpl.encode_op((TEST, [("expr", list(parts))]))
+
+    def marked(bit):
+        return ["(", _KARAS, "&", ("n", bit), ")", ">", ("n", 0)]
+
+    # MAS 6 sends every touch of a false dome to 1271: look and attack name it in N39 (field 32807), both picks in N40.
+    by_hand = test(("field", 32807, [72]), "==", ("n", TRAPPED))
+    column = (by_hand, (IF, "tool"), bytes.fromhex("098927"), ("label", "tool"), (ELSE, "found"),
+              bytes.fromhex("098928"), ("label", "found"), bytes((ENDIF,)))
+    mark = (*column, test(*west), (IF, "east"), _karas("|", WEST_DOME), ("label", "east"), (ELSE, "marked"),
+            _karas("|", EAST_DOME), ("label", "marked"), bytes((ENDIF,)))
+
+    # A disarmed or sprung dome is only marked here, and turned at its next touch: the ambush loads the area's things
+    # again as the script ends, and the dome would have its trap back. Another binding for its kind (the game's own
+    # way) would change its neighbour too, and leave the picks as they were.
+    now, places = flow(*mark)
+    yield Repair(164, 1526, bytes.fromhex("6603ea00a49107ec 6d029500a49107ec"), now,
+                 "Gem Fields: a disarmed dome is spent", places)
+    square = bytes.fromhex("098925")
+    now, places = flow(*mark, square)
+    yield Repair(164, 1784, square, now, "Gem Fields: a sprung dome is spent", places)
+
+    # The game's own way: look and pick of the whole kind rebound once one is sprung, so its neighbour hid its trap.
+    now, places = flow((JUMP, 1915), bytes(13))
+    yield Repair(164, 1899, bytes.fromhex("6603ea00a49107ec 6d029500a49107ec"), now,
+                 "Gem Fields: the other dome keeps its trap", places)
+
+    def turn(thing):
+        return gpl.encode_op((0x16, [("n", ORDINARY), ("field", thing, [72])]))
+
+    was = gpl.encode_op((0x16, [("field", 32805, [26]), ("var", 2, 3)]))
+    now, places = flow(
+        *column, test("(", "(", *west, ")", "and", "(", *marked(WEST_DOME), ")", ")", "or",
+                      "(", "(", COLUMN, ">", ("n", 40), ")", "and", "(", *marked(EAST_DOME), ")", ")"),
+        (IF, "trapped"), by_hand, (IF, "pick"), turn(32807), (JUMP, 1002),
+        ("label", "pick"), bytes((ENDIF,)), turn(32808), (JUMP, 1),
+        ("label", "trapped"), bytes((ENDIF,)), was)
+    yield Repair(164, 1271, was, now, "Gem Fields: a spent dome is an ordinary one", places)
+
+
+# The elven slavers lead the party to their pen, and from it to their leader, and call "Escaping slaves! Get them!" once it
+# is 10 squares behind (8). They walk at the computer's speed: 4.5 to 8 seconds of standing still in the untouched game, and
+# under 4 now (12 of 12 captives lost in the playtests of 2026-12-27). 25 squares, a distance the game uses too, give them back.
+# (18 on the second walk, 23 squares long from end to end: at 25 the leader's scene began with the party still in the pen.)
+SLAVERS_LEAD = tuple(Repair(script, at, bytes.fromhex(was), bytes.fromhex(was[:-2]) + bytes([squares]), f"slavers_lead_{script}")
+                     for script, at, was, squares in ((46, 0x1A8, "1c029c005e89268f0a", 25), (94, 0x76D, "1c029c005e892c8f08", 18)))
+
+
+REPAIRS = SLIPS + SLAVERS_LEAD + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
+    # GPL 5 sets global 29 on admission, before he agrees to fight (6).
+    # Don't offer the question that sends him looking for an Alliance contact.
+    Repair(5, 0xBF0, _flag(20), gpl.encode_op((0x16, [
+        ("expr", [("var", 141, 29), "==", ("n", 0)]), ("var", 14, 20)])), "Semyon: already a member"),
     Repair(41, 0x1D, bytes.fromhex("66090900c8"), bytes.fromhex("6600010029"),
            "Darkhold: the wyvern scene's creature keeps its look text"),
     Repair(195, 0x2B, bytes.fromhex("650909"), bytes.fromhex("65033b"),
@@ -501,10 +663,48 @@ REPAIRS = SLIPS + RESTORATIONS + (
     # for the slave they gave the party, who stays drugged. After, the flag is set already
     Repair(80, 0x20B, bytes.fromhex("168f01cd0152"), gpl.encode_op((0x16, [("var", 0x8D, 338), ("var", 14, 9)])),
            "Messenger Route: Dagger still comes for the slave after a walk to the ssurran camp"),
+    # The grate's line waits for a click, as the game's others: the experience box came over it at once
+    Repair(137, 0x3E6, bytes.fromhex("4f00629205420c"), bytes.fromhex("4f00629205420c") + WAITS,
+           "the slave pens: 'You have escaped from the slavepens' stays to be read"),
+    # The two buttons' lines are the narrator's: they kept the face of whoever was last talked to
+    Repair(137, 0x1908, bytes.fromhex("18e28c8089268927e1d98f04" "3e1952"),
+           bytes.fromhex("2a" "18e28c8089268927e1d98f04" "3e1952"),
+           "the slave pens: the zombie's button has the narrator's box"),
+    Repair(137, 0x1AE8, bytes.fromhex("18e2cd0206d78f00e1" "3e1bad"), bytes.fromhex("2a" "18e2cd0206d78f00e1" "3e1bad"),
+           "the slave pens: the stalker pen's button has the narrator's box"),
+    # He takes 0 less "the price" from the purse, but reads that from a number of another kind, always 0
+    Repair(65, 0x805, bytes.fromhex("7f85018200"), bytes.fromhex("7f85018500"),
+           "the Salt Oasis: Toonuu takes the price agreed on for his salt"),
     Repair(100, 0x684, bytes.fromhex("1b00560064"), bytes.fromhex("1b01bd0064"),
            "the Lava Rifts: the ranger keeps his own sight trigger, not the hermit's"),
     Repair(68, 0xAA, bytes.fromhex("13134e"), bytes.fromhex("1300d1"),
            "Gedron: Linara's talk goes on to her menu after the extract"),
+    # The Wand of Metal Detection never pointed anywhere: it measured from itself (object 39), which lies in a pack and
+    # has no place on the map (0, 0). The metal found is 40 and whoever uses the wand 38. Mended, its four tests of which
+    # way the metal lies are wrong too: the scripts reckon left to right, so "x > y + 2" is "(x > y) + 2", true of any x;
+    # south and north are the wrong way round; one of the two margins starts at 111 for 0. Turned round they need no
+    # brackets: "y + 2 < x"
+    Repair(85, 0x143, bytes.fromhex("18e28c808927892ce1da8f06"), bytes.fromhex("18e28c8089268928e1da8f06"),
+           "the Wand of Metal Detection measures from its user to the metal"),
+    Repair(85, 0x15F, bytes.fromhex("098927168921"), bytes.fromhex("098926168921"),
+           "the Wand of Metal Detection takes its user's place, not the wand's"),
+    Repair(85, 0x229, bytes.fromhex("16006f8205"), bytes.fromhex("1600008205"),
+           "the Wand of Metal Detection: metal far to the north or south has its west or east margin"),
+    Repair(85, 0x27A, bytes.fromhex("188202d98200d18205"), bytes.fromhex("188200d18205da8202"),
+           "the Wand of Metal Detection names west only for metal to the west"),
+    Repair(85, 0x291, bytes.fromhex("188202da8200d28205"), bytes.fromhex("188202d18205da8200"),
+           "the Wand of Metal Detection names east only for metal to the east"),
+    Repair(85, 0x2A8, bytes.fromhex("188203d98201d18204"), bytes.fromhex("188203d18204da8201"),
+           "the Wand of Metal Detection names south only for metal to the south"),
+    Repair(85, 0x2C0, bytes.fromhex("188203da8201d28204"), bytes.fromhex("188201d18204da8203"),
+           "the Wand of Metal Detection names north only for metal to the north"),
+    # Its searches are written "(how far) < 8 or (how far) < 8", which left to right is "(near, or how far) < 8": one of
+    # two metals close by was never found without the other. Each test in its own brackets
+    *(Repair(85, at, bytes.fromhex(f"18e28c80892691{a}e1da8f08d6e28c80892691{b}e1da8f083e{end:04x}"),
+             bytes.fromhex(f"18e2e28c80892691{a}e1da8f08e1d6e2e28c80892691{b}e1da8f08e13e{end:04x}"),
+             f"the Wand of Metal Detection finds either of two metals ({at:X}h)")
+      for at, a, b, end in ((0x44C, "7564", "7553", 0x46E), (0x478, "056b", "7553", 0x49A), (0x6C7, "0441", "7924", 0x6E9),
+                            (0x6F4, "03f6", "040c", 0x716), (0x721, "040d", "040e", 0x743), (0x74E, "049f", "08ec", 0x76B))),
     # Checks that read a field the record they read has none of, so always 0 (yuan-ti's, and the
     # Loader's own sweep of the scripts for more). A lengthened test takes its branch along to
     # where it runs, so the branch follows it there as in the game's.
@@ -639,6 +839,11 @@ REPAIRS = SLIPS + RESTORATIONS + (
     # accusation. Now to 583h, the menu routine's own return, as the others come back
     Repair(46, 0x57E, bytes.fromhex("0898"), bytes.fromhex("0583"),
            "the elven slavers' leader: Goodbye returns as the other replies do, it doesn't arrest the party"),
+    # Undermountain's dark spiders, freed from the entity and following the party: one more than 30 squares behind
+    # when it had nothing to do (after a fight, or a jump of the party's) was taken off the map for good. Now it
+    # waits where it is, and follows when the party comes near. One that isn't on the map is still "999 away"
+    Repair(200, 0x1F, bytes.fromhex("8f1e"), bytes.fromhex("03e6"),
+           "the freed dark spiders: one left far behind waits for the party, it isn't gone for good"),
     # The arena's Tied-up Prisoner (Semyon, script 5), before he has had water: his mumble (the routine
     # at 65Eh, one of four at random) can be "I... I... who are you?", which offers the party's name
     # as a reply (flag 6 of the talk's own). That reply (701h) only mumbled again, at random, and
@@ -647,6 +852,8 @@ REPAIRS = SLIPS + RESTORATIONS + (
     # off and he answers with his plea for water, the game's own line (6D8h)
     Repair(5, 0x701, bytes.fromhex("13065e"), bytes.fromhex(PRISONER_NAME_NOW),
            "the arena's tied-up prisoner: telling him your name doesn't go round in circles"),
+    *_zombie_door(),
+    _seed_kept(),
 )
 
 
@@ -668,6 +875,10 @@ TEXT_FIXES = (
     (117, 0x37, "destory", "destroy"),
     (12, 0xAEF, "castl.", "castle."),
     (123, 0x969, "warrrens", "warrens"),
+    (123, 0x969, "Where are the flushing tunnels", "Where are the flushing tunnels?"),
+    (139, 0x105A, "was the Trustee.", "was the Trustee. "),
+    (139, 0x1096, "is the Trustee.", "is the Trustee. "),
+    (142, 0x527, "So, You've heard", "So, you've heard"),
     (126, 0x80D, "parchement", "parchment"),
     (135, 0x721, "resorceless", "resourceless"),
     (139, 0x148B, "kepp", "keep"),
@@ -688,6 +899,27 @@ TEXT_FIXES = (
     (63, 0x53E, "Teaqeatzl", "Teaquetzl"),
     (46, 0x139E, "Teaqetzl", "Teaquetzl"),
     (69, 0xF0A, "of out men to Teaqueatzl", "of our men to Teaquetzl"),
+    # The third sweep's (2026-12-27, as the sequel's):
+    (5, 0x108E, "You must escape the ", "You must escape from "),
+    (40, 0xB4C, "I once saw a ", "I once saw an "),
+    (51, 0x10AE, "Gobunrix", "Goburnix"),
+    (68, 0x709, "complain of", "complain of "),
+    (78, 0x8E1, "Drissa", "Dirssa"),
+    (92, 0xD3, "Is wasn't", "It wasn't"),
+    (120, 0x116, "repay you saving for my", "repay you for saving my"),
+    (125, 0x17E9, "the fact the she", "the fact that she"),
+    (136, 0x492, "Goodbye,gladiator", "Goodbye, gladiator"),
+    (140, 0x1234, "it'll open.", "it'll open. "),
+    (162, 0x6DF, "Of course! that's", "Of course! That's"),
+    (185, 0x189, "Excuse me, but I have have", "Please excuse me, but I have"),
+    (205, 0x5A3, "the fungus groves.", "the fungus groves. "),
+    (211, 0x372, "one of the plateaus.", "one of the plateaus. "),
+    # Another pass through the talks. In 141 the preceding print ends with a space.
+    (40, 0x9AF, "Nevermind about", "Never mind about"),
+    (139, 0x382, "Oh, its you", "Oh, it's you"),
+    (141, 0x12E7, " Now get moving!", "Now get moving!"),
+    (181, 0xC79, "Nevermind, then", "Never mind, then"),
+    (186, 0x1655, "to your victory.", "to your victory. "),
 )
 
 
@@ -738,21 +970,27 @@ def _padded(x, pad: int):
 def text_repairs(fixes: Sequence[Tuple[int, int, str, str]], script: int, code: bytes,
                  field_types: bytes = b"", strict: bool = False) -> List[Repair]:
     """FIXES' (TEXT_FIXES' form) for GPL SCRIPT (CODE) as Repair's: each command whole, its strings
-    mended (a shorter command padded with spaces after its last string to its length). One not found as
-    expected is left out, or with STRICT raises gpl.ScriptError."""
-    out = []
+    mended (a shorter command padded after its last string unless another print follows; a command with two
+    slips has a fix for each). One not found as expected is left out, or with STRICT raises gpl.ScriptError."""
+    here: Dict[int, List[Tuple[str, str]]] = {}
     for number, at, words, mended in fixes:
-        if number != script:
-            continue
+        if number == script:
+            here.setdefault(at, []).append((words, mended))
+    out = []
+    for at, slips in here.items():
         try:
             op = gpl.op_at(code, at, field_types)
             was = gpl.encode_op(op)
-            count = [0]
-            args = _mended(op.args, words, mended, count)
-            if code[at:at + len(was)] != was or count[0] != 1:
-                raise gpl.ScriptError(f"no {words!r} at {at:X}h")
+            args = op.args
+            for words, mended in slips:
+                count = [0]
+                args = _mended(args, words, mended, count)
+                if code[at:at + len(was)] != was or count[0] != 1:
+                    raise gpl.ScriptError(f"no {words!r} at {at:X}h")
             now, pad = gpl.encode_op((op.code, args)), 0
-            while len(now) < len(was):
+            # Padding between consecutive prints would show up as extra spaces in the talk.
+            more = op.code == PRINT and code.startswith(bytes((PRINT,)), at + len(was))
+            while not more and len(now) < len(was):
                 pad += 1
                 if pad > 8:
                     raise gpl.ScriptError(f"no string to pad at {at:X}h")
@@ -767,7 +1005,7 @@ def text_repairs(fixes: Sequence[Tuple[int, int, str, str]], script: int, code: 
 
 def repaired(script: int, code: bytes, repairs=None, longest: int = 0) -> bytes:
     """CODE (GPL SCRIPT) with the repairs that fit it (REPAIRS, or Wake of the Ravager's), no longer
-    than LONGEST (else the game's: SCRIPT_BUFFER less a margin): a longer one run from after the
+    than LONGEST (else the game's: SCRIPT_BUFFER less a margin): one of a different length run from after the
     script's end (after an exit, so a script that ran off its end still stops there), its bytes at AT
     a jump there and exits, and it a jump back."""
     limit = longest or _longest()
@@ -775,9 +1013,9 @@ def repaired(script: int, code: bytes, repairs=None, longest: int = 0) -> bytes:
         return code
     out, added = bytearray(code), bytearray()
     for r in (REPAIRS if repairs is None else repairs):
-        if r.script != script or out[r.at:r.at + len(r.was)] != r.was or len(r.now) < len(r.was):
+        if r.script != script or out[r.at:r.at + len(r.was)] != r.was:
             continue
-        if len(r.now) > len(r.was) and len(r.was) < 3:  # (no room there for the jump, 3 bytes)
+        if len(r.now) != len(r.was) and len(r.was) < 3:  # (no room there for the jump, 3 bytes)
             continue
         if len(r.now) == len(r.was):
             out[r.at:r.at + len(r.was)] = r.now

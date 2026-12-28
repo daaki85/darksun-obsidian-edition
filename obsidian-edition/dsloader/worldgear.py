@@ -333,21 +333,21 @@ def magic_weapon(spec: Tuple[int, int, int, int], plus: int, spell: int) -> byte
 # Wake of the Ravager's weapon kinds the game has none of (DSCLOG's types, game.RAVAGER_TYPES), each
 # named for its kind (DSCLOG's names) and priced as the game prices its plain weapons of the
 # material (obsidian and stone blades in the tens; the Dark Sun weapons guide's costs, the two-handed
-# sword's 1,500 out of line): sold by the Weapon Merchant (the obsidian and stone ones), Jark (the
+# sword's 1,500 out of line, 250 now: itemprices.py): sold by the Weapon Merchant (the obsidian and stone ones), Jark (the
 # gladiators' two) and the Bowyer (the thrown ones). Not the sequel's net (no damage, so no weapon spec: the user's call, 2026-11-23).
 TWOHAND_SWORD_NAME, LOTULIS_NAME, DOUBLE_SPEAR_NAME, TRIKAL_NAME = 0x174, 0x175, 0x176, 0x177
 JAVELIN_NAME, DARTS_NAME = 0x178, 0x179
 RAVAGER_NAMES = {TWOHAND_SWORD_NAME: b"Great Sword", LOTULIS_NAME: b"Lotulis", DOUBLE_SPEAR_NAME: b"Double Spear",
                  TRIKAL_NAME: b"Trikal", JAVELIN_NAME: b"Javelin", DARTS_NAME: b"Darts"}
 NAMES.update(RAVAGER_NAMES)
-TWOHAND_SWORD = (game.TWOHAND_SWORD_TYPE, TWOHAND_SWORD_NAME, 0x10000 - 2680, 150)
+TWOHAND_SWORD = (game.TWOHAND_SWORD_TYPE, TWOHAND_SWORD_NAME, 0x10000 - 2680, 250)
 LOTULIS = (game.LOTULIS_TYPE, LOTULIS_NAME, 0x10000 - 2682, 20)
 DOUBLE_SPEAR = (game.DOUBLE_SPEAR_TYPE, DOUBLE_SPEAR_NAME, 0x10000 - 2684, 25)
 TRIKAL = (game.TRIKAL_TYPE, TRIKAL_NAME, 0x10000 - 2686, 24)
 JAVELIN = (game.JAVELIN_TYPE, JAVELIN_NAME, 0x10000 - 2688, 50)
-DARTS = (game.DARTS_TYPE, DARTS_NAME, 0x10000 - 2690, 20)
+DARTS = (game.DARTS_TYPE, DARTS_NAME, 0x10000 - 2690, 1)
 # ... in metal (the user's, 2026-11-25): the two-handed sword and lotulis at Melkor's (GIFTS), the javelin on the slave pens' weapon rack (MAGIC, with the rack's own object)
-METAL_TWOHAND_SWORD = (game.METAL_TWOHAND_SWORD_TYPE, TWOHAND_SWORD_NAME, 0x10000 - 2696, 500)
+METAL_TWOHAND_SWORD = (game.METAL_TWOHAND_SWORD_TYPE, TWOHAND_SWORD_NAME, 0x10000 - 2696, 1650)
 METAL_LOTULIS = (game.METAL_LOTULIS_TYPE, LOTULIS_NAME, 0x10000 - 2698, 150)
 METAL_JAVELIN = (game.METAL_JAVELIN_TYPE, JAVELIN_NAME, 0x10000 - 2700, 150)
 # ... an obsidian lotulis for fire clerics and a bone great sword for water clerics (the user's,
@@ -402,15 +402,31 @@ def plain_chitinward(rec: bytes) -> bytes:
     return bytes(out)
 
 
+# Shattered Lands' items that name no entry of the game's names, so their boxes had no title: {object: (item type, entry)}.
+# The leather helm +1 in the chest below the well (object 1205), the heaps of coins ("Ceramic Piece") and the gem on the Sand Oasis' Announcer ("Gem").
+NO_NAME = 9999
+COINS_TYPE, COINS_NAME, HELM_NAME, GEM_NAME = 60, 137, 6, 193
+NAMELESS = {2643: (109, HELM_NAME), 1505: (COINS_TYPE, GEM_NAME),
+            **{obj: (COINS_TYPE, COINS_NAME) for obj in (1384, 1385, 1386, 1387, 1388, 1389, 1399)}}
+
+
+def name_missing(rec: bytes) -> int:
+    """The name entry item record REC should have where the game gave it none; 0 for every other item."""
+    if len(rec) < game.ITEM_SIZE or struct.unpack_from("<H", rec, game.ITEM_NAME)[0] != NO_NAME:
+        return 0
+    kind, name = NAMELESS.get(-struct.unpack_from("<h", rec)[0], (None, 0))
+    return name if struct.unpack_from("<H", rec, game.ITEM_TYPE)[0] == kind else 0
+
+
 def mend_items(gd) -> int:
     """A saved game's items as they are now, wherever they are in the region (carried, in a container,
     on the ground: each pass, as kalzith.mend), in one walk of its lists: the Flame Blade (an obsidian
     long sword +1, up to 2.18.0) made the Searing Blade, its type the obsidian short sword, +2, at its
     price now (its name, picture and Focus Heat are already the Searing Blade's); a piece of
-    Grey's Scale with no plus (before 3.0.0) made +2 (greyscale.py: its type is scale's AC 1 now); and
-    a piece of the Chitinward with one (+1 up to 2.21.7) made plain, at its price now. How many
-    were."""
-    from . import greyscale, ring
+    Grey's Scale with no plus (before 3.0.0) made +2 (greyscale.py: its type is scale's AC 1 now);
+    a piece of the Chitinward with one (+1 up to 2.21.7) made plain, at its price now; an item
+    at a price set right since (itemprices.py) at it; and one with no name given one (NAMELESS). How many were."""
+    from . import greyscale, itemprices, ring
     it = ring.Items(gd)
     done = set()
     for thing in range(ring.THING_COUNT):
@@ -428,6 +444,10 @@ def mend_items(gd) -> int:
                 new = plain_chitinward(rec)
                 gd.guest.write(at + weaponchoice.ITEM_VALUE, new[weaponchoice.ITEM_VALUE:weaponchoice.ITEM_VALUE + 2])
                 gd.guest.write(at + game.ITEM_PLUS, new[game.ITEM_PLUS:game.ITEM_PLUS + 1])
+            elif itemprices.sl_price(rec) is not None:
+                gd.guest.write(at + weaponchoice.ITEM_VALUE, struct.pack("<H", itemprices.sl_price(rec)))
+            elif name_missing(rec):
+                gd.guest.write(at + game.ITEM_NAME, struct.pack("<H", name_missing(rec)))
             else:
                 continue
             done.add(index)
@@ -956,6 +976,8 @@ def data_chunks(chunks, on: Dict[str, bool]) -> Dict[Tuple[str, int], bytes]:
                 out.update(tome.object_chunks(chunks, header_numbers(chunks).get(tome.SCROLL_TYPE, 0), book))
             except KeyError:
                 pass  # (a number of its taken in this copy of the game: no such book)
+    from . import itemprices
+    out.update(itemprices.repriced_chunks(chunks, out))  # (last: the game's own items and the ones given above)
     return out
 
 

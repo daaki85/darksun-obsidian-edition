@@ -55,6 +55,17 @@ def rows():
 
 
 class CreaturesTableTests(unittest.TestCase):
+    def test_corrected_names_and_the_old_saves_size(self):
+        from unittest.mock import patch
+        from dsloader import sizes
+        self.assertIn("Old One-Eye", [row[1] for row in rows()])
+        names = [row[1] for row in rav_rows()]
+        self.assertEqual(names.count("Great Feyr"), 1)
+        self.assertNotIn("Greater Feyr", names)
+        with patch.object(sizes, "TABLE", sizes.RAV_NAMES):
+            for name in ("Great Feyr", "Greater Feyr"):
+                self.assertEqual(sizes.size(name, 12), "L")
+
     def test_figures_there(self):
         found = rows()
         self.assertGreater(len(found), 150)

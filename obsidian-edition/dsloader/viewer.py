@@ -10,6 +10,7 @@ view of a record that highlights bytes as they change; click a byte to see it
 decoded as each value type) and the Options tab (named saves under its Saves).
 """
 
+import contextlib
 import os
 import re
 import struct
@@ -22,9 +23,9 @@ from collections import deque
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
-from typing import Callable, Dict, List, Optional, Set, Tuple
+from typing import Callable, Dict, Iterator, List, Optional, Set, Tuple
 
-from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, following, gamereports, journal, ledger, freeze, game, gff, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
+from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, earlystart, enemyspells, folderlock, following, gamereports, journal, ledger, freeze, game, gff, kits, launch, manual, midiout, namedsaves, newrelease, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
 from .dicelog import DiceLog
 from .guestmem import GuestMemory, GuestMemoryError, text_bytes
 from .layout import Layout
@@ -219,6 +220,15 @@ class Viewer:
             return False
         return self._window_up()
 
+    def _going(self) -> bool:
+        """_still_open for a start: asked over and over while Dark Sun Recompiled's build question is up. Nothing here but the
+        close button takes a click then, as while the files were made."""
+        if earlystart.asking and self.banner.grab_current() is None:
+            self.status.set(STARTING + MAYBE_BUILD)
+            self.root.focus_set()
+            self.banner.grab_set()
+        return self._still_open()
+
     # ---- layout of the window -------------------------------------------------
 
     def _build(self) -> None:
@@ -234,6 +244,7 @@ class Viewer:
         starts.grid(row=0, column=0, sticky="w")
         top.grid(row=0, column=1, sticky="e")
         self.top_row = (row, starts, top)
+        self.new_release = newrelease.Notice(row, self._stop_new_release, lambda text: self.status.set(text))
         row.bind("<Configure>", lambda _e: self._wrap_top(), add="+")
         self.status = self.banner.status
         self.connection_light = self.banner.light
@@ -640,6 +651,11 @@ class Viewer:
                             "setting. The game's saves are the same on both engines.", style="Status.TLabel",
                             wraplength=460, justify="left")
         about_x.pack(anchor="w", pady=(4, 0))
+        # (newrelease: the line over the window. Here, as the choice above says which of the two downloads it is about)
+        self.tell_new_release = tk.BooleanVar(value=settings.get(newrelease.SETTING, True) is not False)
+        ttk.Checkbutton(motor, text="Tell me when a new version is out: the Loader asks GitHub for its number each time this "
+                        "window opens, and sends nothing about you", variable=self.tell_new_release,
+                        command=self._new_release_switched).pack(anchor="w", pady=(8, 0))
         motor.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20))
                                              for label in (*wrapped, about_x)], add="+")
         # the game's speed (DOSBox's CPU)
@@ -721,7 +737,7 @@ class Viewer:
             for control in engine_controls:
                 control.state(["disabled"])
         # the switches only Dark Sun Recompiled reads, either game (launch.recompiled_switches_env): its
-        # wide view, the wide map's glide and zoom, Ravager's rim rate, the MT-32's ROMs, the GUS patches
+        # wide view, the wide map's glide and zoom, Ravager's rim rate, the frames a second, the MT-32's ROMs, the GUS patches
         # and the full log
         part = section("recompiled", "Dark Sun Recompiled: wide view and music (from the next start)")
         self.recompiled_status = tk.StringVar(value=self._recompiled_line(settings))
@@ -748,6 +764,9 @@ class Viewer:
                               "lower it if Wake of the Ravager's wide map runs slowly on your PC.",
                               style="Status.TLabel", wraplength=460, justify="left")
         about_rim.pack(anchor="w", pady=(2, 0))
+        self.recompiled_fps = tk.BooleanVar(value=settings.get(launch.FPS_SETTING) is True)
+        ttk.Checkbutton(part, text="Show FPS: the frames a second in the picture's corner (F12 while playing)",
+                        variable=self.recompiled_fps, command=self._options_changed).pack(anchor="w", pady=(6, 0))
         # the MT-32's ROMs (launch.MT32_SETTING) and the GUS patches (launch.GUS_SETTING): either
         # music, from the player's own files
         self.mt32_roms = settings.get(launch.MT32_SETTING) if isinstance(
@@ -1142,8 +1161,9 @@ class Viewer:
             var.set(True)
         for var in (self.monster_info, self.floating_names, self.starting_gear, self.strong_spells, self.steady_pace,
                     self.hit_chance, self.hit_hover, self.aoo_count, self.night_tint, self.move_back, self.quick_save, self.autosave,
-                    self.sl_interface, self.recompiled_wide, self.recompiled_glide):
+                    self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.tell_new_release):
             var.set(True)
+        self.recompiled_fps.set(False)
         self.recompiled_full_log.set(False)
         self._wide_controls_state()  # (the wide view on again: its controls with it; a variable set here runs no command)
         self.recompiled_zoom.set(self._labelled(ZOOM_CHOICES, ""))
@@ -1399,7 +1419,7 @@ class Viewer:
 
     def reconnect(self, quiet: bool = False) -> None:
         if self._opening:
-            self.status.set(PREPARING)
+            self.status.set(STARTING + MAYBE_BUILD if earlystart.asking else PREPARING)
             return
         self.ds = None
         self._drop_dice()
@@ -1507,13 +1527,17 @@ class Viewer:
             if not self._still_open():
                 raise launch.Cancelled()
             self._game_dir, self._started = game_dir, time.time()
-            self.dosbox, problem = launch.launch(game_dir, "the Loader's window", build_only, self._still_open)
+            launch.say(f"{time.strftime('%H:%M:%S')} The window is up; the game's files are next.")  # (loader.log: where a slow
+            self.dosbox, problem = launch.launch(game_dir, "the Loader's window", build_only, self._going)  # start's time went)
+            launch.say(f"{time.strftime('%H:%M:%S')} The game's files are ready and its program runs.")
         except (launch.LaunchError, OSError):
             if not self._still_open():  # (a box about it would stand there with no window)
                 raise launch.Cancelled() from None
             raise
         finally:
             self._opening = False
+            with contextlib.suppress(tk.TclError):  # (the window may be gone)
+                self.banner.grab_release()
         return problem
 
     def _begin(self, game_dir: str, title: str) -> None:
@@ -2172,7 +2196,8 @@ class Viewer:
                   launch.WIDE_VIEW_SETTING: self.recompiled_wide.get(), launch.GLIDE_SETTING: self.recompiled_glide.get(),
                   launch.ZOOM_SETTING: ZOOM_CHOICES.get(self.recompiled_zoom.get(), ""),
                   launch.RIM_SETTING: RIM_CHOICES.get(self.recompiled_rim.get(), ""),
-                  launch.FULL_LOG_SETTING: self.recompiled_full_log.get()}
+                  launch.FPS_SETTING: self.recompiled_fps.get(), launch.FULL_LOG_SETTING: self.recompiled_full_log.get(),
+                  newrelease.SETTING: self.tell_new_release.get()}
         device = self._midi_value()  # (something typed that is no device: the one remembered stays)
         values[midiout.SETTING] = getattr(self, "_options_shown", {}).get(
             midiout.SETTING, midiout.DEFAULT) if device is None else device
@@ -2198,6 +2223,8 @@ class Viewer:
             for old in ("turn_popups", "turn_popups_level", "turn_popups_detail"):  # (the turn pop-up, gone)
                 settings.pop(old, None)
             settings.update(changes)
+            if launch.FPS_SETTING in changes:
+                settings[launch.FPS_SINCE] = int(time.time())
             if every or settings.get(dosboxx.SETTING) == RECOMPILED_ENGINE:  # (Recompiled: no DOSBox chosen)
                 settings.pop(dosboxx.SETTING, None)
         try:
@@ -2226,6 +2253,19 @@ class Viewer:
             self.dice.defiler_scrolls = self.content_vars["defiler_scrolls"].get()
             self.dice.set_rules(self._rules())
         return True
+
+    def _new_release_switched(self) -> None:
+        self._options_changed()
+        if self.tell_new_release.get():
+            self.new_release.ask({newrelease.SETTING: True, **launch.load_settings()})
+        else:
+            self.new_release.hide()
+
+    def _stop_new_release(self) -> None:
+        """The line's Stop telling me: the switch off, and where to turn it on again."""
+        self.tell_new_release.set(False)
+        if self._options_changed(retry="choose it again on the Options tab"):
+            self.status.set("You won't be told of new versions. The Options tab, under What runs the game, turns it on again.")
 
     def _rules(self) -> int:
         return game.rules_from_settings({key: var.get() for key, var in self.rule_vars.items()})
@@ -2349,7 +2389,19 @@ class Viewer:
             messagebox.showerror("The journal", f"Its folder could not be opened:\n{e}", parent=self.root)
 
     def _journal_speaker(self, entry) -> str:
-        return journal.speaker_of(entry, self.dice)
+        return self._journal_named(entry)
+
+    def _journal_names(self, entries) -> None:
+        """Who says each of ENTRIES, the journal's (a line can need the ones round it to tell)."""
+        self._journal_named = journal.names(entries, self.dice)
+
+    def _journal_renamed(self, entries, added) -> bool:
+        """The names worked out again with ADDED, the newest of ENTRIES: True when an entry shown before has another
+        name now. Only a line under a face its words tell apart can: it takes its name from the next line too."""
+        before, new = getattr(self, "_journal_named", None), {id(entry) for entry in added}
+        self._journal_names(entries)
+        return before is not None and any(before(entry) != self._journal_speaker(entry) for entry in entries
+                                          if entry.portrait and id(entry) not in new and speakers.told_apart(entry.portrait))
 
     def _journal_tick(self, keep_place: bool = False) -> None:
         """The Journal tab kept up: new entries added at its end; drawn again when the game's
@@ -2384,6 +2436,7 @@ class Viewer:
             self.journal.take_added()
             # (not kept: what was said since the Loader started, as the Dialogue tab showed it before #1002)
             entries = self.journal.shown() if kept else list(self._session_talk)
+            self._journal_names(entries)
             shown = journal.chosen(entries, kinds, wanted, self._journal_speaker)
             top = text.index("@0,0") if keep_place else None
             text.delete("1.0", "end")
@@ -2404,6 +2457,11 @@ class Viewer:
         if not added or not kept:
             return
         if kinds is not None or wanted:  # (a choice of entries: looked at whole, a reply with its talk)
+            self._journal_drawn = (-1, None, None)
+            self._journal_tick(keep_place=not self._following.get(text, True))
+            return
+        entries = self.journal.shown()
+        if self._journal_renamed(entries, added):  # (a line just told whose talk the ones before it are)
             self._journal_drawn = (-1, None, None)
             self._journal_tick(keep_place=not self._following.get(text, True))
             return
@@ -2469,7 +2527,7 @@ class Viewer:
             if made and made[0][0] == "chosen" and text.get("end-2c", "end-1c") == "\n" and text.index("end-1c") != "1.0":
                 text.delete("end-2c")  # (an answer to the replies above: into the gap under them)
             for kind, line in made:
-                if kind == "speaker" and entry.portrait:
+                if kind == "speaker" and entry.portrait and line != speakers.NARRATION:
                     image = self._portrait_image(entry.portrait)
                     if image is not None:
                         text.image_create("end", image=image, padx=2, pady=4, align="center")
@@ -2520,11 +2578,11 @@ class Viewer:
                 kind=journal.TALK, portrait=entry.portrait, text=entry.text, replies=entry.replies,
                 title=entry.title, game=quests.GAME,
                 region=self.dice.area(),
-                speaker=self.dice.speaker(entry.portrait, self.dice.area()) if entry.portrait is not None else ""))
+                speaker=self.dice.speaker(entry.portrait, self.dice.area(), entry) if entry.portrait is not None else ""))
 
     def _dialogue_text(self) -> str:
         """What was said since the Loader started, as text, for the freeze and crash reports."""
-        return journal.text_of(self._session_talk, self._journal_speaker) if self._session_talk else ""
+        return journal.text_of(self._session_talk, journal.names(self._session_talk, self.dice)) if self._session_talk else ""
 
     def _find_bar(self, row: ttk.Frame, text: tk.Text, tab: ttk.Frame) -> None:
         """A find box over a log: every match (any case) marked, Enter or Next to the next one,
@@ -3006,6 +3064,31 @@ class Viewer:
 TAKE_PARTY = "Take the party to Wake of the Ravager"
 
 
+def _saves_start(sl_dir: str) -> str:
+    """The folder the transfer's question about the save opens in: Named saves, or the game's own saves where one is newer
+    (a quick save or an autosave, which have no named copy)."""
+    def newest(folder: str) -> float:
+        times = [0.0]
+        with contextlib.suppress(OSError), os.scandir(folder) as entries:
+            times += [e.stat().st_mtime for e in entries if e.name.upper().endswith(".SAV")]
+        return max(times)
+    saves = namedsaves.saves_dir(sl_dir)
+    return max((namedsaves.NAMED, saves), key=newest) if os.path.isdir(namedsaves.NAMED) else saves
+
+
+@contextlib.contextmanager
+def _at_work(parent, title: str, text: str) -> Iterator[None]:
+    """A small window with TEXT while the Loader works, so that it doesn't look closed."""
+    window = tk.Toplevel(parent)
+    window.title(title)
+    ttk.Label(window, text=text, padding=24).pack()
+    window.update()
+    try:
+        yield
+    finally:
+        window.destroy()
+
+
 def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional[tk.Toplevel]":
     """A Shattered Lands save's party into Wake of the Ravager's roster (ravtransfer.transfer), after
     asking which save and whether to, and the report in a window of its own (returned; None if nothing
@@ -3018,14 +3101,14 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
         messagebox.showinfo(title, "The Loader hasn't found Wake of the Ravager (GOG's release): choose its "
                             "folder in the Loader's Options tab first.", parent=parent)
         return None
-    start = namedsaves.NAMED if os.path.isdir(namedsaves.NAMED) else namedsaves.saves_dir(sl_dir)
     save = filedialog.askopenfilename(parent=parent, title="Whose party? (a Shattered Lands save)",
-                                      initialdir=start, filetypes=[("Saves", "*.SAV *.sav"), ("All files", "*")])
+                                      initialdir=_saves_start(sl_dir), filetypes=[("Saves", "*.SAV *.sav"), ("All files", "*")])
     if not save:
         return None
     try:
-        same = ravtransfer.same_named_in(save, wotr_dir)
-        lost = ravtransfer.without_items(wotr_dir, sl_dir, launch.DOS_DIR)
+        with _at_work(parent, title, "Reading the save and Wake of the Ravager's characters..."):
+            same = ravtransfer.same_named_in(save, wotr_dir)
+            lost = ravtransfer.without_items(wotr_dir, sl_dir, launch.DOS_DIR)
     except (OSError, ravtransfer.GffError, struct.error) as e:
         messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
                              parent=parent)
@@ -3041,19 +3124,20 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
            "itself isn't changed. The roster is kept first as CHARSAVE.GFF.BAK (then .BAK-2 and on). It can take half a minute.")
     replace = False
     if same:
-        listed = "\n".join(f"  {name}, place {place} of the roster" for name, place in same)
+        listed = "\n".join(f"  {name}" for name, _ in same)
         answer = messagebox.askyesnocancel(title, ask + "\n\nThe roster already has characters of these "
-                                           f"names:\n{listed}\n\nYes: replace them (they are this party, from "
-                                           "an earlier transfer). No: keep them, and put the whole party in "
-                                           "free places.", parent=parent)
+                                           f"names:\n{listed}\n\nAre they this party, from an earlier transfer?\n\n"
+                                           "Yes: this transfer replaces them.\nNo: they stay, and the whole party "
+                                           "is added beside them.", default="no", parent=parent)
         if answer is None:
             return None
         replace = answer
     elif not messagebox.askyesno(title, ask + " The party takes free places in it.", parent=parent):
         return None
     try:
-        text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR, replace=replace, agreed=same,
-                                    without=bool(lost))
+        with _at_work(parent, title, "Taking the party across. It can take half a minute..."):
+            text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR, replace=replace, agreed=same,
+                                        without=bool(lost))
     except (OSError, ravtransfer.GffError, StopIteration, KeyError, struct.error) as e:
         messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
                              parent=parent)
@@ -3112,6 +3196,7 @@ def run(layout: Layout, connect: Callable[[], GuestMemory], game_dir: Optional[s
         ctypes.windll.user32.DisableProcessWindowsGhosting()
     root = tk.Tk()
     viewer = Viewer(root, layout, connect, connect_pid, opening=game_dir is not None)
+    viewer.new_release.ask(launch.load_settings())
     if game_dir is not None:  # (its first lines need the window drawn: a moment after it opens)
         root.after(300, lambda: viewer._start_first(game_dir))
     else:  # (a start does it itself)
