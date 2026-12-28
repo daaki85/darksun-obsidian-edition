@@ -349,6 +349,11 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
     fight"), and with a talk or a window up the request waits (the map's loop doesn't run).
 - **The save name field keeps the slot's old name**: typing goes in front of it (KURZAK DOORPENS),
   and Backspace from the start does nothing: press End, then Backspace enough times, then type.
+- **Click in the save window with `click.py`, type with plain `xdotool type`** (focus the window first:
+  `xdotool windowfocus`). `xdotool mousemove --window W X Y click 1` there closed the window instead of picking
+  a row, and keys typed once it had closed went to the map as the game's keys (an A, a U... opened USE). An
+  empty row (the second at `click.py 120 57`) gives an empty name box; the sequel's at `ravclick.py 127 57`
+  ([typed %](logs/2026-12-28-typed-percent.md)).
 - **The SAVE screen's EXIT** is at (253, 66): it closes the screen without saving and the game
   goes on (no quit to DOS).
 - **A save with other values in it, without saving after a memory edit**: change a copy of a

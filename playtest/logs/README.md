@@ -1143,3 +1143,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-celgor-figure-recompiled.md) | Celgor drawn as himself again on Dark Sun Recompiled: why the dice log no longer knew his picture |
 | [2026-12-27](2026-12-27-click-ends-a-voice.md) | A click ends a voice in Wake's spoken scenes on Dark Sun Recompiled, and the second arrow it showed in DOSBox |
 | [2026-12-27](2026-12-27-manual-pictures.md) | Every picture of the manual beside the games as they are: 12 taken again in widescreen, and what the comparing found |
+| [2026-12-28](2026-12-28-typed-percent.md) | A % typed in the save window's name read as a print order (OpenDS's bug), its mend in both games, and the party's search that missed the item on the pointer |
