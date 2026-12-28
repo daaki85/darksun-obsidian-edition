@@ -12505,9 +12505,9 @@ RP_CURES_END equ $
 ; - CAST_ARMOUR (site 21) replaces "mov ax,1" (84F6Eh) at the "yes" of the casting case of the sequel's
 ;   "can this creature do it" (84E94h: [BP+6] the kind, DI the creature; the casting case at 84EE7h tests
 ;   a sheet, Okay, not hit this round, and its effect bits: Can't Cast 68, Feebleminded 37 and the rest,
-;   SL's 89B4Dh's test inside it): AX 2 every spell (the game's 1), 1 priest spells alone, for a multiclass
-;   preserver in armour, a helm too (ARMOUR_WORN; a shield doesn't count), or a human who has been a
-;   preserver and a fighter, gladiator or ranger (CLASS_AND_WARRIOR): SL's PROBE_NO_CAST. The five places
+;   SL's 89B4Dh's test inside it): AX 2 every spell (the game's 1), 1 priest spells alone, for a preserver of
+;   two classes or more in armour, a helm too (ARMOUR_WORN; a shield doesn't count), a human who changed
+;   class to or from preserver with them: SL's PROBE_NO_CAST. The five places
 ;   that ask weigh it with the spell's list (ravager.ARMOUR_CASTS). Ar'Anda (OWN_LIGHT) only in armour that isn't light.
 RULE_RESTRICT equ 8192
 CU_TYPE_SIZE equ 0x0F
@@ -13204,12 +13204,7 @@ cast_armour:
         imul bx, bx, CU_SHEET_SIZE
         les dx, [SHEETS_PTR]
         add bx, dx
-        cmp byte [es:bx + SH_RACE], CU_HUMAN
-        jne .multi
-        call preserver_warrior
-        jc .pres
-        jmp .done
-.multi: cmp byte [es:bx + SH_CLASSES + 1], 0     ; one class: none
+        cmp byte [es:bx + SH_CLASSES + 1], 0     ; one class: none
         je .done
         cmp byte [es:bx + SH_CLASSES], PRESERVER_CLASS
         je .pres
@@ -13244,31 +13239,6 @@ own_light:
         jbe .druid
         mov byte [cs:aw_heavy], 1
 .out:   pop ax
-        ret
-; PRESERVER_WARRIOR: carry set if the character (sheet ES:BX) has the preserver class and a warrior
-; class among its classes (SL's CLASS_AND_WARRIOR with AL the preserver). All kept.
-preserver_warrior:
-        push ax
-        push cx
-        push si
-        xor cx, cx                      ; CL the preserver found, CH a warrior
-        xor si, si
-.each:  mov al, [es:bx + si + SH_CLASSES]
-        cmp al, PRESERVER_CLASS
-        jne .war
-        mov cl, 1
-.war:   call warrior_al
-        jnc .next
-        mov ch, 1
-.next:  inc si
-        cmp si, 3
-        jb .each
-        and cl, ch
-        cmp cl, 1                       ; (CF set if CL < 1)
-        cmc
-        pop si
-        pop cx
-        pop ax
         ret
 restrict_count dw 0             ; (items refused, skills and backstabs taken: for a look in play)
 

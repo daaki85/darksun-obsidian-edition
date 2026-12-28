@@ -163,7 +163,11 @@ class CastArmourTests(unittest.TestCase):
         self.assertEqual(self.answer((1, 11, 0), False), 2)
         self.assertEqual(self.answer((1, 9, 0), True), 2)      # no preserver
         self.assertEqual(self.answer((11, 0, 0), True), 2)     # (that class alone wears none)
-        self.assertEqual(self.answer((11, 9, 0), True, race=game.HUMAN), 1)
+        for classes in ((11, 9, 0), (2, 11, 0), (11, 2, 0), (17, 2, 11)):  # (a human who changed class)
+            self.assertEqual(self.answer(classes, True, race=game.HUMAN), 1, classes)
+            self.assertEqual(self.answer(classes, False, race=game.HUMAN), 2, classes)
+        for classes in ((11, 0, 0), (2, 9, 0)):
+            self.assertEqual(self.answer(classes, True, race=game.HUMAN), 2, classes)
         self.assertEqual(self.answer((1, 11, 0), True, member=5), 2)  # (not of the party)
 
 

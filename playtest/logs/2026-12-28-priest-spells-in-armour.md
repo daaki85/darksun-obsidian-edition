@@ -32,3 +32,12 @@ Terrannus made a 7th level half-elf earth cleric and preserver, in his leather.
 - A hit before a member's turn crosses out all its spells and powers for that turn: look at another turn.
 - Don't use the bytes after the fourth member's row as scratch (SL DS:4B75h): with a wrong word there no aimed spell
   goes off.
+
+## Humans who changed class to or from preserver (the same day, branch `claude/dual-class-armour`)
+
+Daaki's choice: by the book for these too. Before, only a human with a warrior class was stopped. DOSBox, memory edits, nothing saved.
+
+- Shattered Lands, `fountain-user`: Jenna, a human in leather, made a 9th level fire cleric who was an 8th level
+  preserver. MAGE: both spells crossed, NO SPELLS IN ARMOUR. CLERIC: no cross, and a first-level spell cast (9 left to 8).
+- Wake of the Ravager, `ravager-after-ambush`: Terrannus, a human in leather, made a 7th level earth cleric who was a 6th
+  level preserver. MAGE: crossed, NO SPELLS IN ARMOUR. CLERIC: Cure Light Wounds on Gerakis, 143 to 150 hit points.
