@@ -1844,6 +1844,20 @@ class SaveTests(unittest.TestCase):
                    parent_code=dicelog.SPELL_HANDLER_RETURNS[0][0]) for f in (3, 5)]
         self.assertEqual(log.describe(e[0]) + log.describe(e[1]), ["Hold Person: 2d8 = [3 + 5] +1 = 9"])
 
+    def test_a_roll_that_never_ended_leaves_no_dice_to_the_next(self):
+        """"Condense damage: 3d6 = [5 + 4 + 8 + ... + 6] = 75": ten d10s of a roll that never ended, then its own three."""
+        log = make_game()
+
+        def die(face, count, sides, now):
+            return log.describe(entry(raw_for(face, sides), dicelog.DICE_SITE, words(0, 0, count, sides),
+                                      words(0, 0, FIREBALL, 3), parent_code=dicelog.SPELL_DAMAGE_RETURN), now=now)
+        self.assertEqual([die(f, 20, 10, 1.0) for f in (9, 8)], [[], []])
+        self.assertEqual([die(f, 2, 6, 1.5) for f in (3, 4)][0], [])
+        self.assertEqual(log._last_damage, (FIREBALL, 7))
+        self.assertEqual(die(5, 2, 6, 5.0), [])  # one of two...
+        self.assertEqual(die(1, 2, 6, 60.0), [])  # ... and long after a roll of its own
+        self.assertIn("[1 + 2]", die(2, 2, 6, 60.0)[0])
+
     def test_hp_after_a_spell(self):
         log = make_game()
         m = log.guest.mem

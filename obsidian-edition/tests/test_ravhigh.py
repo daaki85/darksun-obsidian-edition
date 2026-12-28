@@ -160,6 +160,15 @@ class GameFileTests(unittest.TestCase):
             if len(item) >= 0x12:
                 self.assertFalse(0x148 <= struct.unpack_from("<H", item, 0x10)[0] <= ravhigh.SPELLS_END, number)
 
+    def test_area_spells_reach_an_area(self):
+        """Sunburst and Volcanic Circle are aimed at a spot and reach the squares round it, as Fireball: with
+        their templates' bytes each struck one creature (played 2026-12-28)."""
+        chunks = ravhigh.chunks(self.game, [(1, (0, 0, 0))], [(0, 0, 0)] * 256)
+        for spell in (ravhigh.SUNBURST, ravhigh.VOLCANIC_CIRCLE):
+            record = chunks[("DATA", spell)]
+            self.assertEqual(record[ravhigh.TARGET], ravhigh.AIMED)
+            self.assertEqual(record[ravhigh.REACH:ravhigh.REACH + 1], ravhigh.FIREBALLS)
+
     def test_copy_has_them(self):
         chunks = ravhigh.chunks(self.game, [(1, (0, 0, 0))], [(0, 0, 0)] * 256)
         for spell in ravhigh.SPELLS:

@@ -76,8 +76,8 @@ OWN: Dict[int, str] = {
         "save negates it. 2 rounds a level.",
     98: "OTTO'S IRRESISTIBLE DANCE:  The creature touched dances wildly: it cannot attack, move, cast spells "
         "or use psionics. No save. Lasts 1d4 rounds +1 a level.",
-    99: "POWER WORD, BLIND:  Blinds the creatures in a small area, which makes them easier to hit. No saving "
-        "throw. Lasts until cured.",
+    99: "POWER WORD, BLIND:  Blinds one creature, which is then easier to hit. No saving throw. Lasts until "
+        "cured.",
     100: "PRISMATIC WALL:  A wall of seven colors stands where aimed. One crossing it saves against each "
          "color or is hurt, turned to stone or slain.",
     101: "SERTEN'S SPELL IMMUNITY:  The creature touched gains Spell Immunity, protection against hostile "
