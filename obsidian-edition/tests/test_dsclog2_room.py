@@ -109,8 +109,11 @@ class RoomTests(unittest.TestCase):
         need, kept, room = (self.equs[name] for name in ("UMB_NEED", "UMB_KEPT", "UMB_ROOM"))
         now = (f"`IMAGE_END` {end:,}, so {SEGMENT - end:,} bytes of the segment free, {SEGMENT - MARGIN - end:,} past "
                f"`MARGIN`; `UMB_NEED` {need:,} and `UMB_KEPT` {kept:,} paragraphs of the {room:,}")
-        if now not in page_text():
-            self.fail(f"DEVELOPMENT-INTERNALS.md gives another build's figures. Its \"Now\" should say: {now}")
+        tail = f"the tail {self.sections['tailz']['tail_end']:,} bytes of its own {SEGMENT:,}. Upper memory"
+        left = f"{room - kept:,} paragraphs, {(room - kept) * 16:,} bytes, for the segment and the tail together"
+        for figures in (now, tail, left):
+            if figures not in page_text():
+                self.fail(f"DEVELOPMENT-INTERNALS.md gives another build's figures. Its \"Now\" should say: {figures}")
 
     def test_the_tail_and_the_install_fit_their_segments(self):
         for part, end in (("tailz", "tail_end"), ("install", "install_end")):

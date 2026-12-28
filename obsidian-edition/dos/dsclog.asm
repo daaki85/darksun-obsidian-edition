@@ -13319,7 +13319,7 @@ spread_tick:
 .ret:   ret
 spread_due db 0
 
-; FORMATION_IN, FORMATION_OUT (SHARED_formation_marks): the routine moving the map's creatures and walking the party in formation
+; FORMATION_IN, FORMATION_OUT (SHARED_formation_ends): the routine moving the map's creatures and walking the party in formation
 ; (233BDh in Dark Sun Recompiled's image), its "mov di,[bp+6]" (206C5h; 3 bytes) as it starts and its last
 ; "cmp si,4 / jge" (20CDFh; 5 bytes, its way on to the end or its "jmp" back after): the squares under the feet
 ; of a creature standing between squares marked meanwhile (FORMATION_MARK, FORMATION_UNMARK).
@@ -13348,7 +13348,15 @@ formation_site:
         add word [bp + 2], FR_SKIP
         pop bp
 .out:   iret
-        SHARED_formation_marks
+        SHARED_formation_ends
+formation_mark:                 ; (the tail's: FORMATION_MARK_FAR)
+        call tail_go
+        dw formation_mark_far
+        ret
+formation_unmark:               ; (the tail's: FORMATION_UNMARK_FAR)
+        call tail_go
+        dw formation_unmark_far
+        ret
 formation_pick:                 ; (the tail's: FORMATION_PICK_FAR)
         call tail_go
         dw formation_pick_far
@@ -19639,87 +19647,10 @@ area_seg   dw 0                 ; AREA_SPACE's segment once SEG_MOVE has moved t
         db %1
         dw %2, %3
 %endmacro
-area_new:
-        AREA_NEW 22, BLADE_SPELL, FIRE_WALL_OBJECT  ; (the fire walls' entry: NS_SETUP puts the blades
-        AREA_NEW 22, THORNS_SPELL, FIRE_WALL_OBJECT ;   and thorns in, with the copy)
-        AREA_NEW 37, SEEDS_SPELL, 8405  ; (Flame Strike's: the fireball)
-        AREA_NEW 8, WHIRLWIND_SPELL, 8403 ; (Stinking Cloud's, lasting, its spell each round on those in
-                                ;   it: Sand Storm's picture, as in Wake of the Ravager's)
-area_new_end:
-seg_move:
-        cmp byte [cs:seg_moved], 0
-        jne .ret
-        pusha
-        push ds
-        push es
-        mov ah, 62h
-        pushf
-        call far [cs:old21]     ; (BX the program's PSP)
-        lea dx, [bx + 0x10]     ; (DX its load segment)
-        lea ax, [bx + 0x10 + SEGTAB_AT]
-        mov es, ax
-        lea ax, [bx + 0x10 + SEG_RECORDS]
-        cmp [es:SEL_RECORDS], ax
-        jne .out
-        cmp word [es:SEL_RECORDS + 2], 0x18B0
-        jne .out
-        lea ax, [bx + 0x10 + SEG_STACK]
-        cmp [es:SEL_STACK], ax
-        jne .out
-        lea ax, [bx + 0x10 + SEG_KINDS]
-        cmp [es:SEL_KINDS], ax
-        jne .out
-        cmp word [es:SEL_KINDS + 2], KINDS_BYTES
-        jne .out
-        lea ax, [bx + 0x10 + SEG_AREAS]
-        cmp [es:SEL_AREAS], ax
-        jne .out
-        cmp word [es:SEL_AREAS + 2], AREA_COUNT * AREA_SIZE
-        jne .out
-        mov ds, [es:SEL_STACK]  ; (the 200h bytes, here)
-        xor si, si
-        mov ax, [cs:tail_seg]           ; (SEG_SPACE: the tail's, whole paragraphs)
-        add ax, (seg_space - tail_start) / 16
-        mov [es:SEL_STACK], ax
-        add ax, (SEG_KINDS - SEG_STACK)
-        mov [es:SEL_KINDS], ax
-        push es
-        mov es, [cs:tail_seg]
-        mov di, seg_space
-        mov cx, SEG_BYTES / 2
-        cld
-        rep movsw
-        pop es
-        push es
-        mov ds, [es:SEL_AREAS]  ; (the pictures' table, here, and the new entries after it)
-        xor si, si
-        mov ax, [cs:tail_seg]           ; (AREA_SPACE: the tail's, whole paragraphs)
-        add ax, (area_space - tail_start) / 16
-        mov es, ax
-        xor di, di
-        mov cx, AREA_COUNT * AREA_SIZE / 2
-        rep movsw
-        mov bx, area_new
-.new:   movzx si, byte [cs:bx]
-        imul si, si, AREA_SIZE
-        mov cx, AREA_SIZE / 2
-        rep movsw
-        mov dx, [cs:bx + 1]
-        mov [es:di - AREA_SIZE], dx
-        mov dx, [cs:bx + 3]
-        mov [es:di - AREA_SIZE + 3], dx
-        add bx, 5
-        cmp bx, area_new_end
-        jb .new
-        pop es
-        mov [es:SEL_AREAS], ax
-        mov word [es:SEL_AREAS + 2], AREA_BYTES
-        mov [cs:area_seg], ax
-        mov byte [cs:seg_moved], 1
-.out:   pop es
-        pop ds
-        popa
-.ret:   ret
+seg_move:                       ; (the tail's: SEG_MOVE_FAR, with AREA_NEW)
+        call tail_go
+        dw seg_move_far
+        ret
 obj_scratch dw 0
 copy_at     dw 0                ; (the flag of the copy being opened: COPIES')
 resources_on dw 0               ; 1 once the game has opened D:\RESOURCE.GFF (PROBE_CHUNK_ID)
@@ -31178,7 +31109,96 @@ cha_price_far:                    ; (CHA_PRICE, through TAIL_GO)
 formation_pick_far:             ; (FORMATION_PICK, through TAIL_GO)
         call formation_pick_run
         retf
-        SHARED_formation_pick formation_pick_run, gs
+        SHARED_formation_pick formation_pick_run
+area_new:
+        AREA_NEW 22, BLADE_SPELL, FIRE_WALL_OBJECT  ; (the fire walls' entry: NS_SETUP puts the blades
+        AREA_NEW 22, THORNS_SPELL, FIRE_WALL_OBJECT ;   and thorns in, with the copy)
+        AREA_NEW 37, SEEDS_SPELL, 8405  ; (Flame Strike's: the fireball)
+        AREA_NEW 8, WHIRLWIND_SPELL, 8403 ; (Stinking Cloud's, lasting, its spell each round on those in
+                                ;   it: Sand Storm's picture, as in Wake of the Ravager's)
+area_new_end:
+seg_move_far:                   ; (SEG_MOVE, through TAIL_GO)
+        cmp byte [gs:seg_moved], 0
+        jne .ret
+        pusha
+        push ds
+        push es
+        mov ah, 62h
+        pushf
+        call far [gs:old21]     ; (BX the program's PSP)
+        lea dx, [bx + 0x10]     ; (DX its load segment)
+        lea ax, [bx + 0x10 + SEGTAB_AT]
+        mov es, ax
+        lea ax, [bx + 0x10 + SEG_RECORDS]
+        cmp [es:SEL_RECORDS], ax
+        jne .out
+        cmp word [es:SEL_RECORDS + 2], 0x18B0
+        jne .out
+        lea ax, [bx + 0x10 + SEG_STACK]
+        cmp [es:SEL_STACK], ax
+        jne .out
+        lea ax, [bx + 0x10 + SEG_KINDS]
+        cmp [es:SEL_KINDS], ax
+        jne .out
+        cmp word [es:SEL_KINDS + 2], KINDS_BYTES
+        jne .out
+        lea ax, [bx + 0x10 + SEG_AREAS]
+        cmp [es:SEL_AREAS], ax
+        jne .out
+        cmp word [es:SEL_AREAS + 2], AREA_COUNT * AREA_SIZE
+        jne .out
+        mov ds, [es:SEL_STACK]  ; (the 200h bytes, here)
+        xor si, si
+        mov ax, cs                      ; (SEG_SPACE: the tail's, whole paragraphs)
+        add ax, (seg_space - tail_start) / 16
+        mov [es:SEL_STACK], ax
+        add ax, (SEG_KINDS - SEG_STACK)
+        mov [es:SEL_KINDS], ax
+        push es
+        push cs
+        pop es
+        mov di, seg_space
+        mov cx, SEG_BYTES / 2
+        cld
+        rep movsw
+        pop es
+        push es
+        mov ds, [es:SEL_AREAS]  ; (the pictures' table, here, and the new entries after it)
+        xor si, si
+        mov ax, cs                      ; (AREA_SPACE: the tail's, whole paragraphs)
+        add ax, (area_space - tail_start) / 16
+        mov es, ax
+        xor di, di
+        mov cx, AREA_COUNT * AREA_SIZE / 2
+        rep movsw
+        mov bx, area_new
+.new:   movzx si, byte [cs:bx]
+        imul si, si, AREA_SIZE
+        mov cx, AREA_SIZE / 2
+        rep movsw
+        mov dx, [cs:bx + 1]
+        mov [es:di - AREA_SIZE], dx
+        mov dx, [cs:bx + 3]
+        mov [es:di - AREA_SIZE + 3], dx
+        add bx, 5
+        cmp bx, area_new_end
+        jb .new
+        pop es
+        mov [es:SEL_AREAS], ax
+        mov word [es:SEL_AREAS + 2], AREA_BYTES
+        mov [gs:area_seg], ax
+        mov byte [gs:seg_moved], 1
+.out:   pop es
+        pop ds
+        popa
+.ret:   retf
+formation_mark_far:             ; (FORMATION_MARK, through TAIL_GO)
+        call formation_mark_t
+        retf
+formation_unmark_far:           ; (FORMATION_UNMARK, through TAIL_GO)
+        call formation_unmark_t
+        retf
+        SHARED_formation_marks formation_mark_t, formation_unmark_t
 gear_hold_far:                    ; (GEAR_HOLD, through TAIL_GO)
         call gear_hold_t
         retf

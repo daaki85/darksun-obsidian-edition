@@ -23812,8 +23812,107 @@ formation_site:
         add word [bp + 2], FR_SKIP
         pop bp
 .out:   iret
-        SHARED_formation_marks
-        SHARED_formation_pick formation_pick, cs
+        SHARED_formation_ends
+        SHARED_formation_marks formation_mark, formation_unmark
+        SHARED_formation_pick formation_pick
+dust_build_t:                   ; (DUST_BUILD, through TAIL_CALL)
+        push gs
+        call seg_gs
+        call dust_build_run
+        pop gs
+        ret
+        SHARED_dust_build dust_build_run, gs, cs
+dust_dens  db 255, 255, 255, 255, 247, 238, 229, 219, 209, 198, 187, 174, 161, 147, 132, 114, 93, 66   ; how thick, by age (of 256)
+dust_core  db 140, 132, 125, 117, 109, 101, 93, 86, 78, 70, 62, 54, 46, 39, 31, 23, 15, 7   ; the core (twice as light), by age
+d_extab    times 12 dw 0         ; (x / rx)^2 of 256, by |x| (rx at most 11)
+d_thrcore  times 12 dw 0         ; on the row being drawn, by |x|: how thick (0: outside), and
+                                ;   (high byte) whether in the core
+dust_union_t:                   ; (DUST_UNION, through TAIL_CALL; SS:BP the game's frame)
+        push gs
+        call seg_gs
+        cmp byte [gs:d_dirty], 0
+        je .ret
+        mov byte [gs:d_dirty], 0
+        mov ax, [gs:d_x0]
+        sub ax, [CAM_X]
+        mov cx, [gs:d_x1]
+        sub cx, [CAM_X]
+        mov dx, [gs:d_y0]
+        sub dx, [CAM_Y]
+        mov bx, [gs:d_y1]
+        sub bx, [CAM_Y]
+        cmp cx, 0                       ; (off screen: nothing)
+        jl .ret
+        cmp ax, 0x13F
+        jg .ret
+        cmp bx, 0
+        jl .ret
+        cmp dx, 0xC7
+        jg .ret
+        cmp ax, 0
+        jge .ax
+        xor ax, ax
+.ax:    and ax, 0xFFFC
+        cmp ax, [bp-0x0C]
+        jge .cx
+        mov [bp-0x0C], ax
+.cx:    cmp cx, 0x13F
+        jle .cx3
+        mov cx, 0x13F
+.cx3:   or cx, 3
+        cmp cx, [bp-0x0E]
+        jle .dx
+        mov [bp-0x0E], cx
+.dx:    cmp dx, 0
+        jge .dx0
+        xor dx, dx
+.dx0:   cmp dx, [bp-0x10]
+        jge .bx
+        mov [bp-0x10], dx
+.bx:    cmp bx, 0xC7
+        jle .bx1
+        mov bx, 0xC7
+.bx1:   cmp bx, [bp-0x12]
+        jle .ret
+        mov [bp-0x12], bx
+.ret:   pop gs
+        ret
+page_setup_t:                   ; (PAGE_SETUP, through TAIL_CALL)
+        push gs
+        call seg_gs
+        mov [gs:game_ds], ds
+        mov ax, ds
+        sub ax, DGROUP
+        add ax, PAGES_SEG
+        mov es, ax
+        shl bx, 1
+        mov ax, [es:bx + 0x404]
+        mov [gs:clip_x0], ax
+        mov ax, [es:bx + 0x604]
+        mov [gs:clip_y0], ax
+        mov ax, [es:bx + 0x804]
+        mov [gs:clip_x1], ax
+        mov ax, [es:bx + 0xA04]
+        mov [gs:clip_y1], ax
+.parent:
+        test word [es:bx + 0xC04], 0x40
+        jz .root
+        mov bx, [es:bx + 4]
+        jmp .parent
+.root:  mov ax, [es:bx + 4]
+        mov [gs:v_seg], ax
+        mov ax, [es:bx + 0x604]
+        mov [gs:v_y0], ax
+        mov ax, [es:bx + 0x404]
+        shr ax, 2
+        mov [gs:v_x0], ax
+        mov cx, [es:bx + 0x804]
+        shr cx, 2
+        sub cx, ax
+        inc cx
+        mov [gs:v_row], cx
+        pop gs
+        ret
 section image
 
 ; STEADY PACE (SL's PROBE_PACE_PASS, PROBE_PACE_DRAW; DEVELOPMENT-SCREENS.md's Game speed). The map's
@@ -26042,38 +26141,9 @@ floor_post:
 F_ARGS equ 40                   ; (FLOOR_POST's frame: FS, ES, DS, PUSHAD, flags, then the arguments)
 
 ; PAGE_SETUP: DSCLOG's, the sequel's page table (PAGES_SEG): page BX, its clip and its memory
-page_setup:
-        mov [cs:game_ds], ds
-        mov ax, ds
-        sub ax, DGROUP
-        add ax, PAGES_SEG
-        mov es, ax
-        shl bx, 1
-        mov ax, [es:bx + 0x404]
-        mov [cs:clip_x0], ax
-        mov ax, [es:bx + 0x604]
-        mov [cs:clip_y0], ax
-        mov ax, [es:bx + 0x804]
-        mov [cs:clip_x1], ax
-        mov ax, [es:bx + 0xA04]
-        mov [cs:clip_y1], ax
-.parent:
-        test word [es:bx + 0xC04], 0x40
-        jz .root
-        mov bx, [es:bx + 4]
-        jmp .parent
-.root:  mov ax, [es:bx + 4]
-        mov [cs:v_seg], ax
-        mov ax, [es:bx + 0x604]
-        mov [cs:v_y0], ax
-        mov ax, [es:bx + 0x404]
-        shr ax, 2
-        mov [cs:v_x0], ax
-        mov cx, [es:bx + 0x804]
-        shr cx, 2
-        sub cx, ax
-        inc cx
-        mov [cs:v_row], cx
+page_setup:                     ; (the tail's: PAGE_SETUP_T)
+        push word page_setup_t
+        call tail_call
         ret
 
 wall_pass:
@@ -27327,53 +27397,10 @@ NUDGE_TICKS equ 4               ; ... and between its drawings of the view
 
 ; DUST_UNION: in FIG_WIDE_ALL (site 160: x0 [BP-0Ch], x1 [BP-0Eh], y0 [BP-10h], y1 [BP-12h]: on screen),
 ; the puffs' ground taken in, as far as it is on screen
-dust_union:
-        cmp byte [cs:d_dirty], 0
-        je .ret
-        mov byte [cs:d_dirty], 0
-        mov ax, [cs:d_x0]
-        sub ax, [CAM_X]
-        mov cx, [cs:d_x1]
-        sub cx, [CAM_X]
-        mov dx, [cs:d_y0]
-        sub dx, [CAM_Y]
-        mov bx, [cs:d_y1]
-        sub bx, [CAM_Y]
-        cmp cx, 0                       ; (off screen: nothing)
-        jl .ret
-        cmp ax, 0x13F
-        jg .ret
-        cmp bx, 0
-        jl .ret
-        cmp dx, 0xC7
-        jg .ret
-        cmp ax, 0
-        jge .ax
-        xor ax, ax
-.ax:    and ax, 0xFFFC
-        cmp ax, [bp-0x0C]
-        jge .cx
-        mov [bp-0x0C], ax
-.cx:    cmp cx, 0x13F
-        jle .cx3
-        mov cx, 0x13F
-.cx3:   or cx, 3
-        cmp cx, [bp-0x0E]
-        jle .dx
-        mov [bp-0x0E], cx
-.dx:    cmp dx, 0
-        jge .dx0
-        xor dx, dx
-.dx0:   cmp dx, [bp-0x10]
-        jge .bx
-        mov [bp-0x10], dx
-.bx:    cmp bx, 0xC7
-        jle .bx1
-        mov bx, 0xC7
-.bx1:   cmp bx, [bp-0x12]
-        jle .ret
-        mov [bp-0x12], bx
-.ret:   ret
+dust_union:                     ; (the tail's: DUST_UNION_T)
+        push word dust_union_t
+        call tail_call
+        ret
 
 ; DUST_PASS: in SHADOW_PASS (the VGA's registers kept; the clip, camera and page known), each puff
         SHARED_dust_pass
@@ -27387,7 +27414,10 @@ puff_draw:
 ; middle out (|y| from 0 to RY), the widest |x| inside and, for each |x| from 0 to RX, how thick the
 ; dust is there (0: outside the ellipse) and (high byte) whether in its core, as PUFF_DRAW had them
 ; worked out for each row it drew; D_BLOCKS: where each age's rows start
-        SHARED_dust_build dust_build, cs, cs
+dust_build:
+        push word dust_build_t
+        call tail_call
+        ret
 ; (the table's size: as DUST_BUILD fills it)
 %assign dbytes 0
 %assign age 0
@@ -27404,8 +27434,6 @@ d_block    dw 0
 d_stride   dw 0
 d_symat    dw 0
 
-dust_dens  db 255, 255, 255, 255, 247, 238, 229, 219, 209, 198, 187, 174, 161, 147, 132, 114, 93, 66   ; how thick, by age (of 256)
-dust_core  db 140, 132, 125, 117, 109, 101, 93, 86, 78, 70, 62, 54, 46, 39, 31, 23, 15, 7   ; the core (twice as light), by age
 d_now      dw 0
 d_nudged   dw 0
 d_cam_x    dw 0
@@ -27435,9 +27463,6 @@ d_sx       dw 0
 d_xfrom    dw 0
 d_xto      dw 0
 d_plane    dw 0
-d_extab    times 12 dw 0         ; (x / rx)^2 of 256, by |x| (rx at most 11)
-d_thrcore  times 12 dw 0         ; on the row being drawn, by |x|: how thick (0: outside), and
-                                ;   (high byte) whether in the core
 d_xmax     dw 0
 d_rfrom    dw 0
 d_rto      dw 0
