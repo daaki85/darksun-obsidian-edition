@@ -2294,6 +2294,7 @@ KEY_PGDN   equ 0x5100
 ROW_ID     equ 0x80B            ; the rows' buttons: 80Bh on
 LOAD_ID    equ 0x809            ; LOAD (in the save window, SAVE)
 LOAD_SITE  equ NS_IMAGE + 167   ; 74ED1h: a row of the save/load window shown as chosen (LOAD_PICK)
+PICK_NEXT_SITE equ NS_IMAGE + 169 ; 85BEDh: CHOOSE A SPELL's LEVEL button, the page it goes to (PICK_NEXT)
 DUAL_GEAR_SITE equ NS_IMAGE + 168 ; 86E8Ah: DUAL gave a character not yet played its new gear (DUAL_GEAR)
 probe_save_page:
         push bp
@@ -8098,7 +8099,8 @@ probe_pick_any:
         iret
 
 ; SHINOBI_UNKNOWN: CF set if character SI doesn't know one of the Shinobi's spells (SHINOBI_SPELLS)
-; of spell level CL or less (SHINOBI_KNOWS). DS the game's; all registers kept.
+; of spell level CL or less, of CL alone while PICK_UPTO is 0 (SHINOBI_KNOWS). DS the game's; all
+; registers kept.
 shinobi_unknown:
         push ax
         push bx
@@ -8107,7 +8109,10 @@ shinobi_unknown:
         mov si, SHINOBI_SPELLS
 .spell: cmp [cs:si + 1], cl
         ja .next
-        movzx ax, byte [cs:si]
+        je .level
+        cmp byte [cs:pick_upto], 0
+        je .next
+.level: movzx ax, byte [cs:si]
         call shinobi_knows
         jc .next
         stc
@@ -8160,12 +8165,59 @@ shinobi_knows:
         ret
 
 ; PROBE_PICK_LEVEL: INT VEC_PICK_LEVEL replaces "inc al" (2 bytes; DSUN.EXE 85861h) in the CHOOSE A
-; SPELL window, where AL is the character's preserver level and the spell levels on offer are up to
-; (AL + 1) / 2 (DS:[119Ch] its sheet, far): a Shinobi's its casting level (SHINOBI_CAST); no more
-; than PICK_CAP's spell level while PICK_SPELLS sets one, nor 5th (WIZ_LEVEL_MOST). Then AL + 1, as
-; the code was.
+; SPELL window, where AL is the character's preserver level and the window opens on the page of spell
+; level (AL + 1) / 2, which the code goes on to work out: twice the highest level on offer (PICK_HIGHEST)
+; whose page has a spell left to pick (PICK_PAGE_HAS), which that halves; so it never opens on an empty page.
+; PICK_NEXT (site PICK_NEXT_SITE): "sar dx,1 / mov al,[4AECh]" (85BEDh; 5 bytes) in the window's LEVEL
+; button, which has added 1 to the page DS:[4AECh] and goes back to the 1st past DX, the highest on
+; offer (AX the preserver level + 1; the game's own knew neither a Shinobi's level nor WIZ_LEVEL_MOST):
+; the next page with a spell left, round from the highest to the 1st, the same one if no other has any.
+; AL it, as DX, so that the code goes on with it.
+; PICK_HIGHEST: AL (the preserver level) the highest spell level on offer: a Shinobi's by its casting level
+; (SHINOBI_CAST); no more than PICK_CAP's while PICK_SPELLS sets one, nor 5th (WIZ_LEVEL_MOST). DS:[119Ch]
+; the sheet, far. AH changed; others kept.
 PICK_SHEET   equ 0x119C
 probe_pick_level:
+        push cx
+        push ax
+        call pick_highest
+        mov cl, al
+        mov ch, al
+.page:  call pick_page_has
+        jc .set
+        dec cl
+        jg .page
+        mov cl, ch              ; (none: the highest)
+.set:   pop ax
+        mov al, cl
+        shl al, 1
+        pop cx
+        iret
+pick_next:
+        push bx
+        push cx
+        dec ax
+        call pick_highest
+        mov ch, al              ; (CH the highest, BL the pages to try, CL the one tried)
+        mov bl, al
+        mov cl, [PICK_MOST]
+.page:  cmp cl, ch
+        jbe .try
+        mov cl, 1
+.try:   call pick_page_has
+        jc .set
+        inc cl
+        dec bl
+        jg .page
+        mov cl, [PICK_MOST]     ; (none has any: the page shown)
+        dec cl
+.set:   mov [PICK_MOST], cl
+        movzx ax, cl
+        mov dx, ax
+        pop cx
+        pop bx
+        iret
+pick_highest:
         push bx
         push es
         les bx, [PICK_SHEET]
@@ -8192,10 +8244,42 @@ probe_pick_level:
         jbe .most               ;   6th-level page would be empty)
         mov al, 2 * WIZ_LEVEL_MOST
 .most:  inc al
+        shr al, 1
         pop es
         pop bx
-        iret
+        ret
 WIZ_LEVEL_MOST equ 5
+; PICK_PAGE_HAS: CF set if CHOOSE A SPELL's page of spell level CL has a spell for the character on it
+; (USE_WHO_SEG's; PROBE_PICK_LIST's page): a Shinobi's own (SHINOBI_UNKNOWN), a preserver's (PICK_INT_ANY),
+; of that level alone (PICK_UPTO 0). DS the game's; all registers kept.
+pick_page_has:
+        push ax
+        push bx
+        push si
+        push es
+        mov byte [cs:pick_upto], 0
+        mov ax, ds
+        add ax, USE_WHO_SEG
+        mov es, ax
+        mov si, [es:PICK_WHO]
+        les bx, [PICK_SHEET]
+        call kit_is_b
+        db KIT_SHINOBI
+        jne .int
+        call shinobi_unknown
+        jmp .out
+.int:   movzx ax, cl
+        shl ax, 1
+        call pick_int_any
+        cmp ax, 1               ; (CF: 0, none)
+        cmc
+.out:   mov byte [cs:pick_upto], 1
+        pop es
+        pop si
+        pop bx
+        pop ax
+        ret
+pick_upto  db 1                 ; (1: a spell of the level asked or lower counts; 0: of that level alone)
 
 ; PICK_SPELLS: member SI picks its preserver spells on the game's CHOOSE A SPELL (620:5Ch, through
 ; its stub, PICK_STUB from DS; the routine a preserver's level up calls), CL of them with the
@@ -9538,8 +9622,8 @@ probe_sound_44:
 ; PROBE_PICK_LIST: INT VEC_PICK_LIST replaces "mov di,ax" (2 bytes; DSUN.EXE 8563Fh) in the CHOOSE A
 ; SPELL window, after the game's routine put the spells the character may learn in the list (the
 ; segment of "mov ax,348h" before, PICK_LIST_SEG, at 7, a word each; AX how many; the character at
-; that segment's 25Bh; the highest spell level DS:[4AECh]): for a Shinobi, its own spells
-; (SHINOBI_SPELLS) up to that level that it doesn't know yet. DI how many, as the code had it.
+; that segment's 25Bh; the page's spell level DS:[4AECh]): for a Shinobi, its own spells
+; (SHINOBI_SPELLS) of that level that it doesn't know yet. DI how many, as the code had it.
 PICK_LIST_SEG equ 0x8562E - 0x85641   ; (the segment's word in "mov ax,348h", less the INT's way back)
 PICK_LIST    equ 7
 PICK_WHO     equ 0x25B
@@ -9561,11 +9645,11 @@ probe_pick_list:
         les si, [ss:bp + 14]    ; (the INT's way back: CS:IP)
         mov es, [es:si + PICK_LIST_SEG]
         mov cx, [es:PICK_WHO]   ; (CX the character)
-        mov dl, [PICK_MOST]     ; (DL the highest spell level on offer)
+        mov dl, [PICK_MOST]     ; (DL the page's spell level)
         xor di, di              ; (the list's length)
         mov si, SHINOBI_SPELLS
 .spell: cmp [cs:si + 1], dl
-        ja .next
+        jne .next
         movzx ax, byte [cs:si]
         mov bx, cx
         call shinobi_knows
@@ -9616,7 +9700,8 @@ probe_pick_list:
 
 ; PICK_INT_ANY: (PROBE_PICK_ANY, not a Shinobi: SI the character, ES:BX its sheet, AX its
 ; preserver level) AX 0 (CHOOSE A SPELL not opened) when no wizard spell it
-; doesn't know is left at a spell level on offer (up to (AX + 1) / 2, no more than PICK_CAP's) that
+; doesn't know is left at a spell level on offer (up to (AX + 1) / 2, no more than PICK_CAP's; that
+; one alone while PICK_UPTO is 0) that
 ; isn't full (LEVEL_FULL). DS the game's; others kept.
 pick_int_any:
         cmp ax, 0
@@ -9653,9 +9738,8 @@ pick_int_any:
         pop bx
         pop ds
         jnz .next               ; (known)
-        call spell_level_of
-        cmp cl, dl
-        ja .next
+        call .offered
+        jc .next
         push ax
         call level_full
         pop ax
@@ -9680,9 +9764,8 @@ pick_int_any:
         pop cx
         pop ax
         jc .new_next
-        call spell_level_of
-        cmp cl, dl
-        ja .new_next
+        call .offered
+        jc .new_next
         push ax
         call level_full
         pop ax
@@ -9702,6 +9785,12 @@ pick_int_any:
         pop bx
         pop ax
 .ret:   ret
+.offered:                       ; (CL spell AL's level; CF set if it isn't one asked for)
+        call spell_level_of
+        cmp dl, cl
+        jbe .ret                ; (CF above DL, clear on it)
+        cmp byte [cs:pick_upto], 1
+        ret
 
 ; PROBE_SCROLL_LEARN: INT VEC_SCROLL_LEARN replaces "or ax,ax" (2 bytes; DSUN.EXE 8B6D3h, then the
 ; game's "jz", to "YOU ALREADY KNOW THIS SPELL") after the game's check whether the character on
@@ -20641,6 +20730,7 @@ site_tab:
         site SHAPE_BLAST_SITE, shape_blast
         site LOAD_SITE, load_pick
         site DUAL_GEAR_SITE, dual_gear
+        site PICK_NEXT_SITE, pick_next
 SITE_COUNT equ ($ - site_tab) / 2
 
 own_spells:                     ; (OWN SPELLS, the tail's)

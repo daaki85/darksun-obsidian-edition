@@ -6315,9 +6315,11 @@ pick_room:
         mov dl, [SPELL_STARTS + di]         ;  ... and the next level's)
 .each:  cmp al, dl
         jae .new
+        cmp al, RIFT_WIZARD                 ; (never on the page: RIFT_CUT)
+        je .next
         call bit_known
         jz .yes
-        inc al
+.next:  inc al
         jmp .each
 .new:   mov byte [cs:ns_want], 0        ; (a new spell of the level not known: NEW SPELLS)
         call ns_level_new
@@ -30782,7 +30784,23 @@ psi_click:
         SHARED_psi_on
 
 ; PICK_TOP (site 99): "cmp ax,[bp-2]" (93831h; 3 bytes) where CHOOSE A SPELL's level button goes on a page
-; (AX the next, [BP-2] the highest the reader casts): no higher than PICK_MOST. Its flags back.
+; (AX the next, put in PICK_SHOWN, [BP-2] the highest the reader casts; past that the code goes to the 1st):
+; the highest no higher than PICK_MOST, and PICK_SHOWN the next page with a spell left to pick
+; (PICK_PAGE_HAS), round from the highest to the 1st, the same one if no other has any. The flags of a page
+; not past the highest, so that the code goes on with it.
+; PICK_PAGE_HAS: CF set if the reader SI has a spell of level CL left to pick: a Shinobi or a thief past 20th
+; one of its own (SH_TOP), a preserver any its INT has room for (PICK_ROOM). DS the game's; others kept.
+pick_page_has:
+        push ax
+        call sh_member
+        jnc .wizard
+        call sh_top
+        cmp al, cl              ; (CF below CL, none of that level)
+        cmc
+        pop ax
+        ret
+.wizard:pop ax
+        jmp pick_room
 ; PICK_MOST: AL the highest spell level CHOOSE A SPELL offers: CR_CAP while set (creation's picks), else
 ; WIZ_PICK_MOST with RULE_LEVEL_10 (the owner's, 2026-11-26: no 10th-level wizard slots, so a preserver's
 ; level up from 20th, where the game opens on level / 2, never offers the sequel's four 10th-level spells,
@@ -30809,9 +30827,37 @@ pick_top:
         movzx cx, al
 .most:  pop ax
         call sh_page_top        ; (a Shinobi's: its own levels, THE SHINOBI'S SPELLS)
-.cmp:   push bp
+        push ax
+        push bx
+        push si
+        push es
+        push ax
+        call es_use_who_seg     ; (AX lost)
+        pop ax
+        mov si, [es:USE_WHO_OFF]
+        mov bh, cl              ; (BH the highest, BL the pages to try, CL the one tried)
+        mov bl, cl
+        mov cl, al
+.page:  cmp cl, bh
+        jbe .try
+        mov cl, 1
+.try:   cmp si, 3
+        ja .set
+        call pick_page_has
+        jc .set
+        inc cl
+        dec bl
+        jg .page
+        mov cl, al              ; (none has any: the page shown)
+        dec cl
+.set:   mov [PICK_SHOWN], cl
+        pop es
+        pop si
+        pop bx
+        pop ax
+        push bp
         mov bp, sp              ; ([BP+2] CX, +4 IP, +6 CS, +8 the flags)
-        cmp ax, cx
+        cmp al, al
         pushf
         pop cx
         and cx, 0x08D5
