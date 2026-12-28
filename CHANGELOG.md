@@ -67,8 +67,9 @@ Releases, newest first (2.20.0 and older in the archive):
   (`power_words_*`); a long DAM line stays inside View Character's frame (`view_dam_place`).
 - **Fixed: Wake of the Ravager**: lava glows at night, with no dark patches; no thin line of dots on the ground beside some pictures; Kalak's statue and two stairs in
   Tyr are whole.
-- **Dev**: both games' DSUN.EXE change, so Recompiled needs a new lift; no helper change. Alt's rings carry a mark that lays them under a picture that hangs from its
-  point, for a helper change to come. `storefill.py --table N`. Log: 2026-12-27-drawing-leftovers.md.
+- **Fixed: the Loader** (both games): Alt's rings lie round a drain, a wheel or a pick, not beside it. The helpers' half came with
+  `claude/keys-windows-words`, which this branch holds.
+- **Dev**: both games' DSUN.EXE change, so Recompiled needs a new lift; no helper change of its own. `storefill.py --table N`. Log: 2026-12-27-drawing-leftovers.md.
 
 **Ptar's rock contest** (both games, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
 
