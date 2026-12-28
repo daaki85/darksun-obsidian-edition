@@ -1180,7 +1180,7 @@ TEXT_FIXES += (
     (330, 0x13A5, "Again, thank you again", "Thank you again"),
     # the playtest of 2026-12-28, beyond Tyr
     (34, 0x10A4, "know about?", "know about? "),
-    (34, 0x151E, "have to go to there", "have to go there"),
+    (34, 0x151E, "have to go to there", "have to go in there"),
     (36, 0x6F3, "concentrate out efforts", "concentrate our efforts"),
     (67, 0x2B1, "some time to that we", "some time so that we"),
     (71, 0x451, "If it damaged so", "If it's damaged so"),
