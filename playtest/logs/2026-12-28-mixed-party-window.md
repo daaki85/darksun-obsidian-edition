@@ -42,3 +42,10 @@ Learned:
 - **A made-up member's most hit points** are worked out again at a level from the dice alone (the sheet's +0Ah): set it with +8, or the most falls.
 - **Two logs at once**: the dice log of one game stops that of another from the same folder. End *Wake*'s before *Shattered Lands* starts.
 - **To see every change in a film**: `ffmpeg -vf mpdecimate`, then a montage of what is left.
+
+## Wake: the portal in the King's House (18:00 UTC)
+
+Played from the second-half thread's save beside the portal, on Recompiled, after its find of the missing word.
+Take a rune up in the inventory, press I, and click its own stone: water and air on the two upper stones, fire on the
+left foot, earth on the right one. On another stone the rune stays in the hand and nothing is said. The last line reads "As Ulf adds the final
+element of earth to the portal's magical field", and the award "Each party member receives 50000 experience points!".

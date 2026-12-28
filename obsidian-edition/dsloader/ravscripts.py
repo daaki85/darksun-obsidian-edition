@@ -254,6 +254,15 @@ SCRIPT_FIXES.update({name: (n, at, bytes.fromhex(old), bytes.fromhex(new))
 #   (its own roll) was right.
 SCRIPT_FIXES.update({f"ambush_warning_{script}": (script, at, bytes.fromhex("18cd01a8"), bytes.fromhex("18cd0046"))
                      for script, at in ((234, 0x2BA), (187, 0x12A0))})
+#   portal_rune: the last rune in the portal of the King's House (GPL 20 at 261h): "NAME adds the final element of  to the
+#   portal's magical field" had no element, since the experience is given first by another script (GPL 27), and coming back
+#   from one clears the script's own words. The line is printed first now, then the experience: the same commands.
+_XP, _LINE = (bytes.fromhex(t) for t in (
+    "188703d98f003e026f140070001b",
+    "674f0062920583cd00304f0062b1802501224f006292054187264e683a68ca83369dd87620cbb32edcbbba20df9900304f006281004f0062920541d37a0e"
+    "9a32a0e1bf974c3b13f341b70e7d38f0ec419b4e5d991620d3d1066d9879e8cbcd074de83669cd95077d3d3420c283a68e5bf162d3bb3a00604f00629205"
+    "e1d7673ca837e641c37f7cbc9703"))
+SCRIPT_FIXES["portal_rune"] = (20, 0x261, _XP + _LINE, _LINE + _XP.replace(bytes.fromhex("3e026f"), bytes.fromhex("3e02f9")))
 #   potion_clock_*: Xarax's potions (GPL 229, the hours left in global number 113, counted down by GPL 197 and
 #   a rest's GPL 218 while number 112, the potion, is set) shared their clock with the earth temple's own count
 #   (GPL 200, which sets 113 to 100 as its area starts and counts it down, back to 100 at 0) and GPL 325 to 328's
@@ -1107,6 +1116,10 @@ TEXT_FIXES += (
     (72, 0x879, "I've have the dye", "I have the dye"),
     (73, 0x321, "Tyrean", "Tyrian"),
     (73, 0x9AB, "Tyrean", "Tyrian"),
+    *((script, at, "!", " experience points!")  # ("Each party member receives 50000!", as GPL 124 ends it)
+      for script, at in ((5, 0x29C), (10, 0x12F2), (19, 0xD8), (20, 0x343), (162, 0x509))),
+    (10, 0x1D6, "You are a tougher than", "You are tougher than"),
+    (18, 0xA66, "about and easily", " about and easily"),
     (76, 0x971, "useable", "usable"),
     (76, 0x16AD, "the mines comes first", "the mines come first"),
     (76, 0x1891, "your mate gave died", "your mate died"),

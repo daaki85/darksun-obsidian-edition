@@ -76,6 +76,9 @@ Releases, newest first (2.20.0 and older in the archive):
   and a rest's Heal keeps its name in Wake.
 - **Fixed: Mislead**: its double takes no effect (a mind flayer's Control Body turned it), and the spell cast again leaves it in place (`berserk_add`'s site at the
   check's start, `mislead_again`).
+- **Fixed: Wake of the Ravager's words**: the last rune in the King's House portal names its element ("the final element of  to the portal's",
+  `portal_rune`: the experience script ran first and cleared the word), five awards say "50000 experience points!" where they said "50000!",
+  and "You are a tougher than" and "told herabout" are right (`TEXT_FIXES`).
 - **Dev**: DSCLOG2 and both games' DSUN.EXE change, so Recompiled needs a new lift and DSCLOG2's entry lists.
 
 **Gifts that fell unsaid** (Shattered Lands, branch `claude/gift-full-pack-words`, the playtest of 2026-12-28)
