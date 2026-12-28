@@ -511,39 +511,16 @@ class AttackTests(unittest.TestCase):
 
 
 class SlotsForTheGameTests(unittest.TestCase):
-    def test_a_slot_spent_is_in_the_helper_at_the_next_look(self):
-        """The stats thread writes the lines as soon as the game's own count changes: the USE screen paints its line once,
-        a few ms after the cast in Dark Sun Recompiled, and showed the count before it (2026-12-26)."""
-        log = make_game()
-        m, count = log.guest.mem, DS * 16 + game.SLOTS_LEFT["Priest"] + 1
-        table = 0x7000
-        log._slots_at = lambda: table
-        log.game.spell_slots = lambda member: [("Wizard", [(1, 2, 2)]), ("Priest", [(1, m[count], 12), (2, 3, 3)])] if member == 0 else []
-        m[count] = 10
-        log._write_slots()
-        log._answer_stats()
-        lines = [bytes([dicelog.SLOT_KEY | 1 << 4]) + b"SPELLS LEFT", bytes([dicelog.SLOT_KEY | 1 << 4 | 1]) + b"WIZ 2/2",
-                 bytes([dicelog.SLOT_KEY | 2 << 4]) + b"SPELLS LEFT", b"", bytes([dicelog.SLOT_KEY | 2 << 4 | 2]) + b"PRI 3/3"]
-        log.game.spell_slots = lambda member: self.fail("worked out again")
-        for left in (9, 10):
-            m[count] = left
-            log._answer_stats()
-            lines[3] = bytes([dicelog.SLOT_KEY | 2 << 4 | 1]) + b"PRI %d/12" % left
-            self.assertEqual(bytes(m[table:table + dicelog.SLOTS_SIZE]), b"|".join(lines).ljust(dicelog.SLOTS_SIZE, b"\0"))
-        m[table] = 0  # (no count changed: nothing written)
-        log._answer_stats()
-        self.assertEqual(m[table], 0)
-
     def test_slot_lines(self):
         """For each kind of spells a heading, then each spell level's slots, each line keyed by
-        the list and level (DSCLOG shows the ones the USE screen is on)."""
+        the list and level (DSCLOG shows the ones the USE screen is on, and puts the casts left before the /)."""
         log = make_game()
         key = lambda lst, level: chr(dicelog.SLOT_KEY | lst << 4 | level)
         log.game.spell_slots = lambda member: {
             0: [("Wizard", [(1, 2, 2), (2, 1, 1)]), ("Priest", [(1, 5, 8), (6, 2, 1)])]}.get(member, [])
         self.assertEqual(log.slots_lines(0).split("|"),
-                         [key(1, 0) + "SPELLS LEFT", key(1, 1) + "WIZ 2/2", key(1, 2) + "WIZ 1/1",
-                          key(2, 0) + "SPELLS LEFT", key(2, 1) + "PRI 5/8", key(2, 6) + "PRI 2/1"])
+                         [key(1, 0) + "SPELLS LEFT", key(1, 1) + "WIZ /2", key(1, 2) + "WIZ /1",
+                          key(2, 0) + "SPELLS LEFT", key(2, 1) + "PRI /8", key(2, 6) + "PRI /1"])
         self.assertEqual(log.slots_lines(1), "")
         # a multiclass preserver in armour: no wizard spells, its priest spells as ever
         log.game.no_spells = lambda member: True

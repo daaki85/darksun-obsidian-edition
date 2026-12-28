@@ -2364,6 +2364,9 @@ section image
 WIN_SHOWN    equ 0x1431            ; DS: the window on show (a far pointer)
 USE_LEVEL    equ 0x43EC            ; DS: the spell level the USE screen shows (its LEVEL button's)
 USE_LIST     equ 0x43E8            ; DS: the list it shows, a byte a member: 1 MAGE, 2 CLERIC, 3 PSIONIC
+USE_LEFT     equ 0x4469 - 0x0B     ; DS: the casts left, a byte a spell level: + the list * USE_LEFT_LIST
+USE_LEFT_LIST equ 0x0B            ;   + the member * USE_LEFT_ROW + the level (ravlog's SLOTS_LEFT)
+USE_LEFT_ROW equ 0x22
 USE_WHO_SEG  equ 0x3E71 - 0x47E0   ; the selected character's number is at this segment:USE_WHO_OFF
 USE_WHO_OFF  equ 0x0B44
 WIN_USE_SEG  equ 0x45C9 - 0x47E0   ; the USE screen's window pointer is at this segment:0
@@ -3057,12 +3060,20 @@ use_draw:                       ; the selected character's slots in the USE scre
         mov word [cs:c_draw], USE_TEXT_OFF
         mov eax, [WIN_SHOWN]    ; the screen's window
         mov [cs:c_winptr], eax
+        imul di, bx, USE_LEFT_ROW
         mov bl, [bx + USE_LIST] ; (BX still the member)
         and bl, 7
+        movzx ax, bl
+        imul ax, ax, USE_LEFT_LIST
+        add di, ax
         shl bl, 4
         or bl, SLOT_KEY         ; (BL the heading's key, BH the level's line's)
         mov bh, [USE_LEVEL]
         and bh, 0x0F
+        movzx ax, bh
+        add di, ax
+        mov al, [di + USE_LEFT]
+        mov [cs:use_left], al   ; (the game's own count, as it stands: the Loader's would be a cast behind)
         or bh, bl
         push si
         mov dx, USE_FIRST_Y
@@ -3090,7 +3101,19 @@ use_draw:                       ; the selected character's slots in the USE scre
         je .cut
         cmp al, 0
         je .cut
-        mov [fs:di], al
+        cmp al, '/'
+        jne .put
+        mov al, [cs:use_left]   ; a level's line, "WIZ /5": the casts left go before the "/"
+        aam                     ; AH tens, AL ones
+        add ax, '00'
+        cmp ah, '0'
+        je .ones
+        mov [fs:di], ah
+        inc di
+.ones:  mov [fs:di], al
+        inc di
+        mov al, '/'
+.put:   mov [fs:di], al
         inc si
         inc di
         cmp di, u_line + SLOTS_SIZE - 1
@@ -3128,6 +3151,7 @@ c_draw_line:                    ; DSCLOG's: stack: text far pointer, x, y (near 
         ret 8
 
 use_win  dd 0                   ; the USE screen's window, as PROBE_USE last saw it
+use_left db 0                   ; the casts left at the list and level on show (USE_DRAW)
 c_draw   dd 0                   ; the text routine
 c_winptr dd 0                   ; the window it prints in
 use_count dw 0                  ; PROBE_USE's and PROBE_WIN's draws (for the tests)
