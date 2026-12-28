@@ -414,6 +414,9 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
 
 - **Improved Haste** doubles one creature's movement and attacks, and it acts first each round. It also adds 4 DEX, up to 25. It lasts a round per
   caster level, and nobody ages from it, as they do from Haste. On someone who is slowed it only ends the slow.
+- **Mislead**, for thieves and Shinobi alone, turns the caster invisible, even while attacking, and leaves a double beside them. Enemies
+  waste blows on the double: nothing hurts it, and it can't attack. Both last a round per caster level. It needs the place a summoned
+  creature takes, so cast it while no wizard's summons is out.
 - **Flesh to Stone** turns a creature to stone until the fight ends, unless it saves. An enemy of stone must still be struck down to end the fight.
   **Stone to Flesh** sets somebody free.
 - **Prismatic Spray** strikes each creature in its cone with one of seven rays, and one creature in eight with two. Red, orange and yellow do 20, 40
