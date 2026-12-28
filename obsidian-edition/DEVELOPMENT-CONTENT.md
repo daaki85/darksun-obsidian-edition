@@ -1231,6 +1231,26 @@ cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (
   new spell's number on an item now asks `NS_HELD` first whether the item has that power: the USE screen's right
   click reaches the same INFO, and read UNKNOWN for every new spell. Tests: `tests/test_ravhigh.py`.
 
+**The four high priest spells** (`dsloader/ravpriest.py`, 338-341; DSCLOG2's THE HIGH PRIEST SPELLS, in the tail; the sequel
+alone, Daaki's picks of 2026-12-28) fill the 9th and 10th levels, which the game gave to the air's clerics only. A priest knows every
+spell of its elements, so there is no known bit: `NP_TABLE` gives each its sphere byte and level, and `NS_LIST` puts it on its page.
+
+- **Shooting Stars** (fire 9th, Tome of Magic p. 119). Flame Strike's record with 6d10 and Meteor Swarm's area, 5 squares every
+  way. The save's −4 is `NS_SPOOK_SAVE`'s. A star is Prismatic Spray's engine (`PR_NEXT`, `STAR_NEXT`): the creature is struck a second
+  time with row 9 of `PR_ROWS`, 48 points and no save. The game rolls the record's dice again for it, unused.
+- **Storm of Vengeance** (water 9th, p. 121). Stinking Cloud's record and area, 3 squares every way, 10 rounds. The cast itself does nothing.
+  `STORM_PASS`, after Whirlwind's pass at a round's start, puts the stage's row (`ST_ROWS`, `ravpriest.STAGES`) in the record as the game reads
+  it and goes through who stands in the area. Lightning takes the caster's foes only (`NP_FOE`), six of them. The winds give Can't Cast for **two**
+  rounds, since the game's clock takes one off right after the pass; `RW_STORM_T` spoils missiles by 100. Two storms at once share one
+  round count. The book's deafness and the caster's concentration are left out.
+- **Mountainous Barrier** (earth 9th, Dragon Kings p. 130). Wall of Stone's record; its area's copy has the acting bit too, and `NP_RISING` lets
+  it act only as it rises, once a creature (`WW_GATE`). It lasts as Wall of Stone does.
+- **Elemental Swarm** (every element 10th, p. 113). The game's summoning with its own greater elementals (objects 426-429, `SWARM_OBJECT` by the
+  caster's cleric class). `SWARM_BODY` rolls 20d8, each die at least 5, and sets level 20 and THAC0 5, then `HS_BLADE` goes past the game's own
+  level and THAC0 for the Sword: its table has none for an elemental's class and gave 20.
+
+The combat log's lines come by Prismatic Spray's entry (`MN_RAY`): row 9 is a star, 10 to 13 the storm's stages. Tests: `tests/test_ravpriest.py`.
+
 **Mislead** (337, 6th level; thieves past 20th and Shinobi alone, the sequel) is one more of `ravhigh`'s: Improved
 Invisibility's record on the caster, with the summons' bit (+11h bit 0) so the game calls its summoning routine too. Its known
 bit is the sheet's +36h bit 7 (`NS_THIEF_AT`; the game never touches that byte, `CR_PICKS` clears the bit), and its level's

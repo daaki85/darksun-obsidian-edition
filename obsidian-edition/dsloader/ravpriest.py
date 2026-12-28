@@ -103,14 +103,14 @@ def staged(spell_record: bytes, stage: Optional[int]) -> bytes:
 
 # (the USE screen's box holds 7 lines of about 26 letters)
 TEXTS: Dict[int, str] = {
-    STARS: "SHOOTING STARS:  Fire rains on a wide area for 6 to 60 pts of damage, half on a saving throw. Then a star "
-           "strikes each of up to 4 enemies in it for 48 pts.",
-    STORM: "STORM OF VENGEANCE:  A storm cloud strikes those under it with acid, then lightning, then hail. Then its "
-           "winds stop all spells and missiles. Lasts 10 rounds.",
-    BARRIER: "MOUNTAINOUS BARRIER:  A wall of rock bursts from the ground. Anyone standing there takes 10 to 60 pts of "
-             "damage, or none with a saving throw.",
-    SWARM: "ELEMENTAL SWARM:  Calls a mighty elemental of the caster's own element to fight for the party. It has at least "
-           "100 hit points. Lasts 1 hour.",
+    STARS: "SHOOTING STARS:  Stars rain on a wide area for 6 to 60 pts of damage to all. A saving throw halves it. "
+           "Up to 4 enemies take 48 pts more.",
+    STORM: "STORM OF VENGEANCE:  A storm rages for 10 rounds. Acid falls, then lightning on enemies, then hail. "
+           "Then its winds stop all spells and missiles.",
+    BARRIER: "MOUNTAINOUS BARRIER:  A wall of rock bursts from the ground. Anyone there takes 10 to 60 pts of damage, "
+             "or none with a saving throw.",
+    SWARM: "ELEMENTAL SWARM:  Calls a mighty elemental of the caster's own element to fight for the party. It has at "
+           "least 100 hit points. Lasts 1 hour.",
 }
 # Stand-ins until their own are drawn (Codex's, asked for 2026-12-28): a spell of the game's whose icon each shows
 STAND_INS: Dict[int, int] = {STARS: 209, STORM: 43, BARRIER: 67, SWARM: 219}

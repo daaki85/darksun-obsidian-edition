@@ -391,8 +391,8 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
 |---|---|
 | Preserver 10th | Dome of Invulnerability, Magical Plague, Wall of Ash |
 | Cleric 8th | Reverse Winds (every element) |
-| Cleric 9th | Disruption (air) |
-| Cleric 10th | Insect Host (air) |
+| Cleric 9th | Disruption (air), Mountainous Barrier (earth), Shooting Stars (fire), Storm of Vengeance (water) |
+| Cleric 10th | Insect Host (air), Elemental Swarm (every element) |
 
 **Nine wizard spells** can only be picked at a new level, never learnt from a scroll:
 
@@ -444,6 +444,15 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
 - **Disruption** stops the enemies it reaches from casting for the rest of the fight, with no save. It spreads from the point you click, so aim at
   the middle of them.
 - **Insect Host** does 5 damage each round to everyone in its area, and they can't cast in that round.
+- **Mountainous Barrier** raises a wall of rock, as Wall of Stone does. Everyone standing where it rises takes 10d6 damage, or nothing with a save
+  against paralysis.
+- **Shooting Stars** does 6d10 to everyone in a wide area, or half with a save at −4. A star then strikes each of up to four enemies there for 48
+  more, with no save.
+- **Storm of Vengeance** is a cloud that stays for 10 rounds and acts at the start of each. First its acid does 1d4+1 to everyone under it. The
+  next round lightning strikes up to six enemies for 8d8, or half with a save. Then hail does 3d10 to everyone. After that nobody under
+  it can cast, and no missile shot into or out of it hits.
+- **Elemental Swarm** calls one great elemental of the caster's own element, with 100 hit points or more. It fights for you for an hour. You can
+  only have one summoned creature at a time.
 - **Rift** is for monsters only. It gives the undead nine times their hit points on top.
 
 ### Cleric spells
