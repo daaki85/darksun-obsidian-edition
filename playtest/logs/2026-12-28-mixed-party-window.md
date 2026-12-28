@@ -57,3 +57,10 @@ through his lines, 2 ("Let's go! Onward to the temple!"). The party stood in the
 sound run on. How it was found, for the next stop: `gdb -p PID -batch -ex "thread 2" -ex "bt 12"` a few times. The same routine each time
 (20CD9h, the animation step) says where it goes round, and `x/8xw (char*)&g_cpu_state` gives the registers (SI: 6694h + 32 x the figure).
 Balkazar's record had script 0 with no steps in memory, and at 0:2 lay A0h. DOSBox's 0:2 has no such bit, so there it went on.
+
+### The same scene won (19:20 UTC)
+
+`itemplus.py` made the party's weapons +3 (the fire elementals need +2) and `HEAL=1 sh fightout.sh` fought. After the win Balkazar speaks again and offers
+to try once more. The second summoning brings the same four, and after them the talk comes back. "I'm leaving!" is refused. Nothing stops.
+CHOOSE A SPELL can come up as the last elemental falls, and `fightout.sh` stands still there: pick a spell by hand.
+A `fightout.sh` left running sends Tab and Return to the next window named Recompiled, and chose EXIT in the other game's title menu. End it first.
