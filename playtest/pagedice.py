@@ -4,7 +4,7 @@
 # `head 109` gives the game the Journal that ends with entry 109 (never save after);
 # `waylaid` leaves "You have been waylaid!" for the next fight in this area. In DOSBox the pages need Tk: run it with /usr/bin/python3.12 and DISPLAY exported.
 # Wake of the Ravager: its folder is $RAV, by default $WORK/rav.
-# In Dark Sun Recompiled MAILBOX is the file the program was started with (DS_CALENDAR), holding "?" at its start.
+# In Dark Sun Recompiled MAILBOX is the file the program was started with (DS_CALENDAR), named `calendar`, holding "?" at its start.
 import os
 import sys
 import types
