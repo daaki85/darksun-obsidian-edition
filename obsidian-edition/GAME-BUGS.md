@@ -186,6 +186,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 | The **air cleric's daggers** | None: no dagger in the game listed the air cleric among those who may use it, though its sphere allows daggers | Every dagger lists it ([how](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items)) | Fixed |
 | **Chests left on the ground** | An area has room for 272 things. When it ran out, it dropped the ones out of sight, and a chest came back with what it first held: anything the player had put in it was gone | A chest, or any container, that holds something is never dropped | The same fault, fixed there too |
 | **Picking an item up** with another held on the pointer | The one you held was put down with no message, and not where the new one had lain: the game used that place's distance from the top of the map for the one from the left too. It could land across the map, where nobody can go | The held item goes down where the new one lay | Fixed |
+| An **item held on the pointer** when a script asks whether the party has it | Counted only with four in the party: with three or fewer the script was told the party had none (found by OpenDS) | Counted whatever the party's size | Fixed |
 
 ## Screens and memory
 
@@ -207,6 +208,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 | The **six recent spells' panel** | A psionic power in it was greyed out, or not, by whether some other power could be used | Goes by the power itself (found by Shattered Lands Enhanced) | Not needed: the sequel goes by the power |
 | A **talk menu of more than one page** | Paged on from where the last long menu's paging stopped, so its first page down could skip lines or not move | Each new menu pages from its top (found by Shattered Lands Enhanced; seen in Kurzak's talk) | Fixed: each page up or down starts from the menu's first line shown |
 | A **talk menu of 14 lines or more** | The 14th line on was written over the places the running talk goes back to. Alagorn, shown 21 magic weapons, stopped with BAD GPL EXIT over and over (found by ElWardoLoco, Preserver Engine) | The menu opens and the talk goes on. It still shows ten lines at most, and the rest come up as those above are asked about | Fixed (seen with a test talk) |
+| A **% typed** in the save window's name | Was read as an order to the game's text printer: "A%sB" showed as "AB", and later as stray letters, and "%C" wrote a byte to a stray place (found by OpenDS) | The box doesn't take %. A name saved with one before still shows wrongly in the box | Fixed |
 
 ### Pictures and memory
 

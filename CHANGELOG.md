@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -65,6 +65,16 @@ Releases, newest first (2.20.0 and older in the archive):
   the map with an older save, and has +4 to hit it. A Seeker picks from four evil kinds. The choice is kept in the character's sheet, so it goes
   along to Wake of the Ravager ([how](obsidian-edition/DEVELOPMENT-CHARACTERS.md#species-enemies)). Its switch is on the Options tab.
 - **Dev**: both helpers change, so Recompiled needs new entry lists.
+
+**More upper memory for Wake's helper** (Wake of the Ravager, branch `claude/wake-upper-memory`)
+
+- **New**: the log says when upper memory had no room for the see-through figures, as Shattered Lands' does.
+- **Dev**: what DSCLOG2 keeps is counted against the room with UMBPLUS.COM (9,718 paragraphs, not 8,182), as DSCLOG's. As it loads it still has
+  to fit the smaller. `DSCLOG2.EXE` is the same, byte for byte.
+
+## Pull request #1880 ([merged 2026-12-28](https://github.com/daaki85/darksun-obsidian-edition/pull/1880))
+
+Obsidian Edition 3.0.2 ([release notes](release-notes/v3.0.2.md)).
 
 **Weapons whose bonus was cast as a spell** (Wake of the Ravager, branch `claude/weapon-area-deaths`)
 
@@ -108,12 +118,6 @@ Releases, newest first (2.20.0 and older in the archive):
   another script ran. It's the fungus's now, and strikes once as the party comes near. A save made before keeps its trigger until another script runs.
 - **Fixed: the game**: the council's "you must chose a new leader" at Teaquetzl says "choose" (GPL 188).
 - **Dev**: no helper changed. `tests/test_gifts.py`, `tests/test_scriptfixes.py`.
-
-**More upper memory for Wake's helper** (Wake of the Ravager, branch `claude/wake-upper-memory`)
-
-- **New**: the log says when upper memory had no room for the see-through figures, as Shattered Lands' does.
-- **Dev**: what DSCLOG2 keeps is counted against the room with UMBPLUS.COM (9,718 paragraphs, not 8,182), as DSCLOG's. As it loads it still has
-  to fit the smaller. `DSCLOG2.EXE` is the same, byte for byte.
 
 **Room in both helpers** (both games, branch `claude/helper-room-3-0-2`, the memory pass of 2026-12-28)
 

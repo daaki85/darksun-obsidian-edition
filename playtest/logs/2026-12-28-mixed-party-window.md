@@ -57,3 +57,18 @@ through his lines, 2 ("Let's go! Onward to the temple!"). The party stood in the
 sound run on. How it was found, for the next stop: `gdb -p PID -batch -ex "thread 2" -ex "bt 12"` a few times. The same routine each time
 (20CD9h, the animation step) says where it goes round, and `x/8xw (char*)&g_cpu_state` gives the registers (SI: 6694h + 32 x the figure).
 Balkazar's record had script 0 with no steps in memory, and at 0:2 lay A0h. DOSBox's 0:2 has no such bit, so there it went on.
+
+### The same scene won (19:20 UTC)
+
+`itemplus.py` made the party's weapons +3 (the fire elementals need +2) and `HEAL=1 sh fightout.sh` fought. After the win Balkazar speaks again and offers
+to try once more. The second summoning brings the same four, and after them the talk comes back. "I'm leaving!" is refused. Nothing stops.
+CHOOSE A SPELL can come up as the last elemental falls, and `fightout.sh` stands still there: pick a spell by hand.
+A `fightout.sh` left running sends Tab and Return to the next window named Recompiled, and chose EXIT in the other game's title menu. End it first.
+
+## The final mod files in DOSBox 0.74 and DOSBox-X 2025.02.01 (19:30 to 20:00 UTC)
+
+- Shattered Lands (`temple-open`): load, a walk, Balkazar joined, his summoning, the fight won (test weapons, foes at 1 HP), his talk after it. Both.
+- Wake of the Ravager (`ravager-after-ambush`): load, a walk, the thugs' talk, the street fight won with no edits, the fallen awake at 1 HP. Both.
+- In 320x200 Balkazar stands off the screen: a click on the floor at (262,148) is near enough, and he begins by himself.
+- Ubuntu's DOSBox-X 2024.03.01 plays, but has no memory file: no dice log, and the mod's Tab and Enter do nothing.
+- Not tried: saving in either.
