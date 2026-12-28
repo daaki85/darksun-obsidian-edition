@@ -36,13 +36,13 @@ In the examples, X acts on Y. What comes after an arrow is the result.
 | `Initiative: K'ratchek 32, Cermak 31, ...` | The same order, when the log doesn't know which round it is. |
 | `Rounds 4-5 go by at once: no one in the fight can act` | Nobody could act, so the game played these rounds at once. The next list shows the order now. |
 | `Gerakis's turn` | It is Gerakis's turn to act. |
-| `X attacks Y with Long Sword +1 (1d8+1): d20 = 14, needs 12+ (45%), hits AC 1, target AC 3 -> HIT` | The sword rolls one eight-sided die plus one for damage. The attack beats the required 12. It could hit armour class (AC) 1, so AC 3 is easy enough. |
-| `    THAC0 19, +1 Blessed, +2 STR, +1 weapon = 15` | THAC0 is the roll needed to hit AC zero. Bonuses lower it. Subtract the target's AC to get the roll needed. See [hitting](PLAYER-GUIDE.md#hitting). |
+| `X attacks Y with Long Sword +1 (1d8+1): d20 = 14, needs 12+ (45%), hits AC 1, target AC 3 -> HIT` | The sword does one eight-sided die plus 1. The roll of 14 is more than the 12 needed, so it hits. It would have hit even armour class (AC) 1, which is harder than the target's 3. |
+| `    THAC0 19, +1 Blessed, +2 STR, +1 weapon = 15` | How the attacker got to a THAC0 of 15, the roll needed to hit AC 0. Every bonus lowers it. Take the target's AC off it, and you have the roll needed here. See [hitting](PLAYER-GUIDE.md#hitting). |
 | `    THAC0 19 base, +4 in bonuses = 15` | The same, when the log can't tell the bonuses apart. [Weapon training](WEAPON-SPECS.md) still has its own number. |
-| `  X hits Y for 11: 1d8 = [6] +1 weapon +4 STR 18` | Brackets show the actual die. Add weapon and Strength bonuses for 11. |
-| `  X hits Y for 27: 1d8 = [5] +12 STR 24 +10 backstab (the dice 5 x3 = 15)` | The [backstab](PLAYER-GUIDE.md#from-behind-and-backstabs) triples the 5. Add Strength afterwards. |
-| `  X hits Bulette for 10: 1d12 = [11] -1 bone (1d12 for 1d8: a large target)` | The first die replaces the second against a [large target](FEATURES.md#creature-size). Bone costs one damage. |
-| `  X hits Y for 17: 1d8 = [4] +12 STR 24 +1 Enlarge (the dice 4 x110% = 5, level 1)` | Enlarge changes the dice portion. Here it adds one. |
+| `  X hits Y for 11: 1d8 = [6] +1 weapon +4 STR 18` | The brackets show what the die rolled. The bonuses of the weapon and of Strength bring the 6 up to 11. |
+| `  X hits Y for 27: 1d8 = [5] +12 STR 24 +10 backstab (the dice 5 x3 = 15)` | The [backstab](PLAYER-GUIDE.md#from-behind-and-backstabs) makes the 5 three times as much. Strength is added after that. |
+| `  X hits Bulette for 10: 1d12 = [11] -1 bone (1d12 for 1d8: a large target)` | Against a [large target](PLAYER-GUIDE.md#size) this weapon rolls a twelve-sided die, not its usual eight-sided one. Bone does 1 less damage. |
+| `  X hits Y for 17: 1d8 = [4] +12 STR 24 +1 Enlarge (the dice 4 x110% = 5, level 1)` | Enlarge makes only the dice count for more. Here it adds 1. |
 | `    X's cahulaks tangle Y? Save against petrification: d20 = 2, needs 19+ -> tangled: loses its next turn` | A failed save costs a turn. See [cahulaks](PLAYER-GUIDE.md#cahulaks). |
 | `    X's gythka pierces Y: AC 5 till the fight ends (2 wounds)` | The wound makes Y easier to hit for the rest of the fight. Each wound adds to it. |
 | `    X's trikal trips Y? Save against paralysis: d20 = 12, needs 13+ -> tripped: loses its next turn` | The target falls and misses a turn. |
@@ -52,7 +52,7 @@ In the examples, X acts on Y. What comes after an arrow is the result.
 | `    X's stinkpot: Y is nauseated, -2 to hit for 1d3+1 = 2 + 1 = 3 rounds` | Y's attacks are 2 worse for three rounds. |
 | `    Draxan (a thri-kreen of the 7th level or higher) dodges a missile: d20 = 11, needs 9+ -> dodged: no damage` | The missile would have hit. Thri-kreen of level 7 or higher dodge one on a 9 or more. |
 | `    Paralyzed: hit automatically, for normal damage (AD&D's held target)` | The target can't move, so the blow hits whatever the roll. It gets no save against poison either, and the poison's damage can come a little later. |
-| `  Y takes 10 from Poison (10 damage) and 6 from the hit, now 9/30 HP` | Two sources of damage share one HP update. |
+| `  Y takes 10 from Poison (10 damage) and 6 from the hit, now 9/30 HP` | The poison and the blow both did damage, and one line tells what is left. |
 | `Mistra dances: d20 = 3, needs 18 or less (DEX 22 -4) -> +1 to hit, damage and AC for 15 rounds` | The dance worked. The line shows its bonuses and how long they last. |
 | `Halton fights wild: d20 = 9, needs 11 or less (CON 15 -4) -> 1 more attack a round and +3 damage, -3 to hit and AC 3 worse for the fight` | Wild Fighting worked. Its penalties come whether it works or not. |
 | `Mistra dances: d20 = 20, needs 18 or less (DEX 22 -4) -> stumbles: -1 to hit, damage and AC for 3 rounds (d8 = 3)` | The dance failed, and it brings penalties instead. `Mistra's dance is over` comes when they end. |
@@ -132,6 +132,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `  Cilla lifts Stone Dagger from Tobrian unnoticed.` | What the thief took. Nobody noticed. |
 | `  coins: 3d4+3 (2 to 5 for each of 3 thief levels) = 11` | The coins in the purse. A thief of a higher level finds more. |
 | `Daaki hides in shadows: d100 = 12, needs 55 or less (55, in the dark of night) -> hidden` | In the dark a thief has the full chance to hide. |
+| `Cilla uses Night Vision: d20 = 9, needs 12 or less (WIS 14 - 2) -> sees in the dark this fight` | A thief's or a ranger's eyes adjusted as a fight started at night. The [dark](PLAYER-GUIDE.md#hitting) doesn't hinder Cilla until it ends. |
 | `Taru becomes a wyvern, healed 12 HP: d6 = 4, 40% of the 30 lost (2 left today)` | The druid changes shape and gets back 40% of the lost HP. Two changes are left today. |
 | `  Daaki moves silently to get away: d100 = 12, needs 55 or less -> success` | The theft failed, but nobody noticed. Daaki may try again. |
 | `Cilla fast-talks Tobrian: d20 = 9, needs 10 or less (CHA 13, Tobrian's WIS 17 -3) -> talks the way out` | A caught thief tries to talk the way out. The roll must be no higher than Charisma, less what a wise listener takes off it. |
@@ -162,20 +163,20 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | Line | Meaning |
 |---|---|
 | `  Slig now 8/18 HP (-10)` | Current HP, maximum HP and change. |
-| `  Gerrard regenerates 1 HP (CON 22), now 16/35 HP` | Constitution restored a point. |
+| `  Gerrard regenerates 1 HP (CON 22), now 16/35 HP` | A high Constitution gave Gerrard a point back. |
 | `  Rampager now 69/72 HP (-3: 3 of the 7 rolled, non-magical weapons do half)` | The monster's own defence took part of the damage. The line gives the reason. |
-| `Cilla shakes off Psionic Blast's imagined wounds as the fight ends: +23 HP, now 30/38` | Temporary wounds disappear at the end of combat. |
+| `Cilla shakes off Psionic Blast's imagined wounds as the fight ends: +23 HP, now 30/38` | The wounds from Psionic Blast were only imagined, and end with the fight. |
 | `Slig is killed` | The XP come on a line below. Some kills give none. |
-| `Fight over: 3 rounds, 4 kills; the party dealt 61 damage and took 19` | Totals count actual HP lost, including spells. Check the following lines for each member. Arena waves count separately. |
-| `    Seneca: 2 of 2 attacks hit, 30 dealt, 1 kill` | An individual summary counts hits, damage and kills. |
+| `Fight over: 3 rounds, 4 kills; the party dealt 61 damage and took 19` | What the whole fight came to, spells too. Only hit points that were really lost count. The lines below it have each member's part. In the arena every wave has a summary of its own. |
+| `    Seneca: 2 of 2 attacks hit, 30 dealt, 1 kill` | One member's part of the fight: hits, damage and kills. |
 | `XP: Gerakis +67, K'ratchek +22, ... (for Slig 270)` | Each member's share of the award. |
-| `XP: Dag +137 (+12 for Fighter, STR 17) (for Mountain Stalker 500)` | The bonus for a high score, which goes to one of Dag's classes. |
+| `XP: Dag +137 (+12 for Fighter, STR 17) (for Mountain Stalker 500)` | 12 of the points are the bonus for a high score, which goes to one of Dag's classes. |
 | `Lex's XP held at the cap: 374,999, 749,999 shared by 2 classes (15 not counted)` | Lex has reached the most XP that count. The last number is what was lost. |
-| `Cilla is now a 3rd level Ranger` | The named class advanced. |
+| `Cilla is now a 3rd level Ranger` | Cilla has gained a level in this class. |
 | `Dag changes class from Gladiator to Preserver (1st level)` | Dag learns the new class from its 1st level on. |
 | `    max HP unchanged: the game divides the hit point total by the classes, ...` | Hit points are shared between the classes, so a low roll can leave no gain. |
-| `Cilla's 3rd Ranger level: hit points d10 = 2, raised to 3 for CON 21` | Read the die first, then any second roll and Constitution adjustment. |
-| `Kel's saving throws worked out again: PPD 11 to 10, BW 13 to 12` | Lower targets make future saves easier. PPD covers paralysis, poison and death. BW means breath weapon. |
+| `Cilla's 3rd Ranger level: hit points d10 = 2, raised to 3 for CON 21` | The die for the new level came up 2, and a Constitution of 21 makes it at least a 3. |
+| `Kel's saving throws worked out again: PPD 11 to 10, BW 13 to 12` | Kel now needs lower rolls, so saves succeed more often. PPD is the save against paralysis, poison and death, and BW the one against breath weapons. |
 
 ## Character creation
 
@@ -189,13 +190,13 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 
 ### Starting gear and kits
 
-Check [kit gains and costs](KITS.md) if a character starts with different equipment.
+If a character starts with other equipment than you expected, the reason is often [the kit](KITS.md).
 
 | Line | Meaning |
 |---|---|
 | `Grog starts with a plain obsidian long sword for the weapon specialization chosen, in place of the bone long sword` | The first weapon matches the training you chose. |
 | `Swat starts with more gear: Short Sword (in hand), Arm Armor, Leg Armor` | Extra starting gear, and what Swat already holds. |
-| `Halton starts with a Fine Bow (+1 to hit): a Spellarcher's` | A kit supplied a special weapon. |
+| `Halton starts with a Fine Bow (+1 to hit): a Spellarcher's` | This weapon comes from the kit. |
 | `Yilballa's Chest Armor is left behind: their classes can't use it` | Yilballa's classes can't use it, so it is taken away. |
 | `X's Long Sword goes to the right hand, the weapon hand, and the Shield to the left` | The right hand holds the main weapon. |
 | `    X's Shield goes into the backpack: the weapon takes both hands` | The weapon needs both hands, so the shield is in the pack. |
@@ -204,7 +205,7 @@ Check [kit gains and costs](KITS.md) if a character starts with different equipm
 | `X starts with a plain bone polearm in the backpack too: a Myrmidon's second weapon spec` | A Myrmidon trains in two weapons. The second one is in the pack. |
 | `X starts with a second Long Sword in the left hand, in place of the Shield: a Battle Dancer fights with two` | A second blade replaces the shield. |
 | `X starts with a second Dagger in the left hand, in place of the Shield: a Poisoner fights with two of its weapon spec` | The Poisoner gets a matching dagger. |
-| `X starts with a plain bone dagger in place of the Long Sword: a Ghetto Fighter fights best with one` | The kit favours a different weapon. |
+| `X starts with a plain bone dagger in place of the Long Sword: a Ghetto Fighter fights best with one` | This kit fights best with another weapon. |
 
 ## Ages
 
@@ -218,6 +219,21 @@ See [aging](FEATURES.md#ages-and-magical-aging) for the risks of changing age.
 | `K'ratchek's system shock (Haste's aging): d100 = 89, needs 99 or less (CON 19) -> survives` | Haste ages its target, and the shock can kill. A roll of 99 or less survives. The next line shows the years. |
 | `Gerakis's system shock (Restore Youth): d100 = 40, needs 99 or less (CON 22) -> survives` | Growing younger can kill in the same way. |
 | `Restore Youth: Gerakis has no magical years to take back (27, Gerakis's true age).` | The spell takes back only years that magic added. |
+
+## Falling and raising the dead
+
+See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead) for the rules.
+
+| Line | Meaning |
+|---|---|
+| `Jenna falls, bleeding at -3: dead at -10` | Jenna is Out Cold with 3 points below 0. Without help she dies in seven rounds. |
+| `Jenna bleeds, now at -4` | A round went by without help, and she lost another point. |
+| `Jenna takes 4 more, bleeding at -8` | Something hit Jenna while she was down, which costs her points too. |
+| `Lex binds Jenna's wounds: Jenna stays at -8` | Lex spent the round beside Jenna and stopped the bleeding. She is still Out Cold. |
+| `Jenna is at -10: Jenna dies` | Jenna is dead, and only magic such as Raise Dead can bring her back. |
+| `Cenna's resurrection survival: d100 = 88, needs 98 or less (CON 17) -> survives` | Raise Dead worked, because the roll was 98 or less. A 99 or 100 would have lost Cenna for good. |
+| `Cenna is gone for good` | The roll was too high. Nothing can bring Cenna back now. |
+| `Cenna is raised with 1 less CON and 3 hit points less at most, and can't act before a rest` | This is what coming back costs. |
 
 ## Everything else
 

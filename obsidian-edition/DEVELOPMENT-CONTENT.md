@@ -447,7 +447,22 @@ in the game ends a charm early except the end of a fight. Byte patches in the pr
   list of enemies at 1 square first, and stays shut if there is one and a strike is left (the turn flags' bit 1). The second call
   into the list's overlay is kept where it was: DOS relocates its segment word.
 
-What a fight's end takes off the party (59D20h, 789D4h; the sequel's Paralyzed at 5E5FAh): Paralyzed, Stuck and Charmed. Whoever is Out
+- **`charmed_defeat`**, with **`charm_kept`**, **`charm_asked`** and **`charm_noted`** (59D89h, 78A04h, 59D44h, 59D4Fh; 5E662h,
+  85FAFh, 5E61Dh, 5E628h). A fight's end cleans everybody first (789D4h; 85DE0h), then gets the members up and asks whether one of
+  them stood, Okay or Stunned with a hit point left (59D20h; 5E5FAh). If none did, the party has lost (DS:116Ah; 13FBh). The
+  cleaning took the charm off, so a member who had just fought for the foes counted. The charm is now left to the second routine,
+  which notes it and doesn't count its owner while a foe on the area has hit points. The Loader's autosave waits for the map, which
+  a defeat never brings back. Source: `dos/charmed_defeat.asm`. Test: `test_charmed_defeat.py`.
+- **`power_on_self`** (5A7F4h; 5F4B2h, with `power_on_self_far` at 5F502h). The computer draws one of its psionic list's powers and
+  aims it at the foe it was given (5A773h; 5F404h), whatever it is. A power outside `ATTACKS` now gets its user for a target, for
+  the clear line, the distance and the casting. The room came from the game's pushes of the four coordinates, made shorter. Source:
+  `dos/power_on_self.asm`, `dos/rav_power_on_self.asm`. Test: `test_power_on_self.py`.
+- **`web_time`**, **`web_time_entry`** (764BCh, 7652Dh; 7FA3Dh, 7FAAEh). Where a creature is given an effect, a Web's (spell 24)
+  gets a time by the creature's STR of the moment: 180 seconds for 18 and more, 300 for 13 to 17, none below. Source:
+  `dos/web_time.asm`. **`area_holds_*`** (760C4h to 76166h; 7F5DBh to 7F6C9h): the four areas that hold (Grease, Web, Solid Fog,
+  Entangle) do nothing while no fight is on. Test: `test_web_time.py`.
+
+What a fight's end takes off the party (59D20h, 789D4h; 5E5FAh, 85DE0h): Paralyzed, Stuck and Charmed. Whoever is Out
 Cold gets up with 1 hit point and summoned creatures leave. Every other effect, Bless among them, keeps its time and runs down on the map.
 
 A web's squares, like a cloud's, block sight for spells, slings and bows (80h), so two sides on either side of one can't shoot.
@@ -1168,7 +1183,7 @@ UNKNOWN and an aim that answered OUT OF RANGE, NO TARGET or YOU WERE HIT; nothin
 crashed in the playtest's DOSBox, but the numbers read depend on where the program is loaded (played
 2026-12-14: [log](../playtest/logs/2026-12-14-new-spells-mid-game.md)). So the sequel's dice log asks the file
 the game runs on before it tells DSCLOG2 the rule (`RavDiceLog.set_rules`: `ravlog.rules_over_copy`,
-`new_spells_in_copy`, `ravspells.in_copy`, which wants DATA 320-336 in the index of the Loader's
+`new_spells_in_copy`, `ravspells.in_copy`, which wants DATA 320-337 in the index of the Loader's
 RESOURC2.GFF, or of the game's own file with no copy), and holds the bit back while they are missing: a
 box ticked in play takes effect from the next start, whose copy is made with them, and a copy the
 records could not be made for (a file their maker cannot read) never lists them. Unticked in play, the
@@ -1188,16 +1203,16 @@ together, ticked or not, and a copy that can't take the record (a RESOURCE.GFF n
 patches out too (`ravager.prepare`), the game's own spell whole. Tests: `tests/test_ravager.py`.
 
 **The nine 8th and 9th-level wizard spells** (`dsloader/ravhigh.py`, DSCLOG2's HIGH SPELLS: the sequel
-alone, Shattered Lands' wizards stopping below 8th) are 328-336, NEW SPELLS' tables grown to 17
+alone, Shattered Lands' wizards stopping below 8th) are 328-336, NEW SPELLS' tables grown to 18 with Mislead
 (`NS_COUNT`): known bits the sheet's +47h top four, then the known list's free 115-119 (`NS_IN_LIST`,
 cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (`ravhigh.TEMPLATES`,
 `PATCHES`). Three things the game's own code needs:
 
 - **The spell limit.** The program takes a spell of 148h (328) or more for none: the cast routine (80593h),
   the caster-level call (96E93h) and the cast's name (754D6h) compare with it. The last two are made
-  151h (`ravhigh.LIMIT_SITES`); the cast's is site 175 `HS_LIMIT`, which also makes a wizard spell cast
+  152h (`ravhigh.LIMIT_SITES`); the cast's is site 175 `HS_LIMIT`, which also makes a wizard spell cast
   with Iron Body on do nothing. An item's power of 148h up is another kind of power (9A9D4h, 5D24Eh,
-  77D01h), so none of the nine goes on a scroll or book (the defiler scrolls take the six only).
+  77D01h), so none of these goes on a scroll or book (the defiler scrolls take the six only).
 - **The area's key.** An area entry (selector 3D0h, 18 bytes, +0 the key spell) acts as its key spell,
   not the caster's: an area spell copying another's area casts the template. `WW_SETUP` copies each
   template entry (`HS_AREAS`) into an unused slot (4Ch-4Fh, 57h) with its key the new spell (and Volcanic
@@ -1215,6 +1230,32 @@ cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (
   letters). Their icons are drawn (`ravhigh.ART`, in the sequel's icon colours). `NS_INFO`'s "no text" for a
   new spell's number on an item now asks `NS_HELD` first whether the item has that power: the USE screen's right
   click reaches the same INFO, and read UNKNOWN for every new spell. Tests: `tests/test_ravhigh.py`.
+
+**Mislead** (337, 6th level; preservers, Shinobi and thieves past 20th, the sequel) is one more of `ravhigh`'s: Improved
+Invisibility's record on the caster, with the summons' bit (+11h bit 0) so the game calls its summoning routine too. Its known
+bit is the sheet's +36h bit 7 (`NS_MISLEAD_AT`; the game never touches that byte, `CR_PICKS` clears the bit). `NS_PAGE_ADD` puts it on
+CHOOSE A SPELL's page, which `SH_PAGE_CUT` cuts to a thief's own spells. DSCLOG2's part, all in the tail:
+
+- **The call.** A spell on the caster alone goes past the summoning call (7E48Eh, `jmp 7E70Bh`). Site 168 is there too
+  (`SELF_CAST`; every site number is taken, so `HS_SUMMON` knows the place by its way back) and goes to the call's own test.
+- **The double.** `HS_SUMMON` gives the caster's own figure's object (300 + the creature's +10h); `MISLEAD_DOUBLE` gives
+  creature and sheet 4 the caster's name and hit points, no weapon and no attack.
+- **Nothing hurts it.** `MISLEAD_HURT`, in the routine every loss of hit points goes through (`RAINBOW_HURT`, 5CBECh).
+- **No effect takes hold of it.** The effects' own check whether a thing may have one (0618h:0AF9h) asks `BERSERK_ADD` at its
+  start (site 245's second place, `mislead_no_effect`): the double is sent to the check's own "no". Without that a mind flayer's
+  Control Body turned it to the foes' side, and `MISLEAD_IS` then took it for a creature like any other: hurt, killed for XP,
+  and still there after its caster's death (playtest 2026-12-28).
+- **It strikes no one**, an attack of opportunity too (`AOO_MAY`).
+- **Foes fall for it.** A creature the computer plays picks at random among those in reach (5C3EDh); one that picks the
+  caster takes the double, if it could have picked it (`FOES_PICK`, 5C5B5h: site 168's third place, `MISLEAD_LURE`).
+- **The end.** `MISLEAD_END`, where Improved Invisibility (53) ends on its caster (`BERSERK_END`'s site), sends the double off
+  the map as Abjure does (568h:5Ch, 10,000 points).
+- **Cast again** by the same caster with the double out, the spell goes past the summons' test (`MISLEAD_CAST`), and the old
+  Improved Invisibility's end leaves the double (`MISLEAD_AGAIN`). Without that the game refused a second summons and the old
+  spell's end took the first double away.
+
+The combat log names it "NAME's double" (`ravlog.mislead_caster`: a summons with a member's own name). Tests:
+`tests/test_mislead.py`.
 
 ## The sequel's own high spells
 
@@ -2110,6 +2151,12 @@ It is twice the Dead Body's size, so its OJFF has a place of its own (+2 and +4)
 the figure fell. Its name stays the game's Dead Body. A new kind of body takes the next number, 1565 on (7361, if free), and the next end byte
 (E3h) in `bodies_cleared`, a kind and INT that no one else has in `body_of_far`, its picture in `champions.body_chunks` and its number in
 `usable.BODIES`.
+
+**Bodies the party put something in stay** (both games, Daaki's choice of 2026-12-27). A body and what it holds go when the party leaves
+the area, which is the games' own way; what the player had put in one went too. The routine that puts what is held into the open
+container marks the container's map thing (DS:05E6h) with 40h in the first byte of its map record, a bit neither game reads or sets and a save
+keeps, and the clearing passes over a thing so marked. Tested in `tests/test_bodies_cleared.py` and in play
+([log](../playtest/logs/2026-12-27-keys-windows-words.md)).
 
 ## Our creatures in the arena
 

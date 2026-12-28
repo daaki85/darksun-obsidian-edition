@@ -8,6 +8,9 @@ reports was released as 3.0.0.
 ## Reviews and audits, newest first (each round's open items are taken up by the next)
 
 - [A first read of the player's manual](manual-fresh-read.md) covers eight routes from the start page, ten changes and the checks behind them.
+- [audit-2026-12-28.md](audit-2026-12-28.md): Code audit, 28 December 2026 (what changed since 3.0.1)
+- [memory-pass-2026-12-28.md](memory-pass-2026-12-28.md): Memory pass, 28 December 2026 (room in both helpers, a leak tour)
+- [docs-review-2026-12-28.md](docs-review-2026-12-28.md): Documentation review, 28 December 2026: the prose of the manual and of 3.0.2's notes, made clearer (one reader)
 - [docs-review-2026-12-27.md](docs-review-2026-12-27.md): Weekly documentation review, 27 December 2026 (what 3.0.1 changes)
 - [docs-review-2026-12-25.md](docs-review-2026-12-25.md): Documentation review, 25 December 2026: the last look before 2.22.0 and 0.3.0 (one reader; spoilers out of the pages that promise none)
 - [docs-review-2026-12-24.md](docs-review-2026-12-24.md): Documentation review, 24 December 2026: the last before 2.22.0 (every page and picture; 50 pictures retaken)

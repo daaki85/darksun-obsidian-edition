@@ -12,7 +12,7 @@ them.
 import re
 import struct
 from dataclasses import dataclass, field
-from typing import Callable, List, NamedTuple, Optional
+from typing import Callable, List, NamedTuple, Optional, Tuple
 
 KIND_REPLY, KIND_PORTRAIT, KIND_TEXT, KIND_SHOW_REPLIES, KIND_CLEAR = 0, 1, 2, 3, 4  # the dialogue window's
 KIND_MESSAGE = 16  # a message box
@@ -121,6 +121,7 @@ class Dialogue:
 
     def __init__(self):
         self.portrait: Optional[int] = None
+        self.before: Optional[Tuple[Optional[int], int]] = None  # the waiting words' face and count, another face up since
         self.pieces: List[str] = []
         self.replies: List[str] = []
         self.last_at = 0.0
@@ -129,7 +130,14 @@ class Dialogue:
         out: List[DialogueEntry] = []
         self.last_at = now
         if rec.kind == KIND_PORTRAIT:
-            out += self.flush()
+            # Words without their END are shown under the face put up next: about thirty speeches of the two games'
+            # scripts name the speaker after the words ("But, Romila....", Matthias to the Lord Warrior, played
+            # 2026-12-27). What goes on in a new line parts them (add's text): they were the face's before. The
+            # emblem, 0, is a new talk's start.
+            if rec.value == 0 or self.replies:
+                out += self.flush()
+            elif self.pieces and self.before is None:
+                self.before = (self.portrait, len(self.pieces))
             self.portrait = rec.value
         elif rec.kind == KIND_REPLY:
             self.replies.append(rec.text)
@@ -139,6 +147,11 @@ class Dialogue:
             if rec.text in BUTTONS:
                 out += self.flush()
             elif not MAP_MARK.fullmatch(rec.text):
+                if self.before is not None and rec.text.strip():
+                    face, (self.portrait, words) = self.portrait, self.before
+                    if "".join(self.pieces[words:] + [rec.text]).startswith("\n"):
+                        out += self.flush()
+                    self.portrait, self.before = face, None
                 if self.replies or rec.text == WRITING:  # after a list of replies, or a page of writing: a new message
                     out += self.flush()
                 self.pieces.append(rec.text)
@@ -148,7 +161,7 @@ class Dialogue:
         text = "".join(self.pieces).strip()
         title, replies = (self.replies[0], self.replies[1:]) if self.replies else ("", [])
         entry = DialogueEntry(self.portrait, text, replies, title) if text or self.replies else None
-        self.pieces, self.replies = [], []
+        self.pieces, self.replies, self.before = [], [], None
         return [entry] if entry else []
 
     def idle(self, now: float) -> List[DialogueEntry]:

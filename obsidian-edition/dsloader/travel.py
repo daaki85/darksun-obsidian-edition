@@ -60,9 +60,10 @@ SL_ROADS = {
     (35, 3): Road((64, 92), 4), (35, 9): Road((3, 44), 4), (35, 33): Road((65, 4), 4),
     (38, 8): Road((2, 71), 2), (38, 10): Road((34, 94), 2),
 }
+CARAVAN = 240  # hours between Tyr and the Jann: a mekillot caravan's best, 30 miles a day (The Wanderer's Journal, p. 48), and Daaki's pick
 WAKE_ROADS = {
     (1, 50): Road((3, 27), 2), (1, 54): Road((52, 57), 0), (1, 55): Road((51, 96), 0), (1, 56): Road((125, 75), 0),
-    (50, 1): Road((124, 87), 2), (50, 59): Road((43, 82), 48), (55, 1): Road((51, 18), 0), (59, 50): Road((75, 92), 48),
+    (50, 1): Road((124, 87), 2), (50, 59): Road((43, 82), CARAVAN), (55, 1): Road((51, 18), 0), (59, 50): Road((75, 92), CARAVAN),
 }
 ROADS = {False: SL_ROADS, True: WAKE_ROADS}
 FIRST = {False: 300, True: 3910}  # the roads' scripts, one each in the table's order (Wake's 3900-3904: carried.SCRIPTS)

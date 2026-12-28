@@ -197,7 +197,7 @@ def icons_for(chunks: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str, int]
 def chunks(resource: gff.Chunks, sl_dir: Optional[str] = None) -> Dict[Tuple[str, int], bytes]:
     """The chunks the copy of the sequel's RESOURCE.GFF (RESOURCE its own) gains: DATA 320-325, their
     icons and their descriptions; Whirlwind's and Restore Youth's; and the 8th- and 9th-level
-    wizard spells' (ravhigh: DATA 328-336), with Bigby's two descriptions."""
+    wizard spells' (ravhigh: DATA 328-337), with Bigby's two descriptions."""
     out: Dict[Tuple[str, int], bytes] = {("DATA", spell): record(resource, spell) for spell in SPELLS}
     out.update(icons_for(resource, sl_dir))
     out.update(texts())
@@ -230,8 +230,8 @@ def chunks(resource: gff.Chunks, sl_dir: Optional[str] = None) -> Dict[Tuple[str
 
 def in_copy(data: bytes) -> bool:
     """Whether a RESOURCE.GFF (DATA its bytes: the Loader's copy, or the game's own) holds the new spells: a
-    record for each number chunks gives it (DATA 320-336: the six wizard spells', Whirlwind's, Restore Youth's
-    and ravhigh's nine; their icons and texts come and go with them). The game's own file has none, nor has a
+    record for each number chunks gives it (DATA 320-337: the six wizard spells', Whirlwind's, Restore Youth's
+    and ravhigh's ten; their icons and texts come and go with them). The game's own file has none, nor has a
     copy made with the New spells box unticked (ravager.skipped) or from a file chunks could not read
     (ravager.resources_fixed leaves them out). DSCLOG2 lists a new spell whenever its rule is on, and the game
     reads a record its file does not hold through a null pointer (a name and numbers from the interrupt table:
@@ -301,6 +301,7 @@ EFFECTS = {GRACE_EFFECT: (b"Cat's Grace", GRACE), CLAW_EFFECT: (b"Erdlu Claw", C
 # Each is (its file offset, the start of its overlay in the file, its bytes). Not here: the loops over the
 # known bits (counters, never a new spell), the psionic powers' own (an index + EBh), and those NS_KNOW and
 # NS_LEVEL answer (62625h, 62AD0h, and the ones after them that a new spell no longer reaches).
+ARMOUR_CMPS = (0x59EAB, 0x5A578)  # (NS_CMP's INT in ravager.ARMOUR_CASTS, which writes it)
 CMP_SITES: Tuple[Tuple[int, int, str], ...] = (
     (0x59E84, 0x59430, "81feeb00"), (0x59EBF, 0x59430, "81fe0d01"), (0x5A0BB, 0x59430, "81feeb00"),
     (0x5A0C1, 0x59430, "83fe73"), (0x5A0D2, 0x59430, "81fe0d01"), (0x5A551, 0x59430, "81feeb00"),
@@ -325,6 +326,8 @@ CMP_SITES: Tuple[Tuple[int, int, str], ...] = (
     # an item's power (the spell + 1: PLUS1_SITES) with 140h, the first that is no spell: the item's use
     # (77CE0h's), its box's icon twice
     (0x77CF9, 0x749B0, "3d4001"), (0x9A7D4, 0x99260, "3d4001"), (0x9A9C5, 0x99260, "3d4001"),
+    # a quick spell's icon, a wizard's or a priest's (ours, not the game's: ravager.ARMOUR_CASTS' "cmp si,73h")
+    *((at, 0x59430, "83fe73") for at in ARMOUR_CMPS),
 )
 PLUS1_SITES = frozenset({0x77CF9, 0x9A7D4, 0x9A9C5})  # (NS_CMP's NS_PLUS1: the operand is the spell + 1)
 # where NS_CMP's NS_BOOK finds the item at each (a new spell's only on a wizard's scroll or book: the game's own
@@ -368,7 +371,7 @@ def site_bytes(number: int, length: int) -> bytes:
 
 def cmp_patches() -> List[Patch]:
     return [Patch(f"ns_cmp_{at:x}", at, bytes.fromhex(code), site_bytes(NS_CMP, len(code) // 2))
-            for at, _, code in CMP_SITES]
+            for at, _, code in CMP_SITES if at not in ARMOUR_CMPS]
 
 
 def effect_patch() -> Patch:

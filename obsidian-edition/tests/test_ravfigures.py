@@ -184,6 +184,16 @@ class GameFileTests(unittest.TestCase):
                 self.assertFalse({c for i in range(frame_count(new)) for row in art.decode_frame(new, i)[2]
                                   for c in row} & changed, (kind, obj))
 
+    def test_parts_of_buildings_stay_the_games(self):
+        """Kalak's statue is three pictures one on the other: its middle, made lower with the furniture, left a gap."""
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            stock = gff.read_gff(f.read())
+        changes = ravfigures.object_chunks(stock)
+        self.assertTrue(changes)
+        for picture in ravfigures.BUILDING_PARTS:
+            self.assertIn(("BMP ", picture), stock)
+            self.assertNotIn(("BMP ", picture), changes)
+
     def test_volcano_floor_art(self):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
             stock = gff.read_gff(f.read())

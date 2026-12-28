@@ -816,7 +816,7 @@ EFFECT_NAMES = {
     15: "Detect Invis", 16: "Enlarged", 17: "Afraid", 18: "Cloak of Fear", 19: "Feeblemind",
     20: "Fire Shield", 21: "Free Action", 22: "Hasted", 23: "Invisible", 24: "Invis to Undead",
     25: "Mirror Images", 26: "Englobed", 28: "Prot Missile", 29: "Prot Paralysis",
-    30: "Synaptic Static", 31: "Low Resistance", 32: "Mind Bar", 33: "Can't Attack", 34: "Paralyzed",
+    30: "Synaptic Static", 31: "Low Resistance", 32: "Mind Bar", 33: "No Attack", 34: "Paralyzed",
     35: "Poisoned", 36: "Prot Cold", 37: "Prot Energy", 38: "Prot Evil", 39: "Prot Evil 10'",
     40: "Prot Fire", 41: "Prot Lightning", 42: "Neg Plane Prot", 43: "Gaze Reflection",
     44: "Spell Turning", 45: "Save penalty", 46: "Shielded", 47: "Slowed", 48: "Stoneskin",
@@ -870,7 +870,7 @@ EFFECT_RULES = {
     29: "can't be Paralyzed or Slowed",
     33: "can't attack or cast harmful spells",
     34: "loses its turns, can't move, fails every saving throw",
-    35: "fatal (1000 damage) if time passes out of combat, such as resting, before it ends or is cured",
+    35: "fatal: 1000 damage at once, in a fight too",
     44: "turns spells cast at it back on their caster, one per charge",
     48: "no damage from weapons; any damage uses up one charge",
     50: "can't cast spells",
@@ -926,7 +926,8 @@ RACE_NAMES = {1: "human", 2: "dwarf", 3: "elf", 4: "half-elf", 5: "half-giant", 
 CREATION_CLASS_NAMES = {1: "Cleric", 2: "Druid", 3: "Fighter", 4: "Gladiator", 5: "Preserver",
                         6: "Psionicist", 7: "Ranger", 8: "Thief"}
 
-SMALL_WORDS = {"of", "from", "to", "the", "and", "or", "in"}
+SMALL_WORDS = {"of", "from", "to", "the", "and", "or", "in", "into"}
+NUMERALS = {"Ii": "II", "Iii": "III", "Iv": "IV"}  # (Monster Summoning's)
 
 
 def signed_text(n: int) -> str:
@@ -969,7 +970,7 @@ def game_time(seconds: int) -> str:
 def title(text: str) -> str:
     """'CONE OF COLD' -> 'Cone of Cold'."""
     words = string.capwords(text).split(" ")
-    return " ".join(w.lower() if i and w.lower() in SMALL_WORDS else w for i, w in enumerate(words))
+    return " ".join(w.lower() if i and w.lower() in SMALL_WORDS else NUMERALS.get(w, w) for i, w in enumerate(words))
 
 
 def find_data_segment(guest: GuestMemory, low: Optional[bytes] = None) -> Optional[int]:
@@ -1517,6 +1518,10 @@ class GameData:
         # (stripped: a name the game makes up can end with a space, "MadDog McClure 's turn")
         name = rec[CREATURE_NAME:CREATURE_NAME + 16].split(b"\0", 1)[0].decode("cp437", "replace").strip()
         return name or f"creature {index}"
+
+    def illusion(self, index: int) -> bool:
+        """Whether creature INDEX is no one at all, whom nothing hurts or kills (the sequel's Mislead's double)."""
+        return False
 
     def party_signature(self) -> bytes:
         """The party's names, which change when a game is loaded (from the main menu, at least)."""
@@ -2320,6 +2325,8 @@ class GameData:
                 rules >>= 4
         for kid in kids:
             total = kits.slots(kid, bit, kitpages.kit_level(sheet, kid), spell_level, total, True)
+        if bit == 1 and spell_level <= 7 and self.rogue_illusions(member, sheet):
+            total += kits.high_row(self.class_level(member, THIEF), False)[spell_level - 1]
         return self.robe_slots(member, bit, spell_level, total)
 
     def slots_test_switch(self) -> bool:
@@ -2403,12 +2410,18 @@ class GameData:
         thief = self.class_level(creature, THIEF)
         for kid in kids:
             best = kits.cast_level(kid, spell, best, thief)
-        if kits.SHINOBI not in kids and len(sheet) >= SHEET_SIZE and kits.rogue_casts(
-                thief, bool(self.rules & RULE_ADND_TABLES),
-                max((sheet[SHEET_LEVELS + p] for p in range(3)
-                     if sheet[SHEET_CLASSES + p] in (PRESERVER, WIZARD_NEW_CLASS)), default=0)):
+        if self.rogue_illusions(creature, sheet):
             best = kits.rogue_cast_level(spell, best, thief)  # (a thief's illusions past 20th: DSCLOG2's SH_CAST)
         return best
+
+    def rogue_illusions(self, creature: int, sheet: bytes) -> bool:
+        """Whether CREATURE, its character sheet SHEET, casts a thief's illusions past 20th (kits.rogue_casts; a Shinobi
+        has its kit's own spells)."""
+        from . import kits
+        return len(sheet) >= SHEET_SIZE and kits.SHINOBI not in self.kit_ids(creature) and kits.rogue_casts(
+            self.class_level(creature, THIEF), bool(self.rules & RULE_ADND_TABLES),
+            max((sheet[SHEET_LEVELS + p] for p in range(3)
+                 if sheet[SHEET_CLASSES + p] in (PRESERVER, WIZARD_NEW_CLASS)), default=0))
 
     def thief_skill_parts(self, creature: int, skill: int) -> Optional[List[Tuple[str, int]]]:
         """What a thief skill's chance (percent) is made of, before armour, effects and the
@@ -3160,8 +3173,8 @@ class GameData:
         return restrict.thief_heavy(self.sheet(creature), worn)
 
     def no_spells(self, creature: int) -> bool:
-        """With class restrictions, whether a multiclass preserver can't cast for the armour it
-        wears (DSCLOG's PROBE_NO_CAST; restrict.no_spells)."""
+        """With class restrictions, whether a multiclass preserver can't cast its preserver spells for
+        the armour it wears (DSCLOG's PROBE_NO_CAST; restrict.no_spells)."""
         from . import restrict
         worn = [typ for _, item, typ in self._worn(creature) if item[ITEM_SLOT] in ARMOUR_SLOTS]
         return restrict.no_spells(self.sheet(creature), worn)

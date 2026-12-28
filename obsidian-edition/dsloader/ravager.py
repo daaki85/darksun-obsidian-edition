@@ -221,8 +221,9 @@ RAV_NAMED = {685: b"Agafari Sage", 688: b"Sandstrider", 680: b"Drakeclaw Glove",
              844: b"Helm of Might", 837: b"Helm/Contempltn"}
 # The game's own name entry for an object that has another armour's: the scale legs (823, type 66) said "Ring Armor"
 # (70, the ring legs' of 822), where the scale chest and arms say "Scale Armor"
-# The last Cloud Tops switch (3317) has name 0. Its twin 3318 uses Switch (163).
-GAME_NAMED = {823: 71, 3317: 163}
+# The last Cloud Tops switch (3317) has name 0. Its twin 3318 uses Switch (163). The stone medallion that opens Kalak's
+# statue (3014) is named Key (16), and Medallion, the next name, is on nothing: players took it for missing (2026-12-27).
+GAME_NAMED = {823: 71, 3014: 17, 3317: 163}
 
 
 def rav_name(text: bytes) -> int:
@@ -596,6 +597,29 @@ def dead_lead() -> Patch:
     return Patch("dead_lead", at, was, now)
 
 
+# Armour keeps a multiclass preserver from its preserver spells alone (gamepatch.ARMOUR_CASTS, as Shattered
+# Lands'). The game's "can this creature do it" (84E94h) is asked for casting (kind 4) at five places, with 0 for
+# a third argument it doesn't look at; DSCLOG2's CAST_ARMOUR answers 2 (casts), 1 (armour: priest spells alone)
+# or 0, and each place adds the spell's list to it.
+_QUICK_ICON = (bytes.fromhex("83c4060ac07405b80100eb02"),
+               # "or al,al / je / mov ax,1 / jmp" to "cmp si,73h" (NS_CMP: a wizard spell below) "/ sbb al,-1 /
+               # shr al,1 / jmp": 1 if 2, or a priest spell's 1
+               bytes.fromhex("83c406") + ravspells.site_bytes(ravspells.NS_CMP, 3) + bytes.fromhex("1cffd0e8eb02"))
+_USE = (bytes.fromhex("6a008ec053"), bytes.fromhex("ffb7e84353"))  # "push 0 / mov es,ax" to "push word [bx+43E8h]"
+#   (the list on show, 1 MAGE, 2 CLERIC, the third argument), and after the call "add sp,6 / mov ah,0 / or ax,ax /
+#   jne" to "pop cx" three times (CL that list), "add al,cl / cmp al,3 / jae"
+_USE_ASKED = bytes.fromhex("83c406b4000bc075"), bytes.fromhex("59595900c83c0373")
+ARMOUR_CASTS: Tuple[Patch, ...] = (
+    # the quick spells' icons, on the map and in a fight
+    Patch("cast_quick_icon", 0x59EA8, *_QUICK_ICON), Patch("cast_quick_icon_2", 0x5A575, *_QUICK_ICON),
+    # a quick spell clicked: the same to "add al,[bp-2] / shr al,1 / jne", [BP-2] 0 a wizard spell and 1 a priest
+    # spell; the bytes more from the message's "add sp,4" ("pop cx / pop cx")
+    Patch("cast_quick", 0x5A179, bytes.fromhex("83c406b4000bc0750e1e6811050ee881f883c404e95002"),
+          bytes.fromhex("83c4060246fed0e8750d1e6811050ee880f85959e95002")),
+    # the USE screen's CAST, and its spell's picture lit
+    Patch("cast_use", 0x973A4, *_USE), Patch("cast_use_asked", 0x973B0, *_USE_ASKED),
+    Patch("cast_use_lit", 0x97A4F, *_USE), Patch("cast_use_lit_asked", 0x97A5B, *_USE_ASKED),
+)
 PATCHES: Tuple[Patch, ...] = (
     # rand(): INT VEC_RAND at its start, DSCLOG2's INT_RAND being it (the same function as SL's at
     # 5C22h, its seed at DS:384Ah): the dice log's every roll.
@@ -755,6 +779,15 @@ PATCHES: Tuple[Patch, ...] = (
     # armor_charge, the same bytes): the routine at 84B60h is SL's 7A539h, the sequel numbering Armor's
     # effect 5 (its flag 20h; SL's 2 and 4), its damage routine's charge at 66CF0h as SL's 79A3Bh.
     _sl("armor_charge", 0x84B7E),
+    # Aid's hit points went after 10 rounds whatever its caster's level, while its Bless kept to the spell's time: the
+    # routine giving them (86240h) pushed 600. It takes the time of its caller, as SL's aid_hp_time; SI, no longer
+    # loaded, is read again below as [bp+6], and what the routine worked out three times over is kept from the first.
+    Patch("aid_hp_time", 0x86243, bytes.fromhex("568b76068a460a506668580200006a22ff760cff760856"),
+          bytes.fromhex("ff760a" "6a00" "8b5e00" "36ff7718" "6a22" "ff760cff7608" "ff7606")),
+    Patch("aid_hp_time_end", 0x8625F, bytes.fromhex("83c40e8bde"), bytes.fromhex("8be5" "8b5e06")),
+    Patch("aid_hp_time_stunned", 0x8627F, bytes.fromhex("741f8bde"), bytes.fromhex("7437eb16")),
+    Patch("aid_hp_time_cold", 0x862A0, bytes.fromhex("8bde"), bytes.fromhex("eb16")),
+    Patch("aid_hp_time_out", 0x862BD, bytes((0x5E,)), bytes((0x90,))),
     # Bless and Aid leave out those of the caster's side with an enemy near, measured from (x, x) of where
     # each stands: the routine (86638h; SL's 7B03Dh, the side's mask its own) pushes the map thing's fine x
     # (+0Ah, DS:67C5h) twice; its first push made the y (+0Ch, 67C7h), as SL's bless_from_cell.
@@ -820,6 +853,9 @@ PATCHES: Tuple[Patch, ...] = (
     # SL's: LEVEL and EXIT keep their colour when the page shuts (the page's pointer is 0E0h past the window's)
     Patch("spell_page_colours", 0x9954E, bytes.fromhex("e8048ec06626c706000000000000c706622effff66833e31140074156a04"),
           bytes.fromhex("c8048ec06633c06626a3e00048a3622e26833e0200011bc0d1e083c00650")),
+    # SL's: CHOOSE A SPELL's words after LEVEL and CANCEL
+    Patch("spell_words_frame", 0x93800, bytes.fromhex("8ec06626ff360000"), bytes.fromhex("eb0e558bece9c9fc")),
+    Patch("spell_words_stay", 0x93869, bytes.fromhex("66ff3631149a"), bytes.fromhex("0ee895ffeb07")),
     _sl("pic_window", 0x1788F),     # the map's drawer given an empty clip window: its own code written over
     # Spell slots on the USE screen (SL's use and window probes, the same code at the sequel's offsets):
     # DSCLOG2's PROBE_USE after the LEVEL button is labelled (79543h, SL's 70FBBh: "add sp,0Ch"), and
@@ -1136,9 +1172,10 @@ PATCHES: Tuple[Patch, ...] = (
     # the skill came back about 5Eh where the game's answer was 0: sent to the same "pop di / pop si /
     # leave / retf" at 87443h
     Patch("thief_skill_armour_out", 0x8C6C3, bytes.fromhex("e90101"), bytes.fromhex("e97dff")),
-    # ... and a multiclass preserver casting in armour (SL's PROBE_NO_CAST): the "yes" of the casting case
+    # ... and a multiclass preserver casting preserver spells in armour (SL's PROBE_NO_CAST): the "yes" of the casting case
     # (84F6Eh, "mov ax,1") of the sequel's "can this creature do it" (84E94h), DSCLOG2's CAST_ARMOUR
     Patch("cast_armour", 0x84F6E, bytes.fromhex("b80100"), _site(21, 3)),
+    *ARMOUR_CASTS,
     # Items saving against acid (SL's item_weapon, item_skip, item_armour; always on, game.RULES_ALWAYS):
     # DSCLOG2's ITEM SAVES, the game's acid and corroding touch on the first melee weapon (7CEC0h) and
     # worn armour (7D02Ah) needing the easier of its number and AD&D's for the item's material
@@ -1356,6 +1393,9 @@ PATCHES: Tuple[Patch, ...] = (
     # death test ("add ax,0Ah", 5CC51h: SL's "cmp ax,dx" at 5860Bh, 5CC54h here), a knock-out while it is owed
     Patch("psionic_blast", 0x6662D, bytes.fromhex("8956ea"), _site(79, 3)),
     Patch("blast_knockout", 0x5CC51, bytes.fromhex("050a00"), _site(80, 3)),
+    # Raise Dead's d100 (667C1h) had to be under its chance, one short of it ("cmp ax,dx / jl"): the chance itself
+    # lives too (jle; deathrules.py)
+    Patch("raise_dead_roll", 0x667DB, bytes.fromhex("3bc27c03"), bytes.fromhex("3bc27e03")),
     # Weapon specialization (SL's PROBE_ATTACKS and PROBE_SPEC_DAMAGE, game.RULE_SPECIALIZE, always on;
     # the transferred party's specs at the sheet's +42h..+44h): OFF_HAND above makes the attacks a round
     # and the THAC0 the skill's (DSCLOG2's SPEC_ATTACKS), and DSCLOG2's SPEC_DAMAGE (site 51) adds its
@@ -1519,6 +1559,29 @@ PATCHES: Tuple[Patch, ...] = (
     # (site 131) where the record is read from the file (21834h: "mov [0F4Bh],si") puts the ray in it again
     Patch("prismatic_spray_next", 0x7E7D6, bytes.fromhex("b4000946de"), _site(130, 5)),
     Patch("prismatic_spray_record", 0x21834, bytes.fromhex("89364b0f"), _site(131, 4)),
+    # Webs, grease, vines and solid fog hold nobody out of a fight (Shattered Lands' area_holds_ask, where the why is): the
+    # four areas do nothing to whoever is in them while no fight is on (3C10h:19h, 0)
+    Patch("area_holds_ask", 0x7F5DB, bytes.fromhex("8a460e98"), bytes.fromhex("e8980090")),
+    Patch("area_holds_kind_2", 0x7F66E, bytes.fromhex("8bde6bdb12b8"), bytes.fromhex("3c027467eb28")),
+    Patch("area_holds_which", 0x7F676, bytes.fromhex("8ec0268a870200250f003c027518eb53"),
+          bytes.fromhex("8a460e983c02734866bb02022080eb30")),
+    Patch("area_holds_kind_3", 0x7F686, bytes.fromhex("8bde6bdb12b8"), bytes.fromhex("3c03744feb10")),
+    Patch("area_holds_fight", 0x7F68E, bytes.fromhex("8ec0268a870200250f003c03743d"),
+          bytes.fromhex("26833e1900007502b003c3909090")),
+    Patch("area_holds_done", 0x7F6AE, bytes.fromhex("8bde"), bytes.fromhex("eb29")),
+    Patch("area_holds_state", 0x7F6B6, bytes.fromhex("8ec0268a870200250f003c0275158a4610b4000b"),
+          bytes.fromhex("660fa3f3730a8cdb81ebd00b8ec3ebc8c3909090")),
+    # Strength breaks through a Web (SL's web_time; dos/rav_web_time.asm)
+    Patch("web_time", 0x7FA3D, bytes.fromhex(
+        "8bde6bdb0ab870038a560c8ec026889753028bde6bdb0ab870038ec02689bf4d028bde6bdb0ab870038b56088ec02689"
+        "974f028bde6bdb0ab870038b560a8ec026899751028bde6bdb0ab870038a56ff8ec026889754028bde6bdb0ab870038a"
+        "56128ec02688975602"), bytes.fromhex(
+        "837e0a1890b8700375402d28ff8ec06bdf03268b9f340cb870036bdb31031ec9198e06cb1990b87003268a571980ea0d"
+        "721880fa05909090b87003b8b4007303b82c0189460e83661000b870038ec06bde0a8a561226889756029090b8700366"
+        "8b4608266689874f02")),
+    Patch("web_time_entry", 0x7FAAE, bytes.fromhex(
+        "745a66837e0e007c538bde6bdb0ab870038ec026c687550200897ef28bde6bdb0ab870038ec0268a8754028846f4"), bytes.fromhex(
+        "2689bf4d028a560c8a76ff8876f4b87003268997530266837e0e007c3f897ef290b8700326c68755020090909090")),
     # Petrified holds a creature as Paralyzed does. The game gives the effect (70), names it on the portrait and takes it off
     # as a fight ends, but nothing ever asked for it: a creature of stone fought on. Its tests of Paralyzed (69, bit 5 of the
     # effects' byte 8) take 70 (bit 6) too, "test byte [bp-N],20h" made 60h: whether a creature can do a thing (84EAFh),
@@ -1771,6 +1834,11 @@ PATCHES: Tuple[Patch, ...] = (
     # makes the cast's pushes of its level and spell ("push 6 / push word [bp-18h]", 5D2C2h, SL's
     # 58BE6h) and marks the cast a weapon's for TH_CAST
     Patch("weapon_cast", 0x5D2C2, bytes.fromhex("6a06ff76e8"), _site(46, 5)),
+    # a bonus is no spell: a weapon's power of 140h-147h is a score's or movement's while it is held (77CF9h, where
+    # an item's power is put to work, asks so), but the attack takes any power up to 148h, less 1, for the spell it
+    # casts on a hit ("cmp word [bp-18h],148h"). The game has no spell past 319 there, but the mod's own are 320-327:
+    # Sandstrider (movement, 147h) cast Whirlwind on each hit and the Agafari Sage (INT, 143h) Fogbolt
+    Patch("weapon_bonus_cast", 0x5D24E, bytes.fromhex("817ee84801"), bytes.fromhex("817ee83f01")),
     # the dead leave the map only once the attack is over, not from inside its weapon's spell (SL's dead_leave:
     # DSCLOG2's DEAD_HELD)
     Patch("dead_leave", 0x5CDE7, bytes.fromhex("558bec"), _site(203, 3)),
@@ -1898,12 +1966,60 @@ PATCHES: Tuple[Patch, ...] = (
               "8b3e5e142b3eae19c1ef0383ef0390ff76f6ff76f8ff76faff76fc9a0c000b0b83c4088946f03d18007e2c39"
               "36b01990b8493f8ec083d70078118936b0199090b8493fa15e14a3ae19eb0c6bde1326f79fa708e945ff90")),
     Patch("far_search_time", 0x23E9A, bytes.fromhex("66a15e1466a3ae19"), bytes.fromhex("9090909090909090")),
+    # Two of the party on one square as a fight starts (Shattered Lands' "fight_apart", where it is told; here
+    # a routine of its own, 1969h:2C9Eh, sets each member out: playtest/spread/)
+    Patch("fight_apart", 0x5AF60, bytes.fromhex("6a019a2a00b00559680f27900ee80d02599ac500b005be0f27"),
+          bytes.fromhex("6a019ac500b00559680f27900ee80d02909a2a00b0055e9090")),
+    Patch("party_apart", 0x6A6D1, bytes.fromhex(
+              "558bec83ec0456803efa13017503e98800c606fa1301b8e8028ec026a169036bc02505bb678c5efe8946fc33f6b8"
+              "e8028ec0263936690374328bde6bdb2583bfbc67ff74268bde6bdb258b87bc67c1e003c41eb76703d826f6470508"
+              "740d66ff76fc569a9e2cb00083c4064683fe047cbc807e06007422833e4014017505b80100eb0233c0509a7102b8"
+              "00599a3901b8006a019a812ab000595ec9cb"),
+          bytes.fromhex(
+              "5589e51e50b0018606fa13d0c83c0118e42266065056b8e8028ec026a169036bc02505bb678946fc31f6909090b8"
+              "e8028ec026a169030a46fa39f0742e6bde258b87bc6740742448c1e003c41eb76701c326f6470508741366ff76fc"
+              "89f00a66fa50909a9e2cb00083c4064683fe047cbc807efb007422833e4014017505b80100eb0231c0509a7102b8"
+              "00599a3901b8006a019a812ab000595ec9cb")),
+    Patch("member_apart", 0x20B2E, bytes.fromhex(
+              "558bec83ec0656578b76068bc6ba2500f7ea8bd880a7bb677f8bded1e303deb8493f8ec0268b87340cba3100f7ea"
+              "c41ec91903d8"),
+          bytes.fromhex(
+              "5589e583ec048b46069952565701c0d1e8966bfe2509d2753c80a5bb677f90b8493fe8fc00eb0d8d85bb67894608"
+              "88a74341ebe5")),
+    Patch("member_apart_2", 0x20B68, bytes.fromhex(
+              "03e98600569a0818e02183c4028bded1e303deb8493f8ec0268b87340cba3100f7eac41ec91903d8268a471fb400"
+              "8bf80bff7c0583ff077e0233ff8a851c14b400d1e0508bc6ba2500f7ea8bf88bd88b87d167ba4800f7eac41e7365"
+              "03d85803d8268b178a85d367b4003bc2740a52569a1e27e02183c4048bc6ba2500f7ea8bd8808fbb6701c646fb01"
+              "c45e08268b470a8946fe268b470c8946fc8d46fc508d46fe509aa200bd4683c404b4000bc0ff76fcff76fe569a29"
+              "41e02183c406807efb00741b8bc6ba2500f7ea8bd88b87bc67c1e003c41eb76703d826806705bf8bc6ba2500f7ea"
+              "8bf88bd88b87c567c1e804508bc6ba1300f7ea8bc8ba493f8bd88ec258268987a3088b85c767c1e8048bd9ba493f"
+              "8ec2268987a508b8493f8ec026c787a7080f006a01569aae10401d83c4045f5ec9cb"),
+          bytes.fromhex(
+              "03e97b00569a0818e02183c402909090909090b8493fe8ce00eb1fbbcb0639fb7411668b87c567663b85c5677505"
+              "6bde04ebba83eb2579e6eb45260fb65f1f83fb07760231db0fb6871c1401c0c41e736501c36b85d1674801c3268b"
+              "170fb685d367c646fb0139d0740e5256909090909a1e27e02183c404808dbb6701eb0c807efa000f85ab00c646fb"
+              "00c45e082666ff770a668f46fc8d46fe5048485090909090909aa200bd46668b46fc66503401668985c567569a29"
+              "41e02183c40a807efb0074128b85bc67c1e003c41eb76701c326806705bf6bde13668b85c56766c1e80480e40feb"
+              "148ec06bde03266b87340c31c41ec91901c3c39090ba493f8ec226668987a308eb1658d066fa7424e90affba493f"
+              "90909090909090ba493f26c787a7080f006a015690909aae10401d58ebd65f5ec9cb")),
+    # The menu button's flames, the dark words at PICK A PSIONIC POWER (here E3h, 36 of 63, made E0h, 58) and the DAM
+    # line over its frame: Shattered Lands' three, gamepatch.py
+    Patch("map_button_out", 0x1DF74, bytes.fromhex("0100"), bytes.fromhex("0000")),
+    Patch("power_words_1", 0x93D71, bytes.fromhex("e300"), bytes.fromhex("e000")),
+    Patch("power_words_2", 0x9419A, bytes.fromhex("e300"), bytes.fromhex("e000")),
+    Patch("power_words_3", 0x942A1, bytes.fromhex("e300"), bytes.fromhex("e000")),
+    Patch("view_dam_place", 0x9874D, bytes.fromhex("c700"), bytes.fromhex("c100")),
     # Somebody sent off the map's edge with no way there stopped the game (Shattered Lands' 205ACh, gamepatch.py)
     Patch("no_way_ends", 0x23E5C, bytes.fromhex("c646eb01c646e901"), bytes.fromhex("c646e901e958fd90")),
     # SPLIT with a full backpack: the routine for the half (77AE9h) answers -1 for no room, as a byte, and its caller
     # widened it with "mov ah,0", so 255 was taken for a cell and drawn from outside the table: "cbw / nop"
     # (ElWardoLoco's finding; Shattered Lands' keeps the word: 6CB90h)
     Patch("split_no_room", 0x753A7, bytes.fromhex("b400"), bytes.fromhex("9890")),
+    # A picture ending just above what is drawn left a line across the ground, a dot high, of whatever memory held after
+    # it: the two routines that draw the planar pictures (whole and mirrored) left out only what ends higher still ("jl",
+    # now "jle"). Shattered Lands draws its pictures a row at a time and has no such line
+    Patch("stray_line", 0x1941D, bytes.fromhex("0f8cc706"), bytes.fromhex("0f8ec706")),
+    Patch("stray_line_mirrored", 0x1A2E8, bytes.fromhex("0f8c5105"), bytes.fromhex("0f8e5105")),
     # A character the player made in Shattered Lands and brought over (by the game's import or by ours) turned the
     # game's difficulty to Hideous without a word: the routine that seats a member (58F0Ah) sets it to 3 for a
     # character number past 7FEBh, the first twenty that game gives. The jump over the store is always taken: the player's own setting stays
@@ -1965,6 +2081,45 @@ PATCHES: Tuple[Patch, ...] = (
     # and [bp-2],al / jz out"
     Patch("save_always_closed", 0x70C8D, bytes.fromhex("0ac07454807eff007408900ee8ba0d8846fe807efe007444"),
           bytes.fromhex("8846fe0ee8c20d2046fe7450") + b"\x90" * 12),
+    # A body the party has put something in stays (Shattered Lands' body_used, gamepatch.py: its putting routine 60AF0h,
+    # the container DS:05D6h, 40h in the first byte of a map record): the sequel's clearing of its bodies (object -2200, 71869h)
+    # skips it
+    Patch("body_used", 0x60B3E,
+          bytes.fromhex("8bc833d23bd17d178bda6bdb0ab8a0038ec02683bf4200017405423bd17ce98bda6bdb0ab8a0038ec0268b87"
+                      "44008946fcff76fe5666ff3610426aff5268a0036840009a8c28c80083c4100ac0741b8b46fc6bc017c41ec1"
+                      "1903d88a4606fec026884713c706341affff5ec9cb"),
+          bytes.fromhex("999131dbeb07808fbb6740eb5db8a0038ec0e30d26837f4201740683c30a42e2f3eb0490b8a0036a0456268b"
+                      "774466ff3610426aff529090909090909068a0036840009a8c28c80083c41008c0741b6bf617c41ec1198a46"
+                      "064026884013830e341aff6b1ed60525eb9c5ec9cb")),
+    Patch("bodies_kept", 0x71881, bytes.fromhex("250700"), bytes.fromhex("254700")),
+    # Keys that close a box, as Shattered Lands' (gamepatch, KEYS THAT CLOSE A BOX): a talk's window with one reply, the Look box
+    # (its way out one byte nearer: the test before it is of a byte here) and the defeat window
+    Patch("one_reply_keys", 0x88934,
+          bytes.fromhex("c746fe000033ff8b46063d01007503e9a2033d02007503e9c8003d06007403e989038b46128946f4b90d00bb"
+                        "1e142e8b073b46f4740883c302e2f3e96d032eff671ae96f01"),
+          bytes.fromhex("31ff897efe8b4606487503e9a603487503e9ce002c0475268b4612b90d00bb1c1443432e3b07e0f974172c0d"
+                        "3c1376052c2498eb5c803e2263010f846700e96a032eff671a")),
+    Patch("reply_numbers", 0x889B1,
+          bytes.fromhex("7423e929031e683d261e6823639a9640000083c4080bc0740fe91203ff46feff46feff46feff46fe"),
+          bytes.fromhex("7403e929038a4612402401eb1898eb0200002c313c05720d3a06226373202c04a22163b0048946fe")),
+    Patch("reply_number_keys", 0x88D38,
+          bytes.fromhex("d910d610d310d010cd10b610b610"),
+          bytes.fromhex("be10be10be10be10be109f109f10")),
+    Patch("look_box_keys", 0x637A2,
+          bytes.fromhex("837e06017503e93d05837e06057403e9a0028b46083d603b7403e920058b460a8946f2b90600bb530c2e8b07"
+                      "3b46f2740883c302e2f3e904052eff670c"),
+          bytes.fromhex("8b4606480f843e052c047411480f85a1028a46122c0d3c137632e92005817e08603b75f68b460abb510cb906"
+                      "0043432e3b07e0f975e42eff670c909090")),
+    Patch("look_box_hears", 0x636AF, bytes.fromhex("83c40c66ff3631149a0d06400183c4048bde6bdb03b888038ec02680bf330c01"),
+          bytes.fromhex("6bfe0366ff3631149a0d06400183c40c668f06f1a0b888038ec02680bd330c01")),
+    Patch("field_escape", 0x369F2, bytes.fromhex("c45e0626f78796000800742026837f18007419ff760853900ee8460483c404c45e06268b4718a301a1e92e01c45e0626f78796000400752ee91f01"),
+          bytes.fromhex("c45e06268a879600a8087427268b4f18e321890e01a1eb0ac45e0626807f207d741506530ee83a0483c40489f883e002e92901a804752fe9200190")),
+    Patch("field_escape_key", 0x36B9A, bytes.fromhex("a50e"), bytes.fromhex("5a0e")),
+    Patch("field_escape_on", 0x2F962, bytes.fromhex("3dffff7503e93bff833e01a1007503e954ffc45e0aa101a126894702"),
+          bytes.fromhex("407503e93dff3c03742da101a109c07503e952ffc45e0a2689470290")),
+    Patch("defeat_keys", 0x89CC3,
+          bytes.fromhex("168d46e450b890048ec06626ff3600009a5408380183c4080bc0b890048ec06626833e0000007405"),
+          bytes.fromhex("168d46e450b890048ec06626ff3600009a7d09380183c4080bc0b89004807ee403740a9090909090")),
     # A talk's answer added up in a byte that stays, for the Journal (Shattered Lands' 7D9A2h, gamepatch.py; ravlog's REPLY_SUM)
     Patch("reply_kept", 0x88914, bytes.fromhex("c606226300a0ba25020621638846ffc606ba25fffec0"),
           bytes.fromhex("a0ba25020621634000065365c606226300c606ba25ff")),
@@ -1974,6 +2129,11 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("status_feeble", 0x7A457, bytes.fromhex("6a508bc26bc01f"), bytes.fromhex("ebcd6a506bc21f")),
     Patch("status_feeble_word", 0x7A422, bytes.fromhex("6a508bc76bc0318b1ec91903d8"),
           bytes.fromhex("6a50eb0980fa25752e6a07eb2c")),
+    # "Cannot Move" under two portraits side by side ran together (two members raised by Raise Dead, or caught in a web):
+    # the effect's name (66) made "Stuck", Shattered Lands' own word for it
+    Patch("cannot_move_name", 0x4226E, b"Cannot Move", b"Stuck\0\0\0\0\0\0"),
+    # Raise Dead's message when it fails, "Blew Con roll, permanantly dead": its slip of spelling
+    Patch("raise_fails_spelling", 0x4D9B3, b"permanantly", b"permanently"),
     # Two texts joined that don't fit ended at the wrong byte (26410h: the end counted from the buffer's start, by the
     # length still free): the end of what strncat's kin wrote, in DX:AX
     Patch("join_cut", 0x26410, bytes.fromhex("c45e0626c640ff00"), bytes.fromhex("8ec28bd826c60000")),
@@ -2193,6 +2353,9 @@ PATCHES: Tuple[Patch, ...] = (
     # DSCLOG2's BERSERK_ADD (site 245: the side kept) and BERSERK_END (site 246: Controlled's case, the side back)
     Patch("berserk_add", 0x822A1, bytes.fromhex("e9ea03"), _site(245, 3)),
     Patch("berserk_end", 0x827D6, bytes.fromhex("e98002"), _site(246, 3)),
+    # ... and the same check's start ("mov ax,[bp+0Ah]", its effect's number) asks BERSERK_ADD first whether the thing is
+    # Mislead's double: no effect takes hold of it (a mind flayer's Control Body turned it into a foe that could be killed)
+    Patch("mislead_no_effect", 0x82288, bytes.fromhex("8b460a"), _site(245, 3)),
     # A fight whose only foe left is one of the party, charmed (SL's fight_over_charmed): the sequel's test for whether
     # a fight goes on (5DC24h) goes through everybody whose side has a foe standing (5B278h) and lists the living
     # creatures of the sides hostile to it, near and in sight (5A920h). A member under Controlled has its caster's
@@ -2211,6 +2374,29 @@ PATCHES: Tuple[Patch, ...] = (
               "800f740383ca71f7c3580c740481ca8401f7c36409740481ca080608c9750481ca800f80f90b740481ca0008526bde258b87c7"
               "67c1e804508b87c567c1e804500ee8d4cb83c40c89c1e3288d9efafe8b3f83ff047d196bff31033ec9198e06cb1926807d1500"
               "740783c304e2e2eb04c646fb01eb38") + b"\x90" * 56),
+    # ... and a psionic power that isn't an attack goes to its user, not to the foe it stands against (SL's power_on_self;
+    # dos/rav_power_on_self.asm)
+    Patch("power_on_self", 0x5F4B2, bytes.fromhex(
+        "268a07988946fe6a008b5e086bdb258b87c767c1e804508b5e086bdb258b87c567c1e804506a008bde6bdb258b87c767c1e8"
+        "04508bde6bdb258b87c567c1e80450"), bytes.fromhex(
+        "260fb60f894efe80f920736d66b81f017086660fa3c87361b1046a006b5e08258b87c767d3e8508b87c567d3e8506a006bde"
+        "258b87c767d3e8508b87c567d3e850")),
+    Patch("power_on_self_far", 0x5F502, bytes.fromhex(
+        "8b5e086bdb258b87c767c1e804508b5e086bdb258b87c567c1e804508bde6bdb258b87c767c1e804508bde6bdb258b87c567"
+        "c1e80450"), bytes.fromhex(
+        "6b5e08258b87c767c1e804508b87c567c1e804506bde258b87c767c1e804508b87c567c1e80450eb0d897608eb9a90909090"
+        "90909090")),
+    # ... and it is a defeat when one of the party, under Controlled, is all that stands and a foe lives (SL's
+    # charmed_defeat; dos/rav_charmed_defeat.asm). The first cleaning at a fight's end leaves a member's Controlled (20)
+    # to the test for a defeat, which asks for it where it asked for Paralyzed (69: the first cleaning takes that off too)
+    Patch("charm_kept", 0x85FAF, bytes.fromhex("740b"), bytes.fromhex("eb0b")),
+    Patch("charm_asked", 0x5E61D, bytes.fromhex("6a45"), bytes.fromhex("6a14")),
+    Patch("charm_noted", 0x5E628, bytes.fromhex("0bc0740b6a45"), bytes.fromhex("8946fe906a14")),
+    Patch("charmed_defeat", 0x5E662, bytes.fromhex(
+        "268b87340c6bc0318b16cb198b1ec91903d88956fe895efc8e46fe268a4714b4003d0100740a3d020074053d03007529"
+        "c45efc26833f017d0726c7070100eb0fc45efc26807f14037405c606fb1300c45efc26c6471401eb17"), bytes.fromhex(
+        "6bde318e06cb19031ec919268a4714483c02774526c647140126833f017d0726c7070100eb4a3c027446807efe007420"
+        "8b1ec91981c3c400b92c00268a47152c073c04770626833f007f2583c331e2ebc606fb1300eb199090")),
     # A script's harm to the whole party, taken again for each of them (D01Eh, SL's A45Ah: gamepatch "script_harm_kept"):
     # once a member died of the gas in the Upper Mines, the next lost 223 points for its 50
     Patch("script_harm_kept", 0xD039, bytes.fromhex(
@@ -2392,6 +2578,9 @@ SPELL_FIXES: Dict[str, Tuple[int, int]] = {
 # 2026-11-28 that a spell in both games works as in Shattered Lands
 RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "produce_fire_d6": (180, 0x1E, b"\x04", b"\x06"),
+    # ... and one round of it, as there and in the book (+5h, the rounds a level): 1 a level and 1 more in the sequel, so a
+    # 9th level druid's fire stood in the way for some six minutes after a fight (playtest 2026-12-27)
+    "produce_fire_round": (180, 0x05, b"\x01", b"\x00"),
     # Six spells cast beside the book (Daaki's choices of 2026-12-27; playtest/logs/2026-12-27-wake-spells-against-the-book.md).
     # Control Undead (wizard 7th): the undead were immune to it (+11h's 4), and it lasted for ever. Up to three undead (+0's
     # count, as Hold Undead's), 3d4 rounds + 1 a level, and only the undead (400h: PATCHES' undead_only)
@@ -2652,9 +2841,9 @@ RAV_NO_HARM = frozenset((RAV_CAUSE_LIGHT, RAV_CAUSE_SERIOUS, RAV_CAUSE_CRITICAL,
 RAV_CURE_DICE = {RAV_CURE_LIGHT: (1, 8), RAV_CURE_SERIOUS: (2, 8), RAV_CURE_CRITICAL: (3, 8), RAV_BLOOD_FLOW: (2, 6)}
 RAV_CAUSE_DICE = {RAV_CAUSE_LIGHT: 1, RAV_CAUSE_SERIOUS: 2, RAV_CAUSE_CRITICAL: 3}
 RAV_WIZARD_LAST = 0x72  # (the wizard spells, 0-72h; the priests' 73h-EAh, PRIEST_SPELLS)
-# (the mod's new wizard spells: the six, ravspells.FIRST on, and the 8th- and 9th-level nine, ravhigh.FIRST on;
+# (the mod's new wizard spells: the six, ravspells.FIRST on, and the 8th- and 9th-level nine and Mislead, ravhigh.FIRST on;
 # Whirlwind's and Restore Youth's 326 and 327 between them are priest spells)
-RAV_NEW_WIZARD_SPELLS = tuple(range(320, 326)) + tuple(range(328, 337))
+RAV_NEW_WIZARD_SPELLS = tuple(range(320, 326)) + tuple(range(328, 338))
 RAV_NEW_PRIEST_SPELLS = range(326, 328)  # (Whirlwind and Restore Youth: DSCLOG2's NS_WHIRL and NS_YOUTH)
 # A Healer's sphere of the cosmos in the sequel: the spells every druid casts and no cleric (a sphere byte with
 # DRUIDS: Cure Serious and Critical Wounds, Free Action, Neutralize Poison, Raise Dead, Heal and the rest), and

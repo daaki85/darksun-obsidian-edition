@@ -307,7 +307,7 @@ class BerserkTests(unittest.TestCase):
         for reg, value in dict(cs=TSR, ds=GDS, es=0x1234, ss=SS, esp=sp - 6, ebp=bp, esi=6, eax=0x1111,
                                ebx=0x2222, eflags=0x2).items():
             mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
-        mu.emu_start(TSR * 16 + self.sym["berserk_add"], self.CODE * 16 + 0x1FFF, count=100000)
+        mu.emu_start(TSR * 16 + self.sym["berserk_add_s"], self.CODE * 16 + 0x1FFF, count=100000)
         self.assertEqual((mu.reg_read(r.UC_X86_REG_EIP) & 0xFFFF) - 1, 0x0F1E)  # (on to the add's tail)
         self.assertEqual(mu.reg_read(r.UC_X86_REG_SP) & 0xFFFF, sp)
         return struct.unpack("<H", bytes(mu.mem_read(SS * 16 + 0x700, 2)))[0]
@@ -334,7 +334,7 @@ class BerserkTests(unittest.TestCase):
         for reg, value in dict(cs=TSR, ds=GDS, es=0x1234, ss=SS, esp=sp - 6, ebp=bp, esi=6, edx=3, eax=0x1111,
                                ebx=0x2222, eflags=0x2).items():
             mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
-        mu.emu_start(TSR * 16 + self.sym["berserk_end"], self.CODE * 16 + 0x1FFF, count=100000)
+        mu.emu_start(TSR * 16 + self.sym["berserk_end_s"], self.CODE * 16 + 0x1FFF, count=100000)
         self.assertEqual([mu.reg_read(x) & 0xFFFF for x in (r.UC_X86_REG_SP, r.UC_X86_REG_BX, r.UC_X86_REG_BP,
                                                              r.UC_X86_REG_DX)], [sp, 0x2222, bp, 3])
         return (mu.reg_read(r.UC_X86_REG_EIP) & 0xFFFF) - 1
@@ -353,7 +353,7 @@ class FileTests(unittest.TestCase):
         with open(os.path.join(WOTR, "DSUN.EXE"), "rb") as f:
             exe = f.read()
         for name in ("shots_left", "roster_delete", "gladiator_armour", "lock_site", "ai_wall", "kreen_claws",
-                     "berserk_add", "berserk_end"):
+                     "berserk_add", "berserk_end", "cannot_move_name", "raise_fails_spelling"):
             p = next(p for p in ravager.PATCHES if p.name == name)
             self.assertEqual(exe[p.offset:p.offset + len(p.original)], p.original, name)
         # (the roster's "mov ax,2F8h" where the game's were: the loader fixes their segment up)

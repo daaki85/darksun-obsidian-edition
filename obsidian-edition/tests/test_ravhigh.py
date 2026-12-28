@@ -34,28 +34,31 @@ def table(src: str, name: str) -> list:
 
 class TableTests(unittest.TestCase):
     def test_numbers(self):
-        """Nine numbers past Whirlwind's and Restore Youth's, the levels the owner's picks have, and the dice log
+        """Ten numbers past Whirlwind's and Restore Youth's, the levels the owner's picks have, and the dice log
         reading all of them (SPELLS_END)."""
-        self.assertEqual(list(ravhigh.SPELLS), list(range(328, 337)))
+        self.assertEqual(list(ravhigh.SPELLS), list(range(328, 338)))
         self.assertEqual(ravhigh.FIRST, ravspells.RESTORE_YOUTH + 1)
-        self.assertEqual(sorted(ravhigh.LEVELS.values()), [8] * 6 + [9] * 3)
+        self.assertEqual(sorted(ravhigh.LEVELS.values()), [6] + [8] * 6 + [9] * 3)
         self.assertEqual(ravlog.SPELLS_END, ravhigh.SPELLS_END)
-        self.assertEqual(ravhigh.SPELLS_END, 337)
+        self.assertEqual(ravhigh.SPELLS_END, 338)
         self.assertEqual(set(ravager.RAV_NEW_WIZARD_SPELLS), set(ravspells.SPELLS) | set(ravhigh.SPELLS))
 
     def test_helper_tables(self):
-        """DSCLOG2's NEW SPELLS tables 17 long: the six, Whirlwind's and Restore Youth's places, then the nine,
-        each its level and where its known bit is (the sheet's +47h top four, then the known list's 115-119)."""
+        """DSCLOG2's NEW SPELLS tables 18 long: the six, Whirlwind's and Restore Youth's places, then the ten,
+        each its level and where its known bit is (the sheet's +47h top four, then the known list's 115-119; Mislead
+        the sheet's +36h), the levels as they are: a preserver is offered every one."""
         src = helper_source()
-        self.assertRegex(src, r"\nNS_COUNT +equ 17\b")
+        self.assertRegex(src, r"\nNS_COUNT +equ 18\b")
         levels = [int(v) for v in table(src, "ns_levels")]
         self.assertEqual(levels[8:], [ravhigh.LEVELS[s] for s in ravhigh.SPELLS])
         at = table(src, "ns_known_at")[8:]
-        bits = [int(v, 0) for v in table(src, "ns_known_bit")[8:]]
+        bits = [0x80 if v == "NS_MISLEAD_BIT" else int(v, 0) for v in table(src, "ns_known_bit")[8:]]
         for spell, where, bit in zip(ravhigh.SPELLS, at, bits):
             kind, value = ravhigh.KNOWN[spell]
             if kind == "sheet":
                 self.assertEqual((where, bit), ("NS_HIGH_AT", value), spell)
+            elif kind == "mislead":
+                self.assertEqual((where, bit), ("NS_MISLEAD_AT", value), spell)
             else:
                 self.assertEqual((where, bit), ("NS_IN_LIST", value), spell)
         self.assertEqual(sorted(v for k, v in ravhigh.KNOWN.values() if k == "list"), list(ravhigh.KNOWN_FREE))
@@ -92,28 +95,29 @@ class TableTests(unittest.TestCase):
         self.assertNotIn(b"foo.bat", b"".join(got.values()))
 
     def test_patches(self):
-        """The spell limit's three compares (148h, 328: the game's last spell 327) made 337, and Laeral's two
+        """The spell limit's three compares (148h, 328: the game's last spell 327) made 338, and Laeral's two
         sites, each the routine DSCLOG2's site table names; the effect records name Iron Body and Immunity to
         Undeath."""
         src = helper_source()
         names = {p.name for p in ravager.PATCHES}
         sites = {ravhigh.HS_SUMMON: "hs_summon", ravhigh.HS_BLADE: "hs_blade", ravhigh.HS_LIMIT: "hs_limit"}
         for number, name in sites.items():
-            self.assertRegex(src, r"\n        dw %s +; %d SITE_" % (name, number))
+            self.assertRegex(src, r"\n        dw %s +; %d SITE_" % (name + ("" if number == ravhigh.HS_LIMIT else "_s"), number))
         for p in ravhigh.program_patches():
             self.assertIn(p.name, names)
             self.assertEqual(len(p.original), len(p.replacement), p.name)
             if p.name.startswith("high_limit"):
                 self.assertEqual(p.original[-2:], b"\x48\x01")
-                self.assertEqual(p.replacement[-2:], (337).to_bytes(2, "little"))
+                self.assertEqual(p.replacement[-2:], (338).to_bytes(2, "little"))
             else:
-                self.assertEqual(p.replacement[:3], bytes((0xCD, ravager.VEC_SITE, {"hs_summon": 168, "hs_blade": 169, "hs_limit": 175}[p.name])))
+                self.assertEqual(p.replacement[:3], bytes((0xCD, ravager.VEC_SITE, {"hs_summon": 168, "hs_blade": 169, "hs_limit": 175, "hs_mislead": 168, "hs_lure": 168}[p.name])))
         self.assertRegex(src, r"\nhs_blade_name +db \"Laeral's Blade\", 0, 0")  # (16 bytes: a creature's name)
         effects = ravspells.effect_patch().replacement
         self.assertEqual(effects[4 * 31:4 * 31 + 10], b"Iron Body\0")
         self.assertEqual(effects[5 * 31:5 * 31 + 12], b"Undead Ward\0")
         for name, value in (("HS_IRON_EFFECT", 117), ("HS_WARD_EFFECT", 118), ("HS_LAERAL", "NS_FIRST + 12"),
-                            ("HS_END", "NS_FIRST + 17")):
+                            ("HS_END", "NS_FIRST + NS_COUNT"), ("HS_MISLEAD", "NS_FIRST + 17"),
+                            ("NS_MISLEAD_AT", "0x36"), ("NS_MISLEAD_BIT", "0x80"), ("MISLEAD_EFFECT", 53)):
             self.assertRegex(src, r"\n%s +equ %s\b" % (name, re.escape(str(value))))
 
 
@@ -126,7 +130,7 @@ class GameFileTests(unittest.TestCase):
             self.exe = f.read()
 
     def test_free(self):
-        """None of the nine is the game's; no record names the five areas the copy takes; the game's records 117
+        """None of the ten is the game's; no record names the five areas the copy takes; the game's records 117
         and 118 of the effects are empty."""
         self.assertFalse(any(("DATA", n) in self.game for n in ravhigh.SPELLS))
         used = {self.game[("DATA", n)][0x17] for n in range(320)}
@@ -140,7 +144,7 @@ class GameFileTests(unittest.TestCase):
             self.assertEqual(self.exe[p.offset:p.offset + len(p.original)], p.original, p.name)
 
     def test_no_item_has_their_powers(self):
-        """No item of the game's has a power of 149h to 151h (one of the nine + 1): with the spell limit
+        """No item of the game's has a power of 149h to 152h (one of the ten + 1): with the spell limit
         raised, none would cast one."""
         import struct
         from dsloader import dataitems

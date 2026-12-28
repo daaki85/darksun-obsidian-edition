@@ -8,7 +8,8 @@
 # Spare is DOS's memory after the game and the heap's free blocks (heapcheck.py): one that falls every round is a leak.
 # Up to 3 KB up and down is usual (what the area before left loaded). A fight or a talk on arrival stops the tour's next
 # jumps (the area is named as it happens): leave that area out. Not the sequel's 63 (the volcano erupts and the game ends),
-# nor 1, 50, 56, 58, 66 and 67 (a scene, a fight or a talk on arrival). A test's jumps are never saved.
+# nor 1, 50, 56, 58, 66 and 67 (a scene, a fight or a talk on arrival). Start the sequel's from ravager-roost:
+# in ravager-after-ambush's street no jump steps. A test's jumps are never saved.
 import argparse, os, struct, subprocess, sys, time
 PT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, PT)

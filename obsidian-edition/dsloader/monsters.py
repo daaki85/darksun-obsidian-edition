@@ -17,8 +17,8 @@ From DSUN.EXE's damage code:
   affecting spells and charms and holds don't work on them.
 
 With "Spells and psionics as the manual describes them" (gamepatch.SPELLS_MANUAL) the monsters are
-the manual's too: the shadows drain STR (DSCLOG's SHADOW_DRAIN) and shrug off cold, the Babau and the
-Blue Slaad carry a deadly poison, and the Styr, the Djinn and the Tari get kinds of their own
+the manual's too: the shadows drain STR (DSCLOG's SHADOW_DRAIN) and shrug off cold, and the Styr, the
+Djinn and the Tari get kinds of their own
 (MANUAL_MONSTERS), in the Loader's copy of SEGOBJEX (object_chunks) and in a running game (mend). The
 wyvern's movement goes the same way, whatever that switch says.
 """

@@ -124,7 +124,7 @@ FIXED: Dict[int, str] = {
     186: "RETURN TO THE EARTH:  Turns one undead creature to dust after 3 rounds. A saving throw negates it.",
     84: "FINGER OF DEATH:  Snuffs out one creature's life force: it dies unless it saves against death, and even then takes half of 2d8 + 1 a caster level.",
     68: 'ANTI-MAGIC SHELL:  Places an invisible barrier that is totally impervious to all magic, magic spell effects, and magic items within the shell.',
-    74: "IMPROVED HASTE:  Doubles the target's movement and number of attacks per round. This spell will also negate the slow spell.",
+    74: "IMPROVED HASTE:  Doubles one creature's movement and attacks and adds 4 to its DEX for 1 round a level. It acts first each round. Negates slow.",
     217: 'CONJURE GREATER AIR ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater air elemental to fight for the caster in battle.',
     218: 'CONJURE GREATER FIRE ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater fire elemental to fight for the caster in battle.',
     219: 'CONJURE GREATER EARTH ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater earth elemental to fight for the caster in battle.',

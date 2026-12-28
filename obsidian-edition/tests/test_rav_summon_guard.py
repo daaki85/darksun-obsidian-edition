@@ -41,7 +41,7 @@ class SummonGuardTests(unittest.TestCase):
                 mu.emu_stop()
 
         cpu.hook_add(UC_HOOK_CODE, stop)
-        cpu.emu_start(base + machine.sym["hs_summon"], 0x6888, count=200)
+        cpu.emu_start(base + machine.sym["hs_summon_s"], 0x6888, count=400)
         return paths[machine.reg("IP")]
 
     def test_one_summon_at_a_time(self):

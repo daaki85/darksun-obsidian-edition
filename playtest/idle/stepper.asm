@@ -94,8 +94,7 @@ a_:     call inrange
 .ok:    call record
         test al,al
         jns short V(AT_KEPT)
-        call jump
-        jmp a_
+        jmp near follow
 inrange: movzx ax,byte [T+STEPNO]
         imul bx,[T+SCRIPT],9
         cmp ax,[bx+COUNT]
@@ -158,6 +157,12 @@ record: movzx ax,byte [T+STEPNO] ; (al: its flags)
         mov [bp-6],es
         mov al,[es:bx+2]
         ret
+; (followed once, never round and round: a figure put on the map by a script has no script of its own in memory for a moment
+; (COUNT 0, STEPS 0:0), its flags are then whatever lies at 0:2, and with 80h there and no 1 the game stood still for good:
+; Balkazar in the temple, 2026-12-28. The jumps idle.py puts lead to its loops, never to another)
+follow: call jump
+        call record
+        jmp near V(AT_KEPT)
         times V(AT_BEND)-($-$$) db 90h
         times V(AT_DONE)-($-$$) db 0CCh
 ; ---- the end: whether it is in view, where it was or where it is now

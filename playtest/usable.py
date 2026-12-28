@@ -4,8 +4,8 @@
 import os, sys, struct
 PT = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, PT)
 exec(open(os.path.join(PT, 'live.py')).read())
-from dsloader import usable
-cam = struct.unpack('<hh', g.read(ds * 16 + CAMERA, 4)); ptr = struct.unpack('<hh', g.read(ds * 16 + POINTER, 4))
+from dsloader import targeting, usable
+cam = struct.unpack('<hh', g.read(ds * 16 + CAMERA, 4)); ptr = struct.unpack('<hh', g.read(ds * 16 + targeting.POINTER, 4))
 found = usable.marks(gd)
 print(f'camera {cam} pointer {ptr} alt held {usable.alt_held(g)} fight {gd.in_combat()} marks {len(found)}')
 for m in found:

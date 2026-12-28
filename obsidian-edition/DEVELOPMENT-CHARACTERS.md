@@ -383,7 +383,8 @@ puts the new one first at 1st level and sets the sheet's XP to 0).
 `PROBE_XP_NEXT` names a class in View Character's brackets by the same test.
 The XP table has AD&D's levels to 14th (`ADND_XP`), the slots to 12th
 (`ADND_SLOTS`), the thief skills to 13th (`THIEF_TABLE`); `PROBE_PICK_LEVEL`
-keeps CHOOSE A SPELL at 5th and below (`WIZ_LEVEL_MOST`). Checked in the
+keeps CHOOSE A SPELL at 5th and below (`WIZ_LEVEL_MOST`), on a level with a
+spell left. Checked in the
 game: a gladiator at 700,000 XP went to 10th and no further; a thri-kreen
 fighter/druid/psionicist at 300,000 to 8/11/9; a human preserver who had been
 a 3rd-level gladiator, at 760,000, to 11th; an elf preserver/druid/thief at
@@ -910,6 +911,13 @@ member under the sky or on such a map. The low four bits stay each member's open
   `SHARED_dark_hit` makes the attacker's THAC0 4 worse in it and 4 better at a target in it, `SHARED_dark_rear` drops the
   backstab and its 2 to hit when either is in it, and `UNSEEN` stops a shot with either in it. The Loader's
   chance to hit counts the same (`hitchance.predict`'s `dark`, and `night` for the night's part above).
+- **Night Vision** (`nightvision.py`; Daaki's, 2026-12-28, from *The Complete Ninja's Handbook*): a Shinobi, an Assassin,
+  a Shadowblade or a Stalker of the party always has it, any other thief or ranger whose race is in `NO_INFRAVISION` rolls d20 at or under WIS - 2 (a 20 never)
+  when a fight starts in the dark, or as the dark falls on one, and what came of it lasts the fight (`FIGHT_OVER`: 2 seconds
+  with no fight on). The Loader sets `NIGHT_EYES` (20h) in the member's own `WORLD_PROFILES` byte; `SHARED_dark_hit` drops
+  `NIGHT_HIT`'s penalty for an attacker with it (weapons and natural attacks both go through there) and `UNSEEN` lets the
+  shot go, magical darkness as before. Foes have no such roll. The book's light that dazzles adjusted eyes is left out: the
+  roll stands for it.
 - `NIGHT_HD` (`TU_SITE`; inline in DSCLOG): the undead's hit dice 1 more at night for the turning table's
   cell, the record's HD word's high byte 1 so the dice log reports the extra hit die.
 - A fire priest in the sun: a party member with class 3, 7 or 15 (Cleric, Druid or Ranger (fire): `FIRE_PRIESTS`) in
