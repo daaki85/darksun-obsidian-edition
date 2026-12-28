@@ -179,6 +179,10 @@ def _grate_hack_fails() -> Tuple[bytes, Tuple[int, ...]]:
 
 _FAILS, _FAILS_RELOCATE = _grate_hack_fails()
 
+# Balkazar's dismissal of a vrock (GPL 162): the sound and the puff at its square, and its going
+_DISMISS_SHOW = bytes.fromhex("5d8f3b" "228f11e28c1f201be189218922")
+_DISMISS = bytes.fromhex("5e892800ff8f638f638f00")
+
 # Pehtucl's ambush at the fountain (GPL 145 at E7Dh, the slave pens): his guards, made at his
 # square (command 25h: kind, how many, x, y, ...; the game's makes each of a number in turn, the
 # same routine for each), then hunt orders (08h), a no-orders handler (6Fh: GPL 74 at 100) and a
@@ -839,6 +843,13 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + RESTORATIONS + tuple(_q
            "Pehtucl's ambush: only the guards he calls hunt the party, not every guard in the pens"),
     Repair(137, 0xFB5, _FOUNTAIN_WAS, _FOUNTAIN_NOW,
            "the fountain's roar masks a guard's yell in the passage before it too"),
+    # Balkazar's summoning in the temple (GPL 162 at 4Fh): for each vrock he dismisses, the script finds
+    # the nearest (80h, whose number goes in local big number 40), plays a sound (5Dh) and a puff of smoke
+    # (22h, 17) and only then takes number 40 off the map (5Eh). The party has just arrived and steps apart:
+    # a step on a trigger square writes the walker's own number in the same place while the puff plays, and
+    # the script took that member off for good (the original's too). Now it takes the vrock off as it finds it
+    Repair(162, 0x62, _DISMISS_SHOW + _DISMISS, _DISMISS + _DISMISS_SHOW,
+           "Balkazar's summoning: only his vrocks are dismissed, never a party member who steps aside"),
     # The slave pens' main door (GPL 137's menu at 1554h): once Mirlon has the gem (flag 512) it
     # offers "Let me in! Mirlon sent me." beside the two asking for a fight, but all three only send
     # for Kurzak, and Kurzak's arrival (GPL 141 at 7EDh) asks flag 512 (or 498, Mirlon coming along,
