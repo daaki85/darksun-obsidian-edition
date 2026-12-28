@@ -1,7 +1,7 @@
 # Obsidian Edition: DOSBox-X or GOG's DOSBox
 
-An engine is the program that runs your game. DOSBox-X and GOG's DOSBox both let your computer run DOS games.
-Use this page to check [which one starts](#which-engine-starts) and to adjust the picture and music.
+An engine is the program that runs your game. The games were made for old PCs, and DOSBox acts as such a PC on your computer.
+This page tells you [which engine starts](#which-engine-starts), and how to change the picture and the music.
 
 For a wide view without DOSBox, see [Dark Sun Recompiled](RECOMPILED.md).
 If you haven't installed the mod yet, [start here](README.md).
@@ -18,143 +18,108 @@ If you haven't installed the mod yet, [start here](README.md).
 
 ## The two DOSBoxes
 
-The game runs in an emulator of an old PC. GOG's release comes with one, DOSBox 0.74. The mod runs
-it in a newer one, [DOSBox-X](https://dosbox-x.com), whenever there is one, and in GOG's DOSBox
-otherwise. Choose in the Options tab's first section, **What runs the game**,
-from the next start. A third way needs no emulator: [Dark Sun Recompiled](RECOMPILED.md),
-an alpha, started in place of DOSBox when it is found and no engine is chosen there ([which engine
-starts](#which-engine-starts)). Switching engines changes where Shattered Lands' saves are read:
-[where your saves are](README.md#where-your-saves-are).
+GOG sells the games with DOSBox 0.74. The mod prefers a newer one, [DOSBox-X](https://dosbox-x.com), and uses GOG's when it finds no
+DOSBox-X. You choose between them on the Options tab, in the first section, **What runs the game**. The choice counts from the next start.
 
-- **On Windows DOSBox-X comes with the mod.** The release's `dosbox-x` folder holds DOSBox-X's own
-  64-bit Windows program, unchanged, with its licence (it is free software under the GNU GPL,
-  version 2) and `SOURCE.txt`, which says where its source is (a copy of it is beside the mod's
-  download).
-- **On Linux and macOS** install DOSBox-X yourself, and point the Loader to its program with
-  **Choose the DOSBox-X program...** in the **What runs the game** section; the tab then says which version it
-  found. It needs **DOSBox-X 2025.01.01 or later**: an older one is refused, with the reason, and
-  isn't used by default. So is an **OS-free** build (DOSBox-X's downloads with "osfree" in their
-  name, on a release page of their own): it has no DOS of its own, so it can't run the game. For
-  another DOSBox-X on Windows, the right download is `dosbox-x-vsbuild-win64-VERSION-portable.zip`, its `bin\x64\Release
-  SDL2\dosbox-x.exe`.
-- A DOSBox-X you choose goes before the one that comes with the mod. To play in GOG's DOSBox, choose
-  **DOSBox 0.74, which comes with the game** in the same section. **Restore defaults** takes the choice away again (DOSBox-X whenever there
-  is one) and remembers where your DOSBox-X is.
-- **Wake of the Ravager**, started from the Loader, runs in the same engine: in DOSBox-X with its CD
-  and its music tracks mounted as in GOG's DOSBox (GOG's `DOSBOX` folder isn't needed then), or in
-  its own GOG DOSBox when that is the engine.
+If you change engines, Shattered Lands may read its saves from another folder. See [where your saves are](README.md#where-your-saves-are) first.
+
+- **On Windows** DOSBox-X comes with the mod, in the `dosbox-x` folder. It is the original 64-bit program, unchanged. Its licence is there
+  too (the GNU GPL, version 2), and `SOURCE.txt` tells where to get its source.
+- **On Linux and macOS** you install DOSBox-X yourself. Then press **Choose the DOSBox-X program...** and show the Loader where it is. The tab
+  tells you which version it found. You need 2025.01.01 or later, and not one with "osfree" in its name, which can't run the games. The Loader
+  refuses any other and tells you why.
+- **To use another DOSBox-X on Windows**, download `dosbox-x-vsbuild-win64-VERSION-portable.zip` and choose the
+  `bin\x64\Release SDL2\dosbox-x.exe` in it. The one you choose goes before the one that comes with the mod.
+- **To play in GOG's DOSBox**, choose **DOSBox 0.74, which comes with the game**. **Restore defaults** clears the
+  choice, but still remembers where your own DOSBox-X is.
+
+**Wake of the Ravager** runs in the same engine when you start it from the Loader, with its CD and its music.
 
 ## Which engine starts
 
 | What you do | What starts |
 |---|---|
-| Press **OBSIDIAN EDITION** in Dark Sun Recompiled's own window, or start `launch --recompiled PROGRAM` | That program, for this start, whatever the **What runs the game** section says. Its path is remembered. |
-| Choose **DOSBox-X** or **DOSBox 0.74, which comes with the game** in the **What runs the game** section, then press **Play** | That emulator, even when Dark Sun Recompiled is found. |
-| Press **Play** with no engine chosen (the default) | The first of these that the Loader finds: 1. Dark Sun Recompiled, at its remembered path or in or beside this folder (for Wake of the Ravager, only a program that has the sequel or can build it); 2. a DOSBox-X that works; 3. GOG's DOSBox. |
-| Start `launch --dosbox` | DOSBox from then on: Dark Sun Recompiled isn't looked for until `--recompiled` names it again. |
-| Press **Restore defaults** | The choice in the **What runs the game** section is cleared, so the default row applies again. A choice made with `--recompiled` or `--dosbox` is kept. |
+| Press **Play** without having chosen an engine | The first of these that the Loader finds: Dark Sun Recompiled, a DOSBox-X that works, GOG's DOSBox. |
+| Choose an engine under **What runs the game**, then press **Play** | The one you chose. |
+| Press **OBSIDIAN EDITION** in Dark Sun Recompiled's own window | Dark Sun Recompiled, whatever you chose in the Loader. |
+| Press **Restore defaults** | Nothing yet, but your choice is cleared, and the first row counts again. |
 
-The **What runs the game** section shows the engine the next start uses. When the Loader finds Dark Sun Recompiled, it is
-the first in the list: choose it to go back to it after an emulator.
+- The Loader looks for Dark Sun Recompiled in and beside its own folder, and where it was the last time. For Wake it takes only a copy that
+  has that game or can build it.
+- When it finds one, Dark Sun Recompiled is the first in the list under **What runs the game**. Choose it there to go back to it from DOSBox.
+- You can also choose [with a command](RECOMPILED.md#the-program-and-the-mod). `launch --recompiled PROGRAM` starts that program and
+  remembers where it is. After `launch --dosbox` the Loader stops looking for Dark Sun Recompiled, until you name it again. **Restore
+  defaults** doesn't change either of these.
 
-The line at the head of the Options tab's **Dark Sun Recompiled** section says whether the next start
-is on it. The dice log says which engine runs as the game starts.
+To see which engine is next, look at the **What runs the game** section. The dice log names it as the game starts.
 
 ## Why DOSBox-X
 
-- **More memory for the mod.** The mod's helper in the game, DSCLOG, lives in the PC's *upper
-  memory*, a few blocks between the screen's memory and the BIOS. As the Loader sets them up, GOG's
-  DOSBox has 152 KB of it and DOSBox-X 192 KB (its BIOS made smaller), so the helper has about
-  40 KB more room to grow into.
-- **Linux without root.** The Loader has to read and write the game's memory while it runs. With
-  DOSBox 0.74 it does that through DOSBox's process, which on Linux needs root or a system setting
-  (`kernel.yama.ptrace_scope=0`), and GOG's DOSBox is a Windows program there besides. DOSBox-X can
-  keep the emulated PC's memory in a file, and the Loader follows the game through that file. So on Linux it
-  needs no root and no setting: only DOSBox-X and the folders of [both games](README.md#requirements).
-- **Music without a synthesizer set up outside.** DOSBox-X has a synthesizer of its own
-  (FluidSynth). Give it a soundfont, a `.sf2` file of instrument sounds that you have, with **Choose
-  a soundfont file...** in the **DOSBox** section (**No soundfont** forgets it), and it
-  plays the game's music through it. The Loader comes with no soundfont. A **Music device** chosen
-  there goes before the soundfont. With neither, DOSBox-X uses its own default, which on Linux
-  usually means no music.
+- **There is more room for the mod.** Part of the mod runs inside the game, in a small area of the old PC's memory. DOSBox-X has 192 KB there
+  and GOG's DOSBox 152 KB.
+- **On Linux it needs no special rights.** The Loader reads and writes the game's memory while you play. With DOSBox 0.74, Linux allows that
+  only to root, or after a change to a system setting (`kernel.yama.ptrace_scope=0`). DOSBox-X can keep that memory in a file, which the
+  Loader reads instead.
+- **It can play the music by itself.** Give it a soundfont, a `.sf2` file with the sounds of instruments, with **Choose a soundfont file...**
+  in the **DOSBox** section. The Loader comes with none. If you choose a **Music device** too, that goes first. With neither, there is
+  usually no music on Linux. **No soundfont** forgets the file.
 
 ## What stays and what differs
 
-The same on both: the saves (a game saved on one engine loads on the other), every feature of the
-mod, the Loader's window, the dice log, the game window's four sizes and full screen, the four
-pictures, and the three game speeds, each set to walk as it does on GOG's DOSBox.
+Your saves work on both, and so does everything in the mod: the Loader's window, the dice log, the four window sizes, full screen, the
+pictures and the three game speeds. These things differ:
 
 | | GOG's DOSBox 0.74 | DOSBox-X |
 |---|---|---|
-| Comes with | the game | the mod, on Windows; elsewhere your own copy, 2025.01.01 or later |
-| Upper memory (DSCLOG's room) | 152 KB (CA00h-EFFFh; 128 KB before the Loader's `UMBPLUS.COM` widens it) | 192 KB (CC00h-FBFFh) |
-| Full screen while playing | Alt+Enter | F12 and F together (F11 and F on Windows) |
-| **Plain** at Triple and Quadruple, and **Sharp** | Plain is DOSBox's own drawing; Sharp needs OpenGL | both drawn with OpenGL, and they look alike: every pixel a block |
-| **Scanlines** and **TV** at Quadruple | the twice-size picture doubled and smoothed | the twice-size picture doubled, not smoothed |
-| Music | Windows' MIDI devices | the same, or its own synthesizer with your soundfont file |
-| Screenshots, DOSBox's own keys | DOSBox 0.74's (Ctrl+F5) | DOSBox-X's (its menu is hidden; F12, F11 on Windows, is its key for its own commands) |
+| Where it comes from | the game | the mod on Windows, or your own copy |
+| Full screen while you play | Alt+Enter | F12 and F together (F11 and F on Windows) |
+| **Plain** in a large window | drawn by DOSBox itself | drawn with OpenGL, and looks like **Sharp** |
+| **Scanlines** and **TV** at Quadruple | a little soft | sharp |
+| Music | Windows' MIDI devices | the same, or your soundfont |
+| Screenshots and other keys | DOSBox 0.74's own (Ctrl+F5 for a screenshot) | DOSBox-X's own, all with F12 (F11 on Windows) |
 
 ## What has been tried
 
-- **Windows:** both games played under DOSBox-X (Shattered Lands under the one that comes with the mod).
-- **Linux:** played with DOSBox-X 2026.10.01: a fight, quick saves and autosaves, a rest, the walk
-  from the slave pens into the arena and twenty minutes without a stop.
-- **macOS:** not run at all; the Loader's side is written from DOSBox-X's source.
-- A DOSBox-X in a sandbox (a Flatpak, a Snap, the Steam Deck's) may not reach the Loader's memory
-  file; untried.
+- **Windows:** both games have been played in DOSBox-X.
+- **Linux:** Shattered Lands has been played in DOSBox-X 2026.10.01, with a fight, saves, a rest and the walk from the slave pens into the arena.
+- **macOS:** nobody has tried the mod there yet.
+- **A DOSBox-X from Flatpak or Snap**, or the Steam Deck's, hasn't been tried either. It may not be able to share the game's memory with the
+  Loader.
 
-If DOSBox-X doesn't work for you, choose **DOSBox 0.74, which comes with the game** in the Options tab's
-**What runs the game** section, and [tell us what happened](README.md#reporting-a-problem).
+If DOSBox-X doesn't work for you, choose **DOSBox 0.74, which comes with the game** and [tell us what happened](README.md#reporting-a-problem).
 
 ## The picture
 
-The Options tab's **DOSBox** section has the **Picture** and the **Music** device, both from the next start,
-in either engine; where DOSBox-X draws or plays them differently, the table above says how.
-
-**Picture** is how DOSBox draws the game's 320x200 picture larger, in a [game
-window](README.md#every-time-you-play) of twice the game's size or more, and in full screen. A **Single**
-window is always plain. The window's size and the pointer's speed are the same with every picture.
+The game draws a picture of 320 by 200 dots. **Picture**, in the Options tab's **DOSBox** section, decides how DOSBox makes it larger. It counts
+from the next start, in full screen and in every [window size](README.md#every-time-you-play) but **Single**, which is always plain.
 
 | Picture | What you see |
 |---|---|
-| **Plain** (the default) | Every pixel of the game as a block of one colour. |
-| **Scanlines** | A black line under each row of the picture, as an old monitor showed it. The picture is darker for it: at Double half of it is black, at Triple and in full screen a third. |
-| **TV** | Each row fades downwards instead of ending in a black line: softer than scanlines, and darker than plain. |
-| **Sharp** | Hard-edged pixels at any size: DOSBox stretches the picture to its window (and to the whole screen in full screen) without smoothing it. Drawn with OpenGL; if your graphics driver doesn't take to that, DOSBox falls back to its plain drawing by itself. |
+| **Plain** (the default) | Each dot of the game is a block of one colour. |
+| **Scanlines** | There is a black line under each row, as on an old monitor. The picture is darker: half of it is black at Double, and a third at Triple and in full screen. |
+| **TV** | Each row fades downwards. That is softer than scanlines, but still darker than plain. |
+| **Sharp** | The dots have hard edges at any size. This needs OpenGL. If your graphics driver doesn't have it, you see Plain. |
 
 ![The party in its class outfits in the slave pens in a Triple window, the same spot three times: Plain on the left, every pixel a block; Scanlines in the middle, a black line under each row; TV on the right, each row fading downwards, the whole darker](docs/picture-modes.png)
 
-*Plain, Scanlines and TV in a Triple window (a part of it, at its own size). Sharp looks like Plain
-at this size.*
+*Plain, Scanlines and TV in a Triple window. Sharp looks like Plain at this size. You see the difference at Quadruple and in full screen,
+where DOSBox may blur the plain picture.*
 
-DOSBox has Scanlines and TV at twice and three times the game's size only. So a Quadruple window
-shows the twice-size one doubled and smoothed, and full screen stretches the three-times one to your
-screen (on a screen whose height isn't a multiple of the game's rows the lines can't all be the same
-thickness). Sharp is plainest to see at Quadruple and in full screen, where DOSBox smooths the plain
-picture as it stretches it.
+DOSBox makes Scanlines and TV only at two and three times the game's size, and stretches those for a Quadruple window or full screen. On some
+screens the lines then aren't all equally thick.
 
 ## The music device
 
-**Music device** is where DOSBox sends the game's music. The game writes its music as General MIDI
-notes. GOG's DOSBox has no synthesizer of its own: it hands the notes to Windows, which plays them on
-its default MIDI device (the "Microsoft GS Wavetable Synth", unless you have set another).
+Shattered Lands sends its music out as notes, and a **Music device** turns them into sound. In the **DOSBox** section you choose which one,
+from the next start. GOG's DOSBox has none of its own, so it uses Windows' default, the "Microsoft GS Wavetable Synth" unless you have changed it.
 
-- If you have installed another MIDI device (a software synthesizer that plays a soundfont, a driver
-  that imitates a Roland MT-32, a real sound module on a MIDI port), the list names it and you can
-  pick it. The Loader comes with none and doesn't change Windows' settings: it only tells DOSBox
-  which of Windows' devices to use.
-- If the device you chose isn't there the next time (unplugged, or its program not running), the
-  list shows it as missing, and the game would play without music until you choose again: DOSBox doesn't fall
-  back by itself.
-- The game still sends its General MIDI score whatever the device. On an MT-32 that is the wrong
-  set of instruments; the game's own MT-32 score is chosen in its sound setup, which the Loader
-  leaves alone. Sound effects and speech don't go to this device.
-- Where the Loader can't read Windows' list (it runs on Linux, say, with the game's DOSBox under
-  Wine), there is a field for the device's number in place of the list, 0 the first. A Linux DOSBox
-  takes an ALSA port there, such as `128:0`. Empty is the default.
-- The device is for Shattered Lands only: [Wake of the Ravager](RAVAGER.md)'s music is its CD's
-  audio tracks, which DOSBox plays itself. The Loader starts the sequel with the picture and speed
-  chosen here, but leaves its music as it is.
+- **Another device**, such as a software synthesizer or a real one on a MIDI port, is in the list once you have installed it. The Loader comes
+  with none, and doesn't change Windows' settings.
+- **If your device is missing** at a later start, the list marks it. The game then has no music until you connect it or choose another.
+- **A Roland MT-32** plays the wrong instruments, because the game sends General MIDI notes. The MT-32's own music is chosen in the game's
+  sound setup, which the Loader leaves alone.
+- **On Linux** you may see a field for the device's number in place of the list. The first is 0. For a Linux DOSBox, write an ALSA port, such
+  as `128:0`. Leave it empty for the default.
 
-On Dark Sun Recompiled, MT-32 ROMs and GUS patches take the place of the device: [its
-switches](RECOMPILED.md#its-switches-on-the-options-tab).
+Sound effects and speech don't use this device. [Wake of the Ravager](RAVAGER.md) doesn't either, because its music comes from its CD.
+On Dark Sun Recompiled, [MT-32 ROMs and GUS patches](RECOMPILED.md#its-switches-on-the-options-tab) take its place.

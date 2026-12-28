@@ -1722,18 +1722,22 @@ map runs again.
 
 ## Keys that close a box, and replies by number
 
-Playtest, 2026-12-27; both games, and all in DSUN.EXE (`gamepatch`, the comments beside the patches have the addresses). A window's routine
-gets a key as its kind 6. The talk's window looked keys up in a table of its own and dropped the rest: with one reply to choose, Escape,
-Space and Enter choose it now, and 6 to 9 (the row's or the number pad's) choose the replies under MORE by the number the log and the Journal give
-them. The Look box took no key: its routine for keys is put at DS:A11Bh as it opens. The defeat window waits for any event, not a click
-alone. Escape ends a name being typed, but for the creation screen's, where Escape would leave without the character.
+From the playtest of 2026-12-27, in both games. All of it is in DSUN.EXE, and the comments beside the patches in `gamepatch` have the addresses.
 
-**Clicks and Enters that do nothing** have a line in the log (`targeting.py`): `QUIET` seconds after Enter, or after the attack pointer became the
-walk arrow, with no step, blow or window since.
+A window's routine gets a key as an event of kind 6.
 
-**Lines for spells that reached nobody** (Aid, Bless, a cone): `unreached.py`.
+- **The talk's window** looked keys up in a table of its own and dropped the rest. With one reply to choose, Escape, Space and Enter choose it now.
+  6 to 9, on the row or the number pad, choose the replies under MORE, by the numbers that the log and the Journal give them.
+- **The Look box** took no key. Its routine for keys is put at DS:A11Bh as it opens.
+- **The defeat window** waits for any event, not for a click alone.
+- **A name being typed** ends with Escape, except on the creation screen, where Escape would leave without the character.
 
-**LOAD at the title** opens on the page of the save made last (`quicksave.py`, `_page_at_title`), and the page used last is put back after.
+**Clicks and Enters that do nothing** get a line in the log (`targeting.py`). It comes `QUIET` seconds after Enter, or after the attack pointer
+became the walk arrow, if there has been no step, blow or window since.
+
+**Spells that reached nobody** (Aid, Bless, a cone) get theirs from `unreached.py`.
+
+**LOAD at the title** opens on the page of the save made last (`quicksave.py`, `_page_at_title`). Afterwards the page used last is put back.
 
 ## The whole party in view
 

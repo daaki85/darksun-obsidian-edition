@@ -12,18 +12,16 @@ These rules cover **Shattered Lands** and **Wake of the Ravager** (Wake) with th
 
 ## Getting started
 
-**To heal a wound**, press **U** outside a fight. Click your druid's or cleric's portrait, then **CLERIC**.
-Use **LEVEL** to find **Cure Light Wounds** at spell level 1. Click its icon, then the injured person's portrait.
-Check their hit points (HP) to see how much health they have left.
-See [how to aim other spells and mental powers](MAGIC.md#magic).
+**To heal a wound** outside a fight, press **U**, click the portrait of your druid or cleric, then **CLERIC**.
+Use **LEVEL** to find **Cure Light Wounds** at spell level 1. Click its icon, then the portrait of whoever is hurt.
+Their hit points (HP) show how much health they have now. [Other spells and mental powers](MAGIC.md#magic) work much the same way.
 
-**Cure poison before you travel or rest.** Healing a wound won't cure poison.
-A druid or a water cleric with the [Healer kit](KITS.md#healer) can cast **Neutralize Poison**.
-Once your druid or Healer reaches level 7, look under **CLERIC** at spell level 4.
-In Wake, you can also eat [fruit with the Neutralize Poison spell](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel) (shop spoilers).
+**Cure poison before you travel or rest**, because healing the wound leaves the poison in it.
+A druid, or a water cleric with the [Healer kit](KITS.md#healer), can cast **Neutralize Poison** from level 7. It is under **CLERIC** at spell level 4.
+In Wake you can also eat [a fruit that holds the spell](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel) (shop spoilers).
 
-If you can't cast it now, check [what happens at camp](MAGIC.md#resting) before you let time pass.
-Anyone still poisoned after the night's cures dies. A long journey can also kill them.
+If nobody can cast it yet, read [what happens at camp](MAGIC.md#resting) before you let time pass.
+Whoever is still poisoned after the night's cures dies, and a long journey can kill them too.
 
 ## Playing
 
@@ -115,28 +113,29 @@ Choose **GUARD** (**G**) to finish and [strike an enemy that steps beside you](#
 
 | Term | Meaning |
 |---|---|
-| **d20, 2d4, 1d6+1** | Roll a 20-sided die, add two four-sided dice or roll a six-sided die and add 1. |
+| **d20, 2d4, 1d6+1** | Dice to roll: one with 20 sides, two with four sides added together, or one with six sides plus 1. |
 | **AC** | Armour class. Lower is better. Starts at 10 and can go below zero. |
 | **THAC0** | The d20 roll needed to hit AC 0. Subtract the target's AC. THAC0 15 against AC 3 needs 12 or more. Lower THAC0 is better. |
-| **HP** | Hit points measure health. |
-| **HD** | [Hit dice](CHARACTERS.md#hit-points) determine health. For monsters without classes, use their number as their level. |
-| **Round, turn** | Everyone gets a chance to act each combat round. Your turn is your chance to act. A spell lasting one turn lasts ten rounds. |
+| **HP** | Hit points: how much harm somebody can still take. |
+| **HD** | [Hit dice](CHARACTERS.md#hit-points), which are rolled for hit points. A monster without a class counts them as its level. |
+| **Round, turn** | In each round of a fight everyone has one turn to act. A spell that lasts "a turn" lasts ten rounds. |
 | **Backstab** | A thief's [melee attack from behind](#from-behind-and-backstabs). Melee means fighting up close. |
-| **Difficulty** | [Setting](#difficulty) that changes the strength of friends and foes outside the party. |
+| **Difficulty** | A [setting](#difficulty) that makes everyone outside your party weaker or stronger. |
 | **Under the open sky** | Outdoors, including open streets and roofless ruins. |
-| **PSP** | Spend psionic strength points on mental powers. |
-| **XP** | Earn experience points to gain levels. |
-| **Save** | [Saving throw](#saving-throws) to avoid or reduce harm. |
-| **MR** | Magic resistance. Percentage chance to ignore a spell. |
+| **PSP** | Psionic strength points, which pay for mental powers. |
+| **XP** | Experience points, which bring new levels. |
+| **Save** | A [saving throw](#saving-throws): a roll to avoid or reduce harm. |
+| **MR** | Magic resistance: the chance in 100 that a spell does nothing to its target. |
 | **REAC, DEF** | Dexterity adjustments for reaction speed and defence. |
 | **Prime requisite** | A class's key [ability score](CHARACTERS.md#ability-scores). |
 | **Multiclass, dual class** | Several classes at once, or a human switching classes. |
 | **Kit, weapon spec** | [Class speciality](KITS.md) or [weapon training](CHARACTERS.md#weapon-specialization-and-attacks). |
-| **Caster level, slot** | Level used for spell damage and duration, or one use of a spell of a given level. |
+| **Caster level** | The level that decides how much a spell does and how long it lasts. |
+| **Slot** | Room to cast one spell of a given level before you rest. |
 | **Sphere, discipline** | A priest's element or a field of mental powers. |
 | **Preserver, defiler** | Your wizard draws magic safely. Defilers kill the land. |
 | **Ceramic pieces** | Money. |
-| **Loader** | Program that starts the mod and shows the party and dice rolls. |
+| **Loader** | The program that starts the game with the mod, and shows your party and the dice rolls. |
 
 ## Fighting
 
@@ -172,10 +171,10 @@ To turn that number off, use the Options tab's *Attacks of opportunity before a 
 
 Casting a spell gives nobody a free attack. A [hit earlier in the round](#initiative) can still stop you from casting.
 
-A warrior or a monster has three free attacks a round, and everyone else has one.
-They have one more for every five levels, or for every five [hit dice](#glossary) of a monster.
-Each of them can use only one on the same victim until its own next turn. A monster strikes with its whole set of attacks.
-If you fall, your walk or shot ends there. Nobody who is helpless, paralysed, petrified or afraid gets a free attack.
+A warrior or a monster has three free attacks a round, and everyone else has one. Every five levels bring one more,
+and for a monster every five [hit dice](#glossary). Only one of them can go to the same victim before the attacker's next turn.
+For a monster, one free attack is its whole set of attacks. If you fall, your walk or shot ends there.
+Nobody who is helpless, paralysed, petrified or afraid gets a free attack.
 
 **Guard** ends your turn and uses up one of your free attacks. The first enemy that steps beside you before your next turn meets your full attack.
 So does an enemy already beside you, before it takes its first step. Enemies guard too when they end a turn without attacking.
@@ -193,23 +192,24 @@ Strength (STR) helps your attacks in melee, and DEX your shots. [Race and materi
 the weapon's bonus, your training and [active effects](MAGIC.md#status-effects) count as well.
 Damage is the weapon's dice with its own bonus and your training's, and in melee STR's too. It is always at least 1.
 
-**In the dark**, attacks outdoors are harder at night, for both sides. Dwarves, elves and half-elves see in the dark and don't mind.
-Everyone else needs the target to stand in a light, such as [one you carry](ITEMS.md#carried-lights) or a fire. Without it:
+**In the dark** both sides fight worse. Outdoors at night, an attacker needs the target to stand in a light,
+such as [one you carry](ITEMS.md#carried-lights) or a fire. Without it:
 
 - From 18:00 to 06:00 you have −1 to hit.
 - From midnight to 03:00 you have −3 instead, and you can't shoot, throw or reach two squares with a polearm.
 
-**Night Vision** frees a thief or a ranger from both. A [Shinobi, an Assassin](KITS.md#thief-kits),
-a [Shadowblade](KITS.md#shadowblade) or a [Stalker](KITS.md#stalker) always has it. Any other thief or ranger who can't see in
-the dark rolls when a fight starts there: a d20 at or below Wisdom minus 2 (a 20 always fails). It lasts for that fight.
+Dwarves, elves and half-elves see in the dark, so none of this touches them. **Night Vision** does the same for some thieves and rangers.
+A [Shinobi, an Assassin](KITS.md#thief-kits), a [Shadowblade](KITS.md#shadowblade) and a [Stalker](KITS.md#stalker) have it every night.
+Any other thief or ranger rolls a d20 when a fight starts in the dark. If the roll is no higher than their Wisdom minus 2,
+their eyes adjust and they see until the fight ends. With Wisdom 15, that means 13 or less. A 20 always fails.
 
 Undead get +1 to hit at night, even indoors.
 
 #### Magical darkness
 
-The [Lantern of Continual Darkness](ITEMS.md#carried-lights) darkens almost four squares around its bearer, by day too.
-An attacker inside has −4 to hit. A target inside is 4 easier to hit. When both are inside, the two cancel out.
-Seeing in the dark doesn't help. If either of the two is inside, nobody can shoot, throw or backstab.
+The [Lantern of Continual Darkness](ITEMS.md#carried-lights) darkens almost four squares around its bearer, even by day,
+and nobody's eyes see through it. If you stand in it, you have −4 to hit. If your target does, it is 4 easier to hit.
+If you both do, the two cancel out. While either of you is inside, nobody can shoot, throw or backstab.
 
 ### Two weapons
 
@@ -359,34 +359,34 @@ Some [spells](MAGIC.md#spell-effects), [rings and cloaks](#protection) add more.
 
 ### Falling, dying and raising the dead
 
-Check the character's hit points (HP) first.
+A companion at 0 hit points (HP) isn't dead yet. They are **Out Cold** and bleeding: they lose 1 HP each round, and at −10 they die.
+Until then you can save them in two ways:
 
-- **0 to −9 HP** means **Out Cold** and bleeding. Your companion loses 1 HP each round and dies at −10.
-  Heal them to stop the bleeding and wake them.
-  Or have someone bind the wounds: stand next to them and end a turn without attacking or casting.
-  They'll stay Out Cold but won't bleed again unless they're hit.
-  Anyone still alive when combat ends wakes with at least 1 HP.
-- **−10 HP or less** means **dead**. Rest won't bring them back.
-  See [who earns experience](CHARACTERS.md#experience-and-levels).
+- **Heal them.** Any healing stops the bleeding and wakes them.
+- **Bind their wounds.** Let someone end a turn beside them without attacking, casting or using a power.
+  The companion stays Out Cold but stops bleeding, unless something hits them again.
 
-At level 9 a druid or [Healer](KITS.md#healer) can [cast](MAGIC.md#magic) **Raise Dead** at spell level 5.
-You can wait until you learn it. It brings someone back with 1 HP and costs them 1 point of Constitution permanently.
-It won't work on elves. A healer you meet in the story who restores the whole party can also revive companions.
+Whoever is still alive when the fight ends wakes with at least 1 HP. The dead stay dead, even after a rest,
+and [earn no experience](CHARACTERS.md#experience-and-levels).
 
-Raise Dead can fail, and then the character is lost for good. The chance of success depends on Constitution.
+**Raise Dead** can bring them back. A druid or a [Healer](KITS.md#healer) can [cast](MAGIC.md#magic) it from level 9, at spell level 5.
+There is no hurry: the dead can wait until one of you learns it. It doesn't work on elves.
+A healer in the story who restores the whole party can revive companions too.
+
+The spell is a risk, because if it fails, the character is gone for good. The chance that it works depends on Constitution (CON):
 
 | CON | 1 | 3 | 6 | 9 | 12 | 13 | 14 | 15 | 16 | 17 | 18+ |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Works | 30% | 40% | 55% | 70% | 85% | 90% | 92% | 94% | 96% | 98% | 100% |
+| Chance | 30% | 40% | 55% | 70% | 85% | 90% | 92% | 94% | 96% | 98% | 100% |
 
-The one you bring back can't attack, cast or move in a fight until you rest, or cast Heal or Free Action on them.
-If the lost point of Constitution gave hit points, their maximum HP drops at once.
+If it works, they come back with 1 HP and have lost a point of Constitution for good, which can also lower their maximum HP.
+They can't attack, cast or move in a fight until you rest, or cast Heal or Free Action on them.
 
-You can turn bleeding and these Raise Dead rules off together in the Loader's [options](LOADER.md#the-options-tab-at-a-glance).
+One switch in the Loader's [options](LOADER.md#the-options-tab-at-a-glance) turns off both the bleeding and the risk in Raise Dead.
 
-**In Wake**, Reincarnation, a [level 6 wizard spell](MAGIC.md#wake-of-the-ravager), works even on elves. It gives the character a random new race.
-
-A companion who has turned to stone in Wake recovers when you rest, or cast Stone to Flesh, Heal, Free Action or Remove Paralysis.
+**In Wake** there is also Reincarnation, a [level 6 wizard spell](MAGIC.md#wake-of-the-ravager). It works even on elves,
+but the character comes back as a member of a random new race.
+A companion who has turned to stone there recovers when you rest, or cast Stone to Flesh, Heal, Free Action or Remove Paralysis.
 
 ### Leaving a fight
 
@@ -419,8 +419,8 @@ These creatures have special attacks. HD means [hit dice](#glossary).
 
 - **Shadows** ignore cold, and only a weapon of +1 or better hurts them. Each of their hits drains 1 STR for 2d4 turns, with no save.
   The losses add up, but STR never falls below 3. A Shadow does 1d4+1. A Greater Shadow (6 HD, AC 4, THAC0 15) attacks twice for 2d6.
-- **Babau**: its touch can eat away the armour you wear and the weapon in your hand.
-- **Blue Slaads**: one hit in ten can give you a disease.
+- **Babau** have a touch that can eat away the armour you wear or the weapon in your hand.
+- **Blue Slaads** can give you a disease with one hit in ten.
 - **Tari** bite for 1d3. One bite in 20 carries a disease, which a save against poison avoids.
   They have 3 HD, THAC0 17 and AC 6 before their armour.
 - **Styrs** breathe fire in one turn of four, for 3d6. A save halves it. Only weapons of +1 or better hurt them.
@@ -521,10 +521,10 @@ In Wake the table goes on to level 17 and stays there.
 
 ### Fast-talking
 
-A thief who is caught tries an excuse. The game rolls a d20. The thief is believed if the roll is no higher than their Charisma (CHA),
-changed by the victim's INT and Wisdom (WIS) as below. A 20 always fails. Beasts and mindless creatures don't understand at all.
+A thief who is caught tries an excuse, and the game rolls a d20. The victim believes it if the roll is no higher than the thief's Charisma (CHA),
+changed by the victim's own INT and Wisdom (WIS) as below. A 20 always fails, and beasts and mindless creatures don't understand at all.
 
-| Their score | INT | WIS |
+| The victim's score | INT | WIS |
 |---|---|---|
 | 3 or less | can't follow the talk | +5 |
 | 4-5 | +3 | +3 |
@@ -600,45 +600,45 @@ Domination costs more against a target of a higher level, and USE shows the leas
 
 | Power | Score | PSP | Per round | Effect |
 |---|---|---|---|---|
-| Detonate | CON − 3 | 18 | | Deal 1d10 to one target. May destroy the most fragile worn item. A plain one has a 70% chance of breaking. |
-| Disintegrate | WIS − 4 | 40 | | Save against death or take 10,000 damage. |
-| Project Force | CON − 2 | 10 | | Deal 1d6 plus target AC. |
-| Ballistic Attack | CON − 2 | 5 | | Deal 1d6 automatically. |
-| Control Body | CON − 2 | 8 | | Save against paralysis or join your side for five rounds. |
-| Inertial Barrier | CON − 3 | 7 | 5 | [Stop missiles and breath](MAGIC.md#choosing-a-spell-in-combat). |
+| Detonate | CON − 3 | 18 | | Does 1d10 to one target. The most fragile thing it wears may break: a plain one does 70% of the time. |
+| Disintegrate | WIS − 4 | 40 | | The target takes 10,000 damage, unless it saves against death. |
+| Project Force | CON − 2 | 10 | | Does 1d6 plus the target's AC. |
+| Ballistic Attack | CON − 2 | 5 | | Does 1d6, and always hits. |
+| Control Body | CON − 2 | 8 | | The target fights for you for five rounds, unless it saves against paralysis. |
+| Inertial Barrier | CON − 3 | 7 | 5 | [Stops missiles and breath](MAGIC.md#choosing-a-spell-in-combat). |
 
 **Psychometabolism**
 
 | Power | Score | PSP | Per round | Effect |
 |---|---|---|---|---|
-| Animal Affinity | CON − 4 | 15 | 4 | Cut with claws for at least 1d10. |
-| Energy Containment | CON − 2 | 10 | | Ignore pure fire, cold, electricity or magic damage. |
-| Life Draining | CON − 3 | 11 | | Take 1d6 HP from a victim as extra health. |
-| Absorb Disease | CON − 3 | 12 | | Take someone's disease. |
-| Adrenalin Control | CON − 3 | 8 | 4 | [Raise STR](MAGIC.md#choosing-a-spell-in-combat). |
-| Biofeedback | CON − 2 | 6 | 3 | Improve AC by 1. Reduce physical damage by 2 to a minimum of 1. |
-| Body Weaponry | CON − 3 | 9 | 4 | Cut unarmed for 2d4 or 1d6+1 against large foes. |
-| Cell Adjustment | CON − 3 | 5 | | Heal 1d4 and cure disease. |
-| Displacement | CON − 3 | 6 | 3 | Improve AC by 2. |
-| Enhanced Strength | WIS − 3 | (24 − STR) × 2 | 8 | Raise STR to 24. |
-| Flesh Armor | CON − 3 | 8 | 4 | Improve AC to 10 minus level. |
-| Graft Weapon | CON − 5 | 10 | 1 | +1 to hit. No theft, lock picking or climbing. |
-| Lend Health | CON − 1 | 4 | | Give someone your own HP to heal them. You keep at least 5. |
-| Share Strength | CON − 4 | 6 | 2 | Give up 2 STR for each 1 STR somebody else gains, until it ends. You keep at least 3, and they can't pass 24. |
+| Animal Affinity | CON − 4 | 15 | 4 | Your claws cut for at least 1d10. |
+| Energy Containment | CON − 2 | 10 | | Damage that is purely fire, cold, electricity or magic doesn't hurt you. |
+| Life Draining | CON − 3 | 11 | | Takes 1d6 HP from a victim and gives them to you as extra health. |
+| Absorb Disease | CON − 3 | 12 | | Moves somebody's disease to you. |
+| Adrenalin Control | CON − 3 | 8 | 4 | [Raises your STR](MAGIC.md#choosing-a-spell-in-combat). |
+| Biofeedback | CON − 2 | 6 | 3 | Your AC is 1 better, and each blow does you 2 less damage, but at least 1. |
+| Body Weaponry | CON − 3 | 9 | 4 | Your bare arm cuts like a broadsword: 2d4, or 1d6+1 against a large foe. |
+| Cell Adjustment | CON − 3 | 5 | | Heals 1d4 and cures disease. |
+| Displacement | CON − 3 | 6 | 3 | Your AC is 2 better. |
+| Enhanced Strength | WIS − 3 | (24 − STR) × 2 | 8 | Raises your STR to 24. |
+| Flesh Armor | CON − 3 | 8 | 4 | Your AC becomes 10 minus your level. |
+| Graft Weapon | CON − 5 | 10 | 1 | Your weapon has +1 to hit. Meanwhile you can't pick pockets or locks, or climb. |
+| Lend Health | CON − 1 | 4 | | Heals somebody with your own HP. You keep at least 5. |
+| Share Strength | CON − 4 | 6 | 2 | Until it ends, you give up 2 STR for each point somebody else gains. You keep at least 3, and they can't pass 24. |
 
 **Telepathy**
 
 | Power | Score | PSP | Per round | Effect |
 |---|---|---|---|---|
-| Domination | WIS − 4 | 3, 8, 13 or 18 | | Charm for five rounds unless saved against in combat. |
-| Mass Domination | WIS − 6 | 3, 8, 13 or 18 | | Aim at up to five. Each saves or joins you for ten rounds. Pay once. |
-| Psychic Crush (attack) | WIS − 4 | 7 | | Save or take 1d8. |
-| Superior Invisibility | INT − 5 | 5 | 5 | Stay unseen until attacking or casting at an enemy. |
-| Ego Whip (attack) | WIS − 3 | 4 | | Block attacks and harmful spells for 1d4 rounds. |
-| Id Insinuation (attack) | WIS − 4 | 5 | | Paralyse for 1d4 combat rounds. |
-| Mind Bar | INT − 2 | 6 | 4 | 75% resistance to mind spells. |
-| Psionic Blast (attack) | WIS − 5 | 10 | | Save or fall to one fifth of maximum HP. See below. |
-| Synaptic Static | INT − 4 | 15 | 10 | Block your other powers. Nearby friends and foes risk failure. |
+| Domination | WIS − 4 | 3, 8, 13 or 18 | | In a fight, charms the target for five rounds unless it saves. |
+| Mass Domination | WIS − 6 | 3, 8, 13 or 18 | | Up to five targets fight for you for ten rounds. Each can save. You pay once. |
+| Psychic Crush (attack) | WIS − 4 | 7 | | The target takes 1d8, unless it saves. |
+| Superior Invisibility | INT − 5 | 5 | 5 | Nobody sees you until you attack or cast at an enemy. |
+| Ego Whip (attack) | WIS − 3 | 4 | | The target can't attack or cast harmful spells for 1d4 rounds. |
+| Id Insinuation (attack) | WIS − 4 | 5 | | Paralyses the target for 1d4 rounds of a fight. |
+| Mind Bar | INT − 2 | 6 | 4 | Three in four spells on your mind do nothing. |
+| Psionic Blast (attack) | WIS − 5 | 10 | | The target falls to one fifth of its maximum HP, unless it saves. See below. |
+| Synaptic Static | INT − 4 | 15 | 10 | Powers used near you may fail, a friend's or a foe's. You can't use your others. |
 
 A thri-kreen's Animal Affinity and Body Weaponry change its claws, not its bite.
 Psionic Blast's wounds are only imagined. A party member gets the HP back when the fight ends.
@@ -747,8 +747,8 @@ The Loader's Characters tab explains AC on the last attack.
 ### Acid
 
 Acid can destroy a piece of what you wear, but never more than one piece of armour for each hit. [This page](ITEMS.md#items-against-acid) tells what does it in each game.
-The game rolls a d20 for the piece. It survives with the number for its material or more.
-Its plus makes the number lower, and a magic power lowers it by 1 more. If the game's own number is easier, that one counts.
+The game rolls a d20 for that piece, which survives if the roll reaches the number for its material.
+Its plus lowers the number, and a magic power lowers it by 1 more. If the original game's number is easier, that one counts.
 
 | Wood | Bone | Stone or obsidian | Metal | Leather | Cloth |
 |---|---|---|---|---|---|

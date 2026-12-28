@@ -180,17 +180,37 @@ drops the weapon specs.
 
 ### Where your saves are
 
-Do you start the mod through RecompLauncher, or with a data folder (`--data`)? Then the table's third row is yours, for
-either game. The rows that name a game's own folder are for every other start.
+It depends on the game and on the program that runs it. A data folder is one that you name with `--data`, or that RecompLauncher uses for you.
 
-| The game, and how it runs | Where its saves are | What can load them |
-|---|---|---|
-| Shattered Lands in DOSBox-X or GOG's DOSBox (from the Loader, or GOG's way) | The game folder's `cloud_saves` folder, if it has one (GOG's release makes it). A slot that isn't there is read from the game folder. With no `cloud_saves` folder, the game folder. | The mod, on any engine. The original game reads only page 1 of the save window (`SAVE*`, its own ten saves), and only a save with none of the new items. The other pages (`SAVB*`, `SAVC*`, `SAVD*`, `SAVQ*`) need the mod. |
-| Shattered Lands on Dark Sun Recompiled, with no data folder | The game folder only. An older copy of the same slot may still be in `cloud_saves`, from a game in DOSBox. | As above. Check which copy is the newer before you move or replace a slot. |
-| Either game with the mod on Dark Sun Recompiled (0.3.0 or later), started by RecompLauncher or with a data folder | That data folder's `saves/shatteredlands-obsidian` or `saves/wakeofravager-obsidian`. A save that only the game folder has, or its `cloud_saves`, is copied there when the mod starts. If both have a save in one slot, Shattered Lands gets the newer, and the Loader names the other; Wake of the Ravager gets the game folder's. If you save in that slot in the game folder again, say in DOSBox, the next start copies the new save, and keeps the first copy beside it as `NAME.BAK`. If you have saved over the copy, yours stays, and the Loader names the other. The game folder isn't changed, so a save you take out of the data folder comes back while the game folder still has it (one from `cloud_saves` doesn't). | The mod, on any engine, once the save is copied to the folder that engine reads. |
-| Wake of the Ravager from the Loader, on any engine, with no data folder | The sequel's own folder. A save GOG's shortcut keeps in its `cloud_saves` folder is copied here at the start, if its slot here is empty. If GOG's game saves in that slot again, the next start copies the new save, and keeps the first copy beside it as `NAME.BAK`. If you have saved over the copy, yours stays, and the Loader names the other. A copy you take out of this folder comes back only when GOG's game saves in that slot again: to get it sooner, copy it from `cloud_saves` yourself. Each start converts the roster, `DARKRUN.GFF`, `DARKSAVE.GFF` and the saves there, the quick saves too. | Only the Loader, until you convert them back. |
-| Wake of the Ravager without the Loader, GOG's way | GOG's setup puts the `cloud_saves` folder over the sequel's, as it does Shattered Lands', so look in both. The Loader copies such a save into an empty slot by itself. To play one whose slot is taken, or on Dark Sun Recompiled without the mod, copy it from `cloud_saves` into the sequel's folder (keep a copy of any file it would replace). | As the next row. |
-| Wake of the Ravager on Dark Sun Recompiled without the mod | The sequel's folder only, the files in the game's own form. | The plain sequel. A file the Loader converted must be [converted back](RAVAGER.md#your-sequel-saves-are-converted) first, or put back from a backup. |
+| How you play | Where the saves are |
+|---|---|
+| Shattered Lands in DOSBox-X or GOG's DOSBox | In `cloud_saves` in the game's folder, which GOG makes. A save that isn't there is read from the game's folder itself. |
+| Shattered Lands on Dark Sun Recompiled | In the game's folder. |
+| Wake of the Ravager from the Loader or on Dark Sun Recompiled | In that game's folder. |
+| Wake of the Ravager from GOG's own shortcut | In `cloud_saves` or in the game's folder. Look in both. |
+| Either game with the mod on Dark Sun Recompiled, with a data folder | In the data folder, under `saves/shatteredlands-obsidian` or `saves/wakeofravager-obsidian`. |
+
+**Is a slot empty, or older than you remember?** The same slot can have a save in two of these folders. Compare the dates of the two files before
+you save over one or move it. To use the other copy, close the game and copy the file to the folder that your program reads. Keep a copy of
+any file it replaces.
+
+**The Loader copies some saves for you.** It does this when it starts Wake of the Ravager, for saves in `cloud_saves`. With a data folder, it
+does it for both games, for saves in the game's folder too.
+
+- An empty slot gets the save. If you later save in the same slot where it came from, for example in DOSBox, the next start copies the new
+  save too, and keeps the first copy beside it as `NAME.BAK`.
+- If you have saved over the copy yourself, yours stays, and the Loader names the other one.
+- With a data folder, the first time both folders have a save in one slot, Shattered Lands gets the newer one. Wake of the Ravager gets the one
+  from the game's folder.
+- The folder a save came from is never changed. So a save that you delete from the data folder comes back, as long as the game's folder has it. A save
+  from `cloud_saves` doesn't come back until GOG's game saves in that slot again, but you can copy it yourself.
+
+**Which program can load them?**
+
+- **Shattered Lands' saves** load with the mod on any program. The original game loads only page 1 of the save window (`SAVE*`), and only
+  saves without any of the new items.
+- **Wake of the Ravager's saves** are converted each time you start it from the Loader. After that only the Loader's game can load them, until
+  you [convert them back](RAVAGER.md#your-sequel-saves-are-converted) or restore a backup.
 
 `Show Save.bat` shows the party in any of these files ([other ways to start](#other-ways-to-start)).
 
@@ -206,12 +226,11 @@ saves (`quick-saves.json`). Two more matter if you make maps of your own:
 - `area-test-saves`, in the Loader's folder. It holds your own saves while you try a map from the area editor, so don't
   delete it until they are back.
 
-Page 1's saves (`SAVE*`) and `CHARSAVE.GFF` of Shattered Lands load in the original game as long as they
-hold none of the new items ([back up your saves](#one-time-setup)); the extra pages (`SAVB*`, `SAVC*`,
-`SAVD*`, `SAVQ*`) are read only by the mod's patched game. Wake of the Ravager's converted files load
-only from the Loader ([where your saves are](#where-your-saves-are)). On Dark Sun Recompiled
-[people breathe as they stand](RECOMPILED.md#figures-that-move-while-they-stand). If you load a save made there in the
-original Shattered Lands, somebody may be out of sight until they move. The mod shows everyone, on any program.
+The extra pages of the save window are the files `SAVB*`, `SAVC*`, `SAVD*` and, for QUICK, `SAVQ*`. Only the mod reads them
+([which program loads what](#where-your-saves-are)).
+
+[People breathe as they stand](RECOMPILED.md#figures-that-move-while-they-stand) on Dark Sun Recompiled. If you load a save made there in the
+original Shattered Lands, you may not see somebody until they move. The mod shows everyone, on any program.
 
 ## Updating
 

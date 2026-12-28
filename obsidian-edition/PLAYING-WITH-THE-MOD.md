@@ -41,10 +41,10 @@ The game pauses while you read. Close a page with **Done** or Esc.
 
 ### The controller's buttons
 
-In Dark Sun Recompiled press **Start**, then choose **Keys**.
+In Dark Sun Recompiled, press **Start** and choose **Keys** to see what each button does.
 The first two pages show an Xbox controller's buttons: on the map, in a fight, in a window, and with the right trigger held.
-The keyboard's page comes last. Turn pages with the D-pad or the right stick. **B** closes them.
-These pages need mod 3.0.1 and Recompiled 0.3.1 or later. In DOSBox, use the mouse and keyboard.
+The last one has the keyboard's keys. The D-pad or the right stick turns the pages, and **B** closes them.
+You need the mod's 3.0.1 and Recompiled's 0.3.1, or later ones. In DOSBox, play with the mouse and keyboard.
 
 ![Controller buttons](docs/game-keys-controller.png)
 
@@ -184,9 +184,8 @@ T14 beside a weapon means THAC0 14 with that weapon. It counts training, equipme
 ![Inventory numbers and thief skills](docs/inventory.png)
 
 **View Character** shows your saves under the icons, and MOVE and THAC0 beside your health and mental energy.
-With more than one class, the XP line shows which class gains a level next.
-It gives the first letter, Pr for preserver or Ps for psionicist. Classes that are due together both show.
-A class at its highest level never does.
+With more than one class, the XP line shows which of them gains a level next, by its first letter (Pr for preserver, Ps for psionicist).
+If two are due together, it shows both. A class at its highest level is left out.
 
 ![Which class gains a level next](docs/xp-next.png)
 
@@ -225,8 +224,9 @@ Change pages with the page buttons, or with PgUp and PgDn.
 **Saves** in the game menu offers the same LOAD and SAVE, and **RESTART**, which goes back to the title menu for a new game.
 If you play without the mod, only page 1 shows. For Wake, [read this first](RAVAGER.md#your-sequel-saves-are-converted).
 
-**In Recompiled** a box opens when a save goes wrong. If it can't be written, make room on the disk and choose **Try again**.
-If it came out damaged, choose **Keep older** and save once more. If that one is damaged too, restart and load your last save.
+**In Recompiled** a box opens when a save goes wrong. If the save couldn't be written, make room on the disk and choose **Try again**.
+If it came out damaged, choose **Keep older**, so that your earlier save stays, and then save once more.
+If that one is damaged too, start the game again and load your last good save.
 
 **Quick saves and autosaves**
 
@@ -343,27 +343,27 @@ The hour also changes [attacks](PLAYER-GUIDE.md#hitting), [a fire priest's spell
 
 **Night encounter spoilers**
 
-- **Shattered Lands**: Enter the wilderness between 18:00 and 06:00 and wandering foes are twice as likely.
-  The wild rampager hunts only then. Fights in the arena and the story stay as they are.
-  After you switch Day and night on or off, this changes from the next start.
-  In Arant's camp ten of the twelve guards sleep at night. A raid is easier then, but you miss the sleepers' XP.
+- **Shattered Lands**: Between 18:00 and 06:00 you are twice as likely to meet wandering foes in the wilderness,
+  and only then does the wild rampager hunt. Fights in the arena and the story stay as they are.
+  If you switch Day and night on or off, this changes from the next start.
+  In Arant's camp ten of the twelve guards sleep at night, so a raid is easier, but you get no XP for the sleepers.
   Once you have attacked the camp, the hour no longer matters there.
-- **Wake**: Once a night in Tyr, one to four feyrs appear near the Pyramid, in the middle street or on the south road.
-  Each has 18 HP and AC 2, and its bite does 1d4. Save against spells, or you flee for 2d6 rounds. Each is worth 975 XP.
-  Those left at dawn disappear, for no XP. They stop coming after the death of the Mistress of the Garden.
-- **Both games**: After dark, elves dance at the Elven Caravan in Shattered Lands and in Shadow Square in Tyr. The usual shops and quests are still there.
-  The Elven Gambler bets 5, 20 or 50 ceramic pieces on two dice each. A tie goes to the elf.
-  Attack one of them and all of them run. They come back at night after you have been there by day.
-  If your save was made there with an older version of the mod, leave the area and come back.
-- At the caravan, Madame Larissa sells you a clue for 50 ceramic pieces. If there is none left, it costs nothing.
-  South of the fire in Shadow Square, the Night Trader sells [twelve things](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel), new each evening.
+- **Wake**: Once a night one to four feyrs hunt in Tyr, near the Pyramid, in the middle street or on the south road.
+  Each has 18 HP and AC 2, bites for 1d4 and is worth 975 XP. If you fail a save against spells, you flee from them for 2d6 rounds.
+  At dawn those that are left disappear, and give no XP. Once the Mistress of the Garden is dead, no more come.
+- **Both games**: After dark elves dance, at the Elven Caravan in Shattered Lands and in Shadow Square in Tyr,
+  while the usual shops and quests go on. The Elven Gambler bets you 5, 20 or 50 ceramic pieces on two dice each, and wins a tie.
+  If you attack one elf, they all run. They come back at night, once you have been there by day.
+  In a save made there with an older version of the mod, leave the area and come back to find them.
+- **More at night**: At the caravan, Madame Larissa sells you a clue for 50 ceramic pieces. If she has none left, you pay nothing.
+  South of the fire in Shadow Square, the Night Trader sells [twelve things](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel), new ones each evening.
 
 ## Travel and waiting
 
-Going from one region to the next takes hours of the game's day. The combat log tells you how many.
+A journey from one region to the next takes hours of the game's day, and the combat log tells you how many.
 **Cure anyone who is [poisoned](PLAYER-GUIDE.md#getting-started) before you set out**, or they die on the way.
-Timed spells can end, and [PSP](PLAYER-GUIDE.md#psionics) come back. Torches in hand don't burn down.
-Doors, stairs, caves, city streets and magical shortcuts take no time. Turn off **Travel time** in Options and no journey does.
+Spells can run out in that time, but [PSP](PLAYER-GUIDE.md#psionics) come back, and torches in hand don't burn down.
+Doors, stairs, caves, city streets and magical shortcuts take no time. With **Travel time** off in Options, no journey does.
 
 | Way | Hours |
 | --- | --- |
@@ -447,12 +447,12 @@ Bring a weapon of +2 or better, because a lesser one can't hurt the guardian of 
 - **The way there**: Laussa and the sage can tell you about the tunnel. Go through the opening in the ridge on the east side of the
   Elven Slavers' area. Cross the Far Sands, past the salt traders, and follow the tunnel's lamps to the merchants' isle.
   A skimmer sails between the isles.
-- **Resting**: Use the traders' camp, the fire by the tunnel's lamp keeper (with water nearby) or the Druid's grove.
-  Once the tribe trusts you, the shaman's fire is yours too.
-  The merchants' isle and the outpost have no bed, so rest before you cross.
-- **By day**: The outpost's gate and the only shop, the relic trader in the market, are open. Other people and foes come at night.
-- **Searching**: Look into containers, heaps of junk and skeletons. There is a set of armour to complete, and helping people earns XP.
-  Some enemies come back. With new items off, plain gear takes the place of the magic finds.
+- **Resting**: There is no bed on the merchants' isle or in the outpost, so rest before you cross. You can do that at the traders' camp
+  or by the fire of the tunnel's lamp keeper, which has water nearby. Later you can also rest in the Druid's grove,
+  and at the shaman's fire once the tribe trusts you.
+- **By day** the outpost's gate is open, and so is the only shop, the relic trader's in the market. At night other people and foes come out.
+- **Searching**: Look into containers, heaps of junk and skeletons, where you can find a whole set of armour piece by piece.
+  Helping people earns XP. Some enemies come back. With new items off, you find plain gear in place of the magic.
 - **One fight to leave alone**: Take the [warning on the tomb](PEOPLE.md#the-judge-in-the-tomb) seriously. No quest needs that fight.
 - **Stuck?** Look in the Journal under The Grey Isles road and The Grey Isles, or [read the walkthrough](PEOPLE.md#the-way-through-the-isles).
 
@@ -461,19 +461,21 @@ Bring a weapon of +2 or better, because a lesser one can't hurt the guardian of 
 ## The City of Draj
 
 **Shattered Lands only. Mild spoilers.** The city opens once you have won the final battle, even in an older save.
-It suits levels 8–12. Bring spells and weapons of +1 or better. A small party may have to talk its way through.
+It suits levels 8–12. Bring spells, and weapons of +1 or better. A small party can't fight everyone and may have to talk its way through.
 
 - **The way in**: A serf in Teaquetzl tells you how, or you can go straight to the drain in the fields.
   In the sewers, climb the broken pipe that leaks green dye. You come out in the market.
-- **Guards**: Talk, pay or step back. Helping people opens doors, and some replies are only for one race or class, so try another leader.
-  If you kill or insult a guard, all of them attack. Leave by the sewers and come back after the next dusk or dawn.
+- **Guards**: You can talk to them, pay them or step back. Some replies are only for one race or class, so try another leader,
+  and the people you help open doors for you. If you kill or insult a guard, all of them attack.
+  Then leave by the sewers and come back after the next dusk or dawn.
 - **Shops**: The Obsidian Smith, the Fruit Seller and the Cloak Seller trade by day. The smith and the Cloak Seller have two magic items each.
   Search the jars and chests as well.
 - **Other places**: An alley on the market's east side leads to House Tsalaxa's villa, and the pyramid stands to the north.
-  At night fewer guards patrol, and you can pass the temple's gate.
-  Put the gem back into the obelisk by the west wall, and Llod's Rod can bring you there.
-- **Resting**: In the sewers, rest north of the Warren Chief. A wheel or the Tari guard opens the gate.
-  In the pyramid, rest with the jaguar keeper or behind the kitchen. The market and the villa have no fire, but a friend in the villa offers a bed.
+  At night there are fewer guards, and you can walk through the temple's gate.
+  The obelisk by the west wall has lost its gem. Once you put it back, Llod's Rod can bring you there.
+- **Resting**: In the sewers there is a place north of the Warren Chief, behind a gate that a wheel or the Tari guard opens.
+  In the pyramid you can rest with the jaguar keeper or behind the kitchen.
+  The market and the villa have no fire, but a friend in the villa can offer you a bed.
 - **The old pens and the arena**: A corridor joins them. The fight in the arena is hard, and you don't have to take it.
 - **Side stories**: One starts with a seller in the market, one in the old pens and one at the end of the chapter. Your choices change how they end.
 - **Stuck?** Look in the Journal under The city of Draj, or [read the walkthrough](PEOPLE.md#the-way-through-draj).

@@ -166,7 +166,7 @@ which game it is in. [The Loader's options](LOADER.md#the-options-tab-at-a-glanc
 
 #### Bleeding and Raise Dead
 
-[Help a fallen companion before they bleed to death. Raise Dead can fail](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead). **Both games.**
+[Help a fallen companion before they bleed to death, because Raise Dead can fail](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead). **Both games.**
 
 #### Attacks of opportunity
 
@@ -360,7 +360,7 @@ Run `Area Editor.bat` to build a map and connect it to the game. **Both games.**
 
 [Carry a light after dark to see your enemies and aim at them](PLAYING-WITH-THE-MOD.md#day-and-night). **Both games.**
 
-- Fight at night with a [Shinobi, an Assassin, a Shadowblade or a Stalker](PLAYER-GUIDE.md#hitting), who see in the dark. Other thieves and rangers roll for it. **Both games.**
+- Take a Shinobi, an Assassin, a Shadowblade or a Stalker, who [see in the dark](PLAYER-GUIDE.md#hitting). Other thieves and rangers have a chance to. **Both games.**
 - Watch for extra hunters in the wilderness after dark. **Shattered Lands only.**
 - Watch for feyrs in Tyr at night. **Wake of the Ravager only.**
 - Visit the elves after dark to trade, gamble or dance. **Both games.**
