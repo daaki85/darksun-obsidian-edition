@@ -978,7 +978,9 @@ In a list, `reveal-ruler` gives the ruler's form to the first name only; the
 others are his court and turn into doppelgangers. `reveal-bound` is the same with
 the actor's `"bound"` stats laid over the `"unmasked"` ones (`{"ac":2}` while the
 face-binder holds him). Each form is built once, however many reveals name it.
-The change plays as a short walk one square south, so it needs that square
+In `attacked` and `killed` a reveal has no walk: each true form takes its disguise's place at once and the
+fight goes on (played, 2026-12-28). Give a disguise both, or one struck before its talk dies as the figure it
+wears, without the true form's treasure. In a talk or a trigger the change plays as a short walk one square south, so it needs that square
 open and the game running (the look pointer pauses it). The last walk's
 no-orders routine removes the temporary figures and starts the fight at the
 original squares.

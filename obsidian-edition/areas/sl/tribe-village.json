@@ -6271,13 +6271,24 @@
       "unmasked": {"level": 9, "hp": 65, "ac": 0, "thac0": 11, "xp": 3000},
       "loot": [{"gift": "Ring of Protection +1"}],
       "caught": {"actions": [{"say": "I will feed you that hand, unscaled!"}]},
+      "attacked": {
+        "unless": "Dirssa unmasked",
+        "actions": [
+          {"set": "Dirssa unmasked"},
+          {
+            "message": "Dirssa's scales peel away like a shed skin. The thing under them isn't a ssurran at all!"
+          },
+          {"reveal": ["self", "Chief's guard"]}
+        ]
+      },
       "killed": {
         "unless": "Dirssa unmasked",
         "actions": [
           {"set": "Dirssa unmasked"},
           {
-            "message": "Dirssa's scales peel away like a shed skin as he dies. The body in the dust isn't a ssurran at all!"
-          }
+            "message": "Dirssa's scales peel away like a shed skin. The thing under them isn't a ssurran at all!"
+          },
+          {"reveal": ["self", "Chief's guard"]}
         ]
       }
     },

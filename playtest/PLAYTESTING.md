@@ -1077,7 +1077,7 @@ who stands there, the ground and the doors.
   (a normal map has hundreds). One bad picture among good ones is a fault to count, not a bad grab. Compare with the
   feature off.
 - **The outpost's false patriarch**: he stands in the hall by day only, and only on coming in from another map with
-  `gameflags.py n165=0 n178=256 n163=0`. After "Ask him, lady." he changes only once the walk pointer is back.
+  `gameflags.py n229=4096` set there (word 229, bit 12, "Hall called"; the flags' numbers are in the layout's `flags`). After "Ask him, lady." he changes only once the walk pointer is back.
 - **The clock in a Test from here game goes forward only**: a clock set back looks like a loaded save, and the test
   sets its own hour again. Use `gameclock.py +10` (`ravclock.py +10` in the sequel), the next 10:00. If the save already
   stands on the map tested, that map's own script doesn't run at the start: leave and come back

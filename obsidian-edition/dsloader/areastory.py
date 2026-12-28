@@ -1023,6 +1023,7 @@ class Story:
         self.forms = {}  # (figure or form, disguise) -> the object made for it, shared by every reveal
         self.talk_face = None  # the speaker's portrait while a talk is built (messages restore it)
         self.dying = None  # whose "killed" is being built: a fight it starts is the others'
+        self.under_attack = None  # whose "attacked" or "killed" is being built: a reveal there changes at once
         self.members = []  # member tests waiting for condition() to walk the party
         self.search_gives = []
         self.gifts = {}
@@ -1447,14 +1448,49 @@ class Story:
                                                    [item(self.objects, n) for n in self.spoils[obj]])
         return foe
 
+    def foe_under(self, obj, form, first, bound):
+        """The foe disguise OBJ turns into: FORM for the FIRST of a list, the ruler, and a doppelganger for his court."""
+        if obj not in self.figures:
+            raise ValueError("Reveal needs a Grey Isles disguise")
+        shown = form if first else "doppelganger"
+        true = isles.reference(self.stock, shown)
+        if obj in self.unmasked:
+            true["stats"] = self.unmasked[obj]
+        held = bound and obj in self.bound
+        if held:
+            true["stats"] = {**true.get("stats", {}), **self.bound[obj]}
+        return self.form((shown, held), obj, lambda: self.true_form(obj, true))
+
+    def reveal_struck(self, script, group, form, *, many=False, bound=False):
+        """A reveal in a fight, at a blow or a death: no walk to change on, so each true form takes its disguise's
+        place at once and fights. The false patriarch and the ruler died there as old men of 15 hit points, their
+        treasure with them (played, 2026-12-28). Those of the group already dead stay dead."""
+        if self.stock.game == "sl":
+            command(script, 0x5d, 72)
+        for obj in group:
+            foe = self.foe_under(obj, form, obj == group[0] or not many, bound)
+
+            def change(obj=obj, foe=foe):
+                _, x, y = self.figures[obj]
+                if obj != self.dying:
+                    command(script, 0x5e, -obj, 255, 99, 99, 0)
+                # (one just killed is left: the game clears it away after the script, by its place in the fight, and
+                # a true form given that place, before or after, died with the disguise)
+                command(script, 0x25, -foe, 1, x, y, 6, 0)
+                command(script, 0x22, 18, -foe, self.foe, 0)
+                command(script, 0x08, -foe)
+            if obj == self.under_attack:
+                change()
+            else:
+                script.when(("expr", ["(", *absent([obj]), ")", "==", number(0)]), change)
+        command(script, 0x35)
+
     def reveal(self, script, group, form, *, many=False, bound=False):
         # The air wavers as the shape does (SL GPL 43's body that isn't there).
         if self.stock.game == "sl":
             command(script, 0x5d, 72)
         # Use a short walk for the transformation. The arrival routine replaces
         # the intermediate figures together before the first combat round.
-        if not group:   # (an empty list built no figure, so no arrival routine to call: #1267)
-            raise ValueError("A reveal needs at least one figure")
         finish = kalzith._Script()
         foes = []
         for obj in group:
@@ -1464,15 +1500,7 @@ class Story:
             if "change" not in isles.bank(isles.key(ref)):
                 raise ValueError(f"No change sequence for {ref['art']}")
             shape = self.form("change", obj, lambda: isles.build(self.imports, ref, change=True))
-            # In a list, only the first is the ruler: the rest are his court.
-            shown = form if obj == group[0] or not many else "doppelganger"
-            true = isles.reference(self.stock, shown)
-            if obj in self.unmasked:
-                true["stats"] = self.unmasked[obj]
-            held = bound and obj in self.bound
-            if held:
-                true["stats"] = {**true.get("stats", {}), **self.bound[obj]}
-            foe = self.form((shown, held), obj, lambda: self.true_form(obj, true))
+            foe = self.foe_under(obj, form, obj == group[0] or not many, bound)
             foes.append(foe)
             command(script, 0x5e, -obj, 255, 99, 99, 0)
             command(script, 0x25, -shape, 1, x, y, 6, 0)
@@ -1614,8 +1642,11 @@ class Story:
                         raise ValueError(f"Unknown group {name}")
                 group = [obj for side in sides for obj in side]
                 if key != "fight":
-                    self.reveal(script, group, "doppelganger" if key == "reveal" else "ruler",
-                                many=isinstance(value, list), bound=key == "reveal-bound")
+                    if not group:   # (an empty list built no figure, so no arrival routine to call: #1267)
+                        raise ValueError("A reveal needs at least one figure")
+                    reveal = self.reveal if self.under_attack is None else self.reveal_struck
+                    reveal(script, group, "doppelganger" if key == "reveal" else "ruler",
+                           many=isinstance(value, list), bound=key == "reveal-bound")
                 else:
                     if not group:
                         raise ValueError("Name who fights")
@@ -2214,8 +2245,9 @@ class Story:
 
             def run():
                 self.dying = obj if name == "killed" else None
+                self.under_attack = obj if name != "caught" else None
                 self.guarded(script, node, lambda: self.actions(script, node, obj))
-                self.dying = None
+                self.dying = self.under_attack = None
             return run
 
         attacked, caught, killed = react("attacked"), react("caught"), react("killed")

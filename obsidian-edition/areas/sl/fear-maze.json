@@ -3101,7 +3101,34 @@
       ],
       "loot": [{"item": "displacement-cloak"}],
       "caught": {"actions": [{"say": "You want my purse? I want your face!"}]},
-      "killed": {"unless": "Ruler fight", "actions": [{"set": "Ruler fight"}]}
+      "attacked": {
+        "unless": "Ruler fight",
+        "actions": [
+          {"say": "Good. I would rather hear you scream than talk."},
+          {"set": "Ruler fight"},
+          {
+            "when": {
+              "if": "Caught out",
+              "actions": [{"reveal-ruler": ["self", "Court"]}],
+              "else": [{"reveal-ruler": ["self", "Court", "Court two"]}]
+            }
+          }
+        ]
+      },
+      "killed": {
+        "unless": "Ruler fight",
+        "actions": [
+          {"say": "Good. I would rather hear you scream than talk."},
+          {"set": "Ruler fight"},
+          {
+            "when": {
+              "if": "Caught out",
+              "actions": [{"reveal-ruler": ["self", "Court"]}],
+              "else": [{"reveal-ruler": ["self", "Court", "Court two"]}]
+            }
+          }
+        ]
+      }
     },
     {
       "at": [1616, 1248, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
