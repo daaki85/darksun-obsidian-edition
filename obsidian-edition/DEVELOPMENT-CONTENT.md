@@ -1241,11 +1241,18 @@ CHOOSE A SPELL's page, which `SH_PAGE_CUT` cuts to a thief's own spells. DSCLOG2
 - **The double.** `HS_SUMMON` gives the caster's own figure's object (300 + the creature's +10h); `MISLEAD_DOUBLE` gives
   creature and sheet 4 the caster's name and hit points, no weapon and no attack.
 - **Nothing hurts it.** `MISLEAD_HURT`, in the routine every loss of hit points goes through (`RAINBOW_HURT`, 5CBECh).
+- **No effect takes hold of it.** The effects' own check whether a thing may have one (0618h:0AF9h) asks `BERSERK_ADD` at its
+  start (site 245's second place, `mislead_no_effect`): the double is sent to the check's own "no". Without that a mind flayer's
+  Control Body turned it to the foes' side, and `MISLEAD_IS` then took it for a creature like any other: hurt, killed for XP,
+  and still there after its caster's death (playtest 2026-12-28).
 - **It strikes no one**, an attack of opportunity too (`AOO_MAY`).
 - **Foes fall for it.** A creature the computer plays picks at random among those in reach (5C3EDh); one that picks the
   caster takes the double, if it could have picked it (`FOES_PICK`, 5C5B5h: site 168's third place, `MISLEAD_LURE`).
 - **The end.** `MISLEAD_END`, where Improved Invisibility (53) ends on its caster (`BERSERK_END`'s site), sends the double off
   the map as Abjure does (568h:5Ch, 10,000 points).
+- **Cast again** by the same caster with the double out, the spell goes past the summons' test (`MISLEAD_CAST`), and the old
+  Improved Invisibility's end leaves the double (`MISLEAD_AGAIN`). Without that the game refused a second summons and the old
+  spell's end took the first double away.
 
 The combat log names it "NAME's double" (`ravlog.mislead_caster`: a summons with a member's own name). Tests:
 `tests/test_mislead.py`.
