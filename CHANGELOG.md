@@ -59,6 +59,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Gifts that fell unsaid** (Shattered Lands, branch `claude/gift-full-pack-words`, the playtest of 2026-12-28)
+
+- **Fixed: the game**: with every pack full, four gifts still fell to the ground without a word: the Outcast's silk armor in the Undermountain
+  (GPL 201) and those of GPL 62, 66 and 107. Their scripts only wait for a click or clear the box before the item falls, and `gifts.py` took
+  that for the giver's own words. The usual line comes now ("Your packs are full, so it stays on the ground.").
+- **Fixed: the game**: the Undermountain's fungus grove. The first blow at a spider there hung the fungus's next ambush on whoever struck it, a
+  member of the party (GPL 200, 4D2h). After a save and a new start it ran without end, "BAD GPL EXIT" at every step, until
+  another script ran. It's the fungus's now, and strikes once as the party comes near. A save made before keeps its trigger until another script runs.
+- **Fixed: the game**: the council's "you must chose a new leader" at Teaquetzl says "choose" (GPL 188).
+- **Dev**: no helper changed. `tests/test_gifts.py`, `tests/test_scriptfixes.py`.
+
 **Room in both helpers** (both games, branch `claude/helper-room-3-0-2`, the memory pass of 2026-12-28)
 
 - **Dev**: DSCLOG's segment gets 640 bytes back and DSCLOG2's 624, with nothing changed in play. `SEG_MOVE` and the formation's marks

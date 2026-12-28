@@ -174,6 +174,13 @@ class RepairTests(unittest.TestCase):
         serf = next(r for r in sf.REPAIRS if r.script == 60)
         self.assertEqual((serf.was[-1], serf.now[-1], serf.now[:-1]), (14, 127, serf.was[:-1]))
 
+    def test_the_groves_ambush_is_the_funguss(self):
+        """The Undermountain's fungus grove: the mark, its test and the next ambush are all of the fungus found (var 40)."""
+        repair = next(r for r in sf.REPAIRS if (r.script, r.at) == (200, 0x4D2))
+        for code, who in ((repair.was, 38), (repair.now, 40)):
+            op = gpl.decode(code + b"\x31", bytes(256))[0]
+            self.assertEqual((op.code, op.args), (0x1C, [("n", 757), ("n", 198), ("var", 137, who), ("n", 25)]))
+
     def test_ambush_orders_its_own_guards(self):
         # each guard made alone, then the orders to the one made (local big number 40); no kind of
         # guard ordered as a whole; Pehtucl's by his kind
