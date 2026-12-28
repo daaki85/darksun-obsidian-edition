@@ -1155,3 +1155,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-28](2026-12-28-mislead.md) | Mislead in Wake: the double, who strikes at it, its end |
 | [2026-12-28](2026-12-28-no-blank-spell-pages.md) | CHOOSE A SPELL with whole levels known, a preserver and a Shinobi, both games |
 | [2026-12-28](2026-12-28-helper-room.md) | Five routines moved to the helpers' tails, both games: walks, dust and a leak tour on the new build |
+| [2026-12-28](2026-12-28-new-party-and-old-saves.md) | New parties, the death rules on and off, and 16 saves from 3.0.1 loaded into 3.0.2, both games; the arena's gate spoke too early |

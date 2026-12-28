@@ -72,12 +72,13 @@ class RepairTests(unittest.TestCase):
                 self.assertEqual(detour[len(r.now):], bytes((sf.JUMP,)) + (r.at + len(r.was)).to_bytes(2, "big"))
 
     def test_the_arenas_gate_says_why_it_stays_shut(self):
-        """Said once the bout has begun (16), isn't won yet (11) and no fight is on (137, 32); the game's own test comes after."""
+        """Said while a bout's foes live (8; 16 is up before the first bout), it isn't won yet (11) and
+        no fight is on (137, 32); the game's own test comes after."""
         repair, = (r for r in sf.REPAIRS if (r.script, r.at) == (3, 0x73E))
         self.assertTrue(repair.now.endswith(repair.was))
         ask = gpl.decode(repair.now[:-len(repair.was)], b"")[0]
         self.assertEqual(ask.code, sf.TEST)
-        begun, won, fight = ("var", 141, 16), ("var", 141, 11), ("var", 137, 32)
+        begun, won, fight = ("var", 141, 8), ("var", 141, 11), ("var", 137, 32)
         for values in ((b, w, f) for b in (0, 1) for w in (0, 1) for f in (0, 1)):
             said = _value(ask.args[0][1], dict(zip((begun, won, fight), values)))
             self.assertEqual(bool(said), values == (1, 0, 0), values)
@@ -565,6 +566,11 @@ class StoryRepairs(unittest.TestCase):
                 self.assertEqual(after[at:at + len(expected)], expected)
                 other = before[:repair.at] + b"\xff" + before[repair.at + 1:]
                 self.assertEqual(sf.repaired(repair.script, other, [repair]), other)
+
+    def test_the_arenas_gate_flag(self):
+        """What the gate's words ask: flag 8 goes up as a bout's foes come out (GPL 2), down with the last of them (GPL 3)."""
+        for script, at, value in ((2, 0x1518, 1), (3, 0x154, 0)):
+            self.assertEqual(gpl.op_at(self.original["GPL ", script], at, self.fields).args, [("n", value), ("var", 13, 8)])
 
     def test_return_bluff(self):
         # No END SWITCH in the advice arm. Its assignment stands alone

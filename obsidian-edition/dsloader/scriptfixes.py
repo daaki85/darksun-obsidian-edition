@@ -654,10 +654,11 @@ SLAVERS_LEAD = tuple(Repair(script, at, bytes.fromhex(was), bytes.fromhex(was[:-
                      for script, at, was, squares in ((46, 0x1A8, "1c029c005e89268f0a", 25), (94, 0x76D, "1c029c005e892c8f08", 18)))
 
 # The arena's gate (GPL 3): with a foe left alive out of the party's sight, so no fight on, a step there did nothing
-# and nothing said why. 16: the first bout has begun; 11: this trip's bouts are won.
+# and nothing said why. 8: a bout's foes are out and one is alive (16, "Step forward, into the arena!", is set before the
+# first bout, so with it a new party's first step brought the words); 11: this trip's bouts are won.
 def _gate_stays_shut() -> Repair:
     was = bytes.fromhex("18e28d0bd78f01e1d5e28920d78f00e1")  # (won, and no fight on)
-    waits = gpl.encode_op((TEST, [("expr", ["(", ("var", 141, 16), "==", ("n", 1), ")", "and", "(", ("var", 141, 11), "==", ("n", 0), ")",
+    waits = gpl.encode_op((TEST, [("expr", ["(", ("var", 141, 8), "==", ("n", 1), ")", "and", "(", ("var", 141, 11), "==", ("n", 0), ")",
                                             "and", "(", ("var", 137, 32), "==", ("n", 0), ")"])]))
     said = b"".join(gpl.encode_op((PRINT, [("n", 98), text])) for text in (
         ("str", "The gate stays shut. Something is still alive out on the sand!"), ("var", 134, 2), ("var", 134, 3)))
