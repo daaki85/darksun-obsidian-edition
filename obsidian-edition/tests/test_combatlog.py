@@ -131,6 +131,9 @@ class LinesTests(unittest.TestCase):
         line = ("Cilla moves silently: d100 = 1, needs 57 or less -> unheard: their next attack this turn is "
                 "from behind (a backstab with a weapon that can)")
         self.assertEqual(c.shorten(line, c.SHORT), "Cilla moves silently: unheard (1 vs 57 or less)")
+        line = "Cilla uses Night Vision: d20 = 9, needs 12 or less (WIS 14 - 2) -> sees in the dark this fight"
+        self.assertEqual(c.shorten(line, c.SHORT), "Cilla uses Night Vision: sees in the dark this fight (9 vs 12 or less)")
+        self.assertEqual(c.shorten(line, c.MINIMAL), "Cilla uses Night Vision: sees in the dark this fight")
 
     def test_attack_that_hits_on_anything_but_a_1(self):
         line = ("Gerakis attacks Slig with Bone Axe (1d8): d20 = 7, hits on anything but a 1 (95%), hits AC -3, "

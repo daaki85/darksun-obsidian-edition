@@ -103,7 +103,8 @@ How: DSCLOG adds the classes' limits where the game checks an item against
 the classes allowed to use it (`INT CDh`; `DUAL_WARRIOR` lets a human thief or
 preserver who was a warrior, or a thief who was a cleric, wear that class's
 armour), a multiclass (or warrior-and-preserver human's) armour where the game
-checks for "No spell use" (`INT CCh`, `CLASS_AND_WARRIOR`), and a thief's armour
+checks for "No spell use" (`INT CCh`, `CLASS_AND_WARRIOR`: 0 casts, 1 priest spells alone, 2 nothing;
+the test at 89B4Dh knows no spell, so its five callers weigh the answer: `gamepatch.ARMOUR_CASTS`), and a thief's armour
 that isn't light at the end of the thief skill routine (`PROBE_BELT`: every
 skill 0) and where an attack's backstab is set (`PROBE_STEALTH`'s `THIEF_REAR`),
 both through `THIEF_HEAVY`. (`dsloader/restrict.py` says the same in Python, for
@@ -148,8 +149,11 @@ passes the old (`tests/test_ravrestrict.py`'s `test_dual_classed_specs_back` aga
 `restrict.allowed`). `CAST_ARMOUR` (site 21, `cast_armour`: 84F6Eh, `mov
 ax,1`, the "yes" of the casting case, 84EE7h, of the sequel's "can this creature do it", 84E94h, which
 reads the effect bits through 608h:25h: Can't Cast 68 is `test byte [bp-8],10h` there, never asked by
-number) is `PROBE_NO_CAST`: a multiclass preserver in armour, a helm too, or a human preserver and
-warrior, can't cast; the dice log's `no_spells` follows it. A new character's gear its classes can't
+number) is `PROBE_NO_CAST`: for a multiclass preserver in armour, a helm too, or a human preserver and
+warrior, it answers 1 (priest spells alone), else 2 (the routine's own no is 0). The five places that ask (the
+quick spells' icons, 59EA3h and 5A570h, a click on one, 5A174h, the USE screen's CAST, 973ABh, and its lit
+picture, 97A56h) add the spell's list to it (`ravager.ARMOUR_CASTS`; the icons' "is it a wizard's" is
+an `NS_CMP`, so the mod's new spells count right). The dice log's `no_spells` follows it. A new character's gear its classes can't
 use is left behind as SL's is (`weaponchoice.class_gear`, from `RavDiceLog._gear_pass` after the
 kit's own step, `ravkitstart.kit_gear`). [Played](../playtest/logs/2026-11-22-ravager-class-restrictions.md):
 the equip test, the thief skills, casting in armour and the backstab in a fight.

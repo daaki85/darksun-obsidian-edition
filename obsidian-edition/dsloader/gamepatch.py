@@ -339,6 +339,30 @@ class Patch(NamedTuple):
     replacement: bytes
 
 
+# Armour keeps a multiclass preserver from its preserver spells alone (Daaki, 2026-12-28; the Player's Handbook's
+# multi-class priest "retains all his normal priest abilities"). The game's "can't cast" test (89B4Dh) knows the
+# character, not the spell, so DSCLOG's PROBE_NO_CAST answers 0 (casts), 1 (armour: priest spells alone) or 2
+# (nothing), and each place that asks weighs that with the spell's list. The wizard spells' icon (56028h) needs no
+# change: any answer but 0 is a no.
+ARMOUR_CASTS: Tuple[Patch, ...] = (
+    # "mov ax,1" for someone who isn't Okay: 2
+    Patch("no_cast_okay", 0x89B65, bytes.fromhex("b80100"), bytes.fromhex("b80200")),
+    # the quick spells clicked: "or ax,ax / je" to [BP-3], 0 a wizard spell and 1 a priest spell: "cmp al,[bp-3] /
+    # jbe", the byte more from the message's "add sp,4" ("pop cx / pop cx")
+    Patch("no_cast_quick", 0x55BF5, bytes.fromhex("590bc0740e1e684f040ee86cf783c404e97202"),
+          bytes.fromhex("593a46fd760d1e684f040ee86bf75959e97202")),
+    # ... and a priest spell's icon there: "or ax,ax / jne" to "cmp al,1 / ja"
+    Patch("no_cast_quick_icon", 0x5607E, bytes.fromhex("0bc07520"), bytes.fromhex("3c017720")),
+    # the USE screen's CAST: "mov es,ax / push bx / nop / push cs / call / pop cx / or ax,ax / je" to the list on show
+    # (DS:4AE8h + the member, 1 MAGE, 2 CLERIC): "push bx / push cs / call / pop bx / cmp al,[bx+4AE8h] / jb"
+    Patch("no_cast_use", 0x89313, bytes.fromhex("8ec053900ee83208590bc074071e684b32e970fe"),
+          bytes.fromhex("530ee835085b3a87e84a72081e684b32e971fe90")),
+    # ... and its spell's picture lit: the same, "jne" to "jae"
+    Patch("no_cast_use_lit", 0x898F2, bytes.fromhex("8ec053900ee85302590bc07524"),
+          bytes.fromhex("530ee856025b3a87e84a732590")),
+)
+
+
 def light_hover_jumps(name_site: int) -> Tuple[Patch, ...]:
     # Four stock labels already pushed both words of their text pointer and jumped to
     # the NOP before the status writer. The lantern patch turns that NOP into PUSH AX.
@@ -2200,6 +2224,7 @@ PATCHES = (
     # "cmp byte [es:bx+18h],8 / jnz 6EF22h": the thri-kreen's slot tests passed by for the Chitinward (DSCLOG's KREEN_RACE)
     Patch("kreen_race", 0x6EEAE, bytes.fromhex("26807f1808756d"), _site(KREEN_RACE_SITE, 7)),
     Patch("no_cast", 0x89B84, bytes.fromhex("83c404"), _interrupt(VEC_NO_CAST, 3)),
+    *ARMOUR_CASTS,
     Patch("mc_con", 0x87523, bytes.fromhex("03f8"), _interrupt(VEC_MC_CON, 2)),
     Patch("mc_uncon", 0x877DA, bytes.fromhex("2bd0"), _interrupt(VEC_MC_UNCON, 2)),
     # the creation panel's KIT pages, shown in the panel's discipline and sphere windows (weaponpages.py)
@@ -2798,7 +2823,8 @@ PATCHES = (
     # game set the party out round the leader first, a thing it does only for a party in one figure, and then ended every
     # step where it led, asking nobody whether the square was free. Now the steps end first ("fight_apart", the two
     # calls of the fight's start changed about), and the routine that sets the party out, written shorter, looks
-    # at a party that is out already too: whoever stands on another member's square goes to a free one as they do
+    # at a party that is out already too: whoever stands on another member's square, or on a follower's (things 0 to 47
+    # hold everybody with orders; a step past them can end there), goes to a free one as they do
     # when a party comes out of one figure; everybody else stays, and so does someone down
     # (playtest/spread/: spread.asm and build.py)
     Patch("fight_apart", 0x571C6, bytes.fromhex("6a019a0931880059680f27900ee8ac01599a40398800be0f27"),
@@ -2809,10 +2835,10 @@ PATCHES = (
               "e931018b05c1e003c41e906603d826f64705087503e91c0180a494667fb872398b5ef28ec0268b07ba3a00f7eac4"
               "1e651603d8"),
           bytes.fromhex(
-              "5589e583ec105657b80100870668118946f831f68976fe90b881378ec026a16903c1e0050594668946f6eb1d807e"
-              "f800741031db39f37404eb47740580c32079f3c38b7ef6c3b881378d8494663b46f67457978366f4008b84956640"
-              "744b48c1e003c41e906601c326f6470508743ae8baff753580a494667fb87239e82d00eb0c668b879d66663b849d"
-              "66ebad9090")),
+              "5589e583ec105657b80100870668118946f831f68976fe90b881378ec026a16903c1e0050594660346f88946f6eb"
+              "1a807ef800740dbbe00539f3754583eb2079f7c38b7ef6c3b881378d8494663b46f67457978366f4008b84956640"
+              "744b48c1e003c41e906601c326f6470508743ae8bdff753580a494667fb87239e82d00eb0e668b879d66663b849d"
+              "6674b4ebad")),
     Patch("party_apart_2", 0x1DE0E, bytes.fromhex(
               "70ff76fe9a9919f31d83c402b872398b5ef28ec0268b07ba3a00f7eac41e651603d8268b57380bd27c0583fa077e"
               "0233d28bda8a878c11b400d1e0508b84a966ba4800f7eac41ecc5703d85803d8268b178a84ab66b4003bc2740c52"
@@ -2826,7 +2852,7 @@ PATCHES = (
               "70ff76fe9a9919f31d83c402b87239e80500eb16e9f0008ec06b5efe03266b87370c3ac41e651601c3c3268b5f38"
               "83fb07760231db0fb6878c1101c0c41ecc5701c36b84a9664801c3268b170fb684ab6639d0741252ff76fe909090"
               "9090909a6023f31d83c404808c946601c746f40a008b46f43b46f80f828c0066ff7509668f46fa8d46fc50484850"
-              "9aac00114283c40466ff76faff76fe9090909090909a1337f31d83c406837ef40074128b849566c1e003c41e9066"
+              "9aac0011426658668b46fa6689849d666650ff76fe9a1337f31d83c406837ef40074128b849566c1e003c41e9066"
               "01c326806705bf668b849d66909090ba72398ec266c1e80480e40f6b5efe1390ba723926668987a60890ba723926"
               "c787aa080f006a01ff76fe90909a0f0b0a1a83c404837ef8007406ff46f8e9adfe83c620ff46fe81fe80000f859f"
               "fe31c03946f87524394606741f833eb811010f94c0509af4021f1983c4029af1001f196a010ee8b2f983c4025f5e"

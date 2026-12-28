@@ -11,7 +11,7 @@ the Loader:
   else a plain one it can use (its weapon spec's kind first; then a short sword, club, mace,
   dagger or quarterstaff, a cleric the club and mace first; else a chatkcha), of a material it
   can use (a fire cleric's obsidian mace, an air cleric's obsidian dagger);
-- with the class restrictions, leaves a multiclass preserver's armour out (it can't cast in it;
+- with the class restrictions, leaves a multiclass preserver's armour out (no preserver spells in it;
   the shield stays);
 - gives a sling for the missile slot to one with no missile weapon (a Battle Dancer a bow and
   arrows; a Spellarcher has its Fine Bow already, spellarrows.starting_gear; a fire or earth cleric, who can't use one, a chatkcha of its material for the backpack);
@@ -72,7 +72,7 @@ def can_use(gd, sheet: bytes, type_: int, typ: bytes) -> bool:
 
 
 def preserver_bare(sheet: bytes) -> bool:
-    """A multiclass preserver: no spells while it wears armour (restrict.no_spells)."""
+    """A multiclass preserver: no preserver spells while it wears armour (restrict.no_spells)."""
     classes = [c for c in sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3] if c]
     return sheet[game.SHEET_RACE] != game.HUMAN and len(classes) > 1 and restrict.PRESERVER in classes
 
@@ -172,7 +172,7 @@ def fill_member(gd, member: int) -> List[str]:
         for item_index, item, _ in owned:
             if restrict.is_armour(read(_type(item))) \
                     and ring.unlink(gd, ring.Items(gd), item_index, "starting gear", empty=True):
-                out.append(f"{who}'s {name(item)} is left behind: a multiclass preserver can't cast in armour")
+                out.append(f"{who}'s {name(item)} is left behind: no preserver spells can be cast in armour")
 
     # the weapon in the weapon hand, the shield in the other (weapon_hand)
     out += weapon_hand(gd, member)

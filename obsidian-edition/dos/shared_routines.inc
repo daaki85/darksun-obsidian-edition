@@ -2906,18 +2906,27 @@ aoo_old:
 ; Loader's IN_DARK bit of its WORLD_PROFILES kind byte: worldlights.dark_things). BX, ES changed.
 %macro SHARED_in_the_dark 0
 in_the_dark:
-        cmp bx, 320
+        push ax
+        mov al, IN_DARK
+        jmp short marked
+; SEES_BY_NIGHT: the same for a thief with Night Vision (NIGHT_EYES: nightvision.py), whom moonlight and starlight
+; don't hinder.
+sees_by_night:
+        push ax
+        mov al, NIGHT_EYES
+marked: cmp bx, 320
         jae .out                        ; (carry clear)
         shl bx, 1
         mov es, [cs:tail_seg]
-        test byte [es:world_profiles + bx], IN_DARK
+        test [es:world_profiles + bx], al
         jz .out
         stc
-.out:   ret
+.out:   pop ax
+        ret
 %endmacro
 ; DARK_HIT: AX (what the night adds to the weapon attack's to hit) with magical darkness' (daynight.dark_to_hit):
 ; the attacker ([BP+18h]) in it DARK_BLIND less, the target in it DARK_BLIND more, and no moonlight's or
-; starlight's besides. BX, ES changed.
+; starlight's besides; none of those two either for an attacker with Night Vision. BX, ES changed.
 %macro SHARED_dark_hit 0
 dark_hit:
         push cx
@@ -2933,7 +2942,9 @@ dark_hit:
         jnc .sum
         inc cx
         sub ch, DARK_BLIND
-.sum:   or cl, cl
+.sum:   mov bx, [bp + 0x18]
+        call sees_by_night
+        adc cl, 0
         jz .out
         or ax, ax
         jns .add

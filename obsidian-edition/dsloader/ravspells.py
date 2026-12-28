@@ -301,6 +301,7 @@ EFFECTS = {GRACE_EFFECT: (b"Cat's Grace", GRACE), CLAW_EFFECT: (b"Erdlu Claw", C
 # Each is (its file offset, the start of its overlay in the file, its bytes). Not here: the loops over the
 # known bits (counters, never a new spell), the psionic powers' own (an index + EBh), and those NS_KNOW and
 # NS_LEVEL answer (62625h, 62AD0h, and the ones after them that a new spell no longer reaches).
+ARMOUR_CMPS = (0x59EAB, 0x5A578)  # (NS_CMP's INT in ravager.ARMOUR_CASTS, which writes it)
 CMP_SITES: Tuple[Tuple[int, int, str], ...] = (
     (0x59E84, 0x59430, "81feeb00"), (0x59EBF, 0x59430, "81fe0d01"), (0x5A0BB, 0x59430, "81feeb00"),
     (0x5A0C1, 0x59430, "83fe73"), (0x5A0D2, 0x59430, "81fe0d01"), (0x5A551, 0x59430, "81feeb00"),
@@ -325,6 +326,8 @@ CMP_SITES: Tuple[Tuple[int, int, str], ...] = (
     # an item's power (the spell + 1: PLUS1_SITES) with 140h, the first that is no spell: the item's use
     # (77CE0h's), its box's icon twice
     (0x77CF9, 0x749B0, "3d4001"), (0x9A7D4, 0x99260, "3d4001"), (0x9A9C5, 0x99260, "3d4001"),
+    # a quick spell's icon, a wizard's or a priest's (ours, not the game's: ravager.ARMOUR_CASTS' "cmp si,73h")
+    *((at, 0x59430, "83fe73") for at in ARMOUR_CMPS),
 )
 PLUS1_SITES = frozenset({0x77CF9, 0x9A7D4, 0x9A9C5})  # (NS_CMP's NS_PLUS1: the operand is the spell + 1)
 # where NS_CMP's NS_BOOK finds the item at each (a new spell's only on a wizard's scroll or book: the game's own
@@ -368,7 +371,7 @@ def site_bytes(number: int, length: int) -> bytes:
 
 def cmp_patches() -> List[Patch]:
     return [Patch(f"ns_cmp_{at:x}", at, bytes.fromhex(code), site_bytes(NS_CMP, len(code) // 2))
-            for at, _, code in CMP_SITES]
+            for at, _, code in CMP_SITES if at not in ARMOUR_CMPS]
 
 
 def effect_patch() -> Patch:

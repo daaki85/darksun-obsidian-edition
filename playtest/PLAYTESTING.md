@@ -2025,7 +2025,7 @@ tools, and where each is described:
 - **Any page over the paused game, with no click: `pagedice.py`** (2026-12-25, logs/2026-12-25-world-map.md). In place of
   the kit's dice log (stop that one: only one may follow a game from this folder), run `/usr/bin/python3.12 -u
   pagedice.py $WORK/dsun.pid` with `DISPLAY` exported, then `echo map > $WORK/page` for the world map or `echo calendar`,
-  `journal` or `keys` for the others. In DOSBox close one with Escape sent to the page's own window, not the game's. For Recompiled start the program with `DS_CALENDAR=FILE` (a full path; FILE holds `?`) and give FILE
+  `journal` or `keys` for the others. In DOSBox close one with Escape sent to the page's own window, not the game's. For Recompiled start the program with `DS_CALENDAR=FILE` (a full path ending in `/calendar`; FILE holds `?`) and give FILE
   as the second argument. Left, Right and Escape work by `xdotool key` once the game's window has the focus.
   An empty combat log panel (its frame and nothing in it) means the log was given no game folder, so it has no font:
   not a fault of the build (2026-12-26). `pagedice.py` names Wake's itself (`$RAV`); in a fresh worktree set `game_dir`

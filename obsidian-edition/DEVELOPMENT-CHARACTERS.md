@@ -910,6 +910,13 @@ member under the sky or on such a map. The low four bits stay each member's open
   `SHARED_dark_hit` makes the attacker's THAC0 4 worse in it and 4 better at a target in it, `SHARED_dark_rear` drops the
   backstab and its 2 to hit when either is in it, and `UNSEEN` stops a shot with either in it. The Loader's
   chance to hit counts the same (`hitchance.predict`'s `dark`, and `night` for the night's part above).
+- **Night Vision** (`nightvision.py`; Daaki's, 2026-12-28, from *The Complete Ninja's Handbook*): a Shinobi, an Assassin,
+  a Shadowblade or a Stalker of the party always has it, any other thief or ranger whose race is in `NO_INFRAVISION` rolls d20 at or under WIS - 2 (a 20 never)
+  when a fight starts in the dark, or as the dark falls on one, and what came of it lasts the fight (`FIGHT_OVER`: 2 seconds
+  with no fight on). The Loader sets `NIGHT_EYES` (20h) in the member's own `WORLD_PROFILES` byte; `SHARED_dark_hit` drops
+  `NIGHT_HIT`'s penalty for an attacker with it (weapons and natural attacks both go through there) and `UNSEEN` lets the
+  shot go, magical darkness as before. Foes have no such roll. The book's light that dazzles adjusted eyes is left out: the
+  roll stands for it.
 - `NIGHT_HD` (`TU_SITE`; inline in DSCLOG): the undead's hit dice 1 more at night for the turning table's
   cell, the record's HD word's high byte 1 so the dice log reports the extra hit die.
 - A fire priest in the sun: a party member with class 3, 7 or 15 (Cleric, Druid or Ranger (fire): `FIRE_PRIESTS`) in

@@ -134,8 +134,8 @@ class FillTests(FinishNewTests):
         self.assertNotIn(DAGGER, worn)
 
     def test_a_multiclass_preserver_leaves_its_armour_out(self):
-        """With the class restrictions, a fighter/preserver's armour is left out (it can't cast in
-        it), and none is given; the shield stays."""
+        """With the class restrictions, a fighter/preserver's armour is left out (no preserver
+        spells in it), and none is given; the shield stays."""
         self.gd.rules = game.RULE_RESTRICT
         self.character((9, 11, 0))
         self.give(weaponchoice.START_TYPE, weaponchoice.START_NAME, game.WEAPON_HANDS[0])
@@ -149,7 +149,7 @@ class FillTests(FinishNewTests):
         self.assertEqual(self.item(2), (4, game.WEAPON_HANDS[1]))
         self.assertNotIn(ARM, self.given)
         self.assertNotIn(LEGS, self.given)
-        self.assertIn("can't cast in armour", out[0])
+        self.assertIn("no preserver spells can be cast in armour", out[0])
 
     def test_an_air_cleric_gets_a_dagger_in_hand(self):
         """With the class restrictions: an air cleric's sphere allows daggers (and DSCLOG gives every

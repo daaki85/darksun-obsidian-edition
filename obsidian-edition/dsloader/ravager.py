@@ -597,6 +597,29 @@ def dead_lead() -> Patch:
     return Patch("dead_lead", at, was, now)
 
 
+# Armour keeps a multiclass preserver from its preserver spells alone (gamepatch.ARMOUR_CASTS, as Shattered
+# Lands'). The game's "can this creature do it" (84E94h) is asked for casting (kind 4) at five places, with 0 for
+# a third argument it doesn't look at; DSCLOG2's CAST_ARMOUR answers 2 (casts), 1 (armour: priest spells alone)
+# or 0, and each place adds the spell's list to it.
+_QUICK_ICON = (bytes.fromhex("83c4060ac07405b80100eb02"),
+               # "or al,al / je / mov ax,1 / jmp" to "cmp si,73h" (NS_CMP: a wizard spell below) "/ sbb al,-1 /
+               # shr al,1 / jmp": 1 if 2, or a priest spell's 1
+               bytes.fromhex("83c406") + ravspells.site_bytes(ravspells.NS_CMP, 3) + bytes.fromhex("1cffd0e8eb02"))
+_USE = (bytes.fromhex("6a008ec053"), bytes.fromhex("ffb7e84353"))  # "push 0 / mov es,ax" to "push word [bx+43E8h]"
+#   (the list on show, 1 MAGE, 2 CLERIC, the third argument), and after the call "add sp,6 / mov ah,0 / or ax,ax /
+#   jne" to "pop cx" three times (CL that list), "add al,cl / cmp al,3 / jae"
+_USE_ASKED = bytes.fromhex("83c406b4000bc075"), bytes.fromhex("59595900c83c0373")
+ARMOUR_CASTS: Tuple[Patch, ...] = (
+    # the quick spells' icons, on the map and in a fight
+    Patch("cast_quick_icon", 0x59EA8, *_QUICK_ICON), Patch("cast_quick_icon_2", 0x5A575, *_QUICK_ICON),
+    # a quick spell clicked: the same to "add al,[bp-2] / shr al,1 / jne", [BP-2] 0 a wizard spell and 1 a priest
+    # spell; the bytes more from the message's "add sp,4" ("pop cx / pop cx")
+    Patch("cast_quick", 0x5A179, bytes.fromhex("83c406b4000bc0750e1e6811050ee881f883c404e95002"),
+          bytes.fromhex("83c4060246fed0e8750d1e6811050ee880f85959e95002")),
+    # the USE screen's CAST, and its spell's picture lit
+    Patch("cast_use", 0x973A4, *_USE), Patch("cast_use_asked", 0x973B0, *_USE_ASKED),
+    Patch("cast_use_lit", 0x97A4F, *_USE), Patch("cast_use_lit_asked", 0x97A5B, *_USE_ASKED),
+)
 PATCHES: Tuple[Patch, ...] = (
     # rand(): INT VEC_RAND at its start, DSCLOG2's INT_RAND being it (the same function as SL's at
     # 5C22h, its seed at DS:384Ah): the dice log's every roll.
@@ -1149,9 +1172,10 @@ PATCHES: Tuple[Patch, ...] = (
     # the skill came back about 5Eh where the game's answer was 0: sent to the same "pop di / pop si /
     # leave / retf" at 87443h
     Patch("thief_skill_armour_out", 0x8C6C3, bytes.fromhex("e90101"), bytes.fromhex("e97dff")),
-    # ... and a multiclass preserver casting in armour (SL's PROBE_NO_CAST): the "yes" of the casting case
+    # ... and a multiclass preserver casting preserver spells in armour (SL's PROBE_NO_CAST): the "yes" of the casting case
     # (84F6Eh, "mov ax,1") of the sequel's "can this creature do it" (84E94h), DSCLOG2's CAST_ARMOUR
     Patch("cast_armour", 0x84F6E, bytes.fromhex("b80100"), _site(21, 3)),
+    *ARMOUR_CASTS,
     # Items saving against acid (SL's item_weapon, item_skip, item_armour; always on, game.RULES_ALWAYS):
     # DSCLOG2's ITEM SAVES, the game's acid and corroding touch on the first melee weapon (7CEC0h) and
     # worn armour (7D02Ah) needing the easier of its number and AD&D's for the item's material
@@ -1947,16 +1971,16 @@ PATCHES: Tuple[Patch, ...] = (
               "740d66ff76fc569a9e2cb00083c4064683fe047cbc807e06007422833e4014017505b80100eb0233c0509a7102b8"
               "00599a3901b8006a019a812ab000595ec9cb"),
           bytes.fromhex(
-              "5589e55050b0018606fa13d0c83c0118e42266065056b8e8028ec026a169036bc02505bb678c5efe8946fc31f6b8"
-              "e8028ec0263936690374326bde258b87bc6783f8ff7426c1e003c41eb76701c326f6470508741666ff76fc89f00a"
-              "66fa50909090909a9e2cb00083c4064683fe047cbc807efb007422833e4014017505b80100eb0231c0509a7102b8"
+              "5589e51e50b0018606fa13d0c83c0118e42266065056b8e8028ec026a169036bc02505bb678946fc31f6909090b8"
+              "e8028ec026a169030a46fa39f0742e6bde258b87bc6740742448c1e003c41eb76701c326f6470508741366ff76fc"
+              "89f00a66fa50909a9e2cb00083c4064683fe047cbc807efb007422833e4014017505b80100eb0231c0509a7102b8"
               "00599a3901b8006a019a812ab000595ec9cb")),
     Patch("member_apart", 0x20B2E, bytes.fromhex(
               "558bec83ec0656578b76068bc6ba2500f7ea8bd880a7bb677f8bded1e303deb8493f8ec0268b87340cba3100f7ea"
               "c41ec91903d8"),
           bytes.fromhex(
-              "5589e583ec048b46069952565701c0d1e8966bfe2509d2753c80a5bb677f90b8493fe8fc00eb098d85bb67894608"
-              "ebe990909090")),
+              "5589e583ec048b46069952565701c0d1e8966bfe2509d2753c80a5bb677f90b8493fe8fc00eb0d8d85bb67894608"
+              "88a74341ebe5")),
     Patch("member_apart_2", 0x20B68, bytes.fromhex(
               "03e98600569a0818e02183c4028bded1e303deb8493f8ec0268b87340cba3100f7eac41ec91903d8268a471fb400"
               "8bf80bff7c0583ff077e0233ff8a851c14b400d1e0508bc6ba2500f7ea8bf88bd88b87d167ba4800f7eac41e7365"
@@ -1966,11 +1990,11 @@ PATCHES: Tuple[Patch, ...] = (
               "8bf88bd88b87c567c1e804508bc6ba1300f7ea8bc8ba493f8bd88ec258268987a3088b85c767c1e8048bd9ba493f"
               "8ec2268987a508b8493f8ec026c787a7080f006a01569aae10401d83c4045f5ec9cb"),
           bytes.fromhex(
-              "03e97f00569a0818e02183c402909090909090b8493fe8ce00eb1c31db39fb740c668b87c567663b85c56774c083"
-              "c32580fb9472e8eb4c260fb65f1f83fb07760231db0fb6871c1401c0c41e736501c36b85d1674801c3268b170fb6"
-              "85d36739d07415525690909090909090909090909a1e27e02183c404808dbb6701c646fb01eb0c807efa000f85a7"
-              "00c646fb00c45e082666ff770a668f46fc8d46fe50484850909aa200bd4683c40466ff76fc569090909090909a29"
-              "41e02183c406807efb0074128b85bc67c1e003c41eb76701c326806705bf6bde13668b85c56766c1e80480e40feb"
+              "03e97b00569a0818e02183c402909090909090b8493fe8ce00eb1fbbcb0639fb7411668b87c567663b85c5677505"
+              "6bde04ebba83eb2579e6eb45260fb65f1f83fb07760231db0fb6871c1401c0c41e736501c36b85d1674801c3268b"
+              "170fb685d367c646fb0139d0740e5256909090909a1e27e02183c404808dbb6701eb0c807efa000f85ab00c646fb"
+              "00c45e082666ff770a668f46fc8d46fe5048485090909090909aa200bd46668b46fc66503401668985c567569a29"
+              "41e02183c40a807efb0074128b85bc67c1e003c41eb76701c326806705bf6bde13668b85c56766c1e80480e40feb"
               "148ec06bde03266b87340c31c41ec91901c3c39090ba493f8ec226668987a308eb1658d066fa7424e90affba493f"
               "90909090909090ba493f26c787a7080f006a015690909aae10401d58ebd65f5ec9cb")),
     # The menu button's flames, the dark words at PICK A PSIONIC POWER (here E3h, 36 of 63, made E0h, 58) and the DAM

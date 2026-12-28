@@ -59,6 +59,18 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Night Vision for thieves and rangers** (both games, branch `claude/night-vision`; Daaki's rule, from *The Complete Ninja's Handbook*)
+
+- **New**: a Shinobi, an Assassin, a Shadowblade or a Stalker has no penalty for fighting at night, and shoots at unlit targets by starlight. Every other thief or ranger without infravision rolls d20 against Wisdom less 2 when a fight starts in the dark; made, the same goes until it ends (`nightvision.py`).
+- **Dev**: both helpers change (`SEES_BY_NIGHT`: 16 bytes of each segment), so Recompiled needs new entry lists.
+
+**Priest spells in armour** (both games, branch `claude/priest-spells-in-armour`, Daaki's find)
+
+- **Fixed: class restrictions**: armour keeps a character who is a preserver and something else from preserver spells alone. It stopped a cleric's and
+  a ranger's priest spells too, where the Player's Handbook (revised, p. 62) limits only the wizard's. A human preserver and warrior likewise.
+- **Dev**: `PROBE_NO_CAST` and `CAST_ARMOUR` answer which spells armour stops, and the places that ask weigh it with the spell's list
+  (`gamepatch.ARMOUR_CASTS`, `ravager.ARMOUR_CASTS`): both games' DSUN.EXE and both helpers change. `tests/test_armour_casts.py`.
+
 **SPELLS LEFT never a cast behind** (both games, branch `claude/spells-left-count`)
 
 - **Fixed: DSCLOG and DSCLOG2**: the USE screen's SPELLS LEFT line takes the casts left from the game's own count as it draws. The screen
@@ -66,7 +78,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Things drawn wrong, round six** (branch `claude/drawing-leftovers`, from the playtests of 3.0.1; for the release after it)
 
-- **Fixed: the game** (both games): two of the party no longer share a square, one hiding the other, when a fight starts while somebody walks (`fight_apart`,
+- **Fixed: the game** (both games): two of the party no longer share a square, one hiding the other, when a fight starts while somebody walks, nor does one of them
+  share a follower's square (`fight_apart`,
   `party_apart`, `member_apart`; source and check in `playtest/spread/`).
 - **Fixed: the game** (both games): the menu button's flames go out after a click on it (`map_button_out`); PICK A PSIONIC POWER is written in light words
   (`power_words_*`); a long DAM line stays inside View Character's frame (`view_dam_place`).

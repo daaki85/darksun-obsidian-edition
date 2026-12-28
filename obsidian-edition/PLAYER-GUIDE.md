@@ -199,6 +199,10 @@ Everyone else needs the target to stand in a light, such as [one you carry](ITEM
 - From 18:00 to 06:00 you have −1 to hit.
 - From midnight to 03:00 you have −3 instead, and you can't shoot, throw or reach two squares with a polearm.
 
+**Night Vision** frees a thief or a ranger from both. A [Shinobi, an Assassin](KITS.md#thief-kits),
+a [Shadowblade](KITS.md#shadowblade) or a [Stalker](KITS.md#stalker) always has it. Any other thief or ranger who can't see in
+the dark rolls when a fight starts there: a d20 at or below Wisdom minus 2 (a 20 always fails). It lasts for that fight.
+
 Undead get +1 to hit at night, even indoors.
 
 #### Magical darkness
