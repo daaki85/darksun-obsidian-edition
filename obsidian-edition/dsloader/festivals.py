@@ -24,7 +24,7 @@ the scripts read, and Shattered Lands' arena on a festival day.
 """
 
 import struct
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, Optional, Tuple
 
 from . import game, gpl, tyrcalendar
 

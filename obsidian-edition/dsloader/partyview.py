@@ -12,7 +12,7 @@ import random
 import re
 import tkinter as tk
 from tkinter import ttk
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional
 
 from . import art, game, inventoryart, kits, theme
 

@@ -22,7 +22,6 @@ Lands' (dicelog.DiceLog), run with:
 import os
 import re
 import struct
-import sys
 import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple

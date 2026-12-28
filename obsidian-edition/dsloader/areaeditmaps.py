@@ -3,7 +3,7 @@ import tkinter as tk
 
 from PIL import Image, ImageTk
 
-from . import areapiece, ravlog, regionmap as art
+from . import areapiece, ravlog
 from .areaeditstory import StoryDialog
 from .editormenu import GOLD, NIGHT, WELL
 

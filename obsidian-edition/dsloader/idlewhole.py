@@ -3,7 +3,7 @@ crosses the edge of such a part came apart there: a feeler, a plume, a pointed e
 has come loose goes after what it hung on."""
 
 from collections import Counter
-from typing import Dict, List, Optional, Sequence, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 Rows = List[List[Optional[int]]]
 Point = Tuple[int, int]

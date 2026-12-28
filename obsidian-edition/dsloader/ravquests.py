@@ -17,7 +17,7 @@ with its cause. tests/test_ravquests.py holds the table to the game's scripts (D
 
 from typing import Dict, Tuple
 
-from .quests import B, F, HIGH, MEDIUM, N, All, Quest, Reward
+from .quests import B, F, MEDIUM, N, All, Quest, Reward
 
 SAVE_FLAGS, SAVE_NUMBERS, SAVE_LONGS = ("SAVE", 30), ("SAVE", 31), ("SAVE", 32)
 
