@@ -421,7 +421,11 @@ def _ravager_dir(args) -> Optional[str]:
     if folder is None:
         raise CliError(f"Wake of the Ravager (GOG 1.1, DSUN.EXE {ravager.WOTR_SIZE:,} bytes) isn't "
                        f"{'in ' + given if given else 'found'}: give its folder, --ravager FOLDER.")
-    _remember(args)  # (the window options, as Shattered Lands' _game_dir saves them; its game_dir left alone)
+    # (the window options, as Shattered Lands' _game_dir saves them; its game_dir as given beside --ravager, else left alone)
+    shattered = getattr(args, "game_dir", None)
+    if shattered and not launch.is_sl_dir(shattered):
+        raise CliError(f"{launch.why_not_sl(shattered)}. With --ravager, --game-dir is Shattered Lands' folder.")
+    _remember(args, **({"game_dir": os.path.abspath(shattered)} if shattered else {}))
     return folder
 
 
@@ -728,7 +732,7 @@ def main(argv=None) -> int:
     s.set_defaults(func=cmd_view)
 
     s = sub.add_parser("launch", parents=[common], help="start the game with the dice log helper, then the Loader's window")
-    s.add_argument("--game-dir", help="the game's install folder (remembered after the first time)")
+    s.add_argument("--game-dir", help="Shattered Lands' folder (remembered after the first time; with --ravager too)")
     s.add_argument("--ravager", nargs="?", const=True, metavar="FOLDER",
                    help="start Wake of the Ravager instead (its folder found, or FOLDER)")
     s.add_argument("--layout", default=DEFAULT_LAYOUT, help="layout JSON file")
@@ -746,7 +750,7 @@ def main(argv=None) -> int:
     s.set_defaults(func=cmd_launch)
 
     s = sub.add_parser("play", help="start the game with the in-game rolls and stats, no window of our own")
-    s.add_argument("--game-dir", help="the game's install folder (remembered after the first time)")
+    s.add_argument("--game-dir", help="Shattered Lands' folder (remembered after the first time; with --ravager too)")
     s.add_argument("--window-scale", type=int, choices=(1, 2, 3, 4),
                    help="DOSBox's window: 3 (the default) is three times the game's 320x200, 2 twice, 4 four times "
                         "(remembered)")

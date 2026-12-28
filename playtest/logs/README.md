@@ -1129,6 +1129,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-followers-let-pass.md) | Followers who shut the party in, both games: Scar's men, Churrr's thugs, gathering on the move |
 | [2026-12-27](2026-12-27-sl-faults-third.md) | Shattered Lands' faults, third batch: the fallen that hold a fight on, END MOVE over a Stuck member, Grease that held nobody, what a fight's end leaves (Bless) |
 | [2026-12-27](2026-12-27-drawing-finds.md) | Every figure gone in a long fight (Shattered Lands), orange ground and green trees at midnight, Tab to foes outside the fight, both games, and the one-color figure under a window, the mine car's orange flash, the Ringing Mountains' area map |
+| [2026-12-27](2026-12-27-drawing-leftovers.md) | Two members on one square as a fight starts, the menu button's flames, PICK A PSIONIC POWER's dark words, the DAM line, both games; Wake's lava at night, the torn talk box; scraps of the map beside windows |
 | [2026-12-27](2026-12-27-creation-leftovers.md) | The creation playtest's last finds played again, both games: memory after each preserver, STORE and RECALL under ADD, spells passed on, a click on the ground after NEW, the earth Crusader's sword, the unmodded games' armor class |
 | [2026-12-27](2026-12-27-volcano-arrival.md) | Wake's seal scene and the arrival in the Volcano Core, its clock over a save and load, lava drawn in patches |
 | [2026-12-27](2026-12-27-wake-quest-repeats.md) | Wake: Notaku's later hides, his talk staying open, and Generoe's patch dug twice |
@@ -1138,9 +1139,23 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-headquarters-assault.md) | The Draxans' assault that never ended after one shot from outside a fight: when a death's script runs, a watch on the leader, two stuck saves freed |
 | [2026-12-27](2026-12-27-rhone-and-the-temple.md) | Rhone, who opens the Verini temple, never came after one shot from outside a fight: seen, mended, a stuck save freed; which other scenes can and can't hang |
 | [2026-12-27](2026-12-27-jann-camp-place.md) | Wake's world map: the Jann's oasis moved to the shore of the Sea of Silt, with the sources |
+| [2026-12-27](2026-12-27-jann-caravan-ten-days.md) | Wake's caravan to the Jann takes ten days: the books' speeds, the trip played |
 | [2026-12-27](2026-12-27-defeat-and-reload.md) | A defeat, a reload and no autosave, both games; the still view at a fight in the wide picture |
 | [2026-12-27](2026-12-27-log-window-in-a-fight.md) | The combat log's window that went away while the foes acted, on Dark Sun Recompiled: why, and the mend played |
 | [2026-12-27](2026-12-27-celgor-figure-recompiled.md) | Celgor drawn as himself again on Dark Sun Recompiled: why the dice log no longer knew his picture |
 | [2026-12-27](2026-12-27-click-ends-a-voice.md) | A click ends a voice in Wake's spoken scenes on Dark Sun Recompiled, and the second arrow it showed in DOSBox |
 | [2026-12-27](2026-12-27-manual-pictures.md) | Every picture of the manual beside the games as they are: 12 taken again in widescreen, and what the comparing found |
+| [2026-12-27](2026-12-27-death-rules.md) | The fallen bleed and are bound, Raise Dead works and fails by CON, both games: what the plays found |
+| [2026-12-27](2026-12-27-keys-windows-words.md) | Keys that close windows, bodies kept, END MOVE at the edge, the log's words and people who remember, both games |
+| [2026-12-27](2026-12-27-sl-leftovers.md) | The playtests' leftover finds: webs and Strength, a charmed member's defeat, the slavers' two walks, enemies' own psionic powers |
+| [2026-12-28](2026-12-28-spells-left.md) | SPELLS LEFT counts down with each cast while the Loader is stopped, both games |
+| [2026-12-28](2026-12-28-improved-haste.md) | Improved Haste for the Shinobi in Wake: what it does, its time and attacks |
+| [2026-12-28](2026-12-28-priest-spells-in-armour.md) | A cleric and preserver in armour casts priest spells and no preserver spells, USE screen and quick spells, both games |
+| [2026-12-28](2026-12-28-windows-open-whole.md) | The inventory and talks opened half drawn, both games: the cause, how long, the mend; a fight's start with a member on a follower's square, both games |
+| [2026-12-28](2026-12-28-mislead.md) | Mislead in Wake: the double, who strikes at it, its end |
+| [2026-12-28](2026-12-28-no-blank-spell-pages.md) | CHOOSE A SPELL with whole levels known, a preserver and a Shinobi, both games |
+| [2026-12-28](2026-12-28-wake-long-fights.md) | Wake's long fights with 3.0.2's rules: Raise Dead, Night Vision, Improved Haste, Mislead, spells in armour, levels; six mends |
+| [2026-12-28](2026-12-28-helper-room.md) | Five routines moved to the helpers' tails, both games: walks, dust and a leak tour on the new build |
+| [2026-12-28](2026-12-28-new-party-and-old-saves.md) | New parties, the death rules on and off, and 16 saves from 3.0.1 loaded into 3.0.2, both games; the arena's gate spoke too early |
+| [2026-12-28](2026-12-28-mixed-party-window.md) | A mixed party through 3.0.2's new things, talks and windows filmed in both games; the party walking out of the wide picture |
 | [2026-12-28](2026-12-28-typed-percent.md) | A % typed in the save window's name read as a print order (OpenDS's bug), its mend in both games, and the party's search that missed the item on the pointer |

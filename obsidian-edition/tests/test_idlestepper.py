@@ -41,6 +41,25 @@ def run(code, at, end, registers, memory):
 
 @unittest.skipUnless(Uc, "unicorn is not installed")
 class Stepper(unittest.TestCase):
+    def test_a_figure_with_no_script_in_memory_stops_nothing(self):
+        """Its flags are whatever lies at 0:2. With 80h there and no jump the routine went round for ever (Balkazar in the
+        temple, 2026-12-28); with a jump, to a step past the end, too."""
+        for parts, wake in GAMES:
+            thing, (at, _, code) = THINGS[wake], parts[2]
+            for flags in range(256):
+                cpu = Uc(UC_ARCH_X86, UC_MODE_16)
+                cpu.mem_map(0, 0x100000)
+                for place, _, ours in parts:
+                    cpu.mem_write(place, bytes.fromhex(ours))
+                cpu.mem_write(0, bytes((0xBC, 0x1F, flags)))
+                for register, value in ((r.UC_X86_REG_DS, DATA), (r.UC_X86_REG_SS, DATA), (r.UC_X86_REG_CS, at >> 16 << 12),
+                                        (r.UC_X86_REG_BP, FRAME), (r.UC_X86_REG_SP, 0xE000),
+                                        (r.UC_X86_REG_DI if wake else r.UC_X86_REG_SI, thing)):
+                    cpu.reg_write(register, value)
+                end = at + len(code) // 2
+                cpu.emu_start(at, end, count=200)
+                self.assertEqual((cpu.reg_read(r.UC_X86_REG_CS) << 4) + cpu.reg_read(r.UC_X86_REG_IP), end, (wake, flags))
+
     def test_what_is_in_view_is_found_as_the_games_find_it(self):
         """The routine's end was written shorter, to make room for the choice (below)."""
         rnd = random.Random(5)

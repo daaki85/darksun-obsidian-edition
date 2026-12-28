@@ -305,6 +305,13 @@ class StealthTests(unittest.TestCase):
         self.m[CREATURES + game.CREATURE_SIZE + game.CREATURE_SIDE] = self.m[CREATURES + game.CREATURE_SIDE]
         self.assertTrue(stealth.turn(self.gd, 0, rolls(1, 1))[1])
 
+    def test_summons_beside(self):
+        """Someone on no one's side (4: the sequel's summons, Mislead's double) is no enemy."""
+        self.place(0x29, 11, 11)
+        self.assertIsNotNone(stealth.enemy_beside(self.gd, 0))
+        self.m[CREATURES + STALKER * game.CREATURE_SIZE + game.CREATURE_SIDE] = stealth.NO_FOE
+        self.assertIsNone(stealth.enemy_beside(self.gd, 0))
+
     def ranger(self, level=10, cls=13):
         """Dag a ranger (air) instead of a thief: AD&D's 63 to hide and 78 to move silently at
         10th level (no race or DEX adjustment in these tables)."""

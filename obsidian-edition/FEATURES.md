@@ -1,9 +1,10 @@
 # Features and changes
 
-This is the list of everything that the mod adds or changes. Each entry links to the page with its rules, and tells you
-which game it is in. [The Loader's options](LOADER.md#the-options-tab-at-a-glance) are the changes that you can turn off, and
-[every feature in the sequel](RAVAGER.md#every-feature-in-the-sequel) has what differs in Wake of the Ravager.
-[New content](#new-content) includes story spoilers.
+This is the list of everything that the mod adds or changes, and each entry links to the page that tells more. **What it says holds for both games,
+unless the entry names one.** Many of the changes can be turned off, in [the Loader's options](LOADER.md#the-options-tab-at-a-glance).
+[Every feature in the sequel](RAVAGER.md#every-feature-in-the-sequel) tells what works differently in Wake of the Ravager (Wake).
+
+**Spoilers:** [New content](#new-content) gives away parts of the story.
 
 ## Contents
 
@@ -31,35 +32,35 @@ which game it is in. [The Loader's options](LOADER.md#the-options-tab-at-a-glanc
 
 ### The combat log in the game
 
-[Press L to show or hide rolls and results on the map](PLAYING-WITH-THE-MOD.md#the-combat-log-on-the-map). **Both games.**
+[A panel on the map](PLAYING-WITH-THE-MOD.md#the-combat-log-on-the-map) shows every roll of a fight and what came of it. **L** opens and closes it.
 
-- Click the date to pause and browse the calendar. **Both games.**
+- A click on the date in its top line opens the calendar.
 
 ### What hurts a monster (the Look box)
 
-[Look at a foe in combat to see its health, defences and weaknesses](PLAYING-WITH-THE-MOD.md#looking-at-a-monster). **Both games.**
+The eye shows [a monster's health and defences](PLAYING-WITH-THE-MOD.md#looking-at-a-monster) in a fight, and which weapons hurt it.
 
 ### Names over figures
 
-[See spells, misses, charges and arrows left above the figures](PLAYING-WITH-THE-MOD.md#names-over-figures). **Both games.**
+[The name of a spell](PLAYING-WITH-THE-MOD.md#names-over-figures) appears over whoever casts it. Misses, charges and the arrows you have left show there too.
 
 ### The chance to hit before the swing
 
-[Point to a foe or select it with Tab to see your chance to hit](PLAYER-GUIDE.md#the-chance-shown-before-the-swing). **Both games.**
+[Your chance to hit](PLAYER-GUIDE.md#the-chance-shown-before-the-swing) floats over the enemy you point at or choose with Tab.
 
-- Preview how many free attacks a walk would draw. **Both games.**
+- Before you walk away from an enemy, you see how many free attacks that would cost you.
 
 ### Squares in reach
 
-[Press R to see where you can walk. Red crosses warn of free attacks](PLAYER-GUIDE.md#moving-in-a-fight). **Both games.**
+**R** marks [the squares you can walk to](PLAYER-GUIDE.md#moving-in-a-fight). A red cross is one where enemies get a free attack at you.
 
 ### F10 takes a whole move back
 
-[Undo your last move and walk again, even after your last step](PLAYER-GUIDE.md#moving-in-a-fight). **Both games.**
+[**F10** undoes your walk](PLAYER-GUIDE.md#moving-in-a-fight), even after the last step, and you can walk again.
 
 ### Showing what can be used: Alt
 
-[Hold Alt outside combat to find doors, people and things you can use](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt). **Both games.**
+While you hold **Alt**, [gold rings mark](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt) the doors, people and things that you can use. It works outside a fight.
 
 ## Rule changes
 
@@ -67,565 +68,568 @@ which game it is in. [The Loader's options](LOADER.md#the-options-tab-at-a-glanc
 
 #### Class restrictions
 
-[If you have several classes, follow the strictest equipment limits](CHARACTERS.md#what-each-class-may-use). **Both games.**
+With several classes, [the strictest one decides](CHARACTERS.md#what-each-class-may-use) what you can wear and wield.
 
 #### Multiclass hit points
 
-[Each hit die gets your CON bonus before you divide the total between classes](CHARACTERS.md#hit-points). **Both games.**
+[The bonus for CON](CHARACTERS.md#hit-points) goes on every hit die. Only then is the total divided between your classes.
 
 #### Hit dice: the better of two
 
-[Roll each hit die twice and keep the higher roll](CHARACTERS.md#hit-points). **Both games.**
+The game rolls [each hit die twice](CHARACTERS.md#hit-points) and keeps the better roll.
 
 #### Scores and hit points as rolled
 
-[You can move points between abilities up to the total you rolled](CHARACTERS.md#ability-scores). **Both games.**
+[You can move points](CHARACTERS.md#ability-scores) from one score to another, but the total stays what you rolled.
 
 #### AD&D's class tables
 
-[Your class sets the experience, attacks and spell slots you get at each level](CHARACTERS.md#experience-and-levels). **Both games.**
+[Experience, attacks and spell slots](CHARACTERS.md#experience-and-levels) for each level follow the tables of the AD&D rules.
 
-- Gain spell slots past level 20. **Wake of the Ravager only.**
+- Spell slots go on growing past level 20. **Wake of the Ravager only.**
 
 #### CON as in AD&D
 
-[At 20 CON or more, you regain health over time](CHARACTERS.md#hit-points). **Both games.**
+With a CON of 20 or more, [you heal by yourself](CHARACTERS.md#hit-points) as time goes by.
 
-- Dwarves and halflings get a CON bonus on certain saving throws. **Both games.**
+- For dwarves and halflings, CON also gives a bonus to some saves.
 
 #### Ages and magical aging
 
-[Birthdays and ageing spells can change your abilities](CHARACTERS.md#ages). **Both games.**
+[Characters grow older](CHARACTERS.md#ages), and both birthdays and magic that ages them can change their scores.
 
 #### Dual-classing as the manual has it
 
-[Humans can change class from level 3 if their scores are high enough](CHARACTERS.md#more-than-one-class). **Both games.**
+[A human can change class](CHARACTERS.md#more-than-one-class) from level 3, if the scores are high enough.
 
 #### Level cap by XP
 
-[Your classes share an XP limit of 749,999 in Shattered Lands or 5,625,000 in the sequel](CHARACTERS.md#experience-and-levels). **Both games.**
+Experience stops at [a limit that your classes share](CHARACTERS.md#experience-and-levels): 749,999 points in Shattered Lands and 5,625,000 in Wake.
 
-- Advance as far as level 30. **Wake of the Ravager only.**
+- That is enough for level 30 in some classes. **Wake of the Ravager only.**
 
 ### Weapons and armour
 
 #### Two weapons
 
-[High DEX reduces the penalty for fighting with a weapon in each hand](PLAYER-GUIDE.md#two-weapons). **Both games.**
+Fighting with a weapon in each hand [makes both of them less accurate](PLAYER-GUIDE.md#two-weapons), and a high DEX makes up for some of that.
 
-- Your main hand strikes first. Your other hand attacks once per round. **Both games.**
+- The main hand strikes first. The other hand has one attack a round.
 
 #### Half-giants' two-handed weapons
 
-[Carry a two-handed weapon in one hand and a shield or light weapon in the other](CHARACTERS.md#races). **Both games.**
+[A half-giant can hold a two-handed weapon in one hand](CHARACTERS.md#races), with a shield or a light weapon in the other.
 
 #### Elves' weapons
 
-[Elves get +1 to hit with bows, long swords and short swords](CHARACTERS.md#races). **Both games.**
+[Elves have +1 to hit](CHARACTERS.md#races) with bows, long swords and short swords.
 
 #### Weapon traits
 
 ##### Cahulaks
 
-[Get an extra attack and a chance to tangle your foe](PLAYER-GUIDE.md#cahulaks). **Both games.**
+[Cahulaks](PLAYER-GUIDE.md#cahulaks) give an extra attack, and a hit can tangle the enemy.
 
 ##### Gythka
 
-[Your first swing each round can pierce armour for the rest of the fight](PLAYER-GUIDE.md#gythka). **Both games.**
+The first swing of [a gythka](PLAYER-GUIDE.md#gythka) each round can pierce the enemy's armour for the rest of the fight.
 
 ##### Lotulis and double spear
 
-[A specialist can turn the last swing on a second foe](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal). **Both games.**
+In a specialist's hands, [the last swing](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal) of the round strikes a second enemy.
 
 ##### Trikal
 
-[A specialist can trip a foe and cost it a turn](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal). **Both games.**
+A specialist can [trip an enemy](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal), who then loses a turn.
 
 ##### Staff sling stinkpots
 
-[Throw burning sulphur to make a foe sick and spoil its aim](PLAYER-GUIDE.md#stinkpots). **Both games.**
+A staff sling throws [pots of burning sulphur](PLAYER-GUIDE.md#stinkpots). The smoke makes an enemy sick and spoils its aim.
 
 ##### Polearm reach
 
-[Wield a polearm alone to hit a foe two squares away](PLAYER-GUIDE.md#polearm-reach). **Both games.**
+[A polearm reaches two squares](PLAYER-GUIDE.md#polearm-reach) if there is no other weapon in your hands.
 
 ##### Missile weapons
 
-- Shoot or throw at least once per round. **Both games.**
-- A thri-kreen gets an extra chatkcha throw each round. **Both games.**
+- With any missile weapon you shoot or throw at least once a round.
+- A thri-kreen throws the chatkcha once more each round.
 
 #### Creature size
 
-[Weapons can deal different damage to large foes. Check both rolls in the item box](PLAYER-GUIDE.md#size). **Both games.**
+Many weapons [roll other dice against large creatures](PLAYER-GUIDE.md#size). The item box shows both.
 
-- Picks and axes roll different damage against large foes. **Both games.**
+- Picks and axes are among them.
 
 #### Held targets
 
-[Every blow hits a paralysed or unconscious foe for normal damage](PLAYER-GUIDE.md#hitting). **Both games.**
+[Every blow hits](PLAYER-GUIDE.md#hitting) someone paralysed or unconscious, for normal damage.
+
+#### Bleeding and Raise Dead
+
+[A fallen companion bleeds to death](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead) unless somebody helps in time, and Raise Dead can fail.
 
 #### Attacks of opportunity
 
-[Leaving a foe's reach can give it a free attack](PLAYER-GUIDE.md#moving-in-a-fight). **Both games.**
+Whoever walks out of an enemy's reach [can take a free blow](PLAYER-GUIDE.md#moving-in-a-fight) on the way.
 
 #### Rings and cloaks of protection
 
-[Two rings of protection give you only one bonus](PLAYER-GUIDE.md#protection). **Both games.**
+[Two rings of protection](PLAYER-GUIDE.md#protection) don't add up. Only the better one counts.
 
 #### Helms give AC 1
 
-[Wear a helm to improve your armour class by one](PLAYER-GUIDE.md#armour). **Both games.**
+[A helm](PLAYER-GUIDE.md#armour) makes your armour class 1 better.
 
 #### Items saving against acid
 
-[Your gear gets a saving throw against acid](PLAYER-GUIDE.md#acid). **Both games.**
+Acid no longer destroys your gear outright. [Each piece gets a saving throw](PLAYER-GUIDE.md#acid).
 
 #### Wyverns in flight
 
-[Wyverns can fly 24 squares in a round](CREATURES.md#monsters-in-shattered-lands). **Shattered Lands only.**
+[Wyverns](CREATURES.md#monsters-in-shattered-lands) can fly 24 squares in a round. **Shattered Lands only.**
 
 ### Magic
 
 #### Rangers' casting level
 
-[Subtract seven from your ranger level to find your casting level](MAGIC.md#how-spells-work). **Both games.**
+[Rangers cast their spells](MAGIC.md#how-spells-work) at seven levels less than their own.
 
 #### Preservers' INT
 
-[Intelligence limits how many spells you can learn and your chance to learn each one](MAGIC.md#learning-preserver-spells). **Both games.**
+[A preserver's INT](MAGIC.md#learning-preserver-spells) sets the chance to learn a spell and how many the preserver can know.
 
 #### Spells saved against with the spell save
 
-[Use your spell saving throw against most spells](PLAYER-GUIDE.md#saving-throws). **Both games.**
+Most spells now ask for [the save against spells](PLAYER-GUIDE.md#saving-throws). The original game took another one.
 
 #### Fire, cold and electricity
 
-[High DEX helps you dodge fire, cold and lightning](PLAYER-GUIDE.md#saving-throws). **Both games.**
+[A high DEX](PLAYER-GUIDE.md#saving-throws) helps you dodge fire, cold and lightning.
 
 #### Enlarge multiplies the weapon's dice only
 
-[Each caster level adds 10% to the weapon roll](MAGIC.md#choosing-a-spell-in-combat). **Both games.**
+[Enlarge](MAGIC.md#choosing-a-spell-in-combat) adds 10% to the weapon's dice for each caster level, but nothing to the bonuses.
 
 #### Spells and psionics as the manual describes them
 
-[Check the revised damage, duration and saving throws for spells and powers](MAGIC.md#spell-effects). **Both games.**
+Many [spells and powers](MAGIC.md#spell-effects) have a new damage, duration or saving throw, so that they do what the games' own manual says.
 
-- Priests can drive undead away or destroy them. **Both games.**
-- Monsters without a class use their hit dice for saves. **Both games.**
-- Body Weaponry lets you cut with your bare arm like a broadsword. **Both games.**
-- Flame Blade deals extra damage to undead. **Both games.**
-- Fireball and other damage spells hurt the undead, as in Shattered Lands. **Wake of the Ravager only.**
-- Control Undead, Return to Earth and Restore do what they are for. **Wake of the Ravager only.**
-- Spiritual Hammer gains power every six caster levels. **Both games.**
-- Insect Plague hurts foes each round if they fail a save. **Wake of the Ravager only.**
-- Entangle holds for ten rounds. **Both games.**
-- Animal Affinity gives you claws that cut. **Both games.**
-- A successful save stops Psychic Crush. **Both games.**
+- Turn Undead drives the undead away, or destroys them if the priest is strong enough.
+- Monsters without a class save by their hit dice.
+- With Body Weaponry your bare arm cuts like a broadsword, and with Animal Affinity you have claws.
+- Flame Blade does more damage to the undead.
+- Spiritual Hammer gets better every six caster levels.
+- Entangle holds its victims for ten rounds.
+- A successful save stops Psychic Crush.
+- Insect Plague hurts whoever fails a save, every round. **Wake of the Ravager only.**
+- Fireball and the other damage spells hurt the undead, as they do in Shattered Lands. **Wake of the Ravager only.**
+- Control Undead, Return to Earth and Restore do what their names promise. **Wake of the Ravager only.**
 
 #### Spells roll to hit
 
-[Touch and missile spells can miss a foe](MAGIC.md#how-spells-work). **Both games.**
+[Spells that work by touch or fly as a missile](MAGIC.md#how-spells-work) can miss.
 
 #### The enemies' strongest spells
 
-[Expect powerful enemies to use their highest level spells](MAGIC.md#spell-lists). **Both games.**
+Some strong enemies [know spells](MAGIC.md#spell-lists) that the original games never let them cast. Now they cast them.
 
 #### Resting as in AD&D
 
-[Healers use their remaining cures before you sleep. One night may leave you wounded](MAGIC.md#resting). **Both games.**
+Before the party sleeps, [the healers use up their cures](MAGIC.md#resting). Sleep itself heals little, so after a hard fight one night may not be enough.
 
 ## More character customization
 
 ### Weapon specialization
 
-[Train with chosen weapons for more attacks, better aim and extra damage](WEAPON-SPECS.md). **Both games.**
+[Warriors train in the weapons they choose](WEAPON-SPECS.md). With those they strike more often, hit better and do more damage.
 
-- Choose from 22 weapon types for training. **Both games.**
-- Keep training with weapons and developing your kit past level 13. **Wake of the Ravager only.**
-- Warriors attack at their normal rate with weapons outside their specialities. **Both games.**
+- There are 22 kinds of weapon to choose from.
+- With any other weapon, a warrior attacks at the normal rate.
+- Training goes on past level 13, and so do the kits. **Wake of the Ravager only.**
 
 ### Kits
 
-[Give a new character a speciality with strengths and drawbacks](KITS.md). **Both games.**
+[A kit](KITS.md) makes a new character a specialist. Each one gives something and costs something.
 
 ### STORE and RECALL on the creation screen
 
-[Keep a roll while you try for a better one](CHARACTERS.md#on-the-creation-screen). **Both games.**
+[**STORE** keeps a good roll](CHARACTERS.md#on-the-creation-screen) while you try for a better one, and **RECALL** brings it back.
 
 ### Fuller starting gear
 
-[Start with weapons and armour your class and kit can use](CHARACTERS.md#the-classes). **Both games.**
+New characters start with [weapons and armour that suit their class and kit](CHARACTERS.md#the-classes).
 
 ### The game's own party
 
-[Start without making characters to try four companions with their own specialities](CHARACTERS.md#the-games-own-party). **Both games.**
+The four adventurers you get when you make no party of your own [have specialities too](CHARACTERS.md#the-games-own-party).
 
 ## New content
 
-**Story spoilers ahead.** There are also returning visitors and many new conversations. **Both games.**
+**Story spoilers from here on.** Beside what is listed below, there are many new conversations, and some visitors come back.
 
 ### New wizard spells
 
-[Learn six more spells, including Fogbolt and Spook](MAGIC.md#spell-lists). **Both games.**
+There are [six new wizard spells](MAGIC.md#the-mods-new-spells) of levels 1 and 2, Fogbolt and Spook among them.
 
 ### Nine high-level wizard spells (Wake of the Ravager)
 
-[Learn nine more wizard spells at levels 8 and 9](MAGIC.md#spell-lists). **Wake of the Ravager only.**
+[Nine more spells](MAGIC.md#new-wizard-spells-in-wake), of levels 8 and 9, wait for wizards who get that far. Mislead, of level 6, is also for thieves of high level. **Wake of the Ravager only.**
 
 ### 6th-level priest spells
 
-[Clerics and druids can cast Heal, Harm and other 6th-level spells from level 11](MAGIC.md#spell-lists). **Both games.**
+From level 11, clerics and druids can cast [Heal, Harm and other spells of level 6](MAGIC.md#new-priest-spells).
 
 ### Celgor
 
-[If Celgor survives the opening fight, he sells scrolls in the pens](PEOPLE.md#celgor). **Shattered Lands only.**
+[Celgor](PEOPLE.md#celgor), the defiler in the opening show, can win his fight. If he does, he sells scrolls in the slave pens. **Shattered Lands only.**
 
 ### Semyon
 
-[Rescue Semyon in the arena to take him with you when Scar breaks out](PEOPLE.md#semyon). **Shattered Lands only.**
+[Semyon](PEOPLE.md#semyon), a prisoner in the arena, can be rescued. He joins you when you break out with Scar. **Shattered Lands only.**
 
-- Look for Thornwall on the rack after Semyon tells his story. **Shattered Lands only.**
+- Once he has told you his story, Thornwall is on the weapon rack. **Shattered Lands only.**
 
 ### The cooked vulture
 
-[Share the vulture with Dinos for experience and a full rest](PEOPLE.md#the-cooked-vulture). **Shattered Lands only.**
+[Dinos shares a meal of vulture](PEOPLE.md#the-cooked-vulture) with you, which gives experience and does as much good as a full rest. **Shattered Lands only.**
 
 ### Defilers' scrolls
 
-[Defilers can drop a spell scroll when they die](ITEMS.md#the-mods-new-items). **Both games.**
+[A defiler may carry a spell scroll](ITEMS.md#the-mods-new-items), which you find on the body.
 
 ### New items
 
-Find [magic weapons](ITEMS.md#every-magic-item), armour and lights in shops, chests and on enemies. **Both games.**
+There are new [magic weapons](ITEMS.md#every-magic-item), armour and lights in shops, in chests and on enemies.
 
-- Look for the Elven Leader's Gythka +2 and the caravan's Cahulaks +2. **Shattered Lands only.**
-- Find six weapon types from the sequel, including the two-handed sword. **Shattered Lands only.**
-- Buy plain weapons in more materials. **Shattered Lands only.**
-- Find the missing pieces of bone scale and leather armour. **Shattered Lands only.**
-- Thri-kreen can wear Chitinward armour. **Both games.**
-- Carry a torch, lantern or glowing weapon to light your way. **Both games.**
-- Search for books that permanently raise your abilities. **Shattered Lands only.**
-- Check the locked chest near the head templar for traps. **Shattered Lands only.**
+- Torches, lanterns and glowing weapons light your way.
+- A thri-kreen can wear one kind of armour, the Chitinward.
+- The elven leader has a Gythka +2, and the caravan a pair of Cahulaks +2. **Shattered Lands only.**
+- Six kinds of weapon come over from Wake, the two-handed sword among them. **Shattered Lands only.**
+- Shops sell plain weapons in more materials. **Shattered Lands only.**
+- The missing pieces of bone scale and leather armour are there to be found. **Shattered Lands only.**
+- Some books raise a score for good. **Shattered Lands only.**
+- The head templar has a locked chest. Look for a trap before you open it. **Shattered Lands only.**
 
 ### The champions' bout
 
-[Return to the arena after killing Scar to face seven champions](PEOPLE.md#the-champions-bout). **Shattered Lands only.**
+[Seven champions](PEOPLE.md#the-champions-bout) wait for you in the arena once you have killed Scar. **Shattered Lands only.**
 
 ### New creatures in the arena
 
-[Face silt runners on your second visit and tougher creatures later](PEOPLE.md#the-arenas-new-creatures). **Shattered Lands only.**
+[Silt runners](PEOPLE.md#the-arenas-new-creatures) fight on your second trip to the arena, and stronger creatures come later. **Shattered Lands only.**
 
-- Scar and his allies wield cahulaks and great axes. **Shattered Lands only.**
+- Scar and his men fight with cahulaks and great axes. **Shattered Lands only.**
 
 ### Uses for leftover items
 
-[Four keepsakes, including Kel's Dreaming Eye, have new uses](PEOPLE.md#uses-for-leftover-items). **Shattered Lands only.**
+[Four keepsakes](PEOPLE.md#uses-for-leftover-items) that had no use, such as Kel's Dreaming Eye, now have one. **Shattered Lands only.**
 
 ### Life in the slave pens
 
-- [Bribe Kurzak to buy a replacement for a broken weapon](PEOPLE.md#kurzak-sells-weapons). **Shattered Lands only.**
-- [Legcrusher attacks alone by the fountain](PEOPLE.md#legcrusher-at-the-fountain). **Shattered Lands only.**
+- [Kurzak sells you a new weapon](PEOPLE.md#kurzak-sells-weapons) when yours breaks, if he has taken a bribe from you before. **Shattered Lands only.**
+- [Legcrusher may come for you alone](PEOPLE.md#legcrusher-at-the-fountain), by the fountain. **Shattered Lands only.**
 
 ### Festivals
 
-[Shops charge 10% less on festival days](PLAYING-WITH-THE-MOD.md#festivals). **Both games.**
+[On a festival day](PLAYING-WITH-THE-MOD.md#festivals) shops ask 10% less.
 
-- Win extra purses and festival prizes in the arena. **Shattered Lands only.**
+- The arena's crowd throws more coins, and there are prizes to win. **Shattered Lands only.**
 
 ### Make your own area
 
-Run `Area Editor.bat` to build a map and connect it to the game. **Both games.**
+`Area Editor.bat` opens an editor in which you draw a map of your own and connect it to the game.
 
 ### The Grey Isles
 
-[Follow the road east from the Elven Slavers' camp to reach the Grey Isles](PLAYING-WITH-THE-MOD.md#the-grey-isles). **Shattered Lands only.**
+[The Grey Isles](PLAYING-WITH-THE-MOD.md#the-grey-isles) are a new journey in four acts. The road there begins east of the Elven Slavers' camp. **Shattered Lands only.**
 
 ### The City of Draj
 
-[Enter Draj after the final battle](PLAYING-WITH-THE-MOD.md#the-city-of-draj). **Shattered Lands only.**
+[The City of Draj](PLAYING-WITH-THE-MOD.md#the-city-of-draj) opens once you have won the final battle. **Shattered Lands only.**
 
 ## The engine: GOG's DOSBox or DOSBox-X
 
-[Choose which version of DOSBox runs the game](ENGINES.md). **Both games.**
+You can choose [which version of DOSBox](ENGINES.md) runs the game.
 
 ## Game speed
 
-[Choose a speed or use Steady pace to keep the party moving smoothly](PLAYING-WITH-THE-MOD.md#game-speed). **Both games.**
+There are [three speeds](PLAYING-WITH-THE-MOD.md#game-speed). **Steady pace** keeps the party walking smoothly on a busy map.
 
 ## Day and night
 
-[Carry a light after dark to see your enemies and aim at them](PLAYING-WITH-THE-MOD.md#day-and-night). **Both games.**
+[Night falls outdoors](PLAYING-WITH-THE-MOD.md#day-and-night), and in the dark it is harder to hit. A light that you carry shows you your enemies again.
 
-- Watch for extra hunters in the wilderness after dark. **Shattered Lands only.**
-- Watch for feyrs in Tyr at night. **Wake of the Ravager only.**
-- Visit the elves after dark to trade, gamble or dance. **Both games.**
-- Undead hit more often and are harder to turn at night. **Both games.**
-- Fire priests cast stronger spells outdoors by day. **Both games.**
+- [Shinobi, Assassins, Shadowblades and Stalkers](PLAYER-GUIDE.md#hitting) see in the dark. Other thieves and rangers have a chance to.
+- The undead hit more often at night, and are harder to turn.
+- Fire priests cast stronger spells by day, under the open sky.
+- The elves trade, gamble and dance after dark.
+- More enemies hunt in the wilderness at night. **Shattered Lands only.**
+- Feyrs hunt in Tyr at night. **Wake of the Ravager only.**
 
 ## Travel time and waiting
 
-[Journeys take time. Wait at a fire to choose when to set out](PLAYING-WITH-THE-MOD.md#travel-and-waiting). **Both games.**
+[A journey takes hours](PLAYING-WITH-THE-MOD.md#travel-and-waiting) of the game's day. At a fire you can wait for the hour you want.
 
 ## Travel by the world map
 
-[Choose a place you have visited to travel there by road](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map). **Both games.**
+[The world map](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map) takes you by road to any place you have already been.
 
 ## The Merchants' Calendar
 
-[Track birthdays and festival days on the calendar of Athas](PLAYING-WITH-THE-MOD.md#the-merchants-calendar). **Both games.**
+[The calendar of Athas](PLAYING-WITH-THE-MOD.md#the-merchants-calendar) shows the date and the festivals.
 
 ## Picture and music
 
-[Choose a window size and a picture filter](ENGINES.md#the-picture). **Both games.**
+You can choose [the window's size and a filter for the picture](ENGINES.md#the-picture).
 
-- Choose a music device for the soundtrack. **Shattered Lands only.**
+- You can also choose the device that plays the music. **Shattered Lands only.**
 
 ## Dark Sun Recompiled
 
-[Play in a wide view with smooth scrolling and map zoom](RECOMPILED.md). **Both games.**
+[Dark Sun Recompiled](RECOMPILED.md) runs both games in widescreen, with smooth scrolling and a zoom.
 
-- See people and creatures move while standing still. **Both games.**
-- Choose spells, powers and a kit on the wide creation screen, with advice beside them. **Both games.**
-- Set your starting zoom and adjust how the map scrolls. **Both games.**
-- Watch a fight without the map jumping to whoever acts. **Both games.**
-- Examine an item in wide view to see its full name and powers. **Both games.**
-- [Keep your older save](PLAYING-WITH-THE-MOD.md#saving-and-loading) when a new one comes out damaged. **Both games.**
+- People and creatures move while they stand.
+- The map stays still in a fight, whoever's turn it is.
+- The wide creation screen has room for your kit, spells and powers, and explains each choice.
+- The wide item box gives an item's full name and powers.
+- You can set the zoom at the start and how the map scrolls.
+- If a new save comes out damaged, [you can keep the older one](PLAYING-WITH-THE-MOD.md#saving-and-loading).
 
 ## Wake of the Ravager
 
-[Bring your party and its story into the sequel](RAVAGER.md). **Wake of the Ravager only.**
+[Your party can go on into Wake](RAVAGER.md) with its gear and its story. **Everything in this part is in Wake of the Ravager only.**
 
-- Custom maps can remember choices you made in Shattered Lands. **Wake of the Ravager only.**
-- Your roster and saves are converted in place, after a backup. [Keep a copy](RAVAGER.md#your-sequel-saves-are-converted). **Wake of the Ravager only.**
-- Learn the new wizard spells from spellbooks. **Wake of the Ravager only.**
-- Find Bracers of Defense with different armour ratings. **Wake of the Ravager only.**
-- Rescue Helmine for a Net +1. **Wake of the Ravager only.**
-- Find nineteen of the sequel's own items and seven psionic bracelets that nobody had in the original game. They are on enemies, in shops and on bodies ([what they are and where](ITEMS-RAVAGER.md#wake-of-the-ravagers-items)). **Wake of the Ravager only.**
-- Collect all four pieces of the Warden's Plate. **Wake of the Ravager only.**
-- Look for a Ring of Protection +3, Cloak of Protection +2 and Robe +3. **Wake of the Ravager only.**
-- Identify special items by names such as Sandstrider and Drakeclaw. **Wake of the Ravager only.**
-- Weapons weigh the same as in Shattered Lands. **Wake of the Ravager only.**
-- Watch the game clock for story deadlines. **Wake of the Ravager only.**
+- Your characters and saves there are converted in place, after a backup. [Keep a copy of your own too](RAVAGER.md#your-sequel-saves-are-converted).
+- Maps that players make can remember what you did in Shattered Lands.
+- Spellbooks teach the new wizard spells.
+- [Nineteen of the game's own items and seven psionic bracelets](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) that nobody had can now be found, on enemies, in shops and on bodies.
+- The four pieces of the Warden's Plate are there too.
+- New finds include a Ring of Protection +3, a Cloak of Protection +2, a Robe +3 and several Bracers of Defense.
+- Helmine gives you a Net +1 when you rescue her.
+- Special items have names of their own, such as Sandstrider and Drakeclaw.
+- Weapons weigh what they do in Shattered Lands.
+- The story's deadlines go by the game's clock.
 
 ### Shattered Lands' screens and icons in the sequel
 
-[Use the first game's layout and icons in the sequel](RAVAGER.md#shattered-lands-look-in-the-sequel). **Wake of the Ravager only.**
+[The menus and icons of Shattered Lands](RAVAGER.md#shattered-lands-look-in-the-sequel) take the place of Wake's own. **Wake of the Ravager only.**
 
-- See familiar pictures for items shared by both games. **Wake of the Ravager only.**
+- Items that are in both games have the same picture. **Wake of the Ravager only.**
 
 ## Saves
 
 ### More saves
 
-[Keep 40 saves on four pages](PLAYING-WITH-THE-MOD.md#saving-and-loading). **Both games.**
+There is room for [40 saves, on four pages](PLAYING-WITH-THE-MOD.md#saving-and-loading).
 
 ### Quick save, quick load and autosave
 
-[Press F5 to save or F9 to choose a quick save](PLAYING-WITH-THE-MOD.md#saving-and-loading). **Both games.**
+[**F5** saves at once](PLAYING-WITH-THE-MOD.md#saving-and-loading), and **F9** offers the newest quick save to load.
 
-- Get automatic saves when you change areas or finish a fight. **Both games.**
+- The game also saves by itself when you enter a new area or finish a fight.
 
 ### Saves under their names
 
-[The Loader keeps a copy of each manual save under its name](LOADER.md#named-saves). **Both games.**
+The Loader [keeps a copy of every save](LOADER.md#named-saves) that you make yourself, under the name you gave it.
 
 ### The ADD list shows the character
 
-[Preview a character before adding them to your party](PLAYING-WITH-THE-MOD.md#saving-and-loading). **Both games.**
+The list of characters [shows you each of them](PLAYING-WITH-THE-MOD.md#saving-and-loading) before you add one to the party.
 
 ### More characters
 
-[Keep up to 29 characters on the roster](PLAYING-WITH-THE-MOD.md#saving-and-loading). **Shattered Lands only.**
+The game keeps [29 characters](PLAYING-WITH-THE-MOD.md#saving-and-loading), where it showed 19. **Shattered Lands only.**
 
 ## Expanded features
 
 ### The leader's CHA at shops
 
-[Choose a leader with high Charisma to pay less in shops](PLAYING-WITH-THE-MOD.md#shops). **Both games.**
+[Shops ask less](PLAYING-WITH-THE-MOD.md#shops) if your leader has a high Charisma.
 
-- Shops pay 60% of an item's price. **Both games.**
-- Plain stone, bone and obsidian weapons sell for more. **Both games.**
+- When you sell, you get 60% of an item's price.
+- Plain weapons of stone, bone and obsidian are worth more than they were.
 
 ### Buying back magical items
 
-[Return to the same merchant to buy back magic gear you sold](PLAYING-WITH-THE-MOD.md#shops). **Both games.**
+A merchant keeps [the magic items you sold](PLAYING-WITH-THE-MOD.md#shops), so you can buy them back.
 
 ### Shapeshift
 
-[From level 7 a druid can change shape and heal three times a day](PLAYER-GUIDE.md#shapeshift). **Both games.**
+From level 7, [a druid can turn into a beast](PLAYER-GUIDE.md#shapeshift) three times a day. Each change heals some wounds.
 
-- Take the shape of a fire drake from level 17. **Wake of the Ravager only.**
+- From level 17 the druid can become a fire drake. **Wake of the Ravager only.**
 
 ### Improved thieving
 
 #### Thief skills from AD&D's table
 
-[Your thief level, race and abilities set your chances of success](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). **Both games.**
+[A thief's chances](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) come from the thief's level, race and scores.
 
 #### Hiding in shadows to backstab
 
-[Hide away from enemies, then sneak up behind one to strike](PLAYER-GUIDE.md#hiding-in-shadows). **Both games.**
+[A thief can hide in a fight](PLAYER-GUIDE.md#hiding-in-shadows) and then strike as if from behind.
 
-- Stay clear of every square a large enemy occupies before hiding. **Both games.**
-- Only your first attack can multiply the weapon roll for a backstab. **Both games.**
-- Move behind your foe to keep the bonus on later attacks. **Both games.**
+- To hide, keep clear of enemies. A large one takes up more than one square, and each of them counts.
+- Only the first backstab in a round multiplies the weapon's dice.
+- Later attacks keep the bonus to hit if you stand behind the enemy.
 
 #### Picking pockets
 
-[Choose Pick Pockets on USE and click someone in sight. Getting caught can start a fight](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). **Both games.**
+The button **Pick Pockets** on the USE screen [lets a thief steal](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) from anyone in sight. Whoever is caught may have to fight.
 
-- Gain a thief level to retry a failed lock or a pocket where you were caught. **Both games.**
-- Wear a cloak, boots or a belt to improve thief skills. **Both games.**
+- After a failed lock, or a pocket where you were caught, you need a new thief level to try again.
+- Some cloaks, boots and belts make a thief better.
 
 #### Reading old writing
 
-[Thieves can decipher Dagolar's book in Shattered Lands and two texts in the sequel](RAVAGER.md#other-deadlines-and-encounters). **Both games.**
+[Thieves can read old writing](RAVAGER.md#other-deadlines-and-encounters): Dagolar's book in Shattered Lands, and two texts in Wake.
 
 ## Graphics
 
 ### Elves and half-elves
 
-[Pointed ears and different faces help you tell elves and half-elves apart](PLAYING-WITH-THE-MOD.md#how-the-party-looks). **Both games.**
+[Elves have pointed ears](PLAYING-WITH-THE-MOD.md#how-the-party-looks), and half-elves have faces and figures of their own.
 
 ### What the party wears
 
-[See each character's class, clothes and equipment on the map and in the inventory](PLAYING-WITH-THE-MOD.md#how-the-party-looks). **Both games.**
+[Clothes, armour and weapons](PLAYING-WITH-THE-MOD.md#how-the-party-looks) show on the map and in the inventory.
 
 ### The people's weapons
 
-[Many opponents carry their own weapons and shields in plain sight](PLAYING-WITH-THE-MOD.md#how-the-party-looks). **Both games.**
+Many people [carry their weapons and shields](PLAYING-WITH-THE-MOD.md#how-the-party-looks) where you can see them.
 
-- Opponents benefit from worn armour and jewellery as soon as combat starts. **Both games.**
+- The armour and jewellery they wear protect them from the start of a fight.
 
 ### Shadows
 
-[Living creatures cast shadows](PLAYING-WITH-THE-MOD.md#how-the-party-looks). **Both games.**
+[Living creatures cast shadows](PLAYING-WITH-THE-MOD.md#how-the-party-looks).
 
 ### Dust
 
-[Footsteps stir up dust on sand and dirt](PLAYING-WITH-THE-MOD.md#how-the-party-looks). **Both games.**
+[Steps on sand and dirt](PLAYING-WITH-THE-MOD.md#how-the-party-looks) raise dust.
 
 ### See-through figures
 
-[You can still see the outline of a hidden or invisible companion](PLAYING-WITH-THE-MOD.md#how-the-party-looks). **Both games.**
+A companion who is hidden or invisible [stays on the map as a see-through figure](PLAYING-WITH-THE-MOD.md#how-the-party-looks).
 
 ### The sequel redrawn
 
-[People and monsters match the look of Shattered Lands](RAVAGER.md#shattered-lands-look-in-the-sequel). **Wake of the Ravager only.**
+[Wake's people and monsters are redrawn](RAVAGER.md#shattered-lands-look-in-the-sequel) in the style of Shattered Lands. **Wake of the Ravager only.**
 
 ## Controls
 
 ### Choosing an enemy: Tab, Enter and the rings
 
-[Tab picks a foe, Shift+Tab goes back and Enter attacks. A red ring marks your target](PLAYING-WITH-THE-MOD.md#choosing-an-enemy-tab-and-enter). **Both games.**
+[**Tab** chooses an enemy](PLAYING-WITH-THE-MOD.md#choosing-an-enemy-tab-and-enter) and puts a red ring round it, **Shift+Tab** goes back, and **Enter** attacks.
 
 ### Scrolling the map
 
-[Hold the mouse wheel down and drag the map](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). **Both games.**
+[Hold the mouse wheel down](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer) and drag to move the map.
 
 ### The view in fights
 
-[The view stays still until the moving figure leaves the screen](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). **Both games.**
+In a fight [the view stays where it is](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer) until whoever moves walks off the screen.
 
 ### Looking round in the enemies' turns
 
-[Scroll while enemies act to plan your next move](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). **Both games.**
+[You can scroll the map](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer) while the enemies act, and plan your own turn.
 
 ### The pointer in scenes, and where it starts
 
-[Click to skip a scene](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). **Both games.**
+[A click skips a scene](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer).
 
-Click to end a voice in a spoken scene, on Dark Sun Recompiled. **Wake of the Ravager only.**
+- On Dark Sun Recompiled a click also ends a voice in a spoken scene. **Wake of the Ravager only.**
 
 ### The whole party in view
 
-[Start or load a game with the whole party in view](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). **Both games.**
+When you start or load a game, [you see the whole party](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer), not the leader alone.
 
 ### Spells on the Effects screen
 
-[Clicking a spell leaves it active, except for Anti-Magic Shell in the sequel](PLAYING-WITH-THE-MOD.md#what-the-screens-show). **Both games.**
+[A click on a spell](PLAYING-WITH-THE-MOD.md#what-the-screens-show) no longer ends it. In Wake it still ends Anti-Magic Shell.
 
 ## Always on
 
 ### THAC0, saves and thief skills
 
-[Check your THAC0, saving throws and thief skills in the inventory](PLAYING-WITH-THE-MOD.md#what-the-screens-show). **Both games.**
+[The inventory shows](PLAYING-WITH-THE-MOD.md#what-the-screens-show) your THAC0, your saving throws and a thief's skills.
 
 ### The creation screen
 
-[See how your ability scores affect your aim as you build your character](CHARACTERS.md#on-the-creation-screen). **Both games.**
+[The creation screen shows](CHARACTERS.md#on-the-creation-screen) how your scores change your aim while you build a character.
 
-- Choose your own class and discipline from a blank starting screen. **Both games.**
+- Nothing is chosen for you at first, so class and discipline are your own choice.
 
 ### Spell slots on the USE screen
 
-[See how many spells you can still cast at each level](PLAYING-WITH-THE-MOD.md#what-the-screens-show). **Both games.**
+[The USE screen shows](PLAYING-WITH-THE-MOD.md#what-the-screens-show) how many spells of each level you can still cast.
 
 ### Charges in item boxes
 
-[Check charges, weapon weight and thief bonuses when you examine an item](PLAYING-WITH-THE-MOD.md#what-the-screens-show). **Both games.**
+[An item's box](PLAYING-WITH-THE-MOD.md#what-the-screens-show) tells its charges, its weight and what it adds to a thief's skills.
 
 ### The Effects screen
 
-[Check your kit, weapon training and remaining charges](PLAYING-WITH-THE-MOD.md#what-the-screens-show). **Both games.**
+[The Effects screen](PLAYING-WITH-THE-MOD.md#what-the-screens-show) also has your kit, your weapon training and the charges that are left.
 
 ### What a scroll says
 
-[See whether you learnt a spell and why an attempt failed](PLAYING-WITH-THE-MOD.md#what-the-screens-show). **Both games.**
+After you use a scroll, [the game tells you](PLAYING-WITH-THE-MOD.md#what-the-screens-show) whether you learnt the spell and, if not, why.
 
 ### No manual check
 
-[Start playing without looking up a word in the printed manual](PLAYING-WITH-THE-MOD.md#no-manual-check). **Both games.**
+[The games no longer ask](PLAYING-WITH-THE-MOD.md#no-manual-check) for a word from the printed manual.
 
 ### Preservers' first spells
 
-[Choose your starting spells when you finish making a preserver](CHARACTERS.md#on-the-creation-screen). **Both games.**
+A preserver's [first spells](CHARACTERS.md#on-the-creation-screen) are yours to pick when you make the character.
 
 ### Psionic powers at creation
 
-[Pick each character's powers before you start](CHARACTERS.md#on-the-creation-screen). **Both games.**
+You also [pick everyone's psionic powers](CHARACTERS.md#on-the-creation-screen) before the game begins.
 
 ### Psionic defence modes
 
-[Your character automatically uses the best available defence against a mental attack](PLAYER-GUIDE.md#psionics). **Both games.**
+Against an attack on the mind, a character [uses the best defence](PLAYER-GUIDE.md#psionics) they have, without being told.
 
 ### The game menu
 
-[Press Esc for party controls, travel, saves and the list of keys](PLAYING-WITH-THE-MOD.md#the-game-menu-esc). **Both games.**
+**Esc** opens [a menu](PLAYING-WITH-THE-MOD.md#the-game-menu-esc) with your party, the maps, your saves and the list of keys.
 
-- Read conversations and check quests in the Journal. **Both games.**
-- Check your controller buttons under Keys in Dark Sun Recompiled. **Both games.**
-- Choose Restart to start again from the game menu. **Both games.**
+- The Journal in it keeps your conversations and quests.
+- In Dark Sun Recompiled the page **Keys** also shows a controller's buttons.
+- **Restart** goes back to the title menu, for a new game.
 
 ### Looting a body: T and Shift+T
 
-[Press T to take everything or Shift+T to leave plain weapons behind](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i). **Both games.**
+**T** [takes everything](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i) from a body or a chest. **Shift+T** leaves the plain weapons.
 
 ### Selling plain gear: S
 
-[Press S to see the offer for the plain gear in the open backpack](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i). **Both games.**
+In a shop, **S** [offers the plain gear](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i) in the open backpack and shows what you would get for it.
 
 ### M, U and I: open a screen, close it again
 
-[Toggle the overhead map with M, USE with U and the inventory with I](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i). **Both games.**
+**M**, **U** and **I** [open the overhead map, USE and the inventory](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i). The same key closes them.
 
 ### Magic items' icons
 
-[Magic items glow in the same colours in both games](ITEMS.md#icons-and-names). **Both games.**
+[Magic items glow](ITEMS.md#icons-and-names) in the same colours in both games.
 
 ### Spells on the ground
 
-[Lasting priest spells show where they affect the map](PLAYING-WITH-THE-MOD.md#how-the-party-looks). **Both games.**
+[Priest spells that last](PLAYING-WITH-THE-MOD.md#how-the-party-looks), such as Blade Barrier, can be seen on the ground.
 
 ## The Loader
 
-- [Start either game with your saved options](LOADER.md#the-loaders-window). **Both games.**
-- Follow each roll and its result in the [dice log](DICE-LOG.md). **Both games.**
-- Inspect each party member on the [Characters tab](LOADER.md#the-characters-tab). **Both games.**
-- Read past conversations with portraits on the [Journal tab](LOADER.md#the-journal-tab). **Both games.**
-- Press Ctrl+F to search the journal or dice log. **Both games.**
-- The Loader tells you when a new release is available. **Both games.**
-- Turn optional rules and extra content on or off. **Both games.**
-- [Enlarge text and use the keyboard to reach every control](LOADER.md#accessibility). **Both games.**
-- [Save a report about a crash, freeze or item](README.md#crash-freeze-and-item-reports). **Both games.**
-- Open Help to read or search the manual offline. **Both games.**
+- [The Loader](LOADER.md#the-loaders-window) starts either game with your options.
+- [The dice log](DICE-LOG.md) tells each roll and what came of it.
+- [The Characters tab](LOADER.md#the-characters-tab) has everyone's full sheet.
+- [The Journal tab](LOADER.md#the-journal-tab) keeps your conversations, with portraits.
+- **Ctrl+F** finds a word in the Journal or the dice log.
+- You can turn optional rules and new content on and off.
+- [Larger text and the keyboard](LOADER.md#accessibility) make every part of the window easier to use.
+- [Reports](README.md#crash-freeze-and-item-reports) of a crash, a freeze or a lost item are written for you.
+- [The manual](README.md) opens under **Help**, and needs no internet.
+- The Loader tells you when a new version is out.

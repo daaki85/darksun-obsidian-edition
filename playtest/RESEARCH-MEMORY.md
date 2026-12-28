@@ -306,7 +306,7 @@ raised before stopping.
   regeneration can wake it first (Gerakis did).
 - **Monster powers on demand** (logs/2026-11-09-group-4.md): `kinds.py CREATURE=KIND` writes a
   creature record's kind (+16h); a kind's properties and resistance class then apply to it (15/13
-  the shadows' STR drain, 3 the babau's deadly poison, 38 the Styr's breath, 39 the Djinn's
+  the shadows' STR drain, 3 the babau's corroding touch, 38 the Styr's breath, 39 the Djinn's
   first-turn invisibility and images, 40 the Tari's disease). **The hit powers come with melee hits
   only** (7A6BAh): the ambush's Arena Guards (bows) never brought one; the Guards (two clubs) did,
   and only from the first attack set (the off hand's hits brought none). A kind set on a creature

@@ -11,7 +11,7 @@ Beasts and mindless things have a sheet's plain 12s in both games, so theirs is 
 """
 
 import random
-from typing import Callable, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Callable, NamedTuple, Optional, Sequence, Tuple
 
 from . import game, kits
 

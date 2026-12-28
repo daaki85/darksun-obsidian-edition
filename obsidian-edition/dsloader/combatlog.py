@@ -140,7 +140,7 @@ SAVE = re.compile(r"(?P<who>.+?)'s saving throw vs (?P<what>.+?): d20 = (?P<d20>
 RESIST = re.compile(r"(?P<who>.+?) magic resistance (?P<pct>\d+)% vs (?P<what>.+?): d100 = (?P<roll>\d+) -> "
                     r"(?P<result>.+)")
 DAMAGE_ROLL = re.compile(r"(?P<what>.+?) damage: (?P<dice>\S+) = (?:\[[^\]]*\](?: [+-]\s?\d+)? = )?(?P<total>\d+)")
-PERCENT = re.compile(r"(?P<what>.+?): d100 = (?P<roll>\d+), needs (?P<need>-?\d+) or less.*-> (?P<result>.+)")
+PERCENT = re.compile(r"(?P<what>.+?): (?:d100|(?<=uses Night Vision: )d20) = (?P<roll>\d+), needs (?P<need>-?\d+) or less.*-> (?P<result>.+)")
 ROUND = re.compile(r"Round (?P<n>\d+)")
 ROUND_PASSED = re.compile(r"(?P<rounds>Rounds? \d+(?:-\d+)?) (?:go|goes) by at once: (?P<reason>.+)")
 # a spell's attack roll (dicelog's _spell_to_hit: SPELL_HIT's missile and hostile touch spells)
@@ -153,6 +153,8 @@ A_ROLL = re.compile(r"\bd\d+ = |\b\d+d\d+\b")  # (a line with a die cast in it)
 BIRTHDAY = re.compile(r"\d+ \w+ is .+'s birthday: ")  # (aging.birthdays: kept out of a fight too, with no roll)
 FESTIVAL = re.compile(r"Today is .+, the (?:\w+ day of the festival|first day of the Year of .+|middle of the Year of .+)\.$")  # (tyrcalendar.festival_line: kept too)
 HOURS = re.compile(r"The party (?:traveled|waited|rested) \d+ (?:minute|hour|day)s?\b.*\.$")  # (camp.py: kept too)
+RAISED = re.compile(r".+ is (?:raised with 1 less CON\b.*|gone for good)$")  # (deathrules.py: kept too)
+KEPT = (BIRTHDAY, FESTIVAL, HOURS, RAISED)
 NOT_A_FIGHT_ROLL = ("Character creation",)  # (rolls out of the game: not the panel's)
 
 
@@ -213,7 +215,7 @@ def shorten(line: str, level: str) -> Optional[str]:
             return f"{m.group('who')} resists {m.group('what')}" if resisted else None
         return f"{m.group('who')} {'resists' if resisted else 'fails to resist'} {m.group('what')} " \
                f"(MR {m.group('pct')}%: {m.group('roll')})"
-    m = PERCENT.match(text)  # (a thief's skills, a scroll learnt)
+    m = PERCENT.match(text)  # (a thief's skills, a scroll learnt, Night Vision's d20)
     if m:
         result = m.group("result").split(":")[0]  # (what it means: the log has it)
         if level == MINIMAL:
@@ -249,14 +251,15 @@ class Log:
 
     def add(self, lines: Sequence[str], rolls_only: bool = False) -> None:
         """LINES into the log; ROLLS_ONLY (out of a fight), only those with a roll in them (a
-        thief's skill, a save, a scroll learned), a birthday, a festival's day, and the lines under them."""
+        thief's skill, a save, a scroll learned), a birthday, a festival's day, what came
+        of a Raise Dead, and the lines under them."""
         keep = self._keep  # (lines under a line in an earlier batch go with it)
         for line in lines:
             if not line.strip() or line.startswith(NOT_THE_FIGHT):
                 continue
             if rolls_only:
                 if not line.startswith(" "):
-                    keep = bool(A_ROLL.search(line) or BIRTHDAY.match(line) or FESTIVAL.match(line) or HOURS.match(line)) and not line.startswith(NOT_A_FIGHT_ROLL)
+                    keep = bool(A_ROLL.search(line) or any(kept.match(line) for kept in KEPT)) and not line.startswith(NOT_A_FIGHT_ROLL)
                 if not keep:
                     continue
             if len(self.lines) == self.lines.maxlen:

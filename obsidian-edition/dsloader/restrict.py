@@ -17,9 +17,11 @@ PROBE_CAN_USE does this in the game; this is its model, for the tests and the Lo
   cleric keeps the ranger's): air, missile and thrown weapons, daggers and cahulaks; earth, stone,
   obsidian, metal and wood; fire, obsidian; water, bone and wood.
 
-- A multiclass preserver, or a human who has been a preserver and a fighter, gladiator or ranger
-  (in either order): no spells, wizard or priest, while it wears armour (DSCLOG's PROBE_NO_CAST,
-  at the game's test for its "No spell use" effect); a shield doesn't count.
+- A multiclass preserver, or a human who has been a preserver and anything else (in either
+  order): no preserver spells while it wears armour (DSCLOG's PROBE_NO_CAST, at the
+  game's test for its "No spell use" effect); a shield doesn't count. Its priest spells, a cleric's
+  or a ranger's, it casts all the same (Daaki, 2026-12-28; the Player's Handbook's multi-class
+  priest "retains all his normal priest abilities").
 
 A human who was a fighter, gladiator or ranger and has changed class keeps the weapons it
 specialized in, whatever the new class allows, once its new class's level has passed the old
@@ -279,23 +281,13 @@ def dual_warrior(sheet: bytes) -> bool:
         and any(c in before for c in classes[1:])
 
 
-def class_and_warrior(sheet: bytes, cls: int) -> bool:
-    """Whether the character has class CLS and a fighter, gladiator or ranger class (DSCLOG's
-    CLASS_AND_WARRIOR)."""
-    classes = sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3]
-    return cls in classes and any(c in WARRIORS for c in classes)
-
-
 def no_spells(sheet: bytes, worn: Iterable[bytes]) -> bool:
-    """Whether a character can't cast for the armour it wears (the type records of what it has on
-    its arms, legs, head and chest): a multiclass preserver, or a human who has been a preserver
-    and a warrior; with kits, Ar'Anda (kits.own_light_cast) only in armour that isn't light."""
+    """Whether a character can't cast its preserver spells for the armour it wears (the type records of what it has on
+    its arms, legs, head and chest): a preserver with another class, a human's
+    earlier or later one too; with kits, Ar'Anda (kits.own_light_cast) only in armour that isn't light."""
     from . import kits
     classes = [c for c in sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3] if c]
-    if sheet[game.SHEET_RACE] == game.HUMAN:
-        if not class_and_warrior(sheet, PRESERVER):
-            return False
-    elif len(classes) < 2 or PRESERVER not in classes:
+    if len(classes) < 2 or PRESERVER not in classes:
         return False
     if game.RULES_IN_FORCE & game.RULE_KITS and kits.own_light_cast(sheet):
         return any(is_armour(t) and not is_light(t) for t in worn)

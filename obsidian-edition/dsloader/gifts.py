@@ -156,7 +156,11 @@ def _sites(script: int, code: bytes, ops: List, sequel: bool) -> Iterator[Tuple[
             continue
         many, item, to, giver = asked
         kept = KEPT[sequel].get((script, op.at))
-        body, says = i + 2, False
+        # (a wait or a cleared box alone is no word of the giver's: the Outcast's silk armor fell unsaid. They come first, then the line)
+        waits = i + 2
+        while waits < len(ops) and ops[waits].code == PRINT and ops[waits].args[1] in (MORE, CLEAR):
+            waits += 1
+        body, says = waits, False
         while body < len(ops) and ops[body].code not in (IF, ENDIF) and _laid(ops[body]) is None:
             says = says or ops[body].code == PRINT
             body += 1
@@ -174,10 +178,11 @@ def _sites(script: int, code: bytes, ops: List, sequel: bool) -> Iterator[Tuple[
         # (not every guard at the Skull Temple carries the bone crank he hands over, and with packs all but empty it fell
         # as if they were full: what the giver hasn't got is a new one, as on the ground; the playtests of 2026-12-27)
         new = [] if giver == NEW else _chain(item, NEW, to, many)
-        said = b"" if says else _words(name, ops, i)
+        first = ops[i + 2].at
+        said = b"" if says else code[first:ops[waits].at] + _words(name, ops, waits if waits > i + 2 else i)
         for more, words in ((new, said), (new, b""), ([], b"")):
             now, relocate = flow(_fails(_give(item, to, giver, many)), (IF, after), *_chain(item, giver, many=many), *more, words,
-                                 (JUMP, ops[i + 2].at), ("label", "got"), bytes([ENDIF]), (JUMP, got))
+                                 (JUMP, ops[waits].at if words else first), ("label", "got"), bytes([ENDIF]), (JUMP, got))
             yield Repair(script, op.at, was, now, f"gift {script}:{op.at:X}", relocate)
 
 

@@ -295,7 +295,8 @@ class PartyTracker:
 
     def _check_monsters(self, now: float) -> List[str]:
         out = []
-        combatants = {c: i for c, i in self.game.combatants().items() if c >= game.PARTY_SIZE and i >= game.PARTY_SIZE}
+        combatants = {c: i for c, i in self.game.combatants().items()
+                      if c >= game.PARTY_SIZE and i >= game.PARTY_SIZE and not self.game.illusion(i)}
         count = max(list(combatants.values()) + [i for i, _, _ in self.monsters.values()] + list(self.held) + [0]) + 1
         table = self.game.creatures(count)
 

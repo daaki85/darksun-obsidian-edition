@@ -19,7 +19,7 @@ The scripts stay with Day and night off, and only end an evening a saved game ha
 """
 
 import struct
-from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
+from typing import Callable, Dict, NamedTuple, Optional, Tuple
 
 from . import areahooks, areasheet, areastory, art, dataitems, game, gff, gpl, icons, kalzith, nighthunters, ravgear, wotrart
 

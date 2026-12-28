@@ -168,10 +168,10 @@ class HelperTests(unittest.TestCase):
 
     def test_the_sequels_trips(self):
         trips = Trips(True)
-        self.assertEqual([trips.trip(*way) for way in ((1, 50), (50, 1), (50, 59), (59, 50), (50, 51))], [2, 2, 48, 48, 0])
+        self.assertEqual([trips.trip(*way) for way in ((1, 50), (50, 1), (50, 59), (59, 50), (50, 51))], [2, 2, 240, 240, 0])
 
     def test_off_and_a_clock_in_other_units(self):
-        for sequel, way, hours in ((False, (8, 7), 6), (True, (50, 59), 48)):
+        for sequel, way, hours in ((False, (8, 7), 6), (True, (50, 59), 240)):
             trips = Trips(sequel, scale=2)
             self.assertEqual(trips.trip(*way), hours)
             trips.travel(False)
@@ -218,11 +218,11 @@ class MenuTests(unittest.TestCase):
 class LineTests(unittest.TestCase):
     def test_lines(self):
         said = (camp.travelled(4 * HOUR, 10, 11), camp.travelled(4 * HOUR, 36, 25), camp.travelled(4 * HOUR, RIDE, 36),
-                camp.travelled(2 * HOUR, 22, 36), camp.travelled(48 * HOUR, 50, 59, True), camp.travelled(2 * HOUR, 1, 50, True),
+                camp.travelled(2 * HOUR, 22, 36), camp.travelled(240 * HOUR, 50, 59, True), camp.travelled(2 * HOUR, 1, 50, True),
                 camp.waited(HOUR, 0x101), camp.waited(int(7.6 * HOUR), DUSK), camp.waited(600, DAWN), camp.waited(12 * HOUR, DAWN, True), camp.rested(8 * HOUR + 40))
         self.assertEqual(said, (
             "The party traveled 4 hours.", "The party traveled 4 hours by skimmer.", "The party traveled 4 hours by skimmer.",
-            "The party traveled 2 hours.", "The party traveled 2 days with the caravan.", "The party traveled 2 hours.",
+            "The party traveled 2 hours.", "The party traveled 10 days with the caravan.", "The party traveled 2 hours.",
             "The party waited 1 hour.", "The party waited 7 hours, until dusk.", "The party waited 10 minutes, until dawn.",
             "The party waited 12 hours, until dawn, and rested.",
             "The party rested 8 hours."))
@@ -237,6 +237,7 @@ class LineTests(unittest.TestCase):
     def test_the_log_tells_them_once(self):
         log = object.__new__(dicelog.DiceLog)
         log.game, log._hp, log._name, log._trip = Mock(sequel=False), {}, lambda member: "Cilla", None
+        log.deaths = Mock()
 
         def passes(clock, *entries, loading=False):
             log.game.game_time.return_value = clock

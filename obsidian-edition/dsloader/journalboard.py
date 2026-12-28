@@ -8,7 +8,7 @@ import unicodedata
 from typing import List, NamedTuple, Tuple
 
 from . import art, calendarboard as calendar
-from .calendarboard import DARK, GOLD, INK, SHADE, SHADOW, SIZES, STONE_SHADOW
+from .calendarboard import DARK, GOLD, INK, SHADE, SHADOW, STONE_SHADOW  # noqa: F401 (journalscreen reads it here)
 from .smallfont import SmallFont, TYPOGRAPHY
 
 CHOSEN = (70, 96, 24)  # the replies the player chose, and a finished quest's tick

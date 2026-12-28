@@ -800,6 +800,8 @@ shape_live dw 0                 ; +1906 bit N while party member N is a beast (S
                                 ;      the member's row is written, the helper clears it as it puts them back
 shape_off  dw shape_rows        ; +1908 offset of SHAPE_ROWS in the tail, behind SHAPE_MARK
 shape_saves times 4 db 0        ; +1910 the Loader's: what a foe adds to its save against each member's sting as a beast (SHAPE_SAVE)
+over       times 4 dw 0         ; +1914 how far below 0 hit points party member N's blows went, all added up (OVER_COUNT; DSCLOG2's
+                                ;      +2166): the Loader watches it grow, never cleared here
 
 ; TEXT BUFFER: what the game sends to its dialogue window, as records of
 ;   byte 0FEh, byte kind (the dialogue window's: 0 = a reply to choose, the
@@ -1217,6 +1219,7 @@ text_enter:                     ; take the interrupt frame off, save registers, 
         add bp, 2               ; ... so that +16 is the first argument
         jmp [cs:t_ret]
 
+REPLY_NAME equ 0x4285             ; DS: where the game makes the reply of the party's name (D07Dh)
 text_leave:                     ; record CL = kind, DS:SI = dword, DX = word, then return
         mov bx, [cs:tpos]
         mov al, 0xFE
@@ -1251,6 +1254,7 @@ text_leave:                     ; record CL = kind, DS:SI = dword, DX = word, th
         jb .count
 .counted:
         pop si
+        SHARED_name_stop REPLY_NAME
 .len:
         mov cx, ax
         call tputw
@@ -2249,6 +2253,7 @@ probe_win:
         iret
 
 use_win dd 0                    ; the USE screen's window, as PROBE_USE last saw it
+use_left db 0                   ; the casts left at the list and level on show (USE_DRAW)
 
 ; PROBE_SAVE_PAGE: INT VEC_SAVE_PAGE replaces "jmp <the end>" (3 bytes: INT + NOP; DSUN.EXE 74901h),
 ; where the save/load window's event routine (74 8CAh; BP its frame) leaves a key it has no use
@@ -2289,6 +2294,7 @@ KEY_PGDN   equ 0x5100
 ROW_ID     equ 0x80B            ; the rows' buttons: 80Bh on
 LOAD_ID    equ 0x809            ; LOAD (in the save window, SAVE)
 LOAD_SITE  equ NS_IMAGE + 167   ; 74ED1h: a row of the save/load window shown as chosen (LOAD_PICK)
+PICK_NEXT_SITE equ NS_IMAGE + 169 ; 85BEDh: CHOOSE A SPELL's LEVEL button, the page it goes to (PICK_NEXT)
 DUAL_GEAR_SITE equ NS_IMAGE + 168 ; 86E8Ah: DUAL gave a character not yet played its new gear (DUAL_GEAR)
 probe_save_page:
         push bp
@@ -2547,6 +2553,9 @@ sl_page    db 0
 
 USE_LEVEL equ 0x4AEC             ; DS: the spell level the USE screen shows (its LEVEL button's)
 USE_LIST  equ 0x4AE8             ; DS: the list it shows, a byte per member: 1 MAGE, 2 CLERIC, 3 PSIONIC
+USE_LEFT  equ 0x4B08 - 9         ; DS: the casts left, a byte a spell level: + the list * USE_LEFT_LIST
+USE_LEFT_LIST equ 9             ;   + the member * USE_LEFT_ROW + the level (game.SLOTS_LEFT)
+USE_LEFT_ROW  equ 0x1E
 SLOT_KEY  equ 0x80
 use_draw:                       ; the selected character's slots in the USE screen's panel
         mov ax, ds
@@ -2565,12 +2574,20 @@ use_draw:                       ; the selected character's slots in the USE scre
         mov word [cs:c_draw], USE_TEXT_OFF
         mov eax, [0x11A4]       ; the screen's window
         mov [cs:c_winptr], eax
+        imul di, bx, USE_LEFT_ROW
         mov bl, [bx + USE_LIST] ; (BX still the member)
         and bl, 7
+        movzx ax, bl
+        imul ax, ax, USE_LEFT_LIST
+        add di, ax
         shl bl, 4
         or bl, SLOT_KEY         ; (BL the heading's key, BH the level's line's)
         mov bh, [USE_LEVEL]
         and bh, 0x0F
+        movzx ax, bh
+        add di, ax
+        mov al, [di + USE_LEFT]
+        mov [cs:use_left], al   ; (the game's own count, as it stands: the Loader's would be a cast behind)
         or bh, bl
         push si
         mov dx, USE_FIRST_Y
@@ -2598,7 +2615,19 @@ use_draw:                       ; the selected character's slots in the USE scre
         je .cut
         cmp al, 0
         je .cut
-        mov [cs:di], al
+        cmp al, '/'
+        jne .put
+        mov al, [cs:use_left]   ; a level's line, "WIZ /5": the casts left go before the "/"
+        aam                     ; AH tens, AL ones
+        add ax, '00'
+        cmp ah, '0'
+        je .ones
+        mov [cs:di], ah
+        inc di
+.ones:  mov [cs:di], al
+        inc di
+        mov al, '/'
+.put:   mov [cs:di], al
         inc si
         inc di
         cmp di, u_line + SLOTS_SIZE - 1
@@ -5077,32 +5106,6 @@ warrior_al:
 .no:    clc
         ret
 
-; CLASS_AND_WARRIOR: carry set if the character (sheet ES:BX) has class AL and a warrior class
-; (WARRIOR_AL) among its classes. All registers kept.
-class_and_warrior:
-        push si
-        push cx
-        xor cx, cx                      ; CL class AL found, CH a warrior
-        xor si, si
-.each:  cmp [es:bx + si + 0x21], al
-        jne .war
-        mov cl, 1
-.war:   push ax
-        mov al, [es:bx + si + 0x21]
-        call warrior_al
-        pop ax
-        jnc .next
-        mov ch, 1
-.next:  inc si
-        cmp si, 3
-        jb .each
-        and cl, ch
-        cmp cl, 1                       ; (CF set if CL < 1)
-        cmc
-        pop cx
-        pop si
-        ret
-
 ; HEAVY: carry set for armour not light (not leather, and of a material)
 heavy:  cmp byte [cs:cu_armour], 0
         je .light
@@ -5208,18 +5211,16 @@ cu_others  dw 0
 ; end of the game's test of whether a character can't cast spells, which the USE screen asks
 ; before it shows a spell as one to cast and before it casts one, wizard or priest (not a
 ; psionic power), and so does a spell queued in a fight: the character the test's first argument
-; (the "push dx" before its call, under the interrupt frame: DX itself is the test's to change,
-; and was, so the check once looked at someone else), AX not 0 if it can't (its "No spell use"
-; effect). A multiclass preserver can't either while it wears armour, a helm
-; too (ARMOUR_WORN; a shield doesn't count); nor can a human who has been a preserver and a
-; fighter, gladiator or ranger, in either order (CLASS_AND_WARRIOR).
+; (BP the test's own, so [BP+6]). AX: 0 it can cast; 2 no spell at all (its "No spell use" effect;
+; not Okay, the game's own 1 made 2 at 89B65h: gamepatch's "no_cast_okay"); 1 no preserver spell, but
+; its priest spells (Daaki, 2026-12-28: as the Player's Handbook has it): a preserver of two classes or more in
+; armour, a helm too (ARMOUR_WORN; a shield doesn't count), a human who changed class to or from preserver
+; with them (Daaki, 2026-12-28). The five places that ask weigh it with the spell's list (gamepatch.ARMOUR_CASTS).
 PRESERVER_CLASS equ 11
 probe_no_cast:
         push bp                 ; the replaced "add sp,4": move the interrupt frame (and BP)
         mov bp, sp              ; up over the 4 bytes, so IRET returns with them gone
         push ax
-        mov ax, [bp + 8]        ; (the test's first argument: the character)
-        mov [cs:nc_who], ax
         mov ax, [bp + 6]
         mov [bp + 10], ax       ; flags
         mov ax, [bp + 4]
@@ -5233,24 +5234,19 @@ probe_no_cast:
         add sp, 4
         pop bp
         or ax, ax
-        jnz .done
-        push bx
+        jz .ask
+        mov al, 2
+        iret
+.ask:   push bx
         push cx
         push dx
         push es
-        mov dx, [cs:nc_who]
+        mov dx, [bp + 6]                ; (the character)
         mov bx, dx
         imul bx, bx, 0x47
         les cx, [0x1661]
         add bx, cx
-        cmp byte [es:bx + 0x18], 1      ; a human: a preserver and a warrior, dual-classed
-        jne .multi
-        mov al, PRESERVER_CLASS
-        call class_and_warrior
-        mov ax, 0
-        jc .pres
-        jmp .out
-.multi: cmp byte [es:bx + 0x22], 0      ; one class: none
+        cmp byte [es:bx + 0x22], 0      ; one class: none
         je .out
         cmp byte [es:bx + 0x21], PRESERVER_CLASS
         je .pres
@@ -5264,8 +5260,7 @@ probe_no_cast:
         pop dx
         pop cx
         pop bx
-.done:  iret
-nc_who  dw 0                            ; (the character the test was asked about)
+        iret
 
 ;
 ; PROBE_WORN: INT VEC_WORN at five places, told apart by where it returns to:
@@ -5346,6 +5341,7 @@ probe_worn:
         push bx
         mov bx, di
         add bx, bx
+        SHARED_over_count
         cmp word [cs:bx + blast_hp], 0
         pop bx
         jle .ko_cmp
@@ -8103,7 +8099,8 @@ probe_pick_any:
         iret
 
 ; SHINOBI_UNKNOWN: CF set if character SI doesn't know one of the Shinobi's spells (SHINOBI_SPELLS)
-; of spell level CL or less (SHINOBI_KNOWS). DS the game's; all registers kept.
+; of spell level CL or less, of CL alone while PICK_UPTO is 0 (SHINOBI_KNOWS). DS the game's; all
+; registers kept.
 shinobi_unknown:
         push ax
         push bx
@@ -8112,7 +8109,10 @@ shinobi_unknown:
         mov si, SHINOBI_SPELLS
 .spell: cmp [cs:si + 1], cl
         ja .next
-        movzx ax, byte [cs:si]
+        je .level
+        cmp byte [cs:pick_upto], 0
+        je .next
+.level: movzx ax, byte [cs:si]
         call shinobi_knows
         jc .next
         stc
@@ -8165,12 +8165,59 @@ shinobi_knows:
         ret
 
 ; PROBE_PICK_LEVEL: INT VEC_PICK_LEVEL replaces "inc al" (2 bytes; DSUN.EXE 85861h) in the CHOOSE A
-; SPELL window, where AL is the character's preserver level and the spell levels on offer are up to
-; (AL + 1) / 2 (DS:[119Ch] its sheet, far): a Shinobi's its casting level (SHINOBI_CAST); no more
-; than PICK_CAP's spell level while PICK_SPELLS sets one, nor 5th (WIZ_LEVEL_MOST). Then AL + 1, as
-; the code was.
+; SPELL window, where AL is the character's preserver level and the window opens on the page of spell
+; level (AL + 1) / 2, which the code goes on to work out: twice the highest level on offer (PICK_HIGHEST)
+; whose page has a spell left to pick (PICK_PAGE_HAS), which that halves; so it never opens on an empty page.
+; PICK_NEXT (site PICK_NEXT_SITE): "sar dx,1 / mov al,[4AECh]" (85BEDh; 5 bytes) in the window's LEVEL
+; button, which has added 1 to the page DS:[4AECh] and goes back to the 1st past DX, the highest on
+; offer (AX the preserver level + 1; the game's own knew neither a Shinobi's level nor WIZ_LEVEL_MOST):
+; the next page with a spell left, round from the highest to the 1st, the same one if no other has any.
+; AL it, as DX, so that the code goes on with it.
+; PICK_HIGHEST: AL (the preserver level) the highest spell level on offer: a Shinobi's by its casting level
+; (SHINOBI_CAST); no more than PICK_CAP's while PICK_SPELLS sets one, nor 5th (WIZ_LEVEL_MOST). DS:[119Ch]
+; the sheet, far. AH changed; others kept.
 PICK_SHEET   equ 0x119C
 probe_pick_level:
+        push cx
+        push ax
+        call pick_highest
+        mov cl, al
+        mov ch, al
+.page:  call pick_page_has
+        jc .set
+        dec cl
+        jg .page
+        mov cl, ch              ; (none: the highest)
+.set:   pop ax
+        mov al, cl
+        shl al, 1
+        pop cx
+        iret
+pick_next:
+        push bx
+        push cx
+        dec ax
+        call pick_highest
+        mov ch, al              ; (CH the highest, BL the pages to try, CL the one tried)
+        mov bl, al
+        mov cl, [PICK_MOST]
+.page:  cmp cl, ch
+        jbe .try
+        mov cl, 1
+.try:   call pick_page_has
+        jc .set
+        inc cl
+        dec bl
+        jg .page
+        mov cl, [PICK_MOST]     ; (none has any: the page shown)
+        dec cl
+.set:   mov [PICK_MOST], cl
+        movzx ax, cl
+        mov dx, ax
+        pop cx
+        pop bx
+        iret
+pick_highest:
         push bx
         push es
         les bx, [PICK_SHEET]
@@ -8197,10 +8244,42 @@ probe_pick_level:
         jbe .most               ;   6th-level page would be empty)
         mov al, 2 * WIZ_LEVEL_MOST
 .most:  inc al
+        shr al, 1
         pop es
         pop bx
-        iret
+        ret
 WIZ_LEVEL_MOST equ 5
+; PICK_PAGE_HAS: CF set if CHOOSE A SPELL's page of spell level CL has a spell for the character on it
+; (USE_WHO_SEG's; PROBE_PICK_LIST's page): a Shinobi's own (SHINOBI_UNKNOWN), a preserver's (PICK_INT_ANY),
+; of that level alone (PICK_UPTO 0). DS the game's; all registers kept.
+pick_page_has:
+        push ax
+        push bx
+        push si
+        push es
+        mov byte [cs:pick_upto], 0
+        mov ax, ds
+        add ax, USE_WHO_SEG
+        mov es, ax
+        mov si, [es:PICK_WHO]
+        les bx, [PICK_SHEET]
+        call kit_is_b
+        db KIT_SHINOBI
+        jne .int
+        call shinobi_unknown
+        jmp .out
+.int:   movzx ax, cl
+        shl ax, 1
+        call pick_int_any
+        cmp ax, 1               ; (CF: 0, none)
+        cmc
+.out:   mov byte [cs:pick_upto], 1
+        pop es
+        pop si
+        pop bx
+        pop ax
+        ret
+pick_upto  db 1                 ; (1: a spell of the level asked or lower counts; 0: of that level alone)
 
 ; PICK_SPELLS: member SI picks its preserver spells on the game's CHOOSE A SPELL (620:5Ch, through
 ; its stub, PICK_STUB from DS; the routine a preserver's level up calls), CL of them with the
@@ -9025,6 +9104,7 @@ rl_sum:
 
 rl_site  db 0
 rl_old_max dw 0                 ; (RL_HP_MAX before a score's click)
+        SHARED_rl_own
 rl_pool  dw 0                   ; (RL_POOL) the die's total, the most the six may add up to (0: none seen)
 rl_extra times 6 db 0           ;   ... what the class's leasts added to each score,
 rl_lent  db 0                   ;   ... and to the total (STORE keeps the three, RL_KEPT)
@@ -9098,6 +9178,7 @@ cr_open:
         mov al, [es:bx + KIT_BYTE]
         mov [cs:ed_kit], al
         mov byte [cs:ed_on], 1
+        call rl_own
         call psi_snap                   ; (its disciplines and powers: PSI_KEEP)
         push si
         push di
@@ -9541,8 +9622,8 @@ probe_sound_44:
 ; PROBE_PICK_LIST: INT VEC_PICK_LIST replaces "mov di,ax" (2 bytes; DSUN.EXE 8563Fh) in the CHOOSE A
 ; SPELL window, after the game's routine put the spells the character may learn in the list (the
 ; segment of "mov ax,348h" before, PICK_LIST_SEG, at 7, a word each; AX how many; the character at
-; that segment's 25Bh; the highest spell level DS:[4AECh]): for a Shinobi, its own spells
-; (SHINOBI_SPELLS) up to that level that it doesn't know yet. DI how many, as the code had it.
+; that segment's 25Bh; the page's spell level DS:[4AECh]): for a Shinobi, its own spells
+; (SHINOBI_SPELLS) of that level that it doesn't know yet. DI how many, as the code had it.
 PICK_LIST_SEG equ 0x8562E - 0x85641   ; (the segment's word in "mov ax,348h", less the INT's way back)
 PICK_LIST    equ 7
 PICK_WHO     equ 0x25B
@@ -9564,11 +9645,11 @@ probe_pick_list:
         les si, [ss:bp + 14]    ; (the INT's way back: CS:IP)
         mov es, [es:si + PICK_LIST_SEG]
         mov cx, [es:PICK_WHO]   ; (CX the character)
-        mov dl, [PICK_MOST]     ; (DL the highest spell level on offer)
+        mov dl, [PICK_MOST]     ; (DL the page's spell level)
         xor di, di              ; (the list's length)
         mov si, SHINOBI_SPELLS
 .spell: cmp [cs:si + 1], dl
-        ja .next
+        jne .next
         movzx ax, byte [cs:si]
         mov bx, cx
         call shinobi_knows
@@ -9619,7 +9700,8 @@ probe_pick_list:
 
 ; PICK_INT_ANY: (PROBE_PICK_ANY, not a Shinobi: SI the character, ES:BX its sheet, AX its
 ; preserver level) AX 0 (CHOOSE A SPELL not opened) when no wizard spell it
-; doesn't know is left at a spell level on offer (up to (AX + 1) / 2, no more than PICK_CAP's) that
+; doesn't know is left at a spell level on offer (up to (AX + 1) / 2, no more than PICK_CAP's; that
+; one alone while PICK_UPTO is 0) that
 ; isn't full (LEVEL_FULL). DS the game's; others kept.
 pick_int_any:
         cmp ax, 0
@@ -9632,7 +9714,10 @@ pick_int_any:
         push dx
         inc ax
         shr ax, 1
-        mov dl, al              ; (DL the highest spell level on offer)
+        cmp al, WIZ_LEVEL_MOST  ; (no higher: the new priest spells of 6th, no preserver's, would count)
+        jbe .most
+        mov al, WIZ_LEVEL_MOST
+.most:  mov dl, al              ; (DL the highest spell level on offer)
         mov al, [cs:pick_cap]
         or al, al
         jz .capped
@@ -9656,9 +9741,8 @@ pick_int_any:
         pop bx
         pop ds
         jnz .next               ; (known)
-        call spell_level_of
-        cmp cl, dl
-        ja .next
+        call .offered
+        jc .next
         push ax
         call level_full
         pop ax
@@ -9683,9 +9767,8 @@ pick_int_any:
         pop cx
         pop ax
         jc .new_next
-        call spell_level_of
-        cmp cl, dl
-        ja .new_next
+        call .offered
+        jc .new_next
         push ax
         call level_full
         pop ax
@@ -9705,6 +9788,12 @@ pick_int_any:
         pop bx
         pop ax
 .ret:   ret
+.offered:                       ; (CL spell AL's level; CF set if it isn't one asked for)
+        call spell_level_of
+        cmp dl, cl
+        jbe .ret                ; (CF above DL, clear on it)
+        cmp byte [cs:pick_upto], 1
+        ret
 
 ; PROBE_SCROLL_LEARN: INT VEC_SCROLL_LEARN replaces "or ax,ax" (2 bytes; DSUN.EXE 8B6D3h, then the
 ; game's "jz", to "YOU ALREADY KNOW THIS SPELL") after the game's check whether the character on
@@ -13322,7 +13411,7 @@ spread_tick:
 .ret:   ret
 spread_due db 0
 
-; FORMATION_IN, FORMATION_OUT (SHARED_formation_marks): the routine moving the map's creatures and walking the party in formation
+; FORMATION_IN, FORMATION_OUT (SHARED_formation_ends): the routine moving the map's creatures and walking the party in formation
 ; (233BDh in Dark Sun Recompiled's image), its "mov di,[bp+6]" (206C5h; 3 bytes) as it starts and its last
 ; "cmp si,4 / jge" (20CDFh; 5 bytes, its way on to the end or its "jmp" back after): the squares under the feet
 ; of a creature standing between squares marked meanwhile (FORMATION_MARK, FORMATION_UNMARK).
@@ -13351,7 +13440,15 @@ formation_site:
         add word [bp + 2], FR_SKIP
         pop bp
 .out:   iret
-        SHARED_formation_marks
+        SHARED_formation_ends
+formation_mark:                 ; (the tail's: FORMATION_MARK_FAR)
+        call tail_go
+        dw formation_mark_far
+        ret
+formation_unmark:               ; (the tail's: FORMATION_UNMARK_FAR)
+        call tail_go
+        dw formation_unmark_far
+        ret
 formation_pick:                 ; (the tail's: FORMATION_PICK_FAR)
         call tail_go
         dw formation_pick_far
@@ -15971,7 +16068,7 @@ BOX_TALL_COUNT equ ($ - box_tall) / 2
 ; one reused and the STALE ones left out), else past the furthest end. Below 300 the game's own way.
 CACHE_MOST   equ 300            ; the game's slots
 CACHE_GAP    equ 0x4356 - CACHE_SEG ; (the table's segment, below the game's DS)
-CACHE_STORE  equ 0xB5000        ; the store's bytes (60D9Bh)
+CACHE_STORE  equ 0x1B5000       ; the store's bytes (60D9Bh: gamepatch's, 1 MB more than the game's)
 CACHE_STALE  equ 0xFFFE         ; a slot the Loader let go (sprites.STALE)
 WALL_SLOTS   equ 0x574E         ; DS: the walls' pictures' slots, a word every 4 bytes (24643h)
 WALL_COUNT   equ 31
@@ -16922,6 +17019,9 @@ unseen:
         mov bx, di
         call in_the_dark
         jc .blind
+        mov bx, si              ; (Night Vision: a shot by starlight)
+        call sees_by_night
+        jc .out
         xchg ax, si
         call thing_sheet
         xchg ax, di
@@ -19176,104 +19276,9 @@ probe_mc_uncon:
 LEVEL_HP_FROM_DS equ 0x4356 - 0x40B1    ; the game's hit point table: +group x 4 (die, its last
 LEVEL_HP_CON equ 0x52                   ;   level, then a fixed gain), +10h + class: its group
 WARRIOR_GROUP equ 1
-con_share:
-        push bx
-        push cx
-        push dx
-        push si
-        push di
-        push bp
-        push es
-        push fs
-        push ax                 ; (the game's: one class keeps it)
-        les bx, [0x1665]
-        imul ax, si, 0x3A
-        add bx, ax
-        mov al, [es:bx + 0x24]  ; CON
-        mov [cs:mc_con], al
-        les bx, [0x1661]
-        imul ax, si, 0x47
-        add bx, ax
-        call class_share
-        cmp ax, 1
-        jbe .game
-        mov bp, ax              ; BP the classes
-        mov si, bx              ; ES:SI the sheet
-        mov ax, ds
-        sub ax, LEVEL_HP_FROM_DS
-        mov fs, ax
-        xor cx, cx              ; (the levels, and before any were lost)
-        xor di, di
-        xor bx, bx
-.sum:   movzx ax, byte [es:si + bx + 0x24]
-        add cx, ax
-        movzx ax, byte [es:si + bx + 0x3F]
-        add di, ax
-        inc bx
-        cmp bx, 3
-        jb .sum
-        mov ax, [es:si + 0x0A]
-        or di, di
-        jz .total
-        imul cx
-        idiv di
-.total: mov [cs:mc_total], ax
-        xor cx, cx              ; CX the dice, DL 1 for a warrior's class
-        xor dx, dx
-        xor di, di
-.class: movzx bx, byte [es:si + 0x21]
-        or bx, bx
-        jz .next
-        cmp bx, 32
-        jae .next
-        movzx bx, byte [fs:bx + 0x10]
-        cmp bx, 4
-        jae .next
-        cmp bx, WARRIOR_GROUP
-        jne .dice
-        mov dl, 1
-.dice:  shl bx, 2
-        mov al, [fs:bx + 1]
-        cmp al, [es:si + 0x24]
-        jbe .count
-        mov al, [es:si + 0x24]
-.count: movzx ax, al
-        add cx, ax
-.next:  inc si                  ; (the next class)
-        inc di
-        cmp di, 3
-        jb .class
-        movzx bx, byte [cs:mc_con]
-        cmp bx, 25
-        jbe .con
-        mov bx, 25
-.con:   movsx ax, byte [fs:bx + LEVEL_HP_CON]
-        or dl, dl
-        jnz .bonus
-        cmp ax, 2
-        jle .bonus
-        mov ax, 2
-.bonus: imul cx                 ; (the bonus on every die)
-        add ax, [cs:mc_total]
-        cwd
-        idiv bp
-        mov cx, ax
-        mov ax, [cs:mc_total]
-        cwd
-        idiv bp
-        sub cx, ax
-        mov ax, cx
-        add sp, 2
-        jmp .out
-.game:  pop ax
-.out:   pop fs
-        pop es
-        pop bp
-        pop di
-        pop si
-        pop dx
-        pop cx
-        pop bx
+con_share:                              ; (the tail's: CON_SHARE_FAR)
+        call tail_go
+        dw con_share_far
         ret
 mc_total dw 0
 mc_con   db 0
@@ -19734,87 +19739,10 @@ area_seg   dw 0                 ; AREA_SPACE's segment once SEG_MOVE has moved t
         db %1
         dw %2, %3
 %endmacro
-area_new:
-        AREA_NEW 22, BLADE_SPELL, FIRE_WALL_OBJECT  ; (the fire walls' entry: NS_SETUP puts the blades
-        AREA_NEW 22, THORNS_SPELL, FIRE_WALL_OBJECT ;   and thorns in, with the copy)
-        AREA_NEW 37, SEEDS_SPELL, 8405  ; (Flame Strike's: the fireball)
-        AREA_NEW 8, WHIRLWIND_SPELL, 8403 ; (Stinking Cloud's, lasting, its spell each round on those in
-                                ;   it: Sand Storm's picture, as in Wake of the Ravager's)
-area_new_end:
-seg_move:
-        cmp byte [cs:seg_moved], 0
-        jne .ret
-        pusha
-        push ds
-        push es
-        mov ah, 62h
-        pushf
-        call far [cs:old21]     ; (BX the program's PSP)
-        lea dx, [bx + 0x10]     ; (DX its load segment)
-        lea ax, [bx + 0x10 + SEGTAB_AT]
-        mov es, ax
-        lea ax, [bx + 0x10 + SEG_RECORDS]
-        cmp [es:SEL_RECORDS], ax
-        jne .out
-        cmp word [es:SEL_RECORDS + 2], 0x18B0
-        jne .out
-        lea ax, [bx + 0x10 + SEG_STACK]
-        cmp [es:SEL_STACK], ax
-        jne .out
-        lea ax, [bx + 0x10 + SEG_KINDS]
-        cmp [es:SEL_KINDS], ax
-        jne .out
-        cmp word [es:SEL_KINDS + 2], KINDS_BYTES
-        jne .out
-        lea ax, [bx + 0x10 + SEG_AREAS]
-        cmp [es:SEL_AREAS], ax
-        jne .out
-        cmp word [es:SEL_AREAS + 2], AREA_COUNT * AREA_SIZE
-        jne .out
-        mov ds, [es:SEL_STACK]  ; (the 200h bytes, here)
-        xor si, si
-        mov ax, [cs:tail_seg]           ; (SEG_SPACE: the tail's, whole paragraphs)
-        add ax, (seg_space - tail_start) / 16
-        mov [es:SEL_STACK], ax
-        add ax, (SEG_KINDS - SEG_STACK)
-        mov [es:SEL_KINDS], ax
-        push es
-        mov es, [cs:tail_seg]
-        mov di, seg_space
-        mov cx, SEG_BYTES / 2
-        cld
-        rep movsw
-        pop es
-        push es
-        mov ds, [es:SEL_AREAS]  ; (the pictures' table, here, and the new entries after it)
-        xor si, si
-        mov ax, [cs:tail_seg]           ; (AREA_SPACE: the tail's, whole paragraphs)
-        add ax, (area_space - tail_start) / 16
-        mov es, ax
-        xor di, di
-        mov cx, AREA_COUNT * AREA_SIZE / 2
-        rep movsw
-        mov bx, area_new
-.new:   movzx si, byte [cs:bx]
-        imul si, si, AREA_SIZE
-        mov cx, AREA_SIZE / 2
-        rep movsw
-        mov dx, [cs:bx + 1]
-        mov [es:di - AREA_SIZE], dx
-        mov dx, [cs:bx + 3]
-        mov [es:di - AREA_SIZE + 3], dx
-        add bx, 5
-        cmp bx, area_new_end
-        jb .new
-        pop es
-        mov [es:SEL_AREAS], ax
-        mov word [es:SEL_AREAS + 2], AREA_BYTES
-        mov [cs:area_seg], ax
-        mov byte [cs:seg_moved], 1
-.out:   pop es
-        pop ds
-        popa
-.ret:   ret
+seg_move:                       ; (the tail's: SEG_MOVE_FAR, with AREA_NEW)
+        call tail_go
+        dw seg_move_far
+        ret
 obj_scratch dw 0
 copy_at     dw 0                ; (the flag of the copy being opened: COPIES')
 resources_on dw 0               ; 1 once the game has opened D:\RESOURCE.GFF (PROBE_CHUNK_ID)
@@ -20805,6 +20733,7 @@ site_tab:
         site SHAPE_BLAST_SITE, shape_blast
         site LOAD_SITE, load_pick
         site DUAL_GEAR_SITE, dual_gear
+        site PICK_NEXT_SITE, pick_next
 SITE_COUNT equ ($ - site_tab) / 2
 
 own_spells:                     ; (OWN SPELLS, the tail's)
@@ -26855,7 +26784,9 @@ sq_dots    db 0 << 3 | 0, 1 << 3 | 0, 2 << 3 | 0, 0 << 3 | 1, 0 << 3 | 2
 ; RINGS (RINGS_ON): a ring on the ground under each thing RING_TAB marks (the Loader marks the
 ; enemy chosen with Tab in a fight, kind 2), drawn in the floor pass as the shadows are, so the
 ; figure stands in it, the ground's colours reddened through RED (made by the Loader from the
-; palette): a kind 1 ring two pixels thick, a kind 2 one three, and redder.
+; palette): a kind 1 ring two pixels thick, a kind 2 one three, and redder. With RING_LYING the ring goes
+; round the thing's picture (RING_MIDDLE), not its point: the Loader's for bodies, bags, buttons and drains.
+RING_LYING equ 4
 ring_pass:
         cmp word [cs:rings_on], 0
         je .ret
@@ -26873,13 +26804,18 @@ ring_pass:
         push cx
         push di
         push es
+        mov dx, [es:di + 2]
+        test al, RING_LYING             ; (round its picture, not its feet)
         mov [cs:r_kind], al
         mov ax, [es:di]
-        sub ax, [cs:cam_x]
+        jz .feet
+        and byte [cs:r_kind], ~RING_LYING
+        call tail_go
+        dw ring_middle_far
+.feet:  sub ax, [cs:cam_x]
         mov [cs:r_fx], ax
-        mov ax, [es:di + 2]
-        sub ax, [cs:cam_y]
-        mov [cs:r_fy], ax
+        sub dx, [cs:cam_y]
+        mov [cs:r_fy], dx
         mov si, ring_outer
         mov cx, RING_OUTER
         call ring_points
@@ -27114,6 +27050,8 @@ our_key:                                ; AX a key: CF set (and counted) if it i
         ret
 .tabs:  cmp word [cs:target_on], 0
         je .no
+        call map_fresh                  ; (not behind the game menu or a window: the map's loop stands still there)
+        ja .no
         cmp ax, KEY_TAB
         jne .back
         inc word [cs:tab_seq]
@@ -31264,7 +31202,96 @@ cha_price_far:                    ; (CHA_PRICE, through TAIL_GO)
 formation_pick_far:             ; (FORMATION_PICK, through TAIL_GO)
         call formation_pick_run
         retf
-        SHARED_formation_pick formation_pick_run, gs
+        SHARED_formation_pick formation_pick_run
+area_new:
+        AREA_NEW 22, BLADE_SPELL, FIRE_WALL_OBJECT  ; (the fire walls' entry: NS_SETUP puts the blades
+        AREA_NEW 22, THORNS_SPELL, FIRE_WALL_OBJECT ;   and thorns in, with the copy)
+        AREA_NEW 37, SEEDS_SPELL, 8405  ; (Flame Strike's: the fireball)
+        AREA_NEW 8, WHIRLWIND_SPELL, 8403 ; (Stinking Cloud's, lasting, its spell each round on those in
+                                ;   it: Sand Storm's picture, as in Wake of the Ravager's)
+area_new_end:
+seg_move_far:                   ; (SEG_MOVE, through TAIL_GO)
+        cmp byte [gs:seg_moved], 0
+        jne .ret
+        pusha
+        push ds
+        push es
+        mov ah, 62h
+        pushf
+        call far [gs:old21]     ; (BX the program's PSP)
+        lea dx, [bx + 0x10]     ; (DX its load segment)
+        lea ax, [bx + 0x10 + SEGTAB_AT]
+        mov es, ax
+        lea ax, [bx + 0x10 + SEG_RECORDS]
+        cmp [es:SEL_RECORDS], ax
+        jne .out
+        cmp word [es:SEL_RECORDS + 2], 0x18B0
+        jne .out
+        lea ax, [bx + 0x10 + SEG_STACK]
+        cmp [es:SEL_STACK], ax
+        jne .out
+        lea ax, [bx + 0x10 + SEG_KINDS]
+        cmp [es:SEL_KINDS], ax
+        jne .out
+        cmp word [es:SEL_KINDS + 2], KINDS_BYTES
+        jne .out
+        lea ax, [bx + 0x10 + SEG_AREAS]
+        cmp [es:SEL_AREAS], ax
+        jne .out
+        cmp word [es:SEL_AREAS + 2], AREA_COUNT * AREA_SIZE
+        jne .out
+        mov ds, [es:SEL_STACK]  ; (the 200h bytes, here)
+        xor si, si
+        mov ax, cs                      ; (SEG_SPACE: the tail's, whole paragraphs)
+        add ax, (seg_space - tail_start) / 16
+        mov [es:SEL_STACK], ax
+        add ax, (SEG_KINDS - SEG_STACK)
+        mov [es:SEL_KINDS], ax
+        push es
+        push cs
+        pop es
+        mov di, seg_space
+        mov cx, SEG_BYTES / 2
+        cld
+        rep movsw
+        pop es
+        push es
+        mov ds, [es:SEL_AREAS]  ; (the pictures' table, here, and the new entries after it)
+        xor si, si
+        mov ax, cs                      ; (AREA_SPACE: the tail's, whole paragraphs)
+        add ax, (area_space - tail_start) / 16
+        mov es, ax
+        xor di, di
+        mov cx, AREA_COUNT * AREA_SIZE / 2
+        rep movsw
+        mov bx, area_new
+.new:   movzx si, byte [cs:bx]
+        imul si, si, AREA_SIZE
+        mov cx, AREA_SIZE / 2
+        rep movsw
+        mov dx, [cs:bx + 1]
+        mov [es:di - AREA_SIZE], dx
+        mov dx, [cs:bx + 3]
+        mov [es:di - AREA_SIZE + 3], dx
+        add bx, 5
+        cmp bx, area_new_end
+        jb .new
+        pop es
+        mov [es:SEL_AREAS], ax
+        mov word [es:SEL_AREAS + 2], AREA_BYTES
+        mov [gs:area_seg], ax
+        mov byte [gs:seg_moved], 1
+.out:   pop es
+        pop ds
+        popa
+.ret:   retf
+formation_mark_far:             ; (FORMATION_MARK, through TAIL_GO)
+        call formation_mark_t
+        retf
+formation_unmark_far:           ; (FORMATION_UNMARK, through TAIL_GO)
+        call formation_unmark_t
+        retf
+        SHARED_formation_marks formation_mark_t, formation_unmark_t
 gear_hold_far:                    ; (GEAR_HOLD, through TAIL_GO)
         call gear_hold_t
         retf
@@ -31937,6 +31964,111 @@ body_of_far:                      ; (PROBE_WORN's .body, through TAIL_GO) AX the
 .out:   pop dx
         retf
 .kreen: mov ax, KREEN_BODY
+        retf
+con_share_far:                    ; (CON_SHARE, through TAIL_GO)
+        call con_share_t
+        retf
+con_share_t:
+        push bx
+        push cx
+        push dx
+        push si
+        push di
+        push bp
+        push es
+        push fs
+        push ax                 ; (the game's: one class keeps it)
+        les bx, [0x1665]
+        imul ax, si, 0x3A
+        add bx, ax
+        mov al, [es:bx + 0x24]  ; CON
+        mov [gs:mc_con], al
+        les bx, [0x1661]
+        imul ax, si, 0x47
+        add bx, ax
+        call class_share_t
+        cmp ax, 1
+        jbe .game
+        mov bp, ax              ; BP the classes
+        mov si, bx              ; ES:SI the sheet
+        mov ax, ds
+        sub ax, LEVEL_HP_FROM_DS
+        mov fs, ax
+        xor cx, cx              ; (the levels, and before any were lost)
+        xor di, di
+        xor bx, bx
+.sum:   movzx ax, byte [es:si + bx + 0x24]
+        add cx, ax
+        movzx ax, byte [es:si + bx + 0x3F]
+        add di, ax
+        inc bx
+        cmp bx, 3
+        jb .sum
+        mov ax, [es:si + 0x0A]
+        or di, di
+        jz .total
+        imul cx
+        idiv di
+.total: mov [gs:mc_total], ax
+        xor cx, cx              ; CX the dice, DL 1 for a warrior's class
+        xor dx, dx
+        xor di, di
+.class: movzx bx, byte [es:si + 0x21]
+        or bx, bx
+        jz .next
+        cmp bx, 32
+        jae .next
+        movzx bx, byte [fs:bx + 0x10]
+        cmp bx, 4
+        jae .next
+        cmp bx, WARRIOR_GROUP
+        jne .dice
+        mov dl, 1
+.dice:  shl bx, 2
+        mov al, [fs:bx + 1]
+        cmp al, [es:si + 0x24]
+        jbe .count
+        mov al, [es:si + 0x24]
+.count: movzx ax, al
+        add cx, ax
+.next:  inc si                  ; (the next class)
+        inc di
+        cmp di, 3
+        jb .class
+        movzx bx, byte [gs:mc_con]
+        cmp bx, 25
+        jbe .con
+        mov bx, 25
+.con:   movsx ax, byte [fs:bx + LEVEL_HP_CON]
+        or dl, dl
+        jnz .bonus
+        cmp ax, 2
+        jle .bonus
+        mov ax, 2
+.bonus: imul cx                 ; (the bonus on every die)
+        add ax, [gs:mc_total]
+        cwd
+        idiv bp
+        mov cx, ax
+        mov ax, [gs:mc_total]
+        cwd
+        idiv bp
+        sub cx, ax
+        mov ax, cx
+        add sp, 2
+        jmp .out
+.game:  pop ax
+.out:   pop fs
+        pop es
+        pop bp
+        pop di
+        pop si
+        pop dx
+        pop cx
+        pop bx
+        ret
+ring_middle_far:                  ; (RING_MIDDLE, through TAIL_GO)
+        SHARED_ring_middle MAP_THINGS, 32, 0x0D, 0x12, 0x13
         retf
 class_share_far:                  ; (CLASS_SHARE, through TAIL_GO)
         call class_share_t

@@ -90,11 +90,12 @@ class DayNightTests(unittest.TestCase):
                                   (1 | daynight.DN_NIGHT, 100, []), (1, 30, []), (1, 207, [line]), (1, 211, [line]),
                                   (1, 201, []), (1, 212, [])):
             with self.subTest(bits=bits, spell=spell):
-                log.day_night = bits
+                log.day_night, log._sun_said = bits, None  # (one cast of its own each, not a spell's next shot)
                 self.assertEqual([x for x in self.describe_cast(spell) if "sun" in x], want)
         log.day_night = 1
         for cls in (7, 15):  # (a fire druid and a fire ranger draw on the sun too)
             self.m[SHEETS + game.SHEET_CLASSES] = cls
+            log._sun_said = None
             self.assertEqual([x for x in self.describe_cast(100) if "sun" in x], [line])
         for cls in (1, 5, 11):  # (an air cleric, an air druid, a preserver)
             self.m[SHEETS + game.SHEET_CLASSES] = cls

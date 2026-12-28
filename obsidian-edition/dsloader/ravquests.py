@@ -17,7 +17,7 @@ with its cause. tests/test_ravquests.py holds the table to the game's scripts (D
 
 from typing import Dict, Tuple
 
-from .quests import F, HIGH, MEDIUM, N, Quest, Reward
+from .quests import B, F, MEDIUM, N, All, Quest, Reward
 
 SAVE_FLAGS, SAVE_NUMBERS, SAVE_LONGS = ("SAVE", 30), ("SAVE", 31), ("SAVE", 32)
 
@@ -49,6 +49,30 @@ QUESTS: Tuple[Quest, ...] = (
           "A trap door was found inside the locked chest in Zhur's tavern.",
           done=(F(362),), sites=((137, 2535),)),
     # ---- the Veiled Alliance (region 33h) ----
+    # The story's own task, from the Lord Warrior's theft in the archives (389) to the fourth statue (number 77
+    # counts them). 126, 333 and 5: the hammer, the ruby and the lyre are won (MAS 51 reads the same three to
+    # say which are still to be found); 318: he is dead.
+    Quest("lord-warrior", "The Lord Warrior", "The Veiled Alliance",
+          "The Lord Warrior was slain and the tarrasque sealed in the Urn of Utatci.",
+          "The Lord Warrior has taken the Urn of Utatci. Three relics must be found to stop him: Fire Ruby, "
+          "Promere's Hammer and Lyre of the Winds.",
+          given=(F(389),), done=(N(77, 4),), steps=(F(126), F(5), F(333)), sites=((124, 1079), (124, 1099)),
+          stages=((F(318), "The Lord Warrior is dead. The tarrasque can still come back, until each of the four statues "
+                           "holds its relic."),
+                  (All(F(126), F(5), F(333)), "The three relics are found. The Veiled Alliance is looking for the "
+                                              "Lord Warrior's hiding place."))),
+    # (number 85's bit 8 as it is taken from its frame, bit 6 as it hangs there again; 160 to 162: it, the thread
+    # and the dye are at the loom, Utella's or the party's own work there, all three cleared as it is mended: nothing
+    # tells a mended one in the pack from the torn one, so the first note fits both)
+    Quest("torn-tapestry", "The torn tapestry", "The Veiled Alliance",
+          "The mended tapestry hangs in the Veiled Alliance's archives again.",
+          "A torn tapestry was taken from its frame in the Veiled Alliance's archives. "
+          "Mended on a loom, it could hang there again.",
+          given=(B(85, 8),), done=(B(85, 6),), confidence=MEDIUM, sites=((72, 3844), (72, 4864)),
+          stages=((All(F(160), F(161), F(162)), "The torn tapestry is at the loom in the jann camp, with all it needs."),
+                  (All(F(160), F(161)), "The torn tapestry is at the loom in the jann camp. It still needs a worm dye."),
+                  (All(F(160), F(162)), "The torn tapestry is at the loom in the jann camp. It still needs thread."),
+                  (F(160), "The torn tapestry is at the loom in the jann camp. It still needs thread and a worm dye."))),
     Quest("romila", "Romila's pursuers", "The Veiled Alliance",
           "The templars and Draxans hunting Romila through the headquarters were slain.",
           reward=Reward((ALLIANCE,), 10000, True), confidence=MEDIUM, sites=((162, 907),)),
@@ -219,8 +243,6 @@ LEFT_OUT: Dict[Tuple[int, int], str] = {
     (63, 2291): "a merchant's pay for hides: the amount goes by how many were brought, and no flag is kept",
     (65, 4154): _TALK_CHECK, (65, 7010): _TALK_CHECK, (65, 7191): _TALK_CHECK, (68, 2917): _TALK_CHECK,
     (69, 134): _TALK_CHECK, (69, 1846): _TALK_CHECK, (69, 2470): _TALK_CHECK,
-    (72, 3844): "the tapestry handed in for mending: its flags (31, 93) are cleared by other scripts",
-    (72, 4864): "the mended tapestry: its flags (31, 93) are cleared by other scripts",
     (101, 914): "one of the museum's eight tasks: 3,000 each, no flag kept, so one can't be told from another",
     **{(101, at): "one of the museum's eight tasks: 3,000 each, no flag kept, so one can't be told from another"
        for at in (1238, 1374, 1472, 1562, 1652, 1728, 1881, 1984)},

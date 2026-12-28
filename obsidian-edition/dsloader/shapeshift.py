@@ -22,7 +22,7 @@ import struct
 import time
 from typing import Callable, Collection, Dict, List, NamedTuple, Optional, Tuple
 
-from . import (beastforms, game, idle, itemgate, journal, kits, pickpocket, ravager, ravdress, robes, shapeanim, shapekits, sprites,
+from . import (beastforms, game, idle, itemgate, journal, pickpocket, ravager, ravdress, robes, shapeanim, shapekits, sprites,
                stuckwalk)
 
 SHAPE_BY = 0xFD00  # USE_ITEM for the button's click (DSCLOG's SHAPE_BY): the member its low byte; USE_WHO 1 to change back

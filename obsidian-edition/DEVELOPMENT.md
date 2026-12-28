@@ -620,6 +620,7 @@ These notes follow the [player list](FEATURES.md) in order.
 - [Polearm reach](DEVELOPMENT-RULES.md#polearm-reach)
 - [Creature size](DEVELOPMENT-RULES.md#creature-size)
 - [Held targets](DEVELOPMENT-RULES.md#held-targets)
+- [Bleeding and Raise Dead](DEVELOPMENT-RULES.md#bleeding-and-raise-dead)
 - [Attacks of opportunity](DEVELOPMENT-RULES.md#attacks-of-opportunity)
 - [Rings and cloaks of protection](DEVELOPMENT-RULES.md#rings-and-cloaks-of-protection)
 - [Helms give AC 1](DEVELOPMENT-RULES.md#helms-give-ac-1)

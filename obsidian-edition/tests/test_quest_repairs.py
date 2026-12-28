@@ -62,6 +62,8 @@ class Talk:
             return 1
         if op.code == 34 and self.value(a[0]) == 3:
             return self.disarm
+        if op.code == 34 and self.value(a[0]) == 48:  # what a talk keeps on the creature
+            return 0
         if op.code == 128:
             return self.distances.get(self.value(a[1]), self.near)
         if op.code == 51:
@@ -81,7 +83,7 @@ class Talk:
 
     def run(self, script, at, *choices, answers=()):
         self.bank = {10: {}, 5: {}, 1: {}, 6: {}, 2: {}, 7: self.numbers, 9: {37: 1, 38: 2}, 13: self.flags, 14: {}}
-        self.answers = list(answers)
+        self.answers, self.menus = list(answers), []
         replies, stack, switches, tests = list(choices), [], [], []
         for _ in range(1500):
             self.visits.append((script, at))
@@ -110,10 +112,15 @@ class Talk:
             elif code == 122:
                 self.bank[a[0][1] & 127][a[0][2]] = self.value(a[0]) + self.value(a[1])
             elif code == 23:
-                switches.append(self.value(a[0]))
+                switches.append([self.value(a[0]), False])
             elif code == 39:
-                if switches[-1] != self.value(a[0]):
+                if switches[-1][0] != self.value(a[0]):
                     at = a[1][1]
+                else:
+                    switches[-1][1] = True
+            elif code == 41:  # none of the cases
+                if switches[-1][1]:
+                    at = a[0][1]
             elif code == 97:
                 switches.pop()
             elif code in (19, 20, 72):
@@ -121,6 +128,7 @@ class Talk:
                 if code == 72:
                     offered = [r["goto"][1] for r in a[0]["replies"] if self.value(r["if"])]
                     self.offered = offered
+                    self.menus.append(offered)
                     assert replies and replies[0] in offered, (script, op.at, replies, offered)
                     at = replies.pop(0)
                 else:
@@ -140,6 +148,8 @@ class Talk:
                 script = back
             elif code == 6:
                 self.bank[a[0][1] & 127][a[0][2]] = self.value(a[0]) + 1
+            elif code == 3:
+                self.bank[a[0][1] & 127][a[0][2]] = self.value(a[0]) - 1
             elif code == 12:
                 self.money += self.value(a[0])
             elif code == 33:
@@ -156,7 +166,7 @@ class Talk:
                 kept = {local: dict(self.bank[local]) for local in (1, 2, 5, 14)}
             elif code == 34 and a[0] == ("n", 30):
                 self.bank.update(kept)
-            elif code not in (8, 10, 27, 28, 29, 34, 41, 42, 57, 64, 79, 80, 81, 84, 93, 94, 99, 111):
+            elif code not in (8, 10, 27, 28, 29, 34, 42, 57, 64, 79, 80, 81, 84, 93, 94, 99, 111):
                 raise AssertionError((script, op))
         raise AssertionError(self.visits[-15:])
 
@@ -451,6 +461,72 @@ class RedEgg(unittest.TestCase):
         self.assertEqual(len(given), 1)
         self.assertIn(("n", -3018), given[0])
         self.assertEqual(game.inventory[-1703], 0)
+
+
+class Remembered(unittest.TestCase):
+    """People keep in mind what the party told them, did for them or gave them."""
+
+    def talk(self, name, number, *others):
+        if not os.environ.get(name):
+            self.skipTest(f"requires {name}")
+        return Talk(scripts(os.environ[name], (number, *others), wake=name == "DSUN_WOTR"))
+
+    def test_kimindi_has_her_pick(self):
+        game = self.talk("DSUN_WOTR", 274)
+        game.inventory[-628] = 1
+        # Caught? I won't report you. Why your hands? Have my pick. Goodbye.
+        game.run(274, 0x19B, 0x431, 0x5F6, 0x69E, 0x717, 0xAE9)
+        self.assertNotIn(0x8EC, game.offered)  # (money)
+        self.assertEqual(game.xp, [(32766, 5000)])
+        for angry in ((0x481,), (0x5F6,)):  # and the next visits
+            game.run(274, 0x19B, 0x431, *angry, 0xAE9)
+            self.assertNotIn(0x69E, game.offered)
+        other = self.talk("DSUN_WOTR", 274)
+        other.run(274, 0x19B, 0x431, 0x5F6, 0x69E, 0xAE9)
+        self.assertIn(0x8EC, other.offered)
+        other.run(274, 0x19B, 0x431, 0x5F6, 0xAE9)
+        self.assertIn(0x69E, other.offered)
+
+    def test_the_pickmen_know_their_own(self):
+        game = self.talk("DSUN_WOTR", 282, 293)
+        game.scripts[293][1] = game.scripts[293][1][0]._replace(code=21, args=[]), 1
+        game.inventory[-628] = 1
+        game.run(282, 0x11, 0x30F, 0x428)
+        self.assertEqual(game.numbers[136], ravscripts.HIRED)
+        game.run(282, 0x11, 0x57D, 0x5F1)
+        said = [op.args[1][1] for script, at in game.visits for op in [game.scripts[script][at][0]]
+                if op.code == 79 and op.args[1][0] == "str"]
+        self.assertIn(ravscripts.BACK_ALREADY, said)
+        self.assertEqual(sum("look like miners" in words for words in said), 1)
+        self.assertNotIn(0x30F, game.offered)
+
+    def test_masina_answers_again(self):
+        game = self.talk("DSUN_WOTR", 65)
+        game.fields[32807, 25] = 16  # (flag 95, as she keeps it)
+        # We need to know about her: enemies? That's all. And once more.
+        game.run(65, 1, 0x490, 0x1369, 0x12DA, 0x490, 0x1369, 0x1435, 0x12DA, 0xDD0)
+
+    def test_ptar(self):
+        game = self.talk("DSUN_WOTR", 46)
+        game.numbers[45] = 1
+        game.run(46, 1, 0x7E0, 0x13AA)  # too weak to buy her: his last word
+        self.assertEqual(game.numbers[45], 4)
+        game = self.talk("DSUN_WOTR", 46)
+        game.numbers.update({41: 10, 45: 1})  # she is free
+        game.run(46, 1, 0x94F)
+        self.assertNotIn(0x7E0, game.offered)
+        self.assertIn(0x1F20, game.offered)
+
+    def test_aposs_asks_once(self):
+        game = self.talk("DSUN_SL", 1)
+        game.numbers[1] = 1
+        game.run(1, 1, 0x2D3, 0x32D, 0x6C2, 0x7BB, 0x88A, 0x88A)
+        asked = [(0x2D3 in menu, 0x6C2 in menu) for menu in game.menus]
+        self.assertEqual(asked[:4], [(True, False), (False, False), (False, True), (False, False)])
+        game.inventory[-30050] = 1
+        game.numbers[1] = 1
+        game.run(1, 1, 0x6C2, 0x88A, 0x88A)
+        self.assertNotIn(0x2D3, game.menus[0])
 
 
 class Elses(unittest.TestCase):
