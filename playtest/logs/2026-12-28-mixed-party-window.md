@@ -12,7 +12,9 @@ cleric, and a human cleric who was a preserver, in armour, made by [a script](fi
   main menu.
 - **Raise Dead on four dead** ([script](files/2026-12-28-dead-in-save.py)): CON one lower, the survival roll, no act before a rest. It is the same after a save
   and a load, and a rest at the fire ring frees them.
-- **A level-up** to thief 9, the autosave, F5, F9, and several loads in one run.
+- **Level-ups** to thief 9, and of a party of casters (the script's `PARTY=mages`): a preserver to 8 and a fighter/preserver to 7 and 8 in the round the last
+  foe fell. CHOOSE A SPELL came three times, one after another, no page empty, a learned spell gone from the next one; then the autosave.
+- **The autosave, F5, F9, and 25 loads in a row** between three places of the slave pens.
 - **Talks and windows of both games, filmed at 30 pictures a second** (Celgor and his shop, Stitches; inventory, character, USE, EFFECTS, area
   map, game menu): each opens whole, with no empty box before it.
 
@@ -25,7 +27,7 @@ cleric, and a human cleric who was a preserver, in armour, made by [a script](fi
   in both games: it follows.
 
 **A lead, not explained:** once, after three loads in a row in one area (SL's slave pens), the picture stayed at the place before the load, some
-800 dots from the party, till H. Ten later loads were right.
+800 dots from the party, till H. The 25 later loads were right.
 
 **An idea:** between two boxes of one talk the map is bright for about 0.1 s before the next box dims it again.
 
@@ -37,4 +39,6 @@ Learned:
 - **Escape on the bare map opens the game menu**, and in a fight a second one asks EXIT GAME?: a fight that stands still may be a test's own key.
 - **The numbers in Wake's inventory need the dice log**: without it the weapons' THAC0 is "-" and the total is the sheet's own.
 - **A crossed-out eye or sword** on somebody is out of the party's sight, behind a wall: walk to their room first.
+- **A made-up member's most hit points** are worked out again at a level from the dice alone (the sheet's +0Ah): set it with +8, or the most falls.
+- **Two logs at once**: the dice log of one game stops that of another from the same folder. End *Wake*'s before *Shattered Lands* starts.
 - **To see every change in a film**: `ffmpeg -vf mpdecimate`, then a montage of what is left.
