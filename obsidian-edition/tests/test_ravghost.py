@@ -10,7 +10,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import ghost, ravlog  # noqa: E402
+from dsloader import ghost, heapcheck, ravlog  # noqa: E402
 
 try:
     from unicorn import x86_const as r
@@ -20,6 +20,25 @@ except ImportError:
     Scene = None
 
 GHOST = 0x9000  # (GHOST's block, in the test)
+
+
+class RoomTests(unittest.TestCase):
+    """The log's word when upper memory had no room for GHOST's block, once a game."""
+    def lines(self, block, blend, helper=True):
+        log = ravlog.RavDiceLog.__new__(ravlog.RavDiceLog)
+        log.tsr_hdr = 0x100
+        log._fight_keys_helper = lambda: helper
+        reads = {(0x100 + ravlog.GHOST_SEG, 6): struct.pack("<3H", block, 0, blend)}
+        log.guest = type("Guest", (), {"read": lambda self, at, size: reads[at, size]})()
+        return log._ghost_room(), log._ghost_room()
+
+    def test_told_once(self):
+        self.assertEqual(self.lines(0, 0x500), ([heapcheck.RAV_GHOST_LOW_LINE], []))
+
+    def test_nothing_with_the_block_or_without_the_feature(self):
+        self.assertEqual(self.lines(GHOST, 0x500), ([], []))
+        self.assertEqual(self.lines(0, 0), ([], []))
+        self.assertEqual(self.lines(0, 0x500, helper=False), ([], []))
 
 
 @unittest.skipIf(Scene is None, "nasm or unicorn not installed")

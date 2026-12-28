@@ -215,6 +215,9 @@ GHOST_LOW_LINE = ("Memory: upper memory had too little room for all of DSCLOG's 
                   "invisible are drawn solid, not see-through, and the music may use the game's own memory. "
                   "GOG's DOSBox 0.74 and DOSBox-X have the room as the Loader starts them; this engine didn't "
                   "(another DOSBox, whose upper memory UMBPLUS.COM can't move, or Dark Sun Recompiled).")
+# (Wake of the Ravager's: DSCLOG2 keeps nothing else there)
+RAV_GHOST_LOW_LINE = ("Memory: upper memory had no room for the see-through figures, so the hidden and the invisible are "
+                      "drawn solid. GOG's DOSBox 0.74 and DOSBox-X have the room.")
 
 
 def low_line(spare: int) -> str:

@@ -18,7 +18,9 @@ records (Shattered Lands), two of the dust's routines and the drawing pages' (Wa
 to matter.
 
 **Wake's nearest limit** is now its upper memory: 70 paragraphs, 1,120 bytes. It is counted against what DOSBox gives without the
-Loader's UMBPLUS.COM. Shattered Lands' has been counted with it since 29 November 2026.
+Loader's UMBPLUS.COM. Shattered Lands' has been counted with it since 29 November 2026. `claude/wake-upper-memory`, for after 3.0.2,
+counts Wake's so too. The nearest limits are then the segment (1,088 bytes past the margin), the tail's own 64 KB (4,064 bytes) and
+what loads (5,648 bytes for both together), so about 5 KB is won in all, not the 24 KB that upper memory itself gains.
 
 ## Leaks
 
