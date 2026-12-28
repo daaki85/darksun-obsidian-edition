@@ -340,6 +340,10 @@ class Patch(NamedTuple):
     replacement: bytes
 
 
+# The status under a member's portrait has room for ten letters. "Can't Attack" ran over the next member's, and since
+# Raise Dead goes by the book it is what a raised member shows until a rest (2026-12-28). The sequel's is "No Attacks".
+STATUS_WORDS: Tuple[Patch, ...] = (Patch("no_attack_word", 0x4AA83, b"Can't Attack\0", b"No Attack\0\0\0\0"),)
+
 # Armour keeps a multiclass preserver from its preserver spells alone (Daaki, 2026-12-28; the Player's Handbook's
 # multi-class priest "retains all his normal priest abilities"). The game's "can't cast" test (89B4Dh) knows the
 # character, not the spell, so DSCLOG's PROBE_NO_CAST answers 0 (casts), 1 (armour: priest spells alone) or 2
@@ -2226,6 +2230,7 @@ PATCHES = (
     Patch("kreen_race", 0x6EEAE, bytes.fromhex("26807f1808756d"), _site(KREEN_RACE_SITE, 7)),
     Patch("no_cast", 0x89B84, bytes.fromhex("83c404"), _interrupt(VEC_NO_CAST, 3)),
     *ARMOUR_CASTS,
+    *STATUS_WORDS,
     Patch("mc_con", 0x87523, bytes.fromhex("03f8"), _interrupt(VEC_MC_CON, 2)),
     Patch("mc_uncon", 0x877DA, bytes.fromhex("2bd0"), _interrupt(VEC_MC_UNCON, 2)),
     # the creation panel's KIT pages, shown in the panel's discipline and sphere windows (weaponpages.py)

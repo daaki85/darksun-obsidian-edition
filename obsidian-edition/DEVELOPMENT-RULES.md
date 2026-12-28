@@ -949,7 +949,7 @@ the d100 is the Loader's; Wake rolls its own at 667C1h, whose chance, (CON - 9) 
 to 17, so a roll the book fails is made a failure here. The d100 and the raising can come through a few passes apart, and wait
 for each other (`ROLL_PASSES`). A failure is status 8, Gone, in both games. The lost CON's hit points come off the sheet's most
 at once (`_lose_hp`); the games' next level works the total out from CON again. Shattered Lands' raised one gets
-four effects of its own (`WEAK`: Can't Attack, No spell use, Stuck, Mind Bar) with no timer, for Wake's 41h to 44h; a rest or
+four effects of its own (`WEAK`: No Attack, No spell use, Stuck, Mind Bar) with no timer, for Wake's 41h to 44h; a rest or
 Free Action takes them off. They are the game's records, so a save keeps them.
 
 Verified in play in both games, 2026-12-27 ([log](../playtest/logs/2026-12-27-death-rules.md)).

@@ -1875,6 +1875,22 @@ class SaveTests(unittest.TestCase):
         party(1, 1, 9)
         self.assertEqual(log.hp_changes(2.5), ["  Jellybelly regains 8 HP from Psychic Crush, now 9 HP"])
 
+    def test_a_point_that_is_no_regeneration(self):
+        """Raised from 0 to 1, or cured of the one point missing at rest: neither is the CON's doing."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        m[stalker + game.CREATURE_ABILITIES + 2] = 20
+        struct.pack_into("<h", m, stalker, 0)
+        log.hp_changes(0.5)
+        struct.pack_into("<h", m, stalker, 1)
+        self.assertEqual(log.hp_changes(1.0), ["  Mountain Stalker now 1 HP (+1)"])
+        log._spell_until, log._spell_name = 5.0, "Cure Light Wounds"
+        combatant = next(c for c, i in log.game.combatants().items() if i == STALKER)
+        log._rest_cures[combatant] = ["Cure Light Wounds"]
+        struct.pack_into("<h", m, stalker, 2)
+        self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker regains 1 HP from Cure Light Wounds, now 2 HP"])
+
     def test_regeneration(self):
         """A hit point back by itself, CON 20 or more (the game's own rule): said so."""
         log = make_game()

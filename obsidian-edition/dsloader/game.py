@@ -816,7 +816,7 @@ EFFECT_NAMES = {
     15: "Detect Invis", 16: "Enlarged", 17: "Afraid", 18: "Cloak of Fear", 19: "Feeblemind",
     20: "Fire Shield", 21: "Free Action", 22: "Hasted", 23: "Invisible", 24: "Invis to Undead",
     25: "Mirror Images", 26: "Englobed", 28: "Prot Missile", 29: "Prot Paralysis",
-    30: "Synaptic Static", 31: "Low Resistance", 32: "Mind Bar", 33: "Can't Attack", 34: "Paralyzed",
+    30: "Synaptic Static", 31: "Low Resistance", 32: "Mind Bar", 33: "No Attack", 34: "Paralyzed",
     35: "Poisoned", 36: "Prot Cold", 37: "Prot Energy", 38: "Prot Evil", 39: "Prot Evil 10'",
     40: "Prot Fire", 41: "Prot Lightning", 42: "Neg Plane Prot", 43: "Gaze Reflection",
     44: "Spell Turning", 45: "Save penalty", 46: "Shielded", 47: "Slowed", 48: "Stoneskin",

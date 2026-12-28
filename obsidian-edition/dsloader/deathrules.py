@@ -34,7 +34,7 @@ DEAD_AT = 10  # points below 0
 SURVIVAL = (0, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 92, 94, 96, 98) + (100,) * 8
 RAISE_DEAD = "Raise Dead"
 CURES = ("Heal", "Free Action")  # (what frees the raised one before a rest, as in the sequel)
-# Can't Attack, No spell use, Stuck and Mind Bar: the sequel's four for its raised ones (41h-44h), in SL's numbers
+# No Attack, No spell use, Stuck and Mind Bar: the sequel's four for its raised ones (41h-44h), in SL's numbers
 WEAK = (33, 50, 51, 32)
 ROLL_PASSES = 20  # passes the sequel's d100 and the raising it belongs to wait for each other
 GONE = 8  # (a creature's status in both games: no raising brings it back)
