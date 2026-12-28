@@ -59,7 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-Nothing yet.
+**The evening's playtest of Draj** (Shattered Lands, branch `claude/draj-evening-mends`)
+
+- **Fixed**: nobody of the last patrol, or of Ydris's men, starts inside the house south of the grate. The two who did now come from the well.
+- **Fixed**: Ular Lael says "Your pack is full", since only the speaker's pack is looked at.
+- **Fixed: the talk log** names the Moon Priest who shouts at the Green Test and the Hired Knife in Citlali's store ("Portrait 223" and "The visionary").
 
 ## Pull request #1880 ([merged 2026-12-28](https://github.com/daaki85/darksun-obsidian-edition/pull/1880))
 
