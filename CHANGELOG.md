@@ -59,6 +59,22 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**More upper memory for Wake's helper** (Wake of the Ravager, branch `claude/wake-upper-memory`)
+
+- **New**: the log says when upper memory had no room for the see-through figures, as Shattered Lands' does.
+- **Dev**: what DSCLOG2 keeps is counted against the room with UMBPLUS.COM (9,718 paragraphs, not 8,182), as DSCLOG's. As it loads it still has
+  to fit the smaller. `DSCLOG2.EXE` is the same, byte for byte.
+
+**Room in both helpers** (both games, branch `claude/helper-room-3-0-2`, the memory pass of 2026-12-28)
+
+- **Dev**: DSCLOG's segment gets 640 bytes back and DSCLOG2's 624, with nothing changed in play. `SEG_MOVE` and the formation's marks
+  (DSCLOG), `DUST_BUILD`, `DUST_UNION` and `PAGE_SETUP` (DSCLOG2) run from the tails, where the other helper has most of them already.
+  Each was run old against new on random game memory. DSCLOG2's upper memory is now its nearest limit. Recompiled needs new entry lists.
+
+**The code audit of 28 December** (branch `claude/audit-mends-3-0-2`; [the audit](reports/audit-2026-12-28.md), [the memory pass](reports/memory-pass-2026-12-28.md))
+
+- **Dev**: no fault that shows in play. Imports never used are out of 17 modules, and `restrict.py`'s notes give the armour rule as it is.
+
 **Night Vision for thieves and rangers** (both games, branch `claude/night-vision`; Daaki's rule, from *The Complete Ninja's Handbook*)
 
 - **New**: a Shinobi, an Assassin, a Shadowblade or a Stalker has no penalty for fighting at night, and shoots at unlit targets by starlight. Every other thief or ranger without infravision rolls d20 against Wisdom less 2 when a fight starts in the dark; made, the same goes until it ends (`nightvision.py`).

@@ -17,8 +17,8 @@ PROBE_CAN_USE does this in the game; this is its model, for the tests and the Lo
   cleric keeps the ranger's): air, missile and thrown weapons, daggers and cahulaks; earth, stone,
   obsidian, metal and wood; fire, obsidian; water, bone and wood.
 
-- A multiclass preserver, or a human who has been a preserver and a fighter, gladiator or ranger
-  (in either order): no preserver spells while it wears armour (DSCLOG's PROBE_NO_CAST, at the
+- A multiclass preserver, or a human who has been a preserver and anything else (in either
+  order): no preserver spells while it wears armour (DSCLOG's PROBE_NO_CAST, at the
   game's test for its "No spell use" effect); a shield doesn't count. Its priest spells, a cleric's
   or a ranger's, it casts all the same (Daaki, 2026-12-28; the Player's Handbook's multi-class
   priest "retains all his normal priest abilities").

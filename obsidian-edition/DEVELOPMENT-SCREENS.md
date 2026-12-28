@@ -1785,7 +1785,8 @@ off again, so nothing else (a creature's own walk, a fight, a save) sees them. `
 (`NS_IMAGE+138`, over `mov word [1F8h],1` once a member's goal is chosen, 20C8Ch) gives a member the game
 sends to the leader's square the square round the leader nearest it that is free and no other member's goal
 (sides before corners), and skips the goal's setting when that is the goal it has already, so it doesn't step
-to and fro. The routines are `shared_routines.inc`'s SHARED_formation_marks. In Wake of the Ravager the same
+to and fro. The routines are `shared_routines.inc`'s SHARED_formation_ends and SHARED_formation_marks (the marks in
+each helper's tail). In Wake of the Ravager the same
 routine: `formation_in` 23F82h, `formation_out` 245A9h, `formation_room` over `mov byte [442h],1` at 24557h,
 DSCLOG2 sites 105 to 107 (the tail's); its things at `DS:67BBh`, 25h bytes each, the tiles' pointer `DS:538h`.
 A leader the player walks onto someone's feet still stands there: only the members' squares are chosen. The

@@ -100,17 +100,26 @@ class RoomTests(unittest.TestCase):
                              f"DSCLOG2's segment is {used} bytes, {SEGMENT - used} free: under {MARGIN}. "
                              "Move tables or buffers to its tail (THE IMAGE'S PARTS in dsclog2.asm)")
 
+    def test_upper_memory_keeps_its_margin(self):
+        """What stays in upper memory leaves DSCLOG's margin of the room the Loader gives."""
+        from test_dsclog_room import UMB_MARGIN
+        self.assertLessEqual(self.equs["UMB_KEPT"], self.equs["UMB_ROOM"] - UMB_MARGIN)
+
     def test_the_page_gives_this_builds_room(self):
         """DEVELOPMENT-INTERNALS.md's "Now" (DSCLOG2's segment, tail and install) is this build's, as
         test_dsclog_room keeps DSCLOG's limits there: the page is where a port reads its room, and a helper
         changed in one pull request while another rewrote the page left it with the build before's."""
         from test_dsclog_room import page_text
         end = self.sections["image"]["image_end"]
-        need, kept, room = (self.equs[name] for name in ("UMB_NEED", "UMB_KEPT", "UMB_ROOM"))
+        need, kept, plain, room = (self.equs[name] for name in ("UMB_NEED", "UMB_KEPT", "UMB_PLAIN", "UMB_ROOM"))
         now = (f"`IMAGE_END` {end:,}, so {SEGMENT - end:,} bytes of the segment free, {SEGMENT - MARGIN - end:,} past "
-               f"`MARGIN`; `UMB_NEED` {need:,} and `UMB_KEPT` {kept:,} paragraphs of the {room:,}")
-        if now not in page_text():
-            self.fail(f"DEVELOPMENT-INTERNALS.md gives another build's figures. Its \"Now\" should say: {now}")
+               f"`MARGIN`; `UMB_NEED` {need:,} paragraphs of the {plain:,} (`UMB_PLAIN`) and `UMB_KEPT` {kept:,} of the {room:,}")
+        used = self.sections["tailz"]["tail_end"]
+        tail = f"the tail {used:,} bytes of its own {SEGMENT:,}, so {SEGMENT - used:,} free"
+        left = f"`UMB_NEED`: {plain - need:,} paragraphs, {(plain - need) * 16:,} bytes, for both together"
+        for figures in (now, tail, left):
+            if figures not in page_text():
+                self.fail(f"DEVELOPMENT-INTERNALS.md gives another build's figures. Its \"Now\" should say: {figures}")
 
     def test_the_tail_and_the_install_fit_their_segments(self):
         for part, end in (("tailz", "tail_end"), ("install", "install_end")):

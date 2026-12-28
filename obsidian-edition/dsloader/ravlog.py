@@ -22,7 +22,6 @@ Lands' (dicelog.DiceLog), run with:
 import os
 import re
 import struct
-import sys
 import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
@@ -1844,6 +1843,7 @@ class RavDiceLog(dicelog.DiceLog):
         # again from it at their next pass, as SL's attach makes its own, never kept from the last
         # game (the tint's tables at the old helper's address, the Dresser's old GameData).
         self._rav_night = self._rav_ghosts = self._rav_dresser = None
+        self._ghost_told = False
         if self.text is not None:  # (the sequel's portraits apart from SL's: speakers.RAV_PORTRAITS)
             self.text = SequelText(self.text)
         return result
@@ -2344,6 +2344,7 @@ class RavDiceLog(dicelog.DiceLog):
     _rav_dresser = None
     _next_ghost = 0.0
     _rav_ghosts: Optional[RavGhosts] = None
+    _ghost_told = False  # (_ghost_room looked)
     show_ghosts = True  # (the see-through figures: RAV_NO_GHOST, a control, turns them off)
     _dust_light: Optional[int] = None  # (DSCLOG2's palette count LIGHT was last made at)
     show_dust = True  # (the walkers' dust: RAV_NO_DUST, a control, turns it off)
@@ -3331,7 +3332,17 @@ class RavDiceLog(dicelog.DiceLog):
     def _memory_pass(self) -> List[str]:
         """The game's memory as Shattered Lands' log has it: a crash report's lines, and one when it runs low."""
         gd = self.game
-        return [] if gd is None else heapcheck.WATCH.take(self.guest.read, gd.load_seg, gd.ds)
+        if gd is None:
+            return []
+        return self._ghost_room() + heapcheck.WATCH.take(self.guest.read, gd.load_seg, gd.ds)
+
+    def _ghost_room(self) -> List[str]:
+        """Said once a game: DSCLOG2 found no upper memory for the see-through figures (its GHOST_SEG 0)."""
+        if self._ghost_told or not self._fight_keys_helper():
+            return []
+        block, _, blend = struct.unpack("<3H", self.guest.read(self.tsr_hdr + GHOST_SEG, 6))
+        self._ghost_told = True
+        return [heapcheck.RAV_GHOST_LOW_LINE] if blend and not block else []
 
     def _walkers_pass(self) -> List[str]:
         """Shattered Lands' stuck walkers (DiceLog._watches' stuckwalk): a person a saved walk left standing for

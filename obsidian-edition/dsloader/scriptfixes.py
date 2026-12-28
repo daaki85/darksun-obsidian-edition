@@ -70,7 +70,7 @@ ElWardoLoco (Preserver Engine) found these:
 game's clock running, the stage gate waits its window out as it should.)
 """
 
-from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Dict, List, NamedTuple, Sequence, Tuple
 
 from . import gpl
 

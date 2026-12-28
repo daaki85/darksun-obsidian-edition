@@ -6419,9 +6419,13 @@ class KitTests(unittest.TestCase):
         import re
         from dsloader import gamepatch
         mu = self.mu
-        at = re.search(rb"\x2e\x80\x3e..\x00(?:\x75.|\x0f\x85..)\x60\x1e\x06\xb4\x62\x9c\x2e\xff\x1e(..)",
+        # (its body in the tail, SEG_MOVE_FAR; run from its stub, "call tail_go / dw SEG_MOVE_FAR / ret")
+        at = re.search(rb"\x65\x80\x3e..\x00(?:\x75.|\x0f\x85..)\x60\x1e\x06\xb4\x62\x9c\x65\xff\x1e(..)",
                        self.image, re.S)
-        start, old21 = at.start(), struct.unpack("<H", at.group(1))[0]
+        far, old21 = at.start() - struct.unpack_from("<H", self.image, 1836)[0] * 16, struct.unpack("<H", at.group(1))[0]
+        stubs = [m.start() for m in re.finditer(rb"\xe8.." + re.escape(struct.pack("<H", far)) + rb"\xc3", self.image, re.S)]
+        self.assertEqual(len(stubs), 1)
+        start = stubs[0]
         stub = 0x8F00  # (DOS: AH=62h, BX the PSP)
         mu.mem_write(stub * 16, bytes.fromhex("bbf06fcf"))  # mov bx,6FF0h / iret
         mu.mem_write(TSR * 16 + old21, struct.pack("<HH", 0, stub))

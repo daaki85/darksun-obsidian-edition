@@ -8058,6 +8058,8 @@ NP_STARS_PICTURE   equ 8435             ; (priestart.STARS, STORM, BARRIER)
 NP_STORM_PICTURE   equ 8436
 NP_BARRIER_PICTURE equ 8437
 NP_FRAMES          equ 4                ; (priestart.FRAMES)
+NP_RISING          equ 3                ; (priestart.RISING)
+NP_CLOUD_BACK      equ 40               ; (the clouds: copies this far behind the area's middle)
 hs_areas:
         dw 0x2D * 18, 0x4C * 18, NS_FIRST + 8, 0          ; Lightning Storm: Chain Lightning's
         dw 0x3A * 18, 0x4D * 18, NS_FIRST + 10, 0         ; Tempest: Meteor Swarm's (3 squares every way)
@@ -8251,14 +8253,29 @@ ww_draw:
         jne .funnel
         add al, [cs:wa_frame]
         and al, NP_FRAMES - 1
-        mov ah, [cs:st_round]           ; (its stage's four: 0, just cast, the first's)
+        call whirl_pick                 ; (WT_Y: the area's middle; CF: no copies found)
+        jc .rain
+        mov cx, [cs:wt_y]
+        sub cx, [es:di + 2]
+        cmp cx, NP_CLOUD_BACK           ; (the cloud over the area's back rows alone)
+        jl .rain
+        add al, NP_FRAMES
+.rain:  mov ah, [cs:st_round]           ; (its stage's eight: 0, just cast, the first's)
         dec ah
         jle .moves
-        shl ah, 2
+        shl ah, 3
         add al, ah
         jmp .moves
 .rock:  and al, NP_FRAMES - 1
-        jmp .still
+        mov ah, [cs:wa_frame]           ; (first it breaks out of the ground)
+        sub ah, [cs:np_rise_from]
+        cmp ah, NP_RISING
+        jae .still
+        cmp byte [cs:np_rising], 0
+        je .still
+        mov al, NP_FRAMES
+        add al, ah
+        jmp .moves
 .funnel:
         cmp word [bx + 0x1B], WW_OBJECT
         jne .plain
@@ -8442,6 +8459,8 @@ ww_tick:
         add si, MAP_THINGS
         cmp word [si + 0x1B], WW_OBJECT
         je .frame
+        cmp word [si + 0x1B], NP_STORM_PICTURE
+        je .next                        ; (the storm: WA_TICK's)
         mov word [cs:di], 0xFFFF
         jmp .next
 .frame: inc byte [si + 0x12]
@@ -9546,6 +9565,7 @@ HS_BLADE_PAST equ 0x86713 - 0x866F8     ; (from the site's third byte past the g
 SWARM_NONE   equ 0x1AC                  ; (no cleric's cast: the earth's)
 stars_left   dw 0                       ; (stars still to fall this cast)
 np_rising    db 0                       ; (1 from the barrier's cast to the next round's start)
+np_rise_from db 0                       ; (WA_FRAME as it was cast)
 st_round     db 0
 st_pass      db 0                       ; (1: STORM_PASS at work)
 st_bolts     db 0                       ; (bolts still to strike this round)
@@ -9562,6 +9582,10 @@ np_cast:
         cmp word [bp + 0x0A], NP_BARRIER
         jne .storm
         mov byte [cs:np_rising], 1
+        push ax
+        mov al, [cs:wa_frame]
+        mov [cs:np_rise_from], al
+        pop ax
         jmp ww_clear_hits
 .storm: cmp word [bp + 0x0A], NP_STORM
         jne .ret
@@ -24244,8 +24268,107 @@ formation_site:
         add word [bp + 2], FR_SKIP
         pop bp
 .out:   iret
-        SHARED_formation_marks
-        SHARED_formation_pick formation_pick, cs
+        SHARED_formation_ends
+        SHARED_formation_marks formation_mark, formation_unmark
+        SHARED_formation_pick formation_pick
+dust_build_t:                   ; (DUST_BUILD, through TAIL_CALL)
+        push gs
+        call seg_gs
+        call dust_build_run
+        pop gs
+        ret
+        SHARED_dust_build dust_build_run, gs, cs
+dust_dens  db 255, 255, 255, 255, 247, 238, 229, 219, 209, 198, 187, 174, 161, 147, 132, 114, 93, 66   ; how thick, by age (of 256)
+dust_core  db 140, 132, 125, 117, 109, 101, 93, 86, 78, 70, 62, 54, 46, 39, 31, 23, 15, 7   ; the core (twice as light), by age
+d_extab    times 12 dw 0         ; (x / rx)^2 of 256, by |x| (rx at most 11)
+d_thrcore  times 12 dw 0         ; on the row being drawn, by |x|: how thick (0: outside), and
+                                ;   (high byte) whether in the core
+dust_union_t:                   ; (DUST_UNION, through TAIL_CALL; SS:BP the game's frame)
+        push gs
+        call seg_gs
+        cmp byte [gs:d_dirty], 0
+        je .ret
+        mov byte [gs:d_dirty], 0
+        mov ax, [gs:d_x0]
+        sub ax, [CAM_X]
+        mov cx, [gs:d_x1]
+        sub cx, [CAM_X]
+        mov dx, [gs:d_y0]
+        sub dx, [CAM_Y]
+        mov bx, [gs:d_y1]
+        sub bx, [CAM_Y]
+        cmp cx, 0                       ; (off screen: nothing)
+        jl .ret
+        cmp ax, 0x13F
+        jg .ret
+        cmp bx, 0
+        jl .ret
+        cmp dx, 0xC7
+        jg .ret
+        cmp ax, 0
+        jge .ax
+        xor ax, ax
+.ax:    and ax, 0xFFFC
+        cmp ax, [bp-0x0C]
+        jge .cx
+        mov [bp-0x0C], ax
+.cx:    cmp cx, 0x13F
+        jle .cx3
+        mov cx, 0x13F
+.cx3:   or cx, 3
+        cmp cx, [bp-0x0E]
+        jle .dx
+        mov [bp-0x0E], cx
+.dx:    cmp dx, 0
+        jge .dx0
+        xor dx, dx
+.dx0:   cmp dx, [bp-0x10]
+        jge .bx
+        mov [bp-0x10], dx
+.bx:    cmp bx, 0xC7
+        jle .bx1
+        mov bx, 0xC7
+.bx1:   cmp bx, [bp-0x12]
+        jle .ret
+        mov [bp-0x12], bx
+.ret:   pop gs
+        ret
+page_setup_t:                   ; (PAGE_SETUP, through TAIL_CALL)
+        push gs
+        call seg_gs
+        mov [gs:game_ds], ds
+        mov ax, ds
+        sub ax, DGROUP
+        add ax, PAGES_SEG
+        mov es, ax
+        shl bx, 1
+        mov ax, [es:bx + 0x404]
+        mov [gs:clip_x0], ax
+        mov ax, [es:bx + 0x604]
+        mov [gs:clip_y0], ax
+        mov ax, [es:bx + 0x804]
+        mov [gs:clip_x1], ax
+        mov ax, [es:bx + 0xA04]
+        mov [gs:clip_y1], ax
+.parent:
+        test word [es:bx + 0xC04], 0x40
+        jz .root
+        mov bx, [es:bx + 4]
+        jmp .parent
+.root:  mov ax, [es:bx + 4]
+        mov [gs:v_seg], ax
+        mov ax, [es:bx + 0x604]
+        mov [gs:v_y0], ax
+        mov ax, [es:bx + 0x404]
+        shr ax, 2
+        mov [gs:v_x0], ax
+        mov cx, [es:bx + 0x804]
+        shr cx, 2
+        sub cx, ax
+        inc cx
+        mov [gs:v_row], cx
+        pop gs
+        ret
 section image
 
 ; STEADY PACE (SL's PROBE_PACE_PASS, PROBE_PACE_DRAW; DEVELOPMENT-SCREENS.md's Game speed). The map's
@@ -26474,38 +26597,9 @@ floor_post:
 F_ARGS equ 40                   ; (FLOOR_POST's frame: FS, ES, DS, PUSHAD, flags, then the arguments)
 
 ; PAGE_SETUP: DSCLOG's, the sequel's page table (PAGES_SEG): page BX, its clip and its memory
-page_setup:
-        mov [cs:game_ds], ds
-        mov ax, ds
-        sub ax, DGROUP
-        add ax, PAGES_SEG
-        mov es, ax
-        shl bx, 1
-        mov ax, [es:bx + 0x404]
-        mov [cs:clip_x0], ax
-        mov ax, [es:bx + 0x604]
-        mov [cs:clip_y0], ax
-        mov ax, [es:bx + 0x804]
-        mov [cs:clip_x1], ax
-        mov ax, [es:bx + 0xA04]
-        mov [cs:clip_y1], ax
-.parent:
-        test word [es:bx + 0xC04], 0x40
-        jz .root
-        mov bx, [es:bx + 4]
-        jmp .parent
-.root:  mov ax, [es:bx + 4]
-        mov [cs:v_seg], ax
-        mov ax, [es:bx + 0x604]
-        mov [cs:v_y0], ax
-        mov ax, [es:bx + 0x404]
-        shr ax, 2
-        mov [cs:v_x0], ax
-        mov cx, [es:bx + 0x804]
-        shr cx, 2
-        sub cx, ax
-        inc cx
-        mov [cs:v_row], cx
+page_setup:                     ; (the tail's: PAGE_SETUP_T)
+        push word page_setup_t
+        call tail_call
         ret
 
 wall_pass:
@@ -27759,53 +27853,10 @@ NUDGE_TICKS equ 4               ; ... and between its drawings of the view
 
 ; DUST_UNION: in FIG_WIDE_ALL (site 160: x0 [BP-0Ch], x1 [BP-0Eh], y0 [BP-10h], y1 [BP-12h]: on screen),
 ; the puffs' ground taken in, as far as it is on screen
-dust_union:
-        cmp byte [cs:d_dirty], 0
-        je .ret
-        mov byte [cs:d_dirty], 0
-        mov ax, [cs:d_x0]
-        sub ax, [CAM_X]
-        mov cx, [cs:d_x1]
-        sub cx, [CAM_X]
-        mov dx, [cs:d_y0]
-        sub dx, [CAM_Y]
-        mov bx, [cs:d_y1]
-        sub bx, [CAM_Y]
-        cmp cx, 0                       ; (off screen: nothing)
-        jl .ret
-        cmp ax, 0x13F
-        jg .ret
-        cmp bx, 0
-        jl .ret
-        cmp dx, 0xC7
-        jg .ret
-        cmp ax, 0
-        jge .ax
-        xor ax, ax
-.ax:    and ax, 0xFFFC
-        cmp ax, [bp-0x0C]
-        jge .cx
-        mov [bp-0x0C], ax
-.cx:    cmp cx, 0x13F
-        jle .cx3
-        mov cx, 0x13F
-.cx3:   or cx, 3
-        cmp cx, [bp-0x0E]
-        jle .dx
-        mov [bp-0x0E], cx
-.dx:    cmp dx, 0
-        jge .dx0
-        xor dx, dx
-.dx0:   cmp dx, [bp-0x10]
-        jge .bx
-        mov [bp-0x10], dx
-.bx:    cmp bx, 0xC7
-        jle .bx1
-        mov bx, 0xC7
-.bx1:   cmp bx, [bp-0x12]
-        jle .ret
-        mov [bp-0x12], bx
-.ret:   ret
+dust_union:                     ; (the tail's: DUST_UNION_T)
+        push word dust_union_t
+        call tail_call
+        ret
 
 ; DUST_PASS: in SHADOW_PASS (the VGA's registers kept; the clip, camera and page known), each puff
         SHARED_dust_pass
@@ -27819,7 +27870,10 @@ puff_draw:
 ; middle out (|y| from 0 to RY), the widest |x| inside and, for each |x| from 0 to RX, how thick the
 ; dust is there (0: outside the ellipse) and (high byte) whether in its core, as PUFF_DRAW had them
 ; worked out for each row it drew; D_BLOCKS: where each age's rows start
-        SHARED_dust_build dust_build, cs, cs
+dust_build:
+        push word dust_build_t
+        call tail_call
+        ret
 ; (the table's size: as DUST_BUILD fills it)
 %assign dbytes 0
 %assign age 0
@@ -27836,8 +27890,6 @@ d_block    dw 0
 d_stride   dw 0
 d_symat    dw 0
 
-dust_dens  db 255, 255, 255, 255, 247, 238, 229, 219, 209, 198, 187, 174, 161, 147, 132, 114, 93, 66   ; how thick, by age (of 256)
-dust_core  db 140, 132, 125, 117, 109, 101, 93, 86, 78, 70, 62, 54, 46, 39, 31, 23, 15, 7   ; the core (twice as light), by age
 d_now      dw 0
 d_nudged   dw 0
 d_cam_x    dw 0
@@ -27867,9 +27919,6 @@ d_sx       dw 0
 d_xfrom    dw 0
 d_xto      dw 0
 d_plane    dw 0
-d_extab    times 12 dw 0         ; (x / rx)^2 of 256, by |x| (rx at most 11)
-d_thrcore  times 12 dw 0         ; on the row being drawn, by |x|: how thick (0: outside), and
-                                ;   (high byte) whether in the core
 d_xmax     dw 0
 d_rfrom    dw 0
 d_rto      dw 0
@@ -36383,13 +36432,15 @@ LOAD_EXTRA equ (STACK + 15) / 16
 ; UPPER MEMORY (the audit's R3, measured 2026-11-27 with UMBPLUS.COM, as the Loader starts the sequel):
 ; one block, CA00h-EFFFh, its first 9 paragraphs a free scrap ahead of the helper's MCB at CA0Ah; the
 ; game puts nothing there (no overlay or music buffer, unlike Shattered Lands'), the far block is in
-; the HMA. The build fails if the helper outgrows the block without UMBPLUS.COM (D000h on, as
-; DSCLOG's UMB_ROOM): loaded (its PSP, the image with the install and the stack) or kept (its PSP, the
-; segment and the tail, then the see-through figures' block), each with its MCB. In 2026-11 the kept
-; helper took 4,505 of the 9,718 paragraphs there are with UMBPLUS.COM.
-UMB_ROOM equ 0xF000 - 0xD00A
+; the HMA. Two limits, as DSCLOG's, each with its MCBs. As it LOADS (its PSP, the image with the install and
+; the stack) it has to fit the block without UMBPLUS.COM (UMB_PLAIN, D000h on), so that it installs high on
+; any DOSBox. As KEPT (its PSP, the segment and the tail, then the see-through figures' block) it has to
+; fit the room the Loader really gives, with UMBPLUS.COM (UMB_ROOM; counted so since 2026-12-28). On a DOSBox
+; whose upper memory UMBPLUS.COM can't move, the see-through block may then find no room.
+UMB_PLAIN equ 0xF000 - 0xD00A
+UMB_ROOM equ 0xF000 - 0xCA0A
 UMB_NEED equ 1 + 0x10 + (image_len + STACK + 15) / 16
 UMB_KEPT equ (1 + 0x10 + KEPT_PARAS) + (1 + GHOST_PARAS)
-        times -(UMB_NEED > UMB_ROOM) db 0   ; (a negative count: the helper no longer loads into upper memory)
+        times -(UMB_NEED > UMB_PLAIN) db 0  ; (a negative count: the helper no longer loads into upper memory)
         times -(UMB_KEPT > UMB_ROOM) db 0   ; (a negative count: the helper and the see-through block don't fit)
 file_len equ 32 + image_len

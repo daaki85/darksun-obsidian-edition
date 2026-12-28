@@ -34,7 +34,7 @@ class TableTests(unittest.TestCase):
         for name, spell in (("NP_STARS", ravpriest.STARS), ("NP_STORM", ravpriest.STORM), ("NP_BARRIER", ravpriest.BARRIER),
                             ("NP_SWARM", ravpriest.SWARM), ("NP_END", ravhigh.SPELLS_END)):
             self.assertEqual(constant(self.src, name), spell, name)
-        for each in (ravpriest.LEVELS, ravpriest.SPHERES, ravpriest.TEXTS, ravpriest.STAND_INS, ravpriest.TEMPLATES,
+        for each in (ravpriest.LEVELS, ravpriest.SPHERES, ravpriest.TEXTS, {**ravpriest.STAND_INS, **ravpriest.ICONS}, ravpriest.TEMPLATES,
                      ravpriest.PATCHES, ravpriest.SHORT_NAMES):
             self.assertEqual(set(each), set(ravpriest.SPELLS))
         self.assertLessEqual(set(ravpriest.SPELLS), set(ravager.RAV_NEW_PRIEST_SPELLS))
@@ -47,6 +47,7 @@ class TableTests(unittest.TestCase):
         for name, number in (("NP_STARS_PICTURE", priestart.STARS), ("NP_STORM_PICTURE", priestart.STORM),
                              ("NP_BARRIER_PICTURE", priestart.BARRIER), ("NP_FRAMES", priestart.FRAMES)):
             self.assertEqual(constant(self.src, name), number, name)
+        self.assertEqual(constant(self.src, "NP_RISING"), priestart.RISING)
         for stage, name in zip(ravpriest.STAGES, priestart.DRAWN[priestart.STORM]):
             self.assertIn(name.split("-")[1], stage.name)
         self.assertEqual(len(ravpriest.STAGES), len(priestart.DRAWN[priestart.STORM]))
@@ -55,11 +56,14 @@ class TableTests(unittest.TestCase):
         struct.pack_into("<H", like["OJFF", script], icons.OJFF_ICON, 388)
         made = priestart.chunks({**like, ("SCMD", 388): b"script"})
         self.assertEqual(made["SCMD", priestart.STARS], b"script")
-        for number, names in priestart.DRAWN.items():
+        counts = {priestart.STARS: priestart.FRAMES, priestart.STORM: 2 * priestart.FRAMES * len(ravpriest.STAGES),
+                  priestart.BARRIER: priestart.FRAMES + priestart.RISING}
+        for number, expected in counts.items():
             record, picture = made["OJFF", number], made["BMP ", number]
             self.assertEqual(struct.unpack_from("<H", record, icons.OJFF_ICON)[0], number)
             count = struct.unpack_from("<H", picture, 4)[0]
-            self.assertEqual(count, priestart.FRAMES * len(names))
+            self.assertEqual(count, expected)
+            self.assertLess(len(picture), 37_600)  # (the most Wake draws: DEVELOPMENT-GRAPHICS.md)
             x, y = struct.unpack_from("<hh", record, 2)
             for i in range(count):
                 rows = art.decode_frame(picture, i)[2]

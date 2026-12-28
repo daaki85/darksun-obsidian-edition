@@ -2602,7 +2602,7 @@ box_fit:
 ; "nothing new": the caller goes on past the goal's setting), so a member doesn't walk to and fro.
 FR_NEAR equ 8 * 16
 FR_MOST equ 16                          ; (24 until the doors were left out: their pieces took most of them)
-%macro SHARED_formation_marks 0
+%macro SHARED_formation_ends 0
 ; FORMATION_IN, FORMATION_OUT's code: the game's "mov di,[bp+6]" made and the squares marked; at the loop's
 ; last "cmp si,4 / jge", once SI is 4 or more (the last thing done) the marks taken off and the way back moved
 ; FR_OUT_SKIP on (past the "jmp" back), else on to the "jmp" back.
@@ -2619,7 +2619,10 @@ formation_out:
         add word [bp + 2], FR_OUT_SKIP
         pop bp
 .on:    iret
-formation_mark:
+%endmacro
+; FORMATION_MARK and FORMATION_UNMARK as %1 and %2, with the marks they keep, in either helper's tail.
+%macro SHARED_formation_marks 2
+%1:
         pushad
         push es
         push fs
@@ -2733,7 +2736,7 @@ formation_mark:
 .no:    popa
         ret
 
-formation_unmark:
+%2:
         pusha
         push es
         les di, [FR_TILES]
@@ -2754,11 +2757,11 @@ fm_ly    dw 0
 fm_draw  dw 0
 fm_offs  times FR_MOST dw 0
 %endmacro
-; FORMATION_PICK's code as %1, in either helper's tail; %2 the segment register of the marks' FM_COUNT (DSCLOG's
-; marks are in its segment). SS:BP the game's frame; CF set when the member's goal is the one it has.
-%macro SHARED_formation_pick 2
+; FORMATION_PICK's code as %1, in either helper's tail. SS:BP the game's frame; CF set when the member's goal
+; is the one it has.
+%macro SHARED_formation_pick 1
 %1:
-        cmp word [%2:fm_count], 0
+        cmp word [cs:fm_count], 0
         je .no
         pushad
         push es
