@@ -788,9 +788,16 @@ class Brought(Copies):
         for n in range(1, 11):
             self.put(self.folder, save(f"Mine {n}"), time.time(), f"SAVB{n:02d}.SAV")
             self.put(self.cloud, save(f"GOG's {n}"), time.time(), f"SAVE{n:02d}.SAV")
-        start = time.monotonic()
-        self.assertEqual(len(self.bring()), 10)
-        self.assertLess(time.monotonic() - start, 9)  # (ten waits are 10 seconds; one, on a slow computer, some 4)
+        slept, sleep = [], time.sleep
+
+        def count(seconds):
+            slept.append(seconds)
+            sleep(seconds)
+
+        with mock.patch.object(ownsaves.time, "sleep", count):
+            self.assertEqual(len(self.bring()), 10)
+        # (the time slept, not the clock's: a slow computer took 11.7 seconds over one wait, 2026-12-28)
+        self.assertLess(sum(slept), 5)  # (a wait for each save sleeps some 20 seconds)
         self.assertEqual(len(list(self.own.glob("*.SAV"))), 20)
 
     def test_a_file_left_empty(self):
