@@ -970,7 +970,7 @@ The Loader writes the lines (`DiceLog.slots_lines`, `_write_slots`, only when
 they change): for each kind of magic the member casts, a heading (`SPELLS
 LEFT`, or `NO SPELLS IN ARMOUR` for a multiclass preserver's wizard spells
 when the class restrictions bar them, `game.no_spells`) and a line a spell
-level (`PRI 3/5`), each keyed by its first byte (`SLOT_KEY` 80h, the list
+level (`PRI /5`), each keyed by its first byte (`SLOT_KEY` 80h, the list
 shifted 4, the level; 0 the heading), "|" between them. The numbers are
 `game.spell_slots`: the slots left from the game's own counts, and the most
 with WIS's bonus (`max_spell_slots`), at the levels the class levels reach

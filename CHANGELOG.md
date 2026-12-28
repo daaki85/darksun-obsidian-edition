@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**SPELLS LEFT never a cast behind** (both games, branch `claude/spells-left-count`)
+
+- **Fixed: DSCLOG and DSCLOG2**: the USE screen's SPELLS LEFT line takes the casts left from the game's own count as it draws. The screen
+  paints the line once, 10 ms after a cast, and the Loader's number could still come too late. The Loader's watch for a spent slot is gone.
+
 **Things drawn wrong, round six** (branch `claude/drawing-leftovers`, from the playtests of 3.0.1; for the release after it)
 
 - **Fixed: the game** (both games): two of the party no longer share a square, one hiding the other, when a fight starts while somebody walks (`fight_apart`,

@@ -1143,10 +1143,10 @@ class PassTests(unittest.TestCase):
         struct.pack_into("<H", g.mem, seg_base + hdr + 1834, tail)
         log = ravlog.RavDiceLog(g)
         log.tsr_hdr = seg_base + hdr
-        log.slots_lines = lambda member: "\x80SPELLS LEFT|\x81WIZ 2/4" if member == 1 else ""
+        log.slots_lines = lambda member: "\x80SPELLS LEFT|\x81WIZ /4" if member == 1 else ""
         log._write_slots()
         at = tail * 16 + slots + dicelog.SLOTS_SIZE
-        self.assertEqual(bytes(g.mem[at:at + 24]), b"\x80SPELLS LEFT|\x81WIZ 2/4".ljust(24, b"\0"))
+        self.assertEqual(bytes(g.mem[at:at + 24]), b"\x80SPELLS LEFT|\x81WIZ /4".ljust(24, b"\0"))
         self.assertEqual(log.guest.dropped, 0)
         writes = g.writes
         log._write_slots()  # (unchanged: not written again)
