@@ -146,6 +146,15 @@ class ValueTests(unittest.TestCase):
         gd.kits = [kits.STALKER]
         self.assertEqual(s.kit_line(gd, 0), "Stalker; Species enemy: Giants")
 
+    def test_a_number_of_no_kind(self):
+        """A damaged sheet's, or a later version's kind: the kit alone is told, no bonus, and the number is kept."""
+        gd = fight()
+        gd.kits = [kits.STALKER]
+        for kind in range(len(s.KINDS) + 1, s.ENEMY_MASK + 1):
+            gd.give(0, kind)
+            self.assertEqual((s.enemy(gd, 0), s.kit_line(gd, 0)), (0, "Stalker"))
+            self.assertEqual(s.without(gd), [3])
+
 
 class TableTests(unittest.TestCase):
     def test_a_bit_for_each_who_hates_it(self):

@@ -115,11 +115,13 @@ def value_of(gd, member: int) -> int:
 
 
 def enemy(gd, member: Optional[int]) -> int:
-    """Party MEMBER's species enemy, 0 without one, or while its ranger class sleeps (a human's earlier class)."""
+    """Party MEMBER's species enemy, 0 without one, or while its ranger class sleeps (a human's earlier class),
+    or for a number that is none of KINDS (a damaged sheet, or a later version's kind: left on the sheet, as the helper
+    leaves it, and not asked for again)."""
     if member is None or not 0 <= member < game.PARTY_SIZE:
         return 0
     kind = enemy_of(value_of(gd, member))
-    return kind if kind and gd.class_awake(member, game.RANGER_CLASSES) else 0
+    return kind if kind in KINDS and gd.class_awake(member, game.RANGER_CLASSES) else 0
 
 
 def kit_line(gd, member: int) -> Optional[str]:
