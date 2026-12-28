@@ -27,4 +27,12 @@ Faults found in play and mended:
   what a copy shows must follow from its place and the time alone, never from what was drawn before it. And the smoothing of a breathing figure
   took in the spell over it: a spell's area changes at once now (`publish_areas` in Recompiled).
 
+Played again joined with 3.0.2 and the rangers' species enemies (DOSBox, the Draxans in Tyr's street), a storm left up as its fight ended:
+
+- The storm stays on the map after the fight and does nothing there. It should have gone after 10 rounds, but it stayed for 30: a lasting area's
+  time is in its row of the areas' table, not in the spell's record, and its row was Stinking Cloud's, a round a level. Mended in `WW_SETUP`. Watched
+  by its event (DS:2A63h, kind 3): due 581 seconds after the cast now, and it acts at 10 rounds' starts (with 10 rounds in the row it acted 11 times).
+- Reverse Winds had the same fault since it came in: Insect Host's row, 36 turns, in place of a round a level. Mended with it; its time is checked in
+  an emulated CPU, not in play.
+
 Not tried: two storms at once, the wizard's summons while an elemental is out, a save and load with a storm up. Water: none new.

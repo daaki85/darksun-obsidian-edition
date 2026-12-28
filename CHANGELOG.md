@@ -65,6 +65,7 @@ Releases, newest first (2.20.0 and older in the archive):
   (fire 9th), Storm of Vengeance (water 9th) and Elemental Swarm (every element, 10th) fill them (`ravpriest.py`, [MAGIC](obsidian-edition/MAGIC.md#other-high-spells-in-wake)).
 - **New**: Codex's drawings for their icons, the rain of stars, the storm's four stages and the rising rock (`priestart.py`).
 - **Fixed: the game**: Volcanic Circle's fire crowded toward the middle of its area; it is spread evenly now. The difference is small, and what it burns is the same.
+- **Fixed: the game**: Reverse Winds stayed for 360 rounds, whatever the level. It stays a round per caster level now, as its description has it.
 - **Dev**: DSCLOG2 changes, so Recompiled needs a new entry list.
 
 **Species enemies for rangers** (both games, branch `claude/ranger-species-enemy`; Daaki's rule, from the *Player's Handbook* and *The Complete Ranger's Handbook*)

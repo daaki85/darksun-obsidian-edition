@@ -7970,6 +7970,9 @@ ww_setup:
         jb .hs
         mov word [es:WA_AREA * 18 + 3], WA_PICTURE ; (Wall of Ash: its own ridge in place of Wall of Fire's flames)
         or byte [es:NP_STORM_AREA * 18 + 2], 0x10
+        mov word [es:NP_STORM_AREA * 18 + AREA_TIME], NP_STORM_TIME
+        mov word [es:RW_AREA * 18 + AREA_TIME], RW_TIME
+        mov word [es:RW_AREA * 18 + AREA_UNIT], 60
         or byte [es:NP_BARRIER_AREA * 18 + 2], 1 ; (a wall that acts too: its rock strikes who stands where it rises)
         mov word [es:NP_STARS_AREA * 18 + 3], NP_STARS_PICTURE     ; (the priests' three: priestart's)
         mov word [es:NP_STORM_AREA * 18 + 3], NP_STORM_PICTURE
@@ -8053,6 +8056,13 @@ NP_HOLD_TICKS   equ 3                   ; (of 18.2 a second: a second in all)
 WA_AREA equ 0x42
 RW_AREA equ 0x5F
 RW_PICTURE equ 0x20DA                   ; (its own area's +3, the pink swirl)
+; A lasting area stays by its row, not by its spell's record (7EA16h): (the caster's level x bits 12-15, and bits 2-7
+; dice of bits 8-11 sides) of the word at +0Ah, times the seconds at +0Ch
+AREA_TIME     equ 0x0A
+AREA_UNIT     equ 0x0C
+NP_STORM_TIME equ 0x0101 | 9 << 2       ; (9d1 rounds: it acts at 10 rounds' starts, its last as it ends, played; Stinking
+                                        ;   Cloud's row gave one a level)
+RW_TIME       equ 0x1100                ; (a round a level: Insect Host's row gave it 36 turns)
 DS_SPELL equ 232
 WA_PICTURE equ 8434                     ; (ashart.OBJECT)
 NP_STARS_PICTURE   equ 8435             ; (priestart.STARS, STORM, BARRIER)

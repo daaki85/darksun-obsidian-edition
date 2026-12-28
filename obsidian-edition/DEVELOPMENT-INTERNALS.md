@@ -547,8 +547,8 @@ there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops a
 ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 bytes; 30
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,072, so 2,464 bytes of the segment free, 416 past `MARGIN`; `UMB_NEED` 7,999 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,282 of the 9,718 (`UMB_ROOM`);
-the tail 63,520 bytes of its own 65,536, so 2,016 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 183 paragraphs, 2,928 bytes, for both together. A port that needs more of the segment
+`IMAGE_END` 63,072, so 2,464 bytes of the segment free, 416 past `MARGIN`; `UMB_NEED` 8,001 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,284 of the 9,718 (`UMB_ROOM`);
+the tail 63,552 bytes of its own 65,536, so 1,984 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 181 paragraphs, 2,896 bytes, for both together. A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted):

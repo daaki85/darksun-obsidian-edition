@@ -1267,6 +1267,11 @@ An area's size is its record's +7 and +8 (squares each way), which `HS_AREAS`' l
 middle. Until 2026-12-28 the word went to +6 and +7, so Volcanic Circle's fire crowded to the
 middle with a height of 3 in place of 2: a small difference in play.
 
+How long a lasting area stays is its row's too, not its spell record's (7EA16h): the word at +0Ah (levels in bits 12-15, dice in bits 2-7, their
+sides in bits 8-11) times the seconds at +0Ch, and under a minute more from its place (+0Eh, +10h).
+The cloud acts once more at the start of the round that ends it, so `WW_SETUP` gives the storm 9 rounds and it acts 10 times, where Stinking
+Cloud's row gave it one a level (30 at 30th), and Reverse Winds' round a level, where Insect Host's gave it 36 turns.
+
 The game draws no picture over 37,600 bytes. The brief's star strike and the swarm's four bursts aren't used: those moments have no picture in the
 game.
 
