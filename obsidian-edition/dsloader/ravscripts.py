@@ -1505,6 +1505,26 @@ def _last_shots():
 SCRIPT_DETOURS += tuple(_last_shots())
 
 
+def _runner_is_dead():
+    """Runner's death in the halflings' cave of the snake tunnels is told by their own script (GPL 237 at 140h), which a
+    death by a lasting cloud or wind never runs. The dagger in Runner's hand cast such a Whirlwind round them both
+    (ravager's weapon_bonus_cast mends that; a caster's own cloud still may), and then Halla went on asking for a plan
+    for ever. She and Leaftop now see for themselves, so stuck saves go on too."""
+    # Runner has come and seen the party (flag 534), hasn't got away (526), isn't known to be dead (536), and is nowhere.
+    seen = _test(("var", 141, 534), "and", "(", ("var", 141, 526), "==", ("n", 0), ")", "and",
+                 "(", ("var", 141, 536), "==", ("n", 0), ")", "and", "(", ("var", 137, 32), "==", ("n", 0), ")", "and",
+                 "(", "(", ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", -7)])), ")", ">=", ("n", 999), ")")
+    # (what the death script sets, but Runner's last words: the flag and the quest's number)
+    told = gpl.encode_op((0x16, [("n", 1), ("var", 13, 536)])) + gpl.encode_op((0x16, [("n", 50), ("var", 7, 26)]))
+    for script, at, old, who in ((240, 0x5E, "18cd020ed78f01", "halla"), (242, 0x4, "18cd0218d78f01", "leaftop")):
+        old = bytes.fromhex(old)
+        now, reloc = _code(seen, "if", told, "endif", old)
+        yield scriptfixes.Repair(script, at, old, now, f"runner_dead_{who}", reloc)
+
+
+SCRIPT_DETOURS += tuple(_runner_is_dead())
+
+
 def script_fix_names() -> List[str]:
     """Every script fix's name (SCRIPT_FIXES', SCRIPT_DETOURS' and TEXT_FIXES'), as a copy's SKIP takes them."""
     from . import elvenevenings, festivals, tyrfeyrs

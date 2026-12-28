@@ -86,7 +86,7 @@ class TableTests(unittest.TestCase):
                             "psionic_blast", "blast_knockout", "rl_try", "roll_store", "gear_done",
                             "price_shown", "price_afford", "price_buy", "sell_price", "sell_count", "stack_price_unit", "stack_price_line", "sell_keep",
                             "message_window", "message_shown", "message_delay", "text", "message", "mouse_init", "mouse_set", "speech_wait", "voice_wait", "narration_once_seg", "narration_once", "narration_once_push", "narration_once_stack", "fli_key", "fli_end",
-                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "shot_facing", "split_no_room", "chest_kept", "two_class_level_bit", "two_class_level_shift", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "spell_page_again", "spell_page_colours", "held_pointer", "pointer_kept", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
+                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "weapon_bonus_cast", "worn_spell_off", "shot_facing", "split_no_room", "chest_kept", "two_class_level_bit", "two_class_level_shift", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "spell_page_again", "spell_page_colours", "held_pointer", "pointer_kept", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
                             "import_keeps_difficulty",
                             "heal_over_most", "lend_over_most", "lend_nothing",
                             "walk_goes_on", "follower_pace", "follower_next", "follower_after", "follower_squares", "follower_free", "follower_lift", "follower_test",
@@ -1920,6 +1920,26 @@ class GameFileTests(unittest.TestCase):
             for o in added:
                 if o.code == scriptfixes.IF:
                     self.assertIn(o.args[0][1], places)
+
+    def test_runner_is_dead(self):
+        """Halla (GPL 240) and Leaftop (242) take Runner for dead when they have come (flag 534), haven't got away (526) and
+        stand nowhere, before they ask for the flag Runner's own death script sets (536); then their own first test."""
+        from dsloader import gpl as gplmod, scriptfixes
+        scripts, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        for number, at, asks in ((240, 0x5E, 526), (242, 0x4, 536)):
+            old = scripts["GPL ", number]
+            fixed = scriptfixes.repaired(number, old, [r for r in ravscripts.SCRIPT_DETOURS if r.script == number],
+                                         ravscripts.SEQUEL_LONGEST)
+            ops = {o.at: o for o in gplmod.decode(fixed, types)}
+            self.assertEqual(ops[at].code, 0x64)
+            test, branch, flag, count, end, own, back = (o for _, o in sorted(ops.items()) if o.at >= ops[at].args[0][1])
+            for part in (534, 526, 536):
+                self.assertIn(("var", 141, part), test.args[0][1])
+            self.assertIn(("n", 999), test.args[0][1])
+            self.assertEqual((branch.code, branch.args), (scriptfixes.IF, [("n", end.at)]))
+            self.assertEqual((flag.args, count.args), ([("n", 1), ("var", 13, 536)], [("n", 50), ("var", 7, 26)]))
+            self.assertEqual((own.code, own.args), (scriptfixes.TEST, [("expr", [("var", 141, asks), "==", ("n", 1)])]))
+            self.assertEqual((back.code, back.args), (0x64, [("n", at + 7)]))
 
     def test_helmine_net(self):
         """Helmine's talk (GPL 3) gives one of her Nets +1 after the Stalker Cloak: taken from her, made and handed

@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Weapons whose bonus was cast as a spell** (Wake of the Ravager, branch `claude/weapon-area-deaths`)
+
+- **Fixed**: Sandstrider (movement +1) set off a Whirlwind on every hit, and the Agafari Sage (INT +3) a Fogbolt. The game reads a weapon's bonus
+  as the number of a spell when it hits, and the mod's own spells have those numbers.
+- **Fixed**: Runner could fall to the Whirlwind of the dagger in the same hand, and nobody in the snake tunnels noticed. Halla and Leaftop now see
+  that Runner is dead, in a save that is stuck already too, and the halflings go free.
+- **Dev**: `weapon_bonus_cast` (5D24Eh) and `ravscripts._runner_is_dead`. The sequel's DSUN.EXE changes, so Recompiled needs a new lift; no
+  helper changes. `tests/test_weapon_bonus_cast.py`, `test_ravager.py`.
+
 **The playtest of 28 December** (both games; the logs in `playtest/logs`)
 
 - **Fixed: Wake of the Ravager**: two portraits side by side no longer run their status together; "Cannot Move" is "Stuck", Shattered Lands' word.

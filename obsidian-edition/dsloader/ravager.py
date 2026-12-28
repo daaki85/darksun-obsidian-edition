@@ -1834,6 +1834,11 @@ PATCHES: Tuple[Patch, ...] = (
     # makes the cast's pushes of its level and spell ("push 6 / push word [bp-18h]", 5D2C2h, SL's
     # 58BE6h) and marks the cast a weapon's for TH_CAST
     Patch("weapon_cast", 0x5D2C2, bytes.fromhex("6a06ff76e8"), _site(46, 5)),
+    # a bonus is no spell: a weapon's power of 140h-147h is a score's or movement's while it is held (77CF9h, where
+    # an item's power is put to work, asks so), but the attack takes any power up to 148h, less 1, for the spell it
+    # casts on a hit ("cmp word [bp-18h],148h"). The game has no spell past 319 there, but the mod's own are 320-327:
+    # Sandstrider (movement, 147h) cast Whirlwind on each hit and the Agafari Sage (INT, 143h) Fogbolt
+    Patch("weapon_bonus_cast", 0x5D24E, bytes.fromhex("817ee84801"), bytes.fromhex("817ee83f01")),
     # the dead leave the map only once the attack is over, not from inside its weapon's spell (SL's dead_leave:
     # DSCLOG2's DEAD_HELD)
     Patch("dead_leave", 0x5CDE7, bytes.fromhex("558bec"), _site(203, 3)),
