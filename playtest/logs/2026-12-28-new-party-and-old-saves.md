@@ -10,8 +10,12 @@ a fight had to end a certain way; nothing saved after one.
   bout's foes live. Played: a new game's first steps and the way out to the first bout are silent, and with flag 8 set the words come.
 - **Death rules on.** SL and Wake: "bleeding at -N", a point a round, dead at -10 or at once when a blow reaches it, a cure wakes them, a
   companion's turn ended beside them binds, a won fight wakes the living fallen with 1 hit point, the whole party down brings the defeat window.
-  SL's Raise Dead rolled (d100 under 100 for CON 19), took 1 CON and 6 hit points off the most, and left them "Can't Attack".
+  SL's Raise Dead rolled (d100 under 100 for CON 19), took 1 CON and 6 hit points off the most, and left them "Can't Attack" ("No Attack" since).
 - **Death rules off.** SL: the fallen lie Out Cold, nobody bleeds or dies over 5 rounds; Raise Dead always works, 1 CON lost, able at once.
+  Wake: a lost fight without a line of bleeding; Raise Dead is the game's own (1 CON lost, helpless until a rest), and with the rules on
+  it rolls by CON.
+- **The log called a raising "regenerates 1 HP"** for somebody of CON 20 or more (Wake's Gerakis; 3.0.1 too): a point back from 0
+  is written "(+1)" now, or with the spell's name.
 - **Sixteen saves from 3.0.1** (8 a game), loaded and saved in 3.0.1, then in 3.0.2: sheets, items, spells, powers, money and quest
   numbers the same; only clocks, positions and running counters differ.
 
