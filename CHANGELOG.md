@@ -417,6 +417,8 @@ Play log: `playtest/logs/2026-12-27-window-pictures.md`.
 **The build question first** (both games, branch `claude/build-question-first`; needs Dark Sun Recompiled 0.3.1)
 - **Changed**: a first start, or the first after an update, asks to build at once (2 seconds after the launch in place of 18 for Shattered
   Lands on one machine, 5 in place of 13 for Wake), and builds while the Loader makes the rest of the game's files. The game starts when both are done.
+- **Fixed: Not now** leaves your saves and roster as they were. The Loader changed them for the mod before you had answered (Wake of the
+  Ravager's sheets made the mod's size, with copies kept; volumes; saves brought to their own folder).
 - **Dev**: `earlystart.py`, `test_early_start.py`; [how](obsidian-edition/DEVELOPMENT-INTERNALS.md#dark-sun-recompileds-settings).
 
 **A quicker first start** (both games, branch `claude/quicker-first-start`)

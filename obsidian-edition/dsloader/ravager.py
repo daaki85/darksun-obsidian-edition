@@ -3883,13 +3883,14 @@ def _added_unread(path: str, e: Exception) -> gff.GffError:
                         "file away: those items are money bags then")
 
 
-def share_added(dos_dir: str, game_dir: str, must: bool = False) -> None:
+def share_added(dos_dir: str, game_dir: str, must: bool = False, beside: bool = True) -> None:
     """The party transfer's objects (read_added's file) kept beside the sequel's saves too, whose items need them: a new
     version of the Loader is a new folder, and has none. Both places get all that either has (ravitems.joined): two mod
     folders on one game each take parties across, and either may be started next. Where one of the two is damaged the other
     takes its place, and the damaged one stays beside it (DAMAGED). With the saves' lock held. GffError where neither will
     do. Where the copy can't be written, no error unless MUST. Saves that have a folder of their own (ownsaves) are
-    brought there from the game folder at any start: what is beside those is taken in too, and never written."""
+    brought there from the game folder at any start: what is beside those is taken in too, and never written.
+    Without BESIDE nothing is written there either: DOS_DIR's alone."""
     from . import ownsaves, ravitems, ravtransfer
     own = ownsaves.folder(game_dir, sure=True)
     places = [ravitems.file_in(folder) for folder in filter(None, (dos_dir, own, game_dir))]
@@ -3923,7 +3924,7 @@ def share_added(dos_dir: str, game_dir: str, must: bool = False) -> None:
         if wrong:
             _set_damaged_aside(here, mine)
         gff.write_save(here, data, mine)
-    if data == kept or kept_wrong and kept is None:
+    if not beside or data == kept or kept_wrong and kept is None:
         return  # (... held open, perhaps: a later start's)
     try:
         os.makedirs(os.path.dirname(there), exist_ok=True)
@@ -4154,7 +4155,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
             skip |= set(ravspells.SUNSTROKE_PATCHES)
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)
-        share_added(dos_dir, game_dir)
+        share_added(dos_dir, game_dir, beside=False)  # (those with the saves: launch._prepare_wotr)
         objects = cached(OBJECTS_COPY, lambda dest: (begin(), write_objects(game_dir, dest, skip, sl_dir))[1],
                          prepcache.file_stamp(ravitems.file_in(dos_dir)))
         # (no scripts for the people the objects' copy has no room for: a number taken, a source missing)

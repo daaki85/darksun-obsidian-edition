@@ -25,7 +25,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, Iterator, List, Optional, Set, Tuple
 
-from . import __version__, art, bothgames, combatlog, deathrules, dicelog, dosboxx, enemyspells, folderlock, following, gamereports, journal, ledger, freeze, game, gff, kits, launch, manual, midiout, namedsaves, newrelease, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
+from . import __version__, art, bothgames, combatlog, deathrules, dicelog, dosboxx, earlystart, enemyspells, folderlock, following, gamereports, journal, ledger, freeze, game, gff, kits, launch, manual, midiout, namedsaves, newrelease, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
 from .dicelog import DiceLog
 from .guestmem import GuestMemory, GuestMemoryError, text_bytes
 from .layout import Layout
@@ -219,6 +219,15 @@ class Viewer:
         except tk.TclError:
             return False
         return self._window_up()
+
+    def _going(self) -> bool:
+        """_still_open for a start: asked over and over while Dark Sun Recompiled's build question is up. Nothing here but the
+        close button takes a click then, as while the files were made."""
+        if earlystart.asking and self.banner.grab_current() is None:
+            self.status.set(STARTING + MAYBE_BUILD)
+            self.root.focus_set()
+            self.banner.grab_set()
+        return self._still_open()
 
     # ---- layout of the window -------------------------------------------------
 
@@ -1416,7 +1425,7 @@ class Viewer:
 
     def reconnect(self, quiet: bool = False) -> None:
         if self._opening:
-            self.status.set(PREPARING)
+            self.status.set(STARTING + MAYBE_BUILD if earlystart.asking else PREPARING)
             return
         self.ds = None
         self._drop_dice()
@@ -1525,7 +1534,7 @@ class Viewer:
                 raise launch.Cancelled()
             self._game_dir, self._started = game_dir, time.time()
             launch.say(f"{time.strftime('%H:%M:%S')} The window is up; the game's files are next.")  # (loader.log: where a slow
-            self.dosbox, problem = launch.launch(game_dir, "the Loader's window", build_only, self._still_open)  # start's time went)
+            self.dosbox, problem = launch.launch(game_dir, "the Loader's window", build_only, self._going)  # start's time went)
             launch.say(f"{time.strftime('%H:%M:%S')} The game's files are ready and its program runs.")
         except (launch.LaunchError, OSError):
             if not self._still_open():  # (a box about it would stand there with no window)
@@ -1533,6 +1542,8 @@ class Viewer:
             raise
         finally:
             self._opening = False
+            with contextlib.suppress(tk.TclError):  # (the window may be gone)
+                self.banner.grab_release()
         return problem
 
     def _begin(self, game_dir: str, title: str) -> None:

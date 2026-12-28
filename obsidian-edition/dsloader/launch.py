@@ -1049,7 +1049,8 @@ def left_out_line() -> Optional[str]:
             "made with them may not load: start the game again once the cause is put right.")
 
 
-def prepare_patched_game(game_dir: str, settings: Optional[dict] = None, begin: Callable[[], None] = lambda: None) -> Optional[str]:
+def prepare_patched_game(game_dir: str, settings: Optional[dict] = None,
+                         early: earlystart.Alone = earlystart.Alone()) -> Optional[str]:
     """Write DSUNLOG.EXE next to DSCLOG.EXE, and the copies of the game's files with the
     companion's additions: SEGOBJEX.GFF with its item icons (icons.py; without it the items keep
     the plain icons) and Kalzith's object, RESOURCE.GFF with Cat's Grace's icon, GPLDATA.GFF and
@@ -1058,8 +1059,8 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None, begin: 
     lists any additions that were skipped. Raises LaunchError if an unusable override remains.
     The one thing written in the game's own folder is the roster's volumes (sfxvolume: the sound
     effects' for the engine, and a music volume or its bar's top above the game's 100 set back to it),
-    last: a call that returns a reason or raises leaves that folder as it was. BEGIN is called once the EXE is as it
-    stays and slow copies are next: not with every copy kept (earlystart.py)."""
+    last: a call that returns a reason or raises leaves that folder as it was. EARLY (earlystart.py) begins once
+    the EXE is as it stays and slow copies are next, and is asked before the game's folder and the saves are touched."""
     del LEFT_OUT[:]
     from . import alagorn, ravlog
     # (Shattered Lands' layout back first: a sequel's game played from this Loader leaves game.py's
@@ -1114,7 +1115,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None, begin: 
     else:
         prepcache.forget(os.path.join(DOS_DIR, SL_START))
         with unread() as missed:
-            problem, lantern_slot = _make_copies(game_dir, source, made_from, chosen, on, skip, begin)
+            problem, lantern_slot = _make_copies(game_dir, source, made_from, chosen, on, skip, early.begin)
         if problem:
             return problem
         _leave_out_unread(missed)
@@ -1125,6 +1126,8 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None, begin: 
     if not scenepointer.write_pointer(find_file(game_dir, icons.RESOURCE_FILE),
                                       find_file(game_dir, kalzith.SCRIPTS_FILE), pointer):
         _remove_override(pointer)
+    if not early.wanted():
+        return None
     # the roster's sound effect volume for this engine, as the patched program starts a new game's,
     # and its music volume held to the game's 100: last (as the sequel's, _prepare_wotr), so a start
     # that fails (no program, one that can't be patched, a copy that can't be taken away) leaves the
@@ -2424,9 +2427,10 @@ def _run(command: List[str], recompiled: bool = False, early: Optional[earlystar
 
 
 def _let_go_on(early: earlystart.Start, program: str) -> subprocess.Popen:
-    """_run's, for Dark Sun Recompiled started early (EARLY), which may start the game from here on."""
+    """_run's, for Dark Sun Recompiled started early (EARLY), which may start the game from here on, if it means to."""
     try:
-        early.go()
+        if not early.declined:
+            early.go()
     except BaseException:
         _not_run()
         raise
@@ -2552,26 +2556,29 @@ RAVAGER_NO_LOG = ("Wake of the Ravager runs with the mod's fixes, rules and in-g
                   "(the manual's Wake of the Ravager page, RAVAGER.md)")
 
 
-def _prepare_wotr(game_dir: str, settings: dict, begin: Callable[[], None] = lambda: None) -> None:
+def _prepare_wotr(game_dir: str, settings: dict, early: earlystart.Alone = earlystart.Alone()) -> None:
     """What every start of Wake of the Ravager does first, whatever runs it (GOG's DOSBox, DOSBox-X or
     Dark Sun Recompiled): the Loader's copies of its program and data in the dos folder (ravager.prepare,
     with Shattered Lands' folder for the new items' pictures), the roster's and the saves' sheets the
-    copy's 48h (ravager.widen_files), and a loaded game's sound effect volume full (sfxvolume). BEGIN: as
+    copy's 48h (ravager.widen_files), and a loaded game's sound effect volume full (sfxvolume). EARLY: as
     prepare_patched_game's. Raises LaunchError for a copy or a file that can't be made."""
     from . import ravager, ravtransfer
     from . import areanumbers, areas
     areanumbers.fetch(game_dir, DOS_DIR, "wotr")
     with unread() as missed:
-        problem = ravager.prepare(game_dir, DOS_DIR, settings, sl_files_dir(), begin)
+        problem = ravager.prepare(game_dir, DOS_DIR, settings, sl_files_dir(), early.begin)
     if problem:
         raise LaunchError(f"Wake of the Ravager's copy couldn't be made: {problem}")
     _leave_out_unread(missed)
     LEFT_OUT.extend(areas.LEFT_OUT)  # (the new areas' layouts that couldn't be built: told, the game starts)
+    if not early.wanted():
+        return
     try:
+        ravager.share_added(DOS_DIR, game_dir)
         saves = ownsaves.bring(game_dir)
         ownsaves.bring_cloud(game_dir, saves)
         ravager.widen_files(saves)
-    except OSError as e:
+    except (OSError, ravager.RavagerError, gff.GffError) as e:
         raise LaunchError(f"Wake of the Ravager's roster or saves couldn't be made the Loader's: {e}")
     bags = ravtransfer.money_bags(game_dir, DOS_DIR, settings.get(NEW_ITEMS, True) is not False)
     RECOVERED.extend(filter(None, [areanumbers.leave(game_dir, DOS_DIR, "wotr"), bags]))
@@ -2630,15 +2637,16 @@ def _launch_wotr_recompiled(game_dir: str, settings: dict, program: str,
     saves' sheets widened as for DOSBox, and the program started (_start_recompiled)."""
     if not find_file(game_dir, "DSUN.EXE"):
         raise LaunchError(f"{game_dir} does not look like the GOG install of Wake of the Ravager")
-    return _start_recompiled(program, game_dir, settings, build_only, lambda begin: _prepare_wotr(game_dir, settings, begin))
+    return _start_recompiled(program, game_dir, settings, build_only, lambda early: _prepare_wotr(game_dir, settings, early))
 
 
 def _start_recompiled(program: str, game_dir: str, settings: dict, build_only: bool,
-                      make: Callable[[Callable[[], None]], None]) -> Tuple[subprocess.Popen, None]:
+                      make: Callable[[earlystart.Start], None]) -> Tuple[subprocess.Popen, None]:
     """Dark Sun Recompiled started on either game, its files made by MAKE: with the game's folder and the mod's
     dos folder as D: (recompiled_command; the program puts the CD on F:, as the DOSBox autoexec does,
     from game.gog), the Options tab's switches and Build both's offer in its environment. MAKE is given what starts
-    the program before the slow files, to ask and build beside them (earlystart.py)."""
+    the program before the slow files, to ask and build beside them (earlystart.py). Where the player goes on to no game
+    (Not now, Build both) the program is returned as it is, ended or building."""
     global STARTED
     from . import areatest, bothgames, gamereports, pagescreen
 
@@ -2652,9 +2660,16 @@ def _start_recompiled(program: str, game_dir: str, settings: dict, build_only: b
     def run(more: Dict[str, str]) -> subprocess.Popen:
         with_it = how()
         return subprocess.Popen(**dict(with_it, env=dict(with_it["env"], **more)))
-    with earlystart.Start(program, run) as early:
-        make((lambda: None) if areatest.CURRENT else early.begin)  # (an area's test makes its files at every start)
-        if early.proc is not None:
+
+    def going() -> None:
+        if not _go_on():
+            raise Cancelled()
+    # (an area's test makes its files at every start: its program is started after them)
+    with earlystart.Start(program, run, going, at_once=not areatest.CURRENT) as early:
+        make(early)
+        if early.declined:  # (it may build on for minutes, Build both: noted as any)
+            proc = _let_go_on(early, program)
+        elif early.proc is not None:
             proc = _run([program], recompiled=True, early=early)
         else:
             alone = how()
@@ -2752,8 +2767,8 @@ def _launch(game_dir: str, settings: dict, build_only: bool = False) -> Tuple[su
         if not find_file(game_dir, "DSUN.EXE"):
             raise LaunchError(f"{game_dir} has no DSUN.EXE; pick the GOG install folder")
 
-        def make(begin: Callable[[], None]) -> None:
-            problem = prepare_patched_game(game_dir, settings, begin)
+        def make(early: earlystart.Start) -> None:
+            problem = prepare_patched_game(game_dir, settings, early)
             if problem:
                 raise LaunchError(f"The recompiled program runs the game with the helper, which needs the patched game ({problem}).")
         return _start_recompiled(program, game_dir, settings, build_only, make)
