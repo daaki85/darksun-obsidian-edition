@@ -21,8 +21,8 @@ PARTY = ((1, 14, (17, 0, 0), (8, 0, 0), 109500, 34, 13, set()),
          (3, 19, (9, 3, 0), (8, 9, 0), 230000, 40, 11, FIRE),
          (1, 18, (3, 11, 0), (9, 8, 0), 230000, 36, 14, FIRE | MAGE))
 if os.environ.get('PARTY') == 'mages':
-    PARTY = ((1, 14, (9, 0, 0), (7, 0, 0), 89500, 28, 18, MAGE), (1, 13, (8, 0, 0), (8, 0, 0), 249500, 80, 13, set()),
-             PARTY[2], (3, 12, (3, 9, 0), (6, 6, 0), 119000, 40, 15, MAGE))
+    PARTY = ((1, 14, (11, 0, 0), (7, 0, 0), 89500, 28, 18, MAGE), (1, 13, (10, 0, 0), (8, 0, 0), 249500, 80, 13, set()),
+             PARTY[2], (3, 12, (9, 11, 0), (6, 6, 0), 119000, 40, 15, MAGE))
 folder, hour = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 1
 hurt = int(sys.argv[3]) if len(sys.argv) > 3 else 999
 os.makedirs(folder, exist_ok=True)
@@ -33,7 +33,7 @@ creatures, sheets, known, slots = (bytearray(chunks[k]) for k in (CREATURES, SHE
 for m, (race, wis, classes, levels, xp, hp, thac0, spells) in enumerate(PARTY):
     s, c = m * game.SHEET_SIZE, m * game.CREATURE_SIZE
     struct.pack_into('<I', sheets, s, xp)
-    struct.pack_into('<H', sheets, s + 8, hp)
+    struct.pack_into('<HH', sheets, s + 8, hp, max(hp - 2 * levels[0], 1))  # (the most, and the dice alone: a level's most is made from them)
     struct.pack_into('<h', creatures, c, min(hp, hurt))
     sheets[s + 0x18], sheets[s + 0x1F], creatures[c + 0x26], creatures[c + 0x1F] = race, wis, wis, thac0
     sheets[s + 0x21:s + 0x27] = bytes(classes + levels)
