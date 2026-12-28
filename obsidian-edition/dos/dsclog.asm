@@ -2253,6 +2253,7 @@ probe_win:
         iret
 
 use_win dd 0                    ; the USE screen's window, as PROBE_USE last saw it
+use_left db 0                   ; the casts left at the list and level on show (USE_DRAW)
 
 ; PROBE_SAVE_PAGE: INT VEC_SAVE_PAGE replaces "jmp <the end>" (3 bytes: INT + NOP; DSUN.EXE 74901h),
 ; where the save/load window's event routine (74 8CAh; BP its frame) leaves a key it has no use
@@ -2551,6 +2552,9 @@ sl_page    db 0
 
 USE_LEVEL equ 0x4AEC             ; DS: the spell level the USE screen shows (its LEVEL button's)
 USE_LIST  equ 0x4AE8             ; DS: the list it shows, a byte per member: 1 MAGE, 2 CLERIC, 3 PSIONIC
+USE_LEFT  equ 0x4B08 - 9         ; DS: the casts left, a byte a spell level: + the list * USE_LEFT_LIST
+USE_LEFT_LIST equ 9             ;   + the member * USE_LEFT_ROW + the level (game.SLOTS_LEFT)
+USE_LEFT_ROW  equ 0x1E
 SLOT_KEY  equ 0x80
 use_draw:                       ; the selected character's slots in the USE screen's panel
         mov ax, ds
@@ -2569,12 +2573,20 @@ use_draw:                       ; the selected character's slots in the USE scre
         mov word [cs:c_draw], USE_TEXT_OFF
         mov eax, [0x11A4]       ; the screen's window
         mov [cs:c_winptr], eax
+        imul di, bx, USE_LEFT_ROW
         mov bl, [bx + USE_LIST] ; (BX still the member)
         and bl, 7
+        movzx ax, bl
+        imul ax, ax, USE_LEFT_LIST
+        add di, ax
         shl bl, 4
         or bl, SLOT_KEY         ; (BL the heading's key, BH the level's line's)
         mov bh, [USE_LEVEL]
         and bh, 0x0F
+        movzx ax, bh
+        add di, ax
+        mov al, [di + USE_LEFT]
+        mov [cs:use_left], al   ; (the game's own count, as it stands: the Loader's would be a cast behind)
         or bh, bl
         push si
         mov dx, USE_FIRST_Y
@@ -2602,7 +2614,19 @@ use_draw:                       ; the selected character's slots in the USE scre
         je .cut
         cmp al, 0
         je .cut
-        mov [cs:di], al
+        cmp al, '/'
+        jne .put
+        mov al, [cs:use_left]   ; a level's line, "WIZ /5": the casts left go before the "/"
+        aam                     ; AH tens, AL ones
+        add ax, '00'
+        cmp ah, '0'
+        je .ones
+        mov [cs:di], ah
+        inc di
+.ones:  mov [cs:di], al
+        inc di
+        mov al, '/'
+.put:   mov [cs:di], al
         inc si
         inc di
         cmp di, u_line + SLOTS_SIZE - 1

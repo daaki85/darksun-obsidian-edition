@@ -805,8 +805,6 @@ class DiceLog:
         self._learn_seq: Optional[int] = None  # DSCLOG's count of tries at a scroll's spell, last read
         self._look_seq = 0
         self._slots_written = b""
-        self._slots_counts = b""  # the game's own counts of the party's slots left, as the stats thread last saw them
-        self._slots_lock = threading.Lock()  # (the two threads' writes of the slots: never held while they are worked out)
         self._stats_written = b""
         self._stats_lock = threading.Lock()  # (the stats thread's and the main loop's writes of STATS)
         self._stats_thread: Optional[threading.Thread] = None
@@ -936,9 +934,9 @@ class DiceLog:
         if low[rand_addr:rand_addr + 2] != RAND_PATCHED:
             raise DiceLogError("The game was started without the dice log. "
                                "Close it and start it again from the Loader (Play Shattered Lands).")
-        with self._stats_lock, self._slots_lock:  # (the stats thread sees the new DSCLOG and game together)
+        with self._stats_lock:  # (the stats thread sees the new DSCLOG and game together)
             self.tsr_hdr, self.rand_addr = hdr, rand_addr
-            self._stats_written = self._slots_written = self._slots_counts = b""  # (a new DSCLOG: all written anew)
+            self._stats_written = self._slots_written = b""  # (a new DSCLOG: all written anew)
             # (the seed and three captures: the fourth word, +30, is DSCLOG2's HDR_LEN, never written)
             self.guest.write(hdr + TSR_SEED_OFF, struct.pack("<4H", SEED, TARGET_GLOBAL, 0, 0))
             self.game = GameData(self.guest, ds)
@@ -1487,8 +1485,9 @@ class DiceLog:
         """A party member's spell slots for the game's USE screen, "|" between lines, each line
         keyed by its first character (SLOT_KEY | the list << 4 | the spell level, level 0 the
         heading): for each kind of spells, a heading then a line for each spell level,
-        "SPELLS LEFT", "PRI 5/5". DSCLOG shows the heading and the line of the list and level
-        the screen is on. A multiclass preserver in armour has "NO SPELLS IN ARMOUR" for its
+        "SPELLS LEFT", "PRI /5". DSCLOG shows the heading and the line of the list and level
+        the screen is on, with the casts left before the "/": the game's own count as it draws
+        (the screen paints the line once, 10 ms after a cast, before this text could follow). A multiclass preserver in armour has "NO SPELLS IN ARMOUR" for its
         wizard spells."""
         lines = []
         for kind, levels in self.game.spell_slots(member):
@@ -1496,7 +1495,7 @@ class DiceLog:
             name = SLOT_KINDS.get(kind, kind[:3].upper())
             armour = kind == "Wizard" and self.game.no_spells(member)
             lines.append(chr(key) + ("NO SPELLS IN ARMOUR" if armour else "SPELLS LEFT"))
-            lines += [chr(key | level) + f"{name} {left}/{most}" for level, left, most in levels]
+            lines += [chr(key | level) + f"{name} /{most}" for level, _, most in levels]
         return "|".join(lines)
 
     def _slots_at(self) -> int:
@@ -1504,55 +1503,20 @@ class DiceLog:
         base = self.tsr_hdr - struct.unpack("<H", self.guest.read(self.tsr_hdr + TSR_HDR_OFF, 2))[0]
         return base + struct.unpack("<H", self.guest.read(self.tsr_hdr + TSR_SLOTS_OFF, 2))[0]
 
-    def _slots_now(self) -> bytes:
-        """The game's own counts of the party's spell slots left (none while no game is attached)."""
-        if self.game is None:
-            return b""
-        return self.guest.read(self.game.ds * 16 + min(game.SLOTS_LEFT.values()), game.PARTY_SIZE * game.SLOTS_STRIDE)
-
-    def _watch_slots(self) -> None:
-        """A slot spent or given back since the stats thread's last look: its number in DSCLOG's copy at once. The USE
-        screen paints its line once, 7 to 14 ms after the cast in Dark Sun Recompiled, and SPELLS LEFT stayed a cast behind
-        until the page changed: the main loop writes the lines every EFFECT_INTERVAL, and working them all out
-        (_write_slots) takes some 20 ms. That still puts right whatever else changed."""
-        with self._slots_lock:
-            if self.tsr_hdr is None or self.rand_addr is None:
-                return
-            counts = self._slots_now()
-            was, self._slots_counts = self._slots_counts, counts
-            if counts == was or len(counts) != len(was) or not self._slots_written or not self._same_game():
-                return
-            first, table = min(game.SLOTS_LEFT.values()), b""
-            for member in range(game.PARTY_SIZE):
-                text = self._slots_written[member * SLOTS_SIZE:(member + 1) * SLOTS_SIZE].rstrip(b"\0")
-                for kind, base in game.SLOTS_LEFT.items():
-                    for level in range(1, game.SPELL_LEVELS + 1):
-                        left = member * game.SLOTS_STRIDE + base - first + level
-                        if counts[left] != was[left]:
-                            line = bytes([SLOT_KEY | SLOT_LIST[kind] << 4 | level]) + SLOT_KINDS[kind].encode()
-                            text = re.sub(re.escape(line) + rb" \d+/", line + b" %d/" % counts[left], text)
-                table += text[:SLOTS_SIZE - 1].ljust(SLOTS_SIZE, b"\0")
-            self._put_slots(table)
-
     def _write_slots(self) -> None:
         """Keep DSCLOG's copy of the party's spell slots current."""
         if self.tsr_hdr is None:
             return
-        counts, data = self._slots_now(), b""
+        data = b""
         for member in range(game.PARTY_SIZE):
             try:
                 text = self.slots_lines(member)
             except (struct.error, IndexError, ValueError):
                 text = ""
             data += text.encode("latin-1", "replace")[:SLOTS_SIZE - 1].ljust(SLOTS_SIZE, b"\0")
-        with self._slots_lock:
-            if self._slots_now() == counts:  # (a slot spent meanwhile: the stats thread has it, the next pass the rest)
-                self._put_slots(data)
-
-    def _put_slots(self, table: bytes) -> None:
-        if table != self._slots_written:
-            self.guest.write(self._slots_at(), table)
-            self._slots_written = table
+        if data != self._slots_written:
+            self.guest.write(self._slots_at(), data)
+            self._slots_written = data
 
     def stats_head(self, member: int) -> bytes:
         """A STATS entry's first STATS_HEAD bytes (DSCLOG's layout, all DSCLOG2's entry has): +0 1 in use,
@@ -1621,9 +1585,8 @@ class DiceLog:
         """A game screen is about to show THAC0 and the saves: bring them up to date first (the
         game waits for this, so an item just put on counts). False while no game is attached
         (nothing to look at: the stats thread then takes its idle step)."""
-        self._watch_slots()
-        if not self._stats_lock.acquire(blocking=False):  # (the main loop is writing them: it takes 20 ms, too long a
-            return True                                   #   wait for a slot spent meanwhile, so look again at the next step)
+        if not self._stats_lock.acquire(blocking=False):  # (the main loop is writing them: look again at the next step)
+            return True
         try:
             if self.tsr_hdr is None or self.rand_addr is None:
                 return False
