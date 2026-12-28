@@ -2932,14 +2932,6 @@ PATCHES = (
     # data (seen: "A%sB%cX%CY" shown "AB" and "A ooKo 'BXY"; OpenDS's known-bugs 3.11). The box now refuses "%":
     # "cmp di,25h / je refuse", then 20h-7Eh as "lea ax,[di-20h] / cmp ax,5Eh / jbe", the refusal's jump where it was.
     # The same code in the sequel (ravager.py's "typed_percent")
-    # A script's search of the party for an item (1F785h: the member after DX, 270Fh for the first, from the GPL's
-    # party tests, A2A6h and eight more) ends with the thing on the pointer (DS:179Eh, when 3972h:0Ah says one is
-    # held), but only for a search begun at member 3 ("cmp si,4 / jne"): with no fourth member it was never looked
-    # at, so a party of three or fewer holding on the pointer the item a script asks for was told it had none (OpenDS's known-bugs 3.11). Now the loop ends at a member found ("cmp cx,270Fh / jne
-    # end", before the "cmp dx,4 / jl" of the loop) and the pointer follows any search with none, begun at
-    # member 3 or before ("cmp si,4 / ja end"). The same code in the sequel (ravager.py's "hand_searched")
-    Patch("hand_searched", 0x1F7B3, bytes.fromhex("83fa047d0681f90f2774e083fe047525"),
-          bytes.fromhex("81f90f27" "752f" "83fa04" "7ce0" "83fe04" "7725")),
     Patch("typed_percent", 0x3227A, bytes.fromhex("83ff207303e9a7fe83ff7e7603e99ffe"),
           bytes.fromhex("83ff25" "7408" "8d45e0" "83f85e" "7603" "e99ffe")),
 )

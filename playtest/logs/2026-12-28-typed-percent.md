@@ -25,3 +25,25 @@ Water: no new area reached.
 
 Pictures: [Shattered Lands, before (left) and after the mend](img/2026-12-28-typed-percent-sl.png); [Wake of the
 Ravager with the mend, typed and reopened](img/2026-12-28-typed-percent-wake.png).
+
+## Later the same day: the item on the pointer in play, a party of three
+
+Asked before the merge: play a script that asks for an item, the item on the pointer, a party of three. On
+branch claude/opends-three-bugs with 3.0.2 merged in (33dfe9604), save pens-kurzak-door, `route.py 1592 584` then
+`route.py 1352 1048` (beside Mirlon, thing 317 at 1384,1048).
+
+1. Cilla dropped for real: I, View Character (168,187), a right-click on her portrait (115,115), DROP (160,129),
+   YES (160,117). Her creature record's +6, which the search tests, went -32003 to 0. (A right-click at 100,100
+   instead hits the leader mark: "CILLA IS LEADER".)
+2. Gerakis's sling made Mirlon's gem in memory (its item's +0 written -1081; memory edit, no save after), taken from
+   the missile place (66,48) onto the pointer, Escape: the pointer's thing 523 is that item (mode 3).
+3. A click on Mirlon (182,84): "Thanks for the gem." and the gem is gone, with the mend.
+4. Reloaded, the game's own bytes written back over the mend in memory, steps 1-3 again: the same, "Thanks for
+   the gem." and the gem taken.
+5. The search's look at the pointer needs 3972h:0Ah set. Sampled every 10 ms: it stayed 0 through all of the above,
+   an item held in the inventory, and every right-click pointer mode. The game sets it only in 22220h when that is
+   asked for pointer 33h, and no call to 22220h was found in the program.
+
+So this bug doesn't show in any play found: the mend is left out, and the bug goes on DEVELOPMENT-INTERNALS.md's
+list of bugs left alone. Water: no new area reached.
+
