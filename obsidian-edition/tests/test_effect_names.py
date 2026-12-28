@@ -116,8 +116,8 @@ class SetupTests(unittest.TestCase):
 
     def test_how_long_clouds_stay(self):
         """A lasting area stays by its row, not by its spell's record (the game's 7EA16h): Storm of Vengeance's 9 rounds
-        whatever the level (it acts a tenth time as it ends; it had Stinking Cloud's round a level), Reverse Winds' round a
-        level (it had Insect Host's 36 turns)."""
+        whatever the level (it acts a tenth time as it ends; it had Stinking Cloud's round a level), Reverse Winds' 10
+        turns a level (it had Insect Host's 36 turns), Mountainous Barrier's day (it had Wall of Stone's for good)."""
         def seconds(place, level):
             row = bytes(self.mu.mem_read(self.word(0x45E8, 0x3D0) * 16 + place * AREA, AREA))
             dice, sides, levels, unit = row[10] >> 2, row[11] & 15, row[11] >> 4, struct.unpack_from("<H", row, 12)[0]
@@ -125,7 +125,8 @@ class SetupTests(unittest.TestCase):
             return (level * levels + dice * sides) * unit
         for level in (23, 30):
             self.assertEqual(seconds(ravpriest.AREAS[ravpriest.STORM][1], level), 9 * ravpriest.ROUND)
-            self.assertEqual(seconds(0x5F, level), level * ravpriest.ROUND)
+            self.assertEqual(seconds(0x5F, level), level * 10 * ravpriest.TURN)
+            self.assertEqual(seconds(ravpriest.AREAS[ravpriest.BARRIER][1], level), 24 * 3600)
 
 
 if __name__ == "__main__":

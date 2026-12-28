@@ -6478,6 +6478,10 @@ class KitTests(unittest.TestCase):
             want = bytearray(areas[template * 18:template * 18 + 18])
             struct.pack_into("<H", want, 0, spell)
             struct.pack_into("<H", want, 3, picture)
+            if spell == game.BLADE_SPELL:
+                want[0x0B] = 0x31  # (3 rounds a level, the Player's Handbook p. 288: the row's time, not the record's)
+            elif spell == game.THORNS_SPELL:
+                struct.pack_into("<H", want, 0x0C, 600)  # (a turn a level, p. 291)
             self.assertEqual(moved[(45 + n) * 18:(46 + n) * 18], want)
         self.assertEqual(area_site(), (seg, seg & 0xFF00 | moved[46 * 18 + 2]))
         mu.mem_write(table + 0x3B8, struct.pack("<H", load + 0x3E3F))

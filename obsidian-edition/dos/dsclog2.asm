@@ -7972,7 +7972,9 @@ ww_setup:
         or byte [es:NP_STORM_AREA * 18 + 2], 0x10
         mov word [es:NP_STORM_AREA * 18 + AREA_TIME], NP_STORM_TIME
         mov word [es:RW_AREA * 18 + AREA_TIME], RW_TIME
-        mov word [es:RW_AREA * 18 + AREA_UNIT], 60
+        mov word [es:RW_AREA * 18 + AREA_UNIT], RW_UNIT
+        mov word [es:NP_BARRIER_AREA * 18 + AREA_TIME], NP_BARRIER_TIME
+        mov word [es:NP_BARRIER_AREA * 18 + AREA_UNIT], NP_BARRIER_UNIT
         or byte [es:NP_BARRIER_AREA * 18 + 2], 1 ; (a wall that acts too: its rock strikes who stands where it rises)
         mov word [es:NP_STARS_AREA * 18 + 3], NP_STARS_PICTURE     ; (the priests' three: priestart's)
         mov word [es:NP_STORM_AREA * 18 + 3], NP_STORM_PICTURE
@@ -8062,7 +8064,10 @@ AREA_TIME     equ 0x0A
 AREA_UNIT     equ 0x0C
 NP_STORM_TIME equ 0x0101 | 9 << 2       ; (9d1 rounds: it acts at 10 rounds' starts, its last as it ends, played; Stinking
                                         ;   Cloud's row gave one a level)
-RW_TIME       equ 0x1100                ; (a round a level: Insect Host's row gave it 36 turns)
+RW_TIME       equ 0x1100                ; (10 turns a level, Dragon Kings p. 128: Insect Host's row gave it 36 turns)
+RW_UNIT       equ 6000
+NP_BARRIER_TIME equ 0x0101 | 60 << 2    ; (a day, Dragon Kings p. 130: Wall of Stone's stands for good)
+NP_BARRIER_UNIT equ 86400 / 60
 DS_SPELL equ 232
 WA_PICTURE equ 8434                     ; (ashart.OBJECT)
 NP_STARS_PICTURE   equ 8435             ; (priestart.STARS, STORM, BARRIER)

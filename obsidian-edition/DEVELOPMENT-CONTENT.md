@@ -1270,7 +1270,10 @@ middle with a height of 3 in place of 2: a small difference in play.
 How long a lasting area stays is its row's too, not its spell record's (7EA16h): the word at +0Ah (levels in bits 12-15, dice in bits 2-7, their
 sides in bits 8-11) times the seconds at +0Ch, and under a minute more from its place (+0Eh, +10h).
 The cloud acts once more at the start of the round that ends it, so `WW_SETUP` gives the storm 9 rounds and it acts 10 times, where Stinking
-Cloud's row gave it one a level (30 at 30th), and Reverse Winds' round a level, where Insect Host's gave it 36 turns.
+Cloud's row gave it one a level (30 at 30th), Reverse Winds' 10 turns a
+level (*Dragon Kings* p. 128), where Insect Host's gave it 36 turns, and Mountainous Barrier's day (p. 130), where Wall of Stone's stands for good.
+Shattered Lands' rows work the same: Blade Barrier's 3 rounds and Wall of Thorns' turn a level (*Player's Handbook* pp. 288, 291) are set as
+the table is copied (`SEG_MOVE_FAR`), for Wall of Fire's row gave both a round a level. Wall of Ash keeps that round a level: its book gives no number.
 
 The game draws no picture over 37,600 bytes. The brief's star strike and the swarm's four bursts aren't used: those moments have no picture in the
 game.
