@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The playtest of 28 December** (both games; the logs in `playtest/logs`)
+
+- **Fixed: Wake of the Ravager**: two portraits side by side no longer run their status together; "Cannot Move" is "Stuck", Shattered Lands' word.
+  Raise Dead's failure spells "permanently" right (`cannot_move_name`, `raise_fails_spelling`). USE shows the spells left of a plain thief past 20th level.
+- **Fixed: the Loader** (both games): a member brought back from 0 hit points, or cured of 1 by a rest, is no longer logged as regenerating for a high CON,
+  and a rest's Heal keeps its name in Wake.
+- **Fixed: Mislead**: its double takes no effect (a mind flayer's Control Body turned it), and the spell cast again leaves it in place (`berserk_add`'s site at the
+  check's start, `mislead_again`).
+- **Dev**: DSCLOG2 and both games' DSUN.EXE change, so Recompiled needs a new lift and DSCLOG2's entry lists.
+
 **Room in both helpers** (both games, branch `claude/helper-room-3-0-2`, the memory pass of 2026-12-28)
 
 - **Dev**: DSCLOG's segment gets 640 bytes back and DSCLOG2's 624, with nothing changed in play. `SEG_MOVE` and the formation's marks
