@@ -49,3 +49,11 @@ Played from the second-half thread's save beside the portal, on Recompiled, afte
 Take a rune up in the inventory, press I, and click its own stone: water and air on the two upper stones, fire on the
 left foot, earth on the right one. On another stone the rune stays in the hand and nothing is said. The last line reads "As Ulf adds the final
 element of earth to the portal's magical field", and the award "Each party member receives 50000 experience points!".
+
+## Shattered Lands: Balkazar's stop (18:10 UTC)
+
+From `temple-open`: `python3 startat.py 0x0D 82 85`, answers 1, 1, 2 ("Very well. I'll join you."), click Balkazar by the mirrors, Enter
+through his lines, 2 ("Let's go! Onward to the temple!"). The party stood in the temple for good. The map stops, no key answers, the clock and the
+sound run on. How it was found, for the next stop: `gdb -p PID -batch -ex "thread 2" -ex "bt 12"` a few times. The same routine each time
+(20CD9h, the animation step) says where it goes round, and `x/8xw (char*)&g_cpu_state` gives the registers (SI: 6694h + 32 x the figure).
+Balkazar's record had script 0 with no steps in memory, and at 0:2 lay A0h. DOSBox's 0:2 has no such bit, so there it went on.

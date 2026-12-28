@@ -76,6 +76,9 @@ Releases, newest first (2.20.0 and older in the archive):
   and a rest's Heal keeps its name in Wake. A saving throw of one the same blow has just killed names them, not "?".
 - **Fixed: Mislead**: its double takes no effect (a mind flayer's Control Body turned it), and the spell cast again leaves it in place (`berserk_add`'s site at the
   check's start, `mislead_again`).
+- **Fixed: a stopped game** (both games, since figures move while they stand): a party that joined Balkazar in the Wyrm School and went to the temple
+  with him stood there for good, and only closing the game helped. A figure a script has just put on the map has no animation in memory for a
+  moment, and the step routine went round on what lay at address 0 (`stepper.asm`, `follow`: a jump is followed once).
 - **Fixed: Wake of the Ravager's words**: the last rune in the King's House portal names its element ("the final element of  to the portal's",
   `portal_rune`: the experience script ran first and cleared the word), five awards say "50000 experience points!" where they said "50000!",
   and "You are a tougher than" and "told herabout" are right (`TEXT_FIXES`).
