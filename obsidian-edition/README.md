@@ -108,24 +108,24 @@ These steps cover the separate Windows download. For the bundled version see [Da
 
 ### One-time setup
 
-1. Install [both games](#requirements). Find each folder containing `DSUN.EXE`. Copy both entire folders somewhere safe, including `cloud_saves`, before running any batch file.
+1. Install [both games](#requirements). Before you start anything, copy both games' whole folders somewhere safe. They are the folders with `DSUN.EXE` in them, and the copies must include `cloud_saves`.
 2. Download `Dark-Sun-Shattered-Lands-Obsidian-Edition-<version>.zip` from [Releases](https://github.com/daaki85/darksun-obsidian-edition/releases/latest).
    Extract the whole zip to a writable folder outside `C:\Program Files`. Open the folder named after the release.
    If you used **Code → Download ZIP**, open `obsidian-edition` instead.
-3. Double-click **Start Obsidian Edition.bat**. If Windows asks about an unknown publisher, verify the download came from this project before choosing **Run**.
-   You can also select **Unblock** in the zip's Properties before extracting. If your antivirus program names a threat, [stop](#troubleshooting).
-4. If asked to install Python, answer **Y**. Windows uses winget to install it for your account. Setup continues automatically.
-   If the window says it can't see the new installation, close it and start the batch file again.
-5. Without winget, install [64-bit Python](https://www.python.org/downloads/) yourself. Keep **tcl/tk and IDLE** selected.
-   Tick **Add python.exe to PATH** and reopen the batch file.
+3. Double-click **Start Obsidian Edition.bat**. If Windows warns of an unknown publisher, make sure that you downloaded the zip from the page above, then choose **Run**.
+   To avoid the question, tick **Unblock** in the zip's Properties before you extract it. If your antivirus program names a threat, [stop](#troubleshooting).
+4. If a window asks to install Python, answer **Y**. Windows installs it for your account, and then the setup goes on by itself.
+   If the window says it can't see the new Python, close it and start the batch file again.
+5. If Windows can't install it because it has no winget, get [64-bit Python](https://www.python.org/downloads/) yourself. In its setup,
+   tick **Add python.exe to PATH** and leave **tcl/tk and IDLE** selected. Then start the batch file again.
 
 ### Every time you play
 
 1. Open **Start Obsidian Edition.bat**. The **Start here** panel shows whether the Loader found both games.
 2. Keep the defaults or choose [Options](LOADER.md#the-options-tab-at-a-glance). If Recompiled is installed, select **What runs the game → DOSBox-X** to use DOSBox-X instead.
 3. Click **Play Shattered Lands** or **Play Wake of the Ravager**. **Wake converts your saves at launch.** [Read this first](RAVAGER.md#your-sequel-saves-are-converted).
-4. If a game is missing, answer **Yes** and select its folder containing `DSUN.EXE`. The Loader remembers it. **No** cancels.
-5. Start a new game for all the additions or [load a save](#compatibility-with-older-saves). Check **Characters** and **Dice log** in the Loader.
+4. If the Loader can't find a game, it asks. Answer **Yes** and choose the folder with that game's `DSUN.EXE`, and it will remember the place.
+5. Start a new game to see everything the mod adds, or [load an older save](#compatibility-with-older-saves). The Loader shows your party under **Characters** and the rolls under **Dice log**.
 
 **The size of the game's window.** Choose it under **Game window** at the top of the Loader, for the next start. In DOSBox the
 sizes are Single (320×240), Double (640×480), Triple (960×720, the usual one) and Quadruple (1280×960). If Quadruple doesn't work
@@ -160,12 +160,13 @@ game you can choose [the engine](ENGINES.md#which-engine-starts), [the picture](
 
 ## Dark Sun Recompiled
 
-[Recompiled](RECOMPILED.md#the-program-and-the-mod) runs both games directly in widescreen. It's still an alpha. Keep DOSBox and your backups.
+[Dark Sun Recompiled](RECOMPILED.md#the-program-and-the-mod) runs both games in widescreen, without DOSBox. It's still an alpha, so keep DOSBox and your backups.
 
-From 0.3.0 the download includes the mod. Follow [Start here](https://github.com/daaki85/darksun-obsidian-edition#start-here).
-Open `dsun` and choose a game marked **OBSIDIAN EDITION**.
-To use your existing Loader, unpack `darksun-recompiled-windows-x64.zip` or the Linux `.tar.gz` beside `Start Obsidian Edition.bat`.
-The Loader prefers Recompiled when available. The first build takes a few minutes.
+From 0.3.0 on, its download has the mod in it. Follow [Start here](https://github.com/daaki85/darksun-obsidian-edition#start-here), then
+open `dsun` and choose a game marked **OBSIDIAN EDITION**. The first time, it takes a few minutes to build the game.
+
+If you already have the Loader, you can keep using it. Unpack `darksun-recompiled-windows-x64.zip`, or the `.tar.gz` on Linux, beside
+`Start Obsidian Edition.bat`. The Loader then starts the games with Recompiled, unless you choose otherwise.
 
 ![Shattered Lands on Dark Sun Recompiled's 16:9 wide view: a fight in Mikquetzl's temple, the combat log at the bottom right](docs/recompiled-wide-view.png)
 
@@ -255,9 +256,9 @@ original Shattered Lands, you may not see somebody until they move. The mod show
    - Both **Named saves** folders with all backups, including **Earlier saves** and **Replaced -** copies.
    - **Journal** for the history linked to each save.
    - `dos/RAVITEMS.GFF` for transferred equipment and `dos/sl-area-items.json` and `dos/wotr-area-items.json` for custom items.
-     Missing files can cost you items or change their identity. Leave the rest of `dos` alone.
+     Without these files you can lose items, or they can turn into others. Leave the rest of `dos` alone.
    - `area-test-saves` and only your own JSON maps in `areas/sl` and `areas/wotr`. Keep the new release's Grey Isles and Draj maps.
-4. Copy `dsun.ini` between Recompiled folders for game paths, music and window settings. Expect a rebuild.
+4. If you use Recompiled, copy `dsun.ini` from its old folder to the new one. It holds the games' folders and your music and window settings. The games are then built again.
 5. From now on use only the new Loader. If you have maps of your own, press Play and look for a line that begins with
    **Started without**. It names each map that was left out. If the mod uses that map's number now, open the map in the new area
    editor, which gives it a free one. In a save from 2.21.7 or earlier, leave your own maps, and the maps with a door to them, and come back.

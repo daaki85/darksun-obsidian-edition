@@ -204,7 +204,7 @@ Obsidian Edition 3.0.1 ([release notes](release-notes/v3.0.1.md)).
   tells you that a save came out damaged.
 - **Every main step was played** in both games on Dark Sun Recompiled, and the pages mended where the games did something else
   ([play log](playtest/logs/2026-12-27-first-evening.md)).
-- The manual on scrolls above the caster's level: a preserver may learn a spell of any level, and it waits until that level is
+- **Scrolls above the caster's level**: the manual now says that a preserver can learn a spell of any level, and that it waits until that level is
   reached ([play log](playtest/logs/2026-12-27-creation-leftovers.md)).
 - **The pictures**: all 903 looked at, and all but 16 compared with the games as they are now. Twelve are new, in widescreen where they can be:
   the inventories, the wide creation screen, the weapon windows, the experience line, the names under Alt, the Journal's talks and Celgor's shop.
@@ -354,33 +354,46 @@ even after earlier blows did half damage or were stopped by Stoneskin or a dodge
 - **Notaku** pays for the drake hides he takes. Sold hides leave the menu, and declining keeps the offer open.
 - **Gem Fields** in Shattered Lands. Each false dome gives the disarmer 500 XP once. A sprung or disarmed dome
   behaves like an ordinary dome, and the other trap remains independent.
-- **A sprung dome** (branch `claude/sprung-domes`): the line above now holds in play. The ambush gave the dome its trap
-  back, in the game as sold too, so touched during the fight or after it, it could still be disarmed for 500 XP, or bring
-  a second ambush.
+- **A sprung dome** (branch `claude/sprung-domes`): the line above now holds in play. The ambush used to give the dome its trap
+  back, in the original game too. Whoever touched it during the fight or afterwards could still disarm it for 500 XP, or
+  bring on a second ambush.
 - **Asquir** in Wake of the Ravager pays 250 XP once for each of his fifteen questions (branch
   `claude/runner-eggs-and-asquir`). Several paid at every talk. A failed check leaves the question's reward available,
   and he is still rolled for and still answers.
 - **The red egg** in Traxiss's pit (Wake of the Ravager) can be taken, and becomes one of the eggs Notaku buys, as its
   script meant. It was always "too far away": the hand had lifted it before the script measured how far off it lay.
-- **Notaku's later hides** (Wake of the Ravager, branch `claude/wake-quest-repeats`). Once an air drake's hide was paid
-  for, he made his first deal again after every Yes or No for more, psionic gem and 30,000 XP included. The game's
-  scripts run an ELSE when the low byte of the test is 0, and 512 has a low byte of 0. No other script of either game
-  is affected. The talk also comes back to his replies after an offer; the hide repair above had closed it.
+- **Notaku's later hides** (Wake of the Ravager, branch `claude/wake-quest-repeats`). Once he had paid for an air drake's
+  hide, every later Yes or No made him repeat his first deal, with its psionic gem and 30,000 XP. The talk also comes back
+  to his replies after an offer, which the hide repair above had stopped. **Dev**: the game's scripts run an ELSE when the
+  low byte of the test is 0, and 512 has a low byte of 0. No other script of either game is affected.
 - **Generoe's treasure** (Wake of the Ravager). The patch of ground pays its 5,000 XP once. It paid at every dig. A later
   dig finds nothing, in Shattered Lands' own words. The line about the find no longer says "the Generoe's".
 - The Hot Springs workers' talk ends once they are told where to go. With the repair above, the question
   came back with no replies and the game stopped: Shattered Lands clears a talk's local flags after an award.
 
-**Fixed** (Wake of the Ravager). The Draxans' assault on the Alliance's headquarters ends when a shot from outside a fight kills the last of them: before, the story waited for good for a fight to end. A save already stuck goes on at the stairs. `assault_last_draxan`, `assault_left_open` (`ravscripts.py`); scripts only, no helper change and no new lift.
+**When the last foe falls outside a fight** (Wake of the Ravager)
 
-**Fixed** (Wake of the Ravager). Rhone comes to open the Verini temple when a shot from outside a fight kills the last Draxan attacking its guards: before, the temple could stay shut for good. A save already stuck goes on where the Verini first came out of the rocks. `verini_last_draxan`, `verini_left_open` (`ravscripts.py`); scripts only, no helper change and no new lift.
+- **Fixed: the game**: four scenes waited for a fight to end. If a shot from outside a fight killed the last foe, there was no fight, and the story
+  stood still for good. They go on now:
+  - the Draxans' assault on the Alliance's headquarters. A save that is stuck goes on at the stairs.
+  - the attack on the Verini temple's guards, after which Rhone comes to open the temple. A save that is stuck goes on where the Verini first
+    came out of the rocks.
+  - what follows the deaths of the Lord Warrior and the Tarrasque in the Cosmos.
+  - clearing the crypts of the Lord Warrior's keep, with its 100,000 experience.
+- **Dev**: `assault_last_draxan`, `assault_left_open`, `verini_last_draxan`, `verini_left_open`, `cosmos_last_shot` and `keep_last_shot` in
+  `ravscripts.py`. Scripts only, no helper change and no new lift.
 
-**Fixed** (Wake of the Ravager). Two more scenes go on when a shot from outside a fight kills the last foe: what follows the Lord Warrior's and the Tarrasque's deaths in the Cosmos, and the 100,000 experience for clearing the crypts of the Lord Warrior's keep. `cosmos_last_shot`, `keep_last_shot` (`ravscripts.py`); scripts only, no helper change and no new lift.
+**S in a shop** (both games)
 
-**Fixed** (both games). S only offers a sale with the shop in front. Closing or covering it cancels the request, and a late offer cannot carry over to the next shop. S pressed while a merchant was still talking took the sale before the shop was open, wrote over the bottom of memory and left the keyboard dead or the game stopped. In Shattered Lands, F5 and F9 now check that the map is still on screen when pressed.
+- **Fixed**: S pressed while a merchant was still talking could leave the keyboard dead or stop the game, because the sale began before the shop was
+  open. S now works only with the shop in front. If the shop is closed or covered first, the offer is dropped and doesn't turn up in the next shop.
+- **Fixed** (Shattered Lands): F5 and F9 check that the map is still on the screen when they are pressed.
 
-**Fixed** (both games). Clicking a class on and off on the creation screen gave free score points: what the class's least scores added now goes back with the class.
-A person who blinks under the pointer is drawn as themselves again when a message window opens, no longer in one flat color.
+**Free score points, and a flat figure** (both games)
+
+- **Fixed**: clicking a class on and off on the creation screen gave free score points. The points that the class had added to reach its least
+  scores now go away with it.
+- **Fixed**: somebody blinking under the pointer turned into one flat color when a message window opened. They keep their own colors now.
 
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
@@ -445,7 +458,7 @@ A person who blinks under the pointer is drawn as themselves again when a messag
   they answer everyone. INFO names every member for the Tome of Understanding and the Manual of Quickness, which anyone may read. The
   Manual's note is its own, not a scroll's (both games).
 - **Fixed** (both games): a torch's box shows its value. The game leaves the line out of anything worth 1.
-- **Fixed: the dice log**: a fight that stops with no foe in sight and goes on at once from round 1 (the game's own rule) is summed up as one.
+- **Fixed: the dice log**: when no foe is in sight, the game ends a fight and may start it again from round 1 at once. The log now sums up the two as one fight.
 - **Dev**: layout sheets with `hp` under `max hp`. `tests/test_wounded_people.py`, `test_item_box_lines.py`.
 **The mine car's ride to the Hourglass** (Wake of the Ravager, a playtest's find)
 
@@ -571,7 +584,7 @@ manual's new page)
 - **New** (both games): more fires shine at night: burning hearths and fire rings, wall flames, ovens and braziers that threw no light, among them
   the party's house in Teaquetzl. **Dev**: `worldlights.py`.
 - **Fixed** (both games): Aid's and Vampiric Touch's hit points ran out and took other spells on the party with them, Blur, Bless or a worn
-  item's power, then began again. In Shattered Lands this came with an earlier mend of ours. `extra_hp_ends`.
+  item's power, then began again. In Shattered Lands an earlier repair of the mod's had caused it. `extra_hp_ends`.
 - **Fixed** (both games): G and WAIT do nothing while a spell or power is aimed. The game said "GUARDS" at each press and the turn went on.
   `guard_not_aiming`, `wait_not_aiming`, in both games' DSUN.EXE: needs a new Recompiled lift.
 - **Fixed** (both games): the number key of a dead member no longer gives them the lead, which left the party standing with a sliding view.
@@ -582,11 +595,10 @@ manual's new page)
   in the backpack, so it couldn't be thrown either. A character made before is mended as the save loads. `finish_new`, `weapons_out_of_the_pack`.
 - **Fixed** (both games): somebody killed by a weapon that casts a spell ran the script of their death twice, so Wyrmias could turn into the
   statue and let the village fall at once. `weapon_cast_mark`, `weapon_cast_script`.
-- **Fixed** (both games): a gift given while its giver no longer had it came with a line about full packs that wasn't true, as the bone crank's.
+- **Fixed** (both games): when somebody promised a gift that they no longer had, such as the bone crank, the game blamed your full packs.
 - **Fixed** (Shattered Lands): a click with a spell on somebody it can't reach used up the turn. The spell stays in hand.
 - **Dev**: `swap_place` in both games' DSUN.EXE needs a new Recompiled lift; no helper changed.
 
-**A click or Escape while DONE makes a character** (both games, branch `claude/playtest-finds`)
 **The creation screen, from the playtests of 3.0.1** (both games, branch `claude/playtest-finds`)
 
 - **Fixed**: a preserver made after another was not offered the mod's new spells that one had learned (Friends, Fogbolt and the others).
@@ -783,8 +795,8 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
 
 **Saves and own maps** (both games, the last reviews' faults that didn't hold 3.0.0)
 
-- **Fixed**: with a synced folder off line and four of the five quick saves only in the cloud, each F5 went over the one that was there, the
-  newest. It makes no save then and says why. With two there, the older goes.
+- **Fixed**: when a synced folder was offline and four of the five quick saves were only in the cloud, each F5 replaced the one that was there,
+  which was the newest. Now it makes no save and says why. If two are there, the older one is replaced.
 - **Fixed**: with RecompLauncher and DOSBox used in turns, F9 could offer Monday's quick save though Tuesday's was in the list, and F5 could go
   over the copy of the newest.
 - **Fixed**: a quick save that failed but can be read was the newest for a Loader started later. F9 offers it last now.
