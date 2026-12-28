@@ -140,7 +140,7 @@ SAVE = re.compile(r"(?P<who>.+?)'s saving throw vs (?P<what>.+?): d20 = (?P<d20>
 RESIST = re.compile(r"(?P<who>.+?) magic resistance (?P<pct>\d+)% vs (?P<what>.+?): d100 = (?P<roll>\d+) -> "
                     r"(?P<result>.+)")
 DAMAGE_ROLL = re.compile(r"(?P<what>.+?) damage: (?P<dice>\S+) = (?:\[[^\]]*\](?: [+-]\s?\d+)? = )?(?P<total>\d+)")
-PERCENT = re.compile(r"(?P<what>.+?): d100 = (?P<roll>\d+), needs (?P<need>-?\d+) or less.*-> (?P<result>.+)")
+PERCENT = re.compile(r"(?P<what>.+?): (?:d100|(?<=uses Night Vision: )d20) = (?P<roll>\d+), needs (?P<need>-?\d+) or less.*-> (?P<result>.+)")
 ROUND = re.compile(r"Round (?P<n>\d+)")
 ROUND_PASSED = re.compile(r"(?P<rounds>Rounds? \d+(?:-\d+)?) (?:go|goes) by at once: (?P<reason>.+)")
 # a spell's attack roll (dicelog's _spell_to_hit: SPELL_HIT's missile and hostile touch spells)
@@ -215,7 +215,7 @@ def shorten(line: str, level: str) -> Optional[str]:
             return f"{m.group('who')} resists {m.group('what')}" if resisted else None
         return f"{m.group('who')} {'resists' if resisted else 'fails to resist'} {m.group('what')} " \
                f"(MR {m.group('pct')}%: {m.group('roll')})"
-    m = PERCENT.match(text)  # (a thief's skills, a scroll learnt)
+    m = PERCENT.match(text)  # (a thief's skills, a scroll learnt, Night Vision's d20)
     if m:
         result = m.group("result").split(":")[0]  # (what it means: the log has it)
         if level == MINIMAL:

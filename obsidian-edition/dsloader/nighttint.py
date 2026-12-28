@@ -270,6 +270,7 @@ class NightTint:
         self._marked = None  # (the profiles as written: the lit things' top bits in)
         self.lit = set()  # the map things standing in a light at night (worldlights.lit_things)
         self.dark = set()  # ... and in magical darkness, at any hour (worldlights.dark_things)
+        self.eyes = set()  # the party members who see in the dark (nightvision.py, the dice log's)
         self.dark_capable = False
         self.cool_capable = False
         self._worn_kinds = bytes(4)  # (carriers', as last read)
@@ -452,7 +453,7 @@ class NightTint:
             changed = True
         if not night:  # (by day, with no clock or no extended pass, nobody is marked lit: last night's set forgotten)
             self.lit = set()
-        marked = worldlights.with_lit(world, self.lit, self.dark) if self.world_capable else world
+        marked = worldlights.with_lit(world, self.lit, self.dark, self.eyes) if self.world_capable else world
         if self.world_capable and (world != self._world or marked != self._marked):
             # (the lights themselves changed: WORLD_ON off while the profiles are written, and the view drawn
             # again; only who stands in them: the bits written, nothing drawn)

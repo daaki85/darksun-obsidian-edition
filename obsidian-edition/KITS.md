@@ -108,7 +108,7 @@ armour.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Stalker](#stalker) | +2 movement in a fight; +15 hide in shadows and move silently, hiding not halved indoors | light armour only (leather, hide or silk), where a ranger may wear any |
+| [Stalker](#stalker) | +2 movement in a fight; +15 hide in shadows and move silently, hiding not halved indoors; [sees in the dark](PLAYER-GUIDE.md#hitting) | light armour only (leather, hide or silk), where a ranger may wear any |
 | [Justifier](#justifier) | its chosen weapon spec specialized; no penalty for two weapons in any armour | one 1st-level priest spell slot from 10th level, in place of a ranger's |
 | [Seeker](#seeker) | priest spell slots from 6th level, cast at the ranger level less 5 | its sphere's weapon limits; no ranger's expertise with the bow |
 
@@ -147,8 +147,8 @@ A thief starts with a bone long sword, sling, leather chest armour.
 | Kit | Gives | Costs |
 |---|---|---|
 | [Swashbuckler](#swashbuckler) | a [warrior's THAC0](#a-warriors-thac0) with its weapon of choice; +2 fast-talking | bad luck: each thief skill roll 0 to 25 worse |
-| [Assassin](#assassin) | hiding not halved in daylight; a backstab one step deadlier | −15 pick pockets and open locks; light armour only |
-| [Shinobi](#shinobi) | a few preserver spells, from a list of its own, from 6th level | no other spells, even from a scroll; few weapons; no shield; light armour only |
+| [Assassin](#assassin) | hiding not halved in daylight; [sees in the dark](PLAYER-GUIDE.md#hitting); a backstab one step deadlier | −15 pick pockets and open locks; light armour only |
+| [Shinobi](#shinobi) | a few preserver spells, from a list of its own, from 6th level; [sees in the dark](PLAYER-GUIDE.md#hitting) | no other spells, even from a scroll; few weapons; no shield; light armour only |
 
 #### Swashbuckler
 
@@ -328,7 +328,7 @@ under one.
 | Kit | Race and classes | Gives | Costs |
 |---|---|---|---|
 | [Battle Dancer](#battle-dancer) | elf cleric/fighter | a dance as each fight starts: at best +1 to hit, damage and AC for some rounds; two weapons in light armour | long swords and bows only; no shield; −1 to hit, damage and AC for 1d8 rounds if it stumbles |
-| [Shadowblade](#shadowblade) | half-elf fighter/thief | +10 hide in shadows, +5 move silently; hides even beside an enemy; +1 fast-talking | −10 pick pockets; no shield; light armour only, even with its fighter class |
+| [Shadowblade](#shadowblade) | half-elf fighter/thief | +10 hide in shadows, +5 move silently; hides even beside an enemy; [sees in the dark](PLAYER-GUIDE.md#hitting); +1 fast-talking | −10 pick pockets; no shield; light armour only, even with its fighter class |
 | [Military Scout](#military-scout) | half-elf fighter/thief | under the open sky, +10 to four thief skills, +2 initiative, +1 to hit with a bow, sling or staff sling | under a roof, −5 to the same skills; never backstabs |
 | [Wilderness Avenger](#wilderness-avenger) | half-elf druid/fighter | +1 to hit and damage, in beast shape too; Cause Wounds spells do 1 more a die; hides and moves silently as a ranger, 5 a level | no healing spells; changing shape heals only half as much |
 | [Rescuer](#rescuer) | half-elf cleric/ranger | cures heal 1 more a die; +2 movement in a fight | their attacks from behind receive only a +1 to hit instead of +2; no shield |

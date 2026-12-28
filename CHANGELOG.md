@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Night Vision for thieves and rangers** (both games, branch `claude/night-vision`; Daaki's rule, from *The Complete Ninja's Handbook*)
+
+- **New**: a Shinobi, an Assassin, a Shadowblade or a Stalker has no penalty for fighting at night, and shoots at unlit targets by starlight. Every other thief or ranger without infravision rolls d20 against Wisdom less 2 when a fight starts in the dark; made, the same goes until it ends (`nightvision.py`).
+- **Dev**: both helpers change (`SEES_BY_NIGHT`: 16 bytes of each segment), so Recompiled needs new entry lists.
+
 **SPELLS LEFT never a cast behind** (both games, branch `claude/spells-left-count`)
 
 - **Fixed: DSCLOG and DSCLOG2**: the USE screen's SPELLS LEFT line takes the casts left from the game's own count as it draws. The screen

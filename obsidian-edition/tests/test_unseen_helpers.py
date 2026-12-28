@@ -225,6 +225,20 @@ class UnseenTests(unittest.TestCase):
             for site, pair in self.PAIRS.items():
                 self.assertEqual(game.unseen(site), (want, pair), (site, race))
 
+    def test_night_vision(self):
+        """A thief with Night Vision shoots by starlight (worldlights.NIGHT_EYES on the attacker's own byte), but
+        not into or out of magical darkness; the target's own changes nothing."""
+        for sequel in (False, True):
+            game = self.starlit(sequel)
+            for site, (attacker, target) in self.PAIRS.items():
+                for mine, its, want in ((0x20, 0, 0), (0, 0x20, 0xFFFF), (0x60, 0, 0xFFFF), (0x20, 0x40, 0xFFFF)):
+                    with self.subTest(sequel=sequel, site=site, mine=mine, its=its):
+                        for thing, marks in ((attacker, mine), (target, its)):
+                            game.cpu.mem_write(game.profiles + 2 * thing, bytes([marks]))
+                        self.assertEqual(game.unseen(site), (want, (attacker, target)))
+                for thing in (attacker, target):
+                    game.cpu.mem_write(game.profiles + 2 * thing, bytes(1))
+
     def test_shattered_lands_sites(self):
         self.check_sites(False)
 

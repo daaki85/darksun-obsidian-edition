@@ -360,6 +360,7 @@ Run `Area Editor.bat` to build a map and connect it to the game. **Both games.**
 
 [Carry a light after dark to see your enemies and aim at them](PLAYING-WITH-THE-MOD.md#day-and-night). **Both games.**
 
+- Fight at night with a [Shinobi, an Assassin, a Shadowblade or a Stalker](PLAYER-GUIDE.md#hitting), who see in the dark. Other thieves and rangers roll for it. **Both games.**
 - Watch for extra hunters in the wilderness after dark. **Shattered Lands only.**
 - Watch for feyrs in Tyr at night. **Wake of the Ravager only.**
 - Visit the elves after dark to trade, gamble or dance. **Both games.**
