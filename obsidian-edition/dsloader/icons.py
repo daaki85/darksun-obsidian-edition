@@ -1444,6 +1444,11 @@ def write_resources(source: str, dest: str) -> bool:
         added.update(weaponpages.chunks(chunks, objects_beside(source)))
     except (KeyError, ValueError, IndexError, StopIteration, struct.error):
         pass  # (no weapon pages: the panel as the game has it, the choice through the Loader)
+    from . import specieswindow
+    try:
+        added.update(specieswindow.chunks(chunks))
+    except (KeyError, ValueError, IndexError, StopIteration, struct.error):
+        pass  # (a RESOURCE.GFF with no psionicists' window to make it from)
     from . import kitpages
     try:
         added.update(kitpages.chunks(chunks))

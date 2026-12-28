@@ -142,7 +142,8 @@ class BoardDressTests(unittest.TestCase):
 
     def test_edit_in_the_sequel(self):
         """ED_FRESH: the weapon specs cleared at DONE when an EDIT changed the race, the classes or the kit; kept
-        when it changed none, and for a character who isn't an EDIT's."""
+        when it changed none, and for a character who isn't an EDIT's. A species enemy goes with them, and from any
+        new character: its sheet still has what the last one made there had."""
         h = self.helpers["wotr"]
         at = lambda name: TSR * 16 + h.sym[name]
         specs = slice(0x42, 0x48)
@@ -160,9 +161,12 @@ class BoardDressTests(unittest.TestCase):
                 h.mu.mem_write(at("ed_race"), bytes((race,)))
                 h.mu.mem_write(at("ed_kit"), bytes((kit,)))
                 h.mu.mem_write(at("ed_classes"), bytes(classes) + b"\0")
-                sheet = h.sheet(now[0], race=now[1], kit=now[2])
+                sheet = bytearray(h.sheet(now[0], race=now[1], kit=now[2]))
+                sheet[4:8] = bytes.fromhex("00004041")  # (a species enemy: this member's, or the last one's made)
                 after = h.tail("ed_fresh_t", sheet)
                 want = bytearray(sheet)
+                if cleared or not on:
+                    want[4:8] = bytes(4)
                 if cleared:
                     want[specs] = bytes(6)
                 self.assertEqual(after, bytes(want))

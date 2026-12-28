@@ -111,6 +111,7 @@ characters.html#what-each-class-may-use 633
 characters.html#fighter 146
 characters.html#gladiator 169
 characters.html#ranger 192
+characters.html#species-enemies 160
 characters.html#thief 202
 characters.html#preserver 159
 characters.html#cleric 427

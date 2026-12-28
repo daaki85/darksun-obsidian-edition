@@ -246,14 +246,15 @@ or choose one if you have none. [Some kits rule out some classes](KITS.md#kits-t
 ### On the creation screen
 
 Nothing is chosen for you at first, and changing the race clears your choices. **DONE** works once you have a class, a discipline
-and, for a cleric, druid or ranger, a sphere. Then up to three windows follow, one after another:
+and, for a cleric, druid or ranger, a sphere. Then up to four windows follow, one after another:
 
 1. **CHOOSE A SPELL**, for a preserver. Pick four spells of level 1 and two of level 2. A preserver with other classes picks only the four.
    In Wake of the Ravager you pick four of level 1, three of level 2 and two of level 3, and with no other class one of level 4 too.
    A human who changes to preserver picks two, or four in Wake. A [Scholar](KITS.md#scholar) picks one more for each preserver level.
 2. **PICK A PSIONIC POWER**, for everyone. Pick four powers of your discipline. You can use all four from the start, and you know Mind Blank as well.
    A psionicist picks from all three disciplines: six powers at level 2, ten at level 3 and seventeen at level 7.
-3. **A weapon to train in**, for warriors and a few kits ([who picks what](WEAPON-SPECS.md#who-picks-what)).
+3. **PICK A SPECIES ENEMY**, for a [ranger](#species-enemies).
+4. **A weapon to train in**, for warriors and a few kits ([who picks what](WEAPON-SPECS.md#who-picks-what)).
 
 If you click **EXIT** twice in the first two windows, the game picks the rest for you. In Dark Sun Recompiled's wide view, the
 buttons **SPELLS**, **PSIONICS** and **WEAPONS** let you do all this before DONE. A diamond on a button means that its choices are
@@ -384,10 +385,11 @@ their hands, and they treat it like one.
 alignment*
 
 **How it plays.** A warrior of the wastes: expert with the bow and their selected weapon. Rangers
-can wield two weapons with no penalty in light armour. They are able to hide and move silently under
-the open sky to strike from behind, and learn clerical magic later on. Any non-gladiator weapon and any armour.
+can wield two weapons with no penalty in light armour. They hide and move silently under the open sky
+to strike from behind, and learn priest spells later on. Each has +4 to hit one kind of foe. Any non-gladiator weapon
+and any armour.
 
-More: [ranger kits](KITS.md#ranger-kits), [hiding indoors and outside](PLAYER-GUIDE.md#hiding-in-shadows), [priest spells](MAGIC.md#spell-slots).
+More: [species enemies](#species-enemies), [ranger kits](KITS.md#ranger-kits), [hiding indoors and outside](PLAYER-GUIDE.md#hiding-in-shadows), [priest spells](MAGIC.md#spell-slots).
 
 **Kits.**
 
@@ -403,6 +405,27 @@ killer's edge and leave prayers last.
 the spirit that still lives in Athas's broken land. As they come to understand
 it, the elements begin to answer them, though only through the arms a priest
 would carry.
+
+#### Species enemies
+
+A ranger picks one kind of foe and has +4 to hit it from then on, with any weapon or none. The choice can't be changed.
+
+| Kind | Among them |
+|---|---|
+| The undead | skeletons, zombies, meorties |
+| Beings of other planes | elementals, genies, fiends, slaadi |
+| Vermin | spiders, mastyrials, great beetles, umber hulks |
+| Mind-eaters | psurlons, mind flayers, devourers, feyrs |
+| Lizards and serpents | ssurrans, silt runners, yuan-ti, giant snakes |
+| Slavers and brigands | slavers, thieves, thugs, mercenaries |
+| Templars and defilers | templars, defilers, moon priests |
+| Giants | giants and half-giants |
+| Wyverns and drakes | wyverns; air, earth and fire drakes |
+
+A [Seeker](KITS.md#seeker) picks only the undead, mind-eaters, slavers and brigands, or templars and defilers.
+
+A new ranger picks after **DONE**. A human who changes class to ranger picks at ranger level 2. If you haven't picked,
+the window opens on the map after you load a game. Click **EXIT** twice to put it off until the next time you load.
 
 ### Thief
 

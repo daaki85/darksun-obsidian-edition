@@ -64,7 +64,7 @@ class LabelTests(unittest.TestCase):
         log = object.__new__(dicelog.DiceLog)
         log.__dict__.update(_trip=None, _quick_dir="there", game_dir="there", tsr_hdr=HDR, guest=guest, floating_names=True,
                             game=mock.Mock(guest=guest), _labels=labels.Labels(), _labels_font_tried=True, _panel=mock.Mock(),
-                            _shadows=mock.Mock(), _big=mock.Mock(), _large=mock.Mock(), _casts=mock.Mock(), hit_hover=True)
+                            _shadows=mock.Mock(), _big=mock.Mock(), _large=mock.Mock(), species=mock.Mock(), _casts=mock.Mock(), hit_hover=True)
         log._labels.font = Font()
         log.game.whose_turn.return_value = 0
         log.quicksave = mock.Mock(log_going=False, load_up=False, label="Quick save", **{"tick.return_value": []})

@@ -2935,8 +2935,8 @@ MENU_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith(
     ("menu_corner", "menu_frame", "menu_click", "menu_button_", "menu_map_")))
 
 
-from . import idle  # noqa: E402  (its patches are made with Patch)
-PATCHES += idle.patches(False)
+from . import idle, speciesenemy  # noqa: E402  (their patches are made with Patch)
+PATCHES += idle.patches(False) + speciesenemy.patches(False)
 
 
 class PatchError(Exception):

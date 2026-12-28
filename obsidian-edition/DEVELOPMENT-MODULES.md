@@ -96,6 +96,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `specialize.py` | weapon specialization: the kinds and the item types in each | [CHARACTERS: weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization) |
 | `weaponchoice.py` | new characters' weapon kinds and starting weapon | [CHARACTERS: weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization) |
 | `weaponpages.py` | the weapon window and the creation panel's lettering | [CHARACTERS: weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization) |
+| `speciesenemy.py` | a ranger's species enemy: the nine kinds and which creature is of each, where the choice is kept, the helpers' table, the map's question | [CHARACTERS: species enemies](DEVELOPMENT-CHARACTERS.md#species-enemies) |
+| `specieswindow.py` | the window a ranger picks it on, in both games' copies of RESOURCE.GFF | [CHARACTERS: species enemies](DEVELOPMENT-CHARACTERS.md#species-enemies) |
 | `startgear.py` | new characters' starting gear filled out | [CHARACTERS: fuller starting gear](DEVELOPMENT-CHARACTERS.md#fuller-starting-gear) |
 | `defaultparty.py` | the games' own parties made ready for the rules (Shattered Lands' four, and the sequel's: `RAV_PARTY`) | [CHARACTERS: the game's own party](DEVELOPMENT-CHARACTERS.md#the-games-own-party) |
 | `rollstore.py` | STORE and RECALL on the creation screen | [CHARACTERS: STORE and RECALL](DEVELOPMENT-CHARACTERS.md#store-and-recall-on-the-creation-screen) |

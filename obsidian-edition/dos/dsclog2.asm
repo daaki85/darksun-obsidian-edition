@@ -22631,6 +22631,7 @@ kind_of_type:
         ; the Chameleon Gloves, the Chitinward, the torch, the lantern, Grey's Scale's arms, then Moonlight
         db 0, 0, 0, 0, 0, 0, 0, 1                                ; types 147-154
 LARGE_MOST    equ 520
+ENEMY_MOST    equ LARGE_MOST
 section tail                        ; (LARGE_DICE and LARGE_BITS: the tail's)
 large_dice   db 1, 12, 0            ; long sword: 1d12 (DSCLOG's LARGE_DICE, sizes.LARGE_DICE)
              db 1, 3, 0             ; club: 1d3
@@ -22654,6 +22655,7 @@ large_dice   db 1, 12, 0            ; long sword: 1d12 (DSCLOG's LARGE_DICE, siz
              db 1, 2, 0             ; darts: 1d2
 section tailz
 large_bits times LARGE_MOST / 8 + 1 db 0
+        SHARED_enemy_bits               ; (the Loader's: ENEMY_HIT)
 untangled_bits times LARGE_MOST / 8 + 1 db 0  ; (UNTANGLED: cahulaks.Untangled's, the shapeless and those spared by name)
 section image
 large_hits   dw 0               ; (hits on large targets, for a look in play)
@@ -24652,6 +24654,7 @@ probe_scroll:
         call tail_call
         call shape_tick                 ; (SHAPESHIFT, before SAVE_TICK: no save holds a beast)
         call save_tick                  ; (the Loader's quick save or quick load: QUICK SAVES)
+        call enemy_tick                 ; (a ranger's species enemy, asked on the map)
         pop es
         popa
         test byte [cs:s_fl + 1], 2      ; (the caller's flags' IF)
@@ -31932,6 +31935,7 @@ cr_weapons:
         push word ed_fresh_t    ; (an EDIT with other classes or another kit: its weapon specs asked again)
         call tail_call
 .fresh: call board_put          ; (those picked on Recompiled's board first: BOARD_PUT)
+        call enemy_new          ; (a ranger's species enemy, before the weapon window: the bigger hides it)
         mov byte [cs:wp_fills], 1       ; (EXIT's picks left: the defaults, at creation only)
         call wp_ask             ; (SI the member, as the game has it)
         mov byte [cs:wp_fills], 0
@@ -32001,6 +32005,7 @@ lv_weapons:
         push bp
         mov bp, sp
         inc word [cs:lv_weapon_calls]
+        call enemy_level        ; (a ranger with no species enemy: ENEMY_ASK)
         call wp_ask             ; (SI the member, as the game has it)
         pop bp
         pop ax                  ; the way back, as the overlay manager has left it
@@ -32146,13 +32151,14 @@ board_flags dw 0, 1, 2, 4, 8, 0x10, 0x10, 0x10, 0x10, 0x20, 0x40, 0x80, 0x100, 0
 
 ; ED_FRESH_T (TAIL_CALL, from CR_WEAPONS): sheet ES:BX, an EDIT's just made at DONE with another race, other
 ; classes or another kit than it opened with (ED_*): its weapon specs cleared, to be picked again, as DSCLOG's
-; ED_SAME has it (a fighter made a Spellarcher kept its long sword: 2026-12-27). All registers kept.
+; ED_SAME has it (a fighter made a Spellarcher kept its long sword: 2026-12-27). Its species enemy too, and a new
+; member's. All registers kept.
 ed_fresh_t:
         push gs
         call seg_gs
         pushad
         cmp byte [gs:ed_on], 0
-        je .out
+        je .new
         mov al, [es:bx + SH_RACE]
         cmp al, [gs:ed_race]
         jne .clear
@@ -32177,6 +32183,7 @@ ed_fresh_t:
         je .out
 .clear: mov dword [es:bx + SPEC_SLOTS], 0
         mov word [es:bx + SPEC_SLOTS + 4], 0
+.new:   mov dword [es:bx + ENEMY_AT], 0  ; (its species enemy too: a new member's sheet still has the last one's)
 .out:   popad
         pop gs
         ret
@@ -32273,10 +32280,22 @@ wp_ask:
         mov [cs:lv_avail], eax
         mov [cs:lv_member], si
         inc word [cs:wp_asks]
-        push dword [PK_CREATION]        ; (the pop-up sets the sheet being made and its creature: put back)
-        push dword [PK_CREATION + 4]
         mov word [cs:pk_count], 0
         mov byte [cs:lv_mode], 1
+        call enemy_open
+        mov byte [cs:lv_mode], 0
+        les bx, [SHEETS_PTR]
+        imul ax, si, SHEET_SIZE
+        add bx, ax
+        call wp_fill
+        call myrm_polearm
+.ret:   ret
+
+        SHARED_enemy_pick SHEETS_PTR, SHEET_SIZE, SH_CLASS_FLAGS
+; ENEMY_OPEN: the pop-up for member SI (WP_ASK's too, for its weapons). AX not kept.
+enemy_open:
+        push dword [PK_CREATION]        ; (the pop-up sets the sheet being made and its creature: put back)
+        push dword [PK_CREATION + 4]
         mov ax, ds
         add ax, WP_STUB_CALL
         mov [cs:cr_far + 2], ax
@@ -32284,14 +32303,28 @@ wp_ask:
         push si
         call far [cs:cr_far]
         add sp, 2
-        mov byte [cs:lv_mode], 0
         pop dword [PK_CREATION + 4]
         pop dword [PK_CREATION]
-        les bx, [SHEETS_PTR]
-        imul ax, si, SHEET_SIZE
-        add bx, ax
-        call wp_fill
-        call myrm_polearm
+        ret
+; ENEMY_TICK: (PROBE_SCROLL's) the window for the ranger the Loader asks for on the map (ENEMY_REQ), the screen under it
+; put back after; the pass's own way back and call kept over the game's calls.
+enemy_tick:
+        push es
+        mov es, [cs:tail_seg]
+        movzx si, byte [es:enemy_req]
+        mov byte [es:enemy_req], 0
+        pop es
+        dec si
+        js .ret
+        push dword [cs:s_ip]
+        push word [cs:s_fl]
+        push dword [cs:s_far]
+        call scr_keep
+        call enemy_ask
+        call scr_last
+        pop dword [cs:s_far]
+        pop word [cs:s_fl]
+        pop dword [cs:s_ip]
 .ret:   ret
 
 ; SPEC_COUNT: DX the weapon specs sheet ES:BX has. Others kept.
@@ -32677,6 +32710,7 @@ pk_win:
         mov word [bp + 8], PICK_WIN
         mov word [bp + 10], PK_PICK_X
         mov word [bp + 12], PK_PICK_TOP
+        call enemy_win
 .out:   pop bp
         iret
 
@@ -32748,22 +32782,25 @@ pk_click:
         mov ax, [ss:bx + 8]
         cmp byte [cs:lv_mode], 0
         je .out
-        sub ax, PICK_FIRST
-        cmp ax, KIND_COUNT
-        jae .back
+        sub ax, [cs:pk_first]
         cmp ax, [cs:pk_count]
         jae .back
         mov bx, ax
         movzx ax, byte [cs:pk_order + bx]
         btr [cs:lv_avail], ax
+        cmp byte [cs:lv_mode], LV_ENEMY
+        jne .weapon
+        call enemy_take
+        jmp .took
+.weapon:
         call wp_take
-        dec byte [cs:lv_left]
+.took:  dec byte [cs:lv_left]
         mov ax, PK_STAY
         jnz .go
         mov ax, PK_CLOSE
 .go:    add [bp + 2], ax
         jmp .out
-.back:  add ax, PICK_FIRST
+.back:  add ax, [cs:pk_first]
 .out:   pop bx
         pop bp
         iret
@@ -32816,33 +32853,8 @@ pk_hover:
         je .out
         mov ax, 3
         int 0x33                ; CX, DX: the pointer, on the screen
-        mov al, 0xFF
-        sub cx, PK_SLOTS_X
-        jb .got
-        sub dx, PK_SLOTS_Y
-        jb .got
-        xchg ax, cx             ; (AX the x, CL 0FFh)
-        mov bl, PK_PITCH
-        div bl
-        cmp ah, PK_SLOT
-        jae .none
-        cmp al, 6
-        jae .none
-        mov ch, al              ; the column
-        mov ax, dx
-        div bl
-        cmp ah, PK_SLOT
-        jae .none
-        mov ah, 6
-        mul ah
-        add al, ch
-        cmp ax, [cs:pk_count]
-        jae .none
-        mov bx, ax
-        mov al, [cs:pk_order + bx]
-        jmp .got
-.none:  mov al, 0xFF
-.got:   cmp al, [cs:lv_hovered]
+        call pk_slot_at
+        cmp al, [cs:lv_hovered]
         je .out
         mov [cs:lv_hovered], al
         cmp al, 0xFF
@@ -32856,7 +32868,15 @@ pk_hover:
         call lv_title_of
         push ax
         jmp .draw
-.slot:  xor ah, ah
+.enemy: call enemy_words_of             ; (the kind, and the creatures of it)
+        push ax
+        push di
+        push ax
+        push si
+        jmp .draw
+.slot:  cmp byte [cs:lv_mode], LV_ENEMY
+        je .enemy
+        xor ah, ah
         call pk_word
         mov si, ax
         push fs
@@ -32872,8 +32892,10 @@ pk_hover:
         push cs
         push dx
 .draw:  push dword (PK_PICK_SECOND << 16) | 0xFE
-        push dword (PK_GAME_INK << 16) | PK_PICK_WIDTH
-        push word PK_PICK_Y
+        push word PK_GAME_INK
+        call pk_width           ; (CX the lines' width, DX their place)
+        push cx
+        push dx
         push dword [PK_WINDOW]
         call far [cs:lv_lines_call]
         add sp, 0x16
@@ -32885,6 +32907,9 @@ pk_hover:
 ; the first kind (PK_WORD: a ranger, a Battle Mage, a Crusader, a Mind Warrior), "PICK A WEAPON OF CHOICE," when
 ; it would have no skill with it (a Swashbuckler), else "PICK A WEAPON SPECIALTY,".
 lv_title_of:
+        mov ax, lv_title_e
+        cmp byte [cs:lv_mode], LV_ENEMY
+        je .any
         push dx
         xor ax, ax
         call pk_word
@@ -32896,7 +32921,7 @@ lv_title_of:
         je .ret
         mov ax, lv_title
 .ret:   pop dx
-        ret
+.any:   ret
 
 ; PK_WORD: DX the first line for kind AX: "EXPERT IN" when LV_MEMBER would have expertise with it once picked,
 ; "WEAPON OF CHOICE" when no skill at all (SPEC_PLAIN: a Swashbuckler's), else "SPECIALIZE IN" (the kind put in the sheet's first empty slot for SPEC_OF_SHEET to judge, SPEC_FORCED
@@ -32965,6 +32990,7 @@ lv_count_text db '  0', 0
 lv_title  db 'PICK A WEAPON SPECIALTY,', 0
 lv_title_x db 'PICK A WEAPON OF EXPERTISE,', 0
 lv_title_c db 'PICK A WEAPON OF CHOICE,', 0
+lv_title_e db 'PICK A SPECIES ENEMY,', 0
 spec_sorted times SPEC_COUNT db 0
 spec_kept times SPEC_COUNT db 0
 wp_asks    dw 0                 ; (counts, for a look in play: windows, slots clicked, picks filled after EXIT)
@@ -34165,6 +34191,7 @@ night_hit:
         call night_dark
         neg ax
 .sum:   call dark_hit                   ; (magical darkness' 4)
+        call enemy_hit                  ; (a ranger's species enemy: 4)
         sub [bp + 0x0A], ax
 .out:   pop es
         pop bx
@@ -34174,6 +34201,7 @@ DARK_BLIND equ 4                ; (magical darkness: this much worse to hit for 
                                 ;   daynight.DARK_BLIND; Daaki's 2026-12-22)
         SHARED_in_the_dark
         SHARED_dark_hit
+        SHARED_enemy_hit
         SHARED_dark_rear {byte [bp - 0x21]}, {word [bp - 0x1E]}
 
 ; NIGHT_NATURAL (CAH_SWING's, the call's first swing): NIGHT_HIT for an attack with no weapon (claws, a bite,

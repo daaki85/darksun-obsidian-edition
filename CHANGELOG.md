@@ -67,11 +67,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: the game**: Volcanic Circle's fire crowded toward the middle of its area; it is spread evenly now. The difference is small, and what it burns is the same.
 - **Dev**: DSCLOG2 changes, so Recompiled needs a new entry list.
 
-**More upper memory for Wake's helper** (Wake of the Ravager, branch `claude/wake-upper-memory`)
+**Species enemies for rangers** (both games, branch `claude/ranger-species-enemy`; Daaki's rule, from the *Player's Handbook* and *The Complete Ranger's Handbook*)
 
-- **New**: the log says when upper memory had no room for the see-through figures, as Shattered Lands' does.
-- **Dev**: what DSCLOG2 keeps is counted against the room with UMBPLUS.COM (9,718 paragraphs, not 8,182), as DSCLOG's. As it loads it still has
-  to fit the smaller. `DSCLOG2.EXE` is the same, byte for byte.
+- **New**: a ranger picks one of nine kinds of foe on a window like the weapon specs', at creation, at ranger level 2 after a change of class, or on
+  the map with an older save, and has +4 to hit it. A Seeker picks from four evil kinds. The choice is kept in the character's sheet, so it goes
+  along to Wake of the Ravager ([how](obsidian-edition/DEVELOPMENT-CHARACTERS.md#species-enemies)). Its switch is on the Options tab.
+- **Dev**: both helpers change, so Recompiled needs new entry lists.
 
 **Weapons whose bonus was cast as a spell** (Wake of the Ravager, branch `claude/weapon-area-deaths`)
 
@@ -115,6 +116,12 @@ Releases, newest first (2.20.0 and older in the archive):
   another script ran. It's the fungus's now, and strikes once as the party comes near. A save made before keeps its trigger until another script runs.
 - **Fixed: the game**: the council's "you must chose a new leader" at Teaquetzl says "choose" (GPL 188).
 - **Dev**: no helper changed. `tests/test_gifts.py`, `tests/test_scriptfixes.py`.
+
+**More upper memory for Wake's helper** (Wake of the Ravager, branch `claude/wake-upper-memory`)
+
+- **New**: the log says when upper memory had no room for the see-through figures, as Shattered Lands' does.
+- **Dev**: what DSCLOG2 keeps is counted against the room with UMBPLUS.COM (9,718 paragraphs, not 8,182), as DSCLOG's. As it loads it still has
+  to fit the smaller. `DSCLOG2.EXE` is the same, byte for byte.
 
 **Room in both helpers** (both games, branch `claude/helper-room-3-0-2`, the memory pass of 2026-12-28)
 

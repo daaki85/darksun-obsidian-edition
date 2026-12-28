@@ -125,7 +125,8 @@ many spells you get.
 
 #### Seeker
 
-You cast as a priest of your ranger level minus 5, and no higher than level 11.
+You cast as a priest of your ranger level minus 5, and no higher than level 11. Your
+[species enemy](CHARACTERS.md#species-enemies) must be one of the four evil kinds.
 
 | Ranger level | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16+ |
 |---|---|---|---|---|---|---|---|---|---|---|---|

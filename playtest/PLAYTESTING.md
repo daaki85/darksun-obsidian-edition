@@ -1753,6 +1753,12 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   The last pick closes the window. The dice log gives the starting weapon.
   For the [art comparison](logs/2026-12-13-weapon-art.md), a male elf fighter with Air cleric, NO KIT and P-Kinesis had eight choices. Hover (178,33) to show BOW while leaving the crossed swords visible.
   In [Wake of the Ravager](logs/2026-12-13-ravager-weapon-art.md), use a human gladiator with NO KIT to test multiple picks. Click (75,32) once and leave the pointer there. LONG SWORD changes to CLUB and the pick count falls from three to two. Check with ravspecs.py 0.
+- **The species enemy window** (logs/2026-12-28-species-enemies.md): a ranger's, between the psionic powers and the weapon window, at
+  ranger level 2 after DUAL, and on the map about a second after a load for a ranger with no choice, once a load. Its pictures stand 40
+  pixels apart and 34 down from the window's corner at (72, 26), four to a row. The choice is bits 22-26 of the dword at +4 of the sheet,
+  and an empty place in the party reads the first member's sheet. For a level by an award in `ravager-roost`, talk to Reyhan (in teal, at
+  (150, 128) on the picture); a dead member gets none of it. On the wide creation board at 1920x1080: ranger (1060, 386), EARTH (1000, 598), KITS (940, 694),
+  VIEW PSIONICS (960, 694), the first discipline (1000, 597), DONE (1110, 870). DONE needs a sphere and a discipline.
 - **Psionic powers at creation** (logs/2026-11-11-psionic-picks.md): before the weapon window PICK A
   PSIONIC POWER opens: icons from (123,62), 17 apart, five to a row (the list closes up after each
   pick: clicking (123,62) again takes the next); the discipline button (117,140); the count beside
