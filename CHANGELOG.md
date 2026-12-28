@@ -108,6 +108,9 @@ Releases, newest first (2.20.0 and older in the archive):
   names its +40 initiative, and Hesitating's -4 and Time Stopped's +50.
 - **New: Mislead** (Wake of the Ravager), a 6th level illusion for preservers (from 12th level), Shinobi (from thief level 23) and thieves (from 27th): Improved
   Invisibility, and a double beside the caster that nothing hurts and that strikes no one. The log calls it "NAME's double".
+- **Fixed: CHOOSE A SPELL's empty pages** (both games, `claude/no-blank-spell-pages`; Daaki's ask): it opens on the highest level with a
+  spell left, and LEVEL skips levels with none. A preserver of 11th level or more in Shattered Lands who knows every spell no longer
+  gets an empty window. Both helpers and Shattered Lands' DSUN.EXE change. Log: 2026-12-28-no-blank-spell-pages.md.
 - **Fixed**: the party's own summons beside a thief no longer stops them hiding in a fight.
 - **Changed**: a body the party has put something in stays where it is, with its things, when the party comes back (Daaki's choice).
   Every other body goes as before.

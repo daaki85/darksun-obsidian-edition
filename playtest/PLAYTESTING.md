@@ -1635,6 +1635,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   In the pens the mouth on Kalzith's Look box was at (165,86) or (182,117) depending on the camera.
   Use the third button to open a money box. A press on each stack collects 100. Read XP only after
   completing each level-up choice. The party's bonuses and class shares apply to scripted awards.
+  For a test's level up, write the XP and spells before the dice log starts (it takes a raise it sees for an award), and don't
+  click the map to focus the window: the party walks off. Read the pages: [the log](logs/2026-12-28-no-blank-spell-pages.md).
 - **A script's part run from a talk, with no walk there** (2026-11-30, logs/2026-11-30-read-languages-writing.md):
   `kalprobe.py HEX` (SL, the pens' defiler's talk from `selling-junk-celgor`) and `ravprobe.py HEX` (the sequel, Reyhan's)
   put script commands in the talk; a call, `14h` with the place and the script (`gpl.encode_op((0x14, [('n',

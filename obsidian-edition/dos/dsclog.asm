@@ -9714,7 +9714,10 @@ pick_int_any:
         push dx
         inc ax
         shr ax, 1
-        mov dl, al              ; (DL the highest spell level on offer)
+        cmp al, WIZ_LEVEL_MOST  ; (no higher: the new priest spells of 6th, no preserver's, would count)
+        jbe .most
+        mov al, WIZ_LEVEL_MOST
+.most:  mov dl, al              ; (DL the highest spell level on offer)
         mov al, [cs:pick_cap]
         or al, al
         jz .capped

@@ -8353,6 +8353,25 @@ class KitTests(unittest.TestCase):
                                     r.UC_X86_REG_AX, r.UC_X86_REG_DX, r.UC_X86_REG_BX, r.UC_X86_REG_CX, r.UC_X86_REG_SI,
                                     r.UC_X86_REG_ES)], [want, want, 0x2222, 0x3333, 0x4444, 0x6666])
 
+    def test_pick_nothing_left(self):
+        """PROBE_PICK_ANY keeps CHOOSE A SPELL shut for a preserver who knows every wizard spell, from 11th level
+        too: the new priest spells (202-211, of 6th level) aren't its to learn (played, 2026-12-28)."""
+        from dsloader.gamepatch import VEC_PICK_ANY
+        levels = ((self.DS + 0x3FB9 - 0x4356) & 0xFFFF) * 16 + 0x19C
+        for level in (9, 10, 11, 14):
+            for missing in ((), (60,)):
+                with self.subTest(level=level, missing=missing):
+                    self.rules(game.RULE_KITS | game.RULE_NEW_SPELLS)
+                    self.chooser(11, 1, level, set(range(1, 69)) - set(missing))
+                    things = ((self.DS + 0x3972 - 0x4356) & 0xFFFF) * 16 + 0xC36
+                    self.mu.mem_write(things + 2 * 3, struct.pack("<Bh", 2, 2))  # (the party's thing 2: the member)
+                    self.mu.mem_write(self.SHEET * 16 + 2 * 0x47 + 0x45, bytes((0xF8,)))  # (the new wizard spells known)
+                    self.mu.mem_write(self.SHEET * 16 + 2 * 0x47 + 0x43, bytes((0x81,)))
+                    for spell, lvl in {196: 2, **dict.fromkeys(range(197, 202), 1), **dict.fromkeys(range(202, 212), 6)}.items():
+                        self.mu.mem_write(levels + spell * 7, bytes((lvl,)))
+                    self.run_vector(VEC_PICK_ANY, 5, eax=level, esi=2, ebx=0x2222, edi=0)
+                    self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), level if missing else 0)
+
     def run_next(self, site, vector, ax):
         """The LEVEL button's site (INT 98h, its number, NOPs) at 85BEDh, AX the preserver level + 1."""
         at = install_at(self.image, vector)

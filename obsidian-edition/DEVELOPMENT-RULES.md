@@ -1250,7 +1250,15 @@ chance, d100 or spells known, result; `DiceLog._learn_lines`). At a level up
 (and a new preserver's picks), `PROBE_PICK_LIST` drops the game's list's
 spells of a full level, and `PROBE_PICK_ANY` (`PICK_INT_ANY`) doesn't open
 CHOOSE A SPELL when no unknown wizard spell is left at a level on offer that
-isn't full.
+isn't full (never above 5th: the new priest spells are of 6th).
+
+No page of it is empty while another has a spell (both games; Daaki,
+2026-12-28). `PICK_PAGE_HAS` says whether a level has a spell to offer: for a
+preserver one unknown at a level that isn't full, for a Shinobi one of its own.
+The window opens on the highest such level (`PROBE_PICK_LEVEL`), and its LEVEL
+button (`PICK_NEXT`, a `VEC_CR_SPELLS` site at 85BEDh, `sar dx,1 / mov
+[4AECh],al`) goes to the next one up, round from the highest to the lowest. If
+only one page has any, LEVEL stays on it.
 
 A Shinobi (kits): the same check whether the character on show may learn its
 spell (8B6D3h, `or ax,ax` before the jump to CANNOT LEARN FROM THIS ITEM) goes
@@ -1309,7 +1317,9 @@ spell level a page (DS:43ECh, LEVEL pages through them) from the highest it cast
 `PICK_ANY` (`INT F0h`, "mov [bp-2],ax / or ax,ax" at 9317Fh, SL's 85580h) gives the highest level it
 casts with room (a spell not known and fewer known than INT's most), or 0 and no window; `PICK_PAGE`
 (`INT F2h`, "mov [43ECh],al" at 93487h, the sequel's own need) opens the window on that level;
-`PICK_LIST` (`INT F1h`, "mov di,ax" at 93246h, SL's 8563Fh) empties a page whose level is full. (The
+`PICK_LIST` (`INT F1h`, "mov di,ax" at 93246h, SL's 8563Fh) empties a page whose level is full. The LEVEL
+button's site (`PICK_TOP`) goes to the next level with a spell left, as SL's `PICK_NEXT`, for a thief's and a
+Shinobi's pages too; Rift, on no page, doesn't count. (The
 game's own count from the class level past spell level 10 reads the priest rows: with the rule it
 stops at the highest spell level.) Played: [scrolls](../playtest/logs/2026-11-21-ravager-int.md), [the
 level up](../playtest/logs/2026-11-21-ravager-int-levelup.md).

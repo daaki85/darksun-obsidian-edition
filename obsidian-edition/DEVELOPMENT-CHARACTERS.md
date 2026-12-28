@@ -383,7 +383,8 @@ puts the new one first at 1st level and sets the sheet's XP to 0).
 `PROBE_XP_NEXT` names a class in View Character's brackets by the same test.
 The XP table has AD&D's levels to 14th (`ADND_XP`), the slots to 12th
 (`ADND_SLOTS`), the thief skills to 13th (`THIEF_TABLE`); `PROBE_PICK_LEVEL`
-keeps CHOOSE A SPELL at 5th and below (`WIZ_LEVEL_MOST`). Checked in the
+keeps CHOOSE A SPELL at 5th and below (`WIZ_LEVEL_MOST`), on a level with a
+spell left. Checked in the
 game: a gladiator at 700,000 XP went to 10th and no further; a thri-kreen
 fighter/druid/psionicist at 300,000 to 8/11/9; a human preserver who had been
 a 3rd-level gladiator, at 760,000, to 11th; an elf preserver/druid/thief at
