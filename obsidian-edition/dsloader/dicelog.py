@@ -6416,7 +6416,7 @@ class DiceLog:
         source = f" from {caster_name if caster_name != '?' else 'a trap'}" if caster != target else ""
         stink = self._stink_save(target, spell)
         what = "a stinkpot" if stink else g.spell_name(spell)
-        who = f"{g.combatant_name(target)}'s saving throw vs {what}{source} ({kind})"
+        who = f"{self._struck(target)}'s saving throw vs {what}{source} ({kind})"
         result = (lambda _, saved: "saved" if saved else "failed: nauseated") if stink else self._save_result
         if total is None:
             return f"{who}: d20 = {natural} (natural {natural}) -> {result(spell, natural == 20)}"

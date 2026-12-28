@@ -73,7 +73,7 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: Wake of the Ravager**: two portraits side by side no longer run their status together; "Cannot Move" is "Stuck", Shattered Lands' word.
   Raise Dead's failure spells "permanently" right (`cannot_move_name`, `raise_fails_spelling`). USE shows the spells left of a plain thief past 20th level.
 - **Fixed: the Loader** (both games): a member brought back from 0 hit points, or cured of 1 by a rest, is no longer logged as regenerating for a high CON,
-  and a rest's Heal keeps its name in Wake.
+  and a rest's Heal keeps its name in Wake. A saving throw of one the same blow has just killed names them, not "?".
 - **Fixed: Mislead**: its double takes no effect (a mind flayer's Control Body turned it), and the spell cast again leaves it in place (`berserk_add`'s site at the
   check's start, `mislead_again`).
 - **Fixed: Wake of the Ravager's words**: the last rune in the King's House portal names its element ("the final element of  to the portal's",

@@ -889,6 +889,12 @@ class SaveTests(unittest.TestCase):
         line = make_game()._save_line(0x29, 0x3F, FIREBALL, 5, 13, 15, 14)
         self.assertTrue(line.startswith("Mountain Stalker's saving throw vs Fireball from a trap (spell): d20 = 13"), line)
 
+    def test_one_who_just_fell_is_named(self):
+        """The golem's blow killed them, and its burning's save said "?'s saving throw"."""
+        log = make_game()
+        log.round_order = [(0x50, "Slig", 25)]
+        self.assertTrue(log._save_line(0x50, 0x3F, FIREBALL, 5, 13, 15, 14).startswith("Slig's saving throw vs "))
+
     def test_power_duration_named(self):
         """A monster's power the game names none of (the Red Slaad's 182): named by its effect, and
         the dice rolled before the save said to be how long it would last."""
