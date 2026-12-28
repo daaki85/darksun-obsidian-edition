@@ -111,7 +111,7 @@ TEXTS: Dict[int, str] = {
     BARRIER: "MOUNTAINOUS BARRIER:  A wall of rock bursts from the ground. Anyone there takes 10 to 60 pts of damage, "
              "or none with a saving throw. Lasts 1 day.",
     SWARM: "ELEMENTAL SWARM:  Calls a mighty elemental of the caster's own element to fight for the party. It has at "
-           "least 100 hit points. Lasts 1 hour.",
+           "least 100 hit points. It leaves when the fight ends.",
 }
 # Their icons: Codex's drawings in priestart.GRAPHICS, Daaki's picks of three ideas each (2026-12-28)
 ICONS: Dict[int, str] = {STARS: "icon-shooting-stars", STORM: "icon-storm-of-vengeance", BARRIER: "icon-mountainous-barrier",

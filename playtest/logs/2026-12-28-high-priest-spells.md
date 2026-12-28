@@ -32,7 +32,22 @@ Played again joined with 3.0.2 and the rangers' species enemies (DOSBox, the Dra
 - The storm stays on the map after the fight and does nothing there. It should have gone after 10 rounds, but it stayed for 30: a lasting area's
   time is in its row of the areas' table, not in the spell's record, and its row was Stinking Cloud's, a round a level. Mended in `WW_SETUP`. Watched
   by its event (DS:2A63h, kind 3): due 581 seconds after the cast now, and it acts at 10 rounds' starts (with 10 rounds in the row it acted 11 times).
-- Reverse Winds had the same fault since it came in: Insect Host's row, 36 turns, in place of a round a level. Mended with it; its time is checked in
-  an emulated CPU, not in play.
+- Reverse Winds had the same fault since it came in: Insect Host's row, 36 turns at any level.
+
+Every added lasting area then checked against its book and played again (DOSBox; seconds left right after the cast, read from the event queue):
+
+| Spell | Book | Before | Now |
+|---|---|---|---|
+| Reverse Winds (Wake, caster 30) | 10 turns a level, *Dragon Kings* p. 128 | 21,600 | 180,021 |
+| Mountainous Barrier (Wake) | 1 day, *Dragon Kings* p. 130 | no end (Wall of Stone's row) | 86,581 |
+| Blade Barrier (Shattered Lands, caster 15) | 3 rounds a level, *Player's Handbook* p. 288 | a round a level (Wall of Fire's row) | 2,841 |
+| Wall of Thorns (Shattered Lands, caster 15) | 1 turn a level, *Player's Handbook* p. 291 | a round a level (Wall of Fire's row) | 9,201 |
+
+- The seconds past the book's time are the row's own offsets (its +0Eh and +10h). Wake's own Blade Barrier and Wall of Thorns had the book's rows already.
+- Reverse Winds with its event moved to 90 seconds on (a memory edit): there the next round, gone with its event the round after.
+- **A summons has no clock in the sequel**: the summoning routine (86600h on) adds no event, so the elemental stays until it falls or the fight
+  ends. Elemental Swarm's text said an hour (the book's 6 turns, *Tome of Magic* p. 113); it now says that it leaves when the fight ends.
+- For a Shattered Lands 6th-level priest spell in `fountain-user`: `sheetbyte.py 2 0x22 1` makes Ester an air cleric (2 earth), `spellsetup.py 2=15`
+  gives the slots, five LEVEL clicks, the icon at 176,58, then the wall's two ends. Cast the wall away from her: one hurt this round can't cast.
 
 Not tried: two storms at once, the wizard's summons while an elemental is out, a save and load with a storm up. Water: none new.
