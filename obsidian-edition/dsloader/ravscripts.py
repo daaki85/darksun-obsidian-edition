@@ -254,6 +254,15 @@ SCRIPT_FIXES.update({name: (n, at, bytes.fromhex(old), bytes.fromhex(new))
 #   (its own roll) was right.
 SCRIPT_FIXES.update({f"ambush_warning_{script}": (script, at, bytes.fromhex("18cd01a8"), bytes.fromhex("18cd0046"))
                      for script, at in ((234, 0x2BA), (187, 0x12A0))})
+#   portal_rune: the last rune in the portal of the King's House (GPL 20 at 261h): "NAME adds the final element of  to the
+#   portal's magical field" had no element, since the experience is given first by another script (GPL 27), and coming back
+#   from one clears the script's own words. The line is printed first now, then the experience: the same commands.
+_XP, _LINE = (bytes.fromhex(t) for t in (
+    "188703d98f003e026f140070001b",
+    "674f0062920583cd00304f0062b1802501224f006292054187264e683a68ca83369dd87620cbb32edcbbba20df9900304f006281004f0062920541d37a0e"
+    "9a32a0e1bf974c3b13f341b70e7d38f0ec419b4e5d991620d3d1066d9879e8cbcd074de83669cd95077d3d3420c283a68e5bf162d3bb3a00604f00629205"
+    "e1d7673ca837e641c37f7cbc9703"))
+SCRIPT_FIXES["portal_rune"] = (20, 0x261, _XP + _LINE, _LINE + _XP.replace(bytes.fromhex("3e026f"), bytes.fromhex("3e02f9")))
 #   potion_clock_*: Xarax's potions (GPL 229, the hours left in global number 113, counted down by GPL 197 and
 #   a rest's GPL 218 while number 112, the potion, is set) shared their clock with the earth temple's own count
 #   (GPL 200, which sets 113 to 100 as its area starts and counts it down, back to 100 at 0) and GPL 325 to 328's
@@ -1107,6 +1116,21 @@ TEXT_FIXES += (
     (72, 0x879, "I've have the dye", "I have the dye"),
     (73, 0x321, "Tyrean", "Tyrian"),
     (73, 0x9AB, "Tyrean", "Tyrian"),
+    *((script, at, "!", " experience points!")  # ("Each party member receives 50000!", as GPL 124 ends it)
+      for script, at in ((5, 0x29C), (10, 0x12F2), (19, 0xD8), (20, 0x343), (162, 0x509))),
+    # (the name of whoever leads stands right before these five)
+    (16, 0x643, "does not find", " does not find"), (222, 0x112B, "bashes at", " bashes at"),
+    (228, 0x33C, "marvels at", " marvels at"), (264, 0x4FC, "has jammed", " has jammed"),
+    (75, 0x613, "is are shaken", " is shaken"),
+    (35, 0x134F, "At the village", "at the village"),
+    (201, 0x9B, "Tell me about something about", "Tell me something about"),
+    (201, 0xCAE, "I'd like hear about", "I'd like to hear about"),
+    (201, 0xECE, "young ones eyes", "young ones' eyes"),
+    (242, 0x1061, "have you lead", "have you led"),
+    (243, 0x151C, "affect my escape", "effect my escape"),
+    (254, 0x114C, "There is wall", "There is a wall"),
+    (10, 0x1D6, "You are a tougher than", "You are tougher than"),
+    (18, 0xA66, "about and easily", " about and easily"),
     (76, 0x971, "useable", "usable"),
     (76, 0x16AD, "the mines comes first", "the mines come first"),
     (76, 0x1891, "your mate gave died", "your mate died"),
@@ -1503,6 +1527,26 @@ def _last_shots():
 
 
 SCRIPT_DETOURS += tuple(_last_shots())
+
+
+def _runner_is_dead():
+    """Runner's death in the halflings' cave of the snake tunnels is told by their own script (GPL 237 at 140h), which a
+    death by a lasting cloud or wind never runs. The dagger in Runner's hand cast such a Whirlwind round them both
+    (ravager's weapon_bonus_cast mends that; a caster's own cloud still may), and then Halla went on asking for a plan
+    for ever. She and Leaftop now see for themselves, so stuck saves go on too."""
+    # Runner has come and seen the party (flag 534), hasn't got away (526), isn't known to be dead (536), and is nowhere.
+    seen = _test(("var", 141, 534), "and", "(", ("var", 141, 526), "==", ("n", 0), ")", "and",
+                 "(", ("var", 141, 536), "==", ("n", 0), ")", "and", "(", ("var", 137, 32), "==", ("n", 0), ")", "and",
+                 "(", "(", ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", -7)])), ")", ">=", ("n", 999), ")")
+    # (what the death script sets, but Runner's last words: the flag and the quest's number)
+    told = gpl.encode_op((0x16, [("n", 1), ("var", 13, 536)])) + gpl.encode_op((0x16, [("n", 50), ("var", 7, 26)]))
+    for script, at, old, who in ((240, 0x5E, "18cd020ed78f01", "halla"), (242, 0x4, "18cd0218d78f01", "leaftop")):
+        old = bytes.fromhex(old)
+        now, reloc = _code(seen, "if", told, "endif", old)
+        yield scriptfixes.Repair(script, at, old, now, f"runner_dead_{who}", reloc)
+
+
+SCRIPT_DETOURS += tuple(_runner_is_dead())
 
 
 def script_fix_names() -> List[str]:

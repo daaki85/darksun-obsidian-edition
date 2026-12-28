@@ -127,6 +127,14 @@ class Gifts(unittest.TestCase):
         talk = gpl.encode_op((gifts.PRINT, [("n", 115), ("str", "I will leave it here.")]))
         self.assertEqual(run(self.mended(script(talk)))[1], ["I will leave it here.", "falls"])
 
+    def test_a_wait_is_no_word_of_the_givers(self):
+        """The Outcast's silk armor (GPL 201, 24B5h): a wait and a cleared box stood before the DROP, and it fell unsaid."""
+        wait, clear = (gpl.encode_op((gifts.PRINT, [("n", 115), w])) for w in (gifts.MORE, gifts.CLEAR))
+        for talk, before in ((wait + clear, ["a wait", "cleared"]), (clear, ["cleared"])):
+            code = self.mended(script(talk))
+            self.assertEqual(run(code)[1], [*before, gifts.FULL.format("it"), "a wait", "cleared", "falls"])
+            self.assertEqual(run(code, room=(("n", 1),))[1], [])
+
     def test_other_ways_to_write_it(self):
         """Asked as "less than one", more than one of it, or laid down from the giver's own things."""
         def written(sign, value, many, down):
@@ -208,6 +216,8 @@ class RealScripts(unittest.TestCase):
             jumps = [o for o in gpl.decode(changed["GPL ", key], fields) if o.at == at]
             self.assertEqual([o.code for o in jumps], [gifts.JUMP], (key, hex(at)))
         self.unseen(changed, fields, False)
+        for key in (62, 66, 107, 201):  # (only a wait or a cleared box before the DROP: they fell unsaid)
+            self.assertIn(gifts.FULL.format("it"), [o.args[1][1] for o in gpl.decode(changed["GPL ", key], fields) if o.code == gifts.PRINT], key)
         arrows = [o.args[1] for o in gpl.decode(changed["GPL ", 178], fields) if o.code == gifts.DROP and o.args[0] == ("n", -2274)]
         self.assertEqual(arrows, [("n", 6)])  # (all of the archery prize falls, not one arrow)
         # the Sage's wand is a new item: he holds none

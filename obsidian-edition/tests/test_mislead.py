@@ -17,6 +17,7 @@ from test_far_init import ASMS, STACK_SEG, TSR, Machine, Uc
 
 DS = 0x8000
 FIGHTERS, CREATURES, SHEETS = DS + 0x3F49 - 0x47E0, 0x5000, 0x5800
+WOTR = os.environ.get("DSUN_WOTR", "")
 STUB = DS + 0x4671 - 0x47E0  # (568h's stub: entry 5Ch takes hit points off)
 CASTER, FIGURE, SWORD = 2, 7, 88
 RULE_NEW_SPELLS, BERSERK = 32, 7
@@ -178,6 +179,83 @@ class DoubleTests(unittest.TestCase):
         self.assertEqual(self.on(), 0)
         self.assertEqual(self.end(53, CASTER), (0, 0))
 
+    def cast_again(self, who):
+        """The site past the summoning call for Mislead cast by WHO: whether it goes to the summons' test."""
+        back = ravhigh.SELF_CAST[0] + 3
+        ip = 0x1A1
+        self.m.set(CS=TSR, SS=STACK_SEG, SP=0x100, BP=0x200, DS=DS, DI=ravhigh.MISLEAD, SI=who, AX=5, ES=0x1234)
+        self.put(STACK_SEG, 0x100, struct.pack("<HHH", ip, 0x6000, IRET_FLAGS))
+        self.put(0x6000, 0, b"\xF4" * 0x1000)
+        self.m.mu.emu_start(TSR * 16 + self.sym["hs_summon_s"], 0x6000 * 16 + 0xFFF, count=4000)
+        self.assertEqual([self.m.reg(r) for r in ("SP", "AX", "ES")], [0x106, 5, 0x1234])
+        to = self.m.reg("IP") - 1 - ip + back
+        self.assertIn(to, (0x7E6AD, 0x7E70B))
+        return to == 0x7E6AD
+
+    def test_cast_again_the_double_stays(self):
+        """The spell cast again by its caster: no summons for the game to refuse, and the old spell's end, as the new one
+        takes its place, leaves the double (it went, and no other came: playtest 2026-12-28). The new one's end takes it off.
+        Another caster, or one whose double is gone, goes on to the summons' test."""
+        self.assertTrue(self.cast_again(CASTER))
+        self.summon()
+        self.appear()
+        self.assertTrue(self.cast_again(CASTER + 1))
+        self.assertFalse(self.cast_again(CASTER))
+        self.assertEqual(self.end(53, CASTER), (0, 0))
+        self.assertEqual(self.on(), 1)
+        self.assertEqual(self.end(53, CASTER), (4, 10000))
+        self.assertTrue(self.cast_again(CASTER))
+        self.assertEqual(self.get(TSR, self.sym["mislead_again"], 1), b"\0")
+
+    def test_cast_again_after_its_fight(self):
+        """The double gone with its fight: the next cast summons as the first did."""
+        self.summon()
+        self.appear()
+        self.put(FIGHTERS, 0xC3F, b"\x00")
+        self.assertTrue(self.cast_again(CASTER))
+
+    ASK, REFUSED = 0x0B1B, 0x0B69  # (the effects' add check in its segment: its start's way back, its own "no")
+
+    def may_have(self, who, effect):
+        """The add check's start for EFFECT on WHO: whether it goes on (True) or to the game's own refusal."""
+        self.m.set(CS=TSR, SS=STACK_SEG, SP=0x100, BP=0x200, DS=DS, SI=who, DI=3, BX=0x4444, CX=0x13)
+        self.put(STACK_SEG, 0x206, struct.pack("<HHH", who, 3, effect))
+        self.put(STACK_SEG, 0x100, struct.pack("<HHH", self.ASK, 0x6000, IRET_FLAGS))
+        self.put(0x6000, 0, b"\xF4" * 0x1000)
+        self.m.mu.emu_start(TSR * 16 + self.sym["berserk_add_s"], 0x6000 * 16 + 0xFFF, count=4000)
+        self.assertEqual([self.m.reg(r) for r in ("SP", "BP", "SI", "DI", "BX", "CX")], [0x106, 0x200, who, 3, 0x4444, 0x13])
+        self.assertEqual(self.m.reg("AX"), effect)  # (the instruction the site replaced)
+        at = self.m.reg("IP") - 1
+        self.assertIn(at, (self.ASK, self.REFUSED))
+        return at == self.ASK
+
+    def test_no_effect_takes_hold_of_it(self):
+        """Neither a mind flayer's Control Body (Controlled, 20) and hold (Paralyzed, 69), nor Berserk, nor a friend's
+        Haste and Blur: a turned double was a foe that could be hurt, killed and outlive its caster (playtest 2026-12-28).
+        Everybody else has them as before, and so has a creature in the double's place that isn't one."""
+        effects = (20, 69, BERSERK, 21, 24, 60, 9)
+        for effect in effects:
+            self.assertTrue(self.may_have(4, effect))  # (no double out)
+        self.summon()
+        self.appear()
+        for effect in effects:
+            self.assertFalse(self.may_have(4, effect), effect)
+            for who in (0, CASTER, 5, 31):
+                self.assertTrue(self.may_have(who, effect), (who, effect))
+        self.put(CREATURES, 4 * 49 + 0x15, b"\x07")  # (a foe, in a later fight)
+        self.assertTrue(self.may_have(4, 20))
+
+    @unittest.skipUnless(os.path.isdir(WOTR), "needs the sequel's files (DSUN_WOTR)")
+    def test_the_checks_own_no(self):
+        """The game's bytes there: the check's start as the patch expects it, and AL 0 and its way out where it is sent."""
+        with open(os.path.join(WOTR, "DSUN.EXE"), "rb") as f:
+            exe = f.read()
+        p = next(p for p in ravager.PATCHES if p.name == "mislead_no_effect")
+        self.assertEqual(exe[p.offset:p.offset + 6], p.original + bytes.fromhex("8946f8"))
+        start = p.offset + 3 - self.ASK
+        self.assertEqual(exe[start + 0xAF9:start + 0xAFC], bytes.fromhex("558bec"))
+        self.assertEqual(exe[start + self.REFUSED:start + self.REFUSED + 5], bytes.fromhex("b000e94204"))
+
     def test_a_later_summons_is_no_double(self):
         """The double gone with its fight: the next summons can be hurt."""
         self.summon()
@@ -189,10 +267,10 @@ class DoubleTests(unittest.TestCase):
 
 class SpellTests(unittest.TestCase):
     def test_who_learns_it(self):
-        """6th level, for a thief past 20th and a Shinobi; no preserver's."""
+        """6th level, for a preserver (test_ravshinobi's test_high_page), a thief past 20th and a Shinobi."""
         self.assertIn((ravhigh.MISLEAD, 6), kits.RAV_ROGUE_SPELLS)
         self.assertIn((ravhigh.MISLEAD, 6), kits.RAV_SHINOBI_SPELLS)
-        self.assertEqual(ravhigh.THIEVES, {ravhigh.MISLEAD})
+        self.assertEqual(ravhigh.LEVELS[ravhigh.MISLEAD], 6)
 
     def test_record(self):
         """Improved Invisibility's record, on the caster alone, 1 round a level, with the summons' bit."""

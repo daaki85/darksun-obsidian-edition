@@ -889,6 +889,12 @@ class SaveTests(unittest.TestCase):
         line = make_game()._save_line(0x29, 0x3F, FIREBALL, 5, 13, 15, 14)
         self.assertTrue(line.startswith("Mountain Stalker's saving throw vs Fireball from a trap (spell): d20 = 13"), line)
 
+    def test_one_who_just_fell_is_named(self):
+        """The golem's blow killed them, and its burning's save said "?'s saving throw"."""
+        log = make_game()
+        log.round_order = [(0x50, "Slig", 25)]
+        self.assertTrue(log._save_line(0x50, 0x3F, FIREBALL, 5, 13, 15, 14).startswith("Slig's saving throw vs "))
+
     def test_power_duration_named(self):
         """A monster's power the game names none of (the Red Slaad's 182): named by its effect, and
         the dice rolled before the save said to be how long it would last."""
@@ -1875,6 +1881,22 @@ class SaveTests(unittest.TestCase):
         party(1, 1, 9)
         self.assertEqual(log.hp_changes(2.5), ["  Jellybelly regains 8 HP from Psychic Crush, now 9 HP"])
 
+    def test_a_point_that_is_no_regeneration(self):
+        """Raised from 0 to 1, or cured of the one point missing at rest: neither is the CON's doing."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        m[stalker + game.CREATURE_ABILITIES + 2] = 20
+        struct.pack_into("<h", m, stalker, 0)
+        log.hp_changes(0.5)
+        struct.pack_into("<h", m, stalker, 1)
+        self.assertEqual(log.hp_changes(1.0), ["  Mountain Stalker now 1 HP (+1)"])
+        log._spell_until, log._spell_name = 5.0, "Cure Light Wounds"
+        combatant = next(c for c, i in log.game.combatants().items() if i == STALKER)
+        log._rest_cures[combatant] = ["Cure Light Wounds"]
+        struct.pack_into("<h", m, stalker, 2)
+        self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker regains 1 HP from Cure Light Wounds, now 2 HP"])
+
     def test_regeneration(self):
         """A hit point back by itself, CON 20 or more (the game's own rule): said so."""
         log = make_game()
@@ -1889,6 +1911,10 @@ class SaveTests(unittest.TestCase):
         struct.pack_into("<h", m, stalker, 22)                            #  still the CON's doing)
         self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker regenerates 1 HP (CON 22), now 22 HP"])
         log._spell_until = 0.0
+        for hp in (0, 1):  # (from 0 it is Raise Dead, or the waking after a fight)
+            struct.pack_into("<h", m, stalker, hp)
+            back = log.hp_changes(1.55)
+        self.assertEqual(back, ["  Mountain Stalker now 1 HP (+1)"])
         struct.pack_into("<h", m, stalker, 21)
         log.hp_changes(1.6)
         m[stalker + game.CREATURE_ABILITIES + 2] = 19
@@ -2171,6 +2197,18 @@ class OtherTests(unittest.TestCase):
         cast(1, 73)
         log.hp_changes(60.0)
         self.assertEqual(log._rest_cures, {})  # (none left for a later healing)
+        # ... nor by the last one whose dice are seen (2026-12-28: a Heal's 57 points "from Cure Light Wounds")
+        cast(1, 73), cast(2, 71)
+        log._spell_cast(71, 1.5)
+        for member in (1, 2):
+            at = CREATURES + member * game.CREATURE_SIZE
+            struct.pack_into("<h", log.guest.mem, at, struct.unpack_from("<h", log.guest.mem, at)[0] + 5)
+        lines = log.hp_changes(2.0)
+        self.assertIn(f"regains 5 HP from {spells[2]}, ", lines[0])
+        self.assertIn(f"regains 5 HP from {spells[0]}, ", lines[1])
+        cast(1, 73)
+        log._spell_cast(72, 3.0)  # (another spell, not the rest's)
+        self.assertEqual(log._rest_cures, {})
 
     def test_an_effect_put_on_again_takes_the_old_ones_place(self):
         """The game puts an effect on a creature that has it by taking the old record out and adding

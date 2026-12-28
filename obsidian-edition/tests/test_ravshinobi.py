@@ -11,6 +11,7 @@ import shutil
 import struct
 import sys
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -301,7 +302,7 @@ class ShinobiTests(unittest.TestCase):
     def test_page(self):
         """PICK_LIST: a Shinobi reader's page its own spells alone, in the game's order, DI their count; a
         preserver's page kept. PICK_PAGE: a Shinobi's first page kits.rav_pick_top (its own level if none
-        left). PICK_TOP: the level button no higher than kits.shinobi_pick_level."""
+        left). PICK_TOP: the level button goes round the levels up to kits.shinobi_pick_level with one left."""
         page = [0, 2, 3, 6, 8, 9, 11, 17, 19, 12, 25, 35, 36, 44, 40, 50, 60]
         for level in (6, 9, 12, 13, 16):
             sheet = wotr_sheet((THIEF,), (level,), 1, SHINOBI_BYTE)
@@ -319,11 +320,12 @@ class ShinobiTests(unittest.TestCase):
                     self.interrupt("pick_page", eax=0x1105)
                     top = kits.rav_pick_top(lambda s: s in known, most, False)
                     self.assertEqual(self.reg("eax"), 0x1100 | (top or most))
-                    for button in range(1, 6):
+                    left = [lvl for lvl in range(1, most + 1) if any(at == lvl and s not in known and s < 300 for s, at in OWN.items())]
+                    for button in range(2, most + 2):
                         self.mu.mem_write(SS * 16 + 0x900 - 2, struct.pack("<H", 5))
-                        flags = self.interrupt("pick_top", eax=button)
-                        self.assertEqual(bool(flags & 1), button < most, button)  # (CF: below the highest)
-                        self.assertEqual(bool(flags & 0x40), button == most, button)
+                        self.assertTrue(self.interrupt("pick_top", eax=button) & 0x40)
+                        want = min((lvl for lvl in left if lvl >= button), default=min(left, default=button - 1))
+                        self.assertEqual(self.mu.mem_read(GDS * 16 + 0x43EC, 1)[0], want, button)
         self.member(2, wotr_sheet((PRESERVER,), (9,), 1, 1))
         self.mu.mem_write((GDS + USE_WHO_SEG) * 16 + 7, b"".join(struct.pack("<H", s) for s in page))
         self.interrupt("pick_list", eax=len(page))
@@ -559,6 +561,71 @@ class ShinobiTests(unittest.TestCase):
                     want = max((lvl for s, lvl in mine if lvl <= most and s not in known), default=0)
                     with self.subTest(level=level, shinobi=shinobi, known=len(known)):
                         self.assertEqual(self.reg("eax"), want)
+
+    def test_high_page(self):
+        """PICK_LIST at 6th level: Mislead (337) on the page of a preserver, a thief past 20th and a Shinobi who doesn't
+        know it, off it once known, with the new spells' rule alone; the game's own spells of the page kept for the
+        preserver, the thieves' cut to their own (Improved Haste, 74, the Shinobi's)."""
+        page_at = (GDS + USE_WHO_SEG) * 16 + 7
+        mislead, page = 337, [69, 70, 74, 76]
+        for who, sheet, rules_hi, own in (
+                ("preserver", wotr_sheet((PRESERVER,), (12,), 1, 1), RULE_HI_KITS, page),
+                ("thief", wotr_sheet((THIEF,), (27,), 1, 0), RULE_HI_TABLES, []),
+                ("Shinobi", wotr_sheet((THIEF,), (23,), 1, SHINOBI_BYTE), RULE_HI_KITS, [74])):
+            for known in ((), (mislead,)):
+                for new_rule in (RULE_NEW_SPELLS, 0):
+                    self.rules(new_rule, rules_hi)
+                    self.member(2, sheet, known)
+                    self.reader(2)
+                    self.mu.mem_write(GDS * 16 + 0x43EC, struct.pack("<H", 6))
+                    self.mu.mem_write(page_at, struct.pack("<4H", *page))
+                    self.interrupt("pick_list", eax=len(page))
+                    got = list(struct.unpack(f"<{self.reg('edi')}H", self.mu.mem_read(page_at, 2 * self.reg("edi"))))
+                    with self.subTest(who=who, known=known, new=new_rule):
+                        self.assertEqual(got, own + ([mislead] if new_rule and not known else []))
+
+    def test_pages_with_spells(self):
+        """CHOOSE A SPELL never shows an empty page while another has a spell (Daaki, 2026-12-28): a preserver, a
+        thief past 20th and a Shinobi open it on the highest level with one left (PICK_PAGE) and LEVEL (PICK_TOP)
+        goes to the next such level, round from the highest to the lowest, or stays. The wizards' Rift (113) is on
+        no page, so it doesn't make one. With nothing left PICK_ANY's 0 keeps the window shut."""
+        starts = (0, 12, 26, 41, 56, 69, 80, 90, 101, 109, 115)  # (each level's first spell: Rift on the 10th)
+        self.mu.mem_write(GDS * 16 + ravlog.SPELL_STARTS, bytes(starts))
+        game_own = {lvl: [s for s in range(starts[lvl - 1], starts[lvl]) if s != 113] for lvl in range(1, 11)}
+        at, bit, of = (self.image[self.sym[name]:][:18] for name in ("ns_known_at", "ns_known_bit", "ns_levels"))
+        new = {bit[i] if at[i] == 0xFF else 320 + i: of[i] for i in range(18) if of[i]}  # (0FFh: one of the list's own bits)
+        self.enterContext(unittest.mock.patch.dict(NEW_KNOWN, {320 + i: (at[i], bit[i]) for i in range(18) if of[i] and at[i] < 0xFF}))
+        everyone = {lvl: game_own[lvl] + [s for s in new if new[s] == lvl] for lvl in game_own}
+        for who, sheet, top, rules_hi, pages in (
+                ("preserver", wotr_sheet((PRESERVER,), (21,), 1, 1), 10, RULE_HI_INT, everyone),
+                ("preserver of 9th", wotr_sheet((PRESERVER,), (9,), 1, 1), 5, RULE_HI_INT, everyone),
+                ("Shinobi", wotr_sheet((THIEF,), (16,), 1, SHINOBI_BYTE), 4, RULE_HI_KITS, None),
+                ("Shinobi of 27th", wotr_sheet((THIEF,), (27,), 1, SHINOBI_BYTE), kits.rogue_pick_level(27, True), RULE_HI_KITS, None),
+                ("thief", wotr_sheet((THIEF,), (27,), 1, 0), kits.rogue_pick_level(27), RULE_HI_TABLES, None)):
+            if pages is None:
+                mine = kits.RAV_ROGUE_SPELLS if who == "thief" else kits.RAV_SHINOBI_SPELLS
+                pages = {lvl: [s for s, at in mine if at == lvl] for lvl in range(1, top + 1)}
+            for gone in ((), (1,), (top,), (2, 3), (1, top), tuple(range(2, 11)), tuple(range(1, top)), tuple(range(1, 11))):
+                known = {s for lvl in gone for s in pages.get(lvl, ())}
+                left = [lvl for lvl in range(1, top + 1) if lvl not in gone and pages[lvl]]
+                self.rules(RULE_NEW_SPELLS | 128, rules_hi)  # (128: the 10th-level slots)
+                self.member(2, sheet, known, 25)
+                self.reader(2)
+                with self.subTest(who=who, gone=gone):
+                    self.interrupt("pick_any", eax=21 if top == 10 else 9 if pages is everyone else 0, esi=2)
+                    self.assertEqual(self.reg("eax") & 0xFF, max(left, default=0))
+                    if not left:
+                        continue
+                    self.interrupt("pick_page", eax=top)
+                    self.assertEqual(self.mu.mem_read(GDS * 16 + 0x43EC, 1)[0], max(left))
+                    for page in left:
+                        self.mu.mem_write(GDS * 16 + 0x43EC, bytes((page + 1,)))  # (the button's own inc)
+                        self.mu.mem_write(SS * 16 + 0x900 - 2, struct.pack("<H", top))
+                        flags = self.interrupt("pick_top", eax=page + 1, ecx=0x3333)
+                        self.assertTrue(flags & 0x40)
+                        self.assertEqual(self.mu.mem_read(GDS * 16 + 0x43EC, 1)[0],
+                                         min((lvl for lvl in left if lvl > page), default=min(left)))
+                        self.assertEqual(self.reg("ecx"), 0x3333)
 
     def test_high_own(self):
         """SH_OWN by whose: a thief's own list (RAV_ROGUE_SPELLS) alone, at their levels; the Shinobi's its own."""

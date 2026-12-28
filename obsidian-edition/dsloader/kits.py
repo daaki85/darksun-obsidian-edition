@@ -610,14 +610,14 @@ def rav_pick_top(known, most: int, new_spells: bool = True) -> int:
                 and (new_spells or spell not in RAV_NEW_SPELLS)), default=0)
 
 
-def pick_list(kid: int, known, most: int, new_spells: bool = True):
-    """The spells a character of kit KID may pick at a level up, for a Shinobi (PROBE_PICK_LIST):
-    its own up to spell level MOST that it doesn't know (KNOWN(spell) true), Fogbolt only with the
+def pick_list(kid: int, known, level: int, new_spells: bool = True):
+    """CHOOSE A SPELL's page of spell level LEVEL for a character of kit KID, for a Shinobi (PROBE_PICK_LIST):
+    its own of that level that it doesn't know (KNOWN(spell) true), Fogbolt only with the
     new spells on (game.NEW_SPELLS); None for others (the game's list)."""
     if kid != SHINOBI:
         return None
     return [spell for spell, lvl in SHINOBI_SPELLS
-            if lvl <= most and not known(spell) and (new_spells or spell not in game.NEW_SPELLS)]
+            if lvl == level and not known(spell) and (new_spells or spell not in game.NEW_SPELLS)]
 
 
 def move(kid: int) -> int:

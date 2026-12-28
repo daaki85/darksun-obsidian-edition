@@ -674,6 +674,8 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   takes a click.
 - **Ending a turn by hand**: [Fights rule 8](#fights) (a click ON the figure opens its END menu, E
   there is END TURN; E with no menu up opens the Effects screen).
+- **A new spell's pick is played for each class that learns it**: a spell written in a save skips CHOOSE A SPELL, so a page
+  that never offers it goes unseen (Mislead, logs/2026-12-28-mislead.md).
 - **Level-up screens block everything**: CHOOSE A SPELL (a preserver's new level, mid-fight) waits
   for a spell's icon to be clicked; the watchdog reports it as STUCK. `levelup.sh` finds it (its
   scroll's rollers) and clicks the first spell (113, 71: the grid of [CHOOSE A SPELL at
@@ -891,6 +893,8 @@ who stands there, the ground and the doors.
   entry or a list of cases its finder missed. Press every key a changed window takes on Recompiled too, not in DOSBox alone.
 - **Run any part of a script from anywhere**: `startat.py ... --run HEX`, HEX a call (14h: address, script): `140efb0026` is the sequel's gift of
   Dariya's fruit, `140ac50057` its safe in Mines 3 (logs/2026-12-27-log-lines-and-shop-key.md).
+- **Compare with the original**: a save from the mod loads in the stock game, so put a copy in a stock folder and start that
+  in DOSBox on another display ([log](logs/2026-12-28-sl-second-half.md)).
 - **Start the party anywhere: `startat.py`** (logs/2026-12-21-start-here.md): after any load, `python3
   startat.py tunnel` (a layout's name: its first arrival square), `startat.py far-sands 29 35`, `startat.py 0x0B 62 37`
   (a region number and a square), `--rav` for the sequel; `--list` names the layouts, `--shot FILE` takes a picture on
@@ -1470,6 +1474,8 @@ move with the pointer, so read the place again just before the click (`labels.pl
 
 **A wide picture on Recompiled in a container**: `SDL_RENDER_DRIVER=software` and a window of 1930x1113 give a picture of 1920x1080. A click is the picture's place
 plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the shot.
+The windows' buttons, and how to see each change in a film: [log](logs/2026-12-28-mixed-party-window.md). Escape on the bare map opens the
+game menu, and a crossed-out eye on somebody means a wall between: walk to their room first.
 In a fight the figures' `foepos.py` places are the picture's (X - 480) / 3 and (Y - 240) / 3, and with the panel's Detail and + pressed
 a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For a night picture of *Wake* attach the Loader's own log
 (`python3 -m dsloader dicelog --pid`), not `ravdice.py`, which only reads and leaves the map in daylight.
@@ -1522,6 +1528,11 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
 - **On Dark Sun Recompiled the pointer stood still and no click landed, as if the game had stopped**: the display's own pointer had run
   into a corner, outside the game's window. `click.py` brings it back onto the window now; by hand, `xdotool mousemove 160 120`.
   Its start scripts want `DSUN` exported. [Draj](logs/2026-12-23-draj-opens.md), [the talks](logs/2026-12-25-talks-recompiled.md)
+- **After Recompiled is built again, read its symbols again** (`nm build/cmake/dsun`): a tool that finds the wide view by an old build's addresses
+  clicks far off the window, and the party looks stuck. [Wake's long fights](logs/2026-12-28-wake-long-fights.md)
+- **Wake's long fights, for a party's new spells** ([log](logs/2026-12-28-wake-long-fights.md)): the flayers' kitchen in the Underdark (area 0x3A, about
+  (58, 88)) with the foes at 110 HP in a copy of a save lasts 20 rounds, and the silt giants (0x41, about (40, 40)) are open sky for a night fight. In Wake
+  Raise Dead is a druid's or a Healer's, not an earth cleric's. Saves of 11 to 20 December have shorter sheets: don't write a party into them.
 - **A whole talk, in every state it can be in** ([the talks](logs/2026-12-25-talks-recompiled.md)): list the flags its entries ask about.
   For each set of them, jump to a far area, set and clear the flags, give the items, set the hour, and jump back beside the person.
   The jump away matters, because the people of a map are rolled on arrival. Then compare each line in `dice.txt` with the layout.
@@ -1633,6 +1644,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   In the pens the mouth on Kalzith's Look box was at (165,86) or (182,117) depending on the camera.
   Use the third button to open a money box. A press on each stack collects 100. Read XP only after
   completing each level-up choice. The party's bonuses and class shares apply to scripted awards.
+  For a test's level up, write the XP and spells before the dice log starts (it takes a raise it sees for an award), and don't
+  click the map to focus the window: the party walks off. Read the pages: [the log](logs/2026-12-28-no-blank-spell-pages.md).
 - **A script's part run from a talk, with no walk there** (2026-11-30, logs/2026-11-30-read-languages-writing.md):
   `kalprobe.py HEX` (SL, the pens' defiler's talk from `selling-junk-celgor`) and `ravprobe.py HEX` (the sequel, Reyhan's)
   put script commands in the talk; a call, `14h` with the place and the script (`gpl.encode_op((0x14, [('n',

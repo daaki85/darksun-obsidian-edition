@@ -93,15 +93,17 @@ If a copy fails, because the drive is full for example, the line at the top of t
 To turn a feature off, press **Alt+O** in the Loader. Click a heading to open it, then clear the box beside the feature.
 For example, open **Saves** and clear **Quick save and quick load**. You can leave **Autosave** on.
 
-Check **Takes effect** below to see when your change will work.
-These settings apply when starting through the Loader or its batch files. A slash separates choices. **Restore defaults** asks first and [keeps these settings](#settings-restore-defaults-leaves-alone), including developer options.
+The options count when you start a game from the Loader or with one of its batch files. In the tables below, a slash stands between the choices.
+**Restore defaults** asks first, and then sets everything back but [these settings](#settings-restore-defaults-leaves-alone).
 
-- **At once** changes the current game.
-- **Next start** requires restarting the game.
-- **New characters** leaves existing characters alone.
-- **First visit** requires a restart and an area you haven't visited in this save.
+**Takes effect** tells when a change shows:
 
-[Always-on features](FEATURES.md#always-on) work even if an older settings file disabled them.
+- **At once**: in the game you are playing.
+- **Next start**: when you start the game again.
+- **New characters**: only in characters that you make from then on.
+- **First visit**: after the next start, in areas that this save hasn't been to yet.
+
+Some features are [always on](FEATURES.md#always-on), even if you had switched them off in an older version.
 
 **What runs the game (from the next start)**. In a Loader window opened from Dark Sun Recompiled it is greyed out: that
 program runs the games started there.

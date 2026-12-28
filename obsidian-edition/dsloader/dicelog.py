@@ -3198,7 +3198,8 @@ class DiceLog:
                 rest = f" (all it had: {rolled} rolled)" \
                     if hp <= 0 and rolled and ray is None and before - hp - hit not in whole else ""
                 out.append(f"  {who} takes {before - hp - hit} from {spell_name}{halved}{rest}{out_cold}{also}, {left}")
-            elif hp - before == 1 and rec[game.CREATURE_ABILITIES + 2] >= REGENERATES:
+            elif before > 0 and hp - before == 1 and rec[game.CREATURE_ABILITIES + 2] >= REGENERATES \
+                    and not self._rest_cures.get(combatant):  # (from 0: raised or woken; at rest: a cure's 1)
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
                 out.append(f"  {who} regenerates 1 HP (CON {con}), {left}")
@@ -3442,7 +3443,9 @@ class DiceLog:
             self._spell_name = self.game.spell_name(spell)
             self._spell_id = spell
             self._spell_until = now + SPELL_WINDOW
-            self._rest_cures.clear()
+            if not any(self._spell_name in cures for cures in self._rest_cures.values()):
+                self._rest_cures.clear()  # (kept for a rest's own cure: its dice come here too, and a Heal cast just before
+                # it on someone else read "from Cure Light Wounds", 2026-12-28)
 
     def area(self) -> Optional[int]:
         """The map the party is on, or None while it can't be read."""
@@ -6443,7 +6446,7 @@ class DiceLog:
         source = f" from {caster_name if caster_name != '?' else 'a trap'}" if caster != target else ""
         stink = self._stink_save(target, spell)
         what = "a stinkpot" if stink else g.spell_name(spell)
-        who = f"{g.combatant_name(target)}'s saving throw vs {what}{source} ({kind})"
+        who = f"{self._struck(target)}'s saving throw vs {what}{source} ({kind})"
         result = (lambda _, saved: "saved" if saved else "failed: nauseated") if stink else self._save_result
         if total is None:
             return f"{who}: d20 = {natural} (natural {natural}) -> {result(spell, natural == 20)}"

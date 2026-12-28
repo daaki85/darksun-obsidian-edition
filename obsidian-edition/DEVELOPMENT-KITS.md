@@ -292,10 +292,11 @@ emulated tests hold DSCLOG to it. Each effect, the kits that have it, and where 
   and then only if the game's list (500:2Ah) has a spell to learn: `PROBE_PICK_ANY` (`INT A7h`, new:
   `mov [bp-2],ax / or ax,ax`, 85580h) opens CHOOSE A SPELL (85771h) for a Shinobi with one of its
   spells unknown up to the level it casts. There `PROBE_PICK_LEVEL` (`INT ABh`, new: `inc al`,
-  85861h, the preserver level the highest spell level on offer is half of) gives it its casting
-  level, and `PROBE_PICK_LIST` (`INT AAh`, new: `mov di,ax`, 8563Fh, after the game fills the list,
+  85861h, the preserver level the highest spell level on offer is half of) gives it the highest
+  level it casts with a spell left ([no page is empty](DEVELOPMENT-RULES.md#preservers-int)), and `PROBE_PICK_LIST` (`INT AAh`, new: `mov di,ax`, 8563Fh, after the game fills the list,
   at the segment of the `mov ax,348h` before it, `+7`, a word a spell; the character at its `+25Bh`;
-  the highest spell level `DS:[4AECh]`) puts its own unknown spells in the list (`kits.pick_list`).
+  the page's spell level `DS:[4AECh]`) puts its own unknown spells of that level in the list
+  (`kits.pick_list`).
   A scroll: see [Preservers' INT](DEVELOPMENT-RULES.md#preservers-int). Armour: the game has no armour rule for a single
   class's spells (the multiclass preserver's is the class restrictions'), so it casts in the light
   armour it may wear.

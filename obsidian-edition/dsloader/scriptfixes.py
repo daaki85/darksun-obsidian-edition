@@ -32,6 +32,8 @@ as it is).
   through a dictionary; the dialects, cries and the first letters printed apart are meant and left).
 - The Rebel Mindhome's 5000 XP for killing the spiders came again at every talk to their leader;
   now once.
+- The Undermountain's fungus grove: a blow at a spider near the hole hung the fungus's next ambush on the one who struck;
+  now on the fungus.
 - Region 9's messenger (the slaves' rising from the sand) came only if the party left the region
   and came back after the elves had gone; now he comes. The Draj serf left behind on the way to
   region 10 gave a second obelisk gem; now he comes along.
@@ -654,10 +656,11 @@ SLAVERS_LEAD = tuple(Repair(script, at, bytes.fromhex(was), bytes.fromhex(was[:-
                      for script, at, was, squares in ((46, 0x1A8, "1c029c005e89268f0a", 25), (94, 0x76D, "1c029c005e892c8f08", 18)))
 
 # The arena's gate (GPL 3): with a foe left alive out of the party's sight, so no fight on, a step there did nothing
-# and nothing said why. 16: the first bout has begun; 11: this trip's bouts are won.
+# and nothing said why. 8: a bout's foes are out and one is alive (16, "Step forward, into the arena!", is set before the
+# first bout, so with it a new party's first step brought the words); 11: this trip's bouts are won.
 def _gate_stays_shut() -> Repair:
     was = bytes.fromhex("18e28d0bd78f01e1d5e28920d78f00e1")  # (won, and no fight on)
-    waits = gpl.encode_op((TEST, [("expr", ["(", ("var", 141, 16), "==", ("n", 1), ")", "and", "(", ("var", 141, 11), "==", ("n", 0), ")",
+    waits = gpl.encode_op((TEST, [("expr", ["(", ("var", 141, 8), "==", ("n", 1), ")", "and", "(", ("var", 141, 11), "==", ("n", 0), ")",
                                             "and", "(", ("var", 137, 32), "==", ("n", 0), ")"])]))
     said = b"".join(gpl.encode_op((PRINT, [("n", 98), text])) for text in (
         ("str", "The gate stays shut. Something is still alive out on the sand!"), ("var", 134, 2), ("var", 134, 3)))
@@ -805,6 +808,11 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + RESTORATIONS + tuple(_q
     Repair(137, 0xB5C, bytes.fromhex("18b18027012bda00dc3e0b98"),
            bytes.fromhex("18e28c528f1ee1dab1802501173e0b98"),
            "the sewer grate: an attack breaks its lock on a Strength roll"),
+    # Undermountain's fungus grove (script 200): a blow at a spider near the hole wakes the fungus there. The script marks
+    # the fungus it has just found (var 40), but hung its next ambush on the one who struck (var 38), a party member: after a
+    # save and a new start that ran without end, and each run stopped with BAD GPL EXIT (the playtest of 2026-12-28)
+    Repair(200, 0x4D2, bytes.fromhex("1c02f500c689268f19"), bytes.fromhex("1c02f500c689288f19"),
+           "the fungus grove's next ambush is the fungus's, not the attacker's"),
     # The Rebel Mindhome (script 204): with the four spiders dead, every talk to the leader
     # ran the thanks and its 5000 XP award again; the first sets flag 695, which nothing read. The
     # award now only while it is 0 (yuan-ti's)
@@ -879,6 +887,7 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + RESTORATIONS + tuple(_q
 # Typos in Shattered Lands' text (the scripts' strings through a dictionary, 2026-11-28, as Wake of the
 # Ravager's): (script, the command printing it or the menu holding it, the words, the words mended)
 TEXT_FIXES = (
+    (203, 0x887, "all that I asked!", "all that I asked! "),
     (3, 0x678, "tommorrow", "tomorrow"),
     (26, 0x1F9, "setn me", "sent me"),
     (26, 0x751, "fulfullied his prohecy", "fulfilled his prophecy"),
@@ -904,6 +913,7 @@ TEXT_FIXES = (
     (139, 0x17AB, "fiercly", "fiercely"),
     (156, 0x3C6, "paly", "play"),
     (182, 0x989, "resistence", "resistance"),
+    (188, 0x159B, "must chose", "must choose"),
     (189, 0xC48, "seige", "siege"),
     # The gate guard was Zeefram. The party may never have spoken to A'poss.
     (190, 0x513, "wizard A'Poss", "wizard Zeefram"),

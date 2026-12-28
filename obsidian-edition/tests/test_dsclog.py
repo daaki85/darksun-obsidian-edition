@@ -7780,7 +7780,7 @@ class KitTests(unittest.TestCase):
         self.mu.mem_write(CALLER * 16 + site, bytes((0xCD, vector)) + b"\x90" * (code_len - 2))
         for name, value in dict(cs=CALLER, ds=self.DS, ss=SS, esp=0x7FC, ebp=BP, eflags=IF | 2, **regs).items():
             self.mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
-        self.mu.emu_start(CALLER * 16 + site, CALLER * 16 + site + code_len, count=20000)
+        self.mu.emu_start(CALLER * 16 + site, CALLER * 16 + site + code_len, count=2000000)
         self.assertEqual((self.mu.reg_read(r.UC_X86_REG_IP), self.mu.reg_read(r.UC_X86_REG_SP)),
                          (site + code_len, 0x7FC))
 
@@ -8286,9 +8286,9 @@ class KitTests(unittest.TestCase):
         self.mu.mem_write(self.CREATION * 16, bytes(sheet))  # (DS:[119Ch] points at it)
 
     def test_pick_level(self):
-        """PROBE_PICK_LEVEL: AL (the preserver level) + 1, a Shinobi's casting level + 1 (no more
-        than 7, 3rd-level spells, before its 4th-level slot at 13th: kits.shinobi_pick_level), no
-        more than 11 (spell levels up to 5th: there are no 6th-level wizard spells)."""
+        """PROBE_PICK_LEVEL, with every spell left to pick: AL twice the page CHOOSE A SPELL opens on, half the
+        preserver level AL rounded up, for a Shinobi kits.shinobi_pick_level, no more than 5th (there are no
+        6th-level wizard spells)."""
         from dsloader import kits
         from dsloader.gamepatch import VEC_PICK_LEVEL
         for rules in (game.RULE_KITS, 0):
@@ -8297,14 +8297,92 @@ class KitTests(unittest.TestCase):
                 kid = self.kit_of(cls, kit, rules)
                 for level in (5, 6, 8, 10, 11, 12, 13):
                     with self.subTest(rules=rules, cls=cls, kit=kit, level=level):
-                        self.picker_sheet(cls, kit, level)
+                        self.chooser(cls, kit, level)
                         al = level if cls == 11 else 0
                         self.run_vector(VEC_PICK_LEVEL, 2, eax=0x1100 | al, ebx=0x2222, es=0x6666)
-                        shinobi = min(kits.shinobi_cast(level), 2 * kits.shinobi_pick_level(level))
-                        want = min(shinobi if kid == kits.SHINOBI else al, 10) + 1
+                        page = kits.shinobi_pick_level(level) if kid == kits.SHINOBI else min((al + 1) // 2, 5)
+                        want = 2 * page
                         self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AL), want)
                         self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_BX, r.UC_X86_REG_ES)],
                                          [0x2222, 0x6666])
+
+    def chooser(self, cls, kit, level, known=(), intelligence=18, member=2):
+        """Party member MEMBER on CHOOSE A SPELL: its class, kit byte and level, the spells it KNOWS, its INT,
+        with the game's spell levels."""
+        self.picker_sheet(cls, kit, level)
+        self.creature(cls, kit, index=member, level=level)
+        self.mu.mem_write((self.DS + 0x3931 - 0x4356) * 16 + 0x25B, struct.pack("<H", member))
+        self.mu.mem_write(self.CREATURES * 16 + member * 0x3A + 0x25, bytes((intelligence,)))
+        levels = ((self.DS + 0x3FB9 - 0x4356) & 0xFFFF) * 16 + 0x19C
+        for spell, lvl in self.PICK_LEVELS.items():
+            self.mu.mem_write(levels + spell * 7, bytes((lvl,)))
+        self.mu.mem_write((self.DS - (0x4356 - 0x3800)) * 16 + 0x168 + member * 0x8A,
+                          bytes(1 if n in known else 0 for n in range(0x8A)))
+
+    PICK_LEVELS = {s: 1 if s <= 11 else 2 if s <= 24 else 3 if s <= 39 else 4 if s <= 55 else 5 for s in range(1, 69)}
+
+    def test_pick_pages(self):
+        """CHOOSE A SPELL never shows an empty page while another has a spell (Daaki, 2026-12-28): it opens on
+        the highest level on offer with one left (PROBE_PICK_LEVEL), and its LEVEL button (PICK_NEXT) goes to the
+        next such level, round from the highest to the lowest, or stays."""
+        from dsloader import intlearn, kits
+        from dsloader.gamepatch import PICK_NEXT_SITE, VEC_CR_SPELLS, VEC_PICK_LEVEL
+        of = {lvl: [s for s, at in self.PICK_LEVELS.items() if at == lvl] for lvl in range(1, 6)}
+        shinobi = {lvl: [s for s, at in kits.SHINOBI_SPELLS if at == lvl and s not in game.NEW_SPELLS] for lvl in range(1, 5)}
+        for cls, kit, pages in ((11, 0, of), (17, 3, shinobi)):
+            for level in (6, 9, 13):
+                top = min((level + 1) // 2, 5) if cls == 11 else kits.shinobi_pick_level(level)
+                for gone in ((), (1,), (2,), (top,), (1, 3), (2, 3, 4), tuple(range(1, top + 1)), tuple(range(2, 6))):
+                    for intelligence in (18, 10):
+                        known = {s for lvl in gone for s in pages.get(lvl, ())}
+                        if cls == 11 and intelligence == 10:  # (a level it knows its INT's most of is empty too)
+                            known = {s for lvl in gone for s in pages[lvl][:intlearn.most(10)]}
+                        left = [lvl for lvl in range(1, top + 1) if lvl not in gone]
+                        with self.subTest(cls=cls, level=level, gone=gone, intelligence=intelligence):
+                            self.rules(game.RULE_KITS)
+                            self.chooser(cls, kit, level, known, intelligence)
+                            al = level if cls == 11 else 0
+                            self.run_vector(VEC_PICK_LEVEL, 2, eax=al, ebx=0x2222, ecx=0x3333, esi=0x4444, es=0x6666)
+                            self.assertEqual((self.mu.reg_read(r.UC_X86_REG_AL) & 0xFF) >> 1, max(left, default=top))
+                            for page in left or [top]:
+                                self.mu.mem_write(self.DS * 16 + 0x4AEC, bytes((page + 1,)))  # (the button's own inc)
+                                self.run_next(PICK_NEXT_SITE, VEC_CR_SPELLS, al + 1)
+                                want = min((lvl for lvl in left if lvl > page), default=min(left, default=page))
+                                self.assertEqual(self.mu.mem_read(self.DS * 16 + 0x4AEC, 1)[0], want)
+                                self.assertEqual([self.mu.reg_read(x) for x in (
+                                    r.UC_X86_REG_AX, r.UC_X86_REG_DX, r.UC_X86_REG_BX, r.UC_X86_REG_CX, r.UC_X86_REG_SI,
+                                    r.UC_X86_REG_ES)], [want, want, 0x2222, 0x3333, 0x4444, 0x6666])
+
+    def test_pick_nothing_left(self):
+        """PROBE_PICK_ANY keeps CHOOSE A SPELL shut for a preserver who knows every wizard spell, from 11th level
+        too: the new priest spells (202-211, of 6th level) aren't its to learn (played, 2026-12-28)."""
+        from dsloader.gamepatch import VEC_PICK_ANY
+        levels = ((self.DS + 0x3FB9 - 0x4356) & 0xFFFF) * 16 + 0x19C
+        for level in (9, 10, 11, 14):
+            for missing in ((), (60,)):
+                with self.subTest(level=level, missing=missing):
+                    self.rules(game.RULE_KITS | game.RULE_NEW_SPELLS)
+                    self.chooser(11, 1, level, set(range(1, 69)) - set(missing))
+                    things = ((self.DS + 0x3972 - 0x4356) & 0xFFFF) * 16 + 0xC36
+                    self.mu.mem_write(things + 2 * 3, struct.pack("<Bh", 2, 2))  # (the party's thing 2: the member)
+                    self.mu.mem_write(self.SHEET * 16 + 2 * 0x47 + 0x45, bytes((0xF8,)))  # (the new wizard spells known)
+                    self.mu.mem_write(self.SHEET * 16 + 2 * 0x47 + 0x43, bytes((0x81,)))
+                    for spell, lvl in {196: 2, **dict.fromkeys(range(197, 202), 1), **dict.fromkeys(range(202, 212), 6)}.items():
+                        self.mu.mem_write(levels + spell * 7, bytes((lvl,)))
+                    self.run_vector(VEC_PICK_ANY, 5, eax=level, esi=2, ebx=0x2222, edi=0)
+                    self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), level if missing else 0)
+
+    def run_next(self, site, vector, ax):
+        """The LEVEL button's site (INT 98h, its number, NOPs) at 85BEDh, AX the preserver level + 1."""
+        at = install_at(self.image, vector)
+        self.mu.mem_write(vector * 4, struct.pack("<HH", struct.unpack_from("<H", self.image, at + 4)[0], TSR))
+        start = CALLER * 16 + 0x780
+        self.mu.mem_write(start, bytes((0xCD, vector, site, 0x90, 0x90)))
+        for name, value in dict(cs=CALLER, ds=self.DS, ss=SS, esp=0x7FC, ebp=BP, eflags=IF | 2, eax=ax, ebx=0x2222,
+                                ecx=0x3333, edx=0x7777, esi=0x4444, es=0x6666).items():
+            self.mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+        self.mu.emu_start(start, start + 5, count=2000000)
+        self.assertEqual(self.mu.reg_read(r.UC_X86_REG_SP), 0x7FC)
 
     def dual_sheet(self, classes, levels, kit, member=3):
         """Human member MEMBER's sheet (DS:[1661h] the sheets): CLASSES, LEVELS, the kit byte KIT."""
@@ -8352,7 +8430,7 @@ class KitTests(unittest.TestCase):
                                         eax=0x1234, ecx=0x5678).items():
                     self.mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
                 end = past if picks else site + 3
-                self.mu.emu_start(CALLER * 16 + site, CALLER * 16 + end, count=50000)
+                self.mu.emu_start(CALLER * 16 + site, CALLER * 16 + end, count=5000000)
                 self.assertEqual((self.mu.reg_read(r.UC_X86_REG_IP), self.mu.reg_read(r.UC_X86_REG_SP)), (end, 0x7FC))
                 count, = struct.unpack("<H", self.mu.mem_read(self.DS * 16 + 0xF000, 2))
                 self.assertEqual(count, len(picks) if picks else 0)
@@ -8532,7 +8610,7 @@ class KitTests(unittest.TestCase):
         at = install_at(self.image, VEC_PICK_LEVEL)
         self.mu.mem_write(VEC_PICK_LEVEL * 4, struct.pack("<HH", struct.unpack_from("<H", self.image, at + 4)[0], TSR))
         self.rules(0)
-        self.picker_sheet(11, 0, 9)
+        self.chooser(11, 0, 9, member=3)
         stub = (self.DS + 0x430A - 0x4356) * 16 + 0x5C
         # the stub as the window: count the call, and the preserver level 9's spell levels then
         self.mu.mem_write(stub, bytes.fromhex(PICK_STUB % VEC_PICK_LEVEL))
@@ -8559,8 +8637,8 @@ class KitTests(unittest.TestCase):
         self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_AX, r.UC_X86_REG_DX)], [0, 0x3333])
 
     def test_pick_list(self):
-        """PROBE_PICK_LIST: DI the list's length (AX), for a Shinobi its own spells up to the spell
-        level on offer it doesn't know, put in the list (kits.pick_list)."""
+        """PROBE_PICK_LIST: DI the list's length (AX), for a Shinobi its own spells of the page's
+        spell level it doesn't know, put in the list (kits.pick_list)."""
         from dsloader import kits
         from dsloader.gamepatch import VEC_PICK_LIST
         seg, who = 0x8700, 2
@@ -8589,9 +8667,9 @@ class KitTests(unittest.TestCase):
                                                                         r.UC_X86_REG_SI, r.UC_X86_REG_ES, r.UC_X86_REG_DS)],
                                          [3, 0x2222, 0x3333, 0x4444, 0x6666, self.DS])
         self.assertEqual(kits.pick_list(kits.SHINOBI, known.__contains__, 2),
-                         [6, 9, 4, 11, 198, 199, 200, 201, 19, 12, 13, 15])
-        self.assertEqual(kits.pick_list(kits.SHINOBI, known.__contains__, 2, new_spells=False),
-                         [6, 9, 4, 11, 19, 12, 13, 15])
+                         [19, 12, 13, 15])
+        self.assertEqual(kits.pick_list(kits.SHINOBI, known.__contains__, 1, new_spells=False),
+                         [6, 9, 4, 11])
 
     def test_pick_list_fogbolt(self):
         """PROBE_PICK_LIST with the new spells on: a Shinobi is offered Fogbolt (198) until its sheet's
@@ -8856,8 +8934,9 @@ class KitTests(unittest.TestCase):
                                 self.mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
                             self.mu.emu_start(CALLER * 16 + site, 0, count=5000)
                             ip = self.mu.reg_read(r.UC_X86_REG_IP)
-                            opens = kid == kits.SHINOBI and bool(
-                                kits.pick_list(kid, known.__contains__, kits.shinobi_pick_level(level), new_spells=False))
+                            opens = kid == kits.SHINOBI and any(
+                                kits.pick_list(kid, known.__contains__, page, new_spells=False)
+                                for page in range(1, kits.shinobi_pick_level(level) + 1))
                             want_ax = (0 if kid == kits.SHINOBI else ax)
                             self.assertEqual(ip, site + 2 + open_at + 1 if opens else site + 6)
                             self.assertEqual(self.mu.reg_read(r.UC_X86_REG_DI), 1 if opens else 0)

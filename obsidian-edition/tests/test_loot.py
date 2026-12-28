@@ -232,6 +232,40 @@ class LootTests(unittest.TestCase):
         self.assertEqual(loot._listed(["Grapes", "Guava", "Guava", "Bloodwrath", "Guava"]),
                          "Grapes, Guava (3), Bloodwrath")
 
+    def things_follow_the_body(self):
+        """No list of its own: the four things follow the body's item in its map thing's list, as the Black Maze's
+        ceramic pot has the Serpent Boots."""
+        first = ring.Items(self.gd).thing(LIST)[1]
+        struct.pack_into("<H", self.m, ITEMS + BODY_ITEM * game.ITEM_SIZE + game.ITEM_NEXT, first)
+        struct.pack_into("<H", self.m, ITEMS + BODY_ITEM * game.ITEM_SIZE + ring.ITEM_CONTENTS, loot.NONE)
+        struct.pack_into("<Bh", self.m, THINGS + LIST * 3, 0, 0)
+
+    def following(self):
+        it = ring.Items(self.gd)
+        return it.thing(BODY), [i for i, _ in it.chain(BODY, inside=False)]
+
+    def test_things_that_follow_the_container(self):
+        self.things_follow_the_body()
+        made = loot.take(self.gd, BODY, loot.ALL)
+        self.assertEqual(made.lines, ["Dag takes Bag, Wooden Long Sword, Cell Key, Wooden Boots"])
+        self.assertEqual(self.following(), ((game.THING_ITEM, BODY_ITEM), [BODY_ITEM]))  # (the pot itself stays)
+        self.assertTrue({CLUB, SWORD, KEY, BOOTS} <= set(self.dags()))
+        self.assertNotEqual(ring.Items(self.gd).word(ring.FREE_THINGS), BODY)  # (its thing never given back)
+        self.assertEqual(loot.take(self.gd, BODY, loot.ALL), ([], False, ""))  # (empty now)
+
+    def test_things_that_follow_the_container_and_stay(self):
+        self.things_follow_the_body()
+        loot.take(self.gd, BODY, loot.NO_PLAIN_WEAPONS)
+        self.assertEqual(self.following(), ((game.THING_ITEM, BODY_ITEM), [BODY_ITEM, SWORD]))
+
+    def test_no_room_for_things_that_follow_the_container(self):
+        from dsloader import pickpocket
+        self.things_follow_the_body()
+        with patch.object(loot, "_used", lambda gd, it, member: set(pickpocket.BACKPACK)):
+            made = loot.take(self.gd, BODY, loot.ALL)
+        self.assertEqual((made.took, made.word), (False, "No room for 4 things"))
+        self.assertEqual(self.following()[1], [BODY_ITEM, CLUB, SWORD, KEY, BOOTS])
+
     def test_not_a_container(self):
         self.assertEqual(loot.take(self.gd, 5, loot.ALL), ([], False, ""))
 

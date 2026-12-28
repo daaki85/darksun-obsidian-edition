@@ -238,8 +238,8 @@ and you cast them at your cleric level.
 - **In Shattered Lands:** at spell level 4, Abjure, Cloak of Bravery, Cloak of Fear, Cure Serious Wounds, Free Action,
   Neutralize Poison and Protection from Evil 10' Radius. At level 5, Cure Critical Wounds, Dispel Evil and Raise Dead. At
   level 6, with the new priest spells on, Heal and Restore Youth.
-- **In Wake of the Ravager:** the druids' higher spells as well, such as Blade Barrier, Restore and Creeping Doom.
-  Whirlwind isn't among them, because it belongs to the air sphere.
+- **In Wake of the Ravager:** the druids' higher spells as well, such as Restore and Creeping Doom.
+  Whirlwind and Blade Barrier aren't among them, because they belong to the air sphere.
 
 **Healers and Lifebinders never know the harming spells.** These are Cause Light, Serious and Critical Wounds, Cause Disease,
 Poison, Slay Living and Harm. In Wake of the Ravager they are also Heartseeker, Energy Drain and Symbol of Pain. You can still
@@ -538,8 +538,8 @@ slots.
 
 A **Shinobi** learns from this list, one spell at each thief level from 6 on:
 
-- **Level 1:** Gaze Reflection, Charm Person, Shield, Color Spray and Wall of Fog. With the new spells on, also Fogbolt,
-  Reflected Image, Spook and Friends.
+- **Level 1:** Gaze Reflection, Charm Person, Shield, Color Spray and Wall of Fog. With [the mod's new spells](MAGIC.md#the-mods-new-spells) on, also
+  Fogbolt, Reflected Image, Spook and Friends.
 - **Level 2:** Invisibility, Mirror Image, Blur, Detect Invisibility, Fog Cloud.
 - **Level 3:** Blink, Haste, Protection from Normal Missiles, Hold Person.
 - **Level 4**, from thief level 13: Improved Invisibility, Solid Fog, Confusion, Fear, Rainbow Pattern.

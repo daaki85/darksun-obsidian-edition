@@ -6335,9 +6335,11 @@ pick_room:
         mov dl, [SPELL_STARTS + di]         ;  ... and the next level's)
 .each:  cmp al, dl
         jae .new
+        cmp al, RIFT_WIZARD                 ; (never on the page: RIFT_CUT)
+        je .next
         call bit_known
         jz .yes
-        inc al
+.next:  inc al
         jmp .each
 .new:   mov byte [cs:ns_want], 0        ; (a new spell of the level not known: NEW SPELLS)
         call ns_level_new
@@ -7133,7 +7135,7 @@ site_table:
         dw gl_armour                        ; 242 SITE_GL_ARMOUR (5D6B3h: the AC routine's gladiator test: armour optimisation needs armour)
         dw ai_wall                          ; 243 SITE_AI_WALL (5EE6Bh: the computer's cast, its two points: a wall across the line of fire)
         dw kreen_claws                      ; 244 SITE_KREEN_CLAWS (5C86Dh: a natural attack's magic tested: a party thri-kreen's claws and bite cut)
-        dw berserk_add_s                    ; 245 SITE_BERSERK_ADD (822A1h: an effect's add, no case of its own: Berserk keeps the side it had)
+        dw berserk_add_s                    ; 245 SITE_BERSERK_ADD (822A1h: an effect's add, no case of its own: Berserk keeps the side it had; 82288h: its check's start: none on Mislead's double)
         dw berserk_end_s                    ; 246 SITE_BERSERK_END (827D6h: an effect's end, no case of its own: Berserk gives the side back)
         dw ef_charges                       ; 247 SITE_EF_CHARGES (8ABBDh: the Effects screen's line under the pointer: an effect's charges)
         dw scholar_thac0                    ; 248 SITE_SCHOLAR_THAC0 (953A1h: the THAC0 routine's end: a Scholar's 1 worse)
@@ -7179,25 +7181,22 @@ NS_LIST_END  equ -2                 ; ([BP-2] the level's end)
 ; clears for a new character, then the list's 115-119, which the game's loops never reach (they stop at 114) and
 ; CR_PICKS clears for a new character. 326 and 327 are the priest spells': no bit, level 0, never NS_NEW's.)
 NS_HIGH_AT   equ SPEC_MORE + 2
-; Mislead (337, MISLEAD below) is a thief's or a Shinobi's alone (SH_SPELLS): its bit the top one of the sheet's +36h,
-; a byte no instruction of the sequel's touches (CR_PICKS clears it for a new character), its level marked
-; NS_THIEVES, so no preserver's page of that level (NS_PAGE_ADD, NS_LEVEL_NEW) has it.
-NS_THIEF_AT  equ 0x36
-NS_THIEF_BIT equ 0x80
-NS_THIEVES   equ 0x80
-NS_LEVEL_OF  equ 0x0F
+; Mislead's (337, MISLEAD below) is the top bit of the sheet's +36h, a byte no instruction of the sequel's touches
+; (CR_PICKS clears it for a new character): preservers, Shinobi and thieves past 20th (SH_SPELLS) learn it.
+NS_MISLEAD_AT  equ 0x36
+NS_MISLEAD_BIT equ 0x80
 ns_known_at  db SPHERE2, SPHERE2, SPHERE2, SPHERE2, SPHERE2, KIT_BYTE, 0, 0
              db NS_HIGH_AT, NS_HIGH_AT, NS_HIGH_AT, NS_HIGH_AT
              db NS_IN_LIST, NS_IN_LIST, NS_IN_LIST, NS_IN_LIST, NS_IN_LIST
-             db NS_THIEF_AT
+             db NS_MISLEAD_AT
 ns_known_bit db 0x10, 0x20, 0x40, 0x08, 0x80, 0x80, 0, 0
              db 0x10, 0x20, 0x40, 0x80
              db 115, 116, 117, 118, 119
-             db NS_THIEF_BIT
+             db NS_MISLEAD_BIT
 ns_levels    db 2, 1, 1, 1, 1, 1, 0, 0
              db 8, 8, 9, 9
              db 8, 8, 8, 8, 9
-             db NS_THIEVES | 6
+             db 6
 NS_LIST_BITS equ 115                ; (the first of the list's bits the new spells take: CR_PICKS clears 115-119)
 ns_cmps      dw 0                   ; (counts for a look in play: compares made a wizard's, ...
 ns_lost      dw 0                   ;   ... an NS_CMP site not in the table, ...
@@ -8869,7 +8868,6 @@ ns_level:
 .wizard:call ns_new
         jnc .cmp
         mov al, [cs:bx + ns_levels]
-        and al, NS_LEVEL_OF
 .answer:
         mov di, sp
         mov [ss:di + 26], al        ; (the game's CL)
@@ -8901,9 +8899,7 @@ ns_list:
         jg .done
         mov si, [bp + 6]
         xor bx, bx
-.each:  mov al, [cs:bx + ns_levels]
-        and al, NS_LEVEL_OF
-        cmp al, dl
+.each:  cmp [cs:bx + ns_levels], dl
         jne .next
         call ns_knows
         jz .next
@@ -9864,6 +9860,7 @@ HURT_STUB      equ 0x4671 - 0x47E0      ; (selector 568h's stub segment less DS'
 HURT_ENTRY     equ 0x5C
 mislead_on     db 0                     ; (its double is out)
 mislead_who    dw 0                     ; (its caster)
+mislead_again  db 0                     ; (the spell cast again: the old one's end leaves the double)
 misleads       dw 0                     ; (counts for a look in play: doubles made, ...
 mislead_blows  dw 0                     ;   ... hurts they shrugged off, ...
 mislead_lures  dw 0                     ;   ... foes who picked one instead of its caster, ...
@@ -9873,7 +9870,19 @@ mislead_cast:
         mov ax, MISLEAD_PAST
         cmp di, HS_MISLEAD
         jne .on
-        mov ax, MISLEAD_TEST
+        cmp si, [cs:mislead_who]        ; (its caster (SI) again with the double out: no second summons, which the
+        jne .test                       ;  game would refuse, and the double stays as the new spell takes the old one's
+        call mislead_is                 ;  place: MISLEAD_AGAIN, for BERSERK_END)
+        jne .test
+        push es
+        push ax
+        call summons_out
+        pop ax
+        pop es
+        je .test
+        mov byte [cs:mislead_again], 1
+        jmp .on
+.test:  mov ax, MISLEAD_TEST
 .on:    push bp
         mov bp, sp
         add [bp + 4], ax
@@ -30751,7 +30760,7 @@ cr_picks:
         jb .clear
         mov ax, si                      ; (and Mislead's, on the sheet)
         call kit_sheet
-        and byte [es:bx + NS_THIEF_AT], ~NS_THIEF_BIT & 0xFF
+        and byte [es:bx + NS_MISLEAD_AT], ~NS_MISLEAD_BIT & 0xFF
 .given: cmp byte [ss:di - 5], 0
         je .shinobi
         cmp word [CR_EDITING], -1
@@ -31294,7 +31303,23 @@ psi_click:
         SHARED_psi_on
 
 ; PICK_TOP (site 99): "cmp ax,[bp-2]" (93831h; 3 bytes) where CHOOSE A SPELL's level button goes on a page
-; (AX the next, [BP-2] the highest the reader casts): no higher than PICK_MOST. Its flags back.
+; (AX the next, put in PICK_SHOWN, [BP-2] the highest the reader casts; past that the code goes to the 1st):
+; the highest no higher than PICK_MOST, and PICK_SHOWN the next page with a spell left to pick
+; (PICK_PAGE_HAS), round from the highest to the 1st, the same one if no other has any. The flags of a page
+; not past the highest, so that the code goes on with it.
+; PICK_PAGE_HAS: CF set if the reader SI has a spell of level CL left to pick: a Shinobi or a thief past 20th
+; one of its own (SH_TOP), a preserver any its INT has room for (PICK_ROOM). DS the game's; others kept.
+pick_page_has:
+        push ax
+        call sh_member
+        jnc .wizard
+        call sh_top
+        cmp al, cl              ; (CF below CL, none of that level)
+        cmc
+        pop ax
+        ret
+.wizard:pop ax
+        jmp pick_room
 ; PICK_MOST: AL the highest spell level CHOOSE A SPELL offers: CR_CAP while set (creation's picks), else
 ; WIZ_PICK_MOST with RULE_LEVEL_10 (the owner's, 2026-11-26: no 10th-level wizard slots, so a preserver's
 ; level up from 20th, where the game opens on level / 2, never offers the sequel's four 10th-level spells,
@@ -31321,9 +31346,37 @@ pick_top:
         movzx cx, al
 .most:  pop ax
         call sh_page_top        ; (a Shinobi's: its own levels, THE SHINOBI'S SPELLS)
-.cmp:   push bp
+        push ax
+        push bx
+        push si
+        push es
+        push ax
+        call es_use_who_seg     ; (AX lost)
+        pop ax
+        mov si, [es:USE_WHO_OFF]
+        mov bh, cl              ; (BH the highest, BL the pages to try, CL the one tried)
+        mov bl, cl
+        mov cl, al
+.page:  cmp cl, bh
+        jbe .try
+        mov cl, 1
+.try:   cmp si, 3
+        ja .set
+        call pick_page_has
+        jc .set
+        inc cl
+        dec bl
+        jg .page
+        mov cl, al              ; (none has any: the page shown)
+        dec cl
+.set:   mov [PICK_SHOWN], cl
+        pop es
+        pop si
+        pop bx
+        pop ax
+        push bp
         mov bp, sp              ; ([BP+2] CX, +4 IP, +6 CS, +8 the flags)
-        cmp ax, cx
+        cmp al, al
         pushf
         pop cx
         and cx, 0x08D5
@@ -34856,12 +34909,17 @@ kreen_claws:
 ;   [BP+6] the thing, SI too, [BP+0Ah] the effect, [BP+0Ch] a far pointer to the record's +9 to come) where
 ;   the effect has no case of its own: for Berserk the side kept there, as Confused's case keeps it; a
 ;   Berserk the thing already has gives its kept side (the side now is a rolled one). Then 0F1Eh.
+; - The same site also replaces "mov ax,[bp+0Ah]" (82288h; 3 bytes), the check's start, before its cases: Mislead's
+;   double is refused every effect (a mind flayer's Control Body turned it to the foes' side, and it could then be
+;   hurt, killed and outlive its caster: playtest 2026-12-28). Anything else goes on as it was.
 ; - BERSERK_END (site 246) replaces "jmp 12E9h" (827D6h; 3 bytes) in the end routine ([BP+8] the effect, DX
 ;   its record): Berserk to Controlled's case (120Dh, the side given back), any other on to 12E9h.
 BZ_BERSERK  equ 7
 BZ_SIDE     equ 0x15                    ; (the creature's side)
 BZ_EXTRA    equ 9                       ; (an effect record's +9: the side kept)
 BZ_ADD_TAIL equ 0x0F1E - 0x0B34         ; (less the way back: past the INT and the site's number)
+BZ_ASK_BACK equ 0x0B1B                  ; (the way back of the check's start, file 82288h)
+BZ_REFUSED  equ 0x0B69 - BZ_ASK_BACK    ; (... to the check's own "no": AL 0)
 BZ_END_CASE equ 0x120D - 0x1069
 BZ_END_TAIL equ 0x12E9 - 0x1069
 berserk_add_s:
@@ -34872,6 +34930,11 @@ berserk_end_s:
         jmp tail_site
 section tail
 berserk_add:
+        push bp
+        mov bp, sp
+        cmp word [bp + 2], BZ_ASK_BACK  ; (from the check's start: may the thing have the effect at all)
+        pop bp
+        je .ask
         cmp word [bp + 0x0A], BZ_BERSERK
         jne .out
         pusha
@@ -34915,6 +34978,17 @@ berserk_add:
         add word [bp + 2], BZ_ADD_TAIL
         pop bp
         iret
+.ask:   mov ax, [bp + 0x0A]             ; (what the site replaced)
+        cmp si, HS_SUMMONED             ; (Mislead's double takes no effect: a charm would turn it, and a turned one
+        jne .may                        ;  is a creature like any other)
+        call mislead_is
+        jne .may
+        push bp
+        mov bp, sp
+        add word [bp + 2], BZ_REFUSED
+        pop bp
+        inc word [cs:mislead_blows]
+.may:   iret
 berserk_end:
         push bx
         mov bx, BZ_END_TAIL
@@ -34937,6 +35011,9 @@ berserk_end:
         cmp si, [cs:mislead_who]
         jne .go
         call mislead_is
+        jne .go
+        cmp byte [cs:mislead_again], 0  ; (the spell cast again in its place)
+        mov byte [cs:mislead_again], 0
         jne .go
         call mislead_end
         jmp .go
