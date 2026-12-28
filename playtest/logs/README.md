@@ -1149,3 +1149,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-keys-windows-words.md) | Keys that close windows, bodies kept, END MOVE at the edge, the log's words and people who remember, both games |
 | [2026-12-27](2026-12-27-sl-leftovers.md) | The playtests' leftover finds: webs and Strength, a charmed member's defeat, the slavers' two walks, enemies' own psionic powers |
 | [2026-12-28](2026-12-28-spells-left.md) | SPELLS LEFT counts down with each cast while the Loader is stopped, both games |
+| [2026-12-28](2026-12-28-priest-spells-in-armour.md) | A cleric and preserver in armour casts priest spells and no preserver spells, USE screen and quick spells, both games |

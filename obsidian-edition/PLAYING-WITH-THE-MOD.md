@@ -192,7 +192,7 @@ A class at its highest level never does.
 
 **USE** shows how many [spells you can still cast](MAGIC.md#spell-slots) from the list and level on show.
 PRI 3/5 means three priest spells left out of five, with Wisdom's extra spells counted. WIZ is the wizard's list.
-A preserver in armour sees NO SPELLS IN ARMOUR there. Two spells have new icons: a mirrored eye for Gaze Reflection
+A preserver in armour sees NO SPELLS IN ARMOUR on the wizard's list. Two spells have new icons: a mirrored eye for Gaze Reflection
 and, in Wake, a blue shield for Serten's Spell Immunity.
 
 ![Spells left at this level](docs/use-slots.png)
