@@ -13,7 +13,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import game, ravager, ravlog, wallshade  # noqa: E402
+from dsloader import deathrules, game, ravager, ravlog, wallshade  # noqa: E402
 import test_ravkits  # noqa: E402
 
 try:
@@ -184,7 +184,8 @@ class EffectChargesTests(unittest.TestCase):
         self.assertEqual(self.sym["rw_off"] - self.sym["hdr"], 2142)  # (Reverse Winds' marks: ravlog.in_winds)
         self.assertEqual(self.sym["casts_off"] - self.sym["hdr"], 2144)  # (the creatures' own spells: areacasts)
         self.assertEqual(self.sym["walls_off"] - self.sym["hdr"], wallshade.HEADER)
-        self.assertEqual(self.sym["hdr_end"] - self.sym["hdr"], 2166)
+        self.assertEqual(self.sym["over"] - self.sym["hdr"], deathrules.RAV_OVER)
+        self.assertEqual(self.sym["hdr_end"] - self.sym["hdr"], 2174)
         self.assertEqual(ravlog.EF_STATS_OFF, 2134)
         self.assertEqual(ravlog.EF_MOD_LINES, 2136)
 

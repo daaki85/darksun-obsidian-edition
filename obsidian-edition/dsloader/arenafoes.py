@@ -14,7 +14,7 @@ maps give them. They are in the objects' copy whatever the switches, and the scr
 
 import struct
 from types import SimpleNamespace
-from typing import Dict, List, NamedTuple, Tuple
+from typing import Dict, NamedTuple, Tuple
 
 from . import gpl
 

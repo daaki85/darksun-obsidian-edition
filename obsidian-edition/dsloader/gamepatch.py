@@ -309,6 +309,7 @@ DEAD_LEAVE_SITE, ATTACK_OVER_SITE, DEAD_LISTED_SITE = NS_IMAGE + 157, NS_IMAGE +
 ATTACK_OVER_SITES = (0x57CD6, 0x1E069, 0x20175, 0x2099E)  # (after each call of the attack routine, 58019h)
 SHAPE_HIT_SITE, SHAPE_ITEM_SITE, SHAPE_PUT_SITE, SHAPE_KREEN_SITE, SHAPE_BLAST_SITE = NS_IMAGE + 162, NS_IMAGE + 163, NS_IMAGE + 164, NS_IMAGE + 165, NS_IMAGE + 166  # (a druid changed into a beast casts, uses and takes nothing, DSCLOG's SHAPESHIFT ...
 SHAPE_OVER_SITE = NS_IMAGE + 24  # ... and is itself again as the fight ends)
+PICK_NEXT_SITE = NS_IMAGE + 169  # (CHOOSE A SPELL's LEVEL button: the next page with a spell left, DSCLOG's PICK_NEXT)
 DUAL_GEAR_SITE = NS_IMAGE + 168  # (DUAL gave a character not yet played its new gear: the Loader's waited for, DSCLOG's DUAL_GEAR)
 LOAD_SITE = NS_IMAGE + 167  # (the save and load window's row shown as chosen: LOAD in use or not for it, DSCLOG's LOAD_PICK)
 CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
@@ -337,6 +338,34 @@ class Patch(NamedTuple):
     offset: int  # in DSUN.EXE
     original: bytes
     replacement: bytes
+
+
+# The status under a member's portrait has room for ten letters. "Can't Attack" ran over the next member's, and since
+# Raise Dead goes by the book it is what a raised member shows until a rest (2026-12-28). The sequel's is "No Attacks".
+STATUS_WORDS: Tuple[Patch, ...] = (Patch("no_attack_word", 0x4AA83, b"Can't Attack\0", b"No Attack\0\0\0\0"),)
+
+# Armour keeps a multiclass preserver from its preserver spells alone (Daaki, 2026-12-28; the Player's Handbook's
+# multi-class priest "retains all his normal priest abilities"). The game's "can't cast" test (89B4Dh) knows the
+# character, not the spell, so DSCLOG's PROBE_NO_CAST answers 0 (casts), 1 (armour: priest spells alone) or 2
+# (nothing), and each place that asks weighs that with the spell's list. The wizard spells' icon (56028h) needs no
+# change: any answer but 0 is a no.
+ARMOUR_CASTS: Tuple[Patch, ...] = (
+    # "mov ax,1" for someone who isn't Okay: 2
+    Patch("no_cast_okay", 0x89B65, bytes.fromhex("b80100"), bytes.fromhex("b80200")),
+    # the quick spells clicked: "or ax,ax / je" to [BP-3], 0 a wizard spell and 1 a priest spell: "cmp al,[bp-3] /
+    # jbe", the byte more from the message's "add sp,4" ("pop cx / pop cx")
+    Patch("no_cast_quick", 0x55BF5, bytes.fromhex("590bc0740e1e684f040ee86cf783c404e97202"),
+          bytes.fromhex("593a46fd760d1e684f040ee86bf75959e97202")),
+    # ... and a priest spell's icon there: "or ax,ax / jne" to "cmp al,1 / ja"
+    Patch("no_cast_quick_icon", 0x5607E, bytes.fromhex("0bc07520"), bytes.fromhex("3c017720")),
+    # the USE screen's CAST: "mov es,ax / push bx / nop / push cs / call / pop cx / or ax,ax / je" to the list on show
+    # (DS:4AE8h + the member, 1 MAGE, 2 CLERIC): "push bx / push cs / call / pop bx / cmp al,[bx+4AE8h] / jb"
+    Patch("no_cast_use", 0x89313, bytes.fromhex("8ec053900ee83208590bc074071e684b32e970fe"),
+          bytes.fromhex("530ee835085b3a87e84a72081e684b32e971fe90")),
+    # ... and its spell's picture lit: the same, "jne" to "jae"
+    Patch("no_cast_use_lit", 0x898F2, bytes.fromhex("8ec053900ee85302590bc07524"),
+          bytes.fromhex("530ee856025b3a87e84a732590")),
+)
 
 
 def light_hover_jumps(name_site: int) -> Tuple[Patch, ...]:
@@ -867,9 +896,22 @@ PATCHES = (
     # delete at 69DD0h, the finder at 69DDFh) stay where they are, between the three patches.
     Patch("bodies_cleared", 0x69DA2,
           bytes.fromhex("558bec83ec02c746fe0000eb298bdac1e3058a879466b4002507003d06007d16666a006a018bdac1e305ffb79566"),
-          bytes.fromhex("5589e55068d001807efde9743f8146fce3f98366fe00eb1e6bd8208a87946624073c067d11666a006a01ffb79566")),
+          bytes.fromhex("5589e55068d001807efde9743f8146fce3f98366fe00eb1e6bd8208a87946624473c067d11666a006a01ffb79566")),
     Patch("bodies_search", 0x69DD5, bytes.fromhex("83c40868b3fb8d46fe50"), bytes.fromhex("83c408ff76fc8d46fe50")),
     Patch("bodies_round", 0x69DE4, bytes.fromhex("83c4048bd03d0f2775c1c9cb"), bytes.fromhex("83c4043d0f2775ceebbbc9cb")),
+    # ... but not a body the party has put something in (Daaki's pick, 2026-12-27: what was left in one was gone when the
+    # party came back). The routine that puts what is held into the open container (5BEC9h; the container's map thing
+    # DS:05E6h) marks it: 40h in the first byte of its map record, which neither game reads or sets, and which a save and
+    # an area keep with the rest of that byte. The clearing above skips a thing so marked ("and al,47h"). The routine is
+    # shorter by one search written with LOOP and the item's number kept in SI; the far calls and the words the overlay
+    # manager fills in stay where they are.
+    Patch("body_used", 0x5BF17,
+          bytes.fromhex("8bc833d23bd17d178bda6bdb0ab880038ec02683bf4200017405423bd17ce98bda6bdb0ab880038ec0268b87"
+                      "44008946fcff76fe5666ff364e496aff526880036840009aec20a00083c4100bc0741b8b46fc6bc015c41e5d"
+                      "1603d88a4606fec026884711c706a017ffff5ec9cb"),
+          bytes.fromhex("999131dbeb07808f946640eb5db880038ec0e30d26837f4201740683c30a42e2f3eb0490b880036a4f56268b"
+                      "774466ff364e496aff52909090909090906880036840009aec20a00083c41009c0741b6bf615c41e5d168a46"
+                      "064026884011830ea017ff6b1ee60520eb9c5ec9cb")),
     # the routine that lists a creature's weapons (the inventory screen, the Look box), straight
     # after drawing one: add sp,10h (DSCLOG does it, then adds that weapon's THAC0)
     Patch("weapon", 0x7276E, bytes.fromhex("83c410"), _interrupt(VEC_WEAPON, 3)),
@@ -1069,6 +1111,22 @@ PATCHES = (
     # reading record 45h, far down the list and nearly always empty; the mod made it read the right one up to 3.0.0, and
     # Aid's end took other spells along (the playtests of 2026-12-27). It ends when its time is up: "jg" to the renewal gone
     Patch("extra_hp_ends", 0x7879D, bytes.fromhex("7f03"), bytes.fromhex("9090")),
+    # ... and Aid's hit points went after 10 rounds whatever its caster's level, while its Bless kept to the spell's time (the
+    # playtests of 2026-12-27, the dice log's "Aid lasts 11 rounds"). The routine giving them (7BCE2h, Aid's alone: Vampiric
+    # Touch has 7BD0Eh) pushed 600: the time its caller, the routine a spell takes effect in, works by ([bp+18h] there)
+    Patch("aid_hp_time", 0x7BCE5, bytes.fromhex("568b76068a460a506668580200006a45ff760cff760856"),
+          bytes.fromhex("ff760a"        # push word [bp+0Ah]: the hit points
+                        "6a00"          # push 0
+                        "8b5e00"        # mov bx,[bp]: the caller's frame
+                        "36ff7718"      # push word ss:[bx+18h]: its time
+                        "6a45"          # push 45h
+                        "ff760cff7608"  # (as it was)
+                        "ff7606")),     # push word [bp+6]
+    Patch("aid_hp_time_end", 0x7BD01, bytes.fromhex("83c40e56900ee8c304595e5d"),
+          bytes.fromhex("8be5"          # mov sp,bp
+                        "ff7606"        # push word [bp+6]
+                        "0ee8c304"      # push cs / call 7C1CDh
+                        "59905d")),     # pop cx / nop / pop bp
     # ... a thri-kreen's paralysing bite from 5th level (the power BDh) on a hit with its bite (the hit's
     # retaliations, 7A6BAh): the attacker's race was read ([bp-4]) only when it isn't a monster (its
     # creature's word +16h 0), and the test of it (7A7A5h) then read a stale word for every monster, so a
@@ -1178,6 +1236,26 @@ PATCHES = (
           bytes.fromhex(
               "26807f1c037d4f83fe047d0147837efc0075436a028d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
               "e804500ee850d783c40c89c1e3168d9efefe833f047d0783c304e2f6eb06c746fc010090")),
+    # The computer aimed whatever psionic power it drew at a foe: a psurlon's Superior Invisibility came to a member of the
+    # party. A power that isn't an attack goes to its user now (dos/power_on_self.asm)
+    Patch("power_on_self", 0x5A7F4, bytes.fromhex(
+        "268a871c00b4008946fc6a008bdfc1e3058b879f66c1e804508bdfc1e3058b879d66c1e804506a008bdec1e3058b879f66c1"
+        "e804508bdec1e3058b879d66c1e80450"), bytes.fromhex(
+        "260fb64f1c894efc66b81f017086660fa3c8720289f76a006bdf208b879f66c1e804508b879d66c1e804506a006bde208b87"
+        "9f66c1e804508b879d66c1e804509090")),
+    # The party had lost with one member left who fought for its foes (a charm, Domination): the fight ended as if nothing
+    # had happened, the charm broke, and that member stood alone before the foes, or everybody got up with 1 hit point. It
+    # is a defeat now (Daaki's choice, 2026-12-27). A fight's end takes Charmed (10) off, then asks whether any member
+    # stood (59D20h). So Charmed goes there, where Paralyzed (34) went, and Paralyzed to the first place (78A04h); whoever
+    # was charmed doesn't count as standing while a foe lives (dos/charmed_defeat.asm)
+    Patch("charm_kept", 0x78A04, bytes.fromhex("6a0a"), bytes.fromhex("6a22")),
+    Patch("charm_asked", 0x59D44, bytes.fromhex("6a22"), bytes.fromhex("6a0a")),
+    Patch("charm_noted", 0x59D4F, bytes.fromhex("0bc0740b6a22"), bytes.fromhex("8946fe906a0a")),
+    Patch("charmed_defeat", 0x59D89, bytes.fromhex(
+        "268b87370c6bc03a8b1667168b1e651603d88956fe895efc8e46fe268a471c983d0100740a3d020074053d0300752ac4"
+        "5efc26833f017d0726c7070100eb10c45efc26807f1c037406c7066a110000c45efc26c6471c01eb17"), bytes.fromhex(
+        "268b87370c6bc03ac41e651601c3268a471c483c02774226c6471c0126833f017d0726c7070100eb473c027443807efe"
+        "00741d8b1e651681c3e800b92c0026807f1d02750626833f007f2583c33ae2eec7066a110000eb1890")),
     # A script's harm to the whole party or to all of a kind (command 2Dh, so many points, and its twin, so much of a
     # hundred; the routine at A45Ah): how much was read again for each of them from where the scripts' commands put their
     # numbers (3781h:B8h, whom at B4h), and a death runs scripts of its own, which write there. So once one member died
@@ -1422,11 +1500,21 @@ PATCHES = (
     # own pointer (438h:0) is reached from there, 2F0h on. The redraw it calls passes over an empty pointer itself.
     Patch("spell_page_colours", 0x8B24F, bytes.fromhex("38048ec06626c706000000000000c706bc33ffff66833ea4110074156a04"),
           bytes.fromhex("18048ec06633c06626a3f00248a3bc3326833e0200011bc0d1e083c00650")),
+    # CHOOSE A SPELL writes its words ("CHOOSE A SPELL," and who chooses) as it opens. LEVEL, and CANCEL in its question about spells
+    # not chosen, draw the window anew without them. Both now end in the opening's own last part, called as a
+    # routine (its frame made where a closed page's drawing was, drawn again at the end anyway).
+    Patch("spell_words_frame", 0x85BC2, bytes.fromhex("8ec06626ff360000"), bytes.fromhex("eb0e558bece9eafc")),
+    Patch("spell_words_stay", 0x85C2A, bytes.fromhex("66ff36a4119a"), bytes.fromhex("0ee896ffeb07")),
     # A member's END MOVE menu goes right of the figure, or its 146 pixels left of it where the right has no room. Left of a wide
-    # figure a little left of the middle (130 to 145 pixels from the edge) it began past the screen's left edge, cut off there.
-    # The same routine in as many bytes (left edge = x + the figure's width, or x - the menu's), now never below 0.
-    Patch("menu_left", 0x62746, bytes.fromhex("558bec8b56068b5e088b4e0a8bc203c303c13d40017e042bd1eb0203d38bc25dcb"),
-          bytes.fromhex("558bec8b56068b460803c28b4e0a8bd803d981fb40017e07922bc17d0233c05dcb")),
+    # figure a little left of the middle (130 to 145 pixels from the edge) it began past the screen's left edge, cut off there; and
+    # with the view far from the member (Tab, then Q) past an edge altogether, where the game opens no window but waits for its
+    # answer all the same (Escape gave one). The same routine and the one after it, for the menu's top (62767h: beside the figure's
+    # middle, kept on the screen), in fewer bytes with one end for both: never below 0, never past the right or the bottom.
+    Patch("menu_left", 0x62746, bytes.fromhex(
+        "558bec8b56068b5e088b4e0a8bc203c303c13d40017e042bd1eb0203d38bc25dcb558bec568b5e068b76088b4e0a8bc1992bc2d1f88b"
+        "d32bd08bc652992bc2d1f85a03d07d04"), bytes.fromhex(
+        "558bec8b4e0aba40012bd18b46060346083bc27e058b46062bc1eb1c9090909090558bec8b4608d1e88b4e0abac7002bd1d1e92bc103"
+        "46063bc27e028bc20bc07d0233c05dcb")),
     # A look click that picks a thing up with another on the pointer lays the held one where the new one was (73F90h). For a
     # plain item the click's code gave its top edge (6699h) for both numbers, so the held one went to the square (y, y), often
     # past a wall or off the map: lost. Now its feet's x and y (669Dh, 669Fh), as the Look box's own Take gives them (5F6E0h).
@@ -1469,12 +1557,10 @@ PATCHES = (
     # The monsters as the manual describes them (in the same switch; reports/group 4's research,
     # playtest/logs/2026-11-09-group-4-research.md). The kinds' properties: bit 15 a hit (the last
     # natural attack's) casting the priests' Poison (119), bit 24 the corroding touch, bit 25 disease
-    # (184, 1 in 10), bit 31 a fire breath one turn in four (185, 3d6, a save halves). The Babau's and
-    # the Blue Slaad's "deadly poison" in place of the corroding touch and the disease, which the
-    # manual hasn't ...
-    Patch("babau_poison", _kind(3), struct.pack("<I", 0x01400400), struct.pack("<I", 0x00408400)),
-    Patch("blue_slaad_poison", _kind(17), struct.pack("<I", 0x12000400), struct.pack("<I", 0x10008400)),
-    # ... kinds no creature of the game's has, for the Loader's copy of SEGOBJEX
+    # (184, 1 in 10), bit 31 a fire breath one turn in four (185, 3d6, a save halves). The Babau and the
+    # Blue Slaad keep the game's corroding touch and disease, which AD&D's Blue Slaad has too: the manual's "deadly
+    # poison" was theirs up to 3.0.1, and one failed save killed (Daaki's choice, 2026-12-27).
+    # Kinds no creature of the game's has, for the Loader's copy of SEGOBJEX
     # (monsters.MANUAL_MONSTERS): the Styr's (38: its 3d6 fire breath; class 11 already, +1 weapons),
     # the Djinn's (39: nothing of its own; DSCLOG's DJINN_TURN its invisibility and images) and the
     # Tari's (40: disease, DSCLOG's TARI_BITE making it 1 in 20) ...
@@ -1603,6 +1689,35 @@ PATCHES = (
     Patch("free_action_word", 0x799A8, bytes.fromhex("6608"), bytes.fromhex("8208")),
     Patch("remove_paralysis_word", 0x799A0, bytes.fromhex("6608"), bytes.fromhex("8c08")),
     Patch("protection_paralysis_word", 0x79984, bytes.fromhex("6608"), bytes.fromhex("8c08")),
+    # Webs, grease, vines and solid fog left on the map once a fight is over: its end frees the party (Stuck, 51), but
+    # whoever took a step in one was Stuck again, for hours in a Web, with nobody to fight and no rest. A spell's area
+    # (7607Dh: [BP+0Eh] 0 a creature walks in, 1 its turn comes, 2 it leaves) does nothing now out of a fight (the word at
+    # 2B8h:19h, 0) when it is one of the four that hold (Grease, Web, Solid Fog and Entangle: 1, 9, 21 and 31 of the
+    # areas' table). Made in the routine's own room: it asked for the area's kind
+    # three times over. The words the overlay manager fills in (76111h, 76129h, 76151h) stay as they were
+    Patch("area_holds_ask", 0x760C4, bytes.fromhex("8a460e98"), bytes.fromhex("e84c0090")),
+    Patch("area_holds_kind_2", 0x7610B, bytes.fromhex("8bde6bdb12b8"), bytes.fromhex("3c027462eb28")),
+    Patch("area_holds_which", 0x76113, bytes.fromhex("8ec0268a870200250f003c027518eb4e"),
+          bytes.fromhex("8a460e983c02734866bb02022080eb30")),
+    Patch("area_holds_kind_3", 0x76123, bytes.fromhex("8bde6bdb12b8"), bytes.fromhex("3c03744aeb10")),
+    Patch("area_holds_fight", 0x7612B, bytes.fromhex("8ec0268a870200250f003c037438"),
+          bytes.fromhex("26833e1900007502b003c3909090")),
+    Patch("area_holds_done", 0x7614B, bytes.fromhex("8bde"), bytes.fromhex("eb24")),
+    Patch("area_holds_state", 0x76153, bytes.fromhex("8ec0268a870200250f003c0275100bff750ceb0a"),
+          bytes.fromhex("660fa3f3730a8cdb81ebd80b8ec3ebc8c3909090")),
+    # Strength breaks through a Web (24), as the Player's Handbook has it: 3 rounds for 18 and more, 5 for 13 to 17, held
+    # as before below that (Daaki's choice, 2026-12-27). Where a creature is given an effect (76442h) its entry was found
+    # anew for each field; dos/web_time.asm finds it once and has the room to set the web's time by the creature's STR
+    Patch("web_time", 0x764BC, bytes.fromhex(
+        "8bde6bdb0ab890038a560c8ec02688970c018bde6bdb0ab890038ec02689bf06018bde6bdb0ab890038b56088ec02689"
+        "9708018bde6bdb0ab890038b560a8ec02689970a018bde6bdb0ab890038a56ff8ec02688970d018bde6bdb0ab890038a"
+        "56128ec02688970f01"), bytes.fromhex(
+        "837e0a1890b8900375402d84028ec06bdf03268b9f370cb890036bdb3a031e65168e06671690b89003268a572280ea0d"
+        "721880fa05909090b89003b8b4007303b82c0189460e83661000b890038ec06bde0a8a56122688970f019090b8900366"
+        "8b4608266689870801")),
+    Patch("web_time_entry", 0x7652D, bytes.fromhex(
+        "745a66837e0e007c538bde6bdb0ab890038ec026c6870e0100897ef28bde6bdb0ab890038ec0268a870d018846f4"), bytes.fromhex(
+        "2689bf06018a560c8a76ff8876f4b890032689970c0166837e0e007c3f897ef290b8900326c6870e010090909090")),
     # The least each score may be at creation (67399h, overlay code: for an ability, the highest
     # of the character's classes' least): the game raised each class's one prime requisite to 17
     # and every other score to one number a class (9 to 14), not the manual's requirements (a
@@ -2114,6 +2229,8 @@ PATCHES = (
     # "cmp byte [es:bx+18h],8 / jnz 6EF22h": the thri-kreen's slot tests passed by for the Chitinward (DSCLOG's KREEN_RACE)
     Patch("kreen_race", 0x6EEAE, bytes.fromhex("26807f1808756d"), _site(KREEN_RACE_SITE, 7)),
     Patch("no_cast", 0x89B84, bytes.fromhex("83c404"), _interrupt(VEC_NO_CAST, 3)),
+    *ARMOUR_CASTS,
+    *STATUS_WORDS,
     Patch("mc_con", 0x87523, bytes.fromhex("03f8"), _interrupt(VEC_MC_CON, 2)),
     Patch("mc_uncon", 0x877DA, bytes.fromhex("2bd0"), _interrupt(VEC_MC_UNCON, 2)),
     # the creation panel's KIT pages, shown in the panel's discipline and sphere windows (weaponpages.py)
@@ -2253,6 +2370,53 @@ PATCHES = (
     # 70C8Dh): "mov si,ax / push cs / call close / and si,ax / jz out"
     Patch("save_always_closed", 0x691BD, bytes.fromhex("0bc07450837efe007407900ee8bf0d8bf00bf67441"),
           bytes.fromhex("8bf00ee8c80d21c6744c") + b"\x90" * 11),
+    # KEYS THAT CLOSE A BOX (playtest 2026-12-27: these closed with the mouse only, or with 1). In all three any key of 0Dh to 20h
+    # is taken for Enter, Space or Escape (the others there are letters held with Ctrl); a window's routine gets a key as its
+    # kind 6, the key in [bp+12h].
+    # - A talk's window (its routine, 7D9BAh) looked a key up in its own table, 1 to 5, Y, N and the arrows, and dropped any
+    #   other. With one reply to choose from ("Continue", a last "Goodbye.") these keys choose it, as 1 does. The room comes from
+    #   writing the tests of the kind and the search shorter, and from a jump nothing went to (7DA04h).
+    #   The number keys: 1 to 5 choose the lines on show, as before. The rest of a longer list, under MORE, had no key, though the
+    #   log and the Journal number every reply: 6 to 9 choose those by their number now (DS:5502h, the list's first line on show, is
+    #   moved so that the reply is the fifth; DS:5503h is the count), and the number pad's keys do the same as the row's. Y and N
+    #   share one comparing of the question with YES and NO, which makes the room; the segment word at 7DA4Fh stays, jumped over.
+    # - The Look box (its routine, 5F2B7h) took no key at all: these go to its own way out, a right-click's (5F30Ch).
+    #   A key reaches a window through the screen's own routine for keys (DS:A11Bh; the map's is taken off while a window is
+    #   open), so the box puts its routine there as it opens: "imul di,si,3" (DI isn't used again), and the far pointer
+    #   its caller left on the stack for its button goes to A11Bh. The map puts its own back as the box closes.
+    # - The defeat window (7E459h) waited for a click (110h:83Ch). It asks for the next event of any kind instead (110h:965h, as
+    #   the character's screen does) and closes at any but "none" (3), so at any key.
+    Patch("one_reply_keys", 0x7D9C2,
+          bytes.fromhex("c746fe000033ff8b46063d01007503e9a5033d02007503e9c8003d06007403e98c038b46128946f4b90d00bb"
+                        "80112e8b073b46f4740883c302e2f3e970032eff671ae96f01"),
+          bytes.fromhex("31ff897efe8b4606487503e9a903487503e9ce002c0475268b4612b90d00bb7e1143432e3b07e0f974172c0d"
+                        "3c1376052c2498eb5c803e0355010f846700e96d032eff671a")),
+    Patch("reply_numbers", 0x7DA3F,
+          bytes.fromhex("7423e92c031e68611f1e6804559a0d38000083c4080bc0740fe91503ff46feff46feff46feff46fe"),
+          bytes.fromhex("7403e92c038a4612402401eb1898eb0200002c313c05720d3a06035573202c04a20255b0048946fe")),
+    Patch("reply_number_keys", 0x7DDCA,
+          bytes.fromhex("370e340e310e2e0e2b0e140e140e"),
+          bytes.fromhex("1c0e1c0e1c0e1c0e1c0efd0dfd0d")),
+    Patch("look_box_keys", 0x5F2BF,
+          bytes.fromhex("837e06017503e92605837e06057403e9a1028b46083d603b7403e909058b460a8946f2b90600bb790b2e8b07"
+                      "3b46f2740883c302e2f3e9ed042eff670c"),
+          bytes.fromhex("8b4606480f8427052c047411480f85a2028a46122c0d3c137633e90905817e08603b75f68b460abb770bb906"
+                      "0043432e3b07e0f975e42eff670c909090")),
+    Patch("look_box_hears", 0x5F1CA, bytes.fromhex("83c40c66ff36a4119a1806180183c4048bde6bdb03b860038ec02680bf360c01"),
+          bytes.fromhex("6bfe0366ff36a4119a1806180183c40c668f061ba1b860038ec02680bd360c01")),
+    Patch("defeat_keys", 0x7E4FC,
+          bytes.fromhex("168d46e450b8d8038ec06626ff3600009a3c08100183c4080bc0b8d8038ec06626833e0000007405"),
+          bytes.fromhex("168d46e450b8d8038ec06626ff3600009a6509100183c4080bc0b8d803807ee403740a9090909090")),
+    # - A name being typed (the inventory's, after a click on it) took Escape and did nothing with it. Escape ends the typing now
+    #   and goes on to the window as if nothing had been typed: the inventory, or the SAVE window, closes, and the name stays as
+    #   it was (it is written at Enter alone). The field's routine (320E3h; Enter's part 321DDh, written shorter to make room;
+    #   its table of keys at 3233Dh) answers 2 for it, and the reader of keys that called it (2B13Ah) then goes on at 2B181h.
+    #   Not at the creation screen's name (the field at y 7Dh), whose Escape leaves without the character: there it does nothing.
+    Patch("field_escape", 0x321DD, bytes.fromhex("c45e0626f78796000800742026837f18007419ff760853900ee8460483c404c45e06268b4718a32ba1e92e01c45e0626f78796000400752ee91f01"),
+          bytes.fromhex("c45e06268a879600a8087427268b4f18e321890e2ba1eb0ac45e0626807f207d741506530ee83a0483c40489f883e002e92901a804752fe9200190")),
+    Patch("field_escape_key", 0x32385, bytes.fromhex("b00e"), bytes.fromhex("650e")),
+    Patch("field_escape_on", 0x2B14A, bytes.fromhex("3dffff7503e93bff833e2ba1007503e954ffc45e0aa12ba126894702"),
+          bytes.fromhex("407503e93dff3c03742da12ba109c07503e952ffc45e0a2689470290")),
     # A talk's answer: its row was kept only while it flashed, about 7 ms on Dark Sun Recompiled, and the Loader's Journal
     # missed one now and then (playtest 2026-12-27: 4 of 27). The game wrote its number into a local nobody reads; it is
     # added up in a byte no one uses now (game.REPLY_SUM), which stays: "mov al,[row] / add al,[first] / inc ax /
@@ -2514,6 +2678,7 @@ PATCHES = (
     Patch("pick_any", 0x85580, bytes.fromhex("8946fe0bc0"), _interrupt(VEC_PICK_ANY, 5)),
     Patch("pick_level", 0x85861, bytes.fromhex("fec0"), _interrupt(VEC_PICK_LEVEL, 2)),
     Patch("pick_list", 0x8563F, bytes.fromhex("8bf8"), _interrupt(VEC_PICK_LIST, 2)),
+    Patch("pick_next", 0x85BED, bytes.fromhex("d1faa0ec4a"), _site(PICK_NEXT_SITE, 5)),
     Patch("scroll_learn", 0x8B6D3, bytes.fromhex("0bc0"), _interrupt(VEC_SCROLL_LEARN, 2)),
     # A bug of the game's own: the roster's DELETE (DSUN.EXE 54AC1h) picked the character by the
     # row clicked alone, where ADD takes the row plus how far the list is scrolled; with the list
@@ -2661,6 +2826,55 @@ PATCHES = (
               "8b3ed6112b3e4c16c1ef0383ef0390ff76f6ff76f8ff76faff76fc9a0c00980883c4088946f03d18007e2c39"
               "364e1690b872398ec083d700781189364e169090b87239a1d611a34c16eb0c6bde1326f79faa08e9b7fd90")),
     Patch("far_search_time", 0x205E9, bytes.fromhex("66a1d61166a34c16"), bytes.fromhex("9090909090909090")),
+    # Two of the party stood on one square, one hiding the other, till their turns when a fight began in mid-step: the
+    # game set the party out round the leader first, a thing it does only for a party in one figure, and then ended every
+    # step where it led, asking nobody whether the square was free. Now the steps end first ("fight_apart", the two
+    # calls of the fight's start changed about), and the routine that sets the party out, written shorter, looks
+    # at a party that is out already too: whoever stands on another member's square, or on a follower's (things 0 to 47
+    # hold everybody with orders; a step past them can end there), goes to a free one as they do
+    # when a party comes out of one figure; everybody else stays, and so does someone down
+    # (playtest/spread/: spread.asm and build.py)
+    Patch("fight_apart", 0x571C6, bytes.fromhex("6a019a0931880059680f27900ee8ac01599a40398800be0f27"),
+          bytes.fromhex("6a019a4039880059680f27900ee8ac01909a093188005e9090")),
+    Patch("party_apart", 0x1DD79, bytes.fromhex(
+              "558bec83ec105657833e6811017503e9c301c70668110100b881378ec026a16903c1e0050594668c5ef88946f6c7"
+              "46fe000033f6bf9566c746f2370cc746f00000c746f40000b881378ec026a169033b46fe7503e93901833dff7503"
+              "e931018b05c1e003c41e906603d826f64705087503e91c0180a494667fb872398b5ef28ec0268b07ba3a00f7eac4"
+              "1e651603d8"),
+          bytes.fromhex(
+              "5589e583ec105657b80100870668118946f831f68976fe90b881378ec026a16903c1e0050594660346f88946f6eb"
+              "1a807ef800740dbbe00539f3754583eb2079f7c38b7ef6c3b881378d8494663b46f67457978366f4008b84956640"
+              "744b48c1e003c41e906601c326f6470508743ae8bdff753580a494667fb87239e82d00eb0e668b879d66663b849d"
+              "6674b4ebad")),
+    Patch("party_apart_2", 0x1DE0E, bytes.fromhex(
+              "70ff76fe9a9919f31d83c402b872398b5ef28ec0268b07ba3a00f7eac41e651603d8268b57380bd27c0583fa077e"
+              "0233d28bda8a878c11b400d1e0508b84a966ba4800f7eac41ecc5703d85803d8268b178a84ab66b4003bc2740c52"
+              "ff76fe9a6023f31d83c404808c946601c746f40100c45ef6268b47098946fc268b470b8946fa8d46fa508d46fc50"
+              "9aac00114283c404b4000bc0ff76faff76fcff76fe9a1337f31d83c406837ef40074108b05c1e003c41e906603d8"
+              "26806705bf8b849d66c1e8048b5ef0ba72398ec2268987a6088b849f66c1e804ba72398ec2268987a808b872398e"
+              "c026c787aa080f006a01ff76fe9a0f0b0a1a83c40483c62083c7208346f2038346f013ff46fe81fe80007403e997"
+              "fe837e06007425833eb811017505b80100eb0233c0509af4021f1983c4029af1001f196a010ee8b2f983c4025f5e"
+              "c9cb"),
+          bytes.fromhex(
+              "70ff76fe9a9919f31d83c402b87239e80500eb16e9f0008ec06b5efe03266b87370c3ac41e651601c3c3268b5f38"
+              "83fb07760231db0fb6878c1101c0c41ecc5701c36b84a9664801c3268b170fb684ab6639d0741252ff76fe909090"
+              "9090909a6023f31d83c404808c946601c746f40a008b46f43b46f80f828c0066ff7509668f46fa8d46fc50484850"
+              "9aac0011426658668b46fa6689849d666650ff76fe9a1337f31d83c406837ef40074128b849566c1e003c41e9066"
+              "01c326806705bf668b849d66909090ba72398ec266c1e80480e40f6b5efe1390ba723926668987a60890ba723926"
+              "c787aa080f006a01ff76fe90909a0f0b0a1a83c404837ef8007406ff46f8e9adfe83c620ff46fe81fe80000f859f"
+              "fe31c03946f87524394606741f833eb811010f94c0509af4021f1983c4029af1001f196a010ee8b2f983c4025f5e"
+              "c9cb")),
+    # The menu button at the top left kept its flames for good after a click on it: the click lit it once more, and with
+    # its screen closed by Escape or Return nobody told the map that the pointer had left it. The click puts it out now, and
+    # the pointer lights it when it next comes over it
+    Patch("map_button_out", 0x1AD4C, bytes.fromhex("01000100"), bytes.fromhex("00000100")),
+    # PICK A PSIONIC POWER wrote its title, the name and LEARN in a gray (D3h, 23 of 63) nobody could read on its black
+    # stone: the light gray (D9h, 58) of the shades beside it
+    Patch("power_words_1", 0x860D1, bytes.fromhex("d300"), bytes.fromhex("d900")),
+    Patch("power_words_2", 0x864C3, bytes.fromhex("d300"), bytes.fromhex("d900")),
+    Patch("power_words_3", 0x865CA, bytes.fromhex("d300"), bytes.fromhex("d900")),
+    # View Character's DAM line starts six dots further left (at 193, not 199): "1.5x1D10+15" ran over the frame
+    Patch("view_dam_place", 0x8A3C3, bytes.fromhex("c700"), bytes.fromhex("c100")),
     # Somebody sent off the map's edge (column -1) with no way there stopped the game: after a search that found none the
     # routine marks the column it looks for with -1, its "none", and goes round again, and the test of that column
     # before its way out (20336h) took the mark for the one wanted. It goes straight to the way out (20348h) now
@@ -2749,7 +2963,7 @@ SPELLS_MANUAL = ("bestow_curse_save", "bestow_curse_until_removed", "remove_curs
                  "flame_arrow_count", "turn_undead_manual", "chill_touch_time", "blur_save", "fire_shield_save", "cloudkill_save",
                  "cloudkill_kills", "lower_resistance_manual", "strength_dice", "rainbow_pattern_time",
                  "rainbow_pattern_damage", "feeblemind_psionics", "biofeedback_least",
-                 "cell_adjustment_heal", "babau_poison", "blue_slaad_poison", "styr_kind", "djinn_kind",
+                 "cell_adjustment_heal", "styr_kind", "djinn_kind",
                  "tari_kind", "tari_bite", "shadow_cold", "greater_shadow_class",
                  "shadow_drain")  # the spells and psionics as the manual has them (spells_manual)
 SPELL_TO_HIT = ("spell_hit", "spell_hit_stub")  # missile and hostile touch spells roll to hit (spell_to_hit)

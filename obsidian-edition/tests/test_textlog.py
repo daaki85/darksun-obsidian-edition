@@ -66,6 +66,20 @@ class DialogueTests(unittest.TestCase):
             out += d.add(rec, 1.0)
         self.assertEqual([(e.portrait, e.text) for e in out], [(119, "Do not worry, Gerakis. Stand back.")])
 
+    def test_a_face_named_before_the_words_end_is_theirs(self):
+        """Some scripts name the speaker between the words and their END (Wake's GPL 173, "But, Romila...."): the
+        window shows them under that face, and so does the Journal. The emblem (0) starts a new talk."""
+        d = Dialogue()
+        out = []
+        for face, text in ((151, ""), (0, "It is a blow."), (0, "END"), (0, "But, Romila...."), (110, ""),
+                           (0, " How can we hope to fight him?"), (0, "END"), (0, "We will."), (151, ""), (0, "END"),
+                           (0, "Halt!"), (None, ""), (0, "You see a door."), (0, "END")):
+            rec = (TextRecord(KIND_TEXT, 0, 115, text) if text else TextRecord(KIND_PORTRAIT, 0, face or 0, ""))
+            out += d.add(rec, 1.0)
+        self.assertEqual([(e.portrait, e.text) for e in out], [
+            (151, "It is a blow."), (110, "But, Romila.... How can we hope to fight him?"), (151, "We will."),
+            (151, "Halt!"), (0, "You see a door.")])
+
     def test_replies_and_idle(self):
         d = Dialogue()
         d.add(TextRecord(KIND_PORTRAIT, 0, 7, ""), 1.0)
@@ -86,6 +100,21 @@ class DialogueTests(unittest.TestCase):
             d.add(TextRecord(KIND_REPLY, 0, 0, text), 1.0)
         (entry,) = d.add(TextRecord(KIND_SHOW_REPLIES, 0, 0, ""), 1.0)
         self.assertEqual((entry.title, entry.replies), ("Answer Yes or No", ["Yes", "No"]))
+
+    def test_words_before_their_speakers_face(self):
+        """Matthias answers the Lord Warrior: his face comes up after his words, before the click (GPL 164 at 54Fh)."""
+        d = Dialogue()
+        out = []
+        for kind, value, text in (
+                (KIND_PORTRAIT, 47, ""), (KIND_TEXT, 115, "Simple fools!"), (KIND_TEXT, 115, "END"),
+                (KIND_TEXT, 115, "You are the fool, "), (KIND_TEXT, 115, "Lord Warrior!"), (KIND_PORTRAIT, 8, ""),
+                (KIND_TEXT, 115, "END"), (KIND_PORTRAIT, 47, ""), (KIND_TEXT, 115, "Old toad!"), (KIND_TEXT, 115, "END"),
+                (KIND_TEXT, 98, "You give her the coins."), (KIND_PORTRAIT, 77, ""), (KIND_TEXT, 115, "\n"),
+                (KIND_TEXT, 98, "Eat it in good health."), (KIND_TEXT, 115, "END")):
+            out += d.add(TextRecord(kind, 0, value, text), 1.0)
+        self.assertEqual([(e.portrait, e.text) for e in out],
+                         [(47, "Simple fools!"), (8, "You are the fool, Lord Warrior!"), (47, "Old toad!"),
+                          (47, "You give her the coins."), (77, "Eat it in good health.")])
 
     def test_a_page_of_writing_is_an_entry_of_its_own(self):
         """Wake of the Ravager sends BOOK before a letter's or a book's words, and MAP and a number for a drawn map."""

@@ -5,7 +5,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from . import areaview, regionmap as art
-from .areas import OBJECT, ROWS, SQ
+from .areas import OBJECT, SQ
 from .editormenu import AMBER, GOLD, INK, NIGHT, WELL
 
 EXIT, TRIGGER, UNKNOWN = "#78e7ff", "#ffaf68", "#ff9a94"

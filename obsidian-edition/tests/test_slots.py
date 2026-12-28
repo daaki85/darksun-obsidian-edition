@@ -70,6 +70,25 @@ class SlotTests(unittest.TestCase):
         set_character(log, 0, (FIGHTER, 0, 0), (5, 0, 0), 18)
         self.assertEqual(g.spell_slots(0), [])
 
+    def test_a_thief_past_20th(self):
+        """A thief's illusions (Wake of the Ravager, Dragon Kings: kits.ROGUE_SLOTS): the USE screen had no SPELLS LEFT for
+        a plain thief (playtest 2026-12-28), a Shinobi's row being its kit's. None at 20th, with a preserver's class, or
+        without AD&D's tables."""
+        log = with_tables()
+        g = game.GameData(log.guest, DS)
+        g.rules |= game.RULE_ADND_TABLES
+        set_character(log, 1, (game.THIEF, 0, 0), (27, 0, 0), 12)
+        self.assertEqual([(kind, [(level, most) for level, _, most in levels]) for kind, levels in g.spell_slots(1)],
+                         [("Wizard", [(1, 5), (2, 5), (3, 5), (4, 4), (5, 3), (6, 1)])])
+        self.assertEqual(log.slots_lines(1).count("WIZ /"), 6)
+        g.rules &= ~game.RULE_ADND_TABLES
+        self.assertEqual(g.spell_slots(1), [])
+        g.rules |= game.RULE_ADND_TABLES
+        set_character(log, 1, (game.THIEF, 0, 0), (20, 0, 0), 12)
+        self.assertEqual(g.spell_slots(1), [])
+        set_character(log, 1, (game.THIEF, PRESERVER, 0), (27, 1, 0), 12)
+        self.assertEqual([most for _, _, most in g.spell_slots(1)[0][1]], [1])
+
     def test_human_dual_class(self):
         """A human's second class counts only while its level is below the first's."""
         log = with_tables()

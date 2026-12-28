@@ -32,6 +32,8 @@ as it is).
   through a dictionary; the dialects, cries and the first letters printed apart are meant and left).
 - The Rebel Mindhome's 5000 XP for killing the spiders came again at every talk to their leader;
   now once.
+- The Undermountain's fungus grove: a blow at a spider near the hole hung the fungus's next ambush on the one who struck;
+  now on the fungus.
 - Region 9's messenger (the slaves' rising from the sand) came only if the party left the region
   and came back after the elves had gone; now he comes. The Draj serf left behind on the way to
   region 10 gave a second obelisk gem; now he comes along.
@@ -70,7 +72,7 @@ ElWardoLoco (Preserver Engine) found these:
 game's clock running, the stage gate waits its window out as it should.)
 """
 
-from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Dict, List, NamedTuple, Sequence, Tuple
 
 from . import gpl
 
@@ -523,6 +525,14 @@ RESTORATIONS = (
     _answers(147, 0x4B5, (2, 1), "Freed Trustee: other prisoners", 7),
     _answers(147, 0x883, (8, 1), "Freed Trustee: the Alliance and Draj", 9, 10),
     _answers(1, 0xD5, (1, 1), "A'poss: introduce the speaker", 0),
+    # Gedron's well: a look from more than 3 squares ended without a word, and its place is counted from one side: from the
+    # north-east, right beside its rim, the party is 4 off (playtest 2026-12-27). 6 now, from every side.
+    Repair(71, 0x1AB8, bytes.fromhex("8f03"), bytes.fromhex("8f06"), "Gedron: the well from every side"),
+    # "How can I free you?" and "What do I have to do to free you?" stood in one menu, with one answer. The second,
+    # which leads on to the scroll, follows once he has told what the crystal is, or at once with it in hand.
+    Repair(1, 0xE4, _flag(4), _flag(4, 0), "A'poss: one way to ask how"),
+    _answers(1, 0xFF, (6, 1), "A'poss: the crystal in hand", 4),
+    _answers(1, 0x32D, (9, 0), "A'poss: where the crystal went", 4),
     _answers(1, 0x53C, (3, 0), "A'poss: heard his account of betrayal", remember=287),
     _answers(1, 0x120D, (24, 0), "A'poss: the princess's wishes", 25),
     _answers(64, 0x8F1, (8, 0), "Zeefram: the three people in the temple", 15, 16, 17),
@@ -645,8 +655,20 @@ def _spent_domes():
 SLAVERS_LEAD = tuple(Repair(script, at, bytes.fromhex(was), bytes.fromhex(was[:-2]) + bytes([squares]), f"slavers_lead_{script}")
                      for script, at, was, squares in ((46, 0x1A8, "1c029c005e89268f0a", 25), (94, 0x76D, "1c029c005e892c8f08", 18)))
 
+# The arena's gate (GPL 3): with a foe left alive out of the party's sight, so no fight on, a step there did nothing
+# and nothing said why. 8: a bout's foes are out and one is alive (16, "Step forward, into the arena!", is set before the
+# first bout, so with it a new party's first step brought the words); 11: this trip's bouts are won.
+def _gate_stays_shut() -> Repair:
+    was = bytes.fromhex("18e28d0bd78f01e1d5e28920d78f00e1")  # (won, and no fight on)
+    waits = gpl.encode_op((TEST, [("expr", ["(", ("var", 141, 8), "==", ("n", 1), ")", "and", "(", ("var", 141, 11), "==", ("n", 0), ")",
+                                            "and", "(", ("var", 137, 32), "==", ("n", 0), ")"])]))
+    said = b"".join(gpl.encode_op((PRINT, [("n", 98), text])) for text in (
+        ("str", "The gate stays shut. Something is still alive out on the sand!"), ("var", 134, 2), ("var", 134, 3)))
+    now, relocate = flow(waits, (IF, "won"), b"\x2A", said, ("label", "won"), bytes([ENDIF]), was)
+    return Repair(3, 0x73E, was, now, "the arena's gate says why it stays shut", relocate)
 
-REPAIRS = SLIPS + SLAVERS_LEAD + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
+
+REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
     # GPL 5 sets global 29 on admission, before he agrees to fight (6).
     # Don't offer the question that sends him looking for an Alliance contact.
     Repair(5, 0xBF0, _flag(20), gpl.encode_op((0x16, [
@@ -786,6 +808,11 @@ REPAIRS = SLIPS + SLAVERS_LEAD + RESTORATIONS + tuple(_quest_talks()) + tuple(_s
     Repair(137, 0xB5C, bytes.fromhex("18b18027012bda00dc3e0b98"),
            bytes.fromhex("18e28c528f1ee1dab1802501173e0b98"),
            "the sewer grate: an attack breaks its lock on a Strength roll"),
+    # Undermountain's fungus grove (script 200): a blow at a spider near the hole wakes the fungus there. The script marks
+    # the fungus it has just found (var 40), but hung its next ambush on the one who struck (var 38), a party member: after a
+    # save and a new start that ran without end, and each run stopped with BAD GPL EXIT (the playtest of 2026-12-28)
+    Repair(200, 0x4D2, bytes.fromhex("1c02f500c689268f19"), bytes.fromhex("1c02f500c689288f19"),
+           "the fungus grove's next ambush is the fungus's, not the attacker's"),
     # The Rebel Mindhome (script 204): with the four spiders dead, every talk to the leader
     # ran the thanks and its 5000 XP award again; the first sets flag 695, which nothing read. The
     # award now only while it is 0 (yuan-ti's)
@@ -860,6 +887,7 @@ REPAIRS = SLIPS + SLAVERS_LEAD + RESTORATIONS + tuple(_quest_talks()) + tuple(_s
 # Typos in Shattered Lands' text (the scripts' strings through a dictionary, 2026-11-28, as Wake of the
 # Ravager's): (script, the command printing it or the menu holding it, the words, the words mended)
 TEXT_FIXES = (
+    (203, 0x887, "all that I asked!", "all that I asked! "),
     (3, 0x678, "tommorrow", "tomorrow"),
     (26, 0x1F9, "setn me", "sent me"),
     (26, 0x751, "fulfullied his prohecy", "fulfilled his prophecy"),
@@ -885,6 +913,7 @@ TEXT_FIXES = (
     (139, 0x17AB, "fiercly", "fiercely"),
     (156, 0x3C6, "paly", "play"),
     (182, 0x989, "resistence", "resistance"),
+    (188, 0x159B, "must chose", "must choose"),
     (189, 0xC48, "seige", "siege"),
     # The gate guard was Zeefram. The party may never have spoken to A'poss.
     (190, 0x513, "wizard A'Poss", "wizard Zeefram"),
@@ -920,6 +949,16 @@ TEXT_FIXES = (
     (141, 0x12E7, " Now get moving!", "Now get moving!"),
     (181, 0xC79, "Nevermind, then", "Never mind, then"),
     (186, 0x1655, "to your victory.", "to your victory. "),
+    # (what the playthroughs of 2026-12-27 still met)
+    (8, 0x484, "for awhile", "for a while"),
+    (25, 0x119F, "was gift from", "was a gift from"),
+    (27, 0x1504, "who knows were they", "who knows where they"),
+    (44, 0x170, "What do want", "What do you want"),
+    (150, 0x1B8, "prophesized", "prophesied"),
+    (156, 0xC59, "loathe to", "loath to"),
+    (172, 0xC83, "Do enjoy", "Do you enjoy"),
+    (141, 0x17D5, "  I'm not interested", "  I'm not interested."),
+    (172, 0xD92, "a matter fact", "a matter of fact"),
 )
 
 

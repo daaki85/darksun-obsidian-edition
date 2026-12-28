@@ -1,7 +1,9 @@
 import struct
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
-from dsloader import rings, targeting
+from dsloader import game, hover, rings, targeting
 
 HDR, BASE = 0x9000, 0x8000
 DS = 0x2000
@@ -166,6 +168,96 @@ class TargetingTests(unittest.TestCase):
         table = rings.red_table(bytes(dac))
         self.assertEqual(table[20], 21)
         self.assertEqual(table[21], 0)
+
+class SilentGame(Game):
+    """... with a pointer, creature records and effects."""
+    held = ()
+
+    def __init__(self):
+        super().__init__()
+        self.records = {thing: bytes([thing]) * 0x3A for thing in (0, *FOES)}
+        self.pointer()
+
+    def pointer(self, mode=hover.WALK, under=targeting.NONE, on_map=1):
+        self.guest.write(DS * 16 + hover.ON_MAP, struct.pack("<HH", on_map, under))
+        self.guest.write(DS * 16 + hover.MODE, struct.pack("<H", mode))
+
+    def combatant_creature(self, c):
+        return c if c in self.records else None
+
+    def creature(self, index):
+        return self.records[index]
+
+    def creature_name(self, index):
+        return {0: "Jenna"}.get(index, f"Guard {index}")
+
+    def effects(self):
+        return [SimpleNamespace(owner=owner, id=next(n for n, name in game.EFFECT_NAMES.items() if name in targeting.HELD))
+                for owner in self.held]
+
+    def enter(self):
+        n, = struct.unpack("<H", self.guest.read(HDR + targeting.TSR_ATTACK, 2))
+        self.guest.write(HDR + targeting.TSR_ATTACK, struct.pack("<H", n + 1))
+
+
+class SilentTests(unittest.TestCase):
+    """Enter, or an attack click, that does nothing: the log says why (playtest 2026-12-27, find 85)."""
+    def setUp(self):
+        self.gd, self.t, self.now, self.shoots = SilentGame(), targeting.Targeting(), 100.0, False
+        self.tick()
+        self.gd.press(tabs=1)
+        self.tick()  # (42 chosen)
+
+    def tick(self, seconds=0.1):
+        self.now += seconds
+        out = self.t.update(self.gd, HDR, True, list(FOES), shoots=lambda me, foe: self.shoots, now=self.now)
+        return [line for line in out if not line.startswith("Chosen")]
+
+    def test_enter(self):
+        self.gd.enter()
+        self.assertEqual(self.tick(), [])
+        self.assertEqual(self.tick(2), ["Jenna can't reach Guard 42 this turn"])
+        self.assertEqual(self.tick(2), [])  # (once)
+
+    def test_why(self):
+        self.shoots = True
+        self.gd.enter()
+        self.assertEqual(self.tick() + self.tick(2),
+                         ["Jenna can't reach Guard 42 this turn. To shoot, right-click to the attack pointer"])
+        self.gd.pointer(hover.ATTACK)
+        self.tick()
+        self.gd.enter()
+        self.assertEqual(self.tick() + self.tick(2), ["Jenna has no clear shot at Guard 42"])
+        self.gd.held = (0,)
+        self.gd.enter()
+        self.assertEqual(self.tick() + self.tick(2), ["Jenna can't move, and Guard 42 is out of reach"])
+
+    def test_a_blow_a_step_or_a_window_is_an_answer(self):
+        def blow():
+            self.gd.records[42] = b"\1" * 0x3A
+
+        def step():
+            self.gd.guest.write(DS * 16 + targeting.MAP_THINGS + targeting.MAP_FEET, struct.pack("<HH", 516, 500))
+
+        for what in (blow, step, lambda: self.gd.pointer(on_map=2), lambda: self.gd.pointer(hover.LOOK)):
+            self.setUp()
+            self.gd.enter()
+            self.tick()
+            what()
+            self.assertEqual(self.tick() + self.tick(2), [])
+
+    def test_attack_click(self):
+        """The attack pointer turned to the walk arrow with nothing else changed: a click on an enemy with no way to it."""
+        def clicked(settled):
+            self.setUp()
+            self.gd.pointer(hover.ATTACK, 44)
+            with mock.patch.object(hover, "inside", return_value=True):
+                self.tick(settled)
+                self.tick()
+                self.gd.pointer(hover.WALK, 44)
+                return self.tick() + self.tick(2)
+        self.assertEqual(clicked(5), ["Jenna can't reach Guard 44 this turn"])
+        self.assertEqual(clicked(0.5), [])  # (just after a blow or a step the arrow comes back by itself)
 
 
 if __name__ == "__main__":

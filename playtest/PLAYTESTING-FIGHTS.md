@@ -261,7 +261,8 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
   `fountain-user`'s Ester is an elf, so make her race 1 in memory (sheet +18h) for the shot; the Templar carries
   a lantern, so he is lit: write his `WORLD_PROFILES` byte 0 for an unlit target (logs/2026-12-09-night-visibility.md).
   By starlight (KIT_OUTDOORS 80h) such a shot at an unlit target isn't made at all: the click does nothing while the
-  pointer still shows its chance; write the byte 82h (lit) and it shoots. In the sequel `WORLD_PROFILES` is at the
+  pointer still shows its chance; write the byte 82h (lit) and it shoots. A thief or ranger with Night Vision shoots there
+  all the same, so use another class for the refusal (logs/2026-12-28-night-vision.md). In the sequel `WORLD_PROFILES` is at the
   tail + 624h (SL's + A46h), and a map thing's number is not its creature's (the opening's Draxans: things 21-27,
   creatures 31-25); one `xdotool` click into the window first, or `ravclick.py` can't move the pointer.
   **A band's light** (`npclights.SL_BANDS`/`RAV_BANDS`: one in three of a kind's people): the Tyr ambush's three
@@ -298,6 +299,12 @@ pixels up) the first blow; then let the game play the fight. Read the flag with 
 - **After somebody who gets away instead of dying** look at the ground on a grab: a `killed` that ends in `leave` after a `spawn` or `fight` leaves the
   body, and one that leaves first ends the fight and loses what it spawned ([the white jaguar](logs/2026-12-26-draj-white-jaguar.md)). Shoot them
   with a bow too: every arrow of a volley runs `attacked` again.
+
+### What a foe does with a psionic power
+
+`foepower.py sl|wotr POWER` in a running fight makes every living foe draw that power (23 Superior Invisibility, 22 Psychic Crush, 15 Enhanced
+Strength) and gives them the points. Pass the party's turns with G and read "uses" in the dice log: its next lines say who got the effect. An attack
+goes to the party, anything else to its user ([log](logs/2026-12-27-sl-leftovers.md)).
 
 ### A whole fight played by the game
 

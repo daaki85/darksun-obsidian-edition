@@ -22,14 +22,13 @@ Lands' (dicelog.DiceLog), run with:
 import os
 import re
 import struct
-import sys
 import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, travel, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ravview, ring, rings, \
-    gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, wallshade, weaponchoice
+    gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, unreached, usable, wallshade, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
 
@@ -64,7 +63,9 @@ EFFECTS: Dict[str, object] = {
     "TURN_UNDEAD": 306,
     "PSIONIC_FIRST": 0xEB,  # (RAV_PSIONIC_FIRST; game.cast_spell: a spell or a power cast, not a monster's own)
     "NEW_SPELLS": dict(ravspells.SPELLS), "NEW_SPELL_LEVELS": dict(ravspells.LEVELS),
-    "INITIATIVE_EFFECTS": {10: -2, 42: 2, 91: -2},  # Blind, Hasted, Slowed
+    # its initiative routine (628h:61h, 8594Bh): Hesitating, Blind, Haste's Hasted, Improved Haste's (first in
+    # every round), Slowed, Time Stopped
+    "INITIATIVE_EFFECTS": {112: -4, 10: -2, 42: 2, 51: 40, 91: -2, 103: 50},
     # the attack's speed (628h:5Ch, 85899h: its halves doubled for 4, halved for 1): Paralyzed 69, and 66 and
     # 56, a speed of their own (0, 5, 6) that changes nothing; then Slowed 91 or Impeded 50 half, before
     # Hasted 42 or 51 twice; Slowed 52 half (game.SPEED_EFFECTS; DSCLOG2's SPEED_HALVES the same)
@@ -353,15 +354,15 @@ RAV_CREATION_ABILITY_RETURN = bytes.fromhex("83c404cdf55190")
 # foes those on sides 7-11 (rings.HOSTILE_SIDES: the creature's +15h, the game's own mask 0F80h at 21112h,
 # the figure under the pointer coloured as a foe)
 RAV_TARGETING = {
-    targeting: {"MAP_THINGS": 0x67BB, "MAP_THING_SIZE": 0x25, "MAP_FEET": 0x0A, "CAMERA": 0x1408},
+    targeting: {"MAP_THINGS": 0x67BB, "MAP_THING_SIZE": 0x25, "MAP_FEET": 0x0A, "CAMERA": 0x1408, "POINTER": 0xA109},
     hover: {"UNDER": 0x0DAD, "ON_MAP": 0x0DAB, "MODE": 0x1440, "MAP_RISE": 0x0E, "MAP_PICTURE": 0x10,
             "MAP_WIDTH": 0x13, "MAP_HEIGHT": 0x14, "MAP_SIZES": "<BB"},
-    usable: {"POINTER": 0xA109},
     hitchance: {"EIGHT_WAYS": 0x0442},
     rings: {"STATUS_DEAD": 7, "HOSTILE_SIDES": 0xF80},
     # the map up (SL's DS:0BC9h word; hover's ON_MAP here): the combat log's panel is drawn only while it is
     # 1 (DiceLog._map_up), and SL's address read 0A2Eh in the sequel, so L never showed the panel
     quicksave: {"SCREEN_IS": 0x0DAB},
+    unreached: {"BLESS": 115, "AID": 127},  # (its own numbers for the two)
 }
 # The ring's colours: the sequel cycles 1-31 (water, flame, a turn's marker) and its street's floor has
 # greys up to 255 (WALL SHADOWS' WS_FIRST, WS_LAST)
@@ -898,7 +899,7 @@ SPELL_STARTS, SPELL_STARTS_ROW, SPELL_LEVELS_MOST = 0x0656, 11, 10  # (DS bytes,
 # priest: each level's first spell, 1 to 10, then the end: 0, 12, 25 ... 111, 115; 115, 127 ... 233, 235)
 SLOTS_ALL_19 = 0x13F8  # a DS byte the slot routine checks: 1 gives the party 19 of everything (SL's word 1164h)
 SPELL_COUNT, SPELL_RECORD = ravager.SPELL_COUNT, ravager.SPELL_SIZE
-SPELLS_END = ravhigh.FIRST + len(ravhigh.SPELLS)  # (past the 8th- and 9th-level ones, 328-336)
+SPELLS_END = ravhigh.FIRST + len(ravhigh.SPELLS)  # (past the 8th- and 9th-level ones, 328-337)
 
 
 def spell_table(resources: bytes) -> Tuple[bytes, List[str]]:
@@ -1121,6 +1122,25 @@ class RavGameData(game.GameData):
     def rules(self) -> int:
         return self._rules
 
+    def mislead_caster(self, index: int) -> Optional[str]:
+        """The caster whose double (Mislead's, DSCLOG2's MISLEAD_DOUBLE: a summons with a member's own name) creature
+        INDEX is, or None."""
+        if index != MISLEAD_DOUBLE:
+            return None
+        rec = self.creature(index)
+        if len(rec) < game.CREATURE_SIZE or rec[game.CREATURE_SIDE] != MC_SUMMONS:
+            return None
+        name = super().creature_name(index)
+        return name if any(super(RavGameData, self).creature_name(i) == name for i in range(game.PARTY_SIZE)) else None
+
+    def illusion(self, index: int) -> bool:
+        return self.mislead_caster(index) is not None
+
+    def creature_name(self, index: int) -> str:
+        """SL's; Mislead's double by its caster's name (the game's own boxes show the caster's name alone)."""
+        caster = self.mislead_caster(index)
+        return f"{caster}'s double" if caster else super().creature_name(index)
+
     def in_combat(self) -> bool:
         """SL's, the game's flag read as the byte it is in the sequel (DS:13FAh, IN_COMBAT)."""
         return self.guest.read(self.ds * 16 + game.IN_COMBAT, 1)[0] != 0 and self.fight_on()
@@ -1208,7 +1228,7 @@ class RavGameData(game.GameData):
     def spell_level(self, spell: int) -> int:
         """The spell's level: the sequel's table at DS:0656h (SPELL_STARTS), the first spell of each
         level, a row for wizard spells then one for priest (SL's 7-byte table isn't in the sequel); the mod's
-        new wizard spells, past the table (320-325, 328-336), their own (ravspells.LEVELS, ravhigh.LEVELS: a
+        new wizard spells, past the table (320-325, 328-337), their own (ravspells.LEVELS, ravhigh.LEVELS: a
         defiler's scroll of one, issue #566). 0 for a psionic power or a monster's."""
         if spell in ravspells.LEVELS:
             return ravspells.LEVELS[spell]
@@ -1220,7 +1240,7 @@ class RavGameData(game.GameData):
         return sum(1 for first in self.guest.read(at, SPELL_LEVELS_MOST) if first <= spell)
 
     def no_spells(self, creature: int) -> bool:
-        """SL's, with class restrictions on (DSCLOG2's CAST_ARMOUR: a multiclass preserver casts nothing
+        """SL's, with class restrictions on (DSCLOG2's CAST_ARMOUR: a multiclass preserver casts no preserver spell
         in armour)."""
         return bool(self.rules & game.RULE_RESTRICT) and super().no_spells(creature)
 
@@ -1635,7 +1655,8 @@ RAV_NAME_MOST = 28
 QUICK_LAYOUT = quicksave.Layout(keys=1904, seq=1908, req=1912, save_off=1914, tail_seg=1834, main_ticks=260,
                                 greq=1916, greq_saves=1918, limits=0x14D7, screen_is=0x0DAB,
                                 save_path=0x44F2, camp=None, region_name=region_short, name_most=RAV_NAME_MOST,
-                                name_dots=0, hide_log=False)
+                                name_dots=0, page_letters=(0x2088, 0x20B9), row_chosen=(0x3C4C - 0x47E0, 0),
+                                hide_log=False)
 QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = QUICK_LAYOUT.greq_saves, 1920  # (DSCLOG2's counts of the GREQ chunks written and read)
 
 
@@ -1689,6 +1710,7 @@ DSCLOG2_DAC_CHANGES = 240  # DSCLOG2's header: the palette's changes counted (it
 PANEL_H_MOST = 130  # (DSCLOG2's PANEL_H_MOST: the picture's rows at most)
 
 
+MISLEAD_DOUBLE = 4  # (its creature, as every wizard's summons: DSCLOG2's HS_SUMMONED)
 MASS_CHARM, MC_SUMMONS = 94, 4  # (Mass Charm's spell; the party's summons' side: DSCLOG2's MC_FRIEND)
 
 
@@ -1739,6 +1761,10 @@ class RavDiceLog(dicelog.DiceLog):
             return False
         mine, theirs = (0 if s == MC_SUMMONS else s for s in sides)
         return mine == theirs
+
+    def _weapon_reason(self, index: int) -> Optional[str]:
+        """SL's; nothing hurts Mislead's double (DSCLOG2's MISLEAD_HURT)."""
+        return "it's an illusion" if self.game.illusion(index) else super()._weapon_reason(index)
 
     def _take_text(self, now: float) -> List[str]:
         # GPL 87 names the acting character and always fails both attempts, without
@@ -2134,7 +2160,8 @@ class RavDiceLog(dicelog.DiceLog):
             return []
         foes = self._foes = rings.enemies(self.game)
         out = self._targeting.update(self.game, self.tsr_hdr, True, foes,
-                                     lambda turn, chosen: hitchance.line(self._swings(turn, chosen)))
+                                     lambda turn, chosen: hitchance.line(self._swings(turn, chosen)),
+                                     lambda turn, chosen: any(s.missile for s in self._swings(turn, chosen)))
         on = self.ring_mode != rings.OFF
         changes, = struct.unpack("<H", self.guest.read(self.tsr_hdr + DSCLOG2_DAC_CHANGES, 2))
         if on and changes and changes != self._red_at and not self._gold:  # (RED gold while Alt marks: _marks)
@@ -2478,6 +2505,12 @@ class RavDiceLog(dicelog.DiceLog):
             return False
         table = game.far_pointer(self.guest, self.game.ds, game.CREATURES_PTR)
         return (seg & 0xFFFF) * 16 + (off & 0xFFFF) == table + index * game.CREATURE_SIZE
+
+    def _deaths_pass(self, loading: bool) -> List[str]:
+        """SL's, the hit points, status and most hit points it writes made writable."""
+        if self.game is not None and not loading:
+            self.guest.allow(deathrules.ranges(self.game))
+        return super()._deaths_pass(loading)
 
     def _blast_pass(self, now: float) -> List[str]:
         """Psionic Blast's imagined wounds given back as a fight ends (SL's psiblast.BlastWatch): DSCLOG2's
@@ -3311,9 +3344,16 @@ class RavDiceLog(dicelog.DiceLog):
         """None here: the sequel's Haste aging is _aging_pass's (RULE_AGING, a steady look only)."""
         return []
 
+    @staticmethod
+    def _steady_clock(gone: int) -> bool:
+        """Whether the clock may be GONE seconds on from the last look with no game loaded: NATURAL_JUMP, or the caravan's
+        days and an hour, for what goes by round the trip itself (to the second, a birthday on the way was lost, #1561)."""
+        caravan = travel.CARAVAN * 3600
+        return 0 <= gone <= dicelog.NATURAL_JUMP or caravan <= gone <= caravan + 3600
+
     def _aging_pass(self) -> List[str]:
         """Ages (RULE_AGING, aging.py), on a steady look only (the same party as the last, the clock
-        on by no more than NATURAL_JUMP: not a game being loaded): a starting age for each member
+        on by what _steady_clock takes: not a game being loaded): a starting age for each member
         without one (give_ages), a year for each member's birthday the clock passes from the last look
         (aging.birthdays: those it passes while the Loader watches; the sequel has no place for
         Shattered Lands' count of the clock's years, natural_years_due's flags), and Haste's aging (hasted: a
@@ -3327,7 +3367,7 @@ class RavDiceLog(dicelog.DiceLog):
                   if e.id == game.HASTED_EFFECT}
         before, self._hastes = self._hastes, hastes
         if clock is None or last is None or last[0] != party or last[1] is None \
-                or not 0 <= clock - last[1] <= dicelog.NATURAL_JUMP:
+                or not self._steady_clock(clock - last[1]):
             self._hastes = None  # (what a loaded game has already is not news)
             # (where this watch begins: years before it may be the old 365-day year's, given by an
             # earlier Loader; those after it are watched, the 375-day year's: aging.natural_years).
@@ -3462,6 +3502,7 @@ RavDiceLog.PASS = (
     _own("blast", lambda log, now, loading: log._blast_pass(now)),
     _own("creation", lambda log, now, loading: log._creation_pass(now)),
     _take("kit_tick"),  # (the kits: who is under the open sky, a fight's end)
+    _take("night_vision"),
     _take("answer_look", run=lambda log, now, loading: log._look_answered()),
     _own("labels", lambda log, now, loading: log._labels_tick(now), says=False),
     _own("targeting", lambda log, now, loading: log._target_pass(now)),  # (Tab, Enter and the ring)
@@ -3497,12 +3538,14 @@ RavDiceLog.PASS = (
     _own("panel", lambda log, now, loading: log._panel_pass(now), dicelog.EFFECTS),  # (the combat log's panel)
     _own("night", lambda log, now, loading: log._night_pass(now), says=False),  # (the map by the hour: nighttint)
     _take("effect_changes"),  # (effects starting, ending, put in again)
+    _take("unreached"),  # (a spell that did nothing to anyone: unreached.py)
     _own("aging", lambda log, now, loading: log._aging_pass()
          if log.game is not None and log.game.rules & game.RULE_AGING else None, dicelog.EFFECTS),
     _own("own_party", lambda log, now, loading: log._party_pass(), dicelog.EFFECTS),  # (its weapon specs and features)
     _own("memory", lambda log, now, loading: log._memory_pass(), dicelog.EFFECTS, quiet=True),  # (heapcheck)
     _take("loading"),
     _take("torch_fuel"),
+    _take("deaths"),  # (falling, bleeding and Raise Dead by the book: deathrules.py)
     _take("rest_time"),
     _take("moonlight"),  # (the sword's plus and dice by the hour)
     _own("item_watches", lambda log, now, loading: log._item_watches_pass(), dicelog.LOADED),  # (defilers' scrolls)
@@ -3514,6 +3557,7 @@ RavDiceLog.PASS = (
     _take("itemwatch"),  # (an item gone from the party with nothing ordinary to show for it: the item report)
     _take("area_test"),  # (the area editor's "Test from here")
     _take("trip"),  # (travel by the world map: travel.py)
+    _take("night_vision_load"),
     _own("view", lambda log, now, loading: log._view_pass(loading), dicelog.AFTER_CHECK, says=False),  # (ravview.py)
     _take("quick_saves"),  # (F5, F9, the autosaves: DSCLOG2's QUICK SAVES)
     _take("quest_look"),  # (the Journal tab's quests: the sequel's flags and numbers, ravquests' table)

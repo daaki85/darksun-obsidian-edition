@@ -511,39 +511,16 @@ class AttackTests(unittest.TestCase):
 
 
 class SlotsForTheGameTests(unittest.TestCase):
-    def test_a_slot_spent_is_in_the_helper_at_the_next_look(self):
-        """The stats thread writes the lines as soon as the game's own count changes: the USE screen paints its line once,
-        a few ms after the cast in Dark Sun Recompiled, and showed the count before it (2026-12-26)."""
-        log = make_game()
-        m, count = log.guest.mem, DS * 16 + game.SLOTS_LEFT["Priest"] + 1
-        table = 0x7000
-        log._slots_at = lambda: table
-        log.game.spell_slots = lambda member: [("Wizard", [(1, 2, 2)]), ("Priest", [(1, m[count], 12), (2, 3, 3)])] if member == 0 else []
-        m[count] = 10
-        log._write_slots()
-        log._answer_stats()
-        lines = [bytes([dicelog.SLOT_KEY | 1 << 4]) + b"SPELLS LEFT", bytes([dicelog.SLOT_KEY | 1 << 4 | 1]) + b"WIZ 2/2",
-                 bytes([dicelog.SLOT_KEY | 2 << 4]) + b"SPELLS LEFT", b"", bytes([dicelog.SLOT_KEY | 2 << 4 | 2]) + b"PRI 3/3"]
-        log.game.spell_slots = lambda member: self.fail("worked out again")
-        for left in (9, 10):
-            m[count] = left
-            log._answer_stats()
-            lines[3] = bytes([dicelog.SLOT_KEY | 2 << 4 | 1]) + b"PRI %d/12" % left
-            self.assertEqual(bytes(m[table:table + dicelog.SLOTS_SIZE]), b"|".join(lines).ljust(dicelog.SLOTS_SIZE, b"\0"))
-        m[table] = 0  # (no count changed: nothing written)
-        log._answer_stats()
-        self.assertEqual(m[table], 0)
-
     def test_slot_lines(self):
         """For each kind of spells a heading, then each spell level's slots, each line keyed by
-        the list and level (DSCLOG shows the ones the USE screen is on)."""
+        the list and level (DSCLOG shows the ones the USE screen is on, and puts the casts left before the /)."""
         log = make_game()
         key = lambda lst, level: chr(dicelog.SLOT_KEY | lst << 4 | level)
         log.game.spell_slots = lambda member: {
             0: [("Wizard", [(1, 2, 2), (2, 1, 1)]), ("Priest", [(1, 5, 8), (6, 2, 1)])]}.get(member, [])
         self.assertEqual(log.slots_lines(0).split("|"),
-                         [key(1, 0) + "SPELLS LEFT", key(1, 1) + "WIZ 2/2", key(1, 2) + "WIZ 1/1",
-                          key(2, 0) + "SPELLS LEFT", key(2, 1) + "PRI 5/8", key(2, 6) + "PRI 2/1"])
+                         [key(1, 0) + "SPELLS LEFT", key(1, 1) + "WIZ /2", key(1, 2) + "WIZ /1",
+                          key(2, 0) + "SPELLS LEFT", key(2, 1) + "PRI /8", key(2, 6) + "PRI /1"])
         self.assertEqual(log.slots_lines(1), "")
         # a multiclass preserver in armour: no wizard spells, its priest spells as ever
         log.game.no_spells = lambda member: True
@@ -911,6 +888,12 @@ class SaveTests(unittest.TestCase):
     def test_a_trap_s_spell_is_from_a_trap(self):
         line = make_game()._save_line(0x29, 0x3F, FIREBALL, 5, 13, 15, 14)
         self.assertTrue(line.startswith("Mountain Stalker's saving throw vs Fireball from a trap (spell): d20 = 13"), line)
+
+    def test_one_who_just_fell_is_named(self):
+        """The golem's blow killed them, and its burning's save said "?'s saving throw"."""
+        log = make_game()
+        log.round_order = [(0x50, "Slig", 25)]
+        self.assertTrue(log._save_line(0x50, 0x3F, FIREBALL, 5, 13, 15, 14).startswith("Slig's saving throw vs "))
 
     def test_power_duration_named(self):
         """A monster's power the game names none of (the Red Slaad's 182): named by its effect, and
@@ -1898,6 +1881,22 @@ class SaveTests(unittest.TestCase):
         party(1, 1, 9)
         self.assertEqual(log.hp_changes(2.5), ["  Jellybelly regains 8 HP from Psychic Crush, now 9 HP"])
 
+    def test_a_point_that_is_no_regeneration(self):
+        """Raised from 0 to 1, or cured of the one point missing at rest: neither is the CON's doing."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        m[stalker + game.CREATURE_ABILITIES + 2] = 20
+        struct.pack_into("<h", m, stalker, 0)
+        log.hp_changes(0.5)
+        struct.pack_into("<h", m, stalker, 1)
+        self.assertEqual(log.hp_changes(1.0), ["  Mountain Stalker now 1 HP (+1)"])
+        log._spell_until, log._spell_name = 5.0, "Cure Light Wounds"
+        combatant = next(c for c, i in log.game.combatants().items() if i == STALKER)
+        log._rest_cures[combatant] = ["Cure Light Wounds"]
+        struct.pack_into("<h", m, stalker, 2)
+        self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker regains 1 HP from Cure Light Wounds, now 2 HP"])
+
     def test_regeneration(self):
         """A hit point back by itself, CON 20 or more (the game's own rule): said so."""
         log = make_game()
@@ -1912,6 +1911,10 @@ class SaveTests(unittest.TestCase):
         struct.pack_into("<h", m, stalker, 22)                            #  still the CON's doing)
         self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker regenerates 1 HP (CON 22), now 22 HP"])
         log._spell_until = 0.0
+        for hp in (0, 1):  # (from 0 it is Raise Dead, or the waking after a fight)
+            struct.pack_into("<h", m, stalker, hp)
+            back = log.hp_changes(1.55)
+        self.assertEqual(back, ["  Mountain Stalker now 1 HP (+1)"])
         struct.pack_into("<h", m, stalker, 21)
         log.hp_changes(1.6)
         m[stalker + game.CREATURE_ABILITIES + 2] = 19
@@ -2194,6 +2197,18 @@ class OtherTests(unittest.TestCase):
         cast(1, 73)
         log.hp_changes(60.0)
         self.assertEqual(log._rest_cures, {})  # (none left for a later healing)
+        # ... nor by the last one whose dice are seen (2026-12-28: a Heal's 57 points "from Cure Light Wounds")
+        cast(1, 73), cast(2, 71)
+        log._spell_cast(71, 1.5)
+        for member in (1, 2):
+            at = CREATURES + member * game.CREATURE_SIZE
+            struct.pack_into("<h", log.guest.mem, at, struct.unpack_from("<h", log.guest.mem, at)[0] + 5)
+        lines = log.hp_changes(2.0)
+        self.assertIn(f"regains 5 HP from {spells[2]}, ", lines[0])
+        self.assertIn(f"regains 5 HP from {spells[0]}, ", lines[1])
+        cast(1, 73)
+        log._spell_cast(72, 3.0)  # (another spell, not the rest's)
+        self.assertEqual(log._rest_cures, {})
 
     def test_an_effect_put_on_again_takes_the_old_ones_place(self):
         """The game puts an effect on a creature that has it by taking the old record out and adding

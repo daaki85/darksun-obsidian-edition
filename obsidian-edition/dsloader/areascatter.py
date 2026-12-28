@@ -14,7 +14,7 @@ import struct
 from collections import ChainMap, Counter
 from typing import NamedTuple
 
-from . import areaart, areapiece, areas, arealook, islesart, regionmap as art
+from . import areaart, areapiece, arealook, islesart, regionmap as art
 from .areacheck import open_square
 from .areas import COLS, OBJECT, ROWS, SQ, square
 

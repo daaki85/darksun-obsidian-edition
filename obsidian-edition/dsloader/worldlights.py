@@ -126,6 +126,8 @@ def profiles(gd, ravager, *, daytime_sky=None):
 LIT = 0x80  # (a profile's kind byte: the thing stands in a light; the kinds are 1-8)
 DARKNESS = 6  # (a continual darkness lantern's kind)
 IN_DARK = 0x40  # (... the thing stands in magical darkness: the helpers' IN_THE_DARK)
+NIGHT_EYES = 0x20  # (... the thing sees in the dark: nightvision.py, the helpers' SEES_BY_NIGHT)
+MARKS = LIT | IN_DARK | NIGHT_EYES  # (light_sizes.inc's LIT_BITS)
 CONTINUAL = 3  # (continual light: the coin's, the lantern's, the psionic orb's)
 COOL_TORCH, COOL_LANTERN = 7, 8  # (kinds 1 and 2 in the coin's blue-white: gearlight.py's)
 DARK_RADIUS = 60  # (the coin's: Daaki's, 2026-12-22)
@@ -171,7 +173,7 @@ def _scene(gd, ravager: bool, world: bytes, equipped: bytes, radii):
     sizes = reach(radii)
     out = [(equipped[t], place(t) + (sizes[equipped[t]],)) for t in range(4) if equipped[t] in CARRIED]
     for t in range(COUNT):
-        kind = world[2 * t] & ~(LIT | IN_DARK)
+        kind = world[2 * t] & ~MARKS
         if kind in sizes:
             out.append((kind, centre(data, t, (kind, world[2 * t + 1]), ravager) + (sizes[kind],)))
     return out, place
@@ -207,10 +209,10 @@ def dark_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII) -
     return out
 
 
-def with_lit(world: bytes, lit, dark=()) -> bytes:
-    """WORLD with LIT set in each lit thing's kind byte and IN_DARK in each darkened one's."""
+def with_lit(world: bytes, lit, dark=(), eyes=()) -> bytes:
+    """WORLD with LIT set in each lit thing's kind byte, IN_DARK in each darkened one's and NIGHT_EYES in EYES'."""
     out = bytearray(world)
-    for things, bit in ((lit, LIT), (dark, IN_DARK)):
+    for things, bit in ((lit, LIT), (dark, IN_DARK), (eyes, NIGHT_EYES)):
         for thing in things:
             out[2 * thing] |= bit
     return bytes(out)

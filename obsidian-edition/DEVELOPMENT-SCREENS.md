@@ -38,6 +38,7 @@
 - [Showing what can be used: Alt](#showing-what-can-be-used-alt)
 - [Scrolling the map](#scrolling-the-map)
 - [M, U and I: open a screen, close it again](#m-u-and-i-open-a-screen-close-it-again)
+- [Keys that close a box, and replies by number](#keys-that-close-a-box-and-replies-by-number)
 - [The whole party in view](#the-whole-party-in-view)
 - [The view in fights](#the-view-in-fights)
 - [Looking round in the enemies' turns](#looking-round-in-the-enemies-turns)
@@ -969,7 +970,7 @@ The Loader writes the lines (`DiceLog.slots_lines`, `_write_slots`, only when
 they change): for each kind of magic the member casts, a heading (`SPELLS
 LEFT`, or `NO SPELLS IN ARMOUR` for a multiclass preserver's wizard spells
 when the class restrictions bar them, `game.no_spells`) and a line a spell
-level (`PRI 3/5`), each keyed by its first byte (`SLOT_KEY` 80h, the list
+level (`PRI /5`), each keyed by its first byte (`SLOT_KEY` 80h, the list
 shifted 4, the level; 0 the heading), "|" between them. The numbers are
 `game.spell_slots`: the slots left from the game's own counts, and the most
 with WIS's bonus (`max_spell_slots`), at the levels the class levels reach
@@ -1719,6 +1720,25 @@ second key's interrupt between the two took the key and the read waited for ever
 (`MK_READ`), and both give the same key. `PANEL_TICK` clears `OVERHEAD` when the
 map runs again.
 
+## Keys that close a box, and replies by number
+
+From the playtest of 2026-12-27, in both games. All of it is in DSUN.EXE, and the comments beside the patches in `gamepatch` have the addresses.
+
+A window's routine gets a key as an event of kind 6.
+
+- **The talk's window** looked keys up in a table of its own and dropped the rest. With one reply to choose, Escape, Space and Enter choose it now.
+  6 to 9, on the row or the number pad, choose the replies under MORE, by the numbers that the log and the Journal give them.
+- **The Look box** took no key. Its routine for keys is put at DS:A11Bh as it opens.
+- **The defeat window** waits for any event, not for a click alone.
+- **A name being typed** ends with Escape, except on the creation screen, where Escape would leave without the character.
+
+**Clicks and Enters that do nothing** get a line in the log (`targeting.py`). It comes `QUIET` seconds after Enter, or after the attack pointer
+became the walk arrow, if there has been no step, blow or window since.
+
+**Spells that reached nobody** (Aid, Bless, a cone) get theirs from `unreached.py`.
+
+**LOAD at the title** opens on the page of the save made last (`quicksave.py`, `_page_at_title`). Afterwards the page used last is put back.
+
 ## The whole party in view
 
 ([In the features page](FEATURES.md#the-whole-party-in-view).)
@@ -1765,7 +1785,8 @@ off again, so nothing else (a creature's own walk, a fight, a save) sees them. `
 (`NS_IMAGE+138`, over `mov word [1F8h],1` once a member's goal is chosen, 20C8Ch) gives a member the game
 sends to the leader's square the square round the leader nearest it that is free and no other member's goal
 (sides before corners), and skips the goal's setting when that is the goal it has already, so it doesn't step
-to and fro. The routines are `shared_routines.inc`'s SHARED_formation_marks. In Wake of the Ravager the same
+to and fro. The routines are `shared_routines.inc`'s SHARED_formation_ends and SHARED_formation_marks (the marks in
+each helper's tail). In Wake of the Ravager the same
 routine: `formation_in` 23F82h, `formation_out` 245A9h, `formation_room` over `mov byte [442h],1` at 24557h,
 DSCLOG2 sites 105 to 107 (the tail's); its things at `DS:67BBh`, 25h bytes each, the tiles' pointer `DS:538h`.
 A leader the player walks onto someone's feet still stands there: only the members' squares are chosen. The
@@ -2030,6 +2051,10 @@ sat right of centre: the game's 4th level has 16 wizard spells, and with the new
 Loader's copy of RESOURCE.GFF (`icons.py`'s chunks) has the first 18 places six to a row, 19 apart,
 filled row by row and centred where the seven columns were (x 38 to 133): room for 18, one more than any level offers, and
 the last three stay as they are. The routine and its clicks are the game's: only the places move.
+
+**Its words stay.** The opening routine writes "CHOOSE A SPELL," and the chooser's name after the window is drawn; LEVEL and CANCEL drew the
+window anew without them. `spell_words_stay` ends both in the opening's last part (858B4h; the sequel's 934D1h), called as a routine whose
+frame `spell_words_frame` makes where a closed page's drawing was.
 
 ## More saves
 

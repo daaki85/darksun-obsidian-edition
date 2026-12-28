@@ -6,6 +6,7 @@ the mends; the blink in DOSBox. The finds: spells.md 2, grey-isles.md 7 and 8, d
 | Where | What was done | Without the mend | With it |
 |---|---|---|---|
 | Shattered Lands, `fountain-user`, the fight | `storefill.py 0`, a foe killed, turns ended | in round 2 every figure gone, then the fountain, the bones and the table; shadows stay. A screen opened and closed brings them back for a turn | 2 rounds, all drawn |
+| The same fight, the next limit: the picture table's 300 slots | `storefill.py --table 0`, `hp.py 60`, `autoplay.py` to the party's defeat in round 9 | not tried | all drawn, the table at 300 throughout; the store went from 762,032 to 809,100 of its 1,789,952 bytes |
 | Wake of the Ravager, the save of wake-first-half's `feyr-in-fire`, a fight | `storefill.py rav 0`, turns fought, foes at 1 hit point | all drawn: the picture table fell from 147 slots to 31, and later from 32 to 29, by itself | (no mend needed) |
 | Shattered Lands, areas 10h (40, 40) and 19h (47, 66) at midnight | `startat.py`, `gameclock.py 0` | orange sand, bright green trees | both as blue as the rest |
 | Wake, area 1 (100, 50) at midnight | `startat.py --rav`, `ravclock.py 0` | yellow-green undergrowth | gray at first, the trees dark blue-green: it read as dead ground. Played again with `LEAF_RED`, at (106, 35): grass, bushes and trees all dark blue-green, grass lighter than the undergrowth |
@@ -46,3 +47,6 @@ original's own GPLDATA.GFF, the unmodded game itself not played.
   floor right of the car.
 - **The party on an area map is one blue dot** (one of the map's own dots in size): look closely before saying there is none.
 - Region 3Eh: flag 478 clear is the first arrival (the mountains, columns 0 to 45), set is any later one (put in the temple's hall).
+- **A full picture table is no end of the pictures**: `PIC_REUSE` gives a new one the slot of one out of memory that nothing on the map names. Its search for a gap still
+  stops at the store's old size (`CACHE_STORE` B5000h in dsclog.asm), so above it the store only grows, by some 5 KB a round in that fight: raise it with the next helper change.
+- **A lost Xvfb**: `start.sh` starts one of 1024x768, too small for a 1920x1080 window. Start the big one by hand first.

@@ -27,6 +27,7 @@
 - [Creature size](#creature-size)
   - [Wake of the Ravager's weapons](#wake-of-the-ravagers-weapons)
 - [Held targets](#held-targets)
+- [Bleeding and Raise Dead](#bleeding-and-raise-dead)
 - [The Cloak of Displacement](#the-cloak-of-displacement)
 - [The Cloak of Arachnida](#the-cloak-of-arachnida)
 - [Attacks of opportunity](#attacks-of-opportunity)
@@ -101,8 +102,9 @@ header's `PICK_ON` and `SKILLS_ON` bits (always all set by the Loader now, but t
 How: DSCLOG adds the classes' limits where the game checks an item against
 the classes allowed to use it (`INT CDh`; `DUAL_WARRIOR` lets a human thief or
 preserver who was a warrior, or a thief who was a cleric, wear that class's
-armour), a multiclass (or warrior-and-preserver human's) armour where the game
-checks for "No spell use" (`INT CCh`, `CLASS_AND_WARRIOR`), and a thief's armour
+armour), a multiclass one's (or a human's who changed class to or from preserver) armour where the game
+checks for "No spell use" (`INT CCh`: 0 casts, 1 priest spells alone, 2 nothing;
+the test at 89B4Dh knows no spell, so its five callers weigh the answer: `gamepatch.ARMOUR_CASTS`), and a thief's armour
 that isn't light at the end of the thief skill routine (`PROBE_BELT`: every
 skill 0) and where an attack's backstab is set (`PROBE_STEALTH`'s `THIEF_REAR`),
 both through `THIEF_HEAVY`. (`dsloader/restrict.py` says the same in Python, for
@@ -147,8 +149,11 @@ passes the old (`tests/test_ravrestrict.py`'s `test_dual_classed_specs_back` aga
 `restrict.allowed`). `CAST_ARMOUR` (site 21, `cast_armour`: 84F6Eh, `mov
 ax,1`, the "yes" of the casting case, 84EE7h, of the sequel's "can this creature do it", 84E94h, which
 reads the effect bits through 608h:25h: Can't Cast 68 is `test byte [bp-8],10h` there, never asked by
-number) is `PROBE_NO_CAST`: a multiclass preserver in armour, a helm too, or a human preserver and
-warrior, can't cast; the dice log's `no_spells` follows it. A new character's gear its classes can't
+number) is `PROBE_NO_CAST`: for a multiclass preserver in armour, a helm too, or a human who changed
+class to or from preserver, it answers 1 (priest spells alone), else 2 (the routine's own no is 0). The five places that ask (the
+quick spells' icons, 59EA3h and 5A570h, a click on one, 5A174h, the USE screen's CAST, 973ABh, and its lit
+picture, 97A56h) add the spell's list to it (`ravager.ARMOUR_CASTS`; the icons' "is it a wizard's" is
+an `NS_CMP`, so the mod's new spells count right). The dice log's `no_spells` follows it. A new character's gear its classes can't
 use is left behind as SL's is (`weaponchoice.class_gear`, from `RavDiceLog._gear_pass` after the
 kit's own step, `ravkitstart.kit_gear`). [Played](../playtest/logs/2026-11-22-ravager-class-restrictions.md):
 the equip test, the thief skills, casting in armour and the backstab in a fight.
@@ -397,7 +402,7 @@ In Wake of the Ravager (`RULE_CON` in `RULES_PORTED`) both routines are SL's: re
 the race's at 83A56h) and by the second saving-throw routine's modifiers (8DFC4h, at 8E067h: a save with
 no spell). DSCLOG2's `REGEN_SITE` (site 35, `regen_rate`, 26599h), `RACE_SAVE` (site 177, `race_save`,
 83A56h: the sheet's race +12h, the creature's CON +1Bh, DI the modifier; the sequel's wizard spells 0-72h
-and 320-336 but its priests' 326 and 327), `RACE_POISON` (site 178, `race_poison`, 8E067h: no spell, so its
+and 320-337 but its priests' 326 and 327), `RACE_POISON` (site 178, `race_poison`, 8E067h: no spell, so its
 paralysis/poison/death save taken as against poison, as the game did, and its rod/staff/wand save) and
 `CON_SAVE` (site 36, `con_save`, 1D36Bh) do what DSCLOG's do, each with the rule; `race_bonus` is
 `shared_routines.inc`'s. Played 2026-12-15 in the Tyr ambush (the Draxans made dwarves: +5 against
@@ -611,13 +616,13 @@ thri-kreen's antennae greyed were tried and left out). Verified in play (no log 
 
 In Wake of the Ravager (`RULE_AGING` in `RULES_PORTED`) the Loader's `RavDiceLog._aging_pass` does it
 all, four times a second on a steady look (the same party, the clock on by no more than
-`NATURAL_JUMP`): `give_ages`, each member's birthdays the clock passes from the last look
+`NATURAL_JUMP`, or by the caravan's days, `_steady_clock`): `give_ages`, each member's birthdays the clock passes from the last look
 (`aging.birthdays`, [Natural aging](#natural-aging)), and Haste's aging for each Hasted effect (42) not there at the last look (`hasted`).
 The age is kept alone in the sheet's +41h (`SHEET_AGE` there, `AGE_PLAIN`: no roll and no weapon specs
 beside it), a byte no instruction of the sequel's touches; the only other such bytes, +3Dh and +3Fh,
 hold CHARTRAN's kit and second sphere. The sequel's flags have no place for SL's count of the years,
 so only the birthdays the clock passes while the Loader watches count (as in SL now): one crossed with the
-Loader not running, or inside one jump of the clock of more than `NATURAL_JUMP` (49 hours: the caravan's two days and one more), is lost.
+Loader not running, or inside one jump of the clock of more than `NATURAL_JUMP` (49 hours) that isn't the caravan's ten days, is lost.
 None is counted twice: the age is saved with the sheet (seen: saved and loaded again, the four ages
 came back the same, and the dice log gave none again), and a load's first look only records. Dead is the sequel's status 7 (`RAV_DEAD_STATUS`, bound to `kalzith.DEAD_STATUS`
 by `apply_layout`). DSCLOG2's `PROBE_CHAR` writes `AGE: 23` between SP and STR (`AGE_Y` 2Bh, SL's `AGE_INV_Y`: the sequel draws
@@ -922,6 +927,33 @@ line is written still reads right (an older DSCLOG's entries fall back to `GameD
 The attack's line says HIT, with `Paralyzed: hit
 automatically, for normal damage (AD&D's held target)` under it, and the damage line has no x2.
 
+## Bleeding and Raise Dead
+
+`deathrules.py`, the switch `death_rules`, both games, party members only. All of it is the Loader's: with no Loader attached
+the games' own rules hold. From the Dungeon Master's Guide's "Hovering on Death's Door" (pp. 74-75) and the Player's
+Handbook's Raise Dead (p. 224) and table 3 (p. 15).
+
+**Bleeding.** Both games set a fallen creature's hit points to 0 (SL 5859Ah, Wake 5CBE4h), so how far below 0 a member is
+lives in the Loader (`Bleeding.below`), and only while the fight lasts. The helpers' `OVER_COUNT` adds what each blow took past the last hit point
+to a word for each party member (`OVER`, header +1914 in DSCLOG, +2166 in DSCLOG2), and the Loader reads what it has grown by, so a 6 on
+somebody with 2 left starts them at -4. `Bleeding.tick`, on every pass in a fight, sees who is
+newly Out Cold; `Bleeding.round`, called with the round's initiative lines, takes a point from each, or binds the wounds when a
+companion had a turn beside them since the last round and neither attacked nor cast (`acted`). At -10 the status becomes the
+game's own Dead, so the raising, the defeat and the sharing of XP are the games' own. A cure or the fight's end wakes the
+fallen as ever, and `tick` forgets them. A game loaded with somebody Out Cold in a fight starts them from 0. Hit points that
+Psionic Blast took are imagined: a member it alone put down doesn't bleed.
+
+**Raise Dead.** A raising is known by its signs: a member Dead at the last pass, now able to act, with a point of CON less, the
+same name and the same race (Reincarnation changes the race). So the scripts' raisings are covered as well. In Shattered Lands
+the d100 is the Loader's; Wake rolls its own at 667C1h, whose chance, (CON - 9) x 5 + 70, is higher than the book's from CON 14
+to 17, so a roll the book fails is made a failure here. The d100 and the raising can come through a few passes apart, and wait
+for each other (`ROLL_PASSES`). A failure is status 8, Gone, in both games. The lost CON's hit points come off the sheet's most
+at once (`_lose_hp`); the games' next level works the total out from CON again. Shattered Lands' raised one gets
+four effects of its own (`WEAK`: No Attack, No spell use, Stuck, Mind Bar) with no timer, for Wake's 41h to 44h; a rest or
+Free Action takes them off. They are the game's records, so a save keeps them.
+
+Verified in play in both games, 2026-12-27 ([log](../playtest/logs/2026-12-27-death-rules.md)).
+
 ## The Cloak of Displacement
 
 ([Among the items](ITEMS.md#the-mods-new-items).) The *Dungeon Master's Guide*'s cloak: the first attack
@@ -1218,7 +1250,15 @@ chance, d100 or spells known, result; `DiceLog._learn_lines`). At a level up
 (and a new preserver's picks), `PROBE_PICK_LIST` drops the game's list's
 spells of a full level, and `PROBE_PICK_ANY` (`PICK_INT_ANY`) doesn't open
 CHOOSE A SPELL when no unknown wizard spell is left at a level on offer that
-isn't full.
+isn't full (never above 5th: the new priest spells are of 6th).
+
+No page of it is empty while another has a spell (both games; Daaki,
+2026-12-28). `PICK_PAGE_HAS` says whether a level has a spell to offer: for a
+preserver one unknown at a level that isn't full, for a Shinobi one of its own.
+The window opens on the highest such level (`PROBE_PICK_LEVEL`), and its LEVEL
+button (`PICK_NEXT`, a `VEC_CR_SPELLS` site at 85BEDh, `sar dx,1 / mov
+[4AECh],al`) goes to the next one up, round from the highest to the lowest. If
+only one page has any, LEVEL stays on it.
 
 A Shinobi (kits): the same check whether the character on show may learn its
 spell (8B6D3h, `or ax,ax` before the jump to CANNOT LEARN FROM THIS ITEM) goes
@@ -1277,7 +1317,9 @@ spell level a page (DS:43ECh, LEVEL pages through them) from the highest it cast
 `PICK_ANY` (`INT F0h`, "mov [bp-2],ax / or ax,ax" at 9317Fh, SL's 85580h) gives the highest level it
 casts with room (a spell not known and fewer known than INT's most), or 0 and no window; `PICK_PAGE`
 (`INT F2h`, "mov [43ECh],al" at 93487h, the sequel's own need) opens the window on that level;
-`PICK_LIST` (`INT F1h`, "mov di,ax" at 93246h, SL's 8563Fh) empties a page whose level is full. (The
+`PICK_LIST` (`INT F1h`, "mov di,ax" at 93246h, SL's 8563Fh) empties a page whose level is full. The LEVEL
+button's site (`PICK_TOP`) goes to the next level with a spell left, as SL's `PICK_NEXT`, for a thief's and a
+Shinobi's pages too; Rift, on no page, doesn't count. (The
 game's own count from the class level past spell level 10 reads the priest rows: with the rule it
 stops at the highest spell level.) Played: [scrolls](../playtest/logs/2026-11-21-ravager-int.md), [the
 level up](../playtest/logs/2026-11-21-ravager-int-levelup.md).
@@ -1433,7 +1475,7 @@ Tests: `tests/test_enemyspells.py`. [Played in both games](../playtest/logs/2026
   INT and number, not past its NOPs: counted from there first, the wait came out two bytes early in the rest's end.
 - **The log**: `KIND_REST` with `RS_TIME`: a trip or a wait, its seconds, the two areas, the wait asked for. A rest's own
   hours are read off the clock once its members' lines are told (`DiceLog._rest_pass`).
-- **Not done**: the drugged wine at the elven caravan (GPL 29) passes no hours, and two days with Tyr's caravan are no
+- **Not done**: the drugged wine at the elven caravan (GPL 29) passes no hours, and ten days with Tyr's caravan are no
   rest.
 
 ## Resting as in AD&D
@@ -1779,9 +1821,11 @@ properties a kind, its resistance class at +A8h, a class's four masks at +D2h an
 12 bytes a class; `monsters.MonsterTables` reads the running game's). A creature's kind is its
 record's +16h (0 people: no hit powers, 7A6BAh, and no special actions, 5A954h/57BACh).
 
-- Data: `babau_poison` (kind 3: bit 24, the corroding touch 186/187, for bit 15: the last natural
-  attack set casts 119, the priests' Poison), `blue_slaad_poison` (17: bit 25, disease, for 15);
-  `styr_kind` (38, unused: bit 31, 185 one turn in four, and bit 10; class 11 already), `djinn_kind`
+- The Babau (kind 3: bit 24, the corroding touch 186/187) and the Blue Slaad (17: bit 25, disease 184, 1 in 10) are
+  the game's. Up to 3.0.1 the mod gave both the manual's "deadly poison" (bit 15: the last natural attack set casts 119,
+  the priests' Poison), and one failed save killed at once (Daaki's choice, 2026-12-27; the *Monstrous Manual*'s Blue
+  Slaad has the disease too).
+- Data: `styr_kind` (38, unused: bit 31, 185 one turn in four, and bit 10; class 11 already), `djinn_kind`
   (39: nothing), `tari_kind` (40: bit 25); `shadow_cold` (class 4's first mask 0139h to 013Dh: cold
   0%) and `greater_shadow_class` (kind 13 class 11, whose 100% rule held the spells' MAGIC bit, to 4).
 - `SHADOW_DRAIN` (`shadow_drain`, 7A9ABh in 7A9A7h(target, attacker, bit dword, power), `mov
