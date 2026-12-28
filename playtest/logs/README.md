@@ -1154,3 +1154,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-28](2026-12-28-windows-open-whole.md) | The inventory and talks opened half drawn, both games: the cause, how long, the mend; a fight's start with a member on a follower's square, both games |
 | [2026-12-28](2026-12-28-mislead.md) | Mislead in Wake: the double, who strikes at it, its end |
 | [2026-12-28](2026-12-28-helper-room.md) | Five routines moved to the helpers' tails, both games: walks, dust and a leak tour on the new build |
+| [2026-12-28](2026-12-28-high-priest-spells.md) | Four 9th and 10th level spells for Wake's clerics: what each does, its pictures, four faults mended |

@@ -1,0 +1,24 @@
+# 2026-12-28: four high spells for Wake's clerics, played
+
+Under test: `claude/high-priest-spells`: Shooting Stars (fire 9th), Storm of Vengeance (water 9th), Mountainous Barrier (earth 9th) and
+Elemental Swarm (every element, 10th). Wake of the Ravager only. DOSBox, and Recompiled at 1920x1080, from `ravager-after-ambush`, Thy'rokh a
+priest of each element in turn, the foes' hit points raised to 400 in memory, nothing saved. The steps:
+[2026-12-28-high-priest-wide.sh](files/2026-12-28-high-priest-wide.sh).
+
+- **Shooting Stars**: 6d10 to everyone within 5 squares, the party too, saves at -4; then a 48-point star on up to four foes, never on the
+  party. The rain covers the area and draws in for about a second.
+- **Storm of Vengeance**: acid, lightning (four foes there, 8d8, saves), hail (3d10 to both sides, no save), then wind with Can't Cast in the
+  character box. The clouds stand at the back of the area, so the fighters stay in sight.
+- **Mountainous Barrier**: the crags rise, take 10d6 (save: none) from who stands there and stay as a wall.
+- **Elemental Swarm**: air, earth, fire and water each come. Plain weapons do nothing to them, their own resistance. The earth elemental hit a
+  Thug for 34 on its turn.
+
+Faults found in play and mended:
+
+- Shooting Stars struck nobody: the record's reach (+9) was still Flame Strike's one square.
+- The game takes an instant spell's picture away in a tenth of a second. The rain now stays a second.
+- The new areas' size was written a byte early, so the rain bunched up in the middle. Volcanic Circle has had the same fault since it came in: its
+  mended picture wasn't cast in this play.
+- A wide picture of the rain covered so much that Recompiled's wide view left it out. It is one small drawing scattered now.
+
+Not tried: two storms at once, the wizard's summons while an elemental is out, a save and load with a storm up. Water: none new.
