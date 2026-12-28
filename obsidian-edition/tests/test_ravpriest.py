@@ -121,6 +121,26 @@ class SwarmTests(DoubleTests):
         sheet = self.get(SHEETS, SUMMONED * SHEET, SHEET)
         self.assertEqual((struct.unpack_from("<HH", sheet, 8), sheet[0x1E]), ((points, points), 20))
 
+    def swing(self, d20, mode, attacker=1, target=6, fighting=1):
+        """The natural 20's test at the attack routine, ZF as it goes back: whether the attack hits by it alone; the d20."""
+        src = helper_source()
+        self.put(DS - constant(src, "PP_DGROUP") + constant(src, "QS_FIGHT_SEG"), 0x19, struct.pack("<H", fighting))
+        self.put(DS, constant(src, "TARGET"), struct.pack("<H", target))
+        self.put(STACK_SEG, 0x200 + 0x16, struct.pack("<HH", mode, attacker))
+        self.put(STACK_SEG, 0x200 - 6, struct.pack("<H", d20))
+        self.run_site("held_hit_storm")
+        return bool(self.m.reg("EFLAGS") & 0x40), struct.unpack("<H", self.get(STACK_SEG, 0x200 - 6, 2))[0]
+
+    def test_no_missile_hits_in_the_winds(self):
+        """A missile from or at a creature in the storm's winds misses on a 20; a blow in hand, a missile between others
+        and the shot that starts a fight are the game's."""
+        self.put(TSR, self.sym["st_in"], bytes((1 << 6,)))
+        self.assertEqual(self.swing(20, 2), (False, 1))
+        self.assertEqual(self.swing(15, 2, attacker=6, target=1), (False, 1))
+        self.assertEqual(self.swing(20, 1), (True, 20))
+        self.assertEqual(self.swing(20, 2, target=3), (True, 20))
+        self.assertEqual(self.swing(20, 2, fighting=0), (True, 20))
+
 
 for name in [n for n in dir(DoubleTests) if n.startswith("test_")]:  # (DoubleTests' own run in test_mislead)
     if name not in SwarmTests.__dict__:

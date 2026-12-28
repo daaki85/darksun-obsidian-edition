@@ -1241,7 +1241,7 @@ spell of its elements, so there is no known bit: `NP_TABLE` gives each its spher
 - **Storm of Vengeance** (water 9th, p. 121). Stinking Cloud's record and area, 3 squares every way, 10 rounds. The cast itself does nothing.
   `STORM_PASS`, after Whirlwind's pass at a round's start, puts the stage's row (`ST_ROWS`, `ravpriest.STAGES`) in the record as the game reads
   it and goes through who stands in the area. Lightning takes the caster's foes only (`NP_FOE`), six of them. The winds give Can't Cast for **two**
-  rounds, since the game's clock takes one off right after the pass; `RW_STORM_T` spoils missiles by 100. Two storms at once share one
+  rounds, since the game's clock takes one off right after the pass; `HELD_HIT_STORM` makes a missile's d20 a 1. Two storms at once share one
   round count. The book's deafness and the caster's concentration are left out.
 - **Mountainous Barrier** (earth 9th, Dragon Kings p. 130). Wall of Stone's record; its area's copy has the acting bit too, and `NP_RISING` lets
   it act only as it rises, once a creature (`WW_GATE`). It lasts as Wall of Stone does.

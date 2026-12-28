@@ -4377,7 +4377,7 @@ class DiceLog:
             self._spell_until = 0.0
             out = self.flush(now, force=True) + self._attack(e)
             self.deaths.bleeding.acted(e.arg(0x18))
-            if len(out) >= 2 and out[-2].endswith(("-> miss", "-> miss (Cloak of Displacement)")):
+            if len(out) >= 2 and out[-2].endswith(("-> miss", "-> miss (Cloak of Displacement)", "-> miss (Storm of Vengeance)")):
                 self._float(e.glob[0], labels.MISS, labels.MISS_INK, now)
             self._arrows_left(e, now)
             return out
@@ -4764,7 +4764,9 @@ class DiceLog:
         hit = d20 == 20 or (d20 != 1 and d20 >= need)
         # AD&D's held target (RULE_HELD, DSCLOG's HELD_HIT): a Paralyzed or Out Cold one is hit whatever the d20
         held = self._helpless(e)
-        hit = (hit or bool(held)) and not e.displaced
+        spoiled = self._spoiled(attacker_combatant, target_combatant, mode)
+        why = "Cloak of Displacement" if e.displaced else spoiled
+        hit = (hit or bool(held)) and not why
         note = " (natural 20)" if d20 == 20 else " (natural 1)" if d20 == 1 else ""
 
         self._last_attacker = g.creature_name(attacker)
@@ -4797,7 +4799,7 @@ class DiceLog:
         needs = ("hits on anything but a 1" if need <= 2 else "only a 20 hits" if need > 20 else f"needs {need}+")
         head = (f"{g.creature_name(attacker)} attacks {target}{how}{with_what}: d20 = {d20}{note}, "
                 f"{needs} ({chance}%), hits AC {thac0 - d20}, target AC {ac} -> {'HIT' if hit else 'miss'}"
-                + (" (Cloak of Displacement)" if e.displaced else ""))  # (why, for the panel: it leaves the working out)
+                + (f" ({why})" if why else ""))  # (why, for the panel: it leaves the working out)
         # an attack with no weapon (claws, a bite, fists) has no skill, and the kits' for no weapon (DSCLOG's
         # KITS_NATURAL); its item type is a leftover (a thri-kreen's gythka's, at its bite)
         bare = item == -1
@@ -4822,9 +4824,15 @@ class DiceLog:
         out = [head, "    " + breakdown]
         if e.displaced:
             out.append("    Cloak of Displacement: the first attack on its wearer in a fight misses")
+        elif spoiled:
+            out.append(f"    {spoiled}: no missile hits in its winds")
         elif held:
             out.append(f"    {held}: hit automatically, for normal damage (AD&D's held target)")
         return out
+
+    def _spoiled(self, attacker: Optional[int], target: Optional[int], mode: Optional[int]) -> Optional[str]:
+        """The spell that makes this attack miss whatever the d20, None for none: the sequel's (RavDiceLog)."""
+        return None
 
     def _night_hit(self, attacker: Optional[int], attacker_combatant: Optional[int],
                    target_combatant: Optional[int]) -> Optional[Tuple[str, int]]:

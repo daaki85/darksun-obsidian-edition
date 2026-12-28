@@ -83,6 +83,22 @@ class WindsTests(unittest.TestCase):
         self.assertNotIn(("Reverse Winds", -5), self.log._after_setup(0, 21, blow))
         self.assertNotIn(("Reverse Winds", -5), self.log._after_setup(0, 3, missile))
 
+    def test_missile_into_a_storm(self):
+        """A Storm of Vengeance's winds: no missile from or at a creature in them hits, a blow in hand does, and Tab's
+        chance leaves the sling out; nothing on a helper without STORM_OFF, whose word there is another's."""
+        self.guest.mem[TAIL_SEG * 16 + 0x700 + (21 >> 3)] |= 1 << (21 & 7)
+        struct.pack_into("<H", self.guest.mem, HDR + ravlog.RAV_STORM_OFF, 0x700)
+        self.assertIsNone(self.log._spoiled(0, 21, 2))
+        struct.pack_into("<H", self.guest.mem, HDR + ravlog.HDR_LEN, ravlog.STORM_HDR_END)
+        self.assertEqual(self.log._spoiled(0, 21, 2), "Storm of Vengeance")
+        self.assertEqual(self.log._spoiled(21, 0, 2), "Storm of Vengeance")
+        self.assertIsNone(self.log._spoiled(0, 21, 1))
+        self.assertIsNone(self.log._spoiled(0, 3, 2))
+        swings = [hitchance.Swing("Shadowseeker", False, 12, thac0=13, ac=1),
+                  hitchance.Swing("Leather Sling", True, 12, thac0=13, ac=1)]
+        with mock.patch.object(dicelog.DiceLog, "_predict", lambda self, a, t: list(swings)):
+            self.assertEqual([s.weapon for s in self.log._predict(0, 21)], ["Shadowseeker"])
+
     def test_tab_chance(self):
         """Tab's line: the sling 5 worse at a marked target, the blade not; In Pain 4 worse on both."""
         swings = [hitchance.Swing("Shadowseeker", False, 12, thac0=13, ac=1),

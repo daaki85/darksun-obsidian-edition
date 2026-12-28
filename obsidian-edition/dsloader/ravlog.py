@@ -745,6 +745,7 @@ FK_VIEW_REDRAW, FK_SQUARES_ON, FK_LIGHT = 1922, 1924, 1926
 RAV_NIGHT_OFF, NIGHT_HDR_END = 2138, 2140  # DSCLOG2's NIGHT_OFF (NIGHT_ON's offset in the tail), its header's end then
 RAV_FESTIVAL_DAY, FESTIVAL_HDR_END = 2140, 2142  # DSCLOG2's FESTIVAL_DAY (the shops' festival discount), its header's end then
 RAV_RW_OFF, RW_HDR_END = 2142, 2144  # DSCLOG2's RW_OFF (RW_NOW's offset in the tail, RW_LAST after it), its header's end then
+RAV_STORM_OFF, STORM_HDR_END = 2174, 2176  # DSCLOG2's STORM_OFF (ST_IN's offset in the tail), its header's end then
 RW_BITS, RW_TO_HIT = 512 // 8, 5  # (Reverse Winds' marks, a bit a combatant; DSCLOG2's RW_TO_HIT)
 # The night tint's open maps and roofed floors (nighttint.NightTint's OUTDOORS and INDOOR_TILES): Humbleton's map
 # (region 1) holds the forest and, in its west corner (x 0-23, y 0-56), Ptar's cave, whose floors (tiles 132-177)
@@ -2750,13 +2751,15 @@ class RavDiceLog(dicelog.DiceLog):
     def _predict(self, attacker: int, target: int) -> List["hitchance.Swing"]:
         """dicelog's chance to hit, with what the sequel's own to-hit routine adds (_routine_parts), and the
         parts DSCLOG2 adds at the swing (_after_setup): In Pain's -4 on every swing, Reverse Winds' -5 on a
-        missile from or at one in the winds."""
+        missile from or at one in the winds, and no missile at all in a Storm of Vengeance's."""
         swings = super()._predict(attacker, target)
         if not swings:
             return swings
         try:
             pain = 4 if ravspells.PAIN_EFFECT in self.game._effect_ids(attacker) else 0
             winds = RW_TO_HIT if self.in_winds(attacker) or self.in_winds(target) else 0
+            if self._spoiled(attacker, target, 2):  # (no missile: no chance to give)
+                swings = [s for s in swings if not s.missile]
             routine = {missile: -sum(n for _, n in self._routine_parts(attacker, target, not missile))
                        for missile in {s.missile for s in swings}}
         except (struct.error, IndexError, ValueError):
@@ -2771,13 +2774,27 @@ class RavDiceLog(dicelog.DiceLog):
     def in_winds(self, combatant: Optional[int]) -> bool:
         """Whether COMBATANT is in Reverse Winds' swirl (DSCLOG2's RW_NOW or RW_LAST: WW_GATE's marks, this round's and
         the last's), never out of a fight: the shot that starts one comes with the last fight's marks still up."""
-        if not self.game.fight_on() or combatant is None or not 0 <= combatant < RW_BITS * 8 or not self.header_holds(RW_HDR_END):
+        return self._marked(combatant, RAV_RW_OFF, RW_HDR_END, 2)
+
+    def _spoiled(self, attacker: Optional[int], target: Optional[int], mode: Optional[int]) -> Optional[str]:
+        """A missile from or at a creature in a Storm of Vengeance's winds (DSCLOG2's HELD_HIT_STORM)."""
+        if mode is not None and mode > 1 and (self.in_storm(attacker) or self.in_storm(target)):
+            return ravpriest.SPELLS[ravpriest.STORM]
+        return None
+
+    def in_storm(self, combatant: Optional[int]) -> bool:
+        """Whether COMBATANT is in a Storm of Vengeance's winds (DSCLOG2's ST_IN, this round's marks)."""
+        return self._marked(combatant, RAV_STORM_OFF, STORM_HDR_END, 1)
+
+    def _marked(self, combatant: Optional[int], offset: int, header_end: int, sets: int) -> bool:
+        """Whether COMBATANT's bit is set in one of the SETS of marks in the helper's tail, one after the other, whose
+        offset is the header's word at OFFSET (a header at least HEADER_END long)."""
+        if not self.game.fight_on() or combatant is None or not 0 <= combatant < RW_BITS * 8 or not self.header_holds(header_end):
             return False
         seg, = struct.unpack("<H", self.guest.read(self.tsr_hdr + dicelog.TSR_TAIL_SEG, 2))
-        off, = struct.unpack("<H", self.guest.read(self.tsr_hdr + RAV_RW_OFF, 2))
-        marks = self.guest.read(seg * 16 + off, 2 * RW_BITS)
-        bit = 1 << (combatant & 7)
-        return bool((marks[combatant >> 3] | marks[RW_BITS + (combatant >> 3)]) & bit)
+        off, = struct.unpack("<H", self.guest.read(self.tsr_hdr + offset, 2))
+        marks = self.guest.read(seg * 16 + off, sets * RW_BITS)
+        return any(marks[n * RW_BITS + (combatant >> 3)] & 1 << (combatant & 7) for n in range(sets))
 
     def header_holds(self, end: int) -> bool:
         """Whether DSCLOG2's header reaches END (its HDR_LEN, +30, at END or more): the words below END are the

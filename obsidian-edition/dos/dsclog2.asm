@@ -1040,7 +1040,9 @@ shape_turn dw 0                 ; +2152 the Loader's, with ARROWS_REPLY: 1 the c
 shape_powers times 4 dw 0xFFFF  ; +2154 the Loader's: the power each member's last attack casts as a beast (its poison)
 shape_saves times 4 db 0        ; +2162 the Loader's: what a foe adds to its save against that power (SHAPE_SAVE; DSCLOG's +1910)
 over       times 4 dw 0         ; +2166 how far below 0 hit points party member N's blows went, all added up (OVER_COUNT; DSCLOG's +1914)
-hdr_end:                        ; +2174 (HDR_LEN: the header's end; new words go above this line)
+storm_off  dw st_in             ; +2174 offset of ST_IN in the tail (who is in a Storm of Vengeance's winds: RavDiceLog's
+                                ;      missiles that miss whatever the d20, HELD_HIT_STORM's)
+hdr_end:                        ; +2176 (HDR_LEN: the header's end; new words go above this line)
 align 16
 kind     dw 0                   ; the entry kind RECORD writes (0: a rand() call)
 extra    dw 0                   ; RECORD's +186 (none yet)
@@ -5104,6 +5106,20 @@ HELD_OUT_COLD equ 3
 CREATURE_STATUS equ 0x14
 FIGHTERS_SEG  equ 0x3F49 - 0x47E0   ; (the combatants' segment less DS's)
 FIGHTERS_OFF  equ 0x0C33
+; HELD_HIT_STORM: HELD_HIT, but a missile in a Storm of Vengeance's winds misses whatever the d20 and the target (the d20
+; made a 1, as for the cloak below). Not on the shot that starts a fight, as Reverse Winds'.
+held_hit_storm:
+        call pp_fighting
+        jz held_hit
+        push word st_spoils_t
+        call tail_call
+        jnc held_hit
+        mov word [bp - 6], 1
+        push bx
+        mov bx, sp
+        and word [ss:bx + 6], ~0x40     ; (past BX, the way back: the INT's flags)
+        pop bx
+        iret
         SHARED_held_hit
 ; CLOAK OF DISPLACEMENT (the Grey Isles', the maze ruler's; the user's item, 2026-12-22, by the DMG): worn on the
 ; back, an item whose power is Displacement. The game's effect of it (29) makes AC 2 better; here the rest,
@@ -8156,7 +8172,6 @@ rw_in_t:
         push cx
         mov cl, [cs:rw_now + si]
         or cl, [cs:rw_last + si]
-        or cl, [cs:st_in + si]
         test cl, al
         pop cx
         jz .no
@@ -8170,25 +8185,31 @@ rw_in_t:
 rw_count_t:
         inc word [cs:rw_swings]
         ret
-; RW_STORM_T (STINK_SWING's, TAIL_CALL, a missile's swing the winds spoil): with attacker [BP+18h] or target AX in the
-; Storm of Vengeance's last winds no missile flies true ([BP+0Ah] ST_TO_HIT more). All kept.
-rw_storm_t:
-        pusha
+; ST_SPOILS_T (HELD_HIT_STORM's, TAIL_CALL, its BP the attack's): CF set for a missile's swing ([BP+16h] above 1) from
+; combatant [BP+18h] or at the target, either in the Storm of Vengeance's last winds. All else kept.
+st_spoils_t:
+        cmp word [bp + 0x16], 1
+        jle .no
+        push ax
+        push si
         mov si, [bp + 0x18]
         call .in
         jnz .yes
         mov si, [TARGET]
         call .in
-        jz .out
-.yes:   add word [bp + 0x0A], ST_TO_HIT
-.out:   popa
+.yes:   pop si
+        pop ax
+        jz .no
+        stc
+        ret
+.no:    clc
         ret
 .in:    cmp si, TANGLE_MOST
-        jae .no
+        jae .out
         call ww_bit
         test [cs:st_in + si], al
         ret
-.no:    xor ax, ax
+.out:   cmp ax, ax
         ret
 WD_SKIP      equ 0x26FE7 - (0x26FA8 + 3)
 WT_MAX       equ 4              ; (Whirlwinds kept track of at once; a fifth takes an entry in turn)
@@ -9482,7 +9503,7 @@ hs_blade:
 ; - STORM OF VENGEANCE (NP_STORM, p. 121): a cloud that stays; at each round's start (STORM_PASS, after Whirlwind's)
 ;   its stage (ST_ROUND, the rounds since the cast) strikes each creature in it: acid rain, then six bolts of
 ;   lightning at the caster's foes, then hail, then winds to its end, in which no spell is cast (Can't Cast) and no
-;   missile flies true (ST_IN, RW_STORM_T). A stage is a row put in the record as it is read (ST_LOAD, PR_LOAD's).
+;   missile flies true (ST_IN, ST_SPOILS_T). A stage is a row put in the record as it is read (ST_LOAD, PR_LOAD's).
 ; - MOUNTAINOUS BARRIER (NP_BARRIER, Dragon Kings p. 130): Wall of Stone's wall, whose area acts too (WW_SETUP), once
 ;   for each creature a cast (WW_GATE's .ONCE): the record's damage to who stands where it rises.
 ; - ELEMENTAL SWARM (NP_SWARM, the Tome of Magic p. 113): the game's own summoning with the greater elemental of the
@@ -9491,7 +9512,6 @@ STARS_MOST   equ 4
 ST_BOLTS     equ 6
 ST_LIGHTNING equ 2                      ; (ST_ROUND's: the lightning, ...
 ST_WINDS     equ 4                      ;   ... the winds and every round after)
-ST_TO_HIT    equ 100
 ST_FIELDS    equ 14
 SWARM_NOW    equ 4                      ; (HS_BLADE_NOW's)
 SWARM_HD     equ 20
@@ -21542,8 +21562,6 @@ stink_swing:
         jne .pained
 .gusty: add word [bp + 0x0A], RW_TO_HIT
         push word rw_count_t
-        call tail_call
-        push word rw_storm_t
         call tail_call
 .pained:pop cx
         pop ax
@@ -36288,7 +36306,7 @@ all_vectors:
         vector VEC_HP_BEST, probe_hp_best
         vector VEC_HELM_AC, probe_helm_ac
         vector VEC_BOX_AC, probe_box_ac
-        vector VEC_HELD_HIT, held_hit
+        vector VEC_HELD_HIT, held_hit_storm
         vector VEC_HELD_DAMAGE, held_damage
         vector VEC_TWO, probe_two
         vector VEC_OFF_HAND, off_hand
