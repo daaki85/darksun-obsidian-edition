@@ -78,6 +78,12 @@ Releases, newest first (2.20.0 and older in the archive):
   check's start, `mislead_again`).
 - **Dev**: DSCLOG2 and both games' DSUN.EXE change, so Recompiled needs a new lift and DSCLOG2's entry lists.
 
+**T on a pot whose things follow it** (Shattered Lands, branch `claude/pot-contents`, the playtest of 2026-12-28)
+
+- **Fixed**: T in the window of the Black Maze's ceramic pot (Dagolar's castle) took nothing and said nothing. The pot has no list of
+  contents: the Serpent Boots follow it in its own list, which `loot.py` didn't look at. The pot stays as it was.
+- **Dev**: no helper changed. `tests/test_loot.py`.
+
 **Gifts that fell unsaid** (Shattered Lands, branch `claude/gift-full-pack-words`, the playtest of 2026-12-28)
 
 - **Fixed: the game**: with every pack full, four gifts still fell to the ground without a word: the Outcast's silk armor in the Undermountain
