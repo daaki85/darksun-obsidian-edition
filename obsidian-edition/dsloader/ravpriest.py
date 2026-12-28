@@ -35,6 +35,7 @@ TEMPLATES: Dict[int, int] = {STARS: FLAME_STRIKE, STORM: STINKING_CLOUD, BARRIER
 AREAS: Dict[int, Tuple[int, int]] = {STARS: (0x3A, 0x13), STORM: (0x08, 0x3C), BARRIER: (0x1C, 0x54)}
 SAVE_PARALYSIS = 0x21
 FIRE_KIND, HAIL_KIND, BLOW_KIND, ACID_KIND, SHOCK_KIND, MAGIC_KIND = 0x02, 0x08, 0x10, 0x40, 0x80, 0x200
+REACH, SQUARE = 0x09, 16  # (the record's: how far a round area acts from its middle, in map pixels, 16 a square)
 ROUND, TURN = 60, 600  # (seconds)
 CANT_CAST = 0x44  # (the game's effect, Disruption's and Insect Host's)
 STAR_DAMAGE, STARS_MOST, STARS_SAVE = 48, 4, -4
@@ -53,10 +54,10 @@ def _lasts(dice: int, unit: int) -> Tuple[Tuple[int, bytes], ...]:
 
 PATCHES: Dict[int, Tuple[Tuple[int, bytes], ...]] = {
     STARS: ((KINDS, _word(FIRE_KIND | SHOCK_KIND | MAGIC_KIND)), (DAMAGE, damage(6, 10)), (CATEGORY, _word(SAVE_HALVES)),
-            (SAVE, bytes((SAVE_SPELL,)))),
+            (SAVE, bytes((SAVE_SPELL,))), (REACH, _word(5 * SQUARE))),  # (Flame Strike's own is 1 square)
     # (its damage and effect are its stages', DSCLOG2's; the cloud itself does nothing as it is cast)
     STORM: (*_lasts(10, ROUND), (CATEGORY, _word(SAVE_HALVES)), (EFFECT, b"\0"), (KINDS, _word(MAGIC_KIND)),
-            (DAMAGE, damage(0, 0)), (SAVE, bytes((NO_SAVE,)))),
+            (DAMAGE, damage(0, 0)), (SAVE, bytes((NO_SAVE,))), (REACH, _word(3 * SQUARE))),
     BARRIER: ((CATEGORY, _word(SAVE_NEGATES)), (EFFECT, b"\0"), (KINDS, _word(BLOW_KIND | MAGIC_KIND)),
               (DAMAGE, damage(10, 6)), (SAVE, bytes((SAVE_PARALYSIS,)))),
     SWARM: _lasts(6, TURN),

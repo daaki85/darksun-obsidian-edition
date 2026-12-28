@@ -8075,8 +8075,8 @@ hs_areas:
         dw 0x61 * 18, RW_AREA * 18, RW_SPELL, 0           ; Reverse Winds: Insect Host's lasting cloud (its own, 5Fh,
                                                           ;   touched nobody), its own swirl kept (RW_PICTURE)
         dw 0x0A * 18, 0x60 * 18, DS_SPELL, 0              ; Disruption: Dispel Magic's (its own, 60h: OUT OF RANGE)
-        dw 0x3A * 18, NP_STARS_AREA * 18, NP_STARS, 0x0505   ; Shooting Stars: Meteor Swarm's, 5 squares every way
-        dw 0x08 * 18, NP_STORM_AREA * 18, NP_STORM, 0x0303   ; Storm of Vengeance: Stinking Cloud's, 3 every way
+        dw 0x3A * 18, NP_STARS_AREA * 18, NP_STARS, 0x0505   ; Shooting Stars: Meteor Swarm's (what it strikes: its record's reach)
+        dw 0x08 * 18, NP_STORM_AREA * 18, NP_STORM, 0x0303   ; Storm of Vengeance: Stinking Cloud's (the same)
         dw 0x1C * 18, NP_BARRIER_AREA * 18, NP_BARRIER, 0    ; Mountainous Barrier: Wall of Stone's
 hs_areas_end:                           ; (its own, 3Dh, quit the game aimed: Daaki's choice 2026-12-17, a barrier)
 ; DOS relocation words for 41F1h. The last word is the overlay selector. Dark Sun Recompiled reads each word from

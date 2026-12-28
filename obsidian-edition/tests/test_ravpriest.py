@@ -95,6 +95,9 @@ class TableTests(unittest.TestCase):
             self.assertEqual(constant(self.src, name + "_AREA"), place)
             source = re.search(r"\n +dw (0x\w+) \* 18, %s_AREA \* 18, %s\b" % (name, name), self.src)
             self.assertEqual(int(source.group(1), 0), ravpriest.AREAS[spell][0])
+        # (how far one strikes is its record's, not the area's: Flame Strike's own 1 square left most of the rain harmless)
+        for spell, squares in ((ravpriest.STARS, 5), (ravpriest.STORM, 3)):
+            self.assertEqual(dict(ravpriest.PATCHES[spell])[ravpriest.REACH], struct.pack("<H", squares * 16))
 
     def test_stages(self):
         """ST_ROWS and ST_AT are STAGES' bytes."""

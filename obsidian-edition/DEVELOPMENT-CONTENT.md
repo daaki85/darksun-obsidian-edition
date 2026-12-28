@@ -1236,7 +1236,7 @@ alone, Daaki's picks of 2026-12-28) fill the 9th and 10th levels, which the game
 spell of its elements, so there is no known bit: `NP_TABLE` gives each its sphere byte and level, and `NS_LIST` puts it on its page.
 
 - **Shooting Stars** (fire 9th, Tome of Magic p. 119). Flame Strike's record with 6d10 and Meteor Swarm's area, 5 squares every
-  way. The save's −4 is `NS_SPOOK_SAVE`'s. A star is Prismatic Spray's engine (`PR_NEXT`, `STAR_NEXT`): the creature is struck a second
+  way (what a round area strikes is its record's +9, in map pixels: `ravpriest.REACH`; the area's own size only shapes the picture). The save's −4 is `NS_SPOOK_SAVE`'s. A star is Prismatic Spray's engine (`PR_NEXT`, `STAR_NEXT`): the creature is struck a second
   time with row 9 of `PR_ROWS`, 48 points and no save. The game rolls the record's dice again for it, unused.
 - **Storm of Vengeance** (water 9th, p. 121). Stinking Cloud's record and area, 3 squares every way, 10 rounds. The cast itself does nothing.
   `STORM_PASS`, after Whirlwind's pass at a round's start, puts the stage's row (`ST_ROWS`, `ravpriest.STAGES`) in the record as the game reads
@@ -1248,6 +1248,19 @@ spell of its elements, so there is no known bit: `NP_TABLE` gives each its spher
 - **Elemental Swarm** (every element 10th, p. 113). The game's summoning with its own greater elementals (objects 426-429, `SWARM_OBJECT` by the
   caster's cleric class). `SWARM_BODY` rolls 20d8, each die at least 5, and sets level 20 and THAC0 5, then `HS_BLADE` goes past the game's own
   level and THAC0 for the Sword: its table has none for an elemental's class and gave 20.
+
+Their icons and pictures are Codex's drawings (`dsloader/priest-graphics.zip`, built by `dsloader/priestart.py`; Daaki's icon picks). An area's
+picture is drawn as many copies scattered over it, so `WW_DRAW` picks each copy's frame by its place:
+
+- the storm's four stages have four frames of rain and four with the cloud. Only the copies at the area's back (`NP_CLOUD_BACK`) carry the
+  cloud, or the clouds would hide everyone, and half the others are left out.
+- the barrier's crags break out of the ground in three frames (`NP_RISING`), then each keeps its own.
+- the rain of stars is an instant spell's picture, which the game (803CAh) draws, thins out six times and removes within a tenth of a second. `NP_HOLD` (site 227
+  at 8052Eh, known by its way back) waits `NP_HOLD_TICKS` at each of the six and turns its frame; "np_frame" makes the game draw the thing's frame
+  instead of always the first. Other spells' things keep frame 0, so nothing changes for them.
+
+The game draws no picture over 37,600 bytes. The brief's star strike and the swarm's four bursts aren't used: those moments have no picture in the
+game.
 
 The combat log's lines come by Prismatic Spray's entry (`MN_RAY`): row 9 is a star, 10 to 13 the storm's stages. Tests: `tests/test_ravpriest.py`.
 
