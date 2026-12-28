@@ -7159,25 +7159,22 @@ NS_LIST_END  equ -2                 ; ([BP-2] the level's end)
 ; clears for a new character, then the list's 115-119, which the game's loops never reach (they stop at 114) and
 ; CR_PICKS clears for a new character. 326 and 327 are the priest spells': no bit, level 0, never NS_NEW's.)
 NS_HIGH_AT   equ SPEC_MORE + 2
-; Mislead (337, MISLEAD below) is a thief's or a Shinobi's alone (SH_SPELLS): its bit the top one of the sheet's +36h,
-; a byte no instruction of the sequel's touches (CR_PICKS clears it for a new character), its level marked
-; NS_THIEVES, so no preserver's page of that level (NS_PAGE_ADD, NS_LEVEL_NEW) has it.
-NS_THIEF_AT  equ 0x36
-NS_THIEF_BIT equ 0x80
-NS_THIEVES   equ 0x80
-NS_LEVEL_OF  equ 0x0F
+; Mislead's (337, MISLEAD below) is the top bit of the sheet's +36h, a byte no instruction of the sequel's touches
+; (CR_PICKS clears it for a new character): preservers, Shinobi and thieves past 20th (SH_SPELLS) learn it.
+NS_MISLEAD_AT  equ 0x36
+NS_MISLEAD_BIT equ 0x80
 ns_known_at  db SPHERE2, SPHERE2, SPHERE2, SPHERE2, SPHERE2, KIT_BYTE, 0, 0
              db NS_HIGH_AT, NS_HIGH_AT, NS_HIGH_AT, NS_HIGH_AT
              db NS_IN_LIST, NS_IN_LIST, NS_IN_LIST, NS_IN_LIST, NS_IN_LIST
-             db NS_THIEF_AT
+             db NS_MISLEAD_AT
 ns_known_bit db 0x10, 0x20, 0x40, 0x08, 0x80, 0x80, 0, 0
              db 0x10, 0x20, 0x40, 0x80
              db 115, 116, 117, 118, 119
-             db NS_THIEF_BIT
+             db NS_MISLEAD_BIT
 ns_levels    db 2, 1, 1, 1, 1, 1, 0, 0
              db 8, 8, 9, 9
              db 8, 8, 8, 8, 9
-             db NS_THIEVES | 6
+             db 6
 NS_LIST_BITS equ 115                ; (the first of the list's bits the new spells take: CR_PICKS clears 115-119)
 ns_cmps      dw 0                   ; (counts for a look in play: compares made a wizard's, ...
 ns_lost      dw 0                   ;   ... an NS_CMP site not in the table, ...
@@ -8633,7 +8630,6 @@ ns_level:
 .wizard:call ns_new
         jnc .cmp
         mov al, [cs:bx + ns_levels]
-        and al, NS_LEVEL_OF
 .answer:
         mov di, sp
         mov [ss:di + 26], al        ; (the game's CL)
@@ -8665,9 +8661,7 @@ ns_list:
         jg .done
         mov si, [bp + 6]
         xor bx, bx
-.each:  mov al, [cs:bx + ns_levels]
-        and al, NS_LEVEL_OF
-        cmp al, dl
+.each:  cmp [cs:bx + ns_levels], dl
         jne .next
         call ns_knows
         jz .next
@@ -30220,7 +30214,7 @@ cr_picks:
         jb .clear
         mov ax, si                      ; (and Mislead's, on the sheet)
         call kit_sheet
-        and byte [es:bx + NS_THIEF_AT], ~NS_THIEF_BIT & 0xFF
+        and byte [es:bx + NS_MISLEAD_AT], ~NS_MISLEAD_BIT & 0xFF
 .given: cmp byte [ss:di - 5], 0
         je .shinobi
         cmp word [CR_EDITING], -1

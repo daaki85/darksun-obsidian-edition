@@ -1,16 +1,17 @@
 """The mod's 8th- and 9th-level wizard spells, new to Wake of the Ravager (the owner's picks, 2026-12-06, from
-AD&D's spell compendiums), and Mislead (6th level, 2026-12-28: thieves past 20th and Shinobi alone, MISLEAD): their records, icons and descriptions in the Loader's copy of RESOURCE.GFF
+AD&D's spell compendiums), and Mislead (6th level, 2026-12-28: for preservers, Shinobi
+and thieves past 20th): their records, icons and descriptions in the Loader's copy of RESOURCE.GFF
 (RESOURC2.GFF), with the new spells' switch (ravspells.SKIP). Shattered Lands has none: its wizards stop at
 7th level, so they are the sequel's alone (the both-games rule has nothing to bring across).
 
 **Their numbers** follow the mod's other new spells: 328-337 (FIRST), past Whirlwind's and Restore Youth's 326
 and 327, each its record DATA n, its icon ICON 21000 + n and its description SPIN n + 1, as the game's own.
 DSCLOG2's NEW SPELLS takes them as it takes the six (its tables 18 long, 326 and 327 places it skips): learnt at
-a level up's CHOOSE A SPELL (8th or 9th level: a preserver from 16th, NS_LEVELS) and cast from the USE screen.
+a level up's CHOOSE A SPELL (8th or 9th level: a preserver from 16th; Mislead from 12th; NS_LEVELS) and cast from the USE screen.
 **Who knows them**: the first four by the sheet's +47h top four bits (SPEC_MORE's four weapon specs, five bits
 each, leave them free; NEW_SHEET clears them for a new character), the last five by the game's own known list's
 bits 115-119 (its loops stop at 114: KNOWN_FREE), cleared for a new character by CR_PICKS; Mislead by the top bit of
-the sheet's +36h, a byte the sequel never touches (THIEF_KNOWN_AT), cleared there too.
+the sheet's +36h, a byte the sequel never touches (MISLEAD_KNOWN_AT), cleared there too.
 
 **The records** are each a template's, the sequel's own (TEMPLATES: a spell that works the same way, so the
 game's own code casts it), with PATCHES' changes, then the name (32 bytes) and the short name (9). Where a
@@ -35,19 +36,18 @@ SPELLS: Dict[int, str] = {
     IRON_BODY: "Iron Body", UNDEATH_WARD: "Immunity to Undeath", MISLEAD: "Mislead"}
 LEVELS: Dict[int, int] = {LIGHTNING_STORM: 8, SUNSTRIKE: 8, TEMPEST: 9, VOLCANIC_CIRCLE: 9, LAERALS_BLADE: 8,
                           MYSTIC_SHIELD: 8, SUNBURST: 8, IRON_BODY: 8, UNDEATH_WARD: 9, MISLEAD: 6}
-THIEVES = frozenset((MISLEAD,))  # (no preserver's: DSCLOG2's NS_THIEVES, kits.RAV_ROGUE_SPELLS and RAV_SHINOBI_SPELLS)
 NAMES: Dict[int, bytes] = {spell: name.upper().encode("ascii") for spell, name in SPELLS.items()}
 SHORT_NAMES: Dict[int, bytes] = {
     LIGHTNING_STORM: b"LTNSTORM", SUNSTRIKE: b"SUNSTRIK", TEMPEST: b"TEMPEST", VOLCANIC_CIRCLE: b"VOLCANIC",
     LAERALS_BLADE: b"LAERALBL", MYSTIC_SHIELD: b"MYSTSHLD", SUNBURST: b"SUNBURST", IRON_BODY: b"IRONBODY",
     UNDEATH_WARD: b"UNDEATHW", MISLEAD: b"MISLEAD"}
 # The sheet's byte or the known list's bit that says a member knows each (DSCLOG2's ns_known_at, ns_known_bit)
-SHEET_KNOWN_AT, KNOWN_FREE, THIEF_KNOWN_AT = 0x47, (115, 116, 117, 118, 119), 0x36
+SHEET_KNOWN_AT, KNOWN_FREE, MISLEAD_KNOWN_AT = 0x47, (115, 116, 117, 118, 119), 0x36
 KNOWN: Dict[int, Tuple[str, int]] = {
     LIGHTNING_STORM: ("sheet", 0x10), SUNSTRIKE: ("sheet", 0x20), TEMPEST: ("sheet", 0x40),
     VOLCANIC_CIRCLE: ("sheet", 0x80), LAERALS_BLADE: ("list", 115), MYSTIC_SHIELD: ("list", 116),
     SUNBURST: ("list", 117), IRON_BODY: ("list", 118), UNDEATH_WARD: ("list", 119),
-    MISLEAD: ("thief", 0x80)}
+    MISLEAD: ("mislead", 0x80)}
 
 # Their templates, the sequel's spell numbers (the same records whatever the rules)
 CHAIN_LIGHTNING, FINGER_OF_DEATH, METEOR_SWARM, FLAME_STRIKE = 69, 84, 105, 198

@@ -46,19 +46,19 @@ class TableTests(unittest.TestCase):
     def test_helper_tables(self):
         """DSCLOG2's NEW SPELLS tables 18 long: the six, Whirlwind's and Restore Youth's places, then the ten,
         each its level and where its known bit is (the sheet's +47h top four, then the known list's 115-119; Mislead
-        the sheet's +36h), Mislead's level marked so that no preserver is offered it."""
+        the sheet's +36h), the levels as they are: a preserver is offered every one."""
         src = helper_source()
         self.assertRegex(src, r"\nNS_COUNT +equ 18\b")
-        levels = [int(v) if v.isdigit() else int(v.replace("NS_THIEVES | ", "")) | 0x80 for v in table(src, "ns_levels")]
-        self.assertEqual(levels[8:], [ravhigh.LEVELS[s] | (0x80 if s in ravhigh.THIEVES else 0) for s in ravhigh.SPELLS])
+        levels = [int(v) for v in table(src, "ns_levels")]
+        self.assertEqual(levels[8:], [ravhigh.LEVELS[s] for s in ravhigh.SPELLS])
         at = table(src, "ns_known_at")[8:]
-        bits = [0x80 if v == "NS_THIEF_BIT" else int(v, 0) for v in table(src, "ns_known_bit")[8:]]
+        bits = [0x80 if v == "NS_MISLEAD_BIT" else int(v, 0) for v in table(src, "ns_known_bit")[8:]]
         for spell, where, bit in zip(ravhigh.SPELLS, at, bits):
             kind, value = ravhigh.KNOWN[spell]
             if kind == "sheet":
                 self.assertEqual((where, bit), ("NS_HIGH_AT", value), spell)
-            elif kind == "thief":
-                self.assertEqual((where, bit), ("NS_THIEF_AT", value), spell)
+            elif kind == "mislead":
+                self.assertEqual((where, bit), ("NS_MISLEAD_AT", value), spell)
             else:
                 self.assertEqual((where, bit), ("NS_IN_LIST", value), spell)
         self.assertEqual(sorted(v for k, v in ravhigh.KNOWN.values() if k == "list"), list(ravhigh.KNOWN_FREE))
@@ -117,7 +117,7 @@ class TableTests(unittest.TestCase):
         self.assertEqual(effects[5 * 31:5 * 31 + 12], b"Undead Ward\0")
         for name, value in (("HS_IRON_EFFECT", 117), ("HS_WARD_EFFECT", 118), ("HS_LAERAL", "NS_FIRST + 12"),
                             ("HS_END", "NS_FIRST + NS_COUNT"), ("HS_MISLEAD", "NS_FIRST + 17"),
-                            ("NS_THIEF_AT", "0x36"), ("NS_THIEF_BIT", "0x80"), ("MISLEAD_EFFECT", 53)):
+                            ("NS_MISLEAD_AT", "0x36"), ("NS_MISLEAD_BIT", "0x80"), ("MISLEAD_EFFECT", 53)):
             self.assertRegex(src, r"\n%s +equ %s\b" % (name, re.escape(str(value))))
 
 
