@@ -1022,6 +1022,9 @@ who stands there, the ground and the doors.
 - **Right after a move into an area, the sequel's shade may be the wrong colour** (pale purple specks beside walls)
   until the view scrolls: walk two squares before a screenshot of a map. Open a copied door with the look pointer like
   any other. [Copied pieces](logs/2026-12-22-copied-pieces.md)
+- **The combat log bright pink for half a second on arriving in an area of the sequel** is the kit's own: a dice log started
+  by hand (`python3 -m dsloader dicelog --pid`) takes its folder from `settings.json`'s `game_dir`, and without the sequel's folder
+  there it can't read the area's colours ahead. Put the sequel's folder in it first (2026-12-28).
 - **Use on the map**: an orange ring round the look pointer's eye means that the thing has no use. In Wake that is also
   what a thing of the mod's own with a number from 12000 on shows (2026-12-22). `ravclick.py`, not `click.py`, in Wake.
 - **Don't jump by way of Draj's sewers (40)**: the Drajian messenger can come there with his slaads. The pens (41 99 57) are

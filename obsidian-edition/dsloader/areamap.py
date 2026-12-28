@@ -7,7 +7,7 @@ stock maps look: a flat ground colour, a flat colour for blocked squares,
 a dark edge where the two meet, and the darkest colour where no tile is.
 """
 import collections
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional
 
 from . import art
 
