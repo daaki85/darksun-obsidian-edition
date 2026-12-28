@@ -1152,3 +1152,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-28](2026-12-28-improved-haste.md) | Improved Haste for the Shinobi in Wake: what it does, its time and attacks |
 | [2026-12-28](2026-12-28-priest-spells-in-armour.md) | A cleric and preserver in armour casts priest spells and no preserver spells, USE screen and quick spells, both games |
 | [2026-12-28](2026-12-28-windows-open-whole.md) | The inventory and talks opened half drawn, both games: the cause, how long, the mend; a fight's start with a member on a follower's square, both games |
+| [2026-12-28](2026-12-28-mislead.md) | Mislead in Wake: the double, who strikes at it, its end |

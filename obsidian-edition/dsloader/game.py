@@ -1519,6 +1519,10 @@ class GameData:
         name = rec[CREATURE_NAME:CREATURE_NAME + 16].split(b"\0", 1)[0].decode("cp437", "replace").strip()
         return name or f"creature {index}"
 
+    def illusion(self, index: int) -> bool:
+        """Whether creature INDEX is no one at all, whom nothing hurts or kills (the sequel's Mislead's double)."""
+        return False
+
     def party_signature(self) -> bytes:
         """The party's names, which change when a game is loaded (from the main menu, at least)."""
         return b"".join(self.creature(i)[CREATURE_NAME:CREATURE_NAME + 16] for i in range(PARTY_SIZE))

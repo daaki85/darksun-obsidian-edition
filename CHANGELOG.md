@@ -96,6 +96,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **New: Improved Haste for the Shinobi** (Wake of the Ravager): a 6th level spell, from thief level 23 (Daaki's ask). The dice log
   names its +40 initiative, and Hesitating's -4 and Time Stopped's +50.
+- **New: Mislead** (Wake of the Ravager), a 6th level illusion for thieves past 20th level (from 23rd) and Shinobi: Improved
+  Invisibility, and a double beside the caster that nothing hurts and that strikes no one. The log calls it "NAME's double".
+- **Fixed**: the party's own summons beside a thief no longer stops them hiding in a fight.
 - **Changed**: a body the party has put something in stays where it is, with its things, when the party comes back (Daaki's choice).
   Every other body goes as before.
 - **New: keys**: Escape, Space and Enter close a talk with one reply left, the Look box and the defeat window; Escape leaves a name

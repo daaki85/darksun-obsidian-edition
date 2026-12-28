@@ -3150,6 +3150,9 @@ class DiceLog:
             who = g.creature_name(index)
             gone = self._destroyed.get(index)
             self._forget_destroyed(index)
+            if hp < before and g.illusion(index):  # (nothing hurts one: the spell's end took it off the map)
+                out.append(f"  {who} fades away")
+                continue
             if gone is not None and hp < before:  # (Turn Undead's 1000 damage, Cloudkill's: not a wound)
                 out.append(f"  {who} is {gone}")
                 continue

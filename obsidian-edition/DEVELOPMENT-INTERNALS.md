@@ -546,7 +546,7 @@ there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops a
 ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 bytes; 30
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,392, so 2,144 bytes of the segment free, 96 past `MARGIN`; `UMB_NEED` 7,793 and `UMB_KEPT` 8,076 paragraphs of the 8,182 (`UMB_PLAIN`, above). A port that needs more of the segment
+`IMAGE_END` 63,024, so 2,512 bytes of the segment free, 464 past `MARGIN`; `UMB_NEED` 7,827 and `UMB_KEPT` 8,110 paragraphs of the 8,182 (`UMB_PLAIN`, above). A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted):
@@ -593,6 +593,7 @@ What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted)
 | 12-27 | F9's window left alone by the rest of the map's pass (`LOOP_OUT`; DSCLOG 48) | 16 | - |
 | | Enter's click straight to the game's mouse handler (`TARGET_MOUSE`) | 16 back | - |
 | 12-28 | Night Vision (`SEES_BY_NIGHT`; DSCLOG the same) | 16 | - |
+| | Mislead, with `HS_SUMMON`, `HS_BLADE` and Berserk's end moved to the tail behind stubs | 368 back | about 570 |
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
 `section tail` / `section image` pair around it, in place, so the lines round it are untouched) and

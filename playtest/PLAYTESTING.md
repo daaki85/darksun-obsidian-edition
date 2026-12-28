@@ -358,6 +358,9 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   `CHARSAVE.GFF` and `DARKSAVE.GFF` into the game folder, then the steps of `loadsave.sh` from
   `start.sh` on. The load puts the file's numbers in memory (read back with
   `dsloader.journal.read_head(gd)`).
+  Wake of the Ravager's party the same way: `SAVE` chunks 5 (creatures), 6 (sheets), 20 (known spells, 15 bytes a
+  member) and 23 (spell slots, 34 a member, wizard's level L at +11+L); a Shinobi with spells and 600 hit points is
+  [made so](logs/files/2026-12-28-mislead-save.py), and may save in play.
 - **The game's global numbers** (far pointer DS:1356h) were in memory in 20 reads of 20 in the
   pens, out of a fight.
 - **The journal** writes `obsidian-edition/Journal/journal.jsonl` while the dice log runs

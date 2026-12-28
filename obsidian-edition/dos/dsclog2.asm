@@ -7035,14 +7035,14 @@ site_table:
         dw inventory_light_site             ; 165 (empty lantern square name)
         dw inventory_light_site             ; 166 (lantern recess on redraw)
         dw inventory_light_site             ; 167 (clear inventory square map)
-        dw hs_summon                        ; 168 SITE_HS_SUMMON (8671Dh: the summoning routine's spell: Laeral's Invisible Blade as Mordenkainen's Sword)
-        dw hs_blade                         ; 169 SITE_HS_BLADE (866F5h: the sword's level, half the caster's: Laeral's blade the whole)
+        dw hs_summon_s                      ; 168 SITE_HS_SUMMON (8671Dh: the summoning routine's spell: Laeral's Invisible Blade as Mordenkainen's Sword)
+        dw hs_blade_s                       ; 169 SITE_HS_BLADE (866F5h: the sword's level, half the caster's: Laeral's blade the whole)
         dw mouse_init                       ; 170 SITE_MOUSE_INIT (39F0Bh: the mouse driver reset at the start: as fast up and down as across)
         dw mouse_set                        ; 171 SITE_MOUSE_SET (2F110h: the mouse given its ranges: the pointer where it was)
         dw speech_wait                      ; 172 SITE_SPEECH_WAIT (69BE2h: the wait while a narration plays: the pointer, a click ends it)
         dw fli_key                          ; 173 SITE_FLI_KEY (8335Ch: a FLI's frame shown, Shift tested: the pointer, a click as Shift)
         dw fli_end                          ; 174 SITE_FLI_END (8324Dh: the FLI played or ended: the pointer wiped)
-        dw hs_limit                         ; 175 SITE_HS_LIMIT (80593h: the cast's "cmp dx,148h", the game's last spell: the nine's 151h, an iron body's wizard spell none)
+        dw hs_limit                         ; 175 SITE_HS_LIMIT (80593h: the cast's "cmp dx,148h", the game's last spell: the ten's 152h, an iron body's wizard spell none)
         dw pk_icon                          ; 176 SITE_PK_ICON (34389h: compact weapon grid)
         dw race_save                        ; 177 SITE_RACE_SAVE (83A56h: the save modifiers' racial bonus: Dark Sun's dwarves and halflings)
         dw race_poison                      ; 178 SITE_RACE_POISON (8E067h: ... the poison check's)
@@ -7113,8 +7113,8 @@ site_table:
         dw gl_armour                        ; 242 SITE_GL_ARMOUR (5D6B3h: the AC routine's gladiator test: armour optimisation needs armour)
         dw ai_wall                          ; 243 SITE_AI_WALL (5EE6Bh: the computer's cast, its two points: a wall across the line of fire)
         dw kreen_claws                      ; 244 SITE_KREEN_CLAWS (5C86Dh: a natural attack's magic tested: a party thri-kreen's claws and bite cut)
-        dw berserk_add                      ; 245 SITE_BERSERK_ADD (822A1h: an effect's add, no case of its own: Berserk keeps the side it had)
-        dw berserk_end                      ; 246 SITE_BERSERK_END (827D6h: an effect's end, no case of its own: Berserk gives the side back)
+        dw berserk_add_s                    ; 245 SITE_BERSERK_ADD (822A1h: an effect's add, no case of its own: Berserk keeps the side it had)
+        dw berserk_end_s                    ; 246 SITE_BERSERK_END (827D6h: an effect's end, no case of its own: Berserk gives the side back)
         dw ef_charges                       ; 247 SITE_EF_CHARGES (8ABBDh: the Effects screen's line under the pointer: an effect's charges)
         dw scholar_thac0                    ; 248 SITE_SCHOLAR_THAC0 (953A1h: the THAC0 routine's end: a Scholar's 1 worse)
         dw sell_count                       ; 249 SITE_SELL_COUNT (90F83h: a shop reading the count of an item sold: the offer a stack's total)
@@ -7144,7 +7144,7 @@ site_table:
 section image
 RULE_NEW_SPELLS equ 32
 NS_FIRST     equ 320
-NS_COUNT     equ 17                 ; (320-336: the six, Whirlwind's and Restore Youth's places, the nine of 8th-9th)
+NS_COUNT     equ 18                 ; (320-337: the six, Whirlwind's and Restore Youth's places, the nine of 8th-9th, Mislead)
 NS_IN_LIST   equ 0xFF               ; (NS_KNOWN_AT: the bit is the game's own list's, KNOWN_BITS, NS_KNOWN_BIT its number)
 NS_AS        equ 0x72               ; (a wizard spell's number for the compares: any below 73h)
 NS_PRIEST_AS equ 130              ; (a priest spell's, for Whirlwind and Restore Youth: one of 73h-EAh)
@@ -7159,15 +7159,25 @@ NS_LIST_END  equ -2                 ; ([BP-2] the level's end)
 ; clears for a new character, then the list's 115-119, which the game's loops never reach (they stop at 114) and
 ; CR_PICKS clears for a new character. 326 and 327 are the priest spells': no bit, level 0, never NS_NEW's.)
 NS_HIGH_AT   equ SPEC_MORE + 2
+; Mislead (337, MISLEAD below) is a thief's or a Shinobi's alone (SH_SPELLS): its bit the top one of the sheet's +36h,
+; a byte no instruction of the sequel's touches (CR_PICKS clears it for a new character), its level marked
+; NS_THIEVES, so no preserver's page of that level (NS_PAGE_ADD, NS_LEVEL_NEW) has it.
+NS_THIEF_AT  equ 0x36
+NS_THIEF_BIT equ 0x80
+NS_THIEVES   equ 0x80
+NS_LEVEL_OF  equ 0x0F
 ns_known_at  db SPHERE2, SPHERE2, SPHERE2, SPHERE2, SPHERE2, KIT_BYTE, 0, 0
              db NS_HIGH_AT, NS_HIGH_AT, NS_HIGH_AT, NS_HIGH_AT
              db NS_IN_LIST, NS_IN_LIST, NS_IN_LIST, NS_IN_LIST, NS_IN_LIST
+             db NS_THIEF_AT
 ns_known_bit db 0x10, 0x20, 0x40, 0x08, 0x80, 0x80, 0, 0
              db 0x10, 0x20, 0x40, 0x80
              db 115, 116, 117, 118, 119
+             db NS_THIEF_BIT
 ns_levels    db 2, 1, 1, 1, 1, 1, 0, 0
              db 8, 8, 9, 9
              db 8, 8, 8, 8, 9
+             db NS_THIEVES | 6
 NS_LIST_BITS equ 115                ; (the first of the list's bits the new spells take: CR_PICKS clears 115-119)
 ns_cmps      dw 0                   ; (counts for a look in play: compares made a wizard's, ...
 ns_lost      dw 0                   ;   ... an NS_CMP site not in the table, ...
@@ -8623,6 +8633,7 @@ ns_level:
 .wizard:call ns_new
         jnc .cmp
         mov al, [cs:bx + ns_levels]
+        and al, NS_LEVEL_OF
 .answer:
         mov di, sp
         mov [ss:di + 26], al        ; (the game's CL)
@@ -8654,7 +8665,9 @@ ns_list:
         jg .done
         mov si, [bp + 6]
         xor bx, bx
-.each:  cmp [cs:bx + ns_levels], dl
+.each:  mov al, [cs:bx + ns_levels]
+        and al, NS_LEVEL_OF
+        cmp al, dl
         jne .next
         call ns_knows
         jz .next
@@ -9131,12 +9144,10 @@ hs_ward_save:
 ;   Laeral's named Laeral's Blade (the creature's own name, the summons' slot 4).
 HS_LAERAL      equ NS_FIRST + 12
 HS_SWORD       equ 88
-hs_blade_now db 0
-hs_blades dw 0                      ; (a count for a look in play: Laeral's blades summoned)
 ; HS_LIMIT (site 175, the cast's "cmp dx,148h" at 80593h; CX the caster, DX the spell): the compare made with
-; HS_END, past the nine; and a wizard's spell cast by one with Iron Body on (HS_IRON_CAST) answered as past it,
+; HS_END, past the last; and a wizard's spell cast by one with Iron Body on (HS_IRON_CAST) answered as past it,
 ; so the cast does nothing (the game's way out for a number it has no spell for, AL 0). All kept.
-HS_END         equ NS_FIRST + 17
+HS_END         equ NS_FIRST + NS_COUNT
 hs_limits dw 0                          ; (a count for a look in play: casts an iron body stopped)
 hs_limit:
         pushad
@@ -9154,8 +9165,31 @@ hs_limit:
 .flags: pushf
         pop ax
         jmp acid_flags
+hs_summon_s:                            ; (HS_SUMMON and HS_BLADE: the tail's)
+        push word hs_summon
+        jmp tail_site
+hs_blade_s:
+        push word hs_blade
+        jmp tail_site
+section tail
+hs_blade_now db 0
+hs_blades dw 0                      ; (a count for a look in play: Laeral's blades summoned)
 hs_summon:
-        mov di, [bp + 6]
+        push bp
+        mov bp, sp
+        cmp word [bp + 2], MISLEAD_CAST ; (the site's other places, 7E48Eh ...
+        je .cast
+        cmp word [bp + 2], MISLEAD_PICK ;  ... and 5C5B5h)
+        pop bp
+        je mislead_lure
+        push gs
+        call seg_gs
+        push es
+        push ax
+        call summons_out                ; (ZF: none out)
+        jne .rule
+        mov byte [cs:mislead_on], 0
+.rule:  mov di, [bp + 6]
         mov byte [cs:hs_blade_now], 0
         cmp di, SM_FIST                 ; (the game's own spells, whatever the switch: SUMMONS FIXED below)
         je .own
@@ -9163,23 +9197,25 @@ hs_summon:
         je .own
         cmp di, SM_SEVEN
         je .own
-        test byte [cs:rules], RULE_NEW_SPELLS
+        test byte [gs:rules], RULE_NEW_SPELLS
         jz .out
+        cmp di, HS_MISLEAD
+        je .own
         cmp di, HS_LAERAL
         jne .out
         mov di, HS_SWORD
         mov byte [cs:hs_blade_now], 1
         inc word [cs:hs_blades]
-.out:   iret
-.own:   push es                         ; (the game's own guard first: a summons already out, 0388h:0C3Fh
-        push ax                         ;  not 0, and the game's code says "Your summoning goes unanswered")
-        mov ax, ds
-        add ax, SM_GUARD_SEG
-        mov es, ax
-        cmp byte [es:SM_GUARD_OFF], 0
-        pop ax
+.out:   pop ax
         pop es
-        jne .out
+        pop gs
+        iret
+.cast:  pop bp
+        jmp mislead_cast
+.own:   call summons_out                ; (the game's own guard first: a summons already out,
+        jne .out                        ;  and the game's code says "Your summoning goes unanswered")
+        cmp di, HS_MISLEAD
+        je .double
         cmp di, SM_FIST
         jne .table
 .fist:  mov di, HS_SWORD                ; full caster level at 8690Bh
@@ -9187,10 +9223,20 @@ hs_summon:
         mov byte [cs:hs_blade_now], 2
         inc word [cs:sm_fists]
         jmp .past
-.table: push ax
+.double:mov ax, [bp - 0x0C]             ; (the cast's own SI, 7E335h, as this routine kept it: the caster)
+        mov [cs:mislead_who], ax
         push bx
+        call creature_of
+        mov si, [es:bx + CREATURE_FIGURE]     ; (its own figure's object)
+        pop bx
+        add si, FIGURE_OBJECTS
+        mov di, HS_SWORD
+        mov byte [cs:hs_blade_now], MISLEAD_NOW
+        jmp .past
+.table: push bx
         push dx
-        call age_rand
+        push word age_rand
+        call seg_call
         xor dx, dx
         mov bx, SM_ROLLS
         div bx                          ; (DX 0-11: a d12 less 1)
@@ -9204,12 +9250,34 @@ hs_summon:
         inc word [cs:sm_tables]
         pop dx
         pop bx
-        pop ax
-.past:  push bp
+.past:  pop ax
+        pop es
+        pop gs
+        push bp
         mov bp, sp
         add word [bp + 2], SM_PAST      ; (on past the game's "mov si,19Eh" and its switch, to 86887h)
         pop bp
         iret
+; SUMMONS_OUT: ZF clear if a summons is out (0388h:0C3Fh, the game's guard: combatant 4's kind). AX, ES changed.
+summons_out:
+        mov ax, ds
+        add ax, SM_GUARD_SEG
+        mov es, ax
+        cmp byte [es:SM_GUARD_OFF], 0
+        ret
+; CREATURE_OF: ES:BX combatant AX's creature. AX changed.
+creature_of:
+        push ax
+        mov ax, ds
+        add ax, FIGHTERS_SEG
+        mov es, ax
+        pop bx
+        imul bx, bx, 3
+        mov ax, [es:bx + FIGHTERS_OFF + 1]
+        imul ax, ax, CREATURE_SIZE
+        les bx, [CREATURES_PTR]
+        add bx, ax
+        ret
 ; SUMMONS FIXED (in HS_SUMMON, always on: a bug of the game's, reports/spells-all-levels-review.md): the summoning
 ; routine (86715h) starts with the Magma Golem (SI 19Eh) and picks each spell's creature by a switch of 15 spells
 ; (CS:3568h) that has no Monster Summoning VI (96), VII (106) nor Bigby's Clenched Fist (92): all three summoned
@@ -9242,6 +9310,8 @@ hs_blade:
         push si
         push di
         push es
+        cmp byte [cs:hs_blade_now], MISLEAD_NOW
+        je .double
         les di, [CREATURES_PTR]
         add di, HS_SUMMONED * CREATURE_SIZE + HS_NAME
         mov si, hs_blade_name
@@ -9253,17 +9323,143 @@ hs_blade:
         stosb
         inc si
         loop .name
-        pop es
+.back:  pop es
         pop di
         pop si
         pop cx
         pop ax
         iret
+.double:call mislead_double
+        jmp .back
+; MISLEAD (HS_MISLEAD, 337; the Player's Handbook p. 227, a rogue's past 20th by Dragon Kings p. 70 and a Shinobi's):
+; the caster is given Improved Invisibility (the record's, 1 round a level) and an illusory double appears beside it
+; (the record's summons bit, 7E6B0h, so the game's own summoning routine with HS_SUMMON's object: the caster's own
+; figure). The double is combatant and creature 4, as every wizard's summons:
+;   A spell on the caster alone is cast with no look of its own (7E46Ch, [BP+1Ah] 0), which goes past that call:
+;   MISLEAD_CAST (site 168 at 7E48Eh, its "jmp 7E70Bh") goes to the summons' test (7E6ADh) for Mislead (DI).
+; - MISLEAD_DOUBLE (HS_BLADE's): the caster's name and hit points, no attack and no weapon.
+; - MISLEAD_HURT (RAINBOW_HURT's, the one routine that takes hit points): nothing hurts it.
+; - MISLEAD_LURE (site 168 again, 5C5B5h, "mov ax,[bx] / mov bx,[bp+0Ah]"): a creature the computer plays picks one
+;   at random of those it sees within its reach (5C3EDh: [BP-2] of them, 4 bytes each from [BP-106h]); one that picks
+;   the caster, the double among them too, takes the double.
+; - MISLEAD_END (BERSERK_END's, an effect's end): when the caster's Improved Invisibility ends the double is taken off
+;   the map, as Abjure sends a summons away (568h:5Ch, 10,000 points).
+HS_MISLEAD     equ NS_FIRST + 17
+MISLEAD_NOW    equ 3                    ; (HS_BLADE_NOW's)
+CAST_OVERLAY   equ 0x7E2F0                  ; (the start of the overlay that casts, in the file)
+MISLEAD_CAST   equ 0x7E48E + 3 - CAST_OVERLAY ; (the way back's IP at that place)
+MISLEAD_TEST   equ 0x7E6AD - (0x7E48E + 3)
+MISLEAD_PAST   equ 0x7E70B - (0x7E48E + 3)
+FIGHT_OVERLAY  equ 0x5A920                  ; (the start of the fight's overlay, in the file)
+MISLEAD_PICK   equ 0x5C5B5 + 3 - FIGHT_OVERLAY ; (the way back's IP there)
+MISLEAD_EFFECT equ 53                   ; (Improved Invisibility's)
+FIGURE_OBJECTS equ 300                  ; (OBJEX's: the party's figures, a creature's +10h more)
+CREATURE_FIGURE equ 0x10
+SUMMONS_SIDE   equ 4
+GONE_HP        equ 10000
+HURT_STUB      equ 0x4671 - 0x47E0      ; (selector 568h's stub segment less DS's, entry 5Ch: hit points taken off a combatant)
+HURT_ENTRY     equ 0x5C
+mislead_on     db 0                     ; (its double is out)
+mislead_who    dw 0                     ; (its caster)
+misleads       dw 0                     ; (counts for a look in play: doubles made, ...
+mislead_blows  dw 0                     ;   ... hurts they shrugged off, ...
+mislead_lures  dw 0                     ;   ... foes who picked one instead of its caster, ...
+mislead_ends   dw 0                     ;   ... and doubles taken off with the spell)
+mislead_cast:
+        push ax
+        mov ax, MISLEAD_PAST
+        cmp di, HS_MISLEAD
+        jne .on
+        mov ax, MISLEAD_TEST
+.on:    push bp
+        mov bp, sp
+        add [bp + 4], ax
+        pop bp
+        pop ax
+        iret
+mislead_lure:
+        mov ax, [bx]
+        mov bx, [bp + 0x0A]
+        cmp ax, [cs:mislead_who]
+        jne .ret
+        call mislead_is
+        jne .ret
+        push cx
+        push si
+        lea si, [bp - 0x106]
+        mov cx, [bp - 2]
+.each:  cmp word [ss:si], HS_SUMMONED
+        je .take
+        add si, 4
+        loop .each
+        jmp .out
+.take:  mov ax, HS_SUMMONED
+        inc word [cs:mislead_lures]
+.out:   pop si
+        pop cx
+.ret:   iret
+mislead_double:
+        push bx
+        push dx
+        push ds
+        mov ax, [cs:mislead_who]
+        call creature_of                ; (ES:BX the caster's creature)
+        mov dx, [es:bx]
+        lea si, [bx + HS_NAME]
+        mov ax, es
+        les di, [CREATURES_PTR]
+        les bx, [SHEETS_PTR]
+        add bx, HS_SUMMONED * SHEET_SIZE
+        mov [es:bx + SH_HP_MOST], dx
+        mov [es:bx + SH_HP_ROLLED], dx
+        mov dword [es:bx + SH_ATTACKS], 0
+        add di, HS_SUMMONED * CREATURE_SIZE
+        push ax
+        les ax, [CREATURES_PTR]
+        pop ds
+        mov [es:di], dx
+        mov ax, NO_ITEM
+        mov [es:di + 8], ax
+        mov [es:di + 0x0A], ax
+        mov [es:di + 0x0C], ax
+        add di, HS_NAME
+        mov cx, HS_NAME_SIZE
+        cld
+        rep movsb
+        pop ds
+        pop dx
+        pop bx
+        mov byte [cs:mislead_on], 1
+        inc word [cs:misleads]
+        ret
+SH_HP_MOST     equ 8
+SH_HP_ROLLED   equ 0x0A
+SH_ATTACKS     equ 0x24                 ; (weapon's, then the natural attacks' three counts, in halves)
+; MISLEAD_IS: ZF set if the double is out and still the creature in the summons' place. All kept.
+mislead_is:
+        cmp byte [cs:mislead_on], 1
+        jne .ret
+        push es
+        push bx
+        les bx, [CREATURES_PTR]
+        cmp byte [es:bx + HS_SUMMONED * CREATURE_SIZE + BZ_SIDE], SUMMONS_SIDE
+        pop bx
+        pop es
+.ret:   ret
+mislead_hurt:                           ; (DI the combatant, DX the hit points it is to lose)
+        cmp di, HS_SUMMONED
+        jne .ret
+        call mislead_is
+        jne .ret
+        xor dx, dx
+        inc word [cs:mislead_blows]
+.ret:   ret
 HS_SUMMONED    equ 4                    ; (a wizard's summons' creature: 866A1h's, as the game's sword's level)
 HS_NAME        equ 0x21                 ; (a creature's name, 16 bytes: ravager.creature_field)
 HS_NAME_SIZE   equ 16
 hs_blade_name  db "Laeral's Blade", 0, 0
 sm_fist_name   db "Bigby's Fist", 0, 0, 0, 0
+section image
 ; NS_SPOOK_SAVE (from PROT_SAVE: [BP+8] the caster, [BP+14h] the spell, DI the modifiers): against Spook
 ; 1 worse for each 2 levels of the caster's preserver or wizard class, or a Shinobi's casting level (SH_CAST:
 ; kits.spook_penalty), the more, at most NS_SPOOK_MOST. All kept.
@@ -9500,17 +9696,17 @@ LEARN_NOT_ITS equ 4                 ; (a Shinobi: not one of its spells: SL's)
 ; Reflection, Charm Person, Shield, Color Spray, Wall of Fog, Fogbolt, Reflected Image, Spook, Friends (the
 ; last four the new spells, with their rule); 2nd Invisibility, Mirror Image, Blur, Detect Invisible, Fog
 ; Cloud; 3rd Blink, Haste, Protection from Missiles, Hold Person; 4th Improved Invisibility, Solid Fog, Confusion,
-; Fear, Rainbow Pattern; 5th Summon Shadow; 6th Improved Haste; 7th Mass Invisibility. A thief's from ROGUE_FIRST (Dragon Kings'
+; Fear, Rainbow Pattern; 5th Summon Shadow; 6th Improved Haste, Mislead; 7th Mass Invisibility. A thief's from ROGUE_FIRST (Dragon Kings'
 ; illusions the sequel has, kits.RAV_ROGUE_SPELLS: SH_WHO's SHK_ROGUE): Color Spray, Wall of Fog, Reflected
 ; Image, Spook; Invisibility, Mirror Image, Blur; Blink, Protection from Missiles; Improved Invisibility,
-; Fear, Rainbow Pattern; Summon Shadow; Mass Invisibility
+; Fear, Rainbow Pattern; Summon Shadow; Mislead; Mass Invisibility
 sh_spells dw 6, 2, 9, 4, 11, NS_FIRST + 2, NS_FIRST + 3, NS_FIRST + 4, NS_FIRST + 5
-          dw 17, 19, 12, 13, 15,  25, 29, 35, 30,  44, 50, 40, 41, 49,  65,  74,  86
+          dw 17, 19, 12, 13, 15,  25, 29, 35, 30,  44, 50, 40, 41, 49,  65,  74, HS_MISLEAD,  86
 SH_COUNT equ ($ - sh_spells) / 2
-sh_levels db 1, 1, 1, 1, 1, 1, 1, 1, 1,  2, 2, 2, 2, 2,  3, 3, 3, 3,  4, 4, 4, 4, 4,  5,  6,  7
+sh_levels db 1, 1, 1, 1, 1, 1, 1, 1, 1,  2, 2, 2, 2, 2,  3, 3, 3, 3,  4, 4, 4, 4, 4,  5,  6, 6,  7
 S_ equ SHK_SHINOBI
 SR equ SHK_SHINOBI | SHK_ROGUE
-sh_who    db S_, S_, S_, SR, SR, S_, SR, SR, S_,  SR, SR, SR, S_, S_,  SR, S_, SR, S_,  SR, S_, S_, SR, SR,  SR,  S_,  SR
+sh_who    db S_, S_, S_, SR, SR, S_, SR, SR, S_,  SR, SR, SR, S_, S_,  SR, S_, SR, S_,  SR, S_, S_, SR, SR,  SR,  S_, SR,  SR
 sh_kind   db SHK_SHINOBI            ; (whose: the last SH_SHEET_IS's)
 sh_where  dw 0                      ; (the thief class's place on that sheet)
 ; SH_CAST: AX the level a Shinobi of thief level AX casts at: less SH_FIRST - 1, no less than 0, no more than
@@ -10827,6 +11023,8 @@ rainbow_hurt:
         mov di, [bp + 6]
         mov dx, [bp + 8]
         sti
+        push word mislead_hurt          ; (Mislead's double: none)
+        call tail_call
         pushad
         push es
         mov bx, sp                      ; (BX+34: the INT's way back, its IP then CS)
@@ -30020,6 +30218,9 @@ cr_picks:
         inc al
         cmp al, NS_LIST_BITS + 5
         jb .clear
+        mov ax, si                      ; (and Mislead's, on the sheet)
+        call kit_sheet
+        and byte [es:bx + NS_THIEF_AT], ~NS_THIEF_BIT & 0xFF
 .given: cmp byte [ss:di - 5], 0
         je .shinobi
         cmp word [CR_EDITING], -1
@@ -34132,6 +34333,13 @@ BZ_EXTRA    equ 9                       ; (an effect record's +9: the side kept)
 BZ_ADD_TAIL equ 0x0F1E - 0x0B34         ; (less the way back: past the INT and the site's number)
 BZ_END_CASE equ 0x120D - 0x1069
 BZ_END_TAIL equ 0x12E9 - 0x1069
+berserk_add_s:
+        push word berserk_add
+        jmp tail_site
+berserk_end_s:
+        push word berserk_end
+        jmp tail_site
+section tail
 berserk_add:
         cmp word [bp + 0x0A], BZ_BERSERK
         jne .out
@@ -34165,7 +34373,10 @@ berserk_add:
 .put:   mov ah, 0
         les bx, [bp + 0x0C]
         mov [es:bx], ax
-        inc word [cs:berserk_sides]
+        push gs
+        call seg_gs
+        inc word [gs:berserk_sides]
+        pop gs
         pop es
         popa
 .out:   push bp
@@ -34177,15 +34388,59 @@ berserk_end:
         push bx
         mov bx, BZ_END_TAIL
         cmp word [bp + 8], BZ_BERSERK
-        jne .go
+        jne .mislead
         mov bx, BZ_END_CASE
-        inc word [cs:berserk_ends]
+        push gs
+        call seg_gs
+        inc word [gs:berserk_ends]
+        pop gs
 .go:    push bp
         mov bp, sp
         add [bp + 4], bx                ; (the way back: past BX and BP)
         pop bp
         pop bx
         iret
+.mislead:
+        cmp word [bp + 8], MISLEAD_EFFECT
+        jne .go
+        cmp si, [cs:mislead_who]
+        jne .go
+        call mislead_is
+        jne .go
+        call mislead_end
+        jmp .go
+; MISLEAD_END (from BERSERK_END: SP at its near way back, BX, the INT's frame): the double taken off by the game, the
+; way back kept in a frame the overlay manager can fix up (as RAINBOW_HURT's). All kept.
+mislead_end:
+        sti
+        mov byte [cs:mislead_on], 0
+        inc word [cs:mislead_ends]
+        pushad
+        push es
+        mov bx, sp                      ; (BX+38: the INT's way back, past ES, PUSHAD, the near way back and BX)
+        push word [ss:bx + 40]
+        push word [ss:bx + 38]
+        push bp
+        mov bp, sp
+        mov ax, ds
+        add ax, HURT_STUB
+        mov [cs:mislead_far + 2], ax
+        mov word [cs:mislead_far], HURT_ENTRY
+        push word GONE_HP
+        push word HS_SUMMONED
+        call far [cs:mislead_far]
+        add sp, 4
+        pop bp
+        pop ax                          ; (the way back, as the overlay manager has left it)
+        pop dx
+        mov bx, sp
+        mov [ss:bx + 38], ax
+        mov [ss:bx + 40], dx
+        pop es
+        popad
+        ret
+mislead_far dd 0
+section image
 
 ; ---- THE EFFECTS SCREEN'S CHARGES: DSCLOG's EF_CHARGES (its charges part), with SL's fix ----
 ; The Effects screen's handler for its cells (8AB13h) names the effect under the pointer (event 2, [BP+0Ah]) on
@@ -35032,7 +35287,11 @@ aoo_may:
         push es
         cmp bx, AOO_CREATURES
         jae .no
-        mov ax, ds
+        cmp bx, HS_SUMMONED             ; (Mislead's double strikes no one)
+        jne .real
+        call mislead_is
+        je .no
+.real:  mov ax, ds
         sub ax, AOO_REACT_GAP
         mov es, ax
         test byte [es:bx + 0x0B1A], AOO_BLOWS

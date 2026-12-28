@@ -1006,6 +1006,8 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 - **A Shinobi's high spells** (logs/2026-12-28-improved-haste.md): the start script takes about 80 seconds, so a fight script
   waits for its end. The first `ravclick.py` after another window had the focus may only catch the mouse: click again. A caster
   hurt this round has crossed-out icons. The LEVEL button goes over levels with no spell known (3, 6, 7).
+- **A spell on its caster alone** (the record's TARGET 7; logs/2026-12-28-mislead.md) is cast with [BP+1Ah] 0: 7E48Eh goes past the
+  summoning call, the look and the missile. To see a spell's end without playing its rounds: `logs/files/2026-12-28-effect-due.py 3 30`.
 - **The high summons** (logs/2026-12-17-ravager-summons.md): the LEVEL button skips levels with no spell known,
   and the window can still show the page before the last click a second later (a grab said LEVEL 3 while the game
   was on 8; the next icon click cast a Fireball onto the party): click LEVEL once, wait 3.5 s, move the pointer off,

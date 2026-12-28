@@ -150,10 +150,13 @@ def daylight(gd: GameData, combatant: int) -> bool:
     return tile not in floors
 
 
+NO_FOE = 4  # (a creature's side: on no one's in Shattered Lands, the party's own summons in the sequel)
+
+
 def enemy_beside(gd: GameData, combatant: int) -> Optional[str]:
     """The name of an enemy standing next to the combatant (any of the eight squares around its
     footprint, a big creature's every square counted), if one is: someone up and about on another
-    side."""
+    side (not NO_FOE)."""
     me = gd.combatant_creature(combatant)
     if me is None:
         return None
@@ -163,7 +166,7 @@ def enemy_beside(gd: GameData, combatant: int) -> Optional[str]:
         if other == combatant:
             continue
         rec = gd.creature(index)
-        if len(rec) < game.CREATURE_SIZE or rec[game.CREATURE_SIDE] == side:
+        if len(rec) < game.CREATURE_SIZE or rec[game.CREATURE_SIDE] in (side, NO_FOE):
             continue
         if struct.unpack_from("<h", rec, 0)[0] <= 0 or rec[game.CREATURE_STATUS] in STATUS_GONE:
             continue

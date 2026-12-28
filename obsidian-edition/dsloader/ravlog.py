@@ -900,7 +900,7 @@ SPELL_STARTS, SPELL_STARTS_ROW, SPELL_LEVELS_MOST = 0x0656, 11, 10  # (DS bytes,
 # priest: each level's first spell, 1 to 10, then the end: 0, 12, 25 ... 111, 115; 115, 127 ... 233, 235)
 SLOTS_ALL_19 = 0x13F8  # a DS byte the slot routine checks: 1 gives the party 19 of everything (SL's word 1164h)
 SPELL_COUNT, SPELL_RECORD = ravager.SPELL_COUNT, ravager.SPELL_SIZE
-SPELLS_END = ravhigh.FIRST + len(ravhigh.SPELLS)  # (past the 8th- and 9th-level ones, 328-336)
+SPELLS_END = ravhigh.FIRST + len(ravhigh.SPELLS)  # (past the 8th- and 9th-level ones, 328-337)
 
 
 def spell_table(resources: bytes) -> Tuple[bytes, List[str]]:
@@ -1123,6 +1123,25 @@ class RavGameData(game.GameData):
     def rules(self) -> int:
         return self._rules
 
+    def mislead_caster(self, index: int) -> Optional[str]:
+        """The caster whose double (Mislead's, DSCLOG2's MISLEAD_DOUBLE: a summons with a member's own name) creature
+        INDEX is, or None."""
+        if index != MISLEAD_DOUBLE:
+            return None
+        rec = self.creature(index)
+        if len(rec) < game.CREATURE_SIZE or rec[game.CREATURE_SIDE] != MC_SUMMONS:
+            return None
+        name = super().creature_name(index)
+        return name if any(super(RavGameData, self).creature_name(i) == name for i in range(game.PARTY_SIZE)) else None
+
+    def illusion(self, index: int) -> bool:
+        return self.mislead_caster(index) is not None
+
+    def creature_name(self, index: int) -> str:
+        """SL's; Mislead's double by its caster's name (the game's own boxes show the caster's name alone)."""
+        caster = self.mislead_caster(index)
+        return f"{caster}'s double" if caster else super().creature_name(index)
+
     def in_combat(self) -> bool:
         """SL's, the game's flag read as the byte it is in the sequel (DS:13FAh, IN_COMBAT)."""
         return self.guest.read(self.ds * 16 + game.IN_COMBAT, 1)[0] != 0 and self.fight_on()
@@ -1210,7 +1229,7 @@ class RavGameData(game.GameData):
     def spell_level(self, spell: int) -> int:
         """The spell's level: the sequel's table at DS:0656h (SPELL_STARTS), the first spell of each
         level, a row for wizard spells then one for priest (SL's 7-byte table isn't in the sequel); the mod's
-        new wizard spells, past the table (320-325, 328-336), their own (ravspells.LEVELS, ravhigh.LEVELS: a
+        new wizard spells, past the table (320-325, 328-337), their own (ravspells.LEVELS, ravhigh.LEVELS: a
         defiler's scroll of one, issue #566). 0 for a psionic power or a monster's."""
         if spell in ravspells.LEVELS:
             return ravspells.LEVELS[spell]
@@ -1692,6 +1711,7 @@ DSCLOG2_DAC_CHANGES = 240  # DSCLOG2's header: the palette's changes counted (it
 PANEL_H_MOST = 130  # (DSCLOG2's PANEL_H_MOST: the picture's rows at most)
 
 
+MISLEAD_DOUBLE = 4  # (its creature, as every wizard's summons: DSCLOG2's HS_SUMMONED)
 MASS_CHARM, MC_SUMMONS = 94, 4  # (Mass Charm's spell; the party's summons' side: DSCLOG2's MC_FRIEND)
 
 
@@ -1742,6 +1762,10 @@ class RavDiceLog(dicelog.DiceLog):
             return False
         mine, theirs = (0 if s == MC_SUMMONS else s for s in sides)
         return mine == theirs
+
+    def _weapon_reason(self, index: int) -> Optional[str]:
+        """SL's; nothing hurts Mislead's double (DSCLOG2's MISLEAD_HURT)."""
+        return "it's an illusion" if self.game.illusion(index) else super()._weapon_reason(index)
 
     def _take_text(self, now: float) -> List[str]:
         # GPL 87 names the acting character and always fails both attempts, without
