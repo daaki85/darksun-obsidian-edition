@@ -23,5 +23,8 @@ Faults found in play and mended:
 - A wide picture of the rain covered so much that Recompiled's wide view left it out. It is one small drawing scattered now.
 - The storm's bolts ran together into white columns, and its rain was thickest over the wall behind the fighters: a cloud flashes at one
   time in 16 now, and the clouds' own rain is thinner than the rain in front.
+- In Recompiled the bolts split and turned gray halfway down. Its wide view is drawn in passes that each have their own copy of the helper's memory, so
+  what a copy shows must follow from its place and the time alone, never from what was drawn before it. And the smoothing of a breathing figure
+  took in the spell over it: a spell's area changes at once now (`publish_areas` in Recompiled).
 
 Not tried: two storms at once, the wizard's summons while an elemental is out, a save and load with a storm up. Water: none new.
