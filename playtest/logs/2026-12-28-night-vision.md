@@ -37,3 +37,12 @@ No shot was tried in the sequel (its helper's shot is covered by `test_unseen_he
 **Learned**: `hoverlabel.py foe N` can stop a few dots above a figure and say "nothing". Move the pointer 5 to 10 dots up from the feet that
 `shotinfo.py` gives (`click.py X Y none`) until `hoverlabel.py` names the foe, then press with `xdotool mousedown 1`, 0.15 s, `mouseup 1`.
 Edit kits and Wisdom before the fight: the roll is made as it starts.
+
+## On Dark Sun Recompiled, the wide view (the joined 3.0.2, DSCLOG 011e8fb7, DSCLOG2 46b8eb2d)
+
+- Both games at 01:00, a Shinobi with a lit continual lantern in the light square (`fountain-user`, `ravager-after-ambush`): the lantern's light
+  shows round them, with the Night Vision mark set (profile byte A0h). No function missing in the log.
+- The Stalker's page in Shattered Lands' wide creation screen shows whole, "sees in the dark" and its last cost included.
+
+**Learned**: `ravload_recomp.sh` writes only `dsun.pid`; copy it to `rav.pid` before `ravdice.py SECONDS`, `ravclock.py`, `ravkits.py` and the others.
+In Shattered Lands `pickpocket.give` with cell `game.LIGHT_SLOT` puts a lantern straight into its square.
