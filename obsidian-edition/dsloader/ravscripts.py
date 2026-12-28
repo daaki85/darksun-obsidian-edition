@@ -1192,6 +1192,12 @@ TEXT_FIXES += (
     (72, 0xCFD, "might have it.", "might have it. "),
     (107, 0x52C, "What do you mean,'us'?", "What do you mean, 'us'?"),
     (107, 0xC91, "The kidnapped you", "They kidnapped you"),
+    (106, 0x6C9, "had too defend", "had to defend"),
+    (217, 0x9A1, "That's all thank you", "That's all, thank you"),
+    # (doubled spaces, the last found by a read of every line of Wake's)
+    (35, 0x918, "helps me  ", "helps me "),
+    (140, 0xB33, "all the  ", "all the "),
+    (302, 0x1AC, "  Therefore", "Therefore"),
     (217, 0x1E1F, "can you sat that", "can you say that"),
     (252, 0x118E, "to resummon him!", "to resummon him! "),
 )
@@ -1583,6 +1589,8 @@ SCRIPT_DETOURS += (
     scriptfixes.Repair(72, 0x12F6, bytes.fromhex("0ce28703e1"), bytes.fromhex("0ce28703d38bffffffffe1"), "utella_paid"),
     scriptfixes.Repair(72, 0xEEC, bytes.fromhex("168f008e00"), bytes.fromhex("168f008e00" "168f008e0f" "168f008e10"),
                        "utella_keeps_the_tapestry"),
+    scriptfixes.Repair(108, 0x1003, gpl.encode_op((0x4F, [("n", 98), ("str", "charisma, ")])),
+                       gpl.encode_op((0x4F, [("n", 98), ("str", "charisma,")])), "hiuwar_charisma"),  # (two spaces)
     scriptfixes.Repair(34, 0x1125, bytes.fromhex("168f018e0f"), bytes.fromhex("168f008e0a" "168f018e0f"),
                        "dmitri_jungle_questions"),
     scriptfixes.Repair(31, 0xE84, bytes.fromhex("098927"), bytes.fromhex("09910094"), "cleave_by_the_bed"),
