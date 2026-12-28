@@ -408,6 +408,10 @@ def program_patches() -> List[Patch]:
         Patch("ns_level", 0x62AD0, bytes.fromhex("83fa73"), site_bytes(NS_LEVEL, 3)),
         Patch("ww_setup", 0x5203, bytes.fromhex("2e8916c402"), site_bytes(WW_SETUP, 5)),
         Patch("ww_draw", 0x26FA8, bytes.fromhex("bea80c8b4710"), site_bytes(WW_DRAW, 6)),
+        Patch("np_hold", 0x8052E, bytes.fromhex("ff4efe"), site_bytes(WW_DRAW, 3)),  # (DSCLOG2's NP_HOLD: Shooting Stars' rain)
+        # An instant spell's picture drawn with its thing's frame (+12h, 0 but for that rain's) instead of always the first:
+        # push 0 / push 0 / les bx,[bp-6] / push es:[bx+10h] is push 0 / les bx,[bp-6] / push [bx+12h] / push [bx+10h]
+        Patch("np_frame", 0x804F7, bytes.fromhex("6a006a00c45efa26ff7710"), bytes.fromhex("6a00c45efaff7712ff7710")),
         Patch("ww_gate", 0x7F6E4, bytes.fromhex("8b7606"), site_bytes(WW_GATE, 3)),
         Patch("priest_sphere", 0x62BC6, bytes.fromhex("26848cd307"), site_bytes(PRIEST_SPHERE, 5)),
         Patch(SPHERES_SKIP, SPHERES_FILE + BLADE_BARRIER, SPHERES_WAS, SPHERES_NOW),

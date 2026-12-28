@@ -8049,6 +8049,8 @@ fx_setup:
 NP_STARS_AREA   equ 0x13                ; (three more places none of the game's records names)
 NP_STORM_AREA   equ 0x3C
 NP_BARRIER_AREA equ 0x54
+NP_HOLD_BACK    equ 0x8052E + 3 - CAST_OVERLAY ; (the way back's IP at NP_HOLD's place)
+NP_HOLD_TICKS   equ 3                   ; (of 18.2 a second: a second in all)
 WA_AREA equ 0x42
 RW_AREA equ 0x5F
 RW_PICTURE equ 0x20DA                   ; (its own area's +3, the pink swirl)
@@ -8233,6 +8235,11 @@ wt_ky    dw 0
 ; Mark the wall visible for WA_TICK. Each copy shares
 ; the thing's frame byte, read immediately after this site. Vary it by position.
 ww_draw:
+        push bp
+        mov bp, sp
+        cmp word [bp + 2], NP_HOLD_BACK ; (the site's other place, 8052Eh)
+        pop bp
+        je np_hold
         cmp word [bx + 0x1B], WA_PICTURE
         jne .wind
         mov ax, [es:di]
@@ -8318,6 +8325,34 @@ ww_draw:
         mov bp, sp
         add word [bp + 2], WD_SKIP
         pop bp
+        iret
+
+; NP_HOLD (site 227 again, 8052Eh, "dec word [bp-2]"): an instant spell's picture (803CAh) is drawn in many copies at
+; once, then six times over with fewer, a screen refresh each: gone in a tenth of a second. Shooting Stars' rain has its
+; next frame at each of the six, NP_HOLD_TICKS apart; the picture's frame is the thing's +12h ("np_frame", 804F6h).
+np_hold:
+        dec word [bp - 2]
+        push ax
+        push bx
+        push es
+        mov bx, [bp - 6]                ; (its map thing)
+        cmp word [bx + 0x1B], NP_STARS_PICTURE
+        jne .done
+        mov al, 6
+        sub al, [bp - 2]
+        and al, NP_FRAMES - 1
+        mov [bx + 0x12], al
+        xor ax, ax
+        mov es, ax
+        mov bx, [es:0x46C]
+        sti
+.wait:  mov ax, [es:0x46C]
+        sub ax, bx
+        cmp ax, NP_HOLD_TICKS
+        jb .wait
+.done:  pop es
+        pop bx
+        pop ax
         iret
 
         SHARED_whirl_clear
