@@ -320,6 +320,24 @@ def still_script(chunks: gff.Chunks) -> gff.Chunks:
     return {key: data + STILL_STEP for key, data in chunks.items() if key[0] == "SCMD" and len(data) == SCRIPT_HEAD}
 
 
+# While the party is elsewhere in the Underdark, the slaves of its cells are turned into object 6260 (GPL 96 at 352h, back at
+# F1Ah), whose picture is the makers' stand-in: "mine3 plcr hus" in orange on purple. The game's own small view never
+# reached the cells from the next rooms. Recompiled's wide one does, from the laboratory (played 2026-12-28). Drawn as nothing.
+STAND_IN, STAND_IN_PICTURE, STAND_IN_SIZE = 6260, 1141, (56, 22)
+STAND_IN_FIX = "stand_in_picture"
+
+
+def stand_in_picture(chunks: gff.Chunks) -> gff.Chunks:
+    """The cells' stand-in's picture (STAND_IN_PICTURE) with nothing on it, for OBJEX.GFF's CHUNKS; none where it isn't the game's."""
+    from . import icons, idle
+    look, picture = chunks.get(("OJFF", STAND_IN)), chunks.get(("BMP ", STAND_IN_PICTURE))
+    if look is None or picture is None or struct.unpack_from("<H", look, icons.OJFF_ICON)[0] != STAND_IN_PICTURE \
+            or idle.frame_count(picture) != 1 or idle.frame_size(picture, 0) != STAND_IN_SIZE:
+        return {}
+    width, height = STAND_IN_SIZE
+    return {("BMP ", STAND_IN_PICTURE): icons.encode([[None] * width for _ in range(height)])}
+
+
 PRICES_FIX = "item_prices"
 
 
@@ -336,10 +354,12 @@ REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, bes
 # The game's objects mended, each (its name, as a SKIP takes it; the chunks it makes from OBJEX.GFF's, none where
 # there's nothing to do): Xarax's potion of free action, the intellect devourers' resistance class, the crystal
 # rod's picture, the four pictureless magic items', the Ioun Stone that did nothing, the named items' names,
-# the crypt's bracelet of Mind Bar, the coins named Fountain, the animation with no step, the prices out of line
+# the crypt's bracelet of Mind Bar, the coins named Fountain, the animation with no step, the cells' stand-in picture,
+# the prices out of line
 OBJECT_MENDS: Tuple[Tuple[str, Callable[[gff.Chunks], gff.Chunks]], ...] = (
     ("great_feyr", great_feyr),
     (FREE_ACTION_POTION_FIX, free_action_potion), (DEVOURER_FIX, devourer_objects),
     (CRYSTAL_ROD_FIX, crystal_rod_picture), (PICTURELESS_FIX, pictureless_items),
     (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names), (MIND_BAR_FIX, mind_bar_bracelet),
-    (COIN_NAME_FIX, coin_heap_name), (STILL_SCRIPT_FIX, still_script), (PRICES_FIX, item_prices))
+    (COIN_NAME_FIX, coin_heap_name), (STILL_SCRIPT_FIX, still_script),
+    (STAND_IN_FIX, stand_in_picture), (PRICES_FIX, item_prices))

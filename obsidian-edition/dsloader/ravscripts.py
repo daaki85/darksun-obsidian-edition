@@ -180,6 +180,15 @@ _YUAN_TI, _LOOP = scriptfixes.flow(
     ("label", "rest"), bytes.fromhex("217ffe8500 4f00628602"))
 SCRIPT_DETOURS += (scriptfixes.Repair(245, 0x758, bytes.fromhex("4f00628602"), _YUAN_TI, "yuan_ti_xp", _LOOP),)
 
+# Saving the giants' village from the insects (GPL 118) awards its 200,000 in one number, of which an award's signed
+# word keeps 3,392 (played 2026-12-28). Paid as the yuan-ti's are, 30,000 at a time.
+_VILLAGE, _VILLAGE_LOOP = scriptfixes.flow(
+    bytes.fromhex("168b00030d408500"), ("label", "test"), bytes.fromhex("188500d97530"),
+    (0x63, "rest"), bytes.fromhex("217ffe7530 7f85007530"), (scriptfixes.JUMP, "test"),
+    ("label", "rest"), bytes.fromhex("217ffe8500"))
+SCRIPT_DETOURS += (scriptfixes.Repair(118, 0x1D19, bytes.fromhex("217ffe8b00030d40"), _VILLAGE, "village_xp",
+                                      _VILLAGE_LOOP),)
+
 # GPL 1 checks three creatures before rolling 0..7 at 978h. The last
 # fallback at 9A5h was unconditional, overwriting that roll with 4..9.
 # Check and change the IF and its destination as one repair so a control
@@ -191,11 +200,22 @@ _SWITCH_INNER = ("18e28c80892591020be1d9012c3e0993" "18e28c8089259101ace1d9012c3
 _FALLBACK = "16e2e28c528f05e1d18f04e18203"
 _SHORT_FALLBACK = "16e28c528f05e1d18f048203"
 
+_KEY_GIVEN = "18e28c398f01910bb28925892ce1d78f003e0ace"
+_KEY_FALLS = "09892525910bb28f01892189228f068f00"
+_KEY_WORDS = ("4f0073920591979655883cefea831e1dc83461ed9506df2835e5f2816ad4"
+              "1abaf3e88326fdc9fa20d1d797441b72a106")
+
 SLIPS = {
     "switch_roll": (1, 0x948,
                     f"18e28c8089259101a5e1d9012c3e09b3{_SWITCH_INNER}3f09a4{_FALLBACK}67{_FALLBACK}67",
                     f"18e28c8089259101a7e1d9012c3e09a3{_SWITCH_INNER}3f09a2{_SHORT_FALLBACK}673f09b2{_SHORT_FALLBACK}6761"),
     "rubble_xp": (324, 0xA2D, "2189250bb8", "2189250dac"),
+    # The Elder Brain's 100,000 is paid in a loop, but each round paid what was left of it, not 30,000: as signed
+    # words -31,072 + 4,464 - 25,536 + 10,000, so every member lost 42,144 XP (played 2026-12-28).
+    "elder_brain_xp": (91, 0x13EE, "217ffe8500", "217ffe7530"),
+    # The templar messenger in the Crypt (GPL 7), threatened, gave his key without a word: "Here, you can have my key" was said
+    # only where the pack had no room (played 2026-12-28). He says it first now, and then the key is given.
+    "messenger_key": (7, 0xA79, _KEY_GIVEN + _KEY_FALLS + _KEY_WORDS, _KEY_WORDS + _KEY_GIVEN + _KEY_FALLS),
     # The bird's other clues set bits, and GPL 103 reads bit 256. GPL 107's
     # injury line already requires bit 1. Preserve the other companions' bits
     # there, and use the same stop-following pair as at D97h and E2Ch.
@@ -1137,6 +1157,7 @@ TEXT_FIXES += (
     (79, 0x1491, "tries to upright the car", "tries to right the car"),
     (80, 0x1278, " pick, sending", "pick, sending"),
     (86, 0x734, "useable", "usable"),
+    (86, 0x1CC4, "and plunges into ", "and jams it into "),  # (what went into the miner's throat was missing)
     (98, 0x191, "This is a real progress. Where's my quill.", "This is real progress. Where's my quill?"),
     (98, 0x13E7, "to over-reaction", "to prevent an over-reaction"),
     (118, 0x10D6, "for awhile", "for a while"),

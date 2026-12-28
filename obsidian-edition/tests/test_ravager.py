@@ -1259,6 +1259,7 @@ class GameFileTests(unittest.TestCase):
                              | set(ravobjects.item_names(own))  # (the named items' names)
                              | set(ravobjects.mind_bar_bracelet(own))  # (the crypt's bracelet of Mind Bar)
                              | set(ravobjects.still_script(own))  # (the Lower Mines' animation with no step)
+                             | set(ravobjects.stand_in_picture(own))  # (the Underdark cells' stand-in)
                              | set(ravobjects.coin_heap_name(own))  # (the coins named Fountain)
                              | {("ALL ", 2)}  # Great Feyr, also in object 494
                              | set(ravobjects.item_prices(own))  # (the prices out of line)
@@ -2195,6 +2196,36 @@ class WakeSlips(unittest.TestCase):
         self.assertEqual(loop[7].args, [("n", gpl.PARTY), ("var", 133, 0)])
         self.assertEqual(loop[9].args, [("n", 0x75D)])
 
+    def test_awards_too_big_for_a_signed_word(self):
+        """The Elder Brain's 100,000 and the giants' village's 200,000, run through the scripts' own commands."""
+        from pathlib import Path
+        from dsloader import gpl
+        data = (Path(WOTR) / "GPLDATA.GFF").read_bytes()
+        fixed, _ = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
+
+        def paid(source, script, at, end):
+            scripts, fields = gpl.load_scripts(source)
+            ops = {op.at: op for op in gpl.decode(scripts["GPL ", script], fields)}
+            places, total, left = sorted(ops), 0, 0
+            while at != end:
+                op, after = ops[at], places[places.index(at) + 1] if at != places[-1] else end
+                value = [left if a[:2] == ("var", 133) else a[1] for a in op.args if a[0] in ("n", "var")]
+                if op.code == 0x16:
+                    left = value[0]
+                elif op.code == 0x21:
+                    total += (value[1] + 0x8000 & 0xFFFF) - 0x8000  # (the game pays a signed word)
+                elif op.code == 0x7F:
+                    left -= value[1]
+                elif op.code == 0x18:
+                    test = left > 30000
+                elif op.code == 0x63 and not test or op.code == 0x64:
+                    after = value[0]
+                at = after
+            return total
+
+        self.assertEqual([paid(source, 91, 0x13DD, 0x1400) for source in (data, fixed)], [-42144, 100000])
+        self.assertEqual([paid(source, 118, 0x1D19, 0x1D21) for source in (data, fixed)], [3392, 200000])
+
     def test_switch_roll_survives_when_all_three_creatures_are_far(self):
         from pathlib import Path
         from dsloader import gpl, scriptchecks
@@ -2274,7 +2305,8 @@ class WakeSlips(unittest.TestCase):
         fixed, _ = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
         scripts, fields = gpl.load_scripts(fixed)
         for r in ravscripts.MASTER_DETOURS + ravscripts.SCRIPT_DETOURS:
-            if r.script not in (54, 55, 65, 118, 235, 246, 253) and not r.what.startswith("deserters_"):
+            if r.script not in (54, 55, 65, 118, 235, 246, 253) and not r.what.startswith("deserters_") \
+                    or r.what == "village_xp":  # (a loop: test_awards_too_big_for_a_signed_word)
                 continue
             with self.subTest(r.what):
                 key = ("MAS " if r in ravscripts.MASTER_DETOURS else "GPL ", r.script)

@@ -388,6 +388,8 @@ alone**: a script, person, creature or item Shattered Lands hasn't. A link: the 
 | Bug | The game | With the Loader | In Shattered Lands |
 |---|---|---|---|
 | **Yuan-ti** (ElWardoLoco, Preserver Engine) | The party received no XP for the victory | Each gets the promised 125,000 XP in instalments | The sequel's alone |
+| **The Elder Brain's reward** | "For clearing the underdark, the party receives 100,000 Exp!", and every member lost 42,144: each part of it was too big for the number the game pays with, and turned negative | Each gets the 100,000 | The sequel's alone |
+| **The giants' village saved from the insects** | Its script awards 200,000 XP, and 3,392 came | Each gets the 200,000 | The sequel's alone |
 | **Clearing rubble** (ElWardoLoco, Preserver Engine) | The rescuer got 3,000 XP | The rescuer gets the announced 3,500 | The sequel's alone |
 | **Ore car** (ElWardoLoco, Preserver Engine) | Three stations called for a missing car and two moves could leave it behind | The stations and moves use the working car | The sequel's alone |
 | **Magma** (ElWardoLoco, Preserver Engine) | The warning of fire elementals led to an empty fight | Three pairs of fire elementals emerge | The sequel's alone |
@@ -401,6 +403,8 @@ alone**: a script, person, creature or item Shattered Lands hasn't. A link: the 
 | **Masina on Magnolia** | After "That's all I need about Magnolia." the questions didn't come back in that talk | They do | The sequel's alone |
 | **Things handed over on the floor** (Acar's note, the Cup of Life, the mushroom of Rattlenook) | Laid on the ground without a word, the mushroom among the poisonous ones | Into a pack, or on the ground if all are full | The sequel's alone |
 | **The Sultan's tent guards** | Spoke with the last speaker's face, or none | Each has his own | The sequel's alone |
+| **The messenger's key** in the Crypt | Threatened, he gave his key without a word; his line for it was said only with a full pack | He says it as he gives the key | The sequel's alone |
+| **The Underdark's cells** | While the party is in another room, their slaves are swapped for a stand-in with "mine3 plcr hus" written on it. The game's own view never showed it, [Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled)'s wide view does | Nothing is drawn there | The sequel's alone |
 | **The stone medallion** of Kalak's statue | Called "Key", though the game has the word Medallion and uses it for nothing | Medallion | The sequel's alone |
 | **Produce Fire** | Burned a round a level and one more | One round, as the book has it | Not needed: one round there |
 | **The miner's pocket in The Gaunt** | He takes 30 ceramic a talk, and the thief who picked the pocket that "bulges with your coins" got 0 back | What the party paid him in that talk comes back | The sequel's alone |
