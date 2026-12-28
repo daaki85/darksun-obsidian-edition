@@ -1185,6 +1185,13 @@ TEXT_FIXES += (
     (67, 0x2B1, "some time to that we", "some time so that we"),
     (71, 0x451, "If it damaged so", "If it's damaged so"),
     (198, 0x1852, "but out scouts", "but our scouts"),
+    (198, 0x1B93, "locket his tomb", "locket in his tomb"),
+    (70, 0x446, "I Akhmed Windcaller, sultan of the jann ", "I, Akhmed Windcaller, sultan of the jann, "),
+    (70, 0x4A6, "say, am humbly", "am humbly"),
+    (72, 0xC02, " the thread from the robe of", "the thread from the robes of"),
+    (72, 0xCFD, "might have it.", "might have it. "),
+    (107, 0x52C, "What do you mean,'us'?", "What do you mean, 'us'?"),
+    (107, 0xC91, "The kidnapped you", "They kidnapped you"),
     (217, 0x1E1F, "can you sat that", "can you say that"),
     (252, 0x118E, "to resummon him!", "to resummon him! "),
 )
@@ -1568,8 +1575,14 @@ SCRIPT_DETOURS += tuple(_runner_is_dead())
 #   - Cleave cured (GPL 31): "stand beside this" took the thing in the hand, which has no square, and Cleave stood in the
 #     map's corner, out of reach: the bed they lay in (object 148) is what is meant;
 #   - Xarax's potions (GPL 229): a No, or a price the party couldn't pay, was remembered for the rest of the talk (local
-#     flag 17), and every later order in it was dropped without a word.
+#     flag 17), and every later order in it was dropped without a word;
+#   - the weaver Utella (GPL 72): the coins offered for her work were added to the party's purse, not taken from it;
+#   - and with the dye and the thread in her hands, the talk still offered "I want the tapestry back." (local flags 15 and
+#     16, the second to ask for what she needs): a Yes handed it over while she worked on, and the next talk a second one.
 SCRIPT_DETOURS += (
+    scriptfixes.Repair(72, 0x12F6, bytes.fromhex("0ce28703e1"), bytes.fromhex("0ce28703d38bffffffffe1"), "utella_paid"),
+    scriptfixes.Repair(72, 0xEEC, bytes.fromhex("168f008e00"), bytes.fromhex("168f008e00" "168f008e0f" "168f008e10"),
+                       "utella_keeps_the_tapestry"),
     scriptfixes.Repair(34, 0x1125, bytes.fromhex("168f018e0f"), bytes.fromhex("168f008e0a" "168f018e0f"),
                        "dmitri_jungle_questions"),
     scriptfixes.Repair(31, 0xE84, bytes.fromhex("098927"), bytes.fromhex("09910094"), "cleave_by_the_bed"),

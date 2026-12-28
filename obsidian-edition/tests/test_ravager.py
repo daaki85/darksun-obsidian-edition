@@ -1643,7 +1643,7 @@ class GameFileTests(unittest.TestCase):
 
     def test_playtest_beyond_tyr(self):
         """The playtest of 2026-12-28: the Verini temple's ring rests eight hours (it asked for 0, so the clock its crafts
-        go by stood still), Dmitri's jungle questions, Cleave and Xarax's orders each as mended."""
+        go by stood still), Dmitri's jungle questions, Cleave, Xarax's orders and Utella's pay each as mended."""
         from dsloader import gpl
         data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
         own, _ = gpl.load_scripts(data)
@@ -1654,7 +1654,9 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual([scripts[("GPL ", 218)].count(asked[h]) for h in (0, 8)], [0, 2])
         for name, script, now in (("dmitri_jungle_questions", 34, "168f008e0a168f018e0f"),
                                   ("cleave_by_the_bed", 31, "09910094"),
-                                  ("xarax_order_afresh", 229, "168f008e114f00738100")):
+                                  ("xarax_order_afresh", 229, "168f008e114f00738100"),
+                                  ("utella_paid", 72, "0ce28703d38bffffffffe1"),
+                                  ("utella_keeps_the_tapestry", 72, "168f008e00168f008e0f168f008e10")):
             self.assertIn(name, done)
             counts = [chunks[("GPL ", script)].count(bytes.fromhex(now)) for chunks in (own, scripts)]
             self.assertEqual(counts[1], counts[0] + 1, name)
