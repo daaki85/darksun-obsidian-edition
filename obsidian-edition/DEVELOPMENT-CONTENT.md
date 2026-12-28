@@ -1254,7 +1254,8 @@ picture is drawn as many copies scattered over it, so `WW_DRAW` picks each copy'
 
 - the storm's four stages have four frames of rain and four with the cloud. Only the copies at the area's back (`NP_CLOUD_BACK`) carry the
   cloud, or the clouds would hide everyone. Under a cloud falls a third of the drops (`priestart.CLOUD_RAIN`), since that rain is far behind the
-  fighters; the copies in front rain in full. Bolts come from the clouds of one 4-pixel strip in 16 at a time, one a strip, so they stay apart.
+  fighters; the copies in front rain in full. Each cloud's bolt
+  falls at one time in 16, told by the cloud's place alone: one or two at once, seldom side by side.
 - the barrier's crags break out of the ground in three frames (`NP_RISING`), then each keeps its own.
 - the rain of stars is an instant spell's picture, which the game (803CAh) draws, thins out six times and removes within a tenth of a second. `NP_HOLD` (site 227
   at 8052Eh, known by its way back) waits `NP_HOLD_TICKS` at each of the six and turns its frame; "np_frame" makes the game draw the thing's frame

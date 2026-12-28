@@ -8062,7 +8062,7 @@ NP_BARRIER_PICTURE equ 8437
 NP_FRAMES          equ 4                ; (priestart.FRAMES)
 NP_RISING          equ 3                ; (priestart.RISING)
 NP_BOLT_FRAME      equ 1                ; (priestart.BOLT_FRAME)
-NP_BOLT_STEP       equ 5                ; (strips between one time's bolts and the next's)
+NP_BOLT_STEP       equ 5                ; (a cloud's place in the 16 moves on by this)
 NP_CLOUD_BACK      equ 9                ; (the clouds: copies this far behind the area's middle, of 17 at most)
 hs_areas:
         dw 0x2D * 18, 0x4C * 18, NS_FIRST + 8, 0          ; Lightning Storm: Chain Lightning's
@@ -8270,30 +8270,16 @@ ww_draw:
         jl .rain
         cmp byte [cs:st_round], ST_LIGHTNING
         jne .cloud
-        mov ah, [es:di]                 ; (its bolts: from the clouds in one narrow strip in 16 at a time, 64 pixels apart,
-        shr ah, 2                       ;   another strip each time; the other clouds rain)
+        mov ax, [es:di + 2]             ; (its bolts: each cloud flashes at one time in 16, told by its place alone, so
+        imul ax, ax, 3                  ;   Recompiled's passes, each with its own memory, agree on which)
+        add ax, [es:di]
         mov cl, [cs:wa_frame]
         imul cx, cx, NP_BOLT_STEP
-        add ah, cl
-        and ah, 15
-        jnz .dark
-        mov cx, [es:di]                 ; (one bolt a strip: the first of its clouds drawn at this time)
-        shr cx, 6
-        and cx, 3
-        push si
-        mov si, cx
-        mov cx, [es:di + 2]
-        mov ah, [cs:wa_frame]
-        cmp [cs:np_bolt_time + si], ah
-        mov [cs:np_bolt_time + si], ah
-        je .struck
-        mov [cs:np_bolt_y + si], cl
-.struck:
-        cmp [cs:np_bolt_y + si], cl
-        pop si
+        add al, cl
+        test al, 15
         mov al, NP_BOLT_FRAME
-        je .cloud
-.dark:  mov al, [cs:wa_frame]
+        jz .cloud
+        mov al, [cs:wa_frame]
         and al, 2                       ; (frames 0 and 2)
 .cloud: add al, NP_FRAMES
 .rain:  mov ah, [cs:st_round]           ; (its stage's eight: 0, just cast, the first's)
@@ -8352,9 +8338,6 @@ ww_draw:
         add word [bp + 2], WD_SKIP
         pop bp
         iret
-
-np_bolt_time times 4 db 0xFF           ; (by its cloud's x / 64: WA_FRAME as a strip's last bolt fell, and that cloud's y)
-np_bolt_y times 4 db 0
 
 ; NP_HOLD (site 227 again, 8052Eh, "dec word [bp-2]"): an instant spell's picture (803CAh) is drawn in many copies at
 ; once, then six times over with fewer, a screen refresh each: gone in a tenth of a second. Shooting Stars' rain has its

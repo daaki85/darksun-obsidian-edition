@@ -10,7 +10,7 @@ many copies of an area's one object over it (the area entry's +3, DSCLOG2's WW_S
 - **storm-acid, -lightning, -hail, -wind**: Storm of Vengeance, eight frames of each stage in one picture (`storm`): four of
   rain alone, and four with the cloud over it. A copy a square, all with their clouds, hid everyone under them (seen in
   play): so DSCLOG2's WW_DRAW gives the cloud to the area's back rows alone, high over the heads, and picks the frame by the
-  stage, the time and the copy's place. A bolt falls from the clouds of one narrow strip in 16 at a time, or the bolts ran into one another.
+  stage, the time and the copy's place. A cloud's bolt falls at one time in 16, or the bolts ran into one another.
 - **barrier-rock, barrier-rise**: Mountainous Barrier, four still crags, then the frames in which it breaks out of the
   ground. WW_DRAW gives each copy of the wall a crag by its place, once it has risen.
 
