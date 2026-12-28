@@ -145,17 +145,21 @@ SUMMON_SPELL, SWORD_LEVEL = (0x8671D, "8b7e06"), (0x866F5, "2bc2d1f8")
 # Mislead's double: a spell on the caster alone is cast past the summoning call ("jmp 7E70Bh"), so HS_SUMMON's site is
 # there too and goes to that call's test for it (DSCLOG2's MISLEAD_CAST; the site numbers are all taken).
 SELF_CAST = (0x7E48E, "e97a02")
+# ... and where a creature the computer plays has picked whom to strike ("mov ax,[bx] / mov bx,[bp+0Ah]"): one that
+# picks the caster takes the double, if it could have picked it (DSCLOG2's MISLEAD_LURE).
+FOES_PICK = (0x5C5B5, "8b078b5e0a")
 
 
 def program_patches() -> List[Patch]:
     """ravager.PATCHES': the spell limit at LIMIT_SITES made SPELLS_END; the cast's (HS_LIMIT), Laeral's
-    blade's two sites and Mislead's cast."""
+    blade's two sites and Mislead's two."""
     from .ravspells import site_bytes
     return [Patch(f"high_limit_{at:x}", at, bytes.fromhex(code) + GAME_SPELLS_END.to_bytes(2, "little"),
                   bytes.fromhex(code) + SPELLS_END.to_bytes(2, "little")) for at, code in LIMIT_SITES] + [
         Patch(name, at, bytes.fromhex(code), site_bytes(number, len(code) // 2))
         for name, number, (at, code) in (("hs_summon", HS_SUMMON, SUMMON_SPELL), ("hs_blade", HS_BLADE, SWORD_LEVEL),
-                                         ("hs_limit", HS_LIMIT, CAST_LIMIT), ("hs_mislead", HS_SUMMON, SELF_CAST))]
+                                         ("hs_limit", HS_LIMIT, CAST_LIMIT), ("hs_mislead", HS_SUMMON, SELF_CAST),
+                                         ("hs_lure", HS_SUMMON, FOES_PICK))]
 
 
 RECORD, NAME, SHORT = 0x20, 32, 9

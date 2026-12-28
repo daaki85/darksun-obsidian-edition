@@ -110,7 +110,7 @@ class TableTests(unittest.TestCase):
                 self.assertEqual(p.original[-2:], b"\x48\x01")
                 self.assertEqual(p.replacement[-2:], (338).to_bytes(2, "little"))
             else:
-                self.assertEqual(p.replacement[:3], bytes((0xCD, ravager.VEC_SITE, {"hs_summon": 168, "hs_blade": 169, "hs_limit": 175, "hs_mislead": 168}[p.name])))
+                self.assertEqual(p.replacement[:3], bytes((0xCD, ravager.VEC_SITE, {"hs_summon": 168, "hs_blade": 169, "hs_limit": 175, "hs_mislead": 168, "hs_lure": 168}[p.name])))
         self.assertRegex(src, r"\nhs_blade_name +db \"Laeral's Blade\", 0, 0")  # (16 bytes: a creature's name)
         effects = ravspells.effect_patch().replacement
         self.assertEqual(effects[4 * 31:4 * 31 + 10], b"Iron Body\0")

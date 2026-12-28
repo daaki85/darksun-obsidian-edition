@@ -1242,6 +1242,8 @@ bit is the sheet's +36h bit 7 (`NS_THIEF_AT`; the game never touches that byte, 
   creature and sheet 4 the caster's name and hit points, no weapon and no attack.
 - **Nothing hurts it.** `MISLEAD_HURT`, in the routine every loss of hit points goes through (`RAINBOW_HURT`, 5CBECh).
 - **It strikes no one**, an attack of opportunity too (`AOO_MAY`).
+- **Foes fall for it.** A creature the computer plays picks at random among those in reach (5C3EDh); one that picks the
+  caster takes the double, if it could have picked it (`FOES_PICK`, 5C5B5h: site 168's third place, `MISLEAD_LURE`).
 - **The end.** `MISLEAD_END`, where Improved Invisibility (53) ends on its caster (`BERSERK_END`'s site), sends the double off
   the map as Abjure does (568h:5Ch, 10,000 points).
 

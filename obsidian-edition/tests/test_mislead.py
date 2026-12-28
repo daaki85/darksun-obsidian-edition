@@ -133,6 +133,30 @@ class DoubleTests(unittest.TestCase):
         self.put(CREATURES, 4 * 49 + 0x15, b"\x07")  # (a foe, in a later fight)
         self.assertEqual(self.hurt(4, 30), (4, 30))
 
+    def pick(self, picked, seen):
+        """Whom a foe that picked PICKED of SEEN strikes: the word it takes from its list."""
+        at = 0x600 - 0x106
+        self.m.set(CS=TSR, SS=STACK_SEG, SP=0x100, BP=0x600, DS=STACK_SEG, CX=7, SI=9, BX=at + 4 * seen.index(picked))
+        self.put(STACK_SEG, at, b"".join(struct.pack("<HH", who, 0xEE) for who in seen))
+        self.put(STACK_SEG, 0x5FE, struct.pack("<H", len(seen)))
+        self.put(STACK_SEG, 0x60A, struct.pack("<H", 0x5555))
+        ip = ravhigh.FOES_PICK[0] + 3 - 0x5A920
+        self.put(STACK_SEG, 0x100, struct.pack("<HHH", ip, 0x6000, IRET_FLAGS))
+        self.put(STACK_SEG, 0x19C9, struct.pack("<HH", 0, CREATURES))  # (the game's stack is in its data segment)
+        self.m.mu.emu_start(TSR * 16 + self.sym["hs_summon_s"], 0x6000 * 16 + ip, count=400)
+        self.assertEqual([self.m.reg(r) for r in ("IP", "SP", "BP", "BX", "CX", "SI")], [ip, 0x106, 0x600, 0x5555, 7, 9])
+        return self.m.reg("AX")
+
+    def test_foes_fall_for_the_double(self):
+        """A foe that picks the caster strikes the double, if it is one of those it could pick; nobody else's blow moves."""
+        self.assertEqual(self.pick(CASTER, (1, CASTER, 4)), CASTER)  # (no double out: a summons of another's)
+        self.summon()
+        self.appear()
+        self.assertEqual(self.pick(CASTER, (1, CASTER, 4)), 4)
+        self.assertEqual(self.pick(CASTER, (4, CASTER)), 4)
+        self.assertEqual(self.pick(CASTER, (1, CASTER)), CASTER)
+        self.assertEqual(self.pick(1, (1, CASTER, 4)), 1)
+
     def end(self, effect, who):
         code = bytes.fromhex("55 89e5 8b4606 2ea37000 8b4608 2ea37200 5d cb")  # (its two arguments kept at 70h)
         self.put(STUB, 0x5C, code)

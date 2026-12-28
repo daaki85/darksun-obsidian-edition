@@ -9177,9 +9177,11 @@ hs_blades dw 0                      ; (a count for a look in play: Laeral's blad
 hs_summon:
         push bp
         mov bp, sp
-        cmp word [bp + 2], MISLEAD_CAST ; (the site's other place, 7E48Eh)
+        cmp word [bp + 2], MISLEAD_CAST ; (the site's other places, 7E48Eh ...
+        je .cast
+        cmp word [bp + 2], MISLEAD_PICK ;  ... and 5C5B5h)
         pop bp
-        je mislead_cast
+        je mislead_lure
         push gs
         call seg_gs
         push es
@@ -9208,6 +9210,8 @@ hs_summon:
         pop es
         pop gs
         iret
+.cast:  pop bp
+        jmp mislead_cast
 .own:   call summons_out                ; (the game's own guard first: a summons already out,
         jne .out                        ;  and the game's code says "Your summoning goes unanswered")
         cmp di, HS_MISLEAD
@@ -9335,6 +9339,9 @@ hs_blade:
 ;   MISLEAD_CAST (site 168 at 7E48Eh, its "jmp 7E70Bh") goes to the summons' test (7E6ADh) for Mislead (DI).
 ; - MISLEAD_DOUBLE (HS_BLADE's): the caster's name and hit points, no attack and no weapon.
 ; - MISLEAD_HURT (RAINBOW_HURT's, the one routine that takes hit points): nothing hurts it.
+; - MISLEAD_LURE (site 168 again, 5C5B5h, "mov ax,[bx] / mov bx,[bp+0Ah]"): a creature the computer plays picks one
+;   at random of those it sees within its reach (5C3EDh: [BP-2] of them, 4 bytes each from [BP-106h]); one that picks
+;   the caster, the double among them too, takes the double.
 ; - MISLEAD_END (BERSERK_END's, an effect's end): when the caster's Improved Invisibility ends the double is taken off
 ;   the map, as Abjure sends a summons away (568h:5Ch, 10,000 points).
 HS_MISLEAD     equ NS_FIRST + 17
@@ -9343,6 +9350,8 @@ CAST_OVERLAY   equ 0x7E2F0                  ; (the start of the overlay that cas
 MISLEAD_CAST   equ 0x7E48E + 3 - CAST_OVERLAY ; (the way back's IP at that place)
 MISLEAD_TEST   equ 0x7E6AD - (0x7E48E + 3)
 MISLEAD_PAST   equ 0x7E70B - (0x7E48E + 3)
+FIGHT_OVERLAY  equ 0x5A920                  ; (the start of the fight's overlay, in the file)
+MISLEAD_PICK   equ 0x5C5B5 + 3 - FIGHT_OVERLAY ; (the way back's IP there)
 MISLEAD_EFFECT equ 53                   ; (Improved Invisibility's)
 FIGURE_OBJECTS equ 300                  ; (OBJEX's: the party's figures, a creature's +10h more)
 CREATURE_FIGURE equ 0x10
@@ -9354,6 +9363,7 @@ mislead_on     db 0                     ; (its double is out)
 mislead_who    dw 0                     ; (its caster)
 misleads       dw 0                     ; (counts for a look in play: doubles made, ...
 mislead_blows  dw 0                     ;   ... hurts they shrugged off, ...
+mislead_lures  dw 0                     ;   ... foes who picked one instead of its caster, ...
 mislead_ends   dw 0                     ;   ... and doubles taken off with the spell)
 mislead_cast:
         push ax
@@ -9367,6 +9377,27 @@ mislead_cast:
         pop bp
         pop ax
         iret
+mislead_lure:
+        mov ax, [bx]
+        mov bx, [bp + 0x0A]
+        cmp ax, [cs:mislead_who]
+        jne .ret
+        call mislead_is
+        jne .ret
+        push cx
+        push si
+        lea si, [bp - 0x106]
+        mov cx, [bp - 2]
+.each:  cmp word [ss:si], HS_SUMMONED
+        je .take
+        add si, 4
+        loop .each
+        jmp .out
+.take:  mov ax, HS_SUMMONED
+        inc word [cs:mislead_lures]
+.out:   pop si
+        pop cx
+.ret:   iret
 mislead_double:
         push bx
         push dx
