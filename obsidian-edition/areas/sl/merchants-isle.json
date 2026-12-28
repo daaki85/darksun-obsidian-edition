@@ -6081,20 +6081,35 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
+          "if": "Paid for the raid",
+          "text": "The pier's quiet at last. I've got no more work for you, though.",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "if": "Raid fought",
+          "text": "The raiders are dead, and the pier's still standing. Go up to the hall and get your pay!",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "if": "Hired",
+          "text": "You've got the work already. The raiders come at night, so be here then!",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "text": "Looking for work? House Tsalaxa pays in good ceramic. Ask for the patriarch in the hall!",
           "answers": [
-            {"text": "  Where's the hall?", "next": 5},
-            {"text": "  What's House Tsalaxa?", "next": 6},
+            {"text": "  Where's the hall?", "next": 8},
+            {"text": "  What's House Tsalaxa?", "next": 9},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Up the road, through the big gate. Go by day. The gate's barred after dark.",
-          "answers": [{"text": "  What's House Tsalaxa?", "next": 6}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What's House Tsalaxa?", "next": 9}, {"text": "Goodbye."}]
         },
         {
           "text": "A Draj house. Salt, silk, spice -- whatever crosses the silt, we carry it.",
-          "answers": [{"text": "  Where's the hall?", "next": 5}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Where's the hall?", "next": 8}, {"text": "Goodbye."}]
         }
       ],
       "face": 111,
@@ -7479,7 +7494,8 @@
     "Boy dead": "druids-isle.json",
     "Met the Druid": "druids-isle.json",
     "Boy ashore": "druids-isle.json",
-    "Heard he is sick": "druids-isle.json"
+    "Heard he is sick": "druids-isle.json",
+    "Paid for the raid": "tsalaxa-outpost.json"
   },
   "counters": {"Deaths: Raiders": 173},
   "shadows": {
