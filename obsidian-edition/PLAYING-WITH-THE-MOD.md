@@ -44,7 +44,7 @@ The game pauses while you read. Close a page with **Done** or Esc.
 In Dark Sun Recompiled, press **Start** and choose **Keys** to see what each button does.
 The first two pages show an Xbox controller's buttons: on the map, in a fight, in a window, and with the right trigger held.
 The last one has the keyboard's keys. The D-pad or the right stick turns the pages, and **B** closes them.
-You need the mod's 3.0.1 and Recompiled's 0.3.1, or later ones. In DOSBox, play with the mouse and keyboard.
+This works from the mod's 3.0.1 and Recompiled's 0.3.1 on. In DOSBox you play with the mouse and keyboard.
 
 ![Controller buttons](docs/game-keys-controller.png)
 
@@ -65,46 +65,45 @@ Choose **Journal** in the menu. **Quests** lists your unfinished tasks first.
 
 ## The combat log on the map
 
-**L**, or **Log** in the menu, shows or hides the panel at the bottom right. It stays as you left it.
-Its top line shows the date and time. Between arena fights it shows the [arena count](PEOPLE.md#arena-trips).
-In combat it shows the round and who is still to act.
-Click the date for the [calendar](#the-merchants-calendar). If the panel is folded to one message, click **+** first.
+The panel at the bottom right tells what happens as you play. **L**, or **Log** in the menu, hides it and brings it back.
+Its top line shows the date and time, and a click there opens the [calendar](#the-merchants-calendar).
+In a fight the line shows the round and who is still to act instead, and between arena fights the [arena count](PEOPLE.md#arena-trips).
+If the panel is folded to one message, click **+** to open it.
 
 | Control | What it does |
 |---|---|
-| Least | Shows only what came of each attack and spell. |
+| Least | Shows only the result of each attack and spell. |
 | Short (default) | Shows each roll and the number it needed. "20 vs 16+" means a roll of 20 where 16 or more would hit. |
-| Detail | Shows every [dice log](DICE-LOG.md) line, with each attack's bonuses. |
-| − and + | Change the size: 1, 7 or 12 lines. At 12 you can choose All, Party, Damage (deaths too) or Saves (magic resistance too). |
+| Detail | Shows every line of the [dice log](DICE-LOG.md), with the bonuses of each attack. |
+| − and + | Make the panel 1, 7 or 12 lines high. At 12 lines you can also choose what it shows: everything, your party, damage and deaths, or saves and magic resistance. |
 | Scrollbar | Goes back through the last 200 lines. Drag it, or click above or below its handle. The wheel works here too on Windows. |
 | Latest | Shows how many new lines have come since you scrolled back. Click it to follow the fight again. |
 
 Hits are green, misses grey, damage amber and saves blue. Monsters' names are red.
-Skill rolls and level gains appear here too. Clicking the panel never moves the party.
-Menus and conversations hide it. In DOSBox and DOSBox-X it also steps aside while the map scrolls at the screen's edge.
-Shrink the panel if it covers the damage numbers over the figures.
+Skill rolls and new levels appear here too. A click on the panel never moves the party.
+The panel goes away while a menu or a conversation is open, and in DOSBox also while the map scrolls at the screen's edge.
+If it covers the damage numbers over the figures, make it smaller.
 
 ![Expanded combat log in Detail mode](docs/combat-log-detail.png)
 
 ## Looking at a monster
 
 In combat, right-click until the pointer is the eye, then click the enemy.
-The box shows its level, [HP, AC, THAC0 and magic resistance](PLAYER-GUIDE.md#glossary), alignment, main defence and condition.
-The AC is the one that counted in the last attack against it. Until somebody attacks it, the box works the AC out from its armour.
+A box shows its level, [HP, AC, THAC0 and magic resistance](PLAYER-GUIDE.md#glossary), alignment, main defence and condition.
+The AC is the one that counted in the last attack against it. Until somebody attacks it, the box goes by its armour.
 
-Close the box to read the rest: its other [defences](PLAYER-GUIDE.md#monsters), the weapons it takes to hurt it and its special attacks.
-The dice log keeps these lines. In the [wide view](RECOMPILED.md#the-other-screens-in-the-wide-view) more of them fit in the box.
+When you close the box, the rest appears: its other [defences](PLAYER-GUIDE.md#monsters), the weapons that can hurt it and its special attacks.
+You can read all this again in the dice log. In the [wide view](RECOMPILED.md#the-other-screens-in-the-wide-view) more of them fit in the box.
 
 ![Inspecting a zombie](docs/look-box.png)
 
 ## Names over figures
 
 A spell's name appears over its caster, or over the owner of a weapon that casts it. **Miss** appears over the target.
-Light blue text shows how many charges a protection has left, or that it has ended.
+Light blue text tells how many charges a protection has left, or that it is over.
 
 After a shot, the arrows or sling stones left appear above the archer.
-When they run out, a character under computer control walks up to fight if possible, and otherwise ends the turn.
-Up to four messages appear together. Near the top edge they appear below the figure.
+When a character under computer control has none left, they walk up to an enemy and fight, or end the turn if they can't reach one.
 
 ![Remaining Armor charges](docs/floating-charges.png)
 
@@ -113,9 +112,8 @@ Up to four messages appear together. Near the top edge they appear below the fig
 On your turn **Tab** chooses the nearest enemy. Press it again for the next one. **Shift+Tab** goes back.
 A red ring marks your choice. If the enemy is out of sight, the view moves there. You can turn the ring off in Options.
 
-Check [your chance to hit](PLAYER-GUIDE.md#the-chance-shown-before-the-swing), then press **Enter** to attack.
-With the Attack pointer you shoot, if your bow or sling can. Otherwise you walk up to the enemy and strike.
-This works even when another figure stands in front.
+[Your chance to hit](PLAYER-GUIDE.md#the-chance-shown-before-the-swing) shows too. Press **Enter** to attack, even if another figure stands in front.
+With the Attack pointer you shoot, as long as your bow or sling can. Otherwise you walk up to the enemy and strike.
 
 ![Selected enemy in a red ring](docs/rings.png)
 
@@ -124,15 +122,15 @@ This works even when another figure stands in front.
 Outside combat, hold **Alt**. Gold rings mark everything you can use: doors, containers, bodies, loose items, people,
 and things such as levers and fountains. Secret doors stay hidden.
 
-The four nearest the pointer also show their names. Move the pointer to see others.
-Pale gold is someone you can talk to. Red is someone you can only fight. Some things have a ring but no name.
+The four things nearest the pointer also show their names, so move the pointer to see others. Some things have a ring but no name.
+A name in pale gold is someone you can talk to, and one in red someone you can only fight.
 
 **Click a name** with the Look pointer to use what it names, even when a figure stands in front of it.
-The Attack pointer works on names too. You must still be near enough, with no wall between, and what belongs to others stays theirs.
+The Attack pointer works on names too. As always, you must be near enough, with no wall in the way, and you can't take what belongs to others.
 
 You can walk while you hold Alt, but a little more slowly.
-After 30 seconds the marks go away. Let go of the key and press it again. A fight also clears them.
-In Recompiled the marks cover the whole picture. To move its window, drag the title bar.
+The marks go away after 30 seconds, or when a fight begins. To see them again, let go of the key and press it once more.
+In Recompiled they reach over the whole wide picture.
 
 ![Hold Alt to find things to use](docs/show-usable.png)
 
@@ -140,21 +138,21 @@ In Recompiled the marks cover the whole picture. To move its window, drag the ti
 
 - To scroll the map, hold the wheel down and drag, or touch the edge of the screen.
   Turning the wheel [zooms in Recompiled's wide view](RECOMPILED.md#zoom). DOSBox can't zoom.
-- In combat the view follows a figure only when it walks off the screen. If you move the view in an enemy's turn, it stays where you put it.
-  It still goes to each attack and spell for a moment. **Space** or your next turn makes it follow the enemies again.
+- In a fight the view moves only when a figure walks off the screen. If you scroll during an enemy's turn, it stays where you put it,
+  and leaves only for a moment to show each attack and spell. On your next turn, or when you press **Space**, it goes back to following the figures.
   In Recompiled's wide view [the map stays where you put it](RECOMPILED.md#the-map-in-the-wide-view).
 - After combat the view returns to the leader if the party is off the screen.
-- The whole party shows on the map. **6** gathers everyone into the leader until the next fight or load, and **5** spreads them out again.
-- When the computer plays a turn, the pointer changes to Walk by itself. If it holds an item, put the item down first.
-- A click skips a scene, even at the logos. In Recompiled it also ends a voice in Wake's spoken scenes, and the text comes at once.
+- You see the whole party on the map. If you'd rather see the leader alone, press **6**. **5** brings the others back, and so does a fight or a load.
+- When the computer plays a turn, the pointer changes to Walk by itself, unless it holds an item.
+- A click skips a scene, the logos at the start too. In Recompiled a click also ends a voice in Wake's spoken scenes and brings up the text.
 
 ## Keys on the screens: T, S, M, U and I
 
 | Key | What it does |
 |---|---|
-| T | Takes everything that fits from an open body or chest. It fills the packs in party order. Coins need no space. The dice log tells who took what. |
-| Shift+T | Does the same, but leaves plain weapons (no plus and no power). T takes them later. |
-| S | In a shop, offers to sell the plain spare weapons, armour, shields and clothes of the character on show. Check the total. TAKE IT sells everything offered and LEAVE IT sells nothing. |
+| T | Takes everything that fits from an open body or chest. The first member's pack fills up first, then the next one's, and coins need no room. The dice log tells who took what. |
+| Shift+T | Does the same, but leaves weapons that have no plus and no power. Press T if you want those as well. |
+| S | In a shop, offers to sell the spare plain gear of the character on show: weapons, armour, shields and clothes. You see what you would get for all of it. TAKE IT sells it, and LEAVE IT keeps it. |
 | M | Opens and closes the area map. The game's own O key does nothing here. |
 | U, I | Open the USE window and the inventory. Press the same key again to close, or the other key to switch. |
 
@@ -165,20 +163,20 @@ or anything the shop won't buy.
 
 Shops ask less when your leader has a high [Charisma](CHARACTERS.md#ability-scores), so put that character in front.
 A [festival](#festivals) takes off another 10%, up to 40% in all.
-Shops pay 60% of an item's price, whether you sell one item or many. You can buy back a magic item you have sold.
+When you sell, you get 60% of an item's price, whether you sell one or many. A shop keeps the magic items you sell, so you can buy them back.
 
 ## What the screens show
 
 **The inventory** shows your numbers as they were when you opened it. The THAC0 at the top is your base number, before any weapon.
-T14 beside a weapon means THAC0 14 with that weapon. It counts training, equipment and active effects.
+T14 beside a weapon means THAC0 14 with that weapon, and in this number your training, equipment and active effects count.
 [What depends on the target](PLAYER-GUIDE.md#hitting), such as an attack from behind, appears only in the dice log.
 
 - [Saves](PLAYER-GUIDE.md#saving-throws) show the roll you need, from 2 to 20. They count your items and active spells.
   PPD (paralysis, poison and death) counts Constitution too. A bonus against one kind of spell isn't included.
 - REAC is what Dexterity adds to initiative and to fighting with two weapons. DEF is what it adds to AC, which already counts it.
 - [Thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) are percentages: PICK (pockets), LOCK, TRAP, SLNT (moving silently), HIDE and CLMB (climbing).
-  They include your gear, but not a hard lock or bright daylight. At 0 you can't use the skill now. At 100 it can't fail.
-  Rangers have SLNT and HIDE only.
+  Your gear is counted in, but not the things that change from case to case, such as a hard lock or bright daylight.
+  At 0 you can't use the skill now, and at 100 it can't fail. Rangers have only SLNT and HIDE.
 - AGE is your character's [age](CHARACTERS.md#ages).
 
 ![Inventory numbers and thief skills](docs/inventory.png)
@@ -190,7 +188,7 @@ If two are due together, it shows both. A class at its highest level is left out
 ![Which class gains a level next](docs/xp-next.png)
 
 **USE** shows how many [spells you can still cast](MAGIC.md#spell-slots) from the list and level on show.
-PRI 3/5 means three priest spells left out of five, with Wisdom's extra spells counted. WIZ is the wizard's list.
+PRI 3/5 means that you can still cast three priest spells out of five, counting the extra ones for Wisdom. WIZ is the wizard's list.
 A preserver in armour sees NO SPELLS IN ARMOUR on the wizard's list. Two spells have new icons: a mirrored eye for Gaze Reflection
 and, in Wake, a blue shield for Serten's Spell Immunity.
 
@@ -204,12 +202,11 @@ In Wake the message flashes over the inventory. Raise MESSAGE DELAY in the game'
 ![Checking wand charges](docs/wand-charges.png)
 
 **Effects** lists your kits, your weapon training and the spells and powers that are active.
-Point at a spell to see its charges, the AC it gives, or how much Enlarge adds to your damage dice. In Wake the charges are part of the name.
-A spell's AC counts only if your armour isn't better already, and a second Enlarge adds nothing.
-The inventory's damage leaves Enlarge out, but the dice log counts it.
+Point at a spell to see more: its charges, the AC it gives, or how much Enlarge adds to your damage dice. In Wake the charges are part of the name.
+The AC from a spell counts only if your armour isn't better already. A second Enlarge adds nothing.
+The damage in the inventory doesn't have Enlarge in it, but the dice log's does.
 
-**Click a power to stop it.** A click doesn't end a spell, with one exception.
-In Wake you can end Anti-Magic Shell this way, because nobody can cast inside it.
+**Click a power to stop it.** Spells go on when you click them. Only Wake's Anti-Magic Shell ends, because you can't cast while you are inside it.
 
 ![Active effects and remaining charges](docs/effects-charges.png)
 
@@ -221,8 +218,8 @@ In Wake you can end Anti-Magic Shell this way, because nobody can cast inside it
 2. To return to it, press **F2**, select the save and click **LOAD**.
 
 Change pages with the page buttons, or with PgUp and PgDn.
-**Saves** in the game menu offers the same LOAD and SAVE, and **RESTART**, which goes back to the title menu for a new game.
-If you play without the mod, only page 1 shows. For Wake, [read this first](RAVAGER.md#your-sequel-saves-are-converted).
+**Saves** in the game menu has LOAD and SAVE too, and **RESTART**, which goes back to the title menu for a new game.
+The original game shows only page 1. Before you play Wake without the mod, [read about its saves](RAVAGER.md#your-sequel-saves-are-converted).
 
 **In Recompiled** a box opens when a save goes wrong. If the save couldn't be written, make room on the disk and choose **Try again**.
 If it came out damaged, choose **Keep older**, so that your earlier save stays, and then save once more.
@@ -237,9 +234,9 @@ If that one is damaged too, start the game again and load your last good save.
 - QUICK holds your last five quick saves and your last five autosaves. A new one replaces the oldest of its kind.
   To keep one, load it, press **F1** and save it on a numbered page.
   The Loader also keeps a [copy under the name you give it](LOADER.md#named-saves).
-- Both keys work on the map, outside combat. Close menus, windows and conversations first.
-- The dice log tells you when a save couldn't be made. Keep at least 4 MB free on the disk.
-  If the Loader doesn't know the save folder, use F1 and F2, and start with a Play button next time.
+- Both keys work only on the map, outside combat, with no menu, window or conversation open.
+- If a save couldn't be made, the dice log tells you. The disk needs at least 4 MB free.
+  If the log says that the Loader doesn't know the save folder, use F1 and F2 for now, and next time start the game with a Play button.
 - You can turn quick saves and autosaves off separately under **Options → Saves**.
   With quick saves off or the Loader closed, the games' own F5 and F9 come back. F5 redraws the view in Shattered Lands
   and turns the sound effects on or off in Wake. F9 breaks camp.
@@ -249,15 +246,15 @@ If that one is damaged too, start the game again and load your last good save.
 **Adding characters**
 
 Right-click an empty place on View Character and choose ADD.
-Click a name to see that character's portrait, race, sex, levels and scores. Scroll for the rest of the list.
-Shattered Lands keeps up to 29 characters that you created or dropped from the party. Without the Loader it shows only 19. Wake keeps 40.
+Click a name to see that character's portrait, race, sex, levels and scores. The list goes on when you scroll.
+It holds the characters that you made or dropped from the party: up to 29 in Shattered Lands (19 without the Loader) and 40 in Wake.
 
 ![Preview before adding a character](docs/add-list.png)
 
 ## The Merchants' Calendar
 
 Choose **Calendar** in the menu, even in combat. Turn the months with Prev and Next or the left and right arrows.
-**Today** or Home returns to today. In DOSBox, click the game window once afterwards if it asks for the mouse.
+**Today** or the Home key goes back to today. In DOSBox you may have to click the game's window once when you close the calendar.
 
 Both games begin at 08:00. Shattered Lands starts on 15 Macro in the year of Priest's Defiance.
 Wake starts on 15 Octavus of the following year, Wind's Reverence. The combat log and your quick saves show the date,
@@ -272,15 +269,15 @@ A king's age has 77 years.
 
 ### Festivals
 
-**Prize spoilers for Shattered Lands.** Both games keep five festivals. Dessalia, Assalia and Zenalia last five days each.
-Highest Sun is the first day of the year and Lowest Sun the middle one. The calendar shows their days in gold.
-The first festival comes after 16 days: Dessalia in Shattered Lands, Assalia in Wake.
+**This part gives away the prizes in Shattered Lands.** Both games have five festivals in a year, and the calendar shows them in gold.
+Dessalia, Assalia and Zenalia last five days each. Highest Sun is the first day of the year, and Lowest Sun the middle one.
+The first festival comes 16 days after you begin: Dessalia in Shattered Lands, Assalia in Wake.
 On a festival day [shops](#shops) are cheaper, the combat log names the festival, and some merchants wish you a happy one.
 
 In Shattered Lands the arena crowd also throws twice as many coins on a festival day.
-During your first 375 days, each festival brings one pair of prizes. The Highest Sun after them counts too.
-On your first arena visit of the festival, the prizes lie at your leader's feet.
-Once you have a hut in Teaquetzl, prizes you haven't won in the arena wait there, by the big chests.
+Each festival in the first year that you play, and the Highest Sun that follows it, also brings a pair of prizes.
+On your first visit to the arena during the festival, they lie at your leader's feet.
+Once you have a hut in Teaquetzl, the prizes that you didn't win in the arena wait there, by the big chests.
 Chahl tells you which festival it is.
 
 | Festival | Prizes |
@@ -296,9 +293,8 @@ From your 1,000th arena fight on, your first visit on a festival day brings the 
 ## The world map
 
 Choose **World map** in the menu. The game pauses while the map shows the places you have been to and the roads you know.
-Places from an older save are there too. The blue arrow is your party. Dust covers the land you haven't seen,
-but the great cities of the Tablelands have their names from the start.
-Shattered Lands has two pages, Draj and Tablelands. Change them with the buttons or the arrow keys. Wake has only the Tablelands.
+The blue arrow is your party. Dust covers the land you haven't seen, but the great cities have their names from the start.
+Shattered Lands has two pages, Draj and the Tablelands, and the buttons or the arrow keys turn them. Wake has only the Tablelands.
 
 ![Choosing a destination and travelling](docs/world-map-tour.gif)
 
@@ -311,8 +307,8 @@ Shattered Lands has two pages, Draj and Tablelands. Change them with the buttons
 3. Each area on the way takes its usual time and can bring enemies. YOU HAVE BEEN WAYLAID! means they stopped you.
    Conversations and scenes stop the journey too. Open the map again to go on.
 
-If you can't travel, the bar at the bottom tells you why. Start on open ground, outside a fight.
-You may first have to finish leading somebody out, or another part of the story.
+If you can't travel, the bar at the bottom tells you why. You must be on open ground and not in a fight.
+Some parts of the story also have to be finished first, for example when you are leading somebody out.
 
 **Location and story spoilers for both games follow.**
 
@@ -404,8 +400,8 @@ Both DOSBox versions offer the same choices. Recompiled ignores this setting.
 
 ### Steady pace
 
-Leave **Steady pace** on for smooth walking. On a busy map the game then skips pictures instead of slowing down.
-Fights show every picture. Recompiled asks to build the game again after a change.
+Leave **Steady pace** on for smooth walking. On a busy map the game then leaves out some pictures instead of slowing down, but never in a fight.
+If you change this setting, Recompiled asks to build the game again.
 
 ![Same walk at half speed. Steady pace is on at right.](docs/steady-pace.gif)
 
@@ -422,11 +418,11 @@ A druid's cape can hide armour and belts, and a figure with few clothes shows li
 
 | What you see | What it means |
 |---|---|
-| Weapons | The shape is the type and the colour the material. Bows hang on the back, slings and chatkchas at the hip. |
-| A circlet | A helm: a feather for leather, a dark stone for iron, spikes for bone. |
-| New colours | Armour, a cloak, boots or a belt. Hair goes grey with age. |
-| Glints or sparks | [Magic equipment](ITEMS.md#icons-and-names). Weapons made by a spell glow. |
-| Shadows and dust | Living figures cast shadows. Steps on sand or dirt raise dust. |
+| Weapons | The shape tells the kind of weapon, and the colour its material. A bow hangs on the back, a sling or a chatkcha at the hip. |
+| A circlet | The character wears a helm. A leather one has a feather, an iron one a dark stone and a bone one spikes. |
+| New colours | The character has put on armour, a cloak, boots or a belt. Hair turns grey with age. |
+| Glints or sparks | The equipment is [magic](ITEMS.md#icons-and-names). A weapon that a spell made glows. |
+| Shadows and dust | Living figures cast shadows, and steps on sand or dirt raise dust. |
 | A see-through figure | Someone hidden or invisible. With Detect Invisibility, or Shadowseeker in hand, you see invisible foes as usual. |
 
 ![Party with magic weapons](docs/magic-glint.gif)

@@ -86,13 +86,13 @@ Choose **GUARD** (**G**) to finish and [strike an enemy that steps beside you](#
 ## Worth knowing
 
 - Four characters can do every job a party needs. See [how to make a party](CHARACTERS.md#making-a-party).
-- Give everyone a missile weapon and a melee weapon. The game uses the one that fits the distance.
-  If you run out of arrows in your turn, you can still move or fight up close.
-- Use a [weapon you've trained with](WEAPON-SPECS.md#attacks-a-round) for extra attacks.
-- [Cast](MAGIC.md#magic) before anyone [hits you](#initiative). Aim fireballs and clouds clear of friends and yourself.
-- [Light your target](#hitting) at night. Give a [thief](#hiding-in-shadows) space to hide.
-- In Shattered Lands, search the junk piles and the haystacks. Each kind holds six finds in the whole game.
-  Wardrobes allow six searches in all, and an empty one counts too. Beware of bites and falling pots.
+- Give everyone a missile weapon as well as a melee weapon. The game uses the one that fits the distance.
+  If the arrows run out during your turn, you can still move or fight up close.
+- Fight with [a weapon you've trained in](WEAPON-SPECS.md#attacks-a-round), because it gives you more attacks.
+- [Cast](MAGIC.md#magic) early in the round, before [a hit stops you](#initiative). Fireballs and clouds hurt your friends and yourself too.
+- At night, you hit better if [your target stands in a light](#hitting). A [thief](#hiding-in-shadows) needs some room to hide.
+- In Shattered Lands, search the junk piles and the haystacks. In the whole game, each of the two kinds holds six finds.
+  You can search six wardrobes, and the empty ones count. Something may bite you or fall on your head.
 
 ## Common questions
 
@@ -239,8 +239,8 @@ An Assassin multiplies by one more. A Military Scout can't backstab.
 ![Hover to see the roll needed and chance to hit](docs/hit-chance-hover.png)
 
 Point at an enemy on your turn, and a number floats over it. **12+ (45%)** means that a roll of 12 or more hits, a chance of 45%.
-It is the number for the attack a click would make. With Walk that is your melee weapon. With Attack it is your bow or sling, if it can shoot now.
-Look shows none.
+It is the chance of the attack that a click would make. With the Walk pointer that is your melee weapon, and with Attack your bow or sling, if it can shoot now.
+The Look pointer shows no number.
 
 **Tab** shows your melee weapon's number in the top line of the combat log. The dice log then lists every weapon you hold.
 
@@ -465,7 +465,7 @@ Loading a save from before the try undoes all of it.
 - **At night** you have +10 to the pick and to slipping away. If no light reaches your thief, the game also rolls for hiding.
   If that succeeds, the pick gets another +20.
 - **Who can't**: a cleric/thief in Wake, and anyone under Slow or Fire Shield.
-- **The Trustee** in Shattered Lands has his pocket picked during his talk. Night and hiding don't help there, and your leader answers for a failure.
+- **The Trustee** in Shattered Lands is different: you pick his pocket while you talk to him. Night and hiding don't help, and if you fail, he blames your leader.
 
 | Thief level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -561,7 +561,7 @@ These are the rules for a druid without a kit. Each [druid kit](KITS.md#druid-ki
 - **Time**: each change takes your whole turn, and so does changing back.
 - **Healing**: each change gives you back 10 to 60% (1d6 × 10%) of the hit points you have lost. Changing back does too.
 - **How long**: you stay a beast until you change back, the fight ends or you fall to 0 HP. Dispel Magic can't end it.
-- **What stays yours**: your hit points, THAC0 and saves.
+- **What stays the same**: your hit points, THAC0 and saves.
 - **What a beast can't do**: cast spells, use powers or use items.
 - **Your gear** does nothing until you change back, but nothing can destroy it either. A weapon that a spell put in your hand is gone.
 - **Spells on you** go on, such as Bless and Haste. Armor and Barkskin count if they are better than the beast's AC. Graft Weapon counts too.

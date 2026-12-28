@@ -257,7 +257,7 @@ Worn in a hand, in this game.
 | ![](docs/items/els-ring.png) | Finger | El's Ring | DEX +3 | on the ground in the Ssurran Ruins |
 | ![](docs/items/storm-ring.png) | Finger | Storm Ring | Ice Storm, cast from the USE screen (50 charges) | a chest in the Subterranean Temple beneath Teaquetzl, with the Sling +1 |
 | ![](docs/items/wind-ring.png) | Finger | Wind Ring | Protection from Normal Missiles on its wearer while worn (normal arrows, sling stones and chatkchas can't hurt them) | the Wyvern Master |
-| ![](docs/items/ring-of-protection-plus1.png) ![](docs/items/pehtucls-ring-of-protection-plus1.png) | Finger | ***Ring of Protection +1*** (two) | +1 AC and +1 on every saving throw (AC only without magical armour; of two rings the better: [protection](PLAYER-GUIDE.md#protection)) | one on the dying prisoner in the arena, the one by the vulture (not [Semyon](PEOPLE.md#semyon), who lives): free him, then look at his body (the game's script says there's nothing; the Loader finds a ring sewn into his loincloth, 50 XP to whoever searched); the other worn by **Dirssa**, the false chief of the tribe's village in the Grey Isles, once he shows his true shape: beat him and look at his body |
+| ![](docs/items/ring-of-protection-plus1.png) ![](docs/items/pehtucls-ring-of-protection-plus1.png) | Finger | ***Ring of Protection +1*** (two) | +1 AC and +1 on every saving throw (AC only without magical armour; of two rings the better: [protection](PLAYER-GUIDE.md#protection)) | One is on the dying prisoner by the vulture in the arena (not [Semyon](PEOPLE.md#semyon), who lives). Untie him, then look at his body. The game says there is nothing, but a ring is sewn into his loincloth, and whoever finds it earns 50 XP. **Dirssa**, the false chief of the tribe's village in the Grey Isles, wears the other. Beat him in his true shape and look at his body |
 | ![](docs/items/ring-of-protection-plus2.png) | Finger | ***Ring of Protection +2*** | +2 AC and +2 on every saving throw ([protection](PLAYER-GUIDE.md#protection)) | **Chimali**'s own, in Draj: her thanks to a party that keeps her secret, or helps her learn a spell ([the Green Test](PEOPLE.md#the-way-through-draj)) |
 
 ### Held, or used from the pack
@@ -434,7 +434,7 @@ These items shine too, while you wear or hold them:
 | Crystal Sword | A hand | blue-white, as far as a torch | Wake of the Ravager |
 | Fire Ruby | Neck | as far as a hooded lantern | Wake of the Ravager |
 
-They need no fuel, and in the pack they are dark. Like a torch, they halve their bearer's hiding at night, and magical darkness puts them out.
+They need no fuel, but in the pack they give no light. Like a torch, they halve their bearer's chance to hide at night, and magical darkness puts them out.
 
 A lantern has its own place below the waist, so you can wear a belt too. In an older save, a lantern in the belt's place still works.
 
@@ -563,7 +563,7 @@ The head templar's chest in the slave pens holds a Cloak of Protection +1 and th
 - **Anyone else** can bash the chest open. The chance is 5% for each try, and 5% more at Strength 18, 20, 22 and 24. This sets the needle off if it is still there.
 - **If the needle goes off**, your best trap finder may still avoid it. With the spell Find Traps you always do. Otherwise whoever opens the chest takes 2d6 damage from the poison.
 
-Once open, the chest stays open.
+Once the chest is open, it stays open.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#pehtucls-chest).
 

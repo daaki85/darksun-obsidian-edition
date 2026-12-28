@@ -39,3 +39,24 @@ table cells holding whole paragraphs, commands used as definitions ("Earn experi
 - Not read in full: Recompiled's SHATTERED-LANDS-WIDE.md and the playtest guides, which only developers use.
 - PATCH-NOTES.md is dense by its form, a line for each change with the old behaviour in brackets. Making it easy to read means another form.
 - MAGIC's Other high spells in Wake is 128 words over its guideline since the new spells came. It is a list, and each entry is needed.
+
+## Second pass: the text of 3.0.1, and one home for the new spells
+
+Asked for the same day: "Check the 3.1 sections too", read as everything that 3.0.1 and Recompiled 0.3.1 wrote or rewrote. Then: "I think all the new spells
+can also be reorganized into one section in the manual".
+
+**Read well, little or nothing changed:** FIRST-EVENING, RAVAGER, RECOMPILED, KITS, CHARACTERS, PEOPLE, WEAPON-SPECS, OUTFITS, Recompiled's PLAYING.
+
+**Rewritten:**
+
+- **FEATURES.md**: every entry is a sentence that tells what the thing is, not a command. An entry holds for both games unless it names one, which the
+  introduction says once. "Both games." no longer ends every line. `tests/test_manual.py` keeps the new rule.
+- **MAGIC.md**: the two tables of cleric spells, in whole sentences. The new section [The mod's new spells](../obsidian-edition/MAGIC.md#the-mods-new-spells)
+  has all 26 in one table, with who learns each, at what level and in which game. Below it stand what each does and how to learn it. The passages that were
+  spread over the page are gone from their old places. The lists by class and level stay whole.
+- **PLAYING-WITH-THE-MOD.md, PLAYER-GUIDE.md, README.md, LOADER.md, ITEMS, DICE-LOG.md, GAME-BUGS.md, PATCH-NOTES.md**: the clipped or crowded lines.
+- **CHANGELOG.md** of both repositories: the longest entries of 3.0.1, a doubled heading, and one entry that stood twice in Recompiled's.
+
+**A wrong fact mended:** KITS.md gave a Healer Blade Barrier in Wake. With the new spells on, it is the air priests' there, as in Shattered Lands.
+
+**Left:** the published release texts, which aren't edited. The long older entries of the changelog.

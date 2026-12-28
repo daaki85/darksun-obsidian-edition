@@ -239,8 +239,14 @@ class ManualPagesTests(unittest.TestCase):
         body = page.split("<main>")[1].split("</main>")[0]
         entries = re.findall(r"<(?:li|p)>(.*?)</(?:li|p)>", body, re.S)
         self.assertTrue(entries)
+        # An entry holds for both games unless it names one, and it names it at its end.
+        self.assertIn("What it says holds for both games, unless the entry names one.", " ".join(page.split()))
+        self.assertTrue([line for line in entries if "only.</strong>" in line])
         for line in entries:
-            self.assertRegex(line, r"<strong>(Both games|Shattered Lands only|Wake of the Ravager only)\.</strong>$")
+            self.assertNotIn("<strong>Both games.</strong>", line)
+            if "only.</strong>" in line:
+                self.assertRegex(line, r"(<strong>(Shattered Lands only|Wake of the Ravager only)|"
+                                       r"<strong>Everything in this part is in Wake of the Ravager only)\.</strong>$")
         self.assertNotIn("github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/KITS.md", page)
 
 
