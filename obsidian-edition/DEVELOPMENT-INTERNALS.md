@@ -512,9 +512,10 @@ of their own.
 upper memory is one block, CA00h-EFFFh (9,728 paragraphs), and the game puts nothing there; the helper's
 block sits at CA0Ah, the see-through figures' at the top (352 paragraphs), and the rest between them is
 free (9,728 less `UMB_KEPT`, which **Now**, below, gives: about 33 KB). The
-build fails (`UMB_NEED`, `UMB_KEPT` at the file's end) if the helper as loaded, or as kept with the
-see-through block, outgrows the block without UMBPLUS.COM (D00Ah on, 8,182 paragraphs: its `UMB_ROOM`, which is
-DSCLOG's `UMB_PLAIN`).
+build fails (`UMB_NEED`, `UMB_KEPT` at the file's end) if the helper as loaded outgrows the block without UMBPLUS.COM
+(`UMB_PLAIN`: D00Ah on, 8,182 paragraphs), or as kept with the see-through block the one with it (`UMB_ROOM`: CA0Ah on, 9,718),
+as DSCLOG's. What is kept was held to the smaller block until 2026-12-28. Once it outgrows that, a DOSBox whose upper memory
+`UMBPLUS.COM` can't move may have no room for the see-through figures' block: they are drawn solid, and the dice log says so.
 
 The tail holds the item names past 256 (`ITEM_NAMES`, +196), the USE screen's lines (`SLOTS_TEXT`,
 +148, and `U_LINE`), the Look box's whole description (`LOOK_FULL`, +158; `SHOW_TAIL` tells
@@ -546,8 +547,8 @@ there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops a
 ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 bytes; 30
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 62,464, so 3,072 bytes of the segment free, 1,024 past `MARGIN`; `UMB_NEED` 7,838 and `UMB_KEPT` 8,121 paragraphs of the 8,182 (`UMB_PLAIN`, above);
-the tail 61,552 bytes of its own 65,536. Upper memory is the nearest limit: 61 paragraphs, 976 bytes, for the segment and the tail together. A port that needs more of the segment
+`IMAGE_END` 62,400, so 3,136 bytes of the segment free, 1,088 past `MARGIN`; `UMB_NEED` 7,829 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,112 of the 9,718 (`UMB_ROOM`);
+the tail 61,472 bytes of its own 65,536, so 4,064 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 353 paragraphs, 5,648 bytes, for both together. A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted):

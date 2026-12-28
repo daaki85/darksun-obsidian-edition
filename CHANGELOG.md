@@ -102,6 +102,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: the game**: the council's "you must chose a new leader" at Teaquetzl says "choose" (GPL 188).
 - **Dev**: no helper changed. `tests/test_gifts.py`, `tests/test_scriptfixes.py`.
 
+**More upper memory for Wake's helper** (Wake of the Ravager, branch `claude/wake-upper-memory`)
+
+- **New**: the log says when upper memory had no room for the see-through figures, as Shattered Lands' does.
+- **Dev**: what DSCLOG2 keeps is counted against the room with UMBPLUS.COM (9,718 paragraphs, not 8,182), as DSCLOG's. As it loads it still has
+  to fit the smaller. `DSCLOG2.EXE` is the same, byte for byte.
+
 **Room in both helpers** (both games, branch `claude/helper-room-3-0-2`, the memory pass of 2026-12-28)
 
 - **Dev**: DSCLOG's segment gets 640 bytes back and DSCLOG2's 624, with nothing changed in play. `SEG_MOVE` and the formation's marks
