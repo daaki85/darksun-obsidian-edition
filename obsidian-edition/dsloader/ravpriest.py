@@ -107,7 +107,7 @@ TEXTS: Dict[int, str] = {
     STARS: "SHOOTING STARS:  Stars rain on a wide area for 6 to 60 pts of damage to all. A saving throw halves it. "
            "Up to 4 enemies take 48 pts more.",
     STORM: "STORM OF VENGEANCE:  A storm rages for 10 rounds. Acid falls, then lightning on enemies, then hail. "
-           "Then its winds stop all spells and missiles.",
+           "Last come winds that stop all spells and missiles.",
     BARRIER: "MOUNTAINOUS BARRIER:  A wall of rock bursts from the ground. Anyone there takes 10 to 60 pts of damage, "
              "or none with a saving throw.",
     SWARM: "ELEMENTAL SWARM:  Calls a mighty elemental of the caster's own element to fight for the party. It has at "
