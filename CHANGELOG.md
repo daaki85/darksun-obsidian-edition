@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -82,6 +82,18 @@ Releases, newest first (2.20.0 and older in the archive):
   big caravan makes 30 miles a day at best (The Wanderer's Journal, p. 48). A birthday on the way still counts, and no other
   jump of more than 49 hours does (`_steady_clock`). DSCLOG2's `roads` holds the same hours.
 
+**New: bleeding, and Raise Dead by the book** (both games; Daaki, from the *Dungeon Master's Guide*'s pages on death)
+
+- A party member brought to 0 hit points loses one each round and dies at -10, unless cured, or helped by a companion who spends a turn
+  beside them. Raise Dead needs a roll by CON in both games and a failure is final; the raised one's most hit points fall with
+  the lost CON, and in Shattered Lands too they can't act until a rest. One switch in the Options tab, on by default.
+- **Fixed: Wake of the Ravager**: a Raise Dead roll equal to the chance failed.
+  ([play log](playtest/logs/2026-12-27-death-rules.md))
+
+## Pull request #1855 ([merged 2026-12-27](https://github.com/daaki85/darksun-obsidian-edition/pull/1855))
+
+Obsidian Edition 3.0.1 ([release notes](release-notes/v3.0.1.md)).
+
 **The combat log stays through the foes' turns** (both games on Dark Sun Recompiled, found in the last play of 3.0.1)
 
 - **Fixed: the Loader**: a window of the game's in a fight, even the moment's "GUARDS" as a turn ends, could take the combat log away for
@@ -114,14 +126,6 @@ Releases, newest first (2.20.0 and older in the archive):
   play the voices as before: a second arrow showed there. So does a start they take over from a Dark Sun Recompiled without Wake of the
   Ravager, whose files also had the figures that move while they stand (`launch.DOSBOX_INSTEAD`). Log:
   2026-12-27-click-ends-a-voice.md.
-
-**New: bleeding, and Raise Dead by the book** (both games; Daaki, from the *Dungeon Master's Guide*'s pages on death)
-
-- A party member brought to 0 hit points loses one each round and dies at -10, unless cured, or helped by a companion who spends a turn
-  beside them. Raise Dead needs a roll by CON in both games and a failure is final; the raised one's most hit points fall with
-  the lost CON, and in Shattered Lands too they can't act until a rest. One switch in the Options tab, on by default.
-- **Fixed: Wake of the Ravager**: a Raise Dead roll equal to the chance failed.
-  ([play log](playtest/logs/2026-12-27-death-rules.md))
 
 **The manual is less than half as long, and begins with your first evening** (both games; Daaki, from a new player's review of it)
 
