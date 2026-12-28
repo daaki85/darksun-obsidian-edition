@@ -6,7 +6,7 @@ fights, so this says nothing of difficulty. The ruins, the Wyrm Belly and the Sc
 ## Played
 
 - The last battle, the victory film, the credits, Teaquetzl afterwards.
-- Undermountain (2Bh to the cliff): the peace between spiders and folk, the portcullis opened without a fight.
+- Undermountain: the peace between spiders and folk, the portcullis opened without a fight.
 - Dagolar's castle, lower (1Dh) and upper (1Ch): the Black Maze, the pens, Chaero's trap, the Wyvern Master, the druid, Tara
   and both uses of the Wind Potion.
 - The Ssurran ruins (0Fh), the Wyrm Belly's talks (0Eh), Balkazar in the School (0Dh) refused, mocked and killed.
