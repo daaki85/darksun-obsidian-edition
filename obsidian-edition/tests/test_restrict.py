@@ -167,7 +167,11 @@ class RestrictTests(unittest.TestCase):
         self.assertFalse(restrict.no_spells(sheet(11), worn))
         self.assertTrue(restrict.no_spells(sheet(11, 9, race=game.HUMAN), worn))  # (dual-classed)
         self.assertTrue(restrict.no_spells(sheet(9, 11, race=game.HUMAN), worn))
-        self.assertFalse(restrict.no_spells(sheet(11, 1, race=game.HUMAN), worn))
+        self.assertTrue(restrict.no_spells(sheet(11, 1, race=game.HUMAN), worn))  # (whatever the other class)
+        self.assertTrue(restrict.no_spells(sheet(1, 11, race=game.HUMAN), worn))
+        self.assertFalse(restrict.no_spells(sheet(1, 11, race=game.HUMAN), []))
+        self.assertFalse(restrict.no_spells(sheet(11, race=game.HUMAN), worn))
+        self.assertFalse(restrict.no_spells(sheet(1, 9, race=game.HUMAN), worn))
         self.assertFalse(restrict.no_spells(sheet(9, 17), worn))
 
     def test_dual_preserver_wears_armour(self):

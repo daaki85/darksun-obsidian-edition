@@ -5105,32 +5105,6 @@ warrior_al:
 .no:    clc
         ret
 
-; CLASS_AND_WARRIOR: carry set if the character (sheet ES:BX) has class AL and a warrior class
-; (WARRIOR_AL) among its classes. All registers kept.
-class_and_warrior:
-        push si
-        push cx
-        xor cx, cx                      ; CL class AL found, CH a warrior
-        xor si, si
-.each:  cmp [es:bx + si + 0x21], al
-        jne .war
-        mov cl, 1
-.war:   push ax
-        mov al, [es:bx + si + 0x21]
-        call warrior_al
-        pop ax
-        jnc .next
-        mov ch, 1
-.next:  inc si
-        cmp si, 3
-        jb .each
-        and cl, ch
-        cmp cl, 1                       ; (CF set if CL < 1)
-        cmc
-        pop cx
-        pop si
-        ret
-
 ; HEAVY: carry set for armour not light (not leather, and of a material)
 heavy:  cmp byte [cs:cu_armour], 0
         je .light
@@ -5238,10 +5212,9 @@ cu_others  dw 0
 ; psionic power), and so does a spell queued in a fight: the character the test's first argument
 ; (BP the test's own, so [BP+6]). AX: 0 it can cast; 2 no spell at all (its "No spell use" effect;
 ; not Okay, the game's own 1 made 2 at 89B65h: gamepatch's "no_cast_okay"); 1 no preserver spell, but
-; its priest spells (Daaki, 2026-12-28: as the Player's Handbook has it): a multiclass preserver in armour, a helm
-; too (ARMOUR_WORN; a shield doesn't count), or a human who has been a preserver and a
-; fighter, gladiator or ranger, in either order (CLASS_AND_WARRIOR). The five places that ask weigh it
-; with the spell's list (gamepatch.ARMOUR_CASTS).
+; its priest spells (Daaki, 2026-12-28: as the Player's Handbook has it): a preserver of two classes or more in
+; armour, a helm too (ARMOUR_WORN; a shield doesn't count), a human who changed class to or from preserver
+; with them (Daaki, 2026-12-28). The five places that ask weigh it with the spell's list (gamepatch.ARMOUR_CASTS).
 PRESERVER_CLASS equ 11
 probe_no_cast:
         push bp                 ; the replaced "add sp,4": move the interrupt frame (and BP)
@@ -5272,14 +5245,7 @@ probe_no_cast:
         imul bx, bx, 0x47
         les cx, [0x1661]
         add bx, cx
-        cmp byte [es:bx + 0x18], 1      ; a human: a preserver and a warrior, dual-classed
-        jne .multi
-        mov al, PRESERVER_CLASS
-        call class_and_warrior
-        mov ax, 0
-        jc .pres
-        jmp .out
-.multi: cmp byte [es:bx + 0x22], 0      ; one class: none
+        cmp byte [es:bx + 0x22], 0      ; one class: none
         je .out
         cmp byte [es:bx + 0x21], PRESERVER_CLASS
         je .pres

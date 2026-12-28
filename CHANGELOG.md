@@ -67,7 +67,10 @@ Releases, newest first (2.20.0 and older in the archive):
 **Priest spells in armour** (both games, branch `claude/priest-spells-in-armour`, Daaki's find)
 
 - **Fixed: class restrictions**: armour keeps a character who is a preserver and something else from preserver spells alone. It stopped a cleric's and
-  a ranger's priest spells too, where the Player's Handbook (revised, p. 62) limits only the wizard's. A human preserver and warrior likewise.
+  a ranger's priest spells too, where the Player's Handbook (revised, p. 62) limits only the wizard's.
+- **Fixed: class restrictions**: a human who changed class to or from preserver casts no preserver spells in armour, whatever the other class.
+  Only one with a warrior class was stopped, so a preserver turned cleric cast them in armour. The same page: such a character keeps to the
+  rules of the class whose abilities are used. `CLASS_AND_WARRIOR` and `PRESERVER_WARRIOR` are gone from the helpers.
 - **Dev**: `PROBE_NO_CAST` and `CAST_ARMOUR` answer which spells armour stops, and the places that ask weigh it with the spell's list
   (`gamepatch.ARMOUR_CASTS`, `ravager.ARMOUR_CASTS`): both games' DSUN.EXE and both helpers change. `tests/test_armour_casts.py`.
 

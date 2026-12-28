@@ -296,7 +296,7 @@ strictest wins.
 | Cleric | any | any | its sphere's: [weapons by sphere](#cleric) lists them |
 
 - A **ranger** can always use a bow, except a Seeker whose sphere forbids it.
-- A **preserver** with another class can wear the armour that class allows, but can't cast preserver spells in it. A cleric's or a ranger's priest spells still work. A helm
+- A **preserver** with another class can wear the armour that class allows, but can't cast preserver spells in it. A cleric's or a ranger's priest spells still work. The same goes for a human who changed class to or from preserver. A helm
   counts as armour. Shields, robes and Bracers of Defense don't.
 - A **thief** in armour heavier than leather, hide or silk has no thief skills and no backstab. An Assassin or a Shinobi can't wear such armour at all.
 - A **human who changed class** goes by the new class. Once the old class is back, its weapon training counts again. A former warrior who is
