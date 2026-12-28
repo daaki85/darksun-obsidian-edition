@@ -523,6 +523,9 @@ RESTORATIONS = (
     _answers(147, 0x4B5, (2, 1), "Freed Trustee: other prisoners", 7),
     _answers(147, 0x883, (8, 1), "Freed Trustee: the Alliance and Draj", 9, 10),
     _answers(1, 0xD5, (1, 1), "A'poss: introduce the speaker", 0),
+    # Gedron's well: a look from more than 3 squares ended without a word, and its place is counted from one side: from the
+    # north-east, right beside its rim, the party is 4 off (playtest 2026-12-27). 6 now, from every side.
+    Repair(71, 0x1AB8, bytes.fromhex("8f03"), bytes.fromhex("8f06"), "Gedron: the well from every side"),
     # "How can I free you?" and "What do I have to do to free you?" stood in one menu, with one answer. The second,
     # which leads on to the scroll, follows once he has told what the crystal is, or at once with it in hand.
     Repair(1, 0xE4, _flag(4), _flag(4, 0), "A'poss: one way to ask how"),

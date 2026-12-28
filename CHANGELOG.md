@@ -69,6 +69,7 @@ Releases, newest first (2.20.0 and older in the archive):
   off the view (it opened nowhere, and the game waited for it); Aid's hit points last as long as the spell, not 10 rounds.
 - **Fixed: people who forgot**: Ptar, Masina, Kimindi and the Pickmen's man in Wake, A'Poss in Shattered Lands. Wake's tent guards
   have faces of their own, and about 60 slips of the pen are mended.
+- **Fixed: Gedron's well** (Shattered Lands): a look at it works from every side; from its north-east rim nothing happened, without a word.
 - **Fixed: the Journal**: it names whoever the talk's window shows, and lists Wake's main task and the torn tapestry.
 - **Fixed: the dice log**: it says why Enter or an attack click did nothing, and when Aid, Bless or a cone of fire reached nobody. Wake's
   creation screen no longer gives a party member's level and CON.

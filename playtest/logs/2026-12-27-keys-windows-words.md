@@ -22,6 +22,7 @@ Under test: branch `claude/keys-windows-words` (with the death rules, the log's 
 | The eye pointer up and still | "Paused (right-click)" over the leader | the same |
 | People who forgot | A'Poss: one way to ask how to free him, the other later | the Pickmen's man and Kimindi greet the party again as known |
 | The Journal | speakers as the window shows them | the Lord Warrior and the torn tapestry listed |
+| Gedron's well, looked at from its rim at 64,76 | asks to climb down (before: nothing) | |
 | Number keys, Escape at the Look box, on Recompiled after its mend | 4, 4, 6 and 1 in A'Poss's talk; closes | 1 and 2 in Asquir's talk |
 | Creation | | a ranger's sphere picked after the weapon: the weapon's mark stays (Recompiled's `tests/wide_creation.c`) |
 
@@ -33,6 +34,12 @@ frames a second, the lantern on the leader and on another member: about 320 fram
 ## Left
 
 - "Did he send you after me?" (A'Poss) has no answer for a party that says nothing of it, as in the original.
+- A thing put down under an invisible patch (Wake, Hadro's "Dirt"): the eye finds the patch first, by the finder's own rule for such patches
+  (29DBDh: kinds 5879 and 430 count by their box alone). Things that scripts wait for lie under them too, so the order stays. Alt and a click
+  on the name takes it.
+- SPELLS LEFT behind by one cast (once, of two): the USE screen paints the line once, and the Loader's number can come later. A sure mend
+  has the helper read the count itself: for the next helper round.
+- NO LINE OF SIGHT to Acar's door from 41,30: the game's own line test (0B0Bh:00A4h), not looked into.
 - The bar under the inventory still says BACKPACK after a thing is put down, as in the original.
 
 ## Learned
