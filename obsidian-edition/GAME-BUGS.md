@@ -207,6 +207,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 | The **six recent spells' panel** | A psionic power in it was greyed out, or not, by whether some other power could be used | Goes by the power itself (found by Shattered Lands Enhanced) | Not needed: the sequel goes by the power |
 | A **talk menu of more than one page** | Paged on from where the last long menu's paging stopped, so its first page down could skip lines or not move | Each new menu pages from its top (found by Shattered Lands Enhanced; seen in Kurzak's talk) | Fixed: each page up or down starts from the menu's first line shown |
 | A **talk menu of 14 lines or more** | The 14th line on was written over the places the running talk goes back to. Alagorn, shown 21 magic weapons, stopped with BAD GPL EXIT over and over (found by ElWardoLoco, Preserver Engine) | The menu opens and the talk goes on. It still shows ten lines at most, and the rest come up as those above are asked about | Fixed (seen with a test talk) |
+| A **% typed** in the save window's name | Was read as an order to the game's text printer: "A%sB" showed as "AB", and later as stray letters, and "%C" wrote a byte to a stray place (found by OpenDS) | The box doesn't take %. A name saved with one before still shows wrongly in the box | Fixed |
 
 ### Pictures and memory
 

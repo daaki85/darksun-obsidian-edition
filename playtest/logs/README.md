@@ -1160,3 +1160,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-28](2026-12-28-mixed-party-window.md) | A mixed party through 3.0.2's new things, talks and windows filmed in both games; the party walking out of the wide picture |
 | [2026-12-28](2026-12-28-species-enemies.md) | A ranger's species enemy: the window at creation, at level 2 and on the map, the choice kept, the music, both games and Recompiled |
 | [2026-12-28](2026-12-28-high-priest-spells.md) | Four 9th and 10th level spells for Wake's clerics: what each does, its pictures, four faults mended |
+| [2026-12-28](2026-12-28-typed-percent.md) | A % typed in the save window's name read as a print order (OpenDS's bug), its mend in both games, and the party's search said to miss the item on the pointer (never seen in play) |

@@ -2926,6 +2926,14 @@ PATCHES = (
     # same way, and no key or click reached the game again. The 0 made 1: the second leaves the key to the first,
     # which reads until none is left. The same in the sequel (ravager.py's "keys_once")
     Patch("keys_once", 0x35608, bytes.fromhex("2ef6060a0000"), bytes.fromhex("2ef6060a0001")),
+    # A typed box (the save window's name, EBOX) takes the keys 20h-7Eh (32270h), and its text is drawn through the
+    # game's print routine (318EDh, 31AECh to 344C4h) as the format itself: a "%" took the next letter as an order,
+    # "%s" printing whatever a stray pointer met, "%c" nothing and "%C" writing a byte at a stray place in the font's
+    # data (seen: "A%sB%cX%CY" shown "AB" and "A ooKo 'BXY"; OpenDS's known-bugs 3.11). The box now refuses "%":
+    # "cmp di,25h / je refuse", then 20h-7Eh as "lea ax,[di-20h] / cmp ax,5Eh / jbe", the refusal's jump where it was.
+    # The same code in the sequel (ravager.py's "typed_percent")
+    Patch("typed_percent", 0x3227A, bytes.fromhex("83ff207303e9a7fe83ff7e7603e99ffe"),
+          bytes.fromhex("83ff25" "7408" "8d45e0" "83f85e" "7603" "e99ffe")),
 )
 
 
