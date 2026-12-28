@@ -61,6 +61,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `fillcache.py MEMBER SLOT UNTIL` | fills the game's picture slots (cachelist.py) the way a change of gear does, fast. |
 | `fillevents.py [fill N OWNER... \| list OWNER] [--sequel]` | the game's list of timed effects filled for a test (memory only, never save after). |
 | `foepos.py` | each combatant past the party: its name, HP and figure on screen (feet x, y - 10) |
+| `foepower.py` | Have every foe of a fight draw one psionic power, to see where the computer aims it. |
 | `foeset.py` | foeset.py [COMBATANT [race=R] [cls=A,B,C] [lv=A,B,C] [mr=N] [hp=N] [int=N] [con=N] [name=S] [eff=ID[:SPELL[:AMOUNT]]] ...]: memory only, never save after (2026-11-09, logs/2026-11-09-group-3.md). |
 | `follow.py OBJECT [ROUNDS]` | keep the party within a few squares of a map object that walks (an escort). |
 | `framegrab.sh DIR SECONDS` | the game window grabbed (import -window) as fast as it goes, about 36 a second, into DIR/f00000.png on, for SECONDS; |
@@ -254,8 +255,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `simloot.py THING` | T on map thing THING (a body: bodyitems.py lists them) without its window, as DSCLOG's LOOT_KEY counts it (LOOT_THING, LOOT_MODE 0, LOOT_SEQ + 1), for the dice log to loot it: a test where clicking is awkward. |
 | `slmsgwatch.py` | Shattered Lands' message box timed: polls its countdown, DS:4938h (10,000 passes of the box's event loop, set as it opens, 0 as it closes; |
 | `slotcheck.py [LABEL]` | every map thing with a picture slot (+0Fh) finds its own picture's number in that slot (+18h, the walking picture, or +18h + 1 for its fighting one), and every wall's slot is taken. |
-| `slotcount.py [LABEL]` | one line: the leader's place, the game's picture slots taken (of 300), the store's end (of 1,789,952), how many are in memory and STALE, and with DSCLOG's PIC_REUSE how many slots it has reused. |
-| `storefill.py [rav] [LEFT \| --table N]` | how full the game's picture store is, and with LEFT, filled at once but for LEFT bytes of the original game's size, as a long fight with many spells fills it (every figure then left the map in Shattered Lands; never save after it). `--table N`: the picture table filled till N of its 300 slots are free. `rav`: Wake of the Ravager (2026-12-27, logs/2026-12-27-drawing-finds.md). |
+| `slotcount.py [LABEL]` | one line: the leader's place, the game's picture slots taken (of 300), the store's end (of 1,789,952 with the mod), how many are in memory and STALE, and with DSCLOG's PIC_REUSE how many slots it has reused. |
 | `soundheard.py RAW START END N...` | which of Shattered Lands' own sounds N are in a recording of Recompiled (PT_AUDIO=RAW, 16-bit stereo at 49,716 Hz), between two byte offsets. |
 | `soundlevels.py [--sequel] [--pid PID] [--rate HZ] [--gap S] N...` | play each sound N and print how loud it came out in the recording PT_AUDIO names (start.sh's, ravstart.sh's, start_recomp.sh's or ravload_recomp.sh's): the loudest sample, the loudest 400 ms RMS in dBFS and the... |
 | `soundmatch.py RAW START END WAV...` | in DOSBox's recorded output (RAW: 16-bit stereo at 44100 Hz, from start.sh with PT_AUDIO set; |
@@ -272,6 +272,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `startat.py AREA [COL ROW]` | start the party here, for a test: the party moved to any area and square of the running game, from any save, in Shattered Lands or Wake of the Ravager (--rav), DOSBox or Recompiled, with no talk to click and no... |
 | `state.py` | one line of the game's state: fight (fight_on, whose turn), region, the leader's map position, the camera, and the flags named on the command line (state.py 11 505) |
 | `stepfight.sh` | from the arena gate, clicks south until the fight is on (topartyfight.sh's last loop) |
+| `storefill.py [rav] [LEFT \| --table N]` | how full the game's picture store is, and with LEFT, filled at once but for LEFT bytes of the original game's size, as a long fight with many spells fills it (every figure then left the map in Shattered Lands; never save after it). `--table N`: the picture table filled till N of its 300 slots are free. `rav`: Wake of the Ravager (2026-12-27, logs/2026-12-27-drawing-finds.md). |
 | `swapline.py [MATCH TEXT]` | reads DSCLOG's text swap (the arena ring's line, ring.py) in the running game, or sets it to show TEXT for the next dialogue line starting with MATCH (memory only). |
 | `symread.py` | Read DSCLOG variables by name in the running game: `python3 symread.py NAME [NAME...]` (each's first 4 bytes, hex), from a symbol map of obsidian-edition/dos/dsclog.asm as built (the tree's DSCLOG.EXE). |
 | `tabhit.sh [TABS [nohit]]` | the chance to hit before the swing against the swing itself. |

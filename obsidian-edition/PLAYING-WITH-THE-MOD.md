@@ -233,6 +233,7 @@ If it came out damaged, choose **Keep older** and save once more. If that one is
 - **F5** saves at once. **F9** opens the QUICK page with the newest save selected.
   That can be an autosave, so read its name before you press Enter or LOAD.
 - The game saves by itself a few seconds after you enter another area or end a fight, at most once a minute.
+  If a fight starts as you arrive, the save comes after it.
 - QUICK holds your last five quick saves and your last five autosaves. A new one replaces the oldest of its kind.
   To keep one, load it, press **F1** and save it on a numbered page.
   The Loader also keeps a [copy under the name you give it](LOADER.md#named-saves).

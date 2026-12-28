@@ -653,8 +653,19 @@ def _spent_domes():
 SLAVERS_LEAD = tuple(Repair(script, at, bytes.fromhex(was), bytes.fromhex(was[:-2]) + bytes([squares]), f"slavers_lead_{script}")
                      for script, at, was, squares in ((46, 0x1A8, "1c029c005e89268f0a", 25), (94, 0x76D, "1c029c005e892c8f08", 18)))
 
+# The arena's gate (GPL 3): with a foe left alive out of the party's sight, so no fight on, a step there did nothing
+# and nothing said why. 16: the first bout has begun; 11: this trip's bouts are won.
+def _gate_stays_shut() -> Repair:
+    was = bytes.fromhex("18e28d0bd78f01e1d5e28920d78f00e1")  # (won, and no fight on)
+    waits = gpl.encode_op((TEST, [("expr", ["(", ("var", 141, 16), "==", ("n", 1), ")", "and", "(", ("var", 141, 11), "==", ("n", 0), ")",
+                                            "and", "(", ("var", 137, 32), "==", ("n", 0), ")"])]))
+    said = b"".join(gpl.encode_op((PRINT, [("n", 98), text])) for text in (
+        ("str", "The gate stays shut. Something is still alive out on the sand!"), ("var", 134, 2), ("var", 134, 3)))
+    now, relocate = flow(waits, (IF, "won"), b"\x2A", said, ("label", "won"), bytes([ENDIF]), was)
+    return Repair(3, 0x73E, was, now, "the arena's gate says why it stays shut", relocate)
 
-REPAIRS = SLIPS + SLAVERS_LEAD + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
+
+REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
     # GPL 5 sets global 29 on admission, before he agrees to fight (6).
     # Don't offer the question that sends him looking for an Alliance contact.
     Repair(5, 0xBF0, _flag(20), gpl.encode_op((0x16, [

@@ -115,7 +115,8 @@ DSCLOG handler; **large** new game mechanics.
   +7 60); Web 2 turns a level if wanted. "Slowed to a tenth" isn't something the game's movement
   can do: leave. Let Free Action end Stuck too (small, DSCLOG). *Done: Solid Fog 1d3 rounds + 1 a
   level (`solid_fog_time`); Free Action frees the Stuck (Web, Solid Fog, Quicksand, Entangle,
-  Grease: `free_action_stuck`, its handler made a loop). Web left as it was.*
+  Grease: `free_action_stuck`, its handler made a loop). Web left as it was,
+  until 2026-12-27: STR 18 breaks free after 3 rounds, 13 to 17 after 5 (`web_time`).*
 
 ### Rainbow Pattern (4th): 1d3 rounds, attacks don't break it
 - **Manual (p. 33):** holds until the creatures are attacked.
@@ -271,8 +272,8 @@ bit 17: 3 HP a turn).
 | Mastyrial | regeneration, poison sting | **Present:** 3 HP a turn; the sting 30 poison |
 | Dark Spider | type F poison | 10 poison on the bite, a save stops it (one record, 54, has none but regenerates) |
 | Shadow, Greater Shadow | strength drain | **Absent:** Greater Shadows' hits paralyse 2d6 rounds; the level-3 Shadows' do 2d6 cold. *Done as the manual describes them: 1 STR drained a hit (no save, Weakened 2d4 turns, adding up) in place of the cold and the paralysis; both unaffected by cold (`shadow_drain`, `shadow_cold`)* |
-| Babau | poison | **Absent:** a corroding touch instead. *Done: deadly poison in place of the corroding touch (`babau_poison`)* |
-| Blue Slaad | deadly poison | **Absent:** disease on 1 hit in 10. *Done: deadly poison in place of the disease (`blue_slaad_poison`)* |
+| Babau | poison | **Absent:** a corroding touch instead. *Done, and taken back on 2026-12-27 (one failed save killed): the game's touch* |
+| Blue Slaad | deadly poison | **Absent:** disease on 1 hit in 10. *Done, and taken back on 2026-12-27: the game's disease, AD&D's* |
 | Tari | disease | **Absent:** a 2nd-level human fighter. *Done: a 3-HD bite of 1d3, disease 1 in 20 (`tari_kind`, `tari_bite`)* |
 | Djinn | invisibility, illusions (the manual promises no magic resistance: the earlier "magic resistance" here was wrong) | **Absent:** none (MR 0, as the manual and AD&D). *Done: invisible (Improved Invisibility) with mirror images at its first turn of a fight (`djinn_kind`, DSCLOG's DJINN_TURN)* |
 | Styr | fire breath | **Absent**. *Done: 3d6 fire breath one turn in four, +1 weapons to hurt it, HD 14, THAC0 7 (`styr_kind`)* |

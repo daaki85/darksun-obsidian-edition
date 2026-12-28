@@ -455,9 +455,7 @@ From the game's damage and fighting code; none of this is in the manual:
   corroding touch (the Babau's) can also destroy a worn item (see [Items saving
   against acid](FEATURES.md#items-saving-against-acid)). With the mod's monsters as the
   manual describes them, some of these differ ([which](PLAYER-GUIDE.md#monster-attacks-in-shattered-lands)):
-  the shadows drain STR in place of cold and paralysis, the Babau and the Blue Slaad
-  carry the deadly Poison (which kills on a failed save, in a fight too) in place of the
-  corroding touch and the disease.
+  the shadows drain STR in place of cold and paralysis.
 - Undead (race 9 on the character sheet) take nothing from poison and
   draining, and mind-affecting spells, charms and holds don't work on them.
 - The game makes the gear of the people the party fights (Kurzak's armour and
@@ -520,7 +518,8 @@ A round is 60 game seconds. Some effects last a number of uses instead
 - Armor: a number of damaging hits, one charge each (with the Loader: see
   [The game's bugs, fixed](GAME-BUGS.md#spells-and-psionics)).
 
-Charm, Feeblemind, Web and a few others last until removed.
+Charm, Feeblemind and a few others last until removed. A Web holds the strong for a while only: 3 rounds with
+STR 18 or more, 5 with 13 to 17.
 
 **What effects do**, from the game's code:
 
@@ -529,7 +528,7 @@ Charm, Feeblemind, Web and a few others last until removed.
 | Blessed / Cursed | +1 / −1 to hit (Bless also +1 on saves); a Curse ends Bless, and a Bless beside a curse cancels it out but no longer ends it (only Remove Curse does) |
 | Hasted / Slowed | Hasted: double movement and attacks, +2 initiative (the game keeps no ages: it costs nothing; with the Loader, [a year of age and a system shock roll](FEATURES.md#ages-and-magical-aging)). Slowed: half movement and attacks, loses every other turn, −4 to hit, AC 4 worse, −2 initiative. Each cancels the other; Free Action and Protection from Paralysis stop Slow |
 | Paralyzed | Loses its turns, can't move, fails every saving throw. Free Action and Protection from Paralysis stop it |
-| Stuck (Grease, Web, Entangle, Solid Fog, Quicksand) | Can't move; Free Action stops it; some creatures are immune |
+| Stuck (Grease, Web, Entangle, Solid Fog, Quicksand) | Can't move in a fight; Free Action stops it; some creatures are immune |
 | Afraid | The computer runs it; it can't attack or cast. Undead are immune, and Cloak of Bravery stops the next fear (and ends) |
 | Charmed | Joins the caster's side, run by the computer |
 | Confused | Each turn a d10: 1 runs off, 2–6 does nothing, 7–9 fights for a side picked with a d2, 10 acts normally (the log shows the rolls) |
@@ -538,7 +537,7 @@ Charm, Feeblemind, Web and a few others last until removed.
 | No spell use, Feeblemind | Can't cast spells. Feeblemind also makes INT and WIS 3 while it lasts (as they were after) and nothing ends it; with the manual's spells it stops psionic powers too, and the mod's Heal cures it |
 | Blind | AC 4 worse, −2 initiative, can't cast spells that need sight |
 | Acid (Acid Arrow) | 2d4 acid damage at the start of each round it lasts, a round for each started minute of its time. In the game it never burned after the hit; the patched game burns it ([bugs fixed](GAME-BUGS.md#spells-and-psionics)) |
-| Poisoned | Fatal (1000 damage) if time passes out of combat, for instance resting, before it wears off or is cured |
+| Poisoned | Fatal: a failed save against a deadly poison kills at once (1000 damage), in a fight too |
 | Cloak of Fear | Whoever hits the wearer has Cause Fear cast on them, once |
 
 Other things the game does its own way:
@@ -637,7 +636,7 @@ For the mod's rules see [spell effects](MAGIC.md#spell-effects) and [psionic pow
 | Focus Heat | 2d6 + 1 a level; save for half | the same, fire (the game doubles the save's d20; the mod counts DEX instead) |
 | Free Action | breaks slow, hold and webs | ends Paralyzed and Slowed when cast; then can't be Paralyzed, Slowed or Stuck, 1 turn a level (the mod: also frees the Stuck when cast) |
 | Neutralize Poison | ends poison | ends Poisoned |
-| Poison | save or die | Poisoned on a failed save against paralysis/poison/death: no harm in a fight, but 1000 damage once time passes out of one (a rest) before it's cured |
+| Poison | save or die | Poisoned on a failed save against paralysis/poison/death, and killed by it at once (1000 damage), in a fight too |
 | Produce Fire | 2–5 in a 12' square | 1d6 fire, no save |
 | Protection from Evil 10' Radius | +2 AC and saves for the target and friends beside it | each round, Protection from Evil for that round on its side close by; 1 turn a level |
 | Protection from Lightning | +4 on saves, half damage | +4 on saves against lightning spells, and half a spell's damage that is all electricity; the log: as Resist Fire |

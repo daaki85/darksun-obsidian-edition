@@ -24,7 +24,7 @@ def script_with(script: int, size: int = 0x800) -> bytes:
 def _value(parts, values, at=0):
     """An expression's value (its parts as gpl.decode gives them, VALUES for its variables), read
     as the game does: left to right, brackets first. With AT, (value, where it stopped)."""
-    ops = {">": lambda a, b: a > b, "<": lambda a, b: a < b, "and": lambda a, b: bool(a and b),
+    ops = {">": lambda a, b: a > b, "==": lambda a, b: a == b, "<": lambda a, b: a < b, "and": lambda a, b: bool(a and b),
            "or": lambda a, b: bool(a or b)}
     value, op, i = None, None, at
     while i < len(parts):
@@ -70,6 +70,17 @@ class RepairTests(unittest.TestCase):
                                      int.from_bytes(r.now[j:j + 2], "big") + start)
                 # and back to the bytes after WAS
                 self.assertEqual(detour[len(r.now):], bytes((sf.JUMP,)) + (r.at + len(r.was)).to_bytes(2, "big"))
+
+    def test_the_arenas_gate_says_why_it_stays_shut(self):
+        """Said once the bout has begun (16), isn't won yet (11) and no fight is on (137, 32); the game's own test comes after."""
+        repair, = (r for r in sf.REPAIRS if (r.script, r.at) == (3, 0x73E))
+        self.assertTrue(repair.now.endswith(repair.was))
+        ask = gpl.decode(repair.now[:-len(repair.was)], b"")[0]
+        self.assertEqual(ask.code, sf.TEST)
+        begun, won, fight = ("var", 141, 16), ("var", 141, 11), ("var", 137, 32)
+        for values in ((b, w, f) for b in (0, 1) for w in (0, 1) for f in (0, 1)):
+            said = _value(ask.args[0][1], dict(zip((begun, won, fight), values)))
+            self.assertEqual(bool(said), values == (1, 0, 0), values)
 
     def test_the_slavers_wait_for_a_party_further_behind(self):
         for script, at, squares, more in ((46, 0x1A8, 10, 25), (94, 0x76D, 8, 18)):

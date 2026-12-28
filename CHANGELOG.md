@@ -116,8 +116,14 @@ Obsidian Edition 3.0.1 ([release notes](release-notes/v3.0.1.md)).
 
 **The elven slavers' guard waits longer** (Shattered Lands, branch `claude/slavers-guard-lead`; Daaki's choice)
 
-- **Changed: the game.** The guard leading the captured party to the pen calls an escape at 25 squares, not 10, and at 18, not 8, on the
-  way to their leader. He walks at the computer's speed, and a party that stood still for under 4 seconds was attacked (`SLAVERS_LEAD`).
+- **Changed: the game.** The Blue Slaad has its disease and the Babau its corroding touch again. The deadly poison the
+  mod gave them from the game's manual killed on one failed save (Shattered Lands).
+- **Changed: the game.** Strength breaks through a Web: 3 rounds for STR 18 and more, 5 for 13 to 17 (`web_time`).
+- **Changed: the game.** A party with only a charmed member still standing has lost (`charmed_defeat`).
+- **Fixed: the game.** A foe's psionic power that isn't an attack (a psurlon's Superior Invisibility, Inertial Barrier, Enhanced
+  Strength, the defences) goes to the foe itself, not to a member of the party (`power_on_self`).
+- **Fixed: the game.** The arena's gate says why it stays shut while a foe is alive out of sight (Shattered Lands).
+- **Fixed: the game.** Webs, grease, vines and solid fog hold nobody once a fight is over (`area_holds_*`).
 
 **Four of the playtests' small finds** (Wake of the Ravager, branch `claude/wake-quick-finds`)
 
@@ -131,6 +137,12 @@ Obsidian Edition 3.0.1 ([release notes](release-notes/v3.0.1.md)).
 
 - **Fixed: the game.** A bought statue piece, the promised wine and the trial sword go to any member with room, not to the
   ground (`gifts.MADE`).
+=======
+**The elven slavers' guard waits longer** (Shattered Lands, branch `claude/slavers-guard-lead`; Daaki's choice)
+
+- **Changed: the game.** The guard leading the captured party to the pen calls an escape at 25 squares, not 10, and at 18, not 8, on the
+  way to their leader. He walks at the computer's speed, and a party that stood still for under 4 seconds was attacked (`SLAVERS_LEAD`).
+>>>>>>> claude/slavers-guard-lead
 
 **A click ends a voice** (Wake of the Ravager on Dark Sun Recompiled, branch `claude/click-ends-a-voice`)
 

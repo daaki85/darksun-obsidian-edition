@@ -299,6 +299,12 @@ pixels up) the first blow; then let the game play the fight. Read the flag with 
   body, and one that leaves first ends the fight and loses what it spawned ([the white jaguar](logs/2026-12-26-draj-white-jaguar.md)). Shoot them
   with a bow too: every arrow of a volley runs `attacked` again.
 
+### What a foe does with a psionic power
+
+`foepower.py sl|wotr POWER` in a running fight makes every living foe draw that power (23 Superior Invisibility, 22 Psychic Crush, 15 Enhanced
+Strength) and gives them the points. Pass the party's turns with G and read "uses" in the dice log: its next lines say who got the effect. An attack
+goes to the party, anything else to its user ([log](logs/2026-12-27-sl-leftovers.md)).
+
 ### A whole fight played by the game
 
 For a balance test, let the game's Computer Control play the party, with no foe or member edited, so many fights can

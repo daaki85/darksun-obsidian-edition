@@ -415,7 +415,8 @@ These creatures have special attacks. HD means [hit dice](#glossary).
 
 - **Shadows** ignore cold, and only a weapon of +1 or better hurts them. Each of their hits drains 1 STR for 2d4 turns, with no save.
   The losses add up, but STR never falls below 3. A Shadow does 1d4+1. A Greater Shadow (6 HD, AC 4, THAC0 15) attacks twice for 2d6.
-- **Babau** and **Blue Slaads**: if a Babau's horn or a Blue Slaad's bite hits you, save against poison or die.
+- **Babau**: its touch can eat away the armour you wear and the weapon in your hand.
+- **Blue Slaads**: one hit in ten can give you a disease.
 - **Tari** bite for 1d3. One bite in 20 carries a disease, which a save against poison avoids.
   They have 3 HD, THAC0 17 and AC 6 before their armour.
 - **Styrs** breathe fire in one turn of four, for 3d6. A save halves it. Only weapons of +1 or better hurt them.

@@ -548,7 +548,7 @@ The [spell lists](#spell-lists) tell who gets which of these. The spells of [lev
 | Slowed | Half the movement and attacks, and every other turn is lost. −4 to hit, AC 4 worse, −2 initiative. |
 | Paralyzed | Loses every turn and fails every save. Every blow hits. |
 | Petrified (in Wake of the Ravager) | Is made of stone and loses every turn [until freed](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead). |
-| Stuck, in a Web for example | Can't move. Free Action helps. |
+| Stuck, in a Web for example | Can't move until the fight is over. Free Action helps. In a Web, STR 18 or more gets you free after 3 rounds, and 13 to 17 after 5. |
 | Tangled by [cahulaks](PLAYER-GUIDE.md#cahulaks) | Loses the next turn. |
 | Nauseated by a [stinkpot](PLAYER-GUIDE.md#stinkpots) | −2 to hit. |
 | Afraid | Runs away, and can't attack or cast. |

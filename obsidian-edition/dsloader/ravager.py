@@ -1534,6 +1534,29 @@ PATCHES: Tuple[Patch, ...] = (
     # (site 131) where the record is read from the file (21834h: "mov [0F4Bh],si") puts the ray in it again
     Patch("prismatic_spray_next", 0x7E7D6, bytes.fromhex("b4000946de"), _site(130, 5)),
     Patch("prismatic_spray_record", 0x21834, bytes.fromhex("89364b0f"), _site(131, 4)),
+    # Webs, grease, vines and solid fog hold nobody out of a fight (Shattered Lands' area_holds_ask, where the why is): the
+    # four areas do nothing to whoever is in them while no fight is on (3C10h:19h, 0)
+    Patch("area_holds_ask", 0x7F5DB, bytes.fromhex("8a460e98"), bytes.fromhex("e8980090")),
+    Patch("area_holds_kind_2", 0x7F66E, bytes.fromhex("8bde6bdb12b8"), bytes.fromhex("3c027467eb28")),
+    Patch("area_holds_which", 0x7F676, bytes.fromhex("8ec0268a870200250f003c027518eb53"),
+          bytes.fromhex("8a460e983c02734866bb02022080eb30")),
+    Patch("area_holds_kind_3", 0x7F686, bytes.fromhex("8bde6bdb12b8"), bytes.fromhex("3c03744feb10")),
+    Patch("area_holds_fight", 0x7F68E, bytes.fromhex("8ec0268a870200250f003c03743d"),
+          bytes.fromhex("26833e1900007502b003c3909090")),
+    Patch("area_holds_done", 0x7F6AE, bytes.fromhex("8bde"), bytes.fromhex("eb29")),
+    Patch("area_holds_state", 0x7F6B6, bytes.fromhex("8ec0268a870200250f003c0275158a4610b4000b"),
+          bytes.fromhex("660fa3f3730a8cdb81ebd00b8ec3ebc8c3909090")),
+    # Strength breaks through a Web (SL's web_time; dos/rav_web_time.asm)
+    Patch("web_time", 0x7FA3D, bytes.fromhex(
+        "8bde6bdb0ab870038a560c8ec026889753028bde6bdb0ab870038ec02689bf4d028bde6bdb0ab870038b56088ec02689"
+        "974f028bde6bdb0ab870038b560a8ec026899751028bde6bdb0ab870038a56ff8ec026889754028bde6bdb0ab870038a"
+        "56128ec02688975602"), bytes.fromhex(
+        "837e0a1890b8700375402d28ff8ec06bdf03268b9f340cb870036bdb31031ec9198e06cb1990b87003268a571980ea0d"
+        "721880fa05909090b87003b8b4007303b82c0189460e83661000b870038ec06bde0a8a561226889756029090b8700366"
+        "8b4608266689874f02")),
+    Patch("web_time_entry", 0x7FAAE, bytes.fromhex(
+        "745a66837e0e007c538bde6bdb0ab870038ec026c687550200897ef28bde6bdb0ab870038ec0268a8754028846f4"), bytes.fromhex(
+        "2689bf4d028a560c8a76ff8876f4b87003268997530266837e0e007c3f897ef290b8700326c68755020090909090")),
     # Petrified holds a creature as Paralyzed does. The game gives the effect (70), names it on the portrait and takes it off
     # as a fight ends, but nothing ever asked for it: a creature of stone fought on. Its tests of Paralyzed (69, bit 5 of the
     # effects' byte 8) take 70 (bit 6) too, "test byte [bp-N],20h" made 60h: whether a creature can do a thing (84EAFh),
@@ -2307,6 +2330,29 @@ PATCHES: Tuple[Patch, ...] = (
               "800f740383ca71f7c3580c740481ca8401f7c36409740481ca080608c9750481ca800f80f90b740481ca0008526bde258b87c7"
               "67c1e804508b87c567c1e804500ee8d4cb83c40c89c1e3288d9efafe8b3f83ff047d196bff31033ec9198e06cb1926807d1500"
               "740783c304e2e2eb04c646fb01eb38") + b"\x90" * 56),
+    # ... and a psionic power that isn't an attack goes to its user, not to the foe it stands against (SL's power_on_self;
+    # dos/rav_power_on_self.asm)
+    Patch("power_on_self", 0x5F4B2, bytes.fromhex(
+        "268a07988946fe6a008b5e086bdb258b87c767c1e804508b5e086bdb258b87c567c1e804506a008bde6bdb258b87c767c1e8"
+        "04508bde6bdb258b87c567c1e80450"), bytes.fromhex(
+        "260fb60f894efe80f920736d66b81f017086660fa3c87361b1046a006b5e08258b87c767d3e8508b87c567d3e8506a006bde"
+        "258b87c767d3e8508b87c567d3e850")),
+    Patch("power_on_self_far", 0x5F502, bytes.fromhex(
+        "8b5e086bdb258b87c767c1e804508b5e086bdb258b87c567c1e804508bde6bdb258b87c767c1e804508bde6bdb258b87c567"
+        "c1e80450"), bytes.fromhex(
+        "6b5e08258b87c767c1e804508b87c567c1e804506bde258b87c767c1e804508b87c567c1e80450eb0d897608eb9a90909090"
+        "90909090")),
+    # ... and it is a defeat when one of the party, under Controlled, is all that stands and a foe lives (SL's
+    # charmed_defeat; dos/rav_charmed_defeat.asm). The first cleaning at a fight's end leaves a member's Controlled (20)
+    # to the test for a defeat, which asks for it where it asked for Paralyzed (69: the first cleaning takes that off too)
+    Patch("charm_kept", 0x85FAF, bytes.fromhex("740b"), bytes.fromhex("eb0b")),
+    Patch("charm_asked", 0x5E61D, bytes.fromhex("6a45"), bytes.fromhex("6a14")),
+    Patch("charm_noted", 0x5E628, bytes.fromhex("0bc0740b6a45"), bytes.fromhex("8946fe906a14")),
+    Patch("charmed_defeat", 0x5E662, bytes.fromhex(
+        "268b87340c6bc0318b16cb198b1ec91903d88956fe895efc8e46fe268a4714b4003d0100740a3d020074053d03007529"
+        "c45efc26833f017d0726c7070100eb0fc45efc26807f14037405c606fb1300c45efc26c6471401eb17"), bytes.fromhex(
+        "6bde318e06cb19031ec919268a4714483c02774526c647140126833f017d0726c7070100eb4a3c027446807efe007420"
+        "8b1ec91981c3c400b92c00268a47152c073c04770626833f007f2583c331e2ebc606fb1300eb199090")),
     # A script's harm to the whole party, taken again for each of them (D01Eh, SL's A45Ah: gamepatch "script_harm_kept"):
     # once a member died of the gas in the Upper Mines, the next lost 223 points for its 50
     Patch("script_harm_kept", 0xD039, bytes.fromhex(

@@ -571,7 +571,7 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 The tables show how often an item [survives acid](PLAYER-GUIDE.md#acid), by its material and its magical bonus. The better number in a row counts. In both games only the armour on your chest, arms and legs can break, and no more than one piece for each hit.
 
-- **In Shattered Lands** the danger is the Rampager's acid. Each of its hits can take a piece of armour, even if you make your saving throw.
+- **In Shattered Lands** the danger is the Rampager's acid. Each of its hits can take a piece of armour, even if you make your saving throw. The Babau's touch can take armour or the weapon in your hand.
 - **In Wake** it is the spell Crystal Brittle. It can take the melee weapon in your hand, or else a piece of armour. Bows, slings and chatkchas are safe.
 
 ### Chest
