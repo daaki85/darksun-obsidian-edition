@@ -17,6 +17,9 @@ with stand-in pictures in the window until Codex's came (the last plays). DOSBox
 | DUAL to ranger | Wake, DOSBox | the same, with Gerakis | the same, 7 picked, and the weapon window after it |
 | The +4 | both, DOSBox | attacks on the kind picked and on others | `+4 species enemy` in the log and in the roll needed, on the kind alone |
 | The choice kept | Shattered Lands, DOSBox | XP for kills and from scripts, levels, DUAL, save, area change, transfer to Wake | kept each time |
+| A charmed ranger's defeat | Shattered Lands, DOSBox | the fountain's ambush, Jenna (templars picked) Charmed in memory, on side 2 at 1 hit point; her companions struck her down, once with all four up and once with one fallen | nobody's experience changed, her choice kept. The same with `enemy_kept_from_kill` left out: the game's award ran (the others' +4 rewritten) and paid 0, since it takes the low 16 bits of the share |
+| A charmed ranger's defeat | Wake, DOSBox | Tyr's four thieves, Gerakis made a ranger and Controlled in memory (side 7), the same | the same. With the low bits in use as well (41800FA0h, as proficiencies may one day): **1,000 experience each without the patch**, nothing with it |
+| The switch off in a fight | both, DOSBox | the ranger under Computer Control against its kind (in Shattered Lands the Arena Guards made half-giants in memory), the switch on, off and on, 70 to 75 seconds each | the +4 went and came back with the switch, in the log and in the roll needed (Gerakis: 3+, 7+, 3+). Shattered Lands: 23 attacks with it, 20 without, 27 with |
 | Music | both, both programs | recorded before, during and after the window | plays on throughout |
 
 **Found and mended**
@@ -33,6 +36,10 @@ with stand-in pictures in the window until Codex's came (the last plays). DOSBox
   stone was dark grey (208). The stone is 254 in the packed art now, as in the weapon window. Wake's matched already.
 - On Recompiled with no dice log attached (`ravload_recomp.sh` alone) the helper's rules are all off, and no weapon window opens: not a bug.
 
-**Not played**: the switch off in a fight, a charmed ranger's defeat.
+**Learned**
+
+- A member charmed in memory alone stands still at its turn: the game's charm also gives it to the computer (bit 20h of the creature's +21h in
+  Shattered Lands, +18h in Wake).
+- The switch was read from a file by a copy of the Loader's `dicelog` command, which sets `species.on` as the Options tab's box does; the box itself wasn't clicked.
 
 Water: none new.
