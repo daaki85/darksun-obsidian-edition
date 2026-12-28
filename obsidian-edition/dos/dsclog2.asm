@@ -9476,17 +9476,17 @@ LEARN_NOT_ITS equ 4                 ; (a Shinobi: not one of its spells: SL's)
 ; Reflection, Charm Person, Shield, Color Spray, Wall of Fog, Fogbolt, Reflected Image, Spook, Friends (the
 ; last four the new spells, with their rule); 2nd Invisibility, Mirror Image, Blur, Detect Invisible, Fog
 ; Cloud; 3rd Blink, Haste, Protection from Missiles, Hold Person; 4th Improved Invisibility, Solid Fog, Confusion,
-; Fear, Rainbow Pattern; 5th Summon Shadow; 7th Mass Invisibility. A thief's from ROGUE_FIRST (Dragon Kings'
+; Fear, Rainbow Pattern; 5th Summon Shadow; 6th Improved Haste; 7th Mass Invisibility. A thief's from ROGUE_FIRST (Dragon Kings'
 ; illusions the sequel has, kits.RAV_ROGUE_SPELLS: SH_WHO's SHK_ROGUE): Color Spray, Wall of Fog, Reflected
 ; Image, Spook; Invisibility, Mirror Image, Blur; Blink, Protection from Missiles; Improved Invisibility,
 ; Fear, Rainbow Pattern; Summon Shadow; Mass Invisibility
 sh_spells dw 6, 2, 9, 4, 11, NS_FIRST + 2, NS_FIRST + 3, NS_FIRST + 4, NS_FIRST + 5
-          dw 17, 19, 12, 13, 15,  25, 29, 35, 30,  44, 50, 40, 41, 49,  65,  86
+          dw 17, 19, 12, 13, 15,  25, 29, 35, 30,  44, 50, 40, 41, 49,  65,  74,  86
 SH_COUNT equ ($ - sh_spells) / 2
-sh_levels db 1, 1, 1, 1, 1, 1, 1, 1, 1,  2, 2, 2, 2, 2,  3, 3, 3, 3,  4, 4, 4, 4, 4,  5,  7
+sh_levels db 1, 1, 1, 1, 1, 1, 1, 1, 1,  2, 2, 2, 2, 2,  3, 3, 3, 3,  4, 4, 4, 4, 4,  5,  6,  7
 S_ equ SHK_SHINOBI
 SR equ SHK_SHINOBI | SHK_ROGUE
-sh_who    db S_, S_, S_, SR, SR, S_, SR, SR, S_,  SR, SR, SR, S_, S_,  SR, S_, SR, S_,  SR, S_, S_, SR, SR,  SR,  SR
+sh_who    db S_, S_, S_, SR, SR, S_, SR, SR, S_,  SR, SR, SR, S_, S_,  SR, S_, SR, S_,  SR, S_, S_, SR, SR,  SR,  S_,  SR
 sh_kind   db SHK_SHINOBI            ; (whose: the last SH_SHEET_IS's)
 sh_where  dw 0                      ; (the thief class's place on that sheet)
 ; SH_CAST: AX the level a Shinobi of thief level AX casts at: less SH_FIRST - 1, no less than 0, no more than

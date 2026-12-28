@@ -100,7 +100,7 @@ SHINOBI_FIRST, WIZARD_LAST = 6, 68  # (wizard spells are 0 to WIZARD_LAST)
 RAV_SHINOBI_SPELLS = ((6, 1), (2, 1), (9, 1), (4, 1), (11, 1), (322, 1), (323, 1), (324, 1), (325, 1),
                       (17, 2), (19, 2), (12, 2), (13, 2), (15, 2), (25, 3), (29, 3), (35, 3), (30, 3),
                       (44, 4), (50, 4), (40, 4), (41, 4), (49, 4),
-                      (65, 5), (86, 7))  # (Summon Shadow, Mass Invisibility: past 20th, SHINOBI_HIGH's slots)
+                      (65, 5), (74, 6), (86, 7))  # (Summon Shadow, Improved Haste, Mass Invisibility: past 20th, SHINOBI_HIGH's slots)
 # Dragon Kings' rogues (Wake of the Ravager; Daaki's phase 3, 2026-12-17): any thief from ROGUE_FIRST, with AD&D's
 # tables, casts illusionist spells on ROGUE_SLOTS (spell levels 1-7 by thief level 21-30, the 30th's on) at its
 # thief level less ROGUE_CAST_LESS, learning one at each level up as the Shinobi does, from RAV_ROGUE_SPELLS

@@ -61,6 +61,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Keys, windows, the log and words** (both games, branch `claude/keys-windows-words`; what the playtests of 2026-12-27 found)
 
+- **New: Improved Haste for the Shinobi** (Wake of the Ravager): a 6th level spell, from thief level 23 (Daaki's ask). The dice log
+  names its +40 initiative, and Hesitating's -4 and Time Stopped's +50.
 - **Changed**: a body the party has put something in stays where it is, with its things, when the party comes back (Daaki's choice).
   Every other body goes as before.
 - **New: keys**: Escape, Space and Enter close a talk with one reply left, the Look box and the defeat window; Escape leaves a name
