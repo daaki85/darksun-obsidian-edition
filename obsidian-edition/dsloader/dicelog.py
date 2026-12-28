@@ -3197,8 +3197,9 @@ class DiceLog:
                 rest = f" (all it had: {rolled} rolled)" \
                     if hp <= 0 and rolled and ray is None and before - hp - hit not in whole else ""
                 out.append(f"  {who} takes {before - hp - hit} from {spell_name}{halved}{rest}{out_cold}{also}, {left}")
-            elif hp - before == 1 and rec[game.CREATURE_ABILITIES + 2] >= REGENERATES:
-                con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
+            elif hp - before == 1 and before > 0 and rec[game.CREATURE_ABILITIES + 2] >= REGENERATES:
+                con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own; from 0 it is a
+                # raising of the dead or the waking after a fight;
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
                 out.append(f"  {who} regenerates 1 HP (CON {con}), {left}")
             elif spell_on and hp > before and not changed and not up:

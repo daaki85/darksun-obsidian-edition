@@ -1889,6 +1889,10 @@ class SaveTests(unittest.TestCase):
         struct.pack_into("<h", m, stalker, 22)                            #  still the CON's doing)
         self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker regenerates 1 HP (CON 22), now 22 HP"])
         log._spell_until = 0.0
+        for hp in (0, 1):  # (from 0 it is Raise Dead, or the waking after a fight)
+            struct.pack_into("<h", m, stalker, hp)
+            back = log.hp_changes(1.55)
+        self.assertEqual(back, ["  Mountain Stalker now 1 HP (+1)"])
         struct.pack_into("<h", m, stalker, 21)
         log.hp_changes(1.6)
         m[stalker + game.CREATURE_ABILITIES + 2] = 19
