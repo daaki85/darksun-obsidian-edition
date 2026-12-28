@@ -64,7 +64,9 @@ EFFECTS: Dict[str, object] = {
     "TURN_UNDEAD": 306,
     "PSIONIC_FIRST": 0xEB,  # (RAV_PSIONIC_FIRST; game.cast_spell: a spell or a power cast, not a monster's own)
     "NEW_SPELLS": dict(ravspells.SPELLS), "NEW_SPELL_LEVELS": dict(ravspells.LEVELS),
-    "INITIATIVE_EFFECTS": {10: -2, 42: 2, 91: -2},  # Blind, Hasted, Slowed
+    # its initiative routine (628h:61h, 8594Bh): Hesitating, Blind, Haste's Hasted, Improved Haste's (first in
+    # every round), Slowed, Time Stopped
+    "INITIATIVE_EFFECTS": {112: -4, 10: -2, 42: 2, 51: 40, 91: -2, 103: 50},
     # the attack's speed (628h:5Ch, 85899h: its halves doubled for 4, halved for 1): Paralyzed 69, and 66 and
     # 56, a speed of their own (0, 5, 6) that changes nothing; then Slowed 91 or Impeded 50 half, before
     # Hasted 42 or 51 twice; Slowed 52 half (game.SPEED_EFFECTS; DSCLOG2's SPEED_HALVES the same)

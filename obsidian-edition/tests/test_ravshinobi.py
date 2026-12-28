@@ -586,8 +586,8 @@ class ShinobiListTests(unittest.TestCase):
         moved = {36: 35, 46: 44, 51: 50, 41: 40, 43: 41, 50: 49}
         self.assertEqual(kits.RAV_SHINOBI_SPELLS[:len(kits.SHINOBI_SPELLS)],
                          tuple((new.get(s, moved.get(s, s)), lvl) for s, lvl in kits.SHINOBI_SPELLS))
-        # (past 20th, the sequel's alone: Summon Shadow, Mass Invisibility)
-        self.assertEqual(kits.RAV_SHINOBI_SPELLS[len(kits.SHINOBI_SPELLS):], ((65, 5), (86, 7)))
+        # (past 20th, the sequel's alone: Summon Shadow, Improved Haste, Mass Invisibility)
+        self.assertEqual(kits.RAV_SHINOBI_SPELLS[len(kits.SHINOBI_SPELLS):], ((65, 5), (74, 6), (86, 7)))
         # a thief's past 20th: its spells among the Shinobi's (the same routines know both), at the same levels
         self.assertLessEqual(set(kits.RAV_ROGUE_SPELLS), set(kits.RAV_SHINOBI_SPELLS))
         sl, wotr = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
