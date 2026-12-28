@@ -10,7 +10,7 @@ many copies of an area's one object over it (the area entry's +3, DSCLOG2's WW_S
 - **storm-acid, -lightning, -hail, -wind**: Storm of Vengeance, eight frames of each stage in one picture (`storm`): four of
   rain alone, and four with the cloud over it. A copy a square, all with their clouds, hid everyone under them (seen in
   play): so DSCLOG2's WW_DRAW gives the cloud to the area's back rows alone, high over the heads, and picks the frame by the
-  stage, the time and the copy's place.
+  stage, the time and the copy's place. A bolt falls from the clouds of one narrow strip in 16 at a time, or the bolts ran into one another.
 - **barrier-rock, barrier-rise**: Mountainous Barrier, four still crags, then the frames in which it breaks out of the
   ground. WW_DRAW gives each copy of the wall a crag by its place, once it has risen.
 
@@ -35,6 +35,7 @@ FRAMES = 4  # (of each drawing)
 RISING = 3  # (barrier-rise's frames used: its last is a crag as it stands)
 CLOUD, WIND_CLOUD = 14, 15  # (a storm drawing's rows of cloud, the wind's a torn one more; its rain below)
 RAIN_ROWS = 30
+CLOUD_RAIN = 3  # (one drop in so many under a cloud: its rain falls far behind the fighters, and hid the wall there)
 STORM_FOOT = CLOUD + 2 * RAIN_ROWS - 1  # (the ground's row under a cloud: two drawings of rain, over the tallest head)
 BOLT_FRAME = 1  # (storm-lightning's with the bolt)
 BOLT = (14, 40, 42)  # (its rows: from, to, and to the end of its splash)
@@ -57,9 +58,28 @@ def _put(rows: icons.Rows, drawn: icons.Rows, left: int, top: int) -> None:
                 rows[top + y][left + x] = colour
 
 
+def _thin(drawn: icons.Rows, first: int) -> icons.Rows:
+    """One in CLOUD_RAIN of the drops of DRAWN (the pixels that touch), from drop FIRST on."""
+    left = {(y, x) for y, line in enumerate(drawn) for x, colour in enumerate(line) if colour is not None}
+    rows: icons.Rows = [[None] * len(line) for line in drawn]
+    drops = 0
+    while left:
+        drop = [min(left)]
+        left.remove(drop[0])
+        for y, x in drop:  # (it grows as it is read)
+            near = {(y + down, x + across) for down in (-1, 0, 1) for across in (-1, 0, 1)} & left
+            left -= near
+            drop.extend(sorted(near))
+        if drops % CLOUD_RAIN == first % CLOUD_RAIN:
+            for y, x in drop:
+                rows[y][x] = drawn[y][x]
+        drops += 1
+    return rows
+
+
 def storm(name: str) -> List[icons.Rows]:
     """Storm of Vengeance's eight frames of stage NAME, all of one size: four of its rain on a square, then four of the
-    cloud high over the square, its rain below; the lightning's bolt falls from the cloud alone."""
+    cloud high over the square, thin rain below; the lightning's bolt falls from the cloud alone."""
     drawn = frames(name)
     lightning = name == "storm-lightning"
     cloud = WIND_CLOUD if name == "storm-wind" else CLOUD
@@ -68,8 +88,9 @@ def storm(name: str) -> List[icons.Rows]:
         for turn in range(FRAMES):
             rows: icons.Rows = [[None] * len(drawn[0][0]) for _ in range(STORM_ROWS)]
             rain_of = drawn[BOLT_FRAME + 1 if lightning and turn == BOLT_FRAME else turn][-RAIN_ROWS + 1:]
-            for top in (STORM_FOOT - 2 * RAIN_ROWS + 2, STORM_FOOT - RAIN_ROWS + 2)[not clouded:]:
-                _put(rows, rain_of, 0, top)
+            tops = (STORM_FOOT - 2 * RAIN_ROWS + 2, STORM_FOOT - RAIN_ROWS + 2)
+            for part, top in enumerate(tops[not clouded:]):
+                _put(rows, _thin(rain_of, part) if clouded else rain_of, 0, top)
             if clouded:
                 if lightning and turn == BOLT_FRAME:
                     first, last, end = BOLT

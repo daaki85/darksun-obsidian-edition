@@ -21,5 +21,7 @@ Faults found in play and mended:
   Cast once with the mended size and once with the old one put back in memory: four fireballs apart in a square, then the same few in a
   clump, about as wide and no taller. A small difference, gone in a tenth of a second. The damage was as before (8d10, no save, party too).
 - A wide picture of the rain covered so much that Recompiled's wide view left it out. It is one small drawing scattered now.
+- The storm's bolts ran together into white columns, and its rain was thickest over the wall behind the fighters: one narrow strip of clouds
+  flashes at a time now, and the clouds' own rain is thinner than the rain in front.
 
 Not tried: two storms at once, the wizard's summons while an elemental is out, a save and load with a storm up. Water: none new.

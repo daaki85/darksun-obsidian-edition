@@ -45,7 +45,8 @@ class TableTests(unittest.TestCase):
         """Their pictures on the ground (priestart): the helper's numbers and frame count, a picture that decodes with no
         colour the game cycles, and the object's foot inside it."""
         for name, number in (("NP_STARS_PICTURE", priestart.STARS), ("NP_STORM_PICTURE", priestart.STORM),
-                             ("NP_BARRIER_PICTURE", priestart.BARRIER), ("NP_FRAMES", priestart.FRAMES)):
+                             ("NP_BARRIER_PICTURE", priestart.BARRIER), ("NP_FRAMES", priestart.FRAMES),
+                             ("NP_BOLT_FRAME", priestart.BOLT_FRAME)):
             self.assertEqual(constant(self.src, name), number, name)
         self.assertEqual(constant(self.src, "NP_RISING"), priestart.RISING)
         for stage, name in zip(ravpriest.STAGES, priestart.DRAWN[priestart.STORM]):

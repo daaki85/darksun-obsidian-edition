@@ -8061,6 +8061,8 @@ NP_STORM_PICTURE   equ 8436
 NP_BARRIER_PICTURE equ 8437
 NP_FRAMES          equ 4                ; (priestart.FRAMES)
 NP_RISING          equ 3                ; (priestart.RISING)
+NP_BOLT_FRAME      equ 1                ; (priestart.BOLT_FRAME)
+NP_BOLT_STEP       equ 5                ; (strips between one time's bolts and the next's)
 NP_CLOUD_BACK      equ 9                ; (the clouds: copies this far behind the area's middle, of 17 at most)
 hs_areas:
         dw 0x2D * 18, 0x4C * 18, NS_FIRST + 8, 0          ; Lightning Storm: Chain Lightning's
@@ -8265,10 +8267,19 @@ ww_draw:
         mov cx, [cs:wt_y]
         sub cx, [es:di + 2]
         cmp cx, NP_CLOUD_BACK           ; (the cloud over the area's back rows alone)
-        jge .cloud
-        test byte [es:di], 1            ; (the game scatters 30: half are enough for the rain)
-        jnz .skip_original
-        jmp .rain
+        jl .rain
+        cmp byte [cs:st_round], ST_LIGHTNING
+        jne .cloud
+        mov ah, [es:di]                 ; (its bolts: from the clouds in one narrow strip in 16 at a time, 64 pixels apart,
+        shr ah, 2                       ;   another strip each time; the other clouds rain)
+        mov cl, [cs:wa_frame]
+        imul cx, cx, NP_BOLT_STEP
+        add ah, cl
+        and ah, 15
+        mov al, NP_BOLT_FRAME
+        jz .cloud
+        mov al, [cs:wa_frame]
+        and al, 2                       ; (frames 0 and 2)
 .cloud: add al, NP_FRAMES
 .rain:  mov ah, [cs:st_round]           ; (its stage's eight: 0, just cast, the first's)
         dec ah
