@@ -5,6 +5,8 @@ RecompLauncher starts it: the game's folder is never changed. Run from the obsid
 import hashlib
 import json
 import os
+import random
+import shutil
 import sys
 import tempfile
 import unittest
@@ -145,6 +147,17 @@ class OwnSaves(unittest.TestCase):
             self.assertEqual(bring(), ["SAVE01.SAV"])
         self.assertEqual({p.read_bytes() for p in cloud.iterdir()}, {save("Cloud")})
 
+    def test_the_running_games_file_is_not_told_of(self):
+        """RecompLauncher and DOSBox in turns: each start said that DARKRUN.GFF was left out, and to put it in a slot."""
+        cloud = self.game / "cloud_saves"
+        cloud.mkdir()
+        for name in ("SAVE01.SAV", "DARKRUN.GFF"):
+            (cloud / name).write_bytes(save("Older"))
+            os.utime(cloud / name, (1000, 1000))
+            (self.game / name).write_bytes(save("Newer"))
+        ownsaves.bring(str(self.game))
+        self.assertEqual(list(ownsaves.NOT_BROUGHT.items()), [(ownsaves.OLDER, [str(cloud / "SAVE01.SAV")])])
+
     def test_each_save_is_read_from_its_own_folder_first(self):
         for self.sequel in (False, True):
             (self.game / "SAVQ01.SAV").write_bytes(b"game")
@@ -158,7 +171,10 @@ class OwnSaves(unittest.TestCase):
         self.sequel = True
         (self.game / "CHARSAVE.GFF").write_bytes(gff_file({("CHAR", 32): record_list(0x42)}))
         before = self.files()
+        not_now = mock.Mock(wanted=lambda: False)
         with mock.patch.object(ravager, "prepare", lambda *a: None), mock.patch.object(launch, "find_game_dir", lambda *a: None):
+            launch._prepare_wotr(str(self.game), {}, not_now)  # (Not now to the build question: nothing is touched)
+            self.assertEqual((self.files(), self.own().exists()), (before, False))
             launch._prepare_wotr(str(self.game), {})
         self.assertEqual(self.files(), before)
         wide = gff.read_gff((self.own() / "CHARSAVE.GFF").read_bytes())
@@ -335,6 +351,159 @@ class OwnSaves(unittest.TestCase):
         self.assertEqual((self.own() / "SAVQ03.SAV").read_bytes(), save("Finished"))
         self.assertEqual(quicksave.read_order(str(self.own())),
                          [*order[:2], [3, hashlib.sha256(save("Finished")).hexdigest()], order[2]])
+
+    def test_a_slot_saved_anew_in_dosbox_is_the_newest(self):
+        """RecompLauncher, then DOSBox, then RecompLauncher: F9 offered the save of the day before, and F5 went over the last."""
+        def note(folder, names):
+            (folder / quicksave.ORDER).write_text(json.dumps(
+                [[slot, hashlib.sha256(save(name)).hexdigest()] for slot, name in names]))
+
+        def put(slot, name, when):
+            (self.game / f"SAVQ0{slot}.SAV").write_bytes(save(name))
+            os.utime(self.game / f"SAVQ0{slot}.SAV", (when, when))
+        first = [(slot, f"Quick {slot}") for slot in range(1, 6)]
+        for slot, name in first:
+            put(slot, name, 1000 + slot)
+        note(self.game, first)
+        ownsaves.bring(str(self.game))
+        self.assertEqual(quicksave.newest_slot(str(self.game), order=quicksave.read_order(str(self.own()))), 5)
+        put(1, "Tuesday 1", 2001)
+        put(2, "Tuesday 2", 2000)  # (the clock put back in between: the game's own order counts)
+        note(self.game, [*first[2:], (1, "Tuesday 1"), (2, "Tuesday 2")])
+        for _ in range(2):  # (a second start changes nothing)
+            ownsaves.bring(str(self.game))
+            order = quicksave.read_order(str(self.own()))
+            self.assertEqual(quicksave.newest_slot(str(self.game), order=order), 2)
+            self.assertEqual(quicksave.next_slot(str(self.game), quicksave.QUICK_SLOTS, order=order), 3)
+
+    def evenings(self, sequel):
+        """A new game folder, Wake of the Ravager's if SEQUEL: (a quick save made in a folder, that one with DOSBox or its saves'
+        own with RecompLauncher; RecompLauncher's start; a folder's saves by name, from the oldest; the saves' own)."""
+        self.sequel, self.game = sequel, Path(tempfile.mkdtemp(dir=self.root))
+        saves, names = Path(tempfile.mkdtemp(dir=self.root)), {}
+        own = saves / self.own().name
+
+        def play(folder, slots, name, when):
+            order = quicksave.read_order(str(folder))
+            slot = quicksave.next_slot(str(folder), slots, sequel, False, order)
+            path, data = folder / quicksave.slot_file(slot), save(name)
+            path.write_bytes(data)
+            os.utime(path, (when, when))
+            names[hashlib.sha256(data).hexdigest()] = name
+            maker = quicksave.QuickSave(wotr=sequel)
+            maker._game_dir, maker.overlay = str(folder), False
+            maker._note(slot)
+            return slot
+
+        def start():
+            with mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: str(saves)}):
+                ownsaves.bring(str(self.game))
+            for path in own.glob("SAVQ*.SAV") if sequel else ():  # (the sequel's sheets made wider: ravager.widen_files)
+                was = path.read_bytes()
+                chunks, when = gff.read_gff(was), os.stat(path).st_mtime
+                if ("WIDE", 1) not in chunks:
+                    wide = build_gff({**chunks, ("WIDE", 1): b"wider"})
+                    names[hashlib.sha256(wide).hexdigest()] = names[hashlib.sha256(was).hexdigest()]
+                    ownsaves.rewritten(str(path), was, wide)
+                    quicksave.rewritten(str(own), path.name, was, wide)
+                    path.write_bytes(wide)
+                    os.utime(path, (when, when))
+
+        def aged(folder):
+            saves = quicksave._all_saved(str(folder), quicksave.QUICK_SLOTS + quicksave.AUTO_SLOTS, sequel, False)
+            return [names[one.stamp[1]] for one in quicksave._by_age(saves, quicksave.read_order(str(folder)))]
+        os.environ.pop(ownsaves.SAVES_ENV, None)  # (each folder is asked for by itself; setUp puts it back)
+        return play, start, aged, own
+
+    def test_a_save_made_in_dosbox_with_the_clock_put_back_is_the_newest(self):
+        """F9 offered an older save, and F5 went over the newest (#1858)."""
+        for sequel in (False, True):
+            for slots in (quicksave.QUICK_SLOTS, quicksave.AUTO_SLOTS):
+                for again in (1, 3, 5):  # (all five made anew: only that they were copied before says that they are newer)
+                    with self.subTest(sequel=sequel, slots=slots, again=again):
+                        play, start, aged, own = self.evenings(sequel)
+                        for n in range(5):
+                            play(self.game, slots, f"Quick {n}", 1001 + n)
+                        start()
+                        for n in range(again):
+                            play(self.game, slots, f"Anew {n}", 990 + n)
+                        for _ in range(2):  # (a second start changes nothing)
+                            start()
+                            self.assertEqual(aged(own), aged(self.game))
+                            order = quicksave.read_order(str(own))
+                            self.assertEqual(quicksave.newest_slot(str(own), sequel, False, order), slots[again - 1])
+                            self.assertEqual(quicksave.next_slot(str(own), slots, sequel, False, order), slots[again % 5])
+
+    def test_saves_copied_before_the_game_folder_had_an_order(self):
+        """Made by an earlier Loader, with no note: the first save of a newer one counted as older than all of them."""
+        play, start, aged, own = self.evenings(False)
+        for n in range(5):
+            play(self.game, quicksave.QUICK_SLOTS, f"Quick {n}", 1001 + n)
+        (self.game / quicksave.ORDER).unlink()
+        start()
+        self.assertEqual(quicksave.read_order(str(own)), [])
+        play(self.game, quicksave.QUICK_SLOTS, "Anew", 1010)
+        start()
+        self.assertEqual(aged(own), ["Quick 1", "Quick 2", "Quick 3", "Quick 4", "Anew"])
+
+    def test_evenings_in_both_with_any_clock(self):
+        """With a clock that is right the order is the true one; with any clock, the saves from each folder keep theirs."""
+        chance = random.Random(1858)
+        for turn in range(40):
+            right = turn % 2 == 0
+            play, start, aged, own = self.evenings(turn % 4 < 2)
+            when, made, theirs = 1000, [], {}
+            for n in range(chance.randint(4, 18)):
+                when = when + 10 if right else chance.randint(1000, 1100)
+                folder = own if own.exists() and chance.random() < .4 else self.game
+                name = f"{'Own' if folder == own else 'Game'} {n}"
+                play(folder, chance.choice([quicksave.QUICK_SLOTS, quicksave.AUTO_SLOTS]), name, when)
+                made.append(name)
+                if chance.random() < .5:
+                    start()
+                    now = aged(own)
+                    with self.subTest(turn=turn, n=n):
+                        for kind in ("Own", "Game"):
+                            mine = [name for name in now if name.startswith(kind)]
+                            self.assertEqual(mine, [name for name in made if name in mine])
+                        if right:
+                            self.assertEqual(now, [name for name in made if name in now])
+
+    def test_a_save_that_comes_back_spelt_in_another_way_is_the_same_one(self):
+        """On Linux a sync can bring SAVE01.SAV back as save01.sav, or its folder as Cloud_Saves: the older copy stayed (#1818)."""
+        for sequel, own in ((False, True), (True, True), (True, False)):
+            for folder, name in (("cloud_saves", "save01.sav"), ("Cloud_Saves", "SAVE01.SAV"), ("CLOUD_SAVES", "Save01.Sav")):
+                with self.subTest(sequel=sequel, own=own, folder=folder, name=name):
+                    cloud, saves, start = self.caught(sequel, own)
+                    cloud.unlink()
+                    self.assertEqual(start(), [])  # (gone, for now or for good: the copy stays)
+                    self.assertEqual((saves / "SAVE01.SAV").read_bytes(), save("Half of each"))
+                    cloud.parent.rmdir()
+                    (self.game / folder).mkdir()
+                    (self.game / folder / name).write_bytes(save("Half of each"))
+                    self.assertEqual(start(), [])  # (another name alone is no change)
+                    (self.game / folder / name).write_bytes(save("Finished"))
+                    self.assertEqual(start(), [(ownsaves.AGAIN, [str(saves / "SAVE01.SAV")])])
+                    self.assertEqual((saves / "SAVE01.SAV").read_bytes(), save("Finished"))
+                    self.assertEqual((saves / "SAVE01.SAV.BAK").read_bytes(), save("Half of each"))
+                    self.assertEqual(start(), [])
+                    (saves / "SAVE01.SAV").write_bytes(save("Played on"))
+                    (self.game / folder / name).write_bytes(save("Later"))
+                    start()
+                    self.assertEqual((saves / "SAVE01.SAV").read_bytes(), save("Played on"))
+                shutil.rmtree(self.game / folder)
+                shutil.rmtree(saves if own else self.root / "none", ignore_errors=True)
+                for path in self.game.iterdir():
+                    path.unlink()
+
+    def test_a_second_file_for_the_slot_replaces_nothing(self):
+        """The file it was copied from is there and as it was: a save01.sav beside it is another save."""
+        cloud, saves, start = self.caught()
+        (cloud.parent / "save01.sav").write_bytes(save("Another"))
+        if len(list(cloud.parent.iterdir())) < 2:
+            self.skipTest("one name in any case here")
+        self.assertEqual(start(), [])
+        self.assertEqual((saves / "SAVE01.SAV").read_bytes(), save("Half of each"))
 
     def test_a_copy_an_area_test_has_is_left_alone(self):
         cloud, saves, start = self.caught()

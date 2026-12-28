@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader.textlog import (KIND_MESSAGE, KIND_PORTRAIT, KIND_REPLY, KIND_SHOW_REPLIES, KIND_TEXT, Dialogue,
-                                 TextBuffer, TextRecord, parse_records)
+                                 TextBuffer, TextRecord, parse_records, shown, writing)
 
 
 def record(kind, text="", value=0, pointer=0):
@@ -86,6 +86,19 @@ class DialogueTests(unittest.TestCase):
             d.add(TextRecord(KIND_REPLY, 0, 0, text), 1.0)
         (entry,) = d.add(TextRecord(KIND_SHOW_REPLIES, 0, 0, ""), 1.0)
         self.assertEqual((entry.title, entry.replies), ("Answer Yes or No", ["Yes", "No"]))
+
+    def test_a_page_of_writing_is_an_entry_of_its_own(self):
+        """Wake of the Ravager sends BOOK before a letter's or a book's words, and MAP and a number for a drawn map."""
+        d = Dialogue()
+        out = []
+        for text in ("A letter lies here.", "BOOK", "Bakula,", "\n", "You are to meet him.", "END", "MAP 21950",
+                     "MAP of Tyr", "END"):
+            out += d.add(TextRecord(KIND_TEXT, 0, 98, text), 1.0)
+        self.assertEqual([e.text for e in out],
+                         ["A letter lies here.", "BOOKBakula,\nYou are to meet him.", "MAP of Tyr"])
+        self.assertEqual([writing(e.text) for e in out], [None, "Bakula,\nYou are to meet him.", None])
+        self.assertEqual([shown(e.text) for e in out],
+                         ["A letter lies here.", "Bakula,\nYou are to meet him.", "MAP of Tyr"])
 
 
 if __name__ == "__main__":

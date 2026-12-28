@@ -61,12 +61,13 @@ class PickTests(unittest.TestCase):
         free_objects(m)
         self.tried = set()
         self.d20 = 20  # (a caught thief's fast talk: not believed)
+        self.quiet = 100  # (a failed pick's move silently: heard)
 
     def talk(self, gd, member, who):
         return fasttalk.talk(gd, member, who, lambda: self.d20, lambda excuses: excuses[2])
 
     def attempt(self, *rolls):
-        rolls = list(rolls)
+        rolls = [*rolls, self.quiet]
         return pickpocket.attempt(self.log.game, self.tried, lambda: rolls.pop(0), lambda: 3, talk=self.talk)
 
     def guard_items(self):
@@ -222,7 +223,7 @@ class PickTests(unittest.TestCase):
         """By day, in a light or carrying one, there is no hiding: one roll, the pick's."""
         from unittest import mock
         from test_dicelog import set_clock
-        self.assertEqual(len(self.attempt(100).log), 4)  # (12:00 or so: the pick, the fast talk, caught, attacks)
+        self.assertEqual(len(self.attempt(100).log), 5)  # (12:00 or so: the pick, the slipping away, the fast talk, caught, attacks)
         set_clock(self.log, 16 * 3600)
         rolls = [41]
         result = pickpocket.attempt(self.log.game, set(), lambda: rolls.pop(0), lambda: 3, bright={0})
@@ -274,6 +275,46 @@ class PickTests(unittest.TestCase):
         self.m[SHEETS + game.SHEET_LEVELS + 1] = 5  # (a thief level gained)
         self.assertEqual(self.attempt(5).text, "Dag lifts Bag from Guard unnoticed.")
 
+    def test_slips_away(self):
+        """A failed pick, then move silently (33 with his sword in hand): unnoticed, no fight, nothing remembered, and
+        he may try again at once; missed, he is caught (the user's rule, 2026-12-27)."""
+        self.quiet = 33
+        result = self.attempt(41)
+        self.assertEqual(result.text, "Dag fumbles at Guard's purse, but slips away unnoticed.")
+        self.assertEqual(result.log[1:], ["  Dag moves silently to get away: d100 = 33, needs 33 or less -> success",
+                                          "  " + result.text])
+        self.assertEqual((result.caught, result.key, result.lifted), (False, None, False))
+        self.assertEqual(self.attempt(5).text, "Dag lifts Bag from Guard unnoticed.")
+        self.quiet = 34
+        result = self.attempt(41)
+        self.assertTrue(result.caught)
+        self.assertEqual(result.log[1], "  Dag moves silently to get away: d100 = 34, needs 33 or less -> failed")
+
+    def test_slips_away_at_night(self):
+        """At night +10 to slipping away as to the pick, and back into the shadows for a thief who hid in them."""
+        from test_dicelog import set_clock
+        set_clock(self.log, 16 * 3600)  # (00:00: the clock's 0 is 08:00)
+        self.quiet = 43
+        result = self.attempt(100, 100)
+        self.assertEqual(result.text, "Dag fumbles at Guard's purse, but slips away unnoticed.")
+        self.assertIn("needs 43 or less (+10, drowsy at night) -> success", result.log[2])
+        self.assertEqual(self.attempt(1, 100).text, "Dag fumbles at Guard's purse, but slips back into the shadows unnoticed.")
+        self.quiet = 44
+        self.assertTrue(self.attempt(1, 100).caught)
+
+    def test_slips_away_by_the_fights_chance(self):
+        """What helps moving silently in a fight helps here: worn boots, and the Elvenkind pair's 95, no more at night."""
+        from unittest import mock
+        from test_dicelog import set_clock
+        gd = self.log.game
+        with mock.patch("dsloader.stealth.worn_bonus", lambda *a: (10, " +10 boots")):
+            self.assertEqual(pickpocket.slips_away(gd, 0, lambda: 43),
+                             (True, "  Dag moves silently to get away: d100 = 43, needs 43 or less (33 +10 boots) -> success"))
+        set_clock(self.log, 16 * 3600)
+        with mock.patch("dsloader.stealth.wears", lambda *a: True):
+            self.assertEqual(pickpocket.slips_away(gd, 0, lambda: 96),
+                             (False, "  Dag moves silently to get away: d100 = 96, needs 95 or less (Boots of Elvenkind) -> failed"))
+
     def test_talks_the_way_out(self):
         """Believed, no fight; the thief is remembered all the same (the user's rule, 2026-12-25)."""
         abilities = CREATURES + game.CREATURE_ABILITIES
@@ -284,7 +325,7 @@ class PickTests(unittest.TestCase):
         result = self.attempt(41)
         self.assertFalse(result.caught)
         self.assertEqual(result.text, "Guard catches Dag's hand! 'Sorry! I tripped.' Guard lets go, but keeps a close hand on the purse.")
-        self.assertEqual(result.log[1], "  Dag fast-talks Guard: d20 = 10, needs 10 or less (CHA 13, Guard's WIS 17 -3) -> talks the way out")
+        self.assertEqual(result.log[2], "  Dag fast-talks Guard: d20 = 10, needs 10 or less (CHA 13, Guard's WIS 17 -3) -> talks the way out")
         self.assertIn("Guard starts no fight", result.log[-1])
         self.tried.add(result.key)
         self.assertEqual(self.attempt(5).text, "Guard remembers Dag, and keeps a close hand on their purse.")
@@ -500,6 +541,28 @@ class ListTests(unittest.TestCase):
         self.assertEqual(self.items_in(pickpocket.HOLD_LIST), [(5, game.WEAPON_HANDS[0])])
         self.assertEqual(pickpocket.mend_lists(self.gd), [])
 
+    def test_mend_a_missile_weapon_left_in_the_pack(self):
+        """A weapon in the missile place but the backpack's list (a new character's darts, made of a long sword in
+        the backpack: a turn under computer control never ended) goes to the held list, once; where another
+        weapon has the place, to a cell of the backpack."""
+        from unittest import mock
+        self.assertTrue(pickpocket.place(self.gd, 0, 6, 15))
+        self.m[ITEMS + 6 * game.ITEM_SIZE + game.ITEM_SLOT] = game.MISSILE_SLOT
+        with mock.patch.object(pickpocket, "_hand_weapon", lambda typ: True):
+            out = pickpocket.mend_lists(self.gd)
+            self.assertEqual(len(out), 1, out)
+            self.assertIn("now held, ready to use", out[0])
+            self.assertEqual(self.items_in(pickpocket.PACK_LIST), [])
+            self.assertEqual(sorted(self.items_in(pickpocket.HOLD_LIST)),
+                             [(5, game.WEAPON_HANDS[0]), (6, game.MISSILE_SLOT)])
+            self.assertEqual(pickpocket.mend_lists(self.gd), [])
+            self.assertTrue(pickpocket.place(self.gd, 0, 6, 15))
+            self.m[ITEMS + 6 * game.ITEM_SIZE + game.ITEM_SLOT] = game.WEAPON_HANDS[0]
+            out = pickpocket.mend_lists(self.gd)
+            self.assertIn("another weapon has its place", "".join(out))
+            self.assertEqual(self.items_in(pickpocket.PACK_LIST)[0][0], 6)
+            self.assertEqual(pickpocket.mend_lists(self.gd), [])
+
     def test_mend_worn(self):
         """Armour worn but in the held list (as earlier versions' starting gear gave it: there it
         counted for no AC) is moved to the worn list, once; the weapons stay held."""
@@ -510,6 +573,23 @@ class ListTests(unittest.TestCase):
         self.assertEqual(len(out), 1)
         self.assertIn("now counted as worn", out[0])
         self.assertEqual(self.items_in(pickpocket.WEAR_LIST), [(6, game.EQUIP_SLOTS.index("chest"))])
+        self.assertEqual(self.items_in(pickpocket.HOLD_LIST), [(5, game.WEAPON_HANDS[0])])
+        self.assertEqual(pickpocket.mend_lists(self.gd), [])
+
+    def test_mend_a_weapon_over_the_armour(self):
+        """A new character's bow in the chest's place (it hid the armour there once the character was dropped and added
+        again) goes to the backpack, once; without a free cell it stays."""
+        from unittest import mock
+        chest = game.EQUIP_SLOTS.index("chest")
+        typ, = struct.unpack_from("<H", self.m, ITEMS + 6 * game.ITEM_SIZE + game.ITEM_TYPE)
+        self.m[ITEM_TYPES + typ * game.ITEM_TYPE_SIZE + pickpocket.TYPE_WORN] = 12
+        self.m[ITEMS + 6 * game.ITEM_SIZE + game.ITEM_SLOT] = chest
+        with mock.patch.object(pickpocket, "free_cell", lambda *_: None):
+            self.assertEqual(pickpocket.mend_lists(self.gd), [])
+        out = pickpocket.mend_lists(self.gd)
+        self.assertEqual(len(out), 1, out)
+        self.assertIn("is put away in the backpack (it lay over the armor)", out[0])
+        self.assertEqual(self.items_in(pickpocket.PACK_LIST), [(6, 14)])
         self.assertEqual(self.items_in(pickpocket.HOLD_LIST), [(5, game.WEAPON_HANDS[0])])
         self.assertEqual(pickpocket.mend_lists(self.gd), [])
 

@@ -39,8 +39,8 @@ the step forward) ends in the arena's first fight (region 2Ah), party at about (
   crowd is awed...", the Announcer, and "Yell something back at the Announcer?" (N), then
   "Attention gladiators: Go back to the pens to heal your wounds." After a repeat fight it may
   say only that, with no YES/NO question (arenawaves.sh stops at either).
-- **Staying sends another fight, every time**: the clock after "Go back to the pens" is short (a
-  few walking clicks; it barely moves while the party stands), then "Since you will not leave, you
+- **Staying sends another fight, every time**: "Go back to the pens" starts 60 units of the game's clock (`gameclock.py`), some
+  35 seconds with the walk arrow up; under the eye and in a window it stands still, so take the coins with the eye. Then "Since you will not leave, you
   must fight!", "If you don't want to return to the pens, then you must want another fight!" or
   "Excellent! These gladiators wish to fight again!" and a wave (Silt Runners, a Screamer
   Beetle...), each able to bring a level-up screen, and "Go back to the pens" again, until the
@@ -142,6 +142,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   "is too far away to press the button") it sets flag 518 and "hears a click as the secret door to
   the west opens". (Button 1280 at 1335,798 opens another door, 81-82,53-54, only once the monster
   266 at 1264,848 is gone or flag 317 is set; otherwise "presses the button, but nothing happens".)
+- **The zombie's cell** (squares 83-87, 49-57; its door objects 2147/2148 at column 88): stepping on 85, 51-58 brings
+  the breeze that shuts the cell and sets the zombie (266) loose through the secret door. In the two rooms behind that door,
+  the only way in, are a chest and an altar. `startat.py 0x29 86 55`, then `walkto.py 1364 888`, starts it.
 - The grate, object 1234 at map (46, 86) (square 2, 5), the far northwest; walking onto squares
   3-4, 5-6 (map 48-79, 80-111) runs its menu (137:29Bh): Pick the lock / Rip it open / Hack the
   lock off (Pick the lock only with a thief in the party: without one the keys shift, 1 rip, 2 hack,
@@ -294,6 +297,8 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   one (a click on the map walks the party off) and cancelling an EXIT menu an Escape brings up.
 
 ## Water for resting (an idea for later)
+
+- [The seed question](logs/2026-12-27-seed-question.md), the Sand Oasis (12h): the large pond in the middle, not drunk from.
 
 - [Leftover items](logs/2026-12-23-leftover-items.md), Cedrilte (31): the well at (82,83) is foul until Degula's Tear is dropped in,
   and then the party drinks from it each time it comes by. No waterskin or jug noticed.

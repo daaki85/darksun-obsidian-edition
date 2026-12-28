@@ -277,6 +277,12 @@ class TalkTests(unittest.TestCase):
             self.say("Gilal", "I feel great!", 540), self.say("Gilal", "Better.", 2000)),
             [("Dinos", ["He waves.", "Hello.", "Bye."]), ("Gilal", ["I feel great!"]), ("Gilal", ["Better."])])
 
+    def test_a_letter_is_listed_as_a_written_page_line_by_line(self):
+        letter = entry("BOOKBakula,\n\nMeet him.", 10, 0)
+        ((who, _),) = screen.talks([letter], lambda e: e.speaker)
+        self.assertEqual(who, "A written page")
+        self.assertEqual([w.text for w in screen._words(letter, who)], ["Bakula,", "Meet him."])
+
     def test_a_scene_is_one_talk(self):
         self.assertEqual(self.talks(self.say("A", "1", 10), self.say("B", "2", 10), self.say("A", "3", 11)),
                          [("A", ["1", "2", "3"])])

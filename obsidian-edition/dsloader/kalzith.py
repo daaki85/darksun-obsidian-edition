@@ -55,6 +55,8 @@ ENTITY_FLAGS = 14  # as the pens' other people have
 OJFF_PICTURE = 0x0C  # an object's picture
 RDFF_SELF, RDFF_NAME, RDFF_NAME_SIZE = 0x10, 0x32, 8  # the record's own object number; its name
 RDFF_CLASS, RDFF_LEVEL = 0x6F, 0x72  # (as the arena Defiler's: a defiler, of level 5)
+RDFF_SHEET_WORD = 0x5E  # its sheet's own word (ownsheet.py), OBJECT's: with Dinos's, he shared the sheet of the
+# Trustee, Gilal, Mirlon, Dinos and Scar's henchmen, who were all defilers with him (2026-12-27)
 DEFILER_CLASS, LEVEL = 18, 5
 
 # his state, in four of the game's global flags (bits; it uses 1-755, a save keeps 808): met
@@ -117,6 +119,7 @@ def object_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     struct.pack_into("<h", rec, RDFF_SELF, -OBJECT)
     rec[RDFF_NAME:RDFF_NAME + RDFF_NAME_SIZE] = NAME.encode("ascii").ljust(RDFF_NAME_SIZE, b"\0")
     rec[RDFF_CLASS], rec[RDFF_LEVEL] = DEFILER_CLASS, LEVEL
+    struct.pack_into("<h", rec, RDFF_SHEET_WORD, -OBJECT)
     obj = bytearray(chunks[("OJFF", DINOS)])  # a person's object (not a fighter's), with his picture
     obj[OJFF_PICTURE:OJFF_PICTURE + 2] = chunks[("OJFF", DEFILER)][OJFF_PICTURE:OJFF_PICTURE + 2]
     out = {("OJFF", OBJECT): bytes(obj), ("RDFF", OBJECT): bytes(rec)}
@@ -338,12 +341,16 @@ class _Script:
                 body()
                 self.op(0x15)
 
+        moving = False  # (whether the command just filled names a label)
+
         def fill(x, at):
+            nonlocal moving
             # A split area talk promotes the two numeric locals shared
             # across 14h calls. Resolve them before measuring label offsets.
             if variables and isinstance(x, tuple) and x and x[0] == "var":
                 return variables.get(x, x)
             if isinstance(x, tuple) and x and x[0] == "label":
+                moving = True
                 return ("n", at[x[1]])
             if isinstance(x, gpl.Op):
                 return gpl.Op(x.at, x.code, fill(x.args, at))
@@ -358,12 +365,16 @@ class _Script:
         labels = {i: 0 for i in self.items if isinstance(i, str)}
         at, pos = {}, base
         self.at = at  # (where each label went)
+        made = []  # (a command that names no label is done: it isn't made twice)
         for item in self.items:
             if isinstance(item, str):
                 at[item] = pos
             else:
-                pos += len(gpl.encode_op(fill(item, labels)))
-        return b"".join(gpl.encode_op(fill(item, at)) for item in self.items if not isinstance(item, str))
+                moving = False
+                data = gpl.encode_op(fill(item, labels))
+                made.append(item if moving else data)
+                pos += len(data)
+        return b"".join(x if isinstance(x, bytes) else gpl.encode_op(fill(x, at)) for x in made)
 
 
 ALWAYS = ("n", 1)
@@ -470,8 +481,21 @@ def conversation() -> bytes:
     def shop():
         s.say("Quietly, now. One of each, and they're not cheap.")
         s.page()
-        s.op(0x24, SPEAKER)  # (his own place in the game's object table: where its shops are)
-        s.say("Learn them well, and burn the hide when you're done.")
+        # GPL 25 counts the seller's stock around 24h. Count only his six
+        # scroll objects (the robe, staff and cloak are for sale too).
+        def count(slot):
+            s.op(0x16, ("n", 0), ("var", 2, slot))
+            for k in range(len(SCROLLS)):
+                tests = [(72, 4, ("n", -SCROLL_OBJECT - k)), (72, 3, None)]
+                query = gpl.Op(0, 0x33, [SPEAKER, 77, 80, tests])
+                s.op(0x16, ("expr", [("var", 0x82, slot), "+", "(", ("op", query), ")"]), ("var", 2, slot))
+            return ("var", 0x82, slot)
+
+        before = count(0)
+        s.op(0x24, SPEAKER)
+        after = count(1)
+        s.when(("expr", [before, ">", after]),
+               lambda: s.say("Learn them well, and burn the hide when you're done."))
 
     def nothing_left():
         s.say("Nothing. You've bought every scrap of hide I had, and the robe off my back. More "
@@ -730,6 +754,8 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
             changed = rg.with_xp(out.get(body, chunks[body]), field_types, chunks[body])
             if changed != out.get(body, chunks[body]):
                 out[body] = changed
+    from . import gifts  # a gift tries every pack before it falls, and says so (gifts.py): always. Last, over all of these
+    out.update(gifts.script_chunks(chunks, out, field_types))
     return out
 
 

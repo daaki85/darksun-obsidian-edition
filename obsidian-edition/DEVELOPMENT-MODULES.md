@@ -11,10 +11,14 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 |---|---|---|
 | `__init__.py` | the package, its `__version__` | [Making a release](DEVELOPMENT.md#making-a-release) |
 | `__main__.py` | the command line, `python -m dsloader <command>` | [From a command prompt](DEVELOPMENT.md#from-a-command-prompt) |
-| `launch.py` | starts the GOG release in DOSBox with the dice log: the config, the copies, the crash report | [INTERNALS: crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) |
+| `launch.py` | starts the GOG release in DOSBox with the dice log: the settings, the config, the copies, the game's lock | [Glossary: the Loader's copy](DEVELOPMENT.md#glossary) |
+| `gamereports.py` | how a started game ended and what is told and kept of it: the log's lines, a first-start build's progress, the crash report | [INTERNALS: crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) |
 | `bothgames.py` | both games needed, whichever is started: the missing one asked for before a start, and its folder remembered | [INTERNALS: both games](DEVELOPMENT-INTERNALS.md#both-games-needed) |
 | `askwindow.py` | a question before a start, over the Loader's window or, with none, on a hidden one | [INTERNALS: both games](DEVELOPMENT-INTERNALS.md#both-games-needed) |
+| `earlystart.py` | Dark Sun Recompiled started before the slow copies are made, so that it asks and builds beside their making; it starts the game on the Loader's word | [INTERNALS: Build both](DEVELOPMENT-INTERNALS.md#dark-sun-recompileds-settings) |
 | `oldrecompiled.py` | a Dark Sun Recompiled older than 0.3.0 told before a start on it, with the download page; the player can start anyway | [RECOMPILED](RECOMPILED.md) |
+| `releasecheck.py` | asks GitHub for the newest release's number, with nothing about the player; the same file as Dark Sun Recompiled's `tools/release_check.py`, to be changed in both | [LOADER: new versions](LOADER.md#new-versions) |
+| `newrelease.py` | the line in the Loader's window that a new version is out, its two buttons, and which download it names | [LOADER: new versions](LOADER.md#new-versions) |
 | `widesheet.py` | Dark Sun Recompiled's selected-party sheet text (`DSS1`: four rows, the natural attacks' THAC0, then each row's birthday and birth year, 24 + 40 bytes) and the wide item parchment's rows (`DSI4`: each item with a blurb, a weapon's kind, hands and trait; then `itempowers.py`'s), a private folder for each start | [README: Dark Sun Recompiled](RECOMPILED.md) |
 | `itempowers.py` | what each item does, as rows of a label and a few words for the wide item parchment (`PWR1`: by the item's type, name, power, charges and plus), read from its record as the games read it | [Dark Sun Recompiled: the item box](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) |
 | `creationinfo.py` | Dark Sun Recompiled's wide creation screen's information panel, read from CHARACTERS.md, PLAYER-GUIDE.md (the psionic disciplines) and KITS.md at run time (the class lines, "How it plays", kit, race and sphere text and the multiclass table: reword those with this module beside you) | [README: Dark Sun Recompiled](RECOMPILED.md) |
@@ -24,7 +28,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `dicelog.py` | the dice log: reads DSCLOG's ring and labels each roll; each pass's steps | [INTERNALS: the dice log](DEVELOPMENT-INTERNALS.md#how-the-dice-log-works) |
 | `immunity.py` | why a spell cast at one creature does nothing (the game's immunity tests, asked again of memory at the cast; both games): the module's docstring has each test's address | [SCREENS: spell immunities in the dice log](DEVELOPMENT-SCREENS.md#spell-immunities-in-the-dice-log) |
 | `textlog.py` | the dialogue and message boxes DSCLOG copies | [SCREENS: dialogue and speakers' names](DEVELOPMENT-SCREENS.md#dialogue-and-speakers-names) |
-| `speakers.py` | who each dialogue portrait is, both games (`SL_NAMED`, `SL_SHARED`, `RAV_NAMED`, `RAV_SHARED`) | [SCREENS: dialogue and speakers' names](DEVELOPMENT-SCREENS.md#dialogue-and-speakers-names) |
+| `speakers.py` | who each dialogue portrait is, both games (`SL_NAMED`, `SL_SHARED`, `RAV_NAMED`, `RAV_SHARED`), and which of a shared face's people says a line (`SL_PEOPLE`, `RAV_PEOPLE`) | [SCREENS: dialogue and speakers' names](DEVELOPMENT-SCREENS.md#dialogue-and-speakers-names) |
 | `journal.py` | the journal: what was said and done in a game, kept on disk and following the game's saves | [SCREENS: the Journal tab](DEVELOPMENT-SCREENS.md#the-journal-tab) |
 | `quests.py` | the game's quests, for the Journal tab: which are open and which are finished in the game being played | [SCREENS: the quests](DEVELOPMENT-SCREENS.md#the-quests) |
 | `questdraft.py` | a draft of the quest table, read from the game's scripts: for developers (`python -m dsloader.questdraft`; not in the release zip) | [SCREENS: the quests](DEVELOPMENT-SCREENS.md#the-quests) |
@@ -36,6 +40,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `heapcheck.py` | the game's far heap and DOS memory, for crash reports and the low-memory warning | [INTERNALS: low memory in play](DEVELOPMENT-INTERNALS.md#low-memory-in-play) |
 | `freeze.py` | the freeze report, from DSCLOG's notes of the timer (Dark Sun Recompiled: its status record, and `Watch`'s report by itself when it stops) | [INTERNALS: the freeze report](DEVELOPMENT-INTERNALS.md#the-freeze-report) |
 | `unblock.py` | takes Windows' "downloaded from the internet" mark off the Loader's files | [README](README.md#one-time-setup) |
+| `following.py` | following a game that runs, the steps the window, the start with no window and `dicelog` share: the dice log attached and let go, the saves copied under their names, how the game ended | [SCREENS: more saves](DEVELOPMENT-SCREENS.md#more-saves) |
 | `namedsaves.py` | the game's saves kept a second time under their names in the game | [SCREENS: more saves](DEVELOPMENT-SCREENS.md#more-saves) |
 | `folderlock.py` | one Loader at a time on a game, whichever Obsidian Edition folder it runs from (`obsidian-edition.lock` beside the saves) | [INTERNALS: whose a save is](DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it) |
 | `look.py` | looks at the player's files that tell "not there" from "couldn't look" (a disk or drive that fails for a moment) | [INTERNALS: whose a save is](DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it) |
@@ -80,6 +85,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `worldmapart.py` | the world map's drawing for a party, from our own pictures in `art/world-map/` | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
 | `worldmapscreen.py` | the world map's pages: the stone board, its bars and buttons | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
 | `travel.py` | travel by the world map: the roads, their scripts, what refuses a trip, and the trip itself | [SCREENS: travel by the world map](DEVELOPMENT-SCREENS.md#travel-by-the-world-map) |
+| `saidin.py` | which of the game's scripts a line of talk is from, by its words | [SCREENS: dialogue and speakers' names](DEVELOPMENT-SCREENS.md#dialogue-and-speakers-names) |
 | `journalscreen.py` | the game menu's Journal: the quests and the talks as a list beside a page, and its buttons | [SCREENS: the game menu's Journal](DEVELOPMENT-SCREENS.md#the-game-menus-journal) |
 | `journalboard.py` | the drawing of it: its sheets, tabs, faces and text, in the player's own copy's art | [SCREENS: the game menu's Journal](DEVELOPMENT-SCREENS.md#the-game-menus-journal) |
 | `festivals.py` | the Merchants' Calendar's festivals: the day's festival in a game number, Shattered Lands' arena on a festival day (its words in the Loader's script 225, twice the purses, the first year's prizes, the king's gifts) | [CONTENT: festivals](DEVELOPMENT-CONTENT.md#festivals) |
@@ -150,15 +156,18 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `alagorn.py` | Alagorn tells of the Loader's magic items | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `elvenleader.py` | the Elven Leader's gift, the Cloak of Elvenkind | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `garyn.py` | Father Garyn's gift, the Tome of Understanding | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
+| `gifts.py` | people's gifts tried on every member's pack before they fall to the ground, both games | [CONTENT: gifts](DEVELOPMENT-CONTENT.md#gifts) |
 | `tome.py` | the Tome of Understanding, +1 WIS | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `haystash.py` | Merzol's hay stash, Hayneedle | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `bonescale.py` | the rest of the bone scale armour, in the chest with its chest piece | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `greyscale.py` | Grey's Scale, Arant's arm and leg armour, made the +2 pieces the cluebook names | [GAME-BUGS](GAME-BUGS.md#characters-and-items) (its docstring) |
+| `itemprices.py` | the prices set right in both games: each before and now, by item type and plus | [ITEMS](ITEMS.md#prices) (its docstring) |
 | `robes.py` | the magic robes for those who go without armour | [CONTENT: robes](DEVELOPMENT-CONTENT.md#robes) |
 | `pehtuclchest.py` | Pehtucl's chest, locked and trapped | [CONTENT: Pehtucl's chest](DEVELOPMENT-CONTENT.md#pehtucls-chest) |
 | `kalzith.py` | the pens' defiler (Celgor; Kalzith in the code, the defiler before him) | [CONTENT: The pens' defiler](DEVELOPMENT-CONTENT.md#the-pens-defiler) |
 | `kalzithface.py` | the pens' defiler's old face (portrait 101, unused since Celgor's own) | [CONTENT: The pens' defiler](DEVELOPMENT-CONTENT.md#the-pens-defiler) |
 | `celgor.py` | Celgor in the arena's opening show (stronger, his win told, his walk to the pens) and in the slave pens | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
+| `ownsheet.py` | a creature on a character sheet of its own, where the game would share one: the pens' defiler, the Tari | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
 | `celgorart.py` | Celgor's own map figure (pictures 3150, 3151) and talk portrait (121), Codex's pictures | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
 | `semyon.py` | Semyon in the slave pens after his fight | [CONTENT: Semyon](DEVELOPMENT-CONTENT.md#semyon) |
 | `storyitems.py` | missing Shattered Lands objects found by ElWardoLoco (Preserver Engine), built in the Loader's copy only (Katura's record and figure, a quirri feather, the ceramic sacks) | [CONTENT: restored people and answers](DEVELOPMENT-CONTENT.md#restored-people-and-answers) |
@@ -207,6 +216,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `idle.py` | the figures that move while they stand, on Dark Sun Recompiled: their frames (the wyvern's wing beat by `wing-beats.zip`), their scripts and the games' step routine | [GRAPHICS: figures that move while they stand](DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand) |
 | `idlebreath.py` | a standing person's breath, made from the picture of them standing | [GRAPHICS: a person's breath](DEVELOPMENT-GRAPHICS.md#a-persons-breath) |
 | `idlepeople.py` | what else a standing person does: looks about, bows the head, shifts their weight; who rests longer and who breathes slower | [GRAPHICS: what comes next](DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance) |
+| `idlewhole.py` | a standing figure kept in one piece while parts of it move by a dot: a plume, a feeler, a thong | [GRAPHICS: a person's breath](DEVELOPMENT-GRAPHICS.md#a-persons-breath) |
 | `idlerounds.py` | what a standing figure does next, left to chance, so that two of a kind don't move as one | [GRAPHICS: what comes next](DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance) |
 | `idlebeasts.py` | creatures with a movement of their own while they stand: a beetle's jaws, a floater's hover, flames that burn | [GRAPHICS: creatures with a movement of their own](DEVELOPMENT-GRAPHICS.md#creatures-with-a-movement-of-their-own) |
 | `idlecrowds.py` | creatures that come in numbers, each in its own time: a silt spawn's arms, a soldier kank's feelers, a Sand Howler's eyes | [GRAPHICS: what comes next](DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance) |
@@ -260,6 +270,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 |---|---|---|
 | `ravager.py` | the sequel's side of the Loader: `PATCHES` (DSUNLOG2.EXE), the spell and object fixes, the copies of its files, its DOSBox lines | [the playtest guide's Ravager notes](../playtest/RESEARCH-RAVAGER.md); [RAVAGER: the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel) |
 | `ravlog.py` | the sequel's dice log, `RavDiceLog`, on DSCLOG2's header | [the playtest guide's Ravager notes](../playtest/RESEARCH-RAVAGER.md) |
+| `ravview.py` | Wake of the Ravager's view back on the party: after a load whose slot in the roster file holds another place's limits (`ravlog._view_pass`) | [GAME-BUGS](GAME-BUGS.md#in-wake-of-the-ravager) |
 | `ravtransfer.py` | the party's way from a Shattered Lands save into the sequel's roster, as SSI's CHARTRAN.EXE makes it, and each member's share of the party's ceramic pieces (the Loader's `CERA` chunk; the dice log's `_ceramics_pass` pays it) | [RAVAGER: taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
 | `carried.py` | Wake of the Ravager: the story, the letters' words and the changed items a party brings from Shattered Lands, and the tests maps ask for them with | [CONTENT: what a party brings](DEVELOPMENT-CONTENT.md#what-a-party-brings-into-the-sequel) |
 | `ravitems.py` | the transfer's items the sequel lacks, made as the Loader's own objects | [RAVAGER: taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
@@ -276,6 +287,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `ravquests.py` | the sequel's quests, for the Journal tab | [SCREENS: the quests](DEVELOPMENT-SCREENS.md#the-quests) |
 | `ravscripts.py` | the sequel's own script bugs, mended in GPLDAT2.GFF, and Helmine's gift of one Net +1 (`helmine_net`) | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 | `ravobjects.py` | the sequel's own slips in its objects (OBJEX.GFF), mended in OBJEX2.GFF | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
+| `ravmaps.py` | the sequel's area maps that are larger than their frame, made to fit it | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 | `ravui.py` | Shattered Lands' interface in the sequel: its screens' pictures and icons, from the player's SL copy | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravfigures.py` | the sequel's figures redrawn in Shattered Lands' style (`ravager-figures.zip`) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravdress.py` | the class outfits on the sequel's party | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |

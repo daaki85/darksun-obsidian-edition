@@ -42,9 +42,10 @@ in play (`ghost_draws`, `spec_hits`, ...): `helpervars.py NAME...` (`--sl` for D
 **The ambush for a party taken over from Shattered Lands** (2026-12-26, [Recompiled's own saves](logs/2026-12-26-recompiled-own-saves.md)):
 a level 5 party loses it. Hold it up with `ravmem.py hp=0:250 hp=1:250 hp=2:250 hp=3:250` every few seconds, and let
 `ravfight.py tabfight` fight with the dice log attached: without it Tab picks no foe and nobody attacks. Don't write to the foes
-with a loop over `ravfoeset.py`'s list. It also shows slots past the last creature (204 there), and a save made after a
-write to one of those never finishes loading. **Loading while INTR49 is spoken** (the ambush's narration) waits on the loading
-picture until the 48 seconds are over: that is the game's own loop, not a hang.
+with a loop over `ravfoeset.py`'s list. Write to no slot past 63: the table holds 64
+creatures, and the map's things follow it. A write there leaves a map with no party and few walls, and a save made after it is the same
+(a false alarm of 2026-12-26, [log](logs/2026-12-26-wake-panel-and-opening.md)). **Loading while INTR49 is spoken** (the ambush's narration) waits on
+the loading picture until the 48 seconds are over. Until the patches `narration_once*` every load in the sitting of a new game played it again.
 
 **A readied item's power, and saving in the sequel** (2026-12-04, logs/2026-12-04-ravager-aranda-shadowseeker.md): the
 game puts a weapon's helpful power on its wielder (an effect record at the game's effects, 10 bytes: owner, caster,
@@ -474,6 +475,10 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   ore voucher sale was checked that way (460 vouchers given with `39 ...`, the sale's commands copied from GPL 143).
   Both tools find the talk by the copy's GFF index (`ravjump.talk_at`): a copy whose scripts the Loader lengthened
   keeps the old chunks' bytes too, unindexed, so a search by the talk's bytes finds two (2026-11-28).
+  What a probe can use (2026-12-27, logs/2026-12-27-more-slips-and-wrong-words.md): 22h request 23 puts an effect on somebody
+  (spell -1, caster 0), 40 takes one off, 46 casts the spell its last number ends in; a combatant's field 13 is its hit points,
+  22 its status (1 Okay, 7 Dead); `16270f8201`, then `168c3482018201` for each member, walks the party in 8028h, and `418928` makes
+  that member the active one. `14 at script` calls a part of a script as the Loader's copy has it, a mend's included.
 - **Mosaic museum** ([DOSBox playtest and captures](logs/2026-11-27-ravager-mosaic-museum.md)). Use `ravjump.py 0x3C 39 24` from the Roost fixture to reach the interactive rows. Row 13 lands across the wall. Look at the head of Horace or Ellith, dismiss the name, select the green hand and press 1 to remove the bust. Look picks the detached bust up. Click the empty stand to seat Horace, or open inventory with I and click a backpack slot to store Ellith. The sword breaks Khildril. Pick up the bookcase beside Fletch and set it elsewhere, then pick up the exposed book and click Biblid.
 - **Completing the museum mirror** ([playtest](logs/2026-11-27-ravager-mosaic-mirror.md)). Square (40, 34) puts the party near the cloth, hand mirror and bag. Carry them in the backpack to the stands. Drop them on clear floor so Look can pick them up again, then click the appropriate bust with the item. Once the busts match, pick up each of the eight shards and click the wall mirror. After the eighth, walk north through the repaired glass to the Veiled Alliance.
 - **Mines shelves and Yuan-ti storeroom.** In Mines 3, use the Bookcase at (35, 71) in sector 10 for the orbs or (93, 11) in sector 4 for the chemicals. In the northeast tunnel storeroom, flags 118 and 119 together open the eastern camera bound for a jump to (115, 6). [Room fixtures and stock controls](logs/2026-11-27-ravager-mine-and-tunnel-shelves.md)
@@ -513,7 +518,8 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   jump, write the view's top left (DS:1408h, two words) to the spot less (160, 100), then U and Escape (USE
   opened and closed) redraw the map there, the party left where it stands: a picture of any placement
   without walking. Pick the jump's square as the open GMAP square (0) nearest the spot. A jump into Mines 3
-  near the throne (3Ah, 15, 46) lands in a fight.
+  near the throne (3Ah, 15, 46) lands in a fight. A second jump into 3Ah is all white unless flag 212 is set first: the test's doing
+  ([log](logs/2026-12-27-bracelet-carriers.md)).
 - **The other half of a two-layout region, for a look** (2026-11-28, [log](logs/2026-11-28-ravager-furniture-remaining.md)). After a jump, writing the camera (DS:1408h) into the half the story state hides (the Alliance HQ east of x 1024, the ruined layout) and USE / Escape draws it: enough for a picture, not for walking. Mosaic (0x3C, 18 37) lands in Ikibod's talk, which holds the camera; Cosmos (0x44, 37 27) is clear of the Tarrasque's area. `logs/files/2026-11-28-ravager-furniture-region.sh` takes a list of spots in one load.
 - **Auditing furniture coverage.** Start with every ETAB object and resolve its OJFF picture before filtering by artwork. Adjacent pieces can have unrelated picture IDs. Compare both stock and installed masks in map coordinates, then look in the room for a broken join. Stock-identical pictures under different IDs can receive different treatments. [Audit, reproduction command and example rooms](../reports/ravager-furniture/coverage-audit/README.md)
 - **Checking the two-piece red bed** ([join playtest](logs/2026-11-27-ravager-furniture-joins.md)). In a private Roost travel fixture, Alliance square (6, 26), Tyr (27, 5) and Mines 1 (122, 83) show the beds. The second Alliance layout requires the destroyed-headquarters story state. For that throwaway visit, set bit 2000h of script variable 87h:55h just before travelling to (70, 26). Region script MAS 51 reads that bit to select the eastern camera bounds. Launch fresh for each fixture if the game reuses the previous talk script. Confirm the scenery against the region map. Never save the fixture state.
@@ -542,6 +548,9 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
 - **Every item record from a map** (the far DS:19C1h, 17h each, as `ravshop.py` reads them): a scan for
   entities -14000 to -29999 lists the Loader's items loaded in the region (Tyr in a new game: Short Sword
   +1 and +2, Great Axe +1, the metal mace, dagger, pick and polearm).
+- **A click read off a screenshot**: `ravclick.py` takes the game's 200 lines, a 640x480 picture shows them as 480, so x / 2 and
+  y / 2.4. From `ravager-fayina`: hold Up 0.8 s, two right-clicks, look at Fayina (120, 54), the lips (148, 81)
+  (logs/2026-12-27-names-and-words.md).
 - **Tyr from the save**: the street runs north-south at x ~1175; its south end is the city gate ("The
   gates are locked."). Uhubito's building east of it (door on the street, y ~1340); an alley east at
   y ~1225 (entered from the street at y ~1225-1240), past Arslan's side and the beggar, along the
@@ -595,7 +604,8 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   ring if the test is a spread party's rest. `helpervars.py rp_spell rp_best` after a rest says whether the
   priests' pass ran at all (0 and 0: it didn't).
 - **Resting**: only at a fire ring (the Look icon on it), or a room at an inn (Tyr's Harbinger's Roost,
-  25 cp, southeast of the start). The Mines of Tyr level 1 have a fire ring in the room past exit C
+  25 cp, southeast of the start; a made party gets there without the walk:
+  [the steps](logs/2026-12-27-sheet-fight-numbers.md#learned)). The Mines of Tyr level 1 have a fire ring in the room past exit C
   (the owner's map, 2026-11-20: by the dying miner).
 
 **The inventory's full-length picture** (2026-11-27, logs/2026-11-27-ravager-inventory-portraits.md): the
@@ -746,6 +756,9 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   `__support/save/*` into the folder first (as `ravstart.sh` does; without them the game stops at once with
   `DARKSAVE.GFF to DARKRUN.GFF failed`). `play.log` in `obsidian-edition/` says when the dice log
   attaches ([the run](logs/2026-11-27-ravager-ingame-rolls.md)).
+- **Hearing the quiet tunes** ([log](logs/2026-12-27-wards-wake-faults.md)): Tyr's street, where a save loads, has a tune
+  of 106 seconds, so one can be waited for. DS:08BCh is the kind asked for (1 arriving, 2 walking, 3 a fight), DS:08BEh
+  the kind last played, DS:08BAh set while a pause runs, DS:43F8h the pause's count.
 
 ### Its controls
 
@@ -753,6 +766,10 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   already selected. Click the figure and the mouth. Two more right clicks can select
   Attack (4). Check number 18 after entering the tunnels for El's second opening.
   [The relic tests](logs/2026-12-18-cut-content.md)
+- A click on a person with the eye opens their card; the lips on it start the talk. Wait two seconds between the clicks.
+- **Any letter, with no walk to it**: with the game off, make the start of the script of someone near call the letter's in
+  the built `dos/GPLDAT2.GFF` (made new at every start), load and talk to them: script 132's start calling script 26 at
+  24 shows Bakula's letter before Arslan speaks ([log](logs/2026-12-27-journal-playtest-faults.md)).
 
 (Shattered Lands' side, in the guide: [Controls](PLAYTESTING.md#controls).)
 
@@ -770,6 +787,11 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   key closes it at once and is used up by it (2026-11-27, [the sequel's scenes, pointer and message
   box](#wake-of-the-ravager)); its films and narrated opening show the arrow and skip on a click.
 - **The combat log panel**: in the sequel, `L` shows the panel out of a fight.
+- **A party brought over, as a player does it** (2026-12-27, [the first evening](logs/2026-12-27-first-evening.md)): `python3 -m dsloader
+  transfer` in `obsidian-edition/` opens the file window; it needs a Python with tkinter, and a display of its own while a game runs on another.
+  A question comes, then about 14 seconds, then the list of what came. In the sequel: CREATE CHARACTERS, a right click on an empty
+  place, ADD. In the wide view (1920x1080) the names stand at y 268, 324, 378 and 432, and the ADD button is at (490, 858).
+  After U wait 1.5 seconds before a click in the USE window; LEVEL is at (1143, 900).
 
 ### Its creation screen
 
@@ -1087,6 +1109,14 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 - **Hit points raised for a test, then a level-up** (logs/2026-11-27-ravager-shinobi-spells.md): the level's hit points
   are worked from the edited ones and can come out negative. Raise them after a level-up, not before.
 
+- **A web's end without the wait** ([log](logs/2026-12-27-wards-wake-faults.md)): the web's event is in the first queue of
+  timed events (its address at DS:2A63h, how many at DS:2A6Bh, 17 bytes each). Its first dword, the due time, made 1
+  ends it at once.
+- **`ravknow.py` serves DOSBox alone**: its address is fixed there. On Recompiled write the bit yourself, at the program's
+  load + 3D620h + 39Ch + 15 a member (bit n is spell n).
+- **Who stands in a laid area** (the same log): 3 bytes a pair at 3B0h:0Fh (the creature, then the area's number), how
+  many at DS:2102h, beside the effects' own count at DS:2100h.
+
 ### Volcano floor checks
 
 From ravager-roost use the Reyhan fixture with flag 478 for Volcano 1 (120,48) beside the disc or (55,74) beside the fire ring. With camera (752,1088), Look at (91,116) and press Space to finish the rest. In Volcano 2 use 442 and (111,7) for the pit. F2, slot 1 and Return reload the Roost. Locate Reyhan visually after loading as the camera can shift. [Captures and script checks](logs/2026-12-18-ravager-floor.md)
@@ -1111,6 +1141,12 @@ From logs/2026-12-23-enemy-strong-spells.md:
   between two, the second game's Loader makes the shared copies of the game's files again under the first, and the first one's
   jumps then do nothing. Four at 35,000 cycles run at full speed on four processors, with little else beside them.
 
+### Looking at a thing on the map after a jump
+
+From logs/2026-12-26-volcano-tapestry.md: right-click at (160, 170), not near an edge (the view scrolls while the pointer is there), until the
+eye is up; click the thing, take a picture (the box opens left or right of it), then its green hand. A wall hanging answers only a leader who
+faces it. Set flags with `startat.py --rav ... --run` (gameflags.py reads Shattered Lands' alone; the tool then says NOT MOVED).
+
 ### Loot checks across the story
 
 From logs/2026-12-21-ravager-wardens-plate.md:
@@ -1118,6 +1154,11 @@ From logs/2026-12-21-ravager-wardens-plate.md:
 - **The Volcano Core** (region 0x3F): `startat.py --rav 0x3F 63 14 --long 13=14000`. The scripts' long number 13 is the
   countdown's limit and 12 the time spent, so a jump that leaves 13 unset ends in the eruption within seconds. The Templar
   who breaks the bridge (object 210) stands beside the square; attack him there and the talk and the bridge's fall run.
+- **The seal scene, and the way into the core by the story's own talks** (2026-12-27): script flag 478 set (Wake's flags
+  are bits at the far pointer load + 3C13h:34Bh, flag N bit N % 8 of byte N / 8; numbers :347h, long numbers :343h),
+  `startat.py --rav 0x3E 91 47`, then `--run 141e1000bf` (GPL 191 at 7696): Nortemus's death, the quarrel, the walk to the
+  seal, Fori, and the core with its limit set. With flag 437 set and no limit the temple erupts at once. A second `--run`
+  in the same place does nothing while the leader stands in the first one's boxes: go to another area and back first.
 - **No memory edit while a region loads**: one hung the game. Wait until the area is drawn.
 - **The view left in another part of the map after a jump**: the view's bounds are DS:14D7h (left, top, right, bottom,
   words); `0 0 2048 1568` frees the camera (DS:1408h).

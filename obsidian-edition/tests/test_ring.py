@@ -1,4 +1,4 @@
-"""The Ring +1: found on the Tied-up Prisoner's body in the arena, named, and counted on saving throws."""
+"""The Ring +1: found on the dying prisoner's body in the arena, named, and counted on saving throws."""
 
 import os
 import struct

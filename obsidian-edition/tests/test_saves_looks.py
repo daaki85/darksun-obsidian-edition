@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import areatest, folderlock, gff, launch, namedsaves, ownsaves, ravager, ravtransfer, sfxvolume  # noqa: E402
+from dsloader import areatest, folderlock, following, gff, launch, namedsaves, ownsaves, ravager, ravtransfer, sfxvolume  # noqa: E402
 from test_namedsaves import earlier, save  # noqa: E402
 from test_ravquicksave import save_file  # noqa: E402
 from test_save_guards import LINKS, copies, waiting  # noqa: E402
@@ -701,13 +701,13 @@ class NamedCopies(Copies):
         except ImportError:
             self.skipTest("tkinter")
         game, lines = self.game(), []
-        window = mock.Mock(_game_dir=str(game), _saves_due=0.0, _saves_failed=([], []), _wotr_saves_dir=lambda: None)
+        window = mock.Mock(_game_dir=str(game), _named_saves=following.NamedSaves(), _wotr_saves_dir=lambda: None)
         window.status.set = lines.append
-        self.patch(viewer, "SAVES_EVERY", 0)
+        self.patch(following, "SAVES_EVERY", 0)
         self.patch(viewer.launch, "saves_overlay", lambda: True)
         full = ["SAVE01.SAV: the drive is full"]
-        for fails, line in ((full, []), ([], []), (full, []), (full, [viewer.NOT_COPIED + full[0]]), (full, []), ([], []),
-                            (full, []), (full, [viewer.NOT_COPIED + full[0]])):
+        for fails, line in ((full, []), ([], []), (full, []), (full, [following.not_copied(full)]), (full, []), ([], []),
+                            (full, []), (full, [following.not_copied(full)])):
             lines.clear()
             with mock.patch.object(namedsaves, "sync", lambda *a, failed, **k: failed.extend(fails) or []):
                 viewer.Viewer._sync_saves(window)

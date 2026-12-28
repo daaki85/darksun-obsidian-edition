@@ -97,6 +97,11 @@ class Drawing(unittest.TestCase):
                                 l, t, r, b_ = p["box"]
                                 self.assertFalse(meet(box, (l + 1, t + 1, r - 3, b_ - 2)), (size, a, p["name"]))  # (its shadow left out)
 
+    def test_the_jann_camp_by_the_silt(self):
+        for size in ("small", "wide"):  # (the clue book, p. 67: far closer to Ur Draxa than Tyr)
+            across = {p["name"]: p["at"][0] for p in art.places()[f"wake-{size}"]["places"]}
+            self.assertTrue(across["Tyr"] < across["Gulg"] < across["Nibenay"] < across["Draj"] < across["Jann Oasis"] < across["Giants' Isles"])
+
     def test_nothing_shown_of_places_not_seen(self):
         rows = art.picture("draj", False, {"Draj"}, "Draj", SMALL)
         self.assertLessEqual({c for row in rows[:90] for c in row}, set(art.DUST))

@@ -18,7 +18,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import quicksave as q  # noqa: E402
+from dsloader import journal, quicksave as q  # noqa: E402
 from test_dsclog_drawing import GAME_DS, SS, TICK, TSR, Scene, Uc  # noqa: E402
 from test_ravsheet import gff_file  # noqa: E402
 
@@ -157,11 +157,40 @@ class SlotTests(unittest.TestCase):
         clock = 86400 * 46 + 6 * 3600 + 20 * 60  # (14:20: the clock's 0 is 08:00 of day 1, game.CLOCK_START)
         self.assertEqual(q.quick_name(clock), "Quick - 26 Fifthover, 14:20")
         self.assertEqual(q.quick_name(None), "Quick")
-        self.assertEqual(q.auto_name("The slave pens", clock), "Auto - 26 Fifthover, 14:20 - The slave pen")  # (cut at NAME_MOST)
-        self.assertEqual(q.auto_name("after a fight", clock), "Auto - 26 Fifthover, 14:20 - after a fight")
+        self.assertEqual(q.auto_name("Slave pens", clock), "Auto 26 Fifthover, 14:20 Slave pens")
+        self.assertEqual(q.auto_name("", clock), "Auto 26 Fifthover, 14:20")
+        self.assertEqual(q.auto_name("Arena", None), "Auto Arena")
         long = q.auto_name("A very long name of an area that goes on", 86400 * 1234 - 8 * 3600 + 5)
-        self.assertLessEqual(len(long), q.NAME_MOST)
-        self.assertTrue(long.startswith("Auto - 29 Morrow, 00:00 - A very long"), long)
+        self.assertEqual(long, "Auto 29, 00:00 A very long name of an area")  # (cut at NAME_MOST, the day's number alone)
+        from dsloader import ravlog  # (the sequel's: "Auto 16 Octavus Giants" twice, no hour)
+        self.assertRegex(q.auto_name(ravlog.region_short(0x41), clock, ravlog.RAV_NAME_MOST, sequel=True), r"^Auto \d+.*, \d\d:\d\d Giants$")
+        self.assertEqual([q.whole_words("Buried temple", n) for n in (13, 12, 9, 7, 6, 4)],
+                         ["Buried temple", "Buried", "Buried", "Buried", "Buried", ""])
+
+    def test_autosave_names_fit_the_rows(self):
+        """Every area's, and a fight's, on every day of the year: "Auto - 15 Macro, 08:06 - after a fight" ran over its row's edge."""
+        lay, seen = q.SL_LAYOUT, set()
+        for clock in range(86399, 86400 * 375, 86400):
+            for what in {q.AFTER_FIGHT, "WWWWWWWWWWWWWWWWWWWWWWWWWW", *map(lay.region_name, range(256))}:
+                name = q.auto_name(what, clock, lay.name_most, lay.name_dots)
+                self.assertLessEqual(q.row_dots(name), q.ROW_DOTS, name)
+                seen.add(name)
+        self.assertIn("Auto 15 Macro, 07:59 Arena", seen)
+        self.assertIn("Auto 15, 07:59 Slave pens", seen)  # (the whole area rather than the day's name)
+        self.assertIn("Auto 07:59 Buried temple", seen)
+        areas = {what for what in map(lay.region_name, range(256)) if not what.startswith("Area")}
+        self.assertEqual({name for name in seen if ":59 " in name and name.split(":59 ")[1] not in areas | {q.AFTER_FIGHT}
+                          and "Area" not in name and "WW" not in name}, set())
+        self.assertIn("Auto 25 Hexameron, 07:59 fight", seen)
+        self.assertFalse(any("The arena" in name for name in seen))
+        self.assertEqual(q.region_short(0x2B), journal.region_name(0x2B))
+
+    @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs the game's font")
+    def test_the_rows_widths_are_the_games_fonts(self):
+        from dsloader import dicelog, labels
+        font = dicelog._game_font(os.environ["DSUN_SL"])
+        for letter in map(chr, range(32, 123)):
+            self.assertEqual(labels.width(font, 9 * letter) - labels.width(font, 8 * letter), q.row_dots(letter), letter)
 
 
 class PolicyTests(unittest.TestCase):
@@ -277,10 +306,10 @@ class PolicyTests(unittest.TestCase):
                 f.write(SAVE)
             os.utime(path, (1000 + slot,) * 2)
         self.tick()
-        for answer in (q.FAILED, 0, q.FAILED, q.IN_FIGHT, q.DONE, q.DONE):
+        for answer, slot in (q.FAILED, 1), (0, 1), (q.FAILED, 1), (q.IN_FIGHT, 1), (q.DONE, 1), (q.DONE, 2):
             self.press(0)
             self.tick()
-            self.assertEqual(self.asked()[1], "SAVQ02.SAV" if q.read_order(self.dir) else "SAVQ01.SAV")
+            self.assertEqual(self.asked()[1], q.slot_file(slot))
             if answer != q.IN_FIGHT:
                 self.write(1, 5000 + self.made)  # (as far as the game came)
             self.answer(answer)
@@ -337,11 +366,13 @@ class PolicyTests(unittest.TestCase):
         self.press(0)
         self.assertEqual(self.tick(), ["Quick save: not in a fight (the game saves none there)"])
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)  # (not asked)
+        self.assertEqual(self.qs.label, q.NOT_IN_A_FIGHT)  # (over the leader: the log may be shut)
         self.gd.fight = False
         self.press(0)
         self.tick()
         self.answer(q.IN_FIGHT)  # (a fight begun before DSCLOG came to it)
         self.assertEqual(self.tick(), ["Quick save: not in a fight (the game saves none there)"])
+        self.qs.label = None  # (shown: the dice log's _quick_pass)
         self.press(0)
         self.tick()
         self.answer(q.FAILED)
@@ -438,6 +469,24 @@ class PolicyTests(unittest.TestCase):
             self.assertEqual(self.asked()[0], q.REQ_SAVE)
             self.answer(q.DONE)
             self.tick()
+
+    def test_a_hold(self):
+        """hold() is True once DSCLOG has the request; not taken soon, or not on the map, it leaves nothing asked."""
+        self.tick()
+        for taken in (True, False):
+            with self.subTest(taken=taken):
+                def asleep(_):
+                    self.assertIn(self.gd.hdr(q.TSR_SAVE_REQ), (0, q.REQ_HOLD))
+                    if taken:
+                        self.answer(0)
+                with mock.patch.object(q.time, "sleep", asleep), mock.patch.object(q, "HOLD_WAIT", 0.05):
+                    self.assertEqual(self.qs.hold(self.gd), taken)
+                self.qs.let_go(self.gd)
+                self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.DONE)
+                self.tick()
+        self.screen(q.WINDOW_UP)
+        self.assertFalse(self.qs.hold(self.gd))
+        self.assertNotEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_HOLD)
 
     def test_a_banner_and_the_game_started_again(self):
         self.tick()
@@ -901,12 +950,91 @@ class PolicyTests(unittest.TestCase):
         with mock.patch("builtins.open", held), mock.patch.object(q, "_writable", return_value=False):
             self.assertEqual(q.next_slot(self.dir, q.QUICK_SLOTS, order=order), q.UNKNOWN_AGE)
 
+    def test_most_of_them_only_in_the_cloud(self):
+        """A synced folder without internet: what can't be read now is older, and the newest was written over by each F5
+        (round eleven, 11Q2). With two here, the older of them goes."""
+        self.full()
+        self.tick()
+        self.assertEqual([self.f5()[0] for _ in range(2)], [1, 2])
+        read = open
+        for away, slots in ((3, 4, 5), [1, 2, 1]), ((1, 3, 4, 5), [None, None]):
+            def held(name, *mode, **how):
+                if str(name).endswith(tuple(map(q.slot_file, away))) and mode[:1] == ("rb",):
+                    raise OSError(22, "the cloud file provider is not running", name)
+                return read(name, *mode, **how)
+            with mock.patch("builtins.open", held):
+                for slot in slots:
+                    if slot:
+                        self.assertEqual(self.f5()[0], slot)
+                    else:
+                        self.press(0)
+                        self.assertEqual(self.tick(), [q.UNREAD_DATE.format("Quick save")])
+
     def test_a_free_slot_that_fails_takes_no_good_save(self):
         """A full disk: the game can't make the new file, and would cut a good save off in its place."""
         self.full()
         self.tick()
         os.remove(os.path.join(self.dir, "SAVQ04.SAV"))
         self.assertEqual([self.f5(q.FAILED)[0] for _ in range(4)], [4] * 4)
+
+    def test_one_that_failed_but_can_be_read_and_a_loader_started_later(self):
+        """That one took it for the newest. Now it comes last at F9, and is the first to be written over."""
+        self.full()
+        self.tick()
+        self.assertEqual([self.f5()[0] for _ in range(3)], [1, 2, 3])
+        self.press(0)
+        self.tick()
+        self.write(4, 9000)
+        self.answer(q.FAILED)
+        self.tick()
+        self.assertEqual(q.read_order(self.dir)[0][0], 4)
+        self.qs = q.QuickSave()
+        self.answer(0)
+        self.tick()
+        self.assertEqual(q.newest_slot(self.dir, order=self.qs._known_order()), 3)
+        self.assertEqual([self.f5()[0] for _ in range(2)], [4, 5])
+
+    def test_what_a_loader_that_was_stopped_had_asked_for(self):
+        """The game took it once another saved game was loaded, and saved that one unasked (round 6, D5)."""
+        for asked, left in (q.REQ_SAVE, 0), (q.REQ_LOAD, 0), (0x8000, 0x8000):  # (a script's is not the quick saves')
+            self.qs = q.QuickSave()
+            self.answer(asked)
+            self.tick()
+            self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), left)
+
+    def test_a_game_started_again_in_one_dosbox(self):
+        """DSCLOG is in the same place, new: it has no keys, and counts from nothing (round 6, D6)."""
+        self.tick()
+        self.press(0)
+        self.tick()
+        self.answer(0)
+        self.qs._asked = None
+        for field, value in (q.TSR_QS_KEYS, q.NO_KEY), (q.TSR_QS_KEYS + 2, q.NO_KEY), (q.TSR_QS_SEQ, 0):
+            self.gd.hdr(field, value)
+        self.tick()
+        self.assertEqual((self.gd.hdr(q.TSR_QS_KEYS), self.gd.hdr(q.TSR_SAVE_REQ)), (q.KEY_SAVE, 0))
+        self.assertEqual(self.f5()[0], 1)
+
+    def test_the_saves_folder_gone(self):
+        """That is said, not the note of the order blamed."""
+        self.full()
+        self.tick()
+        os.rename(self.dir, self.dir + "-off")
+        try:
+            self.press(0)
+            self.assertEqual(self.tick(), [q.FOLDER_GONE.format("Quick save: not made", self.dir, "save")])
+            self.press(1)
+            self.assertEqual(self.tick(), [q.FOLDER_GONE.format("Quick load: not done", self.dir, "load")])
+        finally:
+            os.rename(self.dir + "-off", self.dir)
+
+    def test_autosaves_switched_on_where_the_game_folder_is_not_known(self):
+        self.dir, folder = "", self.dir
+        self.qs.keys = self.qs.auto = False
+        self.assertEqual(self.tick() + self.tick(), [])
+        self.qs.auto = True
+        self.assertEqual(self.tick() + self.tick(), [q.NO_FOLDER.format("Quick saves and autosaves are")])
+        self.dir = folder
 
     def test_the_game_folder_not_known(self):
         """Nothing is saved or loaded, and the player told once, and at every key; from then on as in a game just joined."""
@@ -937,6 +1065,29 @@ class PolicyTests(unittest.TestCase):
             self.tick()
         self.assertNotEqual(self.asked()[0], q.REQ_SAVE)
 
+    def test_saves_brought_from_evenings_in_turns(self):
+        """RecompLauncher on Monday and Wednesday, DOSBox on Tuesday: F9 offered Monday's, and F5 went over Tuesday's last
+        (round eleven, 11Q1). Each folder's own order stays, whatever the dates in it say."""
+        own = os.path.join(self.dir, "own")
+        os.mkdir(own)
+        for folder, dates in (own, {1: 100, 2: 90, 3: 500}), (self.dir, {4: 300, 5: 200, 6: 310}):
+            order = []
+            for slot, when in dates.items():
+                self.write(slot, when)
+                path = os.path.join(self.dir, q.slot_file(slot))
+                order.append([slot, q._saved(slot, path).stamp[1]])
+                if folder == own:
+                    os.rename(path, os.path.join(own, q.slot_file(slot)))
+            with open(os.path.join(folder, q.ORDER), "w", encoding="utf-8") as f:
+                json.dump(order, f)
+        saves = {}
+        for slot in (4, 5, 6):
+            with open(os.path.join(self.dir, q.slot_file(slot)), "rb") as f:
+                saves[q.slot_file(slot)] = f.read(), os.fstat(f.fileno()).st_mtime_ns
+        for _ in range(2):
+            q.brought(self.dir, own, saves)
+            self.assertEqual([slot for slot, _ in q.read_order(own)], [1, 2, 4, 5, 6, 3])
+
     def test_saves_brought_and_made_wider_keep_their_places(self):
         """Their order goes with them, whatever their dates say, before the saves that are in the new folder already."""
         own = os.path.join(self.dir, "own")
@@ -944,24 +1095,25 @@ class PolicyTests(unittest.TestCase):
         self.full()
         self.tick()
         self.assertEqual([self.f5()[0] for _ in range(7)], [1, 2, 3, 4, 5, 1, 2])
-        saves = {}
+        read = {}
         for slot in q.QUICK_SLOTS + q.AUTO_SLOTS:
             with open(os.path.join(self.dir, q.slot_file(slot)), "rb") as f:
-                saves[q.slot_file(slot)] = f.read()
-        last = saves.pop("SAVQ07.SAV")
+                read[q.slot_file(slot)] = f.read()
+        last = read.pop("SAVQ07.SAV")
+        saves = {name: (data, 0) for name, data in read.items()}
         with open(os.path.join(own, q.ORDER), "w", encoding="utf-8") as f:
             json.dump([[7, "7"]], f)
         for _ in range(2):  # (a second start that brings them again changes nothing)
             q.brought(self.dir, own, saves)
             self.assertEqual([slot for slot, _ in q.read_order(own)], [6, 8, 9, 10, 3, 4, 5, 1, 2, 7])
-        q.brought(self.dir, own, {"SAVE01.SAV": last, "SAVQ07.SAV": b"another"})
+        q.brought(self.dir, own, {"SAVE01.SAV": (last, 0), "SAVQ07.SAV": (b"another", 0)})
         self.assertEqual(len(q.read_order(own)), 10)
-        wide = saves["SAVQ04.SAV"] + b"wider"
-        for name, was in (("SAVQ04.SAV", saves["SAVQ04.SAV"]), ("SAVE04.SAV", last), ("SAVQ09.SAV", b"not noted")):
+        wide = read["SAVQ04.SAV"] + b"wider"
+        for name, was in (("SAVQ04.SAV", read["SAVQ04.SAV"]), ("SAVE04.SAV", last), ("SAVQ09.SAV", b"not noted")):
             q.rewritten(self.dir, name, was, wide)
         order = q.read_order(self.dir)
         self.assertEqual([slot for slot, _ in order], [6, 7, 8, 9, 10, 3, 4, 4, 5, 1, 2])
-        for data in (saves["SAVQ04.SAV"], wide):  # (before the save itself is, and after)
+        for data in (read["SAVQ04.SAV"], wide):  # (before the save itself is, and after)
             self.write(4, time.time() + 9000, data)
             self.assertEqual(q.newest_slot(self.dir, order=order), 2)
 
@@ -1059,6 +1211,20 @@ class PolicyTests(unittest.TestCase):
         self.tick()
         self.assertFalse(self.qs.load_up)
 
+    def test_a_load_window_shut_between_two_looks(self):
+        """DSCLOG's answer came after _look_at_load and before _answer: the labels and rings were gone until the next F5 or F9."""
+        self.f9()
+        self.window_asked()
+        self.answer(0)
+        looked = self.qs._look_at_load
+
+        def shut(gd):
+            looked(gd)
+            self.answer(q.DONE)
+        with mock.patch.object(self.qs, "_look_at_load", shut):
+            self.tick()
+        self.assertEqual((self.qs._asked, self.qs.load_up), (None, False))
+
     def test_a_load_window_never_opened_brings_the_log_back(self):
         for hidden in (False, True):  # (the loop never ran again; the request never taken)
             with self.subTest(hidden=hidden):
@@ -1087,9 +1253,9 @@ class PolicyTests(unittest.TestCase):
         self.tick(q.AREA_WAIT - 1.5)
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)  # (not yet: the area settling)
         self.tick(2)
-        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto - 26 Fifthover, 14:20 - The arena"))
+        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto 26 Fifthover, 14:20 Arena"))
         self.answer(q.DONE)
-        self.assertEqual(self.tick(), ['Autosave: "Auto - 26 Fifthover, 14:20 - The arena" (the QUICK page, slot 6)'])
+        self.assertEqual(self.tick(), ['Autosave: "Auto 26 Fifthover, 14:20 Arena" (the QUICK page, slot 6)'])
         self.assertEqual(self.qs.label, "Autosave")
         self.tick(30)
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)  # (once for the area)
@@ -1104,7 +1270,7 @@ class PolicyTests(unittest.TestCase):
         self.gd.area = 0x2A
         self.tick()
         self.tick(q.AREA_WAIT)
-        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto - 26 Fifthover, 14:20 - The arena"))
+        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto 26 Fifthover, 14:20 Arena"))
 
     def test_area_autosave_waits_for_quick_save_key(self):
         self.tick()
@@ -1116,9 +1282,9 @@ class PolicyTests(unittest.TestCase):
 
         self.answer(q.DONE)
         self.assertEqual(self.tick(), ['Quick save: "Quick - 26 Fifthover, 14:20" (the QUICK page, slot 1)'])
-        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto - 26 Fifthover, 14:20 - The arena"))
+        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto 26 Fifthover, 14:20 Arena"))
         self.answer(q.DONE)
-        self.assertEqual(self.tick(), ['Autosave: "Auto - 26 Fifthover, 14:20 - The arena" (the QUICK page, slot 6)'])
+        self.assertEqual(self.tick(), ['Autosave: "Auto 26 Fifthover, 14:20 Arena" (the QUICK page, slot 6)'])
         self.tick(30)
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
 
@@ -1131,7 +1297,7 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
 
         self.tick()
-        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto - 26 Fifthover, 14:20 - The arena"))
+        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto 26 Fifthover, 14:20 Arena"))
 
     def test_deferred_area_autosave_waits_in_the_next_area(self):
         self.tick()
@@ -1147,7 +1313,7 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
         self.tick(q.AREA_WAIT)
         self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV",
-                                        q.auto_name(q.journal.region_name(0x2B), self.gd.clock)))
+                                        q.auto_name(q.region_short(0x2B), self.gd.clock, dots=q.ROW_DOTS)))
 
     def test_deferred_autosave_after_the_quick_load_window_closes(self):
         for loaded in (False, True):
@@ -1245,6 +1411,40 @@ class PolicyTests(unittest.TestCase):
             self.assertEqual(self.tick(), [])
         self.assertNotEqual(self.asked()[0], q.REQ_SAVE)
 
+    def test_no_autosave_for_the_fight_a_load_left(self):
+        """A game loaded in the middle of a fight: the fight flag stays up a while after it, and was taken for a
+        fight won there ("Auto ... fight" right after F9, 2026-12-27)."""
+        self.tick()
+        self.gd.fight = True
+        self.tick(20)
+        for _ in range(3):
+            self.tick(loading=True)
+        self.tick(2)  # (loaded, the flag still up)
+        self.gd.fight = False
+        self.tick()
+        self.tick(q.FIGHT_WAIT + 1)
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
+        # ... and the next fight has its save
+        self.gd.fight = True
+        self.tick(5)
+        self.gd.fight = False
+        self.tick()
+        self.tick(q.FIGHT_WAIT + 1)
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_SAVE)
+
+    def test_autosave_for_a_fight_that_starts_as_the_game_loads(self):
+        """The flag never seen down: the first round rolled says the fight is a new one."""
+        self.tick()
+        self.gd.fight = True
+        self.tick(loading=True)
+        self.qs.fight_begins()
+        self.tick(loading=True)
+        self.tick(20)
+        self.gd.fight = False
+        self.tick()
+        self.tick(q.FIGHT_WAIT + 1)
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_SAVE)
+
     def test_no_autosave_for_a_game_loaded(self):
         """A save of another area loaded: the dice log says a game is loading; where it is becomes
         where the party is, with no save."""
@@ -1268,7 +1468,7 @@ class PolicyTests(unittest.TestCase):
         self.tick(q.FIGHT_WAIT - 1)
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
         self.tick(1.5)
-        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto - 26 Fifthover, 14:20 - after a fight"))
+        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto 26 Fifthover, 14:20 fight"))
         self.answer(q.DONE)
         self.tick()
         # another fight over within AUTO_GAP of that save: none
@@ -1299,7 +1499,7 @@ class PolicyTests(unittest.TestCase):
 
         self.answer(q.DONE)
         self.tick()
-        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto - 26 Fifthover, 14:20 - after a fight"))
+        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto 26 Fifthover, 14:20 fight"))
 
     def test_autosave_switched_off(self):
         self.qs.auto = False
@@ -1350,6 +1550,8 @@ class HelperTests(unittest.TestCase):
 
     def setUp(self):
         self.scene = scene = Scene()
+        scene.word("pointer_ds", GAME_DS)
+        scene.mu.mem_write(GAME_DS * 16 + q.SCREEN_IS, struct.pack("<H", q.ON_MAP))
         self.hdr = scene.sym["hdr"]
         self.calls = []
         self.result = 1
@@ -1457,6 +1659,33 @@ class HelperTests(unittest.TestCase):
             self.tick()
             self.assertEqual((self.calls, self.during, self.req()), ([("notice", b"YOU HAVE BEEN WAYLAID!")], 0, q.DONE))
         self.assertGreaterEqual(len(looks), 36)
+
+    def test_the_game_held(self):
+        """Under a page of the Loader's: the map's main loop stands still until the Loader writes in SAVE_REQ, or is gone;
+        the game's clock, which its timer moves, is back where it was."""
+        mu, clock = self.scene.mu, 0x9000
+        beat = TSR * 16 + self.scene.sym["loader_beat"]
+        mu.mem_write(GAME_DS * 16 + 0x9B72, struct.pack("<HH", clock, 0x0040))
+        for gone in (False, True):
+            with self.subTest(gone=gone):
+                ticks = [0]
+
+                def ticking(uc, *_):
+                    ticks[0] += 1
+                    uc.mem_write(0x46C, struct.pack("<H", 5000 + ticks[0]))
+                    uc.mem_write(0x400 + clock, struct.pack("<I", 777000 + ticks[0]))
+                    if not gone:
+                        uc.mem_write(beat, struct.pack("<H", 5000 + ticks[0]))
+                        if ticks[0] == 300:
+                            self.req(q.DONE)
+                mu.mem_write(beat, struct.pack("<H", 5000))
+                mu.mem_write(0x400 + clock, struct.pack("<I", 777000))
+                hook = mu.hook_add(UC_HOOK_MEM_READ, ticking, begin=0x46C, end=0x46C)
+                self.req(q.REQ_HOLD)
+                self.tick()
+                mu.hook_del(hook)
+                self.assertEqual((ticks[0], self.req(), self.calls), (91 if gone else 300, q.DONE, []))
+                self.assertEqual(struct.unpack("<I", mu.mem_read(0x400 + clock, 4))[0], 777000)
 
     def test_the_banner_as_a_fight_starts(self):
         """Before a fight's first round (ACID_ROUND), once, and the way back is where the overlay manager says the game's
@@ -1628,6 +1857,30 @@ class HelperTests(unittest.TestCase):
         sym = self.scene.sym
         self.assertEqual(purged_queue(self.scene.mu, TSR + sym["TAIL_PARAS"],
                                       sym["pick_purge"] - sym["TAIL_PARAS"] * 16, GAME_DS, 0x3CDA), [4, 1, 0, 0, 0])
+
+
+class WindowOpenedInAPassTests(unittest.TestCase):
+    """F9's window opens inside a pass of the map's main loop. The rest of that pass drew the map over it (the party
+    walking, 7 windows of 8 in the sequel), so PROBE_SCROLL leaves the loop where the game's own test does."""
+
+    def test_the_way_out_is_the_games_own(self):
+        import re
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        for source, folder in (("dsclog.asm", "DSUN_SL"), ("dsclog2.asm", "DSUN_WOTR")):
+            with self.subTest(source), open(os.path.join(here, "dos", source), encoding="latin-1") as f:
+                text = f.read()
+                on, asked, out = (int(re.search(rf"^{name} +equ +(0x\w+)", text, re.M)[1], 16)
+                                  for name in ("LOOP_ON", "LOOP_ASKED", "LOOP_OUT"))
+                self.assertIn("cmp word [LOOP_ON], 0", text)
+                if not os.environ.get(folder):
+                    self.skipTest("needs the games")
+                with open(os.path.join(os.environ[folder], "DSUN.EXE"), "rb") as exe:
+                    code = exe.read()
+                self.assertEqual(code[asked - 5], 0x9A)  # (the call PROBE_SCROLL replaces, a far one)
+                # cmp word [LOOP_ON],0 / jnz over / jmp LOOP_OUT, shortly before it
+                test = b"\x83\x3e" + struct.pack("<H", on) + b"\x00\x75\x03\xe9"
+                at = code.index(test, asked - 0x60, asked) + len(test)
+                self.assertEqual(at + 2 + struct.unpack_from("<h", code, at)[0], out)
 
 
 if __name__ == "__main__":

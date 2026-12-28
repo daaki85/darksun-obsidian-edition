@@ -4,6 +4,7 @@ import os
 import struct
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -79,6 +80,18 @@ class BowAheadTests(unittest.TestCase):
         before = bytes(gd.mem)
         weaponchoice.bow_ahead(gd, 0)
         self.assertEqual(bytes(gd.mem), before)
+
+    def test_in_play(self):
+        """bows_ahead: a saved bow behind its arrows is put ahead, not in a fight or with the inventory up."""
+        for fight, screen, first in ((False, False, weaponchoice.MISSILE_SLOT), (True, False, weaponchoice.AMMO_SLOT),
+                                     (False, True, weaponchoice.AMMO_SLOT)):
+            gd = FakeGd((weaponchoice.AMMO_SLOT, weaponchoice.MISSILE_SLOT, 3))
+            gd.in_combat = lambda fight=fight: fight
+            gd.creature = lambda member: bytes(0 if member else game.CREATURE_SIZE)
+            with mock.patch("dsloader.ring.held") as held:
+                weaponchoice.bows_ahead(gd, lambda gd, screen=screen: screen)
+            self.assertEqual(next(gd._worn(0))[1][game.ITEM_SLOT], first)
+            self.assertEqual(held.called, not fight and not screen)
 
 
 if __name__ == "__main__":

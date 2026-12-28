@@ -27,6 +27,10 @@ class VersionTests(unittest.TestCase):
         self.assertEqual((notes.group(1), front.group(1)), (version, version))
         self.assertTrue(os.path.exists(os.path.join(ROOT, "release-notes", f"v{version}.md")))
 
+    def test_the_notes_link_to_none_of_their_own_headings(self):
+        # GitHub's release page gives the headings no anchors: 3.0.0's two such links went nowhere there
+        self.assertNotIn("](#", read(os.path.join(ROOT, "release-notes", f"v{dsloader.__version__}.md")))
+
 
 if __name__ == "__main__":
     unittest.main()

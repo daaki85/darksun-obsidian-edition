@@ -36,6 +36,8 @@ class Creature(NamedTuple):
 
 def creatures(chunks) -> List[Creature]:
     """One for each name and race, its lowest object with a picture, sorted people first, then by name."""
+    from . import icons
+    chunks = {**chunks, **icons.mended_names(chunks)}
     seen: Dict[Tuple[str, int], Creature] = {}
     for (kind, obj), data in sorted(chunks.items()):
         if kind != "RDFF" or len(data) < monsters.RDFF_SHEET + game.SHEET_SIZE:
@@ -115,45 +117,38 @@ def tangle(c: Creature) -> str:
 
 INTRO = """# Creatures
 
-*Part of Obsidian Edition's documentation. **Spoilers:** this page names every creature in both games, those met late
-in the story too. The mod [needs both games](README.md#requirements).*
+**Spoilers:** this page names every creature in both games, even those met late in the story.
 
-Every creature [Shattered Lands](#shattered-lands) and [Wake of the Ravager](#wake-of-the-ravager) define,
-each game's in its own tables, with its figure as the game draws it standing, its size, what it carries, and whether
-[cahulaks](PLAYER-GUIDE.md#cahulaks) can tangle it (a hit that does damage tangles a man-sized or smaller
-creature that fails a save against petrification, and it loses its next turn). The people the party meets
-in towns are here too: any of them can be fought. The mod's own people (Shattered Lands' slave pens' and
-arena's, and the champions) are on [their own page](PEOPLE.md). Those the mod adds in its two new parts of Shattered
-Lands have tables of their own: [the Grey Isles](#the-grey-isles) and [the City of Draj](#the-city-of-draj).
+The tables list everybody you can fight in [Shattered Lands](#shattered-lands) and
+[Wake of the Ravager](#wake-of-the-ravager), the people in towns too. Each row shows the figure as it stands, its size,
+what it carries and whether [cahulaks](PLAYER-GUIDE.md#cahulaks) can tangle it. The mod's new areas have tables of
+their own: [the Grey Isles](#the-grey-isles) and [the City of Draj](#the-city-of-draj). The people the mod adds to the
+slave pens and the arena are on [the page on people](PEOPLE.md).
 
-**Size** is AD&D's: T tiny, S small, M man-sized, L large, H huge, G gargantuan. Neither game keeps
-one, so the mod gives people theirs by race (a half-giant large, a halfling small) and the rest by name,
-from AD&D's and Dark Sun's monster books. A few differ from their book by the mod's own choice (the Xorn and
-the Psurlon, man-sized there, are large; so are both mastyrials, smaller there, as the game draws them
-taller than a half-giant). A **?** marks the mod's estimate, for the games' own creatures
-no book describes. [Creature size](PLAYER-GUIDE.md#size) matters in a fight: a large creature (or
-bigger) takes AD&D's large weapon dice, and Hold Person and Charm Person don't hold or charm it (nor, in
-Shattered Lands, does Charm Person or Mammal cast on a person). Check the Size column before you try
-Hold Person on a big foe.
+**Size** is T for tiny, S for small, M for man-sized, L for large, H for huge or G for gargantuan. It matters in a
+fight. A creature of size L or more takes [the damage weapons do to large foes](PLAYER-GUIDE.md#size), and Hold Person
+and Charm Person do nothing to it. In Shattered Lands, Charm Person or Mammal doesn't charm large people either. The
+sizes come from AD&D's and Dark Sun's monster books, but the Xorn, the Psurlon and both mastyrials are large here to
+fit their figures. A **?** marks the mod's own guess, for a creature that no book describes.
 
-**Carries** is what each has in a new game with the mod's switches as they come, the mod's own items among them.
-A merchant's list is what they sell. Where several people share a name (the Guards, the Templars), the list
-starts with what all of them carry. After **some** comes what only one or a few of them do. A number after × is how many,
-arrows counted one by one. Two things the list leaves out: [a scroll a defiler may have](FEATURES.md#defilers-scrolls) in a fight, and
-the [torches and lanterns](ITEMS.md#carried-lights) some carry at night. The magic items are explained in
-[Shattered Lands' items](ITEMS.md) and [the sequel's](ITEMS-RAVAGER.md).
+**Cahulaks** tangle a creature with a hit that does damage, unless it saves against petrification. It then loses its
+next turn. They can't tangle a half-giant, anything of size L or more, anyone Enlarged, or anything that a rope can't
+hold.
+
+**Carries** is what each has in a new game with the mod's standard options. A merchant's list is what they sell. Where
+several people share a name, such as the Guards, the list starts with what all of them carry. After **some** comes
+what only one or a few of them have. A number after × is how many, and arrows are counted one by one. The list leaves
+out [a scroll that a defiler may have](FEATURES.md#defilers-scrolls) in a fight, and the
+[torches and lanterns](ITEMS.md#carried-lights) that some people carry at night. The magic items are explained in
+[Shattered Lands' items](ITEMS.md) and [Wake of the Ravager's items](ITEMS-RAVAGER.md).
 
 ## Shattered Lands
 
-**Alhena** visits the Elven Caravan after the victory. She uses Katura's figure.
-Three **Tribesmen** join Ssovan in the salt flats after his vision, using the game's own
-Tribesman figure.
+The names are the game's own, and it cuts the long ones short: a "Lsr Fire Elem" is a lesser fire elemental. Where one
+name belongs to several kinds of creature, the brackets tell you where each is met.
 
-Who is too big for the cahulaks is the mod's call: half-giants and anything large or bigger can't be
-tangled (nor anyone Enlarged, while the spell lasts), nor anything with nothing a rope could hold, nor
-two the mod keeps from being tangled by name (the Sand Howler and the Strine). Names are the game's own,
-cut short as the game has them ("Lsr Fire Elem"). A name the game gives more than one kind of creature
-says, in brackets, where each is met.
+**Alhena** isn't in the tables. She visits the Elven Caravan after the victory, and she has Katura's figure. After his
+vision, three **Tribesmen** join Ssovan in the salt flats.
 """
 
 
@@ -186,13 +181,13 @@ class Place(NamedTuple):
 
 
 PLACES = {
-    doccarried.ISLES: Place("isles/", "of the Grey Isles", """The people and creatures the mod adds on [the Grey Isles](PEOPLE.md#on-the-grey-isles) and on
+    doccarried.ISLES: Place("isles/", "of the Grey Isles", """These are the people and creatures that the mod adds on [the Grey Isles](PEOPLE.md#on-the-grey-isles) and on
 [the road there](PEOPLE.md#the-grey-isles-road). **Carries** is the most a person has at any point of the story, and
-**gives** is what they can hand the party. Some of the people here are doppelgangers in another's shape. In that
-shape they carry nothing: what they drop is in the Doppelganger's row or the Ruler's. These foes' levels, hit points
-and attacks are in the [Isles' creature ledger](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-stats/README.md)."""),
-    doccarried.DRAJ: Place("draj/", "of the City of Draj", """The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), after the last battle. **Carries** and
-**gives** are as for the Grey Isles."""),
+**gives** is what they can hand you. Some of them are doppelgangers in somebody else's shape. In that shape they carry
+nothing: what they drop is in the row of the Doppelganger or the Ruler. Their levels, hit points and attacks are in
+the [Isles' creature ledger](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-stats/README.md)."""),
+    doccarried.DRAJ: Place("draj/", "of the City of Draj", """These are the people and creatures that the mod adds in [Draj](PEOPLE.md#the-city-of-draj) after the last battle.
+**Carries** and **gives** mean the same as for the Grey Isles."""),
 }
 
 
@@ -242,7 +237,8 @@ def rav_creatures(chunks, mod=None) -> List[RavCreature]:
     creature record and a sheet, the game's sizes: ravager.CREATURE_SIZE, GAME_SHEET_SIZE), one for each name
     and race, its lowest object with a picture (in MOD, the chunks as the mod has them), or the lowest
     without; the sequel's party left out; people first, then by name."""
-    from . import dataitems, ravager
+    from . import dataitems, ravager, ravobjects
+    chunks = {**chunks, **ravobjects.great_feyr(chunks)}
     mod = mod if mod is not None else chunks
     name_at = ravager.creature_field(game.CREATURE_NAME)
     race_at = ravager.sheet_field(game.SHEET_RACE)
@@ -361,34 +357,25 @@ def rav_redrawn(c: RavCreature, chunks, mod, data: Optional[dict] = None) -> boo
 
 RAV_INTRO = """## Wake of the Ravager
 
-**Danya**, Gilad's wife, comes back from hunting on a later visit to the island. Look for
-her near the crops after Gilad mentions her. She uses Helmine's figure. **El's spirit** in
-the Yuan-ti Tunnels uses the Shadow figure and speaks with El's recorded voice.
+These are the creatures that [Wake of the Ravager](RAVAGER.md) puts on its maps. The game's own four heroes, Terrannus,
+Thy'rokh, Gerakis and Ar'Anda, aren't among them. A name in two rows is two kinds of creature. A name that is in both
+games is a different creature in each. The game cuts long names short here too: a "Grt Air Elem" is a greater air
+elemental.
 
-**Surrakina's hires** keep their Wake figures when they flee El's Temple.
-Fleeing Humans 231 and 232 use warriors 458 and 459 (figures 2419 and 2462,
-portraits 99 and 97). Fleeing Dwarf 233 uses warrior 460 (figure 2422,
-portrait 86). All three leave without loot or an XP award.
+**Size** and the cahulaks work as in Shattered Lands. A size with a **?** is the mod's own guess.
 
-**Feyrs** come out in Tyr's streets at night, one to four together
-([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)). They are the mod's: small (S), with the Great
-Feyr's figure made smaller, so the cahulaks can tangle them.
+**Drawn** tells you whose figure you see. *Redrawn* ones have
+[Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel). *The game's* are as the original has them.
+*The game's (kept)* are originals that already fitted the style.
 
-Every creature [the sequel](RAVAGER.md) defines (its OBJEX.GFF), each with its figure as the mod draws it
-standing and facing you (the pose its animation script stands in, in Tyr's colours): the **Drawn** column
-says *redrawn* for the ones [redrawn in Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel) (the
-Loader puts them in each start), *the game's (kept)* for the few the redrawing looked at and kept as they
-are, and *the game's* for the rest. The sequel's own party (Terrannus, Thy'rokh, Gerakis, Ar'Anda) is left
-out, and so are the leftovers it defines but never places (no object record, on no map: Jhathar, Jumper, a
-halfling Prisoner). A name in two rows is two kinds of creature, each with its own figure, and a
-name met in both games is a different creature in each (its own figure and numbers), so it is in each
-game's tables. Names are the sequel's own, cut short as it has them ("Grt Air Elem").
+Some of them turn up late, or only for a while:
 
-**Size** goes by the sequel's own table, as Shattered Lands' does: people by race, the monsters the mod has
-looked up by name. A name the table doesn't have is taken as man-sized and marked **?**. The cahulaks in the
-sequel spare what Shattered Lands' do: a half-giant or anything large or bigger (nor anyone Enlarged), anything
-with nothing a rope could hold (a shadow, a dust devil, an elemental, Mordenkainen's Sword), and the creatures
-kept from being tangled by name.
+- **Danya**, Gilad's wife, comes back from hunting on a later visit to the island. Look for her near the crops after
+  Gilad has mentioned her.
+- **El's spirit** is in the Yuan-ti Tunnels. He looks like the Shadow and speaks with El's recorded voice.
+- **Surrakina's hires**, two humans and a dwarf, flee from El's Temple. They leave no loot and give no XP.
+- **Feyrs** come out in Tyr's streets [at night](PLAYING-WITH-THE-MOD.md#day-and-night), one to four together. The mod
+  made them from the Great Feyr, but small, so cahulaks can tangle them.
 """
 
 

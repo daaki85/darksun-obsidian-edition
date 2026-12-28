@@ -115,7 +115,7 @@ class ResetSlotTests(unittest.TestCase):
         if reset:
             t.set(18, 18)
             lines = log.hp_changes(1.1)
-            self.assertEqual(lines, ["  Mountain Stalker now 18/18 HP (its record set anew: was 25/45)"])
+            self.assertEqual(lines, ["  Mountain Stalker now 18/18 HP, was 25/45"])
             ops = [op for line in lines for op in lg.feed(line)]
             self.assertFalse(any(isinstance(op, ledger.Fill) for op in ops), ops)
             t.set(12, 18)
@@ -137,7 +137,7 @@ class ResetSlotTests(unittest.TestCase):
     def test_other_targets_slot_kept(self):
         lg = ledger.Ledger({"Dag"}.__contains__)
         lg._slots[("hp", "Gerakis")] = ("s1", 0)
-        lg.feed("  Mountain Stalker now 18/18 HP (its record set anew: was 25/45)")
+        lg.feed("  Mountain Stalker now 18/18 HP, was 25/45")
         self.assertIn(("hp", "Gerakis"), lg._slots)
 
 

@@ -499,6 +499,31 @@ class LoaderTests(unittest.TestCase):
         for c in range(256):  # (each its own nearest, or a colour just like it)
             self.assertEqual(dac[same[c] * 3:same[c] * 3 + 3], dac[c * 3:c * 3 + 3])
 
+    def test_no_colour_stays_out_of_the_night(self):
+        """Orange sand and pure green turn with the ground round them: a blue is there at midnight, none at dusk,
+        and a colour with a blue of its own is as it was."""
+        dac = bytearray(768)
+        colours = {40: (50, 29, 0), 41: (0, 38, 0), 42: (30, 30, 40),           # sand, leaves, silt
+                   60: (18, 13, 0), 61: (0, 17, 0), 62: (11, 13, 30), 63: (18, 13, 16), 64: (0, 17, 13)}
+        for i, c in colours.items():
+            dac[i * 3:i * 3 + 3] = bytes(c)
+        midnight = nighttint.night_table(bytes(dac), nighttint.light(0))
+        self.assertEqual([midnight[i] for i in (40, 41, 42)], [63, 64, 62])
+        dusk = nighttint.night_table(bytes(dac), (0.36, 0.44, 0.36))
+        self.assertEqual([dusk[i] for i in (40, 41)], [60, 61])
+
+    def test_yellow_green_grass_turns_as_the_trees_do(self):
+        """The sequel's grass, red and green nearly alike, goes to the trees' blue-green and not to gray; yellow doesn't."""
+        dac = bytearray(768)
+        colours = {40: (18, 20, 0), 41: (29, 35, 0), 42: (50, 50, 0),            # grass, bushes, gold
+                   60: (8, 8, 8), 61: (13, 13, 13), 62: (0, 11, 11), 63: (0, 16, 16), 64: (22, 22, 27)}
+        for i, c in colours.items():
+            dac[i * 3:i * 3 + 3] = bytes(c)
+        midnight = nighttint.night_table(bytes(dac), nighttint.light(0))
+        self.assertEqual([midnight[i] for i in (40, 41, 42)], [62, 63, 64])
+        by_day = nighttint.night_table(bytes(dac), (1.0, 1.0, 1.0))
+        self.assertEqual([by_day[i] for i in (40, 41)], [40, 41])
+
     def test_still_ground_stays_still_and_a_ripple_whole(self):
         """Shattered Lands moves 224-239 too, in colours of each area's own: ground given one would pulse, and a run
         with some of its colours moved together or stopped would flicker."""
@@ -646,6 +671,19 @@ class LoaderTests(unittest.TestCase):
         nt.update(gd, HDR, True, 5, 14.0)
         self.assertEqual(self.at(gd, 257), table(old))
 
+    def test_a_fade_inside_an_area_is_not_its_palette(self):
+        """The mine car's ride fades to black and back in one area: read then, every colour was the first one."""
+        from dsloader import areapalette
+        own = bytes(i * 7 % 64 for i in range(768))
+        screen = [own]
+        area = areapalette.AreaPalette(lambda region: own)
+        self.assertIsNone(area.ahead(0x39, 1, lambda: screen[0]))
+        for palettes, light in ((2, 0.5), (3, 0), (4, 0.6)):
+            screen[0] = bytes(int(v * light) for v in own)
+            self.assertEqual(area.ahead(0x39, palettes, lambda: screen[0]), own)
+        screen[0] = own[96:108] + own[:96] + own[108:]  # (and in again, some of its colours cycled on)
+        self.assertIsNone(area.ahead(0x39, 5, lambda: screen[0]))
+
     def test_a_region_s_palette_from_the_loader_s_copy_first(self):
         from dsloader import dicelog, launch, ravlog
         from test_core import build_gff
@@ -792,7 +830,10 @@ class LoaderTests(unittest.TestCase):
         gd.where = 0x32
         nt = nighttint.NightTint(outdoors=ravlog.RAV_NIGHT_OUTDOORS, buildings=ravlog.TYR_BUILDINGS)
         for x, y, indoor in ((73, 86, False), (80, 85, False), (81, 85, True),
-                             (85, 85, True), (19, 56, False)):
+                             (85, 85, True), (19, 56, False),
+                             (93, 16, True), (93, 18, True), (93, 29, True), (93, 33, False),  # (the templars' hall)
+                             (8, 75, True), (18, 88, True), (18, 93, False), (23, 85, False),  # (the bath house)
+                             (82, 60, True), (52, 36, True), (75, 30, True), (75, 38, False), (92, 82, False)):
             with self.subTest(x=x, y=y):
                 gd.pos = (x * 16 + 8, y * 16 + 8)
                 self.assertEqual(nt.under_sky(gd), not indoor)

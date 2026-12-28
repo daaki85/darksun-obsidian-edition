@@ -262,19 +262,44 @@ class SpriteTests(unittest.TestCase):
 
     def test_small_figures_named(self):
         """DSCLOG's SMALL_PICS: each dressed member's walking picture (a spare's for the second of a
-        figure), 0 for one not dressed yet, all 0 on the creation screen; written only on a change."""
+        figure), 0 for one not dressed yet or being made; written only on a change."""
         dresser = sprites.Dresser.__new__(sprites.Dresser)
         dresser.pics = sprites.Pictures(game_chunks())
         dresser.gd = FakeGame(figures=[0, 0, 0])
         dresser.shown = {300: (), 316: ()}
+        dresser._worn_by = {300: dresser._who(0), 316: dresser._who(2)}
         walk, spare = sprites.picture_ids(300)[0], sprites.picture_ids(316)[0]
         self.assertEqual(dresser.small_pictures(), [walk, 0, spare, 0])
-        hdr = 0x9000
+        hdr, gd = 0x9000, dresser.gd
         dresser.write_small(hdr)
         at = hdr + sprites.TSR_SMALL_PICS
-        self.assertEqual(struct.unpack("<4H", dresser.gd.guest.read(at, 8)), (walk, 0, spare, 0))
+        self.assertEqual(struct.unpack("<4H", gd.guest.read(at, 8)), (walk, 0, spare, 0))
+        # On the creation screen only the one being made has none: the others' column is drawn as it closes.
+        table, made = 0x20000, 0x20000 + 2 * sprites.game.CREATURE_SIZE
+        for pointer, where in ((sprites.game.CREATURES_PTR, table), (sprites.game.CREATION_CREATURE_PTR, made)):
+            gd.guest.write(gd.ds * 16 + pointer, struct.pack("<HH", where & 0xF, where >> 4))
         dresser.write_small(hdr, creating=True)
-        self.assertEqual(dresser.gd.guest.read(at, 8), bytes(8))
+        self.assertEqual(struct.unpack("<4H", gd.guest.read(at, 8)), (walk, 0, 0, 0))
+
+    def test_small_figure_is_never_another_members(self):
+        """ADD puts somebody of the fourth member's figure in the third place: the pair goes to the new one,
+        and until the Loader has dressed them both the fourth keeps the pair as their own and the new one has none."""
+        dresser = sprites.Dresser.__new__(sprites.Dresser)
+        dresser.pics = sprites.Pictures(game_chunks())
+        dresser.gd = gd = FakeGame(figures=[9, 9, 9, 0])  # (9: a figure this file has no picture for)
+        gd.numbers = [0x8001, 0x8002, 0x8003, 0x8004]
+        dresser.shown, dresser._worn_by = {300: ()}, {300: dresser._who(3)}
+        walk, spare = sprites.picture_ids(300)[0], sprites.picture_ids(317)[0]
+        self.assertEqual(dresser.small_pictures(), [0, 0, 0, walk])
+        gd.numbers[2], gd.figures[2] = 0x8005, 0
+        self.assertEqual(dresser.objects(), {300: (2, 300), 317: (3, 300)})
+        self.assertEqual(dresser.small_pictures(), [0, 0, 0, walk])
+        dresser.shown[317], dresser._worn_by[317] = (), dresser._who(3)  # (dressed: the fourth first)
+        self.assertEqual(dresser.small_pictures(), [0, 0, 0, spare])
+        dresser._worn_by[300] = dresser._who(2)
+        self.assertEqual(dresser.small_pictures(), [0, 0, walk, spare])
+        gd.numbers[2] = 0  # (dropped: the record stays behind)
+        self.assertEqual(dresser.small_pictures(), [0, 0, 0, spare])
 
     def test_pointed_at_the_spare(self):
         """On the map: the member's picture named the spare and their slot emptied (the game loads
@@ -844,6 +869,13 @@ class FakeGame:
             struct.pack_into("<H", rec, sprites.CREATURE_FIGURE, self.figures[member])
         return bytes(rec)
 
+    def sheet(self, member):
+        """Each member's sheet: their number alone, 0 in an empty place."""
+        sheet = bytearray(sprites.game.SHEET_SIZE)
+        numbers = getattr(self, "numbers", [0x8001 + k for k in range(len(self.figures))])
+        struct.pack_into("<H", sheet, sprites.SHEET_NUMBER, numbers[member] if member < len(numbers) else 0)
+        return bytes(sheet)
+
     def combatants(self):
         return {c: c for c in range(len(self.figures))}
 
@@ -871,17 +903,17 @@ class FakeGame:
 
     def xms(self, backend_write=None):
         """The game's store as DOSBox has it: handle 0 (id 48EFh) of STORE_SIZE bytes, its pages a
-        chain in the first page directory block, on backend 0 (the XMS write, or BACKEND_WRITE),
+        chain through the first page directory blocks, on backend 0 (the XMS write, or BACKEND_WRITE),
         XMS pages FIRST_PAGE on at XMS_BASE."""
         d = self.ds * 16
         self.guest.write(d + sprites.STORE_HANDLE, struct.pack("<I", 0x48EF0000))
         self.guest.write(d + sprites.HANDLES, struct.pack("<HHI", self.FIRST_PAGE, 0x48EF, sprites.STORE_SIZE))
-        block = d + sprites.DIR_BLOCKS
-        self.guest.write(block + 2, struct.pack("<HH", 1, 0))
         pages = (sprites.STORE_SIZE + sprites.STORE_PAGE - 1) // sprites.STORE_PAGE
         for n in range(pages):
             link = self.FIRST_PAGE + n
-            self.guest.write(block + sprites.DIR_ENTRIES + link * 4, struct.pack("<HH", link, link + 1))
+            block = d + sprites.DIR_BLOCKS + (link >> 6) * sprites.DIR_BLOCK
+            self.guest.write(block + 2, struct.pack("<HH", 1, link >> 6))
+            self.guest.write(block + sprites.DIR_ENTRIES + (link & 63) * 4, struct.pack("<HH", link, link + 1))
         write = backend_write if backend_write is not None else \
             (self.load_seg + sprites.XMS_WRITE[0]) << 16 | sprites.XMS_WRITE[1]
         self.guest.write(d + sprites.BACKEND_WRITE, struct.pack("<I", write))
@@ -912,6 +944,15 @@ class FakeGame:
         at = self.ds * 16 + sprites.MAP_ENTRIES + combatant * sprites.MAP_ENTRY_SIZE
         return (struct.unpack("<H", self.guest.read(at + sprites.MAP_PICTURE, 2))[0],
                 struct.unpack("<H", self.guest.read(at + sprites.MAP_SLOT, 2))[0])
+
+
+class StoreSize(unittest.TestCase):
+    def test_the_loader_s_size_is_the_patched_game_s(self):
+        """The Loader writes a figure's picture past the last one only while the store has room: the size the game asks for."""
+        from dsloader import gamepatch
+        asked, both = ([int.from_bytes(b, "little") for p in gamepatch.PATCHES if p.name == name for b in p[2:]]
+                       for name in ("picture_store", "picture_store_all"))
+        self.assertEqual((asked[1], asked[1] - asked[0], both[1] - both[0]), (sprites.STORE_SIZE, 0x100000, 0x100000))
 
 
 if __name__ == "__main__":

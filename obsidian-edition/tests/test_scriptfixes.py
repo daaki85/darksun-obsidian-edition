@@ -71,6 +71,13 @@ class RepairTests(unittest.TestCase):
                 # and back to the bytes after WAS
                 self.assertEqual(detour[len(r.now):], bytes((sf.JUMP,)) + (r.at + len(r.was)).to_bytes(2, "big"))
 
+    def test_the_slavers_wait_for_a_party_further_behind(self):
+        for script, at, squares, more in ((46, 0x1A8, 10, 25), (94, 0x76D, 8, 18)):
+            repair, = (r for r in sf.SLAVERS_LEAD if r.script == script)
+            self.assertIn(repair, sf.REPAIRS)
+            self.assertEqual((repair.at, len(repair.now)), (at, len(repair.was)))
+            self.assertEqual((repair.was[:-1], repair.was[-1], repair.now[-1]), (repair.now[:-1], squares, more))
+
     def test_slime_book_thief(self):
         """Dagolar's slime book: magical training reads it as before; without it, a read languages roll by the
         character acting, whose success prints the thief's line and goes on at the passage (1A7h), its failure
@@ -91,6 +98,17 @@ class RepairTests(unittest.TestCase):
         self.assertIn((sf.JUMP, [("n", 0x1A7)]), [(o.code, o.args) for o in ops])
         self.assertEqual((ops[-1].code, ops[-1].args), (sf.JUMP, [("n", 0x134)]))
         self.assertTrue(any("thief's knowledge" in t for o in ops for t in gpl.strings(o.args)))
+
+    def test_shorter_print_before_another_print_leaves_one_space(self):
+        first = sf.say("One  small ")
+        code = first + sf.say("step.")
+        repairs = sf.text_repairs([(1, 0, "One  small", "One small")], 1, code, strict=True)
+        fixed = sf.repaired(1, code, repairs)
+        jump = gpl.op_at(fixed, 0)
+        self.assertEqual(jump.code, sf.JUMP)
+        line, back = gpl.decode(fixed[jump.args[0][1]:], b"")
+        self.assertEqual((back.code, back.args), (sf.JUMP, [("n", len(first))]))
+        self.assertEqual("".join(gpl.strings([line, gpl.op_at(fixed, len(first))])), "One small step.")
 
     def test_same_length_repairs_keep_the_length(self):
         self.assertEqual(len(sf.repaired(100, script_with(100))), 0x800)
@@ -318,6 +336,66 @@ class PrisonerNameTests(unittest.TestCase):
 
 
 @unittest.skipUnless(GPLDATA and os.path.isfile(GPLDATA), "needs the game's GPLDATA.GFF (DSUN_GPLDATA)")
+class ZombieDoorTests(unittest.TestCase):
+    """The secret door of the pens' zombie (script 137), run by its flags: it shuts as the zombie dies, once, and a door
+    the button has opened stays open, or opens again in a save where a way back into the pens had shut it."""
+
+    @classmethod
+    def setUpClass(cls):
+        from dsloader import kalzith
+        with open(GPLDATA, "rb") as f:
+            data = f.read()
+        cls.game, cls.types = gpl.load_scripts(data)
+        cls.out = kalzith.script_chunks(data)
+
+    def run_from(self, at, flags, out=True):
+        """What the script does from AT to its exit: the squares shut and opened, the words, the handler given up."""
+        code, done = (self.out if out else self.game)[("GPL ", 137)], []
+        reader = gpl._Reader(code, self.types)
+        reader.i, held = at, True
+        for _ in range(200):
+            op = gpl._op(reader)
+            if op.code == 0x31:
+                return done
+            if op.code == sf.TEST:
+                (term, _, value), = [[t for t in op.args[0][1] if isinstance(t, (tuple, str)) and t not in ("(", ")")][:3]]
+                held = flags.get(term[2], 0) == value[1] if term[:2] == ("var", 141) else True  # (gone, and by the cell)
+            elif op.code == sf.IF and not held or op.code == sf.JUMP:
+                reader.i = op.args[0][1]
+            elif op.code == sf.ELSE:
+                reader.i = op.args[0][1]
+            elif op.code == gpl.DO_ACTION and op.args[0][1] in (10, 11):
+                done.append({10: "shut", 11: "open"}[op.args[0][1]])
+            elif op.code == 0x16 and op.args[1][:2] == ("var", 13):
+                flags[op.args[1][2]] = op.args[0][1]
+            elif op.code == sf.IDLE:
+                done.append("never again")
+            elif op.code == sf.PRINT and op.args[1][0] == "str":
+                done.append(op.args[1][1].strip())
+        self.fail("no exit")
+
+    HANDLER, BUTTON = 0x177A, 0x1953
+    TOLD = "hears a secret door shut and lock."
+
+    def test_it_shuts_once_as_the_zombie_dies(self):
+        flags = {}
+        self.assertEqual(self.run_from(self.HANDLER, flags), ["shut"] * 4 + [self.TOLD, "never again"])
+        self.assertEqual(self.run_from(self.HANDLER, flags), [])
+
+    def test_a_way_back_in_leaves_an_opened_door(self):
+        flags = {sf.DOOR_OPENED: 1}  # (and 317 cleared by the pens' master script)
+        self.assertEqual(self.run_from(self.HANDLER, dict(flags), out=False), ["shut"] * 4 + [self.TOLD])  # (the game's)
+        for told in (0, 1):
+            self.assertEqual(self.run_from(self.HANDLER, flags | {sf.DOOR_SHUT_TOLD: told}), ["open"] * 4 + ["never again"])
+
+    def test_the_button(self):
+        flags = {sf.DOOR_SHUT_TOLD: 1, 517: 1}
+        self.assertEqual(self.run_from(self.BUTTON, flags), ["hears a click as the secret door to the west opens."] + ["open"] * 4)
+        self.assertEqual(flags[sf.DOOR_OPENED], 1)
+        self.assertEqual(self.run_from(self.BUTTON, flags), ["presses the button, but nothing happens."])
+
+
+@unittest.skipUnless(GPLDATA and os.path.isfile(GPLDATA), "needs the game's GPLDATA.GFF (DSUN_GPLDATA)")
 class MirlonSentTests(unittest.TestCase):
     """The pens' main door: each reply keeps what was said (MIRLON_SENT), and Kurzak's arrival
     reads it, not Mirlon's gem flag (512), in the Loader's whole copy of the scripts."""
@@ -410,9 +488,10 @@ class TextTests(unittest.TestCase):
                 scripts, types = gpl.load_scripts(f.read())
         for number, at, words, mended in sf.TEXT_FIXES:
             with self.subTest(f"{number} {words}"):
-                printed = " ".join(t for o in gpl.decode(scripts[("GPL ", number)], types) for t in gpl.strings(o) if t)
+                printed = "\n".join(t for o in gpl.decode(scripts[("GPL ", number)], types) for t in gpl.strings(o) if t)
                 self.assertIn(mended, printed)
-                self.assertNotIn(words, printed)
+                if words not in mended:  # (a space added after it)
+                    self.assertNotIn(words, printed)
 
     def test_shorter_text_padded(self):
         """A mended string shorter than the game's keeps the command's length, spaces after its last string."""
@@ -420,7 +499,27 @@ class TextTests(unittest.TestCase):
             scripts, types = gpl.load_scripts(f.read())
         r, = [r for r in sf.text_repairs(sf.TEXT_FIXES, 123, scripts[("GPL ", 123)], types, strict=True) if r.at == 0x969]
         self.assertEqual(len(r.now), len(r.was))
+        replies = list(gpl.strings(gpl.op_at(r.now, 0, types)))
+        self.assertIn("  Where are the flushing tunnels?", replies)
+        self.assertIn("  What do you know about the high warrens?", replies)
+        # The question mark uses the byte saved by the spelling fix.
+        # Exercise padding with the original shorter correction alone as well.
+        shorter = [(123, 0x969, "warrrens", "warrens")]
+        r, = sf.text_repairs(shorter, 123, scripts["GPL ", 123], types, strict=True)
+        self.assertEqual(len(r.now), len(r.was))
         self.assertIn("high warrens? ", "".join(gpl.strings(gpl.op_at(r.now, 0, types))))
+
+    def test_semyon_stops_asking_after_admission(self):
+        with open(os.path.join(SL, "GPLDATA.GFF"), "rb") as f:
+            scripts, types = gpl.load_scripts(f.read())
+        code = sf.repaired(5, scripts["GPL ", 5])
+        jump = gpl.op_at(code, 0xBF0, types)
+        self.assertEqual(jump.code, 0x64)
+        set_question = gpl.op_at(code, jump.args[0][1], types)
+        self.assertEqual(set_question.args, [("expr", [("var", 141, 29), "==", ("n", 0)]), ("var", 14, 20)])
+        menu = gpl.op_at(code, 0xBFE, types).args[0]["replies"]
+        question, = [r for r in menu if r["goto"] == ("n", 0x1682)]
+        self.assertEqual(question["if"], ("var", 142, 20))
 
 
 @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs Shattered Lands")
@@ -568,6 +667,59 @@ class StoryRepairs(unittest.TestCase):
         self.assertEqual((helm[10], helm[18], helm[20]), (109, 6, 1))
         self.assertEqual(helm[14:16], bytes(2))
         self.assertEqual(sum(it[:2] == helm[:2] for it in dataitems.items_of(built["RDFF", 1205])), 1)
+
+
+@unittest.skipUnless(GPLDATA and os.path.isfile(GPLDATA), "needs the game's GPLDATA.GFF (DSUN_GPLDATA)")
+class QuestionsClosedTests(unittest.TestCase):
+    """No answer to a yes or no question leaves the talk at once with nothing said: its box would stand for ever."""
+
+    @staticmethod
+    def left_open(scripts, types):
+        """(script, question's address) of each test of an answer whose Yes or No goes straight to an exit."""
+        found = []
+        for (kind, number), code in sorted(scripts.items()):
+            try:
+                ops = gpl.decode(code, types)
+            except gpl.ScriptError:
+                continue
+            place = {op.at: i for i, op in enumerate(ops)}
+            for i, op in enumerate(ops[:-1]):
+                asks = any(q.code == 0x38 for a in op.args for q in gpl.walk(a))
+                if not asks or op.code != sf.TEST or ops[i + 1].code != sf.IF:
+                    continue
+                for j in (i + 2, place[ops[i + 1].args[0][1]]):
+                    j += ops[j].code == sf.ELSE and j != i + 2  # (No's side of an IF with an ELSE)
+                    while ops[j].code in (sf.ENDIF, sf.ELSE, sf.JUMP):
+                        j = j + 1 if ops[j].code == sf.ENDIF else place[ops[j].args[0][1]]
+                    if ops[j].code == sf.EXIT:
+                        found.append((kind, number, op.at))
+        return found
+
+    def test_shattered_lands(self):
+        from dsloader import kalzith
+        with open(GPLDATA, "rb") as f:
+            data = f.read()
+        scripts, types = gpl.load_scripts(data)
+        self.assertEqual(self.left_open(scripts, types), [("GPL ", 109, 0x7F9)])  # (the seed's No)
+        self.assertEqual(self.left_open({**scripts, **kalzith.script_chunks(data)}, types), [])
+
+    @unittest.skipUnless(os.environ.get("DSUN_WOTR"), "needs Wake of the Ravager (DSUN_WOTR)")
+    def test_wake_of_the_ravager(self):
+        with open(os.path.join(os.environ["DSUN_WOTR"], "GPLDATA.GFF"), "rb") as f:
+            self.assertEqual(self.left_open(*gpl.load_scripts(f.read())), [])
+
+    def test_the_seed_kept(self):
+        """No prints the two last things and goes on at the question's own end; Yes as before."""
+        with open(GPLDATA, "rb") as f:
+            scripts, types = gpl.load_scripts(f.read())
+        code = sf.repaired(109, scripts["GPL ", 109])
+        ops = {op.at: op for op in gpl.decode(code, types)}
+        ask = ops[ops[0x801].args[0][1]]
+        self.assertEqual((ops[0x801].code, ask.code), (sf.JUMP, sf.IF))
+        self.assertEqual(ops[ask.at + 3].args, [("n", 0x804)])
+        no = ask.args[0][1]
+        self.assertEqual([(ops[at].code, ops[at].args[-1]) for at in (no, no + 5, no + 10)],
+                         [(sf.PRINT, ("var", 134, 3)), (sf.PRINT, ("var", 134, 2)), (sf.JUMP, ("n", 0xA40))])
 
 
 if __name__ == "__main__":

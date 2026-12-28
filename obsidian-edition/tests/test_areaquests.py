@@ -84,6 +84,28 @@ class Folder(unittest.TestCase):
         (self.folder / "sl" / "shore.json").write_text("{")
         self.assertEqual(len(quests.table("sl")), own)
 
+    def test_a_shared_flag_moved_by_its_owner(self):
+        """The Journal kept the old number until the Loader was started again (#1816)."""
+        for game in ("sl", "wotr"):
+            with self.subTest(game):
+                owner = self.folder / game / "outpost.json"
+
+                def hired(bit):
+                    owner.write_text(json.dumps({"game": game, "area": 18, "flags": {"Hired": {"number": 151, "bit": bit}}}))
+
+                hired(1)
+                self.write(game, [{**RING, "done": ["Hired"]}], shared={"Hired": "outpost.json"}, requires=["outpost.json"])
+                self.assertEqual(self.listed(game, state(_148=1, _151=2)), ([], ["The ring is back."]))
+                hired(12)
+                self.assertEqual(self.listed(game, state(_148=1, _151=2)), ([("The lost ring", "0 of 2")], []))
+                self.assertEqual(self.listed(game, state(_148=1, _151=1 << 12)), ([], ["The ring is back."]))
+                with patch.object(Path, "read_text", side_effect=AssertionError):  # (nothing changed: nothing is read again)
+                    self.assertEqual(len(areaquests.maps(game)), 2)
+                owner.unlink()
+                self.assertEqual(self.listed(game, state(_148=1)), ([], []))
+                hired(3)
+                self.assertEqual(self.listed(game, state(_148=1, _151=8)), ([], ["The ring is back."]))
+
     def test_looked_at_now_and_then(self):
         self.write("sl", [])
         with patch.object(areaquests, "LOOK", 60):

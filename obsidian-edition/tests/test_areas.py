@@ -1028,7 +1028,7 @@ class AreaChecks:
         from dsloader import areastory
         first = areastory.pool(self.stock)[0]
         free = areastory.free_flags(self.stock, {})
-        self.assertEqual(len(free), 704 + 320 if self.game == "sl" else 496 + 32)
+        self.assertEqual(len(free), 704 + 320 if self.game == "sl" else 464 + 32)
         packed = {"number": first, "bit": 15}
         for a, b in ((first, first), (packed, first), (first, packed), (packed, packed)):
             with self.assertRaisesRegex(ValueError, "old"):
@@ -2255,6 +2255,22 @@ class AreaChecks:
             path.unlink()
             self.assertIsNone(areas.install(stock.files["GPLDATA.GFF"].parent, dos, self.game))
             self.assertFalse(target.exists())
+
+    def test_a_half_written_map_beside_a_good_one(self):
+        """What it says of itself is read before any map is built: that failed the whole build (Codex on #1827)."""
+        stock = self.stock
+        for wrong in {"was": None}, {"was": "x"}, {"items": None}, {"items": {"cure": 1}}, {"triggers": None}, {"actors": {}}:
+            with self.subTest(wrong), tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+                dos = Path(tmp)
+                (dos / self.game).mkdir()
+                (dos / self.game / self.example).write_text(json.dumps(self.layout))
+                (dos / self.game / "unfinished.json").write_text(json.dumps({"area": 89, **wrong}))
+                scripts = dos / (ravager.SCRIPT_COPY if self.game == "wotr" else "GPLDATA.GFF")
+                scripts.write_bytes(stock.files["GPLDATA.GFF"].read_bytes())
+                self.assertIsNone(areas.install(stock.files["GPLDATA.GFF"].parent, dos, self.game))
+                self.assertTrue((dos / stock.filename(self.dst, True)).exists())
+                self.assertEqual(len(areas.LEFT_OUT), 1, areas.LEFT_OUT)
+                self.assertIn("unfinished.json", areas.LEFT_OUT[0])
 
     def test_bad_layout_left_out(self):
         """A layout that can't be built is named in LEFT_OUT and the others still go in: never a stopped start."""

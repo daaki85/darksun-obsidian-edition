@@ -36,7 +36,7 @@ FULL = {"Cloak/Protectn": "Cloak of Protection", "Ring/Protection": "Ring of Pro
         "Bow/Accuracy": "Bow of Accuracy", "Twohand Sword": "Two-handed Sword", "Longsword": "Long Sword",
         "Helm of domination": "Helm of Domination", "Circlet of clarity": "Circlet of Clarity",
         "Javelin lightning": "Javelin of Lightning", "Staff paralysis": "Staff of Paralysis", "Arrow": "Arrows",
-        "Arrow of binding": "Arrows of Binding", "Arrow of harm": "Arrows of Harm", "StalkerCloak": "Stalkercloak",
+        "Arrow of binding": "Arrows of Binding", "Arrow of harm": "Arrows of Harm", "StalkerCloak": "Stalker Cloak",
         "Beast club": "Beast Club", "Chatchka": "Chatkcha", "Crystal rod": "Crystal Rod", "Ioun stone": "Ioun Stone",
         "Grappling hook": "Grappling Hook", "Fountain": "Coins"}  # (the sequel names one heap of coins, object 908, so)
 FULL.update({"Ring/FireResist": "Ring of Fire Resistance", "Manual/Quicknss": "Manual of Quickness in Action",

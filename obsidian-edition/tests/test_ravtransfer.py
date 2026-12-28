@@ -12,13 +12,15 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest import mock
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from gamefolder import link  # noqa: E402
-from dsloader import dataitems, folderlock, gff, ravtransfer as rt  # noqa: E402
+from dsloader import dataitems, folderlock, game, gff, ravtransfer as rt  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 SAVES = os.path.join(os.path.dirname(__file__), "..", "..", "playtest", "saves")
@@ -197,7 +199,7 @@ class RosterTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<I", rt.sheet(rec, loader=True), 0)[0], want)
             self.assertEqual(struct.unpack_from("<I", rt.sheet(rec), 0)[0], struct.unpack_from("<I", rec, 0)[0])
         moved = [rt.Moved(0, "Lex", [], 35, "", {}, (2000000, 749999))]
-        self.assertIn("Lex: place 4 of the roster (CREATE CHARACTERS, ADD); XP 749,999 (Shattered Lands' cap: "
+        self.assertIn("Lex: in the list of CREATE CHARACTERS, ADD; XP 749,999 (Shattered Lands' cap: "
                       "2,000,000 in the save)", rt.player_report(moved, None, [], {}.get))
 
     def test_items(self):
@@ -390,7 +392,7 @@ class PlayerReportTests(unittest.TestCase):
         names = {1: "Long Sword", 2: "Short Sword", 3: "Shillelagh", 4: "Ring"}
         text = rt.player_report(moved, 7, [(2431, "no picture")], names.get)
         self.assertIn("7 months have passed", text)
-        self.assertIn("Lex: place 4 of the roster (CREATE CHARACTERS, ADD); a year older: 24", text)
+        self.assertIn("Lex: in the list of CREATE CHARACTERS, ADD; a year older: 24", text)
         self.assertIn("  the sequel's own: Long Sword (2)", text)
         self.assertIn("  made for the sequel by the Loader: Short Sword", text)
         self.assertIn("  left behind (a spell made it, and the spell is over): Shillelagh", text)
@@ -417,7 +419,30 @@ class FileTests(unittest.TestCase):
             self.assertEqual((got[("CHAR", 40)], got[("PREF", 100)]), (b"other", b"p"))
             self.assertIn(("CHAR", 35), got)
             self.assertTrue(os.path.exists(os.path.join(d, "CHARSAVE.GFF.BAK")))
-            self.assertIn("Lex (roster place 4): 3 items, 2 of them a money bag", rt.report(moved))
+            self.assertIn("Lex (roster place 35): 3 items, 2 of them a money bag", rt.report(moved))
+
+
+class DeadAgainTests(unittest.TestCase):
+    """dead_again: who crossed Animated, before the Loader renumbered the status, is Dead after a load."""
+
+    def test_party(self):
+        creatures = 0x100
+        mem = bytearray(0x400)
+        states = ((48, 1), (2, rt.ANIMATED), (-10, rt.ANIMATED), (-10, 6), (0, rt.ANIMATED))  # (the last not of the party)
+        with mock.patch.object(game, "CREATURE_SIZE", 0x31), mock.patch.object(game, "far_pointer", return_value=creatures):
+            for n, (hp, status) in enumerate(states):
+                struct.pack_into("<h", mem, creatures + n * 0x31, hp)
+                mem[creatures + n * 0x31 + rt.CREATURE_STATUS] = status
+            gd = mock.Mock(ds=0)
+            gd.guest.write = lambda at, data: mem.__setitem__(slice(at, at + len(data)), data)
+            gd.creature = lambda n: bytes(mem[creatures + n * 0x31:creatures + (n + 1) * 0x31])
+            gd.creature_name = lambda n: "ABCD"[n]
+            lines = rt.dead_again(gd)
+            self.assertEqual([line[0] for line in lines], ["B", "C"])
+            now = [(struct.unpack_from("<h", mem, creatures + n * 0x31)[0], mem[creatures + n * 0x31 + rt.CREATURE_STATUS])
+                   for n in range(5)]
+            self.assertEqual(now, [(48, 1), (0, rt.DEAD), (-10, rt.DEAD), (-10, 6), (0, rt.ANIMATED)])
+            self.assertEqual(rt.dead_again(gd), [])  # (once)
 
 
 class SafetyTests(unittest.TestCase):
@@ -475,7 +500,7 @@ class SafetyTests(unittest.TestCase):
             save, roster = self.folder(d)
             dos, path = os.path.join(d, "dos"), os.path.join(d, "CHARSAVE.GFF")
             os.makedirs(dos)
-            with mock.patch.object(rt, "places", side_effect=ValueError("needs 1 more places")), \
+            with mock.patch.object(rt, "places", side_effect=ValueError(r"needs 1 more place\.")), \
                     mock.patch.object(rt, "with_added", side_effect=AssertionError("written")), self.assertRaises(ValueError):
                 rt.take_party(save, d, d, dos)
             self.assertFalse(os.path.exists(path + ".BAK"))
@@ -563,6 +588,9 @@ class SafetyTests(unittest.TestCase):
             self.assertEqual((has(old), has(game)), (None, None))
             for data in (one, two):  # (a transfer more)
                 put(old, data)
+                before = has(game)
+                ravager.share_added(old, game, beside=False)  # (the files' making alone: the player may not go on to the game)
+                self.assertEqual((has(old), has(game)), (data, before))
                 ravager.share_added(old, game)
                 self.assertEqual(has(game), data)
             ravager.share_added(new, game)
@@ -646,6 +674,21 @@ class SafetyTests(unittest.TestCase):
                 with self.assertRaises(gff.GffError):
                     share(part, None)
 
+    @unittest.skipIf(os.name == "nt", "names there have no case")
+    def test_the_items_file_in_small_letters(self):
+        """A folder whose files were all renamed so: the start and the next transfer stopped."""
+        from dsloader import ravager, ravitems
+        with tempfile.TemporaryDirectory() as d:
+            dos, game = Path(d, "dos"), Path(d, "game")
+            dos.mkdir(), game.mkdir()
+            (game / "ravitems.gff").write_bytes(_gff({("OJFF", 21010): b"x"}))
+            ravager.share_added(str(dos), str(game))
+            self.assertEqual(set(ravager.read_added(str(dos))), {("OJFF", 21010)})
+            (dos / ravitems.ADDED_FILE).write_bytes(_gff({("OJFF", 21010): b"x", ("OJFF", 21011): b"y"}))
+            ravager.share_added(str(dos), str(game))
+            self.assertEqual([path.name for path in game.iterdir()], ["ravitems.gff"])
+            self.assertEqual(set(ravager.read_added(str(game))), {("OJFF", 21010), ("OJFF", 21011)})
+
     def test_the_first_transfer_with_a_folder_of_their_own(self):
         """The file went to the game's folder, which that start may not write (round 9, 9S2)."""
         from unittest import mock
@@ -710,20 +753,61 @@ class SafetyTests(unittest.TestCase):
         self.assertEqual(rt.same_named(made_save(), chunks), {1: 38})
         self.assertEqual(rt.places(made_save(), chunks), {1: 38, 0: 32})
         self.assertEqual(rt.places(made_save(), chunks, replace=False), {0: 33, 1: 32})
+        for p in range(24, 32):
+            chunks.update(listed(p, b"Y%d" % p))  # (the places below 32 taken too)
         with tempfile.TemporaryDirectory() as d:
             save = os.path.join(d, "SAVE01.SAV")
             with open(save, "wb") as f:
                 f.write(_gff(made_save()))
             with open(os.path.join(d, "CHARSAVE.GFF"), "wb") as f:
                 f.write(_gff(chunks))
-            self.assertEqual(rt.same_named_in(save, d), [("Jenna", 7)])
+            self.assertEqual(rt.same_named_in(save, d), [("Jenna", 38)])
         full = {}
-        for p in range(32, 40):
+        for p in rt.ROSTER_PLACES:
             full.update(listed(p, b"Jenna" if p == 36 else b"X%d" % p))
-        with self.assertRaisesRegex(gff.GffError, "needs 1 more places"):  # (a full roster, before anything is written)
+        with self.assertRaisesRegex(gff.GffError, r"needs 1 more place\."):  # (a full roster, before anything is written)
             rt.places(made_save(), full)
         with self.assertRaisesRegex(gff.GffError, "needs 2 more places"):
             rt.places(made_save(), full, replace=False)
+
+    def test_the_ready_made(self):
+        """A party's Meggyn doesn't take the place of the sequel's own, but does an earlier transfer's there."""
+        chunks = {**listed(37, b"Jenna", b"\x17\x80"), **listed(38, b"Zontorra", b"\x16\x80")}
+        with mock.patch.object(rt, "READY_MADE", {(37, b"Jenna", 0x8017)}):
+            self.assertEqual(rt.same_named(made_save(), chunks), {})
+            chunks[("CERA", 37)] = rt.ceramics_record(5, b"Jenna", 0x8017)
+            self.assertEqual(rt.same_named(made_save(), chunks), {1: 37})
+            del chunks[("CERA", 37)]
+            chunks[("CACT", 37)] = b"\x02\x80"  # (SSI's transfer, or an older Loader's)
+            self.assertEqual(rt.same_named(made_save(), chunks), {1: 37})
+
+    def test_numbers_of_their_own(self):
+        """Two parties taken across have no number twice (the sequel wrote one's member over the other's)."""
+        chunks = {**listed(39, b"Borzak", b"\x15\x80"), **listed(36, b"A", b"\xfc\x82"), **listed(35, b"B", b"\0\0")}
+        numbers = rt.numbers_for(chunks, [0, 1])
+        self.assertEqual(numbers, {0: 0x82FB, 1: 0x82FA})
+        out, _ = rt.roster(made_save(), scroll_sequel(), {0: 38, 1: 32}, numbers=numbers)
+        for place, number in ((38, 0x82FB), (32, 0x82FA)):
+            cre, sh = (r.data for r in dataitems.records(out[("CHAR", place)])[0][:2])
+            self.assertEqual([struct.unpack_from("<H", d, at)[0] for d, at in
+                              ((cre, rt.CREATURE_NUMBER), (sh, rt.SHEET_NUMBER), (out[("CACT", place)], 0),
+                               (out[("CERA", place)], 20))], [number] * 4)
+
+    def test_the_status_by_its_name(self):
+        """Shattered Lands' Dead is another number in the sequel, where a dead member came across Animated."""
+        from dsloader import ravlog
+        for sl, name in game.STATUS_NAMES.items():
+            save = made_save()
+            creatures = bytearray(save[("SAVE", rt.CREATURES)])
+            creatures[rt.SL_STATUS] = sl
+            save[("SAVE", rt.CREATURES)] = bytes(creatures)
+            out, moved = rt.roster(save, scroll_sequel())
+            status = dataitems.records(out[("CHAR", 35)])[0][0].data[rt.CREATURE_STATUS]
+            self.assertEqual(ravlog.ADDRESSES["STATUS_NAMES"][status], name)
+            self.assertEqual([m.dead for m in moved], [name == "Dead", False])
+            self.assertEqual("; dead" in rt.player_report(moved, 7, [], {}.get), name == "Dead")
+            out, _ = rt.roster(save, made_sequel())  # (SSI's own way: the number as it is)
+            self.assertEqual(dataitems.records(out[("CHAR", 35)])[0][0].data[rt.CREATURE_STATUS], sl)
 
 
 def listed(place, name, act=b"\x18\x80"):
@@ -757,6 +841,9 @@ class PlacesTests(unittest.TestCase):
         chunks = {}
         for p in range(32, 40):
             chunks.update(listed(p, b"X%d" % p))
+        self.assertEqual(rt.places(made_save(), chunks), {0: 31, 1: 30})  # (a second party: below 32)
+        for p in range(24, 32):
+            chunks.update(listed(p, b"X%d" % p))
         with self.assertRaisesRegex(gff.GffError, "needs 2 more places"):
             rt.places(made_save(), chunks)
 
@@ -788,13 +875,13 @@ class CeramicsTests(unittest.TestCase):
     def test_in_the_roster(self):
         out, moved = rt.roster(self.save(1001), scroll_sequel(), {0: 38, 1: 32})
         self.assertEqual([m.ceramics for m in moved], [501, 500])
-        self.assertEqual(rt.CERAMICS.unpack(out[("CERA", 38)]), (501, b"Lex".ljust(16, b"\0")))
-        self.assertEqual(rt.ceramics_of(out), {b"Lex": [(38, 501)], b"Jenna": [(32, 500)]})
+        self.assertEqual(rt.CERAMICS.unpack(out[("CERA", 38)]), (501, b"Lex".ljust(16, b"\0"), int.from_bytes(out[("CACT", 38)], "little")))
+        self.assertEqual(rt.ceramics_of(out), [(32, b"Jenna", 0x8002, 500), (38, b"Lex", 0x8001, 501)])
         # (none still writes the chunk: the place's older share goes)
         out, moved = rt.roster(made_save(), scroll_sequel(), {0: 38, 1: 32})
         self.assertEqual(rt.CERAMICS.unpack(out[("CERA", 38)])[0], 0)
         # (a share of 0 still counts: the empty purse in place of the new game's 5,000, Codex's review)
-        self.assertEqual(rt.ceramics_of(out), {b"Lex": [(38, 0)], b"Jenna": [(32, 0)]})
+        self.assertEqual(rt.ceramics_of(out), [(32, b"Jenna", 0x8002, 0), (38, b"Lex", 0x8001, 0)])
 
     def test_not_chartrans(self):
         out, moved = rt.roster(self.save(1001), made_sequel())
@@ -802,24 +889,31 @@ class CeramicsTests(unittest.TestCase):
         self.assertEqual([m.ceramics for m in moved], [0, 0])
 
     def test_only_for_its_own_character(self):
-        """A share stays with the character it was written for: deleted in the sequel (CACT 0) or another made at
-        its place, none."""
+        """A share stays with the character it was written for, by its number or, an older Loader's, by its name:
+        deleted in the sequel (CACT 0) or another made at its place, none."""
         chunks = dict(listed(33, b"Lex"))
-        chunks[("CERA", 33)] = rt.ceramics_record(50, b"Lex")
-        self.assertEqual(rt.ceramics_of(chunks), {b"Lex": [(33, 50)]})
+        chunks[("CERA", 33)] = rt.ceramics_record(50, b"Lex", 0x8018)
+        self.assertEqual(rt.ceramics_of(chunks), [(33, b"Lex", 0x8018, 50)])
+        chunks.update(listed(33, b"Rex"))  # (EDIT NAME)
+        self.assertEqual(rt.ceramics_of(chunks), [(33, b"Rex", 0x8018, 50)])
+        chunks.update(listed(33, b"Lex", act=b"\x15\x80"))  # (another of the same name)
+        self.assertEqual(rt.ceramics_of(chunks), [])
+        chunks.update(listed(33, b"Lex"))
+        chunks[("CERA", 33)] = rt.CERAMICS_NO_NUMBER.pack(50, b"Lex")
+        self.assertEqual(rt.ceramics_of(chunks), [(33, b"Lex", 0, 50)])
         chunks.update(listed(33, b"Lex", act=b"\0\0"))
-        self.assertEqual(rt.ceramics_of(chunks), {})
+        self.assertEqual(rt.ceramics_of(chunks), [])
         chunks.update(listed(33, b"Mara"))
-        self.assertEqual(rt.ceramics_of(chunks), {})
+        self.assertEqual(rt.ceramics_of(chunks), [])
         chunks[("CERA", 33)] = b"short"
-        self.assertEqual(rt.ceramics_of(chunks), {})
+        self.assertEqual(rt.ceramics_of(chunks), [])
 
     def test_reports(self):
         moved = [rt.Moved(0, "Lex", [], 35, ceramics=501), rt.Moved(1, "Jenna", [], 34, ceramics=500)]
         text = rt.player_report(moved, 7, [], {}.get)
         self.assertIn("The party's 1,001 ceramic pieces come along", text)
-        self.assertIn("Lex: place 4 of the roster (CREATE CHARACTERS, ADD); 501 ceramic pieces", text)
-        self.assertIn("Lex (roster place 4): 0 items, 0 of them a money bag; 501 ceramic pieces", rt.report(moved))
+        self.assertIn("Lex: in the list of CREATE CHARACTERS, ADD; 501 ceramic pieces", text)
+        self.assertIn("Lex (roster place 35): 0 items, 0 of them a money bag; 501 ceramic pieces", rt.report(moved))
         self.assertNotIn("ceramic", rt.player_report([rt.Moved(0, "Lex", [], 35)], 7, [], {}.get))
 
 

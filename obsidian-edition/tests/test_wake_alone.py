@@ -64,6 +64,11 @@ class GivenTests(unittest.TestCase):
             with open(dest, "rb") as f:
                 chunks = gff.read_gff(f.read())
             self.assertIn("given_items", done)
+            original = gff.read_gff((Path(WOTR) / "OBJEX.GFF").read_bytes())
+            additions = ravgear.given_from_files(original, WOTR)
+            for obj in (600, 604):
+                for kind in ("OJFF", "RDFF", "BMP "):
+                    self.assertNotIn((kind, obj), additions)
             for key in ravgear.HANDED:
                 obj = ravgear.picture_object(key)
                 self.assertEqual({k for k in ("OJFF", "BMP ", "RDFF") if (k, obj) in chunks}, {"OJFF", "BMP ", "RDFF"}, key)

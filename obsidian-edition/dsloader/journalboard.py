@@ -8,11 +8,10 @@ import unicodedata
 from typing import List, NamedTuple, Tuple
 
 from . import art, calendarboard as calendar
-from .calendarboard import DARK, GOLD, INK, SHADE, SHADOW, SIZES
+from .calendarboard import DARK, GOLD, INK, SHADE, SHADOW, SIZES, STONE_SHADOW
 from .smallfont import SmallFont, TYPOGRAPHY
 
 CHOSEN = (70, 96, 24)  # the replies the player chose, and a finished quest's tick
-STONE_SHADOW, DIM = (24, 24, 41), (128, 128, 153)
 FACE_EDGE = (60, 20, 8)
 Rect = Tuple[int, int, int, int]  # left, top, right, bottom, all inside
 
@@ -155,11 +154,3 @@ class Board(calendar.Sheet):
         for y in range(top, bottom + 1):
             self.span(left, right, y, calendar.LIGHT if y < top + 2 else calendar.WAX if y < bottom else (120, 10, 4))
         self.text((left + right) // 2, top + 3, label, GOLD, DARK)
-
-    def stone(self, rect, label, on=True):
-        """A button below; one that does nothing now (ON false) has its word dimmed."""
-        if on:
-            self.button(*rect, label)
-        else:
-            self.button(*rect, "")
-            self.text((rect[0] + rect[2]) // 2, rect[1] + 4, label, DIM, STONE_SHADOW)

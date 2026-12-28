@@ -168,7 +168,7 @@ def set_roster(game_dir: str, wanted: Level, replaces: Iterable[Level], music_to
     for path in rosters(game_dir):
         try:
             with open(path, "rb") as f:
-                data = f.read()
+                data, when = f.read(), os.fstat(f.fileno()).st_mtime_ns
             if music_top is None:
                 new = with_level(data, wanted, replaces) or data
             else:
@@ -176,7 +176,7 @@ def set_roster(game_dir: str, wanted: Level, replaces: Iterable[Level], music_to
                 new = with_effects(new, wanted[1], (pair[1] for pair in replaces)) or new
             if new != data and (ownsaves.waited(path) or (None,))[0] == data:
                 ownsaves.rewritten(path, data, new)
-                gff.write_save(path, new, data)
+                gff.write_save(path, new, data, when=when)  # (else it would seem the newer of two: ownsaves.bring)
                 changed.append(path)
         except (OSError, gff.GffError):
             continue

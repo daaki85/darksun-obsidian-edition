@@ -104,6 +104,19 @@ class RoutineTests(unittest.TestCase):
             self.assertIsNone(savemend.routine_saves(sheet(HUMAN, (), ()), 15))
         self.each_layout(check)
 
+    def test_a_class_asleep(self):
+        """A human's class from before a DUAL gives no save until the new one's level passes it, so a load doesn't
+        wake it (Terrannus, a 7th-level cleric made preserver, had the cleric's back, 2026-12-27); an elf's classes all count."""
+        def check():
+            for race, classes, levels, want in (
+                    (HUMAN, (PRESERVER, CLERIC), (1, 7), [14, 11, 13, 15, 12]),
+                    (HUMAN, (PRESERVER, CLERIC), (7, 7), [13, 9, 11, 13, 10]),
+                    (HUMAN, (PRESERVER, CLERIC), (8, 7), [7, 9, 10, 13, 10]),
+                    (HUMAN, (THIEF, PSIONICIST), (1, 7), [13, 14, 12, 16, 15]),
+                    (ELF, (PRESERVER, CLERIC), (1, 7), [7, 11, 10, 13, 12])):
+                self.assertEqual(list(savemend.routine_saves(sheet(race, classes, levels), 15)), want)
+        self.each_layout(check)
+
 
 class MendTests(unittest.TestCase):
     def test_a_loaded_party(self):
@@ -129,6 +142,18 @@ class MendTests(unittest.TestCase):
         gd = FakeGame([("Dwarf", 18, sheet(DWARF, (FIGHTER,), (13,), (254, 0, 255, 255, 1)))])
         self.assertEqual(len(savemend.mend(gd)), 1)
         self.assertEqual(gd.saves(0), [5, 7, 6, 5, 8])
+
+    def test_a_race_bonus_moved_to_the_roll(self):
+        """An old save's dwarf or halfling with their bonus in the five numbers: the line says why they rise
+        (2026-12-27: "PPD 6 to 11 ..." alone read as a loss). Nothing of it where the numbers only fall."""
+        gd = FakeGame([("Cenna", 18, sheet(DWARF, (FIGHTER,), (7,), (5, 7, 6, 7, 8))),
+                       ("Dag", 18, sheet(DWARF, (FIGHTER,), (7,), (11, 12, 11, 12, 13))),
+                       ("Kel", 18, sheet(HUMAN, (FIGHTER,), (7,), (5, 12, 11, 12, 13)))])
+        first, second, third = savemend.mend(gd)
+        self.assertTrue(first.endswith("SP 8 to 13. A dwarf's bonus is no longer in them. It counts at the roll: "
+                                       "against poison, rods, staves, wands and wizard spells."), first)
+        self.assertEqual((second, third), ("Dag's saving throws worked out again: PPD 11 to 10.",
+                                           "Kel's saving throws worked out again: PPD 5 to 10."))
 
     def test_told_once(self):
         """CREATE CHARACTERS' ADD list reads the same never-aged character into the party at each opening

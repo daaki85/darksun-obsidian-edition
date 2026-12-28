@@ -326,7 +326,7 @@ class StealthTests(unittest.TestCase):
         self.ranger(level=1)
         self.region(0x29)
         lines, hidden = stealth.turn(self.gd, 0, rolls(6))
-        self.assertEqual(lines, ["Dag hides in shadows: d100 = 6, needs 5 or less (10, halved indoors for a ranger) -> seen"])
+        self.assertEqual(lines, ["Dag hides in shadows: d100 = 6, needs 5 or less (10, halved away from the wilds for a ranger) -> seen"])  # (the pens: a thief there is in the sun)
         self.assertFalse(hidden)
 
     def test_stalker_indoors(self):
@@ -337,7 +337,7 @@ class StealthTests(unittest.TestCase):
         self.region(0x29)
         with mock.patch.object(self.gd, "kit_ids", lambda creature: [kits.STALKER]):
             lines, _ = stealth.turn(self.gd, 0, rolls(99))
-        self.assertIn("a Stalker: not halved indoors", lines[0])
+        self.assertIn("a Stalker: not halved away from the wilds", lines[0])
         need = int(lines[0].split("needs ")[1].split(" ")[0])
         self.assertEqual(need, int(lines[0].split("(")[1].split(",")[0].split(" = ")[-1]))
 
@@ -391,10 +391,133 @@ class StealthTests(unittest.TestCase):
         from dsloader import dicelog, sounds
         self.assertEqual(struct.unpack_from("<H", self.m, HDR + dicelog.TSR_SOUND_REQ)[0], sounds.HIDE_SOUND)
         struct.pack_into("<H", self.m, HDR + dicelog.TSR_SOUND_REQ, 0xFFFF)  # (played, as DSCLOG does)
+        self.score(0, -1)  # (his turn ended: the game's END TURN)
         struct.pack_into("<h", self.m, DS * 16 + game.WHOSE_TURN, 0x29)
         self.assertEqual(log.turn_lines(), ["Mountain Stalker's turn"])
         self.assertEqual(struct.unpack_from("<H", self.m, HDR + stealth.TSR_STEALTH)[0], 0)
         self.assertEqual(struct.unpack_from("<H", self.m, HDR + dicelog.TSR_SOUND_REQ)[0], 0xFFFF)  # (no sound)
+
+    def fight(self, *faces):
+        """Dag's turn in a fight just come, his hiding and moving silently rolled with FACES: the log's lines."""
+        log = self.log
+        log.stealth_roll = rolls(*faces)
+        set_clock(log, 600)
+        log._round_time = 600
+        fight_on(log)
+        self.score(0, 12)
+        struct.pack_into("<h", self.m, CREATURES, 20)  # (his hit points)
+        return self.passes(0)
+
+    def score(self, creature, score):
+        from test_dicelog import LOAD_SEG
+        at = (LOAD_SEG + game.INITIATIVE_SEG) * 16 + game.INITIATIVE_OFF + creature * 4
+        struct.pack_into("<h", self.m, at, score)
+
+    def passes(self, combatant):
+        struct.pack_into("<h", self.m, DS * 16 + game.WHOSE_TURN, combatant)
+        return self.log.turn_lines()
+
+    def hidden(self):
+        return struct.unpack_from("<H", self.m, HDR + stealth.TSR_STEALTH)[0]
+
+    def test_waiting_keeps_hidden(self):
+        """WAIT puts the turn off (its initiative 1 less, not -1): a hidden thief stays hidden until it comes
+        round again, with no new roll and no new sound; END TURN (-1) then ends the hiding (Daaki, 2026-12-27)."""
+        from dsloader import dicelog
+        self.assertIn("-> hidden", self.fight(2, 5)[1])
+        struct.pack_into("<H", self.m, HDR + dicelog.TSR_SOUND_REQ, 0xFFFF)
+        self.score(0, 10)
+        self.assertEqual(self.passes(0x29), ["Mountain Stalker's turn"])
+        self.assertEqual(self.hidden(), 1)
+        self.assertEqual(self.log.turn_lines(), [])
+        self.assertEqual(self.passes(0), ["Dag's turn", "Dag is still hidden: their next attack this turn is from "
+                                                        "behind (a backstab with a weapon that can)"])
+        self.assertEqual(self.hidden(), 1)
+        self.assertEqual(struct.unpack_from("<H", self.m, HDR + dicelog.TSR_SOUND_REQ)[0], 0xFFFF)
+        self.score(0, -1)
+        self.passes(0x29)
+        self.assertEqual(self.hidden(), 0)
+
+    def test_waiting_gives_no_second_try(self):
+        """Seen, heard, or given away by an attack, a thief who waits doesn't roll again this round (rolls()
+        would run out); the next round they try anew."""
+        self.assertIn("-> seen", self.fight(99)[1])
+        self.score(0, 10)
+        self.passes(0x29)
+        self.assertEqual(self.passes(0), ["Dag's turn", "Dag can't try to hide again this round"])
+        self.assertEqual(self.hidden(), 0)
+        self.log._hide_tried, self.log._turn = set(), None  # (a new round: _round_lines)
+        self.log.stealth_roll = rolls(2, 5)
+        self.assertIn("-> hidden", self.passes(0)[1])
+        struct.pack_into("<H", self.m, HDR + stealth.TSR_STEALTH, 0)  # (he attacks: DSCLOG clears it)
+        self.passes(0x29)
+        self.assertEqual(self.passes(0)[1], "Dag can't try to hide again this round")
+        self.assertEqual(self.hidden(), 0)
+
+    def test_an_enemy_beside_is_no_try(self):
+        """Nothing rolled as an enemy stood beside them: the turn come round again, the enemy gone, is the try."""
+        from unittest import mock
+        with mock.patch.object(stealth, "enemy_beside", return_value="Mountain Stalker"):
+            self.assertIn("can't hide in shadows", self.fight(2, 5)[1])
+        self.passes(0x29)
+        self.assertIn("-> hidden", self.passes(0)[1])
+
+    def test_waiting_and_found(self):
+        """A foe's attack on a waiting thief, hit or miss, or a wound from anything ends the hiding, once."""
+        from test_dicelog import dicelog, entry, locals_at, raw_for, words
+        self.fight(2, 5)
+        self.score(0, 10)
+        self.passes(0x29)
+        frame = words(0, 0, 0, 0, 11, 4, STALKER, 0, -1, 0, 1, 0x29, 0, 0, 0, 0)
+        attack = entry(raw_for(1, 20), dicelog.ATTACK_SITE, frame, glob=(0, 0, 0, 0), parent_locals=locals_at(0x28, m20=11, m8=0))
+        self.log.describe(attack)
+        self.assertEqual(self.hidden(), 0)
+        self.log.describe(attack)
+        self.assertEqual(self.log.turn_lines(), ["Dag is found, and hidden no longer"])
+        self.assertEqual(self.passes(0), ["Dag's turn", "Dag can't try to hide again this round"])
+        self.log._hide_tried, self.log._turn = set(), None
+        self.log.stealth_roll = rolls(2, 5)
+        self.passes(0)
+        self.score(0, 9)
+        self.passes(0x29)
+        struct.pack_into("<h", self.m, CREATURES, 12)
+        self.assertEqual(self.log.turn_lines(), ["Dag is hurt, and hidden no longer"])
+        self.assertEqual((self.hidden(), self.log.turn_lines()), (0, []))
+
+    def test_found_before_the_turn_is_seen(self):
+        """The foe's turn, its attack or the wound all in one pass, the turn not seen to change yet, or come back
+        already: the hiding ends all the same (#1856). An attack before any WAIT doesn't end it."""
+        from test_dicelog import dicelog, entry, locals_at, raw_for, words
+        frame = words(0, 0, 0, 0, 11, 4, STALKER, 0, -1, 0, 1, 0x29, 0, 0, 0, 0)
+        attack = entry(raw_for(1, 20), dicelog.ATTACK_SITE, frame, glob=(0, 0, 0, 0), parent_locals=locals_at(0x28, m20=11, m8=0))
+        for foe_acts in (0x29, 0):  # (whose turn the game shows by then)
+            self.log._hide_tried, self.log._turn = set(), None
+            self.fight(2, 5)
+            self.log.describe(attack)
+            self.assertEqual((self.hidden(), self.log.turn_lines()), (1, []))
+            self.score(0, 10)
+            struct.pack_into("<h", self.m, DS * 16 + game.WHOSE_TURN, foe_acts)
+            self.log.describe(attack)
+            self.assertEqual(self.hidden(), 0)
+            self.assertEqual(self.log.turn_lines()[0], "Dag is found, and hidden no longer")
+            self.log._hide_tried, self.log._turn = set(), None
+            self.fight(2, 5)
+            self.score(0, 10)
+            struct.pack_into("<h", self.m, CREATURES, 12)
+            self.assertEqual(self.passes(foe_acts)[0], "Dag is hurt, and hidden no longer")
+            self.assertEqual(self.hidden(), 0)
+
+    def test_two_wait_hidden(self):
+        """One member's hiding doesn't end another's who waits."""
+        self.fight(2, 5)
+        self.log._hide_tried.add(1)
+        self.log._hidden_since[1] = 12, self.log._member_hp(1)
+        self.score(1, 9)
+        struct.pack_into("<H", self.m, HDR + stealth.TSR_STEALTH, 3)
+        self.passes(0x29)
+        self.assertEqual(self.hidden(), 3)
+        self.log._found_hiding(1)
+        self.assertEqual(self.hidden(), 1)
 
     def test_rule_bit_clear(self):
         """The stealth rule always on: its bit clear in the rules, a thief's turn still rolls its hiding."""

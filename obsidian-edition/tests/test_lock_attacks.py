@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_lock_promise import HERE, POSIX, ROOT, SLEEP, Locks, another_account, disk, follow_in  # noqa: E402
 from test_ravsheet import gff_file  # noqa: E402
 
-from dsloader import folderlock, gff, launch, look, namedsaves, ownsaves, process, quicksave, ravager  # noqa: E402
+from dsloader import folderlock, gamereports, gff, launch, look, namedsaves, ownsaves, process, quicksave, ravager  # noqa: E402
 
 LINUX = sys.platform.startswith("linux")
 
@@ -1252,8 +1252,8 @@ class TheFourthAttack(Attack):
                 mock.patch.object(commands, "_ravager_dir", lambda args: None), \
                 mock.patch("dsloader.bothgames.go_on", lambda *a: True), mock.patch("dsloader.oldrecompiled.go_on", lambda *a: True), \
                 mock.patch.object(launch, "left_out_line", lambda: tells.append(1)), \
-                mock.patch.object(launch, "write_crash_report", side_effect=OSError(5, "no")), \
-                mock.patch.object(launch, "game_end_note", lambda: None), mock.patch("tkinter.Tk", side_effect=RuntimeError), \
+                mock.patch.object(gamereports, "write_crash_report", side_effect=OSError(5, "no")), \
+                mock.patch.object(gamereports, "game_end_note", lambda: None), mock.patch("tkinter.Tk", side_effect=RuntimeError), \
                 contextlib.redirect_stdout(None):
             commands.cmd_play(types.SimpleNamespace(area_test=None))
         self.assertEqual(boxes, [("Shattered Lands (no Loader window)", "lost for good")])
@@ -1762,7 +1762,7 @@ class TheFifthAttack(Attack):
         self.game, self.lock = game, game / folderlock.NAME
         self.play()
         self.assertIn("game-\\udce9 in", (self.root / "play.log").read_text(encoding="utf-8"))
-        report = launch.write_crash_report(str(game), 0, str(self.root / "reports"))
+        report = gamereports.write_crash_report(str(game), 0, str(self.root / "reports"))
         self.assertIn("game-\\udce9", Path(report).read_text(encoding="utf-8"))
 
     def play(self, lines=(), mended=()):
@@ -1786,8 +1786,8 @@ class TheFifthAttack(Attack):
                 mock.patch.object(commands, "_ravager_dir", lambda args: None), mock.patch.dict(sys.modules, {"tkinter": tk}), \
                 mock.patch("dsloader.bothgames.go_on", lambda *a: True), mock.patch("dsloader.oldrecompiled.go_on", lambda *a: True), \
                 mock.patch.object(launch, "left_out_line", lambda: launch.RECOVERED.extend(lines)), \
-                mock.patch.object(launch, "started_line", lambda folder, real=launch.started_line: launch.RECOVERED.extend(lines) or real(folder)), \
-                mock.patch.object(launch, "write_crash_report", return_value="x"), mock.patch.object(launch, "game_end_note", lambda: None), \
+                mock.patch.object(gamereports, "started_line", lambda folder, real=gamereports.started_line: launch.RECOVERED.extend(lines) or real(folder)), \
+                mock.patch.object(gamereports, "write_crash_report", return_value="x"), mock.patch.object(gamereports, "game_end_note", lambda: None), \
                 contextlib.redirect_stdout(None):
             commands.cmd_play(types.SimpleNamespace(area_test=None))
         return boxes[:-1]
@@ -2209,6 +2209,16 @@ class JoiningAGame(Attack):
             commands.cmd_dicelog(mock.Mock(raw=False))
         self.assertEqual(looks, [([], False), ([str(self.game)], True), ([], False), ([], False)])
 
+    def test_dicelog_where_the_games_folder_cannot_be_read(self):
+        """A bare error (round eight, L5)."""
+        from dsloader import __main__ as commands
+        self.start()
+        with mock.patch.object(commands, "connect", return_value=mock.Mock(**{"proc.pid": self.games[0].pid})), \
+                mock.patch.object(folderlock, "follow", side_effect=OSError(5, "Input/output error")), \
+                self.assertRaisesRegex(commands.CliError, "can't be read now"):
+            commands.cmd_dicelog(mock.Mock(raw=False))
+        self.assertEqual((self.held(), launch.holds_game()), ([], False))
+
     def test_a_game_that_2_21_7_started(self):
         """Its lock file says no folder and no engine, and it has its saves in its own folder: by that, not by what this Loader's
         next start would be (round nine, L2)."""
@@ -2507,7 +2517,7 @@ class JoiningAGame(Attack):
         with mock.patch.object(commands, "connect", return_value=mock.Mock(**{"proc.pid": self.games[0].pid})), \
                 mock.patch.object(folderlock, "follow", return_value="not guarded"), \
                 mock.patch.object(ravlog, "make", side_effect=KeyboardInterrupt), \
-                contextlib.redirect_stdout(out), self.assertRaises(KeyboardInterrupt):
+                contextlib.redirect_stdout(out):  # (Ctrl+C ends it quietly)
             commands._follow_once(types.SimpleNamespace(raw=False))
         self.assertEqual(out.getvalue(), "not guarded\n")
 

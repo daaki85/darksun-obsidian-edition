@@ -35,6 +35,7 @@ timeout 5 xdotool windowmove $W 0 0; timeout 5 xdotool windowsize $W $RECOMP_W $
 # (the dice log attached before the helper is resident recorded nothing afterwards, 2026-11-01:
 #  wait for the program's "helper from" line first)
 for i in $(seq 1 30); do grep -q "helper from" "$WORK/dsun.log" && break; sleep 1; done; sleep 2
+python3 "$PT/notegame.py" "$WORK/dsun.pid" "$GAME" recompiled
 cd "$REPO/obsidian-edition"
 start_dice
 sleep 3

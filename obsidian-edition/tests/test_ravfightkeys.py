@@ -1,10 +1,11 @@
-"""R, F10 and Alt in Wake of the Ravager (squares.py, moveback.py, usable.py on ravlog.RAV_FIGHT_KEYS; DSCLOG2's
-SQUARES, VIEW_REDRAW, RING_TAB rings and F10_PIN, site 100): the Loader's modules on the sequel's addresses, the
-helper's header and site, F10_PIN run in an emulated CPU (needs nasm and unicorn, else skipped), and with DSUN_WOTR
-the sequel's own bytes where it reads and patches."""
+"""R, F10, Alt and Enter in Wake of the Ravager (squares.py, moveback.py, usable.py on ravlog.RAV_FIGHT_KEYS;
+DSCLOG2's SQUARES, VIEW_REDRAW, RING_TAB rings, F10_PIN, site 100, and TARGET_MOUSE): the Loader's modules on the
+sequel's addresses, the helper's header and site, F10_PIN and TARGET_MOUSE run in an emulated CPU (needs nasm and
+unicorn, else skipped), and with DSUN_WOTR the sequel's own bytes where it reads and patches."""
 
 import os
 import re
+import shutil
 import struct
 import sys
 import unittest
@@ -14,8 +15,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from dsloader import game, moveback, ravager, ravlog, rings, shadows, squares, usable  # noqa: E402
 
+from test_ravquicksave import HelperRig  # noqa: E402
+
 try:
-    from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
+    from unicorn import Uc, UC_ARCH_X86, UC_HOOK_CODE, UC_HOOK_INTR, UC_MODE_16
     from unicorn import x86_const as r
 except ImportError:
     Uc = None
@@ -235,6 +238,67 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(self.run_pin([(1, 69), (3, 66)]), (6, 0))  # (another's)
         self.assertEqual(self.run_pin([(2, 66)]), (0, 0))
         self.assertEqual(self.run_pin([(0, 5), (2, 13), (2, 69)]), (0, 0))
+
+
+@unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
+class EnterTests(HelperRig):
+    """TARGET_MOUSE: Enter on the enemy chosen with Tab, a click on them made by the helper."""
+    HANDLER = 0x7800                    # (the game's mouse handler's segment)
+    PANEL_X, PANEL_Y, PANEL_H = 136, 150, 50
+    ABOVE = 8                           # (the click so far above the enemy's feet)
+
+    def enter(self, x, y):
+        """Enter, the enemy's feet at X, Y on the screen and the combat log's panel shown: what the game's mouse
+        handler is called with (the event, the buttons, where, the interrupts on or off)."""
+        mu, got = self.mu, []
+        ds = self.GAME_DS * 16
+        mu.mem_write(self.HANDLER * 16, b"\xcb")   # RETF
+        mu.mem_write(self.TSR * 16 + self.sym["game_handler"], struct.pack("<HH", 0, self.HANDLER))
+        self.word("game_mask", 0x7F)
+        self.word("tail_seg", self.TSR + self.sym["TAIL_PARAS"])
+        self.word("pointer_ds", self.GAME_DS)
+        mu.mem_write(ds + 0x1408, struct.pack("<HH", 1000, 500))            # (the view's top left)
+        mu.mem_write(ds + 0x67BB + 5 * 0x25 + 0x0A, struct.pack("<HH", 1000 + x, 500 + y))
+        self.word("hit_target", 5)
+        mu.mem_write(self.TSR * 16 + self.sym["t_click"], b"\x01")
+        mu.mem_write(self.TSR * 16 + self.sym["panel_shown"], b"\x01")
+        self.word("panel_top", self.PANEL_Y)
+        self.word("panel_rows", self.PANEL_H)
+        self.word("panel_held", 0)
+        mu.mem_write(0x46C, struct.pack("<H", 500))
+        self.word("map_tick", 500)
+
+        def handler(uc, *_):
+            reg = lambda name: uc.reg_read(getattr(r, "UC_X86_REG_" + name))
+            got.append((reg("AX"), reg("BX"), reg("CX"), reg("DX"), bool(reg("EFLAGS") & 0x200)))
+
+        def driver(uc, number, _):
+            """INT 33h: function 14h's answer, the handler the driver holds, is the helper's own."""
+            self.assertEqual(number, 0x33)
+            if uc.reg_read(r.UC_X86_REG_AX) == 0x14:
+                uc.reg_write(r.UC_X86_REG_CX, 0x7F)
+                uc.reg_write(r.UC_X86_REG_ES, self.TSR)
+                uc.reg_write(r.UC_X86_REG_DX, self.sym["mouse_event"])
+        at = self.HANDLER * 16
+        hooks = [mu.hook_add(UC_HOOK_CODE, handler, begin=at, end=at), mu.hook_add(UC_HOOK_INTR, driver)]
+        try:
+            self.go("target_mouse", eflags=0x202)
+        finally:
+            for hook in hooks:
+                mu.hook_del(hook)
+        return got
+
+    def test_the_game_gets_the_click(self):
+        """The press and the letting go at the enemy, interrupts off, also where the combat log's panel lies over them:
+        PANEL_EVENT keeps the player's own press there from the game, and kept Enter's (2026-12-27)."""
+        for x, y in ((60, 90), (self.PANEL_X + 60, self.PANEL_Y + 30)):
+            with self.subTest(x=x, y=y):
+                self.assertEqual(self.enter(x, y), [(2, 1, x, y - self.ABOVE, False), (4, 0, x, y - self.ABOVE, False)])
+                self.assertEqual((self.word("panel_hits"), self.word("panel_held")), (0, 0))
+                self.assertEqual((self.word("mp_x"), self.word("mp_y")), (x, y - self.ABOVE))
+
+    def test_no_click_off_the_screen(self):
+        self.assertEqual(self.enter(400, 90), [])
 
 
 class PatchTests(unittest.TestCase):

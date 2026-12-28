@@ -121,7 +121,7 @@ class GarynTests(unittest.TestCase):
         drop = next(o for o in self.added if o.code == g.DROP)
         self.assertEqual(drop.args[0], ("n", -tome.TOME_OBJECT))
         lines = " ".join(gpl.strings(self.added))
-        self.assertIn("take this, for your kindness", lines)
+        self.assertIn("Take this tome, for your kindness", lines)
         self.assertIn("I will leave it here", lines)
 
     def test_then_the_flag_and_back(self):

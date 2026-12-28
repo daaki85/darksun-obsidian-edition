@@ -282,12 +282,14 @@ class TheGameIsWrittenDown(Locks):
         """What the promise rests on: one place names a game that began, and it marks the files first."""
         code = Path(HERE, "dsloader")
         for call, places in (("folderlock.note(", 2), ("note_game(", 3), ("folderlock.may_run(", 1), ("_may_run(", 2),
-                             ("_noted(", 3)):
+                             ("_noted(", 4)):
             self.assertEqual({p.name: n for p in code.glob("*.py") if (n := p.read_text(encoding="utf-8").count(call))},
                              {"launch.py": places}, call)
         run = inspect.getsource(launch._run)
         self.assertLess(run.index("_may_run("), run.index("(command, **how)"))
         self.assertLess(run.index("(command, **how)"), run.index("_noted("))
+        self.assertLess(run.index("_may_run("), run.index("_let_go_on("))  # (Dark Sun Recompiled, up since the files' making)
+        self.assertLess((early := inspect.getsource(launch._let_go_on)).index("early.go()"), early.index("_noted(early"))
 
     def test_a_reader_never_sees_a_wrong_game(self):
         """The file read between any two bytes of a change: the old words, the new ones, or none."""

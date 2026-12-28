@@ -315,6 +315,40 @@ class PoisonArrowTests(unittest.TestCase):
         finally:
             self.mu.mem_write(hdr + 350, bytes(1))
 
+    def test_night_natural(self):
+        """NIGHT_NATURAL (CAH_SWING's, as DSCLOG's): an attack with no weapon (the item [BP+12h] past the items) has
+        NIGHT_HIT's in [BP+0Ah] at the call's first swing ([BP-16h] = [BP-0Ch]) alone; a weapon's none here
+        (OFF_HAND gives it); registers kept."""
+        from dsloader import daynight
+        hdr = TSR * 16 + self.sym["hdr"]
+        self.mu.mem_write(GDS * 16 + 0x4206, struct.pack("<H", 7))
+
+        def thac0(item: int = 0xFFFF, swing: int = 0) -> int:
+            self.mu.mem_write(SS * 16 + FRAME + 0x0A, struct.pack("<hhhH", 14, 0, 0, 2))
+            self.mu.mem_write(SS * 16 + FRAME + 0x12, struct.pack("<HHHH", item, 18, 1, 6))
+            self.mu.mem_write(SS * 16 + FRAME - 0x16, struct.pack("<H", swing))
+            self.mu.mem_write(SS * 16 + FRAME - 0x0C, struct.pack("<H", 0))
+            self.mu.mem_write(SS * 16 + 0x7FC, struct.pack("<H", 0xFFF0))
+            for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x7FC, ebp=FRAME, eflags=0x2, eax=0x1111,
+                                   ebx=0x2222, es=0x6666).items():
+                self.mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+            self.mu.emu_start(TSR * 16 + self.sym["night_natural"], TSR * 16 + 0xFFF0)
+            self.assertEqual([self.mu.reg_read(getattr(r, "UC_X86_REG_" + x.upper())) for x in ("ax", "bx", "es")],
+                             [0x1111, 0x2222, 0x6666])
+            return struct.unpack("<h", self.mu.mem_read(SS * 16 + FRAME + 0x0A, 2))[0]
+        dark = daynight.DN_NIGHT | daynight.DN_DARK
+        try:
+            for bits in (0, daynight.DN_NIGHT, dark, dark | daynight.DN_STARLIGHT):
+                self.mu.mem_write(hdr + 350, bytes((bits,)))
+                for race in range(1, 10):
+                    self.member(2, ((9, 17), race, 0))
+                    with self.subTest(bits=bits, race=race):
+                        night = daynight.night_to_hit(bytes(game.SHEET_RACE) + bytes((race,)), bits)
+                        self.assertEqual(thac0(), 14 - (night[1] if night else 0))
+                        self.assertEqual((thac0(swing=1), thac0(item=1)), (14, 14))
+        finally:
+            self.mu.mem_write(hdr + 350, bytes(1))
+
     def test_night_hd(self):
         """NIGHT_HD (TU_SITE, DAY AND NIGHT, as DSCLOG's): at night (DN_NIGHT) an undead's hit dice 1 more
         against Turn Undead, AH 1 to tell the dice log; by day as they are."""

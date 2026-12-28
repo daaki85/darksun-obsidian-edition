@@ -26,12 +26,14 @@ WALK = 15  # the order a walk is
 PARTY = 4  # (objects 0-3: the party, never theirs)
 THING_CREATURE = 2  # (a thing's kind: a creature)
 STILL_FOR = 30  # game seconds (about 20 s): a walk not moved on in that long has stopped
+STEP_MOST = 10  # game seconds between two looks: more is a rest or a trip, in which nobody walks, not standing still
 POSITIONS, POSITION_SIZE = ring.POSITIONS, ring.POSITION_SIZE  # (DS: each map thing's x, y first)
 
 
 class StuckWalkers:
     def __init__(self):
         self._still: Dict[int, Tuple[tuple, int]] = {}  # object: (whose walk and where, since)
+        self._looked = 0  # (the clock at the last look)
 
     def forget(self) -> None:
         self._still.clear()
@@ -39,9 +41,12 @@ class StuckWalkers:
     def check(self, gd) -> List[str]:
         """The people set walking again this time (by name)."""
         now = gd.game_time()
+        looked, self._looked = self._looked, now or 0
         if now is None or gd.in_combat():
             self._still.clear()
             return []
+        if not 0 <= now - looked <= STEP_MOST:
+            self._still.clear()
         base = (gd.load_seg + TABLE_SEG) * 16 + TABLE_OFF
         table = gd.guest.read(base, PEOPLE * ENTRY)
         places = gd.guest.read(gd.ds * 16 + POSITIONS, PEOPLE * POSITION_SIZE)
@@ -66,7 +71,3 @@ class StuckWalkers:
                 del self._still[thing]
                 out.append(gd.creature_name(who) or f"object {thing}")
         return out
-
-
-def stopped_line(name: str) -> str:
-    return f"{name} walks on (a walk saved halfway had left them standing)"

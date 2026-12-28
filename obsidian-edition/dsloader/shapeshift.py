@@ -249,7 +249,7 @@ class Shape:
                     self.live[member] = self._form(gd, rows, member)
                 self._settle(gd, hdr, rows, member)
                 if fighting and member in self.live and member not in self._leaving:
-                    self._mend(gd, member)
+                    self._mend(gd, hdr, member)
             elif member in self.live:
                 name = self.live.pop(member)
                 self._heads.pop(member, None)
@@ -269,16 +269,23 @@ class Shape:
         """The beast a changed member is, by the helper's row."""
         return ORDER[(gd.guest.read(rows + member * ROW + FORM, 1)[0] & ~STUCK) % len(ORDER)]
 
-    def _mend(self, gd, member: int) -> None:
+    def _mend(self, gd, hdr: int, member: int) -> None:
         """A mastyrial heals each new round."""
         mends, now = BEASTS[self.live[member]].mends, gd.game_time()
-        last, self._rounds[member] = self._rounds.get(member, now), now
-        hp, = struct.unpack_from("<h", gd.creature(member), 0)
+        if self._rounds.setdefault(member, now) == now:
+            return
+        hp = lambda: struct.unpack_from("<h", gd.creature(member), 0)[0]
         most, = struct.unpack_from("<H", gd.sheet(member), game.SHEET_MAX_HP)
-        if mends and now != last and 0 < hp < most:
-            healed = min(mends, most - hp)
-            self._write(gd, self._creature(gd, member), struct.pack("<h", hp + healed))
-            self.mended[member] = self.mended.get(member, 0) + healed
+        if mends and 0 < hp() < most:
+            itemgate.hold(gd)
+            # (looked at again: the fight may have ended in that wait, or in _settle's, and the helper has turned the druid
+            # back; the druid itself heals nothing, and the round may have cost the beast more)
+            now_hp = hp()
+            if self._live(gd, hdr) >> member & 1 and gd.fight_on() and 0 < now_hp < most:
+                healed = min(mends, most - now_hp)
+                self._write(gd, self._creature(gd, member), struct.pack("<h", now_hp + healed))
+                self.mended[member] = self.mended.get(member, 0) + healed
+        self._rounds[member] = now
 
     def _drop_aim(self, gd) -> None:
         """An aim left up (a power chosen, then the USE screen again) dropped, as the game drops it for a power that

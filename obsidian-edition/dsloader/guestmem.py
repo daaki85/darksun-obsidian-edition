@@ -30,6 +30,11 @@ MIN_GUEST_SIZE = 0x100000  # 1 MB: the date string alone lives just below this
 _CHUNK = 4 * 1024 * 1024
 
 
+def recompiled(guest) -> bool:
+    """Whether the GUEST's program is Dark Sun Recompiled, not DOSBox."""
+    return guest.read(RECOMPILED_ADDR, len(RECOMPILED_MARK)) == RECOMPILED_MARK
+
+
 REFUSED_KEPT = 200  # (the refused writes noted: the newest, for a crash report's last 50)
 
 

@@ -21,18 +21,18 @@ try:
 except ImportError:
     raise unittest.SkipTest("needs tkinter")
 
-from dsloader import areatest, bothgames, dosboxx, folderlock, launch, oldrecompiled, pagescreen, ravager, viewer
+from dsloader import areatest, bothgames, dosboxx, folderlock, gamereports, launch, oldrecompiled, pagescreen, ravager, viewer
 from dsloader.layout import Layout
 
 LAYOUT = Path(__file__).resolve().parents[1] / "layouts" / "shattered_lands.json"
 RECOMPILED = "recompiled"
 # each engine's steps from the files' making to the program: the module and the function a close is asked in
 STEPS = {
-    RECOMPILED: ((launch, "_clear_end_files"), (launch, "recompiled_env"), (bothgames, "environment"),
+    RECOMPILED: ((gamereports, "clear_end_files"), (launch, "recompiled_env"), (bothgames, "environment"),
                  (launch, "recompiled_command"), (pagescreen, "environment")),
-    dosboxx.DOSBOX_X: ((launch, "_clear_end_files"), (dosboxx, "remove_memory_file"), (launch, "_write_conf_file"),
+    dosboxx.DOSBOX_X: ((gamereports, "clear_end_files"), (dosboxx, "remove_memory_file"), (launch, "_write_conf_file"),
                        (dosboxx, "arguments")),
-    dosboxx.GOG: ((launch, "_clear_end_files"), (launch, "_write_conf_file")),
+    dosboxx.GOG: ((gamereports, "clear_end_files"), (launch, "_write_conf_file")),
 }
 MAKING = {"sl": (launch, "prepare_patched_game"), "wotr": (launch, "_prepare_wotr")}
 
@@ -77,7 +77,8 @@ class CloseWinsTests(unittest.TestCase):
         for patch in (
                 *(mock.patch.object(launch, name, here(value)) for name, value in (
                     ("HERE", "."), ("SETTINGS", "settings.json"), ("CONF", "dosbox.conf"), ("DBX_DIR", "dosbox-x"),
-                    ("DBX_CONF", "dosbox-x/obsidian.conf"), ("DBX_LOG", "dosbox-x/log"), ("GAME_LOCK", "game.lock"),
+                    ("DBX_CONF", "dosbox-x/obsidian.conf"), ("DBX_LOG", "dosbox-x/log"), ("GAME_LOCK", "game.lock"))),
+                *(mock.patch.object(gamereports, name, here(value)) for name, value in (
                     ("GAME_END", "end"), ("GAME_OK", "ok"), ("GAME_MESSAGE", "message"))),
                 mock.patch.object(launch, "STARTED", None), mock.patch.object(launch, "STARTED_DIR", None),
                 mock.patch.object(launch, "prepare_patched_game", lambda *_: None),
@@ -188,7 +189,7 @@ class CloseWinsTests(unittest.TestCase):
                     v._start(self.games[game], "Play")
                     viewer.messagebox.showerror.assert_not_called()
                     self.assertEqual(len(self.ran), 1)
-                    self.assertEqual(v.status.get(), launch.started_line(self.games[game]))
+                    self.assertEqual(v.status.get(), gamereports.started_line(self.games[game]))
                     v.dosbox.returncode = 0
                     v.close()
 

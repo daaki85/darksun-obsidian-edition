@@ -60,7 +60,8 @@ def _ordinal(n: int) -> str:
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
-def describe(result: int, most: int, position: int, counts: Tuple[Optional[int], ...]) -> List[str]:
+def describe(result: int, most: int, position: int, counts: Tuple[Optional[int], ...],
+             searcher: Optional[str] = None) -> List[str]:
     """The dice log's lines for one random command (none if it isn't a search's)."""
     search = SEARCHES.get(position)
     if search is not None and most == search.most:
@@ -79,7 +80,8 @@ def describe(result: int, most: int, position: int, counts: Tuple[Optional[int],
             note = f" (the party's {_ordinal(count + 1)} find of {FINDS_MOST} in {'junk' if search is JUNK else 'hay'})"
         else:
             note = f" (the {_ordinal(count)} wardrobe search of {FINDS_MOST}; after that they are empty)"
-        return [f"{search.name}: {roll}, {found}{note}"]
+        name = f"{searcher} searches the haystack" if search is HAY and searcher else search.name
+        return [f"{name}: {roll}, {found}{note}"]
     damage = DAMAGE.get(position)
     if damage is not None and most == damage[1]:
         return [f"  {damage[0]}: 0-{most} = {result} damage"]

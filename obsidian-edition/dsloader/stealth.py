@@ -7,6 +7,9 @@ Athas's sun; a Shadowblade even with an enemy beside them), and if they do, to m
 up to someone. Both succeeding, the thief's next
 attack this turn counts as one from behind (DSCLOG's PROBE_STEALTH), and so as a backstab with
 a weapon that can backstab; attacking gives them away, and the turn ending ends the hiding.
+A turn put off with WAIT isn't over: they stay hidden until it comes round again, unless a foe
+attacks or hurts them meanwhile (DiceLog._put_off). There is one try a round, so waiting
+gives no second one.
 Worn, a cloak adds CLOAK_HIDE to hiding in shadows and boots BOOTS_QUIET to moving silently
 (at most MOST), before the light halves it.
 
@@ -219,13 +222,13 @@ DEARER = 29  # a fifth more, left as it is: Draj's cloak seller to a party that 
 
 def reprice(gd: GameData) -> int:
     """Plain cloaks, boots and belts anywhere in the region (carried, in a container, on the
-    ground, in a shop) priced GEAR_VALUE. How many were changed."""
-    from . import ring
+    ground, in a shop) priced GEAR_VALUE, but Koeatl's Cloak, 100 in the game. How many were changed."""
+    from . import itemprices, ring
     it = ring.Items(gd)
     done = set()
     for thing in range(ring.THING_COUNT):
         for index, rec in it.chain(thing):
-            if index in done or len(rec) < game.ITEM_SIZE \
+            if index in done or len(rec) < game.ITEM_SIZE or itemprices.is_koeatls_cloak(rec) \
                     or struct.unpack_from("<H", rec, game.ITEM_TYPE)[0] >= game.GAME_TYPES + 8:
                 continue  # (past the game's types and the Loader's: no type record)
             value, = struct.unpack_from("<H", rec, ITEM_VALUE)
@@ -265,12 +268,14 @@ def hide_chance(gd: GameData, creature: int, combatant: int, gear: bool = True,
     shown = f"{hide}{note} = {max(hide, min(MOST, hide + extra))}" if extra else f"{hide}"
     hide = max(hide, min(MOST, hide + extra))  # (as gd.gear_skill)
     sky = daylight(gd, combatant)
+    # (open to the sun but no wilderness: the pens, where a thief beside the ranger was "halved in daylight")
+    indoors = "away from the wilds" if gd.region() in SUN_ONLY else "indoors"
     if ranger and not sky and kits.STALKER in gd.kit_ids(creature):  # (kits.py: not halved indoors)
-        need, why = hide, f"{shown}, a Stalker: not halved indoors"
+        need, why = hide, f"{shown}, a Stalker: not halved {indoors}"
     elif ranger:  # at home under the open sky (a Wilderness Avenger too: game.ranger_skill_parts)
         need = hide if sky else hide // 2
         kind = "a ranger" if gd.ranger_level(creature) else "a Wilderness Avenger"
-        why = f"{shown}, {kind} under the open sky" if sky else f"{shown}, halved indoors for {kind}"
+        why = f"{shown}, {kind} under the open sky" if sky else f"{shown}, halved {indoors} for {kind}"
     else:
         sun = sunlit(gd, combatant)
         whole = kits.not_halved_by_sun(gd.kit_ids(creature), gd.own_race(creature))  # (kits.py)
@@ -314,6 +319,30 @@ def quiet_chance(gd: GameData, creature: int, ranger: bool, gear: bool = True) -
     return quiet, boots
 
 
+def initiative(gd: GameData, combatant: int) -> int:
+    """The combatant's initiative this round: -1 once their turn is over (59288h, the sequel's 5D9BDh), and
+    1 less, 10 at most, each time they put it off with WAIT (59208h, 5D93Dh)."""
+    creature = gd.combatant_creature(combatant)
+    return gd.initiative(creature + 1)[creature][0] if creature is not None else -1
+
+
+def from_behind(gd: GameData, creature: int, ranger: bool) -> str:
+    """What a hidden member's next attack is: a ranger's or a Military Scout's is no backstab."""
+    stabs = all(kits.backstabs(k) for k in gd.kit_ids(creature))
+    return "from behind" if ranger or not stabs else "from behind (a backstab with a weapon that can)"
+
+
+def turn_again(gd: GameData, combatant: int, hidden: bool) -> List[str]:
+    """The log's line as a turn put off with WAIT comes round again, for one who tried to hide this round:
+    HIDDEN still, or not (the roll failed, they attacked, a foe found them), with no second try."""
+    creature = gd.combatant_creature(combatant)
+    who = gd.creature_name(creature)
+    if not hidden:
+        return [f"{who} can't try to hide again this round"]
+    return [f"{who} is still hidden: their next attack this turn is "
+            + from_behind(gd, creature, chance(gd, creature, HIDE) is None)]
+
+
 def turn(gd: GameData, combatant: int, roll: Callable[[], int], gear: bool = True) -> Tuple[List[str], bool]:
     """A party member's turn has come in a fight: if a thief or a ranger, the hiding and moving
     silently, with a worn cloak's and boots' bonuses if GEAR.
@@ -337,8 +366,7 @@ def turn(gd: GameData, combatant: int, roll: Callable[[], int], gear: bool = Tru
     quiet, boots = quiet_chance(gd, creature, ranger, gear)
     d100 = roll()
     unheard = d100 <= quiet
-    stabs = all(kits.backstabs(k) for k in gd.kit_ids(creature))  # (a Military Scout never backstabs)
-    behind = "from behind" if ranger or not stabs else "from behind (a backstab with a weapon that can)"
+    behind = from_behind(gd, creature, ranger)
     lines.append(f"  {who} moves silently: d100 = {d100}, needs {quiet}{boots} or less -> "
                  + (f"unheard: their next attack this turn is {behind}" if unheard else "heard"))
     return lines, unheard

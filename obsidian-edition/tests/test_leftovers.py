@@ -151,7 +151,9 @@ class GameFileTests(unittest.TestCase):
 
     def test_no_shadowseeker_no_smith(self):
         """With the magic arms off there is no Shadowseeker, and Elliam says nothing of a blank."""
-        self.assertNotIn(("GPL ", l.ELLIAM_SCRIPT), self.no_arms)
+        ops = gpl.decode(self.no_arms["GPL ", l.ELLIAM_SCRIPT], self.fields)  # (there for his gift alone: gifts.py)
+        replies = [r["text"] for o in ops if o.code == MENU for r in o.args[0]["replies"]]
+        self.assertFalse([a.text for a in l.ELLIAM_ASKS if ("str", a.text) in replies])
         self.assertIn(("GPL ", l.WELL_SCRIPT), self.no_arms)
 
     def test_the_games_items(self):
