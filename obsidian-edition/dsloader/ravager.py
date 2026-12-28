@@ -2167,6 +2167,9 @@ PATCHES: Tuple[Patch, ...] = (
     # The keyboard interrupt's guard against a second one (39E15h), which never held: a key pressed as another was
     # being read stopped every key and click for good (gamepatch "keys_once", the same code)
     Patch("keys_once", 0x39E1E, bytes.fromhex("2ef606100000"), bytes.fromhex("2ef606100001")),
+    # A "%" typed in a box (the save window's name) read as an order by the print routine (SL's typed_percent, the
+    # same bytes at 36A8Fh)
+    _sl("typed_percent", 0x36A8F),
     # The powers left to pick, beside EXIT, drawn as a button in use (SL's pk_left_seen)
     Patch("pk_left_seen", 0x93CFB, bytes.fromhex("6a01"), bytes.fromhex("6a00")),
     # Detonate never offered at a level up (the walkthrough's bugs): the psionicists' pop-up lists a
