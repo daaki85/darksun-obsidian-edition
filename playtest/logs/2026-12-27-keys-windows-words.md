@@ -25,6 +25,7 @@ Under test: branch `claude/keys-windows-words` (with the death rules, the log's 
 | Gedron's well, looked at from its rim at 64,76 | asks to climb down (before: nothing) | |
 | Number keys, Escape at the Look box, on Recompiled after its mend | 4, 4, 6 and 1 in A'Poss's talk; closes | 1 and 2 in Asquir's talk |
 | Creation | | a ranger's sphere picked after the weapon: the weapon's mark stays (Recompiled's `tests/wide_creation.c`) |
+| The death rules, a fight on Recompiled 4ca3bfb with mod 9ad739674 (played by the death rules thread, 12-28) | an 11 on 2 hit points starts at -9; bleeding, deaths and the defeat work | 19 on 12 starts at -7; the same |
 
 ## The lantern's light, looked at for the drawing thread
 
