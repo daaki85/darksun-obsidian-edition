@@ -1148,4 +1148,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-death-rules.md) | The fallen bleed and are bound, Raise Dead works and fails by CON, both games: what the plays found |
 | [2026-12-27](2026-12-27-keys-windows-words.md) | Keys that close windows, bodies kept, END MOVE at the edge, the log's words and people who remember, both games |
 | [2026-12-27](2026-12-27-sl-leftovers.md) | The playtests' leftover finds: webs and Strength, a charmed member's defeat, the slavers' two walks, enemies' own psionic powers |
-| [2026-12-28](2026-12-28-windows-open-whole.md) | The inventory and talks opened half drawn, both games: the cause, how long, the mend; a fight's start with followers beside the party |
+| [2026-12-28](2026-12-28-windows-open-whole.md) | The inventory and talks opened half drawn, both games: the cause, how long, the mend; a fight's start with a member on a follower's square, both games |
