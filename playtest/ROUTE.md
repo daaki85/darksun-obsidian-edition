@@ -298,6 +298,10 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [Shattered Lands' second half](logs/2026-12-28-sl-second-half.md), Undermountain: bowls of water at the Outcast's home and
+  by the rebels' fire, about (33,78). None noticed in Dagolar's castle, the Ssurran ruins or the Wyrm; a ring for
+  resting in the druid's room of the upper castle, about (7,10).
+
 - [The seed question](logs/2026-12-27-seed-question.md), the Sand Oasis (12h): the large pond in the middle, not drunk from.
 
 - [Leftover items](logs/2026-12-23-leftover-items.md), Cedrilte (31): the well at (82,83) is foul until Degula's Tear is dropped in,
