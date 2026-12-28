@@ -1472,6 +1472,8 @@ move with the pointer, so read the place again just before the click (`labels.pl
 
 **A wide picture on Recompiled in a container**: `SDL_RENDER_DRIVER=software` and a window of 1930x1113 give a picture of 1920x1080. A click is the picture's place
 plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the shot.
+The windows' buttons, and how to see each change in a film: [log](logs/2026-12-28-mixed-party-window.md). Escape on the bare map opens the
+game menu, and a crossed-out eye on somebody means a wall between: walk to their room first.
 In a fight the figures' `foepos.py` places are the picture's (X - 480) / 3 and (Y - 240) / 3, and with the panel's Detail and + pressed
 a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For a night picture of *Wake* attach the Loader's own log
 (`python3 -m dsloader dicelog --pid`), not `ravdice.py`, which only reads and leaves the map in daylight.

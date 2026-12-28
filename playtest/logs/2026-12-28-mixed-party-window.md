@@ -1,0 +1,40 @@
+# A mixed party through 3.0.2's new things, talks and windows (2026-12-28)
+
+3.0.2's build of the day on Dark Sun Recompiled, 1920x1080, with the dice log. *Shattered Lands*: a human thief, a Stalker, an elf fighter and fire
+cleric, and a human cleric who was a preserver, in armour, made by [a script](files/2026-12-28-mixed-party-save.py) from `rest-no-call-user`
+(level, hour and hit points of its own). *Wake*: `ravager-arslan`. Nothing saved after an edit in memory.
+
+**Right, as seen:**
+
+- **Night.** The thief's Night Vision roll was made and told, the Stalker had no need of one, the foes shot at −3 under the stars.
+- **Priest spells in armour.** The wizard page crossed "NO SPELLS IN ARMOUR", and Flame Strike went off from the same armour.
+- **Falling.** A point a round, the fallen awake with 1 hit point after a win. A ten-round fight was lost with two dead at −10: the defeat window, then the
+  main menu.
+- **Raise Dead on four dead** ([script](files/2026-12-28-dead-in-save.py)): CON one lower, the survival roll, no act before a rest. It is the same after a save
+  and a load, and a rest at the fire ring frees them.
+- **A level-up** to thief 9, the autosave, F5, F9, and several loads in one run.
+- **Talks and windows of both games, filmed at 30 pictures a second** (Celgor and his shop, Stitches; inventory, character, USE, EFFECTS, area
+  map, game menu): each opens whole, with no empty box before it.
+
+**Mended:**
+
+- **"Can't Attack" ran over the next portrait** in SL's sheet windows. The status is "No Attack" now.
+- **A raising or a rest's cure of 1 hit point** was logged as "regenerates 1 HP" for a member of CON 20 or more.
+- **The party walked out of the picture** by the arrow keys while the pointer rested on one row of the map (found by the play of SL's end): the
+  leader stood 8 dots over the game's own 320x200 view, step after step, and the picture asked only for a leader inside it. Tried again
+  in both games: it follows.
+
+**A lead, not explained:** once, after three loads in a row in one area (SL's slave pens), the picture stayed at the place before the load, some
+800 dots from the party, till H. Ten later loads were right.
+
+**An idea:** between two boxes of one talk the map is bright for about 0.1 s before the next box dims it again.
+
+Learned:
+
+- **Places in the wide windows** (a window of 1930x1113): USE's portraits (515,350) (770,350) (515,650) (770,650), the type button (925,925),
+  LEVEL (1150,925), spell pictures from (1045,370) 95 dots apart, the way out (1500,925); a shop's way out (1555,1010).
+- **The fire ring** of `rest-no-call-user`: the eye on one of its stones (1672,640), then answer 1.
+- **Escape on the bare map opens the game menu**, and in a fight a second one asks EXIT GAME?: a fight that stands still may be a test's own key.
+- **The numbers in Wake's inventory need the dice log**: without it the weapons' THAC0 is "-" and the total is the sheet's own.
+- **A crossed-out eye or sword** on somebody is out of the party's sight, behind a wall: walk to their room first.
+- **To see every change in a film**: `ffmpeg -vf mpdecimate`, then a montage of what is left.
