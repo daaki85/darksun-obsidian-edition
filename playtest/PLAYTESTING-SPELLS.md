@@ -48,6 +48,9 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
 - **SPELLS LEFT**: the words and the most are text the Loader writes (`_write_slots`); the casts left are the game's own count, which the helper
   reads as it draws the line (once, about 10 ms after the cast on Dark Sun Recompiled). So the number is right with the Loader stopped too: stop its
   dice log (`kill -STOP`) and cast, to test just that.
+- **Quick spells** (logs/2026-12-28-priest-spells-in-armour.md): a right-click on the top left icon (24,17) opens the last
+  spells cast, x 14, 33, 52, 71 at y 12. To fill it for a test, write six words a member, each the spell's number and 1:
+  DS:4AFDh + 1Eh a member, Wake DS:445Eh + 22h a member (there it is the leader's: keys 1-4 choose who leads).
 - **The USE screen remembers the spell level page** each caster was last on: the LEVEL button is
   at **(196,171)** (not y 187) and steps 1, 2, ... 5, 1; shoot the page before clicking an icon.
   The arc at (266,171) is RETURN TO GAME. Icons are about 18 apart, five a row: x 176, 194, 212,

@@ -12505,9 +12505,10 @@ RP_CURES_END equ $
 ; - CAST_ARMOUR (site 21) replaces "mov ax,1" (84F6Eh) at the "yes" of the casting case of the sequel's
 ;   "can this creature do it" (84E94h: [BP+6] the kind, DI the creature; the casting case at 84EE7h tests
 ;   a sheet, Okay, not hit this round, and its effect bits: Can't Cast 68, Feebleminded 37 and the rest,
-;   SL's 89B4Dh's test inside it): a multiclass preserver can't while it wears armour, a helm too
-;   (ARMOUR_WORN; a shield doesn't count), nor a human who has been a preserver and a fighter, gladiator
-;   or ranger (CLASS_AND_WARRIOR): SL's PROBE_NO_CAST. Ar'Anda (OWN_LIGHT) only in armour that isn't light.
+;   SL's 89B4Dh's test inside it): AX 2 every spell (the game's 1), 1 priest spells alone, for a multiclass
+;   preserver in armour, a helm too (ARMOUR_WORN; a shield doesn't count), or a human who has been a
+;   preserver and a fighter, gladiator or ranger (CLASS_AND_WARRIOR): SL's PROBE_NO_CAST. The five places
+;   that ask weigh it with the spell's list (ravager.ARMOUR_CASTS). Ar'Anda (OWN_LIGHT) only in armour that isn't light.
 RULE_RESTRICT equ 8192
 CU_TYPE_SIZE equ 0x0F
 CU_FLAGS    equ 0x00
@@ -13188,7 +13189,7 @@ thief_rear:
 .no:    pop ax
 .ret:   ret
 cast_armour:
-        mov ax, 1
+        mov ax, 2
         test word [cs:rules], RULE_RESTRICT
         jz .out
         cmp di, 3
@@ -13221,7 +13222,7 @@ cast_armour:
         call armour_worn
         mov byte [cs:aw_heavy], 0
         jnc .done
-        xor ax, ax
+        dec ax                          ; (priest spells alone)
         inc word [cs:restrict_count]
 .done:  pop es
         pop dx

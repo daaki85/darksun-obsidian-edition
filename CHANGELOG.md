@@ -64,6 +64,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - **New**: a Shinobi, an Assassin, a Shadowblade or a Stalker has no penalty for fighting at night, and shoots at unlit targets by starlight. Every other thief or ranger without infravision rolls d20 against Wisdom less 2 when a fight starts in the dark; made, the same goes until it ends (`nightvision.py`).
 - **Dev**: both helpers change (`SEES_BY_NIGHT`: 16 bytes of each segment), so Recompiled needs new entry lists.
 
+**Priest spells in armour** (both games, branch `claude/priest-spells-in-armour`, Daaki's find)
+
+- **Fixed: class restrictions**: armour keeps a character who is a preserver and something else from preserver spells alone. It stopped a cleric's and
+  a ranger's priest spells too, where the Player's Handbook (revised, p. 62) limits only the wizard's. A human preserver and warrior likewise.
+- **Dev**: `PROBE_NO_CAST` and `CAST_ARMOUR` answer which spells armour stops, and the places that ask weigh it with the spell's list
+  (`gamepatch.ARMOUR_CASTS`, `ravager.ARMOUR_CASTS`): both games' DSUN.EXE and both helpers change. `tests/test_armour_casts.py`.
+
 **SPELLS LEFT never a cast behind** (both games, branch `claude/spells-left-count`)
 
 - **Fixed: DSCLOG and DSCLOG2**: the USE screen's SPELLS LEFT line takes the casts left from the game's own count as it draws. The screen

@@ -1263,7 +1263,7 @@ class PassTests(unittest.TestCase):
 
     def test_restrictions_ported(self):
         """Class restrictions: a thief in heavy armour loses its skills (DSCLOG2's BELT_SITE) with the rule
-        on, and a multiclass preserver in armour can't cast (CAST_ARMOUR)."""
+        on, and a multiclass preserver in armour casts no preserver spells (CAST_ARMOUR)."""
         real = game.GameData.no_spells, game.GameData.thief_heavy
         game.GameData.no_spells = game.GameData.thief_heavy = lambda self, c: True
         try:

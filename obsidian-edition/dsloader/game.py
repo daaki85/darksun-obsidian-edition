@@ -3161,8 +3161,8 @@ class GameData:
         return restrict.thief_heavy(self.sheet(creature), worn)
 
     def no_spells(self, creature: int) -> bool:
-        """With class restrictions, whether a multiclass preserver can't cast for the armour it
-        wears (DSCLOG's PROBE_NO_CAST; restrict.no_spells)."""
+        """With class restrictions, whether a multiclass preserver can't cast its preserver spells for
+        the armour it wears (DSCLOG's PROBE_NO_CAST; restrict.no_spells)."""
         from . import restrict
         worn = [typ for _, item, typ in self._worn(creature) if item[ITEM_SLOT] in ARMOUR_SLOTS]
         return restrict.no_spells(self.sheet(creature), worn)

@@ -5236,18 +5236,17 @@ cu_others  dw 0
 ; end of the game's test of whether a character can't cast spells, which the USE screen asks
 ; before it shows a spell as one to cast and before it casts one, wizard or priest (not a
 ; psionic power), and so does a spell queued in a fight: the character the test's first argument
-; (the "push dx" before its call, under the interrupt frame: DX itself is the test's to change,
-; and was, so the check once looked at someone else), AX not 0 if it can't (its "No spell use"
-; effect). A multiclass preserver can't either while it wears armour, a helm
-; too (ARMOUR_WORN; a shield doesn't count); nor can a human who has been a preserver and a
-; fighter, gladiator or ranger, in either order (CLASS_AND_WARRIOR).
+; (BP the test's own, so [BP+6]). AX: 0 it can cast; 2 no spell at all (its "No spell use" effect;
+; not Okay, the game's own 1 made 2 at 89B65h: gamepatch's "no_cast_okay"); 1 no preserver spell, but
+; its priest spells (Daaki, 2026-12-28: as the Player's Handbook has it): a multiclass preserver in armour, a helm
+; too (ARMOUR_WORN; a shield doesn't count), or a human who has been a preserver and a
+; fighter, gladiator or ranger, in either order (CLASS_AND_WARRIOR). The five places that ask weigh it
+; with the spell's list (gamepatch.ARMOUR_CASTS).
 PRESERVER_CLASS equ 11
 probe_no_cast:
         push bp                 ; the replaced "add sp,4": move the interrupt frame (and BP)
         mov bp, sp              ; up over the 4 bytes, so IRET returns with them gone
         push ax
-        mov ax, [bp + 8]        ; (the test's first argument: the character)
-        mov [cs:nc_who], ax
         mov ax, [bp + 6]
         mov [bp + 10], ax       ; flags
         mov ax, [bp + 4]
@@ -5261,12 +5260,14 @@ probe_no_cast:
         add sp, 4
         pop bp
         or ax, ax
-        jnz .done
-        push bx
+        jz .ask
+        mov al, 2
+        iret
+.ask:   push bx
         push cx
         push dx
         push es
-        mov dx, [cs:nc_who]
+        mov dx, [bp + 6]                ; (the character)
         mov bx, dx
         imul bx, bx, 0x47
         les cx, [0x1661]
@@ -5292,8 +5293,7 @@ probe_no_cast:
         pop dx
         pop cx
         pop bx
-.done:  iret
-nc_who  dw 0                            ; (the character the test was asked about)
+        iret
 
 ;
 ; PROBE_WORN: INT VEC_WORN at five places, told apart by where it returns to:
