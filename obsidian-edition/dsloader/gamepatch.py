@@ -339,6 +339,30 @@ class Patch(NamedTuple):
     replacement: bytes
 
 
+# Armour keeps a multiclass preserver from its preserver spells alone (Daaki, 2026-12-28; the Player's Handbook's
+# multi-class priest "retains all his normal priest abilities"). The game's "can't cast" test (89B4Dh) knows the
+# character, not the spell, so DSCLOG's PROBE_NO_CAST answers 0 (casts), 1 (armour: priest spells alone) or 2
+# (nothing), and each place that asks weighs that with the spell's list. The wizard spells' icon (56028h) needs no
+# change: any answer but 0 is a no.
+ARMOUR_CASTS: Tuple[Patch, ...] = (
+    # "mov ax,1" for someone who isn't Okay: 2
+    Patch("no_cast_okay", 0x89B65, bytes.fromhex("b80100"), bytes.fromhex("b80200")),
+    # the quick spells clicked: "or ax,ax / je" to [BP-3], 0 a wizard spell and 1 a priest spell: "cmp al,[bp-3] /
+    # jbe", the byte more from the message's "add sp,4" ("pop cx / pop cx")
+    Patch("no_cast_quick", 0x55BF5, bytes.fromhex("590bc0740e1e684f040ee86cf783c404e97202"),
+          bytes.fromhex("593a46fd760d1e684f040ee86bf75959e97202")),
+    # ... and a priest spell's icon there: "or ax,ax / jne" to "cmp al,1 / ja"
+    Patch("no_cast_quick_icon", 0x5607E, bytes.fromhex("0bc07520"), bytes.fromhex("3c017720")),
+    # the USE screen's CAST: "mov es,ax / push bx / nop / push cs / call / pop cx / or ax,ax / je" to the list on show
+    # (DS:4AE8h + the member, 1 MAGE, 2 CLERIC): "push bx / push cs / call / pop bx / cmp al,[bx+4AE8h] / jb"
+    Patch("no_cast_use", 0x89313, bytes.fromhex("8ec053900ee83208590bc074071e684b32e970fe"),
+          bytes.fromhex("530ee835085b3a87e84a72081e684b32e971fe90")),
+    # ... and its spell's picture lit: the same, "jne" to "jae"
+    Patch("no_cast_use_lit", 0x898F2, bytes.fromhex("8ec053900ee85302590bc07524"),
+          bytes.fromhex("530ee856025b3a87e84a732590")),
+)
+
+
 def light_hover_jumps(name_site: int) -> Tuple[Patch, ...]:
     # Four stock labels already pushed both words of their text pointer and jumped to
     # the NOP before the status writer. The lantern patch turns that NOP into PUSH AX.
@@ -2200,6 +2224,7 @@ PATCHES = (
     # "cmp byte [es:bx+18h],8 / jnz 6EF22h": the thri-kreen's slot tests passed by for the Chitinward (DSCLOG's KREEN_RACE)
     Patch("kreen_race", 0x6EEAE, bytes.fromhex("26807f1808756d"), _site(KREEN_RACE_SITE, 7)),
     Patch("no_cast", 0x89B84, bytes.fromhex("83c404"), _interrupt(VEC_NO_CAST, 3)),
+    *ARMOUR_CASTS,
     Patch("mc_con", 0x87523, bytes.fromhex("03f8"), _interrupt(VEC_MC_CON, 2)),
     Patch("mc_uncon", 0x877DA, bytes.fromhex("2bd0"), _interrupt(VEC_MC_UNCON, 2)),
     # the creation panel's KIT pages, shown in the panel's discipline and sphere windows (weaponpages.py)

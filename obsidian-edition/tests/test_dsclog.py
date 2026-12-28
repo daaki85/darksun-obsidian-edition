@@ -2881,7 +2881,8 @@ class CanUseTests(unittest.TestCase):
 
 @unittest.skipIf(Uc is None, "unicorn is not installed")
 class NoCastTests(unittest.TestCase):
-    """PROBE_NO_CAST: a multiclass preserver in armour can't cast (restrict.no_spells)."""
+    """PROBE_NO_CAST: 1, no preserver spells, for a multiclass preserver in armour (restrict.no_spells); 2, no
+    spell at all, for the game's own reasons."""
     SHEETS, CREATURES, ITEMS, TYPES_SEG = 0x8000, 0x8400, 0x8800, 0x9000
     THINGS_SEG = GAME_DS + 0x3972 - 0x4356
     RULES = 170
@@ -2892,7 +2893,7 @@ class NoCastTests(unittest.TestCase):
         self.mu = mu = Uc(UC_ARCH_X86, UC_MODE_16)
         mu.mem_map(0, 0x100000)
         mu.mem_write(TSR * 16, image)
-        at = image.find(bytes.fromhex("5589e5508b46082ea3"), image.find(bytes.fromhex("26234712")))
+        at = image.find(bytes.fromhex("5589e5508b4606"), image.find(bytes.fromhex("26234712")))
         self.assertGreater(at, 0)
         mu.mem_write(VEC_NO_CAST * 4, struct.pack("<HH", at, TSR))
         mu.hook_add(UC_HOOK_INTR, real_mode_interrupt)
@@ -2919,6 +2920,7 @@ class NoCastTests(unittest.TestCase):
             item[0x11] = slot
             mu.mem_write(self.ITEMS * 16 + (10 + n) * 0x15, bytes(item))
         mu.mem_write(SS * 16 + 0x7F8, struct.pack("<HH", self.WHO, 0))
+        mu.mem_write(SS * 16 + BP + 6, struct.pack("<H", self.WHO))  # (the test's own argument)
         for name, value in dict(cs=CALLER, ds=GAME_DS, ss=SS, esp=0x7F8, ebp=BP, eflags=IF | 2, eax=ax,
                                 ebx=0x2222, ecx=0x3333, edx=0x4444, esi=0x5555, edi=0x7777, es=0x6666).items():
             mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)  # (DX the test's own by now: the character on the stack)
@@ -2940,7 +2942,8 @@ class NoCastTests(unittest.TestCase):
         self.assertEqual(self.no_cast(sheet(9, 11, race=game.HUMAN), [(6, chest)]), 1)  # (a preserver once)
         self.assertEqual(self.no_cast(sheet(11, 1, race=game.HUMAN), [(6, chest)]), 0)  # (a cleric once)
         self.assertEqual(self.no_cast(sheet(9, 11), [(6, chest)], rules=0), 1)  # (the rule always on: its bit clear too)
-        self.assertEqual(self.no_cast(sheet(9, 17), [(6, chest)], ax=1), 1)  # (the game's own reasons)
+        self.assertEqual(self.no_cast(sheet(9, 17), [(6, chest)], ax=1), 2)  # (the game's own reasons)
+        self.assertEqual(self.no_cast(sheet(1, 11), [(6, chest)], ax=1), 2)
 
 
 

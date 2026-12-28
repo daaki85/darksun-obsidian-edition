@@ -1220,7 +1220,7 @@ class RavGameData(game.GameData):
         return sum(1 for first in self.guest.read(at, SPELL_LEVELS_MOST) if first <= spell)
 
     def no_spells(self, creature: int) -> bool:
-        """SL's, with class restrictions on (DSCLOG2's CAST_ARMOUR: a multiclass preserver casts nothing
+        """SL's, with class restrictions on (DSCLOG2's CAST_ARMOUR: a multiclass preserver casts no preserver spell
         in armour)."""
         return bool(self.rules & game.RULE_RESTRICT) and super().no_spells(creature)
 

@@ -597,6 +597,29 @@ def dead_lead() -> Patch:
     return Patch("dead_lead", at, was, now)
 
 
+# Armour keeps a multiclass preserver from its preserver spells alone (gamepatch.ARMOUR_CASTS, as Shattered
+# Lands'). The game's "can this creature do it" (84E94h) is asked for casting (kind 4) at five places, with 0 for
+# a third argument it doesn't look at; DSCLOG2's CAST_ARMOUR answers 2 (casts), 1 (armour: priest spells alone)
+# or 0, and each place adds the spell's list to it.
+_QUICK_ICON = (bytes.fromhex("83c4060ac07405b80100eb02"),
+               # "or al,al / je / mov ax,1 / jmp" to "cmp si,73h" (NS_CMP: a wizard spell below) "/ sbb al,-1 /
+               # shr al,1 / jmp": 1 if 2, or a priest spell's 1
+               bytes.fromhex("83c406") + ravspells.site_bytes(ravspells.NS_CMP, 3) + bytes.fromhex("1cffd0e8eb02"))
+_USE = (bytes.fromhex("6a008ec053"), bytes.fromhex("ffb7e84353"))  # "push 0 / mov es,ax" to "push word [bx+43E8h]"
+#   (the list on show, 1 MAGE, 2 CLERIC, the third argument), and after the call "add sp,6 / mov ah,0 / or ax,ax /
+#   jne" to "pop cx" three times (CL that list), "add al,cl / cmp al,3 / jae"
+_USE_ASKED = bytes.fromhex("83c406b4000bc075"), bytes.fromhex("59595900c83c0373")
+ARMOUR_CASTS: Tuple[Patch, ...] = (
+    # the quick spells' icons, on the map and in a fight
+    Patch("cast_quick_icon", 0x59EA8, *_QUICK_ICON), Patch("cast_quick_icon_2", 0x5A575, *_QUICK_ICON),
+    # a quick spell clicked: the same to "add al,[bp-2] / shr al,1 / jne", [BP-2] 0 a wizard spell and 1 a priest
+    # spell; the bytes more from the message's "add sp,4" ("pop cx / pop cx")
+    Patch("cast_quick", 0x5A179, bytes.fromhex("83c406b4000bc0750e1e6811050ee881f883c404e95002"),
+          bytes.fromhex("83c4060246fed0e8750d1e6811050ee880f85959e95002")),
+    # the USE screen's CAST, and its spell's picture lit
+    Patch("cast_use", 0x973A4, *_USE), Patch("cast_use_asked", 0x973B0, *_USE_ASKED),
+    Patch("cast_use_lit", 0x97A4F, *_USE), Patch("cast_use_lit_asked", 0x97A5B, *_USE_ASKED),
+)
 PATCHES: Tuple[Patch, ...] = (
     # rand(): INT VEC_RAND at its start, DSCLOG2's INT_RAND being it (the same function as SL's at
     # 5C22h, its seed at DS:384Ah): the dice log's every roll.
@@ -1149,9 +1172,10 @@ PATCHES: Tuple[Patch, ...] = (
     # the skill came back about 5Eh where the game's answer was 0: sent to the same "pop di / pop si /
     # leave / retf" at 87443h
     Patch("thief_skill_armour_out", 0x8C6C3, bytes.fromhex("e90101"), bytes.fromhex("e97dff")),
-    # ... and a multiclass preserver casting in armour (SL's PROBE_NO_CAST): the "yes" of the casting case
+    # ... and a multiclass preserver casting preserver spells in armour (SL's PROBE_NO_CAST): the "yes" of the casting case
     # (84F6Eh, "mov ax,1") of the sequel's "can this creature do it" (84E94h), DSCLOG2's CAST_ARMOUR
     Patch("cast_armour", 0x84F6E, bytes.fromhex("b80100"), _site(21, 3)),
+    *ARMOUR_CASTS,
     # Items saving against acid (SL's item_weapon, item_skip, item_armour; always on, game.RULES_ALWAYS):
     # DSCLOG2's ITEM SAVES, the game's acid and corroding touch on the first melee weapon (7CEC0h) and
     # worn armour (7D02Ah) needing the easier of its number and AD&D's for the item's material
