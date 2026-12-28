@@ -887,6 +887,7 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + RESTORATIONS + tuple(_q
 # Typos in Shattered Lands' text (the scripts' strings through a dictionary, 2026-11-28, as Wake of the
 # Ravager's): (script, the command printing it or the menu holding it, the words, the words mended)
 TEXT_FIXES = (
+    (203, 0x887, "all that I asked!", "all that I asked! "),
     (3, 0x678, "tommorrow", "tomorrow"),
     (26, 0x1F9, "setn me", "sent me"),
     (26, 0x751, "fulfullied his prohecy", "fulfilled his prophecy"),

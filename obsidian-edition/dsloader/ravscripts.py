@@ -1118,6 +1118,17 @@ TEXT_FIXES += (
     (73, 0x9AB, "Tyrean", "Tyrian"),
     *((script, at, "!", " experience points!")  # ("Each party member receives 50000!", as GPL 124 ends it)
       for script, at in ((5, 0x29C), (10, 0x12F2), (19, 0xD8), (20, 0x343), (162, 0x509))),
+    # (the name of whoever leads stands right before these five)
+    (16, 0x643, "does not find", " does not find"), (222, 0x112B, "bashes at", " bashes at"),
+    (228, 0x33C, "marvels at", " marvels at"), (264, 0x4FC, "has jammed", " has jammed"),
+    (75, 0x613, "is are shaken", " is shaken"),
+    (35, 0x134F, "At the village", "at the village"),
+    (201, 0x9B, "Tell me about something about", "Tell me something about"),
+    (201, 0xCAE, "I'd like hear about", "I'd like to hear about"),
+    (201, 0xECE, "young ones eyes", "young ones' eyes"),
+    (242, 0x1061, "have you lead", "have you led"),
+    (243, 0x151C, "affect my escape", "effect my escape"),
+    (254, 0x114C, "There is wall", "There is a wall"),
     (10, 0x1D6, "You are a tougher than", "You are tougher than"),
     (18, 0xA66, "about and easily", " about and easily"),
     (76, 0x971, "useable", "usable"),

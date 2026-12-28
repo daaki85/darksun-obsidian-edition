@@ -81,7 +81,8 @@ Releases, newest first (2.20.0 and older in the archive):
   moment, and the step routine went round on what lay at address 0 (`stepper.asm`, `follow`: a jump is followed once).
 - **Fixed: Wake of the Ravager's words**: the last rune in the King's House portal names its element ("the final element of  to the portal's",
   `portal_rune`: the experience script ran first and cleared the word), five awards say "50000 experience points!" where they said "50000!",
-  and "You are a tougher than" and "told herabout" are right (`TEXT_FIXES`).
+  and fourteen slips are right, among them five lines that ran into the leader's name ("Asharamarvels at the work", `TEXT_FIXES`).
+  In Shattered Lands the spider queen's "all that I asked!Come" has its space.
 - **Dev**: DSCLOG2 and both games' DSUN.EXE change, so Recompiled needs a new lift and DSCLOG2's entry lists.
 
 **Gifts that fell unsaid** (Shattered Lands, branch `claude/gift-full-pack-words`, the playtest of 2026-12-28)
