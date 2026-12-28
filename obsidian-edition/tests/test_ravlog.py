@@ -1898,6 +1898,11 @@ class ChangeLineTests(unittest.TestCase):
         self.assertEqual(rules[9], ravlog.SL_EFFECT_RULES[sl["Blessed"]])  # (SL's 7: "+1 to hit, +1 on saves")
         self.assertEqual(rules[42], ravlog.SL_EFFECT_RULES[sl["Hasted"]])
         self.assertNotIn(120, rules)  # (a name only the sequel has: no rule)
+        # two are named Berserk: Tenser's Transformation's (102) is no fighting for a random side
+        rules = ravlog.effect_rules({7: "Berserk", 102: "Berserk"}, ravlog.SL_EFFECT_RULES)
+        self.assertEqual(rules[7], ravlog.SL_EFFECT_RULES[sl["Berserk"]])
+        self.assertEqual(rules[102], ravlog.OWN_EFFECT_RULES[102])
+        rules = ravlog.effect_rules(names, ravlog.SL_EFFECT_RULES)
         ravlog.rebind("EFFECT_NAMES", names)
         ravlog.rebind("EFFECT_RULES", rules)
         self.assertEqual(log.effect_changes(10.0), [])  # (the first look only records)
@@ -1907,6 +1912,20 @@ class ChangeLineTests(unittest.TestCase):
                                  "Hasted on Ar'Anda: double movement and attacks; ends Slow"])
         log.game.effects = [(game.Effect(1, 1, 42), 41, 2)]
         self.assertEqual(log.effect_changes(12.0), ["Blessed ends on Gerakis"])
+
+    def test_what_only_brings_a_spell_is_no_news(self):
+        """Dispel Magic reaches its creatures by a Can't Cast of no time: the log said it was given and had ended."""
+        g, log = self.make()
+        ravlog.rebind("EFFECT_NAMES", {68: "Can't Cast", 70: "Petrified"})
+        ravlog.rebind("EFFECT_RULES", {})
+        kept = (game.Effect(0, 1, 68), 232, 1)  # (Disruption's: one that lasts)
+        self.assertEqual(log.effect_changes(10.0), [])
+        log.game.effects = [kept, (game.Effect(1, 1, 68), 26, 2)]
+        self.assertEqual(log.effect_changes(11.0), ["Ar'Anda gives Can't Cast to Gerakis"])
+        log.game.effects = [(game.Effect(0, 1, 68), 150, 3), (game.Effect(0, 1, 70), 78, 4)]
+        self.assertEqual(log.effect_changes(12.0), ["Can't Cast ends on Gerakis"])  # (dispelled)
+        log.game.effects = []
+        self.assertEqual(log.effect_changes(13.0), [])
 
     def test_initiative_effects(self):
         """The sequel's initiative routine (8594Bh): Improved Haste's Hasted goes first, Haste's gets +2."""

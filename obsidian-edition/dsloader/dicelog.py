@@ -3884,7 +3884,8 @@ class DiceLog:
             theirs = lambda record: record[0].owner < game.PARTY_SIZE
             self._effects = Counter({r: n for r, n in self._effects.items() if theirs(r)})
             self._effect_deadlines = {r: d for r, d in self._effect_deadlines.items() if theirs(r)}
-        told = lambda records: [r for r in records.elements() if not deathrules.ours(self.game, *r)]  # (they say their own)
+        told = lambda records: [r for r in records.elements()
+                                if not deathrules.ours(self.game, *r) and not self._carrier(*r[:2])]  # (they say their own)
         started = [self._no_giver(eff, spell) for eff, spell, _ in told(current - self._effects)]
         ended = [eff for eff, _, _ in told(self._effects - current)]
         refreshed = []
@@ -3929,6 +3930,10 @@ class DiceLog:
             name = EFFECT_NAMES.get(eid, f"effect {eid}")
             out.append(f"{name} ends on {', '.join(self._name(o) for o in owners)}")
         return out
+
+    def _carrier(self, eff: game.Effect, spell: int) -> bool:
+        """Whether EFF only brings SPELL to its creature, given for no time: no news (the sequel's: ravlog)."""
+        return False
 
     def _haste_aging(self, owner: int) -> List[str]:
         """Haste's magical aging on combatant OWNER, just Hasted (effect_changes; aging.hasted)."""
