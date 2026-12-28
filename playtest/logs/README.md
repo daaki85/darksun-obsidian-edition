@@ -1129,6 +1129,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-followers-let-pass.md) | Followers who shut the party in, both games: Scar's men, Churrr's thugs, gathering on the move |
 | [2026-12-27](2026-12-27-sl-faults-third.md) | Shattered Lands' faults, third batch: the fallen that hold a fight on, END MOVE over a Stuck member, Grease that held nobody, what a fight's end leaves (Bless) |
 | [2026-12-27](2026-12-27-drawing-finds.md) | Every figure gone in a long fight (Shattered Lands), orange ground and green trees at midnight, Tab to foes outside the fight, both games, and the one-color figure under a window, the mine car's orange flash, the Ringing Mountains' area map |
+| [2026-12-27](2026-12-27-drawing-leftovers.md) | Two members on one square as a fight starts, the menu button's flames, PICK A PSIONIC POWER's dark words, the DAM line, both games; Wake's lava at night, the torn talk box; scraps of the map beside windows |
 | [2026-12-27](2026-12-27-creation-leftovers.md) | The creation playtest's last finds played again, both games: memory after each preserver, STORE and RECALL under ADD, spells passed on, a click on the ground after NEW, the earth Crusader's sword, the unmodded games' armor class |
 | [2026-12-27](2026-12-27-volcano-arrival.md) | Wake's seal scene and the arrival in the Volcano Core, its clock over a save and load, lava drawn in patches |
 | [2026-12-27](2026-12-27-wake-quest-repeats.md) | Wake: Notaku's later hides, his talk staying open, and Generoe's patch dug twice |

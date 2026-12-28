@@ -671,6 +671,27 @@ class LoaderTests(unittest.TestCase):
         nt.update(gd, HDR, True, 5, 14.0)
         self.assertEqual(self.at(gd, 257), table(old))
 
+    def test_lava_glows_at_night_whichever_step_its_colours_are_at(self):
+        """Wake of the Ravager's Volcano: 40 to 47 are lava there and cycle. At night they stay as they are, and a step of
+        the cycle changes nothing in the table (it was made anew every second, and the wide map followed in patches).
+        Magic darkness covers them, and in an area where they are plain ground the night does."""
+        wake = frozenset(range(32))
+        lava = bytes((53, 23, 0, 52, 21, 0, 51, 19, 0, 51, 17, 0, 51, 19, 0, 52, 21, 0, 53, 23, 1, 54, 26, 1))
+        rest = bytes((i * 3 + k) % 48 for i in range(256) for k in range(3))
+        volcano, plain = rest[:120] + lava + rest[144:], rest
+        turned = rest[:120] + lava[3:] + lava[:3] + rest[144:]
+        run = range(40, 48)
+        self.assertEqual(nighttint.lava(volcano, wake), [tuple(run)])
+        self.assertEqual(nighttint.lava(plain, wake), [])
+        midnight = nighttint.light(0)
+        table = nighttint.night_table(volcano, midnight, wake)
+        self.assertEqual([table[i] for i in run], list(run))
+        self.assertFalse({table[i] for i in range(256) if i not in run} & set(run))
+        self.assertEqual(table, nighttint.night_table(turned, midnight, wake))
+        self.assertNotEqual([nighttint.night_table(plain, midnight, wake)[i] for i in run], list(run))
+        dark = nighttint.night_table(volcano, tuple(v * 0.5 for v in midnight), wake)
+        self.assertFalse({dark[i] for i in run} & set(run))
+
     def test_a_fade_inside_an_area_is_not_its_palette(self):
         """The mine car's ride fades to black and back in one area: read then, every colour was the first one."""
         from dsloader import areapalette

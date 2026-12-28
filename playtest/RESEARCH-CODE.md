@@ -150,7 +150,8 @@ after the party has left and come back. After `ravload.sh`, kill `$WORK/rav.pid`
 52h marks, 83h clears, 26Dh takes the party's own marks off and 2B9h puts the living members' back, by the places at DS:0546h (4 bytes a
 member; 129, 99 is "nowhere"). The sequel's (15AFh): 0E1h, 5AAh, 5FBh, 648h, 692h, DS:0528h. An order is 13h bytes at 3972h:08A6h (3F49h:08A3h):
 whom or where, and the order at +4 (11 follows, 10 walks up to talk, 18 goes for the party). The source of the code that lets people
-past followers is `followers/`; `python3 followers/build.py check` holds it against the patches.
+past followers is `followers/`; `python3 followers/build.py check` holds it against the patches. The routine that sets the party out as a fight
+starts is `spread/`, checked the same way.
 
 ## The unchanged game
 

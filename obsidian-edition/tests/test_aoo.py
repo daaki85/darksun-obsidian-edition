@@ -155,7 +155,7 @@ class CountTests(unittest.TestCase):
         struct.pack_into("<HH", mem, DS * 16 + hover.ON_MAP, 1, under)
         struct.pack_into("<H", mem, DS * 16 + hover.MODE, mode)
         struct.pack_into("<hh", mem, DS * 16 + targeting.CAMERA, 0, 0)
-        struct.pack_into("<hh", mem, DS * 16 + usable.POINTER, col * 16 + 8, row * 16 + 8)
+        struct.pack_into("<hh", mem, DS * 16 + targeting.POINTER, col * 16 + 8, row * 16 + 8)
 
     def test_new_mover_uses_its_own_strike_history(self):
         gd, count, names = Game(points=30), aoo.Count(), Names()

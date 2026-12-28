@@ -353,10 +353,9 @@ RAV_CREATION_ABILITY_RETURN = bytes.fromhex("83c404cdf55190")
 # foes those on sides 7-11 (rings.HOSTILE_SIDES: the creature's +15h, the game's own mask 0F80h at 21112h,
 # the figure under the pointer coloured as a foe)
 RAV_TARGETING = {
-    targeting: {"MAP_THINGS": 0x67BB, "MAP_THING_SIZE": 0x25, "MAP_FEET": 0x0A, "CAMERA": 0x1408},
+    targeting: {"MAP_THINGS": 0x67BB, "MAP_THING_SIZE": 0x25, "MAP_FEET": 0x0A, "CAMERA": 0x1408, "POINTER": 0xA109},
     hover: {"UNDER": 0x0DAD, "ON_MAP": 0x0DAB, "MODE": 0x1440, "MAP_RISE": 0x0E, "MAP_PICTURE": 0x10,
             "MAP_WIDTH": 0x13, "MAP_HEIGHT": 0x14, "MAP_SIZES": "<BB"},
-    usable: {"POINTER": 0xA109},
     hitchance: {"EIGHT_WAYS": 0x0442},
     rings: {"STATUS_DEAD": 7, "HOSTILE_SIDES": 0xF80},
     # the map up (SL's DS:0BC9h word; hover's ON_MAP here): the combat log's panel is drawn only while it is

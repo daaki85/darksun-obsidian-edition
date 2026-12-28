@@ -2747,6 +2747,54 @@ PATCHES = (
               "8b3ed6112b3e4c16c1ef0383ef0390ff76f6ff76f8ff76faff76fc9a0c00980883c4088946f03d18007e2c39"
               "364e1690b872398ec083d700781189364e169090b87239a1d611a34c16eb0c6bde1326f79faa08e9b7fd90")),
     Patch("far_search_time", 0x205E9, bytes.fromhex("66a1d61166a34c16"), bytes.fromhex("9090909090909090")),
+    # Two of the party stood on one square, one hiding the other, till their turns when a fight began in mid-step: the
+    # game set the party out round the leader first, a thing it does only for a party in one figure, and then ended every
+    # step where it led, asking nobody whether the square was free. Now the steps end first ("fight_apart", the two
+    # calls of the fight's start changed about), and the routine that sets the party out, written shorter, looks
+    # at a party that is out already too: whoever stands on another member's square goes to a free one as they do
+    # when a party comes out of one figure; everybody else stays, and so does someone down
+    # (playtest/spread/: spread.asm and build.py)
+    Patch("fight_apart", 0x571C6, bytes.fromhex("6a019a0931880059680f27900ee8ac01599a40398800be0f27"),
+          bytes.fromhex("6a019a4039880059680f27900ee8ac01909a093188005e9090")),
+    Patch("party_apart", 0x1DD79, bytes.fromhex(
+              "558bec83ec105657833e6811017503e9c301c70668110100b881378ec026a16903c1e0050594668c5ef88946f6c7"
+              "46fe000033f6bf9566c746f2370cc746f00000c746f40000b881378ec026a169033b46fe7503e93901833dff7503"
+              "e931018b05c1e003c41e906603d826f64705087503e91c0180a494667fb872398b5ef28ec0268b07ba3a00f7eac4"
+              "1e651603d8"),
+          bytes.fromhex(
+              "5589e583ec105657b80100870668118946f831f68976fe90b881378ec026a16903c1e0050594668946f6eb1d807e"
+              "f800741031db39f37404eb47740580c32079f3c38b7ef6c3b881378d8494663b46f67457978366f4008b84956640"
+              "744b48c1e003c41e906601c326f6470508743ae8baff753580a494667fb87239e82d00eb0c668b879d66663b849d"
+              "66ebad9090")),
+    Patch("party_apart_2", 0x1DE0E, bytes.fromhex(
+              "70ff76fe9a9919f31d83c402b872398b5ef28ec0268b07ba3a00f7eac41e651603d8268b57380bd27c0583fa077e"
+              "0233d28bda8a878c11b400d1e0508b84a966ba4800f7eac41ecc5703d85803d8268b178a84ab66b4003bc2740c52"
+              "ff76fe9a6023f31d83c404808c946601c746f40100c45ef6268b47098946fc268b470b8946fa8d46fa508d46fc50"
+              "9aac00114283c404b4000bc0ff76faff76fcff76fe9a1337f31d83c406837ef40074108b05c1e003c41e906603d8"
+              "26806705bf8b849d66c1e8048b5ef0ba72398ec2268987a6088b849f66c1e804ba72398ec2268987a808b872398e"
+              "c026c787aa080f006a01ff76fe9a0f0b0a1a83c40483c62083c7208346f2038346f013ff46fe81fe80007403e997"
+              "fe837e06007425833eb811017505b80100eb0233c0509af4021f1983c4029af1001f196a010ee8b2f983c4025f5e"
+              "c9cb"),
+          bytes.fromhex(
+              "70ff76fe9a9919f31d83c402b87239e80500eb16e9f0008ec06b5efe03266b87370c3ac41e651601c3c3268b5f38"
+              "83fb07760231db0fb6878c1101c0c41ecc5701c36b84a9664801c3268b170fb684ab6639d0741252ff76fe909090"
+              "9090909a6023f31d83c404808c946601c746f40a008b46f43b46f80f828c0066ff7509668f46fa8d46fc50484850"
+              "9aac00114283c40466ff76faff76fe9090909090909a1337f31d83c406837ef40074128b849566c1e003c41e9066"
+              "01c326806705bf668b849d66909090ba72398ec266c1e80480e40f6b5efe1390ba723926668987a60890ba723926"
+              "c787aa080f006a01ff76fe90909a0f0b0a1a83c404837ef8007406ff46f8e9adfe83c620ff46fe81fe80000f859f"
+              "fe31c03946f87524394606741f833eb811010f94c0509af4021f1983c4029af1001f196a010ee8b2f983c4025f5e"
+              "c9cb")),
+    # The menu button at the top left kept its flames for good after a click on it: the click lit it once more, and with
+    # its screen closed by Escape or Return nobody told the map that the pointer had left it. The click puts it out now, and
+    # the pointer lights it when it next comes over it
+    Patch("map_button_out", 0x1AD4C, bytes.fromhex("01000100"), bytes.fromhex("00000100")),
+    # PICK A PSIONIC POWER wrote its title, the name and LEARN in a gray (D3h, 23 of 63) nobody could read on its black
+    # stone: the light gray (D9h, 58) of the shades beside it
+    Patch("power_words_1", 0x860D1, bytes.fromhex("d300"), bytes.fromhex("d900")),
+    Patch("power_words_2", 0x864C3, bytes.fromhex("d300"), bytes.fromhex("d900")),
+    Patch("power_words_3", 0x865CA, bytes.fromhex("d300"), bytes.fromhex("d900")),
+    # View Character's DAM line starts six dots further left (at 193, not 199): "1.5x1D10+15" ran over the frame
+    Patch("view_dam_place", 0x8A3C3, bytes.fromhex("c700"), bytes.fromhex("c100")),
     # Somebody sent off the map's edge (column -1) with no way there stopped the game: after a search that found none the
     # routine marks the column it looks for with -1, its "none", and goes round again, and the test of that column
     # before its way out (20336h) took the mark for the one wanted. It goes straight to the way out (20348h) now
