@@ -5,6 +5,8 @@
 #   1 Jenna   human ranger 8, no kit, WIS 13, short of 9 (the same)
 #   2 Ester   elf fighter 8 / fire cleric 9 (Raise Dead; an elf can't be raised)
 #   3 Seneca  human fire cleric 9 who was a preserver 8, in leather (priest spells in armour)
+# PARTY=mages: a human preserver 7 short of 8, a human gladiator 8 short of 9, the same elf, and an elf fighter 6 / preserver 6
+# short of preserver 7: two CHOOSE A SPELL pages after one fight.
 import os, struct, sys
 PT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 sys.path.insert(0, os.path.join(PT, '..', 'obsidian-edition'))
@@ -18,6 +20,9 @@ PARTY = ((1, 14, (17, 0, 0), (8, 0, 0), 109500, 34, 13, set()),
          (1, 13, (16, 0, 0), (8, 0, 0), 149500, 44, 11, set()),
          (3, 19, (9, 3, 0), (8, 9, 0), 230000, 40, 11, FIRE),
          (1, 18, (3, 11, 0), (9, 8, 0), 230000, 36, 14, FIRE | MAGE))
+if os.environ.get('PARTY') == 'mages':
+    PARTY = ((1, 14, (9, 0, 0), (7, 0, 0), 89500, 28, 18, MAGE), (1, 13, (8, 0, 0), (8, 0, 0), 249500, 80, 13, set()),
+             PARTY[2], (3, 12, (3, 9, 0), (6, 6, 0), 119000, 40, 15, MAGE))
 folder, hour = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 1
 hurt = int(sys.argv[3]) if len(sys.argv) > 3 else 999
 os.makedirs(folder, exist_ok=True)
@@ -36,7 +41,7 @@ for m, (race, wis, classes, levels, xp, hp, thac0, spells) in enumerate(PARTY):
     sheets[s + 0x2A] = 3 if m in (1, 2) else 2
     known[m * 138:m * 138 + 138] = bytes(int(k in spells) for k in range(138))
     slots[m * 30:m * 30 + 30] = bytes(30)
-    if spells:
+    if spells & FIRE:
         slots[m * 30 + 21:m * 30 + 26] = bytes((6, 6, 4, 3, 2))
     if spells & MAGE:
         slots[m * 30 + 12:m * 30 + 16] = bytes((4, 3, 3, 2))
