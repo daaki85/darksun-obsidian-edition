@@ -28,15 +28,13 @@ How it works:
 
 - **A human** wears the outfit of their active class: eight outfits for the man and eight for the
   woman, one for each class.
-- **Every other race** wears an outfit for the whole class combination: a Cleric/Fighter's is not
-  a Cleric's or a Fighter's, but one of its own, with something of each (a Cleric/Fighter dwarf wears
-  pale bone caps over cream linen).
+- **Every other race** has an outfit for each combination of classes, with something of each class in it. A dwarf who is a
+  Cleric/Fighter, for example, wears a warrior's bone caps over a cleric's cream linen.
 - **The thri-kreen** has no outfit on the map. It has one painting for every build.
 - **A combination of classes with no outfit** keeps the game's own figure on the map. The ready-made
   party's elf [Cilla](#cilla) has a dedicated outfit for her three classes.
-- **The creation screen** changes the painting and the small figure as a class, the race or the sex is
-  picked. With no class picked, the painting is Shattered Lands' own picture of the figure (the
-  thri-kreen keeps its one painting throughout).
+- **The creation screen** changes the painting and the small figure when you pick a race, a sex or a class. Until you pick a class, you
+  see Shattered Lands' own picture. The thri-kreen keeps its one painting throughout.
 - **The party column** beside the inventory's painting and the USE screen shows each member's own map
   figure, standing, in their outfit and what they wear.
 - **The Loader's [Characters tab](LOADER.md#the-characters-tab)** shows each member's painting on
@@ -62,11 +60,10 @@ shown at twice their size in the game.
 
 ## Humans
 
-Eight outfits, one for each class. On the map the Ranger wears a green cloak with a strap across the
-chest, and the Thief a slate hood. The Fighter wears a leather jerkin with bone shoulder caps; the Gladiator fights
-bare-chested in a leather kilt, a strap across from a single bronze shoulder guard. The Cleric's cream
-linen falls to the ankles, the Druid wears a long green cape over a green tunic and an ochre kilt, the
-Preserver a plum mantle and the Psionicist teal.
+There are eight outfits, one for each class. On the map you know the Ranger by a green cloak with a strap across the chest, and the Thief by a
+slate hood. The Fighter wears a leather jerkin with bone shoulder caps. The Gladiator wears a leather kilt, and a strap that runs from a single
+bronze shoulder guard. The Cleric's cream linen falls to the ankles, and the Druid's long green cape covers a green tunic and an ochre
+kilt. The Preserver has a plum mantle, and the Psionicist wears teal.
 
 On the map every human, half-elf, halfling and mul Druid wears that cape, whatever other classes they
 have. Each race keeps its own tunic under it: the human man's has a leafy collar, laid over the cape, and
@@ -179,13 +176,11 @@ Lands folder and use Wake's colours, so the skin looks a little tanner.
 
 ## The pictures on this page
 
-Much of the art on this page is Codex's: the class outfits themselves and their later folds and
-colours, the human paintings, Cilla's painting and outfit, the Thief hoods and the women Fighters' shoulder caps, and the repairs to the other
-races' paintings (the thri-kreen's arms among them). The Druids' cape comes from the game itself: it is the cape of
-an old man on its maps, fitted to each race and dyed green. From the side and from behind, the human and half-elf
-women wear the human woman's own cape instead.
+The Loader made these pictures from the game's files, with the same code that dresses your party. So they show what you see in the game.
 
-They are drawn from the game's files by the Loader's own code, as the game draws them, so they show
-the outfits and paintings the mod has now. How the outfits
-were drawn and reviewed, figure by figure, with the game's own beside them, is in the developers'
-[outfit galleries](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/docs/class-outfits/README.md).
+Codex drew the class outfits, the human paintings and Cilla. It also repaired the other races' paintings, such as the thri-kreen's arms. The
+druids' cape comes from the game itself: an old man on its maps wears it. It has been fitted to each race and dyed green. From the side and
+from behind, human and half-elf women wear the human woman's own cape instead.
+
+The developers' [outfit galleries](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/docs/class-outfits/README.md)
+tell how each figure was drawn and reviewed, with the game's own beside it.

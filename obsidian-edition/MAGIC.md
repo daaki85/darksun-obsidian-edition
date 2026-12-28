@@ -412,25 +412,26 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
 
 **Spells of levels 6 to 9**
 
-- **Improved Haste** doubles one creature's movement and attacks, and it acts first each round. It also adds 4 DEX, up to 25. It lasts a round per
-  caster level, and nobody ages from it, as they do from Haste. On someone who is slowed it only ends the slow.
-- **Mislead**, for thieves and Shinobi alone, turns the caster invisible, even while attacking, and leaves a double beside them. An enemy that
-  can reach the double strikes at it and not at the caster. Nothing hurts it, and it can't attack. Both last a round per caster level. It needs the place a summoned
-  creature takes, so cast it while no wizard's summons is out.
+- **Improved Haste** doubles one creature's movement and attacks for a round per caster level, and lets it act first each round. It also adds
+  4 DEX, up to 25. Unlike Haste, it doesn't age anybody. On someone who is slowed, all it does is end the slow.
+- **Mislead** is for thieves and Shinobi alone. The caster turns invisible, even while attacking, and leaves a double beside them. An enemy that
+  can reach the double strikes at it instead of the caster. Nothing hurts the double, but it can't attack. Both last a round per caster level.
+  The double takes the place of a wizard's summoned creature, so cast the spell while none is out.
 - **Flesh to Stone** turns a creature to stone until the fight ends, unless it saves. An enemy of stone must still be struck down to end the fight.
   **Stone to Flesh** sets somebody free.
 - **Prismatic Spray** strikes each creature in its cone with one of seven rays, and one creature in eight with two. Red, orange and yellow do 20, 40
-  and 80 damage, or half with a save. Green kills, or does 20 with a save. Blue turns the victim to stone, indigo drives it mad, and violet sends it away
-  for good, unless it saves. Creatures below 8 hit dice are blind for 2 to 8 rounds as well. Stone and madness end with the fight for your party.
+  and 80 damage, or half with a save. Green kills, or does 20 with a save. A save stops the other three: blue turns the victim to stone, indigo
+  drives it mad, and violet sends it away for good. Creatures below 8 hit dice are blinded for 2 to 8 rounds as well. Your own party recovers
+  from the stone and the madness when the fight ends.
 - **Mass Charm** leaves your own side alone.
 - **Bigby's Clenched Fist** is a giant fist that fights for you at your full level.
 - **Control Undead** makes up to three undead fight for you, unless they save. It lasts 3d4 rounds and one more for each caster level.
 - **Death Fog** does 1d8 each round to everyone in it, with no save. Keep your party out of it.
-- **Delayed Blast Fireball** goes off at once. It does 1d6+1 for each caster level, 10 dice at most, or half with a save.
+- **Delayed Blast Fireball** goes off at once, in spite of its name. It does 1d6+1 for each caster level, 10 dice at most, or half with a save.
 - **Incendiary Cloud** burns for 1d2 each round for every two caster levels, 5d2 at most, or half with a save.
 - **Monster Summoning IV to VII** each call creatures of their own.
-- **Prismatic Wall** hurts every enemy that crosses it. It does 20, 40 and 80 damage, then a poison that kills or does 10, and then it may turn the
-  enemy to stone. There is a save against each. Your party can cross it.
+- **Prismatic Wall** hurts every enemy that crosses it, but not your party. It does 20, 40 and 80 damage. Then comes a poison that kills, or does
+  10 with a save, and last the enemy may turn to stone. There is a save against each.
 - **Prismatic Sphere** works like the wall, and also does 10d8 to everyone in it at the start of each round, with no save. That includes your party.
 - **Level Drain** takes two levels from a creature, which then has −4 on its saves.
 - **Mordenkainen's Disjunction** dispels magic on everyone in a wide area, your friends too.

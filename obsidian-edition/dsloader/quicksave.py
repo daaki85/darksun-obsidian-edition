@@ -344,7 +344,8 @@ def newest_slot(game_dir: str, wotr: bool = False, overlay: bool = True, order: 
 def newest_place(game_dir: str, wotr: bool = False, overlay: bool = True, order: Order = (),
                  failed: Mapping[int, Stamp] = {}) -> Optional[Tuple[str, int]]:
     """(the page's letter, the row) of the save made last on any page of the save window, or None with none. The QUICK
-    page's is newest_slot's; one made by hand is chosen before it only if its date is later."""
+    page's is newest_slot's; one made by hand is chosen before it only if its date is later. One that isn't whole is left
+    out."""
     slot = newest_slot(game_dir, wotr, overlay, order, failed)
     found = []
     for letter in PAGE_LETTERS:
@@ -352,8 +353,9 @@ def newest_place(game_dir: str, wotr: bool = False, overlay: bool = True, order:
             path = namedsaves.visible_save(game_dir, f"SAV{letter}{row + 1:02d}.SAV", wotr, overlay)
             with contextlib.suppress(OSError):
                 if path and (letter != LETTER or slot == row + 1):
-                    found.append((os.path.getmtime(path), letter == LETTER, letter, row))
-    return max(found)[2:] if found else None
+                    found.append((os.path.getmtime(path), letter == LETTER, letter, row, path))
+    return next(((letter, row) for _, _, letter, row, path in sorted(found, reverse=True)
+                 if _saved(row + 1, path).whole is not False), None)
 
 
 def quick_name(clock: Optional[int], sequel: bool = False) -> str:

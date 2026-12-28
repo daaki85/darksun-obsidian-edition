@@ -543,8 +543,8 @@ A **Shinobi** learns from this list, one spell at each thief level from 6 on:
 - **Level 2:** Invisibility, Mirror Image, Blur, Detect Invisibility, Fog Cloud.
 - **Level 3:** Blink, Haste, Protection from Normal Missiles, Hold Person.
 - **Level 4**, from thief level 13: Improved Invisibility, Solid Fog, Confusion, Fear, Rainbow Pattern.
-- **In Wake of the Ravager**, past thief level 20: Summon Shadow (level 5), Improved Haste
-  and Mislead (level 6, from thief level 23) and Mass Invisibility (level 7, from 25).
+- **In Wake of the Ravager**, past thief level 20: Summon Shadow (level 5), from 23 Improved Haste and Mislead (level 6),
+  and from 25 Mass Invisibility (level 7).
 
 A new Shinobi in Wake picks one spell for every thief level from 6 on. Cast them from **USE → MAGE**. If you bring a Shinobi
 over, rest once to get the slots.
@@ -555,18 +555,18 @@ Only Wake of the Ravager has [these levels](CHARACTERS.md#in-wake-of-the-ravager
 
 | Kit | Past Shattered Lands' levels |
 |---|---|
-| [Ravager](#ravager) | base AC 2 at 11th-12th, 1 at 13th-14th, 0 from 15th |
-| [Grove Warden](#grove-warden) | goes on 1 better every 3 druid levels: 5 at 15th, 6 at 18th, and on |
+| [Ravager](#ravager) | base AC 2 at 11th and 12th level, 1 at 13th and 14th, and 0 from 15th |
+| [Grove Warden](#grove-warden) | AC still improves by 1 every 3 druid levels: by 5 in all at 15th, 6 at 18th, and so on |
 | Battle Mage, Crusader, Mind Warrior | an expert's 5/2 attacks a round from the kit's class's 13th level ([Weapon specs](WEAPON-SPECS.md#attacks-a-round)) |
-| [Seeker](#seeker), [Shinobi](#shinobi) | slots 3 3 3 1 at 14th, 4 4 3 1 at 15th, 4 4 3 2 from 16th; casting level 11 at most |
-| [Shinobi](#shinobi) | from 21st, slots to 7th-level spells (7 7 7 7 6 5 3 from 26th) and its thief level less 5 with no most ([Kits' spell slots](#kits-spell-slots)) |
+| [Seeker](#seeker), [Shinobi](#shinobi) | spell slots 3 3 3 1 at 14th level, 4 4 3 1 at 15th and 4 4 3 2 from 16th. The casting level stops at 11 |
+| [Shinobi](#shinobi) | from 21st level, slots for spells up to 7th level (7 7 7 7 6 5 3 from 26th). The casting level is then the thief level less 5, with no limit ([Kits' spell slots](#kits-spell-slots)) |
 | Any thief | from 21st, a thief's illusions ([Magic: spell slots](MAGIC.md#spell-slots)) |
-| [Justifier](#justifier) | slots on to 3 2 2 from 16th (none before 10th, as in Shattered Lands); casting level 7 at most |
+| [Justifier](#justifier) | more slots, up to 3 2 2 from 16th level. The casting level stops at 7 |
 | [Spellarcher](#spellarcher) | spell arrows +3 from its 13th preserver level |
 | [Elementalist](#elementalist) | a 7th-level slot at 14th, as a cleric's |
-| Battle Mage, Crusader, Elementalist | slots on by their class's tables to 30th ([Kits' spell slots](#kits-spell-slots)) |
-| Battle Mage, Arcanist | past 10th, the fixed hit points a level: a Battle Mage 2, an Arcanist 1, as a preserver's 1 (in Wake of the Ravager; Shattered Lands' 11th, a preserver's last there, still gives them the preserver's 1) |
-| Gladiator, fighter (and Myrmidon) | a weapon spec more every 4 gladiator levels past 9th; a fighter's second weapon spec at 13th ([Weapon specs](WEAPON-SPECS.md#past-13th-level)) |
+| Battle Mage, Crusader, Elementalist | more slots at every level to 30th, from their class's tables ([Kits' spell slots](#kits-spell-slots)) |
+| Battle Mage, Arcanist | past 10th level, a fixed number of hit points each level: 2 for a Battle Mage and 1 for an Arcanist, as for any preserver. In Shattered Lands both get 1 at 11th |
+| Gladiator, fighter (and Myrmidon) | one more weapon spec every 4 gladiator levels past 9th, and a fighter's second one at 13th ([Weapon specs](WEAPON-SPECS.md#past-13th-level)) |
 
 The rest goes on as before: a warrior's THAC0 (1 at best), the Assassin's backstab, a thief's skills (95 at most) and a Mind
 Warrior's PSP.
@@ -602,14 +602,14 @@ neutral and a ranger good.
 
 | Kit | Can't dual to | Why |
 |---|---|---|
-| Seeker, Justifier | cleric | their own priest slot tables would take the new class's slots' place |
-| Shinobi | preserver | its own wizard slot table would take the new class's slots' place |
-| Swashbuckler, Crusader, Battle Mage, Mind Warrior | fighter, gladiator, ranger | a [warrior's THAC0](#a-warriors-thac0) is already their kit's |
+| Seeker, Justifier | cleric | the kit has a table of priest slots of its own, which would replace a cleric's |
+| Shinobi | preserver | the kit has a table of wizard slots of its own, which would replace a preserver's |
+| Swashbuckler, Crusader, Battle Mage, Mind Warrior | fighter, gladiator, ranger | the kit already gives them [a warrior's THAC0](#a-warriors-thac0) |
 | Arena Champion, Sentinel | druid, preserver | their gift needs a shield, which those classes can't hold |
-| Brute | psionicist, air cleric | it needs a two-handed melee weapon, and a psionicist can use none, nor an air cleric (its only one, the cahulaks, a Brute can't use) |
-| Stalker | thief | its +15 to hiding would add to a thief's own skills |
-| Grove Warden | gladiator | its AC would add to a gladiator's own, which betters with level too |
-| Healer | ranger of air, earth or fire | its sphere is water's only (after DUAL to a ranger, the sphere menu offers WATER ONLY) |
+| Brute | psionicist, air cleric | it needs a two-handed melee weapon. A psionicist can use none, and an air cleric only the cahulaks, which a Brute can't use |
+| Stalker | thief | its +15 to hiding would come on top of a thief's own skills |
+| Grove Warden | gladiator | its AC would come on top of a gladiator's, which also improves with level |
+| Healer | ranger of air, earth or fire | a Healer has the sphere of water and no other, so the menu for a ranger's sphere offers WATER ONLY |
 
 A Brute can still become a cleric of earth, fire or water. A character in an older save can have several kits, and the Effects
 screen lists the oldest first.

@@ -234,6 +234,10 @@ class ScriptTests(unittest.TestCase):
             told = {next(q for q in quests.listing(state(flags, [(85, 256)]), ())[0] if q.key == "torn-tapestry").told
                     for flags in ([], [160], [160, 161], [160, 162], [160, 161, 162])}
             self.assertEqual(len(told), 5)
+            # (mended at the loom, its flags cleared, and not hung up yet: the first note again, true of it too)
+            mended = next(q for q in quests.listing(state([], [(85, 256)]), ())[0] if q.key == "torn-tapestry").told
+            self.assertIn("could hang there again", mended)
+            self.assertNotIn("weaver", mended)
             self.assertEqual([q.key for q in quests.listing(state([], [(85, 256 + 64)]), ())[1]], ["torn-tapestry"])
         finally:
             ravlog.restore_layout()

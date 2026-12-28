@@ -172,12 +172,13 @@ A new age changes the scores for good, and the changes add up:
 - **Venerable** characters have white hair, −1 STR, DEX and CON, and +1 INT and WIS. A thri-kreen has only this age, and loses 1 STR and 1 DEX.
   Dwarves, muls and thri-kreen have no hair to turn grey.
 
-The inventory and the Loader's Characters tab show a character's age. Each has a [birthday](PLAYING-WITH-THE-MOD.md#the-merchants-calendar)
-too, which the tab and the wide inventory show. The Loader counts birthdays as the days go by, but not over a jump of more than two days, unless it is the caravan to the Jann.
+The inventory and the Loader's Characters tab show a character's age. The tab and the wide inventory also show the
+[birthday](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), on which the character turns a year older. If the clock jumps more than two days at
+once, the birthdays in between don't count. Only the caravan to the Jann is different: a birthday on the way counts.
 
-**Haste can kill.** Everyone it speeds up must survive the shock. The chance goes by CON: 85% at 13, 88% at 14, 90% at 15, 95% at 16,
-97% at 17 and 99% from 18 to 24. At 25 it is certain. A party member who survives is a year older. Restore Youth takes back the
-years that magic added, with the same risk.
+**Haste can kill.** It is a shock to the body, and everyone it speeds up must survive it. The chance depends on CON: 85% at 13, 88% at 14,
+90% at 15, 95% at 16, 97% at 17 and 99% from 18 to 24. At 25 it is certain. A party member who survives is a year older. Restore Youth
+takes back the years that magic added, but carries the same risk.
 
 ### More than one class
 
@@ -296,8 +297,9 @@ strictest wins.
 | Cleric | any | any | its sphere's: [weapons by sphere](#cleric) lists them |
 
 - A **ranger** can always use a bow, except a Seeker whose sphere forbids it.
-- A **preserver** with another class can wear the armour that class allows, but can't cast preserver spells in it. A cleric's or a ranger's priest spells still work. The same goes for a human who changed class to or from preserver. A helm
-  counts as armour. Shields, robes and Bracers of Defense don't.
+- A **preserver** with another class can wear the armour that class allows, but can't cast preserver spells in it. A helm counts as
+  armour, but shields, robes and Bracers of Defense don't. Armour never stops priest spells, so a preserver who is also a cleric or
+  a ranger still casts those. A human who changed class to or from preserver follows the same rules.
 - A **thief** in armour heavier than leather, hide or silk has no thief skills and no backstab. An Assassin or a Shinobi can't wear such armour at all.
 - A **human who changed class** goes by the new class. Once the old class is back, its weapon training counts again. A former warrior who is
   now a thief or a preserver can then wear heavy armour again, and so can a former cleric who is now a thief, but the limits above still count

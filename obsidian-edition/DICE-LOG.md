@@ -226,14 +226,14 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 
 | Line | Meaning |
 |---|---|
-| `Jenna falls, bleeding at -3: dead at -10` | Jenna is Out Cold, 3 below 0, and has seven rounds to live. |
-| `Jenna bleeds, now at -4` | A round has passed without help. |
-| `Jenna takes 4 more, bleeding at -8` | A hit on someone who is down brings death closer. |
-| `Lex binds Jenna's wounds: Jenna stays at -8` | Lex spent the round beside Jenna. The bleeding has stopped. |
-| `Jenna is at -10: Jenna dies` | Only Raise Dead can help now. |
-| `Cenna's resurrection survival: d100 = 88, needs 98 or less (CON 17) -> survives` | Raise Dead worked. A higher roll than 98 would have lost Cenna. |
-| `Cenna is gone for good` | The survival roll failed. Nothing brings Cenna back. |
-| `Cenna is raised with 1 less CON and 3 hit points less at most, and can't act before a rest` | What the raising cost. |
+| `Jenna falls, bleeding at -3: dead at -10` | Jenna is Out Cold with 3 points below 0. Without help she dies in seven rounds. |
+| `Jenna bleeds, now at -4` | A round went by without help, and she lost another point. |
+| `Jenna takes 4 more, bleeding at -8` | Something hit Jenna while she was down, which costs her points too. |
+| `Lex binds Jenna's wounds: Jenna stays at -8` | Lex spent the round beside Jenna and stopped the bleeding. She is still Out Cold. |
+| `Jenna is at -10: Jenna dies` | Jenna is dead, and only magic such as Raise Dead can bring her back. |
+| `Cenna's resurrection survival: d100 = 88, needs 98 or less (CON 17) -> survives` | Raise Dead worked, because the roll was 98 or less. A 99 or 100 would have lost Cenna for good. |
+| `Cenna is gone for good` | The roll was too high. Nothing can bring Cenna back now. |
+| `Cenna is raised with 1 less CON and 3 hit points less at most, and can't act before a rest` | This is what coming back costs. |
 
 ## Everything else
 

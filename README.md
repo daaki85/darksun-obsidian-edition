@@ -73,8 +73,8 @@ Your download has these pages too: press the Loader's **Help** button.
 
 ## What's new
 
-**Obsidian Edition 3.0.2** is out: in both games a fallen companion bleeds until somebody helps, Raise Dead can fail, a
-body you put things in stays where it is, more keys work in talks, and many faults are put right
+**Obsidian Edition 3.0.2** is out. In both games a fallen companion now bleeds until somebody helps, and Raise Dead can
+fail. You can leave things in a body and come back for them, more keys work in talks, and many faults are mended
 ([release notes](release-notes/v3.0.2.md)).
 
 With 3.0.0 **the mod needs both games installed**, whichever one you play. Shattered Lands got two new journeys: the
