@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Four high spells for Wake's clerics** (Wake of the Ravager, branch `claude/high-priest-spells`; Daaki's picks, from the *Tome of Magic* and *Dragon Kings*)
+
+- **New**: the earth, fire and water clerics had no 9th-level spell, and none but the air's had a 10th. Mountainous Barrier (earth 9th), Shooting Stars
+  (fire 9th), Storm of Vengeance (water 9th) and Elemental Swarm (every element, 10th) fill them (`ravpriest.py`, [MAGIC](obsidian-edition/MAGIC.md#other-high-spells-in-wake)).
+- **New**: Codex's drawings for their icons, the rain of stars, the storm's four stages and the rising rock (`priestart.py`).
+- **Dev**: DSCLOG2 changes, so Recompiled needs a new entry list.
+
 **More upper memory for Wake's helper** (Wake of the Ravager, branch `claude/wake-upper-memory`)
 
 - **New**: the log says when upper memory had no room for the see-through figures, as Shattered Lands' does.

@@ -1,4 +1,4 @@
-"""ravmem.py [hp=M:V] [psp=M:V] [status=M:V] [int=M:V] [slots=M:L:N] [wslots=M:L:N]: Wake of the Ravager's party
+"""ravmem.py [hp=M:V] [psp=M:V] [status=M:V] [int=M:V] [slots=M:L:N] [wslots=M:L:N] [hit=M:0]: Wake of the Ravager's party
 for a rest or spell test, setmem.py's twin (the running sequel, $WORK/rav.pid). With no argument it prints each
 member: its creature (31h bytes at the far pointer DS:19C9h: hit points +0, PSP +2, the sheet's number +4, status
 +14h (1 fine, 7 dead), CON +1Bh), the sheet's most hit points (+8), classes and levels, its priest slots left
@@ -47,7 +47,7 @@ for arg in sys.argv[1:]:
         g.write(cr + 0x1C, bytes((v[1],)))
     elif name == 'status':
         g.write(cr + 0x14, bytes((v[1],)))
-    elif name == 'hit':
+    elif name == 'hit':  # (0: not hurt this round, so M may cast)
         g.write(struct.unpack('<H', g.read(ds - 0x47E00 + 0x45E80 + 0x308, 2))[0] * 16 + 0xB2 + v[0], bytes((v[1],)))
     elif name in ('slots', 'wslots'):
         g.write(ds + (PRIEST if name == 'slots' else WIZARD) + STRIDE * v[0] + v[1], bytes((v[2],)))

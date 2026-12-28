@@ -7965,7 +7965,7 @@ ww_setup:
         mov ax, [cs:bx + 6]
         or ax, ax
         jz .same
-        mov [es:di + 6], ax
+        mov [es:di + 7], ax            ; (+6: how far its copies crowd to its middle)
 .same:  add bx, 8
         cmp bx, hs_areas_end
         jb .hs
