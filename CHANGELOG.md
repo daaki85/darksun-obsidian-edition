@@ -59,7 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-Nothing yet.
+**Spells of the evening's playtest** (branch `claude/wake-spell-faults`)
+
+- **Fixed: Wake of the Ravager**: Sunburst and Volcanic Circle struck one creature; both reach everyone within two squares of the spot, as Fireball.
+  Psionic Dampener did nothing (the game's own bug); it lasts one round a caster level.
+- **Fixed: the combat log**: Minor Malison's effect has a name, Tenser's Transformation is told by its own rules, Dispel Magic no longer "gives
+  Can't Cast", a damage line holds its own dice alone, and the party's summoned creatures aren't coloured as foes.
+- **Fixed: texts**: Meteor Swarm (four meteors, each aimed), Power Word, Blind (one creature), Sand Spray ("or be are blinded"), and the guide's
+  line on the Dome of Invulnerability (its caster alone).
+- **Dev**: `save_penalty_name` changes the sequel's DSUN.EXE data, so its name shows once Recompiled is built anew; the rest shows at once.
 
 ## Pull request #1880 ([merged 2026-12-28](https://github.com/daaki85/darksun-obsidian-edition/pull/1880))
 

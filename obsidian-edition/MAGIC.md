@@ -389,7 +389,7 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
 
 **Spells of levels 8 to 10 from class level 20**
 
-- **Dome of Invulnerability** keeps spells of levels 1 to 4 away from everyone under it.
+- **Dome of Invulnerability** keeps spells of levels 1 to 4 away from the caster, but not from friends standing close.
 - **Magical Plague** stops everyone in its area from casting for a round per caster level, unless they save.
 - **Wall of Ash** kills whoever stands in it or crosses it, unless they save against death at +6. Keep your party away from it.
 - **Reverse Winds** gives every missile shot into, out of or inside its area −5 to hit, for a round per caster level.

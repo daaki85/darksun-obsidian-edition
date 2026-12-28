@@ -2796,7 +2796,8 @@ class DiceLog:
         if fighting:
             for index in set(self.game.combatants().values()):
                 name = self.game.creature_name(index)
-                if index >= game.PARTY_SIZE and name and not name.startswith("creature "):
+                if (index >= game.PARTY_SIZE and name and not name.startswith("creature ")
+                        and not self._with_party(index)):
                     self._fight_monsters.add(name)
             top = combatlog.header(self.round_status(), self._chance_brief(now))
         names.update({m: "monster" for m in self._fight_monsters if m not in names})
@@ -2818,6 +2819,14 @@ class DiceLog:
         self._panel.update(self.game, self.tsr_hdr, on, self._shadows.palettes, top, names,
                            self._arena_count, in_arena, dated=clock is not None,
                            area=area)
+
+    def _with_party(self, index: int) -> bool:
+        """Whether creature INDEX is on the party's side, or the sequel's own for its summons: Laeral's Blade was
+        told in the foes' red (played 2026-12-28)."""
+        ours, theirs = self.game.creature(0), self.game.creature(index)
+        if min(len(ours), len(theirs)) <= game.CREATURE_SIDE:
+            return False
+        return theirs[game.CREATURE_SIDE] in (ours[game.CREATURE_SIDE], rings.SIDE_NEUTRAL)
 
     def _learn_lines(self) -> List[str]:
         """A preserver's tries at a scroll's spell since the last look (the rule for INT's chance:

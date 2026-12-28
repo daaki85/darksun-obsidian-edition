@@ -1844,6 +1844,20 @@ class SaveTests(unittest.TestCase):
                    parent_code=dicelog.SPELL_HANDLER_RETURNS[0][0]) for f in (3, 5)]
         self.assertEqual(log.describe(e[0]) + log.describe(e[1]), ["Hold Person: 2d8 = [3 + 5] +1 = 9"])
 
+    def test_the_partys_summons_are_not_foes(self):
+        """A creature on the party's side, or the sequel's summons' (4), isn't coloured as a foe (2026-12-28)."""
+        log = object.__new__(dicelog.DiceLog)
+        sides = {0: 0, 5: 7, 6: 4, 7: 0}
+
+        class Game:
+            @staticmethod
+            def creature(index):
+                rec = bytearray(dicelog.game.CREATURE_SIZE)
+                rec[dicelog.game.CREATURE_SIDE] = sides[index]
+                return bytes(rec)
+        log.game = Game()
+        self.assertEqual([log._with_party(i) for i in (5, 6, 7)], [False, True, True])
+
     def test_a_roll_that_never_ended_leaves_no_dice_to_the_next(self):
         """"Condense damage: 3d6 = [5 + 4 + 8 + ... + 6] = 75": ten d10s of a roll that never ended, then its own three."""
         log = make_game()

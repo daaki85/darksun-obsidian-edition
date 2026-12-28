@@ -112,7 +112,7 @@ OWN: Dict[int, str] = {
 
 
 # The sequel's own texts' slips (the spell review's): the spell's name as its record has it, the priest's
-# Conjure Greater Elementals (each its element) not "the wizard", Anti-Magic Shell's spelling.
+# Conjure Greater Elementals (each its element) not "the wizard", Anti-Magic Shell's spelling, Sand Spray's "or be are blinded".
 FIXED: Dict[int, str] = {
     48: 'PSIONIC DAMPENER:  Allows the caster to disrupt the psionic activities of one individual. The target is unable to use psionics if they fail a saving throw.',
     130: 'CHANNEL STENCH:  A cone of noxious stench gags those in it who fail a saving throw: they cannot cast spells for 1 to 6 rounds.',
@@ -121,6 +121,8 @@ FIXED: Dict[int, str] = {
         "3 to 12 rounds + 1 a level.",
     83: "DELAYED BLAST FIREBALL:  Goes off at once, stronger than Fireball: 2 to 7 pts of fire damage per level of "
         "caster, 70 at most. Half on a saving throw.",
+    160: "SAND SPRAY:  Anything sprayed by the slivers must make a saving throw or be blinded for 1 to 6 rounds, and lose "
+         "1 to 10 hit points.",
     186: "RETURN TO THE EARTH:  Turns one undead creature to dust after 3 rounds. A saving throw negates it.",
     84: "FINGER OF DEATH:  Snuffs out one creature's life force: it dies unless it saves against death, and even then takes half of 2d8 + 1 a caster level.",
     68: 'ANTI-MAGIC SHELL:  Places an invisible barrier that is totally impervious to all magic, magic spell effects, and magic items within the shell.',
