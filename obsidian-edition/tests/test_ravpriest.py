@@ -34,7 +34,7 @@ class TableTests(unittest.TestCase):
         for name, spell in (("NP_STARS", ravpriest.STARS), ("NP_STORM", ravpriest.STORM), ("NP_BARRIER", ravpriest.BARRIER),
                             ("NP_SWARM", ravpriest.SWARM), ("NP_END", ravhigh.SPELLS_END)):
             self.assertEqual(constant(self.src, name), spell, name)
-        for each in (ravpriest.LEVELS, ravpriest.SPHERES, ravpriest.TEXTS, {**ravpriest.STAND_INS, **ravpriest.ICONS}, ravpriest.TEMPLATES,
+        for each in (ravpriest.LEVELS, ravpriest.SPHERES, ravpriest.TEXTS, ravpriest.ICONS, ravpriest.TEMPLATES,
                      ravpriest.PATCHES, ravpriest.SHORT_NAMES):
             self.assertEqual(set(each), set(ravpriest.SPELLS))
         self.assertLessEqual(set(ravpriest.SPELLS), set(ravager.RAV_NEW_PRIEST_SPELLS))

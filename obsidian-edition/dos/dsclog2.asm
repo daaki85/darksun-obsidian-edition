@@ -8059,7 +8059,7 @@ NP_STORM_PICTURE   equ 8436
 NP_BARRIER_PICTURE equ 8437
 NP_FRAMES          equ 4                ; (priestart.FRAMES)
 NP_RISING          equ 3                ; (priestart.RISING)
-NP_CLOUD_BACK      equ 40               ; (the clouds: copies this far behind the area's middle)
+NP_CLOUD_BACK      equ 9                ; (the clouds: copies this far behind the area's middle, of 17 at most)
 hs_areas:
         dw 0x2D * 18, 0x4C * 18, NS_FIRST + 8, 0          ; Lightning Storm: Chain Lightning's
         dw 0x3A * 18, 0x4D * 18, NS_FIRST + 10, 0         ; Tempest: Meteor Swarm's (3 squares every way)
@@ -8258,8 +8258,11 @@ ww_draw:
         mov cx, [cs:wt_y]
         sub cx, [es:di + 2]
         cmp cx, NP_CLOUD_BACK           ; (the cloud over the area's back rows alone)
-        jl .rain
-        add al, NP_FRAMES
+        jge .cloud
+        test byte [es:di], 1            ; (the game scatters 30: half are enough for the rain)
+        jnz .skip_original
+        jmp .rain
+.cloud: add al, NP_FRAMES
 .rain:  mov ah, [cs:st_round]           ; (its stage's eight: 0, just cast, the first's)
         dec ah
         jle .moves

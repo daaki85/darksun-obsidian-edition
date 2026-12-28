@@ -112,10 +112,9 @@ TEXTS: Dict[int, str] = {
     SWARM: "ELEMENTAL SWARM:  Calls a mighty elemental of the caster's own element to fight for the party. It has at "
            "least 100 hit points. Lasts 1 hour.",
 }
-# Their icons: Codex's drawings in priestart.GRAPHICS, Daaki's picks of three (2026-12-28), and until a pick a spell of
-# the game's whose icon each shows
-ICONS: Dict[int, str] = {STARS: "icon-shooting-stars"}
-STAND_INS: Dict[int, int] = {STORM: 43, BARRIER: 67, SWARM: 219}
+# Their icons: Codex's drawings in priestart.GRAPHICS, Daaki's picks of three ideas each (2026-12-28)
+ICONS: Dict[int, str] = {STARS: "icon-shooting-stars", STORM: "icon-storm-of-vengeance", BARRIER: "icon-mountainous-barrier",
+                         SWARM: "icon-elemental-swarm"}
 
 
 def record(chunks: gff.Chunks, spell: int) -> bytes:
@@ -135,8 +134,6 @@ def record(chunks: gff.Chunks, spell: int) -> bytes:
 def chunks(resource: gff.Chunks) -> Dict[Tuple[str, int], bytes]:
     """The chunks the copy gains for them: DATA 338-341, their icons and their descriptions."""
     out: Dict[Tuple[str, int], bytes] = {("DATA", spell): record(resource, spell) for spell in SPELLS}
-    out.update({("ICON", ravhigh.ICON_BASE + spell): resource["ICON", ravhigh.ICON_BASE + like]
-                for spell, like in STAND_INS.items() if ("ICON", ravhigh.ICON_BASE + like) in resource})
     out.update({("ICON", ravhigh.ICON_BASE + spell): art.plnr_frames(list(priestart.frames(name))) for spell, name in ICONS.items()})
     out.update({("SPIN", spell + ravhigh.TEXT_BASE): text.encode("ascii") + b"\r\n" for spell, text in TEXTS.items()})
     return out
