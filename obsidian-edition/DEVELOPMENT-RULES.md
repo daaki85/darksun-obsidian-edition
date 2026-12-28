@@ -398,7 +398,7 @@ In Wake of the Ravager (`RULE_CON` in `RULES_PORTED`) both routines are SL's: re
 the race's at 83A56h) and by the second saving-throw routine's modifiers (8DFC4h, at 8E067h: a save with
 no spell). DSCLOG2's `REGEN_SITE` (site 35, `regen_rate`, 26599h), `RACE_SAVE` (site 177, `race_save`,
 83A56h: the sheet's race +12h, the creature's CON +1Bh, DI the modifier; the sequel's wizard spells 0-72h
-and 320-336 but its priests' 326 and 327), `RACE_POISON` (site 178, `race_poison`, 8E067h: no spell, so its
+and 320-337 but its priests' 326 and 327), `RACE_POISON` (site 178, `race_poison`, 8E067h: no spell, so its
 paralysis/poison/death save taken as against poison, as the game did, and its rod/staff/wand save) and
 `CON_SAVE` (site 36, `con_save`, 1D36Bh) do what DSCLOG's do, each with the rule; `race_bonus` is
 `shared_routines.inc`'s. Played 2026-12-15 in the Tyr ambush (the Draxans made dwarves: +5 against

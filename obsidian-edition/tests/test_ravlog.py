@@ -1908,6 +1908,11 @@ class ChangeLineTests(unittest.TestCase):
         log.game.effects = [(game.Effect(1, 1, 42), 41, 2)]
         self.assertEqual(log.effect_changes(12.0), ["Blessed ends on Gerakis"])
 
+    def test_initiative_effects(self):
+        """The sequel's initiative routine (8594Bh): Improved Haste's Hasted goes first, Haste's gets +2."""
+        effects = ravlog.EFFECTS["INITIATIVE_EFFECTS"]
+        self.assertEqual({n: effects[n] for n in (112, 10, 42, 51, 91, 103)}, {112: -4, 10: -2, 42: 2, 51: 40, 91: -2, 103: 50})
+
     def test_after_rolls_runs_them(self):
         g, log = self.make()
         calls = []

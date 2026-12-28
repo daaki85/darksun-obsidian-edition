@@ -197,7 +197,7 @@ def icons_for(chunks: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str, int]
 def chunks(resource: gff.Chunks, sl_dir: Optional[str] = None) -> Dict[Tuple[str, int], bytes]:
     """The chunks the copy of the sequel's RESOURCE.GFF (RESOURCE its own) gains: DATA 320-325, their
     icons and their descriptions; Whirlwind's and Restore Youth's; and the 8th- and 9th-level
-    wizard spells' (ravhigh: DATA 328-336), with Bigby's two descriptions."""
+    wizard spells' (ravhigh: DATA 328-337), with Bigby's two descriptions."""
     out: Dict[Tuple[str, int], bytes] = {("DATA", spell): record(resource, spell) for spell in SPELLS}
     out.update(icons_for(resource, sl_dir))
     out.update(texts())
@@ -230,8 +230,8 @@ def chunks(resource: gff.Chunks, sl_dir: Optional[str] = None) -> Dict[Tuple[str
 
 def in_copy(data: bytes) -> bool:
     """Whether a RESOURCE.GFF (DATA its bytes: the Loader's copy, or the game's own) holds the new spells: a
-    record for each number chunks gives it (DATA 320-336: the six wizard spells', Whirlwind's, Restore Youth's
-    and ravhigh's nine; their icons and texts come and go with them). The game's own file has none, nor has a
+    record for each number chunks gives it (DATA 320-337: the six wizard spells', Whirlwind's, Restore Youth's
+    and ravhigh's ten; their icons and texts come and go with them). The game's own file has none, nor has a
     copy made with the New spells box unticked (ravager.skipped) or from a file chunks could not read
     (ravager.resources_fixed leaves them out). DSCLOG2 lists a new spell whenever its rule is on, and the game
     reads a record its file does not hold through a null pointer (a name and numbers from the interrupt table:

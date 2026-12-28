@@ -543,7 +543,8 @@ A **Shinobi** learns from this list, one spell at each thief level from 6 on:
 - **Level 2:** Invisibility, Mirror Image, Blur, Detect Invisibility, Fog Cloud.
 - **Level 3:** Blink, Haste, Protection from Normal Missiles, Hold Person.
 - **Level 4**, from thief level 13: Improved Invisibility, Solid Fog, Confusion, Fear, Rainbow Pattern.
-- **In Wake of the Ravager**, past thief level 20: Summon Shadow (level 5) and Mass Invisibility (level 7).
+- **In Wake of the Ravager**, past thief level 20: Summon Shadow (level 5), Improved Haste
+  and Mislead (level 6, from thief level 23) and Mass Invisibility (level 7, from 25).
 
 A new Shinobi in Wake picks one spell for every thief level from 6 on. Cast them from **USE → MAGE**. If you bring a Shinobi
 over, rest once to get the slots.

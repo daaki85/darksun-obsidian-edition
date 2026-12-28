@@ -1183,7 +1183,7 @@ UNKNOWN and an aim that answered OUT OF RANGE, NO TARGET or YOU WERE HIT; nothin
 crashed in the playtest's DOSBox, but the numbers read depend on where the program is loaded (played
 2026-12-14: [log](../playtest/logs/2026-12-14-new-spells-mid-game.md)). So the sequel's dice log asks the file
 the game runs on before it tells DSCLOG2 the rule (`RavDiceLog.set_rules`: `ravlog.rules_over_copy`,
-`new_spells_in_copy`, `ravspells.in_copy`, which wants DATA 320-336 in the index of the Loader's
+`new_spells_in_copy`, `ravspells.in_copy`, which wants DATA 320-337 in the index of the Loader's
 RESOURC2.GFF, or of the game's own file with no copy), and holds the bit back while they are missing: a
 box ticked in play takes effect from the next start, whose copy is made with them, and a copy the
 records could not be made for (a file their maker cannot read) never lists them. Unticked in play, the
@@ -1203,16 +1203,16 @@ together, ticked or not, and a copy that can't take the record (a RESOURCE.GFF n
 patches out too (`ravager.prepare`), the game's own spell whole. Tests: `tests/test_ravager.py`.
 
 **The nine 8th and 9th-level wizard spells** (`dsloader/ravhigh.py`, DSCLOG2's HIGH SPELLS: the sequel
-alone, Shattered Lands' wizards stopping below 8th) are 328-336, NEW SPELLS' tables grown to 17
+alone, Shattered Lands' wizards stopping below 8th) are 328-336, NEW SPELLS' tables grown to 18 with Mislead
 (`NS_COUNT`): known bits the sheet's +47h top four, then the known list's free 115-119 (`NS_IN_LIST`,
 cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (`ravhigh.TEMPLATES`,
 `PATCHES`). Three things the game's own code needs:
 
 - **The spell limit.** The program takes a spell of 148h (328) or more for none: the cast routine (80593h),
   the caster-level call (96E93h) and the cast's name (754D6h) compare with it. The last two are made
-  151h (`ravhigh.LIMIT_SITES`); the cast's is site 175 `HS_LIMIT`, which also makes a wizard spell cast
+  152h (`ravhigh.LIMIT_SITES`); the cast's is site 175 `HS_LIMIT`, which also makes a wizard spell cast
   with Iron Body on do nothing. An item's power of 148h up is another kind of power (9A9D4h, 5D24Eh,
-  77D01h), so none of the nine goes on a scroll or book (the defiler scrolls take the six only).
+  77D01h), so none of these goes on a scroll or book (the defiler scrolls take the six only).
 - **The area's key.** An area entry (selector 3D0h, 18 bytes, +0 the key spell) acts as its key spell,
   not the caster's: an area spell copying another's area casts the template. `WW_SETUP` copies each
   template entry (`HS_AREAS`) into an unused slot (4Ch-4Fh, 57h) with its key the new spell (and Volcanic
@@ -1230,6 +1230,23 @@ cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (
   letters). Their icons are drawn (`ravhigh.ART`, in the sequel's icon colours). `NS_INFO`'s "no text" for a
   new spell's number on an item now asks `NS_HELD` first whether the item has that power: the USE screen's right
   click reaches the same INFO, and read UNKNOWN for every new spell. Tests: `tests/test_ravhigh.py`.
+
+**Mislead** (337, 6th level; thieves past 20th and Shinobi alone, the sequel) is one more of `ravhigh`'s: Improved
+Invisibility's record on the caster, with the summons' bit (+11h bit 0) so the game calls its summoning routine too. Its known
+bit is the sheet's +36h bit 7 (`NS_THIEF_AT`; the game never touches that byte, `CR_PICKS` clears the bit), and its level's
+`NS_THIEVES` mark keeps it off a preserver's page. DSCLOG2's part, all in the tail:
+
+- **The call.** A spell on the caster alone goes past the summoning call (7E48Eh, `jmp 7E70Bh`). Site 168 is there too
+  (`SELF_CAST`; every site number is taken, so `HS_SUMMON` knows the place by its way back) and goes to the call's own test.
+- **The double.** `HS_SUMMON` gives the caster's own figure's object (300 + the creature's +10h); `MISLEAD_DOUBLE` gives
+  creature and sheet 4 the caster's name and hit points, no weapon and no attack.
+- **Nothing hurts it.** `MISLEAD_HURT`, in the routine every loss of hit points goes through (`RAINBOW_HURT`, 5CBECh).
+- **It strikes no one**, an attack of opportunity too (`AOO_MAY`).
+- **The end.** `MISLEAD_END`, where Improved Invisibility (53) ends on its caster (`BERSERK_END`'s site), sends the double off
+  the map as Abjure does (568h:5Ch, 10,000 points).
+
+The combat log names it "NAME's double" (`ravlog.mislead_caster`: a summons with a member's own name). Tests:
+`tests/test_mislead.py`.
 
 ## The sequel's own high spells
 

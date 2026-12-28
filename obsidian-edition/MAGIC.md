@@ -101,6 +101,7 @@ a preserver casts as a preserver instead.
 - **Level 3:** Blink, Protection from Normal Missiles
 - **Level 4:** Improved Invisibility, Fear, Rainbow Pattern
 - **Level 5:** Summon Shadow
+- **Level 6:** Mislead
 - **Level 7:** Mass Invisibility (only [a Shinobi](KITS.md#shinobi) has a slot for it)
 
 **Wisdom (WIS)** gives clerics and druids more slots, but only of spell levels that they can already cast. Rangers get none.
@@ -411,6 +412,8 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
 
 **Spells of levels 6 to 9**
 
+- **Improved Haste** doubles one creature's movement and attacks, and it acts first each round. It also adds 4 DEX, up to 25. It lasts a round per
+  caster level, and nobody ages from it, as they do from Haste. On someone who is slowed it only ends the slow.
 - **Flesh to Stone** turns a creature to stone until the fight ends, unless it saves. An enemy of stone must still be struck down to end the fight.
   **Stone to Flesh** sets somebody free.
 - **Prismatic Spray** strikes each creature in its cone with one of seven rays, and one creature in eight with two. Red, orange and yellow do 20, 40

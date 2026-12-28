@@ -14,7 +14,7 @@ from test_dsclog_drawing import DOS, build
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
 class OpportunityTests(unittest.TestCase):
-    def check_independent_strikers(self, asm, ds, actors, records_ptr, size, status, reactions):
+    def check_independent_strikers(self, asm, ds, actors, records_ptr, size, status, reactions, double=False):
         # Seventeen foes take their first opportunity against the same party member before
         # their next turns. Each has one blow. Spend it through AOO_MAY as AOO_NEAR does.
         exe, symbols = build(str(Path(DOS) / asm))
@@ -34,6 +34,9 @@ class OpportunityTests(unittest.TestCase):
             cpu.mem_write(record, struct.pack("<H", 10))
             cpu.mem_write(record + status, bytes((1, 7 if actor else 0)))
         cpu.mem_write(reactions + 1, bytes([1]) * 17)
+        if double:  # (Mislead's, the sequel's: creature 4 on the summons' side)
+            cpu.mem_write(image + symbols["mislead_on"], b"\1")
+            cpu.mem_write(0x80000 + 4 * size + status + 1, b"\4")
         for striker in range(1, 18):
             cpu.mem_write(0x90700, struct.pack("<H", 0xFFF0))
             for register, value in ((reg.UC_X86_REG_CS, segment), (reg.UC_X86_REG_DS, ds),
@@ -44,8 +47,9 @@ class OpportunityTests(unittest.TestCase):
                 cpu.reg_write(register, value)
             cpu.emu_start(image + symbols["aoo_may"], segment * 16 + 0xFFF0, count=30000)
             self.assertEqual(cpu.reg_read(reg.UC_X86_REG_IP), 0xFFF0)
-            self.assertFalse(cpu.reg_read(reg.UC_X86_REG_EFLAGS) & 1, f"striker {striker} refused")
-            self.assertEqual(cpu.mem_read(reactions + striker, 1), b"\x00")
+            refused = double and striker == 4
+            self.assertEqual(bool(cpu.reg_read(reg.UC_X86_REG_EFLAGS) & 1), refused, f"striker {striker}")
+            self.assertEqual(cpu.mem_read(reactions + striker, 1), b"\x01" if refused else b"\x00")
 
     def test_shattered_lands_independent_strikers(self):
         self.check_independent_strikers("dsclog.asm", 0x4356, 0x39720 + 0xC36, 0x1665,
@@ -54,6 +58,10 @@ class OpportunityTests(unittest.TestCase):
     def test_ravager_independent_strikers(self):
         self.check_independent_strikers("dsclog2.asm", 0x47E0, 0x3F490 + 0xC33, 0x19C9,
                                        0x31, 0x14, 0x3E710 + 0xB1A)
+
+    def test_ravager_double_strikes_no_one(self):
+        self.check_independent_strikers("dsclog2.asm", 0x47E0, 0x3F490 + 0xC33, 0x19C9,
+                                       0x31, 0x14, 0x3E710 + 0xB1A, double=True)
 
     def test_ravager_pair_struck_once(self):
         # AOO_PAIR, the sequel's one test behind both a step away (AOO_TEST) and a shot or bare hands

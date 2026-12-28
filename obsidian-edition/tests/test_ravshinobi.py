@@ -35,7 +35,8 @@ RULE_NEW_SPELLS, RULE_HI_KITS, RULE_HI_INT, RULE_THIEF_TABLE, RULE_HI_TABLES = 3
 SEED = 0x384A
 THIEF, PRESERVER = 17, 11
 SHINOBI_BYTE = 3  # (a thief's third kit: kitpages.kit_ids gives kits.SHINOBI)
-NEW_KNOWN = {322: (0x3F, 0x40), 323: (0x3F, 0x08), 324: (0x3F, 0x80), 325: (0x3D, 0x80)}  # (NS_KNOWN_AT, _BIT)
+NEW_KNOWN = {322: (0x3F, 0x40), 323: (0x3F, 0x08), 324: (0x3F, 0x80), 325: (0x3D, 0x80),
+             337: (0x36, 0x80)}  # (NS_KNOWN_AT, _BIT)
 OWN = dict(kits.RAV_SHINOBI_SPELLS)
 
 
@@ -586,8 +587,8 @@ class ShinobiListTests(unittest.TestCase):
         moved = {36: 35, 46: 44, 51: 50, 41: 40, 43: 41, 50: 49}
         self.assertEqual(kits.RAV_SHINOBI_SPELLS[:len(kits.SHINOBI_SPELLS)],
                          tuple((new.get(s, moved.get(s, s)), lvl) for s, lvl in kits.SHINOBI_SPELLS))
-        # (past 20th, the sequel's alone: Summon Shadow, Mass Invisibility)
-        self.assertEqual(kits.RAV_SHINOBI_SPELLS[len(kits.SHINOBI_SPELLS):], ((65, 5), (86, 7)))
+        # (past 20th, the sequel's alone: Summon Shadow, Improved Haste, Mislead, Mass Invisibility)
+        self.assertEqual(kits.RAV_SHINOBI_SPELLS[len(kits.SHINOBI_SPELLS):], ((65, 5), (74, 6), (337, 6), (86, 7)))
         # a thief's past 20th: its spells among the Shinobi's (the same routines know both), at the same levels
         self.assertLessEqual(set(kits.RAV_ROGUE_SPELLS), set(kits.RAV_SHINOBI_SPELLS))
         sl, wotr = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
