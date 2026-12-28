@@ -2035,7 +2035,7 @@ class RavDiceLog(dicelog.DiceLog):
             span += 5 + len(nighttint.worldlights.EMPTY)
         if self._rav_night.dark_capable:
             span = nighttint.TAIL_SPAN
-        with self._writable([(at, span), (self.tsr_hdr + FK_VIEW_REDRAW, 2)]):
+        with self._writable([(at, span), (self.tsr_hdr + FK_VIEW_REDRAW, 2), (nighttint.EXACT_AT, nighttint.EXACT_SIZE)]):
             self._rav_night.update(self.game, self.tsr_hdr, self.night_tint, self._dac_changes(), now)
     _rav_night: Optional[nighttint.NightTint] = None
 

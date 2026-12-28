@@ -59,7 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-Nothing yet.
+**Night light in full color on Dark Sun Recompiled** (both games, branch `claude/exact-night-light`)
+
+- **New**: Recompiled's wide map works out night, dusk, indoor, torch and lantern light in full color, no longer in the nearest of the game's 256
+  colors, and a flame's light fades out softly. **Full color light** on the Options tab switches it off. DOSBox looks as before.
+- **Dev**: the Loader tells the program the hour's light (`nighttint.exact_record`, 12 bytes at FFFD8h, written only where the program's `LIT1`
+  stands). No helper changes. `tests/test_nighttint.py`.
 
 ## Pull request #1880 ([merged 2026-12-28](https://github.com/daaki85/darksun-obsidian-edition/pull/1880))
 

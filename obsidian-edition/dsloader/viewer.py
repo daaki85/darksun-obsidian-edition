@@ -743,7 +743,7 @@ class Viewer:
             for control in engine_controls:
                 control.state(["disabled"])
         # the switches only Dark Sun Recompiled reads, either game (launch.recompiled_switches_env): its
-        # wide view, the wide map's glide and zoom, Ravager's rim rate, the frames a second, the MT-32's ROMs, the GUS patches
+        # wide view, the wide map's glide, light and zoom, Ravager's rim rate, the frames a second, the MT-32's ROMs, the GUS patches
         # and the full log
         part = section("recompiled", "Dark Sun Recompiled: wide view and music (from the next start)")
         self.recompiled_status = tk.StringVar(value=self._recompiled_line(settings))
@@ -758,7 +758,11 @@ class Viewer:
         glide = ttk.Checkbutton(part, text="Smooth scrolling: the wide map glides between the game's scroll steps",
                                 variable=self.recompiled_glide, command=self._options_changed)
         glide.pack(anchor="w", pady=(4, 0))
-        self.wide_controls: List[tk.Widget] = [glide]  # (greyed out with the wide view off: _wide_controls_state)
+        self.recompiled_light = tk.BooleanVar(value=settings.get(launch.LIGHT_SETTING) is not False)
+        light = ttk.Checkbutton(part, text="Full color light: night, rooms, torches and lanterns in more than the game's "
+                                "256 colors", variable=self.recompiled_light, command=self._options_changed)
+        light.pack(anchor="w", pady=(4, 0))
+        self.wide_controls: List[tk.Widget] = [glide, light]  # (greyed out with the wide view off: _wide_controls_state)
         self.recompiled_zoom = self._choice_row(part, "Map zoom at the start", ZOOM_CHOICES,
                                                 settings.get(launch.ZOOM_SETTING))
         about_zoom = ttk.Label(part, text="The mouse wheel still zooms the wide map from 2x to 5x while playing.",
@@ -1167,7 +1171,8 @@ class Viewer:
             var.set(True)
         for var in (self.monster_info, self.floating_names, self.starting_gear, self.strong_spells, self.death_rules, self.steady_pace,
                     self.hit_chance, self.hit_hover, self.aoo_count, self.night_tint, self.move_back, self.quick_save, self.autosave,
-                    self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.tell_new_release):
+                    self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.recompiled_light,
+                    self.tell_new_release):
             var.set(True)
         self.recompiled_fps.set(False)
         self.recompiled_full_log.set(False)
@@ -2202,6 +2207,7 @@ class Viewer:
                   "autosave": self.autosave.get(), "picture": self.picture.get(), "sl_interface": self.sl_interface.get(),
                   dosboxx.SETTING: self.engine.get(),
                   launch.WIDE_VIEW_SETTING: self.recompiled_wide.get(), launch.GLIDE_SETTING: self.recompiled_glide.get(),
+                  launch.LIGHT_SETTING: self.recompiled_light.get(),
                   launch.ZOOM_SETTING: ZOOM_CHOICES.get(self.recompiled_zoom.get(), ""),
                   launch.RIM_SETTING: RIM_CHOICES.get(self.recompiled_rim.get(), ""),
                   launch.FPS_SETTING: self.recompiled_fps.get(), launch.FULL_LOG_SETTING: self.recompiled_full_log.get(),

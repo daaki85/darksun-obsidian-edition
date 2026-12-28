@@ -189,6 +189,8 @@ leave a switch alone, the program goes by its own settings file, `dsun.ini`.
 
 - **Wide view** (on): the map fills a 16:9 window. Switched off, you see the game's own 4:3 picture, and **Game window** offers its sizes.
 - **Smooth scrolling** (on): the map glides. Switched off, it moves in the game's own small jumps.
+- **Full color light** (on): night, dusk, rooms, torches and lanterns are lit in more than the game's 256 colors, and a flame's light
+  fades out softly. Switched off, the light looks as it does in DOSBox.
 - **Map zoom at the start** (the last one used): 2x, 3x, 4x or 5x. The wheel still zooms while you play.
 - **Wake of the Ravager's map edge** (every frame): how often the outer part of the sequel's map is drawn. If the map runs slowly on your
   computer, choose 20 or 15 times a second.

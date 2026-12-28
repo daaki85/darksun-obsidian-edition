@@ -478,6 +478,25 @@ class LoaderTests(unittest.TestCase):
         nt.update(gd, HDR, True, 1, 1.0)
         self.assertEqual(nt.lit, set())
 
+    def test_recompiled_told_the_light(self):
+        """Dark Sun Recompiled is told the hour's light once for each light, and nothing is written without its mark."""
+        at, size = nighttint.EXACT_AT, nighttint.EXACT_SIZE
+        for marked in (False, True):
+            gd = game(MIDNIGHT)
+            gd.guest.write(TAIL * 16 + NIGHT - 10, b"LIGHTNIGHT")
+            if marked:
+                gd.guest.write(at, nighttint.EXACT_MARK)
+            gd.guest.writes.clear()
+            nt = nighttint.NightTint()
+            for tick in range(3):
+                nt.update(gd, HDR, True, 1, float(tick))
+            told = [data for where, data in gd.guest.writes if where == at]
+            self.assertEqual(told, [nighttint.exact_record((0.36, 0.44, 0.74))] if marked else [])
+        self.assertEqual(told[0][:11], b"LIT1" + struct.pack("<B3H", 1, 360, 440, 740))
+        self.assertEqual(told[0][11], sum(told[0][:11]) & 255)
+        nt.update(gd, HDR, False, 1, 4.0)  # (the option off: the colours as they are)
+        self.assertEqual(gd.guest.read(at, size), nighttint.exact_record(None))
+
     def test_light_through_the_day(self):
         self.assertEqual(nighttint.light(0), (0.36, 0.44, 0.74))
         self.assertEqual(nighttint.light(18 * 3600), (1.0, 0.7, 0.48))
