@@ -5,10 +5,14 @@ party member's turn in a fight. The Loader steps through the enemies (rings.enem
 to whoever's turn it is first, and tells DSCLOG which is chosen: its ring is drawn brighter, and
 Enter then has DSCLOG click on it for the game, the routine finding what is under the pointer
 answering with it whatever stands in front.
+
+When Enter, or a click with the attack pointer, does nothing at all, the log says why (silent): the game
+only leaves the walk arrow up, or a barred sword.
 """
 
 import math
 import struct
+import time
 from typing import Callable, List, Optional
 
 from . import game
@@ -17,8 +21,11 @@ TSR_TARGET_ON, TSR_TAB, TSR_BACK, TSR_TARGET, TSR_ATTACK = 250, 252, 254, 256, 2
 NONE = 0xFFFF
 HELD = ("Stuck", "Cannot Move")  # (the effects that hold somebody in place: Shattered Lands' name, the sequel's)
 MAP_THINGS, MAP_THING_SIZE, MAP_FEET = 0x6694, 32, 9  # DS: things on the map, their feet (x, y)
+POINTER = 0xA133  # DS: the game's pointer, x and y on the screen
 CAMERA = 0x1178  # DS: the view's top left on the map
 TSR_PAN = 230  # DSCLOG's PAN_X, PAN_Y: the view scrolled by as many pixels
+QUIET = 1.2  # seconds after Enter with nothing changed on the map: it did nothing
+SETTLED = 3.0  # seconds since the last blow or step, for the attack pointer turned to the walk arrow to mean a click that did nothing
 VIEW_W, VIEW_H, VIEW_TOP, VIEW_MARGIN = 320, 200, 30, 24  # (the view; its top has the name box)
 
 
@@ -49,6 +56,34 @@ def in_the_fight(gd, enemies: List[int]) -> List[int]:
     return [e for e in enemies if e in index and (rolls[index[e]][1] >= 0 or in_view(gd, e))]
 
 
+def is_held(gd, thing: int) -> bool:
+    held = {n for n, name in game.EFFECT_NAMES.items() if name in HELD}
+    return any(e.owner == thing and e.id in held for e in gd.effects())
+
+
+def as_it_stands(gd, *things: int) -> tuple:
+    """What a blow, a step or a shot changes of THINGS: where they stand and their creature records."""
+    out = []
+    for thing in things:
+        index = gd.combatant_creature(thing)
+        out.append((feet(gd, thing), None if index is None else gd.creature(index)))
+    return tuple(out)
+
+
+def silent(gd, me: int, foe: int, mode: int, shoots: bool) -> str:
+    """Why the blow at FOE that ME was told to strike did nothing, for the log. SHOOTS: ME's missile weapon reaches FOE."""
+    from . import hover
+    i, j = gd.combatant_creature(me), gd.combatant_creature(foe)
+    if i is None or j is None:
+        return ""
+    who, whom = gd.creature_name(i), gd.creature_name(j)
+    if is_held(gd, me):
+        return f"{who} can't move, and {whom} is out of reach"
+    if mode == hover.ATTACK and shoots:
+        return f"{who} has no clear shot at {whom}"
+    return f"{who} can't reach {whom} this turn" + (". To shoot, right-click to the attack pointer" if shoots else "")
+
+
 def strikes(gd, foe: int) -> bool:
     """Enter strikes the enemy FOE: with the walk or the attack pointer up (the eye looks at it, a spell is
     cast at it), and FOE next to the one whose turn it is when that one is held in place (Stuck)."""
@@ -56,8 +91,7 @@ def strikes(gd, foe: int) -> bool:
     if hover.look(gd).mode not in (hover.WALK, hover.ATTACK):
         return False
     turn = gd.whose_turn()
-    held = {n for n, name in game.EFFECT_NAMES.items() if name in HELD}
-    if not any(e.owner == turn and e.id in held for e in gd.effects()):
+    if not is_held(gd, turn):
         return True
     me, it = gd.combatant_creature(turn), gd.combatant_creature(foe)
     return me is not None and it is not None and stealth.touching(
@@ -70,6 +104,12 @@ class Targeting:
         self._seqs: Optional[tuple] = None
         self._on: Optional[bool] = None
         self._turn: Optional[int] = None
+        self._attacks: Optional[int] = None  # (DSCLOG's count of Enters)
+        self._mode: Optional[int] = None  # (the pointer, and the enemy under it, a moment ago)
+        self._under: Optional[int] = None
+        self._stood: tuple = ()  # (as_it_stands of the one whose turn it is, and when that last changed)
+        self._changed = 0.0
+        self._struck: Optional[tuple] = None  # (a blow asked for, nothing seen of it yet: when, who, whom, the pointer, as_it_stands)
 
     def forget(self) -> None:
         self.__init__()
@@ -87,10 +127,45 @@ class Targeting:
         gd.guest.write(tsr_hdr + TSR_PAN, struct.pack("<HH", (px + dx) & 0xFFFF, (py + dy) & 0xFFFF))
         return True
 
-    def update(self, gd, tsr_hdr: int, on: bool, enemies: List[int], chance: Optional[Callable[[int, int], str]] = None) -> List[str]:
-        """Keep DSCLOG's targeting up; returns lines for the log (an enemy chosen). CHANCE(turn,
+    def _nothing_came(self, gd, tsr_hdr: int, turn: Optional[int], enemies: List[int], now: float,
+                      shoots: Optional[Callable[[int, int], bool]]) -> List[str]:
+        """The line for a blow that did nothing: Enter on the chosen enemy, or a click with the attack pointer on an enemy with no
+        way to it (the game then puts the walk arrow up, and nothing else), QUIET seconds with no step, blow or window since."""
+        from . import hover
+        seq, = struct.unpack("<H", gd.guest.read(tsr_hdr + TSR_ATTACK, 2))
+        entered, self._attacks = self._attacks is not None and seq != self._attacks, seq
+        if turn is None or turn >= game.PARTY_SIZE or turn != self._turn:
+            self._struck, self._mode, self._stood = None, None, ()
+            return []
+        seen = hover.look(gd)
+        stood = as_it_stands(gd, turn)
+        if stood != self._stood:
+            self._stood, self._changed = stood, now
+        if entered and self.chosen is not None:
+            foe = self.chosen
+        elif (self._mode, seen.mode) == (hover.ATTACK, hover.WALK) and now - self._changed > SETTLED:
+            foe = self._under
+        else:
+            foe = None
+        if foe is not None and seen.on_map and (entered or self._struck is None):
+            self._struck = now, turn, foe, self._mode or seen.mode, as_it_stands(gd, turn, foe)
+        self._mode, self._under = seen.mode, hover.target(gd, seen, enemies)
+        if self._struck is None:
+            return []
+        at, me, foe, mode, before = self._struck
+        if not seen.on_map or seen.mode == hover.LOOK or as_it_stands(gd, me, foe) != before:
+            self._struck = None
+        elif now - at > QUIET:
+            self._struck = None
+            line = silent(gd, me, foe, mode, shoots is not None and shoots(me, foe))
+            return [line] if line else []
+        return []
+
+    def update(self, gd, tsr_hdr: int, on: bool, enemies: List[int], chance: Optional[Callable[[int, int], str]] = None,
+               shoots: Optional[Callable[[int, int], bool]] = None, now: Optional[float] = None) -> List[str]:
+        """Keep DSCLOG's targeting up; returns lines for the log (an enemy chosen, a blow that did nothing). CHANCE(turn,
         chosen): what the one whose turn it is needs to hit the chosen one, as text for the line
-        (hitchance.line; "" or None for nothing)."""
+        (hitchance.line; "" or None for nothing); SHOOTS(turn, chosen): its missile weapon reaches it."""
         guest = gd.guest
         turn = gd.whose_turn() if gd.in_combat() else None
         active = bool(on and turn is not None and turn < game.PARTY_SIZE and enemies)
@@ -102,7 +177,7 @@ class Targeting:
         if self._seqs is not None:
             steps = ((seqs[0] - self._seqs[0]) & 0xFFFF) - ((seqs[1] - self._seqs[1]) & 0xFFFF)
         self._seqs = seqs
-        out = []
+        out = self._nothing_came(gd, tsr_hdr, turn if active else None, enemies, time.monotonic() if now is None else now, shoots)
         if not active or turn != self._turn:
             self.chosen = None  # (a new turn: chosen again)
         self._turn = turn

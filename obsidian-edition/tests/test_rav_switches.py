@@ -244,7 +244,7 @@ class Sequel:
         """The pointer put on THING's figure (the game's own word for what is under it too), and two of the
         Loader's passes: the pointer's label waits for two looks that agree."""
         left, top = struct.unpack_from("<hh", self.mem, self._map_record(thing) + hover.MAP_LEFT)
-        struct.pack_into("<hh", self.mem, DS * 16 + usable.POINTER, left + 4, top + 4)
+        struct.pack_into("<hh", self.mem, DS * 16 + targeting.POINTER, left + 4, top + 4)
         struct.pack_into("<H", self.mem, DS * 16 + hover.UNDER, thing)
         return self.tick() + self.tick()
 

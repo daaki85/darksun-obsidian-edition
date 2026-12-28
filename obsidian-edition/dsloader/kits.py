@@ -100,13 +100,13 @@ SHINOBI_FIRST, WIZARD_LAST = 6, 68  # (wizard spells are 0 to WIZARD_LAST)
 RAV_SHINOBI_SPELLS = ((6, 1), (2, 1), (9, 1), (4, 1), (11, 1), (322, 1), (323, 1), (324, 1), (325, 1),
                       (17, 2), (19, 2), (12, 2), (13, 2), (15, 2), (25, 3), (29, 3), (35, 3), (30, 3),
                       (44, 4), (50, 4), (40, 4), (41, 4), (49, 4),
-                      (65, 5), (86, 7))  # (Summon Shadow, Mass Invisibility: past 20th, SHINOBI_HIGH's slots)
+                      (65, 5), (74, 6), (337, 6), (86, 7))  # (Summon Shadow, Improved Haste, Mislead, Mass Invisibility: past 20th, SHINOBI_HIGH's)
 # Dragon Kings' rogues (Wake of the Ravager; Daaki's phase 3, 2026-12-17): any thief from ROGUE_FIRST, with AD&D's
 # tables, casts illusionist spells on ROGUE_SLOTS (spell levels 1-7 by thief level 21-30, the 30th's on) at its
 # thief level less ROGUE_CAST_LESS, learning one at each level up as the Shinobi does, from RAV_ROGUE_SPELLS
 # (Dragon Kings' illusionist list as the sequel has it: Spook, Blur, Invisibility, Mirror Image, Fear, Improved
 # Invisibility, Rainbow Pattern, Mass Invisibility; with Color Spray, Wall of Fog, Reflected Image, Blink,
-# Protection from Missiles and Summon Shadow at the levels with none); not one with a preserver's class. A
+# Protection from Missiles and Summon Shadow at the levels with none, and Mislead, the mod's); not one with a preserver's class. A
 # Shinobi's slots past 20th are SHINOBI_HIGH: the thief's four levels on, one more at each spell level it has.
 ROGUE_FIRST, ROGUE_LAST, ROGUE_CAST_LESS = 21, 30, 14
 ROGUE_SLOTS = ((2, 1, 0, 0, 0, 0, 0), (3, 2, 1, 0, 0, 0, 0), (4, 3, 2, 1, 0, 0, 0), (4, 4, 2, 2, 0, 0, 0),
@@ -116,8 +116,8 @@ SHINOBI_HIGH = tuple(tuple(n + 1 if n else 0 for n in (max(a, b) for a, b in zip
                                                                               ROGUE_SLOTS[min(i + 4, 9)])))
                      for i in range(10))
 RAV_ROGUE_SPELLS = ((4, 1), (11, 1), (323, 1), (324, 1), (17, 2), (19, 2), (12, 2), (25, 3), (35, 3),
-                    (44, 4), (41, 4), (49, 4), (65, 5), (86, 7))
-RAV_NEW_SPELLS = frozenset(range(320, 326))
+                    (44, 4), (41, 4), (49, 4), (65, 5), (337, 6), (86, 7))  # (337 Mislead, ravhigh.MISLEAD)
+RAV_NEW_SPELLS = frozenset((*range(320, 326), 337))
 RANGER_CLASSES = range(13, 17)
 # the charms (DSCLOG's KIT_CHARMS): Charm Person, Charm Monster, Domination, Charm Person or
 # Mammal, and the psionic Domination and Mass Domination
@@ -610,14 +610,14 @@ def rav_pick_top(known, most: int, new_spells: bool = True) -> int:
                 and (new_spells or spell not in RAV_NEW_SPELLS)), default=0)
 
 
-def pick_list(kid: int, known, most: int, new_spells: bool = True):
-    """The spells a character of kit KID may pick at a level up, for a Shinobi (PROBE_PICK_LIST):
-    its own up to spell level MOST that it doesn't know (KNOWN(spell) true), Fogbolt only with the
+def pick_list(kid: int, known, level: int, new_spells: bool = True):
+    """CHOOSE A SPELL's page of spell level LEVEL for a character of kit KID, for a Shinobi (PROBE_PICK_LIST):
+    its own of that level that it doesn't know (KNOWN(spell) true), Fogbolt only with the
     new spells on (game.NEW_SPELLS); None for others (the game's list)."""
     if kid != SHINOBI:
         return None
     return [spell for spell, lvl in SHINOBI_SPELLS
-            if lvl <= most and not known(spell) and (new_spells or spell not in game.NEW_SPELLS)]
+            if lvl == level and not known(spell) and (new_spells or spell not in game.NEW_SPELLS)]
 
 
 def move(kid: int) -> int:

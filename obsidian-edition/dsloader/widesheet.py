@@ -302,6 +302,7 @@ BLURBS = {
     "ore": "A chunk of ore hacked from a mine; on metal-poor Athas, worth the hauling.",
     "giant skull": "The great skull of a giant, bleached by sun and sand: a curiosity some collectors prize.",
     "rav key": "A key to some lock, worn smooth by its owner's hand.",
+    "medallion": "A medallion of carved stone, too wide to wear at the throat.",
     "egg": "The leathery egg of a giant snake, a delicacy to some.",
     "berries": "Berries from the forest's bushes, good to eat; the forest folk gather them.",
     "groza root": "A groza root, a hardy vegetable from a farm's dry fields.",
@@ -562,7 +563,7 @@ PACK_NAMES = {"Vulture": "vulture", "Shovel": "shovel", "Rope": "rope", "Junk": 
                                                  "Black Relic", "Face-Binder", "Worn Mysk")}}  # (story things by name, from the walkthrough)
 RAV_PACK_NAMES = {"Air drake hide": "air drake hide", "Fire drake hide": "fire drake hide", "Feyr Teeth": "feyr teeth",
                   "Voucher": "voucher", "Ore": "ore", "Skull": "giant skull", "Key": "rav key", "Egg": "egg",
-                  "Berries": "berries", "Groza root": "groza root", "Conch": "conch", "Cork": "cork",
+                  "Medallion": "medallion", "Berries": "berries", "Groza root": "groza root", "Conch": "conch", "Cork": "cork",
                   "Crowbar": "crowbar", "Plank": "plank", "Half of Flute": "half flute", "Flute": "flute",
                   "Rudder": "rudder", "Canvas": "canvas", "Mast": "mast", "Feather fan": "feather fan", "Dye": "dye",
                   "Tapestry": "tapestry", "Coal ember": "coal ember", "Thread": "thread", "Rune": "rune",

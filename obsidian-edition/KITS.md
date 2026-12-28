@@ -108,7 +108,7 @@ armour.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Stalker](#stalker) | +2 movement in a fight; +15 hide in shadows and move silently, hiding not halved indoors | light armour only (leather, hide or silk), where a ranger may wear any |
+| [Stalker](#stalker) | +2 movement in a fight; +15 hide in shadows and move silently, hiding not halved indoors; [sees in the dark](PLAYER-GUIDE.md#hitting) | light armour only (leather, hide or silk), where a ranger may wear any |
 | [Justifier](#justifier) | its chosen weapon spec specialized; no penalty for two weapons in any armour | one 1st-level priest spell slot from 10th level, in place of a ranger's |
 | [Seeker](#seeker) | priest spell slots from 6th level, cast at the ranger level less 5 | its sphere's weapon limits; no ranger's expertise with the bow |
 
@@ -147,8 +147,8 @@ A thief starts with a bone long sword, sling, leather chest armour.
 | Kit | Gives | Costs |
 |---|---|---|
 | [Swashbuckler](#swashbuckler) | a [warrior's THAC0](#a-warriors-thac0) with its weapon of choice; +2 fast-talking | bad luck: each thief skill roll 0 to 25 worse |
-| [Assassin](#assassin) | hiding not halved in daylight; a backstab one step deadlier | −15 pick pockets and open locks; light armour only |
-| [Shinobi](#shinobi) | a few preserver spells, from a list of its own, from 6th level | no other spells, even from a scroll; few weapons; no shield; light armour only |
+| [Assassin](#assassin) | hiding not halved in daylight; [sees in the dark](PLAYER-GUIDE.md#hitting); a backstab one step deadlier | −15 pick pockets and open locks; light armour only |
+| [Shinobi](#shinobi) | a few preserver spells, from a list of its own, from 6th level; [sees in the dark](PLAYER-GUIDE.md#hitting) | no other spells, even from a scroll; few weapons; no shield; light armour only |
 
 #### Swashbuckler
 
@@ -238,8 +238,8 @@ and you cast them at your cleric level.
 - **In Shattered Lands:** at spell level 4, Abjure, Cloak of Bravery, Cloak of Fear, Cure Serious Wounds, Free Action,
   Neutralize Poison and Protection from Evil 10' Radius. At level 5, Cure Critical Wounds, Dispel Evil and Raise Dead. At
   level 6, with the new priest spells on, Heal and Restore Youth.
-- **In Wake of the Ravager:** the druids' higher spells as well, such as Blade Barrier, Restore and Creeping Doom.
-  Whirlwind isn't among them, because it belongs to the air sphere.
+- **In Wake of the Ravager:** the druids' higher spells as well, such as Restore and Creeping Doom.
+  Whirlwind and Blade Barrier aren't among them, because they belong to the air sphere.
 
 **Healers and Lifebinders never know the harming spells.** These are Cause Light, Serious and Critical Wounds, Cause Disease,
 Poison, Slay Living and Harm. In Wake of the Ravager they are also Heartseeker, Energy Drain and Symbol of Pain. You can still
@@ -328,7 +328,7 @@ under one.
 | Kit | Race and classes | Gives | Costs |
 |---|---|---|---|
 | [Battle Dancer](#battle-dancer) | elf cleric/fighter | a dance as each fight starts: at best +1 to hit, damage and AC for some rounds; two weapons in light armour | long swords and bows only; no shield; −1 to hit, damage and AC for 1d8 rounds if it stumbles |
-| [Shadowblade](#shadowblade) | half-elf fighter/thief | +10 hide in shadows, +5 move silently; hides even beside an enemy; +1 fast-talking | −10 pick pockets; no shield; light armour only, even with its fighter class |
+| [Shadowblade](#shadowblade) | half-elf fighter/thief | +10 hide in shadows, +5 move silently; hides even beside an enemy; [sees in the dark](PLAYER-GUIDE.md#hitting); +1 fast-talking | −10 pick pockets; no shield; light armour only, even with its fighter class |
 | [Military Scout](#military-scout) | half-elf fighter/thief | under the open sky, +10 to four thief skills, +2 initiative, +1 to hit with a bow, sling or staff sling | under a roof, −5 to the same skills; never backstabs |
 | [Wilderness Avenger](#wilderness-avenger) | half-elf druid/fighter | +1 to hit and damage, in beast shape too; Cause Wounds spells do 1 more a die; hides and moves silently as a ranger, 5 a level | no healing spells; changing shape heals only half as much |
 | [Rescuer](#rescuer) | half-elf cleric/ranger | cures heal 1 more a die; +2 movement in a fight | their attacks from behind receive only a +1 to hit instead of +2; no shield |
@@ -538,12 +538,13 @@ slots.
 
 A **Shinobi** learns from this list, one spell at each thief level from 6 on:
 
-- **Level 1:** Gaze Reflection, Charm Person, Shield, Color Spray and Wall of Fog. With the new spells on, also Fogbolt,
-  Reflected Image, Spook and Friends.
+- **Level 1:** Gaze Reflection, Charm Person, Shield, Color Spray and Wall of Fog. With [the mod's new spells](MAGIC.md#the-mods-new-spells) on, also
+  Fogbolt, Reflected Image, Spook and Friends.
 - **Level 2:** Invisibility, Mirror Image, Blur, Detect Invisibility, Fog Cloud.
 - **Level 3:** Blink, Haste, Protection from Normal Missiles, Hold Person.
 - **Level 4**, from thief level 13: Improved Invisibility, Solid Fog, Confusion, Fear, Rainbow Pattern.
-- **In Wake of the Ravager**, past thief level 20: Summon Shadow (level 5) and Mass Invisibility (level 7).
+- **In Wake of the Ravager**, past thief level 20: Summon Shadow (level 5), from 23 Improved Haste and Mislead (level 6),
+  and from 25 Mass Invisibility (level 7).
 
 A new Shinobi in Wake picks one spell for every thief level from 6 on. Cast them from **USE → MAGE**. If you bring a Shinobi
 over, rest once to get the slots.
@@ -554,18 +555,18 @@ Only Wake of the Ravager has [these levels](CHARACTERS.md#in-wake-of-the-ravager
 
 | Kit | Past Shattered Lands' levels |
 |---|---|
-| [Ravager](#ravager) | base AC 2 at 11th-12th, 1 at 13th-14th, 0 from 15th |
-| [Grove Warden](#grove-warden) | goes on 1 better every 3 druid levels: 5 at 15th, 6 at 18th, and on |
+| [Ravager](#ravager) | base AC 2 at 11th and 12th level, 1 at 13th and 14th, and 0 from 15th |
+| [Grove Warden](#grove-warden) | AC still improves by 1 every 3 druid levels: by 5 in all at 15th, 6 at 18th, and so on |
 | Battle Mage, Crusader, Mind Warrior | an expert's 5/2 attacks a round from the kit's class's 13th level ([Weapon specs](WEAPON-SPECS.md#attacks-a-round)) |
-| [Seeker](#seeker), [Shinobi](#shinobi) | slots 3 3 3 1 at 14th, 4 4 3 1 at 15th, 4 4 3 2 from 16th; casting level 11 at most |
-| [Shinobi](#shinobi) | from 21st, slots to 7th-level spells (7 7 7 7 6 5 3 from 26th) and its thief level less 5 with no most ([Kits' spell slots](#kits-spell-slots)) |
+| [Seeker](#seeker), [Shinobi](#shinobi) | spell slots 3 3 3 1 at 14th level, 4 4 3 1 at 15th and 4 4 3 2 from 16th. The casting level stops at 11 |
+| [Shinobi](#shinobi) | from 21st level, slots for spells up to 7th level (7 7 7 7 6 5 3 from 26th). The casting level is then the thief level less 5, with no limit ([Kits' spell slots](#kits-spell-slots)) |
 | Any thief | from 21st, a thief's illusions ([Magic: spell slots](MAGIC.md#spell-slots)) |
-| [Justifier](#justifier) | slots on to 3 2 2 from 16th (none before 10th, as in Shattered Lands); casting level 7 at most |
+| [Justifier](#justifier) | more slots, up to 3 2 2 from 16th level. The casting level stops at 7 |
 | [Spellarcher](#spellarcher) | spell arrows +3 from its 13th preserver level |
 | [Elementalist](#elementalist) | a 7th-level slot at 14th, as a cleric's |
-| Battle Mage, Crusader, Elementalist | slots on by their class's tables to 30th ([Kits' spell slots](#kits-spell-slots)) |
-| Battle Mage, Arcanist | past 10th, the fixed hit points a level: a Battle Mage 2, an Arcanist 1, as a preserver's 1 (in Wake of the Ravager; Shattered Lands' 11th, a preserver's last there, still gives them the preserver's 1) |
-| Gladiator, fighter (and Myrmidon) | a weapon spec more every 4 gladiator levels past 9th; a fighter's second weapon spec at 13th ([Weapon specs](WEAPON-SPECS.md#past-13th-level)) |
+| Battle Mage, Crusader, Elementalist | more slots at every level to 30th, from their class's tables ([Kits' spell slots](#kits-spell-slots)) |
+| Battle Mage, Arcanist | past 10th level, a fixed number of hit points each level: 2 for a Battle Mage and 1 for an Arcanist, as for any preserver. In Shattered Lands both get 1 at 11th |
+| Gladiator, fighter (and Myrmidon) | one more weapon spec every 4 gladiator levels past 9th, and a fighter's second one at 13th ([Weapon specs](WEAPON-SPECS.md#past-13th-level)) |
 
 The rest goes on as before: a warrior's THAC0 (1 at best), the Assassin's backstab, a thief's skills (95 at most) and a Mind
 Warrior's PSP.
@@ -601,14 +602,14 @@ neutral and a ranger good.
 
 | Kit | Can't dual to | Why |
 |---|---|---|
-| Seeker, Justifier | cleric | their own priest slot tables would take the new class's slots' place |
-| Shinobi | preserver | its own wizard slot table would take the new class's slots' place |
-| Swashbuckler, Crusader, Battle Mage, Mind Warrior | fighter, gladiator, ranger | a [warrior's THAC0](#a-warriors-thac0) is already their kit's |
+| Seeker, Justifier | cleric | the kit has a table of priest slots of its own, which would replace a cleric's |
+| Shinobi | preserver | the kit has a table of wizard slots of its own, which would replace a preserver's |
+| Swashbuckler, Crusader, Battle Mage, Mind Warrior | fighter, gladiator, ranger | the kit already gives them [a warrior's THAC0](#a-warriors-thac0) |
 | Arena Champion, Sentinel | druid, preserver | their gift needs a shield, which those classes can't hold |
-| Brute | psionicist, air cleric | it needs a two-handed melee weapon, and a psionicist can use none, nor an air cleric (its only one, the cahulaks, a Brute can't use) |
-| Stalker | thief | its +15 to hiding would add to a thief's own skills |
-| Grove Warden | gladiator | its AC would add to a gladiator's own, which betters with level too |
-| Healer | ranger of air, earth or fire | its sphere is water's only (after DUAL to a ranger, the sphere menu offers WATER ONLY) |
+| Brute | psionicist, air cleric | it needs a two-handed melee weapon. A psionicist can use none, and an air cleric only the cahulaks, which a Brute can't use |
+| Stalker | thief | its +15 to hiding would come on top of a thief's own skills |
+| Grove Warden | gladiator | its AC would come on top of a gladiator's, which also improves with level |
+| Healer | ranger of air, earth or fire | a Healer has the sphere of water and no other, so the menu for a ranger's sphere offers WATER ONLY |
 
 A Brute can still become a cleric of earth, fire or water. A character in an older save can have several kits, and the Effects
 screen lists the oldest first.

@@ -118,6 +118,21 @@ class RulesTests(unittest.TestCase):
                             want = sum(v for _, v in shroud) + (max(night, 0) if shroud else night)
                             self.assertEqual(struct.unpack("<h", struct.pack("<H", g.get("ax")))[0], want)
 
+    def test_night_vision(self):
+        """A thief with Night Vision (NIGHT_EYES) has no moonlight's or starlight's penalty; magical darkness and an
+        undead's +1 are as anyone's, and a target's own Night Vision does nothing."""
+        for sequel in (False, True):
+            g = helpers.Game(sequel)
+            g.word(g.ds * 16 + (0x4206 if sequel else 0x494A), self.TARGET)
+            g.word(helpers.STACK * 16 + 0x818, self.ATTACKER)
+            for mine, its, night, want in ((1, 0, -1, 0), (1, 0, -3, 0), (1, 0, 1, 1), (1, 0, 0, 0), (0, 1, -3, -3),
+                                           (2, 0, -3, -daynight.DARK_BLIND), (1, 2, -3, daynight.DARK_BLIND)):
+                for thing, state in ((self.ATTACKER, mine), (self.TARGET, its)):
+                    g.cpu.mem_write(g.profiles + 2 * thing, bytes([(0, worldlights.NIGHT_EYES, worldlights.NIGHT_EYES | worldlights.IN_DARK)[state]]))
+                with self.subTest(sequel=sequel, mine=mine, its=its, night=night):
+                    self.call(g, "dark_hit", ax=night & 0xFFFF)
+                    self.assertEqual(struct.unpack("<h", struct.pack("<H", g.get("ax")))[0], want)
+
     def test_no_backstab(self):
         for sequel in (False, True):
             g = helpers.Game(sequel)

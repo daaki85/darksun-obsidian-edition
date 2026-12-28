@@ -9,7 +9,7 @@ from collections import Counter
 from itertools import product, zip_longest
 from typing import Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from .idlerounds import LONGEST, Loop, Rounds, held
+from .idlerounds import LONGEST, Rounds, held
 from .idlewhole import Places, around, places, together, whole
 
 Rows = List[List[Optional[int]]]

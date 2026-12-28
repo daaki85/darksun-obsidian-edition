@@ -22,7 +22,7 @@ script_fixed applies them all to GPLDATA.GFF's bytes, with the talk portraits ma
 and reports/ravager-walkthrough-bugs-2026-11-28.md.
 """
 
-from typing import Dict, List, Tuple
+from typing import Dict, Iterator, List, Tuple
 
 from . import gff, gpl, pensasks, ravportraits, scriptfixes
 from .ravager import SCRIPT_FILE, RavagerError
@@ -254,6 +254,15 @@ SCRIPT_FIXES.update({name: (n, at, bytes.fromhex(old), bytes.fromhex(new))
 #   (its own roll) was right.
 SCRIPT_FIXES.update({f"ambush_warning_{script}": (script, at, bytes.fromhex("18cd01a8"), bytes.fromhex("18cd0046"))
                      for script, at in ((234, 0x2BA), (187, 0x12A0))})
+#   portal_rune: the last rune in the portal of the King's House (GPL 20 at 261h): "NAME adds the final element of  to the
+#   portal's magical field" had no element, since the experience is given first by another script (GPL 27), and coming back
+#   from one clears the script's own words. The line is printed first now, then the experience: the same commands.
+_XP, _LINE = (bytes.fromhex(t) for t in (
+    "188703d98f003e026f140070001b",
+    "674f0062920583cd00304f0062b1802501224f006292054187264e683a68ca83369dd87620cbb32edcbbba20df9900304f006281004f0062920541d37a0e"
+    "9a32a0e1bf974c3b13f341b70e7d38f0ec419b4e5d991620d3d1066d9879e8cbcd074de83669cd95077d3d3420c283a68e5bf162d3bb3a00604f00629205"
+    "e1d7673ca837e641c37f7cbc9703"))
+SCRIPT_FIXES["portal_rune"] = (20, 0x261, _XP + _LINE, _LINE + _XP.replace(bytes.fromhex("3e026f"), bytes.fromhex("3e02f9")))
 #   potion_clock_*: Xarax's potions (GPL 229, the hours left in global number 113, counted down by GPL 197 and
 #   a rest's GPL 218 while number 112, the potion, is set) shared their clock with the earth temple's own count
 #   (GPL 200, which sets 113 to 100 as its area starts and counts it down, back to 100 at 0) and GPL 325 to 328's
@@ -456,6 +465,7 @@ TEXT_FIXES = (
     (79, 0x11B9, "an orecar as large as this one", "an ore car this large"),
     (79, 0x16A2, "The orecar begins to roll", "The ore car rolls"),
     (81, 0x5FD, "mine car", "ore car"),
+    (85, 0x286, "all said how", "said how"),  # (some of the three may have died)
     (85, 0x513, "Melody said you knew about the orecar problem.", "Melody said you knew why the ore car stopped."),
     (85, 0x513, "I'll fix the orecar.", "I'll fix Behemoth."),
     (85, 0x513, "Why do you call the orecar 'Behemoth?'", "Why is the ore car called 'Behemoth'?"),
@@ -475,6 +485,7 @@ TEXT_FIXES = (
     (164, 0x604, "You're prophecies", "Your prophecies"),
     (173, 0x11EA, "suppose to find", "supposed to find"),
     (174, 0xA1F, "in the mines who's digs like", "in the mines who digs just like"),
+    (182, 0x1638, "Matthias is certain", "Matthias was certain"),  # (he may be dead by then)
     (182, 0x1844, "It would be disaster", "It would be a disaster"),
     (184, 0x36C, "struck by jolt", "struck by a jolt"),
     (248, 0x3C3, "Its a pleasure", "It's a pleasure"),
@@ -851,6 +862,76 @@ SCRIPT_DETOURS += (
         "order_asks_again"),
     scriptfixes.Repair(278, 0x3BD, _GLAD, _GLAD_ONCE, "order_glad_once", _GLAD_PLACES))
 
+# Ptar's cave (GPL 39): with a thief leading, "Meggyn's steps fall silently on the gravel." and its like came up every four
+# seconds of the clock, a click each, standing still or not, and took the clicks meant for the walk (playtest 2026-12-27).
+# The first line, and one after half a minute away, stay (local 1); of the others one in ten is shown. The checks go on.
+_STEPS = bytes.fromhex("2a18e28e01d78f01e1")
+_STEPS_SELDOM, _STEPS_PLACES = _code(
+    _test("(", ("var", 142, 1), "==", ("n", 0), ")", "and", "(", "(", ("op", gpl.Op(0, 0x52, [("n", 9)])), ")", "!=", ("n", 0), ")"),
+    "if", b"\x15", "endif", _STEPS)
+SCRIPT_DETOURS += (scriptfixes.Repair(39, 0x2A4, _STEPS, _STEPS_SELDOM, "silent_steps_seldom", _STEPS_PLACES),)
+
+# The four murderers of the lower mines (object 264, GPL 271) flee from cave to cave, and after the last they stop at
+# 7,4 in Black Furrow, "waiting to kill you": their walk's script ended there with nothing after it, so they stood by
+# the party until somebody struck them (playtest 2026-12-27, the original's own). Now the one whose script runs looks
+# for the party's leader, and within MURDERERS_SEE squares they attack as they do when struck (GPL 272 at 1).
+MURDERERS_SEE = 9
+_MURDERERS_STOP = bytes.fromhex("6f00000000910108")
+_MURDERERS, _MURDERERS_PLACES = _code(
+    _test("(", ("op", gpl.Op(0, 0x80, [scriptfixes.ACTOR, ("var", 137, 38)])), ")", "<", ("n", MURDERERS_SEE)), "if",
+    _MURDERERS_STOP, gpl.encode_op((0x14, [("n", 1), ("n", 272)])), "endif")
+SCRIPT_DETOURS += (scriptfixes.Repair(271, 0x61D, _MURDERERS_STOP, _MURDERERS, "murderers_attack", _MURDERERS_PLACES),)
+
+# Velden's watch over the armor he makes (GPL 120 at 90Dh) goes by a time that is 0 in a save without an order, so met there
+# "Your armor's done." came up at once (one playtest of 2026-12-27, after an older save was loaded; three tries didn't
+# bring the watch along). Without an order (flag 311) he says nothing now.
+_ARMOR_WATCH = bytes.fromhex("16e28929d28a02e18500")
+_ARMOR_ORDERED, _ARMOR_PLACES = _code(_test(("var", 141, 311), "==", ("n", 0)), "if", bytes((scriptfixes.EXIT,)), "endif",
+                                      _ARMOR_WATCH)
+SCRIPT_DETOURS += (scriptfixes.Repair(120, 0x90D, _ARMOR_WATCH, _ARMOR_ORDERED, "armor_only_ordered", _ARMOR_PLACES),)
+
+# Things handed over that were laid on the floor without a word (playtest 2026-12-27). Acar's note for Boric went to a
+# square of his office, and to the leader (GPL 27 at 491, the ground if the pack is full) only if it couldn't lie there:
+# the leader gets it now. The Cup of Life taken from its font (GPL 165) lay at the leader's feet. It goes into the pack
+# now, and to the floor only if there is no room, or if the font has been drunk from: how many drinks are left (its field
+# 7, CUP_FULL in a new one) can be set only on the floor.
+CUP_FULL = 2
+_NOTE_LAID = bytes.fromhex("18e28c25910b918f018f308f088f068f00e1d78f00")
+_CUP = ("n", -30002)
+_CUP_LAID = bytes.fromhex("09892518e28c259175328f01892189228f068f00e13e0566168200b280280107")
+_CUP_BACK, _CUP_PLACES = scriptfixes.flow(
+    _test("(", ("var", 130, 0), "!=", ("n", CUP_FULL), ")"), (scriptfixes.IF, "full"), (scriptfixes.JUMP, "laid"),
+    ("label", "full"), bytes((scriptfixes.ENDIF,)),
+    _test("(", ("op", gpl.Op(0, 57, [("n", 1), _CUP, scriptfixes.ACTOR, ("n", 9999)])), ")", "==", ("n", 0)),
+    (scriptfixes.IF, 0x566), ("label", "laid"), _CUP_LAID)
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(128, 0x1D87, _NOTE_LAID, _test(("n", 1), "==", ("n", 1)), "acar_hands_the_note"),
+    scriptfixes.Repair(165, 0x546, _CUP_LAID, _CUP_BACK, "cup_to_the_pack", _CUP_PLACES))
+
+# The mushroom bought in Rattlenook (GPL 286) was laid at 11,57, where the party stands to talk, among the poisonous
+# ones: nobody saw it, and the walkthrough takes it for never given (playtest 2026-12-27). It goes into a pack now; with
+# no room it is laid there as before. Either is read first: her face came up over it at once.
+_MUSHROOM = ("n", -30029)
+_LAYS = (gpl.encode_op((scriptfixes.PRINT, [("n", 98), ("str", "she lays your mushroom on the ground.")])),
+         bytes.fromhex("18e28c2591754d8f018f0b8f398f068f00e1d78f00"), (scriptfixes.IF, 0x8F6),
+         bytes.fromhex("2591754d8f018f0b8f3f8f068f00"), bytes((scriptfixes.ENDIF,)),
+         bytes.fromhex("228f3189288f078f01"))  # (at 11,57, else at 11,63; one use in it)
+_HANDED, _HANDED_PLACES = scriptfixes.flow(
+    _test("(", ("op", gpl.Op(0, 57, [("n", 1), _MUSHROOM, scriptfixes.ACTOR, ("n", 9999)])), ")", "==", ("n", 0)),
+    (scriptfixes.IF, "handed"), scriptfixes.say("she lays your mushroom on the ground. "), _LAYS[1],
+    (scriptfixes.IF, "laid"), _LAYS[3], ("label", "laid"), *_LAYS[4:],
+    ("label", "handed"), (scriptfixes.ELSE, "end"),
+    scriptfixes.say("she hands you your mushroom. "),
+    ("label", "end"), bytes((scriptfixes.ENDIF,)), scriptfixes.WAITS)
+SCRIPT_DETOURS += (scriptfixes.Repair(286, 0x8A9, scriptfixes.flow(*_LAYS)[0], _HANDED, "mushroom_to_the_pack", _HANDED_PLACES),)
+
+# Ptar (GPL 46), once the contest of the rocks was won, said "She's yours!" and gave the key of Magnolia's chains though
+# she was free already (flag 91, GPL 47 at 280h; playtest 2026-12-27): he says "What you want now, little ones?" then,
+# his words for later.
+_PTAR_GIVES = bytes.fromhex("18e28d72d78f00e1")
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(46, 0x1D50, _PTAR_GIVES,
+                       _test("(", ("var", 141, 114), "+", ("var", 141, 91), ")", "==", ("n", 0)), "ptar_nothing_to_give"),)
 
 # Asquir pays 250 XP for each Charisma check that calms him, fifteen questions in all, and only some of them stop
 # being asked: the rest paid at every visit. Each pays once now, by a bit of its own in ASQUIR_CALMED (a number no
@@ -1022,6 +1103,77 @@ TEXT_FIXES += (
     (225, 0x603, "at least 24 hours", "at least 4 hours"),
     (225, 0x760, "in a day or so", "in a few hours"),
     (221, 0x115E, "in a day or so", "in a few hours"),
+    # what the playthroughs of 2026-12-27 still met. (GPL 236 at 5A7h showed its writer's note on the trap; "Silvan" of the
+    # temple, in GPL 216, 223 and 226, is a man of his own, not the healer Silvain)
+    (9, 0x71E, "unmistakeable", "unmistakable"),
+    (33, 0x1170, "about his area", "about this area"),
+    (38, 0xFF1, "pry root the root", "pry the root"),
+    (40, 0x1894, "for awhile", "for a while"),
+    (48, 0x7DC, "for awhile", "for a while"),
+    (55, 0xC64, "I have not time", "I have no time"),
+    (69, 0x1622, "Guards, Let", "Guards, let"),
+    (72, 0x332, "for awhile", "for a while"),
+    (72, 0x879, "I've have the dye", "I have the dye"),
+    (73, 0x321, "Tyrean", "Tyrian"),
+    (73, 0x9AB, "Tyrean", "Tyrian"),
+    *((script, at, "!", " experience points!")  # ("Each party member receives 50000!", as GPL 124 ends it)
+      for script, at in ((5, 0x29C), (10, 0x12F2), (19, 0xD8), (20, 0x343), (162, 0x509))),
+    # (the name of whoever leads stands right before these five)
+    (16, 0x643, "does not find", " does not find"), (222, 0x112B, "bashes at", " bashes at"),
+    (228, 0x33C, "marvels at", " marvels at"), (264, 0x4FC, "has jammed", " has jammed"),
+    (75, 0x613, "is are shaken", " is shaken"),
+    (35, 0x134F, "At the village", "at the village"),
+    (201, 0x9B, "Tell me about something about", "Tell me something about"),
+    (201, 0xCAE, "I'd like hear about", "I'd like to hear about"),
+    (201, 0xECE, "young ones eyes", "young ones' eyes"),
+    (242, 0x1061, "have you lead", "have you led"),
+    (243, 0x151C, "affect my escape", "effect my escape"),
+    (254, 0x114C, "There is wall", "There is a wall"),
+    (10, 0x1D6, "You are a tougher than", "You are tougher than"),
+    (18, 0xA66, "about and easily", " about and easily"),
+    (76, 0x971, "useable", "usable"),
+    (76, 0x16AD, "the mines comes first", "the mines come first"),
+    (76, 0x1891, "your mate gave died", "your mate died"),
+    (79, 0x1491, "tries to upright the car", "tries to right the car"),
+    (80, 0x1278, " pick, sending", "pick, sending"),
+    (86, 0x734, "useable", "usable"),
+    (98, 0x191, "This is a real progress. Where's my quill.", "This is real progress. Where's my quill?"),
+    (98, 0x13E7, "to over-reaction", "to prevent an over-reaction"),
+    (118, 0x10D6, "for awhile", "for a while"),
+    (119, 0xA43, "useable", "usable"),
+    (119, 0xCF6, "useable", "usable"),
+    (132, 0x839, "volcanos", "volcanoes"),
+    (148, 0x752, "have much need", "has much need"),
+    (160, 0x156, "I should to talk", "I should talk"),
+    (160, 0x7A6, "are doing what", "is doing what"),
+    (161, 0x521, "appear to scholarly", "appear to be scholarly"),
+    (171, 0x163, "one of the them", "one of them"),
+    (181, 0x78, "she invokes", "she inspires"),
+    (187, 0xD1C, "pulls it taught", "pulls it taut"),
+    (187, 0x15AB, "S-sorval", "S-Sorval"),
+    (187, 0x16D6, "N-nortemus", "N-Nortemus"),
+    (191, 0x2, "assumably", "presumably"),
+    (191, 0x3D, "ringing mountains", "Ringing Mountains"),
+    (191, 0x139, "veiled alliance", "Veiled Alliance"),
+    (191, 0x10AC, "cower then the water", "cower when the water"),
+    (195, 0x188E, "ringing mountains", "Ringing Mountains"),
+    (201, 0x1A0, "ringing mountains", "Ringing Mountains"),
+    (201, 0x2E5, "volcanos", "volcanoes"),
+    (206, 0x174B, "You name has", "Your name has"),
+    (212, 0x119B, "volcanos", "volcanoes"),
+    (218, 0x551, "there is folded", "there is a folded"),
+    (229, 0x1F2E, "never know him", "never known him"),
+    (232, 0x501, "ringing mountains", "Ringing Mountains"),
+    (236, 0x5A7, "Runner has a chance to run away without the trap being sprung", "Runner sees a chance to slip away from the trap, and bolts!"),
+    (250, 0x5ED, "would horde", "would hoard"),
+    (252, 0x99E, "Jestrism", "Jestris"),
+    (254, 0xD79, "or horde", "or hoard"),
+    (257, 0xB5E, "KalaK", "Kalak"),
+    (267, 0x3B, "Sorry to not disturb you", "Sorry to disturb you"),
+    (328, 0x1318, "Make Sense! What are you taking about?!", "Make sense! What are you talking about?!"),
+    (329, 0x359, "for awhile", "for a while"),
+    (330, 0x889, "for awhile", "for a while"),
+    (330, 0x13A5, "Again, thank you again", "Thank you again"),
 )
 
 
@@ -1046,6 +1198,60 @@ def _arrive(region, at, original, actor, x, y, gate, script, name):
     now, places = _code(gate, "if", _test("(", distance, ")", "==", ("n", 999)), "if",
                         spawn, "endif", "endif", was, extra)
     return scriptfixes.Repair(region, at, was, now, name, places)
+
+
+FACE = 0x54  # (the command that sets the talk window's face)
+
+# The Sultan's two tent guards (GPL 59) take their faces (155, 156) in the talk's first lines, which the talk
+# they open themselves as the party comes near (their box trigger's part, 260h) never runs: they spoke with no
+# face, and the Journal called them Narration. That part's own way in gives them theirs.
+_THEIR_LINE = bytes.fromhex("418926168f018e00")
+_GUARD_FACE, _GUARD_IF = _code(
+    gpl.encode_op((FACE, [("n", 156)])), _test(("field", 32806, [0]), "==", ("n", -476)), "if",
+    gpl.encode_op((FACE, [("n", 155)])), "endif", _THEIR_LINE)
+SCRIPT_DETOURS += (scriptfixes.Repair(59, 0x311, _THEIR_LINE, _GUARD_FACE, "tent_guards_faces", _GUARD_IF),)
+
+
+PICK_GIVEN, HIRED = 1024, 2048  # (number 136's)
+BACK_ALREADY = "Back already? There's still plenty of ground to grub."
+
+
+def _remember() -> Iterator[scriptfixes.Repair]:
+    """People who forget what the party did or was told."""
+    local = scriptfixes._flag  # (a talk's own flag set)
+    # Ptar: "Who is the girl?" leads to buying her, and to her key, with her already free (his flag 1). And the offer he
+    # turns down as a weakling's left the same menu up, for the same answer each time: he has said his last word, as
+    # when the same offer is made in his other menu.
+    yield scriptfixes.Repair(46, 0x6A7, local(8), gpl.encode_op((0x16, [
+        ("expr", [("var", 142, 1), "==", ("n", 0)]), ("var", 14, 8)])), "ptar_sold_her_free")
+    sold = bytes.fromhex("168f04872d")
+    yield scriptfixes.Repair(46, 0x143A, sold, local(3) + sold, "ptar_repeats_himself")
+    # Masina: "That's all I need about Magnolia." (flag 12) was never taken back, so that asking again gave no
+    # questions; and the one about enemies (19), which has its answer, was never offered.
+    yield scriptfixes.Repair(65, 0x10C9, local(14), local(14) + local(12, 0) + local(19), "masina_asked_again")
+    # Kimindi: with the pick hers, money still made her ask for one, and on the next visit she dug with her hands
+    # again. The talks here keep who has been met in the bits of number 136, 1 to 512; the next one is hers.
+    paid, met = bytes.fromhex("217ffe1388"), ("var", 135, 136)
+    yield scriptfixes.Repair(274, 0x730, paid, paid + local(10, 0) + gpl.encode_op((0x16, [
+        ("expr", ["(", met, "|", ("n", PICK_GIVEN), ")"]), ("var", 7, 136)])), "kimindi_has_her_pick")
+    asks = gpl.encode_op((0x16, [("expr", ["(", met, "&", ("n", PICK_GIVEN), ")", "==", ("n", 0)]), ("var", 14, 6)]))
+    for at in (0x48B, 0x605):
+        yield scriptfixes.Repair(274, at, local(6), asks, f"kimindi_hands_{at:x}")
+    # The Pickmen's man in Stumbledowns took the party on, then met it as strangers and hired it again. He opens with
+    # the work now, and the question that follows his offer is there at once.
+    new, hired = (["(", met, "&", ("n", HIRED), ")", sign, ("n", 0)] for sign in ("==", ">"))
+    ends = scriptfixes.WAITS
+    yield scriptfixes.Repair(282, 0x4D3, ends, ends + gpl.encode_op((0x16, [
+        ("expr", ["(", met, "|", ("n", HIRED), ")"]), ("var", 7, 136)])), "pickmen_hire")
+    first = local(0)
+    now, places = _code(first, _test(*hired), "if", local(8), gpl.encode_op((scriptfixes.PRINT, [
+        ("n", 98), ("str", BACK_ALREADY)])), bytes((scriptfixes.ENDIF, scriptfixes.JUMP, 0, 0x9E)), "endif")  # (past his question, to its ENDIF)
+    yield scriptfixes.Repair(282, 0x22, first, now, "pickmen_know_their_own", places)
+    yield scriptfixes.Repair(282, 0xA4, local(2), gpl.encode_op((0x16, [("expr", new), ("var", 14, 2)])),
+                             "pickmen_offer_once")
+
+
+SCRIPT_DETOURS += tuple(_remember())
 
 
 # The farmer sets 301 only after mentioning his wife. The shadow haunts the
@@ -1321,6 +1527,26 @@ def _last_shots():
 
 
 SCRIPT_DETOURS += tuple(_last_shots())
+
+
+def _runner_is_dead():
+    """Runner's death in the halflings' cave of the snake tunnels is told by their own script (GPL 237 at 140h), which a
+    death by a lasting cloud or wind never runs. The dagger in Runner's hand cast such a Whirlwind round them both
+    (ravager's weapon_bonus_cast mends that; a caster's own cloud still may), and then Halla went on asking for a plan
+    for ever. She and Leaftop now see for themselves, so stuck saves go on too."""
+    # Runner has come and seen the party (flag 534), hasn't got away (526), isn't known to be dead (536), and is nowhere.
+    seen = _test(("var", 141, 534), "and", "(", ("var", 141, 526), "==", ("n", 0), ")", "and",
+                 "(", ("var", 141, 536), "==", ("n", 0), ")", "and", "(", ("var", 137, 32), "==", ("n", 0), ")", "and",
+                 "(", "(", ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", -7)])), ")", ">=", ("n", 999), ")")
+    # (what the death script sets, but Runner's last words: the flag and the quest's number)
+    told = gpl.encode_op((0x16, [("n", 1), ("var", 13, 536)])) + gpl.encode_op((0x16, [("n", 50), ("var", 7, 26)]))
+    for script, at, old, who in ((240, 0x5E, "18cd020ed78f01", "halla"), (242, 0x4, "18cd0218d78f01", "leaftop")):
+        old = bytes.fromhex(old)
+        now, reloc = _code(seen, "if", told, "endif", old)
+        yield scriptfixes.Repair(script, at, old, now, f"runner_dead_{who}", reloc)
+
+
+SCRIPT_DETOURS += tuple(_runner_is_dead())
 
 
 def script_fix_names() -> List[str]:

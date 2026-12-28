@@ -97,7 +97,7 @@ Most of the mod works the same way in both games, [the keys](PLAYER-GUIDE.md#the
 
 ### Travelling and shopping
 
-- For the forest, take the road to Humbleton, which is two hours from Tyr. For the Jann Oasis, ask the caravan master at Tyr's main gate. The caravan takes two days, and two more to come back.
+- For the forest, take the road to Humbleton, which is two hours from Tyr. For the Jann Oasis, ask the caravan master at Tyr's main gate. The caravan takes ten days, and ten more to come back.
 - After dark, feyrs hunt in the streets of Tyr. In Shadow Square elves trade and gamble until morning.
 - You can rest at a fire ring, or in a room that you have paid for [at an inn](MAGIC.md#resting).
 - Shops take 10% off on festival days. A shopkeeper's own discount, such as Tasarla's for friends of the Veiled Alliance, is added to the one for your leader's Charisma.

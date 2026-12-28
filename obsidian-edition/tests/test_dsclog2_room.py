@@ -76,14 +76,15 @@ class RoomTests(unittest.TestCase):
         for spell, obj, resume, mode in ((92, ravager.FIST_OBJECT, 0x86887 - 0x86720, 2),
                                          (88, 0, 0, 0), (self.equs["HS_LAERAL"], 0, 0, 1)):
             with self.subTest(spell=spell):
-                m.set(CS=TSR, SS=STACK_SEG, SP=0x100, BP=0x200, SI=0, DI=0)
+                m.set(CS=TSR, SS=STACK_SEG, SP=0x100, BP=0x200, SI=0, DI=0, DS=0x8000)
                 m.mu.mem_write(STACK_SEG * 16 + 0x206, struct.pack("<H", spell))
                 m.mu.mem_write(STACK_SEG * 16 + 0x100, struct.pack("<HHH", 0x100, STACK_SEG, 2))
                 target = STACK_SEG * 16 + 0x100 + resume
-                m.mu.emu_start(base + self.sections["image"]["hs_summon"], target, count=40)
+                m.mu.emu_start(base + self.sections["image"]["hs_summon_s"], target, count=80)
                 self.assertEqual((m.reg("DI"), m.reg("SI"), m.reg("CS"), m.reg("IP")),
                                  (88, obj, STACK_SEG, 0x100 + resume))
-                self.assertEqual(m.mu.mem_read(base + self.sections["image"]["hs_blade_now"], 1)[0], mode)
+                tail = base + self.equs["TAIL_PARAS"] * 16
+                self.assertEqual(m.mu.mem_read(tail + self.sections["tail"]["hs_blade_now"], 1)[0], mode)
 
     def test_no_warnings(self):
         """nasm says nothing: a word past FFFFh ("word data exceeds bounds") is the segment overflowing,
@@ -108,8 +109,11 @@ class RoomTests(unittest.TestCase):
         need, kept, room = (self.equs[name] for name in ("UMB_NEED", "UMB_KEPT", "UMB_ROOM"))
         now = (f"`IMAGE_END` {end:,}, so {SEGMENT - end:,} bytes of the segment free, {SEGMENT - MARGIN - end:,} past "
                f"`MARGIN`; `UMB_NEED` {need:,} and `UMB_KEPT` {kept:,} paragraphs of the {room:,}")
-        if now not in page_text():
-            self.fail(f"DEVELOPMENT-INTERNALS.md gives another build's figures. Its \"Now\" should say: {now}")
+        tail = f"the tail {self.sections['tailz']['tail_end']:,} bytes of its own {SEGMENT:,}. Upper memory"
+        left = f"{room - kept:,} paragraphs, {(room - kept) * 16:,} bytes, for the segment and the tail together"
+        for figures in (now, tail, left):
+            if figures not in page_text():
+                self.fail(f"DEVELOPMENT-INTERNALS.md gives another build's figures. Its \"Now\" should say: {figures}")
 
     def test_the_tail_and_the_install_fit_their_segments(self):
         for part, end in (("tailz", "tail_end"), ("install", "install_end")):

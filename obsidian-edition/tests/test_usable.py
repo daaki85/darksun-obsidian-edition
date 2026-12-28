@@ -5,7 +5,7 @@ import struct
 import unittest
 from unittest import mock
 
-from dsloader import combatlog, game, labels, rings, shadows, targeting, usable
+from dsloader import combatlog, game, hover, labels, rings, shadows, targeting, usable
 
 DS = 0x5000
 LOAD = DS - game.DGROUP
@@ -109,7 +109,7 @@ def world(fight: bool = False) -> game.GameData:
             struct.pack_into("<H", m, at + usable.TRIGGER_NEXT, n + 1 if k + 1 < len(entries) else usable.NO_TRIGGER)
             n += 1
     struct.pack_into("<hh", m, DS * 16 + targeting.CAMERA, 1000, 500)
-    struct.pack_into("<hh", m, DS * 16 + usable.POINTER, 205, 100)  # (on Kurzak)
+    struct.pack_into("<hh", m, DS * 16 + targeting.POINTER, 205, 100)  # (on Kurzak)
     if fight:
         struct.pack_into("<H", m, DS * 16 + game.IN_COMBAT, 1)
         struct.pack_into("<H", m, (DS - game.FIGHT_STATE_FROM_DS) * 16 + game.FIGHT_STATE_ON, 1)
@@ -140,6 +140,28 @@ def ring_tab(gd):
 
 
 class WhatIsMarked(unittest.TestCase):
+    def test_a_ring_goes_under_a_picture_that_hangs_from_its_point(self):
+        """A body's picture hangs down and right from its point: its ring is asked for under the picture (UNDER_PICTURE),
+        its name just over it. One that stands on its point, or whose picture isn't loaded yet, keeps a plain ring."""
+        gd = world()
+
+        def picture(thing, left, top, wide, high, slot=5):
+            at = DS * 16 + targeting.MAP_THINGS + thing * 32
+            x, y = struct.unpack_from("<hh", gd.guest.mem, at + targeting.MAP_FEET)
+            gd.guest.mem[at] = hover.MAP_SHOWN
+            struct.pack_into("<hh", gd.guest.mem, at + hover.MAP_LEFT, x + left, y + top)
+            struct.pack_into("<H", gd.guest.mem, at + hover.MAP_PICTURE, slot)
+            gd.guest.mem[at + hover.MAP_WIDTH], gd.guest.mem[at + hover.MAP_HEIGHT] = wide, high
+
+        picture(BODY, 0, 0, 34, 18)
+        picture(CHEST, -11, -15, 24, 16)
+        picture(POT, 0, 0, 0xFF, 0xFF, slot=hover.NONE)
+        found = {m.thing: m for m in usable.marks(gd)}
+        self.assertEqual([found[t].aside for t in (BODY, CHEST, POT, GUARD)], [True, False, False, False])
+        self.assertEqual(found[BODY].up, usable.UP_OVER)
+        table = usable.ring_table(list(found.values()), (1000, 500))
+        self.assertEqual((table[BODY], table[CHEST], table[POT]), (usable.RING | usable.UNDER_PICTURE, usable.RING, usable.RING))
+
     def test_marks(self):
         """People with a talk trigger, foes on another side, doors, containers, bodies, things a
         trigger names and items to pick up; not the party, the dead, a neutral with nothing to

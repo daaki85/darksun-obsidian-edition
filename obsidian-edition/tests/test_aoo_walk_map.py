@@ -31,7 +31,7 @@ class WalkWarningTests(unittest.TestCase):
 
         # Camera at (640, 720) puts the walk pointer over (50, 52).
         struct.pack_into("<hh", mem, ds + targeting.CAMERA, 640, 720)
-        struct.pack_into("<hh", mem, ds + usable.POINTER, 168, 120)
+        struct.pack_into("<hh", mem, ds + targeting.POINTER, 168, 120)
         struct.pack_into("<HH", mem, ds + hover.ON_MAP, 1, hover.NONE)
         struct.pack_into("<H", mem, ds + hover.MODE, hover.WALK)
         count, labels = aoo.Count(), fixture.Names()

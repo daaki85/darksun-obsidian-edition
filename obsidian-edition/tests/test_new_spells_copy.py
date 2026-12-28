@@ -40,7 +40,7 @@ from test_core import build_gff  # noqa: E402
 from test_rav_switches import Sequel, SwitchTests  # noqa: E402
 
 SL = os.environ.get("DSUN_SL")
-NEW_RECORDS = range(ravspells.FIRST, ravhigh.SPELLS_END)  # (the records the copy gains: DATA 320-336)
+NEW_RECORDS = range(ravspells.FIRST, ravhigh.SPELLS_END)  # (the records the copy gains: DATA 320-337)
 
 
 def resources(new_spells, but=()):
@@ -54,7 +54,7 @@ class InCopyTests(unittest.TestCase):
     """ravspells.in_copy: whether a RESOURCE.GFF's bytes hold the new spells' records."""
 
     def test_the_records_are_320_to_336(self):
-        self.assertEqual((NEW_RECORDS[0], NEW_RECORDS[-1], len(NEW_RECORDS)), (320, 336, 17))
+        self.assertEqual((NEW_RECORDS[0], NEW_RECORDS[-1], len(NEW_RECORDS)), (320, 337, 18))
         self.assertEqual(ravhigh.SPELLS_END, ravlog.SPELLS_END)  # (the dice log's table ends with them too)
 
     def test_a_copy_with_every_record_has_them(self):

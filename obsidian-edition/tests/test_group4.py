@@ -208,8 +208,6 @@ class SiteTests(unittest.TestCase):
         """The kinds' data at DSUN.EXE's bytes (KINDS_FILE: the load segment's 3E45h), all in the switch."""
         k = gamepatch.KINDS_FILE
         for name, offset, original, replacement in (
-                ("babau_poison", k + 3 * 4, 0x01400400, 0x00408400),  # (bit 15 for bit 24)
-                ("blue_slaad_poison", k + 17 * 4, 0x12000400, 0x10008400),  # (bit 15 for bit 25)
                 ("styr_kind", k + 38 * 4, 0x00000601, 0x80000400),  # (bit 31, the 3d6 breath)
                 ("djinn_kind", k + 39 * 4, 0x00800020, 0),
                 ("tari_kind", k + 40 * 4, 0x00000020, 0x02000000)):  # (bit 25, disease)

@@ -63,16 +63,17 @@ def fire_bits(gd, bits: int, members: int) -> int:
                if (bits & DN_SUN_MAP or bits >> m & 1) and fire_sun(gd.sheet(m), True))
 
 
-def night_to_hit(sheet: bytes, bits: int, target_lit: bool = False) -> Optional[Tuple[str, int]]:
+def night_to_hit(sheet: bytes, bits: int, target_lit: bool = False, sees: bool = False) -> Optional[Tuple[str, int]]:
     """What the night adds to an attacker's to hit (its sheet SHEET), BITS header_bits': ("undead at night", 1),
     ("moonlight", -1) or ("starlight", -3) for any attack by a race without infravision at a target not
-    standing in a light (TARGET_LIT: worldlights.lit_things, Daaki's 2026-12-08), else None."""
+    standing in a light (TARGET_LIT: worldlights.lit_things, Daaki's 2026-12-08), but by a thief with Night
+    Vision (SEES: nightvision.py), else None."""
     if not bits & DN_NIGHT or len(sheet) <= game.SHEET_RACE:
         return None
     race = sheet[game.SHEET_RACE]
     if race == game.UNDEAD:
         return ("undead at night", UNDEAD_HIT)
-    if bits & DN_DARK and race in NO_INFRAVISION and not target_lit:
+    if bits & DN_DARK and race in NO_INFRAVISION and not target_lit and not sees:
         return ("starlight", -STARLIGHT) if bits & DN_STARLIGHT else ("moonlight", -MOONLIGHT)
     return None
 

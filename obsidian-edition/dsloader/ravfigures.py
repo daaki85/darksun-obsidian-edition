@@ -71,6 +71,11 @@ SEATING_AND_BEDS = (522, 523, 541, 543, 544, 545, 546, 626, 627, 632, 633, 634, 
 OPENABLE = (631, 1112, 1113, 1136, 2825, 3250)  # Two stored states, each with its original SCMD.
 FURNITURE = SHELVES + STORAGE + TABLES + SEATING_AND_BEDS + OPENABLE
 
+# Parts of buildings and of Kalak's statue that the import took for furniture and made lower: the game's own again. Each
+# meets another picture or the wall's own drawing (doorsteps, a chimney's foot, a window's flower box, the two stairs at
+# Tyr's west wall, the middle of the statue), so the ground showed through the statue and the stairs.
+BUILDING_PARTS = (243, 252, 255, 327, 341, 2899, 2923, 2924, 2925, 2926)
+
 # Only these bottom rows take the Tyr scale. Keep cushion faces, brazier smoke and the tips of the polearms intact.
 BASE_ROWS = {628: 14, 629: 11, 630: 11, 1342: 9, 2166: 16, 2167: 16, 2630: 22, 2697: 9, 2698: 9, 2699: 9, 2732: 22, 2733: 22,
              2763: 14, 2767: 14, 2796: 43,
@@ -363,6 +368,8 @@ def object_chunks(chunks: gff.Chunks, data: Optional[dict] = None) -> gff.Chunks
     out = _for("OBJEX.GFF", chunks, data)
     if not out:
         return {}
+    for picture in BUILDING_PARTS:
+        out.pop(("BMP ", picture), None)
     out.update({key: _recoloured(out[key], OLIVE) for key in MOSSY if key in out})
     _volcano_floor(chunks, out)
     fire = ("BMP ", 648)

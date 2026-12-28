@@ -12,7 +12,7 @@ import random
 import re
 import tkinter as tk
 from tkinter import ttk
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional
 
 from . import art, game, inventoryart, kits, theme
 
@@ -259,7 +259,7 @@ class Card(ttk.Frame):
         self.vars["thief"].set((f"{skills_label}: " + ", ".join(f"{name} {n}%" for name, n in thief))
                                if thief else "")
         self.vars["slots"].set("\n".join(f"{kind} spells left: {game.slots_text(levels)}"
-                                         + (" (no spells in armour)" if no_spells else "") for kind, levels in slots))
+                                         + (" (no spells in armour)" if no_spells and kind == "Wizard" else "") for kind, levels in slots))
         for row, label in self.rows.items():
             label.grid() if self.vars[row].get() else label.grid_remove()
         race = number(get("Race", "")) or 0

@@ -198,7 +198,7 @@ class SpellArrows:
         who = gd.creature_name(member)
         if arrow.spell in RETIRED or not is_spellarcher(gd, member) or not knows(gd, member, arrow.spell):
             return pickpocket.Attempt(f"{who} can't weave {arrow.spell_name} into arrows.", [])
-        if gd.no_spells(member):  # (a multiclass preserver in armour casts nothing: restrict.no_spells)
+        if gd.no_spells(member):  # (preserver spells, which armour stops: restrict.no_spells)
             return pickpocket.Attempt(f"{who} can't weave spell arrows in armour.", [])
         name = NAMES[arrow.name].decode().lower()
         stack = next(((index, item) for index, item, _ in gd._worn(member)

@@ -75,6 +75,22 @@ class SpellPageTests(unittest.TestCase):
                 self.assertEqual(bytes(mu.mem_read(at + page, 4)), bytes(4))        # (the page is shut)
                 self.assertEqual(word(mu, DATA * 16 + number), 0xFFFF)              # (no item on it)
 
+    def test_the_words_come_back_after_level_and_cancel(self):
+        """LEVEL's end calls the opening's last part (from its drawing on) and goes on with the stack it had."""
+        places = {gamepatch: (0x858B4, 0x858C1, 0x85C37), ravager: (0x934D1, 0x934DE, 0x93876)}
+        for module, (tail, words, after) in places.items():
+            frame, end = patch(module, "spell_words_frame"), patch(module, "spell_words_stay")
+            base = tail & ~0xF
+            mu = machine(b"")
+            mu.mem_write(CODE + frame.offset - base, frame.replacement)
+            mu.mem_write(CODE + end.offset - base, end.replacement)
+            mu.mem_write(CODE + tail - base, b"\x90" * (words - tail) + bytes.fromhex("6a01c9cb"))  # (its own end)
+            mu.reg_write(r.UC_X86_REG_BP, 0x7777)
+            stop = CODE + after - base
+            mu.emu_start(CODE + end.offset - base, stop, count=100)
+            self.assertEqual((mu.reg_read(r.UC_X86_REG_IP), mu.reg_read(r.UC_X86_REG_SP), mu.reg_read(r.UC_X86_REG_BP)),
+                             (stop, STACK, 0x7777))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -13,6 +13,9 @@ container's list is linked again from what stays, or given back to the game's fr
 nothing does (as the game leaves an emptied container: +08h 9999). What was taken, and what stayed,
 is in the dice log, with the purse's sound.
 
+A few containers have no list of their own: their things follow them in the list of their map thing (+04h; Shattered
+Lands' Black Maze, the ceramic pot with the Serpent Boots, where T took nothing and said nothing, 2026-12-28).
+
 Coins need no room: they go into the party's purse, as a click on them in the window does (YOU GET 350$), full
 backpacks or not (the playtest's, 2026-12-27: they filled a cell of a pack, or stayed behind). The money got, or that
 something had to stay, floats over the leader (Loot.word)."""
@@ -72,22 +75,27 @@ def plain_weapon(gd: GameData, rec: bytes) -> bool:
 
 def _contents(gd: GameData, it: ring.Items, thing: int) -> Optional[Tuple[int, int]]:
     """(the container's item, its list's thing) for map thing THING, or None (not a container,
-    or empty)."""
+    or empty). The list's thing is THING itself for a container whose things follow it there."""
     if not 0 <= thing < ring.THING_COUNT:
         return None
     kind, item = it.thing(thing)
     if kind != game.THING_ITEM or not 0 <= item < game.NO_ITEM:
         return None
-    contents, = struct.unpack_from("<H", it.item(item), ring.ITEM_CONTENTS)
-    if not 0 <= contents < ring.THING_COUNT or it.thing(contents)[0] != game.THING_ITEM:
-        return None
-    return item, contents
+    rec = it.item(item)
+    contents, = struct.unpack_from("<H", rec, ring.ITEM_CONTENTS)
+    if 0 <= contents < ring.THING_COUNT and it.thing(contents)[0] == game.THING_ITEM:
+        return item, contents
+    after, = struct.unpack_from("<H", rec, game.ITEM_NEXT)
+    return (item, thing) if contents == NONE and after < ring.ITEM_RECORDS else None
 
 
 def _relink(gd: GameData, it: ring.Items, container: int, contents: int, kept: List[int],
             write: Callable[[int, bytes], None]) -> None:
-    """The container's list made KEPT, in order; its thing given back to the free list if empty."""
+    """The container's list made KEPT, in order; its thing given back to the free list if empty. A list the container
+    itself heads keeps it first, and its thing."""
     ds = gd.ds * 16
+    if it.thing(contents)[1] == container:
+        kept = [container] + kept
     if kept:
         for item, after in zip(kept, kept[1:] + [game.NO_ITEM]):
             write(it.items + item * game.ITEM_SIZE + game.ITEM_NEXT, struct.pack("<H", after))
@@ -167,7 +175,7 @@ def take(gd: GameData, thing: int, mode: int) -> Loot:
     if found is None:
         return Loot([], False)
     container, contents = found
-    records = dict(it.chain(contents, inside=False))
+    records = {i: rec for i, rec in it.chain(contents, inside=False) if i != container}
     names = {i: gd.item_label(rec, gd.item_type_record(rec)) for i, rec in records.items()}
     plain = [i for i, rec in records.items() if mode == NO_PLAIN_WEAPONS and plain_weapon(gd, rec)]
     if plain and len(plain) == len(records):
