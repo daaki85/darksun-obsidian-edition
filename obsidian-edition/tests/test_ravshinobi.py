@@ -560,6 +560,28 @@ class ShinobiTests(unittest.TestCase):
                     with self.subTest(level=level, shinobi=shinobi, known=len(known)):
                         self.assertEqual(self.reg("eax"), want)
 
+    def test_high_page(self):
+        """PICK_LIST at 6th level: Mislead (337) on the page of a preserver, a thief past 20th and a Shinobi who doesn't
+        know it, off it once known, with the new spells' rule alone; the game's own spells of the page kept for the
+        preserver, the thieves' cut to their own (Improved Haste, 74, the Shinobi's)."""
+        page_at = (GDS + USE_WHO_SEG) * 16 + 7
+        mislead, page = 337, [69, 70, 74, 76]
+        for who, sheet, rules_hi, own in (
+                ("preserver", wotr_sheet((PRESERVER,), (12,), 1, 1), RULE_HI_KITS, page),
+                ("thief", wotr_sheet((THIEF,), (27,), 1, 0), RULE_HI_TABLES, []),
+                ("Shinobi", wotr_sheet((THIEF,), (23,), 1, SHINOBI_BYTE), RULE_HI_KITS, [74])):
+            for known in ((), (mislead,)):
+                for new_rule in (RULE_NEW_SPELLS, 0):
+                    self.rules(new_rule, rules_hi)
+                    self.member(2, sheet, known)
+                    self.reader(2)
+                    self.mu.mem_write(GDS * 16 + 0x43EC, struct.pack("<H", 6))
+                    self.mu.mem_write(page_at, struct.pack("<4H", *page))
+                    self.interrupt("pick_list", eax=len(page))
+                    got = list(struct.unpack(f"<{self.reg('edi')}H", self.mu.mem_read(page_at, 2 * self.reg("edi"))))
+                    with self.subTest(who=who, known=known, new=new_rule):
+                        self.assertEqual(got, own + ([mislead] if new_rule and not known else []))
+
     def test_high_own(self):
         """SH_OWN by whose: a thief's own list (RAV_ROGUE_SPELLS) alone, at their levels; the Shinobi's its own."""
         for byte, rules_hi, mine in ((0, RULE_HI_TABLES, dict(kits.RAV_ROGUE_SPELLS)),

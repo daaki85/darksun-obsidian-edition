@@ -674,6 +674,8 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   takes a click.
 - **Ending a turn by hand**: [Fights rule 8](#fights) (a click ON the figure opens its END menu, E
   there is END TURN; E with no menu up opens the Effects screen).
+- **A new spell's pick is played for each class that learns it**: a spell written in a save skips CHOOSE A SPELL, so a page
+  that never offers it goes unseen (Mislead, logs/2026-12-28-mislead.md).
 - **Level-up screens block everything**: CHOOSE A SPELL (a preserver's new level, mid-fight) waits
   for a spell's icon to be clicked; the watchdog reports it as STUCK. `levelup.sh` finds it (its
   scroll's rollers) and clicks the first spell (113, 71: the grid of [CHOOSE A SPELL at

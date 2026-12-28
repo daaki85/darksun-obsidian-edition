@@ -1231,10 +1231,10 @@ cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (
   new spell's number on an item now asks `NS_HELD` first whether the item has that power: the USE screen's right
   click reaches the same INFO, and read UNKNOWN for every new spell. Tests: `tests/test_ravhigh.py`.
 
-**Mislead** (337, 6th level; thieves past 20th and Shinobi alone, the sequel) is one more of `ravhigh`'s: Improved
+**Mislead** (337, 6th level; preservers, Shinobi and thieves past 20th, the sequel) is one more of `ravhigh`'s: Improved
 Invisibility's record on the caster, with the summons' bit (+11h bit 0) so the game calls its summoning routine too. Its known
-bit is the sheet's +36h bit 7 (`NS_THIEF_AT`; the game never touches that byte, `CR_PICKS` clears the bit), and its level's
-`NS_THIEVES` mark keeps it off a preserver's page. DSCLOG2's part, all in the tail:
+bit is the sheet's +36h bit 7 (`NS_MISLEAD_AT`; the game never touches that byte, `CR_PICKS` clears the bit). `NS_PAGE_ADD` puts it on
+CHOOSE A SPELL's page, which `SH_PAGE_CUT` cuts to a thief's own spells. DSCLOG2's part, all in the tail:
 
 - **The call.** A spell on the caster alone goes past the summoning call (7E48Eh, `jmp 7E70Bh`). Site 168 is there too
   (`SELF_CAST`; every site number is taken, so `HS_SUMMON` knows the place by its way back) and goes to the call's own test.

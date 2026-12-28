@@ -189,10 +189,10 @@ class DoubleTests(unittest.TestCase):
 
 class SpellTests(unittest.TestCase):
     def test_who_learns_it(self):
-        """6th level, for a thief past 20th and a Shinobi; no preserver's."""
+        """6th level, for a preserver (test_ravshinobi's test_high_page), a thief past 20th and a Shinobi."""
         self.assertIn((ravhigh.MISLEAD, 6), kits.RAV_ROGUE_SPELLS)
         self.assertIn((ravhigh.MISLEAD, 6), kits.RAV_SHINOBI_SPELLS)
-        self.assertEqual(ravhigh.THIEVES, {ravhigh.MISLEAD})
+        self.assertEqual(ravhigh.LEVELS[ravhigh.MISLEAD], 6)
 
     def test_record(self):
         """Improved Invisibility's record, on the caster alone, 1 round a level, with the summons' bit."""
