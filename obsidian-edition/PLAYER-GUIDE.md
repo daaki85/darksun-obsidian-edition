@@ -382,7 +382,8 @@ The spell is a risk, because if it fails, the character is gone for good. The ch
 If it works, they come back with 1 HP and have lost a point of Constitution for good, which can also lower their maximum HP.
 They can't attack, cast or move in a fight until you rest, or cast Heal or Free Action on them.
 
-One switch in the Loader's [options](LOADER.md#the-options-tab-at-a-glance) turns off both the bleeding and the risk in Raise Dead.
+One switch in the Loader's [options](LOADER.md#the-options-tab-at-a-glance) brings back each game's own rules. Nobody bleeds then.
+In Shattered Lands, Raise Dead always works. In Wake it can still fail, but less often with a Constitution of 14 or more.
 
 **In Wake** there is also Reincarnation, a [level 6 wizard spell](MAGIC.md#wake-of-the-ravager). It works even on elves,
 but the character comes back as a member of a random new race.

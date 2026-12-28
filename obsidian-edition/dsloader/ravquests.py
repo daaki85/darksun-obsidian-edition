@@ -62,10 +62,12 @@ QUESTS: Tuple[Quest, ...] = (
                   (All(F(126), F(5), F(333)), "The three relics are found. The Veiled Alliance is looking for the "
                                               "Lord Warrior's hiding place."))),
     # (number 85's bit 8 as it is taken from its frame, bit 6 as it hangs there again; 160 to 162: it, the thread
-    # and the dye are at the loom, Utella's or the party's own work there, all three cleared as it is mended)
+    # and the dye are at the loom, Utella's or the party's own work there, all three cleared as it is mended: nothing
+    # tells a mended one in the pack from the torn one, so the first note fits both)
     Quest("torn-tapestry", "The torn tapestry", "The Veiled Alliance",
           "The mended tapestry hangs in the Veiled Alliance's archives again.",
-          "A torn tapestry was taken from its frame in the Veiled Alliance's archives. A skilled weaver could mend it.",
+          "A torn tapestry was taken from its frame in the Veiled Alliance's archives. "
+          "Mended on a loom, it could hang there again.",
           given=(B(85, 8),), done=(B(85, 6),), confidence=MEDIUM, sites=((72, 3844), (72, 4864)),
           stages=((All(F(160), F(161), F(162)), "The torn tapestry is at the loom in the jann camp, with all it needs."),
                   (All(F(160), F(161)), "The torn tapestry is at the loom in the jann camp. It still needs a worm dye."),

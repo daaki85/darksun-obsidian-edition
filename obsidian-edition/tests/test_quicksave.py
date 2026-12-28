@@ -271,6 +271,11 @@ class PolicyTests(unittest.TestCase):
         with open(os.path.join(self.dir, "SAVB03.SAV"), "wb") as f:
             f.write(SAVE)
         self.assertEqual(title(), ({b"B"}, 2))
+        for cut in (b"", SAVE[:-1]):  # (cut off as it was written: the newest whole one instead)
+            with self.subTest(cut=len(cut)):
+                with open(os.path.join(self.dir, "SAVB03.SAV"), "wb") as f:
+                    f.write(cut)
+                self.assertEqual(title(), ({b"Q"}, 6))
 
     def test_camping_leaves_the_keys_to_the_game(self):
         """The party in the game's camp (its F9 breaks it): the keys the game's, and no autosave."""

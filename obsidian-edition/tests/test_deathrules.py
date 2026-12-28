@@ -294,6 +294,18 @@ class RaisingTests(Case):
         self.assertEqual(self.raise_up(100), [])
         self.assertEqual(self.state(0), (1, game.STATUS_OKAY))
 
+    def test_switched_off_in_the_sequel(self):
+        """Its own Raise Dead rolls all the same: what comes of it is left as the game made it, and nothing is told."""
+        self.rules.on = False
+        with mock.patch.object(type(self.gd), "sequel", True):
+            self.rules.raising.rolled = 97  # (the book's failure, the game's success)
+            self.assertEqual((self.raise_up(), self.state(0)), ([], (1, game.STATUS_OKAY)))
+            self.put(0, hp=0, status=5)
+            self.tick()
+            self.rules.raising.rolled = 100
+            self.put(0, status=deathrules.GONE)
+            self.assertEqual((self.tick(), self.state(0)), ([], (0, deathrules.GONE)))
+
     def test_the_sequels_own_roll(self):
         """Its d100 is the one that counts: kinder than the book from CON 14 up, so made a failure here."""
         with mock.patch.object(type(self.gd), "sequel", True):
