@@ -78,7 +78,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Things drawn wrong, round six** (branch `claude/drawing-leftovers`, from the playtests of 3.0.1; for the release after it)
 
-- **Fixed: the game** (both games): two of the party no longer share a square, one hiding the other, when a fight starts while somebody walks (`fight_apart`,
+- **Fixed: the game** (both games): two of the party no longer share a square, one hiding the other, when a fight starts while somebody walks, nor does one of them
+  share a follower's square (`fight_apart`,
   `party_apart`, `member_apart`; source and check in `playtest/spread/`).
 - **Fixed: the game** (both games): the menu button's flames go out after a click on it (`map_button_out`); PICK A PSIONIC POWER is written in light words
   (`power_words_*`); a long DAM line stays inside View Character's frame (`view_dam_place`).

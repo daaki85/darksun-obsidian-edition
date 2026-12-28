@@ -1,6 +1,7 @@
 ; spread.asm: the routine that sets the party out round the leader, written shorter so that it can also be asked
-; about a party that is out already: whoever stands on another member's square is put on a free one then, and
-; nobody else moves (gamepatch.py's "party_apart", ravager.py's "party_apart" and "member_apart"; see build.py).
+; about a party that is out already: whoever stands on another member's square, or on that of somebody who can follow
+; the party (things 0 to 47; a step can end there as a fight starts), is put on a free one then, and nobody else
+; moves (gamepatch.py's "party_apart", ravager.py's "party_apart" and "member_apart"; see build.py).
 ; -DSL: 1587h:3109h. -DRAV -DPART_ALL: the sequel's in its overlay, 1E81h; -DRAV -DPART_ONE: the one it calls for each
 ; member, 1969h:2C9Eh. A word DOS or the overlay manager fills in stays where it was: "at" puts the code there.
         bits 16
@@ -33,20 +34,19 @@ FEET    equ 10                  ; (so nobody is given a tenth place in one go)
         mov ax,[es:0x369]       ; the leader
         shl ax,5
         add ax,REC
+        add ax,[bp-8]           ; (out already: nobody's record, the leader is looked at like the others)
         mov [bp-0xa],ax
         jmp short member
 
-shares: ; ZF: to be put somewhere near DI: the party wasn't out (the leader's record then), or another member stands
+shares: ; ZF: to be put somewhere near DI: the party wasn't out (the leader's record then), or somebody else stands
         ; where SI's does (their own: DI is that already)
         cmp byte [bp-8],0
         jz .leader
-        xor bx,bx
+        mov bx,47*0x20
 .look:  cmp bx,si
-        jz .on
-        jmp short .compare
-.back:  jz .yes
-.on:    add bl,0x20
-        jns .look               ; (80h, after the fourth: no ZF)
+        jnz .compare
+.on:    sub bx,byte 0x20
+        jns .look               ; (after the first: no ZF)
 .yes:   ret
 .leader: mov di,[bp-0xa]
         ret
@@ -77,7 +77,8 @@ member: lea ax,[si+REC]
 shares.compare:                 ; (a square's two words at once)
         mov eax,[bx+REC+9]
         cmp eax,[si+REC+9]
-        jmp short shares.back
+        jz shares.yes
+        jmp short shares.on
 known:  at 0x3198
         db 0x26,0x80,0x7f,0x1c,0x01  ; cmp byte [es:bx+1Ch],1: Okay ("new_okay_1de08" is here)
         jnz lying
@@ -132,8 +133,10 @@ lying:  mov ax,[bp-0xc]
         push ax
         at 0x3228
         call 0x4211:0xac        ; (relocated): the nearest free square
-        add sp,4
-        push dword [bp-6]
+        pop eax
+        mov eax,[bp-6]
+        mov [si+REC+9],eax      ; (first, or it takes the mark off the square they leave, where the other one stays)
+        push eax
         push word [bp-2]
         at 0x323d
         call 0x1df3:0x3713      ; (relocated): there
@@ -201,7 +204,7 @@ BASE    equ 0x1e81
 ; Locals: -4 the leader's record (far), -6 80h if the party was out already, -5 1 for the view and the clock after it.
         push bp
         mov bp,sp
-        push ax
+        push ds
         push ax
         mov al,1
         xchg [0x13fa],al        ; the party is out from now on
@@ -217,17 +220,20 @@ BASE    equ 0x1e81
         mov ax,[es:0x369]       ; the leader
         imul ax,ax,0x25
         add ax,0x67bb
-        mov [bp-2],ds
         mov [bp-4],ax
         xor si,si
+        at 0x1eae
 member: mov ax,0x2e8            ; (filled in)
         mov es,ax
-        cmp [es:0x369],si
+        mov ax,[es:0x369]
+        or al,[bp-6]            ; (out already: nobody's number, the leader is looked at like the others)
+        cmp ax,si
         jz next
         imul bx,si,0x25
         mov ax,[bx+0x67bc]
-        cmp ax,-1               ; nobody
+        inc ax                  ; FFFFh: nobody
         jz next
+        dec ax
         shl ax,3
         les bx,[0x67b7]
         add bx,ax
@@ -267,9 +273,10 @@ next:   inc si
 %ifdef PART_ONE
 BASE    equ 0x2c9e
         org BASE
-; [bp+6]: the member, with 8000h only if they stand on another member's square; [bp+8] the leader's record (far).
+; [bp+6]: the member, with 8000h only if they stand on somebody else's square; [bp+8] the leader's record (far).
 ; Locals: -4 and -2 the place, -5 1 for someone on their feet, -6 FFh for "only if", a bit less for every place given
 REC     equ 0x67bb              ; the map's things, 25h bytes each: +1 its object, +0Ah and +0Ch its feet
+MARKED  equ 0x4142              ; the square each thing marked last (two words, across and down), which a move unmarks
         push bp
         mov bp,sp
         sub sp,4
@@ -292,6 +299,7 @@ put:    and byte [di+REC],0x7f
 
 own:    lea ax,[di+REC]         ; a free square near their own, not the leader's
         mov [bp+8],ax
+        mov [bx+MARKED+1],ah    ; (off the map: the mark stays on the square they leave, where the other one stands)
         jmp short put
 known:  at 0x2cd2
         db 0x26,0x80,0x7f,0x14,0x01  ; cmp byte [es:bx+14h],1: Okay ("new_okay_20b62" is here)
@@ -305,15 +313,16 @@ okay:   push si
         call record
         jmp short pose
 
-shares: xor bx,bx
+shares: mov bx,47*0x25
 .look:  cmp bx,di
         jz .on
         mov eax,[bx+REC+0xa]
         cmp eax,[di+REC+0xa]
-        jz own
-.on:    add bx,0x25
-        cmp bl,4*0x25
-        jb .look
+        jnz .on
+        imul bx,si,4
+        jmp short own
+.on:    sub bx,byte 0x25
+        jns .look
         jmp short lying         ; (on a square of their own: nothing to do)
 
 pose:   movzx bx,byte [es:bx+0x1f]  ; the way they face, 0 to 7
@@ -328,6 +337,7 @@ pose:   movzx bx,byte [es:bx+0x1f]  ; the way they face, 0 to 7
         add bx,ax
         mov dx,[es:bx]
         movzx ax,byte [di+REC+0x18]
+        mov byte [bp-5],1
         cmp ax,dx
         jz .same
         push dx
@@ -336,7 +346,6 @@ pose:   movzx bx,byte [es:bx+0x1f]  ; the way they face, 0 to 7
         call 0x21e0:0x271e      ; (relocated)
         add sp,4
 .same:  or byte [di+REC],1
-        mov byte [bp-5],1
         jmp short place
 
 lying:  cmp byte [bp-6],0
@@ -352,12 +361,14 @@ place:  les bx,[bp+8]
         push ax
         at 0x2d7b
         call 0x46bd:0xa2        ; (relocated)
-        add sp,4
-        push dword [bp-4]
+        mov eax,[bp-4]          ; (its two words come off the stack with the next call's)
+        push eax
+        xor al,1                ; (a dot off: the call does nothing for whoever is there already)
+        mov [di+REC+0xa],eax    ; (first, or it takes the mark off the square they leave, where the other one stays)
         push si
         at 0x2d8e
         call 0x21e0:0x4129      ; (relocated): on a free square there
-        add sp,6
+        add sp,10
         cmp byte [bp-5],0
         jz .mark
         mov ax,[di+REC+1]
