@@ -6162,6 +6162,7 @@ class LevelPickTests(unittest.TestCase):
         sheet[kitpages.KIT_BYTE] = kit
         sheet[0x24:0x24 + len(levels)] = bytes(levels)
         sheet[0x12:0x14] = b"\xff\x07"
+        sheet[4:8] = bytes.fromhex("00004041")  # (a ranger's species enemy, chosen: test_speciesenemy.py has the asking)
         for i, k in enumerate(chosen):
             sheet[0x14 + i] = k + 1
         mu.mem_write(self.SHEETS * 16 + member * 0x47, bytes(sheet))

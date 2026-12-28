@@ -66,6 +66,15 @@ def needs(log, **more):
 
 
 class PredictTests(unittest.TestCase):
+    def test_a_species_enemy(self):
+        """The 4 of the attacker's species enemy, for every weapon, unless its switch is off."""
+        log = fight()
+        self.assertEqual([need for _, need, *_ in needs(log, hated=4)], [3])
+        with mock.patch.object(dicelog.speciesenemy, "to_hit", return_value=("species enemy", 4)):
+            self.assertEqual([s.need for s in log._predict(0, FOE)], [3])
+            log.species.on = False
+            self.assertEqual([s.need for s in log._predict(0, FOE)], [7])
+
     def test_next_to_it_the_melee_weapon(self):
         """Next to the target: the weapon in hand only, THAC0 9 against AC 2."""
         log = fight()

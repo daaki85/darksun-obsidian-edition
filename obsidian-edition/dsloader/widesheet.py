@@ -5,7 +5,7 @@ import struct
 import tempfile
 from typing import Dict, Optional, Tuple
 
-from . import creationinfo, game, itemgate, itempowers, specialize
+from . import creationinfo, game, itemgate, itempowers, specialize, speciesenemy
 
 _session = None
 _pid = None
@@ -55,7 +55,7 @@ def publish(log):
         sheet = log.game.sheet(member)
         classes = sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3]
         names = " / ".join(game.CLASS_NAMES[c] for c in classes if c in game.CLASS_NAMES)
-        kit = log.game.kit(member) if names else ""
+        kit = speciesenemy.kit_line(log.game, member) if names else ""
         score = log.read_languages(member) if game.THIEF in classes else 255
         scores = (-128, -128)
         if names:

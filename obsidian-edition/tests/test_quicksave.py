@@ -1868,7 +1868,7 @@ class HelperTests(unittest.TestCase):
         def pressed(x, y, events=2):
             scene.call("pick_mouse", eax=events, ecx=x, edx=y)
             return scene.mu.reg_read(r.UC_X86_REG_AX)
-        for ids, up in (((), 0), ((3011,), 0), ((17500, 3011), 1), ((9, 17501, 3011), 1), ((3021,), 1), ((17503,), 0)):
+        for ids, up in (((), 0), ((3011,), 0), ((17500, 3011), 1), ((9, 17501, 3011), 1), ((3021,), 1), ((3090,), 1), ((17503,), 0)):
             listed(*ids)
             scene.call("our_key", eax=0x011B)
             self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, up, ids)

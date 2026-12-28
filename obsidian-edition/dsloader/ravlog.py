@@ -3530,6 +3530,8 @@ RavDiceLog.PASS = (
           quiet=False),  # (the chance to hit over the enemy under the pointer)
     _own("large", lambda log, now, loading: log._large.update(log.game, log.tsr_hdr)
          if log._large_bits() is not None else None, says=False),  # (the creature size rule: DSCLOG2's IS_LARGE)
+    _own("enemies", lambda log, now, loading: log.species.update(log.game, log.tsr_hdr, log.guest.allow)
+         if log.tsr_hdr is not None else None, says=False),  # (the rangers' species enemies: DSCLOG2's ENEMY_HIT)
     _own("casts", lambda log, now, loading: log._casts.update(log.game, log.tsr_hdr)
          if log.header_holds(areacasts.HEADER["wotr"] + 2) else None, says=False),  # (the area editor's casters: OWN SPELLS)
     _own("walls", lambda log, now, loading: log._walls.update(log.game, log.tsr_hdr)
@@ -3565,6 +3567,7 @@ RavDiceLog.PASS = (
     _own("saved_items", lambda log, now, loading: log._mend_items(), dicelog.LOADED, says=False),
     _take("mend_saves"),  # (a loaded party's saves as the game's routine puts them: savemend)
     _take("festival"),  # (a festival's day: tyrcalendar.festival_line)
+    _take("species_enemy"),  # (a ranger's asked for on the map: speciesenemy.Asking)
     _take("empty_lists"),  # (empty item lists an earlier Loader left: ring.mend_empty_lists)
     _take("itemwatch"),  # (an item gone from the party with nothing ordinary to show for it: the item report)
     _take("area_test"),  # (the area editor's "Test from here")

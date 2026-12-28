@@ -1158,3 +1158,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-28](2026-12-28-helper-room.md) | Five routines moved to the helpers' tails, both games: walks, dust and a leak tour on the new build |
 | [2026-12-28](2026-12-28-new-party-and-old-saves.md) | New parties, the death rules on and off, and 16 saves from 3.0.1 loaded into 3.0.2, both games; the arena's gate spoke too early |
 | [2026-12-28](2026-12-28-mixed-party-window.md) | A mixed party through 3.0.2's new things, talks and windows filmed in both games; the party walking out of the wide picture |
+| [2026-12-28](2026-12-28-species-enemies.md) | A ranger's species enemy: the window at creation, at level 2 and on the map, the choice kept, the music, both games and Recompiled |

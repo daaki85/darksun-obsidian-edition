@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Species enemies for rangers** (both games, branch `claude/ranger-species-enemy`; Daaki's rule, from the *Player's Handbook* and *The Complete Ranger's Handbook*)
+
+- **New**: a ranger picks one of nine kinds of foe on a window like the weapon specs', at creation, at ranger level 2 after a change of class, or on
+  the map with an older save, and has +4 to hit it. A Seeker picks from four evil kinds. The choice is kept in the character's sheet, so it goes
+  along to Wake of the Ravager ([how](obsidian-edition/DEVELOPMENT-CHARACTERS.md#species-enemies)). Its switch is on the Options tab.
+- **Dev**: both helpers change, so Recompiled needs new entry lists.
+
 **Weapons whose bonus was cast as a spell** (Wake of the Ravager, branch `claude/weapon-area-deaths`)
 
 - **Fixed**: Sandstrider (movement +1) set off a Whirlwind on every hit, and the Agafari Sage (INT +3) a Fogbolt. The game reads a weapon's bonus

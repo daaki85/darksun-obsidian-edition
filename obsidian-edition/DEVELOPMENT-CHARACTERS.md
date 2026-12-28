@@ -11,6 +11,7 @@ what the Loader reads and writes. The other rule changes are on [the rules page]
 
 - [Weapon specialization](#weapon-specialization)
   - [Weapon specialization in Wake of the Ravager](#weapon-specialization-in-wake-of-the-ravager)
+- [Species enemies](#species-enemies)
 - [Kits](#kits)
 - [Preservers' first spells](#preservers-first-spells)
 - [Psionic powers at creation](#psionic-powers-at-creation)
@@ -230,6 +231,34 @@ DUAL, `DUAL_KIT` (site 76) calls `WP_ASK`, DSCLOG's `LV_CHECK` there. The Loader
 warrior's weapon the +1 of its first pick (`ravfirstweapon.py`). Tests:
 `tests/test_ravweaponpicks.py`, `tests/test_ravfirstweapon.py`, `tests/test_ravkits.py`
 (`test_wp_fill_as_kinds_for`).
+
+## Species enemies
+
+([On the Characters page](CHARACTERS.md#species-enemies).) A ranger's +4 to hit one kind of creature, from the *Player's Handbook* p. 40 and
+*The Complete Ranger's Handbook* pp. 18-20; a Seeker's evil enemy is its p. 72. The nine kinds are wider than the books', so that
+each turns up in both games, and a Seeker has four of them (Daaki's pick, 2026-12-28). Ordinary soldiers are in none, since Wake has about
+200 Draxans, and neither are slimes and golems.
+
+- **Which creature is of which kind**: `speciesenemy.NAMES`, by the creature's name, then `RACES`, by its race. A member of the
+  party counts by race alone. A new creature that belongs to a kind needs its name there.
+- **Where the choice is kept**: the four bytes at +4 of the ranger's sheet. Bits 22-26 hold the kind; bit 30 set and bit 31 clear
+  mark the value as ours. Bits 0-21 are kept free for weapon proficiencies, and 27-29 for later. The games use the place for what a monster
+  is worth, and copy a member's experience there when that is the bigger number, which it never is with bit 30 set. Two patches a game
+  keep it: `enemy_kept_in_dual` (a class change cleared it) and `enemy_kept_from_kill` (a charmed member's defeat would have paid it out as experience).
+- **The to hit**: `SHARED_enemy_hit`, called from the night's (`NIGHT_HIT`), so every attack gets it. It reads `ENEMY_BITS`, half a byte a
+  combatant with a bit for each member, which the Loader keeps (`Enemies`). `hitchance.predict` counts the same 4 for the chance shown.
+- **The window**: `SHARED_enemy_pick`, the weapon window's code in a mode of its own (`LV_ENEMY`), with window 3090, buttons from 0x8E0
+  and background 10989 (`specieswindow.py`). The button ids are its own because the weapon window can open right after it.
+  It opens before the weapon window, which is bigger and hides it. It is 176 × 148 with twelve places, nine of them filled.
+- **A new member's sheet** still has what the last one made in the creation screen had there, so DONE clears it first (Wake: `ED_FRESH_T`).
+- **When it opens**: at creation's DONE (`ENEMY_NEW`), at a level gained as a ranger (`ENEMY_LEVEL`, so at the 2nd after a change of class),
+  and on the map when the Loader asks (`Asking`), once a load for each ranger with no choice. EXIT leaves the choice unmade.
+- **The art**: `species-window.zip` in `dsloader`, one palette index a pixel, 255 clear: `sl-panel`, `sl-face` and `sl-1` to `sl-9`, and the same
+  with `rav-`. They are Codex's (`species-enemy-art/` on `pr-assets`, 6491b66).
+  Their colours are those that every palette of the game shares, since the window opens on any map.
+- On Dark Sun Recompiled's wide screen the window is cut out whole, as the weapon window is (`pick_window` in `runtime/wide_creation.c`).
+
+Tests: `tests/test_speciesenemy.py`.
 
 ## Kits
 
