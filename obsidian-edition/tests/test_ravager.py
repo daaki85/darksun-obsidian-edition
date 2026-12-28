@@ -1826,7 +1826,7 @@ class GameFileTests(unittest.TestCase):
         from dsloader import gpl as gplmod, scriptfixes
         scripts, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
         old = scripts["GPL ", 165]
-        fixed = scriptfixes.repaired(165, old, [r for r in ravscripts.SCRIPT_DETOURS if r.script == 165],
+        fixed = scriptfixes.repaired(165, old, [r for r in ravscripts.SCRIPT_DETOURS if r.script == 165 and r.what != "cup_to_the_pack"],
                                      ravscripts.SEQUEL_LONGEST)
         ops = {o.at: o for o in gplmod.decode(fixed, types)}
         added = [o for at, o in sorted(ops.items()) if at > len(old)]
@@ -2106,6 +2106,8 @@ class GameFileTests(unittest.TestCase):
         fixed, done = ravager.spell_fixed(data)
         self.assertIn("produce_fire_d6", done)
         self.assertEqual(fixed[places[180][1] + 0x1E], 6)
+        self.assertIn("produce_fire_round", done)
+        self.assertEqual(fixed[places[180][1] + 4:places[180][1] + 9], b"\x10\0\0\x3c\0")  # (one round, at any level)
 
     def test_manual_record_fixes(self):
         """The sequel's records set against its own manual (reports/ravager-spells-against-the-manual.md): each

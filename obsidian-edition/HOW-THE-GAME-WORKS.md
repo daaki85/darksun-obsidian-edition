@@ -637,7 +637,7 @@ For the mod's rules see [spell effects](MAGIC.md#spell-effects) and [psionic pow
 | Free Action | breaks slow, hold and webs | ends Paralyzed and Slowed when cast; then can't be Paralyzed, Slowed or Stuck, 1 turn a level (the mod: also frees the Stuck when cast) |
 | Neutralize Poison | ends poison | ends Poisoned |
 | Poison | save or die | Poisoned on a failed save against paralysis/poison/death, and killed by it at once (1000 damage), in a fight too |
-| Produce Fire | 2–5 in a 12' square | 1d6 fire, no save |
+| Produce Fire | 2–5 in a 12' square | 1d6 fire, no save; burns 1 round |
 | Protection from Evil 10' Radius | +2 AC and saves for the target and friends beside it | each round, Protection from Evil for that round on its side close by; 1 turn a level |
 | Protection from Lightning | +4 on saves, half damage | +4 on saves against lightning spells, and half a spell's damage that is all electricity; the log: as Resist Fire |
 | Cause Critical Wounds | 6–27 | 3d9 in the game; 3d8+3 with the patched game |

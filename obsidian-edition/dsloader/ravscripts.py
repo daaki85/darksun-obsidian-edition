@@ -853,6 +853,76 @@ SCRIPT_DETOURS += (
         "order_asks_again"),
     scriptfixes.Repair(278, 0x3BD, _GLAD, _GLAD_ONCE, "order_glad_once", _GLAD_PLACES))
 
+# Ptar's cave (GPL 39): with a thief leading, "Meggyn's steps fall silently on the gravel." and its like came up every four
+# seconds of the clock, a click each, standing still or not, and took the clicks meant for the walk (playtest 2026-12-27).
+# The first line, and one after half a minute away, stay (local 1); of the others one in ten is shown. The checks go on.
+_STEPS = bytes.fromhex("2a18e28e01d78f01e1")
+_STEPS_SELDOM, _STEPS_PLACES = _code(
+    _test("(", ("var", 142, 1), "==", ("n", 0), ")", "and", "(", "(", ("op", gpl.Op(0, 0x52, [("n", 9)])), ")", "!=", ("n", 0), ")"),
+    "if", b"\x15", "endif", _STEPS)
+SCRIPT_DETOURS += (scriptfixes.Repair(39, 0x2A4, _STEPS, _STEPS_SELDOM, "silent_steps_seldom", _STEPS_PLACES),)
+
+# The four murderers of the lower mines (object 264, GPL 271) flee from cave to cave, and after the last they stop at
+# 7,4 in Black Furrow, "waiting to kill you": their walk's script ended there with nothing after it, so they stood by
+# the party until somebody struck them (playtest 2026-12-27, the original's own). Now the one whose script runs looks
+# for the party's leader, and within MURDERERS_SEE squares they attack as they do when struck (GPL 272 at 1).
+MURDERERS_SEE = 9
+_MURDERERS_STOP = bytes.fromhex("6f00000000910108")
+_MURDERERS, _MURDERERS_PLACES = _code(
+    _test("(", ("op", gpl.Op(0, 0x80, [scriptfixes.ACTOR, ("var", 137, 38)])), ")", "<", ("n", MURDERERS_SEE)), "if",
+    _MURDERERS_STOP, gpl.encode_op((0x14, [("n", 1), ("n", 272)])), "endif")
+SCRIPT_DETOURS += (scriptfixes.Repair(271, 0x61D, _MURDERERS_STOP, _MURDERERS, "murderers_attack", _MURDERERS_PLACES),)
+
+# Velden's watch over the armor he makes (GPL 120 at 90Dh) goes by a time that is 0 in a save without an order, so met there
+# "Your armor's done." came up at once (one playtest of 2026-12-27, after an older save was loaded; three tries didn't
+# bring the watch along). Without an order (flag 311) he says nothing now.
+_ARMOR_WATCH = bytes.fromhex("16e28929d28a02e18500")
+_ARMOR_ORDERED, _ARMOR_PLACES = _code(_test(("var", 141, 311), "==", ("n", 0)), "if", bytes((scriptfixes.EXIT,)), "endif",
+                                      _ARMOR_WATCH)
+SCRIPT_DETOURS += (scriptfixes.Repair(120, 0x90D, _ARMOR_WATCH, _ARMOR_ORDERED, "armor_only_ordered", _ARMOR_PLACES),)
+
+# Things handed over that were laid on the floor without a word (playtest 2026-12-27). Acar's note for Boric went to a
+# square of his office, and to the leader (GPL 27 at 491, the ground if the pack is full) only if it couldn't lie there:
+# the leader gets it now. The Cup of Life taken from its font (GPL 165) lay at the leader's feet. It goes into the pack
+# now, and to the floor only if there is no room, or if the font has been drunk from: how many drinks are left (its field
+# 7, CUP_FULL in a new one) can be set only on the floor.
+CUP_FULL = 2
+_NOTE_LAID = bytes.fromhex("18e28c25910b918f018f308f088f068f00e1d78f00")
+_CUP = ("n", -30002)
+_CUP_LAID = bytes.fromhex("09892518e28c259175328f01892189228f068f00e13e0566168200b280280107")
+_CUP_BACK, _CUP_PLACES = scriptfixes.flow(
+    _test("(", ("var", 130, 0), "!=", ("n", CUP_FULL), ")"), (scriptfixes.IF, "full"), (scriptfixes.JUMP, "laid"),
+    ("label", "full"), bytes((scriptfixes.ENDIF,)),
+    _test("(", ("op", gpl.Op(0, 57, [("n", 1), _CUP, scriptfixes.ACTOR, ("n", 9999)])), ")", "==", ("n", 0)),
+    (scriptfixes.IF, 0x566), ("label", "laid"), _CUP_LAID)
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(128, 0x1D87, _NOTE_LAID, _test(("n", 1), "==", ("n", 1)), "acar_hands_the_note"),
+    scriptfixes.Repair(165, 0x546, _CUP_LAID, _CUP_BACK, "cup_to_the_pack", _CUP_PLACES))
+
+# The mushroom bought in Rattlenook (GPL 286) was laid at 11,57, where the party stands to talk, among the poisonous
+# ones: nobody saw it, and the walkthrough takes it for never given (playtest 2026-12-27). It goes into a pack now; with
+# no room it is laid there as before. Either is read first: her face came up over it at once.
+_MUSHROOM = ("n", -30029)
+_LAYS = (gpl.encode_op((scriptfixes.PRINT, [("n", 98), ("str", "she lays your mushroom on the ground.")])),
+         bytes.fromhex("18e28c2591754d8f018f0b8f398f068f00e1d78f00"), (scriptfixes.IF, 0x8F6),
+         bytes.fromhex("2591754d8f018f0b8f3f8f068f00"), bytes((scriptfixes.ENDIF,)),
+         bytes.fromhex("228f3189288f078f01"))  # (at 11,57, else at 11,63; one use in it)
+_HANDED, _HANDED_PLACES = scriptfixes.flow(
+    _test("(", ("op", gpl.Op(0, 57, [("n", 1), _MUSHROOM, scriptfixes.ACTOR, ("n", 9999)])), ")", "==", ("n", 0)),
+    (scriptfixes.IF, "handed"), scriptfixes.say("she lays your mushroom on the ground. "), _LAYS[1],
+    (scriptfixes.IF, "laid"), _LAYS[3], ("label", "laid"), *_LAYS[4:],
+    ("label", "handed"), (scriptfixes.ELSE, "end"),
+    scriptfixes.say("she hands you your mushroom. "),
+    ("label", "end"), bytes((scriptfixes.ENDIF,)), scriptfixes.WAITS)
+SCRIPT_DETOURS += (scriptfixes.Repair(286, 0x8A9, scriptfixes.flow(*_LAYS)[0], _HANDED, "mushroom_to_the_pack", _HANDED_PLACES),)
+
+# Ptar (GPL 46), once the contest of the rocks was won, said "She's yours!" and gave the key of Magnolia's chains though
+# she was free already (flag 91, GPL 47 at 280h; playtest 2026-12-27): he says "What you want now, little ones?" then,
+# his words for later.
+_PTAR_GIVES = bytes.fromhex("18e28d72d78f00e1")
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(46, 0x1D50, _PTAR_GIVES,
+                       _test("(", ("var", 141, 114), "+", ("var", 141, 91), ")", "==", ("n", 0)), "ptar_nothing_to_give"),)
 
 # Asquir pays 250 XP for each Charisma check that calms him, fifteen questions in all, and only some of them stop
 # being asked: the rest paid at every visit. Each pays once now, by a bit of its own in ASQUIR_CALMED (a number no

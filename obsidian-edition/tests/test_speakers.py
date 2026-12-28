@@ -10,8 +10,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areas, art, gff, gpl, isles, saidin, speakers  # noqa: E402
 
-# Faces a script shows that never have a line under them (no one to name): the sequel's 123 (GPL 53),
-# set just before another face takes the window
+# Faces a script shows that never have a line under them (no one to name): the sequel's 123 (GPL 53), set
+# just before another face takes the window
 SILENT = {False: set(), True: {123}}
 # Faces only the Loader's copy of GPLDATA has (named for the Journal, shown by no stock script): Celgor's own
 # (celgor.FACE)

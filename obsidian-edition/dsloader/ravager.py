@@ -221,8 +221,9 @@ RAV_NAMED = {685: b"Agafari Sage", 688: b"Sandstrider", 680: b"Drakeclaw Glove",
              844: b"Helm of Might", 837: b"Helm/Contempltn"}
 # The game's own name entry for an object that has another armour's: the scale legs (823, type 66) said "Ring Armor"
 # (70, the ring legs' of 822), where the scale chest and arms say "Scale Armor"
-# The last Cloud Tops switch (3317) has name 0. Its twin 3318 uses Switch (163).
-GAME_NAMED = {823: 71, 3317: 163}
+# The last Cloud Tops switch (3317) has name 0. Its twin 3318 uses Switch (163). The stone medallion that opens Kalak's
+# statue (3014) is named Key (16), and Medallion, the next name, is on nothing: players took it for missing (2026-12-27).
+GAME_NAMED = {823: 71, 3014: 17, 3317: 163}
 
 
 def rav_name(text: bytes) -> int:
@@ -2534,6 +2535,9 @@ SPELL_FIXES: Dict[str, Tuple[int, int]] = {
 # 2026-11-28 that a spell in both games works as in Shattered Lands
 RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "produce_fire_d6": (180, 0x1E, b"\x04", b"\x06"),
+    # ... and one round of it, as there and in the book (+5h, the rounds a level): 1 a level and 1 more in the sequel, so a
+    # 9th level druid's fire stood in the way for some six minutes after a fight (playtest 2026-12-27)
+    "produce_fire_round": (180, 0x05, b"\x01", b"\x00"),
     # Six spells cast beside the book (Daaki's choices of 2026-12-27; playtest/logs/2026-12-27-wake-spells-against-the-book.md).
     # Control Undead (wizard 7th): the undead were immune to it (+11h's 4), and it lasted for ever. Up to three undead (+0's
     # count, as Hold Undead's), 3d4 rounds + 1 a level, and only the undead (400h: PATCHES' undead_only)
