@@ -71,8 +71,6 @@ Releases, newest first (2.20.0 and older in the archive):
   `claude/keys-windows-words`, which this branch holds.
 - **Dev**: both games' DSUN.EXE change, so Recompiled needs a new lift; no helper change of its own. `storefill.py --table N`. Log: 2026-12-27-drawing-leftovers.md.
 
-**Ptar's rock contest** (both games, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
-
 **Keys, windows, the log and words** (both games, branch `claude/keys-windows-words`; what the playtests of 2026-12-27 found)
 
 - **Changed**: a body the party has put something in stays where it is, with its things, when the party comes back (Daaki's choice).
@@ -104,36 +102,18 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: Wake of the Ravager**: a Raise Dead roll equal to the chance failed.
   ([play log](playtest/logs/2026-12-27-death-rules.md))
 
-## Pull request #1855 ([merged 2026-12-27](https://github.com/daaki85/darksun-obsidian-edition/pull/1855))
-
-Obsidian Edition 3.0.1 ([release notes](release-notes/v3.0.1.md)).
-
 **Wake of the Ravager's leftover finds** (branch `claude/wake-leftover-finds`, from the playtests of 3.0.1, for the release after it)
 
-- **Fixed: Loader**: a save copied under another number, or played with another roster file, shows the party again. The game keeps the part
-  of the map the view may show by the save's slot, so the map stood on another place in the wrong colors. **Dev**: `ravview.py`.
 - **Fixed: the game**: the four murderers of the lower mines attack at Black Furrow when the party comes near. They stood there until struck.
-- **Changed** (Daaki): the miner of the Order of the Earthbound Mother asks anew at each talk until somebody joins. Alhena's own guards
-  only watch her duel; they killed her for the party.
-- **Fixed: the game**: Acar's note, the Cup of Life and the mushroom of Rattlenook go into a pack, not on the floor. Masina can be asked about
-  Magnolia again in the same talk. Ptar no longer gives Magnolia's key when she is free. Thugs paid off on the forest's road leave the party
-  alone. A thief's silent steps in Ptar's cave are told once, then seldom. Velden calls his armor done only if it was ordered. Silvain speaks
+- **Fixed: the game**: Acar's note, the Cup of Life and the mushroom of Rattlenook go into a pack, not on the floor. Ptar no longer gives
+  Magnolia's key when she is free. A thief's silent steps in Ptar's cave are told once, then seldom. Velden calls his armor done only if it was ordered. Silvain speaks
   of Matthias as dead.
 - **Fixed**: the stone medallion of Kalak's statue is called Medallion, the game's own unused word, where it was "Key", and has a note of its own.
-- **Fixed**: the two guards before the Sultan's tent have their faces, and the Journal names them.
 - **Fixed: Journal**: words printed before a new speaker's face go to the right speaker (both games).
 - **Fixed: the game**: Produce Fire burns one round, as in Shattered Lands and the book; it burned one a level and one more.
 - **Dev**: `tests/test_wake_leftovers.py`.
 
-**Ptar's rock contest** (both games, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
-
-**The combat log stays through the foes' turns** (both games on Dark Sun Recompiled, found in the last play of 3.0.1)
-
-- **Fixed: the Loader**: a window of the game's in a fight, even the moment's "GUARDS" as a turn ends, could take the combat log away for
-  all of the foes' turns after it. The program hides the log under a window by itself, so the Loader leaves it on there
-  (`_window_hides_panel`). In DOSBox it can still go away so: the next helper round's.
-
-**The elven slavers' guard waits longer** (Shattered Lands, branch `claude/slavers-guard-lead`; Daaki's choice)
+**Shattered Lands' leftover finds** (both games where not said otherwise, branch `claude/sl-leftover-finds`, from the playtests of 3.0.1)
 
 - **Changed: the game.** The Blue Slaad has its disease and the Babau its corroding touch again. The deadly poison the
   mod gave them from the game's manual killed on one failed save (Shattered Lands).
@@ -143,6 +123,21 @@ Obsidian Edition 3.0.1 ([release notes](release-notes/v3.0.1.md)).
   Strength, the defences) goes to the foe itself, not to a member of the party (`power_on_self`).
 - **Fixed: the game.** The arena's gate says why it stays shut while a foe is alive out of sight (Shattered Lands).
 - **Fixed: the game.** Webs, grease, vines and solid fog hold nobody once a fight is over (`area_holds_*`).
+
+## Pull request #1855 ([merged 2026-12-27](https://github.com/daaki85/darksun-obsidian-edition/pull/1855))
+
+Obsidian Edition 3.0.1 ([release notes](release-notes/v3.0.1.md)).
+
+**The combat log stays through the foes' turns** (both games on Dark Sun Recompiled, found in the last play of 3.0.1)
+
+- **Fixed: the Loader**: a window of the game's in a fight, even the moment's "GUARDS" as a turn ends, could take the combat log away for
+  all of the foes' turns after it. The program hides the log under a window by itself, so the Loader leaves it on there
+  (`_window_hides_panel`). In DOSBox it can still go away so: the next helper round's.
+
+**The elven slavers' guard waits longer** (Shattered Lands, branch `claude/slavers-guard-lead`; Daaki's choice)
+
+- **Changed: the game.** The guard leading the captured party to the pen calls an escape at 25 squares, not 10, and at 18, not 8, on the
+  way to their leader. He walks at the computer's speed, and a party that stood still for under 4 seconds was attacked (`SLAVERS_LEAD`).
 
 **Four of the playtests' small finds** (Wake of the Ravager, branch `claude/wake-quick-finds`)
 
@@ -156,12 +151,6 @@ Obsidian Edition 3.0.1 ([release notes](release-notes/v3.0.1.md)).
 
 - **Fixed: the game.** A bought statue piece, the promised wine and the trial sword go to any member with room, not to the
   ground (`gifts.MADE`).
-=======
-**The elven slavers' guard waits longer** (Shattered Lands, branch `claude/slavers-guard-lead`; Daaki's choice)
-
-- **Changed: the game.** The guard leading the captured party to the pen calls an escape at 25 squares, not 10, and at 18, not 8, on the
-  way to their leader. He walks at the computer's speed, and a party that stood still for under 4 seconds was attacked (`SLAVERS_LEAD`).
->>>>>>> claude/slavers-guard-lead
 
 **A click ends a voice** (Wake of the Ravager on Dark Sun Recompiled, branch `claude/click-ends-a-voice`)
 
