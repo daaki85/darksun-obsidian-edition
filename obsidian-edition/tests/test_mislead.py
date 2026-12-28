@@ -200,7 +200,7 @@ class SpellTests(unittest.TestCase):
         r = ravhigh.record(chunks, ravhigh.MISLEAD)
         self.assertEqual((r[0], r[1:3], r[4], r[0x0C], r[0x11:0x13]), (7, b"\xff\xff", 0x10, 7, b"\x09\x00"))
         self.assertEqual(r[0x19], ravhigh.IMPROVED_INVISIBILITY)  # (the template's own bytes elsewhere)
-        self.assertEqual(ravhigh.SPELLS_END, ravspells.FIRST + 18)
+        self.assertEqual(ravhigh.MISLEAD, ravspells.FIRST + 17)
 
 
 class LogTests(unittest.TestCase):

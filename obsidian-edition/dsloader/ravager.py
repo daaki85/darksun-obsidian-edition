@@ -2825,7 +2825,7 @@ RAV_WIZARD_LAST = 0x72  # (the wizard spells, 0-72h; the priests' 73h-EAh, PRIES
 # (the mod's new wizard spells: the six, ravspells.FIRST on, and the 8th- and 9th-level nine and Mislead, ravhigh.FIRST on;
 # Whirlwind's and Restore Youth's 326 and 327 between them are priest spells)
 RAV_NEW_WIZARD_SPELLS = tuple(range(320, 326)) + tuple(range(328, 338))
-RAV_NEW_PRIEST_SPELLS = range(326, 328)  # (Whirlwind and Restore Youth: DSCLOG2's NS_WHIRL and NS_YOUTH)
+RAV_NEW_PRIEST_SPELLS = (326, 327, *range(338, 342))  # (Whirlwind, Restore Youth, ravpriest's: DSCLOG2's NP_TABLE)
 # A Healer's sphere of the cosmos in the sequel: the spells every druid casts and no cleric (a sphere byte with
 # DRUIDS: Cure Serious and Critical Wounds, Free Action, Neutralize Poison, Raise Dead, Heal and the rest), and
 # Restore Youth, which Shattered Lands' Healer casts at 6th level: the mod's in the sequel (ravspells.RESTORE_YOUTH,

@@ -7,6 +7,8 @@ on it (10 bytes each at (DS-96Fh):24Dh, their count DS:2100h: the owner's word, 
 The arguments are test edits (never save after one), M the member 0-3:
   hp=M:V       the creature's hit points          psp=M:V      its PSP
   status=M:V   its status byte                    slots=M:L:N  its priest slots left of spell level L
+  hit=M:V      1: hit this round, so no cast ("YOU WERE HIT"); 0 lets a member hit just now cast (the bytes at
+               (the selector 308h):B2h, one a creature, read at 5A147h)
   wslots=M:L:N its wizard slots left of level L   int=M:V      its INT (+1Ch, what the game's rolls read)
 Run from playtest/."""
 import argparse, os, struct, sys
@@ -45,6 +47,8 @@ for arg in sys.argv[1:]:
         g.write(cr + 0x1C, bytes((v[1],)))
     elif name == 'status':
         g.write(cr + 0x14, bytes((v[1],)))
+    elif name == 'hit':
+        g.write(struct.unpack('<H', g.read(ds - 0x47E00 + 0x45E80 + 0x308, 2))[0] * 16 + 0xB2 + v[0], bytes((v[1],)))
     elif name in ('slots', 'wslots'):
         g.write(ds + (PRIEST if name == 'slots' else WIZARD) + STRIDE * v[0] + v[1], bytes((v[2],)))
     else:

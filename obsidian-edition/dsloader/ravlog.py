@@ -28,7 +28,7 @@ from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import aging, travel, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
-    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ravview, ring, rings, \
+    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravpriest, ravspells, ravview, ring, rings, \
     gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, unreached, usable, wallshade, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
@@ -900,7 +900,7 @@ SPELL_STARTS, SPELL_STARTS_ROW, SPELL_LEVELS_MOST = 0x0656, 11, 10  # (DS bytes,
 # priest: each level's first spell, 1 to 10, then the end: 0, 12, 25 ... 111, 115; 115, 127 ... 233, 235)
 SLOTS_ALL_19 = 0x13F8  # a DS byte the slot routine checks: 1 gives the party 19 of everything (SL's word 1164h)
 SPELL_COUNT, SPELL_RECORD = ravager.SPELL_COUNT, ravager.SPELL_SIZE
-SPELLS_END = ravhigh.FIRST + len(ravhigh.SPELLS)  # (past the 8th- and 9th-level ones, 328-337)
+SPELLS_END = ravhigh.SPELLS_END  # (past the mod's last, 341)
 
 
 def spell_table(resources: bytes) -> Tuple[bytes, List[str]]:
@@ -1229,12 +1229,14 @@ class RavGameData(game.GameData):
     def spell_level(self, spell: int) -> int:
         """The spell's level: the sequel's table at DS:0656h (SPELL_STARTS), the first spell of each
         level, a row for wizard spells then one for priest (SL's 7-byte table isn't in the sequel); the mod's
-        new wizard spells, past the table (320-325, 328-337), their own (ravspells.LEVELS, ravhigh.LEVELS: a
+        new wizard spells, past the table (320-325, 328-337), their own (ravspells.LEVELS, ravhigh.LEVELS, ravpriest.LEVELS: a
         defiler's scroll of one, issue #566). 0 for a psionic power or a monster's."""
         if spell in ravspells.LEVELS:
             return ravspells.LEVELS[spell]
         if spell in ravhigh.LEVELS:
             return ravhigh.LEVELS[spell]
+        if spell in ravpriest.LEVELS:
+            return ravpriest.LEVELS[spell]
         if not 0 <= spell < RAV_PSIONIC_FIRST:
             return 0
         at = self.ds * 16 + SPELL_STARTS + (0 if spell < RAV_PRIEST_FIRST else SPELL_STARTS_ROW)
@@ -1274,7 +1276,7 @@ class RavGameData(game.GameData):
         with the XP cap no more than RANGER_MOST's 9, 11 or 7, #525); a psionic power the psionicist's level;
         Enlarge's levels for the attack (DSCLOG2's ENL_SITE, 608h:52h) come from here. None for monsters' own
         powers."""
-        if spell in (ravspells.WHIRLWIND, ravspells.RESTORE_YOUTH):
+        if spell in ravager.RAV_NEW_PRIEST_SPELLS:
             spell = RAV_PRIEST_FIRST
         if not 0 <= spell < RAV_MONSTER_FIRST:
             return None
@@ -1323,6 +1325,8 @@ class RavGameData(game.GameData):
             return b""
         rec = self.guest.read((self.load_seg + game.SPELLS_SEG) * 16 + game.SPELLS_OFF - 0x10 + spell * game.SPELL_SIZE,
                               game.SPELL_SIZE)
+        if spell == ravpriest.STORM:
+            return ravpriest.staged(rec, self.storm_stage)
         return prismatic.record(rec, self.ray) if spell == prismatic.SPELL else rec
 
     def spell_rules(self, spell: int) -> Optional[game.SpellRules]:
@@ -1473,6 +1477,8 @@ class RavGameData(game.GameData):
             penalty = -min(game.SPOOK_MOST, max(levels, default=0) // 2)
             if penalty:
                 out.append((penalty, "Spook, the caster's levels"))
+        if spell == ravpriest.STARS and self.rules & game.RULE_NEW_SPELLS:  # (the same)
+            out.append((ravpriest.STARS_SAVE, "Shooting Stars"))
         drained = self._first_effect(target, LIFE_DRAINED)
         if drained is not None and drained[8]:
             out.append((-2 * drained[8], f"Life Drained ({drained[8]})"))
@@ -1539,7 +1545,7 @@ class RavGameData(game.GameData):
         return [(amount, why) for amount, why in out if amount]
 
     def race_wizard(self, spell: int) -> bool:
-        """The sequel's wizard spells (0-72h and its new ones; 326 and 327 are priests'), for RACE_SAVE."""
+        """The sequel's wizard spells (0-72h and its new ones, not the priests' among them), for RACE_SAVE."""
         return 0 <= spell <= ravager.RAV_WIZARD_LAST or spell in ravager.RAV_NEW_WIZARD_SPELLS
 
     def dual_level(self, creature: int, cls: int) -> int:

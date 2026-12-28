@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
-from . import nightvision, aging, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached
+from . import nightvision, aging, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ravpriest, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused, recompiled
@@ -691,6 +691,7 @@ class DiceLog:
         self._switches_at = float("-inf")  # settings.json last looked at (follow_switches), and its stamp
         self._switches_stamp: Optional[int] = None
         self._last_damage: Optional[Tuple[int, int]] = None  # (spell, damage) last rolled
+        self._star: Optional[int] = None  # (whom a Shooting Stars' star is about to strike)
         # the last few spell damages rolled, (spell, damage), to tell which spell an HP loss came from
         # when two hurt the same creature before its HP is seen (two walls standing)
         self._recent_damage: Deque[Tuple[int, int]] = deque(maxlen=RECENT_DAMAGE)
@@ -4342,7 +4343,7 @@ class DiceLog:
         if e.kind == KIND_CAST:
             self._fixed_time = None
             self._cast = (e.arg(6), e.raw)  # (who cast what, for a kit's damage: DSCLOG's CAST_WHO)
-            self.game.ray = None  # (no Prismatic Spray's ray any more)
+            self.game.ray = self.game.storm_stage = self._star = None  # (no Prismatic Spray's ray any more)
             name = self.game.spell_name(e.raw)
             self._float(e.arg(6), name, labels.SPELL_INK, now)
             self._tally.cast(self._name(e.arg(6)), name)  # (its damage the caster's: Magic Missile's)
@@ -4448,6 +4449,8 @@ class DiceLog:
         """A ray of the sequel's Prismatic Spray at a creature (DSCLOG2's MN_RAY); its save, damage and effect
         follow, the spell's record the ray's till the next cast (game.ray)."""
         who, number, which, dice = (e.arg(at) for at in (6, 8, 0x0A, 0x0C))
+        if number is not None and number >= ravpriest.STAR_ROW:
+            return self._high_priest(who, number, now)
         struck = prismatic.ray(number)
         if who is None or struck is None:
             return []
@@ -4459,6 +4462,20 @@ class DiceLog:
         why = immunity.reason(self.game, prismatic.SPELL, who)
         return prismatic.line(self._name(who), number, which, dice, bool(why)) + (
             [f"    {self._name(who)} {why} -> unaffected (no saving throw)"] if why else [])
+
+    def _high_priest(self, who: Optional[int], number: int, now: float) -> List[str]:
+        """A star of the sequel's Shooting Stars that is to strike WHO, told at the damage roll the game makes for it
+        (_spell_damage), or the stage a Storm of Vengeance has come to, whose dice and saves follow."""
+        if number == ravpriest.STAR_ROW:
+            self._star = who
+            return []
+        stage = number - ravpriest.STAGE_ROW
+        if stage >= len(ravpriest.STAGES):
+            return []
+        self.game.storm_stage = stage
+        self._spell_cast(ravpriest.STORM, now)
+        struck = ravpriest.STAGES[stage]
+        return [f"Storm of Vengeance: {struck.name}, {struck.does}"]
 
     def _manual(self, e: Entry) -> List[str]:
         """What DSCLOG's group 3 of the spells as the manual has them did (KIND_MANUAL)."""
@@ -5444,6 +5461,11 @@ class DiceLog:
         if spell == game.HARM_SPELL:  # (DSCLOG's AREA_DMG puts its own in the roll's place)
             self._last_damage = None
             return f"{name}: all the target's hit points but 1d4 (the {count}d{sides} the game rolls goes unused)"
+        if spell == ravpriest.STARS and self._star is not None:  # (DSCLOG2's STAR_NEXT: the roll goes unused)
+            who, self._star = self._star, None
+            self._last_damage = (spell, ravpriest.STAR_DAMAGE)
+            self._recent_damage.append(self._last_damage)
+            return f"A star strikes {self._name(who)}: {ravpriest.STAR_DAMAGE} damage, no save"
         text = f"{name} damage: {count}d{sides} = [" + " + ".join(map(str, faces)) + "]"
         rule = g.spell_damage(spell) if spell is not None else None
         kit, kit_text = self._harm_bonus(spell), ""  # (DSCLOG's AV_CAUSE)
