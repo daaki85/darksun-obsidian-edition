@@ -477,8 +477,9 @@ The new spells come with the **New spells** box on [the Loader's Options tab](LO
 No scroll or spellbook teaches these ten. You pick them at a new level.
 
 - **Mislead** (level 6) turns the caster invisible, even while attacking, and leaves a double beside them. An enemy that can reach the double
-  strikes at it instead of the caster. Nothing hurts the double, but it can't attack. Both last a round per caster level. The double takes the
-  place of a wizard's summoned creature, so cast the spell while none is out.
+  strikes at it instead of the caster. Nothing hurts the double and no spell or power works on it, but it can't attack. Both last
+  a round per caster level. The double takes the place of a wizard's summoned creature, so cast the spell while none is out. Cast
+  again, the spell starts over and the double stays.
 - **Iron Body** (level 8) gives you STR 20 for a round per caster level. Lightning and weapons below +3 don't harm you, and fire does half damage.
   Your own wizard spells fail in that time, and still use their slots.
 - **Laeral's Invisible Blade** (level 8) is a sword that fights for you at your full wizard level. Mordenkainen's Sword does it at half that level.

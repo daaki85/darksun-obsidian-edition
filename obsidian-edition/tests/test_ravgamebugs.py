@@ -353,7 +353,7 @@ class FileTests(unittest.TestCase):
         with open(os.path.join(WOTR, "DSUN.EXE"), "rb") as f:
             exe = f.read()
         for name in ("shots_left", "roster_delete", "gladiator_armour", "lock_site", "ai_wall", "kreen_claws",
-                     "berserk_add", "berserk_end"):
+                     "berserk_add", "berserk_end", "cannot_move_name", "raise_fails_spelling"):
             p = next(p for p in ravager.PATCHES if p.name == name)
             self.assertEqual(exe[p.offset:p.offset + len(p.original)], p.original, name)
         # (the roster's "mov ax,2F8h" where the game's were: the loader fixes their segment up)

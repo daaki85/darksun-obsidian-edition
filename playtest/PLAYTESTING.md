@@ -1524,6 +1524,11 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
 - **On Dark Sun Recompiled the pointer stood still and no click landed, as if the game had stopped**: the display's own pointer had run
   into a corner, outside the game's window. `click.py` brings it back onto the window now; by hand, `xdotool mousemove 160 120`.
   Its start scripts want `DSUN` exported. [Draj](logs/2026-12-23-draj-opens.md), [the talks](logs/2026-12-25-talks-recompiled.md)
+- **After Recompiled is built again, read its symbols again** (`nm build/cmake/dsun`): a tool that finds the wide view by an old build's addresses
+  clicks far off the window, and the party looks stuck. [Wake's long fights](logs/2026-12-28-wake-long-fights.md)
+- **Wake's long fights, for a party's new spells** ([log](logs/2026-12-28-wake-long-fights.md)): the flayers' kitchen in the Underdark (area 0x3A, about
+  (58, 88)) with the foes at 110 HP in a copy of a save lasts 20 rounds, and the silt giants (0x41, about (40, 40)) are open sky for a night fight. In Wake
+  Raise Dead is a druid's or a Healer's, not an earth cleric's. Saves of 11 to 20 December have shorter sheets: don't write a party into them.
 - **A whole talk, in every state it can be in** ([the talks](logs/2026-12-25-talks-recompiled.md)): list the flags its entries ask about.
   For each set of them, jump to a far area, set and clear the flags, give the items, set the hour, and jump back beside the person.
   The jump away matters, because the people of a map are rolled on arrival. Then compare each line in `dice.txt` with the layout.

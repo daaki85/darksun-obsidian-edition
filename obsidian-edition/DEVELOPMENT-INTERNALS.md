@@ -546,8 +546,8 @@ there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops a
 ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 bytes; 30
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 62,464, so 3,072 bytes of the segment free, 1,024 past `MARGIN`; `UMB_NEED` 7,833 and `UMB_KEPT` 8,116 paragraphs of the 8,182 (`UMB_PLAIN`, above);
-the tail 61,472 bytes of its own 65,536. Upper memory is the nearest limit: 66 paragraphs, 1,056 bytes, for the segment and the tail together. A port that needs more of the segment
+`IMAGE_END` 62,464, so 3,072 bytes of the segment free, 1,024 past `MARGIN`; `UMB_NEED` 7,838 and `UMB_KEPT` 8,121 paragraphs of the 8,182 (`UMB_PLAIN`, above);
+the tail 61,552 bytes of its own 65,536. Upper memory is the nearest limit: 61 paragraphs, 976 bytes, for the segment and the tail together. A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted):
@@ -596,6 +596,8 @@ What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted)
 | 12-28 | Night Vision (`SEES_BY_NIGHT`; DSCLOG the same) | 16 | - |
 | | Mislead, with `HS_SUMMON`, `HS_BLADE` and Berserk's end moved to the tail behind stubs | 368 back | about 570 |
 | | the memory pass of that day: `DUST_BUILD` with its tables, `DUST_UNION` and `PAGE_SETUP` moved to the tail behind stubs, as DSCLOG's are (DSCLOG: the formation's marks, as here, and `SEG_MOVE`; 640 back) | 624 back | 656 |
+| | no effect on Mislead's double (`BERSERK_ADD`'s start) | - | 48 |
+| | Mislead cast again keeps the double (`MISLEAD_AGAIN`) | - | 32 |
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
 `section tail` / `section image` pair around it, in place, so the lines round it are untouched) and

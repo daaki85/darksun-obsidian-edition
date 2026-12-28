@@ -3441,7 +3441,9 @@ class DiceLog:
             self._spell_name = self.game.spell_name(spell)
             self._spell_id = spell
             self._spell_until = now + SPELL_WINDOW
-            self._rest_cures.clear()
+            if not any(self._spell_name in cures for cures in self._rest_cures.values()):
+                self._rest_cures.clear()  # (kept for a rest's own cure: its dice come here too, and a Heal cast just before
+                # it on someone else read "from Cure Light Wounds", 2026-12-28)
 
     def area(self) -> Optional[int]:
         """The map the party is on, or None while it can't be read."""

@@ -7115,7 +7115,7 @@ site_table:
         dw gl_armour                        ; 242 SITE_GL_ARMOUR (5D6B3h: the AC routine's gladiator test: armour optimisation needs armour)
         dw ai_wall                          ; 243 SITE_AI_WALL (5EE6Bh: the computer's cast, its two points: a wall across the line of fire)
         dw kreen_claws                      ; 244 SITE_KREEN_CLAWS (5C86Dh: a natural attack's magic tested: a party thri-kreen's claws and bite cut)
-        dw berserk_add_s                    ; 245 SITE_BERSERK_ADD (822A1h: an effect's add, no case of its own: Berserk keeps the side it had)
+        dw berserk_add_s                    ; 245 SITE_BERSERK_ADD (822A1h: an effect's add, no case of its own: Berserk keeps the side it had; 82288h: its check's start: none on Mislead's double)
         dw berserk_end_s                    ; 246 SITE_BERSERK_END (827D6h: an effect's end, no case of its own: Berserk gives the side back)
         dw ef_charges                       ; 247 SITE_EF_CHARGES (8ABBDh: the Effects screen's line under the pointer: an effect's charges)
         dw scholar_thac0                    ; 248 SITE_SCHOLAR_THAC0 (953A1h: the THAC0 routine's end: a Scholar's 1 worse)
@@ -9357,6 +9357,7 @@ HURT_STUB      equ 0x4671 - 0x47E0      ; (selector 568h's stub segment less DS'
 HURT_ENTRY     equ 0x5C
 mislead_on     db 0                     ; (its double is out)
 mislead_who    dw 0                     ; (its caster)
+mislead_again  db 0                     ; (the spell cast again: the old one's end leaves the double)
 misleads       dw 0                     ; (counts for a look in play: doubles made, ...
 mislead_blows  dw 0                     ;   ... hurts they shrugged off, ...
 mislead_lures  dw 0                     ;   ... foes who picked one instead of its caster, ...
@@ -9366,7 +9367,19 @@ mislead_cast:
         mov ax, MISLEAD_PAST
         cmp di, HS_MISLEAD
         jne .on
-        mov ax, MISLEAD_TEST
+        cmp si, [cs:mislead_who]        ; (its caster (SI) again with the double out: no second summons, which the
+        jne .test                       ;  game would refuse, and the double stays as the new spell takes the old one's
+        call mislead_is                 ;  place: MISLEAD_AGAIN, for BERSERK_END)
+        jne .test
+        push es
+        push ax
+        call summons_out
+        pop ax
+        pop es
+        je .test
+        mov byte [cs:mislead_again], 1
+        jmp .on
+.test:  mov ax, MISLEAD_TEST
 .on:    push bp
         mov bp, sp
         add [bp + 4], ax
@@ -34390,12 +34403,17 @@ kreen_claws:
 ;   [BP+6] the thing, SI too, [BP+0Ah] the effect, [BP+0Ch] a far pointer to the record's +9 to come) where
 ;   the effect has no case of its own: for Berserk the side kept there, as Confused's case keeps it; a
 ;   Berserk the thing already has gives its kept side (the side now is a rolled one). Then 0F1Eh.
+; - The same site also replaces "mov ax,[bp+0Ah]" (82288h; 3 bytes), the check's start, before its cases: Mislead's
+;   double is refused every effect (a mind flayer's Control Body turned it to the foes' side, and it could then be
+;   hurt, killed and outlive its caster: playtest 2026-12-28). Anything else goes on as it was.
 ; - BERSERK_END (site 246) replaces "jmp 12E9h" (827D6h; 3 bytes) in the end routine ([BP+8] the effect, DX
 ;   its record): Berserk to Controlled's case (120Dh, the side given back), any other on to 12E9h.
 BZ_BERSERK  equ 7
 BZ_SIDE     equ 0x15                    ; (the creature's side)
 BZ_EXTRA    equ 9                       ; (an effect record's +9: the side kept)
 BZ_ADD_TAIL equ 0x0F1E - 0x0B34         ; (less the way back: past the INT and the site's number)
+BZ_ASK_BACK equ 0x0B1B                  ; (the way back of the check's start, file 82288h)
+BZ_REFUSED  equ 0x0B69 - BZ_ASK_BACK    ; (... to the check's own "no": AL 0)
 BZ_END_CASE equ 0x120D - 0x1069
 BZ_END_TAIL equ 0x12E9 - 0x1069
 berserk_add_s:
@@ -34406,6 +34424,11 @@ berserk_end_s:
         jmp tail_site
 section tail
 berserk_add:
+        push bp
+        mov bp, sp
+        cmp word [bp + 2], BZ_ASK_BACK  ; (from the check's start: may the thing have the effect at all)
+        pop bp
+        je .ask
         cmp word [bp + 0x0A], BZ_BERSERK
         jne .out
         pusha
@@ -34449,6 +34472,17 @@ berserk_add:
         add word [bp + 2], BZ_ADD_TAIL
         pop bp
         iret
+.ask:   mov ax, [bp + 0x0A]             ; (what the site replaced)
+        cmp si, HS_SUMMONED             ; (Mislead's double takes no effect: a charm would turn it, and a turned one
+        jne .may                        ;  is a creature like any other)
+        call mislead_is
+        jne .may
+        push bp
+        mov bp, sp
+        add word [bp + 2], BZ_REFUSED
+        pop bp
+        inc word [cs:mislead_blows]
+.may:   iret
 berserk_end:
         push bx
         mov bx, BZ_END_TAIL
@@ -34471,6 +34505,9 @@ berserk_end:
         cmp si, [cs:mislead_who]
         jne .go
         call mislead_is
+        jne .go
+        cmp byte [cs:mislead_again], 0  ; (the spell cast again in its place)
+        mov byte [cs:mislead_again], 0
         jne .go
         call mislead_end
         jmp .go

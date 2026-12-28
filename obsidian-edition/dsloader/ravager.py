@@ -2124,6 +2124,11 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("status_feeble", 0x7A457, bytes.fromhex("6a508bc26bc01f"), bytes.fromhex("ebcd6a506bc21f")),
     Patch("status_feeble_word", 0x7A422, bytes.fromhex("6a508bc76bc0318b1ec91903d8"),
           bytes.fromhex("6a50eb0980fa25752e6a07eb2c")),
+    # "Cannot Move" under two portraits side by side ran together (two members raised by Raise Dead, or caught in a web):
+    # the effect's name (66) made "Stuck", Shattered Lands' own word for it
+    Patch("cannot_move_name", 0x4226E, b"Cannot Move", b"Stuck\0\0\0\0\0\0"),
+    # Raise Dead's message when it fails, "Blew Con roll, permanantly dead": its slip of spelling
+    Patch("raise_fails_spelling", 0x4D9B3, b"permanantly", b"permanently"),
     # Two texts joined that don't fit ended at the wrong byte (26410h: the end counted from the buffer's start, by the
     # length still free): the end of what strncat's kin wrote, in DX:AX
     Patch("join_cut", 0x26410, bytes.fromhex("c45e0626c640ff00"), bytes.fromhex("8ec28bd826c60000")),
@@ -2337,6 +2342,9 @@ PATCHES: Tuple[Patch, ...] = (
     # DSCLOG2's BERSERK_ADD (site 245: the side kept) and BERSERK_END (site 246: Controlled's case, the side back)
     Patch("berserk_add", 0x822A1, bytes.fromhex("e9ea03"), _site(245, 3)),
     Patch("berserk_end", 0x827D6, bytes.fromhex("e98002"), _site(246, 3)),
+    # ... and the same check's start ("mov ax,[bp+0Ah]", its effect's number) asks BERSERK_ADD first whether the thing is
+    # Mislead's double: no effect takes hold of it (a mind flayer's Control Body turned it into a foe that could be killed)
+    Patch("mislead_no_effect", 0x82288, bytes.fromhex("8b460a"), _site(245, 3)),
     # A fight whose only foe left is one of the party, charmed (SL's fight_over_charmed): the sequel's test for whether
     # a fight goes on (5DC24h) goes through everybody whose side has a foe standing (5B278h) and lists the living
     # creatures of the sides hostile to it, near and in sight (5A920h). A member under Controlled has its caster's

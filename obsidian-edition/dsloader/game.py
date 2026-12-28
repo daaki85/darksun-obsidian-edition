@@ -2325,6 +2325,8 @@ class GameData:
                 rules >>= 4
         for kid in kids:
             total = kits.slots(kid, bit, kitpages.kit_level(sheet, kid), spell_level, total, True)
+        if bit == 1 and spell_level <= 7 and self.rogue_illusions(member, sheet):
+            total += kits.high_row(self.class_level(member, THIEF), False)[spell_level - 1]
         return self.robe_slots(member, bit, spell_level, total)
 
     def slots_test_switch(self) -> bool:
@@ -2408,12 +2410,18 @@ class GameData:
         thief = self.class_level(creature, THIEF)
         for kid in kids:
             best = kits.cast_level(kid, spell, best, thief)
-        if kits.SHINOBI not in kids and len(sheet) >= SHEET_SIZE and kits.rogue_casts(
-                thief, bool(self.rules & RULE_ADND_TABLES),
-                max((sheet[SHEET_LEVELS + p] for p in range(3)
-                     if sheet[SHEET_CLASSES + p] in (PRESERVER, WIZARD_NEW_CLASS)), default=0)):
+        if self.rogue_illusions(creature, sheet):
             best = kits.rogue_cast_level(spell, best, thief)  # (a thief's illusions past 20th: DSCLOG2's SH_CAST)
         return best
+
+    def rogue_illusions(self, creature: int, sheet: bytes) -> bool:
+        """Whether CREATURE, its character sheet SHEET, casts a thief's illusions past 20th (kits.rogue_casts; a Shinobi
+        has its kit's own spells)."""
+        from . import kits
+        return len(sheet) >= SHEET_SIZE and kits.SHINOBI not in self.kit_ids(creature) and kits.rogue_casts(
+            self.class_level(creature, THIEF), bool(self.rules & RULE_ADND_TABLES),
+            max((sheet[SHEET_LEVELS + p] for p in range(3)
+                 if sheet[SHEET_CLASSES + p] in (PRESERVER, WIZARD_NEW_CLASS)), default=0))
 
     def thief_skill_parts(self, creature: int, skill: int) -> Optional[List[Tuple[str, int]]]:
         """What a thief skill's chance (percent) is made of, before armour, effects and the

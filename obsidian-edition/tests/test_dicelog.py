@@ -2171,6 +2171,18 @@ class OtherTests(unittest.TestCase):
         cast(1, 73)
         log.hp_changes(60.0)
         self.assertEqual(log._rest_cures, {})  # (none left for a later healing)
+        # ... nor by the last one whose dice are seen (2026-12-28: a Heal's 57 points "from Cure Light Wounds")
+        cast(1, 73), cast(2, 71)
+        log._spell_cast(71, 1.5)
+        for member in (1, 2):
+            at = CREATURES + member * game.CREATURE_SIZE
+            struct.pack_into("<h", log.guest.mem, at, struct.unpack_from("<h", log.guest.mem, at)[0] + 5)
+        lines = log.hp_changes(2.0)
+        self.assertIn(f"regains 5 HP from {spells[2]}, ", lines[0])
+        self.assertIn(f"regains 5 HP from {spells[0]}, ", lines[1])
+        cast(1, 73)
+        log._spell_cast(72, 3.0)  # (another spell, not the rest's)
+        self.assertEqual(log._rest_cures, {})
 
     def test_an_effect_put_on_again_takes_the_old_ones_place(self):
         """The game puts an effect on a creature that has it by taking the old record out and adding
