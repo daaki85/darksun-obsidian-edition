@@ -8276,9 +8276,24 @@ ww_draw:
         imul cx, cx, NP_BOLT_STEP
         add ah, cl
         and ah, 15
+        jnz .dark
+        mov cx, [es:di]                 ; (one bolt a strip: the first of its clouds drawn at this time)
+        shr cx, 6
+        and cx, 3
+        push si
+        mov si, cx
+        mov cx, [es:di + 2]
+        mov ah, [cs:wa_frame]
+        cmp [cs:np_bolt_time + si], ah
+        mov [cs:np_bolt_time + si], ah
+        je .struck
+        mov [cs:np_bolt_y + si], cl
+.struck:
+        cmp [cs:np_bolt_y + si], cl
+        pop si
         mov al, NP_BOLT_FRAME
-        jz .cloud
-        mov al, [cs:wa_frame]
+        je .cloud
+.dark:  mov al, [cs:wa_frame]
         and al, 2                       ; (frames 0 and 2)
 .cloud: add al, NP_FRAMES
 .rain:  mov ah, [cs:st_round]           ; (its stage's eight: 0, just cast, the first's)
@@ -8337,6 +8352,9 @@ ww_draw:
         add word [bp + 2], WD_SKIP
         pop bp
         iret
+
+np_bolt_time times 4 db 0xFF           ; (by its cloud's x / 64: WA_FRAME as a strip's last bolt fell, and that cloud's y)
+np_bolt_y times 4 db 0
 
 ; NP_HOLD (site 227 again, 8052Eh, "dec word [bp-2]"): an instant spell's picture (803CAh) is drawn in many copies at
 ; once, then six times over with fewer, a screen refresh each: gone in a tenth of a second. Shooting Stars' rain has its
