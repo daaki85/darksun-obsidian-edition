@@ -3898,7 +3898,11 @@ class DiceLog:
             self._effect_deadlines = {r: d for r, d in self._effect_deadlines.items() if theirs(r)}
         told = lambda records: [r for r in records.elements()
                                 if not deathrules.ours(self.game, *r) and not self._carrier(*r[:2])]  # (they say their own)
-        started = [self._no_giver(eff, spell) for eff, spell, _ in told(current - self._effects)]
+        # What a bystander's own gear holds on them, with no end, is no news out of a fight: a trader's ring was told
+        # whenever he was spoken to (played, 2026-12-28).
+        calm = not self.game.in_combat()
+        worn = lambda r: calm and r[0].owner >= game.PARTY_SIZE and r[0].caster == r[0].owner and r not in deadlines
+        started = [self._no_giver(*r[:2]) for r in told(current - self._effects) if not worn(r)]
         ended = [eff for eff, _, _ in told(self._effects - current)]
         refreshed = []
         for record, previous in self._effect_deadlines.items():
@@ -5130,7 +5134,8 @@ class DiceLog:
             if count == 1 and sides == 20 and e.parent_code.startswith(ITEM_ROLL_RETURNS):
                 return []  # (the item save's record shows it, with the item and the number: KIND_ITEM)
             if count == 1 and sides == 20 and e.parent_code.startswith(ABJURE_ROLL_RETURN):
-                return self._abjure(e, faces[0])
+                self._spell_cast(e.parent_arg(0x0E) or None, now)
+                return self.flush(now, force=True) + self._abjure(e, faces[0])
             if count == 1 and e.parent_code.startswith(SUMMON_ROLL_RETURN):
                 creatures = next((n for code, n in SUMMON_CREATURES.items() if e.parent_code.startswith(code)), sides)
                 return [f"    Summoning: 1d{sides} = {faces[0]} picks which of its {creatures} creatures comes"]
@@ -6212,19 +6217,22 @@ class DiceLog:
         return f"    {who}'s saving throw vs {kind}: d20 = {roll}{need}{after}"
 
     def _abjure(self, e: Entry, roll: int) -> List[str]:
+        """Abjure's d20, and Dismissal's after a failed save (the same case of the spell switch)."""
         g = self.game
+        spell = e.parent_arg(0x0E)
+        name = g.spell_name(spell) if spell else "Abjure"
         target, level = e.parent_arg(6), (e.parent_arg(0x14) or 0) & 0xFF
         creature = g.combatant_creature(target) if target is not None else None
         sheet = g.sheet(creature) if creature is not None else b""
         if len(sheet) < game.SHEET_SIZE:
-            return [f"    Abjure: d20 = {roll}"]
+            return [f"    {name}: d20 = {roll}"]
         their = sheet[game.SHEET_LEVELS]
         need = 11 - level + their
         kind = sheet[game.SHEET_RACE]
         works = roll >= need
         result = ("sent away" if kind == ABJURE_KIND else "no effect: only summoned creatures can be sent away") \
             if works else "fails"
-        return [f"    Abjure on {self._name(target)}: d20 = {roll}, needs {need} or more (11 - caster level {level} "
+        return [f"    {name} on {self._name(target)}: d20 = {roll}, needs {need} or more (11 - caster level {level} "
                 f"+ its level {their}) -> {result}"]
 
     @staticmethod

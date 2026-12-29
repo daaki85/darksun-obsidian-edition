@@ -641,15 +641,16 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   before and after. The count is the query's second test, `(72, 3)`, as
   the vase buyer's (GPL 71): without it the query answers only 1 or 0.
   If any count did not rise, it takes back the rest,
-  leaves the search unused and says "You can't carry any more! You put
-  everything back." Its items and the messages up to the last item come
+  leaves the search unused and says "<name> can't carry any more! You
+  put everything back.", with the searcher's name. Its items and the messages up to the last item come
   first, in their order. Its other actions (money, XP, flags, counters,
   fights), and any message after the last item, run only once every
   item fits. So a search tried again pays them once and never announces
   XP it didn't give.
+* A reply whose actions `move` the party to another map is left out of the menu during a fight.
 * A talk's `give` goes to the character talking, and a full pack drops
   it without a word too. The talk then counts the party's copies and,
-  with none, says "You can't carry any more!". A talk can't take its
+  with none, says "<name> can't carry any more!". A talk can't take its
   other actions back, so offer the item again while the party lacks
   it (`"unless":{"has":{"item":...}}`), as Toma does on the Cliff.
   When something changes hands for the item (a letter for a gem) or a

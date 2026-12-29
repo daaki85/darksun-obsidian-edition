@@ -123,6 +123,7 @@ FIXED: Dict[int, str] = {
         "caster, 70 at most. Half on a saving throw.",
     160: "SAND SPRAY:  Anything sprayed by the slivers must make a saving throw or be blinded for 1 to 6 rounds, and lose "
          "1 to 10 hit points.",
+    193: "CRUMBLE:  Dries out one undead creature: 1 to 6 pts of damage for every 3 levels of caster, 18 at most. No saving throw.",
     186: "RETURN TO THE EARTH:  Turns one undead creature to dust after 3 rounds. A saving throw negates it.",
     84: "FINGER OF DEATH:  Snuffs out one creature's life force: it dies unless it saves against death, and even then takes half of 2d8 + 1 a caster level.",
     68: 'ANTI-MAGIC SHELL:  Places an invisible barrier that is totally impervious to all magic, magic spell effects, and magic items within the shell.',

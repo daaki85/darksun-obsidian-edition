@@ -760,7 +760,8 @@ LEADER = ("var", 0x89, 37)
 SCATTERED = 5  # squares each way that scattered things may land from the leader
 HURT_LOCAL = ANSWER  # (the member a script is hurting: a question's answer is read before its actions run)
 MEMBER_LOCALS = (8, 10)  # (each with the next: the member walked to)
-FULL_PACK = "You can't carry any more! You put everything back."
+FULL_PACK = " can't carry any more!"  # (after the name of the one whose pack is full)
+PUT_BACK = FULL_PACK + " You put everything back."
 
 
 STOCK_FACTS = range(1, 756)  # the game's own yes/no numbers, which a layout may read (the Loader's follow them)
@@ -1148,6 +1149,15 @@ class Story:
             for name, local in self.members:
                 self.walk_party(script, name, local)
         return tests
+
+    def reply_shown(self, answer):
+        """The test that shows ANSWER. One that takes the party to another map shows only out of a fight: the pilot sailed
+        off in the middle of one, and it went on aboard with nobody to fight (played, 2026-12-29)."""
+        test = self.condition(answer)
+        if not any(isinstance(a, dict) and "move" in a and a["move"][0] != self.layout["area"] for a in answer.get("actions", [])):
+            return test
+        calm = [("var", 0x89, IN_FIGHT), "==", number(0)]
+        return ("expr", calm if test == kalzith.ALWAYS else ["(", *calm, ")", "and", "(", *test[1], ")"])
 
     def walk_party(self, script, name, local):
         """LOCAL = 1 when anyone in the party is a NAME, 2 when nobody is: 34h gives each member
@@ -1558,7 +1568,7 @@ class Story:
                         # A full pack refuses a talk's item without a word too. Say so, so the
                         # player knows to make room (a quest giver offers it again while it is missing).
                         script.when(("expr", self.carried(value) + ["==", number(0)]),
-                                    lambda: self.notice(script, "You can't carry any more!"))
+                                    lambda: self.by_name(script, FULL_PACK))
                 else:
                     command(script, 0x5c, self.taken_count(value), self.party_item(value), gpl.PARTY, 9999)
             elif key == "heal" and actor:
@@ -1815,6 +1825,18 @@ class Story:
         command(script, 0x4f, 98, kalzith.CLEAR)
         script.shown = 0
 
+    def by_name(self, script, text):
+        """A notice that opens with the name of the one who searches or talks, as the game names a finder:
+        "<name> gains 200 experience points!", "<name> can't carry any more!"."""
+        from . import pehtuclchest
+        command(script, 0x4f, 98, pehtuclchest.NAME if self.stock.game == "sl" else ("field", 0x8025, [0x22]))
+        command(script, 0x4f, 98, ("str", text))
+        if AWARD.search(text):
+            self.fanfare(script)
+        command(script, 0x4f, 98, kalzith.MORE)
+        command(script, 0x4f, 98, kalzith.CLEAR)
+        script.shown = 0
+
     def empty_hands(self, made, objects, source, obj):
         """Whoever has nothing to fight with isn't drawn with it: a prisoner, a townsman. A figure the Loader armed is
         the game's own again, and one the game drew armed a copy without the blade."""
@@ -2036,16 +2058,7 @@ class Story:
         def earn():
             from . import pehtuclchest
             command(script, 0x21, kalzith.ACTOR, skill_xp)
-            # "<name> gains 200 experience points!", the thief named as the game names a finder.
-            if self.stock.game == "sl":
-                command(script, 0x4f, 98, pehtuclchest.NAME)
-                command(script, 0x4f, 98, ("str", f" gains {skill_xp:,} experience points!"))
-            else:
-                command(script, 0x4f, 98, ("field", 0x8025, [0x22]))
-                command(script, 0x4f, 98, ("str", f" gains {skill_xp:,} experience points!"))
-            self.fanfare(script)
-            command(script, 0x4f, 98, kalzith.MORE)
-            command(script, 0x4f, 98, kalzith.CLEAR)
+            self.by_name(script, f" gains {skill_xp:,} experience points!")
 
         def party_share():
             command(script, 0x21, gpl.PARTY, key_xp)
@@ -2142,7 +2155,7 @@ class Story:
             self.actions(script, {**node, "actions": first}, obj, search=True)
             def refused():
                 record(False)
-                self.notice(script, FULL_PACK)
+                self.by_name(script, PUT_BACK)
             self.keep_or_return(script, refused, later and (lambda: self.actions(script, {**node, "actions": later}, obj, search=True)))
 
         def locked():
@@ -2338,7 +2351,7 @@ class Story:
                 # (a layout's replies are written with their two spaces, and its ways out without: four in, seen in Draj,
                 # when the menu put in two more, 2026-12-23)
                 replies = [(kalzith.indented(words(a["text"], 52)) if "next" in a else words(a["text"], 52), reply(a),
-                            self.condition(a)) for a in node.get("answers", [])]
+                            self.reply_shown(a)) for a in node.get("answers", [])]
                 if replies:
                     if not any(test == kalzith.ALWAYS for _, _, test in replies):
                         replies.append(("Goodbye.", reply({}), kalzith.ALWAYS))

@@ -24,13 +24,22 @@
   summons** as foes. All five in the log or its names alone.
 - **Texts**: Meteor Swarm is four meteors aimed one by one; Power Word, Blind takes one creature; Sand Spray's "or be are blinded"; the guide said
   the Dome of Invulnerability covers friends (it covers its caster).
+- **Crumble** (Wake's, priest 5th) did nothing to an undead, twice: no damage dice in its record. 1d6 for every 3 caster levels now, no save, to undead
+  alone (the manual and the book, p. 88; its own text said a die a level). Played on a foe whose race byte was made 9: 8 and 13 points; on a
+  living soldier none, "is not undead". The game counts caster levels up to 10 here too (3d6 for a 20th-level caster).
+- **Channel Stench** (range 0) and **Symbol of Pain** and **Symbol of Persuasion** (range -2) could be cast only at the caster's own feet. Channel Stench has
+  Sand Spray's range now (its cloud, area 43h, still takes the caster and those round them, as before: left); the symbols have Symbol of
+  Hopelessness's range, a step away. Played: each cast beside the caster, the saves rolled, the party's own among them.
+- **Abjure and Dismissal** in the log: the d20 (11 less the caster's level plus the creature's) was read as a saving throw, so its line was lost and the
+  creature took its hit points "from spell -980". Played on a foe whose race byte was made 14: "Abjure on Draxan: d20 = 9, needs -1 or more".
+  A failed save against Dismissal still wants that d20: the game's own.
+- **Names**: Mind Blank and Protection from Evil, 10 feet (seen on the USE screen).
 
 ## Learned
 
 - **A spell record's reach**: +0Ch the target kind (1 a spot, 3 touch, 4 one creature, 5 several, 7 the caster), +9 how far round the spot (14h its square
   alone, 50h two squares every way as Fireball, 78h three as Meteor Swarm), +3 the range a level.
-- **Aim at the caster's own feet** (16 right and 32 down of their place): Symbol of Pain, Symbol of Persuasion and Channel Stench answer OUT OF RANGE
-  anywhere else, the original's touch range. Bit 10h of +0 asks for aim after aim (Meteor Swarm, Hold Person, Minute Meteors, Fire Seeds).
+- **Range -2 or 0** is the caster's own feet alone (16 right and 32 down of their place), OUT OF RANGE anywhere else. Bit 10h of +0 asks for aim after aim (Meteor Swarm, Hold Person, Minute Meteors, Fire Seeds).
 - **Priest spells of 8th level and up** want a cleric, not a druid, for the 9th and 10th; their slots go on from DS:4474h + the level.
 - **Meteor Swarm called off** after the first meteor spends the slot and the turn; before the first it spends nothing.
 - **"YOU WERE HIT"**: a member struck this round has every spell and power crossed out until the next.
