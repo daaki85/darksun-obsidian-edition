@@ -401,7 +401,8 @@ class NightTint:
                         equipped = bytes(4)
                     if self.world_capable:
                         sky = (lambda square: self.under_sky(gd, square)) if indoor_npcs else None
-                        world = worldlights.profiles(gd, rv, daytime_sky=sky) if night or indoor_npcs else worldlights.EMPTY
+                        world = worldlights.profiles(gd, rv, daytime_sky=sky, wide=self._wide(guest)) \
+                            if night or indoor_npcs else worldlights.EMPTY
                         if self._bearers and (night or shroud):
                             borne = bytearray(world)
                             for thing, light in self._bearers.items():
@@ -485,13 +486,18 @@ class NightTint:
             self._redraw_at = None
             gd.guest.write(tsr_hdr + self.view_redraw, struct.pack("<H", 1))  # (shadows.redraw's, at this helper's word)
 
+    @staticmethod
+    def _wide(guest) -> bool:
+        """Whether the game runs in Dark Sun Recompiled, whose map shows more than the game's own view."""
+        return guest.read(EXACT_AT, len(EXACT_MARK)) == EXACT_MARK
+
     def _tell_exact(self, guest, rgb) -> bool:
         """Dark Sun Recompiled told the light RGB; True for one it hadn't. Nothing is written in DOSBox's memory."""
         record = exact_record(rgb)
         if record == self._exact:
             return False
         first, self._exact = self._exact is None, record
-        if guest.read(EXACT_AT, len(EXACT_MARK)) != EXACT_MARK:
+        if not self._wide(guest):
             return False
         guest.write(EXACT_AT, record)
         return not first or rgb is not None
