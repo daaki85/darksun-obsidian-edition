@@ -8,6 +8,8 @@
 
 | What was done | Before | After |
 | --- | --- | --- |
-| Talk to him, "Yes, let's go", follow him, animations off | Home again within two seconds, no word | Waits at the bath house, comes over, tells of the stairs (1 of 1) |
-| The same, animations on | About ten tries: home from the first stop, or from the bath house as the party came near | Not played again |
+| Talk to him, "Yes, let's go", follow him, animations off | Home again within two seconds, no word | Waits at the bath house, comes over, tells of the stairs (2 of 2) |
+| The same, animations on | About ten tries: home from the first stop, or from the bath house as the party came near | The same as with them off (1 of 1) |
 | Nobody follows him | Home at once | Stands at 75,75 for five minutes of the game's clock, then goes home; he can be asked again |
+
+Played on from there: the basin's button opens the cabinet, the stairs lead down, and Matthias, Aleka, Nnamdi, Silvain and Tasarla's password go as they should.
