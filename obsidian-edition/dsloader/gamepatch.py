@@ -527,6 +527,32 @@ def dead_lead() -> "Patch":
     return Patch("dead_lead", at, was, now)
 
 
+def fallen_no_click() -> Patch:
+    """The search for the thing under the pointer (25B52h) passes by what the game keeps in its draw list without drawing it
+    (an entry's +5, bit 10h): a companion who died in a fight, marked at its end (59DF4h) till raised (797E5h). The game never
+    asked, so clicks meant for whoever stood behind went to the unseen dead (the original game's own fault, the playtest's,
+    2026-12-28). With the spell pointer (3) the dead are still found, for Raise Dead. The room comes from the figure's top,
+    worked out once instead of twice."""
+    at, back = 0x25C12, 0x25C57
+    was = bytes.fromhex(
+        "268a470d98268b57052bd72bd03b560c7e03e9d700"  # cbw es:[bx+0Dh] / top = es:[bx+5] - di - ax: below the pointer? on
+        "268a470d98268b57052bd72bd00356f43b560c7d03e9bf00"  # ... + the height: above it? on
+        "833e821f007407833eb81103750a")  # no picture test, or the spell pointer: found (25C4Dh)
+    def far(op: int, here: int, to: int) -> bytes:  # (a conditional near jump)
+        return bytes((0x0F, op)) + struct.pack("<h", to - here - 4)
+    def short(op: int, here: int, to: int) -> bytes:
+        return bytes((op, to - here - 2 & 0xFF))
+    on, found = 0x25CFE, 0x25C4D
+    now = bytes.fromhex("268a470d98268b57052bd72bd03b560c")
+    now += far(0x8F, at + len(now), on) + bytes.fromhex("0356f43b560c")  # jg on / add dx,[bp-0Ch] / cmp dx,[bp+0Ch]
+    now += far(0x8C, at + len(now), on) + bytes.fromhex("833e821f00")  # jl on
+    now += short(0x74, at + len(now), found) + bytes.fromhex("833eb81103")
+    now += short(0x74, at + len(now), found) + bytes.fromhex("c45efc26f6470510")  # les bx,[bp-4] / test byte es:[bx+5],10h
+    now += far(0x85, at + len(now), on)  # jnz on
+    now += short(0xEB, at + len(now), back)
+    return Patch("fallen_no_click", at, was, now.ljust(len(was), b"\x90"))
+
+
 def walk_goes_on(at: int, mode: int) -> Patch:
     """The game's bug: the map's main loop moves the figures' steps on (its tick's argument, 1) only with the walk
     arrow up (the pointer's MODE 1), while in a fight it starts a walk's next step whatever the pointer is. So a
@@ -2111,6 +2137,8 @@ PATCHES = (
               "72390bff755e81ecc00089e0506a016a02ebc2")),
     # A dead member's number key gives them the lead no more
     dead_lead(),
+    # ... and an unseen dead one takes no click meant for whoever stands behind
+    fallen_no_click(),
     *lone_leader(0x54713, 0x66702, bytes.fromhex("c1e305"), 0x6695, 0x669D, 0x2C0),
     # EXIT: SAVE GAME?'s SAVE marks "quit after the save" in the word DS:54FEh (7173Ah, 6177Dh; read after a save or
     # a load at 74D33h); leaving the save window by EXIT or Esc clears it

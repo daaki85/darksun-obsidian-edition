@@ -749,6 +749,7 @@ class DiceLog:
         self._move_back = moveback.MoveBack()
         self._strong = enemyspells.Switch(self.CASTS)
         # falling, bleeding and Raise Dead by the book (deathrules.py; its switch is `deaths.on`)
+        self._unseen = deathrules.Unseen()
         self.deaths = deathrules.Rules(
             lambda member, text: self._float(member, text, deathrules.INK, time.monotonic(), 1))
         self._raise_dead: Optional[int] = None  # (Raise Dead's number in this game)
@@ -2659,6 +2660,11 @@ class DiceLog:
             self._raise_dead = deathrules.raise_dead(self.game)
         due, self._deaths_due = self._deaths_due, self.deaths.tick(self.game, self.tsr_hdr, loading, self._raise_dead)
         return due
+
+    def _unseen_pass(self, loading: bool) -> None:
+        """The party's dead not drawn standing on the next map (deathrules.Unseen)."""
+        if self.game is not None and not loading and not self.game.in_combat():
+            self._unseen.tick(self.game)
 
     def _strong_pass(self) -> None:
         """The strongest spells on the enemies' lists as the Options tab's box is (enemyspells.py)."""
@@ -6612,6 +6618,7 @@ DiceLog.PASS = (
     PassStep("squares_key", lambda log, now, loading: log._squares_key(now), quiet=True),
     PassStep("move_back", lambda log, now, loading: log._move_back_pass(), quiet=True),
     PassStep("deaths", lambda log, now, loading: log._deaths_pass(loading), AFTER_CHECK),  # (deathrules.py)
+    PassStep("unseen", lambda log, now, loading: log._unseen_pass(loading), AFTER_CHECK, says=False),  # (the dead: deathrules.py)
     PassStep("strong_spells", lambda log, now, loading: log._strong_pass(), says=False),  # (the enemies' strongest spells)
     PassStep("initiative", lambda log, now, loading: log._initiative_due(now)),
     PassStep("turn_lines", lambda log, now, loading: log.turn_lines()),  # (after the round's order and the last turn's XP)

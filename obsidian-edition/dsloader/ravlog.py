@@ -3565,6 +3565,7 @@ RavDiceLog.PASS = (
     _take("loading"),
     _take("torch_fuel"),
     _take("deaths"),  # (falling, bleeding and Raise Dead by the book: deathrules.py)
+    _take("unseen"),  # (the party's dead not drawn standing on the next map: deathrules.py)
     _take("rest_time"),
     _take("moonlight"),  # (the sword's plus and dice by the hour)
     _own("item_watches", lambda log, now, loading: log._item_watches_pass(), dicelog.LOADED),  # (defilers' scrolls)

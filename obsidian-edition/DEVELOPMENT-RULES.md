@@ -954,6 +954,15 @@ Free Action takes them off. They are the game's records, so a save keeps them.
 
 Verified in play in both games, 2026-12-27 ([log](../playtest/logs/2026-12-27-death-rules.md)).
 
+**The dead out of sight** (with the switch off too). After a fight the games mark each dead member's entry in the draw list as not
+drawn (+5, bit 10h: SL 59DF4h, Wake 5E6CDh), and Raise Dead takes the mark off (797E5h; 66876h, 66969h). Two places forgot it:
+- The search for the thing under the pointer (25B52h; 29DBDh) didn't ask, so the unseen dead took clicks. The patch `fallen_no_click`
+  passes them by, but not under the spell pointer (3), which finds them as before.
+- A change of area makes the party's entries anew without the mark (698D6h; 713A2h). `Unseen.tick`, every pass out of a fight, puts it back,
+  and takes it off again if a script raised somebody it had marked.
+
+Verified in play in both games, 2026-12-29 ([log](../playtest/logs/2026-12-29-dead-companion-out-of-sight.md)).
+
 ## The Cloak of Displacement
 
 ([Among the items](ITEMS.md#the-mods-new-items).) The *Dungeon Master's Guide*'s cloak: the first attack

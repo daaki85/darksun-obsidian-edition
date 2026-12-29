@@ -100,6 +100,12 @@ Releases, newest first (2.20.0 and older in the archive):
   calls Cocoton, who may be the dead one, when a thief is caught ("Help! They're robbing the sick!").
 - **Fixed**: the old pens' guard notices when the cell is empty, instead of "Still here? The templar's in the guard room."
 
+**The dead companion** (both games, branch `claude/dead-companion-clicks`)
+
+- **Fixed**: a click meant for somebody behind a dead companion, whom the game doesn't draw, reaches them (the originals' fault too).
+- **Fixed**: a dead companion no longer stands upright where the party comes into the next area (the originals' fault too).
+- **Dev**: `fallen_no_click` changes both games' DSUN.EXE, so Recompiled needs a new lift. The rest is the Loader's (`deathrules.Unseen`). No helper changes.
+
 **Arslan's walk to the Veiled Alliance** (Wake of the Ravager, branch `claude/arslan-waits`)
 
 - **Fixed**: Arslan ran to the bath house and home again without telling the party of the hidden stairs, so the main story stood still. The
