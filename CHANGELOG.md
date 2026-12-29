@@ -59,6 +59,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed** (Wake). The victory in El’s temple can no longer pay twice.
+
 Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
 
 **Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)
