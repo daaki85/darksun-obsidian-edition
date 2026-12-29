@@ -66,6 +66,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed** (both games): the shop’s S key leaves quest items such as the Stone Pick in the pack.
 - **Docs**: explain bleeding in the first fight and how to eat fruit from the item page.
 
+**A thing used on what somebody stands in front of** (branch `claude/covered-bowl`)
+
+- **Fixed** (both games): with a thing in hand, a click on a small item it works on goes to the item, not to the member in front of it.
+  Balkazar's mixing bowl gave the terror blossom extract to a tall leader every time.
+- **Dev**: `covered.py`, an empty label over the item (`NAME_HIT`). No helper changes. `tests/test_covered.py`.
+
 **Shattered Lands' talk and scripts** (branches `claude/noted-creatures`, `claude/talk-typos`, `claude/magera-thanks`, `claude/full-pack-puts-back`,
 `claude/disguises-struck`, the playtest of 28 December)
 
