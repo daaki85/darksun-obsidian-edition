@@ -66,6 +66,9 @@ Releases, newest first (2.20.0 and older in the archive):
   no talk of their own had none.)
 - **Fixed**: Ular Lael says "Your pack is full", since only the speaker's pack is looked at.
 - **Fixed: the talk log** names the Moon Priest who shouts at the Green Test and the Hired Knife in Citlali's store ("Portrait 223" and "The visionary").
+- **Fixed**: once one of the Veiled Alliance is dead, the sick wizards know it: one says so when spoken to, and the other no longer
+  calls Cocoton, who may be the dead one, when a thief is caught ("Help! They're robbing the sick!").
+- **Fixed**: the old pens' guard notices when the cell is empty, instead of "Still here? The templar's in the guard room."
 
 ## Pull request #1880 ([merged 2026-12-28](https://github.com/daaki85/darksun-obsidian-edition/pull/1880))
 

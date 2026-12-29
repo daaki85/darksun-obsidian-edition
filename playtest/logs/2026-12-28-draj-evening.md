@@ -28,6 +28,14 @@ Party: mul, elf, half-giant, thri-kreen, levels 8 to 11. Fights on Computer Cont
 
 With the two at (29, 59) and (28, 60) all eight were on the party at once: 10 rounds and three down. So they stand farther off.
 
+Mended afterwards (2026-12-29), with "Alliance gone", "Pens passed" and "Old pens freed" set by hand in a jump's game:
+
+| Case | Before | Now |
+| --- | --- | --- |
+| A sick wizard, one of the Alliance dead | "I had a spell for this. I can't remember how it starts." | "You killed our friends! I had a spell for people like you. I can't remember how it starts." |
+| The other one catches a thief | "Cocoton! They're robbing the sick!", with Cocoton dead or not | "Help! They're robbing the sick!" |
+| The old pens' guard, past him once and the cell emptied | "Still here? The templar's in the guard room." | "The cell's empty! Somebody has to tell the templar, and it won't be me." |
+
 ## Learned
 
 - The bracket in the log's "now 0/95 HP (-15)" is what the blow took off, not how far below 0: work out the rest from the line before.
