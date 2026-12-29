@@ -67,7 +67,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **Fixed**: A cloud or wall that brings a foe down lets the quest hear of it before the body leaves the map.
 
-Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
+**Clicks on small things** (both games)
+
+- **Fixed**: with Walk or Look, a click anywhere inside the ring or the picture of a body, some bones, a bag or an item on the floor is a click on
+  it, not only one on its drawn dots. The games' own search still comes first, and clicks outside the ring do what they did. The
+  original's fault. (`dsloader/clicknear.py`; `HIT_NEAR` in both helpers: Shattered Lands' segment 16 bytes, Wake of the Ravager's upper memory 192.)
+
 **Shattered Lands' talk and scripts** (branches `claude/noted-creatures`, `claude/talk-typos`, `claude/magera-thanks`, `claude/full-pack-puts-back`,
 `claude/disguises-struck`, the playtest of 28 December)
 

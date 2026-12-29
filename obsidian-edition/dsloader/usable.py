@@ -29,7 +29,7 @@ thing", a thing's id being its record's: an item's first word, a creature's +6).
 
 import math
 import struct
-from typing import Dict, List, NamedTuple, Optional, Set, Tuple
+from typing import Callable, Dict, List, NamedTuple, Optional, Set, Tuple
 
 from . import combatlog, game, hover, labels, targeting
 
@@ -176,8 +176,9 @@ def aside(record: bytes) -> bool:
     return abs((left + right) // 2 - x) > OFF_POINT or abs(bottom - y) > OFF_POINT
 
 
-def marks(gd) -> List[Mark]:
-    """Everything on the map a click does something with, wherever the view is."""
+def marks(gd, looked_at: Optional[Callable[[bytes], bool]] = None) -> List[Mark]:
+    """Everything on the map a click does something with, wherever the view is. LOOKED_AT: only the things whose map
+    record it takes (clicknear.py's small ones)."""
     guest, ds = gd.guest, gd.ds * 16
     listed = draw_list(gd)
     if not listed:
@@ -193,6 +194,8 @@ def marks(gd) -> List[Mark]:
         seen.add(thing)
         kind, index = struct.unpack_from("<Bh", things, thing * 3)
         record = guest.read(ds + targeting.MAP_THINGS + thing * targeting.MAP_THING_SIZE, targeting.MAP_THING_SIZE)
+        if looked_at is not None and not looked_at(record):
+            continue
         up = max(UP_LEAST, min(UP_MOST, record[MAP_HEIGHT] + UP_OVER))
         if kind == 2 and 0 <= index < 512:
             rec = gd.creature(index)

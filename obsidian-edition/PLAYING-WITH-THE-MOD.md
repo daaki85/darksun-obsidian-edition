@@ -128,6 +128,9 @@ A name in pale gold is someone you can talk to, and one in red someone you can o
 **Click a name** with the Look pointer to use what it names, even when a figure stands in front of it.
 The Attack pointer works on names too. As always, you must be near enough, with no wall in the way, and you can't take what belongs to others.
 
+You don't need Alt to use a small thing on the floor, such as a bag or some bones. With Look, click anywhere inside the place where
+its ring would be, or on its picture.
+
 You can walk while you hold Alt, but a little more slowly.
 The marks go away after 30 seconds, or when a fight begins. To see them again, let go of the key and press it once more.
 In Recompiled they reach over the whole wide picture.

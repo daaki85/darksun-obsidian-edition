@@ -27216,7 +27216,8 @@ target_click:
 ; PROBE_HIT: INT VEC_HIT replaces "push bp / mov bp,sp / sub sp,10h" (6 bytes: INT + 4 NOPs) at the
 ; start of the routine that finds the thing under the pointer (camera x, y, x, y on screen; the
 ; thing, or FFFFh): for a moment after TARGET_CLICK, the chosen enemy, wherever the pointer is; with the
-; pointer on a name Alt shows (NAME_HIT), that name's thing.
+; pointer on a name Alt shows (NAME_HIT), that name's thing; where the finder finds nothing, a small
+; thing on the floor by its ring (HIT_PLAIN).
 probe_hit:
         cmp byte [cs:hit_forced], 0
         je .plain
@@ -27239,20 +27240,11 @@ probe_hit:
 .plain: pop word [cs:h_resume]
         pop word [cs:h_resume + 2]
         popf
-        push bp
-        mov bp, sp
-        push bx
-        push cx
-        mov bx, [bp + 10]               ; (the pointer, on the screen)
-        mov cx, [bp + 12]
-        call name_hit
-        pop cx
-        pop bx
-        jc .named
-        sub sp, 0x10
-        jmp far [cs:h_resume]
-.named: pop bp                          ; (back to the finder's caller, the name's thing its answer)
-        retf
+%macro do_hit_near 0
+        mov ax, hit_near_far
+        call tail_call
+%endmacro
+        SHARED_hit_plain 0x10
 
 ; NAME_HIT: the thing whose name is at a place on the screen
         SHARED_name_hit
@@ -28771,6 +28763,7 @@ section tail follows=image vstart=0 align=16
 tail_start:
 lbl_slots  times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's +1838)
 lbl_click  db 0                    ; (after them, the Loader's: a bit for each slot whose name can be clicked, NAME_HIT)
+click_near times CLICK_NEAR_BYTES db 0  ; (then, the Loader's: the small things on the floor a click finds by their rings, HIT_NEAR)
 large_bits times MAP_BITS + 1 db 0      ; (the Loader's: a bit a combatant large or bigger, SIZE, +1842)
 way_text   times WAY_SIZE db 0            ; (the Loader's: WAY_SAY's words, none once said; right before SAVE_TEXT)
 save_text  times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1888)
@@ -32073,6 +32066,11 @@ con_share_t:
         pop cx
         pop bx
         ret
+hit_near_far:                     ; (HIT_PLAIN's, through TAIL_CALL)
+        push cs
+        pop es
+        SHARED_hit_near MAP_THINGS, 32, POINTER_MODE, click_near
+        retf
 ring_middle_far:                  ; (RING_MIDDLE, through TAIL_GO)
         SHARED_ring_middle MAP_THINGS, 32, 0x0D, 0x12, 0x13
         retf

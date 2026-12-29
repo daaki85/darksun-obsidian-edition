@@ -28239,7 +28239,8 @@ section image
 ; PROBE_HIT (site 77): "push bp / mov bp,sp / sub sp,0Eh" (6 bytes: the site and 3 NOPs) at the start of
 ; the routine that finds the thing under the pointer (29DBDh: camera x, y, pointer x, y; the thing, or
 ; FFFFh): for HIT_PASSES passes after TARGET_MOUSE's click, the chosen enemy, wherever the pointer is; with
-; the pointer on a name Alt shows (NAME_HIT), that name's thing.
+; the pointer on a name Alt shows (NAME_HIT), that name's thing; where the finder finds nothing, a small thing on
+; the floor by its ring (HIT_PLAIN).
 probe_hit:
         pop word [cs:h_resume]
         pop word [cs:h_resume + 2]
@@ -28257,20 +28258,13 @@ probe_hit:
         mov ax, [cs:hit_target]
         retf                            ; (back to the finder's caller, the enemy its answer)
 .over:  mov byte [cs:hit_forced], 0
-.plain: push bp
-        mov bp, sp
-        push bx
-        push cx
-        mov bx, [bp + 10]               ; (the pointer, on the screen)
-        mov cx, [bp + 12]
-        call name_hit
-        pop cx
-        pop bx
-        jc .named
-        sub sp, 0x0E
-        jmp far [cs:h_resume]
-.named: pop bp                          ; (back to the finder's caller, the name's thing its answer)
-        retf
+.plain:
+%macro do_hit_near 0
+        mov es, [cs:far_seg]
+        push word hit_near
+        call tail_call
+%endmacro
+        SHARED_hit_plain 0x0E
 
 ; NAME_HIT: the thing whose name is at a place on the screen
         SHARED_name_hit
@@ -28450,6 +28444,9 @@ ring_place_t:                           ; (thing BX, AL its ring's kind, DS the 
         ret
 .lying:
         SHARED_ring_middle MAP_THINGS, THING_SIZE, 0x0E, 0x13, 0x14
+        ret
+hit_near:                               ; (HIT_PLAIN's: ES the far block)
+        SHARED_hit_near MAP_THINGS, THING_SIZE, POINTER_MODE, FAR_CLICK_NEAR
         ret
 section image
 ring_at:
@@ -35713,6 +35710,9 @@ FAR_TBUF   equ FAR_RED + 256                  ; the text buffer (TEXT: PROBE_TEX
 FAR_LIGHT  equ FAR_TBUF + TSIZE               ; SQUARES' LIGHT (XLAT), the Loader's (dust.light_table)
 FAR_RING_TAB equ FAR_LIGHT + 256               ; RINGS' RING_TAB, the Loader's: a byte a thing (THINGS)
 RING_TAB_BYTES equ 520                          ; (the Loader's table: game.THINGS; MAP_COUNT of it read)
+FAR_CLICK_NEAR equ FAR_RING_TAB + MAP_COUNT ; (in its bytes past MAP_COUNT, the Loader's: the small things on the floor a click
+                                                ;   finds by their rings, HIT_NEAR)
+           times -(MAP_COUNT + CLICK_NEAR_BYTES > RING_TAB_BYTES) db 0 ; (a negative count: no room there)
 FAR_SC     equ FAR_RING_TAB + RING_TAB_BYTES     ; FIGURE SHADOWS' kept shadows (FIG_KEEP), SC_SLOTS x SC_SLOT
 FAR_PUFFS  equ FAR_SC + SC_SLOTS * SC_SLOT     ; DUST's puffs (DUST_TICK, PUFF_RAISE, DUST_PASS)
 FAR_DUST   equ FAR_PUFFS + PUFFS * PUFF_SIZE    ; ... their thickness by age, row and column (DUST_BUILD)

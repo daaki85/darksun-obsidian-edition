@@ -776,6 +776,111 @@ label_adopt:
 ; NAME_HIT: CF set and AX the thing whose name is on the screen at BX, CX (LABELS: a slot the Loader marks in
 ; LBL_CLICK, the names Alt shows; the one drawn last first): a click on a name is a click on its thing, whoever
 ; stands in front of it (PROBE_HIT). CF clear, AX not kept: none there. Keeps the rest.
+; HIT_PLAIN: (PROBE_HIT's, the site's frame taken: H_RESUME) the game's own finder run as it is (HIT_GO makes its frame,
+; %1 bytes of its own, on a copy of its four words: it changes the pointer's), unless the pointer is on a name Alt shows
+; (NAME_HIT); where it finds nothing, a small thing on the floor whose ring or picture the pointer is on (HIT_NEAR, the
+; tail's, by DO_HIT_NEAR). AX the thing or FFFFh, back to the finder's caller; BP, SI, DI kept, as the finder keeps them.
+%macro SHARED_hit_plain 1
+        push bp
+        mov bp, sp
+        push bx
+        push cx
+        mov bx, [bp + 10]               ; (the pointer, on the screen)
+        mov cx, [bp + 12]
+        call name_hit
+        pop cx
+        pop bx
+        jc .named
+        push dword [bp + 10]
+        push dword [bp + 6]
+        push cs
+        call hit_go
+        add sp, 8
+        inc ax                          ; (FFFFh, nothing: 0)
+        jnz .found
+        do_hit_near
+        inc ax
+.found: dec ax
+.named: pop bp                          ; (back to the finder's caller)
+        retf
+hit_go: push bp
+        mov bp, sp
+        sub sp, %1
+        jmp far [cs:h_resume]
+%endmacro
+
+; HIT_NEAR: (the tail's: CS the tail, DS the game's, BP PROBE_HIT's frame: [BP+6] the camera, [BP+10] the pointer) AX the
+; small thing on the floor whose ring (RINGS', whether or not Alt shows it) or picture's box the pointer is on, the one
+; with the nearest ring middle; FFFFh none. CLICK_NEAR has them, the Loader's (clicknear.py): how many, then 12 bytes each:
+; the thing, its picture's left on the map (one no longer drawn there is passed over), the ring's middle, then from that
+; the box's left and top, signed bytes, and its width and height less 1. %1 the map things, %2 one's size (its flags at +0,
+; 10h drawn; its left +3), %3 the pointer's mode: only the walk arrow's (1) and the look's (2), not with the sword up (4)
+; or a thing on the pointer (3); %4 the list, in ES. SI, DI, BP kept.
+CLICK_NEAR_MOST equ 16
+CLICK_NEAR_SIZE equ 12
+CLICK_NEAR_BYTES equ 2 + CLICK_NEAR_MOST * CLICK_NEAR_SIZE
+RING_REACH  equ 14 * 14                 ; (a ring's 14 across and 7 down: x*x + 4*y*y)
+%macro SHARED_hit_near 4
+        push si
+        push di
+        mov di, 0xFFFF                  ; (the best, and how near)
+        mov dx, di
+        mov cx, [es:%4]
+        or cx, cx
+        jz .done
+        cmp word [%3], 2
+        ja .done
+        mov si, %4 + 2
+.thing: push cx
+        imul bx, [es:si], %2
+        test byte [bx + %1], 0x10
+        jz .next
+        mov ax, [bx + %1 + 3]
+        cmp ax, [es:si + 2]
+        jne .next
+        mov ax, [bp + 10]               ; (AX, CX: the pointer from the ring's middle)
+        add ax, [bp + 6]
+        sub ax, [es:si + 4]
+        mov cx, [bp + 12]
+        add cx, [bp + 8]
+        sub cx, [es:si + 6]
+        mov bx, ax                      ; (within 64 of it either way: the rest fits)
+        add bx, 64
+        cmp bx, 127
+        ja .next
+        mov bx, cx
+        add bx, 64
+        cmp bx, 127
+        ja .next
+        mov bl, al
+        sub bl, [es:si + 8]
+        cmp bl, [es:si + 10]
+        ja .out
+        mov bl, cl
+        sub bl, [es:si + 9]
+        cmp bl, [es:si + 11]
+.out:   seta bh                         ; (off its picture's box)
+        imul ax, ax
+        imul cx, cx
+        shl cx, 2
+        add ax, cx
+        or bh, bh
+        jz .near
+        cmp ax, RING_REACH
+        ja .next
+.near:  cmp ax, dx
+        jae .next
+        mov dx, ax
+        mov di, [es:si]
+.next:  pop cx
+        add si, CLICK_NEAR_SIZE
+        dec cx
+        jnz .thing
+.done:  mov ax, di
+        pop di
+        pop si
+%endmacro
+
 %macro SHARED_name_hit 0
 name_hit:
         push fs
