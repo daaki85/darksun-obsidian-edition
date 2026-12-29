@@ -26,7 +26,7 @@ import os
 import struct
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from . import art, gff, icons, ravshine, wotrart
+from . import art, gff, icons, owncolors, ravshine, wotrart
 from .files import find_file, opened, without
 
 Rows = List[List[Optional[int]]]
@@ -95,10 +95,10 @@ def decode(chunk: bytes, index: int = 0) -> Rows:
     at = offset + 4
     tag = chunk[at:at + 5]
     if tag == wotrart.PLNR:
-        return [[p or None for p in row] for row in wotrart.decode_plnr(chunk, index)]
+        return [[p or None for p in row] for row in owncolors.restored(wotrart.decode_plnr(chunk, index))]
     if tag != PLAN:
         from .art import decode_frame
-        return decode_frame(chunk, index)[2]
+        return owncolors.restored(decode_frame(chunk, index)[2])
     bits = chunk[at + 5]
     colours = chunk[at + 6:at + 6 + (1 << bits)]
     pixels: List[int] = []

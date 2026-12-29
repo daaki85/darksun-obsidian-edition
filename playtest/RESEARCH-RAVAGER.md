@@ -534,6 +534,8 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   its barred form (an orange ring: the sword's, then the eye's); right-clicks go arrow, sword, look, so
   take a picture of it before a click on a person: **the sword on Notaku started a fight**. With the eye on
   him the Look box's first button (left, about game 181,66 when the box is beside him) talks.
+- **A shop in a minute on Recompiled** ([log](logs/2026-12-29-own-window-colors.md)): from `ravager-after-ambush`, route clicks 70,3, 60,3 and three times 6,80,
+  4 s apart, bring the party to the ranged-weapon stall; two right-clicks, a click on the seller at 98,24 and key 1.
 - **A creature's object** is its record's +6, negated (as OBJEX.GFF's kind-2 record has it: Notaku -58,
   the weaponer -153): how `shopstock.py` knows a seller in memory. A **Limbo seller** (the stalls: 323 and
   the like) is made afresh from OBJEX.GFF's copy when its talk starts, so it has the Loader's items even in a

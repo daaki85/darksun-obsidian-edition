@@ -26,7 +26,7 @@ none. SKIP ("sl_interface") leaves it all out: the Options tab's box (SETTING, o
 import struct
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from . import art, gff
+from . import art, gff, owncolors
 from .files import find_file, opened, without
 
 SKIP = "sl_interface"  # (resources_fixed's name for it, a SKIP's to leave it out)
@@ -69,6 +69,10 @@ ICON_KEEP = (12100, 12101, 12102)  # (never matched: the MORE and scroll buttons
 # comparison; DITHERED's pictures spread each pixel's miss onto the next ones instead: `dithered`; one frame
 # under 256 wide, as icons.encode writes)
 DITHERED = (13004,)
+REGIONAL = {*range(80, 128), *range(224, 240)}  # (Shattered Lands' colors its areas change: no steady one to show, owncolors)
+# (the sequel's own pictures, not changed, that are Shattered Lands' drawn again: the inventory's stone, the talk screen's slab, the
+# look window's, the bare parchment. Recompiled shows them in Shattered Lands' colors: owncolors)
+AGAIN = ((13001, 13001), (12003, 3007), (15003, 3020), (13005, 13005))
 NEAR = 40  # (only colours within this of Shattered Lands' own in each of red, green and blue: no stray hues)
 
 
@@ -105,7 +109,7 @@ def dithered(chunk: bytes, sl_palette: Sequence[Tuple[int, int, int]],
                 near[p] = [e for e in targets if max(abs(a - b) for a, b in zip(e[1], sl_palette[p])) <= NEAR] or targets
             want = [sl_palette[p][k] + miss[y][x][k] for k in range(3)]
             c, rgb = min(near[p], key=lambda e: sum((a - b) ** 2 for a, b in zip(e[1], want)))
-            line.append(c)
+            line.append(owncolors.Own(c, p) if p not in REGIONAL else c)
             for dx, dy, part in ((1, 0, 7 / 16), (-1, 1, 3 / 16), (0, 1, 5 / 16), (1, 1, 1 / 16)):
                 if 0 <= x + dx < width and y + dy < height:
                     for k in range(3):
@@ -129,6 +133,7 @@ def made(sequel: gff.Chunks, sl: gff.Chunks, region_palettes: Sequence[bytes],
     sl_palette = art.palette_colours(sl[PALETTE])
     stable = ravitems.stable_colours(sequel, region_palettes)
     table = colour_table(sl_palette, stable)
+    own = set(range(1, 256)) - REGIONAL
     out = {}
     for ours, theirs in wanted():
         if ours[1] in ICON_KEEP or ours not in sequel or theirs not in sl or sequel[ours] != stock.get(ours):
@@ -137,7 +142,22 @@ def made(sequel: gff.Chunks, sl: gff.Chunks, region_palettes: Sequence[bytes],
             out[ours] = dithered(sl[theirs], sl_palette, stable)
         else:
             out[ours] = icons.recolour_frames(sl[theirs], table)
+            for frame in range(struct.unpack_from("<H", sl[theirs], 4)[0]):
+                owncolors.note([[owncolors.Own(table[p], p) if p in own else p and table[p] for p in row]
+                                for row in art.decode_frame(sl[theirs], frame)[2]])
+    _drawn_again(stock, sl, own)
     return out
+
+
+def _drawn_again(stock: gff.Chunks, sl: gff.Chunks, own) -> None:
+    """AGAIN's pictures noted (owncolors), each dot with the color (one of OWN) Shattered Lands' has there."""
+    from .addlist import _decode
+    for ours, theirs in AGAIN:
+        if ("BMP ", ours) not in stock or ("BMP ", theirs) not in sl:
+            continue
+        rows, home = _decode(stock["BMP ", ours]), art.decode_frame(sl["BMP ", theirs], 0)[2]
+        if [len(row) for row in rows] == [len(row) for row in home]:
+            owncolors.note([[owncolors.Own(p, q) if p and q in own else p for p, q in zip(*both)] for both in zip(rows, home)])
 
 
 def chunks(sequel: gff.Chunks, sl_dir: Optional[str], game_dir: Optional[str],

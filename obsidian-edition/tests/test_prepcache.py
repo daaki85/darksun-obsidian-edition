@@ -128,7 +128,8 @@ class RavagerPrepareUsesCacheTests(unittest.TestCase):
                 mock.patch.object(ravager, "write_scripts", writer("scripts")), \
                 mock.patch.object(ravager, "write_objects", writer("objects")):
             settings = dict(launch.SWITCH_DEFAULTS)
-            owncolors.write(dos, [(0, 0, 0)] * 256, ())  # (the objects' writer's other file)
+            for name in (owncolors.FILE, owncolors.SCREENS):  # (the objects' and the resources' writers' other files)
+                owncolors.write(dos, [(0, 0, 0)] * 256, (), name)
             self.assertIsNone(ravager.prepare(game, dos, settings))
             self.assertIsNone(ravager.prepare(game, dos, settings))
             self.assertEqual(sorted(calls), ["objects", "resources", "scripts"])
@@ -137,6 +138,10 @@ class RavagerPrepareUsesCacheTests(unittest.TestCase):
             self.assertEqual(calls.count("objects"), 2)
             calls.remove("objects")
             owncolors.write(dos, [(0, 0, 0)] * 256, ())
+            os.remove(os.path.join(dos, owncolors.SCREENS))
+            self.assertIsNone(ravager.prepare(game, dos, settings))
+            self.assertEqual(calls.count("resources"), 2)
+            owncolors.write(dos, [(0, 0, 0)] * 256, (), owncolors.SCREENS)
             with open(os.path.join(dos, "RAVITEMS.GFF"), "wb") as f:  # (a party transfer: the objects' again)
                 f.write(_gff({("TEXT", 1): b"Keepsake"}))
             self.assertIsNone(ravager.prepare(game, dos, settings))

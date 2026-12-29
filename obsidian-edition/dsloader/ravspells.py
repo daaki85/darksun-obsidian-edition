@@ -28,7 +28,7 @@ Shattered Lands' files, the template's own icon in the sequel (Strength's for Ca
 import struct
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from . import art, game, gff, spelltexts, wotrart
+from . import art, game, gff, owncolors, spelltexts, wotrart
 from .gamepatch import Patch
 from .files import find_file, opened, without
 
@@ -135,7 +135,7 @@ def in_sequel(rows: Sequence[Sequence[Optional[int]]], sl_palette, palette, colo
     def nearest(p: int) -> int:
         if p not in cache:
             rgb = sl_palette[p]
-            cache[p] = min(colours, key=lambda c: sum((a - b) ** 2 for a, b in zip(palette[c], rgb)))
+            cache[p] = owncolors.Own(min(colours, key=lambda c: sum((a - b) ** 2 for a, b in zip(palette[c], rgb))), p)
         return cache[p]
     return [[None if p is None else nearest(p) for p in row] for row in rows]
 

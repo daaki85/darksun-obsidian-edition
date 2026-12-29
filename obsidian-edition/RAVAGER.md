@@ -126,7 +126,7 @@ The screen flashes red after each quarter of the time. Every second left at the 
 
 ## Shattered Lands' look in the sequel
 
-Wake's people, monsters and furniture are redrawn in the style of Shattered Lands, and your party wears the same [class outfits](OUTFITS.md#in-wake-of-the-ravager). [The list of monsters](CREATURES.md#monsters-in-wake-of-the-ravager) marks the redrawn ones. The colours are still Wake's own, so a picture from Shattered Lands can look a little different here. On [Dark Sun Recompiled](RECOMPILED.md)'s wide map, your party keeps the colours it has in Shattered Lands.
+Wake's people, monsters and furniture are redrawn in the style of Shattered Lands, and your party wears the same [class outfits](OUTFITS.md#in-wake-of-the-ravager). [The list of monsters](CREATURES.md#monsters-in-wake-of-the-ravager) marks the redrawn ones. The colours are still Wake's own, so a picture from Shattered Lands can look a little different here. On [Dark Sun Recompiled](RECOMPILED.md)'s wide screen, your party, the windows and the item pictures keep the colours they have in Shattered Lands.
 
 The menus and icons are Shattered Lands' too. For Wake's own, clear **Shattered Lands' screens and icons in Wake of the Ravager** in Options and start the game again.
 

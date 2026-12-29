@@ -18,8 +18,12 @@ SEQUEL: Dict[int, str] = {
 
 
 def chunk(name: str, game: str = "sl") -> bytes:
-    """NAME's picture (a BMP chunk) for GAME, sl or wr."""
-    return (ROOT / game / (name + ".chunk")).read_bytes()
+    """NAME's picture (a BMP chunk) for GAME, sl or wr (its own colors the sl one's: owncolors)."""
+    from . import owncolors
+    picture = (ROOT / game / (name + ".chunk")).read_bytes()
+    if game == "wr" and (ROOT / "sl" / (name + ".chunk")).exists():
+        owncolors.paired(picture, chunk(name))
+    return picture
 
 
 def drawing(name: str) -> Callable[[List], List]:

@@ -72,6 +72,13 @@ Releases, newest first (2.20.0 and older in the archive):
   creatures keep their colors. **Lighter map in Wake of the Ravager** on the Options tab switches it off. DOSBox looks as before.
 - **Dev**: `launch.LIFT_SETTING`, passed as `DS_WIDE_LIFT=0`. No helper changes.
 
+**Shattered Lands' own colors in Wake of the Ravager's windows, on Dark Sun Recompiled** (branch `claude/own-window-colors`)
+
+- **New**: the inventory, talk, shop and character creation screens, the game menu, portraits, buttons and item pictures have the colors they were
+  drawn in for Shattered Lands, no longer the nearest of the sequel's 256, in Recompiled's wide view. DOSBox looks as before.
+- **Dev**: `owncolors.SCREENS`: `OWNSCRN.DAT`, written with `RESOURC2.GFF`. `ravui._drawn_again` pairs the sequel's own stone and parchment with
+  Shattered Lands'. No helper changes. `tests/test_owncolors.py`, `tests/test_ravui.py`.
+
 **Shattered Lands' own colors on Wake of the Ravager's party, on Dark Sun Recompiled** (branch `claude/own-map-colors`)
 
 - **New**: the party's figures, their gear and the druid's wyvern, mastyrial and jaguar have the colors they were drawn in for Shattered Lands, no

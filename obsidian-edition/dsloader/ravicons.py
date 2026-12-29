@@ -44,7 +44,7 @@ import os
 import struct
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
 
-from . import art, gff, icons, ravshine, sprites
+from . import art, gff, icons, owncolors, ravshine, sprites
 from .files import opened, without
 
 SKIP = "item_icons"
@@ -174,7 +174,7 @@ def in_sequel(rows: icons.Rows, sl_palette, stable, run: Optional[Tuple[int, ...
         if p not in cache:
             rgb, cycled = sl_palette[p], ravshine.sequel_colour(p, run) if run else None
             cache[p] = cycled if cycled is not None else \
-                min(stable, key=lambda e: sum((a - b) ** 2 for a, b in zip(e[1], rgb)))[0]
+                owncolors.Own(min(stable, key=lambda e: sum((a - b) ** 2 for a, b in zip(e[1], rgb)))[0], p)
         return cache[p]
     return [[nearest(p) for p in r] for r in rows]
 
@@ -284,9 +284,9 @@ def chunks(objects: gff.Chunks, sl_pictures: Optional[Dict[Source, icons.Rows]] 
     return out
 
 
-def from_files(objects: gff.Chunks, sl_dir: Optional[str], sequel_dir: str) -> gff.Chunks:
+def from_files(objects: gff.Chunks, sl_dir: Optional[str], sequel_dir: str, added: Optional[gff.Chunks] = None) -> gff.Chunks:
     """chunks() from the Shattered Lands in SL_DIR (None: the redraws and the OWN ones only) and the sequel in
-    SEQUEL_DIR (its RESOURCE.GFF and region palettes, as ravgear's)."""
+    SEQUEL_DIR (its RESOURCE.GFF and region palettes, as ravgear's); the colors of ADDED's pictures noted (ravitems.note_colors)."""
     from . import ravager, ravitems
     from .ravtransfer import game_file as _gf  # (each file's name in any case, as ravgear's: Codex's #886)
 
@@ -301,6 +301,7 @@ def from_files(objects: gff.Chunks, sl_dir: Optional[str], sequel_dir: str) -> g
     sl_palette = next(art.palette_colours(v) for k, v in sorted(gpl.items()) if k[0] == "PAL " and len(v) >= 768)
     resources = read(_gf(sequel_dir, ravager.RESOURCE_FILE))
     stable = ravitems.stable_colours(resources, ravitems.region_palettes(sequel_dir))
+    ravitems.note_colors(added or {}, sl_objects, sl_palette, stable)
     return chunks(objects, sources(sl_objects), sl_palette, stable, art.palette_colours(resources[("PAL ", 1000)]))
 
 

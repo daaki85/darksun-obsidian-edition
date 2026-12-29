@@ -17,7 +17,7 @@ import collections
 import struct
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import art, gff, seamless, wotrart
+from . import art, gff, owncolors, seamless, wotrart
 from .art import FONT_INK, FONT_SHADOW, Font
 from .weaponpages import WIND_BACKGROUND, WIND_WIDTH
 
@@ -137,7 +137,7 @@ def _frame(chunk: bytes, frame: int) -> Rows:
     for decode in (lambda: wotrart.decode_plnr(chunk, frame), lambda: art.decode_packed(chunk, frame)[2],
                    lambda: art.decode_frame(chunk, frame)[2]):
         try:
-            return [[p or None for p in row] for row in decode()]
+            return [[p or None for p in row] for row in owncolors.restored(decode())]
         except (ValueError, IndexError, struct.error):
             continue
     raise ValueError("a picture in no form the games have")

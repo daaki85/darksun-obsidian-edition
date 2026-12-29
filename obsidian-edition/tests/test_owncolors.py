@@ -9,7 +9,7 @@ import unittest
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from dsloader import owncolors, sprites
+from dsloader import icons, owncolors, sprites
 from dsloader.owncolors import Own
 from dsloader.ravdress import Colours
 
@@ -67,6 +67,16 @@ class OwnColors(unittest.TestCase):
         plain = [[None, 7, 9], [8, None, None]]
         assert [[getattr(p, "own", 0) for p in row] for row in owncolors.restored(plain)] == [[0, 40, 0], [41, 0, 0]]
         assert owncolors.restored([[7]]) == [[7]]
+
+    def test_a_redrawn_picture_is_paired_with_shattered_lands_own(self):
+        # (7 is a color the sequel cycles: it goes on shimmering)
+        owncolors.paired(icons.encode([[50, 0, 7], [51, 52, 0]]), icons.encode([[40, 0, 41], [42, 43, 0]]))
+        rows = owncolors.restored([[50, None, 7], [51, 52, None]])
+        assert [[getattr(p, "own", 0) for p in row] for row in rows] == [[40, 0, 0], [42, 43, 0]]
+
+    def test_the_windows_have_a_file_of_their_own(self):
+        owncolors.write(str(self.folder), ((1, 2, 3),) * 256, (), owncolors.SCREENS)
+        assert owncolors.there(str(self.folder), owncolors.SCREENS) and not owncolors.there(str(self.folder))
 
     def test_only_the_party_s_colors_are_kept(self):
         palette = [(i, i, i) for i in range(256)]

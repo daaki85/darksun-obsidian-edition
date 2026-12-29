@@ -150,7 +150,6 @@ def with_frames(picture: bytes, rows: Sequence[Rows]) -> bytes:
     body, more = bytearray(picture[start:]), []
     for frame in rows:
         more.append(start + shift + len(body))
-        owncolors.note(frame)
         body += encode(frame)[10:]
     places = [offset + shift for offset in offsets] + more
     return struct.pack(f"<IH{len(places)}I", start + shift + len(body), len(places), *places) + bytes(body)

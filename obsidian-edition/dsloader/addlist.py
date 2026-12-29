@@ -22,7 +22,7 @@ round the figure), and the other two are the VIEW CHARACTER window's own stone.
 import struct
 from typing import Dict, List, NamedTuple, Optional, Tuple
 
-from . import gff
+from . import gff, owncolors
 from .art import FIGURE_FIRST, decode_frame, decode_packed, palette_colours
 from .icons import _pack
 from .inventoryart import FIGURES
@@ -76,10 +76,10 @@ def _decode(chunk: bytes, index: int = 0) -> Rows:
     from .wotrart import decode_plnr
     for read in (decode_plnr, lambda c, k: decode_packed(c, k)[2]):
         try:
-            return [[c or None for c in row] for row in read(chunk, index)]
+            return [[c or None for c in row] for row in owncolors.restored(read(chunk, index))]
         except (ValueError, IndexError, struct.error):
             pass
-    return decode_frame(chunk, index)[2]
+    return owncolors.restored(decode_frame(chunk, index)[2])
 
 
 def _frame(rows: Rows) -> bytes:

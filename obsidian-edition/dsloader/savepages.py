@@ -20,7 +20,7 @@ DSCLOG2's PAGE_KEY takes their clicks.
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
-from . import gff
+from . import gff, owncolors
 from .art import FONT_INK, FONT_SHADOW, Font, decode_frame, decode_packed, packed_frames
 
 SKIP = "save_pages"  # (the sequel's: ravager.resources_fixed's name for it, a SKIP's to leave it out)
@@ -80,7 +80,10 @@ def _reader(icon: bytes) -> Tuple[Callable, Callable]:
     try:
         decode_packed(icon, 0)
     except ValueError:
-        return decode_frame, encode_frames
+        def decode(chunk: bytes, frame: int):
+            width, height, rows = decode_frame(chunk, frame)
+            return width, height, owncolors.restored(rows)
+        return decode, encode_frames
     return decode_packed, packed_frames
 
 

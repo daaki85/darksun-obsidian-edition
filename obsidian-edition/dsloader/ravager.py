@@ -3121,7 +3121,26 @@ def write_resources(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional
     if source:
         with opened(source) as f:
             objects = f.read()
-    return _write_copy(game_dir, RESOURCE_FILE, dest, lambda d, s: resources_fixed(d, s, objects, sl_dir, game_dir), skip)
+    from . import owncolors
+    with owncolors.kept():
+        done = _write_copy(game_dir, RESOURCE_FILE, dest, lambda d, s: resources_fixed(d, s, objects, sl_dir, game_dir), skip)
+        owncolors.write(os.path.dirname(dest), *_own_colors(sl_dir, game_dir), owncolors.SCREENS)
+    return done
+
+
+def _own_colors(sl_dir: Optional[str], game_dir: str):
+    """owncolors.write's colors: Shattered Lands' and the sequel's steady ones, from their folders; black and none without them."""
+    from . import art, ravitems
+    try:
+        with opened(find_file(sl_dir, "GPLDATA.GFF") if sl_dir else "") as f:
+            areas = gff.read_gff(f.read())
+        with opened(find_file(game_dir, RESOURCE_FILE)) as f:
+            resources = gff.read_gff(f.read())
+        return (next(art.palette_colours(v) for k, v in sorted(areas.items()) if k[0] == "PAL " and len(v) >= 768),
+                ravitems.stable_colours(resources, ravitems.region_palettes(game_dir)))
+    except (OSError, TypeError, KeyError, ValueError, IndexError, StopIteration, struct.error, gff.GffError) as e:
+        without(e)
+        return [(0, 0, 0)] * 256, ()
 
 
 def _write_copy(game_dir: str, name: str, dest: str, fixed, skip) -> List[str]:
@@ -4118,7 +4137,7 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
 
     def pictures(chunks):
         try:
-            return ravicons.from_files(chunks, sl_dir, game_dir)
+            return ravicons.from_files(chunks, sl_dir, game_dir, added)
         except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError) as e:
             without(e)
             # (Shattered Lands' pictures unreadable: the redraws and the sequel's own, ravicons.OWN, alone)
@@ -4286,6 +4305,8 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         dest = os.path.join(dos_dir, copy)
         return prepcache.built(dest, prepcache.key((game_dir, sl_dir), copy, skip, *extra), lambda: write(dest))
     try:
+        if not owncolors.there(dos_dir, owncolors.SCREENS):  # (made with the copy)
+            prepcache.forget(os.path.join(dos_dir, RESOURCE_COPY))
         resources = cached(RESOURCE_COPY, lambda dest: write_resources(game_dir, dest, skip, sl_dir))
         if "light_slot" not in resources:
             skip |= gamepatch.LANTERN_PATCHES | {"light_slot"}

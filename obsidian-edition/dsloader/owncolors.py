@@ -19,6 +19,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 from . import gff
 
 FILE = "OWNCOLOR.DAT"
+SCREENS = "OWNSCRN.DAT"  # (the same for the pictures of the windows, made with the copy of RESOURCE.GFF)
 MAGIC = b"OWNCOL1\0"
 HEAD = len(MAGIC) + 768 + 1024
 MOST = 1 << 26  # (what the program reads)
@@ -96,11 +97,12 @@ def paired(picture: bytes, theirs: bytes) -> None:
 
     def shape(rows):
         return tuple(tuple(map(bool, row)) for row in rows)
+    from .ravshine import CYCLED
     drawn = {shape(rows): rows for rows in frames(theirs)}
     for rows in frames(picture):
         other = drawn.get(shape(rows))
-        if other is not None:
-            note([[Own(p, own) if p else p for p, own in zip(*both)] for both in zip(rows, other)])
+        if other is not None:  # (a shimmering color goes on shimmering)
+            note([[Own(p, own) if p and p not in CYCLED else p for p, own in zip(*both)] for both in zip(rows, other)])
 
 
 def _start(palette, stable) -> bytes:
@@ -110,16 +112,16 @@ def _start(palette, stable) -> bytes:
             + b"".join(bytes((1, *steady[n])) if n in steady else bytes(4) for n in range(256)))
 
 
-def write(folder: str, palette, stable) -> None:
-    """FILE written anew in FOLDER with the frames kept: PALETTE Shattered Lands' colors, STABLE Wake's (number, color)."""
-    gff.write_atomic(os.path.join(folder, FILE),
+def write(folder: str, palette, stable, name: str = FILE) -> None:
+    """NAME (FILE or SCREENS) written anew in FOLDER with the frames kept: PALETTE Shattered Lands' colors, STABLE Wake's (number, color)."""
+    gff.write_atomic(os.path.join(folder, name),
                      _start(palette, stable) + b"".join(head + own for head, own in (_frames or {}).items()))
 
 
-def there(folder: str) -> bool:
-    """Whether FOLDER has a FILE the program can read."""
+def there(folder: str, name: str = FILE) -> bool:
+    """Whether FOLDER has a NAME (FILE or SCREENS) the program can read."""
     try:
-        with open(os.path.join(folder, FILE), "rb") as f:
+        with open(os.path.join(folder, name), "rb") as f:
             return f.read(len(MAGIC)) == MAGIC and os.fstat(f.fileno()).st_size >= HEAD
     except OSError:
         return False
