@@ -3898,7 +3898,11 @@ class DiceLog:
             self._effect_deadlines = {r: d for r, d in self._effect_deadlines.items() if theirs(r)}
         told = lambda records: [r for r in records.elements()
                                 if not deathrules.ours(self.game, *r) and not self._carrier(*r[:2])]  # (they say their own)
-        started = [self._no_giver(eff, spell) for eff, spell, _ in told(current - self._effects)]
+        # What a bystander's own gear holds on them, with no end, is no news out of a fight: a trader's ring was told
+        # whenever he was spoken to (played, 2026-12-28).
+        calm = not self.game.in_combat()
+        worn = lambda r: calm and r[0].owner >= game.PARTY_SIZE and r[0].caster == r[0].owner and r not in deadlines
+        started = [self._no_giver(*r[:2]) for r in told(current - self._effects) if not worn(r)]
         ended = [eff for eff, _, _ in told(self._effects - current)]
         refreshed = []
         for record, previous in self._effect_deadlines.items():
