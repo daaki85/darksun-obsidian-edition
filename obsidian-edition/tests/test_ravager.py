@@ -1661,6 +1661,29 @@ class GameFileTests(unittest.TestCase):
             counts = [chunks[("GPL ", script)].count(bytes.fromhex(now)) for chunks in (own, scripts)]
             self.assertEqual(counts[1], counts[0] + 1, name)
 
+    def test_house_gazit(self):
+        """House Gazit's psurlons (Tyr), a quest SSI wrote and switched off: Tyr's master places Bohumir on the road and
+        watches him with his own call (GPL 146 at 7A0h), all three ways to say yes set the quest's step, Acar's thanks
+        stay for a party that beat them and left, and end without the reward the game has no way to pay. Without the
+        fixes nothing sets the step to 1."""
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        own, _ = gpl.load_scripts(data)
+        fixed, done = ravscripts.script_fixed(data)
+        scripts, types = gpl.load_scripts(fixed)
+        starts = gpl.encode_op((0x16, [("n", 1), ("var", 7, ravscripts.GAZIT_STEP)]))
+        places = lambda chunks: {k: code.count(starts) for k, code in chunks.items() if starts in code}
+        self.assertEqual(places(own), {})
+        self.assertEqual(places(scripts), {("GPL ", 146): 2, ("GPL ", 134): 1})
+        self.assertEqual(sum("gazit" in name for name in done), 8)
+        ops = gpl.decode(scripts[("MAS ", 50)], types)
+        call = [op.args for op in ops if op.code in (0x5E, 0x1B, 0x6E) and ("n", -121) in op.args]
+        self.assertEqual(call[-3:], [[("n", n) for n in (-121, 50, *ravscripts.GAZIT_ROAD, 0)],
+                                     [("n", n) for n in (0x7A0, 146, -121, 3)], [("n", n) for n in (0x7A0, 146, -121)]])
+        self.assertEqual(scripts[("GPL ", 146)][0x7A0], ravscripts.scriptfixes.JUMP)
+        for number in (128, 134, 137, 146):
+            gpl.decode(scripts[("GPL ", number)], types)  # (all of each still reads as commands)
+
     def test_game_clock_timers(self):
         """The volcano's countdown, its escape and the earth temple's hours count the game clock (89h 29h), not a
         handler's runs: no script of the copy adds one to the volcano's long 12 any more, the detours read the clock

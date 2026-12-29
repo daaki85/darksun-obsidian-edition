@@ -400,6 +400,7 @@ alone**: a script, person, creature or item Shattered Lands hasn't. A link: the 
 | **Ptar's key**, after the contest of the rocks | Given for Magnolia's chains though she was free already | He asks what the party wants | The sequel's alone |
 | **Masina on Magnolia** | After "That's all I need about Magnolia." the questions didn't come back in that talk | They do | The sequel's alone |
 | **Things handed over on the floor** (Acar's note, the Cup of Life, the mushroom of Rattlenook) | Laid on the ground without a word, the mushroom among the poisonous ones | Into a pack, or on the ground if all are full | The sequel's alone |
+| **House Gazit's psurlons** (Tyr) | A quest written but switched off: Bohumir never came to ask for help, and no psurlon came through Acar's tapestry | Once Acar knows the party, Bohumir waits on the road from Tyr's gate after a return to the city. Beating the psurlons earns Acar's chest, also after leaving Tyr. Leave them alive and the chance is gone | The sequel's alone |
 | **The Sultan's tent guards** | Spoke with the last speaker's face, or none | Each has his own | The sequel's alone |
 | **The stone medallion** of Kalak's statue | Called "Key", though the game has the word Medallion and uses it for nothing | Medallion | The sequel's alone |
 | **Produce Fire** | Burned a round a level and one more | One round, as the book has it | Not needed: one round there |

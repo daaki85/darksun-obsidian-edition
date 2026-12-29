@@ -1722,6 +1722,67 @@ SCRIPT_DETOURS += (
 )
 
 
+# House Gazit's psurlons (Tyr; Acar -120, his servant Bohumir -121; Daaki's choice, 2026-12-29). SSI wrote the servant's
+# call for help, the psurlons that come through Acar's tapestry and Acar's thanks, and left them out: the call (GPL 146
+# at 7A0h) stands behind a test of a number set to 0 just before (249h), and nothing sets the quest's step (number 78)
+# to 1. On a return to Tyr (flag 354: Danya has met the party) Bohumir waits on the road from the gate for a party Acar
+# knows (322), once; saying yes sets the step, and SSI's scripts do the rest: 2 as the psurlons come (GPL 142), 3 if the
+# party leaves Tyr with them alive (GPL 137).
+GAZIT_STEP, GAZIT_ROAD = 78, (73, 78)
+
+
+def _op(code, *args) -> bytes:
+    return gpl.encode_op((code, [("n", a) if isinstance(a, int) else a for a in args]))
+
+
+def _here(who) -> list:
+    """(A test's words: WHO, by object number, is alive on this map.)"""
+    return ["(", ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", who)])), ")", "<", ("n", 999)]
+
+
+def _house_gazit() -> Iterator[scriptfixes.Repair]:
+    yes = bytes.fromhex("168f01cd0140")  # (flag 320: the party helps)
+    now, places = _code(yes, _test(("var", 135, GAZIT_STEP), "==", ("n", 0)), "if",
+                        _op(0x16, 1, ("var", 7, GAZIT_STEP)), "endif")
+    for script, at in ((146, 0x8FA), (146, 0xC29), (134, 0x242)):
+        yield scriptfixes.Repair(script, at, yes, now, f"gazit_yes_{script}_{at:x}", places)
+    # His call has no face of its own: Bohumir's is 20.
+    turns = bytes.fromhex("228f3489288f088f00")
+    yield scriptfixes.Repair(146, 0x7A0, turns, _op(FACE, 20) + turns, "gazit_call_face")
+    # Psurlons beaten before the party leaves Tyr: Acar still has his thanks to give.
+    lost = bytes.fromhex("168f03874e")
+    now, places = _code(_test(*_here(-441)), "if", lost, "endif")
+    yield scriptfixes.Repair(137, 0xFCD, lost, now, "gazit_thanks_kept", places)
+    # Acar's thanks end by offering more for a tapestry nothing comes through, which the game has no way to do. The chest
+    # stands there as he says "take this", and his thanks end with it (15h returns to the talk's start).
+    waits = bytes.fromhex("4f007386024f00738603")
+    yield scriptfixes.Repair(128, 0x174, waits, b"\x64\x01\x7e" + bytes((scriptfixes.ENDIF,)) * 7, "gazit_chest_at_once")
+    small, coins = bytes.fromhex("188200da8f03"), bytes.fromhex("098925259103888f01892189228f068f00")
+    was, _ = _code(small, "if", coins, "endif")
+    now, places = _code(small, "if", coins, "endif", b"\x15")
+    yield scriptfixes.Repair(128, 0x1CF, was[:7] + b"\x01\xe9" + was[9:], now, "gazit_no_larger_reward", places)
+
+
+SCRIPT_DETOURS += tuple(_house_gazit())
+
+
+def _gazit_calls() -> scriptfixes.Repair:
+    talk = bytes.fromhex("6e01560086910079")
+    parts = [talk]
+    # (353: the house's guards were called on the party)
+    tests = [[("var", 141, 354)], [("var", 141, 322)], [("var", 141, 353), "==", ("n", 0)], [("var", 141, 320), "==", ("n", 0)],
+             [("var", 141, 321), "==", ("n", 0)], [("var", 135, GAZIT_STEP), "==", ("n", 0)], _here(-120), _here(-121)]
+    for test in tests:
+        parts += [_test(*test), "if"]
+    parts += [_op(0x5E, -121, 50, *GAZIT_ROAD, 0), _op(0x1B, 0x7A0, 146, -121, 3), _op(0x6E, 0x7A0, 146, -121)]
+    parts += ["endif"] * len(tests)
+    now, places = _code(*parts)
+    return scriptfixes.Repair(50, 0x3E7, talk, now, "gazit_calls", places)
+
+
+MASTER_DETOURS += (_gazit_calls(),)
+
+
 def scenery(chunks):
     """Keep distinct numbers for the Verini crossing (removed by GPL 187)
     and the fallen miner (MAS 57 gives only this body GPL 273's look)."""
