@@ -1678,8 +1678,8 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(sum("gazit" in name for name in done), 8)
         ops = gpl.decode(scripts[("MAS ", 50)], types)
         call = [op.args for op in ops if op.code in (0x5E, 0x1B, 0x6E) and ("n", -121) in op.args]
-        self.assertEqual(call[-3:], [[("n", n) for n in (-121, 50, *ravscripts.GAZIT_ROAD, 0)],
-                                     [("n", n) for n in (0x7A0, 146, -121, 3)], [("n", n) for n in (0x7A0, 146, -121)]])
+        self.assertEqual(call[-6:], [[("n", n) for n in numbers] for road in ravscripts.GAZIT_ROADS.values() for numbers in (
+            (-121, 50, *road, 0), (0x7A0, 146, -121, 3), (0x7A0, 146, -121))])
         self.assertEqual(scripts[("GPL ", 146)][0x7A0], ravscripts.scriptfixes.JUMP)
         for number in (128, 134, 137, 146):
             gpl.decode(scripts[("GPL ", number)], types)  # (all of each still reads as commands)

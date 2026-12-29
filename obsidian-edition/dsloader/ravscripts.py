@@ -1725,10 +1725,11 @@ SCRIPT_DETOURS += (
 # House Gazit's psurlons (Tyr; Acar -120, his servant Bohumir -121; Daaki's choice, 2026-12-29). SSI wrote the servant's
 # call for help, the psurlons that come through Acar's tapestry and Acar's thanks, and left them out: the call (GPL 146
 # at 7A0h) stands behind a test of a number set to 0 just before (249h), and nothing sets the quest's step (number 78)
-# to 1. On a return to Tyr (flag 354: Danya has met the party) Bohumir waits on the road from the gate for a party Acar
-# knows (322), once; saying yes sets the step, and SSI's scripts do the rest: 2 as the psurlons come (GPL 142), 3 if the
+# to 1. When a party Acar knows (322) comes back to Tyr from outside, once, Bohumir waits on the road from the gate it came
+# by (number 22 keeps the way in until the party leaves: 32 the caravan's, 256 the mountains'; the sewers and houses have
+# others, and "you have returned" would be wrong from there); saying yes sets the step, and SSI's scripts do the rest: 2 as the psurlons come (GPL 142), 3 if the
 # party leaves Tyr with them alive (GPL 137).
-GAZIT_STEP, GAZIT_ROAD = 78, (73, 78)
+GAZIT_STEP, GAZIT_ROADS = 78, {32: (73, 78), 256: (17, 27)}
 
 
 def _op(code, *args) -> bytes:
@@ -1770,11 +1771,15 @@ def _gazit_calls() -> scriptfixes.Repair:
     talk = bytes.fromhex("6e01560086910079")
     parts = [talk]
     # (353: the house's guards were called on the party)
-    tests = [[("var", 141, 354)], [("var", 141, 322)], [("var", 141, 353), "==", ("n", 0)], [("var", 141, 320), "==", ("n", 0)],
+    tests = [[("var", 141, 322)], [("var", 141, 353), "==", ("n", 0)], [("var", 141, 320), "==", ("n", 0)],
              [("var", 141, 321), "==", ("n", 0)], [("var", 135, GAZIT_STEP), "==", ("n", 0)], _here(-120), _here(-121)]
     for test in tests:
         parts += [_test(*test), "if"]
-    parts += [_op(0x5E, -121, 50, *GAZIT_ROAD, 0), _op(0x1B, 0x7A0, 146, -121, 3), _op(0x6E, 0x7A0, 146, -121)]
+    for gate, road in GAZIT_ROADS.items():
+        came = _test("(", ("var", 135, 22), "&", ("n", gate), ")", ">", ("n", 0))
+        # (An errand of his left half done, number 19 its step, would walk him off again: it ends first.)
+        parts += [came, "if", _op(0x62, -121), _op(0x6F, 0, 0, -121), _op(0x16, 0, ("var", 7, 19)),
+                  _op(0x5E, -121, 50, *road, 0), _op(0x1B, 0x7A0, 146, -121, 3), _op(0x6E, 0x7A0, 146, -121), "endif"]
     parts += ["endif"] * len(tests)
     now, places = _code(*parts)
     return scriptfixes.Repair(50, 0x3E7, talk, now, "gazit_calls", places)
