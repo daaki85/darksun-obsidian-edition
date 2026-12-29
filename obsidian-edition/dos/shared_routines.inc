@@ -3353,15 +3353,17 @@ enemy_bits times ENEMY_MOST / 2 db 0
 enemy_off   db 0                ; (the Loader's: 1 with the Options tab's switch off)
 enemy_req   db 0                ; (the Loader's: the member to ask on the map, from 1; 0 once asked)
 enemy_asked dw 0                ; (a bit for each member asked, for the Loader, which clears it at a load)
-enemy_words db 'THE UNDEAD', 0, 'ZOMBIES, SKELETONS, MEORTIES', 0
-            db 'BEINGS OF OTHER PLANES', 0, 'ELEMENTALS, GENIES, FIENDS', 0
-            db 'VERMIN', 0, 'SPIDERS, MASTYRIALS, BEETLES', 0
-            db 'MIND-EATERS', 0, 'PSURLONS, MIND FLAYERS, FEYRS', 0
-            db 'LIZARDS AND SERPENTS', 0, 'SSURRANS, SILT RUNNERS, YUAN-TI', 0
-            db 'SLAVERS AND BRIGANDS', 0, 'SLAVE HUNTERS, THIEVES, THUGS', 0
-            db 'TEMPLARS AND DEFILERS', 0, 'TEMPLARS OF ANY CITY, DEFILERS', 0
-            db 'GIANTS', 0, 'GIANTS, HALF-GIANTS TOO', 0
-            db 'WYVERNS AND DRAKES', 0, 'WYVERNS AND ELEMENTAL DRAKES', 0
+enemy_words db 'THE UNDEAD', 0, 'ZOMBIES, SKELETONS', 0
+            db 'BEINGS OF OTHER PLANES', 0, 'ELEMENTALS, GENIES', 0
+            db 'VERMIN', 0, 'SPIDERS, MASTYRIALS', 0
+            db 'MIND-EATERS', 0, 'PSURLONS, MIND FLAYERS', 0
+            db 'LIZARDS AND SERPENTS', 0, 'SSURRANS, YUAN-TI', 0
+            db 'SLAVERS AND BRIGANDS', 0, 'SLAVE HUNTERS, THUGS', 0
+            db 'TEMPLARS AND DEFILERS', 0, 'OF ANY CITY', 0
+            db 'GIANTS', 0, 'HALF-GIANTS TOO', 0
+            db 'WYVERNS AND DRAKES', 0, 'FIRE DRAKES, AIR DRAKES', 0
+            times 404 - ($ - enemy_words) db 0  ; (a fixed room: other words move nothing behind them, so Recompiled's
+                                ; entry lists stay good)
 %endmacro
 ; DARK_REAR: in the attack's set-up (SI the attacker, DI the target, combatants), no backstab with either in
 ; magical darkness (Combat & Tactics' total darkness): the flag %1 cleared, its 2 to hit given back on %2.

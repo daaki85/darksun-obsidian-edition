@@ -61,6 +61,86 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 
+**Species enemies for rangers** (both games, branch `claude/ranger-species-enemy`; Daaki's rule, from the *Player's Handbook* and *The Complete Ranger's Handbook*)
+
+- **New**: a ranger picks one of nine kinds of foe on a window like the weapon specs', at creation, at ranger level 2 after a change of class, or on
+  the map with an older save, and has +4 to hit it. A Seeker picks from four evil kinds. The choice is kept in the character's sheet, so it goes
+  along to Wake of the Ravager ([how](obsidian-edition/DEVELOPMENT-CHARACTERS.md#species-enemies)). Its switch is on the Options tab.
+- **Dev**: both helpers change, so Recompiled needs new entry lists.
+
+**Four high spells for Wake's clerics** (Wake of the Ravager, branch `claude/high-priest-spells`; Daaki's picks, from the *Tome of Magic* and *Dragon Kings*)
+
+- **New**: the earth, fire and water clerics had no 9th-level spell, and none but the air's had a 10th. Mountainous Barrier (earth 9th), Shooting Stars
+  (fire 9th), Storm of Vengeance (water 9th) and Elemental Swarm (every element, 10th) fill them (`ravpriest.py`, [MAGIC](obsidian-edition/MAGIC.md#other-high-spells-in-wake)).
+- **New**: Codex's drawings for their icons, the rain of stars, the storm's four stages and the rising rock (`priestart.py`).
+- **Fixed: the game**: Volcanic Circle's fire crowded toward the middle of its area; it is spread evenly now. The difference is small, and what it burns is the same.
+- **Dev**: DSCLOG and DSCLOG2 change, so Recompiled needs new entry lists.
+
+**House Gazit's quest in Tyr** (Wake of the Ravager, branch `claude/house-gazit-psurlons`; Daaki's choice: its first half)
+
+- **New**: SSI wrote the quest and switched it off. Once Acar knows the party, Bohumir waits on the road when it comes back to Tyr and asks for help against
+  the psurlons in his house. [How it works](obsidian-edition/GAME-BUGS.md), [played](playtest/logs/2026-12-29-house-gazit.md).
+
+**Night light in full color on Dark Sun Recompiled** (both games, branch `claude/exact-night-light`)
+
+- **New**: Recompiled's wide map works out night, dusk, indoor, torch and lantern light in full color, no longer in the nearest of the game's 256
+  colors, and a flame's light fades out softly. **Full color light** on the Options tab switches it off. DOSBox looks as before.
+- **Dev**: the Loader tells the program the hour's light (`nighttint.exact_record`, 12 bytes at FFFD8h, written only where the program's `LIT1`
+  stands). No helper changes. `tests/test_nighttint.py`.
+
+**Soft shadows, dust and hidden figures, on Dark Sun Recompiled** (branch `claude/soft-shade-and-dust`)
+
+- **New** (both games; the drawing is in Recompiled, nothing of the mod's code changed): a shadow has the colors of its own ground and a soft edge, a puff of
+  dust is a cloud, and a hidden figure is half seen in all its colors. Walls in Wake of the Ravager now shade the dirt as they do the stone. It goes
+  with **Full color light**.
+
+**Shattered Lands' own colors on Wake of the Ravager's party, on Dark Sun Recompiled** (branch `claude/own-map-colors`)
+
+- **New**: the party's figures, their gear and the druid's wyvern, mastyrial and jaguar have the colors they were drawn in for Shattered Lands, no
+  longer the nearest of the sequel's 256, on Recompiled's wide map. DOSBox looks as before, and Shattered Lands always had them.
+- **Dev**: `owncolors.py` writes them to `OWNCOLOR.DAT` beside `OBJEX2.GFF`, and adds to it as the party's gear changes. No helper changes.
+  `tests/test_owncolors.py`.
+
+**Shattered Lands' own colors in Wake of the Ravager's windows, on Dark Sun Recompiled** (branch `claude/own-window-colors`)
+
+- **New**: the inventory, talk, shop and character creation screens, the game menu, portraits, buttons and item pictures have the colors they were
+  drawn in for Shattered Lands, no longer the nearest of the sequel's 256, in Recompiled's wide view. DOSBox looks as before.
+- **Dev**: `owncolors.SCREENS`: `OWNSCRN.DAT`, written with `RESOURC2.GFF`. `ravui._drawn_again` pairs the sequel's own stone and parchment with
+  Shattered Lands'. No helper changes. `tests/test_owncolors.py`, `tests/test_ravui.py`.
+
+**A lighter map in Wake of the Ravager, on Dark Sun Recompiled** (branch `claude/wake-lighter-look`)
+
+- **New**: the sequel's ground, walls and objects are lighter and a little warmer on Recompiled's wide map, closer to Shattered Lands. People and
+  creatures keep their colors. **Lighter map in Wake of the Ravager** on the Options tab switches it off. DOSBox looks as before.
+- **Dev**: `launch.LIFT_SETTING`, passed as `DS_WIDE_LIFT=0`. No helper changes.
+
+**The area editor: more doors, names, true warnings** (both games, branch `claude/editor-doors-names`)
+
+- **New**: a map can have several drawn doors, and a door can lead to an added map (the player's own, the Isles, Draj), whose map then counts as
+  required. **Doorway** lists them. `door` in a layout is one door or a list; each past the first has an `id`, by which saves find its row.
+- **New**: **Edit → Map name** in both games. The Journal and the quests called an unnamed Shattered Lands map "Area 62h" and "New map".
+- **Fixed**: **Check all maps** no longer says a flag is never set or tested when another map does it (29 such lines of 98 on the maps that
+  ship), and **Check area** asks the other maps too. A map that only another's door leads to counts as having a way in.
+- **Fixed**: a door that brought the party onto another map's door, which sent it straight on, was built without a word. The editor refuses it now
+  (`areas.apart`), and a start leaves out the map built later (Codex's review of #1900).
+- **Fixed**: a door or a trigger from an added map into one of Wake of the Ravager's maps of rooms (the Mines) left the view on the map's first
+  room, the party out of sight. The view now goes to the party (`ravview.py`, as after a load).
+- **Docs**: the editor's guide: doors, names, 55 figures, and Wake of the Ravager's 31 free numbers (496 flags or 30 counters).
+- **Dev**: `tests/test_areadoors.py`; the pictures' script is in `playtest/logs/files/`. [Played in both games](playtest/logs/2026-12-29-editor-doors.md).
+
+**More upper memory for Wake's helper** (Wake of the Ravager, branch `claude/wake-upper-memory`)
+
+- **New**: the log says when upper memory had no room for the see-through figures, as Shattered Lands' does.
+- **Dev**: what DSCLOG2 keeps is counted against the room with UMBPLUS.COM (9,718 paragraphs, not 8,182), as DSCLOG's. As it loads it still has
+  to fit the smaller. `DSCLOG2.EXE` is the same, byte for byte.
+
+**The features joined with the fixes** (both games)
+
+- **Fixed**: a member who falls charmed to the foes' side pays nothing. The species enemy's patch and the shared experience changed the same bytes, so
+  `KILL_SHARE` does it now.
+- **Fixed**: `CAST_FIRST` asks a conjured weapon's hands and starts the four cleric spells; Shooting Stars would have been refused.
+- **Dev**: `WP_HARVEST`, `PSP_SCORES` and `MULTI_FIND` moved from DSCLOG's segment to its tail, 336 bytes, to make room for the species enemy.
+
 **The evening playtest's small finds, made by Codex** (branches `codex/...`)
 
 - **Fixed** (both games): quick saves and autosaves keep the difficulty, volumes and menu switches on load.
@@ -262,56 +342,7 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 
 ## Pull request #1884 ([merged 2026-12-29](https://github.com/daaki85/darksun-obsidian-edition/pull/1884))
 
-**Night light in full color on Dark Sun Recompiled** (both games, branch `claude/exact-night-light`)
-
-- **New**: Recompiled's wide map works out night, dusk, indoor, torch and lantern light in full color, no longer in the nearest of the game's 256
-  colors, and a flame's light fades out softly. **Full color light** on the Options tab switches it off. DOSBox looks as before.
-- **Dev**: the Loader tells the program the hour's light (`nighttint.exact_record`, 12 bytes at FFFD8h, written only where the program's `LIT1`
-  stands). No helper changes. `tests/test_nighttint.py`.
-
-**A lighter map in Wake of the Ravager, on Dark Sun Recompiled** (branch `claude/wake-lighter-look`)
-
-- **New**: the sequel's ground, walls and objects are lighter and a little warmer on Recompiled's wide map, closer to Shattered Lands. People and
-  creatures keep their colors. **Lighter map in Wake of the Ravager** on the Options tab switches it off. DOSBox looks as before.
-- **Dev**: `launch.LIFT_SETTING`, passed as `DS_WIDE_LIFT=0`. No helper changes.
-
-**Soft shadows, dust and hidden figures, on Dark Sun Recompiled** (branch `claude/soft-shade-and-dust`)
-
-- **New** (both games; the drawing is in Recompiled, nothing of the mod's code changed): a shadow has the colors of its own ground and a soft edge, a puff of
-  dust is a cloud, and a hidden figure is half seen in all its colors. Walls in Wake of the Ravager now shade the dirt as they do the stone. It goes
-  with **Full color light**.
-
-**Shattered Lands' own colors in Wake of the Ravager's windows, on Dark Sun Recompiled** (branch `claude/own-window-colors`)
-
-- **New**: the inventory, talk, shop and character creation screens, the game menu, portraits, buttons and item pictures have the colors they were
-  drawn in for Shattered Lands, no longer the nearest of the sequel's 256, in Recompiled's wide view. DOSBox looks as before.
-- **Dev**: `owncolors.SCREENS`: `OWNSCRN.DAT`, written with `RESOURC2.GFF`. `ravui._drawn_again` pairs the sequel's own stone and parchment with
-  Shattered Lands'. No helper changes. `tests/test_owncolors.py`, `tests/test_ravui.py`.
-
-**Shattered Lands' own colors on Wake of the Ravager's party, on Dark Sun Recompiled** (branch `claude/own-map-colors`)
-
-- **New**: the party's figures, their gear and the druid's wyvern, mastyrial and jaguar have the colors they were drawn in for Shattered Lands, no
-  longer the nearest of the sequel's 256, on Recompiled's wide map. DOSBox looks as before, and Shattered Lands always had them.
-- **Dev**: `owncolors.py` writes them to `OWNCOLOR.DAT` beside `OBJEX2.GFF`, and adds to it as the party's gear changes. No helper changes.
-  `tests/test_owncolors.py`.
-
-## Pull request #1883 ([merged 2026-12-29](https://github.com/daaki85/darksun-obsidian-edition/pull/1883))
-
 Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
-
-**The area editor: more doors, names, true warnings** (both games, branch `claude/editor-doors-names`)
-
-- **New**: a map can have several drawn doors, and a door can lead to an added map (the player's own, the Isles, Draj), whose map then counts as
-  required. **Doorway** lists them. `door` in a layout is one door or a list; each past the first has an `id`, by which saves find its row.
-- **New**: **Edit → Map name** in both games. The Journal and the quests called an unnamed Shattered Lands map "Area 62h" and "New map".
-- **Fixed**: **Check all maps** no longer says a flag is never set or tested when another map does it (29 such lines of 98 on the maps that
-  ship), and **Check area** asks the other maps too. A map that only another's door leads to counts as having a way in.
-- **Fixed**: a door that brought the party onto another map's door, which sent it straight on, was built without a word. The editor refuses it now
-  (`areas.apart`), and a start leaves out the map built later (Codex's review of #1900).
-- **Fixed**: a door or a trigger from an added map into one of Wake of the Ravager's maps of rooms (the Mines) left the view on the map's first
-  room, the party out of sight. The view now goes to the party (`ravview.py`, as after a load).
-- **Docs**: the editor's guide: doors, names, 55 figures, and Wake of the Ravager's 31 free numbers (496 flags or 30 counters).
-- **Dev**: `tests/test_areadoors.py`; the pictures' script is in `playtest/logs/files/`. [Played in both games](playtest/logs/2026-12-29-editor-doors.md).
 
 **Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)
 
@@ -319,29 +350,6 @@ Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
   for good, with their gear. The script kept the vrock's number while a puff of smoke played, and a step on a trigger square wrote the walker's over
   it. The original does it too, and 3.0.2 opened the way there by mending the stop just before it.
 - **Dev**: `scriptfixes.REPAIRS`, GPL 162 at 62h: the vrock goes as it is found. No program or helper changes. `tests/test_scriptfixes.py`.
-**Four high spells for Wake's clerics** (Wake of the Ravager, branch `claude/high-priest-spells`; Daaki's picks, from the *Tome of Magic* and *Dragon Kings*)
-
-- **New**: the earth, fire and water clerics had no 9th-level spell, and none but the air's had a 10th. Mountainous Barrier (earth 9th), Shooting Stars
-  (fire 9th), Storm of Vengeance (water 9th) and Elemental Swarm (every element, 10th) fill them (`ravpriest.py`, [MAGIC](obsidian-edition/MAGIC.md#other-high-spells-in-wake)).
-- **New**: Codex's drawings for their icons, the rain of stars, the storm's four stages and the rising rock (`priestart.py`).
-- **Fixed: the game**: Volcanic Circle's fire crowded toward the middle of its area; it is spread evenly now. The difference is small, and what it burns is the same.
-- **Fixed: the game**: some spells' walls and clouds stayed too long or too short. By the books now: Reverse Winds 10 turns a caster level (*Dragon Kings*
-  p. 128; it was 36 turns at any level, and its description said a round a level), and Shattered Lands' Blade Barrier 3 rounds a level and Wall of
-  Thorns a turn a level (*Player's Handbook* pp. 288, 291; both had a round a level), as Wake's always were.
-- **Dev**: DSCLOG and DSCLOG2 change, so Recompiled needs new entry lists.
-
-**Species enemies for rangers** (both games, branch `claude/ranger-species-enemy`; Daaki's rule, from the *Player's Handbook* and *The Complete Ranger's Handbook*)
-
-- **New**: a ranger picks one of nine kinds of foe on a window like the weapon specs', at creation, at ranger level 2 after a change of class, or on
-  the map with an older save, and has +4 to hit it. A Seeker picks from four evil kinds. The choice is kept in the character's sheet, so it goes
-  along to Wake of the Ravager ([how](obsidian-edition/DEVELOPMENT-CHARACTERS.md#species-enemies)). Its switch is on the Options tab.
-- **Dev**: both helpers change, so Recompiled needs new entry lists.
-
-**More upper memory for Wake's helper** (Wake of the Ravager, branch `claude/wake-upper-memory`)
-
-- **New**: the log says when upper memory had no room for the see-through figures, as Shattered Lands' does.
-- **Dev**: what DSCLOG2 keeps is counted against the room with UMBPLUS.COM (9,718 paragraphs, not 8,182), as DSCLOG's. As it loads it still has
-  to fit the smaller. `DSCLOG2.EXE` is the same, byte for byte.
 
 ## Pull request #1880 ([merged 2026-12-28](https://github.com/daaki85/darksun-obsidian-edition/pull/1880))
 
