@@ -61,6 +61,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 
+**Three inventory paintings in their class outfits** (both games, branch `claude/lost-class-paintings`; Codex's paintings, `lost-class-outfits/codex/` on `pr-assets`)
+
+- **Fixed**: the elf woman Fighter/Thief and the halfling man and woman Fighter/Psionicist were painted in the game's default clothes. Now they
+  wear brown leather with bone shoulder guards, the elf with a gray hood and the halflings with a blue sash (`5/body3-8`, `10/body3-6`, `11/body3-6`).
+  Seen in both games' creation screens.
+- **Docs**: the elves' and halflings' pictures in OUTFITS.md drawn anew.
+
 **A dark violet hood for a preserver who is a thief** (both games, branch `claude/dark-violet-hoods`; Daaki's choice, seen on Ar'Anda)
 
 - **Changed**: the hood of an elf or half-elf who is both preserver and thief is dark violet on the map and in the small figures *(it was the preserver's
