@@ -11,6 +11,7 @@ import shutil
 import struct
 import sys
 import unittest
+from functools import partial
 from itertools import permutations
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -377,6 +378,22 @@ class LitThingsTests(unittest.TestCase):
         marked = worldlights.with_lit(bytes(world), lit)
         self.assertEqual((marked[0], marked[10], marked[12], marked[14], marked[80]), (0x80, 0x80, 0, 0x80, 1))
         self.assertEqual(worldlights.lit_things(gd, False, worldlights.EMPTY, bytes(4)), set())
+        # As far as the Player's Handbook says, where the program draws it so: the torch 48 dots, a campfire 112, the coin 192.
+        lit = partial(worldlights.lit_things, gd, False, bytes(world), book=True)
+        self.assertEqual(lit(bytes((1, 0, 0, 0))), {0, 5, 6, 7})
+        put(7, feet=(300, 300))                      # (100 from the fire)
+        self.assertEqual(lit(bytes((1, 0, 0, 0))), {0, 5, 6})
+        struct.pack_into("<H", data, 40 * size + 0x18, 158)
+        self.assertEqual(lit(bytes((1, 0, 0, 0))), {0, 5, 6, 7})
+        put(6, feet=(290, 108))
+        self.assertEqual(lit(bytes((1, 0, 0, 0))), {0, 5, 7})
+        self.assertEqual(lit(bytes((3, 0, 0, 0))), {0, 5, 6, 7})
+        # The darkness lantern's dark is as wide as ever, and the wider coin cancels more of it.
+        dark = partial(worldlights.dark_things, gd, False, worldlights.EMPTY, book=True)
+        put(1, feet=(280, 108))
+        self.assertEqual(dark(bytes((6, 0, 0, 0))), {0, 5})
+        self.assertEqual(dark(bytes((6, 3, 0, 0))), set())
+        self.assertEqual(worldlights.dark_things(gd, False, worldlights.EMPTY, bytes((6, 3, 0, 0))), {0, 5})
 
 
 class Memory:
@@ -496,6 +513,18 @@ class LoaderTests(unittest.TestCase):
         self.assertEqual(told[0][11], sum(told[0][:11]) & 255)
         nt.update(gd, HDR, False, 1, 4.0)  # (the option off: the colours as they are)
         self.assertEqual(gd.guest.read(at, size), nighttint.exact_record(None))
+
+    def test_the_rules_follow_recompiled_s_wider_light(self):
+        """Who stands in a light goes by the Player's Handbook's reaches only while the program says it draws them."""
+        for says in (b"", b"BOOK", bytes(4)):
+            gd = game(MIDNIGHT)
+            gd.guest.write(TAIL * 16 + NIGHT - 10, b"LIGHTNIGHT")
+            gd.guest.write(TAIL * 16 + NIGHT + nighttint.LIGHT_BYTES, b"WLD1")
+            gd.guest.write(nighttint.BOOK_AT, says)
+            with patch.object(nighttint.worldlights, "profiles", return_value=nighttint.worldlights.EMPTY), \
+                    patch.object(nighttint.worldlights, "lit_things", return_value=set()) as lit:
+                nighttint.NightTint().update(gd, HDR, True, 1, 1.0)
+            self.assertEqual(lit.call_args.args[-1], says == b"BOOK")
 
     def test_light_through_the_day(self):
         self.assertEqual(nighttint.light(0), (0.36, 0.44, 0.74))
