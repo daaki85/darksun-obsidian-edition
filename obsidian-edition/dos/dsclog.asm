@@ -3103,7 +3103,7 @@ arrow_level:
 ; ends the wait for an attack that stops before that call. The fire hurts the dead too, and each time gave the party
 ; the kill's experience again: DEAD_LISTED (586E4h; DI the thing hurt), where the game asks if this hurt
 ; put a creature out, answers no for one in the list. All registers kept.
-        SHARED_dead_held 0x189D, -INIT_FROM_DS, 7, 0x1C
+        SHARED_dead_held 0x189D, -INIT_FROM_DS, 7, 0x1C, DGROUP_SEG
 arrow_spells db 1, 3, 10, 39    ; Burning Hands (retired: ARROW_KNOWS), Chill Touch, Shocking Grasp, Vampiric Touch
 
 ; PROBE_UNLOOK: INT VEC_UNLOOK replaces "mov word [0844h],270Fh" (6 bytes: INT + 4 NOPs) at the

@@ -391,7 +391,7 @@ def _interrupt(vector: int, length: int) -> bytes:
 NEW_AS_OKAY = ((0x1C97F, 0x75), (0x1DE08, 0x75), (0x1E0C5, 0x75), (0x1EBB3, 0x75), (0x200F7, 0x74),
                (0x2075C, 0x74), (0x20B0F, 0x74), (0x556A9, 0x74), (0x5747B, 0x74), (0x583EA, 0x75),
                (0x5843F, 0x74), (0x584A4, 0x75), (0x5850E, 0x74), (0x586C7, 0x74), (0x58809, 0x75),
-               (0x59E35, 0x75), (0x5A73F, 0x75), (0x5CA45, 0x75), (0x6B6D4, 0x75), (0x761F0, 0x74),
+               (0x59E35, 0x75), (0x5A73F, 0x75), (0x5CA45, 0x75), (0x6B6D4, 0x75),
                (0x802AC, 0x74), (0x806FA, 0x75), (0x80864, 0x74), (0x89B75, 0x75))
 OKAY_TEST = bytes.fromhex("26807f1c01")  # cmp byte es:[bx+1Ch],1 (the sequel's at +14h: ravager's)
 OKAY_JUMPS = {0x74: 0x76, 0x75: 0x77}  # jz -> jbe, jnz -> ja
@@ -1797,6 +1797,8 @@ PATCHES = (
     *(Patch(f"attack_over_{at:x}", at, bytes.fromhex("83c40a"), _site(ATTACK_OVER_SITE, 3))
       for at in ATTACK_OVER_SITES),
     # (the fire hurts the body as well, and the game gave the kill's experience again each time: DSCLOG's DEAD_LISTED)
+    # A short jump to the next instruction distinguishes the post-damage compare from dead_listed.
+    Patch("area_struck", 0x761F0, bytes.fromhex("26807f1c0174"), _site(DEAD_LISTED_SITE, 3) + b"\xeb\x00\x76"),
     Patch("dead_listed", 0x586E4, bytes.fromhex("26807f1c02"), _site(DEAD_LISTED_SITE, 5)),
     # the druid's Shapeshift (shapeshift.py)
     Patch("shape_hit_use", 0x892F3, bytes.fromhex("2680bfaf0000"), _site(SHAPE_HIT_SITE, 6)),

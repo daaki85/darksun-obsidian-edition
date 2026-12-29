@@ -35,7 +35,7 @@ class PatchTests(unittest.TestCase):
     def test_new_as_okay(self):
         """23 of SL's 24 tests for Okay, each a jz made jbe or a jnz ja; the attack command's three AMMO_OKAY's."""
         patches = {p.name: p for p in ravager.PATCHES}
-        okay = [p for p in ravager.PATCHES if p.name.startswith(("new_okay_", "ammo_okay_"))]
+        okay = [p for p in ravager.PATCHES if p.name.startswith(("new_okay_", "ammo_okay_", "area_struck"))]
         self.assertEqual(len(okay), 23)
         for p in okay:
             self.assertEqual(p.original[:5], bytes.fromhex("26807f1401"), p.name)

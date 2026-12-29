@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Lasting areas** (both games)
+
+- **Fixed**: A cloud or wall that brings a foe down lets the quest hear of it before the body leaves the map.
+
 Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
 
 **Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)
