@@ -1,6 +1,6 @@
 """The party's shields: a round one's rim, face and boss, over spritegear.draw_shield's outline."""
 
-from . import spritegear as sg, spriteparts as sp
+from . import shines, spritegear as sg, spriteparts as sp
 
 
 def _rim(rows, body, hand, facing, colours, behind, scale=1):
@@ -99,3 +99,4 @@ def shield(mat, rows, body, hand, facing, colours, behind, scale=1, glint=False,
             for x, c in enumerate(row):
                 if c != before[y][x] and c in shine:
                     rows[y][x] = c
+        shines.mark(rows, [(x, y) for y, row in enumerate(rows) for x, c in enumerate(row) if c != before[y][x]], shine)

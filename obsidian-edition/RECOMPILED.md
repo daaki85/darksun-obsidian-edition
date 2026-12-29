@@ -145,6 +145,8 @@ You click in the same places as in the original, but there is room to say more:
   [THAC0](PLAYER-GUIDE.md#glossary).
 - **SKILLS** is a column for a thief's skills. Under it stands **READ**, the chance to [read
   languages](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), which the mod adds.
+- **Magic items shine in new ways**, here and on the figures. A glint runs along weapons and armor. In items with a name of their own
+  the color flickers, ripples, swells or sparks. Rings, gems and potions shine as in DOSBox.
 
 ![Cilla in Shattered Lands and Ar'Anda in Wake of the Ravager, in the game's own picture and with the wide view's SKILLS column](docs/wide-inventory-thief.png)
 

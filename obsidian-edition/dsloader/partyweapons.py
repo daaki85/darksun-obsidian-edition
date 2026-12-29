@@ -21,7 +21,7 @@ import os
 from functools import lru_cache
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import game, spriteparts as sp
+from . import game, shines, spriteparts as sp
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "party-weapons.txt")
 HIT = sp.WALK_FRAMES + 9  # (the poses: walking 0-14, fighting 15-23, then being hit)
@@ -303,6 +303,7 @@ def _hold(out, body, at: Point, cells: Sequence[Cell], paint: Paint, reach: int,
     """CELLS drawn on OUT round the fist AT; BODY: the figure before its weapons. The fingers stay in front, and
     all of the ARM."""
     shining = _shining(cells) if paint.shine else ()
+    drawn, wooden = [], all(wood for _, _, _, wood, _ in cells)
     for dx, dy, shade, wood, front in cells:
         x, y = at[0] + dx, at[1] + dy
         if not (0 <= y < len(out) and 0 <= x < len(out[y])):
@@ -312,6 +313,9 @@ def _hold(out, body, at: Point, cells: Sequence[Cell], paint: Paint, reach: int,
                                   or arm(x, y)):
             continue
         out[y][x] = paint.shine[(x + 2 * y) % len(paint.shine)] if (dx, dy) in shining else (paint.wood if wood else paint.head)[shade]
+        if wooden or not wood:
+            drawn.append((x, y))
+    shines.mark(out, drawn, paint.shine, at)
 
 
 def _edged(cells: Sequence[Cell]) -> List[Cell]:

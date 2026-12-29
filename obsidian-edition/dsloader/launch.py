@@ -1194,7 +1194,7 @@ def _make_copies(game_dir: str, source: str, made_from: tuple, chosen: dict, on:
         except (gamepatch.PatchError, OSError) as e:
             return str(e), None
     begin()  # (a build's own files are all there now: nothing below writes the program again)
-    from . import areas, isles, kraxis
+    from . import areas, isles, kraxis, shines
     pair = None
     objects_ok, new_objects, kalzith_object = False, (), False
     try:
@@ -1302,6 +1302,8 @@ def _make_copies(game_dir: str, source: str, made_from: tuple, chosen: dict, on:
         LEFT_OUT.append(f"the new scripts: Celgor, Semyon, the new people's talk ({kalzith.SCRIPTS_FILE}: {e})"
                         + gifts_too + items_too)
     areas.install(game_dir, DOS_DIR, "sl")  # (a layout that can't be built is left out, not a stopped start)
+    if objects_ok:
+        shines.write(DOS_DIR, os.path.join(DOS_DIR, icons.OBJECTS_FILE), game_dir, False)  # (with the areas' items)
     LEFT_OUT.extend(areas.LEFT_OUT)
     return None, bool(lantern_slot)
 

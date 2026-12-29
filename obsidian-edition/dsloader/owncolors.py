@@ -66,11 +66,13 @@ def _head(rows: Rows) -> Tuple[bytes, int]:
 
 
 def note(rows: Rows) -> None:
-    """The frame ROWS kept, if any of its dots has a color of its own."""
-    if _frames is None or not any(type(p) is Own for row in rows for p in row):
+    """The frame ROWS kept, if any of its dots has a color of its own; and, for shines, if any shines."""
+    from . import shines
+    shines.note(rows)
+    if _frames is None or not any(isinstance(p, Own) and p.own for row in rows for p in row):
         return
     head, width = _head(rows)
-    _frames[head] = b"".join(bytes(p.own if type(p) is Own else 0 for p in row).ljust(width, b"\0") for row in rows)
+    _frames[head] = b"".join(bytes(p.own if isinstance(p, Own) else 0 for p in row).ljust(width, b"\0") for row in rows)
 
 
 def restored(rows: Rows) -> List[List[Optional[int]]]:

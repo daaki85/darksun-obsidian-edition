@@ -81,6 +81,14 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 - **New**: SSI wrote the quest and switched it off. Once Acar knows the party, Bohumir waits on the road when it comes back to Tyr and asks for help against
   the psurlons in his house. [How it works](obsidian-edition/GAME-BUGS.md), [played](playtest/logs/2026-12-29-house-gazit.md).
 
+**New shines for magic items, on Dark Sun Recompiled** (both games, branch `claude/magic-item-shines`)
+
+- **New**: in Recompiled's wide view a glint runs along magic weapons, armor, shields, staves and wands, in the inventory and on the figures. In
+  items with a name of their own the color moves in its own way: fire flickers, blue ripples, violet swells and fades, green wakes in sparks.
+  Rings, amulets, gems and potions shine as before, every item keeps its color, and DOSBox looks as before.
+- **Dev**: `shines.py` sorts the items (`STORY`, `SEQUEL_STORY`, `NAMED`, `SMALL`) and writes `SHINES.DAT` or `SHINES2.DAT` beside the copies; the
+  figures' marked dots go through the encoders as `owncolors.Own` does. No helper changes. `tests/test_shines.py`.
+
 **Night light in full color on Dark Sun Recompiled** (both games, branch `claude/exact-night-light`)
 
 - **New**: Recompiled's wide map works out night, dusk, indoor, torch and lantern light in full color, no longer in the nearest of the game's 256

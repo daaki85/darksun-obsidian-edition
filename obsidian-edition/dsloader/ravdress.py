@@ -41,7 +41,7 @@ import os
 import struct
 from typing import Collection, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
-from . import art, classoutfits, game, gff, owncolors, spriteskin
+from . import art, classoutfits, game, gff, owncolors, shines, spriteskin
 from .files import find_file, opened, without
 
 SKIP = "class_outfits"
@@ -149,6 +149,8 @@ class Colours:
             return p
         if isinstance(p, spriteskin.Skin):
             return 254 if p.ravager == 254 else self.SKIN[p.ravager - 128]
+        if isinstance(p, shines.Lit):
+            return p.through(self)
         if p not in self.cache:
             cycled = self.cycle(p)
             if cycled is not None:
@@ -428,6 +430,7 @@ class RavDresser:
         self.inventory = areaitems.active(copy_file, "wotr")
         self.gd, self.sources, self.copy_file = gd, sources, copy_file
         self.own_colors = owncolors.Added(os.path.dirname(copy_file))
+        self.shines = shines.Added(os.path.dirname(copy_file), True)
         self.copy = gff.CopyIndex(copy_file, ("BMP ", "CBMP", "SCMD"),  # (the party pictures' places and room)
                                   loadgate.LoadGate(gd, CACHE_SEG, CACHE_OFF, CACHE_COUNT, loadgate.WR_CLOCK))
         self.objects: Dict[int, int] = {}  # party object: its picture
@@ -570,6 +573,7 @@ class RavDresser:
                 if script:
                     chunks[("SCMD", picture)] = script
             self.own_colors.add()
+            self.shines.add()
             if picture not in self.shown and self.copy.holds(chunks):
                 self.shown[picture] = look  # (dressed so before a reconnect: the game has them, nothing to load
                 continue  #  anew, so a reconnect takes no new cache slots: Shattered Lands' _same_in_copy)
@@ -587,5 +591,6 @@ class RavDresser:
                 del self._changing[figure]
                 self._load_again(again)
                 self.own_colors.add()
+                self.shines.add()
         self._point()
         return changed
