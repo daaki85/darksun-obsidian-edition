@@ -35,7 +35,19 @@ Party members killed by the cloud set off nothing.
 - **El's temple pays once** (the sequel): the five foes put off the map and the payment's routine (GPL 245 at 1730) called by script: 125,000
   for each member; called again, nothing. The fight itself was not played.
 
+## Dark Sun Recompiled, wide screen (640 by 360)
+
+- **The first click on the map ended Shattered Lands.** The clicks on small things called the game's finder from its middle, and Recompiled
+  calls whole functions. Mended in the helpers (it is called from its start); both games' test runs are clean since.
+- **Shattered Lands**, `pens-after-arena`, the bag and the chest in the pens' room: a click in the bag's ring, off its picture, opens the bag;
+  just outside it nothing opens. The chest opens on its picture. The walk arrow walks.
+- **Wake of the Ravager**, `ravager-templar-offices`, two bodies beside the party: clicks in their rings open each one; two clicks outside, nothing.
+- **Citlali behind a dead companion** (the evening playtest's save): clicked with the eye, her own page opens.
+
 ## Learned
+
+- On Recompiled the ring clicks need the Loader attached after the load, as Alt's names do: without them a click off the picture finds nothing.
+- On a busy computer the title screens take longer than `loadsave.sh` waits: click LOAD SAVED GAME by hand once the menu is up.
 
 - `ravdice.py` found no saves' folder any more (quick saves read it from the Loader's lock file): it says its own now.
 - `ravload.sh` attaches no Loader: what the Loader writes in the game's memory needs `ravdice.py` beside it.

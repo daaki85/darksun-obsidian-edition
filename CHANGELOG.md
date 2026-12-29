@@ -59,6 +59,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
+
 **The evening playtest's small finds, made by Codex** (branches `codex/...`)
 
 - **Fixed** (both games): quick saves and autosaves keep the difficulty, volumes and menu switches on load.
