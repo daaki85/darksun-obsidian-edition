@@ -21,8 +21,12 @@ B=${DSUN_BUILD:-$(cd "$(dirname "$DSUN")/.." && pwd)/ds2o}   # (the program's bu
 #  with RAV_LOADER=1, and a checkout that never ran it has none. The program then runs the plain game under the
 #  mod's build and misses a function at once ("not the mod's build" below, 2026-12-13). Made here when missing,
 #  as ravstart.sh makes them; copies that are there are left as they are: a control's, say. But for a map of the area
-#  editor's saved after them, which they can't hold: the jump to it ended the game at the DOS prompt, 2026-12-23.)
+#  editor's saved after them, which they can't hold: the jump to it ended the game at the DOS prompt, 2026-12-23. And
+#  but for a Loader changed since: old copies under new code showed a dark hood bright pink, 2026-12-29. KEEP_COPIES=1
+#  keeps them all the same.)
 MADE="$REPO/obsidian-edition/dos"   # (the scripts' copy tells the time: every run writes it, the program's only when it changes)
+if [ -z "$KEEP_COPIES" ] && [ -n "$(find "$REPO/obsidian-edition/dsloader" -name '*.py' -newer "$MADE/GPLDAT2.GFF" 2>/dev/null | head -1)" ]; then
+  rm -f "$MADE/DSUNLOG2.EXE"; fi
 { [ -f "$MADE/DSUNLOG2.EXE" ] && [ -z "$(find "$REPO/obsidian-edition/areas/wotr" -name '*.json' -newer "$MADE/GPLDAT2.GFF" 2>/dev/null)" ]; } || (cd "$REPO/obsidian-edition" && python3 -c "
 import os, sys; from dsloader import areas, launch, ravager
 launch.RECOMPILED_NOW = os.environ['DSUN']   # (the figures that move while they stand: idle.held)

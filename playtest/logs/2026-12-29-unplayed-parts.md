@@ -30,3 +30,18 @@ Water: none new.
 
 **The richer maps and the new shines joined** (`efe19ceb0`, Recompiled at 1920x1080): Shattered Lands' pens and volcano (1Bh, 34 28) and Wake's Tyr
 opened, walked and showed the inventory right, with the maps' new colors and the magic items' shines on at once.
+
+**The dark violet hood** (`c42cc5b11`, Recompiled `b777fb1` at 1920x1080 and DOSBox): an elf who is a Preserver and a Thief, man and woman.
+
+| Game | Where | Seen |
+| --- | --- | --- |
+| Shattered Lands | DOSBox: the pens, the inventory, the fountain's fight; Recompiled: the fight, the creation screen | dark violet everywhere |
+| Wake | DOSBox: Tyr, the creation screen; Recompiled: the thieves' fight (Ar'Anda hidden and seen), the creation screen | dark violet everywhere |
+
+Not looked at: a fight in Wake and Shattered Lands' creation screen on DOSBox.
+
+- In the first try at Wake's fight the hood was bright pink. The copies in the mod's `dos` folder were older than the Loader's code, and
+  `ravload_recomp.sh` kept them, so `OWNCOLOR.DAT` had no dark violet. The Loader itself makes them again when its code
+  changes, so players don't meet this. The script now makes them again too (`KEEP_COPIES=1` keeps the old ones).
+- Set a member's classes in memory (`sheetbyte.py`) before the fight's first picture: changed later, the figures keep the old outfit for a while.
+- In Wake a party in its plain figures means the dice log isn't attached, or `settings.json` has no `game_dir`.
