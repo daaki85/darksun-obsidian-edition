@@ -330,13 +330,17 @@ With the option off it is always day. A change works at once.
 
 Your party's lights show the ground around them. The strongest [light a character carries](ITEMS.md#carried-lights) counts.
 
-| Light | How far it reaches, in map squares |
-|---|---|
-| Candle | 1 |
-| Glowing coals | 1½ |
-| Torch, wall torch, brazier | 2 |
-| Hooded lantern, open fire, fire elemental | almost 3 |
-| Eternal Light Coin, Lantern of Continual Light | almost 4 |
+In Dark Sun Recompiled's wide view, with **Full color light** on, lights reach as far as the *Player's Handbook* says.
+
+| Light | Squares in DOSBox | Squares in the wide view |
+|---|---|---|
+| Candle | 1 | 1 |
+| Glowing coals | 1½ | 1½ |
+| Torch, wall torch, brazier | 2 | 3 |
+| Hooded lantern, fire elemental | almost 3 | 6 |
+| Campfire | almost 3 | 7 |
+| Bonfire | almost 3 | 10 |
+| Eternal Light Coin, Lantern of Continual Light | almost 4 | 12 |
 
 Some enemies carry a torch or a lantern, and you can take it from their bodies.
 The hour also changes [attacks](PLAYER-GUIDE.md#hitting), [a fire priest's spells](MAGIC.md#how-spells-work) and [hiding](PLAYER-GUIDE.md#hiding-in-shadows).
