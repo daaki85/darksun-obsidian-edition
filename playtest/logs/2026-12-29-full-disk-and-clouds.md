@@ -52,6 +52,11 @@ The rest at 320 by 240 (`DS_WIDE=0`, for the kit's clicks), the Loader's dice lo
 - **Reverse Winds** (Wake, Terrannus made an air cleric of the 30th): 180,021 seconds, as in DOSBox.
 - **Channel Stench** (Wake, the same cleric, on the map): the friends in it roll their saves, some fail, and the priest is never asked. A dead
   companion rolls too, though it does nothing to him: the game's own, left.
+- **S in a shop** (Shattered Lands, `selling-junk-celgor`): with a 45-piece thing of Gerakis's made the Stone Pick (1381) in memory, the offer falls
+  from 119 to 74, eight things are sold and the pick stays; pressed again, NO PLAIN GEAR TO SELL.
+- **El's temple** (Wake), his death's own scene run by script (GPL 246 at 1550): his cries, 75,000, the call into the payment, and back to
+  Surrakina's "Now that El is dead", with her still there and nothing paid for the whole fight. With all five off the map the payment
+  (GPL 245 at 1730) pays 125,000 each (the second call, which pays nothing, was seen in DOSBox alone). The fight itself, blow by blow, was not played.
 
 ## Learned
 
