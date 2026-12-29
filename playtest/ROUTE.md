@@ -298,6 +298,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [Dagolar's tunnels](logs/2026-12-29-sl-evening-play.md) (27h): a bowl beside the big oven, about (25,67), and a round basin west of the
+  wall of flames, about (12,44). Neither drunk from.
+
 - [Shattered Lands' second half](logs/2026-12-28-sl-second-half.md), Undermountain: bowls of water at the Outcast's home and
   by the rebels' fire, about (33,78). None noticed in Dagolar's castle, the Ssurran ruins or the Wyrm; a ring for
   resting in the druid's room of the upper castle, about (7,10).
