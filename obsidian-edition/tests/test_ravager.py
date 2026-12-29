@@ -143,7 +143,7 @@ class TableTests(unittest.TestCase):
                          | {p.name for p in ravager.PATCHES
                             if p.name.startswith(("fight_apart", "party_apart", "member_apart", "map_button_",
                                                   "power_words_"))}
-                         | {p.name for p in ravager.PATCHES if p.name.startswith("friend_or_foe")}  # (summoned creatures)
+                         | {p.name for p in ravager.PATCHES if p.name.startswith(("friend_or_foe", "stench_"))}  # (summoned creatures, Channel Stench)
                          | ravportraits.PATCH_NAMES  # (the talk portraits at Shattered Lands' size)
                          | {p.name for p in ravager.RESTART_PATCHES})  # (the game menu's RESTART)
         self.assertEqual(len({p.name for p in ravager.PATCHES}), len(ravager.PATCHES))

@@ -2542,6 +2542,25 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("sunstroke_saved", ravspells.SUNSTROKE_SAVED_AT, bytes.fromhex("807e10007503e9c00e6a0066"),
           bytes.fromhex("807e10007403e9c00ee9df09")),
     Patch("sunstroke_held", ravspells.SUNSTROKE_HELD_AT, bytes.fromhex("6a0066"), bytes.fromhex("e96a03")),
+    # Channel Stench leaves out the priest who breathes it (Earth, Air, Fire, and Water p. 78: a cone "toward his opponent"):
+    # its puffs start at the caster's feet and each takes whoever is within some two squares of it, the caster too (played
+    # 2026-12-29). A member's cast keeps the member (4 + 0-3) with each puff, where the cast's kind goes (three bits of
+    # the thing's +15h); what an area does to a creature (7F598h) asks first and does nothing to that member. Room: the
+    # game's four calls there pushed the same words each. Anybody else in the breath is taken, friends too, as in the book.
+    # dos/rav_stench.asm; tests/test_channel_stench.py
+    Patch("stench_breather", 0x7EA6E, bytes.fromhex(
+        "c45ef8268a4717986bc012bad0038bd88ec2268a870200250f003c01751fc45ef8268a47175056168d86b6fb50ff"
+        "7612ff7610900ee8241983c40ceb338a460a"), bytes.fromhex(
+        "c45ef4268a4702240f3c01bad003741126803f827527a06d423c0473200c04eb1fc45ef8268a47175056168d86b6"
+        "fb5066ff76100ee8241983c40ceb338a460a")),
+    Patch("stench_ask", 0x7F5CC, bytes.fromhex(
+        "8bde6bdb12"), bytes.fromhex(
+        "e86e00741f")),
+    Patch("stench_spared", 0x7F606, bytes.fromhex(
+        "83fa64740a83fa5a740583fa6d75138a460c508a460a50510ee8e7fd83c406e9b10081fadd00750f8a460c508a46"
+        "0a50510ee8fefeebe58a460c508a460a505251900ee8900083c408e98700"), bytes.fromhex(
+        "ff760cff760a83fa64741b83fa5a741683fa6d741181fadd00741252510ee8b50083c408ebd7510ee8d8fdeb0551"
+        "0ee801ff83c406ebed26803f82750e8a460c2c04720798c6460c0239c8c3")),
     # Friend or foe, for the spells that take only one of them (92797h: Haste the caster's side, Bless and Aid that side
     # with no enemy beside them, Minor Malison, Slow and Curse the other): the creatures' sides (+15h) were compared as
     # they are, and the party's own summons have a side of theirs (4, the party's is 0; foes 7 and up). So Curse, Slow
@@ -2731,7 +2750,7 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "sand_spray_reach": (160, 0x09, b"\x01", b"\x28"),
     # Channel Stench (priest 2nd): OUT OF RANGE but at the caster's own feet (a cone of range 0; played 2026-12-28), where
     # the priest "expels it toward his opponents" (Earth, Air, Fire, and Water p. 78). Sand Spray's range; its area
-    # (43h, a cloud that lasts) takes those round the caster too, the caster among them, as before: left
+    # (43h, a cloud that lasts) takes the caster's friends in it too, not the caster (PATCHES' stench_*)
     "channel_stench_range": (130, 0x01, b"\x00\x00", b"\x28\x00"),
     # Symbol of Pain and Symbol of Persuasion (priest 7th): their range -2 took the caster's own square alone, any other
     # OUT OF RANGE (played 2026-12-28). Symbol of Hopelessness's 1Ch, a step away: the book's touch for all three
