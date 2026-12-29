@@ -1163,3 +1163,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-28](2026-12-28-disguises-struck.md) | The ruler, the false patriarch and Dirssa struck before the talk: they died as their disguises, and now show their true forms and fight |
 | [2026-12-28](2026-12-28-isles-small-texts.md) | The house agent offering work already done, the matriarch and the tribe said to move, the heir speaking as if days had passed: new lines, each seen |
 | [2026-12-28](2026-12-28-draj-evening.md) | Draj's endings, the old pens and the three side stories on 3.0.2; the ambush at the grate out of the house |
+| [2026-12-29](2026-12-29-alt-roost.md) | Wake’s animation setting across a quick load and Alt at the Roost |
