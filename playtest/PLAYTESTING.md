@@ -920,6 +920,11 @@ who stands there, the ground and the doors.
   every click gives the red sign, and a party member in the way is struck instead. A giant's trunk is 25 to 30 pixels above the
   foot, a person's 14 (logs/2026-12-24-playthrough-isles.md). An arrival near a guard opens his talk, and a jump then "did not step".
   Never run it with a talk open: the jump waits and fires when the talk ends.
+- **A new map's doors, walked** (logs/2026-12-29-editor-doors.md): a save made on a map keeps the triggers it had, so a door
+  added there isn't in it. Jump to another map and back (`startat.py`) before you walk to the door. Jump to the square four
+  below the door and press Up four times with the window's keys. In the sequel read the place with `startat.py`'s `attach`
+  (`state.py` is Shattered Lands'), and for a save look at the picture after each click: a click on a row under the pointer
+  moves the save to that row's number.
 - **Walk after someone who leads the way** (the slavers' guard, 2026-12-27, [log](logs/2026-12-27-sl-playtest-faults.md)): start the
   follower before closing his box, and let it read his place and click his feet every 0.6 s. A tool started after the box closes is
   3 seconds late, and he is gone.

@@ -1167,6 +1167,9 @@ From logs/2026-12-21-ravager-wardens-plate.md:
 - **No memory edit while a region loads**: one hung the game. Wait until the area is drawn.
 - **The view left in another part of the map after a jump**: the view's bounds are DS:14D7h (left, top, right, bottom,
   words); `0 0 2048 1568` frees the camera (DS:1408h).
+  The Mines (38h) start at `0 0 320 208` whatever door the party came by; the game's own doors (GPL 81) set the room's
+  limits with request 33 after the move. From an added map the Loader frees them (`ravview.py`). `ravdice.py` runs that pass
+  too, so run it for a look at a door. Without it the view stays on the first room.
 - **A foe no one can reach keeps a fight going.** Its hit points at 0 or less don't end it: its status byte (creature
   record +14h, 7 dead) must be written too. Only for a loot check, never where the script's kill is under test.
 - **A click's row** is the grab's row / 2.4 in a 640x480 grab (the column / 2): / 2 lands a square low.
