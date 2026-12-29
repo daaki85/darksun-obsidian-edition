@@ -106,6 +106,8 @@ Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
 
 **Fixed** Wake’s Alt key now marks Reyhan and other people drawn as scenery who have something to say.
 
+**Fixed** The obelisk in the Fields of Draj shows its gem only after the party puts it in.
+
 **Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)
 
 **The Grey Isles' small finds** (branches `claude/isles-small-texts`, `claude/isles-last-finds`)

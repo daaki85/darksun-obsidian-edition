@@ -2542,6 +2542,8 @@ class DiceLog:
         quiet(lambda: worldgear.mend_items(self.game))  # (a saved game's Flame Blade, Grey's Scale and Chitinward, as now)
         quiet(lambda: worldgear.mend_kin(self.game))  # (a clone's person one of their kind to the scripts again)
         quiet(lambda: tools.repaint(self.game))  # (sets of Thieves' Tools an earlier version gave: their name and picture)
+        from . import storyitems
+        quiet(lambda: storyitems.fields_obelisk(self.game))
         quiet(lambda: self.walkers.check(self.game))  # (nothing said: a player only sees them walk)
         out += quiet(lambda: [kurzakdoor.opened_line()] if self.kurzak_door.check(self.game) else [])
         # (the game's memory: a crash report's, and a word when it runs low)
