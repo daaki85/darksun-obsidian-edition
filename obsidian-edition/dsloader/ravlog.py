@@ -1362,6 +1362,8 @@ class RavGameData(game.GameData):
         return [found for found in super().effect_records()
                 if (found[0].id, found[1]) != (game.PETRIFIED_EFFECT, STONE_TO_FLESH)]
 
+    AID = (EXTRA_HP, 127)
+
     def _effect_ids(self, combatant: Optional[int]) -> set:
         """The effects COMBATANT has (608h:25h's bit set: none for a combatant past 2Fh)."""
         if combatant is None or not 0 <= combatant < 0x30:

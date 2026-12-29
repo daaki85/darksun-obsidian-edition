@@ -329,6 +329,7 @@ def _site(number: int, length: int) -> bytes:
     return bytes((0xCD, VEC_CR_SPELLS, number)) + b"\x90" * (length - 3)
 
 
+KILL_MARK = bytes.fromhex("4558")  # (in the frame of the routine paying for a kill, for the award: kill_living, both games)
 SCRIPT_BUFFER = 0x2E00  # the scripts' buffer, made bigger (the game's: 10000 bytes)
 CHARACTERS = 29  # the saved characters (CHARSAVE.GFF's numbers 1 to this; the game's: 19)
 
@@ -1179,8 +1180,9 @@ PATCHES = (
     # not a count, and the new record goes in front of all the creature's others: the removal then takes the record at the
     # old one's place, its neighbour (Blur, Bless, a worn item's own), once for each hit point. The game was saved from it by
     # reading record 45h, far down the list and nearly always empty; the mod made it read the right one up to 3.0.0, and
-    # Aid's end took other spells along (the playtests of 2026-12-27). It ends when its time is up: "jg" to the renewal gone
-    Patch("extra_hp_ends", 0x7879D, bytes.fromhex("7f03"), bytes.fromhex("9090")),
+    # Aid's end took other spells along (the playtests of 2026-12-27). It ends when its time is up: its case goes to where an
+    # effect without one does (side_back), and DSCLOG's AID_ENDS takes Aid's hit points off there (the user's choice, 2026-12-29)
+    Patch("extra_hp_ends", 0x7878C, bytes.fromhex("8b5e"), bytes.fromhex("ebf7")),
     # ... and Aid's hit points went after 10 rounds whatever its caster's level, while its Bless kept to the spell's time (the
     # playtests of 2026-12-27, the dice log's "Aid lasts 11 rounds"). The routine giving them (7BCE2h, Aid's alone: Vampiric
     # Touch has 7BD0Eh) pushed 600: the time its caller, the routine a spell takes effect in, works by ([bp+18h] there)
@@ -1805,6 +1807,29 @@ PATCHES = (
     # ... and a berserk or confused party member kept the side its last turn rolled: "jmp 788BBh",
     # where an effect's end has no case of its own (DSCLOG's NS_SIDE: a charm's, the side put back)
     Patch("side_back", 0x78785, bytes.fromhex("e93301"), _site(NS_SIDE, 3)),
+    # ... and a foe's XP (592B2h) was divided by the members there, dead ones too, while the award (6B817h) passed over
+    # whoever wasn't up and on the party's side: that part was lost. Every living member has one now, the confused, the
+    # charmed and the fallen too, and the dead's go to the others (the user's choice, 2026-12-29, as the book). DSCLOG's
+    # KILL_SHARE, by NS_SIDE's site, counts the living and gives a part and how often to pay it round (a part is a signed
+    # word: the 42,500 of two foes was a loss for one member alone). KILL_MARK in the frame tells the award, whose other
+    # callers are the scripts', that a kill pays: then only a creature's being alive (its status under 5) counts.
+    # (the relocated segments of both far calls stay in their places: the first call is jumped over)
+    Patch("kill_share", 0x592CE, bytes.fromhex("8bc26bc03a8b1e651603d8268b47048946fe"),
+          bytes.fromhex("268b4704" "6bc047" "c4366116" "03f0")  # ES:SI the foe's sheet
+          + _site(NS_SIDE, 3) + bytes.fromhex("eb05")),         # / jmp 592E5h
+    Patch("kill_paid", 0x592E5, bytes.fromhex("660fbfd88b46fe6bc047c436611603f066268b4404669966f7fb8946fc33f6ff76fc56"),
+          bytes.fromhex("8946fc" "c746fe") + KILL_MARK          # mov [bp-4],ax / mov word [bp-2],KILL_MARK
+          + bytes.fromhex("eb11" + "90" * 17 +                  # jmp 59300h
+                          "ff76fc" "8bc6" "2403" "50")),        # push the part / mov ax,si / and al,3 / push ax
+    Patch("kill_rounds", 0x5930D, bytes.fromhex("83c4044683fe047cee"),
+          bytes.fromhex("5959" "4e" "79ee" "90909090")),        # (the award) pop cx, pop cx / dec si / jns 59300h
+    Patch("kill_living", 0x6B843, bytes.fromhex("8b46fc6bc03ac41e651603d826807f1c027e03e992008b46fc6bc03a8b1e651603d8"
+                                                "268a471d98a90100767c"),
+          bytes.fromhex("6b46fc3a" "c41e6516" "03d8" "268b471c" # AX the creature's status, and its side
+                        "8b5e00" "36817ffe") + KILL_MARK        # mov bx,[bp] / cmp word ss:[bx-2],KILL_MARK
+          + bytes.fromhex("7407" "80e401" "3c03" "eb04"         # / je / and ah,1 / cmp al,3 (the scripts': as it was)
+                          "b401" "3c05"                         # / mov ah,1 / cmp al,5 (a kill's)
+                          "1ac0" "9090" "22c4" "767c")),        # / sbb al,al / and al,ah / jbe 6B8EBh: none
     # ... and the computer's casting gave a spell's two points both the chosen cell's middle, so its
     # walls were a single point: the four pushes (DSCLOG's NS_WALL: a wall across the line of fire)
     Patch("ai_wall", 0x5A38C, bytes.fromhex("8b46fcc1e004050800508b46fec1e004050800508b46fcc1e00405080050"

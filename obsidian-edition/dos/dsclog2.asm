@@ -34439,7 +34439,8 @@ kreen_claws:
 ;   double is refused every effect (a mind flayer's Control Body turned it to the foes' side, and it could then be
 ;   hurt, killed and outlive its caster: playtest 2026-12-28). Anything else goes on as it was.
 ; - BERSERK_END (site 246) replaces "jmp 12E9h" (827D6h; 3 bytes) in the end routine ([BP+8] the effect, DX
-;   its record): Berserk to Controlled's case (120Dh, the side given back), any other on to 12E9h.
+;   its record): Berserk to Controlled's case (120Dh, the side given back), any other on to 12E9h. Aid's end takes
+;   its hit points off first (AID_ENDS), and a kill's award comes by the same site (5DA31h: KILL_SHARE).
 BZ_BERSERK  equ 7
 BZ_SIDE     equ 0x15                    ; (the creature's side)
 BZ_EXTRA    equ 9                       ; (an effect record's +9: the side kept)
@@ -34448,6 +34449,7 @@ BZ_ASK_BACK equ 0x0B1B                  ; (the way back of the check's start, fi
 BZ_REFUSED  equ 0x0B69 - BZ_ASK_BACK    ; (... to the check's own "no": AL 0)
 BZ_END_CASE equ 0x120D - 0x1069
 BZ_END_TAIL equ 0x12E9 - 0x1069
+BZ_KILL_BACK equ 0x5DA34 - 0x5A920      ; (the way back of a kill's award, 5DA31h: KILL_SHARE)
 berserk_add_s:
         push word berserk_add
         jmp tail_site
@@ -34515,7 +34517,14 @@ berserk_add:
         pop bp
         inc word [cs:mislead_blows]
 .may:   iret
+aid_ended   dw 0                        ; (Aids ended with hit points taken off: a count, for a look in play)
 berserk_end:
+        push bp
+        mov bp, sp
+        cmp word [bp + 2], BZ_KILL_BACK
+        pop bp
+        je .kill
+        SHARED_aid_ends -EFFECTS_GAP, EFFECTS_BASE, EFFECTS_COUNT, 34, 127, FIGHTERS_SEG, FIGHTERS_OFF, CREATURES_PTR, CREATURE_SIZE, SHEETS_PTR, SHEET_SIZE, aid_ended
         push bx
         mov bx, BZ_END_TAIL
         cmp word [bp + 8], BZ_BERSERK
@@ -34543,6 +34552,8 @@ berserk_end:
         jne .go
         call mislead_end
         jmp .go
+.kill:  SHARED_kill_share FIGHTERS_SEG, FIGHTERS_OFF, CREATURES_PTR, CREATURE_SIZE, 0x14
+        iret
 ; MISLEAD_END (from BERSERK_END: SP at its near way back, BX, the INT's frame): the double taken off by the game, the
 ; way back kept in a frame the overlay manager can fix up (as RAINBOW_HURT's). All kept.
 mislead_end:

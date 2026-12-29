@@ -901,6 +901,7 @@ class DiceLog:
         self._charged_before: set = set()
         self._sun_burn = False  # a Sunstroke heat line just given (the same)
         self._spell_name = ""
+        self._aided: Set[int] = set()  # (combatants with Aid's hit points above their most at the last look)
         self._rest_cures: Dict[int, List[str]] = {}  # (by combatant: the cures cast on it at rest, not yet told)
         self._spell_id: Optional[int] = None
         self._fixed_time: Optional[Tuple[int, int]] = None  # (a cast's duration with no dice, said: its spell and level)
@@ -3180,6 +3181,10 @@ class DiceLog:
             most_was = mosts.get(index, most)
             if most is not None:
                 mosts[index] = most
+            if most is not None and hp > most > 0 and g.aided(combatant):
+                self._aided.add(combatant)
+            elif most is not None and self._hp.get(index, 0) <= most:
+                self._aided.discard(combatant)  # (nothing left for its end to take)
             was_out_cold = self._out_cold.get(index, False)
             self._out_cold[index] = rec[game.CREATURE_STATUS] == game.OUT_COLD
             before, mended = self._hp.get(index), self._shape.mended.pop(index, 0)
@@ -3197,6 +3202,11 @@ class DiceLog:
             up = index < game.PARTY_SIZE and before <= 0 and hp == 1  # (the game's own, as a fight ends: no spell's)
             if up and all(self._hp.get(i, 0) <= 0 for i in range(game.PARTY_SIZE)):
                 continue  # (the whole party down, and lost: nobody got up)
+            if combatant in self._aided and hp < before and not self._hits.get(index) and not g.aided(combatant):
+                # (AID_ENDS, as the spell ends; what a Vampiric Touch gave may stay)
+                self._aided.discard(combatant)
+                out.append(f"  {g.creature_name(index)}'s {before - hp} extra HP from Aid {'is' if before - hp == 1 else 'are'} gone, now {hp}/{most} HP")
+                continue
             changed = hp > before and self._shape.healing.pop(index, 0)  # (a druid's change of shape: no spell's healing)
             who = g.creature_name(index)
             gone = self._destroyed.get(index)
@@ -4689,7 +4699,7 @@ class DiceLog:
             if got == 0 and after == most:
                 return [f"{self._name(member)} rests 8 hours: already at full health, now {after}/{most} HP"]
             if got < 0:
-                return [f"{self._name(member)} rests 8 hours: the {-got} HP above the maximum are gone, now {after}/{most} HP"]
+                return [f"{self._name(member)} rests 8 hours: the {-got} HP above the maximum {'is' if got == -1 else 'are'} gone, now {after}/{most} HP"]
             note = f" (+{got} was enough for full health)" if got < natural else ""
             return [f"{self._name(member)} rests 8 hours: +{game.REST_NATURAL}, {con_part:+d} (CON {con}) = "
                     f"+{natural}{note}, now {after}/{most} HP"]

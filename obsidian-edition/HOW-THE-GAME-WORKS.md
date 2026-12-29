@@ -602,7 +602,7 @@ For the mod's rules see [spell effects](MAGIC.md#spell-effects) and [psionic pow
 | Protection from Evil | AC and saves +2 against evil; 3 rounds a level | AC −2, +2 on saves against an evil caster; 3 rounds a level |
 | Remove Fear | ends fear | ends Afraid |
 | Shillelagh | a magical club in hand | a Shillelagh in an empty hand (a weapon held: "Failed, weapon in hand"); 4 + 1 a level rounds |
-| Aid | as Bless, and 1d8 extra HP | Blessed and 1d8 extra HP; 1 + 1 a level rounds; the log: the 1d8 and the effects |
+| Aid | as Bless, and 1d8 extra HP | Blessed and 1d8 extra HP; 1 + 1 a level rounds; at its end the HP fall to the most, if above it; the log: the 1d8, the effects and the HP gone |
 | Barkskin | base AC 6, 1 better per 4 levels; +1 on saves | the same |
 | Charm Person or Mammal | fights for the cleric; save; combat only | Charmed on a failed save |
 | Dust Devil | a dust devil fights for the cleric; 2 rounds a level | summons one, 2 rounds a level (none answers in the arena) |

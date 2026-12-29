@@ -4463,3 +4463,123 @@ conjure_gate:
         ret
 conjure_say dw 0x2A, 0
 %endmacro
+
+; KILL_SHARE: (the kill's award, by the sites the two games share with an effect's end; the user's choice, 2026-12-29) a
+; foe's XP goes to every living member, as the Dungeon Master's Guide has it: the confused, the charmed and those Out Cold
+; too, and a dead (or petrified) one's part to the others. The game divided it by the members there, dead or alive, and its
+; award (KILL_LIVING in both DSUN.EXE) passed over whoever wasn't up and on the party's side: that part was lost.
+; ES:SI the foe's sheet, DS the game's: AX a member's part, SI the last turn of the award's loop, whose member is SI & 3.
+; An award is a signed word, so a part past 7FFFh is paid in several rounds. %1 the fighters' segment less DS's, %2 their
+; start, %3 the creatures' pointer, %4 one's size, %5 its status's place.
+KILL_DEAD equ 5                         ; (a creature's status from Dead on: neither Stunned, Out Cold nor Dying)
+%macro SHARED_kill_share 5
+        push es
+        push edx
+        push ecx
+        push bx
+        push di
+        mov eax, [es:si + 4]
+        push eax
+        xor ecx, ecx
+        xor di, di
+        mov dx, ds
+        add dx, %1
+%%member:
+        mov es, dx
+        cmp byte [es:di + %2], 2        ; (a creature there)
+        jne %%next
+        imul bx, [es:di + %2 + 1], %4
+        mov es, [%3 + 2]
+        add bx, [%3]
+        cmp byte [es:bx + %5], KILL_DEAD
+        jae %%next
+        inc cx
+%%next:  add di, 3
+        cmp di, 4 * 3
+        jb %%member
+        pop eax
+        cmp cx, 1                       ; (nobody alive: nobody takes it)
+        adc cx, 0
+        xor edx, edx
+        div ecx
+        mov ecx, eax
+        shr ecx, 15
+        inc cx                          ; (the rounds)
+        xor edx, edx
+        div ecx
+        mov si, cx
+        shl si, 2
+        dec si
+        pop di
+        pop bx
+        pop ecx
+        pop edx
+        pop es
+%endmacro
+
+; AID_ENDS: (the same sites, as an effect with no case of its own ends) Aid's hit points above the most go when the spell
+; ends (Player's Handbook; the user's choice, 2026-12-29): the game left them until a rest. SI the one it was on, BP the
+; frame of the game's end routine, called while the effect's record is still there. The record that ends is the one with
+; the handle its caller was given ([BP]'s +8), else, for one taken off by its number, the first. What another Extra Hit
+; Points (Vampiric Touch's, a second Aid's) gave stays until its own end. All kept. %1 the effects' segment less DS's, %2
+; their start, %3 their count, %4 Extra Hit Points' number, %5 Aid's, %6 the fighters' segment less DS's, %7 their start,
+; %8 the creatures' pointer, %9 one's size, %10 the sheets' pointer, %11 one's size, %12 the word that counts them (CS:).
+%macro SHARED_aid_ends 12
+        cmp word [bp + 8], %4
+        jne %%out
+        pushad
+        push es
+        mov di, [bp]
+        mov dl, [ss:di + 8]             ; (the handle)
+        mov ax, ds
+        add ax, %1
+        mov es, ax
+        mov bx, %2
+        mov cx, [%3]
+        cmp cx, 400
+        ja %%kept
+        xor ax, ax                      ; (what they gave, all together)
+        xor di, di                      ; (the one that ends)
+        jcxz %%kept
+%%find:  cmp [es:bx], si
+        jne %%next
+        cmp byte [es:bx + 6], %4
+        jne %%next
+        add al, [es:bx + 9]
+        adc ah, 0
+        or di, di
+        jz %%this
+        cmp [es:bx + 7], dl
+        jne %%next
+%%this:  mov di, bx
+%%next:  add bx, 10
+        loop %%find
+        or di, di
+        jz %%kept
+        cmp word [es:di + 4], %5
+        jne %%kept
+        sub al, [es:di + 9]
+        sbb ah, 0
+        mov dx, ds
+        add dx, %6
+        mov es, dx
+        imul bx, si, 3
+        cmp byte [es:bx + %7], 2
+        jne %%kept
+        imul di, [es:bx + %7 + 1], %9
+        les bx, [%8]
+        add di, bx
+        imul bx, [es:di + 4], %11
+        push es
+        mov es, [%10 + 2]
+        add bx, [%10]
+        add ax, [es:bx + 8]             ; (the most, and what stays)
+        pop es
+        cmp [es:di], ax
+        jle %%kept
+        mov [es:di], ax
+        inc word [cs:%12]
+%%kept:  pop es
+        popad
+%%out:
+%endmacro

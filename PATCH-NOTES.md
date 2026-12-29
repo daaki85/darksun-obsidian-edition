@@ -304,7 +304,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** With a thing in hand, a click on a **small item behind a party member** gave the thing to the member. Now it is used on the item. A key opens the **door the party stands at** too, as Oberhan's east door in the sequel.
 - **[Fixed]** **Toonuu** in the Salt Oasis gave his salt away for nothing.
 - **[Fixed]** Starting **darts**, javelins and slings that couldn't be thrown, and a turn under **Computer Control** that never ended because of them.
-- **[Fixed]** **Extra Hit Points** (Aid, Vampiric Touch) could take other spells and worn powers off with them as they ran out.
+- **[Fixed]** **Extra Hit Points** (Aid, Vampiric Touch) could take other spells and worn powers off with them as they ran out. Aid's stay only as long as the spell.
 - **[Fixed]** With 100 **timed effects** running at once, a new spell's effect never ended: the effect with the least time left now ends early to make room (found by ElWardoLoco of the Preserver Engine).
 - **[Fixed]** A spell's **area** (Web, Grease, the fogs and clouds, Entangle, the walls, Insect Plague, Quicksand) was laid out with a gap at each square where a creature stood; it is laid over those squares too.
 - **[Fixed]** A game saved while somebody stood in a **web or a cloud** left its effect on them for good (found by ElWardoLoco).
@@ -330,6 +330,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 
 - **[Fixed]** Items that change an **ability score** worked from the backpack; the **gladiator**'s better AC came with no armour on.
 - **[Fixed]** Thief skills dropped for holding a weapon; a party roll of a thief skill always fell to the first member, not the best.
+- **[Fixed]** Every living member gets a part of the **XP for a kill**, also when Out Cold, confused or charmed *(was lost)*, and a dead member's part goes to the others.
 - **[Fixed]** The creation screen's **least scores** were the game's, not the manual's; the **10% more XP** for high prime requisites was never given.
 - **[Fixed]** A character's **most PSP** took the wrong WIS bonus, and its tables stopped at 22.
 - **[Fixed]** **DELETE** in the roster deleted the wrong character when the list was scrolled; a new character showed 0 in every thief skill.

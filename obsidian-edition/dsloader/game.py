@@ -1779,6 +1779,12 @@ class GameData:
         return [(Effect(*struct.unpack_from("<hh", data, i * 10), data[i * 10 + 6]),
                  struct.unpack_from("<h", data, i * 10 + 4)[0], data[i * 10 + 7]) for i in range(count)]
 
+    AID = (69, 80)  # (Extra Hit Points' effect, Aid's spell)
+
+    def aided(self, combatant: int) -> bool:
+        """COMBATANT has Aid's extra hit points: its record is there."""
+        return any(e.owner == combatant and (e.id, spell) == self.AID for e, spell, _ in self.effect_records())
+
     def charges_left(self, owner: int, effect: int) -> int:
         """The charges left on combatant OWNER's effect EFFECT (+8 of its record), 0 if it has none
         or is gone (the game removes it as the last is used)."""

@@ -2645,6 +2645,29 @@ class ManualGroup3Tests(unittest.TestCase):
         self.assertEqual(rest(dicelog.REST_HEAL, 0, 48, 2, 40, 40, 16),
                          ["Dag rests 8 hours: the 8 HP above the maximum are gone, now 40/40 HP"])
 
+    def test_aid_ends(self):
+        """What Aid's end takes off (AID_ENDS) is said as Aid's, not as a wound; a wound while Aid lasts is a wound."""
+        from unittest import mock
+        log = self.make()
+        g = log.game
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        combatant = next(c for c, i in g.combatants().items() if i == STALKER)
+        sheet = bytearray(game.SHEET_SIZE)
+        struct.pack_into("<h", sheet, game.SHEET_MAX_HP, 48)
+        def look(hp, aided, now):
+            struct.pack_into("<h", log.guest.mem, stalker, hp)
+            records = [(game.Effect(combatant, 1, 69), 80, 4)] if aided else [(game.Effect(combatant, 1, 69), 39, 5)]
+            with mock.patch.object(g, "effect_records", lambda: records), \
+                    mock.patch.object(g, "sheet", lambda index: bytes(sheet)):
+                return log.hp_changes(now)
+        look(56, True, 0.5)
+        self.assertEqual(look(52, True, 1.0), ["  Mountain Stalker now 52/48 HP (-4)"])
+        self.assertEqual(look(48, False, 1.5), ["  Mountain Stalker's 4 extra HP from Aid are gone, now 48/48 HP"])
+        self.assertEqual(look(40, False, 2.0), ["  Mountain Stalker now 40/48 HP (-8)"])
+        look(50, True, 2.5)
+        look(44, True, 3.0)  # (wounded under the most: its end takes nothing more)
+        self.assertEqual(look(41, False, 3.5), ["  Mountain Stalker now 41/48 HP (-3)"])
+
     def test_ravager_weapon_lines(self):
         """The trikal's trip and the lotulis' and double spear's second foe (KIND_MANUAL 13, 14)."""
         log = self.make()

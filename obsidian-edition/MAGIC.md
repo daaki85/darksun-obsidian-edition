@@ -524,7 +524,7 @@ The spells of [level 6](#new-priest-spells) and of [levels 8 to 10](#other-high-
 | Spell | What it does in both games unless marked |
 |---|---|
 | Abjure | May send a summoned creature away. |
-| Aid | Works as Bless, and gives 1d8 extra hit points. |
+| Aid | Works as Bless, and gives 1d8 extra hit points. When it ends, whatever is left above the usual most goes. |
 | Barkskin | Gives a base armour class (AC) of 6, and 1 better for every four levels. Saves are 1 better. |
 | Bestow Curse | The victim saves or is [Cursed](#status-effects) until Remove Curse. Dispel Magic doesn't help. |
 | Bless, Curse | Bless helps your friends, as long as no enemy is close to them. Curse weakens your enemies. See [Blessed and Cursed](#status-effects). |
@@ -659,7 +659,7 @@ This is what a rest does, in this order:
    heals.
 4. If you have a cleric or a druid of level 5 or more, disease, curses and paralysis are gone, at no cost. With a druid of level 7, poison is too.
 5. Everybody heals 3 hit points and the [bonus for CON](CHARACTERS.md#hit-points). That isn't much, so rest again if someone is badly hurt.
-   Extra hit points above the usual most, as Aid gives them, are gone.
+   Extra hit points above the usual most, as Vampiric Touch gives them, are gone.
 6. All slots and all mental energy are back. Lost strength is too, but not for someone diseased.
 
 A priest who is charmed, paralysed, feebleminded or kept from casting can't help.
