@@ -1,0 +1,30 @@
+{
+ "half-giant": {
+  "game_canvas": [
+   52,
+   52
+  ],
+  "canvas": [
+   78,
+   78
+  ],
+  "standing_point_in_canvas": [
+   30,
+   39
+  ]
+ },
+ "fighter": {
+  "game_canvas": [
+   52,
+   48
+  ],
+  "canvas": [
+   78,
+   72
+  ],
+  "standing_point_in_canvas": [
+   36,
+   54
+  ]
+ }
+}
