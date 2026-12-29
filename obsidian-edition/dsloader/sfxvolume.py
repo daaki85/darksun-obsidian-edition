@@ -49,15 +49,25 @@ played, the same log), so the sequel's rule is as it was: its two bytes are matc
 together. GOG's 255 and 63 become 255 and 127; the program's own 100 and 63 become 255 and 127 as
 well, the music byte as GOG's roster has it; any other pair is left, and its bar's top is never
 written.
+
+**The difficulty Wake of the Ravager starts at.** The same chunk's first byte is GAME DIFFICULTY (0 Easy,
+1 Balanced, 2 Hard, 3 Hideous). START GAME begins at Balanced (DS:143Ah), but GOG's roster holds Easy, a
+load takes the difficulty from there, and only the game's SAVE window writes it: F5 and the autosaves
+don't. So the first load of a new game made every foe weaker without a word (played 2026-12-28: the same
+thugs with 80 hit points before a load and 40 after it). `start_balanced` writes Balanced while there is
+no save at all: with one, Easy may be the player's own choice, or the game they are in the middle of.
+Shattered Lands' roster holds Balanced as GOG installs it.
 """
 import os
-from typing import Iterable, Optional, Tuple
+from typing import Callable, Iterable, List, Optional, Tuple
 
 from . import gff, ownsaves
 from .files import find_file
 
 ROSTER = "CHARSAVE.GFF"
 PREF_ID = 100
+DIFFICULTY_AT = 0  # (in the PREF chunk: GAME DIFFICULTY)
+EASY, BALANCED = 0, 1
 MUSIC_AT, VOLUME_AT, TOP_AT = 2, 3, 4  # (in the PREF chunk: the music, the effects, the music bar's top)
 
 Level = Tuple[int, int]  # (the music volume, the sound effect volume)
@@ -162,18 +172,25 @@ def set_roster(game_dir: str, wanted: Level, replaces: Iterable[Level], music_to
     level is the sound effect volume alone, WANTED's written where the roster has that of one of
     REPLACES, whatever its music volume. A roster that can't be read or written, or that another program is writing, is
     left as it is. (No copy of it is kept: nothing in it goes but those bytes.)"""
-    from . import ownsaves
     replaces = tuple(replaces)
+
+    def leveled(data: bytes) -> bytes:
+        if music_top is None:
+            return with_level(data, wanted, replaces) or data
+        new = music_mended(data, music_top) or data
+        return with_effects(new, wanted[1], (pair[1] for pair in replaces)) or new
+    return _rewrite(rosters(game_dir), leveled)
+
+
+def _rewrite(paths: Iterable[str], made: Callable[[bytes], bytes]) -> List[str]:
+    """Each roster of PATHS as MADE makes it; the paths changed. One that can't be read or written, or
+    that another program is writing, is left as it is."""
     changed = []
-    for path in rosters(game_dir):
+    for path in paths:
         try:
             with open(path, "rb") as f:
                 data, when = f.read(), os.fstat(f.fileno()).st_mtime_ns
-            if music_top is None:
-                new = with_level(data, wanted, replaces) or data
-            else:
-                new = music_mended(data, music_top) or data
-                new = with_effects(new, wanted[1], (pair[1] for pair in replaces)) or new
+            new = made(data)
             if new != data and (ownsaves.waited(path) or (None,))[0] == data:
                 ownsaves.rewritten(path, data, new)
                 gff.write_save(path, new, data, when=when)  # (else it would seem the newer of two: ownsaves.bring)
@@ -181,3 +198,27 @@ def set_roster(game_dir: str, wanted: Level, replaces: Iterable[Level], music_to
         except (OSError, gff.GffError):
             continue
     return changed
+
+
+def _has_saves(game_dir: str) -> bool:
+    """Whether GAME_DIR's game has a save anywhere: its own folder, GOG's cloud_saves or the saves' own
+    folder. True too for a folder that can't be listed: it can't be told that there is none."""
+    folders = [game_dir, find_file(game_dir, CLOUD_SAVES), ownsaves.folder(game_dir)]
+    try:
+        return any(name.upper().endswith(".SAV") for folder in folders if folder and os.path.isdir(folder)
+                   for name in os.listdir(folder))
+    except OSError:
+        return True
+
+
+def start_balanced(game_dir: str) -> List[str]:
+    """Wake of the Ravager's rosters in GAME_DIR made Balanced where they hold Easy, as long as the game
+    has no save (the module's note); the paths changed."""
+    def balanced(data: bytes) -> bytes:
+        offset = _pref(data, DIFFICULTY_AT)
+        if offset is None or data[offset + DIFFICULTY_AT] != EASY:
+            return data
+        out = bytearray(data)
+        out[offset + DIFFICULTY_AT] = BALANCED
+        return bytes(out)
+    return [] if _has_saves(game_dir) else _rewrite(rosters(game_dir), balanced)

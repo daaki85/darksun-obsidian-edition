@@ -2560,8 +2560,8 @@ def _prepare_wotr(game_dir: str, settings: dict, early: earlystart.Alone = early
     """What every start of Wake of the Ravager does first, whatever runs it (GOG's DOSBox, DOSBox-X or
     Dark Sun Recompiled): the Loader's copies of its program and data in the dos folder (ravager.prepare,
     with Shattered Lands' folder for the new items' pictures), the roster's and the saves' sheets the
-    copy's 48h (ravager.widen_files), and a loaded game's sound effect volume full (sfxvolume). EARLY: as
-    prepare_patched_game's. Raises LaunchError for a copy or a file that can't be made."""
+    copy's 48h (ravager.widen_files), and in the roster a loaded game's sound effect volume full and, before
+    the first save, the difficulty Balanced (sfxvolume). EARLY: as prepare_patched_game's. Raises LaunchError for a copy or a file that can't be made."""
     from . import ravager, ravtransfer
     from . import areanumbers, areas
     areanumbers.fetch(game_dir, DOS_DIR, "wotr")
@@ -2583,6 +2583,7 @@ def _prepare_wotr(game_dir: str, settings: dict, early: earlystart.Alone = early
     bags = ravtransfer.money_bags(game_dir, DOS_DIR, settings.get(NEW_ITEMS, True) is not False)
     RECOVERED.extend(filter(None, [areanumbers.leave(game_dir, DOS_DIR, "wotr"), bags]))
     sfxvolume.set_roster(game_dir, *sfxvolume.ravager_level())
+    sfxvolume.start_balanced(game_dir)
 
 
 def _start_gog_dosbox(exe: str, settings_conf: str, conf: str, dosbox_dir: str) -> subprocess.Popen:

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from dsloader import earlystart, gamepatch, gff, ravager, sfxvolume
+from dsloader import earlystart, gamepatch, gff, ownsaves, ravager, sfxvolume
 from test_core import build_gff
 
 SL_PREF = bytes.fromhex("0100643f64010001000100")  # (Shattered Lands' roster as the game saves it)
@@ -258,6 +258,34 @@ class SfxVolumeTests(unittest.TestCase):
             with mock.patch.multiple(ravager, **made):
                 launch._prepare_wotr(d, {})
         self.assertEqual(sfxvolume.level(open(path, "rb").read()), sfxvolume.FULL)
+        self.assertEqual(self.pref(path)[sfxvolume.DIFFICULTY_AT], sfxvolume.BALANCED)
+
+    def test_a_new_sequel_starts_balanced(self):
+        """GOG's roster holds Easy, which the first load gave a game begun at Balanced: every foe with half
+        the hit points it had before (played 2026-12-28)."""
+        d = self.folder(RAV_PREF, cloud=RAV_PREF)
+        paths = [os.path.join(d, "CHARSAVE.GFF"), os.path.join(d, "cloud_saves", "charsave.gff")]
+        self.assertEqual(sfxvolume.start_balanced(d), paths)
+        for path in paths:
+            self.assertEqual(self.pref(path), b"\1" + RAV_PREF[1:])  # (the rest as it was)
+        self.assertEqual(sfxvolume.start_balanced(d), [])  # (once)
+
+    def test_easy_stays_once_there_is_a_save(self):
+        """Easy may be the player's choice then. Quick saves and autosaves (SAVQ) count, wherever they are."""
+        for where, name in (("", "SAVE01.SAV"), ("", "savq07.sav"), ("cloud_saves", "SAVB02.SAV")):
+            with self.subTest(where=where, name=name):
+                d = self.folder(RAV_PREF, cloud=RAV_PREF)
+                open(os.path.join(d, where, name), "wb").close()
+                self.assertEqual(sfxvolume.start_balanced(d), [])
+        d, own = self.folder(RAV_PREF), tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, own)
+        open(os.path.join(own, "SAVQ01.SAV"), "wb").close()
+        with mock.patch.object(ownsaves, "folder", lambda *a: own):
+            self.assertEqual(sfxvolume.start_balanced(d), [])
+
+    def test_a_harder_game_stays(self):
+        for difficulty in (1, 2, 3):
+            self.assertEqual(sfxvolume.start_balanced(self.folder(bytes((difficulty,)) + RAV_PREF[1:])), [])
 
     def test_no_roster_or_no_pref_changes_nothing(self):
         d = tempfile.mkdtemp()
