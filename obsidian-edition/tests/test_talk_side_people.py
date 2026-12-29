@@ -76,8 +76,8 @@ TALKS = {
         (), ("Heir dead",), ("Matriarch dead",), ("Heir cured",), ("Heir cured", "Matriarch dead"),
         *(("Heir cured", "Heir home", *more, *end) for more in ((), ("Matriarch dead",)) for end in ((), ("Boy's word",), ("Boy dead",))),
         *((("Daughter called", "Plea heard", *more)) for more in ((), ("Matriarch dead",))), items=((), ("cure",))),
-    ("tribe-village.json", "Ssurran warrior", 4): states((), ("Village roused",), ("Pens freed",)),
-    ("tribe-village.json", "Ssurran tanner", 6): states((), ("Village roused",), ("Dirssa unmasked",)),
+    ("tribe-village.json", "Ssurran warrior", 4): states((), ("Village roused",), ("Pens freed",), ("Shaman dead",), ("Shaman dead", "Pens freed")),
+    ("tribe-village.json", "Ssurran tanner", 6): states((), ("Village roused",), ("Dirssa unmasked",), ("Shaman dead",)),
     ("druids-isle.json", "Heir", "Boy"): states((), ("Druid dead",), ("Heir home",), ("Heir home", "Daughter dead")),
     ("giants-isle.json", "Old Gardener", None): states(
         *((*lamp, *fight, *cut) for lamp in ((), ("Promised",), ("Promised", "Met the brother"), ("Promised", "Watcher dead"), ("Promised", "Met the brother", "Watcher dead"))
