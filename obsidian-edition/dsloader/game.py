@@ -1918,6 +1918,11 @@ class GameData:
         adjustment = (first >> 3) - 32 if first >> 3 > 15 else first >> 3
         return (ABILITY_NAMES[index] if index < len(ABILITY_NAMES) else f"ability {index}"), adjustment, own
 
+    def barrier(self, spell: Optional[int], target: Optional[int]) -> Optional[int]:
+        """The spell to name for one a barrier cast at TARGET: SPELL itself (the sequel's Prismatic Sphere:
+        RavGameData)."""
+        return spell
+
     def spell_name(self, spell: int) -> str:
         if PSIONIC_FIRST <= spell < PSIONIC_FIRST + PSIONIC_COUNT:
             # the psionic powers' names come first in the names list, in number order

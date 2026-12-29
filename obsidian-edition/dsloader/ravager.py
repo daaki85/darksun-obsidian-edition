@@ -226,6 +226,23 @@ RAV_NAMED = {685: b"Agafari Sage", 688: b"Sandstrider", 680: b"Drakeclaw Glove",
 # statue (3014) is named Key (16), and Medallion, the next name, is on nothing: players took it for missing (2026-12-27).
 # The leggings of Promere's Armor (803) said "Chain Armor" (72), the chest and arms "Promere's Armor" (played 2026-12-28).
 GAME_NAMED = {823: 71, 803: 67, 3014: 17, 3317: 163}
+# Every key was "Key" (16), so a pack with four of them didn't say which was whose (playtest 2026-12-28, the Elder
+# Brain's door). The game's list has fourteen names that no item of its own, the mod's or a map's carries: each key
+# takes one's place, by what the talk or the box that gives it says of it. The game makes room for the list by its own
+# size, so it may grow. A list without those names is left alone, and so are the keys (KEYS_SKIP). Each
+# number: the game's name, the key's, and the objects that carry it.
+KEY_NAMES = {77: (b"Dresser", b"Mine Key", (2959,)), 79: (b"Pillow", b"Cage Key", (2254,)),
+             90: (b"Present", b"Back Door Key", (2953,)),  # (for the back door of the templars' offices)
+             92: (b"Drums", b"East Door Key", (2955,)),  # (the one dropped there)
+             96: (b"Drain", b"Sorval's Key", (3102,)),  # (Rhone's, for his room)
+             117: (b"Wax", b"Golden Key", (3103,)),  # (the small one in Sorval's journal)
+             128: (b"Pyre", b"Crypt Key", (2994,)), 134: (b"Feather", b"Ptar's Key", (3251,)),
+             145: (b"Mining machine", b"Triangular Key", (3134, 3135, 3136)),
+             156: (b"Bowl", b"Inquisitor's Key", (3138,)), 160: (b"Tent", b"Chef's Key", (3140,)),
+             200: (b"Lock", b"Primarch's Key", (3142,)), 234: (b"Sunray gem", b"Half a Key", (5500, 5501)),
+             236: (b"Smother net", b"Whole Key", (5512,))}  # (the two halves put together)
+KEYS_SKIP = "key_names"  # (resources_fixed's name for them, and the objects' mend's)
+KEYS = {obj: (entry, name.decode("ascii")) for entry, (_, name, objects) in KEY_NAMES.items() for obj in objects}
 
 
 def rav_name(text: bytes) -> int:
@@ -2602,6 +2619,7 @@ PATCHES: Tuple[Patch, ...] = (
     # loaded game's in the roster)
     Patch("sfx_volume_full", SFX_VOLUME_AT, bytes.fromhex("643f"), bytes.fromhex("ff7f")),
     *RESTART_PATCHES,
+    Patch("dissipates_word", 0x4F514, *gamepatch.DISSIPATES),  # (as in SL: its STATUS_WORDS)
     # Exit's or Saves' question left for the game menu (SL's menu_map_exit and menu_map_saves, the other way round:
     # RESTART_PATCHES took the bytes Exit's longer jump would need). Exit's copy of the ending is the call that takes
     # the map's button off and a jump to Saves' copy; restart_answer's last jump comes to it by the short jump at 68004h,
@@ -3114,6 +3132,14 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
             names = names.replace(slip, mended)
         return {("TEXT", 1000): names}
 
+    def key_names(chunks):  # (each key's own name, in the place of one no item carries)
+        lines = chunks[("TEXT", 1000)].split(b"\r\n")
+        for entry, (old, new, _) in KEY_NAMES.items():
+            if lines[entry - 1] != old:
+                return {}
+            lines[entry - 1] = new
+        return {("TEXT", 1000): b"\r\n".join(lines)}
+
     def pick_icon(chunks):  # (a thief's purse, made from the earth Turn Undead's icon)
         earth = wotrart.decode_plnr(chunks[("ICON", icons.TURN_EARTH_ICON)])
         return {("ICON", icons.PICK_ICON): art.plnr_frames([icons.rav_pick_icon(earth)])}
@@ -3141,6 +3167,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     # of those before it, and ravui last, so the mod's own chunks above stay.
     makers = (
         (ITEM_SLIPS, item_slips, plain),
+        (KEYS_SKIP, key_names, plain),
         # (CHOOSE A SPELL's icons six to a row: SL's spellgrid, the same window)
         (SPELL_GRID, spellgrid.chunks, plain),
         ("spell_immunity_icon", ravspells.immunity_icon, plain),
@@ -4374,6 +4401,8 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
             skip |= {ravportraits.SKIP}
         if PICK_POINTER not in resources:  # (no pick pointer in the copy: the program's pointer over someone the game's face)
             skip |= {"pp_pointer"}
+        if KEYS_SKIP not in resources:  # (a list with other names: every key stays "Key")
+            skip |= {KEYS_SKIP}
         if ravarrows.SKIP not in resources:  # (no icons for the arrows' buttons: no arrows' objects, so no buttons shown)
             skip |= {ravarrows.SKIP}
         if ravspells.SUNSTROKE_SKIP not in resources:  # (no Sunstroke record of 2 rounds a level: the game's own spell)

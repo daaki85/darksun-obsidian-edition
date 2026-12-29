@@ -342,7 +342,10 @@ class Patch(NamedTuple):
 
 # The status under a member's portrait has room for ten letters. "Can't Attack" ran over the next member's, and since
 # Raise Dead goes by the book it is what a raised member shows until a rest (2026-12-28). The sequel's is "No Attacks".
-STATUS_WORDS: Tuple[Patch, ...] = (Patch("no_attack_word", 0x4AA83, b"Can't Attack\0", b"No Attack\0\0\0\0"),)
+# "the monster dissipates" has a sentence's capital and full stop, as the messages beside it.
+DISSIPATES = (b"the monster dissipates \n", b"The monster dissipates.\n")
+STATUS_WORDS: Tuple[Patch, ...] = (Patch("no_attack_word", 0x4AA83, b"Can't Attack\0", b"No Attack\0\0\0\0"),
+                                   Patch("dissipates_word", 0x4A7BB, *DISSIPATES))
 
 # Armour keeps a multiclass preserver from its preserver spells alone (Daaki, 2026-12-28; the Player's Handbook's
 # multi-class priest "retains all his normal priest abilities"). The game's "can't cast" test (89B4Dh) knows the

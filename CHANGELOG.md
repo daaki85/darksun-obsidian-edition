@@ -73,6 +73,19 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 - **Fixed**: the obelisk in the Fields of Draj shows its gem only after the party puts it in.
 - **Fixed**: Wake’s log identifies three keys and the lemon, and says who uses Devouring Brain on whom.
 
+**The small faults left over from the evening playtest** (branch `claude/small-leftovers`)
+
+- **Fixed** (Wake of the Ravager): each key has its own name in the pack and the log (Mine Key, Crypt Key, Chef's Key
+  and the rest). They were all "Key". The names take the place of fourteen the game's own list never uses. A key
+  picked up in an older game keeps "Key" in the pack, but not in the log. The log also names each fruit.
+- **Fixed** (Wake of the Ravager): the story's words at the dark hole under Tyr, and as Arslan reads the note, no longer
+  stand under the last speaker's face. In the overheard scene the bald man is a Draxan templar, not Kalaobuta.
+- **Fixed** (Shattered Lands): the haunted cell's door says that it is open when it is, and Old One-Eye asks the party to
+  keep in sight once, not at every turn.
+- **Fixed** (both games): the log tells of a thing sold with SELL, a fight that was lost, and a chest's spell as a
+  trap's. It calls Prismatic Sphere by its name, and gives no "?" for a script's effect. "The monster dissipates."
+  has its capital and full stop.
+
 **Effect names** (Shattered Lands)
 
 - **Fixed**: Friends and the other new effects use the same capitals as Mirror Images. Spell names on USE stay in capitals.

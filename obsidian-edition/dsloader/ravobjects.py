@@ -7,7 +7,7 @@ import struct
 from typing import Callable, Tuple
 
 from . import game, gff
-from .ravager import CREATURE_SIZE, creature_field
+from .ravager import CREATURE_SIZE, KEYS_SKIP, creature_field
 
 # Xarax's potion of free action (the walkthrough's bugs, 2026-11-28): his potions (GPL 229) are the sequel's
 # objects 31900-31930, but the one of free action, 31922, was never made: its 24,000 was paid and nothing
@@ -274,6 +274,34 @@ def item_names(chunks: gff.Chunks) -> gff.Chunks:
     return out
 
 
+def key_named(item: bytes) -> bytes:
+    """Item record ITEM with its key's own name (ravager.KEYS), else as it is."""
+    from .ravager import KEYS
+    if len(item) < ITEM_NAME + 2 or (key := -struct.unpack_from("<h", item)[0]) not in KEYS:
+        return item
+    return item[:ITEM_NAME] + struct.pack("<H", KEYS[key][0]) + item[ITEM_NAME + 2:]
+
+
+def key_names(chunks: gff.Chunks) -> gff.Chunks:
+    """OBJEX.GFF's (CHUNKS) keys, and those people carry, each with its own name (ravager.KEY_NAMES: the place it took
+    in the game's list); none where that list keeps its own names (ravager.KEYS_SKIP)."""
+    from . import dataitems
+    from .ravager import KEYS
+    out: gff.Chunks = {}
+    marks = [struct.pack("<h", -obj) for obj in KEYS]
+    for (kind, obj), data in chunks.items():
+        if kind != "RDFF" or not any(mark in data for mark in marks):
+            continue
+        try:
+            recs, end = dataitems.records(data)
+        except (ValueError, struct.error):
+            continue
+        fixed = [r._replace(data=key_named(r.data)) if r.kind == dataitems.ITEM else r for r in recs]
+        if fixed != list(recs):
+            out[("RDFF", obj)] = dataitems.chunk(fixed, end)
+    return out
+
+
 # The heap of 350 coins (object 908, one of the coins' 900-910) has the name number after theirs, a fountain's, so a
 # look at it said "Fountain" (the playtest's, 2026-12-27). It lies in two people's things as well (365, 516).
 COIN_HEAP, FOUNTAIN_NAME, COINS_NAME = 908, 9, 8
@@ -353,13 +381,13 @@ REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, bes
 
 # The game's objects mended, each (its name, as a SKIP takes it; the chunks it makes from OBJEX.GFF's, none where
 # there's nothing to do): Xarax's potion of free action, the intellect devourers' resistance class, the crystal
-# rod's picture, the four pictureless magic items', the Ioun Stone that did nothing, the named items' names,
+# rod's picture, the four pictureless magic items', the Ioun Stone that did nothing, the named items' names, the keys',
 # the crypt's bracelet of Mind Bar, the coins named Fountain, the animation with no step, the cells' stand-in picture,
 # the prices out of line
 OBJECT_MENDS: Tuple[Tuple[str, Callable[[gff.Chunks], gff.Chunks]], ...] = (
     ("great_feyr", great_feyr),
     (FREE_ACTION_POTION_FIX, free_action_potion), (DEVOURER_FIX, devourer_objects),
     (CRYSTAL_ROD_FIX, crystal_rod_picture), (PICTURELESS_FIX, pictureless_items),
-    (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names), (MIND_BAR_FIX, mind_bar_bracelet),
+    (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names), (KEYS_SKIP, key_names), (MIND_BAR_FIX, mind_bar_bracelet),
     (COIN_NAME_FIX, coin_heap_name), (STILL_SCRIPT_FIX, still_script),
     (STAND_IN_FIX, stand_in_picture), (PRICES_FIX, item_prices))

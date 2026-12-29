@@ -1001,6 +1001,17 @@ SCRIPT_DETOURS += (
         "red_egg_taken"))
 
 
+# The story's words under the face of whoever spoke last (seen 2026-12-28): the narrator's gear (2Ah) comes first now, at the
+# dark hole under Tyr, and as Arslan reads the note or hears the party's tale, with his face (132) back for what he says.
+_ARSLAN, _BOX_ENDS = bytes.fromhex("540084"), bytes.fromhex("131388" "130214")
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(326, 0x2B6, bytes.fromhex("4f0062b180250122"), bytes.fromhex("2a" "4f0062b180250122"),
+                       "dark_hole_narrated"),
+    scriptfixes.Repair(131, 0xE8E, _ARSLAN, b"\x2a", "arslan_reads_narrated"),
+    scriptfixes.Repair(131, 0xEAA, _BOX_ENDS, _BOX_ENDS + _ARSLAN, "arslan_speaks_after_reading"),
+    scriptfixes.Repair(131, 0xF12, bytes.fromhex("3e0f39"), bytes.fromhex("3e0f39" "2a"), "arslan_listens_narrated"),
+    scriptfixes.Repair(131, 0xF33, _BOX_ENDS, _BOX_ENDS + _ARSLAN, "arslan_speaks_after_listening"))
+
 _SINCE = ["(", CLOCK, "-", _long(VOLCANO_LAST), ")"]
 _VOLCANO_NOW, _VOLCANO_PLACES = _code(
     _test("(", *_SINCE, ">", ("n", 0), ")", "and", "(", *_SINCE, "<", ("n", CLOCK_JUMP), ")"), "if",

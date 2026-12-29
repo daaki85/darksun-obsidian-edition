@@ -5,7 +5,7 @@ import struct
 import tempfile
 from typing import Dict, Optional, Tuple
 
-from . import creationinfo, game, itemgate, itempowers, specialize
+from . import creationinfo, game, itemgate, itempowers, ravager, specialize
 
 _session = None
 _pid = None
@@ -561,7 +561,8 @@ PACK_NAMES = {"Vulture": "vulture", "Shovel": "shovel", "Rope": "rope", "Junk": 
                                                  "Black Earth", "Spring Water", "Jar of Wind", "Signet Ring",
                                                  "Black Relic", "Face-Binder", "Worn Mysk")}}  # (story things by name, from the walkthrough)
 RAV_PACK_NAMES = {"Air drake hide": "air drake hide", "Fire drake hide": "fire drake hide", "Feyr Teeth": "feyr teeth",
-                  "Voucher": "voucher", "Ore": "ore", "Skull": "giant skull", "Key": "rav key", "Egg": "egg",
+                  "Voucher": "voucher", "Ore": "ore", "Skull": "giant skull", "Egg": "egg",
+                  "Key": "rav key", **{name: "rav key" for _, name in ravager.KEYS.values()},
                   "Medallion": "medallion", "Berries": "berries", "Groza root": "groza root", "Conch": "conch", "Cork": "cork",
                   "Crowbar": "crowbar", "Plank": "plank", "Half of Flute": "half flute", "Flute": "flute",
                   "Rudder": "rudder", "Canvas": "canvas", "Mast": "mast", "Feather fan": "feather fan", "Dye": "dye",

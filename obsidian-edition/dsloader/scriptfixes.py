@@ -382,9 +382,27 @@ _AFTER_BUTTON, _BUTTON_PLACES = flow(
     gpl.encode_op((TEST, [("expr", [("var", 141, 518), "==", ("n", 1)])])),
     (IF, "search"), bytes([EXIT]), ("label", "search"), bytes([ENDIF]), _STALKER_SEARCH)
 
+# One-Eye leads the way to the gate (GPL 93) and turns back when the party is more than eight squares behind. Each time he
+# asked "Keep in sight..." again, nine times on one walk (played, 2026-12-28). Once answered he only comes back, and
+# goes on. The number is the pens' door's: every reply there sets it before Kurzak reads it, and he looks for a 1.
+ONE_EYE_ANSWERED = 2
+_ONE_EYE_AGAIN, _ONE_EYE_PLACES = flow(
+    gpl.encode_op((TEST, [("expr", ["(", ("var", 135, MIRLON_SENT), "==", ("n", ONE_EYE_ANSWERED), ")"])])), (IF, "ask"),
+    (JUMP, 0x10CF), ("label", "ask"), bytes((ENDIF,)), bytes.fromhex("548f1b"))
+_ONE_EYE_GOES = gpl.encode_op((0x16, [("n", ONE_EYE_ANSWERED), ("var", 7, MIRLON_SENT)])) + bytes.fromhex("6f0000000091000b")
+
+# A cell's door is one object shut (2147) and the next open (2148), and both ask what to do: opened by a knock, it was
+# still sturdy and locked (played, 2026-12-28). The other doors' talk (460h) asks the same of its own.
+_OPEN_DOOR, _OPEN_DOOR_PLACES = flow(
+    bytes.fromhex("18e28c20b1802701008f01e1d78f00"), (IF, "shut"), say("The door is already open. "),
+    bytes.fromhex("4f00628602" "4f00628603" "31"), ("label", "shut"), bytes((ENDIF,)), bytes.fromhex("168f008e03"))
+
 SLIPS = (
     Repair(141, 0x66B, bytes.fromhex("178788"), _MIRLON_GREETING, "Kurzak's greeting for Mirlon", _GREETING_PLACES),
     Repair(137, 0x1C54, _STALKER_SEARCH, _AFTER_BUTTON, "the stalker pen's open door", _BUTTON_PLACES),
+    Repair(138, 0x6A8, bytes.fromhex("168f008e03"), _OPEN_DOOR, "the haunted cell's open door", _OPEN_DOOR_PLACES),
+    Repair(93, 0x1026, bytes.fromhex("548f1b"), _ONE_EYE_AGAIN, "One-Eye asks once", _ONE_EYE_PLACES),
+    Repair(93, 0x10CF, bytes.fromhex("6f0000000091000b"), _ONE_EYE_GOES, "One-Eye goes on"),
     # Thanking the Skull Elder ends the submenu. The caller at 432 already asks the next question.
     Repair(122, 0x105C, bytes.fromhex("1318d0"), bytes.fromhex("64105f"), "the Skull Elder asks once"),
     # Insert the awards just after the print, retaining the following command.

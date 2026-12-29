@@ -1295,6 +1295,7 @@ class DiceLog:
         self._sell_offered = None
         if paid:  # (before SB_DONE: SELL_ASK plays it as it draws the shop again, the shop still open)
             self.guest.write(self.tsr_hdr + TSR_SOUND_REQ, struct.pack("<H", sounds.PICK_SOUND))
+            self.itemwatch.sales_told()
         self.guest.write(box + sell.SB_DONE, struct.pack("<H", seq))
         return lines
 
@@ -2019,19 +2020,25 @@ class DiceLog:
         if now_game is not None and self._round_time is not None and now_game < self._round_time:
             self._tally_drop()
             return []
-        if self.game.in_combat():
+        lost = self._party_down()  # (a defeat goes to the main menu, the fight never told as over)
+        if self.game.in_combat() and not lost:
             self._tally_seen, self._tally_out = True, None
             return []
         if self._tally_out is None:
             self._tally_out = now
-        over = self._tally_seen and now - self._tally_out >= FIGHT_OVER
+        over = (self._tally_seen or lost) and now - self._tally_out >= FIGHT_OVER
         if now_game is not None and self._round_time is not None and now_game - self._round_time > FIGHT_GAP:
             over = True
         if not over:
             return []
         self._tally_seen, self._tally_out = False, None
         self._forget_destroyed()  # (the fight over: none destroyed in it still to fall)
-        return self._tally.end()
+        return self._tally.end(lost)
+
+    def _party_down(self) -> bool:
+        """The whole party out cold or worse."""
+        party = [self.game.creature(m) for m in range(game.PARTY_SIZE) if self.game.in_party(m)]
+        return bool(party) and all(len(rec) > game.CREATURE_STATUS and rec[game.CREATURE_STATUS] >= game.OUT_COLD for rec in party)
 
     def _tally_drop(self) -> None:
         """A game loaded: the fight that was on is left, with no summary (its last part was told after the
@@ -3235,7 +3242,8 @@ class DiceLog:
                 whole = (rolled, rolled // 2, 2 * rolled) if doubled and rolled else (rolled, (rolled or 0) // 2)
                 rest = f" (all it had: {rolled} rolled)" \
                     if hp <= 0 and rolled and ray is None and before - hp - hit not in whole else ""
-                out.append(f"  {who} takes {before - hp - hit} from {spell_name}{halved}{rest}{out_cold}{also}, {left}")
+                by = self._thing_casts(spell_id)
+                out.append(f"  {who} takes {before - hp - hit} from {by}{spell_name}{halved}{rest}{out_cold}{also}, {left}")
             elif before > 0 and hp - before == 1 and rec[game.CREATURE_ABILITIES + 2] >= REGENERATES \
                     and not self._rest_cures.get(combatant):  # (from 0: raised or woken; at rest: a cure's 1)
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
@@ -3473,6 +3481,14 @@ class DiceLog:
         if rule is None or rule.base_dice or rule.step_dice or rule.step_bonus <= 0 or not rule.flat():
             return game.POISON_DAMAGE.get(spell)  # (no record read: the poisons' known amounts, as before)
         return rule.step_bonus
+
+    def _thing_casts(self, spell: Optional[int]) -> str:
+        """"a trap's " when the last cast of SPELL was a thing's on the map (a chest's, a door's: the log had only
+        "takes 18 from Magic Missile", 2026-12-28), else ""."""
+        caster, cast = self._cast
+        if spell is None or cast != spell or caster is None or self.game.combatant_creature(caster) is not None:
+            return ""
+        return "a trap's "
 
     def _spell_cast(self, spell: Optional[int], now: float) -> None:
         """A spell is taking effect: HP changes for the next few seconds are its doing."""
@@ -3957,6 +3973,8 @@ class DiceLog:
             if instead:  # (the one it had is gone: this one, with its own time, holds from now)
                 rule = f", in place of the {'ones they' if len(owners) > 1 else 'one it'} had{rule}"
             if owners == [caster] * len(owners):  # on itself (or from a spell on the ground)
+                out.append(f"{name} on {targets}{rule}")
+            elif self._name(caster) == "?":  # (a script's own, from a thing with no name: nobody gave it)
                 out.append(f"{name} on {targets}{rule}")
             elif eid == 24 and name == "Devouring Brain":  # Wake keeps the effect on the attacker
                 for owner in owners:
@@ -6175,7 +6193,7 @@ class DiceLog:
         spell, target, caster = e.parent_arg(0x0A), e.parent_arg(6), e.parent_arg(8)
         spell = self._npp_save(spell, e.parent)
         if not self._stink_save(target, spell):  # (a stinkpot's: no spell's damage to follow)
-            self._spell_cast(spell, now)
+            self._spell_cast(self.game.barrier(spell, target), now)
         needed = e.parent_locals[0x28 - 1]
         index = e.parent_local(-6)
         pending = self._flush_spell(spell)
@@ -6474,7 +6492,7 @@ class DiceLog:
         caster_name = self._name(caster)  # (nobody's: a trap's spell, as the Cloud Tops' fire)
         source = f" from {caster_name if caster_name != '?' else 'a trap'}" if caster != target else ""
         stink = self._stink_save(target, spell)
-        what = "a stinkpot" if stink else g.spell_name(spell)
+        what = "a stinkpot" if stink else g.spell_name(g.barrier(spell, target))
         who = f"{self._struck(target)}'s saving throw vs {what}{source} ({kind})"
         result = (lambda _, saved: "saved" if saved else "failed: nauseated") if stink else self._save_result
         if total is None:

@@ -875,7 +875,7 @@ class PrepareTests(unittest.TestCase):
     """What ravager.prepare leaves out of the program and the other copies with a part the RESOURCE.GFF copy
     could not be given (the small portraits' own: test_ravportraits)."""
     PARTS = ["light_slot", ravportraits.SKIP, ravager.PICK_POINTER, ravarrows.SKIP,
-             ravspells.SUNSTROKE_SKIP, menuwindow.SKIP]  # (the parts prepare looks for: all made)
+             ravspells.SUNSTROKE_SKIP, ravager.KEYS_SKIP, menuwindow.SKIP]  # (the parts prepare looks for: all made)
 
     PEOPLE = ["tyr_feyrs", "elven_evenings"]  # (those of the OBJEX.GFF copy)
 
@@ -1286,6 +1286,7 @@ class GameFileTests(unittest.TestCase):
                              | set(ravobjects.coin_heap_name(own))  # (the coins named Fountain)
                              | {("ALL ", 2)}  # Great Feyr, also in object 494
                              | set(ravobjects.item_prices(own))  # (the prices out of line)
+                             | set(ravobjects.key_names(own))  # (each key its own name)
                              | {k for k in figures if k in own})  # (GFFI: the index)
             for name, copy in ravfigures.REGIONS.items():
                 with open(os.path.join(d, copy), "rb") as f:
@@ -1316,7 +1317,7 @@ class GameFileTests(unittest.TestCase):
                 old = [ravobjects._coins_named(r) if r.kind == dataitems.ITEM else r for r in old]
                 old = [r._replace(data=itemprices.repriced(r.data, itemprices.sequel_price(r.data))) if r.kind == dataitems.ITEM
                        and itemprices.sequel_price(r.data) is not None else r for r in old]
-                old = [r._replace(data=ravobjects.named(r.data)) if r.kind == dataitems.ITEM else r for r in old]
+                old = [r._replace(data=ravobjects.key_named(ravobjects.named(r.data))) if r.kind == dataitems.ITEM else r for r in old]
                 if k == ("RDFF", 494):
                     old[0] = old[0]._replace(data=old[0].data.replace(b"Greater Feyr", b"Great Feyr\0\0"))
                 if k in {("RDFF", 231), ("RDFF", 232), ("RDFF", 233)}:
@@ -1867,16 +1868,16 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(table[160 * 16:161 * 16], bytes(16))  # saved overflow name 416
 
     def test_item_name_slips(self):
-        """The item list's own slips mended, in place: the same length, every other name as it was."""
+        """The item list's own slips mended, in place: every other name as it was."""
         data = open(os.path.join(WOTR, "RESOURCE.GFF"), "rb").read()
         old = gff.read_gff(data)["TEXT", 1000]
         copy, done = ravager.resources_fixed(data)
         self.assertIn(ravager.ITEM_SLIPS, done)
         new = gff.read_gff(copy)["TEXT", 1000]
-        self.assertEqual(len(new), len(old))
-        self.assertEqual({(a, b) for a, b in zip(old.splitlines(), new.splitlines(), strict=True) if a != b},
+        keys = {(was, name) for was, name, _ in ravager.KEY_NAMES.values()}
+        self.assertEqual({(a, b) for a, b in zip(old.splitlines(), new.splitlines(), strict=True) if a != b} - keys,
                          {(b"Mine car", b"Ore car "), (b"StalkerCloak", b"Stalker Cloak"), (b"Garvinalia", b"Gavinalia")})
-        copy, done = ravager.resources_fixed(data, {ravager.ITEM_SLIPS})
+        copy, done = ravager.resources_fixed(data, {ravager.ITEM_SLIPS, ravager.KEYS_SKIP})
         self.assertNotIn(ravager.ITEM_SLIPS, done)
         self.assertEqual(gff.read_gff(copy)["TEXT", 1000], old)
 

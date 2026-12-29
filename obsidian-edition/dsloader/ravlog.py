@@ -1115,6 +1115,12 @@ RAV_POWER_OWN_SEG, RAV_POWER_OWN = ravager.DGROUP - 0x3E71, 0x9CD  # (selector 3
 RAV_CREATION_WINDOWS = (0x1134, 0x1138)  # (DS: the creation panel's windows, far pointers: RavGameData.creation_up)
 
 
+PRISMATIC_WALL, PRISMATIC_SPHERE = 100, 109
+WALL_AREA, SPHERE_AREA = 0x37, 0x3D  # (their rows of the area table: DSCLOG2's HS_AREAS)
+THING_AREA, THINGS_WITH_AREAS = 0x0F, 0x141  # (a map thing's: its area's row + 1; DSCLOG2's MAP_COUNT)
+AREA_MEMBERS, AREA_MEMBERS_SEG, AREA_MEMBERS_OFF, AREA_MEMBERS_MOST = 0x2102, 0x40B0, 0x0F, 84  # (who stands in which: WW_PASS)
+
+
 class RavGameData(game.GameData):
     """game.GameData for the sequel: its item names from its own list (NAMES_START), and only the mod's
     rule changes ported to it (ravager.RULES_PORTED: the spell slots, for one, are the game's own)."""
@@ -1589,6 +1595,20 @@ class RavGameData(game.GameData):
 
     spell_names: List[str] = []  # (set by RavDiceLog.attach: spell_table's)
 
+    def barrier(self, spell: Optional[int], target: Optional[int]) -> Optional[int]:
+        """Prismatic Sphere for a layer it cast at TARGET: the sphere's crossing (7F409h) casts the wall's spell, 100. The
+        areas on the map tell them apart, or, with both there, the game's list of who stands in which (DSCLOG2's WW_PASS)."""
+        if spell != PRISMATIC_WALL:
+            return spell
+        base = self.ds * 16
+        things = self.guest.read(base + targeting.MAP_THINGS, THINGS_WITH_AREAS * targeting.MAP_THING_SIZE)
+        found = {things[at] - 1 for at in range(THING_AREA, len(things), targeting.MAP_THING_SIZE)} & {WALL_AREA, SPHERE_AREA}
+        if len(found) > 1:
+            count = min(self._word(AREA_MEMBERS), AREA_MEMBERS_MOST)
+            rows = self.guest.read((self.load_seg + AREA_MEMBERS_SEG) * 16 + AREA_MEMBERS_OFF, count * 3)
+            found &= {area for who, area in struct.iter_unpack("<HB", rows) if who == target}
+        return PRISMATIC_SPHERE if found == {SPHERE_AREA} else spell
+
     def spell_name(self, spell: int) -> str:
         if spell in game.POISON_POWERS:  # (the monsters' poison, a Poisoner's: the records' "Mons273" and on)
             return game.POISON_POWERS[spell]
@@ -1614,10 +1634,27 @@ class RavGameData(game.GameData):
 
     mod_names: Optional[bytes] = None  # (DSCLOG2's ITEM_NAMES as the Loader wrote them: RavDiceLog._write_item_names)
 
-    # The lock menus in scripts 87 and 89, the door in 91 and the lemon
-    # in doccarried. Keep custom names and items without a stable ID.
-    _ITEM_LABELS = {(3138, "Key"): "Inquisitor's Key", (3140, "Key"): "Chef's Key",
-                    (3142, "Key"): "Primarch's Key", (31990, "Fruit"): "Lemon"}
+    # What the log calls a thing whose name says only its kind: the keys of a game begun before they had their names, the
+    # fruit by its picture (the clue book's and the guides' words where they give one), and the rubble of the cave-ins.
+    _ITEM_LABELS = {**{(obj, "Key"): name for obj, (_, name) in ravager.KEYS.items()},
+                    **{(obj, "Fruit"): name for obj, name in (
+                        (31940, "Green Grapes"), (31941, "Pear"), (31942, "Star Fruit"), (31950, "Orange"), (31951, "Corn"),
+                        (31952, "Red Berries"), (31960, "Purple Grapes"), (31961, "Banana"), (31962, "Purple Berries"),
+                        (31970, "Fig"), (31971, "Yellow Grapes"), (31972, "Red Grapes"), (31973, "Apple"), (31980, "Lime"),
+                        (31990, "Lemon"))}}
+    CAVE_IN_ROCKS = 5096  # (what the fourth mine's cave-ins throw down, one of the game's things named "Trash")
+
+    def thing_name(self, thing: int) -> str:
+        """game.GameData's, the cave-ins' rocks told from the real trash."""
+        name = super().thing_name(thing)
+        if name == "Trash":
+            at = (self.load_seg + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF + thing * 3
+            index, = struct.unpack("<h", self.guest.read(at + 1, 2))
+            obj, = struct.unpack("<h", self.guest.read(
+                game.far_pointer(self.guest, self.ds, game.ITEMS_PTR) + index * game.ITEM_SIZE, 2))
+            if -obj == self.CAVE_IN_ROCKS:
+                return "Falling Rocks"
+        return name
 
     def item_label(self, item: bytes, typ: bytes) -> str:
         label = super().item_label(item, typ)

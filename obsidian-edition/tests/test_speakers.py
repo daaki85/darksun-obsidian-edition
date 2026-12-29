@@ -253,7 +253,7 @@ class GameFilesTests(unittest.TestCase):
             for face, said, who in ((34, "Greetings, Meggyn. My name is Sirah.", "Sirah"),
                                     (34, "Welcome once again to the Mothersmilk Mine", "Miner"),
                                     (51, "Kill them yourself, Kalaobuta! If your security is so lax as to allow this", "Gripnens"),
-                                    (52, "We must be convincing, Gripnens. The Tyrians hunger for defilers' power.", "Kalaobuta")):
+                                    (52, "We must be convincing, Gripnens. The Tyrians hunger for defilers' power.", "Draxan templar")):
                 self.assertEqual(speakers.told(speakers.RAV_PORTRAITS + face, said), who, said)
         self.assertEqual(speakers.RAV_SHARED[9], speakers.CITIZEN)  # (Zytka, who was "Someone")
 

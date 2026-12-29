@@ -77,7 +77,7 @@ RAV_NAMED: Dict[int, str] = {
     29: "Blick", 30: "Glade", 31: "Kiril", 32: "Masina Windcaller", 33: "Trader", 35: "Asim Drac",
     36: "Velden", 39: "Donno", 40: "Donno", 42: "Kovar", 45: "Galinix", 46: "Mug", 47: "The Lord Warrior",
     54: "Bakula",  # (the opening talk's, script 146; Arslan names her in script 131; the face's only use)
-    57: "Kalaobuta",  # (script 299: Gripnens names her; before the fight she speaks under face 52, script 301)
+    57: "Kalaobuta",  # (script 299: Gripnens names her; the Master he talks with in script 301 is a Draxan templar, not her)
     58: "Shandel", 61: "Raenika",
     63: "Aravinda", 70: "Fori", 72: "Snaggle", 79: "Heroga", 80: "Fayina", 83: "El", 84: "El", 88: "Cleave",
     89: "Zorani", 93: "Zeegrat", 98: "Winchester",
@@ -155,7 +155,7 @@ RAV_PEOPLE: Dict[int, Dict[str, Tuple[int, ...]]] = {
     44: {"Abelard": (97, 98, 303, 304), "Ikibod": (113,)},
     48: {CITIZEN: (155,), "Sorrows guard": (328,)},
     51: {"Shaima Kranix": (226,), "Draxan": (9, 66), "Gripnens": (299, 301), "Draxan templar": (320,)},
-    52: {"Draxan templar": (7, 17, 187, 188), "Kalaobuta": (301,), "Draxan": (313,)},
+    52: {"Draxan templar": (7, 17, 187, 188, 301), "Draxan": (313,)},
     55: {"Miner": (267, 270, 279), "Frangel": (328,)},
     65: {"Asquir": (99, 104, 105)},
     66: {"Verini child": (187,), "Winter / Prosser": (227,), "Prosser": (233,)},
