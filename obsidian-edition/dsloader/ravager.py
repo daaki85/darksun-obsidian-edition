@@ -2542,6 +2542,22 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("sunstroke_saved", ravspells.SUNSTROKE_SAVED_AT, bytes.fromhex("807e10007503e9c00e6a0066"),
           bytes.fromhex("807e10007403e9c00ee9df09")),
     Patch("sunstroke_held", ravspells.SUNSTROKE_HELD_AT, bytes.fromhex("6a0066"), bytes.fromhex("e96a03")),
+    # Friend or foe, for the spells that take only one of them (92797h: Haste the caster's side, Bless and Aid that side
+    # with no enemy beside them, Minor Malison, Slow and Curse the other): the creatures' sides (+15h) were compared as
+    # they are, and the party's own summons have a side of theirs (4, the party's is 0; foes 7 and up). So Curse, Slow
+    # and Minor Malison harmed the party's summoned creature, and Haste, Bless and Aid passed it by (played 2026-12-28).
+    # The two compares (46 bytes) made one that takes side 4 for side 0, for both creatures, called for each case; the
+    # far call stays where the load fixes it up. The cases' table (929BCh) gets the two that begin elsewhere now.
+    # Shattered Lands gives a summoned creature its summoner's side, so its routine (7A897h) is right as it is.
+    Patch("friend_or_foe", 0x9296A, bytes.fromhex(
+        "569ac5002806590ac07403e9d1fe" "c45efc268a4715b4003bc77413e9c1fe" "c45efc268a4715b4003bc77503e9b1fe"),
+          bytes.fromhex("569ac5002806590ac07505" "e80500741e" "e9ccfe" "c45efc268a471598e80100973c047502b0003bc7c3"
+                        "e8e8ff74e390")),
+    *(Patch(f"friend_or_foe_{at:x}", at, was, now) for at, was, now in (
+        (0x929BE, b"\xe8\x10", b"\xe5\x10"),  # (Haste)
+        (0x929C4, b"\xf8\x10", b"\x02\x11"),  # (Minor Malison)
+        (0x929C6, b"\xf8\x10", b"\x02\x11"),  # (Slow)
+        (0x929CE, b"\xf8\x10", b"\x02\x11"))),  # (Curse)
     # Rift (wizard 113, priest 234) as its case meant (65828h, the switch's 1546h): an undead target (its sheet's +12h 9)
     # gave Extra Hit Points (34) of 9 times its own hit points, as the book. The case took its creature from BX, which
     # still held the switch table's place (a creature at random), and the hit points from the caster's sheet ([BP-6]):

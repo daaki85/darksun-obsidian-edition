@@ -169,6 +169,8 @@ Releases, newest first (2.20.0 and older in the archive):
   (*Earth, Air, Fire, and Water* p. 88). Channel Stench could be cast only at the caster's own feet: at the foes too, as far as Sand Spray. Symbol of
   Pain and Symbol of Persuasion the same: a step away, as Symbol of Hopelessness. Two names: Mind Blank ("MIND BLANK WIZARD") and Protection from
   Evil, 10 feet ("PROTECTION FROM EVIL 10").
+- **Fixed: Wake's spells for friends or foes** (the game's own bug): Curse, Slow and Minor Malison took the party's own summoned creature with the foes
+  beside it, and Haste, Bless and Aid passed it by. It counts as one of the party now (a program patch).
 - **Fixed: Wake's combat log**: a creature sent away by Abjure or Dismissal took its damage "from spell -980", and the d20 had no line.
 - **Fixed: texts**: Meteor Swarm (four meteors, each aimed), Power Word, Blind (one creature), Sand Spray ("or be are blinded"), and the guide's
   line on the Dome of Invulnerability (its caster alone).
