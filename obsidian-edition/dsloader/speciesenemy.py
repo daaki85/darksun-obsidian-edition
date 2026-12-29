@@ -97,15 +97,11 @@ def with_enemy(value: int, kind: int) -> int:
 def patches(wake: bool) -> tuple:
     """The two games' patches (WAKE: the sequel's)."""
     from .gamepatch import Patch
-    # The experience for a killed creature (Shattered Lands 592B2h, the sequel 5D9E7h: its number in DX). The game works
-    # out the creature's record (BX) twice; in the second one's room, "cmp dx,4 / jb" to the end: a member of the party,
-    # charmed to the foes' side, pays nothing.
+    # A member charmed to the foes' side pays nothing when it falls: KILL_SHARE's work (the helpers', gamepatch's
+    # kill_share), as this value stands where a foe's sheet has its experience.
     # DUAL: "mov es:[bx+4],eax" (0) left out.
-    kill, record, dual = ((0x5DA0A, "8bc26bc0318b1ec91903d8", 0x94A02) if wake else
-                          (0x592CE, "8bc26bc03a8b1e651603d8", 0x86D3B))
-    return (Patch("enemy_kept_from_kill", kill, bytes.fromhex(record),
-                  bytes.fromhex("83fa0472" + ("44" if wake else "43") + "909090909090")),
-            Patch("enemy_kept_in_dual", dual, bytes.fromhex("6626894704"), bytes.fromhex("9090909090")))
+    return (Patch("enemy_kept_in_dual", 0x94A02 if wake else 0x86D3B, bytes.fromhex("6626894704"),
+                  bytes.fromhex("9090909090")),)
 
 
 def value_of(gd, member: int) -> int:

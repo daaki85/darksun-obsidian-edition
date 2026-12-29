@@ -244,8 +244,10 @@ each turns up in both games, and a Seeker has four of them (Daaki's pick, 2026-1
   party counts by race alone. A new creature that belongs to a kind needs its name there.
 - **Where the choice is kept**: the four bytes at +4 of the ranger's sheet. Bits 22-26 hold the kind; bit 30 set and bit 31 clear
   mark the value as ours. Bits 0-21 are kept free for weapon proficiencies, and 27-29 for later. The games use the place for what a monster
-  is worth, and copy a member's experience there when that is the bigger number, which it never is with bit 30 set. Two patches a game
-  keep it: `enemy_kept_in_dual` (a class change cleared it) and `enemy_kept_from_kill` (a charmed member's defeat paid the party the low 16 bits of its share as experience: 0 with an enemy alone, but not once bits 0-21 are used).
+  is worth, and copy a member's experience there when that is the bigger number, which it never is with bit 30 set. Two things
+  keep it: the patch `enemy_kept_in_dual` (a class change cleared it), and `SHARED_kill_share`, which pays nothing for a member that
+  falls charmed to the foes' side (the game paid the party the low 16 bits of its share as experience: 0 with an enemy alone, but not
+  once bits 0-21 are used).
 - **The to hit**: `SHARED_enemy_hit`, called from the night's (`NIGHT_HIT`), so every attack gets it. It reads `ENEMY_BITS`, half a byte a
   combatant with a bit for each member, which the Loader keeps (`Enemies`). `hitchance.predict` counts the same 4 for the chance shown.
 - **The window**: `SHARED_enemy_pick`, the weapon window's code in a mode of its own (`LV_ENEMY`), with window 3090, buttons from 0x8E0

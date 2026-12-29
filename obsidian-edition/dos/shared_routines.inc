@@ -4703,7 +4703,7 @@ conjure_say dw 0x2A, 0
 ; foe's XP goes to every living member, as the Dungeon Master's Guide has it: the confused, the charmed and those Out Cold
 ; too, and a dead (or petrified) one's part to the others. The game divided it by the members there, dead or alive, and its
 ; award (KILL_LIVING in both DSUN.EXE) passed over whoever wasn't up and on the party's side: that part was lost.
-; ES:SI the foe's sheet, DS the game's: AX a member's part, SI the last turn of the award's loop, whose member is SI & 3.
+; ES:SI the foe's sheet, DS the game's, BP the kill routine's frame: AX a member's part, SI the last turn of the award's loop, whose member is SI & 3.
 ; An award is a signed word, so a part past 7FFFh is paid in several rounds. %1 the fighters' segment less DS's, %2 their
 ; start, %3 the creatures' pointer, %4 one's size, %5 its status's place.
 KILL_DEAD equ 5                         ; (a creature's status from Dead on: neither Stunned, Out Cold nor Dying)
@@ -4714,7 +4714,10 @@ KILL_DEAD equ 5                         ; (a creature's status from Dead on: nei
         push bx
         push di
         mov eax, [es:si + 4]
-        push eax
+        cmp word [bp + 6], 4            ; (the killed one's number: a member charmed to the foes' side pays nothing,
+        jae %%foe                       ;  and its sheet's +4 holds its species enemy)
+        xor eax, eax
+%%foe:  push eax
         xor ecx, ecx
         xor di, di
         mov dx, ds

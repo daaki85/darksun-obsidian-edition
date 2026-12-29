@@ -88,9 +88,10 @@ class Rules(unittest.TestCase):
 
     # --- a kill's XP
 
-    def kill(self, name: str, worth: int, members: Sequence[Tuple[int, int]], classes: int = 1, script: int = 0) -> List[int]:
+    def kill(self, name: str, worth: int, members: Sequence[Tuple[int, int]], classes: int = 1, script: int = 0,
+             foe: int = 9) -> List[int]:
         """What each member gets for a foe of WORTH: (status, side: 0 the party's, 1 a charmed one's) for each; with SCRIPT
-        the award is asked for that much each by a script instead."""
+        the award is asked for that much each by a script instead. FOE's creature is number FOE + 3, a member's under 4."""
         game = GAMES[name]
         folder = os.environ.get(game.folder)
         if not folder:
@@ -114,7 +115,6 @@ class Rules(unittest.TestCase):
             mu.mem_write(linear[value], b"\xcb")
         for k, (status, side) in enumerate(members):
             self.creature(mu, game, k, status, game.sides[side])
-        foe = 9
         self.creature(mu, game, foe, DEAD, game.sides[2])
         mu.mem_write(SHEETS * 16 + (foe + 1) * game.sheets[1] + 4, struct.pack("<I", worth))
 
@@ -174,6 +174,13 @@ class Rules(unittest.TestCase):
                     paid = self.kill(name, worth, [(OKAY, 0), (DEAD, 0)])
                     self.assertEqual(paid[1], 0)
                     self.assertTrue(worth - 4 < paid[0] <= worth, paid)
+
+    def test_a_charmed_member_pays_nothing(self):
+        """A member killed on the foes' side: its sheet's +4 holds its species enemy (bit 30 set), or its experience."""
+        for name in GAMES:
+            for worth in (1 << 30 | 5 << 22, 40000):
+                with self.subTest(name, worth=worth):
+                    self.assertEqual(self.kill(name, worth, [(OKAY, 0)] * 3, foe=-1), [0, 0, 0])
 
     def test_a_script_pays_as_it_did(self):
         """The award's other callers, the scripts: whoever is up and on the party's side."""
