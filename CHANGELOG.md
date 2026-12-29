@@ -71,8 +71,6 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: the obelisk in the Fields of Draj shows its gem only after the party puts it in.
 - **Fixed**: Wake’s log identifies three keys and the lemon, and says who uses Devouring Brain on whom.
 
-=======
-
 **Effect names** (Shattered Lands)
 
 - **Fixed**: Friends and the other new effects use the same capitals as Mirror Images. Spell names on USE stay in capitals.
@@ -116,16 +114,6 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **Fixed** (the games' own bug): Shillelagh, Flame Blade, Spiritual Hammer (Shattered Lands), Bramblestaff and Magma Blade (Wake of the Ravager) with no
   hand free say "Failed, weapon in hand" before the slot is spent, and the combat log no longer says how long the weapon lasts (both helpers).
-
-**Effect names** (Shattered Lands)
-
-- **Fixed**: Friends and the other new effects use the same capitals as Mirror Images. Spell names on USE stay in capitals.
-
-**Lasting areas** (both games)
-
-- **Fixed**: A cloud or wall that brings a foe down lets the quest hear of it before the body leaves the map.
-
-**Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)
 
 **The Grey Isles' small finds** (branches `claude/isles-small-texts`, `claude/isles-last-finds`)
 
