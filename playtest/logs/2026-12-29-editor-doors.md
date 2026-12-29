@@ -34,7 +34,7 @@ comes on every visit, to see that a door clears the visit flags of the map it le
 - First try: nothing happened, as the area's number changes before the party is placed, with the old limits still good.
 - Second try: the view went twice as far as it should. The game had centered it itself once the limits were open, and the
   Loader's move came on top. Now the Loader moves it only when it has stood still for a second without the leader in it.
-- Then: four trips from 90 into the Mines, the party in the middle of the view each time (camera 392, 608). Control: from Tyr
+- Then: three trips from 90 into the Mines, the party in the middle of the view each time (camera 392, 608). Control: from Tyr
   by a jump, the limits stay the game's own (0, 0, 320, 208).
 
 Not tried: Recompiled, and a door into the other maps of rooms.
