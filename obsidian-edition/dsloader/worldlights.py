@@ -136,12 +136,13 @@ RADII = (30, 44, 60, 18, 24)  # (each kind's outer radius: dos/light_sizes.inc's
 
 # How far a light goes by the Player's Handbook (Table 63, p. 118: torch 15 feet, hooded lantern 30, continual light 60, candle
 # 5, campfire 35, bonfire 50), a square being 16 dots and 5 feet: Dark Sun Recompiled's wide map draws them so, and says so
-# (nighttint.BOOK_AT). The same numbers are in its runtime/wide_glow.h (glow_book, fire_size). The book names no banked coals,
+# (nighttint.BOOK_AT). The same numbers are in its runtime/wide_glow.h (glow_book, fire_kind). The book names no banked coals,
 # and the darkness lantern's dark stays Daaki's.
 BOOK = {1: 48, 2: 96, CONTINUAL: 192, 4: 16, 5: RADII[4], DARKNESS: DARK_RADIUS, COOL_TORCH: 48, COOL_LANTERN: 96}
-CAMPFIRES = {43, 158, 648, 7010, *range(ssiart.CAMPFIRE + 1, ssiart.CAMPFIRE + 70)}  # (a torch's kind, a wider light)
-BONFIRES = {8181}
-BOOK_FIRES = {**dict.fromkeys(CAMPFIRES, 112), **dict.fromkeys(BONFIRES, 160)}
+CAMPFIRES = {7010, *range(ssiart.CAMPFIRE + 1, ssiart.CAMPFIRE + 70), *range(COPIED["sl", 260], COPIED["sl", 260] + AREAS)}
+BONFIRES = {8181}  # (the signal pyre; and Shattered Lands' gate of flames)
+BOOK_FIRES = {sequel: {**dict.fromkeys(CAMPFIRES | camps, 112), **dict.fromkeys(BONFIRES | bonfires, 160)}
+              for sequel, camps, bonfires in ((False, {43, 158, 260}, {1636, 1637}), (True, {648}, set()))}
 
 
 def centre(data: bytes, thing: int, kind_height: Tuple[int, int], ravager: bool) -> Tuple[int, int]:
@@ -186,8 +187,8 @@ def _scene(gd, ravager: bool, world: bytes, equipped: bytes, radii, book=False):
         kind = world[2 * t] & ~MARKS
         if kind in sizes:
             size_ = sizes[kind]
-            if book and kind == 1:
-                size_ = BOOK_FIRES.get(struct.unpack_from("<H", data, t * size + layout.picture)[0], size_)
+            if book and kind in (1, 2):
+                size_ = BOOK_FIRES[bool(ravager)].get(struct.unpack_from("<H", data, t * size + layout.picture)[0], size_)
             out.append((kind, centre(data, t, (kind, world[2 * t + 1]), ravager) + (size_,)))
     return out, place
 
