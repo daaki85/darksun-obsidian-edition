@@ -78,6 +78,30 @@ class OwnColors(unittest.TestCase):
         owncolors.write(str(self.folder), ((1, 2, 3),) * 256, (), owncolors.SCREENS)
         assert owncolors.there(str(self.folder), owncolors.SCREENS) and not owncolors.there(str(self.folder))
 
+    def test_shattered_lands_has_a_file_for_our_own_violets(self):
+        owncolors.write(str(self.folder), ((255, 85, 255),) * 256, ((5, (9, 9, 9)), (40, (4, 5, 6))), owncolors.HOME)
+        data = (self.folder / owncolors.HOME).read_bytes()
+        n = owncolors.VIOLETS[0]
+        assert data[8 + 3 * n:11 + 3 * n] == bytes(owncolors.OURS[n]) and data[8:11] == b"\xff\x55\xff"
+        assert data[776 + 160:776 + 164] == bytes((1, 4, 5, 6)) and not any(data[776:776 + 160])  # (5 shimmers there)
+        added = owncolors.Added(str(self.folder), owncolors.HOME)
+        owncolors.note([[Own(174, n)]])
+        added.add()
+        assert (self.folder / owncolors.HOME).read_bytes()[-1] == n and not owncolors.there(str(self.folder))
+
+    def test_one_game_s_figures_stay_out_of_the_other_s_file(self):
+        written(self.folder)
+        owncolors.write(str(self.folder), ((1, 2, 3),) * 256, (), owncolors.HOME)
+        owncolors.Added(str(self.folder))
+        owncolors.note(ROWS)
+        owncolors.Added(str(self.folder), owncolors.HOME).add()
+        assert (self.folder / owncolors.HOME).stat().st_size == owncolors.HEAD
+
+    def test_a_violet_of_shattered_lands_stays_itself_in_the_sequel(self):
+        palette = [(i, i, i) for i in range(256)]
+        ours = Colours(palette, [(n, (n, n, n)) for n in range(100, 256)], cloth=True)(Own(174, 81))
+        assert ours == 174 and ours.own == 81
+
     def test_only_the_party_s_colors_are_kept(self):
         palette = [(i, i, i) for i in range(256)]
         stable = [(n, (n, n, n)) for n in range(100, 256)]

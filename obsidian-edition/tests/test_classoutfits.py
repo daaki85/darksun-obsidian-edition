@@ -5,7 +5,7 @@ from itertools import permutations, product
 from pathlib import Path
 from zipfile import ZipFile
 
-from dsloader import art, classoutfits, game, gff, kitpages, partyweapons, spritegear as sg, sprites
+from dsloader import art, classoutfits, game, gff, kitpages, owncolors, partyweapons, spritegear as sg, sprites
 
 
 # Legal creation builds, including the six three-class Druid combinations.
@@ -1041,32 +1041,30 @@ class ElfOutfitTests(unittest.TestCase):
             self.assertNotIn((2, 15), {(a, b) for a, b, _ in fallen.cloak})
             self.assertIsNone(fallen.image[15 + 4][2 + 4])
 
-    def test_a_preserver_thief_has_the_gray_hood_of_the_painting(self):
+    def test_a_preserver_thief_has_a_dark_violet_hood(self):
         for model in (*classoutfits.ELVES, *classoutfits.HALF_ELF_SOURCES):
-            for role in classoutfits.GRAY_HOODED:
+            for role in ("Preserver/Thief", "Fighter/Preserver/Thief", "Preserver/Psionicist/Thief"):
                 for combat in (False, True):
-                    thief = classoutfits.frames("Thief", combat, model)
                     for f, frame in enumerate(classoutfits.frames(role, combat, model)):
                         with self.subTest(model=model, role=role, combat=combat, frame=f):
-                            rows, gray = frame.image, thief[f].image
-                            if combat and f == 13:  # (fallen: the head is down)
-                                rows, gray = rows[::-1], gray[::-1]
-                            own = [p for row, other in zip(rows, gray) for p, g in zip(row, other)
-                                   if g is not None and g != 255][:12]
-                            self.assertFalse(classoutfits.PURPLE.intersection(own))
-                self.assertTrue(any(classoutfits.PURPLE.intersection(row)  # (the cloth keeps its purple)
-                                    for row in classoutfits.frames(role, False, model)[0].image))
+                            rows = frame.image[::-1] if combat and f == 13 else frame.image  # (fallen: the head is down)
+                            top = next(y for y, row in enumerate(rows) if any(isinstance(p, owncolors.Own) for p in row))
+                            hood = [p for row in rows[top:top + classoutfits.HOOD_ROWS] for p in row]
+                            self.assertFalse(classoutfits.PURPLE.intersection(p for p in hood if not isinstance(p, owncolors.Own)))
+                            own = {p.own for p in hood if isinstance(p, owncolors.Own)}
+                            self.assertTrue(own and own <= set(owncolors.VIOLETS))
+                self.assertTrue(any(classoutfits.PURPLE.intersection(p for p in row if not isinstance(p, owncolors.Own))
+                                    for row in classoutfits.frames(role, False, model)[0].image))  # (the cloth keeps its purple)
 
     def test_other_hoods_and_cloaks_stay_as_drawn(self):
         """A Cleric's cream hood with a purple cloak behind, and Cilla, who has no hood."""
-        with patch.object(classoutfits, "_gray_hood", side_effect=AssertionError):
+        with patch.object(classoutfits, "_dark_hood", side_effect=AssertionError):
             classoutfits.frames.cache_clear()
             for model, role in ((2059, "Cleric/Preserver/Thief"), (2061, "Cleric/Preserver/Thief"),
-                                (2059, classoutfits.CILLA_ROLE), (307, "Druid/Preserver/Thief"),
-                                (307, "Preserver/Ranger/Thief"), (306, "Preserver/Ranger/Thief")):
+                                (2059, classoutfits.CILLA_ROLE), (2061, "Preserver")):
                 for combat in (False, True):
                     classoutfits.frames(role, combat, model)
-            classoutfits.frames.cache_clear()
+        classoutfits.frames.cache_clear()
 
     def test_moving_mantle_keeps_underfold_and_fighter_fastening(self):
         for role in classoutfits.ELF_ROLES.values():

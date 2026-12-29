@@ -61,10 +61,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 
-**A gray hood for a preserver who is a thief** (both games, branch `claude/gray-preserver-thief-hoods`; Daaki saw it on Ar'Anda)
+**A dark violet hood for a preserver who is a thief** (both games, branch `claude/dark-violet-hoods`; Daaki's choice, seen on Ar'Anda)
 
-- **Changed**: the hood of an elf or half-elf who is both preserver and thief is gray on the map and in the small figures, as in the inventory's
-  painting (alone, or with fighter or psionicist) *(it was the preserver's purple, nearly black in Wake's 256 colors)*. The cloth below it stays purple (`classoutfits._gray_hood`).
+- **Changed**: the hood of an elf or half-elf who is both preserver and thief is dark violet on the map and in the small figures *(it was the preserver's
+  bright purple, nearly black in Wake's 256 colors)*. Dark Sun Recompiled shows its folds in five violets of its own, DOSBox in the nearest two of the
+  game's colors. The cloth below it stays purple, and so do a Cleric's cloak and Cilla's (`classoutfits._dark_hood`).
+- **Dev**: a figure can have colors neither game has (`owncolors.OURS`); Shattered Lands gets a file for them, `OWNHOME.DAT`.
 
 **Species enemies for rangers** (both games, branch `claude/ranger-species-enemy`; Daaki's rule, from the *Player's Handbook* and *The Complete Ranger's Handbook*)
 

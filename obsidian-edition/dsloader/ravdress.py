@@ -151,6 +151,8 @@ class Colours:
             return 254 if p.ravager == 254 else self.SKIN[p.ravager - 128]
         if isinstance(p, shines.Lit):
             return p.through(self)
+        if isinstance(p, owncolors.Own):  # (a color of its own in Shattered Lands already)
+            return owncolors.Own(self(int(p)), p.own)
         if p not in self.cache:
             cycled = self.cycle(p)
             if cycled is not None:

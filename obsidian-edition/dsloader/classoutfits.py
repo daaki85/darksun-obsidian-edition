@@ -15,7 +15,7 @@ from typing import NamedTuple, Optional
 from zipfile import ZipFile
 
 from . import (art, dwarfarmordye, elfarmordye, elfclericplate, game, halfelf, halfelfgarments, humanarmordye,
-               humanpriestplate, kitpages, outfitrepairs)
+               humanpriestplate, kitpages, outfitrepairs, owncolors)
 
 # A figure is eligible only when both pose sheets match the hand-registered artwork.
 MODELS = {300: 2095, 301: 2099, 302: 2055, 303: 2053, 304: 2061, 305: 2059}
@@ -281,22 +281,20 @@ def _origin(model, combat, f):
     return (8 if model == 2095 and not combat and f == 13 else 6), 6
 
 
-PURPLE = frozenset((*range(34, 38), *range(80, 88), *range(174, 179)))  # (the Preserver's cloth)
+PURPLE = frozenset(range(174, 179))  # (the Preserver's purple, dark to light)
+# ... and what a Preserver's hood has for it: the darkest two of these, and in Dark Sun Recompiled a dark violet of its own
+VIOLET = {p: owncolors.Own(174 if p < 177 else 175, own) for p, own in zip(sorted(PURPLE), owncolors.VIOLETS)}
 HOOD_ROWS = 10
-# (the elves' and half-elves' roles whose painting has a gray hood and whose figure's was purple. Not a Cleric's cream
-# one, Cilla, who has none, or a Druid's or Ranger's: their paintings have other hoods, or none)
-GRAY_HOODED = frozenset(("Preserver/Thief", "Preserver/Psionicist/Thief", "Fighter/Preserver/Thief"))
 
 
-def _gray_hood(image, thief, fallen):
-    """The hood of a Preserver who is a Thief too, purple in IMAGE, in the gray of the THIEF's own frame, as the
-    inventory's painting has it. The cloth below the hood stays purple. One who has FALLEN lies with the head down."""
+def _dark_hood(image, fallen):
+    """IMAGE with its purple hood in dark violet (Daaki's choice, 2026-12-29). The cloth below it stays purple. One who has
+    FALLEN lies with the head down."""
     purple = [y for y, row in enumerate(image) if PURPLE.intersection(row)]
     if not purple:
         return image
     hood = range(purple[-1] - HOOD_ROWS + 1, purple[-1] + 1) if fallen else range(purple[0], purple[0] + HOOD_ROWS)
-    return [[gray if p in PURPLE and gray not in (None, 255) else p for p, gray in zip(row, thief[y])]
-            if y in hood else row for y, row in enumerate(image)]
+    return [[VIOLET.get(p, p) for p in row] if y in hood else row for y, row in enumerate(image)]
 
 
 @lru_cache(maxsize=32)
@@ -355,8 +353,9 @@ def frames(role, combat, model=2095):
         mantle = frames("Mage", combat, model)
     elif model in HALF_ELF_SOURCES and role == "Fighter":
         mantle = frames("Preserver", combat, model)
-    hoods = (frames("Thief", combat, model)
-             if role in GRAY_HOODED and (model in ELVES or model in HALF_ELF_SOURCES) else ())
+    # (a Cleric's hood is cream, and Cilla has none: their purple is a cloak)
+    dark_hood = (members >= {"Preserver", "Thief"} and "Cleric" not in members
+                 and (model in ELVES and role != CILLA_ROLE or model in HALF_ELF_SOURCES))
     poses = []
     for f in range(14 if combat else 15):
         image = art.decode_frame(pictures, f)[2]
@@ -366,8 +365,8 @@ def frames(role, combat, model=2095):
             body = art.decode_frame(base, f)[2]
             image = [[under if over is None else over for under, over in zip(body_row, outfit_row)]
                      for body_row, outfit_row in zip(body, image)]
-        if hoods:
-            image = _gray_hood(image, hoods[f].image, combat and f == 13)
+        if dark_hood:
+            image = _dark_hood(image, combat and f == 13)
         mask = art.decode_frame(masks, f)[2]
         regions = {bit: [] for bit in (CHEST, ARMS, LEGS, LEFT_FOOT, RIGHT_FOOT, FOREARM, BOW)}
         left, top = _origin(model, combat, f)

@@ -299,7 +299,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `ravmaps.py` | the sequel's area maps that are larger than their frame, made to fit it | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 | `ravui.py` | Shattered Lands' interface in the sequel: its screens' pictures and icons, from the player's SL copy | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravfigures.py` | the sequel's figures redrawn in Shattered Lands' style (`ravager-figures.zip`) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
-| `owncolors.py` | Shattered Lands' own colors for the sequel's party (`OWNCOLOR.DAT`) and windows (`OWNSCRN.DAT`), for Dark Sun Recompiled | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
+| `owncolors.py` | Shattered Lands' own colors for the sequel's party (`OWNCOLOR.DAT`) and windows (`OWNSCRN.DAT`), and colors neither game has (`OURS`; Shattered Lands' own file: `OWNHOME.DAT`), for Dark Sun Recompiled | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `shines.py` | the magic items' livelier shine for Dark Sun Recompiled: which items, which way, `SHINES.DAT` and `SHINES2.DAT` | [Recompiled: the wide view](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) |
 | `stillshine.py` | a shine for the magic items that lay still in the games: scrolls, fruits, psionic rings, a few more | [Graphics](DEVELOPMENT-GRAPHICS.md) |
 | `ravdress.py` | the class outfits on the sequel's party | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |

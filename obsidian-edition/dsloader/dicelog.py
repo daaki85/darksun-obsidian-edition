@@ -2959,6 +2959,7 @@ class DiceLog:
             self._dresser.update(True, now, self._shape.live)
             if self.tsr_hdr is not None:
                 self._dresser.write_small(self.tsr_hdr, self.game.creating())
+                self._dresser.tell()
 
     def _creation_figure(self, now: float) -> None:
         """The creation screen's figure in the outfit of the class chosen (creationfigure.py): each
@@ -2968,7 +2969,8 @@ class DiceLog:
         if getattr(self, "_cfigure", None) is None:
             self._cfigure = creationfigure.CreationFigure(self.game)
         dresser = self._made_dresser(now) if self.game.creating() else self._dresser
-        self._cfigure.update(dresser.pics if dresser is not None else None, self.tsr_hdr)
+        if self._cfigure.update(dresser.pics if dresser is not None else None, self.tsr_hdr) and dresser is not None:
+            dresser.tell()
 
     def _celgor_figure(self) -> None:
         """Celgor's own figure shown (celgor.own_figure) once the game has the Loader's SEGOBJEX copy
