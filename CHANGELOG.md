@@ -64,7 +64,7 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 **Wider light on Dark Sun Recompiled** (both games, branch `claude/book-light-reach`; Daaki's choice, "the look and the rules")
 
 - **Changed**: in Recompiled's wide view lights reach as far as the *Player's Handbook* says (p. 118): a torch 3 squares, a lantern 6, a campfire 7,
-  continual light 12. At night a target standing in that light is hit without the penalty, whoever attacks. DOSBox stays as it was.
+  a bonfire 10 and continual light 12. At night a target standing in that light is hit without the penalty, whoever attacks. DOSBox stays as it was.
 - **Dev**: the Loader's part only (`worldlights.BOOK`, `nighttint.BOOK_AT`); no helper changes. [Played](playtest/logs/2026-12-29-book-light-reach.md).
 
 **Species enemies for rangers** (both games, branch `claude/ranger-species-enemy`; Daaki's rule, from the *Player's Handbook* and *The Complete Ranger's Handbook*)
