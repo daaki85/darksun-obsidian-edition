@@ -76,8 +76,8 @@ OWN: Dict[int, str] = {
         "save negates it. 2 rounds a level.",
     98: "OTTO'S IRRESISTIBLE DANCE:  The creature touched dances wildly: it cannot attack, move, cast spells "
         "or use psionics. No save. Lasts 1d4 rounds +1 a level.",
-    99: "POWER WORD, BLIND:  Blinds the creatures in a small area, which makes them easier to hit. No saving "
-        "throw. Lasts until cured.",
+    99: "POWER WORD, BLIND:  Blinds one creature, which is then easier to hit. No saving throw. Lasts until "
+        "cured.",
     100: "PRISMATIC WALL:  A wall of seven colors stands where aimed. One crossing it saves against each "
          "color or is hurt, turned to stone or slain.",
     101: "SERTEN'S SPELL IMMUNITY:  The creature touched gains Spell Immunity, protection against hostile "
@@ -88,8 +88,8 @@ OWN: Dict[int, str] = {
          "level, or of no more levels than 1 + those drained before.",
     109: "PRISMATIC SPHERE:  A barrier of seven colors rises where aimed. Foes caught in it may be "
          "turned to stone or slain. All in it take 10 to 80 pts a round.",
-    105: "METEOR SWARM:  Fiery meteors burst over a wide area: each creature in it takes 10 to 40 pts of fire "
-         "damage, half on a saving throw.",
+    105: "METEOR SWARM:  Four fiery meteors, each aimed on its own. Each creature where one bursts takes 10 to 40 "
+         "pts of fire damage, half on a saving throw.",
     107: "MORDENKAINEN'S DISJUNCTION:  Dispel Magic over a wide area: spells on every creature in it, "
          "friend or foe, may end. Higher levels end more.",
     108: "POWER WORD, KILL:  Strikes one creature for 28 pts of damage a level of the caster (280 at most), "
@@ -112,7 +112,7 @@ OWN: Dict[int, str] = {
 
 
 # The sequel's own texts' slips (the spell review's): the spell's name as its record has it, the priest's
-# Conjure Greater Elementals (each its element) not "the wizard", Anti-Magic Shell's spelling.
+# Conjure Greater Elementals (each its element) not "the wizard", Anti-Magic Shell's spelling, Sand Spray's "or be are blinded".
 FIXED: Dict[int, str] = {
     48: 'PSIONIC DAMPENER:  Allows the caster to disrupt the psionic activities of one individual. The target is unable to use psionics if they fail a saving throw.',
     130: 'CHANNEL STENCH:  A cone of noxious stench gags those in it who fail a saving throw: they cannot cast spells for 1 to 6 rounds.',
@@ -121,6 +121,8 @@ FIXED: Dict[int, str] = {
         "3 to 12 rounds + 1 a level.",
     83: "DELAYED BLAST FIREBALL:  Goes off at once, stronger than Fireball: 2 to 7 pts of fire damage per level of "
         "caster, 70 at most. Half on a saving throw.",
+    160: "SAND SPRAY:  Anything sprayed by the slivers must make a saving throw or be blinded for 1 to 6 rounds, and lose "
+         "1 to 10 hit points.",
     186: "RETURN TO THE EARTH:  Turns one undead creature to dust after 3 rounds. A saving throw negates it.",
     84: "FINGER OF DEATH:  Snuffs out one creature's life force: it dies unless it saves against death, and even then takes half of 2d8 + 1 a caster level.",
     68: 'ANTI-MAGIC SHELL:  Places an invisible barrier that is totally impervious to all magic, magic spell effects, and magic items within the shell.',

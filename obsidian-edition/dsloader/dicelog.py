@@ -434,6 +434,7 @@ DRESSER_RETRY = 30.0  # seconds before the party's figures are tried again when 
 # longer: ravlog._steady_clock.)
 NATURAL_JUMP = 49 * 60 * 60
 PENDING_SECONDS = 1.0  # how long dice wait to learn which spell they belong to
+DICE_GAP = 2.0  # dice of one roll come together: ones this far apart are two rolls, the first never ended
 NEEDLE_WINDOW = 5.0  # seconds between a trap's narration and the roll avoiding it (_needle_check)
 SPELL_WINDOW = 15.0  # seconds after a spell's roll in which HP changes are put down to the spell
 RECENT_DAMAGE = 8  # spell damages kept to tell an HP loss's spell by its amount (two walls at once)
@@ -678,7 +679,8 @@ class DiceLog:
         self.last_ac: Dict[int, int] = {}  # creature index -> the AC the game last computed for it
         self._ac_whose: Dict[int, str] = {}  # ... and the name of the creature it was then
         self.ac_detail: Dict[int, AcDetail] = {}  # creature index -> how that AC was made up
-        self._dice: Dict[Tuple[int, int, int, int], List[int]] = {}
+        self._dice: Dict[Tuple[int, ...], List[int]] = {}
+        self._dice_at: Dict[Tuple[int, ...], float] = {}  # (when each was last added to: DICE_GAP)
         self._pending: List[PendingDice] = []
         self._held_cure: Optional[PendingCure] = None
         self._out_cold: Dict[int, bool] = {}  # creature index -> Out Cold when last looked at
@@ -1018,6 +1020,7 @@ class DiceLog:
         """Drop partial dice, saves and initiative when attaching or losing entries from the ring."""
         self._held_cure = None
         self._dice.clear()
+        self._dice_at.clear()
         self._save_rolls.clear()
         self._static_rolls.clear()
         self._defence_rolls.clear()
@@ -2793,7 +2796,8 @@ class DiceLog:
         if fighting:
             for index in set(self.game.combatants().values()):
                 name = self.game.creature_name(index)
-                if index >= game.PARTY_SIZE and name and not name.startswith("creature "):
+                if (index >= game.PARTY_SIZE and name and not name.startswith("creature ")
+                        and not self._with_party(index)):
                     self._fight_monsters.add(name)
             top = combatlog.header(self.round_status(), self._chance_brief(now))
         names.update({m: "monster" for m in self._fight_monsters if m not in names})
@@ -2815,6 +2819,14 @@ class DiceLog:
         self._panel.update(self.game, self.tsr_hdr, on, self._shadows.palettes, top, names,
                            self._arena_count, in_arena, dated=clock is not None,
                            area=area)
+
+    def _with_party(self, index: int) -> bool:
+        """Whether creature INDEX is on the party's side, or the sequel's own for its summons: Laeral's Blade was
+        told in the foes' red (played 2026-12-28)."""
+        ours, theirs = self.game.creature(0), self.game.creature(index)
+        if min(len(ours), len(theirs)) <= game.CREATURE_SIDE:
+            return False
+        return theirs[game.CREATURE_SIDE] in (ours[game.CREATURE_SIDE], rings.SIDE_NEUTRAL)
 
     def _learn_lines(self) -> List[str]:
         """A preserver's tries at a scroll's spell since the last look (the rule for INT's chance:
@@ -3884,7 +3896,8 @@ class DiceLog:
             theirs = lambda record: record[0].owner < game.PARTY_SIZE
             self._effects = Counter({r: n for r, n in self._effects.items() if theirs(r)})
             self._effect_deadlines = {r: d for r, d in self._effect_deadlines.items() if theirs(r)}
-        told = lambda records: [r for r in records.elements() if not deathrules.ours(self.game, *r)]  # (they say their own)
+        told = lambda records: [r for r in records.elements()
+                                if not deathrules.ours(self.game, *r) and not self._carrier(*r[:2])]  # (they say their own)
         started = [self._no_giver(eff, spell) for eff, spell, _ in told(current - self._effects)]
         ended = [eff for eff, _, _ in told(self._effects - current)]
         refreshed = []
@@ -3929,6 +3942,10 @@ class DiceLog:
             name = EFFECT_NAMES.get(eid, f"effect {eid}")
             out.append(f"{name} ends on {', '.join(self._name(o) for o in owners)}")
         return out
+
+    def _carrier(self, eff: game.Effect, spell: int) -> bool:
+        """Whether EFF only brings SPELL to its creature, given for no time: no news (the sequel's: ravlog)."""
+        return False
 
     def _haste_aging(self, owner: int) -> List[str]:
         """Haste's magical aging on combatant OWNER, just Hasted (effect_changes; aging.hasted)."""
@@ -5012,12 +5029,16 @@ class DiceLog:
         weapon = e.parent_code.startswith(WEAPON_DAMAGE_RETURN)
         # Two routines roll NdS with this code; only the weapon one takes a bonus argument
         count, sides, bonus = e.arg(6), e.arg(8), e.arg(0x0A) if weapon else 0
-        key = (e.ss, e.bp, e.cs, e.ip)
+        key = (e.ss, e.bp, e.cs, e.ip, count, sides)
+        if now - self._dice_at.get(key, now) > DICE_GAP:  # (a roll that never ended: its dice aren't this one's)
+            del self._dice[key]
         faces = self._dice.setdefault(key, [])
         faces.append(scaled(e.raw, sides) + 1)
         if len(faces) < count:
+            self._dice_at[key] = now
             return []
         del self._dice[key]
+        self._dice_at.pop(key, None)
         faces_text = "[" + " + ".join(map(str, faces)) + "]"
         if not weapon:
             if count == 1 and sides == 20 and (e.parent_code.startswith(TURN_ROLL_RETURN) or self._overlay_turn(e)):

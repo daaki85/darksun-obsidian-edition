@@ -68,8 +68,11 @@ TEMPLATES: Dict[int, int] = {
 # category word (4000h a save halves the damage, 8000h one negates it); the sound as it lands; the area; the
 # damage's kinds (2 fire, 4 cold, 40h acid, 80h electricity, 200h magic); the damage (game.SpellDamage's three
 # bytes: step dice and bonus, base dice and levels a step, sides); the save byte (bit 0 a save allowed)
-USE, RANGE, TIME_DICE, PER_LEVEL, TIME_UNIT, TARGET, CATEGORY, LANDING, AREA, EFFECT, KINDS, DAMAGE, SAVE = (
-    0, 1, 4, 5, 7, 0x0C, 0x11, 0x16, 0x17, 0x19, 0x1A, 0x1C, 0x1F)
+USE, RANGE, TIME_DICE, PER_LEVEL, TIME_UNIT, REACH, TARGET, CATEGORY, LANDING, AREA, EFFECT, KINDS, DAMAGE, SAVE = (
+    0, 1, 4, 5, 7, 9, 0x0C, 0x11, 0x16, 0x17, 0x19, 0x1A, 0x1C, 0x1F)
+AIMED_ONCE, AIMED_AGAIN = 0x06, 0x10  # (+0: Fireball's; the bit that asks for aim after aim, Meteor Swarm's 12h)
+AIMED = 1        # (a target kind: a spot, whoever stands in REACH of it with it: Fireball's)
+FIREBALLS = b"\x50"  # (REACH: 2 squares every way, as Fireball's; Meteor Swarm's 78h is 3)
 TOUCH = 3        # (a target kind: one creature touched, as Spell Immunity's)
 SAVE_SPELL, NO_SAVE = 0xA1, 0xA0  # (a save byte: the spells' save allowed, as Fireball's; none)
 SAVE_HALVES, SAVE_NEGATES = 0x4000, 0xC000  # (the category word: Fireball's, Disintegrate's)
@@ -96,15 +99,22 @@ PATCHES: Tuple[Tuple[int, int, bytes], ...] = tuple(
     (LIGHTNING_STORM, DAMAGE, damage(6, 12)),                      # 6d12 (Chain Lightning's 1d6 a level)
     (SUNSTRIKE, KINDS, (0x0200).to_bytes(2, "little")),            # pure magic: fire protection doesn't halve it
     (SUNSTRIKE, DAMAGE, damage(8, 8)),                              # 8d8, a save halves it (Finger of Death's 4000h)
+    # (Meteor Swarm is aimed four times: one Tempest was four, 20d10 each, played 2026-12-28)
+    (TEMPEST, USE, bytes((AIMED_ONCE,))),
     (TEMPEST, CATEGORY, SAVE_NEGATES.to_bytes(2, "little")),        # a save escapes it whole
     (TEMPEST, KINDS, (0x02C4).to_bytes(2, "little")),               # lightning, hail and acid
     (TEMPEST, DAMAGE, damage(20, 10)),                              # 20d10 (the book: obliterated)
     (VOLCANIC_CIRCLE, DAMAGE, damage(8, 10)),                       # 8d10 fire
     (VOLCANIC_CIRCLE, SAVE, bytes((NO_SAVE,))),                     # no save
+    # (Flame Strike's reach is its spot alone, 14h: one creature was burned, played 2026-12-28)
+    (VOLCANIC_CIRCLE, REACH, FIREBALLS),
     (MYSTIC_SHIELD, TARGET, bytes((TOUCH,))),                       # one creature, not the caster alone
     (MYSTIC_SHIELD, TIME_DICE, bytes((ROUND_A_LEVEL[0],))),         # 1 round a level: Minor Globe's 1d1 dropped
     (MYSTIC_SHIELD, PER_LEVEL, ROUND_A_LEVEL[1]),                   #  (it gave a round more, Codex's #928)
     (MYSTIC_SHIELD, TIME_UNIT, ROUND_A_LEVEL[2]),
+    # (Power Word, Blind's target is one creature, 4: Sunburst blinded no one else, played 2026-12-28)
+    (SUNBURST, TARGET, bytes((AIMED,))),
+    (SUNBURST, REACH, FIREBALLS),
     (SUNBURST, TIME_DICE, bytes((0x42,))),                          # 2d4 rounds (the book's for infravision)
     (SUNBURST, PER_LEVEL, bytes(2)),
     (SUNBURST, TIME_UNIT, (60).to_bytes(2, "little")),

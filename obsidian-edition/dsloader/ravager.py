@@ -106,6 +106,7 @@ VEC_PICK_ANY, VEC_PICK_LIST, VEC_PICK_PAGE = 0xF0, 0xF1, 0xF2  # (DSCLOG2's PICK
 # the effects' records (31 bytes: the name, 29, and the icon), file offset (the load + 3C870h: ravlog's
 # EFFECT_RECORDS), and the empty one the stinkpots' Nauseated takes (DSCLOG2's STINK_EFFECT)
 EFFECT_RECORDS_FILE, NAUSEATED = 0x3C870 + 0x5200, 12
+SAVE_PENALTY = 88  # (Minor Malison's, empty in the game's table too)
 VEC_TWO_HANDED = 0xE4  # (DSCLOG2's TWO_HANDED: a half-giant's two-handed weapon in one hand)
 VEC_HP_BEST = 0xDC  # (DSCLOG2's PROBE_HP_BEST: a hit die rolled twice, the better kept)
 VEC_CR_HP = 0xDB  # (DSCLOG2's PROBE_CR_HP: THAC0 beside the hit points on the creation screen)
@@ -942,6 +943,10 @@ PATCHES: Tuple[Patch, ...] = (
     # and given Stinking Cloud's icon (ICON 21000 + 22, as the effects' icons are their spells')
     Patch("nauseated_name", EFFECT_RECORDS_FILE + NAUSEATED * 31, bytes(31),
           b"Nauseated".ljust(29, b"\0") + struct.pack("<H", 21000 + 22)),
+    # Minor Malison's effect (88) the same: the sequel gives it no name and no icon, so the log said "gives effect 88"
+    # and the Effects screen had nothing to show. Shattered Lands' name for it, and the spell's icon (its spell is 34)
+    Patch("save_penalty_name", EFFECT_RECORDS_FILE + SAVE_PENALTY * 31, bytes(31),
+          b"Save Penalty".ljust(29, b"\0") + struct.pack("<H", 21000 + 34)),
     # Helms count AC 1 (SL's ring_ac's helm part and box_ac; the Options tab's "helm_ac"): DSCLOG2's
     # PROBE_HELM_AC at the AC function's two reads of a worn item's type's AC (5D663h, 5D67Bh: "mov
     # al,es:[bx+0Eh] / cwde"; SL's 58EBDh) and PROBE_BOX_AC at the item box's AC BONUS (9A4B7h, SL's 8C15Ah).
@@ -2641,6 +2646,10 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # +9 Fireball's 80 and +0Bh 0 (Fireball's, Dispel Magic's) it took only the three Draxans round the spot (played).
     "plague_size": (112, 0x09, b"\x78", b"\x50"),
     "plague_reach": (112, 0x0B, b"\x78", b"\x00"),
+    # Psionic Dampener (wizard 4th, 48): its time was 0, so Cannot Use Psionics (67) was given and gone in the same
+    # moment (played 2026-12-28). A round a caster level, as Otiluke's Telekinetic Sphere (the book's lasts while the
+    # wizard concentrates, which the game can't do); its range is the book's already, 60 feet a level (+3h).
+    "psionic_dampener_rounds": (48, 0x05, b"\x00\x00\x00\x00", b"\x01\x00\x3c\x00"),
     # Rift (wizard 10th, 113; the priests' 234 the same): its case (1546h) gives an undead target (sheet +12h 9) Extra
     # Hit Points (34) of 9 times its hit points, as the book, but the record cast it on the caster alone (target 7) with
     # no effect, so it reached nobody (played: the "undead" Draxans beside her untouched). Aimed at Dispel Magic's range,
@@ -2681,6 +2690,13 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "sand_spray_damage": (160, 0x1D, b"\x01", b"\x09"),
     "sand_spray_negates": (160, 0x12, b"\x42", b"\xc2"),
     "sand_spray_time": (160, 0x04, b"\x10\x00\x00\x00\x00", b"\x61\x00\x00\x3c\x00"),
+    # ... and it could not be cast: OUT OF RANGE at every spot (range -2, a cone 1 long; played 2026-12-28). Burning
+    # Hands' range and cone (Earth, Air, Fire, and Water p. 82: a cone from the caster)
+    "sand_spray_range": (160, 0x01, b"\xfe\xff", b"\x28\x00"),
+    "sand_spray_reach": (160, 0x09, b"\x01", b"\x28"),
+    # Improved Slow (wizard 6th): its slot was spent and nobody rolled a save, aimed at a foe or drawn through them
+    # (target kind 2, a wall, with no width; played 2026-12-28). Slow's, a spot and its 160 round it
+    "improved_slow_target": (75, 0x0C, b"\x02", b"\x01"),
     # the priests' Confusion: rounds, not turns, and a save at -2 as the wizards' (save byte BDh, not 1Ch's none)
     "confusion_216_rounds": (216, 0x07, b"\x58\x02", b"\x3c\x00"),
     "confusion_216_save": (216, 0x1F, b"\x1c", b"\xbd"),

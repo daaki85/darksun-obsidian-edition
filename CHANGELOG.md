@@ -84,6 +84,20 @@ Nothing yet.
   start of his five-minute wait shares a number with other scripts' clocks, and an old one was over at his first look; and more than 15 squares
   behind him, the party lost him at once. Now each part of the walk starts the wait anew, and he waits its five minutes wherever the party is.
 - **Dev**: `ravscripts`' `arslan_waits_*` (GPL 131, 132, 147). No helper changes and no change to DSUN.EXE. `tests/test_ravager.py`.
+||||||| 2cbacae80
+Nothing yet.
+**Spells of the evening's playtest** (branch `claude/wake-spell-faults`)
+
+- **Fixed: Wake of the Ravager**: Sunburst and Volcanic Circle struck one creature; both reach everyone within two squares of the spot, as Fireball.
+  One Tempest was four, each aimed and 20d10 (made from Meteor Swarm's four meteors); it is one storm, as its text says.
+  Sand Spray could not be cast, OUT OF RANGE at every spot (the game's own bug); it is a cone from the caster, as Burning Hands.
+  Improved Slow spent its slot and slowed nobody (the game's own bug); it slows all creatures in its area, your own too, as its text says.
+  Psionic Dampener did nothing (the game's own bug); it lasts one round a caster level.
+- **Fixed: the combat log**: Minor Malison's effect has a name, Tenser's Transformation is told by its own rules, Dispel Magic no longer "gives
+  Can't Cast", a damage line holds its own dice alone, and the party's summoned creatures aren't coloured as foes.
+- **Fixed: texts**: Meteor Swarm (four meteors, each aimed), Power Word, Blind (one creature), Sand Spray ("or be are blinded"), and the guide's
+  line on the Dome of Invulnerability (its caster alone).
+- **Dev**: `save_penalty_name` changes the sequel's DSUN.EXE data, so its name shows once Recompiled is built anew; the rest shows at once.
 
 ## Pull request #1880 ([merged 2026-12-28](https://github.com/daaki85/darksun-obsidian-edition/pull/1880))
 

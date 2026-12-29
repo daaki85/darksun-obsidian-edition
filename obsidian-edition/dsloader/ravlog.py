@@ -115,14 +115,21 @@ SL_EFFECT_NAMES = dict(game.EFFECT_NAMES)
 SL_EFFECT_RULES, SL_MANUAL_RULES = dict(game.EFFECT_RULES), dict(game.MANUAL_EFFECT_RULES)
 
 
+# ... but the second of its two named Berserk (102, Tenser's Transformation's) isn't Shattered Lands' Berserk: only 7
+# has its side picked at random (the computer's side routine, 618h:0Eh; played 2026-12-28: the player goes on giving
+# the orders). Its fighter's THAC0 is BERSERK's below.
+OWN_EFFECT_RULES = {102: "fights as a warrior of its level, with up to twice its hit points; can't cast spells"}
+
+
 def effect_rules(names: Dict[int, str], sl_rules: Dict[int, str]) -> Dict[int, str]:
     """SL_RULES (by Shattered Lands' effect numbers) keyed by the sequel's NAMES' numbers instead."""
     sl_by_name = {name.lower(): n for n, name in SL_EFFECT_NAMES.items()}
     out = {}
     for n, name in names.items():
         sl = sl_by_name.get(name.lower())
-        if sl is not None and sl in sl_rules:
+        if sl is not None and sl in sl_rules and n not in OWN_EFFECT_RULES:
             out[n] = sl_rules[sl]
+    out.update((n, rule) for n, rule in OWN_EFFECT_RULES.items() if n in names)
     return out
 
 
@@ -1747,6 +1754,13 @@ class RavDiceLog(dicelog.DiceLog):
     DODGE_RETURN = bytes.fromhex("83c4043d08007e04b001eb02b0005e")
     CASTS = "wotr"
     fire_suns_at = None  # (DSCLOG2's FIRE_SUN reads the sheet itself: no header byte for it)
+
+    # Spells whose effect is only their way to a creature, given for no time and gone at once: both Dispel Magics (26 and
+    # 150) and Mordenkainen's Disjunction (107) bring Can't Cast (68), Stone to Flesh (78) Petrified (70)
+    CARRIERS = {(26, 68), (150, 68), (107, 68), (78, 70)}
+
+    def _carrier(self, eff: game.Effect, spell: int) -> bool:
+        return (spell, eff.id) in self.CARRIERS
 
     def charm_friend(self, spell: int, caster, target) -> bool:
         """DSCLOG2's MC_FRIEND: Mass Charm (MASS_CHARM) leaves a creature on its caster's side alone (a save of

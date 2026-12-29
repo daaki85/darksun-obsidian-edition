@@ -389,7 +389,7 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
 
 **Spells of levels 8 to 10 from class level 20**
 
-- **Dome of Invulnerability** keeps spells of levels 1 to 4 away from everyone under it.
+- **Dome of Invulnerability** keeps spells of levels 1 to 4 away from the caster, but not from friends standing close.
 - **Magical Plague** stops everyone in its area from casting for a round per caster level, unless they save.
 - **Wall of Ash** kills whoever stands in it or crosses it, unless they save against death at +6. Keep your party away from it.
 - **Reverse Winds** gives every missile shot into, out of or inside its area −5 to hit, for a round per caster level.
@@ -628,7 +628,7 @@ The spells of [level 6](#new-priest-spells) and of [levels 8 to 10](#other-high-
 | Afraid | Runs away, and can't attack or cast. |
 | Charmed | Fights for the caster. |
 | Confused | Each turn runs away, does nothing, fights for either side or acts as usual, by chance. |
-| Berserk | Fights for either side, by chance, and can't cast. |
+| Berserk | Fights for either side, by chance, and can't cast. From Tenser's Transformation you keep command. |
 | Can't attack | Can't attack or cast spells that harm. |
 | Blind | AC 4 worse and −2 initiative. Can't cast spells that need sight. |
 | Acid | Takes 2d4 damage each round. |
