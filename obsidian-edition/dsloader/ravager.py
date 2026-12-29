@@ -3300,7 +3300,26 @@ def write_resources(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional
     if source:
         with opened(source) as f:
             objects = f.read()
-    return _write_copy(game_dir, RESOURCE_FILE, dest, lambda d, s: resources_fixed(d, s, objects, sl_dir, game_dir), skip)
+    from . import owncolors
+    with owncolors.kept():
+        done = _write_copy(game_dir, RESOURCE_FILE, dest, lambda d, s: resources_fixed(d, s, objects, sl_dir, game_dir), skip)
+        owncolors.write(os.path.dirname(dest), *_own_colors(sl_dir, game_dir), owncolors.SCREENS)
+    return done
+
+
+def _own_colors(sl_dir: Optional[str], game_dir: str):
+    """owncolors.write's colors: Shattered Lands' and the sequel's steady ones, from their folders; black and none without them."""
+    from . import art, ravitems
+    try:
+        with opened(find_file(sl_dir, "GPLDATA.GFF") if sl_dir else "") as f:
+            areas = gff.read_gff(f.read())
+        with opened(find_file(game_dir, RESOURCE_FILE)) as f:
+            resources = gff.read_gff(f.read())
+        return (next(art.palette_colours(v) for k, v in sorted(areas.items()) if k[0] == "PAL " and len(v) >= 768),
+                ravitems.stable_colours(resources, ravitems.region_palettes(game_dir)))
+    except (OSError, TypeError, KeyError, ValueError, IndexError, StopIteration, struct.error, gff.GffError) as e:
+        without(e)
+        return [(0, 0, 0)] * 256, ()
 
 
 def _write_copy(game_dir: str, name: str, dest: str, fixed, skip) -> List[str]:
@@ -4269,7 +4288,7 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     SL_DIR (Shattered Lands' folder: their pictures are its), the mod's new items (ravgear; the new spells'
     spellbooks unless ravspells.SKIP is in SKIP), or without it the few the Loader gives the party itself
     (ravgear.HANDED), written to DEST unless already so."""
-    from . import beastforms, ravgear, shapeanim, sprites
+    from . import beastforms, owncolors, ravgear, shapeanim, sprites
     added = read_added(os.path.dirname(dest), strict=True)
     books = ravspells.SKIP not in skip  # (the new spells' spellbooks with their switch: ravgear.BOOKS)
     gear = (lambda chunks: ravgear.from_files(chunks, sl_dir, game_dir, books)) if sl_dir else None
@@ -4290,10 +4309,14 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
         sources = ravdress.Sources.from_files(sl_dir, game_dir)
         if sources is not None and idle.SKIP not in skip:  # (the party breathes too)
             sources.pics.breath = sprites.BREATH
-        return ravdress.copy_chunks(chunks, sources) if sources is not None else ({}, {})
+        if sources is None:
+            return {}, {}
+        palettes[:] = sources.colours.sl, sources.colours.stable
+        return ravdress.copy_chunks(chunks, sources)
+
     def pictures(chunks):
         try:
-            return ravicons.from_files(chunks, sl_dir, game_dir)
+            return ravicons.from_files(chunks, sl_dir, game_dir, added)
         except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError) as e:
             without(e)
             # (Shattered Lands' pictures unreadable: the redraws and the sequel's own, ravicons.OWN, alone)
@@ -4314,10 +4337,14 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     def beasts(chunks):  # (and how a druid becomes each of them)
         made = beastforms.from_files(chunks, sl_dir)
         return {**made, **shapeanim.from_files({**chunks, **made}, sl_dir, game_dir)}
-    return _write_copy(game_dir, OBJECTS_FILE, dest,
-                       lambda d, s: objects_fixed(d, s, added, gear, arrows, party if sl_dir else None, art, pictures,
-                                                  glows, beasts, given),
-                       skip)
+    palettes: list = []  # (party's: Shattered Lands' colors and the sequel's steady ones)
+    with owncolors.kept():
+        done = _write_copy(game_dir, OBJECTS_FILE, dest,
+                           lambda d, s: objects_fixed(d, s, added, gear, arrows, party if sl_dir else None, art, pictures,
+                                                      glows, beasts, given),
+                           skip)
+        owncolors.write(os.path.dirname(dest), *(palettes or ([(0, 0, 0)] * 256, ())))
+    return done
 
 
 def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[str] = None) -> List[str]:
@@ -4446,7 +4473,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
     ones, are kept from the last start when nothing they are made from has changed (prepcache). BEGIN is
     called once DSUNLOG2.EXE is as it stays and one of the other two is next to be made (earlystart.py). Returns why
     the game can't be patched, or None."""
-    from . import elvenevenings, menuwindow, prepcache, ravitems, ravlog, tyrfeyrs
+    from . import elvenevenings, menuwindow, owncolors, prepcache, ravitems, ravlog, tyrfeyrs
     # (Shattered Lands' layout back first, as launch.prepare_patched_game does: the writers work out the sequel's
     # offsets from Shattered Lands', and a game of the sequel played from this Loader leaves game.py's names the
     # sequel's own. Its next start then stopped at the objects' copy, and the Play button did nothing, 2026-12-22)
@@ -4457,6 +4484,8 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         dest = os.path.join(dos_dir, copy)
         return prepcache.built(dest, prepcache.key((game_dir, sl_dir), copy, skip, *extra), lambda: write(dest))
     try:
+        if not owncolors.there(dos_dir, owncolors.SCREENS):  # (made with the copy)
+            prepcache.forget(os.path.join(dos_dir, RESOURCE_COPY))
         resources = cached(RESOURCE_COPY, lambda dest: write_resources(game_dir, dest, skip, sl_dir))
         if "light_slot" not in resources:
             skip |= gamepatch.LANTERN_PATCHES | {"light_slot"}
@@ -4475,6 +4504,8 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)
         share_added(dos_dir, game_dir, beside=False)  # (those with the saves: launch._prepare_wotr)
+        if not owncolors.there(dos_dir):  # (made with the objects' copy)
+            prepcache.forget(os.path.join(dos_dir, OBJECTS_COPY))
         objects = cached(OBJECTS_COPY, lambda dest: (begin(), write_objects(game_dir, dest, skip, sl_dir))[1],
                          prepcache.file_stamp(ravitems.file_in(dos_dir)))
         # (no scripts for the people the objects' copy has no room for: a number taken, a source missing)

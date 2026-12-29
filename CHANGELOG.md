@@ -262,6 +262,41 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 
 ## Pull request #1884 ([merged 2026-12-29](https://github.com/daaki85/darksun-obsidian-edition/pull/1884))
 
+**Night light in full color on Dark Sun Recompiled** (both games, branch `claude/exact-night-light`)
+
+- **New**: Recompiled's wide map works out night, dusk, indoor, torch and lantern light in full color, no longer in the nearest of the game's 256
+  colors, and a flame's light fades out softly. **Full color light** on the Options tab switches it off. DOSBox looks as before.
+- **Dev**: the Loader tells the program the hour's light (`nighttint.exact_record`, 12 bytes at FFFD8h, written only where the program's `LIT1`
+  stands). No helper changes. `tests/test_nighttint.py`.
+
+**A lighter map in Wake of the Ravager, on Dark Sun Recompiled** (branch `claude/wake-lighter-look`)
+
+- **New**: the sequel's ground, walls and objects are lighter and a little warmer on Recompiled's wide map, closer to Shattered Lands. People and
+  creatures keep their colors. **Lighter map in Wake of the Ravager** on the Options tab switches it off. DOSBox looks as before.
+- **Dev**: `launch.LIFT_SETTING`, passed as `DS_WIDE_LIFT=0`. No helper changes.
+
+**Soft shadows, dust and hidden figures, on Dark Sun Recompiled** (branch `claude/soft-shade-and-dust`)
+
+- **New** (both games; the drawing is in Recompiled, nothing of the mod's code changed): a shadow has the colors of its own ground and a soft edge, a puff of
+  dust is a cloud, and a hidden figure is half seen in all its colors. Walls in Wake of the Ravager now shade the dirt as they do the stone. It goes
+  with **Full color light**.
+
+**Shattered Lands' own colors in Wake of the Ravager's windows, on Dark Sun Recompiled** (branch `claude/own-window-colors`)
+
+- **New**: the inventory, talk, shop and character creation screens, the game menu, portraits, buttons and item pictures have the colors they were
+  drawn in for Shattered Lands, no longer the nearest of the sequel's 256, in Recompiled's wide view. DOSBox looks as before.
+- **Dev**: `owncolors.SCREENS`: `OWNSCRN.DAT`, written with `RESOURC2.GFF`. `ravui._drawn_again` pairs the sequel's own stone and parchment with
+  Shattered Lands'. No helper changes. `tests/test_owncolors.py`, `tests/test_ravui.py`.
+
+**Shattered Lands' own colors on Wake of the Ravager's party, on Dark Sun Recompiled** (branch `claude/own-map-colors`)
+
+- **New**: the party's figures, their gear and the druid's wyvern, mastyrial and jaguar have the colors they were drawn in for Shattered Lands, no
+  longer the nearest of the sequel's 256, on Recompiled's wide map. DOSBox looks as before, and Shattered Lands always had them.
+- **Dev**: `owncolors.py` writes them to `OWNCOLOR.DAT` beside `OBJEX2.GFF`, and adds to it as the party's gear changes. No helper changes.
+  `tests/test_owncolors.py`.
+
+## Pull request #1883 ([merged 2026-12-29](https://github.com/daaki85/darksun-obsidian-edition/pull/1883))
+
 Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
 
 **Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)

@@ -164,6 +164,8 @@ class BoxTests(unittest.TestCase):
                     ("steady_pace", "the sequel's copy"): not set(gamepatch.STEADY_PACE) <= skip,
                     (launch.WIDE_VIEW_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE") != "0",
                     (launch.GLIDE_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_GLIDE") != "0",
+                    (launch.LIGHT_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_LIGHT") != "0",
+                    (launch.LIFT_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_LIFT") != "0",
                     (launch.FPS_SETTING, "Dark Sun Recompiled"): env.get("DS_FPS", "").startswith("1"),
                     (launch.FULL_LOG_SETTING, "Dark Sun Recompiled"): env.get("DS_LOG") == "full"})
         with mock.patch.object(launch, "recompiled_now", return_value=None), mock.patch.dict(os.environ):
