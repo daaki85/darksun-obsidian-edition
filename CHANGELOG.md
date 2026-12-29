@@ -66,6 +66,17 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Dev**: the Loader tells the program the hour's light (`nighttint.exact_record`, 12 bytes at FFFD8h, written only where the program's `LIT1`
   stands). No helper changes. `tests/test_nighttint.py`.
 
+## Pull request #1883 ([merged 2026-12-29](https://github.com/daaki85/darksun-obsidian-edition/pull/1883))
+
+Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
+
+**Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)
+
+- **Fixed**: joined by the party, Balkazar sends his four vrocks away in the temple, and a member who stepped aside just then was taken off the map
+  for good, with their gear. The script kept the vrock's number while a puff of smoke played, and a step on a trigger square wrote the walker's over
+  it. The original does it too, and 3.0.2 opened the way there by mending the stop just before it.
+- **Dev**: `scriptfixes.REPAIRS`, GPL 162 at 62h: the vrock goes as it is found. No program or helper changes. `tests/test_scriptfixes.py`.
+
 ## Pull request #1880 ([merged 2026-12-28](https://github.com/daaki85/darksun-obsidian-edition/pull/1880))
 
 Obsidian Edition 3.0.2 ([release notes](release-notes/v3.0.2.md)).
