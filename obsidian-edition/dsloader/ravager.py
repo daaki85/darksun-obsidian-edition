@@ -599,6 +599,15 @@ def dead_lead() -> Patch:
     return Patch("dead_lead", at, was, now)
 
 
+def fallen_no_click() -> Patch:
+    """SL's fallen_no_click, in the search at 29DBDh. The room: the thing's object number, 16F7h or 1AEh (found by their box
+    alone, 29ED1h), is worked out once instead of twice."""
+    was = bytes.fromhex("c45ef8268b471b9933c22bc23df71674e5268b471b9933c22bc23dae0174d7c45ef8")
+    now = bytes.fromhex("c45efc26f6470510" "0f85a602"  # les bx,[bp-4] / test byte es:[bx+5],10h / jnz A18Dh (the next thing)
+                        "c45ef8268b471b9933c22bc2" "3df71674d9" "3dae0174d4")
+    return Patch("fallen_no_click", 0x29EDB, was, now)
+
+
 # Armour keeps a multiclass preserver from its preserver spells alone (gamepatch.ARMOUR_CASTS, as Shattered
 # Lands'). The game's "can this creature do it" (84E94h) is asked for casting (kind 4) at five places, with 0 for
 # a third argument it doesn't look at; DSCLOG2's CAST_ARMOUR answers 2 (casts), 1 (armour: priest spells alone)
@@ -1804,6 +1813,7 @@ PATCHES: Tuple[Patch, ...] = (
               "7efd007567eb049090493f81ecc00089e0506a0168800febbc")),
     # A dead member's number key gives them the lead no more (SL's)
     dead_lead(),
+    fallen_no_click(),
     # A new party's first member leads it, whichever place they were made in (SL's)
     *gamepatch.lone_leader(0x58D96, 0x6E315, bytes.fromhex("6bdb25"), 0x67BC, 0x67C5, 0x2E8),
     # The save window left by EXIT or Esc clears "quit after the save" (SL's save_exit_*; here the byte DS:627Ch, set by
