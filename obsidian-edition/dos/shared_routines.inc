@@ -1092,6 +1092,7 @@ WIN_NEXT   equ 0xEE
 WIN_MOST   equ 16
 PICK_IDS   equ 17500            ; (17500 to 17502: spells, powers)
 PICK_KINDS equ 3021             ; (weapon kinds)
+ENEMY_ID   equ 3090             ; (a ranger's species enemy: specieswindow.WINDOW)
 PM_PRESSES equ 0x0A             ; (the driver's events: left and right pressed; each one's release twice it)
 ; SHARED_PICK_MOUSE_FAR: the segment's bytes set while picks are asked (CAP, and the helper's own if it has
 ; one), and the game's event queue (QUEUE: its size, the bytes free, where it is read and written, the far
@@ -1272,6 +1273,8 @@ pick_window:
         mov si, [bx + WIN_ID]
         cmp si, PICK_KINDS
         je .ret                         ; (CF clear)
+        cmp si, ENEMY_ID
+        je .ret
         sub si, PICK_IDS
         cmp si, 3
         cmc
@@ -1405,7 +1408,8 @@ pk_init:
         mov eax, [es:bx - 0x142]
         mov [cs:pk_paint], eax
         xor si, si
-.next:  lea ax, [si + PICK_FIRST]
+.next:  mov ax, [cs:pk_first]
+        add ax, si
         push ax
         push dword 0x4E545542
         push dword [PK_WINDOW]
@@ -1420,7 +1424,7 @@ pk_init:
         mov eax, [es:bx + 0x68]
         mov [cs:pk_icons + di], eax
         inc si
-        cmp si, KIND_COUNT
+        cmp si, [cs:pk_most]
         jb .next
         call pk_ops
 .done:  pop es
@@ -1435,7 +1439,7 @@ pk_icon:
         je .ret
         push si
         mov si, [es:bx + 0x64]
-        sub si, PICK_FIRST
+        sub si, [cs:pk_first]
         cmp si, [cs:pk_count]
         jae .out
         ; Clear the previous icon with frame 3 of the physical tile, then
@@ -1462,6 +1466,8 @@ pk_icon:
 pk_paint dd 0
 pk_find  dd 0
 pk_count dw 0
+pk_first dw PICK_FIRST                  ; (the window's buttons, the first and how many: a species enemy's are its own)
+pk_most  dw KIND_COUNT
 pk_order times KIND_COUNT db 0
 pk_icons times KIND_COUNT dd 0
 
@@ -1475,17 +1481,54 @@ pk_ops:
         xor ah, ah
         push ax
         push word 0
-        lea bx, [si + PICK_FIRST]
+        mov bx, [cs:pk_first]
+        add bx, si
         push bx
         push dword [PK_WINDOW]
         call far [cs:lv_op_call]
         add sp, 10
         inc si
-        cmp si, KIND_COUNT
+        cmp si, [cs:pk_most]
         jb .row
         pop es
         popa
         ret
+
+; PK_SLOT_AT: AL the kind in the slot at CX, DX on the screen, 0FFh for none. BX, CX, DX, SI not kept.
+pk_slot_at:
+        mov si, pk_grid
+        cmp byte [cs:lv_mode], LV_ENEMY
+        jne .grid
+        mov si, pk_grid_enemy
+        sub dx, ENEMY_Y - PK_PICK_TOP
+.grid:  sub dx, PK_SLOTS_Y
+        jb .none
+        sub cx, [cs:si]
+        jb .none
+        mov ax, cx
+        div byte [cs:si + 2]            ; (AL the column, AH how far into it)
+        cmp ah, [cs:si + 3]
+        jae .none
+        cmp al, [cs:si + 4]
+        jae .none
+        movzx bx, al
+        mov ax, dx
+        div byte [cs:si + 5]
+        cmp ah, [cs:si + 6]
+        jae .none
+        mul byte [cs:si + 4]
+        add bx, ax
+        cmp bx, [cs:pk_count]
+        jae .none
+        mov al, [cs:pk_order + bx]
+        ret
+.none:  mov al, 0xFF
+        ret
+; (the first slot's x; the columns' pitch, a slot's width, the columns; the rows' pitch, a slot's height)
+pk_grid       dw PK_SLOTS_X
+              db PK_PITCH, PK_SLOT, 6, PK_PITCH, PK_SLOT
+pk_grid_enemy dw ENEMY_X + 12           ; (specieswindow's: twelve places, for kinds to come)
+              db 40, 32, 4, 34, 32
 %endmacro
 
 %macro SHARED_pointer_panel 0
@@ -3127,6 +3170,198 @@ dark_hit:
         cbw
 .out:   pop cx
         ret
+%endmacro
+; ENEMY_HIT: AX (NIGHT_HIT's) with ENEMY_BONUS more when the target is the kind of creature the ranger attacking (party
+; member [BP+0Eh]) has for its species enemy: the member's bit in the target's half byte of ENEMY_BITS, the Loader's
+; (speciesenemy.py). Others kept.
+%macro SHARED_enemy_hit 0
+ENEMY_BONUS equ 4               ; (Player's Handbook p. 40: speciesenemy.TO_HIT)
+enemy_hit:
+        cmp word [bp + 0x0E], 4
+        jae .ret
+        push cx
+        push si
+        push es
+        mov si, [TARGET]
+        cmp si, ENEMY_MOST
+        jae .out
+        mov cx, [bp + 0x0E]
+        shr si, 1
+        jnc .low
+        add cl, 4
+.low:   mov es, [cs:tail_seg]
+        bt word [es:enemy_bits + si], cx
+        jnc .out
+        add ax, ENEMY_BONUS
+.out:   pop es
+        pop si
+        pop cx
+.ret:   ret
+%endmacro
+; A RANGER'S PICK of its species enemy (speciesenemy.py), on the weapon window's pop-up in a mode of its own (LV_ENEMY),
+; with a window of its own (ENEMY_ID: specieswindow.py) of ENEMY_KINDS slots, of which a Seeker is offered the evil.
+; The kind goes on the sheet's +4, over the experience the games copy there. It is asked for at creation's DONE
+; (ENEMY_NEW), at a level gained as a ranger (ENEMY_LEVEL: so at 2nd level after a change of class) and on the map when the
+; Loader asks (ENEMY_TICK); EXIT leaves it unpicked. %1 the sheets' far pointer, %2 a sheet's size, %3 its class flags.
+; ENEMY_OPEN, the helper's own, opens the window for member SI. DS the game's; all registers kept.
+%macro SHARED_enemy_pick 3
+LV_ENEMY       equ 2            ; (LV_MODE's)
+ENEMY_KINDS    equ 9
+ENEMY_FIRST    equ 0x8E0        ; (specieswindow.FIRST)
+ENEMY_EVIL     equ 1101001b     ; (undead, mind-eaters, slavers and templars: speciesenemy.EVIL)
+ENEMY_AT       equ 4            ; (speciesenemy.SHEET_VALUE, ENEMY_SHIFT, ENEMY_MASK, OURS_SHIFT)
+ENEMY_SHIFT    equ 22
+ENEMY_MASK     equ 0x1F
+ENEMY_OURS     equ 1 << 30
+ENEMY_WIDTH    equ 176          ; (the window: specieswindow.WIDTH, HEIGHT, centred, and its lines under the slots)
+ENEMY_X        equ (320 - ENEMY_WIDTH) / 2
+ENEMY_Y        equ (200 - 148) / 2
+ENEMY_LINES    equ 7 + 3 * 34 + 3
+enemy_new:
+        push es
+        push bx
+        call enemy_sheet
+        test word [es:bx + %3], 0x200   ; (a ranger)
+        pop bx
+        pop es
+        jz enemy_ret
+enemy_ask:
+        cmp si, 4
+        jae enemy_ret
+        pushad
+        push es
+        mov es, [cs:tail_seg]
+        cmp byte [es:enemy_off], 0
+        jne .out
+        bts word [es:enemy_asked], si
+        call enemy_sheet
+        mov eax, [es:bx + ENEMY_AT]
+        shr eax, ENEMY_SHIFT
+        cmp ah, ENEMY_OURS >> ENEMY_SHIFT + 8
+        jne .none                       ; (the game's: experience)
+        test al, ENEMY_MASK
+        jnz .out                        ; (chosen: for life)
+.none:  mov eax, (1 << ENEMY_KINDS) - 1
+        call kit_is_b
+        db KIT_SEEKER
+        jne .all
+        mov al, ENEMY_EVIL
+        mov ah, 0
+.all:   mov [cs:lv_avail], eax
+        mov [cs:lv_member], si
+        mov word [cs:pk_count], 0
+        mov word [cs:pk_first], ENEMY_FIRST
+        mov word [cs:pk_most], ENEMY_KINDS
+        mov byte [cs:lv_left], 1
+        mov byte [cs:lv_mode], LV_ENEMY
+        call enemy_open
+        mov byte [cs:lv_mode], 0
+        mov word [cs:pk_first], PICK_FIRST
+        mov word [cs:pk_most], KIND_COUNT
+.out:   pop es
+        popad
+enemy_ret:
+        ret
+
+; ENEMY_WIN: (the pop-up's window about to open, its id and place at [BP+8] to [BP+12]) ours in LV_ENEMY.
+enemy_win:
+        cmp byte [cs:lv_mode], LV_ENEMY
+        jne enemy_ret
+        mov word [bp + 8], ENEMY_ID
+        mov word [bp + 10], ENEMY_X
+        mov word [bp + 12], ENEMY_Y
+        ret
+
+; PK_WIDTH: CX the width of the window's two lines, DX their place in it.
+pk_width:
+        mov cx, PK_PICK_WIDTH
+        mov dx, PK_PICK_Y
+        cmp byte [cs:lv_mode], LV_ENEMY
+        jne enemy_ret
+        mov cx, ENEMY_WIDTH
+        mov dx, ENEMY_LINES
+        ret
+
+; ENEMY_LEVEL: SI gone up a level in the class at [BP+8] of the frame BP was pushed in.
+enemy_level:
+        push bx
+        mov bx, [bp]
+        mov bx, [ss:bx + 8]
+        sub bx, 13                      ; (the four rangers, 13 to 16)
+        cmp bx, 4
+        pop bx
+        jb enemy_ask
+        ret
+
+; ENEMY_SHEET: ES:BX member SI's sheet. Others kept.
+enemy_sheet:
+        push ax
+        les bx, [%1]
+        imul ax, si, %2
+        add bx, ax
+        pop ax
+        ret
+
+; ENEMY_TAKE: kind AX (from 0) on LV_MEMBER's sheet, the other bits of ours kept. All registers kept.
+enemy_take:
+        pushad
+        push es
+        mov si, [cs:lv_member]
+        call enemy_sheet
+        movzx edx, ax
+        mov eax, [es:bx + ENEMY_AT]
+        mov ecx, eax
+        shr ecx, 30
+        dec cx
+        jz .ours
+        mov eax, ENEMY_OURS
+.ours:  and eax, ~(ENEMY_MASK << ENEMY_SHIFT)
+        inc dx
+        shl edx, ENEMY_SHIFT
+        or eax, edx
+        mov [es:bx + ENEMY_AT], eax
+        pop es
+        popad
+        ret
+
+; ENEMY_WORDS_OF: AX the tail's segment, SI kind AL's name there, DI the creatures of it. Others kept.
+enemy_words_of:
+        push bx
+        push es
+        mov es, [cs:tail_seg]
+        movzx bx, al
+        add bx, bx
+        mov di, enemy_words
+.each:  mov si, di
+        call .past
+        dec bx
+        js .got
+        jmp .each
+.got:   mov ax, es
+        pop es
+        pop bx
+        ret
+.past:  inc di
+        cmp byte [es:di - 1], 0
+        jne .past
+        ret
+%endmacro
+; ENEMY_BITS' table in the tail, right after LARGE_BITS, behind a mark: the Loader writes no other helper's.
+%macro SHARED_enemy_bits 0
+           db 'ENEMY'
+enemy_bits times ENEMY_MOST / 2 db 0
+enemy_off   db 0                ; (the Loader's: 1 with the Options tab's switch off)
+enemy_req   db 0                ; (the Loader's: the member to ask on the map, from 1; 0 once asked)
+enemy_asked dw 0                ; (a bit for each member asked, for the Loader, which clears it at a load)
+enemy_words db 'THE UNDEAD', 0, 'ZOMBIES, SKELETONS, MEORTIES', 0
+            db 'BEINGS OF OTHER PLANES', 0, 'ELEMENTALS, GENIES, FIENDS', 0
+            db 'VERMIN', 0, 'SPIDERS, MASTYRIALS, BEETLES', 0
+            db 'MIND-EATERS', 0, 'PSURLONS, MIND FLAYERS, FEYRS', 0
+            db 'LIZARDS AND SERPENTS', 0, 'SSURRANS, SILT RUNNERS, YUAN-TI', 0
+            db 'SLAVERS AND BRIGANDS', 0, 'SLAVE HUNTERS, THIEVES, THUGS', 0
+            db 'TEMPLARS AND DEFILERS', 0, 'TEMPLARS OF ANY CITY, DEFILERS', 0
+            db 'GIANTS', 0, 'GIANTS, HALF-GIANTS TOO', 0
+            db 'WYVERNS AND DRAKES', 0, 'WYVERNS AND ELEMENTAL DRAKES', 0
 %endmacro
 ; DARK_REAR: in the attack's set-up (SI the attacker, DI the target, combatants), no backstab with either in
 ; magical darkness (Combat & Tactics' total darkness): the flag %1 cleared, its 2 to hit given back on %2.

@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
-from . import clicknear, nightvision, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached
+from . import clicknear, nightvision, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused, recompiled
@@ -756,6 +756,8 @@ class DiceLog:
         self._deaths_due: List[str] = []  # (the death rules' lines of the last pass: _deaths_pass)
         self._big = cahulaks.Big()
         self._large = sizes.Large()
+        self.species = speciesenemy.Enemies()
+        self.asking = speciesenemy.Asking()  # (... and the window a ranger picks one on)
         self._casts = areacasts.Table(self.CASTS)
         self._shape = shapeshift.Shape(self.CASTS == "wotr")
         self.hit_chance = True  # what the d20 must show to hit the chosen enemy (hitchance.py)
@@ -992,6 +994,7 @@ class DiceLog:
         self._labels.attached()
         self._big = cahulaks.Big()
         self._large = sizes.Large()
+        self.species.forget()
         self._casts = areacasts.Table(self.CASTS)
         self._shape = shapeshift.Shape(self.CASTS == "wotr")
         self._targeting.forget()
@@ -1352,6 +1355,7 @@ class DiceLog:
         self.quicksave.keys = settings.get("quick_save", True) is not False
         self.quicksave.auto = settings.get("autosave", True) is not False
         self.hit_hover = settings.get("hit_hover", True) is not False
+        self.species.on = speciesenemy.on(settings)
         self.aoo_count = settings.get("aoo_count", True) is not False
         self.load_picked(settings.get("pickpocketed", []), known=picked_known)
         self.rules = game.rules_from_settings(settings)
@@ -1429,7 +1433,8 @@ class DiceLog:
                                      bool(self.game.rules & game.RULE_WEAPON_TRAITS),
                                      (attacker in self.night_pass.dark, target in self.night_pass.dark),
                                      (self._night_hit(self.game.combatant_creature(attacker), attacker, target)
-                                      or ("", 0))[1])
+                                      or ("", 0))[1],
+                                     (self._enemy_hit(self.game.combatant_creature(attacker), target) or ("", 0))[1])
         except (struct.error, IndexError, ValueError):
             return []
 
@@ -1947,12 +1952,22 @@ class DiceLog:
             notice = screen.show(self)
         except Exception as e:
             return self._error_once(e)
-        if not notice:
+        return self._in_panel([notice]) if notice else []
+
+    def _in_panel(self, lines: List[str]) -> List[str]:
+        """LINES put in the combat log's panel at once: outside combat its rolls filter would hide them."""
+        if lines:
+            self._panel.first = None
+            self._panel.log.add(lines)
+        return lines
+
+    def _species_pass(self, now: float) -> List[str]:
+        """A ranger's species enemy asked for on the map, and the line for one chosen (speciesenemy.Asking)."""
+        if self.game is None or self.tsr_hdr is None:
             return []
-        # Outside combat the rolls filter would hide this.
-        self._panel.first = None
-        self._panel.log.add([notice])
-        return [notice]
+        ready = self.species.on and self._map_up() and not self.game.in_combat() and self._trip is None
+        return self._in_panel(self.asking.look(self.game, self._party_changed_at, speciesenemy.place(self.guest, self.tsr_hdr),
+                                            ready, now, getattr(self.guest, "allow", lambda ranges: None)))
 
     def _menu_word(self) -> int:
         """Where the word of the menu's clicks is in memory."""
@@ -2602,7 +2617,7 @@ class DiceLog:
             return []
         # the game rules' tables first, each on its own: DSCLOG's cahulaks tangle (who is too big)
         # and size rule (who is large) never left stale by a cosmetic step failing before them
-        for table in (self._big, self._large, self._casts):
+        for table in (self._big, self._large, self.species, self._casts):
             try:
                 table.update(self.game, self.tsr_hdr)
             except (struct.error, IndexError, ValueError):
@@ -4886,6 +4901,9 @@ class DiceLog:
         night = self._night_hit(attacker, attacker_combatant, target_combatant)
         if night:  # (DSCLOG's NIGHT_HIT, after the elf's)
             kit_parts.append(night)
+        hated = self._enemy_hit(attacker, target_combatant)
+        if hated:  # (ENEMY_HIT, with the night's)
+            kit_parts.append(hated)
         breakdown = self._thac0_breakdown(e, thac0, attacker, attacker_combatant, target_combatant, weapon, mode, item_type,
                                           (specialize.SKILL_NAMES.get(skill, ""), specialize.to_hit(skill)),
                                           kit_parts)
@@ -4904,6 +4922,12 @@ class DiceLog:
                                       attacker_combatant in self.night_vision.eyes) if attacker is not None else None
         dark = self.night_pass.dark
         return None if night and night[1] < 0 and (attacker_combatant in dark or target_combatant in dark) else night
+
+    def _enemy_hit(self, attacker: Optional[int], target_combatant: Optional[int]) -> Optional[Tuple[str, int]]:
+        """What creature ATTACKER's species enemy adds to its to hit against TARGET_COMBATANT (speciesenemy.to_hit)."""
+        if not self.species.on or target_combatant is None:
+            return None
+        return speciesenemy.to_hit(self.game, attacker, self.game.combatant_creature(target_combatant))
 
     def weapon_skill(self, attacker: Optional[int], item_type: Optional[int]) -> int:
         """A creature's weapon specialization skill with a weapon (specialize.skill), with the rule in
@@ -6654,6 +6678,7 @@ DiceLog.PASS = (
     PassStep("item_watches", lambda log, now, loading: log._item_watches(), LOADED),
     PassStep("mend_saves", lambda log, now, loading: log._mend_saves(), LOADED),  # (a loaded party's saves: savemend)
     PassStep("festival", lambda log, now, loading: log._festival_pass(), LOADED),  # (a festival's day: tyrcalendar)
+    PassStep("species_enemy", lambda log, now, loading: log._species_pass(now), LOADED),  # (a ranger's: speciesenemy.Asking)
     PassStep("empty_lists", lambda log, now, loading: log._empty_lists(), LOADED, says=False),  # (empty item lists: ring)
     PassStep("arena_ring", lambda log, now, loading: log._arena_ring(now), LOADED),
     PassStep("drawn", lambda log, now, loading: log._drawn(now), LOADED),

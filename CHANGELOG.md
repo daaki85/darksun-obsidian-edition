@@ -319,6 +319,18 @@ Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
   for good, with their gear. The script kept the vrock's number while a puff of smoke played, and a step on a trigger square wrote the walker's over
   it. The original does it too, and 3.0.2 opened the way there by mending the stop just before it.
 - **Dev**: `scriptfixes.REPAIRS`, GPL 162 at 62h: the vrock goes as it is found. No program or helper changes. `tests/test_scriptfixes.py`.
+**Species enemies for rangers** (both games, branch `claude/ranger-species-enemy`; Daaki's rule, from the *Player's Handbook* and *The Complete Ranger's Handbook*)
+
+- **New**: a ranger picks one of nine kinds of foe on a window like the weapon specs', at creation, at ranger level 2 after a change of class, or on
+  the map with an older save, and has +4 to hit it. A Seeker picks from four evil kinds. The choice is kept in the character's sheet, so it goes
+  along to Wake of the Ravager ([how](obsidian-edition/DEVELOPMENT-CHARACTERS.md#species-enemies)). Its switch is on the Options tab.
+- **Dev**: both helpers change, so Recompiled needs new entry lists.
+
+**More upper memory for Wake's helper** (Wake of the Ravager, branch `claude/wake-upper-memory`)
+
+- **New**: the log says when upper memory had no room for the see-through figures, as Shattered Lands' does.
+- **Dev**: what DSCLOG2 keeps is counted against the room with UMBPLUS.COM (9,718 paragraphs, not 8,182), as DSCLOG's. As it loads it still has
+  to fit the smaller. `DSCLOG2.EXE` is the same, byte for byte.
 
 ## Pull request #1880 ([merged 2026-12-28](https://github.com/daaki85/darksun-obsidian-edition/pull/1880))
 

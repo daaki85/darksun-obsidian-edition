@@ -268,7 +268,7 @@ class HelperTests(KeyRig, unittest.TestCase):
         listed = window_list(self.mu, self.GAME_DS * 16 + 0xA105)
         def pressed(x, y, events=2):
             return self.go("pick_mouse", eax=events, ecx=x, edx=y)
-        for ids, up in (((), 0), ((3011,), 0), ((17500, 3011), 1), ((9, 17501, 3011), 1), ((3021,), 1), ((17503,), 0)):
+        for ids, up in (((), 0), ((3011,), 0), ((17500, 3011), 1), ((9, 17501, 3011), 1), ((3021,), 1), ((3090,), 1), ((17503,), 0)):
             listed(*ids)
             self.key(0x011B)
             self.assertEqual(self.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, up, ids)
