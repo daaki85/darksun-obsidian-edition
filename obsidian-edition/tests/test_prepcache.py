@@ -110,7 +110,7 @@ class PrepCacheTests(unittest.TestCase):
 
 class RavagerPrepareUsesCacheTests(unittest.TestCase):
     def test_slow_copies_kept_from_the_last_start(self):
-        from dsloader import launch, ravager
+        from dsloader import launch, owncolors, ravager
         calls = []
 
         def writer(name):
@@ -128,9 +128,15 @@ class RavagerPrepareUsesCacheTests(unittest.TestCase):
                 mock.patch.object(ravager, "write_scripts", writer("scripts")), \
                 mock.patch.object(ravager, "write_objects", writer("objects")):
             settings = dict(launch.SWITCH_DEFAULTS)
+            owncolors.write(dos, [(0, 0, 0)] * 256, ())  # (the objects' writer's other file)
             self.assertIsNone(ravager.prepare(game, dos, settings))
             self.assertIsNone(ravager.prepare(game, dos, settings))
             self.assertEqual(sorted(calls), ["objects", "resources", "scripts"])
+            os.remove(os.path.join(dos, owncolors.FILE))  # (gone: both made again)
+            self.assertIsNone(ravager.prepare(game, dos, settings))
+            self.assertEqual(calls.count("objects"), 2)
+            calls.remove("objects")
+            owncolors.write(dos, [(0, 0, 0)] * 256, ())
             with open(os.path.join(dos, "RAVITEMS.GFF"), "wb") as f:  # (a party transfer: the objects' again)
                 f.write(_gff({("TEXT", 1): b"Keepsake"}))
             self.assertIsNone(ravager.prepare(game, dos, settings))
