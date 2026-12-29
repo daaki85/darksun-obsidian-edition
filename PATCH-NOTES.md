@@ -300,7 +300,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** A **dead member's number key** gave them the lead, and nobody walked.
 - **[Fixed]** A **dead companion**, not drawn after the fight, took the clicks meant for whoever stood behind them, and stood upright on the next map.
 - **[Fixed]** A **save on a full disk** cut the game's working file short, and the next save ended the game. Now the game shows NO ROOM ON DISK, and your older save stays as it was.
-- **[Fixed]** With a thing in hand, a click on a **small item behind a party member** gave the thing to the member. Now it is used on the item.
+- **[Fixed]** With a thing in hand, a click on a **small item behind a party member** gave the thing to the member. Now it is used on the item. A key opens the **door the party stands at** too, as Oberhan's east door in the sequel.
 - **[Fixed]** **Toonuu** in the Salt Oasis gave his salt away for nothing.
 - **[Fixed]** Starting **darts**, javelins and slings that couldn't be thrown, and a turn under **Computer Control** that never ended because of them.
 - **[Fixed]** **Extra Hit Points** (Aid, Vampiric Touch) could take other spells and worn powers off with them as they ran out.
