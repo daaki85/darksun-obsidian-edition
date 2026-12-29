@@ -2881,10 +2881,11 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # no time a level and the unit -9999, not 1 turn a level; Remove Curse ends it (remove_curse_ends_curse_rav) and
     # Dispel Magic
     "bestow_curse_lasting": (158, 0x05, b"\x01\x00\x58\x02", b"\x00\x00\xf1\xd8"),
-    # Reverse Winds (priest 8th; Daaki's choice 2026-12-17, the book's erratic winds): its swirl stays a round a level
-    # (no time: gone at once) over 32 (not 7200; at Fireball's 80 the swirl hid the whole street, played), in Insect
-    # Host's lasting area (DSCLOG2's HS_AREAS: its own, 5Fh, touched nobody), whose creatures DSCLOG2's WW_GATE marks;
-    # RW_SWING makes a missile from or at one 5 worse (played: "-5 Reverse Winds", the Tab line's chance with it)
+    # Reverse Winds (priest 8th; Daaki's choice 2026-12-17, the book's erratic winds): its swirl over 32 (not 7200; at
+    # Fireball's 80 the swirl hid the whole street, played), in Insect Host's lasting area (DSCLOG2's HS_AREAS: its own,
+    # 5Fh, touched nobody), which stays as long as WW_SETUP's RW_TIME says (the record's time, below, isn't asked) and
+    # whose creatures DSCLOG2's WW_GATE marks; RW_SWING makes a missile from or at one 5 worse (played: "-5 Reverse
+    # Winds", the Tab line's chance with it)
     "reverse_winds_rounds": (231, 0x05, b"\x00\x00\x00\x00", b"\x01\x00\x3c\x00"),
     "reverse_winds_size": (231, 0x09, b"\x20\x1c", b"\x20\x00"),
     # Disruption (priest 9th; Daaki's choice 2026-12-17): OUT OF RANGE everywhere (range -2, aimed, its own area 60h).
@@ -3011,7 +3012,7 @@ RAV_WIZARD_LAST = 0x72  # (the wizard spells, 0-72h; the priests' 73h-EAh, PRIES
 # (the mod's new wizard spells: the six, ravspells.FIRST on, and the 8th- and 9th-level nine and Mislead, ravhigh.FIRST on;
 # Whirlwind's and Restore Youth's 326 and 327 between them are priest spells)
 RAV_NEW_WIZARD_SPELLS = tuple(range(320, 326)) + tuple(range(328, 338))
-RAV_NEW_PRIEST_SPELLS = range(326, 328)  # (Whirlwind and Restore Youth: DSCLOG2's NS_WHIRL and NS_YOUTH)
+RAV_NEW_PRIEST_SPELLS = (326, 327, *range(338, 342))  # (Whirlwind, Restore Youth, ravpriest's: DSCLOG2's NP_TABLE)
 # A Healer's sphere of the cosmos in the sequel: the spells every druid casts and no cleric (a sphere byte with
 # DRUIDS: Cure Serious and Critical Wounds, Free Action, Neutralize Poison, Raise Dead, Heal and the rest), and
 # Restore Youth, which Shattered Lands' Healer casts at 6th level: the mod's in the sequel (ravspells.RESTORE_YOUTH,
@@ -3917,7 +3918,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     ravglow's) unless ravglow.SKIP is; and the beasts a druid turns into (BEASTS(the copy's chunks so far):
     beastforms') unless beastforms.SKIP is; and always the item box's small copies of the tall weapon pictures
     (box_copies; BOX_DONE in DONE) and Wall of Ash (ashart), even without the new spells."""
-    from . import ashart, beastforms, elvenevenings, icons, itemart, ravitems, ravscripts, shapeanim, tyrfeyrs
+    from . import ashart, beastforms, elvenevenings, icons, itemart, priestart, ravitems, ravscripts, shapeanim, tyrfeyrs
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
     if types is None or len(types) != GAME_TYPES * TYPE_SIZE:
@@ -4050,6 +4051,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     if funnel and ravspells.SKIP not in skip:
         new.update(funnel(chunks))
         done.append("whirlwind_art")
+        new.update(priestart.chunks(chunks))
     sword = sword_fixed({**chunks, **new})
     fist = fist_chunks({**chunks, **new, **sword}) if sword else {}
     if sword and SWORD_SKIP not in skip:

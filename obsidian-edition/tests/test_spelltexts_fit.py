@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from dsloader import art, gff, ravtexts, spelltexts  # noqa: E402
+from dsloader import art, gff, ravpriest, ravtexts, spelltexts  # noqa: E402
 
 BOX_WIDTH, ICON_WIDTHS, BOX_LINES = 128, (19, 28), 7
 
@@ -61,6 +61,14 @@ class WakeFitTests(unittest.TestCase):
             text = chunks["SPIN", number].decode("ascii").rstrip("\r\n")
             for indent in ICON_WIDTHS:
                 with self.subTest(number=number, indent=indent):
+                    self.assertLessEqual(len(wrap(text, BOX_WIDTH, font, indent)), BOX_LINES, text)
+
+    def test_the_high_priest_spells_fit(self):
+        with open(os.path.join(os.environ["DSUN_WOTR"], "RESOURCE.GFF"), "rb") as f:
+            font = art.Font(gff.read_gff(f.read())["FONT", art.FONT_ID])
+        for spell, text in ravpriest.TEXTS.items():
+            for indent in ICON_WIDTHS:
+                with self.subTest(spell=spell, indent=indent):
                     self.assertLessEqual(len(wrap(text, BOX_WIDTH, font, indent)), BOX_LINES, text)
 
 

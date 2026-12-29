@@ -359,8 +359,8 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
 |---|---|
 | Preserver 10th | Dome of Invulnerability, Magical Plague, Wall of Ash |
 | Cleric 8th | Reverse Winds (every element) |
-| Cleric 9th | Disruption (air) |
-| Cleric 10th | Insect Host (air) |
+| Cleric 9th | Disruption (air), Mountainous Barrier (earth), Shooting Stars (fire), Storm of Vengeance (water) |
+| Cleric 10th | Insect Host (air), Elemental Swarm (every element) |
 
 #### Other high spells in Wake
 
@@ -396,11 +396,20 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
 - **Disruption** stops the enemies it reaches from casting for the rest of the fight, with no save. It spreads from the point you click, so aim at
   the middle of them.
 - **Insect Host** does 5 damage each round to everyone in its area, and they can't cast in that round.
+- **Mountainous Barrier** raises a wall of rock, as Wall of Stone does. Everyone standing where it rises takes 10d6 damage, or nothing with a save
+  against paralysis. The rock sinks again after a day.
+- **Shooting Stars** does 6d10 to everyone in a wide area, or half with a save at −4. A star then strikes each of up to four enemies there for 48
+  more, with no save.
+- **Storm of Vengeance** is a cloud that stays for 10 rounds and acts at the start of each. First its acid does 1d4+1 to everyone under it. The
+  next round lightning strikes up to six enemies for 8d8, or half with a save. Then hail does 3d10 to everyone. After that nobody under
+  it can cast, and no missile shot into or out of it hits.
+- **Elemental Swarm** calls one great elemental of the caster's own element, with 100 hit points or more. It leaves when the fight ends. You can
+  only have one summoned creature at a time.
 - **Rift** is for monsters only. It gives the undead nine times their hit points on top.
 
 ### The mod's new spells
 
-The mod adds 26 spells to the games. All of them are in this table:
+The mod adds 30 spells to the games. All of them are in this table:
 
 | Spell | Level | Who learns it | Game |
 |---|---|---|---|
@@ -430,6 +439,10 @@ The mod adds 26 spells to the games. All of them are in this table:
 | [Water of Life](#new-priest-spells) | priest 6 | clerics and druids of water | new in Shattered Lands |
 | [Fire Seeds](#new-priest-spells) | priest 6 | clerics and druids of fire | new in Shattered Lands |
 | [Sunstroke](#new-priest-spells) | priest 6 | clerics and druids of fire | new in Shattered Lands |
+| [Mountainous Barrier](#other-high-spells-in-wake) | priest 9 | clerics of earth | Wake of the Ravager |
+| [Shooting Stars](#other-high-spells-in-wake) | priest 9 | clerics of fire | Wake of the Ravager |
+| [Storm of Vengeance](#other-high-spells-in-wake) | priest 9 | clerics of water | Wake of the Ravager |
+| [Elemental Swarm](#other-high-spells-in-wake) | priest 10 | every cleric | Wake of the Ravager |
 
 The eight that are new in Shattered Lands were already in the original Wake of the Ravager.
 
@@ -441,7 +454,8 @@ The eight that are new in Shattered Lands were already in the original Wake of t
 | 2 | from level 3 | | | |
 | 6 | from level 12, in Wake | from level 11 | from level 23, in Wake | from level 27 |
 | 8 | from level 16, in Wake | | | |
-| 9 | from level 18, in Wake | | | |
+| 9 | from level 18, in Wake | cleric from level 23, in Wake | | |
+| 10 | | cleric from level 26, in Wake | | |
 
 **How you learn them.** Priests know their new spells as soon as they have a slot for them. Preservers and Shinobi
 [pick theirs](#learning-preserver-spells), at creation or at a new level. A thief in Wake learns [one at each level](#spell-slots) from 21.
@@ -496,7 +510,7 @@ No scroll or spellbook teaches these ten. You pick them at a new level.
 
 ![Sixth-level priest spell descriptions](docs/new-priest-spells.png)
 
-All ten are of level 6, and work alike in both games.
+These ten are of level 6, and work alike in both games. The four [above level 6](#other-high-spells-in-wake) stand with Wake's other high spells.
 
 - **Heal** (by touch) restores all hit points, and cures disease, blindness and Feeblemind.
 - **Harm** (by touch) leaves the victim with 1d4 hit points and a disease. There is no save. [Healers](KITS.md#healer) and

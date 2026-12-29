@@ -1010,6 +1010,15 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   hurt this round has crossed-out icons. The LEVEL button goes over levels with no spell known (3, 6, 7).
 - **A spell on its caster alone** (the record's TARGET 7; logs/2026-12-28-mislead.md) is cast with [BP+1Ah] 0: 7E48Eh goes past the
   summoning call, the look and the missile. To see a spell's end without playing its rounds: `logs/files/2026-12-28-effect-due.py 3 30`.
+- **What a round area strikes** (logs/2026-12-28-high-priest-spells.md) is its record's +9, a word in map pixels (16 a square; Fireball 50h, Flame
+  Strike 14h), not the area table's size. The picture and the harm can so differ: test with foes 1, 3 and 5 squares from the middle, not only on it.
+  Whoever a wall hides from the middle isn't struck.
+- **An instant spell's picture** is up for a tenth of a second (803CAh: 6 redraws). Film at 15 frames a second or more; a still misses it.
+- **The Loader's copies aren't made again for a changed record**: `ravload_recomp.sh` makes them only when `dos/DSUNLOG2.EXE` is missing or an area
+  file is newer. Delete `dos/DSUNLOG2.EXE` after a change to a spell's record, picture or icon.
+- **A high priest's fight in the wide view**: `logs/files/2026-12-28-high-priest-wide.sh load`, `fight CLASS`, `cast TAG 8 12 X Y`, `act TAG 45`.
+  A wall takes two clicks, its ends. The USE screen remembers its page, so a second cast needs 0 LEVEL clicks. One summons at a time: reload
+  for the next.
 - **The high summons** (logs/2026-12-17-ravager-summons.md): the LEVEL button skips levels with no spell known,
   and the window can still show the page before the last click a second later (a grab said LEVEL 3 while the game
   was on 8; the next icon click cast a Fireball onto the party): click LEVEL once, wait 3.5 s, move the pointer off,

@@ -319,6 +319,17 @@ Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
   for good, with their gear. The script kept the vrock's number while a puff of smoke played, and a step on a trigger square wrote the walker's over
   it. The original does it too, and 3.0.2 opened the way there by mending the stop just before it.
 - **Dev**: `scriptfixes.REPAIRS`, GPL 162 at 62h: the vrock goes as it is found. No program or helper changes. `tests/test_scriptfixes.py`.
+**Four high spells for Wake's clerics** (Wake of the Ravager, branch `claude/high-priest-spells`; Daaki's picks, from the *Tome of Magic* and *Dragon Kings*)
+
+- **New**: the earth, fire and water clerics had no 9th-level spell, and none but the air's had a 10th. Mountainous Barrier (earth 9th), Shooting Stars
+  (fire 9th), Storm of Vengeance (water 9th) and Elemental Swarm (every element, 10th) fill them (`ravpriest.py`, [MAGIC](obsidian-edition/MAGIC.md#other-high-spells-in-wake)).
+- **New**: Codex's drawings for their icons, the rain of stars, the storm's four stages and the rising rock (`priestart.py`).
+- **Fixed: the game**: Volcanic Circle's fire crowded toward the middle of its area; it is spread evenly now. The difference is small, and what it burns is the same.
+- **Fixed: the game**: some spells' walls and clouds stayed too long or too short. By the books now: Reverse Winds 10 turns a caster level (*Dragon Kings*
+  p. 128; it was 36 turns at any level, and its description said a round a level), and Shattered Lands' Blade Barrier 3 rounds a level and Wall of
+  Thorns a turn a level (*Player's Handbook* pp. 288, 291; both had a round a level), as Wake's always were.
+- **Dev**: DSCLOG and DSCLOG2 change, so Recompiled needs new entry lists.
+
 **Species enemies for rangers** (both games, branch `claude/ranger-species-enemy`; Daaki's rule, from the *Player's Handbook* and *The Complete Ranger's Handbook*)
 
 - **New**: a ranger picks one of nine kinds of foe on a window like the weapon specs', at creation, at ranger level 2 after a change of class, or on

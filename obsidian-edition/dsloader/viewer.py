@@ -582,7 +582,8 @@ class Viewer:
                                 "six across the desert, ten days with the caravan to the Jann)"),
                 ("new_spells", "New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, "
                                "Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...); "
-                               "in Wake of the Ravager also nine 8th and 9th-level wizard spells")):
+                               "in Wake of the Ravager also nine 8th and 9th-level wizard spells and four 9th "
+                               "and 10th-level cleric spells")):
             var = self.rule_vars[key] = tk.BooleanVar(value=game.setting_on(settings, key))
             parent = where.get(key, rules)
             ttk.Checkbutton(parent, text=text, variable=var,

@@ -15,6 +15,8 @@
   python3 ravkits.py levels MEMBER L1 [L2 L3]  a test edit: the class levels (+1Eh..+20h; the rest 0)
   python3 ravkits.py sphere MEMBER N           a test edit: an Elementalist's second sphere (+3Fh's low three bits:
                                                0 none, 1 air, 2 earth, 3 fire, 4 water), the bits above kept
+  python3 ravkits.py ac MEMBER N               a test edit: the sheet's base armour class (+21h) N, -10 to 10 (-10: a caster
+                                               seldom hit, who so may cast)
   python3 ravkits.py hp MEMBER N               a test edit: the creature's hit points (+0) N, and its sheet's most
   python3 ravkits.py page                      the creation screen's KIT pages (DSCLOG2's KIT PAGE): the sheet being
                                                made (far DS:1429h: race, classes, kit byte), the panel's windows
@@ -92,6 +94,10 @@ elif cmd == 'sphere':
     at = sheets_at() + int(sys.argv[2]) * ravager.SHEET_SIZE + 0x3F
     g.write(at, bytes((g.read(at, 1)[0] & 0xF8 | int(sys.argv[3]),)))
     print('member', sys.argv[2], 'sphere byte %#04x' % g.read(at, 1)[0])
+elif cmd == 'ac':
+    at = sheets_at() + int(sys.argv[2]) * ravager.SHEET_SIZE + 0x21
+    g.write(at, struct.pack('b', int(sys.argv[3])))
+    print('member', sys.argv[2], 'base AC', struct.unpack('b', g.read(at, 1))[0])
 elif cmd == 'hp':
     from dsloader import game
     ds = game.find_data_segment(g)

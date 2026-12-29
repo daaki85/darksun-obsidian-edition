@@ -1977,6 +1977,8 @@ tail_call:
 ; back to the caller (the flags going in are not kept but DF and IF). X_FAR's code is the routine as it
 ; was, its CS: reads made GS: reads, run by a near call ("call .run / retf"). Only routines that call
 ; nothing in this segment and nothing of the game's (which may change GS) go there.
+TAIL_GO_FRAME equ 12            ; (what the way there puts on the stack over the stub's caller's: P, GS, BP, .BACK's far
+                                ;   address, X_FAR's near call)
 tail_go:
         push gs                 ; (the stack: the stub's word's address P, then its caller's way back)
         push bp
@@ -5679,75 +5681,12 @@ kit_class:
 ; Others kept.
         SHARED_multi_group
         SHARED_multi_group_cr
-multi_find:
-        push cx
-        push dx
-        push di
-        xor al, al
-        xor dx, dx              ; DX the classes' bits (1 shl the creation class)
-        cmp byte [es:bx + 0x18], 1
-        je .out
-        mov di, 0x21
-.class: movzx cx, byte [es:bx + di]
-        cmp di, 0x23
-        jne .any
-        jcxz .classes           ; (two classes: no third)
-.any:   dec cx
-        cmp cx, 16
-        ja .out                 ; (none: one class)
-        push si
-        add si, cx
-        mov cl, [cs:si]
-        pop si
-        or cl, cl
-        jz .out
-        bts dx, cx
-        inc di
-        cmp di, 0x24
-        jb .class
-.classes:
-        mov ch, [es:bx + 0x18]
-        mov si, multi_table
-        mov al, MULTI_FIRST
-.find:  cmp byte [cs:si], 0
-        je .none
-        cmp [cs:si], ch
-        jne .skip
-        cmp [cs:si + 1], dx
-        je .out
-.skip:  add si, 3
-        inc al
-        jmp .find
-.none:  xor al, al
-.out:   pop di
-        pop dx
-        pop cx
+multi_find:                             ; (its work and MULTI_TABLE are in the tail: TAIL_GO)
+        call tail_go
+        dw multi_find_far
         pop si
         ret
-; (race, the classes' bits: two, or three) by group from 9; then each group's kits, how many
-multi_table db 3
-            dw (1 << 1) | (1 << 3)      ; elf cleric/fighter: Battle Dancer
-            db 4
-            dw (1 << 3) | (1 << 8)      ; half-elf fighter/thief: Shadowblade, Military Scout
-            db 4
-            dw (1 << 2) | (1 << 3)      ; half-elf druid/fighter: Wilderness Avenger
-            db 4
-            dw (1 << 1) | (1 << 7)      ; half-elf cleric/ranger: Rescuer
-            db 2
-            dw (1 << 3) | (1 << 8)      ; dwarf fighter/thief: Ghetto Fighter, Wayfinder
-            db 4
-            dw (1 << 3) | (1 << 5)      ; half-elf fighter/preserver: Spellarcher
-            db 5
-            dw (1 << 3) | (1 << 6)      ; half-giant fighter/psionicist: Titan Mind
-            db 6
-            dw (1 << 3) | (1 << 8)      ; halfling fighter/thief: Poisoner
-            db 6
-            dw (1 << 1) | (1 << 6)      ; halfling cleric/psionicist: Spirit Caller
-            db 8
-            dw (1 << 2) | (1 << 3) | (1 << 6)   ; thri-kreen druid/fighter/psionicist: Wasteland Seer
-            db 7
-            dw (1 << 2) | (1 << 3)      ; mul druid/fighter: Wild Fury
-            db 0
+; (each group's kits, how many)
 multi_count db 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1
 km_rows     db 4                ; (KIT_MARKS: the page's rows)
 km_class    db 0                ; (KIT_MARKS: its class, KIT_CLASS's)
@@ -10850,7 +10789,10 @@ wp_click:
 
 ; WP_HARVEST: the window routines' far addresses from the overlay's calls (WP_CALLS), the
 ; probe's frame at BP.
-        SHARED_wp_harvest
+wp_harvest:                             ; (its work is in the tail: TAIL_GO)
+        call tail_go
+        dw wp_harvest_far
+        ret
 
 ; WP_HELP_LINE: the panel's help line, as the game puts it under the spheres
 wp_help_line:
@@ -18962,65 +18904,10 @@ probe_max_psp:
 
 ; PSP_SCORES (for PROBE_MAX_PSP, its interrupt frame above the call's return): SI with the game's
 ; CON, INT and WIS bonuses taken off and the member's own added. All else kept.
-psp_scores:
-        push ax
-        push cx
-        push dx
-        push di
-        push es
-        push bx
-        mov di, sp
-        push ds
-        lds di, [ss:di + 14]            ; (the INT's return: past the six and the call's)
-        mov cx, [di - PSP_SEG_BACK]     ; CX: the tables' segment
-        pop ds
-        les bx, [bp - 4]                ; the member's creature record
-        mov al, [es:bx + 0x24]          ; CON
-        mov dx, 0x11C
-        call .term
-        mov al, [es:bx + 0x25]          ; INT
-        mov dx, 0x124
-        call .term
-        mov al, [es:bx + 0x26]          ; WIS: the game's from the creation screen's record
-        cmp al, 15
-        jb .done
-        cmp al, 25
-        jbe .wis
-        mov al, 25
-.wis:   mov ah, 0
-        add ax, ax
-        sub ax, 10
-        add si, ax
-        les bx, [PSP_CREATION]
-        movsx di, byte [es:bx + 0x26]   ; (signed, as the game takes it: a stray 183 reads 49h below)
-        push ds
-        mov ds, cx
-        movsx ax, byte [di + 0x12C]
-        pop ds
-        sub si, ax
-.done:  pop bx
-        pop es
-        pop di
-        pop dx
-        pop cx
-        pop ax
+psp_scores:                             ; (its work is in the tail: TAIL_GO)
+        call tail_go
+        dw psp_scores_far
         ret
-.term:  cmp al, 15                      ; (score AL, table DX: SI less the game's, plus the score's)
-        jb .none
-        movzx di, al
-        add di, dx
-        push ds
-        mov ds, cx
-        movsx di, byte [di]
-        pop ds
-        sub si, di
-        cmp al, 25
-        jbe .own
-        mov al, 25
-.own:   sub al, 15
-        movzx di, al
-        add si, di
-.none:  ret
 
 ; At creation the game rolls a character's hit points and works out its PSP when a class is
 ; clicked, before a kit can be chosen; picking or taking back a Battle Mage, a Mind Warrior or an
@@ -32291,6 +32178,146 @@ board_undress_far:
 board_kept  times 7 db 0                ; (the classes' three bytes and the next, the flags, the kit)
 board_first db 0, 1, 1, 1, 1, 5, 5, 5, 5, 0, 0, 0, 0, 13, 13, 13, 13, 0   ; (by class, 0-17)
 board_flags dw 0, 1, 2, 4, 8, 0x10, 0x10, 0x10, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0x200, 0x200, 0x200, 0x400
+wp_harvest_far:                         ; (WP_HARVEST, through TAIL_GO)
+        call wp_harvest_run
+        retf
+wp_harvest_run:
+%define wp_harvest wp_harvest_in
+        SHARED_wp_harvest gs
+%undef wp_harvest
+psp_scores_far:                         ; (PSP_SCORES, through TAIL_GO)
+        call .run
+        retf
+.run:
+        push ax
+        push cx
+        push dx
+        push di
+        push es
+        push bx
+        mov di, sp
+        push ds
+        lds di, [ss:di + 14 + TAIL_GO_FRAME] ; (the INT's return: past the six, TAIL_GO's and the call's)
+        mov cx, [di - PSP_SEG_BACK]     ; CX: the tables' segment
+        pop ds
+        les bx, [bp - 4]                ; the member's creature record
+        mov al, [es:bx + 0x24]          ; CON
+        mov dx, 0x11C
+        call .term
+        mov al, [es:bx + 0x25]          ; INT
+        mov dx, 0x124
+        call .term
+        mov al, [es:bx + 0x26]          ; WIS: the game's from the creation screen's record
+        cmp al, 15
+        jb .done
+        cmp al, 25
+        jbe .wis
+        mov al, 25
+.wis:   mov ah, 0
+        add ax, ax
+        sub ax, 10
+        add si, ax
+        les bx, [PSP_CREATION]
+        movsx di, byte [es:bx + 0x26]   ; (signed, as the game takes it: a stray 183 reads 49h below)
+        push ds
+        mov ds, cx
+        movsx ax, byte [di + 0x12C]
+        pop ds
+        sub si, ax
+.done:  pop bx
+        pop es
+        pop di
+        pop dx
+        pop cx
+        pop ax
+        ret
+.term:  cmp al, 15                      ; (score AL, table DX: SI less the game's, plus the score's)
+        jb .none
+        movzx di, al
+        add di, dx
+        push ds
+        mov ds, cx
+        movsx di, byte [di]
+        pop ds
+        sub si, di
+        cmp al, 25
+        jbe .own
+        mov al, 25
+.own:   sub al, 15
+        movzx di, al
+        add si, di
+.none:  ret
+multi_find_far:                         ; (MULTI_FIND, through TAIL_GO: SI the classes' table in the segment)
+        call .run
+        retf
+.run:
+        push cx
+        push dx
+        push di
+        xor al, al
+        xor dx, dx              ; DX the classes' bits (1 shl the creation class)
+        cmp byte [es:bx + 0x18], 1
+        je .out
+        mov di, 0x21
+.class: movzx cx, byte [es:bx + di]
+        cmp di, 0x23
+        jne .any
+        jcxz .classes           ; (two classes: no third)
+.any:   dec cx
+        cmp cx, 16
+        ja .out                 ; (none: one class)
+        push si
+        add si, cx
+        mov cl, [gs:si]
+        pop si
+        or cl, cl
+        jz .out
+        bts dx, cx
+        inc di
+        cmp di, 0x24
+        jb .class
+.classes:
+        mov ch, [es:bx + 0x18]
+        mov si, multi_table
+        mov al, MULTI_FIRST
+.find:  cmp byte [cs:si], 0
+        je .none
+        cmp [cs:si], ch
+        jne .skip
+        cmp [cs:si + 1], dx
+        je .out
+.skip:  add si, 3
+        inc al
+        jmp .find
+.none:  xor al, al
+.out:   pop di
+        pop dx
+        pop cx
+        ret
+; (race, the classes' bits: two, or three) by group from 9
+multi_table db 3
+            dw (1 << 1) | (1 << 3)      ; elf cleric/fighter: Battle Dancer
+            db 4
+            dw (1 << 3) | (1 << 8)      ; half-elf fighter/thief: Shadowblade, Military Scout
+            db 4
+            dw (1 << 2) | (1 << 3)      ; half-elf druid/fighter: Wilderness Avenger
+            db 4
+            dw (1 << 1) | (1 << 7)      ; half-elf cleric/ranger: Rescuer
+            db 2
+            dw (1 << 3) | (1 << 8)      ; dwarf fighter/thief: Ghetto Fighter, Wayfinder
+            db 4
+            dw (1 << 3) | (1 << 5)      ; half-elf fighter/preserver: Spellarcher
+            db 5
+            dw (1 << 3) | (1 << 6)      ; half-giant fighter/psionicist: Titan Mind
+            db 6
+            dw (1 << 3) | (1 << 8)      ; halfling fighter/thief: Poisoner
+            db 6
+            dw (1 << 1) | (1 << 6)      ; halfling cleric/psionicist: Spirit Caller
+            db 8
+            dw (1 << 2) | (1 << 3) | (1 << 6)   ; thri-kreen druid/fighter/psionicist: Wasteland Seer
+            db 7
+            dw (1 << 2) | (1 << 3)      ; mul druid/fighter: Wild Fury
+            db 0
 kit_forbids_one_far:              ; (KIT_FORBIDS_ONE, through TAIL_GO: AL the kit, KIT_WHERE its class's place)
         push ax
         push bx

@@ -27,7 +27,7 @@ from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import clicknear, aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
-    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ravview, ring, rings, \
+    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ravpriest, ravview, ring, rings, \
     gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, unreached, usable, wallshade, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
@@ -752,6 +752,7 @@ FK_VIEW_REDRAW, FK_SQUARES_ON, FK_LIGHT = 1922, 1924, 1926
 RAV_NIGHT_OFF, NIGHT_HDR_END = 2138, 2140  # DSCLOG2's NIGHT_OFF (NIGHT_ON's offset in the tail), its header's end then
 RAV_FESTIVAL_DAY, FESTIVAL_HDR_END = 2140, 2142  # DSCLOG2's FESTIVAL_DAY (the shops' festival discount), its header's end then
 RAV_RW_OFF, RW_HDR_END = 2142, 2144  # DSCLOG2's RW_OFF (RW_NOW's offset in the tail, RW_LAST after it), its header's end then
+RAV_STORM_OFF, STORM_HDR_END = 2174, 2176  # DSCLOG2's STORM_OFF (ST_IN's offset in the tail), its header's end then
 RW_BITS, RW_TO_HIT = 512 // 8, 5  # (Reverse Winds' marks, a bit a combatant; DSCLOG2's RW_TO_HIT)
 # The night tint's open maps and roofed floors (nighttint.NightTint's OUTDOORS and INDOOR_TILES): Humbleton's map
 # (region 1) holds the forest and, in its west corner (x 0-23, y 0-56), Ptar's cave, whose floors (tiles 132-177)
@@ -911,7 +912,7 @@ SPELL_STARTS, SPELL_STARTS_ROW, SPELL_LEVELS_MOST = 0x0656, 11, 10  # (DS bytes,
 # priest: each level's first spell, 1 to 10, then the end: 0, 12, 25 ... 111, 115; 115, 127 ... 233, 235)
 SLOTS_ALL_19 = 0x13F8  # a DS byte the slot routine checks: 1 gives the party 19 of everything (SL's word 1164h)
 SPELL_COUNT, SPELL_RECORD = ravager.SPELL_COUNT, ravager.SPELL_SIZE
-SPELLS_END = ravhigh.FIRST + len(ravhigh.SPELLS)  # (past the 8th- and 9th-level ones, 328-337)
+SPELLS_END = ravhigh.SPELLS_END  # (past the mod's last, 341)
 
 
 def spell_table(resources: bytes) -> Tuple[bytes, List[str]]:
@@ -1251,12 +1252,14 @@ class RavGameData(game.GameData):
     def spell_level(self, spell: int) -> int:
         """The spell's level: the sequel's table at DS:0656h (SPELL_STARTS), the first spell of each
         level, a row for wizard spells then one for priest (SL's 7-byte table isn't in the sequel); the mod's
-        new wizard spells, past the table (320-325, 328-337), their own (ravspells.LEVELS, ravhigh.LEVELS: a
+        new wizard spells, past the table (320-325, 328-337), their own (ravspells.LEVELS, ravhigh.LEVELS, ravpriest.LEVELS: a
         defiler's scroll of one, issue #566). 0 for a psionic power or a monster's."""
         if spell in ravspells.LEVELS:
             return ravspells.LEVELS[spell]
         if spell in ravhigh.LEVELS:
             return ravhigh.LEVELS[spell]
+        if spell in ravpriest.LEVELS:
+            return ravpriest.LEVELS[spell]
         if not 0 <= spell < RAV_PSIONIC_FIRST:
             return 0
         at = self.ds * 16 + SPELL_STARTS + (0 if spell < RAV_PRIEST_FIRST else SPELL_STARTS_ROW)
@@ -1296,7 +1299,7 @@ class RavGameData(game.GameData):
         with the XP cap no more than RANGER_MOST's 9, 11 or 7, #525); a psionic power the psionicist's level;
         Enlarge's levels for the attack (DSCLOG2's ENL_SITE, 608h:52h) come from here. None for monsters' own
         powers."""
-        if spell in (ravspells.WHIRLWIND, ravspells.RESTORE_YOUTH):
+        if spell in ravager.RAV_NEW_PRIEST_SPELLS:
             spell = RAV_PRIEST_FIRST
         if not 0 <= spell < RAV_MONSTER_FIRST:
             return None
@@ -1345,6 +1348,8 @@ class RavGameData(game.GameData):
             return b""
         rec = self.guest.read((self.load_seg + game.SPELLS_SEG) * 16 + game.SPELLS_OFF - 0x10 + spell * game.SPELL_SIZE,
                               game.SPELL_SIZE)
+        if spell == ravpriest.STORM:
+            return ravpriest.staged(rec, self.storm_stage)
         return prismatic.record(rec, self.ray) if spell == prismatic.SPELL else rec
 
     def spell_rules(self, spell: int) -> Optional[game.SpellRules]:
@@ -1497,6 +1502,8 @@ class RavGameData(game.GameData):
             penalty = -min(game.SPOOK_MOST, max(levels, default=0) // 2)
             if penalty:
                 out.append((penalty, "Spook, the caster's levels"))
+        if spell == ravpriest.STARS and self.rules & game.RULE_NEW_SPELLS:  # (the same)
+            out.append((ravpriest.STARS_SAVE, "Shooting Stars"))
         drained = self._first_effect(target, LIFE_DRAINED)
         if drained is not None and drained[8]:
             out.append((-2 * drained[8], f"Life Drained ({drained[8]})"))
@@ -1563,7 +1570,7 @@ class RavGameData(game.GameData):
         return [(amount, why) for amount, why in out if amount]
 
     def race_wizard(self, spell: int) -> bool:
-        """The sequel's wizard spells (0-72h and its new ones; 326 and 327 are priests'), for RACE_SAVE."""
+        """The sequel's wizard spells (0-72h and its new ones, not the priests' among them), for RACE_SAVE."""
         return 0 <= spell <= ravager.RAV_WIZARD_LAST or spell in ravager.RAV_NEW_WIZARD_SPELLS
 
     def dual_level(self, creature: int, cls: int) -> int:
@@ -2833,13 +2840,15 @@ class RavDiceLog(dicelog.DiceLog):
     def _predict(self, attacker: int, target: int) -> List["hitchance.Swing"]:
         """dicelog's chance to hit, with what the sequel's own to-hit routine adds (_routine_parts), and the
         parts DSCLOG2 adds at the swing (_after_setup): In Pain's -4 on every swing, Reverse Winds' -5 on a
-        missile from or at one in the winds."""
+        missile from or at one in the winds, and no missile at all in a Storm of Vengeance's."""
         swings = super()._predict(attacker, target)
         if not swings:
             return swings
         try:
             pain = 4 if ravspells.PAIN_EFFECT in self.game._effect_ids(attacker) else 0
             winds = RW_TO_HIT if self.in_winds(attacker) or self.in_winds(target) else 0
+            if self._spoiled(attacker, target, 2):  # (no missile: no chance to give)
+                swings = [s for s in swings if not s.missile]
             routine = {missile: -sum(n for _, n in self._routine_parts(attacker, target, not missile))
                        for missile in {s.missile for s in swings}}
         except (struct.error, IndexError, ValueError):
@@ -2854,13 +2863,27 @@ class RavDiceLog(dicelog.DiceLog):
     def in_winds(self, combatant: Optional[int]) -> bool:
         """Whether COMBATANT is in Reverse Winds' swirl (DSCLOG2's RW_NOW or RW_LAST: WW_GATE's marks, this round's and
         the last's), never out of a fight: the shot that starts one comes with the last fight's marks still up."""
-        if not self.game.fight_on() or combatant is None or not 0 <= combatant < RW_BITS * 8 or not self.header_holds(RW_HDR_END):
+        return self._marked(combatant, RAV_RW_OFF, RW_HDR_END, 2)
+
+    def _spoiled(self, attacker: Optional[int], target: Optional[int], mode: Optional[int]) -> Optional[str]:
+        """A missile from or at a creature in a Storm of Vengeance's winds (DSCLOG2's HELD_HIT_STORM)."""
+        if mode is not None and mode > 1 and (self.in_storm(attacker) or self.in_storm(target)):
+            return ravpriest.SPELLS[ravpriest.STORM]
+        return None
+
+    def in_storm(self, combatant: Optional[int]) -> bool:
+        """Whether COMBATANT is in a Storm of Vengeance's winds (DSCLOG2's ST_IN, this round's marks)."""
+        return self._marked(combatant, RAV_STORM_OFF, STORM_HDR_END, 1)
+
+    def _marked(self, combatant: Optional[int], offset: int, header_end: int, sets: int) -> bool:
+        """Whether COMBATANT's bit is set in one of the SETS of marks in the helper's tail, one after the other, whose
+        offset is the header's word at OFFSET (a header at least HEADER_END long)."""
+        if not self.game.fight_on() or combatant is None or not 0 <= combatant < RW_BITS * 8 or not self.header_holds(header_end):
             return False
         seg, = struct.unpack("<H", self.guest.read(self.tsr_hdr + dicelog.TSR_TAIL_SEG, 2))
-        off, = struct.unpack("<H", self.guest.read(self.tsr_hdr + RAV_RW_OFF, 2))
-        marks = self.guest.read(seg * 16 + off, 2 * RW_BITS)
-        bit = 1 << (combatant & 7)
-        return bool((marks[combatant >> 3] | marks[RW_BITS + (combatant >> 3)]) & bit)
+        off, = struct.unpack("<H", self.guest.read(self.tsr_hdr + offset, 2))
+        marks = self.guest.read(seg * 16 + off, sets * RW_BITS)
+        return any(marks[n * RW_BITS + (combatant >> 3)] & 1 << (combatant & 7) for n in range(sets))
 
     def header_holds(self, end: int) -> bool:
         """Whether DSCLOG2's header reaches END (its HDR_LEN, +30, at END or more): the words below END are the

@@ -11,7 +11,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import tracker as tracker_module
-from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, monsters, names, prismatic, textlog, wild
+from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, monsters, names, prismatic, ravpriest, textlog, wild
 from dsloader.dicelog import AcDetail, DiceLog, Entry, KIND_AC, KIND_ROLL, KIND_SAVE
 from dsloader.textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_TEXT, TextBuffer
 from dsloader.tracker import PartyTracker
@@ -2714,9 +2714,27 @@ class ManualGroup3Tests(unittest.TestCase):
                          ["Prismatic Spray strikes Mountain Stalker: 1d8 = 8, two rays, a blue ray: turned to stone, "
                           "unless it saves"])
         self.assertEqual(log._save_result(prismatic.SPELL, False), "failed: turned to stone")
-        self.assertEqual(say(0x29, 9, 0, 9), [])
+        self.assertEqual(say(0x29, 8, 0, 9), [])
         log.describe(entry(26, frame=words(0, 0, 0, 0x29), kind=dicelog.KIND_CAST))
         self.assertIsNone(log.game.ray)
+
+    def test_high_priest_lines(self):
+        """Wake of the Ravager's Shooting Stars and Storm of Vengeance by the same entry, past the rays: a star told at
+        the roll the game makes for it, in the roll's place, once; and the storm's stage."""
+        log = self.make()
+        say = lambda *frame: log.describe(entry(prismatic.MANUAL_RAY, frame=words(0, 0, *frame), kind=dicelog.KIND_MANUAL))
+        rain = lambda: log._spell_damage(entry(5, dicelog.DICE_SITE, words(0, 0, 6, 10), words(0, 0, ravpriest.STARS, 10)),
+                                         6, 10, [1, 2, 3, 4, 5, 6])
+        self.assertEqual(say(0x29, ravpriest.STAR_ROW, 0, 9), [])
+        self.assertEqual(rain(), "A star strikes Mountain Stalker: 48 damage, no save")
+        self.assertEqual((log._last_damage, log._star), ((ravpriest.STARS, 48), None))
+        self.assertIn("6d10 = [1 + 2 + 3 + 4 + 5 + 6]", rain())
+        self.assertEqual(say(-1, ravpriest.STAGE_ROW + 1, 0, 0),
+                         ["Storm of Vengeance: lightning, 8d8 damage, half on a save, to up to 6 foes"])
+        self.assertEqual(log.game.storm_stage, 1)
+        self.assertEqual(say(-1, ravpriest.STAGE_ROW + 4, 0, 0), [])
+        log.describe(entry(26, frame=words(0, 0, 0, 0x29), kind=dicelog.KIND_CAST))
+        self.assertIsNone(log.game.storm_stage)
 
     def test_attack_of_opportunity_line(self):
         """A walk out of an enemy's reach, its blow (KIND_MANUAL 17: the mover, the striker, the blows left)."""

@@ -11,14 +11,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from test_far_init import ASMS, STACK_SEG, TSR, Machine, Uc, shutil  # noqa: E402
 
-from dsloader import ravager, ravspells  # noqa: E402
+from dsloader import ravager, ravpriest, ravspells  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 LOAD = 0x3000                    # the program's load segment
 TABLE = LOAD * 16 + 0x3C870      # the game's table (selector 318h)
 RECORD, GAME, COUNT = ravspells.EFFECT_RECORD, ravspells.GRACE_EFFECT, 120
 AREAS, AREA = 0x41F1, 18         # (the areas' table, its row)
-INSECT_HOST = "e900d3dd20f4000101559001580200001400"  # (the game's row 61h, the template of Reverse Winds')
+# the game's rows of Stinking Cloud and Insect Host, the templates of Storm of Vengeance's and Reverse Winds'
+CLOUDS = {0x08: "160083e020540002025501113c0014001400", 0x61: "e900d3dd20f4000101559001580200001400"}
 REFS = ((0x1C5F, 0x5A4), (0x45E8, 0x318))  # (what holds its segment: the resident reader's, the selector's)
 SEGMENT = 0x3C87
 
@@ -84,7 +85,8 @@ class SetupTests(unittest.TestCase):
         mu.mem_write(TABLE, self.table + self.after)
         for seg, off in REFS:
             mu.mem_write((LOAD + seg) * 16 + off, struct.pack("<H", LOAD + SEGMENT))
-        mu.mem_write((LOAD + AREAS) * 16 + 0x61 * AREA, bytes.fromhex(INSECT_HOST))
+        for place, row in CLOUDS.items():
+            mu.mem_write((LOAD + AREAS) * 16 + place * AREA, bytes.fromhex(row))
         # the interrupt's frame: the way back in the program's own segment
         mu.mem_write(STACK_SEG * 16 + 0x700, struct.pack("<HHH", 0x100, LOAD, 2))
         machine.set(CS=TSR, DS=LOAD, ES=LOAD, SS=STACK_SEG, SP=0x700, BP=0x900, DX=0x1234)
@@ -112,12 +114,19 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(bytes(self.mu.mem_read(TABLE + end, len(self.table) - end)), bytes(len(self.table) - end))
         self.assertEqual(bytes(self.mu.mem_read(TABLE + len(self.table), len(self.after))), self.after)
 
-    def test_how_long_reverse_winds_stay(self):
-        """A lasting area stays by its row, not by its spell's record (the game's 7EA16h): Reverse Winds' 10 turns a
-        level (it had Insect Host's 36 turns, whatever the level)."""
-        row = bytes(self.mu.mem_read(self.word(0x45E8, 0x3D0) * 16 + 0x5F * AREA, AREA))
-        dice, levels, unit = row[10] >> 2, row[11] >> 4, struct.unpack_from("<H", row, 12)[0]
-        self.assertEqual((dice, levels * unit), (0, 6000))
+    def test_how_long_clouds_stay(self):
+        """A lasting area stays by its row, not by its spell's record (the game's 7EA16h): Storm of Vengeance's 9 rounds
+        whatever the level (it acts a tenth time as it ends; it had Stinking Cloud's round a level), Reverse Winds' 10
+        turns a level (it had Insect Host's 36 turns), Mountainous Barrier's day (it had Wall of Stone's for good)."""
+        def seconds(place, level):
+            row = bytes(self.mu.mem_read(self.word(0x45E8, 0x3D0) * 16 + place * AREA, AREA))
+            dice, sides, levels, unit = row[10] >> 2, row[11] & 15, row[11] >> 4, struct.unpack_from("<H", row, 12)[0]
+            self.assertLessEqual(sides, 1)
+            return (level * levels + dice * sides) * unit
+        for level in (23, 30):
+            self.assertEqual(seconds(ravpriest.AREAS[ravpriest.STORM][1], level), 9 * ravpriest.ROUND)
+            self.assertEqual(seconds(0x5F, level), level * 10 * ravpriest.TURN)
+            self.assertEqual(seconds(ravpriest.AREAS[ravpriest.BARRIER][1], level), 24 * 3600)
 
 
 if __name__ == "__main__":

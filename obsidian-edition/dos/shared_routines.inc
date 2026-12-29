@@ -2424,7 +2424,7 @@ wp_close_panel:
 .ret:   ret
 %endmacro
 
-%macro SHARED_wp_harvest 0
+%macro SHARED_wp_harvest 1        ; %1 the segment register that reaches the helper's own variables
 wp_harvest:
         push ax
         push bx
@@ -2434,28 +2434,28 @@ wp_harvest:
         mov es, [bp + 4]
         mov si, wp_calls
         mov bx, (WP_MARK_SEG + 1) & 0xFFFF
-        sub bx, [cs:wp_ret_file]
+        sub bx, [%1:wp_ret_file]
         add bx, [bp + 2]
         mov ax, [es:bx]
-        mov [cs:wp_mark_seg], ax
+        mov [%1:wp_mark_seg], ax
         mov bx, (WP_SPHERE_SEG + 1) & 0xFFFF
-        sub bx, [cs:wp_ret_file]
+        sub bx, [%1:wp_ret_file]
         add bx, [bp + 2]
         mov ax, [es:bx]
-        mov [cs:wp_sphere_seg], ax
+        mov [%1:wp_sphere_seg], ax
         mov bx, (WP_STAT_SEG + 1) & 0xFFFF
-        sub bx, [cs:wp_ret_file]
+        sub bx, [%1:wp_ret_file]
         add bx, [bp + 2]
         mov ax, [es:bx]
-        mov [cs:wp_stat_seg], ax
+        mov [%1:wp_stat_seg], ax
         mov cx, (wp_calls_end - wp_calls) / 6
-.one:   mov bx, [cs:si]         ; a call's file offset (low word), less the return's
-        sub bx, [cs:wp_ret_file]
+.one:   mov bx, [%1:si]         ; a call's file offset (low word), less the return's
+        sub bx, [%1:wp_ret_file]
         add bx, [bp + 2]
         mov ax, [es:bx + 1]
-        mov [cs:si + 2], ax
+        mov [%1:si + 2], ax
         mov ax, [es:bx + 3]
-        mov [cs:si + 4], ax
+        mov [%1:si + 4], ax
         add si, 6
         loop .one
         pop es

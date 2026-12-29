@@ -1461,6 +1461,7 @@ class GameData:
     STINGS: Tuple[int, ...] = (119, 177)  # the powers of a druid's beasts' stings: Poison and 30 damage (DSCLOG's SHAPE_POISON, SHAPE_VENOM)
     sequel = False  # (tyrcalendar's start year: Wake of the Ravager's view opens a year later)
     ray: Optional[int] = None  # (the ray Prismatic Spray, the sequel's, is striking with: prismatic.RAYS)
+    storm_stage: Optional[int] = None  # (the stage a Storm of Vengeance, the sequel's, is at: ravpriest.STAGES)
 
     def __init__(self, guest: GuestMemory, ds: int, rules: Optional[int] = None):
         self.game_dir = None
