@@ -67,8 +67,7 @@ Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
   for good, with their gear. The script kept the vrock's number while a puff of smoke played, and a step on a trigger square wrote the walker's over
   it. The original does it too, and 3.0.2 opened the way there by mending the stop just before it.
 - **Dev**: `scriptfixes.REPAIRS`, GPL 162 at 62h: the vrock goes as it is found. No program or helper changes. `tests/test_scriptfixes.py`.
-||||||| 2cbacae80
-Nothing yet.
+
 **The evening's playtest of Draj** (Shattered Lands, branch `claude/draj-evening-mends`)
 
 - **Fixed**: nobody of the last patrol, or of Ydris's men, starts inside the house south of the grate. The two who did now come from the well.
@@ -76,16 +75,14 @@ Nothing yet.
   no talk of their own had none.)
 - **Fixed**: Ular Lael says "Your pack is full", since only the speaker's pack is looked at.
 - **Fixed: the talk log** names the Moon Priest who shouts at the Green Test and the Hired Knife in Citlali's store ("Portrait 223" and "The visionary").
-||||||| 2cbacae80
-Nothing yet.
+
 **Arslan's walk to the Veiled Alliance** (Wake of the Ravager, branch `claude/arslan-waits`)
 
 - **Fixed**: Arslan ran to the bath house and home again without telling the party of the hidden stairs, so the main story stood still. The
   start of his five-minute wait shares a number with other scripts' clocks, and an old one was over at his first look; and more than 15 squares
   behind him, the party lost him at once. Now each part of the walk starts the wait anew, and he waits its five minutes wherever the party is.
 - **Dev**: `ravscripts`' `arslan_waits_*` (GPL 131, 132, 147). No helper changes and no change to DSUN.EXE. `tests/test_ravager.py`.
-||||||| 2cbacae80
-Nothing yet.
+
 **Spells of the evening's playtest** (branch `claude/wake-spell-faults`)
 
 - **Fixed: Wake of the Ravager**: Sunburst and Volcanic Circle struck one creature; both reach everyone within two squares of the spot, as Fireball.
@@ -98,8 +95,7 @@ Nothing yet.
 - **Fixed: texts**: Meteor Swarm (four meteors, each aimed), Power Word, Blind (one creature), Sand Spray ("or be are blinded"), and the guide's
   line on the Dome of Invulnerability (its caster alone).
 - **Dev**: `save_penalty_name` changes the sequel's DSUN.EXE data, so its name shows once Recompiled is built anew; the rest shows at once.
-||||||| 2cbacae80
-Nothing yet.
+
 **A new gladiator's second weapon** (Wake of the Ravager, branch `claude/gladiator-second-sword`)
 
 - **Fixed**: a new gladiator started with a long sword +1 in each hand. Once one was taken off, the game refused it: "CANNOT USE TWO HEAVY
