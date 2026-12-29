@@ -72,6 +72,14 @@ Memory edits and scripts run by `startat.py --run`; nothing saved.
   alone), so nobody there has the moonlight's -1. Read from the running game; no blow was struck.
 - **Prosser** (GPL 227) says "Goodbye, Prosser." Not played: the other corrected lines, the names of the keys and the lemon, and Devouring Brain.
 
+## The final build, on Dark Sun Recompiled
+
+The mod at 43fb2743c, Recompiled at 1dffb85's entry lists, 320x240, nothing saved.
+
+- **Shattered Lands** (`legcrusher-fountain-user`): Legcrusher's speech, the fight by Tab and Enter to its end (the log's hits, kill and experience
+  right), and the look pointer opens a body beside the party, empty.
+- **Wake** (`ravager-aurumvorax`): Oberhan's key picked up, the party put at his door, a click on the door opens it, with the Aurumvorax behind it.
+
 ## Learned
 
 - On Recompiled the ring clicks need the Loader attached after the load, as Alt's names do: without them a click off the picture finds nothing.
