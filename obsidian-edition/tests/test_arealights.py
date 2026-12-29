@@ -105,6 +105,20 @@ class Running(unittest.TestCase):
             self.assertEqual(self.lights(self.scene(rv, home), rv, daytime_sky=lambda at: False), {6: (1, 10)})
             self.assertEqual(self.lights(self.scene(rv, home), rv, daytime_sky=lambda at: True), {})
 
+    def test_a_fire_the_games_view_has_not_reached_is_lit_on_the_wide_map_alone(self):
+        for rv, picture in ((False, 806), (True, 1162)):
+            shape = npclights.RAV_THING if rv else npclights.SL_THING
+            memory = bytearray(0x10000)
+            at = shape.things + 6 * shape.size
+            struct.pack_into("<H", memory, at + shape.picture, picture)
+            struct.pack_into("<H", memory, at + shape.slot, 0xffff)
+            gd = Mock(ds=0, area_lights={}, staged_npc_lights={})
+            gd.guest.read.side_effect = lambda a, n: bytes(memory[a:a + n])
+            rules = worldlights.RAV if rv else worldlights.SL
+            with self.subTest(rv=rv):
+                self.assertEqual(self.lights(gd, rv), {})
+                self.assertEqual(self.lights(gd, rv, wide=True), {6: rules[picture]})
+
     def test_by_day_the_lights_are_looked_for_on_its_map(self):
         for lights, looked in (({17: {20001: 1}}, True), ({18: {20001: 1}}, False), ({}, False)):
             gd = Mock(area_lights=lights, area_sky={})

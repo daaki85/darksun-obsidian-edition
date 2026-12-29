@@ -72,8 +72,9 @@ def listed(gd, ravager) -> Set[int]:
     return {t for t in things if t < COUNT}
 
 
-def profiles(gd, ravager, *, daytime_sky=None):
-    """One bulk read of the current area's map records. Inactive entries stay dark."""
+def profiles(gd, ravager, *, daytime_sky=None, wide=False):
+    """One bulk read of the current area's map records. Inactive entries stay dark.
+    WIDE: Dark Sun Recompiled's wide map, which draws things the game's own view has not come near yet."""
     rules = {} if daytime_sky is not None else (RAV if ravager else SL)
     layout = npclights.RAV_THING if ravager else npclights.SL_THING
     size = layout.size
@@ -88,8 +89,8 @@ def profiles(gd, ravager, *, daytime_sky=None):
             continue
         at = thing * size
         # Static fixtures can have flags zero even while the draw list contains them.
-        # The native pass checks membership each frame. Reject an unloaded sprite here.
-        if struct.unpack_from("<H", data, at + layout.slot)[0] == 0xffff:
+        # The native pass checks membership each frame. Reject an unloaded sprite here: the game draws nothing for it yet.
+        if not wide and struct.unpack_from("<H", data, at + layout.slot)[0] == 0xffff:
             continue
         picture, = struct.unpack_from("<H", data, at + layout.picture)
         kind = npclights.source(data, at, npc_rules, ravager) if npc_rules else None
