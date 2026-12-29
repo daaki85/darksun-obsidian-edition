@@ -2234,7 +2234,7 @@
               "next": 52,
               "actions": [
                 {
-                  "message": "The matriarch steps up. 'What did you call our daughter, the night she was born? Go on. Everyone is listening.'"
+                  "message": "The matriarch calls down the passage. 'What did you call our daughter, the night she was born? Go on. Everyone is listening.'"
                 }
               ]
             }
@@ -6617,7 +6617,7 @@
     },
     {
       "rect": [60, 51, 7, 7],
-      "if": ["Patriarch unmasked", "Matriarch dead"],
+      "if": ["Patriarch unmasked", "Matriarch dead", {"gone": "Audience"}],
       "unless": "Signet given",
       "actions": [
         {"message": "The patriarch's signet ring lies on the floor of the hall."},

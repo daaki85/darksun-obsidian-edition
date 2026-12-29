@@ -87,6 +87,19 @@ class World:
 
 
 class Order(unittest.TestCase):
+    def test_the_signet_ring_lies_in_the_hall_only_after_the_fight(self):
+        # The box came at every step of the fight, and the ring couldn't be taken (played, 2026-12-29).
+        house = layout("tsalaxa-outpost.json")
+        ring = next(t for t in house["triggers"] if {"give": {"item": "signet"}} in t["actions"])
+        self.assertEqual(person(house, "Patriarch")["group"], "Audience")
+        flags = {"Patriarch unmasked", "Matriarch dead"}
+        self.assertFalse(World(flags).shows(ring))
+        world = World(flags, gone={"Audience"})
+        self.assertTrue(world.shows(ring))
+        world.run(ring["actions"])
+        self.assertIn("Signet given", world.flags)
+        self.assertFalse(world.shows(ring))
+
     def test_1456_bloom_first_still_carries_the_watchers_message(self):
         giants, tunnel = layout("giants-isle.json"), layout("collapsed-tunnel.json")
         gardener = person(giants, "Old Gardener")["talk"]

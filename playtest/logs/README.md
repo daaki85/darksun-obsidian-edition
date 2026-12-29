@@ -1160,3 +1160,5 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-28](2026-12-28-mixed-party-window.md) | A mixed party through 3.0.2's new things, talks and windows filmed in both games; the party walking out of the wide picture |
 | [2026-12-28](2026-12-28-typed-percent.md) | A % typed in the save window's name read as a print order (OpenDS's bug), its mend in both games, and the party's search said to miss the item on the pointer (never seen in play) |
 | [2026-12-28](2026-12-28-disguises-struck.md) | The ruler, the false patriarch and Dirssa struck before the talk: they died as their disguises, and now show their true forms and fight |
+||||||| 2cbacae80
+| [2026-12-28](2026-12-28-isles-small-texts.md) | The house agent offering work already done, the matriarch and the tribe said to move, the heir speaking as if days had passed: new lines, each seen |

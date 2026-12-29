@@ -827,7 +827,7 @@ class Crossing(unittest.TestCase):
         # (the old pilot goes by who of the family is dead: tests/test_talk_pilot.py)
         self.assertEqual({k: v for k, v in areastory.shared_flags("sl", isle).items() if k in house["flags"]},
                          {name: house["flags"][name] for name in (
-                             "Hired", "Pens freed", "Plea heard", "Daughter dead", "Matriarch dead", "Heir dead", "Told of the ruler", "Saw the pens")})
+                             "Hired", "Pens freed", "Plea heard", "Daughter dead", "Matriarch dead", "Heir dead", "Told of the ruler", "Saw the pens", "Paid for the raid")})
         self.assertEqual(areastory.shared_flags("sl", house),
                          {name: value for name, value in areastory.shared_flags("sl", house).items()
                           if name not in isle["flags"]} | {name: isle["flags"][name] for name in (
