@@ -134,6 +134,16 @@ COOL_TORCH, COOL_LANTERN = 7, 8  # (kinds 1 and 2 in the coin's blue-white: gear
 DARK_RADIUS = 60  # (the coin's: Daaki's, 2026-12-22)
 RADII = (30, 44, 60, 18, 24)  # (each kind's outer radius: dos/light_sizes.inc's, read from the helper when it has them)
 
+# How far a light goes by the Player's Handbook (Table 63, p. 118: torch 15 feet, hooded lantern 30, continual light 60, candle
+# 5, campfire 35, bonfire 50), a square being 16 dots and 5 feet: Dark Sun Recompiled's wide map draws them so, and says so
+# (nighttint.BOOK_AT). The same numbers are in its runtime/wide_glow.h (glow_book, fire_kind). The book names no banked coals,
+# and the darkness lantern's dark stays Daaki's.
+BOOK = {1: 48, 2: 96, CONTINUAL: 192, 4: 16, 5: RADII[4], DARKNESS: DARK_RADIUS, COOL_TORCH: 48, COOL_LANTERN: 96}
+CAMPFIRES = {7010, *range(ssiart.CAMPFIRE + 1, ssiart.CAMPFIRE + 70), *range(COPIED["sl", 260], COPIED["sl", 260] + AREAS)}
+BONFIRES = {8181}  # (the signal pyre; and Shattered Lands' gate of flames)
+BOOK_FIRES = {sequel: {**dict.fromkeys(CAMPFIRES | camps, 112), **dict.fromkeys(BONFIRES | bonfires, 160)}
+              for sequel, camps, bonfires in ((False, {43, 158, 260}, {1636, 1637}), (True, {648}, set()))}
+
 
 def centre(data: bytes, thing: int, kind_height: Tuple[int, int], ravager: bool) -> Tuple[int, int]:
     """A map light's centre on the map, as the helpers' WORLD_COLLECT puts it: the picture's middle across,
@@ -161,9 +171,9 @@ def reach(radii=RADII) -> Dict[int, int]:
     return {**dict(enumerate(radii, 1)), DARKNESS: DARK_RADIUS, COOL_TORCH: radii[0], COOL_LANTERN: radii[1]}
 
 
-def _scene(gd, ravager: bool, world: bytes, equipped: bytes, radii):
+def _scene(gd, ravager: bool, world: bytes, equipped: bytes, radii, book=False):
     """(the lights' [(kind, (x, y, radius))], a map thing's point): a party member's light at its feet 8 above,
-    as the helpers centre it, a map light's or a bearer's own."""
+    as the helpers centre it, a map light's or a bearer's own. BOOK: the reaches BOOK's, not RADII's."""
     layout = npclights.RAV_THING if ravager else npclights.SL_THING
     size = layout.size
     data = gd.guest.read(gd.ds * 16 + layout.things, COUNT * size)
@@ -171,21 +181,24 @@ def _scene(gd, ravager: bool, world: bytes, equipped: bytes, radii):
     def place(thing):
         x, y = struct.unpack_from("<hh", data, thing * size + layout.feet)
         return x, y - 8
-    sizes = reach(radii)
+    sizes = BOOK if book else reach(radii)
     out = [(equipped[t], place(t) + (sizes[equipped[t]],)) for t in range(4) if equipped[t] in CARRIED]
     for t in range(COUNT):
         kind = world[2 * t] & ~MARKS
         if kind in sizes:
-            out.append((kind, centre(data, t, (kind, world[2 * t + 1]), ravager) + (sizes[kind],)))
+            size_ = sizes[kind]
+            if book and kind in (1, 2):
+                size_ = BOOK_FIRES[bool(ravager)].get(struct.unpack_from("<H", data, t * size + layout.picture)[0], size_)
+            out.append((kind, centre(data, t, (kind, world[2 * t + 1]), ravager) + (size_,)))
     return out, place
 
 
-def lit_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII) -> Set[int]:
+def lit_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII, book=False) -> Set[int]:
     """The map things (combatants) standing in a light: inside the outer band of a party member's light, a map
-    light's or a bearer's own, the same octagon the helpers draw, and not of a continual darkness lantern's
-    (no light shines there). An attack at a lit target has no moonlight or starlight penalty, and by
+    light's or a bearer's own, the same octagon the helpers draw (BOOK: as wide as Dark Sun Recompiled draws it),
+    and not of a continual darkness lantern's (no light shines there). An attack at a lit target has no moonlight or starlight penalty, and by
     starlight may be a shot (NIGHT_HIT, UNSEEN: Combat & Tactics' Limited Visibility, 2026-12-09)."""
-    lights, place = _scene(gd, ravager, world, equipped, radii)
+    lights, place = _scene(gd, ravager, world, equipped, radii, book)
     if not any(kind != DARKNESS for kind, _ in lights):
         return set()
     out = set()
@@ -197,10 +210,10 @@ def lit_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII) ->
     return out
 
 
-def dark_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII) -> Set[int]:
+def dark_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII, book=False) -> Set[int]:
     """The map things standing in a continual darkness lantern's dark, but where continual light meets it
     (each cancels the other: the Player's Handbook's Continual Light)."""
-    lights, place = _scene(gd, ravager, world, equipped, radii)
+    lights, place = _scene(gd, ravager, world, equipped, radii, book)
     out = set()
     for thing in gd.combatants():
         if thing < COUNT:

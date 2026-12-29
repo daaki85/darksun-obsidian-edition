@@ -712,6 +712,8 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   turn at (311,26) (logs/2026-12-24-playthrough-wake.md).
 - **Pointer pictures left on the map**: run the test once with the fix taken out, or a zero means nothing. In Shattered Lands
   no way to raise the fault with the dust alone was found.
+- **The elves' fire in Shadow Square** ([log](logs/2026-12-29-book-light-reach.md)): it is put there as the party comes to Tyr by night. From a save in Tyr
+  set the clock (`clockset.py --sequel 57600`), go out with `startat.py --rav 0x3C 39 24` and back with `startat.py --rav 0x32 33 53`.
 - **`startat.py --rav` wants a region with its 0x** (`0x42`): a plain 42 is read as 2Ah and the game quits to DOS
   (logs/2026-12-24-playthrough-wake.md).
 

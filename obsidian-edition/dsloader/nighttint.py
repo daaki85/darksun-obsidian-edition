@@ -85,6 +85,7 @@ DARK_BANDS = (0.6, 0.46, 0.36)
 # The tables below go on as they are: the game's own 320x200 picture is drawn with them.
 EXACT_AT, EXACT_MARK = 0xFFFD8, b"LIT1"
 EXACT_SIZE = 12
+BOOK_AT, BOOK_MARK = EXACT_AT + EXACT_SIZE, b"BOOK"  # (it draws lights as far as the Player's Handbook says: worldlights.BOOK)
 TAIL_SPAN = 1 + 256 * (DARK_PAGE + len(DARK_BANDS))  # (NIGHT_ON to the last of them)
 
 
@@ -411,9 +412,10 @@ class NightTint:
                             world = bytes(borne)
                         self._world_region = scene
                         # (who stands in a light, for NIGHT_HIT's shot in the dark: at night only)
+                        book = guest.read(BOOK_AT, len(BOOK_MARK)) == BOOK_MARK
                         if night:
-                            self.lit = worldlights.lit_things(gd, rv, world, equipped, self._radii(guest, at))
-                        self.dark = worldlights.dark_things(gd, rv, world, equipped) if shroud else set()
+                            self.lit = worldlights.lit_things(gd, rv, world, equipped, self._radii(guest, at), book)
+                        self.dark = worldlights.dark_things(gd, rv, world, equipped, book=book) if shroud else set()
                     self._poll_equipment_at = now + 0.25
                 else:
                     equipped = self._carriers
