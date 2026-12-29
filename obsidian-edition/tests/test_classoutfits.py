@@ -1058,17 +1058,19 @@ class ElfOutfitTests(unittest.TestCase):
 
     def test_the_elves_sash_has_folds(self):
         """Every shade of the half-elves' sash, on the dots it had: only its colors change."""
-        for model in classoutfits.ELVES:
+        for model, role in product(classoutfits.ELVES, sorted(classoutfits.SASHED)):
             shades = set()
             for combat in (False, True):
-                with patch.object(classoutfits, "_folded_sash", side_effect=lambda image, fallen: image):
+                with patch.object(classoutfits, "_folded_sash", side_effect=lambda image, *_: image):
                     classoutfits.frames.cache_clear()
-                    flat = classoutfits.frames(classoutfits.SASHED, combat, model)
+                    flat = classoutfits.frames(role, combat, model)
                 classoutfits.frames.cache_clear()
-                for f, (old, new) in enumerate(zip(flat, classoutfits.frames(classoutfits.SASHED, combat, model))):
-                    with self.subTest(model=model, combat=combat, frame=f):
+                for f, (old, new) in enumerate(zip(flat, classoutfits.frames(role, combat, model))):
+                    with self.subTest(model=model, role=role, combat=combat, frame=f):
                         self.assertEqual([[-1 if p in classoutfits.SASH else p for p in row] for row in old.image],
                                          [[-1 if p in classoutfits.SASH else p for p in row] for row in new.image])
+                        if "Ranger" in role:  # (the cloak's dark teal is no sash)
+                            self.assertTrue(all(q == 69 for was, now in zip(old.image, new.image) for p, q in zip(was, now) if p == 69))
                         shades.update(p for row in new.image for p in row if p in classoutfits.SASH)
             self.assertEqual(shades, set(classoutfits.SASH))
 

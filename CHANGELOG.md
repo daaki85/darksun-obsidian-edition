@@ -78,7 +78,8 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 **Folds in the elves' sash** (both games, branch `claude/elf-sash-folds`; Daaki's ask)
 
 - **Changed**: the teal sash of an elf who is preserver, psionicist and thief, such as Ar'Anda, has folds in five shades on the map and in the small
-  figures, like the half-elves' *(it was one light line on one dark one)* (`classoutfits._folded_sash`).
+  figures, like the half-elves' *(it was one light line on one dark one)*. So has the sash of an elf psionicist who is cleric, preserver, cleric and
+  preserver, cleric and ranger, cleric and thief, or preserver and ranger (`classoutfits._folded_sash`).
 
 **Wider light on Dark Sun Recompiled** (both games, branch `claude/book-light-reach`; Daaki's choice, "the look and the rules")
 
