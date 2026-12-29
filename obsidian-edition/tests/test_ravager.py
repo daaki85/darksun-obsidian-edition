@@ -64,7 +64,7 @@ class TableTests(unittest.TestCase):
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
         self.assertEqual(own - {p.name for p in idle.patches(True)}, {"dual_spells", "view_dam_plus", "list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
-                               "area_holds_ask", "area_holds_kind_2", "area_holds_which", "area_holds_kind_3", "area_holds_fight", "area_holds_done", "area_holds_state", "web_time", "web_time_entry", "power_on_self", "power_on_self_far", "charm_kept", "charm_asked", "charm_noted", "charmed_defeat", "fight_in_cloud_from", "weapon_cast_mark", "weapon_cast_script", "undead_hurt", "undead_only", "dust_case", "dust_ends", "script_harm_kept", "save_always_closed", "body_used", "bodies_kept", "one_reply_keys", "spell_words_frame", "spell_words_stay", "reply_numbers", "reply_number_keys", "look_box_keys", "look_box_hears", "field_escape", "field_escape_key", "field_escape_on", "defeat_keys", "swap_place", "roster_scroll", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "end_move_waits", "script_item_page", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
+                               "suffocating_ends", "area_holds_ask", "area_holds_kind_2", "area_holds_which", "area_holds_kind_3", "area_holds_fight", "area_holds_done", "area_holds_state", "web_time", "web_time_entry", "power_on_self", "power_on_self_far", "charm_kept", "charm_asked", "charm_noted", "charmed_defeat", "fight_in_cloud_from", "weapon_cast_mark", "weapon_cast_script", "undead_hurt", "undead_only", "dust_case", "dust_ends", "script_harm_kept", "save_always_closed", "body_used", "bodies_kept", "one_reply_keys", "spell_words_frame", "spell_words_stay", "reply_numbers", "reply_number_keys", "look_box_keys", "look_box_hears", "field_escape", "field_escape_key", "field_escape_on", "defeat_keys", "swap_place", "roster_scroll", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "end_move_waits", "script_item_page", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
                                "light_swap_effect", "light_clear", "light_load", "light_draw", "light_draw_next",
@@ -1259,6 +1259,7 @@ class GameFileTests(unittest.TestCase):
                              | set(ravobjects.item_names(own))  # (the named items' names)
                              | set(ravobjects.mind_bar_bracelet(own))  # (the crypt's bracelet of Mind Bar)
                              | set(ravobjects.still_script(own))  # (the Lower Mines' animation with no step)
+                             | set(ravobjects.stand_in_picture(own))  # (the Underdark cells' stand-in)
                              | set(ravobjects.coin_heap_name(own))  # (the coins named Fountain)
                              | {("ALL ", 2)}  # Great Feyr, also in object 494
                              | set(ravobjects.item_prices(own))  # (the prices out of line)
@@ -2241,6 +2242,36 @@ class WakeSlips(unittest.TestCase):
         self.assertEqual(loop[7].args, [("n", gpl.PARTY), ("var", 133, 0)])
         self.assertEqual(loop[9].args, [("n", 0x75D)])
 
+    def test_awards_too_big_for_a_signed_word(self):
+        """The Elder Brain's 100,000 and the giants' village's 200,000, run through the scripts' own commands."""
+        from pathlib import Path
+        from dsloader import gpl
+        data = (Path(WOTR) / "GPLDATA.GFF").read_bytes()
+        fixed, _ = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
+
+        def paid(source, script, at, end):
+            scripts, fields = gpl.load_scripts(source)
+            ops = {op.at: op for op in gpl.decode(scripts["GPL ", script], fields)}
+            places, total, left = sorted(ops), 0, 0
+            while at != end:
+                op, after = ops[at], places[places.index(at) + 1] if at != places[-1] else end
+                value = [left if a[:2] == ("var", 133) else a[1] for a in op.args if a[0] in ("n", "var")]
+                if op.code == 0x16:
+                    left = value[0]
+                elif op.code == 0x21:
+                    total += (value[1] + 0x8000 & 0xFFFF) - 0x8000  # (the game pays a signed word)
+                elif op.code == 0x7F:
+                    left -= value[1]
+                elif op.code == 0x18:
+                    test = left > 30000
+                elif op.code == 0x63 and not test or op.code == 0x64:
+                    after = value[0]
+                at = after
+            return total
+
+        self.assertEqual([paid(source, 91, 0x13DD, 0x1400) for source in (data, fixed)], [-42144, 100000])
+        self.assertEqual([paid(source, 118, 0x1D19, 0x1D21) for source in (data, fixed)], [3392, 200000])
+
     def test_switch_roll_survives_when_all_three_creatures_are_far(self):
         from pathlib import Path
         from dsloader import gpl, scriptchecks
@@ -2320,7 +2351,8 @@ class WakeSlips(unittest.TestCase):
         fixed, _ = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
         scripts, fields = gpl.load_scripts(fixed)
         for r in ravscripts.MASTER_DETOURS + ravscripts.SCRIPT_DETOURS:
-            if r.script not in (54, 55, 65, 118, 235, 246, 253) and not r.what.startswith("deserters_"):
+            if r.script not in (54, 55, 57, 65, 118, 235, 246, 253) and not r.what.startswith("deserters_") \
+                    or r.what == "village_xp":  # (a loop: test_awards_too_big_for_a_signed_word)
                 continue
             with self.subTest(r.what):
                 key = ("MAS " if r in ravscripts.MASTER_DETOURS else "GPL ", r.script)
