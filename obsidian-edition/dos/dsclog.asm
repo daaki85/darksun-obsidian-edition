@@ -6117,7 +6117,7 @@ PK_TITLE_Y    equ 0x860D4 - 0x860C5 ;   "push 46h": the lines' place)
 PK_GAME_WIDTH equ 0x9F
 PK_GAME_Y     equ 0x46
 PK_PICK_WIDTH equ 214               ; (weaponpages.PICK_WIDTH, PICK_TITLE_Y: the lines under the slots)
-PK_PICK_Y     equ 7 + 4 * 34 + 3
+PK_PICK_Y     equ 7 + 4 * 34
 PK_PICK_X     equ (320 - 214) / 2   ; (the window's place, "push 2B0050h" before PROBE_PK_WIN: centred,
 PK_FIRST_Y    equ 0x7F              ; (PROBE_PK_TITLE's: the game's "push 46h" takes a byte, signed, and
                                     ;   PK_PICK_Y is past it: no lines there, PK_HOVER puts the title)

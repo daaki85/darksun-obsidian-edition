@@ -36,7 +36,7 @@ PICK_COUNT_GAP = 39  # (the picks left, this far before EXIT, as in the psionici
 # (Wake of the Ravager's: the game looks for a map picture in RESOURCE.GFF first, and OBJEX.GFF's 3022 is a piece of
 # the Cosmos temple's floor, which showed the crossed swords instead. A number none of its files has.)
 RAV_PICK_BACKGROUND = 10990
-PICK_TITLE_Y = PICK_TOP + PICK_ROWS * PICK_PITCH + 3
+PICK_TITLE_Y = PICK_TOP + PICK_ROWS * PICK_PITCH
 PICK_BACKGROUND = 3022  # (BMP chunks)
 WIND_WIDTH, WIND_HEIGHT, WIND_BACKGROUND = 0xBE, 0xC0, 0xC2
 BUTN_SIZE = 0x28  # a button's width and height

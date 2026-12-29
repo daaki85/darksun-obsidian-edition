@@ -31376,7 +31376,7 @@ PK_PICK_SECOND equ 0xFD             ; (the weapon window's: its backdrop's own n
 PK_GAME_WIDTH  equ 0x9F
 PK_GAME_Y      equ 0x46
 PK_PICK_WIDTH  equ 214              ; (weaponpages.PICK_WIDTH, PICK_TITLE_Y: the lines under the slots)
-PK_PICK_Y      equ 7 + 4 * 34 + 3
+PK_PICK_Y      equ 7 + 4 * 34
 PK_FIRST_Y     equ 0x7F             ; (PK_TITLE's: the game's "push 46h" takes a byte; no lines drawn there)
 PK_PICK_X      equ (320 - 214) / 2  ; (the window's place, centred: weaponpages.PICK_HEIGHT 182)
 PK_PICK_TOP    equ (200 - 182) / 2
