@@ -86,3 +86,27 @@ def object_chunks(chunks):
                 out["RDFF", HELM] = dataitems.item_object(item, worldgear.header_numbers(chunks)[109])
                 break
     return out
+
+
+def fields_obelisk(gd):
+    """The Fields stone's saved frame can be backwards. Only GPL 83's gem flag counts."""
+    if gd.region() != 0x26 or not gd.flags_ready():
+        return
+    from . import sprites
+    stones = gd.things_of(1346)
+    if len(stones) != 1:
+        return
+    at = gd.ds * 16 + sprites.MAP_ENTRIES + stones[0] * sprites.MAP_ENTRY_SIZE
+    rec = gd.guest.read(at, sprites.MAP_ENTRY_SIZE)
+    if struct.unpack_from("<HH", rec, sprites.MAP_PICTURE) != (1534, 1346):
+        return
+    # SCMD 113 starts with the full socket. MAS 38 toggles it only before
+    # encounter 255. Neither that encounter nor the picture owns the gem.
+    frame = int(gd.flag(348))
+    if rec[0] & 0x11 == 0x10 and rec[0x11] in (0, 1) and rec[0x11] != frame:
+        # As in idle.Waker, run the matching step. Changing only the cached
+        # frame lets the game restore the old one on the next redraw.
+        if gd.guest.read(at, sprites.MAP_ENTRY_SIZE) != rec:
+            return
+        gd.guest.write(at + 0x17, bytes([1 - frame]))
+        gd.guest.write(at + sprites.MAP_FLAGS, bytes([rec[sprites.MAP_FLAGS] | sprites.MAP_CHANGED]))
