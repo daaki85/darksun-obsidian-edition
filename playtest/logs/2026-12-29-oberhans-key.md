@@ -24,4 +24,6 @@ Learned:
 - **A plain chest isn't in the list**: a held thing put on one in Shattered Lands takes its place and lifts the chest onto the pointer.
 - After a step with an item on the pointer the mode is back at 1 with the item still held; right-clicks on bare floor go round to it (mode 3).
 
-Not played: Dark Sun Recompiled, which needs new entry lists for these helpers.
+**Dark Sun Recompiled** (the branch claude/release-3-0-4 at a27649fac, both helpers lifted anew, `ravager-aurumvorax`): the key picked up with the eye,
+the party put at the door (square 107,8), three right-clicks to have the key back on the pointer, and a click on the door at map 1723,104 opens it.
+A click on the figures then gives the key to a member. Shattered Lands' side was not played there.
