@@ -145,12 +145,12 @@ With the mod, the wide view shows both games in far more colours than their own 
   light. At night it is easier to hit whoever stands in that light, friend or foe ([the rule](PLAYER-GUIDE.md#hitting)).
 - **Shadows and dust** are soft, and you can half see through a hidden figure.
 - **Ground, water and walls** have more shades. Lava and fires glow, and water gets deeper away from its shore.
-- **In Wake of the Ravager** the map is lighter, and your party has its colours from Shattered Lands.
+- **In Wake of the Ravager** the map is lighter, and your party has the same colours as in Shattered Lands.
 
 ![Lava in Shattered Lands and a pond in Wake of the Ravager, each without and with Richer map colors: the lava lights the rock beside it, and the pond is a deeper blue in the middle](docs/wide-rich-map.png)
 
 If you like the old look better, you can turn off **Full color light**, **Richer map colors** and **Lighter map in Wake of the Ravager**
-[on the Options tab](#its-switches-on-the-options-tab). Your party in Wake keeps its colours from Shattered Lands.
+[on the Options tab](#its-switches-on-the-options-tab). Your party in Wake still has the same colours as in Shattered Lands.
 
 ### The inventory and shops in the wide view
 

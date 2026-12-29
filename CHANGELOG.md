@@ -71,7 +71,7 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 **A dark violet hood for a preserver who is a thief** (both games, branch `claude/dark-violet-hoods`; Daaki's choice, seen on Ar'Anda)
 
 - **Changed**: the hood of an elf or half-elf who is both preserver and thief is dark violet on the map and in the small figures *(it was the preserver's
-  bright purple, nearly black in Wake's 256 colors)*. Dark Sun Recompiled shows its folds in five violets of its own, DOSBox in the nearest two of the
+  bright purple, nearly black in Wake's 256 colors)*. Dark Sun Recompiled shows its folds in five violets the games never had, DOSBox in the nearest two of the
   game's colors. The cloth below it stays purple, and so do a Cleric's cloak and Cilla's (`classoutfits._dark_hood`).
 - **Dev**: a figure can have colors neither game has (`owncolors.OURS`); Shattered Lands gets a file for them, `OWNHOME.DAT`.
 
@@ -128,18 +128,18 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 
 **Soft shadows, dust and hidden figures, on Dark Sun Recompiled** (branch `claude/soft-shade-and-dust`)
 
-- **New** (both games; the drawing is in Recompiled, nothing of the mod's code changed): a shadow has the colors of its own ground and a soft edge, a puff of
+- **New** (both games; the drawing is in Recompiled, nothing of the mod's code changed): a shadow is a darker shade of the ground it falls on, with a soft edge, a puff of
   dust is a cloud, and a hidden figure is half seen in all its colors. Walls in Wake of the Ravager now shade the dirt as they do the stone. It goes
   with **Full color light**.
 
-**Shattered Lands' own colors on Wake of the Ravager's party, on Dark Sun Recompiled** (branch `claude/own-map-colors`)
+**Shattered Lands' colors for the party in Wake of the Ravager, on Dark Sun Recompiled** (branch `claude/own-map-colors`)
 
 - **New**: the party's figures, their gear and the druid's wyvern, mastyrial and jaguar have the colors they were drawn in for Shattered Lands, no
   longer the nearest of the sequel's 256, on Recompiled's wide map. DOSBox looks as before, and Shattered Lands always had them.
 - **Dev**: `owncolors.py` writes them to `OWNCOLOR.DAT` beside `OBJEX2.GFF`, and adds to it as the party's gear changes. No helper changes.
   `tests/test_owncolors.py`.
 
-**Shattered Lands' own colors in Wake of the Ravager's windows, on Dark Sun Recompiled** (branch `claude/own-window-colors`)
+**Shattered Lands' colors for Wake of the Ravager's windows, on Dark Sun Recompiled** (branch `claude/own-window-colors`)
 
 - **New**: the inventory, talk, shop and character creation screens, the game menu, portraits, buttons and item pictures have the colors they were
   drawn in for Shattered Lands, no longer the nearest of the sequel's 256, in Recompiled's wide view. DOSBox looks as before.

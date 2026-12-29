@@ -419,7 +419,7 @@ You can choose [the window's size and a filter for the picture](ENGINES.md#the-p
 - [A light reaches as far](PLAYING-WITH-THE-MOD.md#day-and-night) as the *Player's Handbook* says.
 - Lava and fires glow, water gets deeper away from its shore, and sand and stone vary in colour.
 - Magic weapons and armour gleam, and items with a name of their own flicker, ripple, swell or spark.
-- The map is lighter, and your party has its colours from Shattered Lands. **Wake of the Ravager only.**
+- The map is lighter, and your party looks as it does in Shattered Lands, colours included. **Wake of the Ravager only.**
 - If a new save comes out damaged, [you can keep the older one](PLAYING-WITH-THE-MOD.md#saving-and-loading).
 
 ## Wake of the Ravager
