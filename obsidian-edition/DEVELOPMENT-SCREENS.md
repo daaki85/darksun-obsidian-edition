@@ -1667,6 +1667,13 @@ isn't 0, whatever the thing is and however many) and the four floating labels
   most of the rings' share.
 - No switch since 2026-12-19: nothing shows until Alt is held (`show_usable` is in `game.ALWAYS_ON`).
 
+**The rings without Alt** (`clicknear.py`). `PROBE_HIT` runs the game's own finder on a copy of its arguments (it changes the
+pointer's column itself, over a mirrored picture) and, where that finds nothing with the walk arrow or the look up, asks
+`HIT_NEAR`: the thing in the Loader's list `CLICK_NEAR` whose ring or picture's box holds the pointer, the nearest ring middle
+winning. The list has the 16 nearest the pointer of the things with a picture up to 48 by 32, no doors, people or scenery, and none in a
+fight. It is after the labels' click byte in DSCLOG's tail, and in `RING_TAB`'s 199 bytes past `MAP_COUNT` in DSCLOG2's far block.
+Tests: `tests/test_clicknear.py`, and `HitNearTests` of `tests/test_dsclog_drawing.py` (both helpers).
+
 Tests: `tests/test_usable.py` (what is marked on a made-up map: people, foes, doors, containers,
 bodies, items, things with a trigger; not the party, the dead, secret doors or scenery; the
 trigger lists walked; Alt's flag and a stuck one; the rings' table and colours shared with the

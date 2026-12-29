@@ -1167,6 +1167,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-28](2026-12-28-draj-evening.md) | Draj's endings, the old pens and the three side stories on 3.0.2; the ambush at the grate out of the house |
 | [2026-12-29](2026-12-29-isles-last-finds.md) | The Isles' last small finds: whose pack is full, the killed shaman, the robe, the trader's ring in the log, the pilot in a fight, the vent's name |
 | [2026-12-28](2026-12-28-release-3-0-3.md) | The 3.0.3 and 0.3.3 builds before their release: two-handed weapons picked up, Balkazar's temple with four |
+| [2026-12-29](2026-12-29-small-things-clicks.md) | A click inside a small thing's ring takes it, both games |
 | [2026-12-29](2026-12-29-quick-preferences.md) | Both games keep the difficulty and effects volume after F5 and F9 |
 | [2026-12-29](2026-12-29-full-disk-and-clouds.md) | Both games: saving on a full disk, and quest foes killed by a lasting cloud |
 | [2026-12-29](2026-12-29-spell-lengths.md) | How long Reverse Winds, Blade Barrier and Wall of Thorns stay, by the books, read from the event queue in both games |

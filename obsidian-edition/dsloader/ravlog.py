@@ -26,7 +26,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import clicknear, aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ravview, ring, rings, \
     gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, unreached, usable, wallshade, weaponchoice
 
@@ -820,6 +820,7 @@ RAV_FIGHT_KEYS = {
              "DOOR_TYPES": (41,), "BODIES": (2200,), "NAMELESS": {}},
 }
 TYPE_FIELDS = {0: 0, 2: 1, 4: 2, 6: 3, **{sl: sl - 4 for sl in range(8, 19)}}  # SL's offset -> the sequel's
+RING_THINGS = 0x141  # (the things DSCLOG2 rings, its MAP_COUNT; RING_TAB's bytes past them are clicknear.py's list)
 TYPES_SHOWN = 256  # (the types a read of the table may name: SL's layout served for this many)
 
 
@@ -1862,6 +1863,7 @@ class RavDiceLog(dicelog.DiceLog):
         # (and its rings: RINGS_ON, RED and RING_TAB as last written were the old helper's, and kept, RINGS_ON was
         # never set in the new one: no ring for Tab or Alt after a restart. SL's attach makes its Rings anew)
         self._rings_on = self._red_at = self._gold = self._ring_tab = None
+        self._click_near = clicknear.ClickNear()
         # (and the dust's LIGHT: made for the old helper's count of palette changes, which the new one's may match,
         # so its DUST_ON was never set. The combat log's panel forgets its own in the base attach)
         self._dust_light = None
@@ -2230,9 +2232,9 @@ class RavDiceLog(dicelog.DiceLog):
         tab_at = far + struct.unpack("<H", self.guest.read(hdr + rings.TSR_RING_TAB, 2))[0]
         red_at = far + struct.unpack("<H", self.guest.read(hdr + rings.TSR_RED, 2))[0]
         changes = self._dac_changes()
-        with self._writable([(tab_at, rings.THINGS), (red_at, 256), (hdr + FK_VIEW_REDRAW, 2),
+        with self._writable([(tab_at, RING_THINGS), (red_at, 256), (hdr + FK_VIEW_REDRAW, 2),
                              (hdr + rings.TSR_RINGS_ON, 2)]):
-            want = table or bytes(rings.THINGS)
+            want = (table or bytes(RING_THINGS))[:RING_THINGS]
             dac = lambda: self.guest.read(far + struct.unpack("<H", self.guest.read(hdr + rings.TSR_DAC, 2))[0], 768)
             if table is not None and self._gold != changes:  # (gold, made again when the palette changes)
                 self.guest.write(red_at, rings.gold_table(dac(), RED_FIRST, RED_LAST))
@@ -2290,6 +2292,14 @@ class RavDiceLog(dicelog.DiceLog):
         with self._writable(self._squares_ranges()):
             self._squares.update(self.game, self.tsr_hdr, self.show_squares and self.squares_shown, self._dac_changes())
         self._marks(now)  # (Alt's rings: the view scrolled, the names nearest the pointer)
+        at = self._click_near_at()
+        with self._writable([(at, clicknear.SIZE)]):
+            self._click_near.update(self.game, at, now)
+
+    def _click_near_at(self) -> int:
+        """Where DSCLOG2's CLICK_NEAR is (clicknear.py): in its far block, in RING_TAB's bytes past the things it reads."""
+        far, tab = (struct.unpack("<H", self.guest.read(self.tsr_hdr + n, 2))[0] for n in (rings.TSR_FAR_SEG, rings.TSR_RING_TAB))
+        return far * 16 + tab + RING_THINGS
 
     _next_squares = 0.0
 

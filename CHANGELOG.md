@@ -71,6 +71,22 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: the obelisk in the Fields of Draj shows its gem only after the party puts it in.
 - **Fixed**: Wake’s log identifies three keys and the lemon, and says who uses Devouring Brain on whom.
 
+=======
+
+**Effect names** (Shattered Lands)
+
+- **Fixed**: Friends and the other new effects use the same capitals as Mirror Images. Spell names on USE stay in capitals.
+
+**Lasting areas** (both games)
+
+- **Fixed**: A cloud or wall that brings a foe down lets the quest hear of it before the body leaves the map.
+
+**Clicks on small things** (both games)
+
+- **Fixed**: with Walk or Look, a click anywhere inside the ring or the picture of a body, some bones, a bag or an item on the floor is a click on
+  it, not only one on its drawn dots. The games' own search still comes first, and clicks outside the ring do what they did. The
+  original's fault. (`dsloader/clicknear.py`; `HIT_NEAR` in both helpers: Shattered Lands' segment 16 bytes, Wake of the Ravager's upper memory 192.)
+
 **Saving on a full disk** (both games)
 
 - **Fixed**: with no room on the disk the game shows NO ROOM ON DISK and saves nothing. It cut its working file short before, and the next save
