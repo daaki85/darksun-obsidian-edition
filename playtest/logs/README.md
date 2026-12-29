@@ -1169,6 +1169,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-28](2026-12-28-release-3-0-3.md) | The 3.0.3 and 0.3.3 builds before their release: two-handed weapons picked up, Balkazar's temple with four |
 | [2026-12-29](2026-12-29-small-things-clicks.md) | A click inside a small thing's ring takes it, both games |
 | [2026-12-29](2026-12-29-wards-newer-faults.md) | ElWardoLoco's newer faults: a refused purchase in both games, the Clouds' mounds, Strength of One, a foe's Prayer, the end of a hold |
+| [2026-12-29](2026-12-29-sunray-and-magma-golem.md) | Wake: Sunray leaves those who save alone, and the Magma Golem's fire burns on for those who fail |
 | [2026-12-29](2026-12-29-quick-preferences.md) | Both games keep the difficulty and effects volume after F5 and F9 |
 | [2026-12-29](2026-12-29-full-disk-and-clouds.md) | 3.0.4's plays: saving on a full disk, quest foes killed by a lasting cloud, S, T, El's temple |
 | [2026-12-29](2026-12-29-spell-lengths.md) | How long Reverse Winds, Blade Barrier and Wall of Thorns stay, by the books, read from the event queue in both games |

@@ -2450,6 +2450,13 @@ PATCHES: Tuple[Patch, ...] = (
     # ... and a saving throw a script asks for with a penalty that took it below 0 wrapped round to 200 and more, and
     # saved: compared with its sign now
     Patch("script_save_sign", 0x8DFBD, bytes.fromhex("73"), bytes.fromhex("7d")),
+    # Two powers that hurt whoever made the saving throw, by the books (ElWardoLoco asked about both; the user's
+    # choice, 2026-12-29; tests/test_ravwardfaults.py). Sunray (power E3h) blinded a creature that saved for half the time: a living
+    # one that saves isn't blinded (Player's Handbook p. 235). The branch for a save is never taken now
+    Patch("sunray_saved", 0x65760, bytes.fromhex("7503"), bytes.fromhex("9090")),
+    # ... and the Magma Golem's fire (power 12Ah: 10d6, half on a save) gave its 3d6 more to those who saved: a failed
+    # save is what sets a creature on fire (Terrors Beyond Tyr). "je" made "jne"
+    Patch("magma_golem_fire", 0x657C7, bytes.fromhex("74"), bytes.fromhex("75")),
     # ... and a psionic power that isn't an attack goes to its user, not to the foe it stands against (SL's power_on_self;
     # dos/rav_power_on_self.asm)
     Patch("power_on_self", 0x5F4B2, bytes.fromhex(

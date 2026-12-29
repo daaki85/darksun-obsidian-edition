@@ -132,6 +132,13 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
   fight goes on asks each member's own record. Program changes in both DSUN.EXE, no helper: Recompiled needs a new lift.
 - **Dev**: `tests/test_ravwardfaults.py` runs the games' own code, mended and not.
 
+**Two powers that harmed whoever made the save** (Wake of the Ravager, branch `claude/sunray-by-the-book`, ElWardoLoco's questions)
+
+- **Changed**: Sunray no longer blinds a living creature that makes its save. It was blind for half the time (`sunray_saved`; Player's
+  Handbook p. 235).
+- **Changed**: the Magma Golem's fire burns on for its 3d6 more on those who fail the save, not on those who make it (`magma_golem_fire`;
+  Terrors Beyond Tyr). Both are in Wake's DSUN.EXE, no helper: Recompiled needs a new lift.
+
 **Legcrusher in the arena's gate** (Shattered Lands, branch `claude/legcrusher-in-gate`)
 
 - **Fixed**: Legcrusher walks home once Kurzak has met the party himself. He stood where he was, and in the gate he shut the party in until

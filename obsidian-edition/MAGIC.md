@@ -607,7 +607,7 @@ The spells of [level 6](#new-priest-spells) and of [levels 8 to 10](#other-high-
 | Soothe | Gives extra hit points for a time, but −2 to hit. |
 | Spike Growth, Spike Stones | Covers the ground with spikes. Keep your party off it. |
 | Strength of One | Gives the whole group the Strength of its strongest member. |
-| Sunray | Blinds for 1d3 rounds, and hurts the undead as well. |
+| Sunray | Blinds whoever fails a save for 1d3 rounds, and hurts the undead as well. |
 | Symbol of Hopelessness | Its victims can't attack. |
 | Symbol of Pain | Its victims have −4 to hit and 2 less Dexterity, for 2d10 turns. |
 | Symbol of Persuasion | Its victims fight for you, for 2d10 turns. |

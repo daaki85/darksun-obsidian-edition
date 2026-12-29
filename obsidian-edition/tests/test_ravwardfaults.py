@@ -1,5 +1,5 @@
 """Faults of the games' own that ElWardoLoco found (ravager.py's purchase_refused, prayer_side, strength_of_one_*,
-fight_member_record, hold_ends, script_save_sign; gamepatch.py's purchase_refused): the game's own code, patched and
+fight_member_record, hold_ends, script_save_sign, sunray_saved, magma_golem_fire; gamepatch.py's purchase_refused): the game's own code, patched and
 not, run in an emulated CPU on made-up creatures and effects. Needs unicorn and the games' files (DSUN_SL, DSUN_WOTR)."""
 
 import os
@@ -184,6 +184,27 @@ class WakeTests(unittest.TestCase):
             run.mu.mem_write(SS * 16 + BP - 2, bytes([12, 8]))
             run.write(SS, BP + 0x0C, bonus)
             self.assertEqual(run.go(0x8DFB1, [0x8DF8E, 0x8DFBF], {}), end)
+
+    def after_a_save(self, name, start, saved, patched):
+        """What the power's own code does to a target of 3: [(the call, its first words)]."""
+        run, seen = self.run_of(name, patched=patched), []
+        run.mu.mem_write(SS * 16 + BP + 0x10, bytes([saved]))
+        run.write(SS, BP + 0x18, 6)
+        run.write(SS, BP + 0x12, 0x100)
+        end = run.go(start, [0x657E6], {(0xB0, 0x391D): lambda q: q.reg("ax", 11),
+                                        (0x608, 0x39): lambda q: seen.append(("effect", q.arg(0), q.arg(3))),
+                                        0x66CE5: lambda q: seen.append(("harm", q.arg(0), q.arg(3)))}, di=3)
+        self.assertEqual((end, run.reg("sp")), (0x657E6, BP - 0x400))
+        return seen
+
+    def test_sunray_leaves_a_creature_that_saves_alone(self):
+        for patched, saved, seen in ((True, 1, []), (True, 0, []), (False, 1, [("effect", 3, 10)]), (False, 0, [])):
+            self.assertEqual(self.after_a_save("sunray_saved", 0x6575C, saved, patched), seen)
+
+    def test_the_magma_golems_fire_goes_on_without_a_save(self):
+        for patched, saved, seen in ((True, 1, []), (True, 0, [("harm", 3, 11)]), (False, 1, [("harm", 3, 11)]),
+                                     (False, 0, [])):
+            self.assertEqual(self.after_a_save("magma_golem_fire", 0x657C3, saved, patched), seen)
 
     def test_the_fight_asks_the_members_own_record(self):
         for patched, record in ((True, 9), (False, 2)):
