@@ -40,7 +40,7 @@ Every added lasting area then checked against its book and played again (DOSBox;
 |---|---|---|---|
 | Reverse Winds (Wake, caster 30) | 10 turns a level, *Dragon Kings* p. 128 | 21,600 | 180,021 |
 | Mountainous Barrier (Wake) | 1 day, *Dragon Kings* p. 130 | no end (Wall of Stone's row) | 86,581 |
-| Blade Barrier (Shattered Lands, caster 15) | 3 rounds a level, *Player's Handbook* p. 288 | a round a level (Wall of Fire's row) | 2,841 |
+| Blade Barrier (Shattered Lands, caster 15) | 3 rounds a level, *Player's Handbook* p. 288 | a round a level (Wall of Fire's row) | 2,901 |
 | Wall of Thorns (Shattered Lands, caster 15) | 1 turn a level, *Player's Handbook* p. 291 | a round a level (Wall of Fire's row) | 9,201 |
 
 - The seconds past the book's time are the row's own offsets (its +0Eh and +10h). Wake's own Blade Barrier and Wall of Thorns had the book's rows already.
