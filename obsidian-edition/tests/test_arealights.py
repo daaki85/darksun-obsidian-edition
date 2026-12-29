@@ -112,8 +112,9 @@ class Running(unittest.TestCase):
             at = shape.things + 6 * shape.size
             struct.pack_into("<H", memory, at + shape.picture, picture)
             struct.pack_into("<H", memory, at + shape.slot, 0xffff)
-            gd = Mock(ds=0, area_lights={}, staged_npc_lights={})
-            gd.guest.read.side_effect = lambda a, n: bytes(memory[a:a + n])
+            gd = self.scene(rv, 1)
+            gd.area_lights = {}
+            gd.guest.read.side_effect = lambda a, n, memory=memory: bytes(memory[a:a + n])
             rules = worldlights.RAV if rv else worldlights.SL
             with self.subTest(rv=rv):
                 self.assertEqual(self.lights(gd, rv), {})
