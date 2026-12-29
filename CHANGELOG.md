@@ -65,6 +65,11 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed** (Wake of the Ravager): the victory in El’s temple can no longer pay twice.
 - **Fixed** (both games): the shop’s S key leaves quest items such as the Stone Pick in the pack.
 - **Docs**: explain bleeding in the first fight and how to eat fruit from the item page.
+- **Fixed**: corrected quest dialogue, combat messages, loot and the indoor checks in Tyr.
+- **Fixed**: Enter now gives the shooting hint when a held archer can reach the target.
+- **Fixed**: Wake’s Alt key now marks Reyhan and other people drawn as scenery who have something to say.
+- **Fixed**: the obelisk in the Fields of Draj shows its gem only after the party puts it in.
+- **Fixed**: Wake’s log identifies three keys and the lemon, and says who uses Devouring Brain on whom.
 
 **Saving on a full disk** (both games)
 
@@ -90,6 +95,7 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: the Fear Maze's ruler, the false patriarch and the false Dirssa show their true forms and fight when they are struck before the talk. They died
   as their disguises, and the prisoner in his cell now slips away.
 - **Fixed**: 68 more slips of wording in the talk.
+
 **Effect names** (Shattered Lands)
 
 - **Fixed**: Friends and the other new effects use the same capitals as Mirror Images. Spell names on USE stay in capitals.
@@ -97,18 +103,6 @@ Releases, newest first (2.20.0 and older in the archive):
 **Lasting areas** (both games)
 
 - **Fixed**: A cloud or wall that brings a foe down lets the quest hear of it before the body leaves the map.
-
-**Fixed**. Corrected quest dialogue, combat messages, loot and the indoor checks in Tyr.
-
-Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
-
-**Fixed**. Enter now gives the shooting hint when a held archer can reach the target.
-
-**Fixed** Wake’s Alt key now marks Reyhan and other people drawn as scenery who have something to say.
-
-**Fixed** The obelisk in the Fields of Draj shows its gem only after the party puts it in.
-
-**Fixed** Wake’s log identifies three keys and the lemon, and says who uses Devouring Brain on whom.
 
 **Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)
 
