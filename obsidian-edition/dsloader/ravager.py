@@ -2681,6 +2681,10 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # choice of 2026-12-06: the record slips, and Ironskin and Bestow Curse as Shattered Lands'):
     # Lower Resistance 1 turn + 1 round a level (+4 1d1 -> 10, Shattered Lands' 1Ah)
     "lower_resistance_turn": (64, 0x04, b"\x11", b"\x1a"),
+    # Names on the USE screen and in the log: "MIND BLANK WIZARD", and "PROTECTION FROM EVIL 10" without its feet
+    # (31 letters at most)
+    "mind_blank_name": (95, 0x20, b"MIND BLANK WIZARD", b"MIND BLANK" + bytes(7)),
+    "evil_radius_name": (182, 0x20, b"PROTECTION FROM EVIL 10" + bytes(6), b"PROTECTION FROM EVIL, 10 FEET"),
     # Sand Spray: 1d10 damage (+1Dh one die of the record's d10) that a save stops (+12h 80h), Blind 1d6 rounds
     "sand_spray_damage": (160, 0x1D, b"\x01", b"\x09"),
     "sand_spray_negates": (160, 0x12, b"\x42", b"\xc2"),
@@ -2689,6 +2693,18 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # Hands' range and cone (Earth, Air, Fire, and Water p. 82: a cone from the caster)
     "sand_spray_range": (160, 0x01, b"\xfe\xff", b"\x28\x00"),
     "sand_spray_reach": (160, 0x09, b"\x01", b"\x28"),
+    # Channel Stench (priest 2nd): OUT OF RANGE but at the caster's own feet (a cone of range 0; played 2026-12-28), where
+    # the priest "expels it toward his opponents" (Earth, Air, Fire, and Water p. 78). Sand Spray's range; its area
+    # (43h, a cloud that lasts) takes those round the caster too, the caster among them, as before: left
+    "channel_stench_range": (130, 0x01, b"\x00\x00", b"\x28\x00"),
+    # Symbol of Pain and Symbol of Persuasion (priest 7th): their range -2 took the caster's own square alone, any other
+    # OUT OF RANGE (played 2026-12-28). Symbol of Hopelessness's 1Ch, a step away: the book's touch for all three
+    "symbol_pain_range": (229, 0x01, b"\xfe\xff", b"\x1c\x00"),
+    "symbol_persuasion_range": (230, 0x01, b"\xfe\xff", b"\x1c\x00"),
+    # Crumble (priest 5th): no damage dice in its record, so it did nothing (played 2026-12-28). 1d6 for every 3 caster
+    # levels, no save, to undead alone (400h: PATCHES' undead_only), as the manual and Earth, Air, Fire, and Water p. 88
+    "crumble_damage": (193, 0x1C, b"\x00\x01\x00", b"\x20\x03\x06"),
+    "crumble_undead": (193, 0x12, b"\x40", b"\x44"),
     # Improved Slow (wizard 6th): its slot was spent and nobody rolled a save, aimed at a foe or drawn through them
     # (target kind 2, a wall, with no width; played 2026-12-28). Slow's, a spot and its 160 round it
     "improved_slow_target": (75, 0x0C, b"\x02", b"\x01"),

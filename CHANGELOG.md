@@ -68,6 +68,11 @@ Releases, newest first (2.20.0 and older in the archive):
   Psionic Dampener did nothing (the game's own bug); it lasts one round a caster level.
 - **Fixed: the combat log**: Minor Malison's effect has a name, Tenser's Transformation is told by its own rules, Dispel Magic no longer "gives
   Can't Cast", a damage line holds its own dice alone, and the party's summoned creatures aren't coloured as foes.
+- **Fixed: Wake of the Ravager's spells, once more** (the game's own bugs). Crumble did nothing: 1d6 to an undead for every 3 caster levels, no save
+  (*Earth, Air, Fire, and Water* p. 88). Channel Stench could be cast only at the caster's own feet: at the foes too, as far as Sand Spray. Symbol of
+  Pain and Symbol of Persuasion the same: a step away, as Symbol of Hopelessness. Two names: Mind Blank ("MIND BLANK WIZARD") and Protection from
+  Evil, 10 feet ("PROTECTION FROM EVIL 10").
+- **Fixed: Wake's combat log**: a creature sent away by Abjure or Dismissal took its damage "from spell -980", and the d20 had no line.
 - **Fixed: texts**: Meteor Swarm (four meteors, each aimed), Power Word, Blind (one creature), Sand Spray ("or be are blinded"), and the guide's
   line on the Dome of Invulnerability (its caster alone).
 - **Dev**: `save_penalty_name` changes the sequel's DSUN.EXE data, so its name shows once Recompiled is built anew; the rest shows at once.

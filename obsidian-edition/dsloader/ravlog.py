@@ -2511,7 +2511,10 @@ class RavDiceLog(dicelog.DiceLog):
 
     def _is_save_roll(self, e) -> bool:
         """SL's, with the sequel's saving throw's frame (66D26h): the target's creature record's far
-        pointer at [BP-0Ah] (SL's [BP-1Eh]), set before the d20 (66E33h)."""
+        pointer at [BP-0Ah] (SL's [BP-1Eh]), set before the d20 (66E33h). Abjure's d20 has the same pointer there
+        (its line was lost, and the creature sent away took its damage "from spell -980": played 2026-12-29)."""
+        if e.parent_code.startswith(dicelog.ABJURE_ROLL_RETURN):
+            return False
         target = e.parent_arg(6)
         index = self.game.combatant_creature(target) if target is not None else None
         off, seg = e.parent_local(-0x0A), e.parent_local(-0x08)
