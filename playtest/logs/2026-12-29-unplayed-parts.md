@@ -45,3 +45,14 @@ Not looked at: a fight in Wake and Shattered Lands' creation screen on DOSBox.
   changes, so players don't meet this. The script now makes them again too (`KEEP_COPIES=1` keeps the old ones).
 - Set a member's classes in memory (`sheetbyte.py`) before the fight's first picture: changed later, the figures keep the old outfit for a while.
 - In Wake a party in its plain figures means the dice log isn't attached, or `settings.json` has no `game_dir`.
+
+**A played 3.0.3 / 0.3.3 updated to 3.0.4 / 0.3.4** (mod `b7d405563`, Recompiled `636ea6c`, Linux): the released 0.3.3 download unpacked beside
+fresh copies of both games, started with its own button, both games built, played and quick-saved in the old version. Then 0.3.4
+unpacked beside it (packed here with the release's own script and the 0.3.3 download's build tools), `dsun.ini` copied, **New version** chosen, both games built, and the old quick saves loaded.
+
+- 16 files of the player's came over (options, Journal, named saves). The old version showed the bright purple hood, the new one the dark violet, in both games, with no
+  file cleared by hand.
+- The new mod unzipped over a copy of the old folder makes its colors anew too (`OWNCOLOR.DAT` and `OWNHOME.DAT` read, not played).
+- To play a download as a player does: a `HOME` of its own, a `python3` with tkinter first on `PATH`, and an X display of its own. The Loader finds the
+  other game beside the first.
+- A script of your own must not be named like a Python module (`nt.py`): Python 3.12 runs it for `pathlib`.
