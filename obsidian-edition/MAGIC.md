@@ -583,7 +583,7 @@ The spells of [level 6](#new-priest-spells) and of [levels 8 to 10](#other-high-
 | Conjure Greater Elemental | Calls a stronger elemental to fight for you. |
 | Create Smoke | Blinds everyone in the smoke. |
 | Creeping Doom | Sends a deadly swarm at enemies. |
-| Crumble | Does 1d6 damage to an undead for every 3 caster levels. No save. |
+| Crumble | Does 1d6 damage to an undead for every 3 caster levels, 3d6 at most. No save. |
 | Energy Drain | Takes a level from whoever you touch. Each level lost makes saves 2 worse, and losing the last one kills. |
 | Restore | Ends a level drain. |
 | Return to Earth | Turns one undead creature to dust after three rounds, unless it saves. |
