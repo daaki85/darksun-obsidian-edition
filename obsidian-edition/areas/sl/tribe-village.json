@@ -6007,9 +6007,9 @@
           "if": "Tribe gathered",
           "unless": "Dirssa unmasked",
           "answers": [
-            {"text": "  Sing us one of your hunting songs, Dirssa.", "next": 21},
-            {"text": "  Kivssan told us how you fought.", "next": 19},
-            {"text": "  What did you find in the black ruins?", "next": 20},
+            {"text": "  Sing us one of your hunting songs, Dirssa.", "next": 22},
+            {"text": "  Kivssan told us how you fought.", "next": 20},
+            {"text": "  What did you find in the black ruins?", "next": 21},
             {"text": "Not yet. Goodbye."}
           ]
         },
@@ -6018,10 +6018,10 @@
           "if": "Kept the secret",
           "unless": ["Pens freed", "Young dead"],
           "answers": [
-            {"text": "  We'll go back for them.", "next": 18},
+            {"text": "  We'll go back for them.", "next": 19},
             {
               "text": "  You aren't Dirssa. Fight us yourself!",
-              "next": 10,
+              "next": 11,
               "if": ["Kivssan spoke", "Shaman dead"]
             },
             {"text": "Goodbye."}
@@ -6033,12 +6033,12 @@
           "unless": "Heard",
           "actions": [{"set": "Heard"}],
           "answers": [
-            {"text": "  Who was chief before you?", "next": 13},
-            {"text": "  What do you want from the house?", "next": 15},
-            {"text": "  Would you make peace with the house?", "next": 17},
+            {"text": "  Who was chief before you?", "next": 14},
+            {"text": "  What do you want from the house?", "next": 16},
+            {"text": "  Would you make peace with the house?", "next": 18},
             {
               "text": "  You aren't Dirssa. Fight us yourself!",
-              "next": 10,
+              "next": 11,
               "if": ["Kivssan spoke", "Shaman dead"]
             },
             {"text": "Goodbye."}
@@ -6050,18 +6050,18 @@
           "unless": "Heard",
           "actions": [{"set": "Heard"}],
           "answers": [
-            {"text": "  Who was chief before you?", "next": 13},
-            {"text": "  What do you want from the house?", "next": 15},
+            {"text": "  Who was chief before you?", "next": 14},
+            {"text": "  What do you want from the house?", "next": 16},
             {
               "text": "  When will you fetch your young home?",
-              "next": 16,
+              "next": 17,
               "if": "Heard of the stolen young",
               "unless": ["Pens freed", "Young dead"]
             },
-            {"text": "  Would you make peace with the house?", "next": 17},
+            {"text": "  Would you make peace with the house?", "next": 18},
             {
               "text": "  You aren't Dirssa. Fight us yourself!",
-              "next": 10,
+              "next": 11,
               "if": ["Kivssan spoke", "Shaman dead"]
             },
             {"text": "Goodbye."}
@@ -6071,54 +6071,63 @@
           "text": "Speak, unscaled. Be quick.",
           "if": "Heard",
           "answers": [
-            {"text": "  Who was chief before you?", "next": 13},
-            {"text": "  What do you want from the house?", "next": 15},
+            {"text": "  Who was chief before you?", "next": 14},
+            {"text": "  What do you want from the house?", "next": 16},
             {
               "text": "  When will you fetch your young home?",
-              "next": 16,
+              "next": 17,
               "if": "Heard of the stolen young",
               "unless": ["Pens freed", "Young dead"]
             },
-            {"text": "  Would you make peace with the house?", "next": 17},
+            {"text": "  Would you make peace with the house?", "next": 18},
             {
               "text": "  You aren't Dirssa. Fight us yourself!",
-              "next": 10,
+              "next": 11,
               "if": ["Kivssan spoke", "Shaman dead"]
             },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You killed our shaman, and you still walk up to my seat? Good. She talked too much.",
+          "if": "Shaman dead",
+          "answers": [
+            {"text": "  We came to talk.", "next": 9},
+            {"text": "  You aren't Dirssa. Fight us yourself!", "next": 11, "if": "Kivssan spoke"},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Unscaled. You stink of the house's isle. Why should I not feed you to the silt?",
           "answers": [
-            {"text": "  We came to talk.", "next": 8},
-            {"text": "  Try it, if you dare.", "next": 9},
+            {"text": "  We came to talk.", "next": 9},
+            {"text": "  Try it, if you dare.", "next": 10},
             {
               "text": "  You aren't Dirssa. Fight us yourself!",
-              "next": 10,
+              "next": 11,
               "if": ["Kivssan spoke", "Shaman dead"]
             },
-            {"text": "  We mean your tribe no harm.", "next": 7},
+            {"text": "  We mean your tribe no harm.", "next": 8},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Prey never does. What do you want?",
-          "answers": [{"text": "  We came to talk.", "next": 8}, {"text": "Goodbye."}]
+          "answers": [{"text": "  We came to talk.", "next": 9}, {"text": "Goodbye."}]
         },
         {
           "text": "Talk is for the weak. Beat my champion, and I will listen.",
           "answers": [
-            {"text": "  We'll fight him.", "next": 12},
+            {"text": "  We'll fight him.", "next": 13},
             {
               "text": "  What if we free your young?",
-              "next": 11,
+              "next": 12,
               "if": "Saw the pens",
               "unless": ["Pens freed", "Young dead"]
             },
             {
               "text": "  What if we free your young?",
-              "next": 11,
+              "next": 12,
               "if": "Heard of the stolen young",
               "unless": ["Saw the pens", "Pens freed", "Young dead"]
             },
@@ -6128,16 +6137,16 @@
         {
           "text": "I do not gut scraps myself. Beat my champion first, and I will listen.",
           "answers": [
-            {"text": "  We'll fight him.", "next": 12},
+            {"text": "  We'll fight him.", "next": 13},
             {
               "text": "  What if we free your young?",
-              "next": 11,
+              "next": 12,
               "if": "Saw the pens",
               "unless": ["Pens freed", "Young dead"]
             },
             {
               "text": "  What if we free your young?",
-              "next": 11,
+              "next": 12,
               "if": "Heard of the stolen young",
               "unless": ["Saw the pens", "Pens freed", "Young dead"]
             },
@@ -6150,25 +6159,25 @@
         },
         {
           "text": "Do it, then. I will hear anyone who can walk out of that house alive.",
-          "answers": [{"text": "  We'll fight your champion.", "next": 12}, {"text": "Goodbye."}]
+          "answers": [{"text": "  We'll fight your champion.", "next": 13}, {"text": "Goodbye."}]
         },
         {"text": "Hunter! The unscaled want to bleed. Gut them!", "actions": [{"fight": "Champion"}]},
         {
           "text": "Kivssan was weak. He let the house take our young. So I gutted him, and the tribe is mine.",
           "actions": [{"set": "Heard of the stolen young"}],
           "answers": [
-            {"text": "  Did you kill him alone?", "next": 14},
-            {"text": "  What do you want from the house?", "next": 15},
+            {"text": "  Did you kill him alone?", "next": 15},
+            {"text": "  What do you want from the house?", "next": 16},
             {
               "text": "  When will you fetch your young home?",
-              "next": 16,
+              "next": 17,
               "if": "Heard of the stolen young",
               "unless": ["Pens freed", "Young dead"]
             },
-            {"text": "  Would you make peace with the house?", "next": 17},
+            {"text": "  Would you make peace with the house?", "next": 18},
             {
               "text": "  You aren't Dirssa. Fight us yourself!",
-              "next": 10,
+              "next": 11,
               "if": ["Kivssan spoke", "Shaman dead"]
             },
             {"text": "Goodbye."}
@@ -6177,17 +6186,17 @@
         {
           "text": "With my own claws. He broke my arm, and I did not feel it. No one here has challenged me since.",
           "answers": [
-            {"text": "  What do you want from the house?", "next": 15},
+            {"text": "  What do you want from the house?", "next": 16},
             {
               "text": "  When will you fetch your young home?",
-              "next": 16,
+              "next": 17,
               "if": "Heard of the stolen young",
               "unless": ["Pens freed", "Young dead"]
             },
-            {"text": "  Would you make peace with the house?", "next": 17},
+            {"text": "  Would you make peace with the house?", "next": 18},
             {
               "text": "  You aren't Dirssa. Fight us yourself!",
-              "next": 10,
+              "next": 11,
               "if": ["Kivssan spoke", "Shaman dead"]
             },
             {"text": "Goodbye."}
@@ -6197,17 +6206,17 @@
           "text": "They took our young. I want every house guard face down in the silt.",
           "actions": [{"set": "Heard of the stolen young"}],
           "answers": [
-            {"text": "  Who was chief before you?", "next": 13},
+            {"text": "  Who was chief before you?", "next": 14},
             {
               "text": "  When will you fetch your young home?",
-              "next": 16,
+              "next": 17,
               "if": "Heard of the stolen young",
               "unless": ["Pens freed", "Young dead"]
             },
-            {"text": "  Would you make peace with the house?", "next": 17},
+            {"text": "  Would you make peace with the house?", "next": 18},
             {
               "text": "  You aren't Dirssa. Fight us yourself!",
-              "next": 10,
+              "next": 11,
               "if": ["Kivssan spoke", "Shaman dead"]
             },
             {"text": "Goodbye."}
@@ -6216,12 +6225,12 @@
         {
           "text": "When every guard on those docks is afraid to sleep. The tribe can hatch more young until then.",
           "answers": [
-            {"text": "  Who was chief before you?", "next": 13},
-            {"text": "  What do you want from the house?", "next": 15},
-            {"text": "  Would you make peace with the house?", "next": 17},
+            {"text": "  Who was chief before you?", "next": 14},
+            {"text": "  What do you want from the house?", "next": 16},
+            {"text": "  Would you make peace with the house?", "next": 18},
             {
               "text": "  You aren't Dirssa. Fight us yourself!",
-              "next": 10,
+              "next": 11,
               "if": ["Kivssan spoke", "Shaman dead"]
             },
             {"text": "Goodbye."}
@@ -6230,17 +6239,17 @@
         {
           "text": "Peace? Have you ever smelled a frightened guard, unscaled? I would not trade that for peace.",
           "answers": [
-            {"text": "  Who was chief before you?", "next": 13},
-            {"text": "  What do you want from the house?", "next": 15},
+            {"text": "  Who was chief before you?", "next": 14},
+            {"text": "  What do you want from the house?", "next": 16},
             {
               "text": "  When will you fetch your young home?",
-              "next": 16,
+              "next": 17,
               "if": "Heard of the stolen young",
               "unless": ["Pens freed", "Young dead"]
             },
             {
               "text": "  You aren't Dirssa. Fight us yourself!",
-              "next": 10,
+              "next": 11,
               "if": ["Kivssan spoke", "Shaman dead"]
             },
             {"text": "Goodbye."}
@@ -6250,16 +6259,16 @@
         {
           "text": "Kivssan is bones. Bones will tell you anything, unscaled.",
           "answers": [
-            {"text": "  Sing us one of your hunting songs, Dirssa.", "next": 21},
-            {"text": "  What did you find in the black ruins?", "next": 20},
+            {"text": "  Sing us one of your hunting songs, Dirssa.", "next": 22},
+            {"text": "  What did you find in the black ruins?", "next": 21},
             {"text": "We'll be back. Goodbye."}
           ]
         },
         {
           "text": "Stones and sand. I hunted, and I came home strong. Does that frighten you?",
           "answers": [
-            {"text": "  Sing us one of your hunting songs, Dirssa.", "next": 21},
-            {"text": "  Kivssan told us how you fought.", "next": 19},
+            {"text": "  Sing us one of your hunting songs, Dirssa.", "next": 22},
+            {"text": "  Kivssan told us how you fought.", "next": 20},
             {"text": "We'll be back. Goodbye."}
           ]
         },
@@ -6942,6 +6951,7 @@
           "text": "You brought a fight to my village. Keep away from me!",
           "answers": [{"text": "Goodbye."}]
         },
+        {"if": "Shaman dead", "text": "You killed our shaman at her own fire! Who will sing for our dead now?", "answers": [{"text": "Goodbye."}]},
         {
           "text": "You let our young go! The hatchlings talk of nothing else.",
           "if": "Pens freed",
@@ -6980,6 +6990,7 @@
           "text": "One more step, unscaled, and I will cut you down.",
           "answers": [{"text": "Goodbye."}]
         },
+        {"if": "Shaman dead", "text": "I smell the shaman's blood on you, unscaled. The silt will not hide that smell.", "answers": [{"text": "Goodbye."}]},
         {
           "text": "You opened the cages. I know your smell now, and I will not hunt you.",
           "if": "Pens freed",
@@ -7071,6 +7082,7 @@
           "text": "Get away from my hides! You have done enough.",
           "answers": [{"text": "Goodbye."}]
         },
+        {"if": "Shaman dead", "text": "The shaman slept on the first hide I ever dried. Now she is wrapped in it.", "answers": [{"text": "Goodbye."}]},
         {
           "if": "Dirssa unmasked",
           "text": "For a year I fed a shapechanger at my own fire. I thought it was Dirssa!",
@@ -7123,6 +7135,7 @@
       },
       "talk": [
         {"if": "Village roused", "text": "Go away! Go away!", "answers": [{"text": "Goodbye."}]},
+        {"if": "Shaman dead", "text": "The shaman does not wake up. They say you did it. Go away!", "answers": [{"text": "Goodbye."}]},
         {
           "if": "Pens freed",
           "text": "My brother is home! He says he bit a guard. I would have bitten two.",
@@ -7131,14 +7144,14 @@
         {
           "text": "You have no scales. Does the sun hurt you?",
           "answers": [
-            {"text": "  Yes. All the time.", "next": 4},
-            {"text": "  Where are the other young?", "next": 5},
+            {"text": "  Yes. All the time.", "next": 5},
+            {"text": "  Where are the other young?", "next": 6},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Then why do you walk around in it?",
-          "answers": [{"text": "  Where are the other young?", "next": 5}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Where are the other young?", "next": 6}, {"text": "Goodbye."}]
         },
         {"text": "The house took them. Now I must stay by the huts.", "answers": [{"text": "Goodbye."}]}
       ],

@@ -1194,6 +1194,20 @@ class SaveTests(unittest.TestCase):
         self.assertTrue(out[0].startswith("Afraid ends on "), out)
         self.assertNotIn("Stalker", out[0])
 
+    def test_a_bystander_s_own_ring_is_no_news(self):
+        """A trader's ring of fire resistance was told each time he was spoken to (2026-12-28)."""
+        for fight in (False, True):
+            log = make_game()
+            log.game.in_combat = lambda fight=fight: fight
+            set_effects(log, [])
+            log.effect_changes(10.0)
+            set_effects(log, [(0x29, 0x29, 40), (0, 0, 40)])
+            out = log.effect_changes(20.0)
+            told = [line for line in out if "Stalker" in line]
+            self.assertEqual((len(out), bool(told)), (2, True) if fight else (1, False), out)
+            set_effects(log, [(0x29, 0x29, 40), (0, 0, 40), (0x29, 0, game.AFRAID_EFFECT)])
+            self.assertIn("gives Afraid to Mountain Stalker", log.effect_changes(30.0)[0])  # (the party's doing is)
+
     def test_turned_undead_flee(self):
         """Afraid on an undead (TURN_SITE's turning, Chill Touch's) is said as fleeing, not with fear's immunity."""
         log = make_game()

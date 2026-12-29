@@ -87,6 +87,20 @@ class World:
 
 
 class Order(unittest.TestCase):
+    def test_the_tribe_speaks_of_its_killed_shaman(self):
+        # Dirssa and the villagers greeted her killer as before (played, 2026-12-29).
+        village = layout("tribe-village.json")
+        speakers = [a["talk"] for a in village["actors"] if a.get("group") in ("Villagers", "Hatchling") and "talk" in a]
+        speakers.append(person(village, "Dirssa")["talk"])
+        self.assertEqual(len(speakers), 5)
+        lines = [talk[World({"Shaman dead"}).greeting(talk)] for talk in speakers]
+        self.assertEqual([line["if"] for line in lines], ["Shaman dead"] * 5)
+        self.assertEqual(len({line["text"] for line in lines}), 5)
+        # What the party did for him still comes first, and he hears it as before.
+        dirssa = person(village, "Dirssa")["talk"]
+        for flags, text in (({"Pens freed"}, "Our young are home."), ({"Heard"}, "Be quick.")):
+            self.assertIn(text, dirssa[World(flags | {"Shaman dead"}).greeting(dirssa)]["text"])
+
     def test_the_signet_ring_lies_in_the_hall_only_after_the_fight(self):
         # The box came at every step of the fight, and the ring couldn't be taken (played, 2026-12-29).
         house = layout("tsalaxa-outpost.json")
