@@ -340,6 +340,9 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   `settings.json`, and give the program the same copy's `dos` folder as `--cd`. Without it the figures stand in their plain pictures, and a
   change of gear shows nothing. In `--input`, `key=RIGHT/900` is one step however long it is held: walk with a key for each step, 0.35 s apart.
   From `ravager-after-ambush`, 8 UP and 44 RIGHT, then `key=2` and `key=SPACE`, start the thieves' fight; `key=TAB` and `key=RETURN` strike.
+  On Thy'rokh's turn `key=U`, then `click=156,146`, makes the druid a wyvern. A jump between areas with no window: `startat.py --prepare --rav`
+  before the start, `startat.py --rav AREA COL ROW` once loaded (its pid in `$WORK/rav.pid`), then a `key=DOWN`: the leader's step sets it off.
+  A film (`DS_WIDE_FILM`) is 8 GB for 16 seconds: name a pipe (`mkfifo`) and keep only the pictures that differ.
 - `start_recomp.sh` (and `loadsave.sh` under that target) starts it with the Loader's patched
   game (`prepare_patched_game`, as start.sh) and the mod's `dos` folder, makes its window 330x273
   at 0,0 (`RECOMP_W` x `RECOMP_H` in env.sh): since the program draws its own title bar (28 rows) and a 5-pixel
