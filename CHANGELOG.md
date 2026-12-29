@@ -61,6 +61,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
 
+**Fixed** Wake’s log identifies three keys and the lemon, and says who uses Devouring Brain on whom.
+
 **Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)
 
 - **Fixed**: joined by the party, Balkazar sends his four vrocks away in the temple, and a member who stepped aside just then was taken off the map

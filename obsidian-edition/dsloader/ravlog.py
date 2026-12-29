@@ -1604,6 +1604,16 @@ class RavGameData(game.GameData):
 
     mod_names: Optional[bytes] = None  # (DSCLOG2's ITEM_NAMES as the Loader wrote them: RavDiceLog._write_item_names)
 
+    # The lock menus in scripts 87 and 89, the door in 91 and the lemon
+    # in doccarried. Keep custom names and items without a stable ID.
+    _ITEM_LABELS = {(3138, "Key"): "Inquisitor's Key", (3140, "Key"): "Chef's Key",
+                    (3142, "Key"): "Primarch's Key", (31990, "Fruit"): "Lemon"}
+
+    def item_label(self, item: bytes, typ: bytes) -> str:
+        label = super().item_label(item, typ)
+        obj = -struct.unpack_from("<h", item)[0]
+        return self._ITEM_LABELS.get((obj, label), label)
+
     def item_name(self, name_index: int) -> str:
         """The sequel's list's name (1-255), else the Loader's own from 256 (ravager.NAMES_GAME: the mod's names,
         the Fine Bow and the spell arrows among them, then the transfer's keepsakes; DSCLOG2's ITEM_NAMES, which
