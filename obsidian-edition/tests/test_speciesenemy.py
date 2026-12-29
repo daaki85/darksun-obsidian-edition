@@ -383,7 +383,7 @@ class WindowTests(unittest.TestCase):
                 self.assertEqual([p for x, p in enumerate(row) if (x, y) not in inside],
                                  [p for x, p in enumerate(tiled) if (x, y) not in inside])
             wiped = {"sl": 0xFE, "rav": 0xFD}[game]  # (what the helper wipes a line of text with: PK_PICK_SECOND)
-            stone = [p for row in panel[111:126] for p in row[10:w.WIDTH - 10]]
+            stone = [p for row in panel[108:123] for p in row[10:w.WIDTH - 10]]
             self.assertGreater(stone.count(wiped) / len(stone), .9, game)
             for kind in s.KINDS:
                 edge = pictures[kind][0] + pictures[kind][-1] + [row[i] for row in pictures[kind] for i in (0, -1)]
