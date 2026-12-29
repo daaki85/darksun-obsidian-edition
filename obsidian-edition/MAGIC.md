@@ -402,7 +402,7 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
   more, with no save.
 - **Storm of Vengeance** is a cloud that stays for 10 rounds and acts at the start of each. First its acid does 1d4+1 to everyone under it. The
   next round lightning strikes up to six enemies for 8d8, or half with a save. Then hail does 3d10 to everyone. After that nobody under
-  it can cast, and no missile shot into or out of it hits.
+  it can cast, and no missile shot into or out of it hits. Aim your other spells before you call it: the storm can hide the target.
 - **Elemental Swarm** calls one great elemental of the caster's own element, with 100 hit points or more. It leaves when the fight ends. You can
   only have one summoned creature at a time.
 - **Rift** is for monsters only. It gives the undead nine times their hit points on top.

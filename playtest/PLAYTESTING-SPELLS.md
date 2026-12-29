@@ -187,6 +187,7 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   `setmem.py power=M:P` (P = the power's number - 138: Psychic Crush 22), then on the member's turn U
   and the discipline button (197,171): the USE screen opens on the first discipline (Metabolic) every
   time, so click it again before each cast and hover the icon to check its name.
+- **A caster under a Storm of Vengeance can't aim** (Wake, NO LINE OF SIGHT at every spot tried, 2026-12-29): cast the next spell first, or load again.
 - **Dust Cloud and Wall of Fog block only under their pieces**: the squares under each copy of the
   cloud's picture get bit 80h on the live walk map (DS:0556h); a line of sight crossing one is refused
   ("no line of sight"), one through a gap between them is not. To test a spell or shot without the
