@@ -219,6 +219,13 @@ class SilentTests(unittest.TestCase):
         self.assertEqual(self.tick(2), ["Jenna can't reach Guard 42 this turn"])
         self.assertEqual(self.tick(2), [])  # (once)
 
+    def test_held_with_a_shot(self):
+        self.gd.held = (0,)
+        self.shoots = True
+        self.gd.enter()
+        self.assertEqual(self.tick() + self.tick(2),
+                         ["Jenna can't move. To shoot, right-click to the attack pointer"])
+
     def test_why(self):
         self.shoots = True
         self.gd.enter()
