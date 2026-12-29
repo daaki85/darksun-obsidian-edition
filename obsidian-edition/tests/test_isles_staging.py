@@ -1042,6 +1042,15 @@ class Crossing(unittest.TestCase):
                 self.assertIn({"set": flag}, leader[event]["actions"])
                 self.assertIn(json.dumps(["self", *guards]), json.dumps(leader[event]))
 
+    def test_the_false_prisoner_cannot_be_killed_as_an_old_man(self):
+        # Struck in his cell, he died as a man of 15 hit points (played, 2026-12-29): he slips away, as he does when
+        # the party has seen the bones, but only that talk tells of the bones ("Caught out").
+        maze = json.loads((STAGE / "fear-maze.json").read_bytes())
+        prisoner = next(a for a in maze["actors"] if a.get("group") == "Prisoner")
+        slips = [line for line in prisoner["talk"] if {"set": "Caught out"} in line.get("actions", [])][0]
+        for event in ("attacked", "killed"):
+            self.assertEqual(prisoner[event], {"actions": [a for a in slips["actions"] if "set" not in a]})
+
     def test_a_killed_disguise_is_left_for_the_game_to_clear(self):
         # The true form took the dead one's place in the fight and died with it when the script removed the body.
         from unittest import mock

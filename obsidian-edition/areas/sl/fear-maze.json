@@ -2764,7 +2764,21 @@
         }
       ],
       "sight": {"range": 4, "unless": "Prisoner called", "actions": [{"set": "Prisoner called"}, {"talk": true}]},
-      "caught": {"actions": [{"say": "My face is gone, and now you want my purse?!"}]}
+      "caught": {"actions": [{"say": "My face is gone, and now you want my purse?!"}]},
+      "attacked": {
+        "actions": [
+          {"sound": 75},
+          {"message": "He laughs, and his face runs like wet clay. Then the cell is empty."},
+          {"leave": true}
+        ]
+      },
+      "killed": {
+        "actions": [
+          {"sound": 75},
+          {"message": "He laughs, and his face runs like wet clay. Then the cell is empty."},
+          {"leave": true}
+        ]
+      }
     },
     {
       "at": [928, 1280, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],

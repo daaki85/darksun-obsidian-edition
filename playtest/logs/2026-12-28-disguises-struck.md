@@ -16,6 +16,11 @@ Now a first blow, a miss too, brings out the true form and the guards.
 | Dirssa | Domination, in a fight with his champion | he unmasks and the charm goes with the disguise; won in 4 rounds, his ring in the body |
 | Patriarch | wounded, in a save made in 3.0.2's hall | patriarch and three guards, as in a new visit |
 | Dirssa | killed by the blow (`hp.py`) | Dirssa and two guards; the fight not finished |
+| False prisoner of the fear maze | before the change | dead as an old man of 15 hit points, 65 XP |
+| False prisoner | wounded | "He laughs, and his face runs like wet clay. Then the cell is empty."; no fight, nobody in the cell |
+| False prisoner | killed by the blow (the test copy's layout gave him 1 hit point) | the same; the party gets the 65 XP |
+
+The prisoner's slip doesn't set "Caught out": only the talk about the bones thins the ruler's court. The line is the one that talk already had.
 
 Engine: a kill is finished after the script, on the dead one's place in the fight. A true form that took this place,
 because the script had removed the body, fell with it. The order of removing and placing made no difference. Left alone, the
