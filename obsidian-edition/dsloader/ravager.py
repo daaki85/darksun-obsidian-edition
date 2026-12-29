@@ -2084,6 +2084,9 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("area_pairs", 0x445E4, bytes.fromhex("02000000"), bytes.fromhex("04000000")),
     Patch("copy_source_first", 0x3A6BD, gamepatch.COPY_OPENS, gamepatch.COPY_OPENS_SOURCE_FIRST),
     Patch("copy_way_out", 0x3A7A5, gamepatch.COPY_OUT, gamepatch.COPY_OUT_FROM_BP),
+    # No save is begun on a disk with no room for it (Shattered Lands' 6917Dh, gamepatch.disk_checks)
+    Patch("save_needs_room", 0x70C4D,
+          *gamepatch.disk_checks(0x1702, 0x1715, bytes.fromhex("9a2a006005"), 0x70CE5 - 0x70C4D)),
     # A save that failed left the working file open (DS:167Ah 1), and the saves after it couldn't be read, though the game said
     # GAME SAVED: closed whatever came before (Shattered Lands' 691BDh, gamepatch.py): "mov [bp-2],al / push cs / call close /
     # and [bp-2],al / jz out"

@@ -199,6 +199,7 @@ and, in Wake, a blue shield for Serten's Spell Immunity.
 
 **Right-click an item** in the inventory to see its charges, what it adds to thief skills, its [material's penalty](CHARACTERS.md#what-each-class-may-use)
 and its [dice](PLAYER-GUIDE.md#size) against large targets.
+To eat a fruit or use a scroll, click the spell icon at the top right of the item's page.
 After you [use a scroll](MAGIC.md#learning-preserver-spells), the line under the figure tells you if you learned the spell.
 In Wake the message flashes over the inventory. Raise MESSAGE DELAY in the game's options to keep it up longer.
 

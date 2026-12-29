@@ -560,7 +560,8 @@ def rav_items() -> Dict[object, Dict[str, object]]:
             # sequel's others)
             pickpocket: {"LIFTABLE_TYPES": (), "LIFTABLE_NAMES": {}, "OWN_POCKETS": (),
                          "pocket_sized": rav_pocket_sized},
-            sell: {"SHOP_FLAG": 0x143D, "FLAG_SIZE": 1, "WINDOWS": 0xA105, "MERCHANT": 0x1A30},
+            sell: {"QUEST_OBJECTS": frozenset({608, 628, 841, 30050}),
+                   "SHOP_FLAG": 0x143D, "FLAG_SIZE": 1, "WINDOWS": 0xA105, "MERCHANT": 0x1A30},
             loot: {"OPEN": RAV_LOOT_OPEN, "STATUS_GONE": RAV_DEAD_STATUS, "COINS": RAV_COINS},
             icons: {"fit": lambda gd, item: None},
             startgear: {"LEATHER": RAV_LEATHER, "CLOAK": RAV_CLOAK, "_weapon": rav_weapon,
@@ -1660,11 +1661,12 @@ def region_short(region: Optional[int]) -> str:
 # An autosave's name at most 28 letters ("Auto Day 1, 00:06 fight"; the sequel's LOAD window cut "Auto - Day 1,
 # 00:06 - after a fight" at 29 in its name field, and the row ran past its edge at 32)
 RAV_NAME_MOST = 28
+RAV_PREFS = ((0x143A, 2), (0x26B4, 3), (0x1435, 3), (0x1439, 1))  # (the sequel's PREF chunk, as 7D705h-7D732h fills it)
 QUICK_LAYOUT = quicksave.Layout(keys=1904, seq=1908, req=1912, save_off=1914, tail_seg=1834, main_ticks=260,
-                                greq=1916, greq_saves=1918, limits=0x14D7, screen_is=0x0DAB,
+                                greq=1916, greq_saves=1918, limits=0x14D7, prefs=RAV_PREFS, screen_is=0x0DAB,
                                 save_path=0x44F2, camp=None, region_name=region_short, name_most=RAV_NAME_MOST,
                                 name_dots=0, page_letters=(0x2088, 0x20B9), row_chosen=(0x3C4C - 0x47E0, 0),
-                                hide_log=False)
+                                hide_log=False, room_low=0x1702)
 QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = QUICK_LAYOUT.greq_saves, 1920  # (DSCLOG2's counts of the GREQ chunks written and read)
 
 

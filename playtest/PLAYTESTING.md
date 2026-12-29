@@ -304,7 +304,7 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   Try F9 with the party walking too, a far walk: that is when the map was drawn over the window (2026-12-27).
   With `quick_save` off, F9's window opens on the ordinary saves and Return loads `SAVE01`: copy the wanted save there.
   A game saved on the skimmer lands by itself some 8 seconds after it is loaded (2026-12-24).
-  An autosave writes only its `SAVQ` file (no `CHARSAVE.GFF` or `DARKSAVE.GFF`): for a save to
+  A confirmed autosave updates PREF 100 in `CHARSAVE.GFF` but does not write `DARKSAVE.GFF`: for a save to
   keep in `saves/`, use F1 (2026-12-08; `qsave.py 1` then said "no answer (1) in 20 s" in a new
   game's pens).
   - F5, F9 and the autosaves need the game's folder in the Loader's lock file. `start.sh`, `ravstart.sh` and

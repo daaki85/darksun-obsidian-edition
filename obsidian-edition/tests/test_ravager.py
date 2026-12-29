@@ -38,6 +38,28 @@ def recompiled():
 
 
 class TableTests(unittest.TestCase):
+    def test_yuan_ti_only_pay_once(self):
+        from dsloader import gpl, scriptfixes
+        # Both callers enter the same distance tests. Only reaching the award may mark it paid.
+        first = bytes.fromhex("18e28c8089279101b1e1d90384")
+        code = bytes(0x6c2) + first
+        code = code.ljust(0x758, b"1") + bytes.fromhex("4f00628602")
+        out = scriptfixes.repaired(245, code, ravscripts.SCRIPT_DETOURS)
+
+        def target(at):
+            self.assertEqual(out[at], scriptfixes.JUMP)
+            return int.from_bytes(out[at+1:at+3], "big")
+
+        entry = target(0x6c2)
+        flag = ravscripts.TEMPLE_PAID
+        test = gpl.encode_op((24, [("expr", [("var", 135, flag), "==", ("n", 1)])]))
+        self.assertTrue(out.startswith(test + bytes([scriptfixes.IF]), entry))
+        skip = entry + len(test) + 1
+        self.assertEqual(out[skip+2], scriptfixes.RETURN)  # (the caller goes on)
+        self.assertTrue(out.startswith(bytes([scriptfixes.ENDIF]) + first, int.from_bytes(out[skip:skip+2], "big")))
+        mark = gpl.encode_op((22, [("n", 1), ("var", 7, flag)]))
+        self.assertTrue(out.startswith(mark, target(0x758) + len(ravscripts._YUAN_TI)))
+
     def test_stock_hover_jumps_skip_both_lantern_pointer_pushes(self):
         for patches in (gamepatch.PATCHES, ravager.PATCHES):
             hover = next(p for p in patches if p.name == "light_hover_name")
@@ -64,7 +86,7 @@ class TableTests(unittest.TestCase):
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
         self.assertEqual(own - {p.name for p in idle.patches(True)}, {"dual_spells", "view_dam_plus", "list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
-                               "suffocating_ends", "area_holds_ask", "area_holds_kind_2", "area_holds_which", "area_holds_kind_3", "area_holds_fight", "area_holds_done", "area_holds_state", "web_time", "web_time_entry", "power_on_self", "power_on_self_far", "charm_kept", "charm_asked", "charm_noted", "charmed_defeat", "fight_in_cloud_from", "weapon_cast_mark", "weapon_cast_script", "undead_hurt", "undead_only", "dust_case", "dust_ends", "script_harm_kept", "save_always_closed", "body_used", "bodies_kept", "one_reply_keys", "spell_words_frame", "spell_words_stay", "reply_numbers", "reply_number_keys", "look_box_keys", "look_box_hears", "field_escape", "field_escape_key", "field_escape_on", "defeat_keys", "swap_place", "roster_scroll", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "end_move_waits", "script_item_page", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
+                               "suffocating_ends", "area_holds_ask", "area_holds_kind_2", "area_holds_which", "area_holds_kind_3", "area_holds_fight", "area_holds_done", "area_holds_state", "web_time", "web_time_entry", "power_on_self", "power_on_self_far", "charm_kept", "charm_asked", "charm_noted", "charmed_defeat", "fight_in_cloud_from", "weapon_cast_mark", "weapon_cast_script", "undead_hurt", "undead_only", "dust_case", "dust_ends", "script_harm_kept", "save_always_closed", "save_needs_room", "body_used", "bodies_kept", "one_reply_keys", "spell_words_frame", "spell_words_stay", "reply_numbers", "reply_number_keys", "look_box_keys", "look_box_hears", "field_escape", "field_escape_key", "field_escape_on", "defeat_keys", "swap_place", "roster_scroll", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "end_move_waits", "script_item_page", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
                                "light_swap_effect", "light_clear", "light_load", "light_draw", "light_draw_next",
@@ -2233,14 +2255,15 @@ class WakeSlips(unittest.TestCase):
         ops = {op.at: op for op in gpl.decode(after[key], fields)}
         self.assertEqual(ops[0x758].code, 0x64)
         start = ops[0x758].args[0][1]
-        loop = [op for op in ops.values() if op.at >= start][:10]
+        loop = [op for op in ops.values() if op.at >= start][:11]
         self.assertEqual(loop[0].args, [("n", 125000), ("var", 5, 0)])
         self.assertEqual(loop[2].args, [("n", loop[7].at)])
         self.assertEqual(loop[4].args, [("n", gpl.PARTY), ("n", 30000)])
         self.assertEqual((loop[5].code, loop[5].args), (0x7F, [("var", 133, 0), ("n", 30000)]))
         self.assertEqual(loop[6].args, [("n", loop[1].at)])
         self.assertEqual(loop[7].args, [("n", gpl.PARTY), ("var", 133, 0)])
-        self.assertEqual(loop[9].args, [("n", 0x75D)])
+        self.assertEqual(loop[9].args, [("n", 1), ("var", 7, ravscripts.TEMPLE_PAID)])
+        self.assertEqual(loop[10].args, [("n", 0x75D)])
 
     def test_awards_too_big_for_a_signed_word(self):
         """The Elder Brain's 100,000 and the giants' village's 200,000, run through the scripts' own commands."""

@@ -672,6 +672,7 @@ its first events, a print of them showed): `xdotool keyup Return` before startin
 - **On a wide page of the sequel's, `ravclick.py` never arrives** (the inventory on the program: "pointer (160, 3)"), and walks the pointer out of the window. Put it back with
   `xdotool mousemove 165 150`, and click the page's buttons at their places in the window.
 - **A full disk** for a test: the game's folder on a tmpfs of its own (`mount -t tmpfs -o size=400m`), filled with `dd` once the game is loaded.
+  Wake's needs `ravdice.py` beside it with `RAV` its folder, for the Loader tells the game of the full disk (2026-12-29).
 - **The sequel's `ravclick.py` needs DOSBox's window at 640x480**: a DOSBox window resized to 320x240 (to
   match the program's) makes every click land in the wrong place.
 - **Rebuild the program's mod entries before a comparison** (2026-11-29, logs/2026-11-29-recompiled-ravager-offices.md):
