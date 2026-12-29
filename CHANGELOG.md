@@ -108,6 +108,8 @@ Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
 
 **Fixed** The obelisk in the Fields of Draj shows its gem only after the party puts it in.
 
+**Fixed** Wake’s log identifies three keys and the lemon, and says who uses Devouring Brain on whom.
+
 **Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)
 
 **The Grey Isles' small finds** (branches `claude/isles-small-texts`, `claude/isles-last-finds`)

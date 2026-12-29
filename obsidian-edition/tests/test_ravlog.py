@@ -1192,6 +1192,17 @@ class PassTests(unittest.TestCase):
         log._after_rolls(False, 100.0 + labels.SHOW_FOR + 1)
         self.assertEqual(g.mem[at], 0)
 
+    def test_key_and_fruit_labels_use_the_object_number(self):
+        ravlog.apply_layout()
+        self.addCleanup(ravlog.restore_layout)
+        gd = ravlog.RavGameData(FakeGuest(), 0x4982)
+        for obj, generic, want in ((3138, "Key", "Inquisitor's Key"), (3140, "Key", "Chef's Key"),
+                                   (3142, "Key", "Primarch's Key"), (31990, "Fruit", "Lemon"),
+                                   (3138, "Old Key", "Old Key"), (0, "Key", "Key")):
+            rec = struct.pack("<h", -obj).ljust(game.ITEM_SIZE, b"\0")
+            with mock.patch.object(gd, "item_name", return_value=generic):
+                self.assertEqual(gd.item_label(rec, b""), want)
+
     def test_in_combat_is_a_byte(self):
         """A fight on: the byte at DS:13FAh (the next byte whatever it is) and the fight's state at
         (DS - 47E0h + 3C10h):19h."""
@@ -1897,6 +1908,15 @@ class ChangeLineTests(unittest.TestCase):
         log.hp_changes = lambda now: read_in()
         self.assertEqual(log._hp_pass(121.0), [])
         self.assertEqual(log._hp[0], 4)
+
+    def test_brain_eater_owns_the_effect(self):
+        g, log = self.make()
+        ravlog.rebind("EFFECT_NAMES", {24: "Devouring Brain"})
+        ravlog.rebind("EFFECT_RULES", {})
+        log._name = lambda n: ("Mind Flayer", "Shandra")[n]
+        log.effect_changes(10.0)
+        log.game.effects = [(game.Effect(0, 1, 24), 3, 1)]
+        self.assertEqual(log.effect_changes(11.0), ["Mind Flayer uses Devouring Brain on Shandra"])
 
     def test_effects_start_and_end_with_the_sequels_names_and_rules(self):
         g, log = self.make()

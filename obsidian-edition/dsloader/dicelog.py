@@ -3946,6 +3946,9 @@ class DiceLog:
                 rule = f", in place of the {'ones they' if len(owners) > 1 else 'one it'} had{rule}"
             if owners == [caster] * len(owners):  # on itself (or from a spell on the ground)
                 out.append(f"{name} on {targets}{rule}")
+            elif eid == 24 and name == "Devouring Brain":  # Wake keeps the effect on the attacker
+                for owner in owners:
+                    out.append(f"{self._name(owner)} uses {name} on {self._name(caster)}{rule}")
             else:
                 out.append(f"{self._name(caster)} gives {name} to {targets}{rule}")
             if eid == game.HASTED_EFFECT:  # (Haste's magical aging)
