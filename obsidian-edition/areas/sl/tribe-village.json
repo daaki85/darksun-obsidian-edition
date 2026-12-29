@@ -6848,7 +6848,10 @@
         },
         {
           "text": "Kivssan? Then the whole tribe must hear it. Go to Dirssa. I will bring everyone.",
-          "actions": [{"set": "Tribe gathered"}, {"message": "Word runs from hut to hut, and the tribe turns towards the chief's seat."}]
+          "actions": [
+            {"set": "Tribe gathered"},
+            {"message": "Word runs from hut to hut, and the tribe turns towards the chief's seat."}
+          ]
         },
         {
           "text": "He cannot be. He watches the lane until dawn. Then who is that?",
