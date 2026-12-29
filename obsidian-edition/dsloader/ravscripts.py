@@ -1103,7 +1103,11 @@ _LIMITS += [(200, 0xD57, "1636b08a0d", f"16{VOLCANO_OTHER_START:04x}8a0d"),
             (229, 0x1364, "168201d38f188203", f"168201d38f{CRAFT_HOURS_A_DAY:02x}8203"),
             (230, 0x188, "16e28f18d38205e18772", f"16e28f{CRAFT_HOURS_A_DAY:02x}d38205e18772"),
             (230, 0x182A, "168205d38f188206", f"168205d38f{CRAFT_HOURS_A_DAY:02x}8206"),
-            (218, 0x346, "7b87728f08", "7b87728f00")]
+            (218, 0x346, "7b87728f08", "7b87728f00"),
+            # ... and that rest is the full eight hours: the ring's own script asked for a rest of 0, which healed but
+            # left the clock where it was, so no craft and none of the verini's days moved on (playtest 2026-12-28)
+            (218, 0x28A, "228f0489278f008f00", "228f0489278f088f00"),
+            (218, 0x2C6, "228f0489278f008f00", "228f0489278f088f00")]
 SCRIPT_FIXES.update({f"game_clock_{script if isinstance(script, int) else script[0].strip() + str(script[1])}_{at:x}":
                      (script, at, bytes.fromhex(was), bytes.fromhex(now)) for script, at, was, now in _LIMITS})
 #   ... and the clocks the mod moved (potion_clock_*, craft_clock_*): their day's hours and a rest's 8 likewise,
@@ -1195,6 +1199,28 @@ TEXT_FIXES += (
     (329, 0x359, "for awhile", "for a while"),
     (330, 0x889, "for awhile", "for a while"),
     (330, 0x13A5, "Again, thank you again", "Thank you again"),
+    # the playtest of 2026-12-28, beyond Tyr
+    (34, 0x10A4, "know about?", "know about? "),
+    (34, 0x151E, "have to go to there", "have to go in there"),
+    (36, 0x6F3, "concentrate out efforts", "concentrate our efforts"),
+    (67, 0x2B1, "some time to that we", "some time so that we"),
+    (71, 0x451, "If it damaged so", "If it's damaged so"),
+    (198, 0x1852, "but out scouts", "but our scouts"),
+    (198, 0x1B93, "locket his tomb", "locket in his tomb"),
+    (70, 0x446, "I Akhmed Windcaller, sultan of the jann ", "I, Akhmed Windcaller, sultan of the jann, "),
+    (70, 0x4A6, "say, am humbly", "am humbly"),
+    (72, 0xC02, " the thread from the robe of", "the thread from the robes of"),
+    (72, 0xCFD, "might have it.", "might have it. "),
+    (107, 0x52C, "What do you mean,'us'?", "What do you mean, 'us'?"),
+    (107, 0xC91, "The kidnapped you", "They kidnapped you"),
+    (106, 0x6C9, "had too defend", "had to defend"),
+    (217, 0x9A1, "That's all thank you", "That's all, thank you"),
+    # (doubled spaces, the last found by a read of every line of Wake's)
+    (35, 0x918, "helps me  ", "helps me "),
+    (140, 0xB33, "all the  ", "all the "),
+    (302, 0x1AC, "  Therefore", "Therefore"),
+    (217, 0x1E1F, "can you sat that", "can you say that"),
+    (252, 0x118E, "to resummon him!", "to resummon him! "),
 )
 
 
@@ -1568,6 +1594,29 @@ def _runner_is_dead():
 
 
 SCRIPT_DETOURS += tuple(_runner_is_dead())
+
+
+# Three talks of the playtest of 2026-12-28:
+#   - Dmitri's (GPL 34): "done" (local flag 10), set as the questions about Dariya end, was never cleared before those about
+#     the jungle, so that menu opened with no replies until the next talk;
+#   - Cleave cured (GPL 31): "stand beside this" took the thing in the hand, which has no square, and Cleave stood in the
+#     map's corner, out of reach: the bed they lay in (object 148) is what is meant;
+#   - Xarax's potions (GPL 229): a No, or a price the party couldn't pay, was remembered for the rest of the talk (local
+#     flag 17), and every later order in it was dropped without a word;
+#   - the weaver Utella (GPL 72): the coins offered for her work were added to the party's purse, not taken from it;
+#   - and with the dye and the thread in her hands, the talk still offered "I want the tapestry back." (local flags 15 and
+#     16, the second to ask for what she needs): a Yes handed it over while she worked on, and the next talk a second one.
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(72, 0x12F6, bytes.fromhex("0ce28703e1"), bytes.fromhex("0ce28703d38bffffffffe1"), "utella_paid"),
+    scriptfixes.Repair(72, 0xEEC, bytes.fromhex("168f008e00"), bytes.fromhex("168f008e00" "168f008e0f" "168f008e10"),
+                       "utella_keeps_the_tapestry"),
+    scriptfixes.Repair(108, 0x1003, gpl.encode_op((0x4F, [("n", 98), ("str", "charisma, ")])),
+                       gpl.encode_op((0x4F, [("n", 98), ("str", "charisma,")])), "hiuwar_charisma"),  # (two spaces)
+    scriptfixes.Repair(34, 0x1125, bytes.fromhex("168f018e0f"), bytes.fromhex("168f008e0a" "168f018e0f"),
+                       "dmitri_jungle_questions"),
+    scriptfixes.Repair(31, 0xE84, bytes.fromhex("098927"), bytes.fromhex("09910094"), "cleave_by_the_bed"),
+    scriptfixes.Repair(229, 0x1337, bytes.fromhex("4f00738100"), bytes.fromhex("168f008e11" "4f00738100"),
+                       "xarax_order_afresh"))
 
 
 def script_fix_names() -> List[str]:
