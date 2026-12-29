@@ -162,6 +162,27 @@ class WhatIsMarked(unittest.TestCase):
         table = usable.ring_table(list(found.values()), (1000, 500))
         self.assertEqual((table[BODY], table[CHEST], table[POT]), (usable.RING | usable.UNDER_PICTURE, usable.RING, usable.RING))
 
+    def test_wake_scenery_people_need_a_live_talk_trigger(self):
+        from dsloader import ravlog
+        gd = world()
+        things = (LOAD + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF
+        struct.pack_into("<Bh", gd.guest.mem, things + POT * 3, 5, 12)
+        at = DS * 16 + targeting.MAP_THINGS + POT * targeting.MAP_THING_SIZE + usable.MAP_OBJECT
+        with mock.patch.object(usable, "triggers", return_value={usable.TALK: {-114, -13, -175, -264, -5902, -5904}}):
+            struct.pack_into("<h", gd.guest.mem, at, 114)
+            self.assertNotIn(POT, {m.thing for m in usable.marks(gd)})
+            ravlog.apply_layout()
+            try:
+                names = usable.SCENERY_PEOPLE
+            finally:
+                ravlog.restore_layout()
+            with mock.patch.object(usable, "SCENERY_PEOPLE", names):
+                for obj, name in ((114, "Reyhan"), (13, "Sirah"), (175, "Aleka"), (264, "Kimindi"),
+                                  (5902, "Slobogan"), (5904, "Miner"), (5901, None)):
+                    struct.pack_into("<h", gd.guest.mem, at, obj)
+                    found = {m.thing: m.name for m in usable.marks(gd) if m.kind == usable.PERSON}
+                    self.assertEqual(found.get(POT), name)
+
     def test_marks(self):
         """People with a talk trigger, foes on another side, doors, containers, bodies, things a
         trigger names and items to pick up; not the party, the dead, a neutral with nothing to

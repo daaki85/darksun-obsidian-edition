@@ -56,6 +56,7 @@ TALKERS = {1202: "Prisoner", 1203: "Templar", 1288: "Statue", 1289: "Statue", 12
            2237: "Chief's daughter", 2246: "Villager", 2247: "Villager", 2256: "Trustee", 2601: "Slave",
            3126: "Galinix", 5520: "Shandel", 5873: "Rune", 5900: "Kimindi", 5901: "Miner", 5902: "Slobogan",
            5903: "Miner", 5904: "Miner", 5905: "Miner", 5906: "Head Digger", 5907: "Miner", 5908: "Miner", 5909: "Miner"}
+SCENERY_PEOPLE: Dict[int, str] = {}  # Wake alone has people of kind 5, outside the creature and item tables.
 STATUS_DYING, STATUS_DEAD = 4, 5
 SIDE_NEUTRAL = 4
 # Wake of the Ravager's foes: those whose side's bit (1 << side) is in this mask (rings.HOSTILE_SIDES's, the game's
@@ -208,6 +209,10 @@ def marks(gd) -> List[Mark]:
             what = creature_kind(rec, index, leader, found[TALK])
             if what:
                 out.append(Mark(thing, what, gd.creature_name(index).strip(), x, y, labels.UP))
+        elif kind == 5 and SCENERY_PEOPLE:
+            obj = abs(struct.unpack_from("<h", record, MAP_OBJECT)[0])
+            if obj in SCENERY_PEOPLE and -obj in found[TALK]:
+                out.append(Mark(thing, PERSON, SCENERY_PEOPLE[obj], x, y, labels.UP))
         elif kind == game.THING_ITEM and 0 <= index < game.NO_ITEM:
             item = guest.read(items + index * game.ITEM_SIZE, game.ITEM_SIZE)
             typ = gd.item_type_record(item)

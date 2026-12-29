@@ -814,6 +814,8 @@ RAV_FIGHT_KEYS = {
     shadows: {"TSR_VIEW_REDRAW": FK_VIEW_REDRAW},
     covered: {"HELD": 0x1A34, "HELD_THING": 0x1A32},
     usable: {"DRAW_LIST": 0x67B7, "DRAW_COUNT": 0x264E, "DRAW_MOST": 2000, "MAP_OBJECT": 0x1B,
+             "SCENERY_PEOPLE": {13: "Sirah", 114: "Reyhan", 175: "Aleka", 264: "Kimindi",
+                                **{n: usable.TALKERS[n] for n in range(5900, 5910)}},
              "TRIGGERS_PTR": 0x40C0, "HEADS_SEG": 0x3C10, "STATUS_DEAD": 7, "HOSTILE_SIDES": 0xF80,
              "DOOR_TYPES": (41,), "BODIES": (2200,), "NAMELESS": {}},
 }

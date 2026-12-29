@@ -1170,3 +1170,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-29](2026-12-29-quick-preferences.md) | Both games keep the difficulty and effects volume after F5 and F9 |
 | [2026-12-29](2026-12-29-full-disk-and-clouds.md) | Both games: saving on a full disk, and quest foes killed by a lasting cloud |
 | [2026-12-29](2026-12-29-spell-lengths.md) | How long Reverse Winds, Blade Barrier and Wall of Thorns stay, by the books, read from the event queue in both games |
+| [2026-12-29](2026-12-29-alt-roost.md) | Wake’s animation setting across a quick load and Alt at the Roost |
