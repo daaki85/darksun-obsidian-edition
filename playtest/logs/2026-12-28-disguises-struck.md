@@ -13,6 +13,8 @@ Now a first blow, a miss too, brings out the true form and the guards.
 | Ruler | killed by the blow (1 hit point by `hp.py`) | the same; he stands a square to the west |
 | Patriarch | killed by the blow (`hp.py`) | patriarch and three guards; won in 3 rounds, the lantern in the body |
 | Dirssa | missed | Dirssa and two guards; won in 5 rounds |
+| Dirssa | Domination, in a fight with his champion | he unmasks and the charm goes with the disguise; won in 4 rounds, his ring in the body |
+| Patriarch | wounded, in a save made in 3.0.2's hall | patriarch and three guards, as in a new visit |
 | Dirssa | killed by the blow (`hp.py`) | Dirssa and two guards; the fight not finished |
 
 Engine: a kill is finished after the script, on the dead one's place in the fight. A true form that took this place,
@@ -21,4 +23,4 @@ game clears the body away itself.
 
 By talk (flag set: `gameflags.py n229=4096`, "Hall called"), the patriarch and his guards still change as before.
 
-Not played: the patriarch only wounded, Dirssa's ring in the body, a killing spell, DOSBox. Wake has no such map.
+Not played: a spell that kills the disguise, DOSBox. Wake has no such map.
