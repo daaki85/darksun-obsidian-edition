@@ -62,6 +62,7 @@ Releases, newest first (2.20.0 and older in the archive):
 **Spells of the evening's playtest** (branch `claude/wake-spell-faults`)
 
 - **Fixed: Wake of the Ravager**: Sunburst and Volcanic Circle struck one creature; both reach everyone within two squares of the spot, as Fireball.
+  One Tempest was four, each aimed and 20d10 (made from Meteor Swarm's four meteors); it is one storm, as its text says.
   Psionic Dampener did nothing (the game's own bug); it lasts one round a caster level.
 - **Fixed: the combat log**: Minor Malison's effect has a name, Tenser's Transformation is told by its own rules, Dispel Magic no longer "gives
   Can't Cast", a damage line holds its own dice alone, and the party's summoned creatures aren't coloured as foes.

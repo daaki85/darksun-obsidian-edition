@@ -12,6 +12,7 @@
 - **Sunburst** and **Volcanic Circle** (the mod's own) struck one creature. Sunburst had Power Word, Blind's target kind (one creature), Volcanic
   Circle Flame Strike's reach (its square alone). Both are aimed at a spot with Fireball's reach now. Played: Sunburst had five and seven creatures
   roll their saves, Volcanic Circle burned seven, the party's own among them.
+- **Tempest** (the mod's own) kept Meteor Swarm's bit 10h of +0 (aim after aim): aimed four times, each storm 20d10. One aim, one storm now.
 - **Psionic Dampener** did nothing: its record's time was 0 (the original's). One round a caster level now.
 - **Minor Malison's effect** had no name ("effect 88"); **Tenser's Transformation** was told with Shattered Lands' Berserk; **Dispel Magic** was told as
   giving "Can't Cast"; a damage line could hold the dice of an earlier roll that never ended ("3d6 = [...] = 75"); the log coloured the **party's own

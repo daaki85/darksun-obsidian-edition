@@ -164,6 +164,10 @@ class GameFileTests(unittest.TestCase):
         """Sunburst and Volcanic Circle are aimed at a spot and reach the squares round it, as Fireball: with
         their templates' bytes each struck one creature (played 2026-12-28)."""
         chunks = ravhigh.chunks(self.game, [(1, (0, 0, 0))], [(0, 0, 0)] * 256)
+        storm, swarm = chunks[("DATA", ravhigh.TEMPEST)], self.game[("DATA", ravhigh.METEOR_SWARM)]
+        self.assertTrue(swarm[ravhigh.USE] & ravhigh.AIMED_AGAIN)  # (four meteors, each aimed; Tempest is one storm)
+        self.assertEqual(storm[ravhigh.USE], ravhigh.AIMED_ONCE)
+        self.assertEqual(storm[ravhigh.REACH], swarm[ravhigh.REACH])
         for spell in (ravhigh.SUNBURST, ravhigh.VOLCANIC_CIRCLE):
             record = chunks[("DATA", spell)]
             self.assertEqual(record[ravhigh.TARGET], ravhigh.AIMED)

@@ -70,6 +70,7 @@ TEMPLATES: Dict[int, int] = {
 # bytes: step dice and bonus, base dice and levels a step, sides); the save byte (bit 0 a save allowed)
 USE, RANGE, TIME_DICE, PER_LEVEL, TIME_UNIT, REACH, TARGET, CATEGORY, LANDING, AREA, EFFECT, KINDS, DAMAGE, SAVE = (
     0, 1, 4, 5, 7, 9, 0x0C, 0x11, 0x16, 0x17, 0x19, 0x1A, 0x1C, 0x1F)
+AIMED_ONCE, AIMED_AGAIN = 0x06, 0x10  # (+0: Fireball's; the bit that asks for aim after aim, Meteor Swarm's 12h)
 AIMED = 1        # (a target kind: a spot, whoever stands in REACH of it with it: Fireball's)
 FIREBALLS = b"\x50"  # (REACH: 2 squares every way, as Fireball's; Meteor Swarm's 78h is 3)
 TOUCH = 3        # (a target kind: one creature touched, as Spell Immunity's)
@@ -98,6 +99,8 @@ PATCHES: Tuple[Tuple[int, int, bytes], ...] = tuple(
     (LIGHTNING_STORM, DAMAGE, damage(6, 12)),                      # 6d12 (Chain Lightning's 1d6 a level)
     (SUNSTRIKE, KINDS, (0x0200).to_bytes(2, "little")),            # pure magic: fire protection doesn't halve it
     (SUNSTRIKE, DAMAGE, damage(8, 8)),                              # 8d8, a save halves it (Finger of Death's 4000h)
+    # (Meteor Swarm is aimed four times: one Tempest was four, 20d10 each, played 2026-12-28)
+    (TEMPEST, USE, bytes((AIMED_ONCE,))),
     (TEMPEST, CATEGORY, SAVE_NEGATES.to_bytes(2, "little")),        # a save escapes it whole
     (TEMPEST, KINDS, (0x02C4).to_bytes(2, "little")),               # lightning, hail and acid
     (TEMPEST, DAMAGE, damage(20, 10)),                              # 20d10 (the book: obliterated)
