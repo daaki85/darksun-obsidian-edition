@@ -199,8 +199,8 @@ cr_is_back:
 %endmacro
 
 ; (%1 where the attack's own emptying of the list goes back to, in the overlay; %2 the list's segment, less DS; its
-; length at +4 and %3 its first thing's number; %4 the status in a creature's record)
-%macro SHARED_dead_held 4
+; length at +4 and %3 its first thing's number; %4 the status in a creature record; %5 the game DS relative to its load segment)
+%macro SHARED_dead_held 5
 dead_leave:                             ; "push bp / mov bp,sp" (3 bytes: the INT and the site's number)
         cmp byte [cs:dead_held], 0
         je .leave
@@ -225,6 +225,15 @@ dead_leave:                             ; "push bp / mov bp,sp" (3 bytes: the IN
 dead_listed:                            ; "cmp byte es:[bx+status],2" (5 bytes; "jle", or "jbe", past the kill follows)
         pushad
         push es
+        ; The lasting area's final status test shares this site. Its padding is JMP +0.
+        mov di, sp
+        push es
+        les di, [ss:di + 34]
+        cmp byte [es:di], 0xEB
+        pop es
+        je .area
+        mov di, sp
+        mov di, [ss:di + 2]           ; restore the target saved by PUSHAD
         cmp byte [es:bx + %4], 2
         jbe .flags
         call shape_fall                 ; (a changed druid falls in its own shape)
@@ -242,6 +251,37 @@ dead_listed:                            ; "cmp byte es:[bx+status],2" (5 bytes; 
         cmp al, 2                       ; ("greater": as the status said)
 .flags: mov di, sp
         jmp ns_flags_iret
+.area:  cmp byte [es:bx + %4], 2
+        jbe .compare
+        cmp byte [cs:dead_held], 0      ; a weapon's spell leaves the script to its attack
+        jne .compare
+        ; The script may load another overlay. Give the manager a far frame to repair.
+        mov di, sp
+        push word [ss:di + 36]
+        push word [ss:di + 34]
+        push bp
+        mov bp, sp
+        mov ax, ds
+        sub ax, %5 - ATTACKED_SEG
+        mov [cs:area_script + 2], ax
+        push si                         ; victim
+        push word 0                     ; no caster in the area record, use the party leader
+        sti
+        call far [cs:area_script]
+        add sp, 4
+        pop bp
+        pop ax
+        pop dx
+        mov di, sp
+        mov [ss:di + 34], ax
+        mov [ss:di + 36], dx
+        mov al, 3                       ; still run cleanup even if the script moved the victim
+        cmp al, 1
+        jmp .flags
+.compare:
+        cmp byte [es:bx + %4], 1
+        jmp .flags
+area_script dw ATTACKED_OFF, 0
 attack_over:                            ; "add sp,0Ah" (3 bytes: the same)
         mov byte [cs:dead_held], 0
         times 5 call frame_up

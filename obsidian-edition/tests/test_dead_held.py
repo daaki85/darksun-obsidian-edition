@@ -63,6 +63,37 @@ class DeadHeld:
             if name not in but:
                 self.assertEqual(regs[name], value, name)
 
+    def test_lasting_damage_before_cleanup(self):
+        patches = gamepatch.PATCHES if self.EXE == "DSUN_SL" else ravager.PATCHES
+        sites = {p.name: p for p in patches}
+        code = sites["area_struck"].replacement
+        self.assertEqual(code[:3], sites["dead_listed"].replacement[:3])
+        self.mu.mem_write(CODE * 16 + SITE_IP, code[3:])
+        seg, ip = ((GAME_DS - 0x4356 + 0x39D, 0x2CD) if self.EXE == "DSUN_SL"
+                   else (GAME_DS - 0x47E0 + 0x695, 0x2AD))
+        self.mu.mem_write(seg * 16 + ip, b"\xcb")
+        for status, held in ((0, 0), (1, 0), (2, 0), (3, 0), (5, 0), (7, 0), (5, 1)):
+            self.held(held)
+            self.mu.mem_write(CREATURES * 16 + KEPT["bx"] + self.STATUS, bytes([status]))
+            back, regs = self.run_site("dead_listed")
+            if status > 2 and not held:
+                self.assertEqual(back, (seg, ip))
+                self.assertEqual(struct.unpack("<HH", self.mu.mem_read(SS * 16 + regs["sp"] + 4, 4)),
+                                 (0, KEPT["si"]))
+                # Return from the script through the overlay frame.
+                for _ in range(100):
+                    cs = self.mu.reg_read(r.UC_X86_REG_CS)
+                    if cs == CODE:
+                        break
+                    self.mu.emu_start(cs * 16 + self.mu.reg_read(r.UC_X86_REG_IP), 0, count=1)
+                self.assertEqual(self.mu.reg_read(r.UC_X86_REG_SP), SP + 6)
+                self.assertEqual(self.mu.reg_read(r.UC_X86_REG_IP), SITE_IP)
+                self.assertFalse(self.mu.reg_read(r.UC_X86_REG_EFLAGS) & ZERO)
+            else:
+                self.assertEqual(back, (CODE, SITE_IP))
+                self.assertEqual(bool(regs["eflags"] & (ZERO | 1)), status <= 1)
+                self.assertKept(regs)
+
     def test_list_emptied_as_the_game_does(self):
         """No weapon's spell under way: the routine goes on, its "push bp / mov bp,sp" made."""
         self.held(0)

@@ -90,6 +90,15 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: the Fear Maze's ruler, the false patriarch and the false Dirssa show their true forms and fight when they are struck before the talk. They died
   as their disguises, and the prisoner in his cell now slips away.
 - **Fixed**: 68 more slips of wording in the talk.
+**Effect names** (Shattered Lands)
+
+- **Fixed**: Friends and the other new effects use the same capitals as Mirror Images. Spell names on USE stay in capitals.
+
+**Lasting areas** (both games)
+
+- **Fixed**: A cloud or wall that brings a foe down lets the quest hear of it before the body leaves the map.
+
+Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
 
 **Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)
 
