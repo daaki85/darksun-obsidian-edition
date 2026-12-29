@@ -1432,6 +1432,11 @@ class DiceLog:
         except (struct.error, IndexError, ValueError):
             return []
 
+    def _shoots(self, attacker: int, target: int) -> bool:
+        """ATTACKER's missile weapon reaches TARGET, for the reason a blow did nothing (targeting.silent): asked of
+        _predict, so it is known with the chance to hit switched off too."""
+        return any(swing.missile for swing in self._predict(attacker, target))
+
     def _chance_brief(self, now: float) -> str:
         """For the panel's header: what whoever's turn it is needs to hit the enemy chosen with Tab
         (hitchance.brief), worked out afresh every CHANCE_EVERY seconds while one is chosen."""
@@ -2613,7 +2618,7 @@ class DiceLog:
             foes = self._foes = rings.enemies(self.game)
             out = self._targeting.update(self.game, self.tsr_hdr, True, foes,
                                          lambda turn, chosen: hitchance.line(self._swings(turn, chosen)),
-                                         lambda turn, chosen: any(s.missile for s in self._swings(turn, chosen)))
+                                         self._shoots)
             self._marks(now)
             self._click_near.update(self.game, self._click_near_at(), now)
             self._dust.update(self.game, self.tsr_hdr, True, self._shadows.palettes)

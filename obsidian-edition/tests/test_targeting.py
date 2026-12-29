@@ -267,6 +267,18 @@ class SilentTests(unittest.TestCase):
         self.assertEqual(self.tick() + self.tick(2),
                          ["Jenna can't move. To shoot, right-click to the attack pointer"])
 
+    def test_a_shot_is_known_with_the_chance_to_hit_off(self):
+        """The reason doesn't hang on the switch that only hides the odds (Codex's review of #1899)."""
+        from dsloader import dicelog
+        log = object.__new__(dicelog.DiceLog)
+        swing = SimpleNamespace(missile=True)
+        with mock.patch.object(log, "_predict", return_value=[swing]):
+            for log.hit_chance in (True, False):
+                self.assertTrue(log._shoots(0, 42))
+            self.assertEqual(log._swings(0, 42), [])
+            swing.missile = False
+            self.assertFalse(log._shoots(0, 42))
+
     def test_why(self):
         self.shoots = True
         self.gd.enter()
