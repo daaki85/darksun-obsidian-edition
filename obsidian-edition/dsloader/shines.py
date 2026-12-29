@@ -48,8 +48,8 @@ STORY = {
 # ... in Wake of the Ravager (with those it has from Shattered Lands: story) ...
 SEQUEL_STORY = {
     675: "Dragonsbane", 680: "Drakeclaw Glove", 681: "El's Drinker", 682: "Life Stealer", 683: "Jasmine", 685: "Agafari Sage",
-    688: "Sandstrider", 801: "El's Shield", 802: "Promere's Armor", 804: "Promere's Armor", 805: "Cloud Helm", 836: "Belt of Might",
-    837: "Helm of Contemplation", 844: "Helm of Might", 6978: "Bramble staff", 6979: "Magma blade", 6981: "Rainbow", 6982: "Heartseeker",
+    688: "Sandstrider", 801: "El's Shield", 802: "Promere's Armor", 803: "Promere's Armor", 804: "Promere's Armor", 805: "Cloud Helm",
+    836: "Belt of Might", 837: "Helm of Contemplation", 844: "Helm of Might", 6978: "Bramble staff", 6979: "Magma blade", 6981: "Rainbow", 6982: "Heartseeker",
     19907: "Chitinward", 19908: "Chitinward Arms", 19909: "Chitinward Legs", 19956: "Dusk Robe",
     30000: "Promere's hammer", 30003: "Lyre of the Winds", 30011: "Stalker Cloak", 30015: "Crystal sword", 30016: "Beast club",
     30021: "Helm of domination", 30037: "Bloodletter"}
