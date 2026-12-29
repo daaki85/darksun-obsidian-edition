@@ -443,6 +443,22 @@ class AttackTests(unittest.TestCase):
         m[ITEMS + 5 * game.ITEM_SIZE + game.ITEM_PLUS] = 1
         self.assertEqual(log.describe(die(1)), ["  Dag hits Mountain Stalker for 18: 1d8 = [5] +1 weapon +12 STR 24"])
 
+    # The shared sheet must stay unchanged.
+    def test_tanelyv_shares_a_shadow_sheet(self):
+        log = make_game()
+        m = log.guest.mem
+        rec = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<H", m, rec + game.CREATURE_SHEET_INDEX, STALKER)
+        sheet = SHEETS + STALKER * game.SHEET_SIZE
+        m[sheet + monsters.SHEET_ALIGNMENT] = 9
+        tables = monsters.MonsterTables(log.guest.read, LOAD_SEG)
+        for name, expected in ((b"Tanelyv", "lawful good"), (b"Shadow", "chaotic evil")):
+            at = rec + game.CREATURE_NAME
+            m[at:at+16] = name.ljust(16, b"\0")
+            full = monsters.monster_lines(log.game, tables, STALKER, 4)[1]
+            self.assertIn(expected, full[0])
+            self.assertEqual(m[sheet + monsters.SHEET_ALIGNMENT], 9)
+
     def test_look_box_describes_the_monster(self):
         log = make_game()
         m = log.guest.mem

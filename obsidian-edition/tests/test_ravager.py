@@ -1414,6 +1414,22 @@ class GameFileTests(unittest.TestCase):
             self.assertIn("ore car", " ".join(lines))
             self.assertTrue(all(len(t.rstrip()) <= 48 for t in lines if t.startswith("  ") and "ore car" in t))
 
+    def test_second_playthrough_corrections(self):
+        from dsloader import gpl
+        with open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb") as f:
+            scripts, types = gpl.load_scripts(ravscripts.script_fixed(f.read())[0])
+        for number, expected in ((209, " in her quarters"), (158, "if you have a specific"),
+                                 (150, "supposed to get snake eggs"), (167, "east of the entry hall"),
+                                 (148, "inside the big chest"), (325, "get it over with.'"),
+                                 (96, "Leave the Underdark?"), (33, "It is magical. "),
+                                 (50, "keep sharp. "), (248, "only for food. "),
+                                 (248, "I'm sorry. "), (250, "not fawning. ")):
+            with self.subTest(number, expected=expected):
+                self.assertTrue(any(expected in t for op in gpl.decode(scripts["GPL ", number], types)
+                                    for t in gpl.strings(op)))
+        code = scripts["GPL ", 99]
+        self.assertEqual([op.code for op in gpl.decode(code, types) if 0x6ED <= op.at < 0x70D], [94, 34, 34])
+
     def test_text_mended(self):
         """Each typo's command prints the mended words, and the typo is nowhere in it."""
         from dsloader import gpl

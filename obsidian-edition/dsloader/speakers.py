@@ -74,7 +74,7 @@ RAV_NAMED: Dict[int, str] = {
     1: "Dariya", 2: "Dmitri", 3: "Firegazer", 4: "Jerrid", 6: "Boric", 7: "Silvain", 8: "Matthias Morthen",
     10: "Granger", 11: "Jumah", 12: "Wren", 15: "Kovar's servant", 16: "Gilad", 17: "Helmine", 18: "Uhubito",
     20: "Bohumir", 21: "Aleka", 22: "Zhur", 23: "Notaku", 25: "Satinka", 27: "Brotel", 28: "Soothsurg",
-    29: "Blick", 30: "Glade", 31: "Kiril", 32: "Masina Windcaller", 33: "The Alliance trader", 35: "Asim Drac",
+    29: "Blick", 30: "Glade", 31: "Kiril", 32: "Masina Windcaller", 33: "Trader", 35: "Asim Drac",
     36: "Velden", 39: "Donno", 40: "Donno", 42: "Kovar", 45: "Galinix", 46: "Mug", 47: "The Lord Warrior",
     54: "Bakula",  # (the opening talk's, script 146; Arslan names her in script 131; the face's only use)
     57: "Kalaobuta",  # (script 299: Gripnens names her; before the fight she speaks under face 52, script 301)
@@ -158,7 +158,7 @@ RAV_PEOPLE: Dict[int, Dict[str, Tuple[int, ...]]] = {
     52: {"Draxan templar": (7, 17, 187, 188), "Kalaobuta": (301,), "Draxan": (313,)},
     55: {"Miner": (267, 270, 279), "Frangel": (328,)},
     65: {"Asquir": (99, 104, 105)},
-    66: {"Verini child": (187,), "Winter": (227,), "Prosser": (233,)},
+    66: {"Verini child": (187,), "Winter / Prosser": (227,), "Prosser": (233,)},
     68: {"Alliance member": (175, 181)},
     71: {"The receptionist": (143,), "Ladle": (329,)},
     73: {"Nortemus": (206, 211, 212, 213, 214), "Zydeko": (199, 230, 231)},
@@ -265,9 +265,15 @@ def told_apart(portrait: int) -> Dict[str, Tuple[int, ...]]:
     return (RAV_PEOPLE if portrait >= RAV_PORTRAITS else SL_PEOPLE).get(number(portrait), {})
 
 
-def told(portrait: int, text: str, replies: Sequence[str] = ()) -> Optional[str]:
+def told(portrait: int, text: str, replies: Sequence[str] = (), area: Optional[int] = None) -> Optional[str]:
     """Which of the people with PORTRAIT's shared face says TEXT and is offered REPLIES, by the words alone; None
     where they don't tell (a mumble both prisoners have, the scripts not there to read)."""
+    # Short farewells can match the other speaker's script. The inn is in Tyr.
+    if portrait == RAV_PORTRAITS + 24:
+        if area == 0x32:
+            return "Reyhan"
+        if area in (0x38, 0x39, 0x3A):
+            return "The head digger"
     people = told_apart(portrait)
     if not people:
         return None

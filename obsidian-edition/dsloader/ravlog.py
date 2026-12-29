@@ -384,7 +384,7 @@ RED_FIRST, RED_LAST = 32, 255
 # (the allocation of 23F0h bytes, 72FF7h); its things 0-519, the backpack's cells 14-25 (DSCLOG2's
 # THING_COUNT, PACK_FIRST). No icons of the Loader's own (icons.fit: Shattered Lands' pictures).
 RAV_FREE_THINGS, RAV_THINGS_USED, RAV_FREE_ITEMS, RAV_LOOT_OPEN = 0x56EF, 0x55C6, 0x5AF3, 0x05D6
-RAV_COINS = range(0x384, 0x38F)  # (the objects its click counts as money, 76F31h and 76F97h: SL's 56Dh-577h)
+RAV_COINS = range(0x384, 0x38F)  # (the objects its click counts as money, 76F31h and 76F97h)
 RAV_THING_OBJECT = 0x67D6  # (each map thing's object number: the 25h-byte records' +1Bh, SL's +1Ah)
 # A lock failed (locks.py; DSCLOG2's LOCK_SITE, site 241): LOCK_BARRED's offset in the tail, the header's +2114,
 # and the checks it put out of reach, +2116
@@ -561,7 +561,7 @@ def rav_items() -> Dict[object, Dict[str, object]]:
             pickpocket: {"LIFTABLE_TYPES": (), "LIFTABLE_NAMES": {}, "OWN_POCKETS": (),
                          "pocket_sized": rav_pocket_sized},
             sell: {"SHOP_FLAG": 0x143D, "FLAG_SIZE": 1, "WINDOWS": 0xA105, "MERCHANT": 0x1A30},
-            loot: {"OPEN": RAV_LOOT_OPEN, "STATUS_GONE": RAV_DEAD_STATUS, "COINS": RAV_COINS},
+            loot: {"OPEN": RAV_LOOT_OPEN, "STATUS_GONE": RAV_DEAD_STATUS + (8,), "COINS": RAV_COINS},
             icons: {"fit": lambda gd, item: None},
             startgear: {"LEATHER": RAV_LEATHER, "CLOAK": RAV_CLOAK, "_weapon": rav_weapon,
                         "HANDS": game.WEAPON_HANDS},
@@ -685,7 +685,7 @@ def apply_layout() -> int:
     kalzith.DEAD_STATUS = RAV_DEAD_STATUS
     from . import stealth  # (hiding in shadows: the sequel's positions, regions, footprint, dying and dead)
     for name, value in (("POSITIONS", RAV_POSITIONS), ("POSITION_SIZE", RAV_POSITION_SIZE),
-                        ("OUTDOORS", RAV_OUTDOORS), ("INDOOR_TILES", {}), ("SUN_ONLY", frozenset()), ("LIGHT_OFFSET", 20000),
+                        ("OUTDOORS", RAV_OUTDOORS), ("BUILDINGS", TYR_BUILDINGS), ("INDOOR_TILES", {}), ("SUN_ONLY", frozenset()), ("LIGHT_OFFSET", 20000),
                         ("STATUS_GONE", RAV_DEAD_STATUS),
                         ("SHEET_FOOTPRINT", ravager.sheet_field(stealth.SHEET_FOOTPRINT))):
         _SAVED.append((stealth, name, getattr(stealth, name)))
@@ -1146,7 +1146,12 @@ class RavGameData(game.GameData):
     def creature_name(self, index: int) -> str:
         """SL's; Mislead's double by its caster's name (the game's own boxes show the caster's name alone)."""
         caster = self.mislead_caster(index)
-        return f"{caster}'s double" if caster else super().creature_name(index)
+        if caster:
+            return f"{caster}'s double"
+        name = super().creature_name(index)
+        if index < game.PARTY_SIZE:
+            return name
+        return {"Mindflayer": "Mind Flayer", "Int.Devourer": "Int. Devourer"}.get(name, name)
 
     def in_combat(self) -> bool:
         """SL's, the game's flag read as the byte it is in the sequel (DS:13FAh, IN_COMBAT)."""

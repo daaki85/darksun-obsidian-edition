@@ -292,6 +292,9 @@ def monster_lines(gd, tables: MonsterTables, creature: int, ac: Optional[int]) -
     max_hp = max(max_hp, hp)  # (one the game made with more than its sheet's: "53/50" said nothing)
     ac_text = str(ac) if ac is not None else str(struct.unpack_from("b", sheet, 0x27)[0])
     alignment = ALIGNMENTS.get(sheet[SHEET_ALIGNMENT])
+    # GPL 212 calls Tanelyv a paladin. Only the Look text differs from the shared shadow sheet.
+    if creature >= game.PARTY_SIZE and gd.creature_name(creature) == "Tanelyv":
+        alignment = ALIGNMENTS[1]
     # magic resistance beside the game's LEVEL; the alignment after THAC0 where it fits (the
     # description always has it); a line squeezed when it would run past the box's edge
     second = f"THAC0 {thac0}"

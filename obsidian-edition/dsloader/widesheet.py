@@ -391,8 +391,7 @@ BLURBS = {
     "herb": "A dried herb; one who knows plants knows its use, for healing, cooking or worse.",
     "goop": "A slimy mass like mould or fungus; an alchemist can make useful things from such stuff.",
     "flayer ichor": "The thick ichor of a mind flayer.",
-    "cosmic scepter": "A rod about three feet long, carved and tipped, held as a sign of power; its magic answers a "
-                      "command word.",
+    "cosmic scepter": "The magic of this carved rod awakens the runes at the gates.",
     "map": "A map drawn on parchment or hide.",
     "note": "A note written on a scrap of parchment.",
     "cloth": "A length of woven cloth.",
