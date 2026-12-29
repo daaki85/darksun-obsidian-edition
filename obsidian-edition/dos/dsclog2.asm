@@ -34552,7 +34552,8 @@ berserk_end:
         jne .go
         call mislead_end
         jmp .go
-.kill:  SHARED_kill_share FIGHTERS_SEG, FIGHTERS_OFF, CREATURES_PTR, CREATURE_SIZE, 0x14
+.kill:
+        SHARED_kill_share FIGHTERS_SEG, FIGHTERS_OFF, CREATURES_PTR, CREATURE_SIZE, 0x14
         iret
 ; MISLEAD_END (from BERSERK_END: SP at its near way back, BX, the INT's frame): the double taken off by the game, the
 ; way back kept in a frame the overlay manager can fix up (as RAINBOW_HURT's). All kept.
