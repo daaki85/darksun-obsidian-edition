@@ -181,6 +181,15 @@ class RepairTests(unittest.TestCase):
             op = gpl.decode(code + b"\x31", bytes(256))[0]
             self.assertEqual((op.code, op.args), (0x1C, [("n", 757), ("n", 198), ("var", 137, who), ("n", 25)]))
 
+    def test_balkazar_dismisses_only_his_vrocks(self):
+        """Each vrock goes as it is found, before the sound and the puff, while a party member's step can put
+        its own number in the same place; the commands are the game's, in another order."""
+        repair = next(r for r in sf.REPAIRS if r.script == 162)
+        was, now = ([(o.code, o.args) for o in gpl.decode(code + b"\x31", b"")] for code in (repair.was, repair.now))
+        self.assertEqual([code for code, _ in now[:3]], [0x5E, 0x5D, 0x22])
+        self.assertEqual([code for code, _ in was[:3]], [0x5D, 0x22, 0x5E])
+        self.assertEqual((len(repair.now), now[0][1][0]), (len(repair.was), sf.MADE))
+
     def test_ambush_orders_its_own_guards(self):
         # each guard made alone, then the orders to the one made (local big number 40); no kind of
         # guard ordered as a whole; Pehtucl's by his kind

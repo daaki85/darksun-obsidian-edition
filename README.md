@@ -73,7 +73,10 @@ Your download has these pages too: press the Loader's **Help** button.
 
 ## What's new
 
-**Obsidian Edition 3.0.2** is out. In both games a fallen companion now bleeds until somebody helps, and Raise Dead can
+**Obsidian Edition 3.0.3** is out. It mends the loss of a party member at Balkazar's temple in Shattered Lands
+([release notes](release-notes/v3.0.3.md)).
+
+3.0.2 changed more. In both games a fallen companion now bleeds until somebody helps, and Raise Dead can
 fail. You can leave things in a body and come back for them, more keys work in talks, and many faults are mended
 ([release notes](release-notes/v3.0.2.md)).
 
