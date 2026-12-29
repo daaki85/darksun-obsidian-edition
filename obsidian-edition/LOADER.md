@@ -84,7 +84,7 @@ The games number their save files, so you can't tell them apart in the folder. T
 
 - **To see the copies**, open **Options → Saves** and click **Open the folder**. Each game has a folder of its own.
 - **When you save over a slot**, its old copy moves to **Earlier saves**, with the date in its name. The Loader never deletes a copy, so remove the ones you don't need yourself.
-- **To put a save back**, click **Put a save in a slot...** and pick a copy or any other [save of either game](README.md#compatibility-with-older-saves). Then choose the page and slot. If the slot is taken, the Loader asks first and moves its save to **Earlier saves**.
+- **To put a save back**, click **Put a save in a slot...** and pick a copy or any other [save of either game](README.md#compatibility-with-older-saves). Then choose the page and slot. If the slot is taken, the Loader asks first and moves its save to **Earlier saves**. It refuses a save that is cut short, and the slot stays as it was.
 
 If a copy fails, because the drive is full for example, the line at the top of the Loader tells you. Without the Loader window, look in `play.log`. See also [saves in Wake](RAVAGER.md#saves-in-the-sequel).
 

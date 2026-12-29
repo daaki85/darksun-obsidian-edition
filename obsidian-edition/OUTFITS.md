@@ -95,7 +95,8 @@ Cleric/Fighter wears pale bone caps over cream, the Fighter/Psionicist a narrow 
 
 Thirty-seven outfits for the classes an elf can take (Cleric, Fighter, Gladiator, Preserver, Psionicist,
 Ranger and Thief): the seven single classes, fourteen of two classes and sixteen of three. The paintings
-are below in three pictures: single classes, two classes and three.
+are below in three pictures: single classes, two classes and three. On the map and in the
+small figures, elves and half-elves who are both Preserver and Thief, such as Ar'Anda, have a dark violet hood.
 
 ![The elf man and woman on sand-coloured ground in each of their thirty-seven outfits](docs/outfits/map-elf.png)
 
@@ -167,7 +168,8 @@ the start.
 
 When you start Wake from the Loader, your party wears the same outfits there: on the map, in a fight, beside
 the party and in the paintings, with the gear drawn over them. The pictures come from your own Shattered
-Lands folder and use Wake's colours, so the skin looks a little tanner.
+Lands folder. In DOSBox they use Wake's colours, so the skin looks a little tanner. In Dark Sun Recompiled's wide view they
+have the colours of Shattered Lands.
 [More of Shattered Lands' look in the sequel](RAVAGER.md#shattered-lands-look-in-the-sequel).
 
 ![The human man's and woman's inventory paintings in Wake of the Ravager's colours, in each of the eight classes](docs/outfits/ravager-portraits-human.png)

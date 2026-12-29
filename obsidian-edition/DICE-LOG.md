@@ -167,7 +167,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `  Gerrard regenerates 1 HP (CON 22), now 16/35 HP` | A high Constitution gave Gerrard a point back. |
 | `  Rampager now 69/72 HP (-3: 3 of the 7 rolled, non-magical weapons do half)` | The monster's own defence took part of the damage. The line gives the reason. |
 | `Cilla shakes off Psionic Blast's imagined wounds as the fight ends: +23 HP, now 30/38` | The wounds from Psionic Blast were only imagined, and end with the fight. |
-| `Khamarr's 4 extra HP from Aid are gone, now 48/48 HP` | Aid has ended, and what it gave above the usual most went with it. |
+| `Khamarr's 4 extra HP from Aid are gone, now 48/48 HP` | Aid has ended, and Khamarr lost the hit points above the normal maximum. |
 | `Slig is killed` | The XP come on a line below. Some kills give none. |
 | `Fight over: 3 rounds, 4 kills; the party dealt 61 damage and took 19` | What the whole fight came to, spells too. Only hit points that were really lost count. The lines below it have each member's part. In the arena every wave has a summary of its own. |
 | `    Seneca: 2 of 2 attacks hit, 30 dealt, 1 kill` | One member's part of the fight: hits, damage and kills. |

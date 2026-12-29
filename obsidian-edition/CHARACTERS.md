@@ -257,7 +257,8 @@ and, for a cleric, druid or ranger, a sphere. Then up to four windows follow, on
 4. **A weapon to train in**, for warriors and a few kits ([who picks what](WEAPON-SPECS.md#who-picks-what)).
 
 If you click **EXIT** twice in the first two windows, the game picks the rest for you. In Dark Sun Recompiled's wide view, the
-buttons **SPELLS**, **PSIONICS** and **WEAPONS** let you do all this before DONE. A diamond on a button means that its choices are
+buttons **SPELLS**, **PSIONICS** and **WEAPONS** let you make those picks before DONE.
+A ranger's species enemy always comes after it. A diamond on a button means that its choices are
 made, and another click starts them over. **EDIT** on a finished character keeps the powers if race, classes, kit and discipline
 stay the same.
 
@@ -424,7 +425,9 @@ A ranger picks one kind of foe and has +4 to hit it from then on, with any weapo
 
 A [Seeker](KITS.md#seeker) picks only the undead, mind-eaters, slavers and brigands, or templars and defilers.
 
-A new ranger picks after **DONE**. A human who changes class to ranger picks at ranger level 2. If you haven't picked,
+![The window for a new ranger's species enemy: nine pictures, with the pointer on the mind-eaters and their name and examples below](docs/species-enemy.png)
+
+A new ranger picks after **DONE**. Point at a picture to read its name and examples, and click it to choose. A human who changes class to ranger picks at ranger level 2. If you haven't picked,
 the window opens on the map after you load a game. Click **EXIT** twice to put it off until the next time you load.
 
 ### Thief
@@ -638,8 +641,8 @@ calls this specialization, and this manual a weapon spec. The [weapon specs](WEA
 ## Experience and levels
 
 You earn experience points (XP) for deeds and for kills, and it doesn't matter who strikes the last blow. Every living member gets an
-equal share of a kill, also when Out Cold, confused or charmed. The shares of the Dead and the Petrified go to the others. What a story
-scene pays goes only to those on their feet. New levels come by themselves, and **View Character** shows
+equal share of a kill, even one who is Out Cold, confused or charmed. The Dead and the Petrified get nothing, and their shares go to the
+others. Experience from a story scene goes only to those on their feet. New levels come by themselves, and **View Character** shows
 how much the next one needs.
 
 A class whose [prime requisites](#ability-scores) are all 16 or more earns 10% more XP. Gear and spells don't count for it. With several

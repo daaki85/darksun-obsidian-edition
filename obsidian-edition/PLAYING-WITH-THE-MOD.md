@@ -32,9 +32,9 @@ In the window that opens, click the shield beside the arch at the bottom right.
 | Center | **World map** | Look |
 | Gather | **Keys** | Attack |
 
-![Shattered Lands menu](docs/game-menu-sl.png)
+![The game menu in Shattered Lands: three columns of buttons with their names, PARTY, WORLD and GAME, and Return at the bottom right](docs/game-menu-sl.png)
 
-![Wake menu](docs/game-menu-ravager.png)
+![The same game menu in Wake of the Ravager, with the same three columns and Return at the bottom right](docs/game-menu-ravager.png)
 
 The game pauses while you read. Close a page with **Done** or Esc.
 **Keys** lists every key. It leaves out F5 and F9 when quick saves are off.
@@ -128,8 +128,8 @@ A name in pale gold is someone you can talk to, and one in red someone you can o
 **Click a name** with the Look pointer to use what it names, even when a figure stands in front of it.
 The Attack pointer works on names too. As always, you must be near enough, with no wall in the way, and you can't take what belongs to others.
 
-You don't need Alt to use a small thing on the floor, such as a bag or some bones. With Look, click anywhere inside the place where
-its ring would be, or on its picture.
+You don't need Alt to use a small thing on the floor, such as a bag or some bones. With the Walk or Look pointer,
+click its picture or anywhere inside the place where its ring would be.
 
 You can walk while you hold Alt, but a little more slowly.
 The marks go away after 30 seconds, or when a fight begins. To see them again, let go of the key and press it once more.
@@ -239,7 +239,8 @@ If that one is damaged too, start the game again and load your last good save.
   To keep one, load it, press **F1** and save it on a numbered page.
   The Loader also keeps a [copy under the name you give it](LOADER.md#named-saves).
 - Both keys work only on the map, outside combat, with no menu, window or conversation open.
-- If a save couldn't be made, the dice log tells you. The disk needs at least 4 MB free.
+- **NO ROOM ON DISK** means that nothing was saved, and that your older save is as it was. Make room and save again.
+- If a quick save or an autosave couldn't be made, the dice log tells you. The disk needs at least 4 MB free.
   If the log says that the Loader doesn't know the save folder, use F1 and F2 for now, and next time start the game with a Play button.
 - You can turn quick saves and autosaves off separately under **Options → Saves**.
   With quick saves off or the Loader closed, the games' own F5 and F9 come back. F5 redraws the view in Shattered Lands

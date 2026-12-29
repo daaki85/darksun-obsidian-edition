@@ -198,6 +198,11 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 - **Fixed**: the obelisk in the Fields of Draj shows its gem only after the party puts it in.
 - **Fixed**: Wake’s log identifies three keys and the lemon, and says who uses Devouring Brain on whom.
 
+**The manual for 3.0.4** (both games)
+
+- **Docs**: the list of changes has 3.0.4's features. Recompiled's page has a section on colours and light, and Wake's page one on House Gazit. Three new
+  pictures and five retaken in the wide view.
+
 **Aid's end and the experience for a kill, as the book has them** (branch `claude/aid-and-kill-shares`)
 
 - **Fixed** (both games): when Aid ends, the hit points it left above the usual most go. They stayed until a rest. The log says so.

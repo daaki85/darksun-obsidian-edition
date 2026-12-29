@@ -43,7 +43,7 @@ Recompiled may read different copies of the same save slot** ([which copy each
 reads](obsidian-edition/README.md#where-your-saves-are)). Back up both games again before you change from one to the
 other.
 
-**Updating?** Unzip the new version into a folder of its own, not over the old one: `C:\Games\Recompiled-0.3.2`, say,
+**Updating?** Unzip the new version into a folder of its own, not over the old one: `C:\Games\Recompiled-0.3.4`, say,
 with your old mod folder still in `C:\Games`. When you click a game marked OBSIDIAN EDITION, Dark Sun Recompiled asks
 about the old folder. **New version** first copies your options, Journal, named saves and own maps over. If it doesn't
 ask, or you play in DOSBox, [copy them yourself](obsidian-edition/README.md#updating). From 3.0.0 the mod needs Dark
@@ -73,14 +73,15 @@ Your download has these pages too: press the Loader's **Help** button.
 
 ## What's new
 
-**Obsidian Edition 3.0.4** is out, a release of fixes for both games. A full disk no longer costs you a save, small things
-on the ground are easier to click, and many quests, spells and lines of talk are mended
+**Obsidian Edition 3.0.4** is out. Rangers pick a species enemy, and on Dark Sun Recompiled both games have richer colors,
+softer light and new shines for magic items. Wake of the Ravager gets four great cleric spells and House Gazit's lost
+quest. A full disk no longer costs you a save, and many quests, spells and lines of talk now work as they should
 ([release notes](release-notes/v3.0.4.md)).
 
-3.0.3 mended the loss of a party member at Balkazar's temple in Shattered Lands ([release notes](release-notes/v3.0.3.md)).
+3.0.3 fixed the loss of a party member at Balkazar's temple in Shattered Lands ([release notes](release-notes/v3.0.3.md)).
 
 3.0.2 changed more. In both games a fallen companion now bleeds until somebody helps, and Raise Dead can
-fail. You can leave things in a body and come back for them, more keys work in talks, and many faults are mended
+fail. You can leave things in a body and come back for them, more keys work in talks, and many faults are fixed
 ([release notes](release-notes/v3.0.2.md)).
 
 With 3.0.0 **the mod needs both games installed**, whichever one you play. Shattered Lands got two new journeys: the

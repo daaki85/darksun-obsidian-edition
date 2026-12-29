@@ -1053,3 +1053,14 @@ In the final battle start grabbing the window **before** dismissing
   start.sh's dice log is stopped and Reconnect pressed. **Shattered Lands' music** is General MIDI, silent here:
   its GSEQ chunks (RESOURCE.GFF 1-23, CINE.GFF 26-29) through `trailer/xmi2mid.py` and fluidsynth. The sequel's is
   Ogg files in its `MUSIC` folder.
+
+### Pictures of 2026-12-29 (3.0.4)
+
+All on Dark Sun Recompiled at 1920x1080 (window 1930x1113, the grab cropped at 5, 28), never saved.
+
+- The wide halves of `wide-map-sl.png`, `wide-map-ravager.png`, `wide-inventory-ravager.png`, `wide-inventory-thief.png` (Ar'Anda) and `wide-creation-ravager.png`:
+  the new colours. A grab box-scaled to 959x541 at (733,33), or (733,619) in the second row. Thy'rokh's portrait (130,590), his gythka (284,450).
+- `wide-night-light.png`: `pens-after-arena`, `gameclock.py 0`, Kurzak's call clicked away, once with `DS_WIDE_LIGHT=0` and once without, side by side.
+- `wide-rich-map.png`: parts of the richer maps' own pictures: the lava of Shattered Lands' volcano and the pond near Humbleton, `DS_WIDE_RICH=0` on the left.
+- `species-enemy.png`: a whole grab of the window at half size.
+- `widedice.py` and Shattered Lands' dice log can't both run from one mod folder: stop one before the other.

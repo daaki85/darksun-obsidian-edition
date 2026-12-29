@@ -62,6 +62,8 @@ The eye shows [a monster's health and defences](PLAYING-WITH-THE-MOD.md#looking-
 
 While you hold **Alt**, [gold rings mark](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt) the doors, people and things that you can use. It works outside a fight.
 
+- With or without Alt, a click anywhere inside such a ring reaches a small thing on the ground.
+
 ## Rule changes
 
 ### Characters
@@ -107,6 +109,10 @@ With a CON of 20 or more, [you heal by yourself](CHARACTERS.md#hit-points) as ti
 Experience stops at [a limit that your classes share](CHARACTERS.md#experience-and-levels): 749,999 points in Shattered Lands and 5,625,000 in Wake.
 
 - That is enough for level 30 in some classes. **Wake of the Ravager only.**
+
+#### Experience for everyone alive
+
+Every living member [gets a share of the experience](CHARACTERS.md#experience-and-levels) for a kill, even one who is Out Cold, confused or charmed.
 
 ### Weapons and armour
 
@@ -217,6 +223,7 @@ Many [spells and powers](MAGIC.md#spell-effects) have a new damage, duration or 
 
 - Turn Undead drives the undead away, or destroys them if the priest is strong enough.
 - Monsters without a class save by their hit dice.
+- Aid's extra hit points go when the spell ends.
 - With Body Weaponry your bare arm cuts like a broadsword, and with Animal Affinity you have claws.
 - Flame Blade does more damage to the undead.
 - Spiritual Hammer gets better every six caster levels.
@@ -252,6 +259,10 @@ Before the party sleeps, [the healers use up their cures](MAGIC.md#resting). Sle
 
 [A kit](KITS.md) makes a new character a specialist. Each one gives something and costs something.
 
+### Species enemies
+
+[Each ranger picks one kind of foe](CHARACTERS.md#species-enemies), such as the undead or giants, and has +4 to hit it for life.
+
 ### STORE and RECALL on the creation screen
 
 [**STORE** keeps a good roll](CHARACTERS.md#on-the-creation-screen) while you try for a better one, and **RECALL** brings it back.
@@ -276,6 +287,10 @@ There are [six new wizard spells](MAGIC.md#the-mods-new-spells) of levels 1 and 
 
 [Nine more spells](MAGIC.md#new-wizard-spells-in-wake), of levels 8 and 9, wait for wizards who get that far. Mislead, of level 6, is also for thieves of high level. **Wake of the Ravager only.**
 
+### Four great cleric spells (Wake of the Ravager)
+
+[Mountainous Barrier, Shooting Stars and Storm of Vengeance](MAGIC.md#cleric-spells-only-in-wake) are of level 9 and Elemental Swarm of level 10. **Wake of the Ravager only.**
+
 ### 6th-level priest spells
 
 From level 11, clerics and druids can cast [Heal, Harm and other spells of level 6](MAGIC.md#new-priest-spells).
@@ -293,6 +308,10 @@ From level 11, clerics and druids can cast [Heal, Harm and other spells of level
 ### The cooked vulture
 
 [Dinos shares a meal of vulture](PEOPLE.md#the-cooked-vulture) with you, which gives experience and does as much good as a full rest. **Shattered Lands only.**
+
+### House Gazit's quest
+
+[Bohumir of House Gazit](RAVAGER.md#house-gazit) waits for you in Tyr and asks for help. The original game has this quest in its files but never starts it. **Wake of the Ravager only.**
 
 ### Defilers' scrolls
 
@@ -339,6 +358,8 @@ There are new [magic weapons](ITEMS.md#every-magic-item), armour and lights in s
 ### Make your own area
 
 `Area Editor.bat` opens an editor in which you draw a map of your own and connect it to the game.
+
+- A map can have several doors, and a door can lead to another map of yours.
 
 ### The Grey Isles
 
@@ -394,6 +415,11 @@ You can choose [the window's size and a filter for the picture](ENGINES.md#the-p
 - The wide creation screen has room for your kit, spells and powers, and explains each choice.
 - The wide item box gives an item's full name and powers.
 - You can set the zoom at the start and how the map scrolls.
+- [Night, dusk and firelight](RECOMPILED.md#colours-and-light) use far more colours than the games' 256. Shadows and dust are soft.
+- [A light reaches as far](PLAYING-WITH-THE-MOD.md#day-and-night) as the *Player's Handbook* says.
+- Lava and fires glow, water gets deeper away from its shore, and sand and stone vary in colour.
+- Magic weapons and armour gleam, and items with a name of their own flicker, ripple, swell or spark.
+- The map is lighter, and your party has its colours from Shattered Lands. **Wake of the Ravager only.**
 - If a new save comes out damaged, [you can keep the older one](PLAYING-WITH-THE-MOD.md#saving-and-loading).
 
 ## Wake of the Ravager
@@ -408,6 +434,7 @@ You can choose [the window's size and a filter for the picture](ENGINES.md#the-p
 - New finds include a Ring of Protection +3, a Cloak of Protection +2, a Robe +3 and several Bracers of Defense.
 - Helmine gives you a Net +1 when you rescue her.
 - Special items have names of their own, such as Sandstrider and Drakeclaw.
+- Each key has a name of its own, such as Mine Key or Crypt Key.
 - Weapons weigh what they do in Shattered Lands.
 - The story's deadlines go by the game's clock.
 
@@ -428,6 +455,7 @@ There is room for [40 saves, on four pages](PLAYING-WITH-THE-MOD.md#saving-and-l
 [**F5** saves at once](PLAYING-WITH-THE-MOD.md#saving-and-loading), and **F9** offers the newest quick save to load.
 
 - The game also saves by itself when you enter a new area or finish a fight.
+- If the disk is full, the game says [NO ROOM ON DISK](PLAYING-WITH-THE-MOD.md#saving-and-loading) and your older save stays as it was.
 
 ### Saves under their names
 
@@ -616,6 +644,8 @@ In a shop, **S** [offers the plain gear](PLAYING-WITH-THE-MOD.md#keys-on-the-scr
 ### Magic items' icons
 
 [Magic items glow](ITEMS.md#icons-and-names) in the same colours in both games.
+
+- Magic scrolls, magic fruits and a few other items shine too. In the original games they were still.
 
 ### Spells on the ground
 

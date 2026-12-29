@@ -12,7 +12,7 @@ On Windows you can also double-click `Play Wake of the Ravager (no Loader window
 
 ### Your sequel saves are converted
 
-A saved character in Wake has no room for the mod's weapon training. So the Loader makes that room at every start, in the list of characters (`CHARSAVE.GFF`), in `DARKRUN.GFF`, in `DARKSAVE.GFF` and in every save, the quick saves too. **From then on play Wake only from the Loader.** On its own, the game shows the mod's items as money bags and can stop in the middle of a fight.
+A saved character in Wake has no room for the mod's weapon training. So the Loader makes that room at every start. It changes the list of characters (`CHARSAVE.GFF`), `DARKRUN.GFF`, `DARKSAVE.GFF` and every save, quick saves too. **From then on play Wake only from the Loader.** On its own, the game shows the mod's items as money bags and can stop in the middle of a fight.
 
 The Loader copies each file before it changes it. The copy has `.42H` at the end of its name, and the next one replaces it, so keep a backup of your own too.
 
@@ -83,7 +83,7 @@ Most of the mod works the same way in both games, [the keys](PLAYER-GUIDE.md#the
 
 ### Every feature in the sequel
 
-[Features and changes](FEATURES.md) marks every feature that works in both games. In Wake these follow rules of their own:
+Everything in [Features and changes](FEATURES.md) works in both games, unless an entry names only one. In Wake these follow rules of their own:
 
 - **Hiding.** Tyr's streets, the forest, the Jann's desert, the Silt Sea Islands, the Clouds and Limbo count as the open sky. [Ranger Boots](ITEMS-RAVAGER.md#other-worn-items-in-the-sequel) help you to move silently and the [Drakeclaw Glove](ITEMS-RAVAGER.md#shields-and-gloves-in-the-sequel) to climb.
 - **Picking pockets.** A cleric who is also a thief can't do it in Wake: the USE screen has room only for Turn Undead.
@@ -101,6 +101,15 @@ Most of the mod works the same way in both games, [the keys](PLAYER-GUIDE.md#the
 - After dark, feyrs hunt in the streets of Tyr. In Shadow Square elves trade and gamble until morning.
 - You can rest at a fire ring, or in a room that you have paid for [at an inn](MAGIC.md#resting).
 - Shops take 10% off on festival days. A shopkeeper's own discount, such as Tasarla's for friends of the Veiled Alliance, is added to the one for your leader's Charisma.
+
+### House Gazit
+
+Acar of House Gazit lives in Tyr. Once you have met him, leave the city. When you come back through a gate, Bohumir, one of his house, waits on the road.
+He asks you to help against psurlons, who have found a way into the house.
+
+- **Follow Bohumir.** He walks ahead, and comes back if you fall behind. If you say no, you can still say yes to him at the house.
+- **The fight.** On Easy you face two psurlons, on Balanced three, on Hard four and on Hideous five. A rested party of level 6 or 7 can win on Balanced or Hard. On Hideous, come back later with more levels.
+- **Finish it before you leave Tyr.** If you leave while a psurlon lives, the quest is over. If you have beaten them all, Acar's thanks and his chest wait for you.
 
 ### The volcano
 
@@ -126,7 +135,7 @@ The screen flashes red after each quarter of the time. Every second left at the 
 
 ## Shattered Lands' look in the sequel
 
-Wake's people, monsters and furniture are redrawn in the style of Shattered Lands, and your party wears the same [class outfits](OUTFITS.md#in-wake-of-the-ravager). [The list of monsters](CREATURES.md#monsters-in-wake-of-the-ravager) marks the redrawn ones. The colours are still Wake's own, so a picture from Shattered Lands can look a little different here. On [Dark Sun Recompiled](RECOMPILED.md)'s wide screen, your party, the windows and the item pictures keep the colours they have in Shattered Lands.
+Wake's people, monsters and furniture are redrawn in the style of Shattered Lands, and your party wears the same [class outfits](OUTFITS.md#in-wake-of-the-ravager). [The list of monsters](CREATURES.md#monsters-in-wake-of-the-ravager) marks the redrawn ones. In DOSBox the colours are still Wake's own, so a picture from Shattered Lands can look a little different. On [Dark Sun Recompiled](RECOMPILED.md#colours-and-light)'s wide screen your party, the windows and the item pictures have the colours of Shattered Lands, and the map is lighter.
 
 The menus and icons are Shattered Lands' too. For Wake's own, clear **Shattered Lands' screens and icons in Wake of the Ravager** in Options and start the game again.
 
