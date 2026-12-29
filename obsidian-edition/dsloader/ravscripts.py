@@ -1157,7 +1157,7 @@ TEXT_FIXES += (
     (79, 0x1491, "tries to upright the car", "tries to right the car"),
     (80, 0x1278, " pick, sending", "pick, sending"),
     (86, 0x734, "useable", "usable"),
-    (86, 0x1CC4, "and plunges into ", "and plunges it into "),
+    (86, 0x1CC4, "and plunges into ", "and jams it into "),  # (what went into the miner's throat was missing)
     (87, 0xD69, " inserts in the key into", " inserts the key into"),
     (93, 0x684, "the magic in the sword refuse to", "the magic in the sword refuses to"),
     (98, 0x191, "This is a real progress. Where's my quill.", "This is real progress. Where's my quill?"),
