@@ -103,6 +103,9 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   (segment 0, 4 bytes each) shows which handler has each; **the install's bytes turning up twice in
   the image means two probes on one vector**, not chance ([target AC
   255](HISTORY.md#two-probes-on-one-vector-target-ac-255)).
+- **On Recompiled, the party's members see-through while they walk** ([log](logs/2026-12-29-soft-shade-and-dust.md)): write a bit a member
+  into the helper's header at +204 (STEALTH), again every 20 ms, as the game clears it. The save `fountain-user` has a real hide: its thief hides at
+  the start of the fight on some rolls.
 - **A big frame see-through** (logs/2026-11-06-see-through-after-fix.md): `bigthings.py` lists the
   map's things with their pictures' most runs (near the pens' gate none past 164); `setpic.py THING
   PICTURE` draws a thing with another picture in memory (picture 459, a tuft of grass of 563 runs;

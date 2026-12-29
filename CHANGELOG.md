@@ -72,6 +72,12 @@ Releases, newest first (2.20.0 and older in the archive):
   creatures keep their colors. **Lighter map in Wake of the Ravager** on the Options tab switches it off. DOSBox looks as before.
 - **Dev**: `launch.LIFT_SETTING`, passed as `DS_WIDE_LIFT=0`. No helper changes.
 
+**Soft shadows, dust and hidden figures, on Dark Sun Recompiled** (branch `claude/soft-shade-and-dust`)
+
+- **New** (both games; the drawing is in Recompiled, nothing of the mod's code changed): a shadow has the colors of its own ground and a soft edge, a puff of
+  dust is a cloud, and a hidden figure is half seen in all its colors. Walls in Wake of the Ravager now shade the dirt as they do the stone. It goes
+  with **Full color light**.
+
 **Shattered Lands' own colors in Wake of the Ravager's windows, on Dark Sun Recompiled** (branch `claude/own-window-colors`)
 
 - **New**: the inventory, talk, shop and character creation screens, the game menu, portraits, buttons and item pictures have the colors they were

@@ -512,6 +512,12 @@ three sites (`RAV_SKIP=fig_wide_all,fig_wide,fig_keep`) draws none: the control.
 [log](../playtest/logs/2026-11-26-ravager-figure-shadows.md).
 Tests: `tests/test_ravshadows.py`.
 
+**On Dark Sun Recompiled** shade, dust and see-through figures are shown in full color ([its
+notes](https://github.com/daaki85/darksun-recompiled/blob/main/docs/SHATTERED-LANDS-WIDE.md#soft-shade-dust-and-see-through-figures)).
+It knows them by how they are drawn: a dot read and written in place, one plane at a time, with DS:BX on DARK (`SPANS_FLUSH`, `WS_FLUSH`), FS
+the far block and ES:BP the dot (`PUFF_DRAW`), or BL the color under and BH the figure's (`GHOST_DRAW`, whose arguments it reads at [BP+6] on).
+Change one of these and `soft_mark` or `see_through_dot` there needs the same change, or that effect falls back to the nearest of the 256.
+
 ## Dust
 
 ([In the features page](FEATURES.md#dust).)
