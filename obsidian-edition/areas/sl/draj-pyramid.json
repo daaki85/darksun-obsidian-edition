@@ -5052,6 +5052,11 @@
       "killed": {"actions": [{"set": "Alliance gone"}, {"leave": "Test ohtli"}, {"fight": "Alliance"}]},
       "face": "sick-wizard",
       "talk": [
+        {
+          "text": "You killed our friends! I had a spell for people like you. I can't remember how it starts.",
+          "if": "Alliance gone",
+          "answers": [{"text": "Goodbye."}]
+        },
         {"text": "What day is it? Is there any soup?", "if": "Basin done", "answers": [{"text": "Goodbye."}]},
         {"text": "I had a spell for this. I can't remember how it starts.", "answers": [{"text": "Goodbye."}]}
       ],
@@ -5102,11 +5107,7 @@
       "face": "sick-wizard",
       "attacked": {"actions": [{"leave": "Test ohtli"}, {"fight": ["self", "Alliance"]}]},
       "caught": {
-        "actions": [
-          {"say": "Cocoton! They're robbing the sick!"},
-          {"leave": "Test ohtli"},
-          {"fight": ["self", "Alliance"]}
-        ]
+        "actions": [{"say": "Help! They're robbing the sick!"}, {"leave": "Test ohtli"}, {"fight": ["self", "Alliance"]}]
       }
     },
     {
