@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Effect names** (Shattered Lands)
+
+- **Fixed**: Friends and the other new effects use the same capitals as Mirror Images. Spell names on USE stay in capitals.
+
 **Lasting areas** (both games)
 
 - **Fixed**: A cloud or wall that brings a foe down lets the quest hear of it before the body leaves the map.
