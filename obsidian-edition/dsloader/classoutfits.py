@@ -283,6 +283,9 @@ def _origin(model, combat, f):
 
 PURPLE = frozenset((*range(34, 38), *range(80, 88), *range(174, 179)))  # (the Preserver's cloth)
 HOOD_ROWS = 10
+# (the elves' and half-elves' roles whose painting has a gray hood and whose figure's was purple. Not a Cleric's cream
+# one, Cilla, who has none, or a Druid's or Ranger's: their paintings have other hoods, or none)
+GRAY_HOODED = frozenset(("Preserver/Thief", "Preserver/Psionicist/Thief", "Fighter/Preserver/Thief"))
 
 
 def _gray_hood(image, thief, fallen):
@@ -353,7 +356,7 @@ def frames(role, combat, model=2095):
     elif model in HALF_ELF_SOURCES and role == "Fighter":
         mantle = frames("Preserver", combat, model)
     hoods = (frames("Thief", combat, model)
-             if members >= {"Preserver", "Thief"} and (model in ELVES or model in HALF_ELF_SOURCES) else ())
+             if role in GRAY_HOODED and (model in ELVES or model in HALF_ELF_SOURCES) else ())
     poses = []
     for f in range(14 if combat else 15):
         image = art.decode_frame(pictures, f)[2]
