@@ -1056,6 +1056,22 @@ class ElfOutfitTests(unittest.TestCase):
                 self.assertTrue(any(classoutfits.PURPLE.intersection(p for p in row if not isinstance(p, owncolors.Own))
                                     for row in classoutfits.frames(role, False, model)[0].image))  # (the cloth keeps its purple)
 
+    def test_the_elves_sash_has_folds(self):
+        """Every shade of the half-elves' sash, on the dots it had: only its colors change."""
+        for model in classoutfits.ELVES:
+            shades = set()
+            for combat in (False, True):
+                with patch.object(classoutfits, "_folded_sash", side_effect=lambda image, fallen: image):
+                    classoutfits.frames.cache_clear()
+                    flat = classoutfits.frames(classoutfits.SASHED, combat, model)
+                classoutfits.frames.cache_clear()
+                for f, (old, new) in enumerate(zip(flat, classoutfits.frames(classoutfits.SASHED, combat, model))):
+                    with self.subTest(model=model, combat=combat, frame=f):
+                        self.assertEqual([[-1 if p in classoutfits.SASH else p for p in row] for row in old.image],
+                                         [[-1 if p in classoutfits.SASH else p for p in row] for row in new.image])
+                        shades.update(p for row in new.image for p in row if p in classoutfits.SASH)
+            self.assertEqual(shades, set(classoutfits.SASH))
+
     def test_other_hoods_and_cloaks_stay_as_drawn(self):
         """A Cleric's cream hood with a purple cloak behind, and Cilla, who has no hood."""
         with patch.object(classoutfits, "_dark_hood", side_effect=AssertionError):

@@ -75,6 +75,11 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
   game's colors. The cloth below it stays purple, and so do a Cleric's cloak and Cilla's (`classoutfits._dark_hood`).
 - **Dev**: a figure can have colors neither game has (`owncolors.OURS`); Shattered Lands gets a file for them, `OWNHOME.DAT`.
 
+**Folds in the elves' sash** (both games, branch `claude/elf-sash-folds`; Daaki's ask)
+
+- **Changed**: the teal sash of an elf who is preserver, psionicist and thief, such as Ar'Anda, has folds in five shades on the map and in the small
+  figures, like the half-elves' *(it was one light line on one dark one)* (`classoutfits._folded_sash`).
+
 **Wider light on Dark Sun Recompiled** (both games, branch `claude/book-light-reach`; Daaki's choice, "the look and the rules")
 
 - **Changed**: in Recompiled's wide view lights reach as far as the *Player's Handbook* says (p. 118): a torch 3 squares, a lantern 6, a campfire 7,

@@ -297,6 +297,24 @@ def _dark_hood(image, fallen):
     return [[VIOLET.get(p, p) for p in row] if y in hood else row for y, row in enumerate(image)]
 
 
+SASH = range(69, 74)  # (the Psionicist's teal, dark to light)
+SASHED = "Preserver/Psionicist/Thief"
+# The folds of an elf's sash, slanting down to the left: its dots from the lower end on, in its first row, its second and the rest
+FOLDS = ((73, 73, 71, 73, 73, 71, 72, 73, 71, 70), (72, 71, 70, 73, 71, 70, 72, 71, 69, 69), (71, 70, 69, 72, 70, 69, 71, 70, 69, 69))
+
+
+def _folded_sash(image, fallen):
+    """IMAGE with folds in its sash, in the half-elves' five shades (Daaki's ask, 2026-12-29: it was a light line on a dark
+    one). One who has FALLEN lies with the head down."""
+    rows = [list(row)[::-1] for row in image][::-1] if fallen else [list(row) for row in image]
+    left = min((x for row in rows for x, p in enumerate(row) if p in SASH), default=0)
+    for x in range(left, max(map(len, rows))):
+        column = [row for row in rows if x < len(row) and row[x] in SASH]
+        for depth, row in enumerate(column, bool(column) and column[0][x] != 73):  # (its light upper edge out of sight)
+            row[x] = FOLDS[min(depth, 2)][(x - left) % len(FOLDS[0])]
+    return [row[::-1] for row in rows][::-1] if fallen else rows
+
+
 @lru_cache(maxsize=32)
 def frames(role, combat, model=2095):
     tag = "combat" if combat else "walk"
@@ -367,6 +385,8 @@ def frames(role, combat, model=2095):
                      for body_row, outfit_row in zip(body, image)]
         if dark_hood:
             image = _dark_hood(image, combat and f == 13)
+        if model in ELVES and role == SASHED:
+            image = _folded_sash(image, combat and f == 13)
         mask = art.decode_frame(masks, f)[2]
         regions = {bit: [] for bit in (CHEST, ARMS, LEGS, LEFT_FOOT, RIGHT_FOOT, FOREARM, BOW)}
         left, top = _origin(model, combat, f)
