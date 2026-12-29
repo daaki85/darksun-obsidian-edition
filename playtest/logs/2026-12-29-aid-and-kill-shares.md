@@ -24,3 +24,12 @@ Touch or a second Aid, Aid's end on somebody hurt meanwhile, Aid taken off befor
   `startat.py --rav 0x32 94 8` puts the party among the Draxans; then the crossed swords on the nearest.
 - A caster hit this round has every spell crossed out: pass the round and open USE first thing in the next.
 - Aid's icon is put on a portrait in the USE window, in both games; a click on the map drops it.
+
+## The joined build of 3.0.4, on Dark Sun Recompiled
+
+The mod at 52bd95c65, both helpers lifted anew, nothing saved in the kit's saves.
+
+- **Shattered Lands** (`legcrusher-fountain-user`): Cermak put Out Cold (status 3, -2 hit points) in memory before the last blow. Legcrusher's
+  death paid him 275, the same as Gerakis.
+- **Wake** (`ravager-aurumvorax`): Oberhan's key opened the door, the Aurumvorax fell in one round, and its 9,000 went to all four: 2,250
+  each before the bonuses, a third of it for Ar'Anda's three classes and half for Thy'rokh's two.
