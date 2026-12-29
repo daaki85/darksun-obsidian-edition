@@ -1184,3 +1184,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-29](2026-12-29-editor-doors.md) | The area editor's several doors and doors between added maps walked in both games, with a save and a load; the view left on another room in Wake's Mines, and its mend |
 | [2026-12-29](2026-12-29-features-joined.md) | 3.0.4 with its features joined: creation, the species enemy, two cleric spells, the new colors, and House Gazit on Hard and Hideous |
 | [2026-12-29](2026-12-29-magic-item-shines.md) | New shines for magic items on Recompiled, both games: inventories, figures, midnight; icons over 16 dots, and bits of a figure left behind |
+| [2026-12-29](2026-12-29-unplayed-parts.md) | 3.0.4 on Recompiled: the editor's doors in both games, House Gazit from the start, Storm of Vengeance and Elemental Swarm |

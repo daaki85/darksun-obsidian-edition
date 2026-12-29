@@ -881,7 +881,7 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 - **Kalaobuta between the table and the west wall** (2026-11-30, logs/2026-11-30-ravager-kalaobuta-fixed-play.md): only a
   member already beside her reaches her (Thy'rokh and Gerakis answer NO PATH FROM HERE to every click); never end
   the blocked members' turns in a loop (the party was defeated so): walk them round, or let Computer Control fight.
-  `ravfight.py tabfight` and `attack` find no foes there (she isn't on FOE_SIDE): click her with `ravclick.py`
+  `ravfight.py tabfight` and `attack` find no foes there (she isn't on FOE_SIDE; House Gazit's psurlons are on side 8): click her with `ravclick.py`
   (an `xdotool click` into the window did nothing in that fight, the END menu included).
   **A fight that dies only with the dice log attached** (2026-11-29, logs/2026-11-29-ravager-dicelog-crash.md):
   play it twice the same way, once with the dice log and once without (`ravfight.py fight` drives the party's

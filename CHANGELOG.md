@@ -96,6 +96,11 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 - **Dev**: the Loader tells the program the hour's light (`nighttint.exact_record`, 12 bytes at FFFD8h, written only where the program's `LIT1`
   stands). No helper changes. `tests/test_nighttint.py`.
 
+**Far fires on the wide map** (both games, Dark Sun Recompiled, branch `claude/far-fires-lit`)
+
+- **Fixed**: a brazier or torch near the edge of the wide map burned at night without lighting anything, until the party had once been near it. The
+  Loader left out a light whose picture the game had not loaded yet (`nighttint.py`, `worldlights.py`).
+
 **Soft shadows, dust and hidden figures, on Dark Sun Recompiled** (branch `claude/soft-shade-and-dust`)
 
 - **New** (both games; the drawing is in Recompiled, nothing of the mod's code changed): a shadow has the colors of its own ground and a soft edge, a puff of
