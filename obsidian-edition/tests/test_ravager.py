@@ -55,7 +55,7 @@ class TableTests(unittest.TestCase):
         test = gpl.encode_op((24, [("expr", [("var", 135, flag), "==", ("n", 1)])]))
         self.assertTrue(out.startswith(test + bytes([scriptfixes.IF]), entry))
         skip = entry + len(test) + 1
-        self.assertEqual(out[skip+2], scriptfixes.EXIT)
+        self.assertEqual(out[skip+2], scriptfixes.RETURN)  # (the caller goes on)
         self.assertTrue(out.startswith(bytes([scriptfixes.ENDIF]) + first, int.from_bytes(out[skip:skip+2], "big")))
         mark = gpl.encode_op((22, [("n", 1), ("var", 7, flag)]))
         self.assertTrue(out.startswith(mark, target(0x758) + len(ravscripts._YUAN_TI)))
@@ -2255,14 +2255,15 @@ class WakeSlips(unittest.TestCase):
         ops = {op.at: op for op in gpl.decode(after[key], fields)}
         self.assertEqual(ops[0x758].code, 0x64)
         start = ops[0x758].args[0][1]
-        loop = [op for op in ops.values() if op.at >= start][:10]
+        loop = [op for op in ops.values() if op.at >= start][:11]
         self.assertEqual(loop[0].args, [("n", 125000), ("var", 5, 0)])
         self.assertEqual(loop[2].args, [("n", loop[7].at)])
         self.assertEqual(loop[4].args, [("n", gpl.PARTY), ("n", 30000)])
         self.assertEqual((loop[5].code, loop[5].args), (0x7F, [("var", 133, 0), ("n", 30000)]))
         self.assertEqual(loop[6].args, [("n", loop[1].at)])
         self.assertEqual(loop[7].args, [("n", gpl.PARTY), ("var", 133, 0)])
-        self.assertEqual(loop[9].args, [("n", 0x75D)])
+        self.assertEqual(loop[9].args, [("n", 1), ("var", 7, ravscripts.TEMPLE_PAID)])
+        self.assertEqual(loop[10].args, [("n", 0x75D)])
 
     def test_awards_too_big_for_a_signed_word(self):
         """The Elder Brain's 100,000 and the giants' village's 200,000, run through the scripts' own commands."""

@@ -775,12 +775,13 @@ def _test(*expr) -> bytes:
     return gpl.encode_op((scriptfixes.TEST, [("expr", list(expr))]))
 
 
-# Both the end of combat and El's death call 245:6C2. Keep the original distance checks.
+# Both the end of combat and El's death call 245:6C2. Keep the original distance checks, and go back to the
+# caller when it has paid: El's death still has its own words to say after the call (246:754h).
 # Flag 138 belongs to the hostages, who can be rescued separately. Use a spare global instead.
 TEMPLE_PAID = 167
 _FIRST_DISTANCE = bytes.fromhex("18e28c8089279101b1e1d90384")
 _TEMPLE_CHECK, _TEMPLE_PLACES = _code(
-    _test(("var", 135, TEMPLE_PAID), "==", ("n", 1)), "if", bytes([scriptfixes.EXIT]), "endif", _FIRST_DISTANCE)
+    _test(("var", 135, TEMPLE_PAID), "==", ("n", 1)), "if", bytes([scriptfixes.RETURN]), "endif", _FIRST_DISTANCE)
 _MARK_PAID = gpl.encode_op((22, [("n", 1), ("var", 7, TEMPLE_PAID)]))
 SCRIPT_DETOURS += (
     scriptfixes.Repair(245, 0x6C2, _FIRST_DISTANCE, _TEMPLE_CHECK, "temple_paid", _TEMPLE_PLACES),

@@ -89,6 +89,7 @@ class Repair(NamedTuple):
 # The jump: the command that ends a WHILE's loop (its address a big-endian word below 8000h), as the
 # Loader's other script changes jump (pensasks.GOTO); the game's scripts have no other plain jump
 JUMP, EXIT = 0x64, 0x31
+RETURN = 0x19  # (a called routine's end, back to the script that called it; EXIT ends them all)
 
 def _through_71(field: int) -> str:
     """The active member's FIELD as the scripts read a class or level: through its combat record's
