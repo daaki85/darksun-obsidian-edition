@@ -132,9 +132,15 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   twelve (`icons.SHINE`'s last: the Helm of Might, Soulcrusher, the magic arrows, El's Drinker, Balk's Staff,
   El's Shield, the Helm of Contemplation, the Quicksilver Glove, three wands' and necklaces'), in the sequel
   every such magic item (`ravglow`'s WEAK: the Cahulaks +3, Bloodletter, the Helm of Domination, Promere's
-  Armor, the Fire Ruby...). Potions, fruit, doors, spellbooks and scrolls are left as both games have them.
+  Armor, the Fire Ruby...). Potions, fruit, doors, spellbooks and scrolls were left as both games have them; those that lay still shine since 2026-12-29 (below).
   `RAV_SKIP=shine_match` leaves (2) and the sequel's (4) out. Tests: `tests/test_ravglow.py` (with both games:
   every paired item's colour checked in the copy).
+- **The last magic items without a shine** (Daaki's ask, 2026-12-29): `dsloader/stillshine.py` gives a few cycled dots to every magic
+  item that still has fewer than three: Shattered Lands' spell scrolls, 15 magic fruits, seven psionic rings and two Helms +1, the sequel's one-use
+  scrolls, 15 fruits and a potion, and six of the areas' own items (`areaitems.shining`). Scrolls shine blue at the ends of their rods, as the
+  sequel's spell scrolls do; psionic rings violet; the rest in the color nearest their own, and a fruit both games have alike in both. Nothing a plain item shows changes: the spell scrolls and the Helm +1, whose pictures plain letters and
+  a plain Helm share, get copies (pictures 2970 and 2971). An area's item shines only if it is magic, so the Old Metal Helm keeps its secret, though it is drawn as Grey's Scale's
+  helm. Doors, walls, traps and the Grappling hook stay still. Tests: `tests/test_stillshine.py`.
 - **No magic item fire by default** (the user's ask, 2026-11-29: an earlier audit found too many of SL's in fire;
   the user: SL's colour wins, but an item SL has from the sequel keeps the sequel's). A survey of the stock
   pictures showed the fire left came from the Loader's own choices (`icons.ICONS`, `icons.SHINE`, `ravgear.MAGIC`,

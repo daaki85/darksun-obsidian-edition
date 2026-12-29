@@ -1598,6 +1598,8 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     added.update(idle.chunks({**chunks, **added}, False, not breath))
     if breath:
         added.update(shapeanim.onward({**chunks, **added}, False))
+    from . import stillshine  # (the scrolls, fruits, rings and helms that lay still)
+    added.update(stillshine.chunks({**chunks, **added}, sprites.sg._RGB, False))
     from . import picturelimit
     added = picturelimit.within(chunks, added, False)  # (none too large to be drawn)
     out = with_chunks(data, added, room)
