@@ -1837,6 +1837,32 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(added[4].args, [("n", 0x468)])
         self.assertEqual((ops[0x45C].code, ops[0x468].code), (0x64, 0x22))
 
+    def test_arslan_waits_for_the_party(self):
+        """Arslan leads the party to the Veiled Alliance (GPL 147): his wait's start (long number 3) is cleared as each leg
+        starts, and a party more than 15 squares behind has the same five minutes, not a walk home at once."""
+        from dsloader import gpl as gplmod, scriptfixes
+        scripts, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        cleared = (0x16, [("n", 0), ("var", 10, 3)])
+        for number, legs in ((131, {0x1531: 1}), (132, {0x366: 1}), (147, {0x16: 2, 0x27: 3})):
+            old = scripts["GPL ", number]
+            fixed = scriptfixes.repaired(number, old, [r for r in ravscripts.SCRIPT_DETOURS if r.script == number],
+                                         ravscripts.SEQUEL_LONGEST)
+            ops = {o.at: o for o in gplmod.decode(fixed, types)}
+            for at, state in legs.items():
+                self.assertEqual(ops[at].code, scriptfixes.JUMP)
+                run = [ops[k] for k in sorted(ops) if k >= ops[at].args[0][1]][:3]
+                self.assertEqual((run[0].code, run[0].args), (0x16, [("n", state), ("var", 7, 26)]))
+                self.assertEqual((run[1].code, run[1].args), cleared)
+                self.assertEqual((run[2].code, run[2].args), (scriptfixes.JUMP, [("n", at + 5)]))
+        self.assertEqual(ops[0x112].code, scriptfixes.JUMP)
+        added = [ops[k] for k in sorted(ops) if k >= ops[0x112].args[0][1]]
+        self.assertEqual([o.code for o in added], [0x18, 0x3E, 0x18, 0x3E, 0x16, 0x67, 0x18, 0x3E, 0x09, 0x3C, 0x31,
+                                                   0x67, 0x67, 0x16, 0x64])
+        for test, end in ((1, 12), (3, 5), (7, 11)):  # (each IF to its own ENDIF)
+            self.assertEqual(added[test].args, [("n", added[end].at)])
+        self.assertEqual(added[-2].args, [("n", 255), ("var", 7, 26)])
+        self.assertEqual(added[-1].args, [("n", 0x117)])
+
     def test_headquarters_assault_ends(self):
         """The assault on the headquarters goes on when a fight ends (GPL 162 at 29Dh). A Draxan killed with no fight on
         sets a watch on the leader, whose script calls that once it is owed; the stairs (GPL 163) do the same first."""

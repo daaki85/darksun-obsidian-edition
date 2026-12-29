@@ -59,7 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-Nothing yet.
+**Arslan's walk to the Veiled Alliance** (Wake of the Ravager, branch `claude/arslan-waits`)
+
+- **Fixed**: Arslan ran to the bath house and home again without telling the party of the hidden stairs, so the main story stood still. The
+  start of his five-minute wait shares a number with other scripts' clocks, and an old one was over at his first look; and more than 15 squares
+  behind him, the party lost him at once. Now each part of the walk starts the wait anew, and he waits its five minutes wherever the party is.
+- **Dev**: `ravscripts`' `arslan_waits_*` (GPL 131, 132, 147). No helper changes and no change to DSUN.EXE. `tests/test_ravager.py`.
 
 ## Pull request #1880 ([merged 2026-12-28](https://github.com/daaki85/darksun-obsidian-edition/pull/1880))
 
