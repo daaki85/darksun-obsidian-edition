@@ -1,0 +1,78 @@
+"""The shine of the magic items that lay still (dsloader/stillshine.py)."""
+
+import os
+import struct
+import unittest
+
+from dsloader import areaitems, dataitems, files, gff, icons, ravshine, ravitems, sequelicons, shines, stillshine as still
+
+PALETTE = [(i, i, i) for i in range(256)]
+
+
+def lit(rows, sequel):
+    return [sum(p in run for row in rows for p in row) for run in still.runs(sequel)]
+
+
+class DotsTest(unittest.TestCase):
+    ROWS = [[150 + x + y for x in range(8)] for y in range(8)]
+
+    def test_a_still_icon_shines_in_one_color_and_no_more_than_glint_keeps(self):
+        for sequel in (False, True):
+            self.assertTrue(still.still(self.ROWS, sequel))
+            for color in range(4):
+                counts = lit(still.shone(self.ROWS, color, PALETTE, sequel), sequel)
+                self.assertEqual([i for i, n in enumerate(counts) if n], [color])
+                self.assertTrue(still.LEAST <= counts[color] <= icons.glint_budget(self.ROWS))
+
+    def test_a_shining_icon_stays_as_it_is(self):
+        picture = icons.encode(still.shone(self.ROWS, still.GREEN, PALETTE, False))
+        self.assertIs(still.area_icon(picture, "braxat-shield", PALETTE, False), picture)
+
+    def test_every_named_color_is_an_areas_icon(self):
+        self.assertLessEqual(set(still.AREA_COLORS), set(areaitems.ICONS))
+
+
+def loaded(variable, name, sequel):
+    folder = os.environ.get(variable)
+    path = folder and files.find_file(folder, name)
+    if not path:
+        return None, None
+    with files.opened(path) as f:
+        return gff.read_gff(f.read()), shines._palette(folder, sequel)
+
+
+class GameTest(unittest.TestCase):
+    def objects(self, sequel):
+        objects, palette = loaded(*(("DSUN_WOTR", "OBJEX.GFF") if sequel else ("DSUN_SL", "SEGOBJEX.GFF")), sequel)
+        if objects is None:
+            self.skipTest("needs the game's files")
+        return objects, palette
+
+    def test_no_magic_item_left_still_and_no_plain_one_changed(self):
+        for sequel in (False, True):
+            with self.subTest(sequel=sequel):
+                objects, palette = self.objects(sequel)
+                made = still.chunks(objects, palette, sequel)
+                after = {**objects, **made}
+                decode = sequelicons.decode if sequel else icons.decode
+                magic = still.magic_objects(objects, sequel)
+                for kind, obj in objects:
+                    if kind != "OJFF":
+                        continue
+                    before, icon = ravshine.icon_of(objects, obj), ravshine.icon_of(after, obj)
+                    if obj not in magic:
+                        self.assertEqual((before, objects.get(("BMP ", before))), (icon, after.get(("BMP ", icon))), obj)
+                    elif icon is not None and (sequel or magic[obj] in (60, 96, 99)):
+                        self.assertFalse(still.still(decode(after["BMP ", icon]), sequel), obj)
+                self.assertEqual(still.chunks(after, palette, sequel), {})  # (done once)
+
+    def test_the_messages_that_look_like_scrolls_stay_still(self):
+        objects, palette = self.objects(False)
+        made = still.chunks(objects, palette, False)
+        self.assertNotIn(("BMP ", 2256), made)
+        self.assertEqual(ravshine.icon_of({**objects, **made}, 1400), still.OWN[2256])
+        self.assertEqual(ravshine.icon_of({**objects, **made}, 1092), 2256)
+
+
+if __name__ == "__main__":
+    unittest.main()

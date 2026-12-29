@@ -129,6 +129,17 @@ def icon(imports, selected, base, obj):
     return areaart.picture(bmp, stock.mapping(imports.palette))
 
 
+def shining(imports, picture, spec, record):
+    """An item's PICTURE, with a shine if its RECORD is magic and it has none."""
+    from . import art, ravitems, stillshine
+    rav = imports.stock.game == "wotr"
+    if not (ravitems.sequel_magic if rav else ravitems.sl_magic)(record):
+        return picture
+    source, key = (imports.stock.resources, ("PAL ", 1000)) if rav else (imports.stock.scripts, ("PAL ", art.PORTRAIT_PALETTE))
+    palette = art.palette_colours(source[key]) if key in source else []
+    return stillshine.area_icon(picture, spec.get("icon"), palette, rav)
+
+
 def elsewhere(game, data):
     """[(map file, key, definition)] of the items the other maps in the Loader's folders define: those that ship, and
     the player's own. One that several of them share comes once."""
@@ -265,7 +276,7 @@ def prepare(imports, layout):
             oj = bytearray(imports.objects["OJFF", base])
             put(oj, 12, picture)
             imports.chunks["OJFF", obj] = bytes(oj)
-            imports.chunks["BMP ", picture] = icon(imports, spec.get("icon"), base, obj)
+            imports.chunks["BMP ", picture] = shining(imports, icon(imports, spec.get("icon"), base, obj), spec, record)
             rows, end = dataitems.records(imports.objects["RDFF", base])
             rows[0] = rows[0]._replace(data=bytes(record))
             rows[1] = rows[1]._replace(number=kind)
@@ -292,7 +303,7 @@ def prepare(imports, layout):
         oj = bytearray(imports.objects["OJFF", base])
         put(oj, 12, picture)
         imports.chunks["OJFF", obj] = bytes(oj)
-        imports.chunks["BMP ", picture] = icon(imports, spec.get("icon"), base, obj)
+        imports.chunks["BMP ", picture] = shining(imports, icon(imports, spec.get("icon"), base, obj), spec, record)
         rows, end = dataitems.records(imports.objects["RDFF", base])
         rows[0] = rows[0]._replace(data=bytes(record))
         imports.chunks["RDFF", obj] = dataitems.chunk(rows, end)
