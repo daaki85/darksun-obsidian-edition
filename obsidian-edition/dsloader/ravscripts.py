@@ -1437,6 +1437,16 @@ _RUNNER_TALKS = b"".join(gpl.encode_op((0x6E, [("n", 1), ("n", 253), ("n", -runn
 _RETURN = _finish_retreat(55, 0x5B, _HIRE_TALKS, "deserters_on_return")
 MASTER_DETOURS += (_RETURN._replace(now=_RETURN.now + _RUNNER_TALKS),)
 
+# Melody (74), in Luckout after the Underdark, stops the party as it comes near ("Hold it right there!"). The region sets
+# that call (405h) before it puts her there (57Fh), so it was lost, and she stood silent until spoken to
+# (played 2026-12-28). It is set again once she and her four companions stand there,
+# unless she has had her say (flag 126, her talk's first): they are put there anew at every arrival.
+_HER_COMPANIONS = bytes.fromhex("259100898f048f2a8f3c8f068f00")
+_HER_CALL, _HER_IF = _code(_HER_COMPANIONS, _test("(", ("var", 141, 605), "==", ("n", 1), ")", "and",
+                                                    "(", ("var", 141, 126), "==", ("n", 0), ")"), "if",
+                           gpl.encode_op((0x1B, [("n", a) for a in (1, 291, -74, 5)])), "endif")
+MASTER_DETOURS += (scriptfixes.Repair(57, 0x58D, _HER_COMPANIONS, _HER_CALL, "melody_calls", _HER_IF),)
+
 
 def _assault_ends():
     """The Draxans' assault on the Alliance's headquarters goes on when a fight ends (GPL 162:29D). A last

@@ -2305,7 +2305,7 @@ class WakeSlips(unittest.TestCase):
         fixed, _ = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
         scripts, fields = gpl.load_scripts(fixed)
         for r in ravscripts.MASTER_DETOURS + ravscripts.SCRIPT_DETOURS:
-            if r.script not in (54, 55, 65, 118, 235, 246, 253) and not r.what.startswith("deserters_") \
+            if r.script not in (54, 55, 57, 65, 118, 235, 246, 253) and not r.what.startswith("deserters_") \
                     or r.what == "village_xp":  # (a loop: test_awards_too_big_for_a_signed_word)
                 continue
             with self.subTest(r.what):
