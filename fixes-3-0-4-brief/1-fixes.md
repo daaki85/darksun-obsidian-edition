@@ -156,7 +156,7 @@ Some of 23 to 40 may lie in Dark Sun Recompiled (`daaki85/darksun-recompiled`). 
 
 ## Leave these alone
 
-- Being finished by Claude now: Crumble, Channel Stench, Symbol of Pain and Symbol of Persuasion; the names MIND BLANK WIZARD and PROTECTION FROM EVIL 10; "from spell -980" in the log; every leftover of the Grey Isles; Draj's sick wizards and the old pens' guard; the psurlons in House Gazit.
+- Finished or being finished by Claude: Crumble, the range of Channel Stench, Symbol of Pain and Symbol of Persuasion; the names MIND BLANK WIZARD and PROTECTION FROM EVIL 10; "from spell -980" in the log; every leftover of the Grey Isles; Draj's sick wizards and the old pens' guard; the psurlons in House Gazit.
 - Left as the original has them: Talo's walk, the Maze's tapestry with two ways out, the pyramid's cabinet, what Dagolar says when Goburnix lags behind, "Blind One lies!", the healing chamber.
 - A rule, so Daaki's choice: Aid's extra hit points, XP for a confused or fallen member.
 - New art, new features, and anything in the second brief.

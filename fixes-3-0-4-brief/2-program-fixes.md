@@ -61,6 +61,10 @@ The slot is spent, the log says how long the spell lasts, then "Failed, weapon i
 
 Alt draws a ring round bones and small things, but a click inside the ring often misses. One skeleton took eight tries. **Look only:** say what it would take to let the ring's area count when nothing else is under the pointer. Daaki decides after that.
 
+### 9. Wake: Channel Stench's cloud also takes those beside the caster
+
+Its cloud (area 43h) reaches people beside the caster, and sometimes the caster too. Known place: it needs a row of its own in `HS_AREAS` in `dsclog2.asm`. Its range is already mended on `claude/wake-spell-faults` (b528c2716), so start from a base that holds that commit. Read the spell's text for whom it should reach.
+
 ## Leave these alone
 
 Everything under "Leave these alone" in the first brief.
