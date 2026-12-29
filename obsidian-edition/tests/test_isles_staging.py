@@ -1029,6 +1029,47 @@ class Crossing(unittest.TestCase):
             region, _, _ = self.build(layout)
             self.assertEqual(checked(self.stock, layout, region), [])
 
+    def test_a_struck_disguise_changes_at_the_first_blow(self):
+        # Struck before the talk, the ruler and the two false leaders died as old men of 15 hit points, their
+        # guards watching and their treasure gone (played, 2026-12-28).
+        for name, flag, guards in (("tsalaxa-outpost", "Patriarch unmasked", ["Hall masks"]),
+                                   ("tribe-village", "Dirssa unmasked", ["Chief's guard"]),
+                                   ("fear-maze", "Ruler fight", ["Court", "Court two"])):
+            layout = json.loads((STAGE / f"{name}.json").read_bytes())
+            leader = next(a for a in layout["actors"] if "unmasked" in a)
+            for event in ("attacked", "killed"):
+                self.assertEqual(leader[event]["unless"], flag)
+                self.assertIn({"set": flag}, leader[event]["actions"])
+                self.assertIn(json.dumps(["self", *guards]), json.dumps(leader[event]))
+
+    def test_the_false_prisoner_cannot_be_killed_as_an_old_man(self):
+        # Struck in his cell, he died as a man of 15 hit points (played, 2026-12-29): he slips away, as he does when
+        # the party has seen the bones, but only that talk tells of the bones ("Caught out").
+        maze = json.loads((STAGE / "fear-maze.json").read_bytes())
+        prisoner = next(a for a in maze["actors"] if a.get("group") == "Prisoner")
+        slips = [line for line in prisoner["talk"] if {"set": "Caught out"} in line.get("actions", [])][0]
+        for event in ("attacked", "killed"):
+            self.assertEqual(prisoner[event], {"actions": [a for a in slips["actions"] if "set" not in a]})
+
+    def test_a_killed_disguise_is_left_for_the_game_to_clear(self):
+        # The true form took the dead one's place in the fight and died with it when the script removed the body.
+        from unittest import mock
+        house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+        calls, struck = [], areastory.Story.reveal_struck
+
+        def spy(story, script, group, form, **more):
+            sent = []
+            with mock.patch.object(areastory, "command", lambda script, code, *args: sent.append((code, *args[:1]))):
+                struck(story, script, group, form, **more)
+            calls.append((story.dying, group, sent))
+        with mock.patch.object(areastory.Story, "reveal_struck", spy):
+            self.build(house)
+        self.assertEqual(sorted(bool(dying) for dying, _, _ in calls), [False, True])
+        for dying, group, sent in calls:
+            self.assertEqual([-obj for code, *of in sent for obj in of if code == 0x5e], [obj for obj in group if obj != dying])
+            self.assertEqual(sum(op[0] == 0x25 for op in sent), len(group))
+            self.assertEqual(sent[-1][0], 0x35)
+
     def test_an_empty_reveal_is_refused_by_name(self):
         # An empty list used to stop the whole installation with UnboundLocalError (#1267):
         # a ValueError leaves just this layout out.
