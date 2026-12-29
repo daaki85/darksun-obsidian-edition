@@ -27,3 +27,6 @@ One member's hit points were raised in memory during the psurlons' fight (1 to 6
 Not played: the storm's hail and wind on this build (seen on 28 December), the swarm for the other three elements on this build (the same).
 
 Water: none new.
+
+**The richer maps and the new shines joined** (`efe19ceb0`, Recompiled at 1920x1080): Shattered Lands' pens and volcano (1Bh, 34 28) and Wake's Tyr
+opened, walked and showed the inventory right, with the maps' new colors and the magic items' shines on at once.
