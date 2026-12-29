@@ -223,7 +223,8 @@ RAV_NAMED = {685: b"Agafari Sage", 688: b"Sandstrider", 680: b"Drakeclaw Glove",
 # (70, the ring legs' of 822), where the scale chest and arms say "Scale Armor"
 # The last Cloud Tops switch (3317) has name 0. Its twin 3318 uses Switch (163). The stone medallion that opens Kalak's
 # statue (3014) is named Key (16), and Medallion, the next name, is on nothing: players took it for missing (2026-12-27).
-GAME_NAMED = {823: 71, 3014: 17, 3317: 163}
+# The leggings of Promere's Armor (803) said "Chain Armor" (72), the chest and arms "Promere's Armor" (played 2026-12-28).
+GAME_NAMED = {823: 71, 803: 67, 3014: 17, 3317: 163}
 
 
 def rav_name(text: bytes) -> int:

@@ -81,6 +81,13 @@ class MedallionTests(unittest.TestCase):
         self.assertIn("stone", widesheet.BLURBS[widesheet._worn_key(bytes(20), "Medallion")])
 
     @unittest.skipUnless(WOTR, "needs the game's files (DSUN_WOTR)")
+    def test_promeres_leggings_are_named_as_the_chest(self):
+        from dsloader import gff
+        with open(os.path.join(WOTR, "RESOURCE.GFF"), "rb") as f:
+            lines = gff.read_gff(f.read())["TEXT", 1000].split(b"\n")
+        self.assertIn(b"Promere", lines[ravager.GAME_NAMED[803] - 1])
+
+    @unittest.skipUnless(WOTR, "needs the game's files (DSUN_WOTR)")
     def test_the_games_own_word(self):
         from dsloader import gff
         with open(os.path.join(WOTR, "RESOURCE.GFF"), "rb") as f:
