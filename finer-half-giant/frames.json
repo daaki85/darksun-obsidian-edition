@@ -1,0 +1,338 @@
+{
+ "walk-00": {
+  "game_size": [
+   39,
+   41
+  ],
+  "canvas": [
+   135,
+   141
+  ],
+  "anchor_in_canvas": [
+   51,
+   69
+  ]
+ },
+ "walk-01": {
+  "game_size": [
+   35,
+   39
+  ],
+  "canvas": [
+   123,
+   135
+  ],
+  "anchor_in_canvas": [
+   48,
+   69
+  ]
+ },
+ "walk-02": {
+  "game_size": [
+   39,
+   42
+  ],
+  "canvas": [
+   135,
+   144
+  ],
+  "anchor_in_canvas": [
+   54,
+   69
+  ]
+ },
+ "walk-03": {
+  "game_size": [
+   36,
+   40
+  ],
+  "canvas": [
+   126,
+   138
+  ],
+  "anchor_in_canvas": [
+   48,
+   69
+  ]
+ },
+ "walk-04": {
+  "game_size": [
+   36,
+   40
+  ],
+  "canvas": [
+   126,
+   138
+  ],
+  "anchor_in_canvas": [
+   48,
+   66
+  ]
+ },
+ "walk-05": {
+  "game_size": [
+   34,
+   40
+  ],
+  "canvas": [
+   120,
+   138
+  ],
+  "anchor_in_canvas": [
+   45,
+   69
+  ]
+ },
+ "walk-06": {
+  "game_size": [
+   34,
+   40
+  ],
+  "canvas": [
+   120,
+   138
+  ],
+  "anchor_in_canvas": [
+   48,
+   66
+  ]
+ },
+ "walk-07": {
+  "game_size": [
+   31,
+   38
+  ],
+  "canvas": [
+   111,
+   132
+  ],
+  "anchor_in_canvas": [
+   42,
+   69
+  ]
+ },
+ "walk-08": {
+  "game_size": [
+   34,
+   41
+  ],
+  "canvas": [
+   120,
+   141
+  ],
+  "anchor_in_canvas": [
+   45,
+   72
+  ]
+ },
+ "walk-09": {
+  "game_size": [
+   30,
+   38
+  ],
+  "canvas": [
+   108,
+   132
+  ],
+  "anchor_in_canvas": [
+   39,
+   69
+  ]
+ },
+ "walk-10": {
+  "game_size": [
+   32,
+   41
+  ],
+  "canvas": [
+   114,
+   141
+  ],
+  "anchor_in_canvas": [
+   42,
+   75
+  ]
+ },
+ "walk-11": {
+  "game_size": [
+   35,
+   40
+  ],
+  "canvas": [
+   123,
+   138
+  ],
+  "anchor_in_canvas": [
+   42,
+   63
+  ]
+ },
+ "walk-12": {
+  "game_size": [
+   42,
+   40
+  ],
+  "canvas": [
+   144,
+   138
+  ],
+  "anchor_in_canvas": [
+   54,
+   66
+  ]
+ },
+ "walk-13": {
+  "game_size": [
+   34,
+   42
+  ],
+  "canvas": [
+   120,
+   144
+  ],
+  "anchor_in_canvas": [
+   48,
+   69
+  ]
+ },
+ "walk-14": {
+  "game_size": [
+   26,
+   40
+  ],
+  "canvas": [
+   96,
+   138
+  ],
+  "anchor_in_canvas": [
+   30,
+   66
+  ]
+ },
+ "fight-00": {
+  "game_size": [
+   37,
+   50
+  ],
+  "canvas": [
+   129,
+   168
+  ],
+  "anchor_in_canvas": [
+   60,
+   96
+  ]
+ },
+ "fight-01": {
+  "game_size": [
+   56,
+   33
+  ],
+  "canvas": [
+   186,
+   117
+  ],
+  "anchor_in_canvas": [
+   69,
+   69
+  ]
+ },
+ "fight-02": {
+  "game_size": [
+   40,
+   39
+  ],
+  "canvas": [
+   138,
+   135
+  ],
+  "anchor_in_canvas": [
+   51,
+   96
+  ]
+ },
+ "fight-03": {
+  "game_size": [
+   30,
+   38
+  ],
+  "canvas": [
+   108,
+   132
+  ],
+  "anchor_in_canvas": [
+   51,
+   69
+  ]
+ },
+ "fight-04": {
+  "game_size": [
+   43,
+   44
+  ],
+  "canvas": [
+   147,
+   150
+  ],
+  "anchor_in_canvas": [
+   66,
+   84
+  ]
+ },
+ "fight-05": {
+  "game_size": [
+   47,
+   38
+  ],
+  "canvas": [
+   159,
+   132
+  ],
+  "anchor_in_canvas": [
+   66,
+   69
+  ]
+ },
+ "fight-06": {
+  "game_size": [
+   53,
+   48
+  ],
+  "canvas": [
+   177,
+   162
+  ],
+  "anchor_in_canvas": [
+   69,
+   84
+  ]
+ },
+ "fight-07": {
+  "game_size": [
+   57,
+   38
+  ],
+  "canvas": [
+   189,
+   132
+  ],
+  "anchor_in_canvas": [
+   60,
+   69
+  ]
+ },
+ "fight-08": {
+  "game_size": [
+   44,
+   37
+  ],
+  "canvas": [
+   150,
+   129
+  ],
+  "anchor_in_canvas": [
+   54,
+   84
+  ]
+ }
+}
