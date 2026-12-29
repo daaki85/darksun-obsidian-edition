@@ -62,6 +62,8 @@ Releases, newest first (2.20.0 and older in the archive):
 **The evening's playtest of Draj** (Shattered Lands, branch `claude/draj-evening-mends`)
 
 - **Fixed**: nobody of the last patrol, or of Ydris's men, starts inside the house south of the grate. The two who did now come from the well.
+- **Fixed**: a guard, priest or jaguar warrior of Draj who catches a thief's hand says so under a face, not under the blank stone. (Those with
+  no talk of their own had none.)
 - **Fixed**: Ular Lael says "Your pack is full", since only the speaker's pack is looked at.
 - **Fixed: the talk log** names the Moon Priest who shouts at the Green Test and the Hired Knife in Citlali's store ("Portrait 223" and "The visionary").
 

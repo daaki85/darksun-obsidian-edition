@@ -3205,6 +3205,7 @@
       "at": [160, 752, 100],
       "mood": "peaceful",
       "group": "Door guards",
+      "face": "villa-guard",
       "sheet": {
         "name": "House Guard",
         "class 1": 9,
@@ -6376,6 +6377,7 @@
       "at": [1152, 704, 213],
       "mood": "peaceful",
       "group": "Stores",
+      "face": 90,
       "sheet": {
         "name": "Temple Guard",
         "class 1": 9,
@@ -6404,6 +6406,7 @@
       "at": [1264, 688, 213],
       "mood": "peaceful",
       "group": "Stores",
+      "face": 90,
       "sheet": {
         "name": "Temple Guard",
         "class 1": 9,
@@ -6550,6 +6553,7 @@
       "at": [1168, 1168, 213],
       "mood": "peaceful",
       "group": "Night office",
+      "face": 90,
       "sheet": {
         "name": "Temple Guard",
         "class 1": 9,
@@ -6785,6 +6789,7 @@
       "at": [1616, 1376, 213],
       "mood": "peaceful",
       "group": "Store watch",
+      "face": 90,
       "sheet": {
         "name": "Temple Guard",
         "class 1": 9,

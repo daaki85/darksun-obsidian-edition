@@ -879,6 +879,7 @@
       "at": [992, 832, 90],
       "mood": "peaceful",
       "group": "Pens guards",
+      "face": 90,
       "sheet": {
         "name": "Arena Guard",
         "class 1": 9,
@@ -906,6 +907,7 @@
       "at": [736, 608, 90],
       "mood": "peaceful",
       "group": "Pens guards",
+      "face": 90,
       "sheet": {
         "name": "Arena Guard",
         "class 1": 9,
@@ -935,6 +937,7 @@
       "at": [864, 608, 90],
       "mood": "peaceful",
       "group": "Pens guards",
+      "face": 90,
       "sheet": {
         "name": "Arena Guard",
         "class 1": 9,

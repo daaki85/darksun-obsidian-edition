@@ -3279,6 +3279,7 @@
       "at": [1584, 1296, 321],
       "mood": "peaceful",
       "group": "Hall priests",
+      "face": "moon-priest",
       "sheet": {
         "name": "Moon Priest",
         "class 1": 19,
@@ -3444,6 +3445,7 @@
       "at": [1408, 1264, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Hall watch",
+      "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
         "class 1": 9,
@@ -5097,6 +5099,7 @@
       "killed": {"actions": [{"set": "Alliance gone"}, {"leave": "Test ohtli"}, {"fight": "Alliance"}]},
       "gear": {},
       "group": "Sick",
+      "face": "sick-wizard",
       "attacked": {"actions": [{"leave": "Test ohtli"}, {"fight": ["self", "Alliance"]}]},
       "caught": {
         "actions": [
@@ -5237,6 +5240,7 @@
       "at": [1024, 1008, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Stair guards",
+      "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
         "class 1": 9,
@@ -5272,6 +5276,7 @@
       "at": [1056, 1008, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Stair guards",
+      "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
         "class 1": 9,
@@ -5307,6 +5312,7 @@
       "at": [1040, 1088, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Stair guards",
+      "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
         "class 1": 9,
@@ -5449,6 +5455,7 @@
       "at": [1424, 672, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Garden guards",
+      "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
         "class 1": 9,
@@ -5884,6 +5891,7 @@
       "at": [1088, 768, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Basin guards",
+      "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
         "class 1": 9,
@@ -5930,6 +5938,7 @@
       "at": [960, 816, 321],
       "mood": "peaceful",
       "group": "Basin priests",
+      "face": "moon-priest",
       "sheet": {
         "name": "Moon Priest",
         "class 1": 19,
@@ -5968,6 +5977,7 @@
       "at": [1120, 816, 321],
       "mood": "peaceful",
       "group": "Basin priests",
+      "face": "moon-priest",
       "sheet": {
         "name": "Moon Priest",
         "class 1": 19,
@@ -6810,6 +6820,7 @@
       "at": [320, 1376, 321],
       "mood": "peaceful",
       "group": "Moon priests",
+      "face": "moon-priest",
       "sheet": {
         "name": "Moon Priest",
         "class 1": 19,

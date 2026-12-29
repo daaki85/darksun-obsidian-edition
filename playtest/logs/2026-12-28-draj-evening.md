@@ -9,6 +9,8 @@ Party: mul, elf, half-giant, thri-kreen, levels 8 to 11. Fights on Computer Cont
    both rings of the pyramid and the count's guest bed, the three endings at the grate, the serf's ending.
 2. The old pens: lock, key, Pehtucl, Kurzak, Count Kalkin and Pehtucl locked up; the white jaguar's hunt.
 3. The Green Test (5 rounds), Ohtli spared, Chimali's ring and her real spell; the silk's night fight (10 rounds), Citlali's robe, the bodies.
+4. Count Kalkin's letter taken by force (5 rounds, nobody down) and given to Izel; pockets picked by day (Izel, the fruit seller, a guard), with
+   the dice of `pickdice.py`.
 
 ## The mends, before and after
 
@@ -19,6 +21,7 @@ Party: mul, elf, half-giant, thri-kreen, levels 8 to 11. Fights on Computer Cont
 | Moon Priest's shout at the Green Test | "Portrait 223" | "Moon Priest" |
 | The shout in Citlali's store | "The visionary" | "Hired Knife" |
 | Ular's collar, the speaker's pack full | "Your packs are full." | "Your pack is full." |
+| A thief caught by a guard, a priest or a jaguar warrior with no talk of their own | the line under the blank stone | their kind's face |
 
 With the two at (29, 59) and (28, 60) all eight were on the party at once: 10 rounds and three down. So they stand farther off.
 
@@ -30,3 +33,4 @@ With the two at (29, 59) and (28, 60) all eight were on the party at once: 10 ro
 - A second game started with `start.sh` from the same checkout writes `settings.json`'s `game_dir` and the `dos` folder's files: the first
   game's `startat.py` then moves nobody. Give it a checkout of its own.
 - A layout's "speakers" takes a game's face by number ("63") as well as ours by name.
+- A person moved in a shipped layout needs `python -m dsloader.areanumbers GAMEFOLDER --other OTHERFOLDER`, or `test_areanumbers` fails.

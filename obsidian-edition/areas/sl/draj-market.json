@@ -3686,6 +3686,7 @@
       "at": [1232, 672, 213],
       "mood": "peaceful",
       "group": "Avenue guards",
+      "face": 90,
       "sheet": {
         "name": "Drajian Guard",
         "class 1": 9,
@@ -3809,6 +3810,7 @@
       "at": [1376, 208, 213],
       "mood": "peaceful",
       "group": "Gate guards",
+      "face": 90,
       "sheet": {
         "name": "Drajian Guard",
         "class 1": 9,
@@ -3945,6 +3947,7 @@
       "at": [1712, 608, 213],
       "mood": "peaceful",
       "group": "Post guards",
+      "face": 90,
       "sheet": {
         "name": "Drajian Guard",
         "class 1": 9,
@@ -4163,6 +4166,7 @@
       "at": [1312, 992, 213],
       "mood": "peaceful",
       "group": "Night watch",
+      "face": 90,
       "sheet": {
         "name": "Drajian Guard",
         "class 1": 9,
@@ -10447,6 +10451,7 @@
       "at": [1408, 1392, 213],
       "mood": "peaceful",
       "group": "Pen guards",
+      "face": 90,
       "sheet": {
         "name": "Drajian Guard",
         "class 1": 9,
@@ -10486,6 +10491,7 @@
       "at": [1488, 1264, 213],
       "mood": "peaceful",
       "group": "Pen guards",
+      "face": 90,
       "sheet": {
         "name": "Drajian Guard",
         "class 1": 9,
@@ -10525,6 +10531,7 @@
       "at": [1488, 1456, 213],
       "mood": "peaceful",
       "group": "Pen guards",
+      "face": 90,
       "sheet": {
         "name": "Drajian Guard",
         "class 1": 9,
@@ -10637,6 +10644,7 @@
       "at": [1408, 1376, 213],
       "mood": "peaceful",
       "group": "Pen watch",
+      "face": 90,
       "sheet": {
         "name": "Drajian Guard",
         "class 1": 9,
@@ -12059,6 +12067,7 @@
       "at": [336, 896, 190],
       "mood": "peaceful",
       "group": "Crowd",
+      "face": "potter",
       "sheet": {
         "like": 190,
         "class 1": 9,
@@ -12103,6 +12112,7 @@
       "at": [400, 912, 102],
       "mood": "peaceful",
       "group": "Crowd",
+      "face": "hungry-woman",
       "sheet": {
         "like": 190,
         "class 1": 9,
