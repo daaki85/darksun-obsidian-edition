@@ -114,6 +114,12 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
   Balkazar's mixing bowl gave the terror blossom extract to a tall leader every time.
 - **Dev**: `covered.py`, an empty label over the item (`NAME_HIT`). No helper changes. `tests/test_covered.py`.
 
+**A key used on a door the party stands at** (both games, branch `claude/oberhans-key`)
+
+- **Fixed**: with a key in hand, a click on a door goes to the door where you see it, not to a member whose picture's empty corner lies over it.
+  Oberhan's key opened his east door from one small spot only. The same for anything large the held thing is used on. The original's fault.
+  (`clicknear.py`; `HIT_HELD` in both helpers' `HIT_PLAIN`: 48 bytes each, sources only until they are assembled together.)
+
 **Shattered Lands' talk and scripts** (branches `claude/noted-creatures`, `claude/talk-typos`, `claude/magera-thanks`, `claude/full-pack-puts-back`,
 `claude/disguises-struck`, the playtest of 28 December)
 
