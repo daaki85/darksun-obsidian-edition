@@ -2,7 +2,7 @@
 that don't have it").
 
 Most magic items' icons have a few dots in colors the game cycles; these have fewer than LEAST: Shattered Lands' spell scrolls,
-magic fruits, seven psionic rings and Helms +1, Wake of the Ravager's one-use scrolls, fruits and a potion, and some of the
+magic fruits, six psionic rings and Helms +1, Wake of the Ravager's one-use scrolls, fruits and a potion, and some of the
 areas' own items (areaitems.prepare). Each gets a few cycled dots (icons.glint's share) of one color: its kind's or its own
 (COLORS), else the one nearest its icon's (spritegear.glow_for). So they shine in DOSBox too, and shines.py makes the
 livelier shine of Recompiled from them.

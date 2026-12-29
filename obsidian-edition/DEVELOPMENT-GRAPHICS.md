@@ -136,7 +136,7 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   `RAV_SKIP=shine_match` leaves (2) and the sequel's (4) out. Tests: `tests/test_ravglow.py` (with both games:
   every paired item's colour checked in the copy).
 - **The last magic items without a shine** (Daaki's ask, 2026-12-29): `dsloader/stillshine.py` gives a few cycled dots to every magic
-  item that still has fewer than three: Shattered Lands' spell scrolls, 15 magic fruits, seven psionic rings and two Helms +1, the sequel's one-use
+  item that still has fewer than three: Shattered Lands' spell scrolls, 15 magic fruits, six psionic rings and two Helms +1, the sequel's one-use
   scrolls, 15 fruits and a potion, and six of the areas' own items (`areaitems.shining`). Scrolls shine blue at the ends of their rods, as the
   sequel's spell scrolls do; psionic rings violet; the rest in the color nearest their own, and a fruit both games have alike in both. Nothing a plain item shows changes: the spell scrolls and the Helm +1, whose pictures plain letters and
   a plain Helm share, get copies (pictures 2970 and 2971). An area's item shines only if it is magic, so the Old Metal Helm keeps its secret, though it is drawn as Grey's Scale's
