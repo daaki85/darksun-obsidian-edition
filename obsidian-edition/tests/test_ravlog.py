@@ -2290,8 +2290,11 @@ class BlastSaveCreationTests(unittest.TestCase):
         at = self.CREATURES + game.CREATURE_SIZE
         frame = {-0x0A: at & 0xF, -0x08: at >> 4, -0x1E: 0, -0x1C: 0}
         e = types.SimpleNamespace(parent_arg=lambda off: 1 if off == 6 else None,
-                                  parent_local=lambda off: frame.get(off))
+                                  parent_local=lambda off: frame.get(off), parent_code=b"")
         self.assertTrue(log._is_save_roll(e))
+        e.parent_code = dicelog.ABJURE_ROLL_RETURN  # (Abjure's d20, its frame the same there: "from spell -980")
+        self.assertFalse(log._is_save_roll(e))
+        e.parent_code = b""
         frame[-0x08] += 1
         self.assertFalse(log._is_save_roll(e))
 
