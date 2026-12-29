@@ -329,10 +329,10 @@ class OptionsTests(unittest.TestCase):
         self.assertIn(viewer.RECOMPILED_ENGINE_NOTE, texts)
 
     def test_wide_views_own_controls_greyed_with_it_off(self):
-        """Smooth scrolling, the full color light, the zoom and the sequel's map edge do nothing without the wide view: greyed while it
-        is off, back once it is on again."""
+        """Smooth scrolling, the full color light, the sequel's lighter map, the zoom and the sequel's map edge do nothing
+        without the wide view: greyed while it is off, back once it is on again."""
         v = self.viewer
-        self.assertEqual(len(v.wide_controls), 4)
+        self.assertEqual(len(v.wide_controls), 5)
         self.assertFalse(any(w.instate(["disabled"]) for w in v.wide_controls))
         v.recompiled_wide.set(False)
         v._recompiled_wide_chosen()
