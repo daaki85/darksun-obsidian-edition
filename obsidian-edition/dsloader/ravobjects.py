@@ -375,8 +375,33 @@ def item_prices(chunks: gff.Chunks) -> gff.Chunks:
     return itemprices.repriced_chunks(chunks, {}, itemprices.sequel_price)
 
 
+# The Veiled Alliance's two staircases (area 33h): the drawn steps were wall, and a click on them did nothing (the
+# playtest of 2026-12-28). The steps are floor now, and the walk-in box at their foot (ravscripts' alliance_stairs_east
+# and _west) covers those the hall's floor touches past the rail: the game steps between two walls' corners. The top two
+# squares stay wall, since a party stepping over the rail there would stand on them outside the box.
+ALLIANCE, ALLIANCE_AREA = "RGN033.GFF", 0x33
+ALLIANCE_STAIRS_FIX = "alliance_stairs"
+STAIRS_BOXES = ((5, 47), (69, 47))  # the boxes' own upper squares: one on each floor
+STAIRS_STEPS = ((0, 0), (-1, 0), (-1, -1), (-2, 0), (-2, -1), (-3, -1), (-3, -2), (-4, -3))  # from there, up to the left
+MAP_COLUMNS, FLOOR = 128, 0
+
+
+def alliance_stairs(chunks: gff.Chunks) -> gff.Chunks:
+    """The Alliance's walk map with the steps as floor; none where a step isn't wall (another map)."""
+    key = "GMAP", ALLIANCE_AREA
+    grid = bytearray(chunks.get(key, b""))
+    for left, top in STAIRS_BOXES:
+        for dx, dy in STAIRS_STEPS:
+            at = (top + dy) * MAP_COLUMNS + left + dx
+            if at >= len(grid) or grid[at] not in (0x40, 0xC0):
+                return {}
+            grid[at] = FLOOR
+    return {key: bytes(grid)}
+
+
 # The regions' mends, by file: each (its name, as a SKIP takes it; the chunks it makes from the region's)
-REGION_MENDS = {SORROWS: ((SORROWS_BAGS_FIX, sorrows_bags),)}
+REGION_MENDS = {SORROWS: ((SORROWS_BAGS_FIX, sorrows_bags),),
+                ALLIANCE: ((ALLIANCE_STAIRS_FIX, alliance_stairs),)}
 REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, beside ravfigures.REGIONS')
 
 # The game's objects mended, each (its name, as a SKIP takes it; the chunks it makes from OBJEX.GFF's, none where

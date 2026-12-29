@@ -1755,6 +1755,32 @@ class GameFileTests(unittest.TestCase):
         skipped = ravscripts.script_fixed(data, skip=frozenset(ravscripts.script_fix_names()))[0]
         self.assertEqual(gpl.load_scripts(skipped)[0][("GPL ", 200)], own[("GPL ", 200)])
 
+    def test_alliance_stairs(self):
+        """The Alliance's copy (RGN0332.GFF) has the drawn steps of its two staircases as floor and nothing else of its walk
+        map changed; each step touching the hall's floor, corners too, is in the walk-in box at the foot, whose script
+        sends the party back to the hall after a No."""
+        import tempfile
+        from dsloader import gpl, ravobjects, ravscripts
+        key = "GMAP", ravobjects.ALLIANCE_AREA
+        with open(os.path.join(WOTR, ravobjects.ALLIANCE), "rb") as f:
+            own = gff.read_gff(f.read())[key]
+        with tempfile.TemporaryDirectory() as d:
+            ravager.write_regions(WOTR, d)
+            with open(os.path.join(d, "RGN0332.GFF"), "rb") as f:
+                grid = gff.read_gff(f.read())[key]
+        steps = {(i % 128, i // 128) for i in range(len(own)) if own[i] != grid[i]}
+        self.assertEqual(len(steps), 2 * len(ravobjects.STAIRS_STEPS))
+        with open(os.path.join(WOTR, "GPLDATA.GFF"), "rb") as f:
+            scripts, types = gpl.load_scripts(ravscripts.script_fixed(f.read())[0])
+        boxes = [tuple(v for _, v in op.args[:4]) for op in gpl.walk(gpl.decode(scripts[("MAS ", 51)], types))
+                 if op.code == 0x6A and op.args[4][1] == 4287]
+        self.assertEqual(sorted(boxes), [(2, 46, 4, 3), (66, 46, 4, 3)])
+        inside = {(x, y) for left, top, w, h in boxes for x in range(left, left + w) for y in range(top, top + h)}
+        for x, y in steps - inside:
+            near = {(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+            self.assertFalse([(a, b) for a, b in near - steps if not grid[b * 128 + a]], (x, y))
+        self.assertIn(bytes.fromhex("3ce28921dd0040e1d10007002d8926"), scripts[("GPL ", 163)])
+
     def test_sorrows_bags(self):
         """The Sorrows' copy (RGN0452.GFF) differs from the game's region only in its entity table, where its three
         maze bags on the ground (3229) are the 30-coin money bag (910) and nothing else moved; the maze keeps its

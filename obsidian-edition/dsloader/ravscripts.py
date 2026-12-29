@@ -98,6 +98,9 @@ SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     #   by asked the party "Do you wish to enter the tunnel?", wherever it stood. The leader's now, as the others.
     "tunnel_miners": (("MAS ", 56), 0x22D, bytes.fromhex("688f1b8f44000100518f02"), bytes.fromhex("688f1b8f44000100518f00")),
     "tunnel_north": (("MAS ", 56), 0x80, bytes.fromhex("688f708f07000100518f02"), bytes.fromhex("688f708f07000100518f00")),
+    # The Alliance's two staircases: the box at the foot covers the lower steps too, floor now (ravobjects.alliance_stairs)
+    "alliance_stairs_east": (("MAS ", 51), 0x89, bytes.fromhex("6a8f458f2f8f018f02"), bytes.fromhex("6a8f428f2e8f048f03")),
+    "alliance_stairs_west": (("MAS ", 51), 0x38C, bytes.fromhex("6a8f058f2f8f018f02"), bytes.fromhex("6a8f028f2e8f048f03")),
     "jump_across": (("MAS ", 63), 0x1A6, bytes.fromhex("6a8f5d8f248f028f01114600bc8f02"),
                     bytes.fromhex("6a8f5d8f248f028f01114600bc8f00")),
     #   ptar_waits: Ptar's rock contest (Humbleton). His idle handler (GPL 45 at 658h) runs whenever he has no order, and
@@ -1003,14 +1006,13 @@ SCRIPT_DETOURS += (
 
 # The story's words under the face of whoever spoke last (seen 2026-12-28): the narrator's gear (2Ah) comes first now, at the
 # dark hole under Tyr, and as Arslan reads the note or hears the party's tale, with his face (132) back for what he says.
-_ARSLAN, _BOX_ENDS = bytes.fromhex("540084"), bytes.fromhex("131388" "130214")
+_ARSLAN, _PAGE_ENDS = bytes.fromhex("540084"), bytes.fromhex("4f00738602")
 SCRIPT_DETOURS += (
     scriptfixes.Repair(326, 0x2B6, bytes.fromhex("4f0062b180250122"), bytes.fromhex("2a" "4f0062b180250122"),
                        "dark_hole_narrated"),
     scriptfixes.Repair(131, 0xE8E, _ARSLAN, b"\x2a", "arslan_reads_narrated"),
-    scriptfixes.Repair(131, 0xEAA, _BOX_ENDS, _BOX_ENDS + _ARSLAN, "arslan_speaks_after_reading"),
     scriptfixes.Repair(131, 0xF12, bytes.fromhex("3e0f39"), bytes.fromhex("3e0f39" "2a"), "arslan_listens_narrated"),
-    scriptfixes.Repair(131, 0xF33, _BOX_ENDS, _BOX_ENDS + _ARSLAN, "arslan_speaks_after_listening"))
+    scriptfixes.Repair(131, 0x1402, _PAGE_ENDS, _PAGE_ENDS + _ARSLAN, "arslan_speaks_again"))  # (both go on there)
 
 _SINCE = ["(", CLOCK, "-", _long(VOLCANO_LAST), ")"]
 _VOLCANO_NOW, _VOLCANO_PLACES = _code(
@@ -1691,6 +1693,11 @@ SCRIPT_DETOURS += (
     scriptfixes.Repair(34, 0x1125, bytes.fromhex("168f018e0f"), bytes.fromhex("168f008e0a" "168f018e0f"),
                        "dmitri_jungle_questions"),
     scriptfixes.Repair(31, 0xE84, bytes.fromhex("098927"), bytes.fromhex("09910094"), "cleave_by_the_bed"),
+    # The Alliance's stairs: a click on their steps (alliance_stairs_east) asks about climbing them, and after a No the
+    # party walked on over them and was asked again at every step. It steps back to the hall's floor now.
+    scriptfixes.Repair(163, 0x11EC, bytes.fromhex("4f00738603"), bytes.fromhex("4f00738603") + gpl.encode_op((0x3C, [
+        ("expr", ["(", ("var", 137, 33), "&", ("n", 64), ")", "+", ("n", 7)]), ("n", 45), ("var", 137, 38)])),
+        "alliance_stairs_no"),
     scriptfixes.Repair(229, 0x1337, bytes.fromhex("4f00738100"), bytes.fromhex("168f008e11" "4f00738100"),
                        "xarax_order_afresh"))
 

@@ -94,6 +94,8 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 - **Fixed** (both games): Enter on a foe that can be reached only the long way round, and not this turn, asks once before
   the member sets out. A held member with the attack pointer is told when a shot isn't clear. The log says when Color Spray, Fear and the like
   reach nobody.
+- **Fixed** (Wake of the Ravager): in the Veiled Alliance a click on the steps of the stairs asks about climbing them. Only the floor at
+  their foot did. After a No the party steps back from them. In a game that has been in the Alliance already, the steps stay as they were.
 - **Fixed** (Wake of the Ravager): on the creation screen the new THAC0 no longer stands on the old one after a click on
   STR or DEX.
 
