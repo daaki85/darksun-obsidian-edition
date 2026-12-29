@@ -36,7 +36,9 @@ With the disk full, a save fails with a message. Saving again without loading fi
 
 - The game doesn't draw a body for a dead companion, but clicks still find them. In Citlali's store in Draj a click on Citlali opened the dead half-giant's page. Save `citlali-behind-the-dead.SAV`: click her with the eye.
 - After a change of area the dead companion stands on their feet where the party arrived, and stays behind (`dead-half-giant-stands.png`, save `dead-half-giant-stands.SAV`). The untouched original draws them the same way (`dead-half-giant-original.png`).
-- The click search is the game's own: SL 25B52h finds the front figure with a dot under the pointer (`playtest/RESEARCH-CODE.md`, "What is under the pointer").
+- **The clicks.** The search is the game's own: SL 25B52h, Wake 29DBDh. The mod already hooks it (PROBE_HIT, the patch "hit" in `gamepatch.py`; `DEVELOPMENT-SCREENS.md`, "Under the pointer"). It takes the front thing whose map record has bit 10h at +0, a picture (+0Fh is not FFFFh) and a dot under the pointer. Guess, not checked: a dead member keeps that bit and picture. Passing over dead party members there could mend it. Dead is status 5 in SL (+1Ch of the creature's record) and 7 in Wake (+14h). Check both in the code first.
+- **The upright figure.** Which routine draws them on arrival isn't known.
+- The clicks were seen in Recompiled and in DOSBox with the mod, and not tried in the untouched original.
 - **Done when** a click goes to the living person behind, and the dead aren't drawn standing. Raise Dead and taking the dead one's things must still work, both on the map and by the portrait.
 
 ### 4. SL: the mixing bowl by Balkazar's bed gives the extract to a party member

@@ -150,7 +150,7 @@ Give each a fair look. If you find the cause and the mend is small and safe, mak
 - 39\. Four different keys are all called "Key", and a wrong one at a door is refused without a word (save `underdark-brain-door-open.SAV`).
 
 **Both games**
-- 40\. Entering an area, the new map shows in full color, goes dark red, then fades in, about a second in all (`arrival-flash.jpg`, seen in Draj, two of two).
+- 40\. Entering an area, the new map shows in full color, goes dark red, then fades in, about a second in all (`arrival-flash.jpg`, seen in Draj, two of two). Seen in Recompiled only, so compare with DOSBox and the original first. Possible place, not checked: Recompiled's picture before the first flip on a new map (its `docs/SHATTERED-LANDS-WIDE.md`, "a new map fades in first").
 
 Some of 23 to 40 may lie in Dark Sun Recompiled (`daaki85/darksun-recompiled`). A fix there starts from its `main` and aims its pull request at `main`. Don't merge it.
 
