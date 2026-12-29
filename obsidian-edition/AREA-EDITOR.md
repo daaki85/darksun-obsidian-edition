@@ -147,8 +147,9 @@ tool, a tile or **What's here** puts it down too.
   Ctrl+Shift+Z to put it back. Each stroke, click or window is one step, and
   the editor remembers the last 500. The bottom bar counts them. A new
   change clears what you could redo.
-- In Wake of the Ravager, **Rename** sets the area's name, up to 15
-  characters. **Palette** changes one of the map's colours.
+- **Edit → Map name** names your map, in up to 30 characters, or 15 in
+  Wake of the Ravager. The Journal uses the name for talks and quests there.
+- In Wake of the Ravager, **Palette** changes one of the map's colours.
 
 ![Selecting a Preserver at double size in a copy of Tyr on area 53, Wake of the Ravager](docs/area-editor/wotr-objects-2x.png)
 
@@ -353,7 +354,7 @@ only. A merchant still needs a script to stop trading.
 ### Place a Grey Isles creature
 
 1. Choose **Objects**, then **Isles art**. Choose a figure from the list
-   for your game. Both games have the same 49
+   for your game. Both games have the same 55
    figures. You only need the game you are editing.
 2. Find **Dirssa** and click on open ground. Leave a clear square to the
    south for his change of shape.
@@ -415,7 +416,8 @@ like a plain gem if the game has no match.
 
 ## Connect the two maps
 
-A door is a patch of ground the party walks onto. The arrival square is where
+A map can have several doors. Each leads to one of the game's own maps, to a map
+of the Grey Isles or Draj, or to another map of yours once you have saved it. A door is a patch of ground the party walks onto. The arrival square is where
 the party stands on the other side. Give the party room to arrive clear of
 walls, objects and the door back. One door has both on each map, and you draw
 all four. The line above the map tells you which comes next.
@@ -432,12 +434,20 @@ The editor turns down a box or a square where nobody can walk.
 
 ![Drawing a door on a copy of Shattered Lands area 2: the box is drawn, and the line above the map asks for the arrival square](docs/area-editor/door.png)
 
-**Locate** finds the cyan door and yellow arrival square.
+**Locate** finds the cyan door and yellow arrival square, and with several doors
+**Next door** goes from one to the next.
 Drag either to move it. **View 2** shows the other end on area 2. Adjust
-the markers there and use **Back** to return. One layout keeps both ends.
+the markers there and use **Back** to return. One layout keeps both ends, so
+draw a door between two of your maps on one of them alone.
 
-Press **Doorway** again to draw the door afresh, remove it or set it by
-numbers. For a copy of Shattered Lands area 2 with a door to the original,
+Press **Doorway** again to see the list of your map's doors. There you can draw
+another, or choose one to draw afresh, remove or set by numbers. If a door leads
+to a map that is missing or can't be built, the Loader leaves out your map
+too.
+
+![A map with three doors: their boxes and arrival squares on the ground, and the list with the map each leads to](docs/area-editor/doors.png)
+
+For a copy of Shattered Lands area 2 with a door to the original,
 type `59 57 5 1` in both door boxes: column 59, row 57, five squares wide and
 one high. Type `61 60` for both arrivals.
 
@@ -1082,7 +1092,7 @@ free. The line turns amber when less than a tenth is left. One number holds
 maps together have:
 
 - **Shattered Lands:** 17 numbers, room for 272 flags or 17 counters.
-- **Wake of the Ravager:** 33 numbers, room for 528 flags or 32 counters. The
+- **Wake of the Ravager:** 31 numbers, room for 496 flags or 30 counters. The
   last counter takes two.
 
 The hour of the night (**Set at night** on **This map**) takes none.
@@ -1090,7 +1100,7 @@ The hour of the night (**Set at night** on **This map**) takes none.
 **Check all maps**, in the same window, looks at every area of the game
 together. It names areas the game would start without, moves that put the
 party inside a wall or on a map that isn't there, and flags that one area
-waits for and none sets.
+waits for and none sets, or that one sets and none tests.
 
 ## Try it from any square
 

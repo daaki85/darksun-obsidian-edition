@@ -111,7 +111,7 @@ def read_layout(path):
 @lru_cache(maxsize=64)
 def _numbers_in(data):
     layout = json.loads(data)
-    return {key: layout[key] for key in ("game", "area", "flags", "counters") if key in layout} if isinstance(layout, dict) else layout
+    return {key: layout[key] for key in ("game", "area", "name", "door", "flags", "counters") if key in layout} if isinstance(layout, dict) else layout
 
 
 def read_numbers(path):
@@ -206,6 +206,7 @@ class Stock:
         self.files = {p.name.upper(): p for p in Path(folder).iterdir()}
         self.ground = "MAP " if game == "wotr" else "RMAP"
         self.regions = {}
+        self.neighbours = {}  # {the number of an added map: its layout, the files that draw it} (areapiece.shown)
 
     def filename(self, n, copy=False):
         return region_file(self.game, n, copy)
@@ -560,29 +561,103 @@ def _command(code, *args):
     return gpl.encode_op((code, [("n", arg) for arg in args]))
 
 
-def doorway(chunks, layout, numbers=None):
-    """Register two 6Ah rectangles. Append moves so existing GPL offsets stay put."""
-    dst = layout["area"]
-    if ("MAS ", dst) not in chunks:
-        setup = b""
-        if layout["game"] == "wotr":
-            # As on the streets of Tyr, set full view bounds and finish the
-            # region transition. Without request 37 the screen stays white.
-            def request(kind, first, last):
-                return gpl.encode_op((0x22, [("n", kind), ("var", 0x89, 40),
-                                            ("n", first), ("n", last)]))
-            setup = (request(37, 0, 0) + request(33, 0, 128098) +
-                     request(34, 0, 0) + request(37, 0, 1))
-        chunks["MAS ", dst] = setup + b"\x31"
-    if "door" not in layout:
+def doors(layout):
+    """The layout's drawn doors: `door` is one of them, or a list."""
+    found = layout.get("door") or []
+    return found if isinstance(found, list) else [found]
+
+
+def put_doors(layout, found):
+    """The doors FOUND in LAYOUT: one alone is no list, as the first Loaders with doors read it."""
+    layout.pop("door", None)
+    if found:
+        layout["door"] = found if len(found) > 1 else found[0]
+
+
+def with_door(layout, index, door):
+    """A copy of LAYOUT with DOOR in place of the one at INDEX, or added. The saves know a door by its `id`, so the
+    others keep theirs as one goes. The first has none (1)."""
+    found = list(doors(layout))
+    if index < len(found):
+        old = found[index]
+        # ("cleanup", which the editor doesn't show, is for that neighbour)
+        found[index] = {**(old if old.get("from") == door["from"] else {k: v for k, v in old.items() if k == "id"}), **door}
+    else:
+        number = 1 + max((each.get("id", 1) for each in found), default=0)
+        found.append({**door, "id": number} if number > 1 else door)
+    layout = dict(layout)
+    put_doors(layout, found)
+    return layout
+
+
+def added(game, area):
+    """The saved layout of the map AREA, or None."""
+    path = next((path for path, data in saved_layouts(game, sure=False, read=read_numbers) if data["area"] == area), None)
+    return path and read_layout(path)
+
+
+def entered(layout, others):
+    """LAYOUT with the squares where the doors of the maps OTHERS bring the party among its arrivals."""
+    squares = [door["leave"] for other in others if other.get("area") != layout["area"]
+               for door in doors(other) if door.get("from") == layout["area"] and door.get("leave")]
+    return {**layout, "arrivals": [*layout.get("arrivals", []), *squares]} if squares else layout
+
+
+def master(chunks, game, area):
+    """A map script for AREA if it has none."""
+    if ("MAS ", area) in chunks:
         return
+    setup = b""
+    if game == "wotr":
+        # As on the streets of Tyr, set full view bounds and finish the
+        # region transition. Without request 37 the screen stays white.
+        def request(kind, first, last):
+            return gpl.encode_op((0x22, [("n", kind), ("var", 0x89, 40),
+                                        ("n", first), ("n", last)]))
+        setup = (request(37, 0, 0) + request(33, 0, 128098) +
+                 request(34, 0, 0) + request(37, 0, 1))
+    chunks["MAS ", area] = setup + b"\x31"
+
+
+def within(at, rect):
+    return rect[0] <= at[0] < rect[0] + rect[2] and rect[1] <= at[1] < rect[1] + rect[3]
+
+
+def doorway(chunks, layout, numbers=None, find=None):
+    """Register two 6Ah rectangles for each door. Append moves so existing GPL offsets stay put. FIND: the layout
+    with an area number, for a door to an added map (the saved ones)."""
+    from . import areastory  # (it imports this module)
+    game, dst = layout["game"], layout["area"]
+    master(chunks, game, dst)
+    found = doors(layout)
+    ids = [door.get("id", 1) for door in found]
+    if len(set(ids)) != len(ids) or any(type(n) is not int or n < 1 for n in ids):
+        raise ValueError("Give each door its own id")
+    for door in found:
+        other = number(door["from"], 1, 255)
+        if other == dst or other not in SLOTS[game]:
+            raise ValueError("Choose another map for the doorway")
+        there = (find(other) if find else added(game, other)) or {}  # (one of the game's own that a map changes, too)
+        if other in FREE[game]:
+            if not there:
+                raise ValueError(f"A door leads to map {other}, which isn't there. Save that map first, or remove the door")
+            master(chunks, game, other)
+        if any("repeat_after" in encounter for encounter in areastory.encounters(there)):
+            raise ValueError(f"Area {other} has a repeat encounter, which needs scripted exits. Use a trigger with a move")
+        near = [each for each in found if each["from"] == other]
+        for arrival, rects in (("enter", [each["inside"] for each in found]),
+                               ("leave", [*(each["outside"] for each in near), *(each["inside"] for each in doors(there))])):
+            if any(within(door[arrival], rect) for rect in rects):
+                raise ValueError("Choose an arrival square outside the doorway")
+        _door(chunks, layout, door, there, numbers)
+
+
+def _door(chunks, layout, door, there, numbers):
     from . import areahooks, areastory  # (they import this module)
-    door = layout["door"]
-    other = number(door["from"], 1, 255)
-    if other == dst or other not in SLOTS[layout["game"]] - FREE[layout["game"]]:
-        raise ValueError("Choose another stock area for the doorway")
+    dst, other = layout["area"], door["from"]
     # Use short, existing travel scripts with room at the end for the moves.
     script = 80 if layout["game"] == "sl" else 39
+    part = f" {door['id']}" if door.get("id", 1) > 1 else ""
     for area, side, target, arrival in ((other, "outside", dst, "enter"), (dst, "inside", other, "leave")):
         x, y, width, height = door[side]
         square(x, y)
@@ -590,16 +665,13 @@ def doorway(chunks, layout, numbers=None):
         number(height, 1, ROWS - y)
         tx, ty = door[arrival]
         square(tx, ty)
-        leave_x, leave_y = door["leave" if side == "outside" else "enter"]
-        if x <= leave_x < x + width and y <= leave_y < y + height:
-            raise ValueError("Choose an arrival square outside the doorway")
         body = chunks["GPL ", script]
         offset = number(len(body), 1, 32767)
         trigger = x, y, width, height, offset, script, 0
         areahooks.register(chunks, ("MAS ", area), _command(0x6A, *trigger))
         # A save stores the GPLI entry number, not the script offset.
         entries = chunks[kalzith.ENTRIES]
-        entry = areastory.entry_number(numbers or areanumbers.Numbers(), chunks, f"door {side}")
+        entry = areastory.entry_number(numbers or areanumbers.Numbers(), chunks, f"door {side}{part}")
         chunks[kalzith.ENTRIES] = entries + kalzith.ENTRY.pack(entry, offset, script)
         travel = b""
         if side == "outside" and door.get("cleanup"):
@@ -608,10 +680,11 @@ def doorway(chunks, layout, numbers=None):
             if layout["game"] != "sl" or other != 20:
                 raise ValueError("Encounter cleanup requires the Elven Slavers exit")
             travel = _command(0x14, 1, 99)
-        if side == "inside":
-            from . import areastory  # (it imports this module)
-            for encounter in areastory.encounters(layout):
-                travel += gpl.encode_op((0x16, areastory.flag_write(layout["flags"][encounter["visit"]], False)))
+        left = layout if side == "inside" else there  # (its encounters may roll again next time)
+        if visits := [encounter["visit"] for encounter in areastory.encounters(left)]:
+            flags = {**areastory.shared_flags(layout["game"], left), **left.get("flags", {})}
+            for visit in visits:
+                travel += gpl.encode_op((0x16, areastory.flag_write(flags[visit], False)))
         chunks["GPL ", script] = body + travel + _command(0x5E, 0x7FFE, target, tx, ty, 0) + b"\x31"
 
 
@@ -713,6 +786,9 @@ def _install(folder, dos, game, other_folder, paths=None):
     # added, or a script moving the party there; PR #1062), so it is checked again here.
     reasons = stock_slot_reasons(stock)
     dependencies = {}
+    owners = {}  # {area number: (file, layout)} of the maps to build, for the doors between them
+    for name, layout in layouts_of(paths).items():
+        owners.setdefault(layout["area"], (name, layout))
     for path in paths:
         # each layout on a copy of the scripts: one that fails leaves no half-made doorway behind
         trial = dict(chunks)
@@ -754,7 +830,7 @@ def _install(folder, dos, game, other_folder, paths=None):
                 borrowed.kept = len(ravager.read_added(str(dos)).get(ravitems.NAMES_CHUNK, b"").splitlines())
             region, art = stock.build(layout, gff.read_gff(data), borrowed)
             apply_art(trial, layout, art)
-            doorway(trial, layout, borrowed.numbers)
+            doorway(trial, layout, borrowed.numbers, lambda n: owners.get(n, (None, None))[1])
             flags = layout.get("flags", {})
             areastory.validate_flags(stock, flags, taken, layout.get("counters", {}))
             if misplaced := areastory.misplaced({**layout, "game": game}):
@@ -782,6 +858,8 @@ def _install(folder, dos, game, other_folder, paths=None):
             required = layout.get("requires", [])
             if not isinstance(required, list) or not all(isinstance(f, str) for f in required):
                 raise ValueError("Expected a list of required layout filenames")
+            required = [*required, *(owners[door["from"]][0] for door in doors(layout)
+                                      if door["from"] in FREE[game] and door["from"] in owners)]
             climate = areaweather.settings(layout)
             timed = [obj for obj, ref in borrowed.refs.items() if islesart.scenery(ref) in islesart.TIMED]
             if timed:

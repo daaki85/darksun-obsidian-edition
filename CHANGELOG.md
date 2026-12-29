@@ -61,6 +61,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
 
+**The area editor: more doors, names, true warnings** (both games, branch `claude/editor-doors-names`)
+
+- **New**: a map can have several drawn doors, and a door can lead to an added map (the player's own, the Isles, Draj), whose map then counts as
+  required. **Doorway** lists them. `door` in a layout is one door or a list; each past the first has an `id`, by which saves find its row.
+- **New**: **Edit → Map name** in both games. The Journal and the quests called an unnamed Shattered Lands map "Area 62h" and "New map".
+- **Fixed**: **Check all maps** no longer says a flag is never set or tested when another map does it (29 such lines of 98 on the maps that
+  ship), and **Check area** asks the other maps too. A map that only another's door leads to counts as having a way in.
+- **Docs**: the editor's guide: doors, names, 55 figures, and Wake of the Ravager's 31 free numbers (496 flags or 30 counters).
+- **Dev**: `tests/test_areadoors.py`; the pictures' script is in `playtest/logs/files/`. Not played in the games yet.
+
 **Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)
 
 - **Fixed**: joined by the party, Balkazar sends his four vrocks away in the temple, and a member who stepped aside just then was taken off the map

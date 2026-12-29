@@ -3,7 +3,7 @@ import tkinter as tk
 
 from PIL import Image, ImageTk
 
-from . import areapiece, ravlog
+from . import areapiece, areas, ravlog
 from .areaeditstory import StoryDialog
 from .editormenu import GOLD, NIGHT, WELL
 
@@ -20,6 +20,9 @@ PICTURE = 440, 337
 
 def name(game, area):
     """What the map is called, or "" for one of nobody's."""
+    if area in areas.FREE[game]:  # (a map somebody made)
+        return next((data.get("name") or "" for _, data in areas.saved_layouts(game, sure=False, read=areas.read_numbers)
+                     if data["area"] == area), "")
     if game == "sl":
         return SL.get(area, "")
     called = ravlog.REGIONS.get(area, "")

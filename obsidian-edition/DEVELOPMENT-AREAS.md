@@ -736,8 +736,8 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
   play. In an existing area, deleting an object shifts the later object numbers in the placement
   list, which can break the area's stock scripts. Use a free slot, or move the object out of the way.
   **Edit** changes height, flags and the signed object number.
-- **Colours.** Wake of the Ravager layouts can rename the map and change palette entries; a
-  Shattered Lands map keeps its source's colours.
+- **Name and colours.** `name` goes into the region in Wake of the Ravager (15 characters). In both games the Journal
+  and the quests use it. Only Wake's layouts can change palette entries: a Shattered Lands map keeps its source's colours.
 - **Menus.** `areaeditmenus.commands()` lists every menu line once: its name, action, tip, key, tick and when it can be
   used. The menus, the button bar (`BAR`), the keys and Help's list all come from it, so a new tool is one line there.
 - **What to click next.** A tool that waits for the map calls `Editor.ask(text)`, which also shows the line above the
@@ -747,7 +747,7 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
 - **A trigger just drawn** goes to its Scripts page (`StoryDialog`'s `drawn`), whose Apply puts it on the map.
 - **A map whose numbers another has taken since** (`arearenumber.py`): opening it offers it a free area number, and free
   places for the flags and counters that clash. The moves and sends inside it follow.
-- **Map names** are in `areaeditmaps.py` (Shattered Lands' by hand, the sequel's from `ravlog.REGIONS`).
+- **Map names** are in `areaeditmaps.py` (Shattered Lands' by hand, the sequel's from `ravlog.REGIONS`, an added map's from its layout).
 - **Undo and Redo** keep whole layouts, packed (`areaeditsteps.py`). Call `before()` ahead of a change and `commit()`
   after it. `commit()` takes back what can't be drawn and drops a step that changed nothing.
 - **The recovery copy** (`areaeditrecovery.py`) is `area-recovery-PID-TIME.json` beside the Loader: the layout, its
@@ -1155,9 +1155,12 @@ thick, seed)` places it in clumps by the foot of its picture, nearer to walls as
 the bar in **Scripts**.
 
 The optional `door` names `from`, `outside`, `enter`, `inside` and `leave` in
-the order shown in the window. The Loader registers the two rectangles in the
-area scripts, adds party moves to an existing GPL script and gives each a
-GPLI entry so the return trip still works after loading. A new area doesn't
+the order shown in the window, or is a list of such doors (`areas.doors` reads both). The Loader registers the two
+rectangles in the area scripts, adds party moves to an existing GPL script and gives each a
+GPLI entry so the return trip still works after loading. A save knows a door by that entry, so each door past the
+first has an `id` of its own that stays as others go (`areas.with_door`). `from` can be an added map: that one counts as
+required, whichever of the two is built first, and its encounters' visit flags are cleared on the way out as this map's
+are. The editor shows it as its file was saved (`areapiece.shown`). A new area doesn't
 inherit the source's story scripts. Only commit layouts you made yourself.
 
 **Save** writes one format (`layoutfile.text`): short values on one line, long
@@ -1545,7 +1548,7 @@ and its words 188–195, the story a party brings (`carried.WORDS`)
 | | Words | Long numbers | Flags in all |
 | --- | --- | --- | --- |
 | Shattered Lands | 147–189 and 194 (`SAVE` 30), 704 flags | 7–16 (`SAVE` 31), 320 | 1,024 |
-| Wake of the Ravager | 151–159 and 166–187 (`SAVE` 31), 496 flags | 16 (`SAVE` 32), 32 | 528 |
+| Wake of the Ravager | 151–159 and 166–185 (`SAVE` 31), 464 flags | 16 (`SAVE` 32), 32 | 496 |
 
 **Who has which.** The maps that ship take the long numbers first, then the words from the last (194, 189 and down), and
 leave 147 to 163 to a player's own: 2.21.7's editor gave those out from 147, and a save made on such a map would have its
@@ -1717,7 +1720,8 @@ unblocks counts as open.
 **Check all maps** (`areaset.py`) builds the shipped and staged layouts
 together in a temporary folder, a staged copy in place of its shipped one. It
 lists what a start would leave out, each map's own findings, flags no map sets
-or none tests, moves onto blocked ground or to a missing map, and how many
+or none tests (left out of the map's own findings here, as another map may use them. **Check area** asks
+`areaset.abroad` which), moves onto blocked ground or to a missing map, and how many
 saved numbers are free. From `obsidian-edition/`:
 
 ```

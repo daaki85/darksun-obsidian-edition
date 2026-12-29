@@ -14,7 +14,7 @@ import struct
 from collections import ChainMap, Counter
 from typing import NamedTuple
 
-from . import areaart, areapiece, arealook, islesart, regionmap as art
+from . import areaart, areapiece, arealook, areas, islesart, regionmap as art
 from .areacheck import open_square
 from .areas import COLS, OBJECT, ROWS, SQ, square
 
@@ -192,9 +192,9 @@ class Ground:
         """Squares to leave clear: people, arrivals, doorways and what a script watches."""
         spots = [tuple(at) for at in layout.get("arrivals", [])]
         spots += [(a["at"][0]//SQ, a["at"][1]//SQ) for a in layout.get("actors", []) if "at" in a]
-        door = layout.get("door", {})
-        spots += [tuple(door[end]) for end in ("enter", "leave") if door.get(end)]
-        rects = [door["inside"]] if door.get("inside") else []
+        doors = areas.doors(layout)
+        spots += [tuple(door[end]) for door in doors for end in ("enter", "leave") if door.get(end)]
+        rects = [door["inside"] for door in doors if door.get("inside")]
         rects += [t["rect"] for t in layout.get("triggers", []) if "rect" in t and t["rect"][2]*t["rect"][3] <= 60]
         kept = {(x+i, y+j) for x, y in spots for i in range(-2, 3) for j in range(-2, 3)}
         return kept | {(x, y) for a, b, w, h in rects for x in range(a, a+w) for y in range(b, b+h)}

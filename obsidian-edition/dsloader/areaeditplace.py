@@ -1,11 +1,13 @@
 """Doors and triggers drawn on the map: a box for the ground the party walks on, a click for where it arrives.
 A door is four of these, two on each map, and goes in as one step for Undo."""
+import tkinter as tk
 from tkinter import messagebox
 
 from . import areacheck, areaeditmaps, areas
 from .areaeditcliff import Cliffs
+from .areaeditstory import StoryDialog
 from .areas import COLS, ROWS, SQ
-from .editormenu import GOLD
+from .editormenu import GOLD, NIGHT
 
 # A door's four marks in the order they are drawn: its key, the map it is on, what to do.
 STEPS = (("inside", "here", "Drag a box where the party leaves this map"),
@@ -19,10 +21,6 @@ def box(first, last):
     """[column, row, width, height] of the box dragged between two squares."""
     (a, b), (c, d) = first, last
     return [min(a, c), min(b, d), abs(a-c) + 1, abs(b-d) + 1]
-
-
-def within(square, rect):
-    return rect[0] <= square[0] < rect[0] + rect[2] and rect[1] <= square[1] < rect[1] + rect[3]
 
 
 class Placing(Cliffs):
@@ -79,37 +77,53 @@ class DrawDoor(Placing):
 
     def __init__(self, editor):
         super().__init__(editor)
-        self.other, self.found = None, {}
+        self.other, self.found, self.index = None, {}, 0
 
     # ---- the window ----
     def choose(self, errors):
         """What to do about the door, or straight to drawing one."""
         editor, menu = self.editor, self.editor.menu
-        if "door" not in editor.layout:
+        doors = areas.doors(editor.layout)
+        if not doors:
             return self.begin(errors)
         window, panel = menu.dialog(editor.root, "Doorway")
-        there = areaeditmaps.label(editor.stock.game, editor.layout["door"]["from"])
-        menu.label(panel, f"This map's door leads to area {there}", GOLD).pack(padx=16, pady=(0, 10))
+        menu.label(panel, "This map's doors, and where they lead", GOLD).pack(padx=16, pady=(0, 10))
+        rows = [f"Door {i}   to {areaeditmaps.label(editor.stock.game, door['from'])}" for i, door in enumerate(doors, 1)]
+        side = tk.Frame(panel, bg=NIGHT)
+        side.pack(pady=(0, 10))
+        box = StoryDialog.listing(side, rows, 38, min(8, len(rows)))
+        box.selection_set(editor.door_in_view()[0])
 
         def chose(action):
+            index = box.curselection()[0] if box.curselection() else 0
             window.destroy()
-            action()
-        for text, action in (("Show it on the map", editor.locate), ("Draw it again", lambda: self.begin(errors)),
+            action(index)
+
+        def show(index):
+            editor.door_focus = index
+            editor.view_controls()
+            editor.locate()
+        box.bind("<Double-Button-1>", lambda e: chose(show))
+        for text, action in (("Show it on the map", show), ("Draw it again", lambda i: self.begin(errors, i)),
                              ("Set it by numbers", editor.door), ("Remove it", editor.remove_door),
-                             ("Close", lambda: None)):
+                             ("Draw another door", lambda i: self.begin(errors, len(doors))), ("Close", lambda i: None)):
             menu.button(panel, text, lambda a=action: chose(a), width=230).pack(pady=3)
         menu.show(window)
 
-    def begin(self, errors):
+    def begin(self, errors, index=0):
+        """Draw the door at INDEX among the layout's again, or a new one."""
         editor = self.editor
-        stock, layout = editor.stock, editor.layout
-        numbers = [n for n in editor.numbers() if n != layout["area"]]
-        first = layout.get("door", {}).get("from", layout["source"])
-        other = areaeditmaps.pick(editor.menu, editor.root, stock, "Doorway", "Which map does the door lead to?",
-                                  numbers, first, errors)
+        doors = areas.doors(editor.layout)
+        first = doors[index]["from"] if index < len(doors) else editor.layout["source"]
+        other = areaeditmaps.pick(editor.menu, editor.root, editor.stock, "Doorway", "Which map does the door lead to?",
+                                  editor.neighbours(), first, errors)
         if other is not None:
-            self.other, self.found, self.active = other, {}, True
-            self.turn()
+            self.other, self.found, self.active, self.index = other, {}, True, index
+            try:
+                self.turn()
+            except errors as error:  # (a map of the player's that can't be built)
+                self.stop()
+                messagebox.showerror("Doorway", str(error))
 
     # ---- on the map ----
     def step(self):
@@ -122,8 +136,8 @@ class DrawDoor(Placing):
     def turn(self):
         """Show the map the next mark goes on."""
         editor = self.editor
-        if editor.neighbour != bool(self.abroad()):
-            editor.neighbour = bool(self.abroad())
+        if editor.neighbour != (self.abroad() or 0):
+            editor.neighbour = self.abroad() or 0
             editor.selected = None
             editor.draw()
         self.sketch()
@@ -160,7 +174,7 @@ class DrawDoor(Placing):
         self.active, self.points, self.found = False, [], {}
         editor.map.delete("cliff", "sketch")
         if editor.neighbour:
-            editor.neighbour = False
+            editor.neighbour = 0
             editor.draw()
         editor.hint()
 
@@ -168,7 +182,7 @@ class DrawDoor(Placing):
         key = self.step()[0]
         if key in ("enter", "leave"):
             rect = rect[:2]
-            if within(rect, self.found["inside" if key == "enter" else "outside"]):
+            if areas.within(rect, self.found["inside" if key == "enter" else "outside"]):
                 return self.refuse("The party would go straight back through the door. Click a square outside the box.")
             if not self.open_ground(rect):
                 return self.refuse("Nobody can stand there. Click a square of open ground.")
@@ -179,15 +193,10 @@ class DrawDoor(Placing):
             return self.turn()
         editor, door = self.editor, {"from": self.other, **self.found}
         self.stop()
-        old = editor.layout.get("door", {})
-        if old.get("from") == self.other:  # ("cleanup", which has no mark here, is for that neighbour)
-            door = {**old, **door}
+        layout = areas.with_door(editor.layout, self.index, door)
         try:
-            areas.doorway(dict(editor.stock.scripts), dict(editor.layout, door=door))
+            areas.doorway(dict(editor.stock.scripts), layout)
         except errors as error:
             return messagebox.showerror("Check the doorway", str(error))
-        editor.before()
-        editor.layout["door"] = door
-        if editor.commit():
-            editor.locate()
+        if editor.put_door(layout, self.index):
             editor.status.set("The door is in. Drag its marks to move them, or use Undo to take it out.")
