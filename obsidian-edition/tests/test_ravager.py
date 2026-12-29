@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import dataitems, game, gamepatch, gff, icons, idle, itemprices, launch, menuwindow, npcitems, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+from dsloader import art, dataitems, game, gamepatch, gff, icons, idle, itemprices, launch, menuwindow, npcitems, picturelimit, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -86,6 +86,7 @@ class TableTests(unittest.TestCase):
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
         self.assertEqual(own - {p.name for p in idle.patches(True)}, {"dual_spells", "view_dam_plus", "list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
+                               "purchase_refused", "prayer_side", "strength_of_one_sheet", "strength_of_one_read", "strength_of_one_take", "fight_member_record", "hold_ends", "script_save_sign",
                                "suffocating_ends", "area_holds_ask", "area_holds_kind_2", "area_holds_which", "area_holds_kind_3", "area_holds_fight", "area_holds_done", "area_holds_state", "web_time", "web_time_entry", "power_on_self", "power_on_self_far", "charm_kept", "charm_asked", "charm_noted", "charmed_defeat", "fight_in_cloud_from", "weapon_cast_mark", "weapon_cast_script", "undead_hurt", "undead_only", "dust_case", "dust_ends", "script_harm_kept", "save_always_closed", "save_needs_room", "body_used", "bodies_kept", "one_reply_keys", "spell_words_frame", "spell_words_stay", "reply_numbers", "reply_number_keys", "look_box_keys", "look_box_hears", "field_escape", "field_escape_key", "field_escape_on", "defeat_keys", "swap_place", "roster_scroll", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "end_move_waits", "script_item_page", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
@@ -246,6 +247,22 @@ class TableTests(unittest.TestCase):
         self.assertEqual(new, bytes(expected))
         self.assertEqual(ravobjects.mind_bar_bracelet(gff.read_gff(copy)), {})  # (once only)
         self.assertNotIn(ravobjects.MIND_BAR_FIX, ravager.objects_fixed(data, {ravobjects.MIND_BAR_FIX})[1])
+
+    @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
+    def test_the_clouds_mounds_are_drawn(self):
+        """The six mounds a giant bursts out of had a picture of 64,828 bytes, which the game never draws."""
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            data = f.read()
+        was, copy = gff.read_gff(data), ravager.objects_fixed(data)[0]
+        made, key = gff.read_gff(copy), ("BMP ", ravobjects.MOUND_PICTURE)
+        self.assertFalse(picturelimit.fits(was[key], True))
+        self.assertTrue(picturelimit.fits(made[key], True))
+        before, after = (chunks["SCMD", ravobjects.MOUND_PICTURE] for chunks in (was, made))
+        self.assertEqual(len(before), len(after))
+        for frame, at in enumerate(range(72, len(after), 8)):  # (as long as before, each frame one of the game's)
+            self.assertEqual(before[at + 1:at + 8], after[at + 1:at + 8])
+            self.assertEqual(art.decode_frame(made[key], after[at]),
+                             art.decode_frame(was[key], ravobjects.MOUND_SHOWN[frame]))
 
     @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
     def test_no_animation_without_a_step(self):
@@ -1283,6 +1300,7 @@ class GameFileTests(unittest.TestCase):
                              | set(ravobjects.mind_bar_bracelet(own))  # (the crypt's bracelet of Mind Bar)
                              | set(ravobjects.still_script(own))  # (the Lower Mines' animation with no step)
                              | set(ravobjects.stand_in_picture(own))  # (the Underdark cells' stand-in)
+                             | set(ravobjects.cloud_mounds(own))  # (the mounds too large to be drawn)
                              | set(ravobjects.coin_heap_name(own))  # (the coins named Fountain)
                              | {("ALL ", 2)}  # Great Feyr, also in object 494
                              | set(ravobjects.item_prices(own))  # (the prices out of line)

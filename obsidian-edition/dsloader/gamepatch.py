@@ -2496,7 +2496,12 @@ PATCHES = (
     # shown "mul cx" (one item: "mov ax,cx / xor dx,dx", the list's jz at 83BE5h sent there) and DSCLOG's
     # PRICE_LINE writing DX:AX as "<number>$", then a jump past the sprintf (its far call left in place)
     Patch("stack_cost_test", 0x838AC, bytes.fromhex("8bc1f7eb660fb7c0"), bytes.fromhex("8bc1f7e352506658")),
-    Patch("stack_cost_charge", 0x838C1, bytes.fromhex("8bc1f7eb660fb7c0"), bytes.fromhex("8bc1f7e352506658")),
+    # ... The charge itself comes after the thing is given (839A2h, which leaves with the zero flag set only when the
+    # game's table of things was full and nothing was given): a refused purchase kept the money (ElWardoLoco's find;
+    # the sequel's purchase_refused). EAX holds the 32-bit cost from the test above
+    Patch("purchase_refused", 0x838C1, bytes.fromhex(
+        "8bc1f7eb660fb7c0bac0028ec26626290657039a6b0078051e68e12e9a7000780583c40456900ee8b70059eb"), bytes.fromhex(
+        "6650560ee8da0059bac0028ec266587428eb119a6b0078051e68e12eeb1300780583c404662629065703ebe7")),
     Patch("stack_price_one", 0x83BE5, bytes.fromhex("742c"), bytes.fromhex("7428")),
     Patch("stack_price_line", 0x83C0B, bytes.fromhex("508bc15af7ea8bc8511e68f82e"),
           bytes.fromhex("f7e1eb048bc131d2") + _site(PRICE_LINE, 3) + bytes.fromhex("eb0d")),

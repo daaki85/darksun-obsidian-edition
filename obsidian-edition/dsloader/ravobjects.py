@@ -338,6 +338,37 @@ def stand_in_picture(chunks: gff.Chunks) -> gff.Chunks:
     return {("BMP ", STAND_IN_PICTURE): icons.encode([[None] * width for _ in range(height)])}
 
 
+# The six mounds of the Clouds (region 42h) that a Beasthead Giant bursts out of: their picture's 21 frames are 64,828
+# bytes, more than the 37,600 the game draws (picturelimit.py), so the ground never opened and the giants came out of
+# nothing (ElWardoLoco's find, 2026-12-29). Its frames that differ least are left out, each shown as the one beside it for
+# as long: the open hole before the burst is the one after it.
+MOUND, MOUND_PICTURE, MOUND_FRAMES = 3330, 3154, 21
+MOUND_SHOWN = (0, 2, 2, 4, 4, 5, 20, 20, 20, 20, 10, 10, 12, 12, 14, 14, 16, 17, 18, 19, 20)  # (what each frame is now)
+MOUND_FIX = "cloud_mounds"
+
+
+def cloud_mounds(chunks: gff.Chunks) -> gff.Chunks:
+    """The mounds' picture small enough to be drawn, and its script; none where they aren't the game's."""
+    from . import icons, picturelimit
+    look, picture, script = (chunks.get(key) for key in (("OJFF", MOUND), ("BMP ", MOUND_PICTURE), ("SCMD", MOUND_PICTURE)))
+    if look is None or picture is None or script is None or picturelimit.fits(picture, True) \
+            or struct.unpack_from("<H", look, icons.OJFF_ICON)[0] != MOUND_PICTURE \
+            or struct.unpack_from("<H", picture, 4)[0] != MOUND_FRAMES:
+        return {}
+    ends = [*struct.unpack_from(f"<{MOUND_FRAMES}I", picture, 6), len(picture)]
+    kept = sorted(set(MOUND_SHOWN))
+    places, body, head = [], b"", 6 + 4 * len(kept)
+    for frame in kept:
+        places.append(head + len(body))
+        body += picture[ends[frame]:ends[frame + 1]]
+    steps = bytearray(script)
+    for at in range(SCRIPT_HEAD, len(steps), len(STILL_STEP)):
+        if steps[at] < MOUND_FRAMES and not steps[at + 2] & picturelimit.JUMP:
+            steps[at] = kept.index(MOUND_SHOWN[steps[at]])
+    return {("BMP ", MOUND_PICTURE): struct.pack(f"<IH{len(kept)}I", head + len(body), len(kept), *places) + body,
+            ("SCMD", MOUND_PICTURE): bytes(steps)}
+
+
 PRICES_FIX = "item_prices"
 
 
@@ -355,11 +386,11 @@ REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, bes
 # there's nothing to do): Xarax's potion of free action, the intellect devourers' resistance class, the crystal
 # rod's picture, the four pictureless magic items', the Ioun Stone that did nothing, the named items' names,
 # the crypt's bracelet of Mind Bar, the coins named Fountain, the animation with no step, the cells' stand-in picture,
-# the prices out of line
+# the Clouds' mounds, the prices out of line
 OBJECT_MENDS: Tuple[Tuple[str, Callable[[gff.Chunks], gff.Chunks]], ...] = (
     ("great_feyr", great_feyr),
     (FREE_ACTION_POTION_FIX, free_action_potion), (DEVOURER_FIX, devourer_objects),
     (CRYSTAL_ROD_FIX, crystal_rod_picture), (PICTURELESS_FIX, pictureless_items),
     (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names), (MIND_BAR_FIX, mind_bar_bracelet),
     (COIN_NAME_FIX, coin_heap_name), (STILL_SCRIPT_FIX, still_script),
-    (STAND_IN_FIX, stand_in_picture), (PRICES_FIX, item_prices))
+    (STAND_IN_FIX, stand_in_picture), (MOUND_FIX, cloud_mounds), (PRICES_FIX, item_prices))

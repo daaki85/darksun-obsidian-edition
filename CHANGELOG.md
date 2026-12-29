@@ -93,6 +93,16 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
   ended the game (`save_needs_room`; both DSUN.EXE change, so Recompiled needs a new lift).
 - **Dev**: `playtest/ravdice.py` says its own saves' folder again.
 
+**The games' own faults that ElWardoLoco found** (branch `claude/wards-newer-wake-faults`)
+
+- **Fixed** (both games): a purchase the shop has to refuse, because the game can hold no more things, no longer takes the money.
+- **Fixed** (Wake of the Ravager): the six great mounds in the Clouds are drawn, and burst open when a giant comes out. Their picture was larger
+  than the game can draw (`ravobjects.cloud_mounds`: 12 of its 21 frames, as long as before).
+- **Fixed** (Wake): Prayer counts for or against you by the side of whoever cast it; Strength of One looks at every member of the party; the end
+  of Rybochka's hold takes nobody else's spell away; a script's saving throw with a large penalty no longer always succeeds; whether a
+  fight goes on asks each member's own record. Program changes in both DSUN.EXE, no helper: Recompiled needs a new lift.
+- **Dev**: `tests/test_ravwardfaults.py` runs the games' own code, mended and not.
+
 **Legcrusher in the arena's gate** (Shattered Lands, branch `claude/legcrusher-in-gate`)
 
 - **Fixed**: Legcrusher walks home once Kurzak has met the party himself. He stood where he was, and in the gate he shut the party in until
