@@ -771,7 +771,11 @@ class Viewer:
         lift = ttk.Checkbutton(part, text="Lighter map in Wake of the Ravager: ground, walls and objects closer to "
                                "Shattered Lands", variable=self.recompiled_lift, command=self._options_changed)
         lift.pack(anchor="w", pady=(4, 0))
-        self.wide_controls: List[tk.Widget] = [glide, light, lift]  # (greyed out with the wide view off: _wide_controls_state)
+        self.recompiled_rich = tk.BooleanVar(value=settings.get(launch.RICH_SETTING) is not False)
+        rich = ttk.Checkbutton(part, text="Richer map colors: glowing lava and fires, deeper water, taller cliffs, varied sand and "
+                               "stone (with full color light)", variable=self.recompiled_rich, command=self._options_changed)
+        rich.pack(anchor="w", pady=(4, 0))
+        self.wide_controls: List[tk.Widget] = [glide, light, lift, rich]  # (greyed out with the wide view off: _wide_controls_state)
         self.recompiled_zoom = self._choice_row(part, "Map zoom at the start", ZOOM_CHOICES,
                                                 settings.get(launch.ZOOM_SETTING))
         about_zoom = ttk.Label(part, text="The mouse wheel still zooms the wide map from 2x to 5x while playing.",
@@ -1180,7 +1184,7 @@ class Viewer:
             var.set(True)
         for var in (self.monster_info, self.floating_names, self.starting_gear, self.strong_spells, self.death_rules, self.species_enemy, self.steady_pace,
                     self.hit_chance, self.hit_hover, self.aoo_count, self.night_tint, self.move_back, self.quick_save, self.autosave,
-                    self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.recompiled_light, self.recompiled_lift,
+                    self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.recompiled_light, self.recompiled_lift, self.recompiled_rich,
                     self.tell_new_release):
             var.set(True)
         self.recompiled_fps.set(False)
@@ -2219,6 +2223,7 @@ class Viewer:
                   dosboxx.SETTING: self.engine.get(),
                   launch.WIDE_VIEW_SETTING: self.recompiled_wide.get(), launch.GLIDE_SETTING: self.recompiled_glide.get(),
                   launch.LIGHT_SETTING: self.recompiled_light.get(), launch.LIFT_SETTING: self.recompiled_lift.get(),
+                  launch.RICH_SETTING: self.recompiled_rich.get(),
                   launch.ZOOM_SETTING: ZOOM_CHOICES.get(self.recompiled_zoom.get(), ""),
                   launch.RIM_SETTING: RIM_CHOICES.get(self.recompiled_rim.get(), ""),
                   launch.FPS_SETTING: self.recompiled_fps.get(), launch.FULL_LOG_SETTING: self.recompiled_full_log.get(),

@@ -4478,7 +4478,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
     ones, are kept from the last start when nothing they are made from has changed (prepcache). BEGIN is
     called once DSUNLOG2.EXE is as it stays and one of the other two is next to be made (earlystart.py). Returns why
     the game can't be patched, or None."""
-    from . import elvenevenings, menuwindow, owncolors, prepcache, ravitems, ravlog, tyrfeyrs
+    from . import elvenevenings, menuwindow, owncolors, prepcache, ravitems, ravlog, shines, tyrfeyrs
     # (Shattered Lands' layout back first, as launch.prepare_patched_game does: the writers work out the sequel's
     # offsets from Shattered Lands', and a game of the sequel played from this Loader leaves game.py's names the
     # sequel's own. Its next start then stopped at the objects' copy, and the Play button did nothing, 2026-12-22)
@@ -4521,6 +4521,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         return str(e)
     from . import areas
     areas.install(game_dir, dos_dir, "wotr", sl_dir)  # (what can't be built goes in areas.LEFT_OUT: the start goes on)
+    shines.write(dos_dir, os.path.join(dos_dir, OBJECTS_COPY), game_dir, True)  # (with the areas' items)
     write_pointer(dos_dir, sl_dir)
     return None
 

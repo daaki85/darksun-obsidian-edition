@@ -81,6 +81,14 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 - **New**: SSI wrote the quest and switched it off. Once Acar knows the party, Bohumir waits on the road when it comes back to Tyr and asks for help against
   the psurlons in his house. [How it works](obsidian-edition/GAME-BUGS.md), [played](playtest/logs/2026-12-29-house-gazit.md).
 
+**New shines for magic items, on Dark Sun Recompiled** (both games, branch `claude/magic-item-shines`)
+
+- **New**: in Recompiled's wide view a glint runs along magic weapons, armor, shields, staves and wands, in the inventory and on the figures. In
+  items with a name of their own the color moves in its own way: fire flickers, blue ripples, violet swells and fades, green wakes in sparks.
+  Rings, amulets, gems and potions shine as before, every item keeps its color, and DOSBox looks as before.
+- **Dev**: `shines.py` sorts the items (`STORY`, `SEQUEL_STORY`, `NAMED`, `SMALL`) and writes `SHINES.DAT` or `SHINES2.DAT` beside the copies; the
+  figures' marked dots go through the encoders as `owncolors.Own` does. No helper changes. `tests/test_shines.py`.
+
 **Night light in full color on Dark Sun Recompiled** (both games, branch `claude/exact-night-light`)
 
 - **New**: Recompiled's wide map works out night, dusk, indoor, torch and lantern light in full color, no longer in the nearest of the game's 256
@@ -112,6 +120,13 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
   drawn in for Shattered Lands, no longer the nearest of the sequel's 256, in Recompiled's wide view. DOSBox looks as before.
 - **Dev**: `owncolors.SCREENS`: `OWNSCRN.DAT`, written with `RESOURC2.GFF`. `ravui._drawn_again` pairs the sequel's own stone and parchment with
   Shattered Lands'. No helper changes. `tests/test_owncolors.py`, `tests/test_ravui.py`.
+
+**Richer map colors, on Dark Sun Recompiled** (both games, branch `claude/richer-map-colors`)
+
+- **New**: every map of both games has more shades of color on Recompiled's wide view, dot for dot as it was drawn. Lava glows and is hottest in
+  the middle, water gets deeper away from its shore, fires light what is round them, cliffs are lit at the rim and darker at the foot, sand and dirt
+  shift slowly in color, and each brick and paving stone differs a little. **Richer map colors** on the Options tab switches it off. DOSBox looks as before.
+- **Dev**: `launch.RICH_SETTING`, passed as `DS_WIDE_RICH=0`. No helper changes, and the games' files stay as they are.
 
 **A lighter map in Wake of the Ravager, on Dark Sun Recompiled** (branch `claude/wake-lighter-look`)
 
