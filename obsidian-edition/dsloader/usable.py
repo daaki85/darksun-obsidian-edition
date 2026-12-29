@@ -29,7 +29,7 @@ thing", a thing's id being its record's: an item's first word, a creature's +6).
 
 import math
 import struct
-from typing import Dict, List, NamedTuple, Optional, Set, Tuple
+from typing import Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
 from . import combatlog, game, hover, labels, targeting
 
@@ -97,21 +97,30 @@ def alt_held(guest) -> bool:
     return bool(guest.read(KEY_FLAGS, 1)[0] & ALT)
 
 
-def triggers(gd) -> Dict[int, Set[int]]:
-    """{list's head offset: the ids its triggers name} for the talk, look, use and use-with lists."""
+def _trigger_pairs(gd, heads: Sequence[int]) -> Dict[int, List[Tuple[int, int]]]:
+    """{list's head offset: (the id, a use-with's other id) of each of its triggers} for HEADS."""
     guest = gd.guest
     table = guest.read(game.far_pointer(guest, gd.ds, TRIGGERS_PTR), TRIGGER_SIZE * TRIGGERS_MOST)
-    heads = guest.read((gd.load_seg + HEADS_SEG) * 16, USE_WITH + 2)
+    firsts = guest.read((gd.load_seg + HEADS_SEG) * 16, USE_WITH + 2)
     out = {}
-    for head in (TALK, LOOK, USE, USE_WITH):
-        ids, at, seen = set(), struct.unpack_from("<H", heads, head)[0], 0
-        while at != NO_TRIGGER and at < TRIGGERS_MOST and seen < TRIGGERS_MOST:
-            ids.add(struct.unpack_from("<h", table, at * TRIGGER_SIZE + TRIGGER_ID)[0])
-            if head == USE_WITH:
-                ids.add(struct.unpack_from("<h", table, at * TRIGGER_SIZE + TRIGGER_OTHER)[0])
-            at, seen = struct.unpack_from("<H", table, at * TRIGGER_SIZE + TRIGGER_NEXT)[0], seen + 1
-        out[head] = ids
+    for head in heads:
+        pairs, at = [], struct.unpack_from("<H", firsts, head)[0]
+        while at != NO_TRIGGER and at < TRIGGERS_MOST and len(pairs) < TRIGGERS_MOST:
+            pairs.append(struct.unpack_from("<hh", table, at * TRIGGER_SIZE + TRIGGER_ID))
+            at = struct.unpack_from("<H", table, at * TRIGGER_SIZE + TRIGGER_NEXT)[0]
+        out[head] = pairs
     return out
+
+
+def triggers(gd) -> Dict[int, Set[int]]:
+    """{list's head offset: the ids its triggers name} for the talk, look, use and use-with lists."""
+    return {head: {ident for pair in pairs for ident in (pair if head == USE_WITH else pair[:1])}
+            for head, pairs in _trigger_pairs(gd, (TALK, LOOK, USE, USE_WITH)).items()}
+
+
+def used_with(gd, ident: int) -> Set[int]:
+    """The ids of what the thing with id IDENT, held, is used on: the scripts name the held one first."""
+    return {other for held, other in _trigger_pairs(gd, (USE_WITH,))[USE_WITH] if held == ident}
 
 
 def draw_list(gd) -> List[Tuple[int, int, int]]:

@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
-from . import nightvision, aging, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached
+from . import nightvision, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused, recompiled
@@ -764,6 +764,7 @@ class DiceLog:
         self._chance_seen: Tuple[Optional[tuple], float, str] = (None, 0.0, "")  # (the header's, kept a moment)
         self.show_usable = True  # Alt held on the map marks what can be used (usable.py; no switch since 2026-12-19)
         self._usable = usable.Usable()
+        self._covered = covered.Covered()
         self.hit_hover = True  # the chance to hit over the enemy under the pointer (hover.py)
         self._hover = hover.Hover()
         self._paused = hover.Paused()
@@ -980,6 +981,7 @@ class DiceLog:
         self._raise_dead = None
         self._deaths_due = []
         self._usable = usable.Usable()
+        self._covered = covered.Covered()
         self._hover = hover.Hover()
         self._paused = hover.Paused()
         self._aoo_count = aoo.Count()
@@ -2629,6 +2631,11 @@ class DiceLog:
         if self.tsr_hdr is not None and self.game is not None and self._shadows.palettes and not self.quicksave.load_up \
                 and self._usable.changed(self.game, self.show_usable, now):
             self._marks(now)
+
+    def _covered_pass(self, now: float) -> None:
+        """Every pass: what a held thing works on can be clicked behind whoever stands in front of it (covered.py)."""
+        if self.tsr_hdr is not None and self.game is not None and not self.quicksave.load_up:
+            self._covered.update(self.game, self.tsr_hdr, self._labels, now, self._usable.active)
 
     def _squares_key(self, now: float) -> List[str]:
         """Every pass: R on the map in a fight shows or hides the squares in reach, as L does
@@ -6614,6 +6621,7 @@ DiceLog.PASS = (
     PassStep("itemwatch", lambda log, now, loading: log._items_pass(now), LOADED),
     PassStep("scroll", lambda log, now, loading: log._scroll(), says=False),
     PassStep("usable_key", lambda log, now, loading: log._usable_key(now), says=False, quiet=True),
+    PassStep("covered", lambda log, now, loading: log._covered_pass(now), says=False, quiet=True),
     PassStep("hover", lambda log, now, loading: log._hover_pass(now), says=False, quiet=True),
     PassStep("squares_key", lambda log, now, loading: log._squares_key(now), quiet=True),
     PassStep("move_back", lambda log, now, loading: log._move_back_pass(), quiet=True),

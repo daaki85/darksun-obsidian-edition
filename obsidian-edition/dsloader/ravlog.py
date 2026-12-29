@@ -26,7 +26,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, travel, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ravview, ring, rings, \
     gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, unreached, usable, wallshade, weaponchoice
 
@@ -812,6 +812,7 @@ RAV_FIGHT_KEYS = {
                "MAP_RECORD": 0x67BB, "MAP_SIZE": RAV_POSITION_SIZE, "POSITIONS": RAV_POSITIONS,
                "WALK_SEG": 0x3F49, "WALK_STEP": 0x374, "WALK_LEFT": 0x8A7, "PINNING": (69, 66)},
     shadows: {"TSR_VIEW_REDRAW": FK_VIEW_REDRAW},
+    covered: {"HELD": 0x1A34, "HELD_THING": 0x1A32},
     usable: {"DRAW_LIST": 0x67B7, "DRAW_COUNT": 0x264E, "DRAW_MOST": 2000, "MAP_OBJECT": 0x1B,
              "TRIGGERS_PTR": 0x40C0, "HEADS_SEG": 0x3C10, "STATUS_DEAD": 7, "HOSTILE_SIDES": 0xF80,
              "DOOR_TYPES": (41,), "BODIES": (2200,), "NAMELESS": {}},
@@ -3535,6 +3536,7 @@ RavDiceLog.PASS = (
     _take("strong_spells"),  # (the enemies' strongest spells: enemyspells.py)
     _take("move_back"),  # (F10 after the last step: moveback.py)
     _take("usable_key"),  # (Alt held: what can be used ringed, usable.py)
+    _take("covered", run=lambda log, now, loading: log._covered_pass(now) if log._label_slots() is not None else None),  # (what a held thing works on, clicked behind a figure: covered.py)
     _take("hover", run=lambda log, now, loading: log._hover_pass(now) if log._label_slots() is not None else None,
           quiet=False),  # (the chance to hit over the enemy under the pointer)
     _own("large", lambda log, now, loading: log._large.update(log.game, log.tsr_hdr)

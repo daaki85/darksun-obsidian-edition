@@ -1678,6 +1678,25 @@ fountain, a fight beginning with Alt held, bodies after it, Alt+Tab and Alt+Ente
 stuck). Not seen: a door opened or a talk begun with Alt held, any region but the pens, GOG's
 DOSBox on Windows.
 
+### A thing used on what is covered
+
+Balkazar's mixing bowl takes the terror blossom extract and then a dagger (GPL 6, use-with triggers -1554 and -1190 on
+-1555), and the leader has to stand beside it. The game's finder gives the figure drawn last under the pointer, so a
+click on the bowl behind a tall leader gave them the extract. `dsloader/covered.py` puts an empty label, its bit in
+`LBL_CLICK` set, over the picture of each item in view that the held thing is used on, and `NAME_HIT` answers a click
+there with the item. No helper changes, and both games have it.
+
+- **The held thing**: `DS:17A0h` (-1 for none; `DS:1A34h` in the sequel), its map thing's number at `DS:179Eh`
+  (`DS:1A32h`), whose entry in the things table names the item. The triggers name the held one first.
+- **Which items**: a picture at most 32 by 32 whose middle is its feet. A larger one shows beside a figure, and a
+  label is centred on the feet, so it can't lie over a picture that hangs from its corner, as loose items' do. Alt and
+  a click on the name still reach those.
+- **Nothing is shown**: which things in view the held one works on stays the player's to find out.
+- The slots are the least of the labels' (`labels.COVER`), and Alt's names take them over.
+
+Tests: `tests/test_covered.py`. Played in both games with the same click before and after: the bowl with the extract and
+the dagger (Recompiled, wide), and a key half on a bust behind a thri-kreen (the sequel, DOSBox; the pair was made for the test).
+
 ## Scrolling the map
 
 ([In the features page](FEATURES.md#scrolling-the-map).)
