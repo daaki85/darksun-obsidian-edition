@@ -11,6 +11,9 @@ Party: mul, elf, half-giant, thri-kreen, levels 8 to 11. Fights on Computer Cont
 3. The Green Test (5 rounds), Ohtli spared, Chimali's ring and her real spell; the silk's night fight (10 rounds), Citlali's robe, the bodies.
 4. Count Kalkin's letter taken by force (5 rounds, nobody down) and given to Izel; pockets picked by day (Izel, the fruit seller, a guard), with
    the dice of `pickdice.py`.
+5. The high templar at full strength, the bowl left alone (6 rounds, two down), then the bowl broken, and in another play carried off to Teaquetzl.
+6. The silk's other endings (Ydris's side, both pay, the templars), the Green Test with Ohtli killed (8 rounds), Chimali's two scrolls, Tlotipec,
+   the gem in the market's obelisk and the Rod's trip there.
 
 ## The mends, before and after
 
@@ -34,3 +37,5 @@ With the two at (29, 59) and (28, 60) all eight were on the party at once: 10 ro
   game's `startat.py` then moves nobody. Give it a checkout of its own.
 - A layout's "speakers" takes a game's face by number ("63") as well as ours by name.
 - A person moved in a shipped layout needs `python -m dsloader.areanumbers GAMEFOLDER --other OTHERFOLDER`, or `test_areanumbers` fails.
+- An older save keeps the names of scenery its party has already been near: the silk crates still say "Chest" there.
+- Clearing the visit marks by the word "roll" in their names also clears "First scroll" and "Two scrolls". Match "roll" as a word of its own.
