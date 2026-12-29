@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -59,14 +59,35 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
+**Shattered Lands' talk and scripts** (branches `claude/noted-creatures`, `claude/talk-typos`, `claude/magera-thanks`, `claude/full-pack-puts-back`,
+`claude/disguises-struck`, the playtest of 28 December)
 
-**Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)
+- **Fixed**: Goburnix walks into Dagolar's wall of flames from anywhere in the room. From more than 7 squares off he stood still for good; a save
+  where he already waits is mended too.
+- **Fixed**: three more scripts (GPL 9, 49, 90) take the creature they mean off the map, before its puff, and not whoever was noted last. The Blind
+  One's speech to the slaves is always told.
+- **Fixed**: with Balkazar dead, a goodbye to the thankful magera leaders no longer sets the whole warren on the party (the original's fault too).
+- **Fixed**: a fruit or bundle that a full pack refused is put back whole. The Fear Maze's bones gave their second fruit again and again.
+- **Fixed**: the Fear Maze's ruler, the false patriarch and the false Dirssa show their true forms and fight when they are struck before the talk. They died
+  as their disguises, and the prisoner in his cell now slips away.
+- **Fixed**: 68 more slips of wording in the talk.
 
-- **Fixed**: joined by the party, Balkazar sends his four vrocks away in the temple, and a member who stepped aside just then was taken off the map
-  for good, with their gear. The script kept the vrock's number while a puff of smoke played, and a step on a trigger square wrote the walker's over
-  it. The original does it too, and 3.0.2 opened the way there by mending the stop just before it.
-- **Dev**: `scriptfixes.REPAIRS`, GPL 162 at 62h: the vrock goes as it is found. No program or helper changes. `tests/test_scriptfixes.py`.
+**The Grey Isles' small finds** (branches `claude/isles-small-texts`, `claude/isles-last-finds`)
+
+- **Fixed**: the house agent no longer offers work that is done, and the matriarch, the tribe and the heir say what is so. The tribe speaks of its killed shaman.
+- **Fixed**: the patriarch's signet ring lies in the hall only once he is dead; the message of a full pack names its owner; a reply that leaves the
+  map isn't offered in a fight; the ember vent is a Burning Crack; the robe's text fits the bones drawn.
+
+**Wake of the Ravager's story** (branches `claude/beyond-tyr-mends`, `claude/elder-brain-pays`, `claude/wake-starts-balanced`)
+
+- **Fixed: two great awards**: the Elder Brain's 100,000 experience took 42,144 from every member, and the giants' village paid 3,392 of its 200,000. An
+  award is a signed word, so both are now paid in parts.
+- **Fixed**: a new game stays at Balanced after its first load. GOG's roster holds Easy, and every load takes the difficulty from there.
+- **Fixed**: a rest at the Verini temple's fire ring moves the clock its crafts go by. Xarax takes an order after one the party couldn't pay, Dmitri's
+  questions about the jungle have their replies, and a cured Cleave stands by the bed.
+- **Fixed**: Utella takes her pay, where she gave it, and the tapestry can't be had twice. Melody calls out in Luckout after the Underdark.
+- **Fixed**: Suffocating ends with the fight. Promere's leggings have their own name, and about thirty slips of wording are right.
+- **Dev**: `suffocating_ends` changes the sequel's DSUN.EXE, so Recompiled needs a new lift.
 
 **The evening's playtest of Draj** (Shattered Lands, branch `claude/draj-evening-mends`)
 
@@ -110,6 +131,17 @@ Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
   WEAPON:". The second weapon is now a metal short sword +1 (a dagger +1 with the mod's new items off), which can go back.
 - **Dev**: `ravfirstweapon.lighter_second`, run after the kit's and classes' gear, for any new character with two weapons over 30 in weight.
   No helper changes. `tests/test_ravfirstweapon.py`.
+
+## Pull request #1884 ([merged 2026-12-29](https://github.com/daaki85/darksun-obsidian-edition/pull/1884))
+
+Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
+
+**Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)
+
+- **Fixed**: joined by the party, Balkazar sends his four vrocks away in the temple, and a member who stepped aside just then was taken off the map
+  for good, with their gear. The script kept the vrock's number while a puff of smoke played, and a step on a trigger square wrote the walker's over
+  it. The original does it too, and 3.0.2 opened the way there by mending the stop just before it.
+- **Dev**: `scriptfixes.REPAIRS`, GPL 162 at 62h: the vrock goes as it is found. No program or helper changes. `tests/test_scriptfixes.py`.
 
 ## Pull request #1880 ([merged 2026-12-28](https://github.com/daaki85/darksun-obsidian-edition/pull/1880))
 
