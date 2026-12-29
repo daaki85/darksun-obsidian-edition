@@ -4267,3 +4267,68 @@ stand_still:
         pop dword [es:bx]
         ret
 %endmacro
+
+; CONJURE_GATE (the cast routine's start, TAIL_CALL; BP the routine's: [BP+6] the caster, [BP+8] the target, [BP+0Ah]
+; the spell): CF set if the cast is refused. The spells that put a weapon in a hand (CONJURED: Shillelagh, Flame Blade and
+; their like) looked for the free hand last, when the slot was spent and the combat log had said how long the weapon lasts:
+; "Failed, weapon in hand", and the slot gone (both games' own fault). Here a member's cast on a member looks first
+; (CONJURE_HANDS, each helper's: CF if the hand the spell wants is full; its registers lost) and gives the same message;
+; the spell is then made one past the last, which the routine passes over, and the pick is marked (CONJURE_NO, in its
+; member's byte) for the spender the caster's screen calls next (MS_SPEND: CONJURE_KEEP makes its spending a cancel):
+; nothing spent, nothing logged. A member the computer plays casts as the game has it (it would try again and again).
+; The routine is overlay code and the message another overlay's: its way back, in the INT's frame under the two registers
+; the routine has pushed, is put in a frame the overlay manager can fix up. The party's creatures are 0-3, as its combatants. DS the game's; all registers kept.
+; %1 DS: the message, %2 the message box's stub segment less DS's (its 2Ah), %3 DS: the creatures' pointer, %4 a
+; creature's size, %5 its flags' byte.
+CONJURE_NO equ 14
+%macro CONJURE_KEEP 0
+        btr word [MS_PICK + 2], CONJURE_NO
+        jnc %%spent
+        and word [bp + 6], 0
+%%spent:
+%endmacro
+%macro SHARED_conjure_gate 5
+conjure_gate:
+        pusha
+        push es
+        mov al, [bp + 0x0A]             ; (no spell is one of theirs + 256)
+        mov di, conjured
+        mov cx, CONJURED
+        push cs
+        pop es
+        cld
+        repne scasb
+        jne .cast
+        imul bx, [bp + 6], %4
+        les di, [%3]
+        test byte [es:bx + di + %5], BY_COMPUTER
+        jnz .cast
+        mov ax, [bp + 6]
+        mov bx, [bp + 8]
+        or ax, bx
+        cmp ax, 4
+        jae .cast
+        call conjure_hands
+        jnc .cast
+        push dword [bp - 0x0A]          ; (the INT's way back, CS:IP)
+        push bp
+        mov bp, sp
+        sti
+        push ds
+        push word %1
+        mov ax, ds
+        add ax, %2
+        mov [cs:conjure_say + 2], ax
+        call far [cs:conjure_say]
+        leave                           ; (the message's words too)
+        pop dword [bp - 0x0A]           ; (as the overlay manager has left it)
+        or byte [bp + 0x0B], 0x7F
+        bts word [MS_PICK + 2], CONJURE_NO
+        stc
+        jmp short .out
+.cast:  clc
+.out:   pop es
+        popa
+        ret
+conjure_say dw 0x2A, 0
+%endmacro

@@ -79,6 +79,11 @@ Releases, newest first (2.20.0 and older in the archive):
   as their disguises, and the prisoner in his cell now slips away.
 - **Fixed**: 68 more slips of wording in the talk.
 
+**Conjured weapons** (both games, branch `claude/curse-and-conjured-weapons`)
+
+- **Fixed** (the games' own bug): Shillelagh, Flame Blade, Spiritual Hammer (Shattered Lands), Bramblestaff and Magma Blade (Wake of the Ravager) with no
+  hand free say "Failed, weapon in hand" before the slot is spent, and the combat log no longer says how long the weapon lasts (both helpers).
+
 **Effect names** (Shattered Lands)
 
 - **Fixed**: Friends and the other new effects use the same capitals as Mirror Images. Spell names on USE stay in capitals.

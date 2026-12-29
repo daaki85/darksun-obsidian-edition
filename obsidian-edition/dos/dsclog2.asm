@@ -7309,6 +7309,22 @@ ww_start:
         call ww_pass
         pop gs
         ret
+; CAST_FIRST (PROBE_CAST's, TAIL_CALL): what a cast wants done before it is recorded; CF set if it is refused.
+conjure_hands:                          ; (CONJURE_GATE's: BX the creature. Full when both hands are, any item)
+        mov al, ANY_ITEM + RIGHT_HAND
+        call .held
+        jnc .ret
+        mov al, ANY_ITEM + LEFT_HAND
+.held:  push word melee_in
+        call seg_call
+.ret:   ret
+conjured db 126, 134, 144, 177          ; (Shillelagh, Flame Blade, Bramblestaff, Magma Blade: either hand, 66726h)
+CONJURED equ $ - conjured
+WEAPON_IN_HAND equ 0x098D               ; DS: "Failed, weapon in hand"
+        SHARED_conjure_gate WEAPON_IN_HAND, 0x466A - DGROUP, CREATURES_PTR, CREATURE_SIZE, CREATURE_FLAGS
+cast_first:
+        cmp word [bp + 0x0A], NS_WHIRL
+        jne conjure_gate                ; (else on to WW_CAST, which leaves CF clear)
 ; WW_CAST (PROBE_CAST's, TAIL_CALL): a Whirlwind cast: none of its creatures hit yet this round, its places anew.
 ww_cast:
         call ww_clear_hits
@@ -7817,6 +7833,7 @@ ms_setup:
         popad
         iret
 ms_spend:
+        CONJURE_KEEP                    ; (a conjured weapon refused: CONJURE_GATE)
         cmp word [bp + 6], 0
         jne .spent
         cmp byte [cs:ms_pending], 0     ; (a cancel: 1 if shots were taken)
@@ -16013,7 +16030,8 @@ off_hand:
         iret
 ; MELEE_IN: CF if creature BX (DS the game's) has a melee weapon in slot AL, in any of its item lists
 ; (+8, +0Ah, +0Ch: each a thing, the combatants' table's kind 1 an item, the first of a list linked by
-; +4). All registers kept.
+; +4); with ANY_ITEM added to the slot, an item of any kind. All registers kept.
+ANY_ITEM equ 0x80
 melee_in:
         pusha
         push es
@@ -16042,13 +16060,15 @@ melee_in:
         add bx, di
         mov dx, [es:bx + ITEM_NEXT]
         mov al, [es:bx + ITEM_SLOT]
-        cmp al, [cs:mi_slot]
-        jne .item
+        xor al, [cs:mi_slot]
+        shl al, 1
+        jnz .item
+        jc .in                          ; (ANY_ITEM)
         imul bx, [es:bx + ITEM_TYPE], TYPE_SIZE
         les di, [ITEM_TYPES_PTR]
         cmp byte [es:bx + di + TYPE_MELEE], 1
         jne .item
-        pop es
+.in:    pop es
         popa
         stc
         ret
@@ -23567,11 +23587,9 @@ dual_seconds dw 0
 ; caster), then the move done.
 KIND_CAST equ 8
 probe_cast:
-        cmp word [bp + 0x0A], NS_WHIRL
-        jne .record
-        push word ww_cast               ; (a Whirlwind: WW_CAST, the tail's)
+        push word cast_first            ; (a Whirlwind's WW_CAST; a conjured weapon with no hand free: refused)
         call tail_call
-.record:
+        jc .move
         push si
         mov si, sp
         sub si, 4               ; SS:SI+6 = our return address (as RECORD wants it)
@@ -23583,7 +23601,7 @@ probe_cast:
         call th_cast                    ; (TH_SITE's: armed for an attack roll)
         pop ax
         pop si
-        mov cx, [bp + 6]
+.move:  mov cx, [bp + 6]
         iret
 
 ; ---- LABELS: DSCLOG's names floating over figures, on the sequel's map ----

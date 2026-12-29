@@ -12630,6 +12630,11 @@ req_site:
 ; then the move done.
 KIND_CAST equ 8
 cast_site:
+        push ax
+        mov ax, conjure_gate_far        ; (a conjured weapon with a weapon in hand: refused)
+        call tail_call
+        pop ax
+        jc .move
         call whirl_clear
         push si
         push ax
@@ -12650,7 +12655,7 @@ cast_site:
         call th_cast                    ; (SPELL_HIT's: armed for an attack roll)
         pop ax
         pop si
-        mov cx, [bp + 6]
+.move:  mov cx, [bp + 6]
         iret
 
 ; HEAL_SIGHT: AX a spell being cast ([BP+8] its target): Heal (NEW SPELLS) cures blindness too, as
@@ -22112,6 +22117,7 @@ MS_PICK    equ 0x54F9                   ; (DS: the pick's spell or item, word; i
 MS_SHOTS   equ 0x942C                   ; (DS: the cast's shots taken)
 ms_spend:
         call if_frame                   ; (interrupts as the caller had them: RETF 2 keeps these flags)
+        CONJURE_KEEP                    ; (a conjured weapon refused: CONJURE_GATE)
         cmp word [bp + 6], 0
         jne .cmp
         cmp byte [MS_SHOTS], 0
@@ -32446,6 +32452,44 @@ ns_effect_how db 2, 1, 1, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ; ... put in the
                                 ;   handler (PROBE_GRACE_EFFECT) and named by the helper (2) ...
 ns_landing   db 96, 77, FOG_HIT_SOUND, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ; ... and the sound as it lands (+16h): Haste's,
                                 ;   Shocking Grasp's, Fog Cloud's (0: the template's))
+; CONJURE_GATE_FAR (CAST_SITE's, TAIL_CALL)
+conjure_gate_far:
+        call conjure_gate
+        retf
+conjured db 79, 85, 89                  ; (Shillelagh, Flame Blade, Spiritual Hammer: the right hand, 7970Dh)
+CONJURED equ $ - conjured
+WEAPON_IN_HAND equ 0x1E89               ; DS: "Failed, weapon in hand"
+        SHARED_conjure_gate WEAPON_IN_HAND, 0x41B4 - DGROUP_SEG, CREATURES, CREATURE_SIZE, CREATURE_FLAGS
+conjure_hands:                          ; (BX the creature: its three item lists, +08h, +0Ah, +0Ch, each a thing of kind 1)
+        imul di, bx, CREATURE_SIZE
+        mov cx, 3
+.list:  les bx, [CREATURES]
+        mov bx, [es:bx + di + 8]
+        inc di
+        inc di
+        cmp bx, NO_THING
+        jae .next
+        imul bx, bx, 3
+        mov ax, ds
+        add ax, THINGS_SEG
+        mov es, ax
+        cmp byte [es:bx + THINGS], 1
+        jne .next                       ; (not an item)
+        mov si, [es:bx + THINGS + 1]
+        mov dx, 100                     ; (no more than 100 in a list)
+.item:  cmp si, NO_THING
+        jae .next
+        les bx, [ITEMS]
+        imul si, si, 0x15
+        cmp byte [es:bx + si + 0x11], RIGHT_HAND
+        stc
+        je .ret
+        mov si, [es:bx + si + 4]        ; (the next item in the list)
+        dec dx
+        jnz .item
+.next:  loop .list
+        clc
+.ret:   ret
 ns_setup_far:
         pusha
         push es
