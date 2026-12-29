@@ -74,6 +74,9 @@ Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
 - **Fixed**: the Fear Maze's ruler, the false patriarch and the false Dirssa show their true forms and fight when they are struck before the talk. They died
   as their disguises, and the prisoner in his cell now slips away.
 - **Fixed**: 68 more slips of wording in the talk.
+**Fixed** (both games). The shop’s S key leaves quest items such as the Stone Pick in the pack.
+
+**Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)
 
 **The Grey Isles' small finds** (branches `claude/isles-small-texts`, `claude/isles-last-finds`)
 
