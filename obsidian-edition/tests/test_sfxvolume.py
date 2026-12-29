@@ -35,10 +35,10 @@ class SfxVolumeTests(unittest.TestCase):
         from pathlib import Path
         path = Path(self.folder(SL_PREF), "CHARSAVE.GFF")
         for wrong in (RAV_PREF, SL_PREF, bytes(12)):
-            self.assertFalse(sfxvolume.keep_preferences(path, wrong))
+            self.assertFalse(sfxvolume.keep_preferences(str(path), wrong))
             self.assertEqual(path.read_bytes(), roster(SL_PREF))
         new = sl_pref(10, 20, 30)
-        self.assertTrue(sfxvolume.keep_preferences(path, new))
+        self.assertTrue(sfxvolume.keep_preferences(str(path), new))
         self.assertEqual(path.read_bytes(), roster(new))
 
     def setUp(self):
