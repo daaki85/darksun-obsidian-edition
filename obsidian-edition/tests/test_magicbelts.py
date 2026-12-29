@@ -64,7 +64,7 @@ class MagicBeltsTests(unittest.TestCase):
                     len(r.data) == game.ITEM_SIZE and
                     struct.unpack_from("<H", r.data, game.ITEM_TYPE)[0] == sg.MIGHT_BELT)
         gear = self.equipped(item)
-        self.assertEqual(gear["belt"], (sg.MIGHT_BELT, 0, sg.MAGIC, sg.FIRE_GLOW))
+        self.assertEqual(gear["belt"], (sg.MIGHT_BELT, 0, sg.MAGIC, len(sg.GLOWS) + sg.FIRE_GLOW))  # (an item with a story: shines.py)
         values = self.difference(300, "Warrior", 0, gear).values()
         self.assertIn(sg.BUCKLE, values)
         self.assertTrue(set(values).intersection(sg.GLOWS[sg.FIRE_GLOW]))

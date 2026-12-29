@@ -19,7 +19,7 @@ import os
 import struct
 from typing import Callable, Dict, Iterable, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import files, gff, owncolors
+from . import files, gff, owncolors, spriteskin
 
 FILES = {False: "SHINES.DAT", True: "SHINES2.DAT"}  # (Shattered Lands', Wake of the Ravager's)
 MAGIC = b"SHINES1\0"
@@ -205,7 +205,8 @@ def mark(rows, cells: Iterable[Tuple[int, int]], glow, hand=None) -> None:
     """CELLS of ROWS, an item drawn on a figure and shining in GLOW (a Glow; anything else: nothing), made Lit."""
     if not isinstance(glow, Glow):
         return
-    cells = [(x, y) for x, y in cells if 0 <= y < len(rows) and 0 <= x < len(rows[y]) and rows[y][x] is not None]
+    cells = [(x, y) for x, y in cells if 0 <= y < len(rows) and 0 <= x < len(rows[y]) and rows[y][x] is not None
+             and not isinstance(rows[y][x], spriteskin.Skin)]  # (bare skin between its plates)
     if not any(rows[y][x] in glow for x, y in cells):
         return
     way = OWN_WAYS[glow.run] if glow.story else GLINT

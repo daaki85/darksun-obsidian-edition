@@ -427,15 +427,14 @@ def steadied(rows: Rows, source: Rows, pad: int) -> Rows:
         own = source[sy] if 0 <= sy < height else None
         new = list(row)
         for x, p in enumerate(row):
-            if type(p) is shines.Lit:
-                new[x] = p.through(lambda q: steady_colour(q) if q in REGIONAL else q)
-                continue
-            if p is None or p not in REGIONAL:
+            if p is None:
                 continue
             sx = x - pad
-            if own is not None and 0 <= sx < width and own[sx] == p:
-                continue
-            new[x] = steady_colour(p)
+            here = own[sx] if own is not None and 0 <= sx < width else None
+            if type(p) is shines.Lit:
+                new[x] = p.through(lambda q: q if q == here else steady_colour(q))
+            elif p != here and p in REGIONAL:
+                new[x] = steady_colour(p)
         out.append(new)
     return out
 

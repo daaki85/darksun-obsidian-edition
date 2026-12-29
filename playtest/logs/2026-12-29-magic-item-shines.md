@@ -18,7 +18,8 @@ pack and the hands in memory; nothing was saved.
 **Not seen**: Shattered Lands at midnight outside a talk.
 
 **Found and mended on the way**: icons over 16 dots wide or tall kept the old shine. A window inside another keeps *twice* the other's number in the
-game's table of places, and the program read it as the number. **Not new**: when a member walked away from someone who stands and breathes, bits of
+game's table of places, and the program read it as the number. Bare skin beside magic arm guards lost its own
+shade when the guards were marked as shining; skin is never marked now (GitHub's tests on the game files found it, a look at the figures had not). **Not new**: when a member walked away from someone who stands and breathes, bits of
 the member stayed behind for a third of a second (`DS_WIDE_EASE=0` had none). Recompiled's pull request 477 mends it; played with both together, they are gone.
 
 **Ways**: a second game at the same time needs a mod folder of its own, for two Loaders in one folder dress and shade only one of the games. In the pens, moving the

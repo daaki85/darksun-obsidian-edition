@@ -6,7 +6,7 @@ import tempfile
 import unittest
 import zlib
 
-from dsloader import icons, owncolors, shines, spritegear as sg
+from dsloader import icons, owncolors, shines, spritegear as sg, spriteskin
 from dsloader.shines import FIRE, GLINT, SPARKS, VIOLET, WATER, Lit
 
 STEEL = 210
@@ -85,6 +85,26 @@ class DotTests(unittest.TestCase):
         assert type(lit) is Lit and lit == 242 and lit.item.way == FIRE and lit.under // 10 == 21
         moved = lit.through(lambda p: owncolors.Own(p - 200, p))
         assert moved == 42 and moved.own == 242 and moved.under.own == lit.under and moved.how == lit.how
+
+    def test_a_figures_own_dot_stays_its_color(self):
+        saved = list(sg._RGB)
+        self.addCleanup(sg.set_palette, saved)
+        sg.set_palette([(i, i, i) for i in range(256)])
+        own = min(sg.REGIONAL)
+        item = shines.Item(GLINT, 3, 0, 4)
+        rows = [[Lit(own, item, (0, 0, 0), own), Lit(own, item, (1, 0, 0), own)]]
+        kept, drawn = sg.steadied(rows, [[own, None]], 0)[0]
+        self.assertEqual((kept, kept.under), (own, own))
+        self.assertNotIn(drawn, sg.REGIONAL)
+        self.assertNotIn(drawn.under, sg.REGIONAL)
+
+    def test_bare_skin_does_not_shine(self):
+        rows = blade((12, 14))
+        skin = spriteskin.Skin(133, 129)
+        rows[5][6] = skin
+        shines.mark(rows, cells(rows), sg.GLOWS[sg.BLUE_GLOW])
+        self.assertIs(rows[5][6], skin)
+        self.assertIsInstance(rows[7][4], Lit)
 
     def test_a_plain_run_marks_nothing(self):
         rows = blade()
