@@ -2667,6 +2667,12 @@ class ManualGroup3Tests(unittest.TestCase):
         look(50, True, 2.5)
         look(44, True, 3.0)  # (wounded under the most: its end takes nothing more)
         self.assertEqual(look(41, False, 3.5), ["  Mountain Stalker now 41/48 HP (-3)"])
+        look(55, True, 4.0)
+        self.assertEqual(look(55, False, 4.5), [])  # (a Vampiric Touch covers them: Aid's end takes nothing)
+        self.assertEqual(look(51, False, 5.0), ["  Mountain Stalker now 51/48 HP (-4)"])
+        look(52, True, 5.5)
+        self.assertEqual(look(40, False, 6.0), ["  Mountain Stalker's 4 extra HP from Aid are gone, now 48/48 HP",
+                                                "  Mountain Stalker now 40/48 HP (-8)"])  # (a wound with its end)
 
     def test_ravager_weapon_lines(self):
         """The trikal's trip and the lotulis' and double spear's second foe (KIND_MANUAL 13, 14)."""

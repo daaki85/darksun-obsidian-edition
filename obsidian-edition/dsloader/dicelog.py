@@ -3201,6 +3201,9 @@ class DiceLog:
                 self._aided.add(combatant)
             elif most is not None and self._hp.get(index, 0) <= most:
                 self._aided.discard(combatant)  # (nothing left for its end to take)
+            aid_over = combatant in self._aided and not g.aided(combatant)
+            if aid_over:
+                self._aided.discard(combatant)  # (its end is this look's alone: what is lost later isn't Aid's)
             was_out_cold = self._out_cold.get(index, False)
             self._out_cold[index] = rec[game.CREATURE_STATUS] == game.OUT_COLD
             before, mended = self._hp.get(index), self._shape.mended.pop(index, 0)
@@ -3218,11 +3221,13 @@ class DiceLog:
             up = index < game.PARTY_SIZE and before <= 0 and hp == 1  # (the game's own, as a fight ends: no spell's)
             if up and all(self._hp.get(i, 0) <= 0 for i in range(game.PARTY_SIZE)):
                 continue  # (the whole party down, and lost: nobody got up)
-            if combatant in self._aided and hp < before and not self._hits.get(index) and not g.aided(combatant):
-                # (AID_ENDS, as the spell ends; what a Vampiric Touch gave may stay)
-                self._aided.discard(combatant)
-                out.append(f"  {g.creature_name(index)}'s {before - hp} extra HP from Aid {'is' if before - hp == 1 else 'are'} gone, now {hp}/{most} HP")
-                continue
+            if aid_over and most is not None and hp < before and before > most and not self._hits.get(index):
+                # (AID_ENDS, as the spell ends: only what was above the most; what a Vampiric Touch gave may stay)
+                taken = before - max(hp, most)
+                before -= taken
+                out.append(f"  {g.creature_name(index)}'s {taken} extra HP from Aid {'is' if taken == 1 else 'are'} gone, now {before}/{most} HP")
+                if hp == before:
+                    continue
             changed = hp > before and self._shape.healing.pop(index, 0)  # (a druid's change of shape: no spell's healing)
             who = g.creature_name(index)
             gone = self._destroyed.get(index)
