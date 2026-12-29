@@ -11,9 +11,10 @@ games at once. Each screen seen with the own colors on and with `DS_WIDE_OWN=0`.
 | A merchant's shop (Tyr, the ranged-weapon stall) | Stone, goods, buttons, prices |
 | Character creation, its roster and NEW | Board, parchment slips, figure, die |
 | At midnight | Windows as by day, over the blue map |
+| The ambush of a new game | The box with the name, hit points and moves; the talk before it |
 | The title and the loading picture | As before: no own colors there |
 
-**Not seen**: the Look box and a fight.
+**Not seen**: the Look box.
 
 **Found, not new**: the wide shop's good boxes from the second row down have a line of violet and yellow dots along their top edge, with or without this
 change: the copied box takes in a row of the picture above it.
