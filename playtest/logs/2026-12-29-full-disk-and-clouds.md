@@ -44,10 +44,20 @@ Party members killed by the cloud set off nothing.
 - **Wake of the Ravager**, `ravager-templar-offices`, two bodies beside the party: clicks in their rings open each one; two clicks outside, nothing.
 - **Citlali behind a dead companion** (the evening playtest's save): clicked with the eye, her own page opens.
 
+The rest at 320 by 240 (`DS_WIDE=0`, for the kit's clicks), the Loader's dice log attached after the load:
+
+- **A dead companion** after a change of area, the half-giant (Shattered Lands, area 10) and Gerakis (Wake, area 3Ch, two changes): three figures,
+  not four. The party walks on without him.
+- **Blade Barrier and Wall of Thorns** (Shattered Lands, `fountain-user`, Ester at 15th): 2,901 and 9,201 seconds in the event queue, as in DOSBox.
+- **Reverse Winds** (Wake, Terrannus made an air cleric of the 30th): 180,021 seconds, as in DOSBox.
+- **Channel Stench** (Wake, the same cleric, on the map): the friends in it roll their saves, some fail, and the priest is never asked. A dead
+  companion rolls too, though it does nothing to him: the game's own, left.
+
 ## Learned
 
 - On Recompiled the ring clicks need the Loader attached after the load, as Alt's names do: without them a click off the picture finds nothing.
 - On a busy computer the title screens take longer than `loadsave.sh` waits: click LOAD SAVED GAME by hand once the menu is up.
+- Wake's 8th-level priest spells for a test: `ravlevel.py set 1 40000 1 1,0,0 30,0,0`, then `ravmem.py slots=1:8:3`; C, then LEVEL to 8.
 
 - `ravdice.py` found no saves' folder any more (quick saves read it from the Loader's lock file): it says its own now.
 - `ravload.sh` attaches no Loader: what the Loader writes in the game's memory needs `ravdice.py` beside it.
