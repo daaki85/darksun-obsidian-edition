@@ -89,6 +89,11 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 - **Dev**: `shines.py` sorts the items (`STORY`, `SEQUEL_STORY`, `NAMED`, `SMALL`) and writes `SHINES.DAT` or `SHINES2.DAT` beside the copies; the
   figures' marked dots go through the encoders as `owncolors.Own` does. No helper changes. `tests/test_shines.py`.
 
+**A shine for the magic items that had none** (both games, DOSBox too, branch `claude/shine-for-still-items`)
+
+- **New**: magic scrolls, magic fruits, psionic rings, a potion, the Helm +1 and six of the areas' own items shine too. Plain letters stay still.
+- **Dev**: `stillshine.py`, run at the end of each game's icon step and by `areaitems.shining`. `tests/test_stillshine.py`.
+
 **Night light in full color on Dark Sun Recompiled** (both games, branch `claude/exact-night-light`)
 
 - **New**: Recompiled's wide map works out night, dusk, indoor, torch and lantern light in full color, no longer in the nearest of the game's 256

@@ -27,3 +27,15 @@ clock to midnight brings Kurzak's call after a few seconds, so film before it or
 Celgor's shop: the look eye, a click on Celgor (144,56), the talk icon (163,86), answer 1, clicks through the talk, answer 1.
 The ambush in Wake: START NEW GAME, about 80 seconds of film, answer 3, then Return for each box. Computer Control is bit 20h of the creature record's +18h there;
 `autoplay.py` writes Shattered Lands' +21h, which in Wake is a letter of the name.
+
+## The items that had no shine
+
+Played in Recompiled, wide, both games, with the items given to the first member (`stillshine.py`).
+
+| Looked at | Seen |
+| --- | --- |
+| Shattered Lands' inventory: a plain letter, two spell scrolls, two psionic rings, the Helm +1, the Braxat Shield, Grey's Scale and its helm, the founder's ring, Ular's Collar, the Wyrm Silk Robe | All shine but the letter, whose picture is the scrolls' |
+| Shattered Lands' inventory: 12 of the magic fruits | Each shines in its own color |
+| Wake's inventory: a one-use scroll, the purple potion, 10 magic fruits | The same |
+
+**Not seen**: DOSBox (the icons are the game's own kind of cycled picture, as the older shines are), the Helm +1 and the Braxat Shield on a figure.

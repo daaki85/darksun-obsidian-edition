@@ -15,9 +15,8 @@ After ravshine's and ravicons' steps, in the Loader's copy of OBJEX.GFF:
 
 A picture is changed only when every object showing it is magic (none of the game's is shared with a plain
 item), in place, so saved games glow too. What Shattered Lands' items the transfer makes objects of (the
-sequel lacks them) keep their shine by ravitems.picture. Potions, fruit, doors and other things (TYPES_LEFT)
-are left as the game has them, as in Shattered Lands; so are spellbooks and scrolls (all their pictures already
-shine or lie still, as Shattered Lands' do). Nothing from either game is in the repository: read from the
+sequel lacks them) keep their shine by ravitems.picture. What still has none after that (one-use scrolls, fruit, a
+potion) stillshine gives one; doors and scenery are left as the game has them. Nothing from either game is in the repository: read from the
 player's own files.
 """
 
@@ -25,7 +24,7 @@ import collections
 import struct
 from typing import Dict, Iterable, Optional, Tuple
 
-from . import dataitems, gff, icons, ravicons, ravshine
+from . import dataitems, gff, icons, ravicons, ravshine, stillshine
 from .files import opened
 
 SKIP = "shine_match"
@@ -107,6 +106,7 @@ def chunks(objects: gff.Chunks, palette, sl_runs: Optional[Dict[int, Iterable[Tu
         rows = _decoded(objects, icon)
         if rows is not None and 0 < ravshine.cycled(rows) < SHINE_LEAST:
             out[("BMP ", icon)] = icons.encode(ravicons.shine(rows, ravshine.run_of(rows), palette))
+    out.update(stillshine.chunks({**objects, **out}, palette, True))
     return out
 
 
