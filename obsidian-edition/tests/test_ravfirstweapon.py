@@ -10,7 +10,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import game, kitpages, ravager, ravfirstweapon, ravlog, specialize, weaponchoice  # noqa: E402
+from dsloader import game, kitpages, pickpocket, ravager, ravfirstweapon, ravlog, specialize, weaponchoice  # noqa: E402
 from test_specialize import FinishNewTests  # noqa: E402
 
 KIND = specialize.KINDS.index
@@ -315,6 +315,37 @@ class FillTests(FinishNewTests):
         self.put(self.the("long sword").record, left)
         W.fill(self.gd)
         self.assertEqual((self.item(0), self.item(1)), ((8, right), (LONG_SWORD, left)))
+
+    def heavy(self, *types):
+        for t in types:
+            struct.pack_into("<H", self.mem, self.TYPES + t * game.ITEM_TYPE_SIZE + pickpocket.TYPE_WEIGHT, 40)
+
+    def test_a_gladiators_second_sword_can_go_back(self):
+        """Two long swords weigh 40 each and the game refuses such a pair: the left one is made a short sword +1."""
+        right, left = game.WEAPON_HANDS
+        for new_items, second in ((True, self.the("short sword").type), (False, self.the("dagger").type)):
+            self.setUp()
+            self.heavy(LONG_SWORD)
+            self.character((GLADIATOR, 0, 0), ["long sword"])
+            self.put(self.the("long sword").record, right)
+            self.put(self.the("long sword").record, left)
+            out = W.fill(self.gd, new_items) + W.lighter_second(self.gd, new_items)
+            self.assertEqual((self.item(0), self.item(1)), ((LONG_SWORD, right), (second, left)))
+            self.assertEqual((self.plus(0), self.plus(1), len(out)), (1, 1, 1))
+            self.assertEqual(W.lighter_second(self.gd, new_items), [])  # (once)
+
+    def test_a_pair_the_game_allows_stays(self):
+        right, left = game.WEAPON_HANDS
+        self.heavy(LONG_SWORD)
+        self.character((GLADIATOR, 0, 0), ["club"])
+        self.put(self.the("club").record, right)  # (not over 30)
+        self.put(self.the("long sword").record, left)
+        self.assertEqual(W.lighter_second(self.gd), [])
+        self.assertEqual(self.item(1), (LONG_SWORD, left))
+        self.setUp()
+        self.heavy(LONG_SWORD, SHIELD)
+        self.fighter(["long sword"])  # (a shield is no weapon)
+        self.assertEqual(W.lighter_second(self.gd), [])
 
     def test_a_ranger_plain_sword_made_plus_one(self):
         self.character((RANGER, 0, 0), ["long sword"])

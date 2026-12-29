@@ -59,7 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-Nothing yet.
+**A new gladiator's second weapon** (Wake of the Ravager, branch `claude/gladiator-second-sword`)
+
+- **Fixed**: a new gladiator started with a long sword +1 in each hand. Once one was taken off, the game refused it: "CANNOT USE TWO HEAVY
+  WEAPON:". The second weapon is now a metal short sword +1 (a dagger +1 with the mod's new items off), which can go back.
+- **Dev**: `ravfirstweapon.lighter_second`, run after the kit's and classes' gear, for any new character with two weapons over 30 in weight.
+  No helper changes. `tests/test_ravfirstweapon.py`.
 
 ## Pull request #1880 ([merged 2026-12-28](https://github.com/daaki85/darksun-obsidian-edition/pull/1880))
 

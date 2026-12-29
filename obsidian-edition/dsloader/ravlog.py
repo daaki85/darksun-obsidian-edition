@@ -2614,6 +2614,8 @@ class RavDiceLog(dicelog.DiceLog):
                         if self.game.rules & game.RULE_KITS:  # classes' step leaves it behind; then what the
                             out += ravkitstart.kit_gear(self.game, new_items)  # classes can't use left behind)
                         out += weaponchoice.class_gear(self.game)
+                    if self.first_pick_weapon:  # (last of the hands': a second weapon the game would refuse again)
+                        out += ravfirstweapon.lighter_second(self.game, new_items)
                     if self.starting_gear:
                         out += startgear.fill(self.game)
                     out += pickpocket.mend_lists(self.game)  # (the game had a thief's spare dagger in the list of held things)

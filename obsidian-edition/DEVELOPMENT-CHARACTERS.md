@@ -227,7 +227,8 @@ thri-kreen's chatkcha, the long sword, a gladiator's second the club; only while
 so a level up and DUAL leave picks unmade, as SL's). EDIT asks only for picks still due; with another race,
 other classes or another kit it clears the old ones first (`ED_FRESH_T`, as `ED_SAME` does in SL). After
 DUAL, `DUAL_KIT` (site 76) calls `WP_ASK`, DSCLOG's `LV_CHECK` there. The Loader then makes a new
-warrior's weapon the +1 of its first pick (`ravfirstweapon.py`). Tests:
+warrior's weapon the +1 of its first pick (`ravfirstweapon.py`). Two heavy weapons in
+hand after that (its gladiator's long swords) become one and a short sword +1 (`lighter_second`). Tests:
 `tests/test_ravweaponpicks.py`, `tests/test_ravfirstweapon.py`, `tests/test_ravkits.py`
 (`test_wp_fill_as_kinds_for`).
 
