@@ -347,6 +347,22 @@ DISSIPATES = (b"the monster dissipates \n", b"The monster dissipates.\n")
 STATUS_WORDS: Tuple[Patch, ...] = (Patch("no_attack_word", 0x4AA83, b"Can't Attack\0", b"No Attack\0\0\0\0"),
                                    Patch("dissipates_word", 0x4A7BB, *DISSIPATES))
 
+# The first look at a member's psionic page after a start showed the powers of the leader's discipline under the member's
+# own label (one icon, or none): the page's discipline is chosen once for every member, and the game asked for the
+# leader's each time (72513h, the discipline button's routine, reads the member up). It chooses as the page does when a
+# member's discipline has gone (72412h), by the member's own; and that takes the first of them, as the button does, not
+# the last. The sequel has both.
+DISCIPLINE_PAGE: Tuple[Patch, ...] = (
+    Patch("discipline_own", 0x72473, bytes.fromhex("6aff90"), bytes.fromhex("eb9d90")),
+    Patch("discipline_first", 0x7242F, bytes.fromhex("74048894e29c4283fa037cdeeb58"),
+          bytes.fromhex("74068894e29ceb5e427bdfeb5990")))
+
+# A letter that no longer fits on the screen's line went to its other side, nine rows down: a weapon's long name on the
+# inventory's panel ("+3 Promere hammer") left "er" beside a portrait, till the window was shut (2026-12-28). The
+# printer of letters (both games' the same) leaves such a letter out, and those after it on the line: the pen is put
+# past the last column.
+TEXT_AT_EDGE = (bytes.fromhex("1e53560ee806029cfc1e2ec53652100e"), bytes.fromhex("2ec51e52102ea10c0e40894702e93101"))
+
 # Armour keeps a multiclass preserver from its preserver spells alone (Daaki, 2026-12-28; the Player's Handbook's
 # multi-class priest "retains all his normal priest abilities"). The game's "can't cast" test (89B4Dh) knows the
 # character, not the spell, so DSCLOG's PROBE_NO_CAST answers 0 (casts), 1 (armour: priest spells alone) or 2
@@ -2289,6 +2305,8 @@ PATCHES = (
     Patch("no_cast", 0x89B84, bytes.fromhex("83c404"), _interrupt(VEC_NO_CAST, 3)),
     *ARMOUR_CASTS,
     *STATUS_WORDS,
+    *DISCIPLINE_PAGE,
+    Patch("text_at_edge", 0x146D1, *TEXT_AT_EDGE),
     Patch("mc_con", 0x87523, bytes.fromhex("03f8"), _interrupt(VEC_MC_CON, 2)),
     Patch("mc_uncon", 0x877DA, bytes.fromhex("2bd0"), _interrupt(VEC_MC_UNCON, 2)),
     # the creation panel's KIT pages, shown in the panel's discipline and sphere windows (weaponpages.py)

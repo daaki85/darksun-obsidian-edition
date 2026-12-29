@@ -1703,6 +1703,10 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("cr_thac0_psp", 0x6D6AE, bytes.fromhex("83c410"), _site(235, 3)),
     Patch("cr_thac0_con", 0x6B79C, bytes.fromhex("83c410"), _site(236, 3)),
     Patch("cr_age_box", DS_FILE + 0x1230, struct.pack("<h", 140), struct.pack("<h", 200)),
+    # A click on STR or DEX showed only PSP again, and PROBE_CR_HP's THAC0 after it stood on the old one ("M14" on
+    # "M13", 2026-12-28): it goes on (6B69Bh, "jmp 6B749h") to the hit points' line put back and shown first (6B708h),
+    # as a click on CON does.
+    Patch("cr_thac0_clean", 0x6B69B, bytes.fromhex("e9ab00"), bytes.fromhex("e96a00")),
     # The page flip's wait for the vertical retrace (1698Fh, "push cs / call 3BA4h"; SL's 1445Fh), none with
     # a full screen up: DSCLOG2's FLIP_WAIT (site 237; DSCLOG's PROBE_FLIP).
     Patch("flip_wait", 0x1698F, bytes.fromhex("0ee811d2"), _site(237, 4)),
@@ -2620,6 +2624,12 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("sfx_volume_full", SFX_VOLUME_AT, bytes.fromhex("643f"), bytes.fromhex("ff7f")),
     *RESTART_PATCHES,
     Patch("dissipates_word", 0x4F514, *gamepatch.DISSIPATES),  # (as in SL: its STATUS_WORDS)
+    Patch("text_at_edge", 0x16C01, *gamepatch.TEXT_AT_EDGE),
+    # A member's first psionic page after a start, of its own discipline (SL's DISCIPLINE_PAGE, 7AC12h here): the page's own
+    # choice (7AB08h) taken instead of the leader's, and that made to end on the first of them.
+    Patch("discipline_own", 0x7AB72, bytes.fromhex("6aff90"), bytes.fromhex("eb9490")),
+    Patch("discipline_first", 0x7AB0D, bytes.fromhex("c746fe0000"), bytes.fromhex("c746fe0200")),
+    Patch("discipline_down", 0x7AB31, bytes.fromhex("ff46fe837efe037cd8"), bytes.fromhex("ff4efe837efe007dd8")),
     # Exit's or Saves' question left for the game menu (SL's menu_map_exit and menu_map_saves, the other way round:
     # RESTART_PATCHES took the bytes Exit's longer jump would need). Exit's copy of the ending is the call that takes
     # the map's button off and a jump to Saves' copy; restart_answer's last jump comes to it by the short jump at 68004h,

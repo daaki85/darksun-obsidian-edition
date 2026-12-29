@@ -9,9 +9,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 from dsloader import game, rings, targeting, unreached  # noqa: E402
 
-BURNING_HANDS, FIREBALL = 1, 42
-RECORDS = {BURNING_HANDS: (6, 0xFF), FIREBALL: (1, 0xFF), unreached.BLESS: (1, 7), unreached.AID: (3, 7)}
-NAMES = {BURNING_HANDS: "Burning Hands", unreached.BLESS: "Bless", unreached.AID: "Aid"}
+BURNING_HANDS, COLOR_SPRAY, FIREBALL = 1, 4, 42
+RECORDS = {BURNING_HANDS: (6, 0xFF), COLOR_SPRAY: (6, 34), FIREBALL: (1, 0xFF), unreached.BLESS: (1, 7), unreached.AID: (3, 7)}
+NAMES = {BURNING_HANDS: "Burning Hands", COLOR_SPRAY: "Color Spray", unreached.BLESS: "Bless", unreached.AID: "Aid"}
 
 
 class Gd:
@@ -74,7 +74,19 @@ class UnreachedTests(unittest.TestCase):
         self.log.rolled(BURNING_HANDS)
         self.assertEqual(self.after(9), [])
 
-    def test_only_a_cone_of_damage(self):
+    def test_a_cone_of_an_effect(self):
+        """Color Spray thrown too far took the spell and the turn with no line at all (2026-12-28)."""
+        self.log.cast(self.gd, 0, COLOR_SPRAY, 9, 100.0)
+        self.assertEqual(self.after(9), ["    Color Spray affects nobody"])
+        self.log.cast(self.gd, 0, COLOR_SPRAY, 9, 100.0)
+        self.gd.active.append((9, 34))  # (taken with no saving throw: a foe of the caster's level or lower)
+        self.assertEqual(self.after(9), [])
+        self.gd.active.clear()
+        self.log.cast(self.gd, 0, COLOR_SPRAY, 9, 100.0)
+        self.log.rolled(COLOR_SPRAY)  # (a saving throw)
+        self.assertEqual(self.after(9), [])
+
+    def test_only_a_cone(self):
         self.log.cast(self.gd, 0, FIREBALL, 9, 100.0)
         self.assertEqual(self.after(9), [])
 

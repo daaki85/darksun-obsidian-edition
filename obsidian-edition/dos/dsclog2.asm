@@ -3764,6 +3764,12 @@ unlook:
         cmp byte [cs:showing], 0
         jne .out
         mov byte [cs:look_pending], 0
+        mov bx, [bp]            ; closed by one of the box's own actions (talk, use, take: the calls that return
+        mov ax, [ss:bx + 2]     ;   400h to 4FFh past here): the player has chosen, so no description comes
+        mov bx, sp              ;   between the click and what it does
+        sub ax, [ss:bx + 34]
+        cmp ah, 4
+        je .out
         inc word [cs:unlook_count]
         mov word [cs:show_text], look_full
         mov byte [cs:show_tail], 1      ; (LOOK_FULL: the tail's)
@@ -26048,6 +26054,8 @@ our_key:                                ; AX a key: CF set (and counted) if it i
         cmp ax, KEY_PAD_ENTER
         jne .no
 .go:    inc word [cs:attack_seq]
+        cmp byte [cs:target_on], 2      ; (the long way round: the Loader says so first, targeting.ASK_FIRST)
+        je .took
         mov byte [cs:t_click], 1
         stc
         ret

@@ -8,6 +8,10 @@ answering with it whatever stands in front.
 
 When Enter, or a click with the attack pointer, does nothing at all, the log says why (silent): the game
 only leaves the walk arrow up, or a barred sword.
+
+A foe in a corridor with a friend before it had Enter send the member the long way round, 25 squares, and the turn was gone
+(2026-12-28; a click does the same, as the game has it). TARGET_ON is ASK_FIRST then: DSCLOG counts Enter and clicks on
+nothing, the log says why, and Enter once more goes.
 """
 
 import math
@@ -19,6 +23,9 @@ from . import game
 
 TSR_TARGET_ON, TSR_TAB, TSR_BACK, TSR_TARGET, TSR_ATTACK = 250, 252, 254, 256, 258  # DSCLOG's header
 NONE = 0xFFFF
+OFF, ON, ASK_FIRST = 0, 1, 2  # TARGET_ON's
+ROUND = 60  # points of movement (10 a square): a way to a foe longer than the straight one by as much is the long way round
+WHOLE_MAP = 3000  # (points no way across an area takes)
 HELD = ("Stuck", "Cannot Move")  # (the effects that hold somebody in place: Shattered Lands' name, the sequel's)
 MAP_THINGS, MAP_THING_SIZE, MAP_FEET = 0x6694, 32, 9  # DS: things on the map, their feet (x, y)
 POINTER = 0xA133  # DS: the game's pointer, x and y on the screen
@@ -80,10 +87,31 @@ def silent(gd, me: int, foe: int, mode: int, shoots: bool) -> str:
     if is_held(gd, me):
         if shoots and mode != hover.ATTACK:
             return f"{who} can't move. To shoot, right-click to the attack pointer"
+        if shoots:
+            return f"{who} has no clear shot at {whom}"
         return f"{who} can't move, and {whom} is out of reach"
     if mode == hover.ATTACK and shoots:
         return f"{who} has no clear shot at {whom}"
     return f"{who} can't reach {whom} this turn" + (". To shoot, right-click to the attack pointer" if shoots else "")
+
+
+def long_way_round(gd, me: int, foe: int, walk_map: bytes, at: tuple) -> bool:
+    """ME, at AT (squares.mover's column, row and points left), gets beside FOE only by a way that is ROUND or more
+    longer than the straight one, and not this turn."""
+    from . import squares, stealth
+    i, j = gd.combatant_creature(me), gd.combatant_creature(foe)
+    col, row, points = at
+    if i is None or j is None or points < squares.STRAIGHT:
+        return False
+    x0, y0, x1, y1 = stealth.footprint(gd, foe, j)
+    beside = [(x, y) for x in range(x0 - 1, x1 + 2) for y in range(y0 - 1, y1 + 2)]
+    if (col, row) in beside or stealth.touching(stealth.footprint(gd, me, i), (x0, y0, x1, y1)):
+        return False
+    ways = squares.costs(walk_map, col, row, WHOLE_MAP)
+    way = min((ways[place] for place in beside if place in ways), default=None)
+    across, down = (max(low - 1 - now, now - high - 1, 0) for now, low, high in ((col, x0, x1), (row, y0, y1)))
+    straight = squares.STRAIGHT * abs(across - down) + squares.DIAGONAL * min(across, down)
+    return way is not None and way > points and way - straight >= ROUND
 
 
 def strikes(gd, foe: int) -> bool:
@@ -104,13 +132,15 @@ class Targeting:
     def __init__(self):
         self.chosen: Optional[int] = None
         self._seqs: Optional[tuple] = None
-        self._on: Optional[bool] = None
+        self._on: Optional[int] = None
         self._turn: Optional[int] = None
         self._attacks: Optional[int] = None  # (DSCLOG's count of Enters)
         self._mode: Optional[int] = None  # (the pointer, and the enemy under it, a moment ago)
         self._under: Optional[int] = None
         self._stood: tuple = ()  # (as_it_stands of the one whose turn it is, and when that last changed)
         self._changed = 0.0
+        self._round: tuple = (None, False)  # (what long_way_round was last asked, and its answer)
+        self._told: Optional[tuple] = None  # (who was told of the long way round to whom: Enter goes now)
         self._struck: Optional[tuple] = None  # (a blow asked for, nothing seen of it yet: when, who, whom, the pointer, as_it_stands)
 
     def forget(self) -> None:
@@ -129,6 +159,19 @@ class Targeting:
         gd.guest.write(tsr_hdr + TSR_PAN, struct.pack("<HH", (px + dx) & 0xFFFF, (py + dy) & 0xFFFF))
         return True
 
+    def _asks_first(self, gd, turn: Optional[int]) -> bool:
+        """Enter on the chosen enemy tells of the long way round before it goes there."""
+        from . import squares
+        if self.chosen is None or turn is None or self._told == (turn, self.chosen):
+            return False
+        at, walk_map = squares.mover(gd), squares.walk_map(gd)
+        if at is None or len(walk_map) < squares.MAP_W * squares.MAP_H:
+            return False
+        asked = turn, self.chosen, at, walk_map
+        if self._round[0] != asked:
+            self._round = asked, long_way_round(gd, turn, self.chosen, walk_map, at)
+        return self._round[1]
+
     def _nothing_came(self, gd, tsr_hdr: int, turn: Optional[int], enemies: List[int], now: float,
                       shoots: Optional[Callable[[int, int], bool]]) -> List[str]:
         """The line for a blow that did nothing: Enter on the chosen enemy, or a click with the attack pointer on an enemy with no
@@ -140,6 +183,10 @@ class Targeting:
             self._struck, self._mode, self._stood = None, None, ()
             return []
         seen = hover.look(gd)
+        if entered and self.chosen is not None and self._on == ASK_FIRST:
+            self._told, self._mode = (turn, self.chosen), None
+            who, whom = (gd.creature_name(gd.combatant_creature(thing)) for thing in (turn, self.chosen))
+            return [f"{who} can only reach {whom} the long way round, and not this turn. Press Enter again to set out"]
         stood = as_it_stands(gd, turn)
         if stood != self._stood:
             self._stood, self._changed = stood, now
@@ -171,9 +218,6 @@ class Targeting:
         guest = gd.guest
         turn = gd.whose_turn() if gd.in_combat() else None
         active = bool(on and turn is not None and turn < game.PARTY_SIZE and enemies)
-        if active != self._on:
-            guest.write(tsr_hdr + TSR_TARGET_ON, struct.pack("<H", int(active)))
-            self._on = active
         seqs = struct.unpack("<HH", guest.read(tsr_hdr + TSR_TAB, 4))
         steps = 0
         if self._seqs is not None:
@@ -201,5 +245,11 @@ class Targeting:
                            + (f", {needs}" if needs else "") + (" - Enter attacks it" if strikes(gd, self.chosen) else ""))
         if self.chosen is not None and self.chosen not in enemies:
             self.chosen = None
+        if turn != (self._told or (turn,))[0]:
+            self._told = None
+        state = OFF if not active else ASK_FIRST if self._asks_first(gd, turn) else ON
+        if state != self._on:
+            guest.write(tsr_hdr + TSR_TARGET_ON, struct.pack("<H", state))
+            self._on = state
         guest.write(tsr_hdr + TSR_TARGET, struct.pack("<H", NONE if self.chosen is None else self.chosen))
         return out

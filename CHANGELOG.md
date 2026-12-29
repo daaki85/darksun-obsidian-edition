@@ -85,6 +85,17 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 - **Fixed** (both games): the log tells of a thing sold with SELL, a fight that was lost, and a chest's spell as a
   trap's. It calls Prismatic Sphere by its name, and gives no "?" for a script's effect. "The monster dissipates."
   has its capital and full stop.
+- **Fixed** (both games): a member's first page of psionic powers after a start shows the powers of their own
+  discipline. It showed the leader's, with a wrong picture among them.
+- **Fixed** (both games): a creature's long description no longer stands over the talk, or after a thing used, when the
+  Look box is closed by its own TALK or USE.
+- **Fixed** (both games): the end of a weapon's long name no longer stands at the inventory's left edge ("er", of
+  "Promere hammer").
+- **Fixed** (both games): Enter on a foe that can be reached only the long way round, and not this turn, asks once before
+  the member sets out. A held member with the attack pointer is told when a shot isn't clear. The log says when Color Spray, Fear and the like
+  reach nobody.
+- **Fixed** (Wake of the Ravager): on the creation screen the new THAC0 no longer stands on the old one after a click on
+  STR or DEX.
 
 **Effect names** (Shattered Lands)
 
