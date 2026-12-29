@@ -31,6 +31,16 @@ class NotNow(earlystart.Alone):
 
 class SfxVolumeTests(unittest.TestCase):
 
+    def test_saved_preferences(self):
+        from pathlib import Path
+        path = Path(self.folder(SL_PREF), "CHARSAVE.GFF")
+        for wrong in (RAV_PREF, SL_PREF, bytes(12)):
+            self.assertFalse(sfxvolume.keep_preferences(path, wrong))
+            self.assertEqual(path.read_bytes(), roster(SL_PREF))
+        new = sl_pref(10, 20, 30)
+        self.assertTrue(sfxvolume.keep_preferences(path, new))
+        self.assertEqual(path.read_bytes(), roster(new))
+
     def setUp(self):
         # Fake games here: the Grey Isles' Act 1 layouts (areas/sl, built in every Shattered Lands
         # start) would fail on them and leave "the new areas" in LEFT_OUT for later tests.
