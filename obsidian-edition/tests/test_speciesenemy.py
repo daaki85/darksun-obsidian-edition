@@ -264,7 +264,7 @@ class HelperTests(unittest.TestCase):
                 self.assertEqual(got("bx"), 0x1234)  # (the hover's own: it crashed the game)
                 words = [bytes(cpu.mem_read(got("ax") * 16 + got(r), 40)).split(b"\0")[0].decode() for r in ("si", "di")]
                 self.assertIn(words[0], (name.upper(), name.upper().removeprefix("THE ")))
-                self.assertLessEqual(max(map(len, words)), 32)
+                self.assertLessEqual(max(map(len, words)), 23)  # (about 125 pixels: no wider than the icons above, 151)
 
     def test_the_window_as_the_loader_makes_it(self):
         self.assertEqual([int(EQUS[n], 0) for n in ("ENEMY_ID", "ENEMY_FIRST", "ENEMY_KINDS", "ENEMY_WIDTH")],
