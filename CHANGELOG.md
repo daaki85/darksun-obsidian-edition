@@ -67,6 +67,15 @@ Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
   for good, with their gear. The script kept the vrock's number while a puff of smoke played, and a step on a trigger square wrote the walker's over
   it. The original does it too, and 3.0.2 opened the way there by mending the stop just before it.
 - **Dev**: `scriptfixes.REPAIRS`, GPL 162 at 62h: the vrock goes as it is found. No program or helper changes. `tests/test_scriptfixes.py`.
+||||||| 2cbacae80
+Nothing yet.
+**The evening's playtest of Draj** (Shattered Lands, branch `claude/draj-evening-mends`)
+
+- **Fixed**: nobody of the last patrol, or of Ydris's men, starts inside the house south of the grate. The two who did now come from the well.
+- **Fixed**: a guard, priest or jaguar warrior of Draj who catches a thief's hand says so under a face, not under the blank stone. (Those with
+  no talk of their own had none.)
+- **Fixed**: Ular Lael says "Your pack is full", since only the speaker's pack is looked at.
+- **Fixed: the talk log** names the Moon Priest who shouts at the Green Test and the Hired Knife in Citlali's store ("Portrait 223" and "The visionary").
 
 ## Pull request #1880 ([merged 2026-12-28](https://github.com/daaki85/darksun-obsidian-edition/pull/1880))
 
