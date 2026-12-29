@@ -121,6 +121,13 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 - **Dev**: `owncolors.SCREENS`: `OWNSCRN.DAT`, written with `RESOURC2.GFF`. `ravui._drawn_again` pairs the sequel's own stone and parchment with
   Shattered Lands'. No helper changes. `tests/test_owncolors.py`, `tests/test_ravui.py`.
 
+**Richer map colors, on Dark Sun Recompiled** (both games, branch `claude/richer-map-colors`)
+
+- **New**: every map of both games has more shades of color on Recompiled's wide view, dot for dot as it was drawn. Lava glows and is hottest in
+  the middle, water gets deeper away from its shore, fires light what is round them, cliffs are lit at the rim and darker at the foot, sand and dirt
+  shift slowly in color, and each brick and paving stone differs a little. **Richer map colors** on the Options tab switches it off. DOSBox looks as before.
+- **Dev**: `launch.RICH_SETTING`, passed as `DS_WIDE_RICH=0`. No helper changes, and the games' files stay as they are.
+
 **A lighter map in Wake of the Ravager, on Dark Sun Recompiled** (branch `claude/wake-lighter-look`)
 
 - **New**: the sequel's ground, walls and objects are lighter and a little warmer on Recompiled's wide map, closer to Shattered Lands. People and

@@ -195,6 +195,8 @@ leave a switch alone, the program goes by its own settings file, `dsun.ini`.
   fades out softly. Shadows, dust and hidden figures are soft too. Switched off, all of it looks as it does in DOSBox.
 - **Lighter map in Wake of the Ravager** (on): the sequel's ground, walls and objects are lighter and a little warmer, closer to Shattered
   Lands. People and creatures keep their colors. It needs **Full color light**. Switched off, the map is as dark as in DOSBox.
+- **Richer map colors** (on): lava and fires glow, water gets deeper away from its shore, cliffs look taller, and sand, bricks and paving vary a
+  little in color. Every dot stays as it was drawn. It needs **Full color light**. Switched off, the maps have their old colors.
 - **Map zoom at the start** (the last one used): 2x, 3x, 4x or 5x. The wheel still zooms while you play.
 - **Wake of the Ravager's map edge** (every frame): how often the outer part of the sequel's map is drawn. If the map runs slowly on your
   computer, choose 20 or 15 times a second.

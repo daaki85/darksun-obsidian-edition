@@ -575,6 +575,9 @@ its first events, a print of them showed): `xdotool keyup Return` before startin
 
 ### Wake of the Ravager on the recompiled program, beside DOSBox
 
+A save copied into the folder by hand needs its sheets widened first (`ravager.widen_files(FOLDER)`, as `ravload_recomp.sh` does): without it the party
+can't walk (NO PATH FROM HERE) and hit points read 1/-32744 (2026-12-29).
+
 (2026-11-28, logs/2026-11-28-ravager-recompiled.md; the program's `build/ds2o`, the mod's sequel with DSCLOG2.)
 
 - **`ravload_recomp.sh NAME`** is `ravload.sh` for the program: a copy of `$WORK/rav` in `$WORK/ravr` (the

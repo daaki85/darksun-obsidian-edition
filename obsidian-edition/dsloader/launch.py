@@ -293,6 +293,7 @@ WIDE_VIEW_SETTING = "recompiled_wide"     # False: DS_WIDE=0, the game's own 4:3
 GLIDE_SETTING = "recompiled_glide"        # False: DS_WIDE_GLIDE=0, each scroll step at once
 LIGHT_SETTING = "recompiled_light"        # False: DS_WIDE_LIGHT=0, the night in the game's own 256 colors
 LIFT_SETTING = "recompiled_lift"          # False: DS_WIDE_LIFT=0, the sequel's ground, walls and things as dark as in DOSBox
+RICH_SETTING = "recompiled_rich"          # False: DS_WIDE_RICH=0, the maps in the colors they were drawn in
 ZOOM_SETTING = "recompiled_zoom"          # "2".."5": DS_WIDE_ZOOM, the map's zoom at the start
 ZOOMS = ("2", "3", "4", "5")              # ("": the last one used, which the program remembers)
 RIM_SETTING = "recompiled_rim_hz"         # "20" or "15": DS_RAV_RIM_HZ, Ravager's wide rim redrawn less
@@ -310,8 +311,8 @@ def mt32_roms(settings: dict) -> Optional[str]:
 
 
 def recompiled_switches_env(settings: dict, env: Dict[str, str]) -> Dict[str, str]:
-    """ENV with the Options tab's Dark Sun Recompiled switches: DS_WIDE, DS_WIDE_GLIDE, DS_WIDE_LIGHT, DS_WIDE_LIFT, DS_WIDE_ZOOM,
-    DS_RAV_RIM_HZ, DS_FPS, DS_MT32_ROMS, DS_LOG and DS_GUS_PATCHES, each only when the settings ask it."""
+    """ENV with the Options tab's Dark Sun Recompiled switches: DS_WIDE, DS_WIDE_GLIDE, DS_WIDE_LIGHT, DS_WIDE_LIFT, DS_WIDE_RICH,
+    DS_WIDE_ZOOM, DS_RAV_RIM_HZ, DS_FPS, DS_MT32_ROMS, DS_LOG and DS_GUS_PATCHES, each only when the settings ask it."""
     env = dict(env)
     if settings.get(WIDE_VIEW_SETTING) is False:
         env["DS_WIDE"] = "0"
@@ -321,6 +322,8 @@ def recompiled_switches_env(settings: dict, env: Dict[str, str]) -> Dict[str, st
         env["DS_WIDE_LIGHT"] = "0"
     if settings.get(LIFT_SETTING) is False:
         env["DS_WIDE_LIFT"] = "0"
+    if settings.get(RICH_SETTING) is False:
+        env["DS_WIDE_RICH"] = "0"
     if settings.get(ZOOM_SETTING) in ZOOMS:
         env["DS_WIDE_ZOOM"] = settings[ZOOM_SETTING]
     if settings.get(RIM_SETTING) in RIM_RATES:
@@ -2354,7 +2357,7 @@ SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear"
                    speciesenemy.SETTING: True,  # (a ranger's +4 to hit one kind of foe)
                    "sl_interface": True,  # (the sequel drawn with Shattered Lands' screens and icons, ravui)
                    # (Dark Sun Recompiled's section: recompiled_switches_env)
-                   WIDE_VIEW_SETTING: True, GLIDE_SETTING: True, LIGHT_SETTING: True, LIFT_SETTING: True,
+                   WIDE_VIEW_SETTING: True, GLIDE_SETTING: True, LIGHT_SETTING: True, LIFT_SETTING: True, RICH_SETTING: True,
                    ZOOM_SETTING: "", RIM_SETTING: "",
                    FPS_SETTING: False, FULL_LOG_SETTING: False,
                    "new_release": True}  # (newrelease.SETTING, the line that a newer version is out)
