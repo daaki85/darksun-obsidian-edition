@@ -110,7 +110,7 @@ poison, a save, Petrified) for the manual's seven rays and blinding (unverified)
 
 ### Match the manual
 
-Otiluke's Resilient Sphere, Spider Strand, Anti-Magic Shell, Death Fog, Improved Slow, Delayed Blast
+Otiluke's Resilient Sphere, Spider Strand, Anti-Magic Shell, Death Fog, Improved Slow (its aim reached nobody: mended 2026-12-28), Delayed Blast
 Fireball (+1 a die), Forcecage, Mass Invisibility, Mordenkainen's Sword, Spell Turning, Control Undead,
 Monster Summoning IV and V (but see [spell lists](../obsidian-edition/MAGIC.md#spell-lists):
 rolls that may summon nothing, user's choice 2026-11-30 to leave), Stone to Flesh, Flesh to Stone,

@@ -15,6 +15,9 @@
 - **Tempest** (the mod's own) kept Meteor Swarm's bit 10h of +0 (aim after aim): aimed four times, each storm 20d10. One aim, one storm now.
 - **Sand Spray** (Wake's, 3rd level, earth) could not be cast: OUT OF RANGE at 66 spots round the caster (range -2, a cone 1 long). Burning Hands'
   range and cone now (the book: a cone 20 feet long, range 0). Played: two saves rolled, one made; damage and Blind on those who failed.
+- **Improved Slow** (Wake's, 6th level) spent the slot and nobody rolled a save, four casts at a foe or drawn through them: its record asks for a wall
+  (target kind 2) with no width. A spot now, as Slow. Played: six creatures rolled, the party's own among them. Its text says "all creatures in the
+  affected area", where Slow's says "all foes" (the manual the same), so that is left as the game has it.
 - **Psionic Dampener** did nothing: its record's time was 0 (the original's). One round a caster level now.
 - **Minor Malison's effect** had no name ("effect 88"); **Tenser's Transformation** was told with Shattered Lands' Berserk; **Dispel Magic** was told as
   giving "Can't Cast"; a damage line could hold the dice of an earlier roll that never ended ("3d6 = [...] = 75"); the log coloured the **party's own

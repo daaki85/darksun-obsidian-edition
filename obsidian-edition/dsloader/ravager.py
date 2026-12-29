@@ -2689,6 +2689,9 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # Hands' range and cone (Earth, Air, Fire, and Water p. 82: a cone from the caster)
     "sand_spray_range": (160, 0x01, b"\xfe\xff", b"\x28\x00"),
     "sand_spray_reach": (160, 0x09, b"\x01", b"\x28"),
+    # Improved Slow (wizard 6th): its slot was spent and nobody rolled a save, aimed at a foe or drawn through them
+    # (target kind 2, a wall, with no width; played 2026-12-28). Slow's, a spot and its 160 round it
+    "improved_slow_target": (75, 0x0C, b"\x02", b"\x01"),
     # the priests' Confusion: rounds, not turns, and a save at -2 as the wizards' (save byte BDh, not 1Ch's none)
     "confusion_216_rounds": (216, 0x07, b"\x58\x02", b"\x3c\x00"),
     "confusion_216_save": (216, 0x1F, b"\x1c", b"\xbd"),
