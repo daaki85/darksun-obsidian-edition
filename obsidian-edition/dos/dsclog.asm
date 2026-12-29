@@ -27252,7 +27252,7 @@ probe_hit:
         mov ax, hit_near_far
         call tail_call
 %endmacro
-        SHARED_hit_plain 0x10
+        SHARED_hit_plain 0x10, 2
 
 ; NAME_HIT: the thing whose name is at a place on the screen
         SHARED_name_hit
@@ -27820,6 +27820,7 @@ scout_bits dw SCOUT_SKILLS
 old16      dd 0
 t_click    db 0
 hit_forced db 0
+hit_inner  db 0                   ; (the finder called by HIT_PLAIN: its site goes straight on)
 hit_until  dw 0
 h_resume   dd 0
 

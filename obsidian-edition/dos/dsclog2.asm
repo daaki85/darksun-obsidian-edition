@@ -27903,6 +27903,7 @@ RING_W      equ 16              ; (the ring's room round the feet, drawn again w
 RING_H      equ 9               ;   ... and high)
 hit_until  dw 0
 hit_forced db 0
+hit_inner  db 0                   ; (the finder called by HIT_PLAIN: its site goes straight on)
 t_click    db 0                 ; (INT16's: Enter pressed on the chosen enemy)
 t_x        dw 0
 t_y        dw 0
@@ -28290,7 +28291,7 @@ probe_hit:
         push word hit_near
         call tail_call
 %endmacro
-        SHARED_hit_plain 0x0E
+        SHARED_hit_plain 0x0E, 3
 
 ; NAME_HIT: the thing whose name is at a place on the screen
         SHARED_name_hit

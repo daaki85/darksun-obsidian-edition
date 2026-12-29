@@ -780,7 +780,11 @@ label_adopt:
 ; %1 bytes of its own, on a copy of its four words: it changes the pointer's), unless the pointer is on a name Alt shows
 ; (NAME_HIT); where it finds nothing, a small thing on the floor whose ring or picture the pointer is on (HIT_NEAR, the
 ; tail's, by DO_HIT_NEAR). AX the thing or FFFFh, back to the finder's caller; BP, SI, DI kept, as the finder keeps them.
-%macro SHARED_hit_plain 1
+; The finder is called from its start, %2 before H_RESUME, and its site comes back here (HIT_INNER) for HIT_GO: a call of the
+; middle of it lost its way back in Dark Sun Recompiled, whose functions are called whole (2026-12-29).
+%macro SHARED_hit_plain 2
+        cmp byte [cs:hit_inner], 0
+        jne hit_go
         push bp
         mov bp, sp
         push bx
@@ -793,8 +797,9 @@ label_adopt:
         jc .named
         push dword [bp + 10]
         push dword [bp + 6]
-        push cs
-        call hit_go
+        inc byte [cs:hit_inner]
+        sub word [cs:h_resume], %2
+        call far [cs:h_resume]
         add sp, 8
         inc ax                          ; (FFFFh, nothing: 0)
         jnz .found
@@ -803,7 +808,8 @@ label_adopt:
 .found: dec ax
 .named: pop bp                          ; (back to the finder's caller)
         retf
-hit_go: push bp
+hit_go: mov byte [cs:hit_inner], 0
+        push bp
         mov bp, sp
         sub sp, %1
         jmp far [cs:h_resume]

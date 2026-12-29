@@ -717,6 +717,9 @@ class LabelPutTests(unittest.TestCase):
                 self.put(asm, masks, int(x), y)
 
 
+FINDER_BACK = {True: 2, False: 3}  # the finder's site: its INT (SL), its INT and the site's number (Wake)
+
+
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
 class NameHitTests(unittest.TestCase):
     """PROBE_HIT's NAME_HIT, both helpers: a click on a name Alt shows is a click on its thing, whoever stands in
@@ -754,9 +757,9 @@ class NameHitTests(unittest.TestCase):
         if 0x200 in ended:
             self.assertEqual((get("ebp"), get("esp")), (0x6666, sp + 10), asm)  # (its four words left to the caller)
             return get("eax")
-        self.assertTrue(ended and 0x100 <= ended[0] < 0x110, (asm, ended))
-        self.assertEqual(get("ebp"), sp - 10, asm)  # (its frame made, on a copy of its four words)
-        self.assertEqual(struct.unpack("<4h", mu.mem_read(SS * 16 + sp - 10 + 6, 8)), (*CAM, *pointer), asm)
+        # (the game's finder called from its start, the site's INT, on a copy of its four words)
+        self.assertEqual((ended[:1], get("esp")), ([0x100 - FINDER_BACK[asm == ASM]], sp - 8), asm)
+        self.assertEqual(struct.unpack("<4h", mu.mem_read(SS * 16 + sp - 8 + 4, 8)), (*CAM, *pointer), asm)
         return None
 
     def test_both_helpers(self):
@@ -797,6 +800,10 @@ class HitNearTests(unittest.TestCase):
             mu.mem_write(GAME_DS * 16 + at + e[0] * size, struct.pack("<BHh", flags, 0, left))
         mu.mem_write(GAME_DS * 16 + (0x11B8 if asm == ASM else 0x1440), struct.pack("<H", mode))
         # the game's finder, its frame made: the pointer's X changed (it does, over a mirrored picture), its answer
+        # (called from its start, the site's INT: a jump to one made by hand at 80h)
+        back = FINDER_BACK[asm == ASM]
+        mu.mem_write(CALLER * 16 + 0x100 - back, bytes((0xEB, 0x80 - 0x102 + back & 0xFF)))
+        mu.mem_write(CALLER * 16 + 0x80, b"\x9C\x0E\x68\x00\x01\xEA" + struct.pack("<HH", scene.sym["probe_hit"], TSR))
         mu.mem_write(CALLER * 16 + 0x100, b"\xC7\x46\x0A\x63\x00\xB8" + struct.pack("<H", found) + b"\xC9\xCB")
         sp = 0x7F0
         mu.mem_write(SS * 16 + sp, struct.pack("<HHHHHhhhh", 0x100, CALLER, 0x202, 0x200, CALLER, *CAM, *pointer))
