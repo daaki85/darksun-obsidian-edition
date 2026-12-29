@@ -199,14 +199,15 @@ class OptionsTests(unittest.TestCase):
         self.assertIn("Triple (960x720)", v.window_box.cget("values"))
         v.recompiled_glide.set(False)
         v.recompiled_light.set(False)
+        v.recompiled_lift.set(False)
         v.recompiled_zoom.set("4x")
         v.recompiled_rim.set("20 times a second")
         v.recompiled_fps.set(True)
         v.recompiled_full_log.set(True)
         v._options_changed()
         env = launch.recompiled_env(self.saved())
-        self.assertEqual([env.get(k) for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_LIGHT", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_FPS", "DS_LOG")],
-                         ["0", "0", "0", "4", "20", f"1 since {self.saved()[launch.FPS_SINCE]}", "full"])
+        self.assertEqual([env.get(k) for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_LIGHT", "DS_WIDE_LIFT", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_FPS", "DS_LOG")],
+                         ["0", "0", "0", "0", "4", "20", f"1 since {self.saved()[launch.FPS_SINCE]}", "full"])
         with unittest.mock.patch.object(viewer.time, "time", lambda: 5.0):
             v.recompiled_glide.set(True)
             v._options_changed()

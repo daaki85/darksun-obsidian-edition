@@ -66,6 +66,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Dev**: the Loader tells the program the hour's light (`nighttint.exact_record`, 12 bytes at FFFD8h, written only where the program's `LIT1`
   stands). No helper changes. `tests/test_nighttint.py`.
 
+**A lighter map in Wake of the Ravager, on Dark Sun Recompiled** (branch `claude/wake-lighter-look`)
+
+- **New**: the sequel's ground, walls and objects are lighter and a little warmer on Recompiled's wide map, closer to Shattered Lands. People and
+  creatures keep their colors. **Lighter map in Wake of the Ravager** on the Options tab switches it off. DOSBox looks as before.
+- **Dev**: `launch.LIFT_SETTING`, passed as `DS_WIDE_LIFT=0`. No helper changes.
+
 **Shattered Lands' own colors on Wake of the Ravager's party, on Dark Sun Recompiled** (branch `claude/own-map-colors`)
 
 - **New**: the party's figures, their gear and the druid's wyvern, mastyrial and jaguar have the colors they were drawn in for Shattered Lands, no
