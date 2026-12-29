@@ -19729,6 +19729,8 @@ FIRE_WALL_OBJECT equ 8419       ; (the fire walls' picture: Blade Barrier's and 
 BLADE_OBJECT equ 8432           ;   the Loader's copy of the objects, NS_OBJECTS; wotrart.AREA_OBJECTS)
 THORNS_OBJECT equ 8425
 AREA_WHIRL   equ AREA_BLADE + 3 * AREA_SIZE
+AREA_LEVELS  equ 0x0B                   ; (a lasting area's time is its row's: its high 4 bits x the caster's level ...
+AREA_UNIT    equ 0x0C                   ;   ... times these seconds, a word)
 SAND_STORM_OBJECT equ 8403     ; (Whirlwind's without the copy; with it the funnel, whirlart.OBJECT,
 WHIRL_OBJECT equ 8433           ;   drawn once: DRAW_SITE)
 AREA_DOES    equ 2              ; (an entry's byte for what it does: 10h, the tiles under its copies
@@ -31276,6 +31278,8 @@ seg_move_far:                   ; (SEG_MOVE, through TAIL_GO)
         add bx, 5
         cmp bx, area_new_end
         jb .new
+        mov byte [es:AREA_BLADE + AREA_LEVELS], 0x31    ; (3 rounds a level and 1 turn a level, the Player's Handbook
+        mov word [es:AREA_THORNS + AREA_UNIT], 600      ;   pp. 288, 291, as Wake's: Wall of Fire's row gave one round)
         pop es
         mov [es:SEL_AREAS], ax
         mov word [es:SEL_AREAS + 2], AREA_BYTES

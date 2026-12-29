@@ -392,7 +392,7 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
 - **Dome of Invulnerability** keeps spells of levels 1 to 4 away from the caster, but not from friends standing close.
 - **Magical Plague** stops everyone in its area from casting for a round per caster level, unless they save.
 - **Wall of Ash** kills whoever stands in it or crosses it, unless they save against death at +6. Keep your party away from it.
-- **Reverse Winds** gives every missile shot into, out of or inside its area −5 to hit, for a round per caster level.
+- **Reverse Winds** gives every missile shot into, out of or inside its area −5 to hit, for 100 rounds per caster level. Neither side is spared.
 - **Disruption** stops the enemies it reaches from casting for the rest of the fight, with no save. It spreads from the point you click, so aim at
   the middle of them.
 - **Insect Host** does 5 damage each round to everyone in its area, and they can't cast in that round.
@@ -502,10 +502,12 @@ All ten are of level 6, and work alike in both games.
 - **Harm** (by touch) leaves the victim with 1d4 hit points and a disease. There is no save. [Healers](KITS.md#healer) and
   [Lifebinders](KITS.md#lifebinder) never learn it.
 - **Restore Youth** (by touch) takes back a year that magic added, for each caster level. [It has the same risk as Haste](CHARACTERS.md#ages).
-- **Blade Barrier** does 8d8 damage to everyone in it or going through it, unless they save. It hurts your own party too.
+- **Blade Barrier** does 8d8 damage to everyone in it or going through it, unless they save. It hurts your own party too, and
+  stays for 3 rounds per caster level.
 - **Whirlwind** stays in one place for a round per caster level, and nothing can be shot or cast through it. When it appears, and at the start of
   each round, everyone in it takes 2d8, or half with a save. Whoever fails the save loses a turn too. It doesn't spare your party.
-- **Wall of Thorns** does 8 plus the victim's AC, with no save, so good armour helps. It hurts your own party too.
+- **Wall of Thorns** does 8 plus the victim's AC, with no save, so good armour helps. It hurts your own party too,
+  and stays for 10 rounds per caster level.
 - **Heartseeker** kills one creature, unless it saves against death. Then it takes half of 4d8. In Wake of the Ravager, Healers and Lifebinders
   never learn it.
 - **Water of Life** (by touch) moves somebody's wounds to you, and leaves you at least 5 hit points. In Wake of the Ravager it is called Waters of

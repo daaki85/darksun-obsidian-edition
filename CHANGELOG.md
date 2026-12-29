@@ -111,6 +111,14 @@ Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
 - **Dev**: `ravfirstweapon.lighter_second`, run after the kit's and classes' gear, for any new character with two weapons over 30 in weight.
   No helper changes. `tests/test_ravfirstweapon.py`.
 
+**Lasting spells by the books** (branch `claude/spell-lengths`)
+
+- **Fixed: Wake of the Ravager**: Reverse Winds stays 10 turns (100 rounds) a caster level (*Dragon Kings* p. 128). It was 36 turns at any level, and
+  its description said a round a level.
+- **Fixed: Shattered Lands**: Blade Barrier stays 3 rounds a caster level and Wall of Thorns a turn a level (*Player's Handbook* pp. 288, 291), as
+  Wake's do. Both had a round a level.
+- **Dev**: a lasting area's time is in its row of the areas' table, not in the spell's record. DSCLOG and DSCLOG2 change, so Recompiled needs new entry lists.
+
 ## Pull request #1880 ([merged 2026-12-28](https://github.com/daaki85/darksun-obsidian-edition/pull/1880))
 
 Obsidian Edition 3.0.2 ([release notes](release-notes/v3.0.2.md)).

@@ -102,7 +102,7 @@ OWN: Dict[int, str] = {
     114: "WALL OF ASH:  A long wall of grey ash rises where aimed. A creature in it or crossing it saves against "
          "death at +6 or dies; one that saves is unharmed.",
     # The priests' 8th to 10th (Dragon Kings' slots, the plan's phase 2; played 2026-12-17)
-    231: "REVERSE WINDS:  Wild, shifting winds swirl over the area for 1 round a level: every missile shot into, "
+    231: "REVERSE WINDS:  Wild, shifting winds swirl over the area for 10 turns a level: every missile shot into, "
          "out of or within them is at -5 to hit.",
     232: "DISRUPTION:  A wave of magic sweeps the area: every foe it reaches can't cast spells for the rest of the "
          "fight. No save. The caster's side is spared.",
