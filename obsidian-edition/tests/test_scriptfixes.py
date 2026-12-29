@@ -190,6 +190,13 @@ class RepairTests(unittest.TestCase):
         self.assertEqual([code for code, _ in was[:3]], [0x5D, 0x22, 0x5E])
         self.assertEqual((len(repair.now), now[0][1][0]), (len(repair.was), sf.MADE))
 
+    def test_the_noted_one_goes_before_its_puff(self):
+        """Three more scripts note one creature and take it away: the same two commands, the taking first."""
+        for script, at in ((49, 0x51C), (90, 0xC9B), (9, 0x109)):
+            repair = next(r for r in sf.REPAIRS if (r.script, r.at) == (script, at))
+            self.assertEqual([o.code for o in gpl.decode(repair.now + b"\x31", b"")][:2], [0x5E, 0x22], script)
+            self.assertEqual(repair.now, repair.was[-11:] + repair.was[:-11], script)
+
     def test_magera_thanks_end_in_peace(self):
         """Both goodbyes of the leaders' thanks go to the thanks' own farewell, not to the first meeting's challenge."""
         both = [r for r in sf.REPAIRS if r.script == 215 and "goodbye" in r.what]

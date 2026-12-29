@@ -182,6 +182,10 @@ _FAILS, _FAILS_RELOCATE = _grate_hack_fails()
 # Balkazar's dismissal of a vrock (GPL 162): the sound and the puff at its square, and its going
 _DISMISS_SHOW = bytes.fromhex("5d8f3b" "228f11e28c1f201be189218922")
 _DISMISS = bytes.fromhex("5e892800ff8f638f638f00")
+# The same going in three more scripts: a puff (its picture's number, then its square), and the noted one off the map
+_TAKE_NOTED = _DISMISS
+_PUFF_WHERE_IT_STOOD = b"\x22\x8f\x11\xe2\x8c\x1f%c%c\xe1\x89\x21\x89\x22"
+_PUFF_AT_THE_BOOK = bytes.fromhex("228f11e28c1f2070e18f0e8f41")
 
 # Pehtucl's ambush at the fountain (GPL 145 at E7Dh, the slave pens): his guards, made at his
 # square (command 25h: kind, how many, x, y, ...; the game's makes each of a number in turn, the
@@ -850,6 +854,14 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + RESTORATIONS + tuple(_q
     # the script took that member off for good (the original's too). Now it takes the vrock off as it finds it
     Repair(162, 0x62, _DISMISS_SHOW + _DISMISS, _DISMISS + _DISMISS_SHOW,
            "Balkazar's summoning: only his vrocks are dismissed, never a party member who steps aside"),
+    # The same order in three more scripts: the one to go is noted in number 40, a puff plays (22h), and then
+    # number 40 is taken off (5Eh). None was seen to take a party member in play; each now goes before its puff
+    Repair(49, 0x51C, _PUFF_WHERE_IT_STOOD % (0x1F, 0x47) + _TAKE_NOTED, _TAKE_NOTED + _PUFF_WHERE_IT_STOOD % (0x1F, 0x47),
+           "Keldar's end: only the slimes go in the light, never a party member who steps aside"),
+    Repair(90, 0xC9B, _PUFF_WHERE_IT_STOOD % (0x20, 0x70) + _TAKE_NOTED, _TAKE_NOTED + _PUFF_WHERE_IT_STOOD % (0x20, 0x70),
+           "the druid in the city: only the beasts he summoned go, never a party member who steps aside"),
+    Repair(9, 0x109, _PUFF_AT_THE_BOOK + _TAKE_NOTED, _TAKE_NOTED + _PUFF_AT_THE_BOOK,
+           "the voice of limitless power: only its figure goes, never a party member who steps aside"),
     # The magera leaders' thanks once Balkazar is dead (GPL 215 at 16A8h, "How can we repay you?"): "You're
     # welcome. Goodbye." and the next menu's "Goodbye." led to the goodbye of the first meeting (0DFCh), where
     # whoever isn't Balkazar's ally hears "You're going nowhere!" and has the whole warren to fight. Now both
@@ -858,6 +870,11 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + RESTORATIONS + tuple(_q
            "the magera leaders' thanks: a goodbye is no challenge"),
     Repair(215, 0x1804, bytes.fromhex("8e2a86050dfc8e294a"), bytes.fromhex("8e2a860518a08e294a"),
            "the magera leaders' thanks: a goodbye is no challenge (the second menu)"),
+    # The Blind One back among the slaves, healed (GPL 7 at 1E9Ch): unless he sees the party near him as he arrives
+    # (10h, 8 squares; its answer is 0 or 1) the script left out his speech, gave the experience without a word, and
+    # Balkazar's babau attacked. It's now asked for an answer of 2, which never comes, so the speech is always told
+    Repair(7, 0x1E9C, bytes.fromhex("18e28c10892589268f08e1d78f00"), bytes.fromhex("18e28c10892589268f08e1d78f02"),
+           "the Blind One's speech to the slaves is heard wherever the party stands"),
     # The slave pens' main door (GPL 137's menu at 1554h): once Mirlon has the gem (flag 512) it
     # offers "Let me in! Mirlon sent me." beside the two asking for a fight, but all three only send
     # for Kurzak, and Kurzak's arrival (GPL 141 at 7EDh) asks flag 512 (or 498, Mirlon coming along,
