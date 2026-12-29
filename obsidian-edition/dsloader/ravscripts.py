@@ -1066,6 +1066,27 @@ _FONT_NOW, _FONT_PLACES = _code(_test(("field", 0x802C, [22]), "==", ("n", 7)), 
 SCRIPT_DETOURS += (scriptfixes.Repair(165, 0x45C, _RAISE, _FONT_NOW, "font_raise", relocate=_FONT_PLACES),)
 
 
+# Arslan leads the party to the Veiled Alliance's bath house (GPL 147, his state in number 26) by 83,77 and 55,77 to
+# 19,94, and is meant to wait five minutes there. He never did, and that walk is the way to its hidden stairs:
+# - his wait's start is long number 3, which other scripts write too and nothing cleared as he set off, so an old one
+#   (eight hours in play, 2026-12-29) was over at his first look. Now each leg starts it anew.
+# - at every stop he went home without a word if the party was more than 15 squares behind, before that wait was looked
+#   at. With animations off he is at a stop at once, so nobody could follow. Now he stands and waits the same five minutes.
+_ARSLAN_CLOCK = _set_long(3, ("n", 0))
+_ARSLAN_HOME = bytes.fromhex("1600ff871a")
+_ARSLAN_BEHIND, _ARSLAN_PLACES = _code(
+    _test("(", ("var", 135, 26), ">", ("n", 0), ")", "and", "(", ("var", 135, 26), "<", ("n", 4), ")"), "if",
+    _test(_long(3), "==", ("n", 0)), "if", _set_long(3, CLOCK), "endif",
+    _test(CLOCK, "<=", "(", _long(3), "+", ("n", 5 * 60), ")"), "if",
+    bytes.fromhex("098926" "3c892189228926" "31"),  # (he acts, stays on his own square, and looks again)
+    "endif", "endif", _ARSLAN_HOME)
+SCRIPT_DETOURS += tuple(
+    scriptfixes.Repair(script, at, bytes.fromhex(f"168f{state:02x}871a"), bytes.fromhex(f"168f{state:02x}871a") + _ARSLAN_CLOCK,
+                       f"arslan_waits_{script}_{at:x}")
+    for script, at, state in ((131, 0x1531, 1), (132, 0x366, 1), (147, 0x16, 2), (147, 0x27, 3))) + (
+    scriptfixes.Repair(147, 0x112, _ARSLAN_HOME, _ARSLAN_BEHIND, "arslan_waits_behind", relocate=_ARSLAN_PLACES),)
+
+
 def _number(value: int, size: int) -> str:
     """VALUE as a script's number in SIZE bytes' form: 2 (a word under 8000h) or 5 (8Bh and a dword)."""
     return f"{value:04x}" if size == 2 else f"8b{value:08x}"

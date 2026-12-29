@@ -76,6 +76,14 @@ Nothing yet.
   no talk of their own had none.)
 - **Fixed**: Ular Lael says "Your pack is full", since only the speaker's pack is looked at.
 - **Fixed: the talk log** names the Moon Priest who shouts at the Green Test and the Hired Knife in Citlali's store ("Portrait 223" and "The visionary").
+||||||| 2cbacae80
+Nothing yet.
+**Arslan's walk to the Veiled Alliance** (Wake of the Ravager, branch `claude/arslan-waits`)
+
+- **Fixed**: Arslan ran to the bath house and home again without telling the party of the hidden stairs, so the main story stood still. The
+  start of his five-minute wait shares a number with other scripts' clocks, and an old one was over at his first look; and more than 15 squares
+  behind him, the party lost him at once. Now each part of the walk starts the wait anew, and he waits its five minutes wherever the party is.
+- **Dev**: `ravscripts`' `arslan_waits_*` (GPL 131, 132, 147). No helper changes and no change to DSUN.EXE. `tests/test_ravager.py`.
 
 ## Pull request #1880 ([merged 2026-12-28](https://github.com/daaki85/darksun-obsidian-edition/pull/1880))
 
