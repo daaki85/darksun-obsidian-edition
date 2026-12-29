@@ -20,6 +20,13 @@ the fountain drowns him, and he attacks: his side made the party's foes (fields 
 as the guards' sight trigger does) and the ambush guards' orders (hunt, a no-orders handler, a
 sight trigger: scriptfixes._orders). Elsewhere his words as the game's (FOUNTAIN_LINE on).
 
+His way home: he is given a script of his own as he is sent (136 at 4D2h), run whenever he has no
+order. While the call stands at SENT it takes him to the party, at WARNED (his speech said) it walks him
+home. But Kurzak meeting the party himself puts the call at 10 and up ("I had to send Legcrusher after
+you"), which that script has no case for: Legcrusher stood where he was for good, in the pens' only
+gateway (a play of 2026-12-28: NO PATH FROM HERE, and Kurzak's alarm for a party that could not come).
+With the Loader he walks home then too (HOMEWARD).
+
 As pensasks.py does, nothing of the game's scripts moves: the first of the lines becomes a jump
 (64h) to code put after the script's end (the rest of that command filler never reached), which
 says one or the other and jumps back to what follows the game's lines.
@@ -67,6 +74,13 @@ NARRATION, LOCATE, END = 98, 0x09, 0x31
 PORTRAIT, EMBLEM, HIS_FACE = 0x54, 0, 100  # (the window's portrait: 0 its emblem; his, as 136 at 2B6h sets it)
 SIDE, ATTITUDE, AGAINST = 74, 75, 2  # (an object's fields, as the guards' sight trigger sets them: GPL 74 at 2Bh)
 X, Y = ("var", 137, 33), ("var", 137, 34)  # (LOCATE's square)
+
+# How far Kurzak's call is (a number the scripts keep): Legcrusher sent, his speech said; Kurzak meeting
+# the party makes it 10, and 11 and 12 count down to his alarm
+CALL, SENT, WARNED = ("var", 135, 136), 3, 4
+CASE, CASES_END, WALK = 0x27, 0x61, 0x3C
+HOME = (112, 16)  # the square the game sends him back to
+HOMEWARD = ("expr", [CALL, ">", ("n", SENT)])
 
 # (Legcrusher alive: DEAD clear, read as the game's scripts read a flag)
 HERE = ("expr", ["(", ("var", 0x8D, DEAD), "==", ("n", 0), ")"])
@@ -192,6 +206,34 @@ def with_fountain(script: bytes, field_types: bytes, original: Optional[bytes] =
     return bytes(out)
 
 
+def with_way_home(script: bytes, field_types: bytes, original: Optional[bytes] = None) -> bytes:
+    """Script 136 (CALL_SCRIPT, or the Loader's copy so far) with Legcrusher walking home whenever the call is past
+    his fetching, not only right after his speech (unchanged if his orders aren't as the game has them, or done
+    already)."""
+    try:
+        ops = gpl.decode(original or script, field_types)
+    except gpl.ScriptError:
+        return script
+    # (his orders' last case: "case WARNED: find his square, walk home", then the cases' end)
+    at = next((i for i, o in enumerate(ops[:-3]) if o.code == CASE and o.args[0] == ("n", WARNED)
+               and ops[i + 1].code == LOCATE and ops[i + 2].code == WALK
+               and ops[i + 2].args[:2] == [("n", HOME[0]), ("n", HOME[1])] and ops[i + 3].code == CASES_END), None)
+    if at is None:
+        return script
+    case, locate, walk, cases_end = ops[at:at + 4]
+    if script[case.at:cases_end.at] != (original or script)[case.at:cases_end.at]:
+        return script  # (changed already)
+    s = _Script()
+    s.when(HOMEWARD, lambda: (s.op(LOCATE, *locate.args), s.op(WALK, *walk.args)))
+    s.op(GOTO, ("n", cases_end.at))
+    out = bytearray(script) + s.bytes(base=len(script), end=False)
+    if len(out) > LONGEST:
+        return script
+    jump = gpl.encode_op((GOTO, [("n", len(script))]))
+    out[case.at:locate.at] = jump + bytes([FILLER]) * (locate.at - case.at - len(jump))
+    return bytes(out)
+
+
 def script_chunks(chunks, field_types: bytes, out: Dict[Tuple[str, int], bytes]) -> Dict[Tuple[str, int], bytes]:
     """The changed scripts, each from OUT (the Loader's changes so far) or else CHUNKS (the game's)."""
     changed = {}
@@ -203,6 +245,7 @@ def script_chunks(chunks, field_types: bytes, out: Dict[Tuple[str, int], bytes])
         new = with_notice(script, field_types, number, chunks.get(key))
         if number == CALL_SCRIPT:
             new = with_fountain(new, field_types, chunks.get(key))
+            new = with_way_home(new, field_types, chunks.get(key))
         if new != script:
             changed[key] = new
     return changed

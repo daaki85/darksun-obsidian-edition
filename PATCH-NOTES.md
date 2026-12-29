@@ -354,7 +354,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 
 **People and quests** (Shattered Lands; the sequel's own are in the next group)
 
-- **[Fixed]** **Pehtucl's ambush** sent every guard in the pens; **Kurzak's door** could stand open and bar the way; Kurzak still called for a dead **Legcrusher**, and took a party that asked to fight off to **Pehtucl** once Mirlon had his gem.
+- **[Fixed]** **Pehtucl's ambush** sent every guard in the pens; **Kurzak's door** could stand open and bar the way; **Legcrusher**, sent to fetch the party, could stop in the arena's gate and shut it in; Kurzak still called for a dead **Legcrusher**, and took a party that asked to fight off to **Pehtucl** once Mirlon had his gem.
 - **[Fixed]** The arena's **tied-up prisoner** asked "I... I... who are you?", but telling him your name only made him mumble again and kept it in his menu, so the talk went round in circles; now he pleads for water.
 - **[Fixed]** The **secret door** of the slave pens' zombie shut for good when the party came back into the pens, and its button did nothing. It stays open now.
 - **[Fixed]** The **Trustee** could stop on his rounds for good; walkers in a save stood still once it was loaded. A key picked from his pocket, followed by the way to Dinos in the same talk, stayed with him and his pocket could not be tried again.

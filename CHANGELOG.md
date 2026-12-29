@@ -93,6 +93,11 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
   ended the game (`save_needs_room`; both DSUN.EXE change, so Recompiled needs a new lift).
 - **Dev**: `playtest/ravdice.py` says its own saves' folder again.
 
+**Legcrusher in the arena's gate** (Shattered Lands, branch `claude/legcrusher-in-gate`)
+
+- **Fixed**: Legcrusher walks home once Kurzak has met the party himself. He stood where he was, and in the gate he shut the party in until
+  the alarm (the original's fault). `kurzak.with_way_home`; scripts only, no helper or program change.
+
 **A thing used on what somebody stands in front of** (branch `claude/covered-bowl`)
 
 - **Fixed** (both games): with a thing in hand, a click on a small item it works on goes to the item, not to the member in front of it.
