@@ -61,6 +61,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 
+**A gray hood for a preserver who is a thief** (both games, branch `claude/gray-preserver-thief-hoods`; Daaki saw it on Ar'Anda)
+
+- **Changed**: the hood of an elf or half-elf who is both preserver and thief is gray on the map and in the small figures, as in the inventory's
+  painting *(it was the preserver's purple, nearly black in Wake's 256 colors)*. The cloth below it stays purple (`classoutfits._gray_hood`).
+
 **Species enemies for rangers** (both games, branch `claude/ranger-species-enemy`; Daaki's rule, from the *Player's Handbook* and *The Complete Ranger's Handbook*)
 
 - **New**: a ranger picks one of nine kinds of foe on a window like the weapon specs', at creation, at ranger level 2 after a change of class, or on

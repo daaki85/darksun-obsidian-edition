@@ -1040,6 +1040,21 @@ class ElfOutfitTests(unittest.TestCase):
             self.assertNotIn((2, 15), {(a, b) for a, b, _ in fallen.cloak})
             self.assertIsNone(fallen.image[15 + 4][2 + 4])
 
+    def test_a_preserver_thief_has_the_gray_hood_of_the_painting(self):
+        for model in (*classoutfits.ELVES, *classoutfits.HALF_ELF_SOURCES):
+            for combat in (False, True):
+                thief = classoutfits.frames("Thief", combat, model)
+                for f, frame in enumerate(classoutfits.frames("Preserver/Psionicist/Thief", combat, model)):
+                    with self.subTest(model=model, combat=combat, frame=f):
+                        rows, gray = frame.image, thief[f].image
+                        if combat and f == 13:  # (fallen: the head is down)
+                            rows, gray = rows[::-1], gray[::-1]
+                        own = [(p, g) for row, other in zip(rows, gray) for p, g in zip(row, other)
+                               if g is not None and g != 255][:12]
+                        self.assertFalse([p for p, _ in own if p in classoutfits.PURPLE])
+            self.assertTrue(any(classoutfits.PURPLE.intersection(row)  # (the cloth keeps its purple)
+                                for row in classoutfits.frames("Preserver/Psionicist/Thief", False, model)[0].image))
+
     def test_moving_mantle_keeps_underfold_and_fighter_fastening(self):
         for role in classoutfits.ELF_ROLES.values():
             if "Preserver" in role.split("/"):
