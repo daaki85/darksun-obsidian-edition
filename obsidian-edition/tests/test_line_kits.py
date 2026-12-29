@@ -56,6 +56,8 @@ class LineKitsTests(unittest.TestCase):
         mu.mem_write(TSR * 16, bytes(image))
         mu.mem_write(TSR * 16 + BACK, b"\xf4")
         put = lambda name, data: mu.mem_write(TSR * 16 + sym[name], data)
+        if "TAIL_PARAS" in sym:  # (Shattered Lands' MULTI_FIND is in the tail)
+            put("tail_seg", struct.pack("<H", TSR + sym["TAIL_PARAS"]))
         put("rules_hi", struct.pack("<H", 1))
         put("kit_wild", bytes((wild << (MEMBER + 4),)))
         put("kit_dance", bytes((0, 0, dance & 0xFF, 0)))

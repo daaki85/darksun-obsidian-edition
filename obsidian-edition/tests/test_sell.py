@@ -49,6 +49,28 @@ class SellTests(unittest.TestCase):
     def pack(self):
         return [i for i, _ in ring.Items(self.gd).chain(PACK, inside=False)]
 
+    def test_quest_objects_by_game(self):
+        from unittest.mock import patch
+        from dsloader import ravlog
+
+        def offered(number):
+            struct.pack_into("<h", self.m, ITEMS + 90 * game.ITEM_SIZE, -number)
+            return bool(sell.goods(self.gd, 0))
+
+        for number in (1093, 1094, 1381, 1382, 1510, 1605, 30035, 30039, 30050, 30101, 30102, 30107, 30108, 30109):
+            self.assertFalse(offered(number), number)
+        for number in (628, 1107, 1508, *range(1012, 1032), *range(1184, 1191)):
+            self.assertTrue(offered(number), number)
+        with patch.multiple(sell, **ravlog.rav_items()[sell]):
+            for number in (608, 628, 841, 30050):
+                self.assertFalse(offered(number), number)
+            self.assertTrue(offered(1093))
+            self.assertEqual(sell.sell(self.gd, 0)[1], 30)
+
+    def test_empty_offer_names_plain_gear(self):
+        self.assertEqual(sell.NOTHING_TEXT, "NO PLAIN GEAR TO SELL")
+        self.assertLess(len(sell.NOTHING_TEXT), sell.SB_TEXT_LEN)
+
     def test_sells_the_plain_gear(self):
         """The plain sword sold, at 60% of its 50 (Shops as in AD&D); the sword +1, the bag and the
         arrows (ammunition: never) kept."""

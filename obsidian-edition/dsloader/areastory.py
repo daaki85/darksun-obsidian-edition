@@ -760,7 +760,8 @@ LEADER = ("var", 0x89, 37)
 SCATTERED = 5  # squares each way that scattered things may land from the leader
 HURT_LOCAL = ANSWER  # (the member a script is hurting: a question's answer is read before its actions run)
 MEMBER_LOCALS = (8, 10)  # (each with the next: the member walked to)
-FULL_PACK = "You can't carry any more! You put everything back."
+FULL_PACK = " can't carry any more!"  # (after the name of the one whose pack is full)
+PUT_BACK = FULL_PACK + " You put everything back."
 
 
 STOCK_FACTS = range(1, 756)  # the game's own yes/no numbers, which a layout may read (the Loader's follow them)
@@ -1023,6 +1024,7 @@ class Story:
         self.forms = {}  # (figure or form, disguise) -> the object made for it, shared by every reveal
         self.talk_face = None  # the speaker's portrait while a talk is built (messages restore it)
         self.dying = None  # whose "killed" is being built: a fight it starts is the others'
+        self.under_attack = None  # whose "attacked" or "killed" is being built: a reveal there changes at once
         self.members = []  # member tests waiting for condition() to walk the party
         self.search_gives = []
         self.gifts = {}
@@ -1147,6 +1149,15 @@ class Story:
             for name, local in self.members:
                 self.walk_party(script, name, local)
         return tests
+
+    def reply_shown(self, answer):
+        """The test that shows ANSWER. One that takes the party to another map shows only out of a fight: the pilot sailed
+        off in the middle of one, and it went on aboard with nobody to fight (played, 2026-12-29)."""
+        test = self.condition(answer)
+        if not any(isinstance(a, dict) and "move" in a and a["move"][0] != self.layout["area"] for a in answer.get("actions", [])):
+            return test
+        calm = [("var", 0x89, IN_FIGHT), "==", number(0)]
+        return ("expr", calm if test == kalzith.ALWAYS else ["(", *calm, ")", "and", "(", *test[1], ")"])
 
     def walk_party(self, script, name, local):
         """LOCAL = 1 when anyone in the party is a NAME, 2 when nobody is: 34h gives each member
@@ -1447,14 +1458,49 @@ class Story:
                                                    [item(self.objects, n) for n in self.spoils[obj]])
         return foe
 
+    def foe_under(self, obj, form, first, bound):
+        """The foe disguise OBJ turns into: FORM for the FIRST of a list, the ruler, and a doppelganger for his court."""
+        if obj not in self.figures:
+            raise ValueError("Reveal needs a Grey Isles disguise")
+        shown = form if first else "doppelganger"
+        true = isles.reference(self.stock, shown)
+        if obj in self.unmasked:
+            true["stats"] = self.unmasked[obj]
+        held = bound and obj in self.bound
+        if held:
+            true["stats"] = {**true.get("stats", {}), **self.bound[obj]}
+        return self.form((shown, held), obj, lambda: self.true_form(obj, true))
+
+    def reveal_struck(self, script, group, form, *, many=False, bound=False):
+        """A reveal in a fight, at a blow or a death: no walk to change on, so each true form takes its disguise's
+        place at once and fights. The false patriarch and the ruler died there as old men of 15 hit points, their
+        treasure with them (played, 2026-12-28). Those of the group already dead stay dead."""
+        if self.stock.game == "sl":
+            command(script, 0x5d, 72)
+        for obj in group:
+            foe = self.foe_under(obj, form, obj == group[0] or not many, bound)
+
+            def change(obj=obj, foe=foe):
+                _, x, y = self.figures[obj]
+                if obj != self.dying:
+                    command(script, 0x5e, -obj, 255, 99, 99, 0)
+                # (one just killed is left: the game clears it away after the script, by its place in the fight, and
+                # a true form given that place, before or after, died with the disguise)
+                command(script, 0x25, -foe, 1, x, y, 6, 0)
+                command(script, 0x22, 18, -foe, self.foe, 0)
+                command(script, 0x08, -foe)
+            if obj == self.under_attack:
+                change()
+            else:
+                script.when(("expr", ["(", *absent([obj]), ")", "==", number(0)]), change)
+        command(script, 0x35)
+
     def reveal(self, script, group, form, *, many=False, bound=False):
         # The air wavers as the shape does (SL GPL 43's body that isn't there).
         if self.stock.game == "sl":
             command(script, 0x5d, 72)
         # Use a short walk for the transformation. The arrival routine replaces
         # the intermediate figures together before the first combat round.
-        if not group:   # (an empty list built no figure, so no arrival routine to call: #1267)
-            raise ValueError("A reveal needs at least one figure")
         finish = kalzith._Script()
         foes = []
         for obj in group:
@@ -1464,15 +1510,7 @@ class Story:
             if "change" not in isles.bank(isles.key(ref)):
                 raise ValueError(f"No change sequence for {ref['art']}")
             shape = self.form("change", obj, lambda: isles.build(self.imports, ref, change=True))
-            # In a list, only the first is the ruler: the rest are his court.
-            shown = form if obj == group[0] or not many else "doppelganger"
-            true = isles.reference(self.stock, shown)
-            if obj in self.unmasked:
-                true["stats"] = self.unmasked[obj]
-            held = bound and obj in self.bound
-            if held:
-                true["stats"] = {**true.get("stats", {}), **self.bound[obj]}
-            foe = self.form((shown, held), obj, lambda: self.true_form(obj, true))
+            foe = self.foe_under(obj, form, obj == group[0] or not many, bound)
             foes.append(foe)
             command(script, 0x5e, -obj, 255, 99, 99, 0)
             command(script, 0x25, -shape, 1, x, y, 6, 0)
@@ -1530,7 +1568,7 @@ class Story:
                         # A full pack refuses a talk's item without a word too. Say so, so the
                         # player knows to make room (a quest giver offers it again while it is missing).
                         script.when(("expr", self.carried(value) + ["==", number(0)]),
-                                    lambda: self.notice(script, "You can't carry any more!"))
+                                    lambda: self.by_name(script, FULL_PACK))
                 else:
                     command(script, 0x5c, self.taken_count(value), self.party_item(value), gpl.PARTY, 9999)
             elif key == "heal" and actor:
@@ -1614,8 +1652,11 @@ class Story:
                         raise ValueError(f"Unknown group {name}")
                 group = [obj for side in sides for obj in side]
                 if key != "fight":
-                    self.reveal(script, group, "doppelganger" if key == "reveal" else "ruler",
-                                many=isinstance(value, list), bound=key == "reveal-bound")
+                    if not group:   # (an empty list built no figure, so no arrival routine to call: #1267)
+                        raise ValueError("A reveal needs at least one figure")
+                    reveal = self.reveal if self.under_attack is None else self.reveal_struck
+                    reveal(script, group, "doppelganger" if key == "reveal" else "ruler",
+                           many=isinstance(value, list), bound=key == "reveal-bound")
                 else:
                     if not group:
                         raise ValueError("Name who fights")
@@ -1784,6 +1825,18 @@ class Story:
         command(script, 0x4f, 98, kalzith.CLEAR)
         script.shown = 0
 
+    def by_name(self, script, text):
+        """A notice that opens with the name of the one who searches or talks, as the game names a finder:
+        "<name> gains 200 experience points!", "<name> can't carry any more!"."""
+        from . import pehtuclchest
+        command(script, 0x4f, 98, pehtuclchest.NAME if self.stock.game == "sl" else ("field", 0x8025, [0x22]))
+        command(script, 0x4f, 98, ("str", text))
+        if AWARD.search(text):
+            self.fanfare(script)
+        command(script, 0x4f, 98, kalzith.MORE)
+        command(script, 0x4f, 98, kalzith.CLEAR)
+        script.shown = 0
+
     def empty_hands(self, made, objects, source, obj):
         """Whoever has nothing to fight with isn't drawn with it: a prisoner, a townsman. A figure the Loader armed is
         the game's own again, and one the game drew armed a copy without the blade."""
@@ -1891,6 +1944,16 @@ class Story:
             return 1
         return struct.unpack_from("<H", record, kalzith.ITEM_SPELL)[0]
 
+    def given_count(self, value):
+        """How much of an item TAKE must ask for to take back all of what one GIVE gave: the record's own word at +2,
+        a bundle's count or the spell a fruit holds. 1 taken from the maze's fruit (70) left it in the pack, holding
+        another spell, after "You put everything back", to be found again each time (played, 2026-12-28)."""
+        if self.stock.game != "sl" or not isinstance(value, int):
+            return 1
+        from . import worldgear
+        record = worldgear.game_object_item(self.objects, value)
+        return max(1, struct.unpack_from("<H", record, 2)[0]) if record else 1
+
     def party_item(self, value):
         """What the queries know an item by that a test asks for or a talk takes: object VALUE's, or one the party brought
         from Shattered Lands ({"brought": its object there, or its map and name})."""
@@ -1932,7 +1995,8 @@ class Story:
             # Last given first: with one item given twice, each copy is checked against its own count.
             for value, local in reversed(gives):
                 script.when(("expr", [*self.carried(value), ">", ("var", 0x82, local)]),
-                            lambda value=value: command(script, 0x5c, 1, self.known_by(value), kalzith.ACTOR, 9999))
+                            lambda value=value: command(script, 0x5c, self.given_count(value), self.known_by(value),
+                                                        kalzith.ACTOR, 9999))
             refused()
         script.when(("expr", missed), put_back, rest)
 
@@ -1994,16 +2058,7 @@ class Story:
         def earn():
             from . import pehtuclchest
             command(script, 0x21, kalzith.ACTOR, skill_xp)
-            # "<name> gains 200 experience points!", the thief named as the game names a finder.
-            if self.stock.game == "sl":
-                command(script, 0x4f, 98, pehtuclchest.NAME)
-                command(script, 0x4f, 98, ("str", f" gains {skill_xp:,} experience points!"))
-            else:
-                command(script, 0x4f, 98, ("field", 0x8025, [0x22]))
-                command(script, 0x4f, 98, ("str", f" gains {skill_xp:,} experience points!"))
-            self.fanfare(script)
-            command(script, 0x4f, 98, kalzith.MORE)
-            command(script, 0x4f, 98, kalzith.CLEAR)
+            self.by_name(script, f" gains {skill_xp:,} experience points!")
 
         def party_share():
             command(script, 0x21, gpl.PARTY, key_xp)
@@ -2100,7 +2155,7 @@ class Story:
             self.actions(script, {**node, "actions": first}, obj, search=True)
             def refused():
                 record(False)
-                self.notice(script, FULL_PACK)
+                self.by_name(script, PUT_BACK)
             self.keep_or_return(script, refused, later and (lambda: self.actions(script, {**node, "actions": later}, obj, search=True)))
 
         def locked():
@@ -2214,8 +2269,9 @@ class Story:
 
             def run():
                 self.dying = obj if name == "killed" else None
+                self.under_attack = obj if name != "caught" else None
                 self.guarded(script, node, lambda: self.actions(script, node, obj))
-                self.dying = None
+                self.dying = self.under_attack = None
             return run
 
         attacked, caught, killed = react("attacked"), react("caught"), react("killed")
@@ -2295,7 +2351,7 @@ class Story:
                 # (a layout's replies are written with their two spaces, and its ways out without: four in, seen in Draj,
                 # when the menu put in two more, 2026-12-23)
                 replies = [(kalzith.indented(words(a["text"], 52)) if "next" in a else words(a["text"], 52), reply(a),
-                            self.condition(a)) for a in node.get("answers", [])]
+                            self.reply_shown(a)) for a in node.get("answers", [])]
                 if replies:
                     if not any(test == kalzith.ALWAYS for _, _, test in replies):
                         replies.append(("Goodbye.", reply({}), kalzith.ALWAYS))

@@ -2,8 +2,8 @@
 and the turn, and show nothing.
 
 Bless and Aid leave out those of the caster's side with an enemy near (the routine at 7B03Dh, Wake of the Ravager's 865A8h:
-within BESIDE of their feet), as the books' "not already engaged in melee". A cone of damage (Burning Hands, Cone of Cold)
-may end short of everyone. The Loader sees neither test, so it looks at what the spell did: whether the effect is there, or
+within BESIDE of their feet), as the books' "not already engaged in melee". A cone (Burning Hands, Cone of Cold; Color
+Spray and Fear, whose work is an effect) may end short of everyone. The Loader sees neither test, so it looks at what the spell did: whether the effect is there, or
 damage was rolled for the spell, by the time the next one's turn has begun (LONGEST seconds at most).
 """
 
@@ -39,6 +39,12 @@ def burns(gd, spell: int) -> bool:
     return gd.spell_record(spell)[KIND_AT] == CONE and rule is not None and rule.sides > 1 and bool(rule.base_dice or rule.step_dice)
 
 
+def is_cone(gd, spell: int) -> bool:
+    """SPELL is a cone that hurts those in it, or leaves them an effect."""
+    rec = gd.spell_record(spell)
+    return burns(gd, spell) or (rec[KIND_AT] == CONE and rec[EFFECT_AT] not in (0, 0xFF))
+
+
 def named(names: List[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
@@ -52,7 +58,7 @@ class Unreached:
         """A spell cast; returns the lines of the one before it, if it still waited."""
         out = self.update(gd, now, force=True)
         rec = gd.spell_record(spell) if gd.in_combat() else b""
-        if caster is not None and len(rec) >= game.SPELL_SIZE and (spell in (BLESS, AID) or burns(gd, spell)):
+        if caster is not None and len(rec) >= game.SPELL_SIZE and (spell in (BLESS, AID) or is_cone(gd, spell)):
             effect = rec[EFFECT_AT]
             self._cast = Cast(spell, -1 if target is None else target, now, caster,
                               {e.owner for e in gd.effects() if e.id == effect})
@@ -82,7 +88,9 @@ class Unreached:
             return []
         name = gd.spell_name(cast.spell)
         if cast.spell not in (BLESS, AID):
-            return self._over([f"    {name} hurts nobody"])
+            if burns(gd, cast.spell):
+                return self._over([f"    {name} hurts nobody"])
+            return self._over([] if self._took_anyone(gd, cast) else [f"    {name} affects nobody"])
         left = self._left_out(gd, cast)
         if cast.spell == AID:
             return self._over([f"    {name} does nothing for {left[0]}: an enemy is too close"] if left else self._held)
@@ -96,6 +104,11 @@ class Unreached:
     def _took(gd, cast: Cast, who: int) -> bool:
         effect = gd.spell_record(cast.spell)[EFFECT_AT]
         return who not in cast.before and any(e.owner == who and e.id == effect for e in gd.effects())
+
+    @staticmethod
+    def _took_anyone(gd, cast: Cast) -> bool:
+        effect = gd.spell_record(cast.spell)[EFFECT_AT]
+        return any(e.id == effect and e.owner not in cast.before for e in gd.effects())
 
     def _left_out(self, gd, cast: Cast) -> List[str]:
         """The names of those the spell passed over for an enemy near them."""

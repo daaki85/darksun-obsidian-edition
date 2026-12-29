@@ -31,11 +31,12 @@ pictures.
 """
 
 import collections
+import os
 import struct
 from typing import Callable, Collection, Dict, List, Optional, Sequence, Set, Tuple
 
 from . import (art, classoutfits, figures, game, gff, greyhair, halfelf, idlebreath, idlepeople, loadgate, partyweapons,
-               spritegear as sg, spriteparts as sp, spriteskin)
+               owncolors, shines, spritegear as sg, spriteparts as sp, spriteskin)
 from .game import GameData
 from .files import find_file
 
@@ -644,7 +645,7 @@ def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda 
         if name == "ammo" and kind == 62 and not count(item):
             continue
         magic = _magic(item, kind) or kind in sg.SPELL_WEAPONS  # (Shillelagh's no plus, but a spell's)
-        shine = glow(item) if magic else sg.FIRE_GLOW
+        shine = glow(item) + (len(sg.GLOWS) if shines.has_story(picture, sequel) else 0) if magic else sg.FIRE_GLOW
         if name in ARMOUR_SLOTS:
             if kind == game.ROBE_TYPE and VEILED_PLUS <= item[game.ITEM_PLUS] < 128:
                 kind |= sg.VEILED_DYE
@@ -679,6 +680,8 @@ class Dresser:
     written into the Loader's copy of SEGOBJEX (COPY_FILE) at its own length, and the game made to
     load it from there."""
 
+    shines: Optional["shines.Added"] = None  # (what shines on them, for Recompiled)
+    own_colors: Optional["owncolors.Added"] = None  # (and the colors the game hasn't)
     waker: Optional["idle.Waker"] = None  # (the figures of an older save set going: idle.py)
 
     def __init__(self, gd: GameData, objects_file: str, palette: List[Tuple[int, int, int]],
@@ -706,6 +709,9 @@ class Dresser:
         gate = loadgate.LoadGate(gd, PICTURE_TABLE_SEG, 0, PICTURE_COUNT, loadgate.SL_CLOCK)
         self.copy = gff.CopyIndex(copy_file, gate=gate) if copy_file else None  # (its pictures' places and room)
         self.shown: Dict[int, tuple] = {}  # object: the outfit its pictures in the copy show
+        if copy_file:
+            self.shines = shines.Added(os.path.dirname(copy_file), False)
+            self.own_colors = owncolors.Added(os.path.dirname(copy_file), owncolors.HOME)
         self.request_redraw: Optional[Callable[[], None]] = None  # has the view drawn again (DSCLOG)
         self._redraw_at: Optional[float] = None  # (once pictures loaded anew are in)
         from . import idle
@@ -717,6 +723,12 @@ class Dresser:
         self._reloads: Dict[int, Dict[int, bytes]] = {}
         self._changing: Dict[int, bytes] = {}  # druid's object: its walking picture, for its changes (shapeanim.dress)
         self.reused = 0  # (pictures put in a cell of the store: for tests and the freeze report)
+
+    def tell(self) -> None:
+        """What shines on the pictures built since, and their own colors, told to Recompiled."""
+        for added in (self.shines, self.own_colors):
+            if added is not None:
+                added.add()
 
     @classmethod
     def for_game(cls, gd: GameData, game_dir: Optional[str], copy_file: Optional[str] = None) -> Optional["Dresser"]:
@@ -1040,6 +1052,7 @@ class Dresser:
                             chunk = self.pics.build(obj, combat, {}, (), model, figure)
                         pictures[picture] = chunk
                     self._built[obj] = (key, pictures)
+                self.tell()
                 if obj not in self.shown and self._same_in_copy(pictures):
                     # (dressed so before: the copy holds these already, written by the Dresser before
                     # a reconnect, and the game has loaded them or will: nothing to load anew)
@@ -1078,6 +1091,7 @@ class Dresser:
             reloads.pop(obj, None)
         for figure, walk in list(changing.items()):
             again = shapeanim.dress(self.copy, figure, walk)
+            self.tell()
             if again is not None:  # (else tried again in the next pass)
                 self._unload(again)
                 del changing[figure]

@@ -118,6 +118,16 @@ def flags(layouts, found):
         yield Row(file, areacheck.Finding(f"{key[1]} is set, but no map ever tests it", **where))
 
 
+def abroad(layouts, file):
+    """The flags and counters of FILE's own that another map of LAYOUTS sets or tests."""
+    found = set()
+    for other, layout in layouts.items():
+        if theirs := {name for name, owner in layout.get("shared", {}).items() if owner == file and other != file}:
+            used = uses(layout)
+            found |= theirs & (used.written.keys() | used.tested.keys())
+    return found
+
+
 def needed(file, layouts):
     """Every map FILE can't be built without, through the maps it requires."""
     todo, seen = [file], set()
@@ -125,7 +135,10 @@ def needed(file, layouts):
         name = todo.pop()
         if name not in seen:
             seen.add(name)
-            todo.extend(layouts.get(name, {}).get("requires", []))
+            layout = layouts.get(name, {})
+            ends = {door["from"] for door in areas.doors(layout)}
+            todo.extend(layout.get("requires", []))
+            todo.extend(other for other, data in layouts.items() if data["area"] in ends & areas.FREE[data["game"]])
     return seen
 
 
@@ -207,15 +220,19 @@ def check(stock, layouts, progress=lambda file: None):
     progress("the whole set")
     rows += [Row("", areacheck.Finding(f"The game would start without {reason[0].lower()}{reason[1:]}"))
              for reason in build(stock, layouts)]
-    for file, layout in layouts.items():
-        progress(file)
-        try:
-            region, _ = stock.build(layout, borrowed=areaart.Imports(stock))
-            grids[layout["area"]] = region["GMAP", layout["area"]]
-            rows += [Row(file, finding) for finding in areacheck.check(stock, layout, region)]
-            found[file] = uses(layout)
-        except areas.ERRORS as error:
-            rows.append(Row(file, areacheck.Finding(f"Cannot check this map  {error}")))
+    with _set_of(layouts, stock.game):  # (a door leads to another map of the set, not to its file as it was saved)
+        for file, layout in layouts.items():
+            progress(file)
+            try:
+                region, _ = stock.build(layout, borrowed=areaart.Imports(stock))
+                grids[layout["area"]] = region["GMAP", layout["area"]]
+                # (which flags no map sets or tests is told once, for the whole set, by flags())
+                named = {name for table in ("flags", "counters") for name in layout.get(table, {})}
+                rows += [Row(file, finding) for finding in
+                         areacheck.check(stock, areas.entered(layout, layouts.values()), region, named)]
+                found[file] = uses(layout)
+            except areas.ERRORS as error:
+                rows.append(Row(file, areacheck.Finding(f"Cannot check this map  {error}")))
     whole = {file: layouts[file] for file in found}
     rows += flags(whole, found)
     rows += moves(stock, whole, found, grids)

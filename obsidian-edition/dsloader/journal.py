@@ -638,7 +638,7 @@ def names(entries: Sequence[Entry], dice) -> Callable[[Entry], str]:
             if entry.portrait and speakers.told_apart(entry.portrait) and entry.portrait not in given \
                     and not speakers.on_new_map(entry.portrait, entry.region) \
                     and not speakers.narrated(entry.portrait, entry.text, entry.replies):
-                name = speakers.told(entry.portrait, entry.text, entry.replies)
+                name = speakers.told(entry.portrait, entry.text, entry.replies, entry.region)
                 if name:
                     told[at] = name
                 else:

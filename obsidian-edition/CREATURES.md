@@ -445,7 +445,7 @@ Some of them turn up late, or only for a while:
 | ![](docs/creatures/ravager/kovar-human.png) | Kovar | human | M | yes | redrawn | Robes |
 | ![](docs/creatures/ravager/kranix-human.png) | Kranix | human | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/ladel-dwarf.png) | Ladel | dwarf | M | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/leader-human.png) | Leader | human | M | yes | redrawn | some: Metal Axe +2, Metal Axe +1, Metal Pick +3, Javelin of Lightning, Javelin +2, Chain Armor (chest, arms, legs), Warden's Plate +1 (legs), Cloak of Protection +2, Key |
+| ![](docs/creatures/ravager/leader-human.png) | Leader | human | M | yes | redrawn | some: Metal Axe +2, Metal Axe +1, Metal Pick +3, Javelin of Lightning, Javelin +2, Chain Armor (chest, arms, legs), Warden's Plate +1 (legs), Cloak of Protection +2, Cage Key |
 | ![](docs/creatures/ravager/leaftop-halfling.png) | Leaftop | halfling | S | yes | redrawn | Obsidian Long Sword, Leather Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/magnolia-halfling.png) | Magnolia | halfling | S | yes | redrawn | Stone Dagger +1, Metal Dagger +2, Leather Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/matthias-human.png) | Matthias | human | M | yes | redrawn | Quarterstaff +2, Bracers of Defense (AC 4), Robes |
@@ -551,12 +551,12 @@ Some of them turn up late, or only for a while:
 | ![](docs/creatures/ravager/magma-golem-monster.png) | Magma Golem | L | no: too big | redrawn | nothing |
 | ![](docs/creatures/ravager/masina-monster.png) | Masina | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/melantha-monster.png) | Melantha | M ? | yes | redrawn | One-use Scroll (Spell Immunity), Bracelet (Project Force), Potion (Cure Light Wounds), Fruit (Psionic Restore), Crystal Rod |
-| ![](docs/creatures/ravager/mind-flayer-illithid.png) | Mind Flayer | M | yes | redrawn | some: Chitinward +1, Chitinward Arms +1, Chitinward Legs +1, Key, Bracelet (Intellect Fortress) |
-| ![](docs/creatures/ravager/mindflayer-illithid.png) | Mindflayer | M | yes | redrawn | some: Key, Bracelet (Psionic Blast) |
+| ![](docs/creatures/ravager/mind-flayer-illithid.png) | Mind Flayer | M | yes | redrawn | some: Chitinward +1, Chitinward Arms +1, Chitinward Legs +1, Triangular Key, Inquisitor's Key, Bracelet (Intellect Fortress) |
+| ![](docs/creatures/ravager/mindflayer-illithid.png) | Mindflayer | M | yes | redrawn | some: Chef's Key, Bracelet (Psionic Blast) |
 | ![](docs/creatures/ravager/mordenks-sword-monster.png) | Mordenk's Sword | M ? | no: nothing to tangle | the game's (kept) | nothing |
 | ![](docs/creatures/ravager/nortemus-monster.png) | Nortemus | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/obsidian-golem-monster.png) | Obsidian Golem | L | no: too big | redrawn | nothing |
-| ![](docs/creatures/ravager/prim-marakian-illithid.png) | Prim. Marakian | M ? | yes | redrawn | Key, Bracelet (Synaptic Static) |
+| ![](docs/creatures/ravager/prim-marakian-illithid.png) | Prim. Marakian | M ? | yes | redrawn | Primarch's Key, Bracelet (Synaptic Static) |
 | ![](docs/creatures/ravager/prosser-monster.png) | Prosser | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/psurlon-monster.png) | Psurlon | L | no: too big | the game's (kept) | nothing |
 | ![](docs/creatures/ravager/ptar-monster.png) | Ptar | M ? | yes | redrawn | Beast Club +2, Chain Armor (chest, arms, legs), Leather Shield +1, Bracelet (Animal Affinity) |

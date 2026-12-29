@@ -37,7 +37,7 @@ class LayoutTests(unittest.TestCase):
             self.assertEqual((module.FREE_THINGS, module.THINGS_USED, module.FREE_ITEMS),
                              (0x56EF, 0x55C6, 0x5AF3), module.__name__)
         self.assertEqual(game.REGION, 0x140C)  # (both read it through game)
-        self.assertEqual((loot.OPEN, loot.STATUS_GONE, game.MONEY_SEG, game.POWER_BYTES), (0x05D6, (4, 7), 0x3C13, 2))
+        self.assertEqual((loot.OPEN, loot.STATUS_GONE, game.MONEY_SEG, game.POWER_BYTES), (0x05D6, (4, 7, 8), 0x3C13, 2))
         self.assertEqual((game.STATUS_NAMES[5], game.STATUS_NAMES[7]), ("Animated", "Dead"))
         self.assertIsNone(icons.fit(None, 0))  # (no Shattered Lands icons put on the sequel's items)
         ravlog.restore_layout()
@@ -268,7 +268,7 @@ class HelperTests(KeyRig, unittest.TestCase):
         listed = window_list(self.mu, self.GAME_DS * 16 + 0xA105)
         def pressed(x, y, events=2):
             return self.go("pick_mouse", eax=events, ecx=x, edx=y)
-        for ids, up in (((), 0), ((3011,), 0), ((17500, 3011), 1), ((9, 17501, 3011), 1), ((3021,), 1), ((17503,), 0)):
+        for ids, up in (((), 0), ((3011,), 0), ((17500, 3011), 1), ((9, 17501, 3011), 1), ((3021,), 1), ((3090,), 1), ((17503,), 0)):
             listed(*ids)
             self.key(0x011B)
             self.assertEqual(self.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, up, ids)

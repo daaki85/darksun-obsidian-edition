@@ -199,13 +199,14 @@ class FightTally:
         elif by is not None:
             self._last_hurt.pop(target, None)  # (a monster hurt it last: its kill no member's)
 
-    def end(self) -> List[str]:
-        """The tally's lines, and the tally started afresh (nothing if no round was seen)."""
+    def end(self, lost: bool = False) -> List[str]:
+        """The tally's lines, and the tally started afresh (nothing if no round was seen). LOST: the whole party down."""
         if not self.started:
             return []
         rounds = f"{self.rounds} round{'s' if self.rounds != 1 else ''}"
         kills = f"{self.kills} kill{'s' if self.kills != 1 else ''}"
-        out = [f"Fight over: {rounds}, {kills}; the party dealt {self.dealt} damage and took {self.took}"]
+        over = "Fight lost, with the whole party down" if lost else "Fight over"
+        out = [f"{over}: {rounds}, {kills}; the party dealt {self.dealt} damage and took {self.took}"]
         for name, m in self.members.items():
             parts = []
             if m.attacks:

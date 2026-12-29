@@ -89,6 +89,7 @@ class Repair(NamedTuple):
 # The jump: the command that ends a WHILE's loop (its address a big-endian word below 8000h), as the
 # Loader's other script changes jump (pensasks.GOTO); the game's scripts have no other plain jump
 JUMP, EXIT = 0x64, 0x31
+RETURN = 0x19  # (a called routine's end, back to the script that called it; EXIT ends them all)
 
 def _through_71(field: int) -> str:
     """The active member's FIELD as the scripts read a class or level: through its combat record's
@@ -182,6 +183,10 @@ _FAILS, _FAILS_RELOCATE = _grate_hack_fails()
 # Balkazar's dismissal of a vrock (GPL 162): the sound and the puff at its square, and its going
 _DISMISS_SHOW = bytes.fromhex("5d8f3b" "228f11e28c1f201be189218922")
 _DISMISS = bytes.fromhex("5e892800ff8f638f638f00")
+# The same going in three more scripts: a puff (its picture's number, then its square), and the noted one off the map
+_TAKE_NOTED = _DISMISS
+_PUFF_WHERE_IT_STOOD = b"\x22\x8f\x11\xe2\x8c\x1f%c%c\xe1\x89\x21\x89\x22"
+_PUFF_AT_THE_BOOK = bytes.fromhex("228f11e28c1f2070e18f0e8f41")
 
 # Pehtucl's ambush at the fountain (GPL 145 at E7Dh, the slave pens): his guards, made at his
 # square (command 25h: kind, how many, x, y, ...; the game's makes each of a number in turn, the
@@ -364,7 +369,42 @@ _BLUFF = gpl.encode_op((TEST, [("expr", [
     "(", ("op", gpl.Op(0, 0x52, [("n", 4)])), ")", "+", "(", ("var", 142, 27), "*", ("n", 2), ")",
     ">", ("n", 2)])]))
 
+# Kurzak's arena call (495) can be active when the party comes for Mirlon.
+# Finish the call as usual (136 = 10), but go straight to the greeting at 7ED.
+_MIRLON_GREETING, _GREETING_PLACES = flow(
+    gpl.encode_op((TEST, [("expr", ["(", ("var", 135, MIRLON_SENT), "==", ("n", 1), ")", "or",
+                                    "(", ("var", 141, 498), "==", ("n", 1), ")"])])),
+    (IF, "arena"), (JUMP, 0x7E7), ("label", "arena"), bytes([ENDIF]), bytes.fromhex("178788"))
+
+# The stalker pen's button sets 518. The search trigger only remembered finding it (519).
+_STALKER_SEARCH = bytes.fromhex("18e28920d78f00e1")
+_AFTER_BUTTON, _BUTTON_PLACES = flow(
+    gpl.encode_op((TEST, [("expr", [("var", 141, 518), "==", ("n", 1)])])),
+    (IF, "search"), bytes([EXIT]), ("label", "search"), bytes([ENDIF]), _STALKER_SEARCH)
+
+# One-Eye leads the way to the gate (GPL 93) and turns back when the party is more than eight squares behind. Each time he
+# asked "Keep in sight..." again, nine times on one walk (played, 2026-12-28). Once answered he only comes back, and
+# goes on. The number is the pens' door's: every reply there sets it before Kurzak reads it, and he looks for a 1.
+ONE_EYE_ANSWERED = 2
+_ONE_EYE_AGAIN, _ONE_EYE_PLACES = flow(
+    gpl.encode_op((TEST, [("expr", ["(", ("var", 135, MIRLON_SENT), "==", ("n", ONE_EYE_ANSWERED), ")"])])), (IF, "ask"),
+    (JUMP, 0x10CF), ("label", "ask"), bytes((ENDIF,)), bytes.fromhex("548f1b"))
+_ONE_EYE_GOES = gpl.encode_op((0x16, [("n", ONE_EYE_ANSWERED), ("var", 7, MIRLON_SENT)])) + bytes.fromhex("6f0000000091000b")
+
+# A cell's door is one object shut (2147) and the next open (2148), and both ask what to do: opened by a knock, it was
+# still sturdy and locked (played, 2026-12-28). The other doors' talk (460h) asks the same of its own.
+_OPEN_DOOR, _OPEN_DOOR_PLACES = flow(
+    bytes.fromhex("18e28c20b1802701008f01e1d78f00"), (IF, "shut"), say("The door is already open. "),
+    bytes.fromhex("4f00628602" "4f00628603" "31"), ("label", "shut"), bytes((ENDIF,)), bytes.fromhex("168f008e03"))
+
 SLIPS = (
+    Repair(141, 0x66B, bytes.fromhex("178788"), _MIRLON_GREETING, "Kurzak's greeting for Mirlon", _GREETING_PLACES),
+    Repair(137, 0x1C54, _STALKER_SEARCH, _AFTER_BUTTON, "the stalker pen's open door", _BUTTON_PLACES),
+    Repair(138, 0x6A8, bytes.fromhex("168f008e03"), _OPEN_DOOR, "the haunted cell's open door", _OPEN_DOOR_PLACES),
+    Repair(93, 0x1026, bytes.fromhex("548f1b"), _ONE_EYE_AGAIN, "One-Eye asks once", _ONE_EYE_PLACES),
+    Repair(93, 0x10CF, bytes.fromhex("6f0000000091000b"), _ONE_EYE_GOES, "One-Eye goes on"),
+    # Thanking the Skull Elder ends the submenu. The caller at 432 already asks the next question.
+    Repair(122, 0x105C, bytes.fromhex("1318d0"), bytes.fromhex("64105f"), "the Skull Elder asks once"),
     # Insert the awards just after the print, retaining the following command.
     Repair(69, 0xF94, bytes.fromhex("168f018d89"), bytes.fromhex("217ffe0fa0 168f018d89"), "Gedron alliance XP"),
     Repair(79, 0x940, bytes.fromhex("4f00628602"), bytes.fromhex("217ffe0fa0 4f00628602"), "Lava Rift hermit XP"),
@@ -850,6 +890,35 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + RESTORATIONS + tuple(_q
     # the script took that member off for good (the original's too). Now it takes the vrock off as it finds it
     Repair(162, 0x62, _DISMISS_SHOW + _DISMISS, _DISMISS + _DISMISS_SHOW,
            "Balkazar's summoning: only his vrocks are dismissed, never a party member who steps aside"),
+    # The same order in three more scripts: the one to go is noted in number 40, a puff plays (22h), and then
+    # number 40 is taken off (5Eh). None was seen to take a party member in play; each now goes before its puff
+    Repair(49, 0x51C, _PUFF_WHERE_IT_STOOD % (0x1F, 0x47) + _TAKE_NOTED, _TAKE_NOTED + _PUFF_WHERE_IT_STOOD % (0x1F, 0x47),
+           "Keldar's end: only the slimes go in the light, never a party member who steps aside"),
+    Repair(90, 0xC9B, _PUFF_WHERE_IT_STOOD % (0x20, 0x70) + _TAKE_NOTED, _TAKE_NOTED + _PUFF_WHERE_IT_STOOD % (0x20, 0x70),
+           "the druid in the city: only the beasts he summoned go, never a party member who steps aside"),
+    Repair(9, 0x109, _PUFF_AT_THE_BOOK + _TAKE_NOTED, _TAKE_NOTED + _PUFF_AT_THE_BOOK,
+           "the voice of limitless power: only its figure goes, never a party member who steps aside"),
+    # The magera leaders' thanks once Balkazar is dead (GPL 215 at 16A8h, "How can we repay you?"): "You're
+    # welcome. Goodbye." and the next menu's "Goodbye." led to the goodbye of the first meeting (0DFCh), where
+    # whoever isn't Balkazar's ally hears "You're going nowhere!" and has the whole warren to fight. Now both
+    # lead to the talk's own "We'll be here if you need anything in the future." (18A0h)
+    Repair(215, 0x176A, bytes.fromhex("0dfc00014a"), bytes.fromhex("18a000014a"),
+           "the magera leaders' thanks: a goodbye is no challenge"),
+    Repair(215, 0x1804, bytes.fromhex("8e2a86050dfc8e294a"), bytes.fromhex("8e2a860518a08e294a"),
+           "the magera leaders' thanks: a goodbye is no challenge (the second menu)"),
+    # The Blind One back among the slaves, healed (GPL 7 at 1E9Ch): unless he sees the party near him as he arrives
+    # (10h, 8 squares; its answer is 0 or 1) the script left out his speech, gave the experience without a word, and
+    # Balkazar's babau attacked. It's now asked for an answer of 2, which never comes, so the speech is always told
+    Repair(7, 0x1E9C, bytes.fromhex("18e28c10892589268f08e1d78f00"), bytes.fromhex("18e28c10892589268f08e1d78f02"),
+           "the Blind One's speech to the slaves is heard wherever the party stands"),
+    # The wall of flames in Dagolar's tunnels (GPL 47): Goburnix walks into them for the party, but only from within
+    # 7 squares of them. From farther off he "motions for you to get out of the way", stands still for good (3Ch to his
+    # own square, his following gone), and every few seconds (his handler at 0C0Ch) is "still waiting for you to get
+    # out of the way", wherever the party goes. Now he walks from as far as 127 squares, in both places
+    Repair(47, 0xB46, bytes.fromhex("18e28c80892891050ce1d98f073e0bbe"), bytes.fromhex("18e28c80892891050ce1d98f7f3e0bbe"),
+           "the wall of flames: Goburnix walks to it from anywhere in the room"),
+    Repair(47, 0xC14, bytes.fromhex("18e28c80892691050ce1d98f073e0c8c"), bytes.fromhex("18e28c80892691050ce1d98f7f3e0c8c"),
+           "the wall of flames: Goburnix stops waiting, in a save where he already does"),
     # The slave pens' main door (GPL 137's menu at 1554h): once Mirlon has the gem (flag 512) it
     # offers "Let me in! Mirlon sent me." beside the two asking for a fight, but all three only send
     # for Kurzak, and Kurzak's arrival (GPL 141 at 7EDh) asks flag 512 (or 498, Mirlon coming along,
@@ -970,6 +1039,75 @@ TEXT_FIXES = (
     (172, 0xC83, "Do enjoy", "Do you enjoy"),
     (141, 0x17D5, "  I'm not interested", "  I'm not interested."),
     (172, 0xD92, "a matter fact", "a matter of fact"),
+    # (read line by line in the play of 2026-12-28: real words in the wrong place, which no dictionary finds)
+    (1, 0x116, "A'poss", "A'Poss"),
+    (4, 0x9A6, "The just want", "They just want"),
+    (5, 0x1017, "They will ", "They will call "),
+    (25, 0x182E, "treasure hordes", "treasure hoards"),
+    (26, 0xF4C, "mantel of", "mantle of"),
+    (29, 0xBE5, "I was slave merchant", "I was a slave merchant"),
+    (34, 0xACC, "The placed reeked", "The place reeked"),
+    (40, 0x162A, "adverse", "averse"),
+    (41, 0xC7, "bark of tree", "bark of the tree"),
+    (42, 0x2B0, "raids on my village.", "raids on my village?"),
+    (42, 0x12DB, "go war", "go to war"),
+    (42, 0x158D, "badlands north or ", "badlands north "),
+    (43, 0xD2C, "Now, It's", "Now, it's"),
+    (45, 0x20D, "if you wish?", "if you wish."),
+    (48, 0x127A, "extract vengeance", "exact vengeance"),
+    (50, 0xF5A, "They're will be", "There will be"),
+    (52, 0x13AA, "Why do want", "Why do you want"),
+    (54, 0x1C8, "the guard's necklaces", "the guards' necklaces"),
+    (54, 0x227, "the guard's necklaces", "the guards' necklaces"),
+    (55, 0x7CE, "in unnerving", "is unnerving"),
+    (57, 0xA53, "and feel something slimy", "and feels something slimy"),
+    (60, 0xC2B, "the others slaves", "the other slaves"),
+    (63, 0x11D9, "bound to failure", "bound to fail"),
+    (63, 0x8B0, "the visionaries prophecies", "the visionary's prophecies"),
+    (63, 0xAB0, "against Draj", "against Draj."),
+    (64, 0x8FF, "Where I can find", "Where can I find"),
+    (79, 0x147, "rid of\tthem", "rid of them"),
+    (79, 0x881, "The bandits commands", "The bandits command"),
+    (82, 0xB4F, "I laid buried", "I lay buried"),
+    (84, 0x116A, "You aren't thinking", "You weren't thinking"),
+    (95, 0xE62, "them you idiot", "them, you idiot"),
+    (97, 0x770, "have head of", "have heard of"),
+    (97, 0xC42, "get one the likes of", "get the likes of"),
+    (102, 0x62F, "astral plain", "astral plane"),
+    (103, 0x73C, "out race is", "our race is"),
+    (111, 0x6A6, "power come from", "power comes from"),
+    (119, 0x3F9, "this offerings", "these offerings"),
+    (143, 0xF9D, "affect an escape", "effect an escape"),
+    (146, 0x1896, "his gangs", "his gang"),
+    (152, 0x6F1, "kill you traitor", "kill you, traitor"),
+    (158, 0x6CB, "chiton", "chitin"),
+    (162, 0x46F, "inept that", "inept than"),
+    (163, 0x5E8, "A'poss", "A'Poss"),
+    (163, 0xAB4, "A'poss", "A'Poss"),
+    (174, 0x602, "What do think", "What do you think"),
+    (180, 0x1178, "silly-whim haven't I", "silly-whim, haven't I"),
+    (187, 0x3EB, "What do think", "What do you think"),
+    (187, 0x3EB, "about your leader?", "about your leader."),
+    (192, 0x85A, "brother, Clikk-tunk!", "son, Clikk-tunk!"),
+    (196, 0x8C1, "He is the who walks", "He is the one who walks"),
+    (196, 0xA65, "horde", "hoard"),
+    (196, 0x1707, "Chee-smak", "Cheee-smak"),
+    (199, 0x9DC, "partin gift", "parting gift"),
+    (201, 0x156A, "the spider's leader", "the spiders' leader"),
+    (210, 0x558, "Tracks head from the southeast to the northeast. ", "Tracks head to the northeast from the "),
+    (212, 0xF65, "was created this shield", "created this shield"),
+    (212, 0x483, "aren't they.", "aren't they?"),
+    (212, 0x4BD, "aren't they.", "aren't they?"),
+    (213, 0x1825, "lighting", "lightning"),
+    (220, 0xF65, "was created this shield", "created this shield"),
+    (220, 0xFA6, "existance", "existence"),
+    (220, 0x483, "aren't they.", "aren't they?"),
+    (220, 0x4BD, "aren't they.", "aren't they?"),
+    (221, 0xF65, "was created this shield", "created this shield"),
+    (221, 0xFA6, "existance", "existence"),
+    (221, 0x483, "aren't they.", "aren't they?"),
+    (221, 0x4BD, "aren't they.", "aren't they?"),
+    (222, 0x1825, "lighting", "lightning"),
 )
 
 

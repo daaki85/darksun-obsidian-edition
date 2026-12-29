@@ -369,5 +369,50 @@ class ConTests(Case):
                 self.assertEqual([deathrules.con_hp(self.gd, sheet, con) for con in (17, 16, 15)], [18, 18, 9])
 
 
+class UnseenTests(Case):
+    """The dead stay out of sight on the next map (deathrules.Unseen)."""
+    LIST = 0x7A000
+
+    def setUp(self):
+        super().setUp()
+        self.unseen = deathrules.Unseen()
+        ds = self.gd.ds * 16
+        pointer, places = deathrules.DRAW_LIST[False]
+        struct.pack_into("<HH", self.m, ds + pointer, 0, self.LIST >> 4)
+        for member in range(3):  # (each at another place of the list)
+            struct.pack_into("<h", self.m, ds + places + member * aoo.POSITION_SIZE, 5 - member)
+            struct.pack_into("<BH", self.m, self.LIST + 8 * (5 - member) + 5, 0x8F, member)
+        patch = mock.patch.object(self.gd, "combatant_creature", lambda member: member)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def flags(self, member):
+        return self.m[self.LIST + 8 * (5 - member) + 5]
+
+    def test_the_dead_are_marked_and_the_living_are_not(self):
+        self.put(1, hp=0, status=5)
+        self.put(2, hp=0, status=game.OUT_COLD)
+        self.unseen.tick(self.gd)
+        self.assertEqual([self.flags(m) for m in range(3)], [0x8F, 0x9F, 0x8F])
+
+    def test_raised_by_a_script(self):
+        self.put(1, hp=0, status=5)
+        self.unseen.tick(self.gd)
+        self.put(1, hp=1, status=game.STATUS_OKAY)
+        self.unseen.tick(self.gd)
+        self.assertEqual(self.flags(1), 0x8F)
+
+    def test_a_mark_of_the_game_s_own_on_the_living_stays(self):
+        self.m[self.LIST + 8 * 5 + 5] = 0x9F  # (what throws a missile, while it flies)
+        self.unseen.tick(self.gd)
+        self.assertEqual(self.flags(0), 0x9F)
+
+    def test_a_list_being_made(self):
+        self.put(1, hp=0, status=5)
+        struct.pack_into("<H", self.m, self.LIST + 8 * 4 + 6, 77)  # (another thing's entry)
+        self.unseen.tick(self.gd)
+        self.assertEqual(self.flags(1), 0x8F)
+
+
 if __name__ == "__main__":
     unittest.main()

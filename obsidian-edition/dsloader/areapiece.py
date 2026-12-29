@@ -402,7 +402,28 @@ def place(stock, layout, piece, col, row, clear=True):
                   len(piece.things), notes)
 
 
+def drawn(stock, layout):
+    """(what LAYOUT borrows, its region, the files that draw it)."""
+    borrowed, n = areaart.Imports(stock), layout["area"]
+    region, extra = stock.build(layout, borrowed=borrowed)
+    if stock.game == "wotr":
+        extra.update(areaart.fountain_art(stock, region["PAL ", n]))
+    return borrowed, region, art.Files(chunks=[region, extra, borrowed.chunks, stock.objects])
+
+
+def shown(stock, area):
+    """The files that draw a map that isn't open: one of the game's own, or an added one as its file was saved."""
+    if area not in areas.FREE[stock.game]:
+        return art.Files(chunks=[stock.region(area), stock.objects, stock.scripts])
+    layout = areas.added(stock.game, area)
+    if layout is None:
+        raise ValueError(f"No map has the number {area}")
+    before = stock.neighbours.get(area)
+    if not before or before[0] != layout:
+        before = stock.neighbours[area] = layout, drawn(stock, layout)[2]
+    return before[1]
+
+
 def pictured(stock, area):
-    """One of the game's own maps as a picture, for choosing a piece."""
-    source, n = donor(stock, area), abs(area)
-    return art.render(art.Files(chunks=[source.region(n), source.objects, source.scripts]), tint_alpha=0)
+    """A map as a picture, for choosing it or a piece of it."""
+    return art.render(shown(donor(stock, area), abs(area)), tint_alpha=0)

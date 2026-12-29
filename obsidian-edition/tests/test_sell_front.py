@@ -12,6 +12,8 @@ S, SHIFT_S = 0x1F73, 0x1F53
 
 
 class Shop(rav.KeyRig):
+    GAME_DS = 0x7000  # (the redraw's stubs are 2DCFh paragraphs before it: past the helper's end)
+
     def setUp(self):
         super().setUp()
         if self.asm == drawing.ASM:

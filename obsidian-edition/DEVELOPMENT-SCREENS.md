@@ -1667,6 +1667,19 @@ isn't 0, whatever the thing is and however many) and the four floating labels
   most of the rings' share.
 - No switch since 2026-12-19: nothing shows until Alt is held (`show_usable` is in `game.ALWAYS_ON`).
 
+**The rings without Alt** (`clicknear.py`). `PROBE_HIT` runs the game's own finder on a copy of its arguments (it changes the
+pointer's column itself, over a mirrored picture) and, where that finds nothing with the walk arrow or the look up, asks
+`HIT_NEAR`: the thing in the Loader's list `CLICK_NEAR` whose ring or picture's box holds the pointer, the nearest ring middle
+winning. The list has the 16 nearest the pointer of the things with a picture up to 48 by 32, no doors, people or scenery, and none in a
+fight. It is after the labels' click byte in DSCLOG's tail, and in `RING_TAB`'s 199 bytes past `MAP_COUNT` in DSCLOG2's far block.
+Tests: `tests/test_clicknear.py`, and `HitNearTests` of `tests/test_dsclog_drawing.py` (both helpers).
+
+**With a thing on the pointer** (its mode 3) the games' finders skip the test for a picture's dot and answer with the first figure whose
+box is under the pointer. Oberhan's key went into the pack of whoever stood at his door. The list then holds the 16 nearest doors and
+what the held thing is used on (the use-with triggers), and `HIT_PLAIN` first asks the finder with the mode at 103h: it tests the dots
+then, and an answer in the list is taken (`HIT_HELD`). Any other answer is asked for again as the game asks. 103h, not 1: the Loader
+reads the mode while the finder runs, and a 1 there made it write the other list. Small things have `covered.py` too.
+
 Tests: `tests/test_usable.py` (what is marked on a made-up map: people, foes, doors, containers,
 bodies, items, things with a trigger; not the party, the dead, secret doors or scenery; the
 trigger lists walked; Alt's flag and a stuck one; the rings' table and colours shared with the
@@ -1677,6 +1690,25 @@ Verified: [log](../playtest/logs/2026-11-17-show-usable.md) (the marks in the pe
 fountain, a fight beginning with Alt held, bodies after it, Alt+Tab and Alt+Enter leaving nothing
 stuck). Not seen: a door opened or a talk begun with Alt held, any region but the pens, GOG's
 DOSBox on Windows.
+
+### A thing used on what is covered
+
+Balkazar's mixing bowl takes the terror blossom extract and then a dagger (GPL 6, use-with triggers -1554 and -1190 on
+-1555), and the leader has to stand beside it. The game's finder gives the figure drawn last under the pointer, so a
+click on the bowl behind a tall leader gave them the extract. `dsloader/covered.py` puts an empty label, its bit in
+`LBL_CLICK` set, over the picture of each item in view that the held thing is used on, and `NAME_HIT` answers a click
+there with the item. No helper changes, and both games have it.
+
+- **The held thing**: `DS:17A0h` (-1 for none; `DS:1A34h` in the sequel), its map thing's number at `DS:179Eh`
+  (`DS:1A32h`), whose entry in the things table names the item. The triggers name the held one first.
+- **Which items**: a picture at most 32 by 32 whose middle is its feet. A larger one shows beside a figure, and a
+  label is centred on the feet, so it can't lie over a picture that hangs from its corner, as loose items' do. Alt and
+  a click on the name still reach those.
+- **Nothing is shown**: which things in view the held one works on stays the player's to find out.
+- The slots are the least of the labels' (`labels.COVER`), and Alt's names take them over.
+
+Tests: `tests/test_covered.py`. Played in both games with the same click before and after: the bowl with the extract and
+the dagger (Recompiled, wide), and a key half on a bust behind a thri-kreen (the sequel, DOSBox; the pair was made for the test).
 
 ## Scrolling the map
 
@@ -2247,10 +2279,13 @@ only minutes and different areas can have the same shortened name.
 Slots 1-5 hold quick saves and slots 6-10 hold autosaves. Each
 kind takes its first empty slot, then its oldest file.
 
-**The disk.** The game's save shows "Disk Space Low !!!" in a box that waits for a click when
-DOS reports under about 2.7 MB free. DOSBox always reports 262 MB for a mounted folder
-(`localDrive::AllocationInfo`), so the box can't come up there; the real danger is the real
-disk, and the Loader asks for no save with under 4 MB free in the saves' folder, saying so.
+**The disk.** The game's save showed "Disk Space Low !!!" when DOS reported under about 2.7 MB free, and
+saved all the same. A full disk cut its working file, `DARKRUN.GFF`, short, and the save after that
+ended the game. Both games' check (`save_needs_room`, SL 0x6917D, Wake 0x70C4D: `gamepatch.disk_checks`)
+now shows its box and saves nothing, before a file is opened. DOSBox always reports 262 MB for a mounted
+folder (`localDrive::AllocationInfo`), so the Loader looks at the real disk each second and, with under
+4 MB free in the saves' folder, writes "NO ROOM ON DISK" over the game's text (`_room_told`): the patch
+reads its first letter. The Loader asks for no quick save or autosave then, saying so.
 
 **Time and memory.** A save took 0.34 s from the request to the answer (five measured, 20,000
 cycles), the game standing still for it; the game's memory read the same before and after

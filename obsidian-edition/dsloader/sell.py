@@ -30,7 +30,7 @@ SB_OFFER, SB_KIND, SB_TAKE, SB_DONE, SB_TEXT = 0, 2, 4, 6, 8  # (SELL_BOX's word
 SB_TEXT_LEN = 24  # (with its NUL)
 OFFER, NOTHING = 1, 0  # (SB_KIND)
 OFFER_TEXT = "I'll give you {}$"  # (the game's own offer for an item sold, DS:2F1Ah)
-NOTHING_TEXT = "NOTHING TO SELL"  # (where the game says SOLD!)
+NOTHING_TEXT = "NO PLAIN GEAR TO SELL"  # (where the game says SOLD!)
 # DS offsets, rebound by ravlog.rav_items. The shop board is WIND 13500 in both games.
 SHOP_FLAG, FLAG_SIZE, WINDOWS, MERCHANT = 0x11B2, 2, 0xA12F, 0x179C
 NOT_FOR_SALE = 9999
@@ -66,9 +66,16 @@ def box_at(gd: GameData, tsr_hdr: int, save_off: int = TSR_SAVE_OFF) -> int:
     return seg * 16 + off + SAVE_TEXT_BYTES
 
 
+# Script 85 tests for ring 1510. The necklace in 15 and the ring in 124 and 180 are gifts.
+QUEST_OBJECTS = frozenset({1093, 1094, 1381, 1382, 1510, 1605, 30035, 30039, 30050,
+                           30101, 30102, 30107, 30108, 30109})
+
+
 def plain_gear(gd: GameData, rec: bytes) -> bool:
     """Gear (a weapon, armour, a shield, anything worn; not ammunition or metal) with no plus and no power,
-    that the shop would buy; not a key."""
+    that the shop would buy; not a key or a quest object."""
+    if -struct.unpack_from("<h", rec)[0] in QUEST_OBJECTS:
+        return False
     if struct.unpack_from("<H", rec, game.ITEM_TYPE)[0] >= game.NO_ITEM:
         return False
     typ = gd.item_type_record(rec)

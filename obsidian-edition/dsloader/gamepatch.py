@@ -329,6 +329,7 @@ def _site(number: int, length: int) -> bytes:
     return bytes((0xCD, VEC_CR_SPELLS, number)) + b"\x90" * (length - 3)
 
 
+KILL_MARK = bytes.fromhex("4558")  # (in the frame of the routine paying for a kill, for the award: kill_living, both games)
 SCRIPT_BUFFER = 0x2E00  # the scripts' buffer, made bigger (the game's: 10000 bytes)
 CHARACTERS = 29  # the saved characters (CHARSAVE.GFF's numbers 1 to this; the game's: 19)
 
@@ -342,7 +343,26 @@ class Patch(NamedTuple):
 
 # The status under a member's portrait has room for ten letters. "Can't Attack" ran over the next member's, and since
 # Raise Dead goes by the book it is what a raised member shows until a rest (2026-12-28). The sequel's is "No Attacks".
-STATUS_WORDS: Tuple[Patch, ...] = (Patch("no_attack_word", 0x4AA83, b"Can't Attack\0", b"No Attack\0\0\0\0"),)
+# "the monster dissipates" has a sentence's capital and full stop, as the messages beside it.
+DISSIPATES = (b"the monster dissipates \n", b"The monster dissipates.\n")
+STATUS_WORDS: Tuple[Patch, ...] = (Patch("no_attack_word", 0x4AA83, b"Can't Attack\0", b"No Attack\0\0\0\0"),
+                                   Patch("dissipates_word", 0x4A7BB, *DISSIPATES))
+
+# The first look at a member's psionic page after a start showed the powers of the leader's discipline under the member's
+# own label (one icon, or none): the page's discipline is chosen once for every member, and the game asked for the
+# leader's each time (72513h, the discipline button's routine, reads the member up). It chooses as the page does when a
+# member's discipline has gone (72412h), by the member's own; and that takes the first of them, as the button does, not
+# the last. The sequel has both.
+DISCIPLINE_PAGE: Tuple[Patch, ...] = (
+    Patch("discipline_own", 0x72473, bytes.fromhex("6aff90"), bytes.fromhex("eb9d90")),
+    Patch("discipline_first", 0x7242F, bytes.fromhex("74048894e29c4283fa037cdeeb58"),
+          bytes.fromhex("74068894e29ceb5e427bdfeb5990")))
+
+# A letter that no longer fits on the screen's line went to its other side, nine rows down: a weapon's long name on the
+# inventory's panel ("+3 Promere hammer") left "er" beside a portrait, till the window was shut (2026-12-28). The
+# printer of letters (both games' the same) leaves such a letter out, and those after it on the line: the pen is put
+# past the last column.
+TEXT_AT_EDGE = (bytes.fromhex("1e53560ee806029cfc1e2ec53652100e"), bytes.fromhex("2ec51e52102ea10c0e40894702e93101"))
 
 # Armour keeps a multiclass preserver from its preserver spells alone (Daaki, 2026-12-28; the Player's Handbook's
 # multi-class priest "retains all his normal priest abilities"). The game's "can't cast" test (89B4Dh) knows the
@@ -391,7 +411,7 @@ def _interrupt(vector: int, length: int) -> bytes:
 NEW_AS_OKAY = ((0x1C97F, 0x75), (0x1DE08, 0x75), (0x1E0C5, 0x75), (0x1EBB3, 0x75), (0x200F7, 0x74),
                (0x2075C, 0x74), (0x20B0F, 0x74), (0x556A9, 0x74), (0x5747B, 0x74), (0x583EA, 0x75),
                (0x5843F, 0x74), (0x584A4, 0x75), (0x5850E, 0x74), (0x586C7, 0x74), (0x58809, 0x75),
-               (0x59E35, 0x75), (0x5A73F, 0x75), (0x5CA45, 0x75), (0x6B6D4, 0x75), (0x761F0, 0x74),
+               (0x59E35, 0x75), (0x5A73F, 0x75), (0x5CA45, 0x75), (0x6B6D4, 0x75),
                (0x802AC, 0x74), (0x806FA, 0x75), (0x80864, 0x74), (0x89B75, 0x75))
 OKAY_TEST = bytes.fromhex("26807f1c01")  # cmp byte es:[bx+1Ch],1 (the sequel's at +14h: ravager's)
 OKAY_JUMPS = {0x74: 0x76, 0x75: 0x77}  # jz -> jbe, jnz -> ja
@@ -525,6 +545,32 @@ def dead_lead() -> "Patch":
     now += bytes.fromhex("bb7e37" "8ec3" "26833e190000" "7403" "e92503" "6a01" "a37949" "50" "90")
     assert len(was) == len(now) + 0 and at + len(now) == 0x1B937
     return Patch("dead_lead", at, was, now)
+
+
+def fallen_no_click() -> Patch:
+    """The search for the thing under the pointer (25B52h) passes by what the game keeps in its draw list without drawing it
+    (an entry's +5, bit 10h): a companion who died in a fight, marked at its end (59DF4h) till raised (797E5h). The game never
+    asked, so clicks meant for whoever stood behind went to the unseen dead (the original game's own fault, the playtest's,
+    2026-12-28). With the spell pointer (3) the dead are still found, for Raise Dead. The room comes from the figure's top,
+    worked out once instead of twice."""
+    at, back = 0x25C12, 0x25C57
+    was = bytes.fromhex(
+        "268a470d98268b57052bd72bd03b560c7e03e9d700"  # cbw es:[bx+0Dh] / top = es:[bx+5] - di - ax: below the pointer? on
+        "268a470d98268b57052bd72bd00356f43b560c7d03e9bf00"  # ... + the height: above it? on
+        "833e821f007407833eb81103750a")  # no picture test, or the spell pointer: found (25C4Dh)
+    def far(op: int, here: int, to: int) -> bytes:  # (a conditional near jump)
+        return bytes((0x0F, op)) + struct.pack("<h", to - here - 4)
+    def short(op: int, here: int, to: int) -> bytes:
+        return bytes((op, to - here - 2 & 0xFF))
+    on, found = 0x25CFE, 0x25C4D
+    now = bytes.fromhex("268a470d98268b57052bd72bd03b560c")
+    now += far(0x8F, at + len(now), on) + bytes.fromhex("0356f43b560c")  # jg on / add dx,[bp-0Ch] / cmp dx,[bp+0Ch]
+    now += far(0x8C, at + len(now), on) + bytes.fromhex("833e821f00")  # jl on
+    now += short(0x74, at + len(now), found) + bytes.fromhex("833eb81103")
+    now += short(0x74, at + len(now), found) + bytes.fromhex("c45efc26f6470510")  # les bx,[bp-4] / test byte es:[bx+5],10h
+    now += far(0x85, at + len(now), on)  # jnz on
+    now += short(0xEB, at + len(now), back)
+    return Patch("fallen_no_click", at, was, now.ljust(len(was), b"\x90"))
 
 
 def walk_goes_on(at: int, mode: int) -> Patch:
@@ -803,6 +849,31 @@ COPY_OPENS = bytes.fromhex("83c406" "8bf0" "b8023050" "16" "8d86d6fe" "50")
 COPY_OPENS_SOURCE_FIRST = bytes.fromhex("8bf0" "40" "7414" "90" "680230" "16" "8d86d6fe" "50")
 COPY_OUT = bytes.fromhex("5f5e8be55dcb" "5f5e8be5")  # (the second never reached; its last byte is the next segment's)
 COPY_OUT_FROM_BP = bytes.fromhex("8da6d2fe" "5f5e8be55dcb")
+
+
+def disk_checks(low: int, very_low: int, show: bytes, out: int) -> Tuple[bytes, bytes]:
+    """The start of the games' save (SL's 6917Dh, the sequel's 70C4Dh), and what the mod makes of it. The game asked DOS for the
+    room on the disk, showed "Disk Space Low !!!" (DS:LOW) or "Very Low" (DS:VERY_LOW) under 2.7 or 1.3 MB, and saved all the
+    same. The working file, DARKRUN.GFF, was cut short by a disk that was full, and the next save ended the game. DOSBox tells
+    DOS of 262 MB, whatever there is, so the game never knew either.
+    Now it shows the one text and doesn't save (its answer: failed, as at OUT), before a file is opened: with DOS's room low, or
+    with the Loader's words in that text's place (quicksave.QuickSave._room_told), whose first letter isn't its "D". SHOW is the box's
+    far call, whose segment DSUN.EXE writes as it loads the overlay: both calls' stay where they were, the first one's
+    jumped over."""
+    word = lambda at: at.to_bytes(2, "little")
+    room, need = b"\x66\x3b\x46\xf2", b"\x66\x3b\x46\xee"  # cmp eax,[bp-0Eh] (the room), cmp eax,[bp-12h] (one save's)
+    before = (b"\x66\xd1\xe0" + room + b"\x76\x0c\x1e\x68" + word(low) + show + b"\x83\xc4\x04\x66\x8b\x46\xf2" + need
+              + b"\x73\x0c\x1e\x68" + word(very_low) + show + b"\x83\xc4\x04")
+    after = (b"\x80\x3e" + word(low) + b"D"         # cmp byte [LOW],"D"
+             + b"\x75\x18"                           # jne box
+             + b"\x66\xd1\xe0" + b"\xeb\x06"        # shl eax,1 (twice a save's room) / jmp past the first call
+             + b"\x90\x90\x90" + show[2:]           # (the first call's segment word, as it was)
+             + room + b"\x76\x13" + b"\xeb\x05"      # cmp eax,[bp-0Eh] / jbe save / jmp box
+             + b"\x59\x59" + b"\xeb" + bytes([out - 30]) + b"\x90"  # done: pop cx / pop cx / jmp out
+             + b"\x1e\x68" + word(low) + show        # box: push ds / push LOW / call show
+             + b"\xeb\xf0" + b"\x90")               # jmp done
+    assert len(before) == len(after) == 43
+    return before, after
 
 
 PATCHES = (
@@ -1109,8 +1180,9 @@ PATCHES = (
     # not a count, and the new record goes in front of all the creature's others: the removal then takes the record at the
     # old one's place, its neighbour (Blur, Bless, a worn item's own), once for each hit point. The game was saved from it by
     # reading record 45h, far down the list and nearly always empty; the mod made it read the right one up to 3.0.0, and
-    # Aid's end took other spells along (the playtests of 2026-12-27). It ends when its time is up: "jg" to the renewal gone
-    Patch("extra_hp_ends", 0x7879D, bytes.fromhex("7f03"), bytes.fromhex("9090")),
+    # Aid's end took other spells along (the playtests of 2026-12-27). It ends when its time is up: its case goes to where an
+    # effect without one does (side_back), and DSCLOG's AID_ENDS takes Aid's hit points off there (the user's choice, 2026-12-29)
+    Patch("extra_hp_ends", 0x7878C, bytes.fromhex("8b5e"), bytes.fromhex("ebf7")),
     # ... and Aid's hit points went after 10 rounds whatever its caster's level, while its Bless kept to the spell's time (the
     # playtests of 2026-12-27, the dice log's "Aid lasts 11 rounds"). The routine giving them (7BCE2h, Aid's alone: Vampiric
     # Touch has 7BD0Eh) pushed 600: the time its caller, the routine a spell takes effect in, works by ([bp+18h] there)
@@ -1735,6 +1807,29 @@ PATCHES = (
     # ... and a berserk or confused party member kept the side its last turn rolled: "jmp 788BBh",
     # where an effect's end has no case of its own (DSCLOG's NS_SIDE: a charm's, the side put back)
     Patch("side_back", 0x78785, bytes.fromhex("e93301"), _site(NS_SIDE, 3)),
+    # ... and a foe's XP (592B2h) was divided by the members there, dead ones too, while the award (6B817h) passed over
+    # whoever wasn't up and on the party's side: that part was lost. Every living member has one now, the confused, the
+    # charmed and the fallen too, and the dead's go to the others (the user's choice, 2026-12-29, as the book). DSCLOG's
+    # KILL_SHARE, by NS_SIDE's site, counts the living and gives a part and how often to pay it round (a part is a signed
+    # word: the 42,500 of two foes was a loss for one member alone). KILL_MARK in the frame tells the award, whose other
+    # callers are the scripts', that a kill pays: then only a creature's being alive (its status under 5) counts.
+    # (the relocated segments of both far calls stay in their places: the first call is jumped over)
+    Patch("kill_share", 0x592CE, bytes.fromhex("8bc26bc03a8b1e651603d8268b47048946fe"),
+          bytes.fromhex("268b4704" "6bc047" "c4366116" "03f0")  # ES:SI the foe's sheet
+          + _site(NS_SIDE, 3) + bytes.fromhex("eb05")),         # / jmp 592E5h
+    Patch("kill_paid", 0x592E5, bytes.fromhex("660fbfd88b46fe6bc047c436611603f066268b4404669966f7fb8946fc33f6ff76fc56"),
+          bytes.fromhex("8946fc" "c746fe") + KILL_MARK          # mov [bp-4],ax / mov word [bp-2],KILL_MARK
+          + bytes.fromhex("eb11" + "90" * 17 +                  # jmp 59300h
+                          "ff76fc" "8bc6" "2403" "50")),        # push the part / mov ax,si / and al,3 / push ax
+    Patch("kill_rounds", 0x5930D, bytes.fromhex("83c4044683fe047cee"),
+          bytes.fromhex("5959" "4e" "79ee" "90909090")),        # (the award) pop cx, pop cx / dec si / jns 59300h
+    Patch("kill_living", 0x6B843, bytes.fromhex("8b46fc6bc03ac41e651603d826807f1c027e03e992008b46fc6bc03a8b1e651603d8"
+                                                "268a471d98a90100767c"),
+          bytes.fromhex("6b46fc3a" "c41e6516" "03d8" "268b471c" # AX the creature's status, and its side
+                        "8b5e00" "36817ffe") + KILL_MARK        # mov bx,[bp] / cmp word ss:[bx-2],KILL_MARK
+          + bytes.fromhex("7407" "80e401" "3c03" "eb04"         # / je / and ah,1 / cmp al,3 (the scripts': as it was)
+                          "b401" "3c05"                         # / mov ah,1 / cmp al,5 (a kill's)
+                          "1ac0" "9090" "22c4" "767c")),        # / sbb al,al / and al,ah / jbe 6B8EBh: none
     # ... and the computer's casting gave a spell's two points both the chosen cell's middle, so its
     # walls were a single point: the four pushes (DSCLOG's NS_WALL: a wall across the line of fire)
     Patch("ai_wall", 0x5A38C, bytes.fromhex("8b46fcc1e004050800508b46fec1e004050800508b46fcc1e00405080050"
@@ -1797,6 +1892,8 @@ PATCHES = (
     *(Patch(f"attack_over_{at:x}", at, bytes.fromhex("83c40a"), _site(ATTACK_OVER_SITE, 3))
       for at in ATTACK_OVER_SITES),
     # (the fire hurts the body as well, and the game gave the kill's experience again each time: DSCLOG's DEAD_LISTED)
+    # A short jump to the next instruction distinguishes the post-damage compare from dead_listed.
+    Patch("area_struck", 0x761F0, bytes.fromhex("26807f1c0174"), _site(DEAD_LISTED_SITE, 3) + b"\xeb\x00\x76"),
     Patch("dead_listed", 0x586E4, bytes.fromhex("26807f1c02"), _site(DEAD_LISTED_SITE, 5)),
     # the druid's Shapeshift (shapeshift.py)
     Patch("shape_hit_use", 0x892F3, bytes.fromhex("2680bfaf0000"), _site(SHAPE_HIT_SITE, 6)),
@@ -2111,6 +2208,8 @@ PATCHES = (
               "72390bff755e81ecc00089e0506a016a02ebc2")),
     # A dead member's number key gives them the lead no more
     dead_lead(),
+    # ... and an unseen dead one takes no click meant for whoever stands behind
+    fallen_no_click(),
     *lone_leader(0x54713, 0x66702, bytes.fromhex("c1e305"), 0x6695, 0x669D, 0x2C0),
     # EXIT: SAVE GAME?'s SAVE marks "quit after the save" in the word DS:54FEh (7173Ah, 6177Dh; read after a save or
     # a load at 74D33h); leaving the save window by EXIT or Esc clears it
@@ -2231,6 +2330,8 @@ PATCHES = (
     Patch("no_cast", 0x89B84, bytes.fromhex("83c404"), _interrupt(VEC_NO_CAST, 3)),
     *ARMOUR_CASTS,
     *STATUS_WORDS,
+    *DISCIPLINE_PAGE,
+    Patch("text_at_edge", 0x146D1, *TEXT_AT_EDGE),
     Patch("mc_con", 0x87523, bytes.fromhex("03f8"), _interrupt(VEC_MC_CON, 2)),
     Patch("mc_uncon", 0x877DA, bytes.fromhex("2bd0"), _interrupt(VEC_MC_UNCON, 2)),
     # the creation panel's KIT pages, shown in the panel's discipline and sphere windows (weaponpages.py)
@@ -2363,6 +2464,8 @@ PATCHES = (
     Patch("area_pairs", 0x3EA80, bytes.fromhex("02000000"), bytes.fromhex("04000000")),
     Patch("copy_source_first", 0x35EA7, COPY_OPENS, COPY_OPENS_SOURCE_FIRST),
     Patch("copy_way_out", 0x35F8F, COPY_OUT, COPY_OUT_FROM_BP),
+    # No save is begun on a disk with no room for it (the sequel's 70C4Dh)
+    Patch("save_needs_room", 0x6917D, *disk_checks(0x147C, 0x148F, bytes.fromhex("9a2a00d004"), 0x69211 - 0x6917D)),
     # A save that fails (no memory for its pieces, or a full disk) left the working file, DARKRUN.GFF, open (DS:13DAh 1), and
     # the next save took it for someone else's and didn't close it either. The file's list of pieces is written at the close
     # alone, so with one more thing on the ground that save said GAME SAVED and couldn't be read (played 2026-12-27: four things
@@ -2439,7 +2542,12 @@ PATCHES = (
     # shown "mul cx" (one item: "mov ax,cx / xor dx,dx", the list's jz at 83BE5h sent there) and DSCLOG's
     # PRICE_LINE writing DX:AX as "<number>$", then a jump past the sprintf (its far call left in place)
     Patch("stack_cost_test", 0x838AC, bytes.fromhex("8bc1f7eb660fb7c0"), bytes.fromhex("8bc1f7e352506658")),
-    Patch("stack_cost_charge", 0x838C1, bytes.fromhex("8bc1f7eb660fb7c0"), bytes.fromhex("8bc1f7e352506658")),
+    # ... The charge itself comes after the thing is given (839A2h, which leaves with the zero flag set only when the
+    # game's table of things was full and nothing was given): a refused purchase kept the money (ElWardoLoco's find;
+    # the sequel's purchase_refused). EAX holds the 32-bit cost from the test above
+    Patch("purchase_refused", 0x838C1, bytes.fromhex(
+        "8bc1f7eb660fb7c0bac0028ec26626290657039a6b0078051e68e12e9a7000780583c40456900ee8b70059eb"), bytes.fromhex(
+        "6650560ee8da0059bac0028ec266587428eb119a6b0078051e68e12eeb1300780583c404662629065703ebe7")),
     Patch("stack_price_one", 0x83BE5, bytes.fromhex("742c"), bytes.fromhex("7428")),
     Patch("stack_price_line", 0x83C0B, bytes.fromhex("508bc15af7ea8bc8511e68f82e"),
           bytes.fromhex("f7e1eb048bc131d2") + _site(PRICE_LINE, 3) + bytes.fromhex("eb0d")),
@@ -2926,6 +3034,14 @@ PATCHES = (
     # same way, and no key or click reached the game again. The 0 made 1: the second leaves the key to the first,
     # which reads until none is left. The same in the sequel (ravager.py's "keys_once")
     Patch("keys_once", 0x35608, bytes.fromhex("2ef6060a0000"), bytes.fromhex("2ef6060a0001")),
+    # A typed box (the save window's name, EBOX) takes the keys 20h-7Eh (32270h), and its text is drawn through the
+    # game's print routine (318EDh, 31AECh to 344C4h) as the format itself: a "%" took the next letter as an order,
+    # "%s" printing whatever a stray pointer met, "%c" nothing and "%C" writing a byte at a stray place in the font's
+    # data (seen: "A%sB%cX%CY" shown "AB" and "A ooKo 'BXY"; OpenDS's known-bugs 3.11). The box now refuses "%":
+    # "cmp di,25h / je refuse", then 20h-7Eh as "lea ax,[di-20h] / cmp ax,5Eh / jbe", the refusal's jump where it was.
+    # The same code in the sequel (ravager.py's "typed_percent")
+    Patch("typed_percent", 0x3227A, bytes.fromhex("83ff207303e9a7fe83ff7e7603e99ffe"),
+          bytes.fromhex("83ff25" "7408" "8d45e0" "83f85e" "7603" "e99ffe")),
 )
 
 
@@ -2935,8 +3051,8 @@ MENU_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith(
     ("menu_corner", "menu_frame", "menu_click", "menu_button_", "menu_map_")))
 
 
-from . import idle  # noqa: E402  (its patches are made with Patch)
-PATCHES += idle.patches(False)
+from . import idle, speciesenemy  # noqa: E402  (their patches are made with Patch)
+PATCHES += idle.patches(False) + speciesenemy.patches(False)
 
 
 class PatchError(Exception):

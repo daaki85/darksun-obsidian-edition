@@ -279,7 +279,7 @@ the one place for the sizes; the sections after them name the symbols only.
 | Conventional (0-9FFFh) | 640 KB | DOS and the shell 8 KB; the game the rest: 97 KB free with the map open (the unmodded game's 57 KB) |
 | C000h-C7FFh | 32 KB | the video BIOS (ROM) |
 | C800h-C9FFh | 8 KB | DOSBox's own tables (`DOS_PRIVATE_SEGMENT`, handed out from C800h up: to C8C0h with the game running) |
-| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 90.8 KB (93,008 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 16A5h) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); `UMB_KEPT`'s spare, below, is today's figure |
+| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 93.2 KB (95,488 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 1740h) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); `UMB_KEPT`'s spare, below, is today's figure |
 | F000h-FFFFh | 64 KB | the BIOS (ROM) |
 | 1 MB-1 MB+64 KB | 64 KB | the HMA (A20 on): DSCLOG's [far block](#the-far-block), 65,484 bytes, 36 free |
 | above | 31 MB (`memsize=32`) | XMS: the game's memory layer (VMEM) |
@@ -309,7 +309,7 @@ So DSCLOG's needs (`UMB_NEED`, sized for D00Ah-F000h) fit with about 10 KB less 
 ### The limits
 
 Each fails the build when passed (a negative `times`). The figures are the committed `dos/DSCLOG.EXE`'s,
-92,784 bytes: the 32-byte header, the segment's image of 64,640 and the tail's 28,112 (`TAIL_BYTES`).
+95,264 bytes: the 32-byte header, the segment's image of 65,216 and the tail's 30,016 (`TAIL_BYTES`).
 `test_dsclog_room` fails when this page gives another build's (`test_the_page_gives_this_builds_room`,
 which names each figure to write), so a change to the helper brings them level in the same commit.
 What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and the memory passes' logs
@@ -317,10 +317,10 @@ What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and th
 
 | Limit | Used | Room | Spare |
 |---|---|---|---|
-| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 63,648 + `AFTER_INSTALL` 992) | 64,640 bytes | 65,536 | 896 bytes: 640 past `test_dsclog_room`'s margin of 256 |
+| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 64,224 + `AFTER_INSTALL` 992) | 65,216 bytes | 65,536 | 320 bytes: 64 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
-| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 7,893 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 289 |
-| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 9,515 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 203 (about 3.2 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so by Daaki's choice (2026-11-29). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log reports it (`heapcheck.GHOST_LOW_LINE`) |
+| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 8,048 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 134 |
+| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 9,670 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 48 (about 0.8 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so by Daaki's choice (2026-11-29). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log reports it (`heapcheck.GHOST_LOW_LINE`) |
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
 | the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 64 names, 50 types | the same | 0: a new one raises both sides' count (the steps, both games: `names.py`'s docstring); it costs no resident memory (the game's tables are as long as the chunks) |
 
@@ -512,9 +512,10 @@ of their own.
 upper memory is one block, CA00h-EFFFh (9,728 paragraphs), and the game puts nothing there; the helper's
 block sits at CA0Ah, the see-through figures' at the top (352 paragraphs), and the rest between them is
 free (9,728 less `UMB_KEPT`, which **Now**, below, gives: about 33 KB). The
-build fails (`UMB_NEED`, `UMB_KEPT` at the file's end) if the helper as loaded, or as kept with the
-see-through block, outgrows the block without UMBPLUS.COM (D00Ah on, 8,182 paragraphs: its `UMB_ROOM`, which is
-DSCLOG's `UMB_PLAIN`).
+build fails (`UMB_NEED`, `UMB_KEPT` at the file's end) if the helper as loaded outgrows the block without UMBPLUS.COM
+(`UMB_PLAIN`: D00Ah on, 8,182 paragraphs), or as kept with the see-through block the one with it (`UMB_ROOM`: CA0Ah on, 9,718),
+as DSCLOG's. What is kept was held to the smaller block until 2026-12-28. Once it outgrows that, a DOSBox whose upper memory
+`UMBPLUS.COM` can't move may have no room for the see-through figures' block: they are drawn solid, and the dice log says so.
 
 The tail holds the item names past 256 (`ITEM_NAMES`, +196), the USE screen's lines (`SLOTS_TEXT`,
 +148, and `U_LINE`), the Look box's whole description (`LOOK_FULL`, +158; `SHOW_TAIL` tells
@@ -546,8 +547,8 @@ there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops a
 ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 bytes; 30
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 62,464, so 3,072 bytes of the segment free, 1,024 past `MARGIN`; `UMB_NEED` 7,838 and `UMB_KEPT` 8,121 paragraphs of the 8,182 (`UMB_PLAIN`, above);
-the tail 61,552 bytes of its own 65,536. Upper memory is the nearest limit: 61 paragraphs, 976 bytes, for the segment and the tail together. A port that needs more of the segment
+`IMAGE_END` 63,312, so 2,224 bytes of the segment free, 176 past `MARGIN`; `UMB_NEED` 8,054 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,337 of the 9,718 (`UMB_ROOM`);
+the tail 64,160 bytes of its own 65,536, so 1,376 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 128 paragraphs, 2,048 bytes, for both together. A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted):
@@ -598,6 +599,7 @@ What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted)
 | | the memory pass of that day: `DUST_BUILD` with its tables, `DUST_UNION` and `PAGE_SETUP` moved to the tail behind stubs, as DSCLOG's are (DSCLOG: the formation's marks, as here, and `SEG_MOVE`; 640 back) | 624 back | 656 |
 | | no effect on Mislead's double (`BERSERK_ADD`'s start) | - | 48 |
 | | Mislead cast again keeps the double (`MISLEAD_AGAIN`) | - | 32 |
+| | the ranger's species enemy: its to hit, its table and its window (`ENEMY_HIT`, `ENEMY_BITS`, `ENEMY_ASK`; DSCLOG 528 and 400) | 640 | 768 |
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
 `section tail` / `section image` pair around it, in place, so the lines round it are untouched) and
@@ -1067,7 +1069,8 @@ DOSBox-X are not given it.
 
 *The Dark Sun Recompiled section* (the Options tab, both games; `launch.recompiled_switches_env`, its settings
 `launch.WIDE_VIEW_SETTING` and the rest): the switches only the recompiled program reads, passed as its
-environment: Wide view off `DS_WIDE=0`, Smooth scrolling off `DS_WIDE_GLIDE=0`, Map zoom at the start
+environment: Wide view off `DS_WIDE=0`, Smooth scrolling off `DS_WIDE_GLIDE=0`, Full color light off `DS_WIDE_LIGHT=0`,
+Lighter map in Wake of the Ravager off `DS_WIDE_LIFT=0`, Richer map colors off `DS_WIDE_RICH=0`, Map zoom at the start
 `DS_WIDE_ZOOM` (2-5), Wake of the Ravager's map edge `DS_RAV_RIM_HZ` (20 or 15), Show FPS `DS_FPS=1 since T`
 (T the time its box was last clicked, `launch.FPS_SINCE`: F12's choice in the game goes over it until the next click, and a box
 clicked off again passes `0 since T`), MT-32 ROMs `DS_MT32_ROMS` (a
@@ -1377,6 +1380,7 @@ What is found as the saves are to be put back:
 | the game's own quick saves (`quicksave.py` picks the slot) | F5's and the autosave's slot | an empty slot first, then the oldest by rule 9; none while a date that is needed, or the order, can't be read; none where the game's folder can't be told (rule 10); never a slot that leads to another save, or is one file with one |
 | `quicksave.py` | `quick-saves.json`, the order the quick saves were made in | no save. One that can't be read or written leaves the order in the Loader's memory. A damaged one is made anew by a Loader that knows the order, never by one that doesn't: that one makes quick saves in free slots only, and a start that has to add to the note stops. Both say to delete it |
 | `sfxvolume.set_roster` | two volume bytes and the music bar's top in a roster | under the start's locks; a finished one only. No copy: nothing else in it changes. It keeps its date, by which `ownsaves.bring` takes the newer of two |
+| `sfxvolume.start_balanced` | the difficulty byte in Wake of the Ravager's roster, Easy made Balanced | under the start's locks; only while the game has no save in any of its folders. No copy, and it keeps its date, as `set_roster` |
 | `areanumbers.leave` | the numbers of the player's own maps, beside the saves | no save, but goes with them. Where the saves get a folder of their own, the numbers beside the game folder's saves are taken in there too (`fetch`), after those that are there already: numbers that can't be read are never given anew, the start is refused and says what to do |
 
 ## Reading and writing memory
@@ -1863,4 +1867,12 @@ The addresses are Shattered Lands'. The sequel is likely alike where nothing say
 | Wake: a base price of -100 to -1 makes a better price dearer (ElWardoLoco, 2026-12-27) | 9152Ah, 9163Dh | gave a shop such a price (no script of the game does) |
 | Wake: an item of 256 charges or more keeps only the low byte (ElWardoLoco, 2026-12-27; Shattered Lands the same, 721E4h) | 7A942h | gave an item so many (the most any has is 114) |
 | Wake: a drain of levels divides by nothing (ElWardoLoco, 2026-12-27) | 95D45h | let a drain of levels reach a member of the party (no spell or foe's does) |
+| Wake: Globe of Invulnerability's row in the table of areas is -38 (ElWardoLoco, 2026-12-29) | power 73; 92545h | gave the spell an area or an aim. It goes to its caster and never asks for the table; cast in play, it works |
+| Wake: what answers a blow asks the struck creature's kind of the striker (ElWardoLoco, 2026-12-29) | 87422h (its caller's test at 84D2Dh) | gave more creatures the Magma Golem's kind (10): an ordinary striker never comes here |
+| Wake: a side's number is used where the area table's two side bits are wanted (ElWardoLoco, 2026-12-29) | 91C4Ah | changed a row of the table: all 112 have both bits alike |
+| Wake: a thing of negative height is sorted wrongly (ElWardoLoco, 2026-12-29) | 26DAEh | placed a thing below the ground (no region has one) |
+| The sound bar shows its number with the sound off (ElWardoLoco, 2026-12-29) | 8B8BEh; Shattered Lands 7FA50h | only looks odd |
+| A load that fails isn't told (ElWardoLoco, 2026-12-29) | 7D8EDh; Shattered Lands 747ABh | changed how a save is read: the reader says itself what it couldn't read |
 | Wake: the draw of a tune never comes to the list's last (ElWardoLoco, 2026-12-27) | 1D6BEh, 1D839h | mended the draw: `areamusic.fights` counts on it to keep other maps' tunes out of a fight |
+| A script's search of the party (1F785h) looks at the pointer's thing only after member 3 (`cmp si,4`), so with no fourth member it never does (OpenDS's known-bugs 3.11, 2026-12-28) | 1F7BEh; the pointer is looked at only while 3972h:0Ah is set, which the routine at 22220h does for pointer 33h alone | made 3972h:0Ah reachable. In play (2026-12-28) it stayed 0 with an item held on the map, in the inventory and in every pointer mode, and Mirlon took his gem off the pointer from a party of three with the game's bytes and with a mend alike ([the play](../playtest/logs/2026-12-28-typed-percent.md)); no call to 22220h was found. A mend was written and tested (PR 1879's first commit, `hand_searched`) and left out |
+| Changing a map thing into another removes the old one before asking for the new: with no record free the old is gone and the script keeps its old number (OpenDS's known-bugs 3.11, 2026-12-28) | the overlay routine 80E4Ch (the removal's call at 80EE1h, the new one's at 80EFCh) | left an area with no free map record and then let a script change a thing there (not seen in play). Swapping the two calls is no small mend: the removal goes by the old thing's draw row (its record's +1, `DS:6694h` + 32 a thing), and adding the new thing first may move it |

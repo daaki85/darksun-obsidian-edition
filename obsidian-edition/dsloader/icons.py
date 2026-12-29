@@ -76,8 +76,9 @@ Rows = List[List[Optional[int]]]
 
 
 def decode(chunk: bytes) -> Rows:
+    from . import owncolors
     from .art import decode_frame
-    return [list(r) for r in decode_frame(chunk)[2]]
+    return owncolors.restored(decode_frame(chunk)[2])
 
 
 _ALIKE = re.compile(rb"(.)\1{2,127}", re.DOTALL)
@@ -107,6 +108,8 @@ def encode(rows: Rows) -> bytes:
     """A one-frame picture chunk, as the game's own: for each row with pixels its y, then its runs
     (x, its flags, the count, the data's length, the data packed: _pack), then FFh. A run is RUN_MOST
     pixels at most, as the game's; the flags: 80h the row's last run, 1 a run from x 256 on."""
+    from . import owncolors
+    owncolors.note(rows)
     height, width = len(rows), max((len(r) for r in rows), default=0)
     body = bytearray(struct.pack("<HH", width, height))
     for y, row in enumerate(rows):
@@ -1444,6 +1447,11 @@ def write_resources(source: str, dest: str) -> bool:
         added.update(weaponpages.chunks(chunks, objects_beside(source)))
     except (KeyError, ValueError, IndexError, StopIteration, struct.error):
         pass  # (no weapon pages: the panel as the game has it, the choice through the Loader)
+    from . import specieswindow
+    try:
+        added.update(specieswindow.chunks(chunks))
+    except (KeyError, ValueError, IndexError, StopIteration, struct.error):
+        pass  # (a RESOURCE.GFF with no psionicists' window to make it from)
     from . import kitpages
     try:
         added.update(kitpages.chunks(chunks))
@@ -1590,6 +1598,8 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     added.update(idle.chunks({**chunks, **added}, False, not breath))
     if breath:
         added.update(shapeanim.onward({**chunks, **added}, False))
+    from . import stillshine  # (the scrolls, fruits, rings and helms that lay still)
+    added.update(stillshine.chunks({**chunks, **added}, sprites.sg._RGB, False))
     from . import picturelimit
     added = picturelimit.within(chunks, added, False)  # (none too large to be drawn)
     out = with_chunks(data, added, room)

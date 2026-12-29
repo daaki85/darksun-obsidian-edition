@@ -641,15 +641,16 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   before and after. The count is the query's second test, `(72, 3)`, as
   the vase buyer's (GPL 71): without it the query answers only 1 or 0.
   If any count did not rise, it takes back the rest,
-  leaves the search unused and says "You can't carry any more! You put
-  everything back." Its items and the messages up to the last item come
+  leaves the search unused and says "<name> can't carry any more! You
+  put everything back.", with the searcher's name. Its items and the messages up to the last item come
   first, in their order. Its other actions (money, XP, flags, counters,
   fights), and any message after the last item, run only once every
   item fits. So a search tried again pays them once and never announces
   XP it didn't give.
+* A reply whose actions `move` the party to another map is left out of the menu during a fight.
 * A talk's `give` goes to the character talking, and a full pack drops
   it without a word too. The talk then counts the party's copies and,
-  with none, says "You can't carry any more!". A talk can't take its
+  with none, says "<name> can't carry any more!". A talk can't take its
   other actions back, so offer the item again while the party lacks
   it (`"unless":{"has":{"item":...}}`), as Toma does on the Cliff.
   When something changes hands for the item (a letter for a gem) or a
@@ -664,6 +665,7 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   Shattered Lands' own scrolls (1400 to 1418) the build asks for that many, so the whole scroll goes: taking 1 of an
   Enlarge scroll left it in the pack as a scroll of another spell (played, 2026-12-26). **Don't take object 1400**: a
   scroll a defiler dropped has that number too, whatever its spell.
+  A full pack's put-back asks for the whole of what was given, since the fruits hold a spell there too (2026-12-28).
 * A `loot` or `shop` list, and a talk's `give`, also take `{"gift": name}`. Act 1's earth elemental
   carries Kel's amulet this way and drops it where it dies. Loot needs a
   hostile creature or a chest. A peaceful one may carry it only when a
@@ -736,8 +738,8 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
   play. In an existing area, deleting an object shifts the later object numbers in the placement
   list, which can break the area's stock scripts. Use a free slot, or move the object out of the way.
   **Edit** changes height, flags and the signed object number.
-- **Colours.** Wake of the Ravager layouts can rename the map and change palette entries; a
-  Shattered Lands map keeps its source's colours.
+- **Name and colours.** `name` goes into the region in Wake of the Ravager (15 characters). In both games the Journal
+  and the quests use it. Only Wake's layouts can change palette entries: a Shattered Lands map keeps its source's colours.
 - **Menus.** `areaeditmenus.commands()` lists every menu line once: its name, action, tip, key, tick and when it can be
   used. The menus, the button bar (`BAR`), the keys and Help's list all come from it, so a new tool is one line there.
 - **What to click next.** A tool that waits for the map calls `Editor.ask(text)`, which also shows the line above the
@@ -747,7 +749,7 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
 - **A trigger just drawn** goes to its Scripts page (`StoryDialog`'s `drawn`), whose Apply puts it on the map.
 - **A map whose numbers another has taken since** (`arearenumber.py`): opening it offers it a free area number, and free
   places for the flags and counters that clash. The moves and sends inside it follow.
-- **Map names** are in `areaeditmaps.py` (Shattered Lands' by hand, the sequel's from `ravlog.REGIONS`).
+- **Map names** are in `areaeditmaps.py` (Shattered Lands' by hand, the sequel's from `ravlog.REGIONS`, an added map's from its layout).
 - **Undo and Redo** keep whole layouts, packed (`areaeditsteps.py`). Call `before()` ahead of a change and `commit()`
   after it. `commit()` takes back what can't be drawn and drops a step that changed nothing.
 - **The recovery copy** (`areaeditrecovery.py`) is `area-recovery-PID-TIME.json` beside the Loader: the layout, its
@@ -978,7 +980,9 @@ In a list, `reveal-ruler` gives the ruler's form to the first name only; the
 others are his court and turn into doppelgangers. `reveal-bound` is the same with
 the actor's `"bound"` stats laid over the `"unmasked"` ones (`{"ac":2}` while the
 face-binder holds him). Each form is built once, however many reveals name it.
-The change plays as a short walk one square south, so it needs that square
+In `attacked` and `killed` a reveal has no walk: each true form takes its disguise's place at once and the
+fight goes on (played, 2026-12-28). Give a disguise both, or one struck before its talk dies as the figure it
+wears, without the true form's treasure. In a talk or a trigger the change plays as a short walk one square south, so it needs that square
 open and the game running (the look pointer pauses it). The last walk's
 no-orders routine removes the temporary figures and starts the fight at the
 original squares.
@@ -1155,9 +1159,16 @@ thick, seed)` places it in clumps by the foot of its picture, nearer to walls as
 the bar in **Scripts**.
 
 The optional `door` names `from`, `outside`, `enter`, `inside` and `leave` in
-the order shown in the window. The Loader registers the two rectangles in the
-area scripts, adds party moves to an existing GPL script and gives each a
-GPLI entry so the return trip still works after loading. A new area doesn't
+the order shown in the window, or is a list of such doors (`areas.doors` reads both). The Loader registers the two
+rectangles in the area scripts, adds party moves to an existing GPL script and gives each a
+GPLI entry so the return trip still works after loading. A save knows a door by that entry, so each door past the
+first has an `id` of its own that stays as others go (`areas.with_door`). `from` can be an added map: that one counts as
+required, whichever of the two is built first, and its encounters' visit flags are cleared on the way out as this map's
+are. No door may bring the party onto a door another map has there (`areas.apart`):
+the Loader leaves out the map built later, and the editor refuses the door and tells of one in **Check area**. The editor
+shows an added map as its file was saved (`areapiece.shown`). In Wake of the Ravager a map of rooms (the Mines)
+starts with its first room's view limits, and the game's own doors set the right room's after the move. For a party from
+an added map the Loader opens the limits to the whole map instead (`ravview.py`). A new area doesn't
 inherit the source's story scripts. Only commit layouts you made yourself.
 
 **Save** writes one format (`layoutfile.text`): short values on one line, long
@@ -1545,7 +1556,7 @@ and its words 188–195, the story a party brings (`carried.WORDS`)
 | | Words | Long numbers | Flags in all |
 | --- | --- | --- | --- |
 | Shattered Lands | 147–189 and 194 (`SAVE` 30), 704 flags | 7–16 (`SAVE` 31), 320 | 1,024 |
-| Wake of the Ravager | 151–159 and 166–187 (`SAVE` 31), 496 flags | 16 (`SAVE` 32), 32 | 528 |
+| Wake of the Ravager | 151–159 and 166–185 (`SAVE` 31), 464 flags | 16 (`SAVE` 32), 32 | 496 |
 
 **Who has which.** The maps that ship take the long numbers first, then the words from the last (194, 189 and down), and
 leave 147 to 163 to a player's own: 2.21.7's editor gave those out from 147, and a save made on such a map would have its
@@ -1717,7 +1728,8 @@ unblocks counts as open.
 **Check all maps** (`areaset.py`) builds the shipped and staged layouts
 together in a temporary folder, a staged copy in place of its shipped one. It
 lists what a start would leave out, each map's own findings, flags no map sets
-or none tests, moves onto blocked ground or to a missing map, and how many
+or none tests (left out of the map's own findings here, as another map may use them. **Check area** asks
+`areaset.abroad` which), moves onto blocked ground or to a missing map, and how many
 saved numbers are free. From `obsidian-edition/`:
 
 ```

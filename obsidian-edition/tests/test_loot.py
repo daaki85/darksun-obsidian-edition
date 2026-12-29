@@ -22,6 +22,16 @@ def load_tests(loader, tests, pattern):
 
 
 class LootTests(unittest.TestCase):
+    def test_coin_piles_with_the_old_object_numbers(self):
+        record = bytearray(game.ITEM_SIZE)
+        struct.pack_into("<H", record, 6, 100)
+        for number in (1384, 1385, 1386, 1387, 1388, 1389, 1399):
+            struct.pack_into("<h", record, 0, -number)
+            self.assertEqual(loot.coins(self.gd, record), 100)
+        for number in (1383, 1390, 1397, 1400, 900):
+            struct.pack_into("<h", record, 0, -number)
+            self.assertEqual(loot.coins(self.gd, record), 0)
+
     def setUp(self):
         """The pickpocket tests' Guard's four things (a bag, a long sword, a key, boots) in a body
         (map thing 300, item 90, its list thing 450) instead of on him; Dag (member 0) alone in the
@@ -53,6 +63,11 @@ class LootTests(unittest.TestCase):
             thing, = struct.unpack_from("<h", rec, offset)
             out += [i for i, _ in ring.Items(self.gd).chain(thing, inside=False)]
         return out
+
+    def test_gone_member_gets_no_loot(self):
+        self.assertIn(0, loot._takers(self.gd))
+        self.m[CREATURES + game.CREATURE_STATUS] = 8
+        self.assertNotIn(0, loot._takers(self.gd))
 
     def test_take_all(self):
         lines, took, word = loot.take(self.gd, BODY, loot.ALL)
@@ -94,7 +109,7 @@ class LootTests(unittest.TestCase):
     def purse(self, *items):
         """ITEMS made heaps of 350 coins; an empty purse."""
         for item in items:
-            struct.pack_into("<h", self.m, ITEMS + item * game.ITEM_SIZE, -loot.COINS[8])
+            struct.pack_into("<h", self.m, ITEMS + item * game.ITEM_SIZE, -1387)
             struct.pack_into("<H", self.m, ITEMS + item * game.ITEM_SIZE + 6, 350)
         self.gd.add_money(-self.gd.money())
 

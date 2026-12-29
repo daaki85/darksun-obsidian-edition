@@ -80,6 +80,12 @@ BY_DAY = (worldlights.DARKNESS, worldlights.CONTINUAL)  # (... the continual lig
 WARM = {worldlights.COOL_TORCH: 1, worldlights.COOL_LANTERN: 2}  # (what one without them draws instead)
 DARK_PAGE = 9
 DARK_BANDS = (0.6, 0.46, 0.36)
+# Dark Sun Recompiled's wide map lights each dot in full color (its runtime/wide_light.h): told the hour's light itself in the
+# unused bytes after the program's name (guestmem.RECOMPILED_ADDR), which begin with EXACT_MARK in a program that reads them.
+# The tables below go on as they are: the game's own 320x200 picture is drawn with them.
+EXACT_AT, EXACT_MARK = 0xFFFD8, b"LIT1"
+EXACT_SIZE = 12
+BOOK_AT, BOOK_MARK = EXACT_AT + EXACT_SIZE, b"BOOK"  # (it draws lights as far as the Player's Handbook says: worldlights.BOOK)
 TAIL_SPAN = 1 + 256 * (DARK_PAGE + len(DARK_BANDS))  # (NIGHT_ON to the last of them)
 
 
@@ -94,6 +100,13 @@ def continual(gd, creature: int, offset: int, packed: bool = False) -> int:
         elif moonlight.wielded(item, sequel=bool(offset)):
             found.add(worldlights.CONTINUAL)
     return found.pop() if len(found) == 1 else 0
+
+
+def exact_record(rgb: Optional[Tuple[float, float, float]]) -> bytes:
+    """What Dark Sun Recompiled is told of the light RGB (None: the colours as they are): the mark, on or off, red, green and
+    blue in thousandths, and the sum of it all, so that one half written is not taken."""
+    out = EXACT_MARK + struct.pack("<B3H", rgb is not None, *(round(1000 * v) for v in rgb or (0, 0, 0)))
+    return out + bytes([sum(out) & 255])
 
 
 def bearers(gd, ravager: bool, offset: int) -> Dict[int, Tuple[int, int]]:
@@ -287,6 +300,7 @@ class NightTint:
         self._written: Optional[tuple] = None  # (the light, the palettes) of the table DSCLOG has
         self._table: Optional[bytes] = None  # that table (None: the pass off), so that a palette changed only in
         # the cycled colours (KEEP: never matched to) leaves it and the view as they are
+        self._exact: Optional[bytes] = None  # (exact_record's, as last written)
         self._redraw_at: Optional[float] = None
         self._at: Optional[int] = None  # NIGHT_ON's address once MARK is found before it; -1: not this helper's
 
@@ -388,7 +402,8 @@ class NightTint:
                         equipped = bytes(4)
                     if self.world_capable:
                         sky = (lambda square: self.under_sky(gd, square)) if indoor_npcs else None
-                        world = worldlights.profiles(gd, rv, daytime_sky=sky) if night or indoor_npcs else worldlights.EMPTY
+                        world = worldlights.profiles(gd, rv, daytime_sky=sky, wide=self._wide(guest)) \
+                            if night or indoor_npcs else worldlights.EMPTY
                         if self._bearers and (night or shroud):
                             borne = bytearray(world)
                             for thing, light in self._bearers.items():
@@ -397,9 +412,10 @@ class NightTint:
                             world = bytes(borne)
                         self._world_region = scene
                         # (who stands in a light, for NIGHT_HIT's shot in the dark: at night only)
+                        book = guest.read(BOOK_AT, len(BOOK_MARK)) == BOOK_MARK
                         if night:
-                            self.lit = worldlights.lit_things(gd, rv, world, equipped, self._radii(guest, at))
-                        self.dark = worldlights.dark_things(gd, rv, world, equipped) if shroud else set()
+                            self.lit = worldlights.lit_things(gd, rv, world, equipped, self._radii(guest, at), book)
+                        self.dark = worldlights.dark_things(gd, rv, world, equipped, book=book) if shroud else set()
                     self._poll_equipment_at = now + 0.25
                 else:
                     equipped = self._carriers
@@ -415,7 +431,7 @@ class NightTint:
         shroud = worldlights.DARKNESS in equipped or worldlights.DARKNESS in world[::2]
         lit = any(equipped) or world != worldlights.EMPTY
         want = (rgb, (own or palettes) if rgb is not None else None, lit, shroud, night)
-        changed = False
+        changed = self._tell_exact(guest, rgb)
         if want != self._written:
             table = None
             if rgb is not None:
@@ -471,6 +487,22 @@ class NightTint:
         if self._redraw_at is not None and now >= self._redraw_at:
             self._redraw_at = None
             gd.guest.write(tsr_hdr + self.view_redraw, struct.pack("<H", 1))  # (shadows.redraw's, at this helper's word)
+
+    @staticmethod
+    def _wide(guest) -> bool:
+        """Whether the game runs in Dark Sun Recompiled, whose map shows more than the game's own view."""
+        return guest.read(EXACT_AT, len(EXACT_MARK)) == EXACT_MARK
+
+    def _tell_exact(self, guest, rgb) -> bool:
+        """Dark Sun Recompiled told the light RGB; True for one it hadn't. Nothing is written in DOSBox's memory."""
+        record = exact_record(rgb)
+        if record == self._exact:
+            return False
+        first, self._exact = self._exact is None, record
+        if not self._wide(guest):
+            return False
+        guest.write(EXACT_AT, record)
+        return not first or rgb is not None
 
     def _radii(self, guest, at: int):
         """Each light kind's outer radius as the helper has it (dos/light_sizes.inc's 15 radii after

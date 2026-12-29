@@ -13,7 +13,7 @@ from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import combatlog, prismatic, ravager  # noqa: E402
+from dsloader import combatlog, prismatic, ravager, ravhigh, ravpriest  # noqa: E402
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_HOOK_INTR, UC_MODE_16
@@ -39,7 +39,9 @@ class Tables(unittest.TestCase):
             src = f.read()
         block = src[src.index("\npr_rows:"):src.index("\npr_target ") + 1]
         rows = re.findall(r"\n        dw (\d+) .*\n        db (.+?)(?: *;.*)?(?=\n)", block)
-        self.assertEqual(len(rows), len(prismatic.RAYS) + 1)  # (PR_NONE's last)
+        self.assertEqual(len(rows), len(prismatic.RAYS) + 2)  # (then PR_NONE's and a star's)
+        self.assertEqual(int(rows[ravpriest.STAR_ROW][0]), ravpriest.STAR_DAMAGE)
+        self.assertEqual(rows[ravpriest.STAR_ROW][1].split(",")[-1].strip(), hex(ravhigh.NO_SAVE).replace("a", "A"))
         for ray, (damage, fields) in zip(prismatic.RAYS, rows):
             self.assertEqual(int(damage), ray.damage, ray.name)
             made = prismatic.record(bytes(32), prismatic.RAYS.index(ray))

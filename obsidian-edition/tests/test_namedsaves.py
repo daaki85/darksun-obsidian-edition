@@ -68,7 +68,8 @@ class NamedSavesTests(unittest.TestCase):
         from unittest.mock import Mock, patch
         from dsloader import ravager, viewer
 
-        rav_save = build_gff({ravager.SHEETS_CHUNK: bytes(ravager.SHEETS_COUNT * ravager.SHEET_SIZE),
+        rav_save = build_gff({("SAVE", 5): bytes(4 * ravager.CREATURE_SIZE),
+                              ravager.SHEETS_CHUNK: bytes(ravager.SHEETS_COUNT * ravager.SHEET_SIZE),
                               namedsaves.NAME_CHUNK: b"Tyr\0"})
         for label, data in (("Tyr", rav_save), ("Pens", save("Pens"))):
             with self.subTest(label=label):
@@ -194,6 +195,29 @@ class NamedSavesTests(unittest.TestCase):
         self.assertEqual(namedsaves.slot_name(self.game, 1, 1), "Pens")
         self.assertFalse(os.path.exists(self.named))
 
+    def test_restore_rejects_a_wake_save_with_an_incomplete_party(self):
+        """Issue 1903: a cut-off party is refused before the slot is touched; whole, with either size of sheet, it goes in."""
+        def sample(creatures=4, size=ravager.SHEET_SIZE, sheet=0, spare=0):
+            table = bytearray(creatures * ravager.CREATURE_SIZE + spare)
+            table[ravager.creature_field(0x28)] = ord("D")  # (the leader's name, and the number of their sheet)
+            table[ravager.creature_field(0x04)] = sheet
+            return build_gff({CREATURE_CHUNK: bytes(table), ravager.SHEETS_CHUNK: bytes(ravager.SHEETS_COUNT * size),
+                              ("STXT", 1): b"Test\0"})
+        slot, copy = os.path.join(self.game, "SAVE01.SAV"), os.path.join(self.tmp.name, "short.SAV")
+        whole = sample()
+        self.put(self.game, "SAVE01.SAV", whole, 1000)
+        for bad in (sample(creatures=1), sample(sheet=17), sample(spare=5)):
+            self.put(self.tmp.name, "short.SAV", bad, 2000)
+            self.assertFalse(namedsaves.is_wotr_save(copy))
+            with self.assertRaises(ValueError):
+                namedsaves.restore(copy, self.game, 1, 1, self.named, wotr=True)
+            with open(slot, "rb") as f:
+                self.assertEqual(f.read(), whole)
+            self.assertFalse(os.path.exists(self.named))
+        for size in ravager.BACKUP:
+            self.put(self.tmp.name, "short.SAV", sample(creatures=5, size=size, sheet=16), 3000)
+            self.assertEqual(namedsaves.restore(copy, self.game, 1, 1, self.named, wotr=True), "Test")
+
     def test_cloud_saves_first(self):
         """GOG's cloud_saves (mounted over the folder) before the game folder's own."""
         cloud = os.path.join(self.game, "cloud_saves")
@@ -206,7 +230,8 @@ class NamedSavesTests(unittest.TestCase):
 
     def test_sequel_uses_root_for_restore_backups_and_quick_slots(self):
         def sequel(name):
-            return build_gff({ravager.SHEETS_CHUNK: bytes(ravager.SHEETS_COUNT * ravager.SHEET_SIZE),
+            return build_gff({("SAVE", 5): bytes(4 * ravager.CREATURE_SIZE),
+                              ravager.SHEETS_CHUNK: bytes(ravager.SHEETS_COUNT * ravager.SHEET_SIZE),
                               ("STXT", 1): name.encode() + b"\0"})
 
         cloud = os.path.join(self.game, "cloud_saves")

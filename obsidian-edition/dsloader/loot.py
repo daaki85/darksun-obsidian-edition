@@ -32,8 +32,8 @@ TSR_LOOT_SEQ, TSR_LOOT_THING, TSR_LOOT_MODE = 1846, 1848, 1850  # in DSCLOG's he
 OPEN = 0x05E6  # the game's DS: the container whose window is open (NONE: none)
 NONE = 9999
 ALL, NO_PLAIN_WEAPONS = 0, 1
-STATUS_GONE = (4, 5)  # (Dying, Dead)
-COINS = range(0x56D, 0x578)  # the objects that are money to the game's own click (5C0CEh, 5C131h)
+STATUS_GONE = (4, 5, 8)  # Dying, Dead, Gone
+COINS = frozenset({1384, 1385, 1386, 1387, 1388, 1389, 1399})  # worldgear.NAMELESS, the ceramic piles
 
 
 class Loot(NamedTuple):
@@ -164,7 +164,8 @@ def _destinations(gd: GameData, it: ring.Items, contents: int,
                 yield member, thing, cell
 
 
-def take(gd: GameData, thing: int, mode: int) -> Loot:
+def take(gd: GameData, thing: int, mode: int,
+         looted: Optional[Callable[[int, int, bytes], None]] = None) -> Loot:
     """Container THING's things into the party's backpacks, its coins into the purse (mode ALL or
     NO_PLAIN_WEAPONS)."""
     # (the gate held before the lists are read: the game busy with them, ItemsBusy, tried again in
@@ -197,6 +198,8 @@ def take(gd: GameData, thing: int, mode: int) -> Loot:
             gd.add_money(sum(purse.values()), write)
     for item in plan:
         icons.fit(gd, item)
+        if looted is not None:
+            looted(item, plan[item][0], it.item(item))
     for item in purse:
         ring.took(item, "coins into the purse")
     lines = [f"{gd.creature_name(m)} takes {_listed(n)}" for m, n in got.items()]

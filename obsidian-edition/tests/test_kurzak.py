@@ -143,6 +143,41 @@ class FountainTests(unittest.TestCase):
         self.assertEqual(k.with_fountain(script, FIELDS), script)
 
 
+class WayHomeTests(unittest.TestCase):
+    """Legcrusher's own orders (script 136) walk him home once Kurzak has met the party himself."""
+
+    def orders(self, home=k.HOME):
+        s = _Script()
+        s.op(0x17, STEP)
+        s.op(k.CASE, ("n", k.SENT), ("label", "warned"))
+        s.op(0x3A, ("var", 137, 37), ("var", 137, 38))
+        s.label("warned")
+        s.op(k.CASE, ("n", k.WARNED), ("label", "end"))
+        s.op(k.LOCATE, ("var", 137, 38))
+        s.op(k.WALK, ("n", home[0]), ("n", home[1]), ("var", 137, 38))
+        s.label("end")
+        s.op(k.CASES_END)
+        return s.bytes(end=True)
+
+    def test_every_step_past_his_sending(self):
+        script = self.orders()
+        out = k.with_way_home(script, FIELDS)
+        game, ops = gpl.decode(script, FIELDS), gpl.decode(out, FIELDS)
+        jump = next(o for o in ops if o.at == game[3].at)
+        self.assertEqual((jump.code, jump.args), (0x64, [("n", len(script))]))
+        added = [o for o in ops if o.at >= len(script)]
+        self.assertEqual([o.code for o in added], [0x18, 0x3E, k.LOCATE, k.WALK, 0x67, 0x64])
+        self.assertEqual(added[0].args, [("expr", [STEP, ">", ("n", k.SENT)])])
+        self.assertEqual([o.args for o in added[2:4]], [o.args for o in game[4:6]])  # (the game's own walk)
+        self.assertEqual(added[-1].args, [("n", game[6].at)])  # (the cases' end)
+        self.assertEqual(out[:game[3].at], script[:game[3].at])  # (sent, he fetches them as the game has it)
+        self.assertEqual(k.with_way_home(out, FIELDS, script), out)  # (once)
+
+    def test_left_alone_when_not_the_games(self):
+        for script in (self.orders(home=(1, 2)), call()):
+            self.assertEqual(k.with_way_home(script, FIELDS), script)
+
+
 class WatchTests(unittest.TestCase):
     """DEAD set once Legcrusher is seen dead; not while he lives, nor without the flags."""
 

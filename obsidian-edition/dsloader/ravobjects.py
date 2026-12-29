@@ -7,7 +7,7 @@ import struct
 from typing import Callable, Tuple
 
 from . import game, gff
-from .ravager import CREATURE_SIZE, creature_field
+from .ravager import CREATURE_SIZE, KEYS_SKIP, creature_field
 
 # Xarax's potion of free action (the walkthrough's bugs, 2026-11-28): his potions (GPL 229) are the sequel's
 # objects 31900-31930, but the one of free action, 31922, was never made: its 24,000 was paid and nothing
@@ -274,6 +274,34 @@ def item_names(chunks: gff.Chunks) -> gff.Chunks:
     return out
 
 
+def key_named(item: bytes) -> bytes:
+    """Item record ITEM with its key's own name (ravager.KEYS), else as it is."""
+    from .ravager import KEYS
+    if len(item) < ITEM_NAME + 2 or (key := -struct.unpack_from("<h", item)[0]) not in KEYS:
+        return item
+    return item[:ITEM_NAME] + struct.pack("<H", KEYS[key][0]) + item[ITEM_NAME + 2:]
+
+
+def key_names(chunks: gff.Chunks) -> gff.Chunks:
+    """OBJEX.GFF's (CHUNKS) keys, and those people carry, each with its own name (ravager.KEY_NAMES: the place it took
+    in the game's list); none where that list keeps its own names (ravager.KEYS_SKIP)."""
+    from . import dataitems
+    from .ravager import KEYS
+    out: gff.Chunks = {}
+    marks = [struct.pack("<h", -obj) for obj in KEYS]
+    for (kind, obj), data in chunks.items():
+        if kind != "RDFF" or not any(mark in data for mark in marks):
+            continue
+        try:
+            recs, end = dataitems.records(data)
+        except (ValueError, struct.error):
+            continue
+        fixed = [r._replace(data=key_named(r.data)) if r.kind == dataitems.ITEM else r for r in recs]
+        if fixed != list(recs):
+            out[("RDFF", obj)] = dataitems.chunk(fixed, end)
+    return out
+
+
 # The heap of 350 coins (object 908, one of the coins' 900-910) has the name number after theirs, a fountain's, so a
 # look at it said "Fountain" (the playtest's, 2026-12-27). It lies in two people's things as well (365, 516).
 COIN_HEAP, FOUNTAIN_NAME, COINS_NAME = 908, 9, 8
@@ -320,6 +348,55 @@ def still_script(chunks: gff.Chunks) -> gff.Chunks:
     return {key: data + STILL_STEP for key, data in chunks.items() if key[0] == "SCMD" and len(data) == SCRIPT_HEAD}
 
 
+# While the party is elsewhere in the Underdark, the slaves of its cells are turned into object 6260 (GPL 96 at 352h, back at
+# F1Ah), whose picture is the makers' stand-in: "mine3 plcr hus" in orange on purple. The game's own small view never
+# reached the cells from the next rooms. Recompiled's wide one does, from the laboratory (played 2026-12-28). Drawn as nothing.
+STAND_IN, STAND_IN_PICTURE, STAND_IN_SIZE = 6260, 1141, (56, 22)
+STAND_IN_FIX = "stand_in_picture"
+
+
+def stand_in_picture(chunks: gff.Chunks) -> gff.Chunks:
+    """The cells' stand-in's picture (STAND_IN_PICTURE) with nothing on it, for OBJEX.GFF's CHUNKS; none where it isn't the game's."""
+    from . import icons, idle
+    look, picture = chunks.get(("OJFF", STAND_IN)), chunks.get(("BMP ", STAND_IN_PICTURE))
+    if look is None or picture is None or struct.unpack_from("<H", look, icons.OJFF_ICON)[0] != STAND_IN_PICTURE \
+            or idle.frame_count(picture) != 1 or idle.frame_size(picture, 0) != STAND_IN_SIZE:
+        return {}
+    width, height = STAND_IN_SIZE
+    return {("BMP ", STAND_IN_PICTURE): icons.encode([[None] * width for _ in range(height)])}
+
+
+# The six mounds of the Clouds (region 42h) that a Beasthead Giant bursts out of: their picture's 21 frames are 64,828
+# bytes, more than the 37,600 the game draws (picturelimit.py), so the ground never opened and the giants came out of
+# nothing (ElWardoLoco's find, 2026-12-29). Its frames that differ least are left out, each shown as the one beside it for
+# as long: the open hole before the burst is the one after it.
+MOUND, MOUND_PICTURE, MOUND_FRAMES = 3330, 3154, 21
+MOUND_SHOWN = (0, 2, 2, 4, 4, 5, 20, 20, 20, 20, 10, 10, 12, 12, 14, 14, 16, 17, 18, 19, 20)  # (what each frame is now)
+MOUND_FIX = "cloud_mounds"
+
+
+def cloud_mounds(chunks: gff.Chunks) -> gff.Chunks:
+    """The mounds' picture small enough to be drawn, and its script; none where they aren't the game's."""
+    from . import icons, picturelimit
+    look, picture, script = (chunks.get(key) for key in (("OJFF", MOUND), ("BMP ", MOUND_PICTURE), ("SCMD", MOUND_PICTURE)))
+    if look is None or picture is None or script is None or picturelimit.fits(picture, True) \
+            or struct.unpack_from("<H", look, icons.OJFF_ICON)[0] != MOUND_PICTURE \
+            or struct.unpack_from("<H", picture, 4)[0] != MOUND_FRAMES:
+        return {}
+    ends = [*struct.unpack_from(f"<{MOUND_FRAMES}I", picture, 6), len(picture)]
+    kept = sorted(set(MOUND_SHOWN))
+    places, body, head = [], b"", 6 + 4 * len(kept)
+    for frame in kept:
+        places.append(head + len(body))
+        body += picture[ends[frame]:ends[frame + 1]]
+    steps = bytearray(script)
+    for at in range(SCRIPT_HEAD, len(steps), len(STILL_STEP)):
+        if steps[at] < MOUND_FRAMES and not steps[at + 2] & picturelimit.JUMP:
+            steps[at] = kept.index(MOUND_SHOWN[steps[at]])
+    return {("BMP ", MOUND_PICTURE): struct.pack(f"<IH{len(kept)}I", head + len(body), len(kept), *places) + body,
+            ("SCMD", MOUND_PICTURE): bytes(steps)}
+
+
 PRICES_FIX = "item_prices"
 
 
@@ -329,17 +406,64 @@ def item_prices(chunks: gff.Chunks) -> gff.Chunks:
     return itemprices.repriced_chunks(chunks, {}, itemprices.sequel_price)
 
 
+# The Veiled Alliance's two staircases (area 33h): the drawn steps were wall, and a click on them did nothing (the
+# playtest of 2026-12-28). The steps are floor now, and the walk-in box at their foot (ravscripts' alliance_stairs_east
+# and _west) covers those the hall's floor touches past the rail: the game steps between two walls' corners. The top two
+# squares stay wall, since a party stepping over the rail there would stand on them outside the box.
+ALLIANCE, ALLIANCE_AREA = "RGN033.GFF", 0x33
+ALLIANCE_STAIRS_FIX = "alliance_stairs"
+STAIRS_BOXES = ((5, 47), (69, 47))  # the boxes' own upper squares: one on each floor
+STAIRS_STEPS = ((0, 0), (-1, 0), (-1, -1), (-2, 0), (-2, -1), (-3, -1), (-3, -2), (-4, -3))  # from there, up to the left
+MAP_COLUMNS, FLOOR = 128, 0
+
+
+def alliance_stairs(chunks: gff.Chunks) -> gff.Chunks:
+    """The Alliance's walk map with the steps as floor; none where a step isn't wall (another map)."""
+    key = "GMAP", ALLIANCE_AREA
+    grid = bytearray(chunks.get(key, b""))
+    for left, top in STAIRS_BOXES:
+        for dx, dy in STAIRS_STEPS:
+            at = (top + dy) * MAP_COLUMNS + left + dx
+            if at >= len(grid) or grid[at] not in (0x40, 0xC0):
+                return {}
+            grid[at] = FLOOR
+    return {key: bytes(grid)}
+
+
+# The Sorrows' gate guard, Gargal: a knee-high heap of rubble south-west of him was a full wall (C0h: no way through and
+# nothing seen past it), so a look at him from behind it said NO LINE OF SIGHT with him in plain view (the playtest of
+# 2026-12-28). The heap stops steps only now (40h), as furniture does.
+SORROWS_AREA, HEAP_SIGHT_FIX = 0x45, "sorrows_heap_sight"
+HEAP_COLUMNS, HEAP_ROWS = range(110, 115), (83, 84)
+WALL, NO_WAY = 0xC0, 0x40
+
+
+def sorrows_heap(chunks: gff.Chunks) -> gff.Chunks:
+    """The Sorrows' walk map with the rubble beside the gate guard seen over; none where it isn't wall (another map)."""
+    key = "GMAP", SORROWS_AREA
+    grid = bytearray(chunks.get(key, b""))
+    heap = [row * MAP_COLUMNS + column for row in HEAP_ROWS for column in HEAP_COLUMNS]
+    if len(grid) <= heap[-1] or any(grid[at] != WALL for at in heap):
+        return {}
+    for at in heap:
+        grid[at] = NO_WAY
+    return {key: bytes(grid)}
+
+
 # The regions' mends, by file: each (its name, as a SKIP takes it; the chunks it makes from the region's)
-REGION_MENDS = {SORROWS: ((SORROWS_BAGS_FIX, sorrows_bags),)}
+REGION_MENDS = {SORROWS: ((SORROWS_BAGS_FIX, sorrows_bags), (HEAP_SIGHT_FIX, sorrows_heap)),
+                ALLIANCE: ((ALLIANCE_STAIRS_FIX, alliance_stairs),)}
 REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, beside ravfigures.REGIONS')
 
 # The game's objects mended, each (its name, as a SKIP takes it; the chunks it makes from OBJEX.GFF's, none where
 # there's nothing to do): Xarax's potion of free action, the intellect devourers' resistance class, the crystal
-# rod's picture, the four pictureless magic items', the Ioun Stone that did nothing, the named items' names,
-# the crypt's bracelet of Mind Bar, the coins named Fountain, the animation with no step, the prices out of line
+# rod's picture, the four pictureless magic items', the Ioun Stone that did nothing, the named items' names, the keys',
+# the crypt's bracelet of Mind Bar, the coins named Fountain, the animation with no step, the cells' stand-in picture,
+# the Clouds' mounds, the prices out of line
 OBJECT_MENDS: Tuple[Tuple[str, Callable[[gff.Chunks], gff.Chunks]], ...] = (
     ("great_feyr", great_feyr),
     (FREE_ACTION_POTION_FIX, free_action_potion), (DEVOURER_FIX, devourer_objects),
     (CRYSTAL_ROD_FIX, crystal_rod_picture), (PICTURELESS_FIX, pictureless_items),
-    (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names), (MIND_BAR_FIX, mind_bar_bracelet),
-    (COIN_NAME_FIX, coin_heap_name), (STILL_SCRIPT_FIX, still_script), (PRICES_FIX, item_prices))
+    (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names), (KEYS_SKIP, key_names), (MIND_BAR_FIX, mind_bar_bracelet),
+    (COIN_NAME_FIX, coin_heap_name), (STILL_SCRIPT_FIX, still_script),
+    (STAND_IN_FIX, stand_in_picture), (MOUND_FIX, cloud_mounds), (PRICES_FIX, item_prices))

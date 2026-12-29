@@ -149,7 +149,7 @@ class BoxTests(unittest.TestCase):
         log_reads = {"monster_info": log.monster_info, "floating_names": log.floating_names,
                      "starting_gear": log.starting_gear, "hit_chance": log.hit_chance, "hit_hover": log.hit_hover,
                      "aoo_count": log.aoo_count, "night_tint": log.night_tint, "move_back": log.move_back,
-                     "strong_spells": log.strong_spells, "death_rules": log.deaths.on,
+                     "strong_spells": log.strong_spells, "death_rules": log.deaths.on, "species_enemy": log.species.on,
                      "quick_save": log.quicksave.keys,
                      "autosave": log.quicksave.auto, "vulture": log.vulture_on,
                      "defiler_scrolls": log.defiler_scrolls, launch.NEW_ITEMS: log.arena_ring,
@@ -164,6 +164,9 @@ class BoxTests(unittest.TestCase):
                     ("steady_pace", "the sequel's copy"): not set(gamepatch.STEADY_PACE) <= skip,
                     (launch.WIDE_VIEW_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE") != "0",
                     (launch.GLIDE_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_GLIDE") != "0",
+                    (launch.LIGHT_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_LIGHT") != "0",
+                    (launch.LIFT_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_LIFT") != "0",
+                    (launch.RICH_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_RICH") != "0",
                     (launch.FPS_SETTING, "Dark Sun Recompiled"): env.get("DS_FPS", "").startswith("1"),
                     (launch.FULL_LOG_SETTING, "Dark Sun Recompiled"): env.get("DS_LOG") == "full"})
         with mock.patch.object(launch, "recompiled_now", return_value=None), mock.patch.dict(os.environ):

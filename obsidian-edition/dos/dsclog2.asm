@@ -1040,7 +1040,9 @@ shape_turn dw 0                 ; +2152 the Loader's, with ARROWS_REPLY: 1 the c
 shape_powers times 4 dw 0xFFFF  ; +2154 the Loader's: the power each member's last attack casts as a beast (its poison)
 shape_saves times 4 db 0        ; +2162 the Loader's: what a foe adds to its save against that power (SHAPE_SAVE; DSCLOG's +1910)
 over       times 4 dw 0         ; +2166 how far below 0 hit points party member N's blows went, all added up (OVER_COUNT; DSCLOG's +1914)
-hdr_end:                        ; +2174 (HDR_LEN: the header's end; new words go above this line)
+storm_off  dw st_in             ; +2174 offset of ST_IN in the tail (who is in a Storm of Vengeance's winds: RavDiceLog's
+                                ;      missiles that miss whatever the d20, HELD_HIT_STORM's)
+hdr_end:                        ; +2176 (HDR_LEN: the header's end; new words go above this line)
 align 16
 kind     dw 0                   ; the entry kind RECORD writes (0: a rand() call)
 extra    dw 0                   ; RECORD's +186 (none yet)
@@ -3764,6 +3766,12 @@ unlook:
         cmp byte [cs:showing], 0
         jne .out
         mov byte [cs:look_pending], 0
+        mov bx, [bp]            ; closed by one of the box's own actions (talk, use, take: the calls that return
+        mov ax, [ss:bx + 2]     ;   400h to 4FFh past here): the player has chosen, so no description comes
+        mov bx, sp              ;   between the click and what it does
+        sub ax, [ss:bx + 34]
+        cmp ah, 4
+        je .out
         inc word [cs:unlook_count]
         mov word [cs:show_text], look_full
         mov byte [cs:show_tail], 1      ; (LOOK_FULL: the tail's)
@@ -5104,6 +5112,20 @@ HELD_OUT_COLD equ 3
 CREATURE_STATUS equ 0x14
 FIGHTERS_SEG  equ 0x3F49 - 0x47E0   ; (the combatants' segment less DS's)
 FIGHTERS_OFF  equ 0x0C33
+; HELD_HIT_STORM: HELD_HIT, but a missile in a Storm of Vengeance's winds misses whatever the d20 and the target (the d20
+; made a 1, as for the cloak below). Not on the shot that starts a fight, as Reverse Winds'.
+held_hit_storm:
+        call pp_fighting
+        jz held_hit
+        push word st_spoils_t
+        call tail_call
+        jnc held_hit
+        mov word [bp - 6], 1
+        push bx
+        mov bx, sp
+        and word [ss:bx + 6], ~0x40     ; (past BX, the way back: the INT's flags)
+        pop bx
+        iret
         SHARED_held_hit
 ; CLOAK OF DISPLACEMENT (the Grey Isles', the maze ruler's; the user's item, 2026-12-22, by the DMG): worn on the
 ; back, an item whose power is Displacement. The game's effect of it (29) makes AC 2 better; here the rest,
@@ -5364,12 +5386,12 @@ el_own_second:
         cmp cl, 3
         ja .no
         mov si, [bp + 0x0A]
-        cmp si, NS_WHIRL                ; (Whirlwind, the air's: the new spells' rule on)
-        jne .native
-        test byte [cs:rules], RULE_NEW_SPELLS
-        jz .no
-        test cl, cl                     ; (air: the second sphere 1 before the DEC)
-        jz .yes
+        mov ax, si
+        call priest_info                ; (the mod's: AL its sphere byte)
+        jnc .native
+        shr al, cl
+        test al, 1
+        jnz .yes
         jmp .no
 .native:cmp si, PRIEST_FIRST
         jb .no
@@ -5565,6 +5587,8 @@ kit_cast_level:
         je .new_priest              ; (Whirlwind and Restore Youth: priest spells, SL's SKY_LEVEL's too)
         cmp bx, NS_FIRST + NS_COUNT
         jb .wizard                  ; (the new wizard spells: SL's ARC_LEVEL's too)
+        cmp bx, NP_END
+        jb .new_priest
         jmp .out
 .priest:
         cmp bx, PRIEST_END
@@ -5697,6 +5721,8 @@ cure_more:
 ; move done. (Prismatic Spray's damage is its ray's: PR_NEXT, the tail's.)
 avenger_area:
         cmp di, PR_SPELL
+        je pr_next_s
+        cmp di, NP_STARS
         je pr_next_s
         push bx
         call av_cause
@@ -7250,38 +7276,75 @@ ns_knows:
 ; Loader's. The game's spell routines take them as priest spells (NS_CMP's NS_PRIEST_AS), its sphere test
 ; (PRIEST_SPHERE, below) as their spheres', and the USE screen's 6th-level list (NS_LIST) has them for a priest
 ; who casts them.
+; And the 9th- and 10th-level ones for the elements that had none (ravpriest.py; Daaki's picks, 2026-12-28): THE HIGH
+; PRIEST SPELLS below has what each does.
 NS_WHIRL equ 326
 NS_YOUTH equ 327
-SPHERE_AIR   equ 0x01               ; (a spell's sphere byte, SPHERES_OFF's: air)
-; PRIEST_NEW: CF set if spell AX is Whirlwind or Restore Youth and the new spells' rule is on. All kept.
+NP_STARS   equ 338                  ; (Shooting Stars, the fire's 9th; past the wizards' last, NS_FIRST + NS_COUNT)
+NP_STORM   equ 339                  ; (Storm of Vengeance, the water's 9th)
+NP_BARRIER equ 340                  ; (Mountainous Barrier, the earth's 9th)
+NP_SWARM   equ 341                  ; (Elemental Swarm, every element's 10th)
+NP_END     equ 342                  ; (past the last new spell of all)
+; PRIEST_NEW: CF set if spell AX is one of the mod's priest spells (NP_TABLE) and the new spells' rule is on. All kept.
 priest_new:
-        test byte [cs:rules], RULE_NEW_SPELLS
+        push ax
+        call priest_info
+        pop ax
+        ret
+; PRIEST_INFO: PRIEST_NEW's, with AL its sphere byte and AH its level where CF is set (AX kept where not).
+priest_info:
+        push word priest_info_t
+        call tail_call
+        ret
+section tail
+np_table:                           ; (each: the spell, its sphere byte as SPHERES_OFF's, its level)
+        dw NS_WHIRL
+        db 0x01, 6
+        dw NS_YOUTH
+        db COSMOS_BIT, 6
+        dw NP_STARS
+        db 0x04, 9
+        dw NP_STORM
+        db 0x08, 9
+        dw NP_BARRIER
+        db 0x02, 9
+        dw NP_SWARM
+        db 0x0F, 10
+np_table_end:
+priest_info_t:
+        push gs
+        call seg_gs
+        push bx
+        test byte [gs:rules], RULE_NEW_SPELLS
         jz .no
-        cmp ax, NS_WHIRL
-        jb .no
-        cmp ax, NS_YOUTH
-        ja .no
-        stc
-        ret
+        mov bx, np_table
+.each:  cmp ax, [cs:bx]
+        je .yes
+        add bx, 4
+        cmp bx, np_table_end
+        jb .each
 .no:    clc
+        jmp .out
+.yes:   mov ax, [cs:bx + 2]
+        stc
+.out:   pop bx
+        pop gs
         ret
+section image
 ; PRIEST_SPHERE (site 222): 62B45h's "test es:[si+7D3h],cl" (62BC6h: spell SI's sphere byte met by the class's
-; CL, ZF the answer): for Whirlwind and Restore Youth, past the table's end, their own spheres (air's, and the
+; CL, ZF the answer): for the mod's priest spells, past the table's end, their own (NP_TABLE: Restore Youth's the
 ; druids' COSMOS_BIT as Heal's and Harm's: Shattered Lands' Restore Youth is the druids' and a Healer's, whose
 ; HEALER_COSMOS has it in COSMOS_MORE); the test's flags into the INT's frame.
 priest_sphere:
         push ax
         mov ax, si
-        call priest_new
-        pop ax
+        call priest_info
         jnc .native
-        cmp si, NS_WHIRL
-        jne .cosmos
-        test cl, SPHERE_AIR
+        test cl, al
+        pop ax
         jmp .flags
-.cosmos:test cl, COSMOS_BIT
-        jmp .flags
-.native:test [es:si + SPHERES_OFF], cl
+.native:pop ax
+        test [es:si + SPHERES_OFF], cl
 .flags: push bp
         mov bp, sp
         push ax
@@ -7309,10 +7372,29 @@ ww_start:
         call ww_pass
         pop gs
         ret
-; WW_CAST (PROBE_CAST's, TAIL_CALL): a Whirlwind cast: none of its creatures hit yet this round, its places anew.
-ww_cast:
+; CAST_FIRST (PROBE_CAST's, TAIL_CALL): what a cast wants done before it is recorded; CF set if it is refused.
+conjure_hands:                          ; (CONJURE_GATE's: BX the creature. Full when both hands are, any item)
+        mov al, ANY_ITEM + RIGHT_HAND
+        call .held
+        jnc .ret
+        mov al, ANY_ITEM + LEFT_HAND
+.held:  push word melee_in
+        call seg_call
+.ret:   ret
+conjured db 126, 134, 144, 177          ; (Shillelagh, Flame Blade, Bramblestaff, Magma Blade: either hand, 66726h)
+CONJURED equ $ - conjured
+WEAPON_IN_HAND equ 0x098D               ; DS: "Failed, weapon in hand"
+        SHARED_conjure_gate WEAPON_IN_HAND, 0x466A - DGROUP, CREATURES_PTR, CREATURE_SIZE, CREATURE_FLAGS
+cast_first:
+        cmp word [bp + 0x0A], NP_STARS
+        jae np_cast
+        cmp word [bp + 0x0A], NS_WHIRL
+        jne conjure_gate
+; WW_CAST: a Whirlwind cast: none of its creatures hit yet this round, its places anew. (CF clear)
         call ww_clear_hits
-        jmp whirl_clear
+        call whirl_clear
+        clc
+        ret
 ; WW_BIT: TANGLE_BIT's, for the tail. Others kept.
 ww_bit:
         push cx
@@ -7565,6 +7647,7 @@ PR_ROW       equ 2 + PR_FIELDS
 PR_KINDS     equ 2 + 8                  ; (a row's damage kinds: PR_AT's 1Ah and 1Bh)
 PR_BLIND     equ 7                      ; (PR_ROWS' places after the seven rays)
 PR_NONE      equ 8
+PR_STAR      equ 9
 pr_at        db 0x04, 0x05, 0x06, 0x07, 0x08, 0x11, 0x12, 0x19, 0x1A, 0x1B, 0x1F ; (the record's bytes a row sets)
 ; a row (dsloader/prismatic.py's RAYS): the damage; then the time's dice, a level and unit (F1D8h: until cured),
 ; the save's bits (40h half, C0h none of it; 02h of the mind), the effect, the damage's kinds, the save byte
@@ -7587,6 +7670,8 @@ pr_rows:
         db 0x42, 0x00, 0x00, 0x3C, 0x00, 0x00, 0x40, 10, 0x00, 0x02, 0xA0
         dw 0                            ; PR_NONE
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0, 0x00, 0x02, 0xA0
+        dw 48                           ; PR_STAR (Shooting Stars' own: fire and the blow, no save)
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0, 0x12, 0x02, 0xA0
 pr_target    dw 0xFFFF                  ; (the creature being struck, ...
 pr_left      dw 0                       ;   its rays still to come, PR_QUEUE's first PR_LEFT, ...
 pr_rays      dw 0                       ;   how many colours it has in all, 1 or 2, ...
@@ -7597,11 +7682,15 @@ pr_row_at    dw pr_rows
 pr_on        db 0                       ; (1: a ray at work, between PR_NEXT and PR_DONE)
 pr_held      db 0                       ; (1: PR_KEPT holds the record's own bytes)
 pr_kept      times PR_FIELDS db 0
+pr_which     dw PR_SPELL                ; (whose record the row at work goes in)
 pr_next:
         sti
         pushad
         push es
         call pr_back
+        mov [cs:pr_which], di
+        cmp di, NP_STARS
+        je star_next
         mov di, [bp - 0x1A]
         cmp word [cs:pr_left], 0
         je .new
@@ -7611,13 +7700,16 @@ pr_next:
 .ray:   dec word [cs:pr_left]
         mov bx, [cs:pr_left]
         movzx dx, byte [cs:pr_queue + bx]
+pr_strike:                              ; (DX the row, DI the creature; the frame, ES and PUSHAD on the stack)
         imul si, dx, PR_ROW
         add si, pr_rows
         mov [cs:pr_row_at], si
         mov byte [cs:pr_on], 1
         call pr_set
+        cmp dx, PR_STAR                 ; (told as it was chosen: STAR_NEXT)
+        je .put
         call pr_say
-        mov ax, [cs:si]
+.put:   mov ax, [cs:si]
         mov [bp - 0x14], ax
         mov [bp - 0x16], ax
         les bx, [bp - 0x12]
@@ -7630,8 +7722,10 @@ pr_done:
         mov ah, 0
         or [bp - 0x22], ax
         cmp di, PR_SPELL
+        je .ours
+        cmp di, NP_STARS
         jne .out
-        sti
+.ours:  sti
         pushad
         push es
         mov byte [cs:pr_on], 0
@@ -7649,6 +7743,7 @@ pr_done:
 .out:   iret
 pr_load:
         mov [PR_CURRENT], si
+        call st_load                    ; (the storm's stage put in its record)
         cmp byte [cs:pr_on], 0
         je .out
         call pr_set
@@ -7719,7 +7814,7 @@ pr_hd:
 ; PR_SET: the ray's row (PR_ROW_AT) put in the Spray's record, its own bytes kept (PR_KEPT); PR_BACK: they are
 ; put back. Nothing while the buffer holds another spell's. All registers kept.
 pr_set:
-        cmp word [PR_CURRENT], PR_SPELL
+        call pr_ours
         jne .ret
         pusha
         xor si, si
@@ -7739,7 +7834,7 @@ pr_back:
         cmp byte [cs:pr_held], 0
         je .ret
         mov byte [cs:pr_held], 0
-        cmp word [PR_CURRENT], PR_SPELL
+        call pr_ours
         jne .ret
         pusha
         xor si, si
@@ -7751,6 +7846,13 @@ pr_back:
         jb .each
         popa
 .ret:   ret
+; PR_OURS: ZF set while the buffer holds PR_WHICH's record. All registers kept.
+pr_ours:
+        push ax
+        mov ax, [cs:pr_which]
+        cmp [PR_CURRENT], ax
+        pop ax
+        ret
 ; PR_SAY: row DX at creature DI recorded (MN_RAY; PR_NONE is not). All registers kept.
 pr_say:
         cmp dx, PR_NONE
@@ -7759,7 +7861,7 @@ pr_say:
         push gs
         xor cx, cx
         cmp dx, PR_BLIND
-        je .put
+        jae .put
         inc word [cs:pr_said]
         cmp word [cs:pr_rays], 2
         jb .put
@@ -7817,6 +7919,7 @@ ms_setup:
         popad
         iret
 ms_spend:
+        CONJURE_KEEP                    ; (a conjured weapon refused: CONJURE_GATE)
         cmp word [bp + 6], 0
         jne .spent
         cmp byte [cs:ms_pending], 0     ; (a cancel: 1 if shots were taken)
@@ -7882,11 +7985,21 @@ ww_setup:
         mov ax, [cs:bx + 6]
         or ax, ax
         jz .same
-        mov [es:di + 6], ax
+        mov [es:di + 7], ax            ; (+6: how far its copies crowd to its middle)
 .same:  add bx, 8
         cmp bx, hs_areas_end
         jb .hs
         mov word [es:WA_AREA * 18 + 3], WA_PICTURE ; (Wall of Ash: its own ridge in place of Wall of Fire's flames)
+        or byte [es:NP_STORM_AREA * 18 + 2], 0x10
+        mov word [es:NP_STORM_AREA * 18 + AREA_TIME], NP_STORM_TIME
+        mov word [es:RW_AREA * 18 + AREA_TIME], RW_TIME
+        mov word [es:RW_AREA * 18 + AREA_UNIT], RW_UNIT
+        mov word [es:NP_BARRIER_AREA * 18 + AREA_TIME], NP_BARRIER_TIME
+        mov word [es:NP_BARRIER_AREA * 18 + AREA_UNIT], NP_BARRIER_UNIT
+        or byte [es:NP_BARRIER_AREA * 18 + 2], 1 ; (a wall that acts too: its rock strikes who stands where it rises)
+        mov word [es:NP_STARS_AREA * 18 + 3], NP_STARS_PICTURE     ; (the priests' three: priestart's)
+        mov word [es:NP_STORM_AREA * 18 + 3], NP_STORM_PICTURE
+        mov word [es:NP_BARRIER_AREA * 18 + 3], NP_BARRIER_PICTURE
         mov word [es:RW_AREA * 18 + 3], RW_PICTURE ; (Reverse Winds: its own swirl, not Insect Host's swarm)
         push cs
         pop ds
@@ -7958,11 +8071,34 @@ fx_setup:
 ; an area of its own. Each its template's (the offset in the copy), the place it takes (one the game's records
 ; never use: Return to Earth's, Soothe's, Thorns of Binding's, Summon Insects' and Creeping Doom's, none of whose
 ; records name it), the new spell, and its width and height (0: the template's).
+NP_STARS_AREA   equ 0x13                ; (three more places none of the game's records names)
+NP_STORM_AREA   equ 0x3C
+NP_BARRIER_AREA equ 0x54
+NP_HOLD_BACK    equ 0x8052E + 3 - CAST_OVERLAY ; (the way back's IP at NP_HOLD's place)
+NP_HOLD_TICKS   equ 3                   ; (of 18.2 a second: a second in all)
 WA_AREA equ 0x42
 RW_AREA equ 0x5F
 RW_PICTURE equ 0x20DA                   ; (its own area's +3, the pink swirl)
+; A lasting area stays by its row, not by its spell's record (7EA16h): (the caster's level x bits 12-15, and bits 2-7
+; dice of bits 8-11 sides) of the word at +0Ah, times the seconds at +0Ch
+AREA_TIME     equ 0x0A
+AREA_UNIT     equ 0x0C
+NP_STORM_TIME equ 0x0101 | 9 << 2       ; (9d1 rounds: it acts at 10 rounds' starts, its last as it ends, played; Stinking
+                                        ;   Cloud's row gave one a level)
+RW_TIME       equ 0x1100                ; (10 turns a level, Dragon Kings p. 128: Insect Host's row gave it 36 turns)
+RW_UNIT       equ 6000
+NP_BARRIER_TIME equ 0x0101 | 60 << 2    ; (a day, Dragon Kings p. 130: Wall of Stone's stands for good)
+NP_BARRIER_UNIT equ 86400 / 60
 DS_SPELL equ 232
 WA_PICTURE equ 8434                     ; (ashart.OBJECT)
+NP_STARS_PICTURE   equ 8435             ; (priestart.STARS, STORM, BARRIER)
+NP_STORM_PICTURE   equ 8436
+NP_BARRIER_PICTURE equ 8437
+NP_FRAMES          equ 4                ; (priestart.FRAMES)
+NP_RISING          equ 3                ; (priestart.RISING)
+NP_BOLT_FRAME      equ 1                ; (priestart.BOLT_FRAME)
+NP_BOLT_STEP       equ 5                ; (a cloud's place in the 16 moves on by this)
+NP_CLOUD_BACK      equ 9                ; (the clouds: copies this far behind the area's middle, of 17 at most)
 hs_areas:
         dw 0x2D * 18, 0x4C * 18, NS_FIRST + 8, 0          ; Lightning Storm: Chain Lightning's
         dw 0x3A * 18, 0x4D * 18, NS_FIRST + 10, 0         ; Tempest: Meteor Swarm's (3 squares every way)
@@ -7976,6 +8112,9 @@ hs_areas:
         dw 0x61 * 18, RW_AREA * 18, RW_SPELL, 0           ; Reverse Winds: Insect Host's lasting cloud (its own, 5Fh,
                                                           ;   touched nobody), its own swirl kept (RW_PICTURE)
         dw 0x0A * 18, 0x60 * 18, DS_SPELL, 0              ; Disruption: Dispel Magic's (its own, 60h: OUT OF RANGE)
+        dw 0x3A * 18, NP_STARS_AREA * 18, NP_STARS, 0x0505   ; Shooting Stars: Meteor Swarm's (what it strikes: its record's reach)
+        dw 0x08 * 18, NP_STORM_AREA * 18, NP_STORM, 0x0303   ; Storm of Vengeance: Stinking Cloud's (the same)
+        dw 0x1C * 18, NP_BARRIER_AREA * 18, NP_BARRIER, 0    ; Mountainous Barrier: Wall of Stone's
 hs_areas_end:                           ; (its own, 3Dh, quit the game aimed: Daaki's choice 2026-12-17, a barrier)
 ; DOS relocation words for 41F1h. The last word is the overlay selector. Dark Sun Recompiled reads each word from
 ; WW_REFS to WW_REFS_END at run time (its helper_symbols.CODE_REFS): any other of the game's keeps the segment it
@@ -7994,9 +8133,13 @@ ww_gate:
         mov si, [bp + 6]                ; displaced target read
         cmp word [bp + 8], RW_SPELL
         je .winds
+        cmp word [bp + 8], NP_BARRIER
+        je .rock
+        cmp word [bp + 8], NP_STORM
+        je .storm
         cmp word [bp + 8], NS_WHIRL
         jne .out
-        cmp si, TANGLE_MOST
+.once:  cmp si, TANGLE_MOST
         jae .out
         push ax
         push si
@@ -8015,6 +8158,15 @@ ww_gate:
         add word [bp + 2], 0x7F77A - 0x7F6E7
         pop bp
         iret
+.rock:  cmp byte [cs:np_rising], 0      ; (Mountainous Barrier: once each, till the round after it rose)
+        jne .once
+        jmp .skip
+.storm: cmp byte [cs:st_pass], 0        ; (Storm of Vengeance acts at a round's start alone, STORM_PASS's ...
+        jne .out
+        cmp byte [cs:st_round], ST_WINDS
+        jb .skip
+        call st_mark                    ;   ... but who comes into its last winds is in them at once)
+        jmp .skip
 .winds: cmp si, TANGLE_MOST             ; (Reverse Winds: the creature marked in the winds this round, and
         jae .skip                       ;   nothing else done to it: RW_SWING's -5 is all the winds do)
         push ax
@@ -8081,6 +8233,32 @@ rw_in_t:
 rw_count_t:
         inc word [cs:rw_swings]
         ret
+; ST_SPOILS_T (HELD_HIT_STORM's, TAIL_CALL, its BP the attack's): CF set for a missile's swing ([BP+16h] above 1) from
+; combatant [BP+18h] or at the target, either in the Storm of Vengeance's last winds. All else kept.
+st_spoils_t:
+        cmp word [bp + 0x16], 1
+        jle .no
+        push ax
+        push si
+        mov si, [bp + 0x18]
+        call .in
+        jnz .yes
+        mov si, [TARGET]
+        call .in
+.yes:   pop si
+        pop ax
+        jz .no
+        stc
+        ret
+.no:    clc
+        ret
+.in:    cmp si, TANGLE_MOST
+        jae .out
+        call ww_bit
+        test [cs:st_in + si], al
+        ret
+.out:   cmp ax, ax
+        ret
 WD_SKIP      equ 0x26FE7 - (0x26FA8 + 3)
 WT_MAX       equ 4              ; (Whirlwinds kept track of at once; a fifth takes an entry in turn)
 WT_SIZE      equ 10             ; (an entry: its thing, FFFFh none; the middle of its copies, x, y;
@@ -8094,6 +8272,11 @@ wt_ky    dw 0
 ; Mark the wall visible for WA_TICK. Each copy shares
 ; the thing's frame byte, read immediately after this site. Vary it by position.
 ww_draw:
+        push bp
+        mov bp, sp
+        cmp word [bp + 2], NP_HOLD_BACK ; (the site's other place, 8052Eh)
+        pop bp
+        je np_hold
         cmp word [bx + 0x1B], WA_PICTURE
         jne .wind
         mov ax, [es:di]
@@ -8101,10 +8284,56 @@ ww_draw:
         xor ax, [es:di + 2]
         add al, [cs:wa_frame]
         and al, 7                       ; ashart.FRAMES - 1
-        mov [bx + 0x12], al
-        mov byte [cs:wa_visible], 1
+.moves: mov byte [cs:wa_visible], 1
+.still: mov [bx + 0x12], al
         jmp .plain
-.wind:
+.wind:  mov ax, [es:di + 2]             ; (the priests' storm and wall: a frame by the copy's place, the next copy's
+        add ax, ax                      ;   the next one)
+        add ax, [es:di]
+        shr ax, 4
+        cmp word [bx + 0x1B], NP_BARRIER_PICTURE
+        je .rock
+        cmp word [bx + 0x1B], NP_STORM_PICTURE
+        jne .funnel
+        add al, [cs:wa_frame]
+        and al, NP_FRAMES - 1
+        call whirl_pick                 ; (WT_Y: the area's middle; CF: no copies found)
+        jc .rain
+        mov cx, [cs:wt_y]
+        sub cx, [es:di + 2]
+        cmp cx, NP_CLOUD_BACK           ; (the cloud over the area's back rows alone)
+        jl .rain
+        cmp byte [cs:st_round], ST_LIGHTNING
+        jne .cloud
+        mov ax, [es:di + 2]             ; (its bolts: each cloud flashes at one time in 16, told by its place alone, so
+        imul ax, ax, 3                  ;   Recompiled's passes, each with its own memory, agree on which)
+        add ax, [es:di]
+        mov cl, [cs:wa_frame]
+        imul cx, cx, NP_BOLT_STEP
+        add al, cl
+        test al, 15
+        mov al, NP_BOLT_FRAME
+        jz .cloud
+        mov al, [cs:wa_frame]
+        and al, 2                       ; (frames 0 and 2)
+.cloud: add al, NP_FRAMES
+.rain:  mov ah, [cs:st_round]           ; (its stage's eight: 0, just cast, the first's)
+        dec ah
+        jle .moves
+        shl ah, 3
+        add al, ah
+        jmp .moves
+.rock:  and al, NP_FRAMES - 1
+        mov ah, [cs:wa_frame]           ; (first it breaks out of the ground)
+        sub ah, [cs:np_rise_from]
+        cmp ah, NP_RISING
+        jae .still
+        cmp byte [cs:np_rising], 0
+        je .still
+        mov al, NP_FRAMES
+        add al, ah
+        jmp .moves
+.funnel:
         cmp word [bx + 0x1B], WW_OBJECT
         jne .plain
         test byte [es:di + 5], 0x20
@@ -8143,6 +8372,34 @@ ww_draw:
         mov bp, sp
         add word [bp + 2], WD_SKIP
         pop bp
+        iret
+
+; NP_HOLD (site 227 again, 8052Eh, "dec word [bp-2]"): an instant spell's picture (803CAh) is drawn in many copies at
+; once, then six times over with fewer, a screen refresh each: gone in a tenth of a second. Shooting Stars' rain has its
+; next frame at each of the six, NP_HOLD_TICKS apart; the picture's frame is the thing's +12h ("np_frame", 804F6h).
+np_hold:
+        dec word [bp - 2]
+        push ax
+        push bx
+        push es
+        mov bx, [bp - 6]                ; (its map thing)
+        cmp word [bx + 0x1B], NP_STARS_PICTURE
+        jne .done
+        mov al, 6
+        sub al, [bp - 2]
+        and al, NP_FRAMES - 1
+        mov [bx + 0x12], al
+        xor ax, ax
+        mov es, ax
+        mov bx, [es:0x46C]
+        sti
+.wait:  mov ax, [es:0x46C]
+        sub ax, bx
+        cmp ax, NP_HOLD_TICKS
+        jb .wait
+.done:  pop es
+        pop bx
+        pop ax
         iret
 
         SHARED_whirl_clear
@@ -8287,6 +8544,8 @@ ww_tick:
         add si, MAP_THINGS
         cmp word [si + 0x1B], WW_OBJECT
         je .frame
+        cmp word [si + 0x1B], NP_STORM_PICTURE
+        je .next                        ; (the storm: WA_TICK's)
         mov word [cs:di], 0xFFFF
         jmp .next
 .frame: inc byte [si + 0x12]
@@ -8355,20 +8614,30 @@ ww_far   dw 0, 0
 ; in the native area membership list once. Preserve the overlay return frame
 ; across the far damage call just as burn_pass does.
 ww_pass:
+        mov word [cs:wp_spell], NS_WHIRL
+        mov byte [cs:wp_area], WW_AREA
+        call area_pass
+        jmp storm_pass
+wp_spell dw 0                           ; (AREA_PASS's: the spell and its area)
+wp_area  db 0
+; AREA_PASS: spell WP_SPELL's damage and effect to each creature in its area WP_AREA, once.
+area_pass:
         mov si, MAP_THINGS
         mov cx, MAP_COUNT
-.find:  cmp byte [si + 0x0F], WW_AREA + 1
+        mov al, [cs:wp_area]
+        inc ax
+.find:  cmp [si + 0x0F], al
         je .level
         add si, THING_SIZE
         loop .find
-        jmp .done                       ; (no Whirlwind on the map)
+        jmp .done                       ; (none on the map)
 .level: mov al, [si + 0x15]
         mov [cs:ww_level], al
         mov dx, -1                      ; (DX the last creature done)
 .next:  mov ax, ds
         sub ax, DGROUP - 0x40B0
         mov es, ax
-        mov di, 0xFFFF                  ; (DI the least creature past DX in a Whirlwind)
+        mov di, 0xFFFF                  ; (DI the least creature past DX in the area)
         xor cx, cx
 .scan:  cmp cx, [0x2102]
         jae .found
@@ -8376,7 +8645,8 @@ ww_pass:
         jae .found
         imul si, cx, 3
         inc cx
-        cmp byte [es:si + 0x11], WW_AREA
+        mov al, [cs:wp_area]
+        cmp [es:si + 0x11], al
         jne .scan
         mov ax, [es:si + 0x0F]
         cmp dx, -1
@@ -8392,6 +8662,8 @@ ww_pass:
 .found: cmp di, 0xFFFF
         je .done
         mov dx, di
+        call st_struck                  ; (the storm's lightning: CF if it passes this one by)
+        jc .next
         push bx
         push dx
         push word [ss:bx + 36]
@@ -8409,7 +8681,7 @@ ww_pass:
         movzx ax, byte [cs:ww_level]
         and al, 0x1F
         push ax                         ; (the level)
-        push word NS_WHIRL
+        push word [cs:wp_spell]
         push di
         call far [cs:ww_far]
         add sp, 8
@@ -8625,9 +8897,9 @@ ns_level:
         pushad
         push es
         mov ax, dx
-        call priest_new
+        call priest_info
         jnc .wizard
-        mov al, 6
+        mov al, ah
         jmp .answer
 .wizard:call ns_new
         jnc .cmp
@@ -8685,13 +8957,16 @@ ns_list:
 .priests:
         test byte [bp + 0x0C], 2
         jz .done
-        cmp word [bp + 0x0E], 6
-        jne .done
         mov ax, ds
         sub ax, DGROUP - 0x4699
         mov [cs:priest_known + 2], ax
         mov bx, NS_WHIRL
-.try:   push bx
+.try:   mov ax, bx
+        call priest_info
+        jnc .next_priest
+        cmp ah, [bp + 0x0E]
+        jne .next_priest
+        push bx
         push cx
         push bx
         push word [bp + 6]
@@ -8713,8 +8988,8 @@ ns_list:
         inc cx
 .next_priest:
         inc bx
-        cmp bx, NS_YOUTH
-        jbe .try
+        cmp bx, NP_END
+        jb .try
 .done:  mov di, sp
         mov [ss:di + 6], cx         ; (the game's SI: the count so far)
         mov ax, [ss:di + 2]         ; (the game's DI, the level's first spell)
@@ -9143,7 +9418,7 @@ HS_SWORD       equ 88
 ; HS_LIMIT (site 175, the cast's "cmp dx,148h" at 80593h; CX the caster, DX the spell): the compare made with
 ; HS_END, past the last; and a wizard's spell cast by one with Iron Body on (HS_IRON_CAST) answered as past it,
 ; so the cast does nothing (the game's way out for a number it has no spell for, AL 0). All kept.
-HS_END         equ NS_FIRST + NS_COUNT
+HS_END         equ NP_END
 hs_limits dw 0                          ; (a count for a look in play: casts an iron body stopped)
 hs_limit:
         pushad
@@ -9197,6 +9472,8 @@ hs_summon:
         jz .out
         cmp di, HS_MISLEAD
         je .own
+        cmp di, NP_SWARM
+        je .own
         cmp di, HS_LAERAL
         jne .out
         mov di, HS_SWORD
@@ -9210,6 +9487,8 @@ hs_summon:
         jmp mislead_cast
 .own:   call summons_out                ; (the game's own guard first: a summons already out,
         jne .out                        ;  and the game's code says "Your summoning goes unanswered")
+        cmp di, NP_SWARM
+        je .swarm
         cmp di, HS_MISLEAD
         je .double
         cmp di, SM_FIST
@@ -9218,6 +9497,13 @@ hs_summon:
         mov si, SM_FIST_OBJECT
         mov byte [cs:hs_blade_now], 2
         inc word [cs:sm_fists]
+        jmp .past
+.swarm: push bx
+        mov ax, [bp - 0x0C]             ; (the caster, as at .double)
+        call swarm_object
+        pop bx
+        mov di, HS_SWORD
+        mov byte [cs:hs_blade_now], SWARM_NOW
         jmp .past
 .double:mov ax, [bp - 0x0C]             ; (the cast's own SI, 7E335h, as this routine kept it: the caster)
         mov [cs:mislead_who], ax
@@ -9306,6 +9592,8 @@ hs_blade:
         push si
         push di
         push es
+        cmp byte [cs:hs_blade_now], SWARM_NOW
+        je .swarm
         cmp byte [cs:hs_blade_now], MISLEAD_NOW
         je .double
         les di, [CREATURES_PTR]
@@ -9327,6 +9615,259 @@ hs_blade:
         iret
 .double:call mislead_double
         jmp .back
+.swarm: call swarm_body                 ; (its level and THAC0 too: past the game's, whose table has no THAC0 for its class)
+        push bp
+        mov bp, sp
+        add word [bp + 12], HS_BLADE_PAST
+        pop bp
+        jmp .back
+; THE HIGH PRIEST SPELLS (RULE_NEW_SPELLS; ravpriest.py's records, Daaki's picks, 2026-12-28): the 9th and 10th levels
+; of the elements that had none.
+; - SHOOTING STARS (NP_STARS, the Tome of Magic p. 119): the record's 6d10 to each creature in the area, a save at 4
+;   worse for half (NS_SPOOK_SAVE); and a star, 48 points and no save, on each of the first four foes of the caster in
+;   it: Prismatic Spray's way (STAR_NEXT, PR_NEXT's), a creature a star waits for struck twice (PR_DONE).
+; - STORM OF VENGEANCE (NP_STORM, p. 121): a cloud that stays; at each round's start (STORM_PASS, after Whirlwind's)
+;   its stage (ST_ROUND, the rounds since the cast) strikes each creature in it: acid rain, then six bolts of
+;   lightning at the caster's foes, then hail, then winds to its end, in which no spell is cast (Can't Cast) and no
+;   missile flies true (ST_IN, ST_SPOILS_T). A stage is a row put in the record as it is read (ST_LOAD, PR_LOAD's).
+; - MOUNTAINOUS BARRIER (NP_BARRIER, Dragon Kings p. 130): Wall of Stone's wall, whose area acts too (WW_SETUP), once
+;   for each creature a cast (WW_GATE's .ONCE): the record's damage to who stands where it rises.
+; - ELEMENTAL SWARM (NP_SWARM, the Tome of Magic p. 113): the game's own summoning with the greater elemental of the
+;   caster's element (SWARM_OBJECT, HS_SUMMON's), 20 hit dice of at least 5 points each (SWARM_BODY, HS_BLADE's).
+STARS_MOST   equ 4
+ST_BOLTS     equ 6
+ST_LIGHTNING equ 2                      ; (ST_ROUND's: the lightning, ...
+ST_WINDS     equ 4                      ;   ... the winds and every round after)
+ST_FIELDS    equ 14
+SWARM_NOW    equ 4                      ; (HS_BLADE_NOW's)
+SWARM_HD     equ 20
+SWARM_LEAST  equ 5
+SWARM_THAC0  equ 5                      ; (the Dungeon Master's Guide's creatures of 16 hit dice or more)
+HS_BLADE_PAST equ 0x86713 - 0x866F8     ; (from the site's third byte past the game's own level and THAC0 for the Sword)
+SWARM_NONE   equ 0x1AC                  ; (no cleric's cast: the earth's)
+stars_left   dw 0                       ; (stars still to fall this cast)
+np_rising    db 0                       ; (1 from the barrier's cast to the next round's start)
+np_rise_from db 0                       ; (WA_FRAME as it was cast)
+st_round     db 0
+st_pass      db 0                       ; (1: STORM_PASS at work)
+st_bolts     db 0                       ; (bolts still to strike this round)
+st_at        db 0x04, 0x05, 0x06, 0x07, 0x08, 0x11, 0x12, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F
+st_rows:                                ; (ravpriest.STAGES: the bytes at ST_AT, as PR_ROWS', with the damage's three)
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x40, 0x02, 0x01, 0x0F, 0x04, 0xA0 ; acid, 1d4 + 1
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x80, 0x02, 0x00, 0x41, 0x08, 0xA1 ; lightning, 8d8, half
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x08, 0x02, 0x00, 0x19, 0x0A, 0xA0 ; hail, 3d10
+        db 0x12, 0x00, 0x00, 0x3C, 0x00, 0x00, 0x40, 0x44, 0x00, 0x02, 0x00, 0x00, 0x00, 0xA0 ; winds: Can't Cast to the next round's start
+st_in        times 512 / 8 db 0         ; (a bit a combatant in the winds, WW_BIT's)
+; NP_CAST: (CAST_FIRST's, PROBE_CAST's frame) a high priest spell cast, [BP+0Ah]. All kept.
+np_cast:
+        mov word [cs:stars_left], STARS_MOST
+        cmp word [bp + 0x0A], NP_BARRIER
+        jne .storm
+        mov byte [cs:np_rising], 1
+        push ax
+        mov al, [cs:wa_frame]
+        mov [cs:np_rise_from], al
+        pop ax
+        call ww_clear_hits
+        jmp .ret
+.storm: cmp word [bp + 0x0A], NP_STORM
+        jne .ret
+        mov byte [cs:st_round], 0
+.ret:   clc                             ; (not refused, CAST_FIRST's answer)
+        ret
+; NP_FOE: CF set if combatant DI is on the other side from the last spell's caster and still stands. Others kept.
+np_foe:
+        push ax
+        push bx
+        push dx
+        push es
+        push gs
+        call pr_hd
+        jc .no
+        call seg_gs
+        mov ax, [gs:cast_who]
+        call .side
+        mov dl, al
+        mov ax, di
+        call .side
+        cmp al, dl
+        je .no
+        stc
+        jmp .out
+.no:    clc
+.out:   pop gs
+        pop es
+        pop dx
+        pop bx
+        pop ax
+        ret
+.side:  call creature_of                ; (AL 1 for a foe of the party's, 0 for the party, its summons and friends)
+        cmp byte [es:bx + HS_SIDE], HS_FOES
+        sete al
+        ret
+; STAR_NEXT: (PR_NEXT's, its frame) creature [BP-1Ah]: first the rain, AX as rolled; then, if a star waits for it, the
+; star.
+star_next:
+        mov di, [bp - 0x1A]
+        cmp word [cs:pr_left], 0
+        je .new
+        cmp di, [cs:pr_target]
+        jne .new
+        mov word [cs:pr_left], 0
+        mov dx, PR_STAR
+        jmp pr_strike
+.new:   mov [cs:pr_target], di
+        mov word [cs:pr_left], 0
+        mov si, sp
+        mov ax, [ss:si + 2 + 28]        ; (PUSHAD's AX, past ES)
+        mov [bp - 0x14], ax
+        cmp word [cs:stars_left], 0
+        je .out
+        call np_foe
+        jnc .out
+        dec word [cs:stars_left]
+        inc word [cs:pr_left]
+        mov dx, PR_STAR
+        call pr_say
+.out:   pop es
+        popad
+        iret
+; STORM_PASS: (WW_PASS's end, BX and GS its own) the storm on the map a round older, its stage done.
+storm_pass:
+        mov byte [cs:np_rising], 0
+        push es
+        push cs
+        pop es
+        mov di, st_in
+        xor ax, ax
+        mov cx, 512 / 16
+        cld
+        rep stosw
+        pop es
+        mov si, MAP_THINGS
+        mov cx, MAP_COUNT
+.find:  cmp byte [si + 0x0F], NP_STORM_AREA + 1
+        je .here
+        add si, THING_SIZE
+        loop .find
+        mov byte [cs:st_round], 0
+        ret
+.here:  cmp byte [cs:st_round], ST_WINDS
+        jae .stage
+        inc byte [cs:st_round]
+.stage: mov byte [cs:st_bolts], ST_BOLTS
+        mov byte [cs:st_pass], 1
+        movzx dx, byte [cs:st_round]    ; (recorded as the rows after the star's: ravpriest.STAGE_ROW)
+        add dx, PR_STAR
+        mov di, 0xFFFF
+        call pr_say
+        mov word [PR_CURRENT], 0xFFFF   ; (the record read anew, with the stage's row)
+        mov word [cs:wp_spell], NP_STORM
+        mov byte [cs:wp_area], NP_STORM_AREA
+        call area_pass
+        mov byte [cs:st_pass], 0
+        mov word [PR_CURRENT], 0xFFFF
+        ret
+; ST_STRUCK: (AREA_PASS's) creature DI about to be struck: in the storm's winds marked; CF set if the lightning passes
+; it by, no foe of the caster's or no bolt left. All kept.
+st_struck:
+        cmp byte [cs:st_pass], 0
+        je .yes
+        cmp byte [cs:st_round], ST_WINDS
+        jne .bolt
+        push si
+        mov si, di
+        call st_mark
+        pop si
+.yes:   clc
+        ret
+.bolt:  cmp byte [cs:st_round], ST_LIGHTNING
+        jne .yes
+        cmp byte [cs:st_bolts], 0
+        je .no
+        call np_foe
+        jnc .no
+        dec byte [cs:st_bolts]
+        jmp .yes
+.no:    stc
+        ret
+; ST_MARK: combatant SI marked in the winds. All kept.
+st_mark:
+        cmp si, TANGLE_MOST
+        jae .ret
+        push ax
+        push si
+        call ww_bit
+        or [cs:st_in + si], al
+        pop si
+        pop ax
+.ret:   ret
+; ST_LOAD: (PR_LOAD's) spell SI's record just read: the storm's, as STORM_PASS works, given its stage's row. All kept.
+st_load:
+        cmp byte [cs:st_pass], 0
+        je .ret
+        cmp si, NP_STORM
+        jne .ret
+        pusha
+        movzx di, byte [cs:st_round]
+        dec di
+        imul di, di, ST_FIELDS
+        xor si, si
+.each:  movzx bx, byte [cs:st_at + si]
+        mov al, [cs:st_rows + di]
+        mov [PR_BUFFER + bx], al
+        inc di
+        inc si
+        cmp si, ST_FIELDS
+        jb .each
+        popa
+.ret:   ret
+; SWARM_OBJECT: SI the object of the greater elemental of combatant AX's element (its cleric class, 1 to 4: air,
+; earth, fire, water). AX, BX, ES changed.
+swarm_objects dw 0x1AA, 0x1AC, 0x1AB, 0x1AD
+swarm_object:
+        call creature_of
+        imul ax, [es:bx + 4], SHEET_SIZE
+        les bx, [SHEETS_PTR]
+        add bx, ax
+        mov si, SWARM_NONE
+        push cx
+        mov cx, 3
+.each:  movzx ax, byte [es:bx + SH_CLASSES]
+        dec ax
+        cmp ax, 4
+        jb .found
+        inc bx
+        loop .each
+        jmp .out
+.found: mov bx, ax
+        shl bx, 1
+        mov si, [cs:swarm_objects + bx]
+.out:   pop cx
+        ret
+; SWARM_BODY: the summoned elemental's hit points, SWARM_HD dice of 8, each at least SWARM_LEAST. AX, CX, DI, ES changed.
+swarm_body:
+        push dx
+        push bx
+        xor dx, dx
+        mov cx, SWARM_HD
+.die:   mov ax, 8
+        call game_die_t
+        cmp ax, SWARM_LEAST
+        jae .add
+        mov ax, SWARM_LEAST
+.add:   add dx, ax
+        loop .die
+        les bx, [SHEETS_PTR]
+        mov [es:bx + HS_SUMMONED * SHEET_SIZE + SH_HP_MOST], dx
+        mov [es:bx + HS_SUMMONED * SHEET_SIZE + SH_HP_ROLLED], dx
+        mov byte [es:bx + HS_SUMMONED * SHEET_SIZE + SH_LEVELS], SWARM_HD
+        les bx, [CREATURES_PTR]
+        mov [es:bx + HS_SUMMONED * CREATURE_SIZE], dx
+        mov byte [es:bx + HS_SUMMONED * CREATURE_SIZE + CR_THAC0], SWARM_THAC0
+        pop bx
+        pop dx
+        ret
 ; MISLEAD (HS_MISLEAD, 337; the Player's Handbook p. 227, a rogue's past 20th by Dragon Kings p. 70 and a Shinobi's):
 ; the caster is given Improved Invisibility (the record's, 1 round a level) and an illusory double appears beside it
 ; (the record's summons bit, 7E6B0h, so the game's own summoning routine with HS_SUMMON's object: the caster's own
@@ -9475,7 +10016,10 @@ section image
 ns_spook_save:
         test byte [cs:rules], RULE_NEW_SPELLS
         jz .ret
-        cmp word [bp + 0x14], NS_SPOOK
+        cmp word [bp + 0x14], NP_STARS  ; (Shooting Stars' rain: saves at 4 worse, the book's)
+        jne .spook
+        sub di, 4
+.spook: cmp word [bp + 0x14], NS_SPOOK
         jne .ret
         pusha
         push es
@@ -11671,7 +12215,7 @@ weapon_cast:
 ; ends the wait for an attack that stops before that call. The fire hurts the dead too, and each time gave the party
 ; the kill's experience again: DEAD_LISTED (site 189, 5CD2Ch; DI the thing hurt), where the game asks if this hurt
 ; put a creature out, answers no for one in the list. All registers kept.
-        SHARED_dead_held 0x2293, -INIT_FROM_DS, 0x0A, 0x14
+        SHARED_dead_held 0x2293, -INIT_FROM_DS, 0x0A, 0x14, PP_DGROUP
 ; NS_FLAGS_IRET: a site's way back with the flags of the jump to it in its frame (PUSHAD, then ES; DI the frame), as
 ; DSCLOG's.
 ns_flags_iret:
@@ -16013,7 +16557,8 @@ off_hand:
         iret
 ; MELEE_IN: CF if creature BX (DS the game's) has a melee weapon in slot AL, in any of its item lists
 ; (+8, +0Ah, +0Ch: each a thing, the combatants' table's kind 1 an item, the first of a list linked by
-; +4). All registers kept.
+; +4); with ANY_ITEM added to the slot, an item of any kind. All registers kept.
+ANY_ITEM equ 0x80
 melee_in:
         pusha
         push es
@@ -16042,13 +16587,15 @@ melee_in:
         add bx, di
         mov dx, [es:bx + ITEM_NEXT]
         mov al, [es:bx + ITEM_SLOT]
-        cmp al, [cs:mi_slot]
-        jne .item
+        xor al, [cs:mi_slot]
+        shl al, 1
+        jnz .item
+        jc .in                          ; (ANY_ITEM)
         imul bx, [es:bx + ITEM_TYPE], TYPE_SIZE
         les di, [ITEM_TYPES_PTR]
         cmp byte [es:bx + di + TYPE_MELEE], 1
         jne .item
-        pop es
+.in:    pop es
         popa
         stc
         ret
@@ -22125,6 +22672,7 @@ kind_of_type:
         ; the Chameleon Gloves, the Chitinward, the torch, the lantern, Grey's Scale's arms, then Moonlight
         db 0, 0, 0, 0, 0, 0, 0, 1                                ; types 147-154
 LARGE_MOST    equ 520
+ENEMY_MOST    equ LARGE_MOST
 section tail                        ; (LARGE_DICE and LARGE_BITS: the tail's)
 large_dice   db 1, 12, 0            ; long sword: 1d12 (DSCLOG's LARGE_DICE, sizes.LARGE_DICE)
              db 1, 3, 0             ; club: 1d3
@@ -22148,6 +22696,7 @@ large_dice   db 1, 12, 0            ; long sword: 1d12 (DSCLOG's LARGE_DICE, siz
              db 1, 2, 0             ; darts: 1d2
 section tailz
 large_bits times LARGE_MOST / 8 + 1 db 0
+        SHARED_enemy_bits               ; (the Loader's: ENEMY_HIT)
 untangled_bits times LARGE_MOST / 8 + 1 db 0  ; (UNTANGLED: cahulaks.Untangled's, the shapeless and those spared by name)
 section image
 large_hits   dw 0               ; (hits on large targets, for a look in play)
@@ -22718,7 +23267,7 @@ wp_click:
 
 ; WP_HARVEST: the window routines' far addresses from the overlay's calls (WP_CALLS), the probe's
 ; frame at BP.
-        SHARED_wp_harvest
+        SHARED_wp_harvest cs
 
 ; WP_HELP_LINE: the panel's help line, as the game puts it under the spheres
 wp_help_line:
@@ -23567,11 +24116,9 @@ dual_seconds dw 0
 ; caster), then the move done.
 KIND_CAST equ 8
 probe_cast:
-        cmp word [bp + 0x0A], NS_WHIRL
-        jne .record
-        push word ww_cast               ; (a Whirlwind: WW_CAST, the tail's)
+        push word cast_first            ; (a Whirlwind's or a high priest spell's WW_CAST; a conjured weapon with no hand free: refused)
         call tail_call
-.record:
+        jc .move
         push si
         mov si, sp
         sub si, 4               ; SS:SI+6 = our return address (as RECORD wants it)
@@ -23583,7 +24130,7 @@ probe_cast:
         call th_cast                    ; (TH_SITE's: armed for an attack roll)
         pop ax
         pop si
-        mov cx, [bp + 6]
+.move:  mov cx, [bp + 6]
         iret
 
 ; ---- LABELS: DSCLOG's names floating over figures, on the sequel's map ----
@@ -24146,6 +24693,7 @@ probe_scroll:
         call tail_call
         call shape_tick                 ; (SHAPESHIFT, before SAVE_TICK: no save holds a beast)
         call save_tick                  ; (the Loader's quick save or quick load: QUICK SAVES)
+        call enemy_tick                 ; (a ranger's species enemy, asked on the map)
         pop es
         popa
         test byte [cs:s_fl + 1], 2      ; (the caller's flags' IF)
@@ -26022,6 +26570,8 @@ our_key:                                ; AX a key: CF set (and counted) if it i
         cmp ax, KEY_PAD_ENTER
         jne .no
 .go:    inc word [cs:attack_seq]
+        cmp byte [cs:target_on], 2      ; (the long way round: the Loader says so first, targeting.ASK_FIRST)
+        je .took
         mov byte [cs:t_click], 1
         stc
         ret
@@ -27877,6 +28427,7 @@ RING_W      equ 16              ; (the ring's room round the feet, drawn again w
 RING_H      equ 9               ;   ... and high)
 hit_until  dw 0
 hit_forced db 0
+hit_inner  db 0                   ; (the finder called by HIT_PLAIN: its site goes straight on)
 t_click    db 0                 ; (INT16's: Enter pressed on the chosen enemy)
 t_x        dw 0
 t_y        dw 0
@@ -28239,7 +28790,8 @@ section image
 ; PROBE_HIT (site 77): "push bp / mov bp,sp / sub sp,0Eh" (6 bytes: the site and 3 NOPs) at the start of
 ; the routine that finds the thing under the pointer (29DBDh: camera x, y, pointer x, y; the thing, or
 ; FFFFh): for HIT_PASSES passes after TARGET_MOUSE's click, the chosen enemy, wherever the pointer is; with
-; the pointer on a name Alt shows (NAME_HIT), that name's thing.
+; the pointer on a name Alt shows (NAME_HIT), that name's thing; where the finder finds nothing, a small thing on
+; the floor by its ring (HIT_PLAIN).
 probe_hit:
         pop word [cs:h_resume]
         pop word [cs:h_resume + 2]
@@ -28257,20 +28809,13 @@ probe_hit:
         mov ax, [cs:hit_target]
         retf                            ; (back to the finder's caller, the enemy its answer)
 .over:  mov byte [cs:hit_forced], 0
-.plain: push bp
-        mov bp, sp
-        push bx
-        push cx
-        mov bx, [bp + 10]               ; (the pointer, on the screen)
-        mov cx, [bp + 12]
-        call name_hit
-        pop cx
-        pop bx
-        jc .named
-        sub sp, 0x0E
-        jmp far [cs:h_resume]
-.named: pop bp                          ; (back to the finder's caller, the name's thing its answer)
-        retf
+.plain:
+%macro do_hit_near 0
+        mov es, [cs:far_seg]
+        push word hit_near
+        call tail_call
+%endmacro
+        SHARED_hit_plain 0x0E, 3, POINTER_MODE, FAR_CLICK_NEAR, far_seg
 
 ; NAME_HIT: the thing whose name is at a place on the screen
         SHARED_name_hit
@@ -28450,6 +28995,9 @@ ring_place_t:                           ; (thing BX, AL its ring's kind, DS the 
         ret
 .lying:
         SHARED_ring_middle MAP_THINGS, THING_SIZE, 0x0E, 0x13, 0x14
+        ret
+hit_near:                               ; (HIT_PLAIN's: ES the far block)
+        SHARED_hit_near MAP_THINGS, THING_SIZE, POINTER_MODE, FAR_CLICK_NEAR
         ret
 section image
 ring_at:
@@ -31373,7 +31921,7 @@ PK_PICK_SECOND equ 0xFD             ; (the weapon window's: its backdrop's own n
 PK_GAME_WIDTH  equ 0x9F
 PK_GAME_Y      equ 0x46
 PK_PICK_WIDTH  equ 214              ; (weaponpages.PICK_WIDTH, PICK_TITLE_Y: the lines under the slots)
-PK_PICK_Y      equ 7 + 4 * 34 + 3
+PK_PICK_Y      equ 7 + 4 * 34
 PK_FIRST_Y     equ 0x7F             ; (PK_TITLE's: the game's "push 46h" takes a byte; no lines drawn there)
 PK_PICK_X      equ (320 - 214) / 2  ; (the window's place, centred: weaponpages.PICK_HEIGHT 182)
 PK_PICK_TOP    equ (200 - 182) / 2
@@ -31426,6 +31974,7 @@ cr_weapons:
         push word ed_fresh_t    ; (an EDIT with other classes or another kit: its weapon specs asked again)
         call tail_call
 .fresh: call board_put          ; (those picked on Recompiled's board first: BOARD_PUT)
+        call enemy_new          ; (a ranger's species enemy, before the weapon window: the bigger hides it)
         mov byte [cs:wp_fills], 1       ; (EXIT's picks left: the defaults, at creation only)
         call wp_ask             ; (SI the member, as the game has it)
         mov byte [cs:wp_fills], 0
@@ -31495,6 +32044,7 @@ lv_weapons:
         push bp
         mov bp, sp
         inc word [cs:lv_weapon_calls]
+        call enemy_level        ; (a ranger with no species enemy: ENEMY_ASK)
         call wp_ask             ; (SI the member, as the game has it)
         pop bp
         pop ax                  ; the way back, as the overlay manager has left it
@@ -31640,13 +32190,14 @@ board_flags dw 0, 1, 2, 4, 8, 0x10, 0x10, 0x10, 0x10, 0x20, 0x40, 0x80, 0x100, 0
 
 ; ED_FRESH_T (TAIL_CALL, from CR_WEAPONS): sheet ES:BX, an EDIT's just made at DONE with another race, other
 ; classes or another kit than it opened with (ED_*): its weapon specs cleared, to be picked again, as DSCLOG's
-; ED_SAME has it (a fighter made a Spellarcher kept its long sword: 2026-12-27). All registers kept.
+; ED_SAME has it (a fighter made a Spellarcher kept its long sword: 2026-12-27). Its species enemy too, and a new
+; member's. All registers kept.
 ed_fresh_t:
         push gs
         call seg_gs
         pushad
         cmp byte [gs:ed_on], 0
-        je .out
+        je .new
         mov al, [es:bx + SH_RACE]
         cmp al, [gs:ed_race]
         jne .clear
@@ -31671,6 +32222,7 @@ ed_fresh_t:
         je .out
 .clear: mov dword [es:bx + SPEC_SLOTS], 0
         mov word [es:bx + SPEC_SLOTS + 4], 0
+.new:   mov dword [es:bx + ENEMY_AT], 0  ; (its species enemy too: a new member's sheet still has the last one's)
 .out:   popad
         pop gs
         ret
@@ -31767,10 +32319,22 @@ wp_ask:
         mov [cs:lv_avail], eax
         mov [cs:lv_member], si
         inc word [cs:wp_asks]
-        push dword [PK_CREATION]        ; (the pop-up sets the sheet being made and its creature: put back)
-        push dword [PK_CREATION + 4]
         mov word [cs:pk_count], 0
         mov byte [cs:lv_mode], 1
+        call enemy_open
+        mov byte [cs:lv_mode], 0
+        les bx, [SHEETS_PTR]
+        imul ax, si, SHEET_SIZE
+        add bx, ax
+        call wp_fill
+        call myrm_polearm
+.ret:   ret
+
+        SHARED_enemy_pick SHEETS_PTR, SHEET_SIZE, SH_CLASS_FLAGS
+; ENEMY_OPEN: the pop-up for member SI (WP_ASK's too, for its weapons). AX not kept.
+enemy_open:
+        push dword [PK_CREATION]        ; (the pop-up sets the sheet being made and its creature: put back)
+        push dword [PK_CREATION + 4]
         mov ax, ds
         add ax, WP_STUB_CALL
         mov [cs:cr_far + 2], ax
@@ -31778,14 +32342,28 @@ wp_ask:
         push si
         call far [cs:cr_far]
         add sp, 2
-        mov byte [cs:lv_mode], 0
         pop dword [PK_CREATION + 4]
         pop dword [PK_CREATION]
-        les bx, [SHEETS_PTR]
-        imul ax, si, SHEET_SIZE
-        add bx, ax
-        call wp_fill
-        call myrm_polearm
+        ret
+; ENEMY_TICK: (PROBE_SCROLL's) the window for the ranger the Loader asks for on the map (ENEMY_REQ), the screen under it
+; put back after; the pass's own way back and call kept over the game's calls.
+enemy_tick:
+        push es
+        mov es, [cs:tail_seg]
+        movzx si, byte [es:enemy_req]
+        mov byte [es:enemy_req], 0
+        pop es
+        dec si
+        js .ret
+        push dword [cs:s_ip]
+        push word [cs:s_fl]
+        push dword [cs:s_far]
+        call scr_keep
+        call enemy_ask
+        call scr_last
+        pop dword [cs:s_far]
+        pop word [cs:s_fl]
+        pop dword [cs:s_ip]
 .ret:   ret
 
 ; SPEC_COUNT: DX the weapon specs sheet ES:BX has. Others kept.
@@ -32171,6 +32749,7 @@ pk_win:
         mov word [bp + 8], PICK_WIN
         mov word [bp + 10], PK_PICK_X
         mov word [bp + 12], PK_PICK_TOP
+        call enemy_win
 .out:   pop bp
         iret
 
@@ -32242,22 +32821,25 @@ pk_click:
         mov ax, [ss:bx + 8]
         cmp byte [cs:lv_mode], 0
         je .out
-        sub ax, PICK_FIRST
-        cmp ax, KIND_COUNT
-        jae .back
+        sub ax, [cs:pk_first]
         cmp ax, [cs:pk_count]
         jae .back
         mov bx, ax
         movzx ax, byte [cs:pk_order + bx]
         btr [cs:lv_avail], ax
+        cmp byte [cs:lv_mode], LV_ENEMY
+        jne .weapon
+        call enemy_take
+        jmp .took
+.weapon:
         call wp_take
-        dec byte [cs:lv_left]
+.took:  dec byte [cs:lv_left]
         mov ax, PK_STAY
         jnz .go
         mov ax, PK_CLOSE
 .go:    add [bp + 2], ax
         jmp .out
-.back:  add ax, PICK_FIRST
+.back:  add ax, [cs:pk_first]
 .out:   pop bx
         pop bp
         iret
@@ -32310,33 +32892,8 @@ pk_hover:
         je .out
         mov ax, 3
         int 0x33                ; CX, DX: the pointer, on the screen
-        mov al, 0xFF
-        sub cx, PK_SLOTS_X
-        jb .got
-        sub dx, PK_SLOTS_Y
-        jb .got
-        xchg ax, cx             ; (AX the x, CL 0FFh)
-        mov bl, PK_PITCH
-        div bl
-        cmp ah, PK_SLOT
-        jae .none
-        cmp al, 6
-        jae .none
-        mov ch, al              ; the column
-        mov ax, dx
-        div bl
-        cmp ah, PK_SLOT
-        jae .none
-        mov ah, 6
-        mul ah
-        add al, ch
-        cmp ax, [cs:pk_count]
-        jae .none
-        mov bx, ax
-        mov al, [cs:pk_order + bx]
-        jmp .got
-.none:  mov al, 0xFF
-.got:   cmp al, [cs:lv_hovered]
+        call pk_slot_at
+        cmp al, [cs:lv_hovered]
         je .out
         mov [cs:lv_hovered], al
         cmp al, 0xFF
@@ -32350,7 +32907,15 @@ pk_hover:
         call lv_title_of
         push ax
         jmp .draw
-.slot:  xor ah, ah
+.enemy: call enemy_words_of             ; (the kind, and the creatures of it)
+        push ax
+        push di
+        push ax
+        push si
+        jmp .draw
+.slot:  cmp byte [cs:lv_mode], LV_ENEMY
+        je .enemy
+        xor ah, ah
         call pk_word
         mov si, ax
         push fs
@@ -32366,8 +32931,10 @@ pk_hover:
         push cs
         push dx
 .draw:  push dword (PK_PICK_SECOND << 16) | 0xFE
-        push dword (PK_GAME_INK << 16) | PK_PICK_WIDTH
-        push word PK_PICK_Y
+        push word PK_GAME_INK
+        call pk_width           ; (CX the lines' width, DX their place)
+        push cx
+        push dx
         push dword [PK_WINDOW]
         call far [cs:lv_lines_call]
         add sp, 0x16
@@ -32379,6 +32946,9 @@ pk_hover:
 ; the first kind (PK_WORD: a ranger, a Battle Mage, a Crusader, a Mind Warrior), "PICK A WEAPON OF CHOICE," when
 ; it would have no skill with it (a Swashbuckler), else "PICK A WEAPON SPECIALTY,".
 lv_title_of:
+        mov ax, lv_title_e
+        cmp byte [cs:lv_mode], LV_ENEMY
+        je .any
         push dx
         xor ax, ax
         call pk_word
@@ -32390,7 +32960,7 @@ lv_title_of:
         je .ret
         mov ax, lv_title
 .ret:   pop dx
-        ret
+.any:   ret
 
 ; PK_WORD: DX the first line for kind AX: "EXPERT IN" when LV_MEMBER would have expertise with it once picked,
 ; "WEAPON OF CHOICE" when no skill at all (SPEC_PLAIN: a Swashbuckler's), else "SPECIALIZE IN" (the kind put in the sheet's first empty slot for SPEC_OF_SHEET to judge, SPEC_FORCED
@@ -32459,6 +33029,7 @@ lv_count_text db '  0', 0
 lv_title  db 'PICK A WEAPON SPECIALTY,', 0
 lv_title_x db 'PICK A WEAPON OF EXPERTISE,', 0
 lv_title_c db 'PICK A WEAPON OF CHOICE,', 0
+lv_title_e db 'PICK A SPECIES ENEMY,', 0
 spec_sorted times SPEC_COUNT db 0
 spec_kept times SPEC_COUNT db 0
 wp_asks    dw 0                 ; (counts, for a look in play: windows, slots clicked, picks filled after EXIT)
@@ -33659,6 +34230,7 @@ night_hit:
         call night_dark
         neg ax
 .sum:   call dark_hit                   ; (magical darkness' 4)
+        call enemy_hit                  ; (a ranger's species enemy: 4)
         sub [bp + 0x0A], ax
 .out:   pop es
         pop bx
@@ -33668,6 +34240,7 @@ DARK_BLIND equ 4                ; (magical darkness: this much worse to hit for 
                                 ;   daynight.DARK_BLIND; Daaki's 2026-12-22)
         SHARED_in_the_dark
         SHARED_dark_hit
+        SHARED_enemy_hit
         SHARED_dark_rear {byte [bp - 0x21]}, {word [bp - 0x1E]}
 
 ; NIGHT_NATURAL (CAH_SWING's, the call's first swing): NIGHT_HIT for an attack with no weapon (claws, a bite,
@@ -34407,7 +34980,8 @@ kreen_claws:
 ;   double is refused every effect (a mind flayer's Control Body turned it to the foes' side, and it could then be
 ;   hurt, killed and outlive its caster: playtest 2026-12-28). Anything else goes on as it was.
 ; - BERSERK_END (site 246) replaces "jmp 12E9h" (827D6h; 3 bytes) in the end routine ([BP+8] the effect, DX
-;   its record): Berserk to Controlled's case (120Dh, the side given back), any other on to 12E9h.
+;   its record): Berserk to Controlled's case (120Dh, the side given back), any other on to 12E9h. Aid's end takes
+;   its hit points off first (AID_ENDS), and a kill's award comes by the same site (5DA31h: KILL_SHARE).
 BZ_BERSERK  equ 7
 BZ_SIDE     equ 0x15                    ; (the creature's side)
 BZ_EXTRA    equ 9                       ; (an effect record's +9: the side kept)
@@ -34416,6 +34990,7 @@ BZ_ASK_BACK equ 0x0B1B                  ; (the way back of the check's start, fi
 BZ_REFUSED  equ 0x0B69 - BZ_ASK_BACK    ; (... to the check's own "no": AL 0)
 BZ_END_CASE equ 0x120D - 0x1069
 BZ_END_TAIL equ 0x12E9 - 0x1069
+BZ_KILL_BACK equ 0x5DA34 - 0x5A920      ; (the way back of a kill's award, 5DA31h: KILL_SHARE)
 berserk_add_s:
         push word berserk_add
         jmp tail_site
@@ -34483,7 +35058,14 @@ berserk_add:
         pop bp
         inc word [cs:mislead_blows]
 .may:   iret
+aid_ended   dw 0                        ; (Aids ended with hit points taken off: a count, for a look in play)
 berserk_end:
+        push bp
+        mov bp, sp
+        cmp word [bp + 2], BZ_KILL_BACK
+        pop bp
+        je .kill
+        SHARED_aid_ends -EFFECTS_GAP, EFFECTS_BASE, EFFECTS_COUNT, 34, 127, FIGHTERS_SEG, FIGHTERS_OFF, CREATURES_PTR, CREATURE_SIZE, SHEETS_PTR, SHEET_SIZE, aid_ended
         push bx
         mov bx, BZ_END_TAIL
         cmp word [bp + 8], BZ_BERSERK
@@ -34511,6 +35093,9 @@ berserk_end:
         jne .go
         call mislead_end
         jmp .go
+.kill:
+        SHARED_kill_share FIGHTERS_SEG, FIGHTERS_OFF, CREATURES_PTR, CREATURE_SIZE, 0x14
+        iret
 ; MISLEAD_END (from BERSERK_END: SP at its near way back, BX, the INT's frame): the double taken off by the game, the
 ; way back kept in a frame the overlay manager can fix up (as RAINBOW_HURT's). All kept.
 mislead_end:
@@ -35713,6 +36298,9 @@ FAR_TBUF   equ FAR_RED + 256                  ; the text buffer (TEXT: PROBE_TEX
 FAR_LIGHT  equ FAR_TBUF + TSIZE               ; SQUARES' LIGHT (XLAT), the Loader's (dust.light_table)
 FAR_RING_TAB equ FAR_LIGHT + 256               ; RINGS' RING_TAB, the Loader's: a byte a thing (THINGS)
 RING_TAB_BYTES equ 520                          ; (the Loader's table: game.THINGS; MAP_COUNT of it read)
+FAR_CLICK_NEAR equ FAR_RING_TAB + MAP_COUNT ; (in its bytes past MAP_COUNT, the Loader's: the small things on the floor a click
+                                                ;   finds by their rings, HIT_NEAR)
+           times -(MAP_COUNT + CLICK_NEAR_BYTES > RING_TAB_BYTES) db 0 ; (a negative count: no room there)
 FAR_SC     equ FAR_RING_TAB + RING_TAB_BYTES     ; FIGURE SHADOWS' kept shadows (FIG_KEEP), SC_SLOTS x SC_SLOT
 FAR_PUFFS  equ FAR_SC + SC_SLOTS * SC_SLOT     ; DUST's puffs (DUST_TICK, PUFF_RAISE, DUST_PASS)
 FAR_DUST   equ FAR_PUFFS + PUFFS * PUFF_SIZE    ; ... their thickness by age, row and column (DUST_BUILD)
@@ -36001,7 +36589,7 @@ all_vectors:
         vector VEC_HP_BEST, probe_hp_best
         vector VEC_HELM_AC, probe_helm_ac
         vector VEC_BOX_AC, probe_box_ac
-        vector VEC_HELD_HIT, held_hit
+        vector VEC_HELD_HIT, held_hit_storm
         vector VEC_HELD_DAMAGE, held_damage
         vector VEC_TWO, probe_two
         vector VEC_OFF_HAND, off_hand
@@ -36053,13 +36641,15 @@ LOAD_EXTRA equ (STACK + 15) / 16
 ; UPPER MEMORY (the audit's R3, measured 2026-11-27 with UMBPLUS.COM, as the Loader starts the sequel):
 ; one block, CA00h-EFFFh, its first 9 paragraphs a free scrap ahead of the helper's MCB at CA0Ah; the
 ; game puts nothing there (no overlay or music buffer, unlike Shattered Lands'), the far block is in
-; the HMA. The build fails if the helper outgrows the block without UMBPLUS.COM (D000h on, as
-; DSCLOG's UMB_ROOM): loaded (its PSP, the image with the install and the stack) or kept (its PSP, the
-; segment and the tail, then the see-through figures' block), each with its MCB. In 2026-11 the kept
-; helper took 4,505 of the 9,718 paragraphs there are with UMBPLUS.COM.
-UMB_ROOM equ 0xF000 - 0xD00A
+; the HMA. Two limits, as DSCLOG's, each with its MCBs. As it LOADS (its PSP, the image with the install and
+; the stack) it has to fit the block without UMBPLUS.COM (UMB_PLAIN, D000h on), so that it installs high on
+; any DOSBox. As KEPT (its PSP, the segment and the tail, then the see-through figures' block) it has to
+; fit the room the Loader really gives, with UMBPLUS.COM (UMB_ROOM; counted so since 2026-12-28). On a DOSBox
+; whose upper memory UMBPLUS.COM can't move, the see-through block may then find no room.
+UMB_PLAIN equ 0xF000 - 0xD00A
+UMB_ROOM equ 0xF000 - 0xCA0A
 UMB_NEED equ 1 + 0x10 + (image_len + STACK + 15) / 16
 UMB_KEPT equ (1 + 0x10 + KEPT_PARAS) + (1 + GHOST_PARAS)
-        times -(UMB_NEED > UMB_ROOM) db 0   ; (a negative count: the helper no longer loads into upper memory)
+        times -(UMB_NEED > UMB_PLAIN) db 0  ; (a negative count: the helper no longer loads into upper memory)
         times -(UMB_KEPT > UMB_ROOM) db 0   ; (a negative count: the helper and the see-through block don't fit)
 file_len equ 32 + image_len

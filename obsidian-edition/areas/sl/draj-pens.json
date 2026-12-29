@@ -838,6 +838,11 @@
           "answers": [{"text": "We talked about old times. Goodbye."}]
         },
         {
+          "text": "The cell's empty! Somebody has to tell the templar, and it won't be me.",
+          "if": ["Pens passed", "Old pens freed"],
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "text": "Still here? The templar's in the guard room.",
           "if": "Pens passed",
           "answers": [{"text": "Goodbye."}]
@@ -879,6 +884,7 @@
       "at": [992, 832, 90],
       "mood": "peaceful",
       "group": "Pens guards",
+      "face": 90,
       "sheet": {
         "name": "Arena Guard",
         "class 1": 9,
@@ -906,6 +912,7 @@
       "at": [736, 608, 90],
       "mood": "peaceful",
       "group": "Pens guards",
+      "face": 90,
       "sheet": {
         "name": "Arena Guard",
         "class 1": 9,
@@ -935,6 +942,7 @@
       "at": [864, 608, 90],
       "mood": "peaceful",
       "group": "Pens guards",
+      "face": 90,
       "sheet": {
         "name": "Arena Guard",
         "class 1": 9,
@@ -2884,7 +2892,7 @@
                       {
                         "voice": {
                           "face": "ular-lael",
-                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                          "text": "Your pack is full. I'll keep my collar on till you come for it."
                         }
                       }
                     ]
@@ -2911,7 +2919,7 @@
                       {
                         "voice": {
                           "face": "ular-lael",
-                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                          "text": "Your pack is full. I'll keep my collar on till you come for it."
                         }
                       }
                     ]

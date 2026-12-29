@@ -11,7 +11,7 @@ sheets made the Loader's 48h first), so its sizes are game.py's as the sequel se
 """
 
 import struct
-from typing import Tuple
+from typing import Optional, Tuple
 
 from . import game
 from .gff import Chunks, GffError, read_gff
@@ -28,15 +28,15 @@ THINGS_CHUNK = ("SAVE", 3)  # (the region's things, 3 bytes each in both games: 
 SL_PARTY = (4, 0x3A, 0x47, 0x28, 0x04)
 
 
-def party_chunks(chunks: Chunks, shattered_lands: bool = False) -> Tuple[bytes, bytes]:
+def party_chunks(chunks: Chunks, sizes: Optional[Tuple[int, int, int, int, int]] = None) -> Tuple[bytes, bytes]:
     """The party tables from a parsed save, with complete records and valid sheet links: in the attached
-    game's layout, or with SHATTERED_LANDS in Shattered Lands' whatever is attached (SL_PARTY)."""
+    game's layout, or in SIZES whatever is attached (SL_PARTY; the sequel's: namedsaves._wotr_save)."""
     try:
         creatures, sheets = chunks[CREATURE_CHUNK], chunks[SHEET_CHUNK]
     except KeyError as err:
         kind, number = err.args[0]
         raise GffError(f"missing {kind} {number} chunk") from None
-    party, creature_size, sheet_size, name_at, sheet_at = SL_PARTY if shattered_lands else (
+    party, creature_size, sheet_size, name_at, sheet_at = sizes or (
         game.PARTY_SIZE, game.CREATURE_SIZE, game.SHEET_SIZE, game.CREATURE_NAME, game.CREATURE_SHEET_INDEX)
     if len(creatures) < party * creature_size or len(creatures) % creature_size:
         raise GffError("the save's creature records are incomplete")

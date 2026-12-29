@@ -98,6 +98,7 @@ LASTING = {
     "Sickness known": "people do fall asleep, whoever told the party",
     "Brother known": "the party knows who he is",
     "Izel has tally": "she has had Balint taken away; what is said of her as she is now asks whether she is dead first",
+    "Paid for the raid": "the raiders are dead and the pier is quiet, whatever became of the patriarch",
     "Robes": "the party wears them", "Raam news": "the party knows the name", "Bowl known": "the party knows the trick",
     "Queen trusted": "her death clears it", "Fed the hungry": "her death clears it",
     "Tlotipec vouches": "he did speak for the party",
@@ -573,7 +574,8 @@ class Outcomes(unittest.TestCase):
         self.assertEqual([t["if"] for t in relic], [["Dirssa unmasked", "Shaman dead"]])
         house = json.loads((LAYOUTS / "tsalaxa-outpost.json").read_bytes())
         signet = [t for t in house["triggers"] if t.get("unless") == "Signet given"]
-        self.assertEqual([t["if"] for t in signet], [["Patriarch unmasked", "Matriarch dead"]])
+        # (its ring waits for the end of the false patriarch's own fight, so its box doesn't come at every step of it)
+        self.assertEqual([t["if"] for t in signet], [["Patriarch unmasked", "Matriarch dead", {"gone": "Audience"}]])
 
     def test_the_bloom_can_be_cut_once_its_keeper_is_dead(self):
         isle = json.loads((LAYOUTS / "giants-isle.json").read_bytes())

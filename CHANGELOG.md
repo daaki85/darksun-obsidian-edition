@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -58,6 +58,350 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
 ## Unreleased (branch `obsidian-edition`)
+
+Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
+
+**Three inventory paintings in their class outfits** (both games, branch `claude/lost-class-paintings`; Codex's paintings, `lost-class-outfits/codex/` on `pr-assets`)
+
+- **Fixed**: the elf woman Fighter/Thief and the halfling man and woman Fighter/Psionicist were painted in the game's default clothes. Now they
+  wear brown leather with bone shoulder guards, the elf with a gray hood and the halflings with a blue sash (`5/body3-8`, `10/body3-6`, `11/body3-6`).
+  Seen in both games' creation screens.
+- **Docs**: the elves' and halflings' pictures in OUTFITS.md drawn anew.
+
+**A dark violet hood for a preserver who is a thief** (both games, branch `claude/dark-violet-hoods`; Daaki's choice, seen on Ar'Anda)
+
+- **Changed**: the hood of an elf or half-elf who is both preserver and thief is dark violet on the map and in the small figures *(it was the preserver's
+  bright purple, nearly black in Wake's 256 colors)*. Dark Sun Recompiled shows its folds in five violets the games never had, DOSBox in the nearest two of the
+  game's colors. The cloth below it stays purple, and so do a Cleric's cloak and Cilla's (`classoutfits._dark_hood`).
+- **Dev**: a figure can have colors neither game has (`owncolors.OURS`); Shattered Lands gets a file for them, `OWNHOME.DAT`.
+
+**Folds in the elves' sash** (both games, branch `claude/elf-sash-folds`; Daaki's ask)
+
+- **Changed**: the teal sash of an elf who is preserver, psionicist and thief, such as Ar'Anda, has folds in five shades on the map and in the small
+  figures, like the half-elves' *(it was one light line on one dark one)*. So has the sash of an elf psionicist who is cleric, preserver, cleric and
+  preserver, cleric and ranger, cleric and thief, or preserver and ranger (`classoutfits._folded_sash`).
+
+**Wider light on Dark Sun Recompiled** (both games, branch `claude/book-light-reach`; Daaki's choice, "the look and the rules")
+
+- **Changed**: in Recompiled's wide view lights reach as far as the *Player's Handbook* says (p. 118): a torch 3 squares, a lantern 6, a campfire 7,
+  a bonfire 10 and continual light 12. At night a target standing in that light is hit without the penalty, whoever attacks. DOSBox stays as it was.
+- **Dev**: the Loader's part only (`worldlights.BOOK`, `nighttint.BOOK_AT`); no helper changes. [Played](playtest/logs/2026-12-29-book-light-reach.md).
+
+**Species enemies for rangers** (both games, branch `claude/ranger-species-enemy`; Daaki's rule, from the *Player's Handbook* and *The Complete Ranger's Handbook*)
+
+- **New**: a ranger picks one of nine kinds of foe on a window like the weapon specs', at creation, at ranger level 2 after a change of class, or on
+  the map with an older save, and has +4 to hit it. A Seeker picks from four evil kinds. The choice is kept in the character's sheet, so it goes
+  along to Wake of the Ravager ([how](obsidian-edition/DEVELOPMENT-CHARACTERS.md#species-enemies)). Its switch is on the Options tab.
+- **Dev**: both helpers change, so Recompiled needs new entry lists.
+
+**Four high spells for Wake's clerics** (Wake of the Ravager, branch `claude/high-priest-spells`; Daaki's picks, from the *Tome of Magic* and *Dragon Kings*)
+
+- **New**: the earth, fire and water clerics had no 9th-level spell, and none but the air's had a 10th. Mountainous Barrier (earth 9th), Shooting Stars
+  (fire 9th), Storm of Vengeance (water 9th) and Elemental Swarm (every element, 10th) fill them (`ravpriest.py`, [MAGIC](obsidian-edition/MAGIC.md#other-high-spells-in-wake)).
+- **New**: Codex's drawings for their icons, the rain of stars, the storm's four stages and the rising rock (`priestart.py`).
+- **Fixed: the game**: Volcanic Circle's fire crowded toward the middle of its area; it is spread evenly now. The difference is small, and what it burns is the same.
+- **Dev**: DSCLOG and DSCLOG2 change, so Recompiled needs new entry lists.
+
+**House Gazit's quest in Tyr** (Wake of the Ravager, branch `claude/house-gazit-psurlons`; Daaki's choice: its first half)
+
+- **New**: SSI wrote the quest and switched it off. Once Acar knows the party, Bohumir waits on the road when it comes back to Tyr and asks for help against
+  the psurlons in his house. [How it works](obsidian-edition/GAME-BUGS.md), [played](playtest/logs/2026-12-29-house-gazit.md).
+
+**New shines for magic items, on Dark Sun Recompiled** (both games, branch `claude/magic-item-shines`)
+
+- **New**: in Recompiled's wide view a glint runs along magic weapons, armor, shields, staves and wands, in the inventory and on the figures. In
+  items with a name of their own the color moves in its own way: fire flickers, blue ripples, violet swells and fades, green wakes in sparks.
+  Rings, amulets, gems and potions shine as before, every item keeps its color, and DOSBox looks as before.
+- **Dev**: `shines.py` sorts the items (`STORY`, `SEQUEL_STORY`, `NAMED`, `SMALL`) and writes `SHINES.DAT` or `SHINES2.DAT` beside the copies; the
+  figures' marked dots go through the encoders as `owncolors.Own` does. No helper changes. `tests/test_shines.py`.
+
+**A shine for the magic items that had none** (both games, DOSBox too, branch `claude/shine-for-still-items`)
+
+- **New**: magic scrolls, magic fruits, psionic rings, a potion, the Helm +1 and six of the areas' own items shine too. Plain letters stay still.
+- **Dev**: `stillshine.py`, run at the end of each game's icon step and by `areaitems.shining`. `tests/test_stillshine.py`.
+
+**Night light in full color on Dark Sun Recompiled** (both games, branch `claude/exact-night-light`)
+
+- **New**: Recompiled's wide map works out night, dusk, indoor, torch and lantern light in full color, no longer in the nearest of the game's 256
+  colors, and a flame's light fades out softly. **Full color light** on the Options tab switches it off. DOSBox looks as before.
+- **Dev**: the Loader tells the program the hour's light (`nighttint.exact_record`, 12 bytes at FFFD8h, written only where the program's `LIT1`
+  stands). No helper changes. `tests/test_nighttint.py`.
+
+**Far fires on the wide map** (both games, Dark Sun Recompiled, branch `claude/far-fires-lit`)
+
+- **Fixed**: a brazier or torch near the edge of the wide map burned at night without lighting anything, until the party had once been near it. The
+  Loader left out a light whose picture the game had not loaded yet (`nighttint.py`, `worldlights.py`).
+
+**Soft shadows, dust and hidden figures, on Dark Sun Recompiled** (branch `claude/soft-shade-and-dust`)
+
+- **New** (both games; the drawing is in Recompiled, nothing of the mod's code changed): a shadow is a darker shade of the ground it falls on, with a soft edge, a puff of
+  dust is a cloud, and a hidden figure is half seen in all its colors. Walls in Wake of the Ravager now shade the dirt as they do the stone. It goes
+  with **Full color light**.
+
+**Shattered Lands' colors for the party in Wake of the Ravager, on Dark Sun Recompiled** (branch `claude/own-map-colors`)
+
+- **New**: the party's figures, their gear and the druid's wyvern, mastyrial and jaguar have the colors they were drawn in for Shattered Lands, no
+  longer the nearest of the sequel's 256, on Recompiled's wide map. DOSBox looks as before, and Shattered Lands always had them.
+- **Dev**: `owncolors.py` writes them to `OWNCOLOR.DAT` beside `OBJEX2.GFF`, and adds to it as the party's gear changes. No helper changes.
+  `tests/test_owncolors.py`.
+
+**Shattered Lands' colors for Wake of the Ravager's windows, on Dark Sun Recompiled** (branch `claude/own-window-colors`)
+
+- **New**: the inventory, talk, shop and character creation screens, the game menu, portraits, buttons and item pictures have the colors they were
+  drawn in for Shattered Lands, no longer the nearest of the sequel's 256, in Recompiled's wide view. DOSBox looks as before.
+- **Dev**: `owncolors.SCREENS`: `OWNSCRN.DAT`, written with `RESOURC2.GFF`. `ravui._drawn_again` pairs the sequel's own stone and parchment with
+  Shattered Lands'. No helper changes. `tests/test_owncolors.py`, `tests/test_ravui.py`.
+
+**Richer map colors, on Dark Sun Recompiled** (both games, branch `claude/richer-map-colors`)
+
+- **New**: every map of both games has more shades of color on Recompiled's wide view, dot for dot as it was drawn. Lava glows and is hottest in
+  the middle, water gets deeper away from its shore, fires light what is round them, cliffs are lit at the rim and darker at the foot, sand and dirt
+  shift slowly in color, and each brick and paving stone differs a little. **Richer map colors** on the Options tab switches it off. DOSBox looks as before.
+- **Dev**: `launch.RICH_SETTING`, passed as `DS_WIDE_RICH=0`. No helper changes, and the games' files stay as they are.
+
+**A lighter map in Wake of the Ravager, on Dark Sun Recompiled** (branch `claude/wake-lighter-look`)
+
+- **New**: the sequel's ground, walls and objects are lighter and a little warmer on Recompiled's wide map, closer to Shattered Lands. People and
+  creatures keep their colors. **Lighter map in Wake of the Ravager** on the Options tab switches it off. DOSBox looks as before.
+- **Dev**: `launch.LIFT_SETTING`, passed as `DS_WIDE_LIFT=0`. No helper changes.
+
+**The area editor: more doors, names, true warnings** (both games, branch `claude/editor-doors-names`)
+
+- **New**: a map can have several drawn doors, and a door can lead to an added map (the player's own, the Isles, Draj), whose map then counts as
+  required. **Doorway** lists them. `door` in a layout is one door or a list; each past the first has an `id`, by which saves find its row.
+- **New**: **Edit → Map name** in both games. The Journal and the quests called an unnamed Shattered Lands map "Area 62h" and "New map".
+- **Fixed**: **Check all maps** no longer says a flag is never set or tested when another map does it (29 such lines of 98 on the maps that
+  ship), and **Check area** asks the other maps too. A map that only another's door leads to counts as having a way in.
+- **Fixed**: a door that brought the party onto another map's door, which sent it straight on, was built without a word. The editor refuses it now
+  (`areas.apart`), and a start leaves out the map built later (Codex's review of #1900).
+- **Fixed**: a door or a trigger from an added map into one of Wake of the Ravager's maps of rooms (the Mines) left the view on the map's first
+  room, the party out of sight. The view now goes to the party (`ravview.py`, as after a load).
+- **Docs**: the editor's guide: doors, names, 55 figures, and Wake of the Ravager's 31 free numbers (496 flags or 30 counters).
+- **Dev**: `tests/test_areadoors.py`; the pictures' script is in `playtest/logs/files/`. [Played in both games](playtest/logs/2026-12-29-editor-doors.md).
+
+**More upper memory for Wake's helper** (Wake of the Ravager, branch `claude/wake-upper-memory`)
+
+- **New**: the log says when upper memory had no room for the see-through figures, as Shattered Lands' does.
+- **Dev**: what DSCLOG2 keeps is counted against the room with UMBPLUS.COM (9,718 paragraphs, not 8,182), as DSCLOG's. As it loads it still has
+  to fit the smaller. `DSCLOG2.EXE` is the same, byte for byte.
+
+**The features joined with the fixes** (both games)
+
+- **Fixed**: a member who falls charmed to the foes' side pays nothing. The species enemy's patch and the shared experience changed the same bytes, so
+  `KILL_SHARE` does it now.
+- **Fixed**: `CAST_FIRST` asks a conjured weapon's hands and starts the four cleric spells; Shooting Stars would have been refused.
+- **Dev**: `WP_HARVEST`, `PSP_SCORES` and `MULTI_FIND` moved from DSCLOG's segment to its tail, 336 bytes, to make room for the species enemy.
+
+**The evening playtest's small finds, made by Codex** (branches `codex/...`)
+
+- **Fixed** (both games): quick saves and autosaves keep the difficulty, volumes and menu switches on load.
+- **Fixed** (Wake of the Ravager): the victory in El’s temple can no longer pay twice.
+- **Fixed** (both games): the shop’s S key leaves quest items such as the Stone Pick in the pack.
+- **Docs**: explain bleeding in the first fight and how to eat fruit from the item page.
+- **Fixed**: corrected quest dialogue, combat messages, loot and the indoor checks in Tyr.
+- **Fixed**: Enter now gives the shooting hint when a held archer can reach the target.
+- **Fixed**: Wake’s Alt key now marks Reyhan and other people drawn as scenery who have something to say.
+- **Fixed**: the obelisk in the Fields of Draj shows its gem only after the party puts it in.
+- **Fixed**: Wake’s log identifies three keys and the lemon, and says who uses Devouring Brain on whom.
+
+**The manual for 3.0.4** (both games)
+
+- **Docs**: the list of changes has 3.0.4's features. Recompiled's page has a section on colours and light, and Wake's page one on House Gazit. Three new
+  pictures and five retaken in the wide view.
+
+**Aid's end and the experience for a kill, as the book has them** (branch `claude/aid-and-kill-shares`)
+
+- **Fixed** (both games): when Aid ends, the hit points it left above the usual most go. They stayed until a rest. The log says so.
+- **Fixed** (both games): every living member gets a part of a kill's experience, also when Out Cold, confused or charmed, and a
+  dead member's part goes to the others. Those parts were lost. What a scene of the story pays is shared as before.
+- **Dev**: `tests/test_aid_and_kills.py` runs both in the games' own code.
+
+**The small faults left over from the evening playtest** (branch `claude/small-leftovers`)
+
+- **Fixed** (Wake of the Ravager): each key has its own name in the pack and the log (Mine Key, Crypt Key, Chef's Key
+  and the rest). They were all "Key". The names take the place of fourteen the game's own list never uses. A key
+  picked up in an older game keeps "Key" in the pack, but not in the log. The log also names each fruit.
+- **Fixed** (Wake of the Ravager): the story's words at the dark hole under Tyr, and as Arslan reads the note, no longer
+  stand under the last speaker's face. In the overheard scene the bald man is a Draxan templar, not Kalaobuta.
+- **Fixed** (Shattered Lands): the haunted cell's door says that it is open when it is, and Old One-Eye asks the party to
+  keep in sight once, not at every turn.
+- **Fixed** (both games): the log tells of a thing sold with SELL, a fight that was lost, and a chest's spell as a
+  trap's. It calls Prismatic Sphere by its name, and gives no "?" for a script's effect. "The monster dissipates."
+  has its capital and full stop.
+- **Fixed** (both games): a member's first page of psionic powers after a start shows the powers of their own
+  discipline. It showed the leader's, with a wrong picture among them.
+- **Fixed** (both games): a creature's long description no longer stands over the talk, or after a thing used, when the
+  Look box is closed by its own TALK or USE.
+- **Fixed** (both games): the end of a weapon's long name no longer stands at the inventory's left edge ("er", of
+  "Promere hammer").
+- **Fixed** (both games): Enter on a foe that can be reached only the long way round, and not this turn, asks once before
+  the member sets out. A held member with the attack pointer is told when a shot isn't clear. Both hints come with the chance to hit
+  switched off too. The log says when Color Spray, Fear and the like
+  reach nobody.
+- **Fixed** (Wake of the Ravager): in the Veiled Alliance a click on the steps of the stairs asks about climbing them. Only the floor at
+  their foot did. After a No the party steps back from them. In a game that has been in the Alliance already, the steps stay as they were.
+- **Fixed** (Wake of the Ravager): Gargal, the guard at the Sorrows' gate, answers a look and a word from every side. The rubble round him
+  hid him from all but the east. In a game that has been there already, it still does.
+- **Fixed** (Wake of the Ravager): on the creation screen the new THAC0 no longer stands on the old one after a click on
+  STR or DEX.
+
+**Effect names** (Shattered Lands)
+
+- **Fixed**: Friends and the other new effects use the same capitals as Mirror Images. Spell names on USE stay in capitals.
+
+**Lasting areas** (both games)
+
+- **Fixed**: A cloud or wall that brings a foe down lets the quest hear of it before the body leaves the map.
+
+**Clicks on small things** (both games)
+
+- **Fixed**: with Walk or Look, a click anywhere inside the ring or the picture of a body, some bones, a bag or an item on the floor is a click on
+  it, not only one on its drawn dots. The games' own search still comes first, and clicks outside the ring do what they did. The
+  original's fault. (`dsloader/clicknear.py`; `HIT_NEAR` in both helpers: Shattered Lands' segment 16 bytes, Wake of the Ravager's upper memory 192.)
+
+**Saving on a full disk** (both games)
+
+- **Fixed**: with no room on the disk the game shows NO ROOM ON DISK and saves nothing. It cut its working file short before, and the next save
+  ended the game (`save_needs_room`; both DSUN.EXE change, so Recompiled needs a new lift).
+- **Dev**: `playtest/ravdice.py` says its own saves' folder again.
+
+**A cut-off save put in a slot** (issue 1903)
+
+- **Fixed** (the Loader, Wake of the Ravager): **Put a save in a slot** took a save whose party was cut short, said it had worked, and put it in
+  place of the slot's own. It checks the party whole now, as it did for Shattered Lands (`namedsaves._wotr_save`, `savefile.party_chunks`).
+
+**The games' own faults that ElWardoLoco found** (branch `claude/wards-newer-wake-faults`)
+
+- **Fixed** (both games): a purchase the shop has to refuse, because the game can hold no more things, no longer takes the money.
+- **Fixed** (Wake of the Ravager): the six great mounds in the Clouds are drawn, and burst open when a giant comes out. Their picture was larger
+  than the game can draw (`ravobjects.cloud_mounds`: 12 of its 21 frames, as long as before).
+- **Fixed** (Wake): Prayer counts for or against you by the side of whoever cast it; Strength of One looks at every member of the party; the end
+  of Rybochka's hold takes nobody else's spell away; a script's saving throw with a large penalty no longer always succeeds; whether a
+  fight goes on asks each member's own record. Program changes in both DSUN.EXE, no helper: Recompiled needs a new lift.
+- **Dev**: `tests/test_ravwardfaults.py` runs the games' own code, mended and not.
+
+**Two powers that harmed whoever made the save** (Wake of the Ravager, branch `claude/sunray-by-the-book`, ElWardoLoco's questions)
+
+- **Changed**: Sunray no longer blinds a living creature that makes its save. It was blind for half the time (`sunray_saved`; Player's
+  Handbook p. 235).
+- **Changed**: the Magma Golem's fire burns on for its 3d6 more on those who fail the save, not on those who make it (`magma_golem_fire`;
+  Terrors Beyond Tyr). Both are in Wake's DSUN.EXE, no helper: Recompiled needs a new lift.
+
+**Legcrusher in the arena's gate** (Shattered Lands, branch `claude/legcrusher-in-gate`)
+
+- **Fixed**: Legcrusher walks home once Kurzak has met the party himself. He stood where he was, and in the gate he shut the party in until
+  the alarm (the original's fault). `kurzak.with_way_home`; scripts only, no helper or program change.
+
+**A thing used on what somebody stands in front of** (branch `claude/covered-bowl`)
+
+- **Fixed** (both games): with a thing in hand, a click on a small item it works on goes to the item, not to the member in front of it.
+  Balkazar's mixing bowl gave the terror blossom extract to a tall leader every time.
+- **Dev**: `covered.py`, an empty label over the item (`NAME_HIT`). No helper changes. `tests/test_covered.py`.
+
+**A key used on a door the party stands at** (both games, branch `claude/oberhans-key`)
+
+- **Fixed**: with a key in hand, a click on a door goes to the door where you see it, not to a member whose picture's empty corner lies over it.
+  Oberhan's key opened his east door from one small spot only. The same for anything large the held thing is used on. The original's fault.
+  (`clicknear.py`; `HIT_HELD` in both helpers' `HIT_PLAIN`: 48 bytes each, sources only until they are assembled together.)
+
+**Shattered Lands' talk and scripts** (branches `claude/noted-creatures`, `claude/talk-typos`, `claude/magera-thanks`, `claude/full-pack-puts-back`,
+`claude/disguises-struck`, the playtest of 28 December)
+
+- **Fixed**: Goburnix walks into Dagolar's wall of flames from anywhere in the room. From more than 7 squares off he stood still for good; a save
+  where he already waits is mended too.
+- **Fixed**: three more scripts (GPL 9, 49, 90) take the creature they mean off the map, before its puff, and not whoever was noted last. The Blind
+  One's speech to the slaves is always told.
+- **Fixed**: with Balkazar dead, a goodbye to the thankful magera leaders no longer sets the whole warren on the party (the original's fault too).
+- **Fixed**: a fruit or bundle that a full pack refused is put back whole. The Fear Maze's bones gave their second fruit again and again.
+- **Fixed**: the Fear Maze's ruler, the false patriarch and the false Dirssa show their true forms and fight when they are struck before the talk. They died
+  as their disguises, and the prisoner in his cell now slips away.
+- **Fixed**: 68 more slips of wording in the talk.
+
+**Conjured weapons** (both games, branch `claude/curse-and-conjured-weapons`)
+
+- **Fixed** (the games' own bug): Shillelagh, Flame Blade, Spiritual Hammer (Shattered Lands), Bramblestaff and Magma Blade (Wake of the Ravager) with no
+  hand free say "Failed, weapon in hand" before the slot is spent, and the combat log no longer says how long the weapon lasts (both helpers).
+
+**The Grey Isles' small finds** (branches `claude/isles-small-texts`, `claude/isles-last-finds`)
+
+- **Fixed**: the house agent no longer offers work that is done, and the matriarch, the tribe and the heir say what is so. The tribe speaks of its killed shaman.
+- **Fixed**: the patriarch's signet ring lies in the hall only once he is dead; the message of a full pack names its owner; a reply that leaves the
+  map isn't offered in a fight; the ember vent is a Burning Crack; the robe's text fits the bones drawn.
+
+**Wake of the Ravager's story** (branches `claude/beyond-tyr-mends`, `claude/elder-brain-pays`, `claude/wake-starts-balanced`)
+
+- **Fixed: two great awards**: the Elder Brain's 100,000 experience took 42,144 from every member, and the giants' village paid 3,392 of its 200,000. An
+  award is a signed word, so both are now paid in parts.
+- **Fixed**: a new game stays at Balanced after its first load. GOG's roster holds Easy, and every load takes the difficulty from there.
+- **Fixed**: a rest at the Verini temple's fire ring moves the clock its crafts go by. Xarax takes an order after one the party couldn't pay, Dmitri's
+  questions about the jungle have their replies, and a cured Cleave stands by the bed.
+- **Fixed**: Utella takes her pay, where she gave it, and the tapestry can't be had twice. Melody calls out in Luckout after the Underdark.
+- **Fixed**: Suffocating ends with the fight. Promere's leggings have their own name, and about thirty slips of wording are right.
+- **Dev**: `suffocating_ends` changes the sequel's DSUN.EXE, so Recompiled needs a new lift.
+
+**The evening's playtest of Draj** (Shattered Lands, branch `claude/draj-evening-mends`)
+
+- **Fixed**: nobody of the last patrol, or of Ydris's men, starts inside the house south of the grate. The two who did now come from the well.
+- **Fixed**: a guard, priest or jaguar warrior of Draj who catches a thief's hand says so under a face, not under the blank stone. (Those with
+  no talk of their own had none.)
+
+- **Fixed**: Ular Lael says "Your pack is full", since only the speaker's pack is looked at.
+- **Fixed: the talk log** names the Moon Priest who shouts at the Green Test and the Hired Knife in Citlali's store ("Portrait 223" and "The visionary").
+- **Fixed**: once one of the Veiled Alliance is dead, the sick wizards know it: one says so when spoken to, and the other no longer
+  calls Cocoton, who may be the dead one, when a thief is caught ("Help! They're robbing the sick!").
+- **Fixed**: the old pens' guard notices when the cell is empty, instead of "Still here? The templar's in the guard room."
+
+**The dead companion** (both games, branch `claude/dead-companion-clicks`)
+
+- **Fixed**: a click meant for somebody behind a dead companion, whom the game doesn't draw, reaches them (the originals' fault too).
+- **Fixed**: a dead companion no longer stands upright where the party comes into the next area (the originals' fault too).
+- **Dev**: `fallen_no_click` changes both games' DSUN.EXE, so Recompiled needs a new lift. The rest is the Loader's (`deathrules.Unseen`). No helper changes.
+
+**Arslan's walk to the Veiled Alliance** (Wake of the Ravager, branch `claude/arslan-waits`)
+
+- **Fixed**: Arslan ran to the bath house and home again without telling the party of the hidden stairs, so the main story stood still. The
+  start of his five-minute wait shares a number with other scripts' clocks, and an old one was over at his first look; and more than 15 squares
+  behind him, the party lost him at once. Now each part of the walk starts the wait anew, and he waits its five minutes wherever the party is.
+- **Dev**: `ravscripts`' `arslan_waits_*` (GPL 131, 132, 147). No helper changes and no change to DSUN.EXE. `tests/test_ravager.py`.
+
+**Spells of the evening's playtest** (branch `claude/wake-spell-faults`)
+
+- **Fixed: Wake of the Ravager**: Sunburst and Volcanic Circle struck one creature; both reach everyone within two squares of the spot, as Fireball.
+  One Tempest was four, each aimed and 20d10 (made from Meteor Swarm's four meteors); it is one storm, as its text says.
+  Sand Spray could not be cast, OUT OF RANGE at every spot (the game's own bug); it is a cone from the caster, as Burning Hands.
+  Improved Slow spent its slot and slowed nobody (the game's own bug); it slows all creatures in its area, your own too, as its text says.
+  Psionic Dampener did nothing (the game's own bug); it lasts one round a caster level.
+- **Fixed: the combat log**: Minor Malison's effect has a name, Tenser's Transformation is told by its own rules, Dispel Magic no longer "gives
+  Can't Cast", a damage line holds its own dice alone, and the party's summoned creatures aren't coloured as foes.
+- **Fixed: Wake of the Ravager's spells, once more** (the game's own bugs). Crumble did nothing: 1d6 to an undead for every 3 caster levels (3d6 at most), no save
+  (*Earth, Air, Fire, and Water* p. 88). Channel Stench could be cast only at the caster's own feet: at the foes too, as far as Sand Spray. Symbol of
+  Pain and Symbol of Persuasion the same: a step away, as Symbol of Hopelessness. Two names: Mind Blank ("MIND BLANK WIZARD") and Protection from
+  Evil, 10 feet ("PROTECTION FROM EVIL 10").
+- **Fixed: Wake's spells for friends or foes** (the game's own bug): Curse, Slow and Minor Malison took the party's own summoned creature with the foes
+  beside it, and Haste, Bless and Aid passed it by. It counts as one of the party now (a program patch).
+- **Fixed: Wake's Channel Stench** (the game's own bug): its cloud caught the priest who breathed it, who then could cast nothing. It leaves the
+  priest out now; friends who stand in it are still caught, as in the book (*Earth, Air, Fire, and Water* p. 78; a program patch).
+- **Fixed: Wake's combat log**: a creature sent away by Abjure or Dismissal took its damage "from spell -980", and the d20 had no line.
+- **Fixed: texts**: Meteor Swarm (four meteors, each aimed), Power Word, Blind (one creature), Sand Spray ("or be are blinded"), and the guide's
+  line on the Dome of Invulnerability (its caster alone).
+- **Dev**: `save_penalty_name` changes the sequel's DSUN.EXE data, so its name shows once Recompiled is built anew; the rest shows at once.
+
+**A new gladiator's second weapon** (Wake of the Ravager, branch `claude/gladiator-second-sword`)
+
+- **Fixed**: a new gladiator started with a long sword +1 in each hand. Once one was taken off, the game refused it: "CANNOT USE TWO HEAVY
+  WEAPON:". The second weapon is now a metal short sword +1 (a dagger +1 with the mod's new items off), which can go back.
+- **Dev**: `ravfirstweapon.lighter_second`, run after the kit's and classes' gear, for any new character with two weapons over 30 in weight.
+  No helper changes. `tests/test_ravfirstweapon.py`.
+
+**Lasting spells by the books** (branch `claude/spell-lengths`)
+
+- **Fixed: Wake of the Ravager**: Reverse Winds stays 10 turns (100 rounds) a caster level (*Dragon Kings* p. 128). It was 36 turns at any level, and
+  its description said a round a level.
+- **Fixed: Shattered Lands**: Blade Barrier stays 3 rounds a caster level and Wall of Thorns a turn a level (*Player's Handbook* pp. 288, 291), as
+  Wake's do. Both had a round a level.
+- **Dev**: a lasting area's time is in its row of the areas' table, not in the spell's record. DSCLOG and DSCLOG2 change, so Recompiled needs new entry lists.
+
+## Pull request #1884 ([merged 2026-12-29](https://github.com/daaki85/darksun-obsidian-edition/pull/1884))
 
 Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
 

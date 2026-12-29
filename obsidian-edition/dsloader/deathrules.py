@@ -245,6 +245,59 @@ def members(gd) -> Dict[int, Member]:
     return {m: who for m in range(game.PARTY_SIZE) for who in (look(gd, m),) if who is not None}
 
 
+# The dead out of sight -----------------------------------------------------------
+# A companion who died in a fight is not drawn after it: the game marks its entry in the draw list (+5, bit 10h: SL
+# 59DF4h, the sequel 5E6CDh) and takes the mark off as it is raised (797E5h; 66876h, 66969h). A change of area makes the
+# party's entries anew without it (698D6h; 713A2h), so the dead stood upright where the party came in and stayed there
+# (the original game's own fault, the playtest's, 2026-12-28).
+
+# DS: the draw list (8 bytes an entry: +5 flags, +6 the thing) and a thing's place in it, in its map record; SL's, the sequel's
+DRAW_LIST = {False: (0x6690, 0x6695), True: (0x67B7, 0x67BC)}
+DRAW_ENTRY, DRAW_FLAGS, DRAW_THING = 8, 5, 6
+UNDRAWN = 0x10
+
+
+class Unseen:
+    """Keeps the party's dead undrawn on the next map too, as the game leaves them on the one they died on."""
+
+    def __init__(self):
+        self.hidden: Set[int] = set()  # members this put the mark on
+
+    @staticmethod
+    def _entry(gd, member: int) -> Optional[int]:
+        """Where MEMBER's entry in the draw list is, or None."""
+        guest, (pointer, places) = gd.guest, DRAW_LIST[bool(gd.sequel)]
+        index = struct.unpack("<h", guest.read(gd.ds * 16 + places + member * aoo.POSITION_SIZE, 2))[0]
+        if index < 0:
+            return None
+        entry = game.far_pointer(guest, gd.ds, pointer) + index * DRAW_ENTRY
+        return entry if guest.read(entry + DRAW_THING, 2) == struct.pack("<H", member) else None
+
+    def tick(self, gd) -> None:
+        """Every pass out of a fight, while the map is up."""
+        for member in range(game.PARTY_SIZE):
+            who = look(gd, member)
+            dead = who is not None and who.status in (kalzith.DEAD_STATUS[1], GONE)
+            if not dead and member not in self.hidden:
+                continue
+            entry = self._entry(gd, member) if gd.combatant_creature(member) == member else None
+            if entry is None:
+                continue
+            flags = gd.guest.read(entry + DRAW_FLAGS, 1)[0]
+            if dead and not flags & UNDRAWN:
+                self._mark(gd, member, entry, flags | UNDRAWN)
+                self.hidden.add(member)
+            elif not dead:  # (raised by the game, which took it off itself, or by a script, which doesn't)
+                if flags & UNDRAWN:
+                    self._mark(gd, member, entry, flags & ~UNDRAWN)
+                self.hidden.discard(member)
+
+    def _mark(self, gd, member: int, entry: int, flags: int) -> None:
+        if gd.sequel:
+            gd.guest.allow([(entry + DRAW_FLAGS, 1)])
+        gd.guest.write(entry + DRAW_FLAGS, bytes((flags,)))
+
+
 # Raise Dead --------------------------------------------------------------------
 
 def ours(gd, effect: game.Effect, spell: int, handle: int) -> bool:

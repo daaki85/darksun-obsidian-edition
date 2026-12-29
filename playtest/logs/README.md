@@ -1158,3 +1158,31 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-28](2026-12-28-helper-room.md) | Five routines moved to the helpers' tails, both games: walks, dust and a leak tour on the new build |
 | [2026-12-28](2026-12-28-new-party-and-old-saves.md) | New parties, the death rules on and off, and 16 saves from 3.0.1 loaded into 3.0.2, both games; the arena's gate spoke too early |
 | [2026-12-28](2026-12-28-mixed-party-window.md) | A mixed party through 3.0.2's new things, talks and windows filmed in both games; the party walking out of the wide picture |
+| [2026-12-28](2026-12-28-spells-and-powers-evening.md) | Every spell and power left, new casters in both games, saves with effects running; Sunburst and Volcanic Circle reach their area |
+| [2026-12-28](2026-12-28-species-enemies.md) | A ranger's species enemy: the window at creation, at level 2 and on the map, the choice kept, the music, both games and Recompiled |
+| [2026-12-28](2026-12-28-high-priest-spells.md) | Four 9th and 10th level spells for Wake's clerics: what each does, its pictures, four faults mended |
+| [2026-12-28](2026-12-28-typed-percent.md) | A % typed in the save window's name read as a print order (OpenDS's bug), its mend in both games, and the party's search said to miss the item on the pointer (never seen in play) |
+| [2026-12-29](2026-12-29-dead-companion-out-of-sight.md) | A dead companion, both games: clicks reach whoever stands behind, nobody dead stands upright on the next map, their things and Raise Dead |
+| [2026-12-28](2026-12-28-disguises-struck.md) | The ruler, the false patriarch and Dirssa struck before the talk: they died as their disguises, and now show their true forms and fight |
+| [2026-12-28](2026-12-28-isles-small-texts.md) | The house agent offering work already done, the matriarch and the tribe said to move, the heir speaking as if days had passed: new lines, each seen |
+| [2026-12-29](2026-12-29-friends-portrait.md) | Friends beneath the first portrait in Shattered Lands |
+| [2026-12-28](2026-12-28-draj-evening.md) | Draj's endings, the old pens and the three side stories on 3.0.2; the ambush at the grate out of the house |
+| [2026-12-29](2026-12-29-isles-last-finds.md) | The Isles' last small finds: whose pack is full, the killed shaman, the robe, the trader's ring in the log, the pilot in a fight, the vent's name |
+| [2026-12-28](2026-12-28-release-3-0-3.md) | The 3.0.3 and 0.3.3 builds before their release: two-handed weapons picked up, Balkazar's temple with four |
+| [2026-12-29](2026-12-29-small-things-clicks.md) | A click inside a small thing's ring takes it, both games |
+| [2026-12-29](2026-12-29-wards-newer-faults.md) | ElWardoLoco's newer faults: a refused purchase in both games, the Clouds' mounds, Strength of One, a foe's Prayer, the end of a hold |
+| [2026-12-29](2026-12-29-sunray-and-magma-golem.md) | Wake: Sunray leaves those who save alone, and the Magma Golem's fire burns on for those who fail |
+| [2026-12-29](2026-12-29-quick-preferences.md) | Both games keep the difficulty and effects volume after F5 and F9 |
+| [2026-12-29](2026-12-29-full-disk-and-clouds.md) | 3.0.4's plays: saving on a full disk, quest foes killed by a lasting cloud, S, T, El's temple |
+| [2026-12-29](2026-12-29-spell-lengths.md) | How long Reverse Winds, Blade Barrier and Wall of Thorns stay, by the books, read from the event queue in both games |
+| [2026-12-29](2026-12-29-alt-roost.md) | Wake’s animation setting across a quick load and Alt at the Roost |
+| [2026-12-29](2026-12-29-fields-gem.md) | The Fields obelisk before and after placing the gem |
+| [2026-12-29](2026-12-29-legcrusher-in-gate.md) | Legcrusher stops in the arena gate once Kurzak has met the party; with the fix he walks home |
+| [2026-12-29](2026-12-29-small-leftovers.md) | The small faults left over from the evening playtest, both games on Recompiled: stairs, faces, keys, the first psionic page, Enter the long way round |
+| [2026-12-29](2026-12-29-aid-and-kill-shares.md) | Aid's hit points go as it ends, and every living member shares a kill's experience, both games |
+| [2026-12-29](2026-12-29-house-gazit.md) | House Gazit's psurlons in Tyr, a quest the original switched off, played from the servant's call to Acar's chest |
+| [2026-12-29](2026-12-29-editor-doors.md) | The area editor's several doors and doors between added maps walked in both games, with a save and a load; the view left on another room in Wake's Mines, and its mend |
+| [2026-12-29](2026-12-29-features-joined.md) | 3.0.4 with its features joined: creation, the species enemy, two cleric spells, the new colors, and House Gazit on Hard and Hideous |
+| [2026-12-29](2026-12-29-magic-item-shines.md) | New shines for magic items on Recompiled, both games: inventories, figures, midnight, fights, shops and the ground; icons over 16 dots |
+| [2026-12-29](2026-12-29-unplayed-parts.md) | 3.0.4 on Recompiled: the editor's doors in both games, House Gazit from the start, Storm of Vengeance and Elemental Swarm |
+| [2026-12-29](2026-12-29-book-light-reach.md) | Lights as far as the Player's Handbook says on Recompiled, both games: two night fights and the elves' evening fires |

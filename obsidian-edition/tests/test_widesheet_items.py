@@ -83,6 +83,9 @@ def blurb_of(data, name):
 
 
 class ItemRows(unittest.TestCase):
+    def test_cosmic_scepter(self):
+        self.assertIn("runes", widesheet.BLURBS["cosmic scepter"])
+
     def setUp(self):
         widesheet._kinds.clear()
         self.sword = specialize._TYPES["long sword"][1]

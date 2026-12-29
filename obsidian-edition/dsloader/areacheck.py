@@ -20,7 +20,7 @@ class Finding:
     actor: int = None
     line: int = None
     trigger: int = None
-    neighbour: bool = False
+    neighbour: int = 0  # (the number of the map the square is on, at the other end of a door)
 
 
 def open_square(value):
@@ -208,7 +208,8 @@ def shops(talk):
                for part in (node, *areastory.branches(node)) for action in part.get("actions", []))
 
 
-def check(stock, layout, region):
+def check(stock, layout, region, elsewhere=()):
+    """What is wrong with a map alone. ELSEWHERE: the flags of its own that another map sets or tests too."""
     results = []
     placed, checked = set(), set()
     def note(ref, target):
@@ -226,35 +227,44 @@ def check(stock, layout, region):
                                    f"where the game's own maps have about {usual}. Aim for {least} or more."))
         from . import arealook
         results += [Finding(f"Warning: {text}", square or ()) for text, square in arealook.warnings(stock, layout)]
-    door = layout.get("door", {})
+    from . import areapiece  # (it imports this module)
+    doors = areas.doors(layout)
     starts = []
     for x, y in layout.get("arrivals", []):
         if not walkable(grid, x, y):
             results.append(Finding(f"Arrival at {x}, {y} is blocked", (x, y)))
         starts.append((x, y))
     exits = set()
-    for point, side in (("enter", "inside"), ("leave", "outside")):
-        if not door:
-            break
-        other = point == "leave"
+    for door, point, side in ((door, *ends) for door in doors for ends in (("enter", "inside"), ("leave", "outside"))):
+        other = door["from"] if point == "leave" else 0
         if not door.get(point) or not door.get(side):
             results.append(Finding(f"Doorway missing {point} or {side}"))
             continue
         x, y = door[point]
         cells = squares(door[side])
-        here = stock.region(door["from"])["GMAP", door["from"]] if other else grid
+        try:
+            here = areapiece.shown(stock, other).region()["GMAP", other] if other else grid
+        except areas.ERRORS as error:
+            results.append(Finding(f"The door to {other} leads nowhere  {error}", tuple(door["inside"][:2])))
+            continue
         if (x, y) in cells or not walkable(here, x, y):
             reason = "inside a door" if (x, y) in cells else "blocked"
             results.append(Finding(f"Arrival {point} at {x}, {y} is {reason}", (x, y), neighbour=other))
         if not other:
             starts.append((x, y))
-            exits = cells
+            exits |= cells
+    try:
+        areas.apart(layout)
+    except areas.ERRORS as error:
+        results.append(Finding(str(error)))
     if not starts and layout["area"] != layout["source"]:
         results.append(Finding("No way in, so no paths were checked. Add a doorway, or list the squares a move "
                                "brings the party to as arrivals"))
     reached = flood(grid, starts, exits) if starts else None
-    if reached is not None and exits and not exits & reached:
-        results.append(Finding("No path back to the doorway", tuple(door["inside"][:2])))
+    for door in doors if reached is not None else ():
+        if door.get("enter") and door.get("inside") and not squares(door["inside"]) & reached:
+            results.append(Finding("No path back to the doorway" + (f" to {door['from']}" if len(doors) > 1 else ""),
+                                   tuple(door["inside"][:2])))
 
     def missing(ref, place, item=True):
         try:
@@ -464,7 +474,7 @@ def check(stock, layout, region):
             tested.setdefault(name, (f"Journal quest {node['name']}", {}))
     totals = {name: counts(actions) for name, actions in changes.items()}
     # (set somewhere else: by the Loader, or in the layout that owns a shared flag)
-    elsewhere = set(layout.get("external", [])) | set(layout.get("shared", {}))
+    elsewhere = set(elsewhere) | set(layout.get("external", [])) | set(layout.get("shared", {}))
     # (or by an encounter, as its visit is spent, its people appear or its guards fall)
     elsewhere |= {encounter[k] for encounter in areastory.encounters(layout)
                   for k in ("visit", "appeared", "ready") if k in encounter}

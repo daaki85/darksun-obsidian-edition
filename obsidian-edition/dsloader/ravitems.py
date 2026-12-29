@@ -566,9 +566,10 @@ def picture(sl_picture: bytes, sl_palette, stable) -> bytes:
     Shattered Lands cycles: the sequel's cycled ones of the same colour (ravshine.sequel_colour), so a magic
     item shines in the sequel as in Shattered Lands (they lay still here before 2026-11-29). An icon of ours with a
     drawing for the sequel is that drawing."""
-    from . import icons, ravshine
+    from . import icons, owncolors, ravshine
     own = drawn().get(tuple(map(tuple, icons.decode(sl_picture))))
     if own is not None:
+        owncolors.paired(own, sl_picture)
         return own
     cache: Dict[int, int] = {}
     among = tuple((number, tuple(rgb)) for number, rgb in stable)
@@ -578,9 +579,18 @@ def picture(sl_picture: bytes, sl_palette, stable) -> bytes:
             return p
         if p not in cache:
             cycled = ravshine.sequel_colour(p)
-            cache[p] = cycled if cycled is not None else _nearest(tuple(sl_palette[p]), among)
+            cache[p] = cycled if cycled is not None else owncolors.Own(_nearest(tuple(sl_palette[p]), among), p)
         return cache[p]
     return icons.encode([[nearest(p) for p in row] for row in icons.decode(sl_picture)])
+
+
+def note_colors(added: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stable) -> None:
+    """The pictures of ADDED (a transfer's, made on an earlier day) as Shattered Lands' SL_OBJECTS have them, for owncolors."""
+    for (kind, obj), record in sl_objects.items():
+        if kind == "OJFF" and len(record) >= OJFF_ICON + 2 and ("BMP ", own_object(obj)) in added:
+            theirs = sl_objects.get(("BMP ", struct.unpack_from("<H", record, OJFF_ICON)[0]))
+            if theirs:
+                picture(theirs, sl_palette, stable)
 
 
 def boxed(chunk: bytes) -> bytes:

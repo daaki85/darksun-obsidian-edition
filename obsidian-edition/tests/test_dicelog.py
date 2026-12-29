@@ -11,7 +11,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import tracker as tracker_module
-from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, monsters, names, prismatic, textlog, wild
+from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, monsters, names, prismatic, ravpriest, textlog, wild
 from dsloader.dicelog import AcDetail, DiceLog, Entry, KIND_AC, KIND_ROLL, KIND_SAVE
 from dsloader.textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_TEXT, TextBuffer
 from dsloader.tracker import PartyTracker
@@ -442,6 +442,22 @@ class AttackTests(unittest.TestCase):
         self.assertEqual(log.describe(die(-1)), ["  Dag hits Mountain Stalker for 16: 1d8 = [5] -1 bone +12 STR 24"])
         m[ITEMS + 5 * game.ITEM_SIZE + game.ITEM_PLUS] = 1
         self.assertEqual(log.describe(die(1)), ["  Dag hits Mountain Stalker for 18: 1d8 = [5] +1 weapon +12 STR 24"])
+
+    # The shared sheet must stay unchanged.
+    def test_tanelyv_shares_a_shadow_sheet(self):
+        log = make_game()
+        m = log.guest.mem
+        rec = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<H", m, rec + game.CREATURE_SHEET_INDEX, STALKER)
+        sheet = SHEETS + STALKER * game.SHEET_SIZE
+        m[sheet + monsters.SHEET_ALIGNMENT] = 9
+        tables = monsters.MonsterTables(log.guest.read, LOAD_SEG)
+        for name, expected in ((b"Tanelyv", "lawful good"), (b"Shadow", "chaotic evil")):
+            at = rec + game.CREATURE_NAME
+            m[at:at+16] = name.ljust(16, b"\0")
+            full = monsters.monster_lines(log.game, tables, STALKER, 4)[1]
+            self.assertIn(expected, full[0])
+            self.assertEqual(m[sheet + monsters.SHEET_ALIGNMENT], 9)
 
     def test_look_box_describes_the_monster(self):
         log = make_game()
@@ -1194,6 +1210,20 @@ class SaveTests(unittest.TestCase):
         self.assertTrue(out[0].startswith("Afraid ends on "), out)
         self.assertNotIn("Stalker", out[0])
 
+    def test_a_bystander_s_own_ring_is_no_news(self):
+        """A trader's ring of fire resistance was told each time he was spoken to (2026-12-28)."""
+        for fight in (False, True):
+            log = make_game()
+            log.game.in_combat = lambda fight=fight: fight
+            set_effects(log, [])
+            log.effect_changes(10.0)
+            set_effects(log, [(0x29, 0x29, 40), (0, 0, 40)])
+            out = log.effect_changes(20.0)
+            told = [line for line in out if "Stalker" in line]
+            self.assertEqual((len(out), bool(told)), (2, True) if fight else (1, False), out)
+            set_effects(log, [(0x29, 0x29, 40), (0, 0, 40), (0x29, 0, game.AFRAID_EFFECT)])
+            self.assertIn("gives Afraid to Mountain Stalker", log.effect_changes(30.0)[0])  # (the party's doing is)
+
     def test_turned_undead_flee(self):
         """Afraid on an undead (TURN_SITE's turning, Chill Touch's) is said as fleeing, not with fear's immunity."""
         log = make_game()
@@ -1843,6 +1873,34 @@ class SaveTests(unittest.TestCase):
         e = [entry(raw_for(f, 8), dicelog.DICE_SITE, words(0, 0, 2, 8), words(0, 0, 0, 0x29, 0, 0, HOLD_PERSON),
                    parent_code=dicelog.SPELL_HANDLER_RETURNS[0][0]) for f in (3, 5)]
         self.assertEqual(log.describe(e[0]) + log.describe(e[1]), ["Hold Person: 2d8 = [3 + 5] +1 = 9"])
+
+    def test_the_partys_summons_are_not_foes(self):
+        """A creature on the party's side, or the sequel's summons' (4), isn't coloured as a foe (2026-12-28)."""
+        log = object.__new__(dicelog.DiceLog)
+        sides = {0: 0, 5: 7, 6: 4, 7: 0}
+
+        class Game:
+            @staticmethod
+            def creature(index):
+                rec = bytearray(dicelog.game.CREATURE_SIZE)
+                rec[dicelog.game.CREATURE_SIDE] = sides[index]
+                return bytes(rec)
+        log.game = Game()
+        self.assertEqual([log._with_party(i) for i in (5, 6, 7)], [False, True, True])
+
+    def test_a_roll_that_never_ended_leaves_no_dice_to_the_next(self):
+        """"Condense damage: 3d6 = [5 + 4 + 8 + ... + 6] = 75": ten d10s of a roll that never ended, then its own three."""
+        log = make_game()
+
+        def die(face, count, sides, now):
+            return log.describe(entry(raw_for(face, sides), dicelog.DICE_SITE, words(0, 0, count, sides),
+                                      words(0, 0, FIREBALL, 3), parent_code=dicelog.SPELL_DAMAGE_RETURN), now=now)
+        self.assertEqual([die(f, 20, 10, 1.0) for f in (9, 8)], [[], []])
+        self.assertEqual([die(f, 2, 6, 1.5) for f in (3, 4)][0], [])
+        self.assertEqual(log._last_damage, (FIREBALL, 7))
+        self.assertEqual(die(5, 2, 6, 5.0), [])  # one of two...
+        self.assertEqual(die(1, 2, 6, 60.0), [])  # ... and long after a roll of its own
+        self.assertIn("[1 + 2]", die(2, 2, 6, 60.0)[0])
 
     def test_hp_after_a_spell(self):
         log = make_game()
@@ -2587,6 +2645,35 @@ class ManualGroup3Tests(unittest.TestCase):
         self.assertEqual(rest(dicelog.REST_HEAL, 0, 48, 2, 40, 40, 16),
                          ["Dag rests 8 hours: the 8 HP above the maximum are gone, now 40/40 HP"])
 
+    def test_aid_ends(self):
+        """What Aid's end takes off (AID_ENDS) is said as Aid's, not as a wound; a wound while Aid lasts is a wound."""
+        from unittest import mock
+        log = self.make()
+        g = log.game
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        combatant = next(c for c, i in g.combatants().items() if i == STALKER)
+        sheet = bytearray(game.SHEET_SIZE)
+        struct.pack_into("<h", sheet, game.SHEET_MAX_HP, 48)
+        def look(hp, aided, now):
+            struct.pack_into("<h", log.guest.mem, stalker, hp)
+            records = [(game.Effect(combatant, 1, 69), 80, 4)] if aided else [(game.Effect(combatant, 1, 69), 39, 5)]
+            with mock.patch.object(g, "effect_records", lambda: records), \
+                    mock.patch.object(g, "sheet", lambda index: bytes(sheet)):
+                return log.hp_changes(now)
+        look(56, True, 0.5)
+        self.assertEqual(look(52, True, 1.0), ["  Mountain Stalker now 52/48 HP (-4)"])
+        self.assertEqual(look(48, False, 1.5), ["  Mountain Stalker's 4 extra HP from Aid are gone, now 48/48 HP"])
+        self.assertEqual(look(40, False, 2.0), ["  Mountain Stalker now 40/48 HP (-8)"])
+        look(50, True, 2.5)
+        look(44, True, 3.0)  # (wounded under the most: its end takes nothing more)
+        self.assertEqual(look(41, False, 3.5), ["  Mountain Stalker now 41/48 HP (-3)"])
+        look(55, True, 4.0)
+        self.assertEqual(look(55, False, 4.5), [])  # (a Vampiric Touch covers them: Aid's end takes nothing)
+        self.assertEqual(look(51, False, 5.0), ["  Mountain Stalker now 51/48 HP (-4)"])
+        look(52, True, 5.5)
+        self.assertEqual(look(40, False, 6.0), ["  Mountain Stalker's 4 extra HP from Aid are gone, now 48/48 HP",
+                                                "  Mountain Stalker now 40/48 HP (-8)"])  # (a wound with its end)
+
     def test_ravager_weapon_lines(self):
         """The trikal's trip and the lotulis' and double spear's second foe (KIND_MANUAL 13, 14)."""
         log = self.make()
@@ -2633,9 +2720,27 @@ class ManualGroup3Tests(unittest.TestCase):
                          ["Prismatic Spray strikes Mountain Stalker: 1d8 = 8, two rays, a blue ray: turned to stone, "
                           "unless it saves"])
         self.assertEqual(log._save_result(prismatic.SPELL, False), "failed: turned to stone")
-        self.assertEqual(say(0x29, 9, 0, 9), [])
+        self.assertEqual(say(0x29, 8, 0, 9), [])
         log.describe(entry(26, frame=words(0, 0, 0, 0x29), kind=dicelog.KIND_CAST))
         self.assertIsNone(log.game.ray)
+
+    def test_high_priest_lines(self):
+        """Wake of the Ravager's Shooting Stars and Storm of Vengeance by the same entry, past the rays: a star told at
+        the roll the game makes for it, in the roll's place, once; and the storm's stage."""
+        log = self.make()
+        say = lambda *frame: log.describe(entry(prismatic.MANUAL_RAY, frame=words(0, 0, *frame), kind=dicelog.KIND_MANUAL))
+        rain = lambda: log._spell_damage(entry(5, dicelog.DICE_SITE, words(0, 0, 6, 10), words(0, 0, ravpriest.STARS, 10)),
+                                         6, 10, [1, 2, 3, 4, 5, 6])
+        self.assertEqual(say(0x29, ravpriest.STAR_ROW, 0, 9), [])
+        self.assertEqual(rain(), "A star strikes Mountain Stalker: 48 damage, no save")
+        self.assertEqual((log._last_damage, log._star), ((ravpriest.STARS, 48), None))
+        self.assertIn("6d10 = [1 + 2 + 3 + 4 + 5 + 6]", rain())
+        self.assertEqual(say(-1, ravpriest.STAGE_ROW + 1, 0, 0),
+                         ["Storm of Vengeance: lightning, 8d8 damage, half on a save, to up to 6 foes"])
+        self.assertEqual(log.game.storm_stage, 1)
+        self.assertEqual(say(-1, ravpriest.STAGE_ROW + 4, 0, 0), [])
+        log.describe(entry(26, frame=words(0, 0, 0, 0x29), kind=dicelog.KIND_CAST))
+        self.assertIsNone(log.game.storm_stage)
 
     def test_attack_of_opportunity_line(self):
         """A walk out of an enemy's reach, its blow (KIND_MANUAL 17: the mover, the striker, the blows left)."""

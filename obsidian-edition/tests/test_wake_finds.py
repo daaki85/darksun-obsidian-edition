@@ -4,6 +4,7 @@ and scenes (ravscripts.SCRIPT_DETOURS)."""
 import os
 import struct
 import unittest
+from unittest import mock
 
 from dsloader import gpl, ravager, ravscripts, ravview, scriptfixes, targeting
 
@@ -69,6 +70,30 @@ class ViewTests(unittest.TestCase):
         for loading in (True, False, False):
             view.update(gd, HDR, loading)
         self.assertEqual((0, 0, 320, 200), ravview.limits(gd))
+
+    def through_a_door(self, before, after):
+        """The view after a move from the area BEFORE to AFTER, whose first room the party isn't in."""
+        gd, view = Game((45, 40), ravview.WHOLE_MAP, (0, 0)), ravview.View()
+        gd.area = before
+        view.update(gd, HDR, False)
+        gd.area = after  # (its number first, with the old place and limits)
+        view.update(gd, HDR, False)
+        gd.square = 4095, 4095  # (not placed yet)
+        view.update(gd, HDR, False)
+        gd.square = 34, 44
+        gd.guest.write(gd.ds * 16 + ravview.LIMITS, struct.pack("<4h", 0, 0, 320, 208))
+        for _ in range(3):
+            view.update(gd, HDR, False)
+        self.assertEqual((0, 0), gd.pan())  # (the game may center the view itself)
+        with mock.patch.object(ravview, "STILL", 0):
+            view.update(gd, HDR, False)
+        return ravview.limits(gd), gd.pan()
+
+    def test_a_door_from_an_added_map_shows_the_party(self):
+        self.assertEqual((ravview.WHOLE_MAP, (34 * 16 + 8 - 160, 44 * 16 + 8 - 100)), self.through_a_door(90, 0x38))
+
+    def test_the_games_own_doors_keep_their_limits(self):
+        self.assertEqual(((0, 0, 320, 208), (0, 0)), self.through_a_door(0x32, 0x38))
 
 
 @unittest.skipUnless(WOTR, "needs the game's files (DSUN_WOTR)")

@@ -199,8 +199,8 @@ cr_is_back:
 %endmacro
 
 ; (%1 where the attack's own emptying of the list goes back to, in the overlay; %2 the list's segment, less DS; its
-; length at +4 and %3 its first thing's number; %4 the status in a creature's record)
-%macro SHARED_dead_held 4
+; length at +4 and %3 its first thing's number; %4 the status in a creature record; %5 the game DS relative to its load segment)
+%macro SHARED_dead_held 5
 dead_leave:                             ; "push bp / mov bp,sp" (3 bytes: the INT and the site's number)
         cmp byte [cs:dead_held], 0
         je .leave
@@ -225,6 +225,15 @@ dead_leave:                             ; "push bp / mov bp,sp" (3 bytes: the IN
 dead_listed:                            ; "cmp byte es:[bx+status],2" (5 bytes; "jle", or "jbe", past the kill follows)
         pushad
         push es
+        ; The lasting area's final status test shares this site. Its padding is JMP +0.
+        mov di, sp
+        push es
+        les di, [ss:di + 34]
+        cmp byte [es:di], 0xEB
+        pop es
+        je .area
+        mov di, sp
+        mov di, [ss:di + 2]           ; restore the target saved by PUSHAD
         cmp byte [es:bx + %4], 2
         jbe .flags
         call shape_fall                 ; (a changed druid falls in its own shape)
@@ -242,6 +251,37 @@ dead_listed:                            ; "cmp byte es:[bx+status],2" (5 bytes; 
         cmp al, 2                       ; ("greater": as the status said)
 .flags: mov di, sp
         jmp ns_flags_iret
+.area:  cmp byte [es:bx + %4], 2
+        jbe .compare
+        cmp byte [cs:dead_held], 0      ; a weapon's spell leaves the script to its attack
+        jne .compare
+        ; The script may load another overlay. Give the manager a far frame to repair.
+        mov di, sp
+        push word [ss:di + 36]
+        push word [ss:di + 34]
+        push bp
+        mov bp, sp
+        mov ax, ds
+        sub ax, %5 - ATTACKED_SEG
+        mov [cs:area_script + 2], ax
+        push si                         ; victim
+        push word 0                     ; no caster in the area record, use the party leader
+        sti
+        call far [cs:area_script]
+        add sp, 4
+        pop bp
+        pop ax
+        pop dx
+        mov di, sp
+        mov [ss:di + 34], ax
+        mov [ss:di + 36], dx
+        mov al, 3                       ; still run cleanup even if the script moved the victim
+        cmp al, 1
+        jmp .flags
+.compare:
+        cmp byte [es:bx + %4], 1
+        jmp .flags
+area_script dw ATTACKED_OFF, 0
 attack_over:                            ; "add sp,0Ah" (3 bytes: the same)
         mov byte [cs:dead_held], 0
         times 5 call frame_up
@@ -736,6 +776,137 @@ label_adopt:
 ; NAME_HIT: CF set and AX the thing whose name is on the screen at BX, CX (LABELS: a slot the Loader marks in
 ; LBL_CLICK, the names Alt shows; the one drawn last first): a click on a name is a click on its thing, whoever
 ; stands in front of it (PROBE_HIT). CF clear, AX not kept: none there. Keeps the rest.
+; HIT_PLAIN: (PROBE_HIT's, the site's frame taken: H_RESUME) the game's own finder run as it is (HIT_GO makes its frame,
+; %1 bytes of its own, on a copy of its four words: it changes the pointer's), unless the pointer is on a name Alt shows
+; (NAME_HIT); where it finds nothing, a small thing on the floor whose ring or picture the pointer is on (HIT_NEAR, the
+; tail's, by DO_HIT_NEAR). AX the thing or FFFFh, back to the finder's caller; BP, SI, DI kept, as the finder keeps them.
+; The finder is called from its start, %2 before H_RESUME, and its site comes back here (HIT_INNER) for HIT_GO: a call of the
+; middle of it lost its way back in Dark Sun Recompiled, whose functions are called whole (2026-12-29).
+; HIT_HELD: with a thing on the pointer (its mode, %3, is 3) the finder takes the first figure whose whole box is under it, so
+; the party at a door hides it from its key. It is asked first for a picture's dot (the mode 103h meanwhile: the
+; finder tests for 3, and whoever reads the mode between, the Loader too, still sees a 3 in it): an answer in the Loader's
+; list (%4, in the segment at %5; clicknear.py: then the doors and what the held thing is used on) is the one.
+%macro SHARED_hit_plain 5
+        cmp byte [cs:hit_inner], 0
+        jne hit_go
+        push bp
+        mov bp, sp
+        push bx
+        push cx
+        mov bx, [bp + 10]               ; (the pointer, on the screen)
+        mov cx, [bp + 12]
+        call name_hit
+        pop cx
+        pop bx
+        jc .named
+        cmp word [%3], 3
+        jne .usual
+        mov byte [%3 + 1], 1            ; (HIT_HELD)
+        call hit_ask
+        mov byte [%3 + 1], 0
+        mov es, [cs:%5]
+        mov cx, [es:%4]
+        jcxz .usual
+        mov bx, %4 + 2
+.held:  cmp ax, [es:bx]
+        je .named
+        add bx, CLICK_NEAR_SIZE
+        loop .held
+.usual: call hit_ask
+        inc ax                          ; (FFFFh, nothing: 0)
+        jnz .found
+        do_hit_near
+        inc ax
+.found: dec ax
+.named: pop bp                          ; (back to the finder's caller)
+        retf
+hit_ask:                                ; (the game's finder asked, by HIT_PLAIN's frame: AX its answer)
+        push dword [bp + 10]
+        push dword [bp + 6]
+        inc byte [cs:hit_inner]
+        sub word [cs:h_resume], %2
+        call far [cs:h_resume]
+        add sp, 8
+        ret
+hit_go: mov byte [cs:hit_inner], 0
+        push bp
+        mov bp, sp
+        sub sp, %1
+        jmp far [cs:h_resume]
+%endmacro
+
+; HIT_NEAR: (the tail's: CS the tail, DS the game's, BP PROBE_HIT's frame: [BP+6] the camera, [BP+10] the pointer) AX the
+; small thing on the floor whose ring (RINGS', whether or not Alt shows it) or picture's box the pointer is on, the one
+; with the nearest ring middle; FFFFh none. CLICK_NEAR has them, the Loader's (clicknear.py): how many, then 12 bytes each:
+; the thing, its picture's left on the map (one no longer drawn there is passed over), the ring's middle, then from that
+; the box's left and top, signed bytes, and its width and height less 1. %1 the map things, %2 one's size (its flags at +0,
+; 10h drawn; its left +3), %3 the pointer's mode: only the walk arrow's (1) and the look's (2), not with the sword up (4)
+; or a thing on the pointer (3); %4 the list, in ES. SI, DI, BP kept.
+CLICK_NEAR_MOST equ 16
+CLICK_NEAR_SIZE equ 12
+CLICK_NEAR_BYTES equ 2 + CLICK_NEAR_MOST * CLICK_NEAR_SIZE
+RING_REACH  equ 14 * 14                 ; (a ring's 14 across and 7 down: x*x + 4*y*y)
+%macro SHARED_hit_near 4
+        push si
+        push di
+        mov di, 0xFFFF                  ; (the best, and how near)
+        mov dx, di
+        mov cx, [es:%4]
+        or cx, cx
+        jz .done
+        cmp word [%3], 2
+        ja .done
+        mov si, %4 + 2
+.thing: push cx
+        imul bx, [es:si], %2
+        test byte [bx + %1], 0x10
+        jz .next
+        mov ax, [bx + %1 + 3]
+        cmp ax, [es:si + 2]
+        jne .next
+        mov ax, [bp + 10]               ; (AX, CX: the pointer from the ring's middle)
+        add ax, [bp + 6]
+        sub ax, [es:si + 4]
+        mov cx, [bp + 12]
+        add cx, [bp + 8]
+        sub cx, [es:si + 6]
+        mov bx, ax                      ; (within 64 of it either way: the rest fits)
+        add bx, 64
+        cmp bx, 127
+        ja .next
+        mov bx, cx
+        add bx, 64
+        cmp bx, 127
+        ja .next
+        mov bl, al
+        sub bl, [es:si + 8]
+        cmp bl, [es:si + 10]
+        ja .out
+        mov bl, cl
+        sub bl, [es:si + 9]
+        cmp bl, [es:si + 11]
+.out:   seta bh                         ; (off its picture's box)
+        imul ax, ax
+        imul cx, cx
+        shl cx, 2
+        add ax, cx
+        or bh, bh
+        jz .near
+        cmp ax, RING_REACH
+        ja .next
+.near:  cmp ax, dx
+        jae .next
+        mov dx, ax
+        mov di, [es:si]
+.next:  pop cx
+        add si, CLICK_NEAR_SIZE
+        dec cx
+        jnz .thing
+.done:  mov ax, di
+        pop di
+        pop si
+%endmacro
+
 %macro SHARED_name_hit 0
 name_hit:
         push fs
@@ -921,6 +1092,7 @@ WIN_NEXT   equ 0xEE
 WIN_MOST   equ 16
 PICK_IDS   equ 17500            ; (17500 to 17502: spells, powers)
 PICK_KINDS equ 3021             ; (weapon kinds)
+ENEMY_ID   equ 3090             ; (a ranger's species enemy: specieswindow.WINDOW)
 PM_PRESSES equ 0x0A             ; (the driver's events: left and right pressed; each one's release twice it)
 ; SHARED_PICK_MOUSE_FAR: the segment's bytes set while picks are asked (CAP, and the helper's own if it has
 ; one), and the game's event queue (QUEUE: its size, the bytes free, where it is read and written, the far
@@ -1101,6 +1273,8 @@ pick_window:
         mov si, [bx + WIN_ID]
         cmp si, PICK_KINDS
         je .ret                         ; (CF clear)
+        cmp si, ENEMY_ID
+        je .ret
         sub si, PICK_IDS
         cmp si, 3
         cmc
@@ -1234,7 +1408,8 @@ pk_init:
         mov eax, [es:bx - 0x142]
         mov [cs:pk_paint], eax
         xor si, si
-.next:  lea ax, [si + PICK_FIRST]
+.next:  mov ax, [cs:pk_first]
+        add ax, si
         push ax
         push dword 0x4E545542
         push dword [PK_WINDOW]
@@ -1249,7 +1424,7 @@ pk_init:
         mov eax, [es:bx + 0x68]
         mov [cs:pk_icons + di], eax
         inc si
-        cmp si, KIND_COUNT
+        cmp si, [cs:pk_most]
         jb .next
         call pk_ops
 .done:  pop es
@@ -1264,7 +1439,7 @@ pk_icon:
         je .ret
         push si
         mov si, [es:bx + 0x64]
-        sub si, PICK_FIRST
+        sub si, [cs:pk_first]
         cmp si, [cs:pk_count]
         jae .out
         ; Clear the previous icon with frame 3 of the physical tile, then
@@ -1291,6 +1466,8 @@ pk_icon:
 pk_paint dd 0
 pk_find  dd 0
 pk_count dw 0
+pk_first dw PICK_FIRST                  ; (the window's buttons, the first and how many: a species enemy's are its own)
+pk_most  dw KIND_COUNT
 pk_order times KIND_COUNT db 0
 pk_icons times KIND_COUNT dd 0
 
@@ -1304,17 +1481,54 @@ pk_ops:
         xor ah, ah
         push ax
         push word 0
-        lea bx, [si + PICK_FIRST]
+        mov bx, [cs:pk_first]
+        add bx, si
         push bx
         push dword [PK_WINDOW]
         call far [cs:lv_op_call]
         add sp, 10
         inc si
-        cmp si, KIND_COUNT
+        cmp si, [cs:pk_most]
         jb .row
         pop es
         popa
         ret
+
+; PK_SLOT_AT: AL the kind in the slot at CX, DX on the screen, 0FFh for none. BX, CX, DX, SI not kept.
+pk_slot_at:
+        mov si, pk_grid
+        cmp byte [cs:lv_mode], LV_ENEMY
+        jne .grid
+        mov si, pk_grid_enemy
+        sub dx, ENEMY_Y - PK_PICK_TOP
+.grid:  sub dx, PK_SLOTS_Y
+        jb .none
+        sub cx, [cs:si]
+        jb .none
+        mov ax, cx
+        div byte [cs:si + 2]            ; (AL the column, AH how far into it)
+        cmp ah, [cs:si + 3]
+        jae .none
+        cmp al, [cs:si + 4]
+        jae .none
+        movzx bx, al
+        mov ax, dx
+        div byte [cs:si + 5]
+        cmp ah, [cs:si + 6]
+        jae .none
+        mul byte [cs:si + 4]
+        add bx, ax
+        cmp bx, [cs:pk_count]
+        jae .none
+        mov al, [cs:pk_order + bx]
+        ret
+.none:  mov al, 0xFF
+        ret
+; (the first slot's x; the columns' pitch, a slot's width, the columns; the rows' pitch, a slot's height)
+pk_grid       dw PK_SLOTS_X
+              db PK_PITCH, PK_SLOT, 6, PK_PITCH, PK_SLOT
+pk_grid_enemy dw ENEMY_X + 12           ; (specieswindow's: twelve places, for kinds to come)
+              db 40, 32, 4, 34, 32
 %endmacro
 
 %macro SHARED_pointer_panel 0
@@ -2210,7 +2424,7 @@ wp_close_panel:
 .ret:   ret
 %endmacro
 
-%macro SHARED_wp_harvest 0
+%macro SHARED_wp_harvest 1        ; %1 the segment register that reaches the helper's own variables
 wp_harvest:
         push ax
         push bx
@@ -2220,28 +2434,28 @@ wp_harvest:
         mov es, [bp + 4]
         mov si, wp_calls
         mov bx, (WP_MARK_SEG + 1) & 0xFFFF
-        sub bx, [cs:wp_ret_file]
+        sub bx, [%1:wp_ret_file]
         add bx, [bp + 2]
         mov ax, [es:bx]
-        mov [cs:wp_mark_seg], ax
+        mov [%1:wp_mark_seg], ax
         mov bx, (WP_SPHERE_SEG + 1) & 0xFFFF
-        sub bx, [cs:wp_ret_file]
+        sub bx, [%1:wp_ret_file]
         add bx, [bp + 2]
         mov ax, [es:bx]
-        mov [cs:wp_sphere_seg], ax
+        mov [%1:wp_sphere_seg], ax
         mov bx, (WP_STAT_SEG + 1) & 0xFFFF
-        sub bx, [cs:wp_ret_file]
+        sub bx, [%1:wp_ret_file]
         add bx, [bp + 2]
         mov ax, [es:bx]
-        mov [cs:wp_stat_seg], ax
+        mov [%1:wp_stat_seg], ax
         mov cx, (wp_calls_end - wp_calls) / 6
-.one:   mov bx, [cs:si]         ; a call's file offset (low word), less the return's
-        sub bx, [cs:wp_ret_file]
+.one:   mov bx, [%1:si]         ; a call's file offset (low word), less the return's
+        sub bx, [%1:wp_ret_file]
         add bx, [bp + 2]
         mov ax, [es:bx + 1]
-        mov [cs:si + 2], ax
+        mov [%1:si + 2], ax
         mov ax, [es:bx + 3]
-        mov [cs:si + 4], ax
+        mov [%1:si + 4], ax
         add si, 6
         loop .one
         pop es
@@ -2956,6 +3170,200 @@ dark_hit:
         cbw
 .out:   pop cx
         ret
+%endmacro
+; ENEMY_HIT: AX (NIGHT_HIT's) with ENEMY_BONUS more when the target is the kind of creature the ranger attacking (party
+; member [BP+0Eh]) has for its species enemy: the member's bit in the target's half byte of ENEMY_BITS, the Loader's
+; (speciesenemy.py). Others kept.
+%macro SHARED_enemy_hit 0
+ENEMY_BONUS equ 4               ; (Player's Handbook p. 40: speciesenemy.TO_HIT)
+enemy_hit:
+        cmp word [bp + 0x0E], 4
+        jae .ret
+        push cx
+        push si
+        push es
+        mov si, [TARGET]
+        cmp si, ENEMY_MOST
+        jae .out
+        mov cx, [bp + 0x0E]
+        shr si, 1
+        jnc .low
+        add cl, 4
+.low:   mov es, [cs:tail_seg]
+        bt word [es:enemy_bits + si], cx
+        jnc .out
+        add ax, ENEMY_BONUS
+.out:   pop es
+        pop si
+        pop cx
+.ret:   ret
+%endmacro
+; A RANGER'S PICK of its species enemy (speciesenemy.py), on the weapon window's pop-up in a mode of its own (LV_ENEMY),
+; with a window of its own (ENEMY_ID: specieswindow.py) of ENEMY_KINDS slots, of which a Seeker is offered the evil.
+; The kind goes on the sheet's +4, over the experience the games copy there. It is asked for at creation's DONE
+; (ENEMY_NEW), at a level gained as a ranger (ENEMY_LEVEL: so at 2nd level after a change of class) and on the map when the
+; Loader asks (ENEMY_TICK); EXIT leaves it unpicked. %1 the sheets' far pointer, %2 a sheet's size, %3 its class flags.
+; ENEMY_OPEN, the helper's own, opens the window for member SI. DS the game's; all registers kept.
+%macro SHARED_enemy_pick 3
+LV_ENEMY       equ 2            ; (LV_MODE's)
+ENEMY_KINDS    equ 9
+ENEMY_FIRST    equ 0x8E0        ; (specieswindow.FIRST)
+ENEMY_EVIL     equ 1101001b     ; (undead, mind-eaters, slavers and templars: speciesenemy.EVIL)
+ENEMY_AT       equ 4            ; (speciesenemy.SHEET_VALUE, ENEMY_SHIFT, ENEMY_MASK, OURS_SHIFT)
+ENEMY_SHIFT    equ 22
+ENEMY_MASK     equ 0x1F
+ENEMY_OURS     equ 1 << 30
+ENEMY_WIDTH    equ 176          ; (the window: specieswindow.WIDTH, HEIGHT, centred, and its lines under the slots)
+ENEMY_X        equ (320 - ENEMY_WIDTH) / 2
+ENEMY_Y        equ (200 - 148) / 2
+ENEMY_LINES    equ 7 + 3 * 34           ; (as the weapon window: 4 empty rows over the words, 5 under)
+enemy_new:
+        push es
+        push bx
+        call enemy_sheet
+        test word [es:bx + %3], 0x200   ; (a ranger)
+        pop bx
+        pop es
+        jz enemy_ret
+enemy_ask:
+        cmp si, 4
+        jae enemy_ret
+        pushad
+        push es
+        mov es, [cs:tail_seg]
+        cmp byte [es:enemy_off], 0
+        jne .out
+        bts word [es:enemy_asked], si
+        call enemy_sheet
+        mov eax, [es:bx + ENEMY_AT]
+        shr eax, ENEMY_SHIFT
+        cmp ah, ENEMY_OURS >> ENEMY_SHIFT + 8
+        jne .none                       ; (the game's: experience)
+        test al, ENEMY_MASK
+        jnz .out                        ; (chosen: for life)
+.none:  mov eax, (1 << ENEMY_KINDS) - 1
+        call kit_is_b
+        db KIT_SEEKER
+        jne .all
+        mov al, ENEMY_EVIL
+        mov ah, 0
+.all:   mov [cs:lv_avail], eax
+        mov [cs:lv_member], si
+        mov word [cs:pk_count], 0
+        mov word [cs:pk_first], ENEMY_FIRST
+        mov word [cs:pk_most], ENEMY_KINDS
+        mov byte [cs:lv_left], 1
+        mov byte [cs:lv_mode], LV_ENEMY
+        call enemy_open
+        mov byte [cs:lv_mode], 0
+        mov word [cs:pk_first], PICK_FIRST
+        mov word [cs:pk_most], KIND_COUNT
+.out:   pop es
+        popad
+enemy_ret:
+        ret
+
+; ENEMY_WIN: (the pop-up's window about to open, its id and place at [BP+8] to [BP+12]) ours in LV_ENEMY.
+enemy_win:
+        cmp byte [cs:lv_mode], LV_ENEMY
+        jne enemy_ret
+        mov word [bp + 8], ENEMY_ID
+        mov word [bp + 10], ENEMY_X
+        mov word [bp + 12], ENEMY_Y
+        ret
+
+; PK_WIDTH: CX the width of the window's two lines, DX their place in it.
+pk_width:
+        mov cx, PK_PICK_WIDTH
+        mov dx, PK_PICK_Y
+        cmp byte [cs:lv_mode], LV_ENEMY
+        jne enemy_ret
+        mov cx, ENEMY_WIDTH
+        mov dx, ENEMY_LINES
+        ret
+
+; ENEMY_LEVEL: SI gone up a level in the class at [BP+8] of the frame BP was pushed in.
+enemy_level:
+        push bx
+        mov bx, [bp]
+        mov bx, [ss:bx + 8]
+        sub bx, 13                      ; (the four rangers, 13 to 16)
+        cmp bx, 4
+        pop bx
+        jb enemy_ask
+        ret
+
+; ENEMY_SHEET: ES:BX member SI's sheet. Others kept.
+enemy_sheet:
+        push ax
+        les bx, [%1]
+        imul ax, si, %2
+        add bx, ax
+        pop ax
+        ret
+
+; ENEMY_TAKE: kind AX (from 0) on LV_MEMBER's sheet, the other bits of ours kept. All registers kept.
+enemy_take:
+        pushad
+        push es
+        mov si, [cs:lv_member]
+        call enemy_sheet
+        movzx edx, ax
+        mov eax, [es:bx + ENEMY_AT]
+        mov ecx, eax
+        shr ecx, 30
+        dec cx
+        jz .ours
+        mov eax, ENEMY_OURS
+.ours:  and eax, ~(ENEMY_MASK << ENEMY_SHIFT)
+        inc dx
+        shl edx, ENEMY_SHIFT
+        or eax, edx
+        mov [es:bx + ENEMY_AT], eax
+        pop es
+        popad
+        ret
+
+; ENEMY_WORDS_OF: AX the tail's segment, SI kind AL's name there, DI the creatures of it. Others kept.
+enemy_words_of:
+        push bx
+        push es
+        mov es, [cs:tail_seg]
+        movzx bx, al
+        add bx, bx
+        mov di, enemy_words
+.each:  mov si, di
+        call .past
+        dec bx
+        js .got
+        jmp .each
+.got:   mov ax, es
+        pop es
+        pop bx
+        ret
+.past:  inc di
+        cmp byte [es:di - 1], 0
+        jne .past
+        ret
+%endmacro
+; ENEMY_BITS' table in the tail, right after LARGE_BITS, behind a mark: the Loader writes no other helper's.
+%macro SHARED_enemy_bits 0
+           db 'ENEMY'
+enemy_bits times ENEMY_MOST / 2 db 0
+enemy_off   db 0                ; (the Loader's: 1 with the Options tab's switch off)
+enemy_req   db 0                ; (the Loader's: the member to ask on the map, from 1; 0 once asked)
+enemy_asked dw 0                ; (a bit for each member asked, for the Loader, which clears it at a load)
+enemy_words db 'THE UNDEAD', 0, 'ZOMBIES, SKELETONS', 0
+            db 'BEINGS OF OTHER PLANES', 0, 'ELEMENTALS, GENIES', 0
+            db 'VERMIN', 0, 'SPIDERS, MASTYRIALS', 0
+            db 'MIND-EATERS', 0, 'PSURLONS, MIND FLAYERS', 0
+            db 'LIZARDS AND SERPENTS', 0, 'SSURRANS, YUAN-TI', 0
+            db 'SLAVERS AND BRIGANDS', 0, 'SLAVE HUNTERS, THUGS', 0
+            db 'TEMPLARS AND DEFILERS', 0, 'OF ANY CITY', 0
+            db 'GIANTS', 0, 'HALF-GIANTS TOO', 0
+            db 'WYVERNS AND DRAKES', 0, 'FIRE DRAKES, AIR DRAKES', 0
+            times 404 - ($ - enemy_words) db 0  ; (a fixed room: other words move nothing behind them, so Recompiled's
+                                ; entry lists stay good)
 %endmacro
 ; DARK_REAR: in the attack's set-up (SI the attacker, DI the target, combatants), no backstab with either in
 ; magical darkness (Combat & Tactics' total darkness): the flag %1 cleared, its 2 to hit given back on %2.
@@ -4226,4 +4634,192 @@ stand_still:
 .on:    les bx, [CLOCK_AT]              ; (the game's clock, which its timer moves, is put back)
         pop dword [es:bx]
         ret
+%endmacro
+
+; CONJURE_GATE (the cast routine's start, TAIL_CALL; BP the routine's: [BP+6] the caster, [BP+8] the target, [BP+0Ah]
+; the spell): CF set if the cast is refused. The spells that put a weapon in a hand (CONJURED: Shillelagh, Flame Blade and
+; their like) looked for the free hand last, when the slot was spent and the combat log had said how long the weapon lasts:
+; "Failed, weapon in hand", and the slot gone (both games' own fault). Here a member's cast on a member looks first
+; (CONJURE_HANDS, each helper's: CF if the hand the spell wants is full; its registers lost) and gives the same message;
+; the spell is then made one past the last, which the routine passes over, and the pick is marked (CONJURE_NO, in its
+; member's byte) for the spender the caster's screen calls next (MS_SPEND: CONJURE_KEEP makes its spending a cancel):
+; nothing spent, nothing logged. A member the computer plays casts as the game has it (it would try again and again).
+; The routine is overlay code and the message another overlay's: its way back, in the INT's frame under the two registers
+; the routine has pushed, is put in a frame the overlay manager can fix up. The party's creatures are 0-3, as its combatants. DS the game's; all registers kept.
+; %1 DS: the message, %2 the message box's stub segment less DS's (its 2Ah), %3 DS: the creatures' pointer, %4 a
+; creature's size, %5 its flags' byte.
+CONJURE_NO equ 14
+%macro CONJURE_KEEP 0
+        btr word [MS_PICK + 2], CONJURE_NO
+        jnc %%spent
+        and word [bp + 6], 0
+%%spent:
+%endmacro
+%macro SHARED_conjure_gate 5
+conjure_gate:
+        pusha
+        push es
+        mov al, [bp + 0x0A]             ; (no spell is one of theirs + 256)
+        mov di, conjured
+        mov cx, CONJURED
+        push cs
+        pop es
+        cld
+        repne scasb
+        jne .cast
+        imul bx, [bp + 6], %4
+        les di, [%3]
+        test byte [es:bx + di + %5], BY_COMPUTER
+        jnz .cast
+        mov ax, [bp + 6]
+        mov bx, [bp + 8]
+        or ax, bx
+        cmp ax, 4
+        jae .cast
+        call conjure_hands
+        jnc .cast
+        push dword [bp - 0x0A]          ; (the INT's way back, CS:IP)
+        push bp
+        mov bp, sp
+        sti
+        push ds
+        push word %1
+        mov ax, ds
+        add ax, %2
+        mov [cs:conjure_say + 2], ax
+        call far [cs:conjure_say]
+        leave                           ; (the message's words too)
+        pop dword [bp - 0x0A]           ; (as the overlay manager has left it)
+        or byte [bp + 0x0B], 0x7F
+        bts word [MS_PICK + 2], CONJURE_NO
+        stc
+        jmp short .out
+.cast:  clc
+.out:   pop es
+        popa
+        ret
+conjure_say dw 0x2A, 0
+%endmacro
+
+; KILL_SHARE: (the kill's award, by the sites the two games share with an effect's end; the user's choice, 2026-12-29) a
+; foe's XP goes to every living member, as the Dungeon Master's Guide has it: the confused, the charmed and those Out Cold
+; too, and a dead (or petrified) one's part to the others. The game divided it by the members there, dead or alive, and its
+; award (KILL_LIVING in both DSUN.EXE) passed over whoever wasn't up and on the party's side: that part was lost.
+; ES:SI the foe's sheet, DS the game's, BP the kill routine's frame: AX a member's part, SI the last turn of the award's loop, whose member is SI & 3.
+; An award is a signed word, so a part past 7FFFh is paid in several rounds. %1 the fighters' segment less DS's, %2 their
+; start, %3 the creatures' pointer, %4 one's size, %5 its status's place.
+KILL_DEAD equ 5                         ; (a creature's status from Dead on: neither Stunned, Out Cold nor Dying)
+%macro SHARED_kill_share 5
+        push es
+        push edx
+        push ecx
+        push bx
+        push di
+        mov eax, [es:si + 4]
+        cmp word [bp + 6], 4            ; (the killed one's number: a member charmed to the foes' side pays nothing,
+        jae %%foe                       ;  and its sheet's +4 holds its species enemy)
+        xor eax, eax
+%%foe:  push eax
+        xor ecx, ecx
+        xor di, di
+        mov dx, ds
+        add dx, %1
+%%member:
+        mov es, dx
+        cmp byte [es:di + %2], 2        ; (a creature there)
+        jne %%next
+        imul bx, [es:di + %2 + 1], %4
+        mov es, [%3 + 2]
+        add bx, [%3]
+        cmp byte [es:bx + %5], KILL_DEAD
+        jae %%next
+        inc cx
+%%next:  add di, 3
+        cmp di, 4 * 3
+        jb %%member
+        pop eax
+        cmp cx, 1                       ; (nobody alive: nobody takes it)
+        adc cx, 0
+        xor edx, edx
+        div ecx
+        mov ecx, eax
+        shr ecx, 15
+        inc cx                          ; (the rounds)
+        xor edx, edx
+        div ecx
+        mov si, cx
+        shl si, 2
+        dec si
+        pop di
+        pop bx
+        pop ecx
+        pop edx
+        pop es
+%endmacro
+
+; AID_ENDS: (the same sites, as an effect with no case of its own ends) Aid's hit points above the most go when the spell
+; ends (Player's Handbook; the user's choice, 2026-12-29): the game left them until a rest. SI the one it was on, BP the
+; frame of the game's end routine, called while the effect's record is still there. The record that ends is the one with
+; the handle its caller was given ([BP]'s +8), else, for one taken off by its number, the first. What another Extra Hit
+; Points (Vampiric Touch's, a second Aid's) gave stays until its own end. All kept. %1 the effects' segment less DS's, %2
+; their start, %3 their count, %4 Extra Hit Points' number, %5 Aid's, %6 the fighters' segment less DS's, %7 their start,
+; %8 the creatures' pointer, %9 one's size, %10 the sheets' pointer, %11 one's size, %12 the word that counts them (CS:).
+%macro SHARED_aid_ends 12
+        cmp word [bp + 8], %4
+        jne %%out
+        pushad
+        push es
+        mov di, [bp]
+        mov dl, [ss:di + 8]             ; (the handle)
+        mov ax, ds
+        add ax, %1
+        mov es, ax
+        mov bx, %2
+        mov cx, [%3]
+        cmp cx, 400
+        ja %%kept
+        xor ax, ax                      ; (what they gave, all together)
+        xor di, di                      ; (the one that ends)
+        jcxz %%kept
+%%find:  cmp [es:bx], si
+        jne %%next
+        cmp byte [es:bx + 6], %4
+        jne %%next
+        add al, [es:bx + 9]
+        adc ah, 0
+        or di, di
+        jz %%this
+        cmp [es:bx + 7], dl
+        jne %%next
+%%this:  mov di, bx
+%%next:  add bx, 10
+        loop %%find
+        or di, di
+        jz %%kept
+        cmp word [es:di + 4], %5
+        jne %%kept
+        sub al, [es:di + 9]
+        sbb ah, 0
+        mov dx, ds
+        add dx, %6
+        mov es, dx
+        imul bx, si, 3
+        cmp byte [es:bx + %7], 2
+        jne %%kept
+        imul di, [es:bx + %7 + 1], %9
+        les bx, [%8]
+        add di, bx
+        imul bx, [es:di + 4], %11
+        push es
+        mov es, [%10 + 2]
+        add bx, [%10]
+        add ax, [es:bx + 8]             ; (the most, and what stays)
+        pop es
+        cmp [es:di], ax
+        jle %%kept
+        mov [es:di], ax
+        inc word [cs:%12]
+%%kept:  pop es
+        popad
+%%out:
 %endmacro
