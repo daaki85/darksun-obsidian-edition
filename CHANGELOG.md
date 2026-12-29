@@ -96,6 +96,8 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
   reach nobody.
 - **Fixed** (Wake of the Ravager): in the Veiled Alliance a click on the steps of the stairs asks about climbing them. Only the floor at
   their foot did. After a No the party steps back from them. In a game that has been in the Alliance already, the steps stay as they were.
+- **Fixed** (Wake of the Ravager): Gargal, the guard at the Sorrows' gate, answers a look and a word from every side. The rubble round him
+  hid him from all but the east. In a game that has been there already, it still does.
 - **Fixed** (Wake of the Ravager): on the creation screen the new THAC0 no longer stands on the old one after a click on
   STR or DEX.
 

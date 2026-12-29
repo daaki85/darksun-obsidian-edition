@@ -399,8 +399,28 @@ def alliance_stairs(chunks: gff.Chunks) -> gff.Chunks:
     return {key: bytes(grid)}
 
 
+# The Sorrows' gate guard, Gargal: a knee-high heap of rubble south-west of him was a full wall (C0h: no way through and
+# nothing seen past it), so a look at him from behind it said NO LINE OF SIGHT with him in plain view (the playtest of
+# 2026-12-28). The heap stops steps only now (40h), as furniture does.
+SORROWS_AREA, HEAP_SIGHT_FIX = 0x45, "sorrows_heap_sight"
+HEAP_COLUMNS, HEAP_ROWS = range(110, 115), (83, 84)
+WALL, NO_WAY = 0xC0, 0x40
+
+
+def sorrows_heap(chunks: gff.Chunks) -> gff.Chunks:
+    """The Sorrows' walk map with the rubble beside the gate guard seen over; none where it isn't wall (another map)."""
+    key = "GMAP", SORROWS_AREA
+    grid = bytearray(chunks.get(key, b""))
+    heap = [row * MAP_COLUMNS + column for row in HEAP_ROWS for column in HEAP_COLUMNS]
+    if len(grid) <= heap[-1] or any(grid[at] != WALL for at in heap):
+        return {}
+    for at in heap:
+        grid[at] = NO_WAY
+    return {key: bytes(grid)}
+
+
 # The regions' mends, by file: each (its name, as a SKIP takes it; the chunks it makes from the region's)
-REGION_MENDS = {SORROWS: ((SORROWS_BAGS_FIX, sorrows_bags),),
+REGION_MENDS = {SORROWS: ((SORROWS_BAGS_FIX, sorrows_bags), (HEAP_SIGHT_FIX, sorrows_heap)),
                 ALLIANCE: ((ALLIANCE_STAIRS_FIX, alliance_stairs),)}
 REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, beside ravfigures.REGIONS')
 

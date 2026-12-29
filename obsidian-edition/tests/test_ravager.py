@@ -1793,14 +1793,17 @@ class GameFileTests(unittest.TestCase):
             ravager.write_regions(WOTR, d)
             with open(os.path.join(d, ravobjects.SORROWS_COPY), "rb") as f:
                 copy = gff.read_gff(f.read())
-            self.assertEqual({k for k in own if own[k] != copy[k] and k[0] != "GFFI"}, {ravobjects.SORROWS_TABLE})
+            walk = "GMAP", ravobjects.SORROWS_AREA
+            self.assertEqual({k for k in own if own[k] != copy[k] and k[0] != "GFFI"}, {ravobjects.SORROWS_TABLE, walk})
+            heap = {(i // 128, i % 128): (a, b) for i, (a, b) in enumerate(zip(own[walk], copy[walk])) if a != b}
+            self.assertEqual(heap, {(row, col): (0xC0, 0x40) for row in (83, 84) for col in range(110, 115)})
             old = list(struct.iter_unpack("<HHBBh", own[ravobjects.SORROWS_TABLE]))
             new = list(struct.iter_unpack("<HHBBh", copy[ravobjects.SORROWS_TABLE]))
             changed = [(a, b) for a, b in zip(old, new) if a != b]
             self.assertEqual(len(old), len(new))
             self.assertEqual(len(changed), 3)
             self.assertTrue(all(a[4] == ravobjects.MAZE_BAG and b == a[:4] + (ravobjects.COIN_BAG,) for a, b in changed))
-            ravager.write_regions(WOTR, d, {ravobjects.SORROWS_BAGS_FIX})
+            ravager.write_regions(WOTR, d, {ravobjects.SORROWS_BAGS_FIX, ravobjects.HEAP_SIGHT_FIX})
             self.assertFalse(os.path.exists(os.path.join(d, ravobjects.SORROWS_COPY)))
         with open(os.path.join(WOTR, "RGN03C.GFF"), "rb") as f:
             maze = gff.read_gff(f.read())[("ETAB", 0x3C)]
