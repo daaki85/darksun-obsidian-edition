@@ -41,6 +41,7 @@ secs = float(args[0]); out = open(args[1], 'a') if len(args) > 1 else None
 g = connect(argparse.Namespace(pid=int(open(os.path.join(WORK, 'rav.pid')).read()), host_base=None))
 log = ravlog.RavDiceLog(g)
 log.game_dir = os.environ.get('RAV', os.path.join(WORK, 'rav'))  # (its font: the names over figures)
+log.played = lambda: (log.game_dir, True)  # (the saves' folder: no lock file names it here, as the Loader's own start writes)
 print(log.attach(), flush=True)
 if os.environ.get('RAV_JOURNAL'):  # (the Journal tab's journal, kept in $WORK/journal.jsonl: its head in the game's numbers)
     from dsloader import journal

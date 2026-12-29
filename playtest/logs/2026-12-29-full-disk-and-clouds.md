@@ -1,0 +1,34 @@
+# A full disk, and deaths in a lasting cloud, in both games (2026-12-29)
+
+For 3.0.4. DOSBox, the mod's branch `claude/release-3-0-4`; the cloud on a trial join with pull request #1890.
+
+## Saving on a full disk (`save_needs_room`)
+
+Each game's folder on a tmpfs of its own (60 MB for Shattered Lands, 400 MB for the sequel), filled with `dd`
+once the game was loaded; saved with F1 in slot 1, over the save loaded.
+
+| | Shattered Lands | Wake of the Ravager |
+|---|---|---|
+| Disk full, saved twice or more | NO ROOM ON DISK, then FAILED TO SAVE THE GAME!, the game going on | The same |
+| SAVE01.SAV and DARKRUN.GFF | The same bytes after each try | The same bytes after each try |
+| Room again, saved | GAME SAVED, a new file | GAME SAVED, a new file |
+
+The control: with no Loader attached the sequel's small save still fitted its files' last pages and was written.
+
+## Deaths in a lasting cloud (#1890)
+
+Memory edited for each, nothing saved. The scene came once each time, and the experience once.
+
+| | Shattered Lands | Wake of the Ravager |
+|---|---|---|
+| Outside a fight | A prisoner given Keldar's death script, in Cloudkill's cloud: "As Keldar falls" | A Sundew given Yiss's: "For killing Gamemaster Yiss", 8,000 XP each |
+| In a fight | Keldar himself at 1 HP: the scene at the round's turn, the fight ended as it should | A miner given Yiss's: the same |
+| Without the fix | The same death, no scene | Not run |
+
+Party members killed by the cloud set off nothing.
+
+## Learned
+
+- `ravdice.py` found no saves' folder any more (quick saves read it from the Loader's lock file): it says its own now.
+- `ravload.sh` attaches no Loader: what the Loader writes in the game's memory needs `ravdice.py` beside it.
+- A person's death script can be hung on anyone near with `startat.py AREA COL ROW --run` and a 65h registration.

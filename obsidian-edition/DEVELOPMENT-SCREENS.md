@@ -2247,10 +2247,13 @@ only minutes and different areas can have the same shortened name.
 Slots 1-5 hold quick saves and slots 6-10 hold autosaves. Each
 kind takes its first empty slot, then its oldest file.
 
-**The disk.** The game's save shows "Disk Space Low !!!" in a box that waits for a click when
-DOS reports under about 2.7 MB free. DOSBox always reports 262 MB for a mounted folder
-(`localDrive::AllocationInfo`), so the box can't come up there; the real danger is the real
-disk, and the Loader asks for no save with under 4 MB free in the saves' folder, saying so.
+**The disk.** The game's save showed "Disk Space Low !!!" when DOS reported under about 2.7 MB free, and
+saved all the same. A full disk cut its working file, `DARKRUN.GFF`, short, and the save after that
+ended the game. Both games' check (`save_needs_room`, SL 0x6917D, Wake 0x70C4D: `gamepatch.disk_checks`)
+now shows its box and saves nothing, before a file is opened. DOSBox always reports 262 MB for a mounted
+folder (`localDrive::AllocationInfo`), so the Loader looks at the real disk each second and, with under
+4 MB free in the saves' folder, writes "NO ROOM ON DISK" over the game's text (`_room_told`): the patch
+reads its first letter. The Loader asks for no quick save or autosave then, saying so.
 
 **Time and memory.** A save took 0.34 s from the request to the answer (five measured, 20,000
 cycles), the game standing still for it; the game's memory read the same before and after

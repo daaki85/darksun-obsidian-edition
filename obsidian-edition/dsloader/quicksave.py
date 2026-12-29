@@ -88,6 +88,10 @@ TAKE_WATCH = 0.1  # seconds a request is watched as it is written, till DSCLOG h
 MADE_WAIT = 4.0  # seconds a save DSCLOG calls made has to be seen on the disk (a shared drive shows it late)
 LOG_PASSES = 2  # passes of the map's main loop for DSCLOG to take the combat log off (PANEL_TICK) before F9's window
 DISK_LEAST = 4 * 1024 * 1024  # bytes free in the saves' folder, or nothing is saved
+ROOM_LOW = b"Disk Space Low !!!"  # the game's own words (Layout.room_low), and the Loader's in their place with the disk full:
+NO_ROOM = b"NO ROOM ON DISK".ljust(len(ROOM_LOW), b"\0")  # ... by their first letter the game's save shows them and saves nothing
+#                                                             (the patch "save_needs_room", gamepatch.disk_checks)
+ROOM_EVERY = 1.0  # seconds between two looks at the disk for them
 QUICK, AUTO = "Quick", "Auto"
 NOT_IN_A_FIGHT = "No saving in a fight"
 WHAT = {QUICK: "Quick save", AUTO: "Autosave"}
@@ -132,6 +136,7 @@ class Layout(NamedTuple):
     passing: Tuple[int, ...] = ()  # areas the party only passes through: no autosave there, but in the next one
     page_letters: Tuple[int, int] = (0x1DD2, 0x1DDD)  # the game's DS: the page's letter in "SAVE??.SAV" and in "SAVE%.2d.SAV"
     row_chosen: Tuple[int, int] = (0x3BA7 - 0x4356, 0x4E4)  # the save window's row chosen (its segment less DS, its offset)
+    room_low: int = 0x147C  # the game's DS: ROOM_LOW
     hide_log: bool = True  # SCREEN_IS stays 1 under the LOAD window F9 opens: the combat log taken off first (LOAD_UP)
 
 
@@ -454,6 +459,7 @@ class QuickSave:
         self._fight_over_at: Optional[float] = None
         self._auto_at: Optional[float] = None
         self._said_disk = False
+        self._room_at: Optional[float] = None  # when the disk was last looked at for the game's own saves (_room_told)
         self._before_due: Tuple[Optional[int], bool] = (None, False)  # _region and _fought before the autosave due last
         self._said_off = False  # (NO_FOLDER)
         self._title_seen = False  # the title menu's LOAD window already has its page and row (_page_at_title)
@@ -473,7 +479,8 @@ class QuickSave:
         lay = self.layout
         fields = [lay.keys, lay.req] + ([lay.greq] if lay.greq is not None else [])
         out = [(tsr_hdr + f, 4 if f == lay.keys else 2) for f in fields]
-        out += [(gd.ds * 16 + at, 1) for at in lay.page_letters] + [((gd.ds + lay.row_chosen[0]) * 16 + lay.row_chosen[1], 2)]
+        out += [(gd.ds * 16 + at, 1) for at in lay.page_letters] + [((gd.ds + lay.row_chosen[0]) * 16 + lay.row_chosen[1], 2),
+                                                                           (gd.ds * 16 + lay.room_low, len(ROOM_LOW))]
         out.append((struct.unpack("<H", gd.guest.read(tsr_hdr + lay.tail_seg, 2))[0] * 16
                     + struct.unpack("<H", gd.guest.read(tsr_hdr + lay.save_off, 2))[0] - WAY_SIZE, WAY_SIZE + SAVE_FILE + SAVE_NAME))
         return out
@@ -836,6 +843,19 @@ class QuickSave:
         self._said_disk = True
         return False
 
+    def _room_told(self, gd, now: float) -> None:
+        """The game told whether its own saves (F1, SAVE in its menu) have room: DOSBox gives it a fixed 262 MB. A save
+        that filled the disk cut its working file, DARKRUN.GFF, short, and the save after it ended the game."""
+        if self._room_at is not None and 0 <= now - self._room_at < ROOM_EVERY:
+            return
+        self._room_at = now
+        free = disk_free(self._game_dir, self.wotr, self.overlay)
+        words = NO_ROOM if free is not None and free < DISK_LEAST else ROOM_LOW
+        at = gd.ds * 16 + self.layout.room_low
+        there = gd.guest.read(at, len(ROOM_LOW))
+        if there != words and there in (ROOM_LOW, NO_ROOM):
+            gd.guest.write(at, words)
+
     def _auto_due(self, gd, loading: bool, now: float, can_request: bool) -> Optional[str]:
         """Observe the game and return the reason for an autosave when the request slot is free."""
         region = gd.region()
@@ -946,6 +966,8 @@ class QuickSave:
                 gd.guest.write(self._hdr + self.layout.req, struct.pack("<H", 0))
         self._set_keys(gd)
         self._page_at_title(gd, game_dir)
+        if game_dir:
+            self._room_told(gd, now)
         ticks = self._word(gd, self.layout.main_ticks)
         self._running, self._ticks = self._ticks is not None and ticks != self._ticks, ticks
         # A defeat can return to the title while a banner owns SAVE_REQ.

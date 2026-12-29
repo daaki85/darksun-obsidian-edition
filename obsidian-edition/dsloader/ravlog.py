@@ -1665,7 +1665,7 @@ QUICK_LAYOUT = quicksave.Layout(keys=1904, seq=1908, req=1912, save_off=1914, ta
                                 greq=1916, greq_saves=1918, limits=0x14D7, prefs=RAV_PREFS, screen_is=0x0DAB,
                                 save_path=0x44F2, camp=None, region_name=region_short, name_most=RAV_NAME_MOST,
                                 name_dots=0, page_letters=(0x2088, 0x20B9), row_chosen=(0x3C4C - 0x47E0, 0),
-                                hide_log=False)
+                                hide_log=False, room_low=0x1702)
 QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = QUICK_LAYOUT.greq_saves, 1920  # (DSCLOG2's counts of the GREQ chunks written and read)
 
 

@@ -66,6 +66,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed** (both games): the shop’s S key leaves quest items such as the Stone Pick in the pack.
 - **Docs**: explain bleeding in the first fight and how to eat fruit from the item page.
 
+**Saving on a full disk** (both games)
+
+- **Fixed**: with no room on the disk the game shows NO ROOM ON DISK and saves nothing. It cut its working file short before, and the next save
+  ended the game (`save_needs_room`; both DSUN.EXE change, so Recompiled needs a new lift).
+- **Dev**: `playtest/ravdice.py` says its own saves' folder again.
+
 **Shattered Lands' talk and scripts** (branches `claude/noted-creatures`, `claude/talk-typos`, `claude/magera-thanks`, `claude/full-pack-puts-back`,
 `claude/disguises-struck`, the playtest of 28 December)
 

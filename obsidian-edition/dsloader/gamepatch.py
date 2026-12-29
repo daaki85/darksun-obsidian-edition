@@ -805,6 +805,31 @@ COPY_OUT = bytes.fromhex("5f5e8be55dcb" "5f5e8be5")  # (the second never reached
 COPY_OUT_FROM_BP = bytes.fromhex("8da6d2fe" "5f5e8be55dcb")
 
 
+def disk_checks(low: int, very_low: int, show: bytes, out: int) -> Tuple[bytes, bytes]:
+    """The start of the games' save (SL's 6917Dh, the sequel's 70C4Dh), and what the mod makes of it. The game asked DOS for the
+    room on the disk, showed "Disk Space Low !!!" (DS:LOW) or "Very Low" (DS:VERY_LOW) under 2.7 or 1.3 MB, and saved all the
+    same. The working file, DARKRUN.GFF, was cut short by a disk that was full, and the next save ended the game. DOSBox tells
+    DOS of 262 MB, whatever there is, so the game never knew either.
+    Now it shows the one text and doesn't save (its answer: failed, as at OUT), before a file is opened: with DOS's room low, or
+    with the Loader's words in that text's place (quicksave.QuickSave._room_told), whose first letter isn't its "D". SHOW is the box's
+    far call, whose segment DSUN.EXE writes as it loads the overlay: both calls' stay where they were, the first one's
+    jumped over."""
+    word = lambda at: at.to_bytes(2, "little")
+    room, need = b"\x66\x3b\x46\xf2", b"\x66\x3b\x46\xee"  # cmp eax,[bp-0Eh] (the room), cmp eax,[bp-12h] (one save's)
+    before = (b"\x66\xd1\xe0" + room + b"\x76\x0c\x1e\x68" + word(low) + show + b"\x83\xc4\x04\x66\x8b\x46\xf2" + need
+              + b"\x73\x0c\x1e\x68" + word(very_low) + show + b"\x83\xc4\x04")
+    after = (b"\x80\x3e" + word(low) + b"D"         # cmp byte [LOW],"D"
+             + b"\x75\x18"                           # jne box
+             + b"\x66\xd1\xe0" + b"\xeb\x06"        # shl eax,1 (twice a save's room) / jmp past the first call
+             + b"\x90\x90\x90" + show[2:]           # (the first call's segment word, as it was)
+             + room + b"\x76\x13" + b"\xeb\x05"      # cmp eax,[bp-0Eh] / jbe save / jmp box
+             + b"\x59\x59" + b"\xeb" + bytes([out - 30]) + b"\x90"  # done: pop cx / pop cx / jmp out
+             + b"\x1e\x68" + word(low) + show        # box: push ds / push LOW / call show
+             + b"\xeb\xf0" + b"\x90")               # jmp done
+    assert len(before) == len(after) == 43
+    return before, after
+
+
 PATCHES = (
     # rand(): mov cx,[seed+2] / mov bx,... (the second instruction's first byte)
     Patch("rand", 0x5C22, bytes.fromhex("8b0e24418b"), _interrupt(VEC_RAND, 5)),
@@ -2363,6 +2388,8 @@ PATCHES = (
     Patch("area_pairs", 0x3EA80, bytes.fromhex("02000000"), bytes.fromhex("04000000")),
     Patch("copy_source_first", 0x35EA7, COPY_OPENS, COPY_OPENS_SOURCE_FIRST),
     Patch("copy_way_out", 0x35F8F, COPY_OUT, COPY_OUT_FROM_BP),
+    # No save is begun on a disk with no room for it (the sequel's 70C4Dh)
+    Patch("save_needs_room", 0x6917D, *disk_checks(0x147C, 0x148F, bytes.fromhex("9a2a00d004"), 0x69211 - 0x6917D)),
     # A save that fails (no memory for its pieces, or a full disk) left the working file, DARKRUN.GFF, open (DS:13DAh 1), and
     # the next save took it for someone else's and didn't close it either. The file's list of pieces is written at the close
     # alone, so with one more thing on the ground that save said GAME SAVED and couldn't be read (played 2026-12-27: four things
