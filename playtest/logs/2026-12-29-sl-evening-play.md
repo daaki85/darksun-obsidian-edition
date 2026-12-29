@@ -40,6 +40,7 @@ nothing here says how hard a fight is, and the ways between the areas weren't wa
 - A thing refused by what it is used on ("You must be near the steam tank") comes back to the pointer when the box closes. Click a member with room
   in their pack to keep it.
 - Entering a script in the middle of a list of cases ends in "BAD GPL EXIT": that one is the tool's.
+- `fair.py SECS` (project files, tools-sl) lets Computer Control play a fight with nothing weakened.
 - Reload before the next test: a party left from the vat's test had lost its things.
 
 ## Places in Dagolar's tunnels (27h)
