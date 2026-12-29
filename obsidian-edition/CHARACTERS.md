@@ -614,8 +614,9 @@ calls this specialization, and this manual a weapon spec. The [weapon specs](WEA
 
 ## Experience and levels
 
-You earn experience points (XP) for deeds and for kills, and it doesn't matter who strikes the last blow. Everyone gets an equal share
-of a kill. Whoever is Out Cold, Dead or Petrified at that moment loses theirs. New levels come by themselves, and **View Character** shows
+You earn experience points (XP) for deeds and for kills, and it doesn't matter who strikes the last blow. Every living member gets an
+equal share of a kill, also when Out Cold, confused or charmed. The shares of the Dead and the Petrified go to the others. What a story
+scene pays goes only to those on their feet. New levels come by themselves, and **View Character** shows
 how much the next one needs.
 
 A class whose [prime requisites](#ability-scores) are all 16 or more earns 10% more XP. Gear and spells don't count for it. With several

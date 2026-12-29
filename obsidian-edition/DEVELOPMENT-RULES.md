@@ -482,9 +482,24 @@ The dice log's `effect_changes`, as a Hasted effect (22) starts
 on a combatant (not one a game just loaded has), calls `aging.hasted`: a system
 shock roll by the creature's CON (`SYSTEM_SHOCK`, the Player's Handbook's
 table), death on a failure (`kill`: HP 0 and the dead status, which the game
-takes as dead: no more turns, no share of the XP, "Dead" under the portrait),
+takes as dead: no more turns, no part of a kill's XP, "Dead" under the portrait),
 else a year (`age_by`) for a party member. The rolls are the Loader's, logged.
 Verified in play (no log kept).
+
+### A kill's experience and Aid's end
+
+The user's choice of 2026-12-29, both games, as the *Player's Handbook* has them.
+
+- **A kill's XP** (`SHARED_kill_share` in `shared_routines.inc`; program patches `kill_share`, `kill_paid`, `kill_rounds`,
+  `kill_living`): the game's award (592B2h; the sequel's 5D9E7h) divided the foe's XP by the members there and paid each through
+  6B817h (744A4h), which passed over a status above 2 or a side that isn't the party's. The helper now counts the members whose
+  status is under 5 and gives AX, a part, and SI, 4 x the rounds - 1: a part is a signed word, so more than 32,767 is paid in
+  several rounds. The mark `KILL_MARK` at [BP-2] of the kill's frame tells `kill_living` that a kill pays. The scripts' calls
+  have no mark and keep the old test.
+- **Aid's end** (`SHARED_aid_ends`): as an Extra Hit Points record of Aid's (spell 80; 127 in the sequel) ends, hit points above
+  the most, plus what other such records gave, go. It runs before the record is taken off.
+- No interrupt was free for them: both share the site of an effect's end (`NS_SIDE` in Shattered Lands, `BERSERK_END`, 246, in the
+  sequel), and the way back tells the kill's call apart. `tests/test_aid_and_kills.py` runs them with the games' own code.
 
 ### Restore Youth
 
@@ -1531,7 +1546,7 @@ each the game's own instruction in mode 1:
   rule and mode 0, HP + `REST_NATURAL` (3) + CON's hit point bonus (`REST_CON`: the game's table,
   40B1h:0052h + CON, at most 25, as `CON_SHARE` reads it; a warrior's if one of the classes' groups,
   40B1h:0010h + class, is the warriors', else at most +2), at least 1 of healing, no more than the
-  most (Aid's and Vampiric Touch's own end long before the 8 hours do), at least 1. CON 20 and up regenerates the 8 hours as the
+  most (Vampiric Touch's hit points stay after its end; Aid's go with it, `AID_ENDS`), at least 1. CON 20 and up regenerates the 8 hours as the
   clock jumps (`REGEN_SITE`, the game's 227E5h, once 300 seconds have passed: after the rest).
 - Recorded: `KIND_REST` (`RS_REC`): `RS_CAST` (caster, target, spell, slot level or 0, left: slots or
   PSP; the sixth word 0), `RS_HEAL` (member, before, CON's part, after, most, CON).

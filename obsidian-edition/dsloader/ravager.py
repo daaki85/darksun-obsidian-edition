@@ -2392,6 +2392,17 @@ PATCHES: Tuple[Patch, ...] = (
     # DSCLOG2's BERSERK_ADD (site 245: the side kept) and BERSERK_END (site 246: Controlled's case, the side back)
     Patch("berserk_add", 0x822A1, bytes.fromhex("e9ea03"), _site(245, 3)),
     Patch("berserk_end", 0x827D6, bytes.fromhex("e98002"), _site(246, 3)),
+    # ... where Aid's hit points go too when it ends (DSCLOG2's AID_ENDS), and by the same site a kill's XP goes to every
+    # living member (KILL_SHARE; SL's kill_*: the award 744A4h, the kill 5D9E7h, whose sheet's row, 5DA28h, stays)
+    Patch("kill_share", 0x5DA0A, bytes.fromhex("8bc26bc0318b"), bytes.fromhex("268b4704" "eb18")),
+    Patch("kill_paid", 0x5DA31, bytes.fromhex("66268b44046633d266f7f38946fc33f6ff76fc56"),
+          _site(246, 3) + bytes.fromhex("8946fc" "c746fe") + gamepatch.KILL_MARK + bytes.fromhex("90" "ff76fc" "8bc6" "2403" "50")),
+    Patch("kill_rounds", 0x5DA4A, bytes.fromhex("83c4044683fe047cee"), bytes.fromhex("5959" "4e" "79ee" "90909090")),
+    Patch("kill_living", 0x744D0, bytes.fromhex("8b46fc6bc031c41ec91903d826807f14027603e996008b46fc6bc0318b1ec91903d8"
+                                                "268a4f15b80100d3e0a97100747c"),
+          bytes.fromhex("6b46fc31" "c41ec919" "03d8" "268b4714" "8b5e00" "36817ffe") + gamepatch.KILL_MARK
+          + bytes.fromhex("740d" "8acc" "b471" "d2ec" "80e401" "3c03" "eb04"  # (the party's sides: bits 0, 4-6)
+                          "b401" "3c05" "1ac0" "22c4" "767c")),
     # ... and the same check's start ("mov ax,[bp+0Ah]", its effect's number) asks BERSERK_ADD first whether the thing is
     # Mislead's double: no effect takes hold of it (a mind flayer's Control Body turned it into a foe that could be killed)
     Patch("mislead_no_effect", 0x82288, bytes.fromhex("8b460a"), _site(245, 3)),

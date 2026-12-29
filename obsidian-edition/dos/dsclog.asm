@@ -21363,7 +21363,17 @@ SIDE_BERSERK  equ 3
 SIDE_CONFUSED equ 11
 SIDE_END   equ 0x788BB - 0x78788    ; (less the way back: past the INT and the site's number)
 SIDE_CHARM equ 0x787E9 - 0x78788
+; Aid's end comes here too (AID_ENDS; its effect's own case, a stock fault, jumps to the site: extra_hp_ends), and so does
+; the award for a kill (KILL_SHARE: 592DBh, told by its way back).
+KILL_BACK  equ 0x592DE - 0x56CC0    ; (the overlay's offset past the INT and the site's number)
 ns_side:
+        push bp
+        mov bp, sp
+        cmp word [bp + 2], KILL_BACK
+        je .kill
+        pop bp
+        call tail_go
+        dw aid_ends_far
         push bp
         mov bp, sp
         push bx
@@ -21377,6 +21387,10 @@ ns_side:
 .charm: add word [bp + 2], SIDE_CHARM
 .out:   pop bx
         pop bp
+        iret
+.kill:  pop bp
+        call tail_go
+        dw kill_share_far
         iret
 ; SHOP_SHINE, SHOP_LOOP: a shop's magic items shine. The map's main loop turns the palette's colour
 ; cycles (a magic item's shine) when the timer has asked for it (1A935h: DS:1194h not 0, the
@@ -32085,6 +32099,13 @@ con_share_t:
         pop cx
         pop bx
         ret
+aid_ends_far:                     ; (NS_SIDE's, through TAIL_GO)
+        SHARED_aid_ends -EFFECTS_FROM_DS, EFFECTS_OFF, EFFECTS_COUNT, 69, 80, THINGS_SEG, 0xC36, CREATURES, CREATURE_SIZE, LC_SHEETS, LC_SHEET_SIZE, aid_ended
+        retf
+aid_ended  dw 0                   ; (a count, for a look in play)
+kill_share_far:
+        SHARED_kill_share THINGS_SEG, 0xC36, CREATURES, CREATURE_SIZE, 0x1C
+        retf
 hit_near_far:                     ; (HIT_PLAIN's, through TAIL_CALL)
         push cs
         pop es
