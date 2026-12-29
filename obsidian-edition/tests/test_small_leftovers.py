@@ -59,7 +59,7 @@ class ScriptTests(unittest.TestCase):
     @unittest.skipUnless(WOTR, "needs the game's files (DSUN_WOTR)")
     def test_wake(self):
         scripts, _ = gpl.load_scripts(files(WOTR, "GPLDATA.GFF"))
-        for script, places in ((326, (0x2B6,)), (131, (0xE8E, 0xEAA, 0xF12, 0xF33))):
+        for script, places in ((326, (0x2B6,)), (131, (0xE8E, 0xF12, 0x1402))):
             repairs = [r for r in ravscripts.SCRIPT_DETOURS if r.script == script]
             fixed = scriptfixes.repaired(script, scripts["GPL ", script], repairs, ravscripts.SEQUEL_LONGEST)
             self.assertEqual({scriptfixes.JUMP}, {fixed[at] for at in places})

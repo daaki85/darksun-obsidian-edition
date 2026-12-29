@@ -1314,7 +1314,8 @@ class GameFileTests(unittest.TestCase):
                 with open(os.path.join(WOTR, name), "rb") as f:
                     original = gff.read_gff(f.read())
                 key = ("ETAB", int(name[3:6], 16))
-                self.assertEqual({k for k in original if original[k] != region[k] and k[0] != "GFFI"}, {key})
+                mended = {k for _, mend in ravobjects.REGION_MENDS.get(name, ()) for k in mend(original)}
+                self.assertEqual({k for k in original if original[k] != region[k] and k[0] != "GFFI"}, {key} | mended)
                 before = ravfigures.load()["files"].get(name, {}).get(key, original[key])
                 changes = []
                 for old, new in zip(struct.iter_unpack("<HHBBh", before), struct.iter_unpack("<HHBBh", region[key])):
@@ -1325,7 +1326,7 @@ class GameFileTests(unittest.TestCase):
                 self.assertEqual(len(region[key]), len(before))
                 expected = [move for region, _, moves in ravfigures.ASSEMBLIES if region == name for move in moves]
                 self.assertCountEqual(changes, expected)
-            ravager.write_regions(WOTR, d, {ravfigures.SKIP})
+            ravager.write_regions(WOTR, d, {ravfigures.SKIP} | {fix for made in ravobjects.REGION_MENDS.values() for fix, _ in made})
             for copy in ravfigures.REGIONS.values():
                 self.assertFalse(os.path.exists(os.path.join(d, copy)))
             for k, chunk in weighed.items():  # (every copy of a type now ALL 4's record of it)

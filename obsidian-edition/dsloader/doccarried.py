@@ -310,6 +310,9 @@ def wake(folder: str, sl_folder: str) -> Carried:
                        lambda dos: ravager.prepare(folder, dos, dict(launch.SWITCH_DEFAULTS), sl_folder))
     stock = areas.Stock(folder, "wotr", sl_folder)
     types, names = areamade.tables(stock, objects)
+    names = list(names)
+    for entry, (_, name, _) in ravager.KEY_NAMES.items():  # (the list as the game's copy has it: each key its own name)
+        names[entry] = name
     named = {LEMON: LEMON_POWER}
     named.update({book.object: key.rpartition(" ")[0] for key, book in ravgear.BOOKS.items()})
     return Carried(folder, True, objects, types, _text(names),

@@ -92,6 +92,9 @@ class Game:
     def combatant_name(self, c):
         return {0: "Ar'Anda", 2: "Thy'rokh", 26: "Draxan"}.get(c, f"#{c}")
 
+    def barrier(self, spell, target):
+        return spell
+
     def spell_name(self, spell):
         return {MASS_CHARM: "Mass Charm"}.get(spell, "Charm Person")
 
