@@ -73,6 +73,13 @@ class FakeGame:
 
 
 class ItemWatchTest(unittest.TestCase):
+    def test_bulk_loot_is_not_also_a_gift(self):
+        self.watch.check(self.data, 1)
+        gem, key = item(43, 2, "Small Gem", None, 61), item(44, 3, "Key", None, 61)
+        self.data.items.extend([gem, key])
+        self.watch.looted(gem.index, gem.member, gem.record)
+        self.assertEqual(self.watch.check(self.data, 2, talking=True), ["Kalzith receives Key"])
+
     def setUp(self):
         self.folder = tempfile.mkdtemp()
         self.watch = itemwatch.ItemWatch(folder=self.folder)

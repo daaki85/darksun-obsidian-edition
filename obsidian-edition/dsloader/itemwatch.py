@@ -74,6 +74,7 @@ class PutDown(NamedTuple):
 class ItemWatch:
     def __init__(self, folder: Optional[str] = None):
         self.folder = folder              # where reports go (None: the crash-logs folder)
+        self._looted = set()
         self._seen: Dict[int, ItemSeen] = {}
         self._missing: Dict[Tuple, Tuple[ItemSeen, float]] = {}
         self._next = 0.0
@@ -96,6 +97,7 @@ class ItemWatch:
 
     def reset(self) -> None:
         """Forget everything (a game was loaded: the party's items are a new set)."""
+        self._looted.clear()
         self._seen.clear()
         self._missing.clear()
         self._clock = self._money = self._place = None
@@ -107,6 +109,10 @@ class ItemWatch:
         self._members.clear()
         self._bulk = self._bulk_last = None
         self._started = False
+
+    def looted(self, index: int, member: int, record: bytes) -> None:
+        """T already announced this arrival. A recent talk can still be in the gift window."""
+        self._looted.add((index, member, _same(record)))
 
     def remember(self, lines: List[str]) -> None:
         self.dice.extend(lines)
@@ -148,13 +154,15 @@ class ItemWatch:
             self._gains.append((now, money - self._money))
         bought = money is not None and self._money is not None and money < self._money
         self._clock, self._money, self._place = clock, money, place
+        looted, self._looted = self._looted, set()
         if self._bulk is not None:
             return self._settle(data, current, now, settings)
         if not self._started:             # the first look, or after a reset
             self._seen, self._started = current, True
             return []
         arrivals = [i for n, i in current.items() if n not in self._seen]
-        out = self._received_items(data, current, arrivals, now, talking) if arrivals and not bought else []
+        gifts = [i for i in arrivals if (i.index, i.member, _same(i.record)) not in looted]
+        out = self._received_items(data, current, gifts, now, talking) if gifts and not bought else []
         for i in arrivals:
             self._arrived.setdefault(_same(i.record), []).append(now)
             if i.type in BROKEN:

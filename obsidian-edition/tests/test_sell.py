@@ -67,6 +67,10 @@ class SellTests(unittest.TestCase):
             self.assertTrue(offered(1093))
             self.assertEqual(sell.sell(self.gd, 0)[1], 30)
 
+    def test_empty_offer_names_plain_gear(self):
+        self.assertEqual(sell.NOTHING_TEXT, "NO PLAIN GEAR TO SELL")
+        self.assertLess(len(sell.NOTHING_TEXT), sell.SB_TEXT_LEN)
+
     def test_sells_the_plain_gear(self):
         """The plain sword sold, at 60% of its 50 (Shops as in AD&D); the sword +1, the bag and the
         arrows (ammunition: never) kept."""

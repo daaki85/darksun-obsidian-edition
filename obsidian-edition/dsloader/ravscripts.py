@@ -1156,7 +1156,26 @@ for _name, (_script, _at, _was, _now) in list(SCRIPT_FIXES.items()):
         if _now.hex().count(_old) != 1:
             raise RavagerError(f"{_name}: no {_old} to retime")
         SCRIPT_FIXES[_name] = (_script, _at, _was, bytes.fromhex(_now.hex().replace(_old, _new)))
+# In 99 the two effects can change the last noted object. Its coordinates have
+# already been saved in the local variables before either effect runs.
+_MOVING_EFFECTS = bytes.fromhex("228f2f892782018f00 228f2e270f82028b00a35870")
+_REMOVE_NOTED = bytes.fromhex("5e892800ff8f148f148f01")
+SCRIPT_FIXES["remove_before_effects"] = (99, 0x6ED, _MOVING_EFFECTS + _REMOVE_NOTED,
+                                         _REMOVE_NOTED + _MOVING_EFFECTS)
+
 TEXT_FIXES += (
+    (209, 0x12E0, " her quarters", " in her quarters"),
+    (158, 0x28E, "if have a specific", "if you have a specific"),
+    (150, 0x1C93, "suppose to get", "supposed to get"),
+    (167, 0x148F, "west of the entry hall", "east of the entry hall"),
+    (148, 0xCE5, "beneath a table in the back room", "inside the big chest"),
+    (325, 0x1833, "get it over with.", "get it over with.'"),
+    (96, 0x310, "Leave the underdark?", "Leave the Underdark?"),
+    (33, 0xDD7, "It is magical.", "It is magical. "),
+    (50, 0x17C3, "keep sharp.", "keep sharp. "),
+    (248, 0x659, "only for food.", "only for food. "),
+    (248, 0x2058, "I'm sorry.", "I'm sorry. "),
+    (250, 0xC69, "not fawning.", "not fawning. "),
     (264, 206, "must be the Generoe's", "must be Generoe's"),
     (225, 0x603, "at least 24 hours", "at least 4 hours"),
     (225, 0x760, "in a day or so", "in a few hours"),

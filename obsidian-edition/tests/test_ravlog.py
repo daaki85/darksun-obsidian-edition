@@ -14,6 +14,14 @@ from dsloader import aging, combatlog, tyrcalendar, defilerscrolls, dicelog, gam
 
 
 class AreaNameTests(unittest.TestCase):
+    def test_creature_spellings(self):
+        gd = object.__new__(ravlog.RavGameData)
+        with mock.patch.object(gd, "mislead_caster", return_value=None), mock.patch.object(
+                game.GameData, "creature_name", side_effect=["Mindflayer", "Int.Devourer", "Mindflayer"]):
+            self.assertEqual(gd.creature_name(5), "Mind Flayer")
+            self.assertEqual(gd.creature_name(6), "Int. Devourer")
+            self.assertEqual(gd.creature_name(0), "Mindflayer")
+
     def test_wake_names_write_only_to_the_helper_table(self):
         from dsloader import areaitems
         log = mock.Mock(tsr_hdr=1234, game=None)
@@ -2087,6 +2095,15 @@ class StealthPortTests(unittest.TestCase):
 
     def tearDown(self):
         ravlog.restore_layout()
+
+    def test_tyr_roofs_apply_to_each_member(self):
+        from dsloader import stealth
+        ravlog.apply_layout()
+        gd = mock.Mock(area_sky={})
+        gd.region.return_value = 0x32
+        with mock.patch.object(stealth, "square", side_effect=[(107, 8), (90, 82)]):
+            self.assertFalse(stealth.daylight(gd, 0))
+            self.assertTrue(stealth.daylight(gd, 1))
 
     def test_rule_ported(self):
         self.assertEqual(ravager.RULES_PORTED & game.RULE_STEALTH, game.RULE_STEALTH)

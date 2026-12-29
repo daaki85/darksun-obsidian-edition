@@ -98,6 +98,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **Fixed**: A cloud or wall that brings a foe down lets the quest hear of it before the body leaves the map.
 
+**Fixed**. Corrected quest dialogue, combat messages, loot and the indoor checks in Tyr.
+
 Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
 
 **Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)

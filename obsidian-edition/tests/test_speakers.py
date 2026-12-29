@@ -72,6 +72,15 @@ class TablesTests(unittest.TestCase):
                 self.assertEqual(len(scripts), len(set(scripts)), f"face {face}: a script given to two people")
         self.assertLessEqual(set(speakers.SL_MARKS), set(speakers.SL_PEOPLE))
 
+    def test_inn_and_mine(self):
+        self.assertEqual(speakers.told(10024, "", area=0x32), "Reyhan")
+        self.assertEqual(speakers.told(10024, "", area=0x38), "The head digger")
+
+    def test_wake_trader_and_children(self):
+        self.assertEqual(speakers.named(10033), "Trader")
+        self.assertEqual(speakers.told_apart(10066)["Winter / Prosser"], (227,))
+        self.assertEqual(speakers.told_apart(10066)["Prosser"], (233,))
+
     def test_lookups(self):
         self.assertEqual(speakers.named(119), "The Announcer")
         self.assertIsNone(speakers.named(6))

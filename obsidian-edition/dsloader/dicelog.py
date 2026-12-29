@@ -1226,7 +1226,7 @@ class DiceLog:
         if seq == self._loot_seen[1] or loot.window_open(self.game):
             return []
         try:
-            lines, took, word = loot.take(self.game, thing, mode)
+            lines, took, word = loot.take(self.game, thing, mode, self.itemwatch.looted)
         except itemgate.ItemsBusy:
             return []  # (the game changing its lists: in a later pass)
         except Exception:
@@ -3492,7 +3492,7 @@ class DiceLog:
         if portrait == 0 or said is not None and speakers.narrated(portrait, said.text, said.replies):
             return speakers.NARRATION
         return (self.speaker_names.get(portrait) or speakers.on_new_map(portrait, area)
-                or said is not None and speakers.told(portrait, said.text, said.replies)
+                or said is not None and speakers.told(portrait, said.text, said.replies, area)
                 or speakers.named(portrait) or speakers.shared(portrait) or self.learned_speakers.get(portrait)
                 or f"Portrait {speakers.number(portrait)}")
 

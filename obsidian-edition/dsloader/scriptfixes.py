@@ -369,7 +369,24 @@ _BLUFF = gpl.encode_op((TEST, [("expr", [
     "(", ("op", gpl.Op(0, 0x52, [("n", 4)])), ")", "+", "(", ("var", 142, 27), "*", ("n", 2), ")",
     ">", ("n", 2)])]))
 
+# Kurzak's arena call (495) can be active when the party comes for Mirlon.
+# Finish the call as usual (136 = 10), but go straight to the greeting at 7ED.
+_MIRLON_GREETING, _GREETING_PLACES = flow(
+    gpl.encode_op((TEST, [("expr", ["(", ("var", 135, MIRLON_SENT), "==", ("n", 1), ")", "or",
+                                    "(", ("var", 141, 498), "==", ("n", 1), ")"])])),
+    (IF, "arena"), (JUMP, 0x7E7), ("label", "arena"), bytes([ENDIF]), bytes.fromhex("178788"))
+
+# The stalker pen's button sets 518. The search trigger only remembered finding it (519).
+_STALKER_SEARCH = bytes.fromhex("18e28920d78f00e1")
+_AFTER_BUTTON, _BUTTON_PLACES = flow(
+    gpl.encode_op((TEST, [("expr", [("var", 141, 518), "==", ("n", 1)])])),
+    (IF, "search"), bytes([EXIT]), ("label", "search"), bytes([ENDIF]), _STALKER_SEARCH)
+
 SLIPS = (
+    Repair(141, 0x66B, bytes.fromhex("178788"), _MIRLON_GREETING, "Kurzak's greeting for Mirlon", _GREETING_PLACES),
+    Repair(137, 0x1C54, _STALKER_SEARCH, _AFTER_BUTTON, "the stalker pen's open door", _BUTTON_PLACES),
+    # Thanking the Skull Elder ends the submenu. The caller at 432 already asks the next question.
+    Repair(122, 0x105C, bytes.fromhex("1318d0"), bytes.fromhex("64105f"), "the Skull Elder asks once"),
     # Insert the awards just after the print, retaining the following command.
     Repair(69, 0xF94, bytes.fromhex("168f018d89"), bytes.fromhex("217ffe0fa0 168f018d89"), "Gedron alliance XP"),
     Repair(79, 0x940, bytes.fromhex("4f00628602"), bytes.fromhex("217ffe0fa0 4f00628602"), "Lava Rift hermit XP"),
