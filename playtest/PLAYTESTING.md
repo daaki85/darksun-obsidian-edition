@@ -900,6 +900,8 @@ who stands there, the ground and the doors.
   Dariya's fruit, `140ac50057` its safe in Mines 3 (logs/2026-12-27-log-lines-and-shop-key.md).
 - **A talk run that way** starts at the script's first line after its checks. Begun inside a part that is called and returns, the game stays
   busy after a reply and shows nothing more ([the Skull Elder](logs/2026-12-29-full-disk-and-clouds.md)).
+- **Wake's saves hold the walk map of every area visited**: to see a mend of one, load a save that hasn't been there
+  ([log](logs/2026-12-29-small-leftovers.md)).
 - **`--run` leaves its triggers round the leader**, and they fire again at the next step into one, even in a fight. Reload before calling
   a box that comes back a fault ([log](logs/2026-12-29-sl-evening-play.md)).
 - **A scene with a follower**: they walk only while the party walks. Go a few squares, wait three seconds, and check where they
