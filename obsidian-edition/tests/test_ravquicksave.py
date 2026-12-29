@@ -97,6 +97,23 @@ class LoaderTests(unittest.TestCase):
         self.gd.hdr(LAY.main_ticks, self.ticks)
         return self.qs.tick(self.gd, HDR, self.tmp.name, False, self.now)
 
+    def test_saved_preferences(self):
+        from pathlib import Path
+        from test_sfxvolume import roster
+        path = Path(self.tmp.name, "CHARSAVE.GFF")
+        path.write_bytes(roster(bytes(9)))
+        for offset, data in [(0x143A, b"ab"), (0x26B4, b"cde"), (0x1435, b"fghXi")]:
+            at = self.gd.ds * 16 + offset
+            self.gd.guest.m[at:at + len(data)] = data
+        self.tick()
+        self.gd.area = 0x38
+        for _ in range(6):
+            self.tick()
+        Path(self.tmp.name, q.slot_file(6)).write_bytes(save_file("Auto"))
+        self.gd.hdr(LAY.req, q.DONE)
+        self.tick()
+        self.assertEqual(path.read_bytes(), roster(b"abcdefghi"))
+
     def test_the_layout(self):
         """DSCLOG2's fields past DSCLOG's (whose +1878 to +1889 are other fields in DSCLOG2), MAIN_TICKS at
         DSCLOG's +260; the game's addresses the sequel's."""

@@ -53,8 +53,8 @@ def resources(new_spells, but=()):
 class InCopyTests(unittest.TestCase):
     """ravspells.in_copy: whether a RESOURCE.GFF's bytes hold the new spells' records."""
 
-    def test_the_records_are_320_to_336(self):
-        self.assertEqual((NEW_RECORDS[0], NEW_RECORDS[-1], len(NEW_RECORDS)), (320, 337, 18))
+    def test_the_records_are_320_to_341(self):
+        self.assertEqual((NEW_RECORDS[0], NEW_RECORDS[-1], len(NEW_RECORDS)), (320, 341, 22))
         self.assertEqual(ravhigh.SPELLS_END, ravlog.SPELLS_END)  # (the dice log's table ends with them too)
 
     def test_a_copy_with_every_record_has_them(self):
@@ -64,8 +64,8 @@ class InCopyTests(unittest.TestCase):
         self.assertFalse(ravspells.in_copy(resources(False)))
 
     def test_a_copy_short_of_one_record_has_not(self):
-        """Each of the three makers' records counts: the six wizard spells', the two priests', the 8th- and
-        9th-level ones' (ravspells.chunks makes them all or, failing, none)."""
+        """Each of the four makers' records counts: the six wizard spells', the two priests', the 8th- and
+        9th-level ones', the high priest spells' (ravspells.chunks makes them all or, failing, none)."""
         for spell in (ravspells.GRACE, ravspells.FRIENDS, ravspells.WHIRLWIND, ravspells.RESTORE_YOUTH,
                       ravhigh.FIRST, ravhigh.SPELLS_END - 1):
             with self.subTest(spell=spell):

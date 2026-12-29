@@ -145,7 +145,7 @@ def measure(borrowed, region, chunks, edits):
                            len(rows) + PARTY + len(creates), DRAW[game], False))
     # The game runs the common master before either end of a doorway.
     common = gpl.decode(chunks.get(("MAS ", 99), b""), b"")
-    for n in [area] + ([layout["door"]["from"]] if layout.get("door") else []):
+    for n in dict.fromkeys([area, *(door["from"] for door in areas.doors(layout))]):
         master = chunks["MAS ", n]
         if n != area:
             ops = gpl.decode(master, b"")
@@ -153,7 +153,7 @@ def measure(borrowed, region, chunks, edits):
         rectangles = sum(op.code == 0x6a for op in ops)
         usage.append(Usage(f"Area {n} triggers ({rectangles} walk-in)", hooks, 200))
         usage.append(Usage(f"Area {n} MAS (bytes)", len(master), 11774))
-    if layout.get("door"):
+    if areas.doors(layout):
         travel = 80 if game == "sl" else 39
         usage.append(Usage(f"Doorway GPL {travel} (bytes)", len(chunks["GPL ", travel]), 11774))
     usage.append(Usage("Largest new GPL (bytes)", borrowed.largest_routine, 8192))

@@ -5,7 +5,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from . import areaview, regionmap as art
-from .areas import OBJECT, SQ
+from .areas import FREE, OBJECT, SQ
 from .editormenu import AMBER, GOLD, INK, NIGHT, WELL
 
 EXIT, TRIGGER, UNKNOWN = "#78e7ff", "#ffaf68", "#ff9a94"
@@ -27,7 +27,9 @@ class View:
     def offered(self):
         """One of the game's own maps is showing."""
         editor = self.editor
-        return editor.neighbour or editor.layout["area"] == editor.layout["source"]
+        if editor.neighbour:
+            return editor.neighbour not in FREE[editor.stock.game]
+        return editor.layout["area"] == editor.layout["source"]
 
     def active(self):
         return self.on and self.offered()

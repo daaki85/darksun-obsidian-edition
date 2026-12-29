@@ -14,7 +14,7 @@ import tkinter as tk
 from tkinter import ttk
 from typing import Dict, List, Optional
 
-from . import art, game, inventoryart, kits, theme
+from . import art, game, inventoryart, kits, speciesenemy, theme
 
 SCORES = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
 _NUMBER = re.compile(r"\s*\((-?\d+)\)$")
@@ -282,7 +282,7 @@ def kit_label(kit: str) -> str:
     """"Features" when the line is only features of the game's own party (kits.OWN_FEATURES), else
     "Kit"."""
     own = {name for names in (*kits.OWN_FEATURES.values(), kits.OWN_WARDEN, kits.OWN_LIGHT_CAST) for name in names}
-    return "Features" if all(part in own for part in kit.split("; ")) else "Kit"
+    return "Features" if all(part in own or part.startswith(speciesenemy.LABEL) for part in kit.split("; ")) else "Kit"
 
 
 def attacks_text(shown: str, hits) -> str:

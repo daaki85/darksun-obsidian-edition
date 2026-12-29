@@ -281,6 +281,12 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
   any out of place: Kalzith's robe, cloak and quarterstaff were, 2026-12-14. The game caps no AC (a Look
   box read -11).
 
+### A quick fight in Wake of the Ravager
+
+`startat.py --rav 0x32 94 8` puts the party among the Draxans of Tyr's soldiers' house. With the crossed swords, a click on the nearest
+begins the fight; the others are made harmless by their side (+15h: 1), and the party hard to hit by the sheet's base AC (+21h: -30).
+Never save after it ([log](logs/2026-12-29-aid-and-kill-shares.md)).
+
 ### Killing somebody to see what the story makes of it
 
 `whereis.py NAME` gives the person's place, `pointer.py attack 60 150` the attack pointer, and `click.py` at their chest (place less camera, 14

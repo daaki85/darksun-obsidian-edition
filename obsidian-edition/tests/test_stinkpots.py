@@ -105,6 +105,9 @@ class FakeGame:
     def combatant_name(self, c):
         return {1: "Lex", 20: "Templar", 21: "Skeleton"}.get(c, f"#{c}")
 
+    def barrier(self, spell, target):
+        return spell
+
     def spell_name(self, s):
         return {176: "Poison (10 damage)"}.get(s, f"spell {s}")
 

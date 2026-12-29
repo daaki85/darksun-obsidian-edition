@@ -22,7 +22,7 @@ from bisect import bisect_right
 from functools import partial
 from typing import Callable, Dict, FrozenSet, List, NamedTuple, Optional, Set, Tuple
 
-from . import classoutfits, game, halfelf, spritebelts, spritebracers, spritegreaves, spritegrips, spritehipcover, spritehips, spritemissiles, spriteparts as sp, spriteskin
+from . import classoutfits, game, halfelf, shines, spritebelts, spritebracers, spritegreaves, spritegrips, spritehipcover, spritehips, spritemissiles, spriteparts as sp, spriteskin
 
 Rows = sp.Rows
 
@@ -49,7 +49,8 @@ GLINT = tuple(range(240, 249))
 # palette but for a step or two): a magic item glows in the one nearest its icon's colour (GLOWS'
 # index: worn's 4th element, or MAGIC_ARMOUR's GLOW_SHIFT bits for armour)
 FIRE_GLOW, GREEN_GLOW, VIOLET_GLOW, BLUE_GLOW = range(4)
-GLOWS = (GLINT, (1, 2, 3, 4, 5), (6, 7, 8, 9, 10), (11, 12, 13, 14, 15))
+GLOWS = tuple(shines.Glow(run, i) for i, run in enumerate((GLINT, (1, 2, 3, 4, 5), (6, 7, 8, 9, 10), (11, 12, 13, 14, 15))))
+STORIES = tuple(shines.Glow(glow, glow.run, story=True) for glow in GLOWS)  # (the same, len(GLOWS) on, for an item with a story)
 MAGIC_ARMOUR = 0x10000  # (with an armour's item type in armed's ARMOUR: it is magic, and glints)
 VEILED_DYE = 1 << 20  # visual variant; the underlying chest item retains its game type
 BONE = frozenset(range(146, 157))  # (the game's bone blades' shades, near enough orange to pass for a flame)
@@ -64,7 +65,7 @@ def _magic(item: Tuple) -> bool:
 
 
 def _glow(item: Tuple) -> Tuple[int, ...]:
-    return GLOWS[item[3]] if len(item) > 3 and 0 <= item[3] < len(GLOWS) else GLINT
+    return (GLOWS + STORIES)[item[3]] if len(item) > 3 and 0 <= item[3] < 2 * len(GLOWS) else GLOWS[0]
 
 
 def glow_for(icon: Rows, colours: Optional[List[Tuple[int, int, int]]] = None) -> int:
@@ -126,6 +127,7 @@ def sparkle_cells(rows, changed, colours, spacing=None, sparse=False):
         picked = changed[::2]
     for x, y in picked:
         rows[y][x] = colours[(x + y) % len(colours)]
+    shines.mark(rows, changed, colours)
 
 # Shapes, by item type (the game's item type numbers)
 DAGGER, SWORD, CLUB, MACE, AXE, GREAT_AXE, POLEARM, GYTHKA, CAHULAKS, STAFF, SHIELD, SLING, BOW, \
@@ -249,6 +251,8 @@ def draw_shield(rows: Rows, body: Rows, hand: sp.Point, facing: Optional[str], c
             if glint and point is not None:
                 surface[point] = d
     _visible_glint(rows, surface, shine)
+    if glint:
+        shines.mark(rows, surface, shine)
 
 
 # On the back: the bow's stave and string, the quiver's leather and the arrows' fletching
@@ -285,18 +289,21 @@ def draw_back_gear(rows: Rows, body: Rows, parts: sp.Parts, pad: int, bow: bool,
         lean = -1 if rear else 1
 
     def mark(x, y, color, under=behind):
-        _put(rows, x, y, color, under, body)
+        return _put(rows, x, y, color, under, body)
 
     if bow or staff:
         line = _line(start, end)
+        stave = []
         for i, (x, y) in enumerate(line):
             if bow:
                 t = i/max(1,len(line)-1)
                 bulge = math.sin(math.pi*t)*2*scale
-                mark(x-bulge, y-bulge*.4, STAVE[i%2] if not missile_glow or i%6 else missile_glow[i%len(missile_glow)])
+                stave.append(mark(x-bulge, y-bulge*.4, STAVE[i%2] if not missile_glow or i%6 else
+                                  missile_glow[i%len(missile_glow)]))
                 mark(x, y, STRING)
             else:
-                mark(x, y, STAVE[i%2] if not missile_glow or i%7 else missile_glow[i%len(missile_glow)])
+                stave.append(mark(x, y, STAVE[i%2] if not missile_glow or i%7 else missile_glow[i%len(missile_glow)]))
+        shines.mark(rows, filter(None, stave), missile_glow)
         if staff:
             # A staff sling has a leather cradle slung from the pole's fork.
             x, y = start
@@ -420,12 +427,14 @@ def steadied(rows: Rows, source: Rows, pad: int) -> Rows:
         own = source[sy] if 0 <= sy < height else None
         new = list(row)
         for x, p in enumerate(row):
-            if p is None or p not in REGIONAL:
+            if p is None:
                 continue
             sx = x - pad
-            if own is not None and 0 <= sx < width and own[sx] == p:
-                continue
-            new[x] = steady_colour(p)
+            here = own[sx] if own is not None and 0 <= sx < width else None
+            if type(p) is shines.Lit:
+                new[x] = p.through(lambda q: q if q == here else steady_colour(q))
+            elif p != here and p in REGIONAL:
+                new[x] = steady_colour(p)
         out.append(new)
     return out
 
@@ -1353,7 +1362,7 @@ def _draw_worn(pose, out, parts, weapons, armour, cloak, helm=None):
                         dye_garment(armor_canvas, cuff, shades, pad, base_outfit if costume else stock_source)
                         cells.extend(cuff)
                 if item_type & MAGIC_ARMOUR:
-                    colours = GLOWS[(item_type >> GLOW_SHIFT) % len(GLOWS)]
+                    colours = (GLOWS + STORIES)[(item_type >> GLOW_SHIFT) % (2 * len(GLOWS))]
                     if enchanted_robe:
                         binding = VEILED_BINDING if item_type & VEILED_DYE else ASHEN_BINDING
                         points = [(x + pad, (len(rows) - 1 - y if armor_canvas is not out else y) + pad)
@@ -1372,7 +1381,7 @@ def _draw_worn(pose, out, parts, weapons, armour, cloak, helm=None):
                 paint_region(out, cuffs, SHIMMER_SHADES, pad)
                 if item & MAGIC_ARMOUR:
                     sparkle_cells(out, [(x + pad, y + pad) for x, y in cuffs],
-                                  GLOWS[(item >> GLOW_SHIFT) % len(GLOWS)], spacing=11, sparse=True)
+                                  (GLOWS + STORIES)[(item >> GLOW_SHIFT) % (2 * len(GLOWS))], spacing=11, sparse=True)
     if "boots" in weapons and model != sp.KREEN:
         item = weapons["boots"]
         if costume:
@@ -1540,6 +1549,7 @@ def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow):
                 if cells and _magic(item):
                     x, y = min(cells, key=lambda p: (p[1], p[0]))
                     out[y + pad][x + pad] = _glow(item)[(x + y) % len(_glow(item))]
+                    shines.mark(out, [(x + pad, y + pad) for x, y in cells], _glow(item))
     firing = combat and frame in sp.BOW_FRAMES
     if firing and costume:
         for x, y in costume.regions[classoutfits.BOW]:
@@ -1837,6 +1847,7 @@ def finish_robe(rows, robe):
         count += 1
         if count == budget or len(stitched) == thread_limit:
             break
+    shines.mark(rows, cloth, colours)
     return rows
 
 
@@ -1915,6 +1926,7 @@ def shine_armour(rows, cells, piece, parts, pad, colours, cuffs=(), exposed=(), 
     phase = {ARMOUR_CHEST: 0, ARMOUR_ARMS: 2, ARMOUR_LEGS: 4}[piece]
     for i, (x, y) in enumerate(sorted(chosen, key=lambda p: (p[0]+2*p[1], p))):
         rows[y+pad][x+pad] = colours[(phase + 2*i) % len(colours)]
+    shines.mark(rows, [(x + pad, y + pad) for x, y in cells], colours)
 
 
 def draw_armour(rows: Rows, model: int, parts: sp.Parts, item_type: int, pad: int,

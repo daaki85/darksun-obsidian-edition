@@ -15,7 +15,7 @@ one that turns up with another member (handed over), under its own number or, as
 move it, under another (the same item, a new number, within the wait: ARRIVED).
 
 Only a loss with nothing ordinary to show for it is written as a report; the rest pass in
-silence (each was a dice log line, which a shop or a hand-over made a stream of): an item that
+silence but a sale, which gives its price: an item that
 still exists outside the party (dropped, put in a chest, given, sold or stolen), one that is used
 up or taken by a script (fruit and quest items, arrows, scrolls, a wand's last charge), one a spell made (Shillelagh,
 the spell's Flame Blade, Spiritual Hammer), one sold (the party's money went up), and a weapon
@@ -74,6 +74,7 @@ class PutDown(NamedTuple):
 class ItemWatch:
     def __init__(self, folder: Optional[str] = None):
         self.folder = folder              # where reports go (None: the crash-logs folder)
+        self._looted = set()
         self._seen: Dict[int, ItemSeen] = {}
         self._missing: Dict[Tuple, Tuple[ItemSeen, float]] = {}
         self._next = 0.0
@@ -81,6 +82,8 @@ class ItemWatch:
         self._place: Optional[tuple] = None  # (the region and the party's leader's spot at the last look)
         self._money: Optional[int] = None  # (the party's money at the last look)
         self._gains: List[Tuple[float, int]] = []  # (each rise in the party's money: when, by how much)
+        self._s_sold = False              # (S sold what goes next: its own line names it all)
+        self._quiet_until = 0.0           # (... till when)
         self._broke_at: Dict[int, float] = {}  # (member: when a Broken Weapon last came to them)
         self._arrived: Dict[Tuple[int, ...], List[float]] = {}  # (items new to the party, by kind: when each came)
         self._put_down: Dict[Tuple[int, ...], List[PutDown]] = {}  # (items that left the party whole, by kind)
@@ -96,6 +99,7 @@ class ItemWatch:
 
     def reset(self) -> None:
         """Forget everything (a game was loaded: the party's items are a new set)."""
+        self._looted.clear()
         self._seen.clear()
         self._missing.clear()
         self._clock = self._money = self._place = None
@@ -107,6 +111,21 @@ class ItemWatch:
         self._members.clear()
         self._bulk = self._bulk_last = None
         self._started = False
+
+    def looted(self, index: int, member: int, record: bytes) -> None:
+        """T already announced this arrival. A recent talk can still be in the gift window."""
+        self._looted.add((index, member, _same(record)))
+
+    def sales_told(self) -> None:
+        """S sold gear, and its own line says what for how much."""
+        self._s_sold = True
+
+    def _sale(self, was: ItemSeen, gains: set, now: float) -> List[str]:
+        """The line for one thing sold in a shop (the money went up by what it pays), or none."""
+        paid = gains & sale_prices(was.record)
+        if not paid or now < self._quiet_until:
+            return []
+        return [f"{was.owner} sells {was.label} for {max(paid)} ceramic pieces"]
 
     def remember(self, lines: List[str]) -> None:
         self.dice.extend(lines)
@@ -130,6 +149,8 @@ class ItemWatch:
         # area is left: taken as last seen, or the change of area below would find no match for it, 2026-12-24)
         current = {i.index: self._seen[i.index] if i.index in self._seen and _being_freed(self._seen[i.index], i) else i
                    for i in items}
+        if self._s_sold:
+            self._s_sold, self._quiet_until = False, now + GONE_WAIT + 2 * CHECK_INTERVAL
         clock, money = _read(data.game_time), _read(getattr(data, "money", None))
         place = (_read(data.region), _read(getattr(data, "party_position", None)))
         if clock is not None and self._clock is not None:
@@ -148,13 +169,15 @@ class ItemWatch:
             self._gains.append((now, money - self._money))
         bought = money is not None and self._money is not None and money < self._money
         self._clock, self._money, self._place = clock, money, place
+        looted, self._looted = self._looted, set()
         if self._bulk is not None:
             return self._settle(data, current, now, settings)
         if not self._started:             # the first look, or after a reset
             self._seen, self._started = current, True
             return []
         arrivals = [i for n, i in current.items() if n not in self._seen]
-        out = self._received_items(data, current, arrivals, now, talking) if arrivals and not bought else []
+        gifts = [i for i in arrivals if (i.index, i.member, _same(i.record)) not in looted]
+        out = self._received_items(data, current, gifts, now, talking) if gifts and not bought else []
         for i in arrivals:
             self._arrived.setdefault(_same(i.record), []).append(now)
             if i.type in BROKEN:
@@ -189,12 +212,14 @@ class ItemWatch:
             except Exception:
                 record = b""
             if outside(was, record):
+                out += self._sale(was, gains, now)
                 if was.index not in current and not gains & sale_prices(was.record):
                     self._left_behind(was, stands=True)  # (dropped, or held on the pointer: no gift if it comes back)
                 continue              # (not lost: and it leaves any arrival for a copy that was, Codex's review of #959)
             if self._handed_over(was, since):
                 continue              # (handed over: the same item with another member, a new number, come
                 # as or after this one went; its own pickup before it went is no hand-over, Codex's #883)
+            out += self._sale(was, gains, now)
             out += self._gone(data, was, current, now, settings, bool(gains & sale_prices(was.record)), was.member in broke,
                               record)
         self._seen = current              # (what the next look compares with; the rest wait in _missing)

@@ -146,8 +146,7 @@ def plan(layout, grid):
     from .areacheck import open_square
     ground = {(x, y) for x in range(COLS) for y in range(ROWS) if open_square(grid[areas.square(x, y)])}
     starts = [tuple(at) for at in layout.get("arrivals", [])]
-    if layout.get("door", {}).get("enter"):
-        starts.append(tuple(layout["door"]["enter"]))
+    starts += [tuple(door["enter"]) for door in areas.doors(layout) if door.get("enter")]
     return ground, starts, openers(layout)
 
 

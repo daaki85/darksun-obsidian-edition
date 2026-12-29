@@ -1461,6 +1461,7 @@ class GameData:
     STINGS: Tuple[int, ...] = (119, 177)  # the powers of a druid's beasts' stings: Poison and 30 damage (DSCLOG's SHAPE_POISON, SHAPE_VENOM)
     sequel = False  # (tyrcalendar's start year: Wake of the Ravager's view opens a year later)
     ray: Optional[int] = None  # (the ray Prismatic Spray, the sequel's, is striking with: prismatic.RAYS)
+    storm_stage: Optional[int] = None  # (the stage a Storm of Vengeance, the sequel's, is at: ravpriest.STAGES)
 
     def __init__(self, guest: GuestMemory, ds: int, rules: Optional[int] = None):
         self.game_dir = None
@@ -1779,6 +1780,12 @@ class GameData:
         return [(Effect(*struct.unpack_from("<hh", data, i * 10), data[i * 10 + 6]),
                  struct.unpack_from("<h", data, i * 10 + 4)[0], data[i * 10 + 7]) for i in range(count)]
 
+    AID = (69, 80)  # (Extra Hit Points' effect, Aid's spell)
+
+    def aided(self, combatant: int) -> bool:
+        """COMBATANT has Aid's extra hit points: its record is there."""
+        return any(e.owner == combatant and (e.id, spell) == self.AID for e, spell, _ in self.effect_records())
+
     def charges_left(self, owner: int, effect: int) -> int:
         """The charges left on combatant OWNER's effect EFFECT (+8 of its record), 0 if it has none
         or is gone (the game removes it as the last is used)."""
@@ -1917,6 +1924,11 @@ class GameData:
         index = first & 7
         adjustment = (first >> 3) - 32 if first >> 3 > 15 else first >> 3
         return (ABILITY_NAMES[index] if index < len(ABILITY_NAMES) else f"ability {index}"), adjustment, own
+
+    def barrier(self, spell: Optional[int], target: Optional[int]) -> Optional[int]:
+        """The spell to name for one a barrier cast at TARGET: SPELL itself (the sequel's Prismatic Sphere:
+        RavGameData)."""
+        return spell
 
     def spell_name(self, spell: int) -> str:
         if PSIONIC_FIRST <= spell < PSIONIC_FIRST + PSIONIC_COUNT:

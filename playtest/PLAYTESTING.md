@@ -304,7 +304,7 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   Try F9 with the party walking too, a far walk: that is when the map was drawn over the window (2026-12-27).
   With `quick_save` off, F9's window opens on the ordinary saves and Return loads `SAVE01`: copy the wanted save there.
   A game saved on the skimmer lands by itself some 8 seconds after it is loaded (2026-12-24).
-  An autosave writes only its `SAVQ` file (no `CHARSAVE.GFF` or `DARKSAVE.GFF`): for a save to
+  A confirmed autosave updates PREF 100 in `CHARSAVE.GFF` but does not write `DARKSAVE.GFF`: for a save to
   keep in `saves/`, use F1 (2026-12-08; `qsave.py 1` then said "no answer (1) in 20 s" in a new
   game's pens).
   - F5, F9 and the autosaves need the game's folder in the Loader's lock file. `start.sh`, `ravstart.sh` and
@@ -898,6 +898,14 @@ who stands there, the ground and the doors.
   entry or a list of cases its finder missed. Press every key a changed window takes on Recompiled too, not in DOSBox alone.
 - **Run any part of a script from anywhere**: `startat.py ... --run HEX`, HEX a call (14h: address, script): `140efb0026` is the sequel's gift of
   Dariya's fruit, `140ac50057` its safe in Mines 3 (logs/2026-12-27-log-lines-and-shop-key.md).
+- **A talk run that way** starts at the script's first line after its checks. Begun inside a part that is called and returns, the game stays
+  busy after a reply and shows nothing more ([the Skull Elder](logs/2026-12-29-full-disk-and-clouds.md)).
+- **Wake's saves hold the walk map of every area visited**: to see a mend of one, load a save that hasn't been there
+  ([log](logs/2026-12-29-small-leftovers.md)).
+- **`--run` leaves its triggers round the leader**, and they fire again at the next step into one, even in a fight. Reload before calling
+  a box that comes back a fault ([log](logs/2026-12-29-sl-evening-play.md)).
+- **A scene with a follower**: they walk only while the party walks. Go a few squares, wait three seconds, and check where they
+  stand before the scene starts (the same log).
 - **Compare with the original**: a save from the mod loads in the stock game, so put a copy in a stock folder and start that
   in DOSBox on another display ([log](logs/2026-12-28-sl-second-half.md)).
 - **Start the party anywhere: `startat.py`** (logs/2026-12-21-start-here.md): after any load, `python3
@@ -920,6 +928,11 @@ who stands there, the ground and the doors.
   every click gives the red sign, and a party member in the way is struck instead. A giant's trunk is 25 to 30 pixels above the
   foot, a person's 14 (logs/2026-12-24-playthrough-isles.md). An arrival near a guard opens his talk, and a jump then "did not step".
   Never run it with a talk open: the jump waits and fires when the talk ends.
+- **A new map's doors, walked** (logs/2026-12-29-editor-doors.md): a save made on a map keeps the triggers it had, so a door
+  added there isn't in it. Jump to another map and back (`startat.py`) before you walk to the door. Jump to the square four
+  below the door and press Up four times with the window's keys. In the sequel read the place with `startat.py`'s `attach`
+  (`state.py` is Shattered Lands'), and for a save look at the picture after each click: a click on a row under the pointer
+  moves the save to that row's number.
 - **Walk after someone who leads the way** (the slavers' guard, 2026-12-27, [log](logs/2026-12-27-sl-playtest-faults.md)): start the
   follower before closing his box, and let it read his place and click his feet every 0.6 s. A tool started after the box closes is
   3 seconds late, and he is gone.
@@ -1077,7 +1090,7 @@ who stands there, the ground and the doors.
   (a normal map has hundreds). One bad picture among good ones is a fault to count, not a bad grab. Compare with the
   feature off.
 - **The outpost's false patriarch**: he stands in the hall by day only, and only on coming in from another map with
-  `gameflags.py n165=0 n178=256 n163=0`. After "Ask him, lady." he changes only once the walk pointer is back.
+  `gameflags.py n229=4096` set there (word 229, bit 12, "Hall called"; the flags' numbers are in the layout's `flags`). After "Ask him, lady." he changes only once the walk pointer is back.
 - **The clock in a Test from here game goes forward only**: a clock set back looks like a loaded save, and the test
   sets its own hour again. Use `gameclock.py +10` (`ravclock.py +10` in the sequel), the next 10:00. If the save already
   stands on the map tested, that map's own script doesn't run at the start: leave and come back
@@ -1758,6 +1771,12 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   The last pick closes the window. The dice log gives the starting weapon.
   For the [art comparison](logs/2026-12-13-weapon-art.md), a male elf fighter with Air cleric, NO KIT and P-Kinesis had eight choices. Hover (178,33) to show BOW while leaving the crossed swords visible.
   In [Wake of the Ravager](logs/2026-12-13-ravager-weapon-art.md), use a human gladiator with NO KIT to test multiple picks. Click (75,32) once and leave the pointer there. LONG SWORD changes to CLUB and the pick count falls from three to two. Check with ravspecs.py 0.
+- **The species enemy window** (logs/2026-12-28-species-enemies.md): a ranger's, between the psionic powers and the weapon window, at
+  ranger level 2 after DUAL, and on the map about a second after a load for a ranger with no choice, once a load. Its pictures stand 40
+  pixels apart and 34 down from the window's corner at (72, 26), four to a row. The choice is bits 22-26 of the dword at +4 of the sheet,
+  and an empty place in the party reads the first member's sheet. For a level by an award in `ravager-roost`, talk to Reyhan (in teal, at
+  (150, 128) on the picture); a dead member gets none of it. On the wide creation board at 1920x1080: ranger (1060, 386), EARTH (1000, 598), KITS (940, 694),
+  VIEW PSIONICS (960, 694), the first discipline (1000, 597), DONE (1110, 870). DONE needs a sphere and a discipline.
 - **Psionic powers at creation** (logs/2026-11-11-psionic-picks.md): before the weapon window PICK A
   PSIONIC POWER opens: icons from (123,62), 17 apart, five to a row (the list closes up after each
   pick: clicking (123,62) again takes the next); the discipline button (117,140); the count beside

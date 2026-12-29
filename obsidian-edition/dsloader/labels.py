@@ -34,7 +34,8 @@ CLICK = SLOTS * SIZE    # (LBL_CLICK, after the slots: a bit for each slot whose
 SCREEN_W, SCREEN_H, TOP = 320, 200, 40  # (LBL_TOP: a label that would start above it goes under the feet)
 SHOW_FOR = 1.5          # seconds a label stays
 NAME, NAME_FOR = -1, 1.0  # a usable thing's name (usable.py): its priority, the least; seconds it outlasts its last asking
-HOVER, HOVER_FOR = -2, 1.0  # the chance to hit over the enemy under the pointer (hover.py): the least of all; seconds it outlasts its last asking
+HOVER, HOVER_FOR = -2, 1.0  # the chance to hit over the enemy under the pointer (hover.py): less; seconds it outlasts its last asking
+COVER, COVER_FOR = -3, 1.0  # an empty label, for a click on what somebody stands in front of (covered.py): less still
 CHARGE_FOR = 3.0        # ... a charge used ("Armor: 7 left"), which no "Miss" or spell's name replaces
 UP = 34                 # its bottom row this far above the figure's feet: over a man's head
 SPELL_INK = (255, 220, 90)
@@ -187,21 +188,25 @@ class Labels:
         self._put(guest, tsr_hdr, n, thing, text, colour, now + hold, priority, UP)
 
     def _put(self, guest, tsr_hdr: int, n: int, thing: int, text: str, colour, until: float, priority: int,
-             up: int) -> None:
-        """Slot N written: its number 0 first, the new one last."""
-        dac = _dac(guest, tsr_hdr)
+             up: int, blank: Optional[Tuple[int, int]] = None) -> None:
+        """Slot N written: its number 0 first, the new one last. BLANK: nothing in it, this wide and high."""
         self._number = self._number % 255 + 1
         at = slots_at(guest, tsr_hdr) + n * SIZE
         self._stale = self._stale or self._slots[n] is not None
         self._clickable(guest, tsr_hdr, n, False)
         guest.write(at, b"\0")
-        data = slot_bytes(self._number, thing, masks(self.font, text), combatlog.nearest(dac, colour, self.ink_first),
-                          combatlog.nearest(dac, EDGE, self.ink_first), up)
+        if blank is not None:
+            data = slot_bytes(self._number, thing, blank + (bytes(MASK), bytes(MASK)), 0, 0, up)
+        else:
+            dac = _dac(guest, tsr_hdr)
+            data = slot_bytes(self._number, thing, masks(self.font, text),
+                              combatlog.nearest(dac, colour, self.ink_first),
+                              combatlog.nearest(dac, EDGE, self.ink_first), up)
         guest.write(at + 1, data[1:])
         guest.write(at, data[:1])
         self._slots[n] = (until, thing, text, priority)
         self._ups[n] = up
-        self._clickable(guest, tsr_hdr, n, priority == NAME)
+        self._clickable(guest, tsr_hdr, n, priority in (NAME, COVER))
 
     def named(self) -> Dict[int, int]:
         """{thing: how far over its feet} for each name up (names())."""
@@ -212,13 +217,13 @@ class Labels:
         how far above its feet) each, the first the most wanted, kept up while asked for (NAME_FOR
         seconds past the last asking) and taken off when no longer among them. They are the least of
         the labels (priority NAME): one takes a free slot only, never another label's nor another
-        name's, and gives its own up to any "Miss", spell's name or charge. Shown whether or not
+        name's (but for an empty one's: covers), and gives its own up to any "Miss", spell's name or charge. Shown whether or not
         the floating names are switched on (ON is theirs)."""
         if tsr_hdr is None:
             return
         keep = {(thing, text) for thing, text, _, _ in wanted}
         for n, s in enumerate(self._slots):
-            if s is not None and s[3] == NAME and (s[1], s[2]) not in keep:
+            if s is not None and (s[3] == NAME and (s[1], s[2]) not in keep or s[3] == COVER and wanted):
                 self._clear(guest, tsr_hdr, n)
         if self.font is None:
             return
@@ -257,6 +262,27 @@ class Labels:
         n = mine if mine is not None else next((k for k, s in enumerate(self._slots) if s is None), None)
         if n is not None:
             self._put(guest, tsr_hdr, n, thing, text, colour, now + HOVER_FOR, HOVER, up)
+
+    def covers(self, guest, tsr_hdr: int, wanted, now: float) -> None:
+        """The empty labels (covered.py): WANTED, a covered.Cover each, kept up while asked for (COVER_FOR seconds past
+        the last asking) and taken off when no longer among them. One takes a free slot only, and gives it up to any
+        "Miss", spell's name or charge; one is also left out while another label is over its thing."""
+        def key(c) -> str:
+            return "%d %d %d" % c[1:]
+        keep = {(c.thing, key(c)) for c in wanted}
+        for n, s in enumerate(self._slots):
+            if s is not None and s[3] == COVER and (s[1], s[2]) not in keep:
+                self._clear(guest, tsr_hdr, n)
+        for c in wanted:
+            until = now + COVER_FOR
+            same = next((n for n, s in enumerate(self._slots) if s and s[1] == c.thing), None)
+            if same is not None:
+                if self._slots[same][3] == COVER:
+                    self._slots[same] = (until, c.thing, key(c), COVER)
+                continue
+            free = next((n for n, s in enumerate(self._slots) if s is None), None)
+            if free is not None:
+                self._put(guest, tsr_hdr, free, c.thing, key(c), None, until, COVER, c.up, (c.width, c.height))
 
     def tick(self, guest, tsr_hdr: Optional[int], now: float) -> None:
         """Labels whose time is up taken off (all of them but usable things' names and the

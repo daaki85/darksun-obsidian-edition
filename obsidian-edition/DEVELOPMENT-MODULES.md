@@ -96,6 +96,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `specialize.py` | weapon specialization: the kinds and the item types in each | [CHARACTERS: weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization) |
 | `weaponchoice.py` | new characters' weapon kinds and starting weapon | [CHARACTERS: weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization) |
 | `weaponpages.py` | the weapon window and the creation panel's lettering | [CHARACTERS: weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization) |
+| `speciesenemy.py` | a ranger's species enemy: the nine kinds and which creature is of each, where the choice is kept, the helpers' table, the map's question | [CHARACTERS: species enemies](DEVELOPMENT-CHARACTERS.md#species-enemies) |
+| `specieswindow.py` | the window a ranger picks it on, in both games' copies of RESOURCE.GFF | [CHARACTERS: species enemies](DEVELOPMENT-CHARACTERS.md#species-enemies) |
 | `startgear.py` | new characters' starting gear filled out | [CHARACTERS: fuller starting gear](DEVELOPMENT-CHARACTERS.md#fuller-starting-gear) |
 | `defaultparty.py` | the games' own parties made ready for the rules (Shattered Lands' four, and the sequel's: `RAV_PARTY`) | [CHARACTERS: the game's own party](DEVELOPMENT-CHARACTERS.md#the-games-own-party) |
 | `rollstore.py` | STORE and RECALL on the creation screen | [CHARACTERS: STORE and RECALL](DEVELOPMENT-CHARACTERS.md#store-and-recall-on-the-creation-screen) |
@@ -182,7 +184,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `wornpower.py` | an effect put on a creature as the game keeps its own: Celgor's spells in the opening show, a Grey Isles item's spell on someone the Loader dresses | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `people.py` | the game's people wearing their gear from the start | [CONTENT: the game's people's gear](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) |
 | `scriptfixes.py` | bugs in the game's scripts, mended in the Loader's copy | [CONTENT: script bugs](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
-| `kurzak.py` | Kurzak notices Legcrusher is gone; Legcrusher at the fountain | [CONTENT: script bugs](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
+| `kurzak.py` | Kurzak notices Legcrusher is gone; Legcrusher at the fountain, and his way home | [CONTENT: script bugs](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
 | `kurzakdoor.py` | Kurzak's door, open but barring the way, opened on the walk map too | [GAME-BUGS](GAME-BUGS.md#scripts-that-stuck-or-ran-twice) (its docstring) |
 | `kurzakweapons.py` | Kurzak, once bribed, sells a party with a broken weapon another | [CONTENT: Kurzak's weapons](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
 | `leftovers.py` | uses for the Sword Blank, a skull and Degula's Tear | [CONTENT: leftover items](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
@@ -203,6 +205,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `sequelicons.py` | Wake of the Ravager's weapon and great axe icons, from the player's copy | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `ashart.py` | Wall of Ash in Wake of the Ravager | [CONTENT: spell areas](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `whirlart.py` | Whirlwind's picture on the ground | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
+| `priestart.py` | the four high priest spells' pictures: Codex's drawings (`priest-graphics.zip`) as the areas' objects 8435-8437, and their icons' frames | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `sprites.py` | the party's map figures with what each wears | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `spriteparts.py` | where each part of a figure is, frame by frame | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `spritegear.py` | worn gear drawn on the figures | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
@@ -234,7 +237,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `art.py` | the game's portraits and font, read from the installed game | [SCREENS: the combat log](DEVELOPMENT-SCREENS.md#what-the-game-allows) |
 | `spellgrid.py` | CHOOSE A SPELL's icons in a centred grid | [SCREENS: CHOOSE A SPELL](DEVELOPMENT-SCREENS.md#choose-a-spells-grid) |
 | `scenepointer.py` | the game's own pointer in the scenes | [SCREENS: the pointer](DEVELOPMENT-SCREENS.md#the-pointer-in-scenes-and-where-it-starts) |
-| `sfxvolume.py` | the game menu's SOUND EFFECT VOLUME where both games start it, loud enough under the emulators; Shattered Lands' music volume and its bar's top kept at the game's 100 in the roster | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
+| `sfxvolume.py` | the game menu's SOUND EFFECT VOLUME where both games start it, loud enough under the emulators; Shattered Lands' music volume and its bar's top kept at the game's 100 in the roster; Wake of the Ravager's difficulty at Balanced there until the first save | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 
 **UI: controls and the Loader's window**
 
@@ -248,6 +251,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `moveback.py` | F10 after the last step: the move taken back can be walked again | [SCREENS: F10 takes a whole move back](DEVELOPMENT-SCREENS.md#f10-takes-a-whole-move-back) |
 | `unreached.py` | spells cast in a fight that did nothing, or left somebody out (Bless and Aid beside an enemy, a cone that ends short of everyone), said in the dice log | [SCREENS: the dice log](DEVELOPMENT-SCREENS.md) |
 | `usable.py` | showing what can be used: while Alt is held, a ring under every door, container, body, item and person in view, and the nearest ones' names | [SCREENS: showing what can be used](DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt) |
+| `covered.py` | a held thing used on a small item behind somebody (Balkazar's mixing bowl): an empty label over the item that takes the click | [SCREENS: a thing used on what is covered](DEVELOPMENT-SCREENS.md#a-thing-used-on-what-is-covered) |
+| `clicknear.py` | small things on the floor taken by their rings: the list a click goes through where the game's own finder finds nothing (DSCLOG's and DSCLOG2's `HIT_NEAR`), and the doors a held key is used on behind a member (`HIT_HELD`) | [SCREENS: showing what can be used](DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt) |
 | `scrolling.py` | scrolling the map with the mouse | [SCREENS: scrolling the map](DEVELOPMENT-SCREENS.md#scrolling-the-map) |
 | `wheel.py` | the mouse wheel, for the combat log's panel | [SCREENS: the combat log](DEVELOPMENT-SCREENS.md#the-panel) |
 | `loot.py` | T and Shift+T: looting a body in one go | [SCREENS: looting](DEVELOPMENT-SCREENS.md#looting-a-body-t-and-shiftt) |
@@ -273,7 +278,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 |---|---|---|
 | `ravager.py` | the sequel's side of the Loader: `PATCHES` (DSUNLOG2.EXE), the spell and object fixes, the copies of its files, its DOSBox lines | [the playtest guide's Ravager notes](../playtest/RESEARCH-RAVAGER.md); [RAVAGER: the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel) |
 | `ravlog.py` | the sequel's dice log, `RavDiceLog`, on DSCLOG2's header | [the playtest guide's Ravager notes](../playtest/RESEARCH-RAVAGER.md) |
-| `ravview.py` | Wake of the Ravager's view back on the party: after a load whose slot in the roster file holds another place's limits (`ravlog._view_pass`) | [GAME-BUGS](GAME-BUGS.md#in-wake-of-the-ravager) |
+| `ravview.py` | Wake of the Ravager's view back on the party: after a load whose slot in the roster file holds another place's limits, and after a move from an added map into a map of rooms (`ravlog._view_pass`) | [GAME-BUGS](GAME-BUGS.md#in-wake-of-the-ravager) |
 | `ravtransfer.py` | the party's way from a Shattered Lands save into the sequel's roster, as SSI's CHARTRAN.EXE makes it, and each member's share of the party's ceramic pieces (the Loader's `CERA` chunk; the dice log's `_ceramics_pass` pays it) | [RAVAGER: taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
 | `carried.py` | Wake of the Ravager: the story, the letters' words and the changed items a party brings from Shattered Lands, and the tests maps ask for them with | [CONTENT: what a party brings](DEVELOPMENT-CONTENT.md#what-a-party-brings-into-the-sequel) |
 | `ravitems.py` | the transfer's items the sequel lacks, made as the Loader's own objects | [RAVAGER: taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
@@ -283,6 +288,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `ravfirstweapon.py` | a new warrior's +1 weapon of its first weapon-spec pick | [CHARACTERS: weapon specialization in Wake of the Ravager](DEVELOPMENT-CHARACTERS.md#weapon-specialization-in-wake-of-the-ravager) |
 | `ravarrows.py` | the Spellarcher's spell arrows in the sequel | [KITS: kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager) |
 | `ravspells.py` | the mod's six new wizard spells, Whirlwind and Restore Youth: records, icons and descriptions in RESOURC2.GFF | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
+| `ravpriest.py` | the mod's four 9th- and 10th-level priest spells, the sequel's alone: records, icons and descriptions in RESOURC2.GFF, the storm's stages (DSCLOG2's HIGH PRIEST SPELLS) | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `ravhigh.py` | the mod's nine 8th- and 9th-level wizard spells, the sequel's alone: records, icons and descriptions in RESOURC2.GFF (DSCLOG2's HIGH SPELLS) | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `prismatic.py` | Prismatic Spray's seven rays in the sequel: the table DSCLOG2's PRISMATIC SPRAY casts by, and the dice log's lines | [CONTENT: Prismatic Spray's seven rays](DEVELOPMENT-CONTENT.md#prismatic-sprays-seven-rays) |
 | `ravfist.py` | Bigby's Clenched Fist's own figure, original pixels in the sequel's palette | [CONTENT: the sequel's own high spells](DEVELOPMENT-CONTENT.md#the-sequels-own-high-spells) |
@@ -293,6 +299,9 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `ravmaps.py` | the sequel's area maps that are larger than their frame, made to fit it | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 | `ravui.py` | Shattered Lands' interface in the sequel: its screens' pictures and icons, from the player's SL copy | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravfigures.py` | the sequel's figures redrawn in Shattered Lands' style (`ravager-figures.zip`) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
+| `owncolors.py` | Shattered Lands' own colors for the sequel's party (`OWNCOLOR.DAT`) and windows (`OWNSCRN.DAT`), and colors neither game has (`OURS`; Shattered Lands' own file: `OWNHOME.DAT`), for Dark Sun Recompiled | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
+| `shines.py` | the magic items' livelier shine for Dark Sun Recompiled: which items, which way, `SHINES.DAT` and `SHINES2.DAT` | [Recompiled: the wide view](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) |
+| `stillshine.py` | a shine for the magic items that lay still in the games: scrolls, fruits, psionic rings, a few more | [Graphics](DEVELOPMENT-GRAPHICS.md) |
 | `ravdress.py` | the class outfits on the sequel's party | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravportraits.py` | the sequel's talk portraits at Shattered Lands' size: the touched-up 32×32 faces bundled in `ravager-talk-faces.zip` (a picture chunk a PORT, named by its number, as `inventory-garments.zip`'s layers; `python -m dsloader.ravportraits import PICTURES` puts 32×32 indexed PNGs in; a face not in it made smaller at the start) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravshine.py` | the sequel's magic items' shine | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |

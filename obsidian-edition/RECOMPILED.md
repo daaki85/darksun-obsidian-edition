@@ -10,6 +10,7 @@ looks different there. To play in DOSBox instead, see [DOSBox-X or GOG's DOSBox]
 - [The wide view](#the-wide-view)
   - [The map](#the-map-in-the-wide-view)
   - [Zoom](#zoom)
+  - [Colours and light](#colours-and-light)
   - [The inventory and shops](#the-inventory-and-shops-in-the-wide-view)
   - [Making characters](#making-characters-in-the-wide-view)
   - [The other screens](#the-other-screens-in-the-wide-view)
@@ -19,7 +20,7 @@ looks different there. To play in DOSBox instead, see [DOSBox-X or GOG's DOSBox]
 
 ![Shattered Lands in the wide view: a fight in Mikquetzl's temple, with the combat log at the bottom right](docs/recompiled-wide-view.png)
 
-[Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) brings nothing of the games. It builds each one on your
+[Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) contains no part of the games. It builds each one on your
 computer, from your own copy, and from then on that game runs by itself.
 
 **It's still an alpha.** Not every part of the games has been tried on it ([how
@@ -105,7 +106,7 @@ In the original games somebody who isn't walking or fighting is a still picture.
 Dark Sun Recompiled fills a wide screen (16:9). DOSBox shows the games' own squarer picture (4:3). The pictures below put the two side
 by side. If you'd rather play in 4:3 here too, switch off **Wide view** on the Options tab.
 
-The game underneath is the same. It still sees only its own small view, a part of the wide one, so a few things happen only there.
+The game underneath is the same. It still works with its own smaller view inside the wide one, so a few things happen only in that part.
 
 ### The map in the wide view
 
@@ -133,6 +134,24 @@ original game's dots, on a screen 1080 dots high. You start at 3. At 5 you see l
 - Over the combat log the wheel scrolls the log. While a window is open it does nothing.
 - The next start remembers your zoom, unless you set **Map zoom at the start** on the Options tab.
 
+### Colours and light
+
+With the mod, the wide view shows both games in far more colours than their own 256.
+
+![The slave pens in Shattered Lands at midnight: without Full color light each brazier lights a small hard-edged ring, and with it a wide, soft pool of orange light](docs/wide-night-light.png)
+
+- **Night and firelight** are worked out in full colour. A flame's light fades out softly and tints the ground around it.
+- **Lights reach further** than in DOSBox, as far as the *Player's Handbook* says. [The table](PLAYING-WITH-THE-MOD.md#day-and-night) has every
+  light. At night it is easier to hit whoever stands in that light, friend or foe ([the rule](PLAYER-GUIDE.md#hitting)).
+- **Shadows and dust** are soft, and you can half see through a hidden figure.
+- **Ground, water and walls** have more shades. Lava and fires glow, and water gets deeper away from its shore.
+- **In Wake of the Ravager** the map is lighter, and your party has the same colours as in Shattered Lands.
+
+![Lava in Shattered Lands and a pond in Wake of the Ravager, each without and with Richer map colors: the lava lights the rock beside it, and the pond is a deeper blue in the middle](docs/wide-rich-map.png)
+
+If you like the old look better, you can turn off **Full color light**, **Richer map colors** and **Lighter map in Wake of the Ravager**
+[on the Options tab](#its-switches-on-the-options-tab). Your party in Wake still has the same colours as in Shattered Lands.
+
 ### The inventory and shops in the wide view
 
 ![Gerakis in Shattered Lands, in the game's own picture and in the wide view: above, his inventory; below, his gythka's box](docs/wide-inventory-sl.png)
@@ -145,6 +164,8 @@ You click in the same places as in the original, but there is room to say more:
   [THAC0](PLAYER-GUIDE.md#glossary).
 - **SKILLS** is a column for a thief's skills. Under it stands **READ**, the chance to [read
   languages](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), which the mod adds.
+- **Magic items shine in new ways**, here and on the figures. A glint runs along weapons and armour. In items with a name of their own
+  the colour flickers, ripples, swells or sparks. Rings, gems and potions shine as in DOSBox.
 
 ![Cilla in Shattered Lands and Ar'Anda in Wake of the Ravager, in the game's own picture and with the wide view's SKILLS column](docs/wide-inventory-thief.png)
 
@@ -153,7 +174,8 @@ You click in the same places as in the original, but there is room to say more:
 
 ![Six item boxes of the wide view in Shattered Lands, among them the Cahulaks, which cast Cause Light Wounds on a hit, and the Ring of Protection +1](docs/wide-item-box.png)
 
-- **Under the message bar** stand everyone's classes in white and their [kits](KITS.md) in gold.
+- **Under the message bar** you see each character's classes in white and their [kits](KITS.md) in gold. A cleric, druid or ranger
+  has that class in the colour of their sphere.
 - **On a shop's shelf** the thing under your pointer shows its name.
 
 ### Making characters in the wide view
@@ -189,6 +211,13 @@ leave a switch alone, the program goes by its own settings file, `dsun.ini`.
 
 - **Wide view** (on): the map fills a 16:9 window. Switched off, you see the game's own 4:3 picture, and **Game window** offers its sizes.
 - **Smooth scrolling** (on): the map glides. Switched off, it moves in the game's own small jumps.
+- **Full color light** (on): night, dusk, rooms, torches and lanterns are lit in more than the game's 256 colours, and a flame's light
+  fades out softly. Shadows, dust and hidden figures are soft too. Switched off, all of it looks as it does in DOSBox.
+  Lights then reach only as far as in DOSBox too, which matters [when you attack at night](PLAYER-GUIDE.md#hitting).
+- **Lighter map in Wake of the Ravager** (on): the sequel's ground, walls and objects are lighter and a little warmer, closer to Shattered
+  Lands. People and creatures keep their colours. It needs **Full color light**. Switched off, the map is as dark as in DOSBox.
+- **Richer map colors** (on): lava and fires glow, water gets deeper away from its shore, cliffs look taller, and sand, bricks and paving vary a
+  little in colour. Nothing changes its shape or place. It needs **Full color light**. Switched off, the maps have their old colours.
 - **Map zoom at the start** (the last one used): 2x, 3x, 4x or 5x. The wheel still zooms while you play.
 - **Wake of the Ravager's map edge** (every frame): how often the outer part of the sequel's map is drawn. If the map runs slowly on your
   computer, choose 20 or 15 times a second.

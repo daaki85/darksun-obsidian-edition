@@ -3,7 +3,7 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from dsloader import game, hover, rings, targeting
+from dsloader import game, hover, rings, squares, stealth, targeting
 
 HDR, BASE = 0x9000, 0x8000
 DS = 0x2000
@@ -204,6 +204,13 @@ class SilentTests(unittest.TestCase):
     """Enter, or an attack click, that does nothing: the log says why (playtest 2026-12-27, find 85)."""
     def setUp(self):
         self.gd, self.t, self.now, self.shoots = SilentGame(), targeting.Targeting(), 100.0, False
+        self.at, self.map = (10, 10, 120), bytes(squares.MAP_W * squares.MAP_H)
+        self.foot = {0: (10, 10, 10, 10), 42: (13, 10, 13, 10)}
+        for patch in (mock.patch.object(squares, "mover", lambda gd: self.at),
+                      mock.patch.object(squares, "walk_map", lambda gd: self.map),
+                      mock.patch.object(stealth, "footprint", lambda gd, thing, creature: self.foot.get(thing, (90, 90, 90, 90)))):
+            patch.start()
+            self.addCleanup(patch.stop)
         self.tick()
         self.gd.press(tabs=1)
         self.tick()  # (42 chosen)
@@ -219,6 +226,59 @@ class SilentTests(unittest.TestCase):
         self.assertEqual(self.tick(2), ["Jenna can't reach Guard 42 this turn"])
         self.assertEqual(self.tick(2), [])  # (once)
 
+    def test_the_long_way_round(self):
+        """A foe down a corridor, a friend before it: Enter tells of the way round, and once more goes (2026-12-28)."""
+        def told():
+            return struct.unpack("<H", self.gd.guest.read(HDR + targeting.TSR_TARGET_ON, 2))[0]
+        self.assertEqual(told(), targeting.ON)
+        walls = bytearray(self.map)
+        for col in range(9, 40):  # (a corridor along row 10, the way out of it to the west, the friend at 12)
+            walls[9 * squares.MAP_W + col] = walls[11 * squares.MAP_W + col] = squares.BARRED
+        walls[10 * squares.MAP_W + 12] = squares.BARRED
+        self.map = bytes(walls)
+        self.tick()
+        self.assertEqual(told(), targeting.ASK_FIRST)
+        self.gd.enter()
+        self.assertEqual(self.tick() + self.tick(2),
+                         ["Jenna can only reach Guard 42 the long way round, and not this turn. Press Enter again to set out"])
+        self.assertEqual(told(), targeting.ON)
+        self.gd.enter()
+        self.assertEqual(self.tick() + self.tick(2), ["Jenna can't reach Guard 42 this turn"])
+        self.gd.turn = 1
+        self.tick()
+        self.assertIsNone(self.t._told)
+
+    def test_no_long_way(self):
+        """No question for a foe far off in the open, one beside the member, one with no way to it, and one reached this turn."""
+        open_map = bytes(squares.MAP_W * squares.MAP_H)
+        shut = bytearray(open_map)
+        for row in range(squares.MAP_H):
+            shut[row * squares.MAP_W + 12] = squares.BARRED
+        for foe, walk_map, points in (((60, 10, 60, 10), open_map, 120), ((11, 10, 11, 10), open_map, 120),
+                                      ((14, 10, 14, 10), bytes(shut), 120), ((13, 10, 13, 10), open_map, 0)):
+            self.foot[42] = foe
+            with self.subTest(foe=foe):
+                self.assertFalse(targeting.long_way_round(self.gd, 0, 42, walk_map, (10, 10, points)))
+
+    def test_held_with_a_shot(self):
+        self.gd.held = (0,)
+        self.shoots = True
+        self.gd.enter()
+        self.assertEqual(self.tick() + self.tick(2),
+                         ["Jenna can't move. To shoot, right-click to the attack pointer"])
+
+    def test_a_shot_is_known_with_the_chance_to_hit_off(self):
+        """The reason doesn't hang on the switch that only hides the odds (Codex's review of #1899)."""
+        from dsloader import dicelog
+        log = object.__new__(dicelog.DiceLog)
+        swing = SimpleNamespace(missile=True)
+        with mock.patch.object(log, "_predict", return_value=[swing]):
+            for log.hit_chance in (True, False):
+                self.assertTrue(log._shoots(0, 42))
+            self.assertEqual(log._swings(0, 42), [])
+            swing.missile = False
+            self.assertFalse(log._shoots(0, 42))
+
     def test_why(self):
         self.shoots = True
         self.gd.enter()
@@ -229,6 +289,9 @@ class SilentTests(unittest.TestCase):
         self.gd.enter()
         self.assertEqual(self.tick() + self.tick(2), ["Jenna has no clear shot at Guard 42"])
         self.gd.held = (0,)
+        self.gd.enter()
+        self.assertEqual(self.tick() + self.tick(2), ["Jenna has no clear shot at Guard 42"])
+        self.shoots = False
         self.gd.enter()
         self.assertEqual(self.tick() + self.tick(2), ["Jenna can't move, and Guard 42 is out of reach"])
 

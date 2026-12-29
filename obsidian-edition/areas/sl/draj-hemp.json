@@ -4830,7 +4830,7 @@
                       {
                         "voice": {
                           "face": "ular-lael",
-                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                          "text": "Your pack is full. I'll keep my collar on till you come for it."
                         }
                       }
                     ]
@@ -4857,7 +4857,7 @@
                       {
                         "voice": {
                           "face": "ular-lael",
-                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                          "text": "Your pack is full. I'll keep my collar on till you come for it."
                         }
                       }
                     ]
@@ -5004,7 +5004,7 @@
                       {
                         "voice": {
                           "face": "ular-lael",
-                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                          "text": "Your pack is full. I'll keep my collar on till you come for it."
                         }
                       }
                     ]
@@ -5030,7 +5030,7 @@
                       {
                         "voice": {
                           "face": "ular-lael",
-                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                          "text": "Your pack is full. I'll keep my collar on till you come for it."
                         }
                       }
                     ]
@@ -5056,7 +5056,7 @@
                       {
                         "voice": {
                           "face": "ular-lael",
-                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                          "text": "Your pack is full. I'll keep my collar on till you come for it."
                         }
                       }
                     ]
@@ -5263,7 +5263,7 @@
                       {
                         "voice": {
                           "face": "ular-lael",
-                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                          "text": "Your pack is full. I'll keep my collar on till you come for it."
                         }
                       }
                     ]
@@ -5582,7 +5582,7 @@
                       {
                         "voice": {
                           "face": "ular-lael",
-                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                          "text": "Your pack is full. I'll keep my collar on till you come for it."
                         }
                       }
                     ]
@@ -5609,7 +5609,7 @@
                       {
                         "voice": {
                           "face": "ular-lael",
-                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                          "text": "Your pack is full. I'll keep my collar on till you come for it."
                         }
                       }
                     ]
@@ -6823,5 +6823,6 @@
       "value": 15000
     },
     "ular-sword": {"base": 1012, "name": "Short Sword", "type": "obsidian short sword", "value": 50}
-  }
+  },
+  "speakers": {"moon-priest": "Moon Priest"}
 }

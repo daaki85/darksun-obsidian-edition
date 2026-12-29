@@ -5,7 +5,7 @@ import struct
 import tempfile
 from typing import Dict, Optional, Tuple
 
-from . import creationinfo, game, itemgate, itempowers, specialize
+from . import creationinfo, game, itemgate, itempowers, ravager, specialize, speciesenemy
 
 _session = None
 _pid = None
@@ -55,7 +55,7 @@ def publish(log):
         sheet = log.game.sheet(member)
         classes = sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3]
         names = " / ".join(game.CLASS_NAMES[c] for c in classes if c in game.CLASS_NAMES)
-        kit = log.game.kit(member) if names else ""
+        kit = speciesenemy.kit_line(log.game, member) if names else ""
         score = log.read_languages(member) if game.THIEF in classes else 255
         scores = (-128, -128)
         if names:
@@ -391,8 +391,7 @@ BLURBS = {
     "herb": "A dried herb; one who knows plants knows its use, for healing, cooking or worse.",
     "goop": "A slimy mass like mould or fungus; an alchemist can make useful things from such stuff.",
     "flayer ichor": "The thick ichor of a mind flayer.",
-    "cosmic scepter": "A rod about three feet long, carved and tipped, held as a sign of power; its magic answers a "
-                      "command word.",
+    "cosmic scepter": "The magic of this carved rod awakens the runes at the gates.",
     "map": "A map drawn on parchment or hide.",
     "note": "A note written on a scrap of parchment.",
     "cloth": "A length of woven cloth.",
@@ -562,7 +561,8 @@ PACK_NAMES = {"Vulture": "vulture", "Shovel": "shovel", "Rope": "rope", "Junk": 
                                                  "Black Earth", "Spring Water", "Jar of Wind", "Signet Ring",
                                                  "Black Relic", "Face-Binder", "Worn Mysk")}}  # (story things by name, from the walkthrough)
 RAV_PACK_NAMES = {"Air drake hide": "air drake hide", "Fire drake hide": "fire drake hide", "Feyr Teeth": "feyr teeth",
-                  "Voucher": "voucher", "Ore": "ore", "Skull": "giant skull", "Key": "rav key", "Egg": "egg",
+                  "Voucher": "voucher", "Ore": "ore", "Skull": "giant skull", "Egg": "egg",
+                  "Key": "rav key", **{name: "rav key" for _, name in ravager.KEYS.values()},
                   "Medallion": "medallion", "Berries": "berries", "Groza root": "groza root", "Conch": "conch", "Cork": "cork",
                   "Crowbar": "crowbar", "Plank": "plank", "Half of Flute": "half flute", "Flute": "flute",
                   "Rudder": "rudder", "Canvas": "canvas", "Mast": "mast", "Feather fan": "feather fan", "Dye": "dye",

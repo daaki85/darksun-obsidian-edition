@@ -193,7 +193,8 @@ class OwnSaves(unittest.TestCase):
 
     def test_a_save_put_back_before_the_first_start_makes_the_folder(self):
         for self.sequel in (False, True):
-            data = build_gff({ravager.SHEETS_CHUNK: bytes(ravager.SHEETS_COUNT * ravager.SHEET_SIZE),
+            data = build_gff({("SAVE", 5): bytes(4 * ravager.CREATURE_SIZE),
+                              ravager.SHEETS_CHUNK: bytes(ravager.SHEETS_COUNT * ravager.SHEET_SIZE),
                               ("STXT", 1): b"Trustee\0"}) if self.sequel else save("Trustee")
             copy = self.root / "copy.sav"
             copy.write_bytes(data)

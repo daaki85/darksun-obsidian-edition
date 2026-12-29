@@ -73,6 +73,13 @@ class FakeGame:
 
 
 class ItemWatchTest(unittest.TestCase):
+    def test_bulk_loot_is_not_also_a_gift(self):
+        self.watch.check(self.data, 1)
+        gem, key = item(43, 2, "Small Gem", None, 61), item(44, 3, "Key", None, 61)
+        self.data.items.extend([gem, key])
+        self.watch.looted(gem.index, gem.member, gem.record)
+        self.assertEqual(self.watch.check(self.data, 2, talking=True), ["Kalzith receives Key"])
+
     def setUp(self):
         self.folder = tempfile.mkdtemp()
         self.watch = itemwatch.ItemWatch(folder=self.folder)
@@ -139,7 +146,7 @@ class ItemWatchTest(unittest.TestCase):
             self.assertIn("used up", itemwatch.ordinary_loss(gone, bytes(after), False, False))
 
     def test_ordinary_losses_get_no_report(self):
-        """Used up (fruit, arrows, scrolls), a spell's weapon, sold (money up), broken: nothing said."""
+        """Used up (fruit, arrows, scrolls), a spell's weapon, broken: nothing said. Sold (money up): its price."""
         apple = item(20, 1, "Apple", slot=None, typ=60)
         hammer = item(21, 2, "Spiritual Hammer", slot="right hand", typ=30)
         spear = item(22, 3, "Polearm", slot="right hand", typ=19)
@@ -161,6 +168,16 @@ class ItemWatchTest(unittest.TestCase):
         self.data.items = [self.armour, broken]
         self.data.records[13] = bytes(game.ITEM_SIZE)
         self.money = 160                           # (sold: the money went up as it went, 60% of its 100)
+        out, t = self.run_for(5, start=t)
+        self.assertEqual(out, ["Garyn sells Bone Long Sword for 60 ceramic pieces"])
+        club = bytearray(item(24, 0, "Bone Club", slot=None, typ=9).record)
+        struct.pack_into("<H", club, itemwatch.ITEM_VALUE, 50)
+        self.data.items.append(ItemSeen(24, 0, "Garyn", None, "Bone Club", 9, bytes(club), bytes(game.ITEM_TYPE_SIZE)))
+        _, t = self.run_for(2, start=t)
+        self.data.items.pop()                      # (S: its own line has told the sale)
+        self.data.records[24] = bytes(game.ITEM_SIZE)
+        self.money += 30
+        self.watch.sales_told()
         out, _ = self.run_for(5, start=t)
         self.assertEqual(out, [])
         self.assertIn("sold", itemwatch.ordinary_loss(self.sword, empty, True, False))

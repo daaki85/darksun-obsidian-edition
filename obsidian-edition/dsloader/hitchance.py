@@ -106,7 +106,7 @@ def pierced_ac(ac: int, wounds: int) -> int:
 
 def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 0, wounds: int = 0,
             piercing: bool = False, dark: Tuple[bool, bool] = (False, False),
-            night: int = 0) -> List[Swing]:
+            night: int = 0, hated: int = 0) -> List[Swing]:
     """What combatant ATTACKER (a party member) needs to hit combatant TARGET with each weapon it
     would swing, as things stand, with the rules always on (game.RULES_ALWAYS: Thieves as in AD&D,
     the held target). HIDDEN the attacker hidden in shadows (its next attack from behind), AC_GAP what the game's AC for the target was above
@@ -114,7 +114,8 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
     target's from the gythka's piercing hits this fight, PIERCING the Weapon traits rule on (the
     round's first gythka swing 4 worse), DARK whether the attacker and the target stand in magical darkness
     (daynight.dark_to_hit: no backstab and no shot then), NIGHT what the night adds to hit
-    (daynight.night_to_hit: starlight's leaves no shot, the helpers' UNSEEN). [] when either isn't a creature."""
+    (daynight.night_to_hit: starlight's leaves no shot, the helpers' UNSEEN), HATED what the attacker's species
+    enemy adds (speciesenemy.to_hit). [] when either isn't a creature."""
     me, it = gd.combatant_creature(attacker), gd.combatant_creature(target)
     if me is None or it is None:
         return []
@@ -140,7 +141,7 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
     guarded = gd.wears_type(it, game.BACK_GIRDLE_TYPE, WAIST_SLOT)  # (a Girdle of Back Defense)
     facing = gd.facing(it)
     held = gd.helpless(target)
-    blind = -night - sum(n for _, n in daynight.dark_to_hit(*dark))
+    blind = -night - hated - sum(n for _, n in daynight.dark_to_hit(*dark))
     out = []
     for n, h in enumerate(swings):
         missile = h.slot == game.MISSILE_SLOT

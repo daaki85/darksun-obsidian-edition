@@ -37,7 +37,7 @@ def commands(ed):
         return Command(name or label, page(label), tip, ready=ed.editable)
 
     chosen = lambda: ed.editable() and ed.mode.get() == "Objects" and ed.selected is not None
-    door = lambda: "door" in ed.layout
+    door = lambda: bool(ed.doors_here())
     return {
         "File": [
             Command("New map", ed.new, "Copy one of the game's maps onto a free number", "Ctrl+N"),
@@ -58,6 +58,8 @@ def commands(ed):
             Command("Mirror", ed.mirror, "Turn the chosen person or thing the other way", ready=chosen),
             Command("Delete", ed.delete, "Take the chosen person or thing off the map", "Delete", ready=chosen),
             Command("Properties", ed.properties, "Change the chosen person or thing", ready=chosen),
+            None,
+            Command("Map name", ed.rename, "Name this map for the game and the Loader's Journal", ready=ed.editable),
         ],
         "View": [
             Command("Grid", lambda: ed.toggle(ed.grid), "Show the squares and their numbers", "Ctrl+G", ed.grid.get),
@@ -71,7 +73,7 @@ def commands(ed):
             None,
             Command("Compare", lambda: ed.compare.show(ERRORS), "Set this map beside one of the game's own",
                     ready=ed.editable),
-            Command("Find the door", ed.locate, "Go to the door and its arrival square", ready=door),
+            Command("Find the door", ed.next_door, "Go to the next door and its arrival square", ready=door),
             Command("Other end of the door", ed.flip, STAGE, tick=lambda: ed.neighbour, ready=door),
         ],
         "Draw": [

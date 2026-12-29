@@ -28,7 +28,7 @@ Shattered Lands' files, the template's own icon in the sequel (Strength's for Ca
 import struct
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from . import art, game, gff, spelltexts, wotrart
+from . import art, game, gff, owncolors, spelltexts, wotrart
 from .gamepatch import Patch
 from .files import find_file, opened, without
 
@@ -135,7 +135,7 @@ def in_sequel(rows: Sequence[Sequence[Optional[int]]], sl_palette, palette, colo
     def nearest(p: int) -> int:
         if p not in cache:
             rgb = sl_palette[p]
-            cache[p] = min(colours, key=lambda c: sum((a - b) ** 2 for a, b in zip(palette[c], rgb)))
+            cache[p] = owncolors.Own(min(colours, key=lambda c: sum((a - b) ** 2 for a, b in zip(palette[c], rgb))), p)
         return cache[p]
     return [[None if p is None else nearest(p) for p in row] for row in rows]
 
@@ -197,7 +197,8 @@ def icons_for(chunks: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str, int]
 def chunks(resource: gff.Chunks, sl_dir: Optional[str] = None) -> Dict[Tuple[str, int], bytes]:
     """The chunks the copy of the sequel's RESOURCE.GFF (RESOURCE its own) gains: DATA 320-325, their
     icons and their descriptions; Whirlwind's and Restore Youth's; and the 8th- and 9th-level
-    wizard spells' (ravhigh: DATA 328-337), with Bigby's two descriptions."""
+    wizard spells' (ravhigh: DATA 328-337), with Bigby's two descriptions; and the 9th- and 10th-level
+    priest spells' (ravpriest: DATA 338-341)."""
     out: Dict[Tuple[str, int], bytes] = {("DATA", spell): record(resource, spell) for spell in SPELLS}
     out.update(icons_for(resource, sl_dir))
     out.update(texts())
@@ -223,15 +224,16 @@ def chunks(resource: gff.Chunks, sl_dir: Optional[str] = None) -> Dict[Tuple[str
         out["DATA", spell] = bytes(data)
         out["ICON", ICON_BASE + spell] = whirl_icon if spell == WHIRLWIND else youth_icon
         out["SPIN", spell + TEXT_BASE] = spelltexts.TEXTS[original + 1].encode("ascii") + b"\r\n"
-    from . import ravhigh
+    from . import ravhigh, ravpriest
     out.update(ravhigh.chunks(resource, stable, palette))  # (the 8th- and 9th-level wizard spells, Bigby's texts)
+    out.update(ravpriest.chunks(resource))  # (the 9th- and 10th-level priest spells)
     return out
 
 
 def in_copy(data: bytes) -> bool:
     """Whether a RESOURCE.GFF (DATA its bytes: the Loader's copy, or the game's own) holds the new spells: a
-    record for each number chunks gives it (DATA 320-337: the six wizard spells', Whirlwind's, Restore Youth's
-    and ravhigh's ten; their icons and texts come and go with them). The game's own file has none, nor has a
+    record for each number chunks gives it (DATA 320-341: the six wizard spells', Whirlwind's, Restore Youth's,
+    ravhigh's ten and ravpriest's four; their icons and texts come and go with them). The game's own file has none, nor has a
     copy made with the New spells box unticked (ravager.skipped) or from a file chunks could not read
     (ravager.resources_fixed leaves them out). DSCLOG2 lists a new spell whenever its rule is on, and the game
     reads a record its file does not hold through a null pointer (a name and numbers from the interrupt table:
@@ -406,6 +408,10 @@ def program_patches() -> List[Patch]:
         Patch("ns_level", 0x62AD0, bytes.fromhex("83fa73"), site_bytes(NS_LEVEL, 3)),
         Patch("ww_setup", 0x5203, bytes.fromhex("2e8916c402"), site_bytes(WW_SETUP, 5)),
         Patch("ww_draw", 0x26FA8, bytes.fromhex("bea80c8b4710"), site_bytes(WW_DRAW, 6)),
+        Patch("np_hold", 0x8052E, bytes.fromhex("ff4efe"), site_bytes(WW_DRAW, 3)),  # (DSCLOG2's NP_HOLD: Shooting Stars' rain)
+        # An instant spell's picture drawn with its thing's frame (+12h, 0 but for that rain's) instead of always the first:
+        # push 0 / push 0 / les bx,[bp-6] / push es:[bx+10h] is push 0 / les bx,[bp-6] / push [bx+12h] / push [bx+10h]
+        Patch("np_frame", 0x804F7, bytes.fromhex("6a006a00c45efa26ff7710"), bytes.fromhex("6a00c45efaff7712ff7710")),
         Patch("ww_gate", 0x7F6E4, bytes.fromhex("8b7606"), site_bytes(WW_GATE, 3)),
         Patch("priest_sphere", 0x62BC6, bytes.fromhex("26848cd307"), site_bytes(PRIEST_SPHERE, 5)),
         Patch(SPHERES_SKIP, SPHERES_FILE + BLADE_BARRIER, SPHERES_WAS, SPHERES_NOW),

@@ -151,6 +151,8 @@ PLNR = b"\xffPLNR"
 
 def plnr_frame(rows: List[List[Optional[int]]]) -> bytes:
     """One frame in the PLNR form (wotrart.decode_plnr reads it; None a pixel of colour 0)."""
+    from . import owncolors
+    owncolors.note(rows)
     height, width = len(rows), len(rows[0]) if rows else 0
     colours = [0] + sorted({p for r in rows for p in r if p})
     bits = max(1, (len(colours) - 1).bit_length())
@@ -229,6 +231,8 @@ def decode_packed(chunk: bytes, index: int = 0) -> Tuple[int, int, List[List[Opt
 
 def packed_frame(rows: List[List[Optional[int]]]) -> bytes:
     """One frame in the packed form (decode_packed reads it): the fewest bits for its colours and clear."""
+    from . import owncolors
+    owncolors.note(rows)
     height, width = len(rows), len(rows[0]) if rows else 0
     colours = [0] + sorted({p for r in rows for p in r if p})
     bits = max(1, (len(colours) - 1).bit_length())

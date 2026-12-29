@@ -3279,6 +3279,7 @@
       "at": [1584, 1296, 321],
       "mood": "peaceful",
       "group": "Hall priests",
+      "face": "moon-priest",
       "sheet": {
         "name": "Moon Priest",
         "class 1": 19,
@@ -3444,6 +3445,7 @@
       "at": [1408, 1264, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Hall watch",
+      "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
         "class 1": 9,
@@ -5050,6 +5052,11 @@
       "killed": {"actions": [{"set": "Alliance gone"}, {"leave": "Test ohtli"}, {"fight": "Alliance"}]},
       "face": "sick-wizard",
       "talk": [
+        {
+          "text": "You killed our friends! I had a spell for people like you. I can't remember how it starts.",
+          "if": "Alliance gone",
+          "answers": [{"text": "Goodbye."}]
+        },
         {"text": "What day is it? Is there any soup?", "if": "Basin done", "answers": [{"text": "Goodbye."}]},
         {"text": "I had a spell for this. I can't remember how it starts.", "answers": [{"text": "Goodbye."}]}
       ],
@@ -5097,13 +5104,10 @@
       "killed": {"actions": [{"set": "Alliance gone"}, {"leave": "Test ohtli"}, {"fight": "Alliance"}]},
       "gear": {},
       "group": "Sick",
+      "face": "sick-wizard",
       "attacked": {"actions": [{"leave": "Test ohtli"}, {"fight": ["self", "Alliance"]}]},
       "caught": {
-        "actions": [
-          {"say": "Cocoton! They're robbing the sick!"},
-          {"leave": "Test ohtli"},
-          {"fight": ["self", "Alliance"]}
-        ]
+        "actions": [{"say": "Help! They're robbing the sick!"}, {"leave": "Test ohtli"}, {"fight": ["self", "Alliance"]}]
       }
     },
     {
@@ -5237,6 +5241,7 @@
       "at": [1024, 1008, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Stair guards",
+      "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
         "class 1": 9,
@@ -5272,6 +5277,7 @@
       "at": [1056, 1008, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Stair guards",
+      "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
         "class 1": 9,
@@ -5307,6 +5313,7 @@
       "at": [1040, 1088, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Stair guards",
+      "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
         "class 1": 9,
@@ -5449,6 +5456,7 @@
       "at": [1424, 672, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Garden guards",
+      "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
         "class 1": 9,
@@ -5884,6 +5892,7 @@
       "at": [1088, 768, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Basin guards",
+      "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
         "class 1": 9,
@@ -5930,6 +5939,7 @@
       "at": [960, 816, 321],
       "mood": "peaceful",
       "group": "Basin priests",
+      "face": "moon-priest",
       "sheet": {
         "name": "Moon Priest",
         "class 1": 19,
@@ -5968,6 +5978,7 @@
       "at": [1120, 816, 321],
       "mood": "peaceful",
       "group": "Basin priests",
+      "face": "moon-priest",
       "sheet": {
         "name": "Moon Priest",
         "class 1": 19,
@@ -6810,6 +6821,7 @@
       "at": [320, 1376, 321],
       "mood": "peaceful",
       "group": "Moon priests",
+      "face": "moon-priest",
       "sheet": {
         "name": "Moon Priest",
         "class 1": 19,

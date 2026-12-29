@@ -52,6 +52,7 @@ HIDE, MOVE = 4, 3  # thief skill numbers (game.THIEF_SKILLS)
 # with the tile numbers of its indoor floors); every other map is underground or roofed
 OUTDOORS = frozenset((0x02, 0x04, 0x05, 0x07, 0x08, 0x09, 0x0A, 0x0F, 0x12, 0x14, 0x1A, 0x1D, 0x1F,
                       0x21, 0x22, 0x23, 0x2A, 0xFF))
+BUILDINGS = {}  # Wake uses the same roof boundaries as nighttint.
 INDOOR_TILES = {
     0x03: frozenset((163, 164, 165, 166, 168, 169, 170, 171, 179, 182, 183, 185, 186, 187, 188, 190, 191,
                      192, 193, 194, 195, 198, 199, 200, 201, 202, 204, 205, 206, 207)),
@@ -138,6 +139,10 @@ def daylight(gd: GameData, combatant: int) -> bool:
     region = gd.region()
     if region in getattr(gd, "area_sky", {}):
         return gd.area_sky[region]
+    if region in BUILDINGS:
+        x, y = square(gd, combatant)
+        if any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in BUILDINGS[region]):
+            return False
     if region in OUTDOORS:
         return True
     floors = INDOOR_TILES.get(region)

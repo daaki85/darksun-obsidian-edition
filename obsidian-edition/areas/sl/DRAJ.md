@@ -437,6 +437,8 @@ golem, and Balint's grain opened, so that the market's people stand in the patro
   Ydris's men (the house was robbed or fought, and Ydris lives), the people of the market, who stand in the guards' way
   (Balint's grain was opened), or Tectuktitlay's last patrol (neither): an Elite Guard, four Jaguar Warriors, two archers and
   a Moon Priest. Ydris sends three half-giants and three house guards.
+  They all start in the street. Two of the patrol and two of Ydris's stand 6 to 9 squares off, by the well: closer in, the patrol beat three of
+  four down (one play), where from there it was nine rounds and one down, as with the two inside the house.
 - **The serf in Teaquetzl** hears that everybody woke up and goes home. What became of the city follows, page by page:
   the bowl, the captives, the grain, the count's letter, the house and the queen, each as the party left it. The party has 10,000 experience
   points.

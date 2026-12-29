@@ -15,7 +15,7 @@ from typing import NamedTuple, Optional
 from zipfile import ZipFile
 
 from . import (art, dwarfarmordye, elfarmordye, elfclericplate, game, halfelf, halfelfgarments, humanarmordye,
-               humanpriestplate, kitpages, outfitrepairs)
+               humanpriestplate, kitpages, outfitrepairs, owncolors)
 
 # A figure is eligible only when both pose sheets match the hand-registered artwork.
 MODELS = {300: 2095, 301: 2099, 302: 2055, 303: 2053, 304: 2061, 305: 2059}
@@ -281,6 +281,41 @@ def _origin(model, combat, f):
     return (8 if model == 2095 and not combat and f == 13 else 6), 6
 
 
+PURPLE = frozenset(range(174, 179))  # (the Preserver's purple, dark to light)
+# ... and what a Preserver's hood has for it: the darkest two of these, and in Dark Sun Recompiled a dark violet of its own
+VIOLET = {p: owncolors.Own(174 if p < 177 else 175, own) for p, own in zip(sorted(PURPLE), owncolors.VIOLETS)}
+HOOD_ROWS = 10
+
+
+def _dark_hood(image, fallen):
+    """IMAGE with its purple hood in dark violet (Daaki's choice, 2026-12-29). The cloth below it stays purple. One who has
+    FALLEN lies with the head down."""
+    purple = [y for y, row in enumerate(image) if PURPLE.intersection(row)]
+    if not purple:
+        return image
+    hood = range(purple[-1] - HOOD_ROWS + 1, purple[-1] + 1) if fallen else range(purple[0], purple[0] + HOOD_ROWS)
+    return [[VIOLET.get(p, p) for p in row] if y in hood else row for y, row in enumerate(image)]
+
+
+SASH = range(69, 74)  # (the Psionicist's teal, dark to light)
+SASHED = frozenset(("Cleric/Psionicist", "Preserver/Psionicist", "Cleric/Preserver/Psionicist", "Cleric/Psionicist/Ranger",
+                    "Cleric/Psionicist/Thief", "Preserver/Psionicist/Ranger", "Preserver/Psionicist/Thief"))
+# The folds of an elf's sash, slanting down to the left: its dots from the lower end on, in its first row, its second and the rest
+FOLDS = ((73, 73, 71, 73, 73, 71, 72, 73, 71, 70), (72, 71, 70, 73, 71, 70, 72, 71, 69, 69), (71, 70, 69, 72, 70, 69, 71, 70, 69, 69))
+
+
+def _folded_sash(image, fallen, sash=SASH):
+    """IMAGE with folds in its sash, the dots of the colors SASH, in the half-elves' five shades (Daaki's ask, 2026-12-29: it was a light line on a dark
+    one). One who has FALLEN lies with the head down."""
+    rows = [list(row)[::-1] for row in image][::-1] if fallen else [list(row) for row in image]
+    left = min((x for row in rows for x, p in enumerate(row) if p in sash), default=0)
+    for x in range(left, max(map(len, rows))):
+        column = [row for row in rows if x < len(row) and row[x] in sash]
+        for depth, row in enumerate(column, bool(column) and column[0][x] != 73):  # (its light upper edge out of sight)
+            row[x] = FOLDS[min(depth, 2)][(x - left) % len(FOLDS[0])]
+    return [row[::-1] for row in rows][::-1] if fallen else rows
+
+
 @lru_cache(maxsize=32)
 def frames(role, combat, model=2095):
     tag = "combat" if combat else "walk"
@@ -337,6 +372,9 @@ def frames(role, combat, model=2095):
         mantle = frames("Mage", combat, model)
     elif model in HALF_ELF_SOURCES and role == "Fighter":
         mantle = frames("Preserver", combat, model)
+    # (a Cleric's hood is cream, and Cilla has none: their purple is a cloak)
+    dark_hood = (members >= {"Preserver", "Thief"} and "Cleric" not in members
+                 and (model in ELVES and role != CILLA_ROLE or model in HALF_ELF_SOURCES))
     poses = []
     for f in range(14 if combat else 15):
         image = art.decode_frame(pictures, f)[2]
@@ -346,6 +384,10 @@ def frames(role, combat, model=2095):
             body = art.decode_frame(base, f)[2]
             image = [[under if over is None else over for under, over in zip(body_row, outfit_row)]
                      for body_row, outfit_row in zip(body, image)]
+        if dark_hood:
+            image = _dark_hood(image, combat and f == 13)
+        if model in ELVES and role in SASHED:  # (a Ranger's cloak has the darkest teal too)
+            image = _folded_sash(image, combat and f == 13, SASH[1:] if "Ranger" in members else SASH)
         mask = art.decode_frame(masks, f)[2]
         regions = {bit: [] for bit in (CHEST, ARMS, LEGS, LEFT_FOOT, RIGHT_FOOT, FOREARM, BOW)}
         left, top = _origin(model, combat, f)

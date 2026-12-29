@@ -108,9 +108,9 @@ TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall",
 # names.EXTRA) and below the area items' (areaitems.finish: 400 on). The area builder writes them
 # into the Loader's copy of GPLDATA; the game reserves as much memory as the chunk is long.
 GATE, BOWL, STAND, LAMP, BELL = 396, 397, 398, 399, 394  # (395: messengers.UNSENT_NAME)
-CRATE, WATER_JARS = 392, 393
+CRATE, WATER_JARS, CRACK = 392, 393, 391
 NAMES = {CRATE: b"Crate", WATER_JARS: b"Water Jars", BELL: b"Bell", GATE: b"Gate",
-         BOWL: b"Bowl", STAND: b"Stand", LAMP: b"Lamp"}
+         BOWL: b"Bowl", STAND: b"Stand", LAMP: b"Lamp", CRACK: b"Burning Crack"}
 # What the Look box calls scenery a script searches or works: the game's own names (SL's NAME chunk,
 # by number), or one of NAMES. Without one it shows the donor's, "Junk" or "Lever".
 LOOKS = {
@@ -121,7 +121,7 @@ LOOKS = {
     "crawl-seal": 283, "hold-bars": 45,  # A Wall, Grate
     "device-stand": STAND, "mirror-door": 132, "tomb": 105,  # Mirrors, Coffin
     "bramble-gate": 320, "halfling-bloom": 311,  # Rope-like Plant, New Plant
-    "signal-pyre": 161, "lit-fire-pit": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
+    "signal-pyre": 161, "lit-fire-pit": 161, "ember-vent": CRACK, "spring-fountain": 200,  # Fire equipment, Fountain
     "bone-heap": 188,  # Skeleton
     9565: 297, 1343: 217, 1309: BOWL,  # (the game's own scenery, by object: Shelf, Obelisk; its bowl is the "Elder's Bowl")
     10485: GATE,  # (a length of the bone fence)

@@ -719,6 +719,13 @@ fields 74 and 75 are set to 2 (40h, as the guards' sight trigger does, GPL 74 at
 ambush guards' orders (08h hunt, 6Fh GPL 74 at 100, 1Bh GPL 74 at 89, range 5) and the script
 ends (31h); elsewhere the game's two lines, then back to 374h. Verified: [log](../playtest/logs/2026-11-11-legcrusher-fountain.md). Tests: `FountainTests`.
 
+**Legcrusher's way home** (`kurzak.with_way_home`): as Kurzak sends him he gets a script to run whenever he has
+no order (136 at 4D2h), by how far the call is (global number 136): 3, sent, he walks to the party and warns
+them; 4, warned, he walks home (3Ch to 112, 16). Kurzak meeting the party himself sets 10 (script 141 at 7E7h and
+908h), then 11 and 12 count down to his alarm, and the script had no case for those: he stood where he was, in the
+gateway (99, 33) in one play. The case for 4 becomes a jump to code after the script's end that walks him home for any
+number over 3. Verified: [log](../playtest/logs/2026-12-29-legcrusher-in-gate.md). Tests: `WayHomeTests`.
+
 **Kurzak's weapons** (`dsloader/kurzakweapons.py`, always; the user's design, 2026-12-22): his menu (script 141 at
 A98h, copied after the script's end by `pensasks.with_asks`) has one more reply while flag 535 (he has been bribed)
 is set and the party carries a broken weapon. The sale follows the flask's (1765h): the price, a haggle on a d20 under
@@ -1230,6 +1237,55 @@ cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (
   letters). Their icons are drawn (`ravhigh.ART`, in the sequel's icon colours). `NS_INFO`'s "no text" for a
   new spell's number on an item now asks `NS_HELD` first whether the item has that power: the USE screen's right
   click reaches the same INFO, and read UNKNOWN for every new spell. Tests: `tests/test_ravhigh.py`.
+
+**The four high priest spells** (`dsloader/ravpriest.py`, 338-341; DSCLOG2's THE HIGH PRIEST SPELLS, in the tail; the sequel
+alone, Daaki's picks of 2026-12-28) fill the 9th and 10th levels, which the game gave to the air's clerics only. A priest knows every
+spell of its elements, so there is no known bit: `NP_TABLE` gives each its sphere byte and level, and `NS_LIST` puts it on its page.
+
+- **Shooting Stars** (fire 9th, Tome of Magic p. 119). Flame Strike's record with 6d10 and Meteor Swarm's area, 5 squares every
+  way (what a round area strikes is its record's +9, in map pixels: `ravpriest.REACH`; the area's own size only shapes the picture). The save's −4 is `NS_SPOOK_SAVE`'s. A star is Prismatic Spray's engine (`PR_NEXT`, `STAR_NEXT`): the creature is struck a second
+  time with row 9 of `PR_ROWS`, 48 points and no save. The game rolls the record's dice again for it, unused.
+- **Storm of Vengeance** (water 9th, p. 121). Stinking Cloud's record and area, 3 squares every way, 10 rounds. The cast itself does nothing.
+  `STORM_PASS`, after Whirlwind's pass at a round's start, puts the stage's row (`ST_ROWS`, `ravpriest.STAGES`) in the record as the game reads
+  it and goes through who stands in the area. Lightning takes the caster's foes only (`NP_FOE`), six of them. The winds give Can't Cast for **two**
+  rounds, since the game's clock takes one off right after the pass; `HELD_HIT_STORM` makes a missile's d20 a 1. Two storms at once share one
+  round count. The book's deafness and the caster's concentration are left out.
+- **Mountainous Barrier** (earth 9th, Dragon Kings p. 130). Wall of Stone's record; its area's copy has the acting bit too, and `NP_RISING` lets
+  it act only as it rises, once a creature (`WW_GATE`). It lasts as Wall of Stone does.
+- **Elemental Swarm** (every element 10th, p. 113). The game's summoning with its own greater elementals (objects 426-429, `SWARM_OBJECT` by the
+  caster's cleric class). `SWARM_BODY` rolls 20d8, each die at least 5, and sets level 20 and THAC0 5, then `HS_BLADE` goes past the game's own
+  level and THAC0 for the Sword: its table has none for an elemental's class and gave 20.
+
+Their icons and pictures are Codex's drawings (`dsloader/priest-graphics.zip`, built by `dsloader/priestart.py`; Daaki's icon picks). An area's
+picture is drawn as many copies scattered over it, so `WW_DRAW` picks each copy's frame by its place:
+
+- the storm's four stages have four frames of rain and four with the cloud. Only the copies at the area's back (`NP_CLOUD_BACK`) carry the
+  cloud, or the clouds would hide everyone. Under a cloud falls a third of the drops (`priestart.CLOUD_RAIN`), since that rain is far behind the
+  fighters; the copies in front rain in full. Each cloud's bolt
+  falls at one time in 16, told by the cloud's place alone: one or two at once, seldom side by side.
+- the barrier's crags break out of the ground in three frames (`NP_RISING`), then each keeps its own.
+- the rain of stars is an instant spell's picture, which the game (803CAh) draws, thins out six times and removes within a tenth of a second. `NP_HOLD` (site 227
+  at 8052Eh, known by its way back) waits `NP_HOLD_TICKS` at each of the six and turns its frame; "np_frame" makes the game draw the thing's frame
+  instead of always the first. Other spells' things keep frame 0, so nothing changes for them. Each pass keeps the copies
+  nearest the middle (seen in play), so the rain draws in as it thins. A wide picture of many drawings covered so much of the page that Dark Sun
+  Recompiled's wide view took it for another place and left it out.
+
+An area's size is its record's +7 and +8 (squares each way), which `HS_AREAS`' last word sets; the low four bits of +6 crowd its copies to the
+middle. Until 2026-12-28 the word went to +6 and +7, so Volcanic Circle's fire crowded to the
+middle with a height of 3 in place of 2: a small difference in play.
+
+How long a lasting area stays is its row's too, not its spell record's (7EA16h): the word at +0Ah (levels in bits 12-15, dice in bits 2-7, their
+sides in bits 8-11) times the seconds at +0Ch, and under a minute more from its place (+0Eh, +10h).
+The cloud acts once more at the start of the round that ends it, so `WW_SETUP` gives the storm 9 rounds and it acts 10 times, where Stinking
+Cloud's row gave it one a level (30 at 30th), Reverse Winds' 10 turns a
+level (*Dragon Kings* p. 128), where Insect Host's gave it 36 turns, and Mountainous Barrier's day (p. 130), where Wall of Stone's stands for good.
+Shattered Lands' rows work the same: Blade Barrier's 3 rounds and Wall of Thorns' turn a level (*Player's Handbook* pp. 288, 291) are set as
+the table is copied (`SEG_MOVE_FAR`), for Wall of Fire's row gave both a round a level. Wall of Ash keeps that round a level: its book gives no number.
+
+The game draws no picture over 37,600 bytes. The brief's star strike and the swarm's four bursts aren't used: those moments have no picture in the
+game.
+
+The combat log's lines come by Prismatic Spray's entry (`MN_RAY`): row 9 is a star, 10 to 13 the storm's stages. Tests: `tests/test_ravpriest.py`.
 
 **Mislead** (337, 6th level; preservers, Shinobi and thieves past 20th, the sequel) is one more of `ravhigh`'s: Improved
 Invisibility's record on the caster, with the summons' bit (+11h bit 0) so the game calls its summoning routine too. Its known

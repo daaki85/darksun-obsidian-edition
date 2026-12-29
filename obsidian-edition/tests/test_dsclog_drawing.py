@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -717,6 +718,9 @@ class LabelPutTests(unittest.TestCase):
                 self.put(asm, masks, int(x), y)
 
 
+FINDER_BACK = {True: 2, False: 3}  # the finder's site: its INT (SL), its INT and the site's number (Wake)
+
+
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
 class NameHitTests(unittest.TestCase):
     """PROBE_HIT's NAME_HIT, both helpers: a click on a name Alt shows is a click on its thing, whoever stands in
@@ -754,8 +758,9 @@ class NameHitTests(unittest.TestCase):
         if 0x200 in ended:
             self.assertEqual((get("ebp"), get("esp")), (0x6666, sp + 10), asm)  # (its four words left to the caller)
             return get("eax")
-        self.assertTrue(ended and 0x100 <= ended[0] < 0x110, (asm, ended))
-        self.assertEqual(get("ebp"), sp + 4, asm)  # (its frame made: BP pushed over the way back)
+        # (the game's finder called from its start, the site's INT, on a copy of its four words, HIT_ASK's return above them)
+        self.assertEqual((ended[:1], get("esp")), ([0x100 - FINDER_BACK[asm == ASM]], sp - 10), asm)
+        self.assertEqual(struct.unpack("<4h", mu.mem_read(SS * 16 + sp - 10 + 4, 8)), (*CAM, *pointer), asm)
         return None
 
     def test_both_helpers(self):
@@ -768,6 +773,85 @@ class NameHitTests(unittest.TestCase):
                     self.assertIsNone(self.finder(asm, off), off)
                 self.assertIsNone(self.finder(asm, (40, 60), clicks=0b0100))  # (a "Miss" there: not a name)
                 self.assertIsNone(self.finder(asm, (40, 60), seen=False))     # (not the one on the screen)
+
+
+@unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
+class HitNearTests(unittest.TestCase):
+    """PROBE_HIT's HIT_NEAR, both helpers: where the game's finder finds nothing, the small thing on the floor whose ring
+    or picture's box the pointer is on (clicknear.py's list); what the finder finds stays its answer."""
+
+    # (at the pointer's (100, 80): a ring middle there, a picture 20 by 10 whose foot is 4 below it)
+    BONES = (77, CAM[0] + 90, CAM[0] + 100, CAM[1] + 80, -10, -6, 20, 10)
+
+    def answer(self, asm, pointer, found=0xFFFF, things=((BONES, BONES[1], 0x10),), mode=1, dotted=None):
+        """DOTTED: the finder's answer by the pictures' dots, when its by the boxes (a thing on the pointer) is FOUND."""
+        from dsloader import clicknear, ravlog
+        scene = Scene(asm)
+        mu = scene.mu
+        tail = struct.unpack_from("<H", scene.image, 1836)[0]
+        scene.word("tail_seg", TSR + tail)
+        at = (TSR + tail) * 16 + struct.unpack_from("<H", scene.image, scene.sym["hdr"] + 1838)[0] + clicknear.AT
+        if asm != ASM:
+            at = FAR * 16 + struct.unpack_from("<H", scene.image, scene.sym["hdr"] + HDR_RING_TAB)[0] + ravlog.RING_THINGS
+        else:  # (the Loader's own way of finding it: DiceLog._click_near_at)
+            large, slots = (struct.unpack_from("<H", scene.image, scene.sym["hdr"] + n)[0] for n in (1842, 1838))
+            self.assertEqual(large, slots + clicknear.AT + clicknear.SIZE)
+        mu.mem_write(at, clicknear.packed([e for e, _, _ in things]))
+        at, size = (0x6694, 32) if asm == ASM else (0x67BB, 0x25)
+        for e, left, flags in things:
+            mu.mem_write(GAME_DS * 16 + at + e[0] * size, struct.pack("<BHh", flags, 0, left))
+        mu.mem_write(GAME_DS * 16 + (0x11B8 if asm == ASM else 0x1440), struct.pack("<H", mode))
+        # the game's finder, its frame made: the pointer's X changed (it does, over a mirrored picture), its answer
+        # (called from its start, the site's INT: a jump to one made by hand at 80h)
+        back = FINDER_BACK[asm == ASM]
+        mu.mem_write(CALLER * 16 + 0x100 - back, bytes((0xEB, 0x80 - 0x102 + back & 0xFF)))
+        mu.mem_write(CALLER * 16 + 0x80, b"\x9C\x0E\x68\x00\x01\xEA" + struct.pack("<HH", scene.sym["probe_hit"], TSR))
+        where = 0x11B8 if asm == ASM else 0x1440
+        code = b"\xC7\x46\x0A\x63\x00\xB8" + struct.pack("<H", found)
+        if dotted is not None:  # (cmp word [mode],3 / je +3 / mov ax,DOTTED)
+            code += b"\x83\x3E" + struct.pack("<HB", where, 3) + b"\x74\x03\xB8" + struct.pack("<H", dotted)
+        mu.mem_write(CALLER * 16 + 0x100, code + b"\xC9\xCB")
+        sp = 0x7F0
+        mu.mem_write(SS * 16 + sp, struct.pack("<HHHHHhhhh", 0x100, CALLER, 0x202, 0x200, CALLER, *CAM, *pointer))
+        for name, value in dict(cs=TSR, ds=GAME_DS, es=GAME_DS, ss=SS, esp=sp, esi=0x4444, edi=0x5555, ebp=0x6666).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+        mu.emu_start(TSR * 16 + scene.sym["probe_hit"], CALLER * 16 + 0x200, count=10_000)
+        get = lambda name: mu.reg_read(getattr(r, "UC_X86_REG_" + name.upper())) & 0xFFFF
+        self.assertEqual([get(n) for n in ("cs", "eip", "esp", "ebp", "esi", "edi")],
+                         [CALLER, 0x200, sp + 10, 0x6666, 0x4444, 0x5555], asm)
+        self.assertEqual(struct.unpack("<H", mu.mem_read(GAME_DS * 16 + where, 2))[0], mode)
+        return get("eax")
+
+    def test_a_held_thing_goes_to_what_is_seen(self):
+        """A key held over a door that a party member's empty corner covers: the door's, if the Loader lists it."""
+        from dsloader import clicknear
+        door = clicknear.held_entry(mock.Mock(thing=77))
+        listed = ((door, 0, 0x10),)
+        for asm in (ASM, os.path.join(DOS, "dsclog2.asm")):
+            with self.subTest(asm=os.path.basename(asm)):
+                ask = lambda **k: self.answer(asm, (100, 80), found=2, **k)
+                self.assertEqual(ask(dotted=77, things=listed, mode=3), 77)
+                self.assertEqual(ask(dotted=2, things=listed, mode=3), 2)       # (the member's own dots)
+                self.assertEqual(ask(dotted=0xFFFF, things=listed, mode=3), 2)  # (nothing's: as the game)
+                self.assertEqual(ask(dotted=78, things=listed, mode=3), 2)      # (scenery)
+                self.assertEqual(ask(dotted=77, things=(), mode=3), 2)
+                self.assertEqual(self.answer(asm, (100, 80), things=listed), 0xFFFF)  # (no ring of its own to a walk)
+
+    def test_both_helpers(self):
+        none, near = 0xFFFF, (78, CAM[0] + 100, CAM[0] + 108, CAM[1] + 80, -8, -6, 16, 10)
+        for asm in (ASM, os.path.join(DOS, "dsclog2.asm")):
+            with self.subTest(asm=os.path.basename(asm)):
+                self.assertEqual(self.answer(asm, (100, 80), found=5), 5)   # (what the game finds)
+                self.assertEqual(self.answer(asm, (100, 80), things=()), none)
+                for on in ((100, 80), (86, 80), (114, 80), (100, 87), (90, 74), (110, 84)):
+                    self.assertEqual(self.answer(asm, on), 77, on)
+                for off in ((85, 80), (115, 80), (100, 88), (100, 72), (112, 86), (88, 74), (400, 80), (-200, 80), (100, -300)):
+                    self.assertEqual(self.answer(asm, off), none, off)
+                self.assertEqual(self.answer(asm, (100, 80), things=((self.BONES, 5, 0x10),)), none)      # (gone from there)
+                self.assertEqual(self.answer(asm, (100, 80), things=((self.BONES, self.BONES[1], 0),)), none)  # (not drawn)
+                self.assertEqual([self.answer(asm, (100, 80), mode=m) for m in (2, 3, 4)], [77, none, none])  # (look, carrying, sword)
+                both = ((self.BONES, self.BONES[1], 0x10), (near, near[1], 0x10))
+                self.assertEqual([self.answer(asm, (x, 80), things=both) for x in (103, 105)], [77, 78])  # (the nearer ring)
 
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")

@@ -25,7 +25,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, Iterator, List, Optional, Set, Tuple
 
-from . import __version__, art, bothgames, combatlog, deathrules, dicelog, dosboxx, earlystart, enemyspells, folderlock, following, gamereports, journal, ledger, freeze, game, gff, kits, launch, manual, midiout, namedsaves, newrelease, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
+from . import __version__, art, bothgames, combatlog, deathrules, dicelog, dosboxx, earlystart, enemyspells, folderlock, following, gamereports, journal, ledger, freeze, game, gff, kits, launch, manual, midiout, namedsaves, newrelease, oldrecompiled, ownsaves, partyview, quests, rings, speakers, speciesenemy, startpanel, theme, values
 from .dicelog import DiceLog
 from .guestmem import GuestMemory, GuestMemoryError, text_bytes
 from .layout import Layout
@@ -582,7 +582,8 @@ class Viewer:
                                 "six across the desert, ten days with the caravan to the Jann)"),
                 ("new_spells", "New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, "
                                "Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...); "
-                               "in Wake of the Ravager also nine 8th and 9th-level wizard spells")):
+                               "in Wake of the Ravager also nine 8th and 9th-level wizard spells and four 9th "
+                               "and 10th-level cleric spells")):
             var = self.rule_vars[key] = tk.BooleanVar(value=game.setting_on(settings, key))
             parent = where.get(key, rules)
             ttk.Checkbutton(parent, text=text, variable=var,
@@ -604,6 +605,10 @@ class Viewer:
                         "losing one more each round, and dies at -10 unless healed or tended by a companion; Raise "
                         "Dead can fail, by CON",
                         variable=self.death_rules, command=self._options_changed).pack(anchor="w", pady=(4, 0))
+
+        self.species_enemy = tk.BooleanVar(value=speciesenemy.on(settings))
+        ttk.Checkbutton(rules, text="Species enemies: each ranger picks one kind of foe for life and has +4 to hit it",
+                        variable=self.species_enemy, command=self._options_changed).pack(anchor="w", pady=(4, 0))
 
         self.content_vars: Dict[str, tk.BooleanVar] = {}
         for key, text in (
@@ -743,7 +748,7 @@ class Viewer:
             for control in engine_controls:
                 control.state(["disabled"])
         # the switches only Dark Sun Recompiled reads, either game (launch.recompiled_switches_env): its
-        # wide view, the wide map's glide and zoom, Ravager's rim rate, the frames a second, the MT-32's ROMs, the GUS patches
+        # wide view, the wide map's glide, light and zoom, Ravager's rim rate, the frames a second, the MT-32's ROMs, the GUS patches
         # and the full log
         part = section("recompiled", "Dark Sun Recompiled: wide view and music (from the next start)")
         self.recompiled_status = tk.StringVar(value=self._recompiled_line(settings))
@@ -758,7 +763,19 @@ class Viewer:
         glide = ttk.Checkbutton(part, text="Smooth scrolling: the wide map glides between the game's scroll steps",
                                 variable=self.recompiled_glide, command=self._options_changed)
         glide.pack(anchor="w", pady=(4, 0))
-        self.wide_controls: List[tk.Widget] = [glide]  # (greyed out with the wide view off: _wide_controls_state)
+        self.recompiled_light = tk.BooleanVar(value=settings.get(launch.LIGHT_SETTING) is not False)
+        light = ttk.Checkbutton(part, text="Full color light: night, rooms, torches and lanterns in more than the game's "
+                                "256 colors", variable=self.recompiled_light, command=self._options_changed)
+        light.pack(anchor="w", pady=(4, 0))
+        self.recompiled_lift = tk.BooleanVar(value=settings.get(launch.LIFT_SETTING) is not False)
+        lift = ttk.Checkbutton(part, text="Lighter map in Wake of the Ravager: ground, walls and objects closer to "
+                               "Shattered Lands", variable=self.recompiled_lift, command=self._options_changed)
+        lift.pack(anchor="w", pady=(4, 0))
+        self.recompiled_rich = tk.BooleanVar(value=settings.get(launch.RICH_SETTING) is not False)
+        rich = ttk.Checkbutton(part, text="Richer map colors: glowing lava and fires, deeper water, taller cliffs, varied sand and "
+                               "stone (with full color light)", variable=self.recompiled_rich, command=self._options_changed)
+        rich.pack(anchor="w", pady=(4, 0))
+        self.wide_controls: List[tk.Widget] = [glide, light, lift, rich]  # (greyed out with the wide view off: _wide_controls_state)
         self.recompiled_zoom = self._choice_row(part, "Map zoom at the start", ZOOM_CHOICES,
                                                 settings.get(launch.ZOOM_SETTING))
         about_zoom = ttk.Label(part, text="The mouse wheel still zooms the wide map from 2x to 5x while playing.",
@@ -1165,9 +1182,10 @@ class Viewer:
             return
         for var in list(self.rule_vars.values()) + list(self.content_vars.values()):
             var.set(True)
-        for var in (self.monster_info, self.floating_names, self.starting_gear, self.strong_spells, self.death_rules, self.steady_pace,
+        for var in (self.monster_info, self.floating_names, self.starting_gear, self.strong_spells, self.death_rules, self.species_enemy, self.steady_pace,
                     self.hit_chance, self.hit_hover, self.aoo_count, self.night_tint, self.move_back, self.quick_save, self.autosave,
-                    self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.tell_new_release):
+                    self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.recompiled_light, self.recompiled_lift, self.recompiled_rich,
+                    self.tell_new_release):
             var.set(True)
         self.recompiled_fps.set(False)
         self.recompiled_full_log.set(False)
@@ -2001,6 +2019,7 @@ class Viewer:
                 self.dice.move_back = self.move_back.get()
                 self.dice.strong_spells = self.strong_spells.get()
                 self.dice.deaths.on = self.death_rules.get()
+                self.dice.species.on = self.species_enemy.get()
                 self.dice.quicksave.keys = self.quick_save.get()
                 self.dice.quicksave.auto = self.autosave.get()
                 self.dice.vulture_on = self.content_vars["vulture"].get()
@@ -2198,10 +2217,13 @@ class Viewer:
                   "rings": self.ring_mode.get(), "steady_pace": self.steady_pace.get(),
                   "hit_chance": self.hit_chance.get(), "hit_hover": self.hit_hover.get(), AOO_COUNT: self.aoo_count.get(), "night_tint": self.night_tint.get(), "move_back": self.move_back.get(),
                   enemyspells.SETTING: self.strong_spells.get(), deathrules.SETTING: self.death_rules.get(),
+                  speciesenemy.SETTING: self.species_enemy.get(),
                   "quick_save": self.quick_save.get(),
                   "autosave": self.autosave.get(), "picture": self.picture.get(), "sl_interface": self.sl_interface.get(),
                   dosboxx.SETTING: self.engine.get(),
                   launch.WIDE_VIEW_SETTING: self.recompiled_wide.get(), launch.GLIDE_SETTING: self.recompiled_glide.get(),
+                  launch.LIGHT_SETTING: self.recompiled_light.get(), launch.LIFT_SETTING: self.recompiled_lift.get(),
+                  launch.RICH_SETTING: self.recompiled_rich.get(),
                   launch.ZOOM_SETTING: ZOOM_CHOICES.get(self.recompiled_zoom.get(), ""),
                   launch.RIM_SETTING: RIM_CHOICES.get(self.recompiled_rim.get(), ""),
                   launch.FPS_SETTING: self.recompiled_fps.get(), launch.FULL_LOG_SETTING: self.recompiled_full_log.get(),
@@ -2256,6 +2278,7 @@ class Viewer:
             self.dice.move_back = self.move_back.get()
             self.dice.strong_spells = self.strong_spells.get()
             self.dice.deaths.on = self.death_rules.get()
+            self.dice.species.on = self.species_enemy.get()
             self.dice.quicksave.keys = self.quick_save.get()
             self.dice.quicksave.auto = self.autosave.get()
             self.dice.vulture_on = self.content_vars["vulture"].get()
@@ -3005,6 +3028,8 @@ class Viewer:
                 kit = gd.kit(index) if known and index < game.PARTY_SIZE else None
                 kit_move = sum(kits.move(k) for k in gd.kit_ids(index)) if kit else 0
                 move_why = [kit] if kit_move else []
+                if known and index < game.PARTY_SIZE:
+                    kit = speciesenemy.kit_line(gd, index)
             except (struct.error, IndexError, ValueError):
                 weapons, no_spells, kit, kit_move, move_why = [], False, None, 0, []
             age = None

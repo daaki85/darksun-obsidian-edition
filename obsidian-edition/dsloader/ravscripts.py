@@ -98,6 +98,9 @@ SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     #   by asked the party "Do you wish to enter the tunnel?", wherever it stood. The leader's now, as the others.
     "tunnel_miners": (("MAS ", 56), 0x22D, bytes.fromhex("688f1b8f44000100518f02"), bytes.fromhex("688f1b8f44000100518f00")),
     "tunnel_north": (("MAS ", 56), 0x80, bytes.fromhex("688f708f07000100518f02"), bytes.fromhex("688f708f07000100518f00")),
+    # The Alliance's two staircases: the box at the foot covers the lower steps too, floor now (ravobjects.alliance_stairs)
+    "alliance_stairs_east": (("MAS ", 51), 0x89, bytes.fromhex("6a8f458f2f8f018f02"), bytes.fromhex("6a8f428f2e8f048f03")),
+    "alliance_stairs_west": (("MAS ", 51), 0x38C, bytes.fromhex("6a8f058f2f8f018f02"), bytes.fromhex("6a8f028f2e8f048f03")),
     "jump_across": (("MAS ", 63), 0x1A6, bytes.fromhex("6a8f5d8f248f028f01114600bc8f02"),
                     bytes.fromhex("6a8f5d8f248f028f01114600bc8f00")),
     #   ptar_waits: Ptar's rock contest (Humbleton). His idle handler (GPL 45 at 658h) runs whenever he has no order, and
@@ -178,7 +181,16 @@ _YUAN_TI, _LOOP = scriptfixes.flow(
     bytes.fromhex("168b0001e8488500"), ("label", "test"), bytes.fromhex("188500d97530"),
     (0x63, "rest"), bytes.fromhex("5d00dd 217ffe7530 7f85007530"), (scriptfixes.JUMP, "test"),
     ("label", "rest"), bytes.fromhex("217ffe8500 4f00628602"))
-SCRIPT_DETOURS += (scriptfixes.Repair(245, 0x758, bytes.fromhex("4f00628602"), _YUAN_TI, "yuan_ti_xp", _LOOP),)
+
+
+# Saving the giants' village from the insects (GPL 118) awards its 200,000 in one number, of which an award's signed
+# word keeps 3,392 (played 2026-12-28). Paid as the yuan-ti's are, 30,000 at a time.
+_VILLAGE, _VILLAGE_LOOP = scriptfixes.flow(
+    bytes.fromhex("168b00030d408500"), ("label", "test"), bytes.fromhex("188500d97530"),
+    (0x63, "rest"), bytes.fromhex("217ffe7530 7f85007530"), (scriptfixes.JUMP, "test"),
+    ("label", "rest"), bytes.fromhex("217ffe8500"))
+SCRIPT_DETOURS += (scriptfixes.Repair(118, 0x1D19, bytes.fromhex("217ffe8b00030d40"), _VILLAGE, "village_xp",
+                                      _VILLAGE_LOOP),)
 
 # GPL 1 checks three creatures before rolling 0..7 at 978h. The last
 # fallback at 9A5h was unconditional, overwriting that roll with 4..9.
@@ -191,11 +203,22 @@ _SWITCH_INNER = ("18e28c80892591020be1d9012c3e0993" "18e28c8089259101ace1d9012c3
 _FALLBACK = "16e2e28c528f05e1d18f04e18203"
 _SHORT_FALLBACK = "16e28c528f05e1d18f048203"
 
+_KEY_GIVEN = "18e28c398f01910bb28925892ce1d78f003e0ace"
+_KEY_FALLS = "09892525910bb28f01892189228f068f00"
+_KEY_WORDS = ("4f0073920591979655883cefea831e1dc83461ed9506df2835e5f2816ad4"
+              "1abaf3e88326fdc9fa20d1d797441b72a106")
+
 SLIPS = {
     "switch_roll": (1, 0x948,
                     f"18e28c8089259101a5e1d9012c3e09b3{_SWITCH_INNER}3f09a4{_FALLBACK}67{_FALLBACK}67",
                     f"18e28c8089259101a7e1d9012c3e09a3{_SWITCH_INNER}3f09a2{_SHORT_FALLBACK}673f09b2{_SHORT_FALLBACK}6761"),
     "rubble_xp": (324, 0xA2D, "2189250bb8", "2189250dac"),
+    # The Elder Brain's 100,000 is paid in a loop, but each round paid what was left of it, not 30,000: as signed
+    # words -31,072 + 4,464 - 25,536 + 10,000, so every member lost 42,144 XP (played 2026-12-28).
+    "elder_brain_xp": (91, 0x13EE, "217ffe8500", "217ffe7530"),
+    # The templar messenger in the Crypt (GPL 7), threatened, gave his key without a word: "Here, you can have my key" was said
+    # only where the pack had no room (played 2026-12-28). He says it first now, and then the key is given.
+    "messenger_key": (7, 0xA79, _KEY_GIVEN + _KEY_FALLS + _KEY_WORDS, _KEY_WORDS + _KEY_GIVEN + _KEY_FALLS),
     # The bird's other clues set bits, and GPL 103 reads bit 256. GPL 107's
     # injury line already requires bit 1. Preserve the other companions' bits
     # there, and use the same stop-following pair as at D97h and E2Ch.
@@ -755,6 +778,19 @@ def _test(*expr) -> bytes:
     return gpl.encode_op((scriptfixes.TEST, [("expr", list(expr))]))
 
 
+# Both the end of combat and El's death call 245:6C2. Keep the original distance checks, and go back to the
+# caller when it has paid: El's death still has its own words to say after the call (246:754h).
+# Flag 138 belongs to the hostages, who can be rescued separately. Use a spare global instead.
+TEMPLE_PAID = 167
+_FIRST_DISTANCE = bytes.fromhex("18e28c8089279101b1e1d90384")
+_TEMPLE_CHECK, _TEMPLE_PLACES = _code(
+    _test(("var", 135, TEMPLE_PAID), "==", ("n", 1)), "if", bytes([scriptfixes.RETURN]), "endif", _FIRST_DISTANCE)
+_MARK_PAID = gpl.encode_op((22, [("n", 1), ("var", 7, TEMPLE_PAID)]))
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(245, 0x6C2, _FIRST_DISTANCE, _TEMPLE_CHECK, "temple_paid", _TEMPLE_PLACES),
+    scriptfixes.Repair(245, 0x758, bytes.fromhex("4f00628602"), _YUAN_TI + _MARK_PAID, "yuan_ti_xp", _LOOP))
+
+
 # Stage 4's menu used to promise the treasury on every exit. Only the note
 # advances the Sultan to stage 5. Leave the earlier allowance and later visits alone.
 _TREASURY = bytes.fromhex("1404460046")
@@ -968,6 +1004,16 @@ SCRIPT_DETOURS += (
         "red_egg_taken"))
 
 
+# The story's words under the face of whoever spoke last (seen 2026-12-28): the narrator's gear (2Ah) comes first now, at the
+# dark hole under Tyr, and as Arslan reads the note or hears the party's tale, with his face (132) back for what he says.
+_ARSLAN, _PAGE_ENDS = bytes.fromhex("540084"), bytes.fromhex("4f00738602")
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(326, 0x2B6, bytes.fromhex("4f0062b180250122"), bytes.fromhex("2a" "4f0062b180250122"),
+                       "dark_hole_narrated"),
+    scriptfixes.Repair(131, 0xE8E, _ARSLAN, b"\x2a", "arslan_reads_narrated"),
+    scriptfixes.Repair(131, 0xF12, bytes.fromhex("3e0f39"), bytes.fromhex("3e0f39" "2a"), "arslan_listens_narrated"),
+    scriptfixes.Repair(131, 0x1402, _PAGE_ENDS, _PAGE_ENDS + _ARSLAN, "arslan_speaks_again"))  # (both go on there)
+
 _SINCE = ["(", CLOCK, "-", _long(VOLCANO_LAST), ")"]
 _VOLCANO_NOW, _VOLCANO_PLACES = _code(
     _test("(", *_SINCE, ">", ("n", 0), ")", "and", "(", *_SINCE, "<", ("n", CLOCK_JUMP), ")"), "if",
@@ -1066,6 +1112,27 @@ _FONT_NOW, _FONT_PLACES = _code(_test(("field", 0x802C, [22]), "==", ("n", 7)), 
 SCRIPT_DETOURS += (scriptfixes.Repair(165, 0x45C, _RAISE, _FONT_NOW, "font_raise", relocate=_FONT_PLACES),)
 
 
+# Arslan leads the party to the Veiled Alliance's bath house (GPL 147, his state in number 26) by 83,77 and 55,77 to
+# 19,94, and is meant to wait five minutes there. He never did, and that walk is the way to its hidden stairs:
+# - his wait's start is long number 3, which other scripts write too and nothing cleared as he set off, so an old one
+#   (eight hours in play, 2026-12-29) was over at his first look. Now each leg starts it anew.
+# - at every stop he went home without a word if the party was more than 15 squares behind, before that wait was looked
+#   at. With animations off he is at a stop at once, so nobody could follow. Now he stands and waits the same five minutes.
+_ARSLAN_CLOCK = _set_long(3, ("n", 0))
+_ARSLAN_HOME = bytes.fromhex("1600ff871a")
+_ARSLAN_BEHIND, _ARSLAN_PLACES = _code(
+    _test("(", ("var", 135, 26), ">", ("n", 0), ")", "and", "(", ("var", 135, 26), "<", ("n", 4), ")"), "if",
+    _test(_long(3), "==", ("n", 0)), "if", _set_long(3, CLOCK), "endif",
+    _test(CLOCK, "<=", "(", _long(3), "+", ("n", 5 * 60), ")"), "if",
+    bytes.fromhex("098926" "3c892189228926" "31"),  # (he acts, stays on his own square, and looks again)
+    "endif", "endif", _ARSLAN_HOME)
+SCRIPT_DETOURS += tuple(
+    scriptfixes.Repair(script, at, bytes.fromhex(f"168f{state:02x}871a"), bytes.fromhex(f"168f{state:02x}871a") + _ARSLAN_CLOCK,
+                       f"arslan_waits_{script}_{at:x}")
+    for script, at, state in ((131, 0x1531, 1), (132, 0x366, 1), (147, 0x16, 2), (147, 0x27, 3))) + (
+    scriptfixes.Repair(147, 0x112, _ARSLAN_HOME, _ARSLAN_BEHIND, "arslan_waits_behind", relocate=_ARSLAN_PLACES),)
+
+
 def _number(value: int, size: int) -> str:
     """VALUE as a script's number in SIZE bytes' form: 2 (a word under 8000h) or 5 (8Bh and a dword)."""
     return f"{value:04x}" if size == 2 else f"8b{value:08x}"
@@ -1082,7 +1149,11 @@ _LIMITS += [(200, 0xD57, "1636b08a0d", f"16{VOLCANO_OTHER_START:04x}8a0d"),
             (229, 0x1364, "168201d38f188203", f"168201d38f{CRAFT_HOURS_A_DAY:02x}8203"),
             (230, 0x188, "16e28f18d38205e18772", f"16e28f{CRAFT_HOURS_A_DAY:02x}d38205e18772"),
             (230, 0x182A, "168205d38f188206", f"168205d38f{CRAFT_HOURS_A_DAY:02x}8206"),
-            (218, 0x346, "7b87728f08", "7b87728f00")]
+            (218, 0x346, "7b87728f08", "7b87728f00"),
+            # ... and that rest is the full eight hours: the ring's own script asked for a rest of 0, which healed but
+            # left the clock where it was, so no craft and none of the verini's days moved on (playtest 2026-12-28)
+            (218, 0x28A, "228f0489278f008f00", "228f0489278f088f00"),
+            (218, 0x2C6, "228f0489278f008f00", "228f0489278f088f00")]
 SCRIPT_FIXES.update({f"game_clock_{script if isinstance(script, int) else script[0].strip() + str(script[1])}_{at:x}":
                      (script, at, bytes.fromhex(was), bytes.fromhex(now)) for script, at, was, now in _LIMITS})
 #   ... and the clocks the mod moved (potion_clock_*, craft_clock_*): their day's hours and a rest's 8 likewise,
@@ -1098,7 +1169,26 @@ for _name, (_script, _at, _was, _now) in list(SCRIPT_FIXES.items()):
         if _now.hex().count(_old) != 1:
             raise RavagerError(f"{_name}: no {_old} to retime")
         SCRIPT_FIXES[_name] = (_script, _at, _was, bytes.fromhex(_now.hex().replace(_old, _new)))
+# In 99 the two effects can change the last noted object. Its coordinates have
+# already been saved in the local variables before either effect runs.
+_MOVING_EFFECTS = bytes.fromhex("228f2f892782018f00 228f2e270f82028b00a35870")
+_REMOVE_NOTED = bytes.fromhex("5e892800ff8f148f148f01")
+SCRIPT_FIXES["remove_before_effects"] = (99, 0x6ED, _MOVING_EFFECTS + _REMOVE_NOTED,
+                                         _REMOVE_NOTED + _MOVING_EFFECTS)
+
 TEXT_FIXES += (
+    (209, 0x12E0, " her quarters", " in her quarters"),
+    (158, 0x28E, "if have a specific", "if you have a specific"),
+    (150, 0x1C93, "suppose to get", "supposed to get"),
+    (167, 0x148F, "west of the entry hall", "east of the entry hall"),
+    (148, 0xCE5, "beneath a table in the back room", "inside the big chest"),
+    (325, 0x1833, "get it over with.", "get it over with.'"),
+    (96, 0x310, "Leave the underdark?", "Leave the Underdark?"),
+    (33, 0xDD7, "It is magical.", "It is magical. "),
+    (50, 0x17C3, "keep sharp.", "keep sharp. "),
+    (248, 0x659, "only for food.", "only for food. "),
+    (248, 0x2058, "I'm sorry.", "I'm sorry. "),
+    (250, 0xC69, "not fawning.", "not fawning. "),
     (264, 206, "must be the Generoe's", "must be Generoe's"),
     (225, 0x603, "at least 24 hours", "at least 4 hours"),
     (225, 0x760, "in a day or so", "in a few hours"),
@@ -1137,6 +1227,9 @@ TEXT_FIXES += (
     (79, 0x1491, "tries to upright the car", "tries to right the car"),
     (80, 0x1278, " pick, sending", "pick, sending"),
     (86, 0x734, "useable", "usable"),
+    (86, 0x1CC4, "and plunges into ", "and jams it into "),  # (what went into the miner's throat was missing)
+    (87, 0xD69, " inserts in the key into", " inserts the key into"),
+    (93, 0x684, "the magic in the sword refuse to", "the magic in the sword refuses to"),
     (98, 0x191, "This is a real progress. Where's my quill.", "This is real progress. Where's my quill?"),
     (98, 0x13E7, "to over-reaction", "to prevent an over-reaction"),
     (118, 0x10D6, "for awhile", "for a while"),
@@ -1174,6 +1267,28 @@ TEXT_FIXES += (
     (329, 0x359, "for awhile", "for a while"),
     (330, 0x889, "for awhile", "for a while"),
     (330, 0x13A5, "Again, thank you again", "Thank you again"),
+    # the playtest of 2026-12-28, beyond Tyr
+    (34, 0x10A4, "know about?", "know about? "),
+    (34, 0x151E, "have to go to there", "have to go in there"),
+    (36, 0x6F3, "concentrate out efforts", "concentrate our efforts"),
+    (67, 0x2B1, "some time to that we", "some time so that we"),
+    (71, 0x451, "If it damaged so", "If it's damaged so"),
+    (198, 0x1852, "but out scouts", "but our scouts"),
+    (198, 0x1B93, "locket his tomb", "locket in his tomb"),
+    (70, 0x446, "I Akhmed Windcaller, sultan of the jann ", "I, Akhmed Windcaller, sultan of the jann, "),
+    (70, 0x4A6, "say, am humbly", "am humbly"),
+    (72, 0xC02, " the thread from the robe of", "the thread from the robes of"),
+    (72, 0xCFD, "might have it.", "might have it. "),
+    (107, 0x52C, "What do you mean,'us'?", "What do you mean, 'us'?"),
+    (107, 0xC91, "The kidnapped you", "They kidnapped you"),
+    (106, 0x6C9, "had too defend", "had to defend"),
+    (217, 0x9A1, "That's all thank you", "That's all, thank you"),
+    # (doubled spaces, the last found by a read of every line of Wake's)
+    (35, 0x918, "helps me  ", "helps me "),
+    (140, 0xB33, "all the  ", "all the "),
+    (302, 0x1AC, "  Therefore", "Therefore"),
+    (217, 0x1E1F, "can you sat that", "can you say that"),
+    (252, 0x118E, "to resummon him!", "to resummon him! "),
 )
 
 
@@ -1414,6 +1529,16 @@ _RUNNER_TALKS = b"".join(gpl.encode_op((0x6E, [("n", 1), ("n", 253), ("n", -runn
 _RETURN = _finish_retreat(55, 0x5B, _HIRE_TALKS, "deserters_on_return")
 MASTER_DETOURS += (_RETURN._replace(now=_RETURN.now + _RUNNER_TALKS),)
 
+# Melody (74), in Luckout after the Underdark, stops the party as it comes near ("Hold it right there!"). The region sets
+# that call (405h) before it puts her there (57Fh), so it was lost, and she stood silent until spoken to
+# (played 2026-12-28). It is set again once she and her four companions stand there,
+# unless she has had her say (flag 126, her talk's first): they are put there anew at every arrival.
+_HER_COMPANIONS = bytes.fromhex("259100898f048f2a8f3c8f068f00")
+_HER_CALL, _HER_IF = _code(_HER_COMPANIONS, _test("(", ("var", 141, 605), "==", ("n", 1), ")", "and",
+                                                    "(", ("var", 141, 126), "==", ("n", 0), ")"), "if",
+                           gpl.encode_op((0x1B, [("n", a) for a in (1, 291, -74, 5)])), "endif")
+MASTER_DETOURS += (scriptfixes.Repair(57, 0x58D, _HER_COMPANIONS, _HER_CALL, "melody_calls", _HER_IF),)
+
 
 def _assault_ends():
     """The Draxans' assault on the Alliance's headquarters goes on when a fight ends (GPL 162:29D). A last
@@ -1549,6 +1674,34 @@ def _runner_is_dead():
 SCRIPT_DETOURS += tuple(_runner_is_dead())
 
 
+# Three talks of the playtest of 2026-12-28:
+#   - Dmitri's (GPL 34): "done" (local flag 10), set as the questions about Dariya end, was never cleared before those about
+#     the jungle, so that menu opened with no replies until the next talk;
+#   - Cleave cured (GPL 31): "stand beside this" took the thing in the hand, which has no square, and Cleave stood in the
+#     map's corner, out of reach: the bed they lay in (object 148) is what is meant;
+#   - Xarax's potions (GPL 229): a No, or a price the party couldn't pay, was remembered for the rest of the talk (local
+#     flag 17), and every later order in it was dropped without a word;
+#   - the weaver Utella (GPL 72): the coins offered for her work were added to the party's purse, not taken from it;
+#   - and with the dye and the thread in her hands, the talk still offered "I want the tapestry back." (local flags 15 and
+#     16, the second to ask for what she needs): a Yes handed it over while she worked on, and the next talk a second one.
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(72, 0x12F6, bytes.fromhex("0ce28703e1"), bytes.fromhex("0ce28703d38bffffffffe1"), "utella_paid"),
+    scriptfixes.Repair(72, 0xEEC, bytes.fromhex("168f008e00"), bytes.fromhex("168f008e00" "168f008e0f" "168f008e10"),
+                       "utella_keeps_the_tapestry"),
+    scriptfixes.Repair(108, 0x1003, gpl.encode_op((0x4F, [("n", 98), ("str", "charisma, ")])),
+                       gpl.encode_op((0x4F, [("n", 98), ("str", "charisma,")])), "hiuwar_charisma"),  # (two spaces)
+    scriptfixes.Repair(34, 0x1125, bytes.fromhex("168f018e0f"), bytes.fromhex("168f008e0a" "168f018e0f"),
+                       "dmitri_jungle_questions"),
+    scriptfixes.Repair(31, 0xE84, bytes.fromhex("098927"), bytes.fromhex("09910094"), "cleave_by_the_bed"),
+    # The Alliance's stairs: a click on their steps (alliance_stairs_east) asks about climbing them, and after a No the
+    # party walked on over them and was asked again at every step. It steps back to the hall's floor now.
+    scriptfixes.Repair(163, 0x11EC, bytes.fromhex("4f00738603"), bytes.fromhex("4f00738603") + gpl.encode_op((0x3C, [
+        ("expr", ["(", ("var", 137, 33), "&", ("n", 64), ")", "+", ("n", 7)]), ("n", 45), ("var", 137, 38)])),
+        "alliance_stairs_no"),
+    scriptfixes.Repair(229, 0x1337, bytes.fromhex("4f00738100"), bytes.fromhex("168f008e11" "4f00738100"),
+                       "xarax_order_afresh"))
+
+
 def script_fix_names() -> List[str]:
     """Every script fix's name (SCRIPT_FIXES', SCRIPT_DETOURS' and TEXT_FIXES'), as a copy's SKIP takes them."""
     from . import elvenevenings, festivals, tyrfeyrs
@@ -1671,6 +1824,72 @@ _DROPS_NOW, _DROPS_PLACES = _code(
 SCRIPT_DETOURS += (
     scriptfixes.Repair(133, 0x2EA, _NOTE_TEST, _DROPS_NOW, "charm_drops", relocate=_DROPS_PLACES),
 )
+
+
+# House Gazit's psurlons (Tyr; Acar -120, his servant Bohumir -121; Daaki's choice, 2026-12-29). SSI wrote the servant's
+# call for help, the psurlons that come through Acar's tapestry and Acar's thanks, and left them out: the call (GPL 146
+# at 7A0h) stands behind a test of a number set to 0 just before (249h), and nothing sets the quest's step (number 78)
+# to 1. When a party Acar knows (322) comes back to Tyr from outside, once, Bohumir waits on the road from the gate it came
+# by (number 22 keeps the way in until the party leaves: 32 the caravan's, 256 the mountains'; the sewers and houses have
+# others, and "you have returned" would be wrong from there); saying yes sets the step, and SSI's scripts do the rest: 2 as the psurlons come (GPL 142), 3 if the
+# party leaves Tyr with them alive (GPL 137).
+GAZIT_STEP, GAZIT_ROADS = 78, {32: (73, 78), 256: (17, 27)}
+
+
+def _op(code, *args) -> bytes:
+    return gpl.encode_op((code, [("n", a) if isinstance(a, int) else a for a in args]))
+
+
+def _here(who) -> list:
+    """(A test's words: WHO, by object number, is alive on this map.)"""
+    return ["(", ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", who)])), ")", "<", ("n", 999)]
+
+
+def _house_gazit() -> Iterator[scriptfixes.Repair]:
+    yes = bytes.fromhex("168f01cd0140")  # (flag 320: the party helps)
+    now, places = _code(yes, _test(("var", 135, GAZIT_STEP), "==", ("n", 0)), "if",
+                        _op(0x16, 1, ("var", 7, GAZIT_STEP)), "endif")
+    for script, at in ((146, 0x8FA), (146, 0xC29), (134, 0x242)):
+        yield scriptfixes.Repair(script, at, yes, now, f"gazit_yes_{script}_{at:x}", places)
+    # His call has no face of its own: Bohumir's is 20.
+    turns = bytes.fromhex("228f3489288f088f00")
+    yield scriptfixes.Repair(146, 0x7A0, turns, _op(FACE, 20) + turns, "gazit_call_face")
+    # Psurlons beaten before the party leaves Tyr: Acar still has his thanks to give.
+    lost = bytes.fromhex("168f03874e")
+    now, places = _code(_test(*_here(-441)), "if", lost, "endif")
+    yield scriptfixes.Repair(137, 0xFCD, lost, now, "gazit_thanks_kept", places)
+    # Acar's thanks end by offering more for a tapestry nothing comes through, which the game has no way to do. The chest
+    # stands there as he says "take this", and his thanks end with it (15h returns to the talk's start).
+    waits = bytes.fromhex("4f007386024f00738603")
+    yield scriptfixes.Repair(128, 0x174, waits, b"\x64\x01\x7e" + bytes((scriptfixes.ENDIF,)) * 7, "gazit_chest_at_once")
+    small, coins = bytes.fromhex("188200da8f03"), bytes.fromhex("098925259103888f01892189228f068f00")
+    was, _ = _code(small, "if", coins, "endif")
+    now, places = _code(small, "if", coins, "endif", b"\x15")
+    yield scriptfixes.Repair(128, 0x1CF, was[:7] + b"\x01\xe9" + was[9:], now, "gazit_no_larger_reward", places)
+
+
+SCRIPT_DETOURS += tuple(_house_gazit())
+
+
+def _gazit_calls() -> scriptfixes.Repair:
+    talk = bytes.fromhex("6e01560086910079")
+    parts = [talk]
+    # (353: the house's guards were called on the party)
+    tests = [[("var", 141, 322)], [("var", 141, 353), "==", ("n", 0)], [("var", 141, 320), "==", ("n", 0)],
+             [("var", 141, 321), "==", ("n", 0)], [("var", 135, GAZIT_STEP), "==", ("n", 0)], _here(-120), _here(-121)]
+    for test in tests:
+        parts += [_test(*test), "if"]
+    for gate, road in GAZIT_ROADS.items():
+        came = _test("(", ("var", 135, 22), "&", ("n", gate), ")", ">", ("n", 0))
+        # (An errand of his left half done, number 19 its step, would walk him off again: it ends first.)
+        parts += [came, "if", _op(0x62, -121), _op(0x6F, 0, 0, -121), _op(0x16, 0, ("var", 7, 19)),
+                  _op(0x5E, -121, 50, *road, 0), _op(0x1B, 0x7A0, 146, -121, 3), _op(0x6E, 0x7A0, 146, -121), "endif"]
+    parts += ["endif"] * len(tests)
+    now, places = _code(*parts)
+    return scriptfixes.Repair(50, 0x3E7, talk, now, "gazit_calls", places)
+
+
+MASTER_DETOURS += (_gazit_calls(),)
 
 
 def scenery(chunks):

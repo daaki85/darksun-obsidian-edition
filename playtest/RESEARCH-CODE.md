@@ -335,6 +335,18 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
 - **When `loadsave.sh` leaves the program in the intro** (2026-12-23): its short clicks are missed. Hold them (`xdotool mousedown 1`, 0.25 s,
   `mouseup 1`), and in a menu or the LOAD window put the pointer there first by its place in the window, `xdotool mousemove 5+X 28+Y*6/5`:
   `click.py`'s relative moves alone can leave it where it was. `DS_WIDE=0` keeps the windows where the guide's numbers are.
+- **The dressed party in a headless run** (`dsun --headless`, `dicelog --pid`; 2026-12-29): the dice log draws Wake's party in outfits and gear only
+  when it finds both games, so put `{"game_dir": SL's folder, "wotr_dir": Wake's, "autosave": false, "quick_save": false}` in that mod copy's
+  `settings.json`, and give the program the same copy's `dos` folder as `--cd`. Without it the figures stand in their plain pictures, and a
+  change of gear shows nothing. In `--input`, `key=RIGHT/900` is one step however long it is held: walk with a key for each step, 0.35 s apart.
+  From `ravager-after-ambush`, 8 UP and 44 RIGHT, then `key=2` and `key=SPACE`, start the thieves' fight; `key=TAB` and `key=RETURN` strike.
+  On Thy'rokh's turn `key=U`, then `click=156,146`, makes the druid a wyvern. A jump between areas with no window: `startat.py --prepare --rav`
+  before the start, `startat.py --rav AREA COL ROW` once loaded (its pid in `$WORK/rav.pid`), then a `key=DOWN`: the leader's step sets it off.
+  A film (`DS_WIDE_FILM`) is 8 GB for 16 seconds: name a pipe (`mkfifo`) and keep only the pictures that differ.
+- **When something new doesn't show there** (2026-12-29, the dark violet hood): a branch that changes `tools/lift.py` needs both games lifted again
+  (`python3 tools/lift.py build/ds1o`, `ds2o`: 15 s) and a build, or its hook is missing without a word. And a program started by hand runs none of the
+  Loader's copying: after a change to figures, colors or shines call `launch.prepare_patched_game` and `ravager.prepare` for that mod copy (30 s),
+  then put the lifted build's own `DSUNLOG.EXE` and `DSUNLOG2.EXE` back.
 - `start_recomp.sh` (and `loadsave.sh` under that target) starts it with the Loader's patched
   game (`prepare_patched_game`, as start.sh) and the mod's `dos` folder, makes its window 330x273
   at 0,0 (`RECOMP_W` x `RECOMP_H` in env.sh): since the program draws its own title bar (28 rows) and a 5-pixel
@@ -567,6 +579,9 @@ its first events, a print of them showed): `xdotool keyup Return` before startin
 
 ### Wake of the Ravager on the recompiled program, beside DOSBox
 
+A save copied into the folder by hand needs its sheets widened first (`ravager.widen_files(FOLDER)`, as `ravload_recomp.sh` does): without it the party
+can't walk (NO PATH FROM HERE) and hit points read 1/-32744 (2026-12-29).
+
 (2026-11-28, logs/2026-11-28-ravager-recompiled.md; the program's `build/ds2o`, the mod's sequel with DSCLOG2.)
 
 - **`ravload_recomp.sh NAME`** is `ravload.sh` for the program: a copy of `$WORK/rav` in `$WORK/ravr` (the
@@ -672,6 +687,7 @@ its first events, a print of them showed): `xdotool keyup Return` before startin
 - **On a wide page of the sequel's, `ravclick.py` never arrives** (the inventory on the program: "pointer (160, 3)"), and walks the pointer out of the window. Put it back with
   `xdotool mousemove 165 150`, and click the page's buttons at their places in the window.
 - **A full disk** for a test: the game's folder on a tmpfs of its own (`mount -t tmpfs -o size=400m`), filled with `dd` once the game is loaded.
+  Wake's needs `ravdice.py` beside it with `RAV` its folder, for the Loader tells the game of the full disk (2026-12-29).
 - **The sequel's `ravclick.py` needs DOSBox's window at 640x480**: a DOSBox window resized to 320x240 (to
   match the program's) makes every click land in the wrong place.
 - **Rebuild the program's mod entries before a comparison** (2026-11-29, logs/2026-11-29-recompiled-ravager-offices.md):

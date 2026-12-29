@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, gff, icons, menuwindow, ravager, ravmaps, ravui, savepages, sequelicons  # noqa: E402
+from dsloader import art, gff, icons, menuwindow, owncolors, ravager, ravmaps, ravui, savepages, sequelicons  # noqa: E402
 from dsloader.files import find_file
 
 SL = os.environ.get("DSUN_SL")
@@ -98,6 +98,20 @@ class MadeTests(unittest.TestCase):
         made = ravui.made(changed, self.sl, [self.region], stock)
         self.assertNotIn(("ICON", 18101), made)
         self.assertIn(("BMP ", 10000), made)
+
+    def test_the_pictures_keep_shattered_lands_own_colors_for_recompiled(self):
+        with owncolors.kept():
+            ravui.made(self.sequel, self.sl, [self.sequel[ravui.PALETTE]])
+            self.assertEqual([[p.own for p in row] for row in owncolors.restored([[200, 200]])], [[7, 7]])
+
+    def test_the_sequels_own_stone_gets_shattered_lands_colors_dot_by_dot(self):
+        # (0 is clear in either; 85 is one its areas change)
+        ours, theirs = icons.encode([[1, 2, 0], [3, 4, 5]]), icons.encode([[7, 9, 9], [0, 85, 8]])
+        for key in ravui.AGAIN:
+            with owncolors.kept():
+                ravui.made({**self.sequel, ("BMP ", key[0]): ours}, {**self.sl, ("BMP ", key[1]): theirs}, [self.region])
+                rows = owncolors.restored([[1, 2, None], [3, 4, 5]])
+                self.assertEqual([[getattr(p, "own", 0) for p in row] for row in rows], [[7, 9, 0], [0, 0, 8]], key)
 
     def test_no_files_no_chunks(self):
         self.assertEqual(ravui.chunks(self.sequel, None, "/nowhere"), {})

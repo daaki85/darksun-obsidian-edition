@@ -7874,7 +7874,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "My father puts leaves in the soup. It's not bad, once you stop looking at it.",
+          "text": "My father puts leaves in the soup. He says you stop looking at them after a while.",
           "if": "Heir home",
           "answers": [
             {"text": "  How's your arm?", "next": "arm"},
@@ -7904,7 +7904,7 @@
         },
         {
           "id": "arm",
-          "text": "It itches. But it hasn't moved by itself since I got here.",
+          "text": "It itches. But it's stopped moving by itself.",
           "answers": [
             {"text": "  Do you miss home?", "next": "home", "unless": "Daughter dead"},
             {"text": "  Do you miss home?", "next": "home-dead", "if": "Daughter dead"},

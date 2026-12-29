@@ -40,7 +40,7 @@ class TableTests(unittest.TestCase):
         self.assertEqual(ravhigh.FIRST, ravspells.RESTORE_YOUTH + 1)
         self.assertEqual(sorted(ravhigh.LEVELS.values()), [6] + [8] * 6 + [9] * 3)
         self.assertEqual(ravlog.SPELLS_END, ravhigh.SPELLS_END)
-        self.assertEqual(ravhigh.SPELLS_END, 338)
+        self.assertEqual((ravhigh.PRIESTS, ravhigh.SPELLS_END), (range(338, 342), 342))
         self.assertEqual(set(ravager.RAV_NEW_WIZARD_SPELLS), set(ravspells.SPELLS) | set(ravhigh.SPELLS))
 
     def test_helper_tables(self):
@@ -95,7 +95,7 @@ class TableTests(unittest.TestCase):
         self.assertNotIn(b"foo.bat", b"".join(got.values()))
 
     def test_patches(self):
-        """The spell limit's three compares (148h, 328: the game's last spell 327) made 338, and Laeral's two
+        """The spell limit's three compares (148h, 328: the game's last spell 327) made 342, and Laeral's two
         sites, each the routine DSCLOG2's site table names; the effect records name Iron Body and Immunity to
         Undeath."""
         src = helper_source()
@@ -108,7 +108,7 @@ class TableTests(unittest.TestCase):
             self.assertEqual(len(p.original), len(p.replacement), p.name)
             if p.name.startswith("high_limit"):
                 self.assertEqual(p.original[-2:], b"\x48\x01")
-                self.assertEqual(p.replacement[-2:], (338).to_bytes(2, "little"))
+                self.assertEqual(p.replacement[-2:], (342).to_bytes(2, "little"))
             else:
                 self.assertEqual(p.replacement[:3], bytes((0xCD, ravager.VEC_SITE, {"hs_summon": 168, "hs_blade": 169, "hs_limit": 175, "hs_mislead": 168, "hs_lure": 168}[p.name])))
         self.assertRegex(src, r"\nhs_blade_name +db \"Laeral's Blade\", 0, 0")  # (16 bytes: a creature's name)
@@ -116,7 +116,7 @@ class TableTests(unittest.TestCase):
         self.assertEqual(effects[4 * 31:4 * 31 + 10], b"Iron Body\0")
         self.assertEqual(effects[5 * 31:5 * 31 + 12], b"Undead Ward\0")
         for name, value in (("HS_IRON_EFFECT", 117), ("HS_WARD_EFFECT", 118), ("HS_LAERAL", "NS_FIRST + 12"),
-                            ("HS_END", "NS_FIRST + NS_COUNT"), ("HS_MISLEAD", "NS_FIRST + 17"),
+                            ("HS_END", "NP_END"), ("HS_MISLEAD", "NS_FIRST + 17"),
                             ("NS_MISLEAD_AT", "0x36"), ("NS_MISLEAD_BIT", "0x80"), ("MISLEAD_EFFECT", 53)):
             self.assertRegex(src, r"\n%s +equ %s\b" % (name, re.escape(str(value))))
 
@@ -159,6 +159,19 @@ class GameFileTests(unittest.TestCase):
                 continue
             if len(item) >= 0x12:
                 self.assertFalse(0x148 <= struct.unpack_from("<H", item, 0x10)[0] <= ravhigh.SPELLS_END, number)
+
+    def test_area_spells_reach_an_area(self):
+        """Sunburst and Volcanic Circle are aimed at a spot and reach the squares round it, as Fireball: with
+        their templates' bytes each struck one creature (played 2026-12-28)."""
+        chunks = ravhigh.chunks(self.game, [(1, (0, 0, 0))], [(0, 0, 0)] * 256)
+        storm, swarm = chunks[("DATA", ravhigh.TEMPEST)], self.game[("DATA", ravhigh.METEOR_SWARM)]
+        self.assertTrue(swarm[ravhigh.USE] & ravhigh.AIMED_AGAIN)  # (four meteors, each aimed; Tempest is one storm)
+        self.assertEqual(storm[ravhigh.USE], ravhigh.AIMED_ONCE)
+        self.assertEqual(storm[ravhigh.REACH], swarm[ravhigh.REACH])
+        for spell in (ravhigh.SUNBURST, ravhigh.VOLCANIC_CIRCLE):
+            record = chunks[("DATA", spell)]
+            self.assertEqual(record[ravhigh.TARGET], ravhigh.AIMED)
+            self.assertEqual(record[ravhigh.REACH:ravhigh.REACH + 1], ravhigh.FIREBALLS)
 
     def test_copy_has_them(self):
         chunks = ravhigh.chunks(self.game, [(1, (0, 0, 0))], [(0, 0, 0)] * 256)

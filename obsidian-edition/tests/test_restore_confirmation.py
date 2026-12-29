@@ -22,7 +22,7 @@ from test_namedsaves import earlier, save
 
 
 def ravager_save(name):
-    return build_gff({ravager.SHEETS_CHUNK: bytes(ravager.SHEETS_COUNT * ravager.SHEET_SIZE),
+    return build_gff({("SAVE", 5): bytes(4 * ravager.CREATURE_SIZE), ravager.SHEETS_CHUNK: bytes(ravager.SHEETS_COUNT * ravager.SHEET_SIZE),
                       namedsaves.NAME_CHUNK: name.encode() + b"\0"})
 
 

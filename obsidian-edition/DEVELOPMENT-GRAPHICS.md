@@ -132,9 +132,15 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   twelve (`icons.SHINE`'s last: the Helm of Might, Soulcrusher, the magic arrows, El's Drinker, Balk's Staff,
   El's Shield, the Helm of Contemplation, the Quicksilver Glove, three wands' and necklaces'), in the sequel
   every such magic item (`ravglow`'s WEAK: the Cahulaks +3, Bloodletter, the Helm of Domination, Promere's
-  Armor, the Fire Ruby...). Potions, fruit, doors, spellbooks and scrolls are left as both games have them.
+  Armor, the Fire Ruby...). Potions, fruit, doors, spellbooks and scrolls were left as both games have them; those that lay still shine since 2026-12-29 (below).
   `RAV_SKIP=shine_match` leaves (2) and the sequel's (4) out. Tests: `tests/test_ravglow.py` (with both games:
   every paired item's colour checked in the copy).
+- **The last magic items without a shine** (Daaki's ask, 2026-12-29): `dsloader/stillshine.py` gives a few cycled dots to every magic
+  item that still has fewer than three: Shattered Lands' spell scrolls, 15 magic fruits, six psionic rings and two Helms +1, the sequel's one-use
+  scrolls, 15 fruits and a potion, and six of the areas' own items (`areaitems.shining`). Scrolls shine blue at the ends of their rods, as the
+  sequel's spell scrolls do; psionic rings violet; the rest in the color nearest their own, and a fruit both games have alike in both. Nothing a plain item shows changes: the spell scrolls and the Helm +1, whose pictures plain letters and
+  a plain Helm share, get copies (pictures 2970 and 2971). An area's item shines only if it is magic, so the Old Metal Helm keeps its secret, though it is drawn as Grey's Scale's
+  helm. Doors, walls, traps and the Grappling hook stay still. Tests: `tests/test_stillshine.py`.
 - **No magic item fire by default** (the user's ask, 2026-11-29: an earlier audit found too many of SL's in fire;
   the user: SL's colour wins, but an item SL has from the sequel keeps the sequel's). A survey of the stock
   pictures showed the fire left came from the Loader's own choices (`icons.ICONS`, `icons.SHINE`, `ravgear.MAGIC`,
@@ -512,6 +518,12 @@ three sites (`RAV_SKIP=fig_wide_all,fig_wide,fig_keep`) draws none: the control.
 [log](../playtest/logs/2026-11-26-ravager-figure-shadows.md).
 Tests: `tests/test_ravshadows.py`.
 
+**On Dark Sun Recompiled** shade, dust and see-through figures are shown in full color ([its
+notes](https://github.com/daaki85/darksun-recompiled/blob/main/docs/SHATTERED-LANDS-WIDE.md#soft-shade-dust-and-see-through-figures)).
+It knows them by how they are drawn: a dot read and written in place, one plane at a time, with DS:BX on DARK (`SPANS_FLUSH`, `WS_FLUSH`), FS
+the far block and ES:BP the dot (`PUFF_DRAW`), or BL the color under and BH the figure's (`GHOST_DRAW`, whose arguments it reads at [BP+6] on).
+Change one of these and `soft_mark` or `see_through_dot` there needs the same change, or that effect falls back to the nearest of the 256.
+
 ## Dust
 
 ([In the features page](FEATURES.md#dust).)
@@ -870,6 +882,9 @@ whole area in both games, so the view panning changes nothing (#1162). The helpe
 ones, from the block after the mark `WLD1` in the tail (a helper without it gets no world lights). At night the
 top bit of a thing's kind byte (`LIT`) says it stands in a light, for the shot rule `NIGHT_HIT`
 ([CHARACTERS](DEVELOPMENT-CHARACTERS.md#day-and-night-rules)); `lit_things` sets it and the light code masks it off.
+**Recompiled's wider light** (2026-12-29): while its wide map draws the *Player's Handbook*'s reaches (p. 118, Table 63) it writes `BOOK` at FFFE4h
+(`nighttint.BOOK_AT`), and `lit_things` and `dark_things` take `worldlights.BOOK` for the radii, with campfires and bonfires told by picture
+(`BOOK_FIRES`; keep it the same as `fire_kind` in Recompiled's `runtime/wide_glow.h`). No mark, as in DOSBox: the helper's `light_sizes.inc`.
 
 **People's lights** (`npclights.py`). 49 placements (30 in SL, 19 in the sequel), keyed by the region, the
 placement's number in the region's `ETAB` and its stock object, with the light's profile and its square; read from

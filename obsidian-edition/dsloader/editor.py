@@ -73,7 +73,9 @@ class Editor:
         self.photos = []
         self.x11 = root.tk.call("tk", "windowingsystem") == "x11"
         self.zoom = 1
-        self.neighbour = self.space = self.panning = False
+        self.space = self.panning = False
+        self.neighbour = 0  # the number of the map shown in place of this one, at the other end of a door
+        self.door_focus = 0  # the door found last, by its place among the layout's
         self.surface = ttk.Frame(root)
         self.surface.pack(expand=True)
         ttk.Label(self.surface, text="Dark Sun area editor", font=("TkDefaultFont", 18, "bold")).pack(pady=10)
@@ -239,7 +241,7 @@ class Editor:
 
     def view_controls(self):
         state = (self.grid.get(), self.blocks.get(), self.zoom, self.neighbour, self.layout["area"],
-                 self.layout.get("door", {}).get("from"), self.view.on)
+                 [door["from"] for door in areas.doors(self.layout)], self.door_focus, self.view.on)
         if getattr(self.viewbar, "state", None) == state:
             return
         self.viewbar.state = state
@@ -251,11 +253,11 @@ class Editor:
         for z in (3, 2, 1):
             self.menu.button(self.viewbar, f"{z}x", lambda n=z: self.set_zoom(n),
                              active=self.zoom == z).pack(side="right", padx=1)
-        if "door" in self.layout:
-            other = self.layout["area"] if self.neighbour else self.layout["door"]["from"]
+        if here := self.doors_here():
+            other = self.layout["area"] if self.neighbour else self.door_in_view()[1]["from"]
             self.menu.button(self.viewbar, f"Back {other}" if self.neighbour else f"View {other}",
-                             self.flip, active=self.neighbour).pack(side="left", padx=(6, 1))
-            self.menu.button(self.viewbar, "Locate", self.locate).pack(side="left")
+                             self.flip, active=bool(self.neighbour)).pack(side="left", padx=(6, 1))
+            self.menu.button(self.viewbar, "Next door" if len(here) > 1 else "Locate", self.next_door).pack(side="left")
         self.view.controls(self.viewbar)
 
     def toggle(self, var):
@@ -287,6 +289,9 @@ class Editor:
         borrowed, tried = areaart.Imports(stock), copy.deepcopy(layout)  # (the story gives counters: Save's to keep)
         region, _ = stock.build(tried, borrowed=borrowed)
         chunks = dict(stock.scripts)
+        # (a map a door leads to can have been deleted since: this one still opens, and Check area tells)
+        areas.put_doors(tried, [door for door in areas.doors(tried) if door["from"] not in areas.FREE[stock.game]
+                                or areas.added(stock.game, door["from"])])
         areas.doorway(chunks, tried)
         if compiled:  # (a map brought back may be half made)
             areastory.compile_story(borrowed, region, chunks)
@@ -302,7 +307,8 @@ class Editor:
         self.donor.set(str(layout["source"]))
         self.mode.set(MODES[0])
         self.zoom = 1
-        self.neighbour = self.panning = self.space = False
+        self.panning = self.space = False
+        self.neighbour = self.door_focus = 0
         self.door_drag = self.pending = None
         self.testing = False
         if hasattr(self, "view"):
@@ -316,7 +322,7 @@ class Editor:
         self.map.yview_moveto(0)
         self.draw()
         self.tools()
-        if path and "door" in self.layout:
+        if path and areas.doors(self.layout):
             self.root.update_idletasks()
             self.locate()
 
@@ -324,6 +330,11 @@ class Editor:
         stock = stock or self.stock
         return sorted(n for n in areas.SLOTS[stock.game] - areas.FREE[stock.game]
                       if stock.filename(n) in stock.files)
+
+    def neighbours(self):
+        """The maps a door can lead to: the game's own, and the added ones that are saved."""
+        added = {data["area"] for _, data in areas.saved_layouts(self.stock.game, self.path, sure=False, read=areas.read_numbers)}
+        return sorted({*self.numbers(), *added & areas.FREE[self.stock.game]} - {self.layout["area"]})
 
     def map_labels(self, stock):
         return [areaeditmaps.label(stock.game, n) for n in self.numbers(stock)]
@@ -528,7 +539,10 @@ class Editor:
             if dialog:
                 dialog.kept()
             layout = dialog.data if dialog else self.layout
-            issues = areacheck.check(self.stock, layout, self.region)
+            others = {path.name: data for path, data in areas.saved_layouts(self.stock.game, self.path, sure=False)}
+            file = self.path.name if self.path else None
+            issues = areacheck.check(self.stock, areas.entered(layout, others.values()), self.region,
+                                     areaset.abroad({**others, file: layout}, file))
         except ERRORS as error:
             messagebox.showerror("Check area", str(error))
             return
@@ -682,11 +696,11 @@ class Editor:
 
     def visit(self, issue, layout, dialog=None):
         if not issue.square:
-            if not dialog and "door" in layout:
+            if not dialog and areas.doors(layout):
                 self.draw_with(self.doors)
             return
         if self.neighbour != issue.neighbour:
-            self.flip()
+            self.flip(issue.neighbour)
         if issue.actor is not None:
             self.switch("Objects")
             at = layout["actors"][issue.actor]["at"]
@@ -805,12 +819,8 @@ class Editor:
     def draw(self):
         if not self.layout:
             return
-        self.borrowed = areaart.Imports(self.stock)
-        self.region, extra = self.stock.build(self.layout, borrowed=self.borrowed)
+        self.borrowed, self.region, self.files = areapiece.drawn(self.stock, self.layout)
         n = self.layout["area"]
-        if self.stock.game == "wotr":
-            extra.update(areaart.fountain_art(self.stock, self.region["PAL ", n]))
-        self.files = art.Files(chunks=[self.region, extra, self.borrowed.chunks, self.stock.objects])
         self.pal = self.files.get("PAL ", n)
         self.placed = list(OBJECT.iter_unpack(self.region["ETAB", n]))
         # Keep stock numbers in selection, move, script and save operations.
@@ -820,11 +830,11 @@ class Editor:
             self.placed = [(*row[:4], originals.get(row[4], row[4])) for row in self.placed]
         shown = self.files
         abroad = self.doors.abroad()
-        if "door" not in self.layout and not abroad:
-            self.neighbour = False
+        if not abroad and self.neighbour not in [door["from"] for door in areas.doors(self.layout)]:
+            self.neighbour = 0
         if self.neighbour:
-            n = abroad or self.layout["door"]["from"]
-            shown = art.Files(chunks=[self.stock.region(n), self.stock.objects, self.stock.scripts])
+            n = self.neighbour
+            shown = areapiece.shown(self.stock, n)
         elif not self.show_shadows and hasattr(self.borrowed, "lit_ground"):
             lit = dict(self.region)
             lit.update(self.borrowed.lit_tiles)
@@ -842,6 +852,8 @@ class Editor:
             self.tools()
         self.refresh_map()
         name = self.shown.get(("RNME", n), b"").rstrip(b"\0").decode("cp437")
+        if not self.neighbour:
+            name = self.layout.get("name") or name
         if not name and (self.neighbour or n == self.layout["source"]):
             name = areaeditmaps.name(self.stock.game, n)
         label = "Neighbour" if self.neighbour else "Area"
@@ -865,9 +877,31 @@ class Editor:
     def door_keys(self):
         return ("outside", "leave") if self.neighbour else ("inside", "enter")
 
-    def flip(self):
+    def doors_here(self):
+        """[(its place among the layout's, the door)] of those with an end on the map that shows."""
+        return [(i, door) for i, door in enumerate(areas.doors(self.layout)) if self.neighbour in (0, door["from"])]
+
+    def door_in_view(self):
+        here = self.doors_here()
+        return next(((i, door) for i, door in here if i == self.door_focus), here[0])
+
+    def next_door(self):
+        here = self.doors_here()
+        self.door_focus = next((i for i, _ in here if i > self.door_focus), here[0][0])
+        self.view_controls()
+        self.locate()
+
+    def flip(self, to=None):
+        """Show the other end of the door found last, or the map TO (0: this one)."""
+        if to is None:
+            to = 0 if self.neighbour else self.door_in_view()[1]["from"]
+        try:
+            if to:
+                areapiece.shown(self.stock, to)
+        except ERRORS as error:
+            return messagebox.showerror(f"Map {to}", str(error))
         self.let_go()
-        self.neighbour = not self.neighbour
+        self.neighbour = to
         self.selected = None
         self.draw()
         self.locate()
@@ -875,7 +909,7 @@ class Editor:
 
     def locate(self):
         rect, point = self.door_keys()
-        door = self.layout["door"]
+        self.door_focus, door = self.door_in_view()
         x, y, w, h = door[rect]
         u, v = door[point]
         cx = (min(x, u) + max(x+w, u+1)) / 2
@@ -888,9 +922,10 @@ class Editor:
         self.map.delete("door")
         self.door_labels = {}
         markers = []
-        if "door" in self.layout and not self.doors.active:
+        several = len(areas.doors(self.layout)) > 1
+        for i, door in self.doors_here() if not self.doors.active else ():
             for key, text, colour in zip(self.door_keys(), ("Door", "Arrival"), ("#5affda", "#fff36a")):
-                markers.append((key, text, colour, self.layout["door"][key]))
+                markers.append(((key, i), f"{text} {i+1}" if several else text, colour, door[key]))
         if not self.neighbour:
             for i, trigger in enumerate(self.layout.get("triggers", []), 1):
                 markers.append((i, f"Trigger {i}", "#ffaf68", trigger["rect"]))
@@ -931,8 +966,7 @@ class Editor:
         w, h = mark[2:] or (1, 1)
         mark[:2] = [max(0, min(COLS-w, col-dx)), max(0, min(ROWS-h, row-dy))]
         self.mark_door()
-        label = "door" if key in ("inside", "outside") else "arrival" if isinstance(key, str) else \
-            "night lane" if isinstance(key, tuple) else "trigger"
+        label = {"inside": "door", "outside": "door", "lane": "night lane"}.get(key[0], "arrival") if isinstance(key, tuple) else "trigger"
         self.status.set(f"Moving {label} to square {mark[0]}, {mark[1]}")
 
     def drop_door(self):
@@ -940,6 +974,7 @@ class Editor:
         if not self.nothing_done():
             try:
                 areas.doorway(dict(self.stock.scripts), self.layout)
+                areas.apart(self.layout)
             except ERRORS as e:
                 self.take_back()
                 return messagebox.showerror("Check the doorway", str(e))
@@ -1051,12 +1086,24 @@ class Editor:
         return False
 
     def rename(self):
-        old = self.files.get("RNME", self.layout["area"]).rstrip(b"\0").decode("cp437")
-        name = self.menu.ask(self.root, "Area name", "Name (up to 15 characters)", old)
-        if name is not None:
-            self.before()
+        """The map's name: Wake of the Ravager's own, shown in its game menu, and what the Journal calls a map in either game."""
+        most, old = (15 if self.menu.rav else 30), self.layout.get("name", "")
+        if self.menu.rav and not old:
+            old = self.files.get("RNME", self.layout["area"]).rstrip(b"\0").decode("cp437")
+        name = self.menu.ask(self.root, "Map name", f"Name (up to {most} characters)", old)
+        if name is None:
+            return
+        name = name.strip()
+        try:
+            if len(name.encode("cp437")) > most or self.menu.rav and not name:
+                raise ValueError
+        except ValueError:  # (a letter the game doesn't have is one, too)
+            return messagebox.showerror("Map name", f"Use up to {most} plain letters, numbers and spaces.")
+        self.before()
+        self.layout.pop("name", None)
+        if name:
             self.layout["name"] = name
-            self.commit()
+        self.commit()
 
     def colour(self):
         def edit(event):
@@ -1078,11 +1125,21 @@ class Editor:
         box.bind("<Button-1>", edit)
         self.menu.show(window)
 
-    def remove_door(self):
+    def remove_door(self, index=0):
         self.before()
-        self.layout.pop("door", None)
+        areas.put_doors(self.layout, [door for i, door in enumerate(areas.doors(self.layout)) if i != index])
         self.commit()
         self.hint()
+
+    def put_door(self, layout, index):
+        """LAYOUT, this map with its door at INDEX drawn or changed, in place of it. Whether it could be built."""
+        self.before()
+        self.layout = layout
+        if done := self.commit():
+            self.door_focus = index
+            self.view_controls()
+            self.locate()
+        return done
 
     @staticmethod
     def door_numbers(label, text):
@@ -1099,13 +1156,15 @@ class Editor:
             raise ValueError(f"{name} needs {words}")
         return numbers
 
-    def door(self):
+    def door(self, index=0):
+        """The numbers of the door at INDEX, or of a new one."""
         if not self.layout:
             return
         fields = {"from": "Neighbour area", "outside": "Door there (x y width height)",
                   "enter": "Arrival here (x y)", "inside": "Door here (x y width height)",
                   "leave": "Arrival there (x y)"}
-        values = self.layout.get("door", {"from": self.layout["source"]})
+        doors = areas.doors(self.layout)
+        values = doors[index] if index < len(doors) else {"from": self.layout["source"]}
         window, panel = self.menu.dialog(self.root, "Two-way doorway")
         inputs = {}
         for i, (key, label) in enumerate(fields.items()):
@@ -1117,22 +1176,20 @@ class Editor:
 
         def apply(remove=False):
             if remove:
-                self.before()
-                self.layout.pop("door", None)
+                if index < len(doors):
+                    self.remove_door(index)
+                return window.destroy()
             else:
                 try:
                     door = {k: self.door_numbers(fields[k], v.get()) for k, v in inputs.items()}
                     door["from"], = door["from"]
-                    if door["from"] == values["from"]:  # ("cleanup", which has no box here, is for that neighbour)
-                        door = {**values, **door}
-                    areas.doorway(dict(self.stock.scripts), dict(self.layout, door=door))
+                    layout = areas.with_door(self.layout, index, door)
+                    areas.doorway(dict(self.stock.scripts), layout)
+                    areas.apart(layout)
                 except ERRORS as e:
                     return messagebox.showerror("Check the doorway", str(e), parent=window)
-                self.before()
-                self.layout["door"] = door
             window.destroy()
-            if self.commit() and not remove:
-                self.locate()
+            self.put_door(layout, index)
             self.hint()
         self.menu.button(panel, "Remove", lambda: apply(True)).grid(row=5, column=0, pady=8)
         self.menu.button(panel, "Apply", apply).grid(row=5, column=1)

@@ -68,8 +68,11 @@ TEMPLATES: Dict[int, int] = {
 # category word (4000h a save halves the damage, 8000h one negates it); the sound as it lands; the area; the
 # damage's kinds (2 fire, 4 cold, 40h acid, 80h electricity, 200h magic); the damage (game.SpellDamage's three
 # bytes: step dice and bonus, base dice and levels a step, sides); the save byte (bit 0 a save allowed)
-USE, RANGE, TIME_DICE, PER_LEVEL, TIME_UNIT, TARGET, CATEGORY, LANDING, AREA, EFFECT, KINDS, DAMAGE, SAVE = (
-    0, 1, 4, 5, 7, 0x0C, 0x11, 0x16, 0x17, 0x19, 0x1A, 0x1C, 0x1F)
+USE, RANGE, TIME_DICE, PER_LEVEL, TIME_UNIT, REACH, TARGET, CATEGORY, LANDING, AREA, EFFECT, KINDS, DAMAGE, SAVE = (
+    0, 1, 4, 5, 7, 9, 0x0C, 0x11, 0x16, 0x17, 0x19, 0x1A, 0x1C, 0x1F)
+AIMED_ONCE, AIMED_AGAIN = 0x06, 0x10  # (+0: Fireball's; the bit that asks for aim after aim, Meteor Swarm's 12h)
+AIMED = 1        # (a target kind: a spot, whoever stands in REACH of it with it: Fireball's)
+FIREBALLS = b"\x50"  # (REACH: 2 squares every way, as Fireball's; Meteor Swarm's 78h is 3)
 TOUCH = 3        # (a target kind: one creature touched, as Spell Immunity's)
 SAVE_SPELL, NO_SAVE = 0xA1, 0xA0  # (a save byte: the spells' save allowed, as Fireball's; none)
 SAVE_HALVES, SAVE_NEGATES = 0x4000, 0xC000  # (the category word: Fireball's, Disintegrate's)
@@ -79,7 +82,7 @@ SUMMONS_USE, OWN_RANGE = 0x07, b"\xff\xff"  # (+0: Summon Shadow's; +1: the rang
 # its own. DSCLOG2's HS_AREAS (in WW_SETUP's copy of the table) puts one for each in a place no record of the game's
 # names (Return to Earth's, Soothe's, Thorns of Binding's, Summon Insects' and Creeping Doom's: their spells name
 # none): (the template's area, the place). Tempest's reaches 3 squares every way from where it lands, as
-# Meteor Swarm's; Volcanic Circle's 2 (its width and height, +6 and +7, made 2).
+# Meteor Swarm's; Volcanic Circle's 2 (its width and height, +7 and +8, made 2).
 AREAS: Dict[int, Tuple[int, int]] = {
     LIGHTNING_STORM: (0x2D, 0x4C), TEMPEST: (0x3A, 0x4D), VOLCANIC_CIRCLE: (0x3A, 0x4E), SUNBURST: (0x36, 0x4F),
     UNDEATH_WARD: (0x20, 0x57)}
@@ -96,15 +99,22 @@ PATCHES: Tuple[Tuple[int, int, bytes], ...] = tuple(
     (LIGHTNING_STORM, DAMAGE, damage(6, 12)),                      # 6d12 (Chain Lightning's 1d6 a level)
     (SUNSTRIKE, KINDS, (0x0200).to_bytes(2, "little")),            # pure magic: fire protection doesn't halve it
     (SUNSTRIKE, DAMAGE, damage(8, 8)),                              # 8d8, a save halves it (Finger of Death's 4000h)
+    # (Meteor Swarm is aimed four times: one Tempest was four, 20d10 each, played 2026-12-28)
+    (TEMPEST, USE, bytes((AIMED_ONCE,))),
     (TEMPEST, CATEGORY, SAVE_NEGATES.to_bytes(2, "little")),        # a save escapes it whole
     (TEMPEST, KINDS, (0x02C4).to_bytes(2, "little")),               # lightning, hail and acid
     (TEMPEST, DAMAGE, damage(20, 10)),                              # 20d10 (the book: obliterated)
     (VOLCANIC_CIRCLE, DAMAGE, damage(8, 10)),                       # 8d10 fire
     (VOLCANIC_CIRCLE, SAVE, bytes((NO_SAVE,))),                     # no save
+    # (Flame Strike's reach is its spot alone, 14h: one creature was burned, played 2026-12-28)
+    (VOLCANIC_CIRCLE, REACH, FIREBALLS),
     (MYSTIC_SHIELD, TARGET, bytes((TOUCH,))),                       # one creature, not the caster alone
     (MYSTIC_SHIELD, TIME_DICE, bytes((ROUND_A_LEVEL[0],))),         # 1 round a level: Minor Globe's 1d1 dropped
     (MYSTIC_SHIELD, PER_LEVEL, ROUND_A_LEVEL[1]),                   #  (it gave a round more, Codex's #928)
     (MYSTIC_SHIELD, TIME_UNIT, ROUND_A_LEVEL[2]),
+    # (Power Word, Blind's target is one creature, 4: Sunburst blinded no one else, played 2026-12-28)
+    (SUNBURST, TARGET, bytes((AIMED,))),
+    (SUNBURST, REACH, FIREBALLS),
     (SUNBURST, TIME_DICE, bytes((0x42,))),                          # 2d4 rounds (the book's for infravision)
     (SUNBURST, PER_LEVEL, bytes(2)),
     (SUNBURST, TIME_UNIT, (60).to_bytes(2, "little")),
@@ -127,11 +137,12 @@ FROM: Tuple[Tuple[int, int, int], ...] = (
 )
 # The program takes a spell of 328 (148h) or more for none: the cast routine (80580h) casts nothing, the caster
 # level routine isn't asked (96E93h: no levels for the time or the dice), the cast's name isn't shown (754D6h).
-# The last two compares made 338 (SPELLS_END); the cast routine's is DSCLOG2's site HS_LIMIT, which makes it 338
+# The last two compares made 342 (SPELLS_END); the cast routine's is DSCLOG2's site HS_LIMIT, which makes it 342
 # too and has a wizard's spell cast with Iron Body on do nothing. An item's power of 148h or more is another kind of power (its own
 # text, 9A9D4h; a weapon's 5D24Eh, a used item's 77D01h), so none of these spells is put on an item: no scroll
 # or book teaches them (the defiler scrolls take the six, ravspells.SPELLS), only a level up's CHOOSE A SPELL.
-SPELLS_END = FIRST + len(SPELLS)
+PRIESTS = range(FIRST + len(SPELLS), FIRST + len(SPELLS) + 4)  # (the 9th- and 10th-level priest spells: ravpriest)
+SPELLS_END = PRIESTS.stop  # (past the last new spell of all)
 GAME_SPELLS_END = 0x148
 LIMIT_SITES = ((0x96E93, "813ef543"), (0x754D6, "813ef543"))
 CAST_LIMIT = (0x80593, "81fa4801")  # (HS_LIMIT's: "cmp dx,148h")
@@ -403,7 +414,8 @@ BIGBY_TEXTS: Dict[int, str] = {
 }
 
 
-def _record(chunks: gff.Chunks, spell: int) -> bytes:
+def stock_record(chunks: gff.Chunks, spell: int) -> bytes:
+    """The sequel's own record of SPELL, whole."""
     data = chunks[("DATA", spell)]
     if len(data) != SPELL_SIZE:
         raise ValueError(f"spell record {spell} is {len(data)} bytes")
@@ -412,10 +424,10 @@ def _record(chunks: gff.Chunks, spell: int) -> bytes:
 
 def record(chunks: gff.Chunks, spell: int) -> bytes:
     """Spell SPELL's 73-byte record, from the sequel's own records (CHUNKS, its RESOURCE.GFF's)."""
-    out = bytearray(_record(chunks, TEMPLATES[spell])[:RECORD])
+    out = bytearray(stock_record(chunks, TEMPLATES[spell])[:RECORD])
     for which, at, other in FROM:
         if which == spell:
-            out[at] = _record(chunks, other)[at]
+            out[at] = stock_record(chunks, other)[at]
     for which, at, value in PATCHES:
         if which == spell:
             out[at:at + len(value)] = value

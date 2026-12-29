@@ -15,7 +15,7 @@ import os
 import struct
 from typing import Dict, List, NamedTuple, Optional, Set, Tuple
 
-from . import art, gff, isles, ravdress, sprites
+from . import art, gff, isles, owncolors, ravdress, sprites
 
 
 class Form(NamedTuple):
@@ -49,10 +49,12 @@ FALLEN = 32  # the script's slot for a creature killed
 
 
 def recoloured(picture: bytes, colours: Dict[int, object]) -> bytes:
-    """PICTURE (every frame) in COLOURS, a pair by turns."""
+    """PICTURE (every frame) in COLOURS, a pair by turns, each dot keeping its own color (owncolors)."""
     def pixel(p, x, y):
-        new = None if p is None else colours[p]
-        return new[(x + y) % 2] if isinstance(new, tuple) else new
+        if p is None:
+            return None
+        new = colours[p]
+        return owncolors.Own(new[(x + y) % 2] if isinstance(new, tuple) else new, p)
     count, = struct.unpack_from("<H", picture, 4)
     return sprites.encode_frames([[[pixel(p, x, y) for x, p in enumerate(row)] for y, row in
                                    enumerate(art.decode_frame(picture, i)[2])] for i in range(count)])
@@ -90,6 +92,8 @@ def wake_chunks(objects: gff.Chunks, sl_objects: Optional[gff.Chunks] = None) ->
     """For the Loader's copy of OBJEX.GFF: the jaguar, and from SL_OBJECTS (SEGOBJEX.GFF) the wyvern and the mastyrial."""
     made = {("BMP ", JAGUAR): isles.picture("jaguar", "base", True),
             ("CBMP", JAGUAR): isles.picture("jaguar", "combat", True), ("SCMD", JAGUAR): isles.motion("jaguar", True)}
+    for kind, bank in (("BMP ", "base"), ("CBMP", "combat")):
+        owncolors.paired(made[kind, JAGUAR], isles.picture("jaguar", bank, False))
     for name, colours in COLOURS.items():
         theirs, number = SL_FORMS[name], WAKE_FORMS[name].picture
         try:

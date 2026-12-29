@@ -72,7 +72,7 @@ class TableTests(unittest.TestCase):
             self.assertIn(p.name, names)
             if p.name.startswith("high_limit_"):
                 continue  # (ravhigh's: the game's spell limit raised, no site; test_ravhigh's)
-            if p.name not in ("ns_effects", ravspells.SPHERES_SKIP):
+            if p.name not in ("ns_effects", "np_frame", ravspells.SPHERES_SKIP):  # (np_frame: the game's own code, no site)
                 self.assertEqual(p.replacement[:2], bytes((0xCD, ravager.VEC_SITE)), p.name)
                 self.assertIn(p.replacement[2], {**routine, ravhigh.HS_SUMMON: "hs_summon",
                                                  ravhigh.HS_BLADE: "hs_blade", ravhigh.HS_LIMIT: "hs_limit"}, p.name)

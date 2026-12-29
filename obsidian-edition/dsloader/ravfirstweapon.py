@@ -9,7 +9,7 @@ chatkcha +1; a ranger's plain long sword), so here the weapon becomes a **+1 wea
 - a melee pick: the weapon in hand (the right hand's, as ravager.GEAR_HANDS puts it; else the left's) made it,
   or one put in the right hand where neither holds a weapon; a two-handed one sends what the other hand
   holds to the backpack (a fighter's shield, a gladiator's second long sword); a gladiator's left-hand long
-  sword stays otherwise;
+  sword stays otherwise, but as a short sword +1 where the two are too heavy to hold together (lighter_second);
 - a missile pick (the bow, sling, staff sling, javelin and darts, and the chatkcha, which the sequel's own
   thri-kreen carries in the missile slot): one put in the missile slot, what was there going to the backpack
   (a ranger's bow, a thri-kreen's chatkcha); a bow with the sequel's +1 arrows (as its ranger starts); the
@@ -38,7 +38,7 @@ Every kind the weapon window offers has one its chooser can use (test_every_choi
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
-from . import game, kitpages, kits, restrict, specialize, weaponchoice
+from . import game, kitpages, kits, pickpocket, restrict, specialize, weaponchoice
 
 KIND = specialize.KINDS.index
 MADE_VALUE = 20800  # (a plain weapon made +1: the mod's price of a magic melee weapon's plus, ravgear.MELEE_PLUS)
@@ -242,6 +242,42 @@ def fill_member(gd, member: int, new_items: bool = True) -> List[str]:
             out.append(f"    {who} has +1 arrows with it")
         weaponchoice.bow_ahead(gd, member)
     return out + moved
+
+
+HEAVY = 30  # (the game refuses a second weapon when both weigh more: "CANNOT USE TWO HEAVY WEAPONS", 779CEh)
+
+
+def lighter_second(gd, new_items: bool = True) -> List[str]:
+    """The New characters' left-hand weapon made a short sword +1 (a dagger +1 without the mod's items) where both hands'
+    are heavy: lines for the log. The sequel starts its gladiator with a long sword +1 in each hand, a pair its own rule
+    lets nobody take up again once one is off (played 2026-12-28). Run after the kit's and classes' gear."""
+    types = game.far_pointer(gd.guest, gd.ds, game.ITEM_TYPES_PTR)
+    items = game.far_pointer(gd.guest, gd.ds, game.ITEMS_PTR)
+    sheets = game.table_pointer(gd.guest, gd.ds, game.SHEETS_PTR)
+    read: Callable[[int], bytes] = lambda t: gd.guest.read(types + t * game.ITEM_TYPE_SIZE, game.ITEM_TYPE_SIZE)
+    out: List[str] = []
+    for member in range(game.PARTY_SIZE):
+        rec = gd.creature(member)
+        if len(rec) < game.CREATURE_SIZE or not rec[game.CREATURE_NAME] or not game.being_new(gd, rec):
+            continue
+        held = {item[game.ITEM_SLOT]: (index, item) for index, item, _ in gd._worn(member)
+                if item[game.ITEM_SLOT] in game.WEAPON_HANDS}
+        records = [read(struct.unpack_from("<H", item, game.ITEM_TYPE)[0]) for _, item in held.values()]
+        if len(held) < 2 or not all(len(t) >= game.ITEM_TYPE_SIZE and t[0] & restrict.MELEE
+                                    and struct.unpack_from("<H", t, pickpocket.TYPE_WEIGHT)[0] > HEAVY for t in records):
+            continue
+        index = struct.unpack_from("<H", rec, game.CREATURE_SHEET_INDEX)[0]
+        sheet = gd.guest.read(sheets + index * game.SHEET_SIZE, game.SHEET_SIZE)
+        for what in ("short sword", "dagger"):
+            weapon = choice(gd, sheet, KIND(what), read, new_items)
+            if weapon is not None:
+                place, item = held[game.WEAPON_HANDS[1]]
+                gd.guest.write(items + place * game.ITEM_SIZE, made_over(item, weapon))
+                was = gd.item_name(struct.unpack_from("<H", item, game.ITEM_NAME)[0])
+                out.append(f"{gd.creature_name(member)} starts with {_a(what)} +1 in the second hand, in place of the {was}: "
+                           "two heavy weapons can't be held together")
+                break
+    return out
 
 
 def weapon_first(gd) -> None:

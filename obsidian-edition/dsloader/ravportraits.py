@@ -36,7 +36,7 @@ from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile
 import zlib
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from . import art, gff
+from . import art, gff, owncolors
 from .gamepatch import Patch
 from .files import find_file, opened, without
 
@@ -263,7 +263,7 @@ def emblem(sl_dir: Optional[str], game_dir: Optional[str], sequel: gff.Chunks) -
             return None
         stable = ravitems.stable_colours(sequel, ravitems.region_palettes(game_dir))
         table = ravui.colour_table(art.palette_colours(sl[PALETTE]), stable)
-        return [[0 if p is None else table[p] for p in row] for row in rows]
+        return [[0 if p is None else owncolors.Own(table[p], p) for p in row] for row in rows]
     except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
         without(e)
         return None

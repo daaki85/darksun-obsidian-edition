@@ -190,6 +190,20 @@ class RepairTests(unittest.TestCase):
         self.assertEqual([code for code, _ in was[:3]], [0x5D, 0x22, 0x5E])
         self.assertEqual((len(repair.now), now[0][1][0]), (len(repair.was), sf.MADE))
 
+    def test_the_noted_one_goes_before_its_puff(self):
+        """Three more scripts note one creature and take it away: the same two commands, the taking first."""
+        for script, at in ((49, 0x51C), (90, 0xC9B), (9, 0x109)):
+            repair = next(r for r in sf.REPAIRS if (r.script, r.at) == (script, at))
+            self.assertEqual([o.code for o in gpl.decode(repair.now + b"\x31", b"")][:2], [0x5E, 0x22], script)
+            self.assertEqual(repair.now, repair.was[-11:] + repair.was[:-11], script)
+
+    def test_magera_thanks_end_in_peace(self):
+        """Both goodbyes of the leaders' thanks go to the thanks' own farewell, not to the first meeting's challenge."""
+        both = [r for r in sf.REPAIRS if r.script == 215 and "goodbye" in r.what]
+        self.assertEqual([r.at for r in both], [0x176A, 0x1804])
+        for r in both:
+            self.assertEqual(r.was.replace(b"\x0d\xfc", b"\x18\xa0"), r.now)
+
     def test_ambush_orders_its_own_guards(self):
         # each guard made alone, then the orders to the one made (local big number 40); no kind of
         # guard ordered as a whole; Pehtucl's by his kind
@@ -403,6 +417,28 @@ class ZombieDoorTests(unittest.TestCase):
         self.fail("no exit")
 
     HANDLER, BUTTON = 0x177A, 0x1953
+    def test_stalker_pen_after_pressing_the_button(self):
+        flags = {518: 1, 519: 0}
+        self.assertEqual(self.run_from(0x1C54, flags), [])
+        self.assertEqual(flags[519], 0)
+        self.assertEqual(self.run_from(0x1C54, {518: 1, 519: 1}), [])
+
+    def test_thank_the_elder_returns_to_one_question(self):
+        code = self.out["GPL ", 122]
+        self.assertEqual(gpl.op_at(code, 0x105C, self.types).args, [("n", 0x105F)])
+        self.assertEqual(gpl.op_at(code, 0x432, self.types).args, [("n", 0x18D0)])
+
+    def test_arena_call_does_not_greet_mirlons_party(self):
+        code = self.out["GPL ", 141]
+        jump = gpl.op_at(code, 0x66B, self.types)
+        self.assertEqual(jump.code, sf.JUMP)
+        start = jump.args[0][1]
+        ops = [op for op in gpl.decode(code, self.types) if op.at >= start]
+        self.assertIn(("var", 141, 498), ops[0].args[0][1])
+        self.assertIn(("var", 135, sf.MIRLON_SENT), ops[0].args[0][1])
+        self.assertEqual((ops[2].code, ops[2].args), (sf.JUMP, [("n", 0x7E7)]))
+        self.assertEqual(ops[4].code, 23)
+
     TOLD = "hears a secret door shut and lock."
 
     def test_it_shuts_once_as_the_zombie_dies(self):

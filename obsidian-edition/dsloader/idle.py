@@ -30,7 +30,7 @@ import zipfile
 from functools import partial
 from typing import Callable, Container, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
-from . import art, gff, idlepeople, idlerounds, picturelimit
+from . import art, gff, idlepeople, idlerounds, owncolors, picturelimit
 from .idlebreath import breath, stands
 from .idlerounds import Loop, Rounds
 
@@ -507,7 +507,7 @@ def breathing(picture: bytes, script: bytes, pace: idlepeople.Pace = idlepeople.
     (in as many POSES a side; without any they only breathe)."""
     slots, made = struct.unpack_from(f"<{SLOTS}H", script), steps(script)
     stand = [made[slots[slot]][0] for slot in SIDES]
-    sides = [art.decode_frame(picture, frame)[2] for frame in stand]
+    sides = [owncolors.restored(art.decode_frame(picture, frame)[2]) for frame in stand]
     breaths = [breath(rows, *stands(rows)) for rows in sides]
     places = feet(script, picture)
     loops = stirred(places, stand, frame_count(picture), len(picture) // 2, pace, poses)
@@ -563,7 +563,7 @@ def flying(picture: bytes, script: bytes, spare: Container[Tuple[str, str]] = ()
     count, new = frame_count(picture), []
     own = [frame_size(picture, n) for n in range(count)]
     known = own == [tuple(size) for size in beats["frames"]]
-    source = [art.decode_frame(picture, n)[2] for n in range(count)] if known else []
+    source = [owncolors.restored(art.decode_frame(picture, n)[2]) for n in range(count)] if known else []
     loops: Loops = {}
     for slot, side in ((AWAY, "away"), (EAST, "side"), (TOWARD, "toward")):
         loops[slot], late = [], 0
@@ -631,7 +631,7 @@ def scorpion(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Lo
     if [frame_size(picture, n) for n in range(3)] != [(49, 53), (49, 52), (58, 54)]:
         raise ValueError("not the mastyrial's own frames")
     e = 2  # the room round them
-    toward, away, side = (room(art.decode_frame(picture, n)[2], e) for n in range(3))
+    toward, away, side = (room(owncolors.restored(art.decode_frame(picture, n)[2]), e) for n in range(3))
     made = []
     for way in (-1, 1):  # the tail back and the claws open, the tail over and the claws shut
         rows = moved(toward, lambda x, y: y < 20 + e and x < 38 + e, lambda x, y: (way * (2 if y < 9 + e else 1), 0))
@@ -672,13 +672,15 @@ def jaguar(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Loop
     from . import isles
     wake = picture != isles.picture("jaguar", "base", False)
     more, first, places = isles.picture("jaguar", "idle", wake), frame_count(picture), feet(script, picture)
+    if wake:
+        owncolors.paired(more, isles.picture("jaguar", "idle", False))
     drawn = iter(range(first, first + frame_count(more)))
     away, side = (list(itertools.islice(drawn, len(SWING[wake]) - 1)) for _ in range(2))
     ribs, chest_and_head, head, *tail = drawn
     bank, new = isles.bank("jaguar", wake), []
     for n, (x, y) in enumerate(bank["idle"], first):
         stands = 1 if n in away else 2 if n in side else 0
-        rows, x = level(art.decode_frame(more, n - first)[2], x, frame_size(picture, stands)[0] // 2 - bank["base"][stands][0])
+        rows, x = level(owncolors.restored(art.decode_frame(more, n - first)[2]), x, frame_size(picture, stands)[0] // 2 - bank["base"][stands][0])
         new.append(rows)
         places[n] = (x, y)
     ups, swayed, rising, swaying, sinking = RAISED[wake]

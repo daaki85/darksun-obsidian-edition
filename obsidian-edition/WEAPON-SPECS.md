@@ -161,8 +161,8 @@ large target `(1d20 for 1d8: a large target, grand mastery)`.
 ## Choosing at creation
 
 After you press **DONE** on the creation screen, the [weapon window](#at-a-level-gained) opens for every
-warrior, and for a Battle Mage, Crusader, Mind Warrior or Swashbuckler. It comes after a preserver's spells and
-everyone's [psionic powers](FEATURES.md#psionic-powers-at-creation). [Who picks what](#who-picks-what) has the
+warrior, and for a Battle Mage, Crusader, Mind Warrior or Swashbuckler. It comes after a preserver's spells,
+everyone's [psionic powers](FEATURES.md#psionic-powers-at-creation) and a ranger's [species enemy](CHARACTERS.md#species-enemies). [Who picks what](#who-picks-what) has the
 number of picks. If your warrior has a second class, the window shows only what that class can use too.
 
 In Dark Sun Recompiled's wide view, the creation screen's **WEAPONS** button opens the same window before DONE.

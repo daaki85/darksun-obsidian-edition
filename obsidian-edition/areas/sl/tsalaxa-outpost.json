@@ -2234,7 +2234,7 @@
               "next": 52,
               "actions": [
                 {
-                  "message": "The matriarch steps up. 'What did you call our daughter, the night she was born? Go on. Everyone is listening.'"
+                  "message": "The matriarch calls down the passage. 'What did you call our daughter, the night she was born? Go on. Everyone is listening.'"
                 }
               ]
             }
@@ -3402,13 +3402,20 @@
       "unmasked": {"level": 9, "hp": 65, "ac": 0, "thac0": 11, "xp": 3000},
       "loot": [{"gift": "Lantern of Continual Darkness"}],
       "caught": {"actions": [{"say": "You would rob me in my own hall?!"}]},
+      "attacked": {
+        "unless": "Patriarch unmasked",
+        "actions": [
+          {"set": "Patriarch unmasked"},
+          {"message": "The patriarch's face sags like melting wax. Under it is something pale and smooth!"},
+          {"reveal": ["self", "Hall masks"]}
+        ]
+      },
       "killed": {
         "unless": "Patriarch unmasked",
         "actions": [
           {"set": "Patriarch unmasked"},
-          {
-            "message": "The patriarch hits the floor, and his face sags like melting wax. Under it is something pale and smooth!"
-          }
+          {"message": "The patriarch's face sags like melting wax. Under it is something pale and smooth!"},
+          {"reveal": ["self", "Hall masks"]}
         ]
       }
     },
@@ -6610,7 +6617,7 @@
     },
     {
       "rect": [60, 51, 7, 7],
-      "if": ["Patriarch unmasked", "Matriarch dead"],
+      "if": ["Patriarch unmasked", "Matriarch dead", {"gone": "Audience"}],
       "unless": "Signet given",
       "actions": [
         {"message": "The patriarch's signet ring lies on the floor of the hall."},

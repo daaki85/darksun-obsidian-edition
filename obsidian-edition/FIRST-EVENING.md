@@ -55,7 +55,8 @@ A fight goes in rounds, and everyone has one turn in each.
 An attack ends the turn by itself. It also helps to know this:
 
 - **Don't walk away from an enemy who stands beside you.** They get a free blow at your back.
-- **Someone at 0 hit points is Out Cold, not dead.** They wake up when the fight is won.
+- **At 0 hit points a companion is Out Cold and [bleeding](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead).**
+  Heal them or bind their wounds before they reach -10. Survivors wake when the fight ends.
 - **Losing?** Press **F9**, then **Enter**, and you are back before the fight. Once all four are down it's too late for
   that. Then choose **LOAD SAVED GAME** on the title menu, **QUICK**, the line that begins with "Auto", and **LOAD**.
 - **Still too hard?** Press **Esc**, choose **Options** and move **GAME DIFFICULTY** to Easy before you walk out to the

@@ -1,10 +1,11 @@
 import os
 import unittest
+from unittest.mock import patch
 from itertools import permutations, product
 from pathlib import Path
 from zipfile import ZipFile
 
-from dsloader import art, classoutfits, game, gff, kitpages, partyweapons, spritegear as sg, sprites
+from dsloader import art, classoutfits, game, gff, kitpages, owncolors, partyweapons, spritegear as sg, sprites
 
 
 # Legal creation builds, including the six three-class Druid combinations.
@@ -1039,6 +1040,49 @@ class ElfOutfitTests(unittest.TestCase):
             fallen = classoutfits.frames(role, True, 2059)[13]
             self.assertNotIn((2, 15), {(a, b) for a, b, _ in fallen.cloak})
             self.assertIsNone(fallen.image[15 + 4][2 + 4])
+
+    def test_a_preserver_thief_has_a_dark_violet_hood(self):
+        for model in (*classoutfits.ELVES, *classoutfits.HALF_ELF_SOURCES):
+            for role in ("Preserver/Thief", "Fighter/Preserver/Thief", "Preserver/Psionicist/Thief"):
+                for combat in (False, True):
+                    for f, frame in enumerate(classoutfits.frames(role, combat, model)):
+                        with self.subTest(model=model, role=role, combat=combat, frame=f):
+                            rows = frame.image[::-1] if combat and f == 13 else frame.image  # (fallen: the head is down)
+                            top = next(y for y, row in enumerate(rows) if any(isinstance(p, owncolors.Own) for p in row))
+                            hood = [p for row in rows[top:top + classoutfits.HOOD_ROWS] for p in row]
+                            self.assertFalse(classoutfits.PURPLE.intersection(p for p in hood if not isinstance(p, owncolors.Own)))
+                            own = {p.own for p in hood if isinstance(p, owncolors.Own)}
+                            self.assertTrue(own and own <= set(owncolors.VIOLETS))
+                self.assertTrue(any(classoutfits.PURPLE.intersection(p for p in row if not isinstance(p, owncolors.Own))
+                                    for row in classoutfits.frames(role, False, model)[0].image))  # (the cloth keeps its purple)
+
+    def test_the_elves_sash_has_folds(self):
+        """Every shade of the half-elves' sash, on the dots it had: only its colors change."""
+        for model, role in product(classoutfits.ELVES, sorted(classoutfits.SASHED)):
+            shades = set()
+            for combat in (False, True):
+                with patch.object(classoutfits, "_folded_sash", side_effect=lambda image, *_: image):
+                    classoutfits.frames.cache_clear()
+                    flat = classoutfits.frames(role, combat, model)
+                classoutfits.frames.cache_clear()
+                for f, (old, new) in enumerate(zip(flat, classoutfits.frames(role, combat, model))):
+                    with self.subTest(model=model, role=role, combat=combat, frame=f):
+                        self.assertEqual([[-1 if p in classoutfits.SASH else p for p in row] for row in old.image],
+                                         [[-1 if p in classoutfits.SASH else p for p in row] for row in new.image])
+                        if "Ranger" in role:  # (the cloak's dark teal is no sash)
+                            self.assertTrue(all(q == 69 for was, now in zip(old.image, new.image) for p, q in zip(was, now) if p == 69))
+                        shades.update(p for row in new.image for p in row if p in classoutfits.SASH)
+            self.assertEqual(shades, set(classoutfits.SASH))
+
+    def test_other_hoods_and_cloaks_stay_as_drawn(self):
+        """A Cleric's cream hood with a purple cloak behind, and Cilla, who has no hood."""
+        with patch.object(classoutfits, "_dark_hood", side_effect=AssertionError):
+            classoutfits.frames.cache_clear()
+            for model, role in ((2059, "Cleric/Preserver/Thief"), (2061, "Cleric/Preserver/Thief"),
+                                (2059, classoutfits.CILLA_ROLE), (2061, "Preserver")):
+                for combat in (False, True):
+                    classoutfits.frames(role, combat, model)
+        classoutfits.frames.cache_clear()
 
     def test_moving_mantle_keeps_underfold_and_fighter_fastening(self):
         for role in classoutfits.ELF_ROLES.values():

@@ -11,6 +11,7 @@ what the Loader reads and writes. The other rule changes are on [the rules page]
 
 - [Weapon specialization](#weapon-specialization)
   - [Weapon specialization in Wake of the Ravager](#weapon-specialization-in-wake-of-the-ravager)
+- [Species enemies](#species-enemies)
 - [Kits](#kits)
 - [Preservers' first spells](#preservers-first-spells)
 - [Psionic powers at creation](#psionic-powers-at-creation)
@@ -227,9 +228,40 @@ thri-kreen's chatkcha, the long sword, a gladiator's second the club; only while
 so a level up and DUAL leave picks unmade, as SL's). EDIT asks only for picks still due; with another race,
 other classes or another kit it clears the old ones first (`ED_FRESH_T`, as `ED_SAME` does in SL). After
 DUAL, `DUAL_KIT` (site 76) calls `WP_ASK`, DSCLOG's `LV_CHECK` there. The Loader then makes a new
-warrior's weapon the +1 of its first pick (`ravfirstweapon.py`). Tests:
+warrior's weapon the +1 of its first pick (`ravfirstweapon.py`). Two heavy weapons in
+hand after that (its gladiator's long swords) become one and a short sword +1 (`lighter_second`). Tests:
 `tests/test_ravweaponpicks.py`, `tests/test_ravfirstweapon.py`, `tests/test_ravkits.py`
 (`test_wp_fill_as_kinds_for`).
+
+## Species enemies
+
+([On the Characters page](CHARACTERS.md#species-enemies).) A ranger's +4 to hit one kind of creature, from the *Player's Handbook* p. 40 and
+*The Complete Ranger's Handbook* pp. 18-20; a Seeker's evil enemy is its p. 72. The nine kinds are wider than the books', so that
+each turns up in both games, and a Seeker has four of them (Daaki's pick, 2026-12-28). Ordinary soldiers are in none, since Wake has about
+200 Draxans, and neither are slimes and golems.
+
+- **Which creature is of which kind**: `speciesenemy.NAMES`, by the creature's name, then `RACES`, by its race. A member of the
+  party counts by race alone. A new creature that belongs to a kind needs its name there.
+- **Where the choice is kept**: the four bytes at +4 of the ranger's sheet. Bits 22-26 hold the kind; bit 30 set and bit 31 clear
+  mark the value as ours. Bits 0-21 are kept free for weapon proficiencies, and 27-29 for later. The games use the place for what a monster
+  is worth, and copy a member's experience there when that is the bigger number, which it never is with bit 30 set. Two things
+  keep it: the patch `enemy_kept_in_dual` (a class change cleared it), and `SHARED_kill_share`, which pays nothing for a member that
+  falls charmed to the foes' side (the game paid the party the low 16 bits of its share as experience: 0 with an enemy alone, but not
+  once bits 0-21 are used).
+- **The to hit**: `SHARED_enemy_hit`, called from the night's (`NIGHT_HIT`), so every attack gets it. It reads `ENEMY_BITS`, half a byte a
+  combatant with a bit for each member, which the Loader keeps (`Enemies`). `hitchance.predict` counts the same 4 for the chance shown.
+- **The window**: `SHARED_enemy_pick`, the weapon window's code in a mode of its own (`LV_ENEMY`), with window 3090, buttons from 0x8E0
+  and background 10989 (`specieswindow.py`). The button ids are its own because the weapon window can open right after it.
+  It opens before the weapon window, which is bigger and hides it. It is 176 × 148 with twelve places, nine of them filled.
+- **A new member's sheet** still has what the last one made in the creation screen had there, so DONE clears it first (Wake: `ED_FRESH_T`).
+- **When it opens**: at creation's DONE (`ENEMY_NEW`), at a level gained as a ranger (`ENEMY_LEVEL`, so at the 2nd after a change of class),
+  and on the map when the Loader asks (`Asking`), once a load for each ranger with no choice. EXIT leaves the choice unmade.
+- **The art**: `species-window.zip` in `dsloader`, one palette index a pixel, 255 clear: `sl-panel`, `sl-face` and `sl-1` to `sl-9`, and the same
+  with `rav-`. They are Codex's (`species-enemy-art/` on `pr-assets`, 6491b66).
+  Their colours are those that every palette of the game shares, since the window opens on any map.
+- On Dark Sun Recompiled's wide screen the window is cut out whole, as the weapon window is (`pick_window` in `runtime/wide_creation.c`).
+
+Tests: `tests/test_speciesenemy.py`.
 
 ## Kits
 
@@ -680,8 +712,9 @@ the count 1 for a stack of more than one whose total fits a word (a bigger one, 
 as it was: paid in full). The sequel's `SELL_COUNT` (DSCLOG2's site 249, 90F83h) does the same with its
 dword price at `[BP-6]` (its offer is `%lu`). Buying a stack, Shattered Lands worked out the price times
 the count in a word (`mov ax,cx / imul bx / movzx eax,ax`, 838ACh for the test against the money and
-838C1h for the charge): those are now `mul bx / push dx / push ax / pop eax` (`stack_cost_test`,
-`stack_cost_charge`). The price under the item was the same word (`imul dx` at 83C0Fh, then sprintf's
+838C1h for the charge): the test is now `mul bx / push dx / push ax / pop eax` (`stack_cost_test`), and
+the charge takes the test's 32 bits, after the thing is given (`purchase_refused`: with the game's table of
+things full the purchase is refused, and the money was kept all the same; the sequel's at 90B39h). The price under the item was the same word (`imul dx` at 83C0Fh, then sprintf's
 `%d$`, DS:2EF8h): now `mul cx` (one item `mov ax,cx / xor dx,dx`, the list's jz at 83BE5h sent there:
 `stack_price_one`) and `PRICE_LINE` (83C13h, `stack_price_line`), which writes DX:AX as "<number>$" in
 the game's buffer at `[BP-56h]` and jumps past the sprintf (its far call left in place, for the

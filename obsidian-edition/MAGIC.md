@@ -359,8 +359,8 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
 |---|---|
 | Preserver 10th | Dome of Invulnerability, Magical Plague, Wall of Ash |
 | Cleric 8th | Reverse Winds (every element) |
-| Cleric 9th | Disruption (air) |
-| Cleric 10th | Insect Host (air) |
+| Cleric 9th | Disruption (air), Mountainous Barrier (earth), Shooting Stars (fire), Storm of Vengeance (water) |
+| Cleric 10th | Insect Host (air), Elemental Swarm (every element) |
 
 #### Other high spells in Wake
 
@@ -389,18 +389,27 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
 
 **Spells of levels 8 to 10 from class level 20**
 
-- **Dome of Invulnerability** keeps spells of levels 1 to 4 away from everyone under it.
+- **Dome of Invulnerability** keeps spells of levels 1 to 4 away from the caster, but not from friends standing close.
 - **Magical Plague** stops everyone in its area from casting for a round per caster level, unless they save.
 - **Wall of Ash** kills whoever stands in it or crosses it, unless they save against death at +6. Keep your party away from it.
-- **Reverse Winds** gives every missile shot into, out of or inside its area −5 to hit, for a round per caster level.
+- **Reverse Winds** gives every missile shot into, out of or inside its area −5 to hit, for 100 rounds per caster level. Neither side is spared.
 - **Disruption** stops the enemies it reaches from casting for the rest of the fight, with no save. It spreads from the point you click, so aim at
   the middle of them.
 - **Insect Host** does 5 damage each round to everyone in its area, and they can't cast in that round.
+- **Mountainous Barrier** raises a wall of rock, as Wall of Stone does. Everyone standing where it rises takes 10d6 damage, or nothing with a save
+  against paralysis. The rock sinks again after a day.
+- **Shooting Stars** does 6d10 to everyone in a wide area, or half with a save at −4. A star then strikes each of up to four enemies there for 48
+  more, with no save.
+- **Storm of Vengeance** is a cloud that stays for 10 rounds and acts at the start of each. First its acid does 1d4+1 to everyone under it. The
+  next round lightning strikes up to six enemies for 8d8, or half with a save. Then hail does 3d10 to everyone. After that nobody under
+  it can cast, and no missile shot into or out of it hits. Aim your other spells before you call it: the storm can hide the target.
+- **Elemental Swarm** calls one great elemental of the caster's own element, with 100 hit points or more. It leaves when the fight ends. You can
+  only have one summoned creature at a time.
 - **Rift** is for monsters only. It gives the undead nine times their hit points on top.
 
 ### The mod's new spells
 
-The mod adds 26 spells to the games. All of them are in this table:
+The mod adds 30 spells to the games. All of them are in this table:
 
 | Spell | Level | Who learns it | Game |
 |---|---|---|---|
@@ -430,6 +439,10 @@ The mod adds 26 spells to the games. All of them are in this table:
 | [Water of Life](#new-priest-spells) | priest 6 | clerics and druids of water | new in Shattered Lands |
 | [Fire Seeds](#new-priest-spells) | priest 6 | clerics and druids of fire | new in Shattered Lands |
 | [Sunstroke](#new-priest-spells) | priest 6 | clerics and druids of fire | new in Shattered Lands |
+| [Mountainous Barrier](#other-high-spells-in-wake) | priest 9 | clerics of earth | Wake of the Ravager |
+| [Shooting Stars](#other-high-spells-in-wake) | priest 9 | clerics of fire | Wake of the Ravager |
+| [Storm of Vengeance](#other-high-spells-in-wake) | priest 9 | clerics of water | Wake of the Ravager |
+| [Elemental Swarm](#other-high-spells-in-wake) | priest 10 | every cleric | Wake of the Ravager |
 
 The eight that are new in Shattered Lands were already in the original Wake of the Ravager.
 
@@ -441,7 +454,8 @@ The eight that are new in Shattered Lands were already in the original Wake of t
 | 2 | from level 3 | | | |
 | 6 | from level 12, in Wake | from level 11 | from level 23, in Wake | from level 27 |
 | 8 | from level 16, in Wake | | | |
-| 9 | from level 18, in Wake | | | |
+| 9 | from level 18, in Wake | cleric from level 23, in Wake | | |
+| 10 | | cleric from level 26, in Wake | | |
 
 **How you learn them.** Priests know their new spells as soon as they have a slot for them. Preservers and Shinobi
 [pick theirs](#learning-preserver-spells), at creation or at a new level. A thief in Wake learns [one at each level](#spell-slots) from 21.
@@ -496,16 +510,18 @@ No scroll or spellbook teaches these ten. You pick them at a new level.
 
 ![Sixth-level priest spell descriptions](docs/new-priest-spells.png)
 
-All ten are of level 6, and work alike in both games.
+These ten are of level 6, and work alike in both games. The four [above level 6](#other-high-spells-in-wake) stand with Wake's other high spells.
 
 - **Heal** (by touch) restores all hit points, and cures disease, blindness and Feeblemind.
 - **Harm** (by touch) leaves the victim with 1d4 hit points and a disease. There is no save. [Healers](KITS.md#healer) and
   [Lifebinders](KITS.md#lifebinder) never learn it.
 - **Restore Youth** (by touch) takes back a year that magic added, for each caster level. [It has the same risk as Haste](CHARACTERS.md#ages).
-- **Blade Barrier** does 8d8 damage to everyone in it or going through it, unless they save. It hurts your own party too.
+- **Blade Barrier** does 8d8 damage to everyone in it or going through it, unless they save. It hurts your own party too, and
+  stays for 3 rounds per caster level.
 - **Whirlwind** stays in one place for a round per caster level, and nothing can be shot or cast through it. When it appears, and at the start of
   each round, everyone in it takes 2d8, or half with a save. Whoever fails the save loses a turn too. It doesn't spare your party.
-- **Wall of Thorns** does 8 plus the victim's AC, with no save, so good armour helps. It hurts your own party too.
+- **Wall of Thorns** does 8 plus the victim's AC, with no save, so good armour helps. It hurts your own party too,
+  and stays for 10 rounds per caster level.
 - **Heartseeker** kills one creature, unless it saves against death. Then it takes half of 4d8. In Wake of the Ravager, Healers and Lifebinders
   never learn it.
 - **Water of Life** (by touch) moves somebody's wounds to you, and leaves you at least 5 hit points. In Wake of the Ravager it is called Waters of
@@ -522,7 +538,7 @@ The spells of [level 6](#new-priest-spells) and of [levels 8 to 10](#other-high-
 | Spell | What it does in both games unless marked |
 |---|---|
 | Abjure | May send a summoned creature away. |
-| Aid | Works as Bless, and gives 1d8 extra hit points. |
+| Aid | Works as Bless, and gives 1d8 extra hit points. When it ends, any hit points above the normal maximum are lost. |
 | Barkskin | Gives a base armour class (AC) of 6, and 1 better for every four levels. Saves are 1 better. |
 | Bestow Curse | The victim saves or is [Cursed](#status-effects) until Remove Curse. Dispel Magic doesn't help. |
 | Bless, Curse | Bless helps your friends, as long as no enemy is close to them. Curse weakens your enemies. See [Blessed and Cursed](#status-effects). |
@@ -583,7 +599,7 @@ The spells of [level 6](#new-priest-spells) and of [levels 8 to 10](#other-high-
 | Conjure Greater Elemental | Calls a stronger elemental to fight for you. |
 | Create Smoke | Blinds everyone in the smoke. |
 | Creeping Doom | Sends a deadly swarm at enemies. |
-| Crumble | Does 1d6 damage to an undead for each caster level. |
+| Crumble | Does 1d6 damage to an undead for every 3 caster levels, 3d6 at most. No save. |
 | Energy Drain | Takes a level from whoever you touch. Each level lost makes saves 2 worse, and losing the last one kills. |
 | Restore | Ends a level drain. |
 | Return to Earth | Turns one undead creature to dust after three rounds, unless it saves. |
@@ -605,7 +621,7 @@ The spells of [level 6](#new-priest-spells) and of [levels 8 to 10](#other-high-
 | Soothe | Gives extra hit points for a time, but −2 to hit. |
 | Spike Growth, Spike Stones | Covers the ground with spikes. Keep your party off it. |
 | Strength of One | Gives the whole group the Strength of its strongest member. |
-| Sunray | Blinds for 1d3 rounds, and hurts the undead as well. |
+| Sunray | Blinds whoever fails a save for 1d3 rounds, and hurts the undead as well. |
 | Symbol of Hopelessness | Its victims can't attack. |
 | Symbol of Pain | Its victims have −4 to hit and 2 less Dexterity, for 2d10 turns. |
 | Symbol of Persuasion | Its victims fight for you, for 2d10 turns. |
@@ -628,7 +644,7 @@ The spells of [level 6](#new-priest-spells) and of [levels 8 to 10](#other-high-
 | Afraid | Runs away, and can't attack or cast. |
 | Charmed | Fights for the caster. |
 | Confused | Each turn runs away, does nothing, fights for either side or acts as usual, by chance. |
-| Berserk | Fights for either side, by chance, and can't cast. |
+| Berserk | Fights for either side, by chance, and can't cast. If Tenser's Transformation is the cause, you still control the character. |
 | Can't attack | Can't attack or cast spells that harm. |
 | Blind | AC 4 worse and −2 initiative. Can't cast spells that need sight. |
 | Acid | Takes 2d4 damage each round. |
@@ -657,7 +673,7 @@ This is what a rest does, in this order:
    heals.
 4. If you have a cleric or a druid of level 5 or more, disease, curses and paralysis are gone, at no cost. With a druid of level 7, poison is too.
 5. Everybody heals 3 hit points and the [bonus for CON](CHARACTERS.md#hit-points). That isn't much, so rest again if someone is badly hurt.
-   Extra hit points above the usual most, as Aid gives them, are gone.
+   Extra hit points above the normal maximum, such as those from Vampiric Touch, are gone.
 6. All slots and all mental energy are back. Lost strength is too, but not for someone diseased.
 
 A priest who is charmed, paralysed, feebleminded or kept from casting can't help.
