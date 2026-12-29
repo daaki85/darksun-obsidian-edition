@@ -1,4 +1,4 @@
-# A full disk, and deaths in a lasting cloud, in both games (2026-12-29)
+# 3.0.4's plays: a full disk, deaths in a cloud, S, T and El's temple (2026-12-29)
 
 For 3.0.4. DOSBox, the mod's branch `claude/release-3-0-4`; the cloud on a trial join with pull request #1890.
 
@@ -27,8 +27,19 @@ Memory edited for each, nothing saved. The scene came once each time, and the ex
 
 Party members killed by the cloud set off nothing.
 
+## S, T and El's temple
+
+- **S in a shop** (Shattered Lands, `selling-junk-celgor`): 9 things sold for 119; pressed again, "NO PLAIN GEAR TO SELL" fits its box.
+- **T on a body with coins** (Shattered Lands, `mikquetzl-dead`, a club made object 1386 and an armour made 1393 in memory): the coins went
+  into the purse, 250 ceramic pieces, and object 1393 into the pack as an item.
+- **El's temple pays once** (the sequel): the five foes put off the map and the payment's routine (GPL 245 at 1730) called by script: 125,000
+  for each member; called again, nothing. The fight itself was not played.
+
 ## Learned
 
 - `ravdice.py` found no saves' folder any more (quick saves read it from the Loader's lock file): it says its own now.
 - `ravload.sh` attaches no Loader: what the Loader writes in the game's memory needs `ravdice.py` beside it.
 - A person's death script can be hung on anyone near with `startat.py AREA COL ROW --run` and a 65h registration.
+- `startat.py --run` takes about two dozen bytes: split a longer script over several jumps.
+- A running play keeps a lock file in its mod folder, and `test_calendar_mailbox` and the journal's tests then fail there: play from
+  another worktree than the one under test.

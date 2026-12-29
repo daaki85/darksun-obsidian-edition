@@ -1169,7 +1169,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-28](2026-12-28-release-3-0-3.md) | The 3.0.3 and 0.3.3 builds before their release: two-handed weapons picked up, Balkazar's temple with four |
 | [2026-12-29](2026-12-29-small-things-clicks.md) | A click inside a small thing's ring takes it, both games |
 | [2026-12-29](2026-12-29-quick-preferences.md) | Both games keep the difficulty and effects volume after F5 and F9 |
-| [2026-12-29](2026-12-29-full-disk-and-clouds.md) | Both games: saving on a full disk, and quest foes killed by a lasting cloud |
+| [2026-12-29](2026-12-29-full-disk-and-clouds.md) | 3.0.4's plays: saving on a full disk, quest foes killed by a lasting cloud, S, T, El's temple |
 | [2026-12-29](2026-12-29-spell-lengths.md) | How long Reverse Winds, Blade Barrier and Wall of Thorns stay, by the books, read from the event queue in both games |
 | [2026-12-29](2026-12-29-alt-roost.md) | Wake’s animation setting across a quick load and Alt at the Roost |
 | [2026-12-29](2026-12-29-fields-gem.md) | The Fields obelisk before and after placing the gem |
