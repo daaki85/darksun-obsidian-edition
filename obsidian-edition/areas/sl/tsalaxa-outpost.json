@@ -6610,7 +6610,7 @@
     },
     {
       "rect": [60, 51, 7, 7],
-      "if": ["Patriarch unmasked", "Matriarch dead"],
+      "if": ["Patriarch unmasked", "Matriarch dead", {"gone": "Audience"}],
       "unless": "Signet given",
       "actions": [
         {"message": "The patriarch's signet ring lies on the floor of the hall."},
