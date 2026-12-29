@@ -1160,7 +1160,9 @@ rectangles in the area scripts, adds party moves to an existing GPL script and g
 GPLI entry so the return trip still works after loading. A save knows a door by that entry, so each door past the
 first has an `id` of its own that stays as others go (`areas.with_door`). `from` can be an added map: that one counts as
 required, whichever of the two is built first, and its encounters' visit flags are cleared on the way out as this map's
-are. The editor shows it as its file was saved (`areapiece.shown`). In Wake of the Ravager a map of rooms (the Mines)
+are. No door may bring the party onto a door another map has there (`areas.apart`):
+the Loader leaves out the map built later, and the editor refuses the door and tells of one in **Check area**. The editor
+shows an added map as its file was saved (`areapiece.shown`). In Wake of the Ravager a map of rooms (the Mines)
 starts with its first room's view limits, and the game's own doors set the right room's after the move. For a party from
 an added map the Loader opens the limits to the whole map instead (`ravview.py`). A new area doesn't
 inherit the source's story scripts. Only commit layouts you made yourself.

@@ -5,6 +5,7 @@ import errno
 import json
 import struct
 from functools import cached_property, lru_cache
+from itertools import product
 from typing import NamedTuple, Optional
 from pathlib import Path
 
@@ -623,6 +624,32 @@ def within(at, rect):
     return rect[0] <= at[0] < rect[0] + rect[2] and rect[1] <= at[1] < rect[1] + rect[3]
 
 
+def ends(layout, here, there):
+    """(the map, what the door has on it) for each door of LAYOUT: its HERE on this map, its THERE on the one it leads to
+    (its two boxes, or its two arrival squares). An unfinished door has none."""
+    return [(area, door[key]) for door in doors(layout) if isinstance(door, dict)
+            for area, key in ((layout.get("area"), here), (door.get("from"), there))
+            if isinstance(door.get(key), list) and len(door[key]) == (4 if key in ("inside", "outside") else 2)]
+
+
+def apart(layout, others=None):
+    """Refuse LAYOUT if a door brings the party onto a door another map has there, its own or that map's: it would be
+    sent straight on. OTHERS: the other maps (the saved ones)."""
+    if others is None:
+        others = [data for _, data in saved_layouts(layout["game"], sure=False, read=read_numbers)] if doors(layout) else ()
+    boxes, arrivals = ends(layout, "inside", "outside"), ends(layout, "enter", "leave")
+    for other in others:
+        if other.get("area") == layout["area"]:
+            continue
+        name = other.get("name") or f"map {other['area']}"
+        for (area, (x, y)), (there, rect) in product(arrivals, ends(other, "inside", "outside")):
+            if area == there and within((x, y), rect):
+                raise ValueError(f"The arrival square {x}, {y} on map {area} is in a door of {name}. Choose one outside it")
+        for (area, (x, y)), (there, rect) in product(ends(other, "enter", "leave"), boxes):
+            if area == there and within((x, y), rect):
+                raise ValueError(f"A door of {name} brings the party to {x}, {y} on map {area}, in this map's door. Move that door")
+
+
 def doorway(chunks, layout, numbers=None, find=None):
     """Register two 6Ah rectangles for each door. Append moves so existing GPL offsets stay put. FIND: the layout
     with an area number, for a door to an added map (the saved ones)."""
@@ -646,7 +673,7 @@ def doorway(chunks, layout, numbers=None, find=None):
             raise ValueError(f"Area {other} has a repeat encounter, which needs scripted exits. Use a trigger with a move")
         near = [each for each in found if each["from"] == other]
         for arrival, rects in (("enter", [each["inside"] for each in found]),
-                               ("leave", [*(each["outside"] for each in near), *(each["inside"] for each in doors(there))])):
+                               ("leave", [each["outside"] for each in near])):
             if any(within(door[arrival], rect) for rect in rects):
                 raise ValueError("Choose an arrival square outside the doorway")
         _door(chunks, layout, door, there, numbers)
@@ -786,6 +813,7 @@ def _install(folder, dos, game, other_folder, paths=None):
     # added, or a script moving the party there; PR #1062), so it is checked again here.
     reasons = stock_slot_reasons(stock)
     dependencies = {}
+    standing = []  # (the maps built so far)
     owners = {}  # {area number: (file, layout)} of the maps to build, for the doors between them
     for name, layout in layouts_of(paths).items():
         owners.setdefault(layout["area"], (name, layout))
@@ -831,6 +859,7 @@ def _install(folder, dos, game, other_folder, paths=None):
             region, art = stock.build(layout, gff.read_gff(data), borrowed)
             apply_art(trial, layout, art)
             doorway(trial, layout, borrowed.numbers, lambda n: owners.get(n, (None, None))[1])
+            apart(layout, standing)  # (the maps that are in already stay: the ones that ship, then the older)
             flags = layout.get("flags", {})
             areastory.validate_flags(stock, flags, taken, layout.get("counters", {}))
             if misplaced := areastory.misplaced({**layout, "game": game}):
@@ -885,6 +914,7 @@ def _install(folder, dos, game, other_folder, paths=None):
         weather[dst] = climate
         music[dst] = *areamusic.settings(stock, layout), src
         built[dst] = made
+        standing.append(layout)
         chunks = trial
     # A route into an absent map can strand the party. Drop incomplete
     # groups and rebuild the remaining scripts from the clean input once.

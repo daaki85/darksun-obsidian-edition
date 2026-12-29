@@ -253,6 +253,10 @@ def check(stock, layout, region, elsewhere=()):
         if not other:
             starts.append((x, y))
             exits |= cells
+    try:
+        areas.apart(layout)
+    except areas.ERRORS as error:
+        results.append(Finding(str(error)))
     if not starts and layout["area"] != layout["source"]:
         results.append(Finding("No way in, so no paths were checked. Add a doorway, or list the squares a move "
                                "brings the party to as arrivals"))

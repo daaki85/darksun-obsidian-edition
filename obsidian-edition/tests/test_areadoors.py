@@ -148,9 +148,38 @@ class Doors(unittest.TestCase):
                             (door(one["area"], 40), "another map"), (door(two["area"], 40), "isn't there")):
             with self.subTest(says), self.assertRaisesRegex(ValueError, says):
                 areas.doorway(dict(stock.scripts), {**one, "door": wrong}, find=lambda n: None)
-        with self.assertRaisesRegex(ValueError, "outside the doorway"):  # (into the other map's own door)
-            areas.doorway(dict(stock.scripts), {**one, "door": door(two["area"], 40)},
-                          find=lambda n: {**two, "door": {"from": 2, "inside": [40, 42, 1, 1]}})
+
+    def test_an_arrival_on_another_maps_door(self):
+        """The map built first stays, the other is left out: whichever has the arrival, on an added map or one of the game's."""
+        for game in GAMES:
+            one, two = self.pair(game)
+            source, other = COPY[game]
+            clashes = {
+                # the first map's door has its far box where the second's own door brings the party in
+                "arrival": (one, {**two, "door": door(other, 70, enter=[50, 40])}),
+                # the second map's own box lies where the first's door brings the party
+                "box": (one, {**two, "door": door(other, 70, inside=[50, 42, 2, 1])}),
+                # two maps with a door each on one of the game's maps
+                "stock": ({**one, "door": door(source, 40)}, {**two, "door": door(source, 70, leave=[41, 40])}),
+            }
+            for what, (first, last) in clashes.items():
+                for names in ("a.json", "b.json"), ("b.json", "a.json"):
+                    with self.subTest(game, what=what, names=names), tempfile.TemporaryDirectory() as tmp:
+                        chunks, left = self.install(game, tmp, dict(zip(names, (first, last))))
+                        self.assertRegex(left[0], "b.json .*(The arrival square|brings the party to)")
+                        a, b = (first, last) if names[0] == "a.json" else (last, first)
+                        needs = any(d["from"] == b["area"] for d in areas.doors(a))  # (it goes with the map it leads to)
+                        self.assertEqual(len(left), 1 + needs)
+                        self.assertEqual(("MAS ", a["area"]) in chunks, not needs)
+                saved = lambda game, **_: iter([(Path("a.json"), first), (Path("b.json"), last)])
+                with patch.object(areas, "saved_layouts", saved):
+                    for layout in first, last:
+                        with self.assertRaisesRegex(ValueError, "The arrival square|brings the party to"):
+                            areas.apart(layout)
+            with patch.object(areas, "saved_layouts", lambda game, **_: iter([(Path("a.json"), one), (Path("b.json"), two)])):
+                areas.apart(one)
+                areas.apart(two)
+
 
     def test_checks_follow_the_doors(self):
         """A map only another's door leads to has a way in, and a blocked end on an added map is told of."""

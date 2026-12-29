@@ -196,6 +196,7 @@ class DrawDoor(Placing):
         layout = areas.with_door(editor.layout, self.index, door)
         try:
             areas.doorway(dict(editor.stock.scripts), layout)
+            areas.apart(layout)
         except errors as error:
             return messagebox.showerror("Check the doorway", str(error))
         if editor.put_door(layout, self.index):

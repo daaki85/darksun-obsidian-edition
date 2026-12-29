@@ -974,6 +974,7 @@ class Editor:
         if not self.nothing_done():
             try:
                 areas.doorway(dict(self.stock.scripts), self.layout)
+                areas.apart(self.layout)
             except ERRORS as e:
                 self.take_back()
                 return messagebox.showerror("Check the doorway", str(e))
@@ -1184,6 +1185,7 @@ class Editor:
                     door["from"], = door["from"]
                     layout = areas.with_door(self.layout, index, door)
                     areas.doorway(dict(self.stock.scripts), layout)
+                    areas.apart(layout)
                 except ERRORS as e:
                     return messagebox.showerror("Check the doorway", str(e), parent=window)
             window.destroy()
