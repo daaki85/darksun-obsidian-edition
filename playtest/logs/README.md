@@ -1179,3 +1179,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-29](2026-12-29-small-leftovers.md) | The small faults left over from the evening playtest, both games on Recompiled: stairs, faces, keys, the first psionic page, Enter the long way round |
 | [2026-12-29](2026-12-29-aid-and-kill-shares.md) | Aid's hit points go as it ends, and every living member shares a kill's experience, both games |
 | [2026-12-29](2026-12-29-house-gazit.md) | House Gazit's psurlons in Tyr, a quest the original switched off, played from the servant's call to Acar's chest |
+| [2026-12-29](2026-12-29-editor-doors.md) | The area editor's several doors and doors between added maps walked in both games, with a save and a load; the view left on another room in Wake's Mines, and its mend |

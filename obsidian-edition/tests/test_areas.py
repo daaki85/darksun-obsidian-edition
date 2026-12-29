@@ -2659,7 +2659,7 @@ class AreaChecks:
         window.set_zoom(2)
         window.locate()
         for side, keys in ((False, ("inside", "enter")), (True, ("outside", "leave"))):
-            self.assertEqual(window.neighbour, side)
+            self.assertEqual(bool(window.neighbour), side)
             for key in keys:
                 record = window.layout["door"][key]
                 x, y = record[:2]
