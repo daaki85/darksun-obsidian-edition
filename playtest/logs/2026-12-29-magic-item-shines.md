@@ -11,12 +11,18 @@ pack and the hands in memory; nothing was saved.
 | Midnight in Tyr | The shine stays bright on a darkened weapon |
 | Shattered Lands under a talk box | Dimmed with the map |
 | `DS_WIDE_SHINE=0` | The games' own shine |
+| On the ground, both games: named and plain magic weapons dropped in a pile | They shine there too, 60 pictures a second |
+| Wake's ranged-weapon stall, and Celgor's shop in the pens (`selling-junk-celgor`) with magic items in the pack | The magic goods and the pack shine; prices and buttons as before |
+| A fight, Shattered Lands (`fountain-user`) and Wake (the Draxans' ambush of a new game), Computer Control | The weapons shine while their bearers stand, walk and strike; the bursts and words over them are right |
 
-**Not seen**: a fight, a shop, things on the ground, and Shattered Lands at midnight outside a talk.
+**Not seen**: Shattered Lands at midnight outside a talk.
 
 **Found and mended on the way**: icons over 16 dots wide or tall kept the old shine. A window inside another keeps *twice* the other's number in the
-game's table of places, and the program read it as the number. **Not new, mended too**: when a member walked away from someone who stands and breathes, bits of
-the member stayed behind for a third of a second (`DS_WIDE_EASE=0` had none).
+game's table of places, and the program read it as the number. **Not new**: when a member walked away from someone who stands and breathes, bits of
+the member stayed behind for a third of a second (`DS_WIDE_EASE=0` had none). Recompiled's pull request 477 mends it; played with both together, they are gone.
 
 **Ways**: a second game at the same time needs a mod folder of its own, for two Loaders in one folder dress and shade only one of the games. In the pens, moving the
 clock to midnight brings Kurzak's call after a few seconds, so film before it or in Tyr.
+Celgor's shop: the look eye, a click on Celgor (144,56), the talk icon (163,86), answer 1, clicks through the talk, answer 1.
+The ambush in Wake: START NEW GAME, about 80 seconds of film, answer 3, then Return for each box. Computer Control is bit 20h of the creature record's +18h there;
+`autoplay.py` writes Shattered Lands' +21h, which in Wake is a letter of the name.
