@@ -78,6 +78,8 @@ Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
 - **Fixed**: 68 more slips of wording in the talk.
 **Fixed** (both games). The shop’s S key leaves quest items such as the Stone Pick in the pack.
 
+**Docs**. Explain bleeding in the first fight and how to eat fruit from the item page.
+
 **Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)
 
 **The Grey Isles' small finds** (branches `claude/isles-small-texts`, `claude/isles-last-finds`)
