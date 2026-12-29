@@ -405,6 +405,7 @@ alone**: a script, person, creature or item Shattered Lands hasn't. A link: the 
 | **The Sultan's tent guards** | Spoke with the last speaker's face, or none | Each has his own | The sequel's alone |
 | **The messenger's key** in the Crypt | Threatened, he gave his key without a word; his line for it was said only with a full pack | He says it as he gives the key | The sequel's alone |
 | **The Underdark's cells** | While the party is in another room, their slaves are swapped for a stand-in with "mine3 plcr hus" written on it. The game's own view never showed it, [Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled)'s wide view does | Nothing is drawn there | The sequel's alone |
+| **Suffocating** after a drake is dead | A member an earth drake had buried stayed Suffocating once the fight was won, struggled to escape nothing in the next one, and lost a point of CON; only a rest ended it | It ends with the fight | The sequel's alone |
 | **The leggings of Promere's Armor** | Called "Chain Armor", beside a chest and arms called "Promere's Armor" | Promere's Armor | The sequel's alone |
 | **The stone medallion** of Kalak's statue | Called "Key", though the game has the word Medallion and uses it for nothing | Medallion | The sequel's alone |
 | **Produce Fire** | Burned a round a level and one more | One round, as the book has it | Not needed: one round there |

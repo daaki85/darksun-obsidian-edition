@@ -2392,6 +2392,10 @@ PATCHES: Tuple[Patch, ...] = (
         "c45efc26833f017d0726c7070100eb0fc45efc26807f14037405c606fb1300c45efc26c6471401eb17"), bytes.fromhex(
         "6bde318e06cb19031ec919268a4714483c02774526c647140126833f017d0726c7070100eb4a3c027446807efe007420"
         "8b1ec91981c3c400b92c00268a47152c073c04770626833f007f2583c331e2ebc606fb1300eb199090")),
+    # Suffocating (100: an earth drake, Lungs of Water) stayed on a member after the fight: the first cleaning at its end takes
+    # Cannot Move (66) off everyone (85F12h) and off the party once more (85FD4h), and leaves this out. She fought to
+    # escape a drake long dead in the next fight, and lost a point of CON (played 2026-12-28). The second time takes it off
+    Patch("suffocating_ends", 0x85FD7, bytes.fromhex("08047503e911016a42"), bytes.fromhex("0c107503e911016a64")),
     # A script's harm to the whole party, taken again for each of them (D01Eh, SL's A45Ah: gamepatch "script_harm_kept"):
     # once a member died of the gas in the Upper Mines, the next lost 223 points for its 50
     Patch("script_harm_kept", 0xD039, bytes.fromhex(
