@@ -13,6 +13,8 @@
   Circle Flame Strike's reach (its square alone). Both are aimed at a spot with Fireball's reach now. Played: Sunburst had five and seven creatures
   roll their saves, Volcanic Circle burned seven, the party's own among them.
 - **Tempest** (the mod's own) kept Meteor Swarm's bit 10h of +0 (aim after aim): aimed four times, each storm 20d10. One aim, one storm now.
+- **Sand Spray** (Wake's, 3rd level, earth) could not be cast: OUT OF RANGE at 66 spots round the caster (range -2, a cone 1 long). Burning Hands'
+  range and cone now (the book: a cone 20 feet long, range 0). Played: two saves rolled, one made; damage and Blind on those who failed.
 - **Psionic Dampener** did nothing: its record's time was 0 (the original's). One round a caster level now.
 - **Minor Malison's effect** had no name ("effect 88"); **Tenser's Transformation** was told with Shattered Lands' Berserk; **Dispel Magic** was told as
   giving "Can't Cast"; a damage line could hold the dice of an earlier roll that never ended ("3d6 = [...] = 75"); the log coloured the **party's own
@@ -24,6 +26,9 @@
 
 - **A spell record's reach**: +0Ch the target kind (1 a spot, 3 touch, 4 one creature, 5 several, 7 the caster), +9 how far round the spot (14h its square
   alone, 50h two squares every way as Fireball, 78h three as Meteor Swarm), +3 the range a level.
+- **Aim at the caster's own feet** (16 right and 32 down of their place): Symbol of Pain, Symbol of Persuasion and Channel Stench answer OUT OF RANGE
+  anywhere else, the original's touch range. Bit 10h of +0 asks for aim after aim (Meteor Swarm, Hold Person, Minute Meteors, Fire Seeds).
+- **Priest spells of 8th level and up** want a cleric, not a druid, for the 9th and 10th; their slots go on from DS:4474h + the level.
 - **Meteor Swarm called off** after the first meteor spends the slot and the turn; before the first it spends nothing.
 - **"YOU WERE HIT"**: a member struck this round has every spell and power crossed out until the next.
 - **One summons at a time** in Wake: "Your summoning goes unanswered" while another stands.

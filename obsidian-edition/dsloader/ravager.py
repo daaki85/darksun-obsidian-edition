@@ -2685,6 +2685,10 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "sand_spray_damage": (160, 0x1D, b"\x01", b"\x09"),
     "sand_spray_negates": (160, 0x12, b"\x42", b"\xc2"),
     "sand_spray_time": (160, 0x04, b"\x10\x00\x00\x00\x00", b"\x61\x00\x00\x3c\x00"),
+    # ... and it could not be cast: OUT OF RANGE at every spot (range -2, a cone 1 long; played 2026-12-28). Burning
+    # Hands' range and cone (Earth, Air, Fire, and Water p. 82: a cone from the caster)
+    "sand_spray_range": (160, 0x01, b"\xfe\xff", b"\x28\x00"),
+    "sand_spray_reach": (160, 0x09, b"\x01", b"\x28"),
     # the priests' Confusion: rounds, not turns, and a save at -2 as the wizards' (save byte BDh, not 1Ch's none)
     "confusion_216_rounds": (216, 0x07, b"\x58\x02", b"\x3c\x00"),
     "confusion_216_save": (216, 0x1F, b"\x1c", b"\xbd"),
