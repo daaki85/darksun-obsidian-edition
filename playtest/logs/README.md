@@ -1162,6 +1162,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-28](2026-12-28-typed-percent.md) | A % typed in the save window's name read as a print order (OpenDS's bug), its mend in both games, and the party's search said to miss the item on the pointer (never seen in play) |
 | [2026-12-28](2026-12-28-disguises-struck.md) | The ruler, the false patriarch and Dirssa struck before the talk: they died as their disguises, and now show their true forms and fight |
 | [2026-12-28](2026-12-28-isles-small-texts.md) | The house agent offering work already done, the matriarch and the tribe said to move, the heir speaking as if days had passed: new lines, each seen |
+| [2026-12-29](2026-12-29-friends-portrait.md) | Friends beneath the first portrait in Shattered Lands |
 | [2026-12-28](2026-12-28-draj-evening.md) | Draj's endings, the old pens and the three side stories on 3.0.2; the ambush at the grate out of the house |
 | [2026-12-29](2026-12-29-isles-last-finds.md) | The Isles' last small finds: whose pack is full, the killed shaman, the robe, the trader's ring in the log, the pilot in a fight, the vent's name |
 | [2026-12-28](2026-12-28-release-3-0-3.md) | The 3.0.3 and 0.3.3 builds before their release: two-handed weapons picked up, Balkazar's temple with four |

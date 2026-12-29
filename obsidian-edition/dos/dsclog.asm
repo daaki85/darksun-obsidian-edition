@@ -3103,7 +3103,7 @@ arrow_level:
 ; ends the wait for an attack that stops before that call. The fire hurts the dead too, and each time gave the party
 ; the kill's experience again: DEAD_LISTED (586E4h; DI the thing hurt), where the game asks if this hurt
 ; put a creature out, answers no for one in the list. All registers kept.
-        SHARED_dead_held 0x189D, -INIT_FROM_DS, 7, 0x1C
+        SHARED_dead_held 0x189D, -INIT_FROM_DS, 7, 0x1C, DGROUP_SEG
 arrow_spells db 1, 3, 10, 39    ; Burning Hands (retired: ARROW_KNOWS), Chill Touch, Shocking Grasp, Vampiric Touch
 
 ; PROBE_UNLOOK: INT VEC_UNLOOK replaces "mov word [0844h],270Fh" (6 bytes: INT + 4 NOPs) at the
@@ -19996,6 +19996,12 @@ P6_MASKS:    dd COSMOS_MASK, COSMOS_MASK, AIR_MASK, EARTH_MASK, FIRE_MASK ; (Hea
 ns_name_at   dw ns_name_grace, ns_name_claw, ns_name_fog, ns_name_reflect, ns_name_spook, ns_name_friends
              dw ns_name_heal, ns_name_harm, ns_name_blade, ns_name_thorns, ns_name_sun, ns_name_seeds
              dw ns_name_heart, ns_name_water, ns_name_whirl, ns_name_restore
+; Effects appear beside Mirror Images on the portrait. USE still reads NS_NAME_AT.
+ns_label_grace   db "Cat's Grace", 0
+ns_label_claw    db "Erdlu Claw", 0
+ns_label_fog     db "Fogbolt", 0
+ns_label_reflect db "Reflected Image", 0
+ns_label_friends db "Friends", 0
 ns_name_heal db "HEAL", 0
 ns_name_harm db "HARM", 0
 ns_name_blade db "BLADE BARRIER", 0
@@ -22934,7 +22940,7 @@ sell_keep:
 ; NS_REFLECT_ENTRY: Reflected Image's entry past the spell rows (ES the effects' table's segment):
 ; its name and icon. All registers kept.
 ns_reflect_entry:
-        mov word [es:REFLECT_ENTRY], ns_name_reflect
+        mov word [es:REFLECT_ENTRY], ns_label_reflect
         mov [es:REFLECT_ENTRY + 2], cs
         mov word [es:REFLECT_ENTRY + 4], NS_ICON + REFLECT_SPELL
         ret
@@ -23020,7 +23026,7 @@ ef_charges:
         push ds
         push cs
         pop ds
-        mov si, ns_name_reflect
+        mov si, ns_label_reflect
         jmp .copy
 .entry: push word [es:si + 4]           ; (its icon)
         push ds
@@ -32430,6 +32436,8 @@ ns_templates db STRENGTH_SPELL, ENLARGE_SPELL, CHARM_SPELL, MIRROR_SPELL, CHARM_
              db CURE_CRITICAL, CAUSE_CRITICAL, PRIEST_WALL_FIRE, PRIEST_WALL_FIRE, HOLD_PERSON
              db FLAME_STRIKE, SLAY_LIVING, CURE_CRITICAL, STINKING_CLOUD, CURE_CRITICAL
                                 ; (each new spell's: the spell whose record it takes ...
+; Indexed like NS_EFFECT_HOW. Only kinds 1 and 2 install an effect label here.
+ns_labels dw ns_label_grace, ns_label_claw, ns_label_fog, 0, 0, ns_label_friends
 ns_effects   db GRACE_EFFECT, CLAW_EFFECT, FOG_EFFECT, MIRROR_EFFECT, AFRAID_EFFECT, FRIENDS_EFFECT
              times NS_COUNT - PRIEST6 db 0
                                 ; ... its effect ...
@@ -32548,7 +32556,7 @@ ns_setup_far:
         jz .next
         mov bx, si
         shl bx, 1
-        mov ax, [gs:bx + ns_name_at]
+        mov ax, [cs:bx + ns_labels]
         mov [es:di], ax
         mov [es:di + 2], gs
         lea ax, [si + NS_ICON + NS_FIRST]

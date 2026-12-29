@@ -207,7 +207,7 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   `sheetbyte.py M 0x43 or0x80` (Friends' bit is the kit byte's); **a new 6th-level priest page**:
   `spellsetup.py M=12 200` for a cleric or druid, then LEVEL (197,171) five times. DSCLOG writes the new spells' records in
   memory at the first spell list or fight, not at a load: before that they read as zeros or old data (2026-12-26). Friends, which works on
-  its caster, was cast by the left-click on its icon alone ("FRIENDS" under the portrait at once; the SPELLS
+  its caster, was cast by the left-click on its icon alone ([Friends](logs/2026-12-29-friends-portrait.md) under the portrait at once; the SPELLS
   LEFT line caught up at the next click on the portrait). Seven
   lines fill the box: an eighth spills over its edge, so check a lengthened text in the game (the
   box's limits are in [new

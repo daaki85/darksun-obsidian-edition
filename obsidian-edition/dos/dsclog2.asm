@@ -11671,7 +11671,7 @@ weapon_cast:
 ; ends the wait for an attack that stops before that call. The fire hurts the dead too, and each time gave the party
 ; the kill's experience again: DEAD_LISTED (site 189, 5CD2Ch; DI the thing hurt), where the game asks if this hurt
 ; put a creature out, answers no for one in the list. All registers kept.
-        SHARED_dead_held 0x2293, -INIT_FROM_DS, 0x0A, 0x14
+        SHARED_dead_held 0x2293, -INIT_FROM_DS, 0x0A, 0x14, PP_DGROUP
 ; NS_FLAGS_IRET: a site's way back with the flags of the jump to it in its frame (PUSHAD, then ES; DI the frame), as
 ; DSCLOG's.
 ns_flags_iret:

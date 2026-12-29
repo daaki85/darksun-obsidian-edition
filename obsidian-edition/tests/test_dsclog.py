@@ -3993,7 +3993,7 @@ class NewSpellTests(RuleTests):
         self.mu.mem_write(0x98 * 4, struct.pack("<HH", struct.unpack_from("<H", image, at + 4)[0], TSR))
         # (NS_SETUP's tables: the game's spell levels, records and effects, all zero here)
 
-    def site(self, number, **regs):
+    def site(self, number, skip=0, **regs):
         """INT 98h and site NUMBER (then a NOP), back past it: the flags."""
         mu = self.mu
         self.at += 0x20
@@ -4001,7 +4001,7 @@ class NewSpellTests(RuleTests):
         mu.mem_write(CALLER * 16 + self.at, code)
         for name, value in dict(cs=CALLER, ds=GAME_DS, ss=SS, esp=0x800, ebp=BP, eflags=IF | 2, **regs).items():
             mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
-        mu.emu_start(CALLER * 16 + self.at, CALLER * 16 + self.at + 3)
+        mu.emu_start(CALLER * 16 + self.at, CALLER * 16 + self.at + 3 + skip)
         self.assertEqual(mu.reg_read(r.UC_X86_REG_SP), 0x800)
         return mu.reg_read(r.UC_X86_REG_EFLAGS)
 
@@ -5390,7 +5390,7 @@ class NewSpellTests(RuleTests):
         """Where the game finds an effect's entry by its number times 6 (NS_ENTRY: the Effects
         screen's AX for the character on show, the Look box's BX for thing [BP+0Ah], a portrait's BX
         for member DI): Mirror Images (25) from Reflected Image (199) is REFLECT_ENTRY's, which
-        NS_SETUP names REFLECTED IMAGE with its icon; from Mirror Image (19), or with the rule off or
+        NS_SETUP names Reflected Image with its icon; from Mirror Image (19), or with the rule off or
         before SEG_MOVE, 25 x 6."""
         from dsloader import gamepatch
         effects = (GAME_DS - (0x4356 - 0x3BF6)) * 16 + 0x106
@@ -5420,7 +5420,7 @@ class NewSpellTests(RuleTests):
                              [entry + 6, 25 * 6, 17 * 6, 25 * 6])
         far, icon = struct.unpack("<IH", self.mu.mem_read(table + entry, 6))
         name = self.mu.mem_read((far >> 16) * 16 + (far & 0xFFFF), 16)
-        self.assertEqual(bytes(name), b"REFLECTED IMAGE\0")
+        self.assertEqual(bytes(name), b"Reflected Image\0")
         self.assertEqual(icon, 21199)
         self.rules(0)
         self.assertEqual([ef(1, 25), look(1, 25), status(1, 25)], [25 * 6] * 3)
@@ -5452,6 +5452,12 @@ class NewSpellTests(RuleTests):
                          (0x41, (1, 60), 7, b"\xff\xff"))
         self.assertEqual([self.mu.mem_read(rows + n * 7, 1)[0] for n in (199, 200, 201)], [1, 1, 1])
         self.assertEqual(struct.unpack("<HHH", self.mu.mem_read(names + 73 * 6, 6))[1:], (TSR, 21201))
+        for effect, label in ((54, b"Cat's Grace"), (6, b"Erdlu Claw"), (27, b"Fogbolt"), (74, b"Friends")):
+            off, seg, icon = struct.unpack("<HHH", self.mu.mem_read(names + (effect - 1) * 6, 6))
+            self.assertEqual(bytes(self.mu.mem_read(seg * 16 + off, len(label) + 1)), label + b"\0")
+            self.site(gamepatch.NS_NAME, skip=0x5E57C - 0x5E563, eax=icon - 21000)
+            use = self.mu.reg_read(r.UC_X86_REG_DX) * 16 + self.mu.reg_read(r.UC_X86_REG_AX)
+            self.assertEqual(bytes(self.mu.mem_read(use, len(label) + 1)), label.upper() + b"\0")
         self.assertEqual(bytes(self.mu.mem_read(names + 16 * 6, 6)), afraid)  # (Afraid's own, as it was)
 
     def test_rule_set_in_play(self):

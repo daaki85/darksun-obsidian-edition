@@ -71,7 +71,7 @@ AMMO_OK_SITES = ((0x5CA92, 0x74), (0x5CAF7, 0x75), (0x5CB64, 0x74))  # (SL's 584
 NEW_AS_OKAY = ((0x20014, 0x75), (0x20B62, 0x74), (0x20FFD, 0x75), (0x21D6A, 0x75), (0x237E9, 0x74),
                (0x24017, 0x74), (0x243DB, 0x74), (0x59CD2, 0x74), (0x5B605, 0x74), (0x5CA3C, 0x75),
                (0x5CD0F, 0x74), (0x5CE4F, 0x75), (0x5E710, 0x75), (0x5F3CF, 0x75), (0x615D0, 0x75),
-               (0x74360, 0x75), (0x7F76E, 0x74), (0x8C6BA, 0x74), (0x8CB1F, 0x74), (0x8CF27, 0x74))
+               (0x74360, 0x75), (0x8C6BA, 0x74), (0x8CB1F, 0x74), (0x8CF27, 0x74))
 
 
 # The program's changes. Each offset found by byte likeness and read side by side with Shattered
@@ -1851,6 +1851,8 @@ PATCHES: Tuple[Patch, ...] = (
     *(Patch(f"attack_over_{at:x}", at, bytes.fromhex("83c40a"), _site(204, 3))
       for at in (0x5C0E9, 0x20F9C, 0x239DE, 0x24266)),  # (after each call of the attack routine, 5C5E1h)
     # (... and a body the fire hurts gives the kill's experience no second time: SL's dead_listed)
+    # A short jump to the next instruction distinguishes the post-damage compare from dead_listed.
+    Patch("area_struck", 0x7F76E, bytes.fromhex("26807f140174"), _site(189, 3) + b"\xeb\x00\x76"),
     Patch("dead_listed", 0x5CD2C, bytes.fromhex("26807f1402"), _site(189, 5)),
     # a spell arrow shot by a party member with no preserver class: a plain arrow (DSCLOG2's PLAIN_ARROW)
     Patch("plain_arrow", 0x5D248, bytes.fromhex("8946e8ff4ee8"), _site(49, 6)),
