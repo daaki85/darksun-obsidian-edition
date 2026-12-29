@@ -182,7 +182,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `wornpower.py` | an effect put on a creature as the game keeps its own: Celgor's spells in the opening show, a Grey Isles item's spell on someone the Loader dresses | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `people.py` | the game's people wearing their gear from the start | [CONTENT: the game's people's gear](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) |
 | `scriptfixes.py` | bugs in the game's scripts, mended in the Loader's copy | [CONTENT: script bugs](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
-| `kurzak.py` | Kurzak notices Legcrusher is gone; Legcrusher at the fountain | [CONTENT: script bugs](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
+| `kurzak.py` | Kurzak notices Legcrusher is gone; Legcrusher at the fountain, and his way home | [CONTENT: script bugs](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
 | `kurzakdoor.py` | Kurzak's door, open but barring the way, opened on the walk map too | [GAME-BUGS](GAME-BUGS.md#scripts-that-stuck-or-ran-twice) (its docstring) |
 | `kurzakweapons.py` | Kurzak, once bribed, sells a party with a broken weapon another | [CONTENT: Kurzak's weapons](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
 | `leftovers.py` | uses for the Sword Blank, a skull and Degula's Tear | [CONTENT: leftover items](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
@@ -249,7 +249,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `unreached.py` | spells cast in a fight that did nothing, or left somebody out (Bless and Aid beside an enemy, a cone that ends short of everyone), said in the dice log | [SCREENS: the dice log](DEVELOPMENT-SCREENS.md) |
 | `usable.py` | showing what can be used: while Alt is held, a ring under every door, container, body, item and person in view, and the nearest ones' names | [SCREENS: showing what can be used](DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt) |
 | `covered.py` | a held thing used on a small item behind somebody (Balkazar's mixing bowl): an empty label over the item that takes the click | [SCREENS: a thing used on what is covered](DEVELOPMENT-SCREENS.md#a-thing-used-on-what-is-covered) |
-| `clicknear.py` | small things on the floor taken by their rings: the list a click goes through where the game's own finder finds nothing (DSCLOG's and DSCLOG2's `HIT_NEAR`) | [SCREENS: showing what can be used](DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt) |
+| `clicknear.py` | small things on the floor taken by their rings: the list a click goes through where the game's own finder finds nothing (DSCLOG's and DSCLOG2's `HIT_NEAR`), and the doors a held key is used on behind a member (`HIT_HELD`) | [SCREENS: showing what can be used](DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt) |
 | `scrolling.py` | scrolling the map with the mouse | [SCREENS: scrolling the map](DEVELOPMENT-SCREENS.md#scrolling-the-map) |
 | `wheel.py` | the mouse wheel, for the combat log's panel | [SCREENS: the combat log](DEVELOPMENT-SCREENS.md#the-panel) |
 | `loot.py` | T and Shift+T: looting a body in one go | [SCREENS: looting](DEVELOPMENT-SCREENS.md#looting-a-body-t-and-shiftt) |

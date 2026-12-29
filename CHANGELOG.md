@@ -121,11 +121,32 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
   ended the game (`save_needs_room`; both DSUN.EXE change, so Recompiled needs a new lift).
 - **Dev**: `playtest/ravdice.py` says its own saves' folder again.
 
+**The games' own faults that ElWardoLoco found** (branch `claude/wards-newer-wake-faults`)
+
+- **Fixed** (both games): a purchase the shop has to refuse, because the game can hold no more things, no longer takes the money.
+- **Fixed** (Wake of the Ravager): the six great mounds in the Clouds are drawn, and burst open when a giant comes out. Their picture was larger
+  than the game can draw (`ravobjects.cloud_mounds`: 12 of its 21 frames, as long as before).
+- **Fixed** (Wake): Prayer counts for or against you by the side of whoever cast it; Strength of One looks at every member of the party; the end
+  of Rybochka's hold takes nobody else's spell away; a script's saving throw with a large penalty no longer always succeeds; whether a
+  fight goes on asks each member's own record. Program changes in both DSUN.EXE, no helper: Recompiled needs a new lift.
+- **Dev**: `tests/test_ravwardfaults.py` runs the games' own code, mended and not.
+
+**Legcrusher in the arena's gate** (Shattered Lands, branch `claude/legcrusher-in-gate`)
+
+- **Fixed**: Legcrusher walks home once Kurzak has met the party himself. He stood where he was, and in the gate he shut the party in until
+  the alarm (the original's fault). `kurzak.with_way_home`; scripts only, no helper or program change.
+
 **A thing used on what somebody stands in front of** (branch `claude/covered-bowl`)
 
 - **Fixed** (both games): with a thing in hand, a click on a small item it works on goes to the item, not to the member in front of it.
   Balkazar's mixing bowl gave the terror blossom extract to a tall leader every time.
 - **Dev**: `covered.py`, an empty label over the item (`NAME_HIT`). No helper changes. `tests/test_covered.py`.
+
+**A key used on a door the party stands at** (both games, branch `claude/oberhans-key`)
+
+- **Fixed**: with a key in hand, a click on a door goes to the door where you see it, not to a member whose picture's empty corner lies over it.
+  Oberhan's key opened his east door from one small spot only. The same for anything large the held thing is used on. The original's fault.
+  (`clicknear.py`; `HIT_HELD` in both helpers' `HIT_PLAIN`: 48 bytes each, sources only until they are assembled together.)
 
 **Shattered Lands' talk and scripts** (branches `claude/noted-creatures`, `claude/talk-typos`, `claude/magera-thanks`, `claude/full-pack-puts-back`,
 `claude/disguises-struck`, the playtest of 28 December)

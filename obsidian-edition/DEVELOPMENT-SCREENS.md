@@ -1674,6 +1674,12 @@ winning. The list has the 16 nearest the pointer of the things with a picture up
 fight. It is after the labels' click byte in DSCLOG's tail, and in `RING_TAB`'s 199 bytes past `MAP_COUNT` in DSCLOG2's far block.
 Tests: `tests/test_clicknear.py`, and `HitNearTests` of `tests/test_dsclog_drawing.py` (both helpers).
 
+**With a thing on the pointer** (its mode 3) the games' finders skip the test for a picture's dot and answer with the first figure whose
+box is under the pointer. Oberhan's key went into the pack of whoever stood at his door. The list then holds the 16 nearest doors and
+what the held thing is used on (the use-with triggers), and `HIT_PLAIN` first asks the finder with the mode at 103h: it tests the dots
+then, and an answer in the list is taken (`HIT_HELD`). Any other answer is asked for again as the game asks. 103h, not 1: the Loader
+reads the mode while the finder runs, and a 1 there made it write the other list. Small things have `covered.py` too.
+
 Tests: `tests/test_usable.py` (what is marked on a made-up map: people, foes, doors, containers,
 bodies, items, things with a trigger; not the party, the dead, secret doors or scenery; the
 trigger lists walked; Alt's flag and a stuck one; the rings' table and colours shared with the

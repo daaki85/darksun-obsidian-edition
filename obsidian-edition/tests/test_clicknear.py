@@ -60,6 +60,24 @@ class ClickNearTests(unittest.TestCase):
         self.near.update(gd, LIST, 12.0)
         self.assertEqual(gd.guest.writes, [])
 
+    def test_a_thing_on_the_pointer(self):
+        """Then the doors and what the scripts use the held thing on, of any size, where no click can be near; a chest, a
+        haystack with a use of its own, a person and a body no more."""
+        gd = self.game()
+        self.near.update(gd, LIST, 10.0)
+        struct.pack_into("<H", gd.guest.mem, DS * 16 + hover.MODE, clicknear.HELD)
+        self.near.update(gd, LIST, 10.1)
+        self.assertEqual(set(self.listed(gd)), {DOOR})  # (nothing known of what is held)
+        self.near._next = 0.0
+        with mock.patch.object(clicknear.covered, "held_id", return_value=-30119):  # (the pot on the fountain)
+            self.near.update(gd, LIST, 10.15)
+        found = self.listed(gd)
+        self.assertEqual(set(found), {DOOR, FOUNTAIN})
+        self.assertEqual({e[1:3] for e in found.values()}, {(clicknear.FAR, clicknear.FAR)})
+        struct.pack_into("<H", gd.guest.mem, DS * 16 + hover.MODE, 1)
+        self.near.update(gd, LIST, 10.2)
+        self.assertEqual(set(self.listed(gd)), {BODY, POT, CHEST, FOUNTAIN})
+
     def test_the_nearest_the_pointer(self):
         with mock.patch.object(clicknear, "MOST", 1):
             gd = self.game()

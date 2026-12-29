@@ -28299,7 +28299,7 @@ probe_hit:
         push word hit_near
         call tail_call
 %endmacro
-        SHARED_hit_plain 0x0E, 3
+        SHARED_hit_plain 0x0E, 3, POINTER_MODE, FAR_CLICK_NEAR, far_seg
 
 ; NAME_HIT: the thing whose name is at a place on the screen
         SHARED_name_hit

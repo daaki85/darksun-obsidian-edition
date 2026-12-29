@@ -719,6 +719,13 @@ fields 74 and 75 are set to 2 (40h, as the guards' sight trigger does, GPL 74 at
 ambush guards' orders (08h hunt, 6Fh GPL 74 at 100, 1Bh GPL 74 at 89, range 5) and the script
 ends (31h); elsewhere the game's two lines, then back to 374h. Verified: [log](../playtest/logs/2026-11-11-legcrusher-fountain.md). Tests: `FountainTests`.
 
+**Legcrusher's way home** (`kurzak.with_way_home`): as Kurzak sends him he gets a script to run whenever he has
+no order (136 at 4D2h), by how far the call is (global number 136): 3, sent, he walks to the party and warns
+them; 4, warned, he walks home (3Ch to 112, 16). Kurzak meeting the party himself sets 10 (script 141 at 7E7h and
+908h), then 11 and 12 count down to his alarm, and the script had no case for those: he stood where he was, in the
+gateway (99, 33) in one play. The case for 4 becomes a jump to code after the script's end that walks him home for any
+number over 3. Verified: [log](../playtest/logs/2026-12-29-legcrusher-in-gate.md). Tests: `WayHomeTests`.
+
 **Kurzak's weapons** (`dsloader/kurzakweapons.py`, always; the user's design, 2026-12-22): his menu (script 141 at
 A98h, copied after the script's end by `pensasks.with_asks`) has one more reply while flag 535 (he has been bribed)
 is set and the party carries a broken weapon. The sale follows the flask's (1765h): the price, a haggle on a d20 under

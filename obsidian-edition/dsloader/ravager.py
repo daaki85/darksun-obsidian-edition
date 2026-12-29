@@ -2413,6 +2413,43 @@ PATCHES: Tuple[Patch, ...] = (
               "800f740383ca71f7c3580c740481ca8401f7c36409740481ca080608c9750481ca800f80f90b740481ca0008526bde258b87c7"
               "67c1e804508b87c567c1e804500ee8d4cb83c40c89c1e3288d9efafe8b3f83ff047d196bff31033ec9198e06cb1926807d1500"
               "740783c304e2e2eb04c646fb01eb38") + b"\x90" * 56),
+    # Six faults of the sequel's own that ElWardoLoco found and saw in the game (their matched source;
+    # tests/test_ravwardfaults.py). A purchase the shop refuses, because the game's table of things is full, no longer
+    # costs anything: the thing is given first (90C1Dh, which leaves with the zero flag set only when it was refused)
+    # and paid for after. SL has the same (purchase_refused in gamepatch.py)
+    Patch("purchase_refused", 0x90B39, bytes.fromhex(
+        "660fb7c3668b56fc660fafd0b8e8028ec0662629165703900ee837071e6843299a6100e80583c40456900ee8b600"
+        "59"), bytes.fromhex(
+        "6652560ee8dd0059665a7423b8e8028ec06626291657030ee83807901e6843299a6100e80583c404eb1390909090"
+        "90")),
+    # ... Prayer (effect 48h) cast by a foe: its caster is a thing's number, and was used as a creature record's, so
+    # whose side the prayer was on came from another record. Both numbers now go through the things' table, as in SL
+    # (the selector words stay where the game fills them in)
+    Patch("prayer_side", 0x834BB, bytes.fromhex(
+        "8b5e0c6bdb03b888038ec0268b87340c6bc031c41ec91903d8268a47158bda6bdb0aba70038ec2268b974f026bd2"
+        "31c41ec91903da263a4715750346eb014e"), bytes.fromhex(
+        "268b974f0290b888038ec06bda03268b97340c6b5e0c03268b9f340c6bdb31909090b87003c406c91903d86bd231"
+        "03c2268a57158bd8263a571574024e4e46")),
+    # ... Strength of One (effect 63h): the call that finds a member's sheet put its answer into the loop's own
+    # counter, so in a party whose sheets aren't in its members' order some members were never looked at. The answer
+    # goes to a word of its own, [bp-0Ch], free here
+    Patch("strength_of_one_sheet", 0x8537B, bytes.fromhex("f0"), bytes.fromhex("f4")),
+    Patch("strength_of_one_read", 0x85390, bytes.fromhex("f0"), bytes.fromhex("f4")),
+    Patch("strength_of_one_take", 0x853A7, bytes.fromhex("f0"), bytes.fromhex("f4")),
+    # ... whether the fight goes on asked the awake member's place in the party for a creature record's number
+    Patch("fight_member_record", 0x5DC8F, bytes.fromhex("c6"), bytes.fromhex("c7")),
+    # ... Rybochka's hold (effects 6Eh on it and 6Fh on the one held): as the hold ended, the list of effects lost
+    # whatever stood 110th in it, or its last, whoever's it was. Now 6Eh ends on Rybochka (608h:4Dh, every effect of a
+    # kind on somebody) when 6Fh ends; when 6Eh itself ends, its own caller takes it out, so the call asks for a 6Fh
+    # on Rybochka, which is never there
+    Patch("hold_ends", 0x82883, bytes.fromhex(
+        "8bda6bdb0ab870038ec0268b874f028946fe8bfeeb128bda6bdb0ab870038ec0268bbf4f028976fe66686f003e01"
+        "57900ee8bf0283c4066a6eff76fe9ac5000806"), bytes.fromhex(
+        "6bda0a8bfeb870038ec0268b874f028946fe6a6eeb148bda6bdb0ab870038ec0268bbf4f028976fe6a6f66686f00"
+        "3e01570ee8be0283c406ff76fe909a4d000806")),
+    # ... and a saving throw a script asks for with a penalty that took it below 0 wrapped round to 200 and more, and
+    # saved: compared with its sign now
+    Patch("script_save_sign", 0x8DFBD, bytes.fromhex("73"), bytes.fromhex("7d")),
     # ... and a psionic power that isn't an attack goes to its user, not to the foe it stands against (SL's power_on_self;
     # dos/rav_power_on_self.asm)
     Patch("power_on_self", 0x5F4B2, bytes.fromhex(

@@ -681,8 +681,9 @@ the count 1 for a stack of more than one whose total fits a word (a bigger one, 
 as it was: paid in full). The sequel's `SELL_COUNT` (DSCLOG2's site 249, 90F83h) does the same with its
 dword price at `[BP-6]` (its offer is `%lu`). Buying a stack, Shattered Lands worked out the price times
 the count in a word (`mov ax,cx / imul bx / movzx eax,ax`, 838ACh for the test against the money and
-838C1h for the charge): those are now `mul bx / push dx / push ax / pop eax` (`stack_cost_test`,
-`stack_cost_charge`). The price under the item was the same word (`imul dx` at 83C0Fh, then sprintf's
+838C1h for the charge): the test is now `mul bx / push dx / push ax / pop eax` (`stack_cost_test`), and
+the charge takes the test's 32 bits, after the thing is given (`purchase_refused`: with the game's table of
+things full the purchase is refused, and the money was kept all the same; the sequel's at 90B39h). The price under the item was the same word (`imul dx` at 83C0Fh, then sprintf's
 `%d$`, DS:2EF8h): now `mul cx` (one item `mov ax,cx / xor dx,dx`, the list's jz at 83BE5h sent there:
 `stack_price_one`) and `PRICE_LINE` (83C13h, `stack_price_line`), which writes DX:AX as "<number>$" in
 the game's buffer at `[BP-56h]` and jumps past the sprintf (its far call left in place, for the

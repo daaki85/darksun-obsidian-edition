@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -757,9 +758,9 @@ class NameHitTests(unittest.TestCase):
         if 0x200 in ended:
             self.assertEqual((get("ebp"), get("esp")), (0x6666, sp + 10), asm)  # (its four words left to the caller)
             return get("eax")
-        # (the game's finder called from its start, the site's INT, on a copy of its four words)
-        self.assertEqual((ended[:1], get("esp")), ([0x100 - FINDER_BACK[asm == ASM]], sp - 8), asm)
-        self.assertEqual(struct.unpack("<4h", mu.mem_read(SS * 16 + sp - 8 + 4, 8)), (*CAM, *pointer), asm)
+        # (the game's finder called from its start, the site's INT, on a copy of its four words, HIT_ASK's return above them)
+        self.assertEqual((ended[:1], get("esp")), ([0x100 - FINDER_BACK[asm == ASM]], sp - 10), asm)
+        self.assertEqual(struct.unpack("<4h", mu.mem_read(SS * 16 + sp - 10 + 4, 8)), (*CAM, *pointer), asm)
         return None
 
     def test_both_helpers(self):
@@ -782,7 +783,8 @@ class HitNearTests(unittest.TestCase):
     # (at the pointer's (100, 80): a ring middle there, a picture 20 by 10 whose foot is 4 below it)
     BONES = (77, CAM[0] + 90, CAM[0] + 100, CAM[1] + 80, -10, -6, 20, 10)
 
-    def answer(self, asm, pointer, found=0xFFFF, things=((BONES, BONES[1], 0x10),), mode=1):
+    def answer(self, asm, pointer, found=0xFFFF, things=((BONES, BONES[1], 0x10),), mode=1, dotted=None):
+        """DOTTED: the finder's answer by the pictures' dots, when its by the boxes (a thing on the pointer) is FOUND."""
         from dsloader import clicknear, ravlog
         scene = Scene(asm)
         mu = scene.mu
@@ -804,7 +806,11 @@ class HitNearTests(unittest.TestCase):
         back = FINDER_BACK[asm == ASM]
         mu.mem_write(CALLER * 16 + 0x100 - back, bytes((0xEB, 0x80 - 0x102 + back & 0xFF)))
         mu.mem_write(CALLER * 16 + 0x80, b"\x9C\x0E\x68\x00\x01\xEA" + struct.pack("<HH", scene.sym["probe_hit"], TSR))
-        mu.mem_write(CALLER * 16 + 0x100, b"\xC7\x46\x0A\x63\x00\xB8" + struct.pack("<H", found) + b"\xC9\xCB")
+        where = 0x11B8 if asm == ASM else 0x1440
+        code = b"\xC7\x46\x0A\x63\x00\xB8" + struct.pack("<H", found)
+        if dotted is not None:  # (cmp word [mode],3 / je +3 / mov ax,DOTTED)
+            code += b"\x83\x3E" + struct.pack("<HB", where, 3) + b"\x74\x03\xB8" + struct.pack("<H", dotted)
+        mu.mem_write(CALLER * 16 + 0x100, code + b"\xC9\xCB")
         sp = 0x7F0
         mu.mem_write(SS * 16 + sp, struct.pack("<HHHHHhhhh", 0x100, CALLER, 0x202, 0x200, CALLER, *CAM, *pointer))
         for name, value in dict(cs=TSR, ds=GAME_DS, es=GAME_DS, ss=SS, esp=sp, esi=0x4444, edi=0x5555, ebp=0x6666).items():
@@ -813,7 +819,23 @@ class HitNearTests(unittest.TestCase):
         get = lambda name: mu.reg_read(getattr(r, "UC_X86_REG_" + name.upper())) & 0xFFFF
         self.assertEqual([get(n) for n in ("cs", "eip", "esp", "ebp", "esi", "edi")],
                          [CALLER, 0x200, sp + 10, 0x6666, 0x4444, 0x5555], asm)
+        self.assertEqual(struct.unpack("<H", mu.mem_read(GAME_DS * 16 + where, 2))[0], mode)
         return get("eax")
+
+    def test_a_held_thing_goes_to_what_is_seen(self):
+        """A key held over a door that a party member's empty corner covers: the door's, if the Loader lists it."""
+        from dsloader import clicknear
+        door = clicknear.held_entry(mock.Mock(thing=77))
+        listed = ((door, 0, 0x10),)
+        for asm in (ASM, os.path.join(DOS, "dsclog2.asm")):
+            with self.subTest(asm=os.path.basename(asm)):
+                ask = lambda **k: self.answer(asm, (100, 80), found=2, **k)
+                self.assertEqual(ask(dotted=77, things=listed, mode=3), 77)
+                self.assertEqual(ask(dotted=2, things=listed, mode=3), 2)       # (the member's own dots)
+                self.assertEqual(ask(dotted=0xFFFF, things=listed, mode=3), 2)  # (nothing's: as the game)
+                self.assertEqual(ask(dotted=78, things=listed, mode=3), 2)      # (scenery)
+                self.assertEqual(ask(dotted=77, things=(), mode=3), 2)
+                self.assertEqual(self.answer(asm, (100, 80), things=listed), 0xFFFF)  # (no ring of its own to a walk)
 
     def test_both_helpers(self):
         none, near = 0xFFFF, (78, CAM[0] + 100, CAM[0] + 108, CAM[1] + 80, -8, -6, 16, 10)

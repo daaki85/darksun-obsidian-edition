@@ -58,9 +58,28 @@ The rest at 320 by 240 (`DS_WIDE=0`, for the kit's clicks), the Loader's dice lo
   Surrakina's "Now that El is dead", with her still there and nothing paid for the whole fight. With all five off the map the payment
   (GPL 245 at 1730) pays 125,000 each (the second call, which pays nothing, was seen in DOSBox alone). The fight itself, blow by blow, was not played.
 
+## The small fixes in talk, loot and light, on Dark Sun Recompiled
+
+Memory edits and scripts run by `startat.py --run`; nothing saved.
+
+- **Kurzak at the arena's gate** (Shattered Lands): "You got here fast!..." without Mirlon, "Come on then, don't stand around." with him.
+- **The stalker's pen** (GPL 137) with its button pressed (flag 518): nothing said. The search without it (519 alone) was not run beside it.
+- **The Skull Elder** (GPL 122): "Thank you for sharing your wisdom." brings "Is there nothing more you would ask?" once. Reached through "Where is
+  Dagolar?", not the staff.
+- **T in Wake of the Ravager**: the offices' gray chest (region 32h, square 88,22), opened just after its scroll was given, with the leader's status
+  set to 8 (Gone). The next member took the four kinds of things and the coins went to the purse. The log told it once, with no "receives" lines after.
+- **Night in Tyr's offices** (Wake, 23:00): in the street the header's byte is 5Dh (night, dark, three under the sky), inside the offices 10h (night
+  alone), so nobody there has the moonlight's -1. Read from the running game; no blow was struck.
+- **Prosser** (GPL 227) says "Goodbye, Prosser." Not played: the other corrected lines, the names of the keys and the lemon, and Devouring Brain.
+
 ## Learned
 
 - On Recompiled the ring clicks need the Loader attached after the load, as Alt's names do: without them a click off the picture finds nothing.
+- Call a talk script at its first line that is not a check (`startat.py --run`): begun inside a part that is called and returns, the talk
+  ends in a busy game that shows nothing more. The Skull Elder: flag 431 set, then GPL 122 at 809. Prosser: GPL 227 at 12.
+- `ravload_recomp.sh` takes its program from `$DSUN`: an old one with a new `DSUN_BUILD` ends at once with code 1.
+- `ravdice.py` prints no talk; `RAV_JOURNAL=1` writes it to `$PLAYTEST_WORK/journal.jsonl`.
+- `ravclick.py` moved no pointer in the 330x273 window on Recompiled: `xdotool` at the game's point plus 5,28 did.
 - On a busy computer the title screens take longer than `loadsave.sh` waits: click LOAD SAVED GAME by hand once the menu is up.
 - Wake's 8th-level priest spells for a test: `ravlevel.py set 1 40000 1 1,0,0 30,0,0`, then `ravmem.py slots=1:8:3`; C, then LEVEL to 8.
 

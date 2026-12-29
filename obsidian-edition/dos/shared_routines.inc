@@ -782,7 +782,11 @@ label_adopt:
 ; tail's, by DO_HIT_NEAR). AX the thing or FFFFh, back to the finder's caller; BP, SI, DI kept, as the finder keeps them.
 ; The finder is called from its start, %2 before H_RESUME, and its site comes back here (HIT_INNER) for HIT_GO: a call of the
 ; middle of it lost its way back in Dark Sun Recompiled, whose functions are called whole (2026-12-29).
-%macro SHARED_hit_plain 2
+; HIT_HELD: with a thing on the pointer (its mode, %3, is 3) the finder takes the first figure whose whole box is under it, so
+; the party at a door hides it from its key. It is asked first for a picture's dot (the mode 103h meanwhile: the
+; finder tests for 3, and whoever reads the mode between, the Loader too, still sees a 3 in it): an answer in the Loader's
+; list (%4, in the segment at %5; clicknear.py: then the doors and what the held thing is used on) is the one.
+%macro SHARED_hit_plain 5
         cmp byte [cs:hit_inner], 0
         jne hit_go
         push bp
@@ -795,12 +799,20 @@ label_adopt:
         pop cx
         pop bx
         jc .named
-        push dword [bp + 10]
-        push dword [bp + 6]
-        inc byte [cs:hit_inner]
-        sub word [cs:h_resume], %2
-        call far [cs:h_resume]
-        add sp, 8
+        cmp word [%3], 3
+        jne .usual
+        mov byte [%3 + 1], 1            ; (HIT_HELD)
+        call hit_ask
+        mov byte [%3 + 1], 0
+        mov es, [cs:%5]
+        mov cx, [es:%4]
+        jcxz .usual
+        mov bx, %4 + 2
+.held:  cmp ax, [es:bx]
+        je .named
+        add bx, CLICK_NEAR_SIZE
+        loop .held
+.usual: call hit_ask
         inc ax                          ; (FFFFh, nothing: 0)
         jnz .found
         do_hit_near
@@ -808,6 +820,14 @@ label_adopt:
 .found: dec ax
 .named: pop bp                          ; (back to the finder's caller)
         retf
+hit_ask:                                ; (the game's finder asked, by HIT_PLAIN's frame: AX its answer)
+        push dword [bp + 10]
+        push dword [bp + 6]
+        inc byte [cs:hit_inner]
+        sub word [cs:h_resume], %2
+        call far [cs:h_resume]
+        add sp, 8
+        ret
 hit_go: mov byte [cs:hit_inner], 0
         push bp
         mov bp, sp
