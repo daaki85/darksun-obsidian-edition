@@ -290,6 +290,21 @@ class PolicyTests(unittest.TestCase):
         self.tick()
         self.assertEqual((self.gd.hdr(q.TSR_QS_KEYS), self.gd.hdr(q.TSR_QS_KEYS + 2)), (q.KEY_SAVE, q.KEY_LOAD))
 
+    def test_saved_preferences(self):
+        from pathlib import Path
+        from test_sfxvolume import roster
+        path = Path(self.dir, "CHARSAVE.GFF")
+        path.write_bytes(roster(bytes(11)))
+        for offset, data in [(0x11AE, b"ab"), (0x232E, b"cde"), (0x11A8, b"fghijk")]:
+            self.gd.guest.write(self.gd.ds * 16 + offset, data)
+        self.tick()
+        for reply in (q.FAILED, q.DONE):
+            self.press(0)
+            self.tick()
+            self.answer(reply)
+            self.tick()
+            self.assertEqual(path.read_bytes(), roster(b"abcdefghijk" if reply == q.DONE else bytes(11)))
+
     def test_quick_save(self):
         self.gd.hdr(q.TSR_QS_SEQ, 41)  # (pressed before the Loader came: not acted on)
         self.assertEqual(self.tick(), [])

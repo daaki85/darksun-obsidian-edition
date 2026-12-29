@@ -53,7 +53,7 @@ written.
 **The difficulty Wake of the Ravager starts at.** The same chunk's first byte is GAME DIFFICULTY (0 Easy,
 1 Balanced, 2 Hard, 3 Hideous). START GAME begins at Balanced (DS:143Ah), but GOG's roster holds Easy, a
 load takes the difficulty from there, and only the game's SAVE window writes it: F5 and the autosaves
-don't. So the first load of a new game made every foe weaker without a word (played 2026-12-28: the same
+didn't until 3.0.4 (quicksave's `_preferences_kept`). So the first load of a new game made every foe weaker without a word (played 2026-12-28: the same
 thugs with 80 hit points before a load and 40 after it). `start_balanced` writes Balanced while there is
 no save at all: with one, Easy may be the player's own choice, or the game they are in the middle of.
 Shattered Lands' roster holds Balanced as GOG installs it.
@@ -198,6 +198,25 @@ def _rewrite(paths: Iterable[str], made: Callable[[bytes], bytes]) -> List[str]:
         except (OSError, gff.GffError):
             continue
     return changed
+
+
+def keep_preferences(path: Optional[str], now: bytes) -> bool:
+    """The roster PATH's PREF chunk made NOW, the running game's own bytes, after a save the Loader asked for; whether it
+    was written. One of another length, or a file that can't be read or written, is left as it is."""
+    if not path:
+        return False
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+        offset = _pref(data, len(now) - 1)
+        if offset is None or gff.index_places(data, "PREF")[PREF_ID][2] != len(now) or data[offset:offset + len(now)] == now:
+            return False
+        new = data[:offset] + now + data[offset + len(now):]
+        ownsaves.rewritten(path, data, new)
+        gff.write_save(path, new, data)
+        return True
+    except (OSError, gff.GffError):
+        return False
 
 
 def _has_saves(game_dir: str) -> bool:
