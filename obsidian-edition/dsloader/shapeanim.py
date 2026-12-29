@@ -20,7 +20,7 @@ import struct
 import zipfile
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import art, beastforms, gff, icons, ravdress, spritegear, sprites, wotrart
+from . import art, beastforms, gff, icons, owncolors, ravdress, spritegear, sprites, wotrart
 
 ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shape-change.zip")
 Rows = List[List[Optional[int]]]
@@ -245,7 +245,8 @@ def party(objects: gff.Chunks) -> sprites.Pictures:
 
 def outfit(pictures: sprites.Pictures, figure: int, **how) -> List[List[Rows]]:
     """FIGURE's walking and fighting frames in the druid's outfit."""
-    return [rows(pictures.build(figure, combat, {}, (), role=ROLE, **how)) for combat in (False, True)]
+    return [[owncolors.restored(f) for f in rows(pictures.build(figure, combat, {}, (), role=ROLE, **how))]
+            for combat in (False, True)]
 
 
 def change(drawing: dict, figure: int, druid: Look, beast: Look, ink: Callable, wake: Optional[ravdress.Colours] = None) \
@@ -322,7 +323,8 @@ def wake_chunks(objects: gff.Chunks, sources: ravdress.Sources, resources: gff.C
             palette = art.palette_colours(resources["PAL ", WAKE_PALETTE])
             beasts[name] = Look(own, own, lambda p, palette=palette: .3 * palette[p][0] + .59 * palette[p][1] + .11 * palette[p][2])
         elif ("BMP ", n) in objects:
-            beasts[name] = beast_look(theirs, name)._replace(shown=[rows(objects[kind, n]) for kind in ("BMP ", "CBMP")])
+            beasts[name] = beast_look(theirs, name)._replace(
+                shown=[[owncolors.restored(frame) for frame in rows(objects[kind, n])] for kind in ("BMP ", "CBMP")])
     for figure in FIGURES:
         druid = Look(outfit(pictures, figure, colours=colours, areas="wr"), outfit(pictures, figure), light, LEANS.get(figure, 0))
         for name, beast in beasts.items():
@@ -332,7 +334,8 @@ def wake_chunks(objects: gff.Chunks, sources: ravdress.Sources, resources: gff.C
                 if p >= WAKE:
                     return p - WAKE
                 new = hide[p] if p in hide else colours(p)
-                return new[(x + y) % 2] if isinstance(new, tuple) else new
+                new = new[(x + y) % 2] if isinstance(new, tuple) else new
+                return owncolors.Own(new, p) if p in hide else new
             _written(made, picture(figure, name), *change(drawings()[name], figure, druid, beast, ink, colours), True)
     return made
 
@@ -392,7 +395,7 @@ def dress(copy: gff.CopyIndex, figure: int, worn: bytes, wake: bool = False) -> 
     """The changes of FIGURE (a party object) in the Loader's COPY made to begin with the druid as it is drawn now, its
     weapon in hand: WORN is its walking picture. The pictures that are different now; None if they couldn't be written
     yet (the game may be loading one: loadgate)."""
-    druid, made = rows(worn), {}
+    druid, made = [owncolors.restored(frame) for frame in rows(worn)], {}
     for beast, drawing in drawings().items():
         n = picture(figure, beast)
         if ("BMP ", n) in copy.places:
@@ -404,7 +407,7 @@ def dress(copy: gff.CopyIndex, figure: int, worn: bytes, wake: bool = False) -> 
 def armed(change_: bytes, drawing: dict, druid: List[Rows], dust: Dict[int, int]) -> bytes:
     """The picture CHANGE_ of DRAWING with the walking DRUID in its first frames (ARMED). What has become the beast's hide
     by then stays as it is."""
-    frames = rows(change_)
+    frames = [owncolors.restored(frame) for frame in rows(change_)]
     middle, _ = drawing["foot"]
     wide, tall = drawing["size"]
     for own, frame in zip(frames[:ARMED], drawing["frames"]):
@@ -412,7 +415,7 @@ def armed(change_: bytes, drawing: dict, druid: List[Rows], dust: Dict[int, int]
         shown = druid[how["frame"]]
         plain = {key: how[key] for key in ("bank", "frame", "middle", "bottom")}
         canvas = drawn(drawing, {**frame, "druid": plain}, Look([druid], [druid], light), None,
-                       lambda p, x, y: dust.get(p, p), {"cloth": (), "hair": ()})
+                       lambda p, x, y: owncolors.Own(dust[p], p) if p in dust else p, {"cloth": (), "hair": ()})
         line, top = turned_line(how, shown), min([corner(how, shown)[1], *(run[0] for run in runs)])
         for y, row in enumerate(own, top):
             for x in range(len(row)):

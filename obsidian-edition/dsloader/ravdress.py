@@ -37,10 +37,11 @@ The small figures (the inventory's party column, the creation screen's) are made
 (`small_chunks`): frame 0 of each figure's walking picture in each class outfit, at the inventory pictures' keys
 (inventoryart.picture_id's, from SMALL_BASE), which DSCLOG2's SMALL_FIG names for the creature's classes."""
 
+import os
 import struct
 from typing import Collection, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
-from . import art, classoutfits, game, gff, spriteskin
+from . import art, classoutfits, game, gff, owncolors, spriteskin
 from .files import find_file, opened, without
 
 SKIP = "class_outfits"
@@ -133,7 +134,10 @@ class Colours:
         self.sl, self.stable = sl_palette, stable
         self._labs = [(n, _lab(c)) for n, c in stable]
         steady = {n for n, _ in stable}
-        self.cache: Dict[int, int] = dict(self.CLOTH) if cloth and steady.issuperset(self.CLOTH.values()) else {}
+        # (CLOTH: the party's figures, whose colors Recompiled shows as Shattered Lands has them: owncolors)
+        self.own = cloth
+        self.cache: Dict[int, int] = ({p: owncolors.Own(n, p) for p, n in self.CLOTH.items()}
+                                      if cloth and steady.issuperset(self.CLOTH.values()) else {})
 
     # Skin on the redrawn party figures, ordered by SL index 128 through 153.
     # The brown shadows and rose midtones share indices with gear in SL.
@@ -151,7 +155,8 @@ class Colours:
                 self.cache[p] = cycled
                 return cycled
             want = _lab(self.sl[p])
-            self.cache[p] = min(self._labs, key=lambda e: sum((a - b) ** 2 for a, b in zip(e[1], want)))[0]
+            near = min(self._labs, key=lambda e: sum((a - b) ** 2 for a, b in zip(e[1], want)))[0]
+            self.cache[p] = owncolors.Own(near, p) if self.own else near
         return self.cache[p]
 
 
@@ -422,6 +427,7 @@ class RavDresser:
         self.waker = idle.Waker(gd, True)
         self.inventory = areaitems.active(copy_file, "wotr")
         self.gd, self.sources, self.copy_file = gd, sources, copy_file
+        self.own_colors = owncolors.Added(os.path.dirname(copy_file))
         self.copy = gff.CopyIndex(copy_file, ("BMP ", "CBMP", "SCMD"),  # (the party pictures' places and room)
                                   loadgate.LoadGate(gd, CACHE_SEG, CACHE_OFF, CACHE_COUNT, loadgate.WR_CLOCK))
         self.objects: Dict[int, int] = {}  # party object: its picture
@@ -563,6 +569,7 @@ class RavDresser:
                 script = self.copy_objects.get(("SCMD", self.objects[look[0]]))
                 if script:
                     chunks[("SCMD", picture)] = script
+            self.own_colors.add()
             if picture not in self.shown and self.copy.holds(chunks):
                 self.shown[picture] = look  # (dressed so before a reconnect: the game has them, nothing to load
                 continue  #  anew, so a reconnect takes no new cache slots: Shattered Lands' _same_in_copy)
@@ -579,5 +586,6 @@ class RavDresser:
             if again is not None:  # (else tried again in the next pass)
                 del self._changing[figure]
                 self._load_again(again)
+                self.own_colors.add()
         self._point()
         return changed

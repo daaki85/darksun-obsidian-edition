@@ -66,6 +66,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Dev**: the Loader tells the program the hour's light (`nighttint.exact_record`, 12 bytes at FFFD8h, written only where the program's `LIT1`
   stands). No helper changes. `tests/test_nighttint.py`.
 
+**Shattered Lands' own colors on Wake of the Ravager's party, on Dark Sun Recompiled** (branch `claude/own-map-colors`)
+
+- **New**: the party's figures, their gear and the druid's wyvern, mastyrial and jaguar have the colors they were drawn in for Shattered Lands, no
+  longer the nearest of the sequel's 256, on Recompiled's wide map. DOSBox looks as before, and Shattered Lands always had them.
+- **Dev**: `owncolors.py` writes them to `OWNCOLOR.DAT` beside `OBJEX2.GFF`, and adds to it as the party's gear changes. No helper changes.
+  `tests/test_owncolors.py`.
+
 ## Pull request #1883 ([merged 2026-12-29](https://github.com/daaki85/darksun-obsidian-edition/pull/1883))
 
 Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).

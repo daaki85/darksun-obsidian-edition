@@ -241,7 +241,10 @@ def pair_free(chunks, obj: int) -> bool:
 
 def encode_frames(frames: List[sg.Rows]) -> bytes:
     """A picture chunk of FRAMES (the game's format: art.decode_frame reads it back)."""
+    from . import owncolors
     from .icons import encode
+    for f in frames:
+        owncolors.note(f)
     bodies = [encode(f)[10:] for f in frames]
     head = 4 + 2 + 4 * len(bodies)
     offsets, pos = [], head
