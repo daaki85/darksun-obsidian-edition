@@ -32,7 +32,7 @@ from typing import Dict, Iterable, Iterator, List, Optional, Tuple
 from . import folderlock, look, ownsaves
 from .files import find_file
 from .gff import Changed, GffError, flush_folder, make_folder, put_new, read_gff, replace_retried, write_new, write_save
-from .savefile import party_chunks
+from .savefile import SL_PARTY, party_chunks
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMED = os.path.join(HERE, "Named saves")
@@ -129,10 +129,15 @@ def slot_path(game_dir: str, page: int, slot: int, wotr: bool = False, overlay: 
 
 
 def _wotr_save(chunks) -> None:
-    """ValueError unless CHUNKS are a Wake of the Ravager save's (its sheet table, 17 sheets)."""
+    """ValueError or GffError unless CHUNKS are a Wake of the Ravager save's (its sheet table, 17 sheets of either size)
+    with its party whole (savefile.party_chunks, as Shattered Lands' is checked)."""
     from . import ravager
-    if len(chunks.get(ravager.SHEETS_CHUNK, b"")) not in {ravager.SHEETS_COUNT * size for size in ravager.BACKUP}:
+    size, rest = divmod(len(chunks.get(ravager.SHEETS_CHUNK, b"")), ravager.SHEETS_COUNT)
+    if rest or size not in ravager.BACKUP:
         raise ValueError("not a Wake of the Ravager save")
+    party, _, _, name_at, sheet_at = SL_PARTY
+    party_chunks(chunks, (party, ravager.CREATURE_SIZE, size, ravager.creature_field(name_at),
+                          ravager.creature_field(sheet_at)))
 
 
 def save_name(data: bytes, wotr: bool = False) -> Optional[str]:
@@ -142,7 +147,7 @@ def save_name(data: bytes, wotr: bool = False) -> Optional[str]:
         if wotr:
             _wotr_save(chunks)
         else:
-            party_chunks(chunks, shattered_lands=True)  # (whichever game is attached, #757)
+            party_chunks(chunks, SL_PARTY)  # (whichever game is attached, #757)
         text = chunks.get(NAME_CHUNK)
     except (GffError, ValueError, IndexError, KeyError):
         return None

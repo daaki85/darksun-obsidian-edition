@@ -209,6 +209,11 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
   ended the game (`save_needs_room`; both DSUN.EXE change, so Recompiled needs a new lift).
 - **Dev**: `playtest/ravdice.py` says its own saves' folder again.
 
+**A cut-off save put in a slot** (issue 1903)
+
+- **Fixed** (the Loader, Wake of the Ravager): **Put a save in a slot** took a save whose party was cut short, said it had worked, and put it in
+  place of the slot's own. It checks the party whole now, as it did for Shattered Lands (`namedsaves._wotr_save`, `savefile.party_chunks`).
+
 **The games' own faults that ElWardoLoco found** (branch `claude/wards-newer-wake-faults`)
 
 - **Fixed** (both games): a purchase the shop has to refuse, because the game can hold no more things, no longer takes the money.
