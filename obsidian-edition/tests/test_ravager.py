@@ -38,6 +38,28 @@ def recompiled():
 
 
 class TableTests(unittest.TestCase):
+    def test_yuan_ti_only_pay_once(self):
+        from dsloader import gpl, scriptfixes
+        # Both callers enter the same distance tests. Only reaching the award may mark it paid.
+        first = bytes.fromhex("18e28c8089279101b1e1d90384")
+        code = bytes(0x6c2) + first
+        code = code.ljust(0x758, b"1") + bytes.fromhex("4f00628602")
+        out = scriptfixes.repaired(245, code, ravscripts.SCRIPT_DETOURS)
+
+        def target(at):
+            self.assertEqual(out[at], scriptfixes.JUMP)
+            return int.from_bytes(out[at+1:at+3], "big")
+
+        entry = target(0x6c2)
+        flag = ravscripts.TEMPLE_PAID
+        test = gpl.encode_op((24, [("expr", [("var", 135, flag), "==", ("n", 1)])]))
+        self.assertTrue(out.startswith(test + bytes([scriptfixes.IF]), entry))
+        skip = entry + len(test) + 1
+        self.assertEqual(out[skip+2], scriptfixes.EXIT)
+        self.assertTrue(out.startswith(bytes([scriptfixes.ENDIF]) + first, int.from_bytes(out[skip:skip+2], "big")))
+        mark = gpl.encode_op((22, [("n", 1), ("var", 7, flag)]))
+        self.assertTrue(out.startswith(mark, target(0x758) + len(ravscripts._YUAN_TI)))
+
     def test_stock_hover_jumps_skip_both_lantern_pointer_pushes(self):
         for patches in (gamepatch.PATCHES, ravager.PATCHES):
             hover = next(p for p in patches if p.name == "light_hover_name")

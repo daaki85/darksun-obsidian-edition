@@ -63,6 +63,8 @@ Releases, newest first (2.20.0 and older in the archive):
 `claude/disguises-struck`, the playtest of 28 December)
 **Fixed** (both games). Quick saves and autosaves keep the difficulty, volumes and menu switches on load.
 
+**Fixed** (Wake). The victory in El’s temple can no longer pay twice.
+
 Obsidian Edition 3.0.3 ([release notes](release-notes/v3.0.3.md)).
 
 - **Fixed**: Goburnix walks into Dagolar's wall of flames from anywhere in the room. From more than 7 squares off he stood still for good; a save
