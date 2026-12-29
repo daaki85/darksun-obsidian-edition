@@ -3216,7 +3216,7 @@ ENEMY_OURS     equ 1 << 30
 ENEMY_WIDTH    equ 176          ; (the window: specieswindow.WIDTH, HEIGHT, centred, and its lines under the slots)
 ENEMY_X        equ (320 - ENEMY_WIDTH) / 2
 ENEMY_Y        equ (200 - 148) / 2
-ENEMY_LINES    equ 7 + 3 * 34           ; (between the slots and the buttons, as much room over the words as under)
+ENEMY_LINES    equ 7 + 3 * 34           ; (as the weapon window: 4 empty rows over the words, 5 under)
 enemy_new:
         push es
         push bx
