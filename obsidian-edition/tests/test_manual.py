@@ -35,6 +35,11 @@ def shown(page: str) -> str:
 
 @unittest.skipUnless(os.path.exists(os.path.join(manual.ROOT, "PATCH-NOTES.md")), "the patch notes (the repository's root)")
 class ManualPagesTests(unittest.TestCase):
+    def test_first_fight_and_fruit(self):
+        for page, words in (("FIRST-EVENING.md", "bleeding"), ("PLAYING-WITH-THE-MOD.md", "eat a fruit")):
+            with self.subTest(page=page), open(os.path.join(HERE, page), encoding="utf-8") as f:
+                self.assertIn(words, f.read())
+
     @classmethod
     def setUpClass(cls):
         cls.made = manual.outputs()

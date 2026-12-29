@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The evening playtest's small finds, made by Codex** (branches `codex/...`)
+
+- **Fixed** (both games): quick saves and autosaves keep the difficulty, volumes and menu switches on load.
+- **Fixed** (Wake of the Ravager): the victory in El’s temple can no longer pay twice.
+- **Fixed** (both games): the shop’s S key leaves quest items such as the Stone Pick in the pack.
+- **Docs**: explain bleeding in the first fight and how to eat fruit from the item page.
+
 **Shattered Lands' talk and scripts** (branches `claude/noted-creatures`, `claude/talk-typos`, `claude/magera-thanks`, `claude/full-pack-puts-back`,
 `claude/disguises-struck`, the playtest of 28 December)
 
@@ -71,6 +78,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: the Fear Maze's ruler, the false patriarch and the false Dirssa show their true forms and fight when they are struck before the talk. They died
   as their disguises, and the prisoner in his cell now slips away.
 - **Fixed**: 68 more slips of wording in the talk.
+
+**Balkazar's vrocks** (Shattered Lands, branch `claude/vrock-dismissal`)
 
 **The Grey Isles' small finds** (branches `claude/isles-small-texts`, `claude/isles-last-finds`)
 
@@ -94,6 +103,7 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: nobody of the last patrol, or of Ydris's men, starts inside the house south of the grate. The two who did now come from the well.
 - **Fixed**: a guard, priest or jaguar warrior of Draj who catches a thief's hand says so under a face, not under the blank stone. (Those with
   no talk of their own had none.)
+
 - **Fixed**: Ular Lael says "Your pack is full", since only the speaker's pack is looked at.
 - **Fixed: the talk log** names the Moon Priest who shouts at the Green Test and the Hired Knife in Citlali's store ("Portrait 223" and "The visionary").
 - **Fixed**: once one of the Veiled Alliance is dead, the sick wizards know it: one says so when spoken to, and the other no longer

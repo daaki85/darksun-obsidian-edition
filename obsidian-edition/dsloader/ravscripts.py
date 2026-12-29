@@ -178,7 +178,7 @@ _YUAN_TI, _LOOP = scriptfixes.flow(
     bytes.fromhex("168b0001e8488500"), ("label", "test"), bytes.fromhex("188500d97530"),
     (0x63, "rest"), bytes.fromhex("5d00dd 217ffe7530 7f85007530"), (scriptfixes.JUMP, "test"),
     ("label", "rest"), bytes.fromhex("217ffe8500 4f00628602"))
-SCRIPT_DETOURS += (scriptfixes.Repair(245, 0x758, bytes.fromhex("4f00628602"), _YUAN_TI, "yuan_ti_xp", _LOOP),)
+
 
 # Saving the giants' village from the insects (GPL 118) awards its 200,000 in one number, of which an award's signed
 # word keeps 3,392 (played 2026-12-28). Paid as the yuan-ti's are, 30,000 at a time.
@@ -773,6 +773,19 @@ def _code(*parts) -> Tuple[bytes, Tuple[int, ...]]:
 
 def _test(*expr) -> bytes:
     return gpl.encode_op((scriptfixes.TEST, [("expr", list(expr))]))
+
+
+# Both the end of combat and El's death call 245:6C2. Keep the original distance checks, and go back to the
+# caller when it has paid: El's death still has its own words to say after the call (246:754h).
+# Flag 138 belongs to the hostages, who can be rescued separately. Use a spare global instead.
+TEMPLE_PAID = 167
+_FIRST_DISTANCE = bytes.fromhex("18e28c8089279101b1e1d90384")
+_TEMPLE_CHECK, _TEMPLE_PLACES = _code(
+    _test(("var", 135, TEMPLE_PAID), "==", ("n", 1)), "if", bytes([scriptfixes.RETURN]), "endif", _FIRST_DISTANCE)
+_MARK_PAID = gpl.encode_op((22, [("n", 1), ("var", 7, TEMPLE_PAID)]))
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(245, 0x6C2, _FIRST_DISTANCE, _TEMPLE_CHECK, "temple_paid", _TEMPLE_PLACES),
+    scriptfixes.Repair(245, 0x758, bytes.fromhex("4f00628602"), _YUAN_TI + _MARK_PAID, "yuan_ti_xp", _LOOP))
 
 
 # Stage 4's menu used to promise the treasury on every exit. Only the note

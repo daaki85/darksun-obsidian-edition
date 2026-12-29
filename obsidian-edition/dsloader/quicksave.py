@@ -31,6 +31,11 @@ The save window never opens on the QUICK page by itself: its slots are written o
 hand belongs on pages 1 to 4. Both helpers put the page of 1 to 4 last used back, with its row, once F9's window, or one
 turned to QUICK, has shut (SAVE_TICK).
 
+The difficulty, the volumes and the menu's switches are in no save: both games keep them in the roster file (its
+PREF chunk), which only the SAVE window writes and every load reads. A load after a quick save or an autosave alone
+so took back the difficulty and the volumes of the last save by hand. The Loader writes the chunk after each of its
+saves, from the game's own memory (_preferences_kept).
+
 Which save is the oldest and which the newest is noted as they are made, in ORDER beside them: a clock may be wrong
 (DEVELOPMENT-INTERNALS.md, "Whose a save is", rule 9).
 
@@ -49,7 +54,7 @@ import struct
 import time
 from typing import Callable, Dict, Iterable, List, Mapping, NamedTuple, Optional, Sequence, Tuple
 
-from . import gff, journal, look, namedsaves, ownfiles, ownsaves
+from . import gff, journal, look, namedsaves, ownfiles, ownsaves, sfxvolume
 from .files import find_file
 
 TSR_QS_KEYS, TSR_QS_SEQ, TSR_SAVE_REQ, TSR_SAVE_OFF = 1878, 1882, 1886, 1888  # DSCLOG's header
@@ -87,6 +92,7 @@ QUICK, AUTO = "Quick", "Auto"
 NOT_IN_A_FIGHT = "No saving in a fight"
 WHAT = {QUICK: "Quick save", AUTO: "Autosave"}
 LIMITS_SIZE = 8
+SL_PREFS = ((0x11AE, 2), (0x232E, 3), (0x11A8, 6))  # the PREF chunk as its SAVE window's wrapper fills it (74695h-746BCh)
 GREQ_QUICK = 100  # (a quick save's GREQ chunk: this and its slot, Layout.greq: DSCLOG2's GREQ_PAGE)
 
 
@@ -116,6 +122,7 @@ class Layout(NamedTuple):
     greq: Optional[int] = None  # the header's word for a save's GREQ number (None: the game keeps none)
     greq_saves: int = 0  # ... its count of those written
     limits: int = 0  # the game's DS: the map's limits, a GREQ chunk's first LIMITS_SIZE bytes
+    prefs: Tuple[Tuple[int, int], ...] = SL_PREFS  # the game's DS: (where, how many bytes) of what its PREF chunk holds, in order
     screen_is: int = SCREEN_IS  # the game's DS: 1 on the map
     save_path: int = SAVE_PATH
     camp: Optional[Tuple[int, int]] = (CAMP_BYTE, CAMPING)  # (a creature's byte, its value while camping)
@@ -779,6 +786,7 @@ class QuickSave:
             return [self._no_fight_save()] if kind == QUICK else []
         if got == DONE:
             self._note(slot)
+            self._preferences_kept(gd)
             if kind == AUTO:
                 self._auto_at = now
             self.label = WHAT[kind]
@@ -791,6 +799,14 @@ class QuickSave:
         """F5 in a fight: a word over the leader, the log being shut as often as not, and the log's line."""
         self.label = NOT_IN_A_FIGHT
         return "Quick save: not in a fight (the game saves none there)"
+
+    def _preferences_kept(self, gd) -> None:
+        """The game's difficulty, volumes and switches into its roster file, as its SAVE window writes them with a save:
+        a load takes them from there. A roster that can't be read or written is left as it is, for the save is made."""
+        base = gd.ds * 16
+        now = b"".join(gd.guest.read(base + at, size) for at, size in self.layout.prefs)
+        folder = namedsaves.saves_dir(self._game_dir, self.wotr, self.overlay)
+        sfxvolume.keep_preferences(find_file(folder, ownsaves.CHARACTERS), now)
 
     def _edges_kept(self, gd, slot: int) -> List[str]:
         """A line where the sequel's roster hasn't got the map's limits that go with the save just made in SLOT."""
