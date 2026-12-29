@@ -664,6 +664,7 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   Shattered Lands' own scrolls (1400 to 1418) the build asks for that many, so the whole scroll goes: taking 1 of an
   Enlarge scroll left it in the pack as a scroll of another spell (played, 2026-12-26). **Don't take object 1400**: a
   scroll a defiler dropped has that number too, whatever its spell.
+  A full pack's put-back asks for the whole of what was given, since the fruits hold a spell there too (2026-12-28).
 * A `loot` or `shop` list, and a talk's `give`, also take `{"gift": name}`. Act 1's earth elemental
   carries Kel's amulet this way and drops it where it dies. Loot needs a
   hostile creature or a chest. A peaceful one may carry it only when a

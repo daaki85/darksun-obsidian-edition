@@ -1688,6 +1688,10 @@ class AreaChecks:
         # Both given, then on one way both put back and the refusal said, on the other the party's side and the money.
         self.assertTrue(gives[-1] < takes[0] < takes[1] < refused < takes[2] < at(0x0c)[0], (gives, takes, refused))
         self.assertFalse([op for op in ops if op.code == 0x4f and "carry any more" in str(op.args)])
+        # All of a bundle, or a fruit with its spell in the same word, goes back; the party's own side stays one.
+        with patch.object(areastory.Story, "given_count", return_value=70):
+            counts = [op.args[0][1] for op in compiled([{"offer": offer}]) if op.code == 0x5c]
+        self.assertEqual(counts, [70, 70, 1])
         for bad, message in (({"give": [item], "actions": []}, "else"), ({**offer, "give": []}, "1 to 4"),
                              ({**offer, "give": [item] * 5}, "1 to 4"), ({**offer, "give": item}, "1 to 4")):
             with self.assertRaisesRegex(ValueError, message):

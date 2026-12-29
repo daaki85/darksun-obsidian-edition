@@ -216,6 +216,8 @@ class Scrolls(unittest.TestCase):
         story = SimpleNamespace(stock=stock, objects=stock.objects)
         for kind, spell in ((1404, 5), (1413, 6), (1417, 12), (1418, 25), (1500, 1)):
             self.assertEqual(areastory.Story.taken_count(story, kind), spell)
+        for kind, spell in ((31018, 70), (31019, 95), (1500, 1)):  # (the maze's two fruits)
+            self.assertEqual(areastory.Story.given_count(story, kind), spell)
 
 
 if __name__ == "__main__":
