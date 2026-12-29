@@ -875,6 +875,14 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + RESTORATIONS + tuple(_q
     # Balkazar's babau attacked. It's now asked for an answer of 2, which never comes, so the speech is always told
     Repair(7, 0x1E9C, bytes.fromhex("18e28c10892589268f08e1d78f00"), bytes.fromhex("18e28c10892589268f08e1d78f02"),
            "the Blind One's speech to the slaves is heard wherever the party stands"),
+    # The wall of flames in Dagolar's tunnels (GPL 47): Goburnix walks into them for the party, but only from within
+    # 7 squares of them. From farther off he "motions for you to get out of the way", stands still for good (3Ch to his
+    # own square, his following gone), and every few seconds (his handler at 0C0Ch) is "still waiting for you to get
+    # out of the way", wherever the party goes. Now he walks from as far as 127 squares, in both places
+    Repair(47, 0xB46, bytes.fromhex("18e28c80892891050ce1d98f073e0bbe"), bytes.fromhex("18e28c80892891050ce1d98f7f3e0bbe"),
+           "the wall of flames: Goburnix walks to it from anywhere in the room"),
+    Repair(47, 0xC14, bytes.fromhex("18e28c80892691050ce1d98f073e0c8c"), bytes.fromhex("18e28c80892691050ce1d98f7f3e0c8c"),
+           "the wall of flames: Goburnix stops waiting, in a save where he already does"),
     # The slave pens' main door (GPL 137's menu at 1554h): once Mirlon has the gem (flag 512) it
     # offers "Let me in! Mirlon sent me." beside the two asking for a fight, but all three only send
     # for Kurzak, and Kurzak's arrival (GPL 141 at 7EDh) asks flag 512 (or 498, Mirlon coming along,
