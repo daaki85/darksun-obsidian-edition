@@ -343,6 +343,10 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   On Thy'rokh's turn `key=U`, then `click=156,146`, makes the druid a wyvern. A jump between areas with no window: `startat.py --prepare --rav`
   before the start, `startat.py --rav AREA COL ROW` once loaded (its pid in `$WORK/rav.pid`), then a `key=DOWN`: the leader's step sets it off.
   A film (`DS_WIDE_FILM`) is 8 GB for 16 seconds: name a pipe (`mkfifo`) and keep only the pictures that differ.
+- **When something new doesn't show there** (2026-12-29, the dark violet hood): a branch that changes `tools/lift.py` needs both games lifted again
+  (`python3 tools/lift.py build/ds1o`, `ds2o`: 15 s) and a build, or its hook is missing without a word. And a program started by hand runs none of the
+  Loader's copying: after a change to figures, colors or shines call `launch.prepare_patched_game` and `ravager.prepare` for that mod copy (30 s),
+  then put the lifted build's own `DSUNLOG.EXE` and `DSUNLOG2.EXE` back.
 - `start_recomp.sh` (and `loadsave.sh` under that target) starts it with the Loader's patched
   game (`prepare_patched_game`, as start.sh) and the mod's `dos` folder, makes its window 330x273
   at 0,0 (`RECOMP_W` x `RECOMP_H` in env.sh): since the program draws its own title bar (28 rows) and a 5-pixel
