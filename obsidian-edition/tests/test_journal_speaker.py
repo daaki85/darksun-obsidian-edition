@@ -93,7 +93,7 @@ class JournalToldLaterTests(unittest.TestCase):
         view.journal.shown.side_effect = lambda: list(entries)
         view._portrait_image = Mock(return_value=None)
         view._following = {view.journal_text: following}
-        with unittest.mock.patch.object(viewer.speakers, "told", side_effect=lambda p, text, r=(): {"I am Azami.": "Azami"}.get(text)):
+        with unittest.mock.patch.object(viewer.speakers, "told", side_effect=lambda p, text, r=(), area=None: {"I am Azami.": "Azami"}.get(text)):
             view._journal_tick()
             first = JournalRenameTests.shown(self, view)
             for call in (view.journal_text.insert, view.journal_text.delete, view.journal_text.see, view.journal_text.yview):

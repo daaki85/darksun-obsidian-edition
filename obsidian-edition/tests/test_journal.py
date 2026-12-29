@@ -681,7 +681,7 @@ class TabTests(unittest.TestCase):
         view = self.viewer
         view.dice = Log()
 
-        def identify(portrait, text, replies):
+        def identify(portrait, text, replies, area=None):
             return name if text == "It's me." else None
 
         with mock.patch.object(quests, "GAME", game), mock.patch.object(speakers, "told", identify):
