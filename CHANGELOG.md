@@ -145,6 +145,8 @@ Releases, newest first (2.20.0 and older in the archive):
   Evil, 10 feet ("PROTECTION FROM EVIL 10").
 - **Fixed: Wake's spells for friends or foes** (the game's own bug): Curse, Slow and Minor Malison took the party's own summoned creature with the foes
   beside it, and Haste, Bless and Aid passed it by. It counts as one of the party now (a program patch).
+- **Fixed: Wake's Channel Stench** (the game's own bug): its cloud caught the priest who breathed it, who then could cast nothing. It leaves the
+  priest out now; friends who stand in it are still caught, as in the book (*Earth, Air, Fire, and Water* p. 78; a program patch).
 - **Fixed: Wake's combat log**: a creature sent away by Abjure or Dismissal took its damage "from spell -980", and the d20 had no line.
 - **Fixed: texts**: Meteor Swarm (four meteors, each aimed), Power Word, Blind (one creature), Sand Spray ("or be are blinded"), and the guide's
   line on the Dome of Invulnerability (its caster alone).
