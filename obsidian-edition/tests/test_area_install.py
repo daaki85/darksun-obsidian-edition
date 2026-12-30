@@ -74,7 +74,7 @@ class AreaInstallTests(unittest.TestCase):
                 path.write_text(json.dumps(dict(game=game, version=1, source=source,
                                                 area=dest, objects=rows, door=door)))
                 self.assertIsNone(areas.install(folder, dos, game))
-                self.assertIn("Map things", areas.LEFT_OUT[0])
+                self.assertIn("Objects on one screen", areas.LEFT_OUT[0])
                 self.assertFalse((dos / areas.Stock(folder, game).filename(dest, True)).exists())
                 self.assertEqual(scripts.read_bytes(), before)
 
