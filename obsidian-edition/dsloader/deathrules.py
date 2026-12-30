@@ -168,7 +168,7 @@ class Bleeding:
                 self.below[member] = past[member] - self._imagined(gd, tsr_hdr, member)
                 self._beside[member] = set()
                 if 0 <= self.below[member] < DEAD_AT:  # (one that only Psionic Blast put down doesn't bleed)
-                    out.append(f"{who.name} falls, bleeding at {-self.below[member]}: dead at -{DEAD_AT}")
+                    out.append(f"{who.name} falls Out Cold, bleeding at {-self.below[member]} HP (dies at -{DEAD_AT})")
                     self.float(member, f"Bleeding {-self.below[member]}")
             elif past[member]:
                 was = self.below[member]
@@ -176,8 +176,8 @@ class Bleeding:
                 self.bound.discard(member)
                 self._beside[member] = set()
                 if 0 <= self.below[member] < DEAD_AT:
-                    out.append(f"{who.name} falls, bleeding at {-self.below[member]}: dead at -{DEAD_AT}" if was < 0 else
-                               f"{who.name} takes {past[member]} more, bleeding at {-self.below[member]}")
+                    out.append(f"{who.name} falls Out Cold, bleeding at {-self.below[member]} HP (dies at -{DEAD_AT})" if was < 0 else
+                               f"{who.name} takes {past[member]} more damage, bleeding at {-self.below[member]} HP")
                     self.float(member, f"Bleeding {-self.below[member]}")
             out += self._dies(gd, member, who.name)
         turn = gd.whose_turn()
@@ -388,7 +388,7 @@ class Raising:
 
     @staticmethod
     def _roll_line(was: Member, roll: int) -> str:
-        return (f"{was.name}'s resurrection survival: d100 = {roll}, needs {survival(was.con)} or less "
+        return (f"Raising {was.name} from the dead: d100 = {roll}, needs {survival(was.con)} or less "
                 f"(CON {was.con})")
 
     def _gone(self, was: Member, roll: int) -> List[str]:
@@ -409,7 +409,7 @@ class Raising:
             weaken(gd, member, spell)
         lost = self._lose_hp(gd, member, was.con)
         return said + [f"{was.name} is raised with 1 less CON" + (f" and {_points(lost)} less at full health" if lost else "")
-                       + ", and can't act before a rest"]
+                       + ", and can't act until a rest, Heal or Free Action"]
 
     @staticmethod
     def _lose_hp(gd, member: int, con: int) -> int:

@@ -29,7 +29,7 @@ This copies each file first as well, with `.48H` at the end. The next start from
 2. Choose the Shattered Lands save with your party in it. You see files here, not the names you gave. The number is the line in the save window: `SAVQ` files are the QUICK page, `SAVE` files are page 1, and `SAVB`, `SAVC` and `SAVD` files are pages 2 to 4. If you aren't sure, take the newest. The save itself isn't changed.
 3. The Loader asks before it goes on. If Wake already has characters with the same names, the question lists them: **Yes** replaces them with this party, **No** keeps them and adds the party beside them, and **Cancel** stops.
 4. Wait up to half a minute. Then a window lists what came across.
-5. Start Wake from the Loader and choose **CREATE CHARACTERS**. Right-click an empty place, choose **ADD**, click a name and press the **ADD** button. Do this for all four. Then close the window with the arch at its lower right, and press **START GAME**.
+5. Start Wake from the Loader and choose **CREATE CHARACTERS**. Right-click an empty place, choose **ADD**, click a name and press the **ADD** button. Do this for everyone in the party. Then close the window with the arch at its lower right, and press **START GAME**.
 
 **Playing on Dark Sun Recompiled?** Its own menu has the same button: **Obsidian Loader**, under **Transfer a party**. The **SSI transfer** beside it is for a party that never played with the mod. It turns the mod's items into money bags.
 
@@ -39,13 +39,13 @@ Wake's list has room for twelve characters of yours beside its own four. If too 
 
 - **Your characters**, with their spells, powers, [kits](KITS.md#in-wake-of-the-ravager) and [weapon specs](WEAPON-SPECS.md#in-wake-of-the-ravager). Three to twelve months pass between the games, so some of them may be [a year older](CHARACTERS.md#ages). The dead stay dead.
 - **Experience**, up to Shattered Lands' limit: 749,999 points for one class, 374,999 in each of two or 249,999 in each of three. A human who changed class brings that limit less what the old class's levels cost. The list at the end tells you what stayed behind.
-- **Money.** Each of you carries an equal share of the party's coins. Add all four before you press START GAME: whoever joins after the first day brings nothing. Your coins replace the 5,000 that a new game starts with.
+- **Money.** The party's coins are divided equally among you, and the first of you takes any left over. Add everyone before you press START GAME: whoever joins after the first day brings no money. Your coins replace the 5,000 that a new game starts with.
 - **Gear.** Weapons, armour and magic items keep their powers. A scroll becomes Wake's scroll or spellbook of the same spell. Quest items, and scrolls of spells that Wake hasn't got, become keepsakes, which you can only carry and sell. You can still read letters: right-click one and press **USE**. Only weapons made by a spell stay behind. [What becomes of each item](ITEMS-RAVAGER.md#shattered-lands-items-in-the-sequel) (spoilers).
 - **Your story.** Wake's own people don't speak of what you did in Shattered Lands. Maps that players make for Wake can.
 
 **Don't delete `RAVITEMS.GFF`.** It holds the items that the Loader made for Wake, and it lies beside Wake's saves. Without it your party would lose them. If it's missing, the Loader names the characters and saves that need it. [Updating from 2.21.7 or older?](README.md#updating) Copy it from the old Loader's `dos` folder.
 
-**Did your party cross before 3.0.0?** Their letters can be read now. For their money, their story and items that a map maker changed, take them across again and start a new game. If a dead member shows as **Animated** there, load the game once. That makes them Dead, and then Raise Dead works.
+**Did your party cross before 3.0.0?** Their letters can be read now. For their money, their story and items that a map maker changed, take them across again and start a new game. If a dead member shows as **Animated** there, load the game once. That makes them Dead, and then you can try Raise Dead.
 
 ## The sequel's own party
 
@@ -137,7 +137,7 @@ The screen flashes red after each quarter of the time. Every second left at the 
 
 Wake's people, monsters and furniture are redrawn in the style of Shattered Lands, and your party wears the same [class outfits](OUTFITS.md#in-wake-of-the-ravager). [The list of monsters](CREATURES.md#monsters-in-wake-of-the-ravager) marks the redrawn ones. In DOSBox the colours are still Wake's own, so a picture from Shattered Lands can look a little different. On [Dark Sun Recompiled](RECOMPILED.md#colours-and-light)'s wide screen your party, the windows and the item pictures have the colours of Shattered Lands, and the map is lighter.
 
-The menus and icons are Shattered Lands' too. For Wake's own, clear **Shattered Lands' screens and icons in Wake of the Ravager** in Options and start the game again.
+The menus and icons are Shattered Lands' too. If you want Wake's menus and icons back, clear **Shattered Lands' screens and icons in Wake of the Ravager** in Options and start the game again.
 
 ## The mod's gear in the sequel
 

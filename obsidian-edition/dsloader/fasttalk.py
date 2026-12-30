@@ -102,7 +102,7 @@ def chance(gd, member: int, who: int) -> Chance:
 def told(thief: str, npc: str, found: Chance, d20: int) -> str:
     """The log's line of a roll of D20 against the chance FOUND."""
     return (f"{thief} fast-talks {npc}: d20 = {d20}, needs {found.need} or less ({found.why}) -> "
-            + ("talks the way out" if d20 <= found.need else "not believed"))
+            + ("talks their way out of it" if d20 <= found.need else "not believed"))
 
 
 def talk(gd, member: int, who: int, roll: Callable[[], int] = lambda: random.randint(1, DIE),

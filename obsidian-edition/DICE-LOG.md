@@ -38,7 +38,7 @@ In the examples, X acts on Y. What comes after an arrow is the result.
 | `Gerakis's turn` | It is Gerakis's turn to act. |
 | `X attacks Y with Long Sword +1 (1d8+1): d20 = 14, needs 12+ (45%), hits AC 1, target AC 3 -> HIT` | The sword does one eight-sided die plus 1. The roll of 14 is more than the 12 needed, so it hits. It would have hit even armour class (AC) 1, which is harder than the target's 3. |
 | `    THAC0 19, +1 Blessed, +2 STR, +1 weapon = 15` | How the attacker got to a THAC0 of 15, the roll needed to hit AC 0. Every bonus lowers it. Take the target's AC off it, and you have the roll needed here. See [hitting](PLAYER-GUIDE.md#hitting). |
-| `    THAC0 19 base, +4 in bonuses = 15` | The same, when the log can't tell the bonuses apart. [A weapon spec](WEAPON-SPECS.md) still has its own number. |
+| `    THAC0 19 base, +4 in bonuses = 15` | The same, when the log can't tell the bonuses apart. The bonus of [a weapon spec](WEAPON-SPECS.md) is still shown apart. |
 | `  X hits Y for 11: 1d8 = [6] +1 weapon +4 STR 18` | The brackets show what the die rolled. The bonuses of the weapon and of Strength bring the 6 up to 11. |
 | `  X hits Y for 27: 1d8 = [5] +12 STR 24 +10 backstab (the dice 5 x3 = 15)` | The [backstab](PLAYER-GUIDE.md#from-behind-and-backstabs) makes the 5 three times as much. Strength is added after that. |
 | `  X hits Bulette for 10: 1d12 = [11] -1 bone (1d12 instead of 1d8: a large target)` | Against a [large target](PLAYER-GUIDE.md#size) this weapon rolls a twelve-sided die, not its usual eight-sided one. Bone does 1 less damage. |
@@ -53,9 +53,9 @@ In the examples, X acts on Y. What comes after an arrow is the result.
 | `    Draxan (a thri-kreen of the 7th level or higher) tries to dodge a missile: d20 = 11, needs 9+ -> dodged: no damage` | The missile would have hit. Thri-kreen of level 7 or higher dodge one on a 9 or more. |
 | `    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)` | The target can't move, so the attack hits whatever the roll. It gets no save against poison either, and the poison's damage can come a little later. |
 | `  Y takes 10 from Poison (10 damage) and 6 from the hit, now 9/30 HP` | The poison and the blow both did damage, and one line tells what is left. |
-| `Mistra dances: d20 = 3, needs 18 or less (DEX 22 -4) -> +1 to hit, damage and AC for 15 rounds` | The dance worked. The line shows its bonuses and how long they last. |
-| `Halton fights wild: d20 = 9, needs 11 or less (CON 15 -4) -> 1 more attack a round and +3 damage, -3 to hit and AC 3 worse for the fight` | Wild Fighting worked. Its penalties come whether it works or not. |
-| `Mistra dances: d20 = 20, needs 18 or less (DEX 22 -4) -> stumbles: -1 to hit, damage and AC for 3 rounds (d8 = 3)` | The dance failed, and it brings penalties instead. `Mistra's dance is over` comes when they end. |
+| `Mistra dances: d20 = 3, needs 18 or less (DEX 22 -4) -> +1 to hit and damage, AC 1 better for 15 rounds` | The dance worked. The line shows its bonuses and how long they last. |
+| `Halton fights wild: d20 = 9, needs 11 or less (CON 15 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight` | Wild Fighting worked. Its penalties come whether it works or not. |
+| `Mistra dances: d20 = 20, needs 18 or less (DEX 22 -4) -> stumbles: -1 to hit and damage, AC 1 worse for 3 rounds (d8 = 3)` | The dance failed, and it brings penalties instead. `Mistra's dance is over` comes when they end. |
 | `Chosen with Tab: Guard (50 HP), needs 14+ (35%) - Enter attacks it` | The enemy you chose, its hit points and your chance to hit it. Enter attacks it. The chance can be better from behind. |
 | `Look: Mountain Stalker: HP 38/60, AC 4, THAC0 11, chaotic evil.` | What the eye shows of a monster in a fight: health, defence, attack score and alignment. |
 | `Seneca walks out of Templar's reach: an attack of opportunity (1 more this round)` | Seneca walked away from an enemy, and the enemy strikes for free. It can do that once more this round. Shooting or fighting bare-handed beside an enemy brings the same. |
@@ -63,7 +63,7 @@ In the examples, X acts on Y. What comes after an arrow is the result.
 | `Squares in reach: hidden (R shows them)` | **R** shows or hides the squares you can reach. |
 | `F10: Ester's move taken back (can walk again)` | The move is undone, and Ester can walk again from where the turn began. |
 
-`from behind`, `BACKSTAB` and `unseen` tell how the attacker struck. A roll of 20 always hits, without extra damage, and a 1 always misses. A line such as `-> miss (Cloak of Displacement)` gives the reason for an exception.
+`from behind`, `BACKSTAB` and `unseen` tell how the attacker struck. A roll of 20 hits, without extra damage, and a 1 misses. For an exception the line gives the reason, as in `-> miss (Cloak of Displacement)` or `-> HIT (Paralyzed)`.
 
 A bonus from a [kit](KITS.md) has the kit's name, such as `+1 Healer`. An Arcanist's extra level is already in the caster level.
 
@@ -89,7 +89,7 @@ A bonus from a [kit](KITS.md) has the kit's name, such as `+1 Healer`. An Arcani
 | `Cloudkill: Guard dies (under 4 HD: no save; it counts as level 3 for saves)` | Creatures with fewer than 4 hit dice get no save. |
 | `Shadow drains 1 STR from Gerakis: Weakened for 2d4 = 5 turns (no save)` | The shadow's touch takes a point of Strength for five turns. There is no save. |
 | `Djinn turns invisible (14 rounds) and makes 6 mirror images of itself` | The creature gained two effects at once. |
-| `Tari's bite on Seneca: a d2 brings the disease on a 1, so that the game's 1 in 10 is the manual's 1 in 20: 2 -> no disease` | The bite might have brought a disease. The second roll spared Seneca. |
+| `Tari's bite on Seneca, second roll for the disease: d2 = 2, works on a 1 -> no disease` | A tari's bite can bring a disease one time in twenty, so the game rolls twice. The second roll spared Seneca. |
 | `At rest: Seneca casts Cure Serious Wounds on Gerakis (4th-level slots: 1 left)` | A spell cast before the party sleeps, and how many of that level are left. |
 | `Gerakis rests 8 hours: +3, +2 (CON 16) = +5, now 35/40 HP` | The hit points that sleep gives back. The second number is for a high Constitution. |
 | `The party traveled 4 hours.` | The time a journey took. Resting and waiting have lines like it. |
@@ -130,17 +130,17 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `  Terrannus's psionic defence (Intellect Fortress from Gerakis, 4 PSP): d19 = 13, needs over 17 (the attacker's power check d20) -> not resisted` | The defender's roll must be higher than the attacker's. Here it wasn't. Gerakis lent the defence and paid 4 PSP for it. |
 | `Cilla picks Tobrian's pocket: d100 = 23, needs 45 or less -> success` | The [pickpocket](FEATURES.md#picking-pockets) succeeded. |
 | `  Cilla lifts Stone Dagger from Tobrian unnoticed.` | What the thief took. Nobody noticed. |
-| `  coins: 3d4+3 (2 to 5 for each of 3 thief levels) = 11` | The coins in the purse. A thief of a higher level finds more. |
+| `  ceramic pieces: 3d4+3 (2 to 5 for each of 3 thief levels) = 11` | The coins in the purse. A thief of a higher level finds more. |
 | `Daaki hides in shadows: d100 = 12, needs 55 or less (55, in the dark of night) -> hidden` | In the dark a thief has the full chance to hide. |
 | `Jenna's species enemy: Lizards and serpents. +4 to hit them from now on.` | The ranger picked a [species enemy](CHARACTERS.md#species-enemies). `+4 species enemy` then stands among the bonuses of Jenna's attacks on them. |
 | `Cilla uses Night Vision: d20 = 9, needs 12 or less (WIS 14 - 2) -> sees in the dark this fight` | A thief's or a ranger's eyes adjusted as a fight started at night. The [dark](PLAYER-GUIDE.md#hitting) doesn't hinder Cilla until the fight ends. |
 | `Taru becomes a wyvern, healed 12 HP: d6 = 4, 40% of the 30 lost (2 left today)` | The druid changes shape and gets back 40% of the lost HP. Two changes are left today. |
 | `  Daaki moves silently to get away: d100 = 12, needs 55 or less -> success` | The theft failed, but nobody noticed. Daaki may try again. |
-| `Cilla fast-talks Tobrian: d20 = 9, needs 10 or less (CHA 13, Tobrian's WIS 17 -3) -> talks the way out` | A caught thief tries to talk the way out. The roll must be no higher than Charisma, less what a wise listener takes off it. |
+| `Cilla fast-talks Tobrian: d20 = 9, needs 10 or less (CHA 13, Tobrian's WIS 17 -3) -> talks their way out of it` | A caught thief tries to talk their way out of trouble. The roll must be no higher than Charisma, less what a wise listener takes off it. |
 | `Cilla tries to open locks: d100 = 40 -> failure (Cilla already failed this lock, and can try again after gaining a thief level)` | Cilla has failed this lock before. Let another thief try, or come back after Cilla's next thief level. |
 | `Tezral hides in shadows: d100 = 21, needs 27 or less (54, halved in daylight) -> hidden` | Daylight halved the chance before the roll. |
 | `Cilla sneaks past Merzol to his hay, hiding in shadows: d100 = 42, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> hidden` | The kit lets this thief keep the full chance. |
-| `    X's special effect on Y: d10 = 1, works on a 1 -> it works` | An extra effect of the hit, such as a disease. It works one time in ten. |
+| `    X's special effect on Y: d10 = 1, works on a 1 -> it works` | An extra effect of the hit, such as a disease. It works one time in ten. A second roll or a saving throw can still stop some effects. |
 | `    X's Bone Long Sword nearly broke: rolled 0 on 0-7, then 12 on 0-19 (two 0s break it)` | The second roll spared the weapon. |
 | `    X's Bone Long Sword BREAKS: rolled 0 on 0-7, then 0 on 0-19 (1 in 160 after each hit)` | Both rolls came up zero. Replace the weapon. |
 | `  Rampager's acid on Gerakis's Leather Chest Armor: d20 = 12, needs 10 (AD&D's rule: 10 for leather; the game's rule: destroyed without a roll) -> safe` (or `-> CORRODED`) | A 10 or more saves the armour. Without the mod's rule the game would destroy it with no roll. |
@@ -174,7 +174,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `XP for Slig (worth 270):` | The kills the XP is for, and what they are worth. `Slig x2 (worth 540)` is two of them. For a quest or a find the line is `XP gained:`. |
 | `  Gerakis +67 XP` | Each member's share, on a line of its own. |
 | `  Dag +137 XP (+12 bonus: Fighter, STR 17)` | 12 of the 137 are the bonus for a high score, which goes to one of Dag's classes. The combat log in the game shows only `Dag +137 (+12 bonus)`. |
-| `  Mirch +105 XP (+5 bonus, Fighter: STR 18)` | Mirch is a Fighter/Thief, and only the Fighter earned the bonus. The combat log names the class at its Detail setting. A character has one XP total, so both classes still get the 105. |
+| `  Mirch +105 XP (+5 bonus, Fighter: STR 18)` | Mirch is a Fighter/Thief, and only the Fighter earned the bonus. The combat log names the class at its Detail setting. The 105 goes into Mirch's one XP total, which the two classes share. |
 | `Lex's XP held at the cap: 374,999 (749,999 shared by 2 classes); 15 not counted` | Lex has reached the most XP that count. The last number is what was lost. |
 | `Cilla is now a 3rd level Ranger` | Cilla has gained a level in this class. |
 | `Dag changes class from Gladiator to Preserver (1st level)` | Dag learns the new class from its 1st level on. |
@@ -230,14 +230,14 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 
 | Line | Meaning |
 |---|---|
-| `Jenna falls, bleeding at -3: dead at -10` | Jenna is Out Cold with 3 points below 0. Without help she dies in seven rounds. |
+| `Jenna falls Out Cold, bleeding at -3 HP (dies at -10)` | Jenna is Out Cold with 3 points below 0. Without help she dies in seven rounds. |
 | `Jenna bleeds, now at -4` | A round went by without help, and she lost another point. |
-| `Jenna takes 4 more, bleeding at -8` | Something hit Jenna while she was down, which costs her points too. |
+| `Jenna takes 4 more damage, bleeding at -8 HP` | Something hit Jenna while she was down, which costs her points too. |
 | `Lex binds Jenna's wounds: Jenna stays at -8` | Lex spent the round beside Jenna and stopped the bleeding. She is still Out Cold. |
 | `Jenna is at -10: Jenna dies` | Jenna is dead, and only magic such as Raise Dead can bring her back. |
-| `Cenna's resurrection survival: d100 = 88, needs 98 or less (CON 17) -> survives` | Raise Dead worked, because the roll was 98 or less. A 99 or 100 would have lost Cenna for good. |
+| `Raising Cenna from the dead: d100 = 88, needs 98 or less (CON 17) -> survives` | Raise Dead worked, because the roll was 98 or less. A 99 or 100 would have lost Cenna for good. |
 | `Cenna is gone for good` | The roll was too high. Nothing can bring Cenna back now. |
-| `Cenna is raised with 1 less CON and 3 hit points less at full health, and can't act before a rest` | This is what coming back costs. |
+| `Cenna is raised with 1 less CON and 3 hit points less at full health, and can't act until a rest, Heal or Free Action` | This is what coming back costs. |
 
 ## Everything else
 
@@ -273,7 +273,7 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `    X's Bone Club can't break` | Clubs and quarterstaffs never break. |
 | `rand() = 12345  (at 1234:5678)` | An unlabelled random number. |
 | `Check: d20 = 7` | An unlabelled check. |
-| `(The Loader stopped one of its own writes over the game's memory: ...)` | The Loader refused to make an unsafe change. Please put this line in a report. |
+| `(The Loader blocked a faulty change to the game's memory: ...)` | The Loader refused to make an unsafe change. Please put this line in a report. |
 | `Loader error in the dice log: ...; it carries on` | The log may have a gap here. Please report it if it comes back. `(12 rolls came too fast to record)` is a gap too. |
 
 If an item vanishes in either game, the log warns you: `Obsidian Dagger is gone from Ar'Anda's left hand: ... An item report is saved in ...`. The line names the item's last place and the file. Please [send us the report](README.md#crash-freeze-and-item-reports).

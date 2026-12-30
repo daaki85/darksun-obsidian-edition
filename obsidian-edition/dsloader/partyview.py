@@ -251,7 +251,7 @@ class Card(ttk.Frame):
         fight = number(move) + kit_move if kit_move and why and number(move) is not None else None
         self.vars["move"].set(f"Move: {move}" + (f" ({fight} in a fight: {why})" if fight else ""))
         self.vars["attacks"].set(attacks_text(get("Attacks/round (base)", ""), hits))
-        self.vars["weapons"].set(("Weapons: " + ", ".join(f"{kind} ({skill})" for kind, skill in weapons))
+        self.vars["weapons"].set(("Weapon skills: " + ", ".join(f"{kind} ({skill})" for kind, skill in weapons))
                                  if weapons else "")
         self.vars["armour"].set("Armour: " + (", ".join(armour) or "None") if armour is not None else "")
         self.vars["equipment"].set("\n".join(f"{slot.capitalize() if slot else 'Carried'}: {item}"
@@ -259,7 +259,7 @@ class Card(ttk.Frame):
         self.vars["thief"].set((f"{skills_label}: " + ", ".join(f"{name} {n}%" for name, n in thief))
                                if thief else "")
         self.vars["slots"].set("\n".join(f"{kind} spells left: {game.slots_text(levels)}"
-                                         + (" (no spells in armour)" if no_spells and kind == "Wizard" else "") for kind, levels in slots))
+                                         + (" (no wizard spells in armour)" if no_spells and kind == "Wizard" else "") for kind, levels in slots))
         for row, label in self.rows.items():
             label.grid() if self.vars[row].get() else label.grid_remove()
         race = number(get("Race", "")) or 0

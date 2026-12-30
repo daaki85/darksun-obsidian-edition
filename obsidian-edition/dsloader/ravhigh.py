@@ -393,7 +393,7 @@ TEXTS: Dict[int, str] = {
     SUNBURST: "SUNBURST:  A globe of blinding light bursts around the target. Creatures in it that fail a saving "
               "throw are blinded for 2 to 8 rounds.",
     IRON_BODY: "IRON BODY:  The caster's body turns to living iron: Strength 20, half damage from fire, "
-               "none from lightning or weapons below +3. No wizard spells can be cast. Lasts 1 round per level.",
+               "none from lightning or weapons below +3. The caster's wizard spells fail. Lasts 1 round per level.",
     UNDEATH_WARD: "IMMUNITY TO UNDEATH:  Party members near the caster gain +20 to saving throws against level "
                   "drain, paralysis, fear, charm and the powers of monsters. Lasts 1 round per level.",
     MISLEAD: "MISLEAD:  The caster turns invisible, even while attacking, and leaves a double in plain sight. The double "

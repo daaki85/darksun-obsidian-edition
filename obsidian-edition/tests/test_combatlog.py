@@ -100,16 +100,16 @@ class LinesTests(unittest.TestCase):
             "ROUND 1",
             "Defiler's turn",
             "Fireball damage: 9d6 = 32",
-            "Slig fails vs Fireball (11 vs 16+)",
+            "Slig fails to save vs Fireball (rolled 11, needed 16+)",
             "Rampager fails to resist Fireball (MR 25%: 28)",
-            "Rampager saves vs Fireball (14 vs 8+)",
+            "Rampager saves vs Fireball (rolled 14, needed 8+)",
             "Slig takes 18 from Fireball, now 0/18 HP",
             "Slig is killed",
             "Rampager's turn",
             "Rampager hits Defiler for 4 (20 vs 16+)",  # the damage on the attack's line, outcome first
             "Defiler now 14/18 HP (-4)",
             "Defiler misses Rampager (11 vs 20+)",
-            "Defiler saves vs Fear (20)",
+            "Defiler saves vs Fear (rolled 20)",
         ])
 
     def test_least(self):
@@ -155,13 +155,13 @@ class LinesTests(unittest.TestCase):
 
     def test_percent_rolls(self):
         line = "Cilla hides in shadows: d100 = 85, needs 25 or less (50, halved in daylight) -> seen"
-        self.assertEqual(c.shorten(line, c.SHORT), "Cilla hides in shadows: seen (85 vs 25 or less)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Cilla hides in shadows: seen (rolled 85, needed 25 or less)")
         self.assertEqual(c.shorten(line, c.MINIMAL), "Cilla hides in shadows: seen")
         line = ("Cilla moves silently: d100 = 1, needs 57 or less -> unheard: their next attack this turn is "
-                "from behind (a backstab with a weapon that can)")
-        self.assertEqual(c.shorten(line, c.SHORT), "Cilla moves silently: unheard (1 vs 57 or less)")
+                "from behind (a backstab, if the weapon can do one)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Cilla moves silently: unheard (rolled 1, needed 57 or less)")
         line = "Cilla uses Night Vision: d20 = 9, needs 12 or less (WIS 14 - 2) -> sees in the dark this fight"
-        self.assertEqual(c.shorten(line, c.SHORT), "Cilla uses Night Vision: sees in the dark this fight (9 vs 12 or less)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Cilla uses Night Vision: sees in the dark this fight (rolled 9, needed 12 or less)")
         self.assertEqual(c.shorten(line, c.MINIMAL), "Cilla uses Night Vision: sees in the dark this fight")
 
     def test_attack_that_hits_on_anything_but_a_1(self):
@@ -170,13 +170,21 @@ class LinesTests(unittest.TestCase):
         self.assertEqual(c.shorten(line, c.SHORT), "Gerakis hits Slig (7 vs 2+)")
         self.assertEqual(c.shorten(line, c.MINIMAL), "Gerakis hits Slig")
 
+    def test_attack_settled_whatever_the_roll(self):
+        """A helpless target's hit, or a miss for a cloak or winds, gives its reason, not a roll that says otherwise."""
+        line = ("Gerakis attacks Slig from behind with Bone Axe (1d8): d20 = 5, needs 14+ (35%), hits AC 9, "
+                "target AC 0 -> {}")
+        self.assertEqual(c.shorten(line.format("HIT (Paralyzed)"), c.SHORT), "Gerakis hits Slig (Paralyzed, from behind)")
+        self.assertEqual(c.shorten(line.format("miss (Storm of Vengeance)"), c.SHORT),
+                         "Gerakis misses Slig (Storm of Vengeance, from behind)")
+
     def test_save_with_modifiers(self):
         """A save with its modifiers shown is shortened too, to its total against the need."""
         line = ("Mountain Stalker's saving throw vs Fireball from Dag (spell): d20 = 9, doubled against fire = 18, "
                 "needs 16 (25% to save) -> failed: full damage, 12")
-        self.assertEqual(c.shorten(line, c.SHORT), "Mountain Stalker fails vs Fireball (18 vs 16+)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Mountain Stalker fails to save vs Fireball (rolled 18, needed 16+)")
         line = "Dag's saving throw vs Web from Slig (spell): d20 = 13 +2 Blessed = 15, needs 14 (40% to save) -> saved"
-        self.assertEqual(c.shorten(line, c.SHORT), "Dag saves vs Web (15 vs 14+)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Dag saves vs Web (rolled 15, needed 14+)")
         self.assertEqual(c.shorten(line, c.MINIMAL), "Dag saves vs Web")
 
     def test_backstab_in_the_brackets(self):
@@ -264,7 +272,7 @@ class LinesTests(unittest.TestCase):
                      "Guard's saving throw vs Protection from Evil (spell): d20 = 7, needs 13 -> failed"):
             self.assertEqual(c.shorten(line, c.MINIMAL), "Guard fails to save vs Protection from Evil")
         line = "Guard's saving throw vs Fireball from Lex (petrification/polymorph): d20 = 7, needs 13 -> saved"
-        self.assertEqual(c.shorten(line, c.SHORT), "Guard saves vs Fireball (7 vs 13+)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Guard saves vs Fireball (rolled 7, needed 13+)")
 
     def test_history_is_kept_to_its_length(self):
         log = c.Log()

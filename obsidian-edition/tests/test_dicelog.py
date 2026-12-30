@@ -766,7 +766,7 @@ class HelplessTests(unittest.TestCase):
         """RULE_HELD (DSCLOG's HELD_HIT): a helpless target is hit whatever the d20, said under the
         attack; on a target not helpless, the d20 as ever."""
         attack = AttackTests.attack
-        for effects, d20, want in (([(0x29, 2, game.PARALYZED_EFFECT)], 1, "HIT"),
+        for effects, d20, want in (([(0x29, 2, game.PARALYZED_EFFECT)], 1, "HIT (Paralyzed)"),
                                    ([(0x29, 2, game.PARALYZED_EFFECT)], 18, "HIT"),
                                    ([], 1, "miss")):
             log = make_game()
@@ -1830,7 +1830,7 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.describe(spell(30, 0)), [head + "30, 75 or less strikes an image -> an image is "
                                                       "struck instead and the spell is lost"])
         self.assertEqual(log.describe(spell(76, 1)), [head + "76, 75 or less strikes an image -> the spell gets through"])
-        self.assertEqual(log.describe(spell(5, 0x2A)), [head + "5, a spell from its own side -> no image takes it"])
+        self.assertEqual(log.describe(spell(5, 0x2A)), [head + "5, but the caster is on the same side -> the images don't stop the spell"])
         # the same with its return address taken by the overlay manager: the routine's arguments
         # (target, caster, ..., spell at +12h) and Mirror Images on the target tell it
         trapped = entry(raw_for(40, 100), dicelog.DICE_SITE, words(0, 0, 1, 100),
@@ -2627,8 +2627,8 @@ class ManualGroup3Tests(unittest.TestCase):
         self.assertEqual(say(dicelog.MANUAL_DRAIN, 0, 0x29, 5, 172),
                          ["Mountain Stalker drains 1 STR from Dag: Weakened for 2d4 = 5 turns (no save)"])
         self.assertEqual(say(dicelog.MANUAL_TARI, 1, 0x29, 2, 0),
-                         ["Mountain Stalker's bite on Daaki: a d2 brings the disease on a 1, so that the game's 1 in 10 is the manual's 1 in 20: 2 -> no disease"])
-        self.assertIn("-> the disease comes, if a save against poison fails", say(dicelog.MANUAL_TARI, 1, 0x29, 1, 0)[0])
+                         ["Mountain Stalker's bite on Daaki, second roll for the disease: d2 = 2, works on a 1 -> no disease"])
+        self.assertIn("-> a save against poison comes next", say(dicelog.MANUAL_TARI, 1, 0x29, 1, 0)[0])
         self.assertEqual(say(dicelog.MANUAL_DJINN, 0x29, 6, 14, 0),
                          ["Mountain Stalker turns invisible (14 rounds) and makes 6 mirror images of itself"])
         rest = lambda what, *frame: log.describe(entry(what, frame=words(0, 0, *frame), kind=dicelog.KIND_REST))
@@ -2756,7 +2756,7 @@ class ManualGroup3Tests(unittest.TestCase):
     def test_second_head_damage(self):
         """The double spear's hit on the second foe shows SF_LESS's 1 less; the lotulis' none, nor a hit
         on another foe."""
-        for spear, target, want in ((1, 0x29, "for 17: 1d8 = [5] +1 weapon +12 STR 24 -1 second head"),
+        for spear, target, want in ((1, 0x29, "for 17: 1d8 = [5] +1 weapon +12 STR 24 -1 second foe"),
                                     (0, 0x29, "for 18: 1d8 = [5] +1 weapon +12 STR 24"),
                                     (1, 0x2A, "for 18: 1d8 = [5] +1 weapon +12 STR 24")):
             log = self.make()
@@ -2787,7 +2787,7 @@ class ManualGroup3Tests(unittest.TestCase):
         log.describe(entry(dicelog.MANUAL_SECOND, frame=words(0, 0, 0x29, 0, 1, 1), kind=dicelog.KIND_MANUAL))
         self.assertTrue(log.describe(attack(18))[0].endswith("-> HIT"))
         self.assertEqual(log.describe(damage),
-                         ["  Dag hits Mountain Stalker for 17: 1d8 = [5] +1 weapon +12 STR 24 -1 second head"])
+                         ["  Dag hits Mountain Stalker for 17: 1d8 = [5] +1 weapon +12 STR 24 -1 second foe"])
         # (a note whose swing was lost from the ring, or was another game's, is not the next hit's either)
         log.describe(entry(dicelog.MANUAL_SECOND, frame=words(0, 0, 0x29, 0, 1, 1), kind=dicelog.KIND_MANUAL))
         log._forget_partial_rolls()

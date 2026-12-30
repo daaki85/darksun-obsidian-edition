@@ -152,8 +152,8 @@ def slot_path(game_dir: str, slot: int, wotr: bool = False, overlay: bool = True
 
 
 UNKNOWN_AGE, UNWRITABLE = -1, -2  # (next_slot: a save's date unread; no slot that can be written)
-UNREAD_DATE = ("{}: not made. The Loader couldn't read one of its slots, so it can't tell which save is the "
-               "oldest. No save was written over")
+UNREAD_DATE = ("{}: not made. The Loader couldn't read one of the saves on the QUICK page, so it can't tell "
+               "which is the oldest. No save was replaced")
 UNREAD_ORDER = ("{}: not made, because {} can't be read. That file keeps the order of your quick saves. Save "
                 "again, or delete that file if that doesn't help")
 DAMAGED_ORDER = ("{} is damaged. That file keeps the order of your quick saves. Delete it, then start the game "

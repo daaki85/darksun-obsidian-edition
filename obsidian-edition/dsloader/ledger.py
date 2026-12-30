@@ -55,7 +55,7 @@ Op = Union[Row, Fill]
 ATTACK = re.compile(r"(?P<who>.+?) attacks (?P<target>.+?)(?P<how> from behind| BACKSTAB| unseen)?"
                     r"(?: with (?P<weapon>.+?))?: d20 = (?P<d20>\d+)(?P<natural> \(natural \d+\))?, "
                     r"(?P<needs>needs -?\d+\+|only a 20 hits|hits on anything but a 1)(?: \((?P<pct>\d+)%\))?"
-                    r"(?:, hits AC (?P<hit_ac>-?\d+))?(?:, target AC (?P<ac>-?\d+))? -> (?P<result>HIT|miss)(?: \(Cloak of Displacement\))?$")
+                    r"(?:, hits AC (?P<hit_ac>-?\d+))?(?:, target AC (?P<ac>-?\d+))? -> (?P<result>HIT|miss)(?: \([^()]+\))?$")
 # a spell's attack roll (dicelog's _spell_to_hit): its working in brackets (nested ones in it), the AC last
 SPELL_ATTACK = re.compile(r"(?P<who>.+?)'s (?P<spell>.+?) at (?P<target>.+?): (?P<touch>touch )?attack "
                           r"d20 = (?P<d20>\d+)(?P<natural> \(natural \d+\))?, "
@@ -79,7 +79,7 @@ FALLEN = re.compile(r"(?P<who>[^:]+)(?P<how> is dying| has died)$")  # (a party 
 XP_HEAD = re.compile(r"XP (?:for .+ \(worth [\d,]+\)|gained|lost|gained and lost):$")
 XP_ROW = re.compile(r"  (?P<who>\S.*?) (?P<n>[+-][\d,]+) XP(?: \((?P<bonus>.+)\))?$")
 GOOD_WORDS = ("success", "hidden", "unheard", "resisted", "saved", "sent away", "dispelled", "it works",
-              "talks the way out")
+              "talks their way out of it")
 BAD_WORDS = ("fail", "stumbles", "caught", "not resisted", "seen", "heard", "BREAKS", "DESTROYED", "not believed")
 # dicelog's _dispel ("Dispel Magic on OWNER's EFFECT: d100 = ...") and its effect_changes ("CASTER gives
 # EFFECT to A, B", "EFFECT ends on A, B")
@@ -381,7 +381,7 @@ class Ledger:
         what = spell if not kind or "/" in kind else f"{spell} ({kind})"
         tail = result.split(":", 1)[1].strip() if ":" in result else ""
         role = (GOOD if saved else BAD) if party else (DIM if saved else GOOD)
-        pieces = [Piece(NO_PIP), Piece(who, BODY), Piece(" "), Piece("saves" if saved else "fails", role),
+        pieces = [Piece(NO_PIP), Piece(who, BODY), Piece(" "), Piece("saves" if saved else "fails to save", role),
                   Piece(f" vs {what}", BODY if not (saved and not party) else DIM)]
         if tail:
             pieces.append(Piece(DASH + tail, BODY))

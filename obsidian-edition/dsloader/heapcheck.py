@@ -211,7 +211,7 @@ OVERLAY_LOW_LINE = ("Memory: the game's overlay buffer didn't fit in upper memor
 
 
 # (the block is ghost.py's: without it the hidden and the invisible are drawn as the game draws them, solid)
-GHOST_LOW_LINE = ("Memory: upper memory had too little room for all of DSCLOG's buffers. Hidden and invisible "
+GHOST_LOW_LINE = ("Memory: upper memory had too little room for everything the mod keeps there. Hidden and invisible "
                   "figures are drawn solid, not see-through, and the music may use the game's own memory. GOG's "
                   "DOSBox 0.74 and DOSBox-X have enough room when the Loader starts them. This engine didn't. It "
                   "is another DOSBox, whose upper memory UMBPLUS.COM can't move, or Dark Sun Recompiled.")

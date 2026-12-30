@@ -293,7 +293,7 @@ class GameLockTests(unittest.TestCase):
         with mock.patch.object(launch, "GAME_LOCK", self.lock):
             with self.assertRaises(cli.CliError) as caught:
                 cli.cmd_dicelog(argparse.Namespace(pid=None, host_base=None, raw=False, all=False))
-        self.assertIn("already started or followed by", str(caught.exception))
+        self.assertIn("has already started", str(caught.exception))
 
 
 class SettingsTests(unittest.TestCase):

@@ -493,9 +493,9 @@ class Viewer:
         # (always there: its switch gone, game.ALWAYS_ON)
         ttk.Label(in_game, text="The combat log in the game (L on the map shows and hides it):").pack(anchor="w")
         self.combat_log_level = tk.StringVar(value=dicelog.combat_log_level(settings))
-        for value, text in ((combatlog.MINIMAL, "... the least: only what came of each attack and spell"),
+        for value, text in ((combatlog.MINIMAL, "... results only: what came of each attack and spell"),
                             (combatlog.SHORT, "... in short: each roll, what it needed and the damage"),
-                            (combatlog.DETAIL, "... in detail, as in the log")):
+                            (combatlog.DETAIL, "... in detail, as in the dice log")):
             ttk.Radiobutton(in_game, text=text, value=value, variable=self.combat_log_level,
                             command=self._options_changed).pack(anchor="w", padx=(20, 0))
         # the game's Look box, on a monster in a fight: what hurts it, then all of it in a window
@@ -576,10 +576,10 @@ class Viewer:
         # two headings, New wizard spells and 6th-level priest spells)
         for key, text in (
                 ("best_hit_die", "Hit dice: the better of two. Every character rolls each hit die twice and keeps "
-                                 "the better one, at creation and at every level."),
+                                 "the better one, at creation and at every level that brings one."),
                 ("half_giant_hands", "Half-giants' two-handed weapons: a half-giant can hold one in one hand, and "
-                                     "a shield or a light weapon in the other"),
-                ("helm_ac", "Helms give AC 1 (in the original game they give none)"),
+                                     "a shield or a light weapon in the other. Cahulaks still take both hands."),
+                ("helm_ac", "Helms make AC 1 better (in the original game they do nothing)"),
                 ("kits", "Kits: each class has three, and some multiclass characters have kits too. A character "
                          "can have one. Each kit gives something and costs something. Choose it on the KIT page "
                          "when you create a character. A human without a kit can choose one after DUAL."),
@@ -595,9 +595,9 @@ class Viewer:
                             command=self._options_changed).pack(anchor="w", pady=(4 if parent.winfo_children()[:-1] else 0, 0))
 
         self.starting_gear = tk.BooleanVar(value=bool(settings.get("starting_gear", True)))
-        ttk.Checkbutton(rules, text="Fuller starting gear: new characters, and the game's own party, also get a "
-                                    "weapon they can use and a sling. They get leather armour too if they may wear "
-                                    "it.",
+        ttk.Checkbutton(rules, text="Fuller starting gear: new characters, and the game's own party, also get "
+                                    "the melee weapon, missile weapon and leather armour that they lack, if their "
+                                    "class may use them. Thri-kreen get nothing more.",
                         variable=self.starting_gear, command=self._options_changed).pack(anchor="w", pady=(4, 0))
 
         self.strong_spells = tk.BooleanVar(value=enemyspells.chosen(settings))
@@ -626,7 +626,8 @@ class Viewer:
                            "break out with Scar"),
                 ("vulture", "The cooked vulture: Dinos cooks it for the party, which gives XP and a full rest"),
                 ("defiler_scrolls", "Defilers' scrolls: each defiler in a fight has a 1 in 20 chance to carry a "
-                                    "scroll of a random preserver spell. It drops where the defiler dies."),
+                                    "random preserver spell. In Shattered Lands it is on a scroll, and in Wake in "
+                                    "a spellbook. It drops where the defiler dies."),
                 (launch.NEW_ITEMS, "New items, magical and mundane: the game's people, shops and chests have new "
                                    "weapons, armour and other gear. The champions' arena bout after Scar's death "
                                    "comes with them.")):
@@ -643,8 +644,8 @@ class Viewer:
         engines = [(RECOMPILED_ENGINE, "Dark Sun Recompiled (the default when it is found)")] if (
             launch.recompiled_program(settings) is not None) else []
         for value, text in (*engines, (dosboxx.DOSBOX_X, "DOSBox-X (the default when Dark Sun Recompiled isn't "
-                                                         "found). It comes with the mod on Windows. On other "
-                                                         "systems, choose your own below."),
+                                                         "found). It comes with the mod on Windows. On Linux "
+                                                         "and macOS, install it and choose its program below."),
                             (dosboxx.GOG, "DOSBox 0.74, which comes with the game")):
             radio = ttk.Radiobutton(motor, text=text, value=value, variable=self.engine,
                                     command=self._engine_chosen)
@@ -676,7 +677,8 @@ class Viewer:
         # (newrelease: the line over the window. Here, as the choice above says which of the two downloads it is about)
         self.tell_new_release = tk.BooleanVar(value=settings.get(newrelease.SETTING, True) is not False)
         ttk.Checkbutton(motor, text="Tell me when a new version is out. The Loader asks GitHub for the newest "
-                                    "version number each time this window opens, and sends nothing about you.", variable=self.tell_new_release,
+                                    "version number each time this window opens, unless Dark Sun Recompiled or its "
+                                    "launcher has already told you. It sends nothing about you or your games.", variable=self.tell_new_release,
                         command=self._new_release_switched).pack(anchor="w", pady=(8, 0))
         motor.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20))
                                              for label in (*wrapped, about_x)], add="+")
@@ -853,8 +855,9 @@ class Viewer:
                         variable=self.sl_interface, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # the party into the sequel (ravtransfer.transfer): every item, the ages and the months between
         about_party = ttk.Label(ravager, text="This adds a saved party to Wake of the Ravager's list of "
-                                              "characters. All its items go along, and the Loader makes those that "
-                                              "Wake lacks. The months between the games pass, so your characters "
+                                              "characters. Its items go along, and the Loader makes those that "
+                                              "Wake lacks. Weapons made by a spell stay behind, and quest "
+                                              "items become keepsakes. The months between the games pass, so your characters "
                                               "may be a year older. Then start Wake of the Ravager from the Loader "
                                               "and add them with ADD under CREATE CHARACTERS.", style="Status.TLabel", wraplength=460, justify="left")
         about_party.pack(anchor="w", pady=(8, 0))
@@ -882,8 +885,8 @@ class Viewer:
         kept.bind("<Configure>", lambda e: about.configure(wraplength=max(200, e.width - 20)), add="+")
         buttons = ttk.Frame(kept)
         buttons.pack(anchor="w", pady=(4, 0))
-        ttk.Button(buttons, text="Open the folder", command=self.open_named_saves).pack(side="left")
-        ttk.Button(buttons, text="Wake of the Ravager's", command=lambda: self.open_named_saves(wotr=True)).pack(
+        ttk.Button(buttons, text="Open Shattered Lands' saves", command=self.open_named_saves).pack(side="left")
+        ttk.Button(buttons, text="Open Wake of the Ravager's saves", command=lambda: self.open_named_saves(wotr=True)).pack(
             side="left", padx=(8, 0))
         ttk.Button(buttons, text="Put a save in a slot...", command=self.restore_save).pack(side="left", padx=(8, 0))
         # the tabs for mapping the game's memory, which players don't need (DEVELOPMENT-INTERNALS.md#mapping-memory);
@@ -1001,8 +1004,8 @@ class Viewer:
         if launch.recompiled_program(settings) is not None:
             return ("Dark Sun Recompiled was found, but the games start in DOSBox. You can change that under What "
                     "runs the game, above. These switches do nothing until a game starts on Dark Sun Recompiled.")
-        return ("Dark Sun Recompiled wasn't found beside the mod. These switches do nothing until you start a game "
-                "on it, with the Obsidian Edition buttons in its own window.")
+        return ("Dark Sun Recompiled wasn't found beside the mod. To use these switches, open Dark Sun Recompiled "
+                "and start a game there with one of its Obsidian Edition buttons.")
 
     def _recompiled_wide_chosen(self) -> None:
         """The wide view on or off: saved, and the Game window list made again (16:9 or 4:3 sizes)."""
@@ -1194,11 +1197,14 @@ class Viewer:
         except (OSError, ValueError) as e:
             messagebox.showerror("Put a save in a slot", str(e), parent=self.root)
             return
-        self.status.set(f"\"{name}\" is in {place[0].lower() + place[1:]}: load it from the game's list.")
+        self.status.set(f"\"{name}\" is now in {place[0].lower() + place[1:]}. "
+                        + ("If Wake of the Ravager is running, start it again. Then load" if wotr else "Load")
+                        + " the save from the game's list.")
 
     def restore_defaults(self) -> None:
         """Every switch on the Options tab back as it comes (after asking)."""
-        if not messagebox.askyesno("Restore defaults", "Set every option on the Options tab back to its default?",
+        if not messagebox.askyesno("Restore defaults", "Set the options back to their defaults? The programs, folders and "
+                                                       "sound files you chose are kept, and so are the developer tabs.",
                                    parent=self.root):
             return
         for var in list(self.rule_vars.values()) + list(self.content_vars.values()):
@@ -1616,7 +1622,7 @@ class Viewer:
         try:
             self.banner.use_game_font(art.GameArt.of(game_dir).font or self.art.font)
         except (OSError, ValueError) as e:
-            self._append_dice([f"The title keeps its lettering: the game's couldn't be read ({e})."])
+            self._append_dice([f"The title keeps its plain letters, because the Loader couldn't read the game's lettering ({e})."])
 
     def _not_started(self) -> None:
         self.status.set("Not connected: the game wasn't started.")
@@ -1696,8 +1702,11 @@ class Viewer:
             self._append_dice([f"The other game couldn't be built: {e}"])
             return
         self._building_other = True
-        self._append_dice(["The game is built. Now building the other one (its window shows how far it "
-                           "has got)."])
+        from . import ravager
+        done, now = ("Wake of the Ravager", "Shattered Lands") if ravager.is_wotr_dir(built) else (
+            "Shattered Lands", "Wake of the Ravager")
+        self._append_dice([f"{done} is built. Dark Sun Recompiled is now building {now}, and its window shows how far "
+                           "it is."])
 
     def _crash_report(self, code: int, note) -> None:
         """DOSBox crashed, or the game stopped with an error: save what is known of it in
@@ -3171,11 +3180,12 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
                              parent=parent)
         return None
     if lost and not messagebox.askyesno(title, "The file with the items from an earlier party transfer is missing: "
-                                               f"{ravtransfer.ravitems_file(launch.DOS_DIR)}. These have such "
-                                               f"items: {', '.join(lost)}.\n\nDo you have an older Loader folder? "
-                                               "Then choose No, copy the file from its dos folder to this one's, "
-                                               "and try again.\n\nTake the party across without it? The new party "
-                                               "has all its items, but the earlier ones stay money bags.",
+                                               f"{ravtransfer.ravitems_file(launch.DOS_DIR)}. These characters and "
+                                               f"saves need it: {', '.join(lost)}.\n\nDo you have an older Loader "
+                                               "folder? Then choose No, copy the file from its dos folder to this "
+                                               "one's, and try again.\n\nTake the party across without the file? "
+                                               "The new party has all its items, but the characters and saves above "
+                                               "keep money bags in place of theirs.",
                                         default="no", icon="warning", parent=parent):
         return None
     ask = (f"Put the party of {os.path.basename(save)} into Wake of the Ravager's roster "
