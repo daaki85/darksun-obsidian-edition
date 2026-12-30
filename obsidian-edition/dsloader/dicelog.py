@@ -6215,7 +6215,8 @@ class DiceLog:
             if bonus:
                 steps.append(f"{signed(bonus)} this use")
             out.append(f"    power score {score} = " + " ".join(steps).replace(" +", " + ").replace(" -", " - "))
-        if power == game.FLESH_ARMOR_POWER and works and not self.game.class_level(who, game.PSIONICIST):
+        user = self.game.combatant_creature(who) if power == game.FLESH_ARMOR_POWER and works else None
+        if user is not None and not self.game.class_level(user, game.PSIONICIST):
             better = ", 1 better for rolling the power score itself" if roll == score else ""
             out.append(f"    {name} gives AC {10 - game.flesh_armor_roll(roll, score)} by the roll "
                        f"(no psionicist levels){better}")
