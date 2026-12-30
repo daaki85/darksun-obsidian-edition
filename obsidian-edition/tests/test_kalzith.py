@@ -128,8 +128,13 @@ class KalzithTests(unittest.TestCase):
         self.assertEqual(test.code, 0x18)
         self.assertEqual(test.args, [("expr", [("var", 130, 0), ">", ("var", 130, 1)])])
         self.assertEqual(skip.code, 0x3E)
-        self.assertEqual(next(o.code for o in ops if o.at == skip.args[0][1]), 0x67)
         self.assertIn("Learn them well", warn.args[1][1])
+        # Without a sale he speaks too: the shop leaves the talk's box empty (Daaki's report, 2026-12-30).
+        past, *other = ops[shop + 11:shop + 14]
+        self.assertEqual((skip.args[0][1], past.code), (past.at, 0x3F))
+        self.assertEqual([o.code for o in other], [0x4F, 0x4F])
+        self.assertIn("Anything else?", other[0].args[1][1])
+        self.assertEqual(next(o.code for o in ops if o.at == past.args[0][1]), 0x67)
 
     def test_alarm(self):
         """With the escape's alarm sounding (the game's flag 20, only read), a line for the party by

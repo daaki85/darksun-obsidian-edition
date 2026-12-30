@@ -2958,7 +2958,7 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual(tracker.check(2.0), ["Mountain Stalker is killed"])
         struct.pack_into("<I", m, SHEETS, 125)  # Dag's XP
         self.assertEqual(tracker.check(2.2), [])  # waits for the others' XP
-        self.assertEqual(tracker.check(3.0), ["XP: Dag +125 (for Mountain Stalker 500)"])
+        self.assertEqual(tracker.check(3.0), ["XP for Mountain Stalker (worth 500):", "  Dag +125 XP"])
 
     def test_a_reused_slot_in_a_new_area_has_its_own_name(self):
         """A combatant slot the last area's monster had, taken in the next area by someone else (the same
@@ -3207,17 +3207,31 @@ class NewLinesTests(unittest.TestCase):
         tracker.check(2.0)
         struct.pack_into("<I", m, SHEETS, 125)
         self.assertEqual(tracker.check(2.2), [])
-        self.assertEqual(tracker.check(3.0), ["XP: Dag +137 (+12 for Fighter, STR 17) (for Mountain Stalker 500)"])
+        self.assertEqual(tracker.check(3.0), ["XP for Mountain Stalker (worth 500):",
+                                             "  Dag +137 XP (+12 bonus: Fighter, STR 17)"])
         self.assertEqual(struct.unpack_from("<I", m, SHEETS)[0], 137)
         self.assertEqual(tracker.check(4.0) + tracker.check(5.0), [])  # (the bonus is no gain of its own)
         # STR 15: none
         m[SHEETS + game.SHEET_ABILITIES] = 15
         struct.pack_into("<I", m, SHEETS, 237)
-        self.assertEqual(tracker.check(6.0) + tracker.check(7.0), ["XP: Dag +100"])
+        self.assertEqual(tracker.check(6.0) + tracker.check(7.0), ["XP gained:", "  Dag +100 XP"])
+
+    def test_the_class_that_earned_the_bonus(self):
+        """The bonus names the class where another of the character's classes earned none, and not where all did."""
+        for dex, said in ((12, "  Dag +105 XP (+5 bonus, Fighter: STR 18)"),
+                          (17, "  Dag +110 XP (+10 bonus: Fighter, STR 18; Thief, DEX 17)")):
+            log = make_game()
+            tracker, m = log.tracker, log.guest.mem
+            m[SHEETS + game.SHEET_RACE] = 2
+            m[SHEETS + game.SHEET_CLASSES:SHEETS + game.SHEET_CLASSES + 3] = bytes((9, 17, 0))
+            m[SHEETS + game.SHEET_ABILITIES:SHEETS + game.SHEET_ABILITIES + 6] = bytes((18, dex, 10, 10, 10, 10))
+            tracker.check(1.0)
+            struct.pack_into("<I", m, SHEETS, 100)
+            self.assertEqual(tracker.check(2.0) + tracker.check(3.0), ["XP gained:", said])
 
     def test_prime_bonus_given_again_after_an_area_change(self):
         """An area change puts back the XP the party left with: a bonus written in between is
-        given again (no "XP: Dag -12" line), within REGRANT_WAIT only, and not over a new gain."""
+        given again (no loss of 12 told), within REGRANT_WAIT only, and not over a new gain."""
         log = make_game()
         tracker, m = log.tracker, log.guest.mem
         m[SHEETS + game.SHEET_CLASSES] = 9  # a Fighter, STR 17
@@ -3225,7 +3239,7 @@ class NewLinesTests(unittest.TestCase):
         tracker.check(1.0)
         struct.pack_into("<I", m, SHEETS, 125)
         tracker.check(2.0)
-        self.assertEqual(tracker.check(3.0), ["XP: Dag +137 (+12 for Fighter, STR 17)"])
+        self.assertEqual(tracker.check(3.0), ["XP gained:", "  Dag +137 XP (+12 bonus: Fighter, STR 17)"])
         struct.pack_into("<I", m, SHEETS, 125)  # (the area change's copy, from before the bonus)
         self.assertEqual(tracker.check(4.0) + tracker.check(5.0) + tracker.check(70.0), [])
         self.assertEqual(struct.unpack_from("<I", m, SHEETS)[0], 137)
@@ -3252,7 +3266,8 @@ class NewLinesTests(unittest.TestCase):
         pointers(SHEETS, CREATURES)  # (left: the party's first sheet, the creature table)
         self.assertEqual(tracker.check(4.0) + tracker.check(5.0), [])  # (what's there then is no gain)
         struct.pack_into("<I", m, SHEETS, 5000)
-        self.assertEqual(tracker.check(6.0) + tracker.check(7.0), ["XP: Dag +1100 (+100 for Fighter, STR 17)"])
+        self.assertEqual(tracker.check(6.0) + tracker.check(7.0),
+                         ["XP gained:", "  Dag +1,100 XP (+100 bonus: Fighter, STR 17)"])
 
     def test_prime_bonus_classes(self):
         """A sheet's one XP for all its classes: 10% of the gain for each class whose prime
@@ -3298,7 +3313,7 @@ class NewLinesTests(unittest.TestCase):
         struct.pack_into("<I", m, SHEETS, 761_345)  # (an award of 12,345)
         self.assertEqual(tracker.check(2.0), ["Dag's XP held at the cap: 749,999; 11,346 not counted"])
         self.assertEqual(struct.unpack_from("<I", m, SHEETS)[0], 749_999)
-        self.assertEqual(tracker.check(3.0), ["XP: Dag +999"])
+        self.assertEqual(tracker.check(3.0), ["XP gained:", "  Dag +999 XP"])
         struct.pack_into("<I", m, SHEETS, 750_100)  # (another: all of it held)
         self.assertEqual(tracker.check(4.0) + tracker.check(5.0), ["Dag's XP held at the cap: 749,999; 101 not counted"])
         # the prime requisite bonus: what passes the share held
@@ -3309,7 +3324,7 @@ class NewLinesTests(unittest.TestCase):
         tracker.check(6.0)
         struct.pack_into("<I", m, SHEETS, 749_950)
         self.assertEqual(tracker.check(8.0) + tracker.check(9.0),
-                         ["XP: Dag +999 (+49 for Fighter, STR 17, 46 of it held at the cap)"])
+                         ["XP gained:", "  Dag +999 XP (+49 bonus: Fighter, STR 17; 46 more held at the cap)"])
         self.assertEqual(struct.unpack_from("<I", m, SHEETS)[0], 749_999)
         # a fighter/thief: half the cap each; a save from before, over it, held at the first look
         log = make_game()
@@ -3416,11 +3431,11 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual(tracker.check(4.0) + tracker.check(5.0) + tracker.check(200.0), [])
         struct.pack_into("<I", m, SHEETS, 900)  # a loss that stays
         self.assertEqual(tracker.check(201.0) + tracker.check(202.0), [])
-        self.assertEqual(tracker.check(202.0 + tracker_module.LOSS_WAIT), ["XP: Dag -100"])
+        self.assertEqual(tracker.check(202.0 + tracker_module.LOSS_WAIT), ["XP lost:", "  Dag -100 XP"])
         struct.pack_into("<I", m, SHEETS, 800)
         tracker.check(300.0), tracker.check(301.0)
         struct.pack_into("<I", m, SHEETS, 1050)  # back, and 150 more
-        self.assertEqual(tracker.check(302.0) + tracker.check(303.0), ["XP: Dag +150"])
+        self.assertEqual(tracker.check(302.0) + tracker.check(303.0), ["XP gained:", "  Dag +150 XP"])
 
     def test_a_level_takes_the_article_it_is_said_with(self):
         self.assertEqual([n for n in range(1, 101) if game.an_ordinal(n).startswith("an ")], [8, 11, 18, *range(80, 90)])
@@ -3458,7 +3473,7 @@ class NewLinesTests(unittest.TestCase):
         m[SHEETS + game.SHEET_CLASSES:SHEETS + game.SHEET_CLASSES + 3] = bytes((11, 10, 0))
         m[SHEETS + game.SHEET_LEVELS:SHEETS + game.SHEET_LEVELS + 3] = bytes((1, 7, 0))
         self.assertEqual(tracker.check(2.0), ["Dag changes class from Gladiator to Preserver (1st level)"])
-        self.assertEqual([line for t in (3.0, 63.0, 64.0, 65.0) for line in tracker.check(t)], [])  # (no "XP: Dag -14937")
+        self.assertEqual([line for t in (3.0, 63.0, 64.0, 65.0) for line in tracker.check(t)], [])  # (no loss of 14,937 told)
 
     def test_dual_change_at_third_level_then_a_real_gain(self):
         log = make_game()
@@ -4671,7 +4686,7 @@ class LoadSeenTests(unittest.TestCase):
 
     def test_loaded_from_the_title_menu(self):
         """After a lost fight or RESTART the title menu's clock is 0, so the save's own is no going back; the names are the
-        same (2026-12-27: "XP: Tezral -550", and the area the save was made in autosaved again)."""
+        same (2026-12-27: Tezral -550 XP, and the area the save was made in autosaved again)."""
         log, clock = make_game(), [5000]
         look = self._watched(log, clock)
         self._xp(log, 8038, 6, 100)
@@ -4725,12 +4740,12 @@ class LoadSeenTests(unittest.TestCase):
         self._xp(log, 53863, 6, 120)
         self.assertEqual(look(6, 4), [])
         self._xp(log, 80586, 7, 138)
-        self.assertEqual(look(5, 1), ["XP: Dag +100"])
+        self.assertEqual(look(5, 1), ["XP gained:", "  Dag +100 XP"])
 
     def test_a_later_save_of_the_same_party(self):
         """The same party's save with a later clock loaded: its XP and levels are the save's, no gain (with
         a prime requisites' bonus written on the sheet) nor a loss told with the next kill
-        (2026-12-24: "XP: Gerakis -39542 ... (for Druid 2000)")."""
+        (2026-12-24: Gerakis -39542 for a Druid's 2000)."""
         for xp, level in ((39878, 6), (91000, 8)):
             log, clock = make_game(), [5000]
             log.guest.mem[SHEETS + game.SHEET_ABILITIES] = 18
@@ -4743,7 +4758,7 @@ class LoadSeenTests(unittest.TestCase):
             self.assertEqual(look(70, 1), [])
             self.assertEqual(struct.unpack_from("<I", log.guest.mem, SHEETS)[0], xp)
             self._xp(log, xp + 500, level, 120)
-            self.assertEqual(look(2, 1), ["XP: Dag +550 (+50 for Gladiator, STR 18)"])
+            self.assertEqual(look(2, 1), ["XP gained:", "  Dag +550 XP (+50 bonus: Gladiator, STR 18)"])
 
     def test_another_save_with_the_same_xp(self):
         """The same party's save with the same XP and a later clock is a load all the same: its other gear was "gone"

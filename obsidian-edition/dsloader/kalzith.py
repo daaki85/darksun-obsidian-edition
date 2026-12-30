@@ -495,7 +495,9 @@ def conversation() -> bytes:
         s.op(0x24, SPEAKER)
         after = count(1)
         s.when(("expr", [before, ">", after]),
-               lambda: s.say("Learn them well, and burn the hide when you're done."))
+               lambda: s.say("Learn them well, and burn the hide when you're done."),
+               # (the page before the shop cleared the box: with no words here the menu came back under an empty one)
+               lambda: s.say("Anything else? The guards get curious when anyone talks to a defiler this long."))
 
     def nothing_left():
         s.say("Nothing. You've bought every scrap of hide I had, and the robe off my back. More "
