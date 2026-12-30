@@ -129,14 +129,14 @@ class Machine:
     def read(self, segment, offset, form="<h"):
         return struct.unpack(form, self.mu.mem_read(segment * 16 + offset, struct.calcsize(form)))[0]
 
-    def effect(self, name, owner, caster=0, spell=0, amount=0):
-        self.table.append((owner, caster, spell, self.which.bit[name], amount << 8))
+    def effect(self, name, owner, caster=0, spell=0):
+        self.table.append((owner, caster, spell, self.which.bit[name]))
 
     def set_up(self):
         w, live = self.which, self.data[self.which.live]
         self.word(DS, w.count, len(self.table))
-        for i, (owner, caster, spell, kind, amount) in enumerate(self.table):
-            self.word(self.data[w.effects], w.table + EFFECT * i, owner, caster, spell, kind, amount)
+        for i, (owner, caster, spell, kind) in enumerate(self.table):
+            self.word(self.data[w.effects], w.table + EFFECT * i, owner, caster, spell, kind)
         self.word(DS, w.combat, 0x100, 0x6000)
         self.word(DS, w.sheet, 0x100, 0x6800)
         for who in range(12):
@@ -164,14 +164,14 @@ class Machine:
         ax = 0
         if name == "bits":  # (the creature, where its effects' bits go)
             bits = bytearray(20)
-            for owner, _, _, kind, _ in self.table:
+            for owner, _, _, kind in self.table:
                 if owner == args[0]:
                     bits[kind >> 3] |= 1 << (kind & 7)
             self.mu.mem_write(SS * 16 + (args[1] & 0xFFFF), bytes(bits[:self.which.bits]))
         elif name == "find":
-            ax = next((i for i, (owner, _, _, kind, _) in enumerate(self.table) if (owner, kind) == args[:2]), len(self.table))
+            ax = next((i for i, (owner, _, _, kind) in enumerate(self.table) if (owner, kind) == args[:2]), len(self.table))
         elif name == "last":
-            ax = max((i for i, (owner, _, _, kind, _) in enumerate(self.table) if (owner, kind) == args[1::-1]), default=-1)
+            ax = max((i for i, (owner, _, _, kind) in enumerate(self.table) if (owner, kind) == args[1::-1]), default=-1)
         elif name in ("dice", "spell_dice", "rand"):
             ax = self.dice.pop(0)
         elif name == "ability":
@@ -258,8 +258,8 @@ class PowerTests(unittest.TestCase):
         rng = random.Random(1)
         for _ in range(60):
             table = [(rng.choice((ME, FRIEND, FOE)), rng.choice((ME, FOE)), 1,
-                      rng.choice((which.bit["prayer"], which.bit["shield"], rng.randrange(1, 100))), 0) for _ in range(5)]
-            table.append((ME, ME, which.power["barrier"], which.bit["shield"], 0))
+                      rng.choice((which.bit["prayer"], which.bit["shield"], rng.randrange(1, 100)))) for _ in range(5)]
+            table.append((ME, ME, which.power["barrier"], which.bit["shield"]))
             out = []
             for book in (False, True):
                 m = Machine(which, which.to_hit, book)
@@ -282,8 +282,9 @@ class PowerTests(unittest.TestCase):
 
     @each_game
     def test_life_draining(self, which):
-        """Wounds first, the rest extra hit points for an hour, never more than 10 over the healthy total."""
-        for hp, gain, healed, extra in ((10, 6, 16, 0), (17, 6, 20, 3), (20, 6, 20, 6), (26, 6, 26, 4), (30, 5, 30, 0),
+        """Wounds first, the rest extra hit points for an hour, never more than 10 over the healthy total. Adding the effect makes the hit
+        points the most + its amount, so the amount holds what was over already: a second drain adds to the first."""
+        for hp, gain, healed, extra in ((10, 6, 16, 0), (17, 6, 20, 3), (20, 6, 20, 6), (26, 6, 26, 10), (26, 2, 26, 8), (30, 5, 30, 0),
                                         (35, 5, 35, 0)):
             m = Machine(which, which.drain)
             m.hp[ME] = hp
@@ -291,19 +292,6 @@ class PowerTests(unittest.TestCase):
             self.assertEqual(m.read(0x6000, 0x100 + which.combat_size * ME), healed, (hp, gain))
             self.assertEqual([c for c in calls if c[0] == "add"],
                              [("add", ME, ME, which.power["drain"], which.bit["extra"], 3600, 0, extra)] if extra else [])
-
-    @each_game
-    def test_life_draining_again(self, which):
-        """A second drain's effect takes the first one's place, so it holds both gains, 10 at most: the hit points never go down."""
-        for hp, had, gain, extra in ((24, 4, 3, 7), (24, 4, 6, 10), (24, 4, 9, 10), (30, 10, 5, 0), (28, 0, 5, 2), (18, 0, 2, 0)):
-            m = Machine(which, which.drain)
-            m.hp[ME] = hp
-            m.effect("extra", FOE, FOE, 9, 8)
-            if had:
-                m.effect("extra", ME, ME, which.power["drain"], had)
-            calls = self.drained(m, which, which.power["drain"], gain)
-            self.assertEqual([c for c in calls if c[0] == "add"],
-                             [("add", ME, ME, which.power["drain"], which.bit["extra"], 3600, 0, extra)] if extra else [], (hp, had, gain))
 
     def drained(self, m, which, spell, gain):
         if which is Sl:  # (the harm's own routine, called first, does nothing here)

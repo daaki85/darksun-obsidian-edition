@@ -163,17 +163,6 @@ control:
         jne short .done
         sub si, byte 6
 .done:  jmp short G(0x85AFC)
-drained_before:                 ; AX with what Life Draining gave thing SI before: the new effect takes the old one's place
-        push ax
-        push di
-        mov di, si
-        mov dl, 0x22
-        call find
-        pop di
-        pop ax
-        jne short .new
-        add al, [es:bx + 9]
-.new:   ret
         to 0x85AFC
         place 0x86105           ; --- heal
 heal:   push bp
@@ -278,28 +267,27 @@ under_barrier:                  ; CF: thing DI in reach of someone's Inertial Ba
         jnc short .step
         mov bx, [bp]            ; (the damage's caller's frame, for barrier_in)
         ret
-drained_most:
-        cmp ax, dx
+drained_most:                   ; (DX the hit points over the most before: adding the effect makes them the most + its amount)
+        add ax, dx
+        cmp ax, byte 10
         jle short .most
-        mov ax, dx
-.most:  or ax, ax
-        je short .none
-        call drained_before
-.none:  mov dx, 3600
+        mov al, 10
+.most:  mov dx, 3600
+        or ax, ax
         ret
         to 0x86225
         db 0xBB, 0x88, 3
 drained_2:
-        or ax, ax
-        je short .out
         or dx, dx
-        jle short .least
+        jle short .over
         xor dx, dx
-.least: add dx, byte 10
-        jns short drained_most
-        cwd
-        jmp short drained_most
-.out:   ret
+.over:  neg dx
+        cmp dx, byte 10
+        jl short .room
+        xor ax, ax
+.room:  or ax, ax
+        jne short drained_most
+        ret
         to 0x8623D
         place 0x862DB           ; --- drain
         call drained
