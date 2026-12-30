@@ -1046,12 +1046,12 @@ map_key:
         je .key
         cmp bx, KEY_I
         je .key
-        cmp byte [cs:overhead], 'm'     ; another key: the overhead map's are its own
+        cmp bl, 'a'                     ; another key: none but a letter leads to another screen (Escape shuts the box
+        jb .ret                         ;  of an item looked at, digits pick a member: I then still closes, #1975)
+        cmp byte [cs:overhead], 'm'     ; (the overhead map's are its own)
         je .ret
-        cmp byte [cs:mk_read], 0
-        je .ret
-        mov byte [cs:overhead], 0
-        jmp .ret
+        mov bl, 0
+        jmp .move
 .key:   call map_open
         jne .up
         cmp bl, 'o'

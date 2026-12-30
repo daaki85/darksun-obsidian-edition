@@ -89,6 +89,23 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Fixed: the night** (Wake of the Ravager): by night the whole street in Tyr turned to a room's amber light as the party walked behind a house.
   The two rows of squares behind each house are street, and were counted as indoors (`ravlog.TYR_BUILDINGS`).
 
+**After Raise Dead, the arena's opening, and the I key** (branch `claude/raise-dead-limits`; issues 1965, 1966, 1970 and 1975)
+
+- **Fixed: Raise Dead's limits ended with a fight** (both games; 1965): whoever was raised can't attack, cast or move in a fight until a rest, Heal
+  or Free Action. But the games' code at a fight's end takes effects off everybody: all four limits in Wake (85DE0h), Stuck in Shattered Lands
+  (789D4h). The Loader now remembers them in a fight and puts them back after it (`deathrules.Weakness`). With the switch "Falling, dying and
+  Raise Dead by the book" off, Wake's end with the fight as in the original.
+- **Fixed: the combat log's advice** (both games; 1966): a character with No Attacks was told to right-click for the attack pointer, or that a foe
+  was out of reach. The line is now "Zontorra can't attack until a rest, Heal or Free Action", and Tab no longer shows such a character a chance
+  to hit or offers Enter.
+- **Fixed: XP for a fight the party only watches** (Shattered Lands; 1970): since 3.0.4 a kill pays every living member, and Celgor's kills in the
+  arena's opening paid too, 2,750 each for the rampager. The original game pays nothing there, because the arena's script puts the party on no
+  side for the show. The patch `kill_living` now asks for a side. Wake has no fight like it.
+  [Played](playtest/logs/2026-12-30-raise-dead-limits.md).
+- **Fixed: DSCLOG, DSCLOG2** (both games; 1975): I didn't close the inventory once another key had been pressed there, such as Escape on an item's
+  box or 2 for the second member. The helper then forgot which key had opened the screen (`MAP_KEY`). Now only a letter makes it forget, because V,
+  E, C and U lead to other screens.
+
 **Magic resistance by the book** (branch `claude/magic-resistance-by-the-book`)
 
 - **Fixed: the game** (both games): a d100 equal to a creature's magic resistance stops the spell, as in the Player's Handbook. It used to take a

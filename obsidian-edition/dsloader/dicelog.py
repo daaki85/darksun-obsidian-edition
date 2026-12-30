@@ -1436,6 +1436,8 @@ class DiceLog:
         if self.tsr_hdr is None:
             return []
         try:
+            if targeting.is_barred(self.game, attacker):
+                return []  # (No Attack: no chance to tell, issue 1966)
             hidden = struct.unpack("<H", self.guest.read(self.tsr_hdr + stealth.TSR_STEALTH, 2))[0] >> attacker & 1 \
                 if attacker < game.PARTY_SIZE else 0
             index = self.game.combatant_creature(target)
@@ -4018,7 +4020,8 @@ class DiceLog:
             self._effects = Counter({r: n for r, n in self._effects.items() if theirs(r)})
             self._effect_deadlines = {r: d for r, d in self._effect_deadlines.items() if theirs(r)}
         told = lambda records: [r for r in records.elements()
-                                if not deathrules.ours(self.game, *r) and not self._carrier(*r[:2])]  # (they say their own)
+                                if not deathrules.ours(self.game, *r) and not self.deaths.keeps(self.game, *r[:2])
+                                and not self._carrier(*r[:2])]  # (they say their own)
         # What a bystander's own gear holds on them, with no end, is no news out of a fight: a trader's ring was told
         # whenever he was spoken to (played, 2026-12-28).
         calm = not self.game.in_combat()

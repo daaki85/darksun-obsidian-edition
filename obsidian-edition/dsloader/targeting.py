@@ -17,7 +17,7 @@ nothing, the log says why, and Enter once more goes.
 import math
 import struct
 import time
-from typing import Callable, List, Optional
+from typing import Callable, List, Optional, Tuple
 
 from . import game
 
@@ -27,6 +27,7 @@ OFF, ON, ASK_FIRST = 0, 1, 2  # TARGET_ON's
 ROUND = 60  # points of movement (10 a square): a way to a foe longer than the straight one by as much is the long way round
 WHOLE_MAP = 3000  # (points no way across an area takes)
 HELD = ("Stuck", "Cannot Move")  # (the effects that hold somebody in place: Shattered Lands' name, the sequel's)
+BARRED = ("No Attack", "No Attacks")  # (... and that take their blows and shots: Raise Dead's, till a rest)
 MAP_THINGS, MAP_THING_SIZE, MAP_FEET = 0x6694, 32, 9  # DS: things on the map, their feet (x, y)
 POINTER = 0xA133  # DS: the game's pointer, x and y on the screen
 CAMERA = 0x1178  # DS: the view's top left on the map
@@ -64,9 +65,17 @@ def in_the_fight(gd, enemies: List[int]) -> List[int]:
     return [e for e in enemies if e in index and (rolls[index[e]][1] >= 0 or in_view(gd, e))]
 
 
+def _has(gd, thing: int, names: Tuple[str, ...]) -> bool:
+    numbers = {n for n, name in game.EFFECT_NAMES.items() if name in names}
+    return any(e.owner == thing and e.id in numbers for e in gd.effects())
+
+
 def is_held(gd, thing: int) -> bool:
-    held = {n for n, name in game.EFFECT_NAMES.items() if name in HELD}
-    return any(e.owner == thing and e.id in held for e in gd.effects())
+    return _has(gd, thing, HELD)
+
+
+def is_barred(gd, thing: int) -> bool:
+    return _has(gd, thing, BARRED)
 
 
 def as_it_stands(gd, *things: int) -> tuple:
@@ -80,11 +89,13 @@ def as_it_stands(gd, *things: int) -> tuple:
 
 def silent(gd, me: int, foe: int, mode: int, shoots: bool) -> str:
     """Why the blow at FOE that ME was told to strike did nothing, for the log. SHOOTS: ME's missile weapon reaches FOE."""
-    from . import hover
+    from . import deathrules, hover
     i, j = gd.combatant_creature(me), gd.combatant_creature(foe)
     if i is None or j is None:
         return ""
     who, whom = gd.creature_name(i), gd.creature_name(j)
+    if is_barred(gd, me):
+        return f"{who} can't attack" + (" until a rest, Heal or Free Action" if deathrules.weak(gd, me) else "")
     if is_held(gd, me):
         if shoots and mode != hover.ATTACK:
             return f"{who} can't move. To shoot, right-click until you have the attack pointer"
@@ -246,7 +257,7 @@ class Targeting:
                 hp = struct.unpack_from("<h", rec, 0)[0] if len(rec) >= 2 else None
                 needs = chance(turn, self.chosen) if chance is not None else ""
                 out.append(f"Chosen with Tab: {gd.creature_name(index)}" + (f" ({hp} HP)" if hp is not None else "")
-                           + (f", {needs}" if needs else "") + (" - Enter attacks it" if strikes(gd, self.chosen) else ""))
+                           + (f", {needs}" if needs else "") + (" - Enter attacks it" if strikes(gd, self.chosen) and not is_barred(gd, turn) else ""))
         if self.chosen is not None and self.chosen not in enemies:
             self.chosen = None
         if turn != (self._told or (turn,))[0]:

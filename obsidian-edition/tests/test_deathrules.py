@@ -349,6 +349,113 @@ class RaisingTests(Case):
             self.assertEqual((self.state(0)[0], self.most(0), self.weak), (36, 36, []))
 
 
+class WeaknessTests(Case):
+    """A fight's end took a raised one's helplessness off (issue 1965)."""
+    FOUR = {True: (65, 66, 67, 68), False: deathrules.WEAK}
+
+    def setUp(self):
+        super().setUp()
+        self.now = 100.0
+        self.records = [struct.pack("<hhhBBBb", 2, 2, 5, 9, 1, 0, 0)]  # (a companion's Armor, say)
+        for target, name, stand_in in ((deathrules.wornpower, "records", lambda gd, base: list(self.records)),
+                                       (deathrules, "_write_effects", lambda gd, entries: setattr(self, "records", entries)),
+                                       (deathrules.time, "monotonic", lambda: self.now)):
+            p = mock.patch.object(target, name, stand_in)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def games(self):
+        for sequel in (False, True):
+            with self.subTest(sequel=sequel), mock.patch.object(type(self.gd), "sequel", sequel):
+                self.setUp_raised(sequel)
+                yield sequel
+
+    def setUp_raised(self, sequel):
+        self.rules.clear()
+        four = [struct.pack("<hhhBBBb", 0, 0, RAISE, effect, 200 + i, 0, 0) for i, effect in enumerate(self.FOUR[sequel])]
+        self.records = four + self.records[-1:]
+        self.fighting = True
+        self.assertEqual(self.tick(), [])
+        self.whole = list(self.records)
+
+    def later(self, seconds, passes=1):
+        out = []
+        for _ in range(passes):
+            self.now += seconds / passes
+            out += self.tick()
+        return out
+
+    def test_put_back_after_the_fight(self):
+        for sequel in self.games():
+            for before_the_flag in (True, False):
+                gone = self.whole[-1:] if sequel else [r for r in self.whole if r[6] != 51]
+                if before_the_flag:
+                    self.records = gone
+                    self.assertEqual(self.later(0.2), [])
+                self.fighting = False
+                if not before_the_flag:
+                    self.later(0.2)
+                    self.records = gone
+                self.assertEqual(self.later(0.2), [])
+                self.assertEqual(sorted(self.records), sorted(self.whole))
+                self.fighting = True
+                self.tick()
+
+    def test_forgotten_once_the_fight_is_long_over(self):
+        for _ in self.games():
+            self.fighting = False
+            self.later(6, 12)
+            self.records = self.whole[-1:]  # (a rest the Loader wasn't told of)
+            self.later(1)
+            self.assertEqual(self.records, self.whole[-1:])
+
+    def test_a_rest_and_a_cure_hold(self):
+        for sequel in self.games():
+            for cure in (lambda: self.rules.rested(self.gd), lambda: self.rules.cast(self.gd, "Heal", 1, 0)):
+                cure()
+                self.records = self.whole[-1:]
+                self.later(0.5)
+                self.fighting = False
+                self.later(0.5)
+                self.assertEqual(self.records, self.whole[-1:])
+                self.records, self.fighting = list(self.whole), True
+                self.later(11)
+
+    def test_dispelled_in_the_fight(self):
+        for _ in self.games():
+            self.records = self.whole[-1:]
+            self.assertEqual(self.later(3, 6), ["Dag can act again"])
+            self.fighting = False
+            self.later(0.5)
+            self.assertEqual(self.records, self.whole[-1:])
+
+    def test_dead_again(self):
+        for _ in self.games():
+            self.put(0, hp=0, status=5)
+            self.records = self.whole[-1:]
+            self.tick()
+            self.fighting = False
+            self.later(0.5)
+            self.assertEqual(self.records, self.whole[-1:])
+            self.put(0, hp=20, status=game.STATUS_OKAY)
+
+    def test_no_news(self):
+        for sequel in self.games():
+            effect = game.Effect(0, 0, self.FOUR[sequel][0])
+            self.assertTrue(self.rules.keeps(self.gd, effect, RAISE))
+            self.assertFalse(self.rules.keeps(self.gd, effect, 5))
+            self.rules.rested(self.gd)
+            self.assertFalse(self.rules.keeps(self.gd, effect, RAISE))
+
+    def test_switched_off(self):
+        for _ in self.games():
+            self.rules.on = False
+            self.records, self.fighting = self.whole[-1:], False
+            self.later(0.5)
+            self.assertEqual(self.records, self.whole[-1:])
+            self.rules.on = True
+
+
 class TableTests(unittest.TestCase):
     def test_survival(self):
         """Player's Handbook, table 3."""

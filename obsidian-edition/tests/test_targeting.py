@@ -3,7 +3,7 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from dsloader import dicelog, game, hover, rings, squares, stealth, targeting
+from dsloader import deathrules, dicelog, game, hover, rings, squares, stealth, targeting
 
 HDR, BASE = 0x9000, 0x8000
 DS = 0x2000
@@ -169,9 +169,10 @@ class TargetingTests(unittest.TestCase):
         self.assertEqual(table[20], 21)
         self.assertEqual(table[21], 0)
 
+
 class SilentGame(Game):
     """... with a pointer, creature records and effects."""
-    held = ()
+    held, barred, weak = (), (), False
 
     def __init__(self):
         super().__init__()
@@ -192,8 +193,8 @@ class SilentGame(Game):
         return {0: "Jenna"}.get(index, f"Guard {index}")
 
     def effects(self):
-        return [SimpleNamespace(owner=owner, id=next(n for n, name in game.EFFECT_NAMES.items() if name in targeting.HELD))
-                for owner in self.held]
+        return [SimpleNamespace(owner=owner, id=next(n for n, name in game.EFFECT_NAMES.items() if name in names))
+                for owners, names in ((self.held, targeting.HELD), (self.barred, targeting.BARRED)) for owner in owners]
 
     def enter(self):
         n, = struct.unpack("<H", self.guest.read(HDR + targeting.TSR_ATTACK, 2))
@@ -286,6 +287,30 @@ class SilentTests(unittest.TestCase):
         self.gd.enter()
         self.assertEqual(self.tick() + self.tick(2),
                          ["Jenna can't move. To shoot, right-click until you have the attack pointer"])
+
+    def test_no_attack_left(self):
+        """A raised companion was told to right-click for the attack pointer, then that the shot wasn't clear (issue 1966)."""
+        self.shoots, self.gd.held, self.gd.barred = True, (0,), (0,)
+        for pointer in (hover.WALK, hover.ATTACK):
+            self.gd.pointer(pointer)
+            for weak, till in ((True, " until a rest, Heal or Free Action"), (False, "")):
+                with mock.patch.object(deathrules, "weak", lambda gd, member: weak):
+                    self.gd.enter()
+                    self.assertEqual(self.tick() + self.tick(2), ["Jenna can't attack" + till])
+
+    def test_no_attack_left_and_tab(self):
+        """... and Tab had Enter attack; the chance to hit is dicelog's to leave out."""
+        for barred, said in (((), "Chosen with Tab: Guard 42 (10794 HP) - Enter attacks it"), ((0,), "Chosen with Tab: Guard 42 (10794 HP)")):
+            self.gd.barred = barred
+            t = targeting.Targeting()
+            with mock.patch.object(targeting, "strikes", return_value=True):
+                t.update(self.gd, HDR, True, [42])
+                self.gd.press(tabs=1)
+                self.assertEqual(t.update(self.gd, HDR, True, [42]), [said])
+        log = object.__new__(dicelog.DiceLog)
+        log.tsr_hdr, log.game, log.hit_chance = HDR, self.gd, True
+        with mock.patch.object(dicelog.hitchance, "predict", side_effect=AssertionError):
+            self.assertEqual(log._swings(0, 42), [])
 
     def test_a_shot_is_known_with_the_chance_to_hit_off(self):
         """The reason doesn't hang on the switch that only hides the odds (Codex's review of #1899)."""

@@ -365,6 +365,11 @@ class HelperTests(KeyRig, unittest.TestCase):
         self.assertEqual(mk(0x1769), 0x1769)
         self.game(0x0D9C, 0)  # (O over the inventory: the game's, OVERHEAD kept)
         self.assertEqual((mk(0x186F), self.mu.mem_read(self.TSR * 16 + self.sym["overhead"], 1)), (0x186F, b"i"))
+        for key in (0x011B, 0x0332, 0x3920, 0x1C0D):  # (Escape shut an item's box, 2 picked a member: I still closes, #1975)
+            self.assertEqual(mk(key), key)
+            self.assertEqual(mk(0x1769), 0x011B)
+        self.assertEqual(mk(0x2F76), 0x2F76)  # (V: another screen may be up)
+        self.assertEqual(mk(0x1769), 0x1769)
         # the loop runs once more before the screen comes up (a busy computer): its key still closes it (#1946's play)
         self.mu.mem_write(self.TSR * 16 + self.sym["panel_seg"], b"\0\0")
         for passes, answer in ((1, 0x011B), (2, 0x324D)):
