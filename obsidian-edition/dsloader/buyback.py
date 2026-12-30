@@ -54,8 +54,10 @@ def _empty(gd, it: ring.Items, thing: int) -> None:
 
 
 def to_pack(gd, creature: int, item: int) -> bool:
-    """ITEM (out of any list) put first in the creature's last non-empty item list, or a new one, in
-    a backpack cell of its own (or its own slot byte kept, the pack full)."""
+    """ITEM (out of any list) put last in the creature's last non-empty item list, or a new one, in
+    a backpack cell of its own (or its own slot byte kept, the pack full). Last, for an open shop knows
+    its goods by their place in the merchant's lists till it makes its shelf again: put first, it moved the rest on by
+    one, and a click paid for the thing shown and gave the one before it (2026-12-30)."""
     it = ring.held(gd)
     lists = [struct.unpack_from("<h", gd.creature(creature), o)[0] for o in game.CREATURE_ITEM_LISTS]
     thing = next((t for t in reversed(lists) if 0 <= t < ring.THING_COUNT), None)
@@ -69,10 +71,12 @@ def to_pack(gd, creature: int, item: int) -> bool:
         return False
     cell = pickpocket.free_cell(gd, it, creature)
     at = it.items + item * game.ITEM_SIZE
-    gd.guest.write(at + game.ITEM_NEXT, struct.pack("<h", first))
+    there = _items(it, first)
+    gd.guest.write(at + game.ITEM_NEXT, struct.pack("<h", game.NO_ITEM))
     if cell is not None:
         gd.guest.write(at + game.ITEM_SLOT, bytes((cell,)))
-    gd.guest.write(it.things + thing * 3 + 1, struct.pack("<h", item))
+    link = it.items + there[-1] * game.ITEM_SIZE + game.ITEM_NEXT if there else it.things + thing * 3 + 1
+    gd.guest.write(link, struct.pack("<h", item))
     return True
 
 

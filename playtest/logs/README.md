@@ -1220,4 +1220,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-raise-dead-limits.md) | Raise Dead's limits after a won fight, the XP of the arena's opening in the original and the mod, and the I key after another key |
 | [2026-12-30](2026-12-30-project-force.md) | Project Force, both games: the log's damage has the AC in it, and the AC counts DEX and shield |
 | [2026-12-30](2026-12-30-old-class-and-computer-control.md) | A human's old class rests, and Computer Control stays on when an effect ends, both games on DOSBox and Recompiled |
+| [2026-12-30](2026-12-30-log-order-and-look.md) | The log's "has died" before the fall, Look on the Garden's grates, KITS through a closing window, and three things Codex saw once |
 | [2026-12-30](2026-12-30-tunnel-fall-xp.md) | The experience for reaching the fall in the Collapsed Tunnel, whichever way the party walks, and saves made before |
+| [2026-12-30](2026-12-30-shop-shelf-order.md) | A click in a shop buys what it shows, after a magical item is sold too, both games on DOSBox and Recompiled |
+| [2026-12-30](2026-12-30-release-build-in-wake.md) | 3.0.5's final build in Wake of the Ravager on Recompiled: a fight, a night at the inn, a sale and a purchase |

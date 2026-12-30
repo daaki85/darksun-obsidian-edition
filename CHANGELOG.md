@@ -18,18 +18,13 @@ merged, that heading becomes "## Pull request #N (merged DATE)", with "merged
 DATE" a link to the pull request. A release's entry starts with the line
 "Obsidian Edition X", its release notes linked after it in brackets.
 
-**"Your first evening" is now the "Quick start guide"** (the manual; Daaki's card, 2026-12-30)
-
-- **Docs**: the page has a name that says what it is for. Its web address, `first-evening.html`, stays, so links to it still work.
-- **Docs**: the player pages say "widescreen" or name Dark Sun Recompiled where they said "wide" alone, and its page says what the wide view is.
-
 **Sections**, each a bold line: **New**, **Changed**, **Fixed**, **Docs** (the
 documentation) and **Dev** (tests, tools, the playtest kit, the build). A label
 may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[3.0.5](#pull-request-2005-merged-2026-12-30) (#2005), [3.0.4](#pull-request-1907-merged-2026-12-29) (#1907), [3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -70,7 +65,30 @@ Releases, newest first (2.20.0 and older in the archive):
   An Options switch, **Moving shadows**, turns them off. DOSBox keeps the shadows it had.
 - **Dev**: `sunshade.py` writes `SUNSHADE.DAT` (Wake: `SUNSHAD2.DAT`) at each start and tells the hour at FFFE8h; `tests/test_sunshade.py`.
 
+## Pull request #2005 ([merged 2026-12-30](https://github.com/daaki85/darksun-obsidian-edition/pull/2005))
+
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
+
+**"Your first evening" is now the "Quick start guide"** (the manual; Daaki's card, 2026-12-30)
+
+- **Docs**: the page has a name that says what it is for. Its web address, `first-evening.html`, stays, so links to it still work.
+- **Docs**: the player pages say "widescreen" or name Dark Sun Recompiled where they said "wide" alone, and its page says what the wide view is.
+
+**The log tells the fall before the death** (both games, branch `claude/playtest-log-and-grates`; from Codex's playtest of 3.0.5)
+
+- **Fixed: the combat log**: a member whom the poison of the same blow killed "has died" first and "falls Out Cold, bleeding at -4 HP" after it, and no
+  line told what killed. Now the fall comes first, then "takes 30 more damage, now at -34 HP", then the death (`_fell_first` in `dicelog.py`,
+  `Bleeding.tick` in `deathrules.py`). The death was right: only the lines were wrong. [Played in both games](playtest/logs/2026-12-30-log-order-and-look.md).
+- **Checked, nothing changed**: Look on the grates and the cabinet of Wake's Garden shows an empty picture in the original game too. Both games leave out
+  the picture of a thing with buttons that is wider than 85 or taller than 43 dots.
+
+**A click in a shop buys what it shows** (both games, branch `claude/shop-shelf-order`; found in play, no issue)
+
+- **Fixed: the game's shops**: a click could pay for the thing shown and hand over another: 24 for a scroll worth 3,000, or 1,512 for a staff sling worth 2. An open
+  shop knows its goods by their place in the trader's list, and the mod moved them. A magical item sold went to the front of the list (`buyback.py`; the sequel's
+  `SELL_KEEP` in DSCLOG2). It goes to the end now. In Shattered Lands the mend for gear people wear (`pickpocket.mend_npc_lists`) also took the shop's
+  numbers for places on the body. It waits until the shop is closed. The original games don't have the fault. 3.0.4 does.
+- **Dev**: DSCLOG2 changes, so Recompiled needs its entry list. `tests/test_ravsellkeep.py`. [Played in both games](playtest/logs/2026-12-30-shop-shelf-order.md).
 
 **Experience the party could walk past** (Shattered Lands, branch `claude/tunnel-fall-xp`; from Codex's 3.0.5 playtest, no issue)
 
@@ -444,6 +462,8 @@ choice, "and paint more")
 
 - **Docs**: Recompiled's wide view no longer moves to the party or to whoever acts out of sight ([Recompiled's
   #486](https://github.com/daaki85/darksun-recompiled/pull/486)). The manual says so, and that **H** brings the map back.
+
+## Pull request #1907 ([merged 2026-12-29](https://github.com/daaki85/darksun-obsidian-edition/pull/1907))
 
 Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 

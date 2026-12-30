@@ -520,6 +520,8 @@ How [Shapeshift's balance](logs/2026-12-26-shapeshift-balance.md) was played: a 
 - **Never bring the pointer to the screen's edge** (x 318 scrolled the view 480 units in one
   probe, and every place worked out from the camera was then wrong): drag the view back with
   `scroll.py`, the pointer in the middle first.
+- **A window that closes with a flash on a slow computer**: slow only Recompiled's thread named "game" (ptrace, run 5 ms, stop 15 ms) and film. A death by
+  poison on demand, and Look's picture limit: [the log of 30 December](logs/2026-12-30-log-order-and-look.md).
 - **After restarting the dice log in a fight** its Loader has not seen the round's dance, Wild
   Fighting or the AC gaps: a Battle Dancer's number is 1 off until her next dance. Compare on
   another member, or wait a round.

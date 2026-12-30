@@ -236,6 +236,7 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Jenna falls Out Cold, bleeding at -3 HP (dies at -10)` | Jenna is Out Cold with 3 points below 0. Without help she dies in seven rounds. |
 | `Jenna bleeds, now at -4` | A round went by without help, and she lost another point. |
 | `Jenna takes 4 more damage, bleeding at -8 HP` | Something hit Jenna while she was down, which costs her points too. |
+| `Jenna takes 30 more damage, now at -33 HP` | What hit Jenna while she was down killed her, for example the poison of the same sting. |
 | `Lex binds Jenna's wounds: Jenna stays at -8` | Lex spent the round beside Jenna and stopped the bleeding. She is still Out Cold. |
 | `Jenna is at -10: Jenna dies` | Jenna is dead, and only magic such as Raise Dead can bring her back. |
 | `Raising Cenna from the dead: d100 = 88, needs 98 or less (CON 17) -> survives` | Raise Dead worked, because the roll was 98 or less. A 99 or 100 would have lost Cenna for good. |

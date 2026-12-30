@@ -451,8 +451,13 @@ def mend_npc_lists(gd: GameData, who: Callable[[bytes], bool]) -> List[str]:
     people need none: six saves looked at, 2026-12-14.) Only somebody on the map: the game leaves the
     records of the people of an earlier area behind, their lists the numbers of items that are others'
     now (Celgor's, on the giants' isle, came to Cermak's staff, sling and armor: this and mend_lists
-    moved them from list to list for ever, 2026-12-24)."""
+    moved them from list to list for ever, 2026-12-24). Not with a shop open: it numbers its goods 1, 2, 3 in
+    their slot bytes, so they looked worn, and moving them put other goods behind the shelf's pictures
+    and prices (a scroll of 3,000 for a cloak's 24, 2026-12-30)."""
+    from . import sell
     out: List[str] = []
+    if sell.shop_open(gd):
+        return out
     table = gd.creatures(NPCS_SEEN)
     size = game.CREATURE_SIZE
     here = set(gd.combatants().values())
