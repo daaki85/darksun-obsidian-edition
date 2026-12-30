@@ -1221,3 +1221,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-project-force.md) | Project Force, both games: the log's damage has the AC in it, and the AC counts DEX and shield |
 | [2026-12-30](2026-12-30-old-class-and-computer-control.md) | A human's old class rests, and Computer Control stays on when an effect ends, both games on DOSBox and Recompiled |
 | [2026-12-30](2026-12-30-tunnel-fall-xp.md) | The experience for reaching the fall in the Collapsed Tunnel, whichever way the party walks, and saves made before |
+| [2026-12-30](2026-12-30-idle-head-turns.md) | Standing figures turn the whole head, both games on Recompiled: standing, in a fight, and walking off in the middle of a turn |

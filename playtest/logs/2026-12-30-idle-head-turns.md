@@ -1,0 +1,22 @@
+# Head turns of standing figures (2026-12-30)
+
+Branch `claude/idle-head-turns`, both games on a Dark Sun Recompiled built from its
+`claude/release-0-3-5` with this branch's mod. Not played on DOSBox: standing figures move on
+Recompiled only.
+
+| Check | Shattered Lands | Wake of the Ravager |
+|---|---|---|
+| Game starts and people move | yes | yes |
+| A crowd of varied heads on a test map, filmed for 30 seconds: heads turn with the smaller step between | yes (987, 384, 2123, 676, 424) | yes (2454, 7408, 2435, 7402, 7454, 7544, 7406, 2417) |
+| A fight, frames read for 35 seconds: head turns begun | none (140 other standing frames) | none (the thri-kreen's frames are laid out in another way; its two looks, frames 30 and 31, never came) |
+| A click to walk in the middle of a turn: first walking frame | within 0.02 seconds (party's half-giant) | at once: the first frame read after the click is a walking one (party's figure 25) |
+
+All 265 turned pictures were looked through on sheets too.
+
+**Learned**
+
+- `IN_COMBAT` stays up after a save is loaded, so it can't tell whether a fight is on. The fight's
+  state at +19h can (Shattered Lands DS:-BD80h, Wake DS:-BD00h).
+- An actor with the mood "hostile" on a test map begins a fight as the map opens, and "peaceful"
+  makes a crowd to film.
+- A round under way when a fight begins plays to its end, under two seconds.
