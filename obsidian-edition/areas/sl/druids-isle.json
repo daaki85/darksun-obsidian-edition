@@ -8105,45 +8105,8 @@
         },
         {"message": "The party gains 3,000 experience points!"},
         {"xp": 3000}
-      ]
-    },
-    {
-      "rect": [46, 29, 24, 6],
-      "unless": "Reached the grove",
-      "actions": [
-        {"set": "Reached the grove"},
-        {
-          "when": {
-            "unless": ["Met the Druid", "Druid dead"],
-            "actions": [
-              {
-                "message": "The thorns end, and you smell wet grass. An old man stands in a ring of stones, watching you."
-              }
-            ]
-          }
-        },
-        {"message": "The party gains 3,000 experience points!"},
-        {"xp": 3000}
-      ]
-    },
-    {
-      "rect": [46, 15, 24, 13],
-      "unless": "Reached the grove",
-      "actions": [
-        {"set": "Reached the grove"},
-        {
-          "when": {
-            "unless": ["Met the Druid", "Druid dead"],
-            "actions": [
-              {
-                "message": "The thorns end, and you smell wet grass. An old man stands in a ring of stones, watching you."
-              }
-            ]
-          }
-        },
-        {"message": "The party gains 3,000 experience points!"},
-        {"xp": 3000}
-      ]
+      ],
+      "missable": true
     },
     {
       "rect": [20, 28, 107, 1],

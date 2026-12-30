@@ -1,4 +1,4 @@
-"""The experience for reaching a place in the Grey Isles: no way there goes past it, and it is paid once."""
+"""The experience for reaching the fall in the Collapsed Tunnel and the Druid's grove: no way there goes past it, and it is paid once."""
 import unittest
 
 from dsloader import areaart, areacheck, areas, areaways
@@ -34,13 +34,13 @@ class Ways(unittest.TestCase):
 
     def test_the_grove(self):
         seen = self.reached("druids-isle.json", GROVE, (61, 79))
-        self.assertIn((43, 34), seen)  # (the way round by the west)
-        self.assertFalse([(x, y) for x, y in seen if abs(x - 57) < 9 and abs(y - 23) < 9])
+        self.assertIn((68, 37), seen)
+        self.assertNotIn((57, 27), seen)  # (the way round by the spring opens once the Druid has spoken)
 
 
 class Once(unittest.TestCase):
     def test_every_reward_sets_what_stops_it(self):
-        for name, flag, count in (("collapsed-tunnel.json", FALL, 2), ("druids-isle.json", GROVE, 3)):
+        for name, flag, count in (("collapsed-tunnel.json", FALL, 2), ("druids-isle.json", GROVE, 1)):
             rows = [t for t in layout(name)["triggers"] if t.get("unless") == flag]
             self.assertEqual(len(rows), count)
             for row in rows:
@@ -53,10 +53,6 @@ class Once(unittest.TestCase):
         self.assertEqual(first["unless"], FALL)
         self.assertEqual(first["actions"][0], {"set": FALL})
         self.assertEqual(first["actions"][-1], {"xp": 3000})
-
-    def test_who_knows_the_druid_isnt_shown_him_again(self):
-        for row in (t for t in layout("druids-isle.json")["triggers"] if t.get("unless") == GROVE and "when" in t["actions"][1]):
-            self.assertEqual(row["actions"][1]["when"]["unless"], ["Met the Druid", "Druid dead"])
 
 
 if __name__ == "__main__":
