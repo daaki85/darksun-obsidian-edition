@@ -6,7 +6,7 @@ colors than 256 (dsloader/colors.py).
 
 Writes COLORS.DAT (Wake of the Ravager: COLORS2.DAT) in DOS_DIR, the folder of the Loader's copies, already made. The file is made from the
 game's pictures: never commit it. The Loader writes its own over it at the next start, so begin the game without one (play.sh's way in
-RESEARCH-RECOMPILED.md). KIND: objects (figures, monsters, animals, spells), windows (stone, buttons, icons, paintings), story (scenes and
+RESEARCH-RECOMPILED.md). KIND: objects (figures, monsters, animals, spells), windows (stone, buttons, icons, paintings), talk (the faces), story (scenes and
 films; story:1,7,2.0 with only these of its palettes, as colors.Colors.names has them, since
 all of Shattered Lands' would be too long a file); without one, all of them. Each dot keeps its lightness; its hue goes round from left to right, and moving colors go round it too."""
 
@@ -63,12 +63,13 @@ def main(argv):
     if len(argv) < 3 or argv[0] not in colors.GAMES:
         print(__doc__)
         return 2
-    sequel, game_dir, dos, kinds = argv[0] == "wotr", argv[1], argv[2], argv[3:] or ["objects", "windows", "story"]
+    sequel, game_dir, dos, kinds = argv[0] == "wotr", argv[1], argv[2], argv[3:] or ["objects", "windows", "talk", "story"]
     from dsloader import ravager
     game = colors.Game(sequel, game_dir, dos)
     # (each kind's file of the game's, and the Loader's copy of it)
     sources = {"objects": ("OBJEX.GFF", ravager.OBJECTS_COPY) if sequel else ("SEGOBJEX.GFF",) * 2,
-               "windows": ("RESOURCE.GFF", ravager.RESOURCE_COPY if sequel else "RESOURCE.GFF"), "story": ("CINE.GFF",) * 2}
+               "windows": ("RESOURCE.GFF", ravager.RESOURCE_COPY if sequel else "RESOURCE.GFF"), "story": ("CINE.GFF",) * 2,
+               "talk": ("GPLDATA.GFF", ravager.SCRIPT_COPY if sequel else "GPLDATA.GFF")}
     out = [colors.start(game.colors)]
     seen, size = set(), 0
     for kind in kinds:
