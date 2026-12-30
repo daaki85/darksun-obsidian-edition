@@ -110,7 +110,7 @@ class ItemRows(unittest.TestCase):
         kind, hands, heading, sentence, info = out["Kreenfang"]
         self.assertEqual((kind, hands, heading), ("Gythka", [1, 2, 2, 2], "PIERCING STRIKE"))
         self.assertIn("-4 to hit", sentence)
-        self.assertIn("AC 10", sentence)
+        self.assertIn("never gets worse than 10", sentence)
         self.assertIn("normal", info)
         self.assertIn("thri-kreen", blurb_of(self.data, "Kreenfang"))
         self.assertEqual(out["Long Sword"][:3], ("Long sword", [1, 1, 1, 1], ""))

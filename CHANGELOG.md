@@ -67,6 +67,7 @@ choice, "and paint more")
   dot, and DOSBox looks as before.
 - **Dev**: `paints.zip` has a file for each of three groups (`faces`, `wake-faces`, `figures`); `python -m dsloader.paints` has `export` and
   `import`. A dot whose number shimmers or changes from area to area stays the game's. [Played](playtest/logs/2026-12-30-all-paintings.md).
+
 **Plain words everywhere** (both games, branches `claude/plain-kit-text` and `claude/plain-words`; Daaki's ask, "Nothing should be written in the way this was")
 
 - **Changed**: the text of the kits, classes and races on the creation screen, the item box, the messages, the logs, the mod's own talk, the Loader and the
