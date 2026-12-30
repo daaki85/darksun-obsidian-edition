@@ -1,4 +1,4 @@
-# Obsidian Edition: your first evening
+# Obsidian Edition: quick start guide
 
 The game is installed and its title menu is on the screen. This page goes with you from there, click by click: your first
 fight, your first rest and your first save. It takes about an hour. It gives away the opening of each game.
@@ -11,7 +11,7 @@ fight, your first rest and your first save. It takes about an hour. It gives awa
 
 ## 1. Press START GAME
 
-With no party made, **START GAME** gives you the game's own four. They will do for tonight.
+With no party made, **START GAME** gives you the game's own four. They will do for a first game.
 
 | | Who they are | What they do best |
 |---|---|---|
@@ -69,7 +69,7 @@ An attack ends the turn by itself. It also helps to know this:
 
 Read this before you close the last box. **You then have about half a minute to leave**, or a much harder fight is sent.
 
-1. "Yell something back at the Announcer?" Answer **No** tonight. **Yes** brings more monsters.
+1. "Yell something back at the Announcer?" Answer **No** this time. **Yes** brings more monsters.
 2. Right-click until the pointer is an eye. **Time stands still while it is one.** If the crowd liked your fight, it has thrown
    heaps of coins. Click each of them. After a slow fight the crowd only yawns.
 3. Right-click until the pointer is an arrow again. Click the gap in the bone fence. When your party stands there, press **H**, which
@@ -129,7 +129,7 @@ In the wide view, the parchment on the right explains your last choice. Any four
 | a **half-elf preserver and thief** (a preserver is a wizard) | casts at a distance, picks locks and finds traps, but dies easily, so keep them behind the others |
 
 For the wizard's first spells take **Magic Missile**, which never misses. For the druid take the discipline **P-METAB** (psychometabolism,
-mind over body) and its power **Cell Adjustment**, which heals too. A **kit** is a special version of a class, and you can do without one tonight. The
+mind over body) and its power **Cell Adjustment**, which heals too. A **kit** is a special version of a class, and you can do without one for now. The
 [characters page](CHARACTERS.md#making-a-party) tells more of all this.
 
 When all four stand there, close the window with the arch at its lower right, and press **START GAME**.

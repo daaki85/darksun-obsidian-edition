@@ -8,7 +8,7 @@ Install both games. Start with Shattered Lands if you're new. You can [take your
 
 **Your first game**
 
-[Your first evening](FIRST-EVENING.md) takes you from the title menu to your first fight, rest and save, click by click.
+The [quick start guide](FIRST-EVENING.md) takes you from the title menu to your first fight, rest and save, click by click.
 
 - [Choose a party](CHARACTERS.md#making-a-party) and [beginner kits](KITS.md#choosing-a-first-kit) or [change the mod's settings](LOADER.md#the-options-tab-at-a-glance).
 - [Walk, talk, pick things up and put on armour](PLAYER-GUIDE.md#playing). You can also [look up a key](PLAYER-GUIDE.md#the-games-keys) or [a word](PLAYER-GUIDE.md#glossary).

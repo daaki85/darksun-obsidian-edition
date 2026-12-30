@@ -18,6 +18,10 @@ merged, that heading becomes "## Pull request #N (merged DATE)", with "merged
 DATE" a link to the pull request. A release's entry starts with the line
 "Obsidian Edition X", its release notes linked after it in brackets.
 
+**"Your first evening" is now the "Quick start guide"** (the manual; Daaki's card, 2026-12-30)
+
+- **Docs**: the page has a name that says what it is for. Its web address, `first-evening.html`, stays, so links to it still work.
+
 **Sections**, each a bold line: **New**, **Changed**, **Fixed**, **Docs** (the
 documentation) and **Dev** (tests, tools, the playtest kit, the build). A label
 may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
