@@ -65,10 +65,10 @@ class BuybackTests(unittest.TestCase):
         self.assertEqual(bytes(self.m[THINGS + SOLD * 3:THINGS + SOLD * 3 + 3]), before)
         self.assertEqual(self.chain(BAG), [41])
         b.watch(self.gd, HDR)  # (a later pass)
-        self.assertEqual(self.chain(BAG), [40, 41])
+        self.assertEqual(self.chain(BAG), [41, 40])
 
     def test_a_refused_write_puts_the_sale_back(self):
-        """#1135: the write publishing the merchant's new list head refused: the pointer's thing still
+        """#1135: the write linking the item into the merchant's list refused: the pointer's thing still
         holds the item, the sale stays queued, and the next pass moves it once."""
         from dsloader.guestmem import WriteRefused
         guest = self.gd.guest
@@ -76,10 +76,10 @@ class BuybackTests(unittest.TestCase):
         b.watch(self.gd, HDR)
         self.sell(1, SOLD, MERCHANT)
         before = bytes(self.m)
-        write, head = guest.write, THINGS + BAG * 3 + 1
+        write, link = guest.write, ITEMS + 41 * game.ITEM_SIZE + game.ITEM_NEXT
 
         def refusing(addr, data):
-            if addr == head:
+            if addr == link:
                 raise WriteRefused("refused")
             write(addr, data)
         guest.write = refusing
@@ -90,10 +90,10 @@ class BuybackTests(unittest.TestCase):
             guest.write = write
         self.assertEqual(bytes(self.m), before)
         b.watch(self.gd, HDR)
-        self.assertEqual(self.chain(BAG), [40, 41])
+        self.assertEqual(self.chain(BAG), [41, 40])
         self.assertEqual(struct.unpack_from("<H", self.m, HDR + buyback.SOLD_ITEMS)[0], buyback.DONE)
         b.watch(self.gd, HDR)
-        self.assertEqual(self.chain(BAG), [40, 41])
+        self.assertEqual(self.chain(BAG), [41, 40])
 
     def test_gate_covers_the_pointers_thing(self):
         """A write to the pointer's thing (523, past the 520 objects) is one to the item lists."""
@@ -106,18 +106,28 @@ class BuybackTests(unittest.TestCase):
         return [index for index, _ in ring.Items(self.gd).chain(thing)]
 
     def test_kept(self):
-        """Into the merchant's list, first, in a backpack cell; the pointer's thing zeroed, as the
+        """Into the merchant's list, last (an open shop knows its goods by their place there), in a backpack cell;
+        the pointer's thing zeroed, as the
         game leaves it with nothing held (not put on the free list), the free lists untouched."""
         b = buyback.Buyback()
         self.assertEqual(b.watch(self.gd, HDR), [])  # (the first look: nothing queued)
         self.sell(1, SOLD, MERCHANT)
         self.assertEqual(b.watch(self.gd, HDR), [])  # (nothing in the log)
         self.assertEqual(b.kept, ["Ring +1"])
-        self.assertEqual(self.chain(BAG), [40, 41])
+        self.assertEqual(self.chain(BAG), [41, 40])
         self.assertEqual(bytes(self.m[THINGS + SOLD * 3:THINGS + SOLD * 3 + 3]), bytes(3))  # (as with nothing held)
         self.assertEqual(struct.unpack_from("<H", self.m, DS * 16 + ring.FREE_THINGS)[0], 500)
         self.assertEqual(struct.unpack_from("<H", self.m, DS * 16 + ring.THINGS_USED)[0], 10)
         self.assertEqual(b.watch(self.gd, HDR), [])  # (done once)
+
+    def test_a_merchant_with_nothing_left(self):
+        """The merchant's list there but empty: the item is all of it."""
+        struct.pack_into("<h", self.m, THINGS + BAG * 3 + 1, game.NO_ITEM)
+        b = buyback.Buyback()
+        b.watch(self.gd, HDR)
+        self.sell(1)
+        b.watch(self.gd, HDR)
+        self.assertEqual(self.chain(BAG), [40])
 
     def test_regular_thing(self):
         """A thing of the 520 (should a shop sell from one): kept the same way, the thing emptied."""
@@ -127,7 +137,7 @@ class BuybackTests(unittest.TestCase):
         b.watch(self.gd, HDR)
         self.sell(1, 330, MERCHANT)
         b.watch(self.gd, HDR)
-        self.assertEqual(self.chain(BAG), [40, 41])
+        self.assertEqual(self.chain(BAG), [41, 40])
         self.assertEqual(ring.Items(self.gd).thing(330), (game.THING_ITEM, game.NO_ITEM))
 
     def test_past_the_table(self):
@@ -165,7 +175,7 @@ class BuybackTests(unittest.TestCase):
         self.sell(1)
         b = buyback.Buyback()
         b.watch(self.gd, HDR)
-        self.assertEqual(self.chain(BAG), [40, 41])
+        self.assertEqual(self.chain(BAG), [41, 40])
         self.assertEqual(b.kept, ["Ring +1"])
 
     def test_more_than_the_queue_holds(self):
@@ -176,7 +186,7 @@ class BuybackTests(unittest.TestCase):
         for seq in range(1, 6):  # (five sales; the first's entry written over by the fifth's, 40)
             self.sell(seq, item=40 if seq == 5 else 0x123)
         b.watch(self.gd, HDR)
-        self.assertEqual(self.chain(BAG), [40, 41])
+        self.assertEqual(self.chain(BAG), [41, 40])
         self.assertEqual(struct.unpack_from("<4H", self.m, HDR + buyback.SOLD_ITEMS), (buyback.DONE,) * 4)
 
 

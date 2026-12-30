@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, computercontrol, dataitems, game, gamepatch, gff, housegazit, icons, idle, itemprices, launch, menuwindow, npcitems, oldclass, picturelimit, psionicbook, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+from dsloader import art, computercontrol, dataitems, game, gamepatch, gff, housegazit, icons, idle, itemprices, launch, menuwindow, npcitems, oldclass, picturelimit, psionicbook, ravager, ravarrows, ravicons, ravitems, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -97,7 +97,7 @@ class TableTests(unittest.TestCase):
                                "ammo_cap", "least_scores", "ammo_turn", "aoo_test", "aoo_post", "aoo_kept", "aoo_round", "aoo_guard_mark", "aoo_shot", "ammo_okay_1", "ammo_okay_2", "ammo_okay_3",
                                *(f"new_okay_{at:x}" for at, _ in ravager.NEW_AS_OKAY), "power_end_live", "power_end_handle",
                                "power_end_owner", "power_end_count",  # (Share Strength's: the sequel's fields)
-                               "pic_full", "pic_place", "pic_count", "pic_fail", "arrows_close", "arrows_lit_on", "arrows_lit_off", "stealth", "bless_from_cell", "order_target_x", "halfling_sling", "halfling_sling_types", "area_over_figures", "label_end", "menu_page_up", "menu_page_down", "menu_places", "menu_frame", "menu_click", "menu_key_esc", "menu_key_tab", "menu_map_button", "menu_map_test", "question_left", "menu_map_answer", "absorb_no_strength", "absorb_end", "rest_cures_first", "npp_save", "aid_hp_time", "aid_hp_time_end", "aid_hp_time_stunned", "aid_hp_time_cold", "aid_hp_time_out", "acid_rounds", "acid_burn", "acid_once", "acid_use", "acid_round", "ns_image", "ns_blow", "use", "window", "window_fail", "box_torch_value", "item_box", "view", "look", "inventory", "weapon", "spell_cast", "scroll", "tick", "panel_flip", "pointer", "centre", "follow_1", "follow_2", "follow_3", "camera_still", "party_spread", "party_gather", "formation_room", "formation_in", "formation_out", "pace_pass", "pace_draw",
+                               "pic_full", "pic_place", "pic_count", "pic_fail", "arrows_close", "arrows_lit_on", "arrows_lit_off", "stealth", "bless_from_cell", "order_target_x", "halfling_sling", "halfling_sling_types", "area_over_figures", "label_end", "menu_page_up", "menu_page_down", "menu_command", "menu_frame", "menu_click", "menu_key_esc", "menu_key_tab", "menu_map_button", "menu_map_test", "question_left", "menu_map_answer", "absorb_no_strength", "absorb_end", "rest_cures_first", "npp_save", "aid_hp_time", "aid_hp_time_end", "aid_hp_time_stunned", "aid_hp_time_cold", "aid_hp_time_out", "acid_rounds", "acid_burn", "acid_once", "acid_use", "acid_round", "ns_image", "ns_blow", "use", "window", "window_fail", "box_torch_value", "item_box", "view", "look", "inventory", "weapon", "spell_cast", "scroll", "tick", "panel_flip", "pointer", "centre", "follow_1", "follow_2", "follow_3", "camera_still", "party_spread", "party_gather", "formation_room", "formation_in", "formation_out", "pace_pass", "pace_draw",
                                *(f"night_pass_{n}" for n in range(6)),  # (DSCLOG2's own site number)
                                "cr_thac0_hp", "cr_thac0_hp2", "cr_thac0_psp", "cr_thac0_con", "flip_wait", "save_page", "save_click", "save_exit_answer", "save_exit_left", "save_exit_clear", "save_page_open", "load_down", "load_down_room", "title_leader", "dead_lead", "fallen_no_click", "guard_not_aiming", "wait_not_aiming", "lone_leader", "lone_leader_add", "load_pick", "greq_save", "greq_save_2", "hp_best", "helm_ac", "helm_ac_2", "box_ac", "held_hit", "held_damage", "two_weapons", "off_hand", "roll_max_hp",
                                "two_handed_other", "held_step_drawn", "two_handed_new", "cahulaks_two", "cahulaks_swing",
@@ -2120,10 +2120,33 @@ class GameFileTests(unittest.TestCase):
                                      ravscripts.SEQUEL_LONGEST)
         ops = [(o.code, o.args) for o in gplmod.decode(fixed, types) if o.at > len(code)]
         net = ("n", -ravscripts.HELMINE_NET)
-        self.assertIn((0x5C, [("n", 1), net, ("n", -1), ("n", 9999)]), ops)
+        self.assertIn((0x5C, [("n", 137), net, ("n", -1), ("n", 9999)]), ops)  # (its spell: as many as it counts for)
         self.assertIn((0x14, [("n", 491), ("n", 27)]), ops)
         self.assertTrue(any(c == 0x16 and repr(net) in repr(a) for c, a in ops))  # (the net made)
         self.assertEqual(fixed[0x4EA], 0x64)  # (the jump to it, where the cloak's hand-over was)
+
+    def test_abelard_takes_the_fruit(self):
+        """Abelard (GPL 304) takes a fruit whole, by his menu or one used on him: as many as the word at its +02h says,
+        its spell, which a TAKE counts as a pile's number (#1998)."""
+        from dsloader import gpl as gplmod, scriptfixes
+        scripts, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        old = scripts["GPL ", 304]
+        mends = [r for r in ravscripts.SCRIPT_DETOURS if r.script == 304]
+        fixed = scriptfixes.repaired(304, old, mends, ravscripts.SEQUEL_LONGEST)
+        ops = [o for o in gplmod.decode(fixed, types) if o.at >= len(old)]
+        self.assertEqual(repr(ops).count("code=92, args=[('var', 130, 3)"), 2)
+        self.assertNotIn("code=92, args=[('n', 1)", repr(ops))
+        for spell in ravscripts.ABELARD_FRUIT.values():
+            self.assertEqual(sum(o.code == 0x16 and o.args == [("n", spell), ("var", 2, 3)] for o in ops), 2)
+        self.assertNotIn("130, 3)", repr(gplmod.decode(old, types)))  # (a local number the script leaves alone)
+        self.assertNotIn("('var', 2, 3)", repr(gplmod.decode(old, types)))
+        objects = gff.read_gff(open(os.path.join(WOTR, "OBJEX.GFF"), "rb").read())
+        asked = {-o.args[1][1] for o in gplmod.decode(scripts["MAS ", 52], types)
+                 if o.code == 0x70 and o.args[0] == ("n", -520)}
+        self.assertEqual(asked, set(ravscripts.ABELARD_FRUIT))
+        for fruit, spell in ravscripts.ABELARD_FRUIT.items():
+            record = ravitems._first_record(objects, fruit)
+            self.assertEqual((struct.unpack_from("<H", record, 2)[0], struct.unpack_from("<H", record, 0x10)[0]), (spell, spell))
 
     def test_quelles(self):
         """Quelles (GPL 109): the weapon she promises is made and handed over (GPL 27 at 491), and what the two have

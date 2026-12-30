@@ -99,6 +99,8 @@ highest score acts first; a second roll, 0-199, decides between equal scores
 to 10 (or by one, if it's 10 or less already) so they act later in the round.
 It doesn't end the turn: the character keeps the Move and attacks they have left.
 
+In Wake of the Ravager some enemies surprise the party. In the first round they don't roll: each has 30 + the DEX adjustment, and wins any tie.
+
 ## Moving in a fight
 
 From the game's code, and walked in the game square by square:

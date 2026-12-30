@@ -311,12 +311,15 @@ after the `ns_list_` patches):
   STR test (80929h, Diseased) reads the same bitset, so a disease cured at a rest gives STR back
   that rest. Mode 1 (the scripts' rest; never called in DSUN.EXE) still kills the Poisoned
   (its removal, 80808h, comes after the read).
-- **A talk menu of 14 lines or more** (`menu_places`, both games: 0CB9Ah in the menu command 0CB5Bh, the sequel's
-  0F1ECh in 0F1B8h). Each line's place in the script goes in a table of 12 words (27Dh in the scripts' data segment), and
+- **A talk menu of 14 lines or more, and one with no line on** (`menu_command`, both games: 0CB8Bh to 0CC23h in the menu command 0CB5Bh,
+  the sequel's 0F1DDh to 0F275h in 0F1B8h). Each line's place in the script goes in a table of 12 words (27Dh in the scripts' data segment), and
   the words after it (295h on) are the places the running scripts go back to, one a depth. The 13th line's goes over
   depth 0's, which nothing reads, and the 14th's over the outermost script's. The window takes ten lines at most and
   answers only those, so a place past the 12th is no longer written. Found by ElWardoLoco (Preserver Engine)
-  ([log](../playtest/logs/2026-12-24-long-talk-menus.md)). Test: `tests/test_menu_paging.py`.
+  ([log](../playtest/logs/2026-12-24-long-talk-menus.md)). A menu with no line on asked its window for an answer for ever. Now it
+  prints the strings END (what was said waits for its click) and CLOSE, then sets 326h as command 31h does, which ends every running
+  script ([log](../playtest/logs/2026-12-30-stuck-talks.md)). The words DOS relocates stay in their places, so the block jumps over two of them.
+  Test: `tests/test_menu_paging.py`.
 - **A last foe killed by a weapon that casts a spell** (the Obsidian Chatkcha +1's Produce Fire, both games). The
   spell ended with the game's clearing of the dead, before the attack's own end ran their scripts, so the death counted
   for no quest, and the fire's damage gave the kill's experience again. Once a weapon has cast, `dead_held` is set
@@ -2353,6 +2356,10 @@ Loader's copy has it by then.
   is a thing's index to the routine (DSUN.EXE file 6B121h).
 - `FULL` is said only where the script says nothing itself. `MADE` lists what was only ever dropped, `NOT_HIS` the gifts from
   things the giver doesn't have (the Sage's wand and gem). The zombie's scroll (GPL 51) had no drop at all.
+- **How many of a magic item.** The word at +02h is a pile's number, but a magic item's spell. TAKE (5Ch) and LAY DOWN (2Fh) of 1 count it off that
+  word: the item stays, showing another spell's icon, and 2Fh lays a copy on the floor. Ask for as many as the spell's number and the
+  item itself goes (`ravscripts.abelard_fruit`, `helmine_net`, `scriptfixes.py` for GPL 37 and 125). GIVE (39h) of 1 moves it whole, of
+  more it doesn't (Pehtucl's guavas). [Played](../playtest/logs/2026-12-30-gifts-leave-the-pack.md).
 - `UNSEEN` lists the gifts that vanished with every pack full, `MIS_LAID` those that fell as another item. The narrator's line opens a
   box of its own (2Ah): text printed after the scripts' CLEAR and before a new box is never drawn.
 - A place that finds no room in its script (GPL 146, one of two in the Loader's copy) stays as it was.

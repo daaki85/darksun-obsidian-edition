@@ -26,7 +26,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import clicknear, foeways, resistance, aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, sunshade, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import clicknear, foeways, formation, resistance, aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, sunshade, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ravpriest, ravview, ring, rings, \
     gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, unreached, usable, wallshade, weaponchoice
 
@@ -160,7 +160,7 @@ ADDRESSES: Dict[str, object] = {
     "COMBATANTS_SEG": 0x3F49, "COMBATANTS_OFF": 0xC33,
     # each creature's initiative (score, tie-break: words), selector 308h at DCh in the sequel's code
     # (its 5B7F6h: SL's 37BDh:D9h), selector 308h being the load segment + 3C4Fh
-    "INITIATIVE_SEG": 0x3C4F, "INITIATIVE_OFF": 0xDC,
+    "INITIATIVE_SEG": 0x3C4F, "INITIATIVE_OFF": 0xDC, "SURPRISE_OFF": 0x06,
     # ... and each creature's facing, a byte at +5Eh there (the attack set-up's "cmp byte es:[bx+5Eh],0"
     # with selector 308h, 5CA36h; SL's +5Bh): an attack from behind (hitchance.predict)
     "FACING_OFF": 0x5E,
@@ -375,6 +375,7 @@ RAV_TARGETING = {
     # the map up (SL's DS:0BC9h word; hover's ON_MAP here): the combat log's panel is drawn only while it is
     # 1 (DiceLog._map_up), and SL's address read 0A2Eh in the sequel, so L never showed the panel
     quicksave: {"SCREEN_IS": 0x0DAB},
+    formation: {"FACING": 0x19BF, "KINDS_SEG": 0x3F49, "KINDS_OFF": 0x0C33, "THING_FLAGS": -10},
     unreached: {"BLESS": 115, "AID": 127},  # (its own numbers for the two)
 }
 # The ring's colours: the sequel cycles 1-31 (water, flame, a turn's marker) and its street's floor has
@@ -567,7 +568,8 @@ def rav_items() -> Dict[object, Dict[str, object]]:
             pickpocket: {"LIFTABLE_TYPES": (), "LIFTABLE_NAMES": {}, "OWN_POCKETS": (),
                          "pocket_sized": rav_pocket_sized},
             sell: {"QUEST_OBJECTS": frozenset({608, 628, 841, 30050}), "SEQUEL": True,
-                   "SHOP_FLAG": 0x143D, "FLAG_SIZE": 1, "SELL_RATE": (0x3E71, 0x34), "WINDOWS": 0xA105, "MERCHANT": 0x1A30},
+                   "SHOP_FLAG": 0x143D, "FLAG_SIZE": 1, "SELL_RATE": (0x3E71, 0x34), "ON_SHOW": (0x3E71, 0xB44),
+                   "WINDOWS": 0xA105, "MERCHANT": 0x1A30},
             loot: {"OPEN": RAV_LOOT_OPEN, "STATUS_GONE": RAV_DEAD_STATUS + (8,), "COINS": RAV_COINS},
             icons: {"fit": lambda gd, item: None},
             startgear: {"LEATHER": RAV_LEATHER, "CLOAK": RAV_CLOAK, "_weapon": rav_weapon,
@@ -1519,7 +1521,7 @@ class RavGameData(game.GameData):
                       and caster_sheet[game.SHEET_CLASSES + p] in SPOOK_CLASSES]
             penalty = -min(game.SPOOK_MOST, max(levels, default=0) // 2)
             if penalty:
-                out.append((penalty, "Spook, the caster's levels"))
+                out.append((penalty, "Spook (the caster's levels)"))
         if spell == ravpriest.STARS and self.rules & game.RULE_NEW_SPELLS:  # (the same)
             out.append((ravpriest.STARS_SAVE, "Shooting Stars"))
         drained = self._first_effect(target, LIFE_DRAINED)
@@ -1545,7 +1547,7 @@ class RavGameData(game.GameData):
         if BLESSED in mine:
             out.append((1, "Blessed"))
         if PROT_EVIL in mine and len(caster_sheet) > 0x14 and caster_sheet[0x14] in game.EVIL_ALIGNMENTS:
-            out.append((2, "Protected vs Evil, an evil caster"))
+            out.append((2, "Protected vs Evil (an evil caster)"))
         for bit, eid, amount, why in PROT_KINDS:
             if kinds & bit and eid in mine:
                 out.append((amount, why))
@@ -1554,7 +1556,7 @@ class RavGameData(game.GameData):
         if PRAYER in mine:
             prayer = self._first_effect(target, PRAYER)
             same = prayer is not None and self._side(struct.unpack_from("<h", prayer, 2)[0]) == self._side(target)
-            out.append((1 if same else -1, "Prayer, " + ("its caster's side" if same else "the other side's")))
+            out.append((1 if same else -1, "Prayer"))
         if caster is not None and 0 <= caster < 0x30 and self.spell_range(spell) <= UNSEEN_RANGE:
             undead = len(caster_sheet) > 0x12 and caster_sheet[0x12] == UNDEAD_RACE
             if BLIND in theirs:
@@ -2098,6 +2100,8 @@ class RavDiceLog(dicelog.DiceLog):
         want = [(seg * 16 + off, combatlog.PANEL_W * PANEL_H_MOST),
                 (self.tsr_hdr + dicelog.TSR_STATS_STAMP, 2),
                 (self.tsr_hdr + combatlog.TSR_PANEL_ON, combatlog.TSR_KEYS + 2 - combatlog.TSR_PANEL_ON)]
+        if combatlog.takes_colors(self.guest):  # (Recompiled's word that the picture has the full colors' numbers)
+            want.append((combatlog.COLORS_AT + len(combatlog.COLORS_READ), 1))
         self.guest.allow(want)
         return True
 
@@ -2223,10 +2227,10 @@ class RavDiceLog(dicelog.DiceLog):
         self.guest.write(self.tsr_hdr + dicelog.TSR_LOOK_REPLY, struct.pack("<H", seq))
         return [f"Look: {full[0]}"] + [f"    {line}" for line in full[1:]] if full else []
 
-    def _float(self, thing, text, colour, now, priority=0) -> None:
+    def _float(self, thing, text, colour, now, priority=0, number=False) -> None:
         """Shattered Lands' names over figures (labels.py), into DSCLOG2's slots once it has them."""
         if self._label_slots() is not None:
-            super()._float(thing, text, colour, now, priority)
+            super()._float(thing, text, colour, now, priority, number)
 
     def _kit_tick(self, now: float) -> None:
         """SL's (KIT_OUTDOORS with the day and the night's bits, the dances and Wild Fighting ended with a
@@ -2623,11 +2627,11 @@ class RavDiceLog(dicelog.DiceLog):
         table = game.far_pointer(self.guest, self.game.ds, game.CREATURES_PTR)
         return (seg & 0xFFFF) * 16 + (off & 0xFFFF) == table + index * game.CREATURE_SIZE
 
-    def _deaths_pass(self, loading: bool) -> List[str]:
+    def _deaths_tick(self, loading: bool) -> List[str]:
         """SL's, the hit points, status and most hit points it writes made writable."""
-        if self.game is not None and not loading:
+        if not loading:
             self.guest.allow(deathrules.ranges(self.game))
-        return super()._deaths_pass(loading)
+        return super()._deaths_tick(loading)
 
     def _blast_pass(self, now: float) -> List[str]:
         """Psionic Blast's imagined wounds given back as a fight ends (SL's psiblast.BlastWatch): DSCLOG2's
@@ -3016,7 +3020,8 @@ class RavDiceLog(dicelog.DiceLog):
         greater Chitinward +1 (it was +2) on its own objects (before #496 the lesser set's), a transferred lesser
         one with no plus (it was +1); the drawn gear (ravgear.ART) and the Fine Bow on their own objects, as the
         letters from Shattered Lands (ravitems.OLD_PAPERS); a neck item with its charges as they were when it was new,
-        where its power had been written over them (ravgear.lost_charges: how many were left isn't known)."""
+        where its power had been written over them (ravgear.lost_charges: how many were left isn't known); a magic fruit
+        with the spell it holds in its box (ravgear.fruit_spell)."""
         from . import icons, ravgear, ravitems
         gd = self.game
         if gd is None or self.tsr_hdr is None:
@@ -3029,6 +3034,7 @@ class RavDiceLog(dicelog.DiceLog):
             return
         table = self.guest.read(base, itemgate.ITEM_RECORDS * game.ITEM_SIZE)
         if not any(ravgear.mended(table[i:i + game.ITEM_SIZE]) or ravgear.lost_charges(table[i:i + game.ITEM_SIZE])
+                   or ravgear.fruit_spell(table[i:i + game.ITEM_SIZE])
                    for i in range(0, len(table) - game.ITEM_SIZE + 1, game.ITEM_SIZE)):
             self._items_mended_at = area
             return
@@ -3051,6 +3057,10 @@ class RavDiceLog(dicelog.DiceLog):
                         self.guest.write(at + ravgear.ITEM_CHARGES, struct.pack("<H", charges))
                         # (its own power there, as the game writes it when one is put on)
                         self.guest.write(at + ravgear.ITEM_SPELL, record[ravgear.ITEM_POWER:ravgear.ITEM_POWER + 2])
+                spell = ravgear.fruit_spell(record)
+                if spell is not None:
+                    with self._writable([(at + ravgear.ITEM_SPELL, 2)]):
+                        self.guest.write(at + ravgear.ITEM_SPELL, struct.pack("<H", spell))
                 mended = ravgear.mended(record)
                 if mended is None:
                     continue
@@ -3465,6 +3475,11 @@ class RavDiceLog(dicelog.DiceLog):
             self._step(lambda: self.walkers.check(gd))
         return []
 
+    def _stand_still(self) -> None:
+        if self.game is not None:
+            self.guest.allow([(self.game.ds * 16 + formation.FACING, 2)])
+        super()._stand_still()
+
     def _hp_pass(self, now: float) -> List[str]:
         """The hit points' lines, as SL's _changes: none while a map is read or a game loads (another save's hit points
         read as wounds and healing, 2026-12-27)."""
@@ -3641,7 +3656,7 @@ RavDiceLog.PASS = (
     _own("dead_again", lambda log, now, loading: log._dead_again_pass()),  # (crossed Animated: Dead)
     _own("hp_changes", lambda log, now, loading: log._hp_pass(now)),
     _own("shapeshift", lambda log, now, loading: log._shape_pass()),  # (its healing: the next pass's HP)
-    _own("tracker", lambda log, now, loading: log._tracker_pass(now)),  # (kills, XP, level-ups)
+    _own("tracker", lambda log, now, loading: log._fell_first(log._tracker_pass(now))),  # (kills, XP, level-ups)
     _take("initiative"),  # (the round's order once its rolls are still: INITIATIVE_WAIT)
     _own("psp_abilities", lambda log, now, loading: log._psp_ability_changes(now)),
     _own("blast", lambda log, now, loading: log._blast_pass(now)),
@@ -3704,6 +3719,7 @@ RavDiceLog.PASS = (
     _take("festival"),  # (a festival's day: tyrcalendar.festival_line)
     _take("species_enemy"),  # (a ranger's asked for on the map: speciesenemy.Asking)
     _take("empty_lists"),  # (empty item lists an earlier Loader left: ring.mend_empty_lists)
+    _take("purchases"),  # (what a shop has sold the party: purchases.py)
     _take("itemwatch"),  # (an item gone from the party with nothing ordinary to show for it: the item report)
     _take("area_test"),  # (the area editor's "Test from here")
     _take("trip"),  # (travel by the world map: travel.py)

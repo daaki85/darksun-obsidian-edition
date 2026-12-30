@@ -729,6 +729,10 @@ EVENT_QUEUE, EVENT_COUNT, EVENT_SIZE, EVENT_EFFECT_ENDS = 0x2FBE, 0x2FC6, 0x11, 
 # Each round, per creature (4 bytes each): the initiative score (-1 once it has
 # acted) and the 0-199 roll that breaks ties
 INITIATIVE_SEG, INITIATIVE_OFF = 0x37BD, 0xD9
+# The sequel's surprise (its 5B710h; None: Shattered Lands has none): this byte beside the scores, 0 to 2 in the first round of a fight that
+# a script has one side begin, else FFh. That side rolls nothing: 30 and DEX, and a tie-break of 200, over any roll.
+SURPRISE_OFF: Optional[int] = None
+SURPRISE_SCORE, SURPRISE_TIE = 30, 200
 FACING_OFF = 0x5B  # the same segment: a byte a creature, the way it faces for an attack from behind
 # Wizard and cleric spells, 7 bytes each from id 1: level, ..., DS offset of the name (+5)
 SPELL_INFO_OFF, SPELL_INFO_SIZE, SPELL_COUNT = 0x3FD33, 7, 137
@@ -1681,11 +1685,13 @@ class GameData:
     formation_feet = POSITIONS
     formation_stride = 32
 
-    def leader_square(self) -> Tuple[int, int]:
+    def formation_leader(self) -> int:
         address = (self.load_seg + self.formation_leader_segment) * 16 + 0x369
         leader, = struct.unpack("<H", self.guest.read(address, 2))
-        if leader >= PARTY_SIZE:
-            leader = 0
+        return leader if leader < PARTY_SIZE else 0
+
+    def leader_square(self) -> Tuple[int, int]:
+        leader = self.formation_leader()
         feet = self.ds * 16 + self.formation_feet + leader * self.formation_stride
         x, y = struct.unpack("<HH", self.guest.read(feet, 4))
         return x >> 4, y >> 4
@@ -2213,7 +2219,7 @@ class GameData:
             rogue = not shinobi and kits.rogue_casts(thief, bool(self.rules & RULE_ADND_TABLES), wizard)
             penalty = kits.spook_penalty(preserver, thief if shinobi else 0, thief if rogue else 0)
             if penalty:
-                out.append((penalty, "Spook, the caster's levels"))
+                out.append((penalty, "Spook (the caster's levels)"))
         if EFFECT_SPIRIT_ARMOR in mine and save != PPD_SAVE:
             out.append((3, EFFECT_NAMES[EFFECT_SPIRIT_ARMOR]))
         if EFFECT_BARKSKIN in mine:
@@ -2237,7 +2243,7 @@ class GameData:
         if prayer is not None:
             source = self.combatant_creature(prayer.caster)
             same = source is not None and self.creature(source)[CREATURE_SIDE] == creature[CREATURE_SIDE]
-            out.append((1 if same else -1, "Prayer, " + ("its caster's side" if same else "the other side's")))
+            out.append((1 if same else -1, "Prayer"))
         if not area and caster != target:
             undead_caster = len(caster_sheet) >= SHEET_SIZE and caster_sheet[SHEET_RACE] == UNDEAD
             if EFFECT_BLIND in theirs:
@@ -3419,6 +3425,15 @@ class GameData:
         """(score, tie-break roll) for the first `count` creatures."""
         data = self.guest.read((self.load_seg + INITIATIVE_SEG) * 16 + INITIATIVE_OFF, count * 4)
         return [struct.unpack_from("<hh", data, i * 4) for i in range(len(data) // 4)]
+
+    def surprisers(self, combatants: Dict[int, int], table: List[Tuple[int, int]]) -> List[int]:
+        """The COMBATANTS (thing: creature) who begin this fight by surprise, with no initiative roll, by TABLE (initiative()):
+        those still to act and the one acting. A score is -1 from its turn on, and its tie-break stays, from an old fight too."""
+        if SURPRISE_OFF is None or self.guest.read((self.load_seg + INITIATIVE_SEG) * 16 + SURPRISE_OFF, 1) not in (b"\0", b"\1", b"\2"):
+            return []
+        turn = self.whose_turn()
+        return [thing for thing, creature in sorted(combatants.items()) if creature < len(table)
+                and table[creature][1] == SURPRISE_TIE and (table[creature][0] >= 0 or thing == turn)]
 
     def level_hp_group(self, cls: int) -> Optional[int]:
         """The class's hit point group: 0 priests, 1 warriors, 2 wizards, 3 rogues and psionicists."""

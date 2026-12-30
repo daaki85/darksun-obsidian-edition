@@ -11,7 +11,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import dicelog, game, ravlog  # noqa: E402
+from dsloader import deathrules, dicelog, game, ravlog  # noqa: E402
 from test_ravkits import ASM  # noqa: E402
 
 try:
@@ -109,7 +109,7 @@ class DiceLogTests(unittest.TestCase):
 
     def log(self, sides):
         log = ravlog.RavDiceLog.__new__(ravlog.RavDiceLog)
-        log._stink, log._last_damage = None, None
+        log._stink, log._last_damage, log.deaths = None, None, deathrules.Rules(lambda *_: None)
         log.game = Game(sides)
         log._name = log.game.combatant_name
         return log

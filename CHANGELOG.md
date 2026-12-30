@@ -18,18 +18,13 @@ merged, that heading becomes "## Pull request #N (merged DATE)", with "merged
 DATE" a link to the pull request. A release's entry starts with the line
 "Obsidian Edition X", its release notes linked after it in brackets.
 
-**"Your first evening" is now the "Quick start guide"** (the manual; Daaki's card, 2026-12-30)
-
-- **Docs**: the page has a name that says what it is for. Its web address, `first-evening.html`, stays, so links to it still work.
-- **Docs**: the player pages say "widescreen" or name Dark Sun Recompiled where they said "wide" alone, and its page says what the wide view is.
-
 **Sections**, each a bold line: **New**, **Changed**, **Fixed**, **Docs** (the
 documentation) and **Dev** (tests, tools, the playtest kit, the build). A label
 may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[3.0.5](#pull-request-2005-merged-2026-12-30) (#2005), [3.0.4](#pull-request-1907-merged-2026-12-29) (#1907), [3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -64,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+Obsidian Edition 3.0.6 ([release notes](release-notes/v3.0.6.md)).
+
+**Every picture can have more colors** (branch `claude/open-extra-colors`; for the release after 3.0.5)
+
+- **New, nothing to see yet** (both games on Dark Sun Recompiled): figures, monsters, things, spells, icons, windows, faces, the pointer, the story scenes and
+  Wake's films can be painted in more colors than the games' 256. No picture is painted yet, so the games look as they did. DOSBox keeps their 256.
+- **Dev**: `colors.py` writes `COLORS.DAT` (Wake: `COLORS2.DAT`) at each start; `python -m dsloader.colors` with `export` or `import` gives any picture as PNGs and
+  takes it back painted; `playtest/colortest.py` paints everything in test colors; `tests/test_colors.py`.
+
 **Moving shadows** (branch `claude/moving-shadows`; for the release after 3.0.5)
 
 - **New: outdoor shadows follow the clock on Dark Sun Recompiled** (both games): the sun's by day, one moon's in the evening and one's before dawn.
@@ -77,7 +81,100 @@ Releases, newest first (2.20.0 and older in the archive):
   wet ground glints and lava glows. An Options switch, **Lifelike light**, turns it off. DOSBox keeps the light it had.
 - **Dev**: `lit_things(walls=)` asks for a clear line while the program writes `WALL` at FFFD4h (`nighttint.WALLS_AT`); `DS_WIDE_RELIEF=0`.
 
+**Standing figures look to the side with the whole head** (both games on Dark Sun Recompiled, branch `claude/idle-head-turns`; Daaki's cards, 2026-12-30; for the release after 3.0.5)
+
+- **Changed**: now and then a standing figure turns its head, hair, hood or helmet with it, about halfway to one side and back, with a smaller step between; the eyes, the chin and the beard go with it. Before, only the face slid a dot aside. 265 pictures in 35 head shapes have it (`dsloader/facing.py`, `facing.json`); heads that fit none, such as the lizard people's, move as before.
+- **Changed**: nobody begins a head turn in a fight, and a walk ends one at once. The programs' stepper now reads the fight's state, so DSUN.EXE changes in both games and Dark Sun Recompiled needs its lists made again. No helper changes.
+
+**Floating text: what came of a spell, and every blow** (both games, branch `claude/floating-text-results`; Daaki's choice; with Recompiled's
+`claude/floating-text-motion`)
+
+- **New**: "Slow: saved", "Slow: resisted" and "Slow: unaffected" float over a spell's target, effects such as "Paralyzed" as they start, and a
+  spell's healing as a green number.
+- **New**: on Dark Sun Recompiled every miss and every hit shows, in letters larger when zoomed out, rising and fading; a last blow shows all its damage.
+  No helper change: a mark in the label's slot (DEVELOPMENT-SCREENS.md, "Names over figures").
+- **Fixed**: a text could be over before it was seen, when the Loader's pass was long (the first spell after a start).
+- **Fixed**: the texts have the same colors in both games on Dark Sun Recompiled. The sequel's palette has no bright green, so healing's number was
+  grey there; in DOSBox it now takes the palette's nearest green.
+- **Changed**: the combat log, and the names and chances to hit that stand over things, are in full color on Dark Sun Recompiled, the same in both
+  games. In the sequel the log's stone was purple in some areas. The log's numbers there are `LOGCOLOR.DAT`'s (`combatlog.write_colors`).
+- **Changed**: the Loader's box "Names over figures" is a choice of three: none, in short, all. An unticked box reads as none.
+
+**Small log faults, and the map check's blank panel** (both games, branch `claude/small-log-finds`; from Codex's playtest of 3.0.5)
+
+- **Fixed: the combat log**: a cone cast on empty ground (Color Spray, Burning Hands) had no line when the fight ended at the cast. It says
+  "Color Spray affects nobody" then too (`unreached.py`).
+- **Fixed: the combat log**: a spell cast under a Prayer did 1 more damage than its line said. The line now has "+1 Prayer", or -1 for the other side's.
+- **Fixed: the combat log**: a dead member read as failing a saving throw for full damage. The games roll for the dead too, and nothing comes of it, so the
+  line says "is already dead -> unaffected", and only in Detail.
+- **Fixed: the combat log**: on a very slow computer a hit "takes none of the 13 damage", then lost the 13 hit points. With nothing known that stops the
+  weapon, the log waits up to 60 seconds of the same turn, not 15 (`HIT_WAIT_UNKNOWN`).
+- **Fixed: the combat log**: "-1 Prayer, the other side's +2 DEX 16 dodging" is now "-1 Prayer +2 DEX 16 dodging". Spook and Protected vs Evil have
+  what explains them in brackets, for the same reason.
+- **Fixed: the area editor**: Check all maps left a blank rectangle over the map until the last map was checked.
+- [Played in both games](playtest/logs/2026-12-30-small-log-finds.md).
+
+**The combat log tells what you buy** (both games, branch `claude/log-purchases`; Daaki's card, 2026-12-30; for the release after 3.0.5)
+
+- **New**: a line for each purchase beside the one for a sale: "Gerakis buys Leather Cloak for 24 ceramic pieces". The price is what was paid. Prices, goods and money
+  don't change.
+- **Dev**: `purchases.py`, `tests/test_purchases.py`; no helper changes. [Played in both games](playtest/logs/2026-12-30-log-purchases.md).
+
+**Abelard's orange leaves the pack** (both games, branch `claude/gifts-leave-pack`; issue 1998, from Codex)
+
+- **Fixed: the game** (Wake of the Ravager, #1998): a fruit given to Abelard stayed with the party, showing another spell's icon. A script that takes 1 of a
+  magic item counts it off the word that holds the item's spell, as off a pile. He takes the whole fruit now, from his menu or used on him (`abelard_fruit`).
+  A fruit in a saved game that shows another spell than its own is put right (`ravgear.fruit_spell`).
+- **Fixed**: Helmine (Wake) kept both her Nets +1 after giving one. With every pack full, Mehtar and the Warren Chief (Shattered Lands) laid their gift down and kept a copy.
+- **Checked**: every other script that takes a thing from the party or gives one, in both games. [Played](playtest/logs/2026-12-30-gifts-leave-the-pack.md).
+
+**Talks that locked the game** (both games, branch `claude/stuck-talks-repair`; Daaki's choice, after Shattered Lands Enhanced's list of kept bugs)
+
+- **Fixed**: attacking **Asim Drac** in Wake of the Ravager, talking to him in the fight and choosing "I've got some questions." left WHAT DO YOU
+  SAY? with nothing under it, and the game had to be closed. His questions come up now.
+- **Fixed**: **Kalinin** in Shattered Lands did the same once the party had struck both groups of his travellers and everyone was dead. The two
+  replies written for it come up now.
+- **Fixed**: any other talk with no reply left closes, in both games, after a click on the last words (`menu_command`, which takes in
+  `menu_places`). [Played](playtest/logs/2026-12-30-stuck-talks.md).
+
+## Pull request #2005 ([merged 2026-12-30](https://github.com/daaki85/darksun-obsidian-edition/pull/2005))
+
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
+
+**"Your first evening" is now the "Quick start guide"** (the manual; Daaki's card, 2026-12-30)
+
+- **Docs**: the page has a name that says what it is for. Its web address, `first-evening.html`, stays, so links to it still work.
+- **Docs**: the player pages say "widescreen" or name Dark Sun Recompiled where they said "wide" alone, and its page says what the wide view is.
+
+**The log tells the fall before the death** (both games, branch `claude/playtest-log-and-grates`; from Codex's playtest of 3.0.5)
+
+- **Fixed: the combat log**: a member whom the poison of the same blow killed "has died" first and "falls Out Cold, bleeding at -4 HP" after it, and no
+  line told what killed. Now the fall comes first, then "takes 30 more damage, now at -34 HP", then the death (`_fell_first` in `dicelog.py`,
+  `Bleeding.tick` in `deathrules.py`). The death was right: only the lines were wrong. [Played in both games](playtest/logs/2026-12-30-log-order-and-look.md).
+- **Checked, nothing changed**: Look on the grates and the cabinet of Wake's Garden shows an empty picture in the original game too. Both games leave out
+  the picture of a thing with buttons that is wider than 85 or taller than 43 dots.
+
+**A click in a shop buys what it shows** (both games, branch `claude/shop-shelf-order`; found in play, no issue)
+
+- **Fixed: the game's shops**: a click could pay for the thing shown and hand over another: 24 for a scroll worth 3,000, or 1,512 for a staff sling worth 2. An open
+  shop knows its goods by their place in the trader's list, and the mod moved them. A magical item sold went to the front of the list (`buyback.py`; the sequel's
+  `SELL_KEEP` in DSCLOG2). It goes to the end now. In Shattered Lands the mend for gear people wear (`pickpocket.mend_npc_lists`) also took the shop's
+  numbers for places on the body. It waits until the shop is closed. The original games don't have the fault. 3.0.4 does.
+- **Dev**: DSCLOG2 changes, so Recompiled needs its entry list. `tests/test_ravsellkeep.py`. [Played in both games](playtest/logs/2026-12-30-shop-shelf-order.md).
+
+**Experience the party could walk past** (Shattered Lands, branch `claude/tunnel-fall-xp`; from Codex's 3.0.5 playtest, no issue)
+
+- **Fixed**: the 3,000 experience for reaching the fall in the Collapsed Tunnel was paid on column 112 alone, and the way out opens at 108,24. It is paid now
+  where the road comes to the fall, whichever way the party goes on. The crawlway pays a party that hasn't had it, because a save made in the tunnel
+  keeps the map's old triggers. One saved past the tunnel gets it on the way back. Nobody gets it twice.
+- **Checked**: the other experience paid on a square in the Isles and Draj can't be walked past. [Played](playtest/logs/2026-12-30-tunnel-fall-xp.md).
+
+**The party stays put after a load, and surprise in the log** (branch `claude/stand-still-after-load`; issues 1992 and 1993, from Codex)
+
+- **Fixed: the game** (both games, #1993): after a load the party's members walked to other squares by themselves, in Wake of the Ravager's pyramid through a wall of fire. A save
+  doesn't keep the way the leader last walked, which their places follow. The Loader works it out from where they stand (`formation.py`). The original games do it too.
+- **Fixed: the combat log** (Wake of the Ravager, #1992): enemies who surprise the party were missing from the first round's order. They roll nothing: 30 + DEX, and they win ties (`GameData.surprisers`).
+- **Checked**: [both played](playtest/logs/2026-12-30-still-after-a-load.md), the original Wake too.
 
 **An empty page, a plus written twice and a name in one word** (branch `claude/use-window-keys`; issues 1985, 1986, 1987 and 1989, from Codex)
 
@@ -437,6 +534,8 @@ choice, "and paint more")
 
 - **Docs**: Recompiled's wide view no longer moves to the party or to whoever acts out of sight ([Recompiled's
   #486](https://github.com/daaki85/darksun-recompiled/pull/486)). The manual says so, and that **H** brings the map back.
+
+## Pull request #1907 ([merged 2026-12-29](https://github.com/daaki85/darksun-obsidian-edition/pull/1907))
 
 Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 

@@ -2006,6 +2006,12 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   `openshop.sh`. In `selling-junk-user` Gerakis (CHA 14) leads, prices as the game's; Cermak (CHA
   18, 7,108) 5% off. **Escape on Kalzith's shop goes back into his talk and says Farewell**; his
   talk after that differs and `openshop.sh` then fails (the eye left up): load the save again.
+- **What a click in a shop buys** (logs/2026-12-30-shop-shelf-order.md): compare the price paid with the thing on the pointer (the item of thing 523),
+  not only the shelf's picture. An open shop knows its goods by their place in the trader's lists, so nothing may put an item before others there,
+  or move them, until it closes. The goods' slot bytes are the shelf's numbers 1, 2, 3 then, not places on the body. In Wake the prices are the
+  mod's only with `ravdice.py` running, and `ravclick.py`'s y is the picture's row on the 240-line screen times 5/6.
+- **The log's line for a purchase** (logs/2026-12-30-log-purchases.md): the shop's flag is up in a talk too, so to know that the shop's
+  screen is up use `sell.shop_in_front`. The log has the clicks through both shops in the small window and how to turn them into the wide one's.
 - **What a trader says after the shop** (logs/2026-12-30-words-after-a-shop.md): look at the talk's box once the shop closes, in DOSBox and on
   Recompiled's wide view. The shop wipes the box, so a script silent after it leaves it empty. The log has the ways to Kel sold out, Wake's
   road traders and the jann's leader from any save.

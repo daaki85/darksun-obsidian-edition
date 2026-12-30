@@ -335,6 +335,13 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
 - **When `loadsave.sh` leaves the program in the intro** (2026-12-23): its short clicks are missed. Hold them (`xdotool mousedown 1`, 0.25 s,
   `mouseup 1`), and in a menu or the LOAD window put the pointer there first by its place in the window, `xdotool mousemove 5+X 28+Y*6/5`:
   `click.py`'s relative moves alone can leave it where it was. `DS_WIDE=0` keeps the windows where the guide's numbers are.
+- **A fight by itself in a headless run** (`dsun --headless --shots DIR --input ...`, clicks in the game's 320x200; 2026-12-30). `fountain-user`, clock set
+  to noon: `43:click=208,158` closes the ranger's window and `45:click=114,92` its question, `48:key=SPACE` ends the templar's words. Then Q and E end a turn. U opens Use; the spells'
+  icons are at x 175, 194, 213, y 59 and 79, and a click on one closes the page. TAB and RETURN aim and cast (Ester's Curse is 194,59; on Seneca's turn the
+  same icon is Biofeedback). Who goes first is by the dice: read the dice log, and run it again if it was another. Each running game needs a copy of the mod's
+  folder of its own. A missile is in the air for about a twentieth of a second: shots 30 times a second while `flight_step` is called catch it once or twice.
+- **Test colors** (`colortest.py`; 2026-12-30): begin the game without the Loader, which writes its own `COLORS.DAT`. What stays plain in the rainbow is
+  drawn another way. A missile did (copied from page to page a word at a time), and so did the talk's faces (their pictures are in `GPLDATA.GFF`).
 - **The dressed party in a headless run** (`dsun --headless`, `dicelog --pid`; 2026-12-29): the dice log draws Wake's party in outfits and gear only
   when it finds both games, so put `{"game_dir": SL's folder, "wotr_dir": Wake's, "autosave": false, "quick_save": false}` in that mod copy's
   `settings.json`, and give the program the same copy's `dos` folder as `--cd`. Without it the figures stand in their plain pictures, and a

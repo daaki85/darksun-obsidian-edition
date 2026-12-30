@@ -3818,7 +3818,8 @@ unlook_count dw 0               ; (descriptions shown, for a look in play)
 ; - SELL_KEEP (site 57, "sell_keep"): "push word [1A32h]" (91043h; 4 bytes) where the shop has paid and
 ;   frees the item list of the thing holding the item sold (the pointer's, 523; c8:2410h, which does
 ;   nothing for 270Fh). A magical item (a plus, +16h, or a power, +10h: scrolls, rings, wands...; or the Eternal Light Coin, by its name),
-;   the only one on the pointer, goes first into the last item list of the shop's merchant (the thing
+;   the only one on the pointer, goes last into the last item list of the shop's merchant (first, it moved the goods of
+;   the open shop on by one, and a click paid for one and gave the one before it, 2026-12-30; the thing
 ;   DS:1A30h, a creature, its lists at +08h, +0Ah, +0Ch), in a backpack cell no item of the merchant's
 ;   holds (+13h: 14-25; the pack full, its own kept), where the shop lists it; the pointer's thing
 ;   emptied as the game leaves it (all 0) and 270Fh pushed. Anything else is pushed and freed as the
@@ -4077,10 +4078,19 @@ sell_keep:
         cmp dx, NO_ITEM
         je .push                        ; (no list: freed, as the game does)
         imul bx, dx, 3                  ; (FS:BX the merchant's list)
-        mov ax, [fs:bx + FIGHTERS_OFF + 1]
-        mov [es:di + 4], ax             ; (the item first in it ...
-        mov ax, [fs:si + FIGHTERS_OFF + 1]
+        mov ax, [fs:si + FIGHTERS_OFF + 1]      ; (the item after the last one in it: the open shop knows its
+        mov si, [cs:sk_last]            ;  goods by their places there ...
+        cmp si, -1
+        je .empty_list
+        mov dx, [es:si + 4]
+        mov [es:si + 4], ax
+        jmp .linked
+.empty_list:
+        mov dx, [fs:bx + FIGHTERS_OFF + 1]
         mov [fs:bx + FIGHTERS_OFF + 1], ax
+.linked:
+        mov [es:di + 4], dx
+        imul si, cx, 3
         mov ax, [cs:sk_cells]           ;  ... in a free cell of the pack)
         xor dl, dl
 .cell:  test ax, 1
@@ -4119,8 +4129,9 @@ sell_keep:
         pop ax
         iret
 ; SK_USED: the backpack cells of the items in the list from AX (ES the items' segment once ITEMS_PTR's)
-; marked in SK_CELLS. ES, AX, BX changed.
+; marked in SK_CELLS, and SK_LAST the last of them (-1 none). ES, AX, BX changed.
 sk_used:
+        mov word [cs:sk_last], -1
         push cx
         push di
         mov cx, SELL_ITEMS_MOST
@@ -4129,6 +4140,7 @@ sk_used:
         les di, [ITEMS_PTR]
         imul ax, ax, ITEM_SIZE
         add di, ax
+        mov [cs:sk_last], di
         mov al, [es:di + ITEM_SLOT_AT]
         sub al, PACK_FIRST
         jb .next
@@ -4147,6 +4159,7 @@ sk_used:
         ret
 sk_cells   dw 0
 sk_merchant dw 0
+sk_last    dw 0
 cha_prices dw 0                 ; (prices lowered, for a look in play)
 sold_kept  dw 0                 ; (magical items kept by a merchant, for a look in play)
 

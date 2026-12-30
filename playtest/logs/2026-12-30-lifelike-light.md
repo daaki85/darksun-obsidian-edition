@@ -13,9 +13,19 @@ edits only, nothing saved.
 | A lantern carried round the reeds of area 0x12 and a stall of Tyr's (0x32 24,34) | people, reeds and the stall throw shadows; the stall's cloth is dark from behind and lights up as the lantern comes round to its front |
 | The time for the light, a picture in area 7 with a lantern | median 2.1 ms with all of it, 1.0 without; a whole picture 7.2 and 5.3 |
 
-**Not played**: a fight at night on this build. The helpers' reading of the byte in attacks is that of
-[2026-12-09](2026-12-09-night-visibility.md), unchanged.
+**Fights at midnight** (the same evening, with the shadows drawn from outlines, before the spot under the feet; nothing saved)
+
+| Fight | Seen |
+| --- | --- |
+| Shattered Lands, `arena-celgor-user`: the first bout won, with `LIGHT_EQUIPMENT` written alone (a light to look at, not to the rules) | the light follows the bearer, foes outside it are dark; every blow has `-3 starlight` |
+| the next bout, the leader wearing a lantern (`wearlight.py 0`) | Sligs, a Daggoran and a Defiler in its light are struck with no penalty by the same people; stopped in its third round |
+| Wake, a new game's ambush, the Draxans in the soldiers' house, stopped with one of them left | their torch lights the room and stops at its walls; the one who steps into the doorway is dark. `-3 starlight` against those in the dark (Terrannus, Thy'rokh and the Draxans), none for Ar'Anda, an elf |
+| A lantern carried in area 7 and by a stall of Tyr's (0x32 22,40), filmed before and after | shadows began 1 to 4 dots from the feet; now a dark spot lies under them and the shadow starts there |
+
+The picture of a foe behind a wall and the byte of its thing were not compared at one moment in a fight, only on the porch and in the room above.
 
 **Learnt**: in a tool that reads Wake's memory call `ravlog.apply_layout()` before `find_data_segment`, or the region and the map of ways read
 as noise. Jump to an area by day and set the night there: a jump at night from the pens doesn't take. A key held in `--input` is one step;
-write one press a step.
+write one press a step. `startat.py` too: an hour of night set
+before the party has left the pens brings the arena's call, so wait about six seconds after the move. `LIGHT_EQUIPMENT` written by hand
+(`lightprobe.py A B C D`) lights the picture alone; for the rules somebody must wear the light.

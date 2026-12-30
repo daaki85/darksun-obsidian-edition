@@ -75,6 +75,7 @@ class OptionsTests(unittest.TestCase):
             var.set(False)
         v.combat_log_level.set("detail")
         v.ring_mode.set("off")
+        v.floating_text.set("off")
         v.picture.set("tv")
         v.engine.set("dosbox-x")
         v._show_midi(2)
@@ -98,7 +99,7 @@ class OptionsTests(unittest.TestCase):
             self.assertIn(key, settings, key)
             if default is True:
                 self.assertIs(settings[key], False, key)
-        self.assertEqual((settings["combat_log_level"], settings["rings"]), ("detail", "off"))
+        self.assertEqual((settings["combat_log_level"], settings["rings"], settings["floating_text"]), ("detail", "off", "off"))
         self.assertEqual((settings["picture"], settings["midi_device"]), ("tv", 2))
         asked = viewer.messagebox.askyesno
         viewer.messagebox.askyesno = lambda *a, **k: True

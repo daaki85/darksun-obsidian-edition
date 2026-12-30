@@ -295,6 +295,8 @@ map, the marks in magenta: a hole in the magenta is a dot left out. It stops aft
 
 - **A night fight in the arena**: `arena-celgor-user`, `gameclock.py 0`, then the arrow keys: south to row 17, west or east to column 30, south through the
   gap in the bones. The Announcer speaks at row 25 and six clicks bring the first bout. Clicks on the map before that walk the party back.
+- **A lantern for the night rules**: `wearlight.py 0` puts one on the leader, in either a fight or a walk (Shattered Lands). `lightprobe.py 2 0 0 0` lights only
+  the picture: blows at lit foes keep their `-3 starlight` ([log](logs/2026-12-30-lifelike-light.md)).
 - **The Draxans' ambush by night**: START GAME, `3`, Return four times, `ravclock.py 0`. The pid must be in `rav.pid` for `ravclock.py` and `ravmem.py`.
 - **One copy of the mod's folder runs one game**: a second game at the same time is refused, even from a copy of the folder.
 
@@ -520,6 +522,11 @@ How [Shapeshift's balance](logs/2026-12-26-shapeshift-balance.md) was played: a 
 - **Never bring the pointer to the screen's edge** (x 318 scrolled the view 480 units in one
   probe, and every place worked out from the camera was then wrong): drag the view back with
   `scroll.py`, the pointer in the middle first.
+- **What a very slow computer does to the log**: stop Recompiled's thread named "game" with ptrace for 20 seconds as soon as a "hits" line comes. The hit
+  points of a blow come off about 0.6 s after its damage roll (logs/2026-12-30-small-log-finds.md).
+- **To end a fight at a chosen moment**: write 1 (the party's side) to each foe's side byte (`CREATURE_SIDE`). It ends when the turn's next action does.
+- **A window that closes with a flash on a slow computer**: slow only Recompiled's thread named "game" (ptrace, run 5 ms, stop 15 ms) and film. A death by
+  poison on demand, and Look's picture limit: [the log of 30 December](logs/2026-12-30-log-order-and-look.md).
 - **After restarting the dice log in a fight** its Loader has not seen the round's dance, Wild
   Fighting or the AC gaps: a Battle Dancer's number is 1 off until her next dance. Compare on
   another member, or wait a round.

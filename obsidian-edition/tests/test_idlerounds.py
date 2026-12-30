@@ -3,6 +3,7 @@ import random
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import art, idle, idlebreath, idlepeople, idlerounds, idlewhole, isles
@@ -92,6 +93,23 @@ class Layout(unittest.TestCase):
             loop = idlerounds.held(3, ticks)
             self.assertEqual(sum(w for _, w in loop), ticks)
             self.assertTrue(all(idlerounds.ARRIVED <= w <= LONGEST for _, w in loop))
+
+    def test_nobody_looks_about_in_a_fight(self):
+        """The rounds in which the head turns are the second half, and a jump in a fight goes to none of them."""
+        looks = [[(5, 60), (0, 60)], [(6, 60), (0, 60)]]
+        rest = [[(1, 60), (0, 60)], [(2, 60), (0, 60)]]
+        for most, shown in ((4, {0, 1, 2}), (2, {0, 1})):
+            made = idlerounds.laid(Rounds(0, (*rest, *looks), late=True, looks=True), 40, lambda frame, wait: bytes((frame, wait, 0)),
+                                   lambda to, bits, last, calm: bytes((to, bits, 1, calm)), most)
+            seen = set()
+            for jump in (s for s in made if s[2]):
+                self.assertTrue(any(made[jump[0] - 40 + n][0] in (5, 6) for n in range(32) if n & jump[1] == n), most)
+                for n in (n for n in range(32) if n & jump[1] & jump[3] == n):
+                    at = jump[0] - 40 + n
+                    while not made[at][2]:
+                        seen.add(made[at][0])
+                        at += 1
+            self.assertEqual(seen, shown)
 
     def test_a_script_with_little_room_has_fewer_rounds(self):
         """The longest of them (Wake's giants) stood still for good when their jumps went past step 255."""
@@ -245,7 +263,8 @@ class People(unittest.TestCase):
         for name, top, left, right in (("jaguar-warrior", 0, 0, 24), ("shaman", 2, 10, 22)):
             for wake in (False, True):
                 stands = own_figure(name, wake)
-                nod = [row[left + idlepeople.MARGIN:right + idlepeople.MARGIN] for row in idlepeople.stirring(stands, 1)[1][1]]
+                with mock.patch.object(idlepeople.facing, "known", return_value=None):  # (the nod of a head that doesn't turn)
+                    nod = [row[left + idlepeople.MARGIN:right + idlepeople.MARGIN] for row in idlepeople.stirring(stands, 1)[1][1]]
                 self.assertEqual(set(nod[top]), {None}, (name, wake))
                 self.assertLessEqual(set(stands[1][top][left:right]), set(nod[top + 1]), (name, wake))
 

@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
-from . import clicknear, foeways, nightvision, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest, wards
+from . import clicknear, foeways, formation, nightvision, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest, wards
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from . import resistance as resistance_rules
@@ -369,10 +369,29 @@ FIGHT_LINES_AFTER = 5.0  # seconds after a fight its lines still go into the com
 REGENERATES = 20  # CON from which a creature regains a hit point now and then by itself
 
 
+FLOATING_OFF, FLOATING_SHORT, FLOATING_ALL = FLOATING = ("off", "short", "all")  # how much floats over figures (floating_text)
+# What a creature may suffer, by both games' names for their effects: floats over it as it starts (effect_changes)
+SUFFERED = frozenset((
+    "Blind", "Charmed", "Confused", "Cursed", "Diseased", "Afraid", "Feeblemind", "Paralyzed", "Poisoned", "Slowed", "Stuck",
+    "Weakened", "Nauseated", "No Attack", "No spell use", "Low Resistance",
+    # Wake of the Ravager's
+    "Bitten", "Bound By Thorns", "Burning", "Cannot Move", "Cannot Use Psionics", "Can't Cast", "Controlled", "Dancing", "Engulfed",
+    "Entranced", "Feebleminded", "Heat Exhaustion", "Hesitating", "Impeded", "In Pain", "Life Drained", "Low Magic Res.",
+    "Magic Plague", "No Attacks", "Petrified", "Suffocating", "Sunstroke", "Time Stopped", "Weak", "Wounded"))
+
+
 def combat_log_level(settings: dict) -> str:
     """The combat log panel's level as saved: in short unless chosen."""
     level = settings.get("combat_log_level")
     return level if level in combatlog.LEVEL_ORDER else combatlog.SHORT
+
+
+def floating_text(settings: dict) -> str:
+    """How much floats over figures, as saved: all of it unless chosen (the older box "Names over figures" unticked: none)."""
+    chosen = settings.get("floating_text")
+    if chosen in FLOATING:
+        return chosen
+    return FLOATING_OFF if settings.get("floating_names") in (False, 0) else FLOATING_ALL
 
 
 def _remember(values: dict) -> None:
@@ -446,6 +465,7 @@ RECENT_DAMAGE = 8  # spell damages kept to tell an HP loss's spell by its amount
 HITS_MATCHED = 8  # weapon hits waiting on one target at most, for matching an HP fall to them
 HIT_WAIT = 3.0  # seconds after a weapon hit's damage roll with no HP lost, and another's turn come: the target took none
 HIT_WAIT_MOST = 15.0  # (... with the same one's turn still: a slow game may take the HP off later than HIT_WAIT)
+HIT_WAIT_UNKNOWN = 60.0  # (... and nothing known that stops the weapon: on a very slow game the HP were off after 20)
 POLL_FAILS = 25  # passes in a row whose ring read wrong before still_patched has the log attach again
 DESTROYED_WAIT = 3.0  # seconds a creature destroyed outright may take to show its HP fall
 GONE_RETRIES = 3  # passes a creature gone from the fight's table is looked at again after a short read of it
@@ -732,6 +752,7 @@ class DiceLog:
         self.starting_gear = True  # new characters' starting gear filled out (startgear.py)
         self._shadows = shadows.Shadows()  # shadows under the figures on the map (shadows.py)
         self.floating_names = True  # spells' names over their casters, "Miss" over the missed (labels.py)
+        self.floating_results = True  # ... saving throws, resistance, what a creature suffers, healing too
         self._panel = combatlog.Panel()  # the combat log's panel in the game (combatlog.py)
         self._labels = labels.Labels()  # names floating over figures: a spell's, a miss (labels.py)
         self._poison_doses: Set[int] = set()  # (a Poisoner's weapons that poisoned this fight: member, + 4 the off hand)
@@ -768,6 +789,7 @@ class DiceLog:
             lambda member, text: self._float(member, text, deathrules.INK, time.monotonic(), 1))
         self._raise_dead: Optional[int] = None  # (Raise Dead's number in this game)
         self._deaths_due: List[str] = []  # (the death rules' lines of the last pass: _deaths_pass)
+        self._deaths_new: List[str] = []  # (... and those of this one, read early for a death: _fell_first)
         self._big = cahulaks.Big()
         self._large = sizes.Large()
         self.species = speciesenemy.Enemies()
@@ -1000,7 +1022,7 @@ class DiceLog:
         self._strong = enemyspells.Switch(self.CASTS)
         self.deaths.clear()
         self._raise_dead = None
-        self._deaths_due = []
+        self._deaths_due, self._deaths_new = [], []
         self._usable = usable.Usable()
         self._covered = covered.Covered()
         self._click_near = clicknear.ClickNear()
@@ -1348,7 +1370,7 @@ class DiceLog:
         # nothing here for them)
         self.arena_ring = settings.get("new_items", True) is not False  # (with the new items)
         self.starting_gear = bool(settings.get("starting_gear", True))
-        self.floating_names = bool(settings.get("floating_names", True))
+        self.set_floating_text(floating_text(settings))
         if settings.get("journal", True) is False:  # (the Journal tab's switch)
             self.journal = None
         elif self.journal is None:
@@ -1641,6 +1663,7 @@ class DiceLog:
                 if self._same_game():  # (not through the header of a game since restarted)
                     self._beat()
             self._watch_reply()
+            self._stand_still()
             req = self.guest.read(self.tsr_hdr + TSR_STATS_REQ, 2)
             if req != self.guest.read(self.tsr_hdr + TSR_STATS_REPLY, 2) and self._same_game():
                 self._write_stats_now()
@@ -2014,6 +2037,7 @@ class DiceLog:
                                 menuwindow.WORLD_MAP: worldmapscreen, menuwindow.KEYS: keysscreen}[button])
 
     def _lines(self, show_all: bool, now: Optional[float]) -> List[str]:
+        self._by_the_clock = now is None
         now = time.monotonic() if now is None else now
         out: List[str] = []
         missed = self.missed
@@ -2749,10 +2773,33 @@ class DiceLog:
         "now 0/28 HP" to be said first (the pass's changes were read before the blow landed)."""
         if self.game is None:
             return []
+        due, self._deaths_due = self._deaths_due, self._deaths_new + self._deaths_tick(loading)
+        self._deaths_new = []
+        return due
+
+    def _deaths_tick(self, loading: bool) -> List[str]:
+        """The death rules' lines of what changed since they last looked."""
         if self._raise_dead is None:
             self._raise_dead = deathrules.raise_dead(self.game)
-        due, self._deaths_due = self._deaths_due, self.deaths.tick(self.game, self.tsr_hdr, loading, self._raise_dead)
-        return due
+        return self.deaths.tick(self.game, self.tsr_hdr, loading, self._raise_dead)
+
+    def _fell_first(self, lines: List[str]) -> List[str]:
+        """The tracker's LINES, each "Dag has died" after how Dag fell: that line waits a pass (_deaths_pass), and one
+        who falls Out Cold to a blow and dies at once of its poison was dead before Dag fell (Codex's playtest,
+        2026-12-30). The other members' lines keep their wait."""
+        died = " has died"  # (tracker.FALLEN's, both games)
+        if self.game is None or not any(line.endswith(died) for line in lines):
+            return lines
+        self._deaths_new += self._deaths_tick(False)
+        out: List[str] = []
+        for line in lines:
+            if line.endswith(died):
+                name = line[:-len(died)] + " "
+                for held in (self._deaths_due, self._deaths_new):
+                    out += [said for said in held if said.startswith(name)]
+                    held[:] = [said for said in held if not said.startswith(name)]
+            out.append(line)
+        return out
 
     def _unseen_pass(self, loading: bool) -> None:
         """The party's dead not drawn standing on the next map (deathrules.Unseen)."""
@@ -3291,6 +3338,11 @@ class DiceLog:
                 out.append(f"  {who} {left}, was {before}/{most_was}")
                 self._hits.pop(index, None)  # (hits waiting on the old record's HP: none of the new one's)
                 continue
+            changed_by = hp - before
+            if hp <= 0 < before:  # (a last blow is the whole of what it did, as the game's burst has it, not what was left)
+                changed_by = -self._last_blow(index, before - hp)
+            self._float_hp(combatant, changed_by, not changed and not up and not self._rest_cures.get(combatant)
+                           and (spell_on or hp - before > 1 and g.in_combat()), now)
             poison = self._poison_taken(index, max(before - hp, 0), now)
             if poison:  # (a Poisoner's poison on a helpless target, alone or with hits after it)
                 hit, resisted, unhurt = self._hits_seen(index, before - hp - poison, hp) \
@@ -3347,6 +3399,14 @@ class DiceLog:
                 out.append(f"  {who} {left} (+{hp - before})")
         self._hp, self._hp_who = current, seen_who
         return out + self.unhurt(now)
+
+    def _last_blow(self, index: int, lost: int) -> int:
+        """What the blow that took creature INDEX's last LOST hit points did: its weapon hits still waiting for the fall, in all;
+        a spell's only when it was no more than that, else 0 (its save and protections aren't known here)."""
+        hits = (self._hits.get(index) or {}).get("hits") or []
+        if hits:
+            return max(sum(hits), lost)
+        return 0 if self._last_damage is not None and self._last_damage[1] > lost else lost
 
     def _forget_destroyed(self, index: Optional[int] = None) -> None:
         """A creature destroyed outright no longer waited on (INDEX), or none (a fight over, a game loaded)."""
@@ -3490,14 +3550,17 @@ class DiceLog:
 
     def unhurt(self, now: float, force: bool = False) -> List[str]:
         """Weapon hits that took no HP (HIT_WAIT seconds on with the turn passed to another, HIT_WAIT_MOST
-        without, or FORCE: a new round): the target immune to the weapon, or protected (Stoneskin...).
+        without, HIT_WAIT_UNKNOWN when nothing the target has explains it, or FORCE: a new round): the target immune to the weapon, or protected (Stoneskin...).
         The game takes the HP off before the next turn, but on a busy machine that is later than HIT_WAIT
         (up to 2.21.7 "takes none of the 17 damage", then "(-17)")."""
         out = []
         for index, entry in list(self._hits.items()):
             if not force:
                 waited = now - entry["at"]
-                if waited < HIT_WAIT or (waited < HIT_WAIT_MOST and self.game.whose_turn() == entry["turn"]):
+                if waited < HIT_WAIT:
+                    continue
+                if waited < HIT_WAIT_UNKNOWN and self.game.whose_turn() == entry["turn"] \
+                        and (waited < HIT_WAIT_MOST or not self._weapon_reason(index)):
                     continue
             del self._hits[index]
             rec = self.game.creature(index)
@@ -3899,6 +3962,19 @@ class DiceLog:
         talking = self._talk is not None or (last > 0 and now - last <= 2.0)
         return self.itemwatch.check(self.game, now, self._settings, talking=talking)
 
+    def _stand_still(self) -> None:
+        """A loaded game's party left where it was saved (formation.py). In the stats thread: a load in play leaves a
+        fifth of a second from the party's places read to the map, less than some of the main loop's passes take."""
+        try:
+            if self.game is not None and formation.reading(self.game) and self._same_game():
+                formation.keep(self.game)
+        except (struct.error, IndexError, ValueError, game.TableGone):  # (half read: the next look)
+            pass
+
+    def _buy_pass(self, now: float) -> List[str]:
+        """A purchase told as it is made (purchases.py): every pass, for the price is what the money falls by."""
+        return self.itemwatch.bought(self.game, now) if self.game is not None else []
+
     def _map_loads(self) -> bool:
         """The game is reading a map in, for a way out or a saved game: the party's records hold an older
         copy of it for a while, which is no news."""
@@ -4058,6 +4134,9 @@ class DiceLog:
         new_hastes = {(e.owner, e.caster) for e in started if e.id == game.HASTED_EFFECT}
         for (caster, eid, instead, own_rule, barrier), owners in by_cast.items():
             name = EFFECT_NAMES.get(eid, f"effect {eid}")
+            if name in SUFFERED and self.floating_results and self.game.in_combat():
+                for owner in owners:
+                    self._float(owner, name, labels.RESULT_INK, now)
             targets = ", ".join(self._name(o) for o in owners)
             rule = own_rule or game.effect_rule(eid, self.game.spells_manual())
             if eid == game.CONTROLLED_EFFECT and self.game.effect_from(owners[0], eid, game.CONTROL_BODY_SPELL):
@@ -4124,6 +4203,7 @@ class DiceLog:
 
     def describe(self, e: Entry, show_all: bool = False, now: float = 0.0) -> List[str]:
         """Log lines for `e` (none if it isn't worth showing, or completes later)."""
+        self._told_at = now
         out = self._finish_cure(e)
         if e.kind == KIND_CURE:
             return out
@@ -4136,6 +4216,7 @@ class DiceLog:
 
     def flush(self, now: float, force: bool = False) -> List[str]:
         """Dice that waited long enough without a spell turning up."""
+        self._told_at = now
         out = []
         while self._pending and (force or now - self._pending[0].at >= PENDING_SECONDS):
             p = self._pending.pop(0)
@@ -4400,7 +4481,8 @@ class DiceLog:
                 pairs = pairs[-(len(pairs) // (passed + 1)):]
         effects = g.effects()
         rows, used, path = [], set(), None
-        for roll, tie, combatant, _, _ in pairs:
+        first_strike = {(None, game.SURPRISE_TIE, thing, 0, 0) for thing in g.surprisers(combatants, table)}  # (no rolls of theirs came: #1992)
+        for roll, tie, combatant, _, _ in (*pairs, *sorted(first_strike, key=lambda pair: pair[2])):
             if combatant is None:
                 combatant = next((c for c, i in sorted(combatants.items())
                                   if i not in used and i < len(table) and table[i][1] == tie), None)
@@ -4414,21 +4496,22 @@ class DiceLog:
                 parts.append((dex, "DEX"))
             ids = {x.id for x in effects if x.owner == combatant and x.id in game.INITIATIVE_EFFECTS}
             parts += [(game.INITIATIVE_EFFECTS[eid], EFFECT_NAMES[eid]) for eid in sorted(ids)]
+            surprise = roll is None  # (the kits' part of the routine is the roll's)
             outdoors = index < game.PARTY_SIZE and g.outdoors(index)
-            for kid in g.kit_ids(index):
+            for kid in () if surprise else g.kit_ids(index):
                 if kits.initiative(kid, outdoors):
                     parts.append((kits.initiative(kid, outdoors), kits.name(kid) + (
                         " under the open sky" if kid == kits.SCOUT else "")))
-            if index < game.PARTY_SIZE and path is None:  # (the same for the whole party: once a round)
+            if index < game.PARTY_SIZE and path is None and not surprise:  # (the same for the whole party: once a round)
                 path = (kits.PATH_INITIATIVE, "Wayfinder's Path-finder") if g.path_finder() else ()
-            if index < game.PARTY_SIZE and path:
+            if index < game.PARTY_SIZE and path and not surprise:
                 parts.append(path)
-            score = INITIATIVE_BASE + roll + sum(v for v, _ in parts)
+            score = (game.SURPRISE_SCORE if surprise else INITIATIVE_BASE + roll) + sum(v for v, _ in parts)
             stored = table[index][0] if index < len(table) and table[index][1] == tie else -1
             if stored >= 0 and stored != score:  # not acted yet, and something else counted
                 parts.append((stored - score, "other"))
                 score = stored
-            steps = f"{roll} (0-9 roll)" + "".join(f" {signed(v)} {name}" for v, name in parts)
+            steps = (f"{game.SURPRISE_SCORE} for surprise, no roll" if surprise else f"{INITIATIVE_BASE} + {roll} (0-9 roll)") + "".join(f" {signed(v)} {name}" for v, name in parts)
             rows.append((score, tie, f"{g.creature_name(index)} {score}", steps, combatant, g.creature_name(index)))
         # the rest of the round shown last (the game finds each foe's way to the party before its roll: on a busy
         # computer the rolls come one by one, INITIATIVE_WAIT apart): added to its order, with no heading again
@@ -4483,8 +4566,8 @@ class DiceLog:
             if id(row) not in shown:
                 continue
             score, tie, who, steps, _, _ = row
-            tied = f", tie broken by {tie} (0-199 roll)" if scores[score] > 1 else ""
-            out.append(f"    {who} = {INITIATIVE_BASE} + {steps}{tied}")
+            tied = f", tie broken by {tie} (0-199 roll)" if scores[score] > 1 and tie != game.SURPRISE_TIE else ""
+            out.append(f"    {who} = {steps}{tied}")
         return unhurt + out + danced
 
     def _describe_entry(self, e: Entry, show_all: bool, now: float) -> List[str]:
@@ -4539,6 +4622,8 @@ class DiceLog:
             if why and self._effects is not None and e.raw == game.GRAFT_SPELL \
                     and not any(eff.owner == e.arg(8) and eff.id == game.GRAFT_EFFECT for eff, _, _ in self._effects):
                 why = None  # (the graft found there is this one's own, given before this pass came to its cast)
+            if what or why:
+                self._float_result(e.arg(8), name, "unaffected")
             if what:  # (the game's own rule: no save rolled, nothing else would say so)
                 out.append(f"{name}: {self.game.combatant_name(e.arg(8))} is {what}, not a person -> "
                            f"unaffected (no saving throw)")
@@ -4910,15 +4995,43 @@ class DiceLog:
         leader = self.game.whose_turn()
         self._float(leader if leader is not None and leader < game.PARTY_SIZE else 0, text, colour, now, priority)
 
-    def _float(self, thing: Optional[int], text: str, colour, now: float, priority: int = 0) -> None:
-        """TEXT floating over combatant THING for a moment (labels.py), with the switch on."""
-        if not self.floating_names or self.tsr_hdr is None or self.quicksave.load_up:
-            return
+    def set_floating_text(self, level: str) -> None:
+        """How much floats over figures: one of FLOATING."""
+        self.floating_names, self.floating_results = level != FLOATING_OFF, level == FLOATING_ALL
+
+    _by_the_clock = False  # (_lines' time is the clock's, not a test's)
+    _told_at = 0.0  # (the time of the pass whose rolls are being told: describe, flush)
+    floating_results = False  # (__init__ and the settings set it)
+
+    def _float_result(self, thing: Optional[int], name: str, what: str) -> None:
+        """What came of a spell or a power over whom it was aimed at: "Slow: saved"."""
+        if self.floating_results and thing is not None:
+            self._float_font()
+            if self._labels.font is not None:
+                self._float(thing, labels.about(self._labels.font, name, what), labels.RESULT_INK, self._told_at)
+
+    def _float_hp(self, thing: int, gained: int, healed: bool, now: float) -> None:
+        """Hit points lost (on Recompiled alone, where the number stays past the game's red burst), or HEALED."""
+        if gained < 0 and recompiled(self.game.guest):
+            self._float(thing, str(-gained), labels.DAMAGE_INK, now, number=True)
+        elif gained > 0 and healed and self.floating_results:
+            self._float(thing, f"+{gained}", labels.HEAL_INK, now, number=True)
+
+    def _float_font(self) -> None:
         if not self._labels_font_tried:
             self._labels_font_tried = True
             self._labels.font = _game_font(self.game_dir)
+
+    def _float(self, thing: Optional[int], text: str, colour, now: float, priority: int = 0, number: bool = False) -> None:
+        """TEXT floating over combatant THING for a moment (labels.py), with the switch on."""
+        if not self.floating_names or self.tsr_hdr is None or self.quicksave.load_up:
+            return
+        self._float_font()
+        if self._by_the_clock:  # (a pass that reads much for the first time can last longer than the text: from now on, not from its start)
+            now = time.monotonic()
         try:
-            self._labels.show(self.game.guest, self.tsr_hdr, thing, text, colour, now, priority)
+            self._labels.recompiled = recompiled(self.game.guest)
+            self._labels.show(self.game.guest, self.tsr_hdr, thing, text, colour, now, priority, number)
         except (struct.error, IndexError, ValueError):
             pass
 
@@ -5682,6 +5795,15 @@ class DiceLog:
             return 0
         return kits.harm_bonus(kits.AVENGER, spell)
 
+    def _prayer_on_caster(self, spell: Optional[int]) -> int:
+        """What a Prayer on SPELL's caster (the last spell cast, KIND_CAST) does to its damage, 0 without one:
+        the games add it to a spell's roll as to a weapon's (79C8Ah, the sequel's 83492h), before a save halves it."""
+        who, cast = self._cast
+        creature = self.game.combatant_creature(who) if spell is not None and spell == cast and who is not None else None
+        if creature is None:
+            return 0
+        return self.game._prayer(creature, [x for x in self.game.effects() if x.owner == who]) or 0
+
     def _spell_damage(self, e: Entry, count: int, sides: int, faces: List[int],
                       missile_steps: Optional[int] = None) -> str:
         """A spell's damage dice, rolled by the routine whose arguments are (spell, caster level):
@@ -5702,6 +5824,9 @@ class DiceLog:
         kit, kit_text = self._harm_bonus(spell), ""  # (DSCLOG's AV_CAUSE)
         if kit:
             kit_text = f" {signed(kit)} {kits.name(kits.AVENGER)}"
+        prayer = self._prayer_on_caster(spell)
+        if prayer:
+            kit, kit_text = kit + prayer, f"{kit_text} {signed(prayer)} Prayer"
         self._last_damage = (spell, sum(faces) + kit)
         self._recent_damage.append(self._last_damage)
         # (Project Force's: the game adds the AC where the damage lands)
@@ -6608,6 +6733,8 @@ class DiceLog:
         resistance, how = resistance_rules.against(g, target, spell, level or 0)
         if not resistance:  # the roll can't matter
             return []
+        if roll <= resistance:
+            self._float_result(target, g.spell_name(spell), "resisted")
         detail = f" ({', '.join(how)})" if how else ""
         if resistance_rules.mind_barred(g, target, spell):
             return [f"{g.combatant_name(target)}'s Mind Bar stops {resistance} in 100{detail} against "
@@ -6674,11 +6801,16 @@ class DiceLog:
         source = f" from {caster_name if caster_name != '?' else 'a trap'}" if caster != target else ""
         stink = self._stink_save(target, spell)
         what = "a stinkpot" if stink else g.spell_name(g.barrier(spell, target))
+        said = lambda word: self._float_result(target, "Stinkpot" if stink else what, word)
         who = f"{self._struck(target)}'s saving throw vs {what}{source} ({kind})"
+        if target in self.deaths.dead:  # (the games roll for the dead in a Fireball too, and nothing comes of it)
+            return f"{who}: {self._struck(target)} is already dead -> unaffected"
         doubled, contained = g.energy_contained(target, spell)
         result = (lambda _, saved: "saved" if saved else "failed: nauseated") if stink else (
             lambda spell, saved: self._save_result(spell, saved, contained))
         if total is None:
+            if natural == 20:
+                said("saved")
             return f"{who}: d20 = {natural} (natural {natural}) -> {result(spell, natural == 20)}"
         if total >= 0x80:  # the game adds -100 / +100 for "can't save" / "always saves"
             total -= 0x100
@@ -6686,11 +6818,14 @@ class DiceLog:
             note = ", even on a natural 20" if natural == 20 else ""
             return f"{who}: none allowed (cannot save{note}) -> failed"
         if natural == 20:  # (DSCLOG's SAVE_SUM: made at least the number needed)
+            said("saved")
             return f"{who}: d20 = 20 (natural 20) -> {result(spell, True)}"
         if total > 100:
-            if sizes.spared(g, spell, target):
+            spared, friend = sizes.spared(g, spell, target), self.charm_friend(spell, caster, target)
+            said("unaffected" if spared or friend else "saved")
+            if spared:
                 return f"{who}: {g.combatant_name(target)} is too big for {g.spell_name(spell)} -> unaffected"
-            if self.charm_friend(spell, caster, target):
+            if friend:
                 return f"{who}: on {g.combatant_name(caster)}'s side -> unaffected"
             return f"{who}: not needed (saves automatically) -> saved"
         rules = g.spell_rules(spell)
@@ -6723,6 +6858,8 @@ class DiceLog:
             if doubled:
                 to_roll = (needed - (total - 2 * rolled) + 1) // 2
             chance = f" ({save_chance(to_roll)}% to save)"
+        if total >= needed:
+            said("saved")
         return f"{who}: {steps}, needs {needed}{chance} -> {result(spell, total >= needed)}"
 
     def charm_friend(self, spell: int, caster, target) -> bool:
@@ -6826,7 +6963,7 @@ DiceLog.PASS = (
     PassStep("trip", lambda log, now, loading: log._trip_pass(loading, now), AFTER_CHECK),  # (travel.py)
     PassStep("quick_saves", lambda log, now, loading: log._quick_pass(loading, now), AFTER_CHECK),
     PassStep("area_test", lambda log, now, loading: log.area_test and log.area_test.watch(log), LOADED, says=False),  # (the editor's "Test from here")
-    PassStep("tracker", lambda log, now, loading: log.tracker.check(now), LOADED),
+    PassStep("tracker", lambda log, now, loading: log._fell_first(log.tracker.check(now)), LOADED),
     PassStep("item_watches", lambda log, now, loading: log._item_watches(), LOADED),
     PassStep("mend_saves", lambda log, now, loading: log._mend_saves(), LOADED),  # (a loaded party's saves: savemend)
     PassStep("festival", lambda log, now, loading: log._festival_pass(), LOADED),  # (a festival's day: tyrcalendar)
@@ -6845,6 +6982,7 @@ DiceLog.PASS = (
     #  nothing at the gate: dressed late, Gerakis stood there stock till "Step forward". The sequel's
     #  dressing never waited: ravlog's "dress")
     PassStep("dress", lambda log, now, loading: log._dress_now(now), says=False),
+    PassStep("purchases", lambda log, now, loading: log._buy_pass(now), LOADED),
     PassStep("itemwatch", lambda log, now, loading: log._items_pass(now), LOADED),
     PassStep("scroll", lambda log, now, loading: log._scroll(), says=False),
     PassStep("usable_key", lambda log, now, loading: log._usable_key(now), says=False, quiet=True),

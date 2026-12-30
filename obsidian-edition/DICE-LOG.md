@@ -35,6 +35,7 @@ In the examples, X acts on Y. What comes after an arrow is the result.
 |---|---|
 | `Round 2: K'ratchek 32, Cermak 31, Cilla 30, Gerakis 26, Slig 26` | A new round, and the order everybody acts in, highest first. Above the log, the same names stand under Now, Still to act, Done and Down. The details show each [initiative](PLAYER-GUIDE.md#initiative), such as `Gerakis 26 = 20 + 6 (0-9 roll), tie broken by 38 (0-199 roll)`. If logging begins in the middle of a fight, some rolls are missing. |
 | `Initiative: K'ratchek 32, Cermak 31, ...` | The same order, when the log doesn't know which round it is. |
+| `    Skel. Warrior 30 = 30 for surprise, no roll` | In Wake of the Ravager, enemies who surprise the party don't roll in the first round. They count as 30 and win ties. |
 | `Rounds 4-5 go by at once: no one in the fight can act` | Nobody could act, so the game played these rounds at once. The next list shows the order now. |
 | `X attacks Y with Long Sword +1 (1d8+1): d20 = 14, needs 12+ (45%), hits AC 1, target AC 3 -> HIT` | The sword does one eight-sided die plus 1. The roll of 14 is more than the 12 needed, so it hits. It would have hit even armour class (AC) 1, which is harder than the target's 3. |
 | `    THAC0 19, +1 Blessed, +2 STR, +1 weapon = 15` | How the attacker got to a THAC0 of 15, the roll needed to hit AC 0. Every bonus lowers it. Take the target's AC off it, and you have the roll needed here. See [hitting](PLAYER-GUIDE.md#hitting). |
@@ -105,7 +106,7 @@ A bonus from a [kit](KITS.md) has the kit's name, such as `+1 Healer`. An Arcani
 | `X is confused: d10 = 4 -> does nothing` | The die decides what X does this turn. |
 | `Paralyzing attack: lasts 7 rounds unless saved against (2d4 = [4 + 3] = 7)` | How long the effect will last if the target fails its save. |
 | `Y's saving throw vs Fireball from X (spell): d20 = 12 +1 Blessed = 13, needs 11 (55% to save) -> saved: half damage, 19 of 38` | A [saving throw](PLAYER-GUIDE.md#saving-throws) to resist an effect. With the bonus, the roll reaches the number needed, so Y takes half the damage. |
-| `Y's saving throw vs Spook from X (...): d20 = 9 -1 Spook, the caster's levels = 8, needs 16 (...) -> failed` | Spook is harder to resist when a strong caster uses it. |
+| `Y's saving throw vs Spook from X (...): d20 = 9 -1 Spook (the caster's levels) = 8, needs 16 (...) -> failed` | Spook is harder to resist when a strong caster uses it. |
 | `Guard's saving throw vs Hold Person from Seneca (...): Guard is too big for Hold Person -> unaffected` | Hold Person doesn't work on large people. |
 | `Hold Person: Champion is a thri-kreen, not a person -> unaffected (no saving throw)` | Hold Person works only on people, and thri-kreen don't count as people here. |
 | `Hold Person: Templar has Free Action: can't be Paralyzed -> unaffected (no saving throw)` | Something else already protects the target. |
@@ -159,6 +160,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `No room in the backpacks for: Leather Chest Armour` | These didn't fit. Make room and try again. |
 | `Into the purse: 2,350 ceramic pieces` | Coins go straight to the party's money. |
 | `Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 9, ...` | What was sold, piece by piece, and the total price. |
+| `Gerakis buys Leather Cloak for 24 ceramic pieces` | What was bought, and what was paid for it. |
 
 ## Hit points, kills and levels
 
@@ -235,6 +237,7 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Jenna falls Out Cold, bleeding at -3 HP (dies at -10)` | Jenna is Out Cold with 3 points below 0. Without help she dies in seven rounds. |
 | `Jenna bleeds, now at -4` | A round went by without help, and she lost another point. |
 | `Jenna takes 4 more damage, bleeding at -8 HP` | Something hit Jenna while she was down, which costs her points too. |
+| `Jenna takes 30 more damage, now at -33 HP` | What hit Jenna while she was down killed her, for example the poison of the same sting. |
 | `Lex binds Jenna's wounds: Jenna stays at -8` | Lex spent the round beside Jenna and stopped the bleeding. She is still Out Cold. |
 | `Jenna is at -10: Jenna dies` | Jenna is dead, and only magic such as Raise Dead can bring her back. |
 | `Raising Cenna from the dead: d100 = 88, needs 98 or less (CON 17) -> survives` | Raise Dead worked, because the roll was 98 or less. A 99 or 100 would have lost Cenna for good. |

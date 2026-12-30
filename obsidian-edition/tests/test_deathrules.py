@@ -10,7 +10,7 @@ from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import aoo, combatlog, deathrules, game, psiblast
+from dsloader import aoo, combatlog, deathrules, game, kalzith, psiblast
 from test_dicelog import CREATURES, HDR, SHEETS, make_game
 
 OVER = 1900  # (a free place in the stand-in's header)
@@ -111,6 +111,33 @@ class BleedingTests(Case):
         self.past_zero(0, 6)
         self.assertEqual(self.tick(), ["Dag is at -10: Dag dies"])
         self.assertEqual(self.state(0), (0, 5))
+
+    def test_killed_by_the_blows_poison(self):
+        """One who falls Out Cold to a sting and dies at once of its poison: the fall, the poison's damage, then the
+        death, in both games (Codex's playtest, 2026-12-30: "has died" came first, and nothing told what killed)."""
+        log = self.log
+        log.tsr_hdr, log._raise_dead, log.deaths = HDR, RAISE, self.rules
+        for sequel, dead in ((False, 5), (True, 7)):
+            with self.subTest(sequel=sequel), mock.patch.object(type(self.gd), "sequel", sequel), \
+                    mock.patch.object(deathrules.kalzith, "DEAD_STATUS", (4, dead)):
+                self.put(0, hp=2, status=game.STATUS_OKAY)
+                self.put(1, hp=2, status=game.STATUS_OKAY)
+                self.rules.clear()
+                self.assertEqual([log._deaths_pass(False), log._deaths_pass(False)], [[], []])
+                self.past_zero(0, 4)
+                self.put(0, hp=0, status=game.OUT_COLD)
+                self.assertEqual(log._deaths_pass(False), [])  # (held, for "now 0/73 HP")
+                self.past_zero(0, 30)
+                self.put(0, status=dead)
+                self.past_zero(1, 1)  # (another falls in the same pass: its line waits as ever)
+                self.put(1, hp=0, status=game.OUT_COLD)
+                name, other = self.gd.creature_name(0), self.gd.creature_name(1)
+                self.assertEqual(log._fell_first(["Scorpion is killed", f"{name} has died"]), [
+                    "Scorpion is killed", f"{name} falls Out Cold, bleeding at -4 HP (dies at -10)",
+                    f"{name} takes 30 more damage, now at -34 HP", f"{name} has died"])
+                self.assertEqual(log._deaths_pass(False), [])
+                self.assertEqual(log._deaths_pass(False), [f"{other} falls Out Cold, bleeding at -1 HP (dies at -10)"])
+                self.assertEqual(log._fell_first([f"{name} has died"]), [f"{name} has died"])
 
     def test_a_cure_stops_it(self):
         self.tick()
@@ -349,6 +376,24 @@ class RaisingTests(Case):
             self.assertEqual((self.state(0)[0], self.most(0), self.weak), (36, 36, []))
 
 
+class DeadSavesTests(Case):
+    def test_a_save_rolled_for_the_dead(self):
+        """A trap's Fireball over a dead member: "failed: full damage, 29", and no HP to lose (Codex, 2026-12-30)."""
+        for sequel in (False, True):
+            with self.subTest(sequel=sequel), mock.patch.object(type(self.gd), "sequel", sequel), \
+                    mock.patch.object(kalzith, "DEAD_STATUS", (4, 7) if sequel else (4, 5)):
+                line = lambda: self.log._save_line(0, 0x3F, 27, 5, 3, 9, 11)
+                self.log.deaths = self.rules
+                self.assertIn("-> failed", line())
+                self.put(0, hp=0, status=kalzith.DEAD_STATUS[1])
+                self.assertIn("-> failed", line())  # (this very spell may be what killed: not known dead before it)
+                self.tick()
+                self.assertTrue(line().endswith(": Dag is already dead -> unaffected"), line())
+                self.put(0, hp=5, status=game.STATUS_OKAY)
+                self.tick()
+                self.assertIn("-> failed", line())
+
+
 class WeaknessTests(Case):
     """A fight's end took a raised one's helplessness off (issue 1965)."""
     FOUR = {True: (65, 66, 67, 68), False: deathrules.WEAK}
@@ -397,6 +442,24 @@ class WeaknessTests(Case):
                     self.later(0.2)
                     self.records = gone
                 self.assertEqual(self.later(0.2), [])
+                self.assertEqual(sorted(self.records), sorted(self.whole))
+                self.fighting = True
+                self.tick()
+
+    def test_put_back_on_one_out_cold_at_the_end(self):
+        """A raised one knocked Out Cold again: the fight's end wakes it with one hit point and takes the effects off
+        (Codex's playtest of 3.0.5, 2026-12-30: it fought in the next fight, before issue 1965's mend)."""
+        for sequel in self.games():
+            for effects_first in (True, False):
+                self.put(0, hp=0, status=game.OUT_COLD)
+                self.later(0.2, 3)
+                self.fighting = False
+                if effects_first:
+                    self.records = self.whole[-1:]
+                    self.later(0.3, 3)
+                self.put(0, hp=1, status=game.STATUS_OKAY)
+                self.records = self.whole[-1:]
+                self.later(0.2, 2)
                 self.assertEqual(sorted(self.records), sorted(self.whole))
                 self.fighting = True
                 self.tick()

@@ -43,9 +43,21 @@ WORN_AT = 0x09
 AMMUNITION = 11  # (a type's worn place, +09h: the quiver's; arrows, bolts, sling stones: never sold, the user's choice)
 
 
+SHOP_WINDOW = 13500  # (the shop screen's window, both games)
+
+
 def shop_open(gd: GameData) -> bool:
     """A shop has the floor, whether its own window or its question about a thing on the pointer is on top."""
     return int.from_bytes(gd.guest.read(gd.ds * 16 + SHOP_FLAG, FLAG_SIZE), "little") == 1
+
+
+ON_SHOW = (0x3931, 0x25B)  # the party member whose pack a shop shows, a word: its segment from the load segment, its place there
+
+
+def on_show(gd: GameData) -> int:
+    """The party member whose pack the shop's screen shows."""
+    member, = struct.unpack("<H", gd.guest.read((gd.load_seg + ON_SHOW[0]) * 16 + ON_SHOW[1], 2))
+    return member if member < game.PARTY_SIZE else 0
 
 
 # The merchant's own rate on what the party sells, a word the shop's script sets (Wake of the Ravager alone, 915B8h: its segment
@@ -66,6 +78,14 @@ def merchant_pays(gd: GameData, value: int) -> int:
     return max(1, value * (rate if rate > 0 else 200 + rate) // 100)
 
 
+def shop_in_front(gd: GameData) -> bool:
+    """The shop's screen itself is up, with nothing over it (SHOP_FLAG is 1 in a talk too)."""
+    if not shop_open(gd):
+        return False
+    count, off, seg = struct.unpack("<HHH", gd.guest.read(gd.ds * 16 + WINDOWS - 2, 6))
+    return bool(count and seg) and gd.guest.read(seg * 16 + off + 8, 2) == struct.pack("<H", SHOP_WINDOW)
+
+
 def pending(gd: GameData, hdr: int, seq: int, member: int) -> bool:
     """Only while this shop still has the floor and its helper is waiting for this S.
 
@@ -73,10 +93,7 @@ def pending(gd: GameData, hdr: int, seq: int, member: int) -> bool:
     TAKE IT must never move gear, even if the Loader was busy until another visit.
     """
     read, base = gd.guest.read, gd.ds * 16
-    if not shop_open(gd):
-        return False
-    count, off, seg = struct.unpack("<HHH", read(base + WINDOWS - 2, 6))
-    if not count or not seg or read(seg * 16 + off + 8, 2) != struct.pack("<H", 13500):
+    if not shop_in_front(gd):
         return False
     merchant, = struct.unpack("<H", read(base + MERCHANT, 2))
     return struct.unpack("<4H", read(hdr + TSR_SELL_SEQ, 8)) == (seq, member, merchant, 0)
