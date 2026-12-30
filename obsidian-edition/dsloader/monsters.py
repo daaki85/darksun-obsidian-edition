@@ -274,8 +274,9 @@ class MonsterTables:
         return defences(self.rules.get(self.classes[kind], []), self.properties[kind], undead, kind, manual)
 
 
-def monster_lines(gd, tables: MonsterTables, creature: int, ac: Optional[int]) -> Tuple[List[str], List[str]]:
-    """(the Look box's three short lines, the full description) for a creature."""
+def monster_lines(gd, tables: MonsterTables, creature: int, ac: Optional[int], mr: int) -> Tuple[List[str], List[str]]:
+    """(the Look box's three short lines, the full description) for a creature, its magic resistance MR as spells
+    meet it (resistance.against)."""
     rec = gd.creature(creature)
     sheet = gd.sheet(creature)
     if len(rec) < 0x3A or len(sheet) < 0x47:
@@ -284,7 +285,6 @@ def monster_lines(gd, tables: MonsterTables, creature: int, ac: Optional[int]) -
     kind = struct.unpack_from("<H", rec, CREATURE_KIND)[0]
     max_hp = struct.unpack_from("<h", sheet, 0x08)[0]
     thac0 = struct.unpack_from("b", rec, 0x1F)[0]  # (signed, as game.py reads it)
-    mr = sheet[0x29]
     attacks = sheet[0x2A]
     undead = sheet[0x18] == UNDEAD_RACE
     d = tables.defences(kind, undead, _manual(gd))

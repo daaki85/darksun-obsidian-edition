@@ -31,6 +31,7 @@ from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, 
 from . import clicknear, foeways, nightvision, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest, wards
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
+from . import resistance as resistance_rules
 from .guestmem import GuestMemory, WriteRefused, recompiled
 from .process import ProcessError
 from .itemwatch import ItemWatch
@@ -163,9 +164,7 @@ CONFUSION_RESULTS = ((1, "runs off"), (6, "does nothing"), (9, "fights for a sid
 # the effect; while it lasts the game adds it to STR, keeping STR between 3 and 24
 STRENGTH_ROLL_RETURN = bytes.fromhex("83c40450660fbf4618")
 STR_MOST = 24
-MIND_BAR_RESISTANCE = 75  # (Mind Bar and Low Resistance: game.MIND_BAR_EFFECT, LOW_RESISTANCE_EFFECT)
-LOWER_RESISTANCE_SPELL = 64
-WAIST_SLOT, NECK_SLOT = (game.EQUIP_SLOTS.index(s) for s in ("waist", "neck"))
+WAIST_SLOT = game.EQUIP_SLOTS.index("waist")
 # The magic resistance roll made straight from the spell code (arguments: target, spell, level)
 RESISTANCE_ROLL_RETURN = bytes.fromhex("83c404508a460a50ff76")
 # Dispel Magic, for each effect on the target (the effect id in [BP-2], the dispeller's level
@@ -1496,7 +1495,8 @@ class DiceLog:
         if index is not None and index >= game.PARTY_SIZE:
             try:
                 tables = monsters.MonsterTables(self.guest.read, self.game.load_seg)
-                short, full = monsters.monster_lines(self.game, tables, index, self.monster_ac(index))
+                short, full = monsters.monster_lines(self.game, tables, index, self.monster_ac(index),
+                                                     resistance_rules.against(self.game, who)[0])
             except (struct.error, IndexError, ValueError):
                 short, full = [], []
         base = self.tsr_hdr - struct.unpack("<H", self.guest.read(self.tsr_hdr + TSR_HDR_OFF, 2))[0]
@@ -6587,43 +6587,11 @@ class DiceLog:
         the cast's)."""
         g = self.game
         spell = g.barrier(spell, target)
-        resistance = g.magic_resistance(target) or 0
-        how = []
-        if g.wears_type(g.combatant_creature(target), game.MR_AMULET_TYPE, NECK_SLOT):  # (DSCLOG's AMULET_MR)
-            resistance += worldgear.AMULET_PERCENT
-            how.append(f"+{worldgear.AMULET_PERCENT} Amulet of Magic Resistance")
-        # the game's rules (its routine at 7A4A1h): Mind Bar +75 against mind-affecting spells,
-        # then Lower Resistance halves it
-        on = {x.id for x in g.effects() if x.owner == target}
-        barred = game.MIND_BAR_EFFECT in on and spell in game.DOMINATIONS
-        if barred:  # (a power: the creature's own resistance doesn't meet it, an amulet's does)
-            resistance += MIND_BAR_RESISTANCE - (g.magic_resistance(target) or 0)
-        elif game.MIND_BAR_EFFECT in on and g.mind_affecting(spell):
-            resistance += MIND_BAR_RESISTANCE
-            how.append(f"+{MIND_BAR_RESISTANCE} Mind Bar")
-        cast = (level or 0) & 0xFF
-        if g.spells_manual():  # (DSCLOG's LOWRES_SITE: 30 + the level off, the effect's or this cast's)
-            taken = []
-            if game.LOW_RESISTANCE_EFFECT in on and resistance:
-                amount = g.effect_amount(target, game.LOW_RESISTANCE_EFFECT) or 0
-                taken.append((game.LOWER_RESISTANCE_BASE + amount, f"Lower Resistance on it, level {amount}"))
-            if spell == LOWER_RESISTANCE_SPELL and resistance:
-                taken.append((game.LOWER_RESISTANCE_BASE + cast, f"this Lower Resistance, level {cast}"))
-            if taken:
-                most, why = max(taken)
-                resistance = max(resistance - most, 0)
-                how.append(f"-{most} {why}")
-        else:
-            if game.LOW_RESISTANCE_EFFECT in on and resistance:
-                resistance //= 2
-                how.append("halved by Lower Resistance")
-            if spell == LOWER_RESISTANCE_SPELL and resistance:  # (the game's own, 7A518h)
-                resistance = max(resistance - game.LOWER_RESISTANCE_BASE - cast, 0)
-                how.append(f"-{game.LOWER_RESISTANCE_BASE + cast} this Lower Resistance, level {cast}")
+        resistance, how = resistance_rules.against(g, target, spell, level or 0)
         if not resistance:  # the roll can't matter
             return []
         detail = f" ({', '.join(how)})" if how else ""
-        if barred:
+        if resistance_rules.mind_barred(g, target, spell):
             return [f"{g.combatant_name(target)}'s Mind Bar stops {resistance} in 100{detail} against "
                     f"{g.spell_name(spell)}: d100 = {roll} -> {'stopped' if roll <= resistance else 'not stopped'}"]
         return [f"{g.combatant_name(target)} magic resistance {resistance}%{detail} vs "

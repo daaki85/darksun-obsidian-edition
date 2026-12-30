@@ -61,6 +61,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
+**Look's magic resistance** (branch `claude/look-magic-resistance`; issue 1961)
+
+- **Fixed: Look showed a creature's magic resistance without what it wears** (both games): the tunnel's Earth Elemental in Shattered Lands said 25%,
+  but spells met 40%, since it wears an Amulet of Magic Resistance. Look now counts the amulet, and Lower Resistance too. The dice log and
+  Look take the number from the same place (`resistance.py`).
+
 **Magic resistance by the book** (branch `claude/magic-resistance-by-the-book`)
 
 - **Fixed: the game** (both games): a d100 equal to a creature's magic resistance stops the spell, as in the Player's Handbook. It used to take a

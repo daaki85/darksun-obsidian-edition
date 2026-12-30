@@ -1709,7 +1709,7 @@ class LookTests(unittest.TestCase):
         self.assertEqual(ravlog.resist_percent(0x7FF, 0x14, 0x202), 0)
         self.assertEqual(ravlog.resist_percent(0x7FF, 0x14, 0x10), 50)  # (weapons: no magic needed)
 
-    def _lines(self, resist, immune, half, hp=25):
+    def _lines(self, resist, immune, half, hp=25, mr=0):
         ravlog.apply_layout()
         try:
             from dsloader import ravager
@@ -1725,7 +1725,7 @@ class LookTests(unittest.TestCase):
             real = ravlog.resist_masks
             ravlog.resist_masks = lambda g, r: (immune, half)
             try:
-                return ravlog.monster_lines(gd, 20, None)
+                return ravlog.monster_lines(gd, 20, None, mr)
             finally:
                 ravlog.resist_masks = real
         finally:
@@ -1744,6 +1744,24 @@ class LookTests(unittest.TestCase):
         short, full = self._lines(9, 0x1038, 0)
         self.assertEqual(short[-1], "NEEDS +1 WEAPON")
         self.assertIn("Only +1 or better weapons hurt it.", full)
+
+    def test_magic_resistance_as_spells_meet_it(self):
+        """The number handed in (resistance.against's), not the sheet's (issue 1961)."""
+        short, full = self._lines(0, 0, 0, mr=40)
+        self.assertEqual(short[0], ravlog.monsters.LOOK_SIDE + "MR 40")
+        self.assertIn("magic resistance 40%", full[0])
+
+    def test_the_sequels_amulet_and_lower_resistance_count(self):
+        ravlog.apply_layout()
+        try:
+            effect = types.SimpleNamespace(owner=30, id=game.LOW_RESISTANCE_EFFECT)
+            gd = types.SimpleNamespace(magic_resistance=lambda c: 50, combatant_creature=lambda c: 20, effects=lambda: [effect],
+                                       wears_type=lambda c, kind, slot: (c, kind, slot) == (20, 131, 8), spells_manual=lambda: True,
+                                       effect_amount=lambda owner, e: 9)
+            self.assertEqual(ravlog.resistance.against(gd, 30)[0], 26)  # 50 + 15 - (30 + 9)
+            self.assertEqual(ravlog.resistance.against(gd, 31)[0], 65)  # (the effect is another's)
+        finally:
+            ravlog.restore_layout()
 
     def test_devourer(self):
         short, full = self._lines(17, 0, 0)

@@ -91,6 +91,7 @@ If it covers the damage numbers over the figures, make it smaller.
 In combat, right-click until the pointer is the eye, then click the enemy.
 A box shows its level, [HP, AC, THAC0 and magic resistance](PLAYER-GUIDE.md#glossary), alignment, main defence and condition.
 The AC is the one that counted in the last attack against it. Until somebody attacks it, the box goes by its armour.
+The magic resistance is the number your spells face, with an Amulet of Magic Resistance and Lower Resistance counted.
 
 When you close the box, the rest appears: its other [defences](PLAYER-GUIDE.md#monsters), the weapons that can hurt it and its special attacks.
 You can read all this again in the dice log. In the [wide view](RECOMPILED.md#the-other-screens-in-the-wide-view) more of them fit in the box.

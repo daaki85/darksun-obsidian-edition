@@ -26,7 +26,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import clicknear, foeways, aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import clicknear, foeways, resistance, aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ravpriest, ravview, ring, rings, \
     gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, unreached, usable, wallshade, weaponchoice
 
@@ -1030,7 +1030,7 @@ def resist_masks(gd, resist: int) -> Tuple[int, int]:
     return immune, half
 
 
-def monster_lines(gd, creature: int, ac: Optional[int]) -> Tuple[List[str], List[str]]:
+def monster_lines(gd, creature: int, ac: Optional[int], mr: int) -> Tuple[List[str], List[str]]:
     """monsters.monster_lines for the sequel: (the Look box's short lines, the whole description), its
     records' fields through the layout (game's constants rebound) and its resistance classes."""
     rec, sheet = gd.creature(creature), gd.sheet(creature)
@@ -1039,7 +1039,6 @@ def monster_lines(gd, creature: int, ac: Optional[int]) -> Tuple[List[str], List
     hp = struct.unpack_from("<h", rec, 0)[0]
     max_hp = struct.unpack_from("<h", sheet, 0x08)[0]
     thac0 = struct.unpack_from("b", rec, ravager.creature_field(0x1F))[0]
-    mr = sheet[ravager.sheet_field(0x29)]
     attacks = sheet[ravager.sheet_field(0x2A)]
     immune, half = resist_masks(gd, rec[CREATURE_RESIST])
     d = monsters.defences([], 0, False, percent=lambda kinds: resist_percent(immune, half, kinds))
@@ -2206,7 +2205,8 @@ class RavDiceLog(dicelog.DiceLog):
         index = self.game.combatant_creature(who)
         if index is not None and index >= game.PARTY_SIZE:
             try:
-                short, full = monster_lines(self.game, index, self.monster_ac(index))
+                short, full = monster_lines(self.game, index, self.monster_ac(index),
+                                            resistance.against(self.game, who)[0])
             except (struct.error, IndexError, ValueError):
                 short, full = [], []
         text = "|".join(short).encode("cp437", "replace")[:dicelog.LOOK_SIZE - 1]

@@ -11,7 +11,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import tracker as tracker_module
-from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, monsters, names, prismatic, ravpriest, textlog, wild
+from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, monsters, resistance, names, prismatic, ravpriest, textlog, wild
 from dsloader.dicelog import AcDetail, DiceLog, Entry, KIND_AC, KIND_ROLL, KIND_SAVE
 from dsloader.textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_TEXT, TextBuffer
 from dsloader.tracker import PartyTracker
@@ -455,7 +455,7 @@ class AttackTests(unittest.TestCase):
         for name, expected in ((b"Tanelyv", "lawful good"), (b"Shadow", "chaotic evil")):
             at = rec + game.CREATURE_NAME
             m[at:at+16] = name.ljust(16, b"\0")
-            full = monsters.monster_lines(log.game, tables, STALKER, 4)[1]
+            full = monsters.monster_lines(log.game, tables, STALKER, 4, 0)[1]
             self.assertIn(expected, full[0])
             self.assertEqual(m[sheet + monsters.SHEET_ALIGNMENT], 9)
 
@@ -2335,6 +2335,30 @@ class SaveTests(unittest.TestCase):
         log.describe(self.magic_resistance(10), now=1.0)
         self.assertEqual(log.flush(2.5), ["Mountain Stalker magic resistance 15% (+15 Amulet of Magic Resistance) "
                                           "vs Fireball: d100 = 10 -> resisted"])
+
+    def test_look_shows_the_resistance_spells_meet(self):
+        """Look said the sheet's 25% while spells met 40%, the amulet's 15 counted (issue 1961); Lower Resistance's too. Mind
+        Bar's 75 is against some spells alone, so Look's number leaves it out."""
+        log = make_game()
+        log.game.magic_resistance = lambda target: 25
+        self.assertEqual(resistance.against(log.game, 0x29)[0], 25)
+        log.game.wears_type = lambda creature, item_type, slot: item_type == game.MR_AMULET_TYPE \
+            and slot == game.EQUIP_SLOTS.index("neck")
+        self.assertEqual(resistance.against(log.game, 0x29)[0], 40)
+        self.assertIn("magic resistance 40% (+15 Amulet", log._magic_resistance(0x29, FIREBALL, 22)[0])
+        log.game.spells_manual = lambda: True
+        log.game.effect_amount = lambda owner, effect: 5
+        set_effects(log, [(0x29, 0, game.LOW_RESISTANCE_EFFECT), (0x29, 0, game.MIND_BAR_EFFECT)])
+        self.assertEqual(resistance.against(log.game, 0x29)[0], 5)
+        m = log.guest.mem  # (and the box itself, asked for as the game does)
+        struct.pack_into("<hH", m, CREATURES + STALKER * game.CREATURE_SIZE, 38, STALKER)
+        struct.pack_into("<H", m, HDR + dicelog.TSR_HDR_OFF, 0)
+        struct.pack_into("<HH", m, HDR + dicelog.TSR_LOOK_OFF, 0x300, 0x500)
+        struct.pack_into("<H", m, HDR + dicelog.TSR_TAIL_SEG, (HDR + 0x2000) // 16)
+        struct.pack_into("<H", m, HDR + dicelog.TSR_LOOK_SEQ, 1)
+        struct.pack_into("<H", m, HDR + dicelog.TSR_LOOK_WHO, 0x29)
+        self.assertIn("magic resistance 5%", log._answer_look()[0])
+        self.assertTrue(bytes(m[HDR + 0x300:HDR + 0x340]).startswith(b"\x01MR 5|"))
 
     def test_dice_without_a_spell_are_shown_after_a_while(self):
         log = make_game()
