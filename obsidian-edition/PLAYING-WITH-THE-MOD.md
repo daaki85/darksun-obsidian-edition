@@ -94,7 +94,7 @@ The AC is the one that counted in the last attack against it. Until somebody att
 The magic resistance is the number your spells face, with an Amulet of Magic Resistance and Lower Resistance counted.
 
 When you close the box, the rest appears: its other [defences](PLAYER-GUIDE.md#monsters), the weapons that can hurt it and its special attacks.
-You can read all this again in the dice log. In the [wide view](RECOMPILED.md#the-other-screens-in-the-wide-view) more of them fit in the box.
+You can read all this again in the dice log. In Dark Sun Recompiled's [wide view](RECOMPILED.md#the-other-screens-in-the-wide-view) more of them fit in the box.
 
 ![Inspecting a zombie](docs/look-box.png)
 
@@ -134,7 +134,7 @@ click its picture or anywhere inside the place where its ring would be.
 
 You can walk while you hold Alt, but a little more slowly.
 The marks go away after 30 seconds, or when a fight begins. To see them again, let go of the key and press it once more.
-In Recompiled they reach over the whole wide picture.
+In Dark Sun Recompiled they cover everything you see on the map.
 
 ![Hold Alt to find things to use](docs/show-usable.png)
 
@@ -142,7 +142,7 @@ In Recompiled they reach over the whole wide picture.
 
 - To scroll the map, hold the wheel down and drag, or touch the edge of the screen.
   Turning the wheel [zooms in Recompiled's wide view](RECOMPILED.md#zoom). DOSBox can't zoom.
-- **In the wide view** [the map stays where you put it](RECOMPILED.md#the-map-in-the-wide-view). Press **H** to centre it on the leader.
+- **In Dark Sun Recompiled's wide view** [the map stays where you put it](RECOMPILED.md#the-map-in-the-wide-view). Press **H** to centre it on the leader.
 - **In the original view** the map moves in a fight only when a figure walks off the screen. If you scroll during an enemy's turn, it stays there,
   and leaves only for a moment to show each attack and spell. On your next turn, or when you press **Space**, it follows the figures again.
   After the fight it returns to the leader if the party is off the screen.
@@ -337,7 +337,7 @@ Your party's lights show the ground around them. If you carry more than one, onl
 
 In Dark Sun Recompiled's wide view, with **Full color light** on, lights reach as far as the *Player's Handbook* says.
 
-| Light | Squares in DOSBox | Squares in the wide view |
+| Light | Squares in DOSBox | Squares in Dark Sun Recompiled |
 |---|---|---|
 | Candle | 1 | 1 |
 | Glowing coals | 1½ | 1½ |

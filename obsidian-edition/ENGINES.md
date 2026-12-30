@@ -3,7 +3,7 @@
 An engine is the program that runs your game. The games were made for old PCs, and DOSBox acts as such a PC on your computer.
 This page tells you [which engine starts](#which-engine-starts), and how to change the picture and the music.
 
-For a wide view without DOSBox, see [Dark Sun Recompiled](RECOMPILED.md).
+To play in widescreen without DOSBox, see [Dark Sun Recompiled](RECOMPILED.md).
 If you haven't installed the mod yet, [start here](README.md).
 
 ## Contents

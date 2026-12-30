@@ -1,6 +1,6 @@
 # Obsidian Edition: Dark Sun Recompiled
 
-Dark Sun Recompiled runs both games without DOSBox and fills a wide screen with them. This page tells how to start with it and what
+Dark Sun Recompiled runs both games in widescreen, without DOSBox. This page tells how to start with it and what
 looks different there. To play in DOSBox instead, see [DOSBox-X or GOG's DOSBox](ENGINES.md).
 
 ## Contents
@@ -75,7 +75,7 @@ Update the program and the mod together. The mod needs Dark Sun Recompiled 0.3.0
   instead. Such a save shows here once you [copy it](README.md#where-your-saves-are) to the game's folder.
 
 **Your options** count here too, except DOSBox's own speed, picture and music. In their place Dark Sun Recompiled has [switches of its
-own](#its-switches-on-the-options-tab) and [wide window sizes](LOADER.md#settings-restore-defaults-leaves-alone).
+own](#its-switches-on-the-options-tab) and [widescreen window sizes](LOADER.md#settings-restore-defaults-leaves-alone).
 
 **A game controller** works in both games, with the mod or without: [what each button
 does](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#with-a-controller). While one is connected, the game
@@ -103,7 +103,8 @@ In the original games somebody who isn't walking or fighting is a still picture.
 
 ## The wide view
 
-Dark Sun Recompiled fills a wide screen (16:9). DOSBox shows the games' own squarer picture (4:3). The pictures below put the two side
+Dark Sun Recompiled plays the games in widescreen (16:9), so you see more of the map. This manual calls that picture the wide view.
+DOSBox shows the games' own squarer picture (4:3). The pictures below put the two side
 by side. If you'd rather play in 4:3 here too, switch off **Wide view** on the Options tab.
 
 The game underneath is the same. It still works with its own smaller view inside the wide one, so a few things happen only in that part.

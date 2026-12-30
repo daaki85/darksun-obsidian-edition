@@ -9,7 +9,7 @@ dropped, and the City of Draj.
 
 ## Start here
 
-**One download is enough: Dark Sun Recompiled.** It runs both games without DOSBox, in a wide picture, with a mouse or a
+**One download is enough: Dark Sun Recompiled.** It runs both games without DOSBox, in widescreen, with a mouse or a
 game controller, and this mod is in it. It is **still an alpha**: only the opening areas of each game have been played
 through on it, so it may stop with an error.
 

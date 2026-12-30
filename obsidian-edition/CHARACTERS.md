@@ -172,7 +172,7 @@ A new age changes the scores for good, and the changes add up:
 - **Venerable** characters have white hair, −1 STR, DEX and CON, and +1 INT and WIS. A thri-kreen has only this age, and loses 1 STR and 1 DEX.
   Dwarves, muls and thri-kreen have no hair to turn grey.
 
-The inventory and the Loader's Characters tab show a character's age. The tab and the wide inventory also show the
+The inventory and the Loader's Characters tab show a character's age. The tab, and the inventory in Dark Sun Recompiled's wide view, also show the
 [birthday](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), on which the character turns a year older. If the clock jumps more than two days at
 once, the birthdays in between don't count. Only the caravan to the Jann is different: a birthday on the way counts.
 
@@ -264,7 +264,7 @@ A ranger's species enemy always comes after it. A diamond on a button means that
 made, and another click starts them over. **EDIT** on a finished character keeps the powers if race, classes, kit and discipline
 stay the same.
 
-![Standard and wide creation screens](docs/wide-creation-sl.png)
+![The screen for making characters, in the game's own picture and in Dark Sun Recompiled's wide view](docs/wide-creation-sl.png)
 
 ### The game's own party
 

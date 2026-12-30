@@ -412,8 +412,8 @@ You can choose [the window's size and a filter for the picture](ENGINES.md#the-p
 
 - People and creatures move while they stand.
 - The map stays where you put it. Press **H** to centre it on the leader.
-- The wide creation screen has room for your kit, spells and powers, and explains each choice.
-- The wide item box gives an item's full name and powers.
+- The screen for making characters has room for your kit, spells and powers, and explains each choice.
+- An item's box gives an item's full name and powers.
 - You can set the zoom at the start and how the map scrolls.
 - [Night, dusk and firelight](RECOMPILED.md#colours-and-light) use far more colours than the games' 256. Shadows and dust are soft.
 - [A light reaches as far](PLAYING-WITH-THE-MOD.md#day-and-night) as the *Player's Handbook* says.
@@ -557,7 +557,7 @@ A companion who is hidden or invisible [stays on the map as a see-through figure
 
 ### The view in fights
 
-In the original view [the map stays where it is](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer) in a fight until whoever moves walks off the screen. In the wide view it stays where you put it.
+In the original view [the map stays where it is](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer) in a fight until whoever moves walks off the screen. In Dark Sun Recompiled's [wide view](RECOMPILED.md#the-map-in-the-wide-view) it stays where you put it.
 
 ### Looking round in the enemies' turns
 

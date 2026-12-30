@@ -21,6 +21,7 @@ DATE" a link to the pull request. A release's entry starts with the line
 **"Your first evening" is now the "Quick start guide"** (the manual; Daaki's card, 2026-12-30)
 
 - **Docs**: the page has a name that says what it is for. Its web address, `first-evening.html`, stays, so links to it still work.
+- **Docs**: the player pages say "widescreen" or name Dark Sun Recompiled where they said "wide" alone, and its page says what the wide view is.
 
 **Sections**, each a bold line: **New**, **Changed**, **Fixed**, **Docs** (the
 documentation) and **Dev** (tests, tools, the playtest kit, the build). A label

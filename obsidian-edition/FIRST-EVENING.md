@@ -6,8 +6,8 @@ fight, your first rest and your first save. It takes about an hour. It gives awa
 - **Not installed yet?** Install the mod first, on [Windows](README.md#running-it-windows) or [Linux](README.md#linux).
 - **Which game first?** Shattered Lands. Wake of the Ravager is its sequel and starts far harder, and your party can go
   on into it later. ([Starting there anyway?](#if-you-start-with-wake-of-the-ravager))
-- **The pictures** are from Dark Sun Recompiled, which shows the game wide. In DOSBox the picture is narrower, but the
-  clicks and keys are the same.
+- **The pictures** are from Dark Sun Recompiled, which plays the game in widescreen. In DOSBox you see less of the map at
+  the sides, but the clicks and keys are the same.
 
 ## 1. Press START GAME
 
@@ -119,7 +119,7 @@ On the title menu choose **CREATE CHARACTERS**. The party has four empty places.
 
 ![A druid in the making: the painting, the die, the classes with the elements below them, and on the right what a druid is](docs/first-evening-create.png)
 
-In the wide view, the parchment on the right explains your last choice. Any four will do, but these make a good first party:
+In Dark Sun Recompiled, the parchment on the right explains your last choice. Any four will do, but these make a good first party:
 
 | Who | Why |
 |---|---|

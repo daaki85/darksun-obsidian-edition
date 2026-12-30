@@ -694,7 +694,7 @@ A half-giant can hold a two-handed weapon in one hand, with a shield or a light 
 
 Many weapons do different damage to a large target: a half-giant, a [large monster](CREATURES.md) or somebody Enlarged.
 The third column above has those dice. Your damage bonuses stay the same.
-Right-click a weapon to see both. The inventory and View Character show only the first, but the wide view's inventory shows both.
+Right-click a weapon to see both. The inventory and View Character show only the first, but in Dark Sun Recompiled's [wide view](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) the inventory shows both.
 Shillelagh does 1d6+1, or 2d4 to a large target. Spiritual Hammer does 1d4+1, or 1d4.
 
 ### Cahulaks

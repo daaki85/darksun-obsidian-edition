@@ -129,7 +129,7 @@ These steps cover the separate Windows download. For the bundled version see [Da
 
 **The size of the game's window.** Choose it under **Game window** at the top of the Loader, for the next start. In DOSBox the
 sizes are Single (320×240), Double (640×480), Triple (960×720, the usual one) and Quadruple (1280×960). If Quadruple doesn't work
-on your computer, choose Triple. Dark Sun Recompiled has [wide sizes](LOADER.md#settings-restore-defaults-leaves-alone) instead.
+on your computer, choose Triple. Dark Sun Recompiled has [widescreen sizes](LOADER.md#settings-restore-defaults-leaves-alone) instead.
 
 **Full screen** while you play:
 
