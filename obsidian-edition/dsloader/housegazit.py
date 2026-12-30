@@ -30,6 +30,7 @@ ROOM_OPEN, SEEN_THEM = 278, 288  # SSI's: Ikibod's puzzle solved; "I've seen psu
 STEP, GUARDS, ROOM, SULTAN, MENDED = 78, 72, 26, 46, 85  # SSI's numbers: the quest's step, his guards, the tapestry
 #   world's room, the Sultan's story (6 Magnolia taken, 7 back), and the mended tapestry hung again (its bit 64)
 OREDON, GARZAK_OBJ, PSURLON, TAPESTRY, STARRY = -228, -229, -441, -4412, -1909
+NOTE = -6441  # an artist's note ("Mosaic pbpsur") left lying in the psurlons' place at (81, 23), for all to read
 REGION, TYR, NOWHERE = 60, 50, 255
 IKIBOD_ROOM, VOID = 2, 6
 WAITS_AT, GUARDS_AT, HOME_AT = (12, 33), (10, 32), (99, 44)
@@ -68,6 +69,7 @@ IS_SHUT = "There! No psurlon will cross into Athas that way again. I've left it 
 WHERE_IS_HE = "Where has Garzak gone? If he found his tapestry, he's in Athas by now. Kill him, or the rest will follow!"
 NOT_YET = "Good! But no jann leaves with his camp in disorder. Let them settle their troubles first."
 WAITING = "Go well. I'll wait here for my people."
+THEY_GO = "The jann are leaving. One after another, their tents ripple like a mirage and are gone!"
 GOING = "Then I'll go to them now. Farewell!"
 
 
@@ -193,6 +195,7 @@ def _arrival(s: _Parts) -> None:
     """The tapestries' world, entered (MAS 60, its room known)."""
     s.label("arrival")
     s.put(0x6D, ("label", "starry"), SCRIPT, STARRY)
+    s.when(here(NOTE), lambda: s.send_off(NOTE))
     s.when(_both(_is(GARZAK, MET, ">"), _flag(SHUT, 0)), s.dark_watch)
     s.when(_both(_is(ROOM, IKIBOD_ROOM), _flag(ROOM_OPEN), _is(GARZAK, DUE), here(GARZAK_OBJ)), lambda: s.call("waits"))
     s.when(_is(GARZAK, MET), s.mark)
@@ -470,6 +473,12 @@ def _acar(bit: int) -> bytes:
     return _op(0x16, ("expr", [_ACAR, "|", ("n", bit)]), _ACAR)
 
 
+def _tells(text: str) -> bytes:
+    """TEXT in the narrator's window, till a click."""
+    return b"".join(_op(0x4F, 98, line) for line in (*(("str", line) for line in kalzith._lines(text)), kalzith.MORE,
+                                                    kalzith.CLEAR))
+
+
 def detours() -> Iterator[scriptfixes.Repair]:
     """What the game's own scripts say otherwise."""
     face = _op(0x54, PSURLON_FACE)
@@ -540,11 +549,14 @@ def detours() -> Iterator[scriptfixes.Repair]:
     yield _at(128, 0x54F, unpaid, "acar_paid", _test(_flag(PAID, 0)))
     # (Full packs: the line that says so left its own face on his words.)
     yield _at(128, 0x8D7, "228f1e89288f008f00", "acar_face", bytes.fromhex("228f1e89288f008f00"), _op(0x54, ACAR_FACE))
-    # The jann gone, their camp empties (SSI's emptying ran only when the party had attacked them).
+    # The jann gone, their camp empties (SSI's emptying ran only when the party had attacked them). It takes DOSBox some
+    # 14 seconds, so the picture comes up first (SSI's fade, FACh) and the line says what is going on.
+    shown = _op(0x09, LEADER) + _op(0x22, 38, ("var", 137, 39), ("var", 137, 33), ("var", 137, 34)) + bytes.fromhex(
+        "228f2589278f008f01")
     anyone = ("expr", [x for who in (-478, -147, -235) for x in ("(", *here(who)[1], ")", "or")][:-1])
     camp = "188d9cd78f01"
     yield _at(74, 0xF8F, camp, "camp_empties", *_if(_flag(JANN_GONE), *_if(
-        anyone, bytes.fromhex("131058"), *[part for who in CAMP for part in _if(here(who), _op(0x5E, who, NOWHERE, 20, 20, 0))])),
+        anyone, shown, _tells(THEY_GO), bytes.fromhex("131058"), *[part for who in CAMP for part in _if(here(who), _op(0x5E, who, NOWHERE, 20, 20, 0))])),
         bytes.fromhex(camp))
 
 
