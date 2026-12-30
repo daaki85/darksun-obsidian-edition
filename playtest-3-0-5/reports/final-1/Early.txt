@@ -1,0 +1,29 @@
+Character creation, STR 16: best of four 4d4 (11, 9, 10, 12) = 12, +4 = 16
+Character creation, DEX 17: best of four 4d4 (13, 9, 11, 6) = 13, +4 = 17
+Character creation, CON 17: best of four 4d4 (8, 11, 9, 13) = 13, +4 = 17
+Character creation, INT 18: best of four 4d4 (7, 14, 10, 11) = 14, +4 = 18
+Character creation, WIS 14: best of four 4d4 (7, 10, 9, 8) = 10, +4 = 14
+Character creation, CHA 14: best of four 4d4 (9, 9, 9, 10) = 10, +4 = 14
+Character creation: the six scores add up to 96
+Character creation, hit points 30: Ranger d10 per level: 9 (the better of 9 and 3) + 7 (the better of 2 and 7) + 5 (the better of 5 and 5) = 21, +9 CON 17 = 30
+Prot Fire ends on Relic Trader
+Look: Relic Trader: HP 15/15, AC 4, THAC0 16, 1 attack a round.
+  >> [Relic Trader] Put that down gently! It's older than your whole family.
+      1.   Show me your goods.
+      2.   How do you find these things?
+      3.   Is any of this real?
+      4. Goodbye.
+      > Show me your goods.
+T'Sharr sells Guava for 60 ceramic pieces
+T'Sharr sells Lantern/Light for 300 ceramic pieces
+  >> [Narration] The party gains 3,000 experience points!
+  >> [Narration] You crawl a long way in the dark. Then you climb a stair cut for small feet!
+XP gained:
+  T'Sharr +3,300 XP (+300 bonus: Gladiator, STR 18)
+  Ulf +3,300 XP (+300 bonus: Fighter, STR 19)
+  Railune +1,650 XP (+150 bonus: Preserver, INT 18; Thief, DEX 16)
+  >> [Narration] You come out on an isle in the middle of the silt. Nobody's here to meet you.
+The party traveled 2 hours.
+The party traveled 2 hours.
+The party traveled 2 hours.
+Prot Fire ends on Relic Trader

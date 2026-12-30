@@ -1,0 +1,269 @@
+Character creation, STR 16: best of four 4d4 (11, 9, 10, 12) = 12, +4 = 16
+Character creation, DEX 17: best of four 4d4 (13, 9, 11, 6) = 13, +4 = 17
+Character creation, CON 17: best of four 4d4 (8, 11, 9, 13) = 13, +4 = 17
+Character creation, INT 18: best of four 4d4 (7, 14, 10, 11) = 14, +4 = 18
+Character creation, WIS 14: best of four 4d4 (7, 10, 9, 8) = 10, +4 = 14
+Character creation, CHA 14: best of four 4d4 (9, 9, 9, 10) = 10, +4 = 14
+Character creation: the six scores add up to 96
+Character creation, hit points 30: Ranger d10 per level: 9 (the better of 9 and 3) + 7 (the better of 2 and 7) + 5 (the better of 5 and 5) = 21, +9 CON 17 = 30
+Prot Fire ends on Relic Trader
+Look: Relic Trader: HP 15/15, AC 4, THAC0 16, 1 attack a round.
+  >> [Relic Trader] Put that down gently! It's older than your whole family.
+      1.   Show me your goods.
+      2.   How do you find these things?
+      3.   Is any of this real?
+      4. Goodbye.
+      > Show me your goods.
+T'Sharr sells Guava for 60 ceramic pieces
+T'Sharr sells Lantern/Light for 300 ceramic pieces
+  >> [Narration] The party gains 3,000 experience points!
+  >> [Narration] You crawl a long way in the dark. Then you climb a stair cut for small feet!
+XP gained:
+  T'Sharr +3,300 XP (+300 bonus: Gladiator, STR 18)
+  Ulf +3,300 XP (+300 bonus: Fighter, STR 19)
+  Railune +1,650 XP (+150 bonus: Preserver, INT 18; Thief, DEX 16)
+  >> [Narration] You come out on an isle in the middle of the silt. Nobody's here to meet you.
+The party traveled 2 hours.
+The party traveled 2 hours.
+The party traveled 2 hours.
+Prot Fire ends on Relic Trader
+Message: GAME SAVED
+Round 1: T'Sharr 30, Ulf 27, Railune 25, Mastyrial 20
+    T'Sharr 30 = 20 + 7 (0-9 roll) +3 DEX
+    Ulf 27 = 20 + 6 (0-9 roll) +1 DEX
+    Railune 25 = 20 + 4 (0-9 roll) +1 DEX
+    Mastyrial 20 = 20 + 0 (0-9 roll)
+T'Sharr's turn
+Ulf's turn
+Railune's turn
+Railune hides in shadows: d100 = 4, needs 23 or less (36 +10 cloak = 46, halved in daylight) -> hidden
+  Railune moves silently: d100 = 39, needs 40 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Mastyrial's turn
+Mastyrial attacks T'Sharr: d20 = 7, needs 8+ (65%), hits AC 2, target AC 1 -> miss
+    THAC0 9 = 9
+Mastyrial attacks T'Sharr: d20 = 8, needs 8+ (65%), hits AC 1, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 8: 1d10 = [8]
+Mastyrial attacks T'Sharr: d20 = 18, needs 8+ (65%), hits AC -9, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 9: 2d6 = [4 + 5]
+  T'Sharr now 65/73 HP (-8)
+Mastyrial attacks T'Sharr: d20 = 15, needs 8+ (65%), hits AC -6, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 5: 1d6 = [5]
+  T'Sharr now 56/73 HP (-9)
+T'Sharr's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 3 +1 CON 19 = 4, needs 11 (55% to save) -> failed
+  T'Sharr now 51/73 HP (-5)
+  T'Sharr takes 30 from Poison (30 damage), now 21/73 HP
+Round 2: T'Sharr 30, Mastyrial 25, Ulf 25, Railune 24
+    T'Sharr 30 = 20 + 7 (0-9 roll) +3 DEX
+    Mastyrial 25 = 20 + 5 (0-9 roll), tie broken by 83 (0-199 roll)
+    Ulf 25 = 20 + 4 (0-9 roll) +1 DEX, tie broken by 63 (0-199 roll)
+    Railune 24 = 20 + 3 (0-9 roll) +1 DEX
+T'Sharr's turn
+Mastyrial's turn
+Mastyrial attacks T'Sharr: d20 = 20 (natural 20), needs 8+ (65%), hits AC -11, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 10: 1d10 = [10]
+Mastyrial attacks T'Sharr: d20 = 3, needs 8+ (65%), hits AC 6, target AC 1 -> miss
+    THAC0 9 = 9
+  T'Sharr now 11/73 HP (-10)
+Mastyrial attacks T'Sharr: d20 = 11, needs 8+ (65%), hits AC -2, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 7: 2d6 = [6 + 1]
+Mastyrial attacks T'Sharr: d20 = 9, needs 8+ (65%), hits AC 0, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 1: 1d6 = [1]
+  T'Sharr now 4/73 HP (-7)
+T'Sharr's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 18 +1 CON 19 = 19, needs 11 (55% to save) -> saved
+  T'Sharr now 3/73 HP (-1)
+Ulf's turn
+Railune's turn
+Railune hides in shadows: d100 = 48, needs 23 or less (36 +10 cloak = 46, halved in daylight) -> seen
+Railune attacks Mastyrial with Wooden Broken Weapon (1d1): d20 = 13, only a 20 hits (5%), hits AC 9, target AC 0 -> miss
+    THAC0 18, -3 wooden, -1 two weapons, main hand at DEX 16 = 22
+Railune attacks Mastyrial with Leather Chameleon Gloves (1d2): d20 = 3, only a 20 hits (5%), hits AC 18, target AC 0 -> miss
+    THAC0 18, -3 two weapons, off hand at DEX 16 = 21
+Round 3: Ulf 28, T'Sharr 27, Railune 22, Mastyrial 20
+    Ulf 28 = 20 + 7 (0-9 roll) +1 DEX
+    T'Sharr 27 = 20 + 4 (0-9 roll) +3 DEX
+    Railune 22 = 20 + 1 (0-9 roll) +1 DEX
+    Mastyrial 20 = 20 + 0 (0-9 roll)
+Ulf's turn
+Ulf attacks Mastyrial with Bone Axe (1d8): d20 = 11, needs 10+ (55%), hits AC -1, target AC 0 -> HIT
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+  Ulf hits Mastyrial for 10: 1d10 = [1] -1 bone +3 mastery (1d10 instead of 1d8: a large target) +7 STR 19
+  Mastyrial now 50/60 HP (-10)
+T'Sharr's turn
+T'Sharr attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 14, needs 10+ (55%), hits AC -4, target AC 0 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+  T'Sharr hits Mastyrial for 11: 1d12 = [3] +2 weapon +2 specialized (1d12 instead of 1d8: a large target) +4 STR 18
+T'Sharr attacks Mastyrial with Obsidian Bloodwrath +1 (1d8+1): d20 = 9, needs 12+ (45%), hits AC 3, target AC 0 -> miss
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 12
+  Mastyrial now 39/60 HP (-11)
+Railune's turn
+Railune can't hide in shadows: Mastyrial is right beside them
+Railune attacks Mastyrial with Wooden Broken Weapon (1d1): d20 = 5, only a 20 hits (5%), hits AC 17, target AC 0 -> miss
+    THAC0 18, -3 wooden, -1 two weapons, main hand at DEX 16 = 22
+Railune attacks Mastyrial with Leather Chameleon Gloves (1d2): d20 = 5, only a 20 hits (5%), hits AC 16, target AC 0 -> miss
+    THAC0 18, -3 two weapons, off hand at DEX 16 = 21
+Mastyrial attacks Railune: d20 = 8, needs 6+ (75%), hits AC 1, target AC 3 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Railune for 10: 1d10 = [10]
+Mastyrial's turn
+    Improved AC on Railune: one charge used, 2 left
+Mastyrial attacks Railune: d20 = 20 (natural 20), needs 6+ (75%), hits AC -11, target AC 3 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Railune for 2: 1d10 = [2]
+  Railune now 16/26 HP (-10)
+    Improved AC on Railune: one charge used, 1 left
+Mastyrial attacks Railune: d20 = 10, needs 6+ (75%), hits AC -1, target AC 3 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Railune for 7: 2d6 = [3 + 4]
+  Railune now 14/26 HP (-2)
+    Improved AC on Railune: one charge used, none left: it ends
+Improved AC ends on Railune
+Mastyrial attacks Railune: d20 = 13, hits on anything but a 1 (95%), hits AC -4, target AC 7 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Railune for 4: 1d6 = [4]
+  Railune now 7/26 HP (-7)
+Railune's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 14 +1 Cloak of Protection = 15, needs 12 (50% to save) -> saved
+  Railune now 3/26 HP (-4)
+  Mastyrial regenerates 3 HP, now 42/60 HP
+Round 4: Mastyrial 29, Railune 28, T'Sharr 23, Ulf 21
+    Mastyrial 29 = 20 + 9 (0-9 roll)
+    Railune 28 = 20 + 7 (0-9 roll) +1 DEX
+    T'Sharr 23 = 20 + 0 (0-9 roll) +3 DEX
+    Ulf 21 = 20 + 0 (0-9 roll) +1 DEX
+Mastyrial attacks Railune: d20 = 2, hits on anything but a 1 (95%), hits AC 7, target AC 7 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Railune for 1: 1d10 = [1]
+  Mastyrial regenerates 3 HP, now 45/60 HP
+Mastyrial's turn
+Mastyrial attacks Railune: d20 = 18, hits on anything but a 1 (95%), hits AC -9, target AC 7 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Railune for 6: 1d10 = [6]
+  Railune now 2/26 HP (-1)
+  Railune now 0/26 HP (-2)
+Mastyrial attacks Ulf: d20 = 18, needs 7+ (70%), hits AC -9, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 3: 2d6 = [1 + 2]
+Railune falls Out Cold, bleeding at -4 HP (dies at -10)
+Mastyrial attacks Ulf: d20 = 11, needs 7+ (70%), hits AC -2, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 6: 1d6 = [6]
+  Ulf now 65/76 HP (-3)
+Ulf's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 4 +5 dwarf CON 20 = 9, needs 11 (75% to save) -> failed
+  Ulf now 59/76 HP (-6)
+  Ulf takes 30 from Poison (30 damage), now 29/76 HP
+  Mastyrial regenerates 3 HP, now 48/60 HP
+  Mastyrial regenerates 3 HP, now 51/60 HP
+T'Sharr's turn
+T'Sharr attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 4, needs 10+ (55%), hits AC 6, target AC 0 -> miss
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+T'Sharr attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 20 (natural 20), needs 10+ (55%), hits AC -10, target AC 0 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+  T'Sharr hits Mastyrial for 17: 1d12 = [9] +2 weapon +2 specialized (1d12 instead of 1d8: a large target) +4 STR 18
+  Mastyrial now 34/60 HP (-17)
+T'Sharr attacks Mastyrial with Obsidian Bloodwrath +1 (1d8+1): d20 = 11, needs 12+ (45%), hits AC 1, target AC 0 -> miss
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 12
+Ulf's turn
+Ulf attacks Mastyrial with Bone Axe (1d8): d20 = 7, needs 10+ (55%), hits AC 3, target AC 0 -> miss
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+Ulf attacks Mastyrial with Bone Axe (1d8): d20 = 15, needs 10+ (55%), hits AC -5, target AC 0 -> HIT
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+  Ulf hits Mastyrial for 11: 1d10 = [2] -1 bone +3 mastery (1d10 instead of 1d8: a large target) +7 STR 19
+  Mastyrial now 23/60 HP (-11)
+T'Sharr's turn
+Round 5: T'Sharr 26, Mastyrial 25, Ulf 21
+    T'Sharr 26 = 20 + 3 (0-9 roll) +3 DEX
+    Mastyrial 25 = 20 + 5 (0-9 roll)
+    Ulf 21 = 20 + 0 (0-9 roll) +1 DEX
+Railune bleeds, now at -5
+T'Sharr attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 12, needs 10+ (55%), hits AC -2, target AC 0 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+  T'Sharr hits Mastyrial for 11: 1d12 = [3] +2 weapon +2 specialized (1d12 instead of 1d8: a large target) +4 STR 18
+T'Sharr's turn
+  Mastyrial now 12/60 HP (-11)
+T'Sharr attacks Mastyrial with Obsidian Bloodwrath +1 (1d8+1): d20 = 13, needs 12+ (45%), hits AC -1, target AC 0 -> HIT
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 12
+  T'Sharr hits Mastyrial for 16: 1d12 = [9] +1 weapon +2 specialized (1d12 instead of 1d8: a large target) +4 STR 18
+  Mastyrial now 0/60 HP (-12)
+Mastyrial is killed
+XP for Mastyrial (worth 10,000):
+  T'Sharr +3,666 XP (+333 bonus: Gladiator, STR 18)
+  Ulf +3,666 XP (+333 bonus: Fighter, STR 19)
+  Railune +1,832 XP (+166 bonus: Preserver, INT 18; Thief, DEX 16)
+  Railune now 1/26 HP (+1)
+Message: Railune gains a level
+Round 6: T'Sharr 30, Ulf 28
+    T'Sharr 30 = 20 + 7 (0-9 roll) +3 DEX
+    Ulf 28 = 20 + 7 (0-9 roll) +1 DEX
+Railune's 5th Preserver level: hit points d4 = 2 and 2, the better 2, +2 CON 16, into the total shared by 2 classes
+  Railune now 3/28 HP, was 1/26
+T'Sharr's turn
+Railune is now a 5th level Preserver
+    max HP 26 -> 28 (+2)
+Message: Railune is 6th level Thief
+Railune's 6th Thief level: hit points d6 = 6 and 2, the better 6, +2 CON 16, into the total shared by 2 classes
+  Railune now 7/32 HP, was 3/28
+    Railune regains 4 PSP (46 -> 50)
+Railune is now a 6th level Thief
+    max HP 28 -> 32 (+4)
+Fight over: 6 rounds, 1 kill; the party dealt 72 damage and took 135
+    T'Sharr: 4 of 7 attacks hit, 51 dealt, 1 kill, took 70
+    Railune: 0 of 4 attacks hit, took 26
+    Ulf: 2 of 3 attacks hit, 21 dealt, took 39
+Autosave: "Auto 20 Macro, 15:17 fight" (the QUICK page, slot 6)
+At rest: T'Sharr casts Cell Adjustment on Ulf (48 PSP left)
+Cell Adjustment: 1d4 = 1 -> Ulf healed 1 HP
+At rest: T'Sharr casts Cell Adjustment on Ulf (43 PSP left)
+Cell Adjustment: 1d4 = 3 -> Ulf healed 3 HP
+At rest: T'Sharr casts Cell Adjustment on Ulf (38 PSP left)
+Cell Adjustment: 1d4 = 2 -> Ulf healed 2 HP
+  Ulf regains 6 HP from Cell Adjustment, now 56/76 HP
+    T'Sharr spends 15 PSP (53 -> 38)
+At rest: T'Sharr casts Cell Adjustment on Ulf (33 PSP left)
+Cell Adjustment: 1d4 = 2 -> Ulf healed 2 HP
+At rest: T'Sharr casts Cell Adjustment on T'Sharr (28 PSP left)
+Cell Adjustment: 1d4 = 1 -> T'Sharr healed 1 HP
+  T'Sharr regains 1 HP from Cell Adjustment, now 55/73 HP
+  Ulf regains 2 HP from Cell Adjustment, now 58/76 HP
+    T'Sharr spends 10 PSP (38 -> 28)
+At rest: T'Sharr casts Cell Adjustment on T'Sharr (23 PSP left)
+Cell Adjustment: 1d4 = 2 -> T'Sharr healed 2 HP
+  T'Sharr regains 2 HP from Cell Adjustment, now 57/73 HP
+    T'Sharr spends 5 PSP (28 -> 23)
+At rest: T'Sharr casts Cell Adjustment on Ulf (18 PSP left)
+Cell Adjustment: 1d4 = 2 -> Ulf healed 2 HP
+At rest: T'Sharr casts Cell Adjustment on T'Sharr (13 PSP left)
+Cell Adjustment: 1d4 = 4 -> T'Sharr healed 4 HP
+  T'Sharr regains 4 HP from Cell Adjustment, now 61/73 HP
+  Ulf regains 2 HP from Cell Adjustment, now 60/76 HP
+    T'Sharr spends 10 PSP (23 -> 13)
+At rest: T'Sharr casts Cell Adjustment on Ulf (8 PSP left)
+Cell Adjustment: 1d4 = 3 -> Ulf healed 3 HP
+  Ulf regains 3 HP from Cell Adjustment, now 63/76 HP
+    T'Sharr spends 5 PSP (13 -> 8)
+At rest: T'Sharr casts Cell Adjustment on Ulf (3 PSP left)
+Cell Adjustment: 1d4 = 4 -> Ulf healed 4 HP
+At rest: Railune casts Cell Adjustment on T'Sharr (45 PSP left)
+Cell Adjustment: 1d4 = 2 -> T'Sharr healed 2 HP
+  T'Sharr regains 2 HP from Cell Adjustment, now 63/73 HP
+  Ulf regains 4 HP from Cell Adjustment, now 67/76 HP
+    T'Sharr spends 5 PSP (8 -> 3)
+    Railune spends 5 PSP (50 -> 45)
+At rest: Railune casts Cell Adjustment on T'Sharr (40 PSP left)
+Cell Adjustment: 1d4 = 3 -> T'Sharr healed 3 HP
+At rest: Railune casts Cell Adjustment on Ulf (35 PSP left)
+Cell Adjustment: 1d4 = 1 -> Ulf healed 1 HP
+  T'Sharr regains 3 HP from Cell Adjustment, now 66/73 HP
+  Ulf regains 1 HP from Cell Adjustment, now 68/76 HP
+    Railune spends 10 PSP (45 -> 35)
+Message: THE PARTY RESTS
+T'Sharr rests 8 hours: +3, +5 (CON 19) = +8 (+7 was enough for full health), now 73/73 HP
+Ulf rests 8 hours: +3, +5 (CON 20) = +8, now 76/76 HP
+Railune rests 8 hours: already at full health, now 33/33 HP
+    T'Sharr regains 50 PSP (3 -> 53)
+    Railune regains 15 PSP (35 -> 50)
+The party rested 8 hours.
