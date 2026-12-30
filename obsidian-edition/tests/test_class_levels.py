@@ -109,6 +109,15 @@ class ClassLevelTests(unittest.TestCase):
                     self.assertEqual(row["Attacks, chosen weapon"], text(chosen))
                     self.assertEqual(row["Attacks, other weapons"], text(other))
 
+    def test_a_fighters_second_weapon(self):
+        """Its attacks from the 13th and the 21st level, as the text after the table tells."""
+        with open(os.path.join(HERE, "CHARACTERS.md"), encoding="utf-8") as f:
+            text = " ".join(f.read().split())
+        m = re.search(r"second choice gives (\d)/2 attacks from level (\d+) and (\d)/2 from level (\d+)", text)
+        self.assertEqual((int(m[1]), int(m[2])), (specialize.attacks(5, specialize.SPECIAL), specialize.SECOND_FROM))
+        self.assertEqual((int(m[3]), int(m[4])), (specialize.attacks(5, specialize.GRAND),
+                                                  specialize.SECOND_FROM + specialize.GRAND_MASTERY - 1))
+
     def test_a_rangers_bow(self):
         shots = {n: tuple(map(int, m.groups())) for n, row in self.rows("ranger").items()
                  if (m := re.search(r"bow (\d) times a round, instead of (\d)", row["What is new"]))}

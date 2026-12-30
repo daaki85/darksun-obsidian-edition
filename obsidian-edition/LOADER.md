@@ -60,7 +60,7 @@ The journal follows your saves. Load an earlier save and it goes back to that po
 - **Save...** writes what you see to a text file. **Open the folder** shows the file that holds the journals of all your games.
 - **Keep a journal** turns recording on and off. While it is off, the old entries stay, and you see only this session's conversations.
 
-**Quests.** The unfinished ones come first. A quest shows only once your party has it, so the list gives nothing away. Good deeds that nobody asked for appear when they are done. The list has more than 70 quests and deeds in Shattered Lands and 45 in Wake, but not every small errand. With no game running, you see the quests as the Loader last read them.
+**Quests.** The unfinished ones come first. A quest shows only once your party has it, so the list gives nothing away. Good deeds that nobody asked for appear when they are done. The list has more than 70 quests and deeds in Shattered Lands and 46 in Wake, but not every small errand. With no game running, you see the quests as the Loader last read them.
 
 **Speakers.** The games show a face but no name. The Loader adds the name where it can tell. Two people who share a face may show as both names, or as a role such as Guard. Text without a face is Narration. To name a speaker yourself, right-click the name, or click **Name speaker...** for the last one who spoke. Leave the name empty to undo it.
 
@@ -137,7 +137,7 @@ The [squares in reach](FEATURES.md#squares-in-reach) (**R** in a fight) and [sho
 | Day and night: outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map | on | at once (which wandering foes come at which hour: next start) | [Day and night](FEATURES.md#day-and-night) |
 | Steady pace: the party walks at full speed on a busy map, because the game leaves out some pictures instead of slowing down (from the next start) | on | next start | [Game speed](FEATURES.md#game-speed) |
 
-**Rules and characters**
+**Rules and characters** *(spoilers: from here on, the names of some options give away people, places and events in both games)*
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
@@ -151,13 +151,7 @@ The [squares in reach](FEATURES.md#squares-in-reach) (**R** in a fight) and [sho
 | Fuller starting gear: new characters, and the game's own party, also get the melee weapon, missile weapon and leather armour that they lack, if their class may use them. Thri-kreen get nothing more. | on | new characters (the game's own party: in a new game) | [Starting gear](FEATURES.md#fuller-starting-gear) |
 | Enemies cast their strongest spells. The original games never let them. In Shattered Lands, druids cast Flame Strike. In Wake of the Ravager, strong wizards cast Chain Lightning, high templars cast Blade Barrier and Firestorm, and the Lord Warrior casts spells up to Meteor Swarm. | on | at once. In Wake of the Ravager, it starts with the next spell an enemy picks. In Shattered Lands, an enemy that has already had a turn changes in its next fight | [Strongest spells](FEATURES.md#the-enemies-strongest-spells) |
 
-*Spoilers: the names of these options give away some people, places and events in both games.*
-
-**New content** (the tab's note: "The new people, quest, arena bout and items come
-from the next start, in places your party hasn't visited yet. A saved game keeps
-the people you have met and the items you were given. The new spells and
-defilers' scrolls change at once. In Wake of the Ravager, the new spells change
-from its next start.")
+**New content**
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
@@ -185,7 +179,7 @@ Loader window opened from it they are greyed out.
 | Wide view: shows the map around the game's own view, in a 16:9 window. When it is off, you see only the game's own 4:3 picture. | on. When it is off, the next six settings are greyed out | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Smooth scrolling: the wide map glides between the game's scroll steps | on | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Full color light: night, rooms, torches and lanterns in more than the game's 256 colors | on | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
-| Lighter map in Wake of the Ravager: ground, walls and objects closer to Shattered Lands | on | next start (of the sequel) | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| Lighter map in Wake of the Ravager: ground, walls and objects closer to Shattered Lands | on | next start (of the sequel); needs Full color light | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Richer map colors: glowing lava and fires, deeper water, taller cliffs, varied sand and stone (needs Full color light) | on | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Map zoom at the start | the last one used | next start | 2x, 3x, 4x or 5x: [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Wake of the Ravager's map edge | every frame | next start (of the sequel) | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |

@@ -18,7 +18,7 @@ looks different there. To play in DOSBox instead, see [DOSBox-X or GOG's DOSBox]
 
 ## The program and the mod
 
-![Shattered Lands in the wide view: a fight in Mikquetzl's temple, with the combat log at the bottom right](docs/recompiled-wide-view.png)
+![Shattered Lands in the wide view: the party at the gate of the opening arena, with the combat log at the bottom right](docs/recompiled-wide-view.png)
 
 [Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) contains no part of the games. It builds each one on your
 computer, from your own copy, and from then on that game runs by itself.
@@ -207,18 +207,18 @@ Without the mod you see the game's own screen in the middle of the window.
 
 ## Its switches on the Options tab
 
-They are in the section **Dark Sun Recompiled**, for both games, and count from the next start. DOSBox doesn't use them. As long as you
+They are in the section **Dark Sun Recompiled**, for both games, and count from the next start. DOSBox doesn't use them.
+[The Options tab's table](LOADER.md#the-options-tab-at-a-glance) shows which are on from the start. As long as you
 leave a switch alone, the program goes by its own settings file, `dsun.ini`.
 
-- **Wide view** (on): the map fills a 16:9 window. Switched off, you see the game's own 4:3 picture, and **Game window** offers its sizes.
-- **Smooth scrolling** (on): the map glides. Switched off, it moves in the game's own small jumps.
-- **Full color light** (on): night, dusk, rooms, torches and lanterns are lit in more than the game's 256 colours, and a flame's light
-  fades out softly. Shadows, dust and hidden figures are soft too. Switched off, all of it looks as it does in DOSBox.
-  Lights then reach only as far as in DOSBox too, which matters [when you attack at night](PLAYER-GUIDE.md#hitting).
-- **Lighter map in Wake of the Ravager** (on): the sequel's ground, walls and objects are lighter and a little warmer, closer to Shattered
-  Lands. People and creatures keep their colours. It needs **Full color light**. Switched off, the map is as dark as in DOSBox.
-- **Richer map colors** (on): lava and fires glow, water gets deeper away from its shore, cliffs look taller, and sand, bricks and paving vary a
-  little in colour. Nothing changes its shape or place. It needs **Full color light**. Switched off, the maps have their old colours.
+- **Wide view**: the map fills a 16:9 window. Switched off, you see the game's own 4:3 picture, and **Game window** offers its sizes.
+- **Smooth scrolling**: the map glides. Switched off, it moves in small jumps.
+- **Full color light**: night, rooms, torches and lanterns are lit in more than the game's 256 colours. Switched off, all of it looks as it
+  does in DOSBox. Lights then reach only as far as in DOSBox too, which matters [when you attack at night](PLAYER-GUIDE.md#hitting).
+- **Lighter map in Wake of the Ravager**: the ground, walls and objects are lighter, closer to Shattered Lands. People and creatures keep
+  their colours. It needs **Full color light**.
+- **Richer map colors**: lava and fires glow, deep water is darker, cliffs look taller, and sand and stone vary a little in colour. Nothing
+  changes its shape or place. It needs **Full color light**.
 - **Map zoom at the start** (the last one used): 2x, 3x, 4x or 5x. The wheel still zooms while you play.
 - **Wake of the Ravager's map edge** (every frame): how often the outer part of the sequel's map is drawn. If the map runs slowly on your
   computer, choose 20 or 15 times a second.

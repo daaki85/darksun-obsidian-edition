@@ -13,6 +13,7 @@ kits by class, see [Characters](CHARACTERS.md#kits).
 ## Contents
 
 - [Choosing a first kit](#choosing-a-first-kit)
+- [Choosing a kit](#choosing-a-kit)
 - [Fighter kits](#fighter-kits)
 - [Gladiator kits](#gladiator-kits)
 - [Ranger kits](#ranger-kits)
@@ -22,7 +23,6 @@ kits by class, see [Characters](CHARACTERS.md#kits).
 - [Druid kits](#druid-kits)
 - [Psionicist kits](#psionicist-kits)
 - [Multiclass kits](#multiclass-kits)
-- [Choosing a kit](#choosing-a-kit)
 - [Starting gear](#starting-gear)
 - [The kits in play](#the-kits-in-play)
   - [A warrior's THAC0](#a-warriors-thac0)
@@ -43,7 +43,20 @@ Try one of these if you want a benefit you can use without learning another set 
 - **[Healer](#healer)** suits a water cleric in place of the druid in the [example party](CHARACTERS.md#making-a-party).
   Choose **WATER** first. Your cures heal more, but you give up some harmful spells and can't use a second weapon.
 
-Read the gains and costs in your class's table, then [choose your kit](#choosing-a-kit).
+Read the gains and costs in your class's table below.
+
+## Choosing a kit
+
+1. On the creation screen, click **KITS**. It is the last line of the list under the classes, below the clerical spheres or
+   the psionic disciplines. A new character has **NO KIT**. Click that line to clear it, then click the kit you want. To
+   change your mind, click the marked kit first.
+2. An Elementalist then goes back to **CLERICAL SPHERE** and clicks a second sphere. Click it again to clear it. If you clear
+   the first sphere, the second goes too.
+3. Look at the hit points and psionic points. They change when you take or drop the Battle Mage, the Arcanist or the Mind
+   Warrior. Then click **DONE**, and choose a weapon if the game asks for one.
+
+A new roll of the dice keeps the kit, and another class clears it. **EDIT** on a finished character keeps the weapon specs
+as long as the class and the kit stay the same. If you change either, the game asks for it again.
 
 ## Fighter kits
 
@@ -287,8 +300,7 @@ From the fourth change of the day on, you must save against spells each time you
 failed that day makes the next one 1 harder. If you fail, you stay a beast until the fight ends, and you can't use spells,
 powers or items.
 
-A Wanderer in an older save is a Shapeshifter now. The Wanderer's resistance to fire and cold is gone, and so is the worse
-AC.
+A Wanderer in an older save becomes a Shapeshifter.
 
 ## Psionicist kits
 
@@ -446,19 +458,6 @@ Wild Fighting begins by itself at the start of every fight, and of every wave in
 Constitution minus 4. If the roll is that or lower, you get the extra attack and the damage, which counts for missiles too. A
 20 always fails. The penalties come either way, but they never make your AC worse than 10.
 
-## Choosing a kit
-
-1. On the creation screen, click **KITS**. It is the last line of the list under the classes, below the clerical spheres or
-   the psionic disciplines. A new character has **NO KIT**. Click that line to clear it, then click the kit you want. To
-   change your mind, click the marked kit first.
-2. An Elementalist then goes back to **CLERICAL SPHERE** and clicks a second sphere. Click it again to clear it. If you clear
-   the first sphere, the second goes too.
-3. Look at the hit points and psionic points. They change when you take or drop the Battle Mage, the Arcanist or the Mind
-   Warrior. Then click **DONE**, and choose a weapon if the game asks for one.
-
-A new roll of the dice keeps the kit, and another class clears it. **EDIT** on a finished character keeps the weapon specs
-as long as the class and the kit stay the same. If you change either, the game asks for it again.
-
 ## Starting gear
 
 When you click **DONE**, you get your class's gear, fitted to your kit. What the kit forbids is swapped or taken away, and the
@@ -499,7 +498,7 @@ their bows. An Elementalist can use the weapons of both spheres.
 ## Kits' spell slots
 
 A slot is one spell that you can cast before you rest. In each cell the first number is for spell level 1, the next for level
-2, and so on. A dash means none. Slots for a high Wisdom come on top. Shattered Lands stops at level 11 for preservers and
+2, and so on. A dash means none, or a level that the kit's class can't reach. Slots for a high Wisdom come on top. Shattered Lands stops at level 11 for preservers and
 clerics, at 10 for rangers and at 13 for thieves, so the rows below are for Wake of the Ravager. Compare them with
 [the classes' usual slots](MAGIC.md#spell-slots).
 
@@ -530,11 +529,11 @@ clerics, at 10 for rangers and at 13 for thieves, so the rows below are for Wake
 | 23 | 4 4 4 4 4 4 4 4 2 1 | 9 9 9 9 9 6 3 2 1 | 8 8 8 8 8 6 2 1 | 3 2 2 | 4 4 3 2 | 6 6 6 5 4 2 |
 | 24 | 4 4 4 4 4 4 4 4 3 1 | 9 9 9 9 9 7 3 2 1 | 8 8 8 8 8 7 2 1 1 | 3 2 2 | 4 4 3 2 | 6 6 6 6 5 3 |
 | 25 | 4 4 4 4 4 4 4 4 4 1 | 9 9 9 9 9 8 3 2 2 | 8 8 8 8 8 7 3 2 1 | 3 2 2 | 4 4 3 2 | 7 7 6 6 6 4 2 |
-| 26 | 5 5 5 5 4 4 4 4 4 2 | 9 9 9 9 9 8 4 3 2 1 | 8 8 8 8 8 8 3 2 1 | 3 2 2 | 4 4 3 2 | 7 7 7 7 6 5 3 |
-| 27 | 5 5 5 5 5 5 5 4 4 2 | 9 9 9 9 9 9 4 3 2 1 | 8 8 8 8 8 8 4 3 1 | 3 2 2 | 4 4 3 2 | 7 7 7 7 6 5 3 |
-| 28 | 5 5 5 5 5 5 5 5 5 2 | 9 9 9 9 9 9 5 4 2 1 | 8 8 8 8 8 8 5 3 2 | 3 2 2 | 4 4 3 2 | 7 7 7 7 6 5 3 |
-| 29 | 6 6 6 6 5 5 5 5 5 3 | 9 9 9 9 9 9 6 4 3 1 | 8 8 8 8 8 8 6 3 2 1 | 3 2 2 | 4 4 3 2 | 7 7 7 7 6 5 3 |
-| 30 | 6 6 6 6 6 6 6 5 5 3 | 9 9 9 9 9 9 7 4 3 2 | 8 8 8 8 8 8 7 3 2 2 | 3 2 2 | 4 4 3 2 | 7 7 7 7 6 5 3 |
+| 26 | — | 9 9 9 9 9 8 4 3 2 1 | 8 8 8 8 8 8 3 2 1 | 3 2 2 | 4 4 3 2 | 7 7 7 7 6 5 3 |
+| 27 | — | 9 9 9 9 9 9 4 3 2 1 | 8 8 8 8 8 8 4 3 1 | — | — | 7 7 7 7 6 5 3 |
+| 28 | — | 9 9 9 9 9 9 5 4 2 1 | 8 8 8 8 8 8 5 3 2 | — | — | 7 7 7 7 6 5 3 |
+| 29 | — | 9 9 9 9 9 9 6 4 3 1 | 8 8 8 8 8 8 6 3 2 1 | — | — | — |
+| 30 | — | 9 9 9 9 9 9 7 4 3 2 | 8 8 8 8 8 8 7 3 2 2 | — | — | — |
 
 Crusaders and Elementalists get a cleric's extra slots for Wisdom. Justifiers, Seekers and Shinobi get none. A kit that costs
 one slot at each spell level can leave you with none at some of them. Kits that aren't in the table keep their class's usual
@@ -555,20 +554,18 @@ over, rest once to get the slots.
 
 ## Past 13th level
 
-Only Wake of the Ravager has [these levels](CHARACTERS.md#in-wake-of-the-ravager). This is what they bring to a kit:
+Only Wake of the Ravager has [these levels](CHARACTERS.md#in-wake-of-the-ravager). The [slots](#kits-spell-slots) are in the table above. This is what else they bring to a kit:
 
 | Kit | Past Shattered Lands' levels |
 |---|---|
 | [Ravager](#ravager) | base AC 2 at 11th and 12th level, 1 at 13th and 14th, and 0 from 15th |
 | [Grove Warden](#grove-warden) | AC still improves by 1 every 3 druid levels: by 5 in all at 15th, 6 at 18th, and so on |
 | Battle Mage, Crusader, Mind Warrior | from 13th level in the kit's class, 5/2 attacks a round with the chosen weapon ([Weapon specs](WEAPON-SPECS.md#attacks-a-round)) |
-| [Seeker](#seeker), [Shinobi](#shinobi) | spell slots 3 3 3 1 at 14th level, 4 4 3 1 at 15th and 4 4 3 2 from 16th. The casting level stops at 11 |
-| [Shinobi](#shinobi) | from 21st level, the casting level is the thief level less 5, with no limit. [Spells of level 5](#kits-spell-slots) come then, level 6 at 23rd and level 7 at 25th |
+| [Seeker](#seeker) | the casting level stops at 11 |
+| [Shinobi](#shinobi) | until 21st level the casting level stops at 11. From then on it is the thief level less 5. Spells of level 5 come at 21st, level 6 at 23rd and level 7 at 25th |
 | Any other thief who isn't also a preserver | from 21st, a thief's illusions ([Magic: spell slots](MAGIC.md#spell-slots)) |
-| [Justifier](#justifier) | more slots, up to 3 2 2 from 16th level. The casting level stops at 7 |
+| [Justifier](#justifier) | the casting level stops at 7 |
 | [Spellarcher](#spellarcher) | spell arrows +3 from its 13th preserver level |
-| [Elementalist](#elementalist) | a slot for 7th-level spells at 14th level, as any cleric gets |
-| Battle Mage, Crusader, Elementalist | more slots up to the highest level of their class, from its tables ([Kits' spell slots](#kits-spell-slots)) |
 | Battle Mage, Arcanist | past 10th level, a fixed number of hit points at each level: 2 for a Battle Mage, and 1 for an Arcanist, the same as any preserver. In Shattered Lands both get 1 at 11th level |
 | Gladiator, fighter (and Myrmidon) | a gladiator gets one more weapon spec every 4 levels past 9th. A fighter gets a second one at 13th level, and a Myrmidon a third ([Weapon specs](WEAPON-SPECS.md#past-13th-level)) |
 
@@ -587,7 +584,7 @@ no armour. A Twin-blade and a Battle Dancer start in leather too.
 
 ## Changing class
 
-A human of level 3 or higher can change class. Right-click the portrait and choose **DUAL**. A character with no kit is then
+A human of level 3 or higher can change class, with [high enough scores](CHARACTERS.md#ability-scores). Right-click the portrait and choose **DUAL**. A character with no kit is then
 asked for one. Click **KIT: NONE** to go on without. An Elementalist also picks **SPHERE 2**, and some classes and kits choose
 [a weapon spec](WEAPON-SPECS.md#changing-class).
 
