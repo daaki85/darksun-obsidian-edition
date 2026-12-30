@@ -29,3 +29,16 @@ Celgor got 500 HP and each foe 1 HP (a memory edit), so that he killed all three
 - The party is on side 4, no side, while the fight is on (creature +1Dh).
 - No script of Wake sets a creature's side (field 23 in the 350 scripts of its GPLDATA.GFF).
 - In the original the opening waits for a click of the game's pointer on the message: `click.py 160 20`, not a bare click of the display's.
+- The party's next fight still pays: a sand howler worth 420, killed by three living members, gave 140 each before their bonuses. The dead one got nothing.
+
+## The I key (1975)
+
+Both games, the inventory opened with I. DSCLOG 38d36b71, DSCLOG2 dc8c0fe1.
+
+| Pressed in the inventory | I then, before | I then, with the fix |
+| --- | --- | --- |
+| Escape on an item's description | nothing | the map |
+| 2, the second member | nothing | the map |
+| V, View Character | the inventory (the game's) | the same |
+
+- E, C and U also lead to other screens, and I leads back from them (seen in Shattered Lands before the fix).
