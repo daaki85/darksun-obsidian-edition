@@ -1867,6 +1867,9 @@ The code sits in the programs' own bytes: routines of the game's written shorter
   hour, as Aid's. Vampiric Touch shares the routine and stays as it was.
 - **Graft Weapon** (p. 60): +1 damage after Enlarge.
 - **Project Force** (p. 41): the record's save (`project_force_save` and `breath_save_kind`: no kind of Shattered Lands' gave the breath save; the sequel's `project_force_breath`), breath weapon for half.
+  The game adds the AC after the save and before the halving. It asked for the AC as from behind, without DEX and shield; `project_force_front`
+  asks for it as from the front (79D0Dh, the sequel's 83502h). The dice log holds the save's line back for that AC (`_hold_force`), which
+  comes as the next record, so its number is the damage that lands.
 - **Ballistic Attack** (p. 42): rolls to hit by the helpers' `th_missiles`, with the
   [spells that do](#spells-roll-to-hit).
 - **Inertial Barrier** (p. 46): rolls the attacker's own dice, without pluses, and takes them off missiles, Ballistic

@@ -639,6 +639,12 @@ class PendingCure(NamedTuple):
     at: float
 
 
+class HeldForce(NamedTuple):
+    target: Optional[int]  # the combatant
+    line: Callable[[], str]
+    at: float
+
+
 class AcDetail(NamedTuple):
     base: int  # from the character sheet
     armour: int  # armour and shields (and spells that stand in for armour)
@@ -689,6 +695,7 @@ class DiceLog:
         self._dice_at: Dict[Tuple[int, ...], float] = {}  # (when each was last added to: DICE_GAP)
         self._pending: List[PendingDice] = []
         self._held_cure: Optional[PendingCure] = None
+        self._held_force: Optional[HeldForce] = None  # (a Project Force's save, waiting for the target's AC)
         self._out_cold: Dict[int, bool] = {}  # creature index -> Out Cold when last looked at
         self._psp: Dict[int, int] = {}  # party member -> PSP when last looked at
         # party member -> (name, scores) last reported, and a change seen once (reported when it holds)
@@ -1038,7 +1045,7 @@ class DiceLog:
 
     def _forget_partial_rolls(self) -> None:
         """Drop partial dice, saves and initiative when attaching or losing entries from the ring."""
-        self._held_cure = None
+        self._held_cure = self._held_force = None
         self._dice.clear()
         self._dice_at.clear()
         self._save_rolls.clear()
@@ -4136,6 +4143,8 @@ class DiceLog:
                 out.append(f"Dice: {p.text}")
         if self._held_cure and (force or now - self._held_cure.at >= PENDING_SECONDS):
             out += self._finish_cure()
+        if self._held_force and (force or now - self._held_force.at >= PENDING_SECONDS):
+            out += self._finish_force()
         return out
 
     def _describe(self, e: Entry, show_all: bool, now: float) -> List[str]:
@@ -4477,8 +4486,11 @@ class DiceLog:
         return unhurt + out + danced
 
     def _describe_entry(self, e: Entry, show_all: bool, now: float) -> List[str]:
+        return self._finish_force(e) + self._describe_kind(e, show_all, now)
+
+    def _describe_kind(self, e: Entry, show_all: bool, now: float) -> List[str]:
         if e.kind == KIND_SAVE:
-            return self._save(e)
+            return self._save(e, now)
         if e.kind == KIND_AC:
             return self._ac(e, show_all)
         if e.kind == KIND_ITEM:
@@ -6364,7 +6376,8 @@ class DiceLog:
         index = e.parent_local(-6)
         pending = self._flush_spell(self.game.barrier(spell, target))
         if natural == 1:
-            return pending + [self._save_line(target, caster, spell, index, natural, None, needed)]
+            return pending + self._hold_force(
+                spell, target, now, lambda: self._save_line(target, caster, spell, index, natural, None, needed))
         self._save_rolls[(e.ss, e.parent_bp)] = natural
         return pending
 
@@ -6377,14 +6390,14 @@ class DiceLog:
             return game.NPP_SAVE_RECORD
         return spell
 
-    def _save(self, e: Entry) -> List[str]:
+    def _save(self, e: Entry, now: float = 0.0) -> List[str]:
         total, needed = e.raw & 0xFF, e.raw >> 8
         natural = self._save_rolls.pop((e.ss, e.bp), None)
         spell, target, caster = e.arg(0x0A), e.arg(6), e.arg(8)
         spell = self._npp_save(spell, e.frame)
         self._unreached.rolled(spell)
-        return self._flush_spell(self.game.barrier(spell, target)) + [
-            self._save_line(target, caster, spell, e.local(-6), natural, total, needed)]
+        return self._flush_spell(self.game.barrier(spell, target)) + self._hold_force(
+            spell, target, now, lambda: self._save_line(target, caster, spell, e.local(-6), natural, total, needed))
 
     def _dispel(self, e: Entry, roll: int) -> List[str]:
         """One effect's chance against Dispel Magic."""
@@ -6599,6 +6612,31 @@ class DiceLog:
                     f"{g.spell_name(spell)}: d100 = {roll} -> {'stopped' if roll <= resistance else 'not stopped'}"]
         return [f"{g.combatant_name(target)} magic resistance {resistance}%{detail} vs "
                 f"{g.spell_name(spell)}: d100 = {roll} -> {'resisted' if roll <= resistance else 'not resisted'}"]
+
+    def _hold_force(self, spell: int, target: Optional[int], now: float, line: Callable[[], str]) -> List[str]:
+        """A saving throw's LINE, kept back for a Project Force with its damage rolled: the game works out the
+        target's AC, and adds it, straight after the save."""
+        if spell != game.PSIONIC_FIRST + game.PROJECT_FORCE_POWER or not self._last_damage or self._last_damage[0] != spell:
+            return [line()]
+        self._held_force = HeldForce(target, line, now)
+        return []
+
+    def _finish_force(self, e: Optional[Entry] = None) -> List[str]:
+        """The save held for a Project Force, its damage with the AC in it where E, the record after it, is the
+        target's AC (issue 1976: a 4 against AC 10 read "full damage, 4", and 14 HP were lost)."""
+        held, self._held_force = self._held_force, None
+        if held is None:
+            return []
+        if e is None or e.kind != KIND_AC or e.arg(6) != held.target or not self._last_damage:
+            return [held.line()]
+        spell, die = rolled = self._last_damage
+        ac = e.raw if e.raw < 0x8000 else e.raw - 0x10000
+        self._last_damage = (spell, max(die + ac, 0))  # (a good AC takes from it, down to none)
+        for i in range(len(self._recent_damage) - 1, -1, -1):
+            if self._recent_damage[i] == rolled:
+                self._recent_damage[i] = self._last_damage  # (what its HP loss is looked for by)
+                break
+        return [f"{held.line()} ({die} rolled, AC {ac})"]
 
     def _flush_spell(self, spell: int) -> List[str]:
         """Dice rolled just before a spell's saving throws belong to that spell."""

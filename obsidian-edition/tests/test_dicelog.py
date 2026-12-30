@@ -1862,6 +1862,41 @@ class SaveTests(unittest.TestCase):
             log.game.spell_damage = lambda spell, rule=rule: rule
             self.assertTrue(log.describe(e)[0].endswith("damage: 1d6 = [6] = 6, plus the target's AC"), log.describe(e))
 
+    def force(self, die, total, needed=14, natural=None):
+        """A log with a Project Force's DIE at the stalker told, then its save (a natural 1's has no probe)."""
+        log, spell = make_game(), game.PSIONIC_FIRST + game.PROJECT_FORCE_POWER
+        self.damage_formula(log, spell, 0x01, 0x01, 0x06)
+        log.game.spell_damage = lambda spell: game.SpellDamage(1, 0, 0, 1, 0, 6)
+        log.describe(entry(raw_for(die, 6), dicelog.DICE_SITE, words(0, 0, 1, 6), words(0, 0, spell, 3),
+                           parent_code=dicelog.SPELL_DAMAGE_RETURN), now=1.0)
+        self.assertEqual(log.describe(self.save_roll(log, natural or total, spell=spell), now=1.0), [])
+        if natural != 1:
+            self.assertEqual(log.describe(self.probe(total, needed=needed, spell=spell), now=1.0), [])
+        return log
+
+    def test_project_force_save_counts_the_ac(self):
+        """The save's line has the damage as it lands, with the AC the game adds after the save (issue 1976)."""
+        ac = lambda value, who=0x29: entry(value, frame=words(0, 0, who, who, 1), kind=KIND_AC)
+        for die, total, natural, value, said in (
+                (4, 9, None, 10, "failed: full damage, 14 (4 rolled, AC 10)"),
+                (5, 15, None, 10, "saved: half damage, 7 of 15 (5 rolled, AC 10)"),
+                (4, 1, 1, 10, "failed: full damage, 14 (4 rolled, AC 10)"),
+                (4, 9, None, -3, "failed: full damage, 1 (4 rolled, AC -3)"),
+                (2, 9, None, -3, "failed: full damage, 0 (2 rolled, AC -3)")):
+            log = self.force(die, total, natural=natural)
+            lines = log.describe(ac(value & 0xFFFF), now=1.0)
+            self.assertEqual([line.split(" -> ")[1] for line in lines], [said])
+            self.assertEqual(log._recent_damage[-1][1], max(die + value, 0))  # (what the HP loss is looked for by)
+
+    def test_project_force_save_without_the_ac(self):
+        """No AC after the save (the ring lost it): the line still comes, before the next record's or in a while."""
+        log = self.force(4, 9)
+        self.assertEqual(log.flush(1.5), [])
+        self.assertTrue(log.flush(3.0)[0].endswith("failed: full damage, 4"))
+        log = self.force(4, 9)
+        self.assertTrue(log.describe(entry(5, frame=words(0, 0, 1, 1, 1), kind=KIND_AC), now=1.0)[0].endswith("full damage, 4"))
+        self.assertEqual(log.flush(9.0), [])
+
     def test_acid_each_round(self):
         log = make_game()
         e = [entry(raw_for(f, 4), dicelog.DICE_SITE, words(0, 0, 2, 4), words(0, 0, 0x29, 1),
