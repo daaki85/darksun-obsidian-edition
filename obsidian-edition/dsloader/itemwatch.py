@@ -117,7 +117,9 @@ class ItemWatch:
 
     def bought(self, data, now: float) -> List[str]:
         """Every pass, before check: the line for what the party has just bought in a shop, if anything."""
-        got = self._purchases.look(data, now, self._seen)
+        # (no packs is not the same as packs not looked at yet: a party may carry nothing)
+        known = self._seen or (self._started and self._bulk is None)
+        got = self._purchases.look(data, now, self._seen if known else None)
         if got is None:
             return []
         for item in got.items:  # (theirs, though still on the pointer: no gift once put down, and SELL may take it)
