@@ -1556,7 +1556,7 @@ and its words 188–195, the story a party brings (`carried.WORDS`)
 | | Words | Long numbers | Flags in all |
 | --- | --- | --- | --- |
 | Shattered Lands | 147–189 and 194 (`SAVE` 30), 704 flags | 7–16 (`SAVE` 31), 320 | 1,024 |
-| Wake of the Ravager | 151–159, 166, 167 and 169–185 (`SAVE` 31), 448 flags | 16 (`SAVE` 32), 32 | 480 |
+| Wake of the Ravager | 151–159 and 166–185 (`SAVE` 31), 464 flags | 16 (`SAVE` 32), 32 | 496 |
 
 **Who has which.** The maps that ship take the long numbers first, then the words from the last (194, 189 and down), and
 leave 147 to 163 to a player's own: 2.21.7's editor gave those out from 147, and a save made on such a map would have its

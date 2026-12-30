@@ -4,6 +4,7 @@ Ravager's files (DSUN_WOTR), the game's own scripts turned to it."""
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from dsloader import dataitems, gff, gpl, kalzith, ravager, ravscripts  # noqa: E402
@@ -12,6 +13,19 @@ from dsloader import housegazit as hg  # noqa: E402
 RAV = os.environ.get("DSUN_WOTR", "")
 JUMPS = (0x13, 0x3E, 0x3F, 0x63, 0x64)
 SETS = lambda kind, n: ("var", {"flag": 13, "number": 7}[kind], n)  # noqa: E731
+
+
+def numbers(term):
+    """The saved numbers read or set anywhere in TERM."""
+    if isinstance(term, tuple) and len(term) == 3 and term[0] == "var" and term[1] & 127 == 7:
+        yield term
+    elif isinstance(term, gpl.Op):
+        yield from numbers(term.args)
+    elif isinstance(term, (tuple, list)):
+        for part in term:
+            yield from numbers(part)
+
+
 LINES = [value for name, value in vars(hg).items() if name.isupper() and isinstance(value, str) and " " in value]
 
 
@@ -47,7 +61,7 @@ class Scripts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         with open(os.path.join(RAV, ravager.SCRIPT_FILE), "rb") as f:
-            data = f.read()
+            data = cls.data = f.read()
         fixed, cls.done = ravscripts.script_fixed(data)
         without, cls.left = ravscripts.script_fixed(data, skip={hg.SKIP})
         cls.game, _ = gpl.load_scripts(data)
@@ -89,11 +103,43 @@ class Scripts(unittest.TestCase):
         added = [(at, script) for _, at, script in kalzith.ENTRY.iter_unpack(after[len(before):])]
         self.assertCountEqual(added, [(hg.AT[part], hg.SCRIPT) for part in hg.TRIGGERS])
 
-    def test_our_number_and_flag_are_free(self):
+    def test_our_flags_are_free(self):
         for key, code in self.game.items():
             for op in gpl.walk(gpl.decode(code, self.types)):
-                for used in (SETS("number", hg.GARZAK), SETS("flag", hg.PAID), ("var", 135, hg.GARZAK), ("var", 141, hg.PAID)):
+                for used in (kind for flag in (hg.PAID, *hg.STEPS) for kind in (SETS("flag", flag), ("var", 141, flag))):
                     self.assertNotIn(used, op.args, f"{key} at {op.at:X}h")
+
+    def test_no_number_the_area_editor_gives_out(self):
+        """A player's own map may count in any of them, so a save from before the quest can hold anything there."""
+        from dsloader import areastory
+        for key in self.changed:
+            for old in (self.game, self.scripts):
+                read = {v[2] for op in gpl.walk(gpl.decode(old.get(key, b""), self.types)) for v in numbers(op.args)}
+                if old is self.game:
+                    before = read
+            self.assertEqual((read - before) & areastory.POOLS["wotr"], set(), key)
+
+    def test_garzaks_steps(self):
+        """Each step taken sets those before it and clears none; the tests tell every step from its neighbours."""
+        reads = lambda test, flags: eval(" ".join(  # noqa: E731
+            t if isinstance(t, str) else str(t[1] if t[0] == "n" else int(t[2] in flags)) for t in test[1]))
+        for step in hg.STEPS:
+            flags = {f for f in hg.STEPS if hg._op(0x16, 1, ("var", 13, f)) in hg._takes(step)}
+            self.assertEqual(flags, {f for f in hg.STEPS if f <= step})
+            for other in hg.STEPS:
+                self.assertEqual(bool(reads(hg._his(other), flags)), other == step)
+                self.assertEqual(bool(reads(hg._not_at(other), flags)), other != step) if other != hg.DEAD else None
+
+    def test_without_the_quest_acar_hints_at_nothing(self):
+        """GPL 349 taken by another mod, or the quest skipped: his thanks end before the larger reward."""
+        no_hint = next(r for r in ravscripts.SCRIPT_DETOURS if r.what == ravscripts.NO_HINT)
+        with mock.patch.object(hg, "script_chunks", return_value={}):
+            taken, done = ravscripts.script_fixed(self.data)
+        self.assertNotIn(hg.SKIP, done)
+        self.assertEqual(taken, ravscripts.script_fixed(self.data, skip={hg.SKIP})[0])
+        self.assertIn(ravscripts.NO_HINT, done)
+        code = gff.read_gff(taken)["GPL ", 128]
+        self.assertNotEqual(code[no_hint.at:no_hint.at + len(no_hint.was)], no_hint.was)
 
     def test_acar_pays_once(self):
         """His reply is offered only while he hasn't paid, and the flag is set before the first gift."""

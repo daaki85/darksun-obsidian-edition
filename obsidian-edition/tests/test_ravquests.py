@@ -224,8 +224,9 @@ class ScriptTests(unittest.TestCase):
                     self.assertEqual(flags.cleared_in(cond[1]), [])
                 else:
                     self.assertTrue(any(value == cond[2] for _, _, value in flags.number_sets(cond[1])))
-        self.assertEqual({key for key, _at, _value in flags.number_sets(housegazit.GARZAK)} - {("GPL ", 137)},
-                         {("GPL ", housegazit.SCRIPT)} | {("GPL ", 163)})
+        for step in housegazit.STEPS:
+            self.assertTrue(flags.set_in(step))
+            self.assertEqual(flags.cleared_in(step), [])
 
     def test_the_storys_quests_open_and_go_on(self):
         """The main task and the torn tapestry, from their first word to their last."""

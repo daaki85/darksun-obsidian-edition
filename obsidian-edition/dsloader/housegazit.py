@@ -11,7 +11,7 @@ it. Once the party has beaten the psurlons in Acar's west wing (ravscripts' _hou
 - With Garzak dead Oredon tells what the ritual is and shuts the psurlons' way for good (flag SHUT), and Acar pays.
 - Oredon takes the jann home (flag 178) only once their camp's own quests are done, and the camp is empty then.
 
-The saved number GARZAK is his place in it. One script of ours, SCRIPT, holds the new parts; the Loader's copies of the
+The saved flags STEPS are his place in it. One script of ours, SCRIPT, holds the new parts; the Loader's copies of the
 game's scripts call it (DETOURS, MASTER). Garzak has a sheet of his own: the psurlon adept's (Terrors Beyond Tyr, p. 82).
 """
 
@@ -22,10 +22,12 @@ from . import dataitems, gff, gpl, kalzith, scriptfixes
 
 SKIP = "gazit_second_half"  # (left out whole)
 SCRIPT = 349
-GARZAK = 168  # the saved number: his place in the quest
-DUE, MET, HOME, GONE, IN_TYR, DEAD = 1, 2, 3, 4, 5, 6
 SHUT, JANN_GONE = 330, 178  # SSI's flags: the psurlons stopped (Acar pays), the jann gone home
-PAID = 790  # ours: Acar's last reward given (the game's own flags end at 762, and 806 is the last one saved)
+# Ours (the game's own flags end at 762, and 806 is the last one saved): Acar's last reward given; and Garzak's place in
+# the quest, a flag for each step, set as he takes it or passes it and never cleared. (A saved number would have been
+# simpler, but the area editor gave out every one the game leaves free: a player's own map may count in it.)
+PAID = 790
+DUE, MET, HOME, GONE, IN_TYR, DEAD = STEPS = tuple(range(791, 797))
 ROOM_OPEN, SEEN_THEM = 278, 288  # SSI's: Ikibod's puzzle solved; "I've seen psurlons there already."
 STEP, GUARDS, ROOM, SULTAN, MENDED = 78, 72, 26, 46, 85  # SSI's numbers: the quest's step, his guards, the tapestry
 #   world's room, the Sultan's story (6 Magnolia taken, 7 back), and the mended tapestry hung again (its bit 64)
@@ -88,6 +90,19 @@ def _both(*tests) -> tuple:
     return ("expr", out)
 
 
+def _his(step: int) -> tuple:
+    """Garzak is at STEP: there, and not past it."""
+    return _flag(step) if step == DEAD else _both(_flag(step), _flag(step + 1, 0))
+
+
+def _past(step: int) -> tuple:
+    return _flag(step + 1)
+
+
+def _not_at(step: int) -> tuple:
+    return ("expr", ["(", *_flag(step, 0)[1], ")", "or", "(", *_flag(step + 1)[1], ")"])
+
+
 def _far(who: int, how: str, squares: int = AWAY) -> tuple:
     return ("expr", ["(", ("op", gpl.Op(0, 0x80, [LEADER, ("n", who)])), ")", how, ("n", squares)])
 
@@ -108,6 +123,11 @@ class _Parts(kalzith._Script):
 
     def number(self, n: int, value) -> None:
         self.put(0x16, value, ("var", 7, n))
+
+    def his(self, step: int) -> None:
+        for flag in STEPS:
+            if flag <= step:
+                self.flag(flag, 1)
 
     def face(self, face: int) -> None:
         self.put(0x54, face)
@@ -196,9 +216,9 @@ def _arrival(s: _Parts) -> None:
     s.label("arrival")
     s.put(0x6D, ("label", "starry"), SCRIPT, STARRY)
     s.when(here(NOTE), lambda: s.send_off(NOTE))
-    s.when(_both(_is(GARZAK, MET, ">"), _flag(SHUT, 0)), s.dark_watch)
-    s.when(_both(_is(ROOM, IKIBOD_ROOM), _flag(ROOM_OPEN), _is(GARZAK, DUE), here(GARZAK_OBJ)), lambda: s.call("waits"))
-    s.when(_is(GARZAK, MET), s.mark)
+    s.when(_both(_past(MET), _flag(SHUT, 0)), s.dark_watch)
+    s.when(_both(_is(ROOM, IKIBOD_ROOM), _flag(ROOM_OPEN), _his(DUE), here(GARZAK_OBJ)), lambda: s.call("waits"))
+    s.when(_his(MET), s.mark)
     s.put(0x19)
 
     def waits():
@@ -216,14 +236,14 @@ def _arrival(s: _Parts) -> None:
 def _seen(s: _Parts) -> None:
     s.label("seen")
     s.put(0x1D, GARZAK_OBJ)
-    s.when(_is(GARZAK, DUE), lambda: s.tell(SEEN))
+    s.when(_his(DUE), lambda: s.tell(SEEN))
     s.put(0x31)
 
 
 def _met(s: _Parts) -> None:
     """His talk's start (GPL 112)."""
     s.label("met")
-    s.when(_is(GARZAK, DUE), lambda: s.number(GARZAK, MET))
+    s.when(_his(DUE), lambda: s.his(MET))
     s.put(0x19)
 
 
@@ -256,13 +276,13 @@ def _north_wall(s: _Parts) -> None:
         s.step(*WAY_IN)
 
         def home():
-            s.number(GARZAK, HOME)
+            s.his(HOME)
             s.when(here(GARZAK_OBJ), lambda: s.move(GARZAK_OBJ, REGION, *HOME_AT))
 
         def guarded():
             s.dark_watch()
-            s.when(_is(GARZAK, HOME, "!="), lambda: s.tell(STARS))
-            s.when(_is(GARZAK, MET), home)
+            s.when(_not_at(HOME), lambda: s.tell(STARS))
+            s.when(_his(MET), home)
         s.when(_flag(SHUT, 0), guarded)
     s.sub("to gazit", to_gazit)
     s.sub("to the dark", to_dark)
@@ -287,7 +307,7 @@ def _near(s: _Parts) -> None:
         s.speech(IN_THE_HOUSE, PSURLON_FACE)
         s.fight(PSURLON, GARZAK_OBJ)
         s.put(0x31)
-    s.when(_is(GARZAK, IN_TYR), house)
+    s.when(_his(IN_TYR), house)
     s.turn(WHO)
 
     def calm():  # (a page that opens in the middle of a fight would stop it)
@@ -304,7 +324,7 @@ def _near(s: _Parts) -> None:
 def _struck(s: _Parts) -> None:
     """Garzak struck: dead (his status past 2) is written down, wherever it is."""
     s.label("struck")
-    s.when(("expr", [("field", 0x8027, [22]), ">", ("n", 2)]), lambda: s.number(GARZAK, DEAD))
+    s.when(("expr", [("field", 0x8027, [22]), ">", ("n", 2)]), lambda: s.his(DEAD))
     s.when(("expr", [("field", 0x8027, [77]), "!=", ("n", 7)]), lambda: s.turn(GARZAK_OBJ))
     s.put(0x31)
 
@@ -339,7 +359,7 @@ def _given(s: _Parts) -> None:
             s.leave()
         s.menu([(COMING, reply(AS_YOU_WISH), kalzith.ALWAYS), (BACK, reply(NO_CHANGE), kalzith.ALWAYS),
                 (DIE, kalzith.leaves(attack), kalzith.ALWAYS)])
-        s.number(GARZAK, GONE)
+        s.his(GONE)
         s.when(kalzith._is(("var", 142, 4), 1), lambda: s.call("guards"), lambda: s.call("leaves"))
 
     def leaves():
@@ -362,15 +382,15 @@ def _tyr(s: _Parts) -> None:
     s.label("tyr")
 
     def come():
-        s.number(GARZAK, IN_TYR)
+        s.his(IN_TYR)
         # (One fewer than came for Acar: this time he is with them himself.)
         s.put(0x25, PSURLON, ("expr", ["(", DIFFICULTY, ")", "+", ("n", 1)]), *WING, 6, 0)
         s.put(0x25, GARZAK_OBJ, 1, *WING_HIS, 6, 0)
         s.put(0x39, 1, TAPESTRY, GARZAK_OBJ, 9999)
         s.side(PSURLON, 8)
         s.side(GARZAK_OBJ, 8)
-    s.when(_is(GARZAK, GONE), come)
-    s.when(_is(GARZAK, IN_TYR), s.watch)
+    s.when(_his(GONE), come)
+    s.when(_his(IN_TYR), s.watch)
     s.put(0x19)
 
 
@@ -381,11 +401,11 @@ def _oredon(s: _Parts) -> None:
     s.put(0x19)
 
     def before():
-        s.when(_both(("expr", [("var", 135, GARZAK), ">", ("n", 1)]), ("expr", [("var", 135, GARZAK), "<", ("n", GONE)]),
-                     _far(GARZAK_OBJ, "==")), lambda: s.number(GARZAK, DEAD))
-        s.when(_both(("expr", [("var", 135, GARZAK), ">", ("n", HOME)]), ("expr", [("var", 135, GARZAK), "<", ("n", DEAD)])),
+        s.when(_both(_flag(MET), _flag(GONE, 0),
+                     _far(GARZAK_OBJ, "==")), lambda: s.his(DEAD))
+        s.when(_both(_flag(GONE), _flag(DEAD, 0)),
                lambda: s.speech(WHERE_IS_HE, OREDON_FACE))
-        s.when(_is(GARZAK, DEAD), lambda: s.call("dead"))
+        s.when(_his(DEAD), lambda: s.call("dead"))
 
     def dead():
         s.face(OREDON_FACE)
@@ -462,6 +482,11 @@ def _number(n: int, value: int) -> bytes:
     return _op(0x16, value, ("var", 7, n))
 
 
+def _takes(step: int) -> bytes:
+    """Garzak's place is STEP now, with those before it passed."""
+    return b"".join(_op(0x16, 1, ("var", 13, flag)) for flag in STEPS if flag <= step)
+
+
 def _local(n: int, value: int) -> bytes:
     return _op(0x16, value, ("var", 14, n))
 
@@ -499,7 +524,7 @@ def detours() -> Iterator[scriptfixes.Repair]:
     yield _at(111, 0x4CA, "188e00d78f01", "tapestry_given", _call("given"))
     open_wall = "18e2cd0116d78f01e1d5e28920d78f00e1"
     yield _at(100, 0xE6, open_wall, "north_wall", *_if(
-        _both(_flag(ROOM_OPEN), ("expr", [("var", 135, GARZAK), ">", ("n", DUE)]), ("expr", [("var", 137, 32), "==", ("n", 0)])),
+        _both(_flag(ROOM_OPEN), _past(DUE), ("expr", [("var", 137, 32), "==", ("n", 0)])),
         _call("north")), bytes.fromhex(open_wall))
     # The camera's squares in the dark place, which SSI's rooms (1 to 5) leave out.
     sets = "61" "16e2e28203d303e8e1d18204e18500"
@@ -509,10 +534,10 @@ def detours() -> Iterator[scriptfixes.Repair]:
     # down should his handler have missed it. (No call: it would clear the place the party goes to.)
     behind = ("expr", ["(", ("var", 130, 0), "==", ("n", REGION), ")", "and", "(", ("var", 130, 1), "==", ("n", 20), ")"])
     yield _at(163, 0x207, "1311f3", "garzak_due", *_if(
-        behind, *_if(_both(_is(STEP, 2), _is(GARZAK, 0), _far(PSURLON, "==")), _number(GARZAK, DUE)),
-        *_if(_both(_is(GARZAK, IN_TYR), _far(GARZAK_OBJ, "==")), _number(GARZAK, DEAD))), bytes.fromhex("1311f3"))
+        behind, *_if(_both(_is(STEP, 2), _flag(DUE, 0), _far(PSURLON, "==")), _takes(DUE)),
+        *_if(_both(_his(IN_TYR), _far(GARZAK_OBJ, "==")), _takes(DEAD))), bytes.fromhex("1311f3"))
     # The psurlons of the betrayal stay till they are fought (the first ones went if the party left Tyr).
-    yield _at(137, 0xFC4, "18874ed78f02", "betrayal_stays", _test(_both(_is(STEP, 2), _is(GARZAK, IN_TYR, "!="))))
+    yield _at(137, 0xFC4, "18874ed78f02", "betrayal_stays", _test(_both(_is(STEP, 2), _not_at(IN_TYR))))
     # Oredon. He won't speak with a psurlon beside his cage, SSI's way: within 20 squares was most of the place, and
     # its "Kill the Athans!" set nobody on the party. Any that near has turned on it by now (_near).
     yield _at(110, 0x1, "18e28c8089279101b9e1da8f14", "oredon_guarded", bytes.fromhex("18e28c8089279101b9e1da8f06"))
