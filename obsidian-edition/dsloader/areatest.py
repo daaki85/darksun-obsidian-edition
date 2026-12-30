@@ -33,7 +33,7 @@ RECORDS = {"sl": 0x42CC, "wotr": 0x40C0}  # DS: the far pointer to the triggers'
 HEADS = {"sl": 0x377E, "wotr": 0x3C10}  # their lists' segment, from the load segment
 BOXES, FREE = 0x09, 0x30 + 0x32D  # the box list's head and the free list's, in that segment
 SIZE, PLACE, NEXT, NONE = 13, 4, 0x0B, 0xFFFF  # (a record; its column and row; the next one)
-RUN = 1  # what the test's script leaves in Test.ran, a saved number, for the watch to see that it has run
+RUN, ARRIVED = 1, 2  # Test.ran, a saved number: left by the test's script, then by the watch, for a save made after
 ROUND = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))
 # The player's saves while a test runs, on the disk too: a Loader ended before its test (a power cut) leaves
 # them here, and the next one puts them back (recover, #1469).
@@ -190,24 +190,26 @@ class Test:
         """A pass of the dice log, with a game loaded: the eight squares round the leader made to run the
         script, once for each save loaded. They follow the leader, once still, to another square:
         a party spreads out after a load, or walks off before they are put. Once the script has run they are
-        taken away: a move to another map drops them, but one on the same map (a save made in the test) leaves
-        them, and they would send the party back at every step (#1937)."""
+        taken away: a move to another map drops them, but one on the same map leaves them, and they would send the
+        party back at every step (#1937). A save made after that has ARRIVED in it, and the party stays where it was."""
         gd = log.game
         if gd is None or self.number is None:
             return
-        if self.ran is not None and gd.region() and gd.number(self.ran) == RUN:
-            self._take(log, gd, *self._places(gd))
-            at = game.numbers_pointer(gd) + 2 * self.ran
-            with _writable(log, [(at, 2)]):
-                gd.guest.write(at, bytes(2))
-            self.moved = True
+        told = gd.number(self.ran) if self.ran is not None and gd.region() else 0
+        if told in (RUN, ARRIVED):
+            self._take(log, gd, *self._places(gd))  # (ARRIVED: put as this save was being loaded)
+            if told == RUN:
+                at = game.numbers_pointer(gd) + 2 * self.ran
+                with _writable(log, [(at, 2)]):
+                    gd.guest.write(at, struct.pack("<H", ARRIVED))
+            self.clock, self.moved = gd.game_time(), True
             return
         clock = gd.game_time()
         col, row = gd.leader_square()  # (the member walking in front, whose step alone sets such a box off)
         if clock is None or not gd.region() or not (0 < col < areas.COLS and 0 < row < areas.ROWS) or gd.in_combat():
             return
-        if self.clock is not None and clock < self.clock:
-            self.moved = False
+        if self.ran is not None or self.clock is not None and clock < self.clock:
+            self.moved = False  # (a save from before the test, whatever its hour)
         self.clock = clock
         still, self.last = self.last == (col, row), (col, row)
         records, heads = self._places(gd)

@@ -780,6 +780,8 @@ No game play is needed for these.
   50 into 53, Find 12, select the Preserver, 2x. `talk`: the Druid (43) on area 17, a quest flag The watch,
   Placement > Talk with the page's five lines. `trigger`: area 53, New trigger, the page's three lines, rect 74 88 3 1
   (75 84 overlaps the doorway). `import -window`, then quantize to 256 colours.
+  On 2026-12-30 only the caption of the **Map name** button changed in `wotr-objects-2x` and `trigger`: it was cut from a grab of
+  the same window at 1440x900 and put in its place.
 - **viewer.png** (the Loader window): a DOSBox copy renamed (`dbfake`) running `FAKEPTY.COM -exit`, then
   `python3.12 -m dsloader view --pid PID` (the python with tkinter) from the scratch copy, its `settings.json` with
   `developer_tabs: true`. Clicks at 1320x780: All fields (161,116), Memory tools (948,116), the name box (840,189),

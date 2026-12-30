@@ -108,11 +108,15 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
 **Area editor: a test's save lets the party walk, and buttons stay in sight** (both games, branch `claude/test-from-here-reload`; #1937 and #1938)
 
+**Area editor: a test's save lets the party walk, and buttons stay in sight** (both games, branches `claude/test-from-here-reload` and `claude/area-editor-plain-words`; #1937 and #1938)
+
 - **Fixed**: a save made on the map during **Test from here** sent the party back to the start square at nearly every step once it was loaded again.
-  Now it does so once, and the party walks on. [Played](playtest/logs/2026-12-30-test-from-here-reload.md).
+  Now the party stays where you saved, and walks on. [Played](playtest/logs/2026-12-30-test-from-here-reload.md).
 - **Fixed**: on a low screen (1280x720) **Check area** hid Close and **Check all maps**, **Keys** hid Close and Wake's **Walls** hid Draw. The page scrolls and
   the buttons stay. **Check all maps** names a file it can't read and checks the others. Wake's map name box says 1 to 15 characters.
-- **Docs**: the guide's first map has a place for Wake's person, says when Pillow is installed and how to get the eye.
+- **Changed**: **Check area** says what each limit is in plain words. Point at a line to see what it counts and its name in the game's files. A map with no
+  way in is told how to draw a doorway. Wake's **Rename** button is called **Map name**, as in the menu.
+- **Docs**: the guide opens with the person you'll make. Its first map has a place for Wake's person, says when Pillow is installed and how to get the eye.
 - **Dev**: `editormenu.Page`, the scrolling page that Area scripts had, is shared by the four windows.
 
 **Each class's levels in the manual** (both games, branch `claude/class-level-tables`; Daaki's ask, "it should show the classes leveling progression")

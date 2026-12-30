@@ -1,9 +1,9 @@
 # Make your own area
 
 You can add a map to **Shattered Lands** or **Wake of the Ravager** using
-pictures from your own copy of the game. For a first try, copy a map you
-know and put a different patch of ground beside its entrance. That way
-you can tell at a glance when the party crosses over.
+pictures from your own copy of the game. For a first try, you copy a map
+and put someone on it who has something to tell the party. In about ten
+minutes you're in the game, asking them questions you wrote.
 
 **Keep a separate save outside your new area** before you begin. Leave the
 original game files where they are. The editor saves your work in a small
@@ -153,8 +153,8 @@ tool, a tile or **What's here** puts it down too.
   the editor remembers the last 500. The bottom bar counts them. A new
   change clears what you could redo.
 - **Edit → Map name** names your map, in up to 30 characters. In Wake of the
-  Ravager it takes 1 to 15, and the **Rename** button does the same. The Journal uses the name for talks and
-  quests there.
+  Ravager it takes 1 to 15, and there is a **Map name** button on the left too. The Journal uses the name for
+  talks and quests there.
 - In Wake of the Ravager, **Palette** changes one of the map's colours.
 
 ![Selecting a Preserver at double size in a copy of Tyr on area 53, Wake of the Ravager](docs/area-editor/wotr-objects-2x.png)
@@ -1045,8 +1045,8 @@ finding to read all of it. These are clues.
 A warning about a reward won't stop you saving. To silence the warning
 that a flag is never set, select it in **Quest flags** and press
 **Suppress never-set warning**. This only marks the flag for the checker.
-The list also shows how full the map is, such as its tile numbers out of 255.
-The game can show 240 of them during one visit. On a map with more, the Loader
+The list also shows how full the map is, such as its ground tiles out of 255.
+Point at a line to see what it counts. The game can show 240 of them during one visit. On a map with more, the Loader
 puts the ones that look most alike together.
 
 A map you filled from scratch is also held against the maps the game came
@@ -1120,7 +1120,7 @@ You don't have to save the map first.
    in place, those still being made too.
 3. Load any save and take one step. The party arrives on your square.
 4. To start over, load the save again and take a step. A save you made during the
-   test takes the party to your square once too, and then you can walk on. After you change the
+   test puts the party back where you saved, so you can go on from there. After you change the
    map or a flag, close the game and press **Test from here** again.
 
 When the game closes, your own saves come back as they were when it started.

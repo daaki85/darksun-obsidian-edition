@@ -14,6 +14,17 @@ and the test's boxes from memory ten times a second.
 
 **Why**: the script's move (5Eh) within the area that the party is in doesn't read the area in again, so its triggers stay.
 
+## The save keeps its place (later the same day)
+
+The test now leaves a 2 in its saved number, so a save made in it is known. Plans: the guide's first maps, Shattered Lands on 98
+(start 28, 22) and Wake on 91 (start 35, 22).
+
+| Step | Shattered Lands | Wake |
+|---|---|---|
+| F1 to slot 2 at 29, 19 (Wake 36, 19), four steps off, F2 | On the saved square, no boxes, the clock as saved | The same |
+| Steps after it | On to 35, 14, no jump | On to 42, 20, no jump |
+| F2 of the save from outside (slot 1), one step | From area 41 to the start square, once | From area 50 to the start square, once |
+
 ## The guide's first map, both games
 
 - Shattered Lands as before. In Wake: Forest on 91, Aravinda (object 2) at 33, 22, the start at 35, 22. Both talks opened.

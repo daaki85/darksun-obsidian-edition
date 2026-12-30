@@ -549,7 +549,8 @@ class Editor:
         try:
             usage = arealimits.preview(self.stock, layout)
             memory = areastory.memory(self.stock, layout, areastory.reservations(self.stock.game, self.path))
-            usage.append(arealimits.Usage("Story memory (all maps)", memory.total - memory.free, memory.total))
+            usage.append(arealimits.Usage("Saved numbers in use, all maps", memory.total - memory.free, memory.total,
+                                          tip="They hold the quest flags and counters of every map. One holds 16 flags."))
         except ERRORS as error:
             # Keep navigable findings even while the story is incomplete.
             usage = []
@@ -683,10 +684,13 @@ class Editor:
         page = Page(window, panel)
         panel = page.body
         for row in usage:
-            self.menu.label(panel, str(row), AMBER if row.level else INK).pack(anchor="w", padx=12)
+            label = self.menu.label(panel, str(row), AMBER if row.level else INK)
+            label.pack(anchor="w", padx=12)
+            if row.tip:
+                self.menu.tip(label, row.tip)
         if usage:
-            self.menu.label(panel, "The picture counts are estimates. They include a sample party and the pictures "
-                                   "for fights.", GOLD).pack(pady=4)
+            self.menu.label(panel, "Point at a line to see what it counts. The picture counts include a sample party "
+                                   "and the pictures for fights.", GOLD).pack(pady=4)
         self.menu.label(panel, f"{len(issues)} findings    Click a row to visit it" if issues
                         else "No other findings", GOLD).pack(pady=6)
         body = tk.Frame(panel, bg=NIGHT)
@@ -1370,7 +1374,7 @@ class Editor:
         if self.menu.rav:
             row = tk.Frame(self.controls, bg=NIGHT)
             row.pack(fill="x", pady=2)
-            for text, command in (("Rename", self.rename), ("Palette", self.colour)):
+            for text, command in (("Map name", self.rename), ("Palette", self.colour)):
                 self.menu.button(row, text, command, width=152).pack(side="left", expand=True)
         if mode == "Blocking":
             self.borrowing = False

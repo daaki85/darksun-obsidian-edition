@@ -149,7 +149,9 @@ class Plan(unittest.TestCase):
                 out.append(n)
                 n = struct.unpack("<H", guest.read(records + n * areatest.SIZE + areatest.NEXT, 2))[0]
             return out
-        for _ in range(2):  # (loaded twice)
+        for hour in (3600, 90000):  # (a save from before the test loaded twice, the second time one with a later hour)
+            guest.write(numbers + 2 * 180, bytes(2))
+            clock[0], square[0] = hour, (20, 20)
             test.watch(log)
             self.assertEqual(len(listed(areatest.BOXES)), 9)
             guest.write(numbers + 2 * 180, struct.pack("<H", areatest.RUN))  # a step: the script runs, and moves the party
@@ -157,16 +159,23 @@ class Plan(unittest.TestCase):
             test.watch(log)
             self.assertEqual(listed(areatest.BOXES), [0])
             self.assertEqual(sorted(listed(areatest.FREE)), list(range(1, 20)))
-            self.assertEqual(gd.number(180), 0)
+            self.assertEqual(gd.number(180), areatest.ARRIVED)
             for row in range(11, 4, -1):  # and it walks on
                 square[0] = (10, row)
                 for _ in range(3):
                     clock[0] += 1
                     test.watch(log)
                     self.assertEqual(listed(areatest.BOXES), [0])
-            clock[0], square[0] = 5000, (10, 5)
+        clock[0], square[0] = 5000, (10, 8)  # a save made in the test: it has the number, and the party stays
+        for _ in range(3):
+            test.watch(log)
+            self.assertEqual(listed(areatest.BOXES), [0])
+        guest.write(numbers + 2 * 180, bytes(2))
         test.watch(log)
         self.assertEqual(len(listed(areatest.BOXES)), 9)
+        guest.write(numbers + 2 * 180, struct.pack("<H", areatest.ARRIVED))  # (they were put while it was being loaded)
+        test.watch(log)
+        self.assertEqual(listed(areatest.BOXES), [0])
         test.ran = None  # (no number free: a party on the map already is left where it is)
         guest.write(heads + areatest.BOXES, struct.pack("<H", 0))
         clock[0] = 100
