@@ -3918,7 +3918,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     ravglow's) unless ravglow.SKIP is; and the beasts a druid turns into (BEASTS(the copy's chunks so far):
     beastforms') unless beastforms.SKIP is; and always the item box's small copies of the tall weapon pictures
     (box_copies; BOX_DONE in DONE) and Wall of Ash (ashart), even without the new spells."""
-    from . import ashart, beastforms, elvenevenings, icons, itemart, priestart, ravitems, ravscripts, shapeanim, tyrfeyrs
+    from . import ashart, beastforms, elvenevenings, housegazit, icons, itemart, priestart, ravitems, ravscripts, shapeanim, tyrfeyrs
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
     if types is None or len(types) != GAME_TYPES * TYPE_SIZE:
@@ -4061,6 +4061,11 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         new.update(fist)
         done.append("clenched_fist")
     new.update(ravscripts.scenery({**chunks, **new}))
+    if housegazit.SKIP not in skip:  # (Garzak, the psurlon adept)
+        made = housegazit.object_chunks({**chunks, **new})
+        if made:
+            new.update(made)
+            done.append(housegazit.SKIP)
     if tyrfeyrs.SKIP not in skip:  # (the common feyr, from the Great one's figure as it is by now)
         made = tyrfeyrs.object_chunks({**chunks, **new})
         if made:

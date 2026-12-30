@@ -1816,11 +1816,11 @@ after it, 0 on an everyday day), **141-145** are 1 once a festival's arena prize
 147-189 and 194 are the area editor's, for its quest words, and 197 and 195 are the hour on its maps ([sharing saved
 numbers](DEVELOPMENT-AREAS.md#sharing-saved-numbers), `areastory.POOLS`, which leaves out every number above). The maps that ship
 use those from 164 on (the `flags` of each `areas/sl` layout, and `areas/sl-numbers.json`); 147 to 163 are a player's own. In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
-160 (the potions' clock, `ravscripts.POTION_CLOCK_NUMBER`), 161 and 162 (`ravscripts.CRAFT_CLOCKS`), 163
+160 (the potions' clock, `ravscripts.POTION_CLOCK_NUMBER`), 168 (Garzak's place in House Gazit's quest, `housegazit.GARZAK`), 161 and 162 (`ravscripts.CRAFT_CLOCKS`), 163
 (`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`), 165
 (the day's festival, `festivals.NUMBER`), 188-195 (the deeds a party brings, `carried.WORDS`), 196 (the caught
 thief's, as in Shattered Lands), 197 (the night of the last feyr pack, `tyrfeyrs.NUMBER`) and 198-199 (the
-journal's place). 151-159 and 166-187 are the area editor's. The scripts' 20 long numbers (0Ah and 8Ah, 32 bits, `SAVE` 31 and the
+journal's place). 151-159, 166, 167 and 169-187 are the area editor's. The scripts' 20 long numbers (0Ah and 8Ah, 32 bits, `SAVE` 31 and the
 sequel's 32) have free ones for it too: 7-16 (17 is a druid's changes of shape in both games, `shapeshift.LONG`; 18 is what a thief's failed pick at the Trustee comes to, `pensasks.TALK`; 19 is the messengers' and the leftover items', `areastory.MESSENGERS_LONG`), and the
 sequel's 16 (18 and 19 are the volcano's and the temple's clocks, `ravscripts.VOLCANO_LAST` and `TEMPLE_HOUR`).
 

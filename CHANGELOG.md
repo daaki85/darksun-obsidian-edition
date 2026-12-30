@@ -87,6 +87,17 @@ Releases, newest first (2.20.0 and older in the archive):
   from the player's own picture). Papan, who has the box after the war, breathes and turns her face to both sides too.
 - They move in DOSBox as well, as the crowd does. A game saved before this has them at rest for good, so the Loader begins their round (`idle.Waker`).
 
+**House Gazit's second half** (Wake of the Ravager, branch `claude/house-gazit-second-half`; Daaki's three choices of 2026-12-29)
+
+- **New**: the quest goes on after the fight in Acar's house, to an ending. SSI wrote its people and drew its place, and left no way to them. Garzak
+  waits behind Acar's tapestry and asks for a magic tapestry. The one in the north wall there leads to his people's place among the stars, where Oredon
+  sits caged. Given the tapestry, Garzak betrays the party. Oredon can shut the psurlons' way for good, and Acar pays for it once. The Journal follows
+  the quest.
+- **New**: Oredon takes the jann home (200,000 experience points, as SSI had it) once the torn tapestry hangs again and the Sultan's business is
+  settled. Their camp vanishes as the party comes back to it.
+- **Fixed**: an artist's note ("Mosaic pbpsur") lay on the ground in the psurlons' place; two slips in Acar's and Oredon's words.
+- **Dev**: `housegazit.py`, `tests/test_housegazit.py`. [Played](playtest/logs/2026-12-30-house-gazit-second-half.md).
+
 **XP gains easier to read** (both games, branch `claude/clearer-xp-lines`; Daaki's ask, "Can XP gains be shown a bit clearer")
 
 - **Changed**: an XP gain was one long line with every member, bonus and kill in it. Now the first line names the kill and what it is worth (`XP for Arena

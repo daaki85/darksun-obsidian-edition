@@ -1194,4 +1194,5 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-psionic-powers.md) | Psionic powers beside the book, both games: Synaptic Static, Superior Invisibility, Energy Containment, Disintegrate |
 | [2026-12-30](2026-12-30-semyon-thornwall-reward.md) | Semyon's reward for Thornwall |
 | [2026-12-30](2026-12-30-talk-letters.md) | One letter size in a talk on Recompiled, both games: long speeches, replies, the box after a pick |
+| [2026-12-30](2026-12-30-house-gazit-second-half.md) | House Gazit's second half in Wake: Garzak, the psurlons' place, the betrayal, Oredon, the jann camp gone, Acar's last reward |
 | [2026-12-30](2026-12-30-xp-lines.md) | XP gains, a line for each member: both games, before and after |

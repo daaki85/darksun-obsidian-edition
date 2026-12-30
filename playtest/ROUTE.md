@@ -447,3 +447,5 @@ map position. Nothing is built for it yet.
   rests after the war); the walkthrough's container of water to fill liquid holders at isn't reached yet.
 - City of Draj, hemp fields and old pens: stone-lined ditches along the hemp's paths, not looked at up close, and a clay jug in the pens'
   corridor south of Ular Lael's cell, about (558, 947). Nobody sells water at either ([log](logs/2026-12-26-draj-white-jaguar.md)).
+- Wake of the Ravager, behind Acar's tapestry: no water among the psurlons' stars (3Ch, columns 55 on) or in Ikibod's room, whose table has
+  flasks and lamps ([log](logs/2026-12-30-house-gazit-second-half.md)).

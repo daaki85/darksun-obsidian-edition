@@ -1005,6 +1005,26 @@ as the party arrives:
 A shift in a map layout (`areahooks.shift`) moves everyone of a number, which is why the watch is made again here.
 Tests: `tests/test_arantnight.py`.
 
+**House Gazit's second half** (Wake of the Ravager, `housegazit.py`; Daaki's three choices, 2026-12-29). SSI wrote and drew
+it (Garzak's talk in GPL 112 and 111, Oredon's in 110, the psurlons' place in region 60 from column 55, Acar's last reward in
+128) and left no way to it. GPL 349 is ours; detours in the Loader's copies of 74, 97, 110, 111, 112, 128, 137, 146 and 163
+and two master scripts call its parts.
+
+- **Number 168** is Garzak's place in it: 1 waiting in Ikibod's room, 2 met, 3 home among his people, 4 gone with the tapestry,
+  5 in House Gazit, 6 dead. Flag 330 (the psurlons stopped) and 178 (the jann gone) are SSI's, set by nothing before. Flag 790
+  is ours: Acar's last reward given. SSI's test for it reads a mark in Acar's record at a point where the script's "this
+  person" is no longer him, so he would pay every time.
+- **The psurlons** in the dark stand on side 1 and turn on the party one by one as it comes near or strikes one. On their own
+  side all eight and Garzak came at once and fought Oredon and each other. `ADEPT` is Garzak's sheet (*Terrors Beyond Tyr*,
+  p. 82).
+- **The betrayal** (the tapestry given, state 4): Garzak comes out in the west wing with one psurlon on Easy, two on
+  Balanced, three on Hard and four on Hideous. The tapestry is on his body.
+- **Oredon** takes the jann home only with number 46 at 7 (the Sultan's business) and bit 64 of 85 (the torn tapestry hung
+  again). The camp's emptying is SSI's (GPL 74 at 1058h), run before the party's eyes: behind the black screen it took DOSBox
+  14 seconds.
+- `RAV_SKIP` name `gazit_second_half`. A script's own flags (0Eh and 8Eh) hold one bit each, and a call into another
+  script clears them. Tests: `tests/test_housegazit.py`.
+
 **Feyrs in Tyr's streets** (Wake of the Ravager, `tyrfeyrs.py`; Daaki's pick, 2026-12-22). The game has only great
 feyrs, in Kalak's Pyramid and the Crypt. The *Monstrous Manual* has common ones stalk a city's streets at night, 1-4
 together. The Loader's copy adds them:
