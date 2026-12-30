@@ -304,14 +304,23 @@ def attacks_text(shown: str, hits) -> str:
 
 
 class PartyCards(theme.ScrollArea):
-    """Four cards, two by two like the game's party screen, scrolling when the text is large."""
+    """Four cards, two by two like the game's party screen, scrolling when the text is large; one under another where
+    the pane is too narrow for two at the text's size (#1972)."""
 
     def __init__(self, parent, count: int):
         super().__init__(parent)
         self.cards: List[Card] = []
         for i in range(count):
-            card = Card(self.inner, i)
-            card.grid(row=i // 2, column=i % 2, sticky="new", padx=4, pady=4)
-            self.cards.append(card)
-        for c in (0, 1):
-            self.inner.columnconfigure(c, weight=1, uniform="card")
+            self.cards.append(Card(self.inner, i))
+        self._across = 0
+        self._place(2)
+        self.canvas.bind("<Configure>", lambda e: self._place(1 if e.width < 260 * theme.scale() else 2), add="+")
+
+    def _place(self, across: int) -> None:
+        if across == self._across:
+            return
+        self._across = across
+        for i, card in enumerate(self.cards):
+            card.grid(row=i // across, column=i % across, sticky="new", padx=4, pady=4)
+        self.inner.columnconfigure(0, weight=1, uniform="card")
+        self.inner.columnconfigure(1, weight=across - 1, uniform="card" if across == 2 else "")

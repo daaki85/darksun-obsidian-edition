@@ -11,7 +11,7 @@ import random
 import tkinter as tk
 from tkinter import font as tkfont
 from tkinter import ttk
-from typing import Tuple
+from typing import List, Sequence, Tuple
 
 from .palette import (LEDGER_COLOURS, AMBER, GREYED, BUTTON, BUTTON_LIT, DARK, DEEP, EDGE_LIT, FOCUS, GREEN, LOG_COLOURS,  # noqa: F401
                       MONSTER_COLOUR, NAME, PALE, PARTY_COLOURS, PANEL, PSI_BLUE, ROCK, SAND, SHADOW, STONE,
@@ -255,13 +255,14 @@ def _rgb(colour: str) -> Tuple[int, int, int]:
 class ScrollArea(ttk.Frame):
     """A frame (INNER) that scrolls up and down when it's taller than the window: with the
     scrollbar, the wheel over it, and the arrow, page, Home and End keys once the area has the
-    keyboard focus (outlined in yellow, like the other controls)."""
+    keyboard focus (outlined in yellow, like the other controls). A control in it reached with Tab or
+    Shift+Tab is scrolled into view, and the page keys scroll from there too (#1971)."""
 
     def __init__(self, parent, padding=4):
         super().__init__(parent)
         self.canvas = tk.Canvas(self, background=DARK, takefocus=1, highlightthickness=2,
                                 highlightbackground=DARK, highlightcolor=FOCUS)
-        scroll = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
+        self.bar = scroll = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
         self.canvas.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
         self.canvas.pack(side="left", fill="both", expand=True)
@@ -277,6 +278,10 @@ class ScrollArea(ttk.Frame):
             self.canvas.bind(key, lambda _e, a=amount, w=what: self.scroll(a, w))
         self.canvas.bind("<Home>", lambda _e: self.canvas.yview_moveto(0))
         self.canvas.bind("<End>", lambda _e: self.canvas.yview_moveto(1))
+        # (<<TraverseIn>>: the keyboard's moves alone. On a click the area stays still under the pointer)
+        self.bind_all("<<TraverseIn>>", self._reached, add="+")
+        for key, amount in (("<Prior>", -1), ("<Next>", 1)):
+            self.bind_all(key, lambda e, a=amount: self.scroll(a, "pages") if self._holds(e.widget) else None, add="+")
         self.bind_all("<MouseWheel>", self._wheel, add="+")
         self.bind_all("<Button-4>", self._wheel, add="+")
         self.bind_all("<Button-5>", self._wheel, add="+")
@@ -290,6 +295,31 @@ class ScrollArea(ttk.Frame):
     def scroll(self, amount: int, what: str = "units") -> None:
         self.canvas.yview_scroll(amount, what)
 
+    def _holds(self, widget) -> bool:
+        """Whether WIDGET is one of the area's controls (an open list's own window comes as a name: not one)."""
+        while isinstance(widget, tk.Misc) and widget is not self.inner:
+            widget = widget.master
+        return widget is self.inner
+
+    def _reached(self, event) -> None:
+        if self._holds(event.widget):
+            self.see(event.widget)
+
+    def see(self, widget: tk.Misc) -> None:
+        """Scroll no further than it takes to show WIDGET whole, or its top if it is taller than the view."""
+        self.update_idletasks()
+        margin = 4
+        top = widget.winfo_rooty() - self.inner.winfo_rooty() - margin
+        bottom = top + widget.winfo_height() + 2 * margin
+        view, shown = self.canvas.winfo_height(), self.canvas.canvasy(0)
+        if top < shown or bottom - top > view:
+            wanted = top
+        elif bottom > shown + view:
+            wanted = bottom - view
+        else:
+            return
+        self.canvas.yview_moveto(max(0, wanted) / max(1, self.inner.winfo_reqheight(), view))
+
     def _wheel(self, event) -> None:
         """Scroll when the pointer is over the area."""
         try:
@@ -301,6 +331,148 @@ class ScrollArea(ttk.Frame):
         if widget is None:
             return
         self.scroll(-1 if getattr(event, "num", 0) == 4 or getattr(event, "delta", 0) > 0 else 1)
+
+
+class Flow(ttk.Frame):
+    """A row of controls that goes on in a second line, and a third, where it is too narrow for them all, so that
+    none is cut off (#1972). It asks for the width of one line. ALIGN "right": each line ends at the right edge."""
+
+    BETWEEN = 4  # (pixels between two lines)
+
+    def __init__(self, parent, align: str = "left"):
+        super().__init__(parent)
+        self.align = align
+        self._items: List[Tuple[tk.Widget, int, bool, bool]] = []
+        self.bind("<Configure>", lambda _e: self._lay())
+
+    def add(self, widget: tk.Widget, gap: int = 4, right: bool = False, fill: bool = False) -> tk.Widget:
+        """WIDGET, GAP pixels after the one before it. RIGHT: it and those after it go to the right edge while all fit
+        in one line. FILL: it takes the room its line has left."""
+        self._items.append((widget, gap, right, fill))
+        widget.bind("<Configure>", lambda _e: self._lay(), add="+")  # (larger text, or another text)
+        self._lay()
+        return widget
+
+    def _lines(self, width: int) -> List[List[Tuple[tk.Widget, int, bool, bool]]]:
+        lines: List[List[Tuple[tk.Widget, int, bool, bool]]] = []
+        used = 0
+        for item in self._items:
+            wide = item[0].winfo_reqwidth()
+            if lines and used + item[1] + wide <= width:
+                lines[-1].append(item)
+                used += item[1] + wide
+            else:
+                lines.append([item])
+                used = wide
+        return lines
+
+    @staticmethod
+    def _wide(line) -> int:
+        return sum(item[0].winfo_reqwidth() + (item[1] if i else 0) for i, item in enumerate(line))
+
+    def height_for(self, width: int) -> int:
+        """How tall it is at WIDTH."""
+        lines = self._lines(width)
+        return (sum(max(item[0].winfo_reqheight() for item in line) for line in lines)
+                + self.BETWEEN * max(0, len(lines) - 1))
+
+    def _lay(self) -> None:
+        if not self._items:
+            return
+        natural = self._wide(self._items)
+        width = self.winfo_width() if self.winfo_width() > 1 else natural  # (1: not laid out yet)
+        size = (natural, self.height_for(width))
+        if (self.winfo_reqwidth(), self.winfo_reqheight()) != size:
+            self.configure(width=size[0], height=size[1])
+        y, lines = 0, self._lines(width)
+        for line in lines:
+            tall, left = max(item[0].winfo_reqheight() for item in line), max(0, width - self._wide(line))
+            x = left if self.align == "right" else 0
+            for i, (widget, gap, right, fill) in enumerate(line):
+                if right and len(lines) == 1 and not any(item[2] for item in line[:i]):
+                    x += left
+                wide = min(widget.winfo_reqwidth() + (left if fill else 0), width)
+                x += gap if i else 0
+                widget.place(x=x, y=y + (tall - widget.winfo_reqheight()) // 2, width=wide)
+                x += wide
+            y += tall + self.BETWEEN
+
+
+class LogHead(ttk.Frame):
+    """The rows of controls over a log. Where the page is too short for them and LINES lines of the log (large text
+    in a low window, #1972), they fold behind one button that shows and hides them, and scroll if they need more
+    than the page. The rows are made in INNER and given to add."""
+
+    LINES = 6
+
+    def __init__(self, page, title: str):
+        super().__init__(page)
+        self.page, self.title = page, title
+        self.rows: List[tk.Widget] = []
+        self.short = False
+        self.shown: Sequence[tk.Widget] = ()  # (of the rows, while the page is short)
+        self.button = ttk.Button(self, style="Section.TButton", command=self.toggle)
+        self.button.bind("<Return>", lambda _e: self.toggle())
+        self.area = ScrollArea(self, padding=0)
+        self.area.canvas.configure(highlightthickness=0, takefocus=0, height=1)
+        self.inner = self.area.inner
+        self.inner.bind("<Configure>", lambda _e: self._size(), add="+")
+        page.bind("<Configure>", lambda _e: self.fit(), add="+")
+
+    def add(self, row: tk.Widget) -> tk.Widget:
+        self.rows.append(row)
+        self._show()
+        return row
+
+    def fit(self) -> None:
+        """Folded or not, for the page's size and the text's as they are now."""
+        width, height = self.page.winfo_width() - 12, self.page.winfo_height() - 12  # (the page's padding)
+        if height < 50:  # (not laid out yet)
+            return
+        # (a row that is no Flow is the round's order: one line of it, or a longer order would fold them in a fight)
+        line = tkfont.nametofont("TkDefaultFont", root=self).metrics("linespace")
+        rows = sum(4 + (row.height_for(width) if isinstance(row, Flow) else line) for row in self.rows)
+        log = self.LINES * tkfont.nametofont("TkFixedFont", root=self).metrics("linespace") + 22
+        short = rows + log > height
+        if short != self.short:
+            self.short, self.shown = short, ()
+            self._show()
+        self._size()
+
+    def _size(self) -> None:
+        """The rows' own height; no more than the page has under the button, with a scrollbar then."""
+        wanted = self.inner.winfo_reqheight()
+        room = self.page.winfo_height() - 12 - self.button.winfo_reqheight() - 8
+        over = self.short and wanted > room
+        if over != bool(self.area.bar.winfo_manager()):
+            if over:
+                self.area.bar.pack(side="right", fill="y", before=self.area.canvas)
+            else:
+                self.area.bar.pack_forget()
+        self.area.canvas.configure(height=max(1, room if over else wanted))
+
+    def toggle(self) -> None:
+        self.shown = () if self.shown else tuple(self.rows)
+        self._show()
+
+    def reveal(self, row: tk.Widget) -> None:
+        """ROW on the screen, alone if they are folded: the rest of the room is the log's."""
+        if self.short and row not in self.shown:
+            self.shown = (row,)
+            self._show()
+
+    def _show(self) -> None:
+        for widget in (self.button, self.area, *self.rows):
+            widget.pack_forget()
+        if self.short:
+            self.button.configure(text=f"{Section.OPEN if self.shown else Section.CLOSED}  {self.title}")
+            self.button.pack(fill="x")
+        rows = self.shown if self.short else self.rows
+        for i, row in enumerate(rows):
+            row.pack(fill="x", pady=(4 if i else 0, 0))
+        if rows:
+            self.area.pack(fill="x", pady=(4 if self.short else 0, 0))
+            self.area.canvas.yview_moveto(0)
 
 
 class Section(ttk.Frame):

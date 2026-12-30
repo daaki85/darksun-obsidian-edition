@@ -155,7 +155,7 @@ The [squares in reach](FEATURES.md#squares-in-reach) (**R** in a fight) and [sho
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...). Wake of the Ravager also gets Mislead (6th level), nine wizard spells of 8th and 9th level, and four cleric spells of 9th and 10th level. | on | at once (Wake of the Ravager: next start) | [Wizard](FEATURES.md#new-wizard-spells), [priest](FEATURES.md#6th-level-priest-spells), [Ravager](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager) and [cleric](MAGIC.md#other-high-spells-in-wake) spells |
+| New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...). Wake of the Ravager also gets Mislead (6th level), nine wizard spells of 8th and 9th level, and four cleric spells of 9th and 10th level. | on | at once. If Wake of the Ravager was started with them off, they come with its next start | [Wizard](FEATURES.md#new-wizard-spells), [priest](FEATURES.md#6th-level-priest-spells), [Ravager](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager) and [cleric](MAGIC.md#other-high-spells-in-wake) spells |
 | Celgor, the defiler of the arena's opening show, is a fairer match for the rampager. If he wins, he sells scrolls in the slave pens. | on | first visit (the arena's opening show in a new game; the slave pens) | [Celgor](FEATURES.md#celgor) (spoilers) |
 | Semyon moves to the slave pens after he leaves the arena, and he can join you when you break out with Scar | on | first visit (the slave pens) | [Semyon](FEATURES.md#semyon) (spoilers) |
 | The cooked vulture: Dinos cooks it for the party, which gives XP and a full rest | on | next start | [Vulture](FEATURES.md#the-cooked-vulture) (spoilers) |
@@ -178,8 +178,8 @@ Loader window opened from it they are greyed out.
 |---|---|---|---|
 | Wide view: shows the map around the game's own view, in a 16:9 window. When it is off, you see only the game's own 4:3 picture. | on. When it is off, the next six settings are greyed out | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Smooth scrolling: the wide map glides between the game's scroll steps | on | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
-| Full color light: night, rooms, torches and lanterns in more than the game's 256 colors | on | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
-| Lighter map in Wake of the Ravager: ground, walls and objects closer to Shattered Lands | on | next start (of the sequel); needs Full color light | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| Full color light: night, rooms, torches and lanterns in more than the game's 256 colors | on. When it is off, the next two settings are greyed out | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| Lighter map in Wake of the Ravager: ground, walls and objects closer to Shattered Lands (needs Full color light) | on | next start (of the sequel) | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Richer map colors: glowing lava and fires, deeper water, taller cliffs, varied sand and stone (needs Full color light) | on | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Map zoom at the start | the last one used | next start | 2x, 3x, 4x or 5x: [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Wake of the Ravager's map edge | every frame | next start (of the sequel) | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
@@ -239,8 +239,8 @@ and which music plays. On Windows `dsun.log` is beside `dsun.exe`
 
 ## Accessibility
 
-- **Larger text**: **A+** and **A−**, or **Ctrl +** and **Ctrl -**, change the Loader's text, up to 2.5 times. **Ctrl 0** resets it. If the game's own messages are too small, read them in the dice log. Results are always in words too, not only in colour.
-- **Keys instead of the mouse**: **Tab** and **Shift+Tab** move the yellow outline from one control to the next. Arrow keys and Page Up and Page Down scroll. **Space** or **Enter** opens a section of Options.
+- **Larger text**: **A+** and **A−**, or **Ctrl +** and **Ctrl -**, change the Loader's text, up to 2.5 times. **Ctrl 0** resets it. If a log has too little room left, its search box and filters fold away under one button. Click it to see them. If the game's own messages are too small, read them in the dice log. Results are always in words too, not only in colour.
+- **Keys instead of the mouse**: **Tab** and **Shift+Tab** move the yellow outline from one control to the next, and Options scrolls to it. Arrow keys and Page Up and Page Down scroll. **Space** or **Enter** opens a section of Options.
 - **Tabs**: **Ctrl+Tab** changes tabs. **Alt+C** opens Characters, **Alt+L** the Dice log, **Alt+J** the Journal and **Alt+O** Options. If the developer tabs show, **Alt+M** opens Memory tools and **Alt+A** All fields.
 - **In combat**, [**Tab** chooses an enemy and **Enter** attacks](PLAYING-WITH-THE-MOD.md#choosing-an-enemy-tab-and-enter).
 - **Screen readers** can have trouble with the Loader's window. **Save...** writes either log to a text file. On Windows you can also run `py -3-64 -m dsloader dicelog` in the Loader's folder to read the rolls and conversations in a terminal.

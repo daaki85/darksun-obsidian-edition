@@ -66,6 +66,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
+**Five Loader faults** (both games, branch `claude/loader-tab-text-faults`; issues 1969, 1971, 1972, 1973 and the first point of 1974, from Codex)
+
+- **Fixed: the area editor**: **Test from here** said that saves made in a test aren't kept. They are, and it now says where: `area-test-saves/made-in-test`.
+- **Fixed: Options**: **Tab** and **Shift+Tab** scroll to the control they reach, and Page Up and Page Down work from it. The same on the Characters tab. A click doesn't scroll.
+- **Fixed: large text**: rows of buttons and options go on in another line where they were cut off, on every tab. "Put a save in a slot..." was cut at the normal size too, in the smallest window. In a low window a log's search box and filters fold under one button, and the characters' cards stand one under another in a narrow pane.
+- **Fixed: Options**: **Lighter map in Wake of the Ravager** and **Richer map colors** are greyed out while **Full color light** is off. Recompiled uses neither without it.
+- **Fixed: Options, Docs**: when **New spells** counts in Wake. Off counts at once; on waits for the next start only if the game was started without them.
+- **Dev**: `theme.Flow` (a row that goes on in another line), `theme.LogHead` (the rows that fold), `ScrollArea.see`; `tests/test_viewer_large_text.py` measures every control at three window and text sizes.
+
 **Look's magic resistance** (branch `claude/look-magic-resistance`; issue 1961)
 
 - **Fixed: Look showed a creature's magic resistance without what it wears** (both games): the tunnel's Earth Elemental in Shattered Lands said 25%,

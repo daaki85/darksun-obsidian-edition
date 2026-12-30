@@ -44,7 +44,7 @@ class StartPanel(theme.ScrollArea):
             label.configure(text=text)
         for label, text in zip(self._part("Keys to know", len(KEYS)), KEYS):
             label.configure(text=text)
-        self.inner.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 50))
+        self.inner.bind("<Configure>", lambda e: [label.configure(wraplength=max(120, e.width - 50))
                                                   for label in self._labels], add="+")
         self.shown: Optional[bool] = None
 
