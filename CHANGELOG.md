@@ -57,6 +57,11 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.1.0](CHANGELOG-archive.md#pull-request-18-merged-2026-10-06) (#18),
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
+**The map stays where you put it, on Dark Sun Recompiled** (both games, branch `claude/map-never-moves`; Daaki's choice, "Never move by itself")
+
+- **Docs**: Recompiled's wide view no longer moves to the party or to whoever acts out of sight ([Recompiled's
+  #486](https://github.com/daaki85/darksun-recompiled/pull/486)). The manual says so, and that **H** brings the map back.
+
 ## Unreleased (branch `obsidian-edition`)
 
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
@@ -65,10 +70,14 @@ Releases, newest first (2.20.0 and older in the archive):
   Kel's in the Elven Caravan once he has sold out, and in Wake of the Ravager the road traders' and the jann leader's when given nothing. Each has a line now.
 - **Dev**: `kalzith.shop`, a repair of GPL 25 (`scriptfixes`), detours in the sequel's GPL 43 and 54 (`ravscripts`). [Played](playtest/logs/2026-12-30-words-after-a-shop.md).
 
-**The map stays where you put it, on Dark Sun Recompiled** (both games, branch `claude/map-never-moves`; Daaki's choice, "Never move by itself")
+**The sound of a quest's experience, whenever a quest pays** (both games, branch `claude/quest-reward-sound`; Daaki's find)
 
-- **Docs**: Recompiled's wide view no longer moves to the party or to whoever acts out of sight ([Recompiled's
-  #486](https://github.com/daaki85/darksun-recompiled/pull/486)). The manual says so, and that **H** brings the map back.
+- **Fixed**: water for Semyon paid 750 experience without the reward's sound. The game skips a sound while one of a higher priority plays, and
+  the arena crowd's noise outranked it. The reward's sound now ranks with the highest (`quest_sound`, one byte of DSUN.EXE). Wake of the
+  Ravager's sounds all rank the same, so nothing changes there. [Played](playtest/logs/2026-12-30-quest-reward-sound.md).
+- **Fixed**: awards that never asked for the sound play it now, thirteen in Shattered Lands (Draj's army beaten, the oasis cleared, Karas's men
+  freed) and twenty-one in Wake of the Ravager (the air drakes' nest, the Jann saved, El destroyed), and the two the mod had added itself
+  (Gedron's alliance, the Lava Rift hermit). Small ones to one person for a skill stay silent.
 
 **The arena's Announcer moves in his box** (Shattered Lands, branch `claude/announcer-moves`; Daaki's film, "the announcer doesn't animate, but the others do")
 
