@@ -2732,8 +2732,9 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("question_left", 0x67FF4, bytes.fromhex("66ff3631149a0d06400183c4046a05660fb7"),
           bytes.fromhex("666a006a019a9107b80083c406" "e99c00" "ebee")),
 )
-from . import idle, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
-PATCHES = psionicbook.laid_over(PATCHES + idle.patches(True) + speciesenemy.patches(True), psionicbook.WAKE)
+from . import computercontrol, idle, oldclass, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
+PATCHES = psionicbook.laid_over(PATCHES + idle.patches(True) + speciesenemy.patches(True) + oldclass.patches(True)
+                                + computercontrol.patches(True), psionicbook.WAKE)
 
 # The spell records' fixes: gamepatch's patch name -> (the sequel's DATA chunk, the field's offset).
 # Found by Shattered Lands' spell names (Ironskin is "Iron Skin" in the sequel, Turn Pebble into

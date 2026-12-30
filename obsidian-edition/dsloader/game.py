@@ -2426,11 +2426,15 @@ class GameData:
         return self.item_name(struct.unpack_from("<H", robes.worn_robe(self._worn(member)), ITEM_NAME)[0])
 
     def class_level(self, creature: int, cls: int) -> int:
-        """The creature's level in one class (0 if it hasn't that class)."""
+        """The creature's level in one class: 0 if it hasn't that class, or while it is a human's old one
+        resting (the games' routine, SL 5D504h, the sequel's 61CACh, with oldclass.py's patches)."""
+        from . import oldclass
+        return oldclass.level(self.sheet(creature), cls)
+
+    def class_asleep(self, creature: int, cls: int) -> bool:
+        """Whether class CLS is a human's old one, resting until the new class's level passes its own."""
         sheet = self.sheet(creature)
-        if len(sheet) < SHEET_SIZE:
-            return 0
-        return next((sheet[SHEET_LEVELS + n] for n in range(3) if sheet[SHEET_CLASSES + n] == cls), 0)
+        return cls in sheet[SHEET_CLASSES:SHEET_CLASSES + 3] and not self.class_awake(creature, (cls,))
 
     def class_awake(self, creature: int, classes) -> bool:
         """Whether the creature has one of CLASSES (game class numbers) whose abilities it has now: a human's
@@ -2498,7 +2502,7 @@ class GameData:
         rec = self.creature(creature)
         if len(sheet) < SHEET_SIZE or len(rec) < CREATURE_SIZE or not 0 <= skill < len(THIEF_SKILLS):
             return None
-        level = next((sheet[SHEET_LEVELS + n] for n in range(3) if sheet[SHEET_CLASSES + n] == THIEF), 0)
+        level = self.class_level(creature, THIEF)
         if not level:
             return None
         table = self.guest.read((self.load_seg + THIEF_TABLE_SEG) * 16, THIEF_ARMOUR + 8)

@@ -241,7 +241,8 @@ alignment must suit the new class. The new class must also be from a group that 
 - Thief
 
 The new class starts at level 1 with no experience. You keep your hit points, but the old class rests. Its skills, saves, THAC0,
-weapon specs and kit come back when the new class's level is **higher** than the old one's. The old class never rises again.
+weapon specs, kit and other abilities come back when the new class's level is **higher** than the old one's. The old class never
+rises again. A resting psionicist can still use the powers they know, but only as a level 1 psionicist.
 Change as soon as you reach the level you want, because experience past it [is wasted](#xp-stops-at-the-cap). You keep your kit,
 or choose one if you have none. [Some kits rule out some classes](KITS.md#kits-that-rule-out-classes-and-each-other).
 

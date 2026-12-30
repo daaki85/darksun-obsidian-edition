@@ -1586,6 +1586,8 @@ class DiceLog:
             out += struct.pack("<B6B", 1, *(n for _, n in thief))
         elif len(ranger) == 2:  # move silently and hide in shadows, in a thief's places
             out += struct.pack("<B6B", STATS_RANGER, 0, 0, 0, *(min(n, 255) for _, n in ranger), 0)
+        elif g.class_asleep(member, game.THIEF):  # (the helpers show the skills of anyone with the class: 0 while it rests)
+            out += struct.pack("<B6B", 1, *bytes(6))
         else:
             out += bytes(7)
         return out

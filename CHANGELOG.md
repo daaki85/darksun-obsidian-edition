@@ -77,6 +77,14 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Checked** (#1985): U closes the Use window after Tab too since the mend for I (#1975). A test has Tab now.
   [All four played](playtest/logs/2026-12-30-unknown-page-and-names.md).
 
+**The old class rests, and Computer Control stays on** (both games, branch `claude/computer-control-stays`; Daaki's cards, 2026-12-30)
+
+- **Fixed: a fault of the original games**: a human's old class went on working after a change of class: thief skills, psionic strength, a druid's
+  bonus against fire and lightning, healing at a rest. The games' "level in a class" routine now leaves it out until the new class's level is higher (`oldclass.py`).
+- **Fixed: a fault of the original games**: Computer Control went off when fear, charm, confusion or berserk ended, and in Wake when any effect did.
+  It stays as the player set it (`computercontrol.py`). [Both played in both games](playtest/logs/2026-12-30-old-class-and-computer-control.md). No helper change.
+- Found by reading the findings of [dark-sun-wake-redux](https://github.com/kibertoad/dark-sun-wake-redux), a rebuild of Wake of the Ravager.
+
 **One "Intruders!" at El's temple** (Wake of the Ravager, branch `claude/one-alarm-at-els-temple`; issue 1978, from Codex)
 
 - **Fixed: a fault of the original game**: on the temple's steps the yuan-ti guards shouted "Intruders!" one after another, and every shout

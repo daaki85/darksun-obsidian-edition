@@ -98,6 +98,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `weaponchoice.py` | new characters' weapon kinds and starting weapon | [CHARACTERS: weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization) |
 | `weaponpages.py` | the weapon window and the creation panel's lettering | [CHARACTERS: weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization) |
 | `speciesenemy.py` | a ranger's species enemy: the nine kinds and which creature is of each, where the choice is kept, the helpers' table, the map's question | [CHARACTERS: species enemies](DEVELOPMENT-CHARACTERS.md#species-enemies) |
+| `oldclass.py` | a human's old class resting after a change of class: the games' level routine | [RULES: dual-classing](DEVELOPMENT-RULES.md#dual-classing-as-the-manual-has-it) |
+| `computercontrol.py` | Computer Control kept as the player set it when an effect ends | [SCREENS: the computer's turn](DEVELOPMENT-SCREENS.md#the-computers-turn-and-the-pointer) |
 | `specieswindow.py` | the window a ranger picks it on, in both games' copies of RESOURCE.GFF | [CHARACTERS: species enemies](DEVELOPMENT-CHARACTERS.md#species-enemies) |
 | `startgear.py` | new characters' starting gear filled out | [CHARACTERS: fuller starting gear](DEVELOPMENT-CHARACTERS.md#fuller-starting-gear) |
 | `defaultparty.py` | the games' own parties made ready for the rules (Shattered Lands' four, and the sequel's: `RAV_PARTY`) | [CHARACTERS: the game's own party](DEVELOPMENT-CHARACTERS.md#the-games-own-party) |
