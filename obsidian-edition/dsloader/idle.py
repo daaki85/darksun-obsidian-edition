@@ -488,8 +488,6 @@ def standing(sides: Sequence[Rows], breaths: Sequence[Sequence[Rows]], poses: in
     POSES of those it looks about in and shifts its weight (idlepeople.py). BARE: SIDES without what the figure carries, where
     that is known."""
     more = idlepeople.stirring(sides, SIDES.index(EAST), bare) if poses else [[]] * len(sides)
-    if poses < idlepeople.POSES:
-        more = [[*(side[4:] if side[4] != side[5] else side[:2]), *side[2:4]] if side else [] for side in more]  # (no room to turn right round: halfway)
     return [frame for breath_, made in zip(breaths, more) for frame in (*breath_, *made[:poses])]
 
 

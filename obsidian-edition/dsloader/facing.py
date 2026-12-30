@@ -71,6 +71,22 @@ def three_quarter(front, side, front_face, side_face):
     return out
 
 
+def quarter(front, side, front_face, side_face):
+    """A little turned from the front to the right: the outline barely changed, the face a dot over."""
+    out = []
+    for y, (left, right) in enumerate(between(front, side, .2)):
+        f = front[y] if y < len(front) else {}
+        row = stretched(f or (side[y] if y < len(side) else {}), left, right)
+        if y in front_face and f:
+            a, b = front_face[y]
+            hair = [f[x] for x in sorted(f) if x < a]
+            for x in range(left, right + 1):
+                if a + 1 <= x <= b + 1 and x - 1 in f: row[x] = f[x - 1]
+                elif x <= a: row[x] = hair[min(len(hair) - 1, max(0, x - left))] if hair else f[min(f)]
+        out.append(row)
+    return out
+
+
 def stretched(row, left, right):
     xs = sorted(row); n = right - left + 1
     if not xs: return {}
@@ -121,5 +137,7 @@ def looks(bodies, builds, h, n):
     spans = [h['b'], h['e'], h['f']]; B, E, F = (cut(bodies[k], ats[k], spans[k]) for k in range(3))
     ff, ef = faces(h['f'], h['ff']), faces(h['e'], h['ef'])
     T, K = three_quarter(F, E, ff, ef), past(E, B, ef)
-    heads = {2: (E, flipped(E), T, flipped(T)), 1: (T, K, T, K), 0: (E, flipped(E), K, flipped(K))}[n]
+    Q = quarter(F, E, ff, ef)
+    # (A neck goes about halfway to the side: nobody shows a whole side of the face from the front, or any more of it from behind.)
+    heads = {2: (T, flipped(T), Q, flipped(Q)), 1: (T, K, T, K), 0: (K, flipped(K), K, flipped(K))}[n]
     return [on(bodies[n], ats[n], spans[n], head) for head in heads]
