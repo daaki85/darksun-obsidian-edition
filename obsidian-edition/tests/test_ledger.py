@@ -198,6 +198,8 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual([o.kind for o in ops], [ledger.SUMMARY, ledger.SUMMARY, ledger.EVENT, ledger.EVENT, ledger.DETAIL])
         self.assertEqual(ops[0].pieces[0].role, ledger.NOTE)
         self.assertEqual(text(ops[1]), "  Seneca: 1 of 1 attacks hit, 21 dealt, 1 kill")
+        lost = run(["Fight lost, with the whole party down: 2 rounds, 0 kills; the party dealt 3 damage and took 60", "    Seneca: took 60"])
+        self.assertEqual([o.kind for o in lost], [ledger.SUMMARY, ledger.SUMMARY])
 
     def test_slots_given_up(self):
         """A slot no fill came for is given up after KEEP rows (its line then shown as written)."""

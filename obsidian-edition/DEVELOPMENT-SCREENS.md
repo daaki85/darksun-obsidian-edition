@@ -2050,8 +2050,9 @@ folder (`ravager.write_pointer`).
 and waits in a loop of its own (2240Fh) with the same bytes as the opening's, so `SPEECH_WAIT` is put there
 too, at 22414h: a click ends that voice, and the text box kept back comes at once and stays up. The longest is
 the quarrel at the Verini Temple's meeting (`SPCH56.VOC`, 2 minutes 25 seconds). A key doesn't end it: DSCLOG2
-has no room for the test. Dark Sun Recompiled only (`ravager.RECOMPILED_ONLY`): in DOSBox the game's own arrow
-stays on the map while a voice plays, and `SPEECH_WAIT` drew a second one beside it.
+has no room for the test. The game's own arrow stays on the map while a voice plays, so `SPEECH_WAIT` draws none
+there: it knows this wait by its way back (`VOICE_IP`). Until 3.0.5 it drew a second one in DOSBox, and the patch was
+left out of DOSBox's and DOSBox-X's starts. Shattered Lands has no such voices.
 
 **The opening told once** (the patches `narration_once*`, `test_narration_once`). START GAME notes narration
 49 (`INTR49.VOC`) in a byte, selector 370h +4 (812C9h), and a map script's request another number; the

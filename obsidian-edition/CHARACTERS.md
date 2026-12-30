@@ -189,42 +189,42 @@ A character who isn't human can take two or three classes at once, but never the
 
 | Classes | What it gives | What it may use | Races |
 |---|---|---|---|
-| cleric/fighter | A cleric's spells of its sphere; a fighter's THAC0 and weapon specialty. | Any armour and shield; its sphere's weapons. | dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen |
+| cleric/fighter | A cleric's spells of its sphere; a fighter's THAC0 and weapon specs. | Any armour and shield; its sphere's weapons. | dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen |
 | cleric/preserver | A cleric's spells of its sphere; a preserver's spells. | Any armour and shield; its sphere's weapons. No preserver spells in armour. | elf, half-elf |
 | cleric/psionicist | A cleric's spells of its sphere; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. | dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen |
 | cleric/ranger | A cleric's spells of its sphere; a ranger's skill at hiding, with the bow and with two weapons. | Any armour and shield; its sphere's weapons (and a bow). | elf, half-elf, half-giant, halfling, thri-kreen |
 | cleric/thief | A cleric's spells of its sphere; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons. No thief skills or backstab in armour heavier than light. | elf, half-elf, halfling, mul |
-| druid/fighter | A druid's spells; a fighter's THAC0 and weapon specialty. | No shield, and no armour except magic robes; any weapon but the double spear and trikal. | half-elf, halfling, mul, thri-kreen |
+| druid/fighter | A druid's spells; a fighter's THAC0 and weapon specs. | No shield, and no armour except magic robes; any weapon but the double spear and trikal. | half-elf, halfling, mul, thri-kreen |
 | druid/preserver | A druid's spells; a preserver's spells. | No shield, and no armour except magic robes; a druid's weapons. | half-elf |
 | druid/psionicist | A druid's spells; a psionicist's powers. | No shield, and no armour except magic robes; a psionicist's weapons. | half-elf, halfling, mul, thri-kreen |
 | druid/thief | A druid's spells; a thief's skills and backstab. | No shield, and no armour except magic robes; any weapon but the double spear and trikal. | half-elf, halfling, mul |
-| fighter/preserver | A fighter's THAC0 and weapon specialty; a preserver's spells. | Any armour and shield; any weapon but the double spear and trikal. No preserver spells in armour. | elf, half-elf |
-| fighter/psionicist | A fighter's THAC0 and weapon specialty; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons. | dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen |
-| fighter/thief | A fighter's THAC0 and weapon specialty; a thief's skills and backstab. | Any armour; leather shields only; any weapon but the double spear and trikal. No thief skills or backstab in armour heavier than light. | dwarf, elf, half-elf, halfling, mul |
+| fighter/preserver | A fighter's THAC0 and weapon specs; a preserver's spells. | Any armour and shield; any weapon but the double spear and trikal. No preserver spells in armour. | elf, half-elf |
+| fighter/psionicist | A fighter's THAC0 and weapon specs; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons. | dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen |
+| fighter/thief | A fighter's THAC0 and weapon specs; a thief's skills and backstab. | Any armour; leather shields only; any weapon but the double spear and trikal. No thief skills or backstab in armour heavier than light. | dwarf, elf, half-elf, halfling, mul |
 | preserver/psionicist | A preserver's spells; a psionicist's powers. | Light armour only; no shield; a psionicist's weapons. No preserver spells in armour. | elf, half-elf |
 | preserver/ranger | A preserver's spells; a ranger's skill at hiding, with the bow and with two weapons. | Any armour and shield; any weapon but the double spear and trikal. No preserver spells in armour. | elf, half-elf |
 | preserver/thief | A preserver's spells; a thief's skills and backstab. | Light armour only; no shield; any weapon but the double spear, trikal and javelin. No preserver spells in armour. | elf, half-elf |
 | psionicist/ranger | A psionicist's powers; a ranger's skill at hiding, with the bow and with two weapons. | Light armour only; a leather shield; a psionicist's weapons. | elf, half-elf, half-giant, halfling, thri-kreen |
 | psionicist/thief | A psionicist's powers; a thief's skills and backstab. | Light armour only; no shield; a psionicist's weapons. | dwarf, elf, half-elf, halfling, mul |
 | ranger/thief | A ranger's bow, two weapons and hiding outdoors; a thief's skills and backstab. | Any armour; leather shields only; any weapon but the double spear and trikal. No thief skills or backstab in armour heavier than light. | elf, half-elf, halfling |
-| cleric/fighter/preserver | A cleric's spells of its sphere; a fighter's THAC0 and weapon specialty; a preserver's spells. | Any armour and shield; its sphere's weapons. No preserver spells in armour. | elf, half-elf |
-| cleric/fighter/psionicist | A cleric's spells of its sphere; a fighter's THAC0 and weapon specialty; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. | dwarf, elf, half-elf, thri-kreen |
-| cleric/fighter/thief | A cleric's spells of its sphere; a fighter's THAC0 and weapon specialty; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons. No thief skills or backstab in armour heavier than light. | elf, half-elf, mul |
+| cleric/fighter/preserver | A cleric's spells of its sphere; a fighter's THAC0 and weapon specs; a preserver's spells. | Any armour and shield; its sphere's weapons. No preserver spells in armour. | elf, half-elf |
+| cleric/fighter/psionicist | A cleric's spells of its sphere; a fighter's THAC0 and weapon specs; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. | dwarf, elf, half-elf, thri-kreen |
+| cleric/fighter/thief | A cleric's spells of its sphere; a fighter's THAC0 and weapon specs; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons. No thief skills or backstab in armour heavier than light. | elf, half-elf, mul |
 | cleric/preserver/psionicist | A cleric's spells of its sphere; a preserver's spells; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. No preserver spells in armour. | elf, half-elf |
 | cleric/preserver/ranger | A cleric's spells of its sphere; a preserver's spells; a ranger's skill at hiding, with the bow and with two weapons. | Any armour and shield; its sphere's weapons (and a bow). No preserver spells in armour. | elf, half-elf |
 | cleric/preserver/thief | A cleric's spells of its sphere; a preserver's spells; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons. No preserver spells in armour; no thief skills or backstab in armour heavier than light. | elf, half-elf |
 | cleric/psionicist/ranger | A cleric's spells of its sphere; a psionicist's powers; a ranger's skill at hiding, with the bow and with two weapons. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. | elf, half-elf, thri-kreen |
 | cleric/psionicist/thief | A cleric's spells of its sphere; a psionicist's powers; a thief's skills and backstab. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. | elf, half-elf |
 | cleric/ranger/thief | A cleric's spells of its sphere; a ranger's skill at hiding, with the bow and with two weapons; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons (and a bow). No thief skills or backstab in armour heavier than light. | elf, half-elf |
-| druid/fighter/preserver | A druid's spells; a fighter's THAC0 and weapon specialty; a preserver's spells. | No shield, and no armour except magic robes; any weapon but the double spear and trikal. | half-elf |
-| druid/fighter/psionicist | A druid's spells; a fighter's THAC0 and weapon specialty; a psionicist's powers. | No shield, and no armour except magic robes; a psionicist's weapons. | half-elf, thri-kreen |
-| druid/fighter/thief | A druid's spells; a fighter's THAC0 and weapon specialty; a thief's skills and backstab. | No shield, and no armour except magic robes; any weapon but the double spear and trikal. | half-elf, mul |
+| druid/fighter/preserver | A druid's spells; a fighter's THAC0 and weapon specs; a preserver's spells. | No shield, and no armour except magic robes; any weapon but the double spear and trikal. | half-elf |
+| druid/fighter/psionicist | A druid's spells; a fighter's THAC0 and weapon specs; a psionicist's powers. | No shield, and no armour except magic robes; a psionicist's weapons. | half-elf, thri-kreen |
+| druid/fighter/thief | A druid's spells; a fighter's THAC0 and weapon specs; a thief's skills and backstab. | No shield, and no armour except magic robes; any weapon but the double spear and trikal. | half-elf, mul |
 | druid/preserver/psionicist | A druid's spells; a preserver's spells; a psionicist's powers. | No shield, and no armour except magic robes; a psionicist's weapons. | half-elf |
 | druid/preserver/thief | A druid's spells; a preserver's spells; a thief's skills and backstab. | No shield, and no armour except magic robes; any weapon but the double spear and trikal. | half-elf |
 | druid/psionicist/thief | A druid's spells; a psionicist's powers; a thief's skills and backstab. | No shield, and no armour except magic robes; a psionicist's weapons. | half-elf |
-| fighter/preserver/psionicist | A fighter's THAC0 and weapon specialty; a preserver's spells; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons. No preserver spells in armour. | elf, half-elf |
-| fighter/preserver/thief | A fighter's THAC0 and weapon specialty; a preserver's spells; a thief's skills and backstab. | Any armour; leather shields only; any weapon but the double spear and trikal. No preserver spells in armour; no thief skills or backstab in armour heavier than light. | elf, half-elf |
-| fighter/psionicist/thief | A fighter's THAC0 and weapon specialty; a psionicist's powers; a thief's skills and backstab. | Light armour only; a leather shield; a psionicist's weapons. | dwarf, elf, half-elf, halfling, mul |
+| fighter/preserver/psionicist | A fighter's THAC0 and weapon specs; a preserver's spells; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons. No preserver spells in armour. | elf, half-elf |
+| fighter/preserver/thief | A fighter's THAC0 and weapon specs; a preserver's spells; a thief's skills and backstab. | Any armour; leather shields only; any weapon but the double spear and trikal. No preserver spells in armour; no thief skills or backstab in armour heavier than light. | elf, half-elf |
+| fighter/psionicist/thief | A fighter's THAC0 and weapon specs; a psionicist's powers; a thief's skills and backstab. | Light armour only; a leather shield; a psionicist's weapons. | dwarf, elf, half-elf, halfling, mul |
 | preserver/psionicist/ranger | A preserver's spells; a psionicist's powers; a ranger's skill at hiding, with the bow and with two weapons. | Light armour only; a leather shield; a psionicist's weapons. No preserver spells in armour. | elf, half-elf |
 | preserver/psionicist/thief | A preserver's spells; a psionicist's powers; a thief's skills and backstab. | Light armour only; no shield; a psionicist's weapons. No preserver spells in armour. | elf, half-elf |
 | preserver/ranger/thief | A preserver's spells; a ranger's skill at hiding, with the bow and with two weapons; a thief's skills and backstab. | Any armour; leather shields only; any weapon but the double spear and trikal. No preserver spells in armour; no thief skills or backstab in armour heavier than light. | elf, half-elf |
@@ -381,7 +381,8 @@ Only Wake of the Ravager has these levels:
 | 22–30 | 250,000 more for each | 1 | 7/2 | 2 | |
 
 A fighter in Shattered Lands never gets a second weapon spec, because levels stop there before 13. Only a [Myrmidon](KITS.md#myrmidon) has
-two, from the start. From level 13, the chosen weapon in the table is your first one. The attacks in the table are those in melee. [Bows and other missile weapons](WEAPON-SPECS.md#attacks-a-round) have
+two, from the start. From level 13, the chosen weapon in the table is your first one. In melee your
+second choice gives 5/2 attacks from level 13 and 7/2 from level 21. The attacks in the table are those in melee. [Bows and other missile weapons](WEAPON-SPECS.md#attacks-a-round) have
 different rates.
 
 More: [weapon specs](WEAPON-SPECS.md#who-picks-what), [attacks a round](WEAPON-SPECS.md#attacks-a-round),
@@ -439,8 +440,7 @@ Only Wake of the Ravager has these levels:
 | 25 | 5,100,000 | 1 | 5/2 | 2 | You choose an eighth weapon spec. While you wear armour, your AC is 5 better, instead of 4. |
 | 26 | 5,400,000 | 1 | 5/2 | 2 | |
 
-The AC bonus counts while you wear armour on your chest, arms, legs or head. A shield, bracers or a robe alone doesn't bring it. It is 2 at
-most in Shattered Lands and 5 at most in Wake. Gladiators never reach mastery, which only fighters have. The attacks in the table are those in
+The AC bonus counts while you wear armour on your chest, arms, legs or head. A shield, bracers or a robe alone doesn't bring it. Gladiators never reach mastery, which only fighters have. The attacks in the table are those in
 melee. [Bows and other missile weapons](WEAPON-SPECS.md#attacks-a-round) have different rates.
 
 More: [weapon specs](WEAPON-SPECS.md#who-picks-what), [attacks a round](WEAPON-SPECS.md#attacks-a-round),
@@ -470,7 +470,7 @@ but indoors they hide only half as well. They learn priest spells from 8th level
 and any weapon but the double spear and trikal.
 
 **As you gain levels.** With one class, a ranger can reach level 10 in Shattered Lands and level 26 in Wake of the Ravager. You [hide and move
-silently](PLAYER-GUIDE.md#hiding-in-shadows) better at every level up to 17, as well as a thief of the same level.
+silently](PLAYER-GUIDE.md#hiding-in-shadows) as well as a thief of the same level.
 
 | Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
 |---|---|---|---|---|---|
@@ -502,7 +502,8 @@ Only Wake of the Ravager has these levels:
 | 21 | 3,900,000 | 1 | 5/2 | 2 | |
 | 22–26 | 300,000 more for each | 1 | 5/2 | 2 | |
 
-The attacks in the table are those in melee. A [Seeker](KITS.md#seeker) has the weapon spec for the bow only by choosing it. A ranger [casts as a priest](MAGIC.md#how-spells-work) 7 levels lower, and never above level 9.
+The attacks in the table are those in melee. A [Seeker](KITS.md#seeker) has the weapon spec for the bow only by choosing it. A ranger [casts as a priest](MAGIC.md#how-spells-work) 7 levels lower, and never above level 9. A Seeker and a Justifier
+[have other limits](KITS.md#ranger-kits).
 
 More: [species enemies](#species-enemies), [weapon specs](WEAPON-SPECS.md#who-picks-what), [hiding indoors and outside](PLAYER-GUIDE.md#hiding-in-shadows),
 [seeing in the dark](PLAYER-GUIDE.md#hitting), [spell slots](MAGIC.md#spell-slots), [priest spells](MAGIC.md#spell-lists), [ranger kits](KITS.md#ranger-kits).
@@ -551,7 +552,7 @@ backstab their enemies. Light armour only (leather, hide or silk), with a leathe
 double spear, trikal and javelin.
 
 **As you gain levels.** With one class, a thief can reach level 13 in Shattered Lands and level 28 in Wake of the Ravager. Your
-[thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) get better at every level up to 17.
+[thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) get better as you gain levels. The last ones improve at level 17.
 
 | Level | XP | THAC0 | Backstab | What is new |
 |---|---|---|---|---|
@@ -589,11 +590,11 @@ Only Wake of the Ravager has these levels:
 | 27 | 4,750,000 | 11 | ×5 | You can cast illusions of level 6. |
 | 28 | 5,200,000 | 11 | ×5 | |
 
-Backstab shows how many times [the weapon's dice](PLAYER-GUIDE.md#from-behind-and-backstabs) count. The [illusions](MAGIC.md#spell-slots) of level 21
-and up are wizard spells, and you learn one at each new level.
+Backstab shows how many times [the weapon's dice](PLAYER-GUIDE.md#from-behind-and-backstabs) count. From thief level 21 you learn one
+[illusion](MAGIC.md#spell-slots), a wizard spell, at each new level. A Shinobi, and a thief who is also a preserver, have rules of their own there.
 
 More: [pockets, traps and locks](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), [backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs),
-[hiding](PLAYER-GUIDE.md#hiding-in-shadows), [seeing in the dark](PLAYER-GUIDE.md#hitting), [a thief's illusions in Wake of the Ravager](MAGIC.md#spell-slots), [thief kits](KITS.md#thief-kits).
+[hiding](PLAYER-GUIDE.md#hiding-in-shadows), [seeing in the dark](PLAYER-GUIDE.md#hitting), [thief kits](KITS.md#thief-kits).
 
 **Kits.**
 
@@ -807,7 +808,7 @@ spells that work on the mind. Light armour or a robe. Daggers, darts, bone and o
 chatkchas and bows.
 
 At a new level you can raise a power you know in place of learning another. Once you know all 34, every pick does that. All other classes
-have one discipline, and use it as a psionicist of level 1 would.
+have one discipline.
 
 **As you gain levels.** With one class, a psionicist can reach level 11 in Shattered Lands and level 27 in Wake of the Ravager. The table shows how
 many [powers](PLAYER-GUIDE.md#psionics) you pick at each level.
@@ -943,7 +944,7 @@ classes, each one adds its part of the 10%. If only the extra XP takes you past 
 The [table of each class](#the-classes) shows the XP for every level and what it brings. Besides that, a new level gives everyone:
 
 - **Hit points**, by [a roll of the hit die](#hit-points) up to a certain level and a fixed number after that.
-- **PSP** for [mental powers](PLAYER-GUIDE.md#psionics). A psionicist gets 10 or more at each psionicist level. Everyone else gets 4 each time their highest class goes up.
+- **PSP** for [mental powers](PLAYER-GUIDE.md#psionics). A psionicist gets 10 or more at each psionicist level. Everyone else gets 4 each time their highest class goes up. A Mind Warrior has [a fifth less](KITS.md#mind-warrior).
 - **A better THAC0 and better saves**, at the levels that the class's table shows.
 
 ### XP stops at the cap

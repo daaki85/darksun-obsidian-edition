@@ -32,9 +32,7 @@ In the window that opens, click the shield beside the arch at the bottom right.
 | Center | **World map** | Look |
 | Gather | **Keys** | Attack |
 
-![The game menu in Shattered Lands: three columns of buttons with their names, PARTY, WORLD and GAME, and Return at the bottom right](docs/game-menu-sl.png)
-
-![The same game menu in Wake of the Ravager, with the same three columns and Return at the bottom right](docs/game-menu-ravager.png)
+![The game menu, the same in both games: three columns of buttons with their names, PARTY, WORLD and GAME, and Return at the bottom right](docs/game-menu-sl.png)
 
 The game pauses while you read. Close a page with **Done** or Esc.
 **Keys** shows the main keys, and [the player guide](PLAYER-GUIDE.md#the-games-keys) has them all. F5 and F9 aren't there when quick saves are off.
@@ -143,13 +141,13 @@ In Recompiled they reach over the whole wide picture.
 
 - To scroll the map, hold the wheel down and drag, or touch the edge of the screen.
   Turning the wheel [zooms in Recompiled's wide view](RECOMPILED.md#zoom). DOSBox can't zoom.
-- In a fight the view moves only when a figure walks off the screen. If you scroll during an enemy's turn, it stays where you put it,
-  and leaves only for a moment to show each attack and spell. On your next turn, or when you press **Space**, it goes back to following the figures.
-  In Recompiled's wide view [the map stays where you put it](RECOMPILED.md#the-map-in-the-wide-view).
-- After combat the view returns to the leader if the party is off the screen.
+- **In the wide view** [the map stays where you put it](RECOMPILED.md#the-map-in-the-wide-view). Press **H** to centre it on the leader.
+- **In the original view** the map moves in a fight only when a figure walks off the screen. If you scroll during an enemy's turn, it stays there,
+  and leaves only for a moment to show each attack and spell. On your next turn, or when you press **Space**, it follows the figures again.
+  After the fight it returns to the leader if the party is off the screen.
 - You see the whole party on the map. If you'd rather see the leader alone, press **6**. **5** brings the others back, and so does a fight or a load.
 - When the computer plays a turn, the pointer changes to Walk by itself, unless it holds an item.
-- A click skips a scene, the logos at the start too. In Recompiled a click also ends a voice in Wake's spoken scenes and brings up the text.
+- A click skips a scene, the logos at the start too. It also ends a voice in Wake's spoken scenes and brings up the text.
 
 ## Keys on the screens: T, S, M, U and I
 
@@ -296,7 +294,7 @@ Chahl tells you which festival it is.
 | Zenalia | Mace +2, El's Shield |
 | Highest Sun | Great Sword +2, Bracers of Defense AC 5 |
 
-From your 1,000th arena fight on, your first visit on a festival day brings the king's gifts: El's Drinker +2 and the Bone Gythka +3.
+From your 1,000th arena visit on, the first visit on a festival day brings the king's gifts: El's Drinker +2 and the Bone Gythka +3.
 
 ## The world map
 

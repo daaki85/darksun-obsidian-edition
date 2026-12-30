@@ -17,7 +17,7 @@ Install both games. Start with Shattered Lands if you're new. You can [take your
 - [Save your game or load an earlier one](PLAYING-WITH-THE-MOD.md#saving-and-loading).
 
 Press **Help** in the Loader or open `manual/index.html` for this manual offline.
-Press **/** to search. The [online manual](https://daaki85.github.io/darksun-obsidian-edition/) follows work in progress.
+Press **/** to search. Search results can give away parts of the story. The [online manual](https://daaki85.github.io/darksun-obsidian-edition/) follows work in progress.
 
 ## Contents
 
@@ -168,7 +168,7 @@ open `dsun` and choose a game marked **OBSIDIAN EDITION**. The first time, it ta
 If you already have the Loader, you can keep using it. Unpack `darksun-recompiled-windows-x64.zip`, or the `.tar.gz` on Linux, beside
 `Start Obsidian Edition.bat`. The Loader then starts the games with Recompiled, unless you choose otherwise.
 
-![Shattered Lands on Dark Sun Recompiled's 16:9 wide view: a fight in Mikquetzl's temple, the combat log at the bottom right](docs/recompiled-wide-view.png)
+![Shattered Lands in Dark Sun Recompiled's 16:9 wide view: the party at the gate of the opening arena, with the combat log at the bottom right](docs/recompiled-wide-view.png)
 
 ## Files, backups and recovery
 
@@ -203,8 +203,8 @@ does it for both games, for saves in the game's folder too.
 - If you have saved over the copy yourself, yours stays, and the Loader names the other one.
 - With a data folder, the first time both folders have a save in one slot, Shattered Lands gets the newer one. Wake of the Ravager gets the one
   from the game's folder.
-- The folder a save came from is never changed. So a save that you delete from the data folder comes back, as long as the game's folder has it. A save
-  from `cloud_saves` doesn't come back until GOG's game saves in that slot again, but you can copy it yourself.
+- The folder a save came from is never changed. If you remove only the save file from the data folder, the Loader
+  can copy it again. A matching file that ends in `.deleted` tells the Loader to leave that save out.
 
 **Which program can load them?**
 
@@ -277,10 +277,7 @@ pens, leave that map and come back first.
 ## Uninstalling
 
 1. Close the game and the Loader.
-2. Keep what you want of the Loader's own files ([what the mod writes](#what-the-mod-writes)): the
-   **Named saves** folders (with all in them), **Journal**, `area-test-saves` if it is there, your own areas in `areas` and, with a party taken to
-   Wake of the Ravager, `dos/RAVITEMS.GFF`. If you want to use maps of yours again, keep `dos/sl-area-items.json` and `dos/wotr-area-items.json` too,
-   which hold their custom items. Back up your game saves too, from every folder in [where
+2. Keep the Loader's files that [step 3 of Updating](#updating) lists, and back up your game saves from every folder in [where
    your saves are](#where-your-saves-are).
 3. If you played Wake of the Ravager from the Loader and want to play it without the mod, **convert
    its saves back now**, while the Loader is there to do it ([your sequel saves are

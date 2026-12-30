@@ -69,6 +69,30 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Fixed: the night** (Wake of the Ravager): by night the whole street in Tyr turned to a room's amber light as the party walked behind a house.
   The two rows of squares behind each house are street, and were counted as indoors (`ravlog.TYR_BUILDINGS`).
 
+**Magic resistance by the book** (branch `claude/magic-resistance-by-the-book`)
+
+- **Fixed: the game** (both games): a d100 equal to a creature's magic resistance stops the spell, as in the Player's Handbook. It used to take a
+  roll under the number, so 75% stopped 74 in 100 and 100% missed one (`resist_equal`). Mind Bar against Domination goes by the same rule.
+- **Fixed: the dice log**: its line for the roll follows.
+
+**The summary of a lost fight, and fallen allies** (branch `claude/fight-summary-defeats`; two faults from Codex's 3.0.4 playtest, with no issue)
+
+- **Fixed: no summary after a defeat, or one that said "Fight over"** (both games): the Loader looked whether the whole party was down. But the
+  game stands everybody who is Out Cold up with 1 HP just before the defeat window, so a party that ended so looked as if it stood. The Loader
+  now reads the game's own flag for a lost fight (`GameData.party_lost`: DS:116Ah, the sequel's byte 13FBh). The summary comes a second after
+  the last fall, or at once when the window is closed sooner.
+- **Fixed: fallen allies counted as kills** (both games): a summoned elemental, or a helper such as House Gazit's Butler, was a kill in the
+  summary and a name in the XP line. Only a creature that has stood on the foes' side counts now, also when it was charmed later
+  (`PartyTracker.foes`).
+- **Fixed: the Loader's readable log** gives the summary of a lost fight the same look as any other.
+
+**A click ends a voice in DOSBox too** (Wake of the Ravager, branch `claude/voice-click-dosbox`)
+
+- **New**: in DOSBox and DOSBox-X a click now ends the voice of a spoken scene and brings up the text, as on Dark Sun Recompiled since 3.0.1.
+  The longest voice, at the Verini Temple's meeting, is 2 minutes 25 seconds. The patch (`voice_wait`) was left out there because a second
+  arrow showed beside the game's. DSCLOG2 now draws none in that wait (`VOICE_IP`). Shattered Lands has no such voices.
+  [Played](playtest/logs/2026-12-30-voice-click-dosbox.md).
+
 **Prayer's damage in the combat log and the fight's tally** (branch `claude/prayer-damage-tally`; issues 1955 and 1956)
 
 - **Fixed: the logs** (both games): a hit's line now names Prayer's 1 damage, "+1 Prayer" or "-1 Prayer". Both games add it as the blow lands
@@ -134,6 +158,15 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   its own: also Koeatl's Cloak, the Serpent Ring, Seeker, Dapartea's Helm, the Fine Bow, the Eternal Light Coin and the two Lanterns of Continual
   Light and Darkness. You can still sell them by hand.
 - Every item of both games was put through S's rule: nothing of metal is offered.
+
+**The manual, shorter** (both games, branch `claude/manual-review-rest`; Daaki's card, "Shorten it for 3.0.5", on Codex's two reviews in #1933)
+
+- **Docs**: repeated rules, old item places, the history of charges and lists that stood on two pages are cut. No number used in a fight went. Wake's
+  gear is told on its items page alone, **Choosing a kit** stands before the kits, and the slot tables end at the highest level of each class.
+- **Docs**: a fighter's second weapon spec (5/2 attacks at 13th level, 7/2 at 21st), who gives Wake's deck, powerstone and Chatchka +1, where the other
+  four bracelet powers are, and how a fighter can have grand mastery with a double spear.
+- **Docs**: the README's wide picture shows the opening arena, no longer a late temple. Five creation pictures have the current words.
+- **Dev**: tests hold the second weapon's attacks and the levels at which the slot columns end. The Loader page no longer quotes the New content note, so its test is gone.
 
 **The manual review for 3.0.5** (both games, branch `claude/manual-review-3-0-5`; Codex's review, #1933, each finding checked against the code first)
 

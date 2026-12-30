@@ -63,6 +63,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `foepos.py` | each combatant past the party: its name, HP and figure on screen (feet x, y - 10) |
 | `foepower.py` | Have every foe of a fight draw one psionic power, to see where the computer aims it. |
 | `foeset.py` | foeset.py [COMBATANT [race=R] [cls=A,B,C] [lv=A,B,C] [mr=N] [hp=N] [int=N] [con=N] [name=S] [eff=ID[:SPELL[:AMOUNT]]] ...]: memory only, never save after (2026-11-09, logs/2026-11-09-group-3.md). |
+| `mrroll.py` | A gdb script for Dark Sun Recompiled, either game: sets a creature's magic resistance to the d100 the game just rolled, or beside it (memory only, never save after; logs/2026-12-30-magic-resistance-at-its-number.md). |
 | `follow.py OBJECT [ROUNDS]` | keep the party within a few squares of a map object that walks (an escort). |
 | `framegrab.sh DIR SECONDS` | the game window grabbed (import -window) as fast as it goes, about 36 a second, into DIR/f00000.png on, for SECONDS; |
 | `framerate.py SECONDS [X1 X2 Y]` | walks the party back and forth between screen points (X1,Y) and (X2,Y) for SECONDS and reports the frame rate, a second at a time and in all. |

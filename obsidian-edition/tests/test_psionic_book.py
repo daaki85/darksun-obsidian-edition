@@ -488,7 +488,7 @@ class PowerTests(unittest.TestCase):
         """75 in 100 against Domination and Mass Domination, whatever the creature's own magic resistance; against a spell
         of the mind that much more than its own; and its own alone against the rest, or without the power."""
         for held, spell, mind, chance in (
-                (True, "domination", 0, 76), (True, "mass", 0, 76), (False, "domination", 0, 20), (True, "ballistic", 0, 20),
+                (True, "domination", 0, 75), (True, "mass", 0, 75), (False, "domination", 0, 20), (True, "ballistic", 0, 20),
                 (True, "ballistic", 0x24, 95), (False, "ballistic", 0x24, 20)):
             m = Machine(which, which.resist)
             if held:
@@ -501,7 +501,7 @@ class PowerTests(unittest.TestCase):
 
     @each_game
     def test_mind_bar_rolls(self, which):
-        """A d100 of 75 is stopped and 76 passes: the games ask for a roll under the number, so it is 76."""
+        """A d100 of 75 is stopped and 76 passes (gamepatch's and ravager's resist_equal)."""
         compare, stopped, passes = (0x79BEC, 0x79BF0, 0x79BF5) if which is Sl else (0x66EEE, 0x66EF2, 0x66EF6)
         for roll, end in ((1, stopped), (75, stopped), (76, passes), (100, passes)):
             m = Machine(which, which.resist)
@@ -510,6 +510,10 @@ class PowerTests(unittest.TestCase):
             m = Machine(which, compare)
             m.reg(CS=CODE, SS=SS, SP=0x800, BP=0x900, AX=chance, DX=roll)
             self.assertEqual(m.run(compare, stopped, passes), end, roll)
+        for number, roll, end in ((0, 1, passes), (30, 30, stopped), (30, 31, passes), (100, 100, stopped)):  # (a creature's)
+            m = Machine(which, compare)
+            m.reg(CS=CODE, SS=SS, SP=0x800, BP=0x900, AX=number, DX=roll)
+            self.assertEqual(m.run(compare, stopped, passes), end, (number, roll))
 
     def test_mind_bar_meets_only_the_dominations(self):
         """The sequel's test for powers: the two go to Mind Bar's roll, if they touch the mind; the others go on."""

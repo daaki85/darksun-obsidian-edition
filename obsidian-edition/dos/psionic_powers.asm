@@ -197,7 +197,7 @@ find_next:
         to 0x7A2DA
         place 0x7A4EE              ; --- mind_bar_chance
         jmp short mind_bar
-bar_75: mov word [bp - 0x0C], 76 ; (the game stops it on a d100 under this: 75 in 100)
+bar_75: mov word [bp - 0x0C], 75
         jmp short G(0x7A4FD)
         to 0x7A4F9
 bar_add:

@@ -457,6 +457,7 @@ CHANCE_EVERY = 0.5  # seconds between the header's chance to hit being worked ou
 # counts as over: the game clears it as a fight ends and between the arena's waves (and it is
 # still clear as round 1's initiative is rolled, before it was ever up: that doesn't count)
 FIGHT_OVER = 2.0
+LOST_SAID = 1.0  # seconds the game's flag for a lost fight is up before its summary: the last fall's own lines come first
 
 
 
@@ -843,10 +844,11 @@ class DiceLog:
         self._out_of_fight: Optional[float] = None  # (since when the game's fight flag is down)
         self._fight_seen = False  # (the flag seen up since the dances and Wild Fighting were rolled)
         self._kits_due = False  # (a fight is over: the next round rolls the dances and Wild Fighting)
-        self._tally = fighttally.FightTally(self._is_party)  # (the fight's summary, said at its end)
+        self._tally = fighttally.FightTally(self._is_party, self._ally_fell)  # (the fight's summary, said at its end)
         self._struck_with: Tuple[Optional[int], str] = (None, "")  # (the last attack's weapon: its item, its name)
         self._tally_seen = False  # (the fight flag seen up since the tally's fight began)
         self._tally_out: Optional[float] = None  # (when the flag was first seen down after that)
+        self._tally_lost: Optional[Tuple[float, float]] = None  # (the game's flag for a lost fight: first and last seen up)
         self._stale_turn: Optional[int] = None  # the last round's last turn, until the new one's first
         self._save_rolls: Dict[Tuple[int, int], int] = {}  # (SS, save frame BP) -> natural d20
         self._stink: Optional[Tuple[int, int, bool]] = None  # (a stinkpot's target, thrower, its save line seen)
@@ -2039,43 +2041,57 @@ class DiceLog:
         g = self.game
         return g is not None and any(g.creature_name(n) == name for n in range(game.PARTY_SIZE))
 
+    def _ally_fell(self, name: str) -> bool:
+        """Whether the "NAME is killed" just read is of one who fought beside the party (each asked once)."""
+        return self.tracker is not None and self.tracker.ally_fell(name)
+
+    def _fight_lost(self, now: float) -> bool:
+        """The fight lost, by the game's own flag (GameData.party_lost): up LOST_SAID, or down again as the defeat window
+        was closed before that. The flag seen in one pass alone is a fight won: the game raises it for a moment then."""
+        if self.game.party_lost():
+            first = self._tally_lost[0] if self._tally_lost else now
+            self._tally_lost = first, now
+            return now - first >= LOST_SAID
+        first, last = self._tally_lost or (now, now)
+        self._tally_lost = None
+        return last > first
+
     def _tally_end(self, now: float) -> List[str]:
         """The fight's summary (fighttally.py) once it is over: the game's fight flag, seen up in
         it, down FIGHT_OVER (as a fight ends and between the arena's waves), or the game's clock
-        FIGHT_GAP past the last round. A game loaded in the middle of it (the clock gone back, or
-        _party_check): the fight is left, and its summary with it. While the game reads a map in, nothing
-        is known yet."""
-        if not self._tally.started or self.game is None or self._map_loads():
+        FIGHT_GAP past the last round; or lost (_fight_lost, asked first: the main menu follows, where the party and
+        the clock are gone). A game loaded in the middle of it (the clock gone back, or _party_check): the
+        fight is left, and its summary with it. While the game reads a map in, nothing is known yet."""
+        if not self._tally.started or self.game is None:
+            return []
+        if self._fight_lost(now):
+            return self._tally_told(True)
+        if self._tally_lost is not None or self._map_loads():
             return []
         now_game = self.game.game_time()
         if now_game is not None and self._round_time is not None and now_game < self._round_time:
             self._tally_drop()
             return []
-        lost = self._party_down()  # (a defeat goes to the main menu, the fight never told as over)
-        if self.game.in_combat() and not lost:
+        if self.game.in_combat():
             self._tally_seen, self._tally_out = True, None
             return []
         if self._tally_out is None:
             self._tally_out = now
-        over = (self._tally_seen or lost) and now - self._tally_out >= FIGHT_OVER
+        over = self._tally_seen and now - self._tally_out >= FIGHT_OVER
         if now_game is not None and self._round_time is not None and now_game - self._round_time > FIGHT_GAP:
             over = True
-        if not over:
-            return []
-        self._tally_seen, self._tally_out = False, None
+        return self._tally_told(False) if over else []
+
+    def _tally_told(self, lost: bool) -> List[str]:
+        self._tally_seen, self._tally_out, self._tally_lost = False, None, None
         self._forget_destroyed()  # (the fight over: none destroyed in it still to fall)
         return self._tally.end(lost)
-
-    def _party_down(self) -> bool:
-        """The whole party out cold or worse."""
-        party = [self.game.creature(m) for m in range(game.PARTY_SIZE) if self.game.in_party(m)]
-        return bool(party) and all(len(rec) > game.CREATURE_STATUS and rec[game.CREATURE_STATUS] >= game.OUT_COLD for rec in party)
 
     def _tally_drop(self) -> None:
         """A game loaded: the fight that was on is left, with no summary (its last part was told after the
         load, as if the party had won or lost it there)."""
         self._tally.drop()
-        self._tally_seen, self._tally_out = False, None
+        self._tally_seen, self._tally_out, self._tally_lost = False, None, None
 
     def _error_once(self, err: Exception) -> List[str]:
         """A line for an error the dice log's pass didn't expect, once for each kind (with where it
@@ -6607,11 +6623,11 @@ class DiceLog:
         if not resistance:  # the roll can't matter
             return []
         detail = f" ({', '.join(how)})" if how else ""
-        if barred:  # (psionicbook: stopped at the chance too, where a resistance's roll must be under it)
+        if barred:
             return [f"{g.combatant_name(target)}'s Mind Bar stops {resistance} in 100{detail} against "
                     f"{g.spell_name(spell)}: d100 = {roll} -> {'stopped' if roll <= resistance else 'not stopped'}"]
         return [f"{g.combatant_name(target)} magic resistance {resistance}%{detail} vs "
-                f"{g.spell_name(spell)}: d100 = {roll} -> {'resisted' if roll < resistance else 'not resisted'}"]
+                f"{g.spell_name(spell)}: d100 = {roll} -> {'resisted' if roll <= resistance else 'not resisted'}"]
 
     def _flush_spell(self, spell: int) -> List[str]:
         """Dice rolled just before a spell's saving throws belong to that spell."""

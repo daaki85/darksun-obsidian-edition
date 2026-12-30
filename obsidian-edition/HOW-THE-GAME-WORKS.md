@@ -724,6 +724,8 @@ their own:
   against Domination and Mass Domination. The log's
   magic resistance line counts it, and Lower Resistance halving the result
   (with the manual's spells: 30% + 1% a caster level off instead).
+- **Magic resistance** is a d100 against the creature's number. The games stop the spell on a roll
+  under it. **With the Loader** a roll equal to it stops the spell too, as in AD&D.
 - **Body Weaponry** makes unarmed attacks 2d4; **Animal Affinity** at least
   1d10. Only the first of a creature's natural attacks: a thri-kreen's four
   claws, not its bite. **With the Loader**, Body Weaponry's arm is the

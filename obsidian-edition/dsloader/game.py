@@ -45,6 +45,7 @@ CREATURE_OBJECT = 0x06  # word: the creature's object, negated (the game's scrip
 CREATURE_PSP = 0x02  # word: PSP now
 CREATURE_THAC0 = 0x1F
 CREATURE_SIDE = 0x1D  # creatures on the same side share this value
+SIDE_FOES = 2
 CREATURE_ABILITIES = 0x22
 CREATURE_NAME = 0x28
 # +1Ch: the character's condition, as the party screen shows it (the game shows the most
@@ -686,6 +687,9 @@ WHOSE_TURN = 0x4979  # DS word: the combatant whose turn it is (outside a fight:
 # DS word: 1 while the party is in a fight. The routine that starts a fight sets it (DSUN.EXE
 # 1DD8Bh, unless it is already 1); the one that ends it clears it (1DFE8h)
 IN_COMBAT = 0x1168
+# DS word: up from the moment a fight is lost until its defeat window is closed. The game raises it as any
+# fight ends and takes it down in the same breath for a member who still stood (59D20h; dos/charmed_defeat.asm)
+PARTY_LOST = 0x116A
 # ... though it stays 1 while the party walks spread out (uncollapsed) with no one to fight. The
 # game's own test for a fight (its rest's "NO RESTING DURING COMBAT", the USE screen's buttons;
 # DSCLOG's PP_FIGHTING) is the word at +19h of the fight's state, a segment this far below DS
@@ -1849,6 +1853,10 @@ class GameData:
         as it does after every load and fight with the whole party in view (SPREAD_TICK)."""
         return self._word(IN_COMBAT) != 0 and self.fight_on()
 
+    def party_lost(self) -> bool:
+        """The game holds the fight for lost (PARTY_LOST)."""
+        return self._word(PARTY_LOST) != 0
+
     def fight_on(self) -> bool:
         """A fight is on, as the game's rest and USE screen tell (FIGHT_STATE_ON), not merely the
         party spread out (IN_COMBAT)."""
@@ -2741,6 +2749,10 @@ class GameData:
     def side_of(self, rec: bytes) -> Optional[int]:
         """The side the creature record REC stands on, None when it isn't one."""
         return rec[CREATURE_SIDE] if len(rec) > CREATURE_SIDE else None
+
+    def is_foe(self, rec: bytes) -> bool:
+        """Whether the creature record REC stands on the foes' side, as the game's own test for a fight's end has it."""
+        return self.side_of(rec) == SIDE_FOES
 
     def _prayer(self, creature: int, mine: List[Effect]) -> Optional[int]:
         """+1 under a Prayer from its own side, -1 from the other side's, None without."""
