@@ -756,7 +756,7 @@ Tari's Guardian (GPL 121, menu at 444h) and Elliam (GPL 101, menu at CCCh) get r
 (GPL 38 at 2F1h, called by MAS 31's box at 79-84, 82-85) and the villagers (GPL 42: the greeting's call at 28h, the bad water's line at
 42Fh with the local that opens the question about it) have those commands moved after the script's end. What is done once is
 in long number 19, word 239, bits 8 (skull given), 9 (well clean), 10 (thanked) and 11 (the sword forged), above [the
-letters' bits](#the-four-messengers). **Shadowseeker isn't taken and given back**: TAKE (5Ch) reads an item's +2 as its count, and a
+letters' bits](#the-four-messengers) (12 is [Semyon's reward](#semyon)). **Shadowseeker isn't taken and given back**: TAKE (5Ch) reads an item's +2 as its count, and a
 magic item keeps there the spell its box shows, so taking 1 left the sword in Cenna's hand with a 13 there; taking 14 freed it, but she kept
 Detect Invisibility for good. The script takes the blank and sets bit 11, and the dice log's `forge` pass makes the party's
 Shadowseeker +2 (42,800 ceramic) where it is, under the item gate. The transfer copies an item's plus and price
@@ -1966,7 +1966,13 @@ list (the object its +8 names), then flag 757. A Thornwall somewhere already
 to the pens) sets 757 with none made. Once on the rack it is the game's own,
 kept and saved as any item. Once a party member carries it (any of its three
 item lists, or a bag in one), `semyon.found` sets flag 758, and his menu has "We found what was
-in that crate." (shown with 756 and 758 set).
+in that crate." (shown with 756 and 758 set, and the reward not paid). It pays each member 250 XP
+(`FOUND_XP`, as much as the game gives for letting him into the Alliance), in the narration's own box (2Ah: the stone sun for
+a portrait, as the game's reward routine and the Tari chief's talk have it, `pensasks.reward`), with the reward's sound (53) just before
+it, once: bit 12 of word 239 (`semyon.PAID`, beside the [leftover items](#the-games-script-bugs)' bits, since all
+808 flags are taken) is set first, and the reply is gone after. A save where he had his word before still pays once.
+The journal's quest is open until he is told, and over once he is dead or the party has left the pens, with the weapon or without it.
+Verified: [log](../playtest/logs/2026-12-30-semyon-thornwall-reward.md). Tests: `test_semyon`, `test_quests`.
 
 ## What Dinos and the Trustee say about them
 

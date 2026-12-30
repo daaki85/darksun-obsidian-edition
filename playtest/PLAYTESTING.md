@@ -1525,6 +1525,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
 - **An item of a layout, for a talk that wants it**: object 4600 plus its number in `areas/sl-numbers.json` ("bloom": 73 is 4673; the numbers
   changed on 2026-12-26, so a save or log from before has others), so `giveobj.py 0 4673`. Free a cell first (`dropcell.py`); its list shows what a talk gave or took.
 - **A picture of the replies**: a pointer left on one turns it red. `click.py 10 104 none` before `shot.sh`.
+- **The eye crossed out on somebody**: point at the body, about 24 above the thing's map position (Semyon in his pen,
+  [seen](logs/2026-12-30-semyon-thornwall-reward.md)).
 - **Clicks meant for a talk that never opened** land on the party and bring up the USE screen: Escape closes it.
   [The portraits](logs/2026-12-23-portraits-draj-isles.md)
 - **A probe talk needs a portrait and a line before its menu** (`54`, `4F`), or the menu's picture stays up after a pick and the
