@@ -4675,7 +4675,11 @@
         {
           "when": {
             "unless": "Reached the fall",
-            "actions": [{"set": "Reached the fall"}, {"message": "The party gains 3,000 experience points!"}, {"xp": 3000}]
+            "actions": [
+              {"set": "Reached the fall"},
+              {"message": "The party gains 3,000 experience points!"},
+              {"xp": 3000}
+            ]
           }
         },
         {
