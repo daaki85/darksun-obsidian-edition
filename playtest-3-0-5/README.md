@@ -27,7 +27,7 @@ cp -r $PLAYTEST_WORK/inst $PLAYTEST_WORK/slA; cp -r $PLAYTEST_WORK/rav $PLAYTEST
 ```
 
 If your folders of 3.0.4 are still there, fetch and check out the two commits, delete `darksun-recompiled/build/ds*` and `build/ct`, and run
-`tools/build_all.sh` again. Keep a copy of the 3.0.4 build: two checks in part 1 start in it.
+`tools/build_all.sh` again. Keep a copy of the 3.0.4 build: the checks that start on 3.0.4 need it.
 
 ## Play in the wide view
 
@@ -57,7 +57,7 @@ python3 wide/wake.py state shot a            # the same in Wake
 | `sl/fields-north-gate-open.SAV` | the Fields of Draj, all four alive, two of them hurt. Go on to the Nazca Lines and Teaquetzl. Rest first |
 | `sl/draj-market.SAV` | the City of Draj, by day in the market, levels 8 to 11 |
 | `sl/grey-isles-outpost.SAV` | the Grey Isles, in the Tsalaxa outpost. Weapons were raised to +2 for a test, so it says nothing about how hard a fight is |
-| `sl/wyrms-belly.SAV` | late in the second half, in the Wyrm's Belly, from a play with test jumps. Only for part 1: `startat.py 0x27 17 33` goes to Dagolar's door |
+| `sl/wyrms-belly.SAV` | late in the second half, in the Wyrm's Belly, from a play with test jumps. Only for part 2: `startat.py 0x27 17 33` goes to Dagolar's door |
 | `wake/tyr-romila/` | your save at Romila's, with the pyramid as the next task |
 | `wake/tyr-pyramid-ready/` | another party in Tyr, ready for the pyramid |
 | `wake/gazit-psurlons-beaten/` | Acar's psurlons are dead and his thanks wait. Made on 3.0.2 |
@@ -70,7 +70,7 @@ for the title, then `sl.py "qload 1"`. Wake: copy the whole folder's files under
 - `SAVQ..` saves: `wake.py c 946 590 w 2 c 1424 873 w 1.5 c 800 272 w .5 c 1424 275 w 8 state` (LOAD SAVED GAME, QUICK, first row, LOAD).
 - `SAVE01.SAV`: the same with `c 1424 473` (PAGE 1) in place of `c 1424 873`.
 
-More are in the mod's `playtest/saves/`, described in its `README.md`. For part 1: `pens-thornwall-rack` (Thornwall waits on the rack) and
+More are in the mod's `playtest/saves/`, described in its `README.md`. For part 2: `pens-thornwall-rack` (Thornwall waits on the rack) and
 `mirlon-stuck-user` (Mirlon on his way to Pehtucl, who is dead, and Semyon back in the pens). Rangers in older saves pick a species enemy as soon as the
 save has loaded. That window is right.
 
@@ -86,7 +86,7 @@ python3 startat.py --rav 0x3c 21 30; python3 startat.py --rav 0x32 40 25    # ou
 ```
 
 Walk to 31,15: Garzak speaks and the fight begins. Two psurlons come with him on Balanced, three on Hard and four on Hideous. `startat.py` also
-takes a party to other areas for part 1 (its first lines say how). It switches quick saves off; `go.sh` switches them on again.
+takes a party to other areas for part 2 (its first lines say how). It switches quick saves off; `go.sh` switches them on again.
 
-Tried on 30 December on this build: the setup, both start commands, loads of `fields-north-gate-open`, every save here but `tyr-romila` and
+Tried on 30 December on this build: the setup, both start commands, loads of every save here but `tyr-romila` and
 `gazit-psurlons-beaten`, long walks in both games, and the steps above up to Garzak's words.
