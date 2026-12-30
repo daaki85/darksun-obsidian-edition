@@ -68,7 +68,7 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   is up (`SHARED_map_open`, as F5 since 1915). A press while a saved game loads still changes nothing (908). In Shattered Lands the log
   kept every press before too.
 - **Fixed: the combat log** (Wake of the Ravager): the magic resistance roll against Prismatic Sphere said Prismatic Wall, whose spell the sphere casts.
-- **Fixed** (Wake of the Ravager, issue 1943): the party's Prayer hindered a creature the party had summoned, on attacks, damage and saves, since the game keeps summoned creatures on a side of their own. It now helps them, and an enemy's Prayer hinders them. The combat log says the same.
+- **Fixed** (Wake of the Ravager, issue 1943): the party's Prayer hindered a creature the party had summoned, on attacks, damage and saves, since the game counts summoned creatures as a separate side. It now helps them, and an enemy's Prayer hinders them. The combat log says the same.
 
 **A reward for telling Semyon about Thornwall** (Shattered Lands, branch `claude/semyon-thornwall-reward`; Daaki's ask)
 
