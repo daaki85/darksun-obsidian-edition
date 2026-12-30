@@ -28,8 +28,9 @@ bits before them).
 from typing import Callable, Dict, Optional, Tuple
 
 from . import areastory, gpl, messengers
+from .gifts import MEMBERS, NARRATOR, NEW, _give
 from .kalzith import SPEAKS, _Script
-from .pensasks import FILLER, GIVE, GOTO, LONGEST, PARTY, PORTRAIT, SEMYON_ALIVE, SEMYON_DEAD, TAKE
+from .pensasks import FILLER, GOTO, LONGEST, PARTY, PORTRAIT, SEMYON_ALIVE, SEMYON_DEAD, TAKE
 from . import semyon
 
 SCRIPT = 143
@@ -46,6 +47,7 @@ X, Y = ("var", 137, 33), ("var", 137, 34)
 # The game's flags: the gem dropped on him early, or given for the escape; escape talked of; he leads the party; his
 # next remark on the way is due; Pehtucl made his offer
 GEM_EARLY, GEM_GIVEN, ESCAPE_TALK, LEADS, REMARK, OFFERED = 547, 512, 548, 498, 316, 551
+HAD_IT, NO_ROOM = 21, 22  # (two locals of the gem's reply)
 LEADING = ("var", 7, 3)  # (how far he has led them, as his talk has it)
 STEP, LAST_STEP = ("var", 135, 13), 7  # (which square of the way he is on; Pehtucl's room)
 SCENE_AT, SCENE_NEAR = 0x1602, 5  # the scene at the templar's, and how near the party must be
@@ -57,6 +59,7 @@ AFTER = "The templar owed me for saving his life. That's all it was!"
 TELL = "  Pehtucl is dead."  # (his name as he gives it with the offer)
 ASK_GEM, LEAVE = "  You set us up! Give the gem back.", "Goodbye."
 GIVES_IT = "Take it! Take it! Just don't hurt me, please!"
+KEEPS_IT = "Your packs are full, so the gem stays with Mirlon."
 HASNT_IT = "I don't have it any more! I swear!"
 NO_BRIBE = "Keep it. There's nobody left to bribe."
 SEMYON_BACK = "It was owned by a slave named Semyon. They threw him back in the pens, so go ask him."
@@ -143,18 +146,38 @@ def _finds_out(s: _Script) -> None:
 
 def _gem_menu(s: _Script) -> None:
     """After his words: the gem back, for a party that gave it to him."""
-    def back():
+    def takes(gem, owner):
+        return ("expr", ["(", ("op", gpl.Op(0, TAKE, [("n", 1), ("n", -gem), owner, NEW])), ")", ">", ("n", 0)])
+
+    def is_set(local):  # (a local of the kind _Script.set writes keeps one bit: a 2, or an object's number, reads as 1)
+        return ("expr", ["(", ("var", 142, local), "==", ("n", 1), ")"])
+
+    def give(packs):
+        s.when(("expr", ["(", _give(("n", -GEMS[0]), packs[0], NEW), ")", "==", ("n", 0)]),
+               lambda: give(packs[1:]) if packs[1:] else s.set(NO_ROOM, 1))
+
+    def given():
         areastory.set_bit(s, *GEM_BACK, True)
-        s.op(SET, ("n", 0), ("var", 14, 21))
         for owner in (MIRLON, MERZOL):  # (Merzol: where the game's talk put it, in a save from before)
             for gem in GEMS:
-                taken = ("op", gpl.Op(0, TAKE, [("n", 1), ("n", -gem), ("n", -owner), ("n", 9999)]))
-                s.when(("expr", ["(", taken, ")", ">", ("n", 0)]), lambda: s.set(21, 1))
+                s.when(takes(gem, ("n", -owner)), lambda: s.set(HAD_IT, 1))
 
-        def gives():
-            s.say(GIVES_IT)
-            s.op(GIVE, ("n", 1), ("n", -GEMS[0]), ACTOR, ("n", 9999))
-        s.when(("expr", ["(", ("var", 142, 21), "==", ("n", 1), ")"]), gives, lambda: s.say(HASNT_IT))
+        def hasnt():  # (stolen from him: the new one goes)
+            s.when(takes(GEMS[0], ("n", PARTY)), lambda: None)
+            s.say(HASNT_IT)
+        s.when(is_set(HAD_IT), lambda: s.say(GIVES_IT), hasnt)
+
+    def full():
+        s.say(GIVES_IT)
+        s.say(KEEPS_IT, NARRATOR[1])
+
+    def back():
+        """A new gem to the first pack with room, and only then his taken away: one taken first is lost when every pack
+        is full (#1951)."""
+        s.set(HAD_IT, 0)
+        s.set(NO_ROOM, 0)
+        give([ACTOR, *(("n", n) for n in range(MEMBERS))])
+        s.when(is_set(NO_ROOM), full, given)
         s.page()
 
     s.op(SAY, ("n", SPEAKS), ("var", 134, 2))
