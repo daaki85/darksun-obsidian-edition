@@ -310,9 +310,10 @@ drained_2:
         pop si
         pop bp
         retf
-        to 0x86309
+        to 0x86306
 barrier_shot:
         push byte 0
+        mov bx, [ss:bx]         ; (past the damage routine's far entry, 64F5Fh, to the attack's frame)
         mov bx, [ss:bx]
         push word [ss:bx - 0x12]
         push word [ss:bx - 0x10]

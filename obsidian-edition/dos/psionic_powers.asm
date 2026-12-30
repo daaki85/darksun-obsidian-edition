@@ -286,6 +286,7 @@ barrier_spell:
         jmp short barrier_off
 barrier_shot:
         push byte 0
+        mov bx, [ss:bx]         ; (past the damage routine's far entry, 78BA8h, to the attack's frame)
         mov bx, [ss:bx]
         push word [ss:bx - 0x10]
         push word [ss:bx - 0x0E]

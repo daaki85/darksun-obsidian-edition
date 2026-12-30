@@ -338,10 +338,11 @@ class PowerTests(unittest.TestCase):
         m.effect("shield", owner, owner, which.power["barrier"])
         m.place[ME], m.dice = where, list(dice)
         m.set_up()
-        attack, parent, frame = 0xD00, 0xC00, 0x900
+        attack, entry, parent, frame = 0xD00, 0xC80, 0xC00, 0x900  # (the damage routine's far entry between)
         m.word(SS, attack + which.frame_dice[0], 2)
         m.word(SS, attack + which.frame_dice[1], 6)
-        m.word(SS, parent, attack)
+        m.word(SS, parent, entry)
+        m.word(SS, entry, attack)
         m.word(SS, parent + 0x14, missile)
         m.word(SS, parent + 0x1C, 7)
         m.word(SS, frame, parent)

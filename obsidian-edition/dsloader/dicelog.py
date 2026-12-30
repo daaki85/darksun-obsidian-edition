@@ -141,6 +141,8 @@ SPELL_DAMAGE_RETURN = bytes.fromhex("83c4045a03d0")
 # target its +0Ah), a spell's in the dice routine's, whose stack then holds the target and barrier_call's return IP
 BARRIER_SHOT_RETURN = bytes.fromhex("83c40629c67902")
 BARRIER_BACK = (0x79D33 - 0x78BA0, 0x835FD - 0x83400)
+# (the dice's overlay often takes that code's place: its return address is then a stub, INT 3Fh and where to go back)
+BARRIER_SHOT_STUBS = tuple(b"\xcd\x3f" + (at).to_bytes(2, "little") for at in (0x7BCC5 - 0x78BA0, 0x8631B - 0x83400))
 # ... and in the routine that works out a spell's duration (its arguments: spell, caster level);
 # the dice are often NdS with S = 1, a fixed number
 SPELL_DURATION_RETURN = bytes.fromhex("83c406660fbfc0665a66")
@@ -3989,6 +3991,8 @@ class DiceLog:
         worn = lambda r: calm and r[0].owner >= game.PARTY_SIZE and r[0].caster == r[0].owner and r not in deadlines
         started = [self._no_giver(*r[:2]) for r in told(current - self._effects) if not worn(r)]
         ended = [eff for eff, _, _ in told(self._effects - current)]
+        barriers = {e.owner for e, spell, _ in [*current, *self._effects]
+                    if (e.id, spell) == (game.MISSILES_EFFECT, game.BARRIER_SPELL)}
         refreshed = []
         for record, previous in self._effect_deadlines.items():
             # The event can briefly disappear while the effect is still active.
@@ -4001,14 +4005,19 @@ class DiceLog:
         replaced = {(e.owner, e.id) for e in started} & {(e.owner, e.id) for e in ended}
         replaced.update((e.owner, e.id) for e in refreshed)
         out = []
-        by_cast: Dict[Tuple[int, int, bool, Optional[str]], List[int]] = {}
+        by_cast: Dict[Tuple[int, int, bool, Optional[str], bool], List[int]] = {}
         for eff in started + refreshed:
-            by_cast.setdefault((eff.caster, eff.id, (eff.owner, eff.id) in replaced, self._prayer_rule(eff)), []).append(eff.owner)
+            by_cast.setdefault((eff.caster, eff.id, (eff.owner, eff.id) in replaced, self._prayer_rule(eff),
+                                eff.id == game.MISSILES_EFFECT and eff.owner in barriers), []).append(eff.owner)
         new_hastes = {(e.owner, e.caster) for e in started if e.id == game.HASTED_EFFECT}
-        for (caster, eid, instead, own_rule), owners in by_cast.items():
+        for (caster, eid, instead, own_rule, barrier), owners in by_cast.items():
             name = EFFECT_NAMES.get(eid, f"effect {eid}")
             targets = ", ".join(self._name(o) for o in owners)
             rule = own_rule or game.effect_rule(eid, self.game.spells_manual())
+            if eid == game.CONTROLLED_EFFECT and self.game.effect_from(owners[0], eid, game.CONTROL_BODY_SPELL):
+                rule += f", at {game.CONTROL_BODY_TO_HIT} to hit"
+            if barrier:
+                name, rule = "Inertial Barrier", game.BARRIER_RULE
             if eid == game.EFFECT_FLESH_ARMOR:  # (on its user alone: the level or the power check has set it)
                 creature = self.game.combatant_creature(owners[0])
                 strength = self.game.flesh_armor_strength(creature) if creature is not None else None
@@ -4038,6 +4047,8 @@ class DiceLog:
                 by_end.setdefault(eff.id, []).append(eff.owner)
         for eid, owners in by_end.items():
             name = EFFECT_NAMES.get(eid, f"effect {eid}")
+            if eid == game.MISSILES_EFFECT and barriers.issuperset(owners):
+                name = "Inertial Barrier"
             out.append(f"{name} ends on {', '.join(self._name(o) for o in owners)}")
         return out
 
@@ -4474,6 +4485,9 @@ class DiceLog:
             out += self.deaths.cast(self.game, name, e.arg(6), e.arg(8))
             what = sizes.not_person(self.game, e.raw, e.arg(8))
             why = None if what else immunity.reason(self.game, e.raw, e.arg(8))
+            if why and self._effects is not None and e.raw == game.GRAFT_SPELL \
+                    and not any(eff.owner == e.arg(8) and eff.id == game.GRAFT_EFFECT for eff, _, _ in self._effects):
+                why = None  # (the graft found there is this one's own, given before this pass came to its cast)
             if what:  # (the game's own rule: no save rolled, nothing else would say so)
                 out.append(f"{name}: {self.game.combatant_name(e.arg(8))} is {what}, not a person -> "
                            f"unaffected (no saving throw)")
@@ -5175,8 +5189,9 @@ class DiceLog:
         self._dice_at.pop(key, None)
         faces_text = "[" + " + ".join(map(str, faces)) + "]"
         if not weapon:
-            shot = e.parent_code.startswith(BARRIER_SHOT_RETURN)
-            if shot or e.parent_code.startswith(SPELL_DAMAGE_RETURN) and e.parent_arg(0x0E) in BARRIER_BACK:
+            shot = e.parent_code.startswith((BARRIER_SHOT_RETURN, *BARRIER_SHOT_STUBS))
+            if shot or (e.parent_code.startswith((SPELL_DAMAGE_RETURN, OVERLAY_TRAP))
+                        and e.parent_arg(0x0E) in BARRIER_BACK):
                 target = e.parent_arg(0x0A if shot else 0x0C)
                 return self.flush(now, force=True) + [
                     f"    Inertial Barrier around {self._name(target)}: {count}d{sides} = {faces_text} = {sum(faces)} "
@@ -6596,7 +6611,9 @@ class DiceLog:
         stink = self._stink_save(target, spell)
         what = "a stinkpot" if stink else g.spell_name(g.barrier(spell, target))
         who = f"{self._struck(target)}'s saving throw vs {what}{source} ({kind})"
-        result = (lambda _, saved: "saved" if saved else "failed: nauseated") if stink else self._save_result
+        doubled, contained = g.energy_contained(target, spell)
+        result = (lambda _, saved: "saved" if saved else "failed: nauseated") if stink else (
+            lambda spell, saved: self._save_result(spell, saved, contained))
         if total is None:
             return f"{who}: d20 = {natural} (natural {natural}) -> {result(spell, natural == 20)}"
         if total >= 0x80:  # the game adds -100 / +100 for "can't save" / "always saves"
@@ -6625,6 +6642,9 @@ class DiceLog:
             except (struct.error, IndexError, ValueError):
                 known = []
             parts += [f"{signed(amount)} {why}" for amount, why in known]
+            if doubled:
+                parts.append(f"{signed(natural)} Energy Containment (the d20 doubled)")
+                rest -= natural
             other = rest - sum(amount for amount, _ in known)
             if other:  # Dismissal weighs the levels; anything else the log doesn't know of
                 parts.append(f"{signed(other)} " + ("levels (the target's less the caster's)"
@@ -6635,17 +6655,20 @@ class DiceLog:
             steps += f" total {total}"
         chance = ""
         if natural is not None:
-            chance = f" ({save_chance(needed - (total - (rolled or 0)))}% to save)"
+            to_roll = needed - (total - rolled)
+            if doubled:
+                to_roll = (needed - (total - 2 * rolled) + 1) // 2
+            chance = f" ({save_chance(to_roll)}% to save)"
         return f"{who}: {steps}, needs {needed}{chance} -> {result(spell, total >= needed)}"
 
     def charm_friend(self, spell: int, caster, target) -> bool:
         """Whether the helper's MC_FRIEND left TARGET out of CASTER's SPELL: the sequel's (RavDiceLog)."""
         return False
 
-    def _save_result(self, spell: int, saved: bool) -> str:
+    def _save_result(self, spell: int, saved: bool, contained: bool = False) -> str:
         """'saved' or 'failed', and what that does to the spell's damage: the amount from the
         damage roll just before (the game rolls each target's damage, then its save; resistances
-        and protections can still lower it, which the HP line after shows)."""
+        and protections can still lower it, which the HP line after shows). CONTAINED: by Energy Containment."""
         spray = prismatic.result(self.game.ray, saved) if spell == prismatic.SPELL else None
         if spray is not None:
             return spray
@@ -6653,9 +6676,11 @@ class DiceLog:
         rolled = self._last_damage[1] if self._last_damage and self._last_damage[0] == spell else None
         if rule is None or rule.sides < 2:  # no damage dice (1d1 is the game's "none")
             return "saved" if saved else "failed"
+        if contained and not saved:
+            return f"failed: half damage, {rolled // 2} of {rolled}" if rolled is not None else "failed: half damage"
         if not saved:
             return f"failed: full damage, {rolled}" if rolled is not None else "failed: full damage"
-        if self.game.save_negates_damage(spell):
+        if contained or self.game.save_negates_damage(spell):
             return f"saved: no damage (not {rolled})" if rolled is not None else "saved: no damage"
         return f"saved: half damage, {rolled // 2} of {rolled}" if rolled is not None else "saved: half damage"
 

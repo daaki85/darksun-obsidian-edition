@@ -1855,7 +1855,7 @@ The code sits in the programs' own bytes: routines of the game's written shorter
 - **Life Draining** (p. 52): the user's wounds first, then extra hit points for an hour, 10 at most. Vampiric Touch shares
   the routine and stays as it was.
 - **Graft Weapon** (p. 60): +1 damage after Enlarge.
-- **Project Force** (p. 41): the record's save (`project_force_save`, the sequel's `project_force_breath`), breath weapon for half.
+- **Project Force** (p. 41): the record's save (`project_force_save` and `breath_save_kind`: no kind of Shattered Lands' gave the breath save; the sequel's `project_force_breath`), breath weapon for half.
 - **Ballistic Attack** (p. 42): rolls to hit by the helpers' `th_missiles`, with the
   [spells that do](#spells-roll-to-hit).
 - **Inertial Barrier** (p. 46): rolls the attacker's own dice, without pluses, and takes them off missiles, Ballistic

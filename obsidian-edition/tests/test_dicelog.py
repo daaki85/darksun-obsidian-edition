@@ -658,8 +658,9 @@ class PsionicBookTests(unittest.TestCase):
         log = make_game()
         line = ["    Inertial Barrier around Dag: 1d6 = [4] = 4 off the damage"]
         shot = words(0, 0, 0, 0, 0, 0, 0, 0)
-        self.assertEqual(log.describe(entry(raw_for(4, 6), dicelog.DICE_SITE, words(0, 0, 1, 6, 0), shot,
-                                            parent_code=dicelog.BARRIER_SHOT_RETURN)), line)
+        for code in (dicelog.BARRIER_SHOT_RETURN, *dicelog.BARRIER_SHOT_STUBS):
+            self.assertEqual(log.describe(entry(raw_for(4, 6), dicelog.DICE_SITE, words(0, 0, 1, 6, 0), shot,
+                                                parent_code=code)), line)
         for back in dicelog.BARRIER_BACK:
             spell = words(0, 0, FIREBALL, 5, 0, 0, back)
             self.assertEqual(log.describe(entry(raw_for(4, 6), dicelog.DICE_SITE, words(0, 0, 1, 6, 0), spell,
@@ -667,6 +668,19 @@ class PsionicBookTests(unittest.TestCase):
         own = log.describe(entry(raw_for(4, 6), dicelog.DICE_SITE, words(0, 0, 1, 6, 0),
                                  words(0, 0, FIREBALL, 5, 0, 0, 0), parent_code=dicelog.SPELL_DAMAGE_RETURN))
         self.assertNotIn("Inertial", " ".join(own))
+
+    def test_barrier_named(self):
+        """Its effect is Protection from Normal Missiles': its spell tells which."""
+        log = make_game()
+        struct.pack_into("<H", log.guest.mem, DS * 16 + dicelog.quicksave.SCREEN_IS, dicelog.quicksave.ON_MAP)
+        for now in (0.0, 20.0):  # (the party as it loads, then its start)
+            log.effect_changes(now)
+        set_effects(log, [(0, 0, game.MISSILES_EFFECT, game.BARRIER_SPELL), (1, 0, game.MISSILES_EFFECT, 29)])
+        self.assertEqual(sorted(log.effect_changes(40.0)), [
+            "Dag gives Prot Missile to Daaki: missile attacks miss it",
+            "Inertial Barrier on Dag: " + game.BARRIER_RULE])
+        set_effects(log, [(1, 0, game.MISSILES_EFFECT, 29)])
+        self.assertEqual(log.effect_changes(60.0), ["Inertial Barrier ends on Dag"])
 
     def test_mind_bar_against_domination(self):
         for face, end in ((20, "stopped"), (80, "not stopped")):
@@ -678,6 +692,16 @@ class PsionicBookTests(unittest.TestCase):
             line = log.describe(e)[0]
             self.assertTrue(line.startswith("Mountain Stalker's Mind Bar stops 75 in 100 against Domination: d100 = "), line)
             self.assertTrue(line.endswith("-> " + end), line)
+
+    def test_energy_containment(self):
+        log = make_game()
+        set_effects(log, [(0x29, 0x29, game.ENERGY_EFFECT, 145)])
+        log._last_damage = (FIREBALL, 30)
+        log.game.spell_damage = lambda spell: types.SimpleNamespace(sides=6)
+        self.assertIn("needs 14 (70% to save) -> saved: no damage (not 30)", log._save_line(0x29, 0, FIREBALL, 5, 10, 20, 14))
+        self.assertIn("d20 = 10 +10 Energy Containment (the d20 doubled) = 20", log._save_line(0x29, 0, FIREBALL, 5, 10, 20, 14))
+        self.assertIn("-> failed: half damage, 15 of 30", log._save_line(0x29, 0, FIREBALL, 5, 3, 6, 14))
+        self.assertIn("-> failed: full damage", log._save_line(0, 0x29, FIREBALL, 5, 3, 3, 14))
 
     def test_control_body(self):
         """-6 for a creature under Control Body, none for one charmed by a spell."""
