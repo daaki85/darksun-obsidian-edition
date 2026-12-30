@@ -749,7 +749,7 @@ whose item lists the shop's list is built from at 8347Ah: the pens' defiler's ma
 +310, four entries, `SOLD_ITEMS` +1868 their items). The Loader (`buyback.py`, every quarter of a second,
 the item gate held before it reads the queue) puts
 each queued item, if the thing's list still starts with it (not one picked up
-since), first in the merchant's last item list (a new one if it has
+since), last in the merchant's last item list (a new one if it has
 none; a backpack cell of its own), marks the entry seen to (its item 0FFFFh:
 one left by a Loader that went away is seen to by the next, and a queue that
 went round more than four times has what it still holds seen to) and zeroes the pointer's thing, as the game
@@ -758,7 +758,7 @@ after); a merchant that isn't a person (none known) has the item freed as the
 game would. Bought back, it costs its price less the CHA discount, at least 60%:
 no less than the shop paid (the same at CHA 25). Checked with the emulator (both
 sites), unit tests (the move) and in the game: a Shield scroll (price 3000) sold
-to the pens' defiler for 1,800 went first in his stock at 3000, and a Cloak (24) sold for
+to the pens' defiler for 1,800 went into his stock at 3000, and a Cloak (24) sold for
 14 was gone, the inventory screen picking things up as before.
 
 ## Thief skills from AD&D's table

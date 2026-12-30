@@ -74,6 +74,14 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Checked, nothing changed**: Look on the grates and the cabinet of Wake's Garden shows an empty picture in the original game too. Both games leave out
   the picture of a thing with buttons that is wider than 85 or taller than 43 dots.
 
+**A click in a shop buys what it shows** (both games, branch `claude/shop-shelf-order`; found in play, no issue)
+
+- **Fixed: the game's shops**: a click could pay for the thing shown and hand over another: 24 for a scroll worth 3,000, or 1,512 for a staff sling worth 2. An open
+  shop knows its goods by their place in the trader's list, and the mod moved them. A magical item sold went to the front of the list (`buyback.py`; the sequel's
+  `SELL_KEEP` in DSCLOG2). It goes to the end now. In Shattered Lands the mend for gear people wear (`pickpocket.mend_npc_lists`) also took the shop's
+  numbers for places on the body. It waits until the shop is closed. The original games don't have the fault. 3.0.4 does.
+- **Dev**: DSCLOG2 changes, so Recompiled needs its entry list. `tests/test_ravsellkeep.py`. [Played in both games](playtest/logs/2026-12-30-shop-shelf-order.md).
+
 **Experience the party could walk past** (Shattered Lands, branch `claude/tunnel-fall-xp`; from Codex's 3.0.5 playtest, no issue)
 
 - **Fixed**: the 3,000 experience for reaching the fall in the Collapsed Tunnel was paid on column 112 alone, and the way out opens at 108,24. It is paid now
