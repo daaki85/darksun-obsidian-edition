@@ -6744,6 +6744,7 @@
             {"text": "  What are the black ruins?", "unless": "Relic given", "next": 20},
             {"text": "  What about this isle?", "unless": "Patriarch unmasked", "next": 21},
             {"text": "  Do you work for the house?", "if": "Patriarch unmasked", "next": 23},
+            {"text": "  What's past the isles?", "next": 27, "if": "Flower wanted"},
             {"text": "  We're ready to sail.", "next": 15},
             {"text": "Goodbye."}
           ]
@@ -6760,6 +6761,7 @@
         {
           "text": "The Druid, if the thorns haven't grown over him. The other pilots say he hasn't come out in years.",
           "answers": [
+            {"text": "  What's past the isles?", "next": 27},
             {"text": "  Tell us about the isles.", "next": 16},
             {"text": "  We're ready to sail.", "next": 15},
             {"text": "Goodbye."}
@@ -6768,6 +6770,7 @@
         {
           "text": "Giants. They've put so many rocks through my sail that it's mostly patches. Give me one good reason to go back.",
           "answers": [
+            {"text": "  What's past the isles?", "next": 27},
             {"text": "  Tell us about the isles.", "next": 16},
             {"text": "  We're ready to sail.", "next": 15},
             {"text": "Goodbye."}
@@ -6776,6 +6779,7 @@
         {
           "text": "Black walls, under the silt, and a locked door, they say. I won't sail there just so you can knock. A ssurran went there once. Ask his tribe what happened to him.",
           "answers": [
+            {"text": "  What's past the isles?", "next": 27},
             {"text": "  Tell us about the isles.", "next": 16},
             {"text": "  We're ready to sail.", "next": 15},
             {"text": "Goodbye."}
@@ -6828,6 +6832,23 @@
         },
         {
           "text": "She wanted to steer, so I let her. We sat on a sandbank for two days. She told her father I was drunk, and by then I was.",
+          "answers": [
+            {"text": "  Tell us about the isles.", "next": 16},
+            {"text": "  We're ready to sail.", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The man who taught me to sail swore there's land out there. Steel and water everywhere, he said! One morning he went to look for it.",
+          "answers": [
+            {"text": "  Did he ever come back?", "next": 28},
+            {"text": "  Tell us about the isles.", "next": 16},
+            {"text": "  We're ready to sail.", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "No. He still owes me forty ceramic, so I hope he's rich.",
           "answers": [
             {"text": "  Tell us about the isles.", "next": 16},
             {"text": "  We're ready to sail.", "next": 15},

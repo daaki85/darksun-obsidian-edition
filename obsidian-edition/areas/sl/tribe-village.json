@@ -5971,7 +5971,8 @@
     "Met the shaman": {"number": 181, "bit": 14},
     "Heard of the stolen young": {"number": 181, "bit": 15},
     "Told of the living": {"number": 180, "bit": 0},
-    "Heard of the songs": {"number": 180, "bit": 1}
+    "Heard of the songs": {"number": 180, "bit": 1},
+    "Heard of the egg": {"number": 180, "bit": 2}
   },
   "counters": {"Deaths: Champion": 171},
   "requires": ["merchants-isle.json", "tsalaxa-outpost.json", "druids-isle.json"],
@@ -6008,6 +6009,7 @@
           "unless": "Dirssa unmasked",
           "answers": [
             {"text": "  Sing us one of your hunting songs, Dirssa.", "next": 22},
+            {"text": "  Where did the first ssurrans come from?", "next": 23, "if": "Heard of the egg"},
             {"text": "  Kivssan told us how you fought.", "next": 20},
             {"text": "  What did you find in the black ruins?", "next": 21},
             {"text": "Not yet. Goodbye."}
@@ -6260,6 +6262,7 @@
           "text": "Kivssan is bones. Bones will tell you anything, unscaled.",
           "answers": [
             {"text": "  Sing us one of your hunting songs, Dirssa.", "next": 22},
+            {"text": "  Where did the first ssurrans come from?", "next": 23, "if": "Heard of the egg"},
             {"text": "  What did you find in the black ruins?", "next": 21},
             {"text": "We'll be back. Goodbye."}
           ]
@@ -6268,6 +6271,7 @@
           "text": "Stones and sand. I hunted, and I came home strong. Does that frighten you?",
           "answers": [
             {"text": "  Sing us one of your hunting songs, Dirssa.", "next": 22},
+            {"text": "  Where did the first ssurrans come from?", "next": 23, "if": "Heard of the egg"},
             {"text": "  Kivssan told us how you fought.", "next": 20},
             {"text": "We'll be back. Goodbye."}
           ]
@@ -6275,6 +6279,15 @@
         {
           "text": "Songs? What songs? You smell of fear, all of you! It has fed us for so long....",
           "actions": [{"set": "Dirssa unmasked"}, {"reveal": ["self", "Chief's guard"]}]
+        },
+        {
+          "text": "From the silt, like everything on this isle. What kind of question is that?",
+          "actions": [
+            {"message": "The hunters look at each other. Then they all step back from the chief's seat."},
+            {"say": "What did I say? Stay where you are! You smell of fear, all of you...."},
+            {"set": "Dirssa unmasked"},
+            {"reveal": ["self", "Chief's guard"]}
+          ]
         }
       ],
       "unmasked": {"level": 9, "hp": 65, "ac": 0, "thac0": 11, "xp": 3000},
@@ -6464,6 +6477,7 @@
               "if": {"has": {"item": "cure"}},
               "unless": "Third measure"
             },
+            {"text": "  Where did the first ssurrans come from?", "next": 36},
             {"text": "Goodbye."}
           ]
         },
@@ -6652,6 +6666,7 @@
               "if": {"has": {"item": "cure"}},
               "unless": "Third measure"
             },
+            {"text": "  Where did the first ssurrans come from?", "next": 36},
             {"text": "Goodbye."}
           ]
         },
@@ -6688,6 +6703,7 @@
               "unless": ["Pens freed", "Young dead"]
             },
             {"text": "  Who leads the tribe?", "next": 16, "unless": "Dirssa unmasked"},
+            {"text": "  Where did the first ssurrans come from?", "next": 36},
             {"text": "Goodbye."}
           ]
         },
@@ -6949,6 +6965,44 @@
             {"text": "  We told Laussa about Dirssa.", "next": 34, "if": "Told Laussa of Kivssan"},
             {"text": "Goodbye."}
           ]
+        },
+        {
+          "text": "The world is an egg. The first of us slept inside it. When the sun was hot enough, we hatched. The young ask me for that story every night.",
+          "actions": [{"set": "Heard of the egg"}],
+          "answers": [
+            {"text": "  And where did we come from?", "next": 37},
+            {
+              "text": "  How are things with the tribe?",
+              "next": 21,
+              "unless": ["Heard of the stolen young", "Saw the pens", "Pens freed", "Young dead"]
+            },
+            {
+              "text": "  How do we get your young out?",
+              "next": 24,
+              "if": "Heard of the stolen young",
+              "unless": ["Pens freed", "Young dead"]
+            },
+            {"text": "  Who leads the tribe?", "next": 16, "unless": "Dirssa unmasked"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I do not know. When we hatched, you were already here, and you were already fighting each other.",
+          "answers": [
+            {
+              "text": "  How are things with the tribe?",
+              "next": 21,
+              "unless": ["Heard of the stolen young", "Saw the pens", "Pens freed", "Young dead"]
+            },
+            {
+              "text": "  How do we get your young out?",
+              "next": 24,
+              "if": "Heard of the stolen young",
+              "unless": ["Pens freed", "Young dead"]
+            },
+            {"text": "  Who leads the tribe?", "next": 16, "unless": "Dirssa unmasked"},
+            {"text": "Goodbye."}
+          ]
         }
       ],
       "sight": {"range": 4, "unless": "Shaman called", "actions": [{"set": "Shaman called"}, {"talk": true}]},
@@ -7176,14 +7230,34 @@
           "answers": [
             {"text": "  Yes. All the time.", "next": 5},
             {"text": "  Where are the other young?", "next": 6},
+            {"text": "  Where's your father?", "next": 7},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Then why do you walk around in it?",
-          "answers": [{"text": "  Where are the other young?", "next": 6}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Where are the other young?", "next": 6},
+            {"text": "  Where's your father?", "next": 7},
+            {"text": "Goodbye."}
+          ]
         },
-        {"text": "The house took them. Now I must stay by the huts.", "answers": [{"text": "Goodbye."}]}
+        {
+          "text": "The house took them. Now I must stay by the huts.",
+          "answers": [{"text": "  Where's your father?", "next": 7}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "Out hunting. He used to carry me across the silt in his mouth. He stopped, because I talk too much.",
+          "answers": [
+            {"text": "  In his mouth? Weren't you scared?", "next": 8},
+            {"text": "  Where are the other young?", "next": 6},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "No! But father says a trader once saw my feet sticking out and ran all the way back to his skimmer.",
+          "answers": [{"text": "  Where are the other young?", "next": 6}, {"text": "Goodbye."}]
+        }
       ],
       "caught": {
         "unless": "Village roused",

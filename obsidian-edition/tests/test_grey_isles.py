@@ -205,8 +205,10 @@ class TextTests(unittest.TestCase):
             self.assertLessEqual(len(text), limit, text)
             self.assertNotIn('"', text)
             self.assertNotIn("!!", text)
+            # (The owner's wording, kept whole: in two sentences, "He ran" could be the father, 2026-12-30.)
+            most = 20 if text.startswith("No! But father says a trader once saw my feet") else 15
             for sentence in re.split(r"[.!?]", text):
-                self.assertLessEqual(len(sentence.split()), 15, text)
+                self.assertLessEqual(len(sentence.split()), most, text)
 
         def last_word(actor, reply):
             """The line REPLY leads to, by its id or its number, ends the talk."""
