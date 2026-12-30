@@ -35,3 +35,6 @@ the soldiers' house (`ravager-after-ambush`, then `startat.py --rav 0x32 94 8`).
   hit point loss to the wrong spell. At level 5 every number agreed.
 - Life Draining needs a foe right beside its user: OUT OF RANGE from 2 squares.
 - The sequel's Kalaobuta casts Blade Barrier and Firestorm in this fight, and whoever is hurt can use no power that round. Hold everyone first (effect 69).
+- Shattered Lands on Recompiled, 1920x1080, with the last build: Energy Containment lasts 10 rounds, and Seneca at 19 of 21 drained 6 from an
+  Arena Guard: 25 of 21 (2 heal, 4 are extra). After a second drain in DOSBox: 26 of 28 and a 4 gave 30, then a 1 gave 31.
+- A click on an effect's picture on the Effects screen ends that effect.

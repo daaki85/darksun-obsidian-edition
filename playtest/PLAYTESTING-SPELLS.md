@@ -296,3 +296,6 @@ file, one spell a turn, and Computer Control does the rest.
   flags=0x200`, and `knownbyte.py M 71 1` (the creation screen marks a ranger's sphere spells known, 01h, as a
   priest's; a member turned ranger in memory has none). One rest gives it its slots, the next has it cast
   ([the log](logs/2026-11-30-ranger-rest-cures.md); the sequel's side: [RESEARCH-RAVAGER.md](RESEARCH-RAVAGER.md)).
+- **Shattered Lands on Recompiled at 1920x1080** (2026-12-30): `loadsave.sh` with the window small (320x240), then `xdotool windowsize W 1930 1113` for the
+  play too: U, a click on the power's picture (1058,358), a click on the target. Q, then E, ends a turn. The aim stays up after a refused target: Escape,
+  then the menu's Walk, puts it away. The wheel zooms the map, and a click on a picture on the Effects screen ends that effect.

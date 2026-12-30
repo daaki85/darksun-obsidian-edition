@@ -141,7 +141,7 @@ MANUAL_TEXTS: Dict[int, str] = {
          "targeted creature. A save halves it.",
     142: "BALLISTIC ATTACK:  Hurls a small object at one creature. It must roll to hit, and does 1 to 6 pts of "
          "damage.",
-    144: "INERTIAL BARRIER:  Springy air guards all within 3 yards. Missiles, fire, acid, gas and some breath "
+    144: "INERTIAL BARRIER:  Elastic air guards all within 3 yards. Missiles, fire, acid, gas and some breath "
          "weapons lose a roll of their own damage dice.",
     146: "ENERGY CONTAINMENT:  For 10 rounds a save stops all damage from fire, cold and electricity, with the "
          "roll doubled. A failed save halves it.",
