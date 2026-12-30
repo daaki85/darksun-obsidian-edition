@@ -54,8 +54,22 @@ Nobody but us has seen these mended, and we saw each only in the one place where
 - **Algernon** (1947, 1948): no second offer of his wand and gem, and Swiftbite spelled as the item is.
 - **A mastyrial** (1949): the log says that it regenerates 3 HP.
 - **Mind Bar**, in both games: it stops Domination and Mass Domination three times in four.
-- **1954 and 1955** in the mod's repository, **500 to 503** in Recompiled's: these may be mended in the build you take. Its `CHANGELOG.md` says so
-  if they are. Repeat your steps for each one it lists.
+- **The log in a melee** (1954, 1955, 1956): no "can't reach" between two hits that land, no "takes none" for a hit that did damage, and the
+  summary counts every point, also under Prayer.
+- **500 to 503** in Recompiled's repository: these may be mended in the build you take. Its `CHANGELOG.md` says so if they are. Repeat your
+  steps for each one it lists.
+
+## Seen in 3.0.4 without an issue: try these again in part 2
+
+You wrote these down but did not open an issue. If you see one twice in 3.0.5, open one.
+
+- **A lost fight's summary.** It was missing after the first defeat in White Sands, after the one in Tyr in DOSBox and after the one on the
+  pyramid's east stairs. At House Gazit it said "Fight over" for a defeat. Lose a fight twice: close the defeat card at once, then wait five seconds.
+- **The kills in a summary** counted Butler and your own elemental at House Gazit. Fight beside a summoned creature that dies, and count.
+- **A talk after you pick a reply.** For a moment the next lines showed early (Chahl, Algernon), or both boxes were gone (Hadra). Film it in both games.
+- **El's temple**: "Intruders!" came up three times, 125,000 experience came before Tantris died, and Jestris's death was put down to a
+  "Paralyzing attack". Play it without lowering anyone's hit points.
+- **A new party's first exhibition fight in the arena** took two characters to level 4 though they never struck a blow.
 
 ## Play in the wide view
 
@@ -88,7 +102,8 @@ python3 wide/wake.py state shot a            # the same in Wake
 | `sl/grey-isles-outpost.SAV` | the Grey Isles, in the Tsalaxa outpost. Weapons were raised to +2 for a test, so it says nothing about how hard a fight is |
 | `sl/wyrms-belly.SAV` | late in the second half, in the Wyrm's Belly, from a play with test jumps. Only for part 2: `startat.py 0x27 17 33` goes to Dagolar's door |
 | `wake/tyr-romila/` | your save at Romila's, with the pyramid as the next task |
-| `wake/pyramid-lever/` | your `Lever.SAV` of 3.0.4, in the pyramid. **Go on from here in part 4** |
+| `wake/pyramid-lever/` | your `Lever.SAV` of 3.0.4, in the pyramid, before the patrols. **Go on from here in part 4** |
+| `wake/pyramid-raised/` | your `Raised.SAV`, the furthest one: past the patrols, the party badly hurt. Use it if you would sooner find a place to rest first |
 | `wake/tyr-pyramid-ready/` | another party in Tyr, ready for the pyramid |
 | `wake/gazit-psurlons-beaten/` | Acar's psurlons are dead and his thanks wait. Made on 3.0.2 |
 | `wake/gazit-tapestry-given/` | only for the betrayal fight, below |

@@ -4,7 +4,7 @@
   known, and what should happen instead is being decided.
 - **Your finds in 3.0.4** (issues 1915, 1916, 1925, 1930, 1931, 1939 and 1943 in the mod's repository, 497 in Recompiled's). All are mended in 3.0.5.
   If one is still there, say so in a comment on its issue.
-- **Your later finds in 3.0.4**: 1946 to 1950 are mended in 3.0.5. 1954 and 1955, and 500 to 503 in Recompiled's repository, are being worked on:
+- **Your later finds in 3.0.4**: 1946 to 1950 and 1954 to 1956 are mended in 3.0.5. 500 to 503 in Recompiled's repository are being worked on:
   the build's `CHANGELOG.md` says if they are in. Until one is, don't open it again. If a mended one is still there, comment on its issue.
 - **The four faults you had as examples** (text that was hard to read, flashes behind SPELLS and WEAPONS, the "Learning spell" notice, the 4:3
   inventory from the main menu). All are mended in 3.0.5 too. If you still see one, open an issue.
