@@ -287,6 +287,17 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
 begins the fight; the others are made harmless by their side (+15h: 1), and the party hard to hit by the sheet's base AC (+21h: -30).
 Never save after it ([log](logs/2026-12-29-aid-and-kill-shares.md)).
 
+### A burst, a missile or another mark in the wide view
+
+What the game draws on its own page alone (a blow's red burst) lasts 0.4 seconds: film the fight at 30 frames a second and look at single frames
+([log](logs/2026-12-30-red-burst-by-night.md)). `DS_WIDE_CENTRE_DUMP=FOLDER` with `DS_WIDE_CENTRE_DUMP_MIN=250` writes the game's page beside the
+map, the marks in magenta: a hole in the magenta is a dot left out. It stops after 60 pictures, and moving the clock uses up a few.
+
+- **A night fight in the arena**: `arena-celgor-user`, `gameclock.py 0`, then the arrow keys: south to row 17, west or east to column 30, south through the
+  gap in the bones. The Announcer speaks at row 25 and six clicks bring the first bout. Clicks on the map before that walk the party back.
+- **The Draxans' ambush by night**: START GAME, `3`, Return four times, `ravclock.py 0`. The pid must be in `rav.pid` for `ravclock.py` and `ravmem.py`.
+- **One copy of the mod's folder runs one game**: a second game at the same time is refused, even from a copy of the folder.
+
 ### Killing somebody to see what the story makes of it
 
 `whereis.py NAME` gives the person's place, `pointer.py attack 60 150` the attack pointer, and `click.py` at their chest (place less camera, 14
