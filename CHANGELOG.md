@@ -125,13 +125,6 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - 1925, a Look window with 21/10 HP, was Dark Sun Recompiled's and is fixed there.
 - **Dev**: `wards.py`, `itemwatch.PutDown.in_shop`, `sell.shop_open`. [Played](playtest/logs/2026-12-30-five-playtest-faults.md).
 
-**Each class's levels in the manual** (both games, branch `claude/class-level-tables`; Daaki's ask, "it should show the classes leveling progression")
-
-- **Docs**: every class on the characters page has a table of its levels: XP, THAC0, attacks, better saves, weapon specs, spell levels and what else is
-  new, up to the highest level in each game, with links to the rest. The two big XP and THAC0 tables are gone, because the class tables hold them.
-  The page also says how PSP grow. Magic page: a fire cleric's immunity to fire is in Shattered Lands only.
-- **Dev**: `test_class_levels` holds the tables against `tables.py`, `specialize.py` and the two caps.
-
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
 
 - **Fixed**: Celgor's shop in the slave pens left the talk's box empty unless a scroll was sold (since 3.0.1). Three of the games' own talks did the same:
@@ -155,12 +148,6 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Changed**: the power's description gives both rules. The Effects screen and the dice log give the AC that was rolled.
 - **Docs**: only Flesh Armor grows with the psionicist level; HOW-THE-GAME-WORKS.md said other characters use every power at level 1.
 - **Dev**: `SHARED_flesh_armor` in both helpers, `tests/test_flesh_armor.py`. [Played](playtest/logs/2026-12-30-flesh-armor.md).
-**S keeps the Chitinward** (both games, branch `claude/s-keeps-named-gear`; Daaki's report, "S at a vendor sells the chitenward")
-
-- **Fixed**: the Chitinward has had no plus since 3.0.0, so S in a shop took it for plain gear and offered it. S now keeps everything with a name of
-  its own: also Koeatl's Cloak, the Serpent Ring, Seeker, Dapartea's Helm, the Fine Bow, the Eternal Light Coin and the two Lanterns of Continual
-  Light and Darkness. You can still sell them by hand.
-- Every item of both games was put through S's rule: nothing of metal is offered.
 
 **The arena's Announcer moves in his box** (Shattered Lands, branch `claude/announcer-moves`; Daaki's film, "the announcer doesn't animate, but the others do")
 
