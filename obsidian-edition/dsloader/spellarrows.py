@@ -224,7 +224,7 @@ class SpellArrows:
         at = gd.ds * 16 + game.SLOTS_LEFT["Wizard"] + member * game.SLOTS_STRIDE + arrow.level
         gd.guest.write(at, bytes((slots_left(gd, member, arrow.level) - 1,)))
         total = had + ARROWS_A_SLOT
-        log = f"{who} makes one of the {name}{where} ({total} of {STACK_MOST} now): " \
+        log = f"{who} adds one to the {name}{where} ({total} of {STACK_MOST} now): " \
               f"{game.an_ordinal(arrow.level)}-level slot used; it casts {arrow.spell_name} on what it hits, " \
               f"and lasts until shot"
         return pickpocket.Attempt("", [log])  # (no window: only a refusal is shown)
@@ -276,12 +276,12 @@ def return_strays(gd: GameData, names=None, screen_up=None) -> List[str]:
             label = names.get(name, b"spell arrows").decode().lower()
             if archers and _to_archer(gd, archers[0], index, rec, name, count):
                 out.append(f"The {label} go back to {gd.creature_name(archers[0])} from {gd.creature_name(member)}: "
-                           f"only a Spellarcher carries them ({count})")
+                           f"only a Spellarcher carries them ({count} arrow{'' if count == 1 else 's'})")
             elif rec[game.ITEM_SLOT] == weaponchoice.AMMO_SLOT:
                 cell = pickpocket.free_cell(gd, ring.Items(gd), member)
                 if cell is not None and pickpocket.place(gd, member, index, cell):
                     out.append(f"{gd.creature_name(member)}'s {label} are put away in the backpack: only a "
-                               f"Spellarcher readies them ({count})")
+                               f"Spellarcher readies them ({count} arrow{'' if count == 1 else 's'})")
     return out
 
 

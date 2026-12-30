@@ -4008,7 +4008,7 @@ class DiceLog:
             if eid == game.EFFECT_FLESH_ARMOR:  # (on its user alone: the level or the power check has set it)
                 creature = self.game.combatant_creature(owners[0])
                 strength = self.game.flesh_armor_strength(creature) if creature is not None else None
-                rule = rule if strength is None else f"armour AC at most {10 - strength}"
+                rule = rule if strength is None else f"AC {10 - strength}, unless the armour is better"
             rule = f": {rule}" if rule else ""
             if eid == game.AFRAID_EFFECT and all(self._turn_target(o) is not None for o in owners):
                 rule = ": it flees (the computer controls it; can't attack or cast spells)"  # (TURN_SITE's turning, CHILL_UNDEAD's Chill Touch)
@@ -4536,8 +4536,8 @@ class DiceLog:
         needs = ("hits on anything but a 1" if need <= 2 else "only a 20 hits" if need > 20 else f"needs {need}+")
         creature = g.combatant_creature(caster)
         scholar = spell == ACID_ARROW_SPELL and creature is not None and kits.SCHOLAR in g.kit_ids(creature)
-        base = f"THAC0 {thac0}" + ((" (a fighter's of the caster's level, a Scholar's 1 worse)" if scholar
-                                    else " (a fighter's of the caster's level)") if spell == ACID_ARROW_SPELL else "")
+        base = f"THAC0 {thac0}" + ((" (a fighter's at the caster's level, 1 worse for a Scholar)" if scholar
+                                    else " (a fighter's at the caster's level)") if spell == ACID_ARROW_SPELL else "")
         own = METEORS_TO_HIT if spell == MINUTE_METEORS_SPELL else 0
         parts = [(("STR" if kind == 1 else "DEX"), part), (name, own), ("spells", bonus - part - own),
                  ("difficulty", difficulty)]
@@ -4550,7 +4550,7 @@ class DiceLog:
         lost = ""
         for i in range(len(self._recent_damage) - 1, -1, -1):  # (its damage, rolled just before: never taken)
             if self._recent_damage[i][0] == spell:
-                lost = f", the {self._recent_damage[i][1]} damage rolled lost"
+                lost = f" and the {self._recent_damage[i][1]} damage rolled is lost"
                 del self._recent_damage[i]
                 break
         if self._last_damage is not None and self._last_damage[0] == spell:
@@ -4604,7 +4604,7 @@ class DiceLog:
             creature = self.game.combatant_creature(who)
             if creature is not None:
                 self._destroyed[creature] = "slain by Cloudkill"
-            return [f"Cloudkill: {name} dies ({band}; its level for saves {a})"]
+            return [f"Cloudkill: {name} dies ({band}; it counts as level {a} for saves)"]
         if e.raw == MANUAL_CELL:
             cured = f", and {name} is cured of disease" if (c or 0) & 0xFF else ""
             more = (c or 0) >> 8  # (the user's kit's more: DSCLOG's CELL_SITE, kits.CELL_MORE, CELL_PLUS)
@@ -4629,7 +4629,8 @@ class DiceLog:
             return [f"{self._name(a)} drains 1 STR from {name}: Weakened for 2d4 = {b} turns (no save)"]
         if e.raw == MANUAL_TARI:
             then = ("the disease comes, if a save against poison fails" if b == 1 else "no disease")
-            return [f"{self._name(a)}'s bite on {name}: 1 in 10, and a d2 for the manual's 1 in 20: {b} -> {then}"]
+            return [f"{self._name(a)}'s bite on {name}: a d2 brings the disease on a 1, so that the game's 1 in 10 is the "
+                    f"manual's 1 in 20: {b} -> {then}"]
         if e.raw == MANUAL_DJINN:
             if not b:  # (a Grey Isles greater doppelganger: images only)
                 return [f"{name} makes {a} mirror images of itself"]
@@ -4661,13 +4662,13 @@ class DiceLog:
         if e.raw == MANUAL_PIERCE:
             if who is not None and b is not None:
                 self.pierced[who] = b  # (for the chance to hit: hitchance.predict's WOUNDS)
-            wounds = f"{b} wound{'s' if b != 1 else ''}"
-            return [f"    {self._name(a)}'s gythka pierces {name}: AC {c} till the fight ends ({wounds})"]
+            wounds = f"{b} hit{'s' if b != 1 else ''} so far"
+            return [f"    {self._name(a)}'s gythka makes {name}'s AC worse: AC {c} until the fight ends ({wounds})"]
         if e.raw == MANUAL_SECOND:
-            weapon, less = ("double spear", ", 1 less damage") if c else ("lotulis", "")
+            weapon, less = ("double spear", ", for 1 less damage") if c else ("lotulis", "")
             self._second_head = (who, a, False) if c else None
-            return [f"    {self._name(a)} turns the {weapon}'s last swing from {self._name(b)} to {name}, "
-                    f"beside it (a specialist's second foe{less})"]
+            return [f"    {self._name(a)}'s last attack with the {weapon} goes to {name}, beside {self._name(b)} "
+                    f"(weapon specialization: the last attack goes to a second enemy{less})"]
         if e.raw == MANUAL_STINK:
             if b == STINK_SAVES:  # (the game's save line next, named for it: _save_line)
                 self._stink = (who, a, False)
@@ -4755,7 +4756,7 @@ class DiceLog:
         head = f"    {EFFECT_NAMES[game.MIRROR_EFFECT]} on {self._name(target)}: d100 = {roll}"
         if not chance:
             return f"{head}, a spell from its own side -> no image takes it"
-        took = (f"an image is struck instead, the {what} lost" if roll <= chance else f"the {what} gets through")
+        took = (f"an image is struck instead and the {what} is lost" if roll <= chance else f"the {what} gets through")
         return f"{head}, {chance} or less strikes an image -> {took}"
 
     def _bad_luck(self, creature: int) -> int:
@@ -4782,8 +4783,8 @@ class DiceLog:
         name = game.THIEF_SKILLS[skill] if 0 <= skill < len(game.THIEF_SKILLS) else f"skill {skill}"
         head = f"{self._name(who)} tries to {name}: d100 = {roll}"
         if chance == locks.NEVER and skill == locks.OPEN_LOCKS:  # (DSCLOG's LOCK_SITE: locks.py)
-            return [f"{head} -> failure ({self._name(who)} failed this lock at this thief level: "
-                    "another try once a level is gained)"]
+            return [f"{head} -> failure ({self._name(who)} already failed this lock, and "
+                    "can try again after gaining a thief level)"]
         if chance <= -500:  # the game takes 1000 off when an effect makes it impossible
             return [f"{head} -> failure (an effect stops it)"]
         head += f", needs {chance} or less -> {'success' if roll <= chance else 'failure'}"
@@ -4943,7 +4944,7 @@ class DiceLog:
         elif spoiled:
             out.append(f"    {spoiled}: no missile hits in its winds")
         elif held:
-            out.append(f"    {held}: hit automatically, for normal damage (AD&D's held target)")
+            out.append(f"    {held}: the attack hits automatically, for normal damage (AD&D's rule for a held target)")
         return out
 
     def _spoiled(self, attacker: Optional[int], target: Optional[int], mode: Optional[int]) -> Optional[str]:
@@ -5180,7 +5181,7 @@ class DiceLog:
                 outcome = "it works" if faces[0] == 1 else "no effect"
                 # (a Tari's 1: DSCLOG's TARI_BITE rolls a d2 too, the disease only on a 1 of that)
                 if faces[0] == 1 and kind == TARI_KIND and e.parent_code.startswith(SPECIAL_EFFECT_RETURNS[1]):
-                    outcome = "a d2 next decides (TARI_BITE: the manual's 1 in 20)"  # (its line follows)
+                    outcome = "a d2 decides next (the manual's chance is 1 in 20)"  # (its line follows)
                 return [f"    {self._name(attacker)}'s special effect on {self._name(target)}: d10 = {faces[0]}, "
                         f"works on a 1 -> {outcome}"]
             if e.parent_code.startswith(CREATION_ABILITY_RETURN):
@@ -5202,7 +5203,7 @@ class DiceLog:
                 if faces[0] > 8 and dodger is not None:
                     self._retire_last_hit(dodger)  # (no "takes none of the damage" after it)
                 return self.flush(now, force=True) + [
-                    f"    {self._name(e.parent_arg(6))} (a thri-kreen of the 7th level or higher) dodges a missile: "
+                    f"    {self._name(e.parent_arg(6))} (a thri-kreen of the 7th level or higher) tries to dodge a missile: "
                     f"d20 = {faces[0]}, needs 9+ -> {outcome}"]
             if count == 1:
                 level_up = self._level_hp(e, sides, faces[0])
@@ -5355,19 +5356,19 @@ class DiceLog:
         grand = skill == specialize.GRAND
         own_dice = (weapon.count, weapon.sides) if weapon and weapon.sides else None
         if own_dice and grand and (count, sides) == (own_dice[0], specialize.next_die(own_dice[1])):
-            steps += f" (d{sides} for d{own_dice[1]}: grand mastery)"
+            steps += f" (d{sides} instead of d{own_dice[1]}: grand mastery)"
         elif own_dice and (count, sides) != own_dice and e.parent_arg(0x14) == game.STAFF_SLING_TYPE \
                 and (count, sides) == game.STINK_DICE and mode is not None and mode > 1:
-            steps += f" ({count}d{sides} for {own_dice[0]}d{own_dice[1]}: a stinkpot)"  # (DSCLOG2's STINK_SWING)
+            steps += f" ({count}d{sides} instead of {own_dice[0]}d{own_dice[1]}: a stinkpot)"  # (DSCLOG2's STINK_SWING)
         elif own_dice and (count, sides) != own_dice:  # (DSCLOG's SIZE_DICE)
             large = e.parent_arg(0x14) != sizes.SHILLELAGH_TYPE
-            steps += f" ({count}d{sides} for {own_dice[0]}d{own_dice[1]}: " \
+            steps += f" ({count}d{sides} instead of {own_dice[0]}d{own_dice[1]}: " \
                 + (("a large target, grand mastery)" if grand else "a large target)") if large
-                   else "a target smaller than large)")
+                   else "the target isn't large)")
         elif grand:
             steps += " (grand mastery)"
         elif body_large:
-            steps += " (1d6+1 for 2d4: Body Weaponry on a large target)"
+            steps += " (1d6+1 instead of 2d4: Body Weaponry on a large target)"
         if sum(faces) + bonus < 1:
             steps += " (raised to the minimum of 1)"
         dice = sum(faces)  # (the weapon's dice: Enlarge's and a backstab's with their rules)
@@ -5595,7 +5596,7 @@ class DiceLog:
         name = g.spell_name(spell) if spell is not None else "Spell"
         if spell == game.HARM_SPELL:  # (DSCLOG's AREA_DMG puts its own in the roll's place)
             self._last_damage = None
-            return f"{name}: all the target's hit points but 1d4 (the {count}d{sides} the game rolls goes unused)"
+            return f"{name}: leaves the target only 1d4 hit points (the {count}d{sides} the game rolls isn't used)"
         if spell == ravpriest.STARS and self._star is not None:  # (DSCLOG2's STAR_NEXT: the roll goes unused)
             who, self._star = self._star, None
             self._last_damage = (spell, ravpriest.STAR_DAMAGE)
@@ -5628,7 +5629,7 @@ class DiceLog:
         counted = min(level, game.SPELL_LEVEL_CAP) + rule.adjust
         how = f"{per} for each {unit}"
         if rule.adjust:
-            how += f" (counting {signed(rule.adjust)})"
+            how += f" (the level counted {abs(rule.adjust)} {'higher' if rule.adjust > 0 else 'lower'})"
         base = f"{rule.base_dice}d{sides} + " if rule.base_dice else ""
         if missile_steps is not None:  # the caster's level isn't in this routine's arguments
             return f"{text} ({base}{how}, counted up to level {game.SPELL_LEVEL_CAP}: {steps})"
@@ -5726,7 +5727,7 @@ class DiceLog:
         whose = f"{name}'" if name.endswith("s") else f"{name}'s"
         ac = (e.extra >> 8 & 0xFF) - 0x80
         low = " (at least 1)" if THORNS_BASE + ac < 1 else ""
-        return [f"  {whose} wall instead: {THORNS_BASE} + AC {ac} = {damage}{low}"]
+        return [f"  {whose} damage goes by AC, not by the dice: {THORNS_BASE} + AC {ac} = {damage}{low}"]
 
     def _heat(self, e: Entry, now: float) -> List[str]:
         """Sunstroke's heat at a round's start on a creature it holds (DSCLOG's BURN_PASS, HEAT_SITE):
@@ -5790,9 +5791,9 @@ class DiceLog:
             if save.adnd != base:
                 adnd = f"{save.adnd} ({adnd})"
             if save.own is not None and needed == save.own and save.own <= save.adnd:
-                why = f" (the game's; AD&D's: {adnd})"
+                why = f" (the game's rule; AD&D's rule: {adnd})"
             else:
-                why = f" (AD&D's, {adnd}; the game's: {own})"
+                why = f" (AD&D's rule: {adnd}; the game's rule: {own})"
         need = f"needs {needed}" if needed > 1 else "safe whatever the roll"
         return [f"{head}: d20 = {roll}, {need}{why} -> {'CORRODED' if corroded else 'safe'}"]
 
@@ -5823,9 +5824,9 @@ class DiceLog:
             return []  # (the second roll, if this was 0, says it)
         second, first_roll, self._break_first = scaled(e.raw, 20), self._break_first, None
         if second == 0:
-            return [f"    {who}{name} BREAKS: 0 on 0-7 and 0 on 0-19 (1 in 160 after each hit)"]
-        return [f"    {who}{name} nearly broke: {first_roll if first_roll is not None else 0} on 0-7, "
-                f"then {second} on 0-19 (needed 0)"]
+            return [f"    {who}{name} BREAKS: rolled 0 on 0-7, then 0 on 0-19 (1 in 160 after each hit)"]
+        return [f"    {who}{name} nearly broke: rolled {first_roll if first_roll is not None else 0} on 0-7, "
+                f"then {second} on 0-19 (two 0s break it)"]
 
     def _hp_rolls(self, key: tuple, roll: int) -> Optional[Tuple[int, ...]]:
         """A hit die's rolls: just ROLL, or with RULE_HP_BEST (DSCLOG's PROBE_HP_BEST: the game rolls
@@ -6266,8 +6267,8 @@ class DiceLog:
         disrupted = first > holds or (second <= against and second >= first)
         name = self.game.spell_name(self.game.psionic_first + power)
         return [f"{self._name(who)} uses {name} within {self._name(keeper)}'s Synaptic Static: "
-                f"d20 = {first} against {holds}, {self._name(keeper)}'s d20 = {second} against {against} "
-                f"(and at least {first}) -> {'disrupted by the static' if disrupted else 'not disrupted: the power check follows'}"]
+                f"d20 = {first}, needs {holds} or less; {self._name(keeper)}'s d20 = {second}, needs {first} or more, but no "
+                f"more than {against} -> {'disrupted by the static' if disrupted else 'not disrupted: the power check follows'}"]
 
     def _save_roll(self, e: Entry, now: float = 0.0) -> List[str]:
         """The d20 of a saving throw. A natural 1 ends the save here; otherwise the save probe
@@ -6312,9 +6313,9 @@ class DiceLog:
             return []
         name = EFFECT_NAMES.get(eid, f"effect {eid}")
         weighed = (50 + 5 * level - chance) // 5  # (the level the effect was cast at)
-        against = f" - 5 x {weighed} (its caster's level)" if weighed else ""
+        against = f" - 5 x the effect's caster level {weighed}" if weighed else ""
         return [f"    Dispel Magic on {self._name(target)}'s {name}: d100 = {roll}, needs {chance} or less "
-                f"(50 + 5 x {level}{against}) -> {'dispelled' if roll <= chance else 'stays'}"]
+                f"(50 + 5 x caster level {level}{against}) -> {'dispelled' if roll <= chance else 'stays'}"]
 
     @staticmethod
     def _sequel_spell_roll(code: bytes, count: int, sides: int, faces: List[int]) -> Optional[str]:
@@ -6331,7 +6332,7 @@ class DiceLog:
             return (f"    Reincarnation: {dice} picks the new race: {game.RACE_NAMES.get(faces[0], faces[0])}"
                     + (" (rolled again unless the dead was human)" if faces[0] == 1 else ""))
         if count == 1 and sides == 2 and code.startswith(REINCARNATE_SEX_RETURN):
-            return f"    Reincarnation: {dice} picks the sex (a mul's and a thri-kreen's set by the race)"
+            return f"    Reincarnation: {dice} picks the sex (for a mul or a thri-kreen, the race decides it)"
         return None
 
     def _other_save(self, target: Optional[int], index: Optional[int], roll: int) -> str:
@@ -6420,7 +6421,7 @@ class DiceLog:
         if outcome == TURN_AGAIN:
             return [f"{who} can't turn {what} again: failed against it this fight"]
         if outcome == TURN_MORE_ONE:
-            return [f"{who} turns {what}: destroyed, one of the D*'s more of its kind ({more} left)"]
+            return [f"{who} turns {what}: destroyed, along with the first of its kind (up to {more} more can be)"]
         if outcome == TURN_NONE:
             return [f"{who} turns {what}: no chance {about}"]
         if outcome == TURN_DSTARRED:

@@ -35,10 +35,10 @@ How it works:
   party's elf [Cilla](#cilla) has a dedicated outfit for her three classes.
 - **The creation screen** changes the painting and the small figure when you pick a race, a sex or a class. Until you pick a class, you
   see Shattered Lands' own picture. The thri-kreen keeps its one painting throughout.
-- **The party column** beside the inventory's painting and the USE screen shows each member's own map
-  figure, standing, in their outfit and what they wear.
+- **The party column** beside the inventory's painting and the USE screen shows the map figure of each member, standing,
+  in their outfit and their gear.
 - **The Loader's [Characters tab](LOADER.md#the-characters-tab)** shows each member's painting on
-  their card; a build with none keeps the game's own creation figure.
+  their card; if there is no painting for a combination of classes, you see the game's own figure from the creation screen.
 - **If another mod has changed the size of the game's figures**, the game keeps its own pictures, as
   the outfits wouldn't fit.
 
@@ -66,8 +66,8 @@ bronze shoulder guard. The Cleric's cream linen falls to the ankles, and the Dru
 kilt. The Preserver has a plum mantle, and the Psionicist wears teal.
 
 On the map every human, half-elf, halfling and mul Druid wears that cape, whatever other classes they
-have. Each race keeps its own tunic under it: the human man's has a leafy collar, laid over the cape, and
-the mul's leaves one shoulder bare. From behind, body armour, bracers and a belt don't show under the cape,
+have. Each race has its own tunic under it. The human man's has a collar of leaves that lies over the cape, and the
+mul's leaves one shoulder bare. From behind, body armour, bracers and a belt don't show under the cape,
 and leg armour shows only below its hem.
 
 The inventory paintings are whole figures, face and hair too, painted in the same style as every other
@@ -158,9 +158,9 @@ Thief), alone and in their combinations. The game has a mul man only.
 
 ## The thri-kreen
 
-The thri-kreen wears no outfit on the map: it shows only the weapons and shields it carries. Its
-inventory painting is one for every build, redrawn for the mod, and the creation screen shows it from
-the start.
+The thri-kreen wears no outfit on the map: it shows only the weapons and shields it carries. It has
+one inventory painting for every combination of classes, redrawn for the mod. The creation screen
+shows it from the start.
 
 ![The thri-kreen's picture in the game without the mod, its one painting with the mod, and its figure on the map](docs/outfits/thri-kreen.png)
 

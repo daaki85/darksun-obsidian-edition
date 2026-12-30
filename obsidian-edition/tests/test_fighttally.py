@@ -170,7 +170,7 @@ class FightTallyTests(unittest.TestCase):
 
     def test_stopped_blow_cannot_take_the_next_kill(self):
         for stopped in ("    Stoneskin on Guard: the blow stopped, one charge used, 2 left",
-                        "    Guard (a thri-kreen of the 7th level or higher) dodges a missile: "
+                        "    Guard (a thri-kreen of the 7th level or higher) tries to dodge a missile: "
                         "d20 = 12, needs 9+ -> dodged: no damage"):
             with self.subTest(stopped=stopped):
                 t = FightTally(PARTY.__contains__)

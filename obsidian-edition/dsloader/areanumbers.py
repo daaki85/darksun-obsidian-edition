@@ -454,9 +454,10 @@ def leave(game_dir, dos, game):
         odd = load(dos, game).odd
         if odd:
             said = (f"{said} " if said else "") + (
-                    f"dos/{game}-area-items.json has other numbers for {len(odd)} items of your own maps than this version gave "
-                    f"them. Yours are as this version gave them. If saved items turned into others, close the game and the Loader, "
-                    f"delete {own_file(dos, game)} and {beside(game_dir, game)}, and start again: then the list's are used.")
+                    f"This version gave {len(odd)} items on your own maps different numbers from the ones in "
+                    f"dos/{game}-area-items.json. The game uses this version's numbers. If items in your saves "
+                    f"have turned into others, close the game and the Loader, delete {own_file(dos, game)} and "
+                    f"{beside(game_dir, game)}, and start again. The Loader then uses the numbers in that file.")
     except (OSError, ValueError):
         pass  # (what couldn't be read is said as the maps are built)
     try:
@@ -464,8 +465,9 @@ def leave(game_dir, dos, game):
         if maps and read(path) != maps:
             gff.write_atomic(str(path), text(maps, _known(own_file(dos, game))).encode())
     except OSError as e:
-        return (f"The numbers of the items and people on your own maps couldn't be copied beside your saves ({e.strerror or e}). "
-                "This game has them, and the next start tries again. Until then a new Loader folder would give others.")
+        return ("The Loader couldn't copy the numbers of the items and people on your own maps beside your saves "
+                f"({e.strerror or e}). The game you are starting still has the right numbers, and the next start "
+                "tries the copy again. Until that works, a new Loader folder would give them other numbers.")
     return said
 
 

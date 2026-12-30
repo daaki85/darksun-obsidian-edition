@@ -4614,9 +4614,10 @@ def conf_lines(game_dir: str, dos_dir: str, cd: Optional[str] = None, umb_plus: 
 if __name__ == "__main__":
     import sys
     if len(sys.argv) != 3 or sys.argv[1] not in ("widen", "narrow"):
-        sys.exit("usage: python -m dsloader.ravager widen|narrow RAVAGER_FOLDER\n"
-                 "  narrow: the roster and the saves the game's 42-byte sheets again, for the sequel started\n"
-                 "  by itself (the weapon specs dropped); widen: the Loader's 48 (it does so at each start)")
+        sys.exit("usage: python -m dsloader.ravager widen|narrow RAVAGER_FOLDER\n  narrow: gives the roster and the "
+                 "saves the game's own 42-byte sheets again, so that the game runs without\n  the Loader. The "
+                 "weapon specialization is lost.\n  widen: gives them the Loader's 48-byte sheets. The Loader does "
+                 "this at each start.")
     from . import folderlock
     with folderlock.asked(sys.argv[2], "a command changing the sheets"):
         changed = widen_files(sys.argv[2], SHEET_SIZE if sys.argv[1] == "widen" else GAME_SHEET_SIZE)

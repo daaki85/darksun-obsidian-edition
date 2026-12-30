@@ -408,19 +408,19 @@ class PolicyTests(unittest.TestCase):
         self.tick()
         self.gd.fight = True
         self.press(0)
-        self.assertEqual(self.tick(), ["Quick save: not in a fight (the game saves none there)"])
+        self.assertEqual(self.tick(), ["Quick save: not made. The game can't save in a fight"])
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)  # (not asked)
         self.assertEqual(self.qs.label, q.NOT_IN_A_FIGHT)  # (over the leader: the log may be shut)
         self.gd.fight = False
         self.press(0)
         self.tick()
         self.answer(q.IN_FIGHT)  # (a fight begun before DSCLOG came to it)
-        self.assertEqual(self.tick(), ["Quick save: not in a fight (the game saves none there)"])
+        self.assertEqual(self.tick(), ["Quick save: not made. The game can't save in a fight"])
         self.qs.label = None  # (shown: the dice log's _quick_pass)
         self.press(0)
         self.tick()
         self.answer(q.FAILED)
-        self.assertRegex(self.tick()[0], "^Quick save: not made, for the game could not write SAVQ01.SAV. Check that")
+        self.assertRegex(self.tick()[0], "^Quick save: not made, because the game could not write SAVQ01.SAV. Check that")
         self.assertIsNone(self.qs.label)
 
     def screen(self, value):
@@ -703,7 +703,7 @@ class PolicyTests(unittest.TestCase):
         with mock.patch("builtins.open", held):
             self.assertEqual(self.tick(), [])
             self.assertEqual((self.tick(q.MADE_WAIT), self.qs.label),
-                             (["Quick save: SAVQ01.SAV can't be read to see that it is there. Save again"], None))
+                             (["Quick save: SAVQ01.SAV can't be read, so the Loader can't tell if it was made. Save again"], None))
         self.assertEqual((self.qs._asked, self.qs._failed), (None, {}))
 
     def full(self):
@@ -753,7 +753,7 @@ class PolicyTests(unittest.TestCase):
         with locked(*map(q.slot_file, range(2, 6))), mock.patch("dsloader.launch._can_change", return_value=False):
             slot, out = self.f5()
         self.assertIsNone(slot)
-        self.assertRegex(out[0], "^Quick save: not made, for none of its slots in .* can be written")
+        self.assertRegex(out[0], "^Quick save: not made, because the Loader can't write to any of its slots in ")
 
     @unittest.skipUnless(os.name == "posix", "links")
     def test_a_slot_led_to_a_drive_that_is_off(self):
@@ -855,8 +855,8 @@ class PolicyTests(unittest.TestCase):
             self.tick()
             slot, [line] = self.f5()
             self.assertIsNone(slot)
-            self.assertIn(f"not made, for {path} can't be read", line)
-            with self.assertRaisesRegex(OSError, "is damaged. .* Delete that file"):
+            self.assertIn(f"not made, because {path} can't be read", line)
+            with self.assertRaisesRegex(OSError, "is damaged. .* Delete (that file|it)"):
                 q.read_order(self.dir)
             self.qs = saves
             self.tick()
@@ -891,7 +891,7 @@ class PolicyTests(unittest.TestCase):
         with mock.patch("builtins.open", unread):
             slot, [line] = self.f5()
             self.assertIsNone(slot)
-            self.assertIn(f"not made, for {path} can't be read", line)
+            self.assertIn(f"not made, because {path} can't be read", line)
             os.remove(os.path.join(self.dir, "SAVQ03.SAV"))
             self.assertEqual(self.f5()[0], 3)  # (a free slot needs no order)
         self.assertEqual([self.f5()[0], q.read_order(self.dir)[-2][0]], [1, 3])

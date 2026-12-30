@@ -102,7 +102,7 @@ class ItemWatchTest(unittest.TestCase):
         out, t = self.run_for(5, start=3)
         self.assertEqual(len(out), 1, out)
         self.assertIn("Inix Hide Chest Armor is gone from Garyn's chest", out[0])
-        self.assertIn("freed", out[0])
+        self.assertIn("deleted", out[0])
         self.assertEqual(len(self.watch.reports), 1)
         with open(self.watch.reports[0], encoding="utf-8") as f:
             text = f.read()
@@ -137,7 +137,7 @@ class ItemWatchTest(unittest.TestCase):
         out, _ = self.run_for(5, start=3)
         self.assertEqual(len(out), 1, out)
         self.assertIn("Bone Helm is gone from Garyn's head", out[0])
-        self.assertIn("freed its record", out[0])
+        self.assertIn("the game deleted it", out[0])
         self.assertIsNone(itemwatch.ordinary_loss(was, bytes(after), False, False))
         self.assertIn("outside the party", itemwatch.ordinary_loss(was, bytes(helm), False, False))
         # a quest item a script takes, or a wand's last charge, frees the record the same way

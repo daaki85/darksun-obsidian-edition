@@ -219,12 +219,12 @@ def found_line(path: Optional[str], found: Optional[Version] = None, asked: bool
     if not asked:
         found = version(path)
     if found is None:
-        return (f"{path}: its version can't be read. It needs 2025.01.01 or later (the first with a memory "
-                "file); if the Loader never connects to the game, this one is older.")
+        return (f"The Loader can't read the version of {path}. You need 2025.01.01 or later. If the Loader never "
+                "connects to the game, this one is older.")
     if not new_enough(found):
-        return (f"{path} is DOSBox-X {version_text(found)}: too old. The Loader follows the game through "
+        return (f"{path} is DOSBox-X {version_text(found)}, which is too old. The Loader follows the game through "
                 "DOSBox-X's memory file, which came with 2025.01.01. Get a newer DOSBox-X.")
-    return f"Found DOSBox-X {version_text(found)} ({path}): new enough for the memory file."
+    return f"Found DOSBox-X {version_text(found)} ({path}). It is new enough for the Loader."
 
 
 def problem(settings: dict) -> Optional[str]:
@@ -235,10 +235,10 @@ def problem(settings: dict) -> Optional[str]:
         if isinstance(named, str) and named:
             return (f"DOSBox-X is chosen as the engine, but its program isn't there any more ({named}): choose it "
                     "again on the Options tab (What runs the game), or go back to GOG's DOSBox there.")
-        return (f"DOSBox-X is chosen as the engine, but no DOSBox-X program was found: the mod's own dosbox-x "
-                f"folder ({BUNDLED_DIR}) has no {BUNDLED_NAMES[0]}, and none is chosen on the Options tab. The mod's "
-                "release zip brings it (a download of the source code doesn't). Choose a DOSBox-X program on the "
-                "Options tab (What runs the game), or go back to GOG's DOSBox there.")
+        return ("DOSBox-X is chosen as the engine, but the Loader found no DOSBox-X program. The mod's own "
+                f"dosbox-x folder ({BUNDLED_DIR}) has no {BUNDLED_NAMES[0]}, and you haven't chosen one on the "
+                "Options tab. The mod's release zip has it, but a download of the source code doesn't. Choose a "
+                "DOSBox-X program on the Options tab (What runs the game), or go back to GOG's DOSBox there.")
     if os_free(path):
         return (f"{path} is {OS_FREE_HELP}. Choose it on the Options tab (What runs the game), or go back to GOG's DOSBox "
                 "there.")
@@ -458,8 +458,8 @@ def music_line(settings: dict) -> str:
     named = settings.get(SOUNDFONT_SETTING)
     if isinstance(named, str) and named:
         return f"The soundfont file isn't there any more ({named})."
-    return ("No soundfont file chosen. On Linux DOSBox-X needs one (a .sf2 file) for its own synthesizer to "
-            "play the music; without it there is usually none.")
+    return ("No soundfont file chosen. On Linux, DOSBox-X needs one (a .sf2 file) to play the music with its own "
+            "synthesizer. Without it there is usually no music.")
 
 
 ROM_BIOS_KB, UMB_END = 16, "FBFF"  # (conf_lines: the BIOS's size and the end of upper memory)

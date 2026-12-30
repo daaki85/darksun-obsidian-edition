@@ -576,7 +576,7 @@ Some of them turn up late, or only for a while:
 | ![](docs/creatures/ravager/sundew-monster.png) | Sundew | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/talo-monster.png) | Talo | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/tantris-yuan-ti.png) | Tantris | M ? | yes | redrawn | Bone Cahulaks +3, Arrows of Harm, Chain Armor (chest, arms), Scale Armor +1 (chest, arms, legs), Ioun Stone |
-| ![](docs/creatures/ravager/tarrasque-monster.png) | Tarrasque | G | no: too big | redrawn (its fight's figure, the front half of the two the game draws it in; none on the map) | nothing |
+| ![](docs/creatures/ravager/tarrasque-monster.png) | Tarrasque | G | no: too big | redrawn (you see it only in its fight, where the game draws it in two halves; this is the front one) | nothing |
 | ![](docs/creatures/ravager/traxiss-yuan-ti.png) | Traxiss | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/treasure-guard-monster.png) | Treasure Guard | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/umber-hulk-monster.png) | Umber Hulk | L | no: too big | redrawn | nothing |

@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import (art, beastforms, celgor, classoutfits, dosboxx, gff, icons, idle, idlepeople, idlerounds, idlewhole, launch, picturelimit, ravager,
+from dsloader import (arenabox, art, beastforms, celgor, classoutfits, dosboxx, gff, icons, idle, idlepeople, idlerounds, idlewhole, launch, picturelimit, ravager,
                       ravdress, shapeanim, sprites)
 from dsloader.files import find_file
 
@@ -491,11 +491,14 @@ class Copies(unittest.TestCase):
                                for picture in (his, stock)), moving)
 
     def test_dosbox_has_the_scripts_a_save_names(self):
-        """Shattered Lands' of ours, each the game's own there; the rest of DOSBox's copies as without all this."""
+        """Shattered Lands' of ours, each the game's own there; the rest of DOSBox's copies as without all this. (Only the arena's
+        Announcer has the same round in both: scenery, as the crowd beside him is.)"""
         moving, still = self.copies[False, True], self.copies[False, False]
         ours = {n for kind, n in moving if kind == "SCMD" and n >= idle.SCRIPTS}
         self.assertEqual({n for kind, n in still if kind == "SCMD" and n >= idle.SCRIPTS}, ours)
-        for n in ours:
+        for key in (("SCMD", arenabox.SCRIPT), ("OJFF", arenabox.OBJECT), ("BMP ", arenabox.PICTURE)):
+            self.assertEqual(still[key], moving[key])
+        for n in ours - {arenabox.SCRIPT}:
             self.assertIn(still["SCMD", n], [data for (kind, m), data in still.items() if kind == "SCMD" and m < idle.SCRIPTS])
         self.assertEqual(idle.chunks(self.copies[True, False], True, True), {})
 

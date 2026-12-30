@@ -127,4 +127,4 @@ def top_up(gd, creature: int, stock: Dict[int, List[bytes]], mark: Callable[[int
     if not given and not left:
         return []
     line = f"{gd.creature_name(creature)} stocks {given} of the mod's new items"
-    return [line + (f" ({left} with no room)" if left else "")]
+    return [line + (f" (no room for {left} more)" if left else "")]

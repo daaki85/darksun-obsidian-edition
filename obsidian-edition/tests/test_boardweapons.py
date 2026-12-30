@@ -211,7 +211,7 @@ class ArchersBowTests(unittest.TestCase):
         bow, sword, trikal = (specialize.KINDS.index(k) + 1 for k in ("bow", "long sword", "trikal"))
         kinds, lines = self.mended([sword])
         self.assertEqual(kinds, [bow])
-        self.assertEqual(lines, ["Aeris is a Spellarcher: specialized in the bow alone, no longer in the long sword."])
+        self.assertEqual(lines, ["Aeris is a Spellarcher: specialized only in the bow, and no longer in the long sword."])
         self.assertEqual(self.mended([bow, trikal])[0], [bow])
         self.assertEqual(self.mended([bow]), ([bow], []))
         self.assertEqual(self.mended([]), ([], []))  # (its weapon window may be up)

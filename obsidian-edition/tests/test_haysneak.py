@@ -139,7 +139,7 @@ class LoaderTests(unittest.TestCase):
         self.gd.put(h.HIDE_ROLL, 11)  # (d100 12: under 25)
         self.gd.put(h.QUIET_ROLL, 40)  # (d100 41: over 33)
         lines = self.sneak.watch(self.gd)
-        self.assertEqual(lines, ["Dag sneaks to Merzol's hay, past him: hides in shadows: d100 = 12, needs 25 or "
+        self.assertEqual(lines, ["Dag sneaks past Merzol to his hay, hiding in shadows: d100 = 12, needs 25 or "
                                  "less (25, in the dark of night) -> hidden",
                                  "  Dag moves silently: d100 = 41, needs 33 or less -> heard"])
         self.assertEqual((self.gd.number(h.HIDE_ROLL), self.gd.number(h.QUIET_ROLL)), (h.NONE, h.NONE))

@@ -1063,8 +1063,8 @@ def monster_lines(gd, creature: int, ac: Optional[int]) -> Tuple[List[str], List
         said = [("Immune to spells" + (" and psionic attacks." if immune & monsters.PSIONIC else "."))
                 if t.startswith("Immune to ") else t for t in said]
     if devourer:
-        said = ["Harmed only by weapons of +3 or better, 1 point a hit; a spell does 1 point a die; Death Spell "
-                "slays it a time in four, Power Word Kill always; Protection from Evil keeps it at bay."]
+        said = ["Only +3 or better weapons hurt it, for 1 point a hit. A spell does 1 point for each die. Death Spell "
+                "kills it one time in four, and Power Word Kill always does. Protection from Evil keeps it at bay."]
     per_round = f"{attacks // 2}" if attacks % 2 == 0 else f"{attacks}/2"
     head = f"{gd.creature_name(creature)}: HP {hp}/{max_hp}, AC {ac_text}, THAC0 {thac0}"
     if attacks:
@@ -3136,7 +3136,7 @@ class RavDiceLog(dicelog.DiceLog):
         if joining and not paid and money == RAV_START_MONEY:
             # (a transferred party brings its own money in place of the new game's 5,000: Daaki, 2026-12-12)
             money = 0
-            out.append(f"The new game's {RAV_START_MONEY:,} ceramic pieces left out: the party brings its own")
+            out.append(f"The new game's {RAV_START_MONEY:,} ceramic pieces aren't added: the party brings its own")
         joined: List[Tuple[bytes, int]] = []  # (the members paid now, and their roster places)
         for name, (place, _, _, share) in joining:
             bit = ravtransfer.place_bit(place)

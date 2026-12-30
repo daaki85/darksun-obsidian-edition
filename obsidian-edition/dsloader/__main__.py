@@ -682,8 +682,7 @@ def cmd_play(args) -> Optional[int]:
         tell(str(e))
         return 1  # (told, and the process's status says so too: the game didn't start, #789)
     except launch.SettingsUnreadable as e:  # (as the window says it: held by a backup or a scan)
-        tell(f"{e.strerror}: it may be held by a backup or a virus scan for a moment. Start the game again "
-             "in a little while.")
+        tell(f"{e.strerror}. A backup or a virus scan may be using the file. Start the game again in a little while.")
         return 1
     except Exception:
         tell("Something went wrong; the details are in " + log_path)
@@ -743,13 +742,14 @@ def main(argv=None) -> int:
                    help="start DOSBox full screen, as GOG does (remembered; --windowed undoes it)")
     s.add_argument("--windowed", dest="fullscreen", action="store_false")
     s.add_argument("--recompiled", metavar="PROGRAM",
-                   help="start Dark Sun Recompiled's program (dsun.exe, built with the mod) instead of DOSBox (remembered; "
-                        "one unzipped into this folder, or into a darksun-recompiled folder beside it, is found by itself; "
-                        "--dosbox undoes it)")
+                   help="start the game on Dark Sun Recompiled instead of DOSBox. PROGRAM is its dsun.exe, built with the mod. "
+                        "The Loader remembers it until you use --dosbox. It finds one by itself in this folder, or in a "
+                        "darksun-recompiled folder beside it")
     s.add_argument("--dosbox", action="store_true", help="back to starting the game in DOSBox")
     s.set_defaults(func=cmd_launch)
 
-    s = sub.add_parser("play", help="start the game with the in-game rolls and stats, no window of our own")
+    s = sub.add_parser("play", help="start the game with the in-game rolls and stats, and without the Loader's "
+                                    "window")
     s.add_argument("--game-dir", help="Shattered Lands' folder (remembered after the first time; with --ravager too)")
     s.add_argument("--window-scale", type=int, choices=(1, 2, 3, 4),
                    help="DOSBox's window: 3 (the default) is three times the game's 320x200, 2 twice, 4 four times "
@@ -758,17 +758,18 @@ def main(argv=None) -> int:
                    help="start DOSBox full screen, as GOG does (remembered; --windowed undoes it)")
     s.add_argument("--windowed", dest="fullscreen", action="store_false")
     s.add_argument("--recompiled", metavar="PROGRAM",
-                   help="start Dark Sun Recompiled's program (dsun.exe, built with the mod) instead of DOSBox (remembered; "
-                        "one unzipped into this folder, or into a darksun-recompiled folder beside it, is found by itself; "
-                        "--dosbox undoes it)")
+                   help="start the game on Dark Sun Recompiled instead of DOSBox. PROGRAM is its dsun.exe, built with the mod. "
+                        "The Loader remembers it until you use --dosbox. It finds one by itself in this folder, or in a "
+                        "darksun-recompiled folder beside it")
     s.add_argument("--dosbox", action="store_true", help="back to starting the game in DOSBox")
     s.add_argument("--ravager", nargs="?", const=True, metavar="FOLDER",
                    help="start Wake of the Ravager instead (its folder found, or FOLDER)")
     s.add_argument("--area-test", metavar="PLAN", help="the area editor's \"Test from here\": its test.json")
     s.set_defaults(func=cmd_play)
 
-    s = sub.add_parser("transfer", help="take a Shattered Lands save's party to Wake of the Ravager (the Options "
-                                        "tab's button, with no window of the Loader's: Dark Sun Recompiled's picker)")
+    s = sub.add_parser("transfer", help="take the party of a Shattered Lands save to Wake of the Ravager. The "
+                                        "Options tab has a button for this; the command does it without the "
+                                        "Loader's window")
     s.add_argument("--game-dir", help="Shattered Lands' folder (else the Loader's)")
     s.add_argument("--ravager", metavar="FOLDER", help="Wake of the Ravager's folder (else the one the Loader found)")
     s.set_defaults(func=cmd_transfer)

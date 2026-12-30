@@ -239,7 +239,7 @@ alignment must suit the new class. The new class must also be from a group that 
 - Thief
 
 The new class starts at level 1 with no experience. You keep your hit points, but the old class rests. Its skills, saves, attack
-score, weapon training and kit come back when the new level is **higher** than the old one. The old class never rises again.
+score, weapon specs and kit come back when the new level is **higher** than the old one. The old class never rises again.
 Change as soon as you reach the level you want, because experience past it [is wasted](#xp-stops-at-the-cap). You keep your kit,
 or choose one if you have none. [Some kits rule out some classes](KITS.md#kits-that-rule-out-classes-and-each-other).
 
@@ -254,7 +254,7 @@ and, for a cleric, druid or ranger, a sphere. Then up to four windows follow, on
 2. **PICK A PSIONIC POWER**, for everyone. Pick four powers of your discipline. You can use all four from the start, and you know Mind Blank as well.
    A psionicist picks from all three disciplines: six powers at level 2, ten at level 3 and seventeen at level 7.
 3. **PICK A SPECIES ENEMY**, for a [ranger](#species-enemies).
-4. **A weapon to train in**, for warriors and a few kits ([who picks what](WEAPON-SPECS.md#who-picks-what)).
+4. **A weapon spec**, for warriors and a few kits ([who picks what](WEAPON-SPECS.md#who-picks-what)).
 
 If you click **EXIT** twice in the first two windows, the game picks the rest for you. In Dark Sun Recompiled's wide view, the
 buttons **SPELLS**, **PSIONICS** and **WEAPONS** let you make those picks before DONE.
@@ -266,12 +266,12 @@ stay the same.
 
 ### The game's own party
 
-**START GAME** with no party of your own gives you Shattered Lands' four adventurers. The mod adds training, gear and kits to them.
+**START GAME** with no party of your own gives you Shattered Lands' four adventurers. The mod adds weapon specs, gear and kits to them.
 Wake of the Ravager has [four of its own](RAVAGER.md#the-sequels-own-party).
 
-- **Gerakis** is a half-giant gladiator. He holds a bone gythka in his right hand and a long sword in his left, and he is trained in both. He also gets leather armour for the chest and legs, a sling, and Wild Fighting, as [a Wild Fury](KITS.md#wild-fury) has it.
-- **K'ratchek** is a thri-kreen fighter, druid and psionicist, trained in the chatkcha. Her spells and powers work like [a Wasteland Seer's](KITS.md#wasteland-seer).
-- **Cermak** is a human preserver who used to be a gladiator, and he is [an Arcanist](KITS.md#arcanist). His training in the long sword and the axe comes back with his gladiator levels.
+- **Gerakis** is a half-giant gladiator. He holds a bone gythka in his right hand and a long sword in his left, and he has weapon specs for both. He also gets leather armour for the chest and legs, a sling, and Wild Fighting, as [a Wild Fury](KITS.md#wild-fury) has it.
+- **K'ratchek** is a thri-kreen fighter, druid and psionicist, with a weapon spec for the chatkcha. Her spells and powers work like [a Wasteland Seer's](KITS.md#wasteland-seer).
+- **Cermak** is a human preserver who used to be a gladiator, and he is [an Arcanist](KITS.md#arcanist). His weapon specs for the long sword and the axe come back with his gladiator levels.
 - **Cilla** is an elf preserver, druid and thief. A druid can't wear her leather armour, so she knows the spell Armor. Daylight never halves her chance to hide.
 
 ![Cilla's Armor spell](docs/default-party-armor.png)
@@ -289,21 +289,21 @@ strictest wins.
 
 | Class | Armour and helms | Shields | Weapons |
 |---|---|---|---|
-| Fighter | any | any | every one but double spears and trikals (gladiators' alone) |
+| Fighter | any | any | every one but double spears and trikals, which only gladiators can use |
 | Gladiator | any | any | every one |
-| Ranger | any (light only to fight with two weapons without penalty) | any | every one but double spears and trikals |
-| Psionicist, whatever its other classes | light only (leather, hide, silk) | none alone; leather with a fighter, gladiator, ranger or cleric class | daggers, darts, clubs, chatkchas, bows, bone and obsidian short swords; with another class, also the maces, metal short sword and slings its lists allow |
-| Thief | light only; with a warrior or cleric class, as that class allows, but no thief skills in heavier armour | leather ones only; with another class, only if that class is fighter, gladiator, ranger or cleric | every one but javelins, double spears and trikals; with another class, as its classes allow |
+| Ranger | any, but only light armour or none lets a ranger fight with two weapons without a penalty | any | every one but double spears and trikals |
+| Psionicist, whatever its other classes | light only (leather, hide, silk) | none. With a fighter, gladiator, ranger or cleric class too, leather ones | daggers, darts, clubs, chatkchas, bows, bone and obsidian short swords; with another class, also maces, metal short swords and slings if that class can use them |
+| Thief | light only. A thief who is also a warrior or a cleric can wear what that class allows, but has no thief skills in heavier armour | leather ones only. A thief with another class can use them only if that class is fighter, gladiator, ranger or cleric | every one but javelins, double spears and trikals; with another class, see [the table of combinations](#more-than-one-class) |
 | Preserver, one class | none | none | daggers, darts, quarterstaffs, slings, staff slings |
 | Druid | none but the mod's magic robes | none | every one but great axes, two-handed swords, double spears and trikals |
-| Cleric | any | any | its sphere's: [weapons by sphere](#cleric) lists them |
+| Cleric | any | any | those that its sphere allows ([weapons by sphere](#cleric)) |
 
 - A **ranger** can always use a bow, except a Seeker whose sphere forbids it.
 - A **preserver** with another class can wear the armour that class allows, but can't cast preserver spells in it. A helm counts as
   armour, but shields, robes and Bracers of Defense don't. Armour never stops priest spells, so a preserver who is also a cleric or
   a ranger still casts those. A human who changed class to or from preserver follows the same rules.
 - A **thief** in armour heavier than leather, hide or silk has no thief skills and no backstab. An Assassin or a Shinobi can't wear such armour at all.
-- A **human who changed class** goes by the new class. Once the old class is back, its weapon training counts again. A former warrior who is
+- A **human who changed class** goes by the new class. Once the old class is back, its weapon specs count again. A former warrior who is
   now a thief or a preserver can then wear heavy armour again, and so can a former cleric who is now a thief, but the limits above still count
   in it. Such a thief can use any shield too.
 
@@ -563,7 +563,7 @@ and flame with a thought. Reaching into another mind costs them more.
 
 ## Kits
 
-A [kit](KITS.md#choosing-a-kit) is a special kind of a class. It gives some things and takes others away. A character has one kit or none.
+A [kit](KITS.md#choosing-a-kit) is a special version of a class. It gives some things and takes others away. A character has one kit or none.
 Each class above names its own.
 
 ### Multiclass kits
@@ -595,9 +595,9 @@ each hand settles most arguments.
 unseen, and a party with one to guide it acts sooner in a fight.
 
 *Spellarcher* (half-elf fighter/preserver). Half-elf freedom fighters who weave a little magic into
-their arrows. The bow is all they train with, and they wear no armour. Out of a fight a spell slot
-weaves one of its touch spells into an arrow, and it starts with a Fine Bow and arrows of the touch
-spells it picked ([spell arrows](KITS.md#spellarcher)).
+their arrows. The bow is their only weapon spec, and they wear no armour. Outside a fight they can use up
+a spell slot to put a touch spell on an arrow. They start with a Fine Bow, and with arrows of the touch
+spells they picked ([spell arrows](KITS.md#spellarcher)).
 
 *Titan Mind* (half-giant fighter/psionicist). Half-giants who turned the Way inward, to their own great
 bodies. Other minds remain a puzzle to them.
@@ -621,8 +621,8 @@ What each gives and costs is under [multiclass kits](KITS.md#multiclass-kits).
 
 ## Weapon specialization and attacks
 
-A warrior trains in one kind of weapon or more, whatever the weapons are made of, and hits better and harder with them. The weapon's window
-calls this specialization, and this manual a weapon spec. The [weapon specs](WEAPON-SPECS.md) page tells [who picks what](WEAPON-SPECS.md#who-picks-what),
+A warrior chooses one or more kinds of weapon, and hits better and does more damage with them. It doesn't matter what the weapons are made of. The
+game's weapon window calls this a weapon specialty. This manual calls it a **weapon spec**, short for weapon specialization. The [weapon specs](WEAPON-SPECS.md) page tells [who picks what](WEAPON-SPECS.md#who-picks-what),
 [how to pick](WEAPON-SPECS.md#choosing-at-creation), [how many attacks a round you get](WEAPON-SPECS.md#attacks-a-round) and
 [what comes later in Wake of the Ravager](WEAPON-SPECS.md#past-13th-level).
 
@@ -634,7 +634,7 @@ others. Experience from a story scene goes only to those on their feet. New leve
 how much the next one needs.
 
 A class whose [prime requisites](#ability-scores) are all 16 or more earns 10% more XP. Gear and spells don't count for it. With several
-classes, each one adds its part of the 10%. If the extra XP alone would bring a level, it comes with the next award.
+classes, each one adds its part of the 10%. If only the extra XP takes you past a new level, that level comes with your next award.
 
 | To reach level | Fighter | Gladiator, ranger | Thief | Preserver | Cleric | Druid | Psionicist |
 |---|---|---|---|---|---|---|---|
@@ -713,7 +713,7 @@ them rolled twice. **Only the last total counts.**
   |---|---|---|---|---|---|---|---|---|---|---|---|
   | HP for each die | −3 | −2 | −1 | 0 | +1 | +2 | +3 | +4 | +5 | +6 | +7 |
 
-  Without the fighter's, gladiator's or ranger's class, +2 is the most. A die also counts as at least 2 with CON 20, 3 with 21 or 22, and 4 with 23 or more.
+  Only a fighter, gladiator or ranger gets more than +2 for each die. A die also counts as at least 2 with CON 20, 3 with 21 or 22, and 4 with 23 or more.
 - **Several classes.** All their dice are added up, with CON's bonus on each, and the total is divided by the number of classes.
 - **Healing by itself.** With CON 20 you get back 1 HP an hour. Each point above that makes it ten minutes faster.
 

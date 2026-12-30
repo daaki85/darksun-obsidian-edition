@@ -68,6 +68,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Docs**: only Flesh Armor grows with the psionicist level; HOW-THE-GAME-WORKS.md said other characters use every power at level 1.
 - **Dev**: `SHARED_flesh_armor` in both helpers, `tests/test_flesh_armor.py`. [Played](playtest/logs/2026-12-30-flesh-armor.md).
 
+**The arena's Announcer moves in his box** (Shattered Lands, branch `claude/announcer-moves`; Daaki's film, "the announcer doesn't animate, but the others do")
+
+- **Fixed**: the game painted him into the stone box as one still picture without a script, so he stood like a statue between the two
+  groups of the crowd. He breathes now, turns his face to both sides of the gallery and lifts a hand to it (`arenabox.py`, frames made
+  from the player's own picture). Papan, who has the box after the war, breathes and turns her face to both sides too.
+- They move in DOSBox as well, as the crowd does. A game saved before this has them at rest for good, so the Loader begins their round (`idle.Waker`).
+
 **Every talk face and inventory painting in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings-all`; Daaki's
 choice, "and paint more")
 
@@ -76,6 +83,12 @@ choice, "and paint more")
   dot, and DOSBox looks as before.
 - **Dev**: `paints.zip` has a file for each of three groups (`faces`, `wake-faces`, `figures`); `python -m dsloader.paints` has `export` and
   `import`. A dot whose number shimmers or changes from area to area stays the game's. [Played](playtest/logs/2026-12-30-all-paintings.md).
+
+**Plain words everywhere** (both games, branches `claude/plain-kit-text` and `claude/plain-words`; Daaki's ask, "Nothing should be written in the way this was")
+
+- **Changed**: the text of the kits, classes and races on the creation screen, the item box, the messages, the logs, the mod's own talk, the Loader and the
+  manual now use short, plain sentences: about 1,200 passages. No rule changed. The original games' lines are as they were.
+- **Docs**: a journey with Tyr's caravan takes 10 days; two pages said 2.
 
 **Nine pictures in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings`; Daaki's choice, "those nine first")
 
