@@ -14,13 +14,16 @@ import unittest
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
-from dsloader import game, gff, gpl, journal, questdraft, quests, ravlog, ravquests
+from dsloader import game, gff, gpl, housegazit, journal, questdraft, quests, ravager, ravlog, ravquests, ravscripts
 from dsloader.quests import FINISHED, HIGH, MEDIUM
 
 WOTR = os.environ.get("DSUN_WOTR")
 SAVES = os.path.join(os.path.dirname(HERE), "playtest", "saves")
 STARTS = (0x14, 0x1B, 0x1C, 0x6D, 0x6E, 0x6F)  # (a call, or a script set on an object or a place: test_quests)
 SHARED = 0x63  # (MAS 99: a master script of no region the party is in, whose scripts run beside the regions')
+
+
+OURS = "house-gazit"  # (SSI's quest; the Loader's own script ends it)
 
 
 def conds(quest):
@@ -39,10 +42,10 @@ class TableTests(unittest.TestCase):
         self.assertEqual(len({q.name for q in ravquests.QUESTS}), len(keys))
         for q in ravquests.QUESTS:
             with self.subTest(q.key):
-                self.assertTrue(q.name and q.area and q.ended and q.sites)
+                self.assertTrue(q.name and q.area and q.ended and (q.ours or q.sites))
                 self.assertTrue(q.done or q.reward, "nothing ends it")
                 self.assertEqual(bool(q.told), bool(q.given))
-                self.assertFalse(q.ours, "the Loader adds nothing to the sequel's story")
+                self.assertEqual(q.ours, q.key == OURS, "the Loader finishes one story of the sequel's (housegazit.py)")
                 for text in (q.name, q.area, q.ended, q.told, *(text for _, text in q.stages)):
                     self.assertEqual(text, " ".join(text.split()))
                 if q.reward and not q.done:
@@ -193,7 +196,7 @@ class ScriptTests(unittest.TestCase):
                 if op.code == 0x06 and op.args == [("var", 0x87, number)]]
 
     def test_done_is_set_by_the_reward(self):
-        for q in ravquests.QUESTS:
+        for q in (q for q in ravquests.QUESTS if not q.ours):
             for cond in q.done:
                 with self.subTest(q.key, cond=cond):
                     if q.confidence == HIGH and not (cond[0] == "number" and self.counted(cond[1])):
@@ -204,10 +207,25 @@ class ScriptTests(unittest.TestCase):
                         self.assertEqual(self.flags.cleared_in(cond[1]), [], "a script clears it")
 
     def test_given_is_set_by_the_game(self):
-        for q in ravquests.QUESTS:
+        for q in (q for q in ravquests.QUESTS if not q.ours):
             for cond in (*q.given, *q.steps, *parts(q)):
                 with self.subTest(q.key, cond=cond):
                     self.assertTrue(self.bit_sets(cond) if cond[0] == "bit" else self.flags.set_in(cond[1]))
+
+    def test_the_loaders_own_is_set_by_its_scripts(self):
+        """House Gazit's quest: every flag and number it reads is set in the Loader's copy, and Acar's pay ends it."""
+        with open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb") as f:
+            flags = questdraft.Flags(*gpl.load_scripts(ravscripts.script_fixed(f.read())[0]), questdraft.SEQUEL)
+        quest = ravquests.BY_KEY[OURS]
+        for cond in (*quest.given, *quest.done, *parts(quest)):
+            with self.subTest(cond=cond):
+                if cond[0] == "flag":
+                    self.assertTrue(flags.set_in(cond[1]))
+                    self.assertEqual(flags.cleared_in(cond[1]), [])
+                else:
+                    self.assertTrue(any(value == cond[2] for _, _, value in flags.number_sets(cond[1])))
+        self.assertEqual({key for key, _at, _value in flags.number_sets(housegazit.GARZAK)} - {("GPL ", 137)},
+                         {("GPL ", housegazit.SCRIPT)} | {("GPL ", 163)})
 
     def test_the_storys_quests_open_and_go_on(self):
         """The main task and the torn tapestry, from their first word to their last."""

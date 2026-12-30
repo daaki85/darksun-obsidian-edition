@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, dataitems, game, gamepatch, gff, icons, idle, itemprices, launch, menuwindow, npcitems, picturelimit, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+from dsloader import art, dataitems, game, gamepatch, gff, housegazit, icons, idle, itemprices, launch, menuwindow, npcitems, picturelimit, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -1728,18 +1728,18 @@ class GameFileTests(unittest.TestCase):
     def test_house_gazit(self):
         """House Gazit's psurlons (Tyr), a quest SSI wrote and switched off: Tyr's master places Bohumir on the road and
         watches him with his own call (GPL 146 at 7A0h), all three ways to say yes set the quest's step, Acar's thanks
-        stay for a party that beat them and left, and end without the reward the game has no way to pay. Without the
-        fixes nothing sets the step to 1."""
+        stay for a party that beat them and left. Without the fixes nothing sets the step to 1. (The quest's second half:
+        test_housegazit.py; left out here.)"""
         from dsloader import gpl
         data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
         own, _ = gpl.load_scripts(data)
-        fixed, done = ravscripts.script_fixed(data)
+        fixed, done = ravscripts.script_fixed(data, skip={housegazit.SKIP})
         scripts, types = gpl.load_scripts(fixed)
         starts = gpl.encode_op((0x16, [("n", 1), ("var", 7, ravscripts.GAZIT_STEP)]))
         places = lambda chunks: {k: code.count(starts) for k, code in chunks.items() if starts in code}
         self.assertEqual(places(own), {})
         self.assertEqual(places(scripts), {("GPL ", 146): 2, ("GPL ", 134): 1})
-        self.assertEqual(sum("gazit" in name for name in done), 8)
+        self.assertEqual(sum("gazit" in name for name in done), 7)
         ops = gpl.decode(scripts[("MAS ", 50)], types)
         call = [op.args for op in ops if op.code in (0x5E, 0x1B, 0x6E) and ("n", -121) in op.args]
         self.assertEqual(call[-6:], [[("n", n) for n in numbers] for road in ravscripts.GAZIT_ROADS.values() for numbers in (

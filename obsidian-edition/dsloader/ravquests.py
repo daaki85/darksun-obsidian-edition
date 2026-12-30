@@ -45,6 +45,20 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("elemental-wards", "The elemental wards", "Tyr",
           "The wards keyed to the elements were passed.",
           done=(F(360),), sites=((137, 319),)),
+    # (SSI's quest, its second half finished by the Loader: housegazit.py. Number 78 is SSI's step, 1 once the party has
+    # said yes and 2 with the psurlons dead; 168 is Garzak's place in it; 330: Oredon shut their way; 790: Acar paid)
+    Quest("house-gazit", "House Gazit's psurlons", "Tyr",
+          "The psurlons' way into Athas is shut for good, and Acar paid for it.",
+          "Psurlons broke into House Gazit, and Acar's servant Bohumir came running for help.",
+          given=(N(78, 1),), done=(F(790),), ours=True,
+          stages=((F(330), "The jann in the cage shut the psurlons' way into Athas. Acar should hear of it."),
+                  (N(168, 6), "Garzak is dead. His people can still cross into Athas through the tapestries."),
+                  (N(168, 5), "Garzak led psurlons into House Gazit. He carries the magic tapestry."),
+                  (N(168, 4), "Garzak left with the magic tapestry, to save Athas by a ritual."),
+                  (N(168, 3), "The tapestry in the north wall behind Acar's leads to Garzak's people, in the dark among the "
+                              "stars."),
+                  (N(168, 2), "The psurlon Garzak wants a magic tapestry. He waits behind the tapestry in Acar's house."),
+                  (N(78, 2), "The psurlons in House Gazit are dead. More could come through Acar's tapestry."))),
     Quest("tavern-chest", "The chest in Zhur's tavern", "Tyr",
           "A trap door was found inside the locked chest in Zhur's tavern.",
           done=(F(362),), sites=((137, 2535),)),
