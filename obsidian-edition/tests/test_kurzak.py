@@ -178,6 +178,51 @@ class WayHomeTests(unittest.TestCase):
             self.assertEqual(k.with_way_home(script, FIELDS), script)
 
 
+class PatienceTests(unittest.TestCase):
+    """Kurzak's time after Legcrusher's speech, and a blow at him before it that starts it."""
+
+    def waits(self, seconds):
+        s = _Script()
+        s.op(0x17, STEP)
+        s.op(k.CASE, ("n", k.WARNED), ("label", "end"))
+        s.when(k._overdue(seconds)[0], lambda: s.op(0x14, ("n", 4005), ("n", 137)))
+        s.label("end")
+        s.op(k.CASES_END)
+        return s.bytes(end=True)
+
+    def test_twice_the_time(self):
+        script = self.waits(k.GIVEN)
+        out = k.with_patience(script, FIELDS)
+        self.assertEqual((len(out), k.PATIENCE), (len(script), 120))
+        self.assertEqual(gpl.decode(out, FIELDS)[2].args, k._overdue(120))
+        self.assertEqual(out, self.waits(120))
+        self.assertEqual(k.with_patience(out, FIELDS, script), out)  # (once)
+        self.assertEqual(k.with_patience(self.waits(30), FIELDS), self.waits(30))  # (not the game's)
+
+    def struck(self, who=k.ATTACKED):
+        s = _Script()
+        while len(s.bytes(end=False)) <= k.STRUCK:
+            s.op(k.LOCATE, ("var", 137, 38))
+        s.op(0x08, who)
+        s.op(0x14, ("n", 3892), ("n", 137))
+        return s.bytes(end=True)
+
+    def test_a_blow_starts_the_time(self):
+        script = self.struck()
+        out = k.with_blow(script, FIELDS)
+        hunt = next(o for o in gpl.decode(script, FIELDS) if o.code == 0x08)
+        ops = gpl.decode(out, FIELDS)
+        self.assertEqual(next(o for o in ops if o.at == hunt.at).args, [("n", len(script))])
+        added = [o for o in ops if o.at >= len(script)]
+        self.assertEqual([o.code for o in added], [0x18, 0x3E, 0x16, 0x16, 0x67, 0x08, 0x64])
+        self.assertEqual(added[0].args, [k.UNFETCHED])
+        self.assertEqual([o.args for o in added[2:4]], [[k.CLOCK, k.SINCE_SET], [("n", k.WARNED), k.CALL_SET]])
+        self.assertEqual((added[5].args, added[6].args), (hunt.args, [("n", hunt.at + 3)]))
+        self.assertEqual(k.with_blow(out, FIELDS, script), out)  # (once)
+        other = self.struck(("var", 137, 38))
+        self.assertEqual(k.with_blow(other, FIELDS), other)
+
+
 class WatchTests(unittest.TestCase):
     """DEAD set once Legcrusher is seen dead; not while he lives, nor without the flags."""
 
