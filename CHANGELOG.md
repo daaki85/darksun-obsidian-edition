@@ -59,6 +59,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+Obsidian Edition 3.0.6 ([release notes](release-notes/v3.0.6.md)).
+
 **Standing figures look to the side with the whole head** (both games on Dark Sun Recompiled, branch `claude/idle-head-turns`; Daaki's cards, 2026-12-30; for the release after 3.0.5)
 
 - **Changed**: now and then a standing figure turns its head, hair, hood or helmet with it, about halfway to one side and back, with a smaller step between; the eyes, the chin and the beard go with it. Before, only the face slid a dot aside. 265 pictures in 35 head shapes have it (`dsloader/facing.py`, `facing.json`); heads that fit none, such as the lizard people's, move as before.
@@ -77,8 +79,6 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed**: the combat log, and the names and chances to hit that stand over things, are in full color on Dark Sun Recompiled, the same in both
   games. In the sequel the log's stone was purple in some areas. The log's numbers there are `LOGCOLOR.DAT`'s (`combatlog.write_colors`).
 - **Changed**: the Loader's box "Names over figures" is a choice of three: none, in short, all. An unticked box reads as none.
-
-## After 3.0.5 (branch `obsidian-edition`)
 
 **Small log faults, and the map check's blank panel** (both games, branch `claude/small-log-finds`; from Codex's playtest of 3.0.5)
 

@@ -43,7 +43,7 @@ Recompiled may read different copies of the same save slot** ([which copy each
 reads](obsidian-edition/README.md#where-your-saves-are)). Back up both games again before you change from one to the
 other.
 
-**Updating?** Unzip the new version into a folder of its own, not over the old one: `C:\Games\Recompiled-0.3.5`, say,
+**Updating?** Unzip the new version into a folder of its own, not over the old one: `C:\Games\Recompiled-0.3.6`, say,
 with your old mod folder still in `C:\Games`. When you click a game marked OBSIDIAN EDITION, Dark Sun Recompiled asks
 about the old folder. **New version** first copies your options, Journal, named saves and own maps over. If it doesn't
 ask, or you play in DOSBox, [copy them yourself](obsidian-edition/README.md#updating). From 3.0.0 the mod needs Dark
@@ -73,7 +73,11 @@ Your download has these pages too: press the Loader's **Help** button.
 
 ## What's new
 
-**Obsidian Edition 3.0.5** is out. House Gazit's quest in Wake of the Ravager has its second half, and Semyon in Shattered
+**Obsidian Edition 3.0.6** is out. In both games, a fight shows what came of each spell over the figures, and the combat
+log tells what you buy. On Dark Sun Recompiled, people turn their heads as they stand about. Two talks can't lock the
+game any more ([release notes](release-notes/v3.0.6.md)).
+
+3.0.5 brought more. House Gazit's quest in Wake of the Ravager has its second half, and Semyon in Shattered
 Lands rewards you for finding Thornwall. On Dark Sun Recompiled, every talk portrait and inventory painting has richer
 colors. The mod's texts are in plain words, and the combat log shows experience more clearly
 ([release notes](release-notes/v3.0.5.md)).
