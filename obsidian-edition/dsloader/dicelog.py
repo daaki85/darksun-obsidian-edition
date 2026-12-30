@@ -4005,6 +4005,10 @@ class DiceLog:
             name = EFFECT_NAMES.get(eid, f"effect {eid}")
             targets = ", ".join(self._name(o) for o in owners)
             rule = own_rule or game.effect_rule(eid, self.game.spells_manual())
+            if eid == game.EFFECT_FLESH_ARMOR:  # (on its user alone: the level or the power check has set it)
+                creature = self.game.combatant_creature(owners[0])
+                strength = self.game.flesh_armor_strength(creature) if creature is not None else None
+                rule = rule if strength is None else f"AC {10 - strength}, unless the armour is better"
             rule = f": {rule}" if rule else ""
             if eid == game.AFRAID_EFFECT and all(self._turn_target(o) is not None for o in owners):
                 rule = ": it flees (the computer controls it; can't attack or cast spells)"  # (TURN_SITE's turning, CHILL_UNDEAD's Chill Touch)
@@ -6211,6 +6215,11 @@ class DiceLog:
             if bonus:
                 steps.append(f"{signed(bonus)} this use")
             out.append(f"    power score {score} = " + " ".join(steps).replace(" +", " + ").replace(" -", " - "))
+        user = self.game.combatant_creature(who) if power == game.FLESH_ARMOR_POWER and works else None
+        if user is not None and not self.game.class_level(user, game.PSIONICIST):
+            better = ", 1 better for rolling the power score itself" if roll == score else ""
+            out.append(f"    {name} gives AC {10 - game.flesh_armor_roll(roll, score)} by the roll "
+                       f"(no psionicist levels){better}")
         return out
 
     def _psionic_defence(self, e: Entry, roll: int, defence: int, second: bool) -> List[str]:
