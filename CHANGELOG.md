@@ -79,6 +79,13 @@ Releases, newest first (2.20.0 and older in the archive):
   The Loader's dice log says after the bonus which class and scores earned it; the combat log in the game leaves that out. The XP is the same.
 - **New**: where only one of a multiclass character's classes earned the bonus, the line names it: `Mirch +105 (+5 bonus, Fighter)` (at Detail).
 
+**A guava that didn't look like poison** (Shattered Lands, branch `claude/guava-poison-icon`; Daaki's report)
+
+- **Fixed: the game**: Pehtucl's deal took 4 off the number of the spell that the first guava in his pack shows, so its box had Dust Cloud's
+  icon, or Chill Touch's when the pack of the one talking was full. Eaten, it was poison all along. His four guavas are new ones now.
+- **Fixed**: a fruit or scroll in a saved game whose box shows another spell than its own is put right as the game is played.
+  [Played](playtest/logs/2026-12-30-guava-icon.md).
+
 **Every talk face and inventory painting in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings-all`; Daaki's
 choice, "and paint more")
 

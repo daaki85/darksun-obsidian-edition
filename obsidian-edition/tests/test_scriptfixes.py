@@ -286,6 +286,12 @@ class FountainTests(unittest.TestCase):
         self.assertEqual(kinds(game), [0x169, 0x16D, 0xE99, 0xE9D])
         self.assertEqual(kinds(ops), [0x169, 0x16D])
 
+    def test_guavas(self):
+        """Pehtucl's four guavas are made new (9999), not counted off the first one in his pack."""
+        gives = [[o.args for o in gpl.walk(ops) if o.code == 0x39 and ("n", -31031) in o.args]
+                 for ops in (gpl.decode(self.game[("GPL ", 145)], self.types), self.ops(145))]
+        self.assertEqual(gives, [[[("n", 4), ("n", -31031), ("var", 137, 37), ("n", who)]] for who in (-37, 9999)])
+
     def test_fountain(self):
         ops = self.ops(137)
         at = {o.at: o for o in ops}

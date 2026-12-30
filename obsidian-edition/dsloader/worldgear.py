@@ -418,6 +418,17 @@ def name_missing(rec: bytes) -> int:
     return name if struct.unpack_from("<H", rec, game.ITEM_TYPE)[0] == kind else 0
 
 
+# Fruit and scrolls. A script that gives one from a person's pack takes how many off the number of the spell the box
+# shows (DSUN.EXE 6B2FFh), as off a stack's count; what it does when eaten or read is its power's, untouched.
+PACK_MAGIC = (60, 96, 99)
+
+
+def wrong_icon(rec: bytes) -> bool:
+    """Whether item record REC is one of PACK_MAGIC whose box shows another spell's icon than what it does (Pehtucl's guava)."""
+    shown, = struct.unpack_from("<H", rec, ITEM_SPELL_SHOWN)
+    return struct.unpack_from("<H", rec, game.ITEM_TYPE)[0] in PACK_MAGIC and 0 < shown != rec[ITEM_SPELL] != 0
+
+
 def mend_items(gd) -> int:
     """A saved game's items as they are now, wherever they are in the region (carried, in a container,
     on the ground: each pass, as kalzith.mend), in one walk of its lists: the Flame Blade (an obsidian
@@ -425,7 +436,8 @@ def mend_items(gd) -> int:
     price now (its name, picture and Focus Heat are already the Searing Blade's); a piece of
     Grey's Scale with no plus (before 3.0.0) made +2 (greyscale.py: its type is scale's AC 1 now);
     a piece of the Chitinward with one (+1 up to 2.21.7) made plain, at its price now; an item
-    at a price set right since (itemprices.py) at it; and one with no name given one (NAMELESS). How many were."""
+    at a price set right since (itemprices.py) at it; one with no name given one (NAMELESS); and one whose box
+    shows another spell than its own (wrong_icon) its own. How many were."""
     from . import greyscale, itemprices, ring
     it = ring.Items(gd)
     done = set()
@@ -448,6 +460,8 @@ def mend_items(gd) -> int:
                 gd.guest.write(at + weaponchoice.ITEM_VALUE, struct.pack("<H", itemprices.sl_price(rec)))
             elif name_missing(rec):
                 gd.guest.write(at + game.ITEM_NAME, struct.pack("<H", name_missing(rec)))
+            elif wrong_icon(rec):
+                gd.guest.write(at + ITEM_SPELL_SHOWN, struct.pack("<H", rec[ITEM_SPELL]))
             else:
                 continue
             done.add(index)
