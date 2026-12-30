@@ -2353,6 +2353,10 @@ Loader's copy has it by then.
   is a thing's index to the routine (DSUN.EXE file 6B121h).
 - `FULL` is said only where the script says nothing itself. `MADE` lists what was only ever dropped, `NOT_HIS` the gifts from
   things the giver doesn't have (the Sage's wand and gem). The zombie's scroll (GPL 51) had no drop at all.
+- **How many of a magic item.** The word at +02h is a pile's number, but a magic item's spell. TAKE (5Ch) and LAY DOWN (2Fh) of 1 count it off that
+  word: the item stays, showing another spell's icon, and 2Fh lays a copy on the floor. Ask for as many as the spell's number and the
+  item itself goes (`ravscripts.abelard_fruit`, `helmine_net`, `scriptfixes.py` for GPL 37 and 125). GIVE (39h) of 1 moves it whole, of
+  more it doesn't (Pehtucl's guavas). [Played](../playtest/logs/2026-12-30-gifts-leave-the-pack.md).
 - `UNSEEN` lists the gifts that vanished with every pack full, `MIS_LAID` those that fell as another item. The narrator's line opens a
   box of its own (2Ah): text printed after the scripts' CLEAR and before a new box is never drawn.
 - A place that finds no room in its script (GPL 146, one of two in the Loader's copy) stays as it was.

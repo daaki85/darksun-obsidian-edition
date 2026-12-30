@@ -3016,7 +3016,8 @@ class RavDiceLog(dicelog.DiceLog):
         greater Chitinward +1 (it was +2) on its own objects (before #496 the lesser set's), a transferred lesser
         one with no plus (it was +1); the drawn gear (ravgear.ART) and the Fine Bow on their own objects, as the
         letters from Shattered Lands (ravitems.OLD_PAPERS); a neck item with its charges as they were when it was new,
-        where its power had been written over them (ravgear.lost_charges: how many were left isn't known)."""
+        where its power had been written over them (ravgear.lost_charges: how many were left isn't known); a magic fruit
+        with the spell it holds in its box (ravgear.fruit_spell)."""
         from . import icons, ravgear, ravitems
         gd = self.game
         if gd is None or self.tsr_hdr is None:
@@ -3029,6 +3030,7 @@ class RavDiceLog(dicelog.DiceLog):
             return
         table = self.guest.read(base, itemgate.ITEM_RECORDS * game.ITEM_SIZE)
         if not any(ravgear.mended(table[i:i + game.ITEM_SIZE]) or ravgear.lost_charges(table[i:i + game.ITEM_SIZE])
+                   or ravgear.fruit_spell(table[i:i + game.ITEM_SIZE])
                    for i in range(0, len(table) - game.ITEM_SIZE + 1, game.ITEM_SIZE)):
             self._items_mended_at = area
             return
@@ -3051,6 +3053,10 @@ class RavDiceLog(dicelog.DiceLog):
                         self.guest.write(at + ravgear.ITEM_CHARGES, struct.pack("<H", charges))
                         # (its own power there, as the game writes it when one is put on)
                         self.guest.write(at + ravgear.ITEM_SPELL, record[ravgear.ITEM_POWER:ravgear.ITEM_POWER + 2])
+                spell = ravgear.fruit_spell(record)
+                if spell is not None:
+                    with self._writable([(at + ravgear.ITEM_SPELL, 2)]):
+                        self.guest.write(at + ravgear.ITEM_SPELL, struct.pack("<H", spell))
                 mended = ravgear.mended(record)
                 if mended is None:
                     continue
