@@ -31,7 +31,7 @@ GOLD = (255, 214, 64)  # the tint of the rings under what can be used (usable.py
 GOLD_TOWARD = 0.55
 GOLD_NEARER = 24  # how much nearer GOLD a colour's tinted one must be (clearly golder)
 STATUS_DEAD = 5
-SIDE_PARTY, SIDE_FOES = 1, 2
+SIDE_PARTY, SIDE_FOES = 1, game.SIDE_FOES
 SIDE_NEUTRAL = 4  # (the arena's Tied-up Prisoner: on no one's side)
 # Wake of the Ravager's sides are bits: the party's foes are those whose bit (1 << side) is in this mask,
 # as the game itself colours the figure under the pointer (21112h: "test ax,0F80h", sides 7-11, the

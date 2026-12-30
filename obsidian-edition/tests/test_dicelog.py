@@ -3169,6 +3169,7 @@ class NewLinesTests(unittest.TestCase):
         # (the newcomer's record after the first one's, or before it: then nobody in a slot reaches the first one's)
         for came_back, other in ((False, STALKER + 1), (True, STALKER + 1), (False, STALKER - 1), (True, STALKER - 1)):
             struct.pack_into("<I", m, SHEETS + other * game.SHEET_SIZE + game.SHEET_XP_VALUE, 800)
+            m[CREATURES + other * game.CREATURE_SIZE + game.CREATURE_SIDE] = game.SIDE_FOES
             tracker.monsters, tracker.kills, tracker.held = {}, [], {}
             holder[0] = STALKER
             with self.subTest(came_back=came_back, other=other), \
@@ -3192,6 +3193,46 @@ class NewLinesTests(unittest.TestCase):
                 self.assertEqual(said, ["Defiler is killed"] if came_back else ["Stalker is killed", "Defiler is killed"])
                 self.assertEqual([(k.name, k.xp) for k in tracker.kills],
                                  [("Defiler", 800)] if came_back else [("Stalker", 500), ("Defiler", 800)])
+
+    def test_a_fallen_ally_is_no_kill(self):
+        """One who fought beside the party (a summoned elemental, House Gazit's Butler) falls: said, but no kill in the
+        fight's summary or the XP line. A foe charmed to the party's side before it fell is a kill."""
+        for side, was, kills in ((1, None, 0), (2, None, 1), (1, 2, 1)):
+            with self.subTest(side=side, was=was):
+                log = make_game()
+                tracker, record = log.tracker, CREATURES + STALKER * game.CREATURE_SIZE
+                struct.pack_into("<h", log.guest.mem, record, 20)
+                log._tally.feed(["Round 1: Dag 25"])
+                for each in (was or side, side):
+                    log.guest.mem[record + game.CREATURE_SIDE] = each
+                    self.assertEqual(tracker._check_monsters(1.0), [])
+                struct.pack_into("<h", log.guest.mem, record, -1)
+                said = tracker._check_monsters(2.0)
+                self.assertEqual(said, ["Mountain Stalker is killed"])
+                log._tally.feed(said)
+                self.assertEqual((log._tally.kills, len(tracker.kills)), (kills, kills))
+
+    def lost_fight(self, seen, clock=lambda t: 1000):
+        """The summary's first line, and when, with the game's flag for a lost fight as SEEN (time: up or not), and its fight
+        flag up all along, as the games leave it."""
+        log, said = make_game(), []
+        log._round_time = 990
+        log._tally.feed(["Round 1: Dag 25"])
+        for now, lost in seen:
+            with mock.patch.object(log.game, "in_combat", return_value=True), mock.patch.object(log.game, "party_lost", return_value=lost), \
+                    mock.patch.object(log.game, "game_time", return_value=clock(now)):
+                said += [(now, line.split(":")[0]) for line in log._tally_end(now)]
+        return said
+
+    def test_a_lost_fight_is_told_by_the_games_own_flag(self):
+        """Codex's 3.0.4 playtest: no summary after a defeat, or "Fight over". The game stands everybody Out Cold up with 1 HP
+        before the defeat window, so a look at the party saw it standing."""
+        lost = "Fight lost, with the whole party down"
+        self.assertEqual(self.lost_fight([(0.0, False), (0.5, True), (1.0, True), (1.6, True), (9.0, True), (9.5, False)]), [(1.6, lost)])
+        # (the window closed at once: the main menu's clock is a new game's)
+        self.assertEqual(self.lost_fight([(0.5, True), (0.7, True), (0.9, False), (5.0, False)], lambda t: 0 if t > 0.8 else 1000), [(0.9, lost)])
+        # (a fight won: the flag up for a moment only)
+        self.assertEqual(self.lost_fight([(0.5, False), (0.6, True), (0.7, False), (5.0, False)]), [])
 
     def test_a_kill_in_a_record_used_again_has_its_own_name(self):
         """Another creature in the same slot and the same record, in the same area: its kill by its own name (issue #1690)."""

@@ -67,6 +67,17 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   roll under the number, so 75% stopped 74 in 100 and 100% missed one (`resist_equal`). Mind Bar against Domination goes by the same rule.
 - **Fixed: the dice log**: its line for the roll follows.
 
+**The summary of a lost fight, and fallen allies** (branch `claude/fight-summary-defeats`; two faults from Codex's 3.0.4 playtest, with no issue)
+
+- **Fixed: no summary after a defeat, or one that said "Fight over"** (both games): the Loader looked whether the whole party was down. But the
+  game stands everybody who is Out Cold up with 1 HP just before the defeat window, so a party that ended so looked as if it stood. The Loader
+  now reads the game's own flag for a lost fight (`GameData.party_lost`: DS:116Ah, the sequel's byte 13FBh). The summary comes a second after
+  the last fall, or at once when the window is closed sooner.
+- **Fixed: fallen allies counted as kills** (both games): a summoned elemental, or a helper such as House Gazit's Butler, was a kill in the
+  summary and a name in the XP line. Only a creature that has stood on the foes' side counts now, also when it was charmed later
+  (`PartyTracker.foes`).
+- **Fixed: the Loader's readable log** gives the summary of a lost fight the same look as any other.
+
 **Prayer's damage in the combat log and the fight's tally** (branch `claude/prayer-damage-tally`; issues 1955 and 1956)
 
 - **Fixed: the logs** (both games): a hit's line now names Prayer's 1 damage, "+1 Prayer" or "-1 Prayer". Both games add it as the blow lands
