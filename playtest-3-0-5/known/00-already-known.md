@@ -1,7 +1,8 @@
 # Already known for 3.0.5: don't report these again
 
-- **Kurzak's alarm after Legcrusher's death at the fountain** (Shattered Lands). The alarm can come at the doorway by Dinos's room. The cause is
-  known, and what should happen instead is being decided.
+- **Kurzak's alarm after Legcrusher's death at the fountain** (Shattered Lands). Changed in 3.0.5 (pull request 1959): the party has 120 game
+  seconds to reach Kurzak from Legcrusher's speech, or from the first blow if he is attacked before he speaks. Each full round of a fight takes
+  60, so the alarm after a fight of three rounds or more is meant. One that comes before the 120 seconds are up is a fault: report it.
 - **Your finds in 3.0.4** (issues 1915, 1916, 1925, 1930, 1931, 1939 and 1943 in the mod's repository, 497 in Recompiled's). All are mended in 3.0.5.
   If one is still there, say so in a comment on its issue.
 - **Your later finds in 3.0.4**: 1946 to 1950 and 1954 to 1956 are mended in 3.0.5. 500 to 503 in Recompiled's repository are being worked on:
