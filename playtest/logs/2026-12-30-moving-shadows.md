@@ -11,7 +11,8 @@ fountain kept them right into round 1. The same walk with and without them: medi
 
 In Tyr the thieves' fight (16:30) began and stood in round 1 with the walls' and people's shadows right. Neither fight was played to its end.
 The party walked out by the pens' open main gate (`pens-kurzak-door`, 8:30): the sun falls through the gap, and the shadows of the party and the walls are
-right. No door was seen opening or shutting: the pole door of Kurzak's room (click 103,24 at zoom 3, then the box's 173,69) is locked.
+right. The same gate shut, then opened by Kurzak's call
+(`pens-after-arena`, `startat.py 0x29 94 38`, the clock to 8:30): right both ways, and nothing of it left on the ground. A shut gate casts no shadow.
 
 **Learned**:
 
