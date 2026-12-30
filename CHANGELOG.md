@@ -110,6 +110,14 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Fixed: the combat log** (Wake of the Ravager): the magic resistance roll against Prismatic Sphere said Prismatic Wall, whose spell the sphere casts.
 - **Fixed** (Wake of the Ravager, issue 1943): the party's Prayer hindered a creature the party had summoned, on attacks, damage and saves, since the game counts summoned creatures as a separate side. It now helps them, and an enemy's Prayer hinders them. The combat log says the same.
 
+**Kurzak's time after Legcrusher** (Shattered Lands, branch `claude/kurzak-fountain-alarm`; Daaki's find and choice)
+
+- **Changed**: Kurzak sounds the alarm 120 game seconds after Legcrusher's speech, not 60. A round of a fight takes 60, so a party that killed
+  him at the fountain came back to the alarm at Dinos's doorway. [Played](playtest/logs/2026-12-30-kurzak-alarm-after-legcrusher.md).
+- **Fixed**: Legcrusher struck before he spoke never started that time (the original's fault). `kurzak.with_patience`, `with_blow`; scripts
+  only, no helper or program change.
+- **Docs**: the manual said there was no alarm after his attack at the fountain.
+
 **A reward for telling Semyon about Thornwall** (Shattered Lands, branch `claude/semyon-thornwall-reward`; Daaki's ask)
 
 - **New**: once a party member carries Thornwall, telling Semyon in the slave pens pays each member 250 experience points, with the sound of a
