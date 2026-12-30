@@ -11,7 +11,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import dicelog, game, gamepatch  # noqa: E402
+from dsloader import deathrules, dicelog, game, gamepatch  # noqa: E402
 
 import test_cahulaks as tc  # noqa: E402
 import test_dsclog as td  # noqa: E402
@@ -130,7 +130,7 @@ class DiceLogTests(unittest.TestCase):  # (its _save_line's other ways: the dice
 
     def log(self):
         log = dicelog.DiceLog.__new__(dicelog.DiceLog)
-        log._stink, log._last_damage = None, None
+        log._stink, log._last_damage, log.deaths = None, None, deathrules.Rules(lambda *_: None)
         log.game = FakeGame()
         log._name = log.game.combatant_name
         return log

@@ -48,6 +48,9 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
 - **SPELLS LEFT**: the words and the most are text the Loader writes (`_write_slots`); the casts left are the game's own count, which the helper
   reads as it draws the line (once, about 10 ms after the cast on Dark Sun Recompiled). So the number is right with the Loader stopped too: stop its
   dice log (`kill -STOP`) and cast, to test just that.
+- **More casts for a test**: a wizard's casts left are bytes at `game.SLOTS_LEFT["Wizard"]` + 1Eh a member (22h in Wake) + the spell level. All the icons are crossed
+  out for the rest of a round in which the caster was hit: end the turn and try in the next.
+- **Prayer reaches only those near the click**: aim beside the caster, and read the "gives Prayer to" lines for who has it.
 - **Quick spells** (logs/2026-12-28-priest-spells-in-armour.md): a right-click on the top left icon (24,17) opens the last
   spells cast, x 14, 33, 52, 71 at y 12. To fill it for a test, write six words a member, each the spell's number and 1:
   DS:4AFDh + 1Eh a member, Wake DS:445Eh + 22h a member (there it is the leader's: keys 1-4 choose who leads).

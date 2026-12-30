@@ -97,6 +97,17 @@ class LinesTests(unittest.TestCase):
             "Gerakis HP: 1d12 = 7", "Gerakis sells Wooden Club for 1 ceramic piece",
             "Cilla sells 2 things for 90 ceramic pieces: Belt 30, Boots 60"])
 
+    def test_a_spells_damage_with_what_was_added(self):
+        for line, want in (("Fireball damage: 2d6 = [3 + 5] = 8 (1d6 for each caster level: 2 at caster level 2)", "2d6 = 8"),
+                           ("Fireball damage: 2d6 = [3 + 5] +1 Prayer = 9 (1d6 for each caster level: 2 at caster level 2)", "2d6 = 9"),
+                           ("Cause Serious Wounds damage: 2d8 = [3 + 5] +1 +2 Wilderness Avenger = 11", "2d8 = 11")):
+            self.assertEqual(c.shorten(line, c.SHORT), line.split(":")[0] + ": " + want)
+
+    def test_a_save_rolled_for_the_dead(self):
+        """In Detail alone: nothing came of it."""
+        line = "Pethius's saving throw vs Fireball from Lanthazla (spell): Pethius is already dead -> unaffected"
+        self.assertEqual([c.shorten(line, level) for level in (c.DETAIL, c.SHORT, c.MINIMAL)], [line, None, None])
+
     def test_short(self):
         texts = [line.text for line in self.log.at(c.SHORT, NAMES)]
         self.assertEqual(texts, [

@@ -1223,3 +1223,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-log-order-and-look.md) | The log's "has died" before the fall, Look on the Garden's grates, KITS through a closing window, and three things Codex saw once |
 | [2026-12-30](2026-12-30-tunnel-fall-xp.md) | The experience for reaching the fall in the Collapsed Tunnel, whichever way the party walks, and saves made before |
 | [2026-12-30](2026-12-30-shop-shelf-order.md) | A click in a shop buys what it shows, after a magical item is sold too, both games on DOSBox and Recompiled |
+| [2026-12-30](2026-12-30-small-log-finds.md) | Small faults in the combat log: cones on empty ground, Prayer in a spell's damage, saves of the dead, a blow on a very slow computer, both games |

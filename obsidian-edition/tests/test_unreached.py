@@ -18,10 +18,10 @@ class Gd:
     """A fight: things 0 to 2 are the party, 9 an enemy; FEET where each stands, turn 0's."""
     def __init__(self):
         self.feet = {0: (0, 0), 1: (100, 0), 2: (200, 0), 9: (116, 0)}
-        self.turn, self.active = 0, []
+        self.turn, self.active, self.fighting = 0, [], True
 
     def in_combat(self):
-        return True
+        return self.fighting
 
     def whose_turn(self):
         return self.turn
@@ -85,6 +85,24 @@ class UnreachedTests(unittest.TestCase):
         self.log.cast(self.gd, 0, COLOR_SPRAY, 9, 100.0)
         self.log.rolled(COLOR_SPRAY)  # (a saving throw)
         self.assertEqual(self.after(9), [])
+
+    def test_a_cone_that_ends_the_fight(self):
+        """Nobody near: the fight ended at the cast, and Color Spray's slot went with no line (Codex, 2026-12-30)."""
+        for spell, line in ((COLOR_SPRAY, "    Color Spray affects nobody"), (BURNING_HANDS, "    Burning Hands hurts nobody")):
+            self.gd.fighting = True
+            self.log.cast(self.gd, 0, spell, 9, 100.0)
+            self.gd.fighting = False
+            self.assertEqual(self.after(0.1), [])
+            self.assertEqual(self.after(0.4), [line])
+            self.assertEqual(self.after(0.5), [])
+
+    def test_the_last_foe_taken_as_the_fight_ends(self):
+        self.log.cast(self.gd, 0, COLOR_SPRAY, 9, 100.0)
+        self.gd.active.append((9, 34))
+        self.assertEqual(self.after(0.1), [])
+        self.gd.active.clear()  # (a fight's end takes the effects off)
+        self.gd.fighting = False
+        self.assertEqual(self.after(0.4), [])
 
     def test_only_a_cone(self):
         self.log.cast(self.gd, 0, FIREBALL, 9, 100.0)

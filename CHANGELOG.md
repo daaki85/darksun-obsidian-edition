@@ -62,6 +62,22 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.1.0](CHANGELOG-archive.md#pull-request-18-merged-2026-10-06) (#18),
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
+## After 3.0.5 (branch `obsidian-edition`)
+
+**Small log faults, and the map check's blank panel** (both games, branch `claude/small-log-finds`; from Codex's playtest of 3.0.5)
+
+- **Fixed: the combat log**: a cone cast on empty ground (Color Spray, Burning Hands) had no line when the fight ended at the cast. It says
+  "Color Spray affects nobody" then too (`unreached.py`).
+- **Fixed: the combat log**: a spell cast under a Prayer did 1 more damage than its line said. The line now has "+1 Prayer", or -1 for the other side's.
+- **Fixed: the combat log**: a dead member read as failing a saving throw for full damage. The games roll for the dead too, and nothing comes of it, so the
+  line says "is already dead -> unaffected", and only in Detail.
+- **Fixed: the combat log**: on a very slow computer a hit "takes none of the 13 damage", then lost the 13 hit points. With nothing known that stops the
+  weapon, the log waits up to 60 seconds of the same turn, not 15 (`HIT_WAIT_UNKNOWN`).
+- **Fixed: the combat log**: "-1 Prayer, the other side's +2 DEX 16 dodging" is now "-1 Prayer +2 DEX 16 dodging". Spook and Protected vs Evil have
+  what explains them in brackets, for the same reason.
+- **Fixed: the area editor**: Check all maps left a blank rectangle over the map until the last map was checked.
+- [Played in both games](playtest/logs/2026-12-30-small-log-finds.md).
+
 ## Unreleased (branch `obsidian-edition`)
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).

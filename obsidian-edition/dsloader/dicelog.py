@@ -446,6 +446,7 @@ RECENT_DAMAGE = 8  # spell damages kept to tell an HP loss's spell by its amount
 HITS_MATCHED = 8  # weapon hits waiting on one target at most, for matching an HP fall to them
 HIT_WAIT = 3.0  # seconds after a weapon hit's damage roll with no HP lost, and another's turn come: the target took none
 HIT_WAIT_MOST = 15.0  # (... with the same one's turn still: a slow game may take the HP off later than HIT_WAIT)
+HIT_WAIT_UNKNOWN = 60.0  # (... and nothing known that stops the weapon: on a very slow game the HP were off after 20)
 POLL_FAILS = 25  # passes in a row whose ring read wrong before still_patched has the log attach again
 DESTROYED_WAIT = 3.0  # seconds a creature destroyed outright may take to show its HP fall
 GONE_RETRIES = 3  # passes a creature gone from the fight's table is looked at again after a short read of it
@@ -3515,14 +3516,17 @@ class DiceLog:
 
     def unhurt(self, now: float, force: bool = False) -> List[str]:
         """Weapon hits that took no HP (HIT_WAIT seconds on with the turn passed to another, HIT_WAIT_MOST
-        without, or FORCE: a new round): the target immune to the weapon, or protected (Stoneskin...).
+        without, HIT_WAIT_UNKNOWN when nothing the target has explains it, or FORCE: a new round): the target immune to the weapon, or protected (Stoneskin...).
         The game takes the HP off before the next turn, but on a busy machine that is later than HIT_WAIT
         (up to 2.21.7 "takes none of the 17 damage", then "(-17)")."""
         out = []
         for index, entry in list(self._hits.items()):
             if not force:
                 waited = now - entry["at"]
-                if waited < HIT_WAIT or (waited < HIT_WAIT_MOST and self.game.whose_turn() == entry["turn"]):
+                if waited < HIT_WAIT:
+                    continue
+                if waited < HIT_WAIT_UNKNOWN and self.game.whose_turn() == entry["turn"] \
+                        and (waited < HIT_WAIT_MOST or not self._weapon_reason(index)):
                     continue
             del self._hits[index]
             rec = self.game.creature(index)
@@ -5718,6 +5722,15 @@ class DiceLog:
             return 0
         return kits.harm_bonus(kits.AVENGER, spell)
 
+    def _prayer_on_caster(self, spell: Optional[int]) -> int:
+        """What a Prayer on SPELL's caster (the last spell cast, KIND_CAST) does to its damage, 0 without one:
+        the games add it to a spell's roll as to a weapon's (79C8Ah, the sequel's 83492h), before a save halves it."""
+        who, cast = self._cast
+        creature = self.game.combatant_creature(who) if spell is not None and spell == cast and who is not None else None
+        if creature is None:
+            return 0
+        return self.game._prayer(creature, [x for x in self.game.effects() if x.owner == who]) or 0
+
     def _spell_damage(self, e: Entry, count: int, sides: int, faces: List[int],
                       missile_steps: Optional[int] = None) -> str:
         """A spell's damage dice, rolled by the routine whose arguments are (spell, caster level):
@@ -5738,6 +5751,9 @@ class DiceLog:
         kit, kit_text = self._harm_bonus(spell), ""  # (DSCLOG's AV_CAUSE)
         if kit:
             kit_text = f" {signed(kit)} {kits.name(kits.AVENGER)}"
+        prayer = self._prayer_on_caster(spell)
+        if prayer:
+            kit, kit_text = kit + prayer, f"{kit_text} {signed(prayer)} Prayer"
         self._last_damage = (spell, sum(faces) + kit)
         self._recent_damage.append(self._last_damage)
         # (Project Force's: the game adds the AC where the damage lands)
@@ -6711,6 +6727,8 @@ class DiceLog:
         stink = self._stink_save(target, spell)
         what = "a stinkpot" if stink else g.spell_name(g.barrier(spell, target))
         who = f"{self._struck(target)}'s saving throw vs {what}{source} ({kind})"
+        if target in self.deaths.dead:  # (the games roll for the dead in a Fireball too, and nothing comes of it)
+            return f"{who}: {self._struck(target)} is already dead -> unaffected"
         doubled, contained = g.energy_contained(target, spell)
         result = (lambda _, saved: "saved" if saved else "failed: nauseated") if stink else (
             lambda spell, saved: self._save_result(spell, saved, contained))
