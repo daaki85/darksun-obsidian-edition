@@ -15,8 +15,9 @@ from .idlewhole import Places, around, places, together, whole
 
 Rows = List[List[Optional[int]]]
 
-POSES = 3  # (the frames of each side made here: the head one way and the other, and the weight shifted)
-LOOK = 1  # (the first of them alone, for whom all three would make the picture too large to be drawn: picturelimit.py)
+POSES = 4  # (the frames of each side made here: the head one way and the other, and the weight shifted so and so)
+FEWER = 3  # (without the last of them, for a picture with less room)
+LOOK = 1  # (the first of them alone, for whom more would make the picture too large to be drawn: picturelimit.py)
 MARGIN = 1  # dots of room at the left and the right of them, for what goes aside
 SLOPE = 1  # (dots a row: how fast hair or a neck widens under the EARS, a share of the head down; what is wider there is a shoulder)
 EARS = .6
@@ -273,7 +274,7 @@ def leaning(rows: Rows, one: Build, right: int) -> Places:
 
 def poses(rows: Rows, one: Build, side: bool) -> List[Places]:
     """The new frames of one SIDE of a person: the head turned one way and the other (from the side:
-    drawn back, and bowed), and the weight shifted, the way the first of them looks. Nobody whose head
+    drawn back, and bowed), and the weight shifted, the way the first of them looks and the other. Nobody whose head
     may lie outside the build we measured turns it. A shaft that touches the head stays where it is."""
     face = head(rows, one)
     for shaft in shafts(rows, one):
@@ -284,7 +285,7 @@ def poses(rows: Rows, one: Build, side: bool) -> List[Places]:
     if min(one.body) < one.top:  # (the figure goes on over what builds takes for its crown: a slaad's snout, a thri-kreen's head)
         face = set()
     looks = [aside(rows, face, -1), aside(rows, face, 1, 1)] if side else [aside(rows, face, 1), aside(rows, face, -1)]
-    return [*looks, leaning(rows, one, -1 if side else 1)]
+    return [*looks, *(leaning(rows, one, -way if side else way) for way in (1, -1))]
 
 
 def carrying(pose: Places, rows: Rows, bare: Rows, right: int) -> Places:
@@ -310,7 +311,7 @@ def stirring(sides: Sequence[Rows], side: int, bare: Sequence[Optional[Rows]] = 
         made = [poses(rows, one, n == side) for n, (rows, one) in enumerate(zip(bodies, builds(bodies)))]
     except ValueError:
         return [[wider(rows)] * POSES for rows in sides]
-    return [[whole(rows, pose if rows is body else carrying(pose, rows, body, right)) for pose, right in zip(frames, (0, 0, -1 if n == side else 1))]
+    return [[whole(rows, pose if rows is body else carrying(pose, rows, body, right)) for pose, right in zip(frames, (0, 0, -1, 1) if n == side else (0, 0, 1, -1))]
             for n, (frames, rows, body) in enumerate(zip(made, sides, bodies))]
 
 
@@ -348,20 +349,20 @@ def manner(picture: int, wake: bool) -> Tuple[Pace, int]:
 
 def party_poses(obj: int, wake: bool) -> int:
     """The poses of a side that the party's figure OBJ has: one for the sequel's half-giants, who may hold a great weapon in each
-    hand. With all three they would not be drawn then."""
+    hand. With all of them they would not be drawn then."""
     return LOOK if wake and obj in (308, 309) else POSES
 
 
 def rounds(stand: int, half: int, full: int, poses: Sequence[int], own: int, pace: Pace = ALERT) -> Rounds:
-    """The four things a person does: a breath and a smaller one; a look one way and the other, and a breath; the weight shifted
-    a while, the head first, and a smaller breath; a rest, and a breath. Each begins with something else, so that two who set out together part at once,
-    and can begin at its second step as well.
+    """The four things a person does: a smaller breath, a deep one and a rest; a look one way, a moment's stand and a deep breath;
+    the weight shifted one way and the other, the head first, with a stand between; a rest, a look the other way and a smaller
+    breath. So no deep breath follows another at once. Each can begin at its second step too, so that two who set out together part.
     OWN: the picture's number, for a pace of its own. With one of the POSES alone it is a look one way, for a moment or longer."""
     breath = [(half, pace.rise), (full, pace.full + own % 17), (half, pace.rise)]
     rest = held(stand, pace.rest + own % 14)
-    one, other, shifted = poses if len(poses) == POSES else (poses[0], stand, poses[0])
+    one, other, shifted, back = (*poses, stand)[:POSES] if len(poses) >= FEWER else (poses[0], stand, poses[0], stand)
     return Rounds(stand, (
         [(half, 2 * pace.rise), (stand, 80), *breath, *rest],
-        [*held(one, 110 + own % 50), (stand, 26), (other, 70 + own % 30), *breath],
-        [(stand, 30), (one, 18), (shifted, LONGEST), (shifted, 80 + own % 20), (one, 18), (stand, 60 + own % 30), (half, 2 * pace.rise)],
-        [*held(stand, min(2 * pace.rest + own % 40, 3 * LONGEST)), *breath, (stand, LONGEST)]), late=True)
+        [*held(one, 110 + own % 50), (stand, 80 + own % 19), *breath],
+        [(stand, LONGEST), (one, 18), (shifted, LONGEST), (stand, 80 + own % 19), (other, 18), (back, LONGEST), (stand, LONGEST)],
+        [*held(stand, min(2 * pace.rest + own % 40, 3 * LONGEST)), (other, 70 + own % 30), (stand, 80), (half, 2 * pace.rise)]), late=True)

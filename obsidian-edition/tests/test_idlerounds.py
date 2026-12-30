@@ -157,7 +157,7 @@ class People(unittest.TestCase):
 
     def test_a_look_turns_the_head_alone(self):
         rows = figure()
-        one, other, _ = idlepeople.stirring([rows] * 3, 1)[0]
+        one, other, *_ = idlepeople.stirring([rows] * 3, 1)[0]
         self.assertEqual((self.gone(rows, one, 1), self.gone(rows, other, 1)), ({(1, 0)}, {(-1, 0)}))
         for colour in (2, 3, 4, 5):
             self.assertEqual(self.gone(rows, one, colour), {(0, 0)})
