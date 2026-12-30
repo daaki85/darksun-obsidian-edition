@@ -85,6 +85,15 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Checked** (#1985): U closes the Use window after Tab too since the mend for I (#1975). A test has Tab now.
   [All four played](playtest/logs/2026-12-30-unknown-page-and-names.md).
 
+**A standing figure's face moves in one piece, and calmer standing figures** (both games on Dark Sun Recompiled, branch `claude/idle-heads-whole`; Ward's report, Codex's review #1982, Daaki's card)
+
+- **Fixed**: as somebody looked aside while standing, the forehead and eyes went a dot to the side and the mouth stayed, worst on half-giants.
+  The breath also pressed some faces together, dwarves' most of all. The head now moves whole, the party's too.
+- **Changed**: people stand still between their movements, never take two deep breaths in a row, and lean to either side, where it was
+  always the right.
+- **Changed**: a mastyrial's tail also moves by itself, and Wake's giant snakes flick the tongue once or twice, with pauses of different lengths and a lighter tip.
+- [Played](playtest/logs/2026-12-30-idle-heads-whole.md). No helper change.
+
 **The old class rests, and Computer Control stays on** (both games, branch `claude/computer-control-stays`; Daaki's cards, 2026-12-30)
 
 - **Fixed: a fault of the original games**: a human's old class went on working after a change of class: thief skills, psionic strength, a druid's
@@ -107,6 +116,10 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Fixed: Options**: **Lighter map in Wake of the Ravager** and **Richer map colors** are greyed out while **Full color light** is off. Recompiled uses neither without it.
 - **Fixed: Options, Docs**: when **New spells** counts in Wake. Off counts at once; on waits for the next start only if the game was started without them.
 - **Dev**: `theme.Flow` (a row that goes on in another line), `theme.LogHead` (the rows that fold), `ScrollArea.see`; `tests/test_viewer_large_text.py` measures every control at three window and text sizes.
+
+**Ended games in the Loader** (Linux and macOS, branch `claude/ended-games-linux`; from Codex's playtest)
+
+- **Fixed: a game that had ended counted as running** until the program that started it collected it (`<defunct>` in `ps`), so the Loader could take it for the game to connect to. `process.list_processes` leaves such processes out.
 
 **Clearer texts in the Loader** (both games, branch `claude/loader-clearer-texts`; issue 1974, from Codex)
 
