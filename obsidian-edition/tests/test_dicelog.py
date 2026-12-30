@@ -3192,6 +3192,19 @@ class NewLinesTests(unittest.TestCase):
         struct.pack_into("<I", m, SHEETS, 237)
         self.assertEqual(tracker.check(6.0) + tracker.check(7.0), ["XP gained:", "  Dag +100 XP"])
 
+    def test_the_class_that_earned_the_bonus(self):
+        """The bonus names the class where another of the character's classes earned none, and not where all did."""
+        for dex, said in ((12, "  Dag +105 XP (+5 bonus, Fighter: STR 18)"),
+                          (17, "  Dag +110 XP (+10 bonus: Fighter, STR 18; Thief, DEX 17)")):
+            log = make_game()
+            tracker, m = log.tracker, log.guest.mem
+            m[SHEETS + game.SHEET_RACE] = 2
+            m[SHEETS + game.SHEET_CLASSES:SHEETS + game.SHEET_CLASSES + 3] = bytes((9, 17, 0))
+            m[SHEETS + game.SHEET_ABILITIES:SHEETS + game.SHEET_ABILITIES + 6] = bytes((18, dex, 10, 10, 10, 10))
+            tracker.check(1.0)
+            struct.pack_into("<I", m, SHEETS, 100)
+            self.assertEqual(tracker.check(2.0) + tracker.check(3.0), ["XP gained:", said])
+
     def test_prime_bonus_given_again_after_an_area_change(self):
         """An area change puts back the XP the party left with: a bonus written in between is
         given again (no loss of 12 told), within REGRANT_WAIT only, and not over a new gain."""

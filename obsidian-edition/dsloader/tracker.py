@@ -285,7 +285,7 @@ class PartyTracker:
             self.game.guest.write(at + game.SHEET_XP, struct.pack("<I", xp + given))
             after[i] = new._replace(xp=new.xp + given)
             self.granted[i] = (new.name, xp + given, given, now)
-            notes[i] = f"{given:+,d} bonus: {'; '.join(why)}{held}"
+            notes[i] = f"{given:+,d} bonus{_earned_by(new, why)}{held}"
         return notes
 
     @staticmethod
@@ -404,6 +404,16 @@ class PartyTracker:
                 "XP lost:" if all(n < 0 for _, _, n in changes) else "XP gained and lost:"
         return [head] + [f"  {name} {n:+,d} XP" + (f" ({bonuses[i]})" if i in bonuses else "")
                          for i, name, n in changes]
+
+
+def _earned_by(member: Member, why: List[str]) -> str:
+    """What earned a bonus (prime_bonus's WHY), for its row: ": Fighter, STR 20; Preserver, INT 20", or ", Fighter: STR 18"
+    where another of the member's classes earned none: the combat log's panel shows what comes before the colon."""
+    count = 1 if member.race == game.HUMAN else sum(1 for c in member.classes if c)
+    if len(why) >= count:
+        return f": {'; '.join(why)}"
+    names, scores = zip(*(reason.split(", ", 1) for reason in why))
+    return f", {' and '.join(names)}: {'; '.join(scores)}"
 
 
 def _worth(kills: List[Kill]) -> List[str]:

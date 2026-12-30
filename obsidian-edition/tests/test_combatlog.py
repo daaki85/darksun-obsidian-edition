@@ -38,8 +38,9 @@ class FakeFont:
 class XpTests(unittest.TestCase):
     AWARD = ["XP for Arena Guard x2 (worth 240), Slig (worth 270):",
              "  Gerakis +1,216 XP (+101 bonus: Fighter, STR 16; Preserver, INT 19)", "  K'ratchek +16 XP",
-             "  Dag +0 XP (no bonus: 9 for Fighter, STR 17 held at the cap)"]
-    NAMES = {"Gerakis": "member0", "K'ratchek": "member1", "Dag": "member2", "Slig": "monster"}
+             "  Dag +0 XP (no bonus: 9 for Fighter, STR 17 held at the cap)",
+             "  Mirch +1,105 XP (+1,005 bonus, Fighter: STR 18)"]
+    NAMES = {"Gerakis": "member0", "K'ratchek": "member1", "Dag": "member2", "Mirch": "member3", "Slig": "monster"}
 
     def lines(self, level):
         log = c.Log()
@@ -48,17 +49,19 @@ class XpTests(unittest.TestCase):
 
     def test_a_row_for_each_member(self):
         """An award in the panel: its head, then each member on a row of their own, set in, without what earned the
-        bonus (the Loader's log has it); at the least without the bonus."""
+        bonus (the Loader's log has it); the class that earned it when another didn't, in detail; at the least without the bonus."""
         for level in (c.DETAIL, c.SHORT):
             self.assertEqual([(ln.text, ln.depth, ln.side) for ln in self.lines(level)],
                              [(self.AWARD[0], 0, None), ("Gerakis +1,216 (+101 bonus)", 1, "party"),
-                              ("K'ratchek +16", 1, "party"), ("Dag +0 (no bonus)", 1, "party")], level)
-        self.assertEqual([ln.text for ln in self.lines(c.MINIMAL)][1:], ["Gerakis +1,216", "K'ratchek +16", "Dag +0"])
+                              ("K'ratchek +16", 1, "party"), ("Dag +0 (no bonus)", 1, "party"),
+                              (f"Mirch +1,105 (+1,005 bonus{', Fighter' if level == c.DETAIL else ''})", 1, "party")], level)
+        self.assertEqual([ln.text for ln in self.lines(c.MINIMAL)][1:], ["Gerakis +1,216", "K'ratchek +16", "Dag +0",
+                                                                      "Mirch +1,105"])
         self.assertEqual({ln.kind for ln in self.lines(c.SHORT)}, {"other"})
         self.assertEqual(c.line_kind("  Slig now 0/18 HP (-18)"), "damage")
 
     def test_the_party_filter_keeps_the_head(self):
-        self.assertEqual(len(c.filtered(self.lines(c.SHORT), "party")), 4)
+        self.assertEqual(len(c.filtered(self.lines(c.SHORT), "party")), 5)
 
 
 class LinesTests(unittest.TestCase):

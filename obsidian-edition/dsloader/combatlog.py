@@ -168,7 +168,9 @@ def shorten(line: str, level: str) -> Optional[str]:
     m = ledger.XP_ROW.match(line)
     if m:  # (one row a member, under a head that says XP: what earned the bonus is in the Loader's log, whose lines have the room)
         bonus = m.group("bonus") if level != MINIMAL else None
-        return f"{m.group('who')} {m.group('n')}" + (f" ({bonus.split(':')[0]})" if bonus else "")
+        said = (bonus or "").split(":")[0]  # (", Fighter" after it: the class that earned it, where another didn't)
+        said = said if level == DETAIL else re.sub(r"( bonus),.*", r"\1", said)
+        return f"{m.group('who')} {m.group('n')}" + (f" ({said})" if said else "")
     if level == DETAIL:
         return text
     if line.startswith("    ") or text.startswith("Initiative"):
