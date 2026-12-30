@@ -1507,6 +1507,14 @@ class SaveTests(unittest.TestCase):
         self.assertNotIn("gives AC", line(13))
         log.game.class_level = lambda creature, cls: 5
         self.assertNotIn("gives AC", line(5))
+        # The check has the user's number on the map; the levels are its creature's (a review of PR 1917).
+        log.game.combatant_creature = lambda combatant: 40 + combatant
+        log.game.class_level = lambda creature, cls: 5 if creature == 40 else 0
+        self.assertNotIn("gives AC", line(5))
+        log.game.class_level = lambda creature, cls: 0 if creature == 40 else 5
+        self.assertIn("gives AC 6", line(5))
+        log.game.combatant_creature = lambda combatant: None
+        self.assertNotIn("gives AC", line(5))
 
     def test_other_ranges_left_out(self):
         """random(low, high) also makes points of some spells' pictures: no line for those."""
