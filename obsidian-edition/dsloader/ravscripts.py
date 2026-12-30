@@ -175,6 +175,36 @@ SCRIPT_FIXES.update({f"vouchers_{script}_take": (script, at, bytes.fromhex("5c7f
 SCRIPT_DETOURS += (scriptfixes.Repair(
     109, 0x134, bytes.fromhex("2f8f0191028c8926"), bytes.fromhex("16" "8c1e91028c" "8702" "1401eb001b"), "quelles_weapon"),)
 
+# The sound of a quest's experience, which GPL 27's reward routine plays (Shattered Lands' is 53). These awards of the
+# scripts' own paid without it: it plays just before the experience, as in the game's other awards of the kind (the user's,
+# 2026-12-30). One paid in several commands has it after the line before them, so the commands stay together.
+QUEST_SOUND = gpl.encode_op((0x5D, [("n", 221)]))
+_NO_SOUND = bytes.fromhex("5d8f4b")  # (asked for in GPL 1 and 268: the game has no sound 75)
+_PAUSE, _CLOSE = bytes.fromhex("4f00628602"), bytes.fromhex("4f00628603")
+
+
+def _award(amount: int, who=("n", 32766)) -> bytes:
+    return gpl.encode_op((0x21, [who, ("n", amount) if isinstance(amount, int) else amount]))
+
+
+SCRIPT_DETOURS += tuple(
+    scriptfixes.Repair(script, at, award, QUEST_SOUND + award, f"reward_sound_{script}_{at:x}")
+    for script, at, award in (
+        (9, 0x893, _award(("var", 135, 3))), (14, 0xCD6, _award(2000)), (187, 0xA72, _award(10000)), (187, 0xE18, _award(10000)),
+        (188, 0x37E, _award(10000)), (198, 0x1BF2, _award(10000)), (272, 0x3C6, _award(30000)),
+        (300, 0x6F2, _award(1000)), (301, 0x6F3, _award(5000)), (313, 0x15CA, _award(10000, ("var", 137, 37))))
+) + tuple(
+    scriptfixes.Repair(script, at, line, line + QUEST_SOUND, f"reward_sound_{script}_{at:x}")
+    for script, at, line in (
+        (37, 0x1F0, _PAUSE), (70, 0x277, _CLOSE), (74, 0xD7A, _CLOSE), (109, 0x176, _CLOSE), (110, 0x49B, _CLOSE),
+        (246, 0x711, _CLOSE), (319, 0x623, _CLOSE))  # (319: after its traps' own sounds)
+) + (
+    scriptfixes.Repair(1, 0x5C7, _CLOSE + _NO_SOUND, _CLOSE + QUEST_SOUND, "reward_sound_1_5c7"),
+    scriptfixes.Repair(268, 0x97B, _NO_SOUND + bytes.fromhex("4f0062b180250122"),
+                       QUEST_SOUND + bytes.fromhex("4f0062b180250122"), "reward_sound_268_97b"),
+)
+
+
 # As in GPL 322:116h, the total is a long and each individual payment fits
 # a signed word. Both the loop head and the remainder move with the detour.
 _YUAN_TI, _LOOP = scriptfixes.flow(
@@ -186,7 +216,7 @@ _YUAN_TI, _LOOP = scriptfixes.flow(
 # Saving the giants' village from the insects (GPL 118) awards its 200,000 in one number, of which an award's signed
 # word keeps 3,392 (played 2026-12-28). Paid as the yuan-ti's are, 30,000 at a time.
 _VILLAGE, _VILLAGE_LOOP = scriptfixes.flow(
-    bytes.fromhex("168b00030d408500"), ("label", "test"), bytes.fromhex("188500d97530"),
+    QUEST_SOUND + bytes.fromhex("168b00030d408500"), ("label", "test"), bytes.fromhex("188500d97530"),
     (0x63, "rest"), bytes.fromhex("217ffe7530 7f85007530"), (scriptfixes.JUMP, "test"),
     ("label", "rest"), bytes.fromhex("217ffe8500"))
 SCRIPT_DETOURS += (scriptfixes.Repair(118, 0x1D19, bytes.fromhex("217ffe8b00030d40"), _VILLAGE, "village_xp",
@@ -1360,7 +1390,7 @@ def _remember() -> Iterator[scriptfixes.Repair]:
     # Kimindi: with the pick hers, money still made her ask for one, and on the next visit she dug with her hands
     # again. The talks here keep who has been met in the bits of number 136, 1 to 512; the next one is hers.
     paid, met = bytes.fromhex("217ffe1388"), ("var", 135, 136)
-    yield scriptfixes.Repair(274, 0x730, paid, paid + local(10, 0) + gpl.encode_op((0x16, [
+    yield scriptfixes.Repair(274, 0x730, paid, QUEST_SOUND + paid + local(10, 0) + gpl.encode_op((0x16, [
         ("expr", ["(", met, "|", ("n", PICK_GIVEN), ")"]), ("var", 7, 136)])), "kimindi_has_her_pick")
     asks = gpl.encode_op((0x16, [("expr", ["(", met, "&", ("n", PICK_GIVEN), ")", "==", ("n", 0)]), ("var", 14, 6)]))
     for at in (0x48B, 0x605):

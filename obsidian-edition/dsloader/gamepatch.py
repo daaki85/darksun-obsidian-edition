@@ -3042,6 +3042,11 @@ PATCHES = (
     # The same code in the sequel (ravager.py's "typed_percent")
     Patch("typed_percent", 0x3227A, bytes.fromhex("83ff207303e9a7fe83ff7e7603e99ffe"),
           bytes.fromhex("83ff25" "7408" "8d45e0" "83f85e" "7603" "e99ffe")),
+    # The sound of a quest's experience (53), silent in the arena: a sound is skipped while one of a higher priority
+    # plays (3172:0742h; the byte at +6 of its descriptor, 3A98:04FAh). 53 has 1, and the crowd's three sounds have 2, one of
+    # them (58) a loop of five minutes, so giving Semyon water paid without it. 10 is the most any sound has. Wake
+    # of the Ravager's sounds all have 1, so none holds back another there.
+    Patch("quest_sound", 0x4027A, bytes.fromhex("1100ffff00350135"), bytes.fromhex("1100ffff00350a35")),
 )
 
 
