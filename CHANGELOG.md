@@ -152,6 +152,11 @@ choice, "and paint more")
 - **Dev**: `paints.py` lays the color changes in `paints.zip` on the player's own pictures and writes `PAINTS.DAT` or `PAINTS2.DAT`. A picture
   that isn't the one painted keeps its colors. `tests/test_paints.py`. [Played](playtest/logs/2026-12-30-richer-paintings.md).
 
+**The map stays where you put it, on Dark Sun Recompiled** (both games, branch `claude/map-never-moves`; Daaki's choice, "Never move by itself")
+
+- **Docs**: Recompiled's wide view no longer moves to the party or to whoever acts out of sight ([Recompiled's
+  #486](https://github.com/daaki85/darksun-recompiled/pull/486)). The manual says so, and that **H** brings the map back.
+
 Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 
 **Three inventory paintings in their class outfits** (both games, branch `claude/lost-class-paintings`; Codex's paintings, `lost-class-outfits/codex/` on `pr-assets`)
