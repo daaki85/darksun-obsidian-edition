@@ -199,10 +199,13 @@ def clear(walls: bytes, start, end) -> bool:
 def sees(walls: bytes, foot, point) -> bool:
     """Whether a light standing at FOOT shines on POINT, past the WALLS of the walk map: from two of FLAME's five places or more."""
     x, y = foot
-    for _ in range(6):  # (a torch on a wall burns before it)
-        if not shut(walls, x >> 4, y >> 4):
-            break
-        y = ((y >> 4) + 1) * 16 + 8
+    if shut(walls, x >> 4, y >> 4):  # (a torch on a wall burns before it, a square and a half out: Dark Sun Recompiled's wide_walls.c has the same)
+        for _ in range(6):
+            if not shut(walls, x >> 4, y >> 4):
+                break
+            y = ((y >> 4) + 1) * 16 + 8
+        if not shut(walls, x >> 4, (y >> 4) + 1):
+            y += 16
     places = [(x + dx, y + dy) if not shut(walls, (x + dx) >> 4, (y + dy) >> 4) else (x, y) for dx, dy in FLAME]
     return sum(clear(walls, place, point) for place in places) >= 2
 
