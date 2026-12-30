@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Talks that locked the game** (both games, branch `claude/stuck-talks-repair`; Daaki's choice, after Shattered Lands Enhanced's list of kept bugs)
+
+- **Fixed**: attacking **Asim Drac** in Wake of the Ravager, talking to him in the fight and choosing "I've got some questions." left WHAT DO YOU
+  SAY? with nothing under it, and the game had to be closed. His questions come up now.
+- **Fixed**: **Kalinin** in Shattered Lands did the same once the party had struck both groups of his travellers and everyone was dead. The two
+  replies written for it come up now.
+- **Fixed**: any other talk with no reply left closes, in both games, after a click on the last words (`menu_command`, which takes in
+  `menu_places`). [Played](playtest/logs/2026-12-30-stuck-talks.md).
+
 ## Pull request #2005 ([merged 2026-12-30](https://github.com/daaki85/darksun-obsidian-edition/pull/2005))
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).

@@ -1844,7 +1844,6 @@ The addresses are Shattered Lands'. The sequel is likely alike where nothing say
 | The area rectangle's corners swapped wrongly when x1 is past x2 | 59969h (its call at 75C44h) | called it with corners in either order (its one caller passes a place minus and plus a width) |
 | A window list lookup given no window | 2BEF6h | used its other answers (it always answers 1 now) |
 | The script text decoder shifting, not rotating | C50Bh | added scripts with that encoding (the installed ones don't use it) |
-| A menu with no line enabled asked forever | the script menu (B265h, CB5Bh) | let a talk menu run with every line off (only the endgame talk out of story order) |
 | A script context's stubs recursing until 16 contexts overflow | A744h | ran script contexts out of story order |
 | A GIVE to a handle past the item catalog | script 62 at 5749 (decimal: the script is 8,288 bytes long) | made a script give to a bad handle (the original's own case is out of story order) |
 | The sound driver's three paths for a sound of type 4, 6 or 7, behind a test nothing passes (2 entries: the paths and the test), and a balance sent as controller 7 | the start routine 37093h (the test at 371A9h, 373C7h and 374A1h: one word asked whether it is 0, then whether it is 3); the balance routine 37793h (`push 7` at 37842h; its one caller, 37463h, is inside the second path) | made the game play those sounds (none gets past the test, and SSI never shipped them working) |
