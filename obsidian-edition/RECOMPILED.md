@@ -114,8 +114,8 @@ The game underneath is the same. It still works with its own smaller view inside
 
 ![Tyr in Wake of the Ravager, in the game's own picture and in the wide view](docs/wide-map-ravager.png)
 
-- **The map stays where you put it** while others act. If your party, or whoever is acting, is off the picture, near its
-  edge or under the combat log, the map glides to them. **H** brings it back to the leader.
+- **The map stays where you put it**, in fights too. Your party can walk off the picture, and foes can act where you don't
+  see them. **H** brings the map back to the leader.
 - **Click anywhere to walk there.** The party finds its own way, up to 80 squares.
 - **Looking and talking** reach 20 squares, but not through walls. The pointer has a red ring over whoever you can't reach.
 - **The chance to hit** shows over enemies near the member whose turn it is. To see it for one farther

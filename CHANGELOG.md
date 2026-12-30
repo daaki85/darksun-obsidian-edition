@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The map stays where you put it, on Dark Sun Recompiled** (both games, branch `claude/map-never-moves`; Daaki's choice, "Never move by itself")
+
+- **Docs**: Recompiled's wide view no longer moves to the party or to whoever acts out of sight ([Recompiled's
+  #486](https://github.com/daaki85/darksun-recompiled/pull/486)). The manual says so, and that **H** brings the map back.
+
 **The arena's Announcer moves in his box** (Shattered Lands, branch `claude/announcer-moves`; Daaki's film, "the announcer doesn't animate, but the others do")
 
 - **Fixed**: the game painted him into the stone box as one still picture without a script, so he stood like a statue between the two
