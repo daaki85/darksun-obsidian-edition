@@ -1,0 +1,227 @@
+~ Prayer ends on Pethius, Zontorra, Khamarr, Dream
+Round 1: Lanthazla 29, Zontorra 26, Khamarr 25, Pethius 24, Great Feyr 23
+    Lanthazla 29 = 20 + 5 (0-9 roll) +4 DEX
+    Zontorra 26 = 20 + 3 (0-9 roll) +3 DEX
+    Khamarr 25 = 20 + 2 (0-9 roll) +3 DEX
+    Pethius 24 = 20 + 1 (0-9 roll) +3 DEX
+    Great Feyr 23 = 20 + 3 (0-9 roll)
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 83, needs 88 or less (88, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 100, needs 95 or less -> heard
+Chosen with Tab: Great Feyr (50 HP), Metal Longsword +1 needs 17+ (20%); Leather Sling needs 14+ (35%) - Enter attacks it
+Lanthazla can't reach Great Feyr this turn. To shoot, right-click until you have the attack pointer
+Zontorra's turn
+Zontorra hides in shadows: d100 = 72, needs 36 or less (73, halved indoors for a ranger) -> seen
+Khamarr's turn
+Chosen with Tab: Great Feyr (50 HP), Metal Longsword +1 needs 15+ (30%); Leather Sling +1 needs 12+ (45%) - Enter attacks it
+Khamarr attacks Great Feyr with Longsword +1 (1d8+1): d20 = 18, needs 15+ (30%), hits AC -5, target AC -2 -> HIT
+    THAC0 14, +1 weapon = 13
+  Khamarr hits Great Feyr for 10: 1d12 = [8] +1 weapon (1d12 instead of 1d8: a large target) +1 STR 16
+  Great Feyr now 40/50 HP (-10)
+Pethius's turn
+Chosen with Tab: Great Feyr (40 HP), Metal Longsword +1 needs 8+ (65%), from behind 6+ (75%); Metal Longsword +1 needs 9+ (60%), from behind 7+ (70%); Wooden Bow needs 10+ (55%) - Enter attacks it
+Pethius attacks Great Feyr with Longsword +1 (1d8+1): d20 = 3, needs 8+ (65%), hits AC 3, target AC -2 -> miss
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+Pethius attacks Great Feyr with Longsword +1 (1d8+1): d20 = 15, needs 8+ (65%), hits AC -9, target AC -2 -> HIT
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+  Pethius hits Great Feyr for 21: 1d12 = [9] +1 weapon +2 specialized (1d12 instead of 1d8: a large target) +9 STR 21
+Pethius attacks Great Feyr with Longsword +1 (1d8+1): d20 = 11, needs 9+ (60%), hits AC -4, target AC -2 -> HIT
+    THAC0 12, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 7
+  Pethius hits Great Feyr for 14: 1d12 = [2] +1 weapon +2 specialized (1d12 instead of 1d8: a large target) +9 STR 21
+  Great Feyr now 19/50 HP (-21)
+Great Feyr attacks Pethius: d20 = 15, needs 5+ (80%), hits AC -9, target AC 1 -> HIT
+    THAC0 5, -1 difficulty = 6
+  Great Feyr hits Pethius for 8: 2d6 = [5 + 3]
+  Great Feyr now 5/50 HP (-14)
+Great Feyr's turn
+  Pethius now 12/114 HP (-8)
+    Fear attack lasts 6 rounds (dice 2d6 = [5 + 1])
+Pethius's saving throw vs Fear attack from Great Feyr (spell): d20 = 12 +2 spell +1 WIS 15 = 15, needs 11 (65% to save) -> saved
+Great Feyr attacks Pethius: d20 = 6, needs 5+ (80%), hits AC 0, target AC 1 -> HIT
+    THAC0 5, -1 difficulty = 6
+  Great Feyr hits Pethius for 5: 2d6 = [2 + 3]
+  Pethius now 7/114 HP (-5)
+    Fear attack lasts 2 rounds (dice 2d6 = [1 + 1])
+Pethius's saving throw vs Fear attack from Great Feyr (spell): d20 = 5 +2 spell +1 WIS 15 = 8, needs 11 (65% to save) -> failed
+Great Feyr gives Afraid to Pethius: the computer controls it; can't attack or cast spells (undead are immune; Bravery stops it)
+Great Feyr attacks Pethius: d20 = 2, needs 5+ (80%), hits AC 4, target AC 1 -> miss
+    THAC0 5, -1 difficulty = 6
+Great Feyr attacks Pethius: d20 = 2, needs 5+ (80%), hits AC 4, target AC 1 -> miss
+    THAC0 5, -1 difficulty = 6
+Round 2: Khamarr 32, Lanthazla 30, Pethius 25, Zontorra 24, Great Feyr 21
+    Khamarr 32 = 20 + 9 (0-9 roll) +3 DEX
+    Lanthazla 30 = 20 + 6 (0-9 roll) +4 DEX
+    Pethius 25 = 20 + 2 (0-9 roll) +3 DEX
+    Zontorra 24 = 20 + 1 (0-9 roll) +3 DEX
+    Great Feyr 21 = 20 + 1 (0-9 roll)
+Chosen with Tab: Great Feyr (5 HP), needs 15+ (30%) - Enter attacks it
+Khamarr's turn
+Khamarr attacks Great Feyr with Longsword +1 (1d8+1): d20 = 4, needs 15+ (30%), hits AC 9, target AC -2 -> miss
+    THAC0 14, +1 weapon = 13
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 43, needs 88 or less (88, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 94, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Great Feyr (5 HP), Metal Longsword +1 needs 13+ (40%) a backstab; Leather Sling needs 12+ (45%) unseen - Enter attacks it
+Lanthazla attacks Great Feyr BACKSTAB with Longsword +1 (1d8+1): d20 = 12, needs 13+ (40%), hits AC -1, target AC -2 -> miss
+    THAC0 16, +2 from behind, +2 backstab, +1 weapon = 11
+Pethius walks out of Great Feyr's reach: an attack of opportunity (5 more this round)
+Pethius's turn
+Great Feyr attacks Pethius: d20 = 17, needs 5+ (80%), hits AC -11, target AC 1 -> HIT
+    THAC0 5, -1 difficulty = 6
+  Great Feyr hits Pethius for 5: 2d6 = [1 + 4]
+Great Feyr attacks Pethius: d20 = 9, needs 5+ (80%), hits AC -3, target AC 1 -> HIT
+    THAC0 5, -1 difficulty = 6
+  Great Feyr hits Pethius for 9: 2d6 = [6 + 3]
+  Pethius now 2/114 HP (-5)
+Chosen with Tab: Great Feyr (5 HP), Metal Longsword +1 needs 8+ (65%), from behind 6+ (75%); Metal Longsword +1 needs 9+ (60%), from behind 7+ (70%); Wooden Bow needs 10+ (55%) - Enter attacks it
+  Pethius now 0/114 HP (-2)
+Zontorra's turn
+Zontorra hides in shadows: d100 = 33, needs 36 or less (73, halved indoors for a ranger) -> hidden
+  Zontorra moves silently: d100 = 31, needs 90 or less -> unheard: their next attack this turn is from behind
+Pethius falls Out Cold, bleeding at -7 HP (dies at -10)
+Great Feyr's turn
+Great Feyr attacks Lanthazla: d20 = 4, needs 5+ (80%), hits AC 2, target AC 1 -> miss
+    THAC0 5, -1 difficulty = 6
+Great Feyr attacks Lanthazla: d20 = 1 (natural 1), needs 5+ (80%), hits AC 5, target AC 1 -> miss
+    THAC0 5, -1 difficulty = 6
+Great Feyr attacks Lanthazla: d20 = 11, needs 5+ (80%), hits AC -5, target AC 1 -> HIT
+    THAC0 5, -1 difficulty = 6
+  Great Feyr hits Lanthazla for 4: 2d6 = [2 + 2]
+    Armor on Lanthazla: one charge used, none left: it ends
+Armor ends on Lanthazla
+  Lanthazla now 31/53 HP (-4)
+    Fear attack lasts 9 rounds (dice 2d6 = [5 + 4])
+Lanthazla's saving throw vs Fear attack from Great Feyr (spell): d20 = 15 +2 spell +2 WIS 16 = 19, needs 10 (75% to save) -> saved
+Great Feyr attacks Lanthazla: d20 = 19, needs 5+ (80%), hits AC -13, target AC 1 -> HIT
+    THAC0 5, -1 difficulty = 6
+  Great Feyr hits Lanthazla for 4: 2d6 = [2 + 2]
+  Lanthazla now 27/53 HP (-4)
+Afraid ends on Pethius
+    Fear attack lasts 6 rounds (dice 2d6 = [2 + 4])
+Lanthazla's saving throw vs Fear attack from Great Feyr (spell): d20 = 5 +2 spell +2 WIS 16 = 9, needs 10 (75% to save) -> failed
+Round 3: Lanthazla 33, Zontorra 31, Khamarr 23, Great Feyr 22
+    Lanthazla 33 = 20 + 9 (0-9 roll) +4 DEX
+    Zontorra 31 = 20 + 8 (0-9 roll) +3 DEX
+    Khamarr 23 = 20 + 0 (0-9 roll) +3 DEX
+    Great Feyr 22 = 20 + 2 (0-9 roll)
+Pethius bleeds, now at -8
+Lanthazla's turn
+Lanthazla can't hide in shadows: Great Feyr is right beside them
+Chosen with Tab: Great Feyr (5 HP), needs 17+ (20%) - Enter attacks it
+Lanthazla attacks Great Feyr with Longsword +1 (1d8+1): d20 = 7, needs 17+ (20%), hits AC 8, target AC -2 -> miss
+    THAC0 16, +1 weapon = 15
+Zontorra's turn
+Zontorra hides in shadows: d100 = 67, needs 36 or less (73, halved indoors for a ranger) -> seen
+Khamarr's turn
+Chosen with Tab: Great Feyr (5 HP), needs 15+ (30%) - Enter attacks it
+Khamarr attacks Great Feyr with Longsword +1 (1d8+1): d20 = 2, needs 15+ (30%), hits AC 11, target AC -2 -> miss
+    THAC0 14, +1 weapon = 13
+Great Feyr attacks Khamarr: d20 = 4, hits on anything but a 1 (95%), hits AC 2, target AC 6 -> HIT
+    THAC0 5, -1 difficulty = 6
+  Great Feyr hits Khamarr for 10: 2d6 = [4 + 6]
+Great Feyr's turn
+  Khamarr now 14/73 HP (-10)
+    Fear attack lasts 7 rounds (dice 2d6 = [5 + 2])
+Khamarr's saving throw vs Fear attack from Great Feyr (spell): d20 = 5 +2 spell +4 WIS 20 = 11, needs 11 (80% to save) -> saved
+Great Feyr attacks Khamarr: d20 = 5, hits on anything but a 1 (95%), hits AC 1, target AC 6 -> HIT
+    THAC0 5, -1 difficulty = 6
+  Great Feyr hits Khamarr for 6: 2d6 = [1 + 5]
+  Khamarr now 8/73 HP (-6)
+    Fear attack lasts 4 rounds (dice 2d6 = [2 + 2])
+Khamarr's saving throw vs Fear attack from Great Feyr (spell): d20 = 18 +2 spell +4 WIS 20 = 24, needs 11 (80% to save) -> saved
+Great Feyr attacks Khamarr: d20 = 19, hits on anything but a 1 (95%), hits AC -13, target AC 6 -> HIT
+    THAC0 5, -1 difficulty = 6
+  Great Feyr hits Khamarr for 8: 2d6 = [4 + 4]
+  Khamarr now 0/73 HP (-8)
+Khamarr falls Out Cold, bleeding at 0 HP (dies at -10)
+Great Feyr gives Afraid to Khamarr: the computer controls it; can't attack or cast spells (undead are immune; Bravery stops it)
+    Fear attack lasts 5 rounds (dice 2d6 = [1 + 4])
+Great Feyr attacks Lanthazla: d20 = 14, hits on anything but a 1 (95%), hits AC -8, target AC 5 -> HIT
+    THAC0 5, -1 difficulty = 6
+  Great Feyr hits Lanthazla for 9: 2d6 = [5 + 4]
+  Lanthazla now 18/53 HP (-9)
+Great Feyr gives Afraid to Lanthazla: the computer controls it; can't attack or cast spells (undead are immune; Bravery stops it)
+    Fear attack lasts 5 rounds (dice 2d6 = [4 + 1])
+Lanthazla's saving throw vs Fear attack from Great Feyr (spell): d20 = 3 +2 spell +2 WIS 16 = 7, needs 10 (75% to save) -> failed
+Round 4: Lanthazla 30, Great Feyr 28, Zontorra 25
+    Lanthazla 30 = 20 + 6 (0-9 roll) +4 DEX
+    Great Feyr 28 = 20 + 8 (0-9 roll)
+    Zontorra 25 = 20 + 2 (0-9 roll) +3 DEX
+Pethius bleeds, now at -9
+Khamarr bleeds, now at -1
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 9, needs 0 or less (0, out of the sun) -> seen
+Chosen with Tab: Great Feyr (5 HP), Metal Longsword +1 needs 17+ (20%); Leather Sling needs 14+ (35%) - Enter attacks it
+Great Feyr's turn
+Great Feyr attacks Zontorra: d20 = 12, needs 4+ (85%), hits AC -6, target AC 2 -> HIT
+    THAC0 5, -1 difficulty = 6
+  Great Feyr hits Zontorra for 8: 2d6 = [4 + 4]
+Armor ends on Zontorra
+    Armor on Zontorra: one charge used, none left: it ends
+  Zontorra now 3/116 HP (-8)
+    Fear attack lasts 4 rounds (dice 2d6 = [3 + 1])
+Zontorra's saving throw vs Fear attack from Great Feyr (spell): d20 = 1 (natural 1) -> failed
+Great Feyr attacks Zontorra: d20 = 17, needs 4+ (85%), hits AC -11, target AC 2 -> HIT
+    THAC0 5, -1 difficulty = 6
+  Great Feyr hits Zontorra for 5: 2d6 = [3 + 2]
+  Zontorra now 0/116 HP (-3)
+Great Feyr gives Afraid to Zontorra: the computer controls it; can't attack or cast spells (undead are immune; Bravery stops it)
+Zontorra falls Out Cold, bleeding at -2 HP (dies at -10)
+    Fear attack lasts 9 rounds (dice 2d6 = [6 + 3])
+  Pethius now 1/114 HP (+1)
+  Zontorra now 1/116 HP (+1)
+  Khamarr now 1/73 HP (+1)
+Pethius's turn
+Afraid ends on Zontorra, Khamarr, Lanthazla
+Cannot Use Psionics ends on Zontorra
+No Attacks ends on Zontorra
+Can't Cast ends on Zontorra
+Stuck ends on Zontorra
+Fight over: 4 rounds, 0 kills; the party dealt 45 damage and took 72
+    Khamarr: 1 of 3 attacks hit, 10 dealt, took 24
+    Pethius: 2 of 3 attacks hit, 35 dealt, took 20
+    Lanthazla: 0 of 2 attacks hit, took 17
+    Zontorra: took 11
+~ Autosave: "Auto 17 Octavus, 11:53 fight" (the QUICK page, slot 6)
+Round 1: Lanthazla 32, Pethius 29, Zontorra 26, Khamarr 24, Great Feyr 24
+    Lanthazla 32 = 20 + 8 (0-9 roll) +4 DEX
+    Pethius 29 = 20 + 6 (0-9 roll) +3 DEX
+    Zontorra 26 = 20 + 3 (0-9 roll) +3 DEX
+    Khamarr 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 49 (0-199 roll)
+    Great Feyr 24 = 20 + 4 (0-9 roll), tie broken by 42 (0-199 roll)
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 70, needs 88 or less (88, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 85, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Pethius's turn
+Chosen with Tab: Great Feyr (50 HP), Metal Longsword +1 needs 8+ (65%); Metal Longsword +1 needs 9+ (60%); Wooden Bow needs 10+ (55%) - Enter attacks it
+Pethius attacks Great Feyr with Longsword +1 (1d8+1): d20 = 2, needs 8+ (65%), hits AC 4, target AC -2 -> miss
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+Pethius attacks Great Feyr with Longsword +1 (1d8+1): d20 = 9, needs 8+ (65%), hits AC -3, target AC -2 -> HIT
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+  Pethius hits Great Feyr for 22: 1d12 = [10] +1 weapon +2 specialized (1d12 instead of 1d8: a large target) +9 STR 21
+Chosen with Tab: Great Feyr (50 HP), Metal Longsword +1 needs 8+ (65%); Metal Longsword +1 needs 9+ (60%) - Enter attacks it
+Pethius attacks Great Feyr with Longsword +1 (1d8+1): d20 = 4, needs 9+ (60%), hits AC 3, target AC -2 -> miss
+    THAC0 12, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 7
+  Great Feyr now 28/50 HP (-22)
+Zontorra's turn
+Zontorra hides in shadows: d100 = 30, needs 36 or less (73, halved indoors for a ranger) -> hidden
+  Zontorra moves silently: d100 = 25, needs 90 or less -> unheard: their next attack this turn is from behind
+Zontorra attacks Great Feyr from behind with Dragonsbane +4 (1d8+4): d20 = 7, hits on anything but a 1 (95%), hits AC -8, target AC -2 -> HIT
+    THAC0 12, +2 from behind, +3 STR, +4 weapon, +4 species enemy = -1
+  Zontorra hits Great Feyr for 14: 1d12 = [2] +4 weapon (1d12 instead of 1d8: a large target) +8 STR 20
+Chosen with Tab: Great Feyr (28 HP), Metal Dragonsbane +4 needs 3+ (90%); Metal Short Sword +1 needs 7+ (70%) - Enter attacks it
+Zontorra attacks Great Feyr from behind with Dragonsbane +4 (1d8+4): d20 = 17, hits on anything but a 1 (95%), hits AC -18, target AC -2 -> HIT
+    THAC0 12, +2 from behind, +3 STR, +4 weapon, +4 species enemy = -1
+  Zontorra hits Great Feyr for 17: 1d12 = [5] +4 weapon (1d12 instead of 1d8: a large target) +8 STR 20
+  Great Feyr now 14/50 HP (-14)
+  Great Feyr now 0/50 HP (-14)
+Great Feyr is killed
+XP for Great Feyr (worth 13,000):
+  Pethius +3,575 XP (+325 bonus: Gladiator, STR 21)
+  Zontorra +3,575 XP (+325 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +3,250 XP
+  Lanthazla +1,787 XP (+162 bonus: Preserver, INT 19; Thief, DEX 21)
+Fight over: 1 round, 1 kill; the party dealt 50 damage and took 0
+    Pethius: 1 of 3 attacks hit, 22 dealt
+    Zontorra: 2 of 2 attacks hit, 28 dealt, 1 kill
+~ Autosave: "Auto 17 Octavus, 11:53 fight" (the QUICK page, slot 7)

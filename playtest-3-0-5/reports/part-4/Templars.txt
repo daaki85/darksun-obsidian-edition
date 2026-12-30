@@ -1,0 +1,218 @@
+~   Pethius now 78/114 HP (-1)
+~ Message: NO LINE OF SIGHT
+~ Message: NO LINE OF SIGHT
+~ Message: NO LINE OF SIGHT
+~ Message: NO LINE OF SIGHT
+T[0] Will Pethius try to bend the bars apart?
+    1. Yes
+    2. No
+T[0] As Pethius snaps a bar out of the grate, he hears people talking in the next room!
+T[10052] I'm not going to go up. You've seen what kind of mood she's in.
+T[10052] The Lord Warrior is going to flay her alive when he returns, and she knows it.
+T[10062] But those assassins are loose! Who knows where they might strike now.
+T[10062] Better to go up into the Garden with her! It's the safest place.
+    1.   Keep quiet and listen.
+    2.   Quietly try to snap off another bar.
+    3.   Break through the grate as fast as I can.
+T[10052] You go up to the witch, if you want.
+T[10052] What if the Lord Warrior should return? Ever seen a kaisharga when he's REALLY mad?
+T[10052] I once saw him take the skins off five defilers who didn't grovel quickly enough.
+T[10052] Do what you want. The other boys and I will stay right here.
+    1.   Keep quiet and listen.
+    2.   Quietly try to snap off another bar.
+    3.   Break through the grate as fast as I can.
+~ Pethius tries to move silently: d100 = 76, needs 0 or less -> failure
+T[0] While bending the bar, Pethius makes a loud noise!
+T[0] Fortunately, the templars seem not to hear.
+T[10062] Maybe I WILL go up with Raenika. The big problem right now is the cursed adventurers.
+T[10062] She's got the power of the Garden at her disposal. The assassins won't stand a chance!
+T[10062] When she shows the Lord Warrior their blasted hides, he'll forget his anger.
+T[10062] You know how kaishargas love things like that.
+    1.   Keep quiet and listen.
+    2.   Quietly try to snap off another bar.
+    3.   Break through the grate as fast as I can.
+T[10052] Hush! Did you hear something?
+T[10062] It's the cursed assassins! I told you we should have gone up into the Garden!
+T[10052] Too late for that now. Prepare yourselves! They're coming in!
+T[0] Beyond the grate, there is a room. Enter it?
+    1. Yes
+    2. No
+Round 1: Khamarr 32, Pethius 31, Zontorra 30, Lanthazla 24
+    Khamarr 32 = 20 + 9 (0-9 roll) +3 DEX
+    Pethius 31 = 20 + 8 (0-9 roll) +3 DEX
+    Zontorra 30 = 20 + 7 (0-9 roll) +3 DEX
+    Lanthazla 24 = 20 + 0 (0-9 roll) +4 DEX
+Khamarr's turn
+Chosen with Tab: Templar (30 HP), Metal Longsword +1 needs 10+ (55%); Leather Sling +1 needs 7+ (70%) - Enter attacks it
+Khamarr attacks Templar with Longsword +1 (1d8+1): d20 = 2, needs 10+ (55%), hits AC 11, target AC 3 -> miss
+    THAC0 14, +1 weapon = 13
+Templar's turn
+Templar attacks Pethius with Bone Mace +1 (1d6+2): d20 = 16, needs 13+ (40%), hits AC -2, target AC 1 -> HIT
+    THAC0 14, +1 weapon, -1 difficulty = 14
+  Templar hits Pethius for 6: 1d6 = [3] +2 weapon +1 STR 16
+  Pethius now 72/114 HP (-6)
+Templar's turn
+Templar attacks Khamarr with Bone Mace +1 (1d6+2): d20 = 1 (natural 1), needs 8+ (65%), hits AC 13, target AC 6 -> miss
+    THAC0 14, +1 weapon, -1 difficulty = 14
+Templar's turn
+Templar's turn
+Templar walks out of Khamarr's reach: an attack of opportunity (2 more this round)
+Khamarr attacks Templar with Longsword +1 (1d8+1): d20 = 1 (natural 1), needs 10+ (55%), hits AC 12, target AC 3 -> miss
+    THAC0 14, +1 weapon = 13
+Pethius's turn
+Chosen with Tab: Templar (30 HP), hits on anything but a 1 (95%) - Enter attacks it
+Pethius attacks Templar with Longsword +1 (1d8+1): d20 = 1 (natural 1), hits on anything but a 1 (95%), hits AC 5, target AC 5 -> miss
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+Pethius attacks Templar with Longsword +1 (1d8+1): d20 = 9, hits on anything but a 1 (95%), hits AC -3, target AC 5 -> HIT
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+  Pethius hits Templar for 13: 1d8 = [1] +1 weapon +2 specialized +9 STR 21
+Pethius attacks Templar with Longsword +1 (1d8+1): d20 = 11, hits on anything but a 1 (95%), hits AC -4, target AC 5 -> HIT
+    THAC0 12, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 7
+  Pethius hits Templar for 18: 1d8 = [6] +1 weapon +2 specialized +9 STR 21
+  Templar now 17/30 HP (-13)
+  Templar now 0/30 HP (-17)
+Templar is killed
+XP for Templar (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Chosen with Tab: Templar (30 HP), hits on anything but a 1 (95%) - Enter attacks it
+Zontorra's turn
+Zontorra hides in shadows: d100 = 6, needs 36 or less (73, halved indoors for a ranger) -> hidden
+  Zontorra moves silently: d100 = 37, needs 90 or less -> unheard: their next attack this turn is from behind
+Chosen with Tab: Templar (30 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%) from behind; Metal Short Sword +1 needs 3+ (90%); Wooden Bow hits on anything but a 1 (95%) unseen - Enter attacks it
+Zontorra attacks Templar from behind with Dragonsbane +4 (1d8+4): d20 = 14, hits on anything but a 1 (95%), hits AC -11, target AC 6 -> HIT
+    THAC0 12, +2 from behind, +3 STR, +4 weapon = 3
+  Zontorra hits Templar for 16: 1d8 = [4] +4 weapon +8 STR 20
+Zontorra attacks Templar from behind with Dragonsbane +4 (1d8+4): d20 = 6, hits on anything but a 1 (95%), hits AC -3, target AC 6 -> HIT
+    THAC0 12, +2 from behind, +3 STR, +4 weapon = 3
+  Zontorra hits Templar for 14: 1d8 = [2] +4 weapon +8 STR 20
+  Templar now 14/30 HP (-16)
+  Templar now 0/30 HP (-14)
+Templar is killed
+XP for Templar (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Chosen with Tab: Templar (30 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%), from behind 2+ (95%); Metal Short Sword +1 needs 4+ (85%), from behind 2+ (95%); Wooden Bow needs 4+ (85%) - Enter attacks it
+Templar, on Guard, strikes Zontorra as it steps into reach
+Templar attacks Zontorra with Bone Mace +1 (1d6+2): d20 = 15, needs 12+ (45%), hits AC -1, target AC 2 -> HIT
+    THAC0 14, +1 weapon, -1 difficulty = 14
+  Templar hits Zontorra for 4: 1d6 = [2] +2 weapon
+  Zontorra now 94/116 HP (-4)
+Zontorra attacks Templar with Short Sword +1 (1d6+1): d20 = 4, needs 4+ (85%), hits AC 5, target AC 5 -> HIT
+    THAC0 12, +3 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 9
+  Zontorra hits Templar for 13: 1d6 = [4] +1 weapon +8 STR 20
+  Templar now 17/30 HP (-13)
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 25, needs 88 or less (88, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 69, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Templar (17 HP), Metal Longsword +1 needs 6+ (75%) a backstab; Leather Sling needs 5+ (80%) unseen - Enter attacks it
+Lanthazla attacks Templar BACKSTAB with Longsword +1 (1d8+1): d20 = 17, needs 5+ (80%), hits AC -6, target AC 6 -> HIT
+    THAC0 16, +2 from behind, +2 backstab, +1 weapon = 11
+  Lanthazla hits Templar for 13: 1d8 = [3] +1 weapon +9 backstab (the dice 3 x4 = 12)
+  Templar now 4/30 HP (-13)
+Round 2: Khamarr 29, Zontorra 29, Templar 27, Lanthazla 26, Pethius 26, Templar 25, Templar 21
+    Khamarr 29 = 20 + 6 (0-9 roll) +3 DEX, tie broken by 61 (0-199 roll)
+    Zontorra 29 = 20 + 6 (0-9 roll) +3 DEX, tie broken by 14 (0-199 roll)
+    Templar 27 = 20 + 7 (0-9 roll)
+    Lanthazla 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 94 (0-199 roll)
+    Pethius 26 = 20 + 3 (0-9 roll) +3 DEX, tie broken by 79 (0-199 roll)
+    Templar 25 = 20 + 5 (0-9 roll)
+    Templar 21 = 20 + 1 (0-9 roll)
+Khamarr's turn
+Chosen with Tab: Templar (4 HP), Metal Longsword +1 needs 8+ (65%); Leather Sling +1 needs 5+ (80%) - Enter attacks it
+Khamarr attacks Templar with Longsword +1 (1d8+1): d20 = 7, needs 8+ (65%), hits AC 6, target AC 5 -> miss
+    THAC0 14, +1 weapon = 13
+Zontorra's turn
+Zontorra can't hide in shadows: Templar is right beside them
+Chosen with Tab: Templar (4 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%); Metal Short Sword +1 needs 4+ (85%) - Enter attacks it
+Zontorra attacks Templar with Dragonsbane +4 (1d8+4): d20 = 6, hits on anything but a 1 (95%), hits AC -1, target AC 5 -> HIT
+    THAC0 12, +3 STR, +4 weapon = 5
+  Zontorra hits Templar for 15: 1d8 = [3] +4 weapon +8 STR 20
+  Templar now 0/30 HP (-4)
+Templar is killed
+XP for Templar (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Chosen with Tab: Templar (30 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%); Metal Short Sword +1 needs 3+ (90%); Wooden Bow needs 3+ (90%) - Enter attacks it
+Templar, on Guard, strikes Zontorra as it steps into reach
+Templar attacks Zontorra with Bone Mace +1 (1d6+2): d20 = 12, needs 12+ (45%), hits AC 2, target AC 2 -> HIT
+    THAC0 14, +1 weapon, -1 difficulty = 14
+  Templar hits Zontorra for 4: 1d6 = [2] +2 weapon
+Zontorra attacks Templar with Dragonsbane +4 (1d8+4): d20 = 8, hits on anything but a 1 (95%), hits AC -3, target AC 5 -> HIT
+    THAC0 12, +3 STR, +4 weapon = 5
+  Zontorra hits Templar for 16: 1d8 = [4] +4 weapon +8 STR 20
+  Zontorra now 90/116 HP (-4)
+Zontorra attacks Templar with Short Sword +1 (1d6+1): d20 = 14, needs 4+ (85%), hits AC -5, target AC 5 -> HIT
+    THAC0 12, +3 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 9
+  Zontorra hits Templar for 11: 1d6 = [2] +1 weapon +8 STR 20
+  Templar now 14/30 HP (-16)
+Chosen with Tab: Templar (30 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%); Metal Short Sword +1 needs 3+ (90%); Wooden Bow needs 3+ (90%) - Enter attacks it
+  Templar now 3/30 HP (-11)
+Templar's turn
+Templar attacks Khamarr with Bone Mace +1 (1d6+2): d20 = 17, needs 8+ (65%), hits AC -3, target AC 6 -> HIT
+    THAC0 14, +1 weapon, -1 difficulty = 14
+  Templar hits Khamarr for 8: 1d6 = [6] +2 weapon
+  Khamarr now 40/73 HP (-8)
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 98, needs 88 or less (88, out of the sun) -> seen
+Chosen with Tab: Templar (30 HP), Metal Longsword +1 needs 9+ (60%); Leather Sling needs 6+ (75%) - Enter attacks it
+Lanthazla attacks Templar with Longsword +1 (1d8+1): d20 = 9, needs 10+ (55%), hits AC 6, target AC 5 -> miss
+    THAC0 16, +1 weapon = 15
+Pethius's turn
+Chosen with Tab: Templar (3 HP), Metal Longsword +1 hits on anything but a 1 (95%), from behind 2+ (95%); Wooden Bow needs 3+ (90%) - Enter attacks it
+Pethius attacks Templar with Longsword +1 (1d8+1): d20 = 10, hits on anything but a 1 (95%), hits AC -4, target AC 5 -> HIT
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+  Pethius hits Templar for 13: 1d8 = [1] +1 weapon +2 specialized +9 STR 21
+  Templar now 0/30 HP (-3)
+Templar is killed
+XP for Templar (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Chosen with Tab: Templar (30 HP), Metal Longsword +1 hits on anything but a 1 (95%), from behind 2+ (95%); Wooden Bow needs 3+ (90%) - Enter attacks it
+Round 3: Pethius 29, Khamarr 26, Lanthazla 25, Zontorra 24, Templar 21
+    Pethius 29 = 20 + 6 (0-9 roll) +3 DEX
+    Khamarr 26 = 20 + 3 (0-9 roll) +3 DEX
+    Lanthazla 25 = 20 + 1 (0-9 roll) +4 DEX
+    Zontorra 24 = 20 + 1 (0-9 roll) +3 DEX
+    Templar 21 = 20 + 1 (0-9 roll)
+Pethius's turn
+Chosen with Tab: Templar (30 HP), Metal Longsword +1 hits on anything but a 1 (95%); Wooden Bow needs 3+ (90%) - Enter attacks it
+Pethius attacks Templar with Longsword +1 (1d8+1): d20 = 15, hits on anything but a 1 (95%), hits AC -9, target AC 5 -> HIT
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+  Pethius hits Templar for 19: 1d8 = [7] +1 weapon +2 specialized +9 STR 21
+Pethius attacks Templar with Longsword +1 (1d8+1): d20 = 6, hits on anything but a 1 (95%), hits AC 0, target AC 5 -> HIT
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+  Pethius hits Templar for 13: 1d8 = [1] +1 weapon +2 specialized +9 STR 21
+  Templar now 11/30 HP (-19)
+  Templar now 0/30 HP (-11)
+Templar is killed
+XP for Templar (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Fight over: 3 rounds, 5 kills; the party dealt 150 damage and took 22
+    Khamarr: 0 of 3 attacks hit, took 8
+    Pethius: 5 of 6 attacks hit, 63 dealt, 3 kills, took 6
+    Zontorra: 6 of 6 attacks hit, 74 dealt, 2 kills, took 8
+    Lanthazla: 1 of 2 attacks hit, 13 dealt
+Autosave: "Auto 18 Octavus, 04:16 fight" (the QUICK page, slot 10)
+~ Cure Serious Wounds: 2d8 = [2 + 7] +1 = 10
+~   Lanthazla regains 10 HP from Cure Serious Wounds, now 50/53 HP
+~ Cure Serious Wounds: 2d8 = [8 + 2] +1 = 11
+~   Zontorra regains 11 HP from Cure Serious Wounds, now 101/116 HP
+~ Cure Serious Wounds: 2d8 = [8 + 1] +1 = 10
+~   Zontorra regains 10 HP from Cure Serious Wounds, now 111/116 HP
+~     Heal: 1d4 = 3: healed to all but 3 of its hit points
+~   Pethius now 111/114 HP (+39)
+~     Heal: 1d4 = 4: healed to all but 4 of its hit points
+~   Khamarr now 69/73 HP (+29)
+~ Message: GAME SAVED

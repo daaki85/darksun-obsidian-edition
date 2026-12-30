@@ -1,0 +1,111 @@
+T[0] A fiery wraith rises up from the floor.
+T[0] The flames gather into a woman's form. A voice speaks from a fiery mouth.
+T[10168] You there. Go back to the sewer that spawned you. You cannot pass.
+    1. I'm Pethius.
+    2.   Who are you?
+    3.   Try to stop me.
+    4.   Don't worry. I don't WANT to go further.
+    5. Nice chatting with you. Goodbye.
+T[10168] I am Raenika, second-in-command and Mistress of the Garden of His Welcome Arrival.
+T[10168] You may slink away now, properly dismayed.
+    1. I'm Pethius.
+    2.   Why do you keep a Garden?
+    3.   Who's getting the welcome arrival?
+    4. Nice chatting with you. Goodbye.
+T[10168] I care not what you call yourself. We shall not put it on your tombstone.
+T[10168] Indeed, we will bury your broken body in my Garden, and the roots shall feast on your forgotten bones.
+    1.   Why do you keep a Garden?
+    2.   Who's getting the welcome arrival?
+    3. Nice chatting with you. Goodbye.
+T[10168] If you only knew, you would surely regret your first step into this dark domain.
+T[10168] But I grow weary of talk.
+~ Wall of Fire damage: 2d6 = [6 + 3] +10 = 19 (2d6 + 1 for each caster level: 10 at caster level 10)
+~ Wall of Fire damage: 2d6 = [2 + 1] +10 = 13 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Pethius takes 19 from Wall of Fire, now 95/114 HP
+~   Zontorra takes 13 from Wall of Fire, now 103/116 HP
+~ Wall of Fire damage: 2d6 = [1 + 4] +10 = 15 (2d6 + 1 for each caster level: 10 at caster level 10)
+~ Wall of Fire damage: 2d6 = [2 + 2] +10 = 14 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Khamarr takes 15 from Wall of Fire, now 3/73 HP
+~   Lanthazla takes 14 from Wall of Fire, now 39/53 HP
+~ Flaming Arrow damage: 5d6 = [6 + 2 + 3 + 5 + 2] = 18
+~   Pethius takes 18 from Flaming Arrow, now 77/114 HP
+~ Pebble to Boulder damage: 3d6 = [3 + 3 + 6] +8 = 20
+~   Pethius takes 20 from Pebble to Boulder, now 57/114 HP
+Round 1: Khamarr 32, Defiler 29, Defiler 29, Lanthazla 29, Defiler 28, Defiler 28, Pethius 26, Zontorra 25, Defiler 23
+    Khamarr 32 = 20 + 9 (0-9 roll) +3 DEX
+    Defiler 29 = 20 + 8 (0-9 roll) +1 DEX, tie broken by 187 (0-199 roll)
+    Defiler 29 = 20 + 8 (0-9 roll) +1 DEX, tie broken by 180 (0-199 roll)
+    Lanthazla 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 104 (0-199 roll)
+    Defiler 28 = 20 + 7 (0-9 roll) +1 DEX, tie broken by 100 (0-199 roll)
+    Defiler 28 = 20 + 7 (0-9 roll) +1 DEX, tie broken by 26 (0-199 roll)
+    Pethius 26 = 20 + 3 (0-9 roll) +3 DEX
+    Zontorra 25 = 20 + 2 (0-9 roll) +3 DEX
+    Defiler 23 = 20 + 2 (0-9 roll) +1 DEX
+Wall of Fire damage: 2d6 = [3 + 4] +10 = 17 (2d6 + 1 for each caster level: 10 at caster level 10)
+  Khamarr takes 3 from Wall of Fire (all it had: 17 rolled), now 0/73 HP
+Khamarr has died
+Defiler's turn
+Defiler's turn
+Defiler attacks Pethius with Bone Dagger (1d4): d20 = 15, needs 17+ (20%), hits AC 3, target AC 1 -> miss
+    THAC0 16, -1 bone, -1 difficulty = 18
+Wall of Fire damage: 2d6 = [1 + 4] +10 = 15 (2d6 + 1 for each caster level: 10 at caster level 10)
+  Lanthazla takes 15 from Wall of Fire, now 24/53 HP
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 35, needs 88 or less (88, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 91, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Flaming Arrow damage: 5d6 = [2 + 4 + 4 + 3 + 6] = 19
+  Lanthazla takes 19 from Flaming Arrow, now 5/53 HP
+Flaming Arrow damage: 5d6 = [2 + 2 + 4 + 4 + 6] = 18
+  Lanthazla takes 5 from Flaming Arrow (all it had: 18 rolled), now 0/53 HP
+Lanthazla has died
+Fireball damage: 10d6 = [5 + 6 + 6 + 4 + 4 + 3 + 5 + 1 + 3 + 6] = 43 (1d6 for each caster level: 10 at caster level 10)
+Lanthazla's saving throw vs Fireball from a trap (spell): d20 = 13 +5 DEX 21 dodging = 18, needs 10 (80% to save) -> saved: half damage, 21 of 43
+Fireball damage: 10d6 = [3 + 2 + 1 + 4 + 2 + 1 + 2 + 1 + 1 + 4] = 21 (1d6 for each caster level: 10 at caster level 10)
+Pethius's saving throw vs Fireball from a trap (spell): d20 = 11 +4 DEX 19 dodging = 15, needs 11 (70% to save) -> saved: half damage, 10 of 21
+Fireball damage: 10d6 = [1 + 2 + 1 + 2 + 4 + 4 + 6 + 5 + 3 + 5] = 33 (1d6 for each caster level: 10 at caster level 10)
+Defiler's saving throw vs Fireball from a trap (spell): d20 = 6 +2 DEX 16 dodging = 8, needs 8 (75% to save) -> saved: half damage, 16 of 33
+  Pethius takes 10 from Fireball, now 47/114 HP
+Fireball damage: 10d6 = [3 + 2 + 3 + 1 + 2 + 5 + 2 + 5 + 2 + 4] = 29 (1d6 for each caster level: 10 at caster level 10)
+Khamarr's saving throw vs Fireball from a trap (spell): d20 = 3 +2 druid against fire and electricity +4 DEX 19 dodging = 9, needs 11 (80% to save) -> failed: full damage, 29
+  Defiler takes 16 from Fireball, now 5/21 HP
+Defiler's turn
+Fireball damage: 10d6 = [6 + 5 + 1 + 2 + 5 + 1 + 1 + 5 + 1 + 5] = 32 (1d6 for each caster level: 10 at caster level 10)
+Khamarr's saving throw vs Fireball from Defiler (spell): d20 = 10 +2 druid against fire and electricity +4 DEX 19 dodging = 16, needs 11 (80% to save) -> saved: half damage, 16 of 32
+Fireball damage: 10d6 = [6 + 3 + 3 + 1 + 2 + 3 + 5 + 3 + 3 + 6] = 35 (1d6 for each caster level: 10 at caster level 10)
+Pethius's saving throw vs Fireball from Defiler (spell): d20 = 8 +4 DEX 19 dodging = 12, needs 11 (70% to save) -> saved: half damage, 17 of 35
+Fireball damage: 10d6 = [4 + 1 + 3 + 4 + 3 + 3 + 4 + 5 + 6 + 3] = 36 (1d6 for each caster level: 10 at caster level 10)
+Lanthazla's saving throw vs Fireball from Defiler (spell): d20 = 1 (natural 1) -> failed: full damage, 36
+  Pethius takes 17 from Fireball, now 30/114 HP
+Fireball damage: 10d6 = [1 + 1 + 1 + 6 + 4 + 4 + 1 + 5 + 3 + 1] = 27 (1d6 for each caster level: 10 at caster level 10)
+Defiler's saving throw vs Fireball from Defiler (spell): d20 = 7 +2 DEX 16 dodging = 9, needs 8 (75% to save) -> saved: half damage, 13 of 27
+  Defiler takes 5 from Fireball (all it had: 27 rolled), now 0/21 HP
+Defiler is killed
+Fireball damage: 10d6 = [4 + 6 + 4 + 1 + 5 + 3 + 6 + 5 + 3 + 2] = 39 (1d6 for each caster level: 10 at caster level 10)
+Zontorra's saving throw vs Fireball from Defiler (spell): d20 = 19 +4 DEX 20 dodging = 23, needs 11 (70% to save) -> saved: half damage, 19 of 39
+XP for Defiler (worth 8,000):
+  Pethius +4,400 XP (+400 bonus: Gladiator, STR 21)
+  Zontorra +4,400 XP (+400 bonus: Ranger, STR 20 DEX 20 WIS 18)
+T[10061] That slow-witted fool deserved to die. You will not find the others so easy to kill!
+  Zontorra takes 19 from Fireball, now 84/116 HP
+Defiler's turn
+Chain Lightning damage: 10d6 = [6 + 4 + 3 + 5 + 6 + 4 + 1 + 5 + 5 + 3] = 42 (1d6 for each caster level: 10 at caster level 10)
+Lanthazla's saving throw vs Chain Lightning from Defiler (spell): d20 = 17 +5 DEX 21 dodging = 22, needs 10 (80% to save) -> saved: half damage, 21 of 42
+Chain Lightning damage: 10d6 = [6 + 1 + 6 + 5 + 1 + 3 + 5 + 2 + 6 + 3] = 38 (1d6 for each caster level: 10 at caster level 10)
+Pethius's saving throw vs Chain Lightning from Defiler (spell): d20 = 3 +4 DEX 19 dodging = 7, needs 11 (70% to save) -> failed: full damage, 38
+  Pethius takes 30 from Chain Lightning (all it had: 38 rolled), now 0/114 HP
+Pethius falls Out Cold, bleeding at -8 HP (dies at -10)
+Chain Lightning damage: 10d6 = [6 + 5 + 3 + 2 + 6 + 4 + 6 + 6 + 2 + 2] = 42 (1d6 for each caster level: 10 at caster level 10)
+Khamarr's saving throw vs Chain Lightning from Defiler (spell): d20 = 5 +2 druid against fire and electricity +4 DEX 19 dodging = 11, needs 11 (80% to save) -> saved: half damage, 21 of 42
+  Pethius now 1/114 HP (+1)
+Round 2: Zontorra 32, Defiler 30, Defiler 27, Defiler 23, Defiler 22
+    Zontorra 32 = 20 + 9 (0-9 roll) +3 DEX
+    Defiler 30 = 20 + 9 (0-9 roll) +1 DEX
+    Defiler 27 = 20 + 6 (0-9 roll) +1 DEX
+    Defiler 23 = 20 + 2 (0-9 roll) +1 DEX
+    Defiler 22 = 20 + 1 (0-9 roll) +1 DEX
+Fight over: 2 rounds, 1 kill; the party dealt 0 damage and took 118
+    Khamarr: took 3
+    Lanthazla: took 39
+    Pethius: took 57
+    Zontorra: took 19
+Autosave: "Auto 18 Octavus, 04:06 fight" (the QUICK page, slot 7)

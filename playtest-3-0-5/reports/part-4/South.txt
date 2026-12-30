@@ -1,0 +1,193 @@
+T[0] A fiery wraith rises up from the floor.
+T[0] The flames gather into a woman's form. A voice speaks from a fiery mouth.
+T[10168] You there. Go back to the sewer that spawned you. You cannot pass.
+    1. I'm Pethius.
+    2.   Who are you?
+    3.   Try to stop me.
+    4.   Don't worry. I don't WANT to go further.
+    5. Nice chatting with you. Goodbye.
+T[10168] Good! For certain defeat awaits you in my Deadly Garden. An army could try to enter it, yet be defeated.
+    1. I'm Pethius.
+    2.   Why do you keep a Garden?
+    3.   How can a Garden stop an army?
+    4.   Who are you?
+    5. Nice chatting with you. Goodbye.
+T[10168] Beg the Fates that you never learn the answer to that question!
+T[10168] But I grow weary of talk. I tell you, begone!
+Round 1: Zontorra 29, Pethius 28, Templar 26, Gladiator 25, Lanthazla 24, Khamarr 23, Draxan 22, Fighter 21
+    Zontorra 29 = 20 + 6 (0-9 roll) +3 DEX
+    Pethius 28 = 20 + 5 (0-9 roll) +3 DEX
+    Templar 26 = 20 + 5 (0-9 roll) +1 DEX
+    Gladiator 25 = 20 + 3 (0-9 roll) +2 DEX
+    Lanthazla 24 = 20 + 0 (0-9 roll) +4 DEX
+    Khamarr 23 = 20 + 0 (0-9 roll) +3 DEX
+    Draxan 22 = 20 + 1 (0-9 roll) +1 DEX
+    Fighter 21 = 20 + 0 (0-9 roll) +1 DEX
+Zontorra's turn
+Zontorra hides in shadows: d100 = 45, needs 36 or less (73, halved indoors for a ranger) -> seen
+Chosen with Tab: Fighter (37 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%); Metal Short Sword +1 needs 4+ (85%); Wooden Bow needs 4+ (85%) - Enter attacks it
+Zontorra can't reach Fighter this turn. To shoot, right-click until you have the attack pointer
+Chosen with Tab: Templar (30 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%); Metal Short Sword +1 needs 5+ (80%); Wooden Bow needs 5+ (80%) - Enter attacks it
+Zontorra can't reach Templar this turn. To shoot, right-click until you have the attack pointer
+Chosen with Tab: Gladiator (35 HP), Metal Dragonsbane +4 needs 4+ (85%); Metal Short Sword +1 needs 8+ (65%); Wooden Bow needs 8+ (65%) - Enter attacks it
+Zontorra can't reach Gladiator this turn. To shoot, right-click until you have the attack pointer
+Chosen with Tab: Draxan (37 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%); Metal Short Sword +1 needs 6+ (75%); Wooden Bow needs 6+ (75%) - Enter attacks it
+Zontorra can't reach Draxan this turn. To shoot, right-click until you have the attack pointer
+Chosen with Tab: Fighter (37 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%); Metal Short Sword +1 needs 4+ (85%); Wooden Bow needs 4+ (85%) - Enter attacks it
+Zontorra can't reach Fighter this turn. To shoot, right-click until you have the attack pointer
+Pethius's turn
+Chosen with Tab: Gladiator (35 HP), Metal Longsword +1 needs 5+ (80%); Metal Longsword +1 needs 6+ (75%); Wooden Bow needs 7+ (70%) - Enter attacks it
+Pethius attacks Gladiator with Longsword +1 (1d8+1): d20 = 13, needs 4+ (85%), hits AC -7, target AC 2 -> HIT
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+  Pethius hits Gladiator for 15: 1d8 = [3] +1 weapon +2 specialized +9 STR 21
+Pethius attacks Gladiator with Longsword +1 (1d8+1): d20 = 20 (natural 20), needs 4+ (85%), hits AC -14, target AC 2 -> HIT
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+  Pethius hits Gladiator for 20: 1d8 = [8] +1 weapon +2 specialized +9 STR 21
+  Gladiator now 20/35 HP (-15)
+  Gladiator now 0/35 HP (-20)
+Gladiator is killed
+XP for Gladiator (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Chosen with Tab: Templar (30 HP), Metal Longsword +1 hits on anything but a 1 (95%); Metal Longsword +1 needs 3+ (90%) - Enter attacks it
+Pethius attacks Templar with Longsword +1 (1d8+1): d20 = 1 (natural 1), needs 3+ (90%), hits AC 6, target AC 4 -> miss
+    THAC0 12, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 7
+Templar walks out of Pethius's reach: an attack of opportunity (3 more this round)
+Templar's turn
+Pethius attacks Templar with Longsword +1 (1d8+1): d20 = 9, hits on anything but a 1 (95%), hits AC -3, target AC 4 -> HIT
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+  Pethius hits Templar for 16: 1d8 = [4] +1 weapon +2 specialized +9 STR 21
+Templar attacks Pethius with Leather Staff Sling (1d4): d20 = 15, needs 13+ (40%), hits AC -1, target AC 1 -> HIT
+    THAC0 14, +1 DEX, -1 difficulty = 14
+  Templar hits Pethius for 2: 1d3 = [2] (1d3 instead of 1d4: a stinkpot)
+  Templar now 14/30 HP (-16)
+Pethius's saving throw vs a stinkpot from Templar (paralysis/poison/death): d20 = 1 (natural 1) -> failed: nauseated
+    Templar's stinkpot: Pethius is nauseated, -2 to hit for 1d3+1 = 1 + 1 = 2 rounds
+  Pethius now 112/114 HP (-2)
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 10, needs 88 or less (88, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 26, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Templar gives Nauseated to Pethius: -2 to hit (a staff sling's stinkpot)
+Chosen with Tab: Draxan (37 HP), Metal Longsword +1 needs 6+ (75%) a backstab; Leather Sling needs 5+ (80%) unseen - Enter attacks it
+Lanthazla attacks Draxan BACKSTAB with Longsword +1 (1d8+1): d20 = 16, needs 6+ (75%), hits AC -5, target AC 5 -> HIT
+    THAC0 16, +2 from behind, +2 backstab, +1 weapon = 11
+  Lanthazla hits Draxan for 5: 1d8 = [1] +1 weapon +3 backstab (the dice 1 x4 = 4)
+  Draxan now 32/37 HP (-5)
+Khamarr's turn
+Chosen with Tab: Draxan (32 HP), Metal Longsword +1 needs 10+ (55%), from behind 6+ (75%); Leather Sling +1 needs 7+ (70%) - Enter attacks it
+Khamarr attacks Draxan with Longsword +1 (1d8+1): d20 = 12, needs 10+ (55%), hits AC 1, target AC 3 -> HIT
+    THAC0 14, +1 weapon = 13
+  Khamarr hits Draxan for 4: 1d8 = [2] +1 weapon +1 STR 16
+  Draxan now 28/37 HP (-4)
+Draxan's turn
+Draxan attacks Khamarr with Wooden Trikal (1d10): d20 = 18, needs 9+ (60%), hits AC -3, target AC 6 -> HIT
+    THAC0 12, +1 STR, -3 wooden, -1 difficulty = 15
+  Draxan hits Khamarr for 3: 1d10 = [4] -2 wooden +1 STR 17
+Draxan attacks Khamarr with Wooden Trikal (1d10): d20 = 8, needs 9+ (60%), hits AC 7, target AC 6 -> miss
+    THAC0 12, +1 STR, -3 wooden, -1 difficulty = 15
+  Khamarr now 63/73 HP (-3)
+Fighter's turn
+Fighter attacks Zontorra with Obsidian Great Axe (1d10): d20 = 14, needs 12+ (45%), hits AC 0, target AC 2 -> HIT
+    THAC0 12, +1 STR, -2 obsidian, -1 difficulty = 14
+  Fighter hits Zontorra for 3: 1d10 = [3] -1 obsidian +1 STR 17
+Fighter attacks Zontorra with Obsidian Great Axe (1d10): d20 = 11, needs 12+ (45%), hits AC 3, target AC 2 -> miss
+    THAC0 12, +1 STR, -2 obsidian, -1 difficulty = 14
+  Zontorra now 113/116 HP (-3)
+Round 2: Pethius 32, Lanthazla 30, Templar 26, Khamarr 25, Draxan 24, Zontorra 23, Fighter 21
+    Pethius 32 = 20 + 9 (0-9 roll) +3 DEX
+    Lanthazla 30 = 20 + 6 (0-9 roll) +4 DEX
+    Templar 26 = 20 + 6 (0-9 roll)
+    Khamarr 25 = 20 + 2 (0-9 roll) +3 DEX
+    Draxan 24 = 20 + 3 (0-9 roll) +1 DEX
+    Zontorra 23 = 20 + 0 (0-9 roll) +3 DEX
+    Fighter 21 = 20 + 0 (0-9 roll) +1 DEX
+Chosen with Tab: Draxan (28 HP), Metal Longsword +1 needs 5+ (80%); Metal Longsword +1 needs 6+ (75%); Wooden Bow needs 7+ (70%) - Enter attacks it
+Pethius's turn
+Pethius attacks Draxan with Longsword +1 (1d8+1): d20 = 5, needs 5+ (80%), hits AC 3, target AC 3 -> HIT
+    THAC0 12, +4 STR, +1 weapon, +1 specialized, -2 Nauseated = 8
+  Pethius hits Draxan for 20: 1d8 = [8] +1 weapon +2 specialized +9 STR 21
+Pethius attacks Draxan with Longsword +1 (1d8+1): d20 = 1 (natural 1), needs 5+ (80%), hits AC 7, target AC 3 -> miss
+    THAC0 12, +4 STR, +1 weapon, +1 specialized, -2 Nauseated = 8
+  Draxan now 8/37 HP (-20)
+Pethius attacks Draxan with Longsword +1 (1d8+1): d20 = 12, needs 6+ (75%), hits AC -3, target AC 3 -> HIT
+    THAC0 12, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized, -2 Nauseated = 9
+  Pethius hits Draxan for 16: 1d8 = [4] +1 weapon +2 specialized +9 STR 21
+  Draxan now 0/37 HP (-8)
+Draxan is killed
+XP for Draxan (worth 3,000):
+  Pethius +825 XP (+75 bonus: Gladiator, STR 21)
+  Zontorra +825 XP (+75 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +750 XP
+  Lanthazla +412 XP (+37 bonus: Preserver, INT 19; Thief, DEX 21)
+Chosen with Tab: Templar (14 HP), Metal Longsword +1 hits on anything but a 1 (95%); Metal Longsword +1 needs 3+ (90%) - Enter attacks it
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 26, needs 88 or less (88, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 44, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Templar (14 HP), Metal Longsword +1 needs 5+ (80%) a backstab; Leather Sling needs 4+ (85%) unseen - Enter attacks it
+Lanthazla attacks Templar BACKSTAB with Longsword +1 (1d8+1): d20 = 8, needs 5+ (80%), hits AC 3, target AC 6 -> HIT
+    THAC0 16, +2 from behind, +2 backstab, +1 weapon = 11
+  Lanthazla hits Templar for 5: 1d8 = [1] +1 weapon +3 backstab (the dice 1 x4 = 4)
+  Templar now 9/30 HP (-5)
+Templar's turn
+Templar attacks Pethius with Obsidian Longsword (1d8): d20 = 20 (natural 20), needs 16+ (25%), hits AC -3, target AC 1 -> HIT
+    THAC0 14, -2 obsidian, -1 difficulty = 17
+  Templar hits Pethius for 1: 1d8 = [1] -1 obsidian (raised to the minimum of 1)
+  Pethius now 111/114 HP (-1)
+Khamarr's turn
+Chosen with Tab: Templar (9 HP), Metal Longsword +1 needs 7+ (70%), from behind 5+ (80%); Leather Sling +1 needs 4+ (85%) - Enter attacks it
+Khamarr attacks Templar with Longsword +1 (1d8+1): d20 = 4, needs 7+ (70%), hits AC 9, target AC 6 -> miss
+    THAC0 14, +1 weapon = 13
+Zontorra's turn
+Zontorra can't hide in shadows: Fighter is right beside them
+Chosen with Tab: Fighter (37 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%); Metal Short Sword +1 needs 4+ (85%) - Enter attacks it
+Zontorra attacks Fighter with Dragonsbane +4 (1d8+4): d20 = 11, hits on anything but a 1 (95%), hits AC -6, target AC 4 -> HIT
+    THAC0 12, +3 STR, +4 weapon = 5
+  Zontorra hits Fighter for 15: 1d8 = [3] +4 weapon +8 STR 20
+Zontorra attacks Fighter with Dragonsbane +4 (1d8+4): d20 = 2, hits on anything but a 1 (95%), hits AC 3, target AC 4 -> HIT
+    THAC0 12, +3 STR, +4 weapon = 5
+  Zontorra hits Fighter for 16: 1d8 = [4] +4 weapon +8 STR 20
+  Fighter now 22/37 HP (-15)
+Zontorra attacks Fighter with Short Sword +1 (1d6+1): d20 = 20 (natural 20), needs 5+ (80%), hits AC -11, target AC 4 -> HIT
+    THAC0 12, +3 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 9
+  Zontorra hits Fighter for 14: 1d6 = [5] +1 weapon +8 STR 20
+  Fighter now 6/37 HP (-16)
+  Fighter now 0/37 HP (-6)
+Fighter is killed
+Chosen with Tab: Templar (9 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%), from behind 2+ (95%); Metal Short Sword +1 needs 3+ (90%), from behind 2+ (95%); Wooden Bow needs 3+ (90%) - Enter attacks it
+Nauseated ends on Pethius
+XP for Fighter (worth 3,000):
+  Pethius +825 XP (+75 bonus: Gladiator, STR 21)
+  Zontorra +825 XP (+75 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +750 XP
+  Lanthazla +412 XP (+37 bonus: Preserver, INT 19; Thief, DEX 21)
+Round 3: Zontorra 30, Pethius 29, Khamarr 26, Lanthazla 26, Templar 25
+    Zontorra 30 = 20 + 7 (0-9 roll) +3 DEX
+    Pethius 29 = 20 + 6 (0-9 roll) +3 DEX
+    Khamarr 26 = 20 + 3 (0-9 roll) +3 DEX, tie broken by 44 (0-199 roll)
+    Lanthazla 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 29 (0-199 roll)
+    Templar 25 = 20 + 5 (0-9 roll)
+Zontorra's turn
+Zontorra hides in shadows: d100 = 27, needs 36 or less (73, halved indoors for a ranger) -> hidden
+  Zontorra moves silently: d100 = 54, needs 90 or less -> unheard: their next attack this turn is from behind
+Zontorra can't reach Templar this turn. To shoot, right-click until you have the attack pointer
+Chosen with Tab: Templar (9 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%) from behind; Metal Short Sword +1 needs 3+ (90%); Wooden Bow hits on anything but a 1 (95%) unseen - Enter attacks it
+Pethius's turn
+Chosen with Tab: Templar (9 HP), hits on anything but a 1 (95%) - Enter attacks it
+Pethius attacks Templar with Longsword +1 (1d8+1): d20 = 10, hits on anything but a 1 (95%), hits AC -4, target AC 6 -> HIT
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+  Pethius hits Templar for 15: 1d8 = [3] +1 weapon +2 specialized +9 STR 21
+  Templar now 0/30 HP (-9)
+Templar is killed
+XP for Templar (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Fight over: 3 rounds, 4 kills; the party dealt 139 damage and took 9
+    Pethius: 6 of 8 attacks hit, 88 dealt, 3 kills, took 3
+    Lanthazla: 2 of 2 attacks hit, 10 dealt
+    Khamarr: 1 of 2 attacks hit, 4 dealt, took 3
+    Zontorra: 3 of 3 attacks hit, 37 dealt, 1 kill, took 3
+Autosave: "Auto 18 Octavus, 04:08 fight" (the QUICK page, slot 9)

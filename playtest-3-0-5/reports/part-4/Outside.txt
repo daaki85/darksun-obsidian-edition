@@ -1,0 +1,51 @@
+T[0] There is barely room in the cabinet for all of you. Get in the cabinet?
+    1. Yes
+    2. No
+~ Message: NO LINE OF SIGHT
+T[0] In front of you is a passage. Go through it?
+    1. Yes
+    2. No
+T[0] In front of you is a passage. Go through it?
+    1. Yes
+    2. No
+~ Lightning Bolt damage: 10d6 = [3 + 2 + 4 + 3 + 4 + 5 + 3 + 3 + 2 + 6] = 35 (1d6 for each caster level: 10 at caster level 10)
+~ Defiler's saving throw vs Lightning Bolt from a trap (spell): d20 = 15 +2 DEX 16 dodging = 17, needs 8 (75% to save) -> saved: half damage, 17 of 35
+~   Defiler takes 17 from Lightning Bolt, now 4/21 HP
+Round 1: Khamarr 31, Zontorra 30, Defiler 29, Lanthazla 26, Pethius 25, Defiler 22
+    Khamarr 31 = 20 + 8 (0-9 roll) +3 DEX
+    Zontorra 30 = 20 + 7 (0-9 roll) +3 DEX
+    Defiler 29 = 20 + 8 (0-9 roll) +1 DEX
+    Lanthazla 26 = 20 + 2 (0-9 roll) +4 DEX
+    Pethius 25 = 20 + 2 (0-9 roll) +3 DEX
+    Defiler 22 = 20 + 1 (0-9 roll) +1 DEX
+Khamarr's turn
+Chosen with Tab: Defiler (4 HP), Metal Longsword +1 needs 7+ (70%); Leather Sling +1 needs 4+ (85%) - Enter attacks it
+Khamarr attacks Defiler with Longsword +1 (1d8+1): d20 = 7, needs 7+ (70%), hits AC 6, target AC 6 -> HIT
+    THAC0 14, +1 weapon = 13
+  Khamarr hits Defiler for 7: 1d8 = [5] +1 weapon +1 STR 16
+  Defiler now 0/21 HP (-4)
+Defiler is killed
+XP for Defiler (worth 8,000):
+  Pethius +2,200 XP (+200 bonus: Gladiator, STR 21)
+  Zontorra +2,200 XP (+200 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +2,000 XP
+  Lanthazla +1,100 XP (+100 bonus: Preserver, INT 19; Thief, DEX 21)
+Zontorra's turn
+Zontorra hides in shadows: d100 = 38, needs 40 or less (80, halved indoors for a ranger) -> hidden
+  Zontorra moves silently: d100 = 53, needs 95 or less -> unheard: their next attack this turn is from behind
+Chosen with Tab: Defiler (3 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%) from behind; Metal Short Sword +1 hits on anything but a 1 (95%); Wooden Bow hits on anything but a 1 (95%) unseen - Enter attacks it
+Zontorra attacks Defiler from behind with Dragonsbane +4 (1d8+4): d20 = 17, hits on anything but a 1 (95%), hits AC -15, target AC 8 -> HIT
+    THAC0 11, +2 from behind, +3 STR, +4 weapon = 2
+  Zontorra hits Defiler for 13: 1d8 = [1] +4 weapon +8 STR 20
+  Defiler now 0/21 HP (-3)
+Defiler is killed
+Pethius's turn
+XP for Defiler (worth 8,000):
+  Pethius +2,200 XP (+200 bonus: Gladiator, STR 21)
+  Zontorra +2,200 XP (+200 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +2,000 XP
+  Lanthazla +1,100 XP (+100 bonus: Preserver, INT 19; Thief, DEX 21)
+Fight over: 1 round, 2 kills; the party dealt 7 damage and took 0
+    Khamarr: 1 of 1 attacks hit, 4 dealt, 1 kill
+    Zontorra: 1 of 1 attacks hit, 3 dealt, 1 kill
+Autosave: "Auto 18 Octavus, 04:28 fight" (the QUICK page, slot 7)

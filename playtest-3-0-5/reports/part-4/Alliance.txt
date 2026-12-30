@@ -1,0 +1,139 @@
+T[0] The stairs lead down into an underground building. Do you enter?
+    1. Yes
+    2. No
+~   VA Guard now 22/37 HP (-15)
+~   VA Guard now 15/37 HP (-22)
+~ Wall of Fire damage: 2d6 = [3 + 1] +10 = 14 (2d6 + 1 for each caster level: 10 at caster level 10)
+~ Wall of Fire damage: 2d6 = [5 + 3] +10 = 18 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   VA Guard takes 14 from Wall of Fire, now 8/37 HP
+~   VA Guard takes 15 from Wall of Fire (all it had: 18 rolled), now 0/37 HP
+~ VA Guard is killed
+~ Wall of Fire damage: 2d6 = [3 + 2] +10 = 15 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   VA Member takes 15 from Wall of Fire, now 6/21 HP
+Round 1: Pethius 31, Lanthazla 30, Zontorra 28, Draxan 28, Draxan 27, VA Member 27, Khamarr 26, VA Guard 24, Draxan 22, Draxan 22
+    Pethius 31 = 20 + 8 (0-9 roll) +3 DEX
+    Lanthazla 30 = 20 + 6 (0-9 roll) +4 DEX
+    Zontorra 28 = 20 + 5 (0-9 roll) +3 DEX, tie broken by 182 (0-199 roll)
+    Draxan 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 139 (0-199 roll)
+    Draxan 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 122 (0-199 roll)
+    VA Member 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 41 (0-199 roll)
+    Khamarr 26 = 20 + 3 (0-9 roll) +3 DEX
+    VA Guard 24 = 20 + 3 (0-9 roll) +1 DEX
+    Draxan 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 142 (0-199 roll)
+    Draxan 22 = 20 + 2 (0-9 roll), tie broken by 58 (0-199 roll)
+Pethius's turn
+Chosen with Tab: Draxan (30 HP), hits on anything but a 1 (95%) - Enter attacks it
+Pethius attacks Draxan with Longsword +1 (1d8+1): d20 = 13, hits on anything but a 1 (95%), hits AC -8, target AC 7 -> HIT
+    THAC0 11, +4 STR, +1 weapon, +1 specialized = 5
+  Pethius hits Draxan for 15: 1d8 = [3] +1 weapon +2 specialized +9 STR 21
+Pethius attacks Draxan with Longsword +1 (1d8+1): d20 = 6, hits on anything but a 1 (95%), hits AC -1, target AC 7 -> HIT
+    THAC0 11, +4 STR, +1 weapon, +1 specialized = 5
+  Pethius hits Draxan for 16: 1d8 = [4] +1 weapon +2 specialized +9 STR 21
+  Draxan now 15/30 HP (-15)
+  Draxan now 0/30 HP (-15)
+Draxan is killed
+Chosen with Tab: Draxan (35 HP), Metal Longsword +1 needs 4+ (85%); Metal Longsword +1 needs 5+ (80%); Wooden Bow needs 6+ (75%) - Enter attacks it
+XP for Draxan (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Pethius attacks Draxan with Longsword +1 (1d8+1): d20 = 18, needs 4+ (85%), hits AC -12, target AC 2 -> HIT
+    THAC0 11, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 6
+  Pethius hits Draxan for 13: 1d8 = [1] +1 weapon +2 specialized +9 STR 21
+  Draxan now 22/35 HP (-13)
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 5, needs 95 or less (95, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 53, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Draxan (22 HP), Metal Longsword +1 needs 4+ (85%) a backstab; Leather Sling needs 3+ (90%) unseen - Enter attacks it
+Lanthazla attacks Draxan BACKSTAB with Longsword +1 (1d8+1): d20 = 19, needs 4+ (85%), hits AC -9, target AC 6 -> HIT
+    THAC0 15, +2 from behind, +2 backstab, +1 weapon = 10
+  Lanthazla hits Draxan for 25: 1d8 = [6] +1 weapon +18 backstab (the dice 6 x4 = 24)
+  Draxan now 0/35 HP (-22)
+Draxan is killed
+XP for Draxan (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Zontorra's turn
+Zontorra hides in shadows: d100 = 47, needs 40 or less (80, halved indoors for a ranger) -> seen
+Chosen with Tab: Draxan (35 HP), Metal Dragonsbane +4 needs 3+ (90%); Metal Short Sword +1 needs 7+ (70%); Wooden Bow needs 7+ (70%) - Enter attacks it
+Zontorra attacks Draxan with Dragonsbane +4 (1d8+4): d20 = 13, hits on anything but a 1 (95%), hits AC -9, target AC 2 -> HIT
+    THAC0 11, +3 STR, +4 weapon = 4
+  Zontorra hits Draxan for 13: 1d8 = [1] +4 weapon +8 STR 20
+Zontorra attacks Draxan with Dragonsbane +4 (1d8+4): d20 = 10, hits on anything but a 1 (95%), hits AC -6, target AC 2 -> HIT
+    THAC0 11, +3 STR, +4 weapon = 4
+  Zontorra hits Draxan for 15: 1d8 = [3] +4 weapon +8 STR 20
+  Draxan now 22/35 HP (-13)
+Zontorra attacks Draxan with Short Sword +1 (1d6+1): d20 = 20 (natural 20), needs 6+ (75%), hits AC -12, target AC 2 -> HIT
+    THAC0 11, +3 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 8
+  Zontorra hits Draxan for 11: 1d6 = [2] +1 weapon +8 STR 20
+  Draxan now 7/35 HP (-15)
+Chosen with Tab: Draxan (35 HP), Metal Dragonsbane +4 needs 3+ (90%); Metal Short Sword +1 needs 7+ (70%); Wooden Bow needs 7+ (70%) - Enter attacks it
+  Draxan now 0/35 HP (-7)
+Draxan is killed
+Wall of Fire damage: 2d6 = [5 + 3] +10 = 18 (2d6 + 1 for each caster level: 10 at caster level 10)
+  VA Member takes 6 from Wall of Fire (all it had: 18 rolled), now 0/21 HP
+VA Member is killed
+XP for Draxan (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Khamarr's turn
+Chosen with Tab: Draxan (35 HP), Metal Longsword +1 needs 12+ (45%); Leather Sling +1 needs 9+ (60%) - Enter attacks it
+Wall of Fire damage: 2d6 = [4 + 6] +10 = 20 (2d6 + 1 for each caster level: 10 at caster level 10)
+  VA Guard takes 8 from Wall of Fire (all it had: 20 rolled), now 0/37 HP
+VA Guard is killed
+Draxan's turn
+Draxan attacks Lanthazla with Longsword (1d8): d20 = 2, needs 5+ (80%), hits AC 8, target AC 5 -> miss
+    THAC0 13, +4 STR, -1 difficulty = 10
+Draxan attacks Lanthazla with Longsword (1d8): d20 = 14, needs 5+ (80%), hits AC -4, target AC 5 -> HIT
+    THAC0 13, +4 STR, -1 difficulty = 10
+  Draxan hits Lanthazla for 16: 1d8 = [6] +10 STR 22
+  Lanthazla now 20/57 HP (-16)
+Round 2: Draxan 31, Lanthazla 27, Pethius 25, Zontorra 25, Khamarr 24
+    Draxan 31 = 20 + 8 (0-9 roll) +3 DEX
+    Lanthazla 27 = 20 + 3 (0-9 roll) +4 DEX
+    Pethius 25 = 20 + 2 (0-9 roll) +3 DEX, tie broken by 130 (0-199 roll)
+    Zontorra 25 = 20 + 2 (0-9 roll) +3 DEX, tie broken by 62 (0-199 roll)
+    Khamarr 24 = 20 + 1 (0-9 roll) +3 DEX
+Draxan attacks Lanthazla with Longsword (1d8): d20 = 20 (natural 20), needs 6+ (75%), hits AC -9, target AC 5 -> HIT
+    THAC0 13, +3 STR, -1 difficulty = 11
+  Draxan hits Lanthazla for 9: 1d8 = [1] +8 STR 20
+Draxan's turn
+Draxan attacks Lanthazla with Longsword (1d8): d20 = 16, needs 6+ (75%), hits AC -5, target AC 5 -> HIT
+    THAC0 13, +3 STR, -1 difficulty = 11
+  Draxan hits Lanthazla for 15: 1d8 = [7] +8 STR 20
+  Lanthazla now 11/57 HP (-9)
+  Lanthazla now 0/57 HP (-11)
+Lanthazla falls Out Cold, bleeding at -4 HP (dies at -10)
+Pethius's turn
+Chosen with Tab: Draxan (35 HP), Metal Longsword +1 needs 4+ (85%); Metal Longsword +1 needs 5+ (80%) - Enter attacks it
+Pethius attacks Draxan with Longsword +1 (1d8+1): d20 = 15, needs 4+ (85%), hits AC -10, target AC 1 -> HIT
+    THAC0 11, +4 STR, +1 weapon, +1 specialized = 5
+  Pethius hits Draxan for 13: 1d8 = [1] +1 weapon +2 specialized +9 STR 21
+Pethius attacks Draxan with Longsword +1 (1d8+1): d20 = 11, needs 4+ (85%), hits AC -6, target AC 1 -> HIT
+    THAC0 11, +4 STR, +1 weapon, +1 specialized = 5
+  Pethius hits Draxan for 20: 1d8 = [8] +1 weapon +2 specialized +9 STR 21
+  Draxan now 22/35 HP (-13)
+Pethius attacks Draxan with Longsword +1 (1d8+1): d20 = 12, needs 5+ (80%), hits AC -6, target AC 1 -> HIT
+    THAC0 11, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 6
+  Pethius hits Draxan for 18: 1d8 = [6] +1 weapon +2 specialized +9 STR 21
+  Draxan now 2/35 HP (-20)
+  Draxan now 0/35 HP (-2)
+Draxan is killed
+T[0] Pethius hears shouts from the southeast.
+  Lanthazla now 1/57 HP (+1)
+XP for Draxan (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Fight over: 2 rounds, 4 kills; the party dealt 135 damage and took 36
+    Pethius: 6 of 6 attacks hit, 78 dealt, 2 kills
+    Lanthazla: 1 of 1 attacks hit, 22 dealt, 1 kill, took 36
+    Zontorra: 3 of 3 attacks hit, 35 dealt, 1 kill
+~ Message: GAME SAVED
+~ Autosave: "Auto 18, 04:40 Alliance" (the QUICK page, slot 9)

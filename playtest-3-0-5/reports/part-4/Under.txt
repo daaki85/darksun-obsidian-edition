@@ -1,0 +1,102 @@
+T[0] Again a fiery shape leaps up from the floor.
+T[10168] You there. I have warned you once. You cannot pass.
+    1. I'm Pethius.
+    2.   Why are you blocking me from the Garden?
+    3.   I ask you, how can a Garden stop an army?
+    4.   Who are you?
+    5.   Don't worry. I don't WANT to go further.
+    6. I have nothing else to say. Goodbye.
+T[10168] And good riddance.
+~ Wall of Fire damage: 2d6 = [3 + 5] +10 = 18 (2d6 + 1 for each caster level: 10 at caster level 10)
+~ Wall of Fire damage: 2d6 = [1 + 4] +10 = 15 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Pethius takes 18 from Wall of Fire, now 93/114 HP
+~ Wall of Fire damage: 2d6 = [2 + 3] +10 = 15 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Khamarr takes 15 from Wall of Fire, now 48/73 HP
+~   Zontorra takes 15 from Wall of Fire, now 98/116 HP
+~ Wall of Fire damage: 2d6 = [2 + 1] +10 = 13 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Lanthazla takes 13 from Wall of Fire, now 40/53 HP
+T[0] You are too far away from the grate to use it.
+T[0] The grate is firmly set into the wall. Will Pethius try to bend the bars apart?
+    1. Yes
+    2. No
+T[0] With a grunt Pethius shatters the bars in the center of the grate.
+T[0] Beyond the grate, there is a room. Enter it?
+    1. Yes
+    2. No
+T[10044] Come no closer, I warn you!
+~   Pethius now 92/114 HP (-1)
+~ Message: GAME SAVED
+    1. I'm Pethius.
+    2.   What happened to you?
+    3.   Someone's put a magic barrier around you.
+    4.   Hold on and we will free you.
+    5. No time to talk! Goodbye.
+T[10044] The Draxans have infected me with a magical plague. You must stay away.
+    1. I'm Pethius.
+    2.   Tell me more about this plague.
+    3.   Someone's put a magic barrier around you.
+    4.   Hold on and we will free you.
+    5.   Where did the Draxans go?
+    6. I must go now. Goodbye.
+T[10044] The Draxans call it Horas. Dozens of them worked for months to conjure it.
+T[10044] Any user of preserving magic may contract this magical plague, and spread it to others.
+T[10044] It weakens the will, and saps away your powers.
+T[10044] It would be terrible if Horas got loose in Tyr. All preservers would become powerless before the defiler magic of the Draxans.
+    1. I'm Pethius.
+    2.   Someone's put a magic barrier around you.
+    3.   Is there any way I can help?
+    4.   Hold on and we will free you.
+    5.   Where did the Draxans go?
+    6. I must go now. Goodbye.
+T[10044] Are you deaf? The Draxans have infected me with the Horas plague.
+T[10044] If I left here, I could infect every preserver in Tyr.
+T[10044] The Draxans WANT me to leave. I prefer to stay until the plague wears off -- or I die, whichever comes first.
+    1. I'm Pethius.
+    2.   Someone's put a magic barrier around you.
+    3.   Is there any way I can help?
+    4.   Where did the Draxans go?
+    5. I must go now. Goodbye.
+T[10044] Yes. I am growing weak, and fear I may not be able to hold out against the Draxans.
+T[10044] I dare not let them take me alive. If I die, the Horas plague dies with me.
+T[10044] If one of you has some fruit you could toss me, that would help immensely.
+    1. Yes, one of us has fruit we'll give you.
+    2. We'll have to check and see.
+    3. We can't spare any. We'll bring some later.
+    4. I'm afraid we have no fruit we can spare.
+    5. Sorry, I don't think we have any fruit.
+T[10044] Thank you. It will save my life if you do so.
+T[10044] Look through your inventory and see what you can toss over to me.
+    1. I'm Pethius.
+    2.   Someone's put a magic barrier around you.
+    3.   Where did the Draxans go?
+    4. I must go now. Goodbye.
+T[10044] There were about a dozen Draxan templars here not too long ago, trying to figure out how to get me to leave.
+T[10044] They couldn't think of a way that wouldn't kill me first. That vexed them no end!
+T[10044] They arrived by means of a magical box -- like a big cabinet. When they left, they took the box with them.
+    1. I'm Pethius.
+    2.   Someone's put a magic barrier around you.
+    3.   Who is behind all this, do you think?
+    4. I must go now. Goodbye.
+T[10044] Who's behind all this? The 'Lord Warrior' gives the orders, whoever he is.
+T[10044] It's that woman defiler who carries out the orders.
+T[10044] I'm sorry, I'm growing dizzy! Maybe we can talk another time.
+~ Message: NO PATH FROM HERE
+~   Pethius now 91/114 HP (-1)
+~   Pethius now 90/114 HP (-1)
+~   Pethius now 89/114 HP (-1)
+~   Pethius now 88/114 HP (-1)
+~   Pethius now 87/114 HP (-1)
+~   Pethius now 86/114 HP (-1)
+~   Pethius now 85/114 HP (-1)
+~ Message: NO PATH FROM HERE
+~   Pethius now 84/114 HP (-1)
+~   Pethius now 83/114 HP (-1)
+~   Pethius now 82/114 HP (-1)
+~   Pethius now 81/114 HP (-1)
+~   Pethius now 80/114 HP (-1)
+~   Pethius now 79/114 HP (-1)
+~   Pethius now 78/114 HP (-1)
+~ Message: NO LINE OF SIGHT
+~ Message: NO LINE OF SIGHT
+~ Message: NO LINE OF SIGHT
+~ Message: NO LINE OF SIGHT

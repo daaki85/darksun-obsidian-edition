@@ -1,0 +1,92 @@
+Autosave: "Auto 17 Octavus, 11:57 fight" (the QUICK page, slot 8)
+~ At rest: Zontorra casts Cure Light Wounds on Zontorra (1st-level slots: 1 left)
+~ Cure Light Wounds: 1d8 = [2] = 2
+~ At rest: Zontorra casts Cure Light Wounds on Zontorra (1st-level slots: 0 left)
+~ Cure Light Wounds: 1d8 = [7] = 7
+~ At rest: Pethius casts Cellular Adjustment on Zontorra (54 PSP left)
+~ Cell Adjustment: 1d4 = 1 -> Zontorra healed 1 HP
+~ At rest: Pethius casts Cellular Adjustment on Zontorra (49 PSP left)
+~ Cell Adjustment: 1d4 = 1 -> Zontorra healed 1 HP
+~ At rest: Pethius casts Cellular Adjustment on Zontorra (44 PSP left)
+~ Cell Adjustment: 1d4 = 1 -> Zontorra healed 1 HP
+~ At rest: Pethius casts Cellular Adjustment on Zontorra (39 PSP left)
+~ Cell Adjustment: 1d4 = 1 -> Zontorra healed 1 HP
+~ At rest: Pethius casts Cellular Adjustment on Zontorra (34 PSP left)
+~ Cell Adjustment: 1d4 = 2 -> Zontorra healed 2 HP
+~ At rest: Pethius casts Cellular Adjustment on Zontorra (29 PSP left)
+~ Cell Adjustment: 1d4 = 4 -> Zontorra healed 4 HP
+~ At rest: Pethius casts Cellular Adjustment on Zontorra (24 PSP left)
+~ Cell Adjustment: 1d4 = 3 -> Zontorra healed 3 HP
+~ At rest: Pethius casts Cellular Adjustment on Zontorra (19 PSP left)
+~ Cell Adjustment: 1d4 = 4 -> Zontorra healed 4 HP
+~ At rest: Pethius casts Cellular Adjustment on Zontorra (14 PSP left)
+~ Cell Adjustment: 1d4 = 4 -> Zontorra healed 4 HP
+~ At rest: Pethius casts Cellular Adjustment on Zontorra (9 PSP left)
+~ Cell Adjustment: 1d4 = 1 -> Zontorra healed 1 HP
+~ At rest: Pethius casts Cellular Adjustment on Zontorra (4 PSP left)
+~ Cell Adjustment: 1d4 = 3 -> Zontorra healed 3 HP
+~ At rest: Khamarr casts Cellular Adjustment on Khamarr (77 PSP left)
+~ Cell Adjustment: 1d4 = 4 -> Khamarr healed 4 HP
+~ At rest: Khamarr casts Cellular Adjustment on Zontorra (72 PSP left)
+~ Cell Adjustment: 1d4 = 1 -> Zontorra healed 1 HP
+~ At rest: Khamarr casts Cellular Adjustment on Zontorra (67 PSP left)
+~ Cell Adjustment: 1d4 = 2 -> Zontorra healed 2 HP
+~ At rest: Khamarr casts Cellular Adjustment on Zontorra (62 PSP left)
+~ Cell Adjustment: 1d4 = 4 -> Zontorra healed 4 HP
+~ At rest: Khamarr casts Cellular Adjustment on Khamarr (57 PSP left)
+~ Cell Adjustment: 1d4 = 2 -> Khamarr healed 2 HP
+~ At rest: Khamarr casts Cellular Adjustment on Khamarr (52 PSP left)
+~ Cell Adjustment: 1d4 = 2 -> Khamarr healed 2 HP
+~ At rest: Khamarr casts Cellular Adjustment on Zontorra (47 PSP left)
+~ Cell Adjustment: 1d4 = 2 -> Zontorra healed 2 HP
+~ At rest: Khamarr casts Cellular Adjustment on Khamarr (42 PSP left)
+~ Cell Adjustment: 1d4 = 1 -> Khamarr healed 1 HP
+~ At rest: Khamarr casts Cellular Adjustment on Khamarr (37 PSP left)
+~ Cell Adjustment: 1d4 = 2 -> Khamarr healed 2 HP
+~ At rest: Khamarr casts Cellular Adjustment on Zontorra (32 PSP left)
+~ Cell Adjustment: 1d4 = 3 -> Zontorra healed 3 HP
+~ At rest: Khamarr casts Cellular Adjustment on Khamarr (27 PSP left)
+~ Cell Adjustment: 1d4 = 2 -> Khamarr healed 2 HP
+~   Zontorra regains 46 HP from Cure Light Wounds and Cellular Adjustment, now 58/116 HP
+~   Khamarr regains 13 HP from Cellular Adjustment, now 18/73 HP
+~     Pethius spends 55 PSP (59 -> 4)
+~     Khamarr spends 55 PSP (82 -> 27)
+~ Message: THE PARTY RESTS
+~ Pethius rests 8 hours: +3, +4 (CON 18) = +7 (+4 was enough for full health), now 114/114 HP
+~     Pethius regains 55 PSP (4 -> 59)
+~ Zontorra rests 8 hours: +3, +5 (CON 19) = +8, now 66/116 HP
+~ Khamarr rests 8 hours: +3, +2 (CON 19) = +5, now 23/73 HP
+~     Khamarr regains 55 PSP (27 -> 82)
+~ Lanthazla rests 8 hours: +3, +2 (CON 18) = +5, now 22/53 HP
+~ The party rested 8 hours.
+Round 1: Zontorra 32, Great Feyr 29, Lanthazla 27, Khamarr 25, Pethius 23
+    Zontorra 32 = 20 + 9 (0-9 roll) +3 DEX
+    Great Feyr 29 = 20 + 9 (0-9 roll)
+    Lanthazla 27 = 20 + 3 (0-9 roll) +4 DEX
+    Khamarr 25 = 20 + 2 (0-9 roll) +3 DEX
+    Pethius 23 = 20 + 0 (0-9 roll) +3 DEX
+Zontorra's turn
+Zontorra hides in shadows: d100 = 3, needs 36 or less (73, halved indoors for a ranger) -> hidden
+  Zontorra moves silently: d100 = 85, needs 90 or less -> unheard: their next attack this turn is from behind
+Chosen with Tab: Great Feyr (50 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%) from behind; Metal Short Sword +1 needs 7+ (70%); Wooden Bow needs 5+ (80%) unseen - Enter attacks it
+Zontorra attacks Great Feyr from behind with Dragonsbane +4 (1d8+4): d20 = 11, hits on anything but a 1 (95%), hits AC -12, target AC -2 -> HIT
+    THAC0 12, +2 from behind, +3 STR, +4 weapon, +4 species enemy = -1
+  Zontorra hits Great Feyr for 23: 1d12 = [11] +4 weapon (1d12 instead of 1d8: a large target) +8 STR 20
+Zontorra attacks Great Feyr from behind with Dragonsbane +4 (1d8+4): d20 = 15, hits on anything but a 1 (95%), hits AC -16, target AC -2 -> HIT
+    THAC0 12, +2 from behind, +3 STR, +4 weapon, +4 species enemy = -1
+  Zontorra hits Great Feyr for 21: 1d12 = [9] +4 weapon (1d12 instead of 1d8: a large target) +8 STR 20
+  Great Feyr now 27/50 HP (-23)
+Zontorra attacks Great Feyr with Short Sword +1 (1d6+1): d20 = 16, needs 7+ (70%), hits AC -11, target AC -2 -> HIT
+    THAC0 12, +3 STR, +1 weapon, -1 two weapons, off hand at DEX 20, +4 species enemy = 5
+  Zontorra hits Great Feyr for 11: 1d8 = [2] +1 weapon (1d8 instead of 1d6: a large target) +8 STR 20
+  Great Feyr now 6/50 HP (-21)
+  Great Feyr now 0/50 HP (-6)
+Great Feyr is killed
+XP for Great Feyr (worth 13,000):
+  Pethius +3,575 XP (+325 bonus: Gladiator, STR 21)
+  Zontorra +3,575 XP (+325 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +3,250 XP
+  Lanthazla +1,787 XP (+162 bonus: Preserver, INT 19; Thief, DEX 21)
+Fight over: 1 round, 1 kill; the party dealt 50 damage and took 0
+    Zontorra: 3 of 3 attacks hit, 50 dealt, 1 kill
+Autosave: "Auto 17 Octavus, 19:59 fight" (the QUICK page, slot 9)
