@@ -52,11 +52,11 @@ SL_STEPPER = (
     (0x2576F, "e9ef01",
      "e9b600"),
     (0x257EF, "8a4c178ac1b400c1e0038b5c156bdb098b9755648b9f536403d88956fa895ef88ac1b4008b5c156bdb093b8757647c178b5e0e6bdb03b872398ec0268a87360cb0008024feb1008ac1b400c1e0038b5c156bdb098b9755648b9f536403d88956fa895ef8",
-     "e813007c078024fec6441700e8d60084c07951e9eb000fb644176b5c15093b875764c3c06c14037437ff760e0ee8aaf459eb15909090907239833eac110074206a4007e80aff7718837c15007cd5e8c5ff7d0de88f00a8087406e87b00e923ffe90f0190"),
+     "e816007c078024fec6441700e8e2007953e8c400e8da00eb4b0fb644176b5c15093b875764c3c06c14037434ff760e0ee8a7f459eb12907239833eac110074206a4007e80aff7718837c15007cd8e8c8ff7d0de89b00a8087406e87500e923ffe90f0190"),
     (0x258B2, "c45ef8268a4702b400a9020075278a4417fec08844178ac88ac1b400c1e0038b5c156bdb098b9755648b9f536403d88956fa895ef8c45ef826f6470201740b268a07884417eb03",
-     "c45ef8268a4702a8027505e80700eb3ae80800eb35fe4417e80700a8010f857a00c30fb64417c1e0036b5c1509c49f536401c3895ef88c46fa268a4702c3e8daffe8deffe95aff"),
+     "e80200eb45c45ef8e83500a8027506fe4417e81900a80174148cd880ec0c8ee889f00faf06d61126226707eb6ec3e825ffc1e003c49f536401c3895ef88c46fa268a470284c0c3"),
     (0x258FC, "8b4401c1e003c41e906603d826806705bf8b053b460a7f180345043b46067c108b45023b460c7f080345063b46087d2c8b44033b460a7f298a4412988b540303d03b56067c1b8b44053b460c7f138a4413988b540503d03b56087c05c746f60200834ef601",
-     "6b440108c41e906601c326806705bf8b058b55028b4d048b5d06e817008b44038b54050fbe4c120fbe5c13e80600804ef601eb313b460a7f1701c83b46067c103b560c7f0b01da3b56087c04c646f602c389f00faf06d61126226707260227886417c39090"),
+     "6b440108c41e906601c326806705bf8b058b55028b4d048b5d06e817008b44038b54050fbe4c120fbe5c13e80600804ef601eb313b460a7f1701c83b46067c103b560c7f0b01da3b56087c04c646f602c365803e990200740426226701260227886417c390"),
 )
 WAKE_STEPPER = (
     (0x29884, "807d1563761d8a4515b4006bc00a660fbfc0668b551d6603d0663b165e14761de94d028a4515b400660fbfc0668b551d6603d0663b165e147603e93302",
@@ -64,11 +64,11 @@ WAKE_STEPPER = (
     (0x298D0, "e92102",
      "e9d200"),
     (0x2996C, "8a4d188ac1b400c1e0038b5d166bdb098b977c658b9f7a6503d88956fa895ef88ac1b4008b5d166bdb093b877e657c178b5e0e6bdb03b8493f8ec0268a87330cb0008025feb1008ac1b400c1e0038b5d166bdb098b977c658b9f7a6503d88956fa895ef8",
-     "e813007c078025fec6451800e8db0084c07951e9f0000fb645186b5d16093b877e65c3c06d15037437ff760e0ee86cee59eb1590909090493f803e37140074206a4007e8eefe7718837d16007cd5e8c5ff7d0de89400a8087406e88000e907ffe9250190"),
+     "e816007c078025fec6451800e8e7007953e8c900e8df00eb4b0fb645186b5d16093b877e65c3c06d15037434ff760e0ee869ee59eb1290493f803e37140074206a4007e8eefe7718837d16007cd8e8c8ff7d0de8a000a8087406e87a00e907ffe9250190"),
     (0x29A34, "c45ef8268a4702b400a9020075278a4518fec08845188ac88ac1b400c1e0038b5d166bdb098b977c658b9f7a6503d88956fa895ef8c45ef826f6470201740b268a07884518eb03",
-     "c45ef8268a4702a8027505e80700eb3ae80800eb35fe4518e80700a8010f858100c30fb64518c1e0036b5d1609c49f7a6501c3895ef88c46fa268a4702c3e8daffe8deffe955ff"),
+     "e80200eb45c45ef8e83500a8027506fe4518e81900a80174148cd880ec0c8ee889f80faf065e1426226707eb75c3e820ffc1e003c49f7a6501c3895ef88c46fa268a470284c0c3"),
     (0x29A7E, "8b4501c1e003c41eb76703d826806705bfc45ef4268b073b460a7f23068b76f407260347043b46067c158e46f6268b47023b460c7f09260347063b46087d2e8b45033b460a7f2b8a4513b4008b550303d03b56067c1c8b45053b460c7f148a4514b4008b550503d03b56087c05c746f20200834ef201",
-     "6b450108c41eb76701c326806705bfc45ef4268b07268b5702268b4f04268b5f06e817008b45038b55050fb64d130fb65d14e80600804ef201eb3b3b460a7f1701c83b46067c103b560c7f0b01da3b56087c04c646f202c389f80faf065e1426226707260227886518c3909090909090909090909090"),
+     "6b450108c41eb76701c326806705bfc45ef4268b07268b5702268b4f04268b5f06e817008b45038b55050fb64d130fb65d14e80600804ef201eb3b3b460a7f1701c83b46067c103b560c7f0b01da3b56087c04c646f202c365803e190300740426226701260227886518c39090909090909090909090"),
 )
 # (what starts the stance of each who isn't going anywhere, every pass of the main loop: playtest/idle/stance.asm)
 SL_STANCE = (
@@ -318,11 +318,12 @@ def jump(to: int, instead: Optional[bytes] = None) -> bytes:
     return bytes((to, instead[1], instead[2] & ~(END | IDLE) | JUMP | THERE)) + instead[3:idlerounds.CHANCE] + b"\0"
 
 
-def onward(to: int, bits: int, last: bool) -> bytes:
+def onward(to: int, bits: int, last: bool, calm: int) -> bytes:
     """A jump from one step of a stance to another, TO or by chance one past it (idlerounds.py): it has the flag of a step that goes on,
-    all but the LAST of the stance, for the games look back over those to see that a figure is in its stance (stance.asm)."""
+    all but the LAST of the stance, for the games look back over those to see that a figure is in its stance (stance.asm). CALM: the bits
+    left to chance in a fight."""
     made = jump(to)
-    return bytes((*made[:2], made[2] | (0 if last else IDLE), *made[3:idlerounds.CHANCE], bits))
+    return bytes((made[0], calm, made[2] | (0 if last else IDLE), *made[3:idlerounds.CHANCE], bits))
 
 
 def stood(made: Sequence[bytes]) -> Dict[int, int]:
@@ -525,7 +526,7 @@ def dressed(picture: bytes, script: bytes, pace: idlepeople.Pace = idlepeople.AL
     the outfits' sources it is the game's own still: made here then, as anybody's."""
     slots, made = struct.unpack_from(f"<{SLOTS}H", script), steps(script)
     stand = [made[slots[slot]][0] for slot in SIDES]
-    for poses in (idlepeople.POSES, 4, idlepeople.FEWER, idlepeople.LOOK):  # (idlepeople.party_poses)
+    for poses in (idlepeople.POSES, idlepeople.SUDDEN, idlepeople.FEWER, idlepeople.LOOK):  # (idlepeople.party_poses)
         each = 2 + poses
         first = frame_count(picture) - each * len(SIDES)
         if max(stand) < first and all(frame_size(picture, first + each * n + more) == (width, height + more)
@@ -809,7 +810,7 @@ def tries(figure: Figure) -> Sequence[Callable[[bytes, bytes], tuple]]:
     """The ways FIGURE can move, the one with the most drawings first: it has the first whose picture its game can draw. (A
     person without room for the poses has one of them, or breathes all the same.)"""
     if isinstance(figure.move, partial) and figure.move.keywords.get("poses"):
-        return figure.move, *(partial(figure.move, poses=fewer) for fewer in (4, idlepeople.FEWER, idlepeople.LOOK, 0))
+        return figure.move, *(partial(figure.move, poses=fewer) for fewer in (idlepeople.SUDDEN, idlepeople.FEWER, idlepeople.LOOK, 0))
     if figure.move is scorpion:
         return scorpion, partial(scorpion, alone=False)
     return (figure.move,)

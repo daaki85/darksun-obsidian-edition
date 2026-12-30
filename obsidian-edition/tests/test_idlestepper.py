@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import idle
+from dsloader import game, idle, ravlog
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
@@ -19,6 +19,7 @@ FRAME = 0xF000
 GAMES = ((idle.SL_STEPPER, False), (idle.WAKE_STEPPER, True))
 THINGS, SIZE = (0x6694, 0x67BB), (32, 37)  # (the map's list of figures)
 CLOCK = (0x11D6, 0x145E)
+FIGHT = [16 * -gap + game.FIGHT_STATE_ON for gap in (game.FIGHT_STATE_FROM_DS, ravlog.ADDRESSES["FIGHT_STATE_FROM_DS"])]  # (under DS)
 
 
 def run(code, at, end, registers, memory):
@@ -96,21 +97,27 @@ class Stepper(unittest.TestCase):
             self.assertEqual(found, {1, 3})  # (out of view, and in it)
 
     def test_a_jump_with_bits_of_chance_goes_to_a_step_they_let_through(self):
+        """And in a fight to one that its second byte lets through too."""
         rnd = random.Random(9)
         for parts, wake in GAMES:
-            at, _, new = parts[4]
+            (at, _, new), (rest_at, _, rest) = parts[3:5]
             code = bytes.fromhex(new)
-            start = code.index(bytes.fromhex("0faf06") + struct.pack("<H", CLOCK[wake])) - 2
-            end = code.index(b"\xc3", start)
-            for bits in (27, 25, 11, 3):
-                goals = set()
-                for _ in range(120):
-                    figure, clock = THINGS[wake] + SIZE[wake] * rnd.randrange(300), rnd.randrange(0x10000)
-                    record = bytes((120, 0, idle.JUMP, 0, 0, 0, 0, bits))
-                    data, _ = run(code[start:end], at + start, at + end, [(r.UC_X86_REG_DI if wake else r.UC_X86_REG_SI, figure),
-                                  (r.UC_X86_REG_BX, 0x9000)], [(CLOCK[wake], struct.pack("<H", clock)), (0x9000, record)])
-                    goals.add(data[figure + 0x17 + wake] - 120)
-                self.assertEqual(goals, {n for n in range(bits + 1) if n & bits == n})
+            start = code.index(bytes.fromhex("0faf06") + struct.pack("<H", CLOCK[wake])) - 13  # (test al,1, the way out, and where the fight's state is)
+            rest = bytes.fromhex(rest)
+            end = rest.index(b"\xc3", rest.index(bytes.fromhex("65803e"))) + rest_at
+            both = code + bytes(rest_at - at - len(code)) + rest
+            for bits, calm in ((27, 11), (25, 9), (11, 3), (3, 3)):
+                for fight in (0, 1):
+                    goals = set()
+                    for _ in range(120):
+                        figure, clock = THINGS[wake] + SIZE[wake] * rnd.randrange(300), rnd.randrange(0x10000)
+                        record = bytes((120, calm, idle.JUMP, 0, 0, 0, 0, bits))
+                        data, _ = run(both[start:], at + start, end, [(r.UC_X86_REG_DI if wake else r.UC_X86_REG_SI, figure),
+                                      (r.UC_X86_REG_BX, 0x9000), (r.UC_X86_REG_AX, idle.JUMP)],
+                                      [(CLOCK[wake], struct.pack("<H", clock)), (FIGHT[wake], bytes((fight,))), (0x9000, record)])
+                        goals.add(data[figure + 0x17 + wake] - 120)
+                    let = calm if fight else bits
+                    self.assertEqual(goals, {n for n in range(bits + 1) if n & let == n})
 
 
 if __name__ == "__main__":

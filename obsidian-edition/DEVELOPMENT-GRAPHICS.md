@@ -760,13 +760,22 @@ both stood. The game has no chance in a script, so the step routine got one:
 - **A step is one byte**: a script has 256 of them at most. One without the room gets two rounds, and one with less still a plain loop
   (`TooLong`). Without that, Wake's giants stood still.
 - **What a person does** (`idlepeople.py`): a breath and a smaller one; a look one way and the other; the weight shifted one way
-  and the other, the head first; a long rest. No round ends and the next begins with a deep breath (Codex's review, #1982). A person has
-  `POSES` new poses a side, or `FEWER` where the picture has no room for them. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
+  and the other; a long rest. No round ends and the next begins with a deep breath (Codex's review, #1982). A person has
+  `POSES` new poses a side, or `SUDDEN` or `FEWER` where the picture has no room for them. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
   dot aside whole, down to its `chin` and without the shoulders beside it (`head`); who has a head outside what `build` measured (a slaad's
   snout, a thri-kreen from the side) doesn't turn it; for the shift everything over the hips goes, with whatever hangs or is held there (`leaning`: a hand, a cloth, a shaft with
   its blade, also where it crosses a leg: `shafts` finds it beside the body, `lower` follows it down to its foot a row at a time). The party needs no such guess: its frames are made
   from the member without gear, and what they carry is put on whole (`carrying`). `EMPTY_HANDED` rest longer, `GIANTS` are slower,
   `ONLY_BREATHE` have no head to turn. A new map's people belong in one of the first two if they are peaceful or huge.
+- **A head that turns** (`facing.py`): a person looks about by turning the head halfway, by a smaller step, hair, hood and helmet with it. The games drew
+  everybody from the front, the side and behind, and a turned head is made of two of those: the front's face moved to the edge with the side view's hair
+  behind it, or the back's hair with a little of the side view's cheek. Never further: a whole side view on shoulders seen from the front looked wrong (Daaki,
+  2026-12-30). `facing.json` has the 35 head shapes, measured by hand: the first and last column of head and face in each row, no dot of the games. A
+  shape is known by the front view's top five rows, and the side and the back must fit too (`unlike`): the lizard people have a man's outline from the front and a snout from the
+  side. Who has no such shape moves the head aside as before. For a new figure's head, add its shape, and look at every figure that has the same outline.
+- **Nobody looks about in a fight**: the head turns in the second half of a stance's rounds (`Rounds.looks`), and a jump's second byte says which bits of its goal
+  are left to chance in a fight (`chosen` in `stepper.asm`). A round begun before the fight is played to its end, so the head turns back and doesn't jump. A walk starts at once, as from any pose.
+  The routine reads the fight's state, not `IN_COMBAT`, which stays up after a load until the party has walked together.
 - **Creatures that come in numbers** (`idlecrowds.py`): as those below, with four rounds each. `bent` bends a soft limb: each dot goes
   by how far along the limb it is. Limbs a dot thick (a spider's legs) break into notches however they are bent: leave them.
 - **Look at them as silhouettes first, and have somebody look who doesn't know which version is which**: that found the bent spears,
