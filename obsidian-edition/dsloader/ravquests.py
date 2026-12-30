@@ -54,7 +54,7 @@ QUESTS: Tuple[Quest, ...] = (
           stages=((F(330), "The jann in the cage shut the psurlons' way into Athas. Acar should hear of it."),
                   (N(168, 6), "Garzak is dead. His people can still cross into Athas through the tapestries."),
                   (N(168, 5), "Garzak led psurlons into House Gazit. He carries the magic tapestry."),
-                  (N(168, 4), "Garzak left with the magic tapestry, to save Athas by a ritual."),
+                  (N(168, 4), "Garzak left with the magic tapestry. He says his ritual will save Athas."),
                   (N(168, 3), "The tapestry in the north wall behind Acar's leads to Garzak's people, in the dark among the "
                               "stars."),
                   (N(168, 2), "The psurlon Garzak wants a magic tapestry. He waits behind the tapestry in Acar's house."),
