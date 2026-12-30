@@ -310,6 +310,7 @@ ATTACK_OVER_SITES = (0x57CD6, 0x1E069, 0x20175, 0x2099E)  # (after each call of 
 SHAPE_HIT_SITE, SHAPE_ITEM_SITE, SHAPE_PUT_SITE, SHAPE_KREEN_SITE, SHAPE_BLAST_SITE = NS_IMAGE + 162, NS_IMAGE + 163, NS_IMAGE + 164, NS_IMAGE + 165, NS_IMAGE + 166  # (a druid changed into a beast casts, uses and takes nothing, DSCLOG's SHAPESHIFT ...
 SHAPE_OVER_SITE = NS_IMAGE + 24  # ... and is itself again as the fight ends)
 PICK_NEXT_SITE = NS_IMAGE + 169  # (CHOOSE A SPELL's LEVEL button: the next page with a spell left, DSCLOG's PICK_NEXT)
+FLESH_ROLL_SITE, FLESH_KEEP_SITE, FLESH_LEVEL_SITE = NS_IMAGE + 170, NS_IMAGE + 171, NS_IMAGE + 172  # (Flesh Armor by the power check, DSCLOG's FLESH ARMOR)
 DUAL_GEAR_SITE = NS_IMAGE + 168  # (DUAL gave a character not yet played its new gear: the Loader's waited for, DSCLOG's DUAL_GEAR)
 LOAD_SITE = NS_IMAGE + 167  # (the save and load window's row shown as chosen: LOAD in use or not for it, DSCLOG's LOAD_PICK)
 CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
@@ -1705,6 +1706,13 @@ PATCHES = (
     # Feeblemind (62): no psionic power works (it stopped spells only): the power check (5D59Dh), after
     # its test that the user has the power (5D5B4h: DSCLOG's PSI_SITE); Heal cures it (PROBE_CURE)
     Patch("feeblemind_psionics", 0x5D5B4, bytes.fromhex("0bc07505b000"), _site(PSI_SITE, 6)),
+    # Flesh Armor (psionic 154, effect 59): its AC is 10 less the user's psionicist level, so one with none paid for AC 10,
+    # no armour at all. Theirs is the Complete Psionics Handbook's (p. 60), by the power check's d20 (Daaki's choice,
+    # 2026-12-30): the check that worked (5D6F1h) gives the strength, the effect record keeps it (acid_rounds' site),
+    # its upkeep's new record too (5CE2Dh), and the AC routine takes it where the level is 0 (7C650h)
+    Patch("flesh_armor_roll", 0x5D6F1, bytes.fromhex("8a46ff"), _site(FLESH_ROLL_SITE, 3)),
+    Patch("flesh_armor_keep", 0x5CE2D, bytes.fromhex("8bc7058a00"), _site(FLESH_KEEP_SITE, 5)),
+    Patch("flesh_armor_level", 0x7C650, bytes.fromhex("8bd0b80a00"), _site(FLESH_LEVEL_SITE, 5)),
     # Biofeedback (psionic, effect 4): the game takes 2 off each blow (and any crushing, edged or
     # pointed damage) already, in its damage adjustments (79BF9h), but left none of a blow of 2 or
     # less: at least 1, as the manual's, at its "sub si,2" (79C83h: DSCLOG's BIO_SITE)
@@ -3042,6 +3050,11 @@ PATCHES = (
     # The same code in the sequel (ravager.py's "typed_percent")
     Patch("typed_percent", 0x3227A, bytes.fromhex("83ff207303e9a7fe83ff7e7603e99ffe"),
           bytes.fromhex("83ff25" "7408" "8d45e0" "83f85e" "7603" "e99ffe")),
+    # The sound of a quest's experience (53), silent in the arena: a sound is skipped while one of a higher priority
+    # plays (3172:0742h; the byte at +6 of its descriptor, 3A98:04FAh). 53 has 1, and the crowd's three sounds have 2, one of
+    # them (58) a loop of five minutes, so giving Semyon water paid without it. 10 is the most any sound has. Wake
+    # of the Ravager's sounds all have 1, so none holds back another there.
+    Patch("quest_sound", 0x4027A, bytes.fromhex("1100ffff00350135"), bytes.fromhex("1100ffff00350a35")),
 )
 
 

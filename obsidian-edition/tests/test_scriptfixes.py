@@ -123,7 +123,9 @@ class RepairTests(unittest.TestCase):
         self.assertEqual("".join(gpl.strings([line, gpl.op_at(fixed, len(first))])), "One small step.")
 
     def test_same_length_repairs_keep_the_length(self):
-        self.assertEqual(len(sf.repaired(100, script_with(100))), 0x800)
+        same = [r for r in sf.REPAIRS if r.script == 100 and len(r.now) == len(r.was)]
+        self.assertTrue(same)
+        self.assertEqual(len(sf.repaired(100, script_with(100, 0xA00), same)), 0xA00)
         self.assertTrue(all(len(r.now) >= len(r.was) >= 3 or len(r.now) == len(r.was) for r in sf.REPAIRS))
 
     def test_lengthened_checks_read_through_the_character_record(self):

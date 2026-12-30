@@ -59,11 +59,27 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Each class's levels in the manual** (both games, branch `claude/class-level-tables`; Daaki's ask, "it should show the classes leveling progression")
+
+- **Docs**: every class on the characters page has a table of its levels: XP, THAC0, attacks, better saves, weapon specs, spell levels and what else is
+  new, up to the highest level in each game, with links to the rest. The two big XP and THAC0 tables are gone, because the class tables hold them.
+  The page also says how PSP grow. Magic page: a fire cleric's immunity to fire is in Shattered Lands only.
+- **Dev**: `test_class_levels` holds the tables against `tables.py`, `specialize.py` and the two caps.
+
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
 
 - **Fixed**: Celgor's shop in the slave pens left the talk's box empty unless a scroll was sold (since 3.0.1). Three of the games' own talks did the same:
   Kel's in the Elven Caravan once he has sold out, and in Wake of the Ravager the road traders' and the jann leader's when given nothing. Each has a line now.
 - **Dev**: `kalzith.shop`, a repair of GPL 25 (`scriptfixes`), detours in the sequel's GPL 43 and 54 (`ravscripts`). [Played](playtest/logs/2026-12-30-words-after-a-shop.md).
+
+**The sound of a quest's experience, whenever a quest pays** (both games, branch `claude/quest-reward-sound`; Daaki's find)
+
+- **Fixed**: water for Semyon paid 750 experience without the reward's sound. The game skips a sound while one of a higher priority plays, and
+  the arena crowd's noise outranked it. The reward's sound now ranks with the highest (`quest_sound`, one byte of DSUN.EXE). Wake of the
+  Ravager's sounds all rank the same, so nothing changes there. [Played](playtest/logs/2026-12-30-quest-reward-sound.md).
+- **Fixed**: awards that never asked for the sound play it now, thirteen in Shattered Lands (Draj's army beaten, the oasis cleared, Karas's men
+  freed) and twenty-one in Wake of the Ravager (the air drakes' nest, the Jann saved, El destroyed), and the two the mod had added itself
+  (Gedron's alliance, the Lava Rift hermit). Small ones to one person for a skill stay silent.
 
 **The arena's Announcer moves in his box** (Shattered Lands, branch `claude/announcer-moves`; Daaki's film, "the announcer doesn't animate, but the others do")
 
@@ -104,6 +120,15 @@ choice, "and paint more")
 - **Changed**: the text of the kits, classes and races on the creation screen, the item box, the messages, the logs, the mod's own talk, the Loader and the
   manual now use short, plain sentences: about 1,200 passages. No rule changed. The original games' lines are as they were.
 - **Docs**: a journey with Tyr's caravan takes 10 days; two pages said 2.
+
+**Flesh Armor for characters without psionicist levels** (both games, branch `claude/flesh-armor-roll`; Daaki's choice, "Roll the armor by the book")
+
+- **Fixed**: Flesh Armor makes AC 10 minus the psionicist level, so anyone without that class paid 8 PSP for AC 10. Now their power check picks the armor
+  by the book's table (The Complete Psionics Handbook, p. 60): a 1 gives AC 9, 11 or more AC 3, and the power score itself is 1 better. It stays the
+  same while the power is kept up, and in a saved game. Psionicists keep the old rule.
+- **Changed**: the power's description gives both rules. The Effects screen and the dice log give the AC that was rolled.
+- **Docs**: only Flesh Armor grows with the psionicist level; HOW-THE-GAME-WORKS.md said other characters use every power at level 1.
+- **Dev**: `SHARED_flesh_armor` in both helpers, `tests/test_flesh_armor.py`. [Played](playtest/logs/2026-12-30-flesh-armor.md).
 
 **Nine pictures in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings`; Daaki's choice, "those nine first")
 

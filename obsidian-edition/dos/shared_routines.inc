@@ -4823,3 +4823,86 @@ KILL_DEAD equ 5                         ; (a creature's status from Dead on: nei
         popad
 %%out:
 %endmacro
+
+; FLESH ARMOR by the power check (Daaki's choice, 2026-12-30): the games take the armour of a creature with no
+; psionicist level as AC 10, none at all; the Complete Psionics Handbook (p. 60) has the power check's d20 choose it.
+; %1 the effects' segment below DS, %2 their offset in it, %3 their count (DS), %4 the effect, %5 the first psionic
+; power's spell number. The tail's, near; BP and the registers the game's. The strength kept is 10 less the AC, 1 to 8,
+; in the effect record's amount (+9, the game's 0 for this effect), which the games' saves keep.
+; - FLESH_ROLL: "mov al,[bp-1]" where a power check has worked (DI the power, [BP-1] the d20, [BP-2] the score): the
+;   strength of 1, 2, 3-4, 5-6, 7-8, 9-10 and 11 or more is 1 to 7, and 1 more for the score rolled exactly.
+; - FLESH_KEEP: "mov ax,di / add ax,first power" where a kept-up power (DI) of member SI is put on again for its next
+;   round: the game takes the old record out first, so its strength is read here for the new one.
+; - FLESH_LEVEL: "mov dx,ax / mov ax,10" in the AC routine, AX the psionicist level of creature [BP+6]'s Flesh Armor: at
+;   none the strength kept.
+FLESH_POWER equ 16                      ; (Flesh Armor among the powers, both games)
+FLESH_TABLE equ 7                       ; (the table's best: plate mail, AC 3)
+%macro SHARED_flesh_armor 5
+flesh_next db 0                         ; (the strength for the next Flesh Armor put on)
+flesh_roll_t:
+        mov al, [bp - 1]
+        cmp di, FLESH_POWER
+        jne %%rolled
+        push ax
+        cmp al, 1
+        je %%exact
+        add al, 3
+        shr al, 1
+        cmp al, FLESH_TABLE
+        jbe %%exact
+        mov al, FLESH_TABLE
+%%exact:
+        mov ah, [bp - 1]
+        cmp ah, [bp - 2]
+        jne %%put
+        inc al
+%%put:  mov [cs:flesh_next], al
+        pop ax
+%%rolled:
+        ret
+flesh_keep_t:
+        cmp di, FLESH_POWER
+        jne %%kept
+        mov ax, si
+        call flesh_strength
+        mov [cs:flesh_next], al
+%%kept: mov ax, di
+        add ax, %5
+        ret
+flesh_level_t:
+        or ax, ax
+        jnz %%level
+        mov ax, [bp + 6]
+        call flesh_strength
+%%level:
+        mov dx, ax
+        mov ax, 10
+        ret
+flesh_strength:                         ; (AX the strength of thing AX's Flesh Armor, 0 without one)
+        push bx
+        push cx
+        push es
+        mov bx, ds
+        sub bx, %1
+        mov es, bx
+        mov bx, %2
+        mov cx, [%3]
+        jcxz %%none
+%%each: cmp [es:bx], ax
+        jne %%next
+        cmp byte [es:bx + 6], %4
+        jne %%next
+        movzx ax, byte [es:bx + 9]
+        cmp al, FLESH_TABLE + 1         ; (nothing the mod put there)
+        jbe %%found
+%%none: xor ax, ax
+        jmp %%found
+%%next: add bx, 10
+        loop %%each
+        jmp %%none
+%%found:
+        pop es
+        pop cx
+        pop bx
+        ret
+%endmacro

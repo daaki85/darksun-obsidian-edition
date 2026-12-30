@@ -23,7 +23,12 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
 - **Shattered Lands' music in DOSBox records as silence** with GOG's `SOUND.CFG` (it picks the MT-32): choose the Sound Blaster's in the test copy
   ([log](logs/2026-12-27-music-on-pages.md)).
 - **A sound under the music, on Recompiled** ([log](logs/2026-12-26-draj-three-stories.md)): `soundheard.py $PT_AUDIO A B 72 53 36` takes the
-  sounds by number out of the game's files. r is 0.15 to 0.25 for the one played and 0.03 or less for the others.
+  sounds by number out of the game's files. r is 0.15 to 0.25 for the one played and 0.03 or less for the others. `--dosbox` for a recording of
+  DOSBox's, where r is near 1, and `--rav` for the sequel's sounds.
+- **The arena's crowd is a sound that never ends** (58, a 3 second clip repeated 100 times, priority 2): anything of priority 1 stays silent
+  there ([log](logs/2026-12-30-quest-reward-sound.md)). The recorded test of a quest's sound: `startat.py 0x2a 30 10 --run
+  1602ee8710140087004a` runs an award, and a box about it waits for a click. A test award can bring a new level's windows, so start the
+  recording's stretch before the click.
 - **Comparing loudness** (logs/2026-11-09-sounds-louder.md): `playsound.py N` for each sound with 3 s
   between, the raw file's size noted round each, then the peak and the loudest 400 ms RMS of each
   stretch (numpy over the memmap): the game's fight sounds peak about 2,960, RMS -27 to -31 dBFS. A
