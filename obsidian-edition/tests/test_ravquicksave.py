@@ -474,8 +474,9 @@ class HelperTests(HelperRig):
             self.assertEqual([self.mu.reg_read(getattr(r, "UC_X86_REG_" + n)) for n in ("CS", "SP", "GS")], [back, 0x706, 0x7777])
             self.assertEqual(self.calls, said)
 
-    def key(self, key, age=0, screen=1, loader=0):
+    def key(self, key, age=0, screen=1, loader=0, loop=1):
         mu = self.mu
+        mu.mem_write(self.GAME_DS * 16 + 0x0D9C, struct.pack("<H", loop))  # (LOOP_ON: 0 with a window up)
         mu.mem_write(0x46C, struct.pack("<H", 500))
         self.word("map_tick", 500 - age)
         self.word("stats_stamp", 500 - loader)
@@ -491,7 +492,7 @@ class HelperTests(HelperRig):
         self.mu.mem_write(self.TSR * 16 + self.sym["qs_keys"], struct.pack("<HH", q.KEY_SAVE, q.KEY_LOAD))
         self.assertEqual(self.key(q.KEY_SAVE), (1, 1, 0))
         self.assertEqual(self.key(q.KEY_LOAD, age=2), (1, 1, 1))
-        self.assertEqual(self.key(q.KEY_SAVE, age=3), (0, 1, 1))  # (a window up: the loop not run)
+        self.assertEqual(self.key(q.KEY_SAVE, loop=0), (0, 1, 1))  # (a window up)
         self.assertEqual(self.key(q.KEY_SAVE, screen=2), (0, 1, 1))  # (not the map)
         self.assertEqual(self.key(q.KEY_SAVE, loader=200), (0, 1, 1))  # (the Loader gone)
         self.assertEqual(self.key(0x1E61), (0, 1, 1))  # (a: the game's)
@@ -504,7 +505,9 @@ class HelperTests(HelperRig):
         self.assertEqual(self.key(q.KEY_LOAD, age=18, screen=2), (1, 1, 2))
         self.assertEqual(self.key(q.KEY_SAVE, age=18, loader=200), (0, 1, 2))
         self.go("panel_tick")
-        self.assertEqual(self.key(q.KEY_SAVE, age=18), (0, 1, 2))
+        self.assertEqual(self.key(q.KEY_SAVE, age=18, loop=0), (0, 1, 2))
+        # The map on show, its loop slow (#1915: the sound effects switched, and no save): taken all the same.
+        self.assertEqual(self.key(q.KEY_SAVE, age=18), (1, 2, 2))
 
     def test_greq_load(self):
         """Site 84: "mov ax,es:[2]", 100 more on the quick saves' page."""

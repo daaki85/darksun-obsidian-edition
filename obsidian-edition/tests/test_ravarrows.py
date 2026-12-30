@@ -136,7 +136,7 @@ class MakeTests(unittest.TestCase):
             self.assertEqual(add.call_count, 0)
             gd.written.clear()
             gd.quiver = (2, 24)
-            self.assertIn("are a full stack (24)", ravarrows.make(gd, 0, 2).text)
+            self.assertIn("already has 24", ravarrows.make(gd, 0, 2).text)
             self.assertEqual(gd.written, [])
 
     def test_refusals(self):
@@ -146,7 +146,7 @@ class MakeTests(unittest.TestCase):
             gd = FakeGame(known=(3,))
             self.assertIn("can't weave Shocking Grasp", ravarrows.make(gd, 0, 2).text)
             gd = FakeGame(known=(38,))
-            self.assertIn("no 3rd-level spell left", ravarrows.make(gd, 0, 3).text)
+            self.assertIn("no 3rd-level spell slot left", ravarrows.make(gd, 0, 3).text)
             gd.armoured = True
             gd.known.add(3)
             self.assertIn("in armour", ravarrows.make(gd, 0, 1).text)

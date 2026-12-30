@@ -393,8 +393,8 @@ class PlayerReportTests(unittest.TestCase):
         text = rt.player_report(moved, 7, [(2431, "no picture")], names.get)
         self.assertIn("7 months have passed", text)
         self.assertIn("Lex: add them with ADD, under CREATE CHARACTERS; a year older: 24", text)
-        self.assertIn("  the sequel's own: Long Sword (2)", text)
-        self.assertIn("  made for the sequel by the Loader: Short Sword", text)
+        self.assertIn("  items that Wake has too: Long Sword (2)", text)
+        self.assertIn("  made for Wake by the Loader: Short Sword", text)
         self.assertIn("  left behind (a spell made it, and the spell is over): Shillelagh", text)
         self.assertIn("  a money bag (no picture): Ring", text)
 

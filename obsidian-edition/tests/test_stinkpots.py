@@ -108,6 +108,9 @@ class FakeGame:
     def barrier(self, spell, target):
         return spell
 
+    def energy_contained(self, combatant, spell):
+        return False, False
+
     def spell_name(self, s):
         return {176: "Poison (10 damage)"}.get(s, f"spell {s}")
 

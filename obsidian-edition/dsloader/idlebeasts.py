@@ -6,7 +6,7 @@ whole, a soft one (a tentacle, a neck) along its length. Dots are (x, y) in the 
 import struct
 from typing import Callable, Dict, FrozenSet, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import art, gff, idle
+from . import art, gff, idle, idlerounds
 
 Point = Tuple[int, int]
 Dots = Dict[Point, int]  # (each drawn dot's colour)
@@ -18,7 +18,7 @@ class Side(NamedTuple):
     the nth pose; a wait is in 96ths of a second (seconds)."""
     size: Point  # (its standing frame's, by which the picture is known)
     poses: Callable[[Dots], Sequence[Dots]]
-    round: Sequence[Tuple[int, int]]
+    round: Sequence  # (or several of them, for chance to pick from)
 
 
 def box(left: int, top: int, right: int, bottom: int) -> Part:
@@ -101,7 +101,10 @@ def own(sides: Dict[int, Side]) -> Callable:
             for pose in side.poses(drawn(rows)):
                 new, places[first + len(frames)] = framed(pose, side.size, places[standing])
                 frames.append(new)
-            loops[slot] = [(begin + pose - 1 if pose else standing, wait) for pose, wait in side.round]
+            several = isinstance(side.round, tuple)
+            rounds = [[(begin + pose - 1 if pose else standing, wait) for pose, wait in one]
+                      for one in (side.round if several else (side.round,))]
+            loops[slot] = idlerounds.Rounds(standing, tuple(rounds), late=True) if several else rounds[0]
         loops[idle.WEST] = loops[idle.EAST]
         return idle.with_frames(picture, frames), places, loops
     return move
@@ -249,10 +252,12 @@ BRAXAT = own({idle.TOWARD: Side((64, 55), braxat_toward, HEAVES), idle.AWAY: Sid
 
 # ---- Wake of the Ravager's giant snake: the coils lie still; the head sways over them, and the tongue tastes the air --
 def tongue(dots: Dots, *places: Point) -> Dots:
-    return {**dots, **{at: TONGUE for at in places}}
+    """The tongue at PLACES, the fork's two tips last."""
+    return {**dots, **{at: TONGUE for at in places[:-2]}, **{at: TIP for at in places[-2:]}}
 
 
 TONGUE = 188  # (a dark red that is the same in every place of the sequel)
+TIP = 209  # (light, for the dark red is lost on an orange coil; the same in every place too)
 
 
 def snake_toward(dots: Dots) -> List[Dots]:
@@ -276,8 +281,13 @@ def snake_side(dots: Dots) -> List[Dots]:
             tongue(out, (28, 3), (29, 3), (30, 2), (30, 4))]
 
 
-TASTES = seconds((0, 1.3), (3, .16), (0, .1), (3, .2), (0, .8), (1, 1.1), (4, .16), (1, .1), (4, .2), (1, .5), (0, .7),
-                 (2, 1.2))
+# (One flick, or two, or none. The second step of a flick shows it whole: the first is the wide view's glide to it.)
+FLICK = .11
+TASTES = tuple(seconds(*steps) for steps in (
+    ((0, 1.0), (3, FLICK), (3, FLICK), (0, 1.0), (1, .9), (0, .6)),
+    ((1, .8), (4, FLICK), (4, FLICK), (1, .12), (4, FLICK), (4, FLICK), (0, .9)),
+    ((0, 1.2), (2, 1.2), (0, 1.0)),
+    ((0, 1.0), (3, FLICK), (3, FLICK), (0, .12), (3, FLICK), (3, FLICK), (0, 1.0))))
 SNAKE = own({idle.TOWARD: Side((25, 17), snake_toward, TASTES), idle.AWAY: Side((26, 25), snake_away, TASTES),
              idle.EAST: Side((27, 20), snake_side, TASTES)})
 

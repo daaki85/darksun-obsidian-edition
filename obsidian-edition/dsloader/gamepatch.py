@@ -311,6 +311,7 @@ SHAPE_HIT_SITE, SHAPE_ITEM_SITE, SHAPE_PUT_SITE, SHAPE_KREEN_SITE, SHAPE_BLAST_S
 SHAPE_OVER_SITE = NS_IMAGE + 24  # ... and is itself again as the fight ends)
 PICK_NEXT_SITE = NS_IMAGE + 169  # (CHOOSE A SPELL's LEVEL button: the next page with a spell left, DSCLOG's PICK_NEXT)
 FLESH_ROLL_SITE, FLESH_KEEP_SITE, FLESH_LEVEL_SITE = NS_IMAGE + 170, NS_IMAGE + 171, NS_IMAGE + 172  # (Flesh Armor by the power check, DSCLOG's FLESH ARMOR)
+FOE_WAY_SITE = NS_IMAGE + 173  # (the square beside a foe to walk to, DSCLOG's FOE_WAY: foeways.py)
 DUAL_GEAR_SITE = NS_IMAGE + 168  # (DUAL gave a character not yet played its new gear: the Loader's waited for, DSCLOG's DUAL_GEAR)
 LOAD_SITE = NS_IMAGE + 167  # (the save and load window's row shown as chosen: LOAD in use or not for it, DSCLOG's LOAD_PICK)
 CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
@@ -1473,6 +1474,18 @@ PATCHES = (
     Patch("ironskin_per_level", 0x4302D, bytes.fromhex("02"), bytes.fromhex("01")),
     # Psychic Crush (160): a save stops all its 1d8, as the Complete Psionics Handbook (p.76) has it, not half
     Patch("psychic_crush_negates", 0x43382, bytes.fromhex("40"), bytes.fromhex("c0")),
+    # Magic resistance (79BC5h: 1d100, then the target's number from 7A4A1h): a roll equal to the number resists too, as the
+    # Player's Handbook has it (premium, p. 136), so 75% is 75 in 100, not 74, and 100% all. "jge" (no) made "jg"
+    Patch("resist_equal", 0x79BEE, bytes.fromhex("7d"), bytes.fromhex("7f")),
+    # Project Force (140): a save against breath weapon halves its harm (p. 41), where a save against spell
+    # stopped it all: its kind of save made 2, which no spell has, and that kind's place in the game's table (DS:1E75h)
+    # the breath save, 4, for 1 (the breath's own kind, 6, gets no save at all: 79AE2h). Energy Containment (145): 10 rounds (its time's dice, 10 of 1 already, x a round), not for ever
+    Patch("project_force_save", 0x41F70 + 140 * 32 + 0x1F, bytes.fromhex("c0"), bytes.fromhex("41")),
+    Patch("breath_save_kind", 0x4A7D9, bytes.fromhex("0100"), bytes.fromhex("0400")),
+    Patch("energy_containment_time", 0x41F70 + 145 * 32 + 7, bytes.fromhex("f1d8"), bytes.fromhex("3c00")),
+    # ... and it asks for the target's AC (4E0:7Fh, 58DD3h) as from the front, where it was from behind (its last argument),
+    # without DEX and shield: the book adds the armor class whole (Daaki's choice, 2026-12-30). "push 1" made "push 0"
+    Patch("project_force_front", 0x79D0D, bytes.fromhex("01"), bytes.fromhex("00")),
     # Entangle (73): the plants hold a creature that fails its save for 1 turn (10 rounds), the Player's
     # Handbook's (p.200), not 1 round: its time's dice 1d1 made 10d1
     Patch("entangle_turn", 0x42894, bytes.fromhex("11"), bytes.fromhex("1a")),
@@ -1565,9 +1578,17 @@ PATCHES = (
                         "1e5d1603d8268b07"),
           bytes.fromhex("8b36bc334674f24e6bc615c41e5d1603d8268b070bc07d02f7d8eb1c9090909090909090909090909090909090909090"
                         "9090909090909090")),
-    # Nor has a thing that only a script uses (objects 30029 to 30999: the Staff of Parting, the Elder's Bowl) a spell of its own. A click
-    # on its page went to the spell whose number stands in its record, 0: UNKNOWN again. It closes the page too now.
-    Patch("script_item_page", 0x8B3B8, bytes.fromhex("81ff17797e03e93d07"), bytes.fromhex("81ff17797e00e93d07")),
+    # Nor has a thing that only a script uses (objects 30029 to 30999: the Staff of Parting, the Elder's Bowl) a spell with a page. A
+    # click on its page went to the spell whose number stands in its record (+2, one past it), 0: UNKNOWN again. So did one on the page of
+    # a thing whose power has no text (a ring's or a weapon's, 0 there too, and the Tome of Understanding's and the Manual of Quickness
+    # in Action's, 0B1h and 0B2h; issue 1986). The page only closes now where +2 is 0 or 0ADh to 0C4h, as with no power (+0Fh) at all.
+    # ES:BX is the item already, and AL its +2.
+    Patch("script_item_page", 0x8B394, bytes.fromhex(
+        "8bc66bc015c41e5d1603d826807f0f0074098a46fdb40050e9490781ff4d757d03e9460781ff17797e03e93d07eb"
+        "e3"),
+        bytes.fromhex(
+        "26807f0f007416fec83cac72083cc4720c3cff7408fec0b40050e94707e94a079090909090909090909090909090"
+        "90")),
     # ... and closing the page over CHOOSE A SPELL (creation, a new level) wrote LEVEL and EXIT in the other windows' blue (colour set 4, where this window
     # has 6). The set now goes by CHOOSE A SPELL's window (selector 418h:0, nothing while it is shut); the page's
     # own pointer (438h:0) is reached from there, 2F0h on. The redraw it calls passes over an empty pointer itself.
@@ -1713,6 +1734,8 @@ PATCHES = (
     Patch("flesh_armor_roll", 0x5D6F1, bytes.fromhex("8a46ff"), _site(FLESH_ROLL_SITE, 3)),
     Patch("flesh_armor_keep", 0x5CE2D, bytes.fromhex("8bc7058a00"), _site(FLESH_KEEP_SITE, 5)),
     Patch("flesh_armor_level", 0x7C650, bytes.fromhex("8bd0b80a00"), _site(FLESH_LEVEL_SITE, 5)),
+    # the walk to strike a foe: how far each free square beside it is, the shut-in ones out of reach (issue 1946)
+    Patch("foe_way", 0x22409, bytes.fromhex("8946f8"), _site(FOE_WAY_SITE, 3)),
     # Biofeedback (psionic, effect 4): the game takes 2 off each blow (and any crushing, edged or
     # pointed damage) already, in its damage adjustments (79BF9h), but left none of a blow of 2 or
     # less: at least 1, as the manual's, at its "sub si,2" (79C83h: DSCLOG's BIO_SITE)
@@ -1820,7 +1843,9 @@ PATCHES = (
     # charmed and the fallen too, and the dead's go to the others (the user's choice, 2026-12-29, as the book). DSCLOG's
     # KILL_SHARE, by NS_SIDE's site, counts the living and gives a part and how often to pay it round (a part is a signed
     # word: the 42,500 of two foes was a loss for one member alone). KILL_MARK in the frame tells the award, whose other
-    # callers are the scripts', that a kill pays: then only a creature's being alive (its status under 5) counts.
+    # callers are the scripts', that a kill pays: then a member has a part while alive (its status under 5), unless on no
+    # side (4): the arena's script (81094h) puts the party there for the opening's show, and whoever only watches a
+    # fight gets nothing from it, as in the original game (issue 1970).
     # (the relocated segments of both far calls stay in their places: the first call is jumped over)
     Patch("kill_share", 0x592CE, bytes.fromhex("8bc26bc03a8b1e651603d8268b47048946fe"),
           bytes.fromhex("268b4704" "6bc047" "c4366116" "03f0")  # ES:SI the foe's sheet
@@ -1835,9 +1860,9 @@ PATCHES = (
                                                 "268a471d98a90100767c"),
           bytes.fromhex("6b46fc3a" "c41e6516" "03d8" "268b471c" # AX the creature's status, and its side
                         "8b5e00" "36817ffe") + KILL_MARK        # mov bx,[bp] / cmp word ss:[bx-2],KILL_MARK
-          + bytes.fromhex("7407" "80e401" "3c03" "eb04"         # / je / and ah,1 / cmp al,3 (the scripts': as it was)
-                          "b401" "3c05"                         # / mov ah,1 / cmp al,5 (a kill's)
-                          "1ac0" "9090" "22c4" "767c")),        # / sbb al,al / and al,ah / jbe 6B8EBh: none
+          + bytes.fromhex("7407" "80e401" "3c03" "eb05"         # / je / and ah,1 / cmp al,3 (the scripts': as it was)
+                          "80e403" "3c05"                       # / and ah,3 / cmp al,5 (a kill's)
+                          "1ac0" "90" "22c4" "767c")),          # / sbb al,al / and al,ah / jbe 6B8EBh: none
     # ... and the computer's casting gave a spell's two points both the chosen cell's middle, so its
     # walls were a single point: the four pushes (DSCLOG's NS_WALL: a wall across the line of fire)
     Patch("ai_wall", 0x5A38C, bytes.fromhex("8b46fcc1e004050800508b46fec1e004050800508b46fcc1e00405080050"
@@ -3064,8 +3089,9 @@ MENU_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith(
     ("menu_corner", "menu_frame", "menu_click", "menu_button_", "menu_map_")))
 
 
-from . import idle, speciesenemy  # noqa: E402  (their patches are made with Patch)
-PATCHES += idle.patches(False) + speciesenemy.patches(False)
+from . import computercontrol, idle, oldclass, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
+PATCHES = psionicbook.laid_over(PATCHES + idle.patches(False) + speciesenemy.patches(False) + oldclass.patches(False)
+                                + computercontrol.patches(False), psionicbook.SL)
 
 
 class PatchError(Exception):
@@ -3084,7 +3110,8 @@ SPELLS_MANUAL = ("bestow_curse_save", "bestow_curse_until_removed", "remove_curs
                  "bless_keeps_curse",
                  "flaming_sphere_negates", "grease_time", "grease_rounds", "solid_fog_time",
                  "solid_fog_rounds", "spell_turning_time", "spell_turning_rounds", "cause_fear_time",
-                 "quicksand_no_save", "psychic_crush_negates", "entangle_turn", "pebble_damage", "ironskin_charges", "ironskin_per_level",
+                 "quicksand_no_save", "psychic_crush_negates", "project_force_save", "breath_save_kind",
+                 "energy_containment_time", "entangle_turn", "pebble_damage", "ironskin_charges", "ironskin_per_level",
                  "stinking_cloud_dice", "stinking_cloud_round", "chaos_int",
                  "classless_save_level", "color_spray_level", "hold_undead_level", "hold_undead_three",
                  "free_action_stuck", "free_action_loop", "free_action_word", "remove_paralysis_word",

@@ -75,8 +75,8 @@ class LedgerTests(unittest.TestCase):
                 "d20 = 7, needs 13 (40% to save) -> failed")
         ops = run([ATTACK, "    THAC0 19 = 12", line, "  Arena Guard now 19/30 HP (-11)"])
         save, detail, fill = ops[2], ops[3], ops[4]
-        self.assertEqual(text(save), "  Arena Guard fails vs Poison (10 damage)\t\td20 7 vs 13+ (40%)")
-        self.assertEqual(roles(save)["fails"], ledger.GOOD)
+        self.assertEqual(text(save), "  Arena Guard fails to save vs Poison (10 damage)\t\td20 7 vs 13+ (40%)")
+        self.assertEqual(roles(save)["fails to save"], ledger.GOOD)
         self.assertEqual(text(detail), "    " + line)
         self.assertEqual(fill.slot, slot(ops[0], "hp"))  # (the hit's HP slot)
 
@@ -98,7 +98,7 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(ledger.save_source("Fireball"), ("Fireball", None, None))
         save = run(["Guard's saving throw vs Protection from Evil from Lex (paralysis/poison/death): d20 = 7, "
                     "needs 13 (40% to save) -> failed"])[0]
-        self.assertEqual(text(save), "  Guard fails vs Protection from Evil\t[hp]\td20 7 vs 13+ (40%)")
+        self.assertEqual(text(save), "  Guard fails to save vs Protection from Evil\t[hp]\td20 7 vs 13+ (40%)")
 
     def test_spell_attack(self):
         """A spell's attack roll: an attack's event row ("Lex's Acid Arrow hits Templar"), its working
@@ -132,8 +132,8 @@ class LedgerTests(unittest.TestCase):
 
     def test_a_thiefs_fast_talk(self):
         said = "Lex fast-talks Kurzak: d20 = {}, needs 16 or less (CHA 16) -> {}"
-        ops = run([said.format(4, "talks the way out"), said.format(18, "not believed")])
-        self.assertEqual(roles(ops[0])["talks the way out"], ledger.GOOD)
+        ops = run([said.format(4, "talks their way out of it"), said.format(18, "not believed")])
+        self.assertEqual(roles(ops[0])["talks their way out of it"], ledger.GOOD)
         self.assertEqual(roles(ops[2])["not believed"], ledger.BAD)
 
     def test_round_turn_and_checks(self):
@@ -198,6 +198,8 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual([o.kind for o in ops], [ledger.SUMMARY, ledger.SUMMARY, ledger.EVENT, ledger.EVENT, ledger.DETAIL])
         self.assertEqual(ops[0].pieces[0].role, ledger.NOTE)
         self.assertEqual(text(ops[1]), "  Seneca: 1 of 1 attacks hit, 21 dealt, 1 kill")
+        lost = run(["Fight lost, with the whole party down: 2 rounds, 0 kills; the party dealt 3 damage and took 60", "    Seneca: took 60"])
+        self.assertEqual([o.kind for o in lost], [ledger.SUMMARY, ledger.SUMMARY])
 
     def test_slots_given_up(self):
         """A slot no fill came for is given up after KEEP rows (its line then shown as written)."""

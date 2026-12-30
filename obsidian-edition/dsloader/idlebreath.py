@@ -17,6 +17,7 @@ Point = Tuple[int, int]
 # How far down a standing person's neck is, and the top of the legs; a seam goes REACH from there at the most
 NECK, KNEES = .30, .62
 REACH = .17
+HEAD = .29  # how much of a person, standing, is the head and the neck, at the most (party figures, heads found by hand: .19 to .30)
 CHEST = 3  # (the rows there are at least between the seams)
 HOME = 1.5, 6.0  # what a seam pays in a column for being under its place, and over it (a head isn't cut), a figure's height off
 OUTLINE = 1.5  # an edge of the figure, against two colours (.1 to 1)
@@ -47,9 +48,15 @@ def detail(column: Sequence[Optional[int]]) -> List[float]:
     return costs
 
 
-def seam(rows: Rows, about: float, tall: int, up: int, over: Optional[Seam] = None, fists: Sequence[Point] = ()) -> Seam:
-    """The cheapest way across ROWS near row ABOUT of a figure TALL rows. UP: what is above it goes up a dot (1), or down
-    (-1), beside what is below it. OVER: a seam it stays over. FISTS: what holds something, on the chest's side of it."""
+def chin(top: int, sole: int) -> int:
+    """The first row under the head of somebody who stands from row TOP to before row SOLE. Rather a row of the chest too many than
+    a row of the face too few: the forehead went without the mouth, and back again."""
+    return top + round((sole - top) * HEAD)
+
+
+def seam(rows: Rows, about: float, tall: int, up: int, over: Optional[Seam] = None, fists: Sequence[Point] = (), under: int = 0) -> Seam:
+    """The cheapest way across ROWS near row ABOUT of a figure TALL rows, not over row UNDER
+    but where a fist is. UP: what is above it goes up a dot (1), or down (-1), beside what is below it. OVER: a seam it stays over. FISTS: what holds something, on the chest's side of it."""
     first, last = max(1, round(about - REACH * tall)), min(len(rows) - 2, round(about + REACH * tall))
     if over is not None:
         last = min(last, max(over) - CHEST)
@@ -79,7 +86,7 @@ def seam(rows: Rows, about: float, tall: int, up: int, over: Optional[Seam] = No
         plain = not any(column[y] is not None for y in places)
         near = [y for at, y in fists if abs(at - x) <= 1]
         lowest = min([over[x] - CHEST, *(y - 2 for y in near)]) if over is not None else last
-        highest = max(y + 1 for y in near) if near and over is None else first
+        highest = max(y + 1 for y in near) if near and over is None else first if near else min(max(first, under), lowest)
         for n, y in enumerate(places):
             costs[n] += FAR if not highest <= y <= lowest else own[y] + (
                 0 if plain else HOME[y < about] * abs(y - about) / tall)
@@ -118,7 +125,7 @@ def breath(rows: Rows, top: int, sole: int, load: Optional[Load] = None) -> List
     the chest risen, and the head after it, a dot taller; its LOAD whole."""
     body, tall, fists = load.bare if load else rows, sole - top, load.fists if load and load.hands else ()
     waist = seam(body, top + tall * KNEES, tall, 1, fists=fists)
-    neck = seam(body, top + tall * NECK, tall, -1, waist, fists)
+    neck = seam(body, top + tall * NECK, tall, -1, waist, fists, chin(top, sole))
     made = [risen(places(body), waist, neck), risen(places(body), waist)]
     if load:
         for over, under, pieces in ((load.hung, load.bare, hung(load.hung, load.bare, waist, neck)),

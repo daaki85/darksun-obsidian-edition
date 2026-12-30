@@ -739,7 +739,7 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     `teleport.py 1576 744 1416 640`, `walkto.py 1576 760`, the look pointer and a slow press on him (176,72), **Talk is
     the look box's first diamond (200,101)**; the pointer parked at (170,170). `route.py` from the save's spot walks
     into an Arena Guard's fight.
-  - `ravager-save-pages.png`: a second F5 can reach the game instead of the dice log ("SOUND EFFECTS ON", no save);
+  - `ravager-save-pages.png`: up to 3.0.4 an F5 could reach the game instead of the dice log ("SOUND EFFECTS ON", no save: #1915);
     close any window and press it again. The grab made exact: every second column, rows `int(r*2.4)`.
   - `whirlwind.gif`: the arena's second wave ("Yell something back?", No). `camera.py` alone doesn't redraw: use
     `scroll.py` to bring the foes into view before aiming. Window grabs tear now and then: drop those whose slab
@@ -892,6 +892,17 @@ Wake's the Loader draws stand-ins for the great axe, two-handed sword, lotulis, 
 - `xp-next.png`: View Character's lower panel, 690x246 from (888,600), Cilla of `pens-after-arena` picked.
 - `celgor-shop.png`, 1932x540: two whole grabs box-scaled to 960x540, 12 apart. `selling-junk-celgor`, `gameflags.py 760=0 761=0 762=0` in memory (he
   hasn't met the party then), a look at Celgor, Talk, the first answer twice, "Show us what you have".
+
+### Retakes of 2026-12-30
+
+- `wide-inventory-sl.png` and `wide-inventory-ravager.png`, the lower wide half only (the gythka's new words): the picture without the frame box-scaled
+  to 959x541, at (733,619). A right-click opens the parchment and the next one closes it. It stays open when the pointer moves off, so move the pointer to
+  the lower right corner before the grab. Gerakis's hands are swapped first. If the dice log joins after the load, close and open the inventory once,
+  or the small figures are the old ones.
+- `wide-item-box.png`: `giveobj.py 0` with the items' RDFF numbers (Cahulaks +2 in 2293, Chatkcha 2646, Ring of Protection +1 5218, Cloak of Displacement
+  4700, Veiled Robe +2 2582, Boots of Speed 2668), a right-click on each. Chunk 2293 holds six items and the Cahulaks may not be the first. Each
+  parchment is 926x786 from (976,110) of the whole window, box-scaled to 390x333 and put three to a row, 4 apart.
+- Two games at once need two dice logs, and the Loader's lock allows only one in a mod folder: end the first game's log before the second starts.
 
 ## Research with pictures, not for the docs
 

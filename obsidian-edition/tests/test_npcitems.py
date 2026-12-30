@@ -8,7 +8,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import arms, game, npcitems, pickpocket, ring
+from dsloader import arms, game, npcitems, pickpocket, sell, ring
 from test_dicelog import CREATURES, DS, HDR, ITEM_TYPES, ITEMS, LOAD_SEG, NAMES, far
 from test_ring import THINGS, arena
 
@@ -224,6 +224,19 @@ class NpcItemTests(unittest.TestCase):
         self.assertTrue(npcitems.add_to(self.gd, PEHTUCL, npcitems.CLOAK_ITEM, None))
         self.m[ITEMS + item * game.ITEM_SIZE + game.ITEM_SLOT] = 0xFF
         self.assertEqual(pickpocket.mend_npc_lists(self.gd, lambda rec: True), [])
+
+    def test_mend_npc_lists_leaves_an_open_shop(self):
+        """A shop numbers its goods 1, 2, 3 in their slot bytes: they look worn, and moving them puts others behind the
+        shelf's prices (a scroll of 3,000 for a cloak's 24, 2026-12-30)."""
+        it = ring.Items(self.gd)
+        item = it.word(ring.FREE_ITEMS)
+        self.assertTrue(npcitems.add_to(self.gd, PEHTUCL, npcitems.CLOAK_ITEM, None))
+        self.m[ITEMS + item * game.ITEM_SIZE + game.ITEM_SLOT] = 1
+        flag = self.gd.ds * 16 + sell.SHOP_FLAG
+        self.m[flag] = 1
+        self.assertEqual(pickpocket.mend_npc_lists(self.gd, lambda rec: True), [])
+        self.m[flag] = 0
+        self.assertEqual(len(pickpocket.mend_npc_lists(self.gd, lambda rec: True)), 1)
 
     def test_mend_npc_lists_leaves_the_records_of_an_earlier_area(self):
         """Somebody not on the map: the record an earlier area left behind, its lists others' items now

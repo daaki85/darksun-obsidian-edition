@@ -94,7 +94,7 @@ def wanted(games, rec, typ, name):
     out = []
     if plus > 0 and kind in RINGS[sequel]:
         out += [("AC bonus", str(plus)), ("Saving throws", f"+{plus}")]
-        out += [("With another", "Only the better ring")] if kind == RINGS[sequel][0] else []
+        out += [("Of two rings", "Only the better one")] if kind == RINGS[sequel][0] else []
     if plus > 0 and kind in UNARMORED[sequel]:
         out.append(("AC counts", "Only without armor"))
     if plus > 0 and kind == ROBE[sequel]:

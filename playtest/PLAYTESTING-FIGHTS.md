@@ -429,6 +429,9 @@ How [Shapeshift's balance](logs/2026-12-26-shapeshift-balance.md) was played: a 
 - **New dice for each fight**: every load of a save rolls the same dice. Write a random number to the game's seed, the 32 bits at DS:4122h, before the fight.
 - **`startat.py`'s boxes stay** round the leader and put the foes down again at the next step into one. Take them away once the fight is on
   (its `take_boxes`). Its scripts hold 32 bytes, room for one foe: raise `ROOM` in a copy for two.
+- **A defeat's own flag**: SL's word DS:116Ah, the sequel's byte DS:13FBh, up from the last fall until the main menu. Don't judge a defeat by the
+  members' statuses: just before the defeat window the game stands everybody Out Cold up with 1 HP. For a quick defeat put each member to 1 HP and
+  pass their turns ([the log](logs/2026-12-30-fight-summary-defeats.md)).
 - **A loss without the party's defeat**: give the member 1000 HP more and count the fight lost when its own HP are gone. Not 9000: the dice log then
   leaves out the lines with its HP.
 - **Look at every fight's log before counting it**: the foes in the round's order must be the ones asked for, and a win needs a foe killed.
@@ -517,6 +520,8 @@ How [Shapeshift's balance](logs/2026-12-26-shapeshift-balance.md) was played: a 
 - **Never bring the pointer to the screen's edge** (x 318 scrolled the view 480 units in one
   probe, and every place worked out from the camera was then wrong): drag the view back with
   `scroll.py`, the pointer in the middle first.
+- **A window that closes with a flash on a slow computer**: slow only Recompiled's thread named "game" (ptrace, run 5 ms, stop 15 ms) and film. A death by
+  poison on demand, and Look's picture limit: [the log of 30 December](logs/2026-12-30-log-order-and-look.md).
 - **After restarting the dice log in a fight** its Loader has not seen the round's dance, Wild
   Fighting or the AC gaps: a Battle Dancer's number is 1 off until her next dance. Compare on
   another member, or wait a round.

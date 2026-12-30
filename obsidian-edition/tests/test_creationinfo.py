@@ -73,7 +73,7 @@ class CreationInfo(unittest.TestCase):
         self.assertEqual(multi["multi 3,8"]["title"], "Fighter/Thief")
         self.assertIn("no thief skills", multi["multi 3,8"]["uses"].lower())
         self.assertTrue(multi["multi 3,8"]["need"].startswith("STR, DEX; "))
-        self.assertIn("No armour or shield", multi["multi 2,3"]["uses"])
+        self.assertIn("No shield, and no armour except magic robes", multi["multi 2,3"]["uses"])
         self.assertNotIn("multi 3,7", multi)  # (no fighter/ranger)
         self.assertNotIn("multi 1,2", multi)  # (no cleric/druid)
         index = creationinfo.index()

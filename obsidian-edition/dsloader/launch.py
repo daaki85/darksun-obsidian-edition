@@ -1791,8 +1791,8 @@ def no_lock_line(path: str) -> str:
     """Why nothing starts where the saves can be changed and no lock can be made."""
     why = (f"{path} isn't the Loader's own file. Move it away" if os.path.lexists(path) else
            "this account can change the saves there but can't make a new file. Let it write in that folder")
-    return (f"The Loader can't keep a second one from {os.path.dirname(path)}, and two at once would write over each "
-            f"other's saves: {why}, then start the game again.")
+    return (f"The game wasn't started, because the Loader can't stop a second game from using {os.path.dirname(path)}. Two "
+            f"games at once would write over each other's saves. To put this right: {why}, then start the game again.")
 
 
 def _plain_file(path: str) -> bool:
@@ -2073,8 +2073,8 @@ def game_running_line(pid: int) -> str:
 def busy_line(pid: int, what: str) -> str:
     """Why the game can't be started or followed here: another holds it."""
     who = f"{what} (process {pid})" if what and pid else (f"process {pid}" if pid else "another Loader")
-    return (f"The game in this Obsidian Edition folder is already started or followed by {who}. Only one program "
-            "can do that at a time. Close that one, or the game it started, first.")
+    return (f"{who[0].upper()}{who[1:]} has already started the game in this Obsidian Edition folder, or is connected to "
+            "it. Only one program can do that at a time. Close that program, or the game it started, first.")
 
 
 def _other_holder(said: str, locked: bool) -> bool:

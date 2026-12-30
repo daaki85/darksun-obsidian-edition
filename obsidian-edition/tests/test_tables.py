@@ -270,7 +270,7 @@ class GuideSlotTests(unittest.TestCase):
 
     def test_wake_of_the_ravager(self):
         """The sequel's table: from the level after a ranger's last in Shattered Lands to 30th, every cell
-        tables.rav_slots' (SAME: the level before's); below it the two games' tables are one."""
+        tables.rav_slots' (SAME: the level before's; a dash past the class's last level); below it the two games' tables are one."""
         header, rows = self.table("Level", "Cleric")
         self.assertEqual(header, ["Level", "Cleric", "Druid", "Preserver", "Ranger"])
         self.assertEqual([r[0] for r in rows], [str(n) for n in range(11, tables.RAV_SLOT_LEVELS + 1)])
@@ -279,8 +279,11 @@ class GuideSlotTests(unittest.TestCase):
         for row in rows:
             level = int(row[0])
             for name, cell, cls in zip(header[1:], row[1:], classes):
+                last = sum(xp <= 5625000 for xp in tables.RAV_XP[name.lower()])
                 with self.subTest(level=level, column=name):
-                    if cell == self.SAME:
+                    if level > last:
+                        self.assertEqual(cell, "–")
+                    elif cell == self.SAME:
                         self.assertEqual(slots(cls, level), slots(cls, level - 1))
                     else:
                         self.assertEqual(cell, self.text(slots(cls, level)))

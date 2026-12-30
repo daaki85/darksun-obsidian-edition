@@ -335,7 +335,7 @@ class Sequel:
 
     def marked(self):
         """The things DSCLOG2 draws Alt's rings under: those its RING_TAB marks, with RINGS_ON set."""
-        table = self.guest.read(FAR * 16 + RING_TAB, rings.THINGS)
+        table = self.guest.read(FAR * 16 + RING_TAB, ravlog.RING_THINGS)  # (past them is clicknear.py's list, or foeways.py's)
         return {thing for thing, mark in enumerate(table) if mark} if self.word(rings.TSR_RINGS_ON) else set()
 
     def view_redrawn(self):
@@ -631,7 +631,7 @@ class ShowUsableTests(SwitchTests):
         play.hold_alt()
         play.view_redrawn()
         play.hold_alt(False)
-        self.assertEqual(play.guest.read(FAR * 16 + RING_TAB, rings.THINGS), bytes(rings.THINGS))
+        self.assertEqual(play.guest.read(FAR * 16 + RING_TAB, ravlog.RING_THINGS), bytes(ravlog.RING_THINGS))
         self.assertEqual(play.ring_colours(), play.red())  # (the fight's ring's colours again)
         self.assertTrue(play.view_redrawn())  # (and the view without the rings)
         play.tick(labels.NAME_FOR)
@@ -644,7 +644,7 @@ class ShowUsableTests(SwitchTests):
         play.hold_alt()
         play.log.show_usable = False
         play.tick()
-        self.assertEqual(play.guest.read(FAR * 16 + RING_TAB, rings.THINGS), bytes(rings.THINGS))
+        self.assertEqual(play.guest.read(FAR * 16 + RING_TAB, ravlog.RING_THINGS), bytes(ravlog.RING_THINGS))
         play.tick(labels.NAME_FOR)
         self.assertEqual(play.labels(), {})
 

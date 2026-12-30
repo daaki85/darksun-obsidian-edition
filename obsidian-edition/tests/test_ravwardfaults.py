@@ -111,22 +111,37 @@ class WakeTests(unittest.TestCase):
         self.assertEqual(self.buy(False), (100000, [("give", 7)]))
         self.assertEqual(self.buy(False, patched=False)[0], 30000)  # (the game's own kept the money)
 
-    def prayer(self, caster_side, patched=True):
-        """What a Prayer cast by thing 9 (creature record 4) adds for thing 6 (record 2, side 0)."""
-        run = self.run_of("prayer_side", patched=patched)
+    def prayer(self, caster_side, patched=True, side=0, save=False):
+        """What a Prayer cast by thing 9 (creature record 4, on CASTER_SIDE) adds for thing 6 (record 2, on SIDE): to a
+        blow's damage, or to a saving throw."""
+        run = self.run_of("prayer_side", "prayer_side_save", patched=patched)
         run.write(DS, 0x19C9, 0, FAR)
         for thing, record in ((6, 2), (9, 4)):
             run.write(0x388, 0xC34 + thing * 3, record)
         for record in range(12):
-            run.mu.mem_write(FAR * 16 + record * 0x31 + 0x15, bytes([caster_side if record == 4 else 0 if record == 2 else 77]))
+            run.mu.mem_write(FAR * 16 + record * 0x31 + 0x15, bytes([caster_side if record == 4 else side if record == 2 else 77]))
         run.write(0x370, 0x24D + 3 * 10, 6, 9)
         run.write(SS, BP + 0x0C, 6)
-        self.assertEqual(run.go(0x834BB, [0x834FA], {}, bx=30, es=0x370, dx=3, si=20), 0x834FA)
-        return run.reg("si") - 20
+        run.write(SS, BP - 0x0A, 2 * 0x31, FAR)  # (the save's: the target's creature)
+        if save:
+            self.assertEqual(run.go(0x83843, [0x8387F], {}, bx=30, es=0x370, dx=3, si=6, di=20), 0x8387F)
+        else:
+            self.assertEqual(run.go(0x834BB, [0x834FA], {}, bx=30, es=0x370, dx=3, si=20, di=6), 0x834FA)
+        self.assertEqual((run.reg("sp"), run.reg("di" if not save else "si")), (BP - 0x400, 6))
+        return run.reg("si" if not save else "di") - 20
 
     def test_prayer_asks_its_casters_side(self):
         self.assertEqual((self.prayer(0), self.prayer(1)), (1, -1))
         self.assertEqual(self.prayer(0, patched=False), -1)  # (record 9's side: a friend's prayer did harm)
+
+    def test_prayer_helps_the_partys_summons(self):
+        """The party is side 0 and what it summons 4 (issue 1943); every other side as it was."""
+        for save in (False, True):
+            for one in (0, 1, 3, 4, 5, 6, 7, 11):
+                for other in (0, 1, 3, 4, 5, 6, 7, 11):
+                    friends = one == other or {one, other} == {0, 4}
+                    self.assertEqual(self.prayer(one, side=other, save=save), 1 if friends else -1, (one, other, save))
+        self.assertEqual(self.prayer(0, side=4, save=True, patched=False), -1)
 
     def strength(self, sheets, scores, patched=True):
         """The strength the loop finds among four members whose sheets are SHEETS."""

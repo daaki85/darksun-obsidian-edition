@@ -407,8 +407,8 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   `obsidian-edition/settings.json`: without it the log panel comes up with no letters, date or buttons.
 - **On a busy machine `loadsave.sh`'s clicks come too early** (the intro still runs): grab the window, click the
   title by hand (`xdotool`, the picture starts at (5,28)), then attach the dice log.
-- **A fight in the sequel**: `startat.py` onto the yuan-ti of El's temple (57,60) lands on their trigger, and "Intruders!" comes
-  back at every click. Take `ravager-after-ambush` and `startat.py --rav 0x32 91 13`, a Draxan beside the party.
+- **A fight in the sequel**: `startat.py` onto the yuan-ti of El's temple (57,60) lands on their trigger, and "Intruders!" came
+  back at every click (one a guard; since 2026-12-30 only before the fight). Take `ravager-after-ambush` and `startat.py --rav 0x32 91 13`, a Draxan beside the party.
   Terrannus is dead in `ravager-roost`: what he wears does nothing.
 - **Its sound**: `PT_AUDIO=FILE` records it (49,716 Hz), and since 2026-12-13 it is as loud as DOSBox 0.74,
   sound for sound: [the sounds' recipes](RESEARCH-PICTURES.md#sounds).

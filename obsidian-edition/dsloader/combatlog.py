@@ -132,7 +132,7 @@ HP_MANUAL = re.compile(r"(?:Cell Adjustment: .+ healed \d+ HP|.+ drains \d+ STR 
 
 # The dice log's lines, as they are
 ATTACK = re.compile(r"(?P<who>.+?) attacks (?P<target>.+?)(?: with .+?)?: d20 = (?P<d20>\d+)(?: \(natural \d+\))?, "
-                    r"(?:needs (?P<need>-?\d+)\+|only a 20 hits|(?P<any>hits on anything but a 1))(?: \([^)]*\))?.*-> (?P<result>HIT|miss)(?: \((?P<why>Cloak of Displacement)\))?$")
+                    r"(?:needs (?P<need>-?\d+)\+|only a 20 hits|(?P<any>hits on anything but a 1))(?: \([^)]*\))?.*-> (?P<result>HIT|miss)(?: \((?P<why>[^()]+)\))?$")  # (why: what settled it whatever the roll)
 # (the working opens with a bracket when the whole is multiplied: a backstab's, a helpless target's x2)
 HIT_FOR = re.compile(r"(?P<who>.+?) hits (?P<target>.+?) for (?P<n>\d+): (?P<dice>\(*[0-9d+\-]+)")
 SAVE = re.compile(r"(?P<who>.+?)'s saving throw vs (?P<what>.+?): d20 = (?P<d20>\d+)"
@@ -155,7 +155,8 @@ BIRTHDAY = re.compile(r"\d+ \w+ is .+'s birthday: ")  # (aging.birthdays: kept o
 FESTIVAL = re.compile(r"Today is .+, the (?:\w+ day of the festival|first day of the Year of .+|middle of the Year of .+)\.$")  # (tyrcalendar.festival_line: kept too)
 HOURS = re.compile(r"The party (?:traveled|waited|rested) \d+ (?:minute|hour|day)s?\b.*\.$")  # (camp.py: kept too)
 RAISED = re.compile(r".+ is (?:raised with 1 less CON\b.*|gone for good)$")  # (deathrules.py: kept too)
-KEPT = (BIRTHDAY, FESTIVAL, HOURS, RAISED)
+SALE = re.compile(r".+ sells .+ for [\d,]+ ceramic pieces?\b")  # (itemwatch.py, sell.py: kept too)
+KEPT = (BIRTHDAY, FESTIVAL, HOURS, RAISED, SALE)
 NOT_A_FIGHT_ROLL = ("Character creation",)  # (rolls out of the game: not the panel's)
 
 
@@ -194,8 +195,8 @@ def shorten(line: str, level: str) -> Optional[str]:
                 target, how = target[:-len(mark)], f", {said}"
         if level == MINIMAL:
             return f"{m.group('who')} {verb} {target}"
-        if m.group("why"):  # (a miss whatever the roll: a natural 20's too)
-            return f"{m.group('who')} {verb} {target} ({m.group('why')})"
+        if m.group("why"):  # (a miss whatever the roll, a natural 20's too; or a helpless target's hit)
+            return f"{m.group('who')} {verb} {target} ({m.group('why')}{how})"
         return f"{m.group('who')} {verb} {target} ({m.group('d20')} vs {need}+{how})"
     m = SPELL_ATTACK.match(text)
     if m:
@@ -212,9 +213,9 @@ def shorten(line: str, level: str) -> Optional[str]:
         what = ledger.save_source(m.group("what"))[0]  # (its caster and kind dropped; "Protection from Evil" kept)
         if level == MINIMAL:
             return f"{m.group('who')} {'saves' if saved else 'fails to save'} vs {what}"
-        need = f" vs {m.group('need')}+" if m.group("need") else ""
-        return f"{m.group('who')} {'saves' if saved else 'fails'} vs {what} " \
-               f"({m.group('total') or m.group('d20')}{need})"
+        need = f", needed {m.group('need')}+" if m.group("need") else ""
+        return f"{m.group('who')} {'saves' if saved else 'fails to save'} vs {what} " \
+               f"(rolled {m.group('total') or m.group('d20')}{need})"
     m = RESIST.match(text)
     if m:
         resisted = m.group("result").startswith("resisted")
@@ -227,7 +228,7 @@ def shorten(line: str, level: str) -> Optional[str]:
         result = m.group("result").split(":")[0]  # (what it means: the log has it)
         if level == MINIMAL:
             return f"{m.group('what')}: {result}"
-        return f"{m.group('what')}: {result} ({m.group('roll')} vs {m.group('need')} or less)"
+        return f"{m.group('what')}: {result} (rolled {m.group('roll')}, needed {m.group('need')} or less)"
     m = DAMAGE_ROLL.match(text)
     if m:
         return None if level == MINIMAL else f"{m.group('what')} damage: {m.group('dice')} = {m.group('total')}"
@@ -259,7 +260,7 @@ class Log:
     def add(self, lines: Sequence[str], rolls_only: bool = False) -> None:
         """LINES into the log; ROLLS_ONLY (out of a fight), only those with a roll in them (a
         thief's skill, a save, a scroll learned), a birthday, a festival's day, what came
-        of a Raise Dead, and the lines under them."""
+        of a Raise Dead, a sale, and the lines under them."""
         keep = self._keep  # (lines under a line in an earlier batch go with it)
         for line in lines:
             if not line.strip() or line.startswith(NOT_THE_FIGHT):

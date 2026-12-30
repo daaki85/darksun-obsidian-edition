@@ -51,7 +51,7 @@ ONLINE = "https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/ma
 # (page, its Markdown from the repository's root, its name in the manual's bar, its spoiler mark)
 PAGES = (
     ("index.html", "obsidian-edition/README.md", "Start here", ""),
-    ("first-evening.html", "obsidian-edition/FIRST-EVENING.md", "Your first evening", ""),
+    ("first-evening.html", "obsidian-edition/FIRST-EVENING.md", "Quick start guide", ""),
     ("engines.html", "obsidian-edition/ENGINES.md", "DOSBox-X or GOG's DOSBox", ""),
     ("recompiled.html", "obsidian-edition/RECOMPILED.md", "Dark Sun Recompiled", ""),
     ("loader.html", "obsidian-edition/LOADER.md", "The Loader", ""),

@@ -251,7 +251,7 @@ class Card(ttk.Frame):
         fight = number(move) + kit_move if kit_move and why and number(move) is not None else None
         self.vars["move"].set(f"Move: {move}" + (f" ({fight} in a fight: {why})" if fight else ""))
         self.vars["attacks"].set(attacks_text(get("Attacks/round (base)", ""), hits))
-        self.vars["weapons"].set(("Weapons: " + ", ".join(f"{kind} ({skill})" for kind, skill in weapons))
+        self.vars["weapons"].set(("Weapon skills: " + ", ".join(f"{kind} ({skill})" for kind, skill in weapons))
                                  if weapons else "")
         self.vars["armour"].set("Armour: " + (", ".join(armour) or "None") if armour is not None else "")
         self.vars["equipment"].set("\n".join(f"{slot.capitalize() if slot else 'Carried'}: {item}"
@@ -259,7 +259,7 @@ class Card(ttk.Frame):
         self.vars["thief"].set((f"{skills_label}: " + ", ".join(f"{name} {n}%" for name, n in thief))
                                if thief else "")
         self.vars["slots"].set("\n".join(f"{kind} spells left: {game.slots_text(levels)}"
-                                         + (" (no spells in armour)" if no_spells and kind == "Wizard" else "") for kind, levels in slots))
+                                         + (" (no wizard spells in armour)" if no_spells and kind == "Wizard" else "") for kind, levels in slots))
         for row, label in self.rows.items():
             label.grid() if self.vars[row].get() else label.grid_remove()
         race = number(get("Race", "")) or 0
@@ -304,14 +304,23 @@ def attacks_text(shown: str, hits) -> str:
 
 
 class PartyCards(theme.ScrollArea):
-    """Four cards, two by two like the game's party screen, scrolling when the text is large."""
+    """Four cards, two by two like the game's party screen, scrolling when the text is large; one under another where
+    the pane is too narrow for two at the text's size (#1972)."""
 
     def __init__(self, parent, count: int):
         super().__init__(parent)
         self.cards: List[Card] = []
         for i in range(count):
-            card = Card(self.inner, i)
-            card.grid(row=i // 2, column=i % 2, sticky="new", padx=4, pady=4)
-            self.cards.append(card)
-        for c in (0, 1):
-            self.inner.columnconfigure(c, weight=1, uniform="card")
+            self.cards.append(Card(self.inner, i))
+        self._across = 0
+        self._place(2)
+        self.canvas.bind("<Configure>", lambda e: self._place(1 if e.width < 260 * theme.scale() else 2), add="+")
+
+    def _place(self, across: int) -> None:
+        if across == self._across:
+            return
+        self._across = across
+        for i, card in enumerate(self.cards):
+            card.grid(row=i // across, column=i % across, sticky="new", padx=4, pady=4)
+        self.inner.columnconfigure(0, weight=1, uniform="card")
+        self.inner.columnconfigure(1, weight=across - 1, uniform="card" if across == 2 else "")

@@ -62,6 +62,36 @@ class SpellPageTests(unittest.TestCase):
                     self.assertEqual(self.right_click(module, p.replacement, item, name),
                                      self.right_click(module, p.original, item, name))
 
+    def test_only_a_power_with_a_text_turns_the_page(self):
+        """An item's page, right-clicked: on to its power's page (its number + 1 pushed), or only closed (#1986)."""
+        # (the item's shown spell, its power, its type): on to the page of that number, None: only closed
+        both = [((0, 0, 1), None), ((5, 0, 1), None), ((0, 5, 23), None), ((1, 1, 96), 1), ((172, 172, 1), 172)]
+        games = {gamepatch: both + [((177, 177, 96), None), ((178, 178, 96), None), ((173, 173, 1), None), ((196, 196, 1), None),
+                                    ((197, 197, 96), 197), ((212, 212, 96), 212), ((255, 9, 1), 255)],
+                 ravager: both + [((269, 269, 1), 269), ((270, 270, 77), None), ((317, 317, 77), None), ((318, 318, 77), None),
+                                  ((320, 320, 77), None), ((321, 321, 77), 321), ((342, 342, 77), 342), ((343, 343, 77), None),
+                                  ((326, 326, 78), None), ((0, 100, 77), None)]}
+        for module, cases in games.items():
+            p = patch(module, "script_item_page")
+            page = CODE + (0x8BAF8 - p.offset if module is gamepatch else 0x99E4A - p.offset)
+            for (shown, power, kind), number in cases:
+                mu = machine(p.replacement)
+                mu.mem_write(DATA * 16 + 0x1000, bytes(16))
+                record = bytearray(0x17)
+                struct.pack_into("<H", record, 2, shown)
+                struct.pack_into("<H", record, 0x0A, kind)
+                struct.pack_into("<B" if module is gamepatch else "<H", record, 0x0F if module is gamepatch else 0x10, power)
+                mu.mem_write(ITEMS * 16 + 0x100, bytes(record))
+                for reg, value in ((r.UC_X86_REG_ES, ITEMS), (r.UC_X86_REG_BX, 0x100), (r.UC_X86_REG_AX, shown), (r.UC_X86_REG_BP, STACK + 0x20)):
+                    mu.reg_write(reg, value)
+                mu.mem_write(STACK + (0x1D if module is gamepatch else 0x1C), struct.pack("<H", shown)[:1 if module is gamepatch else 2])
+                ends = []
+                mu.hook_add(4, lambda m, at, size, _, on=page: (ends.append(at), m.emu_stop()) if at in (on, on + 6) else None)
+                mu.emu_start(CODE, 0xFFFF, count=100)
+                self.assertEqual(ends, [page + 6 if number is None else page], (module.__name__, shown, power, kind))
+                if number is not None:
+                    self.assertEqual((mu.reg_read(r.UC_X86_REG_SP), word(mu, STACK - 2)), (STACK - 2, number))
+
     def test_the_colours_follow_the_window_under_the_page(self):
         for module, (number, _, _, window, page) in GAMES.items():
             code = b"\xb8" + patch(module, "spell_page_colours").replacement    # (its first two bytes a word "mov ax" takes)

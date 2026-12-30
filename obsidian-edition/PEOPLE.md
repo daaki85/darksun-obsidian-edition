@@ -4,7 +4,7 @@
 
 To talk to someone, [use the eye](PLAYER-GUIDE.md#playing). Some answers depend on who is talking. If a talk leads nowhere, put another member in the lead and try again.
 
-The experience points (XP) on this page go to every member. [A character with several classes](CHARACTERS.md#experience-and-levels) splits them between those classes. A check, such as a Charisma check, is a roll of a twenty-sided die (d20). You pass if it comes up no higher than the speaker's score.
+The party shares the experience points (XP) for a kill. Any other reward in XP goes in full to each party member who is on their feet and on your side. [A character with several classes](CHARACTERS.md#experience-and-levels) splits them between those classes. A check, such as a Charisma check, is a roll against one of the speaker's scores, and a low roll is good. The dice log shows the number you need.
 
 Celgor, Semyon and the cooked vulture can each be turned off under **Options → New content**. The champions' bout goes with **New items, magical and mundane**. All of them start on. Restart the game after a change. A saved game keeps the people in the places you have already visited.
 
@@ -62,7 +62,7 @@ If you insult him, take it back and he is friendly again. If you threaten to tel
 
 If you attack him, the guards near him join in. He has no spells up there, but he has AC 1, a fighter's accuracy and the saves of both his classes. Killing him gives **2,000 XP**. On his body you find what he still wears and one of his unsold scrolls.
 
-![Celgor's talk with "Show us what you have", and his shop in the wide view: six scrolls from 3,000 to 9,000 ceramic, his cloak, the Ashen Robe and his quarterstaff](docs/celgor-shop.png)
+![Celgor's talk with "Show us what you have", and part of his shop in the wide view: six scrolls from 3,000 to 9,000 ceramic, his cloak, the Ashen Robe and his quarterstaff](docs/celgor-shop.png)
 
 ## Semyon
 
@@ -70,7 +70,7 @@ Two prisoners are tied up in the arena. The one beside the vulture dies whatever
 
 If he lives through that fight, he goes off to find more members. On your next visit to the slave pens he is in a pen of his own, above Celgor's. Some of your answers among the bones send him away before the fight, and then he never comes to the pens.
 
-In the pens he tells you who carries keys, which grain pots hide his gem and what the Alliance is planning. If you attack him, he fights back. With **New items** on, he also tells you about a shipment of weapons. From then on the pens' weapon rack holds **Thornwall**, a bone polearm +1. Tell him once you carry it, and everyone gets **250 XP**. This works only once.
+In the pens he tells you who carries keys, which grain pots hide his gem and what the Alliance is planning. If you attack him, he fights back. With **New items** on, he also tells you about a shipment of weapons. Ask him **“Seen anything useful?”** From then on the pens' weapon rack holds **Thornwall**, a bone polearm +1. Once you have it, and before you leave the pens for good, tell him **“We found what was in that crate.”** Each member gets **250 XP**, once.
 
 [Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#semyon).
 
@@ -84,7 +84,7 @@ Recruit Semyon just before the fight with Scar, then take Scar's offer to break 
 
 Both can tell you about Celgor and Semyon. Ask Dinos **“Who else is in here?”** or the Trustee **“Who else is in the slavepens?”** You can ask each question once in a talk, and again in the next one.
 
-The questions come up once the man is in his pen. The answers change if he is dead. You can ask about Celgor even if he fell in the opening fight, but not in a game begun before 2.21.5. After the escape both men are gone.
+The questions come up once the man is in his pen. The answers change if he is dead. You can ask about Celgor even if he fell in the opening fight. After the escape both men are gone.
 
 [Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them).
 
@@ -141,21 +141,17 @@ Hit the arena's vulture and its feathers come off. Cook it at the campfire in th
 
 ## Legcrusher at the fountain
 
-If you are slow to answer Kurzak's call, he sends Legcrusher to fetch you. Wait for him in the fountain's room or in the passage before it. He yells for the guards, but the water drowns him out, and he attacks you alone with no alarm. Anywhere else he only warns you. With **New items** on he fights with a bone polearm. Once he is dead, Kurzak misses him, and Dinos can tell you who comes down instead.
+If you are slow to answer Kurzak's call, he sends Legcrusher to fetch you. Wait for him in the fountain's room or in the passage before it. He yells for the guards, but the water drowns him out, and he attacks you alone. Anywhere else he only warns you.
+
+Either way, Kurzak is still waiting. From the moment Legcrusher speaks, or you strike him first by the fountain, you have two minutes of game time to get to Kurzak before he sounds the alarm. Killing Legcrusher doesn't stop the clock, and each round of the fight takes one minute.
+
+With **New items** on he fights with a bone polearm. Once he is dead, Kurzak misses him, and Dinos can tell you who comes down instead.
 
 ## Kurzak sells weapons
 
-Weapons of bone, stone and obsidian can break, and the pens have no merchant. Once Kurzak has taken a bribe from you, let somebody with a Broken Weapon tell him **“My weapon broke. I need a new one.”** Choose the weapon you want and what it is made of. He takes the broken one.
+Weapons of bone, stone and obsidian can break. Kurzak can replace one after he has taken a bribe from you, or has thanked you for Mirlon's death. If the party has a Broken Weapon, let anyone tell him **“My weapon broke. I need a new one.”** Choose the weapon you want and what it is made of. He takes the broken one.
 
-He asks twice the usual price, and never less than 40. You can haggle. If a d20 comes up lower than the speaker's Charisma, you pay half. If it doesn't, he sells you nothing until you talk to him again.
-
-| Weapon | Price, in ceramic pieces |
-|---|---|
-| Long sword | bone 90, obsidian 150 |
-| Great sword | bone 200, obsidian 300 |
-| Great axe | bone 40, obsidian 50 |
-| Lotulis | stone 40, obsidian 60 |
-| Short sword, dagger, axe, mace, pick, polearm, gythka, cahulaks | 40 |
+He asks twice [the usual price](ITEMS.md#prices), and never less than 40 ceramic pieces. You can haggle. If a d20 comes up lower than the speaker's Charisma, you pay half. If it doesn't, he sells you nothing until you talk to him again.
 
 ## Uses for leftover items
 
@@ -176,7 +172,7 @@ From the Elven Slavers' camp, go east through the Far Sands and the Cliff to the
 
 1. **Hadra** and her guard **Garr** camp beside a salt sledge in the Far Sands. Ask her about her brother **Toma** and offer to look for him. If you are rude, she answers nothing more, but you can still take the job later.
 2. **Toma** lies beside his wrecked skimmer on the Cliff. A cleric or druid can look at his bite. Hear him out and promise to tell his people that he is alive. That gives **1,000 XP**, once, and his tally cord. If your pack is full, make room and ask him again.
-3. Show Hadra the cord and tell her where he is, for **1,500 XP**. She offers you 300 ceramic. If you leave it with her, she can pay Garr his wages. She goes to the Cliff, and Garr keeps the camp. Follow her. She asks you to find a cure from the tunnel's lamp keeper, and that ends **Hadra's brother** in the Journal.
+3. Go back to Hadra's camp in the Far Sands. Show her the cord and tell her where Toma is, for **1,500 XP**. That ends **Hadra's brother** in the Journal. She offers you 300 ceramic. If you leave it with her, she can pay Garr his wages. She goes to the Cliff, and Garr keeps the camp. Follow her. She asks you to find a cure and sends you to the tunnel's lamp keeper to ask about it.
 4. The cure comes from [the Druid](#the-way-through-the-isles). Take it to Toma for **3,000 XP** and Linebreaker, a metal polearm +2.
 
 If Toma dies, Hadra has no pay and no XP for you. With his cord you can tell her that he is dead. Without it she won't believe you.
@@ -228,7 +224,7 @@ His body holds **Last Word**, which is his staff, and the Judge's Collar, worth 
 
 1. **The lamps.** Once the earth elemental is beaten, ask the Old Watcher for a way to the isles, and then for another way across. Make him the promise. Touch the five lamps in the order the road passes them. In the northern hall, take the west one and then the east one. Go on to the lamp before the elemental's bend, then the one southwest of the Watcher, and last the one northeast of him. A wrong one puts them all out, and you start again. When all five burn, a crawlway opens beside the fall of rock. If you killed the Watcher before the promise, the lamps still work.
 2. **The raid.** Go through the outpost's gate by day and take the patriarch's work. Wait for night at the tunnel's fire, then walk onto the pier. He pays you by day: 500 ceramic, or 650 if you tell him what a lost skimmer costs him. Ask for more than that and he goes back to 500.
-3. **The cages.** They are under the warehouse. Its own doors are barred, so go through the house: east along the family's gallery, then south. By day a guard sells you the password and an open lock for 100 ceramic. You can also get the password from the shaman. Then have a thief pick the lock, or kill the guard for the key.
+3. **The cages.** They are under the warehouse. The warehouse doors are barred, so go through the house: east along the family's gallery, then south. By day a guard takes 100 ceramic, tells you the password and unlocks the door. You can also get the password from the shaman. Then have a thief pick the lock, or kill the guard for the key.
 4. **The caged young.** The matriarch asks for your help whatever you choose:
    - *Free them.* The shaman's thanks give **1,000 XP**. The guards attack you on the steps, the patriarch stops paying and the gate shuts. Go to the halfling stair on the isle, where the daughter brings you her mother's plea. After that the gate opens again.
    - *Tell the patriarch and take his 1,000 ceramic.* Then see the matriarch in her rooms. The tribe turns cold until the young are free. Until then Kivssan's spirit speaks only if a cleric prays at his stone.
@@ -289,7 +285,7 @@ Two **braxat** were bought for the victory games, which were never held. Take th
 
 1. **Into the city.** Hear the serf in Teaquetzl. Take the drain in the fields down to the sewers and climb the pipe that runs green. Or go from the arena down to the old slave pens and through their grate. The avenue's guards ask whose slaves you are. Say that your master sent you for bread, or pay 20 ceramic. They don't believe an elf, who must pay 50, so let somebody else talk.
 2. **Ylakez.** Tell the weaver that you are looking for her. Ask her what is wrong in the city, then who falls sick, and then about the pyramid.
-3. **The pen by the south gate.** Come at night, tell its two guards **“We've come for the captives.”** and they walk off. Pull the pegs from the gate. By day there are four guards, and you must fight them. A mul can also claim to be the new overseer. The guards go if the mul passes a Charisma check, and attack if not.
+3. **The pen by the south gate.** Come at night, tell its two guards **“We've come for the captives.”** and they walk off. Pull the pegs from the gate. By day there are four guards. Fight them, or let a mul claim to be the new overseer. The guards go if the mul passes a Charisma check, and attack if not.
 4. **The old slave pens.** Pehtucl has the key to the captives' chains. He asks 1,000 ceramic for it, or 2,000 if you killed him before, and then he calls the guards all the same. If you kill him, it's in his purse. If you killed him before, you can threaten to do it again. He then gives you the key for nothing if the speaker passes a Charisma check, and calls the guards if not. A thief can try the lock without the key, but a slip brings the guards. Send the captives down the grate.
 5. **Balint's tally.** At night, buy Cuetzal a jar at the Headless Giant and ask about his father's grain. If you don't know him yet, ask the bartender for rumours and then about the hungry. By day Cuetzal looks away while you open the yellow chest in Balint's office in the villa. Take the tally in it to one person:
    - *Ydris* burns it and lets you use his tunnel (**5,000 XP**).
@@ -322,7 +318,7 @@ in the party can teach her. So can two different scrolls out of Enlarge, Gaze Re
 the party once, if you ask.
 
 **Stolen silk** (**5,000 XP**, unless Citlali dies). Talk to Citlali in her store by day, until she tells you about her red knots. The silk is in
-a crate in House Tsalaxa's villa, in the room with the oil jars past the big scales. Cut off a hem, and take it to one person only:
+a crate in House Tsalaxa's villa, in the room with the oil jars past the big scales. Cut off a hem, and choose what to do with it:
 
 - *Citlali* shows it to the whole market. Go back to her store after dark: four hired knives, two half-giants and a defiler
   come for her. Win, and her robe of wyrm silk is yours. She asks you to lay the bodies at House Tsalaxa's door, down the alley. Do it,
@@ -339,7 +335,7 @@ daggorans. Turn east at the first road, and take the lane north out of it to the
 
 - *Let Tochtli sit down.* He is the bait, and nobody has told him. The jaguar claws him and is caught, and he lives. Ular pays
   **5,000 ceramic** and gives you her collar.
-- *Send him home and hold the net.* This is a Strength check for the speaker, at 4 worse. Pass it, and the jaguar is caught and Ular pays the
+- *Send him home and hold the net.* This is a Strength check for the speaker, with 4 taken off the score. Pass it, and the jaguar is caught and Ular pays the
   same. If you fail, the net tears and the jaguar fights. Beaten, it gets away, and nobody is paid.
 - *Talk her out of it.* She listens to a ranger or a druid. Anybody else must pass a Charisma check. She gives you
   her collar.
@@ -359,8 +355,8 @@ The letter goes to one person only:
 - *Pehtucl* shouts at the count for it. He gives the key for nothing, or **1,000 ceramic** if the party has it already
   or a thief has let the captives out.
 
-Or leave him his secret. He pays **2,000 ceramic** if the party asks whether Pehtucl knows about the letter. Two of the
-four scrolls that messengers carry before the war are his own to Pehtucl. For either one he gives a gem or two and
+Or leave him his secret. He pays **2,000 ceramic** if the party asks whether Pehtucl knows about the letter. Messengers
+carry four scrolls before the war, and Kalkin wrote two of them to Pehtucl. For either one he gives a gem or two and
 lends you the room next door. It has the only bed in Draj that the party can sleep in.
 
 **When somebody is dead** in Draj, most of the chapter goes on:

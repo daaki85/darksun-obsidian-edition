@@ -1004,13 +1004,6 @@ shop_front:
 ; Read the clock without disturbing the game's ES. MAP_FRESH gives the
 ; unsigned comparison used by the map keys, keeping AX for the key itself.
 %macro SHARED_key_clock 0
-map_fresh:
-        push ax
-        call bios_now
-        sub ax, [cs:map_tick]
-        cmp ax, L_FRESH
-        pop ax
-        ret
 bios_now:
         push es
         xor ax, ax
@@ -1020,6 +1013,26 @@ bios_now:
         ret
 %endmacro
 
+; MAP_OPEN: ZF set while the map is on show with no window, talk or menu over it, by the game's own words, not by how long
+; ago its main loop ran: with the computer busy one pass lasts longer than any few ticks, and F5 went to the game (#1915), and so
+; did Enter on a foe chosen with Tab, which then did nothing (#1946). Keeps all.
+%macro SHARED_map_open 0
+map_open:
+        call on_map
+        jne .out
+        push es
+        push ax
+        mov es, [cs:pointer_ds]
+        xor ax, ax
+        cmp ax, [es:LOOP_ON]            ; (0: a window up. CF set, ZF clear, for the 1 of the map)
+        sbb ax, -1                      ; (0 with CF, and ZF set; else 1)
+        pop ax
+        pop es
+.out:   ret
+%endmacro
+
+; OVERHEAD, the screen its key asked for, is kept for one more pass of the map's main loop (PANEL_TICK moves OVERHEAD_NEXT down to it):
+; the loop may run again before that screen comes up, on a busy computer above all, and M then didn't close the map it had opened.
 %macro SHARED_map_key 0
 map_key:
         push bx
@@ -1033,21 +1046,20 @@ map_key:
         je .key
         cmp bx, KEY_I
         je .key
-        cmp byte [cs:overhead], 'm'     ; another key: the overhead map's are its own
+        cmp bl, 'a'                     ; another key: none but a letter leads to another screen (Escape shuts the box
+        jb .ret                         ;  of an item looked at, digits pick a member: I then still closes, #1975)
+        cmp byte [cs:overhead], 'm'     ; (the overhead map's are its own)
         je .ret
-        cmp byte [cs:mk_read], 0
-        je .ret
-        mov byte [cs:overhead], 0
-        jmp .ret
-.key:   call map_fresh
-        ja .up
-        call on_map
-        jne .ret
+        mov bl, 0
+        jmp .move
+.key:   call map_open
+        jne .up
         cmp bl, 'o'
         je .drop
         cmp byte [cs:mk_read], 0
         je .fresh
-        mov [cs:overhead], bl
+        mov bh, bl
+        mov [cs:overhead], bx           ; (OVERHEAD_NEXT too)
 .fresh: cmp bl, 'm'
         jne .ret
         mov ax, KEY_O
@@ -1056,15 +1068,16 @@ map_key:
         jmp .ret
 .up:    cmp bl, 'o'                     ; (O over a screen: the game's)
         je .ret
-        cmp [cs:overhead], bl
+        mov bh, [cs:overhead]
+        cmp bh, bl
         jne .other
         mov ax, KEY_ESCAPE
         jmp .ret
 .other: cmp bl, 'm'
         je .ret
-        cmp byte [cs:overhead], 'u'     ; (U on the inventory, I on USE: the game switches)
+        cmp bh, 'u'                     ; (U on the inventory, I on USE: the game switches)
         je .move
-        cmp byte [cs:overhead], 'i'
+        cmp bh, 'i'
         jne .ret
 .move:  cmp byte [cs:mk_read], 0
         je .ret
@@ -4763,8 +4776,9 @@ KILL_DEAD equ 5                         ; (a creature's status from Dead on: nei
 ; the handle its caller was given ([BP]'s +8), else, for one taken off by its number, the first. What another Extra Hit
 ; Points (Vampiric Touch's, a second Aid's) gave stays until its own end. All kept. %1 the effects' segment less DS's, %2
 ; their start, %3 their count, %4 Extra Hit Points' number, %5 Aid's, %6 the fighters' segment less DS's, %7 their start,
-; %8 the creatures' pointer, %9 one's size, %10 the sheets' pointer, %11 one's size, %12 the word that counts them (CS:).
-%macro SHARED_aid_ends 12
+; %8 the creatures' pointer, %9 one's size, %10 the sheets' pointer, %11 one's size, %12 the word that counts them (CS:), %13 Life Draining's
+; number: the hit points it gave last an hour (The Complete Psionics Handbook, p. 52; 2026-12-30).
+%macro SHARED_aid_ends 13
         cmp word [bp + 8], %4
         jne %%out
         pushad
@@ -4797,8 +4811,10 @@ KILL_DEAD equ 5                         ; (a creature's status from Dead on: nei
         or di, di
         jz %%kept
         cmp word [es:di + 4], %5
+        je %%goes
+        cmp word [es:di + 4], %13
         jne %%kept
-        sub al, [es:di + 9]
+%%goes: sub al, [es:di + 9]
         sbb ah, 0
         mov dx, ds
         add dx, %6
@@ -4837,6 +4853,41 @@ KILL_DEAD equ 5                         ; (a creature's status from Dead on: nei
 ;   none the strength kept.
 FLESH_POWER equ 16                      ; (Flesh Armor among the powers, both games)
 FLESH_TABLE equ 7                       ; (the table's best: plate mail, AC 3)
+%macro SHARED_foe_ways 3
+; FOE_WAY_T: whoever is told to strike a foe further off walks to the free square beside it that is nearest in a straight line
+; (Shattered Lands 22339h, the sequel 25EE2h), whether or not there is a way to it: with that one shut in, the walk came to nothing
+; (NO PATH FROM HERE) though another square was open (#1946). The Loader lists the shut-in ones (foeways.py), and here they are as
+; good as out of reach. The list is in CLICK_NEAR (%3, in ES), which holds nothing else in a fight, past its count (0 then): whose
+; turn it is, then a foe, a column and a row each, four bytes, to a foe of FFFFh. In: AX how far the square (%1 its column, %2 its
+; row) is from the walker, [bp+6] the foe, [bp+0Ch] the walker, as map things. Out: AX the same, or FOE_WAY_NONE. All else kept.
+FOE_WAY_NONE  equ 0x7FFF
+foe_way_t:
+        push bx
+        mov bx, [es:%3 + 2]
+        cmp [bp + 0x0C], bx
+        jne %%kept
+        push cx
+        push dx
+        mov dx, %1
+        mov cx, %2
+        mov dh, cl
+        mov cx, [bp + 6]
+        mov bx, %3 + 4
+%%each: cmp word [es:bx], 0xFFFF
+        je %%done
+        cmp [es:bx], cx
+        jne %%next
+        cmp [es:bx + 2], dx
+        je %%shut
+%%next: add bx, 4
+        jmp %%each
+%%shut: mov ax, FOE_WAY_NONE
+%%done: pop dx
+        pop cx
+%%kept: pop bx
+        ret
+%endmacro
+
 %macro SHARED_flesh_armor 5
 flesh_next db 0                         ; (the strength for the next Flesh Armor put on)
 flesh_roll_t:
