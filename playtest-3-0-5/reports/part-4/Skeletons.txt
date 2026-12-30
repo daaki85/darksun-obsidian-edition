@@ -1,0 +1,198 @@
+Round 1: Khamarr 32, Zontorra 31, Lanthazla 29, Pethius 25
+    Khamarr 32 = 20 + 9 (0-9 roll) +3 DEX
+    Zontorra 31 = 20 + 8 (0-9 roll) +3 DEX
+    Lanthazla 29 = 20 + 5 (0-9 roll) +4 DEX
+    Pethius 25 = 20 + 2 (0-9 roll) +3 DEX
+Khamarr's turn
+Chosen with Tab: SkeletonWarrior (35 HP), Metal Longsword +1 needs 13+ (40%); Leather Sling +1 needs 10+ (55%) - Enter attacks it
+Khamarr attacks SkeletonWarrior with Longsword +1 (1d8+1): d20 = 3, needs 13+ (40%), hits AC 10, target AC 0 -> miss
+    THAC0 14, +1 weapon = 13
+Zontorra's turn
+Zontorra hides in shadows: d100 = 72, needs 36 or less (73, halved indoors for a ranger) -> seen
+Chosen with Tab: SkeletonWarrior (35 HP), Metal Dragonsbane +4 needs 5+ (80%); Metal Short Sword +1 needs 9+ (60%); Wooden Bow needs 9+ (60%) - Enter attacks it
+Zontorra attacks SkeletonWarrior with Dragonsbane +4 (1d8+4): d20 = 20 (natural 20), needs 5+ (80%), hits AC -15, target AC 0 -> HIT
+    THAC0 12, +3 STR, +4 weapon = 5
+  Zontorra hits SkeletonWarrior for 14: 1d8 = [2] +4 weapon +8 STR 20
+Zontorra attacks SkeletonWarrior with Dragonsbane +4 (1d8+4): d20 = 13, needs 5+ (80%), hits AC -8, target AC 0 -> HIT
+    THAC0 12, +3 STR, +4 weapon = 5
+  Zontorra hits SkeletonWarrior for 16: 1d8 = [4] +4 weapon +8 STR 20
+  SkeletonWarrior now 21/35 HP (-14)
+Zontorra attacks SkeletonWarrior with Short Sword +1 (1d6+1): d20 = 6, needs 9+ (60%), hits AC 3, target AC 0 -> miss
+    THAC0 12, +3 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 9
+  SkeletonWarrior now 5/35 HP (-16)
+SkeletonWarrior's turn
+SkeletonWarrior's turn
+SkeletonWarrior's turn
+SkeletonWarrior attacks Khamarr with Longsword (1d8): d20 = 4, needs 6+ (75%), hits AC 8, target AC 6 -> miss
+    THAC0 11, -1 difficulty = 12
+SkeletonWarrior attacks Khamarr with Longsword (1d8): d20 = 14, needs 6+ (75%), hits AC -2, target AC 6 -> HIT
+    THAC0 11, -1 difficulty = 12
+  SkeletonWarrior hits Khamarr for 8: 1d8 = [8]
+  Khamarr now 0/73 HP (-1)
+SkeletonWarrior's turn
+Khamarr falls Out Cold, bleeding at -7 HP (dies at -10)
+SkeletonWarrior attacks Zontorra with Longsword (1d8): d20 = 3, needs 10+ (55%), hits AC 9, target AC 2 -> miss
+    THAC0 11, -1 difficulty = 12
+SkeletonWarrior attacks Zontorra with Longsword (1d8): d20 = 1 (natural 1), needs 10+ (55%), hits AC 11, target AC 2 -> miss
+    THAC0 11, -1 difficulty = 12
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 85, needs 88 or less (88, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 79, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: SkeletonWarrior (35 HP), Metal Longsword +1 needs 11+ (50%) a backstab; Leather Sling needs 10+ (55%) unseen
+SkeletonWarrior, on Guard, strikes Lanthazla as it steps into reach
+SkeletonWarrior attacks Lanthazla with Longsword (1d8): d20 = 13, needs 7+ (70%), hits AC -1, target AC 5 -> HIT
+    THAC0 11, -1 difficulty = 12
+  SkeletonWarrior hits Lanthazla for 5: 1d8 = [5]
+SkeletonWarrior attacks Lanthazla with Longsword (1d8): d20 = 3, needs 7+ (70%), hits AC 9, target AC 5 -> miss
+    THAC0 11, -1 difficulty = 12
+  Lanthazla now 13/53 HP (-5)
+Lanthazla attacks SkeletonWarrior BACKSTAB with Longsword +1 (1d8+1): d20 = 4, needs 11+ (50%), hits AC 7, target AC 0 -> miss
+    THAC0 16, +2 from behind, +2 backstab, +1 weapon = 11
+Chosen with Tab: SkeletonWarrior (35 HP), Metal Longsword +1 needs 15+ (30%); Leather Sling needs 12+ (45%) - Enter attacks it
+Pethius's turn
+Chosen with Tab: SkeletonWarrior (5 HP), Metal Longsword +1 needs 6+ (75%), from behind 4+ (85%); Metal Longsword +1 needs 7+ (70%), from behind 5+ (80%); Wooden Bow needs 8+ (65%) - Enter attacks it
+Pethius attacks SkeletonWarrior with Longsword +1 (1d8+1): d20 = 19, needs 6+ (75%), hits AC -13, target AC 0 -> HIT
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+  Pethius hits SkeletonWarrior for 13: 1d8 = [1] +1 weapon +2 specialized +9 STR 21
+  SkeletonWarrior now 0/35 HP (-5)
+SkeletonWarrior is killed
+XP for SkeletonWarrior (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Chosen with Tab: SkeletonWarrior (35 HP), Metal Longsword +1 needs 6+ (75%), from behind 4+ (85%); Metal Longsword +1 needs 7+ (70%), from behind 5+ (80%); Wooden Bow needs 8+ (65%) - Enter attacks it
+Pethius attacks SkeletonWarrior from behind with Longsword +1 (1d8+1): d20 = 14, needs 4+ (85%), hits AC -10, target AC 0 -> HIT
+    THAC0 12, +2 from behind, +4 STR, +1 weapon, +1 specialized = 4
+  Pethius hits SkeletonWarrior for 13: 1d8 = [1] +1 weapon +2 specialized +9 STR 21
+Pethius attacks SkeletonWarrior from behind with Longsword +1 (1d8+1): d20 = 1 (natural 1), needs 5+ (80%), hits AC 4, target AC 0 -> miss
+    THAC0 12, +2 from behind, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 5
+  SkeletonWarrior now 22/35 HP (-13)
+Round 2: Lanthazla 32, Zontorra 29, SkeletonWarrior 29, Pethius 27, SkeletonWarrior 24, SkeletonWarrior 24
+    Lanthazla 32 = 20 + 8 (0-9 roll) +4 DEX
+    Zontorra 29 = 20 + 6 (0-9 roll) +3 DEX, tie broken by 152 (0-199 roll)
+    SkeletonWarrior 29 = 20 + 9 (0-9 roll), tie broken by 44 (0-199 roll)
+    Pethius 27 = 20 + 4 (0-9 roll) +3 DEX
+    SkeletonWarrior 24 = 20 + 4 (0-9 roll), tie broken by 197 (0-199 roll)
+    SkeletonWarrior 24 = 20 + 4 (0-9 roll), tie broken by 13 (0-199 roll)
+Khamarr bleeds, now at -8
+Lanthazla's turn
+Lanthazla can't hide in shadows: SkeletonWarrior is right beside them
+Chosen with Tab: SkeletonWarrior (35 HP), needs 15+ (30%) - Enter attacks it
+Lanthazla attacks SkeletonWarrior with Longsword +1 (1d8+1): d20 = 7, needs 15+ (30%), hits AC 8, target AC 0 -> miss
+    THAC0 16, +1 weapon = 15
+Zontorra's turn
+Zontorra hides in shadows: d100 = 35, needs 36 or less (73, halved indoors for a ranger) -> hidden
+  Zontorra moves silently: d100 = 20, needs 90 or less -> unheard: their next attack this turn is from behind
+Chosen with Tab: SkeletonWarrior (22 HP), Metal Dragonsbane +4 needs 3+ (90%) from behind; Metal Short Sword +1 needs 9+ (60%); Wooden Bow needs 7+ (70%) unseen - Enter attacks it
+Zontorra attacks SkeletonWarrior from behind with Dragonsbane +4 (1d8+4): d20 = 10, needs 3+ (90%), hits AC -7, target AC 0 -> HIT
+    THAC0 12, +2 from behind, +3 STR, +4 weapon = 3
+  Zontorra hits SkeletonWarrior for 16: 1d8 = [4] +4 weapon +8 STR 20
+Zontorra attacks SkeletonWarrior from behind with Dragonsbane +4 (1d8+4): d20 = 14, needs 3+ (90%), hits AC -11, target AC 0 -> HIT
+    THAC0 12, +2 from behind, +3 STR, +4 weapon = 3
+  Zontorra hits SkeletonWarrior for 13: 1d8 = [1] +4 weapon +8 STR 20
+  SkeletonWarrior now 6/35 HP (-16)
+  SkeletonWarrior now 0/35 HP (-6)
+SkeletonWarrior is killed
+Chosen with Tab: SkeletonWarrior (35 HP), Metal Dragonsbane +4 needs 5+ (80%), from behind 3+ (90%); Metal Short Sword +1 needs 9+ (60%), from behind 7+ (70%); Wooden Bow needs 9+ (60%) - Enter attacks it
+XP for SkeletonWarrior (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+SkeletonWarrior's turn
+SkeletonWarrior attacks Lanthazla with Longsword (1d8): d20 = 6, needs 7+ (70%), hits AC 6, target AC 5 -> miss
+    THAC0 11, -1 difficulty = 12
+SkeletonWarrior attacks Lanthazla with Longsword (1d8): d20 = 5, needs 7+ (70%), hits AC 7, target AC 5 -> miss
+    THAC0 11, -1 difficulty = 12
+Pethius's turn
+Chosen with Tab: SkeletonWarrior (35 HP), Metal Longsword +1 needs 6+ (75%); Metal Longsword +1 needs 7+ (70%); Wooden Bow needs 8+ (65%) - Enter attacks it
+Pethius attacks SkeletonWarrior with Longsword +1 (1d8+1): d20 = 16, needs 6+ (75%), hits AC -10, target AC 0 -> HIT
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+  Pethius hits SkeletonWarrior for 17: 1d8 = [5] +1 weapon +2 specialized +9 STR 21
+Pethius attacks SkeletonWarrior with Longsword +1 (1d8+1): d20 = 4, needs 6+ (75%), hits AC 2, target AC 0 -> miss
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+  SkeletonWarrior now 18/35 HP (-17)
+Pethius attacks SkeletonWarrior with Longsword +1 (1d8+1): d20 = 17, needs 7+ (70%), hits AC -10, target AC 0 -> HIT
+    THAC0 12, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 7
+  Pethius hits SkeletonWarrior for 16: 1d8 = [4] +1 weapon +2 specialized +9 STR 21
+Chosen with Tab: SkeletonWarrior (35 HP), Metal Longsword +1 needs 6+ (75%); Metal Longsword +1 needs 7+ (70%) - Enter attacks it
+  SkeletonWarrior now 2/35 HP (-16)
+SkeletonWarrior's turn
+SkeletonWarrior attacks Pethius with Longsword (1d8): d20 = 8, needs 11+ (50%), hits AC 4, target AC 1 -> miss
+    THAC0 11, -1 difficulty = 12
+SkeletonWarrior attacks Pethius with Longsword (1d8): d20 = 14, needs 11+ (50%), hits AC -2, target AC 1 -> HIT
+    THAC0 11, -1 difficulty = 12
+  SkeletonWarrior hits Pethius for 3: 1d8 = [3]
+  Pethius now 0/114 HP (-1)
+Pethius falls Out Cold, bleeding at -2 HP (dies at -10)
+Round 3: Lanthazla 33, SkeletonWarrior 25, Zontorra 24, SkeletonWarrior 22
+    Lanthazla 33 = 20 + 9 (0-9 roll) +4 DEX
+    SkeletonWarrior 25 = 20 + 5 (0-9 roll)
+    Zontorra 24 = 20 + 1 (0-9 roll) +3 DEX
+    SkeletonWarrior 22 = 20 + 2 (0-9 roll)
+Pethius bleeds, now at -3
+Khamarr bleeds, now at -9
+Lanthazla's turn
+Lanthazla can't hide in shadows: SkeletonWarrior is right beside them
+Chosen with Tab: SkeletonWarrior (35 HP), needs 15+ (30%) - Enter attacks it
+Lanthazla attacks SkeletonWarrior with Longsword +1 (1d8+1): d20 = 6, needs 15+ (30%), hits AC 9, target AC 0 -> miss
+    THAC0 16, +1 weapon = 15
+SkeletonWarrior attacks Lanthazla with Longsword (1d8): d20 = 18, needs 7+ (70%), hits AC -6, target AC 5 -> HIT
+    THAC0 11, -1 difficulty = 12
+  SkeletonWarrior hits Lanthazla for 1: 1d8 = [1]
+SkeletonWarrior's turn
+SkeletonWarrior attacks Lanthazla with Longsword (1d8): d20 = 14, needs 7+ (70%), hits AC -2, target AC 5 -> HIT
+    THAC0 11, -1 difficulty = 12
+  SkeletonWarrior hits Lanthazla for 5: 1d8 = [5]
+  Lanthazla now 12/53 HP (-1)
+  Lanthazla now 7/53 HP (-5)
+Zontorra's turn
+Zontorra hides in shadows: d100 = 57, needs 36 or less (73, halved indoors for a ranger) -> seen
+Chosen with Tab: SkeletonWarrior (35 HP), Metal Dragonsbane +4 needs 5+ (80%), from behind 3+ (90%); Metal Short Sword +1 needs 9+ (60%), from behind 7+ (70%); Wooden Bow needs 9+ (60%) - Enter attacks it
+Zontorra attacks SkeletonWarrior with Dragonsbane +4 (1d8+4): d20 = 5, needs 5+ (80%), hits AC 0, target AC 0 -> HIT
+    THAC0 12, +3 STR, +4 weapon = 5
+  Zontorra hits SkeletonWarrior for 16: 1d8 = [4] +4 weapon +8 STR 20
+Zontorra attacks SkeletonWarrior with Dragonsbane +4 (1d8+4): d20 = 1 (natural 1), needs 5+ (80%), hits AC 4, target AC 0 -> miss
+    THAC0 12, +3 STR, +4 weapon = 5
+  SkeletonWarrior now 19/35 HP (-16)
+Chosen with Tab: SkeletonWarrior (2 HP), Metal Dragonsbane +4 needs 5+ (80%); Metal Short Sword +1 needs 9+ (60%); Wooden Bow needs 9+ (60%) - Enter attacks it
+Zontorra attacks SkeletonWarrior with Short Sword +1 (1d6+1): d20 = 19, needs 9+ (60%), hits AC -10, target AC 0 -> HIT
+    THAC0 12, +3 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 9
+  Zontorra hits SkeletonWarrior for 14: 1d6 = [5] +1 weapon +8 STR 20
+SkeletonWarrior attacks Zontorra with Longsword (1d8): d20 = 17, needs 10+ (55%), hits AC -5, target AC 2 -> HIT
+    THAC0 11, -1 difficulty = 12
+  SkeletonWarrior hits Zontorra for 5: 1d8 = [5]
+  SkeletonWarrior now 5/35 HP (-14)
+SkeletonWarrior's turn
+SkeletonWarrior attacks Lanthazla with Longsword (1d8): d20 = 3, needs 7+ (70%), hits AC 9, target AC 5 -> miss
+    THAC0 11, -1 difficulty = 12
+  Zontorra now 0/116 HP (-1)
+Zontorra falls Out Cold, bleeding at -4 HP (dies at -10)
+Chosen with Tab: SkeletonWarrior (5 HP), needs 15+ (30%) - Enter attacks it
+Round 4: Lanthazla 29, SkeletonWarrior 27, SkeletonWarrior 20
+    Lanthazla 29 = 20 + 5 (0-9 roll) +4 DEX
+    SkeletonWarrior 27 = 20 + 7 (0-9 roll)
+    SkeletonWarrior 20 = 20 + 0 (0-9 roll)
+Pethius bleeds, now at -4
+Zontorra bleeds, now at -5
+Khamarr is at -10: Khamarr dies
+Lanthazla's turn
+Lanthazla can't hide in shadows: SkeletonWarrior is right beside them
+Khamarr has died
+Lanthazla attacks SkeletonWarrior with Longsword +1 (1d8+1): d20 = 1 (natural 1), needs 15+ (30%), hits AC 14, target AC 0 -> miss
+    THAC0 16, +1 weapon = 15
+SkeletonWarrior attacks Lanthazla with Longsword (1d8): d20 = 1 (natural 1), needs 7+ (70%), hits AC 11, target AC 5 -> miss
+    THAC0 11, -1 difficulty = 12
+SkeletonWarrior's turn
+SkeletonWarrior attacks Lanthazla with Longsword (1d8): d20 = 7, needs 7+ (70%), hits AC 5, target AC 5 -> HIT
+    THAC0 11, -1 difficulty = 12
+  SkeletonWarrior hits Lanthazla for 7: 1d8 = [7]
+  Pethius now 1/114 HP (+1)
+  Zontorra now 1/116 HP (+1)
+  Lanthazla now 1/53 HP (-6: 6 of the 7 rolled)
+Fight lost, with the whole party down: 4 rounds, 2 kills; the party dealt 133 damage and took 20
+    Khamarr: 0 of 1 attacks hit, took 1
+    Zontorra: 6 of 8 attacks hit, 82 dealt, 1 kill, took 1
+    Lanthazla: 0 of 4 attacks hit, took 17
+    Pethius: 4 of 6 attacks hit, 51 dealt, 1 kill, took 1
