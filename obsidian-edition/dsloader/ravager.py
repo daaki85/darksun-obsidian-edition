@@ -101,6 +101,7 @@ VEC_REACH, VEC_RANGER_LEVEL, VEC_ENL_ROLL, VEC_ENL_SITE = 0xE9, 0xEA, 0xEB, 0xEC
 VEC_SCROLL_LEARN, VEC_LEARN_SAID, VEC_LEARN_REFUSED = 0xED, 0xEE, 0xEF  # (DSCLOG2's preservers' INT)
 VEC_SITE = 0xF5  # (DSCLOG2's SITE: INT F5h and a byte, the site's number in its SITE_TABLE)
 VEC_UNSEEN = 0xF6  # (DSCLOG2's UNSEEN: no shot at an unseen target in starlight; SITE_TABLE is full)
+VEC_FLESH_ROLL, VEC_FLESH_KEEP, VEC_FLESH_LEVEL = 0xF7, 0xF8, 0xF9  # (DSCLOG2's FLESH ARMOR, the same)
 VEC_BLUR_SAVE, VEC_FSHIELD_SAVE = 0xF3, 0xF4  # (DSCLOG2's BLUR_SAVE, FSHIELD_SAVE: the spells as the manual has them)
 VEC_PICK_ANY, VEC_PICK_LIST, VEC_PICK_PAGE = 0xF0, 0xF1, 0xF2  # (DSCLOG2's PICK_ANY, PICK_LIST, PICK_PAGE: preservers' INT at a level up)
 # the effects' records (31 bytes: the name, 29, and the icon), file offset (the load + 3C870h: ravlog's
@@ -1114,6 +1115,10 @@ PATCHES: Tuple[Patch, ...] = (
     # ... Cell Adjustment's 1d4 HP, not 2 (664C5h, SL's 795A2h: "push 2 / jmp", to Neutralize Poison's
     # "push ax" at 66545h)
     Patch("cell_adjustment_heal", 0x664C5, bytes.fromhex("6a02e947f3"), _site(11, 5)),
+    # Flesh Armor for one with no psionicist level, by the power check's d20 (SL's flesh_armor_roll, _keep and _level)
+    Patch("flesh_armor_roll", 0x61E84, bytes.fromhex("8a46ff"), bytes((0xCD, VEC_FLESH_ROLL)) + b"\x90"),
+    Patch("flesh_armor_keep", 0x619C0, bytes.fromhex("8bc705eb00"), bytes((0xCD, VEC_FLESH_KEEP)) + b"\x90" * 3),
+    Patch("flesh_armor_level", 0x85CA6, bytes.fromhex("8bd0b80a00"), bytes((0xCD, VEC_FLESH_LEVEL)) + b"\x90" * 3),
     # ... and no psionic power for a feebleminded user (the power check 61D2Eh, after its test that the user
     # has the power, 61D47h; SL's 5D5B4h)
     Patch("feeblemind_psionics", 0x61D47, bytes.fromhex("0bc07505b000"), _site(12, 6)),
