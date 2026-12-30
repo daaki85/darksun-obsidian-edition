@@ -75,6 +75,9 @@ ROUND_LINE = re.compile(r"Round (?P<n>\d+)(?::\s*(?P<order>.*))?$")
 TURN_LINE = re.compile(r"(?P<who>.+)'s turn$")
 KILLED = re.compile(r"(?P<who>.+) is killed$")
 FALLEN = re.compile(r"(?P<who>[^:]+)(?P<how> is dying| has died)$")  # (a party member: tracker.FALLEN)
+# An award of XP (tracker._xp_line): its head, then a row for each member
+XP_HEAD = re.compile(r"XP (?:for .+ \(worth [\d,]+\)|gained|lost|gained and lost):$")
+XP_ROW = re.compile(r"  (?P<who>\S.*?) (?P<n>[+-][\d,]+) XP(?: \((?P<bonus>.+)\))?$")
 GOOD_WORDS = ("success", "hidden", "unheard", "resisted", "saved", "sent away", "dispelled", "it works",
               "talks the way out")
 BAD_WORDS = ("fail", "stumbles", "caught", "not resisted", "seen", "heard", "BREAKS", "DESTROYED", "not believed")
@@ -238,6 +241,14 @@ class Ledger:
         m = FALLEN.match(line)
         if m and not line.startswith(" "):
             return [Row(EVENT, (Piece(NO_PIP), Piece(m.group("who"), BODY), Piece(m.group("how"), NOTE)))]
+        if XP_HEAD.match(line):
+            return [Row(EVENT, (Piece(NO_PIP), Piece(line, NOTE)))]
+        m = XP_ROW.match(line)
+        if m:
+            row = [Piece(NO_PIP + "  "), Piece(m.group("who"), BODY), Piece(f" {m.group('n')} XP", NOTE)]
+            if m.group("bonus"):
+                row.append(Piece(f" ({m.group('bonus')})", DIM))
+            return [Row(EVENT, tuple(row))]
         m = CHECK.match(line)
         if m and "attacks" not in line:
             return self._check(m)
