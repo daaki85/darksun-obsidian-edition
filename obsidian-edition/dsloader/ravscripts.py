@@ -523,7 +523,6 @@ TEXT_FIXES = (
     (161, 0xBD4, "artristry", "artistry"),
     (65, 0x1D26, "awfull", "awful"),
     (18, 0x284, "bracelt and a fruit hidden the niche", "bracelet and a fruit hidden in the niche"),
-    (110, 0xC0, "Youa re truly adventurous souls. Were my bretheren", "You are truly adventurous souls. Were my brethren"),
     (136, 0x69B, "none your businees", "none of your business"),
     (128, 0xCF9, "ceremaic", "ceramic"),
     (105, 0x5B6, "chadelier", "chandelier"),
@@ -537,6 +536,9 @@ TEXT_FIXES = (
     (330, 0x1973, "endebted", "indebted"),
     (129, 0x9B7, "formidible", "formidable"),
     (128, 0x12EA, "infomation", "information"),
+    (128, 0x876, "I am for bravery.", "I am for your bravery."),
+    (110, 0xC0, "Youa re truly adventurous souls. Were my bretheren ",
+                 "You are truly adventurous souls. Were my brethren "),
     (113, 0xE25, "ingrediant", "ingredient"),
     (72, 0xCFD, "ingrediants", "ingredients"),
     (107, 0xAAD, "memmories", "memories"),
@@ -1717,8 +1719,8 @@ SCRIPT_DETOURS += (
 
 def script_fix_names() -> List[str]:
     """Every script fix's name (SCRIPT_FIXES', SCRIPT_DETOURS' and TEXT_FIXES'), as a copy's SKIP takes them."""
-    from . import elvenevenings, festivals, tyrfeyrs
-    return [tyrfeyrs.SKIP, elvenevenings.SKIP] + list(SCRIPT_FIXES) + [r.what for r in SCRIPT_DETOURS + MASTER_DETOURS] + [scriptfixes.text_name(t[0], t[1]) for t in TEXT_FIXES] \
+    from . import elvenevenings, festivals, housegazit, tyrfeyrs
+    return [tyrfeyrs.SKIP, elvenevenings.SKIP, housegazit.SKIP] + list(SCRIPT_FIXES) + [r.what for r in SCRIPT_DETOURS + MASTER_DETOURS] + [scriptfixes.text_name(t[0], t[1]) for t in TEXT_FIXES] \
         + festivals.greeting_names(True)
 
 
@@ -1776,7 +1778,7 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
                 raise RavagerError(f"{SCRIPT_FILE}'s script {number} has no room for its fixes")
             added[key] = fixed
             done += [r.what for r in mine]
-    from . import elvenevenings, festivals, tyrfeyrs  # (three merchants' festival greetings: festivals.GREETINGS)
+    from . import elvenevenings, festivals, housegazit, tyrfeyrs  # (three merchants' festival greetings: festivals.GREETINGS)
     try:
         greeted = festivals.greeting_chunks(gff.read_gff(bytes(out)), added, True, longest=SEQUEL_LONGEST, skip=skip)
     except gff.GffError:
@@ -1800,6 +1802,14 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
         if square:
             added.update(square)
             done.append(elvenevenings.SKIP)
+    if housegazit.SKIP not in skip:  # (the quest's second half: Garzak, the psurlons' place, Oredon; its entries last)
+        try:
+            second = housegazit.script_chunks({**gff.read_gff(bytes(out)), **added}, SEQUEL_LONGEST)
+        except gff.GffError:
+            second = {}
+        if second:
+            added.update(second)
+            done.append(housegazit.SKIP)
     if ravportraits.SKIP not in skip:
         try:
             faces = ravportraits.script_chunks(gff.read_gff(bytes(out)), palette)
@@ -1871,14 +1881,9 @@ def _house_gazit() -> Iterator[scriptfixes.Repair]:
     lost = bytes.fromhex("168f03874e")
     now, places = _code(_test(*_here(-441)), "if", lost, "endif")
     yield scriptfixes.Repair(137, 0xFCD, lost, now, "gazit_thanks_kept", places)
-    # Acar's thanks end by offering more for a tapestry nothing comes through, which the game has no way to do. The chest
-    # stands there as he says "take this", and his thanks end with it (15h returns to the talk's start).
+    # The chest stands there as he says "take this". (His hint of a larger reward after it: housegazit.)
     waits = bytes.fromhex("4f007386024f00738603")
     yield scriptfixes.Repair(128, 0x174, waits, b"\x64\x01\x7e" + bytes((scriptfixes.ENDIF,)) * 7, "gazit_chest_at_once")
-    small, coins = bytes.fromhex("188200da8f03"), bytes.fromhex("098925259103888f01892189228f068f00")
-    was, _ = _code(small, "if", coins, "endif")
-    now, places = _code(small, "if", coins, "endif", b"\x15")
-    yield scriptfixes.Repair(128, 0x1CF, was[:7] + b"\x01\xe9" + was[9:], now, "gazit_no_larger_reward", places)
 
 
 SCRIPT_DETOURS += tuple(_house_gazit())
