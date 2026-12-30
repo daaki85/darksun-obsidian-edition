@@ -91,8 +91,8 @@ another try.
 4. Go through the gate and east along the hall, then south. The door you want is on the east side. Click it with the eye to open it.
 5. Walk in. There is a ring of stones on the floor. Click it with the eye and choose **Rest for eight hours**. Your healers use the spells
    they have left on the wounded, and then everyone has all their spells back.
-6. Press **F5** to save. **F9** and **Enter** load the newest save again. The game also saves by itself after each fight and in each new
-   place, so the newest save can be one of those.
+6. Press **F5** to save. **F9** and **Enter** load the newest save again. The game also saves by itself in each new
+   place and after most fights, so the newest save can be one of those. Read its name before you press Enter.
 
 ## What comes next
 
@@ -137,7 +137,7 @@ When all four stand there, close the window with the arch at its lower right, an
 
 ## If you start with Wake of the Ravager
 
-Its first fight comes within a minute, against four Draxans, who can kill the game's own four. Win it with spells:
+**Spoilers** for the opening of Wake follow. Its first fight comes within a minute, against four Draxans, who can kill the game's own four. Win it with spells:
 
 1. Press **START GAME**. A click skips the story. A girl talks to you, and any answer will do.
 2. Four enemies come out of the house on the left. On **Ar'Anda's** turn press **U**, press **LEVEL** twice for the 3rd
@@ -154,7 +154,7 @@ Its first fight comes within a minute, against four Draxans, who can kill the ga
 
 **To rest**, go to the inn. Walk north up the street and take the first alley on the right, where a beggar sits. The
 house with the red roof on its south side is the Harbinger's Roost. Click its door, then click Reyhan, in blue and
-green, with the eye and rent a room for one night (25 coins; you have 5,000). Walk east along the corridor to the
+green, with the eye and rent a room for one night (25 ceramic pieces). Walk east along the corridor to the
 second doorway, and click the fire in that room.
 
 The keys and windows are the same as in [the fight](#3-win-your-first-fight) and [the rest](#5-heal-rest-and-save) above.

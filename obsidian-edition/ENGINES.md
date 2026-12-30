@@ -18,8 +18,8 @@ If you haven't installed the mod yet, [start here](README.md).
 
 ## The two DOSBoxes
 
-GOG sells the games with DOSBox 0.74. The mod prefers a newer one, [DOSBox-X](https://dosbox-x.com), and uses GOG's when it finds no
-DOSBox-X. You choose between them on the Options tab, in the first section, **What runs the game**. The choice counts from the next start.
+GOG sells the games with DOSBox 0.74. The mod prefers a newer one, [DOSBox-X](https://github.com/joncampbell123/dosbox-x/releases), and uses GOG's when it finds no
+DOSBox-X. If you have [Dark Sun Recompiled](RECOMPILED.md), that comes before both. You choose between them on the Options tab, in the first section, **What runs the game**. The choice counts from the next start.
 
 If you change engines, Shattered Lands may read its saves from another folder. See [where your saves are](README.md#where-your-saves-are) first.
 
@@ -55,11 +55,10 @@ To see which engine is next, look at the **What runs the game** section. The dic
 
 ## Why DOSBox-X
 
-- **There is more room for the mod.** Part of the mod runs inside the game, in a small area of the old PC's memory. DOSBox-X has 192 KB there
-  and GOG's DOSBox 152 KB.
+- **There is more room for the mod.** Part of the mod runs inside the game, in a small area of the old PC's memory, and that area is larger in
+  DOSBox-X.
 - **On Linux it needs no special rights.** The Loader reads and writes the game's memory while you play. With DOSBox 0.74, Linux allows that
-  only to root, or after a change to a system setting (`kernel.yama.ptrace_scope=0`). DOSBox-X can keep that memory in a file, which the
-  Loader reads instead.
+  only after a change to a system setting. DOSBox-X can keep that memory in a file, which the Loader reads instead.
 - **It can play the music by itself.** Give it a soundfont, a `.sf2` file with the sounds of instruments, with **Choose a soundfont file...**
   in the **DOSBox** section. The Loader comes with none. If you choose a **Music device** too, that goes first. With neither, there is
   usually no music on Linux. **No soundfont** forgets the file.

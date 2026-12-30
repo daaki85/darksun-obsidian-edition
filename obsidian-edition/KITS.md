@@ -173,8 +173,8 @@ From thief level 6 you learn one spell from [the Shinobi's list](#kits-spell-slo
 of your thief level minus 5, in light armour too. That is at most level 11, but in Wake of the Ravager the limit ends at
 thief level 21.
 
-A scroll of one of these spells can teach it to you sooner. You must first pass a Read Languages roll, and then the usual
-roll to learn a spell. If either fails, the scroll is gone. You can't use any other spell, even from a scroll. You still need a slot of the spell's level to cast it.
+A scroll of one of these spells, or a spellbook in Wake, can teach it to you sooner. You must first pass a Read Languages roll, and then the usual
+roll to learn a spell. If either fails, it is used up. You can't learn any other spell. You still need a slot of the spell's level to cast it.
 
 You can use only the dagger, short sword, quarterstaff, chatkcha, sling, staff sling, bow and darts. You start with a bone
 short sword in place of the long sword, and with a cloak if fuller starting gear is on. If you were a warrior or a cleric
@@ -563,8 +563,8 @@ Only Wake of the Ravager has [these levels](CHARACTERS.md#in-wake-of-the-ravager
 | [Grove Warden](#grove-warden) | AC still improves by 1 every 3 druid levels: by 5 in all at 15th, 6 at 18th, and so on |
 | Battle Mage, Crusader, Mind Warrior | from 13th level in the kit's class, 5/2 attacks a round with the chosen weapon ([Weapon specs](WEAPON-SPECS.md#attacks-a-round)) |
 | [Seeker](#seeker), [Shinobi](#shinobi) | spell slots 3 3 3 1 at 14th level, 4 4 3 1 at 15th and 4 4 3 2 from 16th. The casting level stops at 11 |
-| [Shinobi](#shinobi) | from 21st level, slots for spells up to 7th level (7 7 7 7 6 5 3 from 26th). The casting level is then the thief level less 5, with no limit ([Kits' spell slots](#kits-spell-slots)) |
-| Any thief | from 21st, a thief's illusions ([Magic: spell slots](MAGIC.md#spell-slots)) |
+| [Shinobi](#shinobi) | from 21st level, the casting level is the thief level less 5, with no limit. [Spells of level 5](#kits-spell-slots) come then, level 6 at 23rd and level 7 at 25th |
+| Any other thief who isn't also a preserver | from 21st, a thief's illusions ([Magic: spell slots](MAGIC.md#spell-slots)) |
 | [Justifier](#justifier) | more slots, up to 3 2 2 from 16th level. The casting level stops at 7 |
 | [Spellarcher](#spellarcher) | spell arrows +3 from its 13th preserver level |
 | [Elementalist](#elementalist) | a slot for 7th-level spells at 14th level, as any cleric gets |

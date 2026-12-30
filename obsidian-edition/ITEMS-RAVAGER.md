@@ -64,7 +64,16 @@ Some item boxes say **UNKNOWN**. Such an item changes an ability score or your m
 | ![](docs/items/wotr-promere-hammer.png) | Metal | Promere Hammer | +3, Strength of One | the Underdark *(story)* |
 | ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | +1; gives you Detect Invisibility while you hold it | **Ar'Anda** has it from the start instead of her Longsword +1, if you play with [the sequel's own party](RAVAGER.md#the-sequels-own-party). A party that brings it from Shattered Lands keeps it, and it is +2 there if [Elliam](PEOPLE.md#uses-for-leftover-items) worked on it |
 | ![](docs/items/wotr-bloodletter.png) | Metal | Bloodletter | +4, but cursed: your AC is 4 worse while you hold it, though never worse than 10. The curse is in the clue book, but only the mod gives it to the sword | the coffer at the north of Under Tyr, opened with the yellow key *(story)* |
-| ***[Short Sword +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** to ***+3***, ***Pick +1*** to ***+3***, ***Great Axe +1*** and ***+2***, ***Cahulaks +1*** and ***+2***, ***Polearm +1*** and ***+2*** | | | +1 to +3 | the mod adds these; [the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel) tells where each one is |
+
+The mod adds these. Great Axe +3, Cahulaks +3 and Polearm +3 are the original game's:
+
+| Weapon | +1 | +2 | +3 |
+|---|---|---|---|
+| Short sword | metal: Notaku's stall in Tyr | obsidian: a Draxan in Tyr | metal: a body in the Crypt |
+| Pick | metal: the Receptionist in the mines | stone: the crate in the Underdark's kitchen | metal: Keign on the Silt Sea Islands |
+| Great axe | metal: a Draxan in Tyr | bone: a Draxan in the Pyramid | obsidian: a Miner |
+| Cahulaks | bone: a Draxan who fights with them | obsidian: the Runner in the yuan-ti tunnels | bone: Tantris in El's temple |
+| Polearm | metal: a Draxan in Tyr who fights with one | bone: a Draxan on the volcano's third level | bone: the dead team from Urik in the Crypt |
 
 Some priest spells make a weapon that lasts until the spell ends: Shillelagh +1, Bramble Staff +2, Magma Blade +3, Rainbow (a bow +2) and Heartseeker (an arrow). Magma Blade gives as much [light](ITEMS.md#carried-lights) as a torch.
 
@@ -88,7 +97,7 @@ For the Staff Sling +2 look for Sureshot in Humbleton forest.
 | ![](docs/items/wotr-arrow-of-harm.png) | Wooden | Arrow of Harm | Harm | carried by **Tantris**, the yuan-ti's leader in El's temple. Nobody had it in the original game |
 | ![](docs/items/wotr-arrow-of-binding.png) | Wooden | Arrow of Binding | Thorns of Binding | sold by **Sureshot** in Humbleton forest. Nobody had it in the original game |
 | ![](docs/items/wotr-net-plus1.png) | none | Net +1 | It does only 1 damage, but a hit casts Hold Person, which the target can save against. Ready it in the bow's place and throw it, though not at an enemy right beside you. You never run out | **Helmine** has two. Free her from the air drakes' nest in the Clouds, and she gives you one with the Stalker Cloak. In the original game she kept both |
-| ***[Staff Sling +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** and ***+2*** | Leather | | +1, +2 | the mod adds these; the ranged weapons' stall in Tyr and **Sureshot** sell them |
+| | Leather | ***Staff Sling +1*** and ***+2*** | +1, +2 | the ranged weapons' stall in Tyr sells the +1, and **Sureshot** the +2 |
 
 ### By weapon spec in the sequel
 
@@ -219,7 +228,7 @@ The Cloak of Protection +2 is worth 30,000 ceramic pieces, the Ring of Protectio
 | Icon | Kind | What there is |
 |---|---|---|
 | ![](docs/items/wotr-scroll.png) | One-use scroll (a wizard spell, cast once) | There are scrolls of 39 spells, from 1st to 9th level. They cost from 300 for a 1st-level spell to 1,800 for Dome of Invulnerability. Some people carry one: Notaku has Magic Missile, Melantha Spell Immunity, Solurnis Death Spell, Raenika Finger of Death and Fermin Control Undead. A body in the crypt has Chain Lightning. Two Salespersons sell Stinking Cloud and Ice Storm. The mod's **Night Trader**, in Tyr's Shadow Square after dark ([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)), sells Web, Dispel Magic, Haste, Stone Skin, Wall of Fire and Cone of Cold |
-| ![](docs/items/wotr-spellbook.png) | Spellbook (teaches a wizard spell) | There are books of 30 spells, from 1st to 8th level, and they cost 3,000 for each spell level. (One Lightning Bolt book costs 24,000, as if the spell were of 8th level.) Notaku sells Slow. Kalaobuta carries Pebble to Boulder, Solurnis Cloud Kill, Raenika Mordenkainen's Sword and Fermin Feeble Mind. With the mod's [new wizard spells](FEATURES.md#new-wizard-spells) on, Notaku also sells ***Cat's Grace***, ***Erdlu Claw***, ***Fogbolt***, ***Reflected Image***, ***Spook*** and ***Friends***. Then Kalaobuta also carries ***Spook***, Raenika ***Fogbolt*** and Fermin ***Reflected Image*** |
+| ![](docs/items/wotr-spellbook.png) | Spellbook (teaches a wizard spell) | The original game has books of 30 spells, from 1st to 8th level, and the mod's new spells add six. They cost 3,000 for each spell level. (One Lightning Bolt book costs 24,000, as if the spell were of 8th level.) Notaku sells Slow. Kalaobuta carries Pebble to Boulder, Solurnis Cloud Kill, Raenika Mordenkainen's Sword and Fermin Feeble Mind. With the mod's [new wizard spells](FEATURES.md#new-wizard-spells) on, Notaku also sells ***Cat's Grace***, ***Erdlu Claw***, ***Fogbolt***, ***Reflected Image***, ***Spook*** and ***Friends***. Then Kalaobuta also carries ***Spook***, Raenika ***Fogbolt*** and Fermin ***Reflected Image*** |
 | ![](docs/items/wotr-bracelet.png) | Psionic bracelet (a psionic power) | There are bracelets for 16 powers, worth 6,000 each. Notaku sells Biofeedback, Melantha carries Project Force and Raenika Graft Weapon. In the crypt, Inertial Barrier is on a body, and Mind Bar in one of the niches, where the original game had Mental Barrier by mistake. Nobody had the other seven in the original game. Now **Kalaobuta** in Tyr has Life Drain, **Ptar** in Humbleton Forest Animal Affinity, and **Senturnis** in the yuan-ti's tunnels Flesh Armor. Energy Containment is on a body of the Urik team in the crypt. In the Underdark, the mind flayers' **chef** has Intellect Fortress, the **mind flayer who has the laboratory's key** Psionic Blast, and the **Primarch** Synaptic Static. In an older save, people in areas you have already visited don't have one |
 | ![](docs/items/wotr-potion.png) | Potion | Cure Light, Serious and Critical Wounds, Heal, Invisible to Undead, Magic Vestment, Protection from Fire, Cloak of Bravery, Creeping Doom, Free Action. The mod's **Night Trader** sells Invisible to Undead, Protection from Fire and Cure Serious Wounds |
 | ![](docs/items/wotr-fruit.png) | Fruit (a priest spell, eaten) | Bless, the Cure spells, Remove Fear, Aid, Barkskin, Find Traps, Cure Blindness, Cure Disease, Remove Paralysis, Free Action, Neutralize Poison, Protection from Lightning and Iron Skin. The lemon has Psionic Restore, which gives you back all your psionic strength (PSP), like the Psionic Powerstone. The mod's **Night Trader** sells Barkskin, Free Action and Neutralize Poison |
@@ -296,12 +305,14 @@ If you took your party across with a mod older than 3.0.0, take it across again 
 **Some plain things have another name in Wake.**
 
 - A Long Sword is a **Longsword**, and leather chest armour is just **Armor**.
-- A scroll becomes a **Spellbook** or a **One-use Scroll**. A psionic scroll becomes a **Bracelet** with the same power.
+- A scroll becomes a **Spellbook** or a **One-use Scroll**. If Wake doesn't have its spell, it becomes a [keepsake](RAVAGER.md#what-comes-with-you). A psionic scroll becomes a **Bracelet** with the same power.
 
 **These work as they did.**
 
-- Light of Dawn is a ring of Dismissal. Dagolar's Wand casts Control Body, Cahulaks +1 cast Cause Light Wounds,
-  and Chatkcha +1 casts Produce Fire. Fruit keeps its spell.
+- Light of Dawn is a ring of Dismissal. Dagolar's Wand casts Control Body, and the elven caravan's Cahulaks +2 cast Cause Light Wounds.
+  Arant's Cahulaks +1 have no spell. Fruit keeps its spell.
+- Three weapons have nearly the same name. The Chatkcha +1 from Shattered Lands casts Produce Fire, and Notaku's Chatchka +1 casts Focus Heat. The
+  Chatchka +1 that a new character may start with has no spell.
 - Tynan's Heart, Tristram-heart and A'poss's Heart are worn at the neck.
 - The Chameleon Gloves go in a hand and blind whoever they touch.
 - The Drake Shield gives AC 2 and its +1.

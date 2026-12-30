@@ -225,8 +225,9 @@ With two daggers, a Ghetto Fighter starts from 0 and −2 instead.
 In each round, a target turns to face the first one who attacks it. If you attack it from the square right behind it,
 you have +2 to hit, and its shield and DEX bonus don't count.
 
-A thief's melee attack from behind is a **backstab**, if the weapon weighs 4 lb or less. It has +4 to hit in all.
-The first one each round also multiplies the weapon's dice. STR and other bonuses are added once, after that.
+A thief's first melee attack in a round is a **backstab** if it comes from behind and the weapon weighs 4 lb or less. It has +4 to hit in all
+and multiplies the weapon's dice. STR and other bonuses are added once, after that. Later attacks in the round have only the usual +2 from behind,
+even if the first one missed.
 
 | Thief level | 1–4 | 5–8 | 9–12 | 13+ |
 |---|---|---|---|---|
@@ -238,7 +239,7 @@ An Assassin multiplies by one more. A Military Scout can't backstab.
 
 ![Hover to see the roll needed and chance to hit](docs/hit-chance-hover.png)
 
-Point at an enemy on your turn, and a number floats over it. **12+ (45%)** means that a roll of 12 or more hits, a chance of 45%.
+Point at an enemy on your turn, and a number floats over it. **11+ (50%)** means that a roll of 11 or more hits, a chance of 50%.
 It is the chance of the attack that a click would make. With the Walk pointer that is your melee weapon, and with Attack your bow or sling, if it can shoot now.
 The Look pointer shows no number.
 
@@ -259,12 +260,13 @@ The next attack then counts as [one from behind](#from-behind-and-backstabs), wh
 An attack, the end of the turn or the end of the fight gives a hider away. After WAIT they stay hidden until they act again, unless somebody attacks or hurts them first.
 There is one try a round. These things change it:
 
-- **Daylight**: outdoors by day, a thief has half the chance. This doesn't go for Assassins, Military Scouts and Cilla. With Day and night off, it is always day.
+- **Daylight**: outdoors by day, a thief has half the chance. This doesn't go for Assassins, Military Scouts, Cilla and, in Wake, Ar'Anda. With Day and night off, it is always day.
 - **A roof**: a ranger has only half the chance indoors, but a Stalker keeps the full one. Rangers hide as well as a thief of their level.
   A ranger who is also a thief hides as a thief does.
 - **A light**: at night, carrying a [lit light](ITEMS.md#carried-lights) halves the chance, indoors too.
 - **Cloaks and boots**: a cloak adds 10 to hiding, and boots add 10 to moving silently.
-  A Cloak of Elvenkind gives at least 95 outdoors and 90 indoors, in any light. Boots of Elvenkind give at least 95.
+  A Cloak of Elvenkind gives at least 95 outdoors and 90 indoors, by day too. Boots of Elvenkind give at least 95. A light you carry
+  and a Swashbuckler's bad luck count after that.
   Wake has [more items that help](RAVAGER.md#every-feature-in-the-sequel).
 - **Fire Shield, Mirror Image or [armour that is too heavy](#thieves-skills-and-picking-pockets)** stop you from hiding at all.
 - **An enemy beside you** stops everyone but a Shadowblade.
@@ -376,9 +378,13 @@ A healer in the story who restores the whole party can revive companions too.
 
 The spell is a risk, because if it fails, the character is gone for good. The chance that it works depends on Constitution (CON):
 
-| CON | 1 | 3 | 6 | 9 | 12 | 13 | 14 | 15 | 16 | 17 | 18+ |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Chance | 30% | 40% | 55% | 70% | 85% | 90% | 92% | 94% | 96% | 98% | 100% |
+| CON | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Chance | 30% | 35% | 40% | 45% | 50% | 55% | 60% | 65% | 70% |
+
+| CON | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18+ |
+|---|---|---|---|---|---|---|---|---|---|
+| Chance | 75% | 80% | 85% | 90% | 92% | 94% | 96% | 98% | 100% |
 
 If it works, they come back with 1 HP and have lost a point of Constitution for good, which can also lower their maximum HP.
 They can't attack, cast or move in a fight until you rest, or cast Heal or Free Action on them.
@@ -436,7 +442,8 @@ Each skill has a percentage, which is your chance that it works. The game rolls 
 for example at a lock, a trap or a wall. The roll must be no higher than your percentage.
 
 The percentage comes from your thief level, with the changes for race and DEX below. Reading languages uses Intelligence (INT) instead of DEX.
-For a score outside a table, take the nearest one. No chance goes above 95%.
+For a score outside a table, take the nearest one. Race, DEX, kits and gear can't bring a chance above 95%. Only a spell can: Detect Traps makes finding traps certain, and Invisibility makes
+hiding certain.
 
 - **Armour**: a thief with another class loses every skill in armour heavier than leather, hide or silk. A helmet counts too.
 - **A change of class**: a human who left the thief class gets the skills back once the new class's level is higher.
@@ -694,7 +701,7 @@ A half-giant can hold a two-handed weapon in one hand, with a shield or a light 
 
 Many weapons do different damage to a large target: a half-giant, a [large monster](CREATURES.md) or somebody Enlarged.
 The third column above has those dice. Your damage bonuses stay the same.
-Right-click a weapon to see both. The inventory and View Character show only the first.
+Right-click a weapon to see both. The inventory and View Character show only the first, but the wide view's inventory shows both.
 Shillelagh does 1d6+1, or 2d4 to a large target. Spiritual Hammer does 1d4+1, or 1d4.
 
 ### Cahulaks

@@ -30,7 +30,7 @@ How it works:
   woman, one for each class.
 - **Every other race** has an outfit for each combination of classes, with something of each class in it. A dwarf who is a
   Cleric/Fighter, for example, wears a warrior's bone caps over a cleric's cream linen.
-- **The thri-kreen** has no outfit on the map. It has one painting for every build.
+- **The thri-kreen** has no outfit on the map, and one painting that all of them share.
 - **A combination of classes with no outfit** keeps the game's own figure on the map. The ready-made
   party's elf [Cilla](#cilla) has a dedicated outfit for her three classes.
 - **The creation screen** changes the painting and the small figure when you pick a race, a sex or a class. Until you pick a class, you
@@ -113,7 +113,7 @@ shoulder of her moss-green wrap. A gold sash crosses her chest, and she carries 
 leather belt. The inventory painting shows her with a staff. On the map she wears the same outfit
 and carries her equipped weapon through her walking and combat animations.
 
-![Cilla holding her staff beside her matching map sprite](docs/outfits/cilla.png)
+![Cilla holding her staff beside her figure on the map](docs/outfits/cilla.png)
 
 ## Half-elves
 

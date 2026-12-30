@@ -68,7 +68,7 @@ rate only with a weapon spec they have chosen. With other weapons they have half
 
 **With missiles**, the original game has one rate for each weapon, whoever shoots it: 2 a round for a bow, 1 for a sling, staff sling or
 chatkcha. With the mod, a weapon spec makes you faster. Fighters and gladiators shoot more often with a chosen weapon spec, and rangers with theirs
-and with every bow. Mastery's bonuses count for missiles too, and a grand master shoots once more a round.
+and with every bow. (A Seeker has to choose the bow.) Mastery's bonuses count for missiles too, and a grand master shoots once more a round.
 
 Every missile weapon shoots or throws **at least once a turn**, in both games. In the original Wake, darts, nets and throwing daggers flew only
 every other round. Its darts now fly twice a round, as in Shattered Lands.
@@ -178,7 +178,7 @@ DONE then asks only for the picks that are left.
 | …with water cleric (bone, wood) | long sword, club, dagger, short sword, mace, axe, great axe, quarterstaff, polearm, gythka, cahulaks, bow, two-handed sword, darts. A gladiator can also choose the double spear and the trikal. The mod adds the bone two-handed sword | the game's bone long sword |
 
 The last column shows the weapon you start with if you pick the first kind in the list. [Starting weapons](#starting-weapons) has the others.
-A ranger never sees the bow in the window, because expertise with it comes anyway. Only a Seeker may have to choose it.
+The window doesn't offer a ranger the bow, because expertise with it comes anyway. Only a Seeker has to choose it.
 
 **EXIT** doesn't go back to the creation screen, because DONE has already made your character. The Loader makes
 the picks that are left: the kit's weapon if it has one, a thri-kreen's chatkcha, or else the long sword. A
@@ -224,8 +224,8 @@ gladiator gets one at 6th and one at 9th level. A warrior from a game begun with
 Rest the pointer on a picture to read its name, and click it to choose. The words above the name tell you what
 the pick gives:
 
-- **SPECIALIZE IN** for a fighter or gladiator;
-- **EXPERT IN** for a ranger, Battle Mage, Crusader or Mind Warrior;
+- **SPECIALIZE IN** for a fighter, a gladiator or a [Justifier](KITS.md#justifier);
+- **EXPERT IN** for any other ranger, a Battle Mage, Crusader or Mind Warrior;
 - **WEAPON OF CHOICE** for a [Swashbuckler](KITS.md#swashbuckler), who fights with a warrior's THAC0 with it and
   gets no other bonus.
 
@@ -248,8 +248,8 @@ can use those weapons again, even if the new class or its kit forbids them. A ki
 - **The Effects screen** lists the character's weapon specs under the active effects: SPECIALIZED IN, MASTER OF, GRAND MASTER OF or EXPERT IN.
 - **The inventory and View Character** count the weapon spec in the damage they show. View Character always shows the attacks in melee, even with a
   missile weapon ready.
-- **The Characters tab** lists the weapon specs and the attacks with each weapon: **Weapons: long sword (grand mastery)** and **Attacks: 3/2 a round
-  with Long Sword, 1 with Axe, 2 with Bow**.
+- **The Characters tab** lists the weapon specs and the attacks with each weapon: **Weapons: long sword (grand mastery)** and **Attacks: 3 a round
+  with Long Sword, 3/2 with Axe, 2 with Bow** for a 9th-level fighter.
 - **The dice log** names it on each attack, as in `+1 specialized` or `+3 grand mastery`.
 
 A ranger's expertise with the bow stands last in both lists.
@@ -284,7 +284,7 @@ the next level.
 a material that Wake hasn't got, such as a water Crusader's bone axe. With **New items** switched off, that character
 keeps the starting weapon of the original game. The weapon spec counts all the same.
 
-All twenty-two weapon specs work with Wake's own weapons:
+Wake has weapons for all the weapon specs but the short sword, which the mod adds:
 
 | Weapon spec | The sequel's weapons |
 |---|---|
@@ -295,7 +295,7 @@ All twenty-two weapon specs work with Wake's own weapons:
 | javelin | Javelin (with a weapon spec: 3/2 a round, 2 from 7th level, 5/2 from 13th) |
 | darts | both Darts (with a weapon spec: 4 a round, 5 from 7th level, 6 from 13th) |
 | long sword | the Longswords, Flameblade, Magma blade |
-| the other fourteen | the sequel's weapons of the same name. It spells the chatkcha Chatchka, and it has no short sword of its own |
+| the other fourteen | the sequel's weapons of the same name. It spells the chatkcha Chatchka |
 
 The mod's own weapons that come across with your party keep the weapon spec they have in Shattered Lands.
 

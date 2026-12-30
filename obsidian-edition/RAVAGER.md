@@ -1,6 +1,6 @@
 # Wake of the Ravager
 
-Wake of the Ravager (Wake) is the second game, and a harder one from its first fight on. New characters start it at level 7, so finish Shattered Lands first if you can. Play it with [its own four](#the-sequels-own-party), with a party you make, or with [your party from Shattered Lands](#taking-the-party-to-wake-of-the-ravager). [Your first evening](FIRST-EVENING.md#if-you-start-with-wake-of-the-ravager) shows how to win that first fight.
+Wake of the Ravager (Wake) is the second game, and a harder one from its first fight on. New characters start it at level 7, or at level 6 or 7 in each of several classes. So finish Shattered Lands first if you can. Play it with [its own four](#the-sequels-own-party), with a party you make, or with [your party from Shattered Lands](#taking-the-party-to-wake-of-the-ravager). [Your first evening](FIRST-EVENING.md#if-you-start-with-wake-of-the-ravager) shows how to win that first fight.
 
 **Back up Wake's folder before the first start.** The mod changes Wake's save files, and after that the game can't read them without the Loader. You can [change them back](#your-sequel-saves-are-converted).
 
@@ -33,7 +33,7 @@ This copies each file first as well, with `.48H` at the end. The next start from
 
 **Playing on Dark Sun Recompiled?** Its own menu has the same button: **Obsidian Loader**, under **Transfer a party**. The **SSI transfer** beside it is for a party that never played with the mod. It turns the mod's items into money bags.
 
-Wake's list has room for twelve characters of yours beside its own four. If too few places are free, nothing is changed: delete some characters in Wake, then try again. The Loader also keeps the list as it was, as `CHARSAVE.GFF.BAK`, then `.BAK-2` and so on.
+The Loader can use 16 places of Wake's list for a transfer, and the four characters who come with Wake take four of them. If too few places are free, nothing is changed: delete some characters in Wake, then try again. The Loader also keeps the list as it was, as `CHARSAVE.GFF.BAK`, then `.BAK-2` and so on.
 
 ### What comes with you
 
@@ -75,15 +75,15 @@ Most of the mod works the same way in both games, [the keys](PLAYER-GUIDE.md#the
 
 - **Notices** such as NO PATH FROM HERE are gone in a blink. To have more time to read them, raise **MESSAGE DELAY** in the game's options. A click or a key closes a notice at once.
 - **Taking a move back.** After your last step Wake opens the **END MOVE** box. Press **Escape** to close it, then **F10** to go back to where you started.
-- **Quests.** The Journal knows 43 of Wake's deeds. Most of them appear only when you have done them.
+- **Quests.** Most of Wake's deeds appear in [the Journal](LOADER.md#the-journal-tab) only when you have done them.
 - **Names.** Many people in Wake share a face, so the Loader's Journal may show the wrong name. Put it right with **Name speaker...**.
 - **Music** comes from the game's CD, so choosing a music device, MT-32 or GUS changes nothing.
 
-[The levels](CHARACTERS.md#in-wake-of-the-ravager) go up to 30, and [the spells](MAGIC.md#wake-of-the-ravager) to the tenth. The Grey Isles, the City of Draj and the mod's other new stories are in Shattered Lands only.
+[The levels](CHARACTERS.md#in-wake-of-the-ravager) go up to 30, and [the spells](MAGIC.md#wake-of-the-ravager) to the tenth. The Grey Isles and the City of Draj are in Shattered Lands only.
 
 ### Every feature in the sequel
 
-Everything in [Features and changes](FEATURES.md) works in both games, unless an entry names only one. In Wake these follow rules of their own:
+Everything in [Features and changes](FEATURES.md) works in both games, unless an entry names only one. These are different in Wake. **Spoilers:** they name some places and finds.
 
 - **Hiding.** Tyr's streets, the forest, the Jann's desert, the Silt Sea Islands, the Clouds and Limbo count as the open sky. [Ranger Boots](ITEMS-RAVAGER.md#other-worn-items-in-the-sequel) help you to move silently and the [Drakeclaw Glove](ITEMS-RAVAGER.md#shields-and-gloves-in-the-sequel) to climb.
 - **Picking pockets.** A cleric who is also a thief can't do it in Wake: the USE screen has room only for Turn Undead.
@@ -145,18 +145,8 @@ The menus and icons are Shattered Lands' too. If you want Wake's menus and icons
 
 **Start a new game to find it all.** In an older save the shops get the new stock once, but people and chests keep what they had.
 
-This table has the places of the weapons that the item list groups together:
-
-| Weapon | +1 | +2 | +3 |
-|---|---|---|---|
-| Short sword | metal: Notaku's stall in Tyr | obsidian: a Draxan in Tyr | metal: a body in the Crypt |
-| Pick | metal: the Receptionist in the mines | stone: the crate in the Underdark's kitchen | metal: Keign on the Silt Sea Islands |
-| Great axe | metal: a Draxan in Tyr | bone: a Draxan in the Pyramid | obsidian: a Miner |
-| Cahulaks | bone: a Draxan who fights with them | obsidian: the Runner in the yuan-ti tunnels | bone: Tantris in El's temple |
-| Polearm | metal: a Draxan in Tyr who fights with one | bone: a Draxan on the volcano's third level | bone: the dead team from Urik in the Crypt |
-
 - **Plain weapons.** Tyr's Weaponer sells them all but the picks. The Receptionist and two other stalls have those. The Armorers sell the Bone Helm.
 - **[New spells](FEATURES.md#new-wizard-spells).** Notaku in Tyr sells a spellbook for each of the six, on the second and third pages of his list. Cat's Grace costs 6,000 ceramic pieces and the others 3,000 each. Three of Wake's wizards carry one too. In an older save Notaku has room for only four.
 - **Bracers of Defense.** An Armorer and a Salesperson in Tyr sell a pair of [AC 8](ITEMS.md#bracers-of-defense) for 6,000.
-- **Warden's Plate** is the best metal armour in Wake except Promere's, and it doesn't slow you down as that does. The Templar who breaks the bridge in the volcano's core wears its chest piece, and looks like a Draxan. [The item list](ITEMS-RAVAGER.md#body-armour-in-the-sequel) has the places of the other three.
+- **Warden's Plate** is the best metal armour in Wake except Promere's, and it doesn't slow you down as that does. The Templar who breaks the bridge in the volcano's core wears its chest piece, and looks like a Draxan. The item list has the places of the [arms and legs](ITEMS-RAVAGER.md#arm-and-leg-armour-in-the-sequel) and the [helm](ITEMS-RAVAGER.md#head-in-the-sequel).
 - **Kalaobuta**, in the templars' meeting room, leaves her things on the floor if you win her over with a charm: a spellbook of Pebble to Boulder, the Toothed Club +2, a Bracelet of Life Drain and her note.

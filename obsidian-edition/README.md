@@ -279,7 +279,8 @@ pens, leave that map and come back first.
 1. Close the game and the Loader.
 2. Keep what you want of the Loader's own files ([what the mod writes](#what-the-mod-writes)): the
    **Named saves** folders (with all in them), **Journal**, `area-test-saves` if it is there, your own areas in `areas` and, with a party taken to
-   Wake of the Ravager, `dos/RAVITEMS.GFF`. Back up your game saves too, from every folder in [where
+   Wake of the Ravager, `dos/RAVITEMS.GFF`. If you want to use maps of yours again, keep `dos/sl-area-items.json` and `dos/wotr-area-items.json` too,
+   which hold their custom items. Back up your game saves too, from every folder in [where
    your saves are](#where-your-saves-are).
 3. If you played Wake of the Ravager from the Loader and want to play it without the mod, **convert
    its saves back now**, while the Loader is there to do it ([your sequel saves are

@@ -4,7 +4,7 @@
 
 To talk to someone, [use the eye](PLAYER-GUIDE.md#playing). Some answers depend on who is talking. If a talk leads nowhere, put another member in the lead and try again.
 
-The experience points (XP) on this page go to every party member who is on their feet. [A character with several classes](CHARACTERS.md#experience-and-levels) splits them between those classes. A check, such as a Charisma check, is a roll against one of the speaker's scores, and a low roll is good. The dice log shows the number you need.
+The party shares the experience points (XP) for a kill. Any other reward in XP goes in full to each party member who is on their feet and on your side. [A character with several classes](CHARACTERS.md#experience-and-levels) splits them between those classes. A check, such as a Charisma check, is a roll against one of the speaker's scores, and a low roll is good. The dice log shows the number you need.
 
 Celgor, Semyon and the cooked vulture can each be turned off under **Options → New content**. The champions' bout goes with **New items, magical and mundane**. All of them start on. Restart the game after a change. A saved game keeps the people in the places you have already visited.
 
@@ -62,7 +62,7 @@ If you insult him, take it back and he is friendly again. If you threaten to tel
 
 If you attack him, the guards near him join in. He has no spells up there, but he has AC 1, a fighter's accuracy and the saves of both his classes. Killing him gives **2,000 XP**. On his body you find what he still wears and one of his unsold scrolls.
 
-![Celgor's talk with "Show us what you have", and his shop in the wide view: six scrolls from 3,000 to 9,000 ceramic, his cloak, the Ashen Robe and his quarterstaff](docs/celgor-shop.png)
+![Celgor's talk with "Show us what you have", and part of his shop in the wide view: six scrolls from 3,000 to 9,000 ceramic, his cloak, the Ashen Robe and his quarterstaff](docs/celgor-shop.png)
 
 ## Semyon
 
@@ -145,17 +145,9 @@ If you are slow to answer Kurzak's call, he sends Legcrusher to fetch you. Wait 
 
 ## Kurzak sells weapons
 
-Weapons of bone, stone and obsidian can break, and nobody in the pens sells weapons. Once Kurzak has taken a bribe from you, let somebody with a Broken Weapon tell him **“My weapon broke. I need a new one.”** Choose the weapon you want and what it is made of. He takes the broken one.
+Weapons of bone, stone and obsidian can break, and nobody in the pens sells weapons. Once Kurzak has taken a bribe from you, or has thanked you for Mirlon's death, let somebody with a Broken Weapon tell him **“My weapon broke. I need a new one.”** Choose the weapon you want and what it is made of. He takes the broken one.
 
-He asks twice the usual price, and never less than 40. You can haggle. If a d20 comes up lower than the speaker's Charisma, you pay half. If it doesn't, he sells you nothing until you talk to him again.
-
-| Weapon | Price, in ceramic pieces |
-|---|---|
-| Long sword | bone 90, obsidian 150 |
-| Great sword | bone 200, obsidian 300 |
-| Great axe | bone 40, obsidian 50 |
-| Lotulis | stone 40, obsidian 60 |
-| Short sword, dagger, axe, mace, pick, polearm, gythka, cahulaks | 40 |
+He asks twice [the usual price](ITEMS.md#prices), and never less than 40 ceramic pieces. You can haggle. If a d20 comes up lower than the speaker's Charisma, you pay half. If it doesn't, he sells you nothing until you talk to him again.
 
 ## Uses for leftover items
 
