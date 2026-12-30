@@ -87,6 +87,9 @@ EXACT_AT, EXACT_MARK = 0xFFFD8, b"LIT1"
 EXACT_SIZE = 12
 WALLS_AT, WALLS_MARK = EXACT_AT - 4, b"WALL"  # (it stops lights at walls and shut doors: worldlights.sees)
 BOOK_AT, BOOK_MARK = EXACT_AT + EXACT_SIZE, b"BOOK"  # (it draws lights as far as the Player's Handbook says: worldlights.BOOK)
+# ... and, on an area with houses and open ground, the light on the other of the two than where the leader stands (other_record):
+# its wide map shows the street round a house, which was as light as the rooms while the party was in one.
+OTHER_AT, OTHER_MARK, SKYS, HOUSES = 0xFFF10, b"LIT2", 1, 2
 TAIL_SPAN = 1 + 256 * (DARK_PAGE + len(DARK_BANDS))  # (NIGHT_ON to the last of them)
 
 
@@ -107,6 +110,13 @@ def exact_record(rgb: Optional[Tuple[float, float, float]]) -> bytes:
     """What Dark Sun Recompiled is told of the light RGB (None: the colours as they are): the mark, on or off, red, green and
     blue in thousandths, and the sum of it all, so that one half written is not taken."""
     out = EXACT_MARK + struct.pack("<B3H", rgb is not None, *(round(1000 * v) for v in rgb or (0, 0, 0)))
+    return out + bytes([sum(out) & 255])
+
+
+def other_record(other: Optional[Tuple[int, Tuple[float, float, float]]]) -> bytes:
+    """exact_record's twin for the OTHER light: (SKYS or HOUSES, its rgb), None where there is but one."""
+    kind, rgb = other or (0, (0, 0, 0))
+    out = OTHER_MARK + struct.pack("<B3H", kind, *(round(1000 * v) for v in rgb))
     return out + bytes([sum(out) & 255])
 
 
@@ -302,6 +312,7 @@ class NightTint:
         self._table: Optional[bytes] = None  # that table (None: the pass off), so that a palette changed only in
         # the cycled colours (KEEP: never matched to) leaves it and the view as they are
         self._exact: Optional[bytes] = None  # (exact_record's, as last written)
+        self._other: Optional[bytes] = None  # (other_record's)
         self._hour: Optional[bytes] = None  # (sunshade.record's)
         self._redraw_at: Optional[float] = None
         self._at: Optional[int] = None  # NIGHT_ON's address once MARK is found before it; -1: not this helper's
@@ -311,12 +322,26 @@ class NightTint:
         return self._light_at(gd, gd.game_time()) if on else None
 
     def _light_at(self, gd, seconds):
-        if seconds is None:
-            return None
-        if not self.under_sky(gd):
+        return None if seconds is None else self._light_of(self.under_sky(gd), seconds)
+
+    @staticmethod
+    def _light_of(sky: bool, seconds: int):
+        """The light at that time under the open SKY, or in a house."""
+        if not sky:
             return INDOOR_NIGHT if stealth.night_hour(game.hour_of(seconds)) else None
         rgb = light(seconds + game.CLOCK_START)
         return None if plain(rgb) else rgb
+
+    def _other_light(self, gd, seconds, rgb):
+        """What the program is told of the light where the leader, in the light RGB, is not (other_record): None on an area
+        that is all houses or all open ground, and while both are lit alike."""
+        region = gd.region()
+        floors = stealth.INDOOR_TILES if self.indoor_tiles is None else self.indoor_tiles
+        if seconds is None or region in getattr(gd, "area_sky", {}) or (region not in self.buildings and region not in floors):
+            return None
+        sky = not self.under_sky(gd)
+        other = self._light_of(sky, seconds)
+        return None if other == rgb else (SKYS if sky else HOUSES, other or (1., 1., 1.))
 
     def under_sky(self, gd, square=None) -> bool:
         """The party's leader stands under the open sky: an open map, or open ground on a map with roofed floors
@@ -373,6 +398,9 @@ class NightTint:
         at = self._night_on(guest, tsr_hdr)
         if at < 0:
             return
+        other = self._other_light(gd, seconds, rgb) if guest.read(OTHER_AT, len(OTHER_MARK)) == OTHER_MARK else None
+        if other and rgb is None:  # (the pass on for the other light's sake)
+            rgb = (1., 1., 1.)
         world = worldlights.EMPTY
         equipped = bytes(4)
         night = False
@@ -436,6 +464,7 @@ class NightTint:
         lit = any(equipped) or world != worldlights.EMPTY
         want = (rgb, (own or palettes) if rgb is not None else None, lit, shroud, night)
         changed = self._tell_exact(guest, rgb)
+        changed |= self._tell_other(guest, other)
         self._tell_hour(guest, seconds)
         if want != self._written:
             table = None
@@ -508,6 +537,15 @@ class NightTint:
             return False
         guest.write(EXACT_AT, record)
         return not first or rgb is not None
+
+    def _tell_other(self, guest, other) -> bool:
+        """Dark Sun Recompiled told the OTHER light; True for one it hadn't."""
+        record = other_record(other)
+        if record == self._other or guest.read(OTHER_AT, len(OTHER_MARK)) != OTHER_MARK:
+            return False
+        first, self._other = self._other is None, record
+        guest.write(OTHER_AT, record)
+        return not first or other is not None
 
     def _tell_hour(self, guest, seconds) -> None:
         """Dark Sun Recompiled told the hour, for its shadows (sunshade.record)."""

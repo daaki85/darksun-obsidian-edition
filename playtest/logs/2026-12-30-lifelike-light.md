@@ -29,3 +29,17 @@ as noise. Jump to an area by day and set the night there: a jump at night from t
 write one press a step. `startat.py` too: an hour of night set
 before the party has left the pens brings the arena's call, so wait about six seconds after the move. `LIGHT_EQUIPMENT` written by hand
 (`lightprobe.py A B C D`) lights the picture alone; for the rules somebody must wear the light.
+
+## The street at night from inside a house (`claude/street-dark-from-indoors`)
+
+Midnight, 4x, nothing saved. `startat.py` by day in Shattered Lands, then the hour; Wake's new game stands in the inn.
+
+| Place | Seen |
+| --- | --- |
+| Shattered Lands 0x0B, 22,24 (in the house) and 22,33 (before its porch) | before: all amber, then all blue. Now the room is amber and the yard blue in both |
+| 0x03, 63,58 and 48,60; 0x0D, 44,19 (70,41 partly under a text box) | the same; the islands' few floor tiles counted as roofs (`INDOOR_TILES`) show no patches |
+| Wake 0x32, 108,85 (in the inn) and 108,79 (the street behind it), midnight; 17:30 and 18:30 inside | the same; the street shows blue through the windows, the house across it amber through its own |
+| In through the inn's door (101,80, eight steps down), filmed at 30 pictures a second | before, street and room changed color together as the leader came in; now neither changes, no flash |
+
+**Learnt**: leave twenty seconds after the hour is set in Shattered Lands before a picture (at six the light has not settled). Its walls are ground tiles: two squares of
+C0h in the map of ways, and the wall's top on the row above, whose low four bits are not 0.
