@@ -18,7 +18,7 @@ A right-click on an item, then a right-click on its page:
 | Item | Before | With the fix |
 | --- | --- | --- |
 | Shattered Lands, the relic trader's Manual of Quickness in Action | UNKNOWN | the shop |
-| Shattered Lands, his Ring of Fire Resistance | not played | Resist Fire's page, as it should |
+| Shattered Lands, the trader's Ring of Fire Resistance | not played | Resist Fire's page, as it should |
 | Wake, a longsword given power 100 and no spell to show (a memory edit) | not played | the inventory |
 | Wake, the same with the Tome's numbers (317, type 77) | not played | the inventory |
 | Wake, the same with Hold Person | not played | Hold Person's page |
