@@ -1957,6 +1957,8 @@ PATCHES: Tuple[Patch, ...] = (
               "9090909090")),  # 5 nops
     # Magic resistance's roll (66EB7h) resists on the number itself too, as in Shattered Lands (gamepatch "resist_equal")
     Patch("resist_equal", 0x66EF0, bytes.fromhex("7d"), bytes.fromhex("7f")),
+    # Project Force counts the target's DEX and shield (Shattered Lands' project_force_front)
+    Patch("project_force_front", 0x83502, bytes.fromhex("01"), bytes.fromhex("00")),
     # Healing someone above their maximum (Aid and Vampiric Touch leave them so): what is missing is then under 0,
     # and the healing routine (86105h) read it without its sign, as a great deal, so every cure added its whole
     # amount on top. "jbe" made "jle", as Shattered Lands has it (7BC6Dh)

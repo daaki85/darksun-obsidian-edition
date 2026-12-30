@@ -744,7 +744,7 @@ also logs the power check and the PSP spent; for a power that allows a save, the
 |---|---|---|---|
 | Detonate | 1d10 to everyone within 10'; may turn an item to ash | 1d10 to the target only, no save; then destroys its worn item that breaks most easily on a d20 under 15 less its plus (above) | the blast's damage and the item check |
 | Disintegrate | save vs death or turned to ash | save vs paralysis/poison/death (the same save) or 10,000 damage | the save and the damage |
-| Project Force | 1d6 plus the target's AC | 1d6 plus the target's AC (less against a good AC), half on a save vs breath weapon | the 1d6, the save and the HP lost (with the AC in it) |
+| Project Force | 1d6 plus the target's AC | 1d6 plus the target's AC, DEX and shield counted (less against a good AC), half on a save vs breath weapon | the 1d6, the save, the damage with the AC in it and the HP lost |
 | Ballistic Attack | 1d6 on a successful hit | 1d6 on a successful roll to hit | the roll to hit and the damage |
 | Control Body | the target fights for you at −6 to hit | on a failed save vs paralysis/poison/death it joins your side for 5 rounds, under the computer's control, at −6 to hit | the save, the charm and the −6 |
 | Inertial Barrier | halves damage from breath, missiles, gas, acid, ice storms | missiles, Ballistic Attack, fire, acid, gas and some breath lose a roll of their own damage dice, without pluses. It guards everyone within 3 yards of its user. It doesn't stop Magic Missile, Project Force, plain heat or cold, light or a gaze | the dice taken off |

@@ -72,6 +72,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
+**One "Intruders!" at El's temple** (Wake of the Ravager, branch `claude/one-alarm-at-els-temple`; issue 1978, from Codex)
+
+- **Fixed: a fault of the original game**: on the temple's steps the yuan-ti guards shouted "Intruders!" one after another, and every shout
+  stopped the fight. Now no guard shouts it once a fight is on. The same guards still join, so the fight is as hard as it was
+  (`one_alarm`, script 245). [Played](playtest/logs/2026-12-30-one-alarm-at-els-temple.md), the original game too. Shattered Lands has no such repeat.
+
 **Five Loader faults** (both games, branch `claude/loader-tab-text-faults`; issues 1969, 1971, 1972, 1973 and the first point of 1974, from Codex)
 
 - **Fixed: the area editor**: **Test from here** said that saves made in a test aren't kept. They are, and it now says where: `area-test-saves/made-in-test`.
@@ -93,6 +99,14 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   but spells met 40%, since it wears an Amulet of Magic Resistance. Look now counts the amulet, and Lower Resistance too. The dice log and
   Look take the number from the same place (`resistance.py`).
 
+**Project Force's damage and its log line** (branch `claude/project-force-log`; #1976)
+
+- **Fixed: the dice log** (both games): the line for the save left out the target's AC. A roll of 4 against AC 10 read "full damage, 4", but 14 HP
+  were lost. Now it reads "full damage, 14 (4 rolled, AC 10)", or "half damage, 7 of 14" with a save. The HP lost were right.
+- **Changed: the game** (both games): the AC in Project Force's damage counts the target's DEX and shield, as in *The Complete Psionics Handbook*
+  (p. 41; Daaki's choice). The games counted it as from behind, without them (`project_force_front`).
+- [Played](playtest/logs/2026-12-30-project-force.md).
+
 **A strike from a foe's corner, and Tyr's streets by night** (branch `claude/small-finds-3-0-5`; left from the playtests)
 
 - **Fixed: the game** (Wake of the Ravager): told to strike a foe further off, a party member stood still when the four squares straight beside
@@ -100,6 +114,23 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   (`foe_corners`, 25F53h). It does so for the party alone; a foe's walk is as it was. [Played](playtest/logs/2026-12-30-small-finds.md).
 - **Fixed: the night** (Wake of the Ravager): by night the whole street in Tyr turned to a room's amber light as the party walked behind a house.
   The two rows of squares behind each house are street, and were counted as indoors (`ravlog.TYR_BUILDINGS`).
+
+**After Raise Dead, the arena's opening, and the I key** (branch `claude/raise-dead-limits`; issues 1965, 1966, 1970 and 1975)
+
+- **Fixed: Raise Dead's limits ended with a fight** (both games; 1965): whoever was raised can't attack, cast or move in a fight until a rest, Heal
+  or Free Action. But the games' code at a fight's end takes effects off everybody: all four limits in Wake (85DE0h), Stuck in Shattered Lands
+  (789D4h). The Loader now remembers them in a fight and puts them back after it (`deathrules.Weakness`). With the switch "Falling, dying and
+  Raise Dead by the book" off, Wake's end with the fight as in the original.
+- **Fixed: the combat log's advice** (both games; 1966): a character with No Attacks was told to right-click for the attack pointer, or that a foe
+  was out of reach. The line is now "Zontorra can't attack until a rest, Heal or Free Action", and Tab no longer shows such a character a chance
+  to hit or offers Enter.
+- **Fixed: XP for a fight the party only watches** (Shattered Lands; 1970): since 3.0.4 a kill pays every living member, and Celgor's kills in the
+  arena's opening paid too, 2,750 each for the rampager. The original game pays nothing there, because the arena's script puts the party on no
+  side for the show. The patch `kill_living` now asks for a side. Wake has no fight like it.
+  [Played](playtest/logs/2026-12-30-raise-dead-limits.md).
+- **Fixed: DSCLOG, DSCLOG2** (both games; 1975): I didn't close the inventory once another key had been pressed there, such as Escape on an item's
+  box or 2 for the second member. The helper then forgot which key had opened the screen (`MAP_KEY`). Now only a letter makes it forget, because V,
+  E, C and U lead to other screens.
 
 **Magic resistance by the book** (branch `claude/magic-resistance-by-the-book`)
 
@@ -230,8 +261,6 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Docs**: Superior Invisibility lasts through 15 blows, not one.
 - **Dev**: `psionicbook.py`, `dos/psionic_*.asm`, `dos/rav_psionic_*.asm`, `tests/test_psionic_book.py`.
 
-**Area editor: a test's save lets the party walk, and buttons stay in sight** (both games, branch `claude/test-from-here-reload`; #1937 and #1938)
-
 **Area editor: a test's save lets the party walk, and buttons stay in sight** (both games, branches `claude/test-from-here-reload` and `claude/area-editor-plain-words`; #1937 and #1938)
 
 - **Fixed**: a save made on the map during **Test from here** sent the party back to the start square at nearly every step once it was loaded again.
@@ -240,6 +269,8 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   the buttons stay. **Check all maps** names a file it can't read and checks the others. Wake's map name box says 1 to 15 characters.
 - **Changed**: **Check area** says what each limit is in plain words. Point at a line to see what it counts and its name in the game's files. A map with no
   way in is told how to draw a doorway. Wake's **Rename** button is called **Map name**, as in the menu.
+- **Fixed**: on Linux the names in **Save as** and the editor's other file windows were nearly white on white with Python's newest Tk (9.0), and so was the
+  button under the pointer with every Tk (branch `claude/save-as-file-names`; #1967).
 - **Docs**: the guide opens with the person you'll make. Its first map has a place for Wake's person, says when Pillow is installed and how to get the eye.
 - **Dev**: `editormenu.Page`, the scrolling page that Area scripts had, is shared by the four windows.
 

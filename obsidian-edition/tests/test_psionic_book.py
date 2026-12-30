@@ -515,6 +515,16 @@ class PowerTests(unittest.TestCase):
             m.reg(CS=CODE, SS=SS, SP=0x800, BP=0x900, AX=number, DX=roll)
             self.assertEqual(m.run(compare, stopped, passes), end, (number, roll))
 
+    @each_game
+    def test_project_force_asks_for_the_whole_ac(self, which):
+        """The AC added to its damage is asked for as from the front, DEX and shield counted (project_force_front)."""
+        start, call, spell = (0x79D05, 0x79D10, 140) if which is Sl else (0x834FA, 0x83505, 237)
+        m = Machine(which, start)
+        m.word(SS, 0x900 + 0x14, spell)
+        m.reg(CS=CODE, DS=DS, SS=SS, SP=0x800, BP=0x900, DI=FOE)
+        self.assertEqual(m.run(start, call, call + 0x0A), call)
+        self.assertEqual([m.read(SS, 0x7FA + 2 * i) for i in range(3)], [FOE, FOE, 0])
+
     def test_mind_bar_meets_only_the_dominations(self):
         """The sequel's test for powers: the two go to Mind Bar's roll, if they touch the mind; the others go on."""
         if not os.environ.get(Wake.env):

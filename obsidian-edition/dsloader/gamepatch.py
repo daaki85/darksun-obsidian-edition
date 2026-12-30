@@ -1483,6 +1483,9 @@ PATCHES = (
     Patch("project_force_save", 0x41F70 + 140 * 32 + 0x1F, bytes.fromhex("c0"), bytes.fromhex("41")),
     Patch("breath_save_kind", 0x4A7D9, bytes.fromhex("0100"), bytes.fromhex("0400")),
     Patch("energy_containment_time", 0x41F70 + 145 * 32 + 7, bytes.fromhex("f1d8"), bytes.fromhex("3c00")),
+    # ... and it asks for the target's AC (4E0:7Fh, 58DD3h) as from the front, where it was from behind (its last argument),
+    # without DEX and shield: the book adds the armor class whole (Daaki's choice, 2026-12-30). "push 1" made "push 0"
+    Patch("project_force_front", 0x79D0D, bytes.fromhex("01"), bytes.fromhex("00")),
     # Entangle (73): the plants hold a creature that fails its save for 1 turn (10 rounds), the Player's
     # Handbook's (p.200), not 1 round: its time's dice 1d1 made 10d1
     Patch("entangle_turn", 0x42894, bytes.fromhex("11"), bytes.fromhex("1a")),
@@ -1832,7 +1835,9 @@ PATCHES = (
     # charmed and the fallen too, and the dead's go to the others (the user's choice, 2026-12-29, as the book). DSCLOG's
     # KILL_SHARE, by NS_SIDE's site, counts the living and gives a part and how often to pay it round (a part is a signed
     # word: the 42,500 of two foes was a loss for one member alone). KILL_MARK in the frame tells the award, whose other
-    # callers are the scripts', that a kill pays: then only a creature's being alive (its status under 5) counts.
+    # callers are the scripts', that a kill pays: then a member has a part while alive (its status under 5), unless on no
+    # side (4): the arena's script (81094h) puts the party there for the opening's show, and whoever only watches a
+    # fight gets nothing from it, as in the original game (issue 1970).
     # (the relocated segments of both far calls stay in their places: the first call is jumped over)
     Patch("kill_share", 0x592CE, bytes.fromhex("8bc26bc03a8b1e651603d8268b47048946fe"),
           bytes.fromhex("268b4704" "6bc047" "c4366116" "03f0")  # ES:SI the foe's sheet
@@ -1847,9 +1852,9 @@ PATCHES = (
                                                 "268a471d98a90100767c"),
           bytes.fromhex("6b46fc3a" "c41e6516" "03d8" "268b471c" # AX the creature's status, and its side
                         "8b5e00" "36817ffe") + KILL_MARK        # mov bx,[bp] / cmp word ss:[bx-2],KILL_MARK
-          + bytes.fromhex("7407" "80e401" "3c03" "eb04"         # / je / and ah,1 / cmp al,3 (the scripts': as it was)
-                          "b401" "3c05"                         # / mov ah,1 / cmp al,5 (a kill's)
-                          "1ac0" "9090" "22c4" "767c")),        # / sbb al,al / and al,ah / jbe 6B8EBh: none
+          + bytes.fromhex("7407" "80e401" "3c03" "eb05"         # / je / and ah,1 / cmp al,3 (the scripts': as it was)
+                          "80e403" "3c05"                       # / and ah,3 / cmp al,5 (a kill's)
+                          "1ac0" "90" "22c4" "767c")),          # / sbb al,al / and al,ah / jbe 6B8EBh: none
     # ... and the computer's casting gave a spell's two points both the chosen cell's middle, so its
     # walls were a single point: the four pushes (DSCLOG's NS_WALL: a wall across the line of fire)
     Patch("ai_wall", 0x5A38C, bytes.fromhex("8b46fcc1e004050800508b46fec1e004050800508b46fcc1e00405080050"

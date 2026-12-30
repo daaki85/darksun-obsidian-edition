@@ -2363,6 +2363,29 @@ class WakeSlips(unittest.TestCase):
         self.assertEqual(loop[9].args, [("n", 1), ("var", 7, ravscripts.TEMPLE_PAID)])
         self.assertEqual(loop[10].args, [("n", 0x75D)])
 
+    def test_temple_guards_raise_one_alarm(self):
+        """Issue 1978: "Intruders!" only while no fight is on, and all else a guard's sight order does as it was."""
+        from pathlib import Path
+        from dsloader import gpl
+        data = (Path(WOTR) / "GPLDATA.GFF").read_bytes()
+        before, fields = gpl.load_scripts(data)
+        fixed, done = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
+        self.assertIn("one_alarm", done)
+        after, _ = gpl.load_scripts(fixed)
+        key = ("GPL ", 245)
+        self.assertEqual(before[key][0x4BB:0x4C8], after[key][0x4BB:0x4C8])  # (the guard turns on the party first)
+        self.assertEqual(before[key][0x4E4:0x4ED], after[key][0x4E4:0x4ED])  # (then the alarm's own work, and the fight)
+        old = {op.at: op for op in gpl.decode(before[key], fields)}
+        ops = {op.at: op for op in gpl.decode(after[key], fields)}
+        self.assertEqual(ops[0x4C8].code, 0x64)
+        start = ops[0x4C8].args[0][1]
+        new = [ops[at] for at in sorted(ops) if at >= start][:8]
+        self.assertEqual(new[0].args, [("expr", [("var", 137, 32), "==", ("n", 0)])])
+        self.assertEqual((new[1].code, new[1].args), (0x3E, [("n", new[6].at)]))
+        said = [old[at] for at in (0x4C8, 0x4CB, 0x4DA, 0x4DF)]
+        self.assertEqual([(op.code, op.args) for op in new[2:6]], [(op.code, op.args) for op in said])
+        self.assertEqual((new[6].code, new[7].args), (0x67, [("n", 0x4E4)]))
+
     def test_awards_too_big_for_a_signed_word(self):
         """The Elder Brain's 100,000 and the giants' village's 200,000, run through the scripts' own commands."""
         from pathlib import Path

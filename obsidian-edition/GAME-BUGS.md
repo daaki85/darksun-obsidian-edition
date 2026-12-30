@@ -419,6 +419,7 @@ alone**: a script, person, creature or item Shattered Lands hasn't. A link: the 
 | **Rybochka's hold** (ElWardoLoco) | When the hold ended, some other spell on somebody else could end with it | Only the hold ends | The sequel's alone |
 | **A script's saving throw** with a large penalty (ElWardoLoco) | A total below 0 counted as a very high one, and saved | It fails | Not needed |
 | **Yuan-ti** (ElWardoLoco, Preserver Engine) | The party received no XP for the victory | Each gets the promised 125,000 XP in instalments | The sequel's alone |
+| **El's temple guards** (Codex) | Each of ten guards could shout "Intruders!" in the middle of the fight and stop it | No guard shouts it while a fight is on, and all of them still join | The sequel's alone |
 | **The Elder Brain's reward** | "For clearing the underdark, the party receives 100,000 Exp!", and every member lost 42,144: each part of it was too big for the number the game pays with, and turned negative | Each gets the 100,000 | The sequel's alone |
 | **The giants' village saved from the insects** | Its script awards 200,000 XP, and 3,392 came | Each gets the 200,000 | The sequel's alone |
 | **Quests that paid without their sound** | Some twenty scenes, such as the air drakes' nest, the Jann saved and El destroyed, paid without the sound other rewards have; two asked for one the game doesn't hold | Each plays it as the experience is paid | Mended there too |
