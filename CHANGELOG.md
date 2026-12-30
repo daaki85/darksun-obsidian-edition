@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A standing figure's face moves in one piece** (both games on Dark Sun Recompiled, branch `claude/idle-heads-whole`; Ward's report)
+
+- **Fixed**: as somebody looked aside while standing, the forehead and eyes went a dot to the side and the mouth stayed, worst on half-giants.
+  The breath also pressed some faces together, dwarves' most of all. The head now moves whole, the party's too.
+  [Played](playtest/logs/2026-12-30-idle-heads-whole.md).
+
 **A reward for telling Semyon about Thornwall** (Shattered Lands, branch `claude/semyon-thornwall-reward`; Daaki's ask)
 
 - **New**: once a party member carries Thornwall, telling Semyon in the slave pens pays each member 250 experience points, with the sound of a

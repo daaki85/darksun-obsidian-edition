@@ -728,6 +728,9 @@ new frame a dot of each column is left out at the neck and one is drawn twice at
   the farther it is from the neck or the waist (`HOME`). Over both games' figures, 5,933 thin dots were lost
   before and 147 are now, none of them a face's by eye.
 - **Where the head starts** (`stands`): a raised weapon beside the head doesn't count, or the neck's seam would run through the eyes.
+- **Where it ends** (`chin`): the first 29 in a hundred of a standing figure. Neither the neck's seam nor the turn of the head cuts above
+  that row, except where a fist is held up beside the face. Up to 3.0.4 the turning part was 18 (half-giants) to 25 in a hundred, which ran
+  through many faces: the forehead went aside and the mouth stayed. Rather a row of the chest too many than a row of the face too few.
 - **What the party carries** is moved whole. `Pictures.build` draws the member without it (`Load`: the bare figure, and with what hangs
   on it), the seams bend only that, and each thing is put back on: a weapon or shield up with the hand (`held`), one that stands on
   the ground not at all, a bow, quiver or lantern as the body beside it (`hung`).
@@ -758,7 +761,8 @@ both stood. The game has no chance in a script, so the step routine got one:
   (`TooLong`). Without that, Wake's giants stood still.
 - **What a person does** (`idlepeople.py`): a breath and a smaller one; a look one way and the other; the weight shifted, the head first; a
   long rest. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
-  dot aside; for the shift everything over the hips goes, with whatever hangs or is held there (`leaning`: a hand, a cloth, a shaft with
+  dot aside whole, down to its `chin` and without the shoulders beside it (`head`); who has a head outside what `build` measured (a slaad's
+  snout, a thri-kreen from the side) doesn't turn it; for the shift everything over the hips goes, with whatever hangs or is held there (`leaning`: a hand, a cloth, a shaft with
   its blade, also where it crosses a leg: `shafts` finds it beside the body, `lower` follows it down to its foot a row at a time). The party needs no such guess: its frames are made
   from the member without gear, and what they carry is put on whole (`carrying`). `EMPTY_HANDED` rest longer, `GIANTS` are slower,
   `ONLY_BREATHE` have no head to turn. A new map's people belong in one of the first two if they are peaceful or huge.

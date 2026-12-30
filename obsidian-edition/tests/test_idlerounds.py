@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import art, idle, idlepeople, idlerounds, idlewhole, isles
+from dsloader import art, idle, idlebreath, idlepeople, idlerounds, idlewhole, isles
 from dsloader.idlerounds import CHANCE, LONGEST, ROOM, Rounds
 
 AT = 40
@@ -161,6 +161,33 @@ class People(unittest.TestCase):
         self.assertEqual((self.gone(rows, one, 1), self.gone(rows, other, 1)), ({(1, 0)}, {(-1, 0)}))
         for colour in (2, 3, 4, 5):
             self.assertEqual(self.gone(rows, one, colour), {(0, 0)})
+
+    def test_a_face_under_long_hair_moves_whole(self):
+        """A half-giant's hair comes down to the shoulders, wider with each row: the eyes went aside without the mouth."""
+        rows = [[None] * 40 for _ in range(44)]
+        for y in range(2, 14):  # (hair, and the face in it: eyes, a mouth, a chin)
+            rows[y][19 - y // 2:21 + y // 2] = [1] * (2 + 2 * (y // 2))
+        for y, colour in ((6, 7), (7, 8), (8, 7), (9, 7), (10, 9), (11, 7)):
+            rows[y][17:23] = [colour] * 6
+        for y in range(14, 27):
+            rows[y][11:29] = [2] * 18
+        for y in range(27, 44):
+            rows[y][13:18] = rows[y][22:27] = [5] * 5
+        for side, sides in enumerate(idlepeople.stirring([rows] * 3, 1)):
+            for pose, way in zip(sides[:2], (-1, 1) if side == 1 else (1, -1)):
+                down = int(side == 1 and way == 1)
+                for colour in (7, 8, 9):
+                    self.assertEqual(self.gone(rows, pose, colour), {(way, down)}, (side, way, colour))
+        half, full = idlebreath.breath(rows, 2, 44)
+        self.assertEqual(half[2:14], rows[2:14])  # (and as the chest rises, the face isn't pressed together)
+        self.assertEqual(full[2:14], rows[2:14])
+
+    def test_a_head_that_goes_on_over_its_place_is_not_turned(self):
+        """A slaad's back is over its belly from the side, and its snout over that: a slice of the back went to and fro."""
+        rows = figure()
+        one = idlepeople.build(rows)
+        looks = idlepeople.poses(rows, one._replace(top=one.top + 6), False)[:2]
+        self.assertEqual([idlewhole.whole(rows, look) for look in looks], [idlepeople.wider(rows)] * 2)
 
     def test_a_shift_takes_the_arms_and_a_shaft_whole_and_leaves_the_legs(self):
         for robe in (False, True):
