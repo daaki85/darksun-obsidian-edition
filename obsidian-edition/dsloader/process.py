@@ -500,8 +500,8 @@ class FileMemory:
             self._fd = os.open(path, os.O_RDWR | getattr(os, "O_BINARY", 0))
         except OSError as e:
             raise ProcessError(
-                f"DOSBox-X's memory file isn't there ({path}: {e.strerror or e}). DOSBox-X makes it as it "
-                "starts; one older than 2025.01.01 never does.") from e
+                f"DOSBox-X's memory file isn't there ({path}: {e.strerror or e}). DOSBox-X makes it when it starts, "
+                "but a version older than 2025.01.01 doesn't.") from e
         if (sys.platform == "win32") if mapped is None else mapped:
             import mmap
             try:

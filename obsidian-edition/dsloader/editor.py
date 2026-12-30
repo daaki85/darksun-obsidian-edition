@@ -674,7 +674,8 @@ class Editor:
         for row in usage:
             self.menu.label(panel, str(row), AMBER if row.level else INK).pack(anchor="w", padx=12)
         if usage:
-            self.menu.label(panel, "Picture estimates include a sample party and combat banks.", GOLD).pack(pady=4)
+            self.menu.label(panel, "The picture counts are estimates. They include a sample party and the pictures "
+                                   "for fights.", GOLD).pack(pady=4)
         self.menu.label(panel, f"{len(issues)} findings    Click a row to visit it" if issues
                         else "No other findings", GOLD).pack(pady=6)
         body = tk.Frame(panel, bg=NIGHT)
@@ -1281,7 +1282,8 @@ class Editor:
                 "Shadows": ("Click fixed scenery to add or remove its shadow." if self.shadow_brush == "scenery"
                             else "Shadows   |   Drag to shade the floor. Ctrl-drag fills a rectangle."),
                 "Ground": "Ground   |   Drag to paint. Ctrl-drag fills a rectangle. Right-click to sample a tile.",
-                "Blocking": "Blocking   |   Drag to paint a grid byte. Ctrl-drag fills a rectangle. Right-click to sample.",
+                "Blocking": "Blocking   |   Drag to paint the value you chose. Ctrl-drag fills a rectangle. "
+                            "Right-click to copy a square's value.",
                 "Objects": "Objects   |   Choose a picture to place it. Click a placement to select or drag to move.",
             }[self.mode.get()])
 

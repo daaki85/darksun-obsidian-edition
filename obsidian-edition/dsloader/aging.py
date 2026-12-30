@@ -238,7 +238,7 @@ def made_age(gd: "game.GameData") -> List[str]:
         told.add((making, name, age))
         ages = RACES[race]
         count, sides = ages.start_dice
-        dice = f": {ages.start} + {count}d{sides} = {roll + count}" if count and roll is not None else ""
+        dice = f": {ages.start} + {roll + count} from {count}d{sides}" if count and roll is not None else ""
         nxt = next_category(race, age)
         later = f"; {CATEGORY_NAMES[nxt[0]]} at {nxt[1]}" if nxt else ""
         return [f"{name} is {age} ({_a(race)}{dice}, as the creation screen rolled){later}."]

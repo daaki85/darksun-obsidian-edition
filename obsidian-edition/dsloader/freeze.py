@@ -497,8 +497,9 @@ def freeze_report(read: Callable[[int, int], bytes], hdr: Optional[int], ds: Opt
     text = report_text(read, hdr, ds, time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)), version,
                        switches, dice, dialogue, moved, status, program_log())
     files, listed = bundle(None if hdr is None else is_sequel(read, hdr))
-    text += "\n".join(["", "Also in this zip, to play the freeze again (the Loader can't save a stopped game, so these "
-                        "are the newest it had; memory.bin is the game's memory as it stopped):"] + listed) + "\n"
+    text += "\n".join(["", "This zip also has the files you need to play up to the freeze again. The Loader can't "
+                           "save a stopped game, so these are the newest saves it had. memory.bin is the game's "
+                           "memory as it stopped:"] + listed) + "\n"
     if heading:
         text = heading + "\n\n" + text
     return write_report(folder, now, private(text), memory, files)

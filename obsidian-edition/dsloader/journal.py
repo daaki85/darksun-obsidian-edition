@@ -583,8 +583,9 @@ class Journal:
         """What to tell the player once the file has refused what is new for TOLD_AFTER seconds, else ""."""
         if self._failing is None or time.monotonic() - self._failing < TOLD_AFTER:
             return ""
-        return (f"The Journal can't be written ({self._why}). What is new in it is lost if the Loader closes before that is "
-                "put right, and a save made before then may not show it: save again afterwards.")
+        return (f"The Loader can't write the Journal ({self._why}). If the Loader closes before that is fixed, what "
+                "is new in the Journal is lost. A save made before then may not have it either, so save again "
+                "afterwards.")
 
     def tell(self) -> List[str]:
         """The lines for the player now: that the file can't be written, once, and that it is written again."""
@@ -594,7 +595,7 @@ class Journal:
             return [said]
         if self._told and self._failing is None:
             self._told = False
-            return ["The Journal is written again. Save your game now to keep what is new in it."]
+            return ["The Journal can be saved again. Save your game now to keep its new entries."]
         return []
 
     def _close(self) -> bool:

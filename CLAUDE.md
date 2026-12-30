@@ -29,8 +29,8 @@
   each line through every checklist item, including what the speaker knows and would say (13) and
   reading it aloud (14), a game rule stated as speech (15), phrases that repeat (16), a last sentence that says
   nothing (17), a line said after its moment has passed (18), an answer that doesn't fit every reply to it (19),
-  what the player will think it means (20) and a line anyone could say (21). Then say in the reply and the
-  pull request which checks ran (the user's
+  what the player will think it means (20), a line anyone could say (21) and a word the games and the manual don't use for that
+  thing (22). Then say in the reply and the pull request which checks ran (the user's
   ask, 2026-12-21, after lines went in unchecked).
 - **Grey Isles plan**: before any Grey Isles work, read the plan in the private repository
   `daaki85/darksun-installation-files` (`grey-isles/PLAN.md` and each act's design), and update it there by a pull

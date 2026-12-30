@@ -560,7 +560,8 @@ def search_fields(dialog, node):
         fields[key].pack(side="left")
     for key, field in fields.items():
         field.insert(0, str(node.get(key, "")))
-    menu.label(dialog.body, "Give the locked line for a lock that a key or a thief can open, and test for the key above.").pack()
+    menu.label(dialog.body, "For a lock that a key or a thief can open, fill in While locked, say, and test for "
+                            "the key in the box above.").pack()
 
     def store():
         for key, field in fields.items():

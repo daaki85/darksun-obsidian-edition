@@ -311,7 +311,7 @@ class ItemWatch:
         for was in unmatched:
             if ordinary_loss(was, b"", False, False):
                 continue
-            fate = "no item like it came through the change of area (every item has a new number after one)"
+            fate = "no item like it was found after the change of area, which gives every item a new number"
             out += self._report(data, was, None, fate, current, now, settings)
         return out
 
@@ -475,8 +475,8 @@ def describe_fate(was: ItemSeen, record: bytes) -> str:
     if len(record) < game_mod.ITEM_SIZE:
         return "its record could not be read"
     if freed(was, record):
-        return ("the game freed its record: destroyed (Detonate's blast, acid), or taken or dropped "
-                "on the ground by a script (the dice log and the dialogue below say which)")
+        return ("the game deleted it. It was destroyed (by Detonate's blast or acid), or a script took it or "
+                "dropped it on the ground. The dice log and the dialogue below show which")
     if record == was.record:
         return "the item still exists outside the party, as it was (dropped, sold, given or stolen)"
     typ, = struct.unpack_from("<H", record, game_mod.ITEM_TYPE)
@@ -485,8 +485,8 @@ def describe_fate(was: ItemSeen, record: bytes) -> str:
     if typ == was.type and name == was_name:
         return "the item still exists outside the party, its record changed (see the bytes below)"
     if not any(record):
-        return "its record is empty: the game freed it (destroyed, used up or discarded)"
-    return "its record now holds another item: the game freed it and reused the number"
+        return "its record is empty, because the game deleted it (destroyed, used up or discarded)"
+    return "its record now holds another item, because the game deleted this one and used its number again"
 
 
 def item_report(was: ItemSeen, record: Optional[bytes], fate: str, current: Dict[int, ItemSeen], data,

@@ -395,7 +395,7 @@
       "sheet": {"name": "Braxat", "psionic set": 4},
       "gear": {},
       "loot": [{"item": "spiked-club"}, 1500, 1503],
-      "caught": {"actions": [{"say": "You want my stones? I will take that arm for them."}]}
+      "caught": {"actions": [{"say": "You want my gems? I will take that arm for them."}]}
     },
     {
       "at": [488, 168, {"art": "grey-isles/papan-box"}],

@@ -342,9 +342,9 @@ walls and impassable ground.
 
 Under **Objects → Isles art**, scenery marked **(blocks)** adds a solid
 row along its base. Moving or removing the object moves or removes this
-row. Explicit **Blocking** edits take precedence. **Cleared** adds no
+row. Where you have painted **Blocking** yourself, your paint counts. **Cleared** adds no
 barrier. Use **Lit Brazier**, **Lit Fire Pit** or **Lit Orb** for light at
-night. Each has a cold counterpart.
+night. Each also comes unlit.
 
 For a market that closes at night, pick **Spice Stall Timed**, **Silk
 Stall Timed** or **Relic Stall Timed**. The shutters close at 18:00 and
@@ -640,9 +640,9 @@ picture and worn look. **Keep item** adds the definition to this layout.
 Use **Apply** and save the map. The editor asks before it clears boxes you haven't kept.
 
 * Leave a rule blank to keep the original value. The boxes show the
-  limits. Bonus is the item's plus. Dice, sides and damage are the number
-  of damage dice, their sides and their flat adjustment. Classes is the
-  game's equipment permission mask. Slot is the equipment class, for
+  limits. Bonus is the item's plus. Dice is the number of damage dice, sides
+  is how many sides they have, and damage is added to the roll. Classes is
+  the number that says which classes can use the item. Slot is where the item goes, for
   example 1 for a chest piece and 5 for a hand weapon. Material is the
   game's material number, 4 for metal. Power is the spell a worn item
   puts on its wearer, as the game keeps it: the spell's number plus one,
@@ -655,10 +655,10 @@ Use **Apply** and save the map. The editor asks before it clears boxes you haven
 * Picture accepts a local item number, an Isles picture or an item from
   the other installed game such as **sl/1033**. Borrowing the icon
   leaves the rules local. Worn look applies to walking and combat.
-* **Edit stock** changes the original item prototype in the build. Leave
-  it off to create a separate item. **Quest** prevents sale with S or Sell and
-  clears the stack flag. Keep quest items out of shop stock.
-* Keep the key stable. The layout uses **@grey** for an item keyed
+* **Edit stock** changes the game's own item in the playable copy. Leave
+  it off to create a separate item. **Quest** keeps the item from being sold with S or Sell,
+  and from being stacked. Keep quest items out of shop stock.
+* Don't change the key later. The layout uses **@grey** for an item keyed
   **grey**. The Loader keeps the assigned numbers in its working
   folder, with a copy beside your saves (`sl-area-numbers.json` or `wotr-area-numbers.json`). Versions before 3.0.0
   kept no copy, so take `dos/sl-area-items.json` or `dos/wotr-area-items.json` along when you
@@ -709,14 +709,14 @@ action in the fight. For a two-handed weapon leave the opposite hand empty.
 Use **Sheet** on a creature placement to change that copy's abilities,
 combat numbers, magic or gear. The **Abilities** page has each score twice,
 as it is now and at its best. Set both, from 1 to 25, and press **Keep
-changes**. The class estimates exclude gear, effects
-and monster exceptions. Check the stored numbers beside them.
+changes**. The estimates from the class leave out gear, effects
+and the special rules of some monsters. Check the stored numbers beside them.
 
 In a talk, **give @device** gives an item, **if has @device** checks it
 and **take @device** removes it. **Check area** warns about unused
 definitions and quest items that no script checks. For a cache, choose
-**Search once** on scenery. Each successful search runs the actions once.
-Two searches placed at the same spot each keep their own record of use.
+**Search once** on scenery. A search that succeeds runs the actions, and only
+once. Two searches at the same spot are counted apart.
 For example, with an item keyed **cure** use these lines.
 
 ```
@@ -742,14 +742,14 @@ it. Choose one and **Play** to hear it, or **Add to the script**.
   Without the @, count reads a quest counter.
 * On a chest, **Choose loot** also offers **Lock**. Leave it blank,
   choose **skill open locks** or enter a condition such as **has @key**.
-  **Trapped** gives the user a chance to disarm it. Use opens these
+  **Trapped** gives whoever opens it a chance to disarm the trap. Use opens these
   chests once and hands out the contents directly.
 * For a working **Glyph Door**, **Hold Bars** or **Crawl Seal**, place the
   closed picture from **Isles art**. Leave one square on either side for
-  the posts. Keep it unmirrored. Select it and choose **Scripts → Door**.
+  the posts. Don't mirror it. Select it and choose **Scripts → Door**.
   Aim switches at the square you placed it on. The glyph passage opens
   one square north of that point. The other two open at that point.
-* Select a local stock door or gate and choose **Door**. Enter an
+* Select one of the game's own doors or gates and choose **Door**. Enter an
   optional condition, for example **if flag Gate**. For a lever choose
   **Switch**. Use **set Gate** to set the flag or **open 62 47** to
   target the door at square 62,47. **close** uses the same coordinates.
@@ -770,11 +770,11 @@ it. Choose one and **Play** to hear it, or **Add to the script**.
   have it already. Wake's fountains take their
   colours from the floor you are editing.
 * Choose **Rest** in Scripts. Turn off **Allow resting** to close the
-  ordinary camps. Explicit safe camps remain open. For a chance of an attack, place the foes, give them a group
+  ordinary camps. The party can still rest at a **Safe camp**. For a chance of an attack, place the foes, give them a group
   name, choose that group and enter a percentage. Use a peaceful
   group if you want them to wait until the party camps.
-* Mark scenery **Exposed camp** to roll for trouble on Use. A roll of
-  100 percent starts the encounter until the group is defeated. **Safe camp** skips the roll.
+* Mark scenery **Exposed camp** to roll for trouble on Use. At
+  100 percent the group attacks every time, until it is defeated. **Safe camp** skips the roll.
   Use **rest** in a trigger or a conversation for the same roll as an
   exposed camp. Fire pits and campfires keep their picture. Other safe camps become
   a fire ring. Walk up to a ring and Look at it: it asks whether to rest or wait. The other
@@ -801,8 +801,8 @@ The game decides what to cast. In Shattered Lands change monster kind under
 **Combat** and read its effects on **Magic**. Some kinds add attacks
 as well as protections.
 
-Choose classes first. The spell menu offers the sets found on stock
-creatures with the same classes in this game. Clear a previous set
+Choose classes first. The spell menu offers the sets that the game's own
+creatures with the same classes have. Clear a previous set
 with zero if you change classes. Kit, Kit 2 and Kit 3 select choices
 within the corresponding classes. Leave unused choices at zero.
 
@@ -824,9 +824,9 @@ Harm. The line under it says how the creature uses the one you select.
 * A spell from the other book is cast at the creature's own level: a wizard
   can have Heal.
 
-Gear uses a matching party outfit as a guide. Inspect weapons and
-armour in play, especially on creatures with unusual proportions.
-Wake needs the linked SL installation for stock outfit layers.
+Gear uses a matching party outfit as a guide. Look at the weapons and
+armour in the game, above all on creatures with an unusual build.
+In Wake, the outfits need your Shattered Lands folder.
 
 ## Give the watch three blades
 

@@ -265,7 +265,7 @@ class SilentTests(unittest.TestCase):
         self.shoots = True
         self.gd.enter()
         self.assertEqual(self.tick() + self.tick(2),
-                         ["Jenna can't move. To shoot, right-click to the attack pointer"])
+                         ["Jenna can't move. To shoot, right-click until you have the attack pointer"])
 
     def test_a_shot_is_known_with_the_chance_to_hit_off(self):
         """The reason doesn't hang on the switch that only hides the odds (Codex's review of #1899)."""
@@ -283,7 +283,7 @@ class SilentTests(unittest.TestCase):
         self.shoots = True
         self.gd.enter()
         self.assertEqual(self.tick() + self.tick(2),
-                         ["Jenna can't reach Guard 42 this turn. To shoot, right-click to the attack pointer"])
+                         ["Jenna can't reach Guard 42 this turn. To shoot, right-click until you have the attack pointer"])
         self.gd.pointer(hover.ATTACK)
         self.tick()
         self.gd.enter()

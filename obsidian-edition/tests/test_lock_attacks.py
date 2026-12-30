@@ -1182,7 +1182,7 @@ class TheThirdAttack(Attack):
     def test_a_drive_that_says_every_file_is_locked(self):
         """The message named this Loader or nobody, and no way out."""
         with mock.patch.object(launch, "_lock_file", lambda fd: False), \
-                self.assertRaisesRegex(launch.GameBusy, "lets no program lock a file.*this computer's own disk"):
+                self.assertRaisesRegex(launch.GameBusy, "let any program lock a file.*this computer's own disk"):
             self.start()
 
 

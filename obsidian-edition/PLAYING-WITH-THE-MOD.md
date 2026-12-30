@@ -43,7 +43,7 @@ The game pauses while you read. Close a page with **Done** or Esc.
 
 In Dark Sun Recompiled, press **Start** and choose **Keys** to see what each button does.
 The first two pages show an Xbox controller's buttons: on the map, in a fight, in a window, and with the right trigger held.
-The last one has the keyboard's keys. The D-pad or the right stick turns the pages, and **B** closes them.
+The last page has the keyboard's keys. The D-pad or the right stick turns the pages, and **B** closes them.
 This works from the mod's 3.0.1 and Recompiled's 0.3.1 on. In DOSBox you play with the mouse and keyboard.
 
 ![Controller buttons](docs/game-keys-controller.png)
@@ -112,7 +112,7 @@ When a character under computer control has none left, they walk up to an enemy 
 On your turn **Tab** chooses the nearest enemy. Press it again for the next one. **Shift+Tab** goes back.
 A red ring marks your choice. If the enemy is out of sight, the view moves there. You can turn the ring off in Options.
 
-[Your chance to hit](PLAYER-GUIDE.md#the-chance-shown-before-the-swing) shows too. Press **Enter** to attack, even if another figure stands in front.
+[Your chance to hit](PLAYER-GUIDE.md#the-chance-shown-before-the-attack) shows too. Press **Enter** to attack, even if another figure stands in front.
 With the Attack pointer you shoot, as long as your bow or sling can. Otherwise you walk up to the enemy and strike.
 
 ![Selected enemy in a red ring](docs/rings.png)
@@ -171,7 +171,7 @@ When you sell, you get 60% of an item's price, whether you sell one or many. A s
 ## What the screens show
 
 **The inventory** shows your numbers as they were when you opened it. The THAC0 at the top is your base number, before any weapon.
-T14 beside a weapon means THAC0 14 with that weapon, and in this number your training, equipment and active effects count.
+T14 beside a weapon means THAC0 14 with that weapon, and in this number your weapon specs, equipment and active effects count.
 [What depends on the target](PLAYER-GUIDE.md#hitting), such as an attack from behind, appears only in the dice log.
 
 - [Saves](PLAYER-GUIDE.md#saving-throws) show the roll you need, from 2 to 20. They count your items and active spells.
@@ -205,7 +205,7 @@ In Wake the message flashes over the inventory. Raise MESSAGE DELAY in the game'
 
 ![Checking wand charges](docs/wand-charges.png)
 
-**Effects** lists your kits, your weapon training and the spells and powers that are active.
+**Effects** lists your kits, your weapon specs and the spells and powers that are active.
 Point at a spell to see more: its charges, the AC it gives, or how much Enlarge adds to your damage dice. In Wake the charges are part of the name.
 The AC from a spell counts only if your armour isn't better already. A second Enlarge adds nothing.
 The damage in the inventory doesn't have Enlarge in it, but the dice log's does.
@@ -329,7 +329,7 @@ With **Day and night** on, the light outside follows the clock, warm at dusk and
 Under a roof it dims at 18:00 and brightens again at 06:00. The place where your leader stands sets the light for the whole view.
 With the option off it is always day. A change works at once.
 
-Your party's lights show the ground around them. The strongest [light a character carries](ITEMS.md#carried-lights) counts.
+Your party's lights show the ground around them. If you carry more than one, only the [strongest light](ITEMS.md#carried-lights) counts.
 
 In Dark Sun Recompiled's wide view, with **Full color light** on, lights reach as far as the *Player's Handbook* says.
 
@@ -377,7 +377,8 @@ Doors, stairs, caves, city streets and magical shortcuts take no time. With **Tr
 | over the plateau and through the badlands | 6 |
 | the Grey Isles on foot | 2 or 4 |
 | the merchants' isle and the ssurrans', on foot or by skimmer | 2 |
-| the skimmer: between the other isles, and to the ruins | 4, and 6 |
+| the skimmer, from one of the other isles to another | 4 |
+| the skimmer to the ruins | 6 |
 | Wake of the Ravager: Tyr and Humbleton forest | 2 |
 | the caravan between Tyr and the Jann Oasis | 10 days |
 

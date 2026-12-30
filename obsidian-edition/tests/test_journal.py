@@ -222,7 +222,7 @@ class JournalTests(unittest.TestCase):
         again()
         look(j, n, 1)
         self.assertEqual((len(first), second), (1, []))
-        self.assertIn("written again", j.tell()[0])
+        self.assertIn("saved again", j.tell()[0])
         self.assertEqual(j.tell(), [])
 
     def test_damaged_lines_and_characters(self):

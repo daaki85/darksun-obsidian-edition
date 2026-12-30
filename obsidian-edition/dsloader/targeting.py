@@ -86,13 +86,13 @@ def silent(gd, me: int, foe: int, mode: int, shoots: bool) -> str:
     who, whom = gd.creature_name(i), gd.creature_name(j)
     if is_held(gd, me):
         if shoots and mode != hover.ATTACK:
-            return f"{who} can't move. To shoot, right-click to the attack pointer"
+            return f"{who} can't move. To shoot, right-click until you have the attack pointer"
         if shoots:
             return f"{who} has no clear shot at {whom}"
         return f"{who} can't move, and {whom} is out of reach"
     if mode == hover.ATTACK and shoots:
         return f"{who} has no clear shot at {whom}"
-    return f"{who} can't reach {whom} this turn" + (". To shoot, right-click to the attack pointer" if shoots else "")
+    return f"{who} can't reach {whom} this turn" + (". To shoot, right-click until you have the attack pointer" if shoots else "")
 
 
 def long_way_round(gd, me: int, foe: int, walk_map: bytes, at: tuple) -> bool:

@@ -101,12 +101,12 @@ Kill Scar **in the arena**, and champions from a distant arena come to test the 
 | Champion | Weapons | Armour |
 |---|---|---|
 | Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward**'s chest ([the thri-kreen's own armour](ITEMS.md#the-chitinward); its arms and legs are on other thri-kreen) |
-| Half-giant | a metal great sword (Wake of the Ravager's two-handed sword) | full scale, a bone helm, a leather shield |
+| Half-giant | a metal two-handed sword (a kind of weapon from Wake of the Ravager) | full scale, a bone helm, a leather shield |
 | Mul gladiator | metal cahulaks | full scale, a bone helm |
 | Halfling | a staff sling, a bone short sword | full leather, a leather helm, a leather shield |
-| Elf | a **Fine Bow** and 24 **Chill Arrows**, the Spellarcher's ([items](ITEMS.md#missile-weapons-and-ammunition): the arrows cast Chill Touch, here at the elf's level 7), an obsidian long sword | full leather, a leather helm, a leather shield |
+| Elf | a **Fine Bow** and 24 **Chill Arrows**, which are a Spellarcher's ([items](ITEMS.md#missile-weapons-and-ammunition)) and cast Chill Touch at the elf's level, 7; an obsidian long sword | full leather, a leather helm, a leather shield |
 | Dwarf | a metal great axe | full bone scale, a bone helm |
-| Defiler | a bone dagger, **Darts +1** (Wake of the Ravager's), and a scroll of Fogbolt, Spook or Reflected Image (chosen as the bout starts; of the game's own spells with the new spells off) | **Bracers of Defense** AC 6 (no armour to cancel them) |
+| Defiler | a bone dagger, **Darts +1** and one scroll: Fogbolt, Spook or Reflected Image. If the new spells are switched off, it is a scroll of one of the game's own spells | **Bracers of Defense** AC 6, and no armour, because bracers don't work with it |
 
 The halfling and the elf have Dexterity 22. That gives them 5 better AC, and +4 with missiles and to initiative. The half-giant has 15 and the others have 18, which gives 4 better AC and +2. The halfling's staff sling needs no ammunition and leaves both hands free for sword and shield. The Tohr-kreen throws its chatkcha twice a round.
 
@@ -163,10 +163,10 @@ In the original game nobody wants these four things. In the mod somebody does. T
 
 | Item | Where it is | Who wants it | What comes of it |
 |---|---|---|---|
-| Dreaming Eye | Kel sells it, 1,500 ceramic | the [Old Watcher](#the-old-watcher), once the party has promised to take word to his brother | He sees the last sledge in it and tells which lamps it passes, in order. With the crawlway already open he sees his brother instead. He keeps the Eye; **1,500 XP** |
-| Sword Blank | on the floor of the Subterranean Temple, beside a weapon rack | **Elliam**, the smith and stable master in Korbnor's palace. Show him the blank, and bring Shadowseeker for him to work on | He works the blank into the blade: **Shadowseeker is +2** from then on, in Wake of the Ravager too. Without the sword he asks for it and leaves the party the blank |
-| Skull | the slave pens, Undermountain, Dagolar's tunnels, the sewers' drains | the **Guardian** at the Tari's Skull Temple, once he agrees to talk | He puts it beside the Elders, once; **500 XP** |
-| Degula's Tear | Kel sells it, 1,000 ceramic | the **well in Cedrilte**, which the bandits spoiled | The water runs clean and the party can drink there; **1,000 XP**. The villagers stop warning about it. Before the victory over Draj, the first one the party talks to thanks them |
+| Dreaming Eye | Kel sells it, 1,500 ceramic | the [Old Watcher](#the-old-watcher), once you have promised to take word to his brother | He sees the last sledge in it, and tells you in which order it passes the lamps. If the crawlway is open already, he sees his brother instead. He keeps the Eye, and you get **1,500 XP** |
+| Sword Blank | on the floor of the Subterranean Temple, beside a weapon rack | **Elliam**, the smith and stable master in Korbnor's palace. Show him the blank, and bring Shadowseeker for him to work on | He works the blank into the blade: **Shadowseeker is +2** from then on, in Wake of the Ravager too. If you don't have the sword with you, he asks for it, and you keep the blank |
+| Skull | the slave pens, Undermountain, Dagolar's tunnels, the sewers' drains | the **Guardian** at the Tari's Skull Temple, once he agrees to talk | He puts it beside the Elders, and you get **500 XP**. This works only once |
+| Degula's Tear | Kel sells it, 1,000 ceramic | the **well in Cedrilte**, which the bandits spoiled | The water runs clean, you can drink it, and you get **1,000 XP**. The villagers stop warning you about it. If you haven't won the war against Draj yet, the first one you talk to thanks you |
 
 ## The Grey Isles road
 
@@ -250,7 +250,7 @@ His body holds **Last Word**, which is his staff, and the Judge's Collar, worth 
 - *The matriarch, or her son*, with the cages open and the gate shut: nobody brings her plea. Go to the gate by day, and the party gets in.
 - *The daughter*: a house guard brings the plea to the halfling stair instead.
 - *The shaman*: the black relic lies by the chief's seat once Dirssa has shown his true shape.
-- *The matriarch*, with the patriarch unmasked: his signet ring lies on the floor of the hall. Neither gives the XP.
+- *The matriarch*, with the patriarch unmasked: his signet ring lies on the floor of the hall. The relic and the ring give no XP this way.
 - *The Old Gardener*: cut the flower from its bed.
 - *The matriarch*, with her son still ill: give him the cure at his bed (**6,000 XP**). There is no reward to choose then.
 
@@ -304,7 +304,7 @@ Two **braxat** were bought for the victory games, which were never held. Take th
 12. **The captives in the west wing.** Fight the two priests next door. If the queen trusts you, you can say instead that she has sent for the captives. Send them to Chimali behind the kitchen, or through the hall once it's clear. Do this before the basin, and you can run from the golem.
 13. **The basin.** Turn the bowl on [Maxtlixoco](#maxtlixoco-and-what-he-fights-with), or fight him at full strength. If you didn't turn it, break it afterwards or carry it down to Chimali. Both need Strength, and carrying it needs more. Clear the garden and deal with the bowl for **10,000 XP**.
 14. **The golem.** It comes next, and it falls into a heap of black stone. Search the heap for the Golem's Heart before you leave the pyramid. By day the Obsidian Smith makes it into Stoneheart, a mace +4, for nothing.
-15. **The way out.** Leave by the grate in the market's alley. The first time, somebody may be waiting. If you robbed or fought House Tsalaxa and Ydris lives, it's three half-giants and three house guards. If the grain went out and the house isn't your enemy, the people keep the guards busy and nobody fights you. Otherwise it's an Elite Guard, four Jaguar Warriors, two guards and a Moon Priest. The tunnel goes around them all.
+15. **The way out.** Leave by the grate in the market's alley. The first time, somebody may be waiting. If you robbed or fought House Tsalaxa and Ydris lives, it's three half-giants and three house guards. If the people got the grain and the house isn't your enemy, they keep the guards busy and nobody fights you. Otherwise it's an Elite Guard, four Jaguar Warriors, two guards and a Moon Priest. The tunnel goes around them all.
 16. **Teaquetzl.** Tell the serf that everybody is awake, for **10,000 XP** and the ending. The captives you freed live here from now on.
 
 **The obelisk.** The gem of the one by the market's west wall is in a chest at the templars' post. Izel watches

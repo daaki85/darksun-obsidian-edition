@@ -251,7 +251,7 @@ class RaisingTests(Case):
     def test_survives(self):
         self.assertEqual(self.raise_up(96), [
             "Dag's resurrection survival: d100 = 96, needs 96 or less (CON 16) -> survives",
-            "Dag is raised with 1 less CON and 4 hit points less at most, and can't act before a rest"])
+            "Dag is raised with 1 less CON and 4 hit points less at full health, and can't act before a rest"])
         self.assertEqual((self.state(0), self.most(0)), ((1, game.STATUS_OKAY), 36))
         self.assertEqual(self.weak, [(0, effect, RAISE) for effect in deathrules.WEAK])
         self.assertEqual(self.tick(), [])  # (once)

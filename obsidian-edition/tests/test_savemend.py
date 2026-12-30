@@ -150,8 +150,8 @@ class MendTests(unittest.TestCase):
                        ("Dag", 18, sheet(DWARF, (FIGHTER,), (7,), (11, 12, 11, 12, 13))),
                        ("Kel", 18, sheet(HUMAN, (FIGHTER,), (7,), (5, 12, 11, 12, 13)))])
         first, second, third = savemend.mend(gd)
-        self.assertTrue(first.endswith("SP 8 to 13. A dwarf's bonus is no longer in them. It counts at the roll: "
-                                       "against poison, rods, staves, wands and wizard spells."), first)
+        self.assertTrue(first.endswith("SP 8 to 13. These numbers no longer include a dwarf's bonus. The game adds it "
+                                       "when they roll against poison, rods, staves, wands and wizard spells."), first)
         self.assertEqual((second, third), ("Dag's saving throws worked out again: PPD 11 to 10.",
                                            "Kel's saving throws worked out again: PPD 5 to 10."))
 

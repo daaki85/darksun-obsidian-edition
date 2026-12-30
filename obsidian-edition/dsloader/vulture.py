@@ -57,8 +57,8 @@ def eat(gd: GameData) -> List[str]:
     for member in party:  # (the XP is the game's, given by Dinos's script)
         rest(gd, member)
     names = ", ".join(gd.creature_name(m) for m in party)
-    return [f"Dinos cooks the vulture and the party eats with him: {names} restored as after a full "
-            f"rest (HP, PSP and spell slots); the game gives each {XP_REWARD} XP (split among a "
+    return [f"Dinos cooks the vulture and the party eats with him: {names} {'is' if len(party) == 1 else 'are'} "
+            f"restored as after a full rest (HP, PSP and spell slots). The game gives each {XP_REWARD} XP (split among a "
             "multi-class character's classes)"]
 
 

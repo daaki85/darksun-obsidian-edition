@@ -539,19 +539,19 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
     chance = _skill(gd, leader, "pick pockets")
     if chance is None:
         if gd.class_level(leader, game.THIEF):  # (a human's old thief class, asleep: issue #568)
-            return Attempt(f"{thief}'s thief skills sleep until the new class's level passes the thief's.", [])
+            return Attempt(f"{thief} can't use thief skills until the new class has a higher level than the thief class.", [])
         return Attempt(f"{thief} is no thief.", [])
     if npc in OWN_POCKETS:
-        return Attempt(f"(Try the {npc}'s pocket with what you say to him.)", [])
+        return Attempt(f"(To pick the {npc}'s pocket, talk to him and choose it from what you can say.)", [])
     key = f"{gd.creature_name(0)}|{gd.region()}|{who}|{npc}"  # (the party's first name: another game's)
     if key in tried:
-        return Attempt(f"{npc} keeps a close hand on their purse now: {thief} won't get another chance.", [])
+        return Attempt(f"{npc} keeps a tight hold on their purse now. {thief} won't get another chance.", [])
     level = thief_level(gd, leader)
     caught = caught_key(key, thief, level)  # (Thieves as in AD&D, always on)
     if caught in tried:
-        text = f"{npc} remembers {thief}, and keeps a close hand on their purse."
-        return Attempt(text, [f"{text} ({thief} was caught at this thief level: another try once a "
-                              "level is gained, with Thieves as in AD&D)"])
+        text = f"{npc} remembers {thief}, and keeps a tight hold on their purse."
+        return Attempt(text, [f"{text} (Thieves as in AD&D: {thief} was caught, and can try again after "
+                              "gaining a thief level)"])
     # (the gate held before the roll and before the lists are read: the game busy with its
     # lists, the try waits for the next look; the thief's cell and the pocket's items as they are now)
     it = ring.held(gd)
