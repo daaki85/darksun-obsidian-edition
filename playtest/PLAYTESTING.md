@@ -1845,6 +1845,9 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
 
 ## Inventory, looting, selling and shops
 
+- **Any words in the inventory's message bar**: write them over the quiver slot's name in memory
+  ([how](logs/2026-12-30-dark-rest-and-long-messages.md#learned)), to see how a long message fits.
+
 - **Wake of the Ravager's inventory**: [its recipes](RESEARCH-RAVAGER-RECORDS.md#its-inventory-items-and-shops); its outfits: [its pictures](RESEARCH-RAVAGER-SCREENS.md#its-grabs-outfits-and-creation-pictures).
 - **The party column's small figures** (logs/2026-11-27-small-party-figures.md): each is frame 0 of the member's walking picture in the Loader's SEGOBJEX (DSCLOG's `SMALL_FIGURE`; the member's picture in the header's `SMALL_PICS`, +1893), so with the Loader attached it is their map figure, outfit and gear; with it detached (0 there) the game's stock figure from start-up. To see a class change, close the inventory and open it again (Escape, I) after the Loader's pass (about 2 s).
 - **The inventory writes nothing it shouldn't** (logs/2026-12-05-lantern-site-clash.md): `nullguard.py` before and after
