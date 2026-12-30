@@ -1275,7 +1275,7 @@ What the game's code does, and the Loader after it:
   from behind; a fifth of a gladiator's level in armour. Then the effects, on the target unless
   said: Spirit Armor (56) armour 4 at worst, else Improved AC (2) 6; Barkskin (57) 6 less a quarter
   of its level; Shielded (46) 4, not from behind; Magical Vestments (60) 5, 1 better each 3 levels
-  above 5; Flesh Armor (59) 10 less its level; the DEX adjustment (508:6Bh), not from behind;
+  above 5; Flesh Armor (59) 10 less its level, or less the strength in its record without one; the DEX adjustment (508:6Bh), not from behind;
   Displacement (58) 2 better; Dispelling evil (52) 7 better against an attacker of race 14 (7AF65h);
   Blind (8) and Slowed (47) 4 worse each; Prot Evil (38) 2 better against an evil attacker (the
   sheet's +1Ah 3, 6 or 9); 4 better when the attacker can't see it (7BD4Bh: the attacker Blind, or

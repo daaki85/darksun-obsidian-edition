@@ -59,12 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**S keeps the Chitinward** (both games, branch `claude/s-keeps-named-gear`; Daaki's report, "S at a vendor sells the chitenward")
+**Each class's levels in the manual** (both games, branch `claude/class-level-tables`; Daaki's ask, "it should show the classes leveling progression")
 
-- **Fixed**: the Chitinward has had no plus since 3.0.0, so S in a shop took it for plain gear and offered it. S now keeps everything with a name of
-  its own: also Koeatl's Cloak, the Serpent Ring, Seeker, Dapartea's Helm, the Fine Bow, the Eternal Light Coin and the two Lanterns of Continual
-  Light and Darkness. You can still sell them by hand.
-- Every item of both games was put through S's rule: nothing of metal is offered.
+- **Docs**: every class on the characters page has a table of its levels: XP, THAC0, attacks, better saves, weapon specs, spell levels and what else is
+  new, up to the highest level in each game, with links to the rest. The two big XP and THAC0 tables are gone, because the class tables hold them.
+  The page also says how PSP grow. Magic page: a fire cleric's immunity to fire is in Shattered Lands only.
+- **Dev**: `test_class_levels` holds the tables against `tables.py`, `specialize.py` and the two caps.
 
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
 
@@ -80,6 +80,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: awards that never asked for the sound play it now, thirteen in Shattered Lands (Draj's army beaten, the oasis cleared, Karas's men
   freed) and twenty-one in Wake of the Ravager (the air drakes' nest, the Jann saved, El destroyed), and the two the mod had added itself
   (Gedron's alliance, the Lava Rift hermit). Small ones to one person for a skill stay silent.
+
+**S keeps the Chitinward** (both games, branch `claude/s-keeps-named-gear`; Daaki's report, "S at a vendor sells the chitenward")
+
+- **Fixed**: the Chitinward has had no plus since 3.0.0, so S in a shop took it for plain gear and offered it. S now keeps everything with a name of
+  its own: also Koeatl's Cloak, the Serpent Ring, Seeker, Dapartea's Helm, the Fine Bow, the Eternal Light Coin and the two Lanterns of Continual
+  Light and Darkness. You can still sell them by hand.
+- Every item of both games was put through S's rule: nothing of metal is offered.
 
 **The arena's Announcer moves in his box** (Shattered Lands, branch `claude/announcer-moves`; Daaki's film, "the announcer doesn't animate, but the others do")
 
@@ -109,6 +116,15 @@ choice, "and paint more")
 - **Changed**: the text of the kits, classes and races on the creation screen, the item box, the messages, the logs, the mod's own talk, the Loader and the
   manual now use short, plain sentences: about 1,200 passages. No rule changed. The original games' lines are as they were.
 - **Docs**: a journey with Tyr's caravan takes 10 days; two pages said 2.
+
+**Flesh Armor for characters without psionicist levels** (both games, branch `claude/flesh-armor-roll`; Daaki's choice, "Roll the armor by the book")
+
+- **Fixed**: Flesh Armor makes AC 10 minus the psionicist level, so anyone without that class paid 8 PSP for AC 10. Now their power check picks the armor
+  by the book's table (The Complete Psionics Handbook, p. 60): a 1 gives AC 9, 11 or more AC 3, and the power score itself is 1 better. It stays the
+  same while the power is kept up, and in a saved game. Psionicists keep the old rule.
+- **Changed**: the power's description gives both rules. The Effects screen and the dice log give the AC that was rolled.
+- **Docs**: only Flesh Armor grows with the psionicist level; HOW-THE-GAME-WORKS.md said other characters use every power at level 1.
+- **Dev**: `SHARED_flesh_armor` in both helpers, `tests/test_flesh_armor.py`. [Played](playtest/logs/2026-12-30-flesh-armor.md).
 
 **Nine pictures in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings`; Daaki's choice, "those nine first")
 
