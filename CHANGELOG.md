@@ -165,6 +165,8 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   Asked whose the gem was, he says that Semyon is back in the pens or dead, as Dinos does, or that he last saw him chained in the arena.
 - **Fixed** (both games): a person whose walk the party has blocked goes on after 4 game seconds, not 30.
 - **Fixed** (Shattered Lands): the gem given to Mirlon in his talk went into Merzol's pack.
+- **Fixed** (Shattered Lands): asked for the gem back by somebody with a full pack, he lost it (#1951). It goes to the next member with room, or
+  stays with him until the party asks again.
 - **Dev**: `mirlon.py`, `stuckwalk.WAY_SHUT`. [Played](playtest/logs/2026-12-30-mirlon-after-pehtucl.md).
 
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
