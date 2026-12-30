@@ -734,7 +734,7 @@ def script_chunks(chunks, field_types: bytes, arms: bool = True, magic: bool = T
 # graft a weapon to the hand, which nothing does: it casts Detonate on whoever it hits (its +0Fh,
 # 139); the Helm of Contemplation's, a shield of thought against psionic attacks: it is Gaze
 # Reflection (+0Fh 7). Each story's lines (SAY 4Fh, one a screen line) and each menu reply naming
-# the glove are run from after the script's end, the old ones jumped over: script 212 and the
+# one of REPLIES' items are run from after the script's end, the old ones jumped over: script 212 and the
 # copies of it Alagorn's parts run from (COPY_OF), the old bytes after the jump made exits (as
 # scriptfixes' repairs, so the script still reads as commands). Always, as the Loader's other repairs of the
 # game's scripts (scriptfixes.py).
@@ -751,7 +751,11 @@ STORIES = {
         ("The Quicksilver Glove holds a psionic charge. Whatever it strikes is ",
          "blasted from within, and the blast can shatter what the foe wears.")),
 }
-REPLIES = {"  Quicksilver Gauntlets": "  Quicksilver Glove"}
+# (his menus' names for these aren't the names the items have: issue 1948. "Balkazar's Staff" and "Dagolar's Dagger" stay:
+# they are in full what the items' names, 15 letters at most, cut short)
+REPLIES = {"  Quicksilver Gauntlets": "  Quicksilver Glove", "  Swift Bite": "  Swiftbite", "  Darkflame": "  Dark Flame",
+           "  Terror Dagger": "  Terror Blade", "  Black Mace": "  Blackmace", "  Drake Leather": "  Drake Armor",
+           "  Shimmer Leather": "  Shimmer Armor", "  Grey Scale": "  Grey's Scale"}
 
 
 def retold(script: bytes, field_types: bytes) -> bytes:
@@ -789,9 +793,9 @@ def retold(script: bytes, field_types: bytes) -> bytes:
 
 
 def retold_chunks(chunks, field_types: bytes, out: Dict[Tuple[str, int], bytes]) -> Dict[Tuple[str, int], bytes]:
-    """Script 212 and its copies (from OUT, the Loader's changes so far, or else CHUNKS) retold."""
+    """Scripts 212 and 213 and their copies (from OUT, the Loader's changes so far, or else CHUNKS) retold."""
     changed: Dict[Tuple[str, int], bytes] = {}
-    for number in sorted({OTHER_SCRIPT, *COPY_OF.values()}):
+    for number in sorted({SCRIPT, OTHER_SCRIPT, *COPY_OF.values()}):
         key = ("GPL ", number)
         code = out.get(key, chunks.get(key))
         if code is not None:

@@ -3299,7 +3299,11 @@ class DiceLog:
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
                 out.append(f"  {who} regenerates 1 HP (CON {con}), {left}")
-            elif spell_on and hp > before and not changed and not up:
+            elif hp > before and not changed and not up and (hp - before in (3, 6) or hp - before < 3 and hp == most) \
+                    and not self._rest_cures.get(combatant) and self._mends_itself(combatant):
+                # (a mastyrial's 3 HP, twice a round: not the spell's just cast, issue 1949)
+                out.append(f"  {who} regenerates {hp - before} HP, {left}")
+            elif spell_on and hp > before and not changed and not up and self._spell_id not in game.POISON_POWERS:  # (poison heals nobody)
                 cures = " and ".join(self._rest_cures.pop(combatant, None) or [self._spell_name])
                 out.append(f"  {who} regains {hp - before} HP from {cures}, {left}")
             elif hp < before:
@@ -5171,6 +5175,15 @@ class DiceLog:
         creature = self.game.combatant_creature(combatant) if combatant is not None else None
         rec = self.game.creature(creature) if creature is not None else b""
         return struct.unpack_from("<H", rec, CREATURE_KIND)[0] if len(rec) >= CREATURE_KIND + 2 else 0
+
+    def _mends_itself(self, combatant: int) -> bool:
+        """Whether the game gives the combatant's kind 3 HP twice a round (782A3h: the mastyrials and three more of
+        Shattered Lands' kinds; none in the sequel)."""
+        kind = 0 if getattr(self.game, "sequel", False) else self._creature_kind(combatant)
+        try:
+            return bool(kind and self._kind_tables().properties[kind] >> monsters.MENDS_BIT & 1)
+        except (struct.error, IndexError, ValueError):
+            return False
 
     def _brings_disease(self, kind: int) -> bool:
         """KIND's hits bring disease on the special effect's 1 in 10. The game rolls that d10 for creatures
