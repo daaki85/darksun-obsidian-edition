@@ -839,7 +839,8 @@ EFFECT_RULES = {
     41: "+4 on saves against lightning spells, half damage from them",
     45: "-1 on saves", 46: "AC 4 except from behind", 47: "-4 to hit, AC 4 worse", 49: "+1 to hit",
     52: "AC -7 against evil", 55: "attackers -2 to hit", 56: "AC 4, unless the armour is better, and +3 on saves",
-    57: "AC 6, and 1 better per 4 caster levels, unless the armour is better; +1 on saves", 58: "AC -2", 59: "AC at most 10 - level",
+    57: "AC 6, and 1 better per 4 caster levels, unless the armour is better; +1 on saves", 58: "AC -2",
+    59: "AC 10, and 1 better per psionicist level (without any, as the power check rolls), unless the armour is better",
     60: "AC 5, 1 better per 3 caster levels above 5", 63: "STR 24 (a higher STR stays)",
     64: "STR + the amount borrowed, at most 24", 65: "STR - twice the amount lent, at least 3",
     66: "STR + 1d6, at most 24",
@@ -1108,6 +1109,15 @@ HALVING_EFFECTS = ((EFFECT_PROT_FIRE, 0x02), (EFFECT_PROT_COLD, 0x04), (EFFECT_P
 EFFECT_SAVE_PENALTY, EFFECT_SPIRIT_ARMOR, EFFECT_BARKSKIN, EFFECT_PRAYER = 45, 56, 57, 73
 EFFECT_STONESKIN = 48  # (a charge a blow it stops: the dice log's "the blow stopped")
 EFFECT_FLESH_ARMOR, EFFECT_VESTMENTS = 59, 60
+FLESH_ARMOR_POWER = 16  # (its number among the powers, in both games)
+FLESH_ARMOR_BEST = 8  # (the best the power check rolls: AC 2)
+
+
+def flesh_armor_roll(roll: int, score: int) -> int:
+    """How far below AC 10 a power check that works puts the Flesh Armor of someone without psionicist
+    levels, by the book's table (The Complete Psionics Handbook, p. 60): a 1 AC 9, a 2 AC 8, 3-4 AC 7, 5-6
+    AC 6, 7-8 AC 5, 9-10 AC 4, 11 and up AC 3; the power score itself 1 better (SHARED_flesh_armor)."""
+    return (1 if roll == 1 else min((roll + 3) // 2, 7)) + (roll == score)
 # the others the game's AC routine counts (7C557h: GameData.attack_ac)
 EFFECT_IMPROVED_AC, EFFECT_BIOFEEDBACK, EFFECT_SHIELDED, EFFECT_DISPEL_EVIL, EFFECT_DISPLACEMENT = 2, 4, 46, 52, 58
 ARACHNIDA_SAVE = 4  # (a Cloak of Arachnida's on the paralysis/poison/death save: DSCLOG's SPIDER_SAVE)
@@ -1768,6 +1778,15 @@ class GameData:
         data = self.guest.read((self.load_seg + EFFECTS_SEG) * 16 + EFFECTS_OFF, count * 10)
         return [(Effect(*struct.unpack_from("<hh", data, i * 10), data[i * 10 + 6]),
                  struct.unpack_from("<h", data, i * 10 + 4)[0]) for i in range(count)]
+
+    def effect_amounts(self) -> List[Tuple[Effect, int]]:
+        """Each active effect with its record's last byte (+9): an amount some effects keep."""
+        count = self._word(EFFECT_COUNT)
+        if not 0 <= count <= 400:
+            return []
+        data = self.guest.read((self.load_seg + EFFECTS_SEG) * 16 + EFFECTS_OFF, count * 10)
+        return [(Effect(*struct.unpack_from("<hh", data, i * 10), data[i * 10 + 6]), data[i * 10 + 9])
+                for i in range(count)]
 
     def effect_records(self) -> List[Tuple[Effect, int, int]]:
         """Each active effect with its spell (+4) and handle (+7): what tells one record from
@@ -2734,17 +2753,37 @@ class GameData:
         though the game lets only one on at a time; 0 without one."""
         return self.effect_level(creature, ENLARGE_EFFECT) or 0
 
+    def flesh_armor_strength(self, creature: int) -> Optional[int]:
+        """How far below 10 the Flesh Armor on a creature puts its AC: the caster's psionicist levels,
+        or for one without any what the power check rolled, which the helpers keep in the effect's
+        record (+9: SHARED_flesh_armor); None without one."""
+        return self.effect_level(creature, EFFECT_FLESH_ARMOR) or self.flesh_armor_rolled(creature)
+
+    def flesh_armor_rolled(self, creature: int) -> Optional[int]:
+        """What the power check rolled for the Flesh Armor on a creature (1 to 8, below AC 10), 0 where
+        its record holds nothing of the kind (a fight saved before the helpers kept it); None without one."""
+        combatants = {c for c, i in self.combatants().items() if i == creature}
+        if creature < PARTY_SIZE:
+            combatants.add(creature)
+        for effect, amount in self.effect_amounts():
+            if effect.owner in combatants and effect.id == EFFECT_FLESH_ARMOR:
+                return amount if amount <= FLESH_ARMOR_BEST else 0
+        return None
+
     def armour_spells_ac(self, creature: int) -> Dict[int, int]:
         """The AC each armour spell on a creature gives (effect id -> AC), as the effects' part of
         the game's AC routine (7C557h) works it out from the effect's level: Barkskin at most
-        6 - level/4, Flesh Armor at most 10 - level, Magical Vestments 5, 1 better for each 3
+        6 - level/4, Flesh Armor at most 10 - its strength (flesh_armor_strength), Magical Vestments 5, 1 better for each 3
         levels above 5. The armour's own is kept where it is better."""
         out = {}
-        for effect_id, ac in ((EFFECT_BARKSKIN, lambda n: 6 - n // 4), (EFFECT_FLESH_ARMOR, lambda n: 10 - n),
+        for effect_id, ac in ((EFFECT_BARKSKIN, lambda n: 6 - n // 4),
                               (EFFECT_VESTMENTS, lambda n: 5 - ((n - 5) // 3 if n > 5 else 0))):
             level = self.effect_level(creature, effect_id)
             if level is not None:
                 out[effect_id] = ac(level)
+        flesh = self.flesh_armor_strength(creature)
+        if flesh is not None:
+            out[EFFECT_FLESH_ARMOR] = 10 - flesh
         return out
 
     def save_gear(self, creature: int) -> List[Tuple[int, str]]:
@@ -3291,7 +3330,7 @@ class GameData:
             n = level(EFFECT_VESTMENTS)
             armour = min(armour, 5 - ((n - 5) // 3 if n > 5 else 0))
         if EFFECT_FLESH_ARMOR in mine:
-            armour = min(armour, 10 - level(EFFECT_FLESH_ARMOR))
+            armour = min(armour, 10 - (self.flesh_armor_strength(target) or 0))
         if EFFECT_DISPLACEMENT in mine:
             more -= 2
         if EFFECT_DISPEL_EVIL in mine and foe[SHEET_RACE] == DISPEL_EVIL_RACE:
