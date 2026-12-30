@@ -12,7 +12,7 @@ game doesn't animate, and drawn again when that palette changes or the log has n
 frame is the stone of the game's status box, speckled; the well, where the log's lines go,
 mottled like the game's dialogue window, in darker shades.
 
-The lines are the dice log's own (DiceLog.lines), from the fight (Log): in detail all of them, in
+The lines are the dice log's own (DiceLog.lines), from the fight (Log): in detail all of them (an XP bonus without its reason), in
 short a line for each attack, saving throw and spell's damage with its dice, at the least what came
 of them. They are in a small font (smallfont: 8 pixels a line, 7 lines docked), the header and
 buttons in the game's (art.Font), in the Loader's colours for their kind
@@ -116,6 +116,7 @@ def line_kind(line: str) -> str:
             "hit" if "-> HIT" in line else
             "miss" if "-> miss" in line or "-> MISS" in line else
             "detail" if line.startswith("    ") else
+            "other" if ledger.XP_ROW.match(line) else
             "damage" if line.startswith("  ") or " damage: " in line else
             "hit" if TURN_WORKS.match(line) else
             "miss" if TURN_FAILS.match(line) else
@@ -164,6 +165,12 @@ def shorten(line: str, level: str) -> Optional[str]:
     (20 vs 16+)", the readable layout's grammar, its damage put in by Log.at: "for 11"), no
     working; at the least, only what came of it ("Rampager hits Defiler")."""
     text = line.strip()
+    m = ledger.XP_ROW.match(line)
+    if m:  # (one row a member, under a head that says XP: what earned the bonus is in the Loader's log, whose lines have the room)
+        bonus = m.group("bonus") if level != MINIMAL else None
+        said = (bonus or "").split(":")[0]  # (", Fighter" after it: the class that earned it, where another didn't)
+        said = said if level == DETAIL else re.sub(r"( bonus),.*", r"\1", said)
+        return f"{m.group('who')} {m.group('n')}" + (f" ({said})" if said else "")
     if level == DETAIL:
         return text
     if line.startswith("    ") or text.startswith("Initiative"):
@@ -277,7 +284,7 @@ class Log:
             text = shorten(line, level)
             if text is None:
                 continue
-            depth = (len(line) - len(line.lstrip(" "))) // 2 if level == DETAIL else 0
+            depth = (len(line) - len(line.lstrip(" "))) // 2 if level == DETAIL or ledger.XP_ROW.match(line) else 0
             hit = HIT_FOR.match(line.strip()) if level != DETAIL else None
             if hit and out and out[-1].kind == "hit" and out[-1].text.startswith(hit.group("who")):
                 prev = out[-1].text  # an attack's damage on its line: "X hits Y for 11 (15 vs 4+)"
@@ -758,7 +765,7 @@ def filtered(lines: List[Line], filt: str) -> List[Line]:
     """The lines a filter keeps: a party member's, the hits and damage (and deaths), the saving
     throws and magic resistance; the rounds' rules with them."""
     if filt == "party":
-        return [ln for ln in lines if ln.side == "party" or ln.kind == "round"]
+        return [ln for ln in lines if ln.side == "party" or ln.kind == "round" or ledger.XP_HEAD.match(ln.text)]
     if filt == "damage":
         return [ln for ln in lines if ln.kind in ("hit", "damage", "round") or ln.text.endswith((" is killed", " is dying", " has died"))]
     if filt == "saves":

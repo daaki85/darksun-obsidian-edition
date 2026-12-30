@@ -83,6 +83,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: an artist's note ("Mosaic pbpsur") lay on the ground in the psurlons' place; two slips in Acar's and Oredon's words.
 - **Dev**: `housegazit.py`, `tests/test_housegazit.py`. [Played](playtest/logs/2026-12-30-house-gazit-second-half.md).
 
+**XP gains easier to read** (both games, branch `claude/clearer-xp-lines`; Daaki's ask, "Can XP gains be shown a bit clearer")
+
+- **Changed**: an XP gain was one long line with every member, bonus and kill in it. Now the first line names the kill and what it is worth (`XP for Arena
+  Guard (worth 120):`), and each member has a line below it (`Zulak +16 (+1 bonus)`). Two kills of one name are `x2`. A quest's is `XP gained:`.
+  The Loader's dice log says after the bonus which class and scores earned it; the combat log in the game leaves that out. The XP is the same.
+- **New**: where only one of a multiclass character's classes earned the bonus, the line names it: `Mirch +105 (+5 bonus, Fighter)` (at Detail).
+
 **Every talk face and inventory painting in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings-all`; Daaki's
 choice, "and paint more")
 
