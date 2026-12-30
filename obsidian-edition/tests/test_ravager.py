@@ -2173,7 +2173,8 @@ class GameFileTests(unittest.TestCase):
         from dsloader import gpl as gplmod, scriptfixes
         _, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
         code = own[("GPL ", 300)]
-        fixed = scriptfixes.repaired(300, code, [r for r in ravscripts.SCRIPT_DETOURS if r.script == 300],
+        fixed = scriptfixes.repaired(300, code, [r for r in ravscripts.SCRIPT_DETOURS
+                                                 if r.script == 300 and not r.what.startswith("reward_sound")],
                                      ravscripts.SEQUEL_LONGEST)
         ops = [(o.code, o.args) for o in gplmod.decode(fixed, types) if o.at > len(code)]
         region = ("var", 137, 40)

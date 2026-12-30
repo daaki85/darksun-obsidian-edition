@@ -6,7 +6,7 @@ import struct
 import unittest
 import wave
 
-from dsloader import gff, gpl, sounds
+from dsloader import gamepatch, gff, gpl, ravscripts, scriptfixes, sounds
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
 RESOURCE = os.path.join(os.path.dirname(GPLDATA), "RESOURCE.GFF") if GPLDATA else None
@@ -40,6 +40,80 @@ class ChunkTests(unittest.TestCase):
                 w.setnchannels(2), w.setsampwidth(1), w.setframerate(8000), w.writeframes(b"\x80" * 8)
             with self.assertRaises(ValueError):
                 sounds.read_wav(os.path.join(folder, "x.wav"))
+
+
+def priorities(program: bytes, header: int, table: int, count: int, at: int) -> list:
+    """Each digital sound's priority in PROGRAM: the byte AT of the descriptor its entry of TABLE (kind, far pointer) names."""
+    found = []
+    for n in range(count):
+        kind, offset, segment = struct.unpack_from("<HHH", program, table + 6 * n)
+        assert kind >> 8 == 5, n
+        found.append(program[header + segment * 16 + offset + at])
+    return found
+
+
+@unittest.skipUnless(GPLDATA, "DSUN_GPLDATA (the game's files) not given")
+class QuestSoundTests(unittest.TestCase):
+    """The sound of a quest's experience is never skipped for one already playing (the arena's crowd)."""
+
+    def test_nothing_outranks_it(self):
+        with open(os.path.join(os.path.dirname(GPLDATA), "DSUN.EXE"), "rb") as f:
+            stock = f.read()
+        before, after = (priorities(program, 0x5400, 0x40622, 131, 6) for program in (stock, gamepatch.patched(stock)))
+        self.assertLess(before[53], before[58])  # (58: the crowd's loop)
+        self.assertEqual(after[53], max(after))
+        self.assertEqual([n for n in range(131) if before[n] != after[n]], [53])
+
+    @unittest.skipUnless(WOTR, "DSUN_WOTR (the sequel's folder) not given")
+    def test_the_sequel_ranks_none(self):
+        with open(os.path.join(WOTR, "DSUN.EXE"), "rb") as f:
+            self.assertEqual(set(priorities(f.read(), 0x5200, sounds.RAV_SOUND_TABLE - 1, sounds.RAV_SOUNDS, 8)), {1})
+
+
+def silent_awards(path: str, sound: int, repairs, longest: int = 0) -> set:
+    """The scripts of PATH, mended with REPAIRS, that pay the whole party (21h, 32766) 1,000 or more without SOUND within
+    14 commands on the way: the jumps to the repairs and back are followed."""
+    with open(path, "rb") as f:
+        scripts, types = gpl.load_scripts(f.read())
+    silent = set()
+    for (kind, number), code in scripts.items():
+        if kind != "GPL ":
+            continue
+        code = scriptfixes.repaired(number, code, [r for r in repairs if r.script == number], longest)
+        ops = gpl.decode(code, types)
+        index = {op.at: i for i, op in enumerate(ops)}
+        order = []  # (as the game runs it, a repair's commands where the jump to them stands)
+        for i, op in enumerate(ops):
+            if i and ops[i - 1].code == scriptfixes.EXIT and op.at >= len(scripts[kind, number]):
+                break
+            if op.code == scriptfixes.JUMP and op.args[0][1] > op.at and op.args[0][1] in index:
+                j = index[op.args[0][1]]
+                while j < len(ops) and ops[j].code != scriptfixes.JUMP:
+                    order.append(ops[j])
+                    j += 1
+            else:
+                order.append(op)
+        for i, op in enumerate(order):
+            if op.code == 0x21 and op.args[0] == ("n", 32766) and (op.args[1][0] != "n" or op.args[1][1] >= 1000):
+                if not any(o.code == 0x5D and o.args[0] == ("n", sound) for o in order[max(0, i - 14):i + 15]):
+                    silent.add(number)
+    return silent
+
+
+@unittest.skipUnless(GPLDATA, "DSUN_GPLDATA (the game's files) not given")
+class HeardAwardTests(unittest.TestCase):
+    """Every quest's experience the scripts pay the party by themselves plays the reward's sound (the user's, 2026-12-30)."""
+
+    def test_shattered_lands(self):
+        self.assertEqual(silent_awards(GPLDATA, 53, ()), {47, 62, 66, 68, 75, 76, 91, 92, 97, 100, 101})
+        self.assertEqual(silent_awards(GPLDATA, 53, scriptfixes.REPAIRS), set())
+
+    @unittest.skipUnless(WOTR, "DSUN_WOTR (the sequel's folder) not given")
+    def test_the_sequel(self):
+        path = os.path.join(WOTR, "GPLDATA.GFF")
+        self.assertEqual(silent_awards(path, 221, ()),
+                         {1, 9, 14, 37, 70, 74, 109, 110, 118, 187, 188, 198, 246, 272, 274, 300, 301})
+        self.assertEqual(silent_awards(path, 221, ravscripts.SCRIPT_DETOURS, ravscripts.SEQUEL_LONGEST), set())
 
 
 @unittest.skipUnless(RESOURCE and os.path.exists(RESOURCE), "DSUN_GPLDATA (the game's files) not given")
