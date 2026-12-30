@@ -24,3 +24,12 @@ Mended on the way:
 
 Seen, not of this work: in Wake, as the daylight changes, part of a house's wall is darker for about a quarter of a second in the wide view.
 No water, jugs or waterskins but the fountain.
+
+## The colors, after Daaki's look at the films
+
+Wake's "+4" was a dull grey where Shattered Lands' "+5" was green: each text took the nearest of its game's 256 colors, and the sequel has no bright green (nor a light
+red: its damage was orange). A passing label now carries its ink in full color for Recompiled (`labels.MARK_FULL`), as Shattered Lands shows it. Filmed again: a cure in
+Wake (+1) and in Shattered Lands (+3), both (85, 255, 85), and Wake's damage in the same red. In DOSBox healing takes the palette's nearest green: "+2" in Tyr, green.
+
+Seen in the first of these films and mended in Recompiled: a spell's name, pushed up by a number, dropped back as the number ended. The number now stays as long.
+A cure cast out of a fight floats nothing over a member who isn't the leader: only the leader is on the map then.

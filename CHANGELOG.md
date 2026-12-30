@@ -67,6 +67,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **New**: on Dark Sun Recompiled every miss and every hit shows, in letters larger when zoomed out, rising and fading; a last blow shows all its damage.
   No helper change: a mark in the label's slot (DEVELOPMENT-SCREENS.md, "Names over figures").
 - **Fixed**: a text could be over before it was seen, when the Loader's pass was long (the first spell after a start).
+- **Fixed**: the texts have the same colors in both games on Dark Sun Recompiled. The sequel's palette has no bright green, so healing's number was
+  grey there; in DOSBox it now takes the palette's nearest green.
 - **Changed**: the Loader's box "Names over figures" is a choice of three: none, in short, all. An unticked box reads as none.
 
 **A reward for telling Semyon about Thornwall** (Shattered Lands, branch `claude/semyon-thornwall-reward`; Daaki's ask)

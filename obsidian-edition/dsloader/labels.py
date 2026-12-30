@@ -50,8 +50,12 @@ CHARGE_INK = (150, 200, 255)  # (an effect's charge used: "Armor: 7 left")
 DAMAGE_INK = (255, 96, 72)
 HEAL_INK = (120, 230, 90)
 RESULT_INK = (200, 170, 255)  # (what came of a spell: "Slow: saved", "Paralyzed")
+# (each as Shattered Lands' palette shows it: Recompiled draws a passing label in this full color, so both games match)
+FULL = {SPELL_INK: (255, 203, 81), MISS_INK: (215, 215, 227), CHARGE_INK: (158, 199, 255), DAMAGE_INK: (255, 85, 85),
+        HEAL_INK: (85, 255, 85), RESULT_INK: (195, 195, 219)}
 EDGE = (12, 8, 4)
 MARK = 8 + ROW * (HEIGHT_MOST - 1) + 14  # a passing label's mark in its slot, for Recompiled: its kind, its tenths of a second
+MARK_FULL = MARK - 2 * ROW  # ... its ink in full color, in the two rows above: red and green, then blue and a 1
 MARKED_MOST = (ROW - 2) * 8  # (its width at most: the mark is past it)
 WORD, NUMBER, COUNT, NONE = 1, 2, 3, 255  # (its kinds; a COUNT takes the last one's place over its figure, NONE takes all of them off)
 TAKEN = 0x80            # (in the tenths: Recompiled has it, and the slot is free)
@@ -66,6 +70,16 @@ SHORTER = (("Conjure ", ""), ("Elemental", "Elem."), ("Protection", "Prot."), ("
            ("Normal ", ""), ("Paralysis", "Paral."), ("Lightning", "Lightn."))
 
 Masks = Tuple[int, int, bytes, bytes]   # width, height, the ink's mask, the edge's
+
+
+def ink(dac: bytes, colour, first: int) -> int:
+    """COLOUR's nearest index in DAC from FIRST; healing's among its greens, if it has any (the sequel's nearest is grey)."""
+    if colour == HEAL_INK:
+        rgb = {n: combatlog.dac_rgb(dac, n) for n in range(first, combatlog.LAST + 1)}
+        greens = [n for n, (r, g, b) in rgb.items() if g >= 96 and g > 1.5 * max(r, b)]
+        if greens:
+            return min(greens, key=lambda n: sum((v - w) ** 2 for v, w in zip(rgb[n], FULL[colour])))
+    return combatlog.nearest(dac, colour, first)
 
 
 def width(font, text: str) -> int:
@@ -269,10 +283,14 @@ class Labels:
         else:
             dac = _dac(guest, tsr_hdr)
             data = slot_bytes(self._number, thing, masks(self.font, fit(self.font, text, MARKED_MOST) if mark else text),
-                              combatlog.nearest(dac, colour, self.ink_first),
+                              ink(dac, colour, self.ink_first),
                               combatlog.nearest(dac, EDGE, self.ink_first), up)
         if mark is not None:
             data = data[:MARK] + bytes((mark[0], round(mark[1] * 10))) + data[MARK + 2:]
+            if colour is not None:
+                r, g, b = FULL.get(colour, colour)
+                for at_mask, pair in ((MARK_FULL, (r, g)), (MARK_FULL + ROW, (b, 1))):
+                    data = data[:at_mask] + bytes(pair) + data[at_mask + 2:]
         guest.write(at + 1, data[1:])
         guest.write(at, data[:1])
         self._slots[n] = (until, thing, text, priority)

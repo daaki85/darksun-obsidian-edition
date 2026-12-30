@@ -208,6 +208,19 @@ class LabelTests(unittest.TestCase):
         lab.clear(guest, HDR)  # (a window: those the program keeps go too)
         self.assertEqual(take(), [(0, labels.NONE, 1)])
 
+    def test_the_same_colors_in_both_games(self):
+        """Recompiled gets the ink in full color, whatever the palette has; DOSBox gets a green of the palette's for healing."""
+        guest, lab, _ = self.recompiled()
+        lab.show(guest, HDR, 5, "+4", labels.HEAL_INK, 10.0, number=True)
+        s, at = slot(guest, 0), labels.MARK_FULL
+        self.assertEqual((s[at:at + 2], s[at + labels.ROW:at + labels.ROW + 2]), (bytes((85, 255)), bytes((85, 1))))
+        dac = bytearray(768)
+        dac[100 * 3:100 * 3 + 3] = bytes((43, 42, 35))  # (the grey that was nearest in Tyr)
+        dac[120 * 3:120 * 3 + 3] = bytes((1, 50, 0))
+        self.assertEqual(labels.ink(bytes(dac), labels.HEAL_INK, 32), 120)
+        dac[120 * 3:120 * 3 + 3] = bytes(3)
+        self.assertEqual(labels.ink(bytes(dac), labels.HEAL_INK, 32), 100)
+
     def test_a_program_that_takes_none(self):
         """An older Recompiled, or its window with another screen up: the labels stand in their slots as in DOSBox."""
         guest, lab, take = self.recompiled()
