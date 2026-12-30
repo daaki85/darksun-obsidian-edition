@@ -1,0 +1,244 @@
+Round 1: Mastyrial 25, T'Sharr 24, Railune 22, Ulf 21
+    Mastyrial 25 = 20 + 5 (0-9 roll)
+    T'Sharr 24 = 20 + 1 (0-9 roll) +3 DEX
+    Railune 22 = 20 + 1 (0-9 roll) +1 DEX
+    Ulf 21 = 20 + 0 (0-9 roll) +1 DEX
+Mastyrial's turn
+Mastyrial attacks Ulf: d20 = 15, needs 7+ (70%), hits AC -6, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 4: 1d10 = [4]
+Mastyrial attacks Ulf: d20 = 18, needs 7+ (70%), hits AC -9, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 3: 1d10 = [3]
+  Ulf now 64/76 HP (-4)
+Mastyrial attacks Ulf: d20 = 8, needs 7+ (70%), hits AC 1, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 9: 2d6 = [3 + 6]
+  Ulf now 61/76 HP (-3)
+Mastyrial attacks Ulf: d20 = 20 (natural 20), needs 7+ (70%), hits AC -11, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 5: 1d6 = [5]
+  Ulf now 52/76 HP (-9)
+Ulf's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 5 +5 dwarf CON 20 = 10, needs 11 (75% to save) -> failed
+  Ulf now 47/76 HP (-5)
+  Ulf takes 30 from Poison (30 damage), now 17/76 HP
+T'Sharr's turn
+Chosen with Tab: Mastyrial (60 HP), Bone Swiftbite +2 needs 10+ (55%); Obsidian Bloodwrath +1 needs 12+ (45%); Wooden Darts needs 12+ (45%) - Enter attacks it
+T'Sharr attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 7, needs 10+ (55%), hits AC 3, target AC 0 -> miss
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+T'Sharr attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 5, needs 10+ (55%), hits AC 5, target AC 0 -> miss
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+T'Sharr attacks Mastyrial with Obsidian Bloodwrath +1 (1d8+1): d20 = 9, needs 12+ (45%), hits AC 3, target AC 0 -> miss
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 12
+Railune's turn
+Railune hides in shadows: d100 = 44, needs 23 or less (36 +10 cloak = 46, halved in daylight) -> seen
+Chosen with Tab: Mastyrial (60 HP), Leather Chameleon Gloves needs 18+ (15%), a backstab 14+ (35%); Wooden Darts needs 17+ (20%) - Enter attacks it
+Railune attacks Mastyrial with Leather Chameleon Gloves (1d2): d20 = 17, needs 18+ (15%), hits AC 1, target AC 0 -> miss
+    THAC0 18 = 18
+Ulf's turn
+Chosen with Tab: Mastyrial (60 HP), needs 10+ (55%) - Enter attacks it
+Ulf attacks Mastyrial with Bone Axe (1d8): d20 = 7, needs 10+ (55%), hits AC 3, target AC 0 -> miss
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+Ulf attacks Mastyrial with Bone Axe (1d8): d20 = 6, needs 10+ (55%), hits AC 4, target AC 0 -> miss
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+Round 2: T'Sharr 32, Ulf 30, Mastyrial 27, Railune 27
+    T'Sharr 32 = 20 + 9 (0-9 roll) +3 DEX
+    Ulf 30 = 20 + 9 (0-9 roll) +1 DEX
+    Mastyrial 27 = 20 + 7 (0-9 roll), tie broken by 179 (0-199 roll)
+    Railune 27 = 20 + 6 (0-9 roll) +1 DEX, tie broken by 133 (0-199 roll)
+T'Sharr's turn
+Chosen with Tab: Mastyrial (60 HP), Bone Swiftbite +2 needs 10+ (55%); Obsidian Bloodwrath +1 needs 12+ (45%) - Enter attacks it
+T'Sharr attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 3, needs 10+ (55%), hits AC 7, target AC 0 -> miss
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+T'Sharr attacks Mastyrial with Obsidian Bloodwrath +1 (1d8+1): d20 = 11, needs 12+ (45%), hits AC 1, target AC 0 -> miss
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 12
+Ulf's turn
+Chosen with Tab: Mastyrial (60 HP), needs 10+ (55%) - Enter attacks it
+Ulf attacks Mastyrial with Bone Axe (1d8): d20 = 1 (natural 1), needs 10+ (55%), hits AC 9, target AC 0 -> miss
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+Mastyrial's turn
+Mastyrial attacks Ulf: d20 = 10, needs 7+ (70%), hits AC -1, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 3: 1d10 = [3]
+Mastyrial attacks Ulf: d20 = 4, needs 7+ (70%), hits AC 5, target AC 2 -> miss
+    THAC0 9 = 9
+  Ulf now 14/76 HP (-3)
+Mastyrial attacks Ulf: d20 = 5, needs 7+ (70%), hits AC 4, target AC 2 -> miss
+    THAC0 9 = 9
+Mastyrial attacks Ulf: d20 = 4, needs 7+ (70%), hits AC 5, target AC 2 -> miss
+    THAC0 9 = 9
+Railune's turn
+Railune can't hide in shadows: Mastyrial is right beside them
+Chosen with Tab: Mastyrial (60 HP), needs 18+ (15%) - Enter attacks it
+Railune attacks Mastyrial with Leather Chameleon Gloves (1d2): d20 = 7, needs 18+ (15%), hits AC 11, target AC 0 -> miss
+    THAC0 18 = 18
+Round 3: T'Sharr 31, Ulf 30, Mastyrial 24, Railune 24
+    T'Sharr 31 = 20 + 8 (0-9 roll) +3 DEX
+    Ulf 30 = 20 + 9 (0-9 roll) +1 DEX
+    Mastyrial 24 = 20 + 4 (0-9 roll), tie broken by 33 (0-199 roll)
+    Railune 24 = 20 + 3 (0-9 roll) +1 DEX, tie broken by 15 (0-199 roll)
+T'Sharr's turn
+Chosen with Tab: Mastyrial (60 HP), Bone Swiftbite +2 needs 10+ (55%); Obsidian Bloodwrath +1 needs 12+ (45%) - Enter attacks it
+T'Sharr attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 7, needs 10+ (55%), hits AC 3, target AC 0 -> miss
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+T'Sharr attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 15, needs 10+ (55%), hits AC -5, target AC 0 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+  T'Sharr hits Mastyrial for 14: 1d12 = [6] +2 weapon +2 specialized (1d12 instead of 1d8: a large target) +4 STR 18
+T'Sharr attacks Mastyrial with Obsidian Bloodwrath +1 (1d8+1): d20 = 10, needs 12+ (45%), hits AC 2, target AC 0 -> miss
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 12
+  Mastyrial now 46/60 HP (-14)
+Ulf's turn
+Chosen with Tab: Mastyrial (46 HP), needs 10+ (55%) - Enter attacks it
+Ulf attacks Mastyrial with Bone Axe (1d8): d20 = 3, needs 10+ (55%), hits AC 7, target AC 0 -> miss
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+Ulf attacks Mastyrial with Bone Axe (1d8): d20 = 18, needs 10+ (55%), hits AC -8, target AC 0 -> HIT
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+  Ulf hits Mastyrial for 13: 1d10 = [4] -1 bone +3 mastery (1d10 instead of 1d8: a large target) +7 STR 19
+  Mastyrial now 33/60 HP (-13)
+Mastyrial's turn
+Mastyrial attacks Ulf: d20 = 3, needs 7+ (70%), hits AC 6, target AC 2 -> miss
+    THAC0 9 = 9
+Mastyrial attacks Ulf: d20 = 9, needs 7+ (70%), hits AC 0, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 1: 1d10 = [1]
+Mastyrial attacks Ulf: d20 = 6, needs 7+ (70%), hits AC 3, target AC 2 -> miss
+    THAC0 9 = 9
+  Ulf now 13/76 HP (-1)
+Mastyrial attacks Ulf: d20 = 15, needs 7+ (70%), hits AC -6, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 3: 1d6 = [3]
+Ulf's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 2 +5 dwarf CON 20 = 7, needs 11 (75% to save) -> failed
+  Ulf now 10/76 HP (-3)
+  Ulf takes 10 from Poison (30 damage), now 0/76 HP
+Ulf has died
+Railune's turn
+Railune can't hide in shadows: Mastyrial is right beside them
+  Mastyrial regenerates 6 HP, now 39/60 HP
+Chosen with Tab: Mastyrial (39 HP), needs 18+ (15%) - Enter attacks it
+Railune attacks Mastyrial with Leather Chameleon Gloves (1d2): d20 = 6, needs 18+ (15%), hits AC 12, target AC 0 -> miss
+    THAC0 18 = 18
+Round 4: Mastyrial 28, T'Sharr 26, Railune 22
+    Mastyrial 28 = 20 + 8 (0-9 roll)
+    T'Sharr 26 = 20 + 3 (0-9 roll) +3 DEX
+    Railune 22 = 20 + 1 (0-9 roll) +1 DEX
+Mastyrial's turn
+Mastyrial attacks T'Sharr: d20 = 1 (natural 1), needs 8+ (65%), hits AC 8, target AC 1 -> miss
+    THAC0 9 = 9
+Mastyrial attacks T'Sharr: d20 = 3, needs 8+ (65%), hits AC 6, target AC 1 -> miss
+    THAC0 9 = 9
+Mastyrial attacks T'Sharr: d20 = 12, needs 8+ (65%), hits AC -3, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 12: 2d6 = [6 + 6]
+Mastyrial attacks T'Sharr: d20 = 16, needs 8+ (65%), hits AC -7, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 4: 1d6 = [4]
+  T'Sharr now 61/73 HP (-12)
+T'Sharr's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 1 (natural 1) -> failed
+  T'Sharr now 57/73 HP (-4)
+  T'Sharr takes 30 from Poison (30 damage), now 27/73 HP
+  Mastyrial regenerates 3 HP, now 42/60 HP
+  Mastyrial regenerates 3 HP, now 45/60 HP
+T'Sharr's turn
+Chosen with Tab: Mastyrial (45 HP), Bone Swiftbite +2 needs 10+ (55%); Obsidian Bloodwrath +1 needs 12+ (45%) - Enter attacks it
+T'Sharr attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 18, needs 10+ (55%), hits AC -8, target AC 0 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+  T'Sharr hits Mastyrial for 12: 1d12 = [4] +2 weapon +2 specialized (1d12 instead of 1d8: a large target) +4 STR 18
+T'Sharr attacks Mastyrial with Obsidian Bloodwrath +1 (1d8+1): d20 = 5, needs 12+ (45%), hits AC 7, target AC 0 -> miss
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 12
+  Mastyrial now 33/60 HP (-12)
+Railune's turn
+Railune can't hide in shadows: Mastyrial is right beside them
+Chosen with Tab: Mastyrial (33 HP), needs 18+ (15%) - Enter attacks it
+Railune attacks Mastyrial with Leather Chameleon Gloves (1d2): d20 = 19, needs 18+ (15%), hits AC -1, target AC 0 -> HIT
+    THAC0 18 = 18
+  Railune hits Mastyrial for 3: 1d2 = [2] +1 STR 16
+Mastyrial's saving throw vs Cause Blindness or Deafness from Railune (spell): d20 = 14, needs 10 (55% to save) -> saved
+  Mastyrial now 30/60 HP (-3)
+Round 5: Railune 29, T'Sharr 27, Mastyrial 23
+    Railune 29 = 20 + 8 (0-9 roll) +1 DEX
+    T'Sharr 27 = 20 + 4 (0-9 roll) +3 DEX
+    Mastyrial 23 = 20 + 3 (0-9 roll)
+Railune's turn
+Railune can't hide in shadows: Mastyrial is right beside them
+Chosen with Tab: Mastyrial (30 HP), needs 18+ (15%) - Enter attacks it
+Railune attacks Mastyrial with Leather Chameleon Gloves (1d2): d20 = 4, needs 18+ (15%), hits AC 14, target AC 0 -> miss
+    THAC0 18 = 18
+T'Sharr's turn
+Mastyrial's turn
+Mastyrial attacks T'Sharr: d20 = 1 (natural 1), needs 8+ (65%), hits AC 8, target AC 1 -> miss
+    THAC0 9 = 9
+Mastyrial attacks T'Sharr: d20 = 9, needs 8+ (65%), hits AC 0, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 4: 1d10 = [4]
+Mastyrial attacks T'Sharr: d20 = 17, needs 8+ (65%), hits AC -8, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 5: 2d6 = [3 + 2]
+  T'Sharr now 23/73 HP (-4)
+Mastyrial attacks T'Sharr: d20 = 6, needs 8+ (65%), hits AC 3, target AC 1 -> miss
+    THAC0 9 = 9
+  T'Sharr now 18/73 HP (-5)
+  Mastyrial regenerates 6 HP, now 36/60 HP
+Round 6: T'Sharr 31, Mastyrial 23, Railune 22
+    T'Sharr 31 = 20 + 8 (0-9 roll) +3 DEX
+    Mastyrial 23 = 20 + 3 (0-9 roll)
+    Railune 22 = 20 + 1 (0-9 roll) +1 DEX
+T'Sharr's turn
+Mastyrial's turn
+Mastyrial attacks T'Sharr: d20 = 19, needs 8+ (65%), hits AC -10, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 10: 1d10 = [10]
+Mastyrial attacks T'Sharr: d20 = 14, needs 8+ (65%), hits AC -5, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 6: 1d10 = [6]
+  T'Sharr now 8/73 HP (-10)
+Mastyrial attacks T'Sharr: d20 = 3, needs 8+ (65%), hits AC 6, target AC 1 -> miss
+    THAC0 9 = 9
+  T'Sharr now 2/73 HP (-6)
+Mastyrial attacks T'Sharr: d20 = 20 (natural 20), needs 8+ (65%), hits AC -11, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 6: 1d6 = [6]
+  T'Sharr now 0/73 HP (-2)
+T'Sharr has died
+T'Sharr falls Out Cold, bleeding at -4 HP (dies at -10)
+  Mastyrial regenerates 6 HP, now 42/60 HP
+Railune's turn
+Railune can't hide in shadows: Mastyrial is right beside them
+Chosen with Tab: Mastyrial (42 HP), needs 18+ (15%) - Enter attacks it
+Railune attacks Mastyrial with Leather Chameleon Gloves (1d2): d20 = 5, needs 18+ (15%), hits AC 13, target AC 0 -> miss
+    THAC0 18 = 18
+Round 7: Railune 28, Mastyrial 22
+    Railune 28 = 20 + 7 (0-9 roll) +1 DEX
+    Mastyrial 22 = 20 + 2 (0-9 roll)
+Railune's turn
+Railune can't hide in shadows: Mastyrial is right beside them
+Railune can't reach Mastyrial this turn
+Chosen with Tab: Mastyrial (42 HP), needs 18+ (15%) - Enter attacks it
+Railune attacks Mastyrial with Leather Chameleon Gloves (1d2): d20 = 7, needs 18+ (15%), hits AC 11, target AC 0 -> miss
+    THAC0 18 = 18
+Mastyrial's turn
+Mastyrial attacks Railune: d20 = 8, needs 6+ (75%), hits AC 1, target AC 3 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Railune for 10: 1d10 = [10]
+    Improved AC on Railune: one charge used, 2 left
+Mastyrial attacks Railune: d20 = 12, needs 6+ (75%), hits AC -3, target AC 3 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Railune for 2: 1d10 = [2]
+  Railune now 16/26 HP (-10)
+    Improved AC on Railune: one charge used, 1 left
+Mastyrial attacks Railune: d20 = 5, needs 6+ (75%), hits AC 4, target AC 3 -> miss
+    THAC0 9 = 9
+  Railune now 14/26 HP (-2)
+Mastyrial attacks Railune: d20 = 10, needs 6+ (75%), hits AC -1, target AC 3 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Railune for 2: 1d6 = [2]
+    Improved AC on Railune: one charge used, none left: it ends
+Improved AC ends on Railune
+Railune's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 9 +1 Cloak of Protection = 10, needs 12 (50% to save) -> failed
+  Railune now 12/26 HP (-2)
+  Railune takes 12 from Poison (30 damage), now 0/26 HP
+  Mastyrial regenerates 6 HP, now 48/60 HP
+Railune has died
+Fight lost, with the whole party down: 7 rounds, 0 kills; the party dealt 42 damage and took 167
+    Ulf: 1 of 5 attacks hit, 13 dealt, took 68
+    T'Sharr: 2 of 10 attacks hit, 26 dealt, took 73
+    Railune: 1 of 7 attacks hit, 3 dealt, took 26

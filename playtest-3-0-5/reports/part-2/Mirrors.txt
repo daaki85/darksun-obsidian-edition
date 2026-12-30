@@ -1,0 +1,31 @@
+Tezral attacks Mirrors with Obsidian Great Sword (1d10): d20 = 11, hits on anything but a 1 (95%), hits AC -7, target AC 5 -> HIT
+    THAC0 11, +6 STR, -2 obsidian, +1 specialized, +2 Brute = 4
+  Tezral hits Mirrors for 20: 1d10 = [5] -1 obsidian +2 specialized +2 Brute +12 STR 24
+Tezral attacks Mirrors with Obsidian Great Sword (1d10): d20 = 9, hits on anything but a 1 (95%), hits AC -5, target AC 5 -> HIT
+    THAC0 11, +6 STR, -2 obsidian, +1 specialized, +2 Brute = 4
+  Tezral hits Mirrors for 22: 1d10 = [7] -1 obsidian +2 specialized +2 Brute +12 STR 24
+Sarthana tries to find/remove traps: d100 = 86, needs 70 or less -> failure
+    find/remove traps 70 = 70 thief level 11
+  Tezral now 127/160 HP (-17)
+Dice: 4d6 = [5 + 2 + 4 + 6] = 17
+Tezral attacks Mirrors with Obsidian Great Sword (1d10): d20 = 9, hits on anything but a 1 (95%), hits AC -5, target AC 5 -> HIT
+    THAC0 11, +6 STR, -2 obsidian, +1 specialized, +2 Brute = 4
+  Tezral hits Mirrors for 20: 1d10 = [5] -1 obsidian +2 specialized +2 Brute +12 STR 24
+Tezral attacks Mirrors with Obsidian Great Sword (1d10): d20 = 1 (natural 1), hits on anything but a 1 (95%), hits AC 3, target AC 5 -> miss
+    THAC0 11, +6 STR, -2 obsidian, +1 specialized, +2 Brute = 4
+Sarthana tries to find/remove traps: d100 = 46, needs 70 or less -> success
+    find/remove traps 70 = 70 thief level 11
+Tezral attacks Mirrors with Obsidian Great Sword (1d10): d20 = 14, hits on anything but a 1 (95%), hits AC -10, target AC 5 -> HIT
+    THAC0 11, +6 STR, -2 obsidian, +1 specialized, +2 Brute = 4
+  Tezral hits Mirrors for 19: 1d10 = [4] -1 obsidian +2 specialized +2 Brute +12 STR 24
+Tezral attacks Mirrors with Obsidian Great Sword (1d10): d20 = 8, hits on anything but a 1 (95%), hits AC -4, target AC 5 -> HIT
+    THAC0 11, +6 STR, -2 obsidian, +1 specialized, +2 Brute = 4
+  Tezral hits Mirrors for 22: 1d10 = [7] -1 obsidian +2 specialized +2 Brute +12 STR 24
+  >> [Narration] A tremor shakes the school to its foundations -- a deep, guttural roar that sounds like an unnatural cry of anguish and defeat.
+  >> [Narration] Congratulations! The party gains 3,000 experience!
+XP gained:
+  Tezral +3,300 XP (+300 bonus: Gladiator, STR 24)
+  Sarthana +1,650 XP (+150 bonus: Preserver, INT 17; Thief, DEX 17)
+  Rick th'Untamed +1,575 XP (+75 bonus, Fighter: STR 18)
+  Bzz'klkd'ng +1,575 XP (+75 bonus, Psionicist: CON 19 WIS 17)
+    ■ spends 4256 PSP (160 -> -4096)

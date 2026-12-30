@@ -1,0 +1,258 @@
+~ Dag gives Prayer to JohnBoy: +1 to hit, damage and saves
+~ Dag gives Prayer to Meggyn, Dag: +1 to hit, damage and saves
+~ Dag gives Prayer to Morg: +1 to hit, damage and saves
+T[10178] Thank you for the tapestry! It was a long road, and my people are hungry. Kill them!
+Round 1: Meggyn 28, Psurlon 28, Psurlon 25, Dag 25, Psurlon 25, Garzak 22, Morg 22, Psurlon 21, JohnBoy 21
+    Meggyn 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 159 (0-199 roll)
+    Psurlon 28 = 20 + 8 (0-9 roll), tie broken by 61 (0-199 roll)
+    Psurlon 25 = 20 + 5 (0-9 roll), tie broken by 195 (0-199 roll)
+    Dag 25 = 20 + 5 (0-9 roll), tie broken by 166 (0-199 roll)
+    Psurlon 25 = 20 + 5 (0-9 roll), tie broken by 42 (0-199 roll)
+    Garzak 22 = 20 + 1 (0-9 roll) +1 DEX, tie broken by 190 (0-199 roll)
+    Morg 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 28 (0-199 roll)
+    Psurlon 21 = 20 + 1 (0-9 roll), tie broken by 114 (0-199 roll)
+    JohnBoy 21 = 20 + 1 (0-9 roll), tie broken by 35 (0-199 roll)
+Meggyn's turn
+Meggyn hides in shadows: d100 = 54, needs 87 or less (87, out of the sun) -> hidden
+  Meggyn moves silently: d100 = 86, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Garzak (204 HP), needs 11+ (50%) from behind - Enter attacks it
+Meggyn attacks Garzak from behind with Obsidian Mace (1d6+1): d20 = 16, needs 11+ (50%), hits AC -5, target AC 0 -> HIT
+    THAC0 14, +2 from behind, +1 Prayer, +2 STR, -2 obsidian = 11
+  Meggyn hits Garzak for 6: 1d6 = [1] +1 weapon -1 obsidian +4 STR 18 +1 Prayer
+  Garzak now 198/204 HP (-6)
+Psurlon's turn
+Psurlon uses Mass Domination: power check d20 = 12, needs 11 or less -> it fails
+    power score 11 = 17 WIS - 6 Mass Domination
+Psurlon attacks Meggyn: d20 = 6, needs 7+ (70%), hits AC 3, target AC 2 -> miss
+    THAC0 11, +2 difficulty = 9
+Psurlon attacks Meggyn: d20 = 4, needs 7+ (70%), hits AC 5, target AC 2 -> miss
+    THAC0 11, +2 difficulty = 9
+Psurlon's turn
+Psurlon uses Id Insinuation: power check d20 = 17, needs 13 or less -> it fails
+    power score 13 = 17 WIS - 4 Id Insinuation
+Psurlon attacks Meggyn: d20 = 10, needs 7+ (70%), hits AC -1, target AC 2 -> HIT
+    THAC0 11, +2 difficulty = 9
+  Psurlon hits Meggyn for 9: 3d4 = [3 + 2 + 4]
+Psurlon attacks Meggyn: d20 = 5, needs 7+ (70%), hits AC 4, target AC 2 -> miss
+    THAC0 11, +2 difficulty = 9
+  Meggyn now 65/74 HP (-9)
+Dag's turn
+Chosen with Tab: Psurlon (100 HP), Wooden Club needs 12+ (45%); Stone Dagger +2 needs 12+ (45%); Leather Sling +1 needs 10+ (55%) - Enter attacks it
+Dag attacks Psurlon with Wooden Club (1d6): d20 = 3, needs 12+ (45%), hits AC 9, target AC 0 -> miss
+    THAC0 12, +1 Prayer, +1 STR, -2 two weapons, main hand at DEX 13 = 12
+Dag attacks Psurlon with Stone Dagger +2 (1d4+2): d20 = 6, needs 12+ (45%), hits AC 6, target AC 0 -> miss
+    THAC0 12, +1 Prayer, +1 STR, +2 weapon, -4 two weapons, off hand at DEX 13 = 12
+Psurlon's turn
+Psurlon uses Life Drain: power check d20 = 20, needs 14 or less (a 20 always fails) -> it fails
+    power score 14 = 17 CON - 3 Life Drain
+Psurlon attacks Dag: d20 = 7, hits on anything but a 1 (95%), hits AC 2, target AC 9 -> HIT
+    THAC0 11, +2 difficulty = 9
+  Psurlon hits Dag for 8: 3d4 = [4 + 2 + 2]
+Psurlon attacks Dag: d20 = 2, hits on anything but a 1 (95%), hits AC 7, target AC 9 -> HIT
+    THAC0 11, +2 difficulty = 9
+  Psurlon hits Dag for 7: 3d4 = [2 + 1 + 4]
+  Dag now 60/68 HP (-8)
+  Dag now 53/68 HP (-7)
+Garzak's turn
+Garzak attacks Meggyn: d20 = 12, needs 5+ (80%), hits AC -5, target AC 2 -> HIT
+    THAC0 9, +2 difficulty = 7
+  Garzak hits Meggyn for 16: 3d6 = [5 + 6 + 5]
+Garzak attacks Meggyn: d20 = 11, needs 5+ (80%), hits AC -4, target AC 2 -> HIT
+    THAC0 9, +2 difficulty = 7
+  Garzak hits Meggyn for 11: 3d6 = [2 + 3 + 6]
+  Meggyn now 49/74 HP (-16)
+  Meggyn now 38/74 HP (-11)
+Morg's turn
+Chosen with Tab: Psurlon (100 HP), Wooden Quarterstaff +1 needs 16+ (25%); Leather Sling +1 needs 14+ (35%)
+Morg attacks Psurlon with Wooden Quarterstaff +1 (1d6+1): d20 = 15, needs 16+ (25%), hits AC 1, target AC 0 -> miss
+    THAC0 18, +1 Prayer, +1 weapon = 16
+Psurlon's turn
+Psurlon uses Mass Domination: power check d20 = 16, needs 11 or less -> it fails
+    power score 11 = 17 WIS - 6 Mass Domination
+Psurlon attacks Meggyn: d20 = 1 (natural 1), needs 7+ (70%), hits AC 8, target AC 2 -> miss
+    THAC0 11, +2 difficulty = 9
+Psurlon attacks Meggyn: d20 = 13, needs 7+ (70%), hits AC -4, target AC 2 -> HIT
+    THAC0 11, +2 difficulty = 9
+  Psurlon hits Meggyn for 9: 3d4 = [3 + 4 + 2]
+  Meggyn now 29/74 HP (-9)
+JohnBoy's turn
+Chosen with Tab: Psurlon (100 HP), Wooden Trikal +1 needs 3+ (90%), from behind 2+ (95%); Wooden Bow needs 9+ (60%) - Enter attacks it
+JohnBoy attacks Psurlon with Wooden Trikal +1 (1d10+1): d20 = 3, needs 3+ (90%), hits AC 0, target AC 0 -> HIT
+    THAC0 10, +1 Prayer, +4 STR, +1 weapon, +1 specialized = 3
+  JohnBoy hits Psurlon for 15: 2d6 = [1 + 1] +1 weapon +2 specialized (2d6 instead of 1d10: a large target) +9 STR 21 +1 Prayer
+JohnBoy attacks Psurlon with Wooden Trikal +1 (1d10+1): d20 = 9, needs 3+ (90%), hits AC -6, target AC 0 -> HIT
+    THAC0 10, +1 Prayer, +4 STR, +1 weapon, +1 specialized = 3
+  JohnBoy hits Psurlon for 23: 2d6 = [4 + 6] +1 weapon +2 specialized (2d6 instead of 1d10: a large target) +9 STR 21 +1 Prayer
+  Psurlon now 85/100 HP (-15)
+Round 2: Garzak 29, Meggyn 28, Morg 26, Psurlon 25, Psurlon 24, JohnBoy 22, Psurlon 21, Psurlon 21, Dag 21
+    Garzak 29 = 20 + 8 (0-9 roll) +1 DEX
+    Meggyn 28 = 20 + 6 (0-9 roll) +2 DEX
+    Morg 26 = 20 + 4 (0-9 roll) +2 DEX
+    Psurlon 25 = 20 + 5 (0-9 roll)
+    Psurlon 24 = 20 + 4 (0-9 roll)
+    JohnBoy 22 = 20 + 2 (0-9 roll)
+    Psurlon 21 = 20 + 1 (0-9 roll), tie broken by 132 (0-199 roll)
+    Psurlon 21 = 20 + 1 (0-9 roll), tie broken by 65 (0-199 roll)
+    Dag 21 = 20 + 1 (0-9 roll), tie broken by 17 (0-199 roll)
+  Psurlon now 62/100 HP (-23)
+Garzak's turn
+Garzak uses Control Body: power check d20 = 9, needs 16 or less -> it works
+    power score 16 = 18 CON - 2 Control Body
+    Control Body lasts 5 rounds (at any caster level)
+Dag's saving throw vs Control Body from Garzak (paralysis/poison/death): d20 = 6 +1 Prayer, its caster's side = 7, needs 5 (85% to save) -> saved
+Garzak attacks Meggyn: d20 = 5, needs 5+ (80%), hits AC 2, target AC 2 -> HIT
+    THAC0 9, +2 difficulty = 7
+  Garzak hits Meggyn for 15: 3d6 = [5 + 5 + 5]
+Garzak attacks Meggyn: d20 = 17, needs 5+ (80%), hits AC -10, target AC 2 -> HIT
+    THAC0 9, +2 difficulty = 7
+  Garzak hits Meggyn for 9: 3d6 = [4 + 1 + 4]
+  Meggyn now 14/74 HP (-15)
+Garzak attacks Meggyn: d20 = 5, needs 3+ (90%), hits AC 0, target AC 2 -> HIT
+    THAC0 9, +2 difficulty, +2 off-hand and other = 5
+  Garzak hits Meggyn for 6: 3d8 = [2 + 2 + 2]
+  Meggyn now 5/74 HP (-9)
+  Meggyn now 0/74 HP (-5)
+Meggyn falls Out Cold, bleeding at -1 HP (dies at -10)
+Morg's turn
+Chosen with Tab: Psurlon (62 HP), needs 16+ (25%) - Enter attacks it
+Morg attacks Psurlon with Wooden Quarterstaff +1 (1d6+1): d20 = 20 (natural 20), needs 16+ (25%), hits AC -4, target AC 0 -> HIT
+    THAC0 18, +1 Prayer, +1 weapon = 16
+  Morg hits Psurlon for 5: 1d6 = [3] +1 weapon +1 Prayer
+  Psurlon now 57/100 HP (-5)
+Psurlon attacks Dag: d20 = 8, hits on anything but a 1 (95%), hits AC 1, target AC 9 -> HIT
+    THAC0 11, +2 difficulty = 9
+  Psurlon hits Dag for 7: 3d4 = [2 + 3 + 2]
+Psurlon's turn
+Psurlon attacks Dag: d20 = 8, hits on anything but a 1 (95%), hits AC 1, target AC 9 -> HIT
+    THAC0 11, +2 difficulty = 9
+  Psurlon hits Dag for 11: 3d4 = [3 + 4 + 4]
+  Dag now 46/68 HP (-7)
+Psurlon attacks Dag: d20 = 13, hits on anything but a 1 (95%), hits AC -6, target AC 9 -> HIT
+    THAC0 11, +2 difficulty, +2 off-hand and other = 7
+  Psurlon hits Dag for 6: 2d8 = [4 + 2]
+  Dag now 35/68 HP (-11)
+Psurlon uses Psychic Crush: power check d20 = 10, needs 13 or less -> it works
+    power score 13 = 17 WIS - 4 Psychic Crush
+  Dag now 29/68 HP (-6)
+Psurlon's turn
+Psychic Crush damage: 1d8 = [1] = 1
+  Dag's psionic defence (WIS - 7): d11 = 8, needs over 10 (the attacker's power check d20) -> not resisted
+Dag's saving throw vs Psychic Crush from Psurlon (paralysis/poison/death): d20 = 20 (natural 20) -> saved: no damage (not 1)
+Psurlon attacks Dag: d20 = 17, hits on anything but a 1 (95%), hits AC -8, target AC 9 -> HIT
+    THAC0 11, +2 difficulty = 9
+  Psurlon hits Dag for 9: 3d4 = [3 + 2 + 4]
+Psurlon attacks Dag: d20 = 14, hits on anything but a 1 (95%), hits AC -5, target AC 9 -> HIT
+    THAC0 11, +2 difficulty = 9
+  Psurlon hits Dag for 4: 3d4 = [1 + 1 + 2]
+  Dag now 20/68 HP (-9)
+Psurlon attacks Dag: d20 = 8, hits on anything but a 1 (95%), hits AC -1, target AC 9 -> HIT
+    THAC0 11, +2 difficulty, +2 off-hand and other = 7
+  Psurlon hits Dag for 11: 2d8 = [4 + 7]
+  Dag now 16/68 HP (-4)
+  Dag now 5/68 HP (-11)
+JohnBoy's turn
+Chosen with Tab: Psurlon (57 HP), Wooden Trikal +1 needs 3+ (90%), from behind 2+ (95%); Wooden Bow needs 9+ (60%) - Enter attacks it
+JohnBoy attacks Psurlon with Wooden Trikal +1 (1d10+1): d20 = 10, needs 3+ (90%), hits AC -7, target AC 0 -> HIT
+    THAC0 10, +1 Prayer, +4 STR, +1 weapon, +1 specialized = 3
+  JohnBoy hits Psurlon for 23: 2d6 = [6 + 4] +1 weapon +2 specialized (2d6 instead of 1d10: a large target) +9 STR 21 +1 Prayer
+JohnBoy attacks Psurlon with Wooden Trikal +1 (1d10+1): d20 = 11, needs 3+ (90%), hits AC -8, target AC 0 -> HIT
+    THAC0 10, +1 Prayer, +4 STR, +1 weapon, +1 specialized = 3
+  JohnBoy hits Psurlon for 16: 2d6 = [2 + 1] +1 weapon +2 specialized (2d6 instead of 1d10: a large target) +9 STR 21 +1 Prayer
+  Psurlon now 34/100 HP (-23)
+Chosen with Tab: Psurlon (100 HP), Wooden Trikal +1 needs 3+ (90%); Wooden Bow needs 9+ (60%) - Enter attacks it
+  Psurlon now 18/100 HP (-16)
+Psurlon's turn
+Psurlon uses Enhanced Strength: power check d20 = 3, needs 14 or less -> it works
+    power score 14 = 17 WIS - 3 Enhanced Strength
+Enhanced Strength on Psurlon
+Psurlon attacks Dag: d20 = 11, hits on anything but a 1 (95%), hits AC -8, target AC 9 -> HIT
+    THAC0 11, +6 STR, +2 difficulty = 3
+  Psurlon hits Dag for 24: 3d4 = [4 + 4 + 4] +12 STR 24
+  Dag now 0/68 HP (-5)
+Dag has died
+Psurlon attacks Morg: d20 = 12, hits on anything but a 1 (95%), hits AC -9, target AC 6 -> HIT
+    THAC0 11, +6 STR, +2 difficulty = 3
+  Psurlon hits Morg for 19: 3d4 = [1 + 2 + 4] +12 STR 24
+Psurlon attacks Morg: d20 = 16, hits on anything but a 1 (95%), hits AC -15, target AC 6 -> HIT
+    THAC0 11, +6 STR, +2 difficulty, +2 off-hand and other = 1
+  Psurlon hits Morg for 26: 2d8 = [6 + 8] +12 STR 24
+  Morg now 30/49 HP (-19)
+  Morg now 4/49 HP (-26)
+Psurlon's turn
+Psurlon uses Enhanced Strength: power check d20 = 10, needs 14 or less -> it works
+    power score 14 = 17 WIS - 3 Enhanced Strength
+Enhanced Strength on Psurlon
+Psurlon attacks Morg: d20 = 14, hits on anything but a 1 (95%), hits AC -11, target AC 6 -> HIT
+    THAC0 11, +6 STR, +2 difficulty = 3
+  Psurlon hits Morg for 19: 3d4 = [2 + 2 + 3] +12 STR 24
+  Morg now 0/49 HP (-4)
+Morg has died
+Psurlon attacks JohnBoy: d20 = 10, hits on anything but a 1 (95%), hits AC -7, target AC 5 -> HIT
+    THAC0 11, +6 STR, +2 difficulty = 3
+  Psurlon hits JohnBoy for 19: 3d4 = [2 + 3 + 2] +12 STR 24
+  JohnBoy now 101/120 HP (-19)
+Psurlon attacks JohnBoy: d20 = 5, hits on anything but a 1 (95%), hits AC -4, target AC 5 -> HIT
+    THAC0 11, +6 STR, +2 difficulty, +2 off-hand and other = 1
+  Psurlon hits JohnBoy for 20: 2d8 = [1 + 7] +12 STR 24
+Round 3: Psurlon 29, JohnBoy 29, Psurlon 27, Psurlon 25, Garzak 25, Psurlon 20
+    Psurlon 29 = 20 + 9 (0-9 roll), tie broken by 166 (0-199 roll)
+    JohnBoy 29 = 20 + 9 (0-9 roll), tie broken by 130 (0-199 roll)
+    Psurlon 27 = 20 + 7 (0-9 roll)
+    Psurlon 25 = 20 + 5 (0-9 roll), tie broken by 154 (0-199 roll)
+    Garzak 25 = 20 + 4 (0-9 roll) +1 DEX, tie broken by 87 (0-199 roll)
+    Psurlon 20 = 20 + 0 (0-9 roll)
+Meggyn bleeds, now at -2
+  JohnBoy now 81/120 HP (-20)
+Psurlon's turn
+Psurlon uses Control Body: power check d20 = 11, needs 15 or less -> it works
+    power score 15 = 17 CON - 2 Control Body
+    Control Body lasts 5 rounds (at any caster level)
+JohnBoy's saving throw vs Control Body from Psurlon (paralysis/poison/death): d20 = 7 +1 Prayer, its caster's side +2 CON 21 = 10, needs 7 (85% to save) -> saved
+Psurlon attacks JohnBoy: d20 = 12, hits on anything but a 1 (95%), hits AC -9, target AC 5 -> HIT
+    THAC0 11, +6 STR, +2 difficulty = 3
+  Psurlon hits JohnBoy for 21: 3d4 = [2 + 4 + 3] +12 STR 24
+Psurlon attacks JohnBoy: d20 = 19, hits on anything but a 1 (95%), hits AC -16, target AC 5 -> HIT
+    THAC0 11, +6 STR, +2 difficulty = 3
+  Psurlon hits JohnBoy for 20: 3d4 = [4 + 3 + 1] +12 STR 24
+  JohnBoy now 60/120 HP (-21)
+  JohnBoy now 40/120 HP (-20)
+JohnBoy's turn
+Chosen with Tab: Psurlon (100 HP), needs 3+ (90%) - Enter attacks it
+JohnBoy attacks Psurlon with Wooden Trikal +1 (1d10+1): d20 = 3, needs 3+ (90%), hits AC 0, target AC 0 -> HIT
+    THAC0 10, +1 Prayer, +4 STR, +1 weapon, +1 specialized = 3
+  JohnBoy hits Psurlon for 20: 2d6 = [3 + 4] +1 weapon +2 specialized (2d6 instead of 1d10: a large target) +9 STR 21 +1 Prayer
+JohnBoy attacks Psurlon with Wooden Trikal +1 (1d10+1): d20 = 10, needs 3+ (90%), hits AC -7, target AC 0 -> HIT
+    THAC0 10, +1 Prayer, +4 STR, +1 weapon, +1 specialized = 3
+  JohnBoy hits Psurlon for 23: 2d6 = [4 + 6] +1 weapon +2 specialized (2d6 instead of 1d10: a large target) +9 STR 21 +1 Prayer
+  Psurlon now 80/100 HP (-20)
+  Psurlon now 57/100 HP (-23)
+Psurlon uses Mental Barrier: power check d20 = 1, needs 15 or less (a 1 always works) -> it works
+    power score 15 = 17 WIS - 2 Mental Barrier
+Psurlon's turn
+Psurlon attacks JohnBoy: d20 = 12, needs 4+ (85%), hits AC -3, target AC 5 -> HIT
+    THAC0 11, +2 difficulty = 9
+  Psurlon hits JohnBoy for 10: 3d4 = [3 + 4 + 3]
+Psurlon attacks JohnBoy: d20 = 9, needs 4+ (85%), hits AC 0, target AC 5 -> HIT
+    THAC0 11, +2 difficulty = 9
+  Psurlon hits JohnBoy for 8: 3d4 = [2 + 4 + 2]
+  JohnBoy now 30/120 HP (-10)
+  JohnBoy now 22/120 HP (-8)
+Psurlon's turn
+Psurlon uses Mental Barrier: power check d20 = 17, needs 15 or less -> it fails
+    power score 15 = 17 WIS - 2 Mental Barrier
+Psurlon attacks JohnBoy: d20 = 12, hits on anything but a 1 (95%), hits AC -9, target AC 5 -> HIT
+    THAC0 11, +6 STR, +2 difficulty = 3
+  Psurlon hits JohnBoy for 16: 3d4 = [1 + 1 + 2] +12 STR 24
+Psurlon attacks JohnBoy: d20 = 2, hits on anything but a 1 (95%), hits AC 1, target AC 5 -> HIT
+    THAC0 11, +6 STR, +2 difficulty = 3
+  Psurlon hits JohnBoy for 20: 3d4 = [3 + 1 + 4] +12 STR 24
+  JohnBoy now 6/120 HP (-16)
+  JohnBoy now 0/120 HP (-6)
+JohnBoy has died
+Fight lost, with the whole party down: 3 rounds, 0 kills; the party dealt 131 damage and took 311
+    Meggyn: 1 of 1 attacks hit, 6 dealt, took 74
+    Dag: 0 of 2 attacks hit, took 68
+    Morg: 1 of 2 attacks hit, 5 dealt, took 49
+    JohnBoy: 6 of 6 attacks hit, 120 dealt, took 120
+Prayer ends on JohnBoy
+Enhanced Strength ends on Psurlon, Psurlon
