@@ -65,6 +65,12 @@ def race_bottom(widths, e):
     return y + sum(text_height(widths, t) for t in texts)
 
 
+def class_bottom(widths, e):
+    """Where draw_board()'s blocks of one class end: its name and text, "Needs" and what it needs."""
+    return (TOP + 2 * 7 * SCALE + (3 + 4 + 2) * SCALE
+            + text_height(widths, e["text"]) + text_height(widths, e["need"]))
+
+
 @unittest.skipUnless(FOLDER, "needs DSUN_SL or DSUN_WOTR (the game's font)")
 class RacePanelFitsTests(unittest.TestCase):
     def test_every_race_fits_whole_at_the_boards_size(self):
@@ -74,6 +80,14 @@ class RacePanelFitsTests(unittest.TestCase):
                 self.assertLessEqual(race_bottom(widths, e), BOTTOM,
                                      "%s's panel would lose its notes' last part or shrink its font: "
                                      "shorten its Races paragraph or notes" % e["title"])
+
+    def test_every_class_fits_whole_at_the_boards_size(self):
+        widths = glyph_widths(FOLDER)
+        for key, e in creationinfo.entries():
+            if key.startswith("class "):
+                with self.subTest(e["title"]):
+                    self.assertLessEqual(class_bottom(widths, e), BOTTOM,
+                                         "%s's panel would lose its text's last sentences" % e["title"])
 
 
 if __name__ == "__main__":

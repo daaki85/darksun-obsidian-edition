@@ -24,6 +24,8 @@ except ImportError:  # pragma: no cover
 DOS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos")
 TSR, CODE, AWARD, CREATURES, SHEETS, DS, SS = 0x1000, 0x3000, 0x4000, 0x4800, 0x4B00, 0x6000, 0x7000
 BP, FRAME, HANDLE_FRAME = 0x600, 0x7F0, 0x680
+NO_SIDE = 4  # (Shattered Lands' alone: the arena's script gives it to the party for the opening's show)
+WATCHING = 9  # (a member on it, in the lists below)
 OKAY, STUNNED, OUT_COLD, DYING, DEAD, ANIMATED, STONE, GONE = range(1, 9)
 
 
@@ -114,7 +116,7 @@ class Rules(unittest.TestCase):
         for value in (find, count):
             mu.mem_write(linear[value], b"\xcb")
         for k, (status, side) in enumerate(members):
-            self.creature(mu, game, k, status, game.sides[side])
+            self.creature(mu, game, k, status, NO_SIDE if side == WATCHING else game.sides[side])
         self.creature(mu, game, foe, DEAD, game.sides[2])
         mu.mem_write(SHEETS * 16 + (foe + 1) * game.sheets[1] + 4, struct.pack("<I", worth))
 
@@ -156,6 +158,11 @@ class Rules(unittest.TestCase):
                 self.assertEqual(self.kill(name, 1000, [(OKAY, 0)] * 4), [250] * 4)
                 self.assertEqual(self.kill(name, 1000, [(OKAY, 0), (STUNNED, 0), (OUT_COLD, 0), (DYING, 0)]), [250] * 4)
                 self.assertEqual(self.kill(name, 1000, [(OKAY, 0), (OKAY, 1), (OUT_COLD, 1), (OKAY, 0)]), [250] * 4)
+
+    def test_a_show_pays_nobody(self):
+        """The arena's opening, which the party only watches, on no side: nothing for the rampager (issue 1970)."""
+        self.assertEqual(self.kill("sl", 10000, [(OKAY, WATCHING)] * 4), [0] * 4)
+        self.assertEqual(self.kill("sl", 270, [(OKAY, WATCHING), (DEAD, WATCHING)]), [0, 0])
 
     def test_the_deads_part_goes_to_the_others(self):
         for name in GAMES:
@@ -230,6 +237,16 @@ class Rules(unittest.TestCase):
                 self.assertEqual(self.aid_ends(name, -3, 48, one, 4), -3)
                 self.assertEqual(self.aid_ends(name, 52, 48, one, 4, effect=extra + 1), 52)  # (another effect's end)
                 self.assertEqual(self.aid_ends(name, 52, 48, one[:1], 9), 52)  # (someone else's)
+
+    def test_life_draining(self):
+        """Life Draining's hour over (The Complete Psionics Handbook, p. 52): what is over the most goes, Aid's stays."""
+        for (name, game), drain in zip(GAMES.items(), (146, 243)):
+            extra, aid, touch = game.aid
+            with self.subTest(name):
+                one = [(2, drain, extra, 3, 6)]
+                self.assertEqual(self.aid_ends(name, 54, 48, one, 3), 48)
+                self.assertEqual(self.aid_ends(name, 40, 48, one, 3), 40)
+                self.assertEqual(self.aid_ends(name, 60, 48, one + [(2, aid, extra, 4, 8)], 3), 56)
 
     def test_aid_beside_another(self):
         """What a second Extra Hit Points gave stays until its own end; Vampiric Touch's end is as it was."""

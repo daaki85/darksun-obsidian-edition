@@ -51,6 +51,7 @@ as it is).
   Each way back into the pens shut it once more, for good: it was drawn open, and the button did
   nothing. Now it shuts once and stays as the button leaves it; a save where it is shut so has it
   open again.
+- Alagorn's goodbye offered his wand and the obelisk gem at every visit after he had given them; now he only says goodbye.
 
 ElWardoLoco (Preserver Engine) found these:
 - Gedron's Mayor and the Lava Rift hermit announce 4,000 XP without paying it.
@@ -752,6 +753,9 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + _heard_awards() + RESTO
     # Don't offer the question that sends him looking for an Alliance contact.
     Repair(5, 0xBF0, _flag(20), gpl.encode_op((0x16, [
         ("expr", [("var", 141, 29), "==", ("n", 0)]), ("var", 14, 20)])), "Semyon: already a member"),
+    # Global 728: he has given his wand and the obelisk gem. His farewell offered both again all the same (issue 1947)
+    Repair(211, 0x5F6, bytes.fromhex("130681"), bytes((JUMP,)) + bytes.fromhex("05f9"),
+           "Alagorn: his wand and the obelisk gem aren't offered again"),
     Repair(41, 0x1D, bytes.fromhex("66090900c8"), bytes.fromhex("6600010029"),
            "Darkhold: the wyvern scene's creature keeps its look text"),
     Repair(195, 0x2B, bytes.fromhex("650909"), bytes.fromhex("65033b"),

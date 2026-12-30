@@ -81,6 +81,7 @@ VEC_UNSEEN    equ 0xF6  ; UNSEEN (103EAh: the line test's clear line: no shot at
 VEC_FLESH_ROLL equ 0xF7 ; FLESH_ROLL (61E84h: a power check that worked: its d20 chooses Flesh Armor's armour)
 VEC_FLESH_KEEP equ 0xF8 ; FLESH_KEEP (619C0h: a kept-up power put on again for a round)
 VEC_FLESH_LEVEL equ 0xF9 ; FLESH_LEVEL (85CA6h: the AC routine, Flesh Armor's level)
+VEC_FOE_WAY   equ 0xFA  ; FOE_WAY (25FB2h: a square beside a foe and how far it is, for the walk to strike the foe)
 VEC_PICK_LIST equ 0xF1  ; PICK_LIST (93246h: CHOOSE A SPELL's page: none of a level the reader's INT has full)
 VEC_TWO_HANDED equ 0xE4 ; TWO_HANDED (77976h, 77A0Dh: an item type's two-handed bit in the inventory: not a half-giant's with RULE_HALF_GIANT)
 VEC_OFF_HAND  equ 0xE2  ; OFF_HAND (5CEE8h: the attacks a round stored: one in the off hand with RULE_TWO_WEAPONS)
@@ -12165,7 +12166,8 @@ th_cast:
         pop bx
         pop ax
         ret
-th_missiles db 18, 53, 121, 169, 33              ; Acid Arrow, Pebble to Boulder, Magic Stone, Condense, Minute Meteors
+th_missiles db 18, 53, 121, 169, 33, 238         ; Acid Arrow, Pebble to Boulder, Magic Stone, Condense, Minute Meteors,
+                                                 ;   Ballistic Attack
 th_touches  db 3, 10, 38, 118, 149, 171, 179, 195 ; Chill Touch, Shocking Grasp, Vampiric Touch, Cause Light
 TH_SPELLS equ $ - th_missiles                     ;   Wounds, Cause Disease, Cause Serious, Poison, Cause Critical
 th_call   dw 0, 0
@@ -25048,14 +25050,22 @@ POINTER_FILE db "D:\POINTER.BIN", 0 ; (CP_DATA's file, read as the helper loads)
 
 ; SPEECH_WAIT (site 172): "or al,al / jnz 69BDDh" (69BE2h; 4 bytes) in the wait while a narration plays
 ; (AL 1: still playing): the arrow drawn, and a click stops the speech and ends the wait; else the "jnz".
+; Also in the wait for a map scene's voice (22414h, the way back VOICE_IP), where the game's own arrow is
+; on the screen: none drawn there, and the driver's ranges left alone.
+VOICE_IP     equ 0x22417 - 0x217F0
 speech_wait:
         sti
         or al, al
         jz .done
+        push bp
+        mov bp, sp
+        cmp word [bp + 2], VOICE_IP
+        pop bp
+        je .voice
         mov byte [cs:cp_always], 0
         call cine_check
         jc .skip
-        push bp
+.wait:  push bp
         mov bp, sp
         sub word [bp + 2], SW_BACK
         pop bp
@@ -25071,6 +25081,14 @@ speech_wait:
         popa
 .done:  call cine_hide
         iret
+.voice: pusha
+        call cine_presses               ; (ZF: none)
+        popa
+        jz .on
+        cmp byte [cs:cine_shown], 0     ; (the presses before the voice let go)
+        jne .skip
+.on:    mov byte [cs:cine_shown], 1
+        jmp .wait
 
 ; FLI_KEY (site 173): "test ax,3" (8335Ch; 3 bytes) after a FLI's frame, AX the shift flags (bits 0 and 1
 ; the Shift keys: the "jnz" after it ends the film): the arrow drawn, and a click since the last frame
@@ -25797,7 +25815,6 @@ PANEL_BYTES equ PANEL_W * PANEL_H_MOST
 PAGES_SEG  equ 0x0BF3           ; the page routines' segment (less the load segment: SL's 0980h)
 SHOWN_PAGE equ 0x118E           ; (in it) 1: A400h shown
 STATS_FRESH equ 91              ; BIOS ticks (5 seconds) the Loader may be silent
-L_FRESH    equ 2
 panel_shown db 0
 panel_pseg  dw 0
 panel_page  dw 0
@@ -25853,7 +25870,7 @@ panel_tick:
         mov ax, [es:0x46C]
         mov [cs:map_tick], ax
         mov byte [cs:qs_saving], 0
-        mov byte [cs:overhead], 0       ; (the map's main loop ran: no screen of MAP_KEY's up)
+        shr word [cs:overhead], 8       ; (the map's main loop ran: OVERHEAD_NEXT, then none)
         cmp word [cs:panel_seg], 0
         je .ret
         call on_map
@@ -26144,6 +26161,12 @@ panel_event:
         pop cx
         jae .ret
         mov word [cs:panel_held], 1
+        push ax                         ; (a saved game loading: its picture is up, the panel unseen, though the game's words
+        call bios_now                   ;   are the map's. A press there changed the panel's size (#908): kept from the game
+        sub ax, [cs:map_tick]           ;   alone, not told to the Loader. No pass of the map takes a second)
+        cmp ax, 18
+        pop ax
+        ja .held
         mov [cs:panel_hx], cx
         mov [cs:panel_hy], dx
         inc word [cs:panel_hits]
@@ -26154,29 +26177,16 @@ panel_event:
         and bx, ~1
 .ret:   ret
 
-; PANEL_HERE: ZF set if the panel is on screen over the map (PANEL_SHOWN, ON_MAP) and the map's main loop
-; has run in the last L_FRESH ticks (MAP_TICK, as L_ON_MAP's), for a press on it: a saved game loading keeps
-; SCREEN_IS the map's and PANEL_SHOWN set while its picture is up and the panel unseen, and a click there on
-; + or - changed the panel's size (issue #908). Not SL's PANEL_LIVE page test (the page on show the one the
-; panel was last drawn into): with a window ON_MAP is already clear, and on the map the test could only keep
-; L and a click from a panel on screen (the owner's report in DOSBox-X: L didn't hide it, clicks went to the
-; game). Registers kept.
+; PANEL_HERE: ZF set if the panel is on screen over the map (PANEL_SHOWN, MAP_OPEN), for a press on it. Not by how long ago the
+; map's loop ran: with the computer busy a pass takes longer than a few ticks, and the press walked the party (Recompiled's #497).
+; Not SL's PANEL_LIVE page test (the page on show the one the panel was last drawn into): with a window ON_MAP is already
+; clear, and on the map the test could only keep L and a click from a panel on screen (the owner's report in DOSBox-X: L
+; didn't hide it, clicks went to the game). Registers kept.
 panel_here:
-        cmp byte [cs:panel_shown], 0
-        je .no
-        push ax
-        push es
-        xor ax, ax
-        mov es, ax
-        mov ax, [es:0x46C]
-        sub ax, [cs:map_tick]
-        pop es
-        cmp ax, L_FRESH
-        pop ax
-        ja .no
-        jmp on_map
-.no:    cmp sp, 0                       ; (ZF clear)
-        ret
+        cmp byte [cs:panel_shown], 1    ; (0 or 1)
+        jne .ret
+        call map_open
+.ret:   ret
 
 ; PANEL_DRAW: the picture into the page on show, a plane at a time (DS the game's; registers kept)
 panel_draw:
@@ -26589,17 +26599,14 @@ our_key:                                ; AX a key: CF set (and counted) if it i
 .no:    clc
         ret
 
-; L_ON_MAP: ZF set if L is the Loader's, to hide or open the panel: the panel there, the map's main loop
-; run within the last BIOS tick or two (no window, save name or menu waiting on keys: the game menu's
-; save name box keeps the map the screen on show, and its L was taken while the panel was up,
-; 2026-12-06) and on the map; then the panel on screen, or off and the Loader there; registers kept
+; L_ON_MAP: ZF set if L is the Loader's, to hide or open the panel: the panel there and the map with
+; nothing over it (MAP_OPEN: no window, save name or menu waiting on keys: the game menu's save name
+; box keeps the map the screen on show, and its L was taken while the panel was up, 2026-12-06); then the panel on screen, or off and the Loader there; registers kept
 l_on_map:
         push ax
         cmp word [cs:panel_seg], 0
         je .no
-        call map_fresh
-        ja .no
-        call on_map
+        call map_open
         jne .no
         cmp byte [cs:panel_shown], 1    ; (0 or 1)
         je .out                         ; (on screen: ZF set)
@@ -29356,8 +29363,8 @@ WAY_SIZE      equ 32                ; (WAY_TEXT, right before it: the words and 
 WAY_AREA      equ 30                ;   start in)
 
 ; QS_KEY: (OUR_KEY's) AX a key: CF set, and counted in its word of QS_SEQ, if it is the Loader's quick save
-; or quick load key with the map's main loop run within the last BIOS tick or two (no window, talk or
-; menu waiting on keys) and the map on show, or the loop standing still for a save the Loader asked for (QS_SAVING:
+; or quick load key with the map on show and no window, talk or menu over it (MAP_OPEN), or the map's
+; main loop standing still for a save the Loader asked for (QS_SAVING:
 ; the game's own F5 would switch the sound effects), and the Loader there; else CF clear. Registers kept.
 qs_key:
         push bx
@@ -29371,9 +29378,7 @@ qs_key:
         jne .no
 .ours:  cmp byte [cs:qs_saving], 0
         jne .take
-        call map_fresh
-        ja .no
-        call on_map
+        call map_open
         jne .no
 .take:  call loader_fresh
         jne .no
@@ -30360,11 +30365,11 @@ shine_turn:
 sell_tick  dw 0                         ; tick of the S awaiting the next pass
 sell_asked dw 0                 ; (the SELL_SEQ shown or discarded)
 
-; MAP_KEY: (DSCLOG's) M on the map (its main loop run within the last tick or two, the map the screen on
+; MAP_KEY: (DSCLOG's) M on the map (nothing over it: MAP_OPEN, the map the screen on
 ; show) made O, the game's key for its overhead map, and O there dropped (KEY_NONE, taken by OUR_KEY: M
 ; alone opens it); U and I there left as they are, the game's keys for
 ; the USE and inventory screens (each switches to the other on its own too); OVERHEAD then the key's
-; letter. The same key again with the map's loop not run since (that screen up; PANEL_TICK clears
+; letter. The same key again with that screen up (MAP_OPEN no more; PANEL_TICK clears
 ; OVERHEAD) made Escape, the key that closes it; U or I on the other screen of the two, left as it is,
 ; moves OVERHEAD to it, and any other key there clears it (V's screen, typing...): AX the key, changed or
 ; kept; others kept. (A peek and the read after it give the same: OVERHEAD changes only on the read,
@@ -30379,9 +30384,11 @@ KEY_O       equ 0x186F
 KEY_SHIFT_O equ 0x184F
 KEY_NONE    equ 0xFFFF            ; (MAP_KEY's O on the map: taken by OUR_KEY, the game never sees it)
         SHARED_key_clock
+        SHARED_map_open
         SHARED_map_key
 mk_read db 0                    ; (1 when MAP_KEY's key is being read, 0 when peeked at)
 overhead db 0                   ; ('m', 'u' or 'i': the screen its key opened, 0 none)
+overhead_next db 0             ; (what OVERHEAD is after one more pass of the map's main loop)
 
 qs_call     dd 0
 quick_saves dw 0                ; (saves and loads made, for a look in play)
@@ -35018,7 +35025,20 @@ flesh_keep:
 flesh_level:
         push word flesh_level_far
         jmp tail_site
+foe_way:                                ; (25FB2h, over "mov dx,ax": SHARED_foe_ways)
+        push es
+        mov es, [cs:far_seg]
+        push word foe_way_far
+        jmp tail_site
 section tail
+foe_way_far:
+        push ax
+        call foe_way_t
+        mov dx, ax
+        pop ax
+        pop es
+        iret
+        SHARED_foe_ways di, [bp - 2], FAR_CLICK_NEAR
 flesh_roll_far:
         call flesh_roll_t
         iret
@@ -35096,7 +35116,7 @@ berserk_end:
         cmp word [bp + 2], BZ_KILL_BACK
         pop bp
         je .kill
-        SHARED_aid_ends -EFFECTS_GAP, EFFECTS_BASE, EFFECTS_COUNT, 34, 127, FIGHTERS_SEG, FIGHTERS_OFF, CREATURES_PTR, CREATURE_SIZE, SHEETS_PTR, SHEET_SIZE, aid_ended
+        SHARED_aid_ends -EFFECTS_GAP, EFFECTS_BASE, EFFECTS_COUNT, 34, 127, FIGHTERS_SEG, FIGHTERS_OFF, CREATURES_PTR, CREATURE_SIZE, SHEETS_PTR, SHEET_SIZE, aid_ended, 243
         push bx
         mov bx, BZ_END_TAIL
         cmp word [bp + 8], BZ_BERSERK
@@ -36647,6 +36667,7 @@ all_vectors:
         vector VEC_FLESH_ROLL, flesh_roll
         vector VEC_FLESH_KEEP, flesh_keep
         vector VEC_FLESH_LEVEL, flesh_level
+        vector VEC_FOE_WAY, foe_way
 VECTORS equ ($ - all_vectors) / 3
 
 ; ---- THE IMAGE'S PARTS: the segment (to IMAGE_END), the tail, the install; each a whole number of

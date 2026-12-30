@@ -902,7 +902,13 @@ class LoaderTests(unittest.TestCase):
                              (85, 85, True), (19, 56, False),
                              (93, 16, True), (93, 18, True), (93, 29, True), (93, 33, False),  # (the templars' hall)
                              (8, 75, True), (18, 88, True), (18, 93, False), (23, 85, False),  # (the bath house)
-                             (82, 60, True), (52, 36, True), (75, 30, True), (75, 38, False), (92, 82, False)):
+                             (82, 60, True), (52, 36, True), (75, 30, True), (75, 38, False), (92, 82, False),
+                             # (the street behind the houses, then the rooms and doorways next to it)
+                             (90, 37, False), (90, 38, False), (102, 41, False), (82, 47, False), (112, 47, False),
+                             (70, 25, False), (55, 28, False), (7, 32, False), (7, 71, False), (18, 76, False),
+                             (65, 81, False), (84, 81, False), (93, 85, False), (110, 81, False), (119, 56, False),
+                             (73, 2, False), (90, 43, True), (90, 47, True), (102, 44, True), (102, 47, True),
+                             (73, 10, True), (60, 5, True), (84, 90, True), (93, 90, True), (112, 55, True)):
             with self.subTest(x=x, y=y):
                 gd.pos = (x * 16 + 8, y * 16 + 8)
                 self.assertEqual(nt.under_sky(gd), not indoor)

@@ -28,8 +28,8 @@ TEXTS: Dict[int, str] = {
     197: "CAT'S GRACE:  Raises the target's dexterity by 1 to 6 pts. Maximum dexterity is 24.",
     # (seven lines fill the box: an eighth spills over its bottom edge)
     # (Body Weaponry's or Animal Affinity's dice: "a psionic power's")
-    198: "ERDLU CLAW:  Gives talons. Unarmed attacks do 1d6+1 and hit as a +1 weapon. Psionic claws and blades "
-         "do 1 more. No help to a thri-kreen's bite. Lasts 5 rounds per level.",
+    198: "ERDLU CLAW:  For 5 rounds per level, unarmed attacks do 1d6+1 or more and hit as a +1 weapon. Psionic "
+         "claws and blades do 1 more. No help to a thri-kreen's bite.",
     199: "FOGBOLT:  A bolt of fog clings to one creature: -3 to hit and Armor Class 2 worse for "
          "2 to 8 rounds. A saving throw negates it.",
     200: "REFLECTED IMAGE:  An image of the caster moves with it: an attack may strike the "
@@ -41,8 +41,8 @@ TEXTS: Dict[int, str] = {
     # Slay Living's own text says 3 to 17 (the book's 2d8+1): the game does half of 4d8
     137: "SLAY LIVING:  Kills one target. If the target makes its save it suffers 2 to 16 pts of "
          "damage.",
-    203: "HEAL:  Cures all damage, disease and blindness of one target.",
-    204: "HARM:  Leaves one target with only 1 to 4 hit points. No saving throw.",
+    203: "HEAL:  Restores all hit points of one target. Cures disease, blindness and Feeblemind.",
+    204: "HARM:  Leaves one target diseased and with only 1 to 4 hit points. No saving throw.",
     205: "BLADE BARRIER:  Creates a wall of whirling blades. Inflicts 8 to 64 pts of damage on "
          "creatures in or passing through it, unless they save.",
     206: "WALL OF THORNS:  Creates a wall of thorns. Inflicts 8 pts plus the target's AC in damage "
@@ -134,8 +134,22 @@ MANUAL_TEXTS: Dict[int, str] = {
          "fail their save take 1 point and flee in fear for 2 rounds per level.",
     # (what the game does, and the Complete Psionics Handbook's: the maker uses no other power, anyone
     # else in it must beat the static)
-    171: "SYNAPTIC STATIC:  Others nearby must beat the psionicist in a contest to use psionics. The "
-         "psionicist can use no other power while it lasts.",
+    171: "SYNAPTIC STATIC:  Anyone within 90 yards, friends too, must beat the psionicist in a contest to use "
+         "psionics. The psionicist can use no other power.",
+    # (psionicbook: these powers by the Complete Psionics Handbook)
+    141: "PROJECT FORCE:  This ranged psychokinetic \"punch\" does 1 to 6 pts of damage, plus the AC of the "
+         "targeted creature. A save halves it.",
+    142: "BALLISTIC ATTACK:  Hurls a small object at one creature. It must roll to hit, and does 1 to 6 pts of "
+         "damage.",
+    144: "INERTIAL BARRIER:  Elastic air guards all within 3 yards. Missiles, fire, acid, gas and some breath "
+         "weapons lose a roll of their own damage dice.",
+    146: "ENERGY CONTAINMENT:  For 10 rounds a save stops all damage from fire, cold and electricity, with the "
+         "roll doubled. A failed save halves it.",
+    147: "LIFE DRAINING:  Drains up to 6 hit points from another creature and heals the psionicist. Points left "
+         "over stay for an hour, up to 10 above full health.",
+    156: "GRAFT WEAPON:  Makes the weapon in the psionicist's hand part of the body: +1 to hit and +1 damage.",
+    168: "MIND BAR:  Stops 3 in 4 spells and powers on the psionicist's mind, such as charm, feeblemind and "
+         "domination.",
 }
 
 # Creature size as in AD&D (game.RULE_SIZE): the person spells don't take on a large target. And the

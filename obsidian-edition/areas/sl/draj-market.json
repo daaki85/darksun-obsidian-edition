@@ -5002,7 +5002,7 @@
           ]
         }
       ],
-      "caught": {"actions": [{"say": "If you're hungry, say so! Don't steal from me!"}]}
+      "caught": {"actions": [{"say": "If you're hungry, ask me! Don't steal from me!"}]}
     },
     {
       "at": [784, 416, 205],

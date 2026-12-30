@@ -39,7 +39,7 @@ KEPT: Dict[str, Tuple[str, str]] = {
     "gaze reflection": ("", "gaze attacks turn back on the attacker"),
     "detect invisibility": ("", "you see invisible foes"),
     "protection from normal missiles": ("", "missiles that aren't magical do no harm"),
-    "inertial barrier": ("", "half damage from breath weapons, missiles, acid and gas"),
+    "inertial barrier": ("", "missiles, fire, acid and gas lose a roll of damage, 3 yards around"),
     "biofeedback": ("", "AC 1 better, and 2 less damage from each attack"),
     "displacement": ("", "AC 2 better"),
     "mind bar": ("", "75% resistance to spells on the mind"),
@@ -107,7 +107,7 @@ def _own(rec: bytes, item_type: int, plus: int, mod) -> Tuple[int, str, List[Row
     from . import ravlog
     ring, cloak = ((game.RING_TYPE, game.CLOAK_TYPE) if mod is int else (ravlog.PROT_RING, ravlog.PROT_CLOAK))
     if plus > 0 and item_type == ring:  # (its save counts with any armor; of two, game.protection takes the better)
-        return plus, "", [(AC, f"{plus}, or none with magical armor"), ("With another", "Only the better ring counts")]
+        return plus, "", [(AC, f"{plus}, or none with magical armor"), ("Of two rings", "Only the better one counts")]
     if plus > 0 and item_type == cloak:
         return plus, "", [(AC, str(plus)), ("Not with", "A shield, or armor that is metal or magical")]
     if item_type == mod(game.ROBE_TYPE):
@@ -156,7 +156,7 @@ def rows(gd, rec: bytes, typ: bytes, name: str, blurb: str = "") -> List[Row]:
     elif sequel and obj in PROMERE:
         out.append(("Movement", f"-{PROMERE[obj]}"))
     elif sequel and item_type == BLOODLETTER:
-        out.append(("Cursed", "AC 4 worse while held"))
+        out.append(("Cursed", "AC 4 worse while held, but never above 10"))
     elif sequel and power == RAV_MOVEMENT:
         out += [("Movement", f"+{charges}")] if charges else []
     elif first <= power < first + len(game.ABILITY_NAMES):
@@ -199,7 +199,7 @@ def rows(gd, rec: bytes, typ: bytes, name: str, blurb: str = "") -> List[Row]:
         out.append(("Light", light))
     if _is(rec, sequel, lightart.DARK_LANTERN):
         out += [("While worn", "Magical darkness around you, by day too"),
-                ("In the dark", "Everyone has -4 to hit and AC 4 worse. No one can shoot or backstab")]
+                ("In the dark", "Anyone in it has -4 to hit and AC 4 worse. No shots, throws or backstabs")]
     elif _is(rec, sequel, METAL_WAND):
         out.append(("Using it", "Detects metal"))
     return out[:ROWS]

@@ -11,7 +11,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import tracker as tracker_module
-from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, monsters, names, prismatic, ravpriest, textlog, wild
+from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, monsters, resistance, names, prismatic, ravpriest, textlog, wild
 from dsloader.dicelog import AcDetail, DiceLog, Entry, KIND_AC, KIND_ROLL, KIND_SAVE
 from dsloader.textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_TEXT, TextBuffer
 from dsloader.tracker import PartyTracker
@@ -455,7 +455,7 @@ class AttackTests(unittest.TestCase):
         for name, expected in ((b"Tanelyv", "lawful good"), (b"Shadow", "chaotic evil")):
             at = rec + game.CREATURE_NAME
             m[at:at+16] = name.ljust(16, b"\0")
-            full = monsters.monster_lines(log.game, tables, STALKER, 4)[1]
+            full = monsters.monster_lines(log.game, tables, STALKER, 4, 0)[1]
             self.assertIn(expected, full[0])
             self.assertEqual(m[sheet + monsters.SHEET_ALIGNMENT], 9)
 
@@ -642,6 +642,120 @@ class BackstabTests(unittest.TestCase):
         self.assertIn("+20 backstab (the dice 5 x5 = 25)", self.backstab(14)[0])
 
 
+class PsionicBookTests(unittest.TestCase):
+    """The powers by the Complete Psionics Handbook (psionicbook)."""
+
+    def test_graft_weapon(self):
+        log = make_game()
+        set_effects(log, [(0, 0, game.GRAFT_EFFECT, 155), (0x29, 0, game.GRAFT_EFFECT, 155)])
+        parent = words(0, 0, 0, 0, 10, 4, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+        e = entry(raw_for(5, 8), dicelog.DICE_SITE, words(0, 0, 1, 8, 0), parent, (0x29, 0, 0, 0),
+                  parent_code=dicelog.WEAPON_DAMAGE_RETURN, parent_locals=locals_at(0x28, ma=1))
+        self.assertEqual(log.describe(e), ["  Dag hits Mountain Stalker for 18: 1d8 = [5] +12 STR 24 +1 Graft Weapon"])
+
+    def test_prayer_adds_to_a_blow(self):
+        """The games add a Prayer's 1 to a blow's damage as it lands, or take 1 off: 18 HP went at a hit "for 17" (#1955)."""
+        log = make_game()
+        parent = words(0, 0, 0, 0, 10, 4, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+        e = entry(raw_for(5, 8), dicelog.DICE_SITE, words(0, 0, 1, 8, 0), parent, (0x29, 0, 0, 0),
+                  parent_code=dicelog.WEAPON_DAMAGE_RETURN, parent_locals=locals_at(0x28, ma=1))
+        for caster, line in ((0, "for 18: 1d8 = [5] +12 STR 24 +1 Prayer"), (0x29, "for 16: 1d8 = [5] +12 STR 24 -1 Prayer")):
+            set_effects(log, [(0, caster, game.EFFECT_PRAYER)])
+            self.assertEqual(log.describe(e), ["  Dag hits Mountain Stalker " + line])
+
+    def test_two_blows_under_prayer_none_resisted(self):
+        """Issue 1956: both swords' damage is rolled before the first blow's HP is seen gone. Without Prayer's 1 in the
+        rolls the first blow's loss was the second's roll exactly, and the first was "none of the 15 damage"."""
+        for start, dice, losses in ((31, (2, 3), (16, 15)), (25, (4, 5), (18, 7))):
+            with self.subTest(start=start):
+                log = make_game()
+                set_effects(log, [(0, 0, game.EFFECT_PRAYER)])
+                stalker = CREATURES + STALKER * game.CREATURE_SIZE
+                struct.pack_into("<h", log.guest.mem, stalker, start)
+                log.hp_changes(0.0)
+                parent = words(0, 0, 0, 0, 10, 4, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+                for i, die in enumerate(dice):
+                    # (+12 STR, +1 Prayer: the first roll comes to the first loss)
+                    e = entry(raw_for(die + 1, 8), dicelog.DICE_SITE, words(0, 0, 1, 8, 0), parent, (0x29, 0, 0, 0),
+                              parent_code=dicelog.WEAPON_DAMAGE_RETURN, parent_locals=locals_at(0x28, ma=1))
+                    self.assertIn(f"for {losses[0] + i}: ", log.describe(e, now=1.0 + i / 10)[0])
+                said, hp = [], start
+                for i, loss in enumerate(losses):
+                    hp -= loss
+                    struct.pack_into("<h", log.guest.mem, stalker, hp)
+                    said += log.hp_changes(1.2 + i / 10)
+                self.assertEqual([line.split(" HP ")[-1] for line in said], [f"(-{loss})" for loss in losses])
+
+    def test_inertial_barrier(self):
+        """The barrier's roll of the attacker's dice, against a shot and against a spell; the spell's own roll as ever."""
+        log = make_game()
+        line = ["    Inertial Barrier around Dag: 1d6 = [4] = 4 off the damage"]
+        shot = words(0, 0, 0, 0, 0, 0, 0, 0)
+        for code in (dicelog.BARRIER_SHOT_RETURN, *dicelog.BARRIER_SHOT_STUBS):
+            self.assertEqual(log.describe(entry(raw_for(4, 6), dicelog.DICE_SITE, words(0, 0, 1, 6, 0), shot,
+                                                parent_code=code)), line)
+        for back in dicelog.BARRIER_BACK:
+            spell = words(0, 0, FIREBALL, 5, 0, 0, back)
+            self.assertEqual(log.describe(entry(raw_for(4, 6), dicelog.DICE_SITE, words(0, 0, 1, 6, 0), spell,
+                                                parent_code=dicelog.SPELL_DAMAGE_RETURN)), line)
+        own = log.describe(entry(raw_for(4, 6), dicelog.DICE_SITE, words(0, 0, 1, 6, 0),
+                                 words(0, 0, FIREBALL, 5, 0, 0, 0), parent_code=dicelog.SPELL_DAMAGE_RETURN))
+        self.assertNotIn("Inertial", " ".join(own))
+
+    def test_barrier_named(self):
+        """Its effect is Protection from Normal Missiles': its spell tells which."""
+        log = make_game()
+        struct.pack_into("<H", log.guest.mem, DS * 16 + dicelog.quicksave.SCREEN_IS, dicelog.quicksave.ON_MAP)
+        for now in (0.0, 20.0):  # (the party as it loads, then its start)
+            log.effect_changes(now)
+        set_effects(log, [(0, 0, game.MISSILES_EFFECT, game.BARRIER_SPELL), (1, 0, game.MISSILES_EFFECT, 29)])
+        self.assertEqual(sorted(log.effect_changes(40.0)), [
+            "Dag gives Prot Missile to Daaki: missile attacks miss it",
+            "Inertial Barrier on Dag: " + game.BARRIER_RULE])
+        set_effects(log, [(1, 0, game.MISSILES_EFFECT, 29)])
+        self.assertEqual(log.effect_changes(60.0), ["Inertial Barrier ends on Dag"])
+
+    def test_mind_bar_against_domination(self):
+        for face, end in ((20, "stopped"), (75, "stopped"), (76, "not stopped"), (80, "not stopped")):
+            log = make_game()
+            set_effects(log, [(0x29, 0x29, game.MIND_BAR_EFFECT, 167)])
+            log.game.spell_name = lambda spell: "Domination"
+            e = entry(raw_for(face, 100), dicelog.DICE_SITE, words(0, 0, 1, 100), words(0, 0, 0x29, 158, 9),
+                      parent_code=dicelog.RESISTANCE_ROLL_RETURN)
+            line = log.describe(e)[0]
+            self.assertTrue(line.startswith("Mountain Stalker's Mind Bar stops 75 in 100 against Domination: d100 = "), line)
+            self.assertTrue(line.endswith("-> " + end), line)
+
+    def test_mind_bar_with_an_amulet(self):
+        """Against Domination the Amulet of Magic Resistance's 15 adds to Mind Bar's 75, as in the games."""
+        for roll, end in ((90, "stopped"), (91, "not stopped")):
+            log = make_game()
+            set_effects(log, [(0x29, 0x29, game.MIND_BAR_EFFECT, 167)])
+            log.game.spell_name = lambda spell: "Domination"
+            log.game.wears_type = lambda creature, item_type, slot: item_type == game.MR_AMULET_TYPE
+            self.assertEqual(log._magic_resistance(0x29, 158, roll, 9),
+                             ["Mountain Stalker's Mind Bar stops 90 in 100 (+15 Amulet of Magic Resistance) against "
+                              f"Domination: d100 = {roll} -> {end}"])
+
+    def test_energy_containment(self):
+        log = make_game()
+        set_effects(log, [(0x29, 0x29, game.ENERGY_EFFECT, 145)])
+        log._last_damage = (FIREBALL, 30)
+        log.game.spell_damage = lambda spell: types.SimpleNamespace(sides=6)
+        self.assertIn("needs 14 (70% to save) -> saved: no damage (not 30)", log._save_line(0x29, 0, FIREBALL, 5, 10, 20, 14))
+        self.assertIn("d20 = 10 +10 Energy Containment (the d20 doubled) = 20", log._save_line(0x29, 0, FIREBALL, 5, 10, 20, 14))
+        self.assertIn("-> failed: half damage, 15 of 30", log._save_line(0x29, 0, FIREBALL, 5, 3, 6, 14))
+        self.assertIn("-> failed: full damage", log._save_line(0, 0x29, FIREBALL, 5, 3, 3, 14))
+
+    def test_control_body(self):
+        """-6 for a creature under Control Body, none for one charmed by a spell."""
+        for spell, want in ((game.CONTROL_BODY_SPELL, True), (HOLD_PERSON, False)):
+            log = make_game()
+            set_effects(log, [(0, 1, game.CONTROLLED_EFFECT, spell)])
+            self.assertEqual(log.game.effect_from(0, game.CONTROLLED_EFFECT, game.CONTROL_BODY_SPELL), want)
+            self.assertFalse(log.game.effect_from(1, game.CONTROLLED_EFFECT, game.CONTROL_BODY_SPELL))
+
+
 class HelplessTests(unittest.TestCase):
     """A weapon's blow on a held (Paralyzed) or Out Cold target (the effects' bitset's bit 34, or the
     creature's +1Ch 3): hit whatever the d20, for normal damage, AD&D's held target (RULE_HELD,
@@ -766,7 +880,7 @@ class HelplessTests(unittest.TestCase):
         """RULE_HELD (DSCLOG's HELD_HIT): a helpless target is hit whatever the d20, said under the
         attack; on a target not helpless, the d20 as ever."""
         attack = AttackTests.attack
-        for effects, d20, want in (([(0x29, 2, game.PARALYZED_EFFECT)], 1, "HIT"),
+        for effects, d20, want in (([(0x29, 2, game.PARALYZED_EFFECT)], 1, "HIT (Paralyzed)"),
                                    ([(0x29, 2, game.PARALYZED_EFFECT)], 18, "HIT"),
                                    ([], 1, "miss")):
             log = make_game()
@@ -1748,6 +1862,41 @@ class SaveTests(unittest.TestCase):
             log.game.spell_damage = lambda spell, rule=rule: rule
             self.assertTrue(log.describe(e)[0].endswith("damage: 1d6 = [6] = 6, plus the target's AC"), log.describe(e))
 
+    def force(self, die, total, needed=14, natural=None):
+        """A log with a Project Force's DIE at the stalker told, then its save (a natural 1's has no probe)."""
+        log, spell = make_game(), game.PSIONIC_FIRST + game.PROJECT_FORCE_POWER
+        self.damage_formula(log, spell, 0x01, 0x01, 0x06)
+        log.game.spell_damage = lambda spell: game.SpellDamage(1, 0, 0, 1, 0, 6)
+        log.describe(entry(raw_for(die, 6), dicelog.DICE_SITE, words(0, 0, 1, 6), words(0, 0, spell, 3),
+                           parent_code=dicelog.SPELL_DAMAGE_RETURN), now=1.0)
+        self.assertEqual(log.describe(self.save_roll(log, natural or total, spell=spell), now=1.0), [])
+        if natural != 1:
+            self.assertEqual(log.describe(self.probe(total, needed=needed, spell=spell), now=1.0), [])
+        return log
+
+    def test_project_force_save_counts_the_ac(self):
+        """The save's line has the damage as it lands, with the AC the game adds after the save (issue 1976)."""
+        ac = lambda value, who=0x29: entry(value, frame=words(0, 0, who, who, 1), kind=KIND_AC)
+        for die, total, natural, value, said in (
+                (4, 9, None, 10, "failed: full damage, 14 (4 rolled, AC 10)"),
+                (5, 15, None, 10, "saved: half damage, 7 of 15 (5 rolled, AC 10)"),
+                (4, 1, 1, 10, "failed: full damage, 14 (4 rolled, AC 10)"),
+                (4, 9, None, -3, "failed: full damage, 1 (4 rolled, AC -3)"),
+                (2, 9, None, -3, "failed: full damage, 0 (2 rolled, AC -3)")):
+            log = self.force(die, total, natural=natural)
+            lines = log.describe(ac(value & 0xFFFF), now=1.0)
+            self.assertEqual([line.split(" -> ")[1] for line in lines], [said])
+            self.assertEqual(log._recent_damage[-1][1], max(die + value, 0))  # (what the HP loss is looked for by)
+
+    def test_project_force_save_without_the_ac(self):
+        """No AC after the save (the ring lost it): the line still comes, before the next record's or in a while."""
+        log = self.force(4, 9)
+        self.assertEqual(log.flush(1.5), [])
+        self.assertTrue(log.flush(3.0)[0].endswith("failed: full damage, 4"))
+        log = self.force(4, 9)
+        self.assertTrue(log.describe(entry(5, frame=words(0, 0, 1, 1, 1), kind=KIND_AC), now=1.0)[0].endswith("full damage, 4"))
+        self.assertEqual(log.flush(9.0), [])
+
     def test_acid_each_round(self):
         log = make_game()
         e = [entry(raw_for(f, 4), dicelog.DICE_SITE, words(0, 0, 2, 4), words(0, 0, 0x29, 1),
@@ -1854,7 +2003,7 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.describe(spell(30, 0)), [head + "30, 75 or less strikes an image -> an image is "
                                                       "struck instead and the spell is lost"])
         self.assertEqual(log.describe(spell(76, 1)), [head + "76, 75 or less strikes an image -> the spell gets through"])
-        self.assertEqual(log.describe(spell(5, 0x2A)), [head + "5, a spell from its own side -> no image takes it"])
+        self.assertEqual(log.describe(spell(5, 0x2A)), [head + "5, but the caster is on the same side -> the images don't stop the spell"])
         # the same with its return address taken by the overlay manager: the routine's arguments
         # (target, caster, ..., spell at +12h) and Mirror Images on the target tell it
         trapped = entry(raw_for(40, 100), dicelog.DICE_SITE, words(0, 0, 1, 100),
@@ -2197,6 +2346,22 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.flush(2.5),
                          ["Mountain Stalker magic resistance 50% vs Fireball: d100 = 40 -> resisted"])
 
+    def test_magic_resistance_names_the_barrier(self):
+        """Prismatic Sphere casts Prismatic Wall's spell: the resistance line said Wall and the save after it Sphere (#1939)."""
+        log = make_game()
+        log.game.magic_resistance = lambda target: 25
+        log.game.barrier = lambda spell, target: 109 if (spell, target) == (100, 0x29) else spell
+        log.game.spell_name = {100: "Prismatic Wall", 109: "Prismatic Sphere"}.get
+        self.assertIn("magic resistance 25% vs Prismatic Sphere: d100 = 51 -> not resisted", log._magic_resistance(0x29, 100, 51)[0])
+        self.assertIn("vs Prismatic Wall:", log._magic_resistance(0x2A, 100, 51)[0])
+
+    def test_magic_resistance_at_its_number(self):
+        """A roll equal to the number resists, as in the games (gamepatch and ravager "resist_equal")."""
+        for percent, roll, end in ((50, 50, "resisted"), (50, 51, "not resisted"), (100, 100, "resisted")):
+            log = make_game()
+            log.game.magic_resistance = lambda target: percent
+            self.assertIn(f": d100 = {roll} -> {end}", log._magic_resistance(0x29, FIREBALL, roll)[0])
+
     def test_amulet_of_magic_resistance(self):
         """The Amulet of Magic Resistance at the target's neck: its 15% in the line (AMULET_MR)."""
         log = make_game()
@@ -2205,6 +2370,30 @@ class SaveTests(unittest.TestCase):
         log.describe(self.magic_resistance(10), now=1.0)
         self.assertEqual(log.flush(2.5), ["Mountain Stalker magic resistance 15% (+15 Amulet of Magic Resistance) "
                                           "vs Fireball: d100 = 10 -> resisted"])
+
+    def test_look_shows_the_resistance_spells_meet(self):
+        """Look said the sheet's 25% while spells met 40%, the amulet's 15 counted (issue 1961); Lower Resistance's too. Mind
+        Bar's 75 is against some spells alone, so Look's number leaves it out."""
+        log = make_game()
+        log.game.magic_resistance = lambda target: 25
+        self.assertEqual(resistance.against(log.game, 0x29)[0], 25)
+        log.game.wears_type = lambda creature, item_type, slot: item_type == game.MR_AMULET_TYPE \
+            and slot == game.EQUIP_SLOTS.index("neck")
+        self.assertEqual(resistance.against(log.game, 0x29)[0], 40)
+        self.assertIn("magic resistance 40% (+15 Amulet", log._magic_resistance(0x29, FIREBALL, 22)[0])
+        log.game.spells_manual = lambda: True
+        log.game.effect_amount = lambda owner, effect: 5
+        set_effects(log, [(0x29, 0, game.LOW_RESISTANCE_EFFECT), (0x29, 0, game.MIND_BAR_EFFECT)])
+        self.assertEqual(resistance.against(log.game, 0x29)[0], 5)
+        m = log.guest.mem  # (and the box itself, asked for as the game does)
+        struct.pack_into("<hH", m, CREATURES + STALKER * game.CREATURE_SIZE, 38, STALKER)
+        struct.pack_into("<H", m, HDR + dicelog.TSR_HDR_OFF, 0)
+        struct.pack_into("<HH", m, HDR + dicelog.TSR_LOOK_OFF, 0x300, 0x500)
+        struct.pack_into("<H", m, HDR + dicelog.TSR_TAIL_SEG, (HDR + 0x2000) // 16)
+        struct.pack_into("<H", m, HDR + dicelog.TSR_LOOK_SEQ, 1)
+        struct.pack_into("<H", m, HDR + dicelog.TSR_LOOK_WHO, 0x29)
+        self.assertIn("magic resistance 5%", log._answer_look()[0])
+        self.assertTrue(bytes(m[HDR + 0x300:HDR + 0x340]).startswith(b"\x01MR 5|"))
 
     def test_dice_without_a_spell_are_shown_after_a_while(self):
         log = make_game()
@@ -2659,8 +2848,8 @@ class ManualGroup3Tests(unittest.TestCase):
         self.assertEqual(say(dicelog.MANUAL_DRAIN, 0, 0x29, 5, 172),
                          ["Mountain Stalker drains 1 STR from Dag: Weakened for 2d4 = 5 turns (no save)"])
         self.assertEqual(say(dicelog.MANUAL_TARI, 1, 0x29, 2, 0),
-                         ["Mountain Stalker's bite on Daaki: a d2 brings the disease on a 1, so that the game's 1 in 10 is the manual's 1 in 20: 2 -> no disease"])
-        self.assertIn("-> the disease comes, if a save against poison fails", say(dicelog.MANUAL_TARI, 1, 0x29, 1, 0)[0])
+                         ["Mountain Stalker's bite on Daaki, second roll for the disease: d2 = 2, works on a 1 -> no disease"])
+        self.assertIn("-> a save against poison comes next", say(dicelog.MANUAL_TARI, 1, 0x29, 1, 0)[0])
         self.assertEqual(say(dicelog.MANUAL_DJINN, 0x29, 6, 14, 0),
                          ["Mountain Stalker turns invisible (14 rounds) and makes 6 mirror images of itself"])
         rest = lambda what, *frame: log.describe(entry(what, frame=words(0, 0, *frame), kind=dicelog.KIND_REST))
@@ -2705,6 +2894,25 @@ class ManualGroup3Tests(unittest.TestCase):
         look(52, True, 5.5)
         self.assertEqual(look(40, False, 6.0), ["  Mountain Stalker's 4 extra HP from Aid are gone, now 48/48 HP",
                                                 "  Mountain Stalker now 40/48 HP (-8)"])  # (a wound with its end)
+
+    def test_a_second_aid_with_a_lower_roll(self):
+        """It takes the first one's place: fewer hit points, and no damage (issue 1931)."""
+        from unittest import mock
+        log = self.make()
+        g = log.game
+        combatant = next(c for c, i in g.combatants().items() if i == STALKER)
+        sheet = bytearray(game.SHEET_SIZE)
+        struct.pack_into("<h", sheet, game.SHEET_MAX_HP, 37)
+        def look(hp, now):
+            struct.pack_into("<h", log.guest.mem, CREATURES + STALKER * game.CREATURE_SIZE, hp)
+            with mock.patch.object(g, "effect_records", lambda: [(game.Effect(combatant, 1, 69), 80, 4)]), \
+                    mock.patch.object(g, "sheet", lambda index: bytes(sheet)):
+                return log.hp_changes(now)
+        look(45, 0.5)
+        log._spell_cast(g.AID[1], 1.0)
+        name = g.spell_name(g.AID[1])
+        self.assertEqual(look(42, 1.2), [f"  The new {name} gives Mountain Stalker 5 extra HP in place of 8, now 42/37 HP"])
+        self.assertEqual(look(30, 60.0), ["  Mountain Stalker now 30/37 HP (-12)"])  # (a wound is a wound)
 
     def test_ravager_weapon_lines(self):
         """The trikal's trip and the lotulis' and double spear's second foe (KIND_MANUAL 13, 14)."""
@@ -2788,7 +2996,7 @@ class ManualGroup3Tests(unittest.TestCase):
     def test_second_head_damage(self):
         """The double spear's hit on the second foe shows SF_LESS's 1 less; the lotulis' none, nor a hit
         on another foe."""
-        for spear, target, want in ((1, 0x29, "for 17: 1d8 = [5] +1 weapon +12 STR 24 -1 second head"),
+        for spear, target, want in ((1, 0x29, "for 17: 1d8 = [5] +1 weapon +12 STR 24 -1 second foe"),
                                     (0, 0x29, "for 18: 1d8 = [5] +1 weapon +12 STR 24"),
                                     (1, 0x2A, "for 18: 1d8 = [5] +1 weapon +12 STR 24")):
             log = self.make()
@@ -2819,7 +3027,7 @@ class ManualGroup3Tests(unittest.TestCase):
         log.describe(entry(dicelog.MANUAL_SECOND, frame=words(0, 0, 0x29, 0, 1, 1), kind=dicelog.KIND_MANUAL))
         self.assertTrue(log.describe(attack(18))[0].endswith("-> HIT"))
         self.assertEqual(log.describe(damage),
-                         ["  Dag hits Mountain Stalker for 17: 1d8 = [5] +1 weapon +12 STR 24 -1 second head"])
+                         ["  Dag hits Mountain Stalker for 17: 1d8 = [5] +1 weapon +12 STR 24 -1 second foe"])
         # (a note whose swing was lost from the ring, or was another game's, is not the next hit's either)
         log.describe(entry(dicelog.MANUAL_SECOND, frame=words(0, 0, 0x29, 0, 1, 1), kind=dicelog.KIND_MANUAL))
         log._forget_partial_rolls()
@@ -3020,6 +3228,7 @@ class NewLinesTests(unittest.TestCase):
         # (the newcomer's record after the first one's, or before it: then nobody in a slot reaches the first one's)
         for came_back, other in ((False, STALKER + 1), (True, STALKER + 1), (False, STALKER - 1), (True, STALKER - 1)):
             struct.pack_into("<I", m, SHEETS + other * game.SHEET_SIZE + game.SHEET_XP_VALUE, 800)
+            m[CREATURES + other * game.CREATURE_SIZE + game.CREATURE_SIDE] = game.SIDE_FOES
             tracker.monsters, tracker.kills, tracker.held = {}, [], {}
             holder[0] = STALKER
             with self.subTest(came_back=came_back, other=other), \
@@ -3043,6 +3252,46 @@ class NewLinesTests(unittest.TestCase):
                 self.assertEqual(said, ["Defiler is killed"] if came_back else ["Stalker is killed", "Defiler is killed"])
                 self.assertEqual([(k.name, k.xp) for k in tracker.kills],
                                  [("Defiler", 800)] if came_back else [("Stalker", 500), ("Defiler", 800)])
+
+    def test_a_fallen_ally_is_no_kill(self):
+        """One who fought beside the party (a summoned elemental, House Gazit's Butler) falls: said, but no kill in the
+        fight's summary or the XP line. A foe charmed to the party's side before it fell is a kill."""
+        for side, was, kills in ((1, None, 0), (2, None, 1), (1, 2, 1)):
+            with self.subTest(side=side, was=was):
+                log = make_game()
+                tracker, record = log.tracker, CREATURES + STALKER * game.CREATURE_SIZE
+                struct.pack_into("<h", log.guest.mem, record, 20)
+                log._tally.feed(["Round 1: Dag 25"])
+                for each in (was or side, side):
+                    log.guest.mem[record + game.CREATURE_SIDE] = each
+                    self.assertEqual(tracker._check_monsters(1.0), [])
+                struct.pack_into("<h", log.guest.mem, record, -1)
+                said = tracker._check_monsters(2.0)
+                self.assertEqual(said, ["Mountain Stalker is killed"])
+                log._tally.feed(said)
+                self.assertEqual((log._tally.kills, len(tracker.kills)), (kills, kills))
+
+    def lost_fight(self, seen, clock=lambda t: 1000):
+        """The summary's first line, and when, with the game's flag for a lost fight as SEEN (time: up or not), and its fight
+        flag up all along, as the games leave it."""
+        log, said = make_game(), []
+        log._round_time = 990
+        log._tally.feed(["Round 1: Dag 25"])
+        for now, lost in seen:
+            with mock.patch.object(log.game, "in_combat", return_value=True), mock.patch.object(log.game, "party_lost", return_value=lost), \
+                    mock.patch.object(log.game, "game_time", return_value=clock(now)):
+                said += [(now, line.split(":")[0]) for line in log._tally_end(now)]
+        return said
+
+    def test_a_lost_fight_is_told_by_the_games_own_flag(self):
+        """Codex's 3.0.4 playtest: no summary after a defeat, or "Fight over". The game stands everybody Out Cold up with 1 HP
+        before the defeat window, so a look at the party saw it standing."""
+        lost = "Fight lost, with the whole party down"
+        self.assertEqual(self.lost_fight([(0.0, False), (0.5, True), (1.0, True), (1.6, True), (9.0, True), (9.5, False)]), [(1.6, lost)])
+        # (the window closed at once: the main menu's clock is a new game's)
+        self.assertEqual(self.lost_fight([(0.5, True), (0.7, True), (0.9, False), (5.0, False)], lambda t: 0 if t > 0.8 else 1000), [(0.9, lost)])
+        # (a fight won: the flag up for a moment only)
+        self.assertEqual(self.lost_fight([(0.5, False), (0.6, True), (0.7, False), (5.0, False)]), [])
 
     def test_a_kill_in_a_record_used_again_has_its_own_name(self):
         """Another creature in the same slot and the same record, in the same area: its kill by its own name (issue #1690)."""
@@ -3662,6 +3911,30 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual(log.hp_changes(2.1), ["  Mountain Stalker regains 3 HP, as a mastyrial does each round, now 33 HP"])
         self.assertEqual(log.unhurt(2.1 + dicelog.HIT_WAIT, force=True),
                          ["  Mountain Stalker takes none of the 9 damage: crushing weapons can't hurt a mastyrial"])
+
+    def test_a_poison_heals_nobody(self):
+        """A mastyrial's 3 HP are its body's, not "from Poison (30 damage)" (issue 1949); others' HP aren't a poison's either."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 30)
+        log.hp_changes(0.5)
+        log._spell_cast(177, 1.0)
+        struct.pack_into("<h", m, stalker, 33)
+        self.assertEqual(log.hp_changes(1.1), ["  Mountain Stalker now 33 HP (+3)"])
+        struct.pack_into("<H", m, stalker + dicelog.CREATURE_KIND, 11)
+        log._tables = types.SimpleNamespace(properties=[1 << monsters.MENDS_BIT if k == 11 else 0 for k in range(monsters.KIND_COUNT)])
+        struct.pack_into("<h", m, stalker, 36)
+        self.assertEqual(log.hp_changes(1.2), ["  Mountain Stalker regenerates 3 HP, now 36 HP"])
+        struct.pack_into("<h", m, stalker, 44)
+        log._spell_cast(FIREBALL, 1.3)
+        log.hp_changes(1.3)
+        struct.pack_into("<h", m, stalker, 47)
+        self.assertEqual(log.hp_changes(1.4), ["  Mountain Stalker regenerates 3 HP, now 47 HP"])  # (any spell on)
+        struct.pack_into("<h", m, stalker, 28)
+        log.hp_changes(1.5)
+        struct.pack_into("<h", m, stalker, 36)
+        self.assertEqual(log.hp_changes(1.6), ["  Mountain Stalker regains 8 HP from Fireball, now 36 HP"])  # (not its 3)
 
     def talks(self):
         """A log, who the game says is talked to ([name]), and a conversation with these portraits."""

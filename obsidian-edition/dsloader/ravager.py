@@ -102,6 +102,7 @@ VEC_SCROLL_LEARN, VEC_LEARN_SAID, VEC_LEARN_REFUSED = 0xED, 0xEE, 0xEF  # (DSCLO
 VEC_SITE = 0xF5  # (DSCLOG2's SITE: INT F5h and a byte, the site's number in its SITE_TABLE)
 VEC_UNSEEN = 0xF6  # (DSCLOG2's UNSEEN: no shot at an unseen target in starlight; SITE_TABLE is full)
 VEC_FLESH_ROLL, VEC_FLESH_KEEP, VEC_FLESH_LEVEL = 0xF7, 0xF8, 0xF9  # (DSCLOG2's FLESH ARMOR, the same)
+VEC_FOE_WAY = 0xFA  # (the square beside a foe to walk to, DSCLOG2's FOE_WAY: foeways.py)
 VEC_BLUR_SAVE, VEC_FSHIELD_SAVE = 0xF3, 0xF4  # (DSCLOG2's BLUR_SAVE, FSHIELD_SAVE: the spells as the manual has them)
 VEC_PICK_ANY, VEC_PICK_LIST, VEC_PICK_PAGE = 0xF0, 0xF1, 0xF2  # (DSCLOG2's PICK_ANY, PICK_LIST, PICK_PAGE: preservers' INT at a level up)
 # the effects' records (31 bytes: the name, 29, and the icon), file offset (the load + 3C870h: ravlog's
@@ -1057,8 +1058,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("speech_wait", 0x69BE2, bytes.fromhex("0ac075f7"), _site(172, 4)),
     # A map scene's voices the same (22414h: the same four bytes and the same way back, after 3611h:51h): the
     # routine that plays SPCHn.VOC (222EAh, a script's request 44) keeps the next text box back until the voice
-    # is over, up to 2 minutes 25 seconds in the Verini Temple's meeting, with nothing to end it. Dark Sun
-    # Recompiled only (RECOMPILED_ONLY)
+    # is over, up to 2 minutes 25 seconds in the Verini Temple's meeting, with nothing to end it. No arrow of its own
+    # there (VOICE_IP): the game's stays on the map
     Patch("voice_wait", 0x22414, bytes.fromhex("0ac075f7"), _site(172, 4)),
     # The opening's narration once (the game's own slip): START GAME notes narration 49 in a byte (selector 370h, the
     # load + 3E71h, +4: at 812C9h), a map script's request another, and the loading picture (71E9Eh) plays whatever is
@@ -1119,6 +1120,21 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("flesh_armor_roll", 0x61E84, bytes.fromhex("8a46ff"), bytes((0xCD, VEC_FLESH_ROLL)) + b"\x90"),
     Patch("flesh_armor_keep", 0x619C0, bytes.fromhex("8bc705eb00"), bytes((0xCD, VEC_FLESH_KEEP)) + b"\x90" * 3),
     Patch("flesh_armor_level", 0x85CA6, bytes.fromhex("8bd0b80a00"), bytes((0xCD, VEC_FLESH_LEVEL)) + b"\x90" * 3),
+    # the walk to strike a foe: SL's foe_way
+    Patch("foe_way", 0x25FB2, bytes.fromhex("8bd0"), bytes((0xCD, VEC_FOE_WAY))),
+    # ... and its square may be a corner of the foe's, as SL's walk has it (22339h tries all eight): the sequel's (25EE2h) tried
+    # the four straight sides alone, so with those barred or shut in, the member told to strike stood still, though a blow lands
+    # from a corner. The four corners come after the sides, for a party member (things 0 to 3) no side was found for; a foe's
+    # walk stays as it was. The squares are read from a table now, the last ten bytes in use here: x is from it, y two bytes on
+    Patch("foe_corners", 0x25F53, bytes.fromhex(
+              "33f683fe027d1b8b46ea8946fef7c601007405b80100eb03b8ffff8b7eec03f8eb19f7c601007405b80100eb03b8ffff8b56ea03d08956fe8b7eec"),
+          bytes.fromhex("31f6" "83fe04" "720c"      # xor si,si / 25F55h: cmp si,4 / jb 25F66h (a side)
+                        "807ee900" "756d"           # cmp byte [bp-17h],0 / jne 25FCDh (a square is found)
+                        "837e0c03" "7767"           # cmp word [bp+0Ch],3 / ja 25FCDh (not one of the party)
+                        "2e8a84813998" "0346ea" "8946fe"  # 25F66h: mov al,[cs:si+3981h] / cbw / add ax,[bp-16h] / mov [bp-2],ax
+                        "2e8a847f3998" "0346ec" "89c7" "eb0f"  # mov al,[cs:si+397Fh] / cbw / add ax,[bp-14h] / mov di,ax / jmp 25F8Eh
+                        "ff010000ff01ff0101ff" "9090909090")),
+    Patch("foe_corners_count", 0x25FCD, bytes.fromhex("4683fe047c82"), bytes.fromhex("4683fe087c82")),
     # ... and no psionic power for a feebleminded user (the power check 61D2Eh, after its test that the user
     # has the power, 61D47h; SL's 5D5B4h)
     Patch("feeblemind_psionics", 0x61D47, bytes.fromhex("0bc07505b000"), _site(12, 6)),
@@ -1939,6 +1955,10 @@ PATCHES: Tuple[Patch, ...] = (
               "f7d826894706463b364e26"  # neg ax; mov [es:bx+6],ax; more: inc si; next: cmp si,[264Eh]
               "0f8216ff"  # jb again
               "9090909090")),  # 5 nops
+    # Magic resistance's roll (66EB7h) resists on the number itself too, as in Shattered Lands (gamepatch "resist_equal")
+    Patch("resist_equal", 0x66EF0, bytes.fromhex("7d"), bytes.fromhex("7f")),
+    # Project Force counts the target's DEX and shield (Shattered Lands' project_force_front)
+    Patch("project_force_front", 0x83502, bytes.fromhex("01"), bytes.fromhex("00")),
     # Healing someone above their maximum (Aid and Vampiric Touch leave them so): what is missing is then under 0,
     # and the healing routine (86105h) read it without its sign, as a great deal, so every cure added its whole
     # amount on top. "jbe" made "jle", as Shattered Lands has it (7BC6Dh)
@@ -2441,11 +2461,22 @@ PATCHES: Tuple[Patch, ...] = (
     # ... Prayer (effect 48h) cast by a foe: its caster is a thing's number, and was used as a creature record's, so
     # whose side the prayer was on came from another record. Both numbers now go through the things' table, as in SL
     # (the selector words stay where the game fills them in)
+    # The sides are asked in three places, a blow's damage here, a saving throw (83843h) and the roll to hit (85A91h in
+    # psi_to_hit, psionicbook.py), and compared as they are, so the party's prayer hindered what the party had summoned
+    # (side 4, the party's is 0; issue 1943, played 2026-12-30). All three now call 834BEh, the side of thing BX with
+    # 4 taken for 0. Shattered Lands gives a summoned creature its summoner's side.
     Patch("prayer_side", 0x834BB, bytes.fromhex(
         "8b5e0c6bdb03b888038ec0268b87340c6bc031c41ec91903d8268a47158bda6bdb0aba70038ec2268b974f026bd2"
-        "31c41ec91903da263a4715750346eb014e"), bytes.fromhex(
-        "268b974f0290b888038ec06bda03268b97340c6b5e0c03268b9f340c6bdb31909090b87003c406c91903d86bd231"
-        "03c2268a57158bd8263a571574024e4e46")),
+        "31c41ec91903da263a4715750346eb014e"),
+          bytes.fromhex(
+        "eb20906bdb03b888038ec0266b9f340c31c416c91901d3268a47153c047502b000c3b8700326ffb74f028b5e0ce8"
+        "d3ff88c15be8cdff38c874024e4e469090")),
+    Patch("prayer_side_save", 0x83843, bytes.fromhex(
+        "8bda6bdb0ab870038ec0268b9f4f026bdb03b888038ec0268b87340c8946fec45ef6268a47158b56fe6bd231c41e"
+        "c91903da263a4715750347eb014f"),
+          bytes.fromhex(
+        "26ffb74f02b8700389f3e86efc88c15b9090b88803e863fc38c874024f4f47eb1b90909090909090909090909090"
+        "9090909090909090909090909090")),
     # ... Strength of One (effect 63h): the call that finds a member's sheet put its answer into the loop's own
     # counter, so in a party whose sheets aren't in its members' order some members were never looked at. The answer
     # goes to a word of its own, [bp-0Ch], free here
@@ -2697,8 +2728,9 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("question_left", 0x67FF4, bytes.fromhex("66ff3631149a0d06400183c4046a05660fb7"),
           bytes.fromhex("666a006a019a9107b80083c406" "e99c00" "ebee")),
 )
-from . import idle, speciesenemy  # noqa: E402  (their patches are made with Patch)
-PATCHES += idle.patches(True) + speciesenemy.patches(True)
+from . import computercontrol, idle, oldclass, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
+PATCHES = psionicbook.laid_over(PATCHES + idle.patches(True) + speciesenemy.patches(True) + oldclass.patches(True)
+                                + computercontrol.patches(True), psionicbook.WAKE)
 
 # The spell records' fixes: gamepatch's patch name -> (the sequel's DATA chunk, the field's offset).
 # Found by Shattered Lands' spell names (Ironskin is "Iron Skin" in the sequel, Turn Pebble into
@@ -2713,7 +2745,7 @@ SPELL_FIXES: Dict[str, Tuple[int, int]] = {
     "spell_turning_time": (46, 0x04), "spell_turning_rounds": (46, 0x07),
     "cause_fear_time": (124, 0x04), "quicksand_no_save": (202, 0x1F),
     "ironskin_per_level": (200, 0x1D), "pebble_damage": (53, 0x1C),
-    "psychic_crush_negates": (257, 0x12), "entangle_turn": (119, 0x04),
+    "psychic_crush_negates": (257, 0x12), "energy_containment_time": (242, 0x07), "entangle_turn": (119, 0x04),
     "meteors_count": (33, 0x00), "meteors_damage": (33, 0x1C), "flame_arrow_damage": (28, 0x1C),
     "hold_undead_three": (31, 0x00),
     "chill_touch_time": (3, 0x04), "rainbow_pattern_time": (49, 0x04), "stinking_cloud_dice": (22, 0x04),
@@ -2726,6 +2758,8 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # ... and one round of it, as there and in the book (+5h, the rounds a level): 1 a level and 1 more in the sequel, so a
     # 9th level druid's fire stood in the way for some six minutes after a fight (playtest 2026-12-27)
     "produce_fire_round": (180, 0x05, b"\x01", b"\x00"),
+    # Project Force: a save against breath weapon halves it (Shattered Lands' project_force_save; there was none here)
+    "project_force_breath": (237, 0x1F, b"\x00", b"\x81"),
     # Six spells cast beside the book (Daaki's choices of 2026-12-27; playtest/logs/2026-12-27-wake-spells-against-the-book.md).
     # Control Undead (wizard 7th): the undead were immune to it (+11h's 4), and it lasted for ever. Up to three undead (+0's
     # count, as Hold Undead's), 3d4 rounds + 1 a level, and only the undead (400h: PATCHES' undead_only)
@@ -4454,11 +4488,6 @@ RAV_SPELLS_MANUAL = ("water_of_life_lends", "remove_curse_ends_curse_rav", "disp
                      "bless_keeps_curse_rav")
 
 
-# The patches DOSBox's and DOSBox-X's starts leave out: there SPEECH_WAIT draws its arrow beside the game's own, which
-# stays on the map while a voice plays (two arrows, 2026-12-27); Dark Sun Recompiled shows the one.
-RECOMPILED_ONLY = frozenset({"voice_wait"})
-
-
 def skipped(settings: dict) -> frozenset:
     """The patches and spell fixes the switches leave out: the new items (Shattered Lands' switch,
     "new_items": ravgear's), the new spells ("new_spells": ravspells'), Shattered Lands' screens and icons
@@ -4467,7 +4496,7 @@ def skipped(settings: dict) -> frozenset:
     switches gone from the tab leave nothing out, as in Shattered Lands (game.ALWAYS_ON: the spells as the
     manual describes them, gamepatch.SPELLS_MANUAL and RAV_SPELLS_MANUAL, and spells kept on the Effects
     screen, gamepatch.EFFECTS_KEPT, among them). And the figures that move while they stand, but for a start
-    of Dark Sun Recompiled (idle.held), and the click that ends a map scene's voice (RECOMPILED_ONLY)."""
+    of Dark Sun Recompiled (idle.held)."""
     items = settings.get("new_items", True) is not False
     spells = game.setting_on(settings, "new_spells")  # (the new spells' switch: ravspells)
     screens = settings.get(ravui.SETTING, True) is not False  # (Shattered Lands' screens and icons: ravui)
@@ -4476,7 +4505,7 @@ def skipped(settings: dict) -> frozenset:
     night = settings.get("night_tint", True) is not False  # (Day and night, Shattered Lands' switch)
     return (frozenset() if night else {tyrfeyrs.STILL, elvenevenings.STILL}) \
         | (frozenset() if pace else frozenset(gamepatch.STEADY_PACE)) \
-        | ({idle.SKIP, *idle.PATCH_NAMES, *RECOMPILED_ONLY} if idle.held(settings) else frozenset()) \
+        | ({idle.SKIP, *idle.PATCH_NAMES} if idle.held(settings) else frozenset()) \
         | (frozenset() if screens else {ravui.SKIP}) | (frozenset() if items else {"new_items"}) \
         | (frozenset() if spells else {ravspells.SKIP, *ravspells.SWITCHED_PATCHES})
 

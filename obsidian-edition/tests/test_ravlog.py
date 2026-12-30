@@ -548,7 +548,7 @@ class SpellRollTests(unittest.TestCase):
                          ["    Mirror Images on Slig: d100 = 60, 75 or less strikes an image -> an image is struck "
                           "instead and the spell is lost"])
         self.assertEqual(log.describe(self.image_roll(0, 1)),
-                         ["    Mirror Images on Slig: d100 = 60, a spell from its own side -> no image takes it"])
+                         ["    Mirror Images on Slig: d100 = 60, but the caster is on the same side -> the images don't stop the spell"])
         self.assertEqual(log.describe(self.image_roll(0, 0, spell=0x133)), [])
         self.assertEqual(log.flush(60.0, force=True), [])
 
@@ -639,7 +639,7 @@ class BreakCheckTests(unittest.TestCase):
 
 
 class SecondHeadTests(unittest.TestCase):
-    """The double spear's second head in the sequel (DiceLog's "-1 second head" on a hit's line, DSCLOG2's
+    """The double spear's second head in the sequel (DiceLog's "-1 second foe" on a hit's line, DSCLOG2's
     SF_LESS): the helper knows the weapon by its kind (the sequel's Double Spear is type 39, not Shattered
     Lands' 150) and writes the wielder's combatant, the attack's [BP+18h], in its MN_SECOND line (DSCLOG the
     creature, [BP+0Eh])."""
@@ -697,12 +697,12 @@ class SecondHeadTests(unittest.TestCase):
                                        target=target))
 
     def test_the_double_spears_hit_on_the_second_foe_is_1_less(self):
-        self.assertEqual(self.hit(self.make(), self.DOUBLE_SPEAR, 1), ["  Gerakis hits Slig for 4: 1d8 = [5] -1 second head"])
+        self.assertEqual(self.hit(self.make(), self.DOUBLE_SPEAR, 1), ["  Gerakis hits Slig for 4: 1d8 = [5] -1 second foe"])
 
     def test_the_wielder_by_its_combatant(self):
         """DSCLOG2's line has the wielder's combatant, which need not be its creature's number."""
         self.assertEqual(self.hit(self.make(), self.DOUBLE_SPEAR, 1, creature=2, combatant=3),
-                         ["  Tamar hits Slig for 4: 1d8 = [5] -1 second head"])
+                         ["  Tamar hits Slig for 4: 1d8 = [5] -1 second foe"])
 
     def test_no_less_for_the_lotulis_or_another_foe(self):
         self.assertEqual(self.hit(self.make(), self.LOTULIS, 0), ["  Gerakis hits Slig for 5: 1d8 = [5]"])
@@ -1546,7 +1546,7 @@ class CeramicsPassTests(unittest.TestCase):
     def test_paid_once(self):
         self.addCleanup(self.dir.cleanup)
         out = self.run_pass()
-        self.assertEqual(out, ["The new game's 5,000 ceramic pieces aren't added: the party brings its own",
+        self.assertEqual(out, ["The party keeps the ceramic pieces it brought from Shattered Lands, and doesn't get a new game's 5,000",
                                "Lex brings 501 ceramic pieces from Shattered Lands (the party's money: 501)",
                                "Jenna brings 500 ceramic pieces from Shattered Lands (the party's money: 1,001)"])
         self.assertEqual(self.money(), 1001)
@@ -1573,7 +1573,7 @@ class CeramicsPassTests(unittest.TestCase):
         self.addCleanup(self.dir.cleanup)
         self.write_roster(((38, b"Lex", 0), (32, b"Jenna", 0)))
         out = self.run_pass()
-        self.assertEqual(out[0], "The new game's 5,000 ceramic pieces aren't added: the party brings its own")
+        self.assertEqual(out[0], "The party keeps the ceramic pieces it brought from Shattered Lands, and doesn't get a new game's 5,000")
         self.assertEqual(self.money(), 0)
         paid = struct.unpack_from("<H", self.log.guest.mem, self.numbers + ravlog.CERAMICS_PAID * 2)[0]
         self.assertEqual(paid, (1 << 6) | 1)
@@ -1709,7 +1709,7 @@ class LookTests(unittest.TestCase):
         self.assertEqual(ravlog.resist_percent(0x7FF, 0x14, 0x202), 0)
         self.assertEqual(ravlog.resist_percent(0x7FF, 0x14, 0x10), 50)  # (weapons: no magic needed)
 
-    def _lines(self, resist, immune, half, hp=25):
+    def _lines(self, resist, immune, half, hp=25, mr=0):
         ravlog.apply_layout()
         try:
             from dsloader import ravager
@@ -1725,7 +1725,7 @@ class LookTests(unittest.TestCase):
             real = ravlog.resist_masks
             ravlog.resist_masks = lambda g, r: (immune, half)
             try:
-                return ravlog.monster_lines(gd, 20, None)
+                return ravlog.monster_lines(gd, 20, None, mr)
             finally:
                 ravlog.resist_masks = real
         finally:
@@ -1744,6 +1744,24 @@ class LookTests(unittest.TestCase):
         short, full = self._lines(9, 0x1038, 0)
         self.assertEqual(short[-1], "NEEDS +1 WEAPON")
         self.assertIn("Only +1 or better weapons hurt it.", full)
+
+    def test_magic_resistance_as_spells_meet_it(self):
+        """The number handed in (resistance.against's), not the sheet's (issue 1961)."""
+        short, full = self._lines(0, 0, 0, mr=40)
+        self.assertEqual(short[0], ravlog.monsters.LOOK_SIDE + "MR 40")
+        self.assertIn("magic resistance 40%", full[0])
+
+    def test_the_sequels_amulet_and_lower_resistance_count(self):
+        ravlog.apply_layout()
+        try:
+            effect = types.SimpleNamespace(owner=30, id=game.LOW_RESISTANCE_EFFECT)
+            gd = types.SimpleNamespace(magic_resistance=lambda c: 50, combatant_creature=lambda c: 20, effects=lambda: [effect],
+                                       wears_type=lambda c, kind, slot: (c, kind, slot) == (20, 131, 8), spells_manual=lambda: True,
+                                       effect_amount=lambda owner, e: 9)
+            self.assertEqual(ravlog.resistance.against(gd, 30)[0], 26)  # 50 + 15 - (30 + 9)
+            self.assertEqual(ravlog.resistance.against(gd, 31)[0], 65)  # (the effect is another's)
+        finally:
+            ravlog.restore_layout()
 
     def test_devourer(self):
         short, full = self._lines(17, 0, 0)

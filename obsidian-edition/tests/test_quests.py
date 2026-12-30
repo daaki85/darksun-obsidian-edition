@@ -807,10 +807,16 @@ class TabTests(unittest.TestCase):
         self.root.deiconify()
         page.master.select(page)
         self.root.update()
-        count = next(w for frame in page.winfo_children() for w in frame.winfo_children()
+
+        def every(widget):
+            yield widget
+            for child in widget.winfo_children():
+                yield from every(child)
+        count = next(w for w in every(page)
                      if w.winfo_class() == "TLabel" and str(w.cget("textvariable")) == str(v.journal_count))
         self.assertGreaterEqual(count.winfo_width(), count.winfo_reqwidth())
         self.assertLessEqual(count.winfo_x() + count.winfo_width(), count.master.winfo_width())
+        self.assertLess(count.winfo_y(), count.master.winfo_children()[0].winfo_height())  # (beside the box, not under it)
 
     def test_open_and_finished_from_the_game(self):
         v = self.viewer

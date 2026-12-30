@@ -1825,10 +1825,11 @@ class HelperTests(unittest.TestCase):
             self.tick()
             self.assertEqual(self.window(), (page * 2, row))
 
-    def key(self, key, age=0, loader=0):
-        """QS_KEY for KEY, the map's main loop last run AGE BIOS ticks ago, and the Loader last there LOADER ago: (CF, AX, the
-        two counts)."""
+    def key(self, key, age=0, loader=0, loop=1):
+        """QS_KEY for KEY, the map's main loop last run AGE BIOS ticks ago, the game's own word that it runs LOOP (0: a window
+        up), and the Loader last there LOADER ago: (CF, AX, the two counts)."""
         scene = self.scene
+        scene.mu.mem_write(GAME_DS * 16 + 0x0BB6, struct.pack("<H", loop))  # (LOOP_ON)
         scene.word("stats_stamp", (TICK - loader) & 0xFFFF)
         scene.word("map_tick", TICK - age)
         scene.call("qs_key", eax=key, ebx=0x3333, es=0x4444)
@@ -1844,18 +1845,20 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(self.key(q.KEY_LOAD, age=2), (1, q.KEY_LOAD, (1, 1)))
         self.assertEqual(self.key(q.KEY_SAVE), (1, q.KEY_SAVE, (2, 1)))
         self.assertEqual(self.key(0x4000), (0, 0x4000, (2, 1)))  # (F6: the game's)
-        # a window, a talk or a menu up (the map's loop not run lately): the game's keys
-        self.assertEqual(self.key(q.KEY_SAVE, age=3), (0, q.KEY_SAVE, (2, 1)))
-        self.assertEqual(self.key(q.KEY_LOAD, age=40), (0, q.KEY_LOAD, (2, 1)))
+        # a window, a talk or a menu up, even within the tick it opened: the game's keys
+        self.assertEqual(self.key(q.KEY_SAVE, loop=0), (0, q.KEY_SAVE, (2, 1)))
+        self.assertEqual(self.key(q.KEY_LOAD, age=40, loop=0), (0, q.KEY_LOAD, (2, 1)))
         # the Loader closed while the game is played on: the game's again
         self.assertEqual(self.key(q.KEY_SAVE, loader=200), (0, q.KEY_SAVE, (2, 1)))
         # the loop stands still while the game saves: kept for the Loader, until the loop's next pass
         self.write_text(b"SAVQ01.SAV", b"x")
         self.req(q.REQ_SAVE)
         self.tick()
-        self.assertEqual(self.key(q.KEY_LOAD, age=40), (1, q.KEY_LOAD, (2, 2)))
+        self.assertEqual(self.key(q.KEY_LOAD, age=40, loop=0), (1, q.KEY_LOAD, (2, 2)))
         self.scene.call("panel_tick")
-        self.assertEqual(self.key(q.KEY_SAVE, age=40), (0, q.KEY_SAVE, (2, 2)))
+        self.assertEqual(self.key(q.KEY_SAVE, age=40, loop=0), (0, q.KEY_SAVE, (2, 2)))
+        # the map on show, its loop slow (#1915: the sound effects switched, and no save): taken all the same
+        self.assertEqual(self.key(q.KEY_SAVE, age=40), (1, q.KEY_SAVE, (3, 2)))
 
     def test_our_key_takes_them(self):
         """Through OUR_KEY (INT 16h's): taken from the game (CF), and the other keys as before."""
@@ -1863,11 +1866,29 @@ class HelperTests(unittest.TestCase):
         scene.mu.mem_write(TSR * 16 + self.hdr + q.TSR_QS_KEYS, struct.pack("<HH", q.KEY_SAVE, q.KEY_LOAD))
         scene.word("map_tick", TICK)
         scene.word("stats_stamp", TICK)
+        scene.mu.mem_write(GAME_DS * 16 + 0x0BB6, struct.pack("<H", 1))  # (LOOP_ON: the map on show)
         scene.call("our_key", eax=q.KEY_SAVE)
         self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, 1)
         scene.call("our_key", eax=0x1E61)  # a
         self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, 0)
         self.assertEqual(struct.unpack("<HH", self.field(q.TSR_QS_SEQ, 4)), (1, 0))
+
+    def test_tab_and_enter_however_slow_the_map(self):
+        """Tab and Enter in a fight are the Loader's by the game's own word that nothing is over the map, not by how long ago
+        its loop ran: with the computer busy Enter went to the game, which does nothing with it (#1946)."""
+        scene, seqs = self.scene, []
+        scene.word("pointer_ds", GAME_DS)
+        scene.word("target_on", 1)
+        scene.word("hit_target", 9)
+        for age, loop, taken in ((0, 1, 1), (2, 1, 1), (3, 1, 1), (40, 1, 1), (0, 0, 0), (40, 0, 0)):
+            scene.word("map_tick", TICK - age)
+            scene.mu.mem_write(GAME_DS * 16 + 0x0BB6, struct.pack("<H", loop))  # (LOOP_ON)
+            for key, count in ((0x0F09, "tab_seq"), (0x0F00, "back_seq"), (0x1C0D, "attack_seq"), (0xE00D, "attack_seq")):
+                with self.subTest(age=age, loop=loop, key=hex(key)):
+                    scene.word(count, 0)
+                    scene.call("our_key", eax=key)
+                    self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, taken)
+                    self.assertEqual(struct.unpack("<H", scene.mu.mem_read(TSR * 16 + scene.sym[count], 2))[0], taken)
 
     def test_our_key_takes_all_while_spells_are_picked(self):
         """The mod's CHOOSE A SPELL at DONE (PICK_CAP set): Escape lost the new character."""

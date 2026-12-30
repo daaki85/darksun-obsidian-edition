@@ -90,13 +90,13 @@ class SpellArrowsTests(unittest.TestCase):
             done = arrows.make(gd, 0, 1)
             self.assertEqual(done.text, "")  # (no window)
             self.assertIn("adds one to the chill arrows in the quiver (1 of 24 now)", done.log[0])
-            self.assertIn("lasts until shot", done.log[0])
+            self.assertIn("lasts until it is shot", done.log[0])
             rec = add.call_args[0][2]
             self.assertEqual(struct.unpack_from("<HH", rec, 0)[1], spellarrows.ARROWS_A_SLOT)
             self.assertEqual(add.call_args[0][3], weaponchoice.AMMO_SLOT)  # (in the quiver)
             ahead.assert_called_with(gd, 0)
             self.assertEqual(gd.written[-1][1], bytes((1,)))  # (a 1st-level slot used: 2 to 1)
-            self.assertIn("no 3rd-level spell left", arrows.make(gd, 0, 3).text)
+            self.assertIn("no 3rd-level spell slot left", arrows.make(gd, 0, 3).text)
             self.assertIn("can't weave", arrows.make(gd, 1, 1).text)  # (not a Spellarcher)
             self.assertEqual(add.call_count, 1)
 
@@ -124,7 +124,7 @@ class SpellArrowsTests(unittest.TestCase):
                     gd.quiver = (chill.name, spellarrows.STACK_MOST)
                 else:
                     gd.pack = {30: (chill.name, spellarrows.STACK_MOST)}
-                self.assertIn("chill arrows are a full stack (24)", arrows.make(gd, 0, 1).text)
+                self.assertIn("already has 24 chill arrows", arrows.make(gd, 0, 1).text)
                 self.assertEqual(gd.written, [])
 
     def test_make_into_the_pack(self):

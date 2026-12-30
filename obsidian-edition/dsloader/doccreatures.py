@@ -119,7 +119,7 @@ INTRO = """# Creatures
 
 **Spoilers:** this page names every creature in both games, even those met late in the story.
 
-The tables list everybody you can fight in [Shattered Lands](#shattered-lands) and
+The tables list nearly everybody you can meet in [Shattered Lands](#shattered-lands) and
 [Wake of the Ravager](#wake-of-the-ravager), the people in towns too. Each row shows the figure as it stands, its size,
 what it carries and whether [cahulaks](PLAYER-GUIDE.md#cahulaks) can tangle it. The mod's new areas have tables of
 their own: [the Grey Isles](#the-grey-isles) and [the City of Draj](#the-city-of-draj). The people the mod adds to the
@@ -131,11 +131,12 @@ and Charm Person do nothing to it. In Shattered Lands, Charm Person or Mammal do
 sizes come from AD&D's and Dark Sun's monster books, but the Xorn, the Psurlon and both mastyrials are large here to
 fit their figures. A **?** marks the mod's own guess, for a creature that no book describes.
 
-**Cahulaks** tangle a creature with a hit that does damage, unless it saves against petrification. It then loses its
-next turn. They can't tangle a half-giant, anything of size L or more, anyone Enlarged, or anything that a rope can't
+**Cahulaks** tangle a creature with a hit that does damage, which it can save against
+(petrification). If the creature fails its save, it loses its next turn. They can't tangle a half-giant, anything of size L or more, anyone Enlarged, or anything that a rope can't
 hold.
 
-**Carries** is what each has in a new game with the mod's standard options. A merchant's list is what they sell. Where
+**Carries** is what each has in a new game with the mod's standard options. A merchant's list is the starting stock. The items
+pages have later stock and rewards. Where
 several people share a name, such as the Guards, the list starts with what all of them carry. After **some** comes
 what only one or a few of them have. A number after × is how many, and arrows are counted one by one. The list leaves
 out [a scroll that a defiler may have](FEATURES.md#defilers-scrolls) in a fight, and the
@@ -374,6 +375,8 @@ Some of them turn up late, or only for a while:
   Gilad has mentioned her.
 - **El's spirit** is in the Yuan-ti Tunnels. He looks like the Shadow and speaks with El's recorded voice.
 - **Surrakina's hires**, two humans and a dwarf, flee from El's Temple. They leave no loot and give no XP.
+- **Garzak** carries nothing at first. If you gave him the magic tapestry, it is on his body.
+- **The Bit o'Tarrasque** is only a speck in the game's files. For the creature in the fight, see the Tarrasque.
 - **Feyrs** come out in Tyr's streets [at night](PLAYING-WITH-THE-MOD.md#day-and-night), one to four together. The mod
   made them from the Great Feyr, but small, so cahulaks can tangle them.
 """

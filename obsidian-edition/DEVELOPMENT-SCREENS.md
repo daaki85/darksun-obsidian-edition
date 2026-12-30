@@ -1016,9 +1016,9 @@ user's own number for the power, less 1: for a party member bits 3-7 of the byte
 at selector 2F0h, `+77h + member * 22h + power` (0 not known; 1 known, all a new
 character has), for anyone else 1 (5C9E7h). The game has routines to raise and
 lower that number (5CF35h, 5CFA9h, 1 to 30) that nothing found calls. With a
-Synaptic Static (effect 1Eh) kept up by someone else, the user's d20 over
-`[BP-8]` disrupts the power; that was to be the power's score, but the ability
-read for it is dropped and only the user's own number kept. Else the keeper's
+Synaptic Static (effect 1Eh) kept up by someone else within 90 yards, the user's
+d20 over `[BP-8]`, the power's score, disrupts the power (the game dropped the
+ability read for it: [psionicbook](DEVELOPMENT-RULES.md#nine-psionic-powers-by-the-book)). Else the keeper's
 d20 at or under its own Static score (`[BP-6]`), and no lower than the user's,
 does.
 
@@ -1247,6 +1247,14 @@ Enter, DSCLOG puts the pointer at the enemy's feet and gives the game a left
 click there, from the main loop, while the routine that finds what is under the
 pointer (`DSUN.EXE` 25B52h, `INT DBh`) answers with the chosen enemy for half a
 second, whatever stands in front of it.
+
+The keys are taken while the game's own word (`LOOP_ON`) has no window over the map (`MAP_OPEN`), not by how
+long ago the map's loop ran: a busy computer made a pass longer than that, and the game got the Enter (#1946).
+
+**The square to strike from.** The game (`DSUN.EXE` 22339h, the sequel's 25EE2h) walks to the free square beside
+the foe that is nearest in a straight line, way or no way. The Loader lists those the member whose turn it is can't get to, where
+another beside the same foe can be got to (`dsloader/foeways.py`), and the helper has them count as out of reach
+(`FOE_WAY`, 22409h and 25FB2h). The list lies in `CLICK_NEAR`, which is empty in a fight.
 
 ## The chance to hit before the attack
 
@@ -1746,8 +1754,9 @@ it, so M is the one map key; O over a screen or a typed name is the game's),
 and lets U and I (USE, inventory) through; `OVERHEAD` then holds
 the key's letter. The same key again, the loop not run since (the screen pauses
 it), turns into Escape, which closes the screen. U on the inventory or I on USE
-goes through (the game switches screens) and moves `OVERHEAD` to it; any other
-key there clears it. The game reads a key in its keyboard interrupt (35600h:
+goes through (the game switches screens) and moves `OVERHEAD` to it. Any other
+letter there clears it, because V, E and C lead to other screens. Escape, a digit and
+the like leave it: they shut an item's box or pick a member, with the inventory still up (#1975). The game reads a key in its keyboard interrupt (35600h:
 a peek, `AH=1`, then the read, `AH=0`; `keys_once` mends its guard, without which a
 second key's interrupt between the two took the key and the read waited for ever), so `OVERHEAD` changes only on the read
 (`MK_READ`), and both give the same key. `PANEL_TICK` clears `OVERHEAD` when the
@@ -1766,7 +1775,7 @@ A window's routine gets a key as an event of kind 6.
 - **A name being typed** ends with Escape, except on the creation screen, where Escape would leave without the character.
 
 **Clicks and Enters that do nothing** get a line in the log (`targeting.py`). It comes `QUIET` seconds after Enter, or after the attack pointer
-became the walk arrow, if there has been no step, blow or window since.
+became the walk arrow, if there has been no step or blow since and no window is up. (A window gone by then is the game's NO PATH FROM HERE.)
 
 **Spells that reached nobody** (Aid, Bless, a cone) get theirs from `unreached.py`.
 
@@ -1924,6 +1933,12 @@ stood still until the player put the arrow back. `MAP_TURN_FAR` (DSCLOG's tail, 
 loop) and DSCLOG2's `SPREAD_CALL` put it back in such a turn by the game's own routine (`0AC0:D597h`; `18C9:2535h`,
 1 the mode asked). An item held (3) or an aim (5) is left, and the turn waits for it (Daaki's pick, 2026-12-24).
 
+**It stays as the player set it** (`computercontrol.py`, both games, always on). In the same byte 40h locks the setting while Berserk, Charmed,
+Confused or Afraid holds the member (the sequel's 7 and 102, 20, 21 and 35). The end of one cleared 20h and 40h, and in the sequel the end of
+any effect did. Now bit 10h, which neither game uses, keeps the player's setting from the start of the hold (SL `7867Ch`, `788FEh`; the
+sequel `826C9h`, `82AF2h`) to its end (SL `788C3h` on, `7895Bh`; the sequel `82A6Eh` on, `82B21h`). With another holding effect still there the
+member stays held. The code fits in the games' bytes, written shorter. Tests: `tests/test_oldclass_control.py`.
+
 ## The pointer in scenes, and where it starts
 
 ([In the features page](FEATURES.md#the-pointer-in-scenes-and-where-it-starts).)
@@ -2042,8 +2057,9 @@ folder (`ravager.write_pointer`).
 and waits in a loop of its own (2240Fh) with the same bytes as the opening's, so `SPEECH_WAIT` is put there
 too, at 22414h: a click ends that voice, and the text box kept back comes at once and stays up. The longest is
 the quarrel at the Verini Temple's meeting (`SPCH56.VOC`, 2 minutes 25 seconds). A key doesn't end it: DSCLOG2
-has no room for the test. Dark Sun Recompiled only (`ravager.RECOMPILED_ONLY`): in DOSBox the game's own arrow
-stays on the map while a voice plays, and `SPEECH_WAIT` drew a second one beside it.
+has no room for the test. The game's own arrow stays on the map while a voice plays, so `SPEECH_WAIT` draws none
+there: it knows this wait by its way back (`VOICE_IP`). Until 3.0.5 it drew a second one in DOSBox, and the patch was
+left out of DOSBox's and DOSBox-X's starts. Shattered Lands has no such voices.
 
 **The opening told once** (the patches `narration_once*`, `test_narration_once`). START GAME notes narration
 49 (`INTR49.VOC`) in a byte, selector 370h +4 (812C9h), and a map script's request another number; the
@@ -2161,10 +2177,11 @@ showed anything on the map in the pens. So F5 and F9 are the two keys, and while
 
 **The keys.** The Loader writes the two keys into DSCLOG's header (`QS_KEYS`, +1878; FFFFh with
 the switch off, so they stay the game's). `QS_KEY` (from `OUR_KEY`, the INT 16h hook) takes one
-and counts it (`QS_SEQ`, +1882, a word each) only if the map's main loop ran within the last two
-BIOS ticks. That loop (`main()`'s, the one caller of the routine `PROBE_SCROLL` is in) doesn't
-run while a window, a talk, a screen or a menu is up (the game's DS:0BC9h is 2 then), nor on an
-enemy's turn. It stands still while the game writes a save too, for up to half a second: there the helper takes the keys all the same
+and counts it (`QS_SEQ`, +1882, a word each) only while the map is up: its label is on (`on_map`) and the game's `LOOP_ON` isn't 0
+(`SHARED_map_open`; DS:0BB6h, the sequel's 0D9Ch: 0 under a window, a talk, a screen or a menu). Up to 3.0.4 it asked instead whether
+the map's main loop had run within the last two BIOS ticks. On a slow computer a pass takes longer than that, so the key was left to the
+game, and the sequel's own F5 switched the sound effects with no save made (#1915). In a fight the keys are taken on everybody's
+turn now, and the log says that the game can't save there. While the game writes a save, for up to half a second, the helper takes the keys too
 (`QS_SAVING`, from the call to the loop's next pass), as the sequel's own F5 would switch the sound effects off. With the Loader
 silent for five seconds (`STATS_FRESH`) both are the game's again.
 

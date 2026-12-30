@@ -55,7 +55,8 @@ SHARED: Dict[int, int] = {
     251: 155,  # Flesh Armor (the power check's armour: DSCLOG2's FLESH_ROLL)
     260: 164,  # Ego Whip
     262: 166,  # Intellect Fortress
-    267: 171,  # Synaptic Static (the contest, as the game has it)
+    267: 171,  # Synaptic Static (the contest)
+    237: 141, 238: 142, 240: 144, 242: 146, 243: 147, 252: 156, 264: 168,  # Project Force to Mind Bar (psionicbook)
     134: 86,  # Flame Blade (5 to 8, 7 to 10 on undead: DSCLOG2's SPELL_BLADES)
     141: 90,  # Spiritual Hammer (its plus by level: DSCLOG2's SPELL_BLADES)
     119: 74,  # Entangle (10 rounds: the record's fix)

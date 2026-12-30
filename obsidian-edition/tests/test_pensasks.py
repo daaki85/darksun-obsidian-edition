@@ -546,7 +546,7 @@ class TrusteeTalkTests(unittest.TestCase):
                                         "  Trustee doesn't notice (Dag may try again)"])
         self.assertEqual((self.tried, self.number()), (set(), pensasks.TALKED))
         self.number(pensasks.USED)
-        self.assertIn("-> talks the way out", self.watch()[1])
+        self.assertIn("-> talks their way out of it", self.watch()[1])
         self.assertEqual(self.number(), pensasks.WARY)  # (not offered again at this level)
         self.assertEqual(self.watch(), [])
 

@@ -1259,6 +1259,22 @@ class Window(unittest.TestCase):
             window.root.update()
             self.assertFalse(dialog.page.scrollbar.winfo_ismapped())
 
+    def test_file_windows_can_be_read(self):
+        """Tk draws its file windows and message boxes on Linux in the theme's colours: pale names on white (#1967)."""
+        from tkinter import ttk
+        for game in self.stocks:
+            window = self.open(game)
+            style = ttk.Style(window.root)
+
+            def bright(name, option, *state):
+                return sum(window.root.winfo_rgb(style.lookup(name, option, state))) / 3 / 65535
+            for name, ground, ink, *state in (
+                    ("Treeview", "background", "foreground"), ("TEntry", "fieldbackground", "foreground"),
+                    ("TEntry", "selectbackground", "selectforeground", "focus"), ("TButton", "background", "foreground"),
+                    ("TButton", "background", "foreground", "active"), ("TMenubutton", "background", "foreground", "active")):
+                with self.subTest(game, style=name, state=state):
+                    self.assertGreater(abs(bright(name, ground, *state) - bright(name, ink, *state)), 0.35)
+
     def test_the_checks_and_keys_keep_their_buttons_on_a_low_screen(self):
         """At 1280x720 Check area hid Close and Check all maps (#1938)."""
         import tkinter as tk

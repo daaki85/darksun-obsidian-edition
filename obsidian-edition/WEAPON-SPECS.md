@@ -45,12 +45,12 @@ hold its weapon, whatever their class or kit says. Gloves and nets have no weapo
 
 | Who | Picks | What the weapon spec gives |
 |---|---|---|
-| **Fighter** (one class or more) | 1 weapon spec, and in Wake a second at 13th fighter level ([Past 13th level](#past-13th-level)) | **Specialized:** +1 to hit, +2 damage. **Mastery** from 5th fighter level: +3 to hit, +3 damage. **Grand mastery** from 9th: [larger damage dice](#grand-masterys-damage) and one more attack a round as well |
+| **Fighter** (one class or more) | 1 weapon spec, and in Wake a second at 13th fighter level ([Past 13th level](#past-13th-level)) | **Specialized:** +1 to hit, +2 damage. **Mastery** from 5th fighter level: +3 to hit, +3 damage. **Grand mastery** from 9th: [larger damage dice](#grand-masterys-damage) and one more attack a round, on top of mastery's bonuses |
 | **Gladiator** | 2 weapon specs at creation, a 3rd at 6th level and a 4th at 9th. In Wake, one more every 4 levels after that | Specialized in each |
-| **Ranger** (one class or more) | 1 weapon spec, and **the bow** comes with the class | **Expertise:** the extra [attacks a round](#attacks-a-round), but no bonus to hit or damage |
-| [Seeker](KITS.md#seeker) (ranger) | 1 weapon spec that its sphere allows. A Seeker doesn't get the bow as well, but can pick it if the sphere allows it | Expertise |
-| [Justifier](KITS.md#justifier) (ranger) | 1 weapon spec, and gets the bow too, like any ranger | Specialized in the weapon spec it picks. Expertise with the bow |
-| [Myrmidon](KITS.md#myrmidon) (fighter) | 1 weapon spec, like any fighter. **The polearm** comes with the kit | Specialized in both. Mastery of both at 5th level, and grand mastery at 9th |
+| **Ranger** (one class or more) | 1 weapon spec. Every ranger also has a weapon spec for **the bow**, without choosing it | **Expertise:** the extra [attacks a round](#attacks-a-round), but no bonus to hit or damage |
+| [Seeker](KITS.md#seeker) (ranger) | 1 weapon spec, for a weapon that its sphere allows. A Seeker has no weapon spec for the bow unless you pick it, and only some spheres allow the bow | Expertise |
+| [Justifier](KITS.md#justifier) (ranger) | 1 weapon spec. Like any ranger, a Justifier also has a weapon spec for the bow, without choosing it | Specialized in the weapon spec it picks. Expertise with the bow |
+| [Myrmidon](KITS.md#myrmidon) (fighter) | 1 weapon spec, like any fighter. The kit also gives a weapon spec for **the polearm** | Specialized in both. Mastery of both at 5th level, and grand mastery at 9th |
 | [Battle Mage](KITS.md#battle-mage) (preserver) | 1 of these: long sword, club, dagger, short sword, mace, axe or pick. The Battle Mage can then use that weapon | Expertise that goes by its preserver level, and [a warrior's THAC0](KITS.md#a-warriors-thac0) |
 | [Crusader](KITS.md#crusader) (cleric), [Mind Warrior](KITS.md#mind-warrior) (psionicist) | 1 melee weapon spec that its class can use. A thri-kreen Mind Warrior can pick the chatkcha too | Expertise that goes by its cleric or psionicist level, and a warrior's THAC0 |
 | [Swashbuckler](KITS.md#swashbuckler) (thief) | a **weapon of choice**: long sword, dagger or short sword | A warrior's THAC0 with it, and nothing else |
@@ -67,8 +67,8 @@ A Seeker's sphere has [limits of its own](KITS.md#sphere-weapon-limits).
 rate only with a weapon spec they have chosen. With other weapons they have half an attack less, as in AD&D.
 
 **With missiles**, the original game has one rate for each weapon, whoever shoots it: 2 a round for a bow, 1 for a sling, staff sling or
-chatkcha. With the mod, a weapon spec makes you faster. Fighters and gladiators shoot more often with a chosen weapon spec, and rangers with theirs
-and with every bow. Mastery's bonuses count for missiles too, and a grand master shoots once more a round.
+chatkcha. With the mod, a weapon spec makes you faster. Fighters and gladiators shoot more often with a weapon they have chosen as a
+weapon spec. So do rangers, and they shoot faster with a bow too, without choosing it. Mastery's bonuses count for missiles too, and a grand master shoots once more a round.
 
 Every missile weapon shoots or throws **at least once a turn**, in both games. In the original Wake, darts, nets and throwing daggers flew only
 every other round. Its darts now fly twice a round, as in Shattered Lands.
@@ -91,7 +91,7 @@ Shattered Lands' [XP cap](FEATURES.md#level-cap-by-xp) stops a warrior at 10th l
 | **With a bow** | | | |
 | anyone who isn't a warrior (a Battle Mage, Crusader or Mind Warrior too) | 2 | 2 | 2 |
 | a warrior with a weapon they have no weapon spec for | 2 | 2 | 2 |
-| a warrior who has the bow as a weapon spec (specialized, mastery or a ranger's expertise). Every ranger has it, but a Seeker only after choosing it | 2 | 3 | 4 |
+| a warrior who has the bow as a weapon spec (specialized, mastery or a ranger's expertise). Every ranger has the bow as a weapon spec, but a Seeker only after choosing it | 2 | 3 | 4 |
 | grand mastery (only a fighter, from 9th level) | — | 4 | 5 |
 | **With darts** | | | |
 | anyone who isn't a warrior (a Battle Mage, Crusader or Mind Warrior too) | 2 | 2 | 2 |
@@ -127,7 +127,8 @@ At 9th level a fighter becomes a grand master of the chosen weapon spec. Each of
 this order: d2, d3, d4, d6, d8, d10, d12, d20. The same happens to the dice for a [large target](PLAYER-GUIDE.md#size). The weapon's plus, a
 weak material's penalty, Strength and mastery's +3 damage are added as before.
 
-The table shows a plain weapon of each kind.
+The table shows a plain weapon of each kind. A fighter can't choose the double spear or the trikal. But a human gladiator who picked one of them first
+keeps it after changing class to fighter, and becomes a grand master of it at 9th fighter level, once that level is higher than the gladiator level.
 
 | Weapon spec | Man-sized or smaller | Large | Grand mastery, man-sized or smaller | Grand mastery, large |
 |---|---|---|---|---|
@@ -170,7 +171,7 @@ DONE then asks only for the picks that are left.
 
 | A warrior (fighter, gladiator or ranger)… | Weapon specs it can choose | Starts with |
 |---|---|---|
-| …of one class, or with thief, preserver or druid | A gladiator can choose all twenty-two. A fighter or a ranger can't choose the double spear or the trikal. A ranger isn't offered the bow, which comes anyway. A Seeker can choose only what its sphere allows, and that can include the bow | the game's bone long sword |
+| …of one class, or with thief, preserver or druid | A gladiator can choose all twenty-two. A fighter or a ranger can't choose the double spear or the trikal. A ranger isn't offered the bow, because every ranger already has a weapon spec for it. A Seeker can choose only what its sphere allows, and that can include the bow | the game's bone long sword |
 | …with psionicist (small weapons) | club, dagger, short sword, mace, chatkcha, bow, sling, darts | a wooden club |
 | …with air cleric (missile and thrown weapons, daggers, cahulaks) | dagger, cahulaks, chatkcha, bow, sling, staff sling, javelin, darts | an obsidian dagger |
 | …with earth cleric (stone, obsidian, metal, wood) | long sword, club, dagger, short sword, mace, axe, great axe, pick, quarterstaff, polearm, cahulaks, chatkcha, bow, two-handed sword, lotulis, javelin, darts. A gladiator can also choose the double spear and the trikal. The polearm must be metal and the cahulaks obsidian or metal, and the mod adds those | an obsidian long sword |
@@ -178,7 +179,6 @@ DONE then asks only for the picks that are left.
 | …with water cleric (bone, wood) | long sword, club, dagger, short sword, mace, axe, great axe, quarterstaff, polearm, gythka, cahulaks, bow, two-handed sword, darts. A gladiator can also choose the double spear and the trikal. The mod adds the bone two-handed sword | the game's bone long sword |
 
 The last column shows the weapon you start with if you pick the first kind in the list. [Starting weapons](#starting-weapons) has the others.
-A ranger never sees the bow in the window, because expertise with it comes anyway. Only a Seeker may have to choose it.
 
 **EXIT** doesn't go back to the creation screen, because DONE has already made your character. The Loader makes
 the picks that are left: the kit's weapon if it has one, a thri-kreen's chatkcha, or else the long sword. A
@@ -224,8 +224,8 @@ gladiator gets one at 6th and one at 9th level. A warrior from a game begun with
 Rest the pointer on a picture to read its name, and click it to choose. The words above the name tell you what
 the pick gives:
 
-- **SPECIALIZE IN** for a fighter or gladiator;
-- **EXPERT IN** for a ranger, Battle Mage, Crusader or Mind Warrior;
+- **SPECIALIZE IN** for a fighter, a gladiator or a [Justifier](KITS.md#justifier);
+- **EXPERT IN** for any other ranger, a Battle Mage, Crusader or Mind Warrior;
 - **WEAPON OF CHOICE** for a [Swashbuckler](KITS.md#swashbuckler), who fights with a warrior's THAC0 with it and
   gets no other bonus.
 
@@ -248,13 +248,15 @@ can use those weapons again, even if the new class or its kit forbids them. A ki
 - **The Effects screen** lists the character's weapon specs under the active effects: SPECIALIZED IN, MASTER OF, GRAND MASTER OF or EXPERT IN.
 - **The inventory and View Character** count the weapon spec in the damage they show. View Character always shows the attacks in melee, even with a
   missile weapon ready.
-- **The Characters tab** lists the weapon specs and the attacks with each weapon: **Weapons: long sword (grand mastery)** and **Attacks: 3/2 a round
-  with Long Sword, 1 with Axe, 2 with Bow**.
+- **The Characters tab** lists the weapon specs and the attacks with each weapon: **Weapons: long sword (grand mastery)** and **Attacks: 3 a round
+  with Long Sword, 3/2 with Axe, 2 with Bow** for a 9th-level fighter.
 - **The dice log** names it on each attack, as in `+1 specialized` or `+3 grand mastery`.
 
 A ranger's expertise with the bow stands last in both lists.
 
 ![The Effects screen: Gerakis made a 9th-level fighter for the picture, WILD FIGHTING, GRAND MASTER OF LONG SWORD and SPECIALIZED IN GYTHKA](docs/effects-weapons.png)
+
+*Gerakis was made a 9th-level fighter for this picture. In your game a fighter picks a second weapon spec at 13th level.*
 
 ## In Wake of the Ravager
 
@@ -284,7 +286,7 @@ the next level.
 a material that Wake hasn't got, such as a water Crusader's bone axe. With **New items** switched off, that character
 keeps the starting weapon of the original game. The weapon spec counts all the same.
 
-All twenty-two weapon specs work with Wake's own weapons:
+Wake has weapons for all the weapon specs but the short sword, which the mod adds:
 
 | Weapon spec | The sequel's weapons |
 |---|---|
@@ -295,7 +297,7 @@ All twenty-two weapon specs work with Wake's own weapons:
 | javelin | Javelin (with a weapon spec: 3/2 a round, 2 from 7th level, 5/2 from 13th) |
 | darts | both Darts (with a weapon spec: 4 a round, 5 from 7th level, 6 from 13th) |
 | long sword | the Longswords, Flameblade, Magma blade |
-| the other fourteen | the sequel's weapons of the same name. It spells the chatkcha Chatchka, and it has no short sword of its own |
+| the other fourteen | the sequel's weapons of the same name. It spells the chatkcha Chatchka |
 
 The mod's own weapons that come across with your party keep the weapon spec they have in Shattered Lands.
 

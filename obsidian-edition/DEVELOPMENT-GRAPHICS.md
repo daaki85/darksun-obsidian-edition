@@ -759,8 +759,9 @@ both stood. The game has no chance in a script, so the step routine got one:
   without the flag 1; `turn` and `beats` give a round's steps.
 - **A step is one byte**: a script has 256 of them at most. One without the room gets two rounds, and one with less still a plain loop
   (`TooLong`). Without that, Wake's giants stood still.
-- **What a person does** (`idlepeople.py`): a breath and a smaller one; a look one way and the other; the weight shifted, the head first; a
-  long rest. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
+- **What a person does** (`idlepeople.py`): a breath and a smaller one; a look one way and the other; the weight shifted one way
+  and the other, the head first; a long rest. No round ends and the next begins with a deep breath (Codex's review, #1982). A person has
+  `POSES` new poses a side, or `FEWER` where the picture has no room for them. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
   dot aside whole, down to its `chin` and without the shoulders beside it (`head`); who has a head outside what `build` measured (a slaad's
   snout, a thri-kreen from the side) doesn't turn it; for the shift everything over the hips goes, with whatever hangs or is held there (`leaning`: a hand, a cloth, a shaft with
   its blade, also where it crosses a leg: `shafts` finds it beside the body, `lower` follows it down to its foot a row at a time). The party needs no such guess: its frames are made

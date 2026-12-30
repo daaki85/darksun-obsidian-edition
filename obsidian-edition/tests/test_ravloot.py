@@ -233,7 +233,7 @@ class HelperTests(KeyRig, unittest.TestCase):
                             ("shop_at", sell.TSR_SHOP_AT)):
             self.assertEqual(self.sym[name] - hdr, field, name)
         self.assertEqual(struct.unpack_from("<H", self.image, hdr + loot.TSR_LOOT_THING)[0], 0xFFFF)
-        for name in ("loot_key", "sell_key", "shop_loop", "map_key", "mk_read", "overhead", "sell_asked"):
+        for name in ("loot_key", "sell_key", "shop_loop", "map_key", "mk_read", "overhead", "panel_tick", "panel_seg", "sell_asked"):
             self.assertLess(self.sym[name], self.sym["resident_end"], name)
         # (SELL_BOX right after SAVE_TEXT in the tail: sell.box_at finds it there)
         self.assertEqual(self.sym["sell_box"] - self.sym["save_text"], sell.SAVE_TEXT_BYTES)
@@ -344,25 +344,41 @@ class HelperTests(KeyRig, unittest.TestCase):
         def mk(key, read=1):
             self.mu.mem_write(self.TSR * 16 + self.sym["mk_read"], bytes((read,)))
             return self.go("map_key", eax=key)
+        self.game(0x0D9C, 1)  # (LOOP_ON: nothing over the map, however long ago its loop ran: #1946)
+        self.mu.mem_write(0x46C, struct.pack("<H", 540))
         self.assertEqual(mk(0x326D, read=0), 0x186F)  # (M on the map: O, the overhead map)
         self.assertEqual(self.mu.mem_read(self.TSR * 16 + self.sym["overhead"], 1), b"\0")
         self.assertEqual(mk(0x326D), 0x186F)
         self.assertEqual(self.mu.mem_read(self.TSR * 16 + self.sym["overhead"], 1), b"m")
-        self.mu.mem_write(0x46C, struct.pack("<H", 510))  # (the map's loop not run since: the map up)
+        self.game(0x0D9C, 0)  # (LOOP_ON: the map up)
         self.assertEqual(mk(0x324D), 0x011B)  # (M again: Escape)
         self.assertEqual(mk(0x1675), 0x1675)  # (U on the overhead map: the game's)
-        self.mu.mem_write(0x46C, struct.pack("<H", 500))
+        self.game(0x0D9C, 1)
         self.assertEqual(mk(0x1769), 0x1769)  # (I on the map: the game's, OVERHEAD 'i')
-        self.mu.mem_write(0x46C, struct.pack("<H", 510))
+        self.game(0x0D9C, 0)
         self.assertEqual(mk(0x1769), 0x011B)  # (I on the inventory: Escape)
         self.assertEqual(mk(0x1675), 0x1675)  # (U there: the game switches; OVERHEAD 'u')
         self.assertEqual(mk(0x1675), 0x011B)
-        self.mu.mem_write(0x46C, struct.pack("<H", 500))  # (the map again)
+        self.game(0x0D9C, 1)  # (the map again)
         self.assertEqual(mk(0x186F, read=0), 0xFFFF)  # (O on the map: dropped, OUR_KEY takes it; M is the map's key)
         self.assertEqual((mk(0x184F), self.mu.mem_read(self.TSR * 16 + self.sym["overhead"], 1)), (0xFFFF, b"u"))
         self.assertEqual(mk(0x1769), 0x1769)
-        self.mu.mem_write(0x46C, struct.pack("<H", 510))  # (O over the inventory: the game's, OVERHEAD kept)
+        self.game(0x0D9C, 0)  # (O over the inventory: the game's, OVERHEAD kept)
         self.assertEqual((mk(0x186F), self.mu.mem_read(self.TSR * 16 + self.sym["overhead"], 1)), (0x186F, b"i"))
+        for key in (0x011B, 0x0332, 0x3920, 0x1C0D):  # (Escape shut an item's box, 2 picked a member: I still closes, #1975)
+            self.assertEqual(mk(key), key)
+            self.assertEqual(mk(0x1769), 0x011B)
+        self.assertEqual(mk(0x2F76), 0x2F76)  # (V: another screen may be up)
+        self.assertEqual(mk(0x1769), 0x1769)
+        # the loop runs once more before the screen comes up (a busy computer): its key still closes it (#1946's play)
+        self.mu.mem_write(self.TSR * 16 + self.sym["panel_seg"], b"\0\0")
+        for passes, answer in ((1, 0x011B), (2, 0x324D)):
+            self.game(0x0D9C, 1)
+            mk(0x326D)
+            for _ in range(passes):
+                self.go("panel_tick")
+            self.game(0x0D9C, 0)
+            self.assertEqual(mk(0x324D), answer)
 
 
 class PatchTests(unittest.TestCase):
@@ -378,7 +394,7 @@ class PatchTests(unittest.TestCase):
         self.assertIn("cmp ax, KEY_NONE", ours[:ours.index("call loot_key")])  # (MAP_KEY's dropped O, taken first)
         self.assertLess(ours.index("call loot_key"), ours.index("call qs_key"))
         tick = src[src.index("\npanel_tick:"):]
-        self.assertIn("mov byte [cs:overhead], 0", tick[:300])
+        self.assertIn("shr word [cs:overhead], 8", tick[:300])
 
     @unittest.skipUnless(WOTR, "DSUN_WOTR (the sequel's folder) not given")
     def test_the_games_bytes(self):

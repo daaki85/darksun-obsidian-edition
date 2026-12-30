@@ -822,6 +822,14 @@ SCRIPT_DETOURS += (
     scriptfixes.Repair(245, 0x6C2, _FIRST_DISTANCE, _TEMPLE_CHECK, "temple_paid", _TEMPLE_PLACES),
     scriptfixes.Repair(245, 0x758, bytes.fromhex("4f00628602"), _YUAN_TI + _MARK_PAID, "yuan_ti_xp", _LOOP))
 
+# El's temple has ten yuan-ti guards of one kind (467), and GPL 251 gives each a sight order (245:322h, 8 squares).
+# Every one who sees the party shouted "Intruders!" in a window of its own, in the middle of the fight the first
+# shout starts (issue 1978; the unmodified game does it too, played 2026-12-30). Now no one shouts it while a fight
+# is on. All else an order does stays: the guard turns on the party, and the hostages and El are looked for.
+_INTRUDERS = bytes.fromhex("54009f" "4f0073920593bba72eb932f2e68418" "4f00738602" "4f00738603")
+_ONE_ALARM, _ONE_ALARM_PLACES = _code(_test(("var", 137, 32), "==", ("n", 0)), "if", _INTRUDERS, "endif")
+SCRIPT_DETOURS += (scriptfixes.Repair(245, 0x4C8, _INTRUDERS, _ONE_ALARM, "one_alarm", _ONE_ALARM_PLACES),)
+
 
 # Stage 4's menu used to promise the treasury on every exit. Only the note
 # advances the Sultan to stage 5. Leave the earlier allowance and later visits alone.
