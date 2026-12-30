@@ -224,8 +224,6 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Docs**: Superior Invisibility lasts through 15 blows, not one.
 - **Dev**: `psionicbook.py`, `dos/psionic_*.asm`, `dos/rav_psionic_*.asm`, `tests/test_psionic_book.py`.
 
-**Area editor: a test's save lets the party walk, and buttons stay in sight** (both games, branch `claude/test-from-here-reload`; #1937 and #1938)
-
 **Area editor: a test's save lets the party walk, and buttons stay in sight** (both games, branches `claude/test-from-here-reload` and `claude/area-editor-plain-words`; #1937 and #1938)
 
 - **Fixed**: a save made on the map during **Test from here** sent the party back to the start square at nearly every step once it was loaded again.
@@ -234,6 +232,8 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   the buttons stay. **Check all maps** names a file it can't read and checks the others. Wake's map name box says 1 to 15 characters.
 - **Changed**: **Check area** says what each limit is in plain words. Point at a line to see what it counts and its name in the game's files. A map with no
   way in is told how to draw a doorway. Wake's **Rename** button is called **Map name**, as in the menu.
+- **Fixed**: on Linux the names in **Save as** and the editor's other file windows were nearly white on white with Python's newest Tk (9.0), and so was the
+  button under the pointer with every Tk (branch `claude/save-as-file-names`; #1967).
 - **Docs**: the guide opens with the person you'll make. Its first map has a place for Wake's person, says when Pillow is installed and how to get the eye.
 - **Dev**: `editormenu.Page`, the scrolling page that Area scripts had, is shared by the four windows.
 
