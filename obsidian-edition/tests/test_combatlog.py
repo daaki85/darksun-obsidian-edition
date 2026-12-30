@@ -666,6 +666,31 @@ class StatesTests(unittest.TestCase):
                          (c.SIZES[c.COLLAPSED].top, c.SIZES[c.COLLAPSED].height))
         self.assertEqual(c.struct.unpack_from("<H", g.mem, HDR + c.TSR_PANEL_NEW)[0], 1)
 
+    def test_full_color_in_recompiled(self):
+        """Once the program has read the colors' file, the picture has the file's numbers and says so; before, the palette's."""
+        import tempfile
+        g = self.game.guest
+        g.mem.extend(bytes(0x100000 - len(g.mem)))
+        g.mem[HDR + c.TSR_PANEL_SEG:HDR + c.TSR_PANEL_SEG + 2] = c.struct.pack("<H", 0x800)
+        g.mem[HDR + c.TSR_FAR_SEG:HDR + c.TSR_FAR_SEG + 2] = c.struct.pack("<H", 0x200)
+        self.panel.update(self.game, HDR, True, 1, "Round 1", NAMES)
+        self.assertEqual(self.panel._ink, c.inks(bytes(768), self.panel.ink_first))
+        self.assertEqual(g.mem[c.COLORS_AT:c.COLORS_AT + 5], bytes(5))
+        g.mem[c.COLORS_AT:c.COLORS_AT + 4] = c.COLORS_READ
+        self.panel.update(self.game, HDR, True, 1, "Round 1", NAMES)
+        self.assertEqual(g.mem[c.COLORS_AT:c.COLORS_AT + 5], b"LOG1\1")
+        size = c.PANEL_W * self.panel.g.height
+        self.assertEqual(bytes(g.mem[0x8000:0x8000 + size]),
+                         c.planar(c.draw(c.render(b"", c.FULL_INKS), None, c.FULL_INKS, "Round 1", [], NAMES, None), c.PANEL_W))
+        with tempfile.TemporaryDirectory() as folder:
+            c.write_colors(folder)
+            with open(c.os.path.join(folder, c.COLORS_FILE), "rb") as f:
+                data = f.read()
+        self.assertEqual(data[:8], c.COLORS_MAGIC)
+        for name, colour in c.COLOURS.items():
+            n = c.FULL_INKS[name]
+            self.assertEqual(tuple(data[8 + 3 * n:11 + 3 * n]), c.rgb(colour))
+
     def test_the_hidden_panel_is_drawn_in_the_next_area_s_palette(self):
         """DSCLOG puts the picture it has back on a new area's first view: it is in that area's colours by then, the
         panel still hidden (its frame was specked with pink in Draj, 2026-12-23)."""

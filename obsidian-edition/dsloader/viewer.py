@@ -509,11 +509,15 @@ class Viewer:
                                       "the rest.",
                         variable=self.monster_info, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # names floating over figures on the map for a moment (labels.py)
-        self.floating_names = tk.BooleanVar(value=bool(settings.get("floating_names", True)))
-        ttk.Checkbutton(in_game, text="Names over figures: a spell's name shows over its caster, and \"Miss\" over "
-                                      "whoever an attack missed. A used charge (\"Armor: 7 left\") shows over its "
-                                      "owner. The arrows left show over a party archer after each shot.",
-                        variable=self.floating_names, command=self._options_changed).pack(anchor="w")
+        ttk.Label(in_game, text="Names and numbers over figures:").pack(anchor="w", pady=(4, 0))
+        self.floating_text = tk.StringVar(value=dicelog.floating_text(settings))
+        for value, text in ((dicelog.FLOATING_OFF, "... none"),
+                            (dicelog.FLOATING_SHORT, "... in short: a spell's name, \"Miss\", and the charges and arrows left. On Dark Sun "
+                                                     "Recompiled, damage too"),
+                            (dicelog.FLOATING_ALL, "... all: also saving throws (\"Slow: saved\"), magic resistance, healing, and effects such as "
+                                                   "\"Paralyzed\"")):
+            ttk.Radiobutton(in_game, text=text, value=value, variable=self.floating_text,
+                            command=self._options_changed).pack(anchor="w", padx=(20, 0))
         # the red ring under the enemy chosen with Tab (rings.py; choosing one is always on: targeting.py)
         self.ring_mode = tk.StringVar(value=rings.mode(settings))
         # (one box: its "every enemy" choice is gone, rings.mode)
@@ -1227,7 +1231,7 @@ class Viewer:
             return
         for var in list(self.rule_vars.values()) + list(self.content_vars.values()):
             var.set(True)
-        for var in (self.monster_info, self.floating_names, self.starting_gear, self.strong_spells, self.death_rules, self.species_enemy, self.steady_pace,
+        for var in (self.monster_info, self.starting_gear, self.strong_spells, self.death_rules, self.species_enemy, self.steady_pace,
                     self.hit_chance, self.hit_hover, self.aoo_count, self.night_tint, self.move_back, self.quick_save, self.autosave,
                     self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.recompiled_light, self.recompiled_lift, self.recompiled_rich,
                     self.tell_new_release):
@@ -1238,6 +1242,7 @@ class Viewer:
         self.recompiled_zoom.set(self._labelled(ZOOM_CHOICES, ""))
         self.recompiled_rim.set(self._labelled(RIM_CHOICES, ""))
         self.combat_log_level.set(dicelog.combat_log_level({}))
+        self.floating_text.set(dicelog.floating_text({}))
         self.ring_mode.set(rings.mode({}))
         self.game_speed.set(str(launch.DEFAULT_SPEED))
         self.picture.set(launch.DEFAULT_PICTURE)
@@ -2062,7 +2067,7 @@ class Viewer:
                 self.dice.arena_ring = self.content_vars[launch.NEW_ITEMS].get()
                 self.dice.starting_gear = self.starting_gear.get()
                 self.dice.combat_log_level = self.combat_log_level.get()
-                self.dice.floating_names = self.floating_names.get()
+                self.dice.set_floating_text(self.floating_text.get())
                 self.dice.journal = self.journal if self.keep_journal.get() else None
                 self.dice.game_dir = launch.find_game_dir()
                 self.dice.ring_mode = self.ring_mode.get()
@@ -2266,7 +2271,7 @@ class Viewer:
 
     def _option_values(self) -> dict:
         """Every switch of the Options tab as the tab shows it: {settings key: value}."""
-        values = {"monster_info": self.monster_info.get(), "floating_names": self.floating_names.get(),
+        values = {"monster_info": self.monster_info.get(), "floating_text": self.floating_text.get(),
                   "combat_log_level": self.combat_log_level.get(), "starting_gear": self.starting_gear.get(),
                   "rings": self.ring_mode.get(), "steady_pace": self.steady_pace.get(),
                   "hit_chance": self.hit_chance.get(), "hit_hover": self.hit_hover.get(), AOO_COUNT: self.aoo_count.get(), "night_tint": self.night_tint.get(), "move_back": self.move_back.get(),
@@ -2323,7 +2328,7 @@ class Viewer:
             self.dice.arena_ring = self.content_vars[launch.NEW_ITEMS].get()
             self.dice.starting_gear = self.starting_gear.get()
             self.dice.combat_log_level = self.combat_log_level.get()
-            self.dice.floating_names = self.floating_names.get()
+            self.dice.set_floating_text(self.floating_text.get())
             self.dice.ring_mode = self.ring_mode.get()
             self.dice.hit_chance = self.hit_chance.get()
             self.dice.hit_hover = self.hit_hover.get()

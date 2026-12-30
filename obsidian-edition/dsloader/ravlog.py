@@ -2100,6 +2100,8 @@ class RavDiceLog(dicelog.DiceLog):
         want = [(seg * 16 + off, combatlog.PANEL_W * PANEL_H_MOST),
                 (self.tsr_hdr + dicelog.TSR_STATS_STAMP, 2),
                 (self.tsr_hdr + combatlog.TSR_PANEL_ON, combatlog.TSR_KEYS + 2 - combatlog.TSR_PANEL_ON)]
+        if combatlog.takes_colors(self.guest):  # (Recompiled's word that the picture has the full colors' numbers)
+            want.append((combatlog.COLORS_AT + len(combatlog.COLORS_READ), 1))
         self.guest.allow(want)
         return True
 
@@ -2224,10 +2226,10 @@ class RavDiceLog(dicelog.DiceLog):
         self.guest.write(self.tsr_hdr + dicelog.TSR_LOOK_REPLY, struct.pack("<H", seq))
         return [f"Look: {full[0]}"] + [f"    {line}" for line in full[1:]] if full else []
 
-    def _float(self, thing, text, colour, now, priority=0) -> None:
+    def _float(self, thing, text, colour, now, priority=0, number=False) -> None:
         """Shattered Lands' names over figures (labels.py), into DSCLOG2's slots once it has them."""
         if self._label_slots() is not None:
-            super()._float(thing, text, colour, now, priority)
+            super()._float(thing, text, colour, now, priority, number)
 
     def _kit_tick(self, now: float) -> None:
         """SL's (KIT_OUTDOORS with the day and the night's bits, the dances and Wild Fighting ended with a

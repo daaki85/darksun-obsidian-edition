@@ -59,6 +59,20 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Floating text: what came of a spell, and every blow** (both games, branch `claude/floating-text-results`; Daaki's choice; with Recompiled's
+`claude/floating-text-motion`)
+
+- **New**: "Slow: saved", "Slow: resisted" and "Slow: unaffected" float over a spell's target, effects such as "Paralyzed" as they start, and a
+  spell's healing as a green number.
+- **New**: on Dark Sun Recompiled every miss and every hit shows, in letters larger when zoomed out, rising and fading; a last blow shows all its damage.
+  No helper change: a mark in the label's slot (DEVELOPMENT-SCREENS.md, "Names over figures").
+- **Fixed**: a text could be over before it was seen, when the Loader's pass was long (the first spell after a start).
+- **Fixed**: the texts have the same colors in both games on Dark Sun Recompiled. The sequel's palette has no bright green, so healing's number was
+  grey there; in DOSBox it now takes the palette's nearest green.
+- **Changed**: the combat log, and the names and chances to hit that stand over things, are in full color on Dark Sun Recompiled, the same in both
+  games. In the sequel the log's stone was purple in some areas. The log's numbers there are `LOGCOLOR.DAT`'s (`combatlog.write_colors`).
+- **Changed**: the Loader's box "Names over figures" is a choice of three: none, in short, all. An unticked box reads as none.
+
 ## After 3.0.5 (branch `obsidian-edition`)
 
 **Small log faults, and the map check's blank panel** (both games, branch `claude/small-log-finds`; from Codex's playtest of 3.0.5)
