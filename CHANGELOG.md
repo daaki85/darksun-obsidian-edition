@@ -75,6 +75,12 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Fixed: Options, Docs**: when **New spells** counts in Wake. Off counts at once; on waits for the next start only if the game was started without them.
 - **Dev**: `theme.Flow` (a row that goes on in another line), `theme.LogHead` (the rows that fold), `ScrollArea.see`; `tests/test_viewer_large_text.py` measures every control at three window and text sizes.
 
+**Clearer texts in the Loader** (both games, branch `claude/loader-clearer-texts`; issue 1974, from Codex)
+
+- **Options**: **Full color light** says that lights reach farther at night, and that whoever stands in one is easier to hit. **Species enemies** says how to put off the choice.
+- **Restore defaults** says that it also clears your choice under **What runs the game**, and what the next start uses then.
+- **Fixed: wording** in three lines of talk in Draj, and in two rows of the manual.
+
 **Look's magic resistance** (branch `claude/look-magic-resistance`; issue 1961)
 
 - **Fixed: Look showed a creature's magic resistance without what it wears** (both games): the tunnel's Earth Elemental in Shattered Lands said 25%,

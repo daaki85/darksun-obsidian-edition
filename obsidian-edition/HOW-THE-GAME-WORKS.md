@@ -562,7 +562,7 @@ does. "Save" means the petrification/polymorph save, unless another one is named
 change](FEATURES.md#spells-saved-against-with-the-spell-save) it is the spell save). Durations are
 in rounds, and a turn is ten rounds. The dice log shows each spell as it works: its dice for damage
 or healing, the save, and each effect that begins or ends. If the log shows more than that, the row
-says so ("the log: ...").
+lists it after "the log:".
 
 For the mod's rules see [spell effects](MAGIC.md#spell-effects) and [psionic powers](PLAYER-GUIDE.md#psionics).
 

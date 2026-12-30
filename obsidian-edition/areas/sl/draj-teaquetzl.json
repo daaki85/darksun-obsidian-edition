@@ -1042,7 +1042,7 @@
             {"text": "  There was no spell. Our wizard can tell.", "next": "gt-caught", "if": "Wizard here"},
             {"text": "  Then why did Cocoton carry you away?", "next": "gt-kneel"},
             {"text": "  You almost got us killed!", "next": "gt-killed"},
-            {"text": "If you say so. Goodbye."}
+            {"text": "We'll take your word for it. Goodbye."}
           ]
         },
         {
