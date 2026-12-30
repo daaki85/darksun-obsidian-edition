@@ -703,8 +703,10 @@ Psionic powers are numbered after the spells (Detonate 138 to Thought Shield
 effects, so the log treats them like spells and names them. Some things are
 their own:
 
-- **Level.** A power works at the character's psionicist level; anyone else
-  with psionic powers counts as level 1.
+- **Level.** Only Flesh Armor grows with the psionicist level. The other
+  powers work the same for everyone who has them, though a power of a higher
+  level stands up better to Dispel Magic. Somebody without psionicist levels
+  gets the Flesh Armor their power check rolls.
 - **PSP.** A power costs its PSP to use. Kept-up powers (Inertial Barrier,
   Biofeedback, Graft Weapon...) cost more PSP at the start of each round, and
   the game puts them on again for another round; when the PSP runs short, the
@@ -773,7 +775,7 @@ also logs the power check and the PSP spent; a power with a save logs the save.
 | Cell Adjustment | heals wounds, cures diseases | heals 2 HP (with the manual's spells 1d4); its record cures disease (Diseased removed) | the HP regained; with the manual's spells the 1d4 and the cure |
 | Displacement | attacks miss the image; AC −2 | AC −2 | the effect |
 | Enhanced Strength | STR up to 24, cost twice the points | STR 24 (a higher one kept), cost (24 − STR) × 2 | the effect and the PSP |
-| Flesh Armor | armour by level, no penalties | AC 10 − level at best | the effect |
+| Flesh Armor | armour by level, no penalties | AC 10 − psionicist level at best; without psionicist levels it did nothing, and now the power check picks it by the book: 1 AC 9, 2 AC 8, 3-4 AC 7, 5-6 AC 6, 7-8 AC 5, 9-10 AC 4, 11+ AC 3, and 1 better on the power score itself | the effect with its AC, and the AC the check gave |
 | Graft Weapon | +1 to hit, can't switch weapons | +1 to hit; stops picking pockets, locks and climbing | the effect |
 | Lend Health | gives HP, within both maximums | gives the target's missing HP, keeping the user at 5 or more | the HP both ways |
 | Share Strength | gives STR at 2 for 1 | target + a, user − 2a (a up to 24 − its STR and (the user's STR − 3) / 2) | the effects (not the amount) |

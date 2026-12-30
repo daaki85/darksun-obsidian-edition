@@ -184,7 +184,7 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   the member's turn opens the PSIONIC page; icons in power order; Adrenalin Control and Cell
   Adjustment then take a portrait.
 - **A power in a fight that isn't on the first discipline** (Psychic Crush, logs/2026-12-20-body-weaponry.md):
-  `setmem.py power=M:P` (P = the power's number - 138: Psychic Crush 22), then on the member's turn U
+  `setmem.py power=M:P` (P = the power's number - 138: Psychic Crush 22, Flesh Armor 16), then on the member's turn U
   and the discipline button (197,171): the USE screen opens on the first discipline (Metabolic) every
   time, so click it again before each cast and hover the icon to check its name.
 - **A caster under a Storm of Vengeance can't aim** (Wake, NO LINE OF SIGHT at every spot tried, 2026-12-29): cast the next spell first, or load again.
