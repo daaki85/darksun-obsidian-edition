@@ -67,6 +67,11 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Docs**: the uninstall steps name the files that hold custom items. Spoiler warnings stand before the pictures and lists they are about. The table of
   where the mod's weapons are in Wake is on the items page, and DOSBox-X's link goes to its downloads.
 
+**The druid's and the ranger's panels on the creation screen** (both games, wide view, branch `claude/manual-review-3-0-5`)
+
+- **Fix**: the rewritten texts were too tall for their panels, which would have dropped their last sentence, on weapons. The races they need are now
+  written shorter ("not dwarf or mul"), and `test_creation_panel_fit` measures the classes too.
+
 **Each class's levels in the manual** (both games, branch `claude/class-level-tables`; Daaki's ask, "it should show the classes leveling progression")
 
 - **Docs**: every class on the characters page has a table of its levels: XP, THAC0, attacks, better saves, weapon specs, spell levels and what else is
