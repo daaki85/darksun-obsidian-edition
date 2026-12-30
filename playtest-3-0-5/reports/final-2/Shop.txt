@@ -1,0 +1,14 @@
+~     Zontorra's CON 19 -> 20
+T[10033] Good day to you sir. Are you interested in buying anything?
+    1.   I would like to buy a jaguar cage.
+    2.   Show me your goods, please.
+    3.   Have you heard any rumors recently?
+    4. I'm just browsing. Goodbye.
+~ Pethius sells One-use Scroll for 972 ceramic pieces
+~ Pethius receives Wooden Bow
+~ Pethius receives One-use Scroll
+T[10033] It's a pleasure to do business with you.
+    1.   I would like to buy a jaguar cage.
+    2.   Have you heard any rumors recently?
+    3. I'm just browsing. Goodbye.
+T[10033] Be sure to come back if ever you need something.

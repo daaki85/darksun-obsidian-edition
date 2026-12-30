@@ -1,0 +1,120 @@
+  >> [Shaman] You are back, unscaled ones. The young are still gone, and I still count the empty mats.
+      1.   How do we get your young out?
+      2.   Who leads the tribe?
+      3.   Who are you?
+      4. Goodbye.
+      > How do we get your young out?
+  >> [Shaman] There is a warding mark on the warehouse door. Our hunters heard the guards say 'salt road' to pass it.
+      1.   Why don't your hunters go in?
+      2.   Who leads the tribe?
+      3. Goodbye.
+      > Goodbye.
+Message: NO PATH FROM HERE
+Round 1: Ulf 29, Silt Runner 27, T'Sharr 25, Silt Runner 23, Railune 23
+    Ulf 29 = 20 + 8 (0-9 roll) +1 DEX
+    Silt Runner 27 = 20 + 7 (0-9 roll)
+    T'Sharr 25 = 20 + 2 (0-9 roll) +3 DEX
+    Silt Runner 23 = 20 + 3 (0-9 roll), tie broken by 170 (0-199 roll)
+    Railune 23 = 20 + 2 (0-9 roll) +1 DEX, tie broken by 44 (0-199 roll)
+Ulf's turn
+Chosen with Tab: Silt Runner (11 HP), Bone Axe needs 3+ (90%); Leather Sling needs 7+ (70%) - Enter attacks it
+Ulf attacks Silt Runner with Bone Axe (1d8): d20 = 5, needs 3+ (90%), hits AC 5, target AC 7 -> HIT
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+  Ulf hits Silt Runner for 12: 1d8 = [3] -1 bone +3 mastery +7 STR 19
+  Silt Runner now 0/11 HP (-11)
+Silt Runner is killed
+XP for Silt Runner (worth 35):
+  T'Sharr +12 XP (+1 bonus: Gladiator, STR 18)
+  Ulf +12 XP (+1 bonus: Fighter, STR 19)
+  Railune +5 XP
+T'Sharr's turn
+Silt Runner's turn
+T'Sharr, on Guard, strikes Silt Runner as it steps into reach
+T'Sharr attacks Silt Runner with Bone Swiftbite +2 (1d8+2): d20 = 18, needs 3+ (90%), hits AC -8, target AC 7 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+  T'Sharr hits Silt Runner for 11: 1d8 = [3] +2 weapon +2 specialized +4 STR 18
+  Silt Runner now 0/11 HP (-11)
+Silt Runner is killed
+XP for Silt Runner (worth 35):
+  T'Sharr +12 XP (+1 bonus: Gladiator, STR 18)
+  Ulf +12 XP (+1 bonus: Fighter, STR 19)
+  Railune +5 XP
+Round 2: Ulf 29, T'Sharr 25, Railune 24
+    Ulf 29 = 20 + 8 (0-9 roll) +1 DEX
+    T'Sharr 25 = 20 + 2 (0-9 roll) +3 DEX
+    Railune 24 = 20 + 3 (0-9 roll) +1 DEX
+Fight over: 2 rounds, 2 kills; the party dealt 22 damage and took 0
+    Ulf: 1 of 1 attacks hit, 11 dealt, 1 kill
+    T'Sharr: 1 of 1 attacks hit, 11 dealt, 1 kill
+Autosave: "Auto 21 Macro, 12:05 fight" (the QUICK page, slot 7)
+  >> [Narration] The silt to the south is too smooth. A sinkhole! You find a way around it.
+The party traveled 2 hours.
+  >> [House agent] You've got the work already. The raiders come at night, so be here then!
+      1. Goodbye.
+      > Goodbye.
+Autosave: "Auto 21, 14:06 Merchants' Isle" (the QUICK page, slot 8)
+  >> [Narration] The warehouse doors are barred from inside.
+  >> [Narration] The warehouse doors are barred from inside.
+Autosave: "Auto 21, 14:08 Tsalaxa Outpost" (the QUICK page, slot 9)
+Message: GAME SAVED
+  >> [House Guard] Halt! Nobody goes down there. House orders.
+      1.   What's down there?
+      2.   We'll pay you for the way in.
+      3.   Tell us the way in, or else.
+      4. Goodbye.
+      > What's down there?
+  >> [House Guard] Salt jars. What's it to you?
+      1.   We'll pay you for the way in.
+      2.   Tell us the way in, or else.
+      3. Goodbye.
+      > We'll pay you for the way in.
+  >> [House Guard] A hundred ceramic. And you never heard it from me.
+      1.   Here's your hundred.
+      2. That's too much. Goodbye.
+      > Here's your hundred.
+  >> [House Guard] Say 'salt road' at the door, and the glyph won't touch you. I left the lock open.
+      1. Goodbye.
+      > Goodbye.
+  >> [Narration] You say 'salt road', and the glyph goes dark. The door swings open!
+Look: Ssurran Young: HP 9/9, AC 4, THAC0 19, 1 attack a round, lawful neutral.
+    Half damage from fire.
+  >> [Ssurran Young] Unscaled ones. Have you come to take more of us to the arena?
+      1.   No. We came to get you out.
+      2.   Who are you?
+      3. Goodbye.
+      > Who are you?
+  >> [Ssurran Young] We are hatchlings of the tribe. The house took us from the shallows, one by one.
+      1.   We came to get you out.
+      2. Goodbye.
+      > We came to get you out.
+  >> [Ssurran Young] Then let us go. We know the way home across the silt.
+      1.   Go. You're free.
+      2. Not yet. Goodbye.
+      > Go. You're free.
+  >> [Narration] The young slip past you and up the stair, without a sound.
+Message: GAME SAVED
+T'Sharr uses Cell Adjustment: power check d20 = 9, needs 16 or less -> it works
+    power score 16 = 19 CON - 3 Cell Adjustment
+Cell Adjustment: 1d4 = 1 -> T'Sharr healed 1 HP
+  T'Sharr now 14/73 HP (+1)
+    T'Sharr spends 5 PSP (53 -> 48)
+T'Sharr uses Cell Adjustment: power check d20 = 10, needs 16 or less -> it works
+    power score 16 = 19 CON - 3 Cell Adjustment
+Cell Adjustment: 1d4 = 1 -> T'Sharr healed 1 HP
+  T'Sharr now 15/73 HP (+1)
+    T'Sharr spends 5 PSP (48 -> 43)
+T'Sharr uses Cell Adjustment: power check d20 = 10, needs 16 or less -> it works
+    power score 16 = 19 CON - 3 Cell Adjustment
+Cell Adjustment: 1d4 = 4 -> T'Sharr healed 4 HP
+  T'Sharr now 19/73 HP (+4)
+    T'Sharr spends 5 PSP (43 -> 38)
+T'Sharr uses Cell Adjustment: power check d20 = 13, needs 16 or less -> it works
+    power score 16 = 19 CON - 3 Cell Adjustment
+Cell Adjustment: 1d4 = 4 -> T'Sharr healed 4 HP
+  T'Sharr now 23/73 HP (+4)
+    T'Sharr spends 5 PSP (38 -> 33)
+T'Sharr uses Cell Adjustment: power check d20 = 6, needs 16 or less -> it works
+    power score 16 = 19 CON - 3 Cell Adjustment
+Cell Adjustment: 1d4 = 3 -> T'Sharr healed 3 HP
+  T'Sharr now 26/73 HP (+3)
+    T'Sharr spends 5 PSP (33 -> 28)

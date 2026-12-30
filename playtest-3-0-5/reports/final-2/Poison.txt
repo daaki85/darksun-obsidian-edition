@@ -1,0 +1,214 @@
+Round 1: Mastyrial 28, T'Sharr 28, Ulf 24, Railune 21
+    Mastyrial 28 = 20 + 8 (0-9 roll), tie broken by 174 (0-199 roll)
+    T'Sharr 28 = 20 + 5 (0-9 roll) +3 DEX, tie broken by 170 (0-199 roll)
+    Ulf 24 = 20 + 3 (0-9 roll) +1 DEX
+    Railune 21 = 20 + 0 (0-9 roll) +1 DEX
+Mastyrial's turn
+Mastyrial attacks Ulf: d20 = 15, needs 7+ (70%), hits AC -6, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 1: 1d10 = [1]
+Mastyrial attacks Ulf: d20 = 9, needs 7+ (70%), hits AC 0, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 10: 1d10 = [10]
+  Ulf now 67/76 HP (-1)
+Mastyrial attacks Ulf: d20 = 2, needs 7+ (70%), hits AC 7, target AC 2 -> miss
+    THAC0 9 = 9
+  Ulf now 57/76 HP (-10)
+Mastyrial attacks Ulf: d20 = 2, needs 7+ (70%), hits AC 7, target AC 2 -> miss
+    THAC0 9 = 9
+T'Sharr's turn
+Ulf's turn
+Railune's turn
+Railune hides in shadows: d100 = 97, needs 23 or less (36 +10 cloak = 46, halved in daylight) -> seen
+Round 2: Railune 30, T'Sharr 30, Ulf 26, Mastyrial 25
+    Railune 30 = 20 + 9 (0-9 roll) +1 DEX, tie broken by 91 (0-199 roll)
+    T'Sharr 30 = 20 + 7 (0-9 roll) +3 DEX, tie broken by 4 (0-199 roll)
+    Ulf 26 = 20 + 5 (0-9 roll) +1 DEX
+    Mastyrial 25 = 20 + 5 (0-9 roll)
+Railune's turn
+Railune hides in shadows: d100 = 14, needs 23 or less (36 +10 cloak = 46, halved in daylight) -> hidden
+  Railune moves silently: d100 = 14, needs 40 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+T'Sharr's turn
+Ulf's turn
+Mastyrial's turn
+Mastyrial attacks Ulf: d20 = 19, needs 7+ (70%), hits AC -10, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 5: 1d10 = [5]
+Mastyrial attacks Ulf: d20 = 17, needs 7+ (70%), hits AC -8, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 10: 1d10 = [10]
+  Ulf now 52/76 HP (-5)
+Mastyrial attacks Ulf: d20 = 19, needs 7+ (70%), hits AC -10, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 8: 2d6 = [3 + 5]
+  Ulf now 42/76 HP (-10)
+Mastyrial attacks Ulf: d20 = 17, needs 7+ (70%), hits AC -8, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 5: 1d6 = [5]
+  Ulf now 34/76 HP (-8)
+Ulf's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 17 +5 dwarf CON 20 = 22, needs 11 (75% to save) -> saved
+  Ulf now 29/76 HP (-5)
+Round 3: Ulf 29, Railune 25, T'Sharr 25, Mastyrial 20
+    Ulf 29 = 20 + 8 (0-9 roll) +1 DEX
+    Railune 25 = 20 + 4 (0-9 roll) +1 DEX, tie broken by 127 (0-199 roll)
+    T'Sharr 25 = 20 + 2 (0-9 roll) +3 DEX, tie broken by 8 (0-199 roll)
+    Mastyrial 20 = 20 + 0 (0-9 roll)
+Ulf's turn
+  Ulf regenerates 1 HP (CON 20), now 30/76 HP
+Railune's turn
+Railune hides in shadows: d100 = 90, needs 23 or less (36 +10 cloak = 46, halved in daylight) -> seen
+T'Sharr's turn
+Mastyrial attacks Ulf: d20 = 4, needs 7+ (70%), hits AC 5, target AC 2 -> miss
+    THAC0 9 = 9
+Mastyrial's turn
+Mastyrial attacks Ulf: d20 = 7, needs 7+ (70%), hits AC 2, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 6: 1d10 = [6]
+Mastyrial attacks Ulf: d20 = 6, needs 7+ (70%), hits AC 3, target AC 2 -> miss
+    THAC0 9 = 9
+  Ulf now 24/76 HP (-6)
+Mastyrial attacks Ulf: d20 = 12, needs 7+ (70%), hits AC -3, target AC 2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Ulf for 5: 1d6 = [5]
+Ulf's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 3 +5 dwarf CON 20 = 8, needs 11 (75% to save) -> failed
+  Ulf now 19/76 HP (-5)
+  Ulf takes 19 from Poison (30 damage), now 0/76 HP
+Ulf has died
+Round 4: Railune 29, T'Sharr 29, Mastyrial 24
+    Railune 29 = 20 + 8 (0-9 roll) +1 DEX, tie broken by 150 (0-199 roll)
+    T'Sharr 29 = 20 + 6 (0-9 roll) +3 DEX, tie broken by 114 (0-199 roll)
+    Mastyrial 24 = 20 + 4 (0-9 roll)
+Railune's turn
+Railune hides in shadows: d100 = 38, needs 23 or less (36 +10 cloak = 46, halved in daylight) -> seen
+T'Sharr's turn
+Mastyrial's turn
+Mastyrial attacks T'Sharr: d20 = 4, needs 8+ (65%), hits AC 5, target AC 1 -> miss
+    THAC0 9 = 9
+Mastyrial attacks T'Sharr: d20 = 10, needs 8+ (65%), hits AC -1, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 7: 1d10 = [7]
+  T'Sharr now 66/73 HP (-7)
+Mastyrial attacks T'Sharr: d20 = 8, needs 8+ (65%), hits AC 1, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 12: 2d6 = [6 + 6]
+Mastyrial attacks T'Sharr: d20 = 6, needs 8+ (65%), hits AC 3, target AC 1 -> miss
+    THAC0 9 = 9
+  T'Sharr now 54/73 HP (-12)
+Round 5: T'Sharr 32, Mastyrial 25, Railune 21
+    T'Sharr 32 = 20 + 9 (0-9 roll) +3 DEX
+    Mastyrial 25 = 20 + 5 (0-9 roll)
+    Railune 21 = 20 + 0 (0-9 roll) +1 DEX
+T'Sharr's turn
+Mastyrial's turn
+Mastyrial attacks T'Sharr: d20 = 3, needs 8+ (65%), hits AC 6, target AC 1 -> miss
+    THAC0 9 = 9
+Mastyrial attacks T'Sharr: d20 = 5, needs 8+ (65%), hits AC 4, target AC 1 -> miss
+    THAC0 9 = 9
+Mastyrial attacks T'Sharr: d20 = 3, needs 8+ (65%), hits AC 6, target AC 1 -> miss
+    THAC0 9 = 9
+Mastyrial attacks T'Sharr: d20 = 15, needs 8+ (65%), hits AC -6, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 4: 1d6 = [4]
+T'Sharr's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 17 +1 CON 19 = 18, needs 11 (55% to save) -> saved
+  T'Sharr now 50/73 HP (-4)
+Railune's turn
+Railune hides in shadows: d100 = 39, needs 23 or less (36 +10 cloak = 46, halved in daylight) -> seen
+Round 6: T'Sharr 28, Railune 27, Mastyrial 22
+    T'Sharr 28 = 20 + 5 (0-9 roll) +3 DEX
+    Railune 27 = 20 + 6 (0-9 roll) +1 DEX
+    Mastyrial 22 = 20 + 2 (0-9 roll)
+T'Sharr's turn
+Railune's turn
+Railune hides in shadows: d100 = 52, needs 23 or less (36 +10 cloak = 46, halved in daylight) -> seen
+Mastyrial's turn
+Mastyrial attacks T'Sharr: d20 = 1 (natural 1), needs 8+ (65%), hits AC 8, target AC 1 -> miss
+    THAC0 9 = 9
+Mastyrial attacks T'Sharr: d20 = 12, needs 8+ (65%), hits AC -3, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 3: 1d10 = [3]
+Mastyrial attacks T'Sharr: d20 = 10, needs 8+ (65%), hits AC -1, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 4: 2d6 = [1 + 3]
+  T'Sharr now 47/73 HP (-3)
+Mastyrial attacks T'Sharr: d20 = 13, needs 8+ (65%), hits AC -4, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 3: 1d6 = [3]
+  T'Sharr now 43/73 HP (-4)
+T'Sharr's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 14 +1 CON 19 = 15, needs 11 (55% to save) -> saved
+  T'Sharr now 40/73 HP (-3)
+Round 7: Railune 27, T'Sharr 26, Mastyrial 21
+    Railune 27 = 20 + 6 (0-9 roll) +1 DEX
+    T'Sharr 26 = 20 + 3 (0-9 roll) +3 DEX
+    Mastyrial 21 = 20 + 1 (0-9 roll)
+Railune's turn
+Railune hides in shadows: d100 = 82, needs 23 or less (36 +10 cloak = 46, halved in daylight) -> seen
+T'Sharr's turn
+Mastyrial's turn
+Mastyrial attacks T'Sharr: d20 = 16, needs 8+ (65%), hits AC -7, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 1: 1d10 = [1]
+Mastyrial attacks T'Sharr: d20 = 18, needs 8+ (65%), hits AC -9, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 5: 1d10 = [5]
+  T'Sharr now 39/73 HP (-1)
+Mastyrial attacks T'Sharr: d20 = 8, needs 8+ (65%), hits AC 1, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 3: 2d6 = [2 + 1]
+  T'Sharr now 34/73 HP (-5)
+Mastyrial attacks T'Sharr: d20 = 16, needs 8+ (65%), hits AC -7, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 5: 1d6 = [5]
+  T'Sharr now 31/73 HP (-3)
+T'Sharr's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 11 +1 CON 19 = 12, needs 11 (55% to save) -> saved
+  T'Sharr now 26/73 HP (-5)
+Round 8: Mastyrial 27, Railune 26, T'Sharr 24
+    Mastyrial 27 = 20 + 7 (0-9 roll)
+    Railune 26 = 20 + 5 (0-9 roll) +1 DEX
+    T'Sharr 24 = 20 + 1 (0-9 roll) +3 DEX
+Mastyrial's turn
+Mastyrial attacks T'Sharr: d20 = 11, needs 8+ (65%), hits AC -2, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 8: 1d10 = [8]
+Mastyrial attacks T'Sharr: d20 = 13, needs 8+ (65%), hits AC -4, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 2: 1d10 = [2]
+  T'Sharr now 18/73 HP (-8)
+Mastyrial attacks T'Sharr: d20 = 7, needs 8+ (65%), hits AC 2, target AC 1 -> miss
+    THAC0 9 = 9
+  T'Sharr now 16/73 HP (-2)
+Mastyrial attacks T'Sharr: d20 = 13, needs 8+ (65%), hits AC -4, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits T'Sharr for 2: 1d6 = [2]
+T'Sharr's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 2 +1 CON 19 = 3, needs 11 (55% to save) -> failed
+  T'Sharr now 14/73 HP (-2)
+  T'Sharr takes 14 from Poison (30 damage), now 0/73 HP
+T'Sharr has died
+Railune's turn
+Railune hides in shadows: d100 = 38, needs 23 or less (36 +10 cloak = 46, halved in daylight) -> seen
+Round 9: Railune 27, Mastyrial 26
+    Railune 27 = 20 + 6 (0-9 roll) +1 DEX
+    Mastyrial 26 = 20 + 6 (0-9 roll)
+Railune's turn
+Railune hides in shadows: d100 = 38, needs 23 or less (36 +10 cloak = 46, halved in daylight) -> seen
+Mastyrial's turn
+Mastyrial attacks Railune: d20 = 3, needs 6+ (75%), hits AC 6, target AC 3 -> miss
+    THAC0 9 = 9
+Mastyrial attacks Railune: d20 = 4, needs 6+ (75%), hits AC 5, target AC 3 -> miss
+    THAC0 9 = 9
+Mastyrial attacks Railune: d20 = 10, needs 6+ (75%), hits AC -1, target AC 3 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Railune for 9: 2d6 = [3 + 6]
+    Improved AC on Railune: one charge used, 2 left
+Mastyrial attacks Railune: d20 = 14, needs 6+ (75%), hits AC -5, target AC 3 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Railune for 1: 1d6 = [1]
+  Railune now 17/26 HP (-9)
+    Improved AC on Railune: one charge used, 1 left
+Railune's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 6 +1 Cloak of Protection = 7, needs 12 (50% to save) -> failed
+  Railune now 16/26 HP (-1)
+  Railune takes 16 from Poison (30 damage), now 0/26 HP
+Railune has died
+Fight lost, with the whole party down: 9 rounds, 0 kills; the party dealt 0 damage and took 168
+    Ulf: took 69
+    T'Sharr: took 73
+    Railune: took 26

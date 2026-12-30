@@ -1,0 +1,816 @@
+Message: NO PATH FROM HERE
+  >> [Narration] Green dye runs from a broken pipe. It is wide enough to climb. Do you go up?
+      1. Yes
+      2. No
+      > Yes
+Autosave: "Auto 17, 13:09 Market of Draj" (the QUICK page, slot 8)
+  >> [Narration] The grate leads down to the sewers. Do you climb down?
+      1. Yes
+      2. No
+      > No
+  >> [Narration] The grate leads down to the sewers. Do you climb down?
+      1. Yes
+      2. No
+      > No
+  >> [Narration] The grate leads down to the sewers. Do you climb down?
+      1. Yes
+      2. No
+      > No
+  >> [Narration] The grate leads down to the sewers. Do you climb down?
+      1. Yes
+      2. No
+      > No
+  >> [Narration] The grate leads down to the sewers. Do you climb down?
+      1. Yes
+      2. No
+      > No
+  >> [Narration] The grate leads down to the sewers. Do you climb down?
+      1. Yes
+      2. No
+      > No
+  >> [Narration] The grate leads down to the sewers. Do you climb down?
+      1. Yes
+      2. No
+      > No
+  >> [Narration] The grate leads down to the sewers. Do you climb down?
+      1. Yes
+      2. No
+      > No
+  >> [Narration] The grate leads down to the sewers. Do you climb down?
+      1. Yes
+      2. No
+      > No
+  >> [Narration] The grate leads down to the sewers. Do you climb down?
+      1. Yes
+      2. No
+      > No
+Look: Ylakez: HP 25/25, AC 8, THAC0 16, 1 attack a round.
+  >> [Ylakez] The whole street's awake! I've been cooking since they woke up, and they're still hungry.
+      1.   A basin drank their lives. We stopped it.
+      2.   Tell me about your father.
+      3. We must go. Goodbye.
+      > A basin drank their lives. We stopped it.
+  >> [Ylakez] You did that under Tectuktitlay's nose? Thank you! Now get out of Draj, before he finds out who it was!
+  >> [Narration] The grate leads down to the sewers. Do you climb down?
+      1. Yes
+      2. No
+      > Yes
+Autosave: "Auto 17 Macro, 13:12 Sewers" (the QUICK page, slot 9)
+Message: NO PATH FROM HERE
+  >> [Pehtucl] Aha! Didn't anyone tell you that no one escapes the slave pens?
+
+Now you will die for your foolishness!
+Round 1: Swat 29, C'lex'at 29, SeanBoy 29, Guard 28, Guard 28, Jaardoon 27, Templar 26
+    Swat 29 = 20 + 9 (0-9 roll), tie broken by 189 (0-199 roll)
+    C'lex'at 29 = 20 + 6 (0-9 roll) +3 DEX, tie broken by 156 (0-199 roll)
+    SeanBoy 29 = 20 + 9 (0-9 roll), tie broken by 76 (0-199 roll)
+    Guard 28 = 20 + 8 (0-9 roll), tie broken by 104 (0-199 roll)
+    Guard 28 = 20 + 8 (0-9 roll), tie broken by 25 (0-199 roll)
+    Jaardoon 27 = 20 + 4 (0-9 roll) +3 DEX
+    Templar 26 = 20 + 6 (0-9 roll)
+Swat's turn
+Prayer on Swat: +1 to hit, damage and saves
+Swat gives Prayer to SeanBoy: +1 to hit, damage and saves
+Swat gives Prayer to Jaardoon: +1 to hit, damage and saves
+Swat gives Prayer to C'lex'at: +1 to hit, damage and saves
+Swat gives Prayer to Guard: -1 to hit, damage and saves
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 64, needs 36 or less (73, halved indoors for a ranger) -> seen
+Chosen with Tab: Guard (50 HP), hits on anything but a 1 (95%) - Enter attacks it
+C'lex'at can only reach Guard the long way round, and not this turn. Press Enter again to set out
+C'lex'at attacks Guard with Bone Gythka +3 (2d4+3): d20 = 15, hits on anything but a 1 (95%), hits AC -3, target AC 10 -> HIT
+    THAC0 12, +1 Prayer, +3 weapon, -4 Piercing Strike = 12
+  C'lex'at hits Guard for 8: 1d10 = [4] +3 weapon (1d10 instead of 2d4: a large target) +1 Prayer
+    C'lex'at's gythka makes Guard's AC worse: AC 10 until the fight ends (1 hit so far)
+C'lex'at attacks Guard with Bone Gythka +3 (2d4+3): d20 = 5, hits on anything but a 1 (95%), hits AC 3, target AC 10 -> HIT
+    THAC0 12, +1 Prayer, +3 weapon = 8
+  C'lex'at hits Guard for 10: 1d10 = [6] +3 weapon (1d10 instead of 2d4: a large target) +1 Prayer
+  Guard now 42/50 HP (-8)
+C'lex'at attacks Guard with its bite (1d4+1): d20 = 5, hits on anything but a 1 (95%), hits AC 6, target AC 10 -> HIT
+    THAC0 12, +1 Prayer = 11
+  C'lex'at hits Guard for 6: 1d4 = [4] +1 bite +1 Prayer
+  Guard now 32/50 HP (-10)
+  Guard now 26/50 HP (-6)
+    Paralyzing attack lasts 3 rounds (dice 2d8 = [1 + 2])
+Guard's saving throw vs Paralyzing attack from C'lex'at (paralysis/poison/death): d20 = 9 -1 Prayer, the other side's +1 CON 20 = 9, needs 13 (40% to save) -> failed
+C'lex'at gives Paralyzed to Guard: loses its turns, can't move, fails every saving throw
+SeanBoy's turn
+Guard's turn
+Guard attacks C'lex'at with Wooden Club (1d6): d20 = 15, needs 15+ (30%), hits AC 1, target AC 1 -> HIT
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14 = 16
+  Guard hits C'lex'at for 13: 1d6 = [5] +8 STR 20
+Guard attacks C'lex'at with Wooden Club (1d6): d20 = 17, needs 15+ (30%), hits AC -1, target AC 1 -> HIT
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14 = 16
+  Guard hits C'lex'at for 11: 1d6 = [3] +8 STR 20
+  C'lex'at now 25/79 HP (-13)
+  C'lex'at now 14/79 HP (-11)
+Guard attacks C'lex'at with Wooden Club (1d6): d20 = 10, needs 17+ (20%), hits AC 8, target AC 1 -> miss
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14 = 18
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 47, needs 95 or less (90 +10 cloak = 95, out of the sun) -> hidden
+  Jaardoon moves silently: d100 = 29, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Jaardoon attacks Templar unseen with Leather Sling (1d4): d20 = 7, needs 4+ (85%), hits AC 3, target AC 6 -> HIT
+    THAC0 16, +2 unseen, +1 Prayer, +3 DEX = 10
+  Jaardoon hits Templar for 5: 1d4 = [4] +1 Prayer
+  Templar now 36/41 HP (-5)
+Templar's turn
+Jaardoon's turn
+Jaardoon can't try to hide again this round
+Round 2: Jaardoon 30, Swat 29, Guard 28, Templar 28, C'lex'at 27, SeanBoy 26, Guard 21
+    Jaardoon 30 = 20 + 7 (0-9 roll) +3 DEX
+    Swat 29 = 20 + 9 (0-9 roll)
+    Guard 28 = 20 + 8 (0-9 roll), tie broken by 63 (0-199 roll)
+    Templar 28 = 20 + 8 (0-9 roll), tie broken by 40 (0-199 roll)
+    C'lex'at 27 = 20 + 4 (0-9 roll) +3 DEX
+    SeanBoy 26 = 20 + 6 (0-9 roll)
+    Guard 21 = 20 + 1 (0-9 roll)
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 29, needs 95 or less (90 +10 cloak = 95, out of the sun) -> hidden
+  Jaardoon moves silently: d100 = 95, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Swat's turn
+Templar's turn
+C'lex'at's turn
+C'lex'at can't hide in shadows: Guard is right beside them
+C'lex'at attacks Guard with Bone Gythka +3 (2d4+3): d20 = 12, hits on anything but a 1 (95%), hits AC 0, target AC 10 -> HIT
+    THAC0 12, +1 Prayer, +3 weapon, -4 Piercing Strike = 12
+  C'lex'at hits Guard for 5: 1d10 = [1] +3 weapon (1d10 instead of 2d4: a large target) +1 Prayer
+    C'lex'at's gythka makes Guard's AC worse: AC 10 until the fight ends (1 hit so far)
+C'lex'at attacks Guard with Bone Gythka +3 (2d4+3): d20 = 15, hits on anything but a 1 (95%), hits AC -7, target AC 10 -> HIT
+    THAC0 12, +1 Prayer, +3 weapon = 8
+  C'lex'at hits Guard for 13: 1d10 = [9] +3 weapon (1d10 instead of 2d4: a large target) +1 Prayer
+  Guard now 45/50 HP (-5)
+  Guard now 32/50 HP (-13)
+C'lex'at attacks Guard with its bite (1d4+1): d20 = 9, hits on anything but a 1 (95%), hits AC 2, target AC 10 -> HIT
+    THAC0 12, +1 Prayer = 11
+  C'lex'at hits Guard for 6: 1d4 = [4] +1 bite +1 Prayer
+    Paralyzing attack lasts 15 rounds (dice 2d8 = [7 + 8])
+Guard's saving throw vs Paralyzing attack from C'lex'at (paralysis/poison/death): d20 = 17 +1 CON 20 = 18, needs 13 (45% to save) -> saved
+  Guard now 26/50 HP (-6)
+SeanBoy's turn
+SeanBoy attacks Guard with Leather Sling (1d4): d20 = 7, hits on anything but a 1 (95%), hits AC 5, target AC 10 -> HIT
+    THAC0 13, +1 Prayer = 12
+  SeanBoy hits Guard for 5: 1d4 = [4] +1 Prayer
+  Guard now 21/50 HP (-5)
+Guard's turn
+Guard attacks C'lex'at with Wooden Club (1d6): d20 = 16, needs 15+ (30%), hits AC 0, target AC 1 -> HIT
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14 = 16
+  Guard hits C'lex'at for 10: 1d6 = [2] +8 STR 20
+Guard attacks C'lex'at with Wooden Club (1d6): d20 = 16, needs 17+ (20%), hits AC 2, target AC 1 -> miss
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14 = 18
+  C'lex'at now 4/79 HP (-10)
+C'lex'at's turn
+C'lex'at can't hide in shadows: Guard is right beside them
+Round 3: C'lex'at 32, Guard 29, SeanBoy 28, Jaardoon 27, Templar 26, Swat 25, Guard 22
+    C'lex'at 32 = 20 + 9 (0-9 roll) +3 DEX
+    Guard 29 = 20 + 9 (0-9 roll)
+    SeanBoy 28 = 20 + 8 (0-9 roll)
+    Jaardoon 27 = 20 + 4 (0-9 roll) +3 DEX
+    Templar 26 = 20 + 6 (0-9 roll)
+    Swat 25 = 20 + 5 (0-9 roll)
+    Guard 22 = 20 + 2 (0-9 roll)
+C'lex'at attacks Guard with Bone Gythka +3 (2d4+3): d20 = 8, hits on anything but a 1 (95%), hits AC 4, target AC 10 -> HIT
+    THAC0 12, +1 Prayer, +3 weapon, -4 Piercing Strike = 12
+  C'lex'at hits Guard for 7: 1d10 = [3] +3 weapon (1d10 instead of 2d4: a large target) +1 Prayer
+C'lex'at's turn
+C'lex'at can't hide in shadows: Guard is right beside them
+    C'lex'at's gythka makes Guard's AC worse: AC 10 until the fight ends (2 hits so far)
+C'lex'at attacks Guard with Bone Gythka +3 (2d4+3): d20 = 5, hits on anything but a 1 (95%), hits AC 3, target AC 10 -> HIT
+    THAC0 12, +1 Prayer, +3 weapon = 8
+  C'lex'at hits Guard for 10: 1d10 = [6] +3 weapon (1d10 instead of 2d4: a large target) +1 Prayer
+  Guard now 14/50 HP (-7)
+  Guard now 4/50 HP (-10)
+C'lex'at attacks Guard with its bite (1d4+1): d20 = 10, hits on anything but a 1 (95%), hits AC 1, target AC 10 -> HIT
+    THAC0 12, +1 Prayer = 11
+  C'lex'at hits Guard for 3: 1d4 = [1] +1 bite +1 Prayer
+  Guard now 1/50 HP (-3)
+    Paralyzing attack lasts 9 rounds (dice 2d8 = [4 + 5])
+Guard's saving throw vs Paralyzing attack from C'lex'at (paralysis/poison/death): d20 = 5 +1 CON 20 = 6, needs 13 (45% to save) -> failed
+C'lex'at gives Paralyzed to Guard: loses its turns, can't move, fails every saving throw
+SeanBoy's turn
+SeanBoy attacks Templar with Leather Sling (1d4): d20 = 19, needs 7+ (70%), hits AC -7, target AC 5 -> HIT
+    THAC0 13, +1 Prayer = 12
+  SeanBoy hits Templar for 3: 1d4 = [2] +1 Prayer
+  Templar now 33/41 HP (-3)
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 82, needs 95 or less (90 +10 cloak = 95, out of the sun) -> hidden
+  Jaardoon moves silently: d100 = 81, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Templar's turn
+Swat's turn
+Paralyzed ends on Guard
+Round 4: C'lex'at 32, SeanBoy 28, Swat 26, Jaardoon 25, Guard 24, Templar 23, Guard 22
+    C'lex'at 32 = 20 + 9 (0-9 roll) +3 DEX
+    SeanBoy 28 = 20 + 8 (0-9 roll)
+    Swat 26 = 20 + 6 (0-9 roll)
+    Jaardoon 25 = 20 + 2 (0-9 roll) +3 DEX
+    Guard 24 = 20 + 4 (0-9 roll)
+    Templar 23 = 20 + 3 (0-9 roll)
+    Guard 22 = 20 + 2 (0-9 roll)
+C'lex'at's turn
+C'lex'at can't hide in shadows: Guard is right beside them
+C'lex'at attacks Guard with Bone Gythka +3 (2d4+3): d20 = 14, hits on anything but a 1 (95%), hits AC -2, target AC 10 -> HIT
+    THAC0 12, +1 Prayer, +3 weapon, -4 Piercing Strike = 12
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  C'lex'at hits Guard for 9: 1d10 = [5] +3 weapon (1d10 instead of 2d4: a large target) +1 Prayer
+  Guard now 0/50 HP (-1)
+Paralyzed ends on Guard
+Guard is killed
+C'lex'at attacks Guard with Bone Gythka +3 (2d4+3): d20 = 2, hits on anything but a 1 (95%), hits AC 6, target AC 10 -> HIT
+    THAC0 12, +1 Prayer, +3 weapon = 8
+  C'lex'at hits Guard for 14: 1d10 = [10] +3 weapon (1d10 instead of 2d4: a large target) +1 Prayer
+XP for Guard (worth 1,000):
+  SeanBoy +131 XP (+6 bonus, Fighter: STR 20)
+  Jaardoon +137 XP (+12 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +125 XP
+  C'lex'at +250 XP
+C'lex'at attacks Guard with its bite (1d4+1): d20 = 6, hits on anything but a 1 (95%), hits AC 5, target AC 10 -> HIT
+    THAC0 12, +1 Prayer = 11
+  C'lex'at hits Guard for 3: 1d4 = [1] +1 bite +1 Prayer
+  Guard now 12/50 HP (-14)
+    Paralyzing attack lasts 9 rounds (dice 2d8 = [1 + 8])
+Guard's saving throw vs Paralyzing attack from C'lex'at (paralysis/poison/death): d20 = 11 -1 Prayer, the other side's +1 CON 20 = 11, needs 13 (40% to save) -> failed
+  Guard now 9/50 HP (-3)
+C'lex'at gives Paralyzed to Guard: loses its turns, can't move, fails every saving throw
+SeanBoy's turn
+Swat's turn
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 83, needs 95 or less (90 +10 cloak = 95, out of the sun) -> hidden
+  Jaardoon moves silently: d100 = 53, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Templar's turn
+Round 5: C'lex'at 31, Guard 25, Swat 25, SeanBoy 24, Jaardoon 23
+    C'lex'at 31 = 20 + 8 (0-9 roll) +3 DEX
+    Guard 25 = 20 + 5 (0-9 roll), tie broken by 167 (0-199 roll)
+    Swat 25 = 20 + 5 (0-9 roll), tie broken by 93 (0-199 roll)
+    SeanBoy 24 = 20 + 4 (0-9 roll)
+    Jaardoon 23 = 20 + 0 (0-9 roll) +3 DEX
+C'lex'at attacks Guard with Bone Gythka +3 (2d4+3): d20 = 13, hits on anything but a 1 (95%), hits AC -1, target AC 10 -> HIT
+    THAC0 12, +1 Prayer, +3 weapon, -4 Piercing Strike = 12
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  C'lex'at hits Guard for 6: 1d10 = [2] +3 weapon (1d10 instead of 2d4: a large target) +1 Prayer
+C'lex'at's turn
+C'lex'at can't hide in shadows: Guard is right beside them
+    C'lex'at's gythka makes Guard's AC worse: AC 10 until the fight ends (2 hits so far)
+C'lex'at attacks Guard with Bone Gythka +3 (2d4+3): d20 = 14, hits on anything but a 1 (95%), hits AC -6, target AC 10 -> HIT
+    THAC0 12, +1 Prayer, +3 weapon = 8
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  C'lex'at hits Guard for 14: 1d10 = [10] +3 weapon (1d10 instead of 2d4: a large target) +1 Prayer
+  Guard now 3/50 HP (-6)
+  Guard now 0/50 HP (-3)
+Paralyzed ends on Guard
+Prayer ends on Guard
+Guard is killed
+SeanBoy's turn
+XP for Guard (worth 1,000):
+  SeanBoy +131 XP (+6 bonus, Fighter: STR 20)
+  Jaardoon +137 XP (+12 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +125 XP
+  C'lex'at +250 XP
+Round 6: Jaardoon 29, C'lex'at 28, SeanBoy 20, Swat 20
+    Jaardoon 29 = 20 + 6 (0-9 roll) +3 DEX
+    C'lex'at 28 = 20 + 5 (0-9 roll) +3 DEX
+    SeanBoy 20 = 20 + 0 (0-9 roll), tie broken by 172 (0-199 roll)
+    Swat 20 = 20 + 0 (0-9 roll), tie broken by 97 (0-199 roll)
+Fight over: 6 rounds, 2 kills; the party dealt 108 damage and took 34
+    C'lex'at: 14 of 14 attacks hit, 95 dealt, 2 kills, took 34
+    Jaardoon: 1 of 1 attacks hit, 5 dealt
+    SeanBoy: 2 of 2 attacks hit, 8 dealt
+Autosave: "Auto 17 Macro, 13:18 fight" (the QUICK page, slot 10)
+Cure Light Wounds: 1d8 = [2] = 2
+  C'lex'at regains 2 HP from Cure Light Wounds, now 6/79 HP
+Cure Light Wounds: 1d8 = [2] = 2
+  C'lex'at regains 2 HP from Cure Light Wounds, now 8/79 HP
+Cure Light Wounds: 1d8 = [4] = 4
+  C'lex'at regains 4 HP from Cure Light Wounds, now 12/79 HP
+Cure Light Wounds: 1d8 = [3] = 3
+  C'lex'at regains 3 HP from Cure Light Wounds, now 15/79 HP
+Cure Light Wounds: 1d8 = [1] = 1
+  C'lex'at regains 1 HP from Cure Light Wounds, now 16/79 HP
+Prayer ends on SeanBoy, Jaardoon, Swat, C'lex'at
+Round 1: Jaardoon 28, Swat 25, C'lex'at 24, Templar 24, SeanBoy 23
+    Jaardoon 28 = 20 + 5 (0-9 roll) +3 DEX
+    Swat 25 = 20 + 5 (0-9 roll)
+    C'lex'at 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 117 (0-199 roll)
+    Templar 24 = 20 + 4 (0-9 roll), tie broken by 76 (0-199 roll)
+    SeanBoy 23 = 20 + 3 (0-9 roll)
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 60, needs 95 or less (90 +10 cloak = 95, out of the sun) -> hidden
+  Jaardoon moves silently: d100 = 4, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Swat's turn
+Swat attacks Templar with Obsidian Blackmace +1 (1d6+2): d20 = 4, needs 6+ (75%), hits AC 7, target AC 5 -> miss
+    THAC0 16, +4 STR, +1 weapon = 11
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 2, needs 36 or less (73, halved indoors for a ranger) -> hidden
+  C'lex'at moves silently: d100 = 24, needs 90 or less -> unheard: their next attack this turn is from behind
+C'lex'at attacks Templar from behind with Bone Gythka +3 (2d4+3): d20 = 11, hits on anything but a 1 (95%), hits AC -4, target AC 6 -> HIT
+    THAC0 12, +2 from behind, +3 weapon, +4 species enemy, -4 Piercing Strike = 7
+  C'lex'at hits Templar for 8: 2d4 = [2 + 3] +3 weapon
+    C'lex'at's gythka makes Templar's AC worse: AC 7 until the fight ends (1 hit so far)
+C'lex'at attacks Templar from behind with Bone Gythka +3 (2d4+3): d20 = 18, hits on anything but a 1 (95%), hits AC -15, target AC 7 -> HIT
+    THAC0 12, +2 from behind, +3 weapon, +4 species enemy = 3
+  C'lex'at hits Templar for 8: 2d4 = [4 + 1] +3 weapon
+  Templar now 25/41 HP (-8)
+  Templar now 17/41 HP (-8)
+C'lex'at attacks Templar with its bite (1d4+1): d20 = 17, hits on anything but a 1 (95%), hits AC -9, target AC 6 -> HIT
+    THAC0 12, +4 species enemy = 8
+  C'lex'at hits Templar for 4: 1d4 = [3] +1 bite
+  Templar now 13/41 HP (-4)
+    Paralyzing attack lasts 10 rounds (dice 2d8 = [2 + 8])
+Templar's saving throw vs Paralyzing attack from C'lex'at (paralysis/poison/death): d20 = 2, needs 7 (70% to save) -> failed
+C'lex'at gives Paralyzed to Templar: loses its turns, can't move, fails every saving throw
+SeanBoy's turn
+SeanBoy attacks Templar with Leather Sling (1d4): d20 = 1 (natural 1), needs 7+ (70%), hits AC 12, target AC 6 -> HIT (Paralyzed)
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  SeanBoy hits Templar for 3: 1d4 = [3]
+  Templar now 10/41 HP (-3)
+Round 2: Templar 28, Swat 28, SeanBoy 27, Jaardoon 25, C'lex'at 24
+    Templar 28 = 20 + 8 (0-9 roll), tie broken by 132 (0-199 roll)
+    Swat 28 = 20 + 8 (0-9 roll), tie broken by 17 (0-199 roll)
+    SeanBoy 27 = 20 + 7 (0-9 roll)
+    Jaardoon 25 = 20 + 2 (0-9 roll) +3 DEX
+    C'lex'at 24 = 20 + 1 (0-9 roll) +3 DEX
+Swat attacks Templar with Obsidian Blackmace +1 (1d6+2): d20 = 20 (natural 20), needs 5+ (80%), hits AC -9, target AC 6 -> HIT
+    THAC0 16, +4 STR, +1 weapon = 11
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Swat hits Templar for 13: 1d6 = [2] +2 weapon +9 STR 21
+Swat's turn
+Shocking Grasp damage: 1d8 = [1] +6 = 7 (1d8 + 1 for each caster level: 6 at caster level 6)
+  Templar now 0/41 HP (-10)
+Templar is killed
+Paralyzed ends on Templar
+XP for Templar (worth 1,400):
+  SeanBoy +183 XP (+8 bonus, Fighter: STR 20)
+  Jaardoon +192 XP (+17 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +175 XP
+  C'lex'at +350 XP
+Round 3: Jaardoon 27, C'lex'at 23, Swat 21, SeanBoy 21
+    Jaardoon 27 = 20 + 4 (0-9 roll) +3 DEX
+    C'lex'at 23 = 20 + 0 (0-9 roll) +3 DEX
+    Swat 21 = 20 + 1 (0-9 roll), tie broken by 104 (0-199 roll)
+    SeanBoy 21 = 20 + 1 (0-9 roll), tie broken by 100 (0-199 roll)
+Fight over: 3 rounds, 1 kill; the party dealt 33 damage and took 0
+    Swat: 1 of 2 attacks hit, 10 dealt, 1 kill
+    C'lex'at: 3 of 3 attacks hit, 20 dealt
+    SeanBoy: 3 dealt
+Autosave: "Auto 17 Macro, 13:24 fight" (the QUICK page, slot 6)
+  >> [Guard] Stop right where you are, slave!
+Round 1: Drajian Guard 27, Drajian Guard 27, Jaardoon 26, Swat 24, C'lex'at 24, Drajian Guard 22, Drajian Guard 21, SeanBoy 20
+    Drajian Guard 27 = 20 + 7 (0-9 roll), tie broken by 97 (0-199 roll)
+    Drajian Guard 27 = 20 + 7 (0-9 roll), tie broken by 74 (0-199 roll)
+    Jaardoon 26 = 20 + 3 (0-9 roll) +3 DEX
+    Swat 24 = 20 + 4 (0-9 roll), tie broken by 17 (0-199 roll)
+    C'lex'at 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 8 (0-199 roll)
+    Drajian Guard 22 = 20 + 2 (0-9 roll)
+    Drajian Guard 21 = 20 + 1 (0-9 roll)
+    SeanBoy 20 = 20 + 0 (0-9 roll)
+Drajian Guard's turn
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 3, needs 19+ (10%), hits AC 14, target AC -2 -> miss
+    THAC0 17 = 17
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 13, needs 19+ (10%), hits AC 4, target AC -2 -> miss
+    THAC0 17 = 17
+Drajian Guard's turn
+Drajian Guard attacks Swat with Wooden Bow (1d8): d20 = 20 (natural 20), needs 16+ (25%), hits AC -3, target AC 1 -> HIT
+    THAC0 17 = 17
+  Drajian Guard hits Swat for 2: 1d8 = [2]
+Drajian Guard attacks Swat with Wooden Bow (1d8): d20 = 5, needs 16+ (25%), hits AC 12, target AC 1 -> miss
+    THAC0 17 = 17
+  Swat now 71/95 HP (-2)
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 77, needs 95 or less (90 +10 cloak = 95, out of the sun) -> hidden
+  Jaardoon moves silently: d100 = 29, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Swat's turn
+Swat attacks Drajian Guard with Obsidian Blackmace +1 (1d6+2): d20 = 12, hits on anything but a 1 (95%), hits AC -1, target AC 9 -> HIT
+    THAC0 16, +4 STR, +1 weapon = 11
+  Swat hits Drajian Guard for 13: 1d6 = [2] +2 weapon +9 STR 21
+Shocking Grasp damage: 1d8 = [1] +6 = 7 (1d8 + 1 for each caster level: 6 at caster level 6)
+  Drajian Guard takes 7 from Shocking Grasp and 13 from the hit, now 10/30 HP
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 31, needs 36 or less (73, halved indoors for a ranger) -> hidden
+  C'lex'at moves silently: d100 = 87, needs 90 or less -> unheard: their next attack this turn is from behind
+Drajian Guard's turn
+Drajian Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 11, needs 16+ (25%), hits AC 6, target AC 1 -> miss
+    THAC0 17 = 17
+Drajian Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 9, needs 16+ (25%), hits AC 8, target AC 1 -> miss
+    THAC0 17 = 17
+Drajian Guard's turn
+Drajian Guard attacks SeanBoy with Wooden Bow (1d8): d20 = 11, needs 20+ (5%), hits AC 6, target AC -3 -> miss
+    THAC0 17 = 17
+Drajian Guard attacks SeanBoy with Wooden Bow (1d8): d20 = 6, needs 20+ (5%), hits AC 11, target AC -3 -> miss
+    THAC0 17 = 17
+SeanBoy's turn
+SeanBoy attacks Drajian Guard with Leather Sling (1d4): d20 = 16, needs 4+ (85%), hits AC -3, target AC 9 -> HIT
+    THAC0 13 = 13
+  SeanBoy hits Drajian Guard for 3: 1d4 = [3]
+Jaardoon's turn
+Jaardoon can't try to hide again this round
+  Drajian Guard now 7/30 HP (-3)
+Round 2: Jaardoon 31, Drajian Guard 29, C'lex'at 29, Drajian Guard 27, SeanBoy 25, Drajian Guard 22, Drajian Guard 21, Swat 21
+    Jaardoon 31 = 20 + 8 (0-9 roll) +3 DEX
+    Drajian Guard 29 = 20 + 9 (0-9 roll), tie broken by 150 (0-199 roll)
+    C'lex'at 29 = 20 + 6 (0-9 roll) +3 DEX, tie broken by 7 (0-199 roll)
+    Drajian Guard 27 = 20 + 7 (0-9 roll)
+    SeanBoy 25 = 20 + 5 (0-9 roll)
+    Drajian Guard 22 = 20 + 2 (0-9 roll)
+    Drajian Guard 21 = 20 + 1 (0-9 roll), tie broken by 93 (0-199 roll)
+    Swat 21 = 20 + 1 (0-9 roll), tie broken by 3 (0-199 roll)
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 96, needs 95 or less (90 +10 cloak = 95, out of the sun) -> seen
+Jaardoon attacks Drajian Guard with Wooden Quarterstaff +2 (1d6+2): d20 = 11, needs 3+ (90%), hits AC 1, target AC 9 -> HIT
+    THAC0 16, +2 STR, +2 weapon = 12
+  Jaardoon hits Drajian Guard for 11: 1d6 = [5] +2 weapon +4 STR 18
+  Drajian Guard now 0/30 HP (-7)
+Drajian Guard is killed
+Drajian Guard's turn
+Drajian Guard attacks Swat with Wooden Bow (1d8): d20 = 11, needs 16+ (25%), hits AC 6, target AC 1 -> miss
+    THAC0 17 = 17
+XP for Drajian Guard (worth 120):
+  SeanBoy +15 XP
+  Jaardoon +16 XP (+1 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +15 XP
+  C'lex'at +30 XP
+Drajian Guard attacks Swat with Wooden Bow (1d8): d20 = 8, needs 16+ (25%), hits AC 9, target AC 1 -> miss
+    THAC0 17 = 17
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 43, needs 36 or less (73, halved indoors for a ranger) -> seen
+C'lex'at attacks Drajian Guard with Bone Gythka +3 (2d4+3): d20 = 8, needs 4+ (85%), hits AC 5, target AC 9 -> HIT
+    THAC0 12, +3 weapon, -4 Piercing Strike = 13
+  C'lex'at hits Drajian Guard for 9: 2d4 = [3 + 3] +3 weapon
+    C'lex'at's gythka makes Drajian Guard's AC worse: AC 10 until the fight ends (1 hit so far)
+C'lex'at attacks Drajian Guard with Bone Gythka +3 (2d4+3): d20 = 17, hits on anything but a 1 (95%), hits AC -8, target AC 10 -> HIT
+    THAC0 12, +3 weapon = 9
+  C'lex'at hits Drajian Guard for 9: 2d4 = [2 + 4] +3 weapon
+  Drajian Guard now 21/30 HP (-9)
+C'lex'at attacks Drajian Guard with its bite (1d4+1): d20 = 14, hits on anything but a 1 (95%), hits AC -2, target AC 10 -> HIT
+    THAC0 12 = 12
+  C'lex'at hits Drajian Guard for 3: 1d4 = [2] +1 bite
+  Drajian Guard now 12/30 HP (-9)
+  Drajian Guard now 9/30 HP (-3)
+    Paralyzing attack lasts 6 rounds (dice 2d8 = [5 + 1])
+Drajian Guard's saving throw vs Paralyzing attack from C'lex'at (paralysis/poison/death): d20 = 14, needs 13 (40% to save) -> saved
+SeanBoy's turn
+SeanBoy attacks Drajian Guard with Bone Swiftbite +2 (1d8+2): d20 = 13, hits on anything but a 1 (95%), hits AC -8, target AC 9 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Drajian Guard for 17: 1d8 = [4] +2 weapon +3 mastery +8 STR 20
+SeanBoy attacks Drajian Guard with Bone Swiftbite +2 (1d8+2): d20 = 10, hits on anything but a 1 (95%), hits AC -5, target AC 9 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Drajian Guard for 16: 1d8 = [3] +2 weapon +3 mastery +8 STR 20
+  Drajian Guard now 13/30 HP (-17)
+  Drajian Guard now 0/30 HP (-13)
+Drajian Guard is killed
+Drajian Guard's turn
+XP for Drajian Guard (worth 120):
+  SeanBoy +15 XP
+  Jaardoon +16 XP (+1 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +15 XP
+  C'lex'at +30 XP
+Drajian Guard attacks C'lex'at with Stone Lotulis (1d10): d20 = 11, needs 18+ (15%), hits AC 8, target AC 1 -> miss
+    THAC0 17, -2 stone = 19
+Swat's turn
+Round 3: C'lex'at 31, Jaardoon 29, Drajian Guard 27, Drajian Guard 25, Swat 24, SeanBoy 22
+    C'lex'at 31 = 20 + 8 (0-9 roll) +3 DEX
+    Jaardoon 29 = 20 + 6 (0-9 roll) +3 DEX
+    Drajian Guard 27 = 20 + 7 (0-9 roll)
+    Drajian Guard 25 = 20 + 5 (0-9 roll)
+    Swat 24 = 20 + 4 (0-9 roll)
+    SeanBoy 22 = 20 + 2 (0-9 roll)
+C'lex'at attacks Drajian Guard with Bone Gythka +3 (2d4+3): d20 = 18, needs 3+ (90%), hits AC -5, target AC 10 -> HIT
+    THAC0 12, +3 weapon, -4 Piercing Strike = 13
+  C'lex'at hits Drajian Guard for 8: 2d4 = [3 + 2] +3 weapon
+C'lex'at's turn
+C'lex'at can't hide in shadows: Drajian Guard is right beside them
+    C'lex'at's gythka makes Drajian Guard's AC worse: AC 10 until the fight ends (2 hits so far)
+C'lex'at attacks Drajian Guard with Bone Gythka +3 (2d4+3): d20 = 20 (natural 20), hits on anything but a 1 (95%), hits AC -11, target AC 10 -> HIT
+    THAC0 12, +3 weapon = 9
+  C'lex'at hits Drajian Guard for 9: 2d4 = [2 + 4] +3 weapon
+  Drajian Guard now 1/30 HP (-8)
+  Drajian Guard now 0/30 HP (-1)
+Drajian Guard is killed
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 76, needs 95 or less (90 +10 cloak = 95, out of the sun) -> hidden
+  Jaardoon moves silently: d100 = 48, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+XP for Drajian Guard (worth 120):
+  SeanBoy +15 XP
+  Jaardoon +16 XP (+1 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +15 XP
+  C'lex'at +30 XP
+Jaardoon attacks Drajian Guard unseen with Leather Sling (1d4): d20 = 6, hits on anything but a 1 (95%), hits AC 5, target AC 9 -> HIT
+    THAC0 16, +2 unseen, +3 DEX = 11
+  Jaardoon hits Drajian Guard for 2: 1d4 = [2]
+  Drajian Guard now 28/30 HP (-2)
+Drajian Guard attacks Swat with Wooden Bow (1d8): d20 = 1 (natural 1), needs 16+ (25%), hits AC 16, target AC 1 -> miss
+    THAC0 17 = 17
+Drajian Guard's turn
+Drajian Guard attacks Swat with Wooden Bow (1d8): d20 = 2, needs 16+ (25%), hits AC 15, target AC 1 -> miss
+    THAC0 17 = 17
+Swat's turn
+Swat attacks Drajian Guard with Obsidian Blackmace +1 (1d6+2): d20 = 5, hits on anything but a 1 (95%), hits AC 6, target AC 9 -> HIT
+    THAC0 16, +4 STR, +1 weapon = 11
+  Swat hits Drajian Guard for 14: 1d6 = [3] +2 weapon +9 STR 21
+Shocking Grasp damage: 1d8 = [6] +6 = 12 (1d8 + 1 for each caster level: 6 at caster level 6)
+  Drajian Guard now 14/30 HP (-14)
+  Drajian Guard takes 12 from Shocking Grasp, now 2/30 HP
+SeanBoy's turn
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 84, needs 36 or less (73, halved indoors for a ranger) -> seen
+Round 4: C'lex'at 30, Jaardoon 26, Swat 22, SeanBoy 21, Drajian Guard 20
+    C'lex'at 30 = 20 + 7 (0-9 roll) +3 DEX
+    Jaardoon 26 = 20 + 3 (0-9 roll) +3 DEX
+    Swat 22 = 20 + 2 (0-9 roll)
+    SeanBoy 21 = 20 + 1 (0-9 roll)
+    Drajian Guard 20 = 20 + 0 (0-9 roll)
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 12, needs 36 or less (73, halved indoors for a ranger) -> hidden
+  C'lex'at moves silently: d100 = 12, needs 90 or less -> unheard: their next attack this turn is from behind
+Chosen with Tab: Drajian Guard (2 HP), Bone Gythka +3 hits on anything but a 1 (95%) from behind; Obsidian Chatkcha +1 hits on anything but a 1 (95%) unseen - Enter attacks it
+C'lex'at attacks Drajian Guard from behind with Bone Gythka +3 (2d4+3): d20 = 5, hits on anything but a 1 (95%), hits AC 6, target AC 9 -> HIT
+    THAC0 12, +2 from behind, +3 weapon, -4 Piercing Strike = 11
+  C'lex'at hits Drajian Guard for 9: 2d4 = [3 + 3] +3 weapon
+  Drajian Guard now 0/30 HP (-2)
+Drajian Guard is killed
+XP for Drajian Guard (worth 120):
+  SeanBoy +15 XP
+  Jaardoon +16 XP (+1 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +15 XP
+  C'lex'at +30 XP
+Fight over: 4 rounds, 4 kills; the party dealt 120 damage and took 2
+    Swat: 2 of 2 attacks hit, 46 dealt, took 2
+    SeanBoy: 3 of 3 attacks hit, 33 dealt, 1 kill
+    Jaardoon: 2 of 2 attacks hit, 9 dealt, 1 kill
+    C'lex'at: 6 of 6 attacks hit, 32 dealt, 2 kills
+Autosave: "Auto 17 Macro, 13:28 fight" (the QUICK page, slot 7)
+  >> [Narration] Do you want to leave the sewers?
+      1. Yes
+      2. No
+      > Yes
+C'lex'at's species enemy: Templars and defilers. +4 to hit them from now on.
+Autosave: "Auto 17, 13:30 Fields of Draj" (the QUICK page, slot 8)
+Message: NO PATH FROM HERE
+  >> [Drajian soldier] Hey! You don't look like field slaves.... Wait.... Escaping gladiators! Stop them!
+Round 1: C'lex'at 29, Jaardoon 28, SeanBoy 27, Swat 26, Guard 24, Guard 24, Guard 23, Guard 22, Guard 22, Guard 20
+    C'lex'at 29 = 20 + 6 (0-9 roll) +3 DEX
+    Jaardoon 28 = 20 + 5 (0-9 roll) +3 DEX
+    SeanBoy 27 = 20 + 7 (0-9 roll)
+    Swat 26 = 20 + 6 (0-9 roll)
+    Guard 24 = 20 + 4 (0-9 roll), tie broken by 54 (0-199 roll)
+    Guard 24 = 20 + 4 (0-9 roll), tie broken by 50 (0-199 roll)
+    Guard 23 = 20 + 3 (0-9 roll)
+    Guard 22 = 20 + 2 (0-9 roll), tie broken by 138 (0-199 roll)
+    Guard 22 = 20 + 2 (0-9 roll), tie broken by 29 (0-199 roll)
+    Guard 20 = 20 + 0 (0-9 roll)
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 80, needs 36 or less (73, halved away from the wilds for a ranger) -> seen
+Jaardoon's turn
+Jaardoon can't hide in shadows: Guard is right beside them
+Jaardoon attacks Guard with Wooden Quarterstaff +2 (1d6+2): d20 = 7, needs 4+ (85%), hits AC 5, target AC 8 -> HIT
+    THAC0 16, +2 STR, +2 weapon = 12
+  Jaardoon hits Guard for 12: 1d6 = [6] +2 weapon +4 STR 18
+  Guard now 18/30 HP (-12)
+SeanBoy's turn
+SeanBoy attacks Guard with Bone Swiftbite +2 (1d8+2): d20 = 1 (natural 1), hits on anything but a 1 (95%), hits AC 4, target AC 8 -> miss
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+SeanBoy attacks Guard with Bone Swiftbite +2 (1d8+2): d20 = 12, hits on anything but a 1 (95%), hits AC -7, target AC 8 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Guard for 21: 1d8 = [8] +2 weapon +3 mastery +8 STR 20
+  Guard now 0/30 HP (-18)
+Guard is killed
+Swat's turn
+XP for Guard (worth 120):
+  SeanBoy +15 XP
+  Jaardoon +16 XP (+1 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +15 XP
+  C'lex'at +30 XP
+Guard's turn
+Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 14, needs 16+ (25%), hits AC 3, target AC 1 -> miss
+    THAC0 17 = 17
+Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 16, needs 16+ (25%), hits AC 1, target AC 1 -> HIT
+    THAC0 17 = 17
+  Guard hits C'lex'at for 3: 1d8 = [3]
+    C'lex'at (a thri-kreen of the 7th level or higher) tries to dodge a missile: d20 = 5, needs 9+ -> not dodged
+  C'lex'at now 13/79 HP (-3)
+Guard's turn
+Guard attacks SeanBoy with Wooden Bow (1d8): d20 = 6, needs 20+ (5%), hits AC 11, target AC -3 -> miss
+    THAC0 17 = 17
+Guard attacks SeanBoy with Wooden Bow (1d8): d20 = 5, needs 20+ (5%), hits AC 12, target AC -3 -> miss
+    THAC0 17 = 17
+Guard's turn
+Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 8, needs 19+ (10%), hits AC 9, target AC -2 -> miss
+    THAC0 17 = 17
+Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 19, needs 19+ (10%), hits AC -2, target AC -2 -> HIT
+    THAC0 17 = 17
+  Guard hits Jaardoon for 2: 1d8 = [2]
+  Jaardoon now 32/37 HP (-2)
+Guard's turn
+Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 13, needs 16+ (25%), hits AC 4, target AC 1 -> miss
+    THAC0 17 = 17
+Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 20 (natural 20), needs 16+ (25%), hits AC -3, target AC 1 -> HIT
+    THAC0 17 = 17
+  Guard hits C'lex'at for 2: 1d8 = [2]
+    C'lex'at (a thri-kreen of the 7th level or higher) tries to dodge a missile: d20 = 6, needs 9+ -> not dodged
+  C'lex'at now 11/79 HP (-2)
+Guard's turn
+Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 18, needs 16+ (25%), hits AC -1, target AC 1 -> HIT
+    THAC0 17 = 17
+  Guard hits C'lex'at for 7: 1d8 = [7]
+    C'lex'at (a thri-kreen of the 7th level or higher) tries to dodge a missile: d20 = 8, needs 9+ -> not dodged
+Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 3, needs 16+ (25%), hits AC 14, target AC 1 -> miss
+    THAC0 17 = 17
+  C'lex'at now 4/79 HP (-7)
+Swat's turn
+Round 2: Swat 29, Guard 27, C'lex'at 26, Guard 26, Jaardoon 24, Guard 21, Guard 21, Guard 20, SeanBoy 20
+    Swat 29 = 20 + 9 (0-9 roll)
+    Guard 27 = 20 + 7 (0-9 roll)
+    C'lex'at 26 = 20 + 3 (0-9 roll) +3 DEX, tie broken by 74 (0-199 roll)
+    Guard 26 = 20 + 6 (0-9 roll), tie broken by 30 (0-199 roll)
+    Jaardoon 24 = 20 + 1 (0-9 roll) +3 DEX
+    Guard 21 = 20 + 1 (0-9 roll), tie broken by 79 (0-199 roll)
+    Guard 21 = 20 + 1 (0-9 roll), tie broken by 36 (0-199 roll)
+    Guard 20 = 20 + 0 (0-9 roll), tie broken by 82 (0-199 roll)
+    SeanBoy 20 = 20 + 0 (0-9 roll), tie broken by 25 (0-199 roll)
+Swat's turn
+Guard's turn
+Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 13, needs 16+ (25%), hits AC 4, target AC 1 -> miss
+    THAC0 17 = 17
+Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 14, needs 16+ (25%), hits AC 3, target AC 1 -> miss
+    THAC0 17 = 17
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 81, needs 36 or less (73, halved away from the wilds for a ranger) -> seen
+Guard's turn
+Guard attacks SeanBoy with Wooden Bow (1d8): d20 = 3, needs 20+ (5%), hits AC 14, target AC -3 -> miss
+    THAC0 17 = 17
+Guard attacks SeanBoy with Wooden Bow (1d8): d20 = 4, needs 20+ (5%), hits AC 13, target AC -3 -> miss
+    THAC0 17 = 17
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 90, needs 47 or less (90 +10 cloak = 95, halved in daylight) -> seen
+Jaardoon attacks Guard with Wooden Quarterstaff +2 (1d6+2): d20 = 10, needs 4+ (85%), hits AC 2, target AC 8 -> HIT
+    THAC0 16, +2 STR, +2 weapon = 12
+  Jaardoon hits Guard for 9: 1d6 = [3] +2 weapon +4 STR 18
+  Guard now 21/30 HP (-9)
+Guard's turn
+Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 3, needs 16+ (25%), hits AC 14, target AC 1 -> miss
+    THAC0 17 = 17
+Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 20 (natural 20), needs 16+ (25%), hits AC -3, target AC 1 -> HIT
+    THAC0 17 = 17
+  Guard hits C'lex'at for 7: 1d8 = [7]
+    C'lex'at (a thri-kreen of the 7th level or higher) tries to dodge a missile: d20 = 12, needs 9+ -> dodged: no damage
+Guard's turn
+Guard attacks SeanBoy with Wooden Double Spear +1 (1d8+1): d20 = 19, needs 19+ (10%), hits AC -3, target AC -3 -> HIT
+    THAC0 17, +1 weapon = 16
+  Guard hits SeanBoy for 8: 1d8 = [7] +1 weapon
+  SeanBoy now 66/83 HP (-8)
+Guard's turn
+Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 1 (natural 1), needs 16+ (25%), hits AC 16, target AC 1 -> miss
+    THAC0 17 = 17
+Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 5, needs 16+ (25%), hits AC 12, target AC 1 -> miss
+    THAC0 17 = 17
+SeanBoy's turn
+SeanBoy attacks Guard with Bone Swiftbite +2 (1d8+2): d20 = 9, hits on anything but a 1 (95%), hits AC -4, target AC 8 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Guard for 19: 1d8 = [6] +2 weapon +3 mastery +8 STR 20
+SeanBoy attacks Guard with Bone Swiftbite +2 (1d8+2): d20 = 13, hits on anything but a 1 (95%), hits AC -8, target AC 8 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Guard for 15: 1d8 = [2] +2 weapon +3 mastery +8 STR 20
+  Guard now 11/30 HP (-19)
+  Guard now 0/30 HP (-11)
+Guard is killed
+Round 3: Jaardoon 30, C'lex'at 29, Guard 27, Guard 26, SeanBoy 26, Guard 26, Swat 26, Guard 20
+    Jaardoon 30 = 20 + 7 (0-9 roll) +3 DEX
+    C'lex'at 29 = 20 + 6 (0-9 roll) +3 DEX
+    Guard 27 = 20 + 7 (0-9 roll)
+    Guard 26 = 20 + 6 (0-9 roll), tie broken by 167 (0-199 roll)
+    SeanBoy 26 = 20 + 6 (0-9 roll), tie broken by 113 (0-199 roll)
+    Guard 26 = 20 + 6 (0-9 roll), tie broken by 95 (0-199 roll)
+    Swat 26 = 20 + 6 (0-9 roll), tie broken by 15 (0-199 roll)
+    Guard 20 = 20 + 0 (0-9 roll)
+Jaardoon walks out of Guard's reach: an attack of opportunity (2 more this round)
+Guard attacks Jaardoon with Obsidian Long Sword (1d8): d20 = 19, only a 20 hits (5%), hits AC 0, target AC -2 -> miss
+    THAC0 17, -2 obsidian = 19
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 34, needs 47 or less (90 +10 cloak = 95, halved in daylight) -> hidden
+  Jaardoon moves silently: d100 = 42, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+XP for Guard (worth 120):
+  SeanBoy +15 XP
+  Jaardoon +16 XP (+1 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +15 XP
+  C'lex'at +30 XP
+Jaardoon attacks Guard BACKSTAB with Wooden Quarterstaff +2 (1d6+2): d20 = 14, hits on anything but a 1 (95%), hits AC -6, target AC 8 -> HIT
+    THAC0 16, +2 from behind, +2 backstab, +2 STR, +2 weapon = 8
+  Jaardoon hits Guard for 26: 1d6 = [5] +2 weapon +4 STR 18 +15 backstab (the dice 5 x4 = 20)
+  Guard now 0/30 HP (-21)
+Guard is killed
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 33, needs 36 or less (73, halved away from the wilds for a ranger) -> hidden
+  C'lex'at moves silently: d100 = 50, needs 90 or less -> unheard: their next attack this turn is from behind
+XP for Guard (worth 120):
+  SeanBoy +15 XP
+  Jaardoon +16 XP (+1 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +15 XP
+  C'lex'at +30 XP
+C'lex'at attacks Guard unseen with Obsidian Chatkcha +1 (1d6+3): d20 = 18, hits on anything but a 1 (95%), hits AC -12, target AC 8 -> HIT
+    THAC0 12, +2 unseen, +3 DEX, +1 weapon = 6
+  C'lex'at hits Guard for 7: 1d6 = [4] +3 weapon
+  Guard now 23/30 HP (-7)
+Produce Fire damage: 1d6 = [4] = 4
+Produce Fire damage: 1d6 = [6] = 6
+  Jaardoon takes 4 from Produce Fire, now 28/37 HP
+  Guard takes 6 from Produce Fire, now 17/30 HP
+C'lex'at attacks Guard unseen with Obsidian Chatkcha +1 (1d6+3): d20 = 16, hits on anything but a 1 (95%), hits AC -10, target AC 8 -> HIT
+    THAC0 12, +2 unseen, +3 DEX, +1 weapon = 6
+  C'lex'at hits Guard for 5: 1d6 = [2] +3 weapon
+  Guard now 12/30 HP (-5)
+Guard's turn
+Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 4, needs 16+ (25%), hits AC 13, target AC 1 -> miss
+    THAC0 17 = 17
+Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 18, needs 16+ (25%), hits AC -1, target AC 1 -> HIT
+    THAC0 17 = 17
+  Guard hits C'lex'at for 2: 1d8 = [2]
+    C'lex'at (a thri-kreen of the 7th level or higher) tries to dodge a missile: d20 = 20, needs 9+ -> dodged: no damage
+SeanBoy's turn
+Produce Fire damage: 1d6 = [1] = 1
+  SeanBoy takes 1 from Produce Fire, now 65/83 HP
+SeanBoy attacks Guard with Bone Swiftbite +2 (1d8+2): d20 = 14, hits on anything but a 1 (95%), hits AC -9, target AC 8 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Guard for 16: 1d8 = [3] +2 weapon +3 mastery +8 STR 20
+  Guard now 0/30 HP (-12)
+Guard is killed
+XP for Guard (worth 120):
+  SeanBoy +15 XP
+  Jaardoon +16 XP (+1 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +15 XP
+  C'lex'at +30 XP
+SeanBoy attacks Guard with Bone Swiftbite +2 (1d8+2): d20 = 18, hits on anything but a 1 (95%), hits AC -13, target AC 8 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Guard for 19: 1d8 = [6] +2 weapon +3 mastery +8 STR 20
+  Guard now 11/30 HP (-19)
+Guard's turn
+Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 3, needs 16+ (25%), hits AC 14, target AC 1 -> miss
+    THAC0 17 = 17
+Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 10, needs 16+ (25%), hits AC 7, target AC 1 -> miss
+    THAC0 17 = 17
+Swat's turn
+C'lex'at's turn
+C'lex'at can't try to hide again this round
+Round 4: C'lex'at 31, Jaardoon 30, SeanBoy 28, Guard 27, Guard 24, Swat 24
+    C'lex'at 31 = 20 + 8 (0-9 roll) +3 DEX
+    Jaardoon 30 = 20 + 7 (0-9 roll) +3 DEX
+    SeanBoy 28 = 20 + 8 (0-9 roll)
+    Guard 27 = 20 + 7 (0-9 roll)
+    Guard 24 = 20 + 4 (0-9 roll), tie broken by 130 (0-199 roll)
+    Swat 24 = 20 + 4 (0-9 roll), tie broken by 23 (0-199 roll)
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 1, needs 36 or less (73, halved away from the wilds for a ranger) -> hidden
+  C'lex'at moves silently: d100 = 4, needs 90 or less -> unheard: their next attack this turn is from behind
+Produce Fire damage: 1d6 = [1] = 1
+  C'lex'at takes 1 from Produce Fire, now 3/79 HP
+C'lex'at attacks Guard from behind with Bone Gythka +3 (2d4+3): d20 = 15, needs 3+ (90%), hits AC -4, target AC 8 -> HIT
+    THAC0 12, +2 from behind, +3 weapon, -4 Piercing Strike = 11
+  C'lex'at hits Guard for 8: 2d4 = [4 + 1] +3 weapon
+    C'lex'at's gythka makes Guard's AC worse: AC 9 until the fight ends (1 hit so far)
+C'lex'at attacks Guard from behind with Bone Gythka +3 (2d4+3): d20 = 17, hits on anything but a 1 (95%), hits AC -10, target AC 9 -> HIT
+    THAC0 12, +2 from behind, +3 weapon = 7
+  C'lex'at hits Guard for 11: 2d4 = [4 + 4] +3 weapon
+  Guard now 3/30 HP (-8)
+  Guard now 0/30 HP (-3)
+Guard is killed
+Produce Fire damage: 1d6 = [4] = 4
+  Jaardoon takes 4 from Produce Fire, now 24/37 HP
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 62, needs 47 or less (90 +10 cloak = 95, halved in daylight) -> seen
+XP for Guard (worth 120):
+  SeanBoy +15 XP
+  Jaardoon +16 XP (+1 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +15 XP
+  C'lex'at +30 XP
+Jaardoon attacks Guard with Wooden Quarterstaff +2 (1d6+2): d20 = 18, needs 4+ (85%), hits AC -6, target AC 8 -> HIT
+    THAC0 16, +2 STR, +2 weapon = 12
+  Jaardoon hits Guard for 8: 1d6 = [2] +2 weapon +4 STR 18
+  Guard now 22/30 HP (-8)
+Produce Fire damage: 1d6 = [3] = 3
+SeanBoy's turn
+  SeanBoy takes 3 from Produce Fire, now 62/83 HP
+SeanBoy attacks Guard with Bone Swiftbite +2 (1d8+2): d20 = 2, hits on anything but a 1 (95%), hits AC 3, target AC 8 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Guard for 14: 1d8 = [1] +2 weapon +3 mastery +8 STR 20
+SeanBoy attacks Guard with Bone Swiftbite +2 (1d8+2): d20 = 20 (natural 20), hits on anything but a 1 (95%), hits AC -15, target AC 8 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Guard for 17: 1d8 = [4] +2 weapon +3 mastery +8 STR 20
+  Guard now 8/30 HP (-14)
+  Guard now 0/30 HP (-8)
+Guard is killed
+Round 5: C'lex'at 29, Jaardoon 27, SeanBoy 21, Swat 20
+    C'lex'at 29 = 20 + 6 (0-9 roll) +3 DEX
+    Jaardoon 27 = 20 + 4 (0-9 roll) +3 DEX
+    SeanBoy 21 = 20 + 1 (0-9 roll)
+    Swat 20 = 20 + 0 (0-9 roll)
+XP for Guard (worth 120):
+  SeanBoy +15 XP
+  Jaardoon +16 XP (+1 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +15 XP
+  C'lex'at +30 XP
+Fight over: 5 rounds, 6 kills; the party dealt 180 damage and took 35
+    Jaardoon: 4 of 4 attacks hit, 50 dealt, 1 kill, took 10
+    SeanBoy: 7 of 8 attacks hit, 101 dealt, 4 kills, took 12
+    C'lex'at: 4 of 4 attacks hit, 29 dealt, 1 kill, took 13
+Autosave: "Auto 17 Macro, 13:35 fight" (the QUICK page, slot 9)
+  >> [Narration] Do you wish to leave this area?
+      1. Yes
+      2. No
+      > Yes

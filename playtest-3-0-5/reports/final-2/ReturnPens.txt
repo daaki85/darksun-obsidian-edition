@@ -1,0 +1,17 @@
+  >> [Narration] This corridor leads down to the slavepens.
+
+Do you wish to continue?
+      1. Yes
+      2. No
+      > Yes
+  >> [Kurzak] These are the slavepens. I'm Kurzak, leader of the guards. Follow me. I'm here to lead you to your cell.
+      1.   Help me escape, or I'll kill you!
+      2.   Tell me about your job.
+      3.   You must not get paid well.
+      4.   Who is the half-giant? 
+      5.   Have many slaves escaped?
+      6.   How well-guarded are the exits?
+      7. Goodbye.
+      > Goodbye.
+  >> [Kurzak] Get moving! I gotta get back to work.
+Autosave: "Auto 15, 08:19 Slave pens" (the QUICK page, slot 8)

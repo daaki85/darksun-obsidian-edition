@@ -1,0 +1,304 @@
+Message: GAME SAVED
+Message: NO PATH FROM HERE
+  >> [The Announcer] Citizens of Draj!
+Before you is a handful of gladiators. Watch and be entertained as they fight to the death with the denizens of our land.
+  >> [The Announcer] Behold the gift of your king Tectuktitlay, vicious defender of Draj -- the gift of battle and death!
+  >> [The Announcer] Monster Trainer: release your horde!
+Round 1: Cilla 31, Slig 29, K'ratchek 27, Cermak 25, Slig 24, Gerakis 23, Slig 20, Screamer Beetle 20
+    Cilla 31 = 20 + 7 (0-9 roll) +4 DEX
+    Slig 29 = 20 + 9 (0-9 roll)
+    K'ratchek 27 = 20 + 3 (0-9 roll) +4 DEX
+    Cermak 25 = 20 + 3 (0-9 roll) +2 DEX
+    Slig 24 = 20 + 4 (0-9 roll)
+    Gerakis 23 = 20 + 3 (0-9 roll)
+    Slig 20 = 20 + 0 (0-9 roll), tie broken by 183 (0-199 roll)
+    Screamer Beetle 20 = 20 + 0 (0-9 roll), tie broken by 60 (0-199 roll)
+Gerakis fights wild: d20 = 20, needs 18 or less (CON 22 -4) -> fails: -3 to hit and AC 3 worse (10 at worst) for the fight
+Cilla's turn
+Cilla hides in shadows: d100 = 58, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> seen
+Slig's turn
+Slig attacks K'ratchek: d20 = 5, needs 17+ (20%), hits AC 12, target AC 0 -> miss
+    THAC0 17 = 17
+Slig attacks K'ratchek: d20 = 11, needs 17+ (20%), hits AC 6, target AC 0 -> miss
+    THAC0 17 = 17
+K'ratchek attacks Slig with Obsidian Chatkcha (1d6+2): d20 = 11, needs 10+ (55%), hits AC 2, target AC 3 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Slig for 6: 1d4 = [2] +2 weapon +2 specialized (1d4 instead of 1d6: a large target)
+K'ratchek's turn
+K'ratchek attacks Slig with Obsidian Chatkcha (1d6+2): d20 = 10, needs 10+ (55%), hits AC 3, target AC 3 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Slig for 5: 1d4 = [1] +2 weapon +2 specialized (1d4 instead of 1d6: a large target)
+  Slig now 12/18 HP (-6)
+K'ratchek attacks Slig with Obsidian Chatkcha (1d6+2): d20 = 2, needs 10+ (55%), hits AC 11, target AC 3 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+  Slig now 7/18 HP (-5)
+Cermak attacks Slig with Leather Sling (1d4): d20 = 4, needs 15+ (30%), hits AC 14, target AC 3 -> miss
+    THAC0 20, +2 DEX = 18
+Cermak's turn
+Slig's turn
+Slig attacks K'ratchek: d20 = 3, needs 17+ (20%), hits AC 14, target AC 0 -> miss
+    THAC0 17 = 17
+Slig attacks K'ratchek: d20 = 17, needs 17+ (20%), hits AC 0, target AC 0 -> HIT
+    THAC0 17 = 17
+  Slig hits K'ratchek for 3: 1d4 = [3]
+  K'ratchek now 16/19 HP (-3)
+Gerakis's turn
+Gerakis attacks Slig with Bone Gythka (2d4): d20 = 1 (natural 1), needs 17+ (20%), hits AC 19, target AC 3 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 20
+Gerakis attacks Slig with Bone Long Sword (1d8): d20 = 10, needs 15+ (30%), hits AC 8, target AC 3 -> miss
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 18
+Slig's turn
+Slig attacks Gerakis: d20 = 16, needs 8+ (65%), hits AC 1, target AC 9 -> HIT
+    THAC0 17 = 17
+  Slig hits Gerakis for 3: 1d4 = [3]
+Slig attacks Gerakis: d20 = 19, needs 8+ (65%), hits AC -2, target AC 9 -> HIT
+    THAC0 17 = 17
+  Slig hits Gerakis for 2: 1d4 = [2]
+  Gerakis now 51/54 HP (-3)
+  Gerakis now 49/54 HP (-2)
+Screamer Beetle's turn
+Screamer Beetle uses Psychic Crush: power check d20 = 6, needs 13 or less -> it works
+    power score 13 = 17 WIS - 4 Psychic Crush
+    Cilla spends 4 PSP (43 -> 39)
+Psychic Crush damage: 1d8 = [4] = 4
+  Cermak's psionic defence (Intellect Fortress from Cilla, 4 PSP): d15 = 11 and 10, both need over 6 (the attacker's power check d20) -> resisted
+Cermak's turn
+Round 2: Cermak 30, Slig 28, Screamer Beetle 27, Gerakis 27, Slig 26, Slig 25, Cilla 24, K'ratchek 24
+    Cermak 30 = 20 + 8 (0-9 roll) +2 DEX
+    Slig 28 = 20 + 8 (0-9 roll)
+    Screamer Beetle 27 = 20 + 7 (0-9 roll), tie broken by 53 (0-199 roll)
+    Gerakis 27 = 20 + 7 (0-9 roll), tie broken by 15 (0-199 roll)
+    Slig 26 = 20 + 6 (0-9 roll)
+    Slig 25 = 20 + 5 (0-9 roll)
+    Cilla 24 = 20 + 0 (0-9 roll) +4 DEX, tie broken by 164 (0-199 roll)
+    K'ratchek 24 = 20 + 0 (0-9 roll) +4 DEX, tie broken by 43 (0-199 roll)
+Cermak's turn
+Cermak attacks Slig with Leather Sling (1d4): d20 = 3, needs 15+ (30%), hits AC 15, target AC 3 -> miss
+    THAC0 20, +2 DEX = 18
+Slig's turn
+Slig attacks K'ratchek: d20 = 12, needs 17+ (20%), hits AC 5, target AC 0 -> miss
+    THAC0 17 = 17
+Slig attacks K'ratchek: d20 = 18, needs 17+ (20%), hits AC -1, target AC 0 -> HIT
+    THAC0 17 = 17
+  Slig hits K'ratchek for 4: 1d4 = [4]
+  K'ratchek now 12/19 HP (-4)
+Screamer Beetle's turn
+Screamer Beetle uses Psychic Crush: power check d20 = 4, needs 13 or less -> it works
+    power score 13 = 17 WIS - 4 Psychic Crush
+Psychic Crush damage: 1d8 = [6] = 6
+  K'ratchek's psionic defence (WIS - 7): d12 = 11 and 12, both need over 4 (the attacker's power check d20) -> resisted
+Gerakis's turn
+Gerakis attacks Slig with Bone Gythka (2d4): d20 = 14, needs 17+ (20%), hits AC 6, target AC 3 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 20
+Gerakis attacks Slig with Bone Gythka (2d4): d20 = 17, needs 13+ (40%), hits AC -1, target AC 3 -> HIT
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+  Gerakis hits Slig for 15: 1d10 = [2] -1 bone +2 specialized (1d10 instead of 2d4: a large target) +12 STR 24
+  Slig now 3/18 HP (-15)
+Gerakis attacks Slig with Bone Long Sword (1d8): d20 = 9, needs 15+ (30%), hits AC 9, target AC 3 -> miss
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 18
+Slig's turn
+Slig attacks Gerakis: d20 = 20 (natural 20), needs 8+ (65%), hits AC -3, target AC 9 -> HIT
+    THAC0 17 = 17
+  Slig hits Gerakis for 3: 1d4 = [3]
+Slig attacks Gerakis: d20 = 6, needs 8+ (65%), hits AC 11, target AC 9 -> miss
+    THAC0 17 = 17
+  Gerakis now 46/54 HP (-3)
+Slig attacks Gerakis: d20 = 9, needs 8+ (65%), hits AC 8, target AC 9 -> HIT
+    THAC0 17 = 17
+  Slig hits Gerakis for 1: 1d4 = [1]
+Slig's turn
+Slig attacks Gerakis: d20 = 17, needs 8+ (65%), hits AC 0, target AC 9 -> HIT
+    THAC0 17 = 17
+  Slig hits Gerakis for 4: 1d4 = [4]
+  Gerakis now 45/54 HP (-1)
+  Gerakis now 41/54 HP (-4)
+Cilla's turn
+Cilla hides in shadows: d100 = 72, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> seen
+Cilla attacks Slig with Leather Sling (1d4): d20 = 20 (natural 20), needs 12+ (45%), hits AC -5, target AC 3 -> HIT
+    THAC0 19, +4 DEX = 15
+  Cilla hits Slig for 1: 1d4 = [1]
+  Slig now 6/18 HP (-1)
+K'ratchek attacks Screamer Beetle with Obsidian Chatkcha (1d6+2): d20 = 12, needs 11+ (50%), hits AC 1, target AC 2 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Screamer Beetle for 5: 1d4 = [1] +2 weapon +2 specialized (1d4 instead of 1d6: a large target)
+K'ratchek's turn
+K'ratchek attacks Screamer Beetle with Obsidian Chatkcha (1d6+2): d20 = 11, needs 11+ (50%), hits AC 2, target AC 2 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Screamer Beetle for 8: 1d4 = [4] +2 weapon +2 specialized (1d4 instead of 1d6: a large target)
+  Screamer Beetle now 10/15 HP (-5)
+  Screamer Beetle now 2/15 HP (-8)
+K'ratchek attacks Screamer Beetle with Obsidian Chatkcha (1d6+2): d20 = 14, needs 11+ (50%), hits AC -1, target AC 2 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Screamer Beetle for 8: 1d4 = [4] +2 weapon +2 specialized (1d4 instead of 1d6: a large target)
+  Screamer Beetle now 0/15 HP (-2)
+Screamer Beetle is killed
+Round 3: Cilla 29, Cermak 28, Slig 27, Slig 25, Slig 25, K'ratchek 24, Gerakis 21
+    Cilla 29 = 20 + 5 (0-9 roll) +4 DEX
+    Cermak 28 = 20 + 6 (0-9 roll) +2 DEX
+    Slig 27 = 20 + 7 (0-9 roll)
+    Slig 25 = 20 + 5 (0-9 roll), tie broken by 74 (0-199 roll)
+    Slig 25 = 20 + 5 (0-9 roll), tie broken by 15 (0-199 roll)
+    K'ratchek 24 = 20 + 0 (0-9 roll) +4 DEX
+    Gerakis 21 = 20 + 1 (0-9 roll)
+Cilla attacks Slig with Leather Sling (1d4): d20 = 5, needs 12+ (45%), hits AC 10, target AC 3 -> miss
+    THAC0 19, +4 DEX = 15
+Cilla's turn
+Cilla hides in shadows: d100 = 60, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> seen
+Cermak's turn
+Cermak attacks Slig with Leather Sling (1d4): d20 = 14, needs 15+ (30%), hits AC 4, target AC 3 -> miss
+    THAC0 20, +2 DEX = 18
+XP for Screamer Beetle (worth 175):
+  Gerakis +47 XP (+4 bonus: Gladiator, STR 24)
+  K'ratchek +14 XP
+  Cermak +47 XP (+4 bonus: Preserver, INT 18)
+  Cilla +15 XP (+1 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+Slig attacks K'ratchek: d20 = 3, needs 17+ (20%), hits AC 14, target AC 0 -> miss
+    THAC0 17 = 17
+Slig's turn
+Slig attacks K'ratchek: d20 = 12, needs 17+ (20%), hits AC 5, target AC 0 -> miss
+    THAC0 17 = 17
+Slig's turn
+Slig attacks K'ratchek: d20 = 15, needs 17+ (20%), hits AC 2, target AC 0 -> miss
+    THAC0 17 = 17
+Slig attacks K'ratchek: d20 = 18, needs 17+ (20%), hits AC -1, target AC 0 -> HIT
+    THAC0 17 = 17
+  Slig hits K'ratchek for 4: 1d4 = [4]
+  K'ratchek now 8/19 HP (-4)
+Slig attacks Gerakis: d20 = 11, needs 8+ (65%), hits AC 6, target AC 9 -> HIT
+    THAC0 17 = 17
+  Slig hits Gerakis for 1: 1d4 = [1]
+Slig's turn
+Slig attacks Gerakis: d20 = 13, needs 8+ (65%), hits AC 4, target AC 9 -> HIT
+    THAC0 17 = 17
+  Slig hits Gerakis for 3: 1d4 = [3]
+  Gerakis now 40/54 HP (-1)
+  Gerakis now 37/54 HP (-3)
+K'ratchek attacks Slig with a claw (1d4): d20 = 7, needs 12+ (45%), hits AC 8, target AC 3 -> miss
+    THAC0 18, +3 STR = 15
+K'ratchek's turn
+K'ratchek attacks Slig with a claw (1d4): d20 = 15, needs 12+ (45%), hits AC 0, target AC 3 -> HIT
+    THAC0 18, +3 STR = 15
+  K'ratchek hits Slig for 10: 1d4 = [3] +7 STR 19
+K'ratchek attacks Slig with a claw (1d4): d20 = 5, needs 12+ (45%), hits AC 10, target AC 3 -> miss
+    THAC0 18, +3 STR = 15
+  Slig now 8/18 HP (-10)
+K'ratchek attacks Slig with a claw (1d4): d20 = 14, needs 12+ (45%), hits AC 1, target AC 3 -> HIT
+    THAC0 18, +3 STR = 15
+  K'ratchek hits Slig for 8: 1d4 = [1] +7 STR 19
+  Slig now 0/18 HP (-8)
+Slig is killed
+K'ratchek attacks Slig with its bite (1d4+1): d20 = 1 (natural 1), needs 12+ (45%), hits AC 14, target AC 3 -> miss
+    THAC0 18, +3 STR = 15
+XP for Slig (worth 270):
+  Gerakis +73 XP (+6 bonus: Gladiator, STR 24)
+  K'ratchek +23 XP (+1 bonus, Fighter and Psionicist: STR 19; CON 19 WIS 19)
+  Cermak +73 XP (+6 bonus: Preserver, INT 18)
+  Cilla +24 XP (+2 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+Gerakis's turn
+Gerakis attacks Slig with Bone Gythka (2d4): d20 = 16, needs 17+ (20%), hits AC 4, target AC 3 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 20
+Gerakis attacks Slig with Bone Long Sword (1d8): d20 = 2, needs 15+ (30%), hits AC 16, target AC 3 -> miss
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 18
+Round 4: K'ratchek 31, Cilla 31, Slig 28, Gerakis 27, Cermak 23, Slig 20
+    K'ratchek 31 = 20 + 7 (0-9 roll) +4 DEX, tie broken by 129 (0-199 roll)
+    Cilla 31 = 20 + 7 (0-9 roll) +4 DEX, tie broken by 118 (0-199 roll)
+    Slig 28 = 20 + 8 (0-9 roll)
+    Gerakis 27 = 20 + 7 (0-9 roll)
+    Cermak 23 = 20 + 1 (0-9 roll) +2 DEX
+    Slig 20 = 20 + 0 (0-9 roll)
+K'ratchek's turn
+K'ratchek walks out of Slig's reach: an attack of opportunity (2 more this round)
+Slig attacks K'ratchek: d20 = 15, needs 17+ (20%), hits AC 2, target AC 0 -> miss
+    THAC0 17 = 17
+Slig attacks K'ratchek: d20 = 11, needs 17+ (20%), hits AC 6, target AC 0 -> miss
+    THAC0 17 = 17
+K'ratchek walks out of Slig's reach: an attack of opportunity (2 more this round)
+Slig attacks K'ratchek: d20 = 12, needs 17+ (20%), hits AC 5, target AC 0 -> miss
+    THAC0 17 = 17
+Slig attacks K'ratchek: d20 = 19, needs 17+ (20%), hits AC -2, target AC 0 -> HIT
+    THAC0 17 = 17
+  Slig hits K'ratchek for 4: 1d4 = [4]
+  K'ratchek now 4/19 HP (-4)
+K'ratchek attacks Slig with Obsidian Chatkcha (1d6+2): d20 = 2, needs 10+ (55%), hits AC 11, target AC 3 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+K'ratchek attacks Slig with Obsidian Chatkcha (1d6+2): d20 = 4, needs 10+ (55%), hits AC 9, target AC 3 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+K'ratchek attacks Slig with Obsidian Chatkcha (1d6+2): d20 = 12, needs 10+ (55%), hits AC 1, target AC 3 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Slig for 5: 1d4 = [1] +2 weapon +2 specialized (1d4 instead of 1d6: a large target)
+  Slig now 0/18 HP (-3)
+Slig is killed
+Cilla's turn
+Cilla hides in shadows: d100 = 14, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> hidden
+  Cilla moves silently: d100 = 57, needs 57 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Cilla attacks Slig with Leather Sling (1d4): d20 = 12, needs 12+ (45%), hits AC 3, target AC 3 -> HIT
+    THAC0 19, +4 DEX = 15
+  Cilla hits Slig for 2: 1d4 = [2]
+XP for Slig (worth 270):
+  Gerakis +73 XP (+6 bonus: Gladiator, STR 24)
+  K'ratchek +23 XP (+1 bonus, Fighter and Psionicist: STR 19; CON 19 WIS 19)
+  Cermak +73 XP (+6 bonus: Preserver, INT 18)
+  Cilla +24 XP (+2 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+  Slig now 4/18 HP (-2)
+Gerakis's turn
+Gerakis attacks Slig with Bone Gythka (2d4): d20 = 11, needs 17+ (20%), hits AC 9, target AC 3 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 20
+Gerakis attacks Slig with Bone Gythka (2d4): d20 = 4, needs 13+ (40%), hits AC 12, target AC 3 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+Gerakis attacks Slig with Bone Long Sword (1d8): d20 = 2, needs 15+ (30%), hits AC 16, target AC 3 -> miss
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 18
+Cermak's turn
+Cermak attacks Slig with Leather Sling (1d4): d20 = 15, needs 15+ (30%), hits AC 3, target AC 3 -> HIT
+    THAC0 20, +2 DEX = 18
+  Cermak hits Slig for 2: 1d4 = [2]
+  Slig now 2/18 HP (-2)
+Round 5: K'ratchek 28, Gerakis 27, Cilla 27, Cermak 26, Slig 25
+    K'ratchek 28 = 20 + 4 (0-9 roll) +4 DEX
+    Gerakis 27 = 20 + 7 (0-9 roll), tie broken by 80 (0-199 roll)
+    Cilla 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 36 (0-199 roll)
+    Cermak 26 = 20 + 4 (0-9 roll) +2 DEX
+    Slig 25 = 20 + 5 (0-9 roll)
+K'ratchek's turn
+K'ratchek attacks Slig with Obsidian Chatkcha (1d6+2): d20 = 4, needs 10+ (55%), hits AC 9, target AC 3 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+K'ratchek attacks Slig with Obsidian Chatkcha (1d6+2): d20 = 8, needs 10+ (55%), hits AC 5, target AC 3 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+K'ratchek attacks Slig with Obsidian Chatkcha (1d6+2): d20 = 20 (natural 20), needs 10+ (55%), hits AC -7, target AC 3 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Slig for 8: 1d4 = [4] +2 weapon +2 specialized (1d4 instead of 1d6: a large target)
+  Slig now 0/18 HP (-2)
+Slig is killed
+Round 6: K'ratchek 28, Cilla 26, Gerakis 23, Cermak 22
+    K'ratchek 28 = 20 + 4 (0-9 roll) +4 DEX
+    Cilla 26 = 20 + 2 (0-9 roll) +4 DEX
+    Gerakis 23 = 20 + 3 (0-9 roll)
+    Cermak 22 = 20 + 0 (0-9 roll) +2 DEX
+    Cilla regains 1 PSP (39 -> 40)
+  >> [Narration] The crowd yawns. A few are still awake to applaud.
+XP for Slig (worth 270):
+  Gerakis +73 XP (+6 bonus: Gladiator, STR 24)
+  K'ratchek +23 XP (+1 bonus, Fighter and Psionicist: STR 19; CON 19 WIS 19)
+  Cermak +73 XP (+6 bonus: Preserver, INT 18)
+  Cilla +24 XP (+2 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+Fight over: 6 rounds, 4 kills; the party dealt 69 damage and took 32
+    K'ratchek: 9 of 17 attacks hit, 49 dealt, 4 kills, took 15
+    Cermak: 1 of 4 attacks hit, 2 dealt
+    Gerakis: 1 of 10 attacks hit, 15 dealt, took 17
+    Cilla: 2 of 3 attacks hit, 3 dealt
+  >> [The Announcer] Oh! Sorry for the delay, I was just resting my eyes....
+  >> [The Announcer] Attention gladiators: Go back to the pens to heal your wounds. The citizens of Draj grow impatient with delays. Beast Master: Check if those monsters are dead or just sleeping.
+  >> [The Announcer] Luck seems to be on the side of the gladiators this day.
+  >> [Narration] Yell something back at the Announcer?
+      1. Yes
+      2. No
+      > No
+  >> [Narration] Attention gladiators: Go back to the pens to heal your wounds. The citizens of Draj grow impatient with delays.
+Autosave: "Auto 15 Macro, 08:17 fight" (the QUICK page, slot 7)
+Message: GAME SAVED
+Message: NO PATH FROM HERE
+  >> [Narration] This corridor leads down to the slavepens.
+
+Do you wish to continue?
+      1. Yes
+      2. No
+      > Yes

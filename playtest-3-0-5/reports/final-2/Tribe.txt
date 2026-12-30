@@ -1,0 +1,44 @@
+Autosave: "Auto 21 Macro, 14:17 fight" (the QUICK page, slot 10)
+    T'Sharr regains 1 PSP (4 -> 5)
+Autosave: "Auto 21, 14:19 Merchants' Isle" (the QUICK page, slot 6)
+Look: Skimmer Pilot: HP 25/25, AC 10, THAC0 16, 1 attack a round.
+  >> [Skimmer Pilot] Thieves! Get off my dock before I call the guards!
+      1. Goodbye.
+      > Goodbye.
+  >> [Narration] You wade out into the shallows, testing the silt with every step.
+The party traveled 2 hours.
+Autosave: "Auto 21, 16:23 Tribe's Village" (the QUICK page, slot 7)
+Look: Shaman: HP 30/30, AC 4, THAC0 15, 1 attack a round, lawful neutral.
+    Half damage from fire.
+  >> [Shaman] Our young came home over the silt. They say unscaled ones opened the cages. Was it you?
+      1.   It was us.
+      2.   What do the young say about us?
+      3. Goodbye.
+      > What do the young say about us?
+  >> [Shaman] That you smell worse than the cage did. They have told everyone twice. So it was you?
+      1.   It was us.
+      2. Goodbye.
+      > It was us.
+  >> [Narration] The party gains 1,000 experience points!
+XP gained:
+  T'Sharr +1,100 XP (+100 bonus: Gladiator, STR 18)
+  Ulf +1,100 XP (+100 bonus: Fighter, STR 19)
+  >> [Shaman] Then the tribe owes you. Eat with us, and sleep by my fire.
+      1.   Who leads the tribe?
+      2. Goodbye.
+      > Goodbye.
+  >> [Narration] The stones around the fire are warm. Do you sleep here?
+      1. Yes
+      2. No
+      > Yes
+At rest: T'Sharr casts Cell Adjustment on Ulf (0 PSP left)
+Cell Adjustment: 1d4 = 1 -> Ulf healed 1 HP
+  Ulf regains 1 HP from Cell Adjustment, now 24/76 HP
+    T'Sharr spends 5 PSP (5 -> 0)
+Message: THE PARTY RESTS
+T'Sharr rests 8 hours: +3, +5 (CON 19) = +8, now 43/73 HP
+Ulf rests 8 hours: +3, +5 (CON 20) = +8, now 32/76 HP
+  Ulf now 40/76 HP (+8)
+    T'Sharr regains 53 PSP (0 -> 53)
+The party rested 8 hours.
+Message: GAME SAVED
