@@ -47,6 +47,13 @@ him first and the GIVE never looked at, so with a full pack it was gone.
 - Two tries passed `test_mirlon.py` and lost the gem in play: **a script's local of the kind 14 keeps one bit**, so an object's number or a 2 kept there
   reads as 1. The tests' reader keeps one bit now too.
 
+**The gem stolen, and full packs** (Codex's, of #1927; branch `claude/mirlon-stolen-gem`, DOSBox, the same save). The line said that the gem stays with
+Mirlon, also when it had been stolen from him. With every pack full it is now "You can't carry any more!", in the narration's box, and Mirlon says nothing.
+
+- The gem there: that line, and the gem's record untouched. One cell free: Magramar gets it.
+- No gem anywhere (its record made another item's): the same line. One cell free: "I don't have it any more! I swear!", and no gem in any pack.
+- A first try asked with the query (33h) whether Merzol or Mirlon has it: it found nothing on Merzol, who had it, though TAKE does.
+
 Not played: "He's dead, from what I hear." (Semyon dead after his return) and the gem dropped on him once he knows (run in `test_mirlon.py`), and a person of Wake of the Ravager shut in by the party.
 
 Learned: for a talk with somebody who walks, put the eye pointer up first (the game stands still), then read their square, then click.
