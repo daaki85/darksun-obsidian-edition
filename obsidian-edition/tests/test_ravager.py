@@ -1248,7 +1248,8 @@ class GameFileTests(unittest.TestCase):
             from dsloader.gpl import load_scripts
             types = load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())[1]
             fixed.update(gifts.script_chunks(own, fixed, types, True))
-            ours = {camp.SCRIPT["wotr"], *(travel.number(road, True) for road in travel.WAKE_ROADS), tyrfeyrs.SCRIPT, *elvenevenings.scripts(elvenevenings.WAKE)}
+            fixed.update(housegazit.script_chunks({**own, **fixed}, ravscripts.SEQUEL_LONGEST))  # (the last: its entries come last)
+            ours = {housegazit.SCRIPT, camp.SCRIPT["wotr"], *(travel.number(road, True) for road in travel.WAKE_ROADS), tyrfeyrs.SCRIPT, *elvenevenings.scripts(elvenevenings.WAKE)}
             self.assertEqual(set(gpl), set(own) | {("GPL ", n) for n in ours})
             self.assertEqual({k for k in gpl if own.get(k) != gpl[k] and k[0] != "GFFI"}, set(fixed) | faces)
             for key, script in fixed.items():
@@ -1392,7 +1393,8 @@ class GameFileTests(unittest.TestCase):
             with self.subTest(name):
                 key = ravscripts.script_key(chunk)
                 self.assertEqual(len(original), len(replacement))
-                if key not in {("GPL ", n) for n in {r.script for r in ravscripts.SCRIPT_DETOURS} | {t[0] for t in ravscripts.TEXT_FIXES}}:
+                if key not in {("GPL ", n) for n in {r.script for r in ravscripts.SCRIPT_DETOURS + housegazit.DETOURS}
+                               | {t[0] for t in ravscripts.TEXT_FIXES}}:
                     self.assertEqual(len(scripts[key]), len(own[key]))
                 self.assertLessEqual(len(scripts[key]), ravscripts.SEQUEL_LONGEST)
                 ops = gpl.decode(scripts[key], types)
