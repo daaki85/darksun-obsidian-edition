@@ -202,7 +202,7 @@ def sees(walls: bytes, foot, point) -> bool:
     for _ in range(6):  # (a torch on a wall burns before it)
         if not shut(walls, x >> 4, y >> 4):
             break
-        y = ((y >> 4) + 1) * 16 + 1
+        y = ((y >> 4) + 1) * 16 + 8
     places = [(x + dx, y + dy) if not shut(walls, (x + dx) >> 4, (y + dy) >> 4) else (x, y) for dx, dy in FLAME]
     return sum(clear(walls, place, point) for place in places) >= 2
 
