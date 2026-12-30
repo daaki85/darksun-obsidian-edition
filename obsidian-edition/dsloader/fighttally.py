@@ -37,7 +37,7 @@ AND_HIT = re.compile(r".* and (?P<n>\d+) from the hit(?:,|$)")
 NOW = re.compile(r"  (?P<who>.+?) now (?P<hp>-?\d+)(?:/-?\d+)? HP \(-(?P<n>\d+)"
                  r"(?:: \d+ of the (?P<rolled>\d+) rolled)?")
 STOPPED = re.compile(r"    .+? on (?P<who>.+?): the blow stopped,")
-DODGED = re.compile(r"    (?P<who>.+?) \(a thri-kreen .+?\) dodges a missile: .* -> dodged: no damage$")
+DODGED = re.compile(r"    (?P<who>.+?) \(a thri-kreen .+?\) tries to dodge a missile: .* -> dodged: no damage$")
 NONE_OF = re.compile(r"  (?P<who>.+?) takes none of the (?P<n>\d+) damage: ")
 LEFT = re.compile(r", now (?P<hp>-?\d+)(?:/-?\d+)? HP$")
 KILLED = re.compile(r"(?P<who>.+) is killed$")

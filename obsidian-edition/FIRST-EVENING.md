@@ -54,7 +54,7 @@ A fight goes in rounds, and everyone has one turn in each.
 
 An attack ends the turn by itself. It also helps to know this:
 
-- **Don't walk away from an enemy who stands beside you.** They get a free blow at your back.
+- **Don't walk away from an enemy who stands beside you.** They get a free attack on you.
 - **At 0 hit points a companion is Out Cold and [bleeding](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead).**
   Heal them or bind their wounds before they reach -10. Survivors wake when the fight ends.
 - **Losing?** Press **F9**, then **Enter**, and you are back before the fight. Once all four are down it's too late for
@@ -130,7 +130,7 @@ The large parchment on the right always explains your last pick. Any four will d
 | a **half-elf preserver and thief** (a preserver is a wizard) | casts at a distance, picks locks and finds traps, but dies easily, so keep them behind the others |
 
 For the wizard's first spells take **Magic Missile**, which never misses. For the druid take the discipline **P-METAB** (psychometabolism,
-mind over body) and its power **Cell Adjustment**, which heals too. A **kit** is a special kind of a class, and you can do without one tonight. The
+mind over body) and its power **Cell Adjustment**, which heals too. A **kit** is a special version of a class, and you can do without one tonight. The
 [characters page](CHARACTERS.md#making-a-party) tells more of all this.
 
 When all four stand there, close the window with the arch at its lower right, and press **START GAME**.

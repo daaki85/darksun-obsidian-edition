@@ -354,6 +354,7 @@ class Waker:
     # things, their size, a thing's script (its number less, or the slot it is loaded in; then its step) and picture; the slots
     FRAME = 0x11  # (the frame a thing shows; the sequel's a byte on)
     OBJECT = 0x1A  # (Shattered Lands' object)
+    UNBEGUN = 0xFF  # (the step of a thing whose script has not been run)
     MOST, SLOTS, SHOWN, RUNNING, EVERY = 0x140, 64, 0x10, 0x01, 1.0
 
     def __init__(self, gd, wake: bool):
@@ -363,9 +364,12 @@ class Waker:
         self.drawn: Dict[int, Tuple[int, int]] = {}  # an object: the (picture, script) the copy draws it with
         self.still: gff.Chunks = {}  # a copy whose figures stand still
         self.moves: Dict[int, Callable] = {}  # how its figures would move, by their pictures
+        self.rounds: Set[int] = set()  # scripts of pictures that play a round of their own, in DOSBox too (arenabox.py)
 
     def learn(self, objects: gff.Chunks) -> None:
         """The figures of the copy the game reads (OBJECTS)."""
+        from . import arenabox
+        self.rounds = set() if self.wake else arenabox.scripts(objects)
         self.scripts = {n: goes for (kind, n), data in objects.items() if kind == "SCMD" and (goes := stood(steps(data)))}
         self.own, self.drawn, self.still, self.moves = {}, {}, {}, {}
         if not self.scripts:
@@ -403,7 +407,7 @@ class Waker:
         """Each such figure at rest put on our step for the same stance, or on the game's own, its script to be run. How
         many."""
         now = time.monotonic()
-        if not self.scripts and not self.still or now < self.next:
+        if not self.scripts and not self.still and not self.rounds or now < self.next:
             return 0
         self.next = now + self.EVERY
         things, size, at, picture_at, slots = self.PLACES[self.wake]
@@ -416,7 +420,9 @@ class Waker:
                 continue
             number = -script if script < 0 else struct.unpack_from("<H", used, 9 * script + 1)[0]
             picture, = struct.unpack_from("<H", thing, picture_at)
-            if self.still:
+            if number in self.rounds:  # (a picture that had no script as the game was saved: never begun)
+                ours, goes = number, 0 if step == self.UNBEGUN else None
+            elif self.still:
                 ours, goes = number, self.settle(picture, number, step, thing[self.FRAME + self.wake])
             else:
                 ours = self.own.get((picture, number), number)

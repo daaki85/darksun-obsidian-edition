@@ -6,24 +6,21 @@ the mod. Where in the game's code each of these is, and how the Loader patches i
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md).
 The mod [needs both games](README.md#requirements).*
 
-What the game does that its manual doesn't say, from its code and checked in
-play. The dice log shows each as it happens. **The mod's [rule
-changes](FEATURES.md#rule-changes) change some of it, always**: "(the mod: ...)" or "with the Loader" says what
-your game does instead. The Loader is the program that starts the game with the mod; the copy of the game it
-starts is the patched game. Several findings were
-first pointed out by the notes of
-[yuan-ti](https://github.com/CalvinRodo/yuan-ti), CalvinRodo's new engine for
-the game, and checked here in the game's own code.
+This page tells what the game does that its manual doesn't say. It comes from the game's code, and was checked in play.
+The dice log shows each thing as it happens. **The mod's [rule changes](FEATURES.md#rule-changes) always change some of
+it.** Where you read "(the mod: ...)" or "with the Loader", that is what your game does instead. The Loader is the
+program that starts the game with the mod, and the copy of the game that it starts is called the patched game. Several
+of these things were first found in the notes of [yuan-ti](https://github.com/CalvinRodo/yuan-ti), CalvinRodo's new
+engine for the game, and then checked in the game's own code.
 
-**Wake of the Ravager** (the sequel) runs on the same engine and has the mod's rules too, so much of this page holds there too; but its findings were made and checked in Shattered
-Lands. A section notes it where the sequel was checked or differs ([the game's keys](#the-games-keys),
-[weight and carrying](#weight-and-carrying), [attacks from behind and
-backstabs](#attacks-from-behind-and-backstabs), [resting](#resting)); with no such word, take a
-section as Shattered Lands'. [Where the game rolls thief skills](#where-the-game-rolls-thief-skills),
-[searching junk, hay and wardrobes](#searching-junk-hay-and-wardrobes), [the Bowyer's archery
-target](#the-bowyers-archery-target) and [the arena's count of fights](#the-arenas-count-of-fights) are
-Shattered Lands' own scripts and places. What the mod changes in the sequel: [Wake of the
-Ravager](RAVAGER.md).
+**Wake of the Ravager** (the sequel) runs on the same engine and has the mod's rules, so much of this page is true there
+too. But everything here was found and checked in Shattered Lands. Four sections say where the sequel was checked or
+differs: [the game's keys](#the-games-keys), [weight and carrying](#weight-and-carrying), [attacks from behind and
+backstabs](#attacks-from-behind-and-backstabs) and [resting](#resting). The other sections are about Shattered Lands.
+[Where the game rolls thief skills](#where-the-game-rolls-thief-skills), [searching junk, hay and
+wardrobes](#searching-junk-hay-and-wardrobes), [the Bowyer's archery target](#the-bowyers-archery-target) and [the
+arena's count of fights](#the-arenas-count-of-fights) are about places and scripts that only Shattered Lands has. For
+what the mod changes in the sequel, see [Wake of the Ravager](RAVAGER.md).
 
 ## Contents
 
@@ -57,15 +54,14 @@ Ravager](RAVAGER.md).
 Every click of the die on the creation screen (and every change of race or sex)
 rolls a new character. From the game's code, and checked against the screen:
 
-* **Abilities.** Each score is rolled four times as 4d4 + 4 (8 to 20), the
-  best of the four kept, and the race's adjustment added. The game then
-  raises the class's prime requisite to 17 and every other score to 9
+* **Abilities.** The game rolls each score four times as 4d4 + 4 (8 to 20),
+  keeps the best roll and adds the race's adjustment. Then it raises the class's prime requisite to 17 and every other score to 9
   (clerics, fighters, preservers, thieves), 12 (druids, psionicists), 13
   (gladiators) or 14 (rangers), CHA included. (With the Loader: a score is
   raised only to the class's minimum in the manual: cleric WIS 9; druid WIS
   12, CHA 15; fighter STR 9; gladiator STR 13, DEX 12, CON 15; preserver INT 9;
   psionicist CON 11, INT 12, WIS 15; ranger STR 13, DEX 13, CON 14, WIS 14;
-  thief DEX 9; a multiclass character the highest of its classes' minimums.)
+  thief DEX 9. For a multiclass character, each score's minimum is the highest that any of the classes asks for.)
 * **Race adjustments** (STR, DEX, CON, INT, WIS, CHA): dwarf +1 −1 +2 0 0 −2;
   elf 0 +2 −2 +1 −1 0; half-elf 0 +1 −1 0 0 0; half-giant +4 −5 +2 −5 −3 −3;
   halfling −2 +2 −1 0 +2 −1; mul +2 0 +1 −1 0 −2; thri-kreen 0 +2 0 −1 +1 −2.
@@ -83,9 +79,9 @@ rolls a new character. From the game's code, and checked against the screen:
 * **Choices without dice.** Raising a score to a new class's minimum (adding
   Thief raises DEX to 9) and PSP aren't rolled, so they don't appear in the
   log. The creation screen's other random numbers only choose pictures.
-* **The total.** After the six scores comes what they add up to, the most they
-  may add up to with [Scores and hit points as
-  rolled](FEATURES.md#scores-and-hit-points-as-rolled).
+* **The total.** After the six scores you see their total. With [Scores and hit
+  points as rolled](FEATURES.md#scores-and-hit-points-as-rolled), they can never
+  add up to more than that.
 
 Changing sex or race can make the game roll hit points twice, once with the
 old scores and once with the new: the last hit point line is the one that
@@ -107,53 +103,47 @@ It doesn't end the turn: the character keeps the Move and attacks they have left
 
 From the game's code, and walked in the game square by square:
 
-- **Movement points.** As a round starts every combatant gets ten points for
-  each point of Move (twice as many Hasted, half Slowed). The name box's "Move"
-  is what is left of them, divided by ten.
+- **Movement points.** When a round starts, every combatant gets ten points for
+  each point of Move, twice as many if Hasted and half as many if Slowed. "Move"
+  in the name box shows the points left, divided by ten.
 - **A step costs 10 straight and 14 diagonally**, and the fight is on a grid of
   squares 16 pixels a side. A step is taken whenever 10 points or more are
   left, whatever it costs; after a step that leaves fewer than 10 the rest is
   gone and the walk is over (the END menu opens). So a diagonal step can be
   the last one with only 10 to 13 points left.
-- **The way to a click** runs straight at it, its diagonal steps first and its
-  straight ones after. Where something bars it, the way follows that thing's
-  edge round and is then straightened, which can cost more than the shortest
-  way: a walk through a doorway two squares off the straight line cost 8
-  points more than the shortest, begun with a diagonal step the wrong way.
-  Because the diagonal steps come first,
-  the last step is a straight one, and its 10 points must be there, unless the
-  whole way is diagonal: with 60 points a square six west and one north (64 by
-  the count) is not reached by one click, though a click on the square before
-  it and then one on it would get there.
-- **What bars a square**: walls, shut doors, furniture and every figure, the
-  party's own included (nobody walks through anybody). A diagonal step needs
-  only the square stepped into to be free, so corners are cut, between two
-  figures too.
-- **Enemies don't hold a walker.** Walking past one costs nothing more and
-  stops nothing; there are no free blows at someone walking away (the mod adds them:
-  [attacks of opportunity](FEATURES.md#attacks-of-opportunity)). A click on an
+- **The way to a click** runs straight towards it, with the diagonal steps first
+  and the straight ones after. If something is in the way, the walk follows its
+  edge round and is then straightened. That can cost more than the shortest way.
+  In one test, a walk through a doorway two squares off the straight line cost 8
+  points more than it had to, because it began with a diagonal step the wrong
+  way. Unless the whole way is diagonal, the last step is a straight one, and
+  you need 10 points for it. For example, a square six west and one north costs
+  64 points. With 60 points, one click doesn't take you there. But you can click
+  the square before it, and then the square itself.
+- **What bars a square**: walls, shut doors, furniture and every figure, your
+  own party's too. For a diagonal step only the square you step into has to be
+  free, so you can cut corners, even between two figures.
+- **Enemies don't hold a walker.** You can walk past an enemy at no extra cost and
+  nothing stops you. In the original game nobody gets a free attack at someone who
+  walks away. The mod adds that: [attacks of
+  opportunity](FEATURES.md#attacks-of-opportunity). A click on an
   enemy's figure walks up to it and attacks.
-- **F10 takes the move back**: on a party member's turn it puts the member
-  where its turn began, with the points it had. It works while some movement
-  is left. Once the last step is taken F10 still puts the member back, and the
-  name box shows the Move again, but no click walks it (the game gives the
-  points back without the leave to walk; the mod: it can walk again). It gives back the place and the
-  points and nothing else: an attack made stays made. An attack ends the
-  member's turn, unless it kills: then the turn goes on, and F10 puts the
-  member back as before. F10 doesn't look at effects: a member Paralyzed or
-  Stuck is put back too, with its points (the mod: left where it is).
+- **F10 takes the move back**: on a party member's turn, F10 puts them back where the turn began,
+  with all their movement points. This works as long as they have some movement left. After the last
+  step, F10 still puts them back and the name box shows the Move again, but they can't walk (the mod:
+  they can). F10 doesn't undo attacks. An attack ends the member's turn, unless it kills. In that
+  case the turn goes on, and F10 puts them back as before. In the original game F10 also moves a
+  member who is Paralyzed or Stuck (the mod: they stay where they are).
 
-With the Loader the squares one click reaches are marked on the floor
-([squares in reach](FEATURES.md#squares-in-reach)), and a move taken back
-after its last step can be walked again, and a held or stuck member is left
-where it is ([F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back)).
+With the Loader, marks on the floor show the squares that one click can reach
+([squares in reach](FEATURES.md#squares-in-reach)). For F10's new rules, see [F10
+takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back).
 
 ## The game's keys
 
-Every key the game itself acts on with the map up, in a fight and out of one: which keys they
-are is read from the game's three key tables (so these are the keys the mod must leave alone, or
-take with care); what each does is as the game's manual lists its hot keys, but where this page
-says otherwise. Letters count the same with Shift or Caps Lock.
+These are all the keys that the original game uses on the map, in a fight and outside one. The
+list comes from the game's three key tables. What each key does comes from the manual's list of
+hot keys, unless this page says otherwise. Letters work the same with Shift or Caps Lock.
 
 | Key | What the game does |
 |---|---|
@@ -165,9 +155,9 @@ says otherwise. Letters count the same with Shift or Caps Lock.
 | **O** | the overhead map (with the Loader, **M** is its key and **O** does nothing on the map) |
 | **G** | in a fight: the member on Guard |
 | **W** | in a fight: the member Waits |
-| **Q** | in a fight: the member's END MOVE menu (GUARD, WAIT, END TURN), where the manual says it ends the turn |
+| **Q** | in a fight: opens the member's END MOVE menu (GUARD, WAIT, END TURN); the manual says that it ends the turn |
 | **N**, **P** | in a fight: the next and the previous opponent |
-| **H** | the view centred on the leader |
+| **H** | centres the view on the leader |
 | **1** to **4** | out of a fight: that character leads; **5** every party member shown while walking, **6** the leader alone |
 | **Space** | in a fight: computer control off |
 | **Tab** | the game menu (with the Loader, **Esc** opens it, and **Tab** chooses an enemy in a fight) |
@@ -179,23 +169,22 @@ says otherwise. Letters count the same with Shift or Caps Lock.
 | the arrows, **Home**, **End**, **PgUp**, **PgDn** | out of a fight: walk the leader a step, straight or diagonally |
 | **Alt+X**, **Ctrl+C** | quit |
 | **Alt+F1**, **Alt+F2**, **Alt+F4**, **=** | in the game's tables; what they do was not looked into |
-| **S**, **T**, **M**, **?** | in the game's tables too, but each does nothing unless a word inside the game is set (the developers' own keys, it seems: the word is never set in play) |
+| **S**, **T**, **M**, **?** | in the game's tables too, but they do nothing. They seem to be keys for the game's developers, and nothing in play switches them on |
 
 The other letters (**B**, **D**, **F**, **J**, **K**, **L**, **R**, **X**, **Z**) do nothing in the
-game. The mod uses **L** (the combat log) and **R** (the squares in reach) on the map; **T** and
-**S** only with a body's window or a shop's screen open and **M**, **U** and **I** (**M** in place of **O**) as [the
-features page](FEATURES.md#always-on) tells; **Tab**, **Shift+Tab** and **Enter** in a fight, with
-**Esc** for the menu in Tab's place; and **F5** and **F9** for quick saves where the game's own do
-nothing to see.
+game. The mod uses **L** (the combat log) and **R** (the squares in reach) on the map; it uses **T** only with a
+body's window open, and **S** only in a shop. **M** (in place of **O**), **U** and **I** open and close screens, as
+[the features page](FEATURES.md#always-on) tells. **Tab**, **Shift+Tab** and **Enter** choose and attack an enemy in
+a fight, so the menu has moved from Tab to **Esc**. **F5** and **F9** are for quick saves.
 
 The keys a player needs are on one page in the game: **Keys** in the [game
 menu](PLAYING-WITH-THE-MOD.md#the-game-menu-esc).
 
 *In Wake of the Ravager:* **Tab** opens the menu, **Esc** with nothing open asks the same
-question and **O** opens the overhead map, as here; with the Loader **Esc** opens the menu there too. **F5** is the
-sound effects' key, and **T** and **S** are the sequel's own in a body's window and a shop. With the
-Loader they do what the mod's keys do in Shattered Lands
-([the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel)).
+question and **O** opens the overhead map, as here; with the Loader **Esc** opens the menu there too. In the
+original sequel, **F5** turns the sound effects on or off, and **T** and **S** already have uses of their own in a
+body's window and in a shop. With the Loader, all three do what they do in Shattered Lands with the mod ([the mod
+in the sequel](RAVAGER.md#the-mod-in-the-sequel)).
 
 ## No critical hits
 
@@ -203,9 +192,9 @@ A natural 20 on an attack always hits, and a natural 1 always misses, but
 that is all the d20 does: the game has no critical hits or fumbles. Its attack
 routine uses the d20 only for those two checks and the comparison with THAC0,
 and never passes it to the damage routine, so a hit on a 20 rolls the same
-damage as any other. Two things multiply a blow's damage by a whole number: a backstab, and a
-[helpless target](#helpless-targets-take-double) (the mod: a backstab multiplies the weapon's dice alone, and a
-helpless target takes normal damage). Enlarge scales it by 10% a caster level (the mod: the weapon's dice alone).
+damage as any other. Only two things multiply a blow's damage: a backstab, and a [helpless
+target](#helpless-targets-take-double). (The mod: a backstab multiplies only the weapon's dice, and a helpless
+target takes normal damage.) Enlarge adds 10% for each caster level (the mod: only to the weapon's dice).
 
 ## Helpless targets take double
 
@@ -213,69 +202,67 @@ helpless target takes normal damage). Enlarge scales it by 10% a caster level (t
 
 A creature that is **Paralyzed** (Hold Person, Hold Monster, a sand howler's gaze, Blood Flow...)
 or **Out Cold** takes **double damage from every weapon blow** that hits it, and makes no saving
-throw at all: it fails each one without a roll. The game's attack routine hands its damage
-routine two numbers, the damage and twice the damage, and the damage routine takes the second
-when its target is helpless; the save routine fails a helpless target before rolling. The x2
-comes after a backstab's multiple (a backstab x3 on a held target is x6) and before Biofeedback's
-2 off. The blow still has to hit: the d20 is rolled as ever (a held target is no easier to hit),
-and the manual says nothing of any of it. A spell's damage comes with its own second number,
-the most its dice can do, which a helpless target takes instead.
+throw at all: it fails each one without a roll. The damage is doubled after a backstab's
+multiplier, so a x3 backstab on a held target does x6. Biofeedback's 2 points come off after
+that. The blow still has to hit: the game rolls the d20 as usual, and a held target is no easier
+to hit. The manual says nothing about any of this. A spell does a helpless target the most damage
+that its dice can do.
 
-The mod's rule is AD&D's 2nd edition's, and the dice log shows it under the attack (`Paralyzed: hit
+The mod's rule is that of AD&D 2nd Edition, and the dice log shows it under the attack (`Paralyzed: hit
 automatically, for normal damage`).
 
 ## The game's two weapons
 
 (The mod: AD&D's penalties, [two weapons](PLAYER-GUIDE.md#two-weapons).)
 
-The manual says a character with two weapons ready uses the second "at a
-disadvantage", unless a ranger or dextrous. The game's code does something
-else: with two weapons ready (in melee), every attack, first hand and second
-alike, is adjusted by the DEX table used for initiative with its sign flipped
-and never below 0, and rangers are left out. That comes to a **bonus** of +6 at
-DEX 1, +4 at 2, +3 at 3, +2 at 4 and +1 at 5, and nothing at DEX 6 and up, so
-in practice there is no off-hand penalty at all: both weapons hit as well as a
-single one would. It looks like a sign slip: AD&D uses the same DEX adjustment to make two-weapon
-fighting *harder* at low DEX.
+The manual says a character with two weapons ready uses the second "at a disadvantage", unless the
+character is a ranger or dextrous. The game's code does something else. In melee with two weapons
+ready, both hands get the opposite of the DEX adjustment for initiative, but never less than 0.
+Rangers don't get it. So there is a **bonus** of +6 at DEX 1, +4 at 2, +3 at 3, +2 at 4 and +1 at
+5, and nothing from DEX 6 up. In practice there is no off-hand penalty at all: both weapons hit as
+well as a single one would. It looks like a plus sign where a minus should be, because AD&D uses
+the same DEX adjustment to make two-weapon fighting *harder* at low DEX.
 
-Which weapon swings first: the game takes a character's weapons in the order the items were got, not
-by hand, so a weapon in the left hand got before the right hand's swung first, and with it a hidden
-thief's backstab (Ar'Anda's dagger in Wake of the Ravager, before Shadowseeker). The mod swings the
-weapon hand's first, in both games.
+Which weapon strikes first? In the original game it is the one that the character got first,
+whichever hand it is in. A hidden thief could then backstab with the left hand's weapon, as Ar'Anda
+did in Wake of the Ravager with her dagger instead of Shadowseeker. With the mod, the weapon hand
+strikes first in both games.
 
 ## Weight and carrying
 
-From the game's code (both games: Shattered Lands and Wake of the Ravager have the same routines). An
-item type has a weight, in the game's units, which look like tenths of a pound (a dagger 10, a long
-sword 30 or 40, a mace 100). It counts in three places:
+From the game's code (both games: Shattered Lands and Wake of the Ravager have the same routines). Each
+kind of item has a weight. The game's units seem to be tenths of a pound: a dagger weighs 10, a long
+sword 30 or 40, and a mace 100. The weight matters in three places:
 
 - **Two heavy weapons** (over 30 each) can't be held in the two hands at once: "Cannot use two heavy
   weapons". The item box says **HEAVY** under a one-handed weapon over 30.
 - **A backstab** needs a weapon of 40 or less (below).
-- The game equips a monster or a townsman with no two heavy weapons.
+- The game never gives a monster or a townsman two heavy weapons at once.
 
 **No load is too heavy.** The game has a warning ready, "Too heavy a load to carry", but it never
-appears: the total the game adds up isn't the items' weight, and comes to nothing. A test edit set a
-character's STR to 1, which allows 3 lb: in Shattered Lands Cilla took Gerakis's long sword,
-and in Wake of the Ravager a STR 1 character took 45 lb. Each time an item is put on a character, the
-game compares that total with the **maximum press** of AD&D's STR table (by STR: 3, 10 lb; 4-5, 25;
+appears: the game doesn't add up the items' real weight, and its total always comes to 0. In a test,
+a character's STR was set to 1, which allows 3 lb. In Shattered Lands, Cilla could still take
+Gerakis's long sword, and in Wake of the Ravager a character with STR 1 took 45 lb. Each time you put
+an item on a character, the game compares that total with the **maximum press** in AD&D's STR table
+(by STR: 3, 10 lb; 4-5, 25;
 6-7, 55; 8-9, 90; 10-11, 115; 12-13, 140; 14-15, 170; 16, 195; 17, 220; 18, 330; 19, 640; 20, 700; and
 on up to 25).
 
 **Nothing slows a loaded character** either. The manual says STR "determines how much a character can carry
-without becoming encumbered and slowed in combat", and Shattered Lands' program has a routine that
-cuts the Move between the STR table's weight allowance and its maximum press, but nothing calls it:
-a fight's movement is the character's Move alone. Wake of the Ravager left the routine out.
+without becoming encumbered and slowed in combat", and Shattered Lands' program has code that would slow a
+character who carries too much, but the game never uses it. In a fight, only the character's Move counts.
+Wake of the Ravager doesn't have this code at all.
 
 **In Wake of the Ravager** the routines are all there, but SSI left 71 of its 102 item types weighing
 0, so its long swords, armour and shields weighed nothing. With the Loader they weigh as Shattered
 Lands' ([Wake of the Ravager](RAVAGER.md)).
 
-**The same item weighs the same in both games.** The Loader gives Shattered Lands' leather chest armour
-9.6 lb (the game's 75 lb, five times AD&D's whole suit of 15 lb; the sequel's one byte can't hold 75 lb),
-and the sequel's small things (keys, gems, rope) 0.1 lb, as Shattered Lands'. No rule reads an armour's
-or a small thing's weight, so nothing plays differently. Dragonsbane, an obsidian long sword in SSI's
-sequel (3 lb), is Shattered Lands' metal one there too (4 lb), so it is the same sword in both games.
+**The same item weighs the same in both games.** With the Loader, Shattered Lands' leather chest armour
+weighs 9.6 lb. In the original game it weighs 75 lb, five times as much as AD&D's whole suit of 15 lb,
+and the sequel has no room for such a big number. Small things in the sequel, such as keys, gems and
+rope, weigh 0.1 lb, as in Shattered Lands. No rule uses the weight of armour or small things, so this
+changes nothing in play. Dragonsbane is the same metal sword of 4 lb in both games. In the original
+sequel it was an obsidian one of 3 lb.
 
 ## Attacks from behind and backstabs
 
@@ -287,11 +274,11 @@ From the game's code:
   to face that attacker (one of eight directions), and it keeps facing that
   way for the rest of the round. So a second attacker on the far side, later
   in the same round, attacks from behind. (Its own attacks don't turn it.)
-  It gets +2 to hit, and the target loses its DEX bonus and its shield. The
-  game counted a missile from behind the same way, at any distance (an archer
-  across the room); with the Loader a missile is never from behind by the
-  target's facing, only as a hidden archer's shot, "unseen" (the stealth rule:
-  [hiding in shadows](PLAYER-GUIDE.md#hiding-in-shadows)).
+  It gets +2 to hit, and the target loses its DEX bonus and its shield. In the
+  original game a missile could come from behind too, at any distance, even from
+  an archer across the room. With the Loader, only a hidden archer's shot counts
+  as from behind. The log calls it "unseen" ([hiding in
+  shadows](PLAYER-GUIDE.md#hiding-in-shadows)).
 - A **backstab** is an attack from behind by a thief, in melee, with a weapon
   that isn't too heavy (the game's weight value at most 40, a metal long
   sword's). It gets another +2 to hit (+4 in all), and on the thief's first
@@ -300,10 +287,11 @@ From the game's code:
   x5 from 13 (AD&D's table). (With the Loader: [the first attack's dice
   only](PLAYER-GUIDE.md#from-behind-and-backstabs).)
 
-Which weapons can backstab, the game's and the [Loader's](FEATURES.md#new-items)
-(magic ones included). Weight belongs to the weapon's type and material, in the
-game's units, which look like tenths of a pound (a dagger is 10, a club 30, a
-mace 100, as AD&D's 1, 3 and 10 lb), so the limit is 4 lb. Missile weapons
+The table shows which weapons can backstab, both the game's and the
+[Loader's](FEATURES.md#new-items). Magic ones count like plain ones. A weapon's
+weight depends on its type and material. The game's units seem to be tenths of a
+pound, because a dagger is 10, a club 30 and a mace 100, and in AD&D they weigh
+1, 3 and 10 lb. So the limit is 4 lb. Missile weapons
 (slings, bows, a thrown chatkcha, the javelin (20) and darts (5)) never backstab: it has to be melee.
 
 | Weapon | Material (weight) | Damage | Backstab |
@@ -327,22 +315,21 @@ mace 100, as AD&D's 1, 3 and 10 lb), so the limit is 4 lb. Missile weapons
 | Lotulis (Wake of the Ravager's) | stone, obsidian, metal (100) | 1d10 | no |
 | Two-handed sword (Wake of the Ravager's great sword) | bone (110); obsidian, metal (150) | 1d10 | no |
 
-Three more weapon types are in the game's tables with no item of theirs in its data.
+The game's tables have three more types of weapon, but no item in the game belongs to them.
 
 ## The game's saving throws
 
-(The mod: spells are saved against [with the spell save](FEATURES.md#spells-saved-against-with-the-spell-save),
-DEX helps against fire, cold and electricity in place of the doubled d20, and dwarves and halflings have Dark
-Sun's bonus: [the rules in your game](PLAYER-GUIDE.md#saving-throws).)
+(The mod: against a spell you roll [the spell save](FEATURES.md#spells-saved-against-with-the-spell-save). DEX
+counts against fire, cold and electricity, instead of the doubled d20. Dwarves and halflings have Dark Sun's
+bonus. See [the rules in your game](PLAYER-GUIDE.md#saving-throws).)
 
-From the game's saving throw routine. The spell names which of the character
-sheet's five saves to use; a natural 1 always fails and a natural 20 always
-saves (in the patched game, unless the save can't be made: below); otherwise the d20 and the modifiers below must reach the save's number.
+From the game's saving throw routine. Each spell says which of the five saves on the character sheet it uses. A natural
+1 always fails and a natural 20 always saves (but in the patched game not where no save is possible, see below).
+Otherwise the d20 with the modifiers below must reach the save's number.
 
-**Petrification/polymorph for almost every spell.** The game's code maps the
-spell's save kind 5 to the sheet's third save; kind 1 is
-paralysis/poison/death, used by the clouds, Poison, Slay Living and the
-psionic attacks. The spell save, the one AD&D uses for spells, is never used:
+**Petrification/polymorph for almost every spell.** In the game's code, almost every spell asks for the third save on
+the sheet. The clouds, Poison, Slay Living and the psionic attacks ask for paralysis/poison/death. The game never uses
+the spell save, which is the one AD&D has for spells:
 a 3rd-level warrior needs 13 against Psychic Crush (paralysis) and 14 against
 Fireball (petrification), where the spell save would be 16.
 
@@ -372,21 +359,21 @@ The target's spells and effects:
   evil); Protection from Fire and from Cold +3 against fire and cold spells;
   Protection from Lightning +4 against electricity.
 - +4 against a spell aimed at one target (not an area) when the caster can't
-  see you: the caster is Blind, or you're Invisible (or Invisible to Undead,
-  against an undead caster) and the caster can't detect invisibility.
+  see you: either the caster is Blind, or you are Invisible and the caster can't
+  detect it. Against an undead caster, Invisible to Undead counts too.
 
 Class, race and abilities:
 - WIS, against mind-affecting spells, charms and holds, fear and illusions: −6
   at WIS 1, −4 at 2, −3 at 3, −2 at 4, −1 at 5-7, +1 at 15, +2 at 16, +3 at 17
   and +4 at 18 and up.
 - CON, on paralysis/poison/death saves: −2 at CON 1, −1 at 2, +1 at 19-20, +2
-  at 21-22, +3 at 23-24 and +4 at 25. Dwarves and halflings also add CON x 2 /
-  7 (+1 for every 3.5 points) to this save, whatever its cause, and a dwarf or
-  halfling fighter, gladiator or ranger has the same bonus taken off all five
-  of its saves when it levels up, no other class. Dark Sun's rule is a bonus by
-  CON against rods, staves and wands, wizard spells and poison, for every class,
-  in place of the adjustment (with the Loader: [CON as in
-  AD&D](FEATURES.md#con-as-in-add)).
+  at 21-22, +3 at 23-24 and +4 at 25. Dwarves and halflings also add +1 for
+  every 3.5 points of CON to this save, whatever its cause. Dwarves and
+  halflings who are fighters, gladiators or rangers, but no others, get the same
+  bonus on all five saves when they gain a level. Dark Sun's own rule is
+  different. It gives dwarves and halflings of every class a bonus from CON
+  against rods, staves, wands, wizard spells and poison, instead of the usual
+  CON adjustment (with the Loader: [CON as in AD&D](FEATURES.md#con-as-in-add)).
 - Druids +2 against fire and electricity; psionicists +2 against
   mind-affecting spells and charms.
 - Some spells carry a modifier of their own (a monster's poison at −4).
@@ -394,32 +381,24 @@ Class, race and abilities:
 Spells with rules of their own: creatures of 6th level or lower can't save
 against Cloudkill; against Chaos only warriors (fighters, gladiators and
 rangers) can (the mod: [both as the manual has them](MAGIC.md#spell-effects)); against Dismissal the target adds its level and takes away the
-caster's. But "can't save" is −100 on the save, and the game compares the total
-wrongly ([where](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-saves-and-the-other-spells-and-psionics)), so a total such as −85 reads as 171
-and the creature **always saves** (seen in DOSBox: Arena Guards "unable to
-save" took half Cloudkill's damage). In the patched game
-"can't save" fails, even on a natural 20 (which the game took as a save before
-adding the −100), whatever the Options ([The game's bugs,
-fixed](GAME-BUGS.md#spells-and-psionics)). Against Scare no one saves at all: its record allows no save, so the
-saving throw ends at its first test and the rules the save code has for Scare
-never run. Those rules: 6th level and up always save and everyone below can't,
-but for some elf or half-elf priests (AD&D gives elves, half-elves and priests
-a bonus), which it asks for as a creature that is both an elf and a half-elf,
-so no one qualifies. The patched game allows the save, so the rules run (6th
-level and up always save; below 6th, no save), and lets an elf or half-elf priest save:
-[The game's bugs, fixed](GAME-BUGS.md#spells-and-psionics).
+caster's. "Can't save" means −100 on the save, but the game reads the total wrongly
+([where](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-saves-and-the-other-spells-and-psionics)).
+A total such as −85 counts as 171, so the creature **always saves**. In a test, Arena Guards who were "unable to save"
+took only half of Cloudkill's damage. In the patched game "can't save" always fails, even on a natural 20, whatever you
+set in the Options ([The game's bugs, fixed](GAME-BUGS.md#spells-and-psionics)). In the original game nobody can save
+against Scare, because the spell allows no save. The code has rules for it that are never used: everyone of 6th level
+and up always saves, and below that only elf or half-elf priests can. Even those couldn't have, because the code asks
+for somebody who is both an elf and a half-elf. In the patched game these rules work, and priests who are elves or
+half-elves can save ([The game's bugs, fixed](GAME-BUGS.md#spells-and-psionics)).
 
-Rules in the code that never come into play: Cloak of Bravery's +4 against
-fear applies only to a kind of spell that no spell in the game is marked as
-(the patched game marks the fear spells: see
-[The game's bugs, fixed](GAME-BUGS.md#spells-and-psionics)), and so does
-AD&D's DEX defensive adjustment for attacks that can be dodged (+5 at DEX 1 to
-−6 at DEX 25 on AC, so −5 to +6 on the save), unless the
-[rule change](FEATURES.md#rule-changes) puts it on the fire, cold and
-electricity spells. And nothing in the game gives saves from items: there are
-no rings or cloaks of protection, which is why the mod adds
-[rings and cloaks](FEATURES.md#new-items) of its own. Their plus is in the log's
-saving throws as `+1 Ring of Protection` and `+1 Cloak of Protection`
+Rules in the code that never come into play: Cloak of Bravery gives +4 against spells
+marked as fear spells, but no spell in the game has that mark (the patched game marks
+them: see [The game's bugs, fixed](GAME-BUGS.md#spells-and-psionics)). In the same way,
+AD&D's DEX adjustment for attacks that you can dodge exists in the code, −5 to +6 on
+the save, but no spell uses it. The mod's [rule change](FEATURES.md#rule-changes) uses
+it for fire, cold and electricity. No item in the game improves your saves. It has no
+rings or cloaks of protection, so the mod adds [rings and
+cloaks](FEATURES.md#new-items) of its own. The log shows their plus in saving throws as `+1 Ring of Protection` and `+1 Cloak of Protection`
 ([AD&D's rules for them](FEATURES.md#rings-and-cloaks-of-protection)).
 
 ## Monsters' defences
@@ -430,16 +409,17 @@ From the game's damage and fighting code; none of this is in the manual:
   set of properties, in a table the game fills when it starts.
 - Every hit has damage kinds: fire, cold, electricity, acid, poison, draining,
   psionic, death, and for weapons crushing, edged or pointed, from the item's
-  type; a natural (unarmed) attack's is crushing, fists and monsters' claws
-  alike (with the Loader some are edged: a party thri-kreen's claws and bite, [Erdlu
+  type; a natural (unarmed) attack is crushing, whether it is a fist or a
+  monster's claw (with the Loader some are edged: a party thri-kreen's claws and bite, [Erdlu
   Claw](FEATURES.md#new-wizard-spells)'s talons, and every claw and bite by or against a druid in a beast's shape).
-  A weapon's hit also carries its magic: one bit for +1 or better, one
-  for +2 or better and one for +3 or better (the weapon's plus, or its
-  ammunition's if that's higher). A monster's own attacks count as magical by
+  A weapon's hit also counts as +1, +2 or +3 or better, by the plus of the weapon or its ammunition, whichever is
+  higher. A monster's own attacks count as magical by
   its level: (level - 2) / 2, so a 6th-level monster hits like a +2 weapon.
-- A resistance class is up to four rules: "these kinds of damage: this
-  percent of it". The largest percent that applies counts. So "crushing, edged
-  and pointed: 0%; +1 or better: 100%" is a monster only magical weapons hurt.
+- A resistance class has up to four rules. Each names some kinds of damage and
+  the percentage of it that the creature takes. If several rules apply, the
+  highest percentage counts. For example, "crushing, edged and pointed: 0%"
+  together with "+1 or better: 100%" means that only magical weapons hurt the
+  monster.
   The game's 14 classes come to: only +1 (or +2) weapons hurt it, sometimes
   with immunity to poison and draining, or to fire; half damage from
   non-magical weapons and psionic attacks (the Rampager); immune to crushing
@@ -458,14 +438,12 @@ From the game's damage and fighting code; none of this is in the manual:
   the shadows drain STR in place of cold and paralysis.
 - Undead (race 9 on the character sheet) take nothing from poison and
   draining, and mind-affecting spells, charms and holds don't work on them.
-- The game makes the gear of the people the party fights (Kurzak's armour and
-  sword, the Arena Guards' bows) in their backpacks, and puts it on only at
-  each one's first action in a fight: weapons in hand, armour worn. Until then
-  each is AC 10 with its armour unworn, so an opening blow (the game starts the
-  fight after it), a backstab, or a first round's blow on one who hasn't acted
-  meets no armour. Once on, a weapon in hand is fought with (in place of the
-  first two natural attacks) and worn armour counts. The game never puts on
-  rings, cloaks, belts, boots or amulets. (With the Loader: [worn from the
+- The people you fight, such as Kurzak or the Arena Guards, start with their weapons and armour
+  in the backpack. They put them on only when they first act in a fight. Until then they have
+  AC 10, so their armour doesn't help against your opening blow, a backstab, or any blow in the
+  first round before they act. After that, they fight with the weapon (in place of the first
+  two natural attacks) and the armour counts. They never put on rings, cloaks, belts, boots or
+  amulets. (With the Loader: [worn from the
   start](GAME-BUGS.md#who-turns-up-and-how).)
 
 The dice log notes a weapon hit that takes less than its roll, or nothing at
@@ -489,9 +467,9 @@ the damage, or stops it all for spells such as Chill Touch. A helpless creature
 **No spell misses.** The game rolls no attack for a spell: Acid Arrow, Turn
 Pebble to Boulder, Magical Stone, Condense and the touch spells (Chill Touch,
 Shocking Grasp, Vampiric Touch, the Cause spells, Poison) always land, whatever
-the target's AC. Its code has a place for a to-hit test (the routine applying a
-spell to its target calls one for the missile spells: [where](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-roll-to-hit)), but
-the routine there always answers "hit". With the mod's [spells roll to
+the target's AC. Its code has a place for a roll to hit with the missile spells
+([where](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-roll-to-hit)),
+but the answer there is always "hit". With the mod's [spells roll to
 hit](FEATURES.md#spells-roll-to-hit) they roll against
 the target's AC as a weapon does.
 
@@ -502,15 +480,15 @@ DEX in place of the doubling): see [The game's saving throws](#the-games-saving-
 **How long.** A duration is (caster level × so much + dice) × a unit of time.
 A round is 60 game seconds. Some effects last a number of uses instead
 (charges):
-- Stoneskin: 1 every 2 levels + 1d4. Any damage uses a charge, even fire that gets
-  through, but only blows are stopped. A blow that carries a power (the
-  Rampager's acid claw) uses two, one for the blow and one for its power, and
-  Ironskin and Armor do the same (with the Loader: one, [The game's bugs,
+- Stoneskin: 1 every 2 levels + 1d4. Any damage uses up a charge, but only blows are
+  stopped: fire still gets through. A blow that also has a power, such as the Rampager's
+  acid claw, uses up two charges, one for the blow and one for the power. The same goes
+  for Ironskin and Armor (with the Loader, only one: [The game's bugs,
   fixed](GAME-BUGS.md#effects-that-did-the-wrong-thing)).
 - Ironskin: 1d6 blows stopped (the mod: one for each caster level).
-- Mirror Image: 1 every 3 levels + 1d4 images. They stop no weapon blow, and take a
-  spell for one creature three times in four, whoever cast it, so Armor cast on
-  oneself is lost, and an image with it. (With the Loader: [each hit and each foe's
+- Mirror Image: 1 every 3 levels + 1d4 images. They don't stop weapons. Three times
+  in four, an image takes a spell aimed at you alone, whoever cast it. So if you
+  cast Armor on yourself, you usually lose the spell and an image. (With the Loader: [each hit and each foe's
   spell](GAME-BUGS.md#spells-and-psionics).)
 - Invisibility: one attack or hostile spell ends it. Improved Invisibility is
   timed instead, so attacking doesn't end it.
@@ -525,8 +503,8 @@ STR 18 or more, 5 with 13 to 17.
 
 | Effect | In the game |
 |---|---|
-| Blessed / Cursed | +1 / −1 to hit (Bless also +1 on saves); a Curse ends Bless, and a Bless beside a curse cancels it out but no longer ends it (only Remove Curse does) |
-| Hasted / Slowed | Hasted: double movement and attacks, +2 initiative (the game keeps no ages: it costs nothing; with the Loader, [a year of age and a system shock roll](FEATURES.md#ages-and-magical-aging)). Slowed: half movement and attacks, loses every other turn, −4 to hit, AC 4 worse, −2 initiative. Each cancels the other; Free Action and Protection from Paralysis stop Slow |
+| Blessed / Cursed | +1 / −1 to hit (Bless also +1 on saves); a Curse ends Bless. Bless together with a curse cancels it out, but no longer ends it (only Remove Curse does) |
+| Hasted / Slowed | Hasted: double movement and attacks, +2 initiative (in the original game it costs you nothing, because nobody has an age; with the Loader it costs [a year of age and a system shock roll](FEATURES.md#ages-and-magical-aging)). Slowed: half movement and attacks, loses every other turn, −4 to hit, AC 4 worse, −2 initiative. Each cancels the other; Free Action and Protection from Paralysis stop Slow |
 | Paralyzed | Loses its turns, can't move, fails every saving throw. Free Action and Protection from Paralysis stop it |
 | Stuck (Grease, Web, Entangle, Solid Fog, Quicksand) | Can't move in a fight; Free Action stops it; some creatures are immune |
 | Afraid | The computer runs it; it can't attack or cast. Undead are immune, and Cloak of Bravery stops the next fear (and ends) |
@@ -534,18 +512,18 @@ STR 18 or more, 5 with 13 to 17.
 | Confused | Each turn a d10: 1 runs off, 2–6 does nothing, 7–9 fights for a side picked with a d2, 10 acts normally (the log shows the rolls) |
 | Berserk | Fights for a side picked at random each turn; can't cast. In the game a party member could be left on the monsters' side when this or Confused ended; the patched game puts it back ([bugs fixed](GAME-BUGS.md#sides-and-blows)) |
 | No Attack (Stinking Cloud) | Can't attack or cast harmful spells |
-| No spell use, Feeblemind | Can't cast spells. Feeblemind also makes INT and WIS 3 while it lasts (as they were after) and nothing ends it; with the manual's spells it stops psionic powers too, and the mod's Heal cures it |
+| No spell use, Feeblemind | Can't cast spells. Feeblemind also makes INT and WIS 3 while it lasts, and they come back afterwards. In the original game nothing ends it. With the manual's spells it stops psionic powers too, and the mod's Heal cures it |
 | Blind | AC 4 worse, −2 initiative, can't cast spells that need sight |
-| Acid (Acid Arrow) | 2d4 acid damage at the start of each round it lasts, a round for each started minute of its time. In the game it never burned after the hit; the patched game burns it ([bugs fixed](GAME-BUGS.md#spells-and-psionics)) |
+| Acid (Acid Arrow) | 2d4 acid damage at the start of each round while it lasts. In the original game it never burned after the first hit. In the patched game it does ([bugs fixed](GAME-BUGS.md#spells-and-psionics)) |
 | Poisoned | Fatal: a failed save against a deadly poison kills at once (1000 damage), in a fight too |
 | Cloak of Fear | Whoever hits the wearer has Cause Fear cast on them, once |
 
 Other things the game does its own way:
-- Strength adds 1d6 to STR while it lasts, up to 24 (with the manual's spells
-  1d8, 1d6 or 1d4 by class, and not added to Adrenalin Control's: the bigger
-  counts). The same goes for the psionic Adrenalin Control, and Weakened or
-  lending strength takes it away (never below 3). A second Strength replaces
-  the first.
+- Strength adds 1d6 to STR while it lasts, up to 24, and so does the psionic
+  power Adrenalin Control. With the manual's spells, Strength adds 1d8, 1d6 or
+  1d4 depending on the class, and of the two bonuses only the bigger counts.
+  Being Weakened, or lending strength, lowers STR, but never below 3. A second
+  Strength replaces the first.
 - Chill Touch takes 1 STR (Weakened) from a creature that fails its save, but
   the spell's time is 0, so the effect ends at once (with the manual's spells,
   an hour).
@@ -579,44 +557,43 @@ Fireball, cast at a Slig next to her, killed her.
 
 ### Each cleric spell against the manual
 
-What the game's records and code do with each cleric spell, next to the manual
-(pages 68–78). "Save" is the game's petrification/polymorph save unless named
-(the spell save with the [rule
-change](FEATURES.md#spells-saved-against-with-the-spell-save)); durations are in
-rounds (a turn is ten). The dice log shows each as it works: its dice (damage or healing), the save,
-and the effect it puts on or ends, every effect line saying what the effect does; where it shows
-more, the row describes it ("the log: ...").
+This table compares what the manual says about each cleric spell (pages 68–78) with what the game
+does. "Save" means the petrification/polymorph save, unless another one is named (with the [rule
+change](FEATURES.md#spells-saved-against-with-the-spell-save) it is the spell save). Durations are
+in rounds, and a turn is ten rounds. The dice log shows each spell as it works: its dice for damage
+or healing, the save, and each effect that begins or ends. If the log shows more than that, the row
+says so ("the log: ...").
 
 For the mod's rules see [spell effects](MAGIC.md#spell-effects) and [psionic powers](PLAYER-GUIDE.md#psionics).
 
 | Spell | The manual | The game |
 |---|---|---|
-| Bless | +1 to hit; not on anyone next to a monster; 6 rounds | +1 to hit and +1 on saves; not on anyone next to an enemy (the patched game measures that from where each stands); beside Curse the two cancel out, and Bless no longer ends it (it did in the game); 6 rounds |
+| Bless | +1 to hit; not on anyone next to a monster; 6 rounds | +1 to hit and +1 on saves; not on anyone next to an enemy (the patched game measures that from where each person stands); together with Curse, the two cancel out (in the original game Bless ended the curse); 6 rounds |
 | Cause Fear | flees 1d4 rounds; save | Afraid for 1 round a level on a failed save (the mod: 1d4 rounds); undead immune; Cloak of Bravery +4 (with the patched game) |
 | Cause Light Wounds | 1d8 | 1d8, no save |
 | Cure Light Wounds | heals 1d8 | heals 1d8 |
 | Curse | −1 to hit; not next to the party; 6 rounds | −1 to hit, no save; ends Bless; 6 rounds, or until Remove Curse ends it (Dispel Magic doesn't) |
 | Entangle | moves very slowly; save for half; 1 turn a level | Stuck (can't move at all) on a failed save, for 1 round (with the Loader 10 rounds, the book's turn) |
 | Invisibility to Undead | undead ignore the warded creature; 6 rounds | until it attacks or casts at an enemy; +4 on saves against an undead caster's spells aimed at it |
-| Magical Stone | three stones, 1d4 each, 2d8 against undead | three stones, 1d4 crushing each (seen in DOSBox), no save; the damage routine doubles a stone on an undead (2 to 8, as the *Player's Handbook*'s 2d4), in both games, and the dice log says "(doubled: Magical Stone against an undead)" |
+| Magical Stone | three stones, 1d4 each, 2d8 against undead | three stones, 1d4 crushing each, no save; in both games a stone does double damage to undead (2 to 8, like the 2d4 in the *Player's Handbook*), and the dice log says "(doubled: Magical Stone against an undead)" |
 | Protection from Evil | AC and saves +2 against evil; 3 rounds a level | AC −2, +2 on saves against an evil caster; 3 rounds a level |
 | Remove Fear | ends fear | ends Afraid |
 | Shillelagh | a magical club in hand | a Shillelagh in an empty hand (a weapon held: "Failed, weapon in hand"); 4 + 1 a level rounds |
-| Aid | as Bless, and 1d8 extra HP | Blessed and 1d8 extra HP; 1 + 1 a level rounds; at its end the HP fall to the most, if above it; the log: the 1d8, the effects and the HP gone |
+| Aid | as Bless, and 1d8 extra HP | Blessed and 1d8 extra HP; lasts 1 round and 1 more for each level. When it ends, HP above the maximum are lost. The log: the 1d8, the effects and the HP lost |
 | Barkskin | base AC 6, 1 better per 4 levels; +1 on saves | the same |
 | Charm Person or Mammal | fights for the cleric; save; combat only | Charmed on a failed save |
 | Dust Devil | a dust devil fights for the cleric; 2 rounds a level | summons one, 2 rounds a level (none answers in the arena) |
 | Find Traps | traps found; 3 turns | Detect Traps: anyone finds traps for certain; 3 turns |
-| Flame Blade | a blade of fire, 1d4+6; 4 rounds + 1 per 2 levels | a Flame Blade in an empty hand, as Shillelagh: 1d4+4 (the book's), nothing more against undead (with the Loader +2, as the book) |
-| Hold Person | rigid; 2 rounds a level; save | Paralyzed on a failed save, 2 rounds a level; only the peoples human to mul: never a thri-kreen or a monster (no save) |
+| Flame Blade | a blade of fire, 1d4+6; 4 rounds + 1 per 2 levels | a Flame Blade in an empty hand, like Shillelagh; 1d4+4, as in the AD&D book, but no bonus against undead (with the Loader +2, as in the book) |
+| Hold Person | rigid; 2 rounds a level; save | Paralyzed on a failed save, 2 rounds a level; it works only on humans, dwarves, elves, half-elves, half-giants, halflings and muls, never on a thri-kreen or a monster (they don't even roll a save) |
 | Resist Fire, Resist Cold | half damage, +3 on saves; 1 round a level | +3 on saves against fire (cold) spells, and half the damage of a spell that is all fire (cold); the log: the effect, and "(halved: ...)" on the damage |
-| Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh, +1 at any level; 3 + 1 a level rounds (with the Loader +1 at caster levels 1-6, +2 at 7-12, +3 from 13th, as the Player's Handbook) |
+| Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh, +1 at any level; lasts 3 rounds and 1 more for each level (with the Loader +1 at caster levels 1-6, +2 at 7-12 and +3 from 13th, as in the Player's Handbook) |
 | Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, with no save, and gone by the target's next turn (its record gave it 0 rounds, seen in DOSBox); Dispel Magic or Bless ended it. The mod's: [as the manual](MAGIC.md#cleric-spells); the log: the save, the effect and its end |
 | Cause Blindness or Deafness | blind or deaf; save | Blind (AC 4 worse, −2 initiative, no spells needing sight) on a failed save, until cured |
 | Cause Disease | saps STR and HP; save | Diseased on a failed save: nothing is lowered; a STR something else lowered stays down until it is cured |
 | Conjure Lesser Elemental (four) | 1 turn + 1 round a level | summons one, 10 + 1 a level rounds |
 | Cure Blindness or Deafness, Cure Disease | cure them | end Blind, Diseased |
-| Dispel Magic | removes spells | each effect separately, d100 at or under 50 + 5 x the dispeller's level − 5 x the effect's caster level (the levels of every effect of that kind on the target, usually one); can't touch Biofeedback, Diseased, Feeblemind, Synaptic Static, Mind Bar, Poisoned, Graft Weapon, No spell use, Stuck, Cursed (with the manual's spells: only Remove Curse ends a curse), nor any effect past 73 (it looks at 0 to 73 only: the mod's Friends, 74, and a stinkpot's Nauseated, 75); the log: each d100 |
+| Dispel Magic | removes spells | rolls a d100 for each effect. The effect ends on a roll of no more than 50 + 5 x the dispeller's level − 5 x the effect's caster level. (If the target has several effects of one kind, their levels are added.) It can't end Biofeedback, Diseased, Feeblemind, Synaptic Static, Mind Bar, Poisoned, Graft Weapon, No spell use or Stuck, nor the mod's Friends and a stinkpot's Nauseated. With the manual's spells it can't end Cursed either: only Remove Curse does. The log: each d100 |
 | Magical Vestments | AC 5, 1 better per 3 levels above 5; 5 rounds a level | the same |
 | Negative Plane Protection | stops one draining attack by undead | the game's own never worked; the patched game: a save against paralysis/poison/death stops one, and the undead takes 2d6 |
 | Prayer | +1 to hit and saves for friends, −1 for foes; 1 round a level | the same; the log: the effect, and each save's ±1 |
@@ -624,7 +601,7 @@ For the mod's rules see [spell effects](MAGIC.md#spell-effects) and [psionic pow
 | Remove Curse | ends Bestow Curse; unreadies cursed items | ends Cursed (Bestow Curse's or Curse's), and puts a lowered STR back to the score (the game's own ended no curse); the log: the curse's end and the STR change |
 | Remove Paralysis | ends paralysis and slow | ends Paralyzed and Slowed |
 | Summon Insects | a cloud: 4 a round, AC 2 worse, −2 to hit | summons a creature for 1 round a level |
-| Abjure | sends extraplanar creatures home | d20 of 11 − caster level + the target's level or more, then a summoned creature is sent away (1000 damage); the log: the d20 and the result |
+| Abjure | sends extraplanar creatures home | rolls a d20, and needs 11 − the caster's level + the target's level or more. If it succeeds, a summoned creature is sent away (it takes 1000 damage). The log: the d20 and the result |
 | Blood Flow | heals 2d6, or stuns an enemy up to 4 rounds; save | heals its own side 2d6; anyone else is Paralyzed for 1d4 rounds, no save (the mod: a save stops it), and takes no damage; the log: the roll, or the effect |
 | Cloak of Bravery | +4 on saves against fear, once | ends fear; the next fear fails and ends it; +4 against fear spells (with the patched game) |
 | Cloak of Fear | the first who hits it must save or flee, once | the first who hits it has Cause Fear cast on them; the log: the effect, then the Cause Fear |
@@ -649,7 +626,7 @@ For the mod's rules see [spell effects](MAGIC.md#spell-effects) and [psionic pow
 | Insect Plague | 1 a round, blocks sight, no spellcasting | each round in the cloud: no spells for a round, and on a failed save 1 damage and Afraid, 2 rounds a level (seen in DOSBox) |
 | Ironskin | immune to weapons | 1d6 blows stopped (the mod: one a caster level) |
 | Quicksand | sinks and is held; 1 turn + 1 round a level | Stuck on a failed save, for 1 round (the mod: no save, for as long as it stands in the quicksand) |
-| Raise Dead | by CON and how long dead; −1 CON; 1 HP | always works on someone dead who isn't an elf: −1 CON, 1 HP (the mod: [a roll by CON](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead)) |
+| Raise Dead | by CON and how long dead; −1 CON; 1 HP | always works on the dead, except elves: −1 CON, 1 HP (the mod: [a roll by CON](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead)) |
 | Slay Living | dies on a failed save, 3–17 if saved | HP + 10 damage on a failed save against paralysis/poison/death; half of 4d8 (2–16) if saved, as the Loader's description now says |
 | Wall of Fire | fire to those passing through | 4d4 + 1 a level fire, no save |
 
@@ -661,21 +638,20 @@ Kits that heal more (the Healer, Lifebinder, Rescuer) are on [the kits page](KIT
 mod's turning table](MAGIC.md#adds-turning-table).)
 
 A cleric's Turn Undead is a button on the USE screen (the spell 190, or 306 in Wake of the Ravager), not a spell: it takes no slot.
-The button shows for a character whose sheet has a cleric's element (air, earth, fire or water); druids
-have none, so they never get it. It tries each undead creature (race 9) in its area, one at a time, in
-a fight or out of one (out of one, it starts a fight). For each the game rolls a d20 and needs
+Only clerics have the button, and druids never get it. It tries to turn each undead creature in its area, one at a time.
+You can also use it outside a fight, but then it starts one. For each the game rolls a d20 and needs
 10 + 3 x (column - row) or more:
 
-- the column from the creature's hit dice: 1 to 4 as they are, 5 and more one further (5 HD is column
-  6), at most 13;
-- the row from the priest level (the best of the cleric classes): 1 to 10 as they are, 11 counts as
-  10, 12 as 11, 13 and more as 12;
-- a 22 is made 20; anything over that can't be rolled, and 1 or less always works.
+- The column comes from the creature's hit dice. For 1 to 4 HD it is the same number. From 5 HD it is
+  one more, so 5 HD is column 6. It is 13 at most.
+- The row comes from the level of the best cleric class. For levels 1 to 10 it is the same number.
+  Level 11 counts as 10, 12 as 11, and 13 or more as 12.
+- If the number needed is 22, it becomes 20. If it is higher, the priest can't succeed. If it is 1 or less, the priest always does.
 
-On the number or more the creature is **destroyed** (the game does it 1000 damage). Otherwise nothing
-happens: no "turned" (fleeing) result, nothing remembered. The same cleric can try again on its next
-turn, on the same creature too, in that fight and in later ones; the use ends the cleric's turn. Its
-description says "May be used once per creature": the game doesn't keep to that. Magic resistance is
+If the roll succeeds, the creature is **destroyed** (it takes 1000 damage). If not, nothing happens:
+undead never flee, and the game doesn't remember the try. It ends the cleric's turn, but on the next
+turn the same cleric can try again, on the same creature too. The description says "May be used once
+per creature", but the game doesn't keep to that. Magic resistance is
 checked first; there is no saving throw.
 
 Against [AD&D's turning table](MAGIC.md#adds-turning-table) (2nd edition), the steps of 3 are the same, but:
@@ -725,19 +701,22 @@ their own:
   characters): over it, "psionics disrupted by static". Otherwise the Static's
   keeper rolls a d20 at or under their own Synaptic Static score, and no lower
   than the user's, to disrupt it. The log shows each of these rolls.
-- **Detonate** (the daggorans use it too): besides 1d10 from the blast, it
-  picks the worn item that breaks most easily, the one with the lowest
-  fragility number (under 6: a cloak 3, a bone helm or leather chest armour 4,
-  bone scale arm and leg armour 5; a short sword's 6 is never picked; on a tie,
-  the first), and destroys it outright on a d20 under 15 less its plus (70% for
-  a plain item; one of a stack). The log shows the check.
-- **Psionic defence.** Attacked by a psionic attack mode (Psychic Crush, Ego
-  Whip, Id Insinuation, Psionic Blast), a character defends with WIS − 7, or
-  with a defence mode already raised (used beforehand, it stays up at no cost
-  each round) if that does better: the mode's rank plus half its cost, which
-  the character pays again, if they can. A monster defends with its level where
-  that's better. Two rolls of 1 to that number, both over the attacker's own
-  roll for the power, resist it. **With the Loader**, a party member defends
+- **Detonate** (the daggorans use it too): besides 1d10 from the blast, it picks
+  the most fragile item that the target wears. Each item has a fragility number,
+  and the lowest is the most fragile: a cloak has 3, a bone helm or leather
+  chest armour 4, and bone scale arm or leg armour 5. An item with 6 or more,
+  such as a short sword, is never picked. Of two equal ones it takes the first.
+  The game rolls a d20 and destroys the item on a roll under 15 minus its plus,
+  which is 70% for a plain item. From a stack it destroys only one. The log
+  shows the check.
+- **Psionic defence.** Four powers attack the mind: Psychic Crush, Ego Whip, Id
+  Insinuation and Psionic Blast. A character defends with WIS − 7. If they put
+  up a defence power beforehand, it stays up at no cost each round, and they can
+  defend with that power's rank plus half its cost, if it is better. Each time,
+  they pay its cost again, if they can. A monster defends with its level if that
+  is better. The game then rolls twice from 1 to the defence number. If both
+  rolls are higher than the attacker's own roll for the power, the defender
+  resists it. **With the Loader**, a party member defends
   with its best defence mode, as the manual says ([psionics](PLAYER-GUIDE.md#psionics)).
 - **Mind Bar** adds 75% magic resistance against mind-affecting spells:
   charms, holds, Scare, Confusion, Chaos, Feeblemind, Minor Malison. The log's
@@ -755,7 +734,7 @@ their own:
 ### Each power against the manual
 
 What the game's code does with each power, next to the manual's text. Every use
-also logs the power check and the PSP spent; a power with a save logs the save.
+also logs the power check and the PSP spent; for a power that allows a save, the log shows that too.
 
 | Power | The manual | The game | The log |
 |---|---|---|---|
@@ -785,10 +764,10 @@ also logs the power check and the PSP spent; a power with a save logs the save.
 | Superior Invisibility | unseen; ends if it attacks | Invisible; attacking or casting at an enemy ends it | the effect |
 | Ego Whip | stunned 1d4 rounds | can't attack or cast harmful spells for 1d4 rounds; psionic defence, no save | the defence and the effect |
 | Id Insinuation | paralyzed 1d4 rounds; combat only | Paralyzed 1d4 rounds; psionic defence, no save; combat only | the defence and the effect |
-| Psionic Blast | believes it has lost 80% of its HP | loses real HP down to a fifth of its maximum on a failed save vs paralysis/poison/death; psionic defence first; with the Loader, a party member gets the HP back at the fight's end (one knocked out wakes), and until then a blow that would kill it knocks it out | the defence, save, HP lost and given back |
+| Psionic Blast | believes it has lost 80% of its HP | psionic defence first; then, on a failed save vs paralysis/poison/death, the target really loses HP down to a fifth of its maximum. With the Loader, a party member gets the HP back when the fight ends, and wakes if unconscious. Until then, a blow that would kill them only knocks them out | the defence, save, HP lost and given back |
 | Mind Bar | 75% resistance to mind spells | the same | the resistance roll |
 | Synaptic Static | no one nearby can use psionics | its keeper can't; anyone else must beat the static (above) | the contest |
-| Tower of Iron Will, Intellect Fortress, Mental Barrier, Mind Blank, Thought Shield | defences against psionic attacks; Mind Blank always on, at no cost | defence modes (above), each used first to put it up; at rank 1 they score 4, 3, 2, 1 and 1, so Mind Blank and Thought Shield never beat the WIS − 7 everyone has; with the Loader, picked by the game at their power scores, Intellect Fortress guarding the members beside its owner ([features](FEATURES.md#psionic-defence-modes)) | the defence rolls, and the mode used |
+| Tower of Iron Will, Intellect Fortress, Mental Barrier, Mind Blank, Thought Shield | defences against psionic attacks; Mind Blank always on, at no cost | defence modes (above), which you must put up beforehand. At rank 1 they score 4, 3, 2, 1 and 1, so Mind Blank and Thought Shield never beat the WIS − 7 that everyone has. With the Loader, the game picks the best one by its power score, and Intellect Fortress also guards the party members beside its owner ([features](FEATURES.md#psionic-defence-modes)) | the defence rolls, and the mode used |
 
 What each power costs to use and to keep up is in the game's own table, given
 in full in the [Player's Guide](PLAYER-GUIDE.md#psionics). Three are worked out
@@ -850,10 +829,10 @@ Two effects make a skill certain instead: Detect Traps (anyone, thief or not,
 finds traps) and Invisible (hiding in shadows).
 
 These effects work on the situation's bonus: ruling a skill out takes 1000 off
-it, so the roll can't succeed, and making it certain adds 1000. (One more rule
-in the code would make move silently certain, and hearing noise impossible, for
-someone wearing one particular item on their legs, but the game passes that
-check its two lists the wrong way round, so it never applies.)
+it, so the roll can't succeed, and making it certain adds 1000. (The code has
+one more rule: somebody who wears one particular item on their legs would always
+move silently and never hear noise. Because of a mistake in the code, it never
+applies.)
 
 ## Where the game rolls thief skills
 
@@ -873,9 +852,9 @@ doors, walls...), which ask in two ways. These are all of them:
   Detect Traps on the character who set it off, avoids it. This is the roll the
   arena prisoner makes.
 
-A party check is meant to go to the member with the best chance, but the
-game's pick compares the wrong way round, so the first party member always
-rolls (with the Loader: [the best](GAME-BUGS.md#thief-skills)). (The game also has a script command that lets
+When the whole party rolls, the member with the best chance should do it. But
+the game compares the chances the wrong way round, so the first party member
+always rolls (with the Loader: [the best](GAME-BUGS.md#thief-skills)). (The game also has a script command that lets
 each member try in turn, but no script uses it.)
 
 **The game never rolls move silently, hide in shadows or read languages**, so on
@@ -896,14 +875,12 @@ thief's chances as they stand.)
 
 ## Resting
 
-A rest (at a fire ring, or one a script gives) passes 8 hours and fills hit
-points, PSP and spell slots (the mod's [Resting as in AD&D](FEATURES.md#resting-as-in-add)
-heals by the priests' spells and a night's natural healing instead; its fire rings
-[ask first](FEATURES.md#travel-time-and-waiting)), and the
-party's priests tend everyone: if the best cleric among those
-Okay is 5th level or more, it casts Cure Disease, Remove Curse (which ends a
-curse, with the manual's spells) and Remove Paralysis on each party member, and so does the best druid; a druid of 7th
-level or more casts Neutralize Poison on each too (found by CalvinRodo's
+You can rest at a fire ring, and some events in the story give you a rest too. A rest takes 8 hours and gives back all
+hit points, PSP and spell slots. (With the mod's [Resting as in AD&D](FEATURES.md#resting-as-in-add), the priests'
+spells and a night's sleep heal you instead, and a fire ring [asks first](FEATURES.md#travel-time-and-waiting).) During
+a rest the party's priests look after everyone, if they are Okay themselves. The best cleric, if of 5th level or more,
+casts Cure Disease, Remove Curse (which ends a curse, with the manual's spells) and Remove Paralysis on each party
+member. The best druid does the same, and from 7th level also casts Neutralize Poison on each (found by CalvinRodo's
 yuan-ti). Anyone still poisoned when the rest ends dies. The game looked at who
 was poisoned before those cures, so a 7th-level druid's cure saved no one; the
 mod casts the cures first ([the fix](GAME-BUGS.md#resting)).
@@ -942,8 +919,9 @@ target, and the archer's DEX does the rest:
 - From under 5 squares, every shot is a bull's eye ("could hardly miss at that
   range"), with no roll and no reward.
 - Otherwise the shot rolls 0 to 20 and hits on a roll under **DEX − distance ÷
-  2** (rounded down; 2 if DEX is under the distance). Under it by less than 5
-  is the outer ring, by less than 10 the inner ring, by 10 or more the centre.
+  2** (rounded down; 2 if DEX is under the distance). A roll less than 5 under
+  that number hits the outer ring, less than 10 under it the inner ring, and 10
+  or more under it the centre.
 - The centre from **more than 13 squares**, with the Bowyer **within 25** of
   the archer, has him give **6 Arrows +2**, once a game. From 13 squares or
   closer, the centre is only "the bull's eye".
@@ -951,8 +929,9 @@ target, and the archer's DEX does the rest:
   plain bow, the Bow +2 or Phrain's Bow (the mod adds its Dunesong, which the
   Bowyer sells). With anything else the Bowyer only tells you off.
 
-So a centre from 14 squares needs DEX 17 or more: at DEX 21 a roll of 4 or
-less (5 in 21), at DEX 18 a 1 or less (2 in 21), at DEX 17 a 0. Each shot is in
+So a centre from 14 squares needs DEX 17 or more: at DEX 21 you need a roll of 4
+or less (5 chances in 21), at DEX 18 a 1 or less (2 in 21), and at DEX 17 a 0 (1
+in 21). Each shot is in
 the dice log with the distances and what it needed.
 
 How it works: [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#the-bowyers-archery-target).
@@ -965,17 +944,16 @@ The game counts the party's trips into Draj's arena (the Loader's [combat
 log](FEATURES.md#the-combat-log-in-the-game) shows the count between fights in
 the slave pens and the arena). It goes up by one each time the party walks out of the arena's gate
 after being called, however many waves came that day; extra waves don't count.
-Being called needs the game's clock to run: Kurzak's call comes once a little
-over 8 hours of game time (8 h 05 min) have passed since the last trip, and the
-clock stands still while the Look pointer is chosen, so a party resting by the
-fire with it chosen is never called.
+Kurzak calls the party when 8 hours and 5 minutes of game time have passed since the last trip.
+The clock stands still while you have the Look pointer, so he never comes if you wait by the fire
+with it.
 
 The announcer greets each trip by the count:
 
 | Count | What happens |
 |---|---|
 | 0-3 | A speech of its own for each of the first four trips ("Before you is a handful of gladiators...", "Behold these gladiators as they fight in melee...", "These slaves have proven their worth...", "...Let the games begin!"), then the fight. |
-| 4 | Scar's challenge: "The 'King of the Pens', Scar, has become so disgusted with the survival of these scum that he has offered to kill them himself", when a check the script makes on Scar passes; otherwise the everyday speech. |
+| 4 | Scar's challenge: "The 'King of the Pens', Scar, has become so disgusted with the survival of these scum that he has offered to kill them himself", if the game's check on Scar allows it; otherwise the everyday speech. |
 | 1000 | "This day is very special. Let's have a round of applause for the one thousandth fight of our gladiators. King Tectuktitlay himself has sent gifts for these brave souls." Two weapons appear at the party's feet, with a sound: **El's Drinker +2** (a metal sword that carries a spell) and a **Bone Gythka +3**, each worth 65,000. The script then goes on as on any other day. (With the mod the king promises them for the city's next festival, and they come on the first festival-day visit from the 1000th on: [festivals](PLAYING-WITH-THE-MOD.md#festivals).) |
 | 5000 | "You win! Through fighting in the arena, you have completely depopulated Athas of all monsters." No monsters come: the announcer sends the party back to the pens to heal, the crowd throws money, and the script marks the war against Draj won. Reaching the final battlefield afterwards plays the game's victory: 20,000 XP, the allies' farewells, Dragonsbane, the genie's prophecy, and "Congratulations! You have defeated the Drajian army and completed Shattered Lands. Feel free to continue playing the game." |
 | Any other | "Once again, expectant spectators, you see trained warriors pitted against the hordes of creatures which dwell beyond our walls." |
@@ -986,18 +964,16 @@ and seven champions instead ([the champions' bout](FEATURES.md#the-champions-bou
 
 ## How fast the party walks
 
-Everything on the map moves a step at each tick of the game's own clock, 96 a
-second: the game's timer sets a flag at each tick, and the map's main loop
-moves everything a step when it finds the flag set, then draws what moved and
-shows it at the screen's next refresh (70 a second), waiting for it. A tick
-that passes while a picture is still being drawn and shown sets the flag that
-is already set, so that step is lost, for every walker at once. Everything on
-the screen adds to the drawing: four figures rather than the leader alone (the
-manual's advice to collapse the party "speeds up the game" is this), the mod's
-gear, shadows and dust, and how fast the computer runs DOSBox. Even the
-unmodded game loses a step or so for each picture it shows.
+The game's own clock ticks 96 times a second, and at each tick everything on the map
+moves a step. Then the game draws what has moved, and waits for the screen's next
+refresh to show it (70 times a second). If more ticks pass while a picture is being
+drawn and shown, those steps are lost, for everybody who walks. The more there is to
+draw, the more steps are lost. Four figures take longer than the leader alone, which
+is why the manual says that collapsing the party "speeds up the game". The mod's
+gear, shadows and dust take time too, and so does a computer that runs DOSBox
+slowly. Even the original game loses a step or so for each picture it shows.
 
-The Loader's [steady pace](FEATURES.md#game-speed) keeps the walk near the
-game's own by leaving out the pictures that would lose too many steps, rather
-than waiting for them; its section has the pictures a second and the walking
-speeds measured with it and without.
+The Loader's [steady pace](FEATURES.md#game-speed) keeps the party's walking
+speed close to the game's own. It leaves out some pictures instead of losing too
+many steps. Its section has the measured pictures a second and walking speeds,
+with it and without it.

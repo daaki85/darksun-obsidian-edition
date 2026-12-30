@@ -358,9 +358,9 @@ def gus_line(settings: dict) -> str:
     named = settings.get(GUS_SETTING)
     if isinstance(named, str) and named:
         return f"The GUS patches aren't there any more ({named})."
-    return ("No GUS patches chosen: Dark Sun Recompiled plays the FM music (or the MT-32's, with its ROMs "
-            "chosen above). Gravis's own MIDI folder, or a patch set with a TiMidity .cfg such as freepats or "
-            "eawpats, gives the UltraSound's music.")
+    return ("No GUS patches chosen. Dark Sun Recompiled plays the FM music, or the MT-32's if you chose its ROMs "
+            "above. To hear the UltraSound's music, choose Gravis's own MIDI folder, or a patch set with a "
+            "TiMidity .cfg file such as freepats or eawpats.")
 
 
 def mt32_line(settings: dict) -> str:
@@ -371,8 +371,8 @@ def mt32_line(settings: dict) -> str:
     named = settings.get(MT32_SETTING)
     if isinstance(named, str) and named:
         return f"The MT-32 ROMs' folder isn't there any more ({named})."
-    return ("No MT-32 ROMs chosen: Dark Sun Recompiled takes them from its own dsun.ini's mt32roms= line, if it "
-            "has one. The ROMs aren't part of either program: choose the folder you keep yours in.")
+    return ("No MT-32 ROMs chosen. Dark Sun Recompiled uses the folder on the mt32roms= line of its own dsun.ini, "
+            "if it has one. Neither program comes with the ROMs, so choose the folder where you keep yours.")
 
 
 def drives() -> Iterator[str]:
@@ -967,9 +967,9 @@ def _write_conf_file(path: str, lines: List[str], name: str) -> str:
     except UnicodeEncodeError as e:
         line = e.object[e.object.rfind("\n", 0, e.start) + 1:].split("\r", 1)[0]  # (the mount naming it)
         raise LaunchError(f"{name} can't be given a folder whose path has {e.object[e.start:e.end]!r} in it "
-                          f"({line}): its configuration is read in Windows' code page ({encoding}), which "
-                          "hasn't those letters. Move the game, or the Obsidian Edition folder, to a folder "
-                          "whose path has only letters of that code page.") from None
+                          f"({line}). It reads its settings in Windows' code page ({encoding}), which doesn't have "
+                          "those letters. Move the game, or the Obsidian Edition folder, to a folder whose path "
+                          "has only letters of that code page.") from None
     with open(path, "wb") as f:
         f.write(data)
     return path
@@ -1054,8 +1054,9 @@ def left_out_line() -> Optional[str]:
     if len(maps) > 2:
         parts = [part for part in LEFT_OUT if not part.startswith("the area in ")]
         parts.append(f"{len(maps)} of the new maps ({maps[0][0]}: {maps[0][1]}; also {', '.join(name for name, _ in maps[1:])})")
-    return ("Started without " + "; ".join(parts) + ". The game runs on its own files there, and a save "
-            "made with them may not load: start the game again once the cause is put right.")
+    return ("Started without " + "; ".join(parts) + ". For those, the game uses its original files, and a save you "
+                                                    "make now may not load later. Fix the cause, then start the "
+                                                    "game again.")
 
 
 def prepare_patched_game(game_dir: str, settings: Optional[dict] = None,
@@ -1725,9 +1726,9 @@ def unreadable_lock_line(path: str) -> str:
 
 def nobodys_lock_line(path: str) -> str:
     """Why nothing starts where the system says that PATH is locked, and its words name nobody who runs here."""
-    return (f"Another Loader has {path}, perhaps on another computer, or its drive lets no program lock a file. Two games at "
-            "once would write over each other's saves. Close that Loader and its game. If there is none, move that folder to "
-            "this computer's own disk. Then start the game again.")
+    return (f"Another Loader is using {path}, perhaps on another computer. Or the drive doesn't let any program "
+            "lock a file. Two games at once would write over each other's saves. Close that Loader and its game. "
+            "If there is none, move that folder to this computer's own disk. Then start the game again.")
 
 
 def lost_line(path: str) -> str:
@@ -2064,16 +2065,16 @@ def running_game(path: Optional[str] = None) -> int:
 
 
 def game_running_line(pid: int) -> str:
-    return (f"The game started from this Obsidian Edition folder earlier is still running (process {pid}), "
-            "though the Loader that started it has closed. Close that game first: starting it again now "
-            "would write the mod's files under it.")
+    return (f"A game started earlier from this Obsidian Edition folder is still running (process {pid}), though the "
+            "Loader that started it has closed. Close that game first. If you start it again now, the Loader "
+            "changes the mod's files while the game is using them.")
 
 
 def busy_line(pid: int, what: str) -> str:
     """Why the game can't be started or followed here: another holds it."""
     who = f"{what} (process {pid})" if what and pid else (f"process {pid}" if pid else "another Loader")
-    return (f"The game is already started or followed by {who}, from this Obsidian Edition folder. Only one may "
-            "start it or follow it at a time: close that one (or the game it started) first.")
+    return (f"The game in this Obsidian Edition folder is already started or followed by {who}. Only one program "
+            "can do that at a time. Close that one, or the game it started, first.")
 
 
 def _other_holder(said: str, locked: bool) -> bool:
@@ -2519,8 +2520,8 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False,
     try:
         settings = load_settings(strict=True, tries=40)  # (two seconds: held a moment, then read)
     except SettingsUnreadable as e:
-        raise LaunchError(f"{e.strerror}, so the game isn't started with the wrong options: start it "
-                          "again in a moment.") from None
+        raise LaunchError(f"{e.strerror}. The Loader didn't start the game, because it could have had the wrong "
+                          "options. Start it again in a moment.") from None
     global LAST_SETTINGS
     held = holds_game()
     hold_game(what)
@@ -2567,8 +2568,8 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False,
 LAST_SETTINGS: Optional[dict] = None
 
 
-RAVAGER_NO_LOG = ("Wake of the Ravager runs with the mod's fixes, rules and in-game additions ported to it "
-                  "(the manual's Wake of the Ravager page, RAVAGER.md)")
+RAVAGER_NO_LOG = ("Wake of the Ravager runs with the mod's fixes, rules and in-game additions. The Wake of the "
+                  "Ravager page of the manual (RAVAGER.md) lists them")
 
 
 def _prepare_wotr(game_dir: str, settings: dict, early: earlystart.Alone = earlystart.Alone()) -> None:
@@ -2583,7 +2584,7 @@ def _prepare_wotr(game_dir: str, settings: dict, early: earlystart.Alone = early
     with unread() as missed:
         problem = ravager.prepare(game_dir, DOS_DIR, settings, sl_files_dir(), early.begin)
     if problem:
-        raise LaunchError(f"Wake of the Ravager's copy couldn't be made: {problem}")
+        raise LaunchError(f"The Loader couldn't make its copy of Wake of the Ravager: {problem}")
     _leave_out_unread(missed)
     LEFT_OUT.extend(areas.LEFT_OUT)  # (the new areas' layouts that couldn't be built: told, the game starts)
     if not early.wanted():
@@ -2594,7 +2595,7 @@ def _prepare_wotr(game_dir: str, settings: dict, early: earlystart.Alone = early
         ownsaves.bring_cloud(game_dir, saves)
         ravager.widen_files(saves)
     except (OSError, ravager.RavagerError, gff.GffError) as e:
-        raise LaunchError(f"Wake of the Ravager's roster or saves couldn't be made the Loader's: {e}")
+        raise LaunchError(f"The Loader couldn't get Wake of the Ravager's roster or saves ready: {e}")
     bags = ravtransfer.money_bags(game_dir, DOS_DIR, settings.get(NEW_ITEMS, True) is not False)
     RECOVERED.extend(filter(None, [areanumbers.leave(game_dir, DOS_DIR, "wotr"), bags]))
     sfxvolume.set_roster(game_dir, *sfxvolume.ravager_level())
@@ -2609,9 +2610,9 @@ def _start_gog_dosbox(exe: str, settings_conf: str, conf: str, dosbox_dir: str) 
     except OSError as e:
         if os.name == "nt":
             raise LaunchError(f"The game's DOSBox couldn't be started ({exe}: {e.strerror or e}).") from None
-        raise LaunchError("The DOSBox that comes with the game is a Windows program and can't run here "
-                          f"({exe}: {e.strerror or e}). Install DOSBox-X (2025.01.01 or later) and choose its "
-                          "program on the Options tab, under DOSBox, or play with Dark Sun Recompiled.") from None
+        raise LaunchError(f"The DOSBox that comes with the game is a Windows program and can't run here ({exe}: "
+                          f"{e.strerror or e}). Install DOSBox-X (2025.01.01 or later) and choose its program on "
+                          "the Options tab, under What runs the game. Or play with Dark Sun Recompiled.") from None
 
 
 def _launch_wotr(game_dir: str, settings: dict, build_only: bool = False) -> Tuple[subprocess.Popen, Optional[str]]:
@@ -2786,7 +2787,8 @@ def _launch(game_dir: str, settings: dict, build_only: bool = False) -> Tuple[su
         def make(early: earlystart.Start) -> None:
             problem = prepare_patched_game(game_dir, settings, early)
             if problem:
-                raise LaunchError(f"The recompiled program runs the game with the helper, which needs the patched game ({problem}).")
+                raise LaunchError("Dark Sun Recompiled needs the mod's patched copy of the game, and the Loader "
+                                  f"couldn't make it ({problem}).")
         return _start_recompiled(program, game_dir, settings, build_only, make)
     STARTED = None
     dosbox_dir = find_file(game_dir, "DOSBOX")

@@ -31,7 +31,7 @@
 - [Looting a body: T and Shift+T](#looting-a-body-t-and-shiftt)
 - [Selling plain gear: S](#selling-plain-gear-s)
 - [Choosing an enemy: Tab, Enter and the rings](#choosing-an-enemy-tab-enter-and-the-rings)
-- [The chance to hit before the swing](#the-chance-to-hit-before-the-swing)
+- [The chance to hit before the attack](#the-chance-to-hit-before-the-attack)
   - [Under the pointer](#under-the-pointer)
 - [Squares in reach](#squares-in-reach)
 - [F10 takes a whole move back](#f10-takes-a-whole-move-back)
@@ -1247,9 +1247,9 @@ click there, from the main loop, while the routine that finds what is under the
 pointer (`DSUN.EXE` 25B52h, `INT DBh`) answers with the chosen enemy for half a
 second, whatever stands in front of it.
 
-## The chance to hit before the swing
+## The chance to hit before the attack
 
-([In the features page](FEATURES.md#the-chance-to-hit-before-the-swing).)
+([In the features page](FEATURES.md#the-chance-to-hit-before-the-attack).)
 
 `dsloader/hitchance.py`, all in the Loader: nothing is asked of DSCLOG and nothing is written to
 the game. `predict(gd, attacker, target, rules, hidden, ac_gap)` reads what the game's attack set

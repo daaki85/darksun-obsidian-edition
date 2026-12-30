@@ -170,7 +170,7 @@ class OptionsTests(unittest.TestCase):
         # the full screen keys named for the engine
         v.window_choice.set("Double (640x480)")
         v._window_chosen()
-        self.assertIn("F12 and F", v.status.get())
+        self.assertIn("F12 with F", v.status.get())
         # Dark Sun Recompiled as the next start's engine: its wide view's 16:9 sizes, both games
         found = launch.recompiled_program
         self.addCleanup(lambda: setattr(launch, "recompiled_program", found))

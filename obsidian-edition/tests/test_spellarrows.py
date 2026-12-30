@@ -89,7 +89,7 @@ class SpellArrowsTests(unittest.TestCase):
         with a, b, c, ahead as ahead, add as add:
             done = arrows.make(gd, 0, 1)
             self.assertEqual(done.text, "")  # (no window)
-            self.assertIn("makes one of the chill arrows in the quiver (1 of 24 now)", done.log[0])
+            self.assertIn("adds one to the chill arrows in the quiver (1 of 24 now)", done.log[0])
             self.assertIn("lasts until shot", done.log[0])
             rec = add.call_args[0][2]
             self.assertEqual(struct.unpack_from("<HH", rec, 0)[1], spellarrows.ARROWS_A_SLOT)
@@ -115,7 +115,7 @@ class SpellArrowsTests(unittest.TestCase):
             with self.subTest(where=where), a, b, c, ahead, add as add:
                 done = arrows.make(gd, 0, 1)
                 self.assertEqual(done.text, "")
-                self.assertIn("makes one of the chill arrows (8 of 24 now)", done.log[0])
+                self.assertIn("adds one to the chill arrows (8 of 24 now)", done.log[0])
                 self.assertTrue(self.count_written(gd, index, 8))
                 self.assertEqual(gd.written[-1][1], bytes((1,)))  # (a 1st-level slot used)
                 self.assertEqual(add.call_count, 0)
@@ -137,7 +137,7 @@ class SpellArrowsTests(unittest.TestCase):
             a, b, c, ahead, add = self.patched()
             with self.subTest(quiver=quiver), a, b, c, ahead as ahead, add as add:
                 done = arrows.make(gd, 0, 2)  # (Shocking Grasp)
-                self.assertIn("makes one of the shocking arrows in the pack (1 of 24 now)", done.log[0])
+                self.assertIn("adds one to the shocking arrows in the pack (1 of 24 now)", done.log[0])
                 self.assertIsNone(add.call_args[0][3])  # (a backpack cell)
                 ahead.assert_not_called()
 
@@ -210,7 +210,7 @@ class StrayTests(unittest.TestCase):
         self.assertEqual(written, [(5, 17)])  # (Jenna's 7 onto Lex's 10)
         self.assertEqual(added, [0])  # (Ester's chill arrows: Lex has none, a stack of their own)
         self.assertEqual(sorted(removed), [30, 40])  # (plain arrows stay with Jenna)
-        self.assertEqual(lines[0], "The shocking arrows go back to Lex from Jenna: only a Spellarcher carries them (7)")
+        self.assertEqual(lines[0], "The shocking arrows go back to Lex from Jenna: only a Spellarcher carries them (7 arrows)")
 
     def test_over_a_stack(self):
         """Two that would come to more than STACK_MOST: the stray stack into the pack as it is."""
@@ -255,7 +255,7 @@ class StrayTests(unittest.TestCase):
             lines = spellarrows.return_strays(gd)
         self.assertEqual(placed, [(1, 30, 22)])
         self.assertEqual(lines, ["Jenna's shocking arrows are put away in the backpack: only a Spellarcher "
-                                 "readies them (7)"])
+                                 "readies them (7 arrows)"])
         with mock.patch.object(spellarrows, "is_spellarcher", lambda gd_, m: False), \
                 mock.patch.object(spellarrows, "inventory_up", lambda gd_: False), \
                 mock.patch.object(spellarrows.ring, "Items", lambda gd_: None), \

@@ -28,15 +28,15 @@ TEXTS: Dict[int, str] = {
     197: "CAT'S GRACE:  Raises the target's dexterity by 1 to 6 pts. Maximum dexterity is 24.",
     # (seven lines fill the box: an eighth spills over its bottom edge)
     # (Body Weaponry's or Animal Affinity's dice: "a psionic power's")
-    198: "ERDLU CLAW:  Erdlu talons: unarmed attacks (not a thri-kreen's bite) do 1d6+1 (or +1 to a psionic "
-         "power's dice), +1 to hit, as a +1 weapon. Lasts 5 rounds per level.",
+    198: "ERDLU CLAW:  Gives talons. Unarmed attacks do 1d6+1 and hit as a +1 weapon. Psionic claws and blades "
+         "do 1 more. No help to a thri-kreen's bite. Lasts 5 rounds per level.",
     199: "FOGBOLT:  A bolt of fog clings to one creature: -3 to hit and Armor Class 2 worse for "
          "2 to 8 rounds. A saving throw negates it.",
     200: "REFLECTED IMAGE:  An image of the caster moves with it: an attack may strike the "
-         "image instead, which then vanishes. Mirror Image takes its place.",
+         "image instead, which then vanishes. A Mirror Image spell replaces it.",
     201: "SPOOK:  One creature flees in fear for 3 rounds. Its saving throw is 1 worse for each "
          "2 caster levels (up to 6). Undead are not affected.",
-    202: "FRIENDS:  The caster's charisma rises by 2d4 (to 25 at most) for 1d4 rounds and 1 "
+    202: "FRIENDS:  The caster's charisma rises by 2d4 (to 25 at most). Lasts 1d4 rounds plus 1 "
          "per level.",
     # Slay Living's own text says 3 to 17 (the book's 2d8+1): the game does half of 4d8
     137: "SLAY LIVING:  Kills one target. If the target makes its save it suffers 2 to 16 pts of "
@@ -55,23 +55,23 @@ TEXTS: Dict[int, str] = {
          "2 to 16 pts of damage.",
     210: "WATER OF LIFE:  Heals a target's wounds by passing them to the caster, who keeps at "
          "least 5 hit points.",
-    211: "WHIRLWIND:  Inflicts 2 to 16 pts of damage a round on creatures in it, half on a save; "
-         "those failing lose a turn. Lasts 1 round per level. Blocks missiles.",
+    211: "WHIRLWIND:  Creatures in it take 2 to 16 pts of damage a round. A save halves it. "
+         "Those who fail lose a turn. Lasts 1 round per level. Blocks missiles.",
     212: "RESTORE YOUTH:  Takes back 1 year of magical aging per level of caster, never below "
          "the target's true age. The target must survive a system shock.",
-    PICK_SPIN: "PICK POCKETS:  The next person clicked on has their pockets tried by this thief. "
+    PICK_SPIN: "PICK POCKETS:  Click on a person, and this thief tries to pick their pocket. "
                "If it fails, the thief tries to slip away unseen. Not in a fight.",
     # (the arrows' too: seven lines fill the box)
-    PICK_SPIN + 2: "CHILL ARROWS:  Weaves Chill Touch into an arrow for a 1st-level slot; it casts it on a hit, "
-                   "a save stops it. 24 a stack; they last until shot. Not in a fight.",
-    PICK_SPIN + 3: "SHOCKING ARROWS:  Weaves Shocking Grasp into an arrow for a 1st-level slot; it casts it on a "
-                   "hit, no save. 24 a stack; they last until shot. Not in a fight.",
-    PICK_SPIN + 4: "VAMPIRIC ARROWS:  Weaves Vampiric Touch into an arrow for a 3rd-level slot; it casts it on a "
-                   "hit, no save. 24 a stack; they last until shot. Not in a fight.",
-    PICK_SPIN + 5: "SHAPESHIFT:  The druid takes a beast's shape for the fight, healing some wounds. It uses up the "
-                   "turn, but not a Shapeshifter's. A spell's weapon is lost.",
-    PICK_SPIN + 6: "OWN SHAPE:  The druid takes its own shape again, healing some wounds. It uses up the turn, but "
-                   "not a Shapeshifter's.",
+    PICK_SPIN + 2: "CHILL ARROWS:  Uses a 1st-level slot to make 1 arrow. A hit casts Chill Touch (a save stops it). "
+                   "Lasts until shot. 24 to a stack. Not in a fight.",
+    PICK_SPIN + 3: "SHOCKING ARROWS:  Uses a 1st-level slot to make 1 arrow. A hit casts Shocking Grasp, with no save. "
+                   "Lasts until shot. 24 to a stack. Not in a fight.",
+    PICK_SPIN + 4: "VAMPIRIC ARROWS:  Uses a 3rd-level slot to make 1 arrow. A hit casts Vampiric Touch, with no save. "
+                   "Lasts until shot. 24 to a stack. Not in a fight.",
+    PICK_SPIN + 5: "SHAPESHIFT:  The druid becomes a beast for the fight and heals some wounds. This ends the "
+                   "turn, except for a Shapeshifter. A weapon made by a spell is lost.",
+    PICK_SPIN + 6: "OWN SHAPE:  The druid takes its own shape again and heals some wounds. This ends the turn, except "
+                   "for a Shapeshifter.",
 }
 
 
@@ -98,10 +98,10 @@ MANUAL_TEXTS: Dict[int, str] = {
         "directed at the caster reflect back and affect the casting opponent.",
     # (the game's curse: -1 to hit; it lasts until Remove Curse ends it, with the manual's spells:
     # bestow_curse_until_removed, remove_curse_ends_curse, dispel_skips_curse, bless_keeps_curse)
-    105: "BESTOW CURSE:  A -1 penalty to attacks on one creature unless it saves. It lasts until "
-         "remove curse ends it: dispel magic does not.",
-    104: "REMOVE CURSE:  Ends a curse on one creature, a curse or bestow curse spell's: the only "
-         "spell that does.",
+    105: "BESTOW CURSE:  One creature gets -1 to its attacks unless it saves. Only remove curse "
+         "ends it. Dispel magic does not.",
+    104: "REMOVE CURSE:  Ends the curse or bestow curse spell on one creature. No other spell "
+         "does.",
     109: "BLOOD FLOW:  Heals 2 to 12 pts of damage. If used to injure, the target is stunned for "
          "up to 4 rounds unless it saves.",
     57: "CHAOS:  Affects 1 to 4 creatures plus 1 per caster level: only warriors and the very "
@@ -119,8 +119,8 @@ MANUAL_TEXTS: Dict[int, str] = {
     # (the Player's Handbook's spells' weapons, p.205 and p.207: DSCLOG's SPELL_BLADES)
     86: "FLAME BLADE:  A blade of fire in an empty hand, used like a sword: 5 to 8 pts of fire damage, "
         "7 to 10 against undead.",
-    90: "SPIRITUAL HAMMER:  A magic hammer in an empty hand: 2 to 5 pts of damage (1 to 4 against large "
-        "ones), +1 to hit and damage per 6 levels, +3 at most.",
+    90: "SPIRITUAL HAMMER:  A magic hammer in an empty hand: 2 to 5 pts of damage (1 to 4 to large "
+        "creatures), +1 to hit and damage per 6 levels, +3 at most.",
     # (the Player's Handbook's turn, p.200: the record's 10 rounds)
     74: "ENTANGLE:  Plants sprout and hold fast those in the area who fail their save: they cannot move "
         "for 10 rounds.",
@@ -162,8 +162,8 @@ SIZE_TEXTS: Dict[int, str] = {
         "half-giants) unable to move. Lasts longer as the caster rises in level.",
     3: "CHARM PERSON:  Changes the target's allegiance in combat. Only character types (human, "
        "dwarf, etc.) up to man-sized: not thri-kreen or half-giants.",
-    83: "CHARM PERSON OR MAMMAL:  Changes target's allegiance in combat. Any mammal, or a person "
-        "up to man-sized (not a half-giant). Not a thri-kreen.",
+    83: "CHARM PERSON OR MAMMAL:  Changes target's allegiance in combat. Works on mammals, and on "
+        "people up to man-sized. Not on half-giants or thri-kreen.",
 }
 
 

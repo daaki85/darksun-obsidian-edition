@@ -36,14 +36,14 @@ class BowyerTests(unittest.TestCase):
     def test_results(self):
         line = bowyer.describe(3, 21, 15, 9, False, "Daaki")[0]
         self.assertEqual(line, "Daaki shoots at the archery target (15 squares from the target, 9 from the Bowyer): "
-                               "0-20 = 3, needs under 14 (DEX 21 - 15 / 2), the centre 4 or less "
+                               "0-20 = 3, needs under 14 (DEX 21 - 15 / 2), or 4 or less for the centre "
                                "-> the centre: the Bowyer's reward, 6 Arrows +2")
         self.assertTrue(bowyer.describe(14, 21, 15, 9, False, "D")[0].endswith("-> miss"))
         self.assertTrue(bowyer.describe(12, 21, 15, 9, False, "D")[0].endswith("-> the outer ring"))
         self.assertTrue(bowyer.describe(6, 21, 15, 9, False, "D")[0].endswith("-> the inner ring"))
-        self.assertIn("13 squares or closer", bowyer.describe(0, 21, 12, 9, False, "D")[0])
+        self.assertIn("13 squares away or closer", bowyer.describe(0, 21, 12, 9, False, "D")[0])
         self.assertIn("once", bowyer.describe(0, 21, 15, 9, True, "D")[0])
-        self.assertIn("25 squares or more", bowyer.describe(0, 21, 15, 25, False, "D")[0])
+        self.assertIn("25 squares away or farther", bowyer.describe(0, 21, 15, 25, False, "D")[0])
 
 
 class DunesongTests(unittest.TestCase):

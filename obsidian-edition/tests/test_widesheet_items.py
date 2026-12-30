@@ -110,7 +110,7 @@ class ItemRows(unittest.TestCase):
         kind, hands, heading, sentence, info = out["Kreenfang"]
         self.assertEqual((kind, hands, heading), ("Gythka", [1, 2, 2, 2], "PIERCING STRIKE"))
         self.assertIn("-4 to hit", sentence)
-        self.assertIn("AC 10", sentence)
+        self.assertIn("never gets worse than 10", sentence)
         self.assertIn("normal", info)
         self.assertIn("thri-kreen", blurb_of(self.data, "Kreenfang"))
         self.assertEqual(out["Long Sword"][:3], ("Long sword", [1, 1, 1, 1], ""))
@@ -136,7 +136,7 @@ class ItemRows(unittest.TestCase):
             names, out = rows(widesheet.item_rows(data))
         (row,) = out.values()
         self.assertEqual(row[1], [2, 2, 2, 2])
-        self.assertIn("One more attack a round with the off head", row[3])
+        self.assertIn("One more attack a round, for the same damage", row[3])
 
     def test_pack_names(self):
         """The vulture's blurb hints at a meal while the cooked vulture switch is on."""
@@ -191,7 +191,7 @@ class ItemRows(unittest.TestCase):
                 self.assertLess(len(text), size, text)
                 text.encode("ascii")
         self.assertLessEqual(set(widesheet.TRAITS), set(specialize.KINDS))
-        self.assertIn("One more attack a round with the off head", widesheet.TRAITS["cahulaks"][1])
+        self.assertIn("One more attack a round, for the same damage", widesheet.TRAITS["cahulaks"][1])
         for blurb in [*widesheet.BLURBS.values(), *widesheet.OWN_BLURBS.values()]:
             self.assertLess(len(blurb), 128, blurb)
             blurb.encode("ascii")

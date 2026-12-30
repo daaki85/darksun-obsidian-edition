@@ -184,7 +184,7 @@
       "sight": {"range": 5, "if": "Bearer dead", "actions": [{"fight": "self"}]},
       "attacked": {"actions": [{"fight": ["self", "Bearer"]}]},
       "caught": {
-        "actions": [{"say": "You want my stones? I will take that arm for them."}, {"fight": ["self", "Bearer"]}]
+        "actions": [{"say": "You want my gems? I will take that arm for them."}, {"fight": ["self", "Bearer"]}]
       },
       "killed": {
         "actions": [

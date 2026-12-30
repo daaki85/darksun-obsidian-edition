@@ -79,7 +79,7 @@ class WordsTests(unittest.TestCase):
         first = lambda excuses: excuses[0]
         out = ft.talk(FakeGame(), 0, 5, lambda: 12, first)
         self.assertTrue(out.out)
-        self.assertEqual(out.words, "'A beetle was crawling into your purse!' Kurzak looks for more beetles, and keeps a close hand on the purse.")
+        self.assertEqual(out.words, "'A beetle was crawling into your purse!' Kurzak looks for more beetles, and keeps a tight hold on the purse.")
         self.assertFalse(ft.talk(FakeGame(), 0, 5, lambda: 13, first).out)
         wise = ft.talk(FakeGame(wisdom=21), 0, 5, lambda: 1, first)
         self.assertEqual((wise.out, wise.log), (False, "Cilla can't fast-talk Kurzak (Kurzak's WIS is 21: too clever to be fooled)"))

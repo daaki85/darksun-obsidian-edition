@@ -140,33 +140,25 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
 - **The games:** Dark Sun: Shattered Lands (1993) and Dark Sun: Wake of the
   Ravager (1994), by Strategic Simulations, Inc., under licence from TSR, Inc.;
   Dark Sun and Dungeons & Dragons are now Wizards of the Coast's. The Dark Sun
-  setting was created by Troy Denning and Timothy B. Brown. The games' manuals
-  and clue books tell what the games mean to do, where their code doesn't. GOG
-  keeps both games on sale, and in DOSBox.
-- **Research:** the notes of [yuan-ti](https://github.com/CalvinRodo/yuan-ti),
-  CalvinRodo's new engine for the game, which pointed to several of the
-  original game's bugs fixed here (facts only, each checked in the game's own
-  code; none of its code is used), and the
-  [OpenDS](https://github.com/VirInvictus/opends) project's notes and fixes to
-  the game's scripts; and
-  [Dark Sun Shattered Lands Enhanced](https://github.com/Arkana-Mechanika-Studios/dark-sun-shattered-lands-enhanced),
-  Arkana-Mechanika-Studios' rewrite of the game, whose list of the original's
-  bugs it reproduces on purpose gave the leads for nine more ([which, and how
-  each was checked](reports/enhanced-kept-bugs-2026-11-29.md); leads only, each
-  read again in the game's own code; none of its code or text is used); and
-  [dsun_music](https://github.com/JohnGlassmyer/dsun_music), John Glassmyer's
-  tools for the games' files, whose region-tool the play kit's region maps are
-  ported from (MIT licence); and the Preserver Engine, its maker's
-  from-scratch rebuild of the game's engine (not yet public), which found the
-  shop's stack price bug fixed here ([OpenDS issue
-  #33](https://github.com/VirInvictus/opends/issues/33)), and whose notes on
-  the original's quirks were checked against the mod's (two of them fixed
-  here: the dwarves' and halflings' saving throws, and the music left 15
-  quieter after each fight). Its maker, ElWardoLoco, has since found many
-  more of both games' own faults, [named where they are
-  listed](obsidian-edition/GAME-BUGS.md): conversations and rewards the
-  party never got, spell effects that never ended, talks that broke; and
-  gave the idea of one map of the whole land.
+  setting was created by Troy Denning and Timothy B. Brown. Where
+  the code leaves it open what a rule should do, the games' manuals and clue
+  books tell. GOG still sells both games, and runs them in DOSBox.
+- **Research:** the mod learned from these projects.
+  - [yuan-ti](https://github.com/CalvinRodo/yuan-ti), CalvinRodo's new engine for the game. Its notes pointed to several
+    of the original game's bugs. Each was checked in the game's own code, and none of yuan-ti's code is used.
+  - The [OpenDS](https://github.com/VirInvictus/opends) project's notes, and its fixes to the game's scripts.
+  - [Dark Sun Shattered Lands Enhanced](https://github.com/Arkana-Mechanika-Studios/dark-sun-shattered-lands-enhanced),
+    Arkana-Mechanika-Studios' rewrite of the game. It keeps some of the original's bugs on purpose, and its list of them
+    led to nine more fixes ([which, and how each was checked](reports/enhanced-kept-bugs-2026-11-29.md)). Each lead was
+    read again in the game's own code, and none of its code or text is used.
+  - [dsun_music](https://github.com/JohnGlassmyer/dsun_music), John Glassmyer's tools for the games' files (MIT licence).
+    The play kit's region maps are ported from its region-tool.
+  - The Preserver Engine, a rebuild of the game's engine from scratch, not yet public. It found the shop's stack price
+    bug ([OpenDS issue #33](https://github.com/VirInvictus/opends/issues/33)). Its notes on the original's quirks, checked against the mod's, led to
+    two more fixes: the dwarves' and halflings' saving throws, and the music that stayed 15 quieter after each fight. Its
+    maker, ElWardoLoco, has since found many more faults in both games, [named where they are
+    listed](obsidian-edition/GAME-BUGS.md): conversations and rewards that the party never got, spell effects that never
+    ended, and talks that broke. The idea of one map of the whole land is ElWardoLoco's too.
 - **Rules:** AD&D 2nd Edition's *Player's Handbook*, *Dungeon Master's Guide*
   and *Monstrous Manual*, *Demihuman Deities*, *Player's Option: Combat &
   Tactics* and *Skills & Powers*, and the *Complete* handbooks (*Ranger's*,

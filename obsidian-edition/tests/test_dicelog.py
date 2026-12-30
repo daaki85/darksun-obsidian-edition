@@ -774,7 +774,7 @@ class HelplessTests(unittest.TestCase):
             lines = log.describe(attack(self, d20, 8, 4, 5, 9, after_f1=9, hit_bonus=1))
             self.assertTrue(lines[0].endswith(f"target AC 4 -> {want}"), (effects, d20, lines[0]))
             held = bool(effects)
-            self.assertEqual(lines[2:], ["    Paralyzed: hit automatically, for normal damage (AD&D's held target)"]
+            self.assertEqual(lines[2:], ["    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)"]
                              if held else [])
 
     def test_poisoner_hit_as_big_as_the_poison(self):
@@ -1025,10 +1025,10 @@ class SaveTests(unittest.TestCase):
                                       words(0, 0, 0x29, 0, 0, 0, 0, 0, 0, 7), parent_locals=locals_at(0x28, m2=7),
                                       parent_code=dicelog.DISPEL_ROLL_RETURN))
         self.assertEqual(dispel(85), ["    Dispel Magic on Mountain Stalker's Blessed: d100 = 60, needs 85 or "
-                                      "less (50 + 5 x 7) -> dispelled"])
+                                      "less (50 + 5 x caster level 7) -> dispelled"])
         # ... cast at the 7th level: weighed as the game weighed it, a spell's or Turn Undead's fear alike
         self.assertEqual(dispel(50), ["    Dispel Magic on Mountain Stalker's Blessed: d100 = 60, needs 50 or "
-                                      "less (50 + 5 x 7 - 5 x 7 (its caster's level)) -> stays"])
+                                      "less (50 + 5 x caster level 7 - 5 x the effect's caster level 7) -> stays"])
         # Abjure at level 5 against the stalker (level 0 on its sheet): needs 6
         e = entry(raw_for(4, 20), dicelog.DICE_SITE, words(0, 0, 1, 20), words(0, 0, 0x29, 0, 0, 0, 0, 0, 0, 5),
                   parent_code=dicelog.ABJURE_ROLL_RETURN)
@@ -1165,7 +1165,7 @@ class SaveTests(unittest.TestCase):
                          [f"Jellybelly turns Mountain Stalker: destroyed automatically (D*), and up to 2d4 = 5 more "
                           f"of its kind this turning {about}"])
         self.assertEqual(turn(0, 0, 3, 2, dicelog.TURN_MORE_ONE, 0, 4),
-                         ["Jellybelly turns Mountain Stalker: destroyed, one of the D*'s more of its kind (4 left)"])
+                         ["Jellybelly turns Mountain Stalker: destroyed, along with the first of its kind (up to 4 more can be)"])
         self.assertEqual(turn(0, dicelog.TURN_D, 3, 2, dicelog.TURN_DESTROYED, 0, 0),
                          [f"Jellybelly turns Mountain Stalker: destroyed automatically (D) {about}"])
         self.assertEqual(turn(5, 13, 3, 0x103, dicelog.TURN_NOT, 0, 0),  # (at night: DSCLOG's NIGHT_HD)
@@ -1370,7 +1370,7 @@ class SaveTests(unittest.TestCase):
         e = entry(1, frame=frame(2, 40, 75, 16, 2, 1, 0, 4, 1, 2, 0), kind=dicelog.KIND_TOHIT)
         line, = log.describe(e)
         self.assertTrue(line.endswith("attack d20 = 1 (natural 1), needs 10+ (55%) (THAC0 16, +1 DEX, +1 spells; "
-                                      "target AC 4) -> MISS: the spell does nothing, the 7 damage rolled lost"), line)
+                                      "target AC 4) -> MISS: the spell does nothing and the 7 damage rolled is lost"), line)
         self.assertEqual((list(log._recent_damage), log._last_damage), ([], None))
         self.assertEqual(floated, [(40, dicelog.labels.MISS)])
         e = entry(9, frame=frame(40, 2, 3, 13, 3, 3, 2, -2, 9, 1, 0), kind=dicelog.KIND_TOHIT)
@@ -1379,13 +1379,13 @@ class SaveTests(unittest.TestCase):
         self.assertTrue(line.endswith("touch attack d20 = 9, needs 10+ (55%) (THAC0 13, +3 STR, +2 difficulty; "
                                       "target AC -2) -> MISS: the spell does nothing"), line)
         e = entry(3, frame=frame(2, 40, dicelog.ACID_ARROW_SPELL, 14, 0, 0, 0, 12, 3, 2, 1), kind=dicelog.KIND_TOHIT)
-        self.assertIn("(THAC0 14 (a fighter's of the caster's level); target AC 12) -> HIT", log.describe(e)[0])
+        self.assertIn("(THAC0 14 (a fighter's at the caster's level); target AC 12) -> HIT", log.describe(e)[0])
         self.assertIn("hits on anything but a 1", log.describe(e)[0])
         from unittest import mock
         from dsloader import kits
         with mock.patch.object(log.game, "kit_ids", lambda creature: [kits.SCHOLAR]):  # (a Scholar: DSCLOG's 1 worse)
             e = entry(3, frame=frame(2, 40, dicelog.ACID_ARROW_SPELL, 15, 0, 0, 0, 12, 3, 2, 1), kind=dicelog.KIND_TOHIT)
-            self.assertIn("(THAC0 15 (a fighter's of the caster's level, a Scholar's 1 worse); target AC 12)",
+            self.assertIn("(THAC0 15 (a fighter's at the caster's level, 1 worse for a Scholar); target AC 12)",
                           log.describe(e)[0])
 
     def test_wall_instead(self):
@@ -1394,11 +1394,11 @@ class SaveTests(unittest.TestCase):
         log = make_game()
         e = entry(13 | game.THORNS_SPELL << 8, kind=dicelog.KIND_WALL)
         e.extra = 40 | (5 + 0x80) << 8  # (the creature's AC + 80h in the high byte)
-        self.assertEqual(log.describe(e), ["  Wall of Thorns' wall instead: 8 + AC 5 = 13"])
+        self.assertEqual(log.describe(e), ["  Wall of Thorns' damage goes by AC, not by the dice: 8 + AC 5 = 13"])
         self.assertEqual((log._spell_name, log._last_damage), ("Wall of Thorns", (game.THORNS_SPELL, 13)))
         e = entry(1 | game.THORNS_SPELL << 8, kind=dicelog.KIND_WALL)
         e.extra = 40 | (-9 + 0x80) << 8
-        self.assertEqual(log.describe(e), ["  Wall of Thorns' wall instead: 8 + AC -9 = 1 (at least 1)"])
+        self.assertEqual(log.describe(e), ["  Wall of Thorns' damage goes by AC, not by the dice: 8 + AC -9 = 1 (at least 1)"])
 
     def test_damage_source(self):
         """Two walls hurting the same creature before its HP is seen: each loss put down to the
@@ -1553,8 +1553,8 @@ class SaveTests(unittest.TestCase):
             e = entry(raw_for(second, 20), dicelog.RANGE_SITE, words(0, 0, 1, 20), words(0, 0, 0, 17, 0),
                       parent_code=dicelog.STATIC_SECOND_RETURN, parent_locals=frame)
             self.assertEqual(log.describe(e), [
-                f"Dag uses Graft Weapon within Mountain Stalker's Synaptic Static: d20 = {first} against 2, "
-                f"Mountain Stalker's d20 = {second} against 11 (and at least {first}) -> {verdict}"])
+                f"Dag uses Graft Weapon within Mountain Stalker's Synaptic Static: d20 = {first}, needs 2 or less; "
+                f"Mountain Stalker's d20 = {second}, needs {first} or more, but no more than 11 -> {verdict}"])
 
     def test_out_cold_takes_the_most(self):
         log = make_game()
@@ -1608,11 +1608,11 @@ class SaveTests(unittest.TestCase):
         log = make_game()
         e = entry(raw_for(11, 20), dicelog.DICE_SITE, words(0, 0, 1, 20), words(0, 0, 0x29),
                   parent_code=dicelog.DiceLog.DODGE_RETURN)
-        self.assertEqual(log.describe(e), ["    Mountain Stalker (a thri-kreen of the 7th level or higher) dodges a missile: "
+        self.assertEqual(log.describe(e), ["    Mountain Stalker (a thri-kreen of the 7th level or higher) tries to dodge a missile: "
                                            "d20 = 11, needs 9+ -> dodged: no damage"])
         e = entry(raw_for(8, 20), dicelog.DICE_SITE, words(0, 0, 1, 20), words(0, 0, 0x29),
                   parent_code=dicelog.DiceLog.DODGE_RETURN)
-        self.assertEqual(log.describe(e), ["    Mountain Stalker (a thri-kreen of the 7th level or higher) dodges a missile: "
+        self.assertEqual(log.describe(e), ["    Mountain Stalker (a thri-kreen of the 7th level or higher) tries to dodge a missile: "
                                            "d20 = 8, needs 9+ -> not dodged"])
         from dsloader import ravlog
         self.assertNotEqual(ravlog.RavDiceLog.DODGE_RETURN, dicelog.DiceLog.DODGE_RETURN)
@@ -1630,7 +1630,7 @@ class SaveTests(unittest.TestCase):
         e = entry(raw_for(9, 20), dicelog.DICE_SITE, words(0, 0, 1, 20), words(0, 0, 0x29),
                   parent_code=dicelog.DiceLog.DODGE_RETURN)
         self.assertEqual(log.describe(e, now=1.2)[-1], "    Mountain Stalker (a thri-kreen of the 7th level or higher) "
-                                                       "dodges a missile: d20 = 9, needs 9+ -> dodged: no damage")
+                                                       "tries to dodge a missile: d20 = 9, needs 9+ -> dodged: no damage")
         struct.pack_into("<h", m, stalker, 25)
         self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker now 25 HP (-5: 5 of the 10 rolled)"])
         log._hit(STALKER, 7, 2.0)  # (a lone hit dodged: nothing left to see)
@@ -1844,7 +1844,7 @@ class SaveTests(unittest.TestCase):
                                            words(0, 0, 0x29, caster), parent_code=dicelog.IMAGE_SPELL_RETURN)
         head = "    Mirror Images on Mountain Stalker: d100 = "
         self.assertEqual(log.describe(spell(30, 0)), [head + "30, 75 or less strikes an image -> an image is "
-                                                      "struck instead, the spell lost"])
+                                                      "struck instead and the spell is lost"])
         self.assertEqual(log.describe(spell(76, 1)), [head + "76, 75 or less strikes an image -> the spell gets through"])
         self.assertEqual(log.describe(spell(5, 0x2A)), [head + "5, a spell from its own side -> no image takes it"])
         # the same with its return address taken by the overlay manager: the routine's arguments
@@ -1854,7 +1854,7 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.describe(trapped), [])
         set_effects(log, [(0x29, 0, game.MIRROR_EFFECT)])
         self.assertEqual(log.describe(trapped), [head + "40, 75 or less strikes an image -> an image is "
-                                                 "struck instead, the spell lost"])
+                                                 "struck instead and the spell is lost"])
         # Reflected Image's images take a foe's spell on 50 or less, with the new spells on; turned off,
         # the helpers' 75 like any other (#547)
         set_effects(log, [(0x29, 0, game.MIRROR_EFFECT, game.REFLECT_SPELL)])
@@ -1862,7 +1862,7 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.describe(spell(60, 0)), [head + "60, 50 or less strikes an image -> the spell gets through"])
         set_rules(self, log, 0)
         self.assertEqual(log.describe(spell(60, 0)), [head + "60, 75 or less strikes an image -> an image is "
-                                                      "struck instead, the spell lost"])
+                                                      "struck instead and the spell is lost"])
         set_effects(log, [(0x29, 0, game.MIRROR_EFFECT)])
         # (and none for the game's sight of an image vanishing, cast by the creature on itself)
         vanish = entry(raw_for(40, 100), dicelog.DICE_SITE, words(0, 0, 1, 100),
@@ -1871,7 +1871,7 @@ class SaveTests(unittest.TestCase):
         blow = lambda roll, chance: entry(raw_for(roll, 100), dicelog.IMAGE_BLOW_SITE + bytes(8),
                                           words(0, 0, 0x29, 0, chance))
         self.assertEqual(log.describe(blow(50, 50)), [head + "50, 50 or less strikes an image -> an image is "
-                                                      "struck instead, the blow lost"])
+                                                      "struck instead and the blow is lost"])
         self.assertEqual(log.describe(blow(76, 75)), [head + "76, 75 or less strikes an image -> the blow gets through"])
         e = [entry(raw_for(f, 4), dicelog.DICE_SITE, words(0, 0, 2, 4), words(0, 0, 0x29, 25),
                    parent_code=dicelog.CHARGE_USED_RETURN) for f in (3, 1)]
@@ -2616,9 +2616,9 @@ class ManualGroup3Tests(unittest.TestCase):
         self.assertEqual(say(dicelog.MANUAL_CHILL, 2, 3, 0),
                          ["Chill Touch on Mountain Stalker, undead: no damage, no STR lost; Afraid 1d4 = 3 rounds instead"])
         self.assertEqual(say(dicelog.MANUAL_CLOUD, 3, 0, 0),
-                         ["Cloudkill: Mountain Stalker dies (under 4 HD: no save; its level for saves 3)"])
+                         ["Cloudkill: Mountain Stalker dies (under 4 HD: no save; it counts as level 3 for saves)"])
         self.assertEqual(say(dicelog.MANUAL_CLOUD, 5, 0, 0),
-                         ["Cloudkill: Mountain Stalker dies (4 to 5 HD: the save failed; its level for saves 5)"])
+                         ["Cloudkill: Mountain Stalker dies (4 to 5 HD: the save failed; it counts as level 5 for saves)"])
         self.assertEqual(say(dicelog.MANUAL_CELL, 2, 3, 1),
                          ["Cell Adjustment: 1d4 = 3 -> Mountain Stalker healed 3 HP, and Mountain Stalker is cured of disease"])
         self.assertEqual(say(dicelog.MANUAL_CELL, 2, 4, 0), ["Cell Adjustment: 1d4 = 4 -> Mountain Stalker healed 4 HP"])
@@ -2651,7 +2651,7 @@ class ManualGroup3Tests(unittest.TestCase):
         self.assertEqual(say(dicelog.MANUAL_DRAIN, 0, 0x29, 5, 172),
                          ["Mountain Stalker drains 1 STR from Dag: Weakened for 2d4 = 5 turns (no save)"])
         self.assertEqual(say(dicelog.MANUAL_TARI, 1, 0x29, 2, 0),
-                         ["Mountain Stalker's bite on Daaki: 1 in 10, and a d2 for the manual's 1 in 20: 2 -> no disease"])
+                         ["Mountain Stalker's bite on Daaki: a d2 brings the disease on a 1, so that the game's 1 in 10 is the manual's 1 in 20: 2 -> no disease"])
         self.assertIn("-> the disease comes, if a save against poison fails", say(dicelog.MANUAL_TARI, 1, 0x29, 1, 0)[0])
         self.assertEqual(say(dicelog.MANUAL_DJINN, 0x29, 6, 14, 0),
                          ["Mountain Stalker turns invisible (14 rounds) and makes 6 mirror images of itself"])
@@ -2707,16 +2707,16 @@ class ManualGroup3Tests(unittest.TestCase):
                           "tripped: loses its next turn"])
         self.assertTrue(say(dicelog.MANUAL_TRIP, 0x29, 0, 20, 21)[0].endswith("-> saved"))
         self.assertEqual(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 0),
-                         ["    Dag turns the lotulis's last swing from Daaki to Mountain Stalker, beside it "
-                          "(a specialist's second foe)"])
-        self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 1)[0].endswith("(a specialist's second foe, 1 less damage)"))
+                         ["    Dag's last attack with the lotulis goes to Mountain Stalker, beside Daaki "
+                          "(weapon specialization: the last attack goes to a second enemy)"])
+        self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 1)[0].endswith("(weapon specialization: the last attack goes to a second enemy, for 1 less damage)"))
 
     def test_piercing_line(self):
         """The gythka's piercing attack's wound (KIND_MANUAL 18: target, attacker, wounds, the AC now)."""
         log = self.make()
         say = lambda *frame: log.describe(entry(dicelog.MANUAL_PIERCE, frame=words(0, 0, *frame), kind=dicelog.KIND_MANUAL))
-        self.assertEqual(say(0x29, 0, 1, 5), ["    Dag's gythka pierces Mountain Stalker: AC 5 till the fight ends (1 wound)"])
-        self.assertTrue(say(0x29, 0, 3, 10)[0].endswith("AC 10 till the fight ends (3 wounds)"))
+        self.assertEqual(say(0x29, 0, 1, 5), ["    Dag's gythka makes Mountain Stalker's AC worse: AC 5 until the fight ends (1 hit so far)"])
+        self.assertTrue(say(0x29, 0, 3, 10)[0].endswith("AC 10 until the fight ends (3 hits so far)"))
 
     def test_devourer_lines(self):
         """Death Spell on an intellect devourer and Protection from Evil keeping one off (KIND_MANUAL 15, 16)."""
@@ -2861,15 +2861,15 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual(log.describe(entry(raw_for(3, 8), dicelog.BREAK_ROLL_1, wooden)), [])  # 2 on 0-7: fine
         self.assertEqual(log.describe(entry(raw_for(1, 8), dicelog.BREAK_ROLL_1, wooden)), [])  # 0: one more roll
         self.assertEqual(log.describe(entry(raw_for(6, 20), dicelog.BREAK_ROLL_2, wooden)),
-                         ["    Dag's Wooden Long Sword nearly broke: 0 on 0-7, then 5 on 0-19 (needed 0)"])
+                         ["    Dag's Wooden Long Sword nearly broke: rolled 0 on 0-7, then 5 on 0-19 (two 0s break it)"])
         log.describe(entry(raw_for(1, 8), dicelog.BREAK_ROLL_1, wooden))
         self.assertEqual(log.describe(entry(raw_for(1, 20), dicelog.BREAK_ROLL_2, wooden)),
-                         ["    Dag's Wooden Long Sword BREAKS: 0 on 0-7 and 0 on 0-19 (1 in 160 after each hit)"])
+                         ["    Dag's Wooden Long Sword BREAKS: rolled 0 on 0-7, then 0 on 0-19 (1 in 160 after each hit)"])
         # (the game has put its Broken Weapon there by the time the roll is read: "Bone Broken Weapon BREAKS")
         log._struck_with = (6, "Bone Great Axe")
         log.describe(entry(raw_for(1, 8), dicelog.BREAK_ROLL_1, wooden))
         self.assertEqual(log.describe(entry(raw_for(1, 20), dicelog.BREAK_ROLL_2, wooden)),
-                         ["    Dag's Bone Great Axe BREAKS: 0 on 0-7 and 0 on 0-19 (1 in 160 after each hit)"])
+                         ["    Dag's Bone Great Axe BREAKS: rolled 0 on 0-7, then 0 on 0-19 (1 in 160 after each hit)"])
         # a magical metal sword never breaks
         self.assertEqual(log.describe(entry(raw_for(1, 8), dicelog.BREAK_ROLL_1, words(0, 0, 5, 9))), [])
 
@@ -2935,7 +2935,7 @@ class NewLinesTests(unittest.TestCase):
         log = self.hit_effect_log(dicelog.TARI_KIND)
         e = self.hit_effect_roll(1, dicelog.SPECIAL_EFFECT_RETURNS[1] + bytes(4))
         self.assertEqual(log.describe(e), ["    Dag's special effect on Mountain Stalker: d10 = 1, works on a 1 "
-                                           "-> a d2 next decides (TARI_BITE: the manual's 1 in 20)"])
+                                           "-> a d2 decides next (the manual's chance is 1 in 20)"])
         self.assertEqual(log.describe(self.hit_effect_roll(1))[0][-8:], "it works")  # (the game's own: no d2)
 
     def test_special_effect_return_is_the_patch(self):
@@ -3296,11 +3296,11 @@ class NewLinesTests(unittest.TestCase):
         struct.pack_into("<I", m, SHEETS, 749_000)
         self.assertEqual(tracker.check(1.0), [])
         struct.pack_into("<I", m, SHEETS, 761_345)  # (an award of 12,345)
-        self.assertEqual(tracker.check(2.0), ["Dag's XP held at the cap: 749,999 (11,346 not counted)"])
+        self.assertEqual(tracker.check(2.0), ["Dag's XP held at the cap: 749,999; 11,346 not counted"])
         self.assertEqual(struct.unpack_from("<I", m, SHEETS)[0], 749_999)
         self.assertEqual(tracker.check(3.0), ["XP: Dag +999"])
         struct.pack_into("<I", m, SHEETS, 750_100)  # (another: all of it held)
-        self.assertEqual(tracker.check(4.0) + tracker.check(5.0), ["Dag's XP held at the cap: 749,999 (101 not counted)"])
+        self.assertEqual(tracker.check(4.0) + tracker.check(5.0), ["Dag's XP held at the cap: 749,999; 101 not counted"])
         # the prime requisite bonus: what passes the share held
         log = make_game()
         tracker, m = log.tracker, log.guest.mem
@@ -3316,15 +3316,15 @@ class NewLinesTests(unittest.TestCase):
         tracker, m = log.tracker, log.guest.mem
         m[SHEETS + game.SHEET_CLASSES:SHEETS + game.SHEET_CLASSES + 3] = bytes((9, 17, 0))
         struct.pack_into("<I", m, SHEETS, 400_000)
-        self.assertEqual(tracker.check(1.0), ["Dag's XP held at the cap: 374,999, 749,999 shared by 2 classes "
-                                              "(25,001 not counted)"])
+        self.assertEqual(tracker.check(1.0), ["Dag's XP held at the cap: 374,999 (749,999 shared by 2 classes); "
+                                              "25,001 not counted"])
         self.assertEqual(tracker.check(2.0) + tracker.check(3.0), [])
         # a human once a 7th level fighter, now a thief: the cap less the 64,000 the fighter's levels needed
         m[SHEETS + game.SHEET_RACE] = game.HUMAN
         m[SHEETS + game.SHEET_CLASSES:SHEETS + game.SHEET_LEVELS + 3] = bytes((17, 9, 0, 10, 7, 0))
         struct.pack_into("<I", m, SHEETS, 700_000)
-        self.assertEqual(tracker.check(4.0)[0], "Dag's XP held at the cap: 685,999, 749,999 less the 64,000 the old "
-                                                "class needed (14,001 not counted)")  # (then its levels, new to it)
+        self.assertEqual(tracker.check(4.0)[0], "Dag's XP held at the cap: 685,999 (749,999 less the 64,000 that the old "
+                                                "class needed); 14,001 not counted")  # (then its levels, new to it)
         self.assertEqual(struct.unpack_from("<I", m, SHEETS)[0], 685_999)
 
     def test_leaving_an_area_kills_no_one(self):
@@ -4605,7 +4605,7 @@ class PassTests(unittest.TestCase):
         with mock.patch.object(log, "poll", side_effect=missed), \
                 mock.patch.object(log, "_after_rolls", return_value=[]):
             out = log.lines(now=100.0)
-        self.assertIn("    Dag's Wooden Long Sword nearly broke: 0 on 0-7, then 5 on 0-19 (needed 0)", out)
+        self.assertIn("    Dag's Wooden Long Sword nearly broke: rolled 0 on 0-7, then 5 on 0-19 (two 0s break it)", out)
 
     def test_a_hit_dies_first_roll_dropped_when_rolls_are_missed(self):
         """RULE_HP_BEST's first of a level's two hit dice kept, its second among rolls missed: the level's
@@ -4949,7 +4949,7 @@ class RingAndAttachTests(unittest.TestCase):
         self.assertEqual(log.describe(die(9)), [])  # (the first of two: kept)
         self.assertEqual(log.attach(), "Dice log attached.")
         self.assertEqual(log.describe(entry(raw_for(6, 20), dicelog.BREAK_ROLL_2, wooden)),
-                         ["    Dag's Wooden Long Sword nearly broke: 0 on 0-7, then 5 on 0-19 (needed 0)"])
+                         ["    Dag's Wooden Long Sword nearly broke: rolled 0 on 0-7, then 5 on 0-19 (two 0s break it)"])
         self.assertEqual(log.describe(die(3)), [])
         self.assertEqual(log.describe(die(5)), ["Dag's 4th Fighter level: hit points d10 = 3 and 5, the better 5, "
                                                 "doubled for a half-giant = 10"])
