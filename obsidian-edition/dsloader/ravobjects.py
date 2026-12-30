@@ -60,6 +60,28 @@ def great_feyr(chunks: gff.Chunks) -> gff.Chunks:
     return out
 
 
+# Its Skeleton Warrior fills the 15 letters a name has room for, its two words run together (issue 1989): shortened as the
+# game's "Int. Devourer" and "Gr. Fire Elem" are. In its three objects and in ALL 2's rows (a counted name there).
+SKELETON_WARRIOR, SKELETON_NAME = b"SkeletonWarrior", b"Skel. Warrior"
+
+
+def skeleton_warrior(chunks: gff.Chunks) -> gff.Chunks:
+    """OBJEX.GFF's (CHUNKS) objects and creature table with the Skeleton Warrior's name in two words."""
+    from . import dataitems
+    at, out = creature_field(game.CREATURE_NAME), {}
+    before, after = SKELETON_WARRIOR + b"\0", SKELETON_NAME.ljust(len(SKELETON_WARRIOR) + 1, b"\0")
+    for key, data in chunks.items():
+        if key[0] == "RDFF" and data.startswith(before, dataitems.HEADER.size + at):
+            out[key] = data.replace(before, after, 1)
+    table = chunks.get(("ALL ", 2), b"")
+    before, after = (bytes((len(name),)) + name.ljust(len(SKELETON_WARRIOR), b"\0") for name in (SKELETON_WARRIOR, SKELETON_NAME))
+    named = bytearray(table)
+    for row in range(at, len(table), CREATURE_SIZE):
+        if table.startswith(before, row):
+            named[row:row + len(after)] = after
+    return {**out, ("ALL ", 2): bytes(named)} if named != table else out
+
+
 # The intellect devourers (objects named "Int.Devourer" or "Int. Devourer") get resistance class 17, theirs alone
 # (the game gave them 11 and 12, the Obsidian Golem's and a Scout's), for DSCLOG2's DV_HIT: the creature
 # record's +0Fh (ravlog.CREATURE_RESIST). The patch "devourer_class" makes the class's mask 0.
@@ -456,12 +478,12 @@ REGION_MENDS = {SORROWS: ((SORROWS_BAGS_FIX, sorrows_bags), (HEAP_SIGHT_FIX, sor
 REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, beside ravfigures.REGIONS')
 
 # The game's objects mended, each (its name, as a SKIP takes it; the chunks it makes from OBJEX.GFF's, none where
-# there's nothing to do): Xarax's potion of free action, the intellect devourers' resistance class, the crystal
+# there's nothing to do): the Great Feyr's and the Skeleton Warrior's names, Xarax's potion of free action, the intellect devourers' resistance class, the crystal
 # rod's picture, the four pictureless magic items', the Ioun Stone that did nothing, the named items' names, the keys',
 # the crypt's bracelet of Mind Bar, the coins named Fountain, the animation with no step, the cells' stand-in picture,
 # the Clouds' mounds, the prices out of line
 OBJECT_MENDS: Tuple[Tuple[str, Callable[[gff.Chunks], gff.Chunks]], ...] = (
-    ("great_feyr", great_feyr),
+    ("great_feyr", great_feyr), ("skeleton_warrior", skeleton_warrior),
     (FREE_ACTION_POTION_FIX, free_action_potion), (DEVOURER_FIX, devourer_objects),
     (CRYSTAL_ROD_FIX, crystal_rod_picture), (PICTURELESS_FIX, pictureless_items),
     (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names), (KEYS_SKIP, key_names), (MIND_BAR_FIX, mind_bar_bracelet),

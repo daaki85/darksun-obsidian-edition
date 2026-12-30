@@ -62,9 +62,10 @@ class CreaturesTableTests(unittest.TestCase):
         names = [row[1] for row in rav_rows()]
         self.assertEqual(names.count("Great Feyr"), 1)
         self.assertNotIn("Greater Feyr", names)
+        self.assertEqual((names.count("Skel. Warrior"), names.count("SkeletonWarrior")), (1, 0))
         with patch.object(sizes, "TABLE", sizes.RAV_NAMES):
-            for name in ("Great Feyr", "Greater Feyr"):
-                self.assertEqual(sizes.size(name, 12), "L")
+            for name, letter in (("Great Feyr", "L"), ("Greater Feyr", "L"), ("Skel. Warrior", "M"), ("SkeletonWarrior", "M")):
+                self.assertEqual(sizes.size(name, 12), letter)
 
     def test_figures_there(self):
         found = rows()

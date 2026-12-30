@@ -920,7 +920,7 @@ Tests: `tests/test_nighttint.py`, `test_daynight.py`, `test_lightart.py`, `test_
   ![The no-speaker frame: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-no-speaker.png)
   ![The shop's right-hand panel: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-shop-panel.png)
 
-![Eight of the sequel's monsters, the sequel's figure above and the redraw below: the Umber Hulk, the Mind Flayer, the Yuan-ti, the Giant Snake, the Shambling Mound, the Revenant, the SkeletonWarrior and the Magma Golem, each smaller, darker and more outlined when redrawn](docs/ravager-redraws-1.png)
+![Eight of the sequel's monsters, the sequel's figure above and the redraw below: the Umber Hulk, the Mind Flayer, the Yuan-ti, the Giant Snake, the Shambling Mound, the Revenant, the Skeleton Warrior and the Magma Golem, each smaller, darker and more outlined when redrawn](docs/ravager-redraws-1.png)
 
 ![Eight more: the Intellect Devourer, the Fire Elemental, the Jann, the Ptar, the Snappersaw, the Sundew, the Shadow and the Obsidian Golem, the sequel's figure above and the redraw below](docs/ravager-redraws-2.png)
 
@@ -939,7 +939,7 @@ Outcast) for scale:
 **Moving.** The sequel's figure above and the redraw below, in each facing, standing, walking and
 attacking:
 
-![The SkeletonWarrior, a skeleton in a red cloak with a curved sword: above, the sequel's figure; below, the redraw at Shattered Lands' size, walking and striking in each facing](docs/ravager-skeleton-warrior.gif)
+![The Skeleton Warrior, a skeleton in a red cloak with a curved sword: above, the sequel's figure; below, the redraw at Shattered Lands' size, walking and striking in each facing](docs/ravager-skeleton-warrior.gif)
 
 ![The Umber Hulk, a horned grey beast with green eyes: above, the sequel's big smooth figure; below, the redraw, smaller and outlined, walking and striking in each facing](docs/ravager-umber-hulk.gif)
 
