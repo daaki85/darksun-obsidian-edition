@@ -691,6 +691,68 @@ class OptionsTests(unittest.TestCase):
         self.viewer.open_guide()
         self.assertIn(os.path.join("manual", "index.html"), self.viewer.status.get())
 
+    def test_marks_are_the_loader_pages(self):
+        """[Now] or [Next start] before each option, as the Loader page's Takes effect has it (#1974)."""
+        from test_optionstable import cells
+        with open(os.path.join(viewer.manual.HERE, "LOADER.md"), encoding="utf-8") as f:
+            page = f.read().split("\n## The Options tab at a glance\n", 1)[1].split("\n### Settings", 1)[0]
+        waits = {}
+        for row in page.splitlines():
+            if row.startswith("| ") and not row.startswith("| Loader label |") and "(a button)" not in row:
+                label, _default, when = cells(row)[:3]
+                waits[label] = when.startswith(("next start", "first visit"))
+
+        def every(widget):
+            for child in widget.winfo_children():
+                yield child
+                yield from every(child)
+        marked = 0
+        for part in self.viewer.sections.values():
+            for control in every(part.body):
+                if control.winfo_class() not in ("TCheckbutton", "TRadiobutton", "TLabel"):
+                    continue
+                text = str(control.cget("text"))
+                if text.startswith("["):
+                    mark, text = text[1:].split("] ", 1)
+                    rows = [label for label in waits if text in label]
+                    if rows:  # (the headings Game speed, Picture and Soundfont file have no row of their name)
+                        self.assertEqual(mark, viewer.NEXT_START if waits[rows[0]] else viewer.NOW, text)
+                        marked += 1
+                elif control.winfo_class() == "TCheckbutton":
+                    self.fail(f"no mark: {text}")
+        self.assertGreater(marked, 35)
+
+    def test_help_opens_at_the_part_the_player_is_in(self):
+        """From the Journal, the dice log and each open section of Options; before a game runs the Dice log's tab has
+        Start here beside it, so the start page (#1974)."""
+        v, opened = self.viewer, []
+        self.root.deiconify()
+        self.root.geometry("1100x800+0+0")
+
+        def at(tab):
+            v.tabs.select(next(t for t in v.tabs.tabs() if v.tabs.tab(t, "text") == tab))
+            for _ in range(6):
+                self.root.update()
+            with unittest.mock.patch.object(viewer.webbrowser, "open", lambda url: opened.append(url) or True):
+                v.open_guide()
+            return opened[-1].rsplit("/", 1)[1]
+        self.assertEqual(at("Dice log"), "index.html")
+        with unittest.mock.patch.object(v, "guest", object()):
+            self.assertEqual(at("Dice log"), "help-dice.html")
+        self.assertEqual(at("Journal"), "help-journal.html")
+        for part in v.sections.values():
+            part.set_open(False)
+        self.assertEqual(at("Options"), "help-options.html")
+        self.assertEqual(set(v.sections) - set(viewer.manual.HELP), set())
+        for key, part in v.sections.items():
+            part.toggle()
+            self.assertEqual(at("Options"), f"help-{key}.html")
+            part.toggle()
+        v.sections["in_game"].toggle()
+        v.sections["developer"].toggle()  # (opened last, below the view: the one in view)
+        v.options_area.canvas.yview_moveto(0)
+        self.assertEqual(at("Options"), "help-in_game.html")
+
     def _ravager_button(self, found):
         """Play Wake of the Ravager pressed with ravager.find_dir answering FOUND: what launch.launch
         was given and the message boxes shown."""

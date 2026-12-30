@@ -61,6 +61,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.6 ([release notes](release-notes/v3.0.6.md)).
 
+**The Loader: when an option counts, and Help for where you are** (branch `claude/loader-marks-and-help`; Codex's #1974, Daaki's card, 2026-12-30)
+
+- **New**: each option starts with **[Now]** or **[Next start]** (`viewer._mark_options`), and LOADER.md explains the two. A test compares them
+  with the page's Takes effect column.
+- **Changed**: **Help** opens the manual at the part you are in: the Journal, the dice log, or the section of Options that is open and in view.
+- **Dev**: `manual.HELP` and thirteen small pages, `manual/help-*.html`, made by `python -m dsloader.manual`; each leads to its part of the manual.
+
 **Every picture can have more colors** (branch `claude/open-extra-colors`; for the release after 3.0.5)
 
 - **New, nothing to see yet** (both games on Dark Sun Recompiled): figures, monsters, things, spells, icons, windows, faces, the pointer, the story scenes and
