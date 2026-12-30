@@ -295,6 +295,8 @@ map, the marks in magenta: a hole in the magenta is a dot left out. It stops aft
 
 - **A night fight in the arena**: `arena-celgor-user`, `gameclock.py 0`, then the arrow keys: south to row 17, west or east to column 30, south through the
   gap in the bones. The Announcer speaks at row 25 and six clicks bring the first bout. Clicks on the map before that walk the party back.
+- **A lantern for the night rules**: `wearlight.py 0` puts one on the leader, in either a fight or a walk (Shattered Lands). `lightprobe.py 2 0 0 0` lights only
+  the picture: blows at lit foes keep their `-3 starlight` ([log](logs/2026-12-30-lifelike-light.md)).
 - **The Draxans' ambush by night**: START GAME, `3`, Return four times, `ravclock.py 0`. The pid must be in `rav.pid` for `ravclock.py` and `ravmem.py`.
 - **One copy of the mod's folder runs one game**: a second game at the same time is refused, even from a copy of the folder.
 

@@ -180,6 +180,7 @@ class BoxTests(unittest.TestCase):
                     (launch.LIFT_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_LIFT") != "0",
                     (launch.RICH_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_RICH") != "0",
                     (launch.SUN_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_SUN") != "0",
+                    (launch.RELIEF_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_RELIEF") != "0",
                     (launch.FPS_SETTING, "Dark Sun Recompiled"): env.get("DS_FPS", "").startswith("1"),
                     (launch.FULL_LOG_SETTING, "Dark Sun Recompiled"): env.get("DS_LOG") == "full"})
         with mock.patch.object(launch, "recompiled_now", return_value=None), mock.patch.dict(os.environ):

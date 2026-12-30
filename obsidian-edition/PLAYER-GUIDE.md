@@ -198,6 +198,8 @@ such as [one you carry](ITEMS.md#carried-lights) or a fire. Without it:
 - From 18:00 to 06:00 you have −1 to hit.
 - From midnight to 03:00 you have −3 instead, and you can't shoot, throw or reach two squares with a polearm.
 
+In Dark Sun Recompiled a wall or a shut door stops the light. Whoever stands behind it is in the dark, however close the fire is.
+
 Dwarves, elves and half-elves see in the dark, so none of this touches them. **Night Vision** does the same for some thieves and rangers.
 A [Shinobi, an Assassin](KITS.md#thief-kits), a [Shadowblade](KITS.md#shadowblade) and a [Stalker](KITS.md#stalker) have it every night.
 Any other thief or ranger rolls a d20 when a fight starts in the dark. If the roll is no higher than their Wisdom minus 2,

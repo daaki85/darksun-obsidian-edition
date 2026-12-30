@@ -805,8 +805,13 @@ class Viewer:
         sun = ttk.Checkbutton(part, text="Moving shadows: outdoors, they follow the sun by day and a moon by night "
                                          "(needs Full color light, and Day and night)", variable=self.recompiled_sun, command=self._options_changed)
         sun.pack(anchor="w", pady=(4, 0))
-        self.wide_controls: List[tk.Widget] = [glide, light, lift, rich, sun]  # (greyed out with the wide view off: _wide_controls_state)
-        self.light_controls: List[tk.Widget] = [lift, rich, sun]  # (and with the full color light off)
+        self.recompiled_relief = tk.BooleanVar(value=settings.get(launch.RELIEF_SETTING) is not False)
+        relief = ttk.Checkbutton(part, text="Lifelike light: walls, people and objects stop it, uneven ground catches it, and lava glows. "
+                                            "At night, a wall keeps whoever stands behind it in the dark (needs Full color light, and "
+                                            "Richer map colors)", variable=self.recompiled_relief, command=self._options_changed)
+        relief.pack(anchor="w", pady=(4, 0))
+        self.wide_controls: List[tk.Widget] = [glide, light, lift, rich, sun, relief]  # (greyed out with the wide view off: _wide_controls_state)
+        self.light_controls: List[tk.Widget] = [lift, rich, sun, relief]  # (and with the full color light off)
         self.recompiled_zoom = self._choice_row(part, "Map zoom at the start", ZOOM_CHOICES,
                                                 settings.get(launch.ZOOM_SETTING))
         about_zoom = ttk.Label(part, text="The mouse wheel still zooms the wide map from 2x to 5x while playing.",
@@ -1238,6 +1243,7 @@ class Viewer:
         for var in (self.monster_info, self.starting_gear, self.strong_spells, self.death_rules, self.species_enemy, self.steady_pace,
                     self.hit_chance, self.hit_hover, self.aoo_count, self.night_tint, self.move_back, self.quick_save, self.autosave,
                     self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.recompiled_light, self.recompiled_lift, self.recompiled_rich, self.recompiled_sun,
+                    self.recompiled_relief,
                     self.tell_new_release):
             var.set(True)
         self.recompiled_fps.set(False)
@@ -2287,6 +2293,7 @@ class Viewer:
                   launch.WIDE_VIEW_SETTING: self.recompiled_wide.get(), launch.GLIDE_SETTING: self.recompiled_glide.get(),
                   launch.LIGHT_SETTING: self.recompiled_light.get(), launch.LIFT_SETTING: self.recompiled_lift.get(),
                   launch.RICH_SETTING: self.recompiled_rich.get(), launch.SUN_SETTING: self.recompiled_sun.get(),
+                  launch.RELIEF_SETTING: self.recompiled_relief.get(),
                   launch.ZOOM_SETTING: ZOOM_CHOICES.get(self.recompiled_zoom.get(), ""),
                   launch.RIM_SETTING: RIM_CHOICES.get(self.recompiled_rim.get(), ""),
                   launch.FPS_SETTING: self.recompiled_fps.get(), launch.FULL_LOG_SETTING: self.recompiled_full_log.get(),

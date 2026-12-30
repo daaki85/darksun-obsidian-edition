@@ -309,4 +309,5 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `wallshade.py` | Work out the walls' shade for the Wake of the Ravager areas that have none, and write it where DSCLOG2's WALL SHADOWS and the area editor read it (obsidian-edition/dos/wall_shade.inc). |
 | `whereis.py [NAME]` | every creature on the map now with its thing number, creature number, map position (x, y in map units, as route.py and viewto.py take them) and object number, NAME keeping only the names that hold it (any case). |
 | `whoinfront.py SECONDS [--rav]` | the running game's draw list read again and again: do two figures on one spot (the same row, column and height) ever change places in it while they stay there? Prints each pair and how often it did. |
+| `wearlight.py MEMBER [OBJECT [SLOT]]` | a party member wears a lantern, light coin or torch, in memory, so the night rules count its light (Shattered Lands) |
 | `widedice.py` | the dice log, publishing the Loader's wide sheet files (widesheet.py: the party file, with the class lines and the bite/claw THAC0, and the item file) for a program the kit started, as the Loader's launch does. |
