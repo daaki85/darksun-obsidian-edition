@@ -1,0 +1,15 @@
+# Already known for 3.0.5: don't report these again
+
+- **Kurzak's alarm after Legcrusher's death at the fountain** (Shattered Lands). The alarm can come at the doorway by Dinos's room. The cause is
+  known, and what should happen instead is being decided.
+- **Your finds in 3.0.4** (issues 1915, 1916, 1925, 1930, 1931, 1939 and 1943 in the mod's repository, 497 in Recompiled's). All are mended in 3.0.5.
+  If one is still there, say so in a comment on its issue.
+- **The four faults you had as examples** (text that was hard to read, flashes behind SPELLS and WEAPONS, the "Learning spell" notice, the 4:3
+  inventory from the main menu). All are mended in 3.0.5 too. If you still see one, open an issue.
+- **A short view of the old, small picture** while a save or a new area loads.
+- **At the two widest zoom steps in Wake**, figures near the edges can move a little late.
+- **A dead companion** standing upright after a change of area: the original games draw them so.
+- **The finds of 28 December**, in the other files here. They are of 3.0.2, and most are mended: `CHANGELOG.md` says which.
+
+Seen once on this build and not looked into: in Wake, on entering Tyr by a test jump, the log's short view told hit points of people far away
+("Jann now 30/30 HP, was 36/36", "Psurlon now 0/50 HP (-50)"). If it comes on a normal walk into an area too, that is worth an issue.
