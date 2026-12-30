@@ -123,7 +123,7 @@ def _write(path: str, data: bytes) -> bool:
 # the numbers, any save; Daaki's ask, 2026-12-06) and its exceptions once INFO is pressed. A trait the Options tab has turned off isn't shown.
 TRAITS = {
     "gythka": ("PIERCING STRIKE", "The first swing each round is at -4 to hit. If it wounds, the foe's AC gets "
-               "1 worse until the fight ends. More such wounds add up, down to AC 10.",
+               "1 worse until the fight ends. Each such wound counts, but AC never gets worse than 10.",
                "The round's other swings are normal. It works on any foe, and foes with a gythka use it too.",
                game.RULE_WEAPON_TRAITS),
     "cahulaks": ("TANGLE", "One more attack a round with the off head, for the same damage. The main head has -2 to hit, "
