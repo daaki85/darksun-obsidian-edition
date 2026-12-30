@@ -166,6 +166,8 @@ You click in the same places as in the original, but there is room to say more:
   languages](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), which the mod adds.
 - **Magic items shine in new ways**, here and on the figures. A glint runs along weapons and armour. In items with a name of their own
   the colour flickers, ripples, swells or sparks. Rings, gems and potions shine as in DOSBox.
+- **Some pictures have richer colours**: four talk faces in Shattered Lands, and the paintings of the human Cleric, Druid, Fighter and
+  Preserver and of the thri-kreen in both games.
 
 ![Cilla in Shattered Lands and Ar'Anda in Wake of the Ravager, in the game's own picture and with the wide view's SKILLS column](docs/wide-inventory-thief.png)
 
