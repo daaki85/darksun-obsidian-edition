@@ -89,8 +89,36 @@ class Game(unittest.TestCase):
         self.assertIn(("var", 0x8D, 138), code[3].args[0][1])  # (code[1]: no fight on)
         asked = next(i for i, op in enumerate(code) if op.args and op.args[-1][0] == "str"
                      and op.args[-1][1].strip() == "Do you go up?")
-        self.assertEqual([op.code for op in code[asked:asked + 4]], [0x4F, 0x16, 0x4F, 0x18])
+        self.assertEqual([op.code for op in code[asked:asked + 9]], [0x4F, 0x16, 0x4F] + 5 * [0x6A] + [0x18])
         self.assertEqual(code[asked + 1].args[0][1].code, 0x38)
+
+    def test_a_question_comes_once_a_visit(self):
+        """The game runs a box at every square of it, so the market's grate asked again a step after a No (issue 2007).
+        The question empties its box and lays boxes round it that fill it again; none of them hides another trigger."""
+        for game in GAMES:
+            if not GAMES[game]:
+                continue
+            ask = [{"when": {"ask": "Do you go up?", "actions": [{"set": "Told"}]}}]
+            triggers = [{"rect": [5, 5, 3, 2], "actions": ask}, {"rect": [8, 6, 2, 2], "actions": [{"message": "Hm."}]}]
+            stock, scripts = build(game, triggers=triggers)
+            number = lambda n: [v for _, v in n]
+            new = {n: [number(op.args) for op in ops(scripts, n) if op.code == 0x6A] for kind, n in scripts
+                   if kind == "GPL " and (kind, n) not in stock.scripts}
+            (asks, laid), (again, whole) = sorted(((n, boxes) for n, boxes in new.items() if boxes), key=lambda e: -len(e[1]))
+            self.assertEqual(whole, [[5, 5, 3, 2, 1, asks, 0]])
+            self.assertEqual(laid[0], [5, 5, 0, 0, 1, again, 0])
+            self.assertTrue(all(box[4:] == [1, again, 0] for box in laid))
+            squares = [(x + i, y + j) for x, y, w, h, *_ in laid for i in range(w) for j in range(h)]
+            ring = {(c, r) for c in range(4, 9) for r in range(4, 8)} - {(c, r) for c in (5, 6, 7) for r in (5, 6)}
+            self.assertEqual(len(squares), len(set(squares)))
+            self.assertEqual(set(squares), ring - {(8, 6), (8, 7)})  # (the other trigger's)
+
+    def test_a_question_that_a_no_answers_is_as_it_was(self):
+        """One whose No does something, or on a single square, lays no boxes: that No ends it, or the step does."""
+        ask = {"ask": "Do you run?", "actions": [{"set": "Told"}]}
+        for rect, node in (([5, 5, 3, 2], {**ask, "else": [{"set": "Told"}]}), ([5, 5, 1, 1], ask)):
+            self.assertFalse(areastory.asks_again({"rect": rect, "actions": [{"when": node}]}))
+        self.assertTrue(areastory.asks_again({"rect": [5, 5, 3, 2], "actions": [{"when": {**ask, "else": [{"when": ask}]}}]}))
 
     def test_when_takes_one_kind_of_test(self):
         for branch in ({"actions": []}, {"ask": "Go?", "if": WAR_WON, "actions": []}):

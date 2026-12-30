@@ -77,6 +77,10 @@ can be passed only by night, by day in robes, or by day on a psionicist's word.
   to the party and opens the talk, not the shop ("Show me your goods." opens it from there). He makes Stoneheart from the
   heart, for nothing, and the heart is gone from the pack.
 
+Three talks take their lore, and no numbers, from *The City-State of Draj* (athas.org, 2003, a fan book): the gate guards who
+won't stand at the gate at night (pp. 18-19 and 57; Xicotencatl), the ball game that settles a quarrel (pp. 13-14; the potter)
+and the thorn for a child who lies (p. 12; Cuetzal). The book is set after Tectuktitlay's death, so what it says of the court isn't used.
+
 ## The wizard who can't
 
 One of the three side stories of 2026-12-26 (Daaki's answer: she always stays the leader). Everybody in the Veiled Alliance believes that Chimali

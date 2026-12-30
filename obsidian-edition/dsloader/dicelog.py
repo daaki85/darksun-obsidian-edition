@@ -367,6 +367,8 @@ AIM_REASONS = {-1: "no creature there", -2: "not a creature that spell can be ca
 SHOTS_WITHIN = 20.0  # seconds between the shots of one spell, each clicked (Hold Person's, Magical Stone's)
 FIGHT_LINES_AFTER = 5.0  # seconds after a fight its lines still go into the combat log's panel (XP, the last kill)
 REGENERATES = 20  # CON from which a creature regains a hit point now and then by itself
+HOUR = 3600  # (game seconds)
+JUMP_TOLD = 10.0  # s after a rest or a journey in which its regeneration comes
 
 
 FLOATING_OFF, FLOATING_SHORT, FLOATING_ALL = FLOATING = ("off", "short", "all")  # how much floats over figures (floating_text)
@@ -3207,6 +3209,15 @@ class DiceLog:
             return None
         return why if why and why != "Out Cold" else None
 
+    _jump: Tuple[int, float] = (0, 0.0)  # (the last game seconds that went by at once, and when)
+    _jump_clock: Optional[int] = None
+
+    def _regained(self, con: int, now: float) -> int:
+        """The most hit points that the game's regeneration gives a member of CON for the hours that have just gone by at
+        once (REGEN_SITE: one for each (26 - CON) x 600 seconds): a rest's "Ulf now 40/76 HP (+8)" said no reason."""
+        seconds, at = self._jump
+        return seconds // ((26 - min(con, 25)) * 600) + 1 if con >= REGENERATES and now - at <= JUMP_TOLD else 0
+
     def hp_changes(self, now: float) -> List[str]:
         """Every combatant's HP going down or up, with what's left (the game never shows a
         monster's HP). Put down to a spell while one is being cast (the damage after saves,
@@ -3218,6 +3229,10 @@ class DiceLog:
         snapshot, self._snapshot = getattr(self, "_snapshot", None), None
         spell_on = now <= self._spell_until or self._spell_in_snapshot
         self._spell_in_snapshot = False
+        clock, last = g.game_time(), self._jump_clock
+        self._jump_clock = clock
+        if clock is not None and last is not None and clock - last >= HOUR:
+            self._jump = clock - last, now
         if not spell_on:
             self._rest_cures.clear()  # (a cure at rest on someone already whole)
         # (a creature destroyed outright whose fall isn't seen in DESTROYED_WAIT, removed or the
@@ -3387,6 +3402,9 @@ class DiceLog:
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
                 out.append(f"  {who} regenerates 1 HP (CON {con}), {left}")
+            elif before > 0 and not spell_on and 1 < hp - before <= self._regained(rec[game.CREATURE_ABILITIES + 2], now):
+                con = rec[game.CREATURE_ABILITIES + 2]  # (a rest's or a journey's hours, given all at once after them)
+                out.append(f"  {who} regenerates {hp - before} HP (CON {con}), {left}")
             elif hp > before and not changed and not up and (hp - before in (3, 6) or hp - before < 3 and hp == most) \
                     and not self._rest_cures.get(combatant) and self._mends_itself(combatant):
                 # (a mastyrial's 3 HP, twice a round: not the spell's just cast, issue 1949)
@@ -4076,10 +4094,12 @@ class DiceLog:
 
     @staticmethod
     def _no_giver(eff: game.Effect, spell: int) -> game.Effect:
-        """EFF as its line has it. The scripts' own effects (a trap's, a book's) come with no SPELL (-1) and the
-        number 0 as their caster, which is the first member's: nobody gave them, so they are the owner's own
-        (Matthias's tome feebleminded Morg and the log had "JohnBoy gives Feebleminded to Morg", 2026-12-27)."""
-        return eff._replace(caster=eff.owner) if spell == -1 and eff.caster == 0 else eff
+        """EFF as its line has it. The scripts' own effects (a trap's, a book's) come with no SPELL (-1) and the script's
+        number, 0 or 1, as their caster, which are the first two members': nobody gave them, so they are the owner's own
+        (Matthias's tome feebleminded Morg and the log had "JohnBoy gives Feebleminded to Morg", 2026-12-27; his own
+        Blinking at the Alliance's headquarters, "Zontorra gives Blinking to Matthias", issue 2004). Only the sequel has
+        such scripts (22h request 23, 8DE17h: 12 give 0, 4 give 1)."""
+        return eff._replace(caster=eff.owner) if spell == -1 and eff.caster in (0, 1) else eff
 
     def effect_changes(self, now: float = 0.0) -> List[str]:
         """Report starts, ends and replacements, including same-record refreshes of timed effects."""

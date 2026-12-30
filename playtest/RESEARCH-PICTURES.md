@@ -904,6 +904,14 @@ Wake's the Loader draws stand-ins for the great axe, two-handed sword, lotulis, 
   parchment is 926x786 from (976,110) of the whole window, box-scaled to 390x333 and put three to a row, 4 apart.
 - Two games at once need two dice logs, and the Loader's lock allows only one in a mod folder: end the first game's log before the second starts.
 
+- `weapon-of-choice.png`, `weapon-picker-options.png`, `creation-weapons.png` ([the log](logs/2026-12-30-weapon-window-pictures.md)). The WEAPONS button
+  (1735,988) opens the window before DONE, so no power has to be picked. EXIT there is at (1310,918), then EXIT at (760,504) in YOU HAVE MORE, and the
+  same character can take another class. The gladiator's is the window alone, 1070x910 from (425,85). The two others keep the 2nd and 3rd of every three
+  dots of 1080x921 from (420,81).
+- **When a window's layout changes, take its pictures again in the same pull request.** The weapon window's words moved up on 2026-12-29 and its three
+  pictures stayed as they were until Daaki asked. To tell whether a picture is old, set it beside a grab cut the same way: rows counted in the
+  picture alone say nothing of the game.
+
 ## Research with pictures, not for the docs
 
 Recipes that use pictures to look into the game rather than to make a docs picture (those are

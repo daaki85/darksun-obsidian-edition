@@ -386,6 +386,8 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
 
 **Quick saves in odd places** ([2026-12-27](logs/2026-12-27-quick-saves-and-old-map-names.md)):
 
+- **A walk box runs its script at every square** the leader steps on inside it, not only on the way in. Test a question on a map with No, then one
+  more step inside the box, then a walk out and back ([log](logs/2026-12-30-questions-once.md)).
 - `startat.py` switches quick saves and autosaves off in `settings.json`: turn both on again before you press F5.
 - Saves that are only in the cloud: [2026-12-27-cloud-only-saves.c](logs/files/2026-12-27-cloud-only-saves.c), built with
   `gcc -shared -fPIC -o cloudoff.so FILE -ldl`, in the Loader's `LD_PRELOAD`, with `CLOUD_OFF` naming a list of the files. For the
@@ -1043,6 +1045,8 @@ who stands there, the ground and the doors.
   class reads the sheet's flags word: `sheetedit.py 0 "flags|=2"` makes the leader a cleric too, and `sheetscore.py 0 wis=20` passes any wisdom check.
   A race is the sheet's byte 18h (`sheetbyte.py 0 0x18 3` an elf; the figure stays), and a thief's skill needs `thief.py 0 18`: the flag alone
   rolls against 0. [Draj's race and class](logs/2026-12-26-draj-race-class.md), whose player takes "race Elf" and "class Thief" among a scene's flags.
+  An unmasking (`reveal`) opened with the eye waits until `pointer.py walk 60 150`; click its boxes through one at a time, for the
+  tool's fast clicks run past them ([the fan book talks](logs/2026-12-30-fan-book-talks.md)).
 - **A map with its flags and hour set**: the area editor's **Test from here** (or `dsloader play --area-test PLAN`,
   areatest.py) sets a layout's flags by name and rolls its encounters, which `startat.py` doesn't. On Linux it
   needs a stand-in `DOSBOX/DOSBox.exe` that runs `dosbox "$@"`. [Test from here](logs/2026-12-22-test-from-here.md)
