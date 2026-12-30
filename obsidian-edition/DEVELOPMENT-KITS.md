@@ -394,8 +394,8 @@ emulated tests hold DSCLOG to it. Each effect, the kits that have it, and where 
   fits one hand. Bone ones weigh less than metal, obsidian ones the same, so the rule goes by the material.) The kit keeps a Brute
   to two-handed weapons, so a melee weapon in each hand is always this pair: `KIT_MELEE` then gives no +2 (`BOTH_ARMED`), and
   `PROBE_TWO` takes 3 more after DEX (`BRUTE_TWO`). Wake's first great axe and two-handed swords (types 51, 101, 35) weigh 2 lb or
-  less and pass the weight test, so there the new weapon's two-handed test refuses a pair `BRUTE_PAIR` doesn't allow. A pair no
-  longer allowed after EDIT is parted by `weaponchoice.part_pair`.
+  less and pass the weight test, so there the new weapon's two-handed test refuses a pair `BRUTE_PAIR` doesn't allow. EDIT needs
+  nothing: both games offer it only for a new character and give a whole new starting set at DONE.
 - **Gear forbidden or allowed.** Forbidden: Ravager, Twin-blade, Brute, Stalker, Grove Warden, Lifebinder, Shinobi, Battle
   Dancer (no shield; `kit_dancer`: long sword and bow kinds), Shadowblade, Ghetto Fighter and
   Rescuer (no shield), Seeker and Grove Warden (its sphere's weapons, as a cleric's: `SPHERE_ALLOWS`

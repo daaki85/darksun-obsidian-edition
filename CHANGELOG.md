@@ -64,7 +64,7 @@ Obsidian Edition 3.0.6 ([release notes](release-notes/v3.0.6.md)).
 **Half-giant Brutes can hold two great axes or great swords** (both games, branch `claude/brute-two-greatweapons`; Daaki's idea and cards, 2026-12-30)
 
 - **New**: one in each hand, the left one bone or obsidian. The kit's +2 to hit and damage is off meanwhile, and both hands have −3 to hit past the
-  usual −2 and −4. View Character, the chance to hit and the dice log count it. A pair a character may no longer hold after EDIT is parted.
+  usual −2 and −4. View Character, the chance to hit and the dice log count it.
 - **Changed** (Wake): its first great axe and two-handed swords weigh so little that any half-giant could hold two. Only a Brute can now, as in Shattered Lands.
 - **Dev**: `heavy_other` in both programs (DEVELOPMENT-KITS.md). DSCLOG gained shared lookups in place of repeated code, so it is 16 bytes smaller; Dark Sun Recompiled needs its lists made again.
 

@@ -465,30 +465,6 @@ def pack_reason(sheet: bytes, kit: str, type_: int, typ: bytes) -> str:
     return f"a {kit} can't use it"
 
 
-def part_pair(gd, member: int, sheet: bytes) -> List[str]:
-    """Both games: a second greatweapon a character may no longer hold (kits.brute_pair: a half-giant Brute's,
-    another race, class or kit chosen for it by EDIT) into the backpack: lines for the log."""
-    from . import kitpages, pickpocket, ring
-    held = {item[game.ITEM_SLOT]: (index, item, typ) for index, item, typ in gd._worn(member)}
-    if RIGHT_HAND not in held or LEFT_HAND not in held:
-        return []
-    index, item, typ = held[LEFT_HAND]
-    right, left = (specialize.kind_of(struct.unpack_from("<H", held[hand][1], game.ITEM_TYPE)[0])
-                   for hand in (RIGHT_HAND, LEFT_HAND))
-    great = [specialize.KINDS.index(name) for name in kits.GREATWEAPONS]
-    half_giant = sheet[game.SHEET_RACE] == game.RACE_HALF_GIANT and bool(game.RULES_IN_FORCE & game.RULE_HALF_GIANT)
-    brute = bool(game.RULES_IN_FORCE & game.RULE_KITS) and kits.BRUTE in kitpages.kit_ids(sheet)
-    if right not in great or left not in great \
-            or kits.brute_pair(half_giant, brute, right, left, typ[0x08] & 0x0F == kits.METAL):
-        return []
-    cell = pickpocket.free_cell(gd, ring.Items(gd), member)
-    if cell is None or not pickpocket.place(gd, member, index, cell):
-        return []
-    name = gd.item_name(struct.unpack_from("<H", item, game.ITEM_NAME)[0])
-    return [f"{gd.creature_name(member)}'s {name} goes into the backpack: only a half-giant Brute fights with "
-            f"two such weapons"]
-
-
 def kit_gear(gd) -> List[str]:
     """The party's New characters' starting gear fitted to their kits (the module's notes): lines
     for the log. A change is made where the gear doesn't fit, so made once."""
@@ -505,8 +481,6 @@ def kit_gear(gd) -> List[str]:
             continue
         index = struct.unpack_from("<H", rec, game.CREATURE_SHEET_INDEX)[0]
         sheet = gd.guest.read(sheets + index * game.SHEET_SIZE, game.SHEET_SIZE)
-        if len(sheet) >= game.SHEET_SIZE:
-            out += part_pair(gd, member, sheet)
         kid = kitpages.kit_at(sheet, 0) if len(sheet) >= game.SHEET_SIZE else 0  # (a new character's one)
         if not kid:
             continue

@@ -20,7 +20,10 @@ and 1d10+12 (the kit's 2 gone, then 2 and 3 more); in Wake 6 and 13. The left ha
 A fight in each game on each program ([the lines](files/2026-12-30-brute-two-greatweapons.txt)): both weapons struck, and each blow took off
 the hit points the dice log worked out. Recompiled missed no function in either. The map figure holds both weapons, from every side.
 
-Not played: the Loader's parting of the pair when EDIT gives another kit. The tests cover it (`test_kits.py`, `test_ravkits.py`).
+**EDIT to another kit** (both games, DOSBox, after a review asked what happens to the pair). The creation screen offers EDIT only for a new
+character; one that has been played gets EDIT NAME. A new half-giant Brute (Shattered Lands) and a new gladiator with two great axes set in
+memory (Wake) were given the Twin-blade kit by EDIT. At DONE the game took everything they had and gave the new kit's starting gear, two one-handed
+weapons, so no pair is left. The Loader's step that was to part one never had anything to do, and is taken out again.
 
 **The way.** Shattered Lands: `pens-after-arena`, where Gerakis is a half-giant Gladiator: `kitset.py 0 10 9 3`, `giveobj.py 0 2659 229` (a metal
 and a bone great axe), `setitem.py` with RDFF 233's bone great sword on a third item. The sword pointer on Legcrusher starts a fight beside
