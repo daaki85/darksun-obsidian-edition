@@ -88,7 +88,7 @@ Choose **GUARD** (**G**) to finish and [strike an enemy that steps beside you](#
 - Four characters can do every job a party needs. See [how to make a party](CHARACTERS.md#making-a-party).
 - Give everyone a missile weapon as well as a melee weapon. The game uses the one that fits the distance.
   If the arrows run out during your turn, you can still move or fight up close.
-- Fight with [a weapon you've trained in](WEAPON-SPECS.md#attacks-a-round), because it gives you more attacks.
+- Fight with [a weapon you have a weapon spec for](WEAPON-SPECS.md#attacks-a-round), because it gives you more attacks.
 - [Cast](MAGIC.md#magic) early in the round, before [a hit stops you](#initiative). Fireballs and clouds hurt your friends and yourself too.
 - At night, you hit better if [your target stands in a light](#hitting). A [thief](#hiding-in-shadows) needs some room to hide.
 - In Shattered Lands, search the junk piles and the haystacks. In the whole game you can find six things in junk piles and six in haystacks.
@@ -129,7 +129,7 @@ Choose **GUARD** (**G**) to finish and [strike an enemy that steps beside you](#
 | **REAC, DEF** | Dexterity adjustments for reaction speed and defence. |
 | **Prime requisite** | A class's key [ability score](CHARACTERS.md#ability-scores). |
 | **Multiclass, dual class** | Several classes at once, or a human switching classes. |
-| **Kit, weapon spec** | [Class speciality](KITS.md) or [weapon training](CHARACTERS.md#weapon-specialization-and-attacks). |
+| **Kit, weapon spec** | [Class speciality](KITS.md) or [weapon specialization](CHARACTERS.md#weapon-specialization-and-attacks). |
 | **Caster level** | The level that decides how much a spell does and how long it lasts. |
 | **Slot** | Room to cast one spell of a given level before you rest. |
 | **Sphere, discipline** | A priest's element or a field of mental powers. |
@@ -186,11 +186,11 @@ Once you have attacked, you can't walk again this way. It can't move someone who
 
 The game rolls a twenty-sided die (d20) for each attack. It hits if the roll is at least the attacker's [THAC0 minus the target's AC](#glossary).
 A 20 always hits, for normal damage, and a 1 always misses.
-A paralysed or unconscious target is hit whatever the roll, unless a mirror image takes the blow. See [spells against helpless targets](MAGIC.md#how-spells-work).
+A paralysed or unconscious target is hit whatever the roll, unless a mirror image is hit instead. See [spells against helpless targets](MAGIC.md#how-spells-work).
 
 Strength (STR) helps your attacks in melee, and DEX your shots. [Race and material](CHARACTERS.md#what-each-class-may-use),
-the weapon's bonus, your training and [active effects](MAGIC.md#status-effects) count as well.
-Damage is the weapon's dice with its own bonus and your training's, and in melee STR's too. It is always at least 1.
+the weapon's bonus, your weapon spec and [active effects](MAGIC.md#status-effects) count as well.
+Damage is the weapon's dice with its own bonus and your weapon spec's, and in melee STR's too. It is always at least 1.
 
 **In the dark** both sides fight worse. Outdoors at night, an attacker needs the target to stand in a light,
 such as [one you carry](ITEMS.md#carried-lights) or a fire. Without it:
@@ -234,7 +234,7 @@ The first one each round also multiplies the weapon's dice. STR and other bonuse
 
 An Assassin multiplies by one more. A Military Scout can't backstab.
 
-### The chance shown before the swing
+### The chance shown before the attack
 
 ![Hover to see the roll needed and chance to hit](docs/hit-chance-hover.png)
 
@@ -703,21 +703,21 @@ Some [creatures](CREATURES.md), such as shadows and swarms, can't be tangled. Ba
 
 ### Gythka
 
-The first swing of a gythka each round is a piercing attack. It has −4 to hit.
-If it does damage, the target's AC is 1 worse until the fight ends. More such wounds add up, but the AC never gets worse than 10.
+The first attack with a gythka each round has −4 to hit.
+If it does damage, the target's AC is 1 worse until the fight ends. This adds up, but the AC never gets worse than 10.
 Enemies with a gythka do the same to you.
 
 ### Lotulis, double spear and trikal
 
 These three do more in the hands of a character who [specialises](WEAPON-SPECS.md) in them.
 
-- **Lotulis and double spear**: with two or more swings in a round, the last one strikes a second enemy beside you, if there is one.
+- **Lotulis and double spear**: with two or more attacks in a round, the last one goes to a second enemy beside you, if there is one.
   The double spear does 1 less damage to that enemy, but at least 1.
 - **Trikal**: a hit that does damage trips a target of human size or smaller. It saves against paralysis or loses its next turn.
 
 ### Stinkpots
 
-A staff sling throws pots of burning sulphur. Whoever is hit saves against poison or suffers [nausea](MAGIC.md#status-effects)
+A staff sling throws pots of burning sulphur. Whoever is hit saves against poison or is [nauseated](MAGIC.md#status-effects)
 for 1d3+1 rounds. The undead and anything immune to poison don't mind it. Dispel Magic doesn't end it.
 
 ### Polearm reach

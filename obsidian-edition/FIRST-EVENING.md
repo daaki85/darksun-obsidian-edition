@@ -54,7 +54,7 @@ A fight goes in rounds, and everyone has one turn in each.
 
 An attack ends the turn by itself. It also helps to know this:
 
-- **Don't walk away from an enemy who stands beside you.** They get a free blow at your back.
+- **Don't walk away from an enemy who stands beside you.** They get a free attack on you.
 - **At 0 hit points a companion is Out Cold and [bleeding](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead).**
   Heal them or bind their wounds before they reach -10. Survivors wake when the fight ends.
 - **Losing?** Press **F9**, then **Enter**, and you are back before the fight. Once all four are down it's too late for

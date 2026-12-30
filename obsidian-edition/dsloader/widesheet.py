@@ -122,33 +122,32 @@ def _write(path: str, data: bytes) -> bool:
 # player guide's Equipment section tells it: a heading, the trait's whole effect on the board (when,
 # the numbers, any save; Daaki's ask, 2026-12-06) and its exceptions once INFO is pressed. A trait the Options tab has turned off isn't shown.
 TRAITS = {
-    "gythka": ("PIERCING STRIKE", "The first swing each round is at -4 to hit. If it wounds, the foe's AC gets "
-               "1 worse until the fight ends. Each such wound counts, but AC never gets worse than 10.",
-               "The round's other swings are normal. It works on any foe, and foes with a gythka use it too.",
+    "gythka": ("PIERCING STRIKE", "The first attack each round is at -4 to hit. If it does damage, the foe's AC gets "
+               "1 worse until the fight ends. This adds up, but AC never gets worse than 10.",
+               "The round's other attacks are normal. It works on any foe, and foes with a gythka use it too.",
                game.RULE_WEAPON_TRAITS),
-    "cahulaks": ("TANGLE", "One more attack a round with the off head, for the same damage. The main head has -2 to hit, "
-                 "the off head -4. A hit that wounds makes a foe up to man size save vs petrification or lose "
-                 "its next turn.",
+    "cahulaks": ("TANGLE", "One more attack a round, for the same damage. That attack is at -4 to hit and the others at -2. "
+                 "A man-sized or smaller foe that takes damage must save against petrification or lose its next turn.",
                  "Low DEX makes both penalties worse. Rangers and Twin-blades in light armour have none, nor do "
                  "Justifiers in any armour. Half-giants, large monsters and Enlarged or bodiless creatures can't "
                  "be tangled.", game.RULE_WEAPON_TRAITS),
     "staff sling": ("STINKPOTS", "Throws stinkpots for 1D3 damage to a foe of any size. A foe that is hit saves against "
-                    "poison or feels sick, with -2 to hit for 1D3+1 rounds.",
+                    "poison or is nauseated: -2 to hit for 1D3+1 rounds.",
                     "Undead, and anything immune to poison, are never nauseated.", game.RULE_WEAPON_TRAITS),
-    "polearm": ("REACH", "Strikes a foe beside you or two squares away. The two squares can be straight, or two across "
+    "polearm": ("REACH", "Attacks a foe beside you or two squares away. The two squares can be straight, or two across "
                 "and one along, but not two diagonally.",
                 "It works only with no other weapon in hand. A shield is fine, and so is a bow in the missile slot. "
                 "It reaches over a creature in between, but not through a wall. Foes with polearms have it too.", 0),
-    "lotulis": ("SECOND FOE", "If you specialize in the lotulis and swing two or more times in a round, the last swing strikes "
-                "a second foe beside you, if there is one.",
-                "The second foe must be on the first one's side, standing and next to you. The swing is against its "
+    "lotulis": ("SECOND FOE", "If you specialize in the lotulis and attack two or more times in a round, the last attack goes "
+                "to a second foe beside you, if there is one.",
+                "The second foe must be on the first one's side, standing and next to you. The attack is against its "
                 "own AC.", 0),
-    "double spear": ("SECOND FOE", "If you specialize in the double spear and swing two or more times in a round, the last "
-                     "swing strikes a second foe beside you, if there is one, for 1 less damage.",
-                     "The second foe must be on the first one's side, standing and next to you. The swing is against "
+    "double spear": ("SECOND FOE", "If you specialize in the double spear and attack two or more times in a round, the last "
+                     "attack goes to a second foe beside you, if there is one, for 1 less damage.",
+                     "The second foe must be on the first one's side, standing and next to you. The attack is against "
                      "its own AC. Gladiators only.", 0),
-    "trikal": ("TRIP", "Strikes two squares away like a polearm. If you specialize in the trikal and wound a "
-               "man-sized or smaller foe, it saves against paralysis or trips and loses its next turn.",
+    "trikal": ("TRIP", "Attacks from two squares away, like a polearm. If you specialize in the trikal and damage a "
+               "man-sized or smaller foe, it must save against paralysis or trip and lose its next turn.",
                "The reach works for anyone who holds it. Half-giants, large monsters and Enlarged or bodiless "
                "creatures can't be tripped. Gladiators only.", 0),
 }

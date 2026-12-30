@@ -253,7 +253,7 @@ A monster's level, for these spells, is its [hit dice (HD)](PLAYER-GUIDE.md#glos
 
 These three need an empty hand, and end when a druid changes shape.
 
-- **Shillelagh** makes a club. Training in the club counts for it.
+- **Shillelagh** makes a club. A weapon spec for the club counts for it.
 - **Flame Blade** makes a blade that counts as a long sword. It gives light and does 2 more damage to the undead.
 - **Spiritual Hammer** makes a hammer that counts as a mace. It has +1 to hit and damage, +2 from caster level 7 and +3 from level 13.
 
@@ -638,7 +638,7 @@ The spells of [level 6](#new-priest-spells) and of [levels 8 to 10](#other-high-
 | Blessed, Cursed | Bless gives +1 to hit and on saves. A curse ends it and gives −1 to hit, until Remove Curse. A Bless cast on somebody cursed makes up for the −1 while it lasts. |
 | Hasted | Twice the movement and attacks, and +2 initiative. [Haste can kill](CHARACTERS.md#ages). |
 | Slowed | Half the movement and attacks, and every other turn is lost. −4 to hit, AC 4 worse, −2 initiative. |
-| Paralyzed | Loses every turn and fails every save. Every blow hits. |
+| Paralyzed | Loses every turn and fails every save. Every attack hits. |
 | Petrified (in Wake of the Ravager) | Is made of stone and loses every turn [until freed](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead). |
 | Stuck, in a Web for example | Can't move until the fight is over. Free Action helps. In a Web, STR 18 or more gets you free after 3 rounds, and 13 to 17 after 5. |
 | Tangled by [cahulaks](PLAYER-GUIDE.md#cahulaks) | Loses the next turn. |

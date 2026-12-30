@@ -774,7 +774,7 @@ class HelplessTests(unittest.TestCase):
             lines = log.describe(attack(self, d20, 8, 4, 5, 9, after_f1=9, hit_bonus=1))
             self.assertTrue(lines[0].endswith(f"target AC 4 -> {want}"), (effects, d20, lines[0]))
             held = bool(effects)
-            self.assertEqual(lines[2:], ["    Paralyzed: the blow hits automatically, for normal damage (AD&D's rule for a held target)"]
+            self.assertEqual(lines[2:], ["    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)"]
                              if held else [])
 
     def test_poisoner_hit_as_big_as_the_poison(self):
@@ -2683,16 +2683,16 @@ class ManualGroup3Tests(unittest.TestCase):
                           "tripped: loses its next turn"])
         self.assertTrue(say(dicelog.MANUAL_TRIP, 0x29, 0, 20, 21)[0].endswith("-> saved"))
         self.assertEqual(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 0),
-                         ["    Dag's last swing with the lotulis goes at Mountain Stalker, beside Daaki "
-                          "(a specialist can strike a second enemy)"])
-        self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 1)[0].endswith("(a specialist can strike a second enemy, for 1 less damage)"))
+                         ["    Dag's last attack with the lotulis goes to Mountain Stalker, beside Daaki "
+                          "(weapon specialization: the last attack goes to a second enemy)"])
+        self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 1)[0].endswith("(weapon specialization: the last attack goes to a second enemy, for 1 less damage)"))
 
     def test_piercing_line(self):
         """The gythka's piercing attack's wound (KIND_MANUAL 18: target, attacker, wounds, the AC now)."""
         log = self.make()
         say = lambda *frame: log.describe(entry(dicelog.MANUAL_PIERCE, frame=words(0, 0, *frame), kind=dicelog.KIND_MANUAL))
-        self.assertEqual(say(0x29, 0, 1, 5), ["    Dag's gythka pierces Mountain Stalker: AC 5 till the fight ends (1 wound)"])
-        self.assertTrue(say(0x29, 0, 3, 10)[0].endswith("AC 10 till the fight ends (3 wounds)"))
+        self.assertEqual(say(0x29, 0, 1, 5), ["    Dag's gythka makes Mountain Stalker's AC worse: AC 5 until the fight ends (1 hit so far)"])
+        self.assertTrue(say(0x29, 0, 3, 10)[0].endswith("AC 10 until the fight ends (3 hits so far)"))
 
     def test_devourer_lines(self):
         """Death Spell on an intellect devourer and Protection from Evil keeping one off (KIND_MANUAL 15, 16)."""

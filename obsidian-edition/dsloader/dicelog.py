@@ -4658,13 +4658,13 @@ class DiceLog:
         if e.raw == MANUAL_PIERCE:
             if who is not None and b is not None:
                 self.pierced[who] = b  # (for the chance to hit: hitchance.predict's WOUNDS)
-            wounds = f"{b} wound{'s' if b != 1 else ''}"
-            return [f"    {self._name(a)}'s gythka pierces {name}: AC {c} till the fight ends ({wounds})"]
+            wounds = f"{b} hit{'s' if b != 1 else ''} so far"
+            return [f"    {self._name(a)}'s gythka makes {name}'s AC worse: AC {c} until the fight ends ({wounds})"]
         if e.raw == MANUAL_SECOND:
             weapon, less = ("double spear", ", for 1 less damage") if c else ("lotulis", "")
             self._second_head = (who, a, False) if c else None
-            return [f"    {self._name(a)}'s last swing with the {weapon} goes at {name}, beside {self._name(b)} "
-                    f"(a specialist can strike a second enemy{less})"]
+            return [f"    {self._name(a)}'s last attack with the {weapon} goes to {name}, beside {self._name(b)} "
+                    f"(weapon specialization: the last attack goes to a second enemy{less})"]
         if e.raw == MANUAL_STINK:
             if b == STINK_SAVES:  # (the game's save line next, named for it: _save_line)
                 self._stink = (who, a, False)
@@ -4940,7 +4940,7 @@ class DiceLog:
         elif spoiled:
             out.append(f"    {spoiled}: no missile hits in its winds")
         elif held:
-            out.append(f"    {held}: the blow hits automatically, for normal damage (AD&D's rule for a held target)")
+            out.append(f"    {held}: the attack hits automatically, for normal damage (AD&D's rule for a held target)")
         return out
 
     def _spoiled(self, attacker: Optional[int], target: Optional[int], mode: Optional[int]) -> Optional[str]:

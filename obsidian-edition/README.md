@@ -177,7 +177,7 @@ Shattered Lands' game folder and, if it has one, its `cloud_saves` folder, and t
 from Wake of the Ravager's. If you started Wake of the Ravager from the Loader, keep playing it with the Loader,
 on any engine. To play the sequel without the Loader again, [convert its saves
 back](RAVAGER.md#your-sequel-saves-are-converted) while the Loader is still there. Converting back
-removes your characters' [weapon training](WEAPON-SPECS.md).
+removes your characters' [weapon specs](WEAPON-SPECS.md).
 
 ### Where your saves are
 
@@ -283,7 +283,7 @@ pens, leave that map and come back first.
    your saves are](#where-your-saves-are).
 3. If you played Wake of the Ravager from the Loader and want to play it without the mod, **convert
    its saves back now**, while the Loader is there to do it ([your sequel saves are
-   converted](RAVAGER.md#your-sequel-saves-are-converted)). This removes your characters' [weapon training](WEAPON-SPECS.md).
+   converted](RAVAGER.md#your-sequel-saves-are-converted)). This removes your characters' [weapon specs](WEAPON-SPECS.md).
    The Loader first copies each file as `NAME.48H`. (The `NAME.42H` copies are older: they were made before the files were converted for the mod.)
    Then start the sequel without the mod, and check that the party and the save you want are there.
 4. Keep your own copy of the saves as well: a later start from the Loader converts them again, and

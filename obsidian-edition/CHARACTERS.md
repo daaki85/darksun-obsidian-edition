@@ -239,7 +239,7 @@ alignment must suit the new class. The new class must also be from a group that 
 - Thief
 
 The new class starts at level 1 with no experience. You keep your hit points, but the old class rests. Its skills, saves, attack
-score, weapon training and kit come back when the new level is **higher** than the old one. The old class never rises again.
+score, weapon specs and kit come back when the new level is **higher** than the old one. The old class never rises again.
 Change as soon as you reach the level you want, because experience past it [is wasted](#xp-stops-at-the-cap). You keep your kit,
 or choose one if you have none. [Some kits rule out some classes](KITS.md#kits-that-rule-out-classes-and-each-other).
 
@@ -254,7 +254,7 @@ and, for a cleric, druid or ranger, a sphere. Then up to four windows follow, on
 2. **PICK A PSIONIC POWER**, for everyone. Pick four powers of your discipline. You can use all four from the start, and you know Mind Blank as well.
    A psionicist picks from all three disciplines: six powers at level 2, ten at level 3 and seventeen at level 7.
 3. **PICK A SPECIES ENEMY**, for a [ranger](#species-enemies).
-4. **A weapon to train in**, for warriors and a few kits ([who picks what](WEAPON-SPECS.md#who-picks-what)).
+4. **A weapon spec**, for warriors and a few kits ([who picks what](WEAPON-SPECS.md#who-picks-what)).
 
 If you click **EXIT** twice in the first two windows, the game picks the rest for you. In Dark Sun Recompiled's wide view, the
 buttons **SPELLS**, **PSIONICS** and **WEAPONS** let you make those picks before DONE.
@@ -266,12 +266,12 @@ stay the same.
 
 ### The game's own party
 
-**START GAME** with no party of your own gives you Shattered Lands' four adventurers. The mod adds training, gear and kits to them.
+**START GAME** with no party of your own gives you Shattered Lands' four adventurers. The mod adds weapon specs, gear and kits to them.
 Wake of the Ravager has [four of its own](RAVAGER.md#the-sequels-own-party).
 
-- **Gerakis** is a half-giant gladiator. He holds a bone gythka in his right hand and a long sword in his left, and he is trained in both. He also gets leather armour for the chest and legs, a sling, and Wild Fighting, as [a Wild Fury](KITS.md#wild-fury) has it.
-- **K'ratchek** is a thri-kreen fighter, druid and psionicist, trained in the chatkcha. Her spells and powers work like [a Wasteland Seer's](KITS.md#wasteland-seer).
-- **Cermak** is a human preserver who used to be a gladiator, and he is [an Arcanist](KITS.md#arcanist). His training in the long sword and the axe comes back with his gladiator levels.
+- **Gerakis** is a half-giant gladiator. He holds a bone gythka in his right hand and a long sword in his left, and he has weapon specs for both. He also gets leather armour for the chest and legs, a sling, and Wild Fighting, as [a Wild Fury](KITS.md#wild-fury) has it.
+- **K'ratchek** is a thri-kreen fighter, druid and psionicist, with a weapon spec for the chatkcha. Her spells and powers work like [a Wasteland Seer's](KITS.md#wasteland-seer).
+- **Cermak** is a human preserver who used to be a gladiator, and he is [an Arcanist](KITS.md#arcanist). His weapon specs for the long sword and the axe come back with his gladiator levels.
 - **Cilla** is an elf preserver, druid and thief. A druid can't wear her leather armour, so she knows the spell Armor. Daylight never halves her chance to hide.
 
 ![Cilla's Armor spell](docs/default-party-armor.png)
@@ -303,7 +303,7 @@ strictest wins.
   armour, but shields, robes and Bracers of Defense don't. Armour never stops priest spells, so a preserver who is also a cleric or
   a ranger still casts those. A human who changed class to or from preserver follows the same rules.
 - A **thief** in armour heavier than leather, hide or silk has no thief skills and no backstab. An Assassin or a Shinobi can't wear such armour at all.
-- A **human who changed class** goes by the new class. Once the old class is back, its weapon training counts again. A former warrior who is
+- A **human who changed class** goes by the new class. Once the old class is back, its weapon specs count again. A former warrior who is
   now a thief or a preserver can then wear heavy armour again, and so can a former cleric who is now a thief, but the limits above still count
   in it. Such a thief can use any shield too.
 
@@ -595,7 +595,7 @@ each hand settles most arguments.
 unseen, and a party with one to guide it acts sooner in a fight.
 
 *Spellarcher* (half-elf fighter/preserver). Half-elf freedom fighters who weave a little magic into
-their arrows. The bow is all they train with, and they wear no armour. Outside a fight they can use up
+their arrows. The bow is their only weapon spec, and they wear no armour. Outside a fight they can use up
 a spell slot to put a touch spell on an arrow. They start with a Fine Bow, and with arrows of the touch
 spells they picked ([spell arrows](KITS.md#spellarcher)).
 
@@ -621,8 +621,8 @@ What each gives and costs is under [multiclass kits](KITS.md#multiclass-kits).
 
 ## Weapon specialization and attacks
 
-A warrior trains in one or more kinds of weapon, and hits better and harder with them. It doesn't matter what the weapons are made of. The
-game's weapon window calls this training a weapon specialty. This manual calls it a **weapon spec**. The [weapon specs](WEAPON-SPECS.md) page tells [who picks what](WEAPON-SPECS.md#who-picks-what),
+A warrior chooses one or more kinds of weapon, and hits better and does more damage with them. It doesn't matter what the weapons are made of. The
+game's weapon window calls this a weapon specialty. This manual calls it a **weapon spec**, short for weapon specialization. The [weapon specs](WEAPON-SPECS.md) page tells [who picks what](WEAPON-SPECS.md#who-picks-what),
 [how to pick](WEAPON-SPECS.md#choosing-at-creation), [how many attacks a round you get](WEAPON-SPECS.md#attacks-a-round) and
 [what comes later in Wake of the Ravager](WEAPON-SPECS.md#past-13th-level).
 

@@ -4,7 +4,7 @@ A kit changes how your class plays: it gives you something, and it costs you som
 or play without one. **Kits** is on by default in [Options](LOADER.md#the-options-tab-at-a-glance).
 
 The rules are the same in both games. A kit goes by the level of the class that took it. A **weapon spec** in the tables
-is the kind of weapon a character trains in ([weapon training](WEAPON-SPECS.md)). The starting gear on this page is
+is the kind of weapon a character specialises in ([weapon specs](WEAPON-SPECS.md)). The starting gear on this page is
 Shattered Lands'. New characters in Wake of the Ravager [get other gear](#in-wake-of-the-ravager). For a list of the
 kits by class, see [Characters](CHARACTERS.md#kits).
 
@@ -154,7 +154,7 @@ A thief starts with a bone long sword, sling, leather chest armour.
 #### Swashbuckler
 
 After **DONE** you pick your weapon of choice: the long sword, the dagger or the short sword. **EXIT** picks the long
-sword. You start with a plain one. It gives you a warrior's THAC0, but no specialist's bonus and no extra attacks.
+sword. You start with a plain one. It gives you a warrior's THAC0, but no bonus to hit or damage and no extra attacks.
 
 ![A new Swashbuckler's weapon window. It shows only the long sword, the dagger and the short sword. The pointer is on the long sword, and the words under the pictures are WEAPON OF CHOICE / LONG SWORD](docs/weapon-of-choice.png)
 
@@ -353,7 +353,7 @@ The dance begins by itself at the start of every fight, and of every wave in the
 and at least for one. If it is higher, you stumble, and you have −1 to hit, damage and AC for 1d8 rounds. A 20 always stumbles.
 
 Your cleric's sphere doesn't limit your long swords and bows, and in light armour two weapons bring no penalty. You start with
-two long swords and no shield, and you train in the long sword unless you choose the bow. With fuller starting gear you also
+two long swords and no shield, and your weapon spec is the long sword unless you choose the bow. With fuller starting gear you also
 get a bow and arrows if you have nothing to shoot with.
 
 #### Shadowblade
@@ -385,7 +385,7 @@ You start without a shield. Your cures heal as much more as [the Healer's](#heal
 
 #### Ghetto Fighter
 
-You start with a dagger whatever you train in, and you train in the dagger unless you choose something else. The bonus
+You start with a dagger, whatever weapon spec you choose. If you choose none, you get the dagger as your weapon spec. The bonus
 counts in melee. The −1 to hit counts for missiles and bare hands too. Dexterity still changes the numbers of both hands.
 
 #### Wayfinder
@@ -456,7 +456,7 @@ Constitution minus 4. If the roll is that or lower, you get the extra attack and
 3. Look at the hit points and psionic points. They change when you take or drop the Battle Mage, the Arcanist or the Mind
    Warrior. Then click **DONE**, and choose a weapon if the game asks for one.
 
-A new roll of the dice keeps the kit, and another class clears it. **EDIT** on a finished character keeps the weapon training
+A new roll of the dice keeps the kit, and another class clears it. **EDIT** on a finished character keeps the weapon specs
 as long as the class and the kit stay the same. If you change either, the game asks for it again.
 
 ## Starting gear
@@ -589,11 +589,11 @@ no armour. A Twin-blade and a Battle Dancer start in leather too.
 
 A human of level 3 or higher can change class. Right-click the portrait and choose **DUAL**. A character with no kit is then
 asked for one. Click **KIT: NONE** to go on without. An Elementalist also picks **SPHERE 2**, and some classes and kits choose
-[a weapon to train in](WEAPON-SPECS.md#changing-class).
+[a weapon spec](WEAPON-SPECS.md#changing-class).
 
 A character has one kit at most, and it stays with the class that took it. **(ASLEEP)** after its name means that its gains and
 costs wait until the new class's level is higher than the old one's. Only the Mind Warrior's loss of PSP stays. When the old
-class wakes, you can use the weapons it trained in, even if the new class forbids them. A kit's limits for the off hand still
+class wakes, you can use the weapons it has weapon specs for, even if the new class forbids them. A kit's limits for the off hand still
 hold.
 
 ![The KIT menu after DUAL for a human with no kit yet: a preserver turned thief, offered Swashbuckler and Assassin (not the Shinobi)](docs/dual-kit-menu.png)

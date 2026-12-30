@@ -1024,7 +1024,7 @@ class AttacksTableTests(unittest.TestCase):
                 rows[cells[0]] = cells[1:]
         return sections
 
-    TRAINED = ("a warrior with a weapon they have trained", "a warrior who has trained")  # (the second: a bow)
+    TRAINED = ("a warrior with a weapon they have a weapon spec", "a warrior who has the bow as a weapon spec")  # (the second: a bow)
 
     def row(self, rows, starts):
         found = [cells for label, cells in rows.items() if label.startswith(starts)]
@@ -1078,7 +1078,7 @@ class AttacksTableTests(unittest.TestCase):
         rows = sections["In melee"]
         self.assertEqual(self.row(rows, "anyone who isn't a warrior"),
                          self.cells(lambda lv: self.melee(cleric(lv), self.LONG_SWORD, lv)))
-        self.assertEqual(self.row(rows, "a warrior with a weapon they haven't trained in"),
+        self.assertEqual(self.row(rows, "a warrior with a weapon they have no weapon spec for"),
                          self.cells(lambda lv: self.melee(fighter(self.LONG_SWORD)(lv), self.AXE, lv)))
         for who in (gladiator, ranger):  # (specialized at every level; a ranger's expertise)
             self.assertEqual(self.row(rows, self.TRAINED),
@@ -1096,7 +1096,7 @@ class AttacksTableTests(unittest.TestCase):
                 with self.subTest(section=section, weapon=t):
                     self.assertEqual(self.row(rows, "anyone who isn't a warrior"),
                                      self.cells(lambda lv: shot(cleric(lv), lv)))
-                    self.assertEqual(self.row(rows, "a warrior with a weapon they haven't trained in"),
+                    self.assertEqual(self.row(rows, "a warrior with a weapon they have no weapon spec for"),
                                      self.cells(lambda lv: shot(fighter(self.LONG_SWORD)(lv), lv)))
                     for who in (gladiator, ranger):
                         self.assertEqual(self.row(rows, self.TRAINED),

@@ -22,7 +22,7 @@
   <div class="eyebrow">Dark Sun: Shattered Lands · Obsidian Edition</div>
   <h1>Kits</h1>
   <div class="intro"><p>A kit changes how your class plays: it gives you something, and it costs you something. Each character can take one kit or play without one. <strong>Kits</strong> is on by default in <a href="loader.html#the-options-tab-at-a-glance">Options</a>.</p>
-<p>The rules are the same in both games. A kit goes by the level of the class that took it. A <strong>weapon spec</strong> in the tables is the kind of weapon a character trains in (<a href="weapon-specs.html">weapon training</a>). The starting gear on this page is Shattered Lands'. New characters in Wake of the Ravager <a href="#in-wake-of-the-ravager">get other gear</a>. For a list of the kits by class, see <a href="characters.html#kits">Characters</a>.</p>
+<p>The rules are the same in both games. A kit goes by the level of the class that took it. A <strong>weapon spec</strong> in the tables is the kind of weapon a character specialises in (<a href="weapon-specs.html">weapon specs</a>). The starting gear on this page is Shattered Lands'. New characters in Wake of the Ravager <a href="#in-wake-of-the-ravager">get other gear</a>. For a list of the kits by class, see <a href="characters.html#kits">Characters</a>.</p>
 <p><a href="https://github.com/daaki85/darksun-obsidian-edition/blob/v3.0.4/obsidian-edition/DEVELOPMENT-KITS.md">Developer notes on kits</a>.</p></div>
 </header>
 <div class="wrap">
@@ -78,7 +78,7 @@
 <p>A thief starts with a bone long sword, sling, leather chest armour.</p>
 <div class="tablewrap"><table><thead><tr><th>Kit</th><th>Gives</th><th>Costs</th></tr></thead><tbody><tr><td><a href="#swashbuckler">Swashbuckler</a></td><td>A <a href="#a-warriors-thac0">warrior's THAC0</a> with its chosen weapon. +2 fast-talking.</td><td>Bad luck: every thief skill roll is 0 to 25 worse.</td></tr><tr><td><a href="#assassin">Assassin</a></td><td>Daylight does not halve its hiding. <a href="player-guide.html#hitting">Sees in the dark</a>. Deadlier backstab.</td><td>−15 pick pockets and open locks. Light armour only.</td></tr><tr><td><a href="#shinobi">Shinobi</a></td><td>A few preserver spells from 6th level. <a href="player-guide.html#hitting">Sees in the dark</a>.</td><td>No other spells. Few weapons. No shield. Light armour only.</td></tr></tbody></table></div>
 <h4 id="swashbuckler">Swashbuckler</h4>
-<p>After <strong>DONE</strong> you pick your weapon of choice: the long sword, the dagger or the short sword. <strong>EXIT</strong> picks the long sword. You start with a plain one. It gives you a warrior's THAC0, but no specialist's bonus and no extra attacks.</p>
+<p>After <strong>DONE</strong> you pick your weapon of choice: the long sword, the dagger or the short sword. <strong>EXIT</strong> picks the long sword. You start with a plain one. It gives you a warrior's THAC0, but no bonus to hit or damage and no extra attacks.</p>
 <p><img src="../docs/weapon-of-choice.png" alt="A new Swashbuckler&#x27;s weapon window. It shows only the long sword, the dagger and the short sword. The pointer is on the long sword, and the words under the pictures are WEAPON OF CHOICE / LONG SWORD"></p>
 <p>The bad luck is rolled anew for every attempt. Your sheet shows the skills without it, and the dice log shows what it cost you.</p>
 <h4 id="assassin">Assassin</h4>
@@ -148,7 +148,7 @@
 <p>You start with your classes' usual gear unless the kit's own part tells you otherwise. A kit never brings a thief's skill below 0. A character with several classes can't change class. (<a href="https://github.com/daaki85/darksun-obsidian-edition/blob/v3.0.4/obsidian-edition/DEVELOPMENT-KITS.md#multiclass-kits">Developer notes</a>.)</p>
 <h4 id="battle-dancer">Battle Dancer</h4>
 <p>The dance begins by itself at the start of every fight, and of every wave in the arena. The game rolls a twenty-sided die (d20) against your Dexterity minus 4. If the roll is that or lower, you have the bonuses for as many rounds as it was lower, and at least for one. If it is higher, you stumble, and you have −1 to hit, damage and AC for 1d8 rounds. A 20 always stumbles.</p>
-<p>Your cleric's sphere doesn't limit your long swords and bows, and in light armour two weapons bring no penalty. You start with two long swords and no shield, and you train in the long sword unless you choose the bow. With fuller starting gear you also get a bow and arrows if you have nothing to shoot with.</p>
+<p>Your cleric's sphere doesn't limit your long swords and bows, and in light armour two weapons bring no penalty. You start with two long swords and no shield, and your weapon spec is the long sword unless you choose the bow. With fuller starting gear you also get a bow and arrows if you have nothing to shoot with.</p>
 <h4 id="shadowblade">Shadowblade</h4>
 <p>You start without a shield. Being a fighter as well doesn't let you wear heavier armour. You may try to hide even when an enemy stands right beside you.</p>
 <h4 id="military-scout">Military Scout</h4>
@@ -160,7 +160,7 @@
 <h4 id="rescuer">Rescuer</h4>
 <p>You start without a shield. Your cures heal as much more as <a href="#healer">the Healer's</a>.</p>
 <h4 id="ghetto-fighter">Ghetto Fighter</h4>
-<p>You start with a dagger whatever you train in, and you train in the dagger unless you choose something else. The bonus counts in melee. The −1 to hit counts for missiles and bare hands too. Dexterity still changes the numbers of both hands.</p>
+<p>You start with a dagger, whatever weapon spec you choose. If you choose none, you get the dagger as your weapon spec. The bonus counts in melee. The −1 to hit counts for missiles and bare hands too. Dexterity still changes the numbers of both hands.</p>
 <h4 id="wayfinder">Wayfinder</h4>
 <p>Your bonus to initiative is called Path-finder. It works while the Wayfinder is on their feet (Okay). The +3 already has the party's +1 in it.</p>
 <h4 id="spellarcher">Spellarcher</h4>
@@ -185,7 +185,7 @@
 <section>
 <h2 id="choosing-a-kit">Choosing a kit</h2>
 <ol><li>On the creation screen, click <strong>KITS</strong>. It is the last line of the list under the classes, below the clerical spheres or the psionic disciplines. A new character has <strong>NO KIT</strong>. Click that line to clear it, then click the kit you want. To change your mind, click the marked kit first.</li><li>An Elementalist then goes back to <strong>CLERICAL SPHERE</strong> and clicks a second sphere. Click it again to clear it. If you clear the first sphere, the second goes too.</li><li>Look at the hit points and psionic points. They change when you take or drop the Battle Mage, the Arcanist or the Mind Warrior. Then click <strong>DONE</strong>, and choose a weapon if the game asks for one.</li></ol>
-<p>A new roll of the dice keeps the kit, and another class clears it. <strong>EDIT</strong> on a finished character keeps the weapon training as long as the class and the kit stay the same. If you change either, the game asks for it again.</p>
+<p>A new roll of the dice keeps the kit, and another class clears it. <strong>EDIT</strong> on a finished character keeps the weapon specs as long as the class and the kit stay the same. If you change either, the game asks for it again.</p>
 </section>
 <section>
 <h2 id="starting-gear">Starting gear</h2>
@@ -224,8 +224,8 @@
 </section>
 <section>
 <h2 id="changing-class">Changing class</h2>
-<p>A human of level 3 or higher can change class. Right-click the portrait and choose <strong>DUAL</strong>. A character with no kit is then asked for one. Click <strong>KIT: NONE</strong> to go on without. An Elementalist also picks <strong>SPHERE 2</strong>, and some classes and kits choose <a href="weapon-specs.html#changing-class">a weapon to train in</a>.</p>
-<p>A character has one kit at most, and it stays with the class that took it. <strong>(ASLEEP)</strong> after its name means that its gains and costs wait until the new class's level is higher than the old one's. Only the Mind Warrior's loss of PSP stays. When the old class wakes, you can use the weapons it trained in, even if the new class forbids them. A kit's limits for the off hand still hold.</p>
+<p>A human of level 3 or higher can change class. Right-click the portrait and choose <strong>DUAL</strong>. A character with no kit is then asked for one. Click <strong>KIT: NONE</strong> to go on without. An Elementalist also picks <strong>SPHERE 2</strong>, and some classes and kits choose <a href="weapon-specs.html#changing-class">a weapon spec</a>.</p>
+<p>A character has one kit at most, and it stays with the class that took it. <strong>(ASLEEP)</strong> after its name means that its gains and costs wait until the new class's level is higher than the old one's. Only the Mind Warrior's loss of PSP stays. When the old class wakes, you can use the weapons it has weapon specs for, even if the new class forbids them. A kit's limits for the off hand still hold.</p>
 <p><img src="../docs/dual-kit-menu.png" alt="The KIT menu after DUAL for a human with no kit yet: a preserver turned thief, offered Swashbuckler and Assassin (not the Shinobi)"></p>
 </section>
 <section>

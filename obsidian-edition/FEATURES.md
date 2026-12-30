@@ -44,9 +44,9 @@ The eye shows [a monster's health and defences](PLAYING-WITH-THE-MOD.md#looking-
 
 [The name of a spell](PLAYING-WITH-THE-MOD.md#names-over-figures) appears over whoever casts it. Misses, charges and the arrows you have left show there too.
 
-### The chance to hit before the swing
+### The chance to hit before the attack
 
-[Your chance to hit](PLAYER-GUIDE.md#the-chance-shown-before-the-swing) floats over the enemy you point at or choose with Tab.
+[Your chance to hit](PLAYER-GUIDE.md#the-chance-shown-before-the-attack) floats over the enemy you point at or choose with Tab.
 
 - Before you walk away from an enemy, you see how many free attacks that would cost you.
 
@@ -138,19 +138,19 @@ Fighting with a weapon in each hand [makes both of them less accurate](PLAYER-GU
 
 ##### Gythka
 
-The first swing of [a gythka](PLAYER-GUIDE.md#gythka) each round can pierce the enemy's armour for the rest of the fight.
+The first attack with [a gythka](PLAYER-GUIDE.md#gythka) each round can make the enemy's AC worse for the rest of the fight.
 
 ##### Lotulis and double spear
 
-In a specialist's hands, [the last swing](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal) of the round strikes a second enemy.
+If the weapon is your weapon spec, [the last attack](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal) of the round goes to a second enemy.
 
 ##### Trikal
 
-A specialist can [trip an enemy](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal), who then loses a turn.
+If the trikal is your weapon spec, you can [trip an enemy](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal), who then loses a turn.
 
 ##### Staff sling stinkpots
 
-A staff sling throws [pots of burning sulphur](PLAYER-GUIDE.md#stinkpots). The smoke makes an enemy sick and spoils its aim.
+A staff sling throws [pots of burning sulphur](PLAYER-GUIDE.md#stinkpots). An enemy that fails its save is nauseated, with −2 to hit.
 
 ##### Polearm reach
 
@@ -169,7 +169,7 @@ Many weapons [roll other dice against large creatures](PLAYER-GUIDE.md#size). Th
 
 #### Held targets
 
-[Every blow hits](PLAYER-GUIDE.md#hitting) someone paralysed or unconscious, for normal damage.
+[Every attack hits](PLAYER-GUIDE.md#hitting) someone paralysed or unconscious, for normal damage.
 
 #### Bleeding and Raise Dead
 
@@ -177,7 +177,7 @@ Many weapons [roll other dice against large creatures](PLAYER-GUIDE.md#size). Th
 
 #### Attacks of opportunity
 
-Whoever walks out of an enemy's reach [can take a free blow](PLAYER-GUIDE.md#moving-in-a-fight) on the way.
+Whoever walks out of an enemy's reach [can make a free attack](PLAYER-GUIDE.md#moving-in-a-fight) on the way.
 
 #### Rings and cloaks of protection
 
@@ -249,15 +249,15 @@ Before the party sleeps, [the healers use up their cures](MAGIC.md#resting). Sle
 
 ### Weapon specialization
 
-[Warriors train in the weapons they choose](WEAPON-SPECS.md). With those they strike more often, hit better and do more damage.
+[Warriors choose the weapons they specialise in](WEAPON-SPECS.md). With those they attack more often, hit better and do more damage.
 
 - There are 22 kinds of weapon to choose from.
 - With any other weapon, a warrior attacks at the normal rate.
-- Training goes on past level 13, and so do the kits. **Wake of the Ravager only.**
+- Characters get more weapon specs past level 13, and so do the kits. **Wake of the Ravager only.**
 
 ### Kits
 
-[A kit](KITS.md) makes a new character a specialist. Each one gives something and costs something.
+[A kit](KITS.md) makes a new character better at one thing. Each one gives something and costs something.
 
 ### Species enemies
 
@@ -599,7 +599,7 @@ When you start or load a game, [you see the whole party](PLAYING-WITH-THE-MOD.md
 
 ### The Effects screen
 
-[The Effects screen](PLAYING-WITH-THE-MOD.md#what-the-screens-show) also has your kit, your weapon training and the charges that are left.
+[The Effects screen](PLAYING-WITH-THE-MOD.md#what-the-screens-show) also has your kit, your weapon specs and the charges that are left.
 
 ### What a scroll says
 

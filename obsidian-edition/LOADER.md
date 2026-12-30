@@ -122,8 +122,8 @@ program runs the games started there.
 | What hurts a monster (the Look box): in a fight, Look at a monster to see its hit points, AC, THAC0 and defences. Close the box, and a window shows the rest. | on | at once | [Look box](FEATURES.md#what-hurts-a-monster-the-look-box) |
 | Names over figures: a spell's name shows over its caster, and "Miss" over whoever an attack missed. A used charge ("Armor: 7 left") shows over its owner. The arrows left show over a party archer after each shot. | on | at once | [Names](FEATURES.md#names-over-figures) |
 | A red ring on the ground under the enemy chosen with Tab | on | at once | [Rings](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings) |
-| The chance to hit: choose an enemy with Tab, and you see what the d20 must show to hit it and your chance. It is in the dice log and at the top of the combat log. | on | at once | [Chance to hit](FEATURES.md#the-chance-to-hit-before-the-swing) |
-| The chance to hit under the pointer: in a fight, point at an enemy, and what the d20 must show and your chance to hit float over it. | on | at once | [Chance to hit](FEATURES.md#the-chance-to-hit-before-the-swing) |
+| The chance to hit: choose an enemy with Tab, and you see what the d20 must show to hit it and your chance. It is in the dice log and at the top of the combat log. | on | at once | [Chance to hit](FEATURES.md#the-chance-to-hit-before-the-attack) |
+| The chance to hit under the pointer: in a fight, point at an enemy, and what the d20 must show and your chance to hit float over it. | on | at once | [Chance to hit](FEATURES.md#the-chance-to-hit-before-the-attack) |
 | Attacks of opportunity before a walk: in a fight, point the walk arrow at a square to see how many attacks of opportunity the walk there would draw. The number floats over the party member whose turn it is. | on | at once | [Attacks of opportunity](FEATURES.md#attacks-of-opportunity) |
 | F10 takes a whole move back: the party member can walk again, even after the last step. In the original game, F10 then puts them back but they can't walk any more. | on | at once | [F10](FEATURES.md#f10-takes-a-whole-move-back) |
 

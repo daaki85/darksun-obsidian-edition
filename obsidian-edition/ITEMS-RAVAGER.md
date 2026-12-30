@@ -76,7 +76,7 @@ For the Staff Sling +2 look for Sureshot in Humbleton forest.
 |---|---|---|---|---|
 | ![](docs/items/wotr-chatchka-focus-heat.png) | Obsidian | Chatchka +1 | +1, Focus Heat | **Notaku**'s reward if you bring him the Feyr's teeth, a quest in Under Tyr *(story)* |
 | ![](docs/items/wotr-sling-plus2.png) | Leather | Sling +2 | +2 | carried by a **Draxan** in the volcano's third level (with the Mace +2) |
-| — | Leather | Sling +1 | +1 | — (only as [a new character's first weapon](WEAPON-SPECS.md#in-wake-of-the-ravager), if they are trained in the sling) |
+| — | Leather | Sling +1 | +1 | — (only as [a new character's first weapon](WEAPON-SPECS.md#in-wake-of-the-ravager), if the sling is their weapon spec) |
 | ![](docs/items/wotr-darts-plus1.png) | Wooden | Darts +1 | +1 | sold by **Sureshot** in Humbleton forest. Nobody had them in the original game |
 | ![](docs/items/wotr-javelin-plus2.png) | Obsidian | Javelin +2 | +2 | carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands. Nobody had it in the original game |
 | ![](docs/items/wotr-javelin-lightning.png) | Obsidian | Javelin Lightning | casts Lightning Bolt on what it hits, every time. (In the original game the first hit used up its one charge, and the javelin was gone) | carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands. Nobody had it in the original game |

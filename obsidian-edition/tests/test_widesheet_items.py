@@ -136,7 +136,7 @@ class ItemRows(unittest.TestCase):
             names, out = rows(widesheet.item_rows(data))
         (row,) = out.values()
         self.assertEqual(row[1], [2, 2, 2, 2])
-        self.assertIn("One more attack a round with the off head", row[3])
+        self.assertIn("One more attack a round, for the same damage", row[3])
 
     def test_pack_names(self):
         """The vulture's blurb hints at a meal while the cooked vulture switch is on."""
@@ -191,7 +191,7 @@ class ItemRows(unittest.TestCase):
                 self.assertLess(len(text), size, text)
                 text.encode("ascii")
         self.assertLessEqual(set(widesheet.TRAITS), set(specialize.KINDS))
-        self.assertIn("One more attack a round with the off head", widesheet.TRAITS["cahulaks"][1])
+        self.assertIn("One more attack a round, for the same damage", widesheet.TRAITS["cahulaks"][1])
         for blurb in [*widesheet.BLURBS.values(), *widesheet.OWN_BLURBS.values()]:
             self.assertLess(len(blurb), 128, blurb)
             blurb.encode("ascii")
