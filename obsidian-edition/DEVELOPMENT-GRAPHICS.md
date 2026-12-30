@@ -771,7 +771,8 @@ both stood. The game has no chance in a script, so the step routine got one:
   everybody from the front, the side and behind, and a turned head is made of two of those: the front's head with every dot two columns over, the side view's hair
   behind it, or the back's hair with a little of the side view's cheek. Never further: a whole side view on shoulders seen from the front looked wrong (Daaki,
   2026-12-30). All of a face goes equally far, a column at a time, or an eye seems to stay behind, and the light stays on its side: a mirrored head put the eyes back
-  where they had been (`turned`). `facing.json` has the 35 head shapes, measured by hand: the first and last column of head and face in each row, no dot of the games. A
+  where they had been (`turned`). `facing.json` has the 35 head shapes, measured by hand: the first and last column of head and face in each row, no dot of the games. What hangs under the head between the shoulders,
+  a chin or a beard, goes with it: `c` for all heads of a shape, `beards` for one head, known by the digest of its rows (`facing.digest`). A
   shape is known by the front view's top five rows, and the side and the back must fit too (`unlike`): the lizard people have a man's outline from the front and a snout from the
   side. Who has no such shape moves the head aside as before. For a new figure's head, add its shape, and look at every figure that has the same outline.
 - **Nobody looks about in a fight**: the head turns in the second half of a stance's rounds (`Rounds.looks`), and a jump's second byte says which bits of its goal

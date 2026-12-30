@@ -3,8 +3,10 @@ halfway to one side is made of two of those: the face of the one, moved to the e
 
 facing.json holds the head shapes, measured by hand: the first and last column of the head in each row, seen from the front (f), the
 side (e) and behind (b), and of the face in it (ff, ef), counted from the crown's first dot. No dot of the games is in it. A figure's shape
-is known by the outline of its front view (outline). Who has none of them moves the head aside as it is."""
+is known by the outline of its front view (outline). Under those rows, between the shoulders, come the chin and the beard (c), and other ones for
+the heads that have them (beards, by digest): they go with the head too. Who has none of them moves the head aside as it is."""
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -50,6 +52,34 @@ def known(bodies: Sequence[Rows], builds: Sequence) -> Optional[Dict[str, Any]]:
     if shape and unlike(bodies[1], builds[1], shape["e"], (1, 2, 3)) + unlike(bodies[0], builds[0], shape["b"], (-1, 1)) >= UNLIKE:
         return None
     return shape
+
+
+def digest(front: Rows, at: Tuple[int, int], shape: Dict[str, Any]) -> str:
+    """What tells one head of a SHAPE from the others."""
+    left, top = at
+    return hashlib.sha256(repr([list(front[top + y][left + a:left + b + 1]) for y, (a, b) in enumerate(shape["f"])]).encode()).hexdigest()[:12]
+
+
+def hanging(front: Rows, at: Tuple[int, int], shape: Dict[str, Any]) -> Dict[int, Span]:
+    """The rows of chin and beard under the head at AT of a FRONT view, with the first and last column of each."""
+    return {int(y): span for y, span in shape.get("beards", {}).get(digest(front, at, shape), shape.get("c", {})).items()}
+
+
+def along(rows: Rows, drawn: List[list], at: Tuple[int, int], hangs: Dict[int, Span], by: int) -> List[list]:
+    """DRAWN, the places of ROWS (on), with what HANGS from the head gone BY columns with it. Where it was, the clothes beside it go on."""
+    left, top = at
+    for y, (a, b) in ((top + y, span) for y, span in hangs.items() if top + y < len(rows)):
+        row, wide = rows[y], len(rows[y])
+
+        def put(x: int, source: int) -> None:
+            if 0 <= x < wide and 0 <= source < wide and row[source] is not None:
+                drawn[y][x + 1] = source, y, row[source]
+        first, last = left + a, left + b
+        for x in range(first, first + by) if by > 0 else range(last + by + 1, last + 1):
+            put(x, first - 1 if by > 0 else last + 1)
+        for x in range(first, last + 1):
+            put(x + by, x)
+    return drawn
 
 
 def middle(spans: Sequence[Span]) -> int:
@@ -196,4 +226,8 @@ def looks(bodies: Sequence[Rows], builds: Sequence, shape: Dict[str, Any], side:
     toward = turned(front, aside, front_face, side_face, .5, by, both_eyes=False)  # (from the side: no wider than a head halfway is)
     away = past(aside, behind, side_face), flipped(past(aside, flipped(behind, shape["b"]), side_face), shape["b"])
     heads: Dict[int, Tuple[Head, ...]] = {2: half + step, 1: (toward, away[0]) * 2, 0: away * 2}
-    return [on(bodies[side], ats[side], spans[side], head) for head in heads[side]]
+    made = [on(bodies[side], ats[side], spans[side], head) for head in heads[side]]
+    if side == 2:
+        hangs = hanging(bodies[2], ats[2], shape)
+        made = [along(bodies[2], drawn, ats[2], hangs, way) for drawn, way in zip(made, (by, -by, 1, -1))]
+    return made

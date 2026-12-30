@@ -49,6 +49,20 @@ class Turned(unittest.TestCase):
             for y in (3, 5):
                 self.assertEqual([x for x in range(16) if turned[y][x] == 7], [x + by for x in range(16) if marked[y][x] == 7], (by, y))
 
+    def test_the_beard_goes_with_the_head(self):
+        """An old man's beard stayed on his chest (Daaki, 2026-12-30)."""
+        self.bodies[2] = bearded = [list(row) for row in FRONT]
+        for x, y in ((7, 6), (8, 6), (7, 7)):
+            bearded[y][x] = 7
+        at = facing.corner(bearded, self.builds[2])
+        self.shape["beards"] = {facing.digest(bearded, at, self.shape): {"6": [1, 2], "7": [1, 1]}}
+        for by, turned in zip((2, -2, 1, -1), self.looks(2)):
+            for y in (6, 7):
+                self.assertEqual([x for x in range(16) if turned[y][x] == 7], [x + by for x in range(16) if bearded[y][x] == 7], (by, y))
+            self.assertNotIn(None, turned[6][2:14])
+        self.shape["c"], self.shape["beards"] = {"6": [1, 2]}, {}
+        self.assertEqual([x for x in range(16) if self.looks(2)[0][6][x] == 7], [9, 10])
+
     def test_nobody_shows_a_whole_side_of_the_face_over_shoulders_from_the_front(self):
         for head in self.looks(2):
             self.assertGreaterEqual(sum(dot in (2, 3) for dot in head[4]), 3)

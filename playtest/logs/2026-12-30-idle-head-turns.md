@@ -27,3 +27,12 @@ All 265 turned pictures were looked through on sheets too.
   rows of some faces went 0, 1 or 2 columns in one turn. Now every dot of a face goes equally far, a column a step, and a dot of light keeps its side.
 - Played and filmed again in both games with the same crowd, after all 265 were looked through again. The fight and the walk were not
   played again: only the pictures changed.
+
+**Beards and chins stayed behind** (Daaki, later the same evening, of Wake's old man with the white hood, picture 2435)
+
+- Cause: a head shape ended at the shoulders, and what hangs lower between them stayed on the chest: the beards, and the chin or the
+  mouth of 24 of the 35 shapes. They go with the head now (`c` and `beards` in `facing.json`).
+- Filmed in both games: Shattered Lands' 2123, 493 and 7580 (twice, with a sword and a staff), Wake's 2435, 3960, 2473 and 2423. The
+  longest beard (5066) was looked at in its pictures alone. All 265 were looked through again.
+- Release 3.0.5, without the head turns: the old man's beard goes whole with his head. Of the longest beard the last four rows stay when
+  he looks aside, by one dot, as in 3.0.4.
