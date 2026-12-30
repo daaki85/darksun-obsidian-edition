@@ -1855,6 +1855,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   it. [Items in the editor](logs/2026-12-23-items-in-the-editor.md)
 - **Using an item that has a use** (a Seedpod, a scroll): its box (a right-click, below) has an icon at the top right; a click on it uses
   the item ([the seed's question](logs/2026-12-27-seed-question.md)).
+  In Shattered Lands the icon is the item's word at +02h, what it does the byte at +0Fh: read both
+  ([the guava](logs/2026-12-30-guava-icon.md)).
 - **An item's box on the inventory screen**: a right-click on the item opens it (lower for a lower
   backpack cell), a left-click on the box closes it. Escape closes the whole inventory, and
   right-clicks after that cycle the map's pointer (`pointer.py walk` puts the arrow back). Click
