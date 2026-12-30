@@ -1,7 +1,7 @@
 # Algernon's goodbye and list, a mastyrial's healing (issues 1947, 1948, 1949)
 
 2026-12-30, Dark Sun Recompiled's `claude/release-0-3-5` (a5c465a) built from this branch's helper, wide view 1920x1080, Shattered Lands. The saves
-are the ones Codex sent with the 3.0.5 playtest (pr-assets, `playtest-3-0-4/reports`): Algernon.SAV and Sting.SAV.
+are the ones Codex sent with the playtest (pr-assets, `playtest-3-0-4/reports`): Algernon.SAV and Sting.SAV.
 
 | What | Seen |
 |---|---|

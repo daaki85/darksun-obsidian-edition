@@ -61,7 +61,7 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
-**Algernon, a mastyrial's healing and Hadra's quest** (branch `claude/sage-mastyrial-hadra`; issues 1947 to 1950, from Codex's 3.0.5 playtest)
+**Algernon, a mastyrial's healing and Hadra's quest** (branch `claude/sage-mastyrial-hadra`; issues 1947 to 1950, from Codex's playtest)
 
 - **Fixed** (Shattered Lands, 1947): Algernon's goodbye offered his only wand and the obelisk gem at every visit after he had given them. It was so in the
   original game. The first offer is unchanged (`scriptfixes`, GPL 211 at 5F6h).
