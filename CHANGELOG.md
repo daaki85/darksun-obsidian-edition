@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**S keeps the Chitinward** (both games, branch `claude/s-keeps-named-gear`; Daaki's report, "S at a vendor sells the chitenward")
+
+- **Fixed**: the Chitinward has had no plus since 3.0.0, so S in a shop took it for plain gear and offered it. S now keeps everything with a name of
+  its own: also Koeatl's Cloak, the Serpent Ring, Seeker, Dapartea's Helm, the Fine Bow, the Eternal Light Coin and the two Lanterns of Continual
+  Light and Darkness. You can still sell them by hand.
+- Every item of both games was put through S's rule: nothing of metal is offered.
+
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
 
 - **Fixed**: Celgor's shop in the slave pens left the talk's box empty unless a scroll was sold (since 3.0.1). Three of the games' own talks did the same:
