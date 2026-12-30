@@ -61,6 +61,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
+**Algernon, a mastyrial's healing and Hadra's quest** (branch `claude/sage-mastyrial-hadra`; issues 1947 to 1950, from Codex's playtest)
+
+- **Fixed** (Shattered Lands, 1947): Algernon's goodbye offered his only wand and the obelisk gem at every visit after he had given them. It was so in the
+  original game. The first offer is unchanged (`scriptfixes`, GPL 211 at 5F6h).
+- **Fixed** (Shattered Lands, 1948): his list of things to ask about has the items' names: Swiftbite (it said Swift Bite), Dark Flame, Terror Blade, Blackmace, Drake
+  Armor, Shimmer Armor and Grey's Scale (`alagorn.REPLIES`).
+- **Fixed: the logs** (1949): the 3 HP that a mastyrial heals twice a round read "from Poison (30 damage)", or from whatever spell had just been cast. The line now says
+  "Mastyrial regenerates 3 HP". In both games, no healing is put down to a monster's poison.
+- **Docs** (1950): the people page says that **Hadra's brother** ends at Hadra's camp in the Far Sands, as the Journal has it.
+- **Docs**: the manual calls the sage of the Red Sands Plateau Algernon, as he calls himself in the game. It said Alagorn (the code's modules keep that name).
+
 **A press on the combat log, and Prismatic Sphere's name** (branch `claude/log-press-and-sphere`; Recompiled's issue 497, issues 1939 and 1943)
 
 - **Fixed: DSCLOG2** (Wake of the Ravager): on a slow computer a press on the combat log could walk the party there, or spend movement in a fight. The

@@ -168,7 +168,7 @@ From the Elven Slavers' camp, go east through the Far Sands and the Cliff to the
 
 1. **Hadra** and her guard **Garr** camp beside a salt sledge in the Far Sands. Ask her about her brother **Toma** and offer to look for him. If you are rude, she answers nothing more, but you can still take the job later.
 2. **Toma** lies beside his wrecked skimmer on the Cliff. A cleric or druid can look at his bite. Hear him out and promise to tell his people that he is alive. That gives **1,000 XP**, once, and his tally cord. If your pack is full, make room and ask him again.
-3. Show Hadra the cord and tell her where he is, for **1,500 XP**. She offers you 300 ceramic. If you leave it with her, she can pay Garr his wages. She goes to the Cliff, and Garr keeps the camp. Follow her. She asks you to find a cure and sends you to the tunnel's lamp keeper to ask about it, and that ends **Hadra's brother** in the Journal.
+3. Go back to Hadra's camp in the Far Sands. Show her the cord and tell her where Toma is, for **1,500 XP**. That ends **Hadra's brother** in the Journal. She offers you 300 ceramic. If you leave it with her, she can pay Garr his wages. She goes to the Cliff, and Garr keeps the camp. Follow her. She asks you to find a cure and sends you to the tunnel's lamp keeper to ask about it.
 4. The cure comes from [the Druid](#the-way-through-the-isles). Take it to Toma for **3,000 XP** and Linebreaker, a metal polearm +2.
 
 If Toma dies, Hadra has no pay and no XP for you. With his cord you can tell her that he is dead. Without it she won't believe you.
