@@ -167,6 +167,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 |---|---|
 | `  Slig now 8/18 HP (-10)` | Current HP, maximum HP and change. |
 | `  Gerrard regenerates 1 HP (CON 22), now 16/35 HP` | A high Constitution gave Gerrard a point back. |
+| `  Mastyrial regenerates 3 HP, now 13/60 HP` | A mastyrial's body heals 3 HP twice a round. |
 | `  Rampager now 69/72 HP (-3: 3 of the 7 rolled, non-magical weapons do half)` | The monster's own defence took part of the damage. The line gives the reason. |
 | `Cilla shakes off Psionic Blast's imagined wounds as the fight ends: +23 HP, now 30/38` | The wounds from Psionic Blast were only imagined, and end with the fight. |
 | `Khamarr's 4 extra HP from Aid are gone, now 48/48 HP` | Aid has ended, and Khamarr lost the hit points above the normal maximum. |

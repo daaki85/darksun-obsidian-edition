@@ -355,7 +355,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** **CHOOSE A SPELL** set its icons off-centre above 15 spells; the Effects screen showed stray charges; magic items stood still in a **shop**.
 - **[Fixed]** A **stack sold in a shop** was offered at the price of one and paid for in full: the offer is now the total. If a stack cost more than 65,535, the price started again from 0, so you saw much too low a price. In Shattered Lands you also paid only that.
 - **[Fixed]** A **shop** took your money and gave you nothing when the game had no room for one more item (found by ElWardoLoco).
-- **[Fixed]** A **talk menu** of 14 lines or more broke the talk: Alagorn, shown 21 magic weapons, stopped with BAD GPL EXIT (found by ElWardoLoco).
+- **[Fixed]** A **talk menu** of 14 lines or more broke the talk: Algernon, shown 21 magic weapons, stopped with BAD GPL EXIT (found by ElWardoLoco).
 - **[Fixed]** A **talk menu** with more than one page opened at the page where the last menu had stopped. The panel of the six recent spells greyed out the wrong psionic powers. The **EXP** line on View Character had no space after its colon.
 - **[Fixed]** Parts of the floor were sometimes drawn one row of dots short. With the night colours and shadows, that left thin dark lines along the edges of the tiles as the party walked.
 - **[Fixed]** A **party member** following the leader could stop inside a person standing where squares meet, or inside the leader, and be drawn half into them; members now stop on a free square beside them.
@@ -369,7 +369,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** The arena's **tied-up prisoner** asked "I... I... who are you?", but telling him your name only made him mumble again and kept it in his menu, so the talk went round in circles; now he pleads for water.
 - **[Fixed]** The **secret door** of the slave pens' zombie shut for good when the party came back into the pens, and its button did nothing. It stays open now.
 - **[Fixed]** The **Trustee** could stop on his rounds for good; walkers in a save stood still once it was loaded. A key picked from his pocket, followed by the way to Dinos in the same talk, stayed with him and his pocket could not be tried again.
-- **[Fixed]** **Alagorn** told the wrong story for two items, and had an empty menu for clothes.
+- **[Fixed]** **Algernon** told the wrong story for two items, and had an empty menu for clothes. His list called seven items by other names than your pack does. He offered his wand and the obelisk gem again after he had given them.
 - **[Fixed]** These now work: hacking open the **sewer grate**, a ranger's **tracking** at the Wagon Train, the **messenger** and the **Draj serf**. The **Rebel Mindhome** no longer gives its reward again and again (found by yuan-ti and OpenDS).
 - **[Fixed]** The **messenger's letter** changed its words while the party carried it. Now four messengers carry the four letters, each in his own time and place, and each letter keeps its words and is read with Use from the pack on any map.
 - **[Fixed]** Lines that depend on the speaker's **race, sex or class** looked at the wrong character's data. There were script bugs in **Darkhold**, the **Lava Rifts** and the conversation with **Linara**, and 32 **typos** in the text.

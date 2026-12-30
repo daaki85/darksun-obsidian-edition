@@ -1031,6 +1031,8 @@ map_open:
 .out:   ret
 %endmacro
 
+; OVERHEAD, the screen its key asked for, is kept for one more pass of the map's main loop (PANEL_TICK moves OVERHEAD_NEXT down to it):
+; the loop may run again before that screen comes up, on a busy computer above all, and M then didn't close the map it had opened.
 %macro SHARED_map_key 0
 map_key:
         push bx
@@ -1056,7 +1058,8 @@ map_key:
         je .drop
         cmp byte [cs:mk_read], 0
         je .fresh
-        mov [cs:overhead], bl
+        mov bh, bl
+        mov [cs:overhead], bx           ; (OVERHEAD_NEXT too)
 .fresh: cmp bl, 'm'
         jne .ret
         mov ax, KEY_O
@@ -1065,15 +1068,16 @@ map_key:
         jmp .ret
 .up:    cmp bl, 'o'                     ; (O over a screen: the game's)
         je .ret
-        cmp [cs:overhead], bl
+        mov bh, [cs:overhead]
+        cmp bh, bl
         jne .other
         mov ax, KEY_ESCAPE
         jmp .ret
 .other: cmp bl, 'm'
         je .ret
-        cmp byte [cs:overhead], 'u'     ; (U on the inventory, I on USE: the game switches)
+        cmp bh, 'u'                     ; (U on the inventory, I on USE: the game switches)
         je .move
-        cmp byte [cs:overhead], 'i'
+        cmp bh, 'i'
         jne .ret
 .move:  cmp byte [cs:mk_read], 0
         je .ret

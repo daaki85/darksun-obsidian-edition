@@ -233,7 +233,7 @@ class HelperTests(KeyRig, unittest.TestCase):
                             ("shop_at", sell.TSR_SHOP_AT)):
             self.assertEqual(self.sym[name] - hdr, field, name)
         self.assertEqual(struct.unpack_from("<H", self.image, hdr + loot.TSR_LOOT_THING)[0], 0xFFFF)
-        for name in ("loot_key", "sell_key", "shop_loop", "map_key", "mk_read", "overhead", "sell_asked"):
+        for name in ("loot_key", "sell_key", "shop_loop", "map_key", "mk_read", "overhead", "panel_tick", "panel_seg", "sell_asked"):
             self.assertLess(self.sym[name], self.sym["resident_end"], name)
         # (SELL_BOX right after SAVE_TEXT in the tail: sell.box_at finds it there)
         self.assertEqual(self.sym["sell_box"] - self.sym["save_text"], sell.SAVE_TEXT_BYTES)
@@ -365,6 +365,15 @@ class HelperTests(KeyRig, unittest.TestCase):
         self.assertEqual(mk(0x1769), 0x1769)
         self.game(0x0D9C, 0)  # (O over the inventory: the game's, OVERHEAD kept)
         self.assertEqual((mk(0x186F), self.mu.mem_read(self.TSR * 16 + self.sym["overhead"], 1)), (0x186F, b"i"))
+        # the loop runs once more before the screen comes up (a busy computer): its key still closes it (#1946's play)
+        self.mu.mem_write(self.TSR * 16 + self.sym["panel_seg"], b"\0\0")
+        for passes, answer in ((1, 0x011B), (2, 0x324D)):
+            self.game(0x0D9C, 1)
+            mk(0x326D)
+            for _ in range(passes):
+                self.go("panel_tick")
+            self.game(0x0D9C, 0)
+            self.assertEqual(mk(0x324D), answer)
 
 
 class PatchTests(unittest.TestCase):
@@ -380,7 +389,7 @@ class PatchTests(unittest.TestCase):
         self.assertIn("cmp ax, KEY_NONE", ours[:ours.index("call loot_key")])  # (MAP_KEY's dropped O, taken first)
         self.assertLess(ours.index("call loot_key"), ours.index("call qs_key"))
         tick = src[src.index("\npanel_tick:"):]
-        self.assertIn("mov byte [cs:overhead], 0", tick[:300])
+        self.assertIn("shr word [cs:overhead], 8", tick[:300])
 
     @unittest.skipUnless(WOTR, "DSUN_WOTR (the sequel's folder) not given")
     def test_the_games_bytes(self):

@@ -25854,7 +25854,7 @@ panel_tick:
         mov ax, [es:0x46C]
         mov [cs:map_tick], ax
         mov byte [cs:qs_saving], 0
-        mov byte [cs:overhead], 0       ; (the map's main loop ran: no screen of MAP_KEY's up)
+        shr word [cs:overhead], 8       ; (the map's main loop ran: OVERHEAD_NEXT, then none)
         cmp word [cs:panel_seg], 0
         je .ret
         call on_map
@@ -30372,6 +30372,7 @@ KEY_NONE    equ 0xFFFF            ; (MAP_KEY's O on the map: taken by OUR_KEY, t
         SHARED_map_key
 mk_read db 0                    ; (1 when MAP_KEY's key is being read, 0 when peeked at)
 overhead db 0                   ; ('m', 'u' or 'i': the screen its key opened, 0 none)
+overhead_next db 0             ; (what OVERHEAD is after one more pass of the map's main loop)
 
 qs_call     dd 0
 quick_saves dw 0                ; (saves and loads made, for a look in play)

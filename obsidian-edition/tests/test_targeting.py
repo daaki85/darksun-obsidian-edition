@@ -3,7 +3,7 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from dsloader import game, hover, rings, squares, stealth, targeting
+from dsloader import dicelog, game, hover, rings, squares, stealth, targeting
 
 HDR, BASE = 0x9000, 0x8000
 DS = 0x2000
@@ -204,7 +204,7 @@ class SilentTests(unittest.TestCase):
     """Enter, or an attack click, that does nothing: the log says why (playtest 2026-12-27, find 85)."""
     def setUp(self):
         self.gd, self.t, self.now, self.shoots = SilentGame(), targeting.Targeting(), 100.0, False
-        self.at, self.map = (10, 10, 120), bytes(squares.MAP_W * squares.MAP_H)
+        self.at, self.map, self.passes = (10, 10, 120), bytes(squares.MAP_W * squares.MAP_H), 0xFFF0
         self.foot = {0: (10, 10, 10, 10), 42: (13, 10, 13, 10)}
         for patch in (mock.patch.object(squares, "mover", lambda gd: self.at),
                       mock.patch.object(squares, "walk_map", lambda gd: self.map),
@@ -215,8 +215,10 @@ class SilentTests(unittest.TestCase):
         self.gd.press(tabs=1)
         self.tick()  # (42 chosen)
 
-    def tick(self, seconds=0.1):
+    def tick(self, seconds=0.1, passes=20):
         self.now += seconds
+        self.passes += passes  # (of the map's main loop)
+        self.gd.guest.write(HDR + dicelog.TSR_MAIN_TICKS, struct.pack("<H", self.passes & 0xFFFF))
         out = self.t.update(self.gd, HDR, True, list(FOES), shoots=lambda me, foe: self.shoots, now=self.now)
         return [line for line in out if not line.startswith("Chosen")]
 
@@ -225,6 +227,12 @@ class SilentTests(unittest.TestCase):
         self.assertEqual(self.tick(), [])
         self.assertEqual(self.tick(2), ["Jenna can't reach Guard 42 this turn"])
         self.assertEqual(self.tick(2), [])  # (once)
+
+    def test_a_busy_computer_is_waited_for(self):
+        """The blow was still to come, and the log had said that the foe couldn't be reached (#1946's play)."""
+        self.gd.enter()
+        self.assertEqual(self.tick(passes=0) + self.tick(5, passes=1) + self.tick(5, passes=1), [])
+        self.assertEqual(self.tick(passes=targeting.PASSES), ["Jenna can't reach Guard 42 this turn"])
 
     def test_the_games_own_words_come_and_go(self):
         """NO PATH FROM HERE is up for a moment, and the map isn't the screen on show meanwhile: the reason still comes (#1946)."""
@@ -281,7 +289,6 @@ class SilentTests(unittest.TestCase):
 
     def test_a_shot_is_known_with_the_chance_to_hit_off(self):
         """The reason doesn't hang on the switch that only hides the odds (Codex's review of #1899)."""
-        from dsloader import dicelog
         log = object.__new__(dicelog.DiceLog)
         swing = SimpleNamespace(missile=True)
         with mock.patch.object(log, "_predict", return_value=[swing]):

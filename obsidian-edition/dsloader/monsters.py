@@ -65,6 +65,7 @@ PROPERTY_TEXT[31] = "breathes fire for 3d6 one turn in four (a save halves)"
 PROPERTY_TEXT[acidbreath.SPECIAL_BIT] = "breathes acid for 2d10 one turn in four (a save halves)"  # (the braxat's)
 # its hits cast one of the monsters' powers on the target as well
 DISEASE_BIT = 25
+MENDS_BIT = 17  # (3 HP back, twice a round: the mastyrials' among others)
 SPECIAL_ATTACKS = {
     2: "2d6 cold", 3: "paralysis", 4: "2d6 acid", 13: "poison (10 damage)", 14: "poison (30 damage)",
     15: "deadly poison", 16: "20 acid, which can eat a worn piece of armour", DISEASE_BIT: "disease (1 hit in 10)",

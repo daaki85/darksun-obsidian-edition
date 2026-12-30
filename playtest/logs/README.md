@@ -1204,3 +1204,5 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-test-from-here-reload.md) | A save made in Test from here loaded again, both games, before and after the mend, and the guide's first map in Wake |
 | [2026-12-30](2026-12-30-mirlon-after-pehtucl.md) | Mirlon after Semyon's rescue and Pehtucl's death, the gem back, the others in the pens, and a walk the party blocks |
 | [2026-12-30](2026-12-30-log-press-sphere-prayer.md) | A press on the combat log, Prismatic Sphere's name on the resistance roll, and Prayer on a summoned elemental |
+| [2026-12-30](2026-12-30-sage-mastyrial.md) | Algernon's goodbye and his list of items, a mastyrial's healing in the logs: Codex's saves on Recompiled's wide view |
+| [2026-12-30](2026-12-30-enter-on-a-chosen-foe.md) | Enter on a foe chosen with Tab, both games: a busy computer, the nearest square shut in, and the M, U, I, O and L keys |

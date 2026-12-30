@@ -12,7 +12,8 @@ levels and slots were test edits, with quick saves and autosaves off.
 What was learned:
 
 - **A slow computer without load**: stop and continue the program in short bursts (SIGSTOP, SIGCONT). 27 to 47% of the map's passes were then late,
-  where 26 busy programs gave only a few. L, Tab and the M, O, U and I keys still judge by time.
+  where 26 busy programs gave only a few. (L, Tab and the M, O, U and I keys judged by time too,
+  until [issue 1946](2026-12-30-enter-on-a-chosen-foe.md).)
 - **While a save loads**, 21 presses where the log stands told the Loader nothing, so its size stayed as it was.
 - **Sides in Wake** (creature +15h): the party 0, what it summons 4, foes 7. A rule that asks "the same side?" has to take 4 for 0:
   `friend_or_foe`, Mass Charm and now Prayer (834BEh gives a thing's side so).

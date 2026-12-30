@@ -13,7 +13,7 @@
 - [Every mundane armour piece](#every-mundane-armour-piece)
 - [The mod's new items](#the-mods-new-items): [carried lights](#carried-lights), [prices](#prices), [the Warden's Plate](#the-wardens-plate),
   [the Chitinward](#the-chitinward), [Bracers of Defense](#bracers-of-defense), [robes](#robes), [icons and names](#icons-and-names),
-  [Alagorn's stories](#alagorns-stories), [Pehtucl's chest](#pehtucls-chest)
+  [Algernon's stories](#algernons-stories), [Pehtucl's chest](#pehtucls-chest)
 - [Items against acid](#items-against-acid): [chest](#chest), [arms and legs](#arms-and-legs),
   [weapons](#weapons-held)
 
@@ -248,7 +248,7 @@ In this game you wear gloves in a hand, as you do a shield.
 | ![](docs/items/lantern-of-continual-darkness.png) | Lantern | ***Lantern of Continual Darkness*** | [magical darkness](PLAYER-GUIDE.md#magical-darkness) all around its wearer, day and night: everyone in it has −4 to hit and is 4 easier to hit, and nobody can shoot in or out, or backstab | worn by the **false patriarch** of House Tsalaxa on the Grey Isles' Merchants' Isle, in his true form |
 | ![](docs/items/obsidian-necklace.png) | Neck | Obsidian Necklace | Disintegrate, cast from the USE screen (7 charges) | the Troop Leader |
 | ![](docs/items/iron-necklace.png) | Neck | Iron Necklace | Fireball, cast from the USE screen (12 charges) | the Hermit |
-| ![](docs/items/golden-torque.png) | Neck | Golden Torque | none, though Alagorn says that you take on its maker's morals while you wear it. It is metal, so the Wand of Metal Detection points to whoever carries it | — (nobody has it) |
+| ![](docs/items/golden-torque.png) | Neck | Golden Torque | none, though Algernon says that you take on its maker's morals while you wear it. It is metal, so the Wand of Metal Detection points to whoever carries it | — (nobody has it) |
 | ![](docs/items/golden-torque.png) | Neck | ***Judge's Collar*** | no magic: a broad gold collar, worth 18,000 ceramic pieces. It is metal, so the Wand of Metal Detection points to whoever carries it | carried by the **Meorty** with Last Word |
 | ![](docs/items/ulars-collar.png) | Neck | ***Ular's Collar*** | DEX +3 while worn; leather and bone claws, no metal | **Ular Lael** gives it to you in Draj if you help her catch the white jaguar, or if you talk her out of the hunt or beat her ([the white jaguar](PEOPLE.md#the-way-through-draj)) |
 | ![](docs/items/light-of-dawn.png) | Finger | Light of Dawn | Dismissal, cast from the USE screen (no charges in its data); on a finger it shines blue-white, as far as a lantern ([carried lights](#carried-lights)) | on the ground, in Balkazar's region |
@@ -547,9 +547,9 @@ The game has room for 15 letters, so it shortens some names: **RING/PROTECTION**
 
 ![Shadowseeker's item box in the game: 22000, Detect Invisibility's icon, "Metal +1 Shadowseeker", 1D6+1/1D8+1](docs/shadowseeker-box.png)
 
-### Alagorn's stories
+### Algernon's stories
 
-Alagorn in the Painted Badlands knows a story for almost every magic item. Bring the item, and choose its kind in the talk. Under **Weapons or Armor**, choose **Arena weapons** for cahulaks, lotulis, double spears and trikals, and **Missile weapons** for Windlash, Dunesong, Skycutter, javelins, darts and spell arrows.
+Algernon in the Red Sands Plateau knows a story for almost every magic item. Bring the item, and choose its kind in the talk. Under **Weapons or Armor**, choose **Arena weapons** for cahulaks, lotulis, double spears and trikals, and **Missile weapons** for Windlash, Dunesong, Skycutter, javelins, darts and spell arrows.
 
 Celgor's scrolls have no story. All bracers share one, and so do the rings and the cloaks of protection.
 

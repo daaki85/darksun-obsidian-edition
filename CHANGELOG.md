@@ -69,7 +69,21 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Fixed: the game** (both games): told to strike a foe further off, the game walks to the free square beside it that is nearest in a straight
   line, and wrote NO PATH FROM HERE if nobody could get to that one. It now takes the nearest square there is a way to (`foeways.py`,
   `SHARED_foe_ways`).
-- **Fixed: the combat log** (both games): the line that tells why Enter did nothing was sometimes missing after NO PATH FROM HERE.
+- **Fixed: the combat log** (both games): the line that tells why Enter did nothing was sometimes missing after NO PATH FROM HERE, and on a
+  busy computer it could come before a blow that then landed. It now waits until the map's loop has run a few times too (`targeting.PASSES`).
+- **Fixed: both helpers**: M, U and I always close the screen they opened. The map's loop can run once more before that screen comes up, and the
+  helper had then forgotten which key it was (`overhead_next`).
+
+**Algernon, a mastyrial's healing and Hadra's quest** (branch `claude/sage-mastyrial-hadra`; issues 1947 to 1950, from Codex's playtest)
+
+- **Fixed** (Shattered Lands, 1947): Algernon's goodbye offered his only wand and the obelisk gem at every visit after he had given them. It was so in the
+  original game. The first offer is unchanged (`scriptfixes`, GPL 211 at 5F6h).
+- **Fixed** (Shattered Lands, 1948): his list of things to ask about has the items' names: Swiftbite (it said Swift Bite), Dark Flame, Terror Blade, Blackmace, Drake
+  Armor, Shimmer Armor and Grey's Scale (`alagorn.REPLIES`).
+- **Fixed: the logs** (1949): the 3 HP that a mastyrial heals twice a round read "from Poison (30 damage)", or from whatever spell had just been cast. The line now says
+  "Mastyrial regenerates 3 HP". In both games, no healing is put down to a monster's poison.
+- **Docs** (1950): the people page says that **Hadra's brother** ends at Hadra's camp in the Far Sands, as the Journal has it.
+- **Docs**: the manual calls the sage of the Red Sands Plateau Algernon, as he calls himself in the game. It said Alagorn (the code's modules keep that name).
 
 **A press on the combat log, and Prismatic Sphere's name** (branch `claude/log-press-and-sphere`; Recompiled's issue 497, issues 1939 and 1943)
 
@@ -175,6 +189,8 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   Asked whose the gem was, he says that Semyon is back in the pens or dead, as Dinos does, or that he last saw him chained in the arena.
 - **Fixed** (both games): a person whose walk the party has blocked goes on after 4 game seconds, not 30.
 - **Fixed** (Shattered Lands): the gem given to Mirlon in his talk went into Merzol's pack.
+- **Fixed** (Shattered Lands): asked for the gem back by somebody with a full pack, he lost it (#1951). It goes to the next member with room, or
+  stays with him until the party asks again.
 - **Dev**: `mirlon.py`, `stuckwalk.WAY_SHUT`. [Played](playtest/logs/2026-12-30-mirlon-after-pehtucl.md).
 
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)

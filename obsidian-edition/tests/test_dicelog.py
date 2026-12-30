@@ -683,7 +683,7 @@ class PsionicBookTests(unittest.TestCase):
         self.assertEqual(log.effect_changes(60.0), ["Inertial Barrier ends on Dag"])
 
     def test_mind_bar_against_domination(self):
-        for face, end in ((20, "stopped"), (80, "not stopped")):
+        for face, end in ((20, "stopped"), (75, "stopped"), (76, "not stopped"), (80, "not stopped")):
             log = make_game()
             set_effects(log, [(0x29, 0x29, game.MIND_BAR_EFFECT, 167)])
             log.game.spell_name = lambda spell: "Domination"
@@ -692,6 +692,17 @@ class PsionicBookTests(unittest.TestCase):
             line = log.describe(e)[0]
             self.assertTrue(line.startswith("Mountain Stalker's Mind Bar stops 75 in 100 against Domination: d100 = "), line)
             self.assertTrue(line.endswith("-> " + end), line)
+
+    def test_mind_bar_with_an_amulet(self):
+        """Against Domination the Amulet of Magic Resistance's 15 adds to Mind Bar's 75, as in the games."""
+        for roll, end in ((90, "stopped"), (91, "not stopped")):
+            log = make_game()
+            set_effects(log, [(0x29, 0x29, game.MIND_BAR_EFFECT, 167)])
+            log.game.spell_name = lambda spell: "Domination"
+            log.game.wears_type = lambda creature, item_type, slot: item_type == game.MR_AMULET_TYPE
+            self.assertEqual(log._magic_resistance(0x29, 158, roll, 9),
+                             ["Mountain Stalker's Mind Bar stops 90 in 100 (+15 Amulet of Magic Resistance) against "
+                              f"Domination: d100 = {roll} -> {end}"])
 
     def test_energy_containment(self):
         log = make_game()
@@ -3760,6 +3771,30 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual(log.hp_changes(2.1), ["  Mountain Stalker regains 3 HP, as a mastyrial does each round, now 33 HP"])
         self.assertEqual(log.unhurt(2.1 + dicelog.HIT_WAIT, force=True),
                          ["  Mountain Stalker takes none of the 9 damage: crushing weapons can't hurt a mastyrial"])
+
+    def test_a_poison_heals_nobody(self):
+        """A mastyrial's 3 HP are its body's, not "from Poison (30 damage)" (issue 1949); others' HP aren't a poison's either."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 30)
+        log.hp_changes(0.5)
+        log._spell_cast(177, 1.0)
+        struct.pack_into("<h", m, stalker, 33)
+        self.assertEqual(log.hp_changes(1.1), ["  Mountain Stalker now 33 HP (+3)"])
+        struct.pack_into("<H", m, stalker + dicelog.CREATURE_KIND, 11)
+        log._tables = types.SimpleNamespace(properties=[1 << monsters.MENDS_BIT if k == 11 else 0 for k in range(monsters.KIND_COUNT)])
+        struct.pack_into("<h", m, stalker, 36)
+        self.assertEqual(log.hp_changes(1.2), ["  Mountain Stalker regenerates 3 HP, now 36 HP"])
+        struct.pack_into("<h", m, stalker, 44)
+        log._spell_cast(FIREBALL, 1.3)
+        log.hp_changes(1.3)
+        struct.pack_into("<h", m, stalker, 47)
+        self.assertEqual(log.hp_changes(1.4), ["  Mountain Stalker regenerates 3 HP, now 47 HP"])  # (any spell on)
+        struct.pack_into("<h", m, stalker, 28)
+        log.hp_changes(1.5)
+        struct.pack_into("<h", m, stalker, 36)
+        self.assertEqual(log.hp_changes(1.6), ["  Mountain Stalker regains 8 HP from Fireball, now 36 HP"])  # (not its 3)
 
     def talks(self):
         """A log, who the game says is talked to ([name]), and a conversation with these portraits."""

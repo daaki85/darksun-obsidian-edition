@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import alagorn, gpl, icons, tome
+from dsloader import alagorn, gpl, icons, kalzith, tome
 from dsloader.kalzith import _Script
 
 GOTO, MENU, SET, TEST, IF_NOT, END_IF, RETURN, BACK = 0x64, 0x48, 0x16, 0x18, 0x3E, 0x67, 0x15, 0x19
@@ -381,7 +381,38 @@ class RetoldTests(unittest.TestCase):
         sets = [o.at for o in old_ops if o.code == SET]
         self.assertEqual(jumps_back, [old_ops[1].at] + sets)  # (after the menu; after each story's lines)
         self.assertEqual(alagorn.retold(out, FIELDS), out)  # (once only)
-        self.assertEqual(alagorn.retold(alagorns(), FIELDS), alagorns())  # (a script without them: as it is)
+        named = alagorn.retold(alagorns(), FIELDS)
+        self.assertIn("  Dark Flame", list(gpl.strings(gpl.decode(named, FIELDS))))  # (a reply alone)
+        plain = alagorns(kinds=alagorn.KINDS[1:])
+        self.assertEqual(alagorn.retold(plain, FIELDS), plain)  # (a script without them: as it is)
+
+
+@unittest.skipUnless(os.environ.get("DSUN_GPLDATA"), "needs the game's GPLDATA.GFF (DSUN_GPLDATA)")
+class GameNamesTests(unittest.TestCase):
+    """The replies naming an item have the item's name (issue 1948), and his goodbye offers nothing (issue 1947)."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.environ["DSUN_GPLDATA"], "rb") as f:
+            cls.data = f.read()
+        chunks = kalzith.read_gff(cls.data)
+        cls.fields = next(v for k, v in chunks.items() if k[0] == "GPLX")[gpl.FIELD_TYPES_AT:]
+        cls.out = kalzith.script_chunks(cls.data)
+
+    def test_replies(self):
+        said = set()
+        for number in {alagorn.SCRIPT, alagorn.OTHER_SCRIPT, *alagorn.COPY_OF.values()}:
+            said |= {r["text"][1] for op in gpl.decode(self.out[("GPL ", number)], self.fields) if op.code == MENU
+                     for r in op.args[0]["replies"]}
+        for old, new in alagorn.REPLIES.items():
+            self.assertNotIn(old, said)
+            self.assertIn(new, said)
+            self.assertIn(new.strip().encode(), self.data)  # (the game's table of names)
+
+    def test_goodbye(self):
+        ops = {op.at: op for op in gpl.decode(self.out[("GPL ", alagorn.TALK)], self.fields)}
+        self.assertEqual((ops[0x5F6].code, ops[0x5F6].args), (GOTO, [("n", 0x5F9)]))
+        self.assertEqual(ops[0x670].args, [("n", 0x681)])  # (the first meeting's offer stays)
 
 
 class OwnPartsTests(unittest.TestCase):

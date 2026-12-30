@@ -488,7 +488,7 @@ class PowerTests(unittest.TestCase):
         """75 in 100 against Domination and Mass Domination, whatever the creature's own magic resistance; against a spell
         of the mind that much more than its own; and its own alone against the rest, or without the power."""
         for held, spell, mind, chance in (
-                (True, "domination", 0, 75), (True, "mass", 0, 75), (False, "domination", 0, 20), (True, "ballistic", 0, 20),
+                (True, "domination", 0, 76), (True, "mass", 0, 76), (False, "domination", 0, 20), (True, "ballistic", 0, 20),
                 (True, "ballistic", 0x24, 95), (False, "ballistic", 0x24, 20)):
             m = Machine(which, which.resist)
             if held:
@@ -498,6 +498,29 @@ class PowerTests(unittest.TestCase):
             m.mu.mem_write(0x68000 + 0x100 + which.sheet_size * ME + which.resistance, bytes([20]))
             m.word(*((0x4400, 0x30 + 32 * spell + 0x11) if which is Sl else (0x4800, 0x11)), mind)
             self.assertEqual(m.call(which.resist, ME, spell, 9) & 0xFF, chance, (held, spell, mind))
+
+    @each_game
+    def test_mind_bar_rolls(self, which):
+        """A d100 of 75 is stopped and 76 passes: the games ask for a roll under the number, so it is 76."""
+        compare, stopped, passes = (0x79BEC, 0x79BF0, 0x79BF5) if which is Sl else (0x66EEE, 0x66EF2, 0x66EF6)
+        for roll, end in ((1, stopped), (75, stopped), (76, passes), (100, passes)):
+            m = Machine(which, which.resist)
+            m.effect("bar", ME)
+            chance = m.call(which.resist, ME, which.power["domination"], 9) & 0xFF
+            m = Machine(which, compare)
+            m.reg(CS=CODE, SS=SS, SP=0x800, BP=0x900, AX=chance, DX=roll)
+            self.assertEqual(m.run(compare, stopped, passes), end, roll)
+
+    def test_mind_bar_meets_only_the_dominations(self):
+        """The sequel's test for powers: the two go to Mind Bar's roll, if they touch the mind; the others go on."""
+        if not os.environ.get(Wake.env):
+            self.skipTest("needs the sequel's files")
+        for spell, mind, end in ((255, 1, 0x84750), (256, 1, 0x84750), (255, 0, 0x8471E), (254, 1, 0x8471E), (257, 1, 0x8471E)):
+            m = Machine(Wake, 0x84730)
+            m.word(0x6000, 0x208, mind)
+            m.word(SS, 0x908, 0x200, 0x6000)
+            m.reg(CS=CODE, DS=DS, SS=SS, SP=0x800, BP=0x900, SI=spell)
+            self.assertEqual(m.run(0x84730, 0x84750, 0x8471E), end, (spell, mind))
 
 
 if __name__ == "__main__":

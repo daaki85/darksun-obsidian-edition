@@ -1850,7 +1850,9 @@ The code sits in the programs' own bytes: routines of the game's written shorter
 - **Energy Containment** (p. 52): the save's d20 is doubled against fire, cold and electricity, for whoever has the power
   alone (all others: [DEX](#fire-cold-and-electricity-dex-instead-of-a-doubled-d20)). Made, no damage; failed, half. Ten rounds, by the
   spell's record (`energy_containment_time`; the book gives no length for its price, the ten are ours).
-- **Mind Bar** (p. 88): its 75% also meets Domination and Mass Domination, which the test for powers skipped.
+- **Mind Bar** (p. 88): its 75% also meets Domination and Mass Domination, which the test for powers skipped. Both
+  games resist on a d100 *under* the number, so the code asks for 76. A creature's own magic resistance, and Mind Bar's 75 against
+  spells, keep the games' way: one in 100 less than they say.
 - **Control Body** (p. 43): -6 to hit for a creature under effect 10 (the sequel's 20) from this power, not from a charm.
 - **Life Draining** (p. 52): the user's wounds first, then extra hit points for an hour, 10 at most. The new effect takes the old
   one's place, so its amount holds what was over already. The game's own way gives the amounts of all the target's Extra Hit Points

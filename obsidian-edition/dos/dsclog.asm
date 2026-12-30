@@ -25978,7 +25978,7 @@ panel_tick:
         call bios_now                   ; (the map's main loop ran: L_ON_MAP; no screen of MAP_KEY's up)
         mov [cs:map_tick], ax
         mov byte [cs:qs_saving], 0
-        mov byte [cs:overhead], 0
+        shr word [cs:overhead], 8       ; (the map's main loop ran: OVERHEAD_NEXT, then none)
         call spread_tick
         cmp word [cs:panel_on], 0
         je .off
@@ -26984,6 +26984,7 @@ KEY_ESCAPE  equ 0x011B
         SHARED_map_key
 mk_read db 0                    ; (1 when MAP_KEY's key is being read, 0 when peeked at)
 overhead db 0                   ; ('m', 'u' or 'i': the screen its key opened, 0 none)
+overhead_next db 0             ; (what OVERHEAD is after one more pass of the map's main loop)
 
 our_key:                                ; AX a key: CF set (and counted) if it is one of ours
         call fl_space
