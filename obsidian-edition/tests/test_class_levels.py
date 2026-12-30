@@ -85,7 +85,7 @@ class ClassLevelTests(unittest.TestCase):
             bands = [first for first, _ in tables.RAV_SAVE_BANDS[SAVE_ROW[cls]]][1:]
             rows = self.rows(cls)
             with self.subTest(cls=cls):
-                self.assertEqual([n for n in rows if "Better saves" in rows[n]["What is new"]],
+                self.assertEqual([n for n in rows if "Your saves get better" in rows[n]["What is new"]],
                                  [n for n in bands if n in rows])
 
     def test_new_spell_levels(self):
@@ -93,7 +93,7 @@ class ClassLevelTests(unittest.TestCase):
             rows, known = self.rows(cls), 0
             for level, row in rows.items():
                 now = sum(1 for n in slots[level - 1] if n) if level <= len(slots) else known
-                new = re.search(r"Spells of level (\d+)", row["What is new"])
+                new = re.search(r"spells of level (\d+)", row["What is new"])
                 with self.subTest(cls=cls, level=level):
                     self.assertEqual(int(new[1]) if new else None, now if now > known else None)
                 known = now
@@ -109,9 +109,20 @@ class ClassLevelTests(unittest.TestCase):
                     self.assertEqual(row["Attacks, chosen weapon"], text(chosen))
                     self.assertEqual(row["Attacks, other weapons"], text(other))
 
+    def test_a_rangers_bow(self):
+        shots = {n: tuple(map(int, m.groups())) for n, row in self.rows("ranger").items()
+                 if (m := re.search(r"bow (\d) times a round, instead of (\d)", row["What is new"]))}
+        self.assertEqual(shots, {7: (3, 2), 13: (4, 3)})
+
+    def test_whole_sentences(self):
+        for cls in CLASSES:
+            for level, row in self.rows(cls).items():
+                with self.subTest(cls=cls, level=level):
+                    self.assertRegex(row["What is new"], r"^$|^(You|Your|While you) .*\.$")
+
     def test_a_gladiators_armour(self):
         better = {n: int(m[1]) for n, row in self.rows("gladiator").items()
-                  if (m := re.search(r"AC (\d) better", row["What is new"]))}
+                  if (m := re.search(r"AC is (\d) better", row["What is new"]))}
         self.assertEqual(better, {n: n // 5 for n in range(5, 27, 5)})
 
 

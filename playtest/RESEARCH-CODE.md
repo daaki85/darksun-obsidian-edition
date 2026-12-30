@@ -367,6 +367,8 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   the program with `DS_WIDE=0` for it. The sequel's `ravgo.py` and `ravfight.py` don't follow the program (the
   party walked but they read it standing still, 2026-12-20): walk with `ravclick_recomp.py` clicks (the plain arrow up
   the street meets Tyr's thieves) and fight with Computer Control on the USE screen.
+- **The distance test (80h) needs a variable first** (2026-12-30, logs/2026-12-30-mirlon-after-pehtucl.md): with an object's number as its first
+  argument it finds nobody and always gives 999, as if the other one were dead. Give it `137, 37` (who talks) or `137, 38` (whose trigger).
 - **In a death's script the dying one still counts as near** (2026-12-27, logs/2026-12-27-headquarters-assault.md): the distance test (80h)
   finds it. Set a sight watch (1Bh) on the leader (local big number 37) and look in its script, on the next pass. A fight's end (event F461h in
   Wake) comes only from a fight: a foe killed by one shot from outside brings its death (F460h) alone.

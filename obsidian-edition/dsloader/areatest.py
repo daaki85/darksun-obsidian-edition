@@ -33,6 +33,7 @@ RECORDS = {"sl": 0x42CC, "wotr": 0x40C0}  # DS: the far pointer to the triggers'
 HEADS = {"sl": 0x377E, "wotr": 0x3C10}  # their lists' segment, from the load segment
 BOXES, FREE = 0x09, 0x30 + 0x32D  # the box list's head and the free list's, in that segment
 SIZE, PLACE, NEXT, NONE = 13, 4, 0x0B, 0xFFFF  # (a record; its column and row; the next one)
+RUN, ARRIVED = 1, 2  # Test.ran, a saved number: left by the test's script, then by the watch, for a save made after
 ROUND = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))
 # The player's saves while a test runs, on the disk too: a Loader ended before its test (a power cut) leaves
 # them here, and the next one puts them back (recover, #1469).
@@ -111,6 +112,16 @@ def write(folder, game_name, layouts, file, square, hour=DEFAULT_HOUR, on=()):
     return path
 
 
+def unused(chunks, game_name, taken):
+    """A saved number that no script in CHUNKS, no map, no part of the Loader and none of TAKEN has, or None."""
+    scripts = [data for (kind, _), data in chunks.items() if kind in gpl.SCRIPT_TYPES]
+    fields = next((data[gpl.FIELD_TYPES_AT:] for (kind, _), data in chunks.items() if kind == "GPLX"), b"")
+    used = {n for data in scripts for kind, n in areastory.variables(gpl.decode(data, fields)) if kind == areastory.NUMBER}
+    left = (areastory.POOLS[game_name] - set(areastory.CLOCK_WORDS[game_name].values()) - used - set(taken)
+            - set(areastory.reservations(game_name)))
+    return max(left, default=None)
+
+
 def ring(col, row):
     """The squares round (COL, ROW), always as many: by the map's edge the spare ones share a square."""
     squares = [(col + dx, row + dy) for dx, dy in ROUND
@@ -129,6 +140,7 @@ class Test:
         layout = json.loads((areas.LAYOUTS / self.game / self.file).read_text(encoding="utf-8"))
         self.values = words(layout, self.game, plan["on"])
         self.number = None  # the script's
+        self.ran = None  # the saved number that the script makes RUN
         self.clock = None  # the game's, as last seen: it goes back when a save is loaded
         self.moved = False
         self.last = None  # the leader's square at the last pass
@@ -144,7 +156,9 @@ class Test:
         raw = path.read_bytes()
         chunks = gff.read_gff(raw)
         self.number = 1 + max(n for kind, n in chunks if kind == "GPL ")
-        chunks["GPL ", self.number] = script(self.area, self.square, self.values)
+        self.ran = unused(chunks, self.game, self.values)
+        told = {} if self.ran is None else {self.ran: RUN}
+        chunks["GPL ", self.number] = script(self.area, self.square, {**self.values, **told})
         gff.write_atomic(str(path), gff.write_gff(raw, chunks))
 
     def keep_saves(self, folder):
@@ -175,16 +189,27 @@ class Test:
     def watch(self, log):
         """A pass of the dice log, with a game loaded: the eight squares round the leader made to run the
         script, once for each save loaded. They follow the leader, once still, to another square:
-        a party spreads out after a load, or walks off before they are put."""
+        a party spreads out after a load, or walks off before they are put. Once the script has run they are
+        taken away: a move to another map drops them, but one on the same map leaves them, and they would send the
+        party back at every step (#1937). A save made after that has ARRIVED in it, and the party stays where it was."""
         gd = log.game
         if gd is None or self.number is None:
+            return
+        told = gd.number(self.ran) if self.ran is not None and gd.region() else 0
+        if told in (RUN, ARRIVED):
+            self._take(log, gd, *self._places(gd))  # (ARRIVED: put as this save was being loaded)
+            if told == RUN:
+                at = game.numbers_pointer(gd) + 2 * self.ran
+                with _writable(log, [(at, 2)]):
+                    gd.guest.write(at, struct.pack("<H", ARRIVED))
+            self.clock, self.moved = gd.game_time(), True
             return
         clock = gd.game_time()
         col, row = gd.leader_square()  # (the member walking in front, whose step alone sets such a box off)
         if clock is None or not gd.region() or not (0 < col < areas.COLS and 0 < row < areas.ROWS) or gd.in_combat():
             return
-        if self.clock is not None and clock < self.clock:
-            self.moved = False
+        if self.ran is not None or self.clock is not None and clock < self.clock:
+            self.moved = False  # (a save from before the test, whatever its hour)
         self.clock = clock
         still, self.last = self.last == (col, row), (col, row)
         records, heads = self._places(gd)
@@ -193,6 +218,8 @@ class Test:
             self._follow(log, gd, boxes, col, row)
         if self.moved or boxes:
             return
+        if self.ran is None and gd.region() == self.area:
+            return  # (every number is taken: nothing would tell when to take the boxes away. The party stays)
         if self._put(log, gd, records, heads, col, row):
             self.clock = self._set_hour(log, gd, clock)
             self.moved = True
@@ -238,6 +265,22 @@ class Test:
                 gd.guest.write(at, box)
                 gd.guest.write(heads + BOXES, struct.pack("<H", n))
         return True
+
+    def _take(self, log, gd, records, heads):
+        """The test's boxes off the map's list, their records free again."""
+        link = heads + BOXES  # (where the number of the record looked at stands)
+        for _ in range(512):
+            n = self._word(gd, link)
+            if n == NONE:
+                break
+            at = records + n * SIZE
+            if self._word(gd, at + 2) != self.number:
+                link = at + NEXT
+                continue
+            with _writable(log, [(link, 2), (at + NEXT, 2), (heads + FREE, 2)]):
+                gd.guest.write(link, gd.guest.read(at + NEXT, 2))
+                gd.guest.write(at + NEXT, gd.guest.read(heads + FREE, 2))
+                gd.guest.write(heads + FREE, struct.pack("<H", n))
 
     def _set_hour(self, log, gd, clock):
         """The clock moved on to the test's hour, and the maps' night flags with it."""

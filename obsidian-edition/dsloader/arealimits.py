@@ -22,6 +22,7 @@ class Usage:
     used: int
     limit: int
     hard: bool = True
+    tip: str = ""  # what the number counts, with the name it has in the game's files
 
     @property
     def level(self):
@@ -126,14 +127,18 @@ def measure(borrowed, region, chunks, edits):
     slots, size = BASE_CACHE[game]
     tiles = set(region[stock.ground, area]) - {0}
     usage = [
-        Usage("Draw list (ETAB + party)", len(rows) + PARTY, DRAW[game]),
-        Usage("Map things (busiest view + party)", peak(rows, game) + PARTY,
-              (272 if game == "sl" else 271) + PARTY),
+        Usage("Objects on the map, with the party", len(rows) + PARTY, DRAW[game],
+              tip="Everybody and everything placed on the map (its ETAB rows, the game's draw list), and four party members."),
+        Usage("Objects on one screen, with the party", peak(rows, game) + PARTY,
+              (272 if game == "sl" else 271) + PARTY,
+              tip="The most that can be on the screen at once, where the map is most crowded."),
         # (areatiles.fold has put the likest together already: the map's own count is told)
-        Usage(f"Tile numbers (above {areatiles.ROOM}, tiles that look alike share one)", len(tiles) + len(borrowed.folded), 255),
-        Usage("Pictures (estimated)", slots + len(pictures), 300, len(required) + PARTY > 300),
-        Usage("Store bytes (estimated)", size + sum(pictures.values()), STORE[game],
-              sum(required.values()) > STORE[game]),
+        Usage("Different ground tiles", len(tiles) + len(borrowed.folded), 255,
+              tip=f"The tile numbers used. Above {areatiles.ROOM}, tiles that look alike share a number."),
+        Usage("Different pictures (estimated)", slots + len(pictures), 300, len(required) + PARTY > 300,
+              tip="The pictures of walls, people and things that the game keeps ready while the party is on this map."),
+        Usage("Picture memory in bytes (estimated)", size + sum(pictures.values()), STORE[game],
+              sum(required.values()) > STORE[game], "The room those pictures take in the game's picture store."),
     ]
     # The store keeps both kinds by number alone, walls first, so the second of two alike is never drawn
     # (the cursed ruins' wyverns, picture 1204, against area 12's fifth wall: played, 2026-12-25).
@@ -141,8 +146,9 @@ def measure(borrowed, region, chunks, edits):
     if clash:
         usage.append(Usage("Creatures and things with a wall's picture number", len(clash), 0, False))
     if creates:
-        usage.append(Usage("Draw list with possible script additions",
-                           len(rows) + PARTY + len(creates), DRAW[game], False))
+        usage.append(Usage("Objects, with all that scripts may add",
+                           len(rows) + PARTY + len(creates), DRAW[game], False,
+                           "The first line, and everybody and everything that the map's script (MAS) can put on it."))
     # The game runs the common master before either end of a doorway.
     common = gpl.decode(chunks.get(("MAS ", 99), b""), b"")
     for n in dict.fromkeys([area, *(door["from"] for door in areas.doors(layout))]):
@@ -151,14 +157,19 @@ def measure(borrowed, region, chunks, edits):
             ops = gpl.decode(master, b"")
         hooks = sum(op.code in HOOKS for op in common + ops)
         rectangles = sum(op.code == 0x6a for op in ops)
-        usage.append(Usage(f"Area {n} triggers ({rectangles} walk-in)", hooks, 200))
-        usage.append(Usage(f"Area {n} MAS (bytes)", len(master), 11774))
+        usage.append(Usage(f"Triggers on area {n} ({rectangles} to walk into)", hooks, 200,
+                           tip="Places, people and things on the map that start a script."))
+        usage.append(Usage(f"Size of area {n}'s main script", len(master), 11774,
+                           tip=f"The script that sets the map up when the party arrives (MAS {n}), in bytes."))
     if areas.doors(layout):
         travel = 80 if game == "sl" else 39
-        usage.append(Usage(f"Doorway GPL {travel} (bytes)", len(chunks["GPL ", travel]), 11774))
-    usage.append(Usage("Largest new GPL (bytes)", borrowed.largest_routine, 8192))
+        usage.append(Usage("Size of the script behind the doors", len(chunks["GPL ", travel]), 11774,
+                           tip=f"The game's script for moving between maps, with your doors in it (GPL {travel}), in bytes."))
+    usage.append(Usage("Size of your longest talk or script", borrowed.largest_routine, 8192,
+                       tip="The largest script made from this map's talks and triggers (GPL), in bytes."))
     # DOSBox in both games loaded sheets 16 down to 5 for a party
     # of four. Count identities, not ETAB rows. Distant actors may
     # never meet, so this is advisory.
-    usage.append(Usage("Distinct NPC sheets (whole map)", len(sheets), 12, False))
+    usage.append(Usage("Different character sheets on the map", len(sheets), 12, False,
+                       "People and creatures that share a sheet count once."))
     return usage

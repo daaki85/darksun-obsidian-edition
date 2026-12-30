@@ -1063,6 +1063,8 @@ who stands there, the ground and the doors.
 - **The camera set in memory** (`camera.py`, `teleport.py`) is drawn only after the pointer has moved a few times: `click.py 60
   150 none` two or three times, read the camera again, then work out the click. Parts left as they were are drawn anew by
   opening and closing the inventory (`xdotool key i`, then Escape).
+- **The eye on a person turns them grey**, in both games. A ring round the eye means that a click there does nothing: move a few
+  pixels until the figure is grey, then click. [A save in a test](logs/2026-12-30-test-from-here-reload.md)
 - **Test from here in Wake on Linux**: the stand-in `DOSBox.exe` must also swap `game.ins` for a one-track `data.cue`
   (as `ravstart.sh` writes it) in the configs it is given. Shift skips the intro.
   [Drawn doors](logs/2026-12-23-drawn-doors.md)

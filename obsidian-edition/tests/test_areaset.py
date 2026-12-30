@@ -110,6 +110,21 @@ class Sets(unittest.TestCase):
         self.assertTrue(any("Add two.json to the maps this one requires" in row for row in rows), rows)
         self.assertTrue(any("No map has this area number" in row for row in rows), rows)
 
+    def test_a_file_that_cant_be_read(self):
+        """It is named, and the other maps are checked without it (#1938)."""
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            paths = {name: Path(folder, name) for name in ("cut.json", "good.json", "list.json", "odd.json")}
+            for name, text in (("cut.json", '{"area":'), ("good.json", '{"area": 97}'), ("list.json", "[]"), ("odd.json", '{"area": "97"}')):
+                paths[name].write_text(text)
+            layouts, damaged = areaset.read(paths)
+        self.assertEqual((list(layouts), sorted(damaged)), (["good.json"], ["cut.json", "list.json", "odd.json"]))
+        rows = areaset.unread(damaged)
+        self.assertEqual([row.file for row in rows], [*damaged, ""])
+        self.assertIn("line 1 column 9", rows[0].text)
+        self.assertIn("between maps may be wrong", rows[-1].text)
+        self.assertEqual(areaset.unread({}), [])
+
     def test_the_isles_build_together(self):
         self.assertFalse(areaset.build(self.stocks["sl"], {
             name: areaset.json.loads(path.read_text()) for name, path in areaset.files("sl").items()}))

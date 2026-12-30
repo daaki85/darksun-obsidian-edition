@@ -8,7 +8,7 @@ from PIL import ImageTk
 from . import areacoast, areahouses, areawalls
 from .areaeditcliff import MARK, Cliffs
 from .areas import SQ
-from .editormenu import AMBER, GOLD, NIGHT, WELL
+from .editormenu import AMBER, GOLD, NIGHT, Page, WELL
 
 SHAPES = (
     ("Room", "room", "Drag a box for the floor. The walls go up round it."),
@@ -77,6 +77,9 @@ class Walls(Cliffs):
         self.active, self.picking = True, None
         self.fresh()
         window, panel = menu.dialog(editor.root, "Walls")
+        window.start = self.foot(window, panel)
+        page = Page(window, panel)  # (Wake's houses take more than a low screen has: #1938)
+        panel = page.body
         rows = [tk.Frame(panel, bg=NIGHT) for _ in KINDS]
         for frame in rows:
             frame.pack(pady=3)
@@ -105,9 +108,10 @@ class Walls(Cliffs):
             for child in body.winfo_children():
                 child.destroy()
             {"dungeon": self.dungeon, "ruins": self.brick, "houses": self.town}[self.kit](window, body)
+            page.fit()
             menu.show(window)
 
-        window.start, window.pick = self.foot(window, panel), pick
+        window.pick = pick
         pick(self.shape)
         return window
 

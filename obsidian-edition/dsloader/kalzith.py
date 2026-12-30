@@ -732,6 +732,8 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     out.update(kurzak.script_chunks(chunks, field_types, out))
     from . import kurzakweapons  # Kurzak, bribed, sells another weapon for a broken one (kurzakweapons.py): always
     out.update(kurzakweapons.script_chunks(chunks, field_types, out))
+    from . import mirlon  # Mirlon and the pens' others once Pehtucl is dead or Semyon free (mirlon.py): always
+    out.update(mirlon.script_chunks(chunks, field_types, out))
     from . import leftovers  # uses for the Sword Blank, a skull and Degula's Tear (leftovers.py): always
     out.update(leftovers.script_chunks(chunks, field_types, out, arms))
     from . import travel  # travel by the world map (travel.py): always. After whatever changes the edges' script

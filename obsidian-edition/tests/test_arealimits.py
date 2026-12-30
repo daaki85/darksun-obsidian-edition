@@ -46,9 +46,10 @@ class AreaLimits(unittest.TestCase):
                 chunks = {("MAS ", 1): hook * 200 + b"\x31",
                           ("MAS ", 99): areas._command(0x6e, 1, 80, -1) + b"\x31"}
                 usage = arealimits.measure(imports, region, chunks, edits)
+                self.assertTrue(all(u.tip for u in usage), usage)
                 slots, size = arealimits.BASE_CACHE[game]
                 self.assertEqual([u.used for u in usage[:6]], [6, 6, 2, slots+2, size+501, 201])
-                with self.assertRaisesRegex(ValueError, "triggers"):
+                with self.assertRaisesRegex(ValueError, "Triggers on area 1"):
                     arealimits.require_room(usage)
 
     def test_draw_list_includes_party_and_counts_every_shared_row(self):
@@ -67,7 +68,7 @@ class AreaLimits(unittest.TestCase):
                     if n + 4 <= count:
                         arealimits.require_room(usage)
                     else:
-                        with self.assertRaisesRegex(ValueError, "Draw list"):
+                        with self.assertRaisesRegex(ValueError, "Objects on the map"):
                             arealimits.require_room(usage)
 
     def test_only_sl_copies_replace_the_destination_wall_set(self):
@@ -93,7 +94,7 @@ class AreaLimits(unittest.TestCase):
                          ("BMP ", 20): bytes(arealimits.STORE[game] + 1)}
                 usage = arealimits.measure(imports, region, chunks, edits)
                 self.assertEqual(usage[3].used, arealimits.BASE_CACHE[game][0] + (2 if game == "sl" else 1))
-                with self.assertRaisesRegex(ValueError, "Store bytes"):
+                with self.assertRaisesRegex(ValueError, "Picture memory"):
                     arealimits.require_room(usage)
 
 

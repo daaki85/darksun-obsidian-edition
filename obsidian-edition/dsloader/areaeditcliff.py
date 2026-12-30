@@ -211,7 +211,7 @@ class Cliffs:
         """The window's Draw and Cancel. Gives what Draw does."""
         menu = self.editor.menu
         foot = tk.Frame(panel, bg=NIGHT)
-        foot.pack(pady=(12, 0))
+        foot.pack(side="bottom", pady=(12, 0))
 
         def start():
             window.destroy()

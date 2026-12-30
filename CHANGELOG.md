@@ -114,6 +114,19 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Docs**: Superior Invisibility lasts through 15 blows, not one.
 - **Dev**: `psionicbook.py`, `dos/psionic_*.asm`, `dos/rav_psionic_*.asm`, `tests/test_psionic_book.py`.
 
+**Area editor: a test's save lets the party walk, and buttons stay in sight** (both games, branch `claude/test-from-here-reload`; #1937 and #1938)
+
+**Area editor: a test's save lets the party walk, and buttons stay in sight** (both games, branches `claude/test-from-here-reload` and `claude/area-editor-plain-words`; #1937 and #1938)
+
+- **Fixed**: a save made on the map during **Test from here** sent the party back to the start square at nearly every step once it was loaded again.
+  Now the party stays where you saved, and walks on. [Played](playtest/logs/2026-12-30-test-from-here-reload.md).
+- **Fixed**: on a low screen (1280x720) **Check area** hid Close and **Check all maps**, **Keys** hid Close and Wake's **Walls** hid Draw. The page scrolls and
+  the buttons stay. **Check all maps** names a file it can't read and checks the others. Wake's map name box says 1 to 15 characters.
+- **Changed**: **Check area** says what each limit is in plain words. Point at a line to see what it counts and its name in the game's files. A map with no
+  way in is told how to draw a doorway. Wake's **Rename** button is called **Map name**, as in the menu.
+- **Docs**: the guide opens with the person you'll make. Its first map has a place for Wake's person, says when Pillow is installed and how to get the eye.
+- **Dev**: `editormenu.Page`, the scrolling page that Area scripts had, is shared by the four windows.
+
 **Each class's levels in the manual** (both games, branch `claude/class-level-tables`; Daaki's ask, "it should show the classes leveling progression")
 
 - **Docs**: every class on the characters page has a table of its levels: XP, THAC0, attacks, better saves, weapon specs, spell levels and what else is
@@ -143,6 +156,15 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   8, now 42/37 HP`.
 - 1925, a Look window with 21/10 HP, was Dark Sun Recompiled's and is fixed there.
 - **Dev**: `wards.py`, `itemwatch.PutDown.in_shop`, `sell.shop_open`. [Played](playtest/logs/2026-12-30-five-playtest-faults.md).
+
+**Mirlon after Semyon's rescue and Pehtucl's death** (branch `claude/mirlon-after-pehtucl`; Daaki's report)
+
+- **Fixed** (Shattered Lands): with Pehtucl dead, Mirlon led the party to the empty room and wandered off. He now finds him gone there, with the
+  scene the game has for it, and stays; or the party tells him first ("Pehtucl is dead."). A party that gave him the gem can then have it back.
+  Asked whose the gem was, he says that Semyon is back in the pens or dead, as Dinos does, or that he last saw him chained in the arena.
+- **Fixed** (both games): a person whose walk the party has blocked goes on after 4 game seconds, not 30.
+- **Fixed** (Shattered Lands): the gem given to Mirlon in his talk went into Merzol's pack.
+- **Dev**: `mirlon.py`, `stuckwalk.WAY_SHUT`. [Played](playtest/logs/2026-12-30-mirlon-after-pehtucl.md).
 
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
 
