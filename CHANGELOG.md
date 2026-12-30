@@ -84,6 +84,8 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
 - **Fix**: the rewritten texts were too tall for their panels, which would have dropped their last sentence, on weapons. The races they need are now
   written shorter ("not dwarf or mul"), and `test_creation_panel_fit` measures the classes too.
+- **Fixed**: the words of a reward in the middle of a talk stood under the speaker's portrait. They have the game's stone sun, as its own quests'
+  do: Dinos's vulture and the Tari Guardian's skull as well (`pensasks.reward`).
 
 **Each class's levels in the manual** (both games, branch `claude/class-level-tables`; Daaki's ask, "it should show the classes leveling progression")
 

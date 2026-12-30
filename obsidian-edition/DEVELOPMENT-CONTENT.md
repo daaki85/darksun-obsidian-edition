@@ -1967,7 +1967,8 @@ to the pens) sets 757 with none made. Once on the rack it is the game's own,
 kept and saved as any item. Once a party member carries it (any of its three
 item lists, or a bag in one), `semyon.found` sets flag 758, and his menu has "We found what was
 in that crate." (shown with 756 and 758 set, and the reward not paid). It pays each member 250 XP
-(`FOUND_XP`, as much as the game gives for letting him into the Alliance), with the reward's sound (53) just before
+(`FOUND_XP`, as much as the game gives for letting him into the Alliance), in the narration's own box (2Ah: the stone sun for
+a portrait, as the game's reward routine and the Tari chief's talk have it, `pensasks.reward`), with the reward's sound (53) just before
 it, once: bit 12 of word 239 (`semyon.PAID`, beside the [leftover items](#the-games-script-bugs)' bits, since all
 808 flags are taken) is set first, and the reply is gone after. A save where he had his word before still pays once.
 The journal's quest is open until he is told, and over once he is dead or the party has left the pens, with the weapon or without it.

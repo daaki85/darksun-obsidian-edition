@@ -203,7 +203,7 @@ def watch(gd) -> bool:
 def conversation(thornwall: bool = True) -> bytes:
     """Semyon's conversation in the pens (script SCRIPT); with THORNWALL (the world's magic items
     on: the rack's Thornwall, worldgear.MAGIC), his tip about the crate, and his word and the reward once it's found."""
-    from . import areastory, leftovers  # (they import this one)
+    from . import areastory, pensasks  # (they import this one)
     s = _Script()
     met = ("var", 0x8D, MET)
 
@@ -219,7 +219,7 @@ def conversation(thornwall: bool = True) -> bytes:
         areastory.set_bit(s, *PAID, True)
         s.say("So that's what had the guards so nervous!")
         s.page()
-        leftovers.reward(s, FOUND_XP)
+        pensasks.reward(s, FOUND_XP)
         s.op(PORTRAIT_OP, ("n", PORTRAIT))  # (the reward's narration took his portrait away)
         s.say("A weapon like that is wasted on Draj's templars. Put it to good use when we break out.")
 
