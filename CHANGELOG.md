@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
+
+- **Fixed**: Celgor's shop in the slave pens left the talk's box empty unless a scroll was sold (since 3.0.1). Three of the games' own talks did the same:
+  Kel's in the Elven Caravan once he has sold out, and in Wake of the Ravager the road traders' and the jann leader's when given nothing. Each has a line now.
+- **Dev**: `kalzith.shop`, a repair of GPL 25 (`scriptfixes`), detours in the sequel's GPL 43 and 54 (`ravscripts`). [Played](playtest/logs/2026-12-30-words-after-a-shop.md).
+
 **The sound of a quest's experience, whenever a quest pays** (both games, branch `claude/quest-reward-sound`; Daaki's find)
 
 - **Fixed**: water for Semyon paid 750 experience without the reward's sound. The game skips a sound while one of a higher priority plays, and

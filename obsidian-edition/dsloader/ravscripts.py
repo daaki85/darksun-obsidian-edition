@@ -999,6 +999,19 @@ SCRIPT_DETOURS += (
     scriptfixes.Repair(46, 0x1D50, _PTAR_GIVES,
                        _test("(", ("var", 141, 114), "+", ("var", 141, 91), ")", "==", ("n", 0)), "ptar_nothing_to_give"),)
 
+# A shop clears the talk's box when it closes, and two talks said nothing after it: their menu stood under an empty box.
+# The road's traders (GPL 43) say their own words from elsewhere in the talk; the leader of the jann (GPL 54), given
+# nothing in the window for gifts (or nothing he may keep: local 43, he has said why), asks what else there is.
+TRADER_ASKS, JANN_ASKS = "What else might you require?", "Is there anything else?"
+_TRADE, _GIFTS = bytes.fromhex("24892715"), _test(("var", 135, 18), ">", ("var", 135, 26))
+_NO_GIFT, _NO_GIFT_PLACES = _code(
+    _test("(", ("var", 135, 18), "<=", ("var", 135, 26), ")", "and", "(", ("var", 142, 43), "!=", ("n", 1), ")"), "if",
+    gpl.encode_op((scriptfixes.PRINT, [("n", scriptfixes.TALK), ("str", JANN_ASKS)])), "endif", _GIFTS)
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(43, 0x647, _TRADE, _TRADE[:-1] + gpl.encode_op(
+        (scriptfixes.PRINT, [("n", scriptfixes.TALK), ("str", TRADER_ASKS)])) + _TRADE[-1:], "road_trader_speaks"),
+    scriptfixes.Repair(54, 0x1F6F, _GIFTS, _NO_GIFT, "jann_no_gift", _NO_GIFT_PLACES))
+
 # Asquir pays 250 XP for each Charisma check that calms him, fifteen questions in all, and only some of them stop
 # being asked: the rest paid at every visit. Each pays once now, by a bit of its own in ASQUIR_CALMED (a number no
 # script uses); he is still rolled for and still answers. The check's award routine reads the question's bit.

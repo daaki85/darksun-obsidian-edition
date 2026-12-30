@@ -97,6 +97,7 @@ def _through_71(field: int) -> str:
     return "b18025" + "0247" + f"{field:02x}"
 
 TEST, IF, ELSE, ENDIF, PRINT, TAKE = 0x18, 0x3E, 0x3F, 0x67, 0x4F, 0x5C
+TALK = 115  # (the window a character's words are printed in; the story's own is 98)
 ACTOR = ("var", 0x89, 0x25)  # the character acting
 READ_LANGUAGES = 7  # (the thief skills' eighth: game.READ_LANGUAGES)
 
@@ -739,7 +740,14 @@ def _heard_awards() -> Tuple[Repair, ...]:
         Repair(47, 0x102A, pause, pause + QUEST_SOUND, "the reward's sound: the flames put out"))
 
 
+# A shop clears the talk's box when it closes, so a script that says nothing after it leaves the menu under an
+# empty one. Of the game's traders only Kel, in the Elven Caravan, was left so: sold out, he buys (GPL 25).
+KEL_BUYS = "Bring me anything strange you find. I'll always have a buyer for it."
+_KEL_SHOP = bytes.fromhex("2491006b15")  # (his shop, object 107, and the reply's return)
+
 REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + _heard_awards() + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
+    Repair(25, 0x590, _KEL_SHOP, _KEL_SHOP[:-1] + gpl.encode_op((PRINT, [("n", TALK), ("str", KEL_BUYS)])) + _KEL_SHOP[-1:],
+           "Elven Caravan: Kel speaks after buying"),
     # GPL 5 sets global 29 on admission, before he agrees to fight (6).
     # Don't offer the question that sends him looking for an Alliance contact.
     Repair(5, 0xBF0, _flag(20), gpl.encode_op((0x16, [
