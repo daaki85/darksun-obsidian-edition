@@ -764,16 +764,17 @@ RW_BITS, RW_TO_HIT = 512 // 8, 5  # (Reverse Winds' marks, a bit a combatant; DS
 # (region 1) holds the forest and, in its west corner (x 0-23, y 0-56), Ptar's cave, whose floors (tiles 132-177)
 # are the cave's alone (RGN001's MAP, 2026-12-01; Codex's review of #497). Tyr's shops' floors are its yards' dirt
 # tiles, so their bounds determine whether the party is under a roof.
-# Inclusive tile rectangles, each building's walls from its back wall's top to its front wall's foot, traced from
-# RGN032's map drawn with its blocked squares (GMAP's 80h) on 2026-12-27: every room is in one, the alleys, the
-# yard at 89-97 x 80-83 and the market's stalls and tent are not.
+# Inclusive tile rectangles, each building from its back wall's foot to its front wall's, traced from RGN032's map drawn
+# with its blocked squares (GMAP's 80h and 40h): every room is in one, the alleys, the yard at 89-97 x 80-83 and the
+# market's stalls and tent are not. Nor are the two rows behind a house, which its back wall's picture covers: the
+# street goes on there (the whole street turned amber at night as the party passed behind a house, 2026-12-30).
 TYR_BUILDINGS = {0x32: (
-    (1, 0, 21, 23), (23, 0, 45, 29), (46, 0, 55, 19), (56, 0, 78, 19),
+    (1, 0, 21, 23), (23, 0, 45, 29), (46, 0, 55, 19), (56, 0, 67, 19), (68, 5, 78, 19),
     (82, 0, 97, 32), (98, 0, 107, 24), (108, 0, 117, 19), (118, 0, 125, 11),  # (the templars' offices)
-    (1, 31, 13, 45), (50, 27, 70, 74), (62, 24, 78, 36),
-    (85, 37, 96, 45), (96, 40, 107, 45), (80, 46, 116, 76), (117, 55, 120, 72),
-    (60, 80, 69, 96), (81, 80, 88, 96), (89, 84, 97, 96), (98, 80, 126, 96),
-    (1, 70, 14, 96), (15, 75, 21, 92),  # (the bath house)
+    (1, 33, 13, 45), (50, 29, 70, 74), (62, 26, 78, 36),
+    (85, 39, 96, 45), (96, 42, 107, 45), (85, 46, 107, 47), (80, 48, 116, 76), (117, 57, 120, 72),
+    (60, 82, 69, 96), (81, 82, 88, 96), (89, 86, 97, 96), (98, 82, 126, 96),
+    (1, 72, 14, 96), (15, 77, 21, 92),  # (the bath house)
 )}
 RAV_NIGHT_OUTDOORS = RAV_OUTDOORS - {0x01}
 RAV_NIGHT_INDOOR = {0x01: frozenset(range(132, 178))}

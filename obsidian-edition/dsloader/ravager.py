@@ -1122,6 +1122,19 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("flesh_armor_level", 0x85CA6, bytes.fromhex("8bd0b80a00"), bytes((0xCD, VEC_FLESH_LEVEL)) + b"\x90" * 3),
     # the walk to strike a foe: SL's foe_way
     Patch("foe_way", 0x25FB2, bytes.fromhex("8bd0"), bytes((0xCD, VEC_FOE_WAY))),
+    # ... and its square may be a corner of the foe's, as SL's walk has it (22339h tries all eight): the sequel's (25EE2h) tried
+    # the four straight sides alone, so with those barred or shut in, the member told to strike stood still, though a blow lands
+    # from a corner. The four corners come after the sides, for a party member (things 0 to 3) no side was found for; a foe's
+    # walk stays as it was. The squares are read from a table now, the last ten bytes in use here: x is from it, y two bytes on
+    Patch("foe_corners", 0x25F53, bytes.fromhex(
+              "33f683fe027d1b8b46ea8946fef7c601007405b80100eb03b8ffff8b7eec03f8eb19f7c601007405b80100eb03b8ffff8b56ea03d08956fe8b7eec"),
+          bytes.fromhex("31f6" "83fe04" "720c"      # xor si,si / 25F55h: cmp si,4 / jb 25F66h (a side)
+                        "807ee900" "756d"           # cmp byte [bp-17h],0 / jne 25FCDh (a square is found)
+                        "837e0c03" "7767"           # cmp word [bp+0Ch],3 / ja 25FCDh (not one of the party)
+                        "2e8a84813998" "0346ea" "8946fe"  # 25F66h: mov al,[cs:si+3981h] / cbw / add ax,[bp-16h] / mov [bp-2],ax
+                        "2e8a847f3998" "0346ec" "89c7" "eb0f"  # mov al,[cs:si+397Fh] / cbw / add ax,[bp-14h] / mov di,ax / jmp 25F8Eh
+                        "ff010000ff01ff0101ff" "9090909090")),
+    Patch("foe_corners_count", 0x25FCD, bytes.fromhex("4683fe047c82"), bytes.fromhex("4683fe087c82")),
     # ... and no psionic power for a feebleminded user (the power check 61D2Eh, after its test that the user
     # has the power, 61D47h; SL's 5D5B4h)
     Patch("feeblemind_psionics", 0x61D47, bytes.fromhex("0bc07505b000"), _site(12, 6)),

@@ -61,6 +61,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
+**A strike from a foe's corner, and Tyr's streets by night** (branch `claude/small-finds-3-0-5`; left from the playtests)
+
+- **Fixed: the game** (Wake of the Ravager): told to strike a foe further off, a party member stood still when the four squares straight beside
+  it were taken or barred, though a corner was free and a blow lands from there. The game tries the corners too now, as Shattered Lands does
+  (`foe_corners`, 25F53h). It does so for the party alone; a foe's walk is as it was. [Played](playtest/logs/2026-12-30-small-finds.md).
+- **Fixed: the night** (Wake of the Ravager): by night the whole street in Tyr turned to a room's amber light as the party walked behind a house.
+  The two rows of squares behind each house are street, and were counted as indoors (`ravlog.TYR_BUILDINGS`).
+
 **Prayer's damage in the combat log and the fight's tally** (branch `claude/prayer-damage-tally`; issues 1955 and 1956)
 
 - **Fixed: the logs** (both games): a hit's line now names Prayer's 1 damage, "+1 Prayer" or "-1 Prayer". Both games add it as the blow lands
