@@ -294,6 +294,14 @@ class FountainTests(unittest.TestCase):
                  for ops in (gpl.decode(self.game[("GPL ", 145)], self.types), self.ops(145))]
         self.assertEqual(gives, [[[("n", 4), ("n", -31031), ("var", 137, 37), ("n", who)]] for who in (-37, 9999)])
 
+    def test_gifts_laid_down_whole(self):
+        """Mehtar and the Warren Chief lay down (2Fh) as many of the fruit and the helm as the word at +02h says: 1 left
+        them a copy of it."""
+        for script, thing, spell in ((37, 31021, 113), (125, 30019, 7)):
+            laid = [[o.args[0] for o in gpl.walk(ops) if o.code == 0x2F and ("n", -thing) in o.args]
+                    for ops in (gpl.decode(self.game[("GPL ", script)], self.types), self.ops(script))]
+            self.assertEqual(laid, [[("n", 1)], [("n", spell)]])
+
     def test_fountain(self):
         ops = self.ops(137)
         at = {o.at: o for o in ops}

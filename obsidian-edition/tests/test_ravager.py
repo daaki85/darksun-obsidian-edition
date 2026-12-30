@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, computercontrol, dataitems, game, gamepatch, gff, housegazit, icons, idle, itemprices, launch, menuwindow, npcitems, oldclass, picturelimit, psionicbook, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+from dsloader import art, computercontrol, dataitems, game, gamepatch, gff, housegazit, icons, idle, itemprices, launch, menuwindow, npcitems, oldclass, picturelimit, psionicbook, ravager, ravarrows, ravicons, ravitems, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -2120,10 +2120,33 @@ class GameFileTests(unittest.TestCase):
                                      ravscripts.SEQUEL_LONGEST)
         ops = [(o.code, o.args) for o in gplmod.decode(fixed, types) if o.at > len(code)]
         net = ("n", -ravscripts.HELMINE_NET)
-        self.assertIn((0x5C, [("n", 1), net, ("n", -1), ("n", 9999)]), ops)
+        self.assertIn((0x5C, [("n", 137), net, ("n", -1), ("n", 9999)]), ops)  # (its spell: as many as it counts for)
         self.assertIn((0x14, [("n", 491), ("n", 27)]), ops)
         self.assertTrue(any(c == 0x16 and repr(net) in repr(a) for c, a in ops))  # (the net made)
         self.assertEqual(fixed[0x4EA], 0x64)  # (the jump to it, where the cloak's hand-over was)
+
+    def test_abelard_takes_the_fruit(self):
+        """Abelard (GPL 304) takes a fruit whole, by his menu or one used on him: as many as the word at its +02h says,
+        its spell, which a TAKE counts as a pile's number (#1998)."""
+        from dsloader import gpl as gplmod, scriptfixes
+        scripts, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        old = scripts["GPL ", 304]
+        mends = [r for r in ravscripts.SCRIPT_DETOURS if r.script == 304]
+        fixed = scriptfixes.repaired(304, old, mends, ravscripts.SEQUEL_LONGEST)
+        ops = [o for o in gplmod.decode(fixed, types) if o.at >= len(old)]
+        self.assertEqual(repr(ops).count("code=92, args=[('var', 130, 3)"), 2)
+        self.assertNotIn("code=92, args=[('n', 1)", repr(ops))
+        for spell in ravscripts.ABELARD_FRUIT.values():
+            self.assertEqual(sum(o.code == 0x16 and o.args == [("n", spell), ("var", 2, 3)] for o in ops), 2)
+        self.assertNotIn("130, 3)", repr(gplmod.decode(old, types)))  # (a local number the script leaves alone)
+        self.assertNotIn("('var', 2, 3)", repr(gplmod.decode(old, types)))
+        objects = gff.read_gff(open(os.path.join(WOTR, "OBJEX.GFF"), "rb").read())
+        asked = {-o.args[1][1] for o in gplmod.decode(scripts["MAS ", 52], types)
+                 if o.code == 0x70 and o.args[0] == ("n", -520)}
+        self.assertEqual(asked, set(ravscripts.ABELARD_FRUIT))
+        for fruit, spell in ravscripts.ABELARD_FRUIT.items():
+            record = ravitems._first_record(objects, fruit)
+            self.assertEqual((struct.unpack_from("<H", record, 2)[0], struct.unpack_from("<H", record, 0x10)[0]), (spell, spell))
 
     def test_quelles(self):
         """Quelles (GPL 109): the weapon she promises is made and handed over (GPL 27 at 491), and what the two have

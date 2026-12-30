@@ -550,6 +550,15 @@ def lost_charges(item: bytes) -> bool:
     return kind == ravager.NECK_TYPE and charges == power != 0
 
 
+def fruit_spell(item: bytes) -> Optional[int]:
+    """The spell that a saved game's ITEM should show, if it is a magic fruit that shows another than it holds: Abelard
+    took 1 off the word at +02h, as off a pile's count, and left it in the pack (ravscripts' abelard_fruit, #1998)."""
+    number, shown = struct.unpack_from("<hH", item)
+    kind, = struct.unpack_from("<H", item, ravitems.ITEM_TYPE)
+    power, = struct.unpack_from("<H", item, ITEM_POWER)
+    return power if kind == ravitems.KEEPSAKE_TYPE and 31940 <= -number <= 31999 and 0 < shown != power != 0 else None
+
+
 def first_charges(item: bytes, objects: gff.Chunks, sl_objects: Callable[[], gff.Chunks]) -> Optional[int]:
     """The charges that neck item ITEM had when new: its object's in the sequel (OBJECTS) if that has its power, else
     Shattered Lands' (SL_OBJECTS, read when it is needed), whose item a party brought over. None for an item in neither, and
