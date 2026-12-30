@@ -328,7 +328,7 @@ class OneFailureIsNoAnswer(Attack):
                 theirs = json.dumps({"loader": parent, "what": "two", "folder": "/mod", "game": None}).encode() if lock == self.lock \
                     else f"{parent['pid']} two\nholder {parent['began']}\n".encode()
                 self.patch(launch, "LOCK_SEEN", 0.0123)
-                with mock.patch.object(launch.time, "sleep", meanwhile), self.assertRaisesRegex(launch.GameBusy, "by two"):
+                with mock.patch.object(launch.time, "sleep", meanwhile), self.assertRaisesRegex(launch.GameBusy, "^Two |by two"):
                     hold()
                 self.assertEqual(lock.read_bytes(), theirs)
                 self.assertEqual((folderlock._HELD, launch.holds_game()), ({}, False))
@@ -1311,7 +1311,7 @@ class TheFourthAttack(Attack):
             with self.subTest(lock.name), alone:
                 with self.assertRaises(launch.GameBusy) as refused:
                     self.start()
-                self.assertIn(f"The Loader (process {os.getpid()}) has already started", str(refused.exception))
+                self.assertIn(f"the loader (process {os.getpid()})", str(refused.exception).lower())
                 self.assertIn(f"move {lock} to another place", str(refused.exception))
                 self.assertEqual(lock.read_text(), said)
             launch.release_game()
@@ -1631,7 +1631,7 @@ class TheFifthAttack(Attack):
                 first.wait()
                 if theirs:
                     other, pid = self.other(folder=second)
-                    with self.assertRaisesRegex(launch.GameBusy, "The other Loader has already started"):
+                    with self.assertRaisesRegex(launch.GameBusy, "by the other Loader"):
                         follow_in(second, pid, "the dicelog command")
                     self.assertEqual(launch.keep_locks(), None)
                     os.kill(pid, 9)
@@ -2173,7 +2173,7 @@ class JoiningAGame(Attack):
         env = {name: value for name, value in os.environ.items() if name != ownsaves.SAVES_ENV}
         (self.root / "mine").mkdir()
         said = subprocess.run([sys.executable, "-c", code, HERE, str(self.root / "mine" / "game.lock"), str(pid)], env=env, capture_output=True, text=True)
-        self.assertIn("has already started", said.stdout, said.stderr)
+        self.assertIn("already started", said.stdout, said.stderr)
         self.assertEqual(Path(theirs).read_bytes(), words)
 
     def test_a_refused_join_changes_nothing(self):

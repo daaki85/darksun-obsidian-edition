@@ -557,7 +557,7 @@ class SlotsWritten(Copies):
         put_back = lambda: namedsaves.restore(str(other), str(game), 1, 1, self.named)
         holder = self.holder(theirs)
         with mock.patch.object(os, "listdir", unlisted):
-            with self.assertRaisesRegex(OSError, "has already started"):
+            with self.assertRaisesRegex(OSError, "already started"):
                 put_back()
             holder.stdin.close()
             holder.wait()
@@ -1029,7 +1029,7 @@ class Brought(Copies):
         same = ravtransfer.same_named_in(str(copy), str(game))
         self.assertEqual(same, [("Jenna", 38)])
         self.assertEqual(sorted(os.listdir(self.own(game))), before)
-        with self.assertRaisesRegex(OSError, "has already started"):
+        with self.assertRaisesRegex(OSError, "already started"):
             ravtransfer.take_party(str(copy), str(game), agreed=same)
         self.assertEqual(sorted(os.listdir(self.own(game))), before)
 

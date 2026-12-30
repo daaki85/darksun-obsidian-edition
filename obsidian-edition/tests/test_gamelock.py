@@ -86,7 +86,7 @@ class GameLockTests(unittest.TestCase):
             with mock.patch.object(launch, "pid_alive", lambda pid: True):
                 with self.assertRaises(launch.GameBusy) as caught:
                     launch.hold_game("the Loader's window", self.lock)
-                self.assertIn("the dicelog command (process 4000000)", str(caught.exception))
+                self.assertIn("The dicelog command (process 4000000)", str(caught.exception))
             with mock.patch.object(launch, "pid_alive", lambda pid: False):
                 launch.hold_game("the Loader's window", self.lock)
         self.assertEqual(launch.lock_holder(self.lock)[0], os.getpid())

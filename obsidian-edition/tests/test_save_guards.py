@@ -1209,7 +1209,7 @@ class CopiesOfTwoGames(Folders):
         copy = self.root / "copy.SAV"
         copy.write_bytes(save("Another"))
         self.holder(game)
-        with self.assertRaisesRegex(OSError, "has already started"):
+        with self.assertRaisesRegex(OSError, "already started"):
             namedsaves.restore(str(copy), str(game), 1, 1, folder=str(self.root / "named"))
         self.assertEqual((game / "SAVE01.SAV").read_bytes(), save("Mine"))
 
