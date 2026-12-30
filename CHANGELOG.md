@@ -148,6 +148,12 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Changed**: the power's description gives both rules. The Effects screen and the dice log give the AC that was rolled.
 - **Docs**: only Flesh Armor grows with the psionicist level; HOW-THE-GAME-WORKS.md said other characters use every power at level 1.
 - **Dev**: `SHARED_flesh_armor` in both helpers, `tests/test_flesh_armor.py`. [Played](playtest/logs/2026-12-30-flesh-armor.md).
+**S keeps the Chitinward** (both games, branch `claude/s-keeps-named-gear`; Daaki's report, "S at a vendor sells the chitenward")
+
+- **Fixed**: the Chitinward has had no plus since 3.0.0, so S in a shop took it for plain gear and offered it. S now keeps everything with a name of
+  its own: also Koeatl's Cloak, the Serpent Ring, Seeker, Dapartea's Helm, the Fine Bow, the Eternal Light Coin and the two Lanterns of Continual
+  Light and Darkness. You can still sell them by hand.
+- Every item of both games was put through S's rule: nothing of metal is offered.
 
 **The arena's Announcer moves in his box** (Shattered Lands, branch `claude/announcer-moves`; Daaki's film, "the announcer doesn't animate, but the others do")
 
