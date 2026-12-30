@@ -462,8 +462,7 @@ their hands, and they treat it like one.
 
 ### Ranger
 
-*d10 · STR, DEX, WIS · elf, half-elf, half-giant, halfling, human, thri-kreen · good
-alignment*
+*d10 · STR, DEX, WIS · not dwarf or mul · good alignment*
 
 **How it plays.** A warrior of the wastes, expert with the bow and with one other weapon you choose. Rangers
 can fight with two weapons at no penalty in light armour. They hide, move silently and strike from behind,
@@ -748,7 +747,7 @@ deadly with a weapon as any soldier. Their prayers are fewer for it.
 
 ### Druid
 
-*d8 · WIS, CHA · half-elf, halfling, human, mul, thri-kreen · true neutral*
+*d8 · WIS, CHA · not dwarf, elf or half-giant · true neutral*
 
 **How it plays.** A priest of the land and one element, with more of the common priest spells than a cleric
 has. Druids reach 7th level before any other class. They have +2 on saves against fire and electricity.
