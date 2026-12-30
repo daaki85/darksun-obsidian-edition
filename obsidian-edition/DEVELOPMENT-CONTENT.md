@@ -760,8 +760,9 @@ with jumps, as above. What to know before a change there:
   ran it again. A 62h must be the last order given.
 - Flag 498, that he leads the party, stays set: the guards raise the alarm at a party that isn't following him (script 137, F1Eh).
 - Two bits of long number 19 are kept: 29, he knows; 30, the gem was asked for. Bit 28 is Semyon's, 31 is free.
-- A 14h (a routine of another script) inside a talk loses the talk's locals: its menu came back with only the goodbye. Scripts 139 and 146 have
-  about 10 and 45 bytes left, so their lines are written over the game's, and only what doesn't fit goes after the end.
+- He learns of the death only in the room or from the party (`TELL`, in his two menus and, while he leads, after his one line). The others in the
+  pens can't know and keep the game's words (Daaki, 2026-12-30: "can the NPC know what they say?").
+- A 14h (a routine of another script) inside a talk loses the talk's locals: its menu came back with only the goodbye.
 
 **Leftover items** (`dsloader/leftovers.py`, always; the user's picks, 2026-12-23): items no script of the game asks for. The
 Tari's Guardian (GPL 121, menu at 444h) and Elliam (GPL 101, menu at CCCh) get replies through `pensasks.with_asks`; the well

@@ -68,9 +68,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Mirlon after Semyon's rescue and Pehtucl's death** (branch `claude/mirlon-after-pehtucl`; Daaki's report)
 
-- **Fixed** (Shattered Lands): with Pehtucl dead, Mirlon still spoke of his patron, led the party to the empty room and wandered off. He now
-  finds out, with the scene the game has for it, and stays there; a party that gave him the gem can have it back. He knows when Semyon is out
-  of his chains, back in the pens or dead. Merzol, the Trustee, Semyon and Dinos no longer speak of the head templar as if he lived.
+- **Fixed** (Shattered Lands): with Pehtucl dead, Mirlon led the party to the empty room and wandered off. He now finds him gone there, with the
+  scene the game has for it, and stays; or the party tells him first ("Pehtucl is dead."). A party that gave him the gem can then have it back.
+  Asked whose the gem was, he no longer says that Semyon is chained in the arena once he isn't, only that he last saw him there.
 - **Fixed** (both games): a person whose walk the party has blocked goes on after 4 game seconds, not 30.
 - **Fixed** (Shattered Lands): the gem given to Mirlon in his talk went into Merzol's pack.
 - **Dev**: `mirlon.py`, `stuckwalk.WAY_SHUT`. [Played](playtest/logs/2026-12-30-mirlon-after-pehtucl.md).

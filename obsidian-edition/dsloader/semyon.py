@@ -205,11 +205,6 @@ def conversation(thornwall: bool = True) -> bytes:
     def reply(text):
         return lambda: s.say(text)
 
-    def keys():
-        from .mirlon import gone  # (the head templar dead)
-        s.when(("expr", gone()), reply("Only the trustee and Kurzak carry keys. The trustee keeps his on his belt."),
-               reply("Only the trustee, the head templar and Kurzak carry keys. The trustee keeps his on his belt."))
-
     def farewell():
         s.say("Hail the Veiled Alliance!")
         s.page()
@@ -231,7 +226,9 @@ def conversation(thornwall: bool = True) -> bytes:
                     "Someone told the templars I'd been asking about the Veiled Alliance. "
                     "They tied me out in the sun to make me talk. I kept my mouth shut. "
                     "After the fight they threw me back in here."), ALWAYS),
-                ("Have you heard anything useful?", keys, ALWAYS)] + tip + [
+                ("Have you heard anything useful?", reply(
+                    "Only the trustee, the head templar and Kurzak carry keys. The trustee keeps "
+                    "his on his belt."), ALWAYS)] + tip + [
                 ("Where was that gem again?", reply(
                     "In one of the grain pots -- the kitchen, the storage room, or near the "
                     "fountain. I can't remember which, so check them all."), ALWAYS),

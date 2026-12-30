@@ -7,13 +7,14 @@ arena:
 - He walks to the templar's room (script 143), and there his walk's last case falls through to the square (0, 0): he
   leaves the room and ends up against a wall somewhere. Now he stays in the room (STAY).
 - The game has a scene for his finding Pehtucl gone ("The templar.... He's gone!"), but plays it only for a party that
-  never heard Pehtucl's offer (its flag 551). Now it is played for the others too, there or as soon as they talk to
-  him, without the alarm the game's raises; he then leads them nowhere and stays where he is.
+  never heard Pehtucl's offer (its flag 551). Now it is played for the others too, without the alarm the game's
+  raises; he then leads them nowhere and stays where he is.
 - From then on he has nothing to talk about; a party that gave him the gem can have it back.
-- A party that never spoke of escape with him gets no plan from him, and the gem dropped on him is not taken.
 - Whose the gem was: a slave "chained up in the arena" only while Semyon is.
-- Merzol, the Trustee and Semyon no longer speak of the head templar as alive; Dinos, locked in his kitchen, only
-  notices that he hasn't sent for his supper.
+
+He knows only what he has seen or been told (the writing guide's check 13; Daaki's, 2026-12-30): he learns of the death
+in the room, or from the party, whose menus with him have a reply for it, and till then he talks as the game has him.
+Of Semyon he says where he last saw him. The others in the pens have no way to know of either, and keep the game's words.
 
 The talk's own menu hands the gem to Merzol (object 180) instead of Mirlon (88); a slip, mended here.
 
@@ -35,8 +36,8 @@ HIM = ("n", -MIRLON)
 GEMS = (1081, 1504)  # Semyon's gem, as the game's scripts ask for it
 MOURNED, GEM_BACK = (messengers.WORD + 1, 13), (messengers.WORD + 1, 14)
 
-SAY, SET, TEST, IF, ENDIF, LOOP, END, RETURN, NEAR, STOP, LOCATE, MENU = \
-    0x4F, 0x16, 0x18, 0x3E, 0x67, 0x63, 0x31, 0x15, 0x1B, 0x62, 0x09, 0x48
+SAY, SET, TEST, LOOP, END, RETURN, NEAR, STOP, LOCATE, MENU = \
+    0x4F, 0x16, 0x18, 0x63, 0x31, 0x15, 0x1B, 0x62, 0x09, 0x48
 DISTANCE, GONE_AWAY = 0x80, 999  # (the distance to someone who isn't on the map)
 ACTOR, WHO, IN_FIGHT = ("var", 137, 37), ("var", 137, 38), ("var", 137, 32)  # (WHO: whose trigger or drop it is)
 X, Y = ("var", 137, 33), ("var", 137, 34)
@@ -50,36 +51,16 @@ SCENE_AT, SCENE_NEAR = 0x1602, 5  # the scene at the templar's, and how near the
 SCENE = ("The templar.... He's gone! This is awful! What am I going to do now? ",  # (all the game's)
          "That son-of-a-kank owed me 500 ceramic for setting you up... unh, I mean, ",
          "that is, saving his life when we were both kids. Yeah, that's it. Saving his life. ")
-AFTER = "Don't look at me like that! I never even got my 500 ceramic."
+AFTER = "The templar owed me for saving his life. That's all it was!"
+TELL = "  Pehtucl is dead."  # (his name as he gives it with the offer)
 ASK_GEM, LEAVE = "  You set us up! Give the gem back.", "Goodbye."
 GIVES_IT = "Take it! Take it! Just don't hurt me, please!"
 HASNT_IT = "I don't have it any more! I swear!"
-NO_PLAN = "Escape? I had a friend who could have helped us, but he's dead now."
 NO_BRIBE = "Keep it. There's nobody left to bribe."
-
-SEMYON_DEAD = "It was owned by a slave named Semyon, but he's dead. He must have hidden it somewhere in the pens."
-SEMYON_HERE = "It was owned by a slave named Semyon -- he's back in the pens now. Go and ask him where it is."
-SEMYON_FREE = ("It was owned by a slave named Semyon. He was chained up in the arena, but somebody let him go. "
-               "Ask him where it is.")
-# (Semyon out of his chains: gone to the pens, in the party, off on his own)
-SEMYON_LOOSE = (7, 6, 29, semyon.LEFT)
-
-# (script, the game's first line, how many lines, what is said for them: the words and when, ALWAYS, with Pehtucl
-# ALIVE or with him DEAD)
-ALWAYS, ALIVE, DEAD = None, "<", "=="
-OTHERS: Tuple[Tuple[int, str, int, Tuple[Tuple[Optional[str], str], ...]], ...] = (
-    (139, "I cook for the head templar, so he makes sure that I'm not ", 2, (
-        (ALWAYS, "I cook for the head templar, so he makes sure that I'm not "), (ALWAYS, "killed by the others. "),
-        (ALIVE, "It may be a nice room, but I am locked in here. "),
-        (DEAD, "He hasn't sent for his supper, though, and I'm still locked in here. "))),
-    (142, "That's as bad as the north! There's the templar, lots of guards, and not ", 2, (
-        (ALWAYS, "That's as bad as the north! There's "), (ALIVE, "the templar, "),
-        (ALWAYS, "lots of guards, and not much else! "))),
-    (146, "A templar makes all the major decisions, like who fights in the ", 3, (
-        (ALIVE, "A templar makes all the major decisions, like who fights in the arena. "),
-        (ALWAYS, "Kurzak is the head guard. Other than that, there're just other serfs doing "),
-        (ALWAYS, "various jobs. "))),
-)
+SEMYON_WAS = ("It was owned by a slave named Semyon. Last I saw him, he was chained up in the arena. "
+              "He may still have it on him.")
+# (Semyon out of his chains: gone to the pens, in the party, off on his own, put in his pen; or dead)
+SEMYON_LOOSE = (7, 6, 29, semyon.LEFT, semyon.PLACED, semyon.DIED)
 
 
 def _flag(flag: int, on: int = 1) -> list:
@@ -185,13 +166,50 @@ def _gem_menu(s: _Script) -> None:
 GEM_HELD = [*_any(_flag(GEM_GIVEN), _flag(GEM_EARLY)), "and", *_is(GEM_BACK, False)]
 
 
+def _ends(s: _Script) -> None:
+    """The gem's menu, or the talk's end, after his words."""
+    _branch(s, GEM_HELD, lambda: _gem_menu(s))
+    _done(s)
+
+
 def _talk(s: _Script, stock) -> None:
     def ours():
-        s.when(("expr", _is(MOURNED, False)), lambda: _finds_out(s), lambda: s.say(AFTER))
-        _branch(s, GEM_HELD, lambda: _gem_menu(s))
-        _done(s)
-    dealt = _any(_flag(GEM_GIVEN), _flag(GEM_EARLY), _flag(ESCAPE_TALK), _flag(LEADS), _is(MOURNED))
-    _branch(s, [*gone(), "and", *dealt], ours)
+        s.say(AFTER)
+        _ends(s)
+    _branch(s, _is(MOURNED), ours)
+    stock()
+
+
+CAN_TELL = [*gone(), "and", *_flag(OFFERED), "and", *_any(_flag(GEM_GIVEN), _flag(LEADS))]
+
+
+def _tells(s: _Script, menu: dict) -> None:
+    """MENU with the party's news of Pehtucl first, once he is dead: for a party that knows his name (OFFERED) and
+    that Mirlon has made his plan with."""
+    def news():
+        _finds_out(s)
+        _ends(s)
+    s.sub("reply told", news)
+    s.op(MENU, dict(menu, replies=[{"text": ("str", TELL), "goto": ("label", "reply told"), "if": ("expr", CAN_TELL),
+                                    "before": [], "after": []}, *menu["replies"]]))
+
+
+def _told(script: bytes, ops, original: bytes, at: int) -> bytes:
+    """His menu AT with that reply."""
+    menu = next((o.args[0] for o in ops if o.at == at and o.code == MENU), None)
+    return script if menu is None else _replaced(script, ops, original, at, 1, lambda s, stock: _tells(s, menu))
+
+
+def _leading(s: _Script, stock) -> None:
+    """Asked on the way, he says one line and the talk is over: with that news to give, a menu first."""
+    def ours():
+        s.op(SAY, ("n", SPEAKS), ("var", 134, 2))
+        s.sub("reply bye", lambda: None)
+        _tells(s, {"before": [], "title": ("var", 134, 1), "replies": [
+            {"text": ("str", LEAVE), "goto": ("label", "reply bye"), "if": ("n", 1), "before": [], "after": []}]})
+        s.clear()
+        s.op(END)
+    _branch(s, CAN_TELL, ours)
     stock()
 
 
@@ -239,26 +257,12 @@ def _gem_dropped(s: _Script, stock) -> None:
         s.op(PORTRAIT, ("n", FACE))
         s.say(NO_BRIBE)
         _done(s)
-    _branch(s, gone(WHO), ours)
-    stock()
-
-
-def _escape_talk(s: _Script, stock) -> None:
-    def ours():
-        s.say(NO_PLAN)
-        s.set(4, 0)
-        s.op(RETURN)
-    _branch(s, gone(), ours)
+    _branch(s, _is(MOURNED), ours)
     stock()
 
 
 def _whose_gem(s: _Script, stock) -> None:
-    def loose():
-        s.when(("expr", _any(*(_flag(f) for f in SEMYON_LOOSE))), lambda: s.say(SEMYON_FREE), stock)
-
-    def alive():
-        s.when(("expr", _flag(semyon.PLACED)), lambda: s.say(SEMYON_HERE), loose)
-    s.when(("expr", _flag(semyon.DIED)), lambda: s.say(SEMYON_DEAD), alive)
+    s.when(("expr", _any(*(_flag(f) for f in SEMYON_LOOSE))), lambda: s.say(SEMYON_WAS), stock)
 
 
 def _to_mirlon(gem: int) -> Callable:
@@ -269,8 +273,9 @@ def _to_mirlon(gem: int) -> Callable:
     return body
 
 
+MENUS = (0x0571, 0x0797)  # his menus: before Kurzak's door, and in his cell
 CHANGES = (  # (where in script 143, how many commands, what does them)
-    (0x0001, 1, _gem_dropped), (0x04A8, 1, _talk), (0x0B8B, 1, _escape_talk),
+    (0x0001, 1, _gem_dropped), (0x04A8, 1, _talk), (0x04EB, 1, _leading), (0x051B, 1, _leading),
     (0x102E, 1, _to_mirlon(GEMS[0])), (0x105D, 1, _to_mirlon(GEMS[1])), (0x121E, 2, _whose_gem),
     (0x1525, 1, _leads_on), (0x1599, 1, _stays), (0x1602, 1, _arrives), (0x1717, 1, _alarm))
 
@@ -282,47 +287,9 @@ def with_mirlon(script: bytes, field_types: bytes, original: bytes) -> bytes:
         return script
     for at, count, body in CHANGES:
         script = _replaced(script, ops, original, at, count, body)
+    for at in MENUS:
+        script = _told(script, ops, original, at)
     return script
-
-
-def _news(script: bytes, field_types: bytes, original: bytes, first: str, count: int, said) -> bytes:
-    """SCRIPT with one of the others' lines about the head templar as SAID has it; unchanged where the line isn't the
-    game's any more, or there is no room. Dinos's and the Trustee's scripts are nearly as long as a script may be, so
-    what fits stands where the game's line was and only the rest goes after the script's end. (A routine in another
-    script would need no room, but a 14h loses the talk's locals: his menu came back with nothing but its goodbye.)"""
-    try:
-        ops = gpl.decode(original, field_types)
-    except gpl.ScriptError:
-        return script
-    i = next((i for i, o in enumerate(ops) if o.code == SAY and o.args[1:] == [("str", first)]), None)
-    if i is None or i + count >= len(ops):
-        return script
-    at, end = ops[i].at, ops[i + count].at
-    if script[at:end] != original[at:end]:
-        return script
-    away = ("op", gpl.Op(0, DISTANCE, [ACTOR, ("n", -PEHTUCL)]))
-    goto = lambda to: gpl.encode_op((GOTO, [("n", to)]))
-    parts = []  # (a command's bytes, and for an IF how many commands on it goes to)
-    for when, words in said:
-        line = (gpl.encode_op((SAY, [("n", SPEAKS), ("str", words)])), 0)
-        parts += [line] if when is None else [
-            (gpl.encode_op((TEST, [("expr", ["(", away, ")", when, ("n", GONE_AWAY)])])), 0),
-            (gpl.encode_op((IF, [("n", 0)])), 2), line, (bytes([ENDIF]), 0)]
-    kept, room = 0, end - at - len(goto(0))
-    while kept < len(parts) and len(parts[kept][0]) <= room:
-        room -= len(parts[kept][0])
-        kept += 1
-    places, here = [], at
-    for n, (data, _) in enumerate(parts):
-        here = len(script) if n == kept else here
-        places.append(here)
-        here += len(data)
-    done = [gpl.encode_op((IF, [("n", places[n + on])])) if on else data for n, (data, on) in enumerate(parts)]
-    inside = b"".join(done[:kept]) + goto(len(script) if kept < len(parts) else end)
-    after = b"".join(done[kept:]) + goto(end) if kept < len(parts) else b""
-    if len(script) + len(after) > LONGEST:
-        return script
-    return script[:at] + inside + bytes([FILLER]) * (end - at - len(inside)) + script[end:] + after
 
 
 def script_chunks(chunks, field_types: bytes, out: Dict[Tuple[str, int], bytes]) -> Dict[Tuple[str, int], bytes]:
@@ -333,11 +300,4 @@ def script_chunks(chunks, field_types: bytes, out: Dict[Tuple[str, int], bytes])
     changed = with_mirlon(home, field_types, chunks[his])
     if changed == home:  # (not the game's script)
         return {}
-    made = {his: changed}
-    for number, first, count, said in OTHERS:
-        key = ("GPL ", number)
-        if key in chunks:
-            script = out.get(key, chunks[key])
-            if (news := _news(script, field_types, chunks[key], first, count, said)) != script:
-                made[key] = news
-    return made
+    return {his: changed}
