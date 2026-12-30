@@ -1240,6 +1240,7 @@ class GameFileTests(unittest.TestCase):
             fixed.update(tyrfeyrs.script_chunks({**own, **fixed}))
             from dsloader import elvenevenings  # (Shadow Square's evenings: eight more)
             fixed.update(elvenevenings.script_chunks(own, fixed, True))
+            fixed.update(housegazit.script_chunks({**own, **fixed}, ravscripts.SEQUEL_LONGEST))  # (the last of ravscripts'))
             from dsloader import camp  # (the fire ring's menu)
             fixed.update(camp.script_chunks("wotr"))
             from dsloader import travel  # (the world map's roads)
@@ -1248,12 +1249,11 @@ class GameFileTests(unittest.TestCase):
             from dsloader.gpl import load_scripts
             types = load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())[1]
             fixed.update(gifts.script_chunks(own, fixed, types, True))
-            fixed.update(housegazit.script_chunks({**own, **fixed}, ravscripts.SEQUEL_LONGEST))  # (the last: its entries come last)
             ours = {housegazit.SCRIPT, camp.SCRIPT["wotr"], *(travel.number(road, True) for road in travel.WAKE_ROADS), tyrfeyrs.SCRIPT, *elvenevenings.scripts(elvenevenings.WAKE)}
             self.assertEqual(set(gpl), set(own) | {("GPL ", n) for n in ours})
             self.assertEqual({k for k in gpl if own.get(k) != gpl[k] and k[0] != "GFFI"}, set(fixed) | faces)
             for key, script in fixed.items():
-                self.assertEqual(gpl[key], script)
+                self.assertEqual(gpl[key], script, key)
             self.assertTrue(all(struct.unpack_from("<HH", gpl[k], struct.unpack_from("<I", gpl[k], 6)[0])
                                 == (ravportraits.WIDTH, ravportraits.HEIGHT) for k in faces))
             objs = gff.read_gff(open(os.path.join(d, ravager.OBJECTS_COPY), "rb").read())
@@ -1337,7 +1337,9 @@ class GameFileTests(unittest.TestCase):
                     if r.kind == ravager.TYPE_KIND_RECORD and r.number < ravager.GAME_TYPES:
                         self.assertEqual(r.data, types[r.number * 15:(r.number + 1) * 15], (k, r.number))
             for k in sheets:
-                old, new = dataitems.records(weighed.get(k, own[k]))[0], dataitems.records(objs[k])[0]
+                was = {k: weighed.get(k, own[k])}
+                was.update(housegazit.object_chunks(was))  # (Garzak, with a sheet of his own)
+                old, new = dataitems.records(was[k])[0], dataitems.records(objs[k])[0]
                 old = [ravobjects._coins_named(r) if r.kind == dataitems.ITEM else r for r in old]
                 old = [r._replace(data=itemprices.repriced(r.data, itemprices.sequel_price(r.data))) if r.kind == dataitems.ITEM
                        and itemprices.sequel_price(r.data) is not None else r for r in old]
