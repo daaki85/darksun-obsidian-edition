@@ -216,7 +216,8 @@ If you both do, the two cancel out. While either of you is inside, nobody can sh
 ### Two weapons
 
 A melee weapon in each hand gives you one extra attack a round, with the left hand. [Cahulaks](#cahulaks) count as two weapons.
-The right hand attacks first and makes all your other attacks. Two HEAVY weapons (over 3 lb each) can't be used together.
+The right hand attacks first and makes all your other attacks. Two HEAVY weapons (over 3 lb each) can't be used together,
+except by [a half-giant Brute](KITS.md#brute).
 
 The right hand has −2 to hit and the left hand −4. A good [DEX adjustment](#initiative) lowers these, but never below 0. A bad one raises them.
 Rangers, Twin-blades and Battle Dancers have no penalty in light armour or none. A Justifier never has one.

@@ -11333,13 +11333,7 @@ cloud_kill:
         cmp byte [es:bx + FIGHTERS_OFF], 2
         jne .done
         mov ax, [es:bx + FIGHTERS_OFF + 1]
-        imul ax, ax, CREATURE_SIZE
-        les bx, [CREATURES_PTR]
-        add bx, ax
-        mov ax, [es:bx + 4]
-        imul ax, ax, SHEET_SIZE
-        les bx, [SHEETS_PTR]
-        add bx, ax
+        call kit_sheet
         mov al, [es:bx + 0x1E]
         cmp al, [es:bx + 0x1F]
         jae .a
@@ -11475,13 +11469,7 @@ strength_dice:
         cmp byte [es:bx + FIGHTERS_OFF], 2
         jne .put
         mov ax, [es:bx + FIGHTERS_OFF + 1]
-        imul ax, ax, CREATURE_SIZE
-        les bx, [CREATURES_PTR]
-        add bx, ax
-        mov ax, [es:bx + 4]
-        imul ax, ax, SHEET_SIZE
-        les bx, [SHEETS_PTR]
-        add bx, ax
+        call kit_sheet
         xor dx, dx                      ; (DL the best sides)
         xor si, si
 .each:  movzx di, byte [es:bx + si + 0x1B]
@@ -11682,13 +11670,7 @@ hold_hd:
         cmp byte [es:bx + FIGHTERS_OFF], 2
         jne .no
         mov ax, [es:bx + FIGHTERS_OFF + 1]
-        imul ax, ax, CREATURE_SIZE
-        les bx, [CREATURES_PTR]
-        add bx, ax
-        mov ax, [es:bx + 4]
-        imul ax, ax, SHEET_SIZE
-        les bx, [SHEETS_PTR]
-        add bx, ax
+        call kit_sheet
         mov al, [es:bx + 0x1E]
         cmp al, [es:bx + 0x1F]
         jae .a
@@ -16455,6 +16437,7 @@ held_count dw 0                 ; (helpless targets hit so, for a look in play)
 RULE_TWO_WEAPONS equ 4
 RIGHT_HAND    equ 3
 LEFT_HAND     equ 10
+BRUTE_TWO     equ 3                 ; (kits.BRUTE_TWO)
 NO_ITEM       equ 9999
 ITEM_NEXT     equ 0x04
 ITEM_TYPE     equ 0x0A
@@ -16515,8 +16498,13 @@ probe_two:
         jnc .out                        ; nothing to fight with in the other hand
         mov dx, [cs:two_base]
         add dx, [cs:two_adjust]
-        jle .counted
+        jle .brute
         xor dx, dx
+.brute: mov ax, bx                      ; (a half-giant Brute's two greatweapons: that much worse, whatever its DEX)
+        call cr_is
+        db KIT_BRUTE
+        jne .counted
+        sub dx, BRUTE_TWO
 .counted:
         inc word [cs:two_count]
 .out:   pop es
@@ -18448,8 +18436,8 @@ ravager_ac db 7, 7, 6, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 0   ; (by level, 1-15, t
 RAVAGER_LEVELS equ $ - ravager_ac
 
 ; KIT_MELEE: AX what the kits of sheet ES:BX add to hit and to damage with item type SI unless it is a
-; missile weapon's: a Ravager's 1; a Brute's 2 with a two-handed weapon; a Ghetto Fighter's 1 with a
-; dagger (kits.melee). SI NO_TYPE: an attack with no weapon, a Ravager's alone. Others kept.
+; missile weapon's: a Ravager's 1; a Brute's 2 with a two-handed weapon, but none with a greatweapon in each
+; hand (BOTH_ARMED); a Ghetto Fighter's 1 with a dagger (kits.melee). SI NO_TYPE: an attack with no weapon, a Ravager's alone. Others kept.
 NO_TYPE     equ 0xFFFF
 kit_melee:
         push bx
@@ -18476,6 +18464,8 @@ kit_melee:
         db KIT_BRUTE
         mov ax, 0
         jne .type
+        call both_armed
+        je .type
         mov al, 2
 .type:  push ax
         les bx, [TYPES_PTR]
@@ -18494,6 +18484,50 @@ kit_melee:
         pop cx
         pop bx
         ret
+
+; ATTACKER_MELEE: AX KIT_MELEE's for the weapon attack routine's attacker (its sheet [BP+10h]) and weapon (its
+; type [BP+14h]). Others kept.
+attacker_melee:
+        push bx
+        push si
+        push es
+        mov ax, [bp + 0x10]
+        call kit_sheet_ax
+        mov si, [bp + 0x14]
+        call kit_melee
+        pop es
+        pop si
+        pop bx
+        ret
+
+; BOTH_ARMED: ZF set if the party member with sheet ES:BX (its number the sheet's) has a melee weapon in each
+; hand: for a Brute, whom its kit keeps to two-handed ones, a half-giant's two greatweapons (BRUTE_PAIR).
+; DS the game's; all registers kept.
+both_armed:
+        push word both_armed_t
+        call tail_call
+        ret
+section tail
+both_armed_t:
+        pusha
+        mov ax, bx
+        sub ax, [SHEETS_PTR]
+        xor dx, dx
+        mov cx, SHEET_SIZE
+        div cx
+        mov bx, ax
+        mov al, RIGHT_HAND
+        push word melee_in
+        call seg_call
+        jnc .no
+        mov al, LEFT_HAND
+        push word melee_in
+        call seg_call
+.no:    sbb al, al                      ; (FFh in both, else 0)
+        inc al
+        popa
+        ret
+section image
 
 ; KIT_ATTACKS (from OFF_HAND, before the skill's: SL's PROBE_ATTACKS' kit part): the THAC0 the d20 is
 ; held against ([BP+0Ah]) less what the attacker's kits add to hit (KIT_TO_HIT, WAR_HIT, KIT_EXTRA). The
@@ -18559,20 +18593,11 @@ kit_to_hit:
         pop si
         jmp .ghetto
 .melee: call kit_champion
-        push bx
         push dx
-        push si
-        push es
         mov dx, ax
-        mov ax, [bp + 0x10]
-        call kit_sheet_ax
-        mov si, [bp + 0x14]
-        call kit_melee
+        call attacker_melee
         add ax, dx
-        pop es
-        pop si
         pop dx
-        pop bx
 .ghetto:
         push bx
         push es
@@ -18777,17 +18802,8 @@ kit_damage:
         cmp ax, 1
         jne .kit
         inc word [bp - 0x14]
-.kit:   push bx
-        push si
-        push es
-        mov ax, [bp + 0x10]
-        call kit_sheet_ax
-        mov si, [bp + 0x14]
-        call kit_melee
+.kit:   call attacker_melee
         add [bp - 0x14], ax
-        pop es
-        pop si
-        pop bx
 .any:   call kit_extra
         add [bp - 0x14], ax
         call wild_passed
@@ -20796,8 +20812,12 @@ section image
 ; 7761Bh, SL's 6F2xxh): the other hand's ("Two handed weapon in use", 77976h, SL's 6F33Fh) and the one
 ; going in ("Need two free hands", 77A0Dh, SL's 6F3CCh). ZF in the INT's frame: the game's test, or,
 ; with the rule, set ("not two-handed") for a half-giant, the character on show at
-; (load + 3E71h):0B44h (the routine's own read, 77636h). The game's check that both hands don't hold
-; heavy weapons (over 30 each) still stands; the sequel has no cahulaks to leave out.
+; (load + 3E71h):0B44h (the routine's own read, 77636h). The sequel has no cahulaks to leave out.
+; The same INT replaces "cmp byte es:[bx+2],1Eh" (5 bytes; 779E0h; the JBE after it, 76h, tells it from the other
+; two, whose JE is 74h), the last of the game's check that both hands don't hold heavy weapons, over 30 each:
+; "not heavy" for a pair a half-giant Brute may hold (BRUTE_PAIR; SL's 6F3A1h). The sequel's first great axe and
+; two-handed swords (types 51, 101, 35) weigh 20 or less, so a pair with one of them never fails that check: the
+; one going in is answered "two-handed" for a pair that BRUTE_PAIR refuses, as SL refuses it for its weight.
 RULE_HALF_GIANT equ 512
 RACE_HALF_GIANT equ 5
 TYPE_FLAGS    equ 0x0B
@@ -20805,7 +20825,14 @@ TYPE_TWO_HANDED equ 0x40
 two_handed:
         push bp
         mov bp, sp                  ; ([BP+6] the INT's flags)
-        or word [bp + 6], 0x40      ; ZF: not two-handed
+        or word [bp + 6], 0x40      ; ZF: not two-handed (and not heavy)
+        push es
+        push bx
+        les bx, [bp + 2]            ; (the way back)
+        cmp byte [es:bx + 3], 0x76
+        pop bx
+        pop es
+        je .heavy
         test byte [es:bx + TYPE_FLAGS], TYPE_TWO_HANDED
         jz .out
         test word [cs:rules], RULE_HALF_GIANT
@@ -20813,20 +20840,95 @@ two_handed:
         push ax
         push bx
         push es
-        call es_use_who_seg
-        imul ax, [es:USE_WHO_OFF], SHEET_SIZE
-        les bx, [SHEETS_PTR]
-        add bx, ax
+        call sheet_on_show
         cmp byte [es:bx + SHEET_RACE], RACE_HALF_GIANT
         pop es
         pop bx
-        pop ax
+        jne .race
+        push si
+        mov si, [bp]                ; (the new weapon's type, at the routine's [BP-6]: this one?)
+        imul ax, [ss:si - 6], TYPE_SIZE
+        add ax, [ITEM_TYPES_PTR]
+        cmp ax, bx
+        pop si
+        jne .one
+        call brute_pair
+        jc .race                    ; (a pair no one may hold)
+.one:   cmp ax, ax
+.race:  pop ax
         jne .two
         inc word [cs:th_count]
         jmp .out
-.two:   and word [bp + 6], ~0x40
+.heavy: call brute_pair
+        je .out
+        cmp byte [es:bx + 2], 0x1E
+        jbe .out
+.two:   and word [bp + 6], ~0x41    ; (CF too: the check's JBE)
 .out:   pop bp
         iret
+; SHEET_ON_SHOW: ES:BX the sheet of the character on show. DS the game's; AX changed.
+sheet_on_show:
+        call es_use_who_seg
+        mov ax, [es:USE_WHO_OFF]
+        jmp kit_sheet_ax
+; BRUTE_PAIR: ZF set, CF clear if the character on show may hold a greatweapon in each hand: a Brute (a half-giant,
+; or the two-handed test before this one had turned it away) with a great axe or a two-handed sword in each, the
+; off hand's not metal (kits.brute_pair); ZF and CF clear if they aren't both greatweapons; ZF clear, CF set if they
+; are and it may not. DX the other hand's item type; the routine's ([BP] its BP) [BP-6] the new one's; DI its box,
+; 7 the right hand's. DS the game's; all registers kept.
+KIND_GREAT_AXE   equ 6 + 1
+KIND_GREAT_SWORD equ 16 + 1
+BOX_RIGHT        equ 7
+brute_pair:
+        push word brute_pair_t
+        call tail_call
+        ret
+section tail
+brute_pair_t:
+        pusha
+        push es
+        cmp dx, NO_ITEM
+        je .apart
+        mov si, [bp]
+        mov cx, [ss:si - 6]         ; CX the new one's
+        call .great
+        jne .apart
+        xchg cx, dx
+        call .great
+        jne .apart                  ; (DX the new one's now, CX the other's)
+        push word sheet_on_show
+        call seg_call
+        mov al, KIT_BRUTE
+        push word kit_is
+        call seg_call
+        jne .no
+        cmp di, BOX_RIGHT
+        je .off
+        mov cx, dx                  ; (CX the off hand's)
+.off:   imul si, cx, TYPE_SIZE
+        les bx, [ITEM_TYPES_PTR]
+        mov al, [es:bx + si + KG_MATERIAL]
+        and al, 0x0F
+        cmp al, MATERIAL_METAL
+        je .no
+        cmp al, al                  ; (ZF, no CF)
+        jmp .out
+.apart: or al, 1
+        jmp .out
+.no:    or al, 1
+        stc
+.out:   pop es
+        popa
+        ret
+.great: xchg cx, dx                 ; (KG_KIND asks for DX)
+        push word kg_kind
+        call seg_call
+        xchg cx, dx
+        cmp al, KIND_GREAT_AXE
+        je .is
+        cmp al, KIND_GREAT_SWORD
+.is:    ret
+section image
 th_count  dw 0                  ; (half-giants let so, for a look in play)
 
 ; CAHULAKS: DSCLOG's (RULE_HI_CAHULAKS, Weapon traits, always on), a pair of four-bladed heads on a rope, one

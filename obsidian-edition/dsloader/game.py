@@ -2942,7 +2942,7 @@ class GameData:
             kind = spec.kind_of(struct.unpack_from("<H", item, ITEM_TYPE)[0])
             for kid in kids:
                 kit = kits.champion(kid, shield, not missile)[0] \
-                    + (kits.melee(kid, bool(typ[0x0F] & 0x40), kind) if not missile and not typ[0] & 2 else 0) \
+                    + (kits.melee(kid, bool(typ[0x0F] & 0x40), kind, two_weapons) if not missile and not typ[0] & 2 else 0) \
                     + kits.extra(kid, self.dance.get(creature, 0)) \
                     + (kits.missile_to_hit(kid, kind, self.outdoors(creature)) if missile else 0) \
                     + kits.ghetto_to_hit(kid, kind)
@@ -3048,8 +3048,10 @@ class GameData:
         for kid in kids:  # (a Ghetto Fighter's: none in the main hand, -2 in the off hand)
             if kits.two_weapon_base(kid, base) != base:
                 base, hand = kits.two_weapon_base(kid, base), f"{hand}, {kits.name(kid)}"
-        return (f"{hand} at DEX {dex}" if head else f"two weapons, {hand} at DEX {dex}",
-                min(0, base + self.dex_initiative(dex)))
+        much = min(0, base + self.dex_initiative(dex))
+        if kits.BRUTE in kids and not head:  # (a half-giant's two greatweapons: past AD&D's, whatever the DEX)
+            much, hand = much - kits.BRUTE_TWO, f"{hand}, {kits.name(kits.BRUTE)}"
+        return f"{hand} at DEX {dex}" if head else f"two weapons, {hand} at DEX {dex}", much
 
     def armour_piece(self, typ: bytes) -> bool:
         """An item type ARMOUR_WORN counts: restrict.is_armour's, and the Chitinward's three pieces

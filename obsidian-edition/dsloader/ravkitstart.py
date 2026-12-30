@@ -104,6 +104,8 @@ def kit_gear(gd, new_items: bool = True) -> List[str]:
         sheets = game.table_pointer(gd.guest, gd.ds, game.SHEETS_PTR)
         index = struct.unpack_from("<H", rec, game.CREATURE_SHEET_INDEX)[0]
         sheet = gd.guest.read(sheets + index * game.SHEET_SIZE, game.SHEET_SIZE)
+        if len(sheet) >= game.SHEET_SIZE:
+            out += weaponchoice.part_pair(gd, member, sheet)
         if len(sheet) < game.SHEET_SIZE or not kitpages.kit_at(sheet, 0) or not list(gd._worn(member)):
             continue  # (no kit; no gear yet: the game gives it at DONE)
         out += kit_member(gd, member, sheet, new_items)

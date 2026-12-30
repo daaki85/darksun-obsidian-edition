@@ -172,15 +172,30 @@ def warrior_attacks(halves: int, sheet: bytes, spec: bool = False) -> int:
     return halves
 
 
-def melee(kid: int, two_handed: bool, kind: Optional[int] = None) -> int:
+def melee(kid: int, two_handed: bool, kind: Optional[int] = None, both_armed: bool = False) -> int:
     """Added to hit and to damage with a melee weapon (KIT_MELEE; TWO_HANDED: one that takes both
-    hands, its type's +0Fh 40h; KIND its weapon kind): a Ravager's 1, a Brute's 2 with a
-    two-handed one, a Ghetto Fighter's 1 with a dagger."""
+    hands, its type's +0Fh 40h; KIND its weapon kind; BOTH_ARMED: a melee weapon in each hand): a
+    Ravager's 1, a Brute's 2 with a two-handed one but none with two (brute_pair), a Ghetto Fighter's
+    1 with a dagger."""
     if kid == RAVAGER:
         return 1
     if kid == GHETTO:
         return int(kind == DAGGER)
-    return 2 if kid == BRUTE and two_handed else 0
+    return 2 if kid == BRUTE and two_handed and not both_armed else 0
+
+
+GREATWEAPONS = ("great axe", "two-handed sword")  # the kinds a half-giant Brute may hold one of in each hand
+BRUTE_TWO = 3  # and what that takes off its to-hit, past AD&D's for two weapons (DSCLOG's PROBE_TWO; Daaki, 2026-12-30)
+
+
+def brute_pair(half_giant: bool, brute: bool, right: Optional[int], left: Optional[int], left_metal: bool) -> bool:
+    """Whether a character may hold these two weapons (their kinds) at once as a Brute's two greatweapons
+    (DSCLOG's BRUTE_PAIR): a half-giant Brute with a great axe or a two-handed sword in each hand, the off
+    hand's of bone or obsidian. (Player's Handbook p. 127: the second weapon lighter than the first; Combat &
+    Tactics pp. 49-50: one hand holds a weapon of its wielder's size. The materials are Daaki's.)"""
+    from . import specialize
+    great = [specialize.KINDS.index(name) for name in GREATWEAPONS]
+    return half_giant and brute and right in great and left in great and not left_metal
 
 
 def extra(kid: int, dance: int = 0) -> int:

@@ -1908,7 +1908,8 @@ class DiceLog:
         melee = mode is not None and mode <= 1
         kind = specialize.kind_of(item_type) if item_type is not None else None
         for kid in (g.kit_ids(attacker) if attacker is not None else []):
-            weapon = kits.melee(kid, g.two_handed_type(item_type), kind) if melee and not g.missile_type(item_type) else 0
+            both = kid == kits.BRUTE and all(g.melee_weapon_in(attacker, hand) for hand in game.WEAPON_HANDS)
+            weapon = kits.melee(kid, g.two_handed_type(item_type), kind, both) if melee and not g.missile_type(item_type) else 0
             hit, dam = kits.champion(kid, g.holds_shield(attacker), melee)
             more = kits.extra(kid, g.dance.get(attacker, 0))
             if mode is not None and mode > 1 and attacker is not None and attacker < game.PARTY_SIZE:  # (DSCLOG's KIT_TO_HIT)

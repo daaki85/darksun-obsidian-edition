@@ -2564,9 +2564,7 @@ USE_LEFT_LIST equ 9             ;   + the member * USE_LEFT_ROW + the level (gam
 USE_LEFT_ROW  equ 0x1E
 SLOT_KEY  equ 0x80
 use_draw:                       ; the selected character's slots in the USE screen's panel
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_who
         mov bx, [es:0x25B]      ; the character on show
         cmp bx, 3
         ja .done
@@ -3889,10 +3887,7 @@ probe_attacks:
         push bx
         push si
         push es
-        mov si, [bp + 0x10]
-        imul si, si, 0x47
-        les bx, [0x1661]
-        add bx, si
+        call sheet_of_attacker
         mov si, [bp + 0x14]
         call missile_rate
         pop es
@@ -3914,10 +3909,7 @@ own_throws:
         push bx
         push si
         push es
-        mov si, [bp + 0x10]
-        imul si, si, 0x47
-        les bx, [0x1661]
-        add bx, si
+        call sheet_of_attacker
         cmp byte [es:bx + 0x18], THRI_KREEN_RACE  ; (any thri-kreen: AD&D's chatkcha 2/1)
         jne .out
         mov si, [bp + 0x14]
@@ -4282,11 +4274,9 @@ probe_view_dam:
         call sheet_of_ax
         call spec_of_sheet
         mov ax, si              ; a missile weapon (the type's +0, 2) keeps its rate
-        imul ax, ax, 0x14
         push es
         push bx
-        les bx, [0x1669]
-        add bx, ax
+        call type_of_ax
         test byte [es:bx], 2
         pop bx
         pop es
@@ -4321,11 +4311,9 @@ probe_view_dam:
         mov [bp - 4], ax
         pop ax
 .out:   mov ax, si              ; (not a missile weapon's)
-        imul ax, ax, 0x14
         push es
         push bx
-        les bx, [0x1669]
-        add bx, ax
+        call type_of_ax
         test byte [es:bx], 2
         pop bx
         pop es
@@ -4644,9 +4632,7 @@ kit_light:
         je .type
         inc si
         jmp .kit
-.type:  les bx, [ITEM_TYPES]
-        imul ax, dx, 0x14
-        add bx, ax
+.type:  call type_of_dx
         test byte [es:bx + 0x0F], KT_ARMOUR
         jz .no
         test byte [es:bx], KT_SHIELD
@@ -4659,9 +4645,7 @@ kit_light:
         je .no
         stc
         jmp .out
-.bare:  les bx, [ITEM_TYPES]
-        imul ax, dx, 0x14
-        add bx, ax
+.bare:  call type_of_dx
         test byte [es:bx + 0x0F], KT_ARMOUR
         jz .no                  ; (not armour, a helm or a shield)
         cmp byte [es:bx + 9], BARE_CLOAK
@@ -4730,9 +4714,7 @@ kit_allows:
         call spec_get
         mov cl, al
         pop si
-        les bx, [ITEM_TYPES]
-        imul ax, dx, 0x14
-        add bx, ax
+        call type_of_dx
         test byte [es:bx + 0x0F], KT_ARMOUR
         jz .weapon
         test byte [es:bx], KT_SHIELD
@@ -5412,9 +5394,7 @@ aw_heavy db 0
 armour_worn:
         pushad
         push es
-        mov ax, ds
-        add ax, THINGS_SEG
-        mov [cs:r_things], ax
+        call es_things_r
         imul ax, dx, 0x3A
         mov [cs:r_creature], ax
         mov word [cs:we_visit], aw_item
@@ -5751,9 +5731,7 @@ kinds_allowed:
         jc .let
         push es
         push bx
-        imul ax, dx, 0x14
-        les bx, [0x1669]
-        add bx, ax
+        call type_of_dx
         mov ax, [es:bx + 0x10]
         pop bx
         pop es
@@ -5857,9 +5835,7 @@ lv_check:
         jae .ret
         cmp byte [cs:showing], 0
         jne .ret
-        les bx, [LV_SHEETS]
-        imul ax, si, 0x47
-        add bx, ax
+        call lv_sheet
         call lv_due
         xor dx, dx              ; DX the kinds it has, DI the first slot empty
         mov di, SPEC_COUNT
@@ -5922,9 +5898,7 @@ lv_shinobi:
         push es
         cmp si, LV_PARTY
         jae .no
-        les bx, [LV_SHEETS]
-        imul ax, si, 0x47
-        add bx, ax
+        call lv_sheet
         call kit_is_b
         db KIT_SHINOBI
         jne .out                ; (none: ZF clear)
@@ -5946,9 +5920,7 @@ lv_scholar:
         push es
         cmp si, LV_PARTY
         jae .out
-        les bx, [LV_SHEETS]
-        imul ax, si, 0x47
-        add bx, ax
+        call lv_sheet
         call kit_is_b
         db KIT_SCHOLAR
         jne .out
@@ -6728,6 +6700,49 @@ es_things:
         add ax, THINGS_SEG
         mov es, ax
         ret
+; TYPE_OF_DX, TYPE_OF_AX: ES:BX item type DX's or AX's record (14h bytes), AX its offset in the table.
+type_of_dx:
+        mov ax, dx
+type_of_ax:
+        imul ax, ax, 0x14
+        les bx, [0x1669]
+        add bx, ax
+        ret
+; STATS_AGE: the ticks since the Loader last wrote the stats held against STATS_FRESH ("below": it runs). AX changed.
+stats_age:
+        call bios_now
+        sub ax, [cs:stats_stamp]
+        cmp ax, STATS_FRESH
+        ret
+; ES_THINGS_R: the same as ES_THINGS, kept in R_THINGS too (WORN_SCAN's, WORN_ALL's and PROT_SCAN's).
+es_things_r:
+        call es_things
+        mov [cs:r_things], ax
+        ret
+; ES_WHO: ES (and AX) the segment of the character on show's number (+25Bh). Flags as the ADD's.
+es_who: mov ax, ds
+        add ax, USE_WHO_SEG
+        mov es, ax
+        ret
+; DS_KNOWN: DS (and AX) from the game's to the known spells' segment. Flags as the SUB's.
+ds_known:
+        mov ax, ds
+        sub ax, KNOWN_FROM_DS
+        mov ds, ax
+        ret
+; LV_SHEET: ES:BX the sheet of character SI in the table the level-up's DS:LV_SHEETS points to, AX SI x 47h.
+lv_sheet:
+        les bx, [LV_SHEETS]
+        imul ax, si, 0x47
+        add bx, ax
+        ret
+; SHEET_OF_ATTACKER: ES:BX the sheet of the weapon attack routine's attacker (its [BP+10h]), SI that x 47h.
+sheet_of_attacker:
+        mov si, [bp + 0x10]
+        imul si, si, 0x47
+        les bx, [0x1661]
+        add bx, si
+        ret
 
 ; SHEET_OF_AX: ES:BX the sheet of number AX (DS:[1661h] the sheets, 47h each), AX that x 47h (the
 ; same memory pass: the lookup's three instructions at each of its sites). Flags as the ADD's.
@@ -6853,8 +6868,7 @@ kit_ac:
         jz .out
         push di
         mov di, [bp + 6]
-        call es_things
-        mov [cs:r_things], ax
+        call es_things_r
         call prot_scan
         pop di
         jc .out
@@ -6872,7 +6886,7 @@ RAVAGER_LEVELS equ $ - ravager_ac
 
 ; KIT_MELEE: AX what the kit of sheet ES:BX adds to hit and to damage with item type SI unless it
 ; is a missile weapon's (its type's +0, bit 2): a Ravager's 1; a Brute's 2 with a two-handed weapon
-; (+0Fh, 40h); a Ghetto Fighter's 1 with a dagger; else 0 (kits.melee). SI NO_TYPE: an attack with no
+; (+0Fh, 40h), but none with a greatweapon in each hand (BOTH_ARMED); a Ghetto Fighter's 1 with a dagger; else 0 (kits.melee). SI NO_TYPE: an attack with no
 ; weapon, a Ravager's alone. DS the game's; others kept.
 DAGGER_KIND equ 2
 NO_TYPE     equ 0xFFFF
@@ -6901,6 +6915,8 @@ kit_melee:
         db KIT_BRUTE
         mov ax, 0
         jne .type
+        call both_armed
+        je .type
         mov al, 2
 .type:  push ax
         les bx, [ITEM_TYPES]
@@ -6918,6 +6934,28 @@ kit_melee:
 .out:   pop es
         pop cx
         pop bx
+        ret
+
+; BOTH_ARMED: ZF set if the party member with sheet ES:BX (its number the sheet's) has a melee weapon in each
+; hand: for a Brute, whom its kit keeps to two-handed ones, a half-giant's two greatweapons (BRUTE_PAIR).
+; DS the game's; all registers kept.
+both_armed:
+        pusha
+        push es
+        call es_things_r
+        mov ax, bx
+        sub ax, [0x1661]
+        xor dx, dx
+        mov cx, 0x47
+        div cx
+        mov word [cs:ws_type], WS_MELEE
+        mov word [cs:ws_slot], HAND_RIGHT
+        call worn_scan
+        mov byte [cs:ws_slot], HAND_LEFT
+        call worn_all           ; (counted on from the right hand's)
+        pop es
+        popa
+        cmp byte [cs:ws_count], 2
         ret
 
 ; KIT_TO_HIT: AX what the attacker's kit adds to hit in the weapon attack routine (the attacker
@@ -6954,20 +6992,11 @@ kit_to_hit:
         jmp .ghetto
 .melee:
         call kit_champion
-        push bx
         push dx
-        push si
-        push es
         mov dx, ax
-        mov ax, [bp + 0x10]
-        call sheet_of_ax
-        mov si, [bp + 0x14]
-        call kit_melee
+        call attacker_melee
         add ax, dx
-        pop es
-        pop si
         pop dx
-        pop bx
 .ghetto:
         push bx
         push es
@@ -7037,21 +7066,23 @@ kit_attack_damage:
         cmp ax, 1
         jne .kit
         inc word [bp - 0x12]
-.kit:   pop ax
-        push ax
+.kit:   call attacker_melee
+        add [bp - 0x12], ax
+        pop ax
+.ret:   ret
+; ATTACKER_MELEE: AX KIT_MELEE's for the weapon attack routine's attacker (its sheet [BP+10h]) and weapon (its
+; type [BP+14h]). Others kept.
+attacker_melee:
         push bx
         push si
         push es
-        mov ax, [bp + 0x10]
-        call sheet_of_ax
+        call sheet_of_attacker
         mov si, [bp + 0x14]
         call kit_melee
-        add [bp - 0x12], ax
         pop es
         pop si
         pop bx
-        pop ax
-.ret:   ret
+        ret
 
 ; KIT_EXTRA: AX what the attacker's kit adds to hit and to damage in the weapon attack routine,
 ; melee or missile (the attacker its [BP+0Eh], the target's combatant the game's DS:494Ah)
@@ -8130,9 +8161,7 @@ shinobi_knows:
         imul bx, bx, KNOWN_SIZE
         add bx, KNOWN_OFF
         add bx, ax
-        mov ax, ds
-        sub ax, KNOWN_FROM_DS
-        mov ds, ax
+        call ds_known
         pop ax
         cmp byte [bx], 0
         pop ds
@@ -8250,9 +8279,7 @@ pick_page_has:
         push si
         push es
         mov byte [cs:pick_upto], 0
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_who
         mov si, [es:PICK_WHO]
         les bx, [PICK_SHEET]
         call kit_is_b
@@ -8336,9 +8363,7 @@ pick_known:
         push ds
         imul bx, si, KNOWN_SIZE
         add bx, KNOWN_OFF
-        mov ax, ds
-        sub ax, KNOWN_FROM_DS
-        mov ds, ax
+        call ds_known
         xor ax, ax
         mov cx, PICK_WIZARD
 .spell: test byte [bx], 0x0F
@@ -8364,9 +8389,7 @@ pick_fill:
         push ds
         imul bx, si, KNOWN_SIZE
         add bx, KNOWN_OFF
-        mov ax, ds
-        sub ax, KNOWN_FROM_DS
-        mov ds, ax
+        call ds_known
         mov di, fill_first
         call .list
         mov cl, ch
@@ -9710,9 +9733,7 @@ pick_int_any:
         mov al, 1
 .spell: push ds
         push ax
-        mov ax, ds
-        sub ax, KNOWN_FROM_DS
-        mov ds, ax
+        call ds_known
         pop ax
         push bx
         movzx cx, al
@@ -10006,9 +10027,7 @@ level_full:
         imul bx, si, KNOWN_SIZE
         add bx, KNOWN_OFF
         mov si, ds
-        mov ax, ds
-        sub ax, KNOWN_FROM_DS
-        mov ds, ax
+        call ds_known
         pop ax
         mov ah, al                      ; (AH the count)
         mov al, 1                       ; (AL the spell)
@@ -10099,9 +10118,7 @@ probe_learn_said:
         imul bx, bx, KNOWN_SIZE
         add bx, KNOWN_OFF
         add bx, ax
-        mov ax, ds
-        sub ax, KNOWN_FROM_DS
-        mov ds, ax
+        call ds_known
         and byte [bx], 0xF0
 .taken: pop ds
         pop bx
@@ -11734,10 +11751,7 @@ spec_of:
         push bx
         push si
         push es
-        mov si, [bp + 0x10]
-        imul si, si, 0x47
-        les bx, [0x1661]
-        add bx, si
+        call sheet_of_attacker
         mov si, [bp + 0x14]
         call spec_of_sheet
         pop es
@@ -12812,10 +12826,7 @@ thorns_ac:
         cmp al, AC_UNSEEN
         jne .ret
 .count: push bp
-        mov ax, ds
-        add ax, THINGS_SEG
-        mov [cs:r_things], ax
-        mov es, ax
+        call es_things_r
         imul bx, si, 3
         mov ax, [es:bx + COMBATANT_CREATURE]
         push ax
@@ -12866,9 +12877,7 @@ thorns_ac:
         mov ax, [es:bx + 0x0A]
         cmp ax, NO_THING
         jae .on
-        imul ax, ax, 0x14
-        les bx, [ITEM_TYPES]
-        add bx, ax
+        call type_of_ax
         test byte [es:bx + 0x0F], 0x80
         jz .on
         movsx ax, byte [es:bx + 0x12]   ; the type's AC
@@ -17986,9 +17995,7 @@ aoo_bare:
         je .armed                       ; (no class: a monster, its own weapons)
         cmp byte [es:bx + 0x18], THRI_KREEN_RACE
         je .armed
-        mov ax, ds
-        add ax, THINGS_SEG
-        mov [cs:r_things], ax
+        call es_things_r
         imul ax, dx, 0x3A
         mov [cs:r_creature], ax
         mov word [cs:we_visit], .item
@@ -18341,9 +18348,7 @@ worn_scan:
 .melee: push es               ; WS_MELEE: a melee weapon (its type's class 1)
         push bx
         mov ax, [es:bx+0x0A]
-        imul ax, ax, 0x14
-        les bx, [ITEM_TYPES]
-        add bx, ax
+        call type_of_ax
         cmp byte [es:bx+0x0A], 1
         pop bx
         pop es
@@ -18578,6 +18583,7 @@ probe_move:
 ; a two-handed weapon, a shield, a sling or bow in the missile slot don't count).
 RIGHT_HAND equ 3
 LEFT_HAND  equ 10
+BRUTE_TWO  equ 3                ; (kits.BRUTE_TWO)
 probe_two:
         push bx
         push es
@@ -18606,10 +18612,7 @@ probe_two:
         mov [cs:ws_slot], ah
         mov byte [cs:ws_slot+1], 0
         mov word [cs:ws_type], WS_MELEE
-        mov ax, ds
-        add ax, THINGS_SEG
-        mov [cs:r_things], ax
-        mov es, ax
+        call es_things_r
         mov bx, cx
         imul bx, bx, 3
         xor dx, dx
@@ -18637,14 +18640,20 @@ probe_two:
         jne .worn
         call cah_adjust         ; (the cahulaks: the main head's here, the off head's more kept)
         jmp .out
-.worn:  call worn_scan
+.worn:  push ax
+        call worn_scan
+        pop ax
         xor dx, dx
         cmp word [cs:ws_count], 0
         je .out                 ; nothing to fight with in the other hand
         mov dx, [cs:t_base]
         add dx, [cs:t_adjust]
-        jle .out
+        jle .brute
         xor dx, dx
+.brute: call cr_is              ; (a half-giant Brute's two greatweapons: that much worse, whatever its DEX)
+        db KIT_BRUTE
+        jne .out
+        sub dx, BRUTE_TWO
 .out:   pop cx
         pop es
         pop bx
@@ -19275,24 +19284,31 @@ probe_thief_skill:
 ; NOPs), the two-handed bit of an item type (ES:BX), where the inventory screen puts a weapon in
 ; a hand: of the other hand's ("Two handed weapon in use") and of the one going in ("Need two
 ; free hands"). With RULE_HALF_GIANT, for a half-giant on show the answer is "not two-handed"
-; (ZF set); otherwise the game's test. RETF 2 keeps the flags. (The game's own check that both
-; hands don't hold heavy weapons, over 30 each, still stands.)
+; (ZF set); otherwise the game's test. RETF 2 keeps the flags.
+; The same INT replaces "cmp word es:[bx+4],1Eh" (5 bytes; DSUN.EXE 6F3A1h; the JLE after it, 7Eh, tells it
+; from the other two, whose JE is 74h), the last of the game's own check that both hands don't hold heavy
+; weapons, over 30 each: "not heavy" (ZF set) for a pair a half-giant Brute may hold (BRUTE_PAIR).
 WHO_SEG equ USE_WHO_SEG          ; the segment of the character on show's number (+25Bh), from DS
                                 ; (the overlay's code says 0348h, which its loader relocates there)
 HALF_GIANT equ 5
 probe_two_handed:
         call if_frame           ; (interrupts as the caller had them: RETF 2 keeps these flags)
+        push bp
+        mov bp, sp
+        push es
+        push bx
+        les bx, [bp + 2]        ; (the way back)
+        cmp byte [es:bx + 3], 0x7E
+        pop bx
+        pop es
+        pop bp
+        je .heavy
         test word [cs:rules], RULE_HALF_GIANT
         jz .test
         push ax
         push es
         push bx
-        mov ax, ds
-        add ax, WHO_SEG
-        mov es, ax
-        imul ax, [es:0x25B], 0x47
-        les bx, [0x1661]
-        add bx, ax              ; ES:BX = the sheet of the character on show
+        call sheet_on_show
         cmp byte [es:bx + 0x18], HALF_GIANT
         pop bx
         pop es
@@ -19305,6 +19321,56 @@ probe_two_handed:
         retf 2
 .test:  test byte [es:bx + 0x0F], 0x40
         retf 2
+.heavy: call brute_pair
+        je .fits
+        cmp word [es:bx + 4], 0x1E
+.fits:  retf 2
+; SHEET_ON_SHOW: ES:BX the sheet of the character on show. DS the game's; AX changed.
+sheet_on_show:
+        call es_who
+        mov ax, [es:0x25B]
+        jmp sheet_of_ax
+; BRUTE_PAIR: ZF set if the character on show may hold a greatweapon in each hand: a Brute (a half-giant, or
+; the two-handed test before this one had turned it away) with a great axe or a two-handed sword in each, the
+; off hand's not metal (kits.brute_pair). DX the other hand's item type; the routine's [BP-6] the new one's
+; and [BP+8] its box, 7 the right hand's. DS the game's; all registers kept.
+KIND_GREAT_AXE   equ 6 + 1
+KIND_GREAT_SWORD equ 16 + 1
+BOX_RIGHT        equ 7
+brute_pair:
+        pusha
+        push es
+        call sheet_on_show
+        call kit_is_b
+        db KIT_BRUTE
+        jne .out
+        mov si, dx
+        call .great
+        jne .out
+        mov di, [bp - 6]
+        xchg si, di
+        call .great
+        jne .out
+        cmp word [bp + 8], BOX_RIGHT
+        jne .off                ; (SI the off hand's: the new one's, or the other's)
+        mov si, di
+.off:   imul si, si, 0x14
+        les bx, [ITEM_TYPES]
+        mov al, [es:bx + si + 8]
+        and al, 0x0F
+        cmp al, MATERIAL_METAL
+        sete al
+        or al, al
+.out:   pop es
+        popa
+        ret
+.great: cmp si, KIND_TYPES - 1
+        ja .none
+        mov al, [cs:si + kind_of_type]
+        cmp al, KIND_GREAT_AXE
+        je .none
+        cmp al, KIND_GREAT_SWORD
+.none:  ret
 TH_CAHULAKS  equ 21             ; the cahulaks' item type
 ITEM_TYPES_PTR equ 0x1669       ; DS: far pointer to the item types, 20 bytes each
 
@@ -21571,9 +21637,7 @@ pp_show:
 .thief: mov al, 1               ; the thief's purse
         call pp_put
 .arrows:
-        mov ax, ds              ; a Spellarcher's arrows, a button for each touch spell it knows
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_who             ; a Spellarcher's arrows, a button for each touch spell it knows
         movzx ax, byte [es:0x25B]
         xor cx, cx
 .arrow: call arrow_knows
@@ -21867,9 +21931,7 @@ cr_weapons:
         call scr_keep           ; (the creation screen, put back after each window: SCR_KEEP)
         call psi_ask            ; (its psionic powers first, PSI_GRANT's picks, then its weapon specs)
         call scr_back
-        les bx, [LV_SHEETS]     ; (none yet: whatever the kit page put in)
-        imul ax, si, 0x47
-        add bx, ax
+        call lv_sheet           ; (none yet: whatever the kit page put in)
         call ed_same
         jc .new
         call ed_keep            ; (EDIT, the same classes and kit: its weapon specs, none asked)
@@ -21914,9 +21976,7 @@ board_go: push bp
         mov byte [cs:board_who], 0
         cmp si, LV_PARTY
         jae .out
-        les bx, [LV_SHEETS]
-        imul ax, si, 0x47
-        add bx, ax
+        call lv_sheet
         push dword [es:bx + SPEC_SLOTS]
         mov dword [es:bx + SPEC_SLOTS], (SPEC_PACKED | SPEC_V2) << 16 | ROLL_UNKNOWN << ROLL_SHIFT
         call pick_far
@@ -21927,9 +21987,7 @@ board_go: push bp
         call lv_check
         pop si
         mov byte [cs:lv_creating], 0
-        les bx, [LV_SHEETS]
-        imul ax, si, 0x47
-        add bx, ax
+        call lv_sheet
         mov ax, board_undress_far
         call tail_call
         xor di, di
@@ -22192,9 +22250,7 @@ fig_open:
 myrm_polearm:
         pusha
         push es
-        les bx, [LV_SHEETS]
-        imul ax, si, 0x47
-        add bx, ax
+        call lv_sheet
         call kit_is_b
         db KIT_MYRMIDON
         jne .out
@@ -22371,9 +22427,7 @@ pp_arm:
         call pp_restore         ; (no spell readied: as before the screen was closed)
         push ax
         push es
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_who
         mov al, [es:0x25B]      ; the thief: the character on show
         mov [cs:pp_who], al
         mov byte [cs:pp_armed], PP_FRESH ; (the view drawn again: PP_DISARM)
@@ -22483,9 +22537,7 @@ arrows_arm:
 ; registers changed.
 ARROWS_BY  equ 0xFE00
 arrows_ask:
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
+        call es_who
         movzx di, byte [es:0x25B]
         cmp di, 4
         jae .done
@@ -22611,9 +22663,7 @@ arrow_knows:
         push ax
         imul ax, ax, KNOWN_SIZE
         add bx, ax
-        mov ax, ds
-        sub ax, KNOWN_FROM_DS
-        mov ds, ax
+        call ds_known
         pop ax
         test byte [bx + KNOWN_OFF], 0x0F
         jz .not
@@ -22770,9 +22820,7 @@ sell_count:
         push es
         mov cx, ax
         mov ax, [es:bx + 0x0A]          ; (its type)
-        imul ax, ax, 0x14
-        les bx, [ITEM_TYPES]
-        add bx, ax
+        call type_of_ax
         mov ax, cx
         test byte [es:bx + 0x0F], 2
         jz .out
@@ -23653,9 +23701,7 @@ probe_stealth:
         cmp word [bp+0x0E], 1
         jne .done
         mov ax, [bp-4]
-        imul ax, ax, 0x14
-        les bx, [0x1669]
-        add bx, ax
+        call type_of_ax
         cmp word [es:bx+4], 0x28
         jg .done
         sub word [bp-0x20], 2
@@ -25982,9 +26028,7 @@ panel_tick:
         call spread_tick
         cmp word [cs:panel_on], 0
         je .off
-        call bios_now                   ; (the Loader gone: off, as if it had said so)
-        sub ax, [cs:stats_stamp]
-        cmp ax, STATS_FRESH
+        call stats_age          ; (the Loader gone: off, as if it had said so)
         jb .on
 .off:   cmp byte [cs:panel_shown], 0
         je .ret
@@ -26949,9 +26993,7 @@ l_on_map:
         je .off
         call panel_live
         jmp .out
-.off:   call bios_now
-        sub ax, [cs:stats_stamp]
-        cmp ax, STATS_FRESH
+.off:        call stats_age
         jae .no
         xor ax, ax                      ; (ZF set)
         jmp .out
@@ -27050,9 +27092,7 @@ qs_key:
         cmp ax, [cs:qs_keys + 2]
         jne .no
 .ours:  push ax
-        call bios_now
-        sub ax, [cs:stats_stamp]
-        cmp ax, STATS_FRESH
+        call stats_age
         jae .late               ; (the Loader gone: the key is the game's again)
         cmp byte [cs:qs_saving], 0
         jne .take
@@ -27595,10 +27635,7 @@ probe_belt:
         push dx
         push es
         mov dx, si              ; DX the chance
-        mov ax, ds
-        add ax, THINGS_SEG
-        mov [cs:r_things], ax
-        mov es, ax
+        call es_things_r
         imul bx, di, 3
         mov ax, [es:bx + COMBATANT_CREATURE]
         mov cx, ax

@@ -366,6 +366,27 @@ class AttackTests(unittest.TestCase):
         self.assertEqual(lines[1], "    THAC0 16, +6 STR, +1 weapon = 9")
         self.assertEqual(log.game.two_weapons(0, 10), ("two weapons, off hand (Justifier)", 0))
 
+    def test_a_brutes_two_weapons(self):
+        """A half-giant Brute's two greatweapons: AD&D's penalty and 3 more, its +2 to hit and damage gone; with
+        the second put in the backpack the +2 is back and the penalty gone."""
+        log = make_game()
+        set_rules(self, log, game.RULE_TWO_WEAPONS | game.RULE_KITS)
+        m = log.guest.mem
+        two_hands(m)
+        m[CREATURES + game.CREATURE_ABILITIES + 1] = 10
+        m[SHEETS + game.SHEET_RACE], m[SHEETS + game.SHEET_CLASSES], m[SHEETS + 0x43] = game.RACE_HALF_GIANT, 10, 3
+        g = log.game
+        item_type = struct.unpack_from("<H", m, ITEMS + 5 * game.ITEM_SIZE + game.ITEM_TYPE)[0]
+        m[ITEM_TYPES + item_type * game.ITEM_TYPE_SIZE + 0x0F] |= 0x40
+        self.assertEqual(g.two_weapons(0, 3), ("two weapons, main hand, Brute at DEX 10", -5))
+        self.assertEqual(g.two_weapons(0, 10), ("two weapons, off hand, Brute at DEX 10", -7))
+        self.assertEqual(log._kit_attack(0, item_type, 1)[1:], (0, 0))
+        parts = [part for hit in g.weapon_hits(0) for part in hit.parts if "Brute" in part[0]]
+        self.assertEqual([n for _, n in parts], [-5])  # (the right hand's alone: the left one here has no dice)
+        off = next(i for i in (5, 6) if m[ITEMS + i * game.ITEM_SIZE + game.ITEM_SLOT] == 10)
+        m[ITEMS + off * game.ITEM_SIZE + game.ITEM_SLOT] = 14
+        self.assertEqual(log._kit_attack(0, item_type, 1)[1:], (2, 2))
+
     def test_monster_natural_attack(self):
         log = make_game()
         lines = log.describe(self.attack(20, 11, 1, -1, -1, after_f1=11, hit_bonus=0, attacker=STALKER,
