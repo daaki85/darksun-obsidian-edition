@@ -76,14 +76,11 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Docs**: Superior Invisibility lasts through 15 blows, not one.
 - **Dev**: `psionicbook.py`, `dos/psionic_*.asm`, `dos/rav_psionic_*.asm`, `tests/test_psionic_book.py`.
 
-**Flesh Armor for characters without psionicist levels** (both games, branch `claude/flesh-armor-roll`; Daaki's choice, "Roll the armor by the book")
+**A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
 
-- **Fixed**: Flesh Armor makes AC 10 minus the psionicist level, so anyone without that class paid 8 PSP for AC 10. Now their power check picks the armor
-  by the book's table (The Complete Psionics Handbook, p. 60): a 1 gives AC 9, 11 or more AC 3, and the power score itself is 1 better. It stays the
-  same while the power is kept up, and in a saved game. Psionicists keep the old rule.
-- **Changed**: the power's description gives both rules. The Effects screen and the dice log give the AC that was rolled.
-- **Docs**: only Flesh Armor grows with the psionicist level; HOW-THE-GAME-WORKS.md said other characters use every power at level 1.
-- **Dev**: `SHARED_flesh_armor` in both helpers, `tests/test_flesh_armor.py`. [Played](playtest/logs/2026-12-30-flesh-armor.md).
+- **Fixed**: Celgor's shop in the slave pens left the talk's box empty unless a scroll was sold (since 3.0.1). Three of the games' own talks did the same:
+  Kel's in the Elven Caravan once he has sold out, and in Wake of the Ravager the road traders' and the jann leader's when given nothing. Each has a line now.
+- **Dev**: `kalzith.shop`, a repair of GPL 25 (`scriptfixes`), detours in the sequel's GPL 43 and 54 (`ravscripts`). [Played](playtest/logs/2026-12-30-words-after-a-shop.md).
 
 **The arena's Announcer moves in his box** (Shattered Lands, branch `claude/announcer-moves`; Daaki's film, "the announcer doesn't animate, but the others do")
 
@@ -91,6 +88,13 @@ Releases, newest first (2.20.0 and older in the archive):
   groups of the crowd. He breathes now, turns his face to both sides of the gallery and lifts a hand to it (`arenabox.py`, frames made
   from the player's own picture). Papan, who has the box after the war, breathes and turns her face to both sides too.
 - They move in DOSBox as well, as the crowd does. A game saved before this has them at rest for good, so the Loader begins their round (`idle.Waker`).
+
+**XP gains easier to read** (both games, branch `claude/clearer-xp-lines`; Daaki's ask, "Can XP gains be shown a bit clearer")
+
+- **Changed**: an XP gain was one long line with every member, bonus and kill in it. Now the first line names the kill and what it is worth (`XP for Arena
+  Guard (worth 120):`), and each member has a line below it (`Zulak +16 (+1 bonus)`). Two kills of one name are `x2`. A quest's is `XP gained:`.
+  The Loader's dice log says after the bonus which class and scores earned it; the combat log in the game leaves that out. The XP is the same.
+- **New**: where only one of a multiclass character's classes earned the bonus, the line names it: `Mirch +105 (+5 bonus, Fighter)` (at Detail).
 
 **Every talk face and inventory painting in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings-all`; Daaki's
 choice, "and paint more")
@@ -106,6 +110,15 @@ choice, "and paint more")
 - **Changed**: the text of the kits, classes and races on the creation screen, the item box, the messages, the logs, the mod's own talk, the Loader and the
   manual now use short, plain sentences: about 1,200 passages. No rule changed. The original games' lines are as they were.
 - **Docs**: a journey with Tyr's caravan takes 10 days; two pages said 2.
+
+**Flesh Armor for characters without psionicist levels** (both games, branch `claude/flesh-armor-roll`; Daaki's choice, "Roll the armor by the book")
+
+- **Fixed**: Flesh Armor makes AC 10 minus the psionicist level, so anyone without that class paid 8 PSP for AC 10. Now their power check picks the armor
+  by the book's table (The Complete Psionics Handbook, p. 60): a 1 gives AC 9, 11 or more AC 3, and the power score itself is 1 better. It stays the
+  same while the power is kept up, and in a saved game. Psionicists keep the old rule.
+- **Changed**: the power's description gives both rules. The Effects screen and the dice log give the AC that was rolled.
+- **Docs**: only Flesh Armor grows with the psionicist level; HOW-THE-GAME-WORKS.md said other characters use every power at level 1.
+- **Dev**: `SHARED_flesh_armor` in both helpers, `tests/test_flesh_armor.py`. [Played](playtest/logs/2026-12-30-flesh-armor.md).
 
 **Nine pictures in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings`; Daaki's choice, "those nine first")
 

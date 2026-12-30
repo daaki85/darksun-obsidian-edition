@@ -1020,10 +1020,10 @@ class PassTests(unittest.TestCase):
         while a game loads."""
         log = ravlog.RavDiceLog(FakeGuest())
         log.hp_changes = lambda now: ["  Draxan now 0/70 HP (-3)"]
-        log.tracker = types.SimpleNamespace(check=lambda now: ["Draxan is killed", "XP: Gerakis +120 (for Draxan 120)"])
+        log.tracker = types.SimpleNamespace(check=lambda now: ["Draxan is killed", "XP for Draxan (worth 120):", "  Gerakis +120 XP"])
         log._party_check = lambda now: False
         self.assertEqual(log._after_rolls(False, 1.0), ["  Draxan now 0/70 HP (-3)", "Draxan is killed",
-                                                        "XP: Gerakis +120 (for Draxan 120)"])
+                                                        "XP for Draxan (worth 120):", "  Gerakis +120 XP"])
         log._party_check = lambda now: True
         self.assertEqual(log._after_rolls(False, 2.0), ["  Draxan now 0/70 HP (-3)"])
 

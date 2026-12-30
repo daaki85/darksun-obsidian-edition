@@ -847,7 +847,7 @@ EFFECT_RULES = {
     45: "-1 on saves", 46: "AC 4 except from behind", 47: "-4 to hit, AC 4 worse", 49: "+1 to hit and damage",
     52: "AC -7 against evil", 55: "attackers -2 to hit", 56: "AC 4, unless the armour is better, and +3 on saves",
     57: "AC 6, and 1 better per 4 caster levels, unless the armour is better; +1 on saves", 58: "AC -2",
-    59: "AC at most 10 - level, or by the power check without psionicist levels",
+    59: "AC 10, and 1 better per psionicist level (without any, as the power check rolls), unless the armour is better",
     60: "AC 5, 1 better per 3 caster levels above 5", 63: "STR 24 (a higher STR stays)",
     64: "STR + the amount borrowed, at most 24", 65: "STR - twice the amount lent, at least 3",
     66: "STR + 1d6, at most 24",
