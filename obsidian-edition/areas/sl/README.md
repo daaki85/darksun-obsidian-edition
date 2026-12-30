@@ -88,7 +88,8 @@ From the mod directory, check a disposable build of the Isles with
   The boat carving at (25,65) opens a question about the sledge rut.
   Take the northeast passage to the sign at (109,32). Pull stones off the
   rubble at (113,28) to find a sledge guard's Great Sword +2. The road
-  beyond the fall is shut. Reaching it gives 3,000 XP. Promise the Old Watcher
+  beyond the fall is shut. Reaching it gives 3,000 XP, once: at column 105, or
+  at the crawlway for a save made in here before 3.0.5. Promise the Old Watcher
   to take word to his brother. Then light the five lamps in order, (52,16), (57,20),
   (59,52), (89,68) and (95,59), to open the crawlway past the fall to the merchants'
   isle (Act 2). After the promise, give him Kel's Dreaming Eye (1,500 XP): he sees the last sledge

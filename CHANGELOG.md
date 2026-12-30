@@ -66,6 +66,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
+**Experience the party could walk past** (Shattered Lands, branch `claude/tunnel-fall-xp`; from Codex's 3.0.5 playtest, no issue)
+
+- **Fixed**: the 3,000 experience for reaching the fall in the Collapsed Tunnel was paid on column 112 alone, and the way out opens at 108,24. It is paid now
+  where the road comes to the fall, whichever way the party goes on. The crawlway pays a party that hasn't had it, because a save made in the tunnel
+  keeps the map's old triggers. One saved past the tunnel gets it on the way back. Nobody gets it twice.
+- **Fixed**: the same for the Druid's grove: 3,000 on the middle path through the thorns alone, nothing on the way round by the west.
+  The other experience paid on a square in the Isles and Draj can't be walked past. [Played](playtest/logs/2026-12-30-tunnel-fall-xp.md).
+
 **An empty page, a plus written twice and a name in one word** (branch `claude/use-window-keys`; issues 1985, 1986, 1987 and 1989, from Codex)
 
 - **Fixed: the game** (both games, #1986): a right-click on an item's open page showed an empty page called UNKNOWN when the item's magic has no text: the
