@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The combat log tells what you buy** (both games, branch `claude/log-purchases`; Daaki's card, 2026-12-30; for the release after 3.0.5)
+
+- **New**: a line for each purchase beside the one for a sale: "Gerakis buys Leather Cloak for 24 ceramic pieces". The price is what was paid. Prices, goods and money
+  don't change.
+- **Dev**: `purchases.py`, `tests/test_purchases.py`; no helper changes. [Played in both games](playtest/logs/2026-12-30-log-purchases.md).
+
 **Abelard's orange leaves the pack** (both games, branch `claude/gifts-leave-pack`; issue 1998, from Codex)
 
 - **Fixed: the game** (Wake of the Ravager, #1998): a fruit given to Abelard stayed with the party, showing another spell's icon. A script that takes 1 of a

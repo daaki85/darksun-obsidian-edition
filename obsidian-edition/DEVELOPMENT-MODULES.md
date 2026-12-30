@@ -37,6 +37,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `dosboxx.py` | DOSBox-X as the game's engine: its configuration, its memory file, its version | [INTERNALS: the engine](DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x) |
 | `itemgate.py` | the Loader's item-list writes, only while the game leaves the lists be | [INTERNALS: the item gate](DEVELOPMENT-INTERNALS.md#the-item-gate) |
 | `itemwatch.py` | the party's items watched, a report when one goes missing | [INTERNALS: the item watch](DEVELOPMENT-INTERNALS.md#the-item-watch) |
+| `purchases.py` | what the party buys in a shop, a line with the price paid | [INTERNALS: the item watch](DEVELOPMENT-INTERNALS.md#the-item-watch) |
 | `heapcheck.py` | the game's far heap and DOS memory, for crash reports and the low-memory warning | [INTERNALS: low memory in play](DEVELOPMENT-INTERNALS.md#low-memory-in-play) |
 | `freeze.py` | the freeze report, from DSCLOG's notes of the timer (Dark Sun Recompiled: its status record, and `Watch`'s report by itself when it stops) | [INTERNALS: the freeze report](DEVELOPMENT-INTERNALS.md#the-freeze-report) |
 | `unblock.py` | takes Windows' "downloaded from the internet" mark off the Loader's files | [README](README.md#one-time-setup) |

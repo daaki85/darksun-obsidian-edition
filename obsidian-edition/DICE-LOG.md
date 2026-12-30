@@ -160,6 +160,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `No room in the backpacks for: Leather Chest Armour` | These didn't fit. Make room and try again. |
 | `Into the purse: 2,350 ceramic pieces` | Coins go straight to the party's money. |
 | `Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 9, ...` | What was sold, piece by piece, and the total price. |
+| `Gerakis buys Leather Cloak for 24 ceramic pieces` | What was bought, and what was paid for it. |
 
 ## Hit points, kills and levels
 

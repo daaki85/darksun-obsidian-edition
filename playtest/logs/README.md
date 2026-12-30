@@ -1226,3 +1226,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-release-build-in-wake.md) | 3.0.5's final build in Wake of the Ravager on Recompiled: a fight, a night at the inn, a sale and a purchase |
 | [2026-12-30](2026-12-30-stuck-talks.md) | Two talks with no reply left that lock the game: Asim Drac, Kalinin |
 | [2026-12-30](2026-12-30-gifts-leave-the-pack.md) | Abelard's orange leaves the pack, a saved one gets its icon back, and gifts laid down in Shattered Lands without a copy |
+| [2026-12-30](2026-12-30-log-purchases.md) | The combat log's line for a purchase, both games on DOSBox and Recompiled |
