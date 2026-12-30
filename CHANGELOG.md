@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Abelard's orange leaves the pack** (both games, branch `claude/gifts-leave-pack`; issue 1998, from Codex)
+
+- **Fixed: the game** (Wake of the Ravager, #1998): a fruit given to Abelard stayed with the party, showing another spell's icon. A script that takes 1 of a
+  magic item counts it off the word that holds the item's spell, as off a pile. He takes the whole fruit now, from his menu or used on him (`abelard_fruit`).
+  A fruit in a saved game that shows another spell than its own is put right (`ravgear.fruit_spell`).
+- **Fixed**: Helmine (Wake) kept both her Nets +1 after giving one. With every pack full, Mehtar and the Warren Chief (Shattered Lands) laid their gift down and kept a copy.
+- **Checked**: every other script that takes a thing from the party or gives one, in both games. [Played](playtest/logs/2026-12-30-gifts-leave-the-pack.md).
+
 **Talks that locked the game** (both games, branch `claude/stuck-talks-repair`; Daaki's choice, after Shattered Lands Enhanced's list of kept bugs)
 
 - **Fixed**: attacking **Asim Drac** in Wake of the Ravager, talking to him in the fight and choosing "I've got some questions." left WHAT DO YOU

@@ -930,6 +930,10 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + _heard_awards() + RESTO
     # count, so its box showed Dust Cloud where it still poisons. The four are new ones either way: from no one (9999) now
     Repair(145, 0x5EE, bytes.fromhex("398f049179378925910025"), bytes.fromhex("398f04917937892590270f"),
            "Pehtucl's four guavas: none in his own pack changed"),
+    # With every pack full, Mehtar and the Warren Chief lay their gift down themselves (2Fh), 1 of it. That is counted off the
+    # same word, so they kept the thing and a copy lay on the floor. As many as the word says is the thing itself
+    Repair(37, 0x7F0, bytes.fromhex("2f8f0191792d8927"), bytes.fromhex("2f8f7191792d8927"), "the whole fruit laid down"),
+    Repair(125, 0xEFB, bytes.fromhex("2f8f01917543910007"), bytes.fromhex("2f8f07917543910007"), "the whole helm laid down"),
     Repair(137, 0xFB5, _FOUNTAIN_WAS, _FOUNTAIN_NOW,
            "the fountain's roar masks a guard's yell in the passage before it too"),
     # Balkazar's summoning in the temple (GPL 162 at 4Fh): for each vrock he dismisses, the script finds
