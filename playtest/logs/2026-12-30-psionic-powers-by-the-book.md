@@ -44,5 +44,8 @@ the soldiers' house (`ravager-after-ambush`, then `startat.py --rav 0x32 94 8`).
 - A click on an effect's picture on the Effects screen ends that effect.
 - After both changes, Shattered Lands on Recompiled, Jenna with 24 hit points: 22 and a 3 is 25 (1 extra). 15 and a 5 is 20 with that effect on.
   25 and a 4 is 29 (5 extra). The clock past the hour: 24, "Extra Hitpoints ends on Jenna".
+- And in Wake of the Ravager, Ar'Anda with 250: 249 and a 3 is 252 (2 extra). 230 and a 6 is 236 with that effect on. 255 when the hour
+  is over: 250.
+- Left as it is: a drain of 1 by someone with CON 20 or more reads "regenerates 1 HP" in the log.
 - **A watch on a value**: `gdb -p PID`, `watch *(short*)ADDRESS` (the memory's base from `live.py`'s `g.base` plus the linear address), with `bt`
   in its commands. The program's functions carry their addresses in their names.
