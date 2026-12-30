@@ -768,9 +768,10 @@ both stood. The game has no chance in a script, so the step routine got one:
   from the member without gear, and what they carry is put on whole (`carrying`). `EMPTY_HANDED` rest longer, `GIANTS` are slower,
   `ONLY_BREATHE` have no head to turn. A new map's people belong in one of the first two if they are peaceful or huge.
 - **A head that turns** (`facing.py`): a person looks about by turning the head halfway, by a smaller step, hair, hood and helmet with it. The games drew
-  everybody from the front, the side and behind, and a turned head is made of two of those: the front's face moved to the edge with the side view's hair
+  everybody from the front, the side and behind, and a turned head is made of two of those: the front's head with every dot two columns over, the side view's hair
   behind it, or the back's hair with a little of the side view's cheek. Never further: a whole side view on shoulders seen from the front looked wrong (Daaki,
-  2026-12-30). `facing.json` has the 35 head shapes, measured by hand: the first and last column of head and face in each row, no dot of the games. A
+  2026-12-30). All of a face goes equally far, a column at a time, or an eye seems to stay behind, and the light stays on its side: a mirrored head put the eyes back
+  where they had been (`turned`). `facing.json` has the 35 head shapes, measured by hand: the first and last column of head and face in each row, no dot of the games. A
   shape is known by the front view's top five rows, and the side and the back must fit too (`unlike`): the lizard people have a man's outline from the front and a snout from the
   side. Who has no such shape moves the head aside as before. For a new figure's head, add its shape, and look at every figure that has the same outline.
 - **Nobody looks about in a fight**: the head turns in the second half of a stance's rounds (`Rounds.looks`), and a jump's second byte says which bits of its goal

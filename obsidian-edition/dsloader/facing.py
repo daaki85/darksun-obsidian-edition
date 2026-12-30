@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 HEADS: List[Dict[str, Any]] = json.loads((Path(__file__).parent / "facing.json").read_text())
 CROWN = 5  # rows: the outline a shape is known by
 UNLIKE = 18  # (dots of the side and the back that don't fit the shape: a snout, a beard)
+FAR = 2  # (columns a face goes, one at a time: two eyes stand two apart, and one that went as far at once would seem to stay)
 CHIN = 4  # rows: where the shoulders may show beside the head
 
 Rows = Sequence[Sequence[Optional[int]]]
@@ -93,44 +94,42 @@ def stretched(row: Dict[int, int], left: int, right: int) -> Dict[int, int]:
     return {left + n: row[xs[n * len(xs) // wide]] for n in range(wide)} if xs else {}
 
 
-def three_quarter(front: Head, side: Head, front_face: Dict, side_face: Dict) -> Head:
-    """Turned halfway from the front to the right: the face at the edge without its far side, and behind it the hair of the side view."""
-    out = []
-    for y, (left, right) in enumerate(between(front, side, .5)):
-        f, e = row_of(front, y), row_of(side, y)
-        if y not in front_face:
-            out.append(stretched(e if y > max(front_face) else f, left, right))
-            continue
-        a, b = front_face[y]
-        face = [f[x] for x in range(a, b) if x in f]
-        edge = right - (1 if e and y in side_face and side_face[y][1] < max(e) else 0)
-        row = {edge - n: dot for n, dot in enumerate(reversed(face)) if edge - n >= left}
-        start, near = edge - len(face), [f[x] for x in sorted(f) if x < a]
-        if len(near) > 3:  # (long hair round the face: its near side)
-            row.update(stretched(dict(enumerate(near)), left, start))
-        else:
-            hair = [e[x] for x in sorted(e) if not (y in side_face and side_face[y][0] <= x <= side_face[y][1])] or [f[min(f)]]
-            row.update({x: hair[min(n, len(hair) - 1)] for n, x in enumerate(range(left, start + 1))})
-        row.update({x: f[max(f)] for x in range(edge + 1, right + 1)})
-        out.append(row)
+def swung(row: Dict[int, int], left: int, right: int, by: int) -> Dict[int, int]:
+    """ROW's dots gone BY columns to the right, over the columns LEFT to RIGHT: what goes over the edge is hidden, and the two outermost on the
+    near side show more of the same."""
+    xs = sorted(row)
+    out = {x + by: dot for x, dot in row.items() if left <= x + by <= right}
+    out.update({x: row[xs[(xs[0] + by - x) % min(2, len(xs))]] for x in range(left, min(xs[0] + by, right + 1))})
+    out.update({x: row[xs[-1]] for x in range(max(left, xs[-1] + by + 1), right + 1)})
     return out
 
 
-def quarter(front: Head, side: Head, front_face: Dict) -> Head:
-    """On the way there: the outline barely changed, the face a dot over."""
-    out = []
-    for y, (left, right) in enumerate(between(front, side, .2)):
-        f = row_of(front, y)
-        row = stretched(f or row_of(side, y), left, right)
+def turned(front: Head, side: Head, front_face: Dict[int, Tuple[int, int]], side_face: Dict[int, Tuple[int, int]], share: float, by: int, both_eyes: bool = True) -> Head:
+    """Turned from the front to the right, the outline SHARE of the way to the side's: every dot of the face goes BY columns, the eyes
+    with the rest of it, and what goes over the edge is hidden (of the face, no more than its last
+    column, for BOTH_EYES to stay in sight). The hair opens behind it and closes before it; halfway, none is left beyond the face."""
+    out: Head = []
+    last = None
+    for y, (left, right) in enumerate(between(front, side, share)):
+        f, e = row_of(front, y), row_of(side, y)
         if f and y in front_face:
-            a, b = front_face[y]
-            hair = [f[x] for x in sorted(f) if x < a] or [f[min(f)]]
-            for x in range(left, right + 1):
-                if a < x <= b + 1 and x - 1 in f:
-                    row[x] = f[x - 1]
-                elif x <= a:
-                    row[x] = hair[min(len(hair) - 1, x - left)]
-        out.append(row)
+            far = front_face[y][1] + by
+            right = min(right, far) if share >= .5 else min(right, last + 1) if last is not None and y >= CROWN - 2 else right
+            right = max(right, min(far - 1, max(f))) if both_eyes else right
+        last = right
+        if y not in front_face or not f:
+            out.append(swung(f, left, right, by) if f else stretched(e, left, right))
+            continue
+        a = front_face[y][0]
+        start, near = a + by, {x: dot for x, dot in f.items() if x < a}
+        hair = [e[x] for x in sorted(e) if not (y in side_face and side_face[y][0] <= x <= side_face[y][1])]
+        if near and (len(near) > 3 or not hair or share < .5):  # (long hair round the face: its near side)
+            row = stretched(near, left, start - 1) if start > left else {}
+        else:
+            row = {x: (hair or [f[min(f)]])[min(n, len(hair or [0]) - 1)] for n, x in enumerate(range(left, start))}
+        row.update({x + by: dot for x, dot in f.items() if x >= a and x + by <= right})
+        row.update({x: f[max(f)] for x in range(max(f) + by + 1, right + 1)})
+        out.append({x: dot for x, dot in row.items() if left <= x <= right})
     return out
 
 
@@ -186,7 +185,15 @@ def looks(bodies: Sequence[Rows], builds: Sequence, shape: Dict[str, Any], side:
     spans = [shape["b"], shape["e"], shape["f"]]
     behind, aside, front = (cut(*each) for each in zip(bodies, ats, spans))
     front_face, side_face = faces(shape["f"], shape["ff"]), faces(shape["e"], shape["ef"])
-    half, away = three_quarter(front, aside, front_face, side_face), past(aside, behind, side_face)
-    step = quarter(front, aside, front_face)
-    heads: Dict[int, Tuple[Head, ...]] = {2: (half, flipped(half, shape["f"]), step, flipped(step, shape["f"])), 1: (half, away, half, away), 0: (away, flipped(away, shape["b"])) * 2}
+    odd, by = twice(shape["f"]) % 2, FAR
+    mirrored = {y: (odd - b, odd - a) for y, (a, b) in front_face.items()}
+
+    def both(share: float, by: int) -> Tuple[Head, Head]:
+        """One way and the other. The other is made the other way round and turned back, so that the light stays on its side."""
+        return (turned(front, aside, front_face, side_face, share, by),
+                flipped(turned(flipped(front, shape["f"]), aside, mirrored, side_face, share, by), shape["f"]))
+    half, step = both(.5, by), both(.2, 1)
+    toward = turned(front, aside, front_face, side_face, .5, by, both_eyes=False)  # (from the side: no wider than a head halfway is)
+    away = past(aside, behind, side_face), flipped(past(aside, flipped(behind, shape["b"]), side_face), shape["b"])
+    heads: Dict[int, Tuple[Head, ...]] = {2: half + step, 1: (toward, away[0]) * 2, 0: away * 2}
     return [on(bodies[side], ats[side], spans[side], head) for head in heads[side]]

@@ -38,6 +38,17 @@ class Turned(unittest.TestCase):
         for turned, mirror in ((one, other), (step, back)):
             self.assertEqual([row[::-1] for row in turned[:6]], mirror[:6])
 
+    def test_every_dot_of_the_face_goes_as_far_as_the_others(self):
+        """The eyes stayed where they were while the head turned (Daaki, 2026-12-30). A dot of light keeps its side too."""
+        self.bodies[2] = marked = [list(row) for row in FRONT]
+        for x, y in ((7, 3), (8, 3), (7, 5)):
+            marked[y][x] = 7
+        marked[1][7] = 8
+        for by, turned in zip((2, -2, 1, -1), self.looks(2)):
+            self.assertEqual([x for x in range(16) if turned[1][x] == 8], [7 + by])
+            for y in (3, 5):
+                self.assertEqual([x for x in range(16) if turned[y][x] == 7], [x + by for x in range(16) if marked[y][x] == 7], (by, y))
+
     def test_nobody_shows_a_whole_side_of_the_face_over_shoulders_from_the_front(self):
         for head in self.looks(2):
             self.assertGreaterEqual(sum(dot in (2, 3) for dot in head[4]), 3)

@@ -20,3 +20,10 @@ All 265 turned pictures were looked through on sheets too.
 - An actor with the mood "hostile" on a test map begins a fight as the map opens, and "peaceful"
   makes a crowd to film.
 - A round under way when a fight begins plays to its end, under two seconds.
+
+**The eyes stayed behind** (Daaki, the same evening, from the first films)
+
+- Cause: the turn to the second side was the first one mirrored, which put the eyes of some faces back where they had been; and the
+  rows of some faces went 0, 1 or 2 columns in one turn. Now every dot of a face goes equally far, a column a step, and a dot of light keeps its side.
+- Played and filmed again in both games with the same crowd, after all 265 were looked through again. The fight and the walk were not
+  played again: only the pictures changed.
