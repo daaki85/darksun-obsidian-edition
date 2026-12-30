@@ -298,6 +298,10 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [Idle figures](logs/2026-12-30-idle-figure-review.md). Draj market, west of (83,90), a clay pot by two barrels.
+  In Tyr, a round vessel by the upper wall inside the Roost. Neither tested. No water or skins noticed in the
+  shots of the pens by (106,20) or the desert by (42,52).
+
 - [Dagolar's tunnels](logs/2026-12-29-sl-evening-play.md) (27h): a bowl beside the big oven, about (25,67), and a round basin west of the
   wall of flames, about (12,44), and a fountain by the statues, about (96,66). None drunk from.
 

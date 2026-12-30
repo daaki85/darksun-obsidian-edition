@@ -332,6 +332,13 @@ kit's side; `dsloader/dosboxx.py` the configuration and why each line is there).
 The kit drives the recompiled program (Dark Sun Recompiled) too (`PT_TARGET=recomp`, exported for
 every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/build/cmake/dsun`):
 
+- **Filming a standing figure in the wide view** ([both games](logs/2026-12-30-idle-figure-review.md)). With a 330×273
+  window at (0,0), focus it and wait until the menu shows. At absolute screen positions (164,158) for LOAD SAVED GAME,
+  (111,102) for the first row and (242,102) for Load, move the pointer first and hold each click for 0.25 s. Wait for
+  the hourglass to clear and the party to settle. At 4× zoom resize to 1930×1113 and capture the inside with
+  `ffmpeg -f x11grab -video_size 1920x1080 -draw_mouse 0 -framerate 24 -i "${DISPLAY}+5,28" -t 20 -an -c:v libx264rgb -crf 0 idle.mkv`.
+  Keep the walk pointer. Count changes of drawing separately from script steps that hold a pose. Time a brief
+  gesture in the recording itself, since a separate log and the first captured frame can start a second apart.
 - **When `loadsave.sh` leaves the program in the intro** (2026-12-23): its short clicks are missed. Hold them (`xdotool mousedown 1`, 0.25 s,
   `mouseup 1`), and in a menu or the LOAD window put the pointer there first by its place in the window, `xdotool mousemove 5+X 28+Y*6/5`:
   `click.py`'s relative moves alone can leave it where it was. `DS_WIDE=0` keeps the windows where the guide's numbers are.

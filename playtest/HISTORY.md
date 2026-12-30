@@ -171,6 +171,9 @@ every script in the built copy should decode.
 ## The recompiled program
 
 The kit has driven Dark Sun Recompiled since 2026-11-01.
+- [2026-12-30](logs/2026-12-30-idle-figure-review.md). A standing figure could spend two consecutive script steps in the same pose.
+  Counting drawing changes gave the mastyrial's pace. For the snake in Tyr the recording itself
+  caught the first single flick for two frames. The log and capture clocks did not start together.
 - The dice log attached at the program's start, or before a save was loaded, printed nothing
   afterwards (2026-11-01, twice); `loadsave.sh` restarts it after the load since.
 - The middle-button drag did nothing on the program until its runtime passed the middle button

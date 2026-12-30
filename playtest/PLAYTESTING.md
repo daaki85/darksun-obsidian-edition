@@ -582,6 +582,8 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   nothing opens; the status line names the guide either way.
 - The kit drives the recompiled program as well (`PT_TARGET=recomp`, `start_recomp.sh`): [the
   recompiled program](RESEARCH-CODE.md#the-recompiled-program-as-the-target).
+  That recipe covers loading in the wide view and [filming idle figures](logs/2026-12-30-idle-figure-review.md)
+  in both games at 4× zoom.
 - **A pause the game shows after the Loader moves items** (T, S's TAKE IT; logs/2026-12-07-loot-sell-pause.md):
   `selltime.py` times the Loader's answers on a shop's screen, `holdprof.py PID SECONDS` (in place of start.sh's dice
   log) times each hold of the item gate with its reads by where they came from, `stallwatch.py` watches the recompiled
