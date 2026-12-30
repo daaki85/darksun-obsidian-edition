@@ -122,7 +122,7 @@ PRIEST_SCROLL_SHIFT = 97
 SPELL_MADE = (28, 29, 30)  # (SL's Shillelagh, Flame Blade, Spiritual Hammer: left behind the Loader's way,
 # their spell over; itemwatch.SPELL_MADE)
 LEFT = 0  # (what a left item became, in Moved.items)
-NO_NUMBER = "no number left for one more changed item"  # (carried.changed: why it crossed as the plain one)
+NO_NUMBER = "the Loader has no room for more changed items"  # (carried.changed: why it crossed as the plain one)
 
 # Ages (the mod's age rule, aging.py), the Loader's way: SL keeps an age at the sheet's +17h when the
 # sheet is packed (game.SHEET_AGE, game.spec_packed), the sequel at +41h (ravlog's SHEET_AGE), which

@@ -172,7 +172,7 @@ class VersionTests(unittest.TestCase):
             old = dosboxx.found_line(path, (2024, 3, 1), asked=True)
             self.assertIn("too old", old)
             self.assertIn("2025.01.01", old)
-            self.assertIn("can't be read", dosboxx.found_line(path, None, asked=True))
+            self.assertIn("can't read the version", dosboxx.found_line(path, None, asked=True))
 
     def test_why_the_game_cant_start(self):
         with tempfile.TemporaryDirectory() as d:

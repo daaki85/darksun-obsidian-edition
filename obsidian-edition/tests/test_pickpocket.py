@@ -107,7 +107,7 @@ class PickTests(unittest.TestCase):
         self.m[sheet + game.SHEET_RACE], self.m[sheet + game.SHEET_CLASSES] = game.HUMAN, game.PRESERVER
         self.m[sheet + game.SHEET_LEVELS] = 4
         result = self.attempt(1)
-        self.assertEqual(result.text, "Dag's thief skills sleep until the new class's level passes the thief's.")
+        self.assertEqual(result.text, "Dag can't use thief skills until the new class has a higher level than the thief class.")
         self.assertEqual(self.guard_items(), [CLUB, SWORD, KEY, BOOTS])
         self.m[sheet + game.SHEET_LEVELS] = 5
         self.assertEqual(self.attempt(1).text, "Dag lifts Bag from Guard unnoticed.")
@@ -269,7 +269,7 @@ class PickTests(unittest.TestCase):
         self.tried.add(result.key)  # (as the dice log does)
         barred = self.attempt(5)
         self.assertFalse(barred.caught)
-        self.assertEqual(barred.text, "Guard remembers Dag, and keeps a close hand on their purse.")
+        self.assertEqual(barred.text, "Guard remembers Dag, and keeps a tight hold on their purse.")
         self.assertNotIn("level", barred.text)
         self.assertIn("can try again after gaining a", barred.log[0])
         self.m[SHEETS + game.SHEET_LEVELS + 1] = 5  # (a thief level gained)
@@ -324,11 +324,11 @@ class PickTests(unittest.TestCase):
         self.d20 = 10
         result = self.attempt(41)
         self.assertFalse(result.caught)
-        self.assertEqual(result.text, "Guard catches Dag's hand! 'Sorry! I tripped.' Guard lets go, but keeps a close hand on the purse.")
+        self.assertEqual(result.text, "Guard catches Dag's hand! 'Sorry! I tripped.' Guard lets go, but keeps a tight hold on the purse.")
         self.assertEqual(result.log[2], "  Dag fast-talks Guard: d20 = 10, needs 10 or less (CHA 13, Guard's WIS 17 -3) -> talks the way out")
         self.assertIn("Guard starts no fight", result.log[-1])
         self.tried.add(result.key)
-        self.assertEqual(self.attempt(5).text, "Guard remembers Dag, and keeps a close hand on their purse.")
+        self.assertEqual(self.attempt(5).text, "Guard remembers Dag, and keeps a tight hold on their purse.")
         self.tried.clear()
         self.d20 = 11
         self.assertTrue(self.attempt(41).caught)

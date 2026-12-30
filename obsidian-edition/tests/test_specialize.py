@@ -1024,6 +1024,8 @@ class AttacksTableTests(unittest.TestCase):
                 rows[cells[0]] = cells[1:]
         return sections
 
+    TRAINED = ("a warrior with a weapon they have trained", "a warrior who has trained")  # (the second: a bow)
+
     def row(self, rows, starts):
         found = [cells for label, cells in rows.items() if label.startswith(starts)]
         self.assertEqual(len(found), 1, starts)
@@ -1076,10 +1078,10 @@ class AttacksTableTests(unittest.TestCase):
         rows = sections["In melee"]
         self.assertEqual(self.row(rows, "anyone who isn't a warrior"),
                          self.cells(lambda lv: self.melee(cleric(lv), self.LONG_SWORD, lv)))
-        self.assertEqual(self.row(rows, "a warrior, a weapon spec it hasn't chosen"),
+        self.assertEqual(self.row(rows, "a warrior with a weapon they haven't trained in"),
                          self.cells(lambda lv: self.melee(fighter(self.LONG_SWORD)(lv), self.AXE, lv)))
         for who in (gladiator, ranger):  # (specialized at every level; a ranger's expertise)
-            self.assertEqual(self.row(rows, "a chosen weapon spec"),
+            self.assertEqual(self.row(rows, self.TRAINED),
                              self.cells(lambda lv: self.melee(who(self.LONG_SWORD)(lv), self.LONG_SWORD, lv)))
         self.assertEqual(self.melee(fighter(self.LONG_SWORD)(8), self.LONG_SWORD, 8),  # (mastery, 5th to 8th)
                          self.melee(gladiator(self.LONG_SWORD)(8), self.LONG_SWORD, 8))
@@ -1094,15 +1096,15 @@ class AttacksTableTests(unittest.TestCase):
                 with self.subTest(section=section, weapon=t):
                     self.assertEqual(self.row(rows, "anyone who isn't a warrior"),
                                      self.cells(lambda lv: shot(cleric(lv), lv)))
-                    self.assertEqual(self.row(rows, "a warrior, a weapon spec it hasn't chosen"),
+                    self.assertEqual(self.row(rows, "a warrior with a weapon they haven't trained in"),
                                      self.cells(lambda lv: shot(fighter(self.LONG_SWORD)(lv), lv)))
                     for who in (gladiator, ranger):
-                        self.assertEqual(self.row(rows, "a chosen weapon spec"),
+                        self.assertEqual(self.row(rows, self.TRAINED),
                                          self.cells(lambda lv: shot(who(t)(lv), lv)))
                     self.assertEqual(self.row(rows, "grand mastery"),
                                      self.cells(lambda lv: shot(fighter(t)(lv), lv), grand=True))
         # every ranger's bow, chosen or not (the bow section's row says so)
-        self.assertEqual(self.row(sections["With a bow"], "a chosen weapon spec"), self.cells(
+        self.assertEqual(self.row(sections["With a bow"], self.TRAINED), self.cells(
             lambda lv: sp.missile_attacks(4, sp.skill(ranger(self.LONG_SWORD)(lv), self.BOW), self.BOW,
                                           ranger(self.LONG_SWORD)(lv))))
 
@@ -1123,9 +1125,9 @@ class AttacksTableTests(unittest.TestCase):
                 with self.subTest(cls=cls):
                     rows = sections["In melee"]
                     self.assertEqual(sp.skill(kitted(3), self.LONG_SWORD), sp.EXPERT)
-                    self.assertEqual(self.row(rows, "a Battle Mage, Crusader or Mind Warrior, its chosen"),
+                    self.assertEqual(self.row(rows, "a Battle Mage, Crusader or Mind Warrior with the chosen"),
                                      self.cells(lambda lv: self.melee(kitted(lv), self.LONG_SWORD, lv)))
-                    self.assertEqual(self.row(rows, "a Battle Mage, Crusader or Mind Warrior, any other"),
+                    self.assertEqual(self.row(rows, "a Battle Mage, Crusader or Mind Warrior with any other"),
                                      self.cells(lambda lv: self.melee(kitted(lv), self.AXE, lv)))
                     for section, t, own in (("With a bow", self.BOW, 4),
                                             ("With a sling, javelin or chatkcha (not a thri-kreen's)", self.SLING, 2)):
