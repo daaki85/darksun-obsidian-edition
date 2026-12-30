@@ -311,12 +311,15 @@ after the `ns_list_` patches):
   STR test (80929h, Diseased) reads the same bitset, so a disease cured at a rest gives STR back
   that rest. Mode 1 (the scripts' rest; never called in DSUN.EXE) still kills the Poisoned
   (its removal, 80808h, comes after the read).
-- **A talk menu of 14 lines or more** (`menu_places`, both games: 0CB9Ah in the menu command 0CB5Bh, the sequel's
-  0F1ECh in 0F1B8h). Each line's place in the script goes in a table of 12 words (27Dh in the scripts' data segment), and
+- **A talk menu of 14 lines or more, and one with no line on** (`menu_command`, both games: 0CB8Bh to 0CC23h in the menu command 0CB5Bh,
+  the sequel's 0F1DDh to 0F275h in 0F1B8h). Each line's place in the script goes in a table of 12 words (27Dh in the scripts' data segment), and
   the words after it (295h on) are the places the running scripts go back to, one a depth. The 13th line's goes over
   depth 0's, which nothing reads, and the 14th's over the outermost script's. The window takes ten lines at most and
   answers only those, so a place past the 12th is no longer written. Found by ElWardoLoco (Preserver Engine)
-  ([log](../playtest/logs/2026-12-24-long-talk-menus.md)). Test: `tests/test_menu_paging.py`.
+  ([log](../playtest/logs/2026-12-24-long-talk-menus.md)). A menu with no line on asked its window for an answer for ever. Now it
+  prints the strings END (what was said waits for its click) and CLOSE, then sets 326h as command 31h does, which ends every running
+  script ([log](../playtest/logs/2026-12-30-stuck-talks.md)). The words DOS relocates stay in their places, so the block jumps over two of them.
+  Test: `tests/test_menu_paging.py`.
 - **A last foe killed by a weapon that casts a spell** (the Obsidian Chatkcha +1's Produce Fire, both games). The
   spell ended with the game's clearing of the dead, before the attack's own end ran their scripts, so the death counted
   for no quest, and the fire's damage gave the kill's experience again. Once a weapon has cast, `dead_held` is set

@@ -2,7 +2,7 @@
 
 Under test: `obsidian-edition` 13a9e980 with the Loader's copies of both games, in DOSBox. The question: can a talk menu with every line
 off be reached in play? DEVELOPMENT-INTERNALS.md said only the endgame talk out of story order could. Two can. Both are the original
-scripts' faults, and neither is mended yet.
+scripts' faults. Both were mended the same day (below).
 
 - **Wake of the Ravager, Asim Drac** (object 469, region 3Bh, the tents; script 57). `ravager-roost`, `startat.py --rav 0x3B 31 26`, Computer
   Control off, the sword on him, then the eye on him on the next party turn and the Talk button: "Please, don't hurt me. I beg mercy!" with three
@@ -14,6 +14,21 @@ scripts' faults, and neither is mended yet.
   happened here?" and no replies. Escape, Space, Return, 1, F1, F3, Q and clicks did nothing. The branch for both flags (3133 to 3207) never turns on
   its replies (locals 15 and 16), as the branches beside it do. The flags were set by hand here: in play the scripts set them when the party
   strikes the two groups of travellers (script 210 at 579), read in the script and not played. ![](img/2026-12-30-kalinin-stuck.png)
+
+## After the repair
+
+`claude/stuck-talks-repair`, the same saves and steps, DOSBox:
+
+- **Kalinin**: "It was a big battle. I tried to save them." and "I killed them like I'm going to kill you!" stand under his question. The first failed
+  its roll ("Liars, pestilence! Scum!") and the talk closed; the second gave "Vile villains! Die!". ![](img/2026-12-30-kalinin-mended.png)
+- **Asim Drac**, in the fight: "I've got some questions." brings his questions, more than one page of them. "How did you get so rich?" got its answer
+  and the list came back. ![](img/2026-12-30-asim-drac-mended.png)
+- **The safety net alone**, `RAV_SKIP=asim_questions`: "just ask!" stays with no reply box, a click closes it, and the fight goes on, Ar'Anda's
+  turn and then Gerakis's. Shattered Lands: a line said from a test script, then Kalinin's menu entered with every reply off (script 208 at 3373):
+  the line waits, a click closes it, and the next talk works.
+
+A first build pushed the print command's window after the text, not before: the talk closed, but its last words came up at the start of the next
+talk. The unit test had the same mistake in it, and only the play showed it.
 
 How the others were ruled out: a random walk through every script's talk, following calls into other scripts, looked for a menu with every line off.
 

@@ -262,6 +262,9 @@ SLIPS = {
     "drinker_93": (93, 0x708, "5c8f019102a97ffe270f", "5c7fff9102a97ffe270f"),
     "drinker_236": (236, 0x786, "5c8f019102a97ffe270f", "5c7fff9102a97ffe270f"),
     "drinker_252": (252, 0xC27, "5c8f019102a97ffe270f", "5c7fff9102a97ffe270f"),
+    # Asim Drac (GPL 57), begging for mercy in a fight, answers "I've got some questions." with "just ask!" and then ran a
+    # menu that has no lines, for ever: the game had to be closed (played 2026-12-30). His questions at 63Eh now, as out of one.
+    "asim_questions": (57, 0x62D, "188e00d78f00" "63063d" "4886044a" "64062d" "15", "13063e" "15" + "31" * 13),
 }
 
 

@@ -356,6 +356,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** A **stack sold in a shop** was offered at the price of one and paid for in full: the offer is now the total. If a stack cost more than 65,535, the price started again from 0, so you saw much too low a price. In Shattered Lands you also paid only that.
 - **[Fixed]** A **shop** took your money and gave you nothing when the game had no room for one more item (found by ElWardoLoco).
 - **[Fixed]** A **talk menu** of 14 lines or more broke the talk: Alagorn, shown 21 magic weapons, stopped with BAD GPL EXIT (found by ElWardoLoco).
+- **[Fixed]** A **talk with no reply left** locked the game, and it had to be closed: Asim Drac in the sequel, asked questions in a fight, and Kalinin, once everyone at his wagons was dead. Both have their replies now, and any other talk like it closes with a click.
 - **[Fixed]** A **talk menu** with more than one page opened at the page where the last menu had stopped. The panel of the six recent spells greyed out the wrong psionic powers. The **EXP** line on View Character had no space after its colon.
 - **[Fixed]** Parts of the floor were sometimes drawn one row of dots short. With the night colours and shadows, that left thin dark lines along the edges of the tiles as the party walked.
 - **[Fixed]** A **party member** following the leader could stop inside a person standing where squares meet, or inside the leader, and be drawn half into them; members now stop on a free square beside them.

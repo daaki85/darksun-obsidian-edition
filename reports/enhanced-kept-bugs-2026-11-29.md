@@ -61,7 +61,7 @@ may move a DS offset, but never a segment immediate. The fix moved to the paging
 | The area rectangle's corner swap (59969h) | Its only call (75C44h) passes a creature's place minus and plus its width, so x1 is never above x2. Their `VisibleBox` entry is the same routine and the same call (2 entries). |
 | A window list lookup given a null window (2BEF6h) | Always answers 1; the other answers are dead code |
 | A script text decoder that shifts instead of rotating (C50Bh) | The installed scripts don't use that encoding |
-| A menu with no enabled item asked forever | Reached in play by two talks, found 2026-12-30: Asim Drac in the sequel and Kalinin ([log](../playtest/logs/2026-12-30-stuck-talks.md)). This row said before: only by the endgame talk out of story order |
+| A menu with no enabled item asked forever | Reached in play by two talks, found 2026-12-30: Asim Drac in the sequel and Kalinin ([log](../playtest/logs/2026-12-30-stuck-talks.md)); both mended, and such a talk closes now (`menu_command`). This row said before: only by the endgame talk out of story order |
 | A script context's stubs recursing until 16 contexts overflow | The same: only out of story order |
 | A GIVE to a handle past the catalog | Script 62 at 5749 only (their `GPL 62:5749`; a decimal place, the script being 8,288 bytes long), out of story order |
 | The sound driver's voice and sequence paths (the start routine, 37093h), gated by a test no device type passes: for a sound of type 4, 6 or 7 the word at +32h is asked whether it is 0 and then whether it is 3 (371A9h, 373C7h, 374A1h) (2 entries: the paths, and the test) | No sound in the game takes them. "Fixing" them would play sounds SSI never shipped working. |

@@ -425,19 +425,85 @@ RECORDS_TABLE = ((0x680FA, 0x96), (0x6813B, 0x96), (0x6814D, 0x86), (0x68198, 0x
 RECORDS_MOST = 120
 
 
-def menu_places(offset: int, segment: bytes) -> "Patch":
-    """The talk menu's store of a line's place in the script, at OFFSET, left out past the table's 12 words
-    (the patch's comment in PATCHES); SEGMENT is the word of the scripts' data segment, relocated by DOS and
-    so left where it stands. The place is in ax and the line's number at [bp-1]; both are read again after."""
-    return Patch("menu_places", offset,
-                 bytes.fromhex("508a46ff98d1e0ba") + segment + bytes.fromhex("8bd88ec2582689877d02"),
-                 bytes.fromhex("0fb65eff"      # movzx bx,byte [bp-1]
-                               "80fb0c"        # cmp bl,12
-                               "68") + segment  # push the segment
-                 + bytes.fromhex("07"          # pop es
-                                 "7307"        # jnb the end (the flags are the compare's still)
-                                 "01db"        # add bx,bx
-                                 "2689877d02"))  # mov es:[bx+27Dh],ax
+def menu_command(at: int, was: str, *, skip: int, text: int, value: int, peek: int, step: int, enter: int, show: int,
+                 stop: int, scripts: int, screens: int, end: int, close: int) -> "Patch":
+    """The talk menu command's lines and answer, from its first line (AT, 99h bytes: the patch's comment in PATCHES).
+    WAS: the game's bytes. The routines called: SKIP a comma of the script, TEXT its next words, VALUE its next
+    number, PEEK its next byte, STEP past it, ENTER a place of the script (a call), SHOW the end of the print
+    command (the window, then the text's far address pushed: it prints and returns), STOP the command that ends every running script (31h).
+    SCRIPTS and SCREENS are the scripts' data segment and the talk window's stub, relocated by DOS: each of
+    their words stays where it stood. END and CLOSE: the strings that wait for a click and close the talk."""
+    out = bytearray()
+    word = lambda n: (n & 0xFFFF).to_bytes(2, "little")
+
+    def code(text_: str):
+        out.extend(bytes.fromhex(text_))
+
+    def near(op: int, target: int):
+        out.append(op)
+        out.extend(word(target - (at + len(out) + 2)))
+
+    def short(op: int, to: int):  # (TO: from AT)
+        out.append(op)
+        out.append((to - (len(out) + 1)) & 0xFF)
+
+    stored, stuck, add, next_, ask, say, answer = 0x2F, 0x3D, 0x53, 0x59, 0x71, 0x83, 0x8B
+    near(0xE8, skip)
+    near(0xE8, text)
+    code("5250")                 # push dx / push ax: the line's words
+    near(0xE8, value)            # its place in the script
+    code("50")                   # push ax
+    near(0xE8, value)            # is it on? (al)
+    code("59 0fb65eff 9090")     # pop cx: the place / movzx bx,byte [bp-1]: the line's number
+    code("68")
+    out.extend(word(scripts))    # push the scripts' segment
+    code("07 268887f902")        # pop es / mov es:[bx+2F9h],al
+    code("80fb0c")               # cmp bl,12: the table's words
+    short(0x73, stored)          # jnb: no place kept
+    code("01db 90 ba")           # add bx,bx / (mov dx, only to hold the relocated word)
+    out.extend(word(scripts))
+    code("26898f7d02")           # mov es:[bx+27Dh],cx
+    code("3c01")                 # stored: cmp al,1
+    short(0x75, next_)
+    code("fe46ff ff76ff")        # inc byte [bp-1] / push word [bp-1]: the line's number in the window (its low byte)
+    short(0xEB, add)
+    out.extend(word(scripts))    # (a relocated word, never run)
+    code("3846ff")               # stuck: cmp [bp-1],al: any line on? (al 0)
+    short(0x75, 0x6E)            # jne: ask as ever
+    code("b8")
+    out.extend(word(end))
+    near(0xE8, at + say)
+    code("b8")
+    out.extend(word(close))
+    near(0xE8, at + say)
+    code("c94d")                 # leave / dec bp
+    near(0xE9, stop)
+    code("9a4800")               # add: call the window's "add a line"
+    out.extend(word(screens))
+    code("58")                   # pop ax
+    code("83c404 9090")          # next: add sp,4
+    near(0xE8, skip)
+    near(0xE8, peek)
+    code("2c4a")                 # sub al,4Ah: the menu's end?
+    short(0x74, stuck)
+    code("807eff18")             # cmp byte [bp-1],24
+    short(0x7E, 0)
+    near(0xE8, step)
+    code("9a2500")               # ask: call the window's "wait for an answer"
+    out.extend(word(screens))
+    code("0fb6d8 4b 3a5eff")     # movzx bx,al / dec bx / cmp bl,[bp-1]
+    short(0x73, ask)             # jnb: no line, ask again
+    code("01db")
+    short(0xEB, answer)
+    code("6a73 1e50")            # say: push 115, the speaker's window / push ds / push ax
+    near(0xE9, show)
+    code("90")
+    code("68")                   # answer: push the scripts' segment
+    out.extend(word(scripts))
+    code("07 26ffb77d02")        # pop es / push word es:[bx+27Dh]
+    near(0xE8, enter)
+    code("9090")
+    return Patch("menu_command", at, bytes.fromhex(was), bytes(out))
 
 
 def title_leader(at: int, window: int, leader: int) -> "Patch":
@@ -1236,9 +1302,18 @@ PATCHES = (
     # written over the outermost script's, the next over the one below's, so the talk went astray when it
     # came back there, or at once when its own was hit (Alagorn's list of magic weapons, with enough of them in
     # the packs). The window shows and answers ten lines at most, so a line past the 12th needs no place:
-    # it isn't written now. The segment's word (CBA2h, relocated) stays where it was
-    # (ElWardoLoco found it, 2026-12-24)
-    menu_places(0xCB9A, bytes.fromhex("8137")),
+    # it isn't written now (ElWardoLoco found it, 2026-12-24).
+    # A menu with none of its lines on stood there for ever: WHAT DO YOU SAY? with nothing to click, and the game had
+    # to be closed. Now what was said waits for its click, the talk closes and its scripts end, as at any talk's end
+    # (END, CLOSE and command 31h). Two talks reached it, both mended in the scripts too: Kalinin (scriptfixes)
+    # and Asim Drac (ravscripts). A kept bug of the original that Shattered Lands Enhanced lists; the user's pick, 2026-12-30
+    menu_command(0xCB8B, (
+        "e856cde8cc098956fc8946fae8c505508a46ff98d1e0ba81378bd88ec2582689877d028a46ff98ba81375052e8a505075b26"
+        "8887f9028a46ff98ba81378bd88ec22680bff90201751566ff76fa8a46fffec0509a4800514283c406fe46ffe8f8cce82afa"
+        "3c4a7406807eff187e92e8fcf99a25005142b400488bd00bd27cf28a46ff983bc27eea8bdad1e3b881378ec026ffb77d02e8"
+        "b2cd59"),
+        skip=0x98E4, text=0xD55D, value=0xD15F, peek=0xC619, step=0xC5F8, enter=0x99D5, show=0xB29A,
+        stop=0xAB89, scripts=0x3781, screens=0x4251, end=0x1F1D, close=0x1F11),
     # ... and an archer's pointer showed "can't shoot" (ICON 6006) after a shot that killed, with
     # shots left: the weapon attack routine (5883Ah) counts a combatant's attacks this round in a
     # byte (+181h of the round's tables, 37BDh) and makes it 63h (99) once all are made, and lets
