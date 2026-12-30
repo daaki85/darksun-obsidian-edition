@@ -66,6 +66,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
+**One "Intruders!" at El's temple** (Wake of the Ravager, branch `claude/one-alarm-at-els-temple`; issue 1978, from Codex)
+
+- **Fixed: a fault of the original game**: on the temple's steps the yuan-ti guards shouted "Intruders!" one after another, and every shout
+  stopped the fight. Now no guard shouts it once a fight is on. The same guards still join, so the fight is as hard as it was
+  (`one_alarm`, script 245). [Played](playtest/logs/2026-12-30-one-alarm-at-els-temple.md), the original game too. Shattered Lands has no such repeat.
+
 **Five Loader faults** (both games, branch `claude/loader-tab-text-faults`; issues 1969, 1971, 1972, 1973 and the first point of 1974, from Codex)
 
 - **Fixed: the area editor**: **Test from here** said that saves made in a test aren't kept. They are, and it now says where: `area-test-saves/made-in-test`.
