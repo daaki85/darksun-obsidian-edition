@@ -2297,6 +2297,9 @@ ROW_ID     equ 0x80B            ; the rows' buttons: 80Bh on
 LOAD_ID    equ 0x809            ; LOAD (in the save window, SAVE)
 LOAD_SITE  equ NS_IMAGE + 167   ; 74ED1h: a row of the save/load window shown as chosen (LOAD_PICK)
 PICK_NEXT_SITE equ NS_IMAGE + 169 ; 85BEDh: CHOOSE A SPELL's LEVEL button, the page it goes to (PICK_NEXT)
+FLESH_ROLL_SITE equ NS_IMAGE + 170 ; 5D6F1h: a power check that worked, its d20 taken (FLESH_ROLL)
+FLESH_KEEP_SITE equ NS_IMAGE + 171 ; 5CE2Dh: a kept-up power put on again for a round (FLESH_KEEP)
+FLESH_LEVEL_SITE equ NS_IMAGE + 172 ; 7C650h: the AC routine, Flesh Armor's level (FLESH_LEVEL)
 DUAL_GEAR_SITE equ NS_IMAGE + 168 ; 86E8Ah: DUAL gave a character not yet played its new gear (DUAL_GEAR)
 probe_save_page:
         push bp
@@ -12922,35 +12925,17 @@ KIND_HEAT   equ 10
 ; the routine adding an effect (76442h: [BP+0Ch] the effect, [BP+0Eh] its time, a dword; less than
 ; 0 charges, kept in the entry's +8; ES:BX the entry less EFFECTS_OFF): an Acid's time in seconds made
 ; rounds as charges (at least 1), Low Resistance's (31) amount (+9, the game's 0) Lower Resistance's
-; cast's level (TH_LEVEL, CAST_SITE's: LOWRES_SITE's); then the compare made, its flags returned.
+; cast's level (TH_LEVEL, CAST_SITE's: LOWRES_SITE's), Flesh Armor's the strength its power check chose
+; (FLESH_NEXT); then the compare made, its flags returned.
 acid_burning db 0                ; (1 from ACID_BURN until its damage's effect is passed: ACID_ONCE)
 acid_mine    db 0                ; (1 while ACID_ROUND's call spends Acid: ACID_USE)
 acid_far     dd 0
-acid_rounds:
+acid_rounds:                            ; (its work is in the tail: TAIL_GO)
         pushad
         push es
         mov di, sp
-        cmp byte [bp + 0x0C], LOWRES_EFFECT
-        jne .acid
-        cmp word [bp + 0x0A], LOWRES_SPELL
-        jne .acid
-        mov al, [cs:th_level]           ; (Lower Resistance's: the cast's level in its amount, +9,
-        mov [es:bx + 0x10F], al         ;   LOWRES_SITE's)
-.acid:  cmp byte [bp + 0x0C], ACID_EFFECT
-        jne .test
-        mov eax, [bp + 0x0E]
-        or eax, eax
-        jle .test
-        add eax, ROUND_SECONDS - 1
-        xor edx, edx
-        mov ecx, ROUND_SECONDS
-        div ecx
-        cmp eax, 0x7F
-        jbe .neg
-        mov eax, 0x7F
-.neg:   neg eax
-        mov [bp + 0x0E], eax
-.test:  cmp dword [bp + 0x0E], PERMANENT_DUR
+        call tail_go
+        dw acid_rounds_far
         jmp ns_flags_iret
 
 ; ACID_BURN: "mov si,[bp+6]" (78982h; 3 bytes: the INT and the site's number) at the start of
@@ -20671,8 +20656,23 @@ site_tab:
         site LOAD_SITE, load_pick
         site DUAL_GEAR_SITE, dual_gear
         site PICK_NEXT_SITE, pick_next
+        site FLESH_ROLL_SITE, flesh_roll
+        site FLESH_KEEP_SITE, flesh_keep
+        site FLESH_LEVEL_SITE, flesh_level
 SITE_COUNT equ ($ - site_tab) / 2
 
+flesh_roll:                     ; (FLESH ARMOR's, the tail's: SHARED_flesh_armor)
+        call tail_go
+        dw flesh_roll_far
+        iret
+flesh_keep:
+        call tail_go
+        dw flesh_keep_far
+        iret
+flesh_level:
+        call tail_go
+        dw flesh_level_far
+        iret
 own_spells:                     ; (OWN SPELLS, the tail's)
         call tail_go
         dw own_spells_far
@@ -31609,6 +31609,44 @@ stats_for_t:
         ret
 .no:    stc
         ret
+acid_rounds_far:                  ; (ACID_ROUNDS, through TAIL_GO: DI kept)
+        cmp byte [bp + 0x0C], LOWRES_EFFECT
+        jne .acid
+        cmp word [bp + 0x0A], LOWRES_SPELL
+        jne .acid
+        mov al, [gs:th_level]           ; (Lower Resistance's: the cast's level in its amount, +9,
+        mov [es:bx + 0x10F], al         ;   LOWRES_SITE's)
+.acid:  cmp byte [bp + 0x0C], FLESH_ARMOR_EFFECT
+        jne .burn
+        mov al, 0
+        xchg al, [cs:flesh_next]
+        mov [es:bx + 0x10F], al
+.burn:  cmp byte [bp + 0x0C], ACID_EFFECT
+        jne .test
+        mov eax, [bp + 0x0E]
+        or eax, eax
+        jle .test
+        add eax, ROUND_SECONDS - 1
+        xor edx, edx
+        mov ecx, ROUND_SECONDS
+        div ecx
+        cmp eax, 0x7F
+        jbe .neg
+        mov eax, 0x7F
+.neg:   neg eax
+        mov [bp + 0x0E], eax
+.test:  cmp dword [bp + 0x0E], PERMANENT_DUR
+        retf
+flesh_roll_far:                         ; (FLESH_ROLL, through TAIL_GO)
+        call flesh_roll_t
+        retf
+flesh_keep_far:                         ; (FLESH_KEEP, through TAIL_GO)
+        call flesh_keep_t
+        retf
+flesh_level_far:                        ; (FLESH_LEVEL, through TAIL_GO)
+        call flesh_level_t
+        retf
+        SHARED_flesh_armor EFFECTS_FROM_DS, EFFECTS_OFF, EFFECTS_COUNT, FLESH_ARMOR_EFFECT, 138
 ns_find_far:                      ; (NS_FIND, through TAIL_GO)
         call ns_find_t
         retf
