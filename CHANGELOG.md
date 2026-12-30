@@ -66,6 +66,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
+**The log tells the fall before the death** (both games, branch `claude/playtest-log-and-grates`; from Codex's playtest of 3.0.5)
+
+- **Fixed: the combat log**: a member whom the poison of the same blow killed "has died" first and "falls Out Cold, bleeding at -4 HP" after it, and no
+  line told what killed. Now the fall comes first, then "takes 30 more damage, now at -34 HP", then the death (`_fell_first` in `dicelog.py`,
+  `Bleeding.tick` in `deathrules.py`). The death was right: only the lines were wrong. [Played in both games](playtest/logs/2026-12-30-log-order-and-look.md).
+- **Checked, nothing changed**: Look on the grates and the cabinet of Wake's Garden shows an empty picture in the original game too. Both games leave out
+  the picture of a thing with buttons that is wider than 85 or taller than 43 dots.
+
 **An empty page, a plus written twice and a name in one word** (branch `claude/use-window-keys`; issues 1985, 1986, 1987 and 1989, from Codex)
 
 - **Fixed: the game** (both games, #1986): a right-click on an item's open page showed an empty page called UNKNOWN when the item's magic has no text: the

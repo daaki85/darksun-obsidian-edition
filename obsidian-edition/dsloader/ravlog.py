@@ -2622,11 +2622,11 @@ class RavDiceLog(dicelog.DiceLog):
         table = game.far_pointer(self.guest, self.game.ds, game.CREATURES_PTR)
         return (seg & 0xFFFF) * 16 + (off & 0xFFFF) == table + index * game.CREATURE_SIZE
 
-    def _deaths_pass(self, loading: bool) -> List[str]:
+    def _deaths_tick(self, loading: bool) -> List[str]:
         """SL's, the hit points, status and most hit points it writes made writable."""
-        if self.game is not None and not loading:
+        if not loading:
             self.guest.allow(deathrules.ranges(self.game))
-        return super()._deaths_pass(loading)
+        return super()._deaths_tick(loading)
 
     def _blast_pass(self, now: float) -> List[str]:
         """Psionic Blast's imagined wounds given back as a fight ends (SL's psiblast.BlastWatch): DSCLOG2's
@@ -3640,7 +3640,7 @@ RavDiceLog.PASS = (
     _own("dead_again", lambda log, now, loading: log._dead_again_pass()),  # (crossed Animated: Dead)
     _own("hp_changes", lambda log, now, loading: log._hp_pass(now)),
     _own("shapeshift", lambda log, now, loading: log._shape_pass()),  # (its healing: the next pass's HP)
-    _own("tracker", lambda log, now, loading: log._tracker_pass(now)),  # (kills, XP, level-ups)
+    _own("tracker", lambda log, now, loading: log._fell_first(log._tracker_pass(now))),  # (kills, XP, level-ups)
     _take("initiative"),  # (the round's order once its rolls are still: INITIATIVE_WAIT)
     _own("psp_abilities", lambda log, now, loading: log._psp_ability_changes(now)),
     _own("blast", lambda log, now, loading: log._blast_pass(now)),

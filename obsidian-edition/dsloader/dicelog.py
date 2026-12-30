@@ -768,6 +768,7 @@ class DiceLog:
             lambda member, text: self._float(member, text, deathrules.INK, time.monotonic(), 1))
         self._raise_dead: Optional[int] = None  # (Raise Dead's number in this game)
         self._deaths_due: List[str] = []  # (the death rules' lines of the last pass: _deaths_pass)
+        self._deaths_new: List[str] = []  # (... and those of this one, read early for a death: _fell_first)
         self._big = cahulaks.Big()
         self._large = sizes.Large()
         self.species = speciesenemy.Enemies()
@@ -1000,7 +1001,7 @@ class DiceLog:
         self._strong = enemyspells.Switch(self.CASTS)
         self.deaths.clear()
         self._raise_dead = None
-        self._deaths_due = []
+        self._deaths_due, self._deaths_new = [], []
         self._usable = usable.Usable()
         self._covered = covered.Covered()
         self._click_near = clicknear.ClickNear()
@@ -2749,10 +2750,33 @@ class DiceLog:
         "now 0/28 HP" to be said first (the pass's changes were read before the blow landed)."""
         if self.game is None:
             return []
+        due, self._deaths_due = self._deaths_due, self._deaths_new + self._deaths_tick(loading)
+        self._deaths_new = []
+        return due
+
+    def _deaths_tick(self, loading: bool) -> List[str]:
+        """The death rules' lines of what changed since they last looked."""
         if self._raise_dead is None:
             self._raise_dead = deathrules.raise_dead(self.game)
-        due, self._deaths_due = self._deaths_due, self.deaths.tick(self.game, self.tsr_hdr, loading, self._raise_dead)
-        return due
+        return self.deaths.tick(self.game, self.tsr_hdr, loading, self._raise_dead)
+
+    def _fell_first(self, lines: List[str]) -> List[str]:
+        """The tracker's LINES, each "Dag has died" after how Dag fell: that line waits a pass (_deaths_pass), and one
+        who falls Out Cold to a blow and dies at once of its poison was dead before Dag fell (Codex's playtest,
+        2026-12-30). The other members' lines keep their wait."""
+        died = " has died"  # (tracker.FALLEN's, both games)
+        if self.game is None or not any(line.endswith(died) for line in lines):
+            return lines
+        self._deaths_new += self._deaths_tick(False)
+        out: List[str] = []
+        for line in lines:
+            if line.endswith(died):
+                name = line[:-len(died)] + " "
+                for held in (self._deaths_due, self._deaths_new):
+                    out += [said for said in held if said.startswith(name)]
+                    held[:] = [said for said in held if not said.startswith(name)]
+            out.append(line)
+        return out
 
     def _unseen_pass(self, loading: bool) -> None:
         """The party's dead not drawn standing on the next map (deathrules.Unseen)."""
@@ -6826,7 +6850,7 @@ DiceLog.PASS = (
     PassStep("trip", lambda log, now, loading: log._trip_pass(loading, now), AFTER_CHECK),  # (travel.py)
     PassStep("quick_saves", lambda log, now, loading: log._quick_pass(loading, now), AFTER_CHECK),
     PassStep("area_test", lambda log, now, loading: log.area_test and log.area_test.watch(log), LOADED, says=False),  # (the editor's "Test from here")
-    PassStep("tracker", lambda log, now, loading: log.tracker.check(now), LOADED),
+    PassStep("tracker", lambda log, now, loading: log._fell_first(log.tracker.check(now)), LOADED),
     PassStep("item_watches", lambda log, now, loading: log._item_watches(), LOADED),
     PassStep("mend_saves", lambda log, now, loading: log._mend_saves(), LOADED),  # (a loaded party's saves: savemend)
     PassStep("festival", lambda log, now, loading: log._festival_pass(), LOADED),  # (a festival's day: tyrcalendar)
