@@ -1,8 +1,8 @@
 """Watches the party and the monsters for kills, experience and level-ups.
 
 The log notes each kill and, when the party's XP goes up (right after a kill the party makes),
-lists what each character gained and for which kills, with each one's XP value from its
-character sheet. A kill alone shows no XP: not every one gives the party any (the opening
+lists what each character gained, a row each under a line that names the kills and what they are
+worth (the XP value on the creature's character sheet). A kill alone shows no XP: not every one gives the party any (the opening
 fight in the arena gives none, whoever dies).
 
 The game gives no bonus for high prime requisites, which the manual promises: 10% more XP for a
@@ -89,10 +89,10 @@ def cap_why(sheet: bytes) -> str:
         return ""
     if sheet[game.SHEET_RACE] != game.HUMAN:
         count = sum(1 for c in sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3] if c)
-        return f", {cap:,} shared by {count} classes"
+        return f" ({cap:,} shared by {count} classes)"
     old = sum(1 for c, level in zip(sheet[game.SHEET_CLASSES + 1:game.SHEET_CLASSES + 3],
                                     sheet[game.SHEET_LEVELS + 1:game.SHEET_LEVELS + 3]) if c and level)
-    return f", {cap:,} less the {cap - share:,} the old class{'es' if old > 1 else ''} needed"
+    return f" ({cap:,} less the {cap - share:,} that the old class{'es' if old > 1 else ''} needed)"
 
 
 class Member(NamedTuple):
@@ -124,6 +124,8 @@ class PartyTracker:
         self.members: Optional[List[Optional[Member]]] = None
         self.fallen: Dict[int, Tuple[str, int, Optional[float]]] = {}  # member -> (name, status, when seen if not said yet)
         self.monsters: Dict[int, Tuple[int, str, int]] = {}  # combatant -> (creature, name, HP)
+        self.foes: Dict[int, str] = {}  # creature -> its name, seen on the foes' side in this area (charmed since, or not)
+        self.allies: List[str] = []  # (the last look's dead who never were)
         self.region: Optional[int] = None
         self.kills: List[Kill] = []
         self.xp_before: Optional[List[Optional[Member]]] = None
@@ -138,6 +140,7 @@ class PartyTracker:
         self.fallen = {}
         self.monsters = {}
         self.held = {}
+        self.foes, self.allies = {}, []
         self.region = None
         self.kills = []
         self.xp_before = None
@@ -242,7 +245,7 @@ class PartyTracker:
                 continue
             self.game.guest.write(at + game.SHEET_XP, struct.pack("<I", share))
             members[i] = member._replace(xp=share)
-            out.append(f"{member.name}'s XP held at the cap: {share:,}{cap_why(sheet)} ({xp - share:,} not counted)")
+            out.append(f"{member.name}'s XP held at the cap: {share:,}{cap_why(sheet)}; {xp - share:,} not counted")
         return out
 
     def regrant(self, members: List[Optional[Member]], now: float) -> None:
@@ -279,13 +282,13 @@ class PartyTracker:
             most = min(XP_MOST, SHARE(self.game.sheet(i)))
             given = min(xp + bonus, max(xp, most)) - xp
             if not given:
-                notes[i] = f"the {bonus:+d} for {'; '.join(why)} held at the cap"
+                notes[i] = f"no bonus: {bonus:,} for {'; '.join(why)} held at the cap"
                 continue
-            held = f", {bonus - given:,} of it held at the cap" if given < bonus else ""
+            held = f"; {bonus - given:,} more held at the cap" if given < bonus else ""
             self.game.guest.write(at + game.SHEET_XP, struct.pack("<I", xp + given))
             after[i] = new._replace(xp=new.xp + given)
             self.granted[i] = (new.name, xp + given, given, now)
-            notes[i] = f"{given:+d} for {'; '.join(why)}{held}"
+            notes[i] = f"{given:+,d} bonus{_earned_by(new, why)}{held}"
         return notes
 
     @staticmethod
@@ -294,7 +297,7 @@ class PartyTracker:
         return any(changes) and all(c <= 0 for c in changes)
 
     def _check_monsters(self, now: float) -> List[str]:
-        out = []
+        out, self.allies = [], []
         combatants = {c: i for c, i in self.game.combatants().items()
                       if c >= game.PARTY_SIZE and i >= game.PARTY_SIZE and not self.game.illusion(i)}
         count = max(list(combatants.values()) + [i for i, _, _ in self.monsters.values()] + list(self.held) + [0]) + 1
@@ -315,11 +318,13 @@ class PartyTracker:
         seen = {c: (i, named(c, i), hp(i)) for c, i in combatants.items() if hp(i) is not None}
         region, self.region = self.region, self.game.region()
         if region != self.region:  # a new area: its people, not deaths (but a death seen, waiting on its HP line)
-            out = [self._killed(name, xp, now) for name, xp, _ in self.held.values()]
+            out = [self._killed(index, name, xp, now) for index, (name, xp, _) in self.held.items()]
             self.held.clear()
+            self.foes.clear()
             # (its people by their own names: a combatant slot the old area had may now be someone else's,
             # issue #565; the old names were for the held deaths above)
             self.monsters = {c: (i, self.game.creature_name(i), h) for c, (i, _, h) in seen.items()}
+            self._note_foes(table)
             return out
         def unsaid(index: int) -> bool:
             """Whether the log's last word on creature INDEX's HP still has it up."""
@@ -335,7 +340,7 @@ class PartyTracker:
                 if unsaid(index) and now - since < KILL_WAIT:  # (looked at again next pass)
                     continue
             del self.held[index]  # (its line said, the wait over, or its record another's: issue #558)
-            out.append(self._killed(name, xp, now))
+            out.append(self._killed(index, name, xp, now))
         gone = [c for c, (i, _, _) in self.monsters.items() if seen.get(c, (None,))[0] != i]
         area_change = len(gone) >= MASS_VANISH and len(gone) == len(self.monsters)
         for combatant, (index, name, old_hp) in self.monsters.items():
@@ -349,17 +354,34 @@ class PartyTracker:
                 if unsaid(index):
                     self.held[index] = (name, self._xp_value(index), now)
                 else:
-                    out.append(self._killed(name, self._xp_value(index), now))
+                    out.append(self._killed(index, name, self._xp_value(index), now))
         self.monsters = seen
+        self._note_foes(table)
         return out
+
+    def _note_foes(self, table: bytes) -> None:
+        """Those up now on the foes' side, by their records in TABLE. One charmed later is a foe's death all the same."""
+        for index, name, hp in self.monsters.values():
+            if (hp or 0) > 0 and self.game.is_foe(table[index * game.CREATURE_SIZE:][:game.CREATURE_SIZE]):
+                self.foes[index] = name
 
     def _xp_value(self, index: int) -> int:
         """Creature INDEX's XP value, from its sheet as it is now."""
         sheet = self.game.sheet(index)
         return struct.unpack_from("<I", sheet, game.SHEET_XP_VALUE)[0] if len(sheet) >= 8 else 0
 
-    def _killed(self, name: str, xp: int, now: float) -> str:
-        self.kills.append(Kill(name, xp, now))
+    def ally_fell(self, name: str) -> bool:
+        """Whether one of the last look's dead called NAME was never a foe (each told once): the fight's tally asks."""
+        if name not in self.allies:
+            return False
+        self.allies.remove(name)
+        return True
+
+    def _killed(self, index: int, name: str, xp: int, now: float) -> str:
+        if self.foes.get(index) == name:
+            self.kills.append(Kill(name, xp, now))
+        else:  # (one who fought beside the party: no kill of the party's, and no XP come for it)
+            self.allies.append(name)
         return f"{name} is killed"  # (its XP only with the party's gain: not every kill gives any)
 
     def _level_changes(self, old: Member, new: Member) -> List[str]:
@@ -388,18 +410,37 @@ class PartyTracker:
 
     def _xp_line(self, before: List[Optional[Member]], after: List[Optional[Member]],
                  bonuses: Optional[Dict[int, str]] = None) -> List[str]:
+        """The lines of an award or a loss: its head (ledger.XP_HEAD), then a row for each member (XP_ROW)."""
         bonuses = bonuses or {}
-        gains = [f"{new.name} {new.xp - old.xp:+d}" + (f" ({bonuses[i]})" if i in bonuses else "")
-                 for i, (old, new) in enumerate(zip(before, after))
-                 if old and new and old.name == new.name and new.xp != old.xp
-                 and not (new.xp < old.xp and new.classes != old.classes)]  # (a change of class starts at no XP)
-        if not gains:
+        changes = [(i, new.name, new.xp - old.xp) for i, (old, new) in enumerate(zip(before, after))
+                   if old and new and old.name == new.name and new.xp != old.xp
+                   and not (new.xp < old.xp and new.classes != old.classes)]  # (a change of class starts at no XP)
+        if not changes:
             return []
         kills = [k for k in self.kills if self.xp_started_at - KILL_WINDOW <= k.at]
         self.kills = []
-        line = "XP: " + ", ".join(gains)
         if kills:
-            total = sum(k.xp for k in kills)
-            line += f" (for {', '.join(f'{k.name} {k.xp}' for k in kills)}" + \
-                (f": {total} XP)" if len(kills) > 1 else ")")
-        return [line]
+            head = f"XP for {', '.join(_worth(kills))}:"
+        else:
+            head = "XP gained:" if all(n > 0 for _, _, n in changes) else \
+                "XP lost:" if all(n < 0 for _, _, n in changes) else "XP gained and lost:"
+        return [head] + [f"  {name} {n:+,d} XP" + (f" ({bonuses[i]})" if i in bonuses else "")
+                         for i, name, n in changes]
+
+
+def _earned_by(member: Member, why: List[str]) -> str:
+    """What earned a bonus (prime_bonus's WHY), for its row: ": Fighter, STR 20; Preserver, INT 20", or ", Fighter: STR 18"
+    where another of the member's classes earned none: the combat log's panel shows what comes before the colon."""
+    count = 1 if member.race == game.HUMAN else sum(1 for c in member.classes if c)
+    if len(why) >= count:
+        return f": {'; '.join(why)}"
+    names, scores = zip(*(reason.split(", ", 1) for reason in why))
+    return f", {' and '.join(names)}: {'; '.join(scores)}"
+
+
+def _worth(kills: List[Kill]) -> List[str]:
+    """The kills by name, those of one name together: "Slig x2 (worth 540)"."""
+    by_name: Dict[str, List[int]] = {}
+    for kill in kills:
+        by_name.setdefault(kill.name, []).append(kill.xp)
+    return [f"{name}{f' x{len(xp)}' if len(xp) > 1 else ''} (worth {sum(xp):,})" for name, xp in by_name.items()]

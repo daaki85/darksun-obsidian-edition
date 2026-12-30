@@ -74,7 +74,9 @@ class Poses:
         for side, slot in SIDES.items():
             with self.subTest(creature=name, side=side):
                 loop, frames = creature.loops[slot], creature.sides[side]
-                self.assertLess(loop[0][0], count)  # (begun and ended as it stands)
+                loop = [step for one in loop.rounds for step in one] if isinstance(loop, Rounds) else loop
+                stand = creature.loops[slot].first if isinstance(creature.loops[slot], Rounds) else loop[0][0]
+                self.assertLess(stand, count)  # (begun and ended as it stands)
                 self.assertTrue(all(0 < wait < 100 for _, wait in loop))
                 self.assertGreater(len(frames), 2)
                 stands = frames[0]

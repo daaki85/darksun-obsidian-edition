@@ -35,6 +35,35 @@ class FakeFont:
         return 5, bytes([c.FONT_INK] * 5 + [c.FONT_SHADOW] * 5 + [0] * 35)
 
 
+class XpTests(unittest.TestCase):
+    AWARD = ["XP for Arena Guard x2 (worth 240), Slig (worth 270):",
+             "  Gerakis +1,216 XP (+101 bonus: Fighter, STR 16; Preserver, INT 19)", "  K'ratchek +16 XP",
+             "  Dag +0 XP (no bonus: 9 for Fighter, STR 17 held at the cap)",
+             "  Mirch +1,105 XP (+1,005 bonus, Fighter: STR 18)"]
+    NAMES = {"Gerakis": "member0", "K'ratchek": "member1", "Dag": "member2", "Mirch": "member3", "Slig": "monster"}
+
+    def lines(self, level):
+        log = c.Log()
+        log.add(self.AWARD)
+        return log.at(level, self.NAMES)
+
+    def test_a_row_for_each_member(self):
+        """An award in the panel: its head, then each member on a row of their own, set in, without what earned the
+        bonus (the Loader's log has it); the class that earned it when another didn't, in detail; at the least without the bonus."""
+        for level in (c.DETAIL, c.SHORT):
+            self.assertEqual([(ln.text, ln.depth, ln.side) for ln in self.lines(level)],
+                             [(self.AWARD[0], 0, None), ("Gerakis +1,216 (+101 bonus)", 1, "party"),
+                              ("K'ratchek +16", 1, "party"), ("Dag +0 (no bonus)", 1, "party"),
+                              (f"Mirch +1,105 (+1,005 bonus{', Fighter' if level == c.DETAIL else ''})", 1, "party")], level)
+        self.assertEqual([ln.text for ln in self.lines(c.MINIMAL)][1:], ["Gerakis +1,216", "K'ratchek +16", "Dag +0",
+                                                                      "Mirch +1,105"])
+        self.assertEqual({ln.kind for ln in self.lines(c.SHORT)}, {"other"})
+        self.assertEqual(c.line_kind("  Slig now 0/18 HP (-18)"), "damage")
+
+    def test_the_party_filter_keeps_the_head(self):
+        self.assertEqual(len(c.filtered(self.lines(c.SHORT), "party")), 5)
+
+
 class LinesTests(unittest.TestCase):
     def setUp(self):
         self.log = c.Log()
@@ -59,11 +88,14 @@ class LinesTests(unittest.TestCase):
         """Out of a fight, only lines with a roll, and those under them."""
         log = c.Log()
         log.add(["Cilla starts with more gear: Belt, Boots", "Cilla hides in shadows: d100 = 81, needs 25 or "
-                 "less -> seen", "  (her cloak's +10)", "Character creation: STR 3d6 = 12", "Gerakis HP: 1d12 = 7"],
+                 "less -> seen", "  (her cloak's +10)", "Character creation: STR 3d6 = 12", "Gerakis HP: 1d12 = 7",
+                 "Gerakis sells Wooden Club for 1 ceramic piece",
+                 "Cilla sells 2 things for 90 ceramic pieces: Belt 30, Boots 60"],
                 rolls_only=True)
         self.assertEqual([line for _, line in log.lines], [
             "Cilla hides in shadows: d100 = 81, needs 25 or less -> seen", "  (her cloak's +10)",
-            "Gerakis HP: 1d12 = 7"])
+            "Gerakis HP: 1d12 = 7", "Gerakis sells Wooden Club for 1 ceramic piece",
+            "Cilla sells 2 things for 90 ceramic pieces: Belt 30, Boots 60"])
 
     def test_short(self):
         texts = [line.text for line in self.log.at(c.SHORT, NAMES)]
@@ -71,16 +103,16 @@ class LinesTests(unittest.TestCase):
             "ROUND 1",
             "Defiler's turn",
             "Fireball damage: 9d6 = 32",
-            "Slig fails vs Fireball (11 vs 16+)",
+            "Slig fails to save vs Fireball (rolled 11, needed 16+)",
             "Rampager fails to resist Fireball (MR 25%: 28)",
-            "Rampager saves vs Fireball (14 vs 8+)",
+            "Rampager saves vs Fireball (rolled 14, needed 8+)",
             "Slig takes 18 from Fireball, now 0/18 HP",
             "Slig is killed",
             "Rampager's turn",
             "Rampager hits Defiler for 4 (20 vs 16+)",  # the damage on the attack's line, outcome first
             "Defiler now 14/18 HP (-4)",
             "Defiler misses Rampager (11 vs 20+)",
-            "Defiler saves vs Fear (20)",
+            "Defiler saves vs Fear (rolled 20)",
         ])
 
     def test_least(self):
@@ -126,13 +158,13 @@ class LinesTests(unittest.TestCase):
 
     def test_percent_rolls(self):
         line = "Cilla hides in shadows: d100 = 85, needs 25 or less (50, halved in daylight) -> seen"
-        self.assertEqual(c.shorten(line, c.SHORT), "Cilla hides in shadows: seen (85 vs 25 or less)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Cilla hides in shadows: seen (rolled 85, needed 25 or less)")
         self.assertEqual(c.shorten(line, c.MINIMAL), "Cilla hides in shadows: seen")
         line = ("Cilla moves silently: d100 = 1, needs 57 or less -> unheard: their next attack this turn is "
-                "from behind (a backstab with a weapon that can)")
-        self.assertEqual(c.shorten(line, c.SHORT), "Cilla moves silently: unheard (1 vs 57 or less)")
+                "from behind (a backstab, if the weapon can do one)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Cilla moves silently: unheard (rolled 1, needed 57 or less)")
         line = "Cilla uses Night Vision: d20 = 9, needs 12 or less (WIS 14 - 2) -> sees in the dark this fight"
-        self.assertEqual(c.shorten(line, c.SHORT), "Cilla uses Night Vision: sees in the dark this fight (9 vs 12 or less)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Cilla uses Night Vision: sees in the dark this fight (rolled 9, needed 12 or less)")
         self.assertEqual(c.shorten(line, c.MINIMAL), "Cilla uses Night Vision: sees in the dark this fight")
 
     def test_attack_that_hits_on_anything_but_a_1(self):
@@ -141,13 +173,21 @@ class LinesTests(unittest.TestCase):
         self.assertEqual(c.shorten(line, c.SHORT), "Gerakis hits Slig (7 vs 2+)")
         self.assertEqual(c.shorten(line, c.MINIMAL), "Gerakis hits Slig")
 
+    def test_attack_settled_whatever_the_roll(self):
+        """A helpless target's hit, or a miss for a cloak or winds, gives its reason, not a roll that says otherwise."""
+        line = ("Gerakis attacks Slig from behind with Bone Axe (1d8): d20 = 5, needs 14+ (35%), hits AC 9, "
+                "target AC 0 -> {}")
+        self.assertEqual(c.shorten(line.format("HIT (Paralyzed)"), c.SHORT), "Gerakis hits Slig (Paralyzed, from behind)")
+        self.assertEqual(c.shorten(line.format("miss (Storm of Vengeance)"), c.SHORT),
+                         "Gerakis misses Slig (Storm of Vengeance, from behind)")
+
     def test_save_with_modifiers(self):
         """A save with its modifiers shown is shortened too, to its total against the need."""
         line = ("Mountain Stalker's saving throw vs Fireball from Dag (spell): d20 = 9, doubled against fire = 18, "
                 "needs 16 (25% to save) -> failed: full damage, 12")
-        self.assertEqual(c.shorten(line, c.SHORT), "Mountain Stalker fails vs Fireball (18 vs 16+)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Mountain Stalker fails to save vs Fireball (rolled 18, needed 16+)")
         line = "Dag's saving throw vs Web from Slig (spell): d20 = 13 +2 Blessed = 15, needs 14 (40% to save) -> saved"
-        self.assertEqual(c.shorten(line, c.SHORT), "Dag saves vs Web (15 vs 14+)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Dag saves vs Web (rolled 15, needed 14+)")
         self.assertEqual(c.shorten(line, c.MINIMAL), "Dag saves vs Web")
 
     def test_backstab_in_the_brackets(self):
@@ -179,7 +219,7 @@ class LinesTests(unittest.TestCase):
         its roll ("Lex's Magic Missile misses Guard (9 vs 10+)"), its "takes" line joined to a hit as a
         weapon's damage, the HP after it its own line; at the least only what came of it."""
         miss = ("Lex's Magic Missile at Guard: attack d20 = 9, needs 10+ (55%) (THAC0 13, +3 DEX; target AC 4) "
-                "-> MISS: the spell does nothing, the 2 damage rolled lost")
+                "-> MISS: the spell does nothing and the 2 damage rolled is lost")
         hit = ("Lex's Acid Arrow at Templar: attack d20 = 12, needs 4+ (85%) (THAC0 12 (a fighter's of the "
                "caster's level), +4 DEX; target AC 4) -> HIT")
         touch = ("Guard's Chill Touch at Lex: touch attack d20 = 20 (natural 20), only a 20 hits (5%) (THAC0 18, "
@@ -213,7 +253,7 @@ class LinesTests(unittest.TestCase):
                  "3d4 = 7 rounds (Afraid)", "hit"),
                 ("Ester can't turn Skeleton again: failed against it this fight", "miss"),
                 ("Ester turns Skeleton: destroyed automatically (D) (priest level 6 vs 1 HD, AD&D's table)", "hit"),
-                ("Ester turns Skeleton: destroyed, one of the D*'s more of its kind (2 left)", "hit"),
+                ("Ester turns Skeleton: destroyed, along with the first of its kind (up to 2 more can be)", "hit"),
                 ("Ester turns Skeleton: turned: flees 3d4 = 6 rounds (Afraid), automatically (T) (priest level 4 vs "
                  "1 HD, AD&D's table)", "hit"),
                 ("Ester turns Skeleton: no chance (priest level 2 vs 6 HD, AD&D's table)", "miss"),
@@ -222,7 +262,7 @@ class LinesTests(unittest.TestCase):
                 ("At rest: Ester casts Cure Light Wounds on Lex (1st-level slots: 2 left)", "other"),
                 ("Lex rests 8 hours: +3, +2 (CON 16) = +5, now 25/40 HP", "damage"),
                 ("Cell Adjustment: 1d4 = 3 -> Lex healed 3 HP, and Lex is cured of disease", "damage"),
-                ("Cloudkill: Guard dies (under 4 HD: no save; its level for saves 3)", "damage"),
+                ("Cloudkill: Guard dies (under 4 HD: no save; it counts as level 3 for saves)", "damage"),
                 ("Shadow drains 1 STR from Lex: Weakened for 2d4 = 5 turns (no save)", "damage"),
                 ("    Guard takes 4 damage: Rainbow Pattern's hold on it ends", "detail"),
                 ("Djinni turns invisible (14 rounds) and makes 5 mirror images of itself", "other"),
@@ -235,7 +275,7 @@ class LinesTests(unittest.TestCase):
                      "Guard's saving throw vs Protection from Evil (spell): d20 = 7, needs 13 -> failed"):
             self.assertEqual(c.shorten(line, c.MINIMAL), "Guard fails to save vs Protection from Evil")
         line = "Guard's saving throw vs Fireball from Lex (petrification/polymorph): d20 = 7, needs 13 -> saved"
-        self.assertEqual(c.shorten(line, c.SHORT), "Guard saves vs Fireball (7 vs 13+)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Guard saves vs Fireball (rolled 7, needed 13+)")
 
     def test_history_is_kept_to_its_length(self):
         log = c.Log()

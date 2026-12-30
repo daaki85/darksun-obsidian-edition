@@ -74,30 +74,30 @@ class ItemCheckTests(unittest.TestCase):
 
     def test_adnds_number(self):
         self.assertEqual(lines(game.RULE_ITEM_SAVES, entry(12, 10, 1, True)),
-                         ["  Rampager's acid on Gerakis's Leather Chest Armor: d20 = 12, needs 10 (AD&D's, 10 "
-                          "for leather; the game's: destroyed without a roll) -> safe"])
+                         ["  Rampager's acid on Gerakis's Leather Chest Armor: d20 = 12, needs 10 (AD&D's rule: 10 "
+                          "for leather; the game's rule: destroyed without a roll) -> safe"])
         self.assertEqual(lines(game.RULE_ITEM_SAVES, entry(4, 5, 3, attack=game.TOUCH_WEAPON)),
-                         ["  Rampager's corroding touch on Gerakis's Obsidian Dagger: d20 = 4, needs 5 (AD&D's, "
-                          "5 for obsidian; the game's: 8) -> CORRODED"])
+                         ["  Rampager's corroding touch on Gerakis's Obsidian Dagger: d20 = 4, needs 5 (AD&D's rule: "
+                          "5 for obsidian; the game's rule: 8) -> CORRODED"])
 
     def test_the_games_number(self):
         self.assertEqual(lines(game.RULE_ITEM_SAVES, entry(9, 8, 2)),
-                         ["  Rampager's acid on Gerakis's Bone Long Sword: d20 = 9, needs 8 (the game's; AD&D's: "
+                         ["  Rampager's acid on Gerakis's Bone Long Sword: d20 = 9, needs 8 (the game's rule; AD&D's rule: "
                           "11 for bone) -> safe"])
         self.assertEqual(lines(game.RULE_ITEM_SAVES, entry(7, 8, 2)),
-                         ["  Rampager's acid on Gerakis's Bone Long Sword: d20 = 7, needs 8 (the game's; AD&D's: "
+                         ["  Rampager's acid on Gerakis's Bone Long Sword: d20 = 7, needs 8 (the game's rule; AD&D's rule: "
                           "11 for bone) -> CORRODED"])
 
     def test_a_plus(self):
         SAVES[5] = game.ItemSave("Leather Chest Armor +1", "leather", None, 9, 1, False)
         self.assertEqual(lines(game.RULE_ITEM_SAVES, entry(15, 9, 5, True)),
-                         ["  Rampager's acid on Gerakis's Leather Chest Armor +1: d20 = 15, needs 9 (AD&D's, 9 (10 "
-                          "for leather, -1 for its plus); the game's: destroyed without a roll) -> safe"])
+                         ["  Rampager's acid on Gerakis's Leather Chest Armor +1: d20 = 15, needs 9 (AD&D's rule: 9 (10 "
+                          "for leather, -1 for its plus); the game's rule: destroyed without a roll) -> safe"])
 
     def test_never(self):
         self.assertEqual(lines(game.RULE_ITEM_SAVES, entry(3, -79, 4, True)),
                          ["  Rampager's acid on Gerakis's Drake Armor +1: d20 = 3, safe whatever the roll (the "
-                          "game's; AD&D's: 8 (10 for leather, -1 for its plus, -1 for its power)) -> safe"])
+                          "game's rule; AD&D's rule: 8 (10 for leather, -1 for its plus, -1 for its power)) -> safe"])
 
     def test_a_word_power_past_a_byte(self):
         """The sequel's power is a word: Free Action's 176 needs 10 - 176 = -166, which the helper's ring entry

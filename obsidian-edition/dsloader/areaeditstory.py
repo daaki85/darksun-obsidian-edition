@@ -8,7 +8,7 @@ from tkinter import messagebox, ttk
 from . import areaeditmedia, areaeditpages, areaeditpicker, areaeditstock, areaitems, areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
 from .areaeditsteps import Steps, keys, writes
 from .areas import anchor
-from .editormenu import NIGHT, WELL, INK, GOLD, AMBER
+from .editormenu import Page, NIGHT, WELL, INK, GOLD, AMBER
 
 
 def item_id(value):
@@ -456,7 +456,8 @@ class StoryDialog:
         self.gauge.pack(pady=(4, 0))
         bottom = tk.Frame(panel, bg=NIGHT)
         bottom.pack(side="bottom")  # (before the page, so that a small screen cuts the page and never these)
-        self.scrolling(panel)
+        self.page = Page(self.window, panel)
+        self.body = self.page.body
         self.flush = self.known = None
         self.opened = {}
         self.taken = areastory.reservations(self.stock.game, editor.path)
@@ -492,42 +493,6 @@ class StoryDialog:
         button = self.menu.button(bar, label, command)
         button.pack(side="left", padx=3)
         return button
-
-    def scrolling(self, panel):
-        """The page's frame. It scrolls when the screen is too low for all of it."""
-        self.frame = tk.Frame(panel, bg=NIGHT)
-        self.frame.pack(fill="both", expand=True, pady=8)
-        self.canvas = canvas = tk.Canvas(self.frame, bg=NIGHT, highlightthickness=0, yscrollincrement=2)
-        self.scrollbar = ttk.Scrollbar(self.frame, command=canvas.yview)
-        canvas.configure(yscrollcommand=self.scrollbar.set)
-        canvas.pack(side="left", fill="both", expand=True)
-        self.body = tk.Frame(canvas, bg=NIGHT)
-        inside = canvas.create_window(0, 0, anchor="nw", window=self.body)
-        self.body.bind("<Configure>", lambda e: self.measured())
-        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(inside, width=e.width))
-        self.window.bind("<MouseWheel>", lambda e: self.wheel(e, -24 if e.delta > 0 else 24))
-        if self.editor.x11:
-            self.window.bind("<Button-4>", lambda e: self.wheel(e, -24))
-            self.window.bind("<Button-5>", lambda e: self.wheel(e, 24))
-
-    def measured(self):
-        width, height = self.body.winfo_reqwidth(), self.body.winfo_reqheight()
-        self.canvas.configure(width=width, height=height, scrollregion=(0, 0, width, height))
-
-    def wheel(self, event, step):
-        # (a list or a text under the pointer turns by itself)
-        if self.scrollbar.winfo_manager() and event.widget.winfo_class() not in ("Listbox", "Text", "TCombobox"):
-            self.canvas.yview_scroll(step, "units")
-
-    def fit(self):
-        """Give the page a scrollbar where the window with all of it is higher than the screen."""
-        self.scrollbar.pack_forget()
-        self.window.update_idletasks()
-        self.measured()
-        self.window.update_idletasks()
-        if self.window.winfo_reqheight() > self.menu.available_height(self.window):
-            self.scrollbar.pack(side="right", fill="y", before=self.canvas)
-        self.canvas.yview_moveto(0)
 
     def row(self):
         bar = tk.Frame(self.body, bg=NIGHT)
@@ -567,7 +532,7 @@ class StoryDialog:
         self.opened = self.known = self.typed()  # as the page opened, and as the data has it
         self.shown = page, self.editor.selected, tab
         self.measure()
-        self.fit()
+        self.page.fit()
         self.menu.show(self.window)
 
     def undo(self):
@@ -957,10 +922,11 @@ class StoryDialog:
 
         load()
         box.bind("<<ListboxSelect>>", pick)
-        self.menu.label(self.body, "Blank rules keep the base. Picture also accepts a local number or sl/123 or wotr/123.").pack()
+        self.menu.label(self.body, "A rule left blank stays as it is in the base item. Picture also accepts a "
+                                   "local number, sl/123 or wotr/123.").pack()
         if kinds:
             self.menu.label(self.body, "A mod's kind, such as a javelin, brings its own rules: leave worn look and rules alone.").pack()
-        self.menu.label(self.body, "Use @key in talks. Keep the item here before applying.").pack()
+        self.menu.label(self.body, "Use @key in talks. Press Keep item here before you press Apply.").pack()
         bar = self.row()
         def choose(field):
             window, body = self.menu.dialog(self.window, "Base item" if field == "base" else "Stock picture")

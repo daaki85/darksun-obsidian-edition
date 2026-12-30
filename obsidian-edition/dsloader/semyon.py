@@ -27,12 +27,12 @@ game's talks.
 """
 
 
-from . import gpl, kalzith
+from . import gpl, kalzith, quests
 from .kalzith import START, _Script, ALWAYS, _is, leaves
 
 SEMYON = 280  # his object (RDFF 280, "Semyon"; still tied up he is 318, and 319, the "Delirious Man", if freed with no water)
 SCRIPT = 219  # his conversation in the pens (Kalzith's is 218; the game's run to 217)
-PORTRAIT = 118  # the game's portrait for him
+PORTRAIT_OP, PORTRAIT = 0x54, 118  # the game's portrait for him
 GONE = 7  # the game's flag: he has gone to the holding pens (any way he left)
 PLACED, MET = 764, 765  # (the Loader's flags: Kalzith's are 760-763; the game's run to 755, the Loader's from 756)
 LEFT, DIED = 770, 771  # (the Loader's) he left the arena after the fight he helped in; he died
@@ -57,8 +57,12 @@ SETTLED = 779
 # over, its weapon racked (his script sets TOLD); then, in the pens, the Loader puts Thornwall
 # on the pens' weapon rack, once (SHIPPED), unless a Thornwall is somewhere already (a save from
 # when the rack's data had it). Once a party member carries it (FOUND, set by found()), he has a
-# word about it. (Three of the flags between the game's 755 and the Loader's 760.)
+# word about it. (Three of the flags between the game's 755 and the Loader's 760.) Told of it, he pays
+# the party FOUND_XP, once (PAID, a free bit of the messengers' saved number, as leftovers.py's are: all
+# 808 flags are taken), and the reply is gone. A save where he has had his word before still pays once.
 TOLD, SHIPPED, FOUND = 756, 757, 758
+FOUND_XP = 250  # (each; what the game gives for letting him into the Alliance)
+PAID = (quests.NUMBER_COUNT + 2 * 19 + 1, 12)  # (messengers.WORD + 1; not imported: it imports this one)
 PENS = 0x29
 
 # Breaking out with Scar (the game's script 3, when the party reaches the arena's west exit after
@@ -198,7 +202,8 @@ def watch(gd) -> bool:
 
 def conversation(thornwall: bool = True) -> bytes:
     """Semyon's conversation in the pens (script SCRIPT); with THORNWALL (the world's magic items
-    on: the rack's Thornwall, worldgear.MAGIC), his tip about the crate and his word once it's found."""
+    on: the rack's Thornwall, worldgear.MAGIC), his tip about the crate, and his word and the reward once it's found."""
+    from . import areastory, pensasks  # (they import this one)
     s = _Script()
     met = ("var", 0x8D, MET)
 
@@ -210,6 +215,14 @@ def conversation(thornwall: bool = True) -> bytes:
         s.page()
         s.leave()
 
+    def crate_found():
+        areastory.set_bit(s, *PAID, True)
+        s.say("So that's what had the guards so nervous!")
+        s.page()
+        pensasks.reward(s, FOUND_XP)
+        s.op(PORTRAIT_OP, ("n", PORTRAIT))  # (the reward's narration took his portrait away)
+        s.say("A weapon like that is wasted on Draj's templars. Put it to good use when we break out.")
+
     def menu():
         tip = [
             ("Seen anything useful?", lambda: (s.say(
@@ -217,10 +230,8 @@ def conversation(thornwall: bool = True) -> bytes:
                 "Guards were fussing over one crate like it held something special. I didn't "
                 "see where they took it, but it can't have gone far."),
                 s.flag(TOLD, 1)), ALWAYS),
-            ("We found what was in that crate.", reply(
-                "So that's what had the guards so nervous! A weapon like that is wasted on "
-                "Draj's templars. Put it to good use when we break out."),
-                ("expr", _flag(TOLD) + ["and"] + _flag(FOUND))),
+            ("We found what was in that crate.", crate_found,
+                ("expr", _flag(TOLD) + ["and"] + _flag(FOUND) + ["and", "(", *areastory.bit_is(*PAID, on=False), ")"])),
         ] if thornwall else []
         s.menu([("Why did they tie you up out there?", reply(
                     "Someone told the templars I'd been asking about the Veiled Alliance. "
@@ -251,7 +262,7 @@ def conversation(thornwall: bool = True) -> bytes:
 
     s.sub("menu", menu)
     s.op(kalzith.BEGIN)
-    s.op(0x54, ("n", PORTRAIT))
+    s.op(PORTRAIT_OP, ("n", PORTRAIT))
     escaping = ("expr", _flag(ESCAPING) + ["and"] + _flag(ESCAPED, 0))
     s.when(escaping, breaking_out, at_home)
     return s.bytes()

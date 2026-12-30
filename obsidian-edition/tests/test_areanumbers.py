@@ -311,7 +311,7 @@ class FromAnOlderLoader(unittest.TestCase):
             self.items(dos, 98, "a", "b")
             Path(dos, "sl-area-items.json").write_text(json.dumps({"reserved": {"98/b": 0, "98/a": 1}}))
             self.assertEqual(self.items(dos, 98, "a", "b"), [0, 1])
-            self.assertIn("other numbers for 2 items", areanumbers.leave(str(game), dos, "sl"))
+            self.assertIn("gave 2 items on your own maps different numbers", areanumbers.leave(str(game), dos, "sl"))
             areanumbers.own_file(dos, "sl").unlink()
             areanumbers.beside(str(game), "sl").unlink()
             self.assertEqual(self.items(dos, 98, "a", "b"), [1, 0])

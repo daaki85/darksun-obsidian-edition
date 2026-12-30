@@ -1,6 +1,6 @@
 # Obsidian Edition: Dark Sun Recompiled
 
-Dark Sun Recompiled runs both games without DOSBox and fills a wide screen with them. This page tells how to start with it and what
+Dark Sun Recompiled runs both games in widescreen, without DOSBox. This page tells how to start with it and what
 looks different there. To play in DOSBox instead, see [DOSBox-X or GOG's DOSBox](ENGINES.md).
 
 ## Contents
@@ -18,7 +18,7 @@ looks different there. To play in DOSBox instead, see [DOSBox-X or GOG's DOSBox]
 
 ## The program and the mod
 
-![Shattered Lands in the wide view: a fight in Mikquetzl's temple, with the combat log at the bottom right](docs/recompiled-wide-view.png)
+![Shattered Lands in the wide view: the party at the gate of the opening arena, with the combat log at the bottom right](docs/recompiled-wide-view.png)
 
 [Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) contains no part of the games. It builds each one on your
 computer, from your own copy, and from then on that game runs by itself.
@@ -60,7 +60,7 @@ py -3-64 -m dsloader launch --dosbox
 On Linux, type `python3` in place of `py -3-64`, here and in these pages' other commands.
 
 **Updating.** Keep your old folder until you have checked the new one. If the program finds an older copy of the mod, choose **New
-version**. It first copies your options, named saves, Journal and own maps from there. If it doesn't ask, [copy them
+version**. It first copies your options, named saves, Journal and the maps you made from there. If it doesn't ask, [copy them
 yourself](README.md#updating) (step 3). [The program's own
 guide](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#the-obsidian-edition-that-comes-with-it) has every case.
 
@@ -75,7 +75,7 @@ Update the program and the mod together. The mod needs Dark Sun Recompiled 0.3.0
   instead. Such a save shows here once you [copy it](README.md#where-your-saves-are) to the game's folder.
 
 **Your options** count here too, except DOSBox's own speed, picture and music. In their place Dark Sun Recompiled has [switches of its
-own](#its-switches-on-the-options-tab) and [wide window sizes](LOADER.md#settings-restore-defaults-leaves-alone).
+own](#its-switches-on-the-options-tab) and [widescreen window sizes](LOADER.md#settings-restore-defaults-leaves-alone).
 
 **A game controller** works in both games, with the mod or without: [what each button
 does](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#with-a-controller). While one is connected, the game
@@ -94,7 +94,7 @@ In the original games somebody who isn't walking or fighting is a still picture.
 - **Skeletons, zombies, golems and earth elementals** don't breathe, so they stand still.
 - **A druid changed into a beast** ([Shapeshift](PLAYER-GUIDE.md#shapeshift)) moves as the beast does.
 
-**A** or **F6** stops all this and starts it again. In DOSBox the figures stand still, and the same save plays in both.
+**A** or **F6** stops all this and starts it again. In DOSBox the figures stand still, except the arena's crowd and its Announcer. The same save plays in both.
 ([Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand).)
 
 ![A moving picture: a wyvern beats its wings, a mastyrial works its pincers, a jaguar swings its tail and a screamer beetle clicks its jaws, while the party breathes](docs/moving-figures-beasts.gif)
@@ -103,7 +103,8 @@ In the original games somebody who isn't walking or fighting is a still picture.
 
 ## The wide view
 
-Dark Sun Recompiled fills a wide screen (16:9). DOSBox shows the games' own squarer picture (4:3). The pictures below put the two side
+Dark Sun Recompiled plays the games in widescreen (16:9), so you see more of the map. This manual calls that picture the wide view.
+DOSBox shows the games' own squarer picture (4:3). The pictures below put the two side
 by side. If you'd rather play in 4:3 here too, switch off **Wide view** on the Options tab.
 
 The game underneath is the same. It still works with its own smaller view inside the wide one, so a few things happen only in that part.
@@ -114,8 +115,8 @@ The game underneath is the same. It still works with its own smaller view inside
 
 ![Tyr in Wake of the Ravager, in the game's own picture and in the wide view](docs/wide-map-ravager.png)
 
-- **The map stays where you put it** while others act. When your party or whoever acts is off the picture, near its edge or under the
-  combat log, it glides to them. **H** brings it back to the leader.
+- **The map stays where you put it**, in fights too. Your party can walk off the picture, and foes can act where you don't
+  see them. **H** brings the map back to the leader.
 - **Click anywhere to walk there.** The party finds its own way, up to 80 squares.
 - **Looking and talking** reach 20 squares, but not through walls. The pointer has a red ring over whoever you can't reach.
 - **The chance to hit** shows over enemies near the member whose turn it is. To see it for one farther
@@ -166,6 +167,7 @@ You click in the same places as in the original, but there is room to say more:
   languages](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), which the mod adds.
 - **Magic items shine in new ways**, here and on the figures. A glint runs along weapons and armour. In items with a name of their own
   the colour flickers, ripples, swells or sparks. Rings, gems and potions shine as in DOSBox.
+- **Talk faces and inventory paintings have richer colours**, many more than the game's 256. The drawings are the same.
 
 ![Cilla in Shattered Lands and Ar'Anda in Wake of the Ravager, in the game's own picture and with the wide view's SKILLS column](docs/wide-inventory-thief.png)
 
@@ -206,18 +208,18 @@ Without the mod you see the game's own screen in the middle of the window.
 
 ## Its switches on the Options tab
 
-They are in the section **Dark Sun Recompiled**, for both games, and count from the next start. DOSBox doesn't use them. As long as you
+They are in the section **Dark Sun Recompiled**, for both games, and count from the next start. DOSBox doesn't use them.
+[The Options tab's table](LOADER.md#the-options-tab-at-a-glance) shows which are on from the start. As long as you
 leave a switch alone, the program goes by its own settings file, `dsun.ini`.
 
-- **Wide view** (on): the map fills a 16:9 window. Switched off, you see the game's own 4:3 picture, and **Game window** offers its sizes.
-- **Smooth scrolling** (on): the map glides. Switched off, it moves in the game's own small jumps.
-- **Full color light** (on): night, dusk, rooms, torches and lanterns are lit in more than the game's 256 colours, and a flame's light
-  fades out softly. Shadows, dust and hidden figures are soft too. Switched off, all of it looks as it does in DOSBox.
-  Lights then reach only as far as in DOSBox too, which matters [when you attack at night](PLAYER-GUIDE.md#hitting).
-- **Lighter map in Wake of the Ravager** (on): the sequel's ground, walls and objects are lighter and a little warmer, closer to Shattered
-  Lands. People and creatures keep their colours. It needs **Full color light**. Switched off, the map is as dark as in DOSBox.
-- **Richer map colors** (on): lava and fires glow, water gets deeper away from its shore, cliffs look taller, and sand, bricks and paving vary a
-  little in colour. Nothing changes its shape or place. It needs **Full color light**. Switched off, the maps have their old colours.
+- **Wide view**: the map fills a 16:9 window. Switched off, you see the game's own 4:3 picture, and **Game window** offers its sizes.
+- **Smooth scrolling**: the map glides. Switched off, it moves in small jumps.
+- **Full color light**: night, rooms, torches and lanterns are lit in more than the game's 256 colours. Switched off, all of it looks as it
+  does in DOSBox. Lights then reach only as far as in DOSBox too, which matters [when you attack at night](PLAYER-GUIDE.md#hitting).
+- **Lighter map in Wake of the Ravager**: the ground, walls and objects are lighter, closer to Shattered Lands. People and creatures keep
+  their colours. It needs **Full color light**.
+- **Richer map colors**: lava and fires glow, deep water is darker, cliffs look taller, and sand and stone vary a little in colour. Nothing
+  changes its shape or place. It needs **Full color light**.
 - **Map zoom at the start** (the last one used): 2x, 3x, 4x or 5x. The wheel still zooms while you play.
 - **Wake of the Ravager's map edge** (every frame): how often the outer part of the sequel's map is drawn. If the map runs slowly on your
   computer, choose 20 or 15 times a second.

@@ -30,15 +30,15 @@ How it works:
   woman, one for each class.
 - **Every other race** has an outfit for each combination of classes, with something of each class in it. A dwarf who is a
   Cleric/Fighter, for example, wears a warrior's bone caps over a cleric's cream linen.
-- **The thri-kreen** has no outfit on the map. It has one painting for every build.
+- **Every thri-kreen** has the same painting. On the map only its weapons and shield change.
 - **A combination of classes with no outfit** keeps the game's own figure on the map. The ready-made
   party's elf [Cilla](#cilla) has a dedicated outfit for her three classes.
 - **The creation screen** changes the painting and the small figure when you pick a race, a sex or a class. Until you pick a class, you
-  see Shattered Lands' own picture. The thri-kreen keeps its one painting throughout.
-- **The party column** beside the inventory's painting and the USE screen shows each member's own map
-  figure, standing, in their outfit and what they wear.
+  see Shattered Lands' own picture.
+- **The party column** beside the inventory's painting and the USE screen shows the map figure of each member, standing,
+  in their outfit and their gear.
 - **The Loader's [Characters tab](LOADER.md#the-characters-tab)** shows each member's painting on
-  their card; a build with none keeps the game's own creation figure.
+  their card; if there is no painting for a combination of classes, you see the game's own figure from the creation screen.
 - **If another mod has changed the size of the game's figures**, the game keeps its own pictures, as
   the outfits wouldn't fit.
 
@@ -55,25 +55,17 @@ How many each race has:
 | Mul | 18 (the game has a mul man only) | 18 |
 | Thri-kreen | none | 1 |
 
-In the pictures below, the man is on the left and the woman on the right. They carry no equipment and are
-shown at twice their size in the game.
+Where a pair is shown, the man is on the left. The class pictures show the clothes under the equipment, and the map figures at twice their size in
+the game.
 
 ## Humans
 
-There are eight outfits, one for each class. On the map you know the Ranger by a green cloak with a strap across the chest, and the Thief by a
-slate hood. The Fighter wears a leather jerkin with bone shoulder caps. The Gladiator wears a leather kilt, and a strap that runs from a single
-bronze shoulder guard. The Cleric's cream linen falls to the ankles, and the Druid's long green cape covers a green tunic and an ochre
-kilt. The Preserver has a plum mantle, and the Psionicist wears teal.
+There are eight outfits, one for each class.
 
-On the map every human, half-elf, halfling and mul Druid wears that cape, whatever other classes they
-have. Each race keeps its own tunic under it: the human man's has a leafy collar, laid over the cape, and
-the mul's leaves one shoulder bare. From behind, body armour, bracers and a belt don't show under the cape,
+On the map every human, half-elf, halfling and mul Druid wears a long green cape, whatever other classes they
+have. Each race has its own tunic under it. The human man's has a collar of leaves that lies over the cape, and the
+mul's leaves one shoulder bare. From behind, body armour, bracers and a belt don't show under the cape,
 and leg armour shows only below its hem.
-
-The inventory paintings are whole figures, face and hair too, painted in the same style as every other
-race's, so a class looks alike in every race: the Cleric in a draped cream toga, the Druid in a green
-and gold sash over a pleated kilt, the Psionicist in a teal tunic over one shoulder, and the Thief in
-dark leather under a slate hood.
 
 ![The human man and woman on sand-coloured ground in each of their eight outfits: Cleric, Druid, Fighter, Gladiator, Preserver, Psionicist, Ranger and Thief](docs/outfits/map-human.png)
 
@@ -113,7 +105,7 @@ shoulder of her moss-green wrap. A gold sash crosses her chest, and she carries 
 leather belt. The inventory painting shows her with a staff. On the map she wears the same outfit
 and carries her equipped weapon through her walking and combat animations.
 
-![Cilla holding her staff beside her matching map sprite](docs/outfits/cilla.png)
+![Cilla holding her staff beside her figure on the map](docs/outfits/cilla.png)
 
 ## Half-elves
 
@@ -157,10 +149,6 @@ Thief), alone and in their combinations. The game has a mul man only.
 ![The mul's inventory paintings in the same eighteen builds](docs/outfits/portraits-mul.png)
 
 ## The thri-kreen
-
-The thri-kreen wears no outfit on the map: it shows only the weapons and shields it carries. Its
-inventory painting is one for every build, redrawn for the mod, and the creation screen shows it from
-the start.
 
 ![The thri-kreen's picture in the game without the mod, its one painting with the mod, and its figure on the map](docs/outfits/thri-kreen.png)
 

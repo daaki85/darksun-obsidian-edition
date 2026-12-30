@@ -1,9 +1,9 @@
 # Make your own area
 
 You can add a map to **Shattered Lands** or **Wake of the Ravager** using
-pictures from your own copy of the game. For a first try, copy a map you
-know and put a different patch of ground beside its entrance. That way
-you can tell at a glance when the party crosses over.
+pictures from your own copy of the game. For a first try, you copy a map
+and put someone on it who has something to tell the party. In about ten
+minutes you're in the game, asking them questions you wrote.
 
 **Keep a separate save outside your new area** before you begin. Leave the
 original game files where they are. The editor saves your work in a small
@@ -17,16 +17,21 @@ of the one your map is for. The steps are for Shattered Lands.
 
 *In Wake of the Ravager* they are the same, but choose that game's folder in
 step 1. In step 2 the first map is **Forest**, and the last free number is 91.
-In step 3 pick a person you like, and in step 6 load a Wake save.
+In step 3 place **Aravinda**, who is on the first page of **Objects**, on the
+path just below the stone doorway, at square 33, 22. The bottom bar shows the
+square under the pointer. In step 6 start at 35, 22 and load a Wake save.
 
 1. Double-click **Area Editor.bat** beside the Loader and choose the original
-   game folder. Close the **Map numbers** list.
+   game folder. The first time, it needs the internet for a minute or two to
+   install Pillow, the picture library it draws with. Close the **Map numbers**
+   list.
 2. Choose **File → New map**. Leave **Silt Sea north** selected and press
    **Choose**, then **Create**. Your copy gets the last free number: 98, or a
    lower one if you have maps of your own already.
 3. Click **Objects** above the pictures. Click the **Wind Druid**, then click
-   open sand between the tents.
-4. Press **Scripts**, then **Talk**. Replace the sample with this:
+   open sand between the tents. The druid stays chosen, and the talk goes to
+   whoever is chosen.
+4. Press **Scripts**. On its first page, **Placement**, press **Talk**. Replace the sample with this:
 
    ```
    Line Good, a new face. What do you want?
@@ -47,8 +52,10 @@ In step 3 pick a person you like, and in step 6 load a Wake save.
    one, and **Answer end** closes the talk. Press **Apply**.
 5. Press **Save** and keep the name and the folder it offers.
 6. Press **Test from here**, click the sand beside the druid, and press
-   **Start the game**. Load any save and take one step. The party arrives on
-   your map. Click the druid with the eye, then press the lips.
+   **Start the game**. Load any save that isn't in the middle of a fight and take
+   one step. The party arrives on your map. Right-click open ground twice, and
+   the pointer becomes an eye. Point it at the druid. When the druid turns grey,
+   click, then press the lips at the lower left of the box.
 
 ![The druid of the first map in the game, with both questions and Goodbye to choose from](docs/area-editor/first-map.png)
 
@@ -59,10 +66,8 @@ has every tool, and you can read it as you need it.
 
 ## Choose a free number
 
-1. Double-click **Area Editor.bat** beside the Loader. The first time, it
-   installs Pillow, the picture library the editor needs, which takes a
-   minute and needs the internet. If that fails, it shows a command to run
-   yourself.
+1. Double-click **Area Editor.bat** beside the Loader. If it can't install
+   Pillow the first time, it shows a command to run yourself.
 2. Choose the original game folder, the one with the files that start with
    `RGN`. The editor opens **Map numbers**. You can bring this list back from
    the **File** menu. **Change game**, in the same menu, opens the other game.
@@ -147,8 +152,9 @@ tool, a tile or **What's here** puts it down too.
   Ctrl+Shift+Z to put it back. Each stroke, click or window is one step, and
   the editor remembers the last 500. The bottom bar counts them. A new
   change clears what you could redo.
-- **Edit → Map name** names your map, in up to 30 characters, or 15 in
-  Wake of the Ravager. The Journal uses the name for talks and quests there.
+- **Edit → Map name** names your map, in up to 30 characters. In Wake of the
+  Ravager it takes 1 to 15, and there is a **Map name** button on the left too. The Journal uses the name for
+  talks and quests there.
 - In Wake of the Ravager, **Palette** changes one of the map's colours.
 
 ![Selecting a Preserver at double size in a copy of Tyr on area 53, Wake of the Ravager](docs/area-editor/wotr-objects-2x.png)
@@ -342,9 +348,9 @@ walls and impassable ground.
 
 Under **Objects → Isles art**, scenery marked **(blocks)** adds a solid
 row along its base. Moving or removing the object moves or removes this
-row. Explicit **Blocking** edits take precedence. **Cleared** adds no
+row. Where you have painted **Blocking** yourself, your paint counts. **Cleared** adds no
 barrier. Use **Lit Brazier**, **Lit Fire Pit** or **Lit Orb** for light at
-night. Each has a cold counterpart.
+night. Each also comes unlit.
 
 For a market that closes at night, pick **Spice Stall Timed**, **Silk
 Stall Timed** or **Relic Stall Timed**. The shutters close at 18:00 and
@@ -640,9 +646,9 @@ picture and worn look. **Keep item** adds the definition to this layout.
 Use **Apply** and save the map. The editor asks before it clears boxes you haven't kept.
 
 * Leave a rule blank to keep the original value. The boxes show the
-  limits. Bonus is the item's plus. Dice, sides and damage are the number
-  of damage dice, their sides and their flat adjustment. Classes is the
-  game's equipment permission mask. Slot is the equipment class, for
+  limits. Bonus is the item's plus. Dice is the number of damage dice, sides
+  is how many sides they have, and damage is added to the roll. Classes is
+  the number that says which classes can use the item. Slot is where the item goes, for
   example 1 for a chest piece and 5 for a hand weapon. Material is the
   game's material number, 4 for metal. Power is the spell a worn item
   puts on its wearer, as the game keeps it: the spell's number plus one,
@@ -655,10 +661,10 @@ Use **Apply** and save the map. The editor asks before it clears boxes you haven
 * Picture accepts a local item number, an Isles picture or an item from
   the other installed game such as **sl/1033**. Borrowing the icon
   leaves the rules local. Worn look applies to walking and combat.
-* **Edit stock** changes the original item prototype in the build. Leave
-  it off to create a separate item. **Quest** prevents sale with S or Sell and
-  clears the stack flag. Keep quest items out of shop stock.
-* Keep the key stable. The layout uses **@grey** for an item keyed
+* **Edit stock** changes the game's own item in the playable copy. Leave
+  it off to create a separate item. **Quest** keeps the item from being sold with S or Sell,
+  and from being stacked. Keep quest items out of shop stock.
+* Don't change the key later. The layout uses **@grey** for an item keyed
   **grey**. The Loader keeps the assigned numbers in its working
   folder, with a copy beside your saves (`sl-area-numbers.json` or `wotr-area-numbers.json`). Versions before 3.0.0
   kept no copy, so take `dos/sl-area-items.json` or `dos/wotr-area-items.json` along when you
@@ -709,14 +715,14 @@ action in the fight. For a two-handed weapon leave the opposite hand empty.
 Use **Sheet** on a creature placement to change that copy's abilities,
 combat numbers, magic or gear. The **Abilities** page has each score twice,
 as it is now and at its best. Set both, from 1 to 25, and press **Keep
-changes**. The class estimates exclude gear, effects
-and monster exceptions. Check the stored numbers beside them.
+changes**. The estimates from the class leave out gear, effects
+and the special rules of some monsters. Check the stored numbers beside them.
 
 In a talk, **give @device** gives an item, **if has @device** checks it
 and **take @device** removes it. **Check area** warns about unused
 definitions and quest items that no script checks. For a cache, choose
-**Search once** on scenery. Each successful search runs the actions once.
-Two searches placed at the same spot each keep their own record of use.
+**Search once** on scenery. A search that succeeds runs the actions, and only
+once. Two searches at the same spot are counted apart.
 For example, with an item keyed **cure** use these lines.
 
 ```
@@ -742,14 +748,14 @@ it. Choose one and **Play** to hear it, or **Add to the script**.
   Without the @, count reads a quest counter.
 * On a chest, **Choose loot** also offers **Lock**. Leave it blank,
   choose **skill open locks** or enter a condition such as **has @key**.
-  **Trapped** gives the user a chance to disarm it. Use opens these
+  **Trapped** gives whoever opens it a chance to disarm the trap. Use opens these
   chests once and hands out the contents directly.
 * For a working **Glyph Door**, **Hold Bars** or **Crawl Seal**, place the
   closed picture from **Isles art**. Leave one square on either side for
-  the posts. Keep it unmirrored. Select it and choose **Scripts → Door**.
+  the posts. Don't mirror it. Select it and choose **Scripts → Door**.
   Aim switches at the square you placed it on. The glyph passage opens
   one square north of that point. The other two open at that point.
-* Select a local stock door or gate and choose **Door**. Enter an
+* Select one of the game's own doors or gates and choose **Door**. Enter an
   optional condition, for example **if flag Gate**. For a lever choose
   **Switch**. Use **set Gate** to set the flag or **open 62 47** to
   target the door at square 62,47. **close** uses the same coordinates.
@@ -770,11 +776,11 @@ it. Choose one and **Play** to hear it, or **Add to the script**.
   have it already. Wake's fountains take their
   colours from the floor you are editing.
 * Choose **Rest** in Scripts. Turn off **Allow resting** to close the
-  ordinary camps. Explicit safe camps remain open. For a chance of an attack, place the foes, give them a group
+  ordinary camps. The party can still rest at a **Safe camp**. For a chance of an attack, place the foes, give them a group
   name, choose that group and enter a percentage. Use a peaceful
   group if you want them to wait until the party camps.
-* Mark scenery **Exposed camp** to roll for trouble on Use. A roll of
-  100 percent starts the encounter until the group is defeated. **Safe camp** skips the roll.
+* Mark scenery **Exposed camp** to roll for trouble on Use. At
+  100 percent the group attacks every time, until it is defeated. **Safe camp** skips the roll.
   Use **rest** in a trigger or a conversation for the same roll as an
   exposed camp. Fire pits and campfires keep their picture. Other safe camps become
   a fire ring. Walk up to a ring and Look at it: it asks whether to rest or wait. The other
@@ -801,8 +807,8 @@ The game decides what to cast. In Shattered Lands change monster kind under
 **Combat** and read its effects on **Magic**. Some kinds add attacks
 as well as protections.
 
-Choose classes first. The spell menu offers the sets found on stock
-creatures with the same classes in this game. Clear a previous set
+Choose classes first. The spell menu offers the sets that the game's own
+creatures with the same classes have. Clear a previous set
 with zero if you change classes. Kit, Kit 2 and Kit 3 select choices
 within the corresponding classes. Leave unused choices at zero.
 
@@ -824,9 +830,9 @@ Harm. The line under it says how the creature uses the one you select.
 * A spell from the other book is cast at the creature's own level: a wizard
   can have Heal.
 
-Gear uses a matching party outfit as a guide. Inspect weapons and
-armour in play, especially on creatures with unusual proportions.
-Wake needs the linked SL installation for stock outfit layers.
+Gear uses a matching party outfit as a guide. Look at the weapons and
+armour in the game, above all on creatures with an unusual build.
+In Wake, the outfits need your Shattered Lands folder.
 
 ## Give the watch three blades
 
@@ -1039,8 +1045,8 @@ finding to read all of it. These are clues.
 A warning about a reward won't stop you saving. To silence the warning
 that a flag is never set, select it in **Quest flags** and press
 **Suppress never-set warning**. This only marks the flag for the checker.
-The list also shows how full the map is, such as its tile numbers out of 255.
-The game can show 240 of them during one visit. On a map with more, the Loader
+The list also shows how full the map is, such as its ground tiles out of 255.
+Point at a line to see what it counts. The game can show 240 of them during one visit. On a map with more, the Loader
 puts the ones that look most alike together.
 
 A map you filled from scratch is also held against the maps the game came
@@ -1100,7 +1106,8 @@ The hour of the night (**Set at night** on **This map**) takes none.
 **Check all maps**, in the same window, looks at every area of the game
 together. It names areas the game would start without, moves that put the
 party inside a wall or on a map that isn't there, and flags that one area
-waits for and none sets, or that one sets and none tests.
+waits for and none sets, or that one sets and none tests. A file it can't read
+is named, and the other maps are checked without it.
 
 ## Try it from any square
 
@@ -1112,10 +1119,13 @@ You don't have to save the map first.
 2. Press **Start the game**. It opens as the Loader opens it, with every map
    in place, those still being made too.
 3. Load any save and take one step. The party arrives on your square.
-4. To start over, load the save again and take a step. After you change the
+4. To start over, load the save again and take a step. A save you made during the
+   test puts the party back where you saved, so you can go on from there. After you change the
    map or a flag, close the game and press **Test from here** again.
 
-When the game closes, your own saves come back as they were. Saves you made
+When the game closes, your own saves come back as they were when it started.
+In Wake, that is after the Loader has [made room in them](RAVAGER.md#your-sequel-saves-are-converted),
+as it does at every start. Saves you made
 in the test move to `area-test-saves/made-in-test`, beside the Loader; delete
 them there when you like. Quick saves and autosaves are off meanwhile. If the
 computer or the Loader stops in the middle of a test, open the Loader again:

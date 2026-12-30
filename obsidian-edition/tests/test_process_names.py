@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -52,6 +53,41 @@ class ProcessNameTests(unittest.TestCase):
         self.assertIn(child.pid, found)
         self.assertEqual(os.fsencode(found[child.pid]), b"odd\xffname")
         self.assertIn(os.getpid(), found)  # (the rest still listed)
+
+    def test_an_ended_game_is_not_one_that_runs(self):
+        """A dsun that has ended, but that its parent hasn't collected yet (<defunct>), counted as a running game."""
+        sleep = shutil.which("sleep")
+        if sleep is None:
+            self.skipTest("no sleep program")
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder, True)
+        game = os.path.join(folder, "dsun")
+        shutil.copy(sleep, game)
+        os.chmod(game, 0o755)
+        child = subprocess.Popen([game, "30"])
+        self.addCleanup(child.wait)
+        self.addCleanup(child.kill)
+
+        def listed():
+            return [name for pid, name in process.find_dosbox_processes() if pid == child.pid]
+
+        def until(there):
+            for _ in range(250):
+                if there():
+                    return True
+                time.sleep(0.02)
+            return False
+        self.assertTrue(until(lambda: listed() == ["dsun"]))
+        child.kill()
+        stat = f"/proc/{child.pid}/stat"
+        self.assertTrue(until(lambda: process.proc_state(stat) == b"Z"))  # (not collected: child.wait comes after)
+        self.assertEqual(listed(), [])
+
+    def test_ps_leaves_an_ended_one_out(self):
+        """The same where there is no /proc (macOS), by the state ps gives."""
+        said = b"  12 S    /Applications/DOSBox X.app/dosbox-x\n  13 Z+   dsun\n  14 R+   dsun\n"
+        with mock.patch.object(subprocess, "run", return_value=mock.Mock(stdout=said)):
+            self.assertEqual(process._ps_processes(), [(12, "dosbox-x"), (14, "dsun")])
 
 
 if __name__ == "__main__":

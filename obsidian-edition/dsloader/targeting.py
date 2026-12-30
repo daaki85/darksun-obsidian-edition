@@ -17,7 +17,7 @@ nothing, the log says why, and Enter once more goes.
 import math
 import struct
 import time
-from typing import Callable, List, Optional
+from typing import Callable, List, Optional, Tuple
 
 from . import game
 
@@ -27,11 +27,13 @@ OFF, ON, ASK_FIRST = 0, 1, 2  # TARGET_ON's
 ROUND = 60  # points of movement (10 a square): a way to a foe longer than the straight one by as much is the long way round
 WHOLE_MAP = 3000  # (points no way across an area takes)
 HELD = ("Stuck", "Cannot Move")  # (the effects that hold somebody in place: Shattered Lands' name, the sequel's)
+BARRED = ("No Attack", "No Attacks")  # (... and that take their blows and shots: Raise Dead's, till a rest)
 MAP_THINGS, MAP_THING_SIZE, MAP_FEET = 0x6694, 32, 9  # DS: things on the map, their feet (x, y)
 POINTER = 0xA133  # DS: the game's pointer, x and y on the screen
 CAMERA = 0x1178  # DS: the view's top left on the map
 TSR_PAN = 230  # DSCLOG's PAN_X, PAN_Y: the view scrolled by as many pixels
-QUIET = 1.2  # seconds after Enter with nothing changed on the map: it did nothing
+QUIET = 1.2  # seconds after Enter with nothing changed on the map: it did nothing ...
+PASSES = 8  # ... once the map's main loop has run this often too (a blow comes in its first or second pass, however busy the computer)
 SETTLED = 3.0  # seconds since the last blow or step, for the attack pointer turned to the walk arrow to mean a click that did nothing
 VIEW_W, VIEW_H, VIEW_TOP, VIEW_MARGIN = 320, 200, 30, 24  # (the view; its top has the name box)
 
@@ -63,9 +65,17 @@ def in_the_fight(gd, enemies: List[int]) -> List[int]:
     return [e for e in enemies if e in index and (rolls[index[e]][1] >= 0 or in_view(gd, e))]
 
 
+def _has(gd, thing: int, names: Tuple[str, ...]) -> bool:
+    numbers = {n for n, name in game.EFFECT_NAMES.items() if name in names}
+    return any(e.owner == thing and e.id in numbers for e in gd.effects())
+
+
 def is_held(gd, thing: int) -> bool:
-    held = {n for n, name in game.EFFECT_NAMES.items() if name in HELD}
-    return any(e.owner == thing and e.id in held for e in gd.effects())
+    return _has(gd, thing, HELD)
+
+
+def is_barred(gd, thing: int) -> bool:
+    return _has(gd, thing, BARRED)
 
 
 def as_it_stands(gd, *things: int) -> tuple:
@@ -79,20 +89,22 @@ def as_it_stands(gd, *things: int) -> tuple:
 
 def silent(gd, me: int, foe: int, mode: int, shoots: bool) -> str:
     """Why the blow at FOE that ME was told to strike did nothing, for the log. SHOOTS: ME's missile weapon reaches FOE."""
-    from . import hover
+    from . import deathrules, hover
     i, j = gd.combatant_creature(me), gd.combatant_creature(foe)
     if i is None or j is None:
         return ""
     who, whom = gd.creature_name(i), gd.creature_name(j)
+    if is_barred(gd, me):
+        return f"{who} can't attack" + (" until a rest, Heal or Free Action" if deathrules.weak(gd, me) else "")
     if is_held(gd, me):
         if shoots and mode != hover.ATTACK:
-            return f"{who} can't move. To shoot, right-click to the attack pointer"
+            return f"{who} can't move. To shoot, right-click until you have the attack pointer"
         if shoots:
             return f"{who} has no clear shot at {whom}"
         return f"{who} can't move, and {whom} is out of reach"
     if mode == hover.ATTACK and shoots:
         return f"{who} has no clear shot at {whom}"
-    return f"{who} can't reach {whom} this turn" + (". To shoot, right-click to the attack pointer" if shoots else "")
+    return f"{who} can't reach {whom} this turn" + (". To shoot, right-click until you have the attack pointer" if shoots else "")
 
 
 def long_way_round(gd, me: int, foe: int, walk_map: bytes, at: tuple) -> bool:
@@ -141,7 +153,7 @@ class Targeting:
         self._changed = 0.0
         self._round: tuple = (None, False)  # (what long_way_round was last asked, and its answer)
         self._told: Optional[tuple] = None  # (who was told of the long way round to whom: Enter goes now)
-        self._struck: Optional[tuple] = None  # (a blow asked for, nothing seen of it yet: when, who, whom, the pointer, as_it_stands)
+        self._struck: Optional[tuple] = None  # (a blow asked for, none seen yet: when, the pass, who, whom, the pointer, as_it_stands)
 
     def forget(self) -> None:
         self.__init__()
@@ -175,9 +187,10 @@ class Targeting:
     def _nothing_came(self, gd, tsr_hdr: int, turn: Optional[int], enemies: List[int], now: float,
                       shoots: Optional[Callable[[int, int], bool]]) -> List[str]:
         """The line for a blow that did nothing: Enter on the chosen enemy, or a click with the attack pointer on an enemy with no
-        way to it (the game then puts the walk arrow up, and nothing else), QUIET seconds with no step, blow or window since."""
+        way to it (the game then puts the walk arrow up, and nothing else), with no step or blow QUIET seconds and PASSES later, and no
+        window up then."""
         from . import hover
-        seq, = struct.unpack("<H", gd.guest.read(tsr_hdr + TSR_ATTACK, 2))
+        seq, passes = struct.unpack("<HH", gd.guest.read(tsr_hdr + TSR_ATTACK, 4))  # (TSR_MAIN_TICKS comes next)
         entered, self._attacks = self._attacks is not None and seq != self._attacks, seq
         if turn is None or turn >= game.PARTY_SIZE or turn != self._turn:
             self._struck, self._mode, self._stood = None, None, ()
@@ -196,16 +209,18 @@ class Targeting:
             foe = self._under
         else:
             foe = None
-        if foe is not None and seen.on_map and (entered or self._struck is None):
-            self._struck = now, turn, foe, self._mode or seen.mode, as_it_stands(gd, turn, foe)
+        if foe is not None and (entered or seen.on_map and self._struck is None):
+            self._struck = now, passes, turn, foe, self._mode or seen.mode, as_it_stands(gd, turn, foe)
         self._mode, self._under = seen.mode, hover.target(gd, seen, enemies)
         if self._struck is None:
             return []
-        at, me, foe, mode, before = self._struck
-        if not seen.on_map or seen.mode == hover.LOOK or as_it_stands(gd, me, foe) != before:
+        at, from_pass, me, foe, mode, before = self._struck
+        if seen.mode == hover.LOOK or as_it_stands(gd, me, foe) != before:
             self._struck = None
-        elif now - at > QUIET:
+        elif now - at > QUIET and (passes - from_pass) & 0xFFFF >= PASSES:
             self._struck = None
+            if not seen.on_map:  # (a window came. One gone by now is the game's NO PATH FROM HERE, up for a moment: issue 1946)
+                return []
             line = silent(gd, me, foe, mode, shoots is not None and shoots(me, foe))
             return [line] if line else []
         return []
@@ -242,7 +257,7 @@ class Targeting:
                 hp = struct.unpack_from("<h", rec, 0)[0] if len(rec) >= 2 else None
                 needs = chance(turn, self.chosen) if chance is not None else ""
                 out.append(f"Chosen with Tab: {gd.creature_name(index)}" + (f" ({hp} HP)" if hp is not None else "")
-                           + (f", {needs}" if needs else "") + (" - Enter attacks it" if strikes(gd, self.chosen) else ""))
+                           + (f", {needs}" if needs else "") + (" - Enter attacks it" if strikes(gd, self.chosen) and not is_barred(gd, turn) else ""))
         if self.chosen is not None and self.chosen not in enemies:
             self.chosen = None
         if turn != (self._told or (turn,))[0]:

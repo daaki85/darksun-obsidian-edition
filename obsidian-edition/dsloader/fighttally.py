@@ -20,13 +20,13 @@ forgotten (drop()).
 
 A kill is put to whoever hurt the creature last (a weapon's hit, or the caster of the spell that
 hurt it: the cast's record names the caster, cast(), as do a saving throw against the spell and its
-attack roll). A spell's damage counts as the party's only when its caster is a party member (a
+attack roll). The death of one who fought beside the party is no kill. A spell's damage counts as the party's only when its caster is a party member (a
 monster's spells on its own side are not the party's)."""
 
 import re
 from typing import Callable, Dict, List, Optional, Tuple
 
-from .ledger import save_source
+from .ledger import FIGHT_HEADS, save_source
 
 ROUND = re.compile(r"Rounds? (?P<first>\d+)(?:-(?P<last>\d+))?\b")
 ATTACK = re.compile(r"(?P<who>.+?) attacks (?P<target>.+?)(?: from behind| BACKSTAB| unseen)?(?: with .+?)?: d20 = .*"
@@ -37,7 +37,7 @@ AND_HIT = re.compile(r".* and (?P<n>\d+) from the hit(?:,|$)")
 NOW = re.compile(r"  (?P<who>.+?) now (?P<hp>-?\d+)(?:/-?\d+)? HP \(-(?P<n>\d+)"
                  r"(?:: \d+ of the (?P<rolled>\d+) rolled)?")
 STOPPED = re.compile(r"    .+? on (?P<who>.+?): the blow stopped,")
-DODGED = re.compile(r"    (?P<who>.+?) \(a thri-kreen .+?\) dodges a missile: .* -> dodged: no damage$")
+DODGED = re.compile(r"    (?P<who>.+?) \(a thri-kreen .+?\) tries to dodge a missile: .* -> dodged: no damage$")
 NONE_OF = re.compile(r"  (?P<who>.+?) takes none of the (?P<n>\d+) damage: ")
 LEFT = re.compile(r", now (?P<hp>-?\d+)(?:/-?\d+)? HP$")
 KILLED = re.compile(r"(?P<who>.+) is killed$")
@@ -51,8 +51,9 @@ class Member:
 
 
 class FightTally:
-    def __init__(self, is_party: Callable[[str], bool]):
+    def __init__(self, is_party: Callable[[str], bool], ally_fell: Callable[[str], bool] = lambda name: False):
         self.is_party = is_party
+        self.ally_fell = ally_fell  # (whether the one just killed fought beside the party: a summoned creature, a helper)
         self._reset()
 
     def _reset(self) -> None:
@@ -126,7 +127,7 @@ class FightTally:
         m = KILLED.match(line)
         if m and not line.startswith(" "):
             who = m.group("who")
-            if not self.is_party(who):
+            if not self.ally_fell(who) and not self.is_party(who):
                 self.kills += 1
                 by = self._last_hurt.get(who)
                 if by:
@@ -174,6 +175,13 @@ class FightTally:
                 self._hurt(by, target, took)
             lost -= took
             rolled_total -= rolled
+        if hits and lost > 0 and not down:
+            # Only the blows this loss comes nearest to: a point more than the first roll is not the start of the next (#1955)
+            sums = [sum(n for _, n in hits[:i + 1]) for i in range(len(hits))]
+            near = min(range(len(hits)), key=lambda i: abs(sums[i] - lost))
+            later, hits = hits[near + 1:], hits[:near + 1]
+        else:
+            later = []
         while hits and lost > 0:
             by, rolled = hits.pop(0)
             took = min(rolled, lost) if hits else lost
@@ -181,8 +189,11 @@ class FightTally:
             lost -= took
         if lost > 0:  # (no hit was told: a wall, a fall)
             self._hurt(None, target, lost)
+        hits += later
         if down or not hits:
             self._hits.pop(target, None)
+        else:
+            self._hits[target] = hits
 
     def drop(self) -> None:
         """The fight forgotten, with nothing said: a game was loaded in the middle of it."""
@@ -205,8 +216,7 @@ class FightTally:
             return []
         rounds = f"{self.rounds} round{'s' if self.rounds != 1 else ''}"
         kills = f"{self.kills} kill{'s' if self.kills != 1 else ''}"
-        over = "Fight lost, with the whole party down" if lost else "Fight over"
-        out = [f"{over}: {rounds}, {kills}; the party dealt {self.dealt} damage and took {self.took}"]
+        out = [f"{FIGHT_HEADS[lost]}: {rounds}, {kills}; the party dealt {self.dealt} damage and took {self.took}"]
         for name, m in self.members.items():
             parts = []
             if m.attacks:

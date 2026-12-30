@@ -123,7 +123,9 @@ class RepairTests(unittest.TestCase):
         self.assertEqual("".join(gpl.strings([line, gpl.op_at(fixed, len(first))])), "One small step.")
 
     def test_same_length_repairs_keep_the_length(self):
-        self.assertEqual(len(sf.repaired(100, script_with(100))), 0x800)
+        same = [r for r in sf.REPAIRS if r.script == 100 and len(r.now) == len(r.was)]
+        self.assertTrue(same)
+        self.assertEqual(len(sf.repaired(100, script_with(100, 0xA00), same)), 0xA00)
         self.assertTrue(all(len(r.now) >= len(r.was) >= 3 or len(r.now) == len(r.was) for r in sf.REPAIRS))
 
     def test_lengthened_checks_read_through_the_character_record(self):
@@ -285,6 +287,12 @@ class FountainTests(unittest.TestCase):
         kinds = lambda ops: sorted(o.at for o in ops if o.code == sf.HUNT and o.args[0] in (("n", -90), ("n", -293)))
         self.assertEqual(kinds(game), [0x169, 0x16D, 0xE99, 0xE9D])
         self.assertEqual(kinds(ops), [0x169, 0x16D])
+
+    def test_guavas(self):
+        """Pehtucl's four guavas are made new (9999), not counted off the first one in his pack."""
+        gives = [[o.args for o in gpl.walk(ops) if o.code == 0x39 and ("n", -31031) in o.args]
+                 for ops in (gpl.decode(self.game[("GPL ", 145)], self.types), self.ops(145))]
+        self.assertEqual(gives, [[[("n", 4), ("n", -31031), ("var", 137, 37), ("n", who)]] for who in (-37, 9999)])
 
     def test_fountain(self):
         ops = self.ops(137)

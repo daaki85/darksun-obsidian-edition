@@ -532,7 +532,7 @@ class BundleTests(unittest.TestCase):
                 text = z.read("freeze-report.txt").decode()
                 self.assertEqual(z.read("saves/DARKRUN.GFF"), b"run")
         self.assertEqual(asked, [True])
-        self.assertIn("Also in this zip, to play the freeze again", text)
+        self.assertIn("This zip also has the files you need to play up to the freeze again", text)
         self.assertIn("  saves/DARKRUN.GFF, written now", text)
         self.assertIn("C:\\\\Users\\\\<you>\\\\x", text)  # (the repr of the switch's path)
 
@@ -599,7 +599,7 @@ class BundleTests(unittest.TestCase):
                         text = z.read("freeze-report.txt").decode()
                         files = {name: z.read(name) for name in z.namelist()}
                     at = text.index("Dark Sun Recompiled's log (dsun.log), its last lines:\n")
-                    listed = text.index("Also in this zip")
+                    listed = text.index("This zip also has")
                     return text[at:listed].split("\n", 1)[1].rstrip("\n"), text[:at] + text[listed:], files
                 for by_loader in (True, False):  # (a game the Loader started, as before; then one it attached to)
                     said, rest, files = report(by_loader)
@@ -666,7 +666,7 @@ class BundleTests(unittest.TestCase):
                         text = z.read("freeze-report.txt").decode()
                         files = {name: z.read(name) for name in z.namelist()}
                     at = text.index("Dark Sun Recompiled's log (dsun.log), its last lines:\n")
-                    listed = text.index("Also in this zip")
+                    listed = text.index("This zip also has")
                     return text[at:listed].split("\n", 1)[1].rstrip("\n"), text[:at] + text[listed:], files
                 for data in (noise, b""):
                     with open(log, "wb") as f:

@@ -598,7 +598,7 @@ These notes follow the [player list](FEATURES.md) in order.
 - [The combat log in the game](DEVELOPMENT-SCREENS.md#the-combat-log-in-the-game)
 - [What hurts a monster (the Look box)](DEVELOPMENT-SCREENS.md#what-hurts-a-monster-the-look-box)
 - [Names over figures](DEVELOPMENT-SCREENS.md#names-over-figures)
-- [The chance to hit before the swing](DEVELOPMENT-SCREENS.md#the-chance-to-hit-before-the-swing)
+- [The chance to hit before the attack](DEVELOPMENT-SCREENS.md#the-chance-to-hit-before-the-attack)
 - [Squares in reach](DEVELOPMENT-SCREENS.md#squares-in-reach)
 - [F10 takes a whole move back](DEVELOPMENT-SCREENS.md#f10-takes-a-whole-move-back)
 - [Showing what can be used: Alt](DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt)

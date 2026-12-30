@@ -8,7 +8,7 @@ Install both games. Start with Shattered Lands if you're new. You can [take your
 
 **Your first game**
 
-[Your first evening](FIRST-EVENING.md) takes you from the title menu to your first fight, rest and save, click by click.
+The [quick start guide](FIRST-EVENING.md) takes you from the title menu to your first fight, rest and save, click by click.
 
 - [Choose a party](CHARACTERS.md#making-a-party) and [beginner kits](KITS.md#choosing-a-first-kit) or [change the mod's settings](LOADER.md#the-options-tab-at-a-glance).
 - [Walk, talk, pick things up and put on armour](PLAYER-GUIDE.md#playing). You can also [look up a key](PLAYER-GUIDE.md#the-games-keys) or [a word](PLAYER-GUIDE.md#glossary).
@@ -17,7 +17,7 @@ Install both games. Start with Shattered Lands if you're new. You can [take your
 - [Save your game or load an earlier one](PLAYING-WITH-THE-MOD.md#saving-and-loading).
 
 Press **Help** in the Loader or open `manual/index.html` for this manual offline.
-Press **/** to search. The [online manual](https://daaki85.github.io/darksun-obsidian-edition/) follows work in progress.
+Press **/** to search. Search results can give away parts of the story. The [online manual](https://daaki85.github.io/darksun-obsidian-edition/) follows work in progress.
 
 ## Contents
 
@@ -79,9 +79,9 @@ close one of the mod's pages.
    page](https://github.com/daaki85/darksun-obsidian-edition/releases/latest) (its `BUILD.md` has the
    steps). A Flatpak or Snap is [untried](ENGINES.md#what-has-been-tried).
 3. Copy both games' whole folders somewhere safe, your saves with them. Then unzip the mod into a folder
-   you can write to. The game's folder must be writable too, and its path without accented letters (spaces are fine).
+   you can write to. You must be able to write to the game's folder too, and its path must have no accented letters (spaces are fine).
 4. If you unpacked GOG's installer with `innoextract`, copy the starting files into the folder that
-   holds `DSUN.EXE`. In that folder: `cp -n __support/save/* .` (Wake of the Ravager's the same).
+   holds `DSUN.EXE`. To do it, type `cp -n __support/save/* .` in that folder. Do the same for Wake of the Ravager.
 5. In the mod's folder, start the Loader: `python3 -m dsloader view`.
 6. **Before the first Play**, open the Options tab's **What runs the game** section, press **Choose the
    DOSBox-X program...** and pick yours. The line under the engine must name it.
@@ -129,7 +129,7 @@ These steps cover the separate Windows download. For the bundled version see [Da
 
 **The size of the game's window.** Choose it under **Game window** at the top of the Loader, for the next start. In DOSBox the
 sizes are Single (320×240), Double (640×480), Triple (960×720, the usual one) and Quadruple (1280×960). If Quadruple doesn't work
-on your computer, choose Triple. Dark Sun Recompiled has [wide sizes](LOADER.md#settings-restore-defaults-leaves-alone) instead.
+on your computer, choose Triple. Dark Sun Recompiled has [widescreen sizes](LOADER.md#settings-restore-defaults-leaves-alone) instead.
 
 **Full screen** while you play:
 
@@ -168,7 +168,7 @@ open `dsun` and choose a game marked **OBSIDIAN EDITION**. The first time, it ta
 If you already have the Loader, you can keep using it. Unpack `darksun-recompiled-windows-x64.zip`, or the `.tar.gz` on Linux, beside
 `Start Obsidian Edition.bat`. The Loader then starts the games with Recompiled, unless you choose otherwise.
 
-![Shattered Lands on Dark Sun Recompiled's 16:9 wide view: a fight in Mikquetzl's temple, the combat log at the bottom right](docs/recompiled-wide-view.png)
+![Shattered Lands in Dark Sun Recompiled's 16:9 wide view: the party at the gate of the opening arena, with the combat log at the bottom right](docs/recompiled-wide-view.png)
 
 ## Files, backups and recovery
 
@@ -177,11 +177,11 @@ Shattered Lands' game folder and, if it has one, its `cloud_saves` folder, and t
 from Wake of the Ravager's. If you started Wake of the Ravager from the Loader, keep playing it with the Loader,
 on any engine. To play the sequel without the Loader again, [convert its saves
 back](RAVAGER.md#your-sequel-saves-are-converted) while the Loader is still there. Converting back
-drops the weapon specs.
+removes your characters' [weapon specs](WEAPON-SPECS.md).
 
 ### Where your saves are
 
-It depends on the game and on the program that runs it. A data folder is one that you name with `--data`, or that RecompLauncher uses for you.
+It depends on the game and on the program that runs it. A data folder is one that you name with `--data`, or that [RecompLauncher](RECOMPILED.md#the-program-and-the-mod), a separate launcher, uses for you.
 
 | How you play | Where the saves are |
 |---|---|
@@ -203,8 +203,8 @@ does it for both games, for saves in the game's folder too.
 - If you have saved over the copy yourself, yours stays, and the Loader names the other one.
 - With a data folder, the first time both folders have a save in one slot, Shattered Lands gets the newer one. Wake of the Ravager gets the one
   from the game's folder.
-- The folder a save came from is never changed. So a save that you delete from the data folder comes back, as long as the game's folder has it. A save
-  from `cloud_saves` doesn't come back until GOG's game saves in that slot again, but you can copy it yourself.
+- The folder a save came from is never changed. If you remove only the save file from the data folder, the Loader
+  can copy it again. A matching file that ends in `.deleted` tells the Loader to leave that save out.
 
 **Which program can load them?**
 
@@ -261,7 +261,7 @@ original Shattered Lands, you may not see somebody until they move. The mod show
 4. If you use Recompiled, copy `dsun.ini` from its old folder to the new one. It holds the games' folders and your music and window settings. The games are then built again.
 5. From now on use only the new Loader. If you have maps of your own, press Play and look for a line that begins with
    **Started without**. It names each map that was left out. If the mod uses that map's number now, open the map in the new area
-   editor, which gives it a free one. In a save from 2.21.7 or earlier, leave your own maps, and the maps with a door to them, and come back.
+   editor, which gives it a free one. If your save is from 2.21.7 or earlier, and the party stands on a map of your own or on one with a door to it, walk to another map and come back.
 6. Before deleting the old folder, load a familiar save. Check its Journal, both named save folders and any items transferred to Wake.
 
 ## Compatibility with older saves
@@ -277,20 +277,18 @@ pens, leave that map and come back first.
 ## Uninstalling
 
 1. Close the game and the Loader.
-2. Keep what you want of the Loader's own files ([what the mod writes](#what-the-mod-writes)): the
-   **Named saves** folders (with all in them), **Journal**, `area-test-saves` if it is there, your own areas in `areas` and, with a party taken to
-   Wake of the Ravager, `dos/RAVITEMS.GFF`. Back up your game saves too, from every folder in [where
+2. Keep the Loader's files that [step 3 of Updating](#updating) lists, and back up your game saves from every folder in [where
    your saves are](#where-your-saves-are).
 3. If you played Wake of the Ravager from the Loader and want to play it without the mod, **convert
    its saves back now**, while the Loader is there to do it ([your sequel saves are
-   converted](RAVAGER.md#your-sequel-saves-are-converted)). The weapon specs are dropped. Each file is
-   copied first as `NAME.48H` (the `NAME.42H` copies are from before it was converted for the mod). Start the plain sequel and check that the party and the save you want
-   are there.
+   converted](RAVAGER.md#your-sequel-saves-are-converted)). This removes your characters' [weapon specs](WEAPON-SPECS.md).
+   The Loader first copies each file as `NAME.48H`. (The `NAME.42H` copies are older: they were made before the files were converted for the mod.)
+   Then start the sequel without the mod, and check that the party and the save you want are there.
 4. Keep your own copy of the saves as well: a later start from the Loader converts them again, and
    its `.42H` copies replace the older ones.
 5. Then delete the Loader's folder.
-6. In the sequel's folder, the `.42H` and `.48H` copies and those of `CHARSAVE.GFF.BAK` can go once your saves load.
-   So can `cd` (90 MB), which Dark Sun Recompiled unpacked there, if you don't play the sequel on it.
+6. In the sequel's folder, you can delete some copies once your saves load: the files that end in `.42H` or `.48H`, and `CHARSAVE.GFF.BAK`, `.BAK-2` and so on.
+   If you don't play the sequel on Dark Sun Recompiled, you can also delete the folder `cd` (90 MB), which Recompiled unpacked there.
 
 Shattered Lands' saves need no converting: see [what the mod writes](#what-the-mod-writes) for which
 of them the original game reads.
@@ -317,7 +315,7 @@ of them the original game reads.
   `py -3-64 -m dsloader launch --game-dir "D:\Games\Dark Sun Shattered Lands"`, with your own path. Or delete the `"game_dir"`
   line from `settings.json`, and the Loader searches again.
 - **Started without ...** The Loader couldn't add some part of the mod, and tells you which and why. Close the game without saving,
-  because such a save may not load later. Put the cause right, often a file that is missing or open in another program, and start again.
+  because such a save may not load later. Fix the cause and start again. Often a file is missing, or is open in another program.
 - **Could not remove the game data override.** Another program has a file in the Loader's `dos` folder open. The message names
   it. Close that program, check that you can delete the file, and start again.
 - **settings.json can't be read just now.** A backup or a virus scan may have the file open. Start the game again in a little while.
@@ -358,10 +356,13 @@ Recompiled also saves a freeze report if its window stops responding for eight s
 ### Reporting a problem
 
 Open an issue on [the project's Issues
-page](https://github.com/daaki85/darksun-obsidian-edition/issues), saying what
-you were doing, the version (the Loader's title bar), and attaching the crash,
-freeze or item report if there is one (all three are in `crash-logs`). A save
-from just before it happened helps most of all.
+page](https://github.com/daaki85/darksun-obsidian-edition/issues), and tell us:
+
+- what you were doing,
+- which version you have (the Loader's title bar shows it).
+
+If there is a crash, freeze or item report in `crash-logs`, attach it. A save
+from just before the problem helps most of all.
 
 ## Version, licence and credits
 
@@ -376,7 +377,7 @@ mod's redrawn figures, outfits and patches build on. You need your own copy of e
 The Loader's own artwork (its carved controls, weathered stone
 borders, silver name plates, portrait backdrops, connection light, and the title strip's stone rail
 and jewel) is original and under the same licence; its title is drawn in your installed game's font,
-or a system font without it. Obsidian Edition is a fan project, not affiliated
+or in one of your system's fonts if the game isn't found. Obsidian Edition is a fan project, not affiliated
 with or endorsed by the owners of Dark Sun or Dungeons & Dragons, whose names and trademarks are
 theirs. It includes none of the games' files.
 

@@ -155,6 +155,20 @@ class FightTallyTests(unittest.TestCase):
                     *(["    Jenna: 7 dealt"] if loss else []),
                     "    Lex: 4 dealt, 1 kill"])
 
+    def test_a_point_over_the_roll_leaves_the_next_hit(self):
+        """Pethius's hits "for 17", 14 and 16 took 18, 15 and 7: his tally said 33, the last 7 nobody's (#1955)."""
+        t = FightTally(PARTY.__contains__)
+        t.feed(["Round 1: Jenna 25",
+                "  Jenna hits Draxan for 17: 1d8 = [5]",
+                "  Lex hits Draxan for 14: 1d8 = [2]",
+                "  Draxan now 22/40 HP (-18)",
+                "  Jenna hits Draxan for 16: 1d8 = [4]",
+                "  Draxan now 7/40 HP (-15)",
+                "  Draxan now 0/40 HP (-7)",
+                "Draxan is killed"])
+        self.assertEqual(t.end(), ["Fight over: 1 round, 1 kill; the party dealt 40 damage and took 0",
+                                   "    Jenna: 25 dealt, 1 kill", "    Lex: 15 dealt"])
+
     def test_half_damage_shared_by_two_attackers(self):
         t = FightTally(PARTY.__contains__)
         t.feed(["Round 1: Jenna 25",
@@ -170,7 +184,7 @@ class FightTallyTests(unittest.TestCase):
 
     def test_stopped_blow_cannot_take_the_next_kill(self):
         for stopped in ("    Stoneskin on Guard: the blow stopped, one charge used, 2 left",
-                        "    Guard (a thri-kreen of the 7th level or higher) dodges a missile: "
+                        "    Guard (a thri-kreen of the 7th level or higher) tries to dodge a missile: "
                         "d20 = 12, needs 9+ -> dodged: no damage"):
             with self.subTest(stopped=stopped):
                 t = FightTally(PARTY.__contains__)

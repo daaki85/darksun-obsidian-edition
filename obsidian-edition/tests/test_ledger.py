@@ -75,8 +75,8 @@ class LedgerTests(unittest.TestCase):
                 "d20 = 7, needs 13 (40% to save) -> failed")
         ops = run([ATTACK, "    THAC0 19 = 12", line, "  Arena Guard now 19/30 HP (-11)"])
         save, detail, fill = ops[2], ops[3], ops[4]
-        self.assertEqual(text(save), "  Arena Guard fails vs Poison (10 damage)\t\td20 7 vs 13+ (40%)")
-        self.assertEqual(roles(save)["fails"], ledger.GOOD)
+        self.assertEqual(text(save), "  Arena Guard fails to save vs Poison (10 damage)\t\td20 7 vs 13+ (40%)")
+        self.assertEqual(roles(save)["fails to save"], ledger.GOOD)
         self.assertEqual(text(detail), "    " + line)
         self.assertEqual(fill.slot, slot(ops[0], "hp"))  # (the hit's HP slot)
 
@@ -98,27 +98,27 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(ledger.save_source("Fireball"), ("Fireball", None, None))
         save = run(["Guard's saving throw vs Protection from Evil from Lex (paralysis/poison/death): d20 = 7, "
                     "needs 13 (40% to save) -> failed"])[0]
-        self.assertEqual(text(save), "  Guard fails vs Protection from Evil\t[hp]\td20 7 vs 13+ (40%)")
+        self.assertEqual(text(save), "  Guard fails to save vs Protection from Evil\t[hp]\td20 7 vs 13+ (40%)")
 
     def test_spell_attack(self):
         """A spell's attack roll: an attack's event row ("Lex's Acid Arrow hits Templar"), its working
         under it; its "takes" line fills the damage and the HP and gives its working; a miss dim, what
         it lost after a dash."""
-        ops = run(["Lex's Acid Arrow at Templar: attack d20 = 12, needs 4+ (85%) (THAC0 12 (a fighter's of the "
+        ops = run(["Lex's Acid Arrow at Templar: attack d20 = 12, needs 4+ (85%) (THAC0 12 (a fighter's at the "
                    "caster's level), +4 DEX; target AC 4) -> HIT",
                    "  Templar takes 3 from Acid Arrow, now 7/10 HP"])
         hit, to_hit, dmg_fill, hp_fill, detail = ops
         self.assertEqual(hit.kind, ledger.EVENT)
         self.assertEqual(text(hit), "● Lex's Acid Arrow hits Templar[spell]\t[hp]\td20 12 vs 4+ (85%) · AC 4")
         self.assertEqual(roles(hit)["hits"], ledger.GOOD)
-        self.assertEqual(text(to_hit), "    to hit: THAC0 12 (a fighter's of the caster's level), +4 DEX; vs AC 4 "
+        self.assertEqual(text(to_hit), "    to hit: THAC0 12 (a fighter's at the caster's level), +4 DEX; vs AC 4 "
                                        "needs 4+; d20 12 → HIT")
         self.assertEqual((dmg_fill.slot, "".join(p.text for p in dmg_fill.pieces)), (slot(hit, "spell"), " for 3"))
         self.assertEqual((hp_fill.slot, "".join(p.text for p in hp_fill.pieces)), (slot(hit, "hp"), "7/10 (−3)"))
         self.assertEqual(text(detail), "    Templar takes 3 from Acid Arrow, now 7/10 HP")
         ops = run(["Lex's Magic Missile at Guard: attack d20 = 9, needs 10+ (55%) (THAC0 13, +3 DEX; target AC 4) "
-                   "-> MISS: the spell does nothing, the 2 damage rolled lost"])
-        self.assertEqual(text(ops[0]), "● Lex's Magic Missile misses Guard — the 2 damage rolled lost\t\t"
+                   "-> MISS: the spell does nothing and the 2 damage rolled is lost"])
+        self.assertEqual(text(ops[0]), "● Lex's Magic Missile misses Guard — the 2 damage rolled is lost\t\t"
                                        "d20 9 vs 10+ (55%) · AC 4")
         self.assertEqual(roles(ops[0])["misses"], ledger.DIM)
         self.assertIn("d20 9 → MISS", text(ops[1]))
@@ -132,15 +132,16 @@ class LedgerTests(unittest.TestCase):
 
     def test_a_thiefs_fast_talk(self):
         said = "Lex fast-talks Kurzak: d20 = {}, needs 16 or less (CHA 16) -> {}"
-        ops = run([said.format(4, "talks the way out"), said.format(18, "not believed")])
-        self.assertEqual(roles(ops[0])["talks the way out"], ledger.GOOD)
+        ops = run([said.format(4, "talks their way out of it"), said.format(18, "not believed")])
+        self.assertEqual(roles(ops[0])["talks their way out of it"], ledger.GOOD)
         self.assertEqual(roles(ops[2])["not believed"], ledger.BAD)
 
     def test_round_turn_and_checks(self):
         ops = run(["Round 2: Jenna 32, Seneca 30", "Seneca's turn",
                    "Seneca hides in shadows: d100 = 56, needs 67 or less (57 +10 cloak) -> hidden",
                    "  Seneca moves silently: d100 = 21, needs 77 (67 +10 boots) or less -> unheard",
-                   "Arena Guard is killed", "XP: Seneca +120 (for Arena Guard 120)"])
+                   "Arena Guard is killed", "XP for Arena Guard (worth 120):",
+                   "  Seneca +132 XP (+12 bonus: Fighter, STR 18)"])
         self.assertTrue(text(ops[0]).startswith("── Round 2 · Jenna 32, Seneca 30 ─"))
         self.assertEqual(text(ops[1]), "▸ Seneca")
         self.assertEqual(text(ops[2]), "● Seneca hides in shadows — hidden\t\td100 56 vs 67 or less")
@@ -149,7 +150,9 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(text(ops[4]), "  Seneca moves silently — unheard\t\td100 21 vs 77 or less")
         self.assertIn("(67 +10 boots)", text(ops[5]))
         self.assertEqual(text(ops[6]), "  Arena Guard is killed")
-        self.assertEqual(ops[7].kind, ledger.PLAIN)
+        self.assertEqual(text(ops[7]), "  XP for Arena Guard (worth 120):")
+        self.assertEqual(text(ops[8]), "    Seneca +132 XP (+12 bonus: Fighter, STR 18)")
+        self.assertEqual((roles(ops[8])[" +132 XP"], roles(ops[8])[" (+12 bonus: Fighter, STR 18)"]), (ledger.NOTE, ledger.DIM))
 
     def test_dispel_magic_by_whose_effect_went(self):
         """Dispel Magic's "dispelled" by the party's side of it, not as a monster's success whoever lost
@@ -191,10 +194,12 @@ class LedgerTests(unittest.TestCase):
     def test_fight_summary(self):
         """The fight's summary: its head, and its members' lines with it (not hidden as working)."""
         ops = run(["Fight over: 2 rounds, 1 kill; the party dealt 28 damage and took 6",
-                   "    Seneca: 1 of 1 attacks hit, 21 dealt, 1 kill", "XP: Seneca +120", "    THAC0 19 = 12"])
-        self.assertEqual([o.kind for o in ops], [ledger.SUMMARY, ledger.SUMMARY, ledger.PLAIN, ledger.DETAIL])
+                   "    Seneca: 1 of 1 attacks hit, 21 dealt, 1 kill", "XP gained:", "  Seneca +120 XP", "    THAC0 19 = 12"])
+        self.assertEqual([o.kind for o in ops], [ledger.SUMMARY, ledger.SUMMARY, ledger.EVENT, ledger.EVENT, ledger.DETAIL])
         self.assertEqual(ops[0].pieces[0].role, ledger.NOTE)
         self.assertEqual(text(ops[1]), "  Seneca: 1 of 1 attacks hit, 21 dealt, 1 kill")
+        lost = run(["Fight lost, with the whole party down: 2 rounds, 0 kills; the party dealt 3 damage and took 60", "    Seneca: took 60"])
+        self.assertEqual([o.kind for o in lost], [ledger.SUMMARY, ledger.SUMMARY])
 
     def test_slots_given_up(self):
         """A slot no fill came for is given up after KEEP rows (its line then shown as written)."""

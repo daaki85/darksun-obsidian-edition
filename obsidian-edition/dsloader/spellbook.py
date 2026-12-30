@@ -25,8 +25,8 @@ ROUND = 60  # game seconds
 # Critical Wounds, Slay Living, Lend Health...) don't tell what DSCLOG makes them do: those lines
 # by hand, as MAGIC.md has them (the others' lines from the record)
 OWN_LINES = {
-    HEAL_SPELL: {"damage": "", "save": "none", "effect": "every wound healed; disease and blindness cured"},
-    HARM_SPELL: {"damage": "the creature is left 1d4 hit points", "save": "none"},
+    HEAL_SPELL: {"damage": "", "save": "none", "effect": "all hit points restored; disease, blindness and Feeblemind cured"},
+    HARM_SPELL: {"damage": "the creature is left with 1d4 hit points and a disease", "save": "none"},
     THORNS_SPELL: {"damage": "8 + the creature's AC, at least 1 [pointed], in the wall or pushing through",
                    "save": "none"},
     SUNSTROKE_SPELL: {"damage": "1d4 [fire] at the start of each round it holds"},
@@ -38,9 +38,9 @@ OWN_LINES = {
                       "effect": "one that fails its save is swept off its feet and loses its next turn (no "
                                 "move, no action); nothing can be shot or cast through it"},
     game.RESTORE_YOUTH_SPELL: {"damage": "", "save": "none",  # (game.'s: the sequel rebinds the name)
-                               "effect": "a year of magical aging (Haste's) taken back for each caster level, never "
-                                         "below the creature's true age, after a system shock roll it must survive "
-                                         "(with ages on)"},
+                               "effect": "takes back a year of magical aging (from Haste) for each caster level, never "
+                                         "below the creature's true age; with ages on, the creature must first "
+                                         "survive a system shock roll"},
 }
 
 
@@ -72,8 +72,8 @@ FLAME_ARROW_SPELL = 28  # (with the spells as the manual has them: a bolt of 5d6
 # (gamepatch.SPELLS_MANUAL; their effects' rules game.MANUAL_EFFECT_RULES'), as HOW-THE-GAME-WORKS.md has them
 CHILL_TOUCH_SPELL, RAINBOW_SPELL, CLOUDKILL_SPELL, CELL_ADJUSTMENT_SPELL = 3, 50, 57, 151
 MANUAL_LINES = {
-    CHILL_TOUCH_SPELL: {"effect": "Weakened: STR 1 lower unless saved against (the game's); an undead takes no "
-                                  "damage and is Afraid 1d4 rounds instead"},
+    CHILL_TOUCH_SPELL: {"effect": "Weakened: STR 1 lower unless it saves; an undead takes no damage "
+                                  "and is Afraid 1d4 rounds instead"},
     RAINBOW_SPELL: {"effect": "Paralyzed until it takes damage (any blow or spell)"},
     CLOUDKILL_SPELL: {"effect": "a creature of under 4 levels (hit dice) dies with no save, one of 4 or 5 dies if it "
                                 "fails its save, one of 6 or more takes the damage"},

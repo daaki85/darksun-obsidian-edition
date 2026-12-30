@@ -30,6 +30,7 @@ DOT = " · "
 ARROW = "→"
 MINUS = "−"
 RULE_TAIL = 24  # (the round's rule after its text, in characters)
+FIGHT_HEADS = "Fight over", "Fight lost, with the whole party down"  # (a fight's summary, fighttally.py: its first words, by lost)
 KEEP = 40  # rows a slot waits for its fill before it is given up
 
 
@@ -55,7 +56,7 @@ Op = Union[Row, Fill]
 ATTACK = re.compile(r"(?P<who>.+?) attacks (?P<target>.+?)(?P<how> from behind| BACKSTAB| unseen)?"
                     r"(?: with (?P<weapon>.+?))?: d20 = (?P<d20>\d+)(?P<natural> \(natural \d+\))?, "
                     r"(?P<needs>needs -?\d+\+|only a 20 hits|hits on anything but a 1)(?: \((?P<pct>\d+)%\))?"
-                    r"(?:, hits AC (?P<hit_ac>-?\d+))?(?:, target AC (?P<ac>-?\d+))? -> (?P<result>HIT|miss)(?: \(Cloak of Displacement\))?$")
+                    r"(?:, hits AC (?P<hit_ac>-?\d+))?(?:, target AC (?P<ac>-?\d+))? -> (?P<result>HIT|miss)(?: \([^()]+\))?$")
 # a spell's attack roll (dicelog's _spell_to_hit): its working in brackets (nested ones in it), the AC last
 SPELL_ATTACK = re.compile(r"(?P<who>.+?)'s (?P<spell>.+?) at (?P<target>.+?): (?P<touch>touch )?attack "
                           r"d20 = (?P<d20>\d+)(?P<natural> \(natural \d+\))?, "
@@ -75,8 +76,11 @@ ROUND_LINE = re.compile(r"Round (?P<n>\d+)(?::\s*(?P<order>.*))?$")
 TURN_LINE = re.compile(r"(?P<who>.+)'s turn$")
 KILLED = re.compile(r"(?P<who>.+) is killed$")
 FALLEN = re.compile(r"(?P<who>[^:]+)(?P<how> is dying| has died)$")  # (a party member: tracker.FALLEN)
+# An award of XP (tracker._xp_line): its head, then a row for each member
+XP_HEAD = re.compile(r"XP (?:for .+ \(worth [\d,]+\)|gained|lost|gained and lost):$")
+XP_ROW = re.compile(r"  (?P<who>\S.*?) (?P<n>[+-][\d,]+) XP(?: \((?P<bonus>.+)\))?$")
 GOOD_WORDS = ("success", "hidden", "unheard", "resisted", "saved", "sent away", "dispelled", "it works",
-              "talks the way out")
+              "talks their way out of it")
 BAD_WORDS = ("fail", "stumbles", "caught", "not resisted", "seen", "heard", "BREAKS", "DESTROYED", "not believed")
 # dicelog's _dispel ("Dispel Magic on OWNER's EFFECT: d100 = ...") and its effect_changes ("CASTER gives
 # EFFECT to A, B", "EFFECT ends on A, B")
@@ -185,10 +189,11 @@ class Ledger:
 
     def _line(self, line: str) -> List[Op]:
         text = line.strip()
-        if line.startswith("Fight over: "):
+        head = next((h for h in FIGHT_HEADS if line.startswith(h + ": ")), None)
+        if head:
             self._summary = True
             self._slots.clear()
-            return [Row(SUMMARY, (Piece("Fight over", NOTE), Piece(": " + line[len("Fight over: "):], BODY)))]
+            return [Row(SUMMARY, (Piece(head, NOTE), Piece(line[len(head):], BODY)))]
         if self._summary and line.startswith("    "):
             return [Row(SUMMARY, (Piece("  " + text, BODY),))]
         self._summary = False
@@ -238,6 +243,14 @@ class Ledger:
         m = FALLEN.match(line)
         if m and not line.startswith(" "):
             return [Row(EVENT, (Piece(NO_PIP), Piece(m.group("who"), BODY), Piece(m.group("how"), NOTE)))]
+        if XP_HEAD.match(line):
+            return [Row(EVENT, (Piece(NO_PIP), Piece(line, NOTE)))]
+        m = XP_ROW.match(line)
+        if m:
+            row = [Piece(NO_PIP + "  "), Piece(m.group("who"), BODY), Piece(f" {m.group('n')} XP", NOTE)]
+            if m.group("bonus"):
+                row.append(Piece(f" ({m.group('bonus')})", DIM))
+            return [Row(EVENT, tuple(row))]
         m = CHECK.match(line)
         if m and "attacks" not in line:
             return self._check(m)
@@ -289,7 +302,7 @@ class Ledger:
         if hit:
             pieces.append(self._slot("spell", f"{spell}>{target}"))
         elif m.group("tail"):
-            pieces.append(Piece(DASH + m.group("tail").replace("the spell does nothing, ", ""), DIM))
+            pieces.append(Piece(DASH + m.group("tail").replace("the spell does nothing and ", ""), DIM))
         pieces.append(Piece(TAB))
         pieces.append(self._slot("hp", target) if hit else Piece(""))
         needs = m.group("needs")
@@ -370,7 +383,7 @@ class Ledger:
         what = spell if not kind or "/" in kind else f"{spell} ({kind})"
         tail = result.split(":", 1)[1].strip() if ":" in result else ""
         role = (GOOD if saved else BAD) if party else (DIM if saved else GOOD)
-        pieces = [Piece(NO_PIP), Piece(who, BODY), Piece(" "), Piece("saves" if saved else "fails", role),
+        pieces = [Piece(NO_PIP), Piece(who, BODY), Piece(" "), Piece("saves" if saved else "fails to save", role),
                   Piece(f" vs {what}", BODY if not (saved and not party) else DIM)]
         if tail:
             pieces.append(Piece(DASH + tail, BODY))

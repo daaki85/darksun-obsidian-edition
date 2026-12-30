@@ -1087,8 +1087,8 @@ class Story:
         for op in gpl.decode(data, b""):
             depth += (op.code == 0x3E) - (op.code == 0x67)
             if depth > DEEPEST:
-                raise ValueError(f"Too many tests inside one another (more than {DEEPEST}): an else that holds the "
-                                 "next test counts as one. Use a counter or several triggers")
+                raise ValueError(f"Too many tests inside one another (more than {DEEPEST}). An else with another "
+                                 "test in it counts as one. Use a counter or several triggers")
         self.chunks["GPL ", index] = data
         self.chunks[kalzith.ENTRIES] = kalzith.with_entry(self.chunks[kalzith.ENTRIES], index, number=entry_number(
             self.numbers, self.chunks, part))
@@ -1529,7 +1529,7 @@ class Story:
             raise ValueError("Use a list of up to 64 actions")
         if any("talk" in a for branch in [{"actions": actions[:-1]}, *branches({"actions": actions[:-1]})]
                for a in branch.get("actions", []) if isinstance(a, dict)):
-            raise ValueError("Put talk last: its end is the script's end too, and what follows would never run")
+            raise ValueError("Put talk last. The script ends with the talk, so nothing after it would run")
         for index, action in enumerate(actions):
             if not isinstance(action, dict) or len(action) != 1:
                 raise ValueError("Each action needs one command")

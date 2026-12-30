@@ -1165,6 +1165,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-29](2026-12-29-dead-companion-out-of-sight.md) | A dead companion, both games: clicks reach whoever stands behind, nobody dead stands upright on the next map, their things and Raise Dead |
 | [2026-12-28](2026-12-28-disguises-struck.md) | The ruler, the false patriarch and Dirssa struck before the talk: they died as their disguises, and now show their true forms and fight |
 | [2026-12-28](2026-12-28-isles-small-texts.md) | The house agent offering work already done, the matriarch and the tribe said to move, the heir speaking as if days had passed: new lines, each seen |
+| [2026-12-30](2026-12-30-guava-icon.md) | Pehtucl's guava with Dust Cloud's icon: the deal with room in the pack and without, a saved one put right |
 | [2026-12-29](2026-12-29-friends-portrait.md) | Friends beneath the first portrait in Shattered Lands |
 | [2026-12-28](2026-12-28-draj-evening.md) | Draj's endings, the old pens and the three side stories on 3.0.2; the ambush at the grate out of the house |
 | [2026-12-29](2026-12-29-isles-last-finds.md) | The Isles' last small finds: whose pack is full, the killed shaman, the robe, the trader's ring in the log, the pilot in a fight, the vent's name |
@@ -1186,3 +1187,40 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-29](2026-12-29-magic-item-shines.md) | New shines for magic items on Recompiled, both games: inventories, figures, midnight, fights, shops and the ground; icons over 16 dots |
 | [2026-12-29](2026-12-29-unplayed-parts.md) | 3.0.4 on Recompiled: the editor's doors in both games, House Gazit from the start, Storm of Vengeance and Elemental Swarm |
 | [2026-12-29](2026-12-29-book-light-reach.md) | Lights as far as the Player's Handbook says on Recompiled, both games: two night fights and the elves' evening fires |
+| [2026-12-30](2026-12-30-flesh-armor.md) | Flesh Armor by the power check, both games on DOSBox and Recompiled: rolls, upkeep, a saved game, a psionicist |
+| [2026-12-30](2026-12-30-announcer-moves.md) | The arena's Announcer and Papan move in their box, from old saves too: DOSBox and Recompiled's wide view |
+| [2026-12-30](2026-12-30-quest-reward-sound.md) | The sound of a quest's experience, silent under the arena crowd's noise, and the awards of both games that never asked for it |
+| [2026-12-30](2026-12-30-semyon-thornwall-reward.md) | Semyon's reward for Thornwall |
+| [2026-12-30](2026-12-30-richer-paintings.md) | Nine pictures in richer colors on Recompiled, both games: talk faces and inventory paintings, compared dot by dot |
+| [2026-12-30](2026-12-30-words-after-a-shop.md) | What a trader says once the shop closes: Celgor, Kel, Wake's road traders and jann, in DOSBox and on Recompiled |
+| [2026-12-30](2026-12-30-s-keeps-named-gear.md) | S in a shop keeps the Chitinward and other named things: both games, every item checked |
+| [2026-12-30](2026-12-30-psionic-powers.md) | Psionic powers beside the book, both games: Synaptic Static, Superior Invisibility, Energy Containment, Disintegrate |
+| [2026-12-30](2026-12-30-psionic-powers-by-the-book.md) | Nine psionic powers by the book, both games, DOSBox and Recompiled: rolls, hit points, faults found |
+| [2026-12-30](2026-12-30-house-gazit-second-half.md) | House Gazit's second half in Wake: Garzak, the psurlons' place, the betrayal, Oredon, the jann camp gone, Acar's last reward |
+| [2026-12-30](2026-12-30-talk-letters.md) | One letter size in a talk on Recompiled, both games: long speeches, replies, the box after a pick |
+| [2026-12-30](2026-12-30-xp-lines.md) | XP gains, a line for each member: both games, before and after |
+| [2026-12-30](2026-12-30-red-burst-by-night.md) | A blow's red burst whole by night on Recompiled, both games: the fountain, the arena and the Draxans' ambush |
+| [2026-12-30](2026-12-30-five-playtest-faults.md) | The five faults of the 3.0.4 playtest: F5 on a slow computer, a sale's line, 21/10 HP, the Announcer's ward, a smaller Aid |
+| [2026-12-30](2026-12-30-test-from-here-reload.md) | A save made in Test from here loaded again, both games, before and after the mend, and the guide's first map in Wake |
+| [2026-12-30](2026-12-30-idle-heads-whole.md) | A standing figure's face moves in one piece: both games, before and after |
+| [2026-12-30](2026-12-30-mirlon-after-pehtucl.md) | Mirlon after Semyon's rescue and Pehtucl's death, the gem back, the others in the pens, and a walk the party blocks |
+| [2026-12-30](2026-12-30-log-press-sphere-prayer.md) | A press on the combat log, Prismatic Sphere's name on the resistance roll, and Prayer on a summoned elemental |
+| [2026-12-30](2026-12-30-sage-mastyrial.md) | Algernon's goodbye and his list of items, a mastyrial's healing in the logs: Codex's saves on Recompiled's wide view |
+| [2026-12-30](2026-12-30-enter-on-a-chosen-foe.md) | Enter on a foe chosen with Tab, both games: a busy computer, the nearest square shut in, and the M, U, I, O and L keys |
+| [2026-12-30](2026-12-30-fight-summary-defeats.md) | The summary of a lost fight, and fallen allies, both games |
+| [2026-12-30](2026-12-30-prayer-damage-tally.md) | Prayer's damage in the hits' lines and the fight's tally, both games |
+| [2026-12-30](2026-12-30-kurzak-alarm-after-legcrusher.md) | Why Kurzak sounds the alarm after Legcrusher dies at the fountain, and the 120 seconds he gives now |
+| [2026-12-30](2026-12-30-small-finds.md) | The small finds left from the playtests: a strike from a foe's corner in Wake, Tyr's streets by night, a trader's goods |
+| [2026-12-30](2026-12-30-one-alarm-at-els-temple.md) | "Intruders!" again and again on the steps of El's temple in Wake: the original game, before and after |
+| [2026-12-30](2026-12-30-magic-resistance-at-its-number.md) | Magic resistance, both games: a d100 equal to the number resists, one over it does not |
+| [2026-12-30](2026-12-30-voice-click-dosbox.md) | A click ends a voice in Wake's spoken scenes in DOSBox too, with one arrow; the same scenes, a fight and a rest on Recompiled |
+| [2026-12-30](2026-12-30-look-magic-resistance.md) | Look shows the magic resistance that spells meet, both games: the amulet and Lower Resistance counted |
+| [2026-12-30](2026-12-30-still-after-a-load.md) | Loading beside a wall of fire in the original and the mod, both games' parties still after a load, and round one's order when enemies surprise the party |
+| [2026-12-30](2026-12-30-unknown-page-and-names.md) | U after Tab, no empty UNKNOWN page from an item's page, a weapon's plus once in the log, and Wake's Skel. Warrior |
+| [2026-12-30](2026-12-30-raise-dead-limits.md) | Raise Dead's limits after a won fight, the XP of the arena's opening in the original and the mod, and the I key after another key |
+| [2026-12-30](2026-12-30-project-force.md) | Project Force, both games: the log's damage has the AC in it, and the AC counts DEX and shield |
+| [2026-12-30](2026-12-30-old-class-and-computer-control.md) | A human's old class rests, and Computer Control stays on when an effect ends, both games on DOSBox and Recompiled |
+| [2026-12-30](2026-12-30-log-order-and-look.md) | The log's "has died" before the fall, Look on the Garden's grates, KITS through a closing window, and three things Codex saw once |
+| [2026-12-30](2026-12-30-tunnel-fall-xp.md) | The experience for reaching the fall in the Collapsed Tunnel, whichever way the party walks, and saves made before |
+| [2026-12-30](2026-12-30-shop-shelf-order.md) | A click in a shop buys what it shows, after a magical item is sold too, both games on DOSBox and Recompiled |
+| [2026-12-30](2026-12-30-release-build-in-wake.md) | 3.0.5's final build in Wake of the Ravager on Recompiled: a fight, a night at the inn, a sale and a purchase |

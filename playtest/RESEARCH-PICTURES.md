@@ -23,7 +23,12 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
 - **Shattered Lands' music in DOSBox records as silence** with GOG's `SOUND.CFG` (it picks the MT-32): choose the Sound Blaster's in the test copy
   ([log](logs/2026-12-27-music-on-pages.md)).
 - **A sound under the music, on Recompiled** ([log](logs/2026-12-26-draj-three-stories.md)): `soundheard.py $PT_AUDIO A B 72 53 36` takes the
-  sounds by number out of the game's files. r is 0.15 to 0.25 for the one played and 0.03 or less for the others.
+  sounds by number out of the game's files. r is 0.15 to 0.25 for the one played and 0.03 or less for the others. `--dosbox` for a recording of
+  DOSBox's, where r is near 1, and `--rav` for the sequel's sounds.
+- **The arena's crowd is a sound that never ends** (58, a 3 second clip repeated 100 times, priority 2): anything of priority 1 stays silent
+  there ([log](logs/2026-12-30-quest-reward-sound.md)). The recorded test of a quest's sound: `startat.py 0x2a 30 10 --run
+  1602ee8710140087004a` runs an award, and a box about it waits for a click. A test award can bring a new level's windows, so start the
+  recording's stretch before the click.
 - **Comparing loudness** (logs/2026-11-09-sounds-louder.md): `playsound.py N` for each sound with 3 s
   between, the raw file's size noted round each, then the peak and the loudest 400 ms RMS of each
   stretch (numpy over the memmap): the game's fight sounds peak about 2,960, RMS -27 to -31 dBFS. A
@@ -734,7 +739,7 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     `teleport.py 1576 744 1416 640`, `walkto.py 1576 760`, the look pointer and a slow press on him (176,72), **Talk is
     the look box's first diamond (200,101)**; the pointer parked at (170,170). `route.py` from the save's spot walks
     into an Arena Guard's fight.
-  - `ravager-save-pages.png`: a second F5 can reach the game instead of the dice log ("SOUND EFFECTS ON", no save);
+  - `ravager-save-pages.png`: up to 3.0.4 an F5 could reach the game instead of the dice log ("SOUND EFFECTS ON", no save: #1915);
     close any window and press it again. The grab made exact: every second column, rows `int(r*2.4)`.
   - `whirlwind.gif`: the arena's second wave ("Yell something back?", No). `camera.py` alone doesn't redraw: use
     `scroll.py` to bring the foes into view before aiming. Window grabs tear now and then: drop those whose slab
@@ -775,6 +780,8 @@ No game play is needed for these.
   50 into 53, Find 12, select the Preserver, 2x. `talk`: the Druid (43) on area 17, a quest flag The watch,
   Placement > Talk with the page's five lines. `trigger`: area 53, New trigger, the page's three lines, rect 74 88 3 1
   (75 84 overlaps the doorway). `import -window`, then quantize to 256 colours.
+  On 2026-12-30 only the caption of the **Map name** button changed in `wotr-objects-2x` and `trigger`: it was cut from a grab of
+  the same window at 1440x900 and put in its place.
 - **viewer.png** (the Loader window): a DOSBox copy renamed (`dbfake`) running `FAKEPTY.COM -exit`, then
   `python3.12 -m dsloader view --pid PID` (the python with tkinter) from the scratch copy, its `settings.json` with
   `developer_tabs: true`. Clicks at 1320x780: All fields (161,116), Memory tools (948,116), the name box (840,189),
@@ -885,6 +892,17 @@ Wake's the Loader draws stand-ins for the great axe, two-handed sword, lotulis, 
 - `xp-next.png`: View Character's lower panel, 690x246 from (888,600), Cilla of `pens-after-arena` picked.
 - `celgor-shop.png`, 1932x540: two whole grabs box-scaled to 960x540, 12 apart. `selling-junk-celgor`, `gameflags.py 760=0 761=0 762=0` in memory (he
   hasn't met the party then), a look at Celgor, Talk, the first answer twice, "Show us what you have".
+
+### Retakes of 2026-12-30
+
+- `wide-inventory-sl.png` and `wide-inventory-ravager.png`, the lower wide half only (the gythka's new words): the picture without the frame box-scaled
+  to 959x541, at (733,619). A right-click opens the parchment and the next one closes it. It stays open when the pointer moves off, so move the pointer to
+  the lower right corner before the grab. Gerakis's hands are swapped first. If the dice log joins after the load, close and open the inventory once,
+  or the small figures are the old ones.
+- `wide-item-box.png`: `giveobj.py 0` with the items' RDFF numbers (Cahulaks +2 in 2293, Chatkcha 2646, Ring of Protection +1 5218, Cloak of Displacement
+  4700, Veiled Robe +2 2582, Boots of Speed 2668), a right-click on each. Chunk 2293 holds six items and the Cahulaks may not be the first. Each
+  parchment is 926x786 from (976,110) of the whole window, box-scaled to 390x333 and put three to a row, 4 apart.
+- Two games at once need two dice logs, and the Loader's lock allows only one in a mod folder: end the first game's log before the second starts.
 
 ## Research with pictures, not for the docs
 

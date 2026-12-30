@@ -61,11 +61,11 @@ class StealthTests(unittest.TestCase):
         from dsloader import kits
         with mock.patch.object(self.gd, "kit_ids", lambda creature: [kits.SCOUT]):
             lines, _ = stealth.turn(self.gd, 0, rolls(16, 99))
-        self.assertEqual(lines[0], "Dag hides in shadows: d100 = 16, needs 35 or less (35, a Military Scout: "
-                                   "not halved in daylight) -> hidden")
+        self.assertEqual(lines[0], "Dag hides in shadows: d100 = 16, needs 35 or less (35, not halved in "
+                                   "daylight for a Military Scout) -> hidden")
         with mock.patch.object(self.gd, "own_race", lambda creature: kits.ELF):
             lines, _ = stealth.turn(self.gd, 0, rolls(16, 99))
-        self.assertIn("(25, the Elven Shadow-walker: not halved in daylight) -> hidden", lines[0])
+        self.assertIn("(25, not halved in daylight for the Elven Shadow-walker) -> hidden", lines[0])
         with mock.patch.object(self.gd, "own_race", lambda creature: kits.THRI_KREEN):
             lines, _ = stealth.turn(self.gd, 0, rolls(16, 99))
         self.assertIn("halved in daylight) -> seen", lines[0])
@@ -344,7 +344,7 @@ class StealthTests(unittest.TestCase):
         self.region(0x29)
         with mock.patch.object(self.gd, "kit_ids", lambda creature: [kits.STALKER]):
             lines, _ = stealth.turn(self.gd, 0, rolls(99))
-        self.assertIn("a Stalker: not halved away from the wilds", lines[0])
+        self.assertIn("not halved away from the wilds for a Stalker", lines[0])
         need = int(lines[0].split("needs ")[1].split(" ")[0])
         self.assertEqual(need, int(lines[0].split("(")[1].split(",")[0].split(" = ")[-1]))
 
@@ -438,7 +438,7 @@ class StealthTests(unittest.TestCase):
         self.assertEqual(self.hidden(), 1)
         self.assertEqual(self.log.turn_lines(), [])
         self.assertEqual(self.passes(0), ["Dag's turn", "Dag is still hidden: their next attack this turn is from "
-                                                        "behind (a backstab with a weapon that can)"])
+                                                        "behind (a backstab, if the weapon can do one)"])
         self.assertEqual(self.hidden(), 1)
         self.assertEqual(struct.unpack_from("<H", self.m, HDR + dicelog.TSR_SOUND_REQ)[0], 0xFFFF)
         self.score(0, -1)

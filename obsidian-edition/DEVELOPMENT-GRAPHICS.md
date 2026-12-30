@@ -728,6 +728,9 @@ new frame a dot of each column is left out at the neck and one is drawn twice at
   the farther it is from the neck or the waist (`HOME`). Over both games' figures, 5,933 thin dots were lost
   before and 147 are now, none of them a face's by eye.
 - **Where the head starts** (`stands`): a raised weapon beside the head doesn't count, or the neck's seam would run through the eyes.
+- **Where it ends** (`chin`): the first 29 in a hundred of a standing figure. Neither the neck's seam nor the turn of the head cuts above
+  that row, except where a fist is held up beside the face. Up to 3.0.4 the turning part was 18 (half-giants) to 25 in a hundred, which ran
+  through many faces: the forehead went aside and the mouth stayed. Rather a row of the chest too many than a row of the face too few.
 - **What the party carries** is moved whole. `Pictures.build` draws the member without it (`Load`: the bare figure, and with what hangs
   on it), the seams bend only that, and each thing is put back on: a weapon or shield up with the hand (`held`), one that stands on
   the ground not at all, a bow, quiver or lantern as the body beside it (`hung`).
@@ -756,9 +759,11 @@ both stood. The game has no chance in a script, so the step routine got one:
   without the flag 1; `turn` and `beats` give a round's steps.
 - **A step is one byte**: a script has 256 of them at most. One without the room gets two rounds, and one with less still a plain loop
   (`TooLong`). Without that, Wake's giants stood still.
-- **What a person does** (`idlepeople.py`): a breath and a smaller one; a look one way and the other; the weight shifted, the head first; a
-  long rest. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
-  dot aside; for the shift everything over the hips goes, with whatever hangs or is held there (`leaning`: a hand, a cloth, a shaft with
+- **What a person does** (`idlepeople.py`): a breath and a smaller one; a look one way and the other; the weight shifted one way
+  and the other, the head first; a long rest. No round ends and the next begins with a deep breath (Codex's review, #1982). A person has
+  `POSES` new poses a side, or `FEWER` where the picture has no room for them. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
+  dot aside whole, down to its `chin` and without the shoulders beside it (`head`); who has a head outside what `build` measured (a slaad's
+  snout, a thri-kreen from the side) doesn't turn it; for the shift everything over the hips goes, with whatever hangs or is held there (`leaning`: a hand, a cloth, a shaft with
   its blade, also where it crosses a leg: `shafts` finds it beside the body, `lower` follows it down to its foot a row at a time). The party needs no such guess: its frames are made
   from the member without gear, and what they carry is put on whole (`carrying`). `EMPTY_HANDED` rest longer, `GIANTS` are slower,
   `ONLY_BREATHE` have no head to turn. A new map's people belong in one of the first two if they are peaceful or huge.
@@ -920,7 +925,7 @@ Tests: `tests/test_nighttint.py`, `test_daynight.py`, `test_lightart.py`, `test_
   ![The no-speaker frame: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-no-speaker.png)
   ![The shop's right-hand panel: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-shop-panel.png)
 
-![Eight of the sequel's monsters, the sequel's figure above and the redraw below: the Umber Hulk, the Mind Flayer, the Yuan-ti, the Giant Snake, the Shambling Mound, the Revenant, the SkeletonWarrior and the Magma Golem, each smaller, darker and more outlined when redrawn](docs/ravager-redraws-1.png)
+![Eight of the sequel's monsters, the sequel's figure above and the redraw below: the Umber Hulk, the Mind Flayer, the Yuan-ti, the Giant Snake, the Shambling Mound, the Revenant, the Skeleton Warrior and the Magma Golem, each smaller, darker and more outlined when redrawn](docs/ravager-redraws-1.png)
 
 ![Eight more: the Intellect Devourer, the Fire Elemental, the Jann, the Ptar, the Snappersaw, the Sundew, the Shadow and the Obsidian Golem, the sequel's figure above and the redraw below](docs/ravager-redraws-2.png)
 
@@ -939,7 +944,7 @@ Outcast) for scale:
 **Moving.** The sequel's figure above and the redraw below, in each facing, standing, walking and
 attacking:
 
-![The SkeletonWarrior, a skeleton in a red cloak with a curved sword: above, the sequel's figure; below, the redraw at Shattered Lands' size, walking and striking in each facing](docs/ravager-skeleton-warrior.gif)
+![The Skeleton Warrior, a skeleton in a red cloak with a curved sword: above, the sequel's figure; below, the redraw at Shattered Lands' size, walking and striking in each facing](docs/ravager-skeleton-warrior.gif)
 
 ![The Umber Hulk, a horned grey beast with green eyes: above, the sequel's big smooth figure; below, the redraw, smaller and outlined, walking and striking in each facing](docs/ravager-umber-hulk.gif)
 

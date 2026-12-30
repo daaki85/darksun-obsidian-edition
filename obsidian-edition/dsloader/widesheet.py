@@ -122,34 +122,33 @@ def _write(path: str, data: bytes) -> bool:
 # player guide's Equipment section tells it: a heading, the trait's whole effect on the board (when,
 # the numbers, any save; Daaki's ask, 2026-12-06) and its exceptions once INFO is pressed. A trait the Options tab has turned off isn't shown.
 TRAITS = {
-    "gythka": ("PIERCING STRIKE", "The first swing each round is at -4 to hit. A hit that wounds makes the foe's AC "
-               "1 worse until the fight ends; each such wound adds 1, down to AC 10.",
-               "The round's other swings are normal. It works on any foe, and foes with a gythka use it too.",
+    "gythka": ("PIERCING STRIKE", "The first attack each round is at -4 to hit. If it does damage, the foe's AC gets "
+               "1 worse until the fight ends. This adds up, but AC never gets worse than 10.",
+               "The round's other attacks are normal. It works on any foe, and foes with a gythka use it too.",
                game.RULE_WEAPON_TRAITS),
-    "cahulaks": ("TANGLE", "One more attack a round with the off head, at -4 to hit (the main head -2), same "
-                 "damage. A wounding hit tangles a man-sized or smaller foe unless it saves vs petrification: "
-                 "it loses its next turn.",
-                 "Low DEX makes both penalties worse. A ranger or Twin-blade in light armour, or a Justifier in "
-                 "any, takes none. Half-giants, large monsters, anyone Enlarged and bodiless creatures can't be "
-                 "tangled.", game.RULE_WEAPON_TRAITS),
-    "staff sling": ("STINKPOTS", "Throws stinkpots for 1D3 damage to a foe of any size. A foe hit saves against "
+    "cahulaks": ("TANGLE", "One more attack a round, for the same damage. That attack is at -4 to hit and the others at -2. "
+                 "A man-sized or smaller foe that takes damage must save against petrification or lose its next turn.",
+                 "Low DEX makes both penalties worse. Rangers and Twin-blades in light armour have none, nor do "
+                 "Justifiers in any armour. Half-giants, large monsters and Enlarged or bodiless creatures can't "
+                 "be tangled.", game.RULE_WEAPON_TRAITS),
+    "staff sling": ("STINKPOTS", "Throws stinkpots for 1D3 damage to a foe of any size. A foe that is hit saves against "
                     "poison or is nauseated: -2 to hit for 1D3+1 rounds.",
                     "Undead, and anything immune to poison, are never nauseated.", game.RULE_WEAPON_TRAITS),
-    "polearm": ("REACH", "Strikes a foe two squares away as well as one beside you: two straight, or two across "
-                "and one along, not two diagonally.",
-                "Only with no other weapon in hand (a shield, or a bow in the missile slot, is fine). It reaches "
-                "over a creature in between, not through a wall. Foes with polearms have it too.", 0),
-    "lotulis": ("SECOND FOE", "For a lotulis specialist: in a round of two or more swings, the last one strikes "
-                "a second foe beside you, if there is one.",
-                "The second foe must be an ally of the first, standing and next to you; the swing is against its "
-                "own AC.", 0),
-    "double spear": ("SECOND FOE", "For a double spear specialist: in a round of two or more swings, the last "
-                     "one strikes a second foe beside you, if there is one, for 1 less damage.",
-                     "The second foe must be an ally of the first, standing and next to you; the swing is against "
+    "polearm": ("REACH", "Attacks a foe beside you or two squares away. The two squares can be straight ahead, or two "
+                "ahead and one to the side, but not two diagonally.",
+                "It works only with no other weapon in hand. A shield is fine, and so is a bow in the missile slot. "
+                "It reaches over a creature in between, but not through a wall. Foes with polearms have it too.", 0),
+    "lotulis": ("SECOND FOE", "If you specialize in the lotulis and attack two or more times in a round, the last attack goes "
+                "to a second foe beside you, if there is one.",
+                "The second foe must be on the first one's side, standing and next to you. That attack is "
+                "rolled against the second foe's AC.", 0),
+    "double spear": ("SECOND FOE", "If you specialize in the double spear and attack two or more times in a round, the last "
+                     "attack goes to a second foe beside you, if there is one, for 1 less damage.",
+                     "The second foe must be on the first one's side, standing and next to you. The attack is against "
                      "its own AC. Gladiators only.", 0),
-    "trikal": ("TRIP", "Strikes two squares away like a polearm. For a trikal specialist, a hit that wounds a "
-               "man-sized or smaller foe trips it unless it saves against paralysis: it loses its next turn.",
-               "The reach works for anyone who holds it. Half-giants, large monsters, anyone Enlarged and bodiless "
+    "trikal": ("TRIP", "Attacks from two squares away, like a polearm. If you specialize in the trikal and damage a "
+               "man-sized or smaller foe, it must save against paralysis or trip and lose its next turn.",
+               "You can reach two squares only with no other weapon in hand. Half-giants, large monsters and Enlarged or bodiless "
                "creatures can't be tripped. Gladiators only.", 0),
 }
 # What each item is, a line under its rows (Daaki's ask, 2026-12-06), in our own words: the Athasian
@@ -158,7 +157,7 @@ TRAITS = {
 # Guide; the spells' weapons from their spells. Blurbs only: the numbers stay the mod's (TRAITS).
 BLURBS = {
     "gythka": "A thri-kreen polearm with wicked blades at either end; its thick shaft serves as a staff too.",
-    "cahulaks": "Two four-bladed heads of carved mekillot bone tied to the ends of a long rope, one in each hand.",
+    "cahulaks": "A long rope with a four-bladed head tied to each end. You hold one head in each hand.",
     "lotulis": "Barbed crescent blades on both ends of a long shaft: a weapon even a half-giant is wary of.",
     "double spear": "A spear with a second spearhead on its butt end.",
     "trikal": "A six-foot shaft topped by three blades over sharp serrations, its other end weighted.",
@@ -170,15 +169,15 @@ BLURBS = {
     "two-handed sword": "A long sword lengthened to five or six feet and swung with both hands for great damage.",
     "dagger": "A short, pointed, double-edged blade, one of the oldest weapons and the last one a fighter lets "
               "go of.",
-    "club": "A stout length of wood, narrow at the grip and heavy at the end: anyone can find one and swing it.",
+    "club": "A stout length of wood, narrow at the grip and heavy at the end. The oldest weapon there is.",
     "mace": "The club's descendant: a short haft with a heavy head, flanged, spiked or knobbed, for crushing "
             "through armor.",
     "axe": "A single-edged blade on a stout four-foot haft, held in one hand and swung with the whole body's "
            "weight.",
     "great axe": "A battle axe made big enough for both hands; its long haft puts great force behind every blow.",
-    "pick": "A heavy piercing fluke on a haft: a miner's tool turned weapon, made to punch through armor.",
-    "quarterstaff": "A plain length of hardwood, six to nine feet long, held in both hands: the humblest weapon, "
-                    "and anyone can use it.",
+    "pick": "A miner's pick turned weapon, with a heavy point made to punch through armor.",
+    "quarterstaff": "The humblest of weapons: a plain length of hardwood, six to nine feet long, held in both "
+                    "hands.",
     "polearm": "A blade or hook on a long shaft held in both hands, striking from beyond a sword's reach.",
     "bow": "A bent stave and a string, striking from far beyond the reach of claws and blades.",
     "sling": "A strap with a pouch, whirled overhead to hurl a stone: cheap, quiet and easy to make.",
@@ -199,13 +198,13 @@ BLURBS = {
     "leather": "Hide of carru, erdlu or mekillot, boiled in oil and shaped to fit: the commonest armor of the "
                "Tyr region.",
     "hide": "The thick hide of a mekillot or an inix: stiff to move in, but its protection makes up for it.",
-    "ring": "Leather with rings of bone, chitin or horn stitched onto it; rings of metal are rare and dear.",
+    "ring": "Leather with rings of bone, chitin or horn stitched onto it. Metal rings are rare and cost a lot.",
     "brigandine": "Small plates of bone or chitin riveted between canvas and cloth: stiff, with gaps between the "
                   "plates.",
     "scale": "Leather covered in overlapping scales of erdlu or crodlu hide, or rarely metal, like a scaled "
              "beast's skin.",
-    "chain": "Interlocking metal rings over quilted padding: the commonest metal armor in the markets, and a "
-             "heavy one.",
+    "chain": "Interlocking metal rings over quilted padding. It is heavy, but no metal armor is easier to "
+             "find in the markets.",
     "plate": "Shaped metal plates over chain, held by buckles and straps: rare relics, cruel to wear in the "
              "sun.",
     "drake": "The hide of a drake, rare and splendid; the templars of every city-state put its wearer to death.",
@@ -214,8 +213,8 @@ BLURBS = {
     "metal shield": "A shield of metal, a rare thing on Athas, strapped to the forearm and gripped in the hand.",
     "helm": "A helm of hardened hide, bone or chitin; some warriors wear a hollowed-out thri-kreen skull.",
     # other worn things, by where they are worn (and the head's and neck's by name); fruit and gems by name
-    "bracers": "Wrist guards whose magic shields a wearer with no armor as well as armor and a shield would.",
-    "robe": "A loose robe to the ankles, wide-sleeved and belted; its magic guards one who goes without armor.",
+    "bracers": "Magic wrist guards. If you wear no armor, they protect you as well as armor and a shield would.",
+    "robe": "A loose, belted robe that reaches the ankles. Its magic protects you if you wear no armor.",
     "girdle": "A broad belt of leather or metal links, buckled at the waist over clothes or armor.",
     "boots": "Footwear of hide or soft leather; magic boots shrink or stretch to fit any foot, a halfling's or a half-giant's.",
     "gloves": "Gloves of thick leather, sewn tight to the hand for a firm grip on a weapon.",
@@ -226,8 +225,8 @@ BLURBS = {
     "smoking mirror": "A dagger of black obsidian, polished like a mirror. Cowards who look into it see something "
                       "dark looking back.",
     "arachnida cloak": "A black cloak of spider silk with a red spider on its back. No web or snare will hold to it.",
-    "manual": "A slim book of drills, each page a figure in motion. Whoever works through it moves faster, and its ink "
-              "fades.",
+    "manual": "A slim book of drills, each page a figure in motion. Whoever works through it becomes more agile, "
+              "and its ink fades.",
     "maca": "A flat wooden club with obsidian blades set along both edges. Draj's soldiers carry it to war.",
     "stoneheart": "A golem's heart on a bone handle. Eleven chisels broke before it looked like a mace.",
     "moonlight": "Tectuktitlay calls himself Master of the Two Moons. He held this blade up to both of them, and it "
@@ -240,23 +239,21 @@ BLURBS = {
     "necklace": "A chain of metal worn at the neck, often set with stones; on Athas any metal makes it precious.",
     "amulet": "A charm hung on a chain at the neck, or pinned to a shirt or cloak; the magic is in the charm, not "
               "the chain.",
-    "circlet": "A band worn about the brow: no armor, so it leaves no room for a helm.",
-    "ioun stone": "A small enchanted stone that circles its owner's head; caught or carried off, its magic stops.",
+    "circlet": "A band worn around the brow. It isn't armor, but it leaves no room for a helm.",
+    "ioun stone": "A small magic stone that circles its owner's head. The magic stops if it's caught or carried off.",
     "clothing": "Woven cloth or felt sewn into clothes: light on the skin, and some shade from the sun.",
     "wand": "A slender wand of bone, ivory or wood about a foot long, tipped with metal or stone; each use spends "
             "a charge.",
-    "rod": "A rod about three feet long, of metal, wood or bone, plain or carved; most hold charges that each use "
-           "spends.",
-    "scroll": "A spell written in its own magic cipher; read aloud, its magic is cast and the writing is gone.",
-    "spell scroll": "A spell written in its own magic cipher. A preserver can learn it from the scroll, and then the "
+    "rod": "A metal, wood or bone rod about three feet long, plain or carved. Most hold charges. Each use spends one.",
+    "scroll": "A spell written in magic signs; read aloud, its magic is cast and the writing is gone.",
+    "spell scroll": "A spell written in magic signs. A preserver can learn it from the scroll, and then the "
                     "writing is gone.",
     "psionic": "A psionic item: a psionicist poured a mental power into it, and something of a mind lives on "
                "inside.",
     "lyre": "A small harp, plucked by hand; a magic one works its power when it is played.",
     "deck": "A pack of stiff parchment cards, each with a picture; drawing a card lets its magic loose.",
     "orb": "A sphere like a crystal ball, kept in a stand so it won't roll; many great relics are orbs.",
-    "torch": "A stick wrapped in pitch-soaked rag, carried in the off hand; it burns about an hour, lighting all "
-             "around.",
+    "torch": "A stick wrapped in pitch-soaked rag. It burns for about an hour and lights all around.",
     "lantern": "An oil flame in thick glass under a metal cap, carried by a handle on top; it lights all around.",
     "light lantern": "Behind the glass there is no flame, only a Continual Light spell. It needs no oil and shines "
                      "as white as day.",
@@ -277,7 +274,7 @@ BLURBS = {
     "wind potion": "A sealed flask holding a captive wind; it presses at the stopper, eager to be free.",
     "skull": "A bleached skull, old and dry.",
     "crystal heart": "A heart of clear crystal, a lost spirit's keepsake, cold to the touch.",
-    "journal": "A book written by hand: its owner's own notes and records.",
+    "journal": "A book written by hand, full of its owner's notes.",
     "key": "A key to the locks of the slave pens.",
     "bag": "A small sack or pouch of cloth, leather or burlap; a magic one looks just like any other.",
     "crown": "A crown of precious metal and fine stones, made for a ruler's head; few dare wear one openly.",
@@ -285,10 +282,9 @@ BLURBS = {
     "tome": "A magic book that looks like any other work of lore; once studied it is gone, and its reader is "
             "changed.",
     "spellbook": "A book of spells in a wizard's hand; another wizard can learn a spell from it.",
-    "fruit": "On Athas a potion lives in a fruit's juice, ripe for a century; the whole fruit must be eaten to "
-             "work.",
+    "fruit": "On Athas, potions are put in the juice of fruit. The fruit keeps for a century. Eat all of it, or nothing happens.",
     "potion": "A small flask of magic brewed by a wizard or priest: drunk, it works its one power and is gone.",
-    "thieves' tools": "A satchel of picks and probes; a true thief's own fingers do the work without them.",
+    "thieves' tools": "A satchel of picks and probes. A true thief can do the work without them.",
     "air lens": "A lens of air made by the Air Lens spell: it bends the sun onto a foe, burning it while the spell "
                 "lasts.",
     "bramble staff": "A staff of thorny brambles made by the Bramblestaff spell, grown to the hands: it can't be put "
@@ -298,7 +294,7 @@ BLURBS = {
     "air drake hide": "The hide of an air drake, light and tough: prized in the markets, and by armorers.",
     "fire drake hide": "The hide of a fire drake, tough and proof against heat: prized in the markets.",
     "feyr teeth": "Teeth of slain feyrs, the beasts born of fear: grim trophies that some collectors prize.",
-    "voucher": "A mine's stamped voucher for ore delivered, as good as coin to those who honor it.",
+    "voucher": "A mine's stamped voucher for ore delivered. Some traders take it in place of ceramic pieces.",
     "ore": "A chunk of ore hacked from a mine; on metal-poor Athas, worth the hauling.",
     "giant skull": "The great skull of a giant, bleached by sun and sand: a curiosity some collectors prize.",
     "rav key": "A key to some lock, worn smooth by its owner's hand.",
@@ -340,7 +336,7 @@ BLURBS = {
     # (from the Encyclopedia Magica pages Daaki gave, 2026-12-06, and plain words for plain things)
     "rolled scroll": "A rolled sheet kept in a tube of bone, leather or wood; its writing may be a message, a map "
                      "or a spell.",
-    "book": "A book of lore like any other to the eye; a magic one shows nothing of its power until it is read.",
+    "book": "It looks like any other book of lore. You can't tell a magic one until you read it.",
     "creature part": "Part of a creature, kept for an alchemist: such things go into potions and powders.",
     "alchemy": "An alchemist's stuff, brewed or gathered for a mixture.",
     "rare bloom": "A rare desert bloom that opens only amid the fury of a fight; alchemists prize it.",
@@ -348,7 +344,7 @@ BLURBS = {
     "metal rod": "A rod of metal, hot from the coals, ready for the smith's anvil.",
     "sword blank": "A sword's rough blank, not yet forged or edged.",
     "bellows": "A smith's bellows, to blow the coals white-hot.",
-    "diary": "Someone's own writings, kept close; they may tell more than the writer meant.",
+    "diary": "Somebody's private diary. It may tell more than the writer meant.",
     "bowl": "A carved bowl, kept with care.",
     "jar": "A clay jar with a stopper.",
     "water pot": "A clay pot for carrying water, empty now.",
@@ -366,7 +362,7 @@ BLURBS = {
     "golem heart": "A lump of obsidian out of Tectuktitlay's golem. It hums, and it gets louder when somebody shouts.",
     "tally cord": "A salt hauler's cord, with a knot tied for every load. The last knot is only half tied.",
     "halfling cure": "An old brew of the halfling healers. It takes a whole flower to brew one small pot.",
-    "halfling bloom": "The halfling healers' own flower. Only one grows at a time, and this one is wrapped in wet moss.",
+    "halfling bloom": "The flower that halfling healers use. Only one grows at a time, and this one is wrapped in wet moss.",
     "old metal helm": "A plain metal helm from the black ruins. Whoever had it last hid in a tomb with it, and died there.",
     "living coal": "A coal from a fire that never goes out. It glows brighter with the lid on the jar.",
     "black earth": "Black earth from the Druid's grove. Even at noon it's cool and damp.",
@@ -381,14 +377,14 @@ BLURBS = {
     "hoe": "A farmer's hoe, for the dry fields.",
     "silk": "Layers of silk, bound tight: light to wear, yet they turn a blow.",
     "armour": "Armor, made to turn blows aside.",
-    "thing": "Something picked up on the way; what it is for, the road ahead may tell.",
+    "thing": "Something you picked up on the way. You may find a use for it on the road ahead.",
     "poison": "A dose of poison: some must be swallowed, some go on a blade, the worst need only touch the skin.",
     "rock": "A chunk of common stone, bigger than a sling stone.",
     "mirror": "A mirror of polished metal or glass; a magic one costs a fortune to make and may fail if it is moved.",
-    "glass sphere": "A sphere of clear glass, a lens: looked through, it can make fine or hidden things plain.",
+    "glass sphere": "A sphere of clear glass, used as a lens. Look through it, and you may see tiny or hidden things.",
     "glass powder": "Glass ground to a glittering powder.",
     "plant": "A cutting of a plant; some plants' pollen or sap puts creatures to sleep, poisons or heals them.",
-    "herb": "A dried herb; one who knows plants knows its use, for healing, cooking or worse.",
+    "herb": "A dried herb. Someone who knows plants could use it for healing, cooking or worse.",
     "goop": "A slimy mass like mould or fungus; an alchemist can make useful things from such stuff.",
     "flayer ichor": "The thick ichor of a mind flayer.",
     "cosmic scepter": "The magic of this carved rod awakens the runes at the gates.",

@@ -126,14 +126,18 @@ QUESTS: Tuple[Quest, ...] = (
           "The party's water pot was filled.",
           done=(F(522),), sites=((137, 7885), (137, 8229))),
     Quest("shipment", "The guards' crate", PENS,
-          "A party member carries the weapon that came in the guards' crate.",
-          "Semyon saw the guards fuss over a crate; the weapon from it went to a rack in the pens.",
-          given=(F(756),), done=(F(758),), ours=True),
+          "Semyon was told about the weapon that came in the guards' crate.",
+          "Semyon saw the guards fuss over a crate. The weapon from it went to a rack in the pens.",
+          given=(F(756),), done=(B(239, 12),), ours=True,
+          stages=((F(758), "The party found the weapon from the guards' crate. Semyon doesn't know yet."),),
+          # (Semyon dead, or the party out of the pens: there is nobody left to tell)
+          ends=((All(F(756), F(771)), "Semyon died before anyone told him what was in the guards' crate."),
+                (All(F(756), F(503)), "The party left the pens before Semyon heard what was in the guards' crate."))),
     Quest("proper-meal", "A proper meal", PENS,
           "Dinos cooked the arena's vulture as it should be cooked and shared it with the party.",
           done=(F(781),), ours=True),
     Quest("champions", "King of the pens", ARENA,
-          "The champions sent to test the new king of the pens were fought.",
+          "The party fought the champions sent to test the new king of the pens.",
           "A party member killed Scar and is king of the pens. The arena will not let that rest.",
           given=(F(759),), done=(F(807),), ours=True),
     # (503 is set 18 commands after the reward, in the same "into the sewers" branch)
@@ -231,7 +235,7 @@ QUESTS: Tuple[Quest, ...] = (
           "One of the party came to a moment of enlightenment.",
           reward=Reward((34,), 500, False), confidence=MEDIUM, sites=((166, 3825),)),
     Quest("geysers", "The geysers", "The gem fields",
-          "Every small geyser was stopped up, and the great one answered.",
+          "Every small geyser was stopped up, and the great one erupted.",
           done=(F(605),), sites=((165, 1731),)),
     Quest("false-dome", "The false dome", "The gem fields",
           "A snare hidden among the lava domes was disarmed.",
@@ -260,7 +264,7 @@ QUESTS: Tuple[Quest, ...] = (
           "Chahl was persuaded to tell of his past.",
           done=(F(645),), sites=((181, 5390),)),
     Quest("katti", "Counsel for Katti", TEAQUETZL,
-          "Katti took the party's counsel about her gift to heart.",
+          "Katti took the party's advice about her gift for magic.",
           done=(N(37, 3),), sites=((180, 4459),)),
     Quest("leader", "Leader of Teaquetzl", TEAQUETZL,
           "The party accepted the leadership of Teaquetzl.",
@@ -357,7 +361,7 @@ QUESTS: Tuple[Quest, ...] = (
           turns=((All(B(228, 1), B(228, 3)), "You let the white jaguar out of its cage, and Ular Lael turned into a cat and ran from you."),
                  (B(228, 1), "Ular Lael turned into a cat and ran from you."),
                  (B(228, 3), "You let the white jaguar out of its cage in the pens."),
-                 (B(227, 3), "You beat Ular Lael, woman and cat, and let her go home."),
+                 (B(227, 3), "You beat Ular Lael, first as a woman and then as a cat, and let her go home."),
                  (B(227, 4), "You fought Ular Lael in the hemp, and she hasn't forgotten it."),
                  (B(227, 1), "You talked Ular Lael into putting down her net. The white jaguar is still free."),
                  (B(227, 6), "The white jaguar clawed Tochtli's back, but it's in a cage now."),
@@ -434,7 +438,7 @@ QUESTS: Tuple[Quest, ...] = (
           "The Druid needs a flower for the cure. Light the pyre on the shoal, and wait for the giants to call.",
           given=(B(232, 3),), done=(B(187, 7),), ours=True,
           ends=((B(186, 4), "The old gardener died, so you cut the healers' flower yourselves."),
-                (B(233, 10), "The Druid died before the flower was cut. Nobody else on the isles knew the brew."))),
+                (B(233, 10), "The Druid died before the flower was cut. Nobody else on the isles knew how to make the cure."))),
     Quest("isles-cove", "The giants' cove", ISLES,
           "The spawn in the giants' cove are dead.",
           "Something in the giants' cove is eating their erdlus. The chief wants it gone.",
@@ -502,9 +506,9 @@ def table(game: Optional[str] = None) -> Tuple[Quest, ...]:
     """GAME's quests (SL or WOTR); None: the table of the game the Loader has the layout of (QUESTS)."""
     from . import areaquests  # (here: it imports this module)
     added = areaquests.table(game or GAME)  # (the area editor's maps')
-    if game == WOTR:
+    if (game or GAME) == WOTR:
         from . import ravquests
-        return ravquests.QUESTS + added
+        return ravquests.table() + added
     return (SL_QUESTS if game == SL else QUESTS) + added
 
 

@@ -15,7 +15,8 @@ finds and fights no one asks for. Every reward of script 27's routines is in a q
 with its cause. tests/test_ravquests.py holds the table to the game's scripts (DSUN_WOTR).
 """
 
-from typing import Dict, Tuple
+import os
+from typing import Dict, Optional, Tuple
 
 from .quests import B, F, MEDIUM, N, All, Quest, Reward
 
@@ -35,7 +36,7 @@ QUESTS: Tuple[Quest, ...] = (
           "Arslan wants proof of what Tyr's templars are planning. Look for it in their offices.",
           given=(F(337),), done=(F(341),), sites=((131, 4900), (131, 3702))),
     Quest("fayina", "Fayina's debt", "Tyr",
-          "Acar let Fayina off her debt once Boric agreed to his terms, and the party brought her the news.",
+          "Boric agreed to Acar's terms, so Acar let Fayina off her debt. The party brought her the news.",
           "Fayina owes Acar money and asked the party to go and speak to him on her behalf.",
           given=(F(325),), done=(F(324),), sites=((128, 7890), (138, 1508))),
     Quest("kalak-statue", "The way into Kalak's pyramid", "Tyr",
@@ -45,6 +46,20 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("elemental-wards", "The elemental wards", "Tyr",
           "The wards keyed to the elements were passed.",
           done=(F(360),), sites=((137, 319),)),
+    # (SSI's quest, its second half finished by the Loader: housegazit.py. Number 78 is SSI's step, 1 once the party has
+    # said yes and 2 with the psurlons dead; 792 to 796 are Garzak's place in it, none cleared; 330: Oredon shut their way; 790: Acar paid)
+    Quest("house-gazit", "House Gazit's psurlons", "Tyr",
+          "The psurlons' way into Athas is shut for good, and Acar paid for it.",
+          "Psurlons broke into House Gazit, and Acar's servant Bohumir came running for help.",
+          given=(N(78, 1),), done=(F(790),), ours=True,
+          stages=((F(330), "The jann in the cage shut the psurlons' way into Athas. Acar should hear of it."),
+                  (F(796), "Garzak is dead. His people can still cross into Athas through the tapestries."),
+                  (F(795), "Garzak led psurlons into House Gazit. He carries the magic tapestry."),
+                  (F(794), "Garzak left with the magic tapestry. He says his ritual will save Athas."),
+                  (F(793), "The tapestry in the north wall behind Acar's leads to Garzak's people, in the dark among the "
+                              "stars."),
+                  (F(792), "The psurlon Garzak wants a magic tapestry. He waits behind the tapestry in Acar's house."),
+                  (N(78, 2), "The psurlons in House Gazit are dead. More could come through Acar's tapestry."))),
     Quest("tavern-chest", "The chest in Zhur's tavern", "Tyr",
           "A trap door was found inside the locked chest in Zhur's tavern.",
           done=(F(362),), sites=((137, 2535),)),
@@ -81,7 +96,7 @@ QUESTS: Tuple[Quest, ...] = (
           done=(F(393),), sites=((185, 1933),)),
     # ---- Kalak's pyramid (region 34h) ----
     Quest("garden-mistress", "The Mistress of the Garden", "Kalak's pyramid",
-          "The Mistress of the Garden was slain and its magic broke loose.",
+          "The Mistress of the Garden was slain, and the Garden's magic broke loose.",
           done=(F(188),), sites=((322, 298), (322, 311))),
     # ---- under Tyr (region 45h) ----
     Quest("trapped-villager", "The villager in the rubble", "Under Tyr",
@@ -96,21 +111,21 @@ QUESTS: Tuple[Quest, ...] = (
           "A puzzle in the mosaic was solved.",
           done=(F(278),), sites=((98, 1632),)),
     Quest("quarrelling-wizards", "The quarrelling wizards", "The mosaic",
-          "Quelles thanked the party for its help; her quarrel with Hiuwar is put off for now.",
+          "Quelles thanked the party for its help. She will settle her quarrel with Hiuwar later.",
           done=(F(285),), sites=((109, 379), (109, 384), (109, 389))),
     # ---- the jann (region 3Bh) ----
     Quest("sultans-cart", "The Sultan's cart", THE_JANN,
           "A tapestry was found among the goods in the Sultan's cart.",
           done=(F(180),), sites=((74, 2944), (74, 3006))),
     Quest("jann-saved", "The jann in peril", THE_JANN,
-          "The jann were saved from the peril that threatened them for ever.",
+          "The party saved the jann from eternal peril.",
           done=(F(178),), sites=((110, 1184), (110, 1189), (110, 1194), (110, 1199), (110, 1204),
                                  (110, 1209), (110, 1214))),
     # ---- Humbleton forest (region 1) ----
     # (94 is set, and the reward given, when she sends the party for the root: what the root itself
     # earns, at 33's 206, is in LEFT_OUT)
     Quest("dariya-judgment", "Dariya's judgment", HUMBLETON,
-          "Dariya judged the party's cause a fair one and sent it to her garden for hudgerun root.",
+          "Dariya judged the party's cause fair, and sent the party to her garden for hudgerun root.",
           done=(F(94),), sites=((32, 1014),)),
     Quest("obelisk-tracks", "Tracks by the obelisk", HUMBLETON,
           "A ranger found tracks in the dirt by the ruined obelisk.",
@@ -142,7 +157,7 @@ QUESTS: Tuple[Quest, ...] = (
     # ---- El's temple (region 37h) ----
     # (126 is 2 once she agrees, set in the talk the reward ends)
     Quest("surrakina", "Surrakina's bargain", "El's temple",
-          "Surrakina's warriors agreed to strike the yuan-ti beside the party, for their share of the plunder.",
+          "Surrakina's warriors agreed to fight the yuan-ti alongside the party, for a share of the plunder.",
           done=(N(126, 2),), confidence=MEDIUM, sites=((254, 3752),)),
     Quest("temple-prisoners", "The prisoners of El's temple", "El's temple",
           "The halfling prisoners slipped away from El's temple and went home to Humbleton.",
@@ -188,7 +203,7 @@ QUESTS: Tuple[Quest, ...] = (
           done=(F(588),), sites=((260, 1999),)),
     # ---- the clouds (region 42h) ----
     Quest("cloud-plank", "A bridge of planks", "The clouds",
-          "A plank was pried loose by Melanthea's hut to bridge the gap.",
+          "The party pried a plank loose by Melanthea's hut and bridged the gap with it.",
           reward=Reward((CLOUDS,), 3000, True), confidence=MEDIUM, sites=((1, 1189),)),
     Quest("cloud-rod", "The rod and the switch", "The clouds",
           "A rod was set in its slot and the switch beside it thrown.",
@@ -200,7 +215,7 @@ QUESTS: Tuple[Quest, ...] = (
           "The flute's shriek drove the air drakes from their nest, and the flute shattered.",
           reward=Reward((CLOUDS,), 30000, True), confidence=MEDIUM, sites=((1, 486),)),
     Quest("sunken-rocks", "The sinking rocks", "The clouds",
-          "Something stepped on in the clouds sank great rocks into the ground.",
+          "The party stepped on something in the clouds, and great rocks sank into the ground.",
           reward=Reward((CLOUDS,), 15000, True), confidence=MEDIUM, sites=((1, 4145),)),
     Quest("helmine", "The drakes' nest", "The clouds",
           "Helmine was freed from the air drakes' nest.",
@@ -282,3 +297,33 @@ LEFT_OUT: Dict[Tuple[int, int], str] = {
 }
 
 BY_KEY: Dict[str, Quest] = {quest.key: quest for quest in QUESTS}
+
+GAZIT = "house-gazit"
+_whole: Dict[str, Tuple[Tuple[int, int], bool]] = {}  # {the scripts' copy: (its time and size, it has the quest's second half)}
+
+
+def _gazit_ends(path: str) -> bool:
+    """House Gazit's quest can end: the Loader's copy of the scripts, PATH, has its second half (housegazit.py). With
+    another mod in its script's place the copy is made without it, and nothing in the game ends the quest then. True for
+    a copy not made yet."""
+    from . import housegazit
+    try:
+        info = os.stat(path)
+        stamp = info.st_mtime_ns, info.st_size
+        if _whole.get(path, (None,))[0] != stamp:
+            with open(path, "rb") as f:
+                _whole[path] = stamp, housegazit.CODE in f.read()
+    except OSError:
+        return True
+    return _whole[path][1]
+
+
+def table(path: Optional[str] = None) -> Tuple[Quest, ...]:
+    """QUESTS for the scripts the game runs (PATH, default the Loader's copy): House Gazit's is never open where nothing
+    can end it. One finished before still shows."""
+    if path is None:
+        from . import launch, ravager
+        path = os.path.join(launch.DOS_DIR, ravager.SCRIPT_COPY)
+    if _gazit_ends(path):
+        return QUESTS
+    return tuple(q._replace(given=()) if q.key == GAZIT else q for q in QUESTS)

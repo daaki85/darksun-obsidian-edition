@@ -44,7 +44,7 @@ You can leave everyone on **NO KIT** while you learn. If you'd like a speciality
 1. Pick a [race](#races). Left-click the large painting for the next race and right-click it for the one before. The race sets which [classes](#the-classes) you can choose.
 2. Click a class, or [more than one](#more-than-one-class). To change your mind, click it again first. Pick an [alignment](#races) too, which describes the character's values.
 3. The list under the classes has several pages, and its last line turns to the next. Pick a [discipline](PLAYER-GUIDE.md#psionics) there, a group of mental powers.
-   Clerics, druids and rangers also pick an element, called a [sphere](#cleric). **KITS** is a page of it too, if you want [a kit](#kits).
+   Clerics, druids and rangers also pick an element, called a [sphere](#cleric). If you want [a kit](#kits), turn to the page called **KITS**.
 4. Click the die until you like the [scores](#ability-scores).
 5. Click **DONE** and [make the choices that follow](#on-the-creation-screen).
 
@@ -88,23 +88,23 @@ magic items you sell and the Eternal Light Coin, so you can buy those back. Anyt
 
 ### Races
 
-*Human.* The most common people of Athas, of every build and colour, many subtly marked by
-centuries of magic. Tolerant of other races, they often stand between them.
+*Human.* The most common people of Athas, of every build and colour, many subtly marked by centuries of magic.
+They get on with other races and often make peace between them.
 
-*Dwarf.* Short, broad toilers who give themselves wholly to one great task, their focus, and set
-it aside only grudgingly. Hardy and stubborn, and no wizards.
+*Dwarf.* Short, broad folk who give their lives to one great task at a time, which they call their focus. They
+are hardy and stubborn, and never become wizards.
 
-*Elf.* Tall, long-limbed desert nomads who cross the wastes running and scorn to ride. Anyone
+*Elf.* Tall, long-limbed desert nomads who run across the wastes and look down on anyone who rides. Anyone
 outside the tribe is a stranger, and trust comes slowly.
 
-*Half-elf.* Children of elves and humans, accepted by neither and fiercely self-reliant for it.
+*Half-elf.* Children of elves and humans. Neither people accepts them, so they learn to rely on themselves.
 They may follow any calling.
 
 *Half-giant.* Ten to twelve feet tall, made long ago by magic from giants and humans. Slow of wit
 but eager to please, they take on the ways of those around them.
 
-*Halfling.* Small, quick folk of the jungles beyond the Ringing Mountains, with the faces of wise
-children. Close to their own kind and their land, and puzzled by outsiders' ways.
+*Halfling.* Small, quick folk of the jungles beyond the Ringing Mountains, with the faces of wise children.
+They keep to their own kind, and outsiders puzzle them.
 
 *Mul.* The tough, sterile children of a human and a dwarf, bred in the slave pits as gladiators
 and labourers. A mul can work for days without rest.
@@ -114,23 +114,23 @@ is their armour.
 
 | Race | STR | DEX | CON | INT | WIS | CHA | Notes |
 |---|---|---|---|---|---|---|---|
-| Human | | | | | | | can dual class |
-| Dwarf | +1 | −1 | +2 | | | −2 | CON save bonus against poison, wizard spells and wands; infravision |
+| Human | | | | | | | can change class later |
+| Dwarf | +1 | −1 | +2 | | | −2 | a high CON helps saves against poison and wizard spells; infravision |
 | Elf | | +2 | −2 | +1 | −1 | | +1 to hit with a bow, long sword or short sword; infravision |
 | Half-elf | | +1 | −1 | | | | infravision |
-| Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | double hit dice; can wield a two-handed weapon in one hand; large (below) |
-| Halfling | −2 | +2 | −1 | | +2 | −1 | CON save bonus against poison, wizard spells and wands; +1 to hit with a sling or staff sling |
+| Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | double hit dice; can hold any two-handed melee weapon but cahulaks in one hand; a large target (below) |
+| Halfling | −2 | +2 | −1 | | +2 | −1 | a high CON helps saves against poison and wizard spells; +1 to hit with a sling or staff sling |
 | Mul | +2 | | +1 | −1 | | −2 | |
-| Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5; moves 15; four claws and a bite; paralysing bite at 5th level (below); dodge missiles at 7th level; immune to Hold Person and Charm Person |
+| Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5; movement 15; four claws and a bite; paralysing bite at 5th level (below); dodge missiles at 7th level; immune to Hold Person and Charm Person |
 
 **AC** means armour class. Lower makes you harder to hit. Infravision helps you [see in the dark](PLAYER-GUIDE.md#hitting).
 A save is a [roll to resist harm](PLAYER-GUIDE.md#saving-throws).
 
 - A **half-giant** is [a large target](PLAYER-GUIDE.md#size). Many weapons do more damage to one, but Hold Person, Charm Person and cahulaks don't work.
 - An **elf** can't be brought back by [Raise Dead](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead). In Wake of the Ravager, Bloodletter counts as a long sword for an elf's bonus.
-- A **thri-kreen** has four claws of 1d4 and a bite of 1d4+1 each round, and all of them cut. A weapon in hand takes the claws' place.
+- A **thri-kreen** has four claws of 1d4 and a bite of 1d4+1 each round. The claws and the bite all cut, as a blade does. A weapon in hand takes the claws' place.
   From level 5 the bite paralyses for 2d8 rounds unless the victim saves. From level 7 a thri-kreen dodges 60% of the missiles that would hit.
-  It throws a chatkcha once more a round. It can't wear cloaks, belts, boots, rings or any armour except the [Chitinward](ITEMS.md#the-chitinward).
+  With a chatkcha it attacks once more a round. It can't wear cloaks, belts, boots, rings or any armour except the [Chitinward](ITEMS.md#the-chitinward).
 
 A tick shows a class that the race can take.
 
@@ -172,13 +172,15 @@ A new age changes the scores for good, and the changes add up:
 - **Venerable** characters have white hair, −1 STR, DEX and CON, and +1 INT and WIS. A thri-kreen has only this age, and loses 1 STR and 1 DEX.
   Dwarves, muls and thri-kreen have no hair to turn grey.
 
-The inventory and the Loader's Characters tab show a character's age. The tab and the wide inventory also show the
+The inventory and the Loader's Characters tab show a character's age. The tab, and the inventory in Dark Sun Recompiled's wide view, also show the
 [birthday](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), on which the character turns a year older. If the clock jumps more than two days at
 once, the birthdays in between don't count. Only the caravan to the Jann is different: a birthday on the way counts.
 
 **Haste can kill.** It is a shock to the body, and everyone it speeds up must survive it. The chance depends on CON: 85% at 13, 88% at 14,
-90% at 15, 95% at 16, 97% at 17 and 99% from 18 to 24. At 25 it is certain. A party member who survives is a year older. Restore Youth
-takes back the years that magic added, but carries the same risk.
+90% at 15, 95% at 16, 97% at 17 and 99% from 18 to 24. At 25 it is certain. A party member who survives is a year older.
+
+Restore Youth takes back years that magic added, up to one for each level of the caster. The character must survive the same shock, or die.
+If magic has added no years, nothing happens.
 
 ### More than one class
 
@@ -187,46 +189,46 @@ A character who isn't human can take two or three classes at once, but never the
 
 | Classes | What it gives | What it may use | Races |
 |---|---|---|---|
-| cleric/fighter | A cleric's spells of its sphere; a fighter's THAC0 and weapon spec. | Any armour and shield; its sphere's weapons. | dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen |
+| cleric/fighter | A cleric's spells of its sphere; a fighter's THAC0 and weapon specs. | Any armour and shield; its sphere's weapons. | dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen |
 | cleric/preserver | A cleric's spells of its sphere; a preserver's spells. | Any armour and shield; its sphere's weapons. No preserver spells in armour. | elf, half-elf |
 | cleric/psionicist | A cleric's spells of its sphere; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. | dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen |
-| cleric/ranger | A cleric's spells of its sphere; a ranger's bow, two weapons and hiding outdoors. | Any armour and shield; its sphere's weapons (and a bow). | elf, half-elf, half-giant, halfling, thri-kreen |
+| cleric/ranger | A cleric's spells of its sphere; a ranger's skill at hiding, with the bow and with two weapons. | Any armour and shield; its sphere's weapons (and a bow). | elf, half-elf, half-giant, halfling, thri-kreen |
 | cleric/thief | A cleric's spells of its sphere; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons. No thief skills or backstab in armour heavier than light. | elf, half-elf, halfling, mul |
-| druid/fighter | A druid's spells; a fighter's THAC0 and weapon spec. | No armour or shield; any non-gladiator weapon. | half-elf, halfling, mul, thri-kreen |
-| druid/preserver | A druid's spells; a preserver's spells. | No armour or shield; a druid's weapons. | half-elf |
-| druid/psionicist | A druid's spells; a psionicist's powers. | No armour or shield; a psionicist's weapons. | half-elf, halfling, mul, thri-kreen |
-| druid/thief | A druid's spells; a thief's skills and backstab. | No armour or shield; any non-gladiator weapon. | half-elf, halfling, mul |
-| fighter/preserver | A fighter's THAC0 and weapon spec; a preserver's spells. | Any armour and shield; any non-gladiator weapon. No preserver spells in armour. | elf, half-elf |
-| fighter/psionicist | A fighter's THAC0 and weapon spec; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons. | dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen |
-| fighter/thief | A fighter's THAC0 and weapon spec; a thief's skills and backstab. | Any armour; leather shields only; any non-gladiator weapon. No thief skills or backstab in armour heavier than light. | dwarf, elf, half-elf, halfling, mul |
+| druid/fighter | A druid's spells; a fighter's THAC0 and weapon specs. | No shield, and no armour except magic robes; any weapon but the double spear and trikal. | half-elf, halfling, mul, thri-kreen |
+| druid/preserver | A druid's spells; a preserver's spells. | No shield, and no armour except magic robes; a druid's weapons. | half-elf |
+| druid/psionicist | A druid's spells; a psionicist's powers. | No shield, and no armour except magic robes; a psionicist's weapons. | half-elf, halfling, mul, thri-kreen |
+| druid/thief | A druid's spells; a thief's skills and backstab. | No shield, and no armour except magic robes; any weapon but the double spear and trikal. | half-elf, halfling, mul |
+| fighter/preserver | A fighter's THAC0 and weapon specs; a preserver's spells. | Any armour and shield; any weapon but the double spear and trikal. No preserver spells in armour. | elf, half-elf |
+| fighter/psionicist | A fighter's THAC0 and weapon specs; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons. | dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen |
+| fighter/thief | A fighter's THAC0 and weapon specs; a thief's skills and backstab. | Any armour; leather shields only; any weapon but the double spear and trikal. No thief skills or backstab in armour heavier than light. | dwarf, elf, half-elf, halfling, mul |
 | preserver/psionicist | A preserver's spells; a psionicist's powers. | Light armour only; no shield; a psionicist's weapons. No preserver spells in armour. | elf, half-elf |
-| preserver/ranger | A preserver's spells; a ranger's bow, two weapons and hiding outdoors. | Any armour and shield; any non-gladiator weapon. No preserver spells in armour. | elf, half-elf |
-| preserver/thief | A preserver's spells; a thief's skills and backstab. | Light armour only; no shield; any non-gladiator weapon but a javelin. No preserver spells in armour. | elf, half-elf |
-| psionicist/ranger | A psionicist's powers; a ranger's bow, two weapons and hiding outdoors. | Light armour only; a leather shield; a psionicist's weapons. | elf, half-elf, half-giant, halfling, thri-kreen |
+| preserver/ranger | A preserver's spells; a ranger's skill at hiding, with the bow and with two weapons. | Any armour and shield; any weapon but the double spear and trikal. No preserver spells in armour. | elf, half-elf |
+| preserver/thief | A preserver's spells; a thief's skills and backstab. | Light armour only; no shield; any weapon but the double spear, trikal and javelin. No preserver spells in armour. | elf, half-elf |
+| psionicist/ranger | A psionicist's powers; a ranger's skill at hiding, with the bow and with two weapons. | Light armour only; a leather shield; a psionicist's weapons. | elf, half-elf, half-giant, halfling, thri-kreen |
 | psionicist/thief | A psionicist's powers; a thief's skills and backstab. | Light armour only; no shield; a psionicist's weapons. | dwarf, elf, half-elf, halfling, mul |
-| ranger/thief | A ranger's bow, two weapons and hiding outdoors; a thief's skills and backstab. | Any armour; leather shields only; any non-gladiator weapon. No thief skills or backstab in armour heavier than light. | elf, half-elf, halfling |
-| cleric/fighter/preserver | A cleric's spells of its sphere; a fighter's THAC0 and weapon spec; a preserver's spells. | Any armour and shield; its sphere's weapons. No preserver spells in armour. | elf, half-elf |
-| cleric/fighter/psionicist | A cleric's spells of its sphere; a fighter's THAC0 and weapon spec; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. | dwarf, elf, half-elf, thri-kreen |
-| cleric/fighter/thief | A cleric's spells of its sphere; a fighter's THAC0 and weapon spec; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons. No thief skills or backstab in armour heavier than light. | elf, half-elf, mul |
+| ranger/thief | A ranger's bow, two weapons and hiding outdoors; a thief's skills and backstab. | Any armour; leather shields only; any weapon but the double spear and trikal. No thief skills or backstab in armour heavier than light. | elf, half-elf, halfling |
+| cleric/fighter/preserver | A cleric's spells of its sphere; a fighter's THAC0 and weapon specs; a preserver's spells. | Any armour and shield; its sphere's weapons. No preserver spells in armour. | elf, half-elf |
+| cleric/fighter/psionicist | A cleric's spells of its sphere; a fighter's THAC0 and weapon specs; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. | dwarf, elf, half-elf, thri-kreen |
+| cleric/fighter/thief | A cleric's spells of its sphere; a fighter's THAC0 and weapon specs; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons. No thief skills or backstab in armour heavier than light. | elf, half-elf, mul |
 | cleric/preserver/psionicist | A cleric's spells of its sphere; a preserver's spells; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. No preserver spells in armour. | elf, half-elf |
-| cleric/preserver/ranger | A cleric's spells of its sphere; a preserver's spells; a ranger's bow, two weapons and hiding outdoors. | Any armour and shield; its sphere's weapons (and a bow). No preserver spells in armour. | elf, half-elf |
+| cleric/preserver/ranger | A cleric's spells of its sphere; a preserver's spells; a ranger's skill at hiding, with the bow and with two weapons. | Any armour and shield; its sphere's weapons (and a bow). No preserver spells in armour. | elf, half-elf |
 | cleric/preserver/thief | A cleric's spells of its sphere; a preserver's spells; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons. No preserver spells in armour; no thief skills or backstab in armour heavier than light. | elf, half-elf |
-| cleric/psionicist/ranger | A cleric's spells of its sphere; a psionicist's powers; a ranger's bow, two weapons and hiding outdoors. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. | elf, half-elf, thri-kreen |
+| cleric/psionicist/ranger | A cleric's spells of its sphere; a psionicist's powers; a ranger's skill at hiding, with the bow and with two weapons. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. | elf, half-elf, thri-kreen |
 | cleric/psionicist/thief | A cleric's spells of its sphere; a psionicist's powers; a thief's skills and backstab. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. | elf, half-elf |
-| cleric/ranger/thief | A cleric's spells of its sphere; a ranger's bow, two weapons and hiding outdoors; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons (and a bow). No thief skills or backstab in armour heavier than light. | elf, half-elf |
-| druid/fighter/preserver | A druid's spells; a fighter's THAC0 and weapon spec; a preserver's spells. | No armour or shield; any non-gladiator weapon. | half-elf |
-| druid/fighter/psionicist | A druid's spells; a fighter's THAC0 and weapon spec; a psionicist's powers. | No armour or shield; a psionicist's weapons. | half-elf, thri-kreen |
-| druid/fighter/thief | A druid's spells; a fighter's THAC0 and weapon spec; a thief's skills and backstab. | No armour or shield; any non-gladiator weapon. | half-elf, mul |
-| druid/preserver/psionicist | A druid's spells; a preserver's spells; a psionicist's powers. | No armour or shield; a psionicist's weapons. | half-elf |
-| druid/preserver/thief | A druid's spells; a preserver's spells; a thief's skills and backstab. | No armour or shield; any non-gladiator weapon. | half-elf |
-| druid/psionicist/thief | A druid's spells; a psionicist's powers; a thief's skills and backstab. | No armour or shield; a psionicist's weapons. | half-elf |
-| fighter/preserver/psionicist | A fighter's THAC0 and weapon spec; a preserver's spells; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons. No preserver spells in armour. | elf, half-elf |
-| fighter/preserver/thief | A fighter's THAC0 and weapon spec; a preserver's spells; a thief's skills and backstab. | Any armour; leather shields only; any non-gladiator weapon. No preserver spells in armour; no thief skills or backstab in armour heavier than light. | elf, half-elf |
-| fighter/psionicist/thief | A fighter's THAC0 and weapon spec; a psionicist's powers; a thief's skills and backstab. | Light armour only; a leather shield; a psionicist's weapons. | dwarf, elf, half-elf, halfling, mul |
-| preserver/psionicist/ranger | A preserver's spells; a psionicist's powers; a ranger's bow, two weapons and hiding outdoors. | Light armour only; a leather shield; a psionicist's weapons. No preserver spells in armour. | elf, half-elf |
+| cleric/ranger/thief | A cleric's spells of its sphere; a ranger's skill at hiding, with the bow and with two weapons; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons (and a bow). No thief skills or backstab in armour heavier than light. | elf, half-elf |
+| druid/fighter/preserver | A druid's spells; a fighter's THAC0 and weapon specs; a preserver's spells. | No shield, and no armour except magic robes; any weapon but the double spear and trikal. | half-elf |
+| druid/fighter/psionicist | A druid's spells; a fighter's THAC0 and weapon specs; a psionicist's powers. | No shield, and no armour except magic robes; a psionicist's weapons. | half-elf, thri-kreen |
+| druid/fighter/thief | A druid's spells; a fighter's THAC0 and weapon specs; a thief's skills and backstab. | No shield, and no armour except magic robes; any weapon but the double spear and trikal. | half-elf, mul |
+| druid/preserver/psionicist | A druid's spells; a preserver's spells; a psionicist's powers. | No shield, and no armour except magic robes; a psionicist's weapons. | half-elf |
+| druid/preserver/thief | A druid's spells; a preserver's spells; a thief's skills and backstab. | No shield, and no armour except magic robes; any weapon but the double spear and trikal. | half-elf |
+| druid/psionicist/thief | A druid's spells; a psionicist's powers; a thief's skills and backstab. | No shield, and no armour except magic robes; a psionicist's weapons. | half-elf |
+| fighter/preserver/psionicist | A fighter's THAC0 and weapon specs; a preserver's spells; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons. No preserver spells in armour. | elf, half-elf |
+| fighter/preserver/thief | A fighter's THAC0 and weapon specs; a preserver's spells; a thief's skills and backstab. | Any armour; leather shields only; any weapon but the double spear and trikal. No preserver spells in armour; no thief skills or backstab in armour heavier than light. | elf, half-elf |
+| fighter/psionicist/thief | A fighter's THAC0 and weapon specs; a psionicist's powers; a thief's skills and backstab. | Light armour only; a leather shield; a psionicist's weapons. | dwarf, elf, half-elf, halfling, mul |
+| preserver/psionicist/ranger | A preserver's spells; a psionicist's powers; a ranger's skill at hiding, with the bow and with two weapons. | Light armour only; a leather shield; a psionicist's weapons. No preserver spells in armour. | elf, half-elf |
 | preserver/psionicist/thief | A preserver's spells; a psionicist's powers; a thief's skills and backstab. | Light armour only; no shield; a psionicist's weapons. No preserver spells in armour. | elf, half-elf |
-| preserver/ranger/thief | A preserver's spells; a ranger's bow, two weapons and hiding outdoors; a thief's skills and backstab. | Any armour; leather shields only; any non-gladiator weapon. No preserver spells in armour; no thief skills or backstab in armour heavier than light. | elf, half-elf |
-| psionicist/ranger/thief | A psionicist's powers; a ranger's bow, two weapons and hiding outdoors; a thief's skills and backstab. | Light armour only; a leather shield; a psionicist's weapons. | elf, half-elf, halfling |
+| preserver/ranger/thief | A preserver's spells; a ranger's skill at hiding, with the bow and with two weapons; a thief's skills and backstab. | Any armour; leather shields only; any weapon but the double spear and trikal. No preserver spells in armour; no thief skills or backstab in armour heavier than light. | elf, half-elf |
+| psionicist/ranger/thief | A psionicist's powers; a ranger's skill at hiding, with the bow and with two weapons; a thief's skills and backstab. | Light armour only; a leather shield; a psionicist's weapons. | elf, half-elf, halfling |
 
 **Humans** have one class at a time, but they can change it twice. From level 3, right-click the portrait and choose **DUAL**.
 Every [prime requisite](#ability-scores) must be 15 or more for the class you have, and 17 or more for the new one. Your
@@ -238,8 +240,9 @@ alignment must suit the new class. The new class must also be from a group that 
 - Psionicist
 - Thief
 
-The new class starts at level 1 with no experience. You keep your hit points, but the old class rests. Its skills, saves, attack
-score, weapon training and kit come back when the new level is **higher** than the old one. The old class never rises again.
+The new class starts at level 1 with no experience. You keep your hit points, but the old class rests. Its skills, saves, THAC0,
+weapon specs, kit and other abilities come back when the new class's level is **higher** than the old one's. The old class never
+rises again. A resting psionicist can still use the powers they know, but only as a level 1 psionicist.
 Change as soon as you reach the level you want, because experience past it [is wasted](#xp-stops-at-the-cap). You keep your kit,
 or choose one if you have none. [Some kits rule out some classes](KITS.md#kits-that-rule-out-classes-and-each-other).
 
@@ -254,7 +257,7 @@ and, for a cleric, druid or ranger, a sphere. Then up to four windows follow, on
 2. **PICK A PSIONIC POWER**, for everyone. Pick four powers of your discipline. You can use all four from the start, and you know Mind Blank as well.
    A psionicist picks from all three disciplines: six powers at level 2, ten at level 3 and seventeen at level 7.
 3. **PICK A SPECIES ENEMY**, for a [ranger](#species-enemies).
-4. **A weapon to train in**, for warriors and a few kits ([who picks what](WEAPON-SPECS.md#who-picks-what)).
+4. **A weapon spec**, for warriors and a few kits ([who picks what](WEAPON-SPECS.md#who-picks-what)).
 
 If you click **EXIT** twice in the first two windows, the game picks the rest for you. In Dark Sun Recompiled's wide view, the
 buttons **SPELLS**, **PSIONICS** and **WEAPONS** let you make those picks before DONE.
@@ -262,16 +265,16 @@ A ranger's species enemy always comes after it. A diamond on a button means that
 made, and another click starts them over. **EDIT** on a finished character keeps the powers if race, classes, kit and discipline
 stay the same.
 
-![Standard and wide creation screens](docs/wide-creation-sl.png)
+![The screen for making characters, in the game's own picture and in Dark Sun Recompiled's wide view](docs/wide-creation-sl.png)
 
 ### The game's own party
 
-**START GAME** with no party of your own gives you Shattered Lands' four adventurers. The mod adds training, gear and kits to them.
-Wake of the Ravager has [four of its own](RAVAGER.md#the-sequels-own-party).
+**START GAME** with no party of your own gives you Shattered Lands' four adventurers. The mod adds weapon specs, gear and kits to them.
+Wake of the Ravager gives you [four other adventurers](RAVAGER.md#the-sequels-own-party).
 
-- **Gerakis** is a half-giant gladiator. He holds a bone gythka in his right hand and a long sword in his left, and he is trained in both. He also gets leather armour for the chest and legs, a sling, and Wild Fighting, as [a Wild Fury](KITS.md#wild-fury) has it.
-- **K'ratchek** is a thri-kreen fighter, druid and psionicist, trained in the chatkcha. Her spells and powers work like [a Wasteland Seer's](KITS.md#wasteland-seer).
-- **Cermak** is a human preserver who used to be a gladiator, and he is [an Arcanist](KITS.md#arcanist). His training in the long sword and the axe comes back with his gladiator levels.
+- **Gerakis** is a half-giant gladiator. He holds a bone gythka in his right hand and a long sword in his left, and he has weapon specs for both. He also gets leather armour for the chest and legs, a sling, and Wild Fighting, as [a Wild Fury](KITS.md#wild-fury) has it.
+- **K'ratchek** is a thri-kreen fighter, druid and psionicist, with a weapon spec for the chatkcha. Her spells and powers work like [a Wasteland Seer's](KITS.md#wasteland-seer).
+- **Cermak** is a human preserver who used to be a gladiator, and he is [an Arcanist](KITS.md#arcanist). His weapon specs for the long sword and the axe come back with his gladiator levels.
 - **Cilla** is an elf preserver, druid and thief. A druid can't wear her leather armour, so she knows the spell Armor. Daylight never halves her chance to hide.
 
 ![Cilla's Armor spell](docs/default-party-armor.png)
@@ -282,6 +285,12 @@ Wake of the Ravager has [four of its own](RAVAGER.md#the-sequels-own-party).
 
 Under each class's name stand its [hit die](#hit-points), its [prime requisites](#ability-scores) and the races that can take it.
 
+Each class has a table of its levels. **XP** is the total you need to reach the level, and [THAC0](#thac0-by-level) is before STR, DEX,
+weapons and magic. **Attacks** are those in one round, and 3/2 means three attacks in two rounds. A **chosen weapon** is one that you have
+as a weapon spec. **Better saves** means that you [resist](PLAYER-GUIDE.md#saving-throws) some or all dangers more often. The highest levels
+are for a character with one class. With two or three classes [they are lower](#xp-stops-at-the-cap), and each class goes by the level it
+has reached.
+
 ### What each class may use
 
 The game must allow an item to at least one of the character's classes. After that the limits below count for every class, and the
@@ -289,21 +298,21 @@ strictest wins.
 
 | Class | Armour and helms | Shields | Weapons |
 |---|---|---|---|
-| Fighter | any | any | every one but double spears and trikals (gladiators' alone) |
+| Fighter | any | any | every one but double spears and trikals, which only gladiators can use |
 | Gladiator | any | any | every one |
-| Ranger | any (light only to fight with two weapons without penalty) | any | every one but double spears and trikals |
-| Psionicist, whatever its other classes | light only (leather, hide, silk) | none alone; leather with a fighter, gladiator, ranger or cleric class | daggers, darts, clubs, chatkchas, bows, bone and obsidian short swords; with another class, also the maces, metal short sword and slings its lists allow |
-| Thief | light only; with a warrior or cleric class, as that class allows, but no thief skills in heavier armour | leather ones only; with another class, only if that class is fighter, gladiator, ranger or cleric | every one but javelins, double spears and trikals; with another class, as its classes allow |
+| Ranger | any, but only light armour or none lets a ranger fight with two weapons without a penalty | any | every one but double spears and trikals |
+| Psionicist, whatever its other classes | light only (leather, hide, silk) | none. With a fighter, gladiator, ranger or cleric class too, leather ones | daggers, darts, clubs, chatkchas, bows, bone and obsidian short swords; with another class, also maces, metal short swords and slings if that class can use them |
+| Thief | light only. A thief who is also a warrior or a cleric can wear what that class allows, but has no thief skills in heavier armour | leather ones only. A thief with another class can use them only if that class is fighter, gladiator, ranger or cleric | every one but javelins, double spears and trikals; with another class, see [the table of combinations](#more-than-one-class) |
 | Preserver, one class | none | none | daggers, darts, quarterstaffs, slings, staff slings |
 | Druid | none but the mod's magic robes | none | every one but great axes, two-handed swords, double spears and trikals |
-| Cleric | any | any | its sphere's: [weapons by sphere](#cleric) lists them |
+| Cleric | any | any | those that its sphere allows ([weapons by sphere](#cleric)) |
 
 - A **ranger** can always use a bow, except a Seeker whose sphere forbids it.
 - A **preserver** with another class can wear the armour that class allows, but can't cast preserver spells in it. A helm counts as
   armour, but shields, robes and Bracers of Defense don't. Armour never stops priest spells, so a preserver who is also a cleric or
   a ranger still casts those. A human who changed class to or from preserver follows the same rules.
 - A **thief** in armour heavier than leather, hide or silk has no thief skills and no backstab. An Assassin or a Shinobi can't wear such armour at all.
-- A **human who changed class** goes by the new class. Once the old class is back, its weapon training counts again. A former warrior who is
+- A **human who changed class** goes by the new class. Once the old class is back, its weapon specs count again. A former warrior who is
   now a thief or a preserver can then wear heavy armour again, and so can a former cleric who is now a thief, but the limits above still count
   in it. Such a thief can use any shield too.
 
@@ -330,41 +339,113 @@ left behind.
 The Loader's switch *Fuller starting gear*, on by default, fills the gaps: a weapon in hand, a sling, and leather armour where the class can
 wear it. A Stalker, an Assassin and a Shinobi get a cloak too. An air cleric's weapon is an obsidian dagger and a fire cleric's an obsidian mace.
 Clerics of fire and earth get a chatkcha to throw, and those of water nothing. A preserver with other classes starts without armour, to be able
-to cast. A thri-kreen gets nothing more. [A kit can change the gear](KITS.md#starting-gear), and Wake of the Ravager hands out items of its own.
+to cast. A thri-kreen gets nothing more. [A kit can change the gear](KITS.md#starting-gear), and Wake of the Ravager gives some other items.
 
 ### Fighter
 
 *d10 · STR · any race*
 
-**How it plays.** The steadiest front-liner: any armour, any shield, any non-gladiator weapon, the
-best THAC0, and it masters its weapon spec. Choose your weapon specialization with care: fighters
-increase in skill with their weapon as they level.
+**How it plays.** The steadiest front-line warrior, with any armour, any shield and the best THAC0. A fighter
+specializes in one kind of weapon and gets better with it at 5th and 9th level, so choose it with care. Any
+weapon but the double spear and trikal.
 
-More: [fighter kits](KITS.md#fighter-kits), [fighting with two weapons](PLAYER-GUIDE.md#two-weapons).
+**As you gain levels.** With one class, a fighter can reach level 10 in Shattered Lands and level 30 in Wake of the Ravager.
+
+| Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
+|---|---|---|---|---|---|
+| 1 | 0 | 20 | 3/2 | 1 | You choose one weapon spec and are **specialized** in it: +1 to hit and +2 damage with that weapon. |
+| 2 | 2,000 | 19 | 3/2 | 1 | |
+| 3 | 4,000 | 18 | 3/2 | 1 | Your saves get better. |
+| 4 | 8,000 | 17 | 3/2 | 1 | |
+| 5 | 16,000 | 16 | 3/2 | 1 | You reach **mastery** with your chosen weapon: +3 to hit and +3 damage, instead of +1 and +2. Your saves get better. |
+| 6 | 32,000 | 15 | 3/2 | 1 | |
+| 7 | 64,000 | 14 | 2 | 3/2 | Your saves get better. |
+| 8 | 125,000 | 13 | 2 | 3/2 | |
+| 9 | 250,000 | 12 | 3 | 3/2 | You reach **grand mastery** with your chosen weapon: it has [larger damage dice](WEAPON-SPECS.md#grand-masterys-damage), and you attack with it once more a round. Your saves get better. |
+| 10 | 500,000 | 11 | 3 | 3/2 | |
+
+Only Wake of the Ravager has these levels:
+
+| Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
+|---|---|---|---|---|---|
+| 11 | 750,000 | 10 | 3 | 3/2 | Your saves get better. |
+| 12 | 1,000,000 | 9 | 3 | 3/2 | |
+| 13 | 1,250,000 | 8 | 7/2 | 2 | You choose a second weapon spec and are specialized in it: +1 to hit and +2 damage with that weapon. Your saves get better. |
+| 14 | 1,500,000 | 7 | 7/2 | 2 | |
+| 15 | 1,750,000 | 6 | 7/2 | 2 | Your saves get better. |
+| 16 | 2,000,000 | 5 | 7/2 | 2 | |
+| 17 | 2,250,000 | 4 | 7/2 | 2 | You reach mastery with your second weapon: +3 to hit and +3 damage, instead of +1 and +2. Your saves get better. |
+| 18 | 2,500,000 | 3 | 7/2 | 2 | |
+| 19 | 2,750,000 | 2 | 7/2 | 2 | |
+| 20 | 3,000,000 | 1 | 7/2 | 2 | |
+| 21 | 3,250,000 | 1 | 7/2 | 2 | You reach grand mastery with your second weapon: it has larger damage dice, and you attack with it once more a round. |
+| 22–30 | 250,000 more for each | 1 | 7/2 | 2 | |
+
+A fighter in Shattered Lands never gets a second weapon spec, because levels stop there before 13. Only a [Myrmidon](KITS.md#myrmidon) has
+two, from the start. From level 13, the chosen weapon in the table is your first one. In melee your
+second choice gives 5/2 attacks from level 13 and 7/2 from level 21. The attacks in the table are those in melee. [Bows and other missile weapons](WEAPON-SPECS.md#attacks-a-round) have
+different rates.
+
+More: [weapon specs](WEAPON-SPECS.md#who-picks-what), [attacks a round](WEAPON-SPECS.md#attacks-a-round),
+[fighting with two weapons](PLAYER-GUIDE.md#two-weapons), [fighter kits](KITS.md#fighter-kits).
 
 **Kits.**
 
 *Myrmidon.* Drilled in a sorcerer-king's legions, where a soldier who falls out of step is left for
 the kanks. Years of orders have left their minds open to any voice that commands.
 
-*Sentinel.* Caravan guards and city-gate wardens who live behind their shields
-and are lost without one, last to give ground. They trust bone and
-obsidian over sorcery, and spells bite them harder for it.
+*Sentinel.* Caravan guards and gate wardens who live behind their shields and are lost without one. They trust
+bone and obsidian over sorcery, and have little defence against it.
 
-*Ravager.* Raiders of the wastes who fight half-naked under the crimson sun, scarred hide hardening
-with every season. They prefer to stay in melee, and have adapted to such combat.
+*Ravager.* Raiders of the wastes who fight half-naked under the crimson sun. Their scarred hides harden with
+every season.
 
 ### Gladiator
 
 *d10 · STR · any race*
 
-**How it plays.** The arena's finest: trained in many weapons rather than one, and they learn to
-adjust their armour for better AC. A gladiator is **always a single class** (a human may still change
-class).
+**How it plays.** The arena's finest, trained in many weapons rather than one. From 5th level, any armour
+protects them better. A gladiator is **always a single class**, but a human may change class later.
 
-Any armour a gladiator wears counts 1 AC better from level 5, and 1 more every five levels after that.
+**As you gain levels.** With one class, a gladiator can reach level 10 in Shattered Lands and level 26 in Wake of the Ravager.
 
-More: [gladiator kits](KITS.md#gladiator-kits).
+| Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
+|---|---|---|---|---|---|
+| 1 | 0 | 20 | 3/2 | 1 | You choose two weapon specs and are **specialized** in both: +1 to hit and +2 damage with those weapons. |
+| 2 | 2,250 | 19 | 3/2 | 1 | |
+| 3 | 4,500 | 18 | 3/2 | 1 | Your saves get better. |
+| 4 | 9,000 | 17 | 3/2 | 1 | |
+| 5 | 18,000 | 16 | 3/2 | 1 | While you wear armour, your AC is 1 better. Your saves get better. |
+| 6 | 36,000 | 15 | 3/2 | 1 | You choose a third weapon spec. |
+| 7 | 75,000 | 14 | 2 | 3/2 | Your saves get better. |
+| 8 | 150,000 | 13 | 2 | 3/2 | |
+| 9 | 300,000 | 12 | 2 | 3/2 | You choose a fourth weapon spec. Your saves get better. |
+| 10 | 600,000 | 11 | 2 | 3/2 | While you wear armour, your AC is 2 better, instead of 1. |
+
+Only Wake of the Ravager has these levels:
+
+| Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
+|---|---|---|---|---|---|
+| 11 | 900,000 | 10 | 2 | 3/2 | Your saves get better. |
+| 12 | 1,200,000 | 9 | 2 | 3/2 | |
+| 13 | 1,500,000 | 8 | 5/2 | 2 | You choose a fifth weapon spec. Your saves get better. |
+| 14 | 1,800,000 | 7 | 5/2 | 2 | |
+| 15 | 2,100,000 | 6 | 5/2 | 2 | While you wear armour, your AC is 3 better, instead of 2. Your saves get better. |
+| 16 | 2,400,000 | 5 | 5/2 | 2 | |
+| 17 | 2,700,000 | 4 | 5/2 | 2 | You choose a sixth weapon spec. Your saves get better. |
+| 18 | 3,000,000 | 3 | 5/2 | 2 | |
+| 19 | 3,300,000 | 2 | 5/2 | 2 | |
+| 20 | 3,600,000 | 1 | 5/2 | 2 | While you wear armour, your AC is 4 better, instead of 3. |
+| 21 | 3,900,000 | 1 | 5/2 | 2 | You choose a seventh weapon spec. |
+| 22–24 | 300,000 more for each | 1 | 5/2 | 2 | |
+| 25 | 5,100,000 | 1 | 5/2 | 2 | You choose an eighth weapon spec. While you wear armour, your AC is 5 better, instead of 4. |
+| 26 | 5,400,000 | 1 | 5/2 | 2 | |
+
+The AC bonus counts while you wear armour on your chest, arms, legs or head. A shield, bracers or a robe alone doesn't bring it. Gladiators never reach mastery, which only fighters have. The attacks in the table are those in
+melee. [Bows and other missile weapons](WEAPON-SPECS.md#attacks-a-round) have different rates.
+
+More: [weapon specs](WEAPON-SPECS.md#who-picks-what), [attacks a round](WEAPON-SPECS.md#attacks-a-round),
+[lotulis, double spear and trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal), [gladiator kits](KITS.md#gladiator-kits).
 
 **Kits.**
 
@@ -377,20 +458,56 @@ count the blows. They have no use for a shield, nor for a weapon so heavy it
 needs both hands.
 
 *Brute.* Pit fighters bought for size and fed for strength, swinging great axes
-and mauls that end a bout in one blow. Anything smaller looks like a toy in
+that can end a bout in one blow. Anything smaller looks like a toy in
 their hands, and they treat it like one.
 
 ### Ranger
 
-*d10 · STR, DEX, WIS · elf, half-elf, half-giant, halfling, human, thri-kreen · good
-alignment*
+*d10 · STR, DEX, WIS · not dwarf or mul · good alignment*
 
-**How it plays.** A warrior of the wastes: expert with the bow and their selected weapon. Rangers
-can wield two weapons with no penalty in light armour. They hide and move silently under the open sky
-to strike from behind, and learn priest spells later on. Each has +4 to hit one kind of foe. Any non-gladiator weapon
-and any armour.
+**How it plays.** A warrior of the wastes, expert with the bow and with one other weapon you choose. Rangers
+can fight with two weapons at no penalty in light armour. They hide, move silently and strike from behind,
+but indoors they hide only half as well. They learn priest spells from 8th level and have +4 to hit one kind of foe. Any armour,
+and any weapon but the double spear and trikal.
 
-More: [species enemies](#species-enemies), [ranger kits](KITS.md#ranger-kits), [hiding indoors and outside](PLAYER-GUIDE.md#hiding-in-shadows), [priest spells](MAGIC.md#spell-slots).
+**As you gain levels.** With one class, a ranger can reach level 10 in Shattered Lands and level 26 in Wake of the Ravager. You [hide and move
+silently](PLAYER-GUIDE.md#hiding-in-shadows) as well as a thief of the same level.
+
+| Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
+|---|---|---|---|---|---|
+| 1 | 0 | 20 | 3/2 | 1 | You choose one weapon spec. It gives you more attacks with that weapon, but no bonus to hit or damage. You also have a weapon spec for the bow, which lets you shoot faster from level 7. You have +4 to hit your [species enemy](#species-enemies). You can hide and move silently. |
+| 2 | 2,250 | 19 | 3/2 | 1 | |
+| 3 | 4,500 | 18 | 3/2 | 1 | Your saves get better. |
+| 4 | 9,000 | 17 | 3/2 | 1 | |
+| 5 | 18,000 | 16 | 3/2 | 1 | Your saves get better. |
+| 6 | 36,000 | 15 | 3/2 | 1 | |
+| 7 | 75,000 | 14 | 2 | 3/2 | You shoot a bow 3 times a round, instead of 2. Your saves get better. |
+| 8 | 150,000 | 13 | 2 | 3/2 | You can cast priest spells of level 1. |
+| 9 | 300,000 | 12 | 2 | 3/2 | Your saves get better. |
+| 10 | 600,000 | 11 | 2 | 3/2 | You can cast priest spells of level 2. |
+
+Only Wake of the Ravager has these levels:
+
+| Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
+|---|---|---|---|---|---|
+| 11 | 900,000 | 10 | 2 | 3/2 | Your saves get better. |
+| 12 | 1,200,000 | 9 | 2 | 3/2 | You can cast priest spells of level 3. |
+| 13 | 1,500,000 | 8 | 5/2 | 2 | You shoot a bow 4 times a round, instead of 3. Your saves get better. |
+| 14 | 1,800,000 | 7 | 5/2 | 2 | |
+| 15 | 2,100,000 | 6 | 5/2 | 2 | Your saves get better. |
+| 16 | 2,400,000 | 5 | 5/2 | 2 | You get new spell slots for the last time. |
+| 17 | 2,700,000 | 4 | 5/2 | 2 | Your saves get better. |
+| 18 | 3,000,000 | 3 | 5/2 | 2 | |
+| 19 | 3,300,000 | 2 | 5/2 | 2 | |
+| 20 | 3,600,000 | 1 | 5/2 | 2 | |
+| 21 | 3,900,000 | 1 | 5/2 | 2 | |
+| 22–26 | 300,000 more for each | 1 | 5/2 | 2 | |
+
+The attacks in the table are those in melee. A [Seeker](KITS.md#seeker) has the weapon spec for the bow only by choosing it. A ranger [casts as a priest](MAGIC.md#how-spells-work) 7 levels lower, and never above level 9. A Seeker and a Justifier
+[have other limits](KITS.md#ranger-kits).
+
+More: [species enemies](#species-enemies), [weapon specs](WEAPON-SPECS.md#who-picks-what), [hiding indoors and outside](PLAYER-GUIDE.md#hiding-in-shadows),
+[seeing in the dark](PLAYER-GUIDE.md#hitting), [spell slots](MAGIC.md#spell-slots), [priest spells](MAGIC.md#spell-lists), [ranger kits](KITS.md#ranger-kits).
 
 **Kits.**
 
@@ -398,14 +515,11 @@ More: [species enemies](#species-enemies), [ranger kits](KITS.md#ranger-kits), [
 where no one is watching and striking before anyone knows they are there. Heavy
 armour would only slow them down and give them away.
 
-*Justifier.* Hunters hired to deal with whatever is too dangerous for anyone else: a tribe's
-chieftain, a defiler's lair, a beast that has emptied a village. They train their weapons to a
-killer's edge and leave prayers last.
+*Justifier.* Hunters hired to deal with whatever is too dangerous for anyone else: a tribe's chieftain, a
+defiler's lair, a beast that has emptied a village. They learn to kill first, and their prayers come late.
 
-*Seeker.* Wanderers on a lifelong pilgrimage through the wastes, looking for
-the spirit that still lives in Athas's broken land. As they come to understand
-it, the elements begin to answer them, though only through the arms a priest
-would carry.
+*Seeker.* Wanderers on a lifelong pilgrimage through the wastes, looking for the spirit that still lives in
+Athas's broken land. As they come to understand it, the elements begin to answer them.
 
 #### Species enemies
 
@@ -434,20 +548,62 @@ the window opens on the map after you load a game. Click **EXIT** twice to put i
 
 *d6 · DEX · not half-giant or thri-kreen*
 
-**How it plays.** Thieves are able to pick locks, disarm traps and pick pockets; in combat, thieves
-will attempt to remain unnoticed to backstab their enemies. Any non-gladiator weapon but a javelin; light armour only (leather,
-hide or silk) and leather shields.
+**How it plays.** Thieves pick locks, disarm traps and pick pockets. In a fight they stay out of sight and
+backstab their enemies. Light armour only (leather, hide or silk), with a leather shield. Any weapon but the
+double spear, trikal and javelin.
 
-More: [thief kits](KITS.md#thief-kits), [pockets, traps and locks](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), [backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs), [a thief's illusions in Wake of the Ravager](MAGIC.md#spell-slots).
+**As you gain levels.** With one class, a thief can reach level 13 in Shattered Lands and level 28 in Wake of the Ravager. Your
+[thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) get better as you gain levels. The last ones improve at level 17.
+
+| Level | XP | THAC0 | Backstab | What is new |
+|---|---|---|---|---|
+| 1 | 0 | 20 | ×2 | You have all [the thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) except reading languages. |
+| 2 | 1,250 | 20 | ×2 | |
+| 3 | 2,500 | 19 | ×2 | |
+| 4 | 5,000 | 19 | ×2 | You can try to read languages. |
+| 5 | 10,000 | 18 | ×3 | Your saves get better. |
+| 6 | 20,000 | 18 | ×3 | |
+| 7 | 40,000 | 17 | ×3 | |
+| 8 | 70,000 | 17 | ×3 | |
+| 9 | 110,000 | 16 | ×4 | Your saves get better. |
+| 10 | 160,000 | 16 | ×4 | |
+| 11 | 220,000 | 15 | ×4 | |
+| 12 | 440,000 | 15 | ×4 | |
+| 13 | 660,000 | 14 | ×5 | Your saves get better. |
+
+Only Wake of the Ravager has these levels:
+
+| Level | XP | THAC0 | Backstab | What is new |
+|---|---|---|---|---|
+| 14 | 880,000 | 14 | ×5 | |
+| 15 | 1,100,000 | 13 | ×5 | |
+| 16 | 1,320,000 | 13 | ×5 | |
+| 17 | 1,540,000 | 12 | ×5 | Your thief skills get better for the last time. Your saves get better. |
+| 18 | 1,760,000 | 12 | ×5 | |
+| 19 | 1,980,000 | 11 | ×5 | |
+| 20 | 2,200,000 | 11 | ×5 | |
+| 21 | 2,500,000 | 11 | ×5 | You can cast illusions of levels 1 and 2. Your saves get better. |
+| 22 | 2,800,000 | 11 | ×5 | You can cast illusions of level 3. |
+| 23 | 3,150,000 | 11 | ×5 | You can cast illusions of level 4. |
+| 24 | 3,500,000 | 11 | ×5 | |
+| 25 | 3,900,000 | 11 | ×5 | You can cast illusions of level 5. |
+| 26 | 4,300,000 | 11 | ×5 | |
+| 27 | 4,750,000 | 11 | ×5 | You can cast illusions of level 6. |
+| 28 | 5,200,000 | 11 | ×5 | |
+
+Backstab shows how many times [the weapon's dice](PLAYER-GUIDE.md#from-behind-and-backstabs) count. From thief level 21 you learn one
+[illusion](MAGIC.md#spell-slots), a wizard spell, at each new level. A Shinobi, and a thief who is also a preserver, have rules of their own there.
+
+More: [pockets, traps and locks](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), [backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs),
+[hiding](PLAYER-GUIDE.md#hiding-in-shadows), [seeing in the dark](PLAYER-GUIDE.md#hitting), [thief kits](KITS.md#thief-kits).
 
 **Kits.**
 
-*Swashbuckler.* Swaggering rogues of the merchant houses and the elven markets, as handy with a
-blade as any soldier. Their luck is another matter: a lock that opens for them one day sticks the
-next, and every try at a thief's craft may go a little or a lot worse.
+*Swashbuckler.* Swaggering rogues of the merchant houses and the elven markets, as handy with a blade as any
+soldier. Their luck comes and goes: a lock that opens for them one day sticks the next.
 
 *Assassin.* Knives for hire in the templars' cities, where a noble house pays
-well to see a rival fall. They leave locks and purses to lesser thieves.
+well to see a rival fall. They never cared much for locks and purses.
 
 *Shinobi.* Spies trained in secret by the Veiled Alliance, who carry a few spells beside their
 knives. Their masters teach them only what they need. They learn from a scroll only if they can make
@@ -458,12 +614,46 @@ under its kit ([the Effects screen's kit line](KITS.md#the-kits-in-play)).
 
 *d4 · INT · elf, half-elf, human*
 
-**How it plays.** The strongest magic and the weakest body: no armour, few weapons, a d4 hit die. If
-hit in a round, the preserver is [unable to cast](PLAYER-GUIDE.md#initiative) that round. Its spells are chosen at
-character creation, and at every level up. Preservers may also learn new spells from scrolls found
-around Athas. No armour or shield; daggers, darts, quarterstaffs, slings and staff slings.
+**How it plays.** The strongest magic and the weakest body. You choose spells when you make a preserver and
+again at every level up. Preservers also learn spells from scrolls found around Athas. A preserver who is hit
+[can't cast](PLAYER-GUIDE.md#initiative) for the rest of the round. No armour or shield. Daggers, darts,
+quarterstaffs, slings and staff slings only.
 
-More: [preserver kits](KITS.md#preserver-kits), [learning spells](MAGIC.md#learning-preserver-spells).
+**As you gain levels.** With one class, a preserver can reach level 11 in Shattered Lands and level 25 in Wake of the Ravager. At every new level you
+learn one more spell of your choice and [cast more often](MAGIC.md#spell-slots).
+
+| Level | XP | THAC0 | What is new |
+|---|---|---|---|
+| 1 | 0 | 20 | You can cast spells of level 1. |
+| 2 | 2,500 | 20 | |
+| 3 | 5,000 | 20 | You can cast spells of level 2. |
+| 4 | 10,000 | 19 | |
+| 5 | 20,000 | 19 | You can cast spells of level 3. |
+| 6 | 40,000 | 19 | Your saves get better. |
+| 7 | 60,000 | 18 | You can cast spells of level 4. |
+| 8 | 90,000 | 18 | |
+| 9 | 135,000 | 18 | You can cast spells of level 5. |
+| 10 | 250,000 | 17 | |
+| 11 | 375,000 | 17 | Your saves get better. |
+
+Only Wake of the Ravager has these levels:
+
+| Level | XP | THAC0 | What is new |
+|---|---|---|---|
+| 12 | 750,000 | 17 | You can cast spells of level 6. |
+| 13 | 1,125,000 | 16 | |
+| 14 | 1,500,000 | 16 | You can cast spells of level 7. |
+| 15 | 1,875,000 | 16 | |
+| 16 | 2,250,000 | 15 | You can cast spells of level 8. Your saves get better. |
+| 17 | 2,625,000 | 15 | |
+| 18 | 3,000,000 | 15 | You can cast spells of level 9. |
+| 19 | 3,375,000 | 14 | |
+| 20 | 3,750,000 | 14 | You can cast spells of level 10. |
+| 21 | 4,125,000 | 14 | Your saves get better. |
+| 22–25 | 375,000 more for each | 14 | |
+
+More: [learning spells](MAGIC.md#learning-preserver-spells), [spell slots](MAGIC.md#spell-slots), [the spells of each level](MAGIC.md#spell-lists),
+[how spells work](MAGIC.md#how-spells-work), [preserver kits](KITS.md#preserver-kits).
 
 **Kits.**
 
@@ -473,18 +663,16 @@ hold a weapon.
 *Battle Mage.* Preservers of the arena and the legions, where a spell is no use if you are dead before
 you finish it. They keep casting even while bleeding.
 
-*Arcanist.* Scholars of the Veiled Alliance who live for the Art, hoarding
-spells while their bodies wither from years of study in hiding. Their spells
-strike and last as a preserver's a level beyond them.
+*Arcanist.* Scholars of the Veiled Alliance who live for the Art, hoarding spells while their bodies wither
+from years of study in hiding. Their spells are as strong as those of a preserver one level higher.
 
 ### Cleric
 
 *d8 · WIS · any race*
 
-**How it plays.** A priest who follows an elemental sphere (air, earth, fire or water) and is able to
-wear any armour. They have greater access to their elemental sphere and minor access to the Sphere
-of the Cosmos. They receive bonus spell slots based on their WIS score. Each elemental sphere has
-its own limitation for the weapons the priest is able to use.
+**How it plays.** A priest of one element: air, earth, fire or water. Clerics cast that element's spells and
+the common priest spells. A high WIS gives them more spell slots. They can wear any armour, but their element
+limits the weapons they can use.
 
 Every cleric has the common priest spells, called the **Cosmos**. The **sphere** you pick adds the spells of one element:
 
@@ -508,36 +696,104 @@ water's elementals.
 | Fire | obsidian | obsidian long sword, dagger, short sword, mace, axe, great axe and cahulaks; chatkcha; obsidian two-handed sword, lotulis and javelin |
 | Water | bone, wood | bone long sword, dagger, short sword, mace, axe, great axe, polearm, gythka and cahulaks; club; quarterstaff; bow; bone two-handed sword; darts |
 
-More: [cleric kits](KITS.md#cleric-kits), [spells by sphere](MAGIC.md#spell-lists).
+**As you gain levels.** With one class, a cleric can reach level 11 in Shattered Lands and level 30 in Wake of the Ravager. At nearly every new
+level you can [cast more often](MAGIC.md#spell-slots), and you [turn the undead](MAGIC.md#adds-turning-table) more easily up to level 14.
+
+| Level | XP | THAC0 | What is new |
+|---|---|---|---|
+| 1 | 0 | 20 | You can cast spells of level 1 and turn the undead. |
+| 2 | 1,500 | 20 | |
+| 3 | 3,000 | 20 | You can cast spells of level 2. |
+| 4 | 6,000 | 18 | Your saves get better. |
+| 5 | 13,000 | 18 | You can cast spells of level 3. When the party [rests](MAGIC.md#resting), its diseases, curses and paralysis are cured without a spell. In Shattered Lands, a cleric of fire takes no damage from fire. |
+| 6 | 27,500 | 18 | |
+| 7 | 55,000 | 16 | You can cast spells of level 4. Your saves get better. |
+| 8 | 110,000 | 16 | |
+| 9 | 225,000 | 16 | You can cast spells of level 5. |
+| 10 | 450,000 | 14 | Your saves get better. |
+| 11 | 675,000 | 14 | You can cast spells of level 6. |
+
+Only Wake of the Ravager has these levels:
+
+| Level | XP | THAC0 | What is new |
+|---|---|---|---|
+| 12 | 900,000 | 14 | |
+| 13 | 1,125,000 | 12 | Your saves get better. |
+| 14 | 1,350,000 | 12 | You can cast spells of level 7. Turn Undead gets better for the last time. |
+| 15 | 1,575,000 | 12 | |
+| 16 | 1,800,000 | 10 | Your saves get better. |
+| 17 | 2,025,000 | 10 | |
+| 18 | 2,250,000 | 10 | |
+| 19 | 2,475,000 | 8 | Your saves get better. |
+| 20 | 2,700,000 | 8 | You can cast spells of level 8. |
+| 21 | 2,925,000 | 8 | |
+| 22 | 3,150,000 | 8 | |
+| 23 | 3,375,000 | 8 | You can cast spells of level 9. |
+| 24–25 | 225,000 more for each | 8 | |
+| 26 | 4,050,000 | 8 | You can cast spells of level 10. |
+| 27–30 | 225,000 more for each | 8 | |
+
+More: [spell slots](MAGIC.md#spell-slots), [spells by sphere](MAGIC.md#spell-lists), [turning the undead](MAGIC.md#adds-turning-table), [cleric kits](KITS.md#cleric-kits).
 
 **Kits.**
 
-*Elementalist.* Priests who have bargained with two of the elemental lords at
-once and wield both powers. Divided worship comes slowly, and their spells lag
-a level behind.
+*Elementalist.* Priests who have bargained with two of the elemental lords at once and wield both powers.
+Serving two lords takes time, so they can cast fewer spells than other clerics.
 
 *Healer.* Water priests who walk the caravan roads and city gates, tending the dying. They pray to
-the cosmos as well as to water. They keep a free hand for the work and won't fill it with a weapon.
+the cosmos as well as to water. They keep their other hand free of weapons for the work.
 
 *Crusader.* Warrior priests who carry their element's anger into battle, as
 deadly with a weapon as any soldier. Their prayers are fewer for it.
 
 ### Druid
 
-*d8 · WIS, CHA · half-elf, halfling, human, mul, thri-kreen · true neutral*
+*d8 · WIS, CHA · not dwarf, elf or half-giant · true neutral*
 
-**How it plays.** A priest of the land and its element: no armour, but any non-gladiator weapon save great axes and two-handed swords, the cheapest
-levels in the game, and greater access to the Sphere of the Cosmos. Druids have +2 to saves against
-fire and electricity. From 7th level they can [take a beast's shape](PLAYER-GUIDE.md#shapeshift) in a fight, three times a day ([the kits differ](KITS.md#druid-kits)).
+**How it plays.** A priest of the land and one element, with more of the common priest spells than a cleric
+has. Druids reach 7th level before any other class. They have +2 on saves against fire and electricity.
+From 7th level they can [change into a beast](PLAYER-GUIDE.md#shapeshift) in a fight, three times a day. No
+shield, and no armour except magic robes. Any weapon but the double spear, trikal, great axe and two-handed sword.
 
-More: [druid kits](KITS.md#druid-kits), [priest spells](MAGIC.md#spell-slots).
+**As you gain levels.** With one class, a druid can reach level 12 in Shattered Lands and level 20 in Wake of the Ravager. At nearly every new
+level up to 15 you can [cast more often](MAGIC.md#spell-slots).
+
+| Level | XP | THAC0 | What is new |
+|---|---|---|---|
+| 1 | 0 | 20 | You can cast spells of level 1. |
+| 2 | 2,000 | 20 | |
+| 3 | 4,000 | 20 | You can cast spells of level 2. |
+| 4 | 7,500 | 18 | Your saves get better. |
+| 5 | 12,500 | 18 | You can cast spells of level 3. When the party [rests](MAGIC.md#resting), its diseases, curses and paralysis are cured without a spell. |
+| 6 | 20,000 | 18 | |
+| 7 | 35,000 | 16 | You can cast spells of level 4. You can [shapeshift](PLAYER-GUIDE.md#shapeshift) into a wyvern. When the party rests, poison is cured without a spell too. Your saves get better. |
+| 8 | 60,000 | 16 | |
+| 9 | 90,000 | 16 | You can cast spells of level 5. |
+| 10 | 125,000 | 14 | Your saves get better. |
+| 11 | 200,000 | 14 | You can cast spells of level 6. |
+| 12 | 300,000 | 14 | You can shapeshift into a mastyrial. |
+
+Only Wake of the Ravager has these levels:
+
+| Level | XP | THAC0 | What is new |
+|---|---|---|---|
+| 13 | 750,000 | 12 | Your saves get better. |
+| 14 | 1,500,000 | 12 | You can cast spells of level 7. |
+| 15 | 3,000,000 | 12 | You get new spell slots for the last time. |
+| 16 | 3,500,000 | 10 | Your saves get better. |
+| 17 | 4,000,000 | 10 | You can shapeshift into a fire drake. |
+| 18 | 4,500,000 | 10 | |
+| 19 | 5,000,000 | 8 | Your saves get better. |
+| 20 | 5,500,000 | 8 | |
+
+More: [shapeshift](PLAYER-GUIDE.md#shapeshift), [spell slots](MAGIC.md#spell-slots), [priest spells](MAGIC.md#spell-lists), [druid kits](KITS.md#druid-kits).
 
 **Kits.**
 
 *Grove Warden.* Guardians of an oasis or a hidden grove, whose skin toughens like bark the longer
 they keep watch. They take up only the weapons their element allows.
 
-*Lifebinder.* Druids devoted to the life in what defilers have left behind, mending wounds as they
+*Lifebinder.* Druids who care for the little life that defilers have left behind. They mend wounds as they
 would mend a dying field.
 
 *Shapeshifter.* Druids more at home in a beast's skin than in their own. They change so often that
@@ -547,14 +803,56 @@ sometimes the beast won't let go.
 
 *d6 · CON, WIS · any race*
 
-**How it plays.** The master of the mind's three disciplines, with a new power at each level (two at
-odd levels and at 4th) paid for in PSP. +2 on saves against mind-affecting spells and charms. Light
-armour or a robe; daggers, darts, bone and obsidian short swords, clubs, chatkchas and bows.
+**How it plays.** A master of all three disciplines of the mind. Psionicists learn a new power at each level,
+and two at odd levels and at 4th. Using a power costs PSP. They have +2 on saves against charms and other
+spells that work on the mind. Light armour or a robe. Daggers, darts, bone and obsidian short swords, clubs,
+chatkchas and bows.
 
 At a new level you can raise a power you know in place of learning another. Once you know all 34, every pick does that. All other classes
-have one discipline, and use it as a psionicist of level 1 would.
+have one discipline.
 
-More: [psionicist kits](KITS.md#psionicist-kits), [psionics](PLAYER-GUIDE.md#psionics).
+**As you gain levels.** With one class, a psionicist can reach level 11 in Shattered Lands and level 27 in Wake of the Ravager. The table shows how
+many [powers](PLAYER-GUIDE.md#psionics) you pick at each level.
+
+| Level | XP | THAC0 | New powers | What is new |
+|---|---|---|---|---|
+| 1 | 0 | 20 | 4 | |
+| 2 | 2,200 | 20 | 1 | |
+| 3 | 4,400 | 19 | 2 | |
+| 4 | 8,800 | 19 | 2 | |
+| 5 | 16,500 | 18 | 2 | Your saves get better. |
+| 6 | 30,000 | 18 | 1 | |
+| 7 | 55,000 | 17 | 2 | |
+| 8 | 100,000 | 17 | 1 | |
+| 9 | 200,000 | 16 | 2 | Your saves get better. |
+| 10 | 400,000 | 16 | 1 | |
+| 11 | 600,000 | 15 | 2 | |
+
+Only Wake of the Ravager has these levels:
+
+| Level | XP | THAC0 | New powers | What is new |
+|---|---|---|---|---|
+| 12 | 800,000 | 15 | 1 | |
+| 13 | 1,000,000 | 14 | 2 | Your saves get better. |
+| 14 | 1,200,000 | 14 | 1 | |
+| 15 | 1,500,000 | 13 | 2 | |
+| 16 | 1,800,000 | 13 | 1 | |
+| 17 | 2,100,000 | 12 | 2 | Your saves get better. |
+| 18 | 2,400,000 | 12 | 1 | |
+| 19 | 2,700,000 | 11 | 2 | |
+| 20 | 3,000,000 | 11 | 1 | |
+| 21 | 3,300,000 | 11 | 2 | Your saves get better. |
+| 22 | 3,600,000 | 11 | 1 | |
+| 23 | 4,000,000 | 11 | 2 | |
+| 24 | 4,400,000 | 11 | 1 | |
+| 25 | 4,800,000 | 11 | 2 | |
+| 26 | 5,200,000 | 11 | 1 | |
+| 27 | 5,600,000 | 11 | 2 | |
+
+The first four are what you know at level 1. A psionicist who starts at a higher level [picks a few more](#on-the-creation-screen). At every
+new level you also get 10 PSP, and 1 more for each point of WIS above 15.
+
+More: [what each power does](PLAYER-GUIDE.md#psionics), [psionicist kits](KITS.md#psionicist-kits).
 
 **Kits.**
 
@@ -563,15 +861,15 @@ bending wills. Moving the world with thought alone comes harder to them.
 
 *Mind Warrior.* Students of the Way who turned their discipline to the body,
 fighting like trained soldiers with minds as sharp as their blades. Their
-training leaves a little less room for the powers of the mind.
+training leaves them with less psionic strength.
 
 *Kineticist.* Psionicists who move the world with their minds, throwing stone
 and flame with a thought. Reaching into another mind costs them more.
 
 ## Kits
 
-A [kit](KITS.md#choosing-a-kit) is a special kind of a class. It gives some things and takes others away. A character has one kit or none.
-Each class above names its own.
+A [kit](KITS.md#choosing-a-kit) is a special version of a class. It gives some things and takes others away. A character has one kit or none.
+Each class above tells you its kits.
 
 ### Multiclass kits
 
@@ -580,38 +878,34 @@ open sky" is an outdoor map, or open ground outside a city's buildings. The
 roofless slave pens, the Gemfields and the serfs' trading field count as under a roof.
 
 *Battle Dancer* (elf cleric/fighter). Elven warrior-priests who fight as they
-dance, to a rhythm only they hear. A good start lifts the whole fight; a stumble
-costs them dearly.
+dance, to a rhythm only they hear. A good start carries them through the next
+rounds. A stumble costs them dearly.
 
-*Shadowblade* (half-elf fighter/thief). Shadowblades are half-elves who learnt
-that no one notices someone who belongs nowhere.
+*Shadowblade* (half-elf fighter/thief). Half-elves who learned that nobody notices someone who belongs
+nowhere.
 
-*Military Scout* (half-elf fighter/thief). Scouts range ahead of armies and
-caravans: in the open they are at home, under a roof less so.
+*Military Scout* (half-elf fighter/thief). Scouts who range ahead of armies and caravans. They are at home in
+the open, and less so under a roof.
 
-*Wilderness Avenger* (half-elf druid/fighter). Sworn to the land, they hunt
-whoever profanes it, as quiet in the wild as any ranger. No healing spells, but
-their wounding spells cut deeper.
+*Wilderness Avenger* (half-elf druid/fighter). Sworn to the land, they hunt down anyone who harms it, as quiet
+in the wild as any ranger. They can't heal with spells, but their wounding spells cut deeper.
 
-*Rescuer* (half-elf cleric/ranger). They bring the lost back from the wastes
-alive: their healing runs strong, and they cover ground quickly in a fight,
-with no shield to slow them.
+*Rescuer* (half-elf cleric/ranger). Priests who bring the lost back from the wastes alive. They heal well and
+move quickly in a fight, with no shield to slow them.
 
-*Ghetto Fighter* (dwarf fighter/thief). Ghetto Fighters grew up in the cities'
-poorest quarters, where a dagger in each hand settles most arguments.
+*Ghetto Fighter* (dwarf fighter/thief). Dwarves who grew up in the cities' poorest quarters, where a dagger in
+each hand settles most arguments.
 
-*Wayfinder* (dwarf fighter/thief). Wayfinders are dwarves whose focus is the
-hidden road: they slip past unseen, but have little use for other people's
-purses, and a party they guide acts that little bit quicker, the guide quickest
-of all.
+*Wayfinder* (dwarf fighter/thief). Dwarves who have made finding hidden roads their focus. They slip past
+unseen, and a party with one to guide it acts sooner in a fight.
 
 *Spellarcher* (half-elf fighter/preserver). Half-elf freedom fighters who weave a little magic into
-their arrows. The bow is all they train with, and they wear no armour. Out of a fight a spell slot
-weaves one of its touch spells into an arrow, and it starts with a Fine Bow and arrows of the touch
-spells it picked ([spell arrows](KITS.md#spellarcher)).
+their arrows. The bow is their only weapon spec, and they wear no armour. Outside a fight they can use up
+a spell slot to put a touch spell on an arrow. They start with a Fine Bow, and with arrows of the touch
+spells they picked ([spell arrows](KITS.md#spellarcher)).
 
-*Titan Mind* (half-giant fighter/psionicist). Half-giants who turned the Way
-inward, to their own great bodies; other minds remain a puzzle to them.
+*Titan Mind* (half-giant fighter/psionicist). Half-giants who turned the Way inward, to their own great
+bodies. Other minds remain a puzzle to them.
 
 *Poisoner* (halfling fighter/thief). Halfling hunters of the Forest Ridge whose blades carry its
 venoms.
@@ -624,17 +918,17 @@ loudly; behind walls, hardly at all.
 others read books. The open land lends their spells and their minds its strength; walls
 dull both.
 
-*Wild Fury* (mul druid/fighter). Muls who broke out of the fighting pits for
-the wastes, and found the land's own fury waiting there. When the blood starts
-to flow they call on it: some days it answers; some days it only makes them
+*Wild Fury* (mul druid/fighter). Muls who broke out of the fighting pits for the wastes, and found the land's
+own fury waiting there. They call on it when the blood starts to flow, and some days it only makes them
 reckless.
 
 What each gives and costs is under [multiclass kits](KITS.md#multiclass-kits).
 
 ## Weapon specialization and attacks
 
-A warrior trains in one kind of weapon or more, whatever the weapons are made of, and hits better and harder with them. The weapon's window
-calls this specialization, and this manual a weapon spec. The [weapon specs](WEAPON-SPECS.md) page tells [who picks what](WEAPON-SPECS.md#who-picks-what),
+Fighters and gladiators choose one or more kinds of weapon. With them they hit better, do more damage and often attack more. A ranger's chosen weapon
+only brings extra attacks. It doesn't matter what the weapons are made of. The
+game's weapon window calls this a weapon specialty. This manual calls it a **weapon spec**, short for weapon specialization. The [weapon specs](WEAPON-SPECS.md) page tells [who picks what](WEAPON-SPECS.md#who-picks-what),
 [how to pick](WEAPON-SPECS.md#choosing-at-creation), [how many attacks a round you get](WEAPON-SPECS.md#attacks-a-round) and
 [what comes later in Wake of the Ravager](WEAPON-SPECS.md#past-13th-level).
 
@@ -646,22 +940,13 @@ others. Experience from a story scene goes only to those on their feet. New leve
 how much the next one needs.
 
 A class whose [prime requisites](#ability-scores) are all 16 or more earns 10% more XP. Gear and spells don't count for it. With several
-classes, each one adds its part of the 10%. If the extra XP alone would bring a level, it comes with the next award.
+classes, each one adds its part of the 10%. If only the extra XP takes you past a new level, that level comes with your next award.
 
-| To reach level | Fighter | Gladiator, ranger | Thief | Preserver | Cleric | Druid | Psionicist |
-|---|---|---|---|---|---|---|---|
-| 2 | 2,000 | 2,250 | 1,250 | 2,500 | 1,500 | 2,000 | 2,200 |
-| 3 | 4,000 | 4,500 | 2,500 | 5,000 | 3,000 | 4,000 | 4,400 |
-| 4 | 8,000 | 9,000 | 5,000 | 10,000 | 6,000 | 7,500 | 8,800 |
-| 5 | 16,000 | 18,000 | 10,000 | 20,000 | 13,000 | 12,500 | 16,500 |
-| 6 | 32,000 | 36,000 | 20,000 | 40,000 | 27,500 | 20,000 | 30,000 |
-| 7 | 64,000 | 75,000 | 40,000 | 60,000 | 55,000 | 35,000 | 55,000 |
-| 8 | 125,000 | 150,000 | 70,000 | 90,000 | 110,000 | 60,000 | 100,000 |
-| 9 | 250,000 | 300,000 | 110,000 | 135,000 | 225,000 | 90,000 | 200,000 |
-| 10 | 500,000 | 600,000 | 160,000 | 250,000 | 450,000 | 125,000 | 400,000 |
-| 11 | 750,000 | 900,000 | 220,000 | 375,000 | 675,000 | 200,000 | 600,000 |
-| 12 | 1,000,000 | 1,200,000 | 440,000 | 750,000 | 900,000 | 300,000 | 800,000 |
-| 13 | 1,250,000 | 1,500,000 | 660,000 | 1,125,000 | 1,125,000 | 750,000 | 1,000,000 |
+The [table of each class](#the-classes) shows the XP for every level and what it brings. Besides that, a new level gives everyone:
+
+- **Hit points**, by [a roll of the hit die](#hit-points) up to a certain level and a fixed number after that.
+- **PSP** for [mental powers](PLAYER-GUIDE.md#psionics). A psionicist gets 10 or more at each psionicist level. Everyone else gets 4 each time their highest class goes up. A Mind Warrior has [a fifth less](KITS.md#mind-warrior).
+- **A better THAC0 and better saves**, at the levels that the class's table shows.
 
 ### XP stops at the cap
 
@@ -685,26 +970,21 @@ The cap is **5,625,000 XP** here, shared in the same way. One award can raise a 
 classes, **View Character** names the one that rises next. [What carries over](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) from Shattered
 Lands is on another page.
 
-| Class | One class | Two classes | Three classes | XP for level 20 | Each further level |
-|---|---|---|---|---|---|
-| Cleric | 30 | 20 | 16 | 2,700,000 | +225,000 |
-| Druid | 20 | 14 | 14 | 5,500,000 | – |
-| Fighter | 30 | 19 | 15 | 3,000,000 | +250,000 |
-| Gladiator | 26 | – | – | 3,600,000 | +300,000 |
-| Preserver | 25 | 17 | 15 | 3,750,000 | +375,000 |
-| Psionicist | 27 | 19 | 16 | 3,000,000 | see below |
-| Ranger | 26 | 17 | 14 | 3,600,000 | +300,000 |
-| Thief | 28 | 22 | 18 | 2,200,000 | see below |
-
-Two classes need this much from level 21 on, in millions of XP:
-
-- **Psionicist:** 3.3, 3.6, 4, 4.4, 4.8, 5.2, 5.6
-- **Thief:** 2.5, 2.8, 3.15, 3.5, 3.9, 4.3, 4.75, 5.2
+| Class | One class | Two classes | Three classes |
+|---|---|---|---|
+| Fighter | 30 | 19 | 15 |
+| Gladiator | 26 | – | – |
+| Ranger | 26 | 17 | 14 |
+| Thief | 28 | 22 | 18 |
+| Preserver | 25 | 17 | 15 |
+| Cleric | 30 | 20 | 16 |
+| Druid | 20 | 14 | 14 |
+| Psionicist | 27 | 19 | 16 |
 
 ### Hit points
 
 Hit points (HP) are how much damage you can take [before you fall](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead). Each level, the
-starting ones too, brings the roll of a hit die. A d10 is a die that rolls 1 to 10. By default the game rolls each one twice and keeps the
+starting ones too, brings the roll of a hit die. Later levels bring a fixed number instead, as the table shows. A d10 is a die that rolls 1 to 10. By default the game rolls each one twice and keeps the
 better.
 
 On the creation screen you can't change the hit points by hand, but changing CON changes them. After a new race or sex the combat log may show
@@ -725,7 +1005,7 @@ them rolled twice. **Only the last total counts.**
   |---|---|---|---|---|---|---|---|---|---|---|---|
   | HP for each die | −3 | −2 | −1 | 0 | +1 | +2 | +3 | +4 | +5 | +6 | +7 |
 
-  Without the fighter's, gladiator's or ranger's class, +2 is the most. A die also counts as at least 2 with CON 20, 3 with 21 or 22, and 4 with 23 or more.
+  Only a fighter, gladiator or ranger gets more than +2 for each die. A die also counts as at least 2 with CON 20, 3 with 21 or 22, and 4 with 23 or more.
 - **Several classes.** All their dice are added up, with CON's bonus on each, and the total is divided by the number of classes.
 - **Healing by itself.** With CON 20 you get back 1 HP an hour. Each point above that makes it ten minutes faster.
 
@@ -734,19 +1014,11 @@ them rolled twice. **Only the last total counts.**
 THAC0 is the roll you need to [hit armour class 0](PLAYER-GUIDE.md#hitting), so lower is better. With several classes, the best one counts.
 The creation screen shows it twice: **M** for melee, with your STR in it, and **R** for missiles, with your DEX. The inventory adds the weapon too.
 
-| Level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Fighter, gladiator, ranger | 20 | 19 | 18 | 17 | 16 | 15 | 14 | 13 | 12 | 11 | 10 | 9 | 8 |
-| Cleric, druid | 20 | 20 | 20 | 18 | 18 | 18 | 16 | 16 | 16 | 14 | 14 | 14 | 12 |
-| Thief | 20 | 20 | 19 | 19 | 18 | 18 | 17 | 17 | 16 | 16 | 15 | 15 | 14 |
-| Psionicist | 20 | 20 | 19 | 19 | 18 | 18 | 17 | 17 | 16 | 16 | 15 | 15 | 14 |
-| Preserver | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 17 | 17 | 17 | 16 |
+Every class starts at 20. [The class tables](#the-classes) show it for each level.
 
-Only Wake of the Ravager has these levels:
-
-| Level | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21-30 |
-|---|---|---|---|---|---|---|---|---|
-| Fighter, gladiator, ranger | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 1 |
-| Cleric, druid | 12 | 12 | 10 | 10 | 10 | 8 | 8 | 8 |
-| Thief, psionicist | 14 | 13 | 13 | 12 | 12 | 11 | 11 | 11 |
-| Preserver | 16 | 16 | 15 | 15 | 15 | 14 | 14 | 14 |
+| Class | How it gets better | Best THAC0 |
+|---|---|---|
+| Fighter, gladiator, ranger | by 1 at every level | 1, at level 20 |
+| Cleric, druid | by 2 at every third level, from level 4 | 8, at level 19 |
+| Thief, psionicist | by 1 at every second level, from level 3 | 11, at level 19 |
+| Preserver | by 1 at every third level, from level 4 | 14, at level 19 |

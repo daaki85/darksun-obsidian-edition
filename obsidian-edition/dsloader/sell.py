@@ -3,8 +3,9 @@
 On a shop's screen, S offers for everything plain in the backpack of the party member on show: a
 weapon (melee, missile or thrown), armour, a shield, or anything worn (a cloak, boots, a belt, a
 helm), with no plus and no magical power. What is worn or held is never sold, nor ammunition or
-anything of metal (the user's choices), anything magic, keys, scrolls, food, water, gems, or what the
-shop won't buy (a price of 9999).
+anything of metal (the user's choices), anything magic, keys, scrolls, food, water, gems, what the
+shop won't buy (a price of 9999), or a thing with a name of its own (special: the Chitinward, which has no
+plus; the user's report, 2026-12-30).
 
 DSCLOG's SELL_KEY counts the key (SELL_SEQ, header +1852) with the member on show (SELL_MEMBER, +1854:
 the game's 3931h:25Bh) and the merchant (+1856, DS:179Ch), and lets it on to the shop, which stays open
@@ -18,9 +19,9 @@ as the game frees what it buys (ring.unlink). SB_DONE then says so, and the shop
 again. The dice log says what went and for how much, with the purse's sound."""
 
 import struct
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
-from . import game, guestmem, pickpocket, prices, restrict, ring
+from . import game, guestmem, lightart, pickpocket, prices, restrict, ring, shines
 from .game import GameData
 
 TSR_SELL_SEQ, TSR_SELL_MEMBER, TSR_SELL_MERCHANT, TSR_SHOP_AT = 1852, 1854, 1856, 1858  # (DSCLOG's header)
@@ -42,6 +43,29 @@ WORN_AT = 0x09
 AMMUNITION = 11  # (a type's worn place, +09h: the quiver's; arrows, bolts, sling stones: never sold, the user's choice)
 
 
+def shop_open(gd: GameData) -> bool:
+    """A shop has the floor, whether its own window or its question about a thing on the pointer is on top."""
+    return int.from_bytes(gd.guest.read(gd.ds * 16 + SHOP_FLAG, FLAG_SIZE), "little") == 1
+
+
+# The merchant's own rate on what the party sells, a word the shop's script sets (Wake of the Ravager alone, 915B8h: its segment
+# from the load segment and its place there): Tyr's stalls pay 90%, -110.
+SELL_RATE: Optional[Tuple[int, int]] = None
+
+
+def merchant_pays(gd: GameData, value: int) -> int:
+    """What an item sold at VALUE brings at this merchant's rate, as the game works it out."""
+    if SELL_RATE is None:
+        return value
+    seg, off = SELL_RATE
+    rate, = struct.unpack("<h", gd.guest.read((gd.load_seg + seg) * 16 + off, 2))
+    if rate == 0:
+        return value
+    if -100 <= rate <= 100:
+        return max(1, value + abs(rate))  # (either sign adds: the game's own)
+    return max(1, value * (rate if rate > 0 else 200 + rate) // 100)
+
+
 def pending(gd: GameData, hdr: int, seq: int, member: int) -> bool:
     """Only while this shop still has the floor and its helper is waiting for this S.
 
@@ -49,7 +73,7 @@ def pending(gd: GameData, hdr: int, seq: int, member: int) -> bool:
     TAKE IT must never move gear, even if the Loader was busy until another visit.
     """
     read, base = gd.guest.read, gd.ds * 16
-    if int.from_bytes(read(base + SHOP_FLAG, FLAG_SIZE), "little") != 1:
+    if not shop_open(gd):
         return False
     count, off, seg = struct.unpack("<HHH", read(base + WINDOWS - 2, 6))
     if not count or not seg or read(seg * 16 + off + 8, 2) != struct.pack("<H", 13500):
@@ -71,10 +95,28 @@ QUEST_OBJECTS = frozenset({1093, 1094, 1381, 1382, 1510, 1605, 30035, 30039, 300
                            30101, 30102, 30107, 30108, 30109})
 
 
+# Special things whose records have neither a plus nor a power, beside those with a story (shines.story): Koeatl's Cloak,
+# the Serpent Ring, Seeker and Dapartea's Helm, and the lights that magic keeps lit. Shattered Lands' objects.
+SPECIAL_OBJECTS = frozenset({1600, 1602, 1604, 1606, lightart.COIN, lightart.LIGHT_LANTERN, lightart.DARK_LANTERN})
+SPECIAL_NAMES = frozenset({"fine bow"})  # (the Spellarcher's: the champion's has a plain bow's object)
+SEQUEL = False  # (True in Wake of the Ravager: ravlog.rav_items)
+
+
+def special(obj: int) -> bool:
+    """Object OBJ (of the game that runs) is a thing with a name of its own, whatever its plus and power."""
+    if shines.has_story(obj, SEQUEL):
+        return True
+    if not SEQUEL:
+        return obj in SPECIAL_OBJECTS
+    from . import ravitems
+    return ravitems.plain(obj) in {ravitems.own_object(ours) for ours in SPECIAL_OBJECTS}
+
+
 def plain_gear(gd: GameData, rec: bytes) -> bool:
     """Gear (a weapon, armour, a shield, anything worn; not ammunition or metal) with no plus and no power,
-    that the shop would buy; not a key or a quest object."""
-    if -struct.unpack_from("<h", rec)[0] in QUEST_OBJECTS:
+    that the shop would buy; not a key, a quest object or a special thing."""
+    obj = -struct.unpack_from("<h", rec)[0]
+    if obj in QUEST_OBJECTS or special(obj):
         return False
     if struct.unpack_from("<H", rec, game.ITEM_TYPE)[0] >= game.NO_ITEM:
         return False
@@ -88,12 +130,12 @@ def plain_gear(gd: GameData, rec: bytes) -> bool:
     value = struct.unpack_from("<H", rec, VALUE)[0]
     name = gd.item_name(struct.unpack_from("<H", rec, game.ITEM_NAME)[0]).lower()
     return bool(gear) and plus == 0 and game.item_power(rec) == 0 and 0 < value < NOT_FOR_SALE \
-        and "key" not in name
+        and "key" not in name and name not in SPECIAL_NAMES
 
 
 def price(gd: GameData, rec: bytes) -> int:
-    """What the shop pays for REC, as DSCLOG's SELL_PRICE works it out (Shops as in AD&D: 60%)."""
-    value = prices.sell_price(struct.unpack_from("<H", rec, VALUE)[0])
+    """What the shop pays for REC, as DSCLOG's SELL_PRICE works it out (Shops as in AD&D: 60%), at the merchant's rate."""
+    value = merchant_pays(gd, prices.sell_price(struct.unpack_from("<H", rec, VALUE)[0]))
     typ = gd.item_type_record(rec)
     if len(typ) > restrict.TYPE_KIND_FLAGS and typ[restrict.TYPE_KIND_FLAGS] & STACKS:
         value *= struct.unpack_from("<H", rec, COUNT)[0]  # (as stored, as the game's 83D6Bh)

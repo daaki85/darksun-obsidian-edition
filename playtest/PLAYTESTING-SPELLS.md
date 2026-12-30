@@ -184,9 +184,22 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   the member's turn opens the PSIONIC page; icons in power order; Adrenalin Control and Cell
   Adjustment then take a portrait.
 - **A power in a fight that isn't on the first discipline** (Psychic Crush, logs/2026-12-20-body-weaponry.md):
-  `setmem.py power=M:P` (P = the power's number - 138: Psychic Crush 22), then on the member's turn U
+  `setmem.py power=M:P` (P = the power's number - 138: Psychic Crush 22, Flesh Armor 16), then on the member's turn U
   and the discipline button (197,171): the USE screen opens on the first discipline (Metabolic) every
   time, so click it again before each cast and hover the icon to check its name.
+- **The USE screen remembers PSIONIC** for a member who used a power last: the kind button (150,171) then turns it back to
+  CLERIC or MAGE. Take a picture before pressing it (2026-12-30, [log](logs/2026-12-30-psionic-powers.md)).
+- **A power given in memory**: `setmem.py power=M:P` in Shattered Lands; in the sequel `ravkits.py power M P 2`. Its byte 8 gives
+  a rank of 4, which adds 3 to every score the dice log shows and spoils a test of Synaptic Static.
+- **Superior Invisibility takes 15 blows to end** (15 charges, one a blow). Energy Containment lasts ten rounds since 2026-12-30, and had no end
+  before it.
+- **The fountain's fight (`fountain-user`) with ranger enemies opens on Jenna's species-enemy window**: answer it (88,50) before the five clicks that
+  let the talk go, or every key after it goes to the window (2026-12-30, [log](logs/2026-12-30-psionic-powers-by-the-book.md)).
+- **A member who was hit can't use a power that round** (YOU WERE HIT): for a test of powers paralyze the foes near by (`foeset.py C eff=34`), or set
+  their THAC0 to 40 for the rounds it takes to set up, and back to 0 when they are meant to hit.
+- **A far call that loads another overlay leaves the overlay manager's stub as its way back** (`CD 3F`, the saved IP, a file offset): a hook that asks
+  who called must know that form too, and a routine reached through its far wrapper has one frame more between it and the caller. An emulator's test
+  that builds the frames by hand misses both; the play found them (2026-12-30).
 - **A caster under a Storm of Vengeance can't aim** (Wake, NO LINE OF SIGHT at every spot tried, 2026-12-29): cast the next spell first, or load again.
 - **Dust Cloud and Wall of Fog block only under their pieces**: the squares under each copy of the
   cloud's picture get bit 80h on the live walk map (DS:0556h); a line of sight crossing one is refused
@@ -283,3 +296,6 @@ file, one spell a turn, and Computer Control does the rest.
   flags=0x200`, and `knownbyte.py M 71 1` (the creation screen marks a ranger's sphere spells known, 01h, as a
   priest's; a member turned ranger in memory has none). One rest gives it its slots, the next has it cast
   ([the log](logs/2026-11-30-ranger-rest-cures.md); the sequel's side: [RESEARCH-RAVAGER.md](RESEARCH-RAVAGER.md)).
+- **Shattered Lands on Recompiled at 1920x1080** (2026-12-30): `loadsave.sh` with the window small (320x240), then `xdotool windowsize W 1930 1113` for the
+  play too: U, a click on the power's picture (1058,358), a click on the target. Q, then E, ends a turn. The aim stays up after a refused target: Escape,
+  then the menu's Walk, puts it away. The wheel zooms the map, and a click on a picture on the Effects screen ends that effect.

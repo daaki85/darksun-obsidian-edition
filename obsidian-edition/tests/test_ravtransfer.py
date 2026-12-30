@@ -199,8 +199,8 @@ class RosterTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<I", rt.sheet(rec, loader=True), 0)[0], want)
             self.assertEqual(struct.unpack_from("<I", rt.sheet(rec), 0)[0], struct.unpack_from("<I", rec, 0)[0])
         moved = [rt.Moved(0, "Lex", [], 35, "", {}, (2000000, 749999))]
-        self.assertIn("Lex: in the list of CREATE CHARACTERS, ADD; XP 749,999 (Shattered Lands' cap: "
-                      "2,000,000 in the save)", rt.player_report(moved, None, [], {}.get))
+        self.assertIn("Lex: add them with ADD, under CREATE CHARACTERS; XP 749,999 (the save had 2,000,000, "
+                      "Shattered Lands' cap)", rt.player_report(moved, None, [], {}.get))
 
     def test_items(self):
         recs, _ = dataitems.records(self.out[("CHAR", 35)])
@@ -392,9 +392,9 @@ class PlayerReportTests(unittest.TestCase):
         names = {1: "Long Sword", 2: "Short Sword", 3: "Shillelagh", 4: "Ring"}
         text = rt.player_report(moved, 7, [(2431, "no picture")], names.get)
         self.assertIn("7 months have passed", text)
-        self.assertIn("Lex: in the list of CREATE CHARACTERS, ADD; a year older: 24", text)
-        self.assertIn("  the sequel's own: Long Sword (2)", text)
-        self.assertIn("  made for the sequel by the Loader: Short Sword", text)
+        self.assertIn("Lex: add them with ADD, under CREATE CHARACTERS; a year older: 24", text)
+        self.assertIn("  items that Wake has too: Long Sword (2)", text)
+        self.assertIn("  made for Wake by the Loader: Short Sword", text)
         self.assertIn("  left behind (a spell made it, and the spell is over): Shillelagh", text)
         self.assertIn("  a money bag (no picture): Ring", text)
 
@@ -912,7 +912,7 @@ class CeramicsTests(unittest.TestCase):
         moved = [rt.Moved(0, "Lex", [], 35, ceramics=501), rt.Moved(1, "Jenna", [], 34, ceramics=500)]
         text = rt.player_report(moved, 7, [], {}.get)
         self.assertIn("The party's 1,001 ceramic pieces come along", text)
-        self.assertIn("Lex: in the list of CREATE CHARACTERS, ADD; 501 ceramic pieces", text)
+        self.assertIn("Lex: add them with ADD, under CREATE CHARACTERS; 501 ceramic pieces", text)
         self.assertIn("Lex (roster place 35): 0 items, 0 of them a money bag; 501 ceramic pieces", rt.report(moved))
         self.assertNotIn("ceramic", rt.player_report([rt.Moved(0, "Lex", [], 35)], 7, [], {}.get))
 

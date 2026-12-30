@@ -495,21 +495,23 @@ def conversation() -> bytes:
         s.op(0x24, SPEAKER)
         after = count(1)
         s.when(("expr", [before, ">", after]),
-               lambda: s.say("Learn them well, and burn the hide when you're done."))
+               lambda: s.say("Learn them well, and burn the hide when you're done."),
+               # (the page before the shop cleared the box: with no words here the menu came back under an empty one)
+               lambda: s.say("Anything else? The guards get curious when anyone talks to a defiler this long."))
 
     def nothing_left():
         s.say("Nothing. You've bought every scrap of hide I had, and the robe off my back. More "
               "takes time I don't have.")
 
     def why():
-        s.say("Because a preserver's coin buys the same bribe. And because I'm tired of being the "
-              "only one in the pens the others fear.")
+        s.say("Because I can bribe a guard with a preserver's ceramic as well as with anyone's. And "
+              "because I'm tired of being the only one in the pens the others fear.")
 
     def danger():
         s.say("Everything is dangerous for me. Pehtucl would flay me for this. So keep it quiet.")
 
     def see_you():
-        s.say("Come back when you've earned some coin.")
+        s.say("Come back when you've earned some ceramic.")
         s.page()
 
     # -- accused, and cold
@@ -536,7 +538,7 @@ def conversation() -> bytes:
 
     def paid():
         s.op(0x0C, ("n", -50))
-        s.say("Coin that rings. That's an apology I'll take.")
+        s.say("Fifty ceramic. That's an apology I'll take.")
         s.page()
         s.call("respect")
 
@@ -730,6 +732,8 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     out.update(kurzak.script_chunks(chunks, field_types, out))
     from . import kurzakweapons  # Kurzak, bribed, sells another weapon for a broken one (kurzakweapons.py): always
     out.update(kurzakweapons.script_chunks(chunks, field_types, out))
+    from . import mirlon  # Mirlon and the pens' others once Pehtucl is dead or Semyon free (mirlon.py): always
+    out.update(mirlon.script_chunks(chunks, field_types, out))
     from . import leftovers  # uses for the Sword Blank, a skull and Degula's Tear (leftovers.py): always
     out.update(leftovers.script_chunks(chunks, field_types, out, arms))
     from . import travel  # travel by the world map (travel.py): always. After whatever changes the edges' script

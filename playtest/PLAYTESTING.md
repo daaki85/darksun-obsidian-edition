@@ -900,6 +900,15 @@ who stands there, the ground and the doors.
   Dariya's fruit, `140ac50057` its safe in Mines 3 (logs/2026-12-27-log-lines-and-shop-key.md).
 - **A talk run that way** starts at the script's first line after its checks. Begun inside a part that is called and returns, the game stays
   busy after a reply and shows nothing more ([the Skull Elder](logs/2026-12-29-full-disk-and-clouds.md)).
+- **See any talk page in the talk box** (both games, [log](logs/2026-12-30-talk-letters.md)): `stagetalk.py` makes the words of a game's own
+  script, with a face and replies, into the hex for `startat.py --run`. The party need not find the person.
+- **A talk face on the screen without its person** ([log](logs/2026-12-30-richer-paintings.md)): `--run` of the script that sets it (command 54h),
+  begun at that command. Escape closes the inventory; **I** opens it but doesn't always close it. A `54h` followed by `4Fh` shows the face with a
+  line; one that asks for a reply stays up, so end the run with it ([log](logs/2026-12-30-all-paintings.md)).
+- **An inventory painting of another class**: `sheetbyte.py` on the classes. The race and sex stay as loaded, and a Ranger brings the species
+  enemy window at the next step (the same log).
+- **Is a picture on Recompiled's screen the one it should be?** Grab the root window at 1920x1080 and compare the middle of each dot: a face's dots
+  are 4.72 pixels wide there, an inventory painting's 3.86, and the grab is off by 1 at most.
 - **Wake's saves hold the walk map of every area visited**: to see a mend of one, load a save that hasn't been there
   ([log](logs/2026-12-29-small-leftovers.md)).
 - **`--run` leaves its triggers round the leader**, and they fire again at the next step into one, even in a fight. Reload before calling
@@ -1054,6 +1063,8 @@ who stands there, the ground and the doors.
 - **The camera set in memory** (`camera.py`, `teleport.py`) is drawn only after the pointer has moved a few times: `click.py 60
   150 none` two or three times, read the camera again, then work out the click. Parts left as they were are drawn anew by
   opening and closing the inventory (`xdotool key i`, then Escape).
+- **The eye on a person turns them grey**, in both games. A ring round the eye means that a click there does nothing: move a few
+  pixels until the figure is grey, then click. [A save in a test](logs/2026-12-30-test-from-here-reload.md)
 - **Test from here in Wake on Linux**: the stand-in `DOSBox.exe` must also swap `game.ins` for a one-track `data.cue`
   (as `ravstart.sh` writes it) in the configs it is given. Shift skips the intro.
   [Drawn doors](logs/2026-12-23-drawn-doors.md)
@@ -1516,6 +1527,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
 - **An item of a layout, for a talk that wants it**: object 4600 plus its number in `areas/sl-numbers.json` ("bloom": 73 is 4673; the numbers
   changed on 2026-12-26, so a save or log from before has others), so `giveobj.py 0 4673`. Free a cell first (`dropcell.py`); its list shows what a talk gave or took.
 - **A picture of the replies**: a pointer left on one turns it red. `click.py 10 104 none` before `shot.sh`.
+- **The eye crossed out on somebody**: point at the body, about 24 above the thing's map position (Semyon in his pen,
+  [seen](logs/2026-12-30-semyon-thornwall-reward.md)).
 - **Clicks meant for a talk that never opened** land on the party and bring up the USE screen: Escape closes it.
   [The portraits](logs/2026-12-23-portraits-draj-isles.md)
 - **A probe talk needs a portrait and a line before its menu** (`54`, `4F`), or the menu's picture stays up after a pick and the
@@ -1844,6 +1857,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   it. [Items in the editor](logs/2026-12-23-items-in-the-editor.md)
 - **Using an item that has a use** (a Seedpod, a scroll): its box (a right-click, below) has an icon at the top right; a click on it uses
   the item ([the seed's question](logs/2026-12-27-seed-question.md)).
+  In Shattered Lands the icon is the item's word at +02h, what it does the byte at +0Fh: read both
+  ([the guava](logs/2026-12-30-guava-icon.md)).
 - **An item's box on the inventory screen**: a right-click on the item opens it (lower for a lower
   backpack cell), a left-click on the box closes it. Escape closes the whole inventory, and
   right-clicks after that cycle the map's pointer (`pointer.py walk` puts the arrow back). Click
@@ -1967,7 +1982,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
 - **Selling with S** (logs/2026-11-11-selling.md): Kalzith's shop (his look box's first button Talk
   at 163,86; 1, then 1 "Show us what you have"); S on the shop shows the sell box with the total for the
   plain gear of the member on show (the game's 3931h:25Bh; a portrait click changes it): TAKE IT
-  at 120,92 (game pixels), LEAVE IT at 145,104, in both games (logs/2026-12-06-shop-s-sell-offer.md). Kalzith moves: zoom a shot to find him.
+  at 120,92 (game pixels), LEAVE IT at 145,104, in both games (logs/2026-12-06-shop-s-sell-offer.md).
+  A shop in Wake in under two minutes, and packs for it: logs/2026-12-30-s-keeps-named-gear.md. Kalzith moves: zoom a shot to find him.
   The game's SELL: an item on the pointer, SELL 265,63, TAKE IT 140,91. Backpack cells on the shop
   screen run down two columns (193,26 and 211,26, 18 apart).
 - [Checking a merchant price](logs/2026-12-18-shop-merge.md) in both games.
@@ -1990,6 +2006,13 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   `openshop.sh`. In `selling-junk-user` Gerakis (CHA 14) leads, prices as the game's; Cermak (CHA
   18, 7,108) 5% off. **Escape on Kalzith's shop goes back into his talk and says Farewell**; his
   talk after that differs and `openshop.sh` then fails (the eye left up): load the save again.
+- **What a click in a shop buys** (logs/2026-12-30-shop-shelf-order.md): compare the price paid with the thing on the pointer (the item of thing 523),
+  not only the shelf's picture. An open shop knows its goods by their place in the trader's lists, so nothing may put an item before others there,
+  or move them, until it closes. The goods' slot bytes are the shelf's numbers 1, 2, 3 then, not places on the body. In Wake the prices are the
+  mod's only with `ravdice.py` running, and `ravclick.py`'s y is the picture's row on the 240-line screen times 5/6.
+- **What a trader says after the shop** (logs/2026-12-30-words-after-a-shop.md): look at the talk's box once the shop closes, in DOSBox and on
+  Recompiled's wide view. The shop wipes the box, so a script silent after it leaves it empty. The log has the ways to Kel sold out, Wake's
+  road traders and the jann's leader from any save.
 - **A stack in a shop, both games** (logs/2026-12-02-shop-stack-price.md): a stack is an item whose type
   stacks (SL's type +0Fh bit 2, arrows type 62; the sequel's +0Bh bit 2, type 6 one of them), its count at
   +2. To sell one, a party item made one in memory (count and price written; `setitem.py ITEM 62` in SL);

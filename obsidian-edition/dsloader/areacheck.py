@@ -258,8 +258,9 @@ def check(stock, layout, region, elsewhere=()):
     except areas.ERRORS as error:
         results.append(Finding(str(error)))
     if not starts and layout["area"] != layout["source"]:
-        results.append(Finding("No way in, so no paths were checked. Add a doorway, or list the squares a move "
-                               "brings the party to as arrivals"))
+        results.append(Finding("No way in, so no paths were checked. To draw one, press Doorway, choose the map it leads to "
+                               "and drag a box where the party leaves this one. If a trigger brings the party here, put the "
+                               "square in Scripts, This map, Arrival squares"))
     reached = flood(grid, starts, exits) if starts else None
     for door in doors if reached is not None else ():
         if door.get("enter") and door.get("inside") and not squares(door["inside"]) & reached:

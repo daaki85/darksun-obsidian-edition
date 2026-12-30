@@ -67,6 +67,30 @@ class SellTests(unittest.TestCase):
             self.assertTrue(offered(1093))
             self.assertEqual(sell.sell(self.gd, 0)[1], 30)
 
+    def test_special_things_kept(self):
+        """The Chitinward has no plus and no power, and S sold it (Daaki, 2026-12-30): a thing with a name of its own is
+        kept, in both games, and so are the lights magic keeps lit and the Fine Bow."""
+        from unittest.mock import patch
+        from dsloader import lightart, ravitems, ravlog, shines, worldgear
+
+        def offered(number):
+            struct.pack_into("<h", self.m, ITEMS + 90 * game.ITEM_SIZE, -number)
+            return bool(sell.goods(self.gd, 0))
+
+        chitinward = tuple(worldgear.CHITINWARD_PICTURES)
+        lights = lightart.COIN, lightart.LIGHT_LANTERN, lightart.DARK_LANTERN
+        for number in (*chitinward, *lights, 1600, 1602, 1604, 1606, *shines.STORY):
+            self.assertFalse(offered(number), number)
+        self.assertTrue(offered(lightart.LANTERN))
+        with patch.object(type(self.gd), "item_name", lambda gd, n: "Fine Bow"):
+            self.assertFalse(offered(1017))
+        self.assertTrue(offered(1017))
+        with patch.multiple(sell, **ravlog.rav_items()[sell]):
+            for number in (*map(ravitems.own_object, (*chitinward, *lights, 1600)), *shines.SEQUEL_STORY):
+                self.assertFalse(offered(number), number)
+            self.assertTrue(offered(1604))  # (another thing there)
+            self.assertTrue(offered(ravitems.own_object(lightart.LANTERN)))
+
     def test_empty_offer_names_plain_gear(self):
         self.assertEqual(sell.NOTHING_TEXT, "NO PLAIN GEAR TO SELL")
         self.assertLess(len(sell.NOTHING_TEXT), sell.SB_TEXT_LEN)

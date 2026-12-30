@@ -117,7 +117,7 @@ class MakeTests(unittest.TestCase):
         with a, b, ahead as ahead, add as add:
             done = ravarrows.make(gd, 0, 1)
             self.assertEqual(done.text, "")
-            self.assertIn("makes one of the chill arrows in the quiver (1 of 24 now)", done.log[0])
+            self.assertIn("adds one to the chill arrows in the quiver (1 of 24 now)", done.log[0])
             self.assertIn("preserver level", done.log[0])
             rec = add.call_args[0][2]
             self.assertEqual(rec, ravarrows.arrows_item(1, 1))
@@ -131,12 +131,12 @@ class MakeTests(unittest.TestCase):
         a, b, ahead, add = self.patched()
         with a, b, ahead, add as add:
             done = ravarrows.make(gd, 0, 2)
-            self.assertIn("makes one of the shocking arrows (8 of 24 now)", done.log[0])
+            self.assertIn("adds one to the shocking arrows (8 of 24 now)", done.log[0])
             self.assertIn((0x50000 + 9 * game.ITEM_SIZE + 2, struct.pack("<H", 8)), gd.written)
             self.assertEqual(add.call_count, 0)
             gd.written.clear()
             gd.quiver = (2, 24)
-            self.assertIn("are a full stack (24)", ravarrows.make(gd, 0, 2).text)
+            self.assertIn("already has 24", ravarrows.make(gd, 0, 2).text)
             self.assertEqual(gd.written, [])
 
     def test_refusals(self):
@@ -146,7 +146,7 @@ class MakeTests(unittest.TestCase):
             gd = FakeGame(known=(3,))
             self.assertIn("can't weave Shocking Grasp", ravarrows.make(gd, 0, 2).text)
             gd = FakeGame(known=(38,))
-            self.assertIn("no 3rd-level spell left", ravarrows.make(gd, 0, 3).text)
+            self.assertIn("no 3rd-level spell slot left", ravarrows.make(gd, 0, 3).text)
             gd.armoured = True
             gd.known.add(3)
             self.assertIn("in armour", ravarrows.make(gd, 0, 1).text)
@@ -353,7 +353,7 @@ class LeftoverTests(unittest.TestCase):
             self.assertEqual(ravarrows.return_strays(gd), [])
             gd._word.return_value = 1
             self.assertEqual(ravarrows.return_strays(gd),
-                             ["The chill arrows go back to Lex from Bo: only a Spellarcher carries them (2)"])
+                             ["The chill arrows go back to Lex from Bo: only a Spellarcher carries them (2 arrows)"])
             self.assertIn((0x50000 + 9 * game.ITEM_SIZE + 2, struct.pack("<H", 5)), writes)
             self.assertEqual(lists[1], [])
 

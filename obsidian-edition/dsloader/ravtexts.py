@@ -52,9 +52,11 @@ SHARED: Dict[int, int] = {
     215: 210,  # Water of Life (the caster keeps 5)
     247: 151,  # Body Weaponry (the arm a broadsword: DSCLOG2's KREEN_CLAWS and SIZE_DICE)
     241: 145,  # Animal Affinity (the claws cut: DSCLOG2's KREEN_CLAWS)
+    251: 155,  # Flesh Armor (the power check's armour: DSCLOG2's FLESH_ROLL)
     260: 164,  # Ego Whip
     262: 166,  # Intellect Fortress
-    267: 171,  # Synaptic Static (the contest, as the game has it)
+    267: 171,  # Synaptic Static (the contest)
+    237: 141, 238: 142, 240: 144, 242: 146, 243: 147, 252: 156, 264: 168,  # Project Force to Mind Bar (psionicbook)
     134: 86,  # Flame Blade (5 to 8, 7 to 10 on undead: DSCLOG2's SPELL_BLADES)
     141: 90,  # Spiritual Hammer (its plus by level: DSCLOG2's SPELL_BLADES)
     119: 74,  # Entangle (10 rounds: the record's fix)
@@ -66,10 +68,10 @@ SHARED: Dict[int, int] = {
 OWN: Dict[int, str] = {
     90: "PRISMATIC SPRAY:  A random ray strikes each creature in a cone. Rays do 20, 40 or 80 pts, slay, petrify, "
         "madden or banish. Blinds those under 8 Hit Dice.",
-    93: "INCENDIARY CLOUD:  Burning smoke fills a wide area for 5 to 10 rounds: each in it takes 1d2 fire "
-        "a round per 2 caster levels (5d2 at most), half on a save.",
-    94: "MASS CHARM:  Every creature in the area not on the caster's side that fails a saving throw at -2 "
-        "changes sides and fights for the caster.",
+    93: "INCENDIARY CLOUD:  Burning smoke fills a wide area for 5 to 10 rounds. It burns for 1d2 a round "
+        "per 2 caster levels (5d2 at most). A save halves it.",
+    94: "MASS CHARM:  All in the area but the caster's side save at -2. Those who fail change sides and "
+        "fight for the caster.",
     95: "MIND BLANK:  The creature touched is Mind Barred: spells on the mind (charm, hold, fear) fail "
         "three times in four. Lasts until dispelled.",  # (no "%": the game's box drops it; 7 lines at most)
     97: "OTILUKE'S TELEKINETIC SPHERE:  Traps one creature in a globe of force: it can't move or attack. A "
@@ -84,8 +86,8 @@ OWN: Dict[int, str] = {
          "spells. Lasts 1 round per level.",
     103: "CRYSTAL BRITTLE:  Turns the armor or weapon of the creature touched to brittle crystal: an item that "
          "fails its saving throw is destroyed.",
-    104: "LEVEL DRAIN:  The creature touched loses two levels: -4 to saves, easier to hit. Kills one of 1st "
-         "level, or of no more levels than 1 + those drained before.",
+    104: "LEVEL DRAIN:  The creature touched loses two levels. It has -4 to saves and is easier to hit. "
+         "Kills a creature with only 1 level left.",
     109: "PRISMATIC SPHERE:  A barrier of seven colors rises where aimed. Foes caught in it may be "
          "turned to stone or slain. All in it take 10 to 80 pts a round.",
     105: "METEOR SWARM:  Four fiery meteors, each aimed on its own. Each creature where one bursts takes 10 to 40 "
@@ -99,8 +101,8 @@ OWN: Dict[int, str] = {
          "saving throw cannot cast spells for 1 round per level.",
     113: "RIFT:  A rift to the Negative Plane: each undead creature in the area at once gains nine times its "
          "hit points.",
-    114: "WALL OF ASH:  A long wall of grey ash rises where aimed. A creature in it or crossing it saves against "
-         "death at +6 or dies; one that saves is unharmed.",
+    114: "WALL OF ASH:  A long wall of grey ash rises where aimed. Creatures in it or crossing it must save against "
+         "death at +6 or die. A save means no harm.",
     # The priests' 8th to 10th (Dragon Kings' slots, the plan's phase 2; played 2026-12-17)
     231: "REVERSE WINDS:  Wild, shifting winds swirl over the area for 10 turns a level: every missile shot into, "
          "out of or within them is at -5 to hit.",
@@ -125,7 +127,7 @@ FIXED: Dict[int, str] = {
          "1 to 10 hit points.",
     193: "CRUMBLE:  Dries out one undead creature: 1 to 6 pts of damage for every 3 levels of caster, 18 at most. No saving throw.",
     186: "RETURN TO THE EARTH:  Turns one undead creature to dust after 3 rounds. A saving throw negates it.",
-    84: "FINGER OF DEATH:  Snuffs out one creature's life force: it dies unless it saves against death, and even then takes half of 2d8 + 1 a caster level.",
+    84: "FINGER OF DEATH:  Kills one creature unless it saves against death. A save still costs it half of (2d8 + 1 per caster level) hit points.",
     68: 'ANTI-MAGIC SHELL:  Places an invisible barrier that is totally impervious to all magic, magic spell effects, and magic items within the shell.',
     74: "IMPROVED HASTE:  Doubles one creature's movement and attacks and adds 4 to its DEX for 1 round a level. It acts first each round. Negates slow.",
     217: 'CONJURE GREATER AIR ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater air elemental to fight for the caster in battle.',

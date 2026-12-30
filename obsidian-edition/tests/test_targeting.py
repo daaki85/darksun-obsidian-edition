@@ -3,7 +3,7 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from dsloader import game, hover, rings, squares, stealth, targeting
+from dsloader import deathrules, dicelog, game, hover, rings, squares, stealth, targeting
 
 HDR, BASE = 0x9000, 0x8000
 DS = 0x2000
@@ -169,9 +169,10 @@ class TargetingTests(unittest.TestCase):
         self.assertEqual(table[20], 21)
         self.assertEqual(table[21], 0)
 
+
 class SilentGame(Game):
     """... with a pointer, creature records and effects."""
-    held = ()
+    held, barred, weak = (), (), False
 
     def __init__(self):
         super().__init__()
@@ -192,8 +193,8 @@ class SilentGame(Game):
         return {0: "Jenna"}.get(index, f"Guard {index}")
 
     def effects(self):
-        return [SimpleNamespace(owner=owner, id=next(n for n, name in game.EFFECT_NAMES.items() if name in targeting.HELD))
-                for owner in self.held]
+        return [SimpleNamespace(owner=owner, id=next(n for n, name in game.EFFECT_NAMES.items() if name in names))
+                for owners, names in ((self.held, targeting.HELD), (self.barred, targeting.BARRED)) for owner in owners]
 
     def enter(self):
         n, = struct.unpack("<H", self.guest.read(HDR + targeting.TSR_ATTACK, 2))
@@ -204,7 +205,7 @@ class SilentTests(unittest.TestCase):
     """Enter, or an attack click, that does nothing: the log says why (playtest 2026-12-27, find 85)."""
     def setUp(self):
         self.gd, self.t, self.now, self.shoots = SilentGame(), targeting.Targeting(), 100.0, False
-        self.at, self.map = (10, 10, 120), bytes(squares.MAP_W * squares.MAP_H)
+        self.at, self.map, self.passes = (10, 10, 120), bytes(squares.MAP_W * squares.MAP_H), 0xFFF0
         self.foot = {0: (10, 10, 10, 10), 42: (13, 10, 13, 10)}
         for patch in (mock.patch.object(squares, "mover", lambda gd: self.at),
                       mock.patch.object(squares, "walk_map", lambda gd: self.map),
@@ -215,8 +216,10 @@ class SilentTests(unittest.TestCase):
         self.gd.press(tabs=1)
         self.tick()  # (42 chosen)
 
-    def tick(self, seconds=0.1):
+    def tick(self, seconds=0.1, passes=20):
         self.now += seconds
+        self.passes += passes  # (of the map's main loop)
+        self.gd.guest.write(HDR + dicelog.TSR_MAIN_TICKS, struct.pack("<H", self.passes & 0xFFFF))
         out = self.t.update(self.gd, HDR, True, list(FOES), shoots=lambda me, foe: self.shoots, now=self.now)
         return [line for line in out if not line.startswith("Chosen")]
 
@@ -225,6 +228,24 @@ class SilentTests(unittest.TestCase):
         self.assertEqual(self.tick(), [])
         self.assertEqual(self.tick(2), ["Jenna can't reach Guard 42 this turn"])
         self.assertEqual(self.tick(2), [])  # (once)
+
+    def test_a_busy_computer_is_waited_for(self):
+        """The blow was still to come, and the log had said that the foe couldn't be reached (#1946's play)."""
+        self.gd.enter()
+        self.assertEqual(self.tick(passes=0) + self.tick(5, passes=1) + self.tick(5, passes=1), [])
+        self.assertEqual(self.tick(passes=targeting.PASSES), ["Jenna can't reach Guard 42 this turn"])
+
+    def test_the_games_own_words_come_and_go(self):
+        """NO PATH FROM HERE is up for a moment, and the map isn't the screen on show meanwhile: the reason still comes (#1946)."""
+        for before, after in ((2, 1), (1, 2)):
+            self.setUp()
+            self.gd.enter()
+            self.gd.pointer(on_map=before)
+            self.assertEqual(self.tick(), [])
+            self.gd.pointer(on_map=after)
+            self.assertEqual(self.tick(), [])
+            self.gd.pointer()
+            self.assertEqual(self.tick(2), ["Jenna can't reach Guard 42 this turn"])
 
     def test_the_long_way_round(self):
         """A foe down a corridor, a friend before it: Enter tells of the way round, and once more goes (2026-12-28)."""
@@ -265,11 +286,34 @@ class SilentTests(unittest.TestCase):
         self.shoots = True
         self.gd.enter()
         self.assertEqual(self.tick() + self.tick(2),
-                         ["Jenna can't move. To shoot, right-click to the attack pointer"])
+                         ["Jenna can't move. To shoot, right-click until you have the attack pointer"])
+
+    def test_no_attack_left(self):
+        """A raised companion was told to right-click for the attack pointer, then that the shot wasn't clear (issue 1966)."""
+        self.shoots, self.gd.held, self.gd.barred = True, (0,), (0,)
+        for pointer in (hover.WALK, hover.ATTACK):
+            self.gd.pointer(pointer)
+            for weak, till in ((True, " until a rest, Heal or Free Action"), (False, "")):
+                with mock.patch.object(deathrules, "weak", lambda gd, member: weak):
+                    self.gd.enter()
+                    self.assertEqual(self.tick() + self.tick(2), ["Jenna can't attack" + till])
+
+    def test_no_attack_left_and_tab(self):
+        """... and Tab had Enter attack; the chance to hit is dicelog's to leave out."""
+        for barred, said in (((), "Chosen with Tab: Guard 42 (10794 HP) - Enter attacks it"), ((0,), "Chosen with Tab: Guard 42 (10794 HP)")):
+            self.gd.barred = barred
+            t = targeting.Targeting()
+            with mock.patch.object(targeting, "strikes", return_value=True):
+                t.update(self.gd, HDR, True, [42])
+                self.gd.press(tabs=1)
+                self.assertEqual(t.update(self.gd, HDR, True, [42]), [said])
+        log = object.__new__(dicelog.DiceLog)
+        log.tsr_hdr, log.game, log.hit_chance = HDR, self.gd, True
+        with mock.patch.object(dicelog.hitchance, "predict", side_effect=AssertionError):
+            self.assertEqual(log._swings(0, 42), [])
 
     def test_a_shot_is_known_with_the_chance_to_hit_off(self):
         """The reason doesn't hang on the switch that only hides the odds (Codex's review of #1899)."""
-        from dsloader import dicelog
         log = object.__new__(dicelog.DiceLog)
         swing = SimpleNamespace(missile=True)
         with mock.patch.object(log, "_predict", return_value=[swing]):
@@ -283,7 +327,7 @@ class SilentTests(unittest.TestCase):
         self.shoots = True
         self.gd.enter()
         self.assertEqual(self.tick() + self.tick(2),
-                         ["Jenna can't reach Guard 42 this turn. To shoot, right-click to the attack pointer"])
+                         ["Jenna can't reach Guard 42 this turn. To shoot, right-click until you have the attack pointer"])
         self.gd.pointer(hover.ATTACK)
         self.tick()
         self.gd.enter()

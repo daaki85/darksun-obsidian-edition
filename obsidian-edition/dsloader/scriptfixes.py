@@ -51,6 +51,7 @@ as it is).
   Each way back into the pens shut it once more, for good: it was drawn open, and the button did
   nothing. Now it shuts once and stays as the button leaves it; a save where it is shut so has it
   open again.
+- Alagorn's goodbye offered his wand and the obelisk gem at every visit after he had given them; now he only says goodbye.
 
 ElWardoLoco (Preserver Engine) found these:
 - Gedron's Mayor and the Lava Rift hermit announce 4,000 XP without paying it.
@@ -97,6 +98,7 @@ def _through_71(field: int) -> str:
     return "b18025" + "0247" + f"{field:02x}"
 
 TEST, IF, ELSE, ENDIF, PRINT, TAKE = 0x18, 0x3E, 0x3F, 0x67, 0x4F, 0x5C
+TALK = 115  # (the window a character's words are printed in; the story's own is 98)
 ACTOR = ("var", 0x89, 0x25)  # the character acting
 READ_LANGUAGES = 7  # (the thief skills' eighth: game.READ_LANGUAGES)
 
@@ -140,6 +142,10 @@ def say(*texts) -> bytes:
 # Printed: a wait for a click, then the box cleared
 WAITS = b"".join(gpl.encode_op((PRINT, [("n", 98), ("var", 0x86, n)])) for n in (2, 3))
 TRUE, FALSE = gpl.encode_op((TEST, [("n", 1)])), gpl.encode_op((TEST, [("n", 0)]))
+
+
+# The sound of a quest's experience, which script 74's reward routine plays just before it pays (the sequel's is 221)
+QUEST_SOUND = gpl.encode_op((0x5D, [("n", 53)]))
 
 
 def _slime_book_thief() -> Tuple[bytes, Tuple[int, ...]]:
@@ -406,8 +412,10 @@ SLIPS = (
     # Thanking the Skull Elder ends the submenu. The caller at 432 already asks the next question.
     Repair(122, 0x105C, bytes.fromhex("1318d0"), bytes.fromhex("64105f"), "the Skull Elder asks once"),
     # Insert the awards just after the print, retaining the following command.
-    Repair(69, 0xF94, bytes.fromhex("168f018d89"), bytes.fromhex("217ffe0fa0 168f018d89"), "Gedron alliance XP"),
-    Repair(79, 0x940, bytes.fromhex("4f00628602"), bytes.fromhex("217ffe0fa0 4f00628602"), "Lava Rift hermit XP"),
+    Repair(69, 0xF94, bytes.fromhex("168f018d89"), QUEST_SOUND + bytes.fromhex("217ffe0fa0 168f018d89"),
+           "Gedron alliance XP"),
+    Repair(79, 0x940, bytes.fromhex("4f00628602"), QUEST_SOUND + bytes.fromhex("217ffe0fa0 4f00628602"),
+           "Lava Rift hermit XP"),
     Repair(84, 0x19A9, bytes.fromhex("18e28c528f09da8f03e1"), bytes.fromhex("18e28c528f09e1da8f03"),
            "Arant: accept 7,000 three times in ten"),
     Repair(138, 0x56B, bytes.fromhex("188c528f1eda8203"), bytes.fromhex("18e28c528f1ee1da8203"),
@@ -712,11 +720,42 @@ def _gate_stays_shut() -> Repair:
     return Repair(3, 0x73E, was, now, "the arena's gate says why it stays shut", relocate)
 
 
-REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
+def _heard_awards() -> Tuple[Repair, ...]:
+    """The quests whose own award (21h: the party, the amount) paid without the sound, unlike the reward routine's
+    (GPL 74 at 87h) and the other awards of their kind: it plays just before the experience
+    (the user's, 2026-12-30), so that the windows of a new level don't hold it back."""
+    awards = tuple(
+        Repair(script, at, was, QUEST_SOUND + was, f"the reward's sound: {what}")
+        for script, at, amount, what in (
+            (62, 0x16DC, 20000, "Draj's army beaten"), (66, 0x12B0, 4000, "Cragg laid to rest"), (68, 0xB6F, 1000, "Linara's book"),
+            (75, 0x3BD, 2000, "the magera's healing"), (76, 0x1449, 2000, "the captive in Wyrmias' house"), (91, 0xAA, 4000, "the oasis cleared"),
+            (97, 0x11E, 2000, "Karas's men go home"), (97, 0x1DF1, 1000, "Arant gives up"),
+            (97, 0x1EEB, 2000, "Karas's men go home, Arant gone"), (100, 0x888, 4000, "the fire elementals' summoner beaten"),
+            (101, 0x4C0, 4000, "the genie's keeper"))
+        for was in [gpl.encode_op((0x21, [("n", 32766), ("n", amount)]))])
+    pause = bytes.fromhex("4f00628602")
+    return awards + (
+        # The oasis cleared the other way asks for 52, which no other script plays: a slip for 53
+        Repair(92, 0x110B, bytes.fromhex("5d8f34"), bytes.fromhex("5d8f35"), "the reward's sound: the oasis cleared, its slip"),
+        # The flames' own sounds follow the award at once, so here it comes with the words
+        Repair(47, 0x102A, pause, pause + QUEST_SOUND, "the reward's sound: the flames put out"))
+
+
+# A shop clears the talk's box when it closes, so a script that says nothing after it leaves the menu under an
+# empty one. Of the game's traders only Kel, in the Elven Caravan, was left so: sold out, he buys (GPL 25).
+KEL_BUYS = "Bring me anything strange you find. I'll always have a buyer for it."
+_KEL_SHOP = bytes.fromhex("2491006b15")  # (his shop, object 107, and the reply's return)
+
+REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + _heard_awards() + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
+    Repair(25, 0x590, _KEL_SHOP, _KEL_SHOP[:-1] + gpl.encode_op((PRINT, [("n", TALK), ("str", KEL_BUYS)])) + _KEL_SHOP[-1:],
+           "Elven Caravan: Kel speaks after buying"),
     # GPL 5 sets global 29 on admission, before he agrees to fight (6).
     # Don't offer the question that sends him looking for an Alliance contact.
     Repair(5, 0xBF0, _flag(20), gpl.encode_op((0x16, [
         ("expr", [("var", 141, 29), "==", ("n", 0)]), ("var", 14, 20)])), "Semyon: already a member"),
+    # Global 728: he has given his wand and the obelisk gem. His farewell offered both again all the same (issue 1947)
+    Repair(211, 0x5F6, bytes.fromhex("130681"), bytes((JUMP,)) + bytes.fromhex("05f9"),
+           "Alagorn: his wand and the obelisk gem aren't offered again"),
     Repair(41, 0x1D, bytes.fromhex("66090900c8"), bytes.fromhex("6600010029"),
            "Darkhold: the wyvern scene's creature keeps its look text"),
     Repair(195, 0x2B, bytes.fromhex("650909"), bytes.fromhex("65033b"),
@@ -881,6 +920,10 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + RESTORATIONS + tuple(_q
     # a fight in the passage before the fountain doesn't raise the alarm (above)
     Repair(145, 0xE7D, _AMBUSH_WAS, _AMBUSH_NOW,
            "Pehtucl's ambush: only the guards he calls hunt the party, not every guard in the pens"),
+    # His four guavas were given from his own pack: the game took the 4 off the first one's spell number, as off a stack's
+    # count, so its box showed Dust Cloud where it still poisons. The four are new ones either way: from no one (9999) now
+    Repair(145, 0x5EE, bytes.fromhex("398f049179378925910025"), bytes.fromhex("398f04917937892590270f"),
+           "Pehtucl's four guavas: none in his own pack changed"),
     Repair(137, 0xFB5, _FOUNTAIN_WAS, _FOUNTAIN_NOW,
            "the fountain's roar masks a guard's yell in the passage before it too"),
     # Balkazar's summoning in the temple (GPL 162 at 4Fh): for each vrock he dismisses, the script finds

@@ -45,6 +45,7 @@ CREATURE_OBJECT = 0x06  # word: the creature's object, negated (the game's scrip
 CREATURE_PSP = 0x02  # word: PSP now
 CREATURE_THAC0 = 0x1F
 CREATURE_SIDE = 0x1D  # creatures on the same side share this value
+SIDE_FOES = 2
 CREATURE_ABILITIES = 0x22
 CREATURE_NAME = 0x28
 # +1Ch: the character's condition, as the party screen shows it (the game shows the most
@@ -558,9 +559,10 @@ NEW_SPELL_ICON = 21000  # + the spell
 # for each save. Kind 5, what almost every spell is marked with, is petrification/polymorph
 # (3); RULE_SPELL_SAVE makes it the spell save (5). Kind 1 (paralysis/poison/death: the
 # clouds, Poison, Slay Living, the psionic attacks) and kind 4 (petrification/polymorph:
-# three monsters' powers) stay as they are.
+# three monsters' powers) stay as they are. Kind 2 is Project Force's alone, the breath weapon save (4): the game's 1
+# there, which nothing used, is gamepatch's breath_save_kind.
 SAVE_KINDS = 0x1E75
-KIND_TO_SAVE = (1, 1, 1, 2, 3, 3, 4, 5, 5, 5)
+KIND_TO_SAVE = (1, 1, 4, 2, 3, 3, 4, 5, 5, 5)
 SPELL_KIND, SPELL_SAVE = 5, 5
 # AD&D's two weapons: -2 with the main (right) hand, -4 with the off (left) hand, the DEX
 # reaction adjustment (the game's initiative table, the same numbers) added and no better than
@@ -609,6 +611,12 @@ def duration_bonus(spell: int, rec: bytes) -> int:
 # blow; Cloudkill's bands; Cell Adjustment's 1d4
 FIRE_SHIELD_EFFECT, BLUR_EFFECT, BIOFEEDBACK_EFFECT, LOW_RESISTANCE_EFFECT = 20, 55, 4, 31
 FIRE_SHIELD_SAVE, BLUR_SAVE, BIOFEEDBACK_LESS, LOWER_RESISTANCE_BASE = 2, 1, 2, 30
+CONTROLLED_EFFECT, GRAFT_EFFECT, GRAFT_SPELL = 10, 49, 155  # (Control Body's, Domination's and Charm's; Graft Weapon's)
+CONTROL_BODY_SPELL, DOMINATIONS = 142, (158, 159)  # (Domination and Mass Domination)
+CONTROL_BODY_TO_HIT, GRAFT_DAMAGE = -6, 1  # (psionicbook's to_hit and graft)
+ENERGY_EFFECT, NOT_ENERGY = 37, 0xFD79  # (Energy Containment, and the kinds of harm that share a spell with none of its)
+BARRIER_SPELL, MISSILES_EFFECT = 143, 28  # (Inertial Barrier's effect is Protection from Normal Missiles')
+BARRIER_RULE = "missiles, fire, acid, gas and some breath weapons lose a roll of their own dice, for everyone within 3 yards"
 MIND_BAR_EFFECT = 32  # (Mind Bar's +75% magic resistance against mind-affecting spells)
 CLOUD_DIES, CLOUD_SAVES = 4, 5  # (under 4 levels no save; to 5 a failed save kills)
 MANUAL_DICE = {**{c: (6, 4) for c in range(1, 9)}, 9: (8, 6), 10: (8, 6), 11: (4, 6), 12: (6, 6),
@@ -679,6 +687,9 @@ WHOSE_TURN = 0x4979  # DS word: the combatant whose turn it is (outside a fight:
 # DS word: 1 while the party is in a fight. The routine that starts a fight sets it (DSUN.EXE
 # 1DD8Bh, unless it is already 1); the one that ends it clears it (1DFE8h)
 IN_COMBAT = 0x1168
+# DS word: up from the moment a fight is lost until its defeat window is closed. The game raises it as any
+# fight ends and takes it down in the same breath for a member who still stood (59D20h; dos/charmed_defeat.asm)
+PARTY_LOST = 0x116A
 # ... though it stays 1 while the party walks spread out (uncollapsed) with no one to fight. The
 # game's own test for a fight (its rest's "NO RESTING DURING COMBAT", the USE screen's buttons;
 # DSCLOG's PP_FIGHTING) is the word at +19h of the fight's state, a segment this far below DS
@@ -718,6 +729,10 @@ EVENT_QUEUE, EVENT_COUNT, EVENT_SIZE, EVENT_EFFECT_ENDS = 0x2FBE, 0x2FC6, 0x11, 
 # Each round, per creature (4 bytes each): the initiative score (-1 once it has
 # acted) and the 0-199 roll that breaks ties
 INITIATIVE_SEG, INITIATIVE_OFF = 0x37BD, 0xD9
+# The sequel's surprise (its 5B710h; None: Shattered Lands has none): this byte beside the scores, 0 to 2 in the first round of a fight that
+# a script has one side begin, else FFh. That side rolls nothing: 30 and DEX, and a tie-break of 200, over any roll.
+SURPRISE_OFF: Optional[int] = None
+SURPRISE_SCORE, SURPRISE_TIE = 30, 200
 FACING_OFF = 0x5B  # the same segment: a byte a creature, the way it faces for an attack from behind
 # Wizard and cleric spells, 7 bytes each from id 1: level, ..., DS offset of the name (+5)
 SPELL_INFO_OFF, SPELL_INFO_SIZE, SPELL_COUNT = 0x3FD33, 7, 137
@@ -831,30 +846,33 @@ EFFECT_NAMES = {
 
 # What effects do, where the game's own code shows it (to-hit, AC and saving throws)
 EFFECT_RULES = {
-    2: "armour AC at most 6", 4: "AC -1, and 2 less damage from each blow and other crushing, edged or pointed damage", 7: "+1 to hit, +1 on saves", 8: "AC 4 worse",
+    2: "AC 6, unless the armour is better", 4: "AC -1; each blow and any other crushing, edged or pointed damage does 2 less", 7: "+1 to hit, +1 on saves", 8: "AC 4 worse",
     12: "-1 to hit", 16: "+10% melee damage per level of the spell",
     36: "+3 on saves against cold spells, half damage from them",
     38: "AC -2 and +2 on saves against evil",
     40: "+3 on saves against fire spells, half damage from them",
     41: "+4 on saves against lightning spells, half damage from them",
-    45: "-1 on saves", 46: "AC 4 except from behind", 47: "-4 to hit, AC 4 worse", 49: "+1 to hit",
-    52: "AC -7 against evil", 55: "attackers -2 to hit", 56: "armour AC at most 4, +3 on saves",
-    57: "AC at most 6 - level/4, +1 on saves", 58: "AC -2", 59: "AC at most 10 - level",
-    60: "AC 5, 1 better per 3 caster levels above 5", 63: "STR 24 (higher kept)",
+    45: "-1 on saves", 46: "AC 4 except from behind", 47: "-4 to hit, AC 4 worse", 49: "+1 to hit and damage",
+    52: "AC -7 against evil", 55: "attackers -2 to hit", 56: "AC 4, unless the armour is better, and +3 on saves",
+    57: "AC 6, and 1 better per 4 caster levels, unless the armour is better; +1 on saves", 58: "AC -2",
+    59: "AC 10, and 1 better per psionicist level (without any, as the power check rolls), unless the armour is better",
+    60: "AC 5, 1 better per 3 caster levels above 5", 63: "STR 24 (a higher STR stays)",
     64: "STR + the amount borrowed, at most 24", 65: "STR - twice the amount lent, at least 3",
     66: "STR + 1d6, at most 24",
     67: "STR + 1d6, at most 24", 68: "STR - the amount, at least 3", GRACE_EFFECT: "DEX + 1d6, at most 24",
-    CLAW_EFFECT: "unarmed attacks (a thri-kreen's claws, not its bite) do 1d6+1 where that is better, +1 to hit, as a +1 magical edged weapon (talons)",
-    FOG_EFFECT: "-3 to hit, and +2 to hit it (as AC 2 worse)",
+    CLAW_EFFECT: "talons: unarmed attacks do 1d6+1 if that is better, with +1 to hit, and count as a +1 magical "
+                 "edged weapon (a thri-kreen's claws too, but not its bite)",
+    FOG_EFFECT: "-3 to hit, and enemies have +2 to hit it (as if its AC were 2 worse)",
     FRIENDS_EFFECT: f"CHA + 2d4, at most {FRIENDS_MOST}",
     STINK_EFFECT: "-2 to hit (a staff sling's stinkpot)",
-    73: "+1 to hit and saves for the caster's side, -1 for the other",
+    73: "+1 to hit, damage and saves for the caster's side, -1 for the other",
     # what the game's turn, movement, casting and damage code does with the rest
-    28: "missile attacks miss it", 37: "no damage from fire, cold, electricity or magic alone",
-    30: "its keeper can use no psionic powers; anyone else must beat the static to use one",
+    28: "missile attacks miss it",
+    37: "saves against fire, cold and electricity roll a doubled d20: no damage if made, half if failed",
+    30: "whoever has it can use no psionic powers. Anyone else within 90 yards must beat the static to use one",
     1: "2d4 acid damage each round",
     3: "fights for a side picked at random each turn; can't cast spells",
-    9: "ends fear, and the next fear fails (which ends it); +4 on saves against fear spells",
+    9: "ends fear; the next fear effect fails and uses this up; +4 on saves against fear spells",
     10: "joins the caster's side, the computer controlling it",
     11: "each turn a d10: 1 runs off, 2-6 does nothing, 7-9 fights for a random side, 10 acts normally",
     17: "the computer controls it; can't attack or cast spells (undead are immune; Bravery stops it)",
@@ -865,8 +883,8 @@ EFFECT_RULES = {
     # one, Improved Invisibility (timed) has none
     23: "attacking or casting at an enemy ends it, unless it is Improved Invisibility",
     24: "ends when it attacks or casts at an enemy",
-    25: ("each hit, and each foe's spell for one creature, has a 75% chance (50% for Reflected Image's) "
-         "to strike an image instead, which vanishes"),
+    25: ("a hit, or a foe's spell aimed at this creature alone, has a 75% chance (50% with Reflected Image) "
+         "to strike an image instead; that image vanishes"),
     29: "can't be Paralyzed or Slowed",
     33: "can't attack or cast harmful spells",
     34: "loses its turns, can't move, fails every saving throw",
@@ -877,17 +895,19 @@ EFFECT_RULES = {
     51: "can't move (Free Action prevents it; some creatures are immune)",
     53: "no damage from weapons, using up one charge each time",
     # (the time routine, 8066Dh: a STR below the score's own comes back as time passes, unless Diseased)
-    13: "a lowered STR doesn't come back until it is cured (the spell itself lowers nothing)",
+    13: "lost STR doesn't come back until the disease is cured (the spell itself lowers no STR)",
     14: "finds traps for certain, thief or not",
     20: "half damage from spells that are all fire or cold",
     # (the effect routine, 78223h: each round Protection from Evil, for a round, on its keeper's side near it)
-    39: "each round gives Prot Evil (AC -2, +2 on saves against evil) to its side close by",
-    42: "one undead's draining touch: a save against paralysis/poison/death stops it (and the undead takes 2d6)",
+    39: "each round gives Prot Evil (AC -2, +2 on saves against evil) to allies close by",
+    42: "stops one undead's draining touch, if a save against paralysis/poison/death succeeds. The undead then "
+        "takes 2d6",
     # psionic powers' effects
     31: "magic resistance halved",
-    32: "+75% magic resistance against mind-affecting spells (charms, holds, fear, confusion...)",
+    32: "+75% magic resistance against mind-affecting spells (charms, holds, fear, confusion...) and "
+        "Domination",
     61: "unarmed attacks do at least 1d10",
-    62: "unarmed attacks cut for 2d4, 1d6+1 on a large target (the arm a broadsword)",
+    62: "unarmed attacks do 2d4 cutting damage, or 1d6+1 on a large target (the arm becomes a broadsword)",
 }
 # Effects that change a rule already listed above, from the same code
 EFFECT_RULES[8] += "; can't cast spells that need sight"
@@ -897,10 +917,10 @@ EFFECT_RULES[22] = "double movement and attacks; ends Slow"
 # ... and as they are with the spells and psionics as the manual has them (gamepatch.SPELLS_MANUAL,
 # group 3: DSCLOG's BLUR_SITE ... CELL_SITE, GR_SHADOWED, PSI_SITE)
 MANUAL_EFFECT_RULES = {
-    4: "AC -1, and 2 less damage from each blow and other crushing, edged or pointed damage (at least 1)",
+    4: "AC -1; each blow and any other crushing, edged or pointed damage does 2 less (at least 1)",
     19: "INT and WIS 3 while it lasts; can't cast spells or use psionic powers; Heal cures it",
     20: EFFECT_RULES[20] + ", +2 on saves against fire and cold",
-    31: "magic resistance 30% + 1% a level of the casting lower",
+    31: "lowers magic resistance by 30%, plus 1% for each level of the casting",
     55: "attackers -2 to hit, +1 on saves",
     66: "STR + 1d6, at most 24; only the bigger of it and Strength counts",
     67: "STR + 1d8 (warriors), 1d6 (priests, rogues, psionicists) or 1d4 (wizards), at most 24; only the "
@@ -1106,6 +1126,15 @@ HALVING_EFFECTS = ((EFFECT_PROT_FIRE, 0x02), (EFFECT_PROT_COLD, 0x04), (EFFECT_P
 EFFECT_SAVE_PENALTY, EFFECT_SPIRIT_ARMOR, EFFECT_BARKSKIN, EFFECT_PRAYER = 45, 56, 57, 73
 EFFECT_STONESKIN = 48  # (a charge a blow it stops: the dice log's "the blow stopped")
 EFFECT_FLESH_ARMOR, EFFECT_VESTMENTS = 59, 60
+FLESH_ARMOR_POWER = 16  # (its number among the powers, in both games)
+FLESH_ARMOR_BEST = 8  # (the best the power check rolls: AC 2)
+
+
+def flesh_armor_roll(roll: int, score: int) -> int:
+    """How far below AC 10 a power check that works puts the Flesh Armor of someone without psionicist
+    levels, by the book's table (The Complete Psionics Handbook, p. 60): a 1 AC 9, a 2 AC 8, 3-4 AC 7, 5-6
+    AC 6, 7-8 AC 5, 9-10 AC 4, 11 and up AC 3; the power score itself 1 better (SHARED_flesh_armor)."""
+    return (1 if roll == 1 else min((roll + 3) // 2, 7)) + (roll == score)
 # the others the game's AC routine counts (7C557h: GameData.attack_ac)
 EFFECT_IMPROVED_AC, EFFECT_BIOFEEDBACK, EFFECT_SHIELDED, EFFECT_DISPEL_EVIL, EFFECT_DISPLACEMENT = 2, 4, 46, 52, 58
 ARACHNIDA_SAVE = 4  # (a Cloak of Arachnida's on the paralysis/poison/death save: DSCLOG's SPIDER_SAVE)
@@ -1656,11 +1685,13 @@ class GameData:
     formation_feet = POSITIONS
     formation_stride = 32
 
-    def leader_square(self) -> Tuple[int, int]:
+    def formation_leader(self) -> int:
         address = (self.load_seg + self.formation_leader_segment) * 16 + 0x369
         leader, = struct.unpack("<H", self.guest.read(address, 2))
-        if leader >= PARTY_SIZE:
-            leader = 0
+        return leader if leader < PARTY_SIZE else 0
+
+    def leader_square(self) -> Tuple[int, int]:
+        leader = self.formation_leader()
         feet = self.ds * 16 + self.formation_feet + leader * self.formation_stride
         x, y = struct.unpack("<HH", self.guest.read(feet, 4))
         return x >> 4, y >> 4
@@ -1767,6 +1798,15 @@ class GameData:
         return [(Effect(*struct.unpack_from("<hh", data, i * 10), data[i * 10 + 6]),
                  struct.unpack_from("<h", data, i * 10 + 4)[0]) for i in range(count)]
 
+    def effect_amounts(self) -> List[Tuple[Effect, int]]:
+        """Each active effect with its record's last byte (+9): an amount some effects keep."""
+        count = self._word(EFFECT_COUNT)
+        if not 0 <= count <= 400:
+            return []
+        data = self.guest.read((self.load_seg + EFFECTS_SEG) * 16 + EFFECTS_OFF, count * 10)
+        return [(Effect(*struct.unpack_from("<hh", data, i * 10), data[i * 10 + 6]), data[i * 10 + 9])
+                for i in range(count)]
+
     def effect_records(self) -> List[Tuple[Effect, int, int]]:
         """Each active effect with its spell (+4) and handle (+7): what tells one record from
         another of the same effect, owner and caster. The game puts an effect on a creature that
@@ -1819,6 +1859,10 @@ class GameData:
         as it does after every load and fight with the whole party in view (SPREAD_TICK)."""
         return self._word(IN_COMBAT) != 0 and self.fight_on()
 
+    def party_lost(self) -> bool:
+        """The game holds the fight for lost (PARTY_LOST)."""
+        return self._word(PARTY_LOST) != 0
+
     def fight_on(self) -> bool:
         """A fight is on, as the game's rest and USE screen tell (FIGHT_STATE_ON), not merely the
         party spread out (IN_COMBAT)."""
@@ -1842,6 +1886,15 @@ class GameData:
             return []
         data = self.guest.read((self.load_seg + EFFECTS_SEG) * 16 + EFFECTS_OFF, count * 10)
         return [Effect(*struct.unpack_from("<hh", data, i * 10), data[i * 10 + 6]) for i in range(count)]
+
+    def effect_from(self, combatant: int, effect: int, spell: int) -> bool:
+        """Whether COMBATANT has the effect EFFECT from the spell or power SPELL (its record's +4)."""
+        count = self._word(EFFECT_COUNT)
+        if not 0 <= count <= 400:
+            return False
+        data = self.guest.read((self.load_seg + EFFECTS_SEG) * 16 + EFFECTS_OFF, count * 10)
+        return any(struct.unpack_from("<h", data, at)[0] == combatant and data[at + 6] == effect
+                   and struct.unpack_from("<h", data, at + 4)[0] == spell for at in range(0, count * 10, 10))
 
     def helpless(self, combatant: int) -> Optional[str]:
         """Why COMBATANT is helpless to the game, or None: Paralyzed (its effects' bitset, 76944h,
@@ -1963,6 +2016,15 @@ class GameData:
                     return title(text)
         return f"spell {spell}"
 
+    def energy_contained(self, combatant: int, spell: int) -> Tuple[bool, bool]:
+        """What Energy Containment on COMBATANT does against SPELL (psionicbook): (the save's d20 doubled, no damage if
+        made and half if failed)."""
+        if not (0 <= spell < 256 and any(e.owner == combatant and e.id == ENERGY_EFFECT for e in self.effects())):
+            return False, False
+        rec = self.guest.read((self.load_seg + SPELLS_SEG) * 16 + SPELLS_OFF + spell * SPELL_SIZE, SPELL_SIZE)
+        kinds, = struct.unpack_from("<H", rec, 0x0A)
+        return bool(kinds & DOUBLED_FLAGS), bool(kinds & DOUBLED_FLAGS) and not kinds & NOT_ENERGY
+
     def spell_rules(self, spell: int) -> Optional[SpellRules]:
         if not 0 <= spell < 256:
             return None
@@ -2038,7 +2100,7 @@ class GameData:
         how = []
         if per_level:
             how.append(f"{per_level} for each " + ("caster level" if per_levels == 1 else f"{per_levels} caster levels")
-                       + (f" ({signed_text(adjust)})" if adjust else "") + f" = {levels}")
+                       + (f" (the level counted {abs(adjust)} {'higher' if adjust > 0 else 'lower'})" if adjust else "") + f" = {levels}")
         how.append(f"{roll} from the dice")
         if more:
             how.append(f"{more} more")
@@ -2370,11 +2432,15 @@ class GameData:
         return self.item_name(struct.unpack_from("<H", robes.worn_robe(self._worn(member)), ITEM_NAME)[0])
 
     def class_level(self, creature: int, cls: int) -> int:
-        """The creature's level in one class (0 if it hasn't that class)."""
+        """The creature's level in one class: 0 if it hasn't that class, or while it is a human's old one
+        resting (the games' routine, SL 5D504h, the sequel's 61CACh, with oldclass.py's patches)."""
+        from . import oldclass
+        return oldclass.level(self.sheet(creature), cls)
+
+    def class_asleep(self, creature: int, cls: int) -> bool:
+        """Whether class CLS is a human's old one, resting until the new class's level passes its own."""
         sheet = self.sheet(creature)
-        if len(sheet) < SHEET_SIZE:
-            return 0
-        return next((sheet[SHEET_LEVELS + n] for n in range(3) if sheet[SHEET_CLASSES + n] == cls), 0)
+        return cls in sheet[SHEET_CLASSES:SHEET_CLASSES + 3] and not self.class_awake(creature, (cls,))
 
     def class_awake(self, creature: int, classes) -> bool:
         """Whether the creature has one of CLASSES (game class numbers) whose abilities it has now: a human's
@@ -2442,7 +2508,7 @@ class GameData:
         rec = self.creature(creature)
         if len(sheet) < SHEET_SIZE or len(rec) < CREATURE_SIZE or not 0 <= skill < len(THIEF_SKILLS):
             return None
-        level = next((sheet[SHEET_LEVELS + n] for n in range(3) if sheet[SHEET_CLASSES + n] == THIEF), 0)
+        level = self.class_level(creature, THIEF)
         if not level:
             return None
         table = self.guest.read((self.load_seg + THIEF_TABLE_SEG) * 16, THIEF_ARMOUR + 8)
@@ -2690,13 +2756,21 @@ class GameData:
             combatants.add(creature)  # the party's combatant numbers are theirs
         return [e for e in effects if e.owner in combatants]
 
+    def side_of(self, rec: bytes) -> Optional[int]:
+        """The side the creature record REC stands on, None when it isn't one."""
+        return rec[CREATURE_SIDE] if len(rec) > CREATURE_SIDE else None
+
+    def is_foe(self, rec: bytes) -> bool:
+        """Whether the creature record REC stands on the foes' side, as the game's own test for a fight's end has it."""
+        return self.side_of(rec) == SIDE_FOES
+
     def _prayer(self, creature: int, mine: List[Effect]) -> Optional[int]:
         """+1 under a Prayer from its own side, -1 from the other side's, None without."""
         prayer = next((e for e in mine if e.id == EFFECT_PRAYER), None)
         if prayer is None:
             return None
         source = self.combatant_creature(prayer.caster)
-        same = source is not None and self.creature(source)[CREATURE_SIDE] == self.creature(creature)[CREATURE_SIDE]
+        same = source is not None and self.side_of(self.creature(source)) == self.side_of(self.creature(creature))
         return 1 if same else -1
 
     def effect_level(self, creature: int, effect_id: int) -> Optional[int]:
@@ -2732,17 +2806,37 @@ class GameData:
         though the game lets only one on at a time; 0 without one."""
         return self.effect_level(creature, ENLARGE_EFFECT) or 0
 
+    def flesh_armor_strength(self, creature: int) -> Optional[int]:
+        """How far below 10 the Flesh Armor on a creature puts its AC: the caster's psionicist levels,
+        or for one without any what the power check rolled, which the helpers keep in the effect's
+        record (+9: SHARED_flesh_armor); None without one."""
+        return self.effect_level(creature, EFFECT_FLESH_ARMOR) or self.flesh_armor_rolled(creature)
+
+    def flesh_armor_rolled(self, creature: int) -> Optional[int]:
+        """What the power check rolled for the Flesh Armor on a creature (1 to 8, below AC 10), 0 where
+        its record holds nothing of the kind (a fight saved before the helpers kept it); None without one."""
+        combatants = {c for c, i in self.combatants().items() if i == creature}
+        if creature < PARTY_SIZE:
+            combatants.add(creature)
+        for effect, amount in self.effect_amounts():
+            if effect.owner in combatants and effect.id == EFFECT_FLESH_ARMOR:
+                return amount if amount <= FLESH_ARMOR_BEST else 0
+        return None
+
     def armour_spells_ac(self, creature: int) -> Dict[int, int]:
         """The AC each armour spell on a creature gives (effect id -> AC), as the effects' part of
         the game's AC routine (7C557h) works it out from the effect's level: Barkskin at most
-        6 - level/4, Flesh Armor at most 10 - level, Magical Vestments 5, 1 better for each 3
+        6 - level/4, Flesh Armor at most 10 - its strength (flesh_armor_strength), Magical Vestments 5, 1 better for each 3
         levels above 5. The armour's own is kept where it is better."""
         out = {}
-        for effect_id, ac in ((EFFECT_BARKSKIN, lambda n: 6 - n // 4), (EFFECT_FLESH_ARMOR, lambda n: 10 - n),
+        for effect_id, ac in ((EFFECT_BARKSKIN, lambda n: 6 - n // 4),
                               (EFFECT_VESTMENTS, lambda n: 5 - ((n - 5) // 3 if n > 5 else 0))):
             level = self.effect_level(creature, effect_id)
             if level is not None:
                 out[effect_id] = ac(level)
+        flesh = self.flesh_armor_strength(creature)
+        if flesh is not None:
+            out[EFFECT_FLESH_ARMOR] = 10 - flesh
         return out
 
     def save_gear(self, creature: int) -> List[Tuple[int, str]]:
@@ -2808,6 +2902,8 @@ class GameData:
         mine = self._mine(creature, self.effects())
         ids = {e.id for e in mine}
         common = [(EFFECT_NAMES[eid], n) for eid, n in HIT_EFFECTS if eid in ids]
+        if any(self.effect_from(e.owner, CONTROLLED_EFFECT, CONTROL_BODY_SPELL) for e in mine if e.id == CONTROLLED_EFFECT):
+            common.append(("Control Body", CONTROL_BODY_TO_HIT))
         prayer = self._prayer(creature, mine)
         if prayer is not None:
             common.append(("Prayer", prayer))
@@ -3289,7 +3385,7 @@ class GameData:
             n = level(EFFECT_VESTMENTS)
             armour = min(armour, 5 - ((n - 5) // 3 if n > 5 else 0))
         if EFFECT_FLESH_ARMOR in mine:
-            armour = min(armour, 10 - level(EFFECT_FLESH_ARMOR))
+            armour = min(armour, 10 - (self.flesh_armor_strength(target) or 0))
         if EFFECT_DISPLACEMENT in mine:
             more -= 2
         if EFFECT_DISPEL_EVIL in mine and foe[SHEET_RACE] == DISPEL_EVIL_RACE:
@@ -3329,6 +3425,15 @@ class GameData:
         """(score, tie-break roll) for the first `count` creatures."""
         data = self.guest.read((self.load_seg + INITIATIVE_SEG) * 16 + INITIATIVE_OFF, count * 4)
         return [struct.unpack_from("<hh", data, i * 4) for i in range(len(data) // 4)]
+
+    def surprisers(self, combatants: Dict[int, int], table: List[Tuple[int, int]]) -> List[int]:
+        """The COMBATANTS (thing: creature) who begin this fight by surprise, with no initiative roll, by TABLE (initiative()):
+        those still to act and the one acting. A score is -1 from its turn on, and its tie-break stays, from an old fight too."""
+        if SURPRISE_OFF is None or self.guest.read((self.load_seg + INITIATIVE_SEG) * 16 + SURPRISE_OFF, 1) not in (b"\0", b"\1", b"\2"):
+            return []
+        turn = self.whose_turn()
+        return [thing for thing, creature in sorted(combatants.items()) if creature < len(table)
+                and table[creature][1] == SURPRISE_TIE and (table[creature][0] >= 0 or thing == turn)]
 
     def level_hp_group(self, cls: int) -> Optional[int]:
         """The class's hit point group: 0 priests, 1 warriors, 2 wizards, 3 rogues and psionicists."""
@@ -3458,4 +3563,5 @@ class GameData:
 
     def weapon_name(self, w: Weapon) -> str:
         material = MATERIALS[w.material] + " " if w.material < len(MATERIALS) and w.material != 4 else ""
-        return f"{material}{w.name}" + (f" {w.plus:+d}" if w.plus else "")
+        # (a name such as "Bone Gythka +3" has its plus already, as item_label's)
+        return f"{material}{w.name}" + (f" {w.plus:+d}" if w.plus and not w.name.endswith(f"{w.plus:+d}") else "")

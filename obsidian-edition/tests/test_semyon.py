@@ -2,7 +2,7 @@ import os
 import struct
 import unittest
 
-from dsloader import game, gpl, kalzith, semyon
+from dsloader import game, gpl, kalzith, leftovers, messengers, semyon
 
 
 def _ifs_closed(ops) -> bool:
@@ -42,7 +42,29 @@ class AskedOnceTests(unittest.TestCase):
         self.assertIn("Where was that gem again?", plain)
         found = replies["We found what was in that crate."][1]  # (only once told, and found)
         self.assertEqual(found[:13], ["(", "(", ("var", 0x8D, semyon.TOLD), "==", ("n", 1), ")", "and",
-                                      "(", ("var", 0x8D, semyon.FOUND), "==", ("n", 1), ")", ")"])
+                                      "(", ("var", 0x8D, semyon.FOUND), "==", ("n", 1), ")", "and"])
+
+    def test_the_reward_for_thornwall(self):
+        """Told of Thornwall, he pays once: a free bit of the messengers' second number, tested before the
+        reply shows and set before the award; the reward's sound just before the experience."""
+        self.assertEqual(semyon.PAID[0], messengers.WORD + 1)
+        self.assertNotIn(semyon.PAID, {leftovers.SKULL_GIVEN, leftovers.WELL_CLEAN, leftovers.WELL_THANKED, leftovers.FORGED})
+        found = menu_replies(semyon.conversation())["We found what was in that crate."][1]
+        paid = ("var", 0x8A, messengers.LONG)
+        self.assertEqual(found[found.index(paid) + 4:][:2], ["==", ("n", 0)])
+        ops = gpl.decode(semyon.conversation(), b"")
+        award, = [i for i, op in enumerate(ops) if op.code == 0x21]
+        self.assertEqual(ops[award].args, [("n", 32766), ("n", semyon.FOUND_XP)])
+        start = max(i for i in range(award) if ops[i].code == 0x15)  # (the reply's own subroutine)
+        before = ops[start:award]
+        codes = [op.code for op in before]
+        box = codes.index(0x2A)  # (the narration's box, with no portrait: nobody's words)
+        self.assertNotIn(0x54, codes[box:])
+        self.assertIn("Each party member receives 250", "".join(gpl.strings(before[box:])))
+        self.assertIn((0x5D, [("n", 53)]), [(op.code, op.args) for op in before])
+        self.assertIn(("var", 0x0A, messengers.LONG), [op.args[1] for op in before if op.code == 0x16])
+        self.assertEqual((ops[award + 1].code, ops[award + 1].args), (0x54, [("n", semyon.PORTRAIT)]))
+        self.assertNotIn(0x21, [op.code for op in gpl.decode(semyon.conversation(thornwall=False), b"")])
 
     def test_kalzith(self):
         replies = menu_replies(kalzith.conversation())

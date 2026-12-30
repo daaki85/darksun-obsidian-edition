@@ -205,43 +205,42 @@ def _recompiled(read) -> bool:
         return False
 
 
-OVERLAY_LOW_LINE = ("Memory: upper memory had no room for the game's overlay buffer, so it is in the game's own "
-                    "640 KB: about 33 KB less room, and \"Out of memory\" more likely in long sessions. DOSBox "
-                    "needs umb=true and ems=false (the Loader's config sets them).")
+OVERLAY_LOW_LINE = ("Memory: the game's overlay buffer didn't fit in upper memory, so it takes about 33 KB of the "
+                    "game's own 640 KB. That makes \"Out of memory\" more likely in long sessions. DOSBox needs "
+                    "umb=true and ems=false, which the Loader's config sets.")
 
 
 # (the block is ghost.py's: without it the hidden and the invisible are drawn as the game draws them, solid)
-GHOST_LOW_LINE = ("Memory: upper memory had too little room for all of DSCLOG's buffers, so the hidden and the "
-                  "invisible are drawn solid, not see-through, and the music may use the game's own memory. "
-                  "GOG's DOSBox 0.74 and DOSBox-X have the room as the Loader starts them; this engine didn't "
-                  "(another DOSBox, whose upper memory UMBPLUS.COM can't move, or Dark Sun Recompiled).")
+GHOST_LOW_LINE = ("Memory: upper memory had too little room for everything the mod keeps there. Hidden and invisible "
+                  "figures are drawn solid, not see-through, and the music may use the game's own memory. GOG's "
+                  "DOSBox 0.74 and DOSBox-X have enough room when the Loader starts them. This engine didn't. It "
+                  "is another DOSBox, whose upper memory UMBPLUS.COM can't move, or Dark Sun Recompiled.")
 # (Wake of the Ravager's: DSCLOG2 keeps nothing else there)
-RAV_GHOST_LOW_LINE = ("Memory: upper memory had no room for the see-through figures, so the hidden and the invisible are "
-                      "drawn solid. GOG's DOSBox 0.74 and DOSBox-X have the room.")
+RAV_GHOST_LOW_LINE = ("Memory: upper memory had no room for the see-through figures, so hidden and invisible "
+                      "figures are drawn solid. GOG's DOSBox 0.74 and DOSBox-X have the room.")
 
 
 def low_line(spare: int) -> str:
-    return (f"Memory is running low: {spare // 1024} KB spare with the map open. The game stops with "
-            "\"Out of memory\" when it runs out: save and restart the game soon (a new start has it all back).")
+    return (f"Memory is running low: {spare // 1024} KB spare with the map open. When it runs out, the game stops "
+            "with \"Out of memory\". Save and restart the game soon, and all of it is free again.")
 
 
 def a20_line(lost: int) -> str:
     """What A20_LOST (DSCLOG's header) says: told the first time, and again if it then wouldn't
     come on."""
     if lost & A20_STUCK:
-        return ("Memory: the A20 line went off and wouldn't come on again, so DSCLOG can't reach its buffers "
-                "above 1 MB (the dice log's rolls, the shadows, the dust and the combat log's panel stop "
-                "working). Save and restart the game.")
-    return ("Memory: the A20 line was found off (something turned it off; nothing in the game does) and DSCLOG "
-            "turned it on again before using its buffers above 1 MB. If anything looks wrong, save and restart "
-            "the game.")
+        return ("Memory: the A20 line went off and wouldn't come on again, so DSCLOG can't reach its buffers above "
+                "1 MB. The dice log's rolls, the shadows, the dust and the combat log's panel stop working. Save "
+                "and restart the game.")
+    return ("Memory: the A20 line was off, and DSCLOG turned it on again before using its buffers above 1 MB. "
+            "Something other than the game turned it off. If anything looks wrong, save and restart the game.")
 
 
 def split_line(largest: int, spare: int) -> str:
-    return (f"Memory is in pieces: {spare // 1024} KB spare with the map open, but the largest piece is "
-            f"{largest:,} bytes, and the map's view takes {MAP_BLOCK:,} in one piece each time it opens (it "
-            "has only the place it gives back as it closes). If the game stops with \"Out of memory\", that "
-            "is why: save and restart the game soon (a new start has it all in one piece).")
+    return (f"Memory is in pieces: {spare // 1024} KB spare with the map open, but the largest piece is {largest:,} "
+            f"bytes. The map's view needs {MAP_BLOCK:,} bytes in one piece each time it opens, and only the place "
+            "it leaves when it closes is big enough. If the game stops with \"Out of memory\", that is why. Save and "
+            "restart the game soon, and the memory is in one piece again.")
 
 
 WATCH = Watch()  # (one game at a time: the dice log fills it, the crash report reads it)

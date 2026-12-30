@@ -122,7 +122,7 @@ PRIEST_SCROLL_SHIFT = 97
 SPELL_MADE = (28, 29, 30)  # (SL's Shillelagh, Flame Blade, Spiritual Hammer: left behind the Loader's way,
 # their spell over; itemwatch.SPELL_MADE)
 LEFT = 0  # (what a left item became, in Moved.items)
-NO_NUMBER = "no number left for one more changed item"  # (carried.changed: why it crossed as the plain one)
+NO_NUMBER = "the Loader has no room for more changed items"  # (carried.changed: why it crossed as the plain one)
 
 # Ages (the mod's age rule, aging.py), the Loader's way: SL keeps an age at the sheet's +17h when the
 # sheet is packed (game.SHEET_AGE, game.spec_packed), the sequel at +41h (ravlog's SHEET_AGE), which
@@ -587,7 +587,7 @@ def aged(cre: bytes, sh: bytes, name: str, years: int) -> Tuple[bytes, bytes, st
         return cre, sh, f"still {before}"
     after = min(before + years, aging.RACES[race].start + 254)
     if after >= aging.most_age(name, race):
-        return cre, sh, f"still {before} (a year more is the most {aging._a(race)} lives)"
+        return cre, sh, f"still {before} (one more year would be the most {aging._a(race)} lives)"
     cre, sh = bytearray(cre), bytearray(sh)
     sh[WOTR_SHEET_AGE] = aging.stored(race, after)
     line = f"a year older: {after}"
@@ -1124,9 +1124,9 @@ def money_bags(folder: str, dos_dir: str, new_items: bool = True) -> Optional[st
     except (OSError, GffError, struct.error):
         return None  # (told where the start needs them)
     who = [name for name, own in held.items() if own - there]
-    return (f"Some items that a party brought from Shattered Lands are missing their file, so the game shows money bags for them: "
-            f"{', '.join(who)}. If you have an older Loader folder, copy {ravitems.ADDED_FILE} from its dos folder to "
-            f"{dos_dir} and start again.") if who else None
+    return ("The game shows money bags in place of some items that a party brought from Shattered Lands, because "
+            f"the file with those items is missing. These have them: {', '.join(who)}. If you have an older Loader "
+            f"folder, copy {ravitems.ADDED_FILE} from its dos folder to {dos_dir} and start again.") if who else None
 
 
 def _named_alike(save, current) -> List[Tuple[str, int]]:
@@ -1231,33 +1231,33 @@ def player_report(moved: List[Moved], months: Optional[int], failed: List[Tuple[
     and its items by name, what came across as the sequel's own, as the Loader's, left behind or a
     money bag (ITEM_NAME: an SL name entry's text)."""
     lines = [f"{months} months have passed since Shattered Lands." if months else "",
-             "Start Wake of the Ravager from the Loader: the items made for it are in the Loader's copy of "
-             "its files, and the Loader's character sheets are bigger than the game's (they keep the weapon "
-             "specs): the sequel started by itself shows the items as money bags and can't read the roster "
-             "or the saves once the Loader has started it (python -m dsloader.ravager narrow FOLDER makes "
-             "them the game's again, the specs dropped).", ""]
+             "From now on, start Wake of the Ravager only from the Loader. The Loader keeps a copy of Wake's "
+             "files with your party's items in it. It also makes each character's sheet bigger, to keep the weapon "
+             "specialization. Started without the Loader after that, the game shows the items as money bags, and "
+             "it can't read the roster or the saves. To undo this, run python -m dsloader.ravager narrow FOLDER. "
+             "It makes the sheets the game's own size again, and the weapon specialization is lost.", ""]
     why = dict(failed)
     total = sum(m.ceramics for m in moved)
     if total:
-        lines[-1:-1] = ["", f"The party's {total:,} ceramic pieces come along, each member's share the party's money "
-                            "when it joins a new game's party, in place of the 5,000 a new game starts with (from "
-                            "the Loader, with the dice log)."]
+        lines[-1:-1] = ["", f"The party's {total:,} ceramic pieces come along. Each member brings a share when they "
+                            "join a new game's party. That money replaces the 5,000 a new game starts with. (This "
+                            "needs the Loader and its dice log.)"]
     for m in moved:
-        lines.append(f"{m.name}: in the list of CREATE CHARACTERS, ADD"
+        lines.append(f"{m.name}: add them with ADD, under CREATE CHARACTERS"
                      + ("; dead" if m.dead else "")
                      + (f"; {m.ceramics:,} ceramic pieces" if m.ceramics else "")
                      + (f"; {m.age}" if m.age else "")
-                     + (f"; XP {m.xp_held[1]:,} (Shattered Lands' cap: {m.xp_held[0]:,} in the save)"
+                     + (f"; XP {m.xp_held[1]:,} (the save had {m.xp_held[0]:,}, Shattered Lands' cap)"
                         if m.xp_held else ""))
         kinds: Dict[str, List[str]] = {}
         for old, new in m.items:
             name = item_name((m.named or {}).get(old, 0)) or f"object {old}"
             kind = ("left behind (a spell made it, and the spell is over)" if new == LEFT
                     else f"a money bag ({why.get(old, 'no object for it')})" if new == MONEY_BAG
-                    else f"made for the sequel by the Loader, under a plain name ({why[old]})" if is_own(new) and old in why
-                    else "made for the sequel by the Loader" if is_own(new)
-                    else f"the sequel's own, a changed one as the plain one ({why[old]})" if old in why
-                    else "the sequel's own")
+                    else f"made for Wake by the Loader, with a plain name ({why[old]})" if is_own(new) and old in why
+                    else "made for Wake by the Loader" if is_own(new)
+                    else f"replaced by the same plain item from Wake ({why[old]})" if old in why
+                    else "items that Wake has too")
             kinds.setdefault(kind, []).append(name)
         for kind, names in kinds.items():
             counted = {n: names.count(n) for n in names}

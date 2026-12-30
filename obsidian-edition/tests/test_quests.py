@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
 from dsloader import champions, dicelog, game, gff, gpl, journal, questdraft, messengers, quests, ring, semyon, tyrcalendar, vulture
-from dsloader.quests import FINISHED, HIGH, MEDIUM, OPEN, F, N, State
+from dsloader.quests import FINISHED, HIGH, MEDIUM, OPEN, All, B, F, N, State
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
 SAVES = os.path.join(os.path.dirname(HERE), "playtest", "saves")
@@ -306,7 +306,10 @@ class TableTests(unittest.TestCase):
 
     def test_our_quests_use_the_modules_flags(self):
         by = quests.BY_KEY
-        self.assertEqual((by["shipment"].given, by["shipment"].done), ((F(semyon.TOLD),), (F(semyon.FOUND),)))
+        self.assertEqual((by["shipment"].given, by["shipment"].done), ((F(semyon.TOLD),), (B(*semyon.PAID),)))
+        self.assertEqual([cond for cond, _ in by["shipment"].stages], [F(semyon.FOUND)])
+        self.assertEqual([cond for cond, _ in by["shipment"].ends],
+                         [All(F(semyon.TOLD), F(semyon.DIED)), All(F(semyon.TOLD), F(semyon.ESCAPED))])
         self.assertEqual((by["champions"].given, by["champions"].done), ((F(champions.KING),), (F(champions.FOUGHT),)))
         self.assertEqual(by["proper-meal"].done, (F(vulture.EATEN),))
         self.assertEqual(by["arena-ring"].done, (F(ring.XP_GIVEN),))
@@ -319,6 +322,21 @@ class TableTests(unittest.TestCase):
 
 
 class LogicTests(unittest.TestCase):
+    def test_the_crate_waits_for_semyon(self):
+        """Open until he has heard of the weapon, and over if there is nobody left to tell."""
+        crate = quests.BY_KEY["shipment"]
+        self.assertEqual(quests.status(crate, state(semyon.TOLD)), OPEN)
+        self.assertEqual(quests.status(crate, state(semyon.TOLD, semyon.FOUND)), OPEN)
+        self.assertIn("Semyon doesn't know", quests.listing(state(semyon.TOLD, semyon.FOUND))[0][0].told)
+        for gone, words in ((semyon.DIED, "Semyon died"), (semyon.ESCAPED, "left the pens")):
+            self.assertIsNone(quests.status(crate, state(gone)))  # (his tip never heard)
+            for found in ((), (semyon.FOUND,)):
+                self.assertEqual(quests.status(crate, state(semyon.TOLD, gone, *found)), FINISHED)
+                self.assertIn(words, quests.ended(crate, state(semyon.TOLD, gone, *found)))
+        word, bit = semyon.PAID
+        paid = state(semyon.TOLD, semyon.FOUND, semyon.DIED, numbers={word: 1 << bit})  # (told, and dead after)
+        self.assertIn("Semyon was told", quests.ended(crate, paid))
+
     def test_given_then_done(self):
         gilal = quests.BY_KEY["gilal"]
         self.assertIsNone(quests.status(gilal, state()))
@@ -789,10 +807,16 @@ class TabTests(unittest.TestCase):
         self.root.deiconify()
         page.master.select(page)
         self.root.update()
-        count = next(w for frame in page.winfo_children() for w in frame.winfo_children()
+
+        def every(widget):
+            yield widget
+            for child in widget.winfo_children():
+                yield from every(child)
+        count = next(w for w in every(page)
                      if w.winfo_class() == "TLabel" and str(w.cget("textvariable")) == str(v.journal_count))
         self.assertGreaterEqual(count.winfo_width(), count.winfo_reqwidth())
         self.assertLessEqual(count.winfo_x() + count.winfo_width(), count.master.winfo_width())
+        self.assertLess(count.winfo_y(), count.master.winfo_children()[0].winfo_height())  # (beside the box, not under it)
 
     def test_open_and_finished_from_the_game(self):
         v = self.viewer

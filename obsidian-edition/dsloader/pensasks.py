@@ -89,23 +89,32 @@ class Ask(NamedTuple):
 # campfire takes the plucked one), and they eat together: the Loader's flag MEAL, on which it
 # gives each a full rest, and the XP as the game's quests give theirs in the middle of a talk (the
 # Tari's, script 125: the words, the quest's sound, then 21h). Not the game's routine for it
-# (script 74 at 135): that one starts a narration window (2Ah) and ends there, and Dinos's menu
+# (script 74 at 135): that one ends in its narration window (2Ah), and Dinos's menu
 # came back after it with only "Goodbye." and a stray "Goodbye." with no portrait.
 PARTY, TAKE, GIVE_XP, SOUND, QUEST_SOUND = 32766, 0x5C, 0x21, 0x5D, 53
+NARRATION = 0x2A  # (the narration's box, with no portrait)
 NARRATES = 98  # (the window's narration lines, as the game's XP words)
 PORTRAIT, DINOS_PORTRAIT = 0x54, 117  # (the talk's portrait: Dinos's, as script 139 sets it)
 AFTER_MEAL = "Now that's a meal. Anything else on your mind?"
 CARRIED = ("op", (0x33, [("n", PARTY), 77, 80, [(72, 4, ("n", -vulture.COOKED))]]))
 
 
+def reward(s: _Script, xp: int) -> None:
+    """XP to each of the party in the middle of a talk, as the game's quests give theirs (the Tari's, script 125): in
+    the narration's own box, with nobody's portrait (Daaki, 2026-12-30: the words aren't the speaker's), the quest's
+    sound, then the experience. The speaker's portrait is set again before he goes on."""
+    s.op(NARRATION)
+    s.say(f"Each party member receives {xp:,} experience points!", NARRATES)
+    s.op(SOUND, ("n", QUEST_SOUND))
+    s.page()
+    s.op(GIVE_XP, ("n", PARTY), ("n", xp))
+
+
 def _meal(s: _Script) -> None:
     s.op(TAKE, ("n", 1), ("n", -vulture.COOKED), ("n", PARTY), ("n", 9999))
     s.flag(vulture.MEAL, 1)
     s.page()
-    s.say(f"Each party member receives {vulture.XP_REWARD} experience points!", NARRATES)
-    s.op(SOUND, ("n", QUEST_SOUND))
-    s.page()
-    s.op(GIVE_XP, ("n", PARTY), ("n", vulture.XP_REWARD))
+    reward(s, vulture.XP_REWARD)
     # (the XP's narration takes the talk's upper box, his portrait and words, away, and his menu
     # came back without it: his portrait again, as his script sets it as a talk starts, and a word)
     s.op(PORTRAIT, ("n", DINOS_PORTRAIT))

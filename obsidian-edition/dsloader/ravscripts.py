@@ -175,6 +175,36 @@ SCRIPT_FIXES.update({f"vouchers_{script}_take": (script, at, bytes.fromhex("5c7f
 SCRIPT_DETOURS += (scriptfixes.Repair(
     109, 0x134, bytes.fromhex("2f8f0191028c8926"), bytes.fromhex("16" "8c1e91028c" "8702" "1401eb001b"), "quelles_weapon"),)
 
+# The sound of a quest's experience, which GPL 27's reward routine plays (Shattered Lands' is 53). These awards of the
+# scripts' own paid without it: it plays just before the experience, as in the game's other awards of the kind (the user's,
+# 2026-12-30). One paid in several commands has it after the line before them, so the commands stay together.
+QUEST_SOUND = gpl.encode_op((0x5D, [("n", 221)]))
+_NO_SOUND = bytes.fromhex("5d8f4b")  # (asked for in GPL 1 and 268: the game has no sound 75)
+_PAUSE, _CLOSE = bytes.fromhex("4f00628602"), bytes.fromhex("4f00628603")
+
+
+def _award(amount: int, who=("n", 32766)) -> bytes:
+    return gpl.encode_op((0x21, [who, ("n", amount) if isinstance(amount, int) else amount]))
+
+
+SCRIPT_DETOURS += tuple(
+    scriptfixes.Repair(script, at, award, QUEST_SOUND + award, f"reward_sound_{script}_{at:x}")
+    for script, at, award in (
+        (9, 0x893, _award(("var", 135, 3))), (14, 0xCD6, _award(2000)), (187, 0xA72, _award(10000)), (187, 0xE18, _award(10000)),
+        (188, 0x37E, _award(10000)), (198, 0x1BF2, _award(10000)), (272, 0x3C6, _award(30000)),
+        (300, 0x6F2, _award(1000)), (301, 0x6F3, _award(5000)), (313, 0x15CA, _award(10000, ("var", 137, 37))))
+) + tuple(
+    scriptfixes.Repair(script, at, line, line + QUEST_SOUND, f"reward_sound_{script}_{at:x}")
+    for script, at, line in (
+        (37, 0x1F0, _PAUSE), (70, 0x277, _CLOSE), (74, 0xD7A, _CLOSE), (109, 0x176, _CLOSE), (110, 0x49B, _CLOSE),
+        (246, 0x711, _CLOSE), (319, 0x623, _CLOSE))  # (319: after its traps' own sounds)
+) + (
+    scriptfixes.Repair(1, 0x5C7, _CLOSE + _NO_SOUND, _CLOSE + QUEST_SOUND, "reward_sound_1_5c7"),
+    scriptfixes.Repair(268, 0x97B, _NO_SOUND + bytes.fromhex("4f0062b180250122"),
+                       QUEST_SOUND + bytes.fromhex("4f0062b180250122"), "reward_sound_268_97b"),
+)
+
+
 # As in GPL 322:116h, the total is a long and each individual payment fits
 # a signed word. Both the loop head and the remainder move with the detour.
 _YUAN_TI, _LOOP = scriptfixes.flow(
@@ -186,7 +216,7 @@ _YUAN_TI, _LOOP = scriptfixes.flow(
 # Saving the giants' village from the insects (GPL 118) awards its 200,000 in one number, of which an award's signed
 # word keeps 3,392 (played 2026-12-28). Paid as the yuan-ti's are, 30,000 at a time.
 _VILLAGE, _VILLAGE_LOOP = scriptfixes.flow(
-    bytes.fromhex("168b00030d408500"), ("label", "test"), bytes.fromhex("188500d97530"),
+    QUEST_SOUND + bytes.fromhex("168b00030d408500"), ("label", "test"), bytes.fromhex("188500d97530"),
     (0x63, "rest"), bytes.fromhex("217ffe7530 7f85007530"), (scriptfixes.JUMP, "test"),
     ("label", "rest"), bytes.fromhex("217ffe8500"))
 SCRIPT_DETOURS += (scriptfixes.Repair(118, 0x1D19, bytes.fromhex("217ffe8b00030d40"), _VILLAGE, "village_xp",
@@ -435,9 +465,9 @@ _SHELF_NOW = scriptfixes.flow(
     gpl.encode_op((scriptfixes.TEST, [("expr", [("var", 135, SHELF_READ), "==", ("n", 0)])])), (scriptfixes.IF, "end"),
     scriptfixes.read_languages_test(), (scriptfixes.IF, "end2"),
     gpl.encode_op((0x16, [("n", 1), ("var", 7, SHELF_READ)])),
-    scriptfixes.say(_ACTOR_NAME, " knows something of the old tongues, and reads the scrolls left on the shelf: "
-                    "records of the great quakes that shook these lands long before Galinix, each foretold by "
-                    "tremors like the ones of late. Tucked among them is a spell scroll of Stone Skin. ",
+    scriptfixes.say(_ACTOR_NAME, " can read some of the old tongues. The scrolls on the shelf tell of great quakes "
+                    "that shook these lands long before Galinix. Before each quake came tremors like the "
+                    "ones of late. A spell scroll of Stone Skin is tucked among them. ",
                     ("var", 134, 2), "Congratulations! ", _ACTOR_NAME, " earns 500 Exp!", ("var", 134, 2),
                     ("var", 134, 3)),
     gpl.encode_op((0x21, [scriptfixes.ACTOR, ("n", 500)])),
@@ -523,7 +553,6 @@ TEXT_FIXES = (
     (161, 0xBD4, "artristry", "artistry"),
     (65, 0x1D26, "awfull", "awful"),
     (18, 0x284, "bracelt and a fruit hidden the niche", "bracelet and a fruit hidden in the niche"),
-    (110, 0xC0, "Youa re truly adventurous souls. Were my bretheren", "You are truly adventurous souls. Were my brethren"),
     (136, 0x69B, "none your businees", "none of your business"),
     (128, 0xCF9, "ceremaic", "ceramic"),
     (105, 0x5B6, "chadelier", "chandelier"),
@@ -537,6 +566,9 @@ TEXT_FIXES = (
     (330, 0x1973, "endebted", "indebted"),
     (129, 0x9B7, "formidible", "formidable"),
     (128, 0x12EA, "infomation", "information"),
+    (128, 0x876, "I am for bravery.", "I am for your bravery."),
+    (110, 0xC0, "Youa re truly adventurous souls. Were my bretheren ",
+                 "You are truly adventurous souls. Were my brethren "),
     (113, 0xE25, "ingrediant", "ingredient"),
     (72, 0xCFD, "ingrediants", "ingredients"),
     (107, 0xAAD, "memmories", "memories"),
@@ -790,6 +822,14 @@ SCRIPT_DETOURS += (
     scriptfixes.Repair(245, 0x6C2, _FIRST_DISTANCE, _TEMPLE_CHECK, "temple_paid", _TEMPLE_PLACES),
     scriptfixes.Repair(245, 0x758, bytes.fromhex("4f00628602"), _YUAN_TI + _MARK_PAID, "yuan_ti_xp", _LOOP))
 
+# El's temple has ten yuan-ti guards of one kind (467), and GPL 251 gives each a sight order (245:322h, 8 squares).
+# Every one who sees the party shouted "Intruders!" in a window of its own, in the middle of the fight the first
+# shout starts (issue 1978; the unmodified game does it too, played 2026-12-30). Now no one shouts it while a fight
+# is on. All else an order does stays: the guard turns on the party, and the hostages and El are looked for.
+_INTRUDERS = bytes.fromhex("54009f" "4f0073920593bba72eb932f2e68418" "4f00738602" "4f00738603")
+_ONE_ALARM, _ONE_ALARM_PLACES = _code(_test(("var", 137, 32), "==", ("n", 0)), "if", _INTRUDERS, "endif")
+SCRIPT_DETOURS += (scriptfixes.Repair(245, 0x4C8, _INTRUDERS, _ONE_ALARM, "one_alarm", _ONE_ALARM_PLACES),)
+
 
 # Stage 4's menu used to promise the treasury on every exit. Only the note
 # advances the Sultan to stage 5. Leave the earlier allowance and later visits alone.
@@ -968,6 +1008,19 @@ _PTAR_GIVES = bytes.fromhex("18e28d72d78f00e1")
 SCRIPT_DETOURS += (
     scriptfixes.Repair(46, 0x1D50, _PTAR_GIVES,
                        _test("(", ("var", 141, 114), "+", ("var", 141, 91), ")", "==", ("n", 0)), "ptar_nothing_to_give"),)
+
+# A shop clears the talk's box when it closes, and two talks said nothing after it: their menu stood under an empty box.
+# The road's traders (GPL 43) say their own words from elsewhere in the talk; the leader of the jann (GPL 54), given
+# nothing in the window for gifts (or nothing he may keep: local 43, he has said why), asks what else there is.
+TRADER_ASKS, JANN_ASKS = "What else might you require?", "Is there anything else?"
+_TRADE, _GIFTS = bytes.fromhex("24892715"), _test(("var", 135, 18), ">", ("var", 135, 26))
+_NO_GIFT, _NO_GIFT_PLACES = _code(
+    _test("(", ("var", 135, 18), "<=", ("var", 135, 26), ")", "and", "(", ("var", 142, 43), "!=", ("n", 1), ")"), "if",
+    gpl.encode_op((scriptfixes.PRINT, [("n", scriptfixes.TALK), ("str", JANN_ASKS)])), "endif", _GIFTS)
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(43, 0x647, _TRADE, _TRADE[:-1] + gpl.encode_op(
+        (scriptfixes.PRINT, [("n", scriptfixes.TALK), ("str", TRADER_ASKS)])) + _TRADE[-1:], "road_trader_speaks"),
+    scriptfixes.Repair(54, 0x1F6F, _GIFTS, _NO_GIFT, "jann_no_gift", _NO_GIFT_PLACES))
 
 # Asquir pays 250 XP for each Charisma check that calms him, fifteen questions in all, and only some of them stop
 # being asked: the rest paid at every visit. Each pays once now, by a bit of its own in ASQUIR_CALMED (a number no
@@ -1347,7 +1400,7 @@ def _remember() -> Iterator[scriptfixes.Repair]:
     # Kimindi: with the pick hers, money still made her ask for one, and on the next visit she dug with her hands
     # again. The talks here keep who has been met in the bits of number 136, 1 to 512; the next one is hers.
     paid, met = bytes.fromhex("217ffe1388"), ("var", 135, 136)
-    yield scriptfixes.Repair(274, 0x730, paid, paid + local(10, 0) + gpl.encode_op((0x16, [
+    yield scriptfixes.Repair(274, 0x730, paid, QUEST_SOUND + paid + local(10, 0) + gpl.encode_op((0x16, [
         ("expr", ["(", met, "|", ("n", PICK_GIVEN), ")"]), ("var", 7, 136)])), "kimindi_has_her_pick")
     asks = gpl.encode_op((0x16, [("expr", ["(", met, "&", ("n", PICK_GIVEN), ")", "==", ("n", 0)]), ("var", 14, 6)]))
     for at in (0x48B, 0x605):
@@ -1702,10 +1755,13 @@ SCRIPT_DETOURS += (
                        "xarax_order_afresh"))
 
 
+NO_HINT = "gazit_no_larger_reward"  # (Acar hints at no reward: for a copy without the quest's second half)
+
+
 def script_fix_names() -> List[str]:
     """Every script fix's name (SCRIPT_FIXES', SCRIPT_DETOURS' and TEXT_FIXES'), as a copy's SKIP takes them."""
-    from . import elvenevenings, festivals, tyrfeyrs
-    return [tyrfeyrs.SKIP, elvenevenings.SKIP] + list(SCRIPT_FIXES) + [r.what for r in SCRIPT_DETOURS + MASTER_DETOURS] + [scriptfixes.text_name(t[0], t[1]) for t in TEXT_FIXES] \
+    from . import elvenevenings, festivals, housegazit, tyrfeyrs
+    return [tyrfeyrs.SKIP, elvenevenings.SKIP, housegazit.SKIP] + list(SCRIPT_FIXES) + [r.what for r in SCRIPT_DETOURS + MASTER_DETOURS] + [scriptfixes.text_name(t[0], t[1]) for t in TEXT_FIXES] \
         + festivals.greeting_names(True)
 
 
@@ -1719,7 +1775,18 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
     applied; anything not as a fix expects raises (a GPLDATA.GFF this module doesn't know), and so does a fix
     not as long as what it replaces (it would move the file after it: the table's slip). The talk
     portraits made Shattered Lands' size too (ravportraits, PALETTE the sequel's interface colours to make
-    them smaller in) unless ravportraits.SKIP is in SKIP."""
+    them smaller in) unless ravportraits.SKIP is in SKIP.
+
+    House Gazit's second half goes in whole or not at all, and Acar's hint of its reward with it."""
+    from . import housegazit
+    if housegazit.SKIP not in skip:
+        whole, done = _script_fixed(data, frozenset(skip) | {NO_HINT}, palette)
+        if housegazit.SKIP in done:
+            return whole, done + [NO_HINT]  # (nothing left for it to mend)
+    return _script_fixed(data, frozenset(skip) | {housegazit.SKIP}, palette)
+
+
+def _script_fixed(data: bytes, skip: frozenset, palette) -> Tuple[bytes, List[str]]:
     places = {kind: gff.index_places(data, kind) for kind in {script_key(f[0])[0] for f in SCRIPT_FIXES.values()}}
     out, done = bytearray(data), []
     for name, (chunk, offset, original, replacement) in SCRIPT_FIXES.items():
@@ -1763,7 +1830,7 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
                 raise RavagerError(f"{SCRIPT_FILE}'s script {number} has no room for its fixes")
             added[key] = fixed
             done += [r.what for r in mine]
-    from . import elvenevenings, festivals, tyrfeyrs  # (three merchants' festival greetings: festivals.GREETINGS)
+    from . import elvenevenings, festivals, housegazit, tyrfeyrs  # (three merchants' festival greetings: festivals.GREETINGS)
     try:
         greeted = festivals.greeting_chunks(gff.read_gff(bytes(out)), added, True, longest=SEQUEL_LONGEST, skip=skip)
     except gff.GffError:
@@ -1787,6 +1854,14 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
         if square:
             added.update(square)
             done.append(elvenevenings.SKIP)
+    if housegazit.SKIP not in skip:  # (the quest's second half: Garzak, the psurlons' place, Oredon; its entries last)
+        try:
+            second = housegazit.script_chunks({**gff.read_gff(bytes(out)), **added}, SEQUEL_LONGEST)
+        except gff.GffError:
+            second = {}
+        if second:
+            added.update(second)
+            done.append(housegazit.SKIP)
     if ravportraits.SKIP not in skip:
         try:
             faces = ravportraits.script_chunks(gff.read_gff(bytes(out)), palette)
@@ -1859,13 +1934,14 @@ def _house_gazit() -> Iterator[scriptfixes.Repair]:
     now, places = _code(_test(*_here(-441)), "if", lost, "endif")
     yield scriptfixes.Repair(137, 0xFCD, lost, now, "gazit_thanks_kept", places)
     # Acar's thanks end by offering more for a tapestry nothing comes through, which the game has no way to do. The chest
-    # stands there as he says "take this", and his thanks end with it (15h returns to the talk's start).
+    # stands there as he says "take this", and his thanks end with it (15h returns to the talk's start). Where the quest's
+    # second half is in the copy he hints as SSI wrote it (NO_HINT left out: script_fixed).
     waits = bytes.fromhex("4f007386024f00738603")
     yield scriptfixes.Repair(128, 0x174, waits, b"\x64\x01\x7e" + bytes((scriptfixes.ENDIF,)) * 7, "gazit_chest_at_once")
     small, coins = bytes.fromhex("188200da8f03"), bytes.fromhex("098925259103888f01892189228f068f00")
     was, _ = _code(small, "if", coins, "endif")
     now, places = _code(small, "if", coins, "endif", b"\x15")
-    yield scriptfixes.Repair(128, 0x1CF, was[:7] + b"\x01\xe9" + was[9:], now, "gazit_no_larger_reward", places)
+    yield scriptfixes.Repair(128, 0x1CF, was[:7] + b"\x01\xe9" + was[9:], now, NO_HINT, places)
 
 
 SCRIPT_DETOURS += tuple(_house_gazit())

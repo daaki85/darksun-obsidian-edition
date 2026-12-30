@@ -23,7 +23,7 @@ from .areaeditwalls import Walls
 from .areaeditpiece import Pieces
 from .areaeditplace import DrawDoor, DrawTrigger
 from .areaeditview import View, HINT
-from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
+from .editormenu import Menu, Page, NIGHT, WELL, INK, GOLD, AMBER, EDGE
 from .areas import COLS, ROWS, SQ, OBJECT, anchor
 
 CROSS = "#78e7ff"
@@ -549,17 +549,19 @@ class Editor:
         try:
             usage = arealimits.preview(self.stock, layout)
             memory = areastory.memory(self.stock, layout, areastory.reservations(self.stock.game, self.path))
-            usage.append(arealimits.Usage("Story memory (all maps)", memory.total - memory.free, memory.total))
+            usage.append(arealimits.Usage("Saved numbers in use, all maps", memory.total - memory.free, memory.total,
+                                          tip="They hold the quest flags and counters of every map. One holds 16 flags."))
         except ERRORS as error:
             # Keep navigable findings even while the story is incomplete.
             usage = []
             issues.append(areacheck.Finding(f"Cannot measure area  {error}"))
         def visit(issue):
             self.visit(issue, layout, dialog)
-        window, panel = self.findings("Check area", issues, visit, usage)
-        self.menu.button(panel, "Close", window.destroy).pack(pady=6)
+        window, foot, page = self.findings("Check area", issues, visit, usage)
         if not dialog:
-            self.menu.button(panel, "Check all maps", lambda: (window.destroy(), self.check_all())).pack(pady=6)
+            self.menu.button(foot, "Check all maps", lambda: (window.destroy(), self.check_all())).pack(side="left", padx=10)
+        self.menu.button(foot, "Close", window.destroy).pack(side="left", padx=10)
+        page.fit()
         self.menu.show(window)
         return window
 
@@ -567,22 +569,23 @@ class Editor:
         """Every map of this game together, shipped and staged, with this one as it stands."""
         paths = areaset.files(self.stock.game)
         try:
-            layouts = {name: json.loads(path.read_text(encoding="utf-8")) for name, path in paths.items()}
+            layouts, damaged = areaset.read(paths)
             here = self.path.name if self.path and self.path.name in paths else None
             if here:
                 layouts[here] = self.layout
+                damaged.pop(here, None)
             elif self.layout["area"] in areas.FREE[self.stock.game]:
                 layouts["(this map)"] = self.layout
 
             def progress(name):
                 self.status.set(f"Checking {name}")
                 self.root.update_idletasks()
-            rows = areaset.check(self.stock, layouts, progress)
+            rows = areaset.unread(damaged) + areaset.check(self.stock, layouts, progress)
         except ERRORS as error:
             messagebox.showerror("Check all maps", str(error))
             return
         used, total = areaset.words(self.stock, layouts)
-        self.status.set(f"{len(layouts)} maps checked")
+        self.status.set(f"{len(layouts)} maps checked" + (f", {len(damaged)} not read" if damaged else ""))
 
         def visit(row):
             if row.file in paths and row.file != here:
@@ -591,10 +594,11 @@ class Editor:
                     return
             if row.file:
                 self.visit(row.finding, self.layout)
-        window, panel = self.findings("Check all maps", rows, visit)
-        self.menu.label(panel, f"{len(layouts)} maps together    {total - used} of {total} saved numbers free",
+        window, foot, page = self.findings("Check all maps", rows, visit)
+        self.menu.label(foot, f"{len(layouts)} maps together    {total - used} of {total} saved numbers free",
                         GOLD).pack()
-        self.menu.button(panel, "Close", window.destroy).pack(pady=6)
+        self.menu.button(foot, "Close", window.destroy).pack(pady=6)
+        page.fit()
         self.menu.show(window)
         return window
 
@@ -635,7 +639,9 @@ class Editor:
                                font=("Helvetica", -15)).grid(row=i//columns, column=i%columns, sticky="w", padx=6)
         for line in ("Load any save and take one step. The step brings you here.",
                      "Every other flag of this map starts off.",
-                     "Saves you make during a test are not kept."):
+                     "Your own saves come back when the game closes.",
+                     "Saves you make in the test move to a folder beside the Loader:",
+                     "area-test-saves/made-in-test"):
             self.menu.label(panel, line, GOLD).pack(pady=2)
 
         def start():
@@ -658,9 +664,12 @@ class Editor:
         """Write the plan and start the game on it (areatest.py), in a Loader of its own."""
         if self.testing_game and self.testing_game.poll() is None:
             raise ValueError("Close the game of the last test first")
-        layouts = {name: json.loads(path.read_text(encoding="utf-8"))
-                   for name, path in areaset.files(self.stock.game).items()}
-        file = self.path.name if self.path and self.path.name in layouts else "this-map.json"
+        paths = areaset.files(self.stock.game)
+        layouts, damaged = areaset.read(paths)
+        file = self.path.name if self.path and self.path.name in paths else "this-map.json"
+        damaged.pop(file, None)
+        for name, why in damaged.items():
+            raise ValueError(f"{name} can't be read ({why}). Mend it, or move it out of {paths[name].parent}")
         self.compiled(self.path, *self.built())
         layouts[file] = self.layout
         plan = areatest.write(Path(tempfile.gettempdir(), "dsun-area-test"), self.stock.game, layouts, file, square, **self.test)
@@ -670,11 +679,20 @@ class Editor:
         self.status.set("The game is starting. Load any save and take one step.")
 
     def findings(self, title, issues, visit, usage=()):
+        """The window of a check, not shown yet: it, the frame for its buttons and the page to fit once they are in."""
         window, panel = self.menu.dialog(self.root, title)
+        foot = tk.Frame(panel, bg=NIGHT)
+        foot.pack(side="bottom")
+        page = Page(window, panel)
+        panel = page.body
         for row in usage:
-            self.menu.label(panel, str(row), AMBER if row.level else INK).pack(anchor="w", padx=12)
+            label = self.menu.label(panel, str(row), AMBER if row.level else INK)
+            label.pack(anchor="w", padx=12)
+            if row.tip:
+                self.menu.tip(label, row.tip)
         if usage:
-            self.menu.label(panel, "Picture estimates include a sample party and combat banks.", GOLD).pack(pady=4)
+            self.menu.label(panel, "Point at a line to see what it counts. The picture counts include a sample party "
+                                   "and the pictures for fights.", GOLD).pack(pady=4)
         self.menu.label(panel, f"{len(issues)} findings    Click a row to visit it" if issues
                         else "No other findings", GOLD).pack(pady=6)
         body = tk.Frame(panel, bg=NIGHT)
@@ -692,7 +710,7 @@ class Editor:
                 visit(issue)
         self.map.delete("finding")
         listing.bind("<ButtonRelease-1>", clicked)
-        return window, panel
+        return window, foot, page
 
     def visit(self, issue, layout, dialog=None):
         if not issue.square:
@@ -1098,7 +1116,7 @@ class Editor:
             if len(name.encode("cp437")) > most or self.menu.rav and not name:
                 raise ValueError
         except ValueError:  # (a letter the game doesn't have is one, too)
-            return messagebox.showerror("Map name", f"Use up to {most} plain letters, numbers and spaces.")
+            return messagebox.showerror("Map name", f"Use {'1 to' if self.menu.rav else 'up to'} {most} plain letters, numbers and spaces.")
         self.before()
         self.layout.pop("name", None)
         if name:
@@ -1281,7 +1299,8 @@ class Editor:
                 "Shadows": ("Click fixed scenery to add or remove its shadow." if self.shadow_brush == "scenery"
                             else "Shadows   |   Drag to shade the floor. Ctrl-drag fills a rectangle."),
                 "Ground": "Ground   |   Drag to paint. Ctrl-drag fills a rectangle. Right-click to sample a tile.",
-                "Blocking": "Blocking   |   Drag to paint a grid byte. Ctrl-drag fills a rectangle. Right-click to sample.",
+                "Blocking": "Blocking   |   Drag to paint the value you chose. Ctrl-drag fills a rectangle. "
+                            "Right-click to copy a square's value.",
                 "Objects": "Objects   |   Choose a picture to place it. Click a placement to select or drag to move.",
             }[self.mode.get()])
 
@@ -1357,7 +1376,7 @@ class Editor:
         if self.menu.rav:
             row = tk.Frame(self.controls, bg=NIGHT)
             row.pack(fill="x", pady=2)
-            for text, command in (("Rename", self.rename), ("Palette", self.colour)):
+            for text, command in (("Map name", self.rename), ("Palette", self.colour)):
                 self.menu.button(row, text, command, width=152).pack(side="left", expand=True)
         if mode == "Blocking":
             self.borrowing = False

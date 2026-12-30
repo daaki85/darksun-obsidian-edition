@@ -47,7 +47,8 @@ class HealOverMostTests(unittest.TestCase):
         mu.mem_write(KINDS * 16 + 0xC33 + 3 * 3, struct.pack("<BH", 2, 2))
         mu.mem_write(CREATURES * 16 + 2 * 0x31, struct.pack("<hHH", now, 0, 1))
         mu.mem_write(CREATURES * 16 + 2 * 0x31 + 0x14, b"\x01")
-        mu.mem_write(SHEETS * 16 + 0x42 + 8, struct.pack("<h", most))
+        sheet = ravager.SHEET_SIZE if patched else ravager.GAME_SHEET_SIZE  # (the Loader's sheets are longer)
+        mu.mem_write(SHEETS * 16 + sheet + 8, struct.pack("<h", most))
         mu.mem_write(SS * 16 + 0x600, struct.pack("<HHHH", STOP, CODE, 3, amount))
         mu.emu_start(CODE * 16, CODE * 16 + STOP, count=2000)
         return struct.unpack("<h", mu.mem_read(CREATURES * 16 + 2 * 0x31, 2))[0]

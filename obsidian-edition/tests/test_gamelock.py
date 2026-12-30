@@ -86,7 +86,7 @@ class GameLockTests(unittest.TestCase):
             with mock.patch.object(launch, "pid_alive", lambda pid: True):
                 with self.assertRaises(launch.GameBusy) as caught:
                     launch.hold_game("the Loader's window", self.lock)
-                self.assertIn("the dicelog command (process 4000000)", str(caught.exception))
+                self.assertIn("The dicelog command (process 4000000)", str(caught.exception))
             with mock.patch.object(launch, "pid_alive", lambda pid: False):
                 launch.hold_game("the Loader's window", self.lock)
         self.assertEqual(launch.lock_holder(self.lock)[0], os.getpid())
@@ -293,7 +293,7 @@ class GameLockTests(unittest.TestCase):
         with mock.patch.object(launch, "GAME_LOCK", self.lock):
             with self.assertRaises(cli.CliError) as caught:
                 cli.cmd_dicelog(argparse.Namespace(pid=None, host_base=None, raw=False, all=False))
-        self.assertIn("already started or followed by", str(caught.exception))
+        self.assertIn("has already started", str(caught.exception))
 
 
 class SettingsTests(unittest.TestCase):
@@ -475,7 +475,7 @@ class SettingsTests(unittest.TestCase):
                 mock.patch("builtins.print", lambda *a, **k: said.append(" ".join(map(str, a)))):
             cli.cmd_play(argparse.Namespace())
         self.assertEqual(len(said), 1)
-        self.assertIn("settings.json can't be read just now (in use): it may be held by a backup", said[0])
+        self.assertIn("settings.json can't be read just now (in use). A backup or a virus scan may be using the file", said[0])
 
     def test_play_goes_on_with_its_log_read_only(self):
         """play.log that can't be written: what play has to say is still said, and nothing stops (#1475)."""

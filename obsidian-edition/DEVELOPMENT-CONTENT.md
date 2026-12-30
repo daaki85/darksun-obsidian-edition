@@ -121,12 +121,20 @@ after the `ns_list_` patches):
   Barkskin (57), Flesh Armor (59) and Magical Vestments (60) are named with the
   armour AC they give, BARKSKIN (AC 3) (`STATS_ARMOUR`, bytes 25-27, -128 for
   none, from `GameData.armour_spells_ac`), as the effects' part of the AC
-  routine (7C557h) works it out: at most 6 - L/4, at most 10 - L, and 5 less
+  routine (7C557h) works it out: at most 6 - L/4, at most 10 - L (Flesh Armor's, by the power check's roll with no
+  psionicist level: below), and 5 less
   (L - 5)/3 above 5th, L the effect's level as 7678Ch sums it, each such effect
   at its caster's level by 81B16h: a spell's as Dispel Magic weighs it, a psionic
   power's (138-171) the psionicist level, spell 190's the best of classes 1-4,
   anything else's the best of the sheet's three (`GameData.effect_level`).
   Verified in play (no log kept).
+- **Flesh Armor without psionicist levels** (Daaki's choice, 2026-12-30). The AC is 10 less the
+  psionicist level, so somebody without any paid 8 PSP for AC 10. Now the power check's d20 picks it by the book's
+  table (The Complete Psionics Handbook, p. 60). Both helpers share the code (`SHARED_flesh_armor`), at three sites: the check
+  that worked (5D6F1h, the sequel's 61E84h) keeps the strength in `flesh_next`, the routine adding an effect
+  (`ACID_ROUNDS`) puts it in the record's last byte (+9, unused by the effect), and the AC routine (7C650h, 85CA6h) takes it
+  where the level is 0. A kept-up power is put on anew each round without a check, so its upkeep (5CE2Dh, 619C0h) hands
+  the old record's strength on. No other power's strength reads the psionicist level.
 - **Share Strength's end** (5CEECh-5CF34h): the loop over the effects records
   removed each record of the power cast by DI with 598:48h (owner, handle), but
   passed DI as the owner, so a receiver's record stayed (and a record of the
@@ -462,8 +470,10 @@ in the game ends a charm early except the end of a fight. Byte patches in the pr
   `dos/web_time.asm`. **`area_holds_*`** (760C4h to 76166h; 7F5DBh to 7F6C9h): the four areas that hold (Grease, Web, Solid Fog,
   Entangle) do nothing while no fight is on. Test: `test_web_time.py`.
 
-What a fight's end takes off the party (59D20h, 789D4h; 5E5FAh, 85DE0h): Paralyzed, Stuck and Charmed. Whoever is Out
-Cold gets up with 1 hit point and summoned creatures leave. Every other effect, Bless among them, keeps its time and runs down on the map.
+What a fight's end takes off the party (59D20h, 789D4h; 5E5FAh, 85DE0h): Paralyzed, Stuck and Charmed, and in Wake the
+limits after Raise Dead (41h to 44h). The Loader puts Raise Dead's back ([Weakness](DEVELOPMENT-RULES.md#bleeding-and-raise-dead)). Whoever
+is Out Cold gets up with 1 hit point and summoned creatures leave. Every other effect, Bless among them, keeps its time and runs down on the
+map.
 
 A web's squares, like a cloud's, block sight for spells, slings and bows (80h), so two sides on either side of one can't shoot.
 
@@ -726,6 +736,14 @@ them; 4, warned, he walks home (3Ch to 112, 16). Kurzak meeting the party himsel
 gateway (99, 33) in one play. The case for 4 becomes a jump to code after the script's end that walks him home for any
 number over 3. Verified: [log](../playtest/logs/2026-12-29-legcrusher-in-gate.md). Tests: `WayHomeTests`.
 
+**Kurzak's time after Legcrusher** (`kurzak.with_patience`, `with_blow`; the user's choice, 2026-12-30): his speech sets the call to 4
+and notes the clock (saved long number 4). At 4, script 136 at 17Dh sounds the alarm (GPL 137 at FA5h) once 60 game seconds have
+passed, 120 with the Loader, whether he lives or not. It asks only while flag 497 is clear: the tiles west of Dinos's doorway set it, those
+east of it clear it, so time that ran out by the fountain brings the alarm at the doorway. A full round of a fight takes 60 seconds. The pens'
+script for somebody attacked (137 at 14A7h) sets the one attacked on the party at 14C4h: that command becomes a jump to code after the script's
+end that first does what the speech does, if he is Legcrusher and the call is still at 3. Verified:
+[log](../playtest/logs/2026-12-30-kurzak-alarm-after-legcrusher.md). Tests: `PatienceTests`.
+
 **Kurzak's weapons** (`dsloader/kurzakweapons.py`, always; the user's design, 2026-12-22): his menu (script 141 at
 A98h, copied after the script's end by `pensasks.with_asks`) has one more reply while flag 535 (he has been bribed)
 is set and the party carries a broken weapon. The sale follows the flask's (1765h): the price, a haggle on a d20 under
@@ -743,12 +761,28 @@ eleventh on can't be reached, so his kinds are two lists. **A query answers yes 
 runs on to the next bracket (`value == 0 > 0`), so close the bracket right after it. The script is 10,369 bytes with every
 change of ours. Verified: [log](../playtest/logs/2026-12-22-kurzak-weapons.md). Tests: `test_kurzakweapons`.
 
+**Mirlon after Pehtucl** (`dsloader/mirlon.py`, always; Daaki's report, 2026-12-30). Script 143 is his; everything goes after its end
+with jumps, as above. What to know before a change there:
+
+- **Is Pehtucl dead?** The distance command (80h) to object 37 gives 999 when he is nowhere on the map. Its first argument must be a
+  variable that holds someone (`137, 37` the party's talker, `137, 38` whose trigger it is). With an object's number there the answer is always 999.
+- His walk's script (1525h) runs whenever he has no order. Its last case (1591h) clears it with 62h, but went on to a walk to (0, 0), whose end
+  ran it again. A 62h must be the last order given.
+- Flag 498, that he leads the party, stays set: the guards raise the alarm at a party that isn't following him (script 137, F1Eh).
+- Two bits of long number 19 are kept: 29, he knows; 30, he has given the gem back (or never had it). Bit 28 is Semyon's, 31 is free.
+- He learns of the death only in the room or from the party (`TELL`, in his two menus and, while he leads, after his one line). The others in the
+  pens can't know and keep the game's words (Daaki, 2026-12-30: "can the NPC know what they say?").
+- The gem back: a new one goes to the first member with room, the talker first, and only then his is taken away. With every pack full nothing is
+  touched, bit 30 stays clear and the party can ask again (#1951).
+- **A script's local of kind 14 (`_Script.set`) keeps one bit**: a 2 or an object's number put there reads as 1 (seen in play).
+- A 14h (a routine of another script) inside a talk loses the talk's locals: its menu came back with only the goodbye.
+
 **Leftover items** (`dsloader/leftovers.py`, always; the user's picks, 2026-12-23): items no script of the game asks for. The
 Tari's Guardian (GPL 121, menu at 444h) and Elliam (GPL 101, menu at CCCh) get replies through `pensasks.with_asks`; the well
 (GPL 38 at 2F1h, called by MAS 31's box at 79-84, 82-85) and the villagers (GPL 42: the greeting's call at 28h, the bad water's line at
 42Fh with the local that opens the question about it) have those commands moved after the script's end. What is done once is
 in long number 19, word 239, bits 8 (skull given), 9 (well clean), 10 (thanked) and 11 (the sword forged), above [the
-letters' bits](#the-four-messengers). **Shadowseeker isn't taken and given back**: TAKE (5Ch) reads an item's +2 as its count, and a
+letters' bits](#the-four-messengers) (12 is [Semyon's reward](#semyon)). **Shadowseeker isn't taken and given back**: TAKE (5Ch) reads an item's +2 as its count, and a
 magic item keeps there the spell its box shows, so taking 1 left the sword in Cenna's hand with a 13 there; taking 14 freed it, but she kept
 Detect Invisibility for good. The script takes the blank and sets bit 11, and the dice log's `forge` pass makes the party's
 Shadowseeker +2 (42,800 ceramic) where it is, under the item gate. The transfer copies an item's plus and price
@@ -1958,7 +1992,13 @@ list (the object its +8 names), then flag 757. A Thornwall somewhere already
 to the pens) sets 757 with none made. Once on the rack it is the game's own,
 kept and saved as any item. Once a party member carries it (any of its three
 item lists, or a bag in one), `semyon.found` sets flag 758, and his menu has "We found what was
-in that crate." (shown with 756 and 758 set).
+in that crate." (shown with 756 and 758 set, and the reward not paid). It pays each member 250 XP
+(`FOUND_XP`, as much as the game gives for letting him into the Alliance), in the narration's own box (2Ah: the stone sun for
+a portrait, as the game's reward routine and the Tari chief's talk have it, `pensasks.reward`), with the reward's sound (53) just before
+it, once: bit 12 of word 239 (`semyon.PAID`, beside the [leftover items](#the-games-script-bugs)' bits, since all
+808 flags are taken) is set first, and the reply is gone after. A save where he had his word before still pays once.
+The journal's quest is open until he is told, and over once he is dead or the party has left the pens, with the weapon or without it.
+Verified: [log](../playtest/logs/2026-12-30-semyon-thornwall-reward.md). Tests: `test_semyon`, `test_quests`.
 
 ## What Dinos and the Trustee say about them
 
