@@ -20,7 +20,9 @@ the "running" bit: the save keeps a thing's flags and step, and takes the script
   sides, 14 seconds filmed. No green dot of the Announcer's under her in any of the frames looked at (6 a second).
 - The first bout begins as before: the Announcer's words, the initiative, the first turn.
 
-**Not played**: a bout to its end, and a game saved with this and loaded again.
+- Saved with it (`qsave.py 1`) and loaded again: he goes on moving.
+
+**Not played**: a bout to its end.
 
 **For the kit**: `loadsave.sh` on Recompiled at its small window stopped at the title here (its clicks were missed). With the window made
 1930x1113 on a display of its own (`PT_DISPLAY=:56`), held clicks at (960, 620), (800, 295) and (1425, 300) load the first slot.
