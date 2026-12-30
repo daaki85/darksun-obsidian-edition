@@ -352,36 +352,36 @@ weapon but the double spear and trikal.
 
 | Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
 |---|---|---|---|---|---|
-| 1 | 0 | 20 | 3/2 | 1 | One weapon spec. You are **specialized** in it: +1 to hit and +2 damage |
+| 1 | 0 | 20 | 3/2 | 1 | You choose one weapon spec and are **specialized** in it: +1 to hit and +2 damage with that weapon. |
 | 2 | 2,000 | 19 | 3/2 | 1 | |
-| 3 | 4,000 | 18 | 3/2 | 1 | Better saves |
+| 3 | 4,000 | 18 | 3/2 | 1 | Your saves get better. |
 | 4 | 8,000 | 17 | 3/2 | 1 | |
-| 5 | 16,000 | 16 | 3/2 | 1 | **Mastery** of the chosen weapon: +3 to hit and +3 damage, in place of +1 and +2. Better saves |
+| 5 | 16,000 | 16 | 3/2 | 1 | You reach **mastery** with your chosen weapon: +3 to hit and +3 damage, instead of +1 and +2. Your saves get better. |
 | 6 | 32,000 | 15 | 3/2 | 1 | |
-| 7 | 64,000 | 14 | 2 | 3/2 | Better saves |
+| 7 | 64,000 | 14 | 2 | 3/2 | Your saves get better. |
 | 8 | 125,000 | 13 | 2 | 3/2 | |
-| 9 | 250,000 | 12 | 3 | 3/2 | **Grand mastery** of the chosen weapon: [larger damage dice](WEAPON-SPECS.md#grand-masterys-damage) and one more attack a round. Better saves |
+| 9 | 250,000 | 12 | 3 | 3/2 | You reach **grand mastery** with your chosen weapon: it has [larger damage dice](WEAPON-SPECS.md#grand-masterys-damage), and you attack with it once more a round. Your saves get better. |
 | 10 | 500,000 | 11 | 3 | 3/2 | |
 
 Only Wake of the Ravager has these levels:
 
 | Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
 |---|---|---|---|---|---|
-| 11 | 750,000 | 10 | 3 | 3/2 | Better saves |
+| 11 | 750,000 | 10 | 3 | 3/2 | Your saves get better. |
 | 12 | 1,000,000 | 9 | 3 | 3/2 | |
-| 13 | 1,250,000 | 8 | 7/2 | 2 | A second weapon spec, specialized. Better saves |
+| 13 | 1,250,000 | 8 | 7/2 | 2 | You choose a second weapon spec and are specialized in it: +1 to hit and +2 damage with that weapon. Your saves get better. |
 | 14 | 1,500,000 | 7 | 7/2 | 2 | |
-| 15 | 1,750,000 | 6 | 7/2 | 2 | Better saves |
+| 15 | 1,750,000 | 6 | 7/2 | 2 | Your saves get better. |
 | 16 | 2,000,000 | 5 | 7/2 | 2 | |
-| 17 | 2,250,000 | 4 | 7/2 | 2 | Mastery of the second weapon. Better saves |
+| 17 | 2,250,000 | 4 | 7/2 | 2 | You reach mastery with your second weapon: +3 to hit and +3 damage, instead of +1 and +2. Your saves get better. |
 | 18 | 2,500,000 | 3 | 7/2 | 2 | |
 | 19 | 2,750,000 | 2 | 7/2 | 2 | |
 | 20 | 3,000,000 | 1 | 7/2 | 2 | |
-| 21 | 3,250,000 | 1 | 7/2 | 2 | Grand mastery of the second weapon |
+| 21 | 3,250,000 | 1 | 7/2 | 2 | You reach grand mastery with your second weapon: it has larger damage dice, and you attack with it once more a round. |
 | 22–30 | 250,000 more for each | 1 | 7/2 | 2 | |
 
 A fighter in Shattered Lands never gets a second weapon spec, because levels stop there before 13. Only a [Myrmidon](KITS.md#myrmidon) has
-two, from the start. The attacks in the table are those in melee. [Bows and other missile weapons](WEAPON-SPECS.md#attacks-a-round) have
+two, from the start. From level 13, the chosen weapon in the table is your first one. The attacks in the table are those in melee. [Bows and other missile weapons](WEAPON-SPECS.md#attacks-a-round) have
 different rates.
 
 More: [weapon specs](WEAPON-SPECS.md#who-picks-what), [attacks a round](WEAPON-SPECS.md#attacks-a-round),
@@ -409,34 +409,34 @@ protects them better. A gladiator is **always a single class**, but a human may 
 
 | Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
 |---|---|---|---|---|---|
-| 1 | 0 | 20 | 3/2 | 1 | Two weapon specs. You are specialized in both: +1 to hit and +2 damage |
+| 1 | 0 | 20 | 3/2 | 1 | You choose two weapon specs and are **specialized** in both: +1 to hit and +2 damage with those weapons. |
 | 2 | 2,250 | 19 | 3/2 | 1 | |
-| 3 | 4,500 | 18 | 3/2 | 1 | Better saves |
+| 3 | 4,500 | 18 | 3/2 | 1 | Your saves get better. |
 | 4 | 9,000 | 17 | 3/2 | 1 | |
-| 5 | 18,000 | 16 | 3/2 | 1 | AC 1 better in armour. Better saves |
-| 6 | 36,000 | 15 | 3/2 | 1 | A third weapon spec |
-| 7 | 75,000 | 14 | 2 | 3/2 | Better saves |
+| 5 | 18,000 | 16 | 3/2 | 1 | While you wear armour, your AC is 1 better. Your saves get better. |
+| 6 | 36,000 | 15 | 3/2 | 1 | You choose a third weapon spec. |
+| 7 | 75,000 | 14 | 2 | 3/2 | Your saves get better. |
 | 8 | 150,000 | 13 | 2 | 3/2 | |
-| 9 | 300,000 | 12 | 2 | 3/2 | A fourth weapon spec. Better saves |
-| 10 | 600,000 | 11 | 2 | 3/2 | AC 2 better in armour, instead of 1 |
+| 9 | 300,000 | 12 | 2 | 3/2 | You choose a fourth weapon spec. Your saves get better. |
+| 10 | 600,000 | 11 | 2 | 3/2 | While you wear armour, your AC is 2 better, instead of 1. |
 
 Only Wake of the Ravager has these levels:
 
 | Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
 |---|---|---|---|---|---|
-| 11 | 900,000 | 10 | 2 | 3/2 | Better saves |
+| 11 | 900,000 | 10 | 2 | 3/2 | Your saves get better. |
 | 12 | 1,200,000 | 9 | 2 | 3/2 | |
-| 13 | 1,500,000 | 8 | 5/2 | 2 | A fifth weapon spec. Better saves |
+| 13 | 1,500,000 | 8 | 5/2 | 2 | You choose a fifth weapon spec. Your saves get better. |
 | 14 | 1,800,000 | 7 | 5/2 | 2 | |
-| 15 | 2,100,000 | 6 | 5/2 | 2 | AC 3 better in armour, instead of 2. Better saves |
+| 15 | 2,100,000 | 6 | 5/2 | 2 | While you wear armour, your AC is 3 better, instead of 2. Your saves get better. |
 | 16 | 2,400,000 | 5 | 5/2 | 2 | |
-| 17 | 2,700,000 | 4 | 5/2 | 2 | A sixth weapon spec. Better saves |
+| 17 | 2,700,000 | 4 | 5/2 | 2 | You choose a sixth weapon spec. Your saves get better. |
 | 18 | 3,000,000 | 3 | 5/2 | 2 | |
 | 19 | 3,300,000 | 2 | 5/2 | 2 | |
-| 20 | 3,600,000 | 1 | 5/2 | 2 | AC 4 better in armour, instead of 3 |
-| 21 | 3,900,000 | 1 | 5/2 | 2 | A seventh weapon spec |
+| 20 | 3,600,000 | 1 | 5/2 | 2 | While you wear armour, your AC is 4 better, instead of 3. |
+| 21 | 3,900,000 | 1 | 5/2 | 2 | You choose a seventh weapon spec. |
 | 22–24 | 300,000 more for each | 1 | 5/2 | 2 | |
-| 25 | 5,100,000 | 1 | 5/2 | 2 | An eighth weapon spec. AC 5 better in armour, instead of 4 |
+| 25 | 5,100,000 | 1 | 5/2 | 2 | You choose an eighth weapon spec. While you wear armour, your AC is 5 better, instead of 4. |
 | 26 | 5,400,000 | 1 | 5/2 | 2 | |
 
 The AC bonus counts while you wear armour on your chest, arms, legs or head. A shield, bracers or a robe alone doesn't bring it. It is 2 at
@@ -474,36 +474,35 @@ silently](PLAYER-GUIDE.md#hiding-in-shadows) better at every level up to 17, as 
 
 | Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
 |---|---|---|---|---|---|
-| 1 | 0 | 20 | 3/2 | 1 | One weapon spec, and the bow as well. +4 to hit your [species enemy](#species-enemies). Hiding and moving silently |
+| 1 | 0 | 20 | 3/2 | 1 | You choose one weapon spec. It gives you more attacks with that weapon, but no bonus to hit or damage. You also have a weapon spec for the bow, which lets you shoot faster from level 7. You have +4 to hit your [species enemy](#species-enemies). You can hide and move silently. |
 | 2 | 2,250 | 19 | 3/2 | 1 | |
-| 3 | 4,500 | 18 | 3/2 | 1 | Better saves |
+| 3 | 4,500 | 18 | 3/2 | 1 | Your saves get better. |
 | 4 | 9,000 | 17 | 3/2 | 1 | |
-| 5 | 18,000 | 16 | 3/2 | 1 | Better saves |
+| 5 | 18,000 | 16 | 3/2 | 1 | Your saves get better. |
 | 6 | 36,000 | 15 | 3/2 | 1 | |
-| 7 | 75,000 | 14 | 2 | 3/2 | Better saves |
-| 8 | 150,000 | 13 | 2 | 3/2 | Spells of level 1 |
-| 9 | 300,000 | 12 | 2 | 3/2 | Better saves |
-| 10 | 600,000 | 11 | 2 | 3/2 | Spells of level 2 |
+| 7 | 75,000 | 14 | 2 | 3/2 | You shoot a bow 3 times a round, instead of 2. Your saves get better. |
+| 8 | 150,000 | 13 | 2 | 3/2 | You can cast priest spells of level 1. |
+| 9 | 300,000 | 12 | 2 | 3/2 | Your saves get better. |
+| 10 | 600,000 | 11 | 2 | 3/2 | You can cast priest spells of level 2. |
 
 Only Wake of the Ravager has these levels:
 
 | Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
 |---|---|---|---|---|---|
-| 11 | 900,000 | 10 | 2 | 3/2 | Better saves |
-| 12 | 1,200,000 | 9 | 2 | 3/2 | Spells of level 3 |
-| 13 | 1,500,000 | 8 | 5/2 | 2 | Better saves |
+| 11 | 900,000 | 10 | 2 | 3/2 | Your saves get better. |
+| 12 | 1,200,000 | 9 | 2 | 3/2 | You can cast priest spells of level 3. |
+| 13 | 1,500,000 | 8 | 5/2 | 2 | You shoot a bow 4 times a round, instead of 3. Your saves get better. |
 | 14 | 1,800,000 | 7 | 5/2 | 2 | |
-| 15 | 2,100,000 | 6 | 5/2 | 2 | Better saves |
-| 16 | 2,400,000 | 5 | 5/2 | 2 | The last new spell slots |
-| 17 | 2,700,000 | 4 | 5/2 | 2 | Better saves |
+| 15 | 2,100,000 | 6 | 5/2 | 2 | Your saves get better. |
+| 16 | 2,400,000 | 5 | 5/2 | 2 | You get new spell slots for the last time. |
+| 17 | 2,700,000 | 4 | 5/2 | 2 | Your saves get better. |
 | 18 | 3,000,000 | 3 | 5/2 | 2 | |
 | 19 | 3,300,000 | 2 | 5/2 | 2 | |
 | 20 | 3,600,000 | 1 | 5/2 | 2 | |
 | 21 | 3,900,000 | 1 | 5/2 | 2 | |
 | 22–26 | 300,000 more for each | 1 | 5/2 | 2 | |
 
-The chosen weapon gives a ranger more attacks, but no bonus to hit or damage. The attacks in the table are those in melee. With a bow a ranger
-shoots 2 a round, 3 from level 7 and 4 from level 13. A ranger [casts as a priest](MAGIC.md#how-spells-work) 7 levels lower, and never above level 9.
+The attacks in the table are those in melee. A [Seeker](KITS.md#seeker) has the weapon spec for the bow only by choosing it. A ranger [casts as a priest](MAGIC.md#how-spells-work) 7 levels lower, and never above level 9.
 
 More: [species enemies](#species-enemies), [weapon specs](WEAPON-SPECS.md#who-picks-what), [hiding indoors and outside](PLAYER-GUIDE.md#hiding-in-shadows),
 [seeing in the dark](PLAYER-GUIDE.md#hitting), [spell slots](MAGIC.md#spell-slots), [priest spells](MAGIC.md#spell-lists), [ranger kits](KITS.md#ranger-kits).
@@ -556,19 +555,19 @@ double spear, trikal and javelin.
 
 | Level | XP | THAC0 | Backstab | What is new |
 |---|---|---|---|---|
-| 1 | 0 | 20 | ×2 | All [the thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) but reading languages |
+| 1 | 0 | 20 | ×2 | You have all [the thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) except reading languages. |
 | 2 | 1,250 | 20 | ×2 | |
 | 3 | 2,500 | 19 | ×2 | |
-| 4 | 5,000 | 19 | ×2 | Reading languages |
-| 5 | 10,000 | 18 | ×3 | Better saves |
+| 4 | 5,000 | 19 | ×2 | You can try to read languages. |
+| 5 | 10,000 | 18 | ×3 | Your saves get better. |
 | 6 | 20,000 | 18 | ×3 | |
 | 7 | 40,000 | 17 | ×3 | |
 | 8 | 70,000 | 17 | ×3 | |
-| 9 | 110,000 | 16 | ×4 | Better saves |
+| 9 | 110,000 | 16 | ×4 | Your saves get better. |
 | 10 | 160,000 | 16 | ×4 | |
 | 11 | 220,000 | 15 | ×4 | |
 | 12 | 440,000 | 15 | ×4 | |
-| 13 | 660,000 | 14 | ×5 | Better saves |
+| 13 | 660,000 | 14 | ×5 | Your saves get better. |
 
 Only Wake of the Ravager has these levels:
 
@@ -577,17 +576,17 @@ Only Wake of the Ravager has these levels:
 | 14 | 880,000 | 14 | ×5 | |
 | 15 | 1,100,000 | 13 | ×5 | |
 | 16 | 1,320,000 | 13 | ×5 | |
-| 17 | 1,540,000 | 12 | ×5 | The last rise of the thief skills. Better saves |
+| 17 | 1,540,000 | 12 | ×5 | Your thief skills get better for the last time. Your saves get better. |
 | 18 | 1,760,000 | 12 | ×5 | |
 | 19 | 1,980,000 | 11 | ×5 | |
 | 20 | 2,200,000 | 11 | ×5 | |
-| 21 | 2,500,000 | 11 | ×5 | Illusions of levels 1 and 2. Better saves |
-| 22 | 2,800,000 | 11 | ×5 | Illusions of level 3 |
-| 23 | 3,150,000 | 11 | ×5 | Illusions of level 4 |
+| 21 | 2,500,000 | 11 | ×5 | You can cast illusions of levels 1 and 2. Your saves get better. |
+| 22 | 2,800,000 | 11 | ×5 | You can cast illusions of level 3. |
+| 23 | 3,150,000 | 11 | ×5 | You can cast illusions of level 4. |
 | 24 | 3,500,000 | 11 | ×5 | |
-| 25 | 3,900,000 | 11 | ×5 | Illusions of level 5 |
+| 25 | 3,900,000 | 11 | ×5 | You can cast illusions of level 5. |
 | 26 | 4,300,000 | 11 | ×5 | |
-| 27 | 4,750,000 | 11 | ×5 | Illusions of level 6 |
+| 27 | 4,750,000 | 11 | ×5 | You can cast illusions of level 6. |
 | 28 | 5,200,000 | 11 | ×5 | |
 
 Backstab shows how many times [the weapon's dice](PLAYER-GUIDE.md#from-behind-and-backstabs) count. The [illusions](MAGIC.md#spell-slots) of level 21
@@ -623,32 +622,32 @@ learn one more spell of your choice and [cast more often](MAGIC.md#spell-slots).
 
 | Level | XP | THAC0 | What is new |
 |---|---|---|---|
-| 1 | 0 | 20 | Spells of level 1 |
+| 1 | 0 | 20 | You can cast spells of level 1. |
 | 2 | 2,500 | 20 | |
-| 3 | 5,000 | 20 | Spells of level 2 |
+| 3 | 5,000 | 20 | You can cast spells of level 2. |
 | 4 | 10,000 | 19 | |
-| 5 | 20,000 | 19 | Spells of level 3 |
-| 6 | 40,000 | 19 | Better saves |
-| 7 | 60,000 | 18 | Spells of level 4 |
+| 5 | 20,000 | 19 | You can cast spells of level 3. |
+| 6 | 40,000 | 19 | Your saves get better. |
+| 7 | 60,000 | 18 | You can cast spells of level 4. |
 | 8 | 90,000 | 18 | |
-| 9 | 135,000 | 18 | Spells of level 5 |
+| 9 | 135,000 | 18 | You can cast spells of level 5. |
 | 10 | 250,000 | 17 | |
-| 11 | 375,000 | 17 | Better saves |
+| 11 | 375,000 | 17 | Your saves get better. |
 
 Only Wake of the Ravager has these levels:
 
 | Level | XP | THAC0 | What is new |
 |---|---|---|---|
-| 12 | 750,000 | 17 | Spells of level 6 |
+| 12 | 750,000 | 17 | You can cast spells of level 6. |
 | 13 | 1,125,000 | 16 | |
-| 14 | 1,500,000 | 16 | Spells of level 7 |
+| 14 | 1,500,000 | 16 | You can cast spells of level 7. |
 | 15 | 1,875,000 | 16 | |
-| 16 | 2,250,000 | 15 | Spells of level 8. Better saves |
+| 16 | 2,250,000 | 15 | You can cast spells of level 8. Your saves get better. |
 | 17 | 2,625,000 | 15 | |
-| 18 | 3,000,000 | 15 | Spells of level 9 |
+| 18 | 3,000,000 | 15 | You can cast spells of level 9. |
 | 19 | 3,375,000 | 14 | |
-| 20 | 3,750,000 | 14 | Spells of level 10 |
-| 21 | 4,125,000 | 14 | Better saves |
+| 20 | 3,750,000 | 14 | You can cast spells of level 10. |
+| 21 | 4,125,000 | 14 | Your saves get better. |
 | 22–25 | 375,000 more for each | 14 | |
 
 More: [learning spells](MAGIC.md#learning-preserver-spells), [spell slots](MAGIC.md#spell-slots), [the spells of each level](MAGIC.md#spell-lists),
@@ -700,36 +699,36 @@ level you can [cast more often](MAGIC.md#spell-slots), and you [turn the undead]
 
 | Level | XP | THAC0 | What is new |
 |---|---|---|---|
-| 1 | 0 | 20 | Spells of level 1. Turn Undead |
+| 1 | 0 | 20 | You can cast spells of level 1 and turn the undead. |
 | 2 | 1,500 | 20 | |
-| 3 | 3,000 | 20 | Spells of level 2 |
-| 4 | 6,000 | 18 | Better saves |
-| 5 | 13,000 | 18 | Spells of level 3. When the party [rests](MAGIC.md#resting), disease, curses and paralysis are cured without a spell. In Shattered Lands, fire no longer hurts a fire cleric |
+| 3 | 3,000 | 20 | You can cast spells of level 2. |
+| 4 | 6,000 | 18 | Your saves get better. |
+| 5 | 13,000 | 18 | You can cast spells of level 3. When the party [rests](MAGIC.md#resting), its diseases, curses and paralysis are cured without a spell. In Shattered Lands, a cleric of fire takes no damage from fire. |
 | 6 | 27,500 | 18 | |
-| 7 | 55,000 | 16 | Spells of level 4. Better saves |
+| 7 | 55,000 | 16 | You can cast spells of level 4. Your saves get better. |
 | 8 | 110,000 | 16 | |
-| 9 | 225,000 | 16 | Spells of level 5 |
-| 10 | 450,000 | 14 | Better saves |
-| 11 | 675,000 | 14 | Spells of level 6 |
+| 9 | 225,000 | 16 | You can cast spells of level 5. |
+| 10 | 450,000 | 14 | Your saves get better. |
+| 11 | 675,000 | 14 | You can cast spells of level 6. |
 
 Only Wake of the Ravager has these levels:
 
 | Level | XP | THAC0 | What is new |
 |---|---|---|---|
 | 12 | 900,000 | 14 | |
-| 13 | 1,125,000 | 12 | Better saves |
-| 14 | 1,350,000 | 12 | Spells of level 7. The last improvement of Turn Undead |
+| 13 | 1,125,000 | 12 | Your saves get better. |
+| 14 | 1,350,000 | 12 | You can cast spells of level 7. Turn Undead gets better for the last time. |
 | 15 | 1,575,000 | 12 | |
-| 16 | 1,800,000 | 10 | Better saves |
+| 16 | 1,800,000 | 10 | Your saves get better. |
 | 17 | 2,025,000 | 10 | |
 | 18 | 2,250,000 | 10 | |
-| 19 | 2,475,000 | 8 | Better saves |
-| 20 | 2,700,000 | 8 | Spells of level 8 |
+| 19 | 2,475,000 | 8 | Your saves get better. |
+| 20 | 2,700,000 | 8 | You can cast spells of level 8. |
 | 21 | 2,925,000 | 8 | |
 | 22 | 3,150,000 | 8 | |
-| 23 | 3,375,000 | 8 | Spells of level 9 |
+| 23 | 3,375,000 | 8 | You can cast spells of level 9. |
 | 24–25 | 225,000 more for each | 8 | |
-| 26 | 4,050,000 | 8 | Spells of level 10 |
+| 26 | 4,050,000 | 8 | You can cast spells of level 10. |
 | 27–30 | 225,000 more for each | 8 | |
 
 More: [spell slots](MAGIC.md#spell-slots), [spells by sphere](MAGIC.md#spell-lists), [turning the undead](MAGIC.md#adds-turning-table), [cleric kits](KITS.md#cleric-kits).
@@ -759,30 +758,30 @@ level up to 15 you can [cast more often](MAGIC.md#spell-slots).
 
 | Level | XP | THAC0 | What is new |
 |---|---|---|---|
-| 1 | 0 | 20 | Spells of level 1 |
+| 1 | 0 | 20 | You can cast spells of level 1. |
 | 2 | 2,000 | 20 | |
-| 3 | 4,000 | 20 | Spells of level 2 |
-| 4 | 7,500 | 18 | Better saves |
-| 5 | 12,500 | 18 | Spells of level 3. When the party [rests](MAGIC.md#resting), disease, curses and paralysis are cured without a spell |
+| 3 | 4,000 | 20 | You can cast spells of level 2. |
+| 4 | 7,500 | 18 | Your saves get better. |
+| 5 | 12,500 | 18 | You can cast spells of level 3. When the party [rests](MAGIC.md#resting), its diseases, curses and paralysis are cured without a spell. |
 | 6 | 20,000 | 18 | |
-| 7 | 35,000 | 16 | Spells of level 4. [Shapeshift](PLAYER-GUIDE.md#shapeshift) into a wyvern. A rest cures poison as well. Better saves |
+| 7 | 35,000 | 16 | You can cast spells of level 4. You can [shapeshift](PLAYER-GUIDE.md#shapeshift) into a wyvern. When the party rests, poison is cured without a spell too. Your saves get better. |
 | 8 | 60,000 | 16 | |
-| 9 | 90,000 | 16 | Spells of level 5 |
-| 10 | 125,000 | 14 | Better saves |
-| 11 | 200,000 | 14 | Spells of level 6 |
-| 12 | 300,000 | 14 | Shapeshift into a mastyrial |
+| 9 | 90,000 | 16 | You can cast spells of level 5. |
+| 10 | 125,000 | 14 | Your saves get better. |
+| 11 | 200,000 | 14 | You can cast spells of level 6. |
+| 12 | 300,000 | 14 | You can shapeshift into a mastyrial. |
 
 Only Wake of the Ravager has these levels:
 
 | Level | XP | THAC0 | What is new |
 |---|---|---|---|
-| 13 | 750,000 | 12 | Better saves |
-| 14 | 1,500,000 | 12 | Spells of level 7 |
-| 15 | 3,000,000 | 12 | The last new spell slots |
-| 16 | 3,500,000 | 10 | Better saves |
-| 17 | 4,000,000 | 10 | Shapeshift into a fire drake |
+| 13 | 750,000 | 12 | Your saves get better. |
+| 14 | 1,500,000 | 12 | You can cast spells of level 7. |
+| 15 | 3,000,000 | 12 | You get new spell slots for the last time. |
+| 16 | 3,500,000 | 10 | Your saves get better. |
+| 17 | 4,000,000 | 10 | You can shapeshift into a fire drake. |
 | 18 | 4,500,000 | 10 | |
-| 19 | 5,000,000 | 8 | Better saves |
+| 19 | 5,000,000 | 8 | Your saves get better. |
 | 20 | 5,500,000 | 8 | |
 
 More: [shapeshift](PLAYER-GUIDE.md#shapeshift), [spell slots](MAGIC.md#spell-slots), [priest spells](MAGIC.md#spell-lists), [druid kits](KITS.md#druid-kits).
@@ -819,11 +818,11 @@ many [powers](PLAYER-GUIDE.md#psionics) you pick at each level.
 | 2 | 2,200 | 20 | 1 | |
 | 3 | 4,400 | 19 | 2 | |
 | 4 | 8,800 | 19 | 2 | |
-| 5 | 16,500 | 18 | 2 | Better saves |
+| 5 | 16,500 | 18 | 2 | Your saves get better. |
 | 6 | 30,000 | 18 | 1 | |
 | 7 | 55,000 | 17 | 2 | |
 | 8 | 100,000 | 17 | 1 | |
-| 9 | 200,000 | 16 | 2 | Better saves |
+| 9 | 200,000 | 16 | 2 | Your saves get better. |
 | 10 | 400,000 | 16 | 1 | |
 | 11 | 600,000 | 15 | 2 | |
 
@@ -832,15 +831,15 @@ Only Wake of the Ravager has these levels:
 | Level | XP | THAC0 | New powers | What is new |
 |---|---|---|---|---|
 | 12 | 800,000 | 15 | 1 | |
-| 13 | 1,000,000 | 14 | 2 | Better saves |
+| 13 | 1,000,000 | 14 | 2 | Your saves get better. |
 | 14 | 1,200,000 | 14 | 1 | |
 | 15 | 1,500,000 | 13 | 2 | |
 | 16 | 1,800,000 | 13 | 1 | |
-| 17 | 2,100,000 | 12 | 2 | Better saves |
+| 17 | 2,100,000 | 12 | 2 | Your saves get better. |
 | 18 | 2,400,000 | 12 | 1 | |
 | 19 | 2,700,000 | 11 | 2 | |
 | 20 | 3,000,000 | 11 | 1 | |
-| 21 | 3,300,000 | 11 | 2 | Better saves |
+| 21 | 3,300,000 | 11 | 2 | Your saves get better. |
 | 22 | 3,600,000 | 11 | 1 | |
 | 23 | 4,000,000 | 11 | 2 | |
 | 24 | 4,400,000 | 11 | 1 | |
