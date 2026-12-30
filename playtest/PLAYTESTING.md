@@ -901,7 +901,10 @@ who stands there, the ground and the doors.
 - **A talk run that way** starts at the script's first line after its checks. Begun inside a part that is called and returns, the game stays
   busy after a reply and shows nothing more ([the Skull Elder](logs/2026-12-29-full-disk-and-clouds.md)).
 - **A talk face on the screen without its person** ([log](logs/2026-12-30-richer-paintings.md)): `--run` of the script that sets it (command 54h),
-  begun at that command. Escape closes the inventory; **I** opens it but doesn't always close it.
+  begun at that command. Escape closes the inventory; **I** opens it but doesn't always close it. A `54h` followed by `4Fh` shows the face with a
+  line; one that asks for a reply stays up, so end the run with it ([log](logs/2026-12-30-all-paintings.md)).
+- **An inventory painting of another class**: `sheetbyte.py` on the classes. The race and sex stay as loaded, and a Ranger brings the species
+  enemy window at the next step (the same log).
 - **Is a picture on Recompiled's screen the one it should be?** Grab the root window at 1920x1080 and compare the middle of each dot: a face's dots
   are 4.72 pixels wide there, an inventory painting's 3.86, and the grab is off by 1 at most.
 - **Wake's saves hold the walk map of every area visited**: to see a mend of one, load a save that hasn't been there
