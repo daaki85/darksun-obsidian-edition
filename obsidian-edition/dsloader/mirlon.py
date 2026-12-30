@@ -28,9 +28,9 @@ bits before them).
 from typing import Callable, Dict, Optional, Tuple
 
 from . import areastory, gpl, messengers
-from .gifts import MEMBERS, NARRATOR, NEW, _give
+from .gifts import MEMBERS, NEW, _give
 from .kalzith import SPEAKS, _Script
-from .pensasks import FILLER, GOTO, LONGEST, PARTY, PORTRAIT, SEMYON_ALIVE, SEMYON_DEAD, TAKE
+from .pensasks import FILLER, GOTO, LONGEST, NARRATES, NARRATION, PARTY, PORTRAIT, SEMYON_ALIVE, SEMYON_DEAD, TAKE
 from . import semyon
 
 SCRIPT = 143
@@ -59,7 +59,7 @@ AFTER = "The templar owed me for saving his life. That's all it was!"
 TELL = "  Pehtucl is dead."  # (his name as he gives it with the offer)
 ASK_GEM, LEAVE = "  You set us up! Give the gem back.", "Goodbye."
 GIVES_IT = "Take it! Take it! Just don't hurt me, please!"
-KEEPS_IT = "Your packs are full, so the gem stays with Mirlon."
+TOO_FULL = "You can't carry any more!"  # (as the Isles' talks say it)
 HASNT_IT = "I don't have it any more! I swear!"
 NO_BRIBE = "Keep it. There's nobody left to bribe."
 SEMYON_BACK = "It was owned by a slave named Semyon. They threw him back in the pens, so go ask him."
@@ -167,9 +167,9 @@ def _gem_menu(s: _Script) -> None:
             s.say(HASNT_IT)
         s.when(is_set(HAD_IT), lambda: s.say(GIVES_IT), hasnt)
 
-    def full():
-        s.say(GIVES_IT)
-        s.say(KEEPS_IT, NARRATOR[1])
+    def full():  # (nothing of whether he has it: the query, 33h, asked of Merzol, didn't find the gem he had, seen in play)
+        s.op(NARRATION)
+        s.say(TOO_FULL, NARRATES)
 
     def back():
         """A new gem to the first pack with room, and only then his taken away: one taken first is lost when every pack
