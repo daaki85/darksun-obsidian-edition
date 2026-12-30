@@ -159,6 +159,11 @@ class Menu:
             room -= widths[left]
             left += 1
         label = self.label(parent, text[:left] + "..." + text[right:], colour)
+        self.tip(label, text, width)
+        return label
+
+    def tip(self, label, text, width=500):
+        """TEXT in a small box by LABEL while the pointer is on it."""
         tip = tk.Toplevel(label, bg=EDGE)
         tip.withdraw()
         tip.overrideredirect(True)
@@ -177,7 +182,6 @@ class Menu:
 
         label.bind("<Enter>", hover)
         label.bind("<Leave>", lambda e: tip.withdraw())
-        return label
 
     def caption(self, widget, text, colour=INK):
         widget.picture = ImageTk.PhotoImage(self.text(text, colour))
