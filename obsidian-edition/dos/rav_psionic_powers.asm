@@ -85,8 +85,8 @@ bar_resist:
         or al, al
         jne short bar_not
         jmp short G(0x8471E)
-bar_test:
-        les bx, [bp + 8]
+bar_test:                       ; (AX 0 for the two powers, ES:BX from mind_bar_on)
+        jne short G(0x8471E)
         test byte [es:bx + 8], 1
         jne short bar_resist
         jmp short G(0x8471E)
@@ -105,13 +105,14 @@ mind_bar:
         lea ax, [si - 255]
         shr ax, 1
         jne short bar_read
+        inc ax                  ; (1 + 75: the game stops it on a d100 under this, 75 in 100)
         mov [bp - 2], ax
         jmp short bar_add
 mind_bar_on:                    ; Mind Bar's own roll for Domination and Mass Domination
         lea ax, [si - 255]
         shr ax, 1
-        je near bar_test
-        jmp G(0x8471E)
+        les bx, [bp + 8]
+        jmp bar_test
         to 0x84B4F
         place 0x85189           ; --- energy_half
         sar si, 1
