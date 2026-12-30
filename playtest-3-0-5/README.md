@@ -11,8 +11,21 @@ What Codex needs beside the repositories, 30 December 2026. The prompt says what
 
 ## Set up (Linux)
 
-Beside each other: `darksun-obsidian-edition` at commit `eabeeeac7`, `darksun-recompiled` at commit `2ec4ec3` (cloned with `--recursive`) and the
-private `darksun-installation-files`. The games come only from that private repository.
+**Which build.** Fixes still go in, so take the newest one when you begin. This replaces any commits named in an older prompt. Beside each other:
+
+- `darksun-recompiled` (cloned with `--recursive`) at the tip of `claude/release-0-3-5`,
+- `darksun-obsidian-edition` at the commit that `packaging/obsidian-edition.txt` in that Recompiled checkout names. The two always fit together,
+- the private `darksun-installation-files`. The games come only from there.
+
+```sh
+git -C darksun-recompiled fetch origin claude/release-0-3-5 && git -C darksun-recompiled checkout --detach FETCH_HEAD
+git -C darksun-recompiled submodule update --init --recursive
+git -C darksun-obsidian-edition fetch origin claude/release-3-0-5
+git -C darksun-obsidian-edition checkout --detach $(sed -n 's/^commit=//p' darksun-recompiled/packaging/obsidian-edition.txt)
+```
+
+Write both commits in every report and issue. Stay on them for a whole part. Before the next part look again, and take the newer build if there is
+one. If a branch is gone, stop and say so.
 
 ```sh
 apt-get install -y ffmpeg dosbox xvfb xdotool imagemagick innoextract nasm cmake ninja-build libsdl2-dev p7zip-full python3-tk
@@ -26,8 +39,23 @@ cp -r $PLAYTEST_WORK/inst darksun-recompiled/game/ds1; cp -r $PLAYTEST_WORK/rav 
 cp -r $PLAYTEST_WORK/inst $PLAYTEST_WORK/slA; cp -r $PLAYTEST_WORK/rav $PLAYTEST_WORK/wakeA   # play in copies
 ```
 
-If your folders of 3.0.4 are still there, fetch and check out the two commits, delete `darksun-recompiled/build/ds*` and `build/ct`, and run
-`tools/build_all.sh` again. Keep a copy of the 3.0.4 build: the checks that start on 3.0.4 need it.
+If your folders of 3.0.4 are still there, check out the two commits as above, delete `darksun-recompiled/build/ds*` and `build/ct`, and run
+`tools/build_all.sh` again. Do the same each
+time you take a newer build. Keep a copy of the 3.0.4 build: the checks that start on 3.0.4 need it.
+
+## Mended late: look at these in part 2
+
+Nobody but us has seen these mended, and we saw each only in the one place where it was wrong. Your own saves of 3.0.4 stand where you found them.
+
+- **Enter on a foe chosen with Tab** (1946): the character should always act, also while the computer is busy. Try both games.
+- **A character told to attack** should walk to the nearest open square beside the foe. Try foes behind walls, in doorways and in a crowd.
+- **M, U and I** should always close the screen they opened.
+- **Mirlon's gem** (1951): ask for it back with the speaker's pack full, then with every pack full. It must never be lost.
+- **Algernon** (1947, 1948): no second offer of his wand and gem, and Swiftbite spelled as the item is.
+- **A mastyrial** (1949): the log says that it regenerates 3 HP.
+- **Mind Bar**, in both games: it stops Domination and Mass Domination three times in four.
+- **1954 and 1955** in the mod's repository, **500 to 503** in Recompiled's: these may be mended in the build you take. Its `CHANGELOG.md` says so
+  if they are. Repeat your steps for each one it lists.
 
 ## Play in the wide view
 
@@ -54,11 +82,13 @@ python3 wide/wake.py state shot a            # the same in Wake
 
 | Save | Where it stands |
 |---|---|
-| `sl/fields-north-gate-open.SAV` | the Fields of Draj, all four alive, two of them hurt. Go on to the Nazca Lines and Teaquetzl. Rest first |
+| `sl/fields-north-gate-open.SAV` | the Fields of Draj, all four alive, two of them hurt. Rest first |
+| `sl/cliff-lamp.SAV` | your `Lamp.SAV` of 3.0.4: the Cliff, at the start of the road to the Grey Isles. **Go on from here in part 3** |
 | `sl/draj-market.SAV` | the City of Draj, by day in the market, levels 8 to 11 |
 | `sl/grey-isles-outpost.SAV` | the Grey Isles, in the Tsalaxa outpost. Weapons were raised to +2 for a test, so it says nothing about how hard a fight is |
 | `sl/wyrms-belly.SAV` | late in the second half, in the Wyrm's Belly, from a play with test jumps. Only for part 2: `startat.py 0x27 17 33` goes to Dagolar's door |
 | `wake/tyr-romila/` | your save at Romila's, with the pyramid as the next task |
+| `wake/pyramid-lever/` | your `Lever.SAV` of 3.0.4, in the pyramid. **Go on from here in part 4** |
 | `wake/tyr-pyramid-ready/` | another party in Tyr, ready for the pyramid |
 | `wake/gazit-psurlons-beaten/` | Acar's psurlons are dead and his thanks wait. Made on 3.0.2 |
 | `wake/gazit-tapestry-given/` | only for the betrayal fight, below |
@@ -88,5 +118,5 @@ python3 startat.py --rav 0x3c 21 30; python3 startat.py --rav 0x32 40 25    # ou
 Walk to 31,15: Garzak speaks and the fight begins. Two psurlons come with him on Balanced, three on Hard and four on Hideous. `startat.py` also
 takes a party to other areas for part 2 (its first lines say how). It switches quick saves off; `go.sh` switches them on again.
 
-Tried on 30 December on this build: the setup, both start commands, loads of every save here but `tyr-romila` and
+Tried on 30 December on an earlier build of 3.0.5 (`eabeeeac7` with `2ec4ec3`): the setup, both start commands, loads of every save here but `tyr-romila` and
 `gazit-psurlons-beaten`, long walks in both games, and the steps above up to Garzak's words.
