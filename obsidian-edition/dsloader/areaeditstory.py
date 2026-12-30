@@ -957,10 +957,11 @@ class StoryDialog:
 
         load()
         box.bind("<<ListboxSelect>>", pick)
-        self.menu.label(self.body, "Blank rules keep the base. Picture also accepts a local number or sl/123 or wotr/123.").pack()
+        self.menu.label(self.body, "A rule left blank stays as it is in the base item. Picture also accepts a "
+                                   "local number, sl/123 or wotr/123.").pack()
         if kinds:
             self.menu.label(self.body, "A mod's kind, such as a javelin, brings its own rules: leave worn look and rules alone.").pack()
-        self.menu.label(self.body, "Use @key in talks. Keep the item here before applying.").pack()
+        self.menu.label(self.body, "Use @key in talks. Press Keep item here before you press Apply.").pack()
         bar = self.row()
         def choose(field):
             window, body = self.menu.dialog(self.window, "Base item" if field == "base" else "Stock picture")

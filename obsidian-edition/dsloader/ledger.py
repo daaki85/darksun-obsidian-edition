@@ -289,7 +289,7 @@ class Ledger:
         if hit:
             pieces.append(self._slot("spell", f"{spell}>{target}"))
         elif m.group("tail"):
-            pieces.append(Piece(DASH + m.group("tail").replace("the spell does nothing, ", ""), DIM))
+            pieces.append(Piece(DASH + m.group("tail").replace("the spell does nothing and ", ""), DIM))
         pieces.append(Piece(TAB))
         pieces.append(self._slot("hp", target) if hit else Piece(""))
         needs = m.group("needs")

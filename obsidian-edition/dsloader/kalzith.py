@@ -504,14 +504,14 @@ def conversation() -> bytes:
               "takes time I don't have.")
 
     def why():
-        s.say("Because a preserver's coin buys the same bribe. And because I'm tired of being the "
-              "only one in the pens the others fear.")
+        s.say("Because I can bribe a guard with a preserver's ceramic as well as with anyone's. And "
+              "because I'm tired of being the only one in the pens the others fear.")
 
     def danger():
         s.say("Everything is dangerous for me. Pehtucl would flay me for this. So keep it quiet.")
 
     def see_you():
-        s.say("Come back when you've earned some coin.")
+        s.say("Come back when you've earned some ceramic.")
         s.page()
 
     # -- accused, and cold
@@ -538,7 +538,7 @@ def conversation() -> bytes:
 
     def paid():
         s.op(0x0C, ("n", -50))
-        s.say("Coin that rings. That's an apology I'll take.")
+        s.say("Fifty ceramic. That's an apology I'll take.")
         s.page()
         s.call("respect")
 

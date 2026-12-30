@@ -130,7 +130,7 @@ def measure(borrowed, region, chunks, edits):
         Usage("Map things (busiest view + party)", peak(rows, game) + PARTY,
               (272 if game == "sl" else 271) + PARTY),
         # (areatiles.fold has put the likest together already: the map's own count is told)
-        Usage(f"Tile numbers (past {areatiles.ROOM} the likest share one)", len(tiles) + len(borrowed.folded), 255),
+        Usage(f"Tile numbers (above {areatiles.ROOM}, tiles that look alike share one)", len(tiles) + len(borrowed.folded), 255),
         Usage("Pictures (estimated)", slots + len(pictures), 300, len(required) + PARTY > 300),
         Usage("Store bytes (estimated)", size + sum(pictures.values()), STORE[game],
               sum(required.values()) > STORE[game]),

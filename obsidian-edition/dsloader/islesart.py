@@ -3,7 +3,7 @@ import json
 import struct
 from functools import lru_cache
 
-from . import art, dataitems, icons, isles, ravshine
+from . import arenabox, art, dataitems, icons, isles, ravshine
 
 # Positive editor donor keys above the stock area range. Save only names.
 SETS = ("shore", "tunnel", "market", "house", "tribe", "druid", "ruins", "maze", "giants")
@@ -158,8 +158,7 @@ def toggle_script(dx, dy):
 
 def crowd_script(name):
     """SCMD for a strip of the crowd, its round (CROWD_ROUND) played again and again from slot 0."""
-    steps = [*((frame, wait, 0, 0, 0, *CROWD[name], 0) for frame, wait in CROWD_ROUND[name]), (0, 0, 1, 0, 0, *CROWD[name], 0)]
-    return struct.pack("<36H", *[0] * 36) + b"".join(struct.pack("<BBBbbbbB", *step) for step in steps)
+    return arenabox.script(CROWD_ROUND[name], CROWD[name])
 
 
 def silt_step(name, height, step=0):
@@ -334,6 +333,10 @@ def place(chunks, game, name, obj, pic, source=None):
     if piece in CROWD:
         script = pic
         chunks["SCMD", script] = crowd_script(piece)
+    if piece in BOX:  # (Papan breathes and looks about)
+        script = pic
+        chunks["BMP ", pic] = arenabox.papan(data)
+        chunks["SCMD", script] = arenabox.script(arenabox.PAPAN_ROUND, BOX[piece])
     dx, dy = ANCHORS.get(piece, (dx, dy))
     chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, dx, dy, pic, script)
 

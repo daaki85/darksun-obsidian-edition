@@ -117,7 +117,7 @@ class MakeTests(unittest.TestCase):
         with a, b, ahead as ahead, add as add:
             done = ravarrows.make(gd, 0, 1)
             self.assertEqual(done.text, "")
-            self.assertIn("makes one of the chill arrows in the quiver (1 of 24 now)", done.log[0])
+            self.assertIn("adds one to the chill arrows in the quiver (1 of 24 now)", done.log[0])
             self.assertIn("preserver level", done.log[0])
             rec = add.call_args[0][2]
             self.assertEqual(rec, ravarrows.arrows_item(1, 1))
@@ -131,7 +131,7 @@ class MakeTests(unittest.TestCase):
         a, b, ahead, add = self.patched()
         with a, b, ahead, add as add:
             done = ravarrows.make(gd, 0, 2)
-            self.assertIn("makes one of the shocking arrows (8 of 24 now)", done.log[0])
+            self.assertIn("adds one to the shocking arrows (8 of 24 now)", done.log[0])
             self.assertIn((0x50000 + 9 * game.ITEM_SIZE + 2, struct.pack("<H", 8)), gd.written)
             self.assertEqual(add.call_count, 0)
             gd.written.clear()
@@ -353,7 +353,7 @@ class LeftoverTests(unittest.TestCase):
             self.assertEqual(ravarrows.return_strays(gd), [])
             gd._word.return_value = 1
             self.assertEqual(ravarrows.return_strays(gd),
-                             ["The chill arrows go back to Lex from Bo: only a Spellarcher carries them (2)"])
+                             ["The chill arrows go back to Lex from Bo: only a Spellarcher carries them (2 arrows)"])
             self.assertIn((0x50000 + 9 * game.ITEM_SIZE + 2, struct.pack("<H", 5)), writes)
             self.assertEqual(lists[1], [])
 

@@ -831,30 +831,31 @@ EFFECT_NAMES = {
 
 # What effects do, where the game's own code shows it (to-hit, AC and saving throws)
 EFFECT_RULES = {
-    2: "armour AC at most 6", 4: "AC -1, and 2 less damage from each blow and other crushing, edged or pointed damage", 7: "+1 to hit, +1 on saves", 8: "AC 4 worse",
+    2: "AC 6, unless the armour is better", 4: "AC -1; each blow and any other crushing, edged or pointed damage does 2 less", 7: "+1 to hit, +1 on saves", 8: "AC 4 worse",
     12: "-1 to hit", 16: "+10% melee damage per level of the spell",
     36: "+3 on saves against cold spells, half damage from them",
     38: "AC -2 and +2 on saves against evil",
     40: "+3 on saves against fire spells, half damage from them",
     41: "+4 on saves against lightning spells, half damage from them",
     45: "-1 on saves", 46: "AC 4 except from behind", 47: "-4 to hit, AC 4 worse", 49: "+1 to hit",
-    52: "AC -7 against evil", 55: "attackers -2 to hit", 56: "armour AC at most 4, +3 on saves",
-    57: "AC at most 6 - level/4, +1 on saves", 58: "AC -2", 59: "AC at most 10 - level",
-    60: "AC 5, 1 better per 3 caster levels above 5", 63: "STR 24 (higher kept)",
+    52: "AC -7 against evil", 55: "attackers -2 to hit", 56: "AC 4, unless the armour is better, and +3 on saves",
+    57: "AC 6, and 1 better per 4 caster levels, unless the armour is better; +1 on saves", 58: "AC -2", 59: "AC at most 10 - level",
+    60: "AC 5, 1 better per 3 caster levels above 5", 63: "STR 24 (a higher STR stays)",
     64: "STR + the amount borrowed, at most 24", 65: "STR - twice the amount lent, at least 3",
     66: "STR + 1d6, at most 24",
     67: "STR + 1d6, at most 24", 68: "STR - the amount, at least 3", GRACE_EFFECT: "DEX + 1d6, at most 24",
-    CLAW_EFFECT: "unarmed attacks (a thri-kreen's claws, not its bite) do 1d6+1 where that is better, +1 to hit, as a +1 magical edged weapon (talons)",
-    FOG_EFFECT: "-3 to hit, and +2 to hit it (as AC 2 worse)",
+    CLAW_EFFECT: "talons: unarmed attacks do 1d6+1 if that is better, with +1 to hit, and count as a +1 magical "
+                 "edged weapon (a thri-kreen's claws too, but not its bite)",
+    FOG_EFFECT: "-3 to hit, and enemies have +2 to hit it (as if its AC were 2 worse)",
     FRIENDS_EFFECT: f"CHA + 2d4, at most {FRIENDS_MOST}",
     STINK_EFFECT: "-2 to hit (a staff sling's stinkpot)",
     73: "+1 to hit and saves for the caster's side, -1 for the other",
     # what the game's turn, movement, casting and damage code does with the rest
     28: "missile attacks miss it", 37: "no damage from fire, cold, electricity or magic alone",
-    30: "its keeper can use no psionic powers; anyone else must beat the static to use one",
+    30: "whoever has it can use no psionic powers. Anyone else must beat the static to use one",
     1: "2d4 acid damage each round",
     3: "fights for a side picked at random each turn; can't cast spells",
-    9: "ends fear, and the next fear fails (which ends it); +4 on saves against fear spells",
+    9: "ends fear; the next fear effect fails and uses this up; +4 on saves against fear spells",
     10: "joins the caster's side, the computer controlling it",
     11: "each turn a d10: 1 runs off, 2-6 does nothing, 7-9 fights for a random side, 10 acts normally",
     17: "the computer controls it; can't attack or cast spells (undead are immune; Bravery stops it)",
@@ -865,8 +866,8 @@ EFFECT_RULES = {
     # one, Improved Invisibility (timed) has none
     23: "attacking or casting at an enemy ends it, unless it is Improved Invisibility",
     24: "ends when it attacks or casts at an enemy",
-    25: ("each hit, and each foe's spell for one creature, has a 75% chance (50% for Reflected Image's) "
-         "to strike an image instead, which vanishes"),
+    25: ("a hit, or a foe's spell aimed at this creature alone, has a 75% chance (50% with Reflected Image) "
+         "to strike an image instead; that image vanishes"),
     29: "can't be Paralyzed or Slowed",
     33: "can't attack or cast harmful spells",
     34: "loses its turns, can't move, fails every saving throw",
@@ -877,17 +878,18 @@ EFFECT_RULES = {
     51: "can't move (Free Action prevents it; some creatures are immune)",
     53: "no damage from weapons, using up one charge each time",
     # (the time routine, 8066Dh: a STR below the score's own comes back as time passes, unless Diseased)
-    13: "a lowered STR doesn't come back until it is cured (the spell itself lowers nothing)",
+    13: "lost STR doesn't come back until the disease is cured (the spell itself lowers no STR)",
     14: "finds traps for certain, thief or not",
     20: "half damage from spells that are all fire or cold",
     # (the effect routine, 78223h: each round Protection from Evil, for a round, on its keeper's side near it)
-    39: "each round gives Prot Evil (AC -2, +2 on saves against evil) to its side close by",
-    42: "one undead's draining touch: a save against paralysis/poison/death stops it (and the undead takes 2d6)",
+    39: "each round gives Prot Evil (AC -2, +2 on saves against evil) to allies close by",
+    42: "stops one undead's draining touch, if a save against paralysis/poison/death succeeds. The undead then "
+        "takes 2d6",
     # psionic powers' effects
     31: "magic resistance halved",
     32: "+75% magic resistance against mind-affecting spells (charms, holds, fear, confusion...)",
     61: "unarmed attacks do at least 1d10",
-    62: "unarmed attacks cut for 2d4, 1d6+1 on a large target (the arm a broadsword)",
+    62: "unarmed attacks do 2d4 cutting damage, or 1d6+1 on a large target (the arm becomes a broadsword)",
 }
 # Effects that change a rule already listed above, from the same code
 EFFECT_RULES[8] += "; can't cast spells that need sight"
@@ -897,10 +899,10 @@ EFFECT_RULES[22] = "double movement and attacks; ends Slow"
 # ... and as they are with the spells and psionics as the manual has them (gamepatch.SPELLS_MANUAL,
 # group 3: DSCLOG's BLUR_SITE ... CELL_SITE, GR_SHADOWED, PSI_SITE)
 MANUAL_EFFECT_RULES = {
-    4: "AC -1, and 2 less damage from each blow and other crushing, edged or pointed damage (at least 1)",
+    4: "AC -1; each blow and any other crushing, edged or pointed damage does 2 less (at least 1)",
     19: "INT and WIS 3 while it lasts; can't cast spells or use psionic powers; Heal cures it",
     20: EFFECT_RULES[20] + ", +2 on saves against fire and cold",
-    31: "magic resistance 30% + 1% a level of the casting lower",
+    31: "lowers magic resistance by 30%, plus 1% for each level of the casting",
     55: "attackers -2 to hit, +1 on saves",
     66: "STR + 1d6, at most 24; only the bigger of it and Strength counts",
     67: "STR + 1d8 (warriors), 1d6 (priests, rogues, psionicists) or 1d4 (wizards), at most 24; only the "
@@ -2038,7 +2040,7 @@ class GameData:
         how = []
         if per_level:
             how.append(f"{per_level} for each " + ("caster level" if per_levels == 1 else f"{per_levels} caster levels")
-                       + (f" ({signed_text(adjust)})" if adjust else "") + f" = {levels}")
+                       + (f" (the level counted {abs(adjust)} {'higher' if adjust > 0 else 'lower'})" if adjust else "") + f" = {levels}")
         how.append(f"{roll} from the dice")
         if more:
             how.append(f"{more} more")

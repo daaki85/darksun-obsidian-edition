@@ -127,7 +127,7 @@ def make(gd: GameData, member: int, row: int) -> pickpocket.Attempt:
     at = gd.ds * 16 + game.SLOTS_LEFT["Wizard"] + member * game.SLOTS_STRIDE + sl.level
     gd.guest.write(at, bytes((spellarrows.slots_left(gd, member, sl.level) - 1,)))
     total = had + spellarrows.ARROWS_A_SLOT
-    log = f"{who} makes one of the {name}{where} ({total} of {most} now): {game.an_ordinal(sl.level)}-level " \
+    log = f"{who} adds one to the {name}{where} ({total} of {most} now): {game.an_ordinal(sl.level)}-level " \
           f"slot used; it casts {sl.spell_name} on what it hits, at {who}'s preserver level, and lasts until shot"
     return pickpocket.Attempt("", [log])
 

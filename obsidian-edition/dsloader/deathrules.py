@@ -408,7 +408,7 @@ class Raising:
         if not gd.sequel and spell is not None:
             weaken(gd, member, spell)
         lost = self._lose_hp(gd, member, was.con)
-        return said + [f"{was.name} is raised with 1 less CON" + (f" and {_points(lost)} less at most" if lost else "")
+        return said + [f"{was.name} is raised with 1 less CON" + (f" and {_points(lost)} less at full health" if lost else "")
                        + ", and can't act before a rest"]
 
     @staticmethod

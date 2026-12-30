@@ -6552,7 +6552,7 @@
       "group": "Envoy",
       "talk": [
         {
-          "text": "The house pays our hunters to walk the silt. No one takes our young now.",
+          "text": "The house pays our hunters to guide its skimmers. No one takes our young now.",
           "if": "Pact",
           "answers": [{"text": "Goodbye."}]
         },

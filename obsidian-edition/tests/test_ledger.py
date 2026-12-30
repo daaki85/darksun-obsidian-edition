@@ -104,21 +104,21 @@ class LedgerTests(unittest.TestCase):
         """A spell's attack roll: an attack's event row ("Lex's Acid Arrow hits Templar"), its working
         under it; its "takes" line fills the damage and the HP and gives its working; a miss dim, what
         it lost after a dash."""
-        ops = run(["Lex's Acid Arrow at Templar: attack d20 = 12, needs 4+ (85%) (THAC0 12 (a fighter's of the "
+        ops = run(["Lex's Acid Arrow at Templar: attack d20 = 12, needs 4+ (85%) (THAC0 12 (a fighter's at the "
                    "caster's level), +4 DEX; target AC 4) -> HIT",
                    "  Templar takes 3 from Acid Arrow, now 7/10 HP"])
         hit, to_hit, dmg_fill, hp_fill, detail = ops
         self.assertEqual(hit.kind, ledger.EVENT)
         self.assertEqual(text(hit), "● Lex's Acid Arrow hits Templar[spell]\t[hp]\td20 12 vs 4+ (85%) · AC 4")
         self.assertEqual(roles(hit)["hits"], ledger.GOOD)
-        self.assertEqual(text(to_hit), "    to hit: THAC0 12 (a fighter's of the caster's level), +4 DEX; vs AC 4 "
+        self.assertEqual(text(to_hit), "    to hit: THAC0 12 (a fighter's at the caster's level), +4 DEX; vs AC 4 "
                                        "needs 4+; d20 12 → HIT")
         self.assertEqual((dmg_fill.slot, "".join(p.text for p in dmg_fill.pieces)), (slot(hit, "spell"), " for 3"))
         self.assertEqual((hp_fill.slot, "".join(p.text for p in hp_fill.pieces)), (slot(hit, "hp"), "7/10 (−3)"))
         self.assertEqual(text(detail), "    Templar takes 3 from Acid Arrow, now 7/10 HP")
         ops = run(["Lex's Magic Missile at Guard: attack d20 = 9, needs 10+ (55%) (THAC0 13, +3 DEX; target AC 4) "
-                   "-> MISS: the spell does nothing, the 2 damage rolled lost"])
-        self.assertEqual(text(ops[0]), "● Lex's Magic Missile misses Guard — the 2 damage rolled lost\t\t"
+                   "-> MISS: the spell does nothing and the 2 damage rolled is lost"])
+        self.assertEqual(text(ops[0]), "● Lex's Magic Missile misses Guard — the 2 damage rolled is lost\t\t"
                                        "d20 9 vs 10+ (55%) · AC 4")
         self.assertEqual(roles(ops[0])["misses"], ledger.DIM)
         self.assertIn("d20 9 → MISS", text(ops[1]))

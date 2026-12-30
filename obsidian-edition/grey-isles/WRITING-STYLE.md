@@ -626,6 +626,11 @@ Goodbye.
     skipped the last talk. A line that needs explaining gets rewritten.
 21. Could anyone else in the place say it? Swap it with a neighbour's line: if both still work, give
     one of them their own worry, trade or opinion.
+22. Does it use a word the games, their manuals or our manual don't use for that thing (Daaki, 2026-12-30, of
+    the gythka's "If it wounds": "you're introducing terminology never shown anywhere else")? This goes for
+    messages, item boxes, menus and the manual too. Use the word the player has already seen, the same one
+    every time: an attack hits or misses, it does damage, the target saves or loses its next turn, a character
+    has a weapon spec. Not "swing", "wound" or "training". Search the games' text for a word you aren't sure of.
 
 ## Reviewing a whole scene
 

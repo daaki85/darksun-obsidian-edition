@@ -323,7 +323,7 @@ def finish_new(gd) -> List[str]:
                     bow_ahead(gd, member)
                 out += moved
                 material = MATERIALS.get(read(weapon[0])[8] & 0x4F, "")
-                why = "" if kind == kinds[0] - 1 else f" (no {specialize.KINDS[kinds[0] - 1]} it can use to start with)"
+                why = "" if kind == kinds[0] - 1 else f" (there is no starting {specialize.KINDS[kinds[0] - 1]} they can use)"
                 out.append(f"{gd.creature_name(member)} starts with a plain {material}{specialize.KINDS[kind]} "
                            f"for the weapon specialization chosen, in place of the bone long sword{why}")
                 break
@@ -360,7 +360,7 @@ def archers_bow(gd) -> List[str]:
         gd.guest.write(at + game.SPEC_SLOTS, game.respecced(sheet, [BOW + 1]))
         if game.SPEC_MORE:  # (the sequel's four more)
             gd.guest.write(at + game.SPEC_MORE, bytes(3))
-        out.append(f"{gd.creature_name(member)} is a Spellarcher: specialized in the bow alone, no longer in the "
+        out.append(f"{gd.creature_name(member)} is a Spellarcher: specialized only in the bow, and no longer in the "
                    f"{' and the '.join(had)}.")
     return out
 
@@ -448,7 +448,7 @@ def _spec_in_hand(gd, member: int, sheet: bytes, kit: str, kind: int, read) -> L
         if moved is None:
             return []
     who = f"{gd.creature_name(member)} starts with a plain {MATERIALS.get(read(new[1][0])[8] & 0x4F, '')}" \
-          f"{specialize.KINDS[kind]} for the {kit}'s weapon spec"
+          f"{specialize.KINDS[kind]} for the {kit}'s weapon specialization"
     if held is None:  # (its classes left the game's weapon behind)
         return [who] + moved if npcitems.add_to(gd, member, plain_weapon(owned[0][1], *new)[0], RIGHT_HAND) else moved
     at = items + held[0] * game.ITEM_SIZE
@@ -591,7 +591,7 @@ def _kit_second_weapon(gd, member: int, sheet: bytes, kid: int, chosen: List[int
                     and npcitems.add_to(gd, member, rec, left):
                 instead = f", in place of the {shield}" if shield else ""
                 return [f"{who} starts with a plain {material}{specialize.KINDS[new[0]]} in the left hand"
-                        f"{instead}: a Myrmidon's second weapon spec"]
+                        f"{instead}: a Myrmidon's second weapon specialization"]
         if not npcitems.add_to(gd, member, rec, slot):
             return []
         if new[0] == BOW:
@@ -599,7 +599,7 @@ def _kit_second_weapon(gd, member: int, sheet: bytes, kid: int, chosen: List[int
             bow_ahead(gd, member)
         where = "" if slot is not None else " in the backpack"
         return [f"{who} starts with a plain {material}{specialize.KINDS[new[0]]}{where} too: a Myrmidon's "
-                f"second weapon spec"]
+                f"second weapon specialization"]
     if kid in (kits.RAVAGER, kits.BATTLE_DANCER) and hand is not None:
         kind, type_ = kind_of(hand), struct.unpack_from("<H", hand, game.ITEM_TYPE)[0]
         if kind is None or kind in MISSILE_KINDS or two_handed(gd, sheet, type_) \
@@ -644,13 +644,13 @@ def _poisoner_daggers(gd, member: int, sheet: bytes, read, chosen: List[int]) ->
     if kind_of(hand[1]) != kind:
         gd.guest.write(items + hand[0] * game.ITEM_SIZE, plain_weapon(hand[1], *new)[0])
         out.append(f"{who} starts with a plain {material}{blade} in place of the {name(hand[1])}: a "
-                   f"Poisoner fights with two of its weapon spec")
+                   f"Poisoner fights with two of the weapon it specializes in")
     dagger = next(item for _, item, _ in gd._worn(member) if item[game.ITEM_SLOT] == right)
     for item_index, item, _ in gd._worn(member):  # (the other blade, given before its spec was changed)
         if item[game.ITEM_SLOT] == left and kind_of(item) in kits.POISONER_KINDS:
             gd.guest.write(items + item_index * game.ITEM_SIZE, plain_weapon(item, *new)[0])
             return out + [f"{who} starts with a plain {material}{blade} in the left hand in place of the "
-                          f"{name(item)}: a Poisoner fights with two of its weapon spec"]
+                          f"{name(item)}: a Poisoner fights with two of the weapon it specializes in"]
     shield = None
     for item_index, item, _ in list(gd._worn(member)):  # (its shield left behind)
         if item[game.ITEM_SLOT] == left and read(struct.unpack_from("<H", item, game.ITEM_TYPE)[0])[0] & kits.SHIELD \
@@ -661,7 +661,7 @@ def _poisoner_daggers(gd, member: int, sheet: bytes, read, chosen: List[int]) ->
         return out
     instead = f", in place of the {shield}" if shield else ""
     return out + [f"{who} starts with a second {name(dagger)} in the left hand{instead}: a Poisoner fights "
-                  f"with two of its weapon spec"]
+                  f"with two of the weapon it specializes in"]
 
 
 def _ghetto_dagger(gd, member: int, sheet: bytes, read) -> List[str]:

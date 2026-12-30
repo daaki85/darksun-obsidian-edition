@@ -382,7 +382,7 @@ Some of them turn up late, or only for a while:
 def rav_drawn(c: RavCreature, chunks, mod, data: Optional[dict] = None) -> str:
     """The Drawn column: "redrawn", "the game's (kept)" (RAV_KEPT), "the game's", or "no figure" (no picture to draw)."""
     if c.name in RAV_FIGHT_DRAWN:
-        return "redrawn (its fight's figure, the front half of the two the game draws it in; none on the map)"
+        return "redrawn (you see it only in its fight, where the game draws it in two halves; this is the front one)"
     if c.picture is None:
         return "no figure"
     if rav_redrawn(c, chunks, mod, data):
