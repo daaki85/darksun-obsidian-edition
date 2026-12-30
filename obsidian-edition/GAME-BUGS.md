@@ -409,6 +409,7 @@ alone**: a script, person, creature or item Shattered Lands hasn't. A link: the 
 |---|---|---|---|
 | **The great mounds in the Clouds** (ElWardoLoco) | Six mounds that a Beasthead Giant bursts out of were never seen: their picture is larger than the game can draw, so the giants came out of nothing | The mounds are there, and burst open in a puff of smoke | The sequel's alone |
 | **Prayer** cast by a foe (ElWardoLoco) | Whose side it was on was read from another creature, so it could help the one it should hinder | It goes by the side of the one who cast it | Not needed |
+| **Prayer** and a creature the party summoned | It counted as the other side, so the party's own Prayer made its attacks, damage and saves 1 worse | It counts as the party's friend: 1 better | Not needed |
 | **Strength of One** (ElWardoLoco) | In some parties not every member's Strength was looked at, so the highest could be missed | Everybody shares the party's highest | The sequel's alone |
 | **Rybochka's hold** (ElWardoLoco) | When the hold ended, some other spell on somebody else could end with it | Only the hold ends | The sequel's alone |
 | **A script's saving throw** with a large penalty (ElWardoLoco) | A total below 0 counted as a very high one, and saved | It fails | Not needed |

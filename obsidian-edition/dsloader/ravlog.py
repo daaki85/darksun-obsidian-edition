@@ -1394,9 +1394,14 @@ class RavGameData(game.GameData):
         return None
 
     def _side(self, combatant: Optional[int]) -> Optional[int]:
+        """COMBATANT's side; the party's summons (MC_SUMMONS) are on the party's (0), as the patched game has it."""
         creature = self.combatant_creature(combatant) if combatant is not None else None
         rec = self.creature(creature) if creature is not None else b""
-        return rec[game.CREATURE_SIDE] if len(rec) > game.CREATURE_SIDE else None
+        return self.side_of(rec)
+
+    def side_of(self, rec: bytes) -> Optional[int]:
+        side = super().side_of(rec)
+        return 0 if side == MC_SUMMONS else side
 
     def _ability(self, creature: int, n: int) -> int:
         rec = self.creature(creature)
@@ -1841,13 +1846,10 @@ class RavDiceLog(dicelog.DiceLog):
         if spell != MASS_CHARM or caster is None or target is None:
             return False
         try:
-            sides = [self.game._side(c) for c in (caster, target)]
+            mine, theirs = (self.game._side(c) for c in (caster, target))
         except (struct.error, IndexError, ValueError, OSError):
             return False
-        if None in sides:
-            return False
-        mine, theirs = (0 if s == MC_SUMMONS else s for s in sides)
-        return mine == theirs
+        return mine is not None and mine == theirs
 
     def _weapon_reason(self, index: int) -> Optional[str]:
         """SL's; nothing hurts Mislead's double (DSCLOG2's MISLEAD_HURT)."""

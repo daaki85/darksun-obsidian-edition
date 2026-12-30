@@ -16,6 +16,7 @@ PLACE_SIZE equ 0x25
 EFFECTS equ 0x24D
 COUNT equ 0x2100
 IB equ 240
+SIDE_OF equ 0x834BE         ; AL the side of the thing BX, a summons on the party's (ravager.py's prayer_side)
         place 0x835FA           ; --- barrier_call
         call barrier
         mov ax, si
@@ -132,27 +133,27 @@ mind_bar_on:                    ; Mind Bar's own roll for Domination and Mass Do
         call find
         db 0xB9, 0x88, 3
         jne short control
-        imul bx, [es:bx + 2], byte 3
-        mov es, cx
+        push word [es:bx + 2]   ; (Prayer: +1 from the attacker's side, else -1)
+        mov bx, di
+        nop
         nop
         db 0xB8, 0x70, 3
-        imul ax, [es:bx + 0xC34], byte 0x31
-        imul bx, di, byte 3
-        imul bx, [es:bx + 0xC34], byte 0x31
-        les dx, [0x19C9]
-        nop
-        db 0xB9, 0x70, 3
-        add bx, dx
-        add ax, dx
-        mov cl, [es:bx + 0x15]
-        xchg ax, bx
-        nop
-        db 0xB8, 0x88, 3
-        cmp cl, [es:bx + 0x15]
+        call G(SIDE_OF)
+        mov cl, al
+        pop bx
+        call G(SIDE_OF)
+        cmp al, cl
         je short .same
         dec si
         dec si
 .same:  inc si
+        jmp short control
+        nop
+        nop
+        db 0xB9, 0x70, 3
+        to 0x85ABD
+        db 0xB8, 0x88, 3
+        to 0x85AC9
 control:
         mov dl, 20
         call find

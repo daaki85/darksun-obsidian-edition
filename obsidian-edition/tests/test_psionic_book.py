@@ -268,6 +268,15 @@ class PowerTests(unittest.TestCase):
             self.assertEqual(*out, table)
 
     @each_game
+    def test_a_prayer_helps_the_partys_summons(self, which):
+        """Wake's party is side 0 and what it summons 4 (issue 1943); SL gives a summons its summoner's side."""
+        for one, other, worth in ((0, 4, 1), (4, 0, 1), (4, 4, 1), (7, 7, 1), (4, 7, -1), (7, 4, -1), (1, 4, -1), (3, 7, -1)):
+            m = Machine(which, which.to_hit)
+            m.effect("prayer", ME, FRIEND)
+            m.team = {ME: one, FRIEND: other}
+            self.assertEqual(m.call(which.to_hit, FOE, ME), worth if which is Wake or one == other else -1, (one, other))
+
+    @each_game
     def test_heal_as_it_was(self, which):
         for hp, most, gain, state in ((5, 20, 6, 1), (18, 20, 6, 1), (20, 20, 6, 1), (26, 20, 6, 1), (-3, 20, 5, 2),
                                       (0, 20, 5, 3), (-12, 20, 5, 7), (5, 20, 0, 1)):

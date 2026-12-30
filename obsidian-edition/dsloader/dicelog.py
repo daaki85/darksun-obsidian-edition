@@ -3952,10 +3952,10 @@ class DiceLog:
         sides = []
         for thing in (eff.owner, eff.caster):
             index = self.game.combatant_creature(thing)
-            rec = self.game.creature(index) if index is not None else b""
-            if len(rec) <= game.CREATURE_SIDE:
+            side = self.game.side_of(self.game.creature(index) if index is not None else b"")
+            if side is None:
                 return None
-            sides.append(rec[game.CREATURE_SIDE])
+            sides.append(side)
         return ("+1" if sides[0] == sides[1] else "-1") + " to hit and saves"
 
     @staticmethod

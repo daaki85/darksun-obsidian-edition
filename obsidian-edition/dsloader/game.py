@@ -2738,6 +2738,10 @@ class GameData:
             combatants.add(creature)  # the party's combatant numbers are theirs
         return [e for e in effects if e.owner in combatants]
 
+    def side_of(self, rec: bytes) -> Optional[int]:
+        """The side the creature record REC stands on, None when it isn't one."""
+        return rec[CREATURE_SIDE] if len(rec) > CREATURE_SIDE else None
+
     def _prayer(self, creature: int, mine: List[Effect]) -> Optional[int]:
         """+1 under a Prayer from its own side, -1 from the other side's, None without."""
         prayer = next((e for e in mine if e.id == EFFECT_PRAYER), None)

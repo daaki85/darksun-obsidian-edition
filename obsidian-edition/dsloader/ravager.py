@@ -2441,11 +2441,22 @@ PATCHES: Tuple[Patch, ...] = (
     # ... Prayer (effect 48h) cast by a foe: its caster is a thing's number, and was used as a creature record's, so
     # whose side the prayer was on came from another record. Both numbers now go through the things' table, as in SL
     # (the selector words stay where the game fills them in)
+    # The sides are asked in three places, a blow's damage here, a saving throw (83843h) and the roll to hit (85A91h in
+    # psi_to_hit, psionicbook.py), and compared as they are, so the party's prayer hindered what the party had summoned
+    # (side 4, the party's is 0; issue 1943, played 2026-12-30). All three now call 834BEh, the side of thing BX with
+    # 4 taken for 0. Shattered Lands gives a summoned creature its summoner's side.
     Patch("prayer_side", 0x834BB, bytes.fromhex(
         "8b5e0c6bdb03b888038ec0268b87340c6bc031c41ec91903d8268a47158bda6bdb0aba70038ec2268b974f026bd2"
-        "31c41ec91903da263a4715750346eb014e"), bytes.fromhex(
-        "268b974f0290b888038ec06bda03268b97340c6b5e0c03268b9f340c6bdb31909090b87003c406c91903d86bd231"
-        "03c2268a57158bd8263a571574024e4e46")),
+        "31c41ec91903da263a4715750346eb014e"),
+          bytes.fromhex(
+        "eb20906bdb03b888038ec0266b9f340c31c416c91901d3268a47153c047502b000c3b8700326ffb74f028b5e0ce8"
+        "d3ff88c15be8cdff38c874024e4e469090")),
+    Patch("prayer_side_save", 0x83843, bytes.fromhex(
+        "8bda6bdb0ab870038ec0268b9f4f026bdb03b888038ec0268b87340c8946fec45ef6268a47158b56fe6bd231c41e"
+        "c91903da263a4715750347eb014f"),
+          bytes.fromhex(
+        "26ffb74f02b8700389f3e86efc88c15b9090b88803e863fc38c874024f4f47eb1b90909090909090909090909090"
+        "9090909090909090909090909090")),
     # ... Strength of One (effect 63h): the call that finds a member's sheet put its answer into the loop's own
     # counter, so in a party whose sheets aren't in its members' order some members were never looked at. The answer
     # goes to a word of its own, [bp-0Ch], free here

@@ -11,7 +11,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import dicelog, ravlog  # noqa: E402
+from dsloader import dicelog, game, ravlog  # noqa: E402
 from test_ravkits import ASM  # noqa: E402
 
 try:
@@ -87,7 +87,9 @@ class Game:
         self.sides = sides
 
     def _side(self, combatant):
-        return self.sides.get(combatant)
+        side = self.sides.get(combatant)
+        return ravlog.RavGameData.side_of(ravlog.RavGameData.__new__(ravlog.RavGameData),
+                                          b"" if side is None else bytes(game.CREATURE_SIDE) + bytes((side,)))
 
     def combatant_name(self, c):
         return {0: "Ar'Anda", 2: "Thy'rokh", 26: "Draxan"}.get(c, f"#{c}")
