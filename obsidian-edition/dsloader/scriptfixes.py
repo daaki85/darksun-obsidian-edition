@@ -916,6 +916,10 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + _heard_awards() + RESTO
     # a fight in the passage before the fountain doesn't raise the alarm (above)
     Repair(145, 0xE7D, _AMBUSH_WAS, _AMBUSH_NOW,
            "Pehtucl's ambush: only the guards he calls hunt the party, not every guard in the pens"),
+    # His four guavas were given from his own pack: the game took the 4 off the first one's spell number, as off a stack's
+    # count, so its box showed Dust Cloud where it still poisons. The four are new ones either way: from no one (9999) now
+    Repair(145, 0x5EE, bytes.fromhex("398f049179378925910025"), bytes.fromhex("398f04917937892590270f"),
+           "Pehtucl's four guavas: none in his own pack changed"),
     Repair(137, 0xFB5, _FOUNTAIN_WAS, _FOUNTAIN_NOW,
            "the fountain's roar masks a guard's yell in the passage before it too"),
     # Balkazar's summoning in the temple (GPL 162 at 4Fh): for each vrock he dismisses, the script finds

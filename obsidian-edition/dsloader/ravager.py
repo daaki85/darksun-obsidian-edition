@@ -3923,7 +3923,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     ravglow's) unless ravglow.SKIP is; and the beasts a druid turns into (BEASTS(the copy's chunks so far):
     beastforms') unless beastforms.SKIP is; and always the item box's small copies of the tall weapon pictures
     (box_copies; BOX_DONE in DONE) and Wall of Ash (ashart), even without the new spells."""
-    from . import ashart, beastforms, elvenevenings, icons, itemart, priestart, ravitems, ravscripts, shapeanim, tyrfeyrs
+    from . import ashart, beastforms, elvenevenings, housegazit, icons, itemart, priestart, ravitems, ravscripts, shapeanim, tyrfeyrs
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
     if types is None or len(types) != GAME_TYPES * TYPE_SIZE:
@@ -4066,6 +4066,11 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         new.update(fist)
         done.append("clenched_fist")
     new.update(ravscripts.scenery({**chunks, **new}))
+    if housegazit.SKIP not in skip:  # (Garzak, the psurlon adept)
+        made = housegazit.object_chunks({**chunks, **new})
+        if made:
+            new.update(made)
+            done.append(housegazit.SKIP)
     if tyrfeyrs.SKIP not in skip:  # (the common feyr, from the Great one's figure as it is by now)
         made = tyrfeyrs.object_chunks({**chunks, **new})
         if made:
@@ -4483,7 +4488,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
     ones, are kept from the last start when nothing they are made from has changed (prepcache). BEGIN is
     called once DSUNLOG2.EXE is as it stays and one of the other two is next to be made (earlystart.py). Returns why
     the game can't be patched, or None."""
-    from . import elvenevenings, menuwindow, owncolors, paints, prepcache, ravitems, ravlog, shines, tyrfeyrs
+    from . import elvenevenings, housegazit, menuwindow, owncolors, paints, prepcache, ravitems, ravlog, shines, tyrfeyrs
     # (Shattered Lands' layout back first, as launch.prepare_patched_game does: the writers work out the sequel's
     # offsets from Shattered Lands', and a game of the sequel played from this Loader leaves game.py's names the
     # sequel's own. Its next start then stopped at the objects' copy, and the Play button did nothing, 2026-12-22)
@@ -4519,7 +4524,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         objects = cached(OBJECTS_COPY, lambda dest: (begin(), write_objects(game_dir, dest, skip, sl_dir))[1],
                          prepcache.file_stamp(ravitems.file_in(dos_dir)))
         # (no scripts for the people the objects' copy has no room for: a number taken, a source missing)
-        skip |= {tyrfeyrs.SKIP, elvenevenings.SKIP} - set(objects)
+        skip |= {tyrfeyrs.SKIP, elvenevenings.SKIP, housegazit.SKIP} - set(objects)
         cached(SCRIPT_COPY, lambda dest: (begin(), write_scripts(game_dir, dest, skip, sl_dir))[1])
         write_regions(game_dir, dos_dir, skip)
     except (RavagerError, gamepatch.PatchError, gff.GffError, OSError, struct.error) as e:

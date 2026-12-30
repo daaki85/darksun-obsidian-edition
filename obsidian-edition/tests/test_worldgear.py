@@ -293,6 +293,9 @@ class WorldGearTests(unittest.TestCase):
             struct.pack_into("<H", records[-1], 6, value)
             records[-1][game.ITEM_PLUS] = plus
 
+        guava = bytearray.fromhex("c9867400c10064000f273c00000001780510770000")  # (Pehtucl's)
+        records.append(guava)
+
         class Guest:
             def write(self, at, data):
                 records[at // game.ITEM_SIZE][at % game.ITEM_SIZE:at % game.ITEM_SIZE + len(data)] = data
@@ -310,7 +313,8 @@ class WorldGearTests(unittest.TestCase):
         class Game:
             guest = Guest()
         with mock.patch.object(ring, "Items", Items):
-            self.assertEqual(worldgear.mend_items(Game()), 9)
+            self.assertEqual(worldgear.mend_items(Game()), 10)
+            self.assertEqual(records.pop()[worldgear.ITEM_SPELL_SHOWN], 120)
             self.assertEqual(bytes(records[0]), worldgear.SEARING_BLADE)
             self.assertEqual(bytes(records[1]), plain)
             self.assertEqual(records[3][game.ITEM_PLUS], greyscale.PLUS)
@@ -320,6 +324,16 @@ class WorldGearTests(unittest.TestCase):
                              [worldgear.HELM_NAME, worldgear.COINS_NAME, worldgear.GEM_NAME, worldgear.NO_NAME])
             self.assertEqual([struct.unpack_from("<H", r, 6)[0] for r in records[pairs:]], [12, 12, 12, 11600])
             self.assertEqual(worldgear.mend_items(Game()), 0)
+
+    def test_wrong_icon(self):
+        """A fruit whose box shows another spell than it casts (Pehtucl's guava, 4 off: Dust Cloud for Poison) is told;
+        a whole one, a thing with no power and a ring that shows no icon aren't."""
+        guava = bytearray.fromhex("c9867400c10064000f273c00000001780510770000")
+        self.assertTrue(worldgear.wrong_icon(bytes(guava)))
+        for at, value in ((2, 120), (2, 0), (0x0F, 0), (game.ITEM_TYPE, 76)):
+            other = bytearray(guava)
+            other[at] = value
+            self.assertFalse(worldgear.wrong_icon(bytes(other)), (at, value))
 
     def test_kin(self):
         """Every clone of a person is made its kind's object on the map, so the game's scripts, which
