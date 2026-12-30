@@ -1,0 +1,31 @@
+~ Message: GAME SAVED
+T[0] You are too far away from the grate to use it.
+~ Wall of Fire damage: 2d6 = [6 + 2] +10 = 18 (2d6 + 1 for each caster level: 10 at caster level 10)
+~ Wall of Fire damage: 2d6 = [2 + 6] +10 = 18 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Zontorra takes 18 from Wall of Fire, now 96/119 HP
+~   Lanthazla takes 18 from Wall of Fire, now 36/57 HP
+~ Message: GAME SAVED
+~ Wall of Fire damage: 2d6 = [5 + 4] +10 = 19 (2d6 + 1 for each caster level: 10 at caster level 10)
+~ Wall of Fire damage: 2d6 = [2 + 6] +10 = 18 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Zontorra takes 18 from Wall of Fire, now 96/119 HP
+~ Wall of Fire damage: 2d6 = [1 + 2] +10 = 13 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Lanthazla takes 13 from Wall of Fire, now 22/57 HP
+~ Wall of Fire damage: 2d6 = [5 + 5] +10 = 20 (2d6 + 1 for each caster level: 10 at caster level 10)
+~ Wall of Fire damage: 2d6 = [4 + 2] +10 = 16 (2d6 + 1 for each caster level: 10 at caster level 10)
+~ Wall of Fire damage: 2d6 = [4 + 2] +10 = 16 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Zontorra takes 16 from Wall of Fire, now 98/119 HP
+~   Lanthazla takes 16 from Wall of Fire, now 18/57 HP
+T[0] You are too far away from the grate to use it.
+~ Wall of Fire damage: 2d6 = [4 + 3] +10 = 17 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Zontorra takes 17 from Wall of Fire, now 81/119 HP
+~ Wall of Fire damage: 2d6 = [3 + 1] +10 = 14 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Lanthazla takes 14 from Wall of Fire, now 40/57 HP
+~ Wall of Fire damage: 2d6 = [2 + 3] +10 = 15 (2d6 + 1 for each caster level: 10 at caster level 10)
+~ Wall of Fire damage: 2d6 = [3 + 6] +10 = 19 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Zontorra takes 15 from Wall of Fire, now 99/119 HP
+~   Lanthazla takes 19 from Wall of Fire, now 21/57 HP
+~ Wall of Fire damage: 2d6 = [1 + 6] +10 = 17 (2d6 + 1 for each caster level: 10 at caster level 10)
+~ Wall of Fire damage: 2d6 = [2 + 1] +10 = 13 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Zontorra takes 13 from Wall of Fire, now 101/119 HP
+~ Wall of Fire damage: 2d6 = [4 + 5] +10 = 19 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Lanthazla takes 19 from Wall of Fire, now 18/57 HP
