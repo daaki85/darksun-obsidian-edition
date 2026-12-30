@@ -60,6 +60,7 @@ drained:                        ; what Life Draining gives: AX the extra hit poi
         call heal
         pop cx
         pop cx
+        or dx, dx
         jmp drained_2
 .back:  ret
         to 0x78E84
@@ -109,11 +110,13 @@ near_by:                        ; CF: thing DI within 3 yards (36 of the map's u
         place 0x79472              ; --- drained_3
         jmp short G(0x79483)    ; (back from PROBE_GRACE_EFFECT, just before)
 drained_3:
-        cmp ax, dx
-        jle short .most
-        mov ax, dx
-.most:  mov dx, 3600
+        mov dl, 0x45
+        push di
         or ax, ax
+        je short .none
+        call drained_before
+        mov dx, 3600
+.none:  pop di
         ret
         to 0x79483
         place 0x79B6A              ; --- energy_save
@@ -175,6 +178,14 @@ barrier:                        ; AX what is left of damage SI on thing DI
         cmp al, 0x2F
         jne short G(0x7A2DA)
 .not:   jmp G(0x7A1F0)
+drained_before:                 ; AX with what Life Draining gave thing SI before: the new effect takes the old one's place
+        push ax
+        mov di, si
+        call find
+        pop ax
+        jne short .new
+        jmp drained_sum
+.new:   ret
         to 0x7A2C3
 find:                           ; ZF, ES:BX: the first effect DL on thing DI, but Inertial Barrier's
         mov ax, 0x390
@@ -207,6 +218,9 @@ mind_bar:
         cmp ax, byte 2
         jb short bar_75
         jmp short G(0x7A4FD)
+drained_sum:
+        add al, [es:bx + 9]
+        ret
         to 0x7A528
         place 0x7B580              ; --- energy_half
         sar si, 1
@@ -326,16 +340,15 @@ graft:  test byte [bp - 4], 2
         inc si
         jmp short G(0x7C266)
 drained_2:
-        or ax, ax
-        je short .out
-        or dx, dx
         jle short .least
         xor dx, dx
 .least: add dx, byte 10
-        jns short .go
+        jns short .room
         cwd
-.go:    jmp drained_3
-.out:   ret
+.room:  cmp ax, dx
+        jle short .most
+        mov ax, dx
+.most:  jmp drained_3
         to 0x7C266
         place 0x7C439              ; --- to_hit
         mov dl, 0x49

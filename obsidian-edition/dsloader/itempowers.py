@@ -39,7 +39,7 @@ KEPT: Dict[str, Tuple[str, str]] = {
     "gaze reflection": ("", "gaze attacks turn back on the attacker"),
     "detect invisibility": ("", "you see invisible foes"),
     "protection from normal missiles": ("", "missiles that aren't magical do no harm"),
-    "inertial barrier": ("", "half damage from breath weapons, missiles, acid and gas"),
+    "inertial barrier": ("", "missiles, fire, acid and gas lose a roll of damage, 3 yards around"),
     "biofeedback": ("", "AC 1 better, and 2 less damage from each attack"),
     "displacement": ("", "AC 2 better"),
     "mind bar": ("", "75% resistance to spells on the mind"),

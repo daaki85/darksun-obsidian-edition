@@ -179,7 +179,7 @@ less from it.
 - **Missiles:** Acid Arrow, Turn Pebble to Boulder, Magical Stone, Condense and Minute Meteors. Your DEX counts for them. Acid Arrow hits as well as
   a fighter of your level would. Minute Meteors are five globes of 1d4, and each rolls for itself at +2.
 - **Hostile touches:** Chill Touch, Shocking Grasp, Vampiric Touch, the Cause Wounds spells, Cause Disease and Poison. Your STR counts for them.
-- **No roll** is needed for Magic Missile, Flame Arrow, a spell over an area or in a cone, a touch on your own side or a psionic power.
+- **No roll** is needed for Magic Missile, Flame Arrow, a spell over an area or in a cone, a touch on your own side or a psionic power, except Ballistic Attack.
 
 **Some creatures are immune to a spell.** It then does nothing, and no saving throw is rolled. The dice log tells why.
 

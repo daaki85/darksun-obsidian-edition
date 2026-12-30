@@ -620,7 +620,7 @@ For the mod's rules see [spell effects](MAGIC.md#spell-effects) and [psionic pow
 | Cause Critical Wounds | 6–27 | 3d9 in the game; 3d8+3 with the patched game |
 | Conjure Elemental (four) | 1 turn a level | summons one for 10 + 1 a level rounds |
 | Cure Critical Wounds | heals 6–27 | heals 3d8+3 |
-| Deflection | small missiles miss | missile attacks miss it |
+| Deflection | small missiles miss | missile attacks miss it, and breath weapons do nothing to it |
 | Dispel Evil | AC −7 against summoned evil creatures, which save when hit | AC −7 against evil; no save for the creature |
 | Flame Strike | 6d8; save for half | the same, fire |
 | Insect Plague | 1 a round, blocks sight, no spellcasting | each round in the cloud: no spells for a round, and on a failed save 1 damage and Afraid, 2 rounds a level (seen in DOSBox) |

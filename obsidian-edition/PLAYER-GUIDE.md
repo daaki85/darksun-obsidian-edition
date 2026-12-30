@@ -621,8 +621,8 @@ Domination costs more against a target of a higher level, and USE shows the leas
 | Body Weaponry | CON − 3 | 9 | 4 | Your bare arm cuts like a broadsword: 2d4, or 1d6+1 against a large foe. |
 | Cell Adjustment | CON − 3 | 5 | | Heals 1d4 and cures disease. |
 | Displacement | CON − 3 | 6 | 3 | Your AC is 2 better. |
-| Enhanced Strength | WIS − 3 | (24 − STR) × 2 | 8 | Raises your STR to 24. |
-| Flesh Armor | CON − 3 | 8 | 4 | A psionicist's AC becomes 10 minus the psionicist level. For anyone else the power check decides: 1 gives AC 9, 2 AC 8, 3 or 4 AC 7, 5 or 6 AC 6, 7 or 8 AC 5, 9 or 10 AC 4, and 11 or more AC 3. Rolling your power score exactly makes it 1 better. |
+| Enhanced Strength | WIS − 3 | (24 − STR) × 2 | 8 | Raises your STR to 24. A higher score stays as it is. |
+| Flesh Armor | CON − 3 | 8 | 4 | If it is better than the armor you wear, it is your AC. A psionicist gets 10 minus the psionicist level. For anyone else the power check decides: 1 gives AC 9, 2 AC 8, 3 or 4 AC 7, 5 or 6 AC 6, 7 or 8 AC 5, 9 or 10 AC 4, and 11 or more AC 3. Rolling your power score exactly makes it 1 better. |
 | Graft Weapon | CON − 5 | 10 | 1 | Your weapon has +1 to hit and +1 damage. Meanwhile you can't pick pockets or locks, or climb. |
 | Lend Health | CON − 1 | 4 | | Heals somebody with your own HP. You keep at least 5. |
 | Share Strength | CON − 4 | 6 | 2 | Until it ends, you give up 2 STR for each point somebody else gains. You keep at least 3, and they can't pass 24. |

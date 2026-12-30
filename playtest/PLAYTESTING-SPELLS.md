@@ -191,7 +191,15 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   CLERIC or MAGE. Take a picture before pressing it (2026-12-30, [log](logs/2026-12-30-psionic-powers.md)).
 - **A power given in memory**: `setmem.py power=M:P` in Shattered Lands; in the sequel `ravkits.py power M P 2`. Its byte 8 gives
   a rank of 4, which adds 3 to every score the dice log shows and spoils a test of Synaptic Static.
-- **Superior Invisibility takes 15 blows to end** (15 charges, one a blow), and Energy Containment has no end: load again to be rid of it.
+- **Superior Invisibility takes 15 blows to end** (15 charges, one a blow). Energy Containment lasts ten rounds since 2026-12-30, and had no end
+  before it.
+- **The fountain's fight (`fountain-user`) with ranger enemies opens on Jenna's species-enemy window**: answer it (88,50) before the five clicks that
+  let the talk go, or every key after it goes to the window (2026-12-30, [log](logs/2026-12-30-psionic-powers-by-the-book.md)).
+- **A member who was hit can't use a power that round** (YOU WERE HIT): for a test of powers paralyze the foes near by (`foeset.py C eff=34`), or set
+  their THAC0 to 40 for the rounds it takes to set up, and back to 0 when they are meant to hit.
+- **A far call that loads another overlay leaves the overlay manager's stub as its way back** (`CD 3F`, the saved IP, a file offset): a hook that asks
+  who called must know that form too, and a routine reached through its far wrapper has one frame more between it and the caller. An emulator's test
+  that builds the frames by hand misses both; the play found them (2026-12-30).
 - **A caster under a Storm of Vengeance can't aim** (Wake, NO LINE OF SIGHT at every spot tried, 2026-12-29): cast the next spell first, or load again.
 - **Dust Cloud and Wall of Fog block only under their pieces**: the squares under each copy of the
   cloud's picture get bit 80h on the live walk map (DS:0556h); a line of sight crossing one is refused

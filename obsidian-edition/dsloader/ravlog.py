@@ -112,7 +112,7 @@ def effect_names(guest, load: int) -> Dict[int, str]:
 
 # What an effect does (game.effect_rule, the dice log's "Blur on Sadira: ..." lines: effect_changes), in the
 # sequel's numbers: Shattered Lands' rules by their effect's name (game.EFFECT_NAMES), the sequel's effect
-# of the same name taking it. A name only one game has (the sequel's own effects) gets none.
+# of the same name taking it (SAME_EFFECTS where the names differ). A name only one game has (the sequel's own effects) gets none.
 SL_EFFECT_NAMES = dict(game.EFFECT_NAMES)
 SL_EFFECT_RULES, SL_MANUAL_RULES = dict(game.EFFECT_RULES), dict(game.MANUAL_EFFECT_RULES)
 
@@ -123,12 +123,16 @@ SL_EFFECT_RULES, SL_MANUAL_RULES = dict(game.EFFECT_RULES), dict(game.MANUAL_EFF
 OWN_EFFECT_RULES = {102: "fights as a warrior of its level, with up to twice its hit points; can't cast spells"}
 
 
+# The sequel's effects of the powers built by the book (psionicbook) under other names than Shattered Lands' (its number: SL's)
+SAME_EFFECTS = {20: 10, 47: 28, 58: 30, 64: 32, 74: 37, 106: 49}
+
+
 def effect_rules(names: Dict[int, str], sl_rules: Dict[int, str]) -> Dict[int, str]:
     """SL_RULES (by Shattered Lands' effect numbers) keyed by the sequel's NAMES' numbers instead."""
     sl_by_name = {name.lower(): n for n, name in SL_EFFECT_NAMES.items()}
     out = {}
     for n, name in names.items():
-        sl = sl_by_name.get(name.lower())
+        sl = sl_by_name.get(name.lower(), SAME_EFFECTS.get(n))
         if sl is not None and sl in sl_rules and n not in OWN_EFFECT_RULES:
             out[n] = sl_rules[sl]
     out.update((n, rule) for n, rule in OWN_EFFECT_RULES.items() if n in names)

@@ -163,6 +163,17 @@ control:
         jne short .done
         sub si, byte 6
 .done:  jmp short G(0x85AFC)
+drained_before:                 ; AX with what Life Draining gave thing SI before: the new effect takes the old one's place
+        push ax
+        push di
+        mov di, si
+        mov dl, 0x22
+        call find
+        pop di
+        pop ax
+        jne short .new
+        add al, [es:bx + 9]
+.new:   ret
         to 0x85AFC
         place 0x86105           ; --- heal
 heal:   push bp
@@ -271,8 +282,10 @@ drained_most:
         cmp ax, dx
         jle short .most
         mov ax, dx
-.most:  mov dx, 3600
-        or ax, ax
+.most:  or ax, ax
+        je short .none
+        call drained_before
+.none:  mov dx, 3600
         ret
         to 0x86225
         db 0xBB, 0x88, 3
