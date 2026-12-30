@@ -7,6 +7,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -422,6 +423,43 @@ class MoneyTest(ItemWatchTest):
         self.money = 107                           # (7 ceramic pieces from a purse)
         out, _ = self.run_for(5, start=3)
         self.assertTrue(any("Bone Long Sword" in line for line in out))
+
+    def hold_in_shop(self, shop=1):
+        """The sword taken onto the pointer, and held there for longer than GONE_WAIT."""
+        self.money = 100
+        self.data.money = lambda: self.money
+        self.data.ds, self.data.guest = 0, SimpleNamespace(read=lambda at, n: shop.to_bytes(n, "little"))
+        self.run_for(2)
+        self.data.items = [self.armour]
+        self.data.records[13] = self.sword.record
+        return self.run_for(5, start=3)
+
+    def test_a_sale_the_player_takes_time_over(self):
+        """SELL's question stays up as long as the player likes: the sale is told once it is made (#1916)."""
+        out, t = self.hold_in_shop()
+        self.assertEqual(out, [])
+        self.money = 160
+        self.data.records[13] = bytes(game.ITEM_SIZE)
+        out, t = self.run_for(5, start=t)
+        self.assertEqual(out, ["Garyn sells Bone Long Sword for 60 ceramic pieces"])
+        self.money = 220                           # (once: the same money again is something else)
+        self.assertEqual(self.run_for(5, start=t)[0], [])
+        self.assertEqual(self.watch.reports, [])
+
+    def test_no_sale_told_where_there_is_none(self):
+        """A thing dropped with no shop open, one put back, or money that isn't its price."""
+        _, t = self.hold_in_shop(shop=0)
+        self.money = 160
+        self.assertEqual(self.run_for(5, start=t)[0], [])
+        self.setUp()
+        _, t = self.hold_in_shop()
+        self.money = 107
+        out, t = self.run_for(5, start=t)
+        self.assertEqual(out, [])
+        self.data.items = [self.armour, self.sword]
+        _, t = self.run_for(3, start=t)
+        self.money = 167
+        self.assertEqual(self.run_for(5, start=t)[0], [])
 
     def test_full_price_sale(self):
         """Without the CHA rule a shop pays the whole price."""

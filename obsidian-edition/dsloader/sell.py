@@ -42,6 +42,11 @@ WORN_AT = 0x09
 AMMUNITION = 11  # (a type's worn place, +09h: the quiver's; arrows, bolts, sling stones: never sold, the user's choice)
 
 
+def shop_open(gd: GameData) -> bool:
+    """A shop has the floor, whether its own window or its question about a thing on the pointer is on top."""
+    return int.from_bytes(gd.guest.read(gd.ds * 16 + SHOP_FLAG, FLAG_SIZE), "little") == 1
+
+
 def pending(gd: GameData, hdr: int, seq: int, member: int) -> bool:
     """Only while this shop still has the floor and its helper is waiting for this S.
 
@@ -49,7 +54,7 @@ def pending(gd: GameData, hdr: int, seq: int, member: int) -> bool:
     TAKE IT must never move gear, even if the Loader was busy until another visit.
     """
     read, base = gd.guest.read, gd.ds * 16
-    if int.from_bytes(read(base + SHOP_FLAG, FLAG_SIZE), "little") != 1:
+    if not shop_open(gd):
         return False
     count, off, seg = struct.unpack("<HHH", read(base + WINDOWS - 2, 6))
     if not count or not seg or read(seg * 16 + off + 8, 2) != struct.pack("<H", 13500):

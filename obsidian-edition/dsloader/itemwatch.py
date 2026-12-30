@@ -31,7 +31,7 @@ import struct
 import time
 from typing import Deque, Dict, List, NamedTuple, Optional, Tuple
 
-from . import game as game_mod
+from . import game as game_mod, sell
 from .game import ItemSeen
 
 # GPL 8 drops this object on the ground. It may be picked up long after
@@ -69,6 +69,7 @@ class PutDown(NamedTuple):
     region: Optional[int]  # the area it was left in
     stay: int              # (the party's stay there: the next area change gives every item another number)
     stands: bool           # its record seen whole outside the party (False: it went with a member who left)
+    in_shop: bool = False  # (taken onto the pointer in a shop: SELL pays for it whenever the player says so)
 
 
 class ItemWatch:
@@ -127,6 +128,17 @@ class ItemWatch:
             return []
         return [f"{was.owner} sells {was.label} for {max(paid)} ceramic pieces"]
 
+    def _late_sale(self, current: Dict[int, ItemSeen], gain: int, now: float) -> List[str]:
+        """The line for a thing held on the pointer in a shop for longer than GONE_WAIT, then sold with SELL for GAIN
+        (#1916), or none."""
+        for downs in self._put_down.values():
+            for down in reversed(downs):
+                if down.in_shop and down.stay == self._stay and down.was.index not in current and \
+                        gain in sale_prices(down.was.record):
+                    downs.remove(down)
+                    return self._sale(down.was, {gain}, now)
+        return []
+
     def remember(self, lines: List[str]) -> None:
         self.dice.extend(lines)
 
@@ -165,8 +177,9 @@ class ItemWatch:
             self._bulk = (dict(self._seen), now)  # (most renumbered at once: an area change, or a load)
             self._seen, self._bulk_last = {}, None
             self._missing.clear()
-        if money is not None and self._money is not None and money > self._money:
-            self._gains.append((now, money - self._money))
+        gain = money - self._money if money is not None and self._money is not None else 0
+        if gain > 0:
+            self._gains.append((now, gain))
         bought = money is not None and self._money is not None and money < self._money
         self._clock, self._money, self._place = clock, money, place
         looted, self._looted = self._looted, set()
@@ -178,6 +191,8 @@ class ItemWatch:
         arrivals = [i for n, i in current.items() if n not in self._seen]
         gifts = [i for i in arrivals if (i.index, i.member, _same(i.record)) not in looted]
         out = self._received_items(data, current, gifts, now, talking) if gifts and not bought else []
+        if gain > 0:
+            out += self._late_sale(current, gain, now)
         for i in arrivals:
             self._arrived.setdefault(_same(i.record), []).append(now)
             if i.type in BROKEN:
@@ -214,7 +229,8 @@ class ItemWatch:
             if outside(was, record):
                 out += self._sale(was, gains, now)
                 if was.index not in current and not gains & sale_prices(was.record):
-                    self._left_behind(was, stands=True)  # (dropped, or held on the pointer: no gift if it comes back)
+                    # (dropped, or held on the pointer: no gift if it comes back)
+                    self._left_behind(was, stands=True, in_shop=bool(_read(lambda: sell.shop_open(data))))
                 continue              # (not lost: and it leaves any arrival for a copy that was, Codex's review of #959)
             if self._handed_over(was, since):
                 continue              # (handed over: the same item with another member, a new number, come
@@ -231,8 +247,8 @@ class ItemWatch:
         since = now if self._started else float("-inf")
         self._members = {who: self._members.get(who, since) for who in here}
 
-    def _left_behind(self, was: ItemSeen, stands: bool) -> None:
-        self._put_down.setdefault(_same(was.record), []).append(PutDown(was, self._region, self._stay, stands))
+    def _left_behind(self, was: ItemSeen, stands: bool, in_shop: bool = False) -> None:
+        self._put_down.setdefault(_same(was.record), []).append(PutDown(was, self._region, self._stay, stands, in_shop))
 
     def _taken_up(self, data, item: ItemSeen) -> bool:
         """ITEM is one the party had put down (each stands for one return). A like item still lying where it was
