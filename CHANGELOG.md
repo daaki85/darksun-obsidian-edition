@@ -74,6 +74,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - 1925, a Look window with 21/10 HP, was Dark Sun Recompiled's and is fixed there.
 - **Dev**: `wards.py`, `itemwatch.PutDown.in_shop`, `sell.shop_open`. [Played](playtest/logs/2026-12-30-five-playtest-faults.md).
 
+**Each class's levels in the manual** (both games, branch `claude/class-level-tables`; Daaki's ask, "it should show the classes leveling progression")
+
+- **Docs**: every class on the characters page has a table of its levels: XP, THAC0, attacks, better saves, weapon specs, spell levels and what else is
+  new, up to the highest level in each game, with links to the rest. The two big XP and THAC0 tables are gone, because the class tables hold them.
+  The page also says how PSP grow. Magic page: a fire cleric's immunity to fire is in Shattered Lands only.
+- **Dev**: `test_class_levels` holds the tables against `tables.py`, `specialize.py` and the two caps.
+
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
 
 - **Fixed**: Celgor's shop in the slave pens left the talk's box empty unless a scroll was sold (since 3.0.1). Three of the games' own talks did the same:
