@@ -52,6 +52,7 @@ SHARED: Dict[int, int] = {
     215: 210,  # Water of Life (the caster keeps 5)
     247: 151,  # Body Weaponry (the arm a broadsword: DSCLOG2's KREEN_CLAWS and SIZE_DICE)
     241: 145,  # Animal Affinity (the claws cut: DSCLOG2's KREEN_CLAWS)
+    251: 155,  # Flesh Armor (the power check's armour: DSCLOG2's FLESH_ROLL)
     260: 164,  # Ego Whip
     262: 166,  # Intellect Fortress
     267: 171,  # Synaptic Static (the contest, as the game has it)

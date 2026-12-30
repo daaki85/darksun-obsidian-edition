@@ -1492,6 +1492,22 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.describe(e)[0], "Dag uses Graft Weapon: power check d20 = 20, needs 12 or less "
                                              "(a 20 always fails) -> it fails")
 
+    def test_flesh_armor_check(self):
+        """Without psionicist levels the check gives Flesh Armor's AC (The Complete Psionics Handbook, p. 60)."""
+        log = self.power_check_game()
+        log.game.spell_name = lambda spell: "Flesh Armor"
+        log.game.class_level = lambda creature, cls: 0
+        def line(roll):
+            e = entry(raw_for(roll, 20), dicelog.RANGE_SITE, words(0, 0, 1, 20), words(0, 0, 0, 16, 0),
+                      parent_code=dicelog.POWER_CHECK_RETURN, parent_locals=locals_at(0x28, m2=12))
+            return log.describe(e)[-1]
+        self.assertEqual(line(5), "    Flesh Armor gives AC 6 by the roll (no psionicist levels)")
+        self.assertEqual(line(12), "    Flesh Armor gives AC 2 by the roll (no psionicist levels), "
+                                   "1 better for rolling the power score itself")
+        self.assertNotIn("gives AC", line(13))
+        log.game.class_level = lambda creature, cls: 5
+        self.assertNotIn("gives AC", line(5))
+
     def test_other_ranges_left_out(self):
         """random(low, high) also makes points of some spells' pictures: no line for those."""
         log = self.power_check_game()
@@ -2225,6 +2241,14 @@ class OtherTests(unittest.TestCase):
                          ["Jellybelly gives Blessed to Dag, Daaki: +1 to hit, +1 on saves"])
         set_effects(log, [(0, 0, 46)])
         self.assertEqual(log.effect_changes(21.0), ["Blessed ends on Dag, Daaki"])
+
+    def test_flesh_armor_names_its_ac(self):
+        log = make_game()
+        set_effects(log, [])
+        log.effect_changes(10.0)
+        log.game.flesh_armor_strength = lambda creature: 7
+        set_effects(log, [(0, 0, game.EFFECT_FLESH_ARMOR)])
+        self.assertEqual(log.effect_changes(20.0), ["Flesh Armor on Dag: armour AC at most 3"])
 
     def test_a_scripts_effect_has_no_giver(self):
         """A script's own effect (Matthias's tome: no spell, -1, and the number 0 as its caster) isn't put down to
