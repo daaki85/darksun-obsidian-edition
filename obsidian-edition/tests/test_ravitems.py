@@ -233,13 +233,17 @@ class GameTests(unittest.TestCase):
             self.assertEqual(again.counterparts, sequel.counterparts)
             copy, done = ravager.objects_fixed(open(os.path.join(WOTR, "OBJEX.GFF"), "rb").read(), frozenset(),
                                                ravager.read_added(d))
-            self.assertEqual(done, ["mod_types", "object_types", "bracers_of_defense", "great_feyr", "free_action_potion", "devourers", "crystal_rod_picture", "pictureless_items", "ioun_stone", "item_names", "key_names", "mind_bar_bracelet", "coin_heap_name", "still_script", "stand_in_picture", "cloud_mounds", "item_prices", "transfer_items", "weights", "melee_range", "materials", ravager.RATES_SKIP, ravager.NECKS_SKIP,
+            self.assertEqual(done, ["mod_types", "object_types", "bracers_of_defense", "great_feyr", "skeleton_warrior", "free_action_potion", "devourers", "crystal_rod_picture", "pictureless_items", "ioun_stone", "item_names", "key_names", "mind_bar_bracelet", "coin_heap_name", "still_script", "stand_in_picture", "cloud_mounds", "item_prices", "transfer_items", "weights", "melee_range", "materials", ravager.RATES_SKIP, ravager.NECKS_SKIP,
                                     "item_shine", "item_icons", ravager.BOX_DONE, "figures", "wall_of_ash_art", ravager.SWORD_SKIP, "clenched_fist", "gazit_second_half", "tyr_feyrs", "elven_evenings",
                                     "wide_sheets"])  # (the monsters' sheets 48h too)
             chunks = gff.read_gff(copy)
             at = ravager.creature_field(game.CREATURE_NAME)
             feyr = dataitems.records(chunks["RDFF", 494])[0][0].data
             self.assertEqual(feyr[at:at + 11], b"Great Feyr\0")
+            for number in (406, 407, 548):
+                self.assertEqual(dataitems.records(chunks["RDFF", number])[0][0].data[at:at + 16], b"Skel. Warrior\0\0\0")
+            table = chunks["ALL ", 2]  # (both names in the one table)
+            self.assertEqual((table.count(b"\x0aGreat Feyr"), table.count(b"\x0dSkel. Warrior\0\0"), table.count(b"SkeletonW")), (3, 4, 0))
             self.assertIn(("RDFF", 22427 if ("OJFF", 22427) in sequel.objects else 22419), chunks)
             types = chunks[ravager.TYPES_CHUNK]
             for key in ravager.read_added(d):  # (the added objects' copies of their types weighed as ALL 4)

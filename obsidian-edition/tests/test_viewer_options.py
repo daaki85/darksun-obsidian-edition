@@ -821,7 +821,7 @@ class OptionsTests(unittest.TestCase):
             with mock.patch.object(mod.messagebox, "askyesno", lambda *a, **kw: asked.append(a[1]) or answers.pop(0)):
                 self.viewer.take_party_to_wotr()
             self.assertEqual((calls, answers), (want, []))
-        self.assertTrue(any("RAVITEMS.GFF. These have such items: Jenna." in text for text in asked))
+        self.assertTrue(any("RAVITEMS.GFF. These characters and saves need it: Jenna." in text for text in asked))
         lost.clear()
         with mock.patch.object(ravtransfer, "same_named_in", side_effect=OSError(2, "No such file")):
             calls.clear()

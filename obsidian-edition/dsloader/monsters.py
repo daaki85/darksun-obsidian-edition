@@ -65,6 +65,7 @@ PROPERTY_TEXT[31] = "breathes fire for 3d6 one turn in four (a save halves)"
 PROPERTY_TEXT[acidbreath.SPECIAL_BIT] = "breathes acid for 2d10 one turn in four (a save halves)"  # (the braxat's)
 # its hits cast one of the monsters' powers on the target as well
 DISEASE_BIT = 25
+MENDS_BIT = 17  # (3 HP back, twice a round: the mastyrials' among others)
 SPECIAL_ATTACKS = {
     2: "2d6 cold", 3: "paralysis", 4: "2d6 acid", 13: "poison (10 damage)", 14: "poison (30 damage)",
     15: "deadly poison", 16: "20 acid, which can eat a worn piece of armour", DISEASE_BIT: "disease (1 hit in 10)",
@@ -273,8 +274,9 @@ class MonsterTables:
         return defences(self.rules.get(self.classes[kind], []), self.properties[kind], undead, kind, manual)
 
 
-def monster_lines(gd, tables: MonsterTables, creature: int, ac: Optional[int]) -> Tuple[List[str], List[str]]:
-    """(the Look box's three short lines, the full description) for a creature."""
+def monster_lines(gd, tables: MonsterTables, creature: int, ac: Optional[int], mr: int) -> Tuple[List[str], List[str]]:
+    """(the Look box's three short lines, the full description) for a creature, its magic resistance MR as spells
+    meet it (resistance.against)."""
     rec = gd.creature(creature)
     sheet = gd.sheet(creature)
     if len(rec) < 0x3A or len(sheet) < 0x47:
@@ -283,7 +285,6 @@ def monster_lines(gd, tables: MonsterTables, creature: int, ac: Optional[int]) -
     kind = struct.unpack_from("<H", rec, CREATURE_KIND)[0]
     max_hp = struct.unpack_from("<h", sheet, 0x08)[0]
     thac0 = struct.unpack_from("b", rec, 0x1F)[0]  # (signed, as game.py reads it)
-    mr = sheet[0x29]
     attacks = sheet[0x2A]
     undead = sheet[0x18] == UNDEAD_RACE
     d = tables.defences(kind, undead, _manual(gd))

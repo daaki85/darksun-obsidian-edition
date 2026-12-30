@@ -1195,10 +1195,27 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-words-after-a-shop.md) | What a trader says once the shop closes: Celgor, Kel, Wake's road traders and jann, in DOSBox and on Recompiled |
 | [2026-12-30](2026-12-30-s-keeps-named-gear.md) | S in a shop keeps the Chitinward and other named things: both games, every item checked |
 | [2026-12-30](2026-12-30-psionic-powers.md) | Psionic powers beside the book, both games: Synaptic Static, Superior Invisibility, Energy Containment, Disintegrate |
+| [2026-12-30](2026-12-30-psionic-powers-by-the-book.md) | Nine psionic powers by the book, both games, DOSBox and Recompiled: rolls, hit points, faults found |
 | [2026-12-30](2026-12-30-house-gazit-second-half.md) | House Gazit's second half in Wake: Garzak, the psurlons' place, the betrayal, Oredon, the jann camp gone, Acar's last reward |
 | [2026-12-30](2026-12-30-talk-letters.md) | One letter size in a talk on Recompiled, both games: long speeches, replies, the box after a pick |
 | [2026-12-30](2026-12-30-xp-lines.md) | XP gains, a line for each member: both games, before and after |
 | [2026-12-30](2026-12-30-red-burst-by-night.md) | A blow's red burst whole by night on Recompiled, both games: the fountain, the arena and the Draxans' ambush |
-| [2026-12-30](2026-12-30-mirlon-after-pehtucl.md) | Mirlon after Semyon's rescue and Pehtucl's death, the gem back, the others in the pens, and a walk the party blocks |
+| [2026-12-30](2026-12-30-five-playtest-faults.md) | The five faults of the 3.0.4 playtest: F5 on a slow computer, a sale's line, 21/10 HP, the Announcer's ward, a smaller Aid |
 | [2026-12-30](2026-12-30-test-from-here-reload.md) | A save made in Test from here loaded again, both games, before and after the mend, and the guide's first map in Wake |
 | [2026-12-30](2026-12-30-idle-heads-whole.md) | A standing figure's face moves in one piece: both games, before and after |
+| [2026-12-30](2026-12-30-mirlon-after-pehtucl.md) | Mirlon after Semyon's rescue and Pehtucl's death, the gem back, the others in the pens, and a walk the party blocks |
+| [2026-12-30](2026-12-30-log-press-sphere-prayer.md) | A press on the combat log, Prismatic Sphere's name on the resistance roll, and Prayer on a summoned elemental |
+| [2026-12-30](2026-12-30-sage-mastyrial.md) | Algernon's goodbye and his list of items, a mastyrial's healing in the logs: Codex's saves on Recompiled's wide view |
+| [2026-12-30](2026-12-30-enter-on-a-chosen-foe.md) | Enter on a foe chosen with Tab, both games: a busy computer, the nearest square shut in, and the M, U, I, O and L keys |
+| [2026-12-30](2026-12-30-fight-summary-defeats.md) | The summary of a lost fight, and fallen allies, both games |
+| [2026-12-30](2026-12-30-prayer-damage-tally.md) | Prayer's damage in the hits' lines and the fight's tally, both games |
+| [2026-12-30](2026-12-30-kurzak-alarm-after-legcrusher.md) | Why Kurzak sounds the alarm after Legcrusher dies at the fountain, and the 120 seconds he gives now |
+| [2026-12-30](2026-12-30-small-finds.md) | The small finds left from the playtests: a strike from a foe's corner in Wake, Tyr's streets by night, a trader's goods |
+| [2026-12-30](2026-12-30-one-alarm-at-els-temple.md) | "Intruders!" again and again on the steps of El's temple in Wake: the original game, before and after |
+| [2026-12-30](2026-12-30-magic-resistance-at-its-number.md) | Magic resistance, both games: a d100 equal to the number resists, one over it does not |
+| [2026-12-30](2026-12-30-voice-click-dosbox.md) | A click ends a voice in Wake's spoken scenes in DOSBox too, with one arrow; the same scenes, a fight and a rest on Recompiled |
+| [2026-12-30](2026-12-30-look-magic-resistance.md) | Look shows the magic resistance that spells meet, both games: the amulet and Lower Resistance counted |
+| [2026-12-30](2026-12-30-unknown-page-and-names.md) | U after Tab, no empty UNKNOWN page from an item's page, a weapon's plus once in the log, and Wake's Skel. Warrior |
+| [2026-12-30](2026-12-30-raise-dead-limits.md) | Raise Dead's limits after a won fight, the XP of the arena's opening in the original and the mod, and the I key after another key |
+| [2026-12-30](2026-12-30-project-force.md) | Project Force, both games: the log's damage has the AC in it, and the AC counts DEX and shield |
+| [2026-12-30](2026-12-30-old-class-and-computer-control.md) | A human's old class rests, and Computer Control stays on when an effect ends, both games on DOSBox and Recompiled |

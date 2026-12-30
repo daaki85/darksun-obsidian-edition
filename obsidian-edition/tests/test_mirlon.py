@@ -8,6 +8,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import gpl, kalzith, leftovers, messengers, mirlon as m, semyon  # noqa: E402
+from dsloader.gifts import GIVE  # noqa: E402
 
 SL = os.environ.get("DSUN_SL", "")
 IF, ELSE, ENDIF = 0x3E, 0x3F, 0x67
@@ -17,12 +18,13 @@ TALK, WAY, DROPPED = 0x349, 0x1525, 1  # (script 143's: his talk, his walk's scr
 class Run:
     """SCRIPT run from AT: FLAGS set (the rest 0), Pehtucl dead or not, the party's replies as PICKS."""
 
-    def __init__(self, script, fields, at, flags=(), dead=True, picks=(), step=0, locals_=(), has=(), fight=0, long=0, phase=0):
+    def __init__(self, script, fields, at, flags=(), dead=True, picks=(), step=0, locals_=(), has=(), fight=0, long=0, phase=0, full=()):
         self.ops = {o.at: o for o in gpl.decode(script, fields)}
         starts = sorted(self.ops)
         self.after = dict(zip(starts, starts[1:]))
         self.vars = {(13, f): 1 for f in flags} | {(14, n): 1 for n in locals_} | {(7, 13): step, (7, 3): phase, (10, messengers.LONG): long}
         self.dead, self.picks, self.has, self.fight = dead, list(picks), dict(has), fight
+        self.full = set(full)  # (whose packs have no room)
         self.text, self.offered, self.did, self.stack, self.ifs, self.way = "", [], [], [], [], True
         while at is not None:
             at = self.step(at)
@@ -46,9 +48,18 @@ class Run:
             return m.GONE_AWAY if self.dead and op.args[1] == ("n", -m.PEHTUCL) else 5
         if op.code == m.TAKE:
             who = (op.args[1][1], self.value(op.args[2]))
+            if who[1] == m.PARTY:
+                who = next((h for h in self.has if h[0] == who[0] and h[1] >= 0), who)
             had = self.has.pop(who, 0)
             self.did.append(("take", *who, self.value(op.args[3]))) if had else None
             return had
+        if op.code == GIVE:
+            what, to = op.args[1][1], self.value(op.args[2])
+            self.did.append((GIVE, 1, what, to, self.value(op.args[3])))
+            if to in self.full:
+                return 0
+            self.has[what, to] = 1
+            return 1
         return 0
 
     def step(self, at):
@@ -70,7 +81,8 @@ class Run:
         elif code == m.SAY and a[1][0] == "str":
             self.text += a[1][1]
         elif code == m.SET:
-            self.vars[a[1][1:]] = self.value(a[0])
+            value = self.value(a[0])
+            self.vars[a[1][1:]] = int(bool(value)) if a[1][1] == 14 else value  # (14: one bit, as in the game)
         elif code == 0x13:
             self.stack.append(on)
             return a[0][1]
@@ -78,9 +90,9 @@ class Run:
             return self.stack.pop() if self.stack else None
         elif code == m.END or on is None:
             return None
-        elif code == m.TAKE:
+        elif code in (m.TAKE, GIVE):
             self.command(op)
-        elif code in (m.GIVE, m.STOP, m.NEAR, 0x3C, 0x41):
+        elif code in (m.STOP, m.NEAR, 0x3C, 0x41):
             self.did.append((code, *[self.value(x) for x in a]))
         elif code == m.MENU:
             shown = [r for r in a[0]["replies"] if self.value(r["if"])]
@@ -167,11 +179,39 @@ class MirlonTests(unittest.TestCase):
             run = self.run_(TALK, **told, has={(-1081, -owner): 1})
             self.assertIn(m.GIVES_IT, run.text)
             self.assertIn(("take", -1081, -owner, 9999), run.did)
-            self.assertIn((m.GIVE, 1, -1081, 0, 9999), run.did)
+            self.assertIn((GIVE, 1, -1081, 0, 9999), run.did)
             self.assertTrue(run.bit(m.GEM_BACK))
+            self.assertEqual(run.has, {(-1081, 0): 1})
         run = self.run_(TALK, **told)
         self.assertIn(m.HASNT_IT, run.text)
-        self.assertNotIn(m.GIVE, [d[0] for d in run.did])
+        self.assertTrue(run.bit(m.GEM_BACK))
+        self.assertEqual(run.has, {})  # (the new one gone again)
+
+    def test_the_gem_with_full_packs(self):
+        """To the next member with room; with none it stays with whoever had it, and can be asked for again (#1951)."""
+        told = dict(flags=(m.GEM_GIVEN, m.OFFERED), picks=(m.TELL, m.ASK_GEM))
+        for gem in m.GEMS:
+            for owner in (m.MIRLON, m.MERZOL):
+                with self.subTest(gem=gem, owner=owner):
+                    run = self.run_(TALK, **told, has={(-gem, -owner): 1}, full=(0, 1))
+                    self.assertEqual((run.has, run.bit(m.GEM_BACK)), ({(-m.GEMS[0], 2): 1}, 1))
+                    self.assertNotIn(m.TOO_FULL, run.text)
+                    run = self.run_(TALK, **told, has={(-gem, -owner): 1}, full=range(4))
+                    self.assertEqual((run.has, run.bit(m.GEM_BACK)), ({(-gem, -owner): 1}, 0))
+                    self.assertIn(m.TOO_FULL, run.text)
+                    self.assertNotIn(m.GIVES_IT, run.text)
+                    again = self.run_(TALK, flags=told["flags"], picks=(m.ASK_GEM,), has=run.has, long=run.vars[10, messengers.LONG])
+                    self.assertEqual((again.has, again.bit(m.GEM_BACK)), ({(-m.GEMS[0], 0): 1}, 1))
+
+    def test_the_gem_stolen_and_full_packs(self):
+        """(Codex's, of #1927.) With full packs nothing is said of whether he has it; with room, he says he hasn't."""
+        told = dict(flags=(m.GEM_GIVEN, m.OFFERED), picks=(m.TELL, m.ASK_GEM))
+        run = self.run_(TALK, **told, full=range(4))
+        self.assertTrue(run.text.strip().endswith(m.TOO_FULL))
+        self.assertNotIn(m.GIVES_IT, run.text)
+        self.assertNotIn(m.HASNT_IT, run.text)
+        self.assertEqual((run.has, run.bit(m.GEM_BACK)), ({}, 0))
+        self.assertIn(m.HASNT_IT, self.run_(TALK, **told).text)
 
     def test_once_he_knows(self):
         knows = dict(long=1 << 16 + m.MOURNED[1])
@@ -185,7 +225,7 @@ class MirlonTests(unittest.TestCase):
         """(The game's talk gives it to Merzol.)"""
         run = self.run_(0xFD6 + 1, dead=False)
         ops = [o for o in gpl.decode(self.made["GPL ", m.SCRIPT], self.fields) if o.code == m.TEST and "code=92" in str(o.args)
-               and "('n', 32766)" in str(o.args) and o.at >= len(self.stock["GPL ", m.SCRIPT])]
+               and "('n', 32766)" in str(o.args) and "('n', 9999)" not in str(o.args) and o.at >= len(self.stock["GPL ", m.SCRIPT])]
         self.assertEqual(len(ops), 2)
         self.assertTrue(all(f"('n', {-m.MIRLON})" in str(o.args) for o in ops))
         self.assertTrue(run.text.startswith("Good, I'll take that."))
@@ -221,7 +261,7 @@ class MirlonTests(unittest.TestCase):
         self.assertFalse({m.MOURNED, m.GEM_BACK} & theirs)
 
     def test_lines_fit(self):
-        for line in (m.AFTER, m.GIVES_IT, m.HASNT_IT, m.NO_BRIBE, m.SEMYON_WAS, m.SEMYON_BACK, m.SEMYON_GONE):
+        for line in (m.AFTER, m.GIVES_IT, m.TOO_FULL, m.HASNT_IT, m.NO_BRIBE, m.SEMYON_WAS, m.SEMYON_BACK, m.SEMYON_GONE):
             self.assertLessEqual(len(line), 170)
             self.assertTrue(line.isascii())
         self.assertRegex(m.ASK_GEM, r"^  \S.{0,45}$")

@@ -297,6 +297,26 @@ class EnterTests(HelperRig):
                 self.assertEqual((self.word("panel_hits"), self.word("panel_held")), (0, 0))
                 self.assertEqual((self.word("mp_x"), self.word("mp_y")), (x, y - self.ABOVE))
 
+    def test_a_press_on_the_log(self):
+        """Kept from the game however long the map's pass takes (Recompiled's #497: with the computer busy the party walked). Not
+        with a window up, and while a saved game loads kept from the game but not told to the Loader (#908)."""
+        self.enter(60, 90)  # (the panel and the pointer set up)
+        mu, press, leave = self.mu, 2, 4
+        x, y = self.PANEL_X + 60, self.PANEL_Y + 30
+        for age, loop, kept, told in ((0, 1, True, 1), (2, 1, True, 1), (3, 1, True, 1), (15, 1, True, 1), (0, 0, False, 0),
+                                      (40, 1, True, 0)):
+            with self.subTest(age=age, loop=loop):
+                mu.mem_write(self.GAME_DS * 16 + 0x0D9C, struct.pack("<H", loop))
+                mu.mem_write(self.GAME_DS * 16 + 0x0DAB, struct.pack("<H", 1))
+                self.word("map_tick", 500 - age)
+                self.word("panel_held", 0)
+                self.word("panel_hits", 0)
+                self.go("panel_event", eax=press, ebx=1, ecx=x, edx=y)
+                self.assertEqual(mu.reg_read(r.UC_X86_REG_AX), 0 if kept else press)
+                self.assertEqual((self.word("panel_held"), self.word("panel_hits")), (int(kept), told))
+                self.go("panel_event", eax=leave, ebx=0, ecx=x, edx=y)
+                self.assertEqual((mu.reg_read(r.UC_X86_REG_AX), self.word("panel_held")), (0 if kept else leave, 0))
+
     def test_no_click_off_the_screen(self):
         self.assertEqual(self.enter(400, 90), [])
 

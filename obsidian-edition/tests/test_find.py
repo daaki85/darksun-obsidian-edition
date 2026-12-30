@@ -31,7 +31,7 @@ class FindTests(unittest.TestCase):
         self.text = tk.Text(self.root)
         self.text.insert("end", "Gerakis attacks Slig\nCilla tries to find/remove traps\nSlig is killed\n")
         self.text.insert("end", "    THAC0 17 = 17\n", "detail")
-        row = ttk.Frame(self.root)
+        row = viewer.theme.Flow(self.root)
         tab = ttk.Frame(self.root)
         host = type("Host", (), {})()
         host._following, host._finds, host.root = {self.text: True}, {}, self.root

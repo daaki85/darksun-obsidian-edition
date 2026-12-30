@@ -32,12 +32,10 @@ In the window that opens, click the shield beside the arch at the bottom right.
 | Center | **World map** | Look |
 | Gather | **Keys** | Attack |
 
-![The game menu in Shattered Lands: three columns of buttons with their names, PARTY, WORLD and GAME, and Return at the bottom right](docs/game-menu-sl.png)
-
-![The same game menu in Wake of the Ravager, with the same three columns and Return at the bottom right](docs/game-menu-ravager.png)
+![The game menu, the same in both games: three columns of buttons with their names, PARTY, WORLD and GAME, and Return at the bottom right](docs/game-menu-sl.png)
 
 The game pauses while you read. Close a page with **Done** or Esc.
-**Keys** lists every key. It leaves out F5 and F9 when quick saves are off.
+**Keys** shows the main keys, and [the player guide](PLAYER-GUIDE.md#the-games-keys) has them all. F5 and F9 aren't there when quick saves are off.
 
 ### The controller's buttons
 
@@ -59,6 +57,8 @@ Choose **Journal** in the menu. **Quests** lists your unfinished tasks first.
 - Talks are recorded only while **Keep a journal** is on. The [Loader's Journal tab](LOADER.md#the-journal-tab)
   also has a search, your rewards and messages, and the journals of your other games.
 
+**Story spoilers:** these two pictures show pages of the Journal.
+
 ![Browsing quests and conversations](docs/journal-tour.gif)
 
 ![Reading a conversation in Wake](docs/game-journal-talks.png)
@@ -74,7 +74,7 @@ If the panel is folded to one message, click **+** to open it.
 |---|---|
 | Least | Shows only the result of each attack and spell. |
 | Short (default) | Shows each roll and the number it needed. "20 vs 16+" means a roll of 20 where 16 or more would hit. |
-| Detail | Shows every line of the [dice log](DICE-LOG.md), with the bonuses of each attack. |
+| Detail | Shows the lines of the [dice log](DICE-LOG.md), with the bonuses of each attack. Only the Loader's dice log tells which score earned you more XP. |
 | − and + | Make the panel 1, 7 or 12 lines high. At 12 lines you can also choose what it shows: everything, your party, damage and deaths, or saves and magic resistance. |
 | Scrollbar | Goes back through the last 200 lines. Drag it, or click above or below its handle. The wheel works here too on Windows. |
 | Latest | Shows how many new lines have come since you scrolled back. Click it to follow the fight again. |
@@ -91,9 +91,10 @@ If it covers the damage numbers over the figures, make it smaller.
 In combat, right-click until the pointer is the eye, then click the enemy.
 A box shows its level, [HP, AC, THAC0 and magic resistance](PLAYER-GUIDE.md#glossary), alignment, main defence and condition.
 The AC is the one that counted in the last attack against it. Until somebody attacks it, the box goes by its armour.
+The magic resistance is the number your spells face, with an Amulet of Magic Resistance and Lower Resistance counted.
 
 When you close the box, the rest appears: its other [defences](PLAYER-GUIDE.md#monsters), the weapons that can hurt it and its special attacks.
-You can read all this again in the dice log. In the [wide view](RECOMPILED.md#the-other-screens-in-the-wide-view) more of them fit in the box.
+You can read all this again in the dice log. In Dark Sun Recompiled's [wide view](RECOMPILED.md#the-other-screens-in-the-wide-view) more of them fit in the box.
 
 ![Inspecting a zombie](docs/look-box.png)
 
@@ -133,7 +134,7 @@ click its picture or anywhere inside the place where its ring would be.
 
 You can walk while you hold Alt, but a little more slowly.
 The marks go away after 30 seconds, or when a fight begins. To see them again, let go of the key and press it once more.
-In Recompiled they reach over the whole wide picture.
+In Dark Sun Recompiled they cover everything you see on the map.
 
 ![Hold Alt to find things to use](docs/show-usable.png)
 
@@ -141,13 +142,13 @@ In Recompiled they reach over the whole wide picture.
 
 - To scroll the map, hold the wheel down and drag, or touch the edge of the screen.
   Turning the wheel [zooms in Recompiled's wide view](RECOMPILED.md#zoom). DOSBox can't zoom.
-- In a fight the view moves only when a figure walks off the screen. If you scroll during an enemy's turn, it stays where you put it,
-  and leaves only for a moment to show each attack and spell. On your next turn, or when you press **Space**, it goes back to following the figures.
-  In Recompiled's wide view [the map stays where you put it](RECOMPILED.md#the-map-in-the-wide-view).
-- After combat the view returns to the leader if the party is off the screen.
+- **In Dark Sun Recompiled's wide view** [the map stays where you put it](RECOMPILED.md#the-map-in-the-wide-view). Press **H** to centre it on the leader.
+- **In the original view** the map moves in a fight only when a figure walks off the screen. If you scroll during an enemy's turn, it stays there,
+  and leaves only for a moment to show each attack and spell. On your next turn, or when you press **Space**, it follows the figures again.
+  After the fight it returns to the leader if the party is off the screen.
 - You see the whole party on the map. If you'd rather see the leader alone, press **6**. **5** brings the others back, and so does a fight or a load.
 - When the computer plays a turn, the pointer changes to Walk by itself, unless it holds an item.
-- A click skips a scene, the logos at the start too. In Recompiled a click also ends a voice in Wake's spoken scenes and brings up the text.
+- A click skips a scene, the logos at the start too. It also ends a voice in Wake's spoken scenes and brings up the text.
 
 ## Keys on the screens: T, S, M, U and I
 
@@ -166,7 +167,7 @@ food and drink, gems, quest items or anything the shop won't buy.
 
 Shops ask less when your leader has a high [Charisma](CHARACTERS.md#ability-scores), so put that character in front.
 A [festival](#festivals) takes off another 10%, up to 40% in all.
-When you sell, you get 60% of an item's price, whether you sell one or many. A shop keeps the magic items you sell, so you can buy them back.
+When you sell, you get 60% of an item's price, whether you sell one or many. A shop keeps the magic items and the Eternal Light Coin that you sell, so you can buy them back.
 
 ## What the screens show
 
@@ -179,7 +180,7 @@ T14 beside a weapon means THAC0 14 with that weapon, and in this number your wea
 - REAC is what Dexterity adds to initiative and to fighting with two weapons. DEF is what it adds to AC, which already counts it.
 - [Thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) are percentages: PICK (pockets), LOCK, TRAP, SLNT (moving silently), HIDE and CLMB (climbing).
   Your gear is counted in, but not the things that change from case to case, such as a hard lock or bright daylight.
-  At 0 you can't use the skill now, and at 100 it can't fail. Rangers have only SLNT and HIDE.
+  The dice log shows the chance of each attempt. At 0 you can't use the skill now. Rangers have only SLNT and HIDE.
 - AGE is your character's [age](CHARACTERS.md#ages).
 
 ![Inventory numbers and thief skills](docs/inventory.png)
@@ -191,8 +192,8 @@ If two are due together, it shows both. A class at its highest level is left out
 ![Which class gains a level next](docs/xp-next.png)
 
 **USE** shows how many [spells you can still cast](MAGIC.md#spell-slots) from the list and level on show.
-PRI 3/5 means that you can still cast three priest spells out of five, counting the extra ones for Wisdom. WIZ is the wizard's list.
-A preserver in armour sees NO SPELLS IN ARMOUR on the wizard's list. Two spells have new icons: a mirrored eye for Gaze Reflection
+PRI 5/5 means that you can still cast all five of your priest spells of that level, counting the extra ones for Wisdom. WIZ is the wizard's list.
+If your armour stops you from casting, the wizard's list says NO SPELLS IN ARMOUR. Two spells have new icons: a mirrored eye for Gaze Reflection
 and, in Wake, a blue shield for Serten's Spell Immunity.
 
 ![Spells left at this level](docs/use-slots.png)
@@ -200,7 +201,7 @@ and, in Wake, a blue shield for Serten's Spell Immunity.
 **Right-click an item** in the inventory to see its charges, what it adds to thief skills, its [material's penalty](CHARACTERS.md#what-each-class-may-use)
 and its [dice](PLAYER-GUIDE.md#size) against large targets.
 To eat a fruit or use a scroll, click the spell icon at the top right of the item's page.
-After you [use a scroll](MAGIC.md#learning-preserver-spells), the line under the figure tells you if you learned the spell.
+After you try to learn a spell from [a scroll or, in Wake, a spellbook](MAGIC.md#learning-preserver-spells), the line under the figure tells you if you learned the spell.
 In Wake the message flashes over the inventory. Raise MESSAGE DELAY in the game's options to keep it up longer.
 
 ![Checking wand charges](docs/wand-charges.png)
@@ -233,12 +234,13 @@ If that one is damaged too, start the game again and load your last good save.
 
 - **F5** saves at once. **F9** opens the QUICK page with the newest save selected.
   That can be an autosave, so read its name before you press Enter or LOAD.
-- The game saves by itself a few seconds after you enter another area or end a fight, at most once a minute.
+- The game saves by itself a few seconds after you enter another area. It also saves after a fight, unless the last autosave was
+  less than a minute ago.
   If a fight starts as you arrive, the save comes after it.
 - QUICK holds your last five quick saves and your last five autosaves. A new one replaces the oldest of its kind.
   To keep one, load it, press **F1** and save it on a numbered page.
   The Loader also keeps a [copy under the name you give it](LOADER.md#named-saves).
-- Both keys work only on the map, outside combat, with no menu, window or conversation open.
+- Both keys work only on the map, with no menu, window or conversation open. In a fight you can load with F9, but you can't save with F5.
 - **NO ROOM ON DISK** means that nothing was saved, and that your older save is as it was. Make room and save again.
 - If a quick save or an autosave couldn't be made, the dice log tells you. The disk needs at least 4 MB free.
   If the log says that the Loader doesn't know the save folder, use F1 and F2 for now, and next time start the game with a Play button.
@@ -252,7 +254,7 @@ If that one is damaged too, start the game again and load your last good save.
 
 Right-click an empty place on View Character and choose ADD.
 Click a name to see that character's portrait, race, sex, levels and scores. The list goes on when you scroll.
-It holds the characters that you made or dropped from the party: up to 29 in Shattered Lands (19 without the Loader) and 40 in Wake.
+It holds the characters that you made or dropped from the party: up to 29 in Shattered Lands (19 without the Loader) and 39 in Wake.
 
 ![Preview before adding a character](docs/add-list.png)
 
@@ -293,13 +295,15 @@ Chahl tells you which festival it is.
 | Zenalia | Mace +2, El's Shield |
 | Highest Sun | Great Sword +2, Bracers of Defense AC 5 |
 
-From your 1,000th arena fight on, your first visit on a festival day brings the king's gifts: El's Drinker +2 and the Bone Gythka +3.
+From your 1,000th arena visit on, the first visit on a festival day brings the king's gifts: El's Drinker +2 and the Bone Gythka +3.
 
 ## The world map
 
 Choose **World map** in the menu. The game pauses while the map shows the places you have been to and the roads you know.
 The blue arrow is your party. Dust covers the land you haven't seen, but the great cities have their names from the start.
 Shattered Lands has two pages, Draj and the Tablelands, and the buttons or the arrow keys turn them. Wake has only the Tablelands.
+
+**Spoilers:** these two maps show places that you may not have found yet.
 
 ![Choosing a destination and travelling](docs/world-map-tour.gif)
 
@@ -333,7 +337,7 @@ Your party's lights show the ground around them. If you carry more than one, onl
 
 In Dark Sun Recompiled's wide view, with **Full color light** on, lights reach as far as the *Player's Handbook* says.
 
-| Light | Squares in DOSBox | Squares in the wide view |
+| Light | Squares in DOSBox | Squares in Dark Sun Recompiled |
 |---|---|---|
 | Candle | 1 | 1 |
 | Glowing coals | 1½ | 1½ |
@@ -388,7 +392,7 @@ Outside combat, click a fire ring with the Look pointer (the eye) and choose:
 - **Wait until dusk** (18:00) or **until dawn** (06:00). A wait of eight hours or more counts as one rest.
 - **Wait a few hours**: one, two or four. This brings back PSP but no spells, and no health unless Constitution is 20 or higher.
 
-In Wake, paying for a room at an inn starts your rest at once.
+In Wake you can also pay for a room at an inn. Click the fire in the room with the look pointer, and your rest starts at once.
 Read [the volcano warning](RAVAGER.md#the-volcano) before you rest there (story spoilers).
 
 ![Rest and wait choices](docs/fire-ring-menu.png)

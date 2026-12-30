@@ -1,17 +1,17 @@
-# Obsidian Edition: your first evening
+# Obsidian Edition: quick start guide
 
 The game is installed and its title menu is on the screen. This page goes with you from there, click by click: your first
-fight, your first rest and your first save. It takes about an hour and gives away only the opening arena.
+fight, your first rest and your first save. It takes about an hour. It gives away the opening of each game.
 
 - **Not installed yet?** Install the mod first, on [Windows](README.md#running-it-windows) or [Linux](README.md#linux).
 - **Which game first?** Shattered Lands. Wake of the Ravager is its sequel and starts far harder, and your party can go
   on into it later. ([Starting there anyway?](#if-you-start-with-wake-of-the-ravager))
-- **The pictures** are from Dark Sun Recompiled, which shows the game wide. In DOSBox the picture is narrower, but the
-  clicks and keys are the same.
+- **The pictures** are from Dark Sun Recompiled, which plays the game in widescreen. In DOSBox you see less of the map at
+  the sides, but the clicks and keys are the same.
 
 ## 1. Press START GAME
 
-With no party made, **START GAME** gives you the game's own four. They will do for tonight.
+With no party made, **START GAME** gives you the game's own four. They will do for a first game.
 
 | | Who they are | What they do best |
 |---|---|---|
@@ -69,7 +69,7 @@ An attack ends the turn by itself. It also helps to know this:
 
 Read this before you close the last box. **You then have about half a minute to leave**, or a much harder fight is sent.
 
-1. "Yell something back at the Announcer?" Answer **No** tonight. **Yes** brings more monsters.
+1. "Yell something back at the Announcer?" Answer **No** this time. **Yes** brings more monsters.
 2. Right-click until the pointer is an eye. **Time stands still while it is one.** If the crowd liked your fight, it has thrown
    heaps of coins. Click each of them. After a slow fight the crowd only yawns.
 3. Right-click until the pointer is an arrow again. Click the gap in the bone fence. When your party stands there, press **H**, which
@@ -91,8 +91,7 @@ another try.
 4. Go through the gate and east along the hall, then south. The door you want is on the east side. Click it with the eye to open it.
 5. Walk in. There is a ring of stones on the floor. Click it with the eye and choose **Rest for eight hours**. Your healers use the spells
    they have left on the wounded, and then everyone has all their spells back.
-6. Press **F5** to save. **F9** and **Enter** load that save again. The game also saves by itself after each fight and in each new
-   place.
+6. Press **F5** to save now. **F9** opens QUICK, the page of quick saves. Check the name before you press **Enter** to load one.
 
 ## What comes next
 
@@ -112,7 +111,7 @@ On the title menu choose **CREATE CHARACTERS**. The party has four empty places.
 2. Click the painting until you like who you see. That sets the race and the sex. A right-click goes back.
 3. Click a class. To take it back, click it again.
 4. The list under the classes has several pages, and its last line turns to the next. Pick a discipline there, which is what the character's
-   mind can do. A cleric or a druid also picks an element.
+   mind can do. A cleric, a druid or a ranger also picks an element.
 5. Click the die for other scores, as often as you like.
 6. Click the name and type your own.
 7. Click **DONE**. It stays dim while a pick is missing. Windows then open for what is left to choose, such as spells. A right-click on a
@@ -120,7 +119,7 @@ On the title menu choose **CREATE CHARACTERS**. The party has four empty places.
 
 ![A druid in the making: the painting, the die, the classes with the elements below them, and on the right what a druid is](docs/first-evening-create.png)
 
-The large parchment on the right always explains your last pick. Any four will do, but these make a good first party:
+In Dark Sun Recompiled, the parchment on the right explains your last choice. Any four will do, but these make a good first party:
 
 | Who | Why |
 |---|---|
@@ -130,14 +129,14 @@ The large parchment on the right always explains your last pick. Any four will d
 | a **half-elf preserver and thief** (a preserver is a wizard) | casts at a distance, picks locks and finds traps, but dies easily, so keep them behind the others |
 
 For the wizard's first spells take **Magic Missile**, which never misses. For the druid take the discipline **P-METAB** (psychometabolism,
-mind over body) and its power **Cell Adjustment**, which heals too. A **kit** is a special version of a class, and you can do without one tonight. The
+mind over body) and its power **Cell Adjustment**, which heals too. A **kit** is a special version of a class, and you can do without one for now. The
 [characters page](CHARACTERS.md#making-a-party) tells more of all this.
 
 When all four stand there, close the window with the arch at its lower right, and press **START GAME**.
 
 ## If you start with Wake of the Ravager
 
-Its first fight comes within a minute, against four Draxans, who can kill the game's own four. Win it with spells:
+**Spoilers** for the opening of Wake follow. Its first fight comes within a minute, against four Draxans, who can kill the game's own four. Win it with spells:
 
 1. Press **START GAME**. A click skips the story. A girl talks to you, and any answer will do.
 2. Four enemies come out of the house on the left. On **Ar'Anda's** turn press **U**, press **LEVEL** twice for the 3rd
@@ -154,7 +153,7 @@ Its first fight comes within a minute, against four Draxans, who can kill the ga
 
 **To rest**, go to the inn. Walk north up the street and take the first alley on the right, where a beggar sits. The
 house with the red roof on its south side is the Harbinger's Roost. Click its door, then click Reyhan, in blue and
-green, with the eye and rent a room for one night (25 coins; you have 5,000). Walk east along the corridor to the
+green, with the eye and rent a room for one night (25 ceramic pieces). Walk east along the corridor to the
 second doorway, and click the fire in that room.
 
 The keys and windows are the same as in [the fight](#3-win-your-first-fight) and [the rest](#5-heal-rest-and-save) above.

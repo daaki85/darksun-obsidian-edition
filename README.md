@@ -9,7 +9,7 @@ dropped, and the City of Draj.
 
 ## Start here
 
-**One download is enough: Dark Sun Recompiled.** It runs both games without DOSBox, in a wide picture, with a mouse or a
+**One download is enough: Dark Sun Recompiled.** It runs both games without DOSBox, in widescreen, with a mouse or a
 game controller, and this mod is in it. It is **still an alpha**: only the opening areas of each game have been played
 through on it, so it may stop with an error.
 
@@ -25,7 +25,7 @@ You need 64-bit Windows 10 or 11 and **both games** from GOG, installed. GOG sel
 5. **Click a game marked OBSIDIAN EDITION**, then **Build it**. The first start takes a few minutes. If a button says a
    game isn't found yet, click it, choose that game's folder, then click the game again.
 
-**Then play:** [Your first evening](obsidian-edition/FIRST-EVENING.md) takes you from the title menu to your first fight,
+**Then play:** the [quick start guide](obsidian-edition/FIRST-EVENING.md) takes you from the title menu to your first fight,
 rest and save, click by click. Start a new game: an old save loads, but without some of the mod. [The steps with
 pictures](https://github.com/daaki85/darksun-recompiled/blob/main/docs/PLAYING.md#on-windows) and [the steps for
 Linux](https://github.com/daaki85/darksun-recompiled/blob/main/docs/PLAYING.md#installing-on-linux) are in the program's
@@ -43,7 +43,7 @@ Recompiled may read different copies of the same save slot** ([which copy each
 reads](obsidian-edition/README.md#where-your-saves-are)). Back up both games again before you change from one to the
 other.
 
-**Updating?** Unzip the new version into a folder of its own, not over the old one: `C:\Games\Recompiled-0.3.4`, say,
+**Updating?** Unzip the new version into a folder of its own, not over the old one: `C:\Games\Recompiled-0.3.5`, say,
 with your old mod folder still in `C:\Games`. When you click a game marked OBSIDIAN EDITION, Dark Sun Recompiled asks
 about the old folder. **New version** first copies your options, Journal, named saves and own maps over. If it doesn't
 ask, or you play in DOSBox, [copy them yourself](obsidian-edition/README.md#updating). From 3.0.0 the mod needs Dark
@@ -57,7 +57,7 @@ Your download has these pages too: press the Loader's **Help** button.
 
 - [Installing, running and troubleshooting](obsidian-edition/README.md), and [every
   page](obsidian-edition/README.md#contents)
-- [Your first evening](obsidian-edition/FIRST-EVENING.md): your first fight, rest and save, click by click
+- [Quick start guide](obsidian-edition/FIRST-EVENING.md): your first fight, rest and save, click by click
 - [The player's guide](obsidian-edition/PLAYER-GUIDE.md), without spoilers: [characters](obsidian-edition/CHARACTERS.md),
   [magic](obsidian-edition/MAGIC.md), [playing with the mod](obsidian-edition/PLAYING-WITH-THE-MOD.md) and a
   [glossary](obsidian-edition/PLAYER-GUIDE.md#glossary)
@@ -73,10 +73,13 @@ Your download has these pages too: press the Loader's **Help** button.
 
 ## What's new
 
-**Obsidian Edition 3.0.4** is out. Rangers pick a species enemy, and on Dark Sun Recompiled both games have richer colors,
-softer light and new shines for magic items. Wake of the Ravager gets four great cleric spells and House Gazit's lost
-quest. A full disk no longer costs you a save, and many quests, spells and lines of talk now work as they should
-([release notes](release-notes/v3.0.4.md)).
+**Obsidian Edition 3.0.5** is out. House Gazit's quest in Wake of the Ravager has its second half, and Semyon in Shattered
+Lands rewards you for finding Thornwall. On Dark Sun Recompiled, every talk portrait and inventory painting has richer
+colors. The mod's texts are in plain words, and the combat log shows experience more clearly
+([release notes](release-notes/v3.0.5.md)).
+
+3.0.4 brought species enemies for rangers, four great cleric spells for Wake of the Ravager, and richer colors and
+softer light on Dark Sun Recompiled ([release notes](release-notes/v3.0.4.md)).
 
 3.0.3 fixed the loss of a party member at Balkazar's temple in Shattered Lands ([release notes](release-notes/v3.0.3.md)).
 

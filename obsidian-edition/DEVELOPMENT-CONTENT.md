@@ -470,8 +470,10 @@ in the game ends a charm early except the end of a fight. Byte patches in the pr
   `dos/web_time.asm`. **`area_holds_*`** (760C4h to 76166h; 7F5DBh to 7F6C9h): the four areas that hold (Grease, Web, Solid Fog,
   Entangle) do nothing while no fight is on. Test: `test_web_time.py`.
 
-What a fight's end takes off the party (59D20h, 789D4h; 5E5FAh, 85DE0h): Paralyzed, Stuck and Charmed. Whoever is Out
-Cold gets up with 1 hit point and summoned creatures leave. Every other effect, Bless among them, keeps its time and runs down on the map.
+What a fight's end takes off the party (59D20h, 789D4h; 5E5FAh, 85DE0h): Paralyzed, Stuck and Charmed, and in Wake the
+limits after Raise Dead (41h to 44h). The Loader puts Raise Dead's back ([Weakness](DEVELOPMENT-RULES.md#bleeding-and-raise-dead)). Whoever
+is Out Cold gets up with 1 hit point and summoned creatures leave. Every other effect, Bless among them, keeps its time and runs down on the
+map.
 
 A web's squares, like a cloud's, block sight for spells, slings and bows (80h), so two sides on either side of one can't shoot.
 
@@ -734,6 +736,14 @@ them; 4, warned, he walks home (3Ch to 112, 16). Kurzak meeting the party himsel
 gateway (99, 33) in one play. The case for 4 becomes a jump to code after the script's end that walks him home for any
 number over 3. Verified: [log](../playtest/logs/2026-12-29-legcrusher-in-gate.md). Tests: `WayHomeTests`.
 
+**Kurzak's time after Legcrusher** (`kurzak.with_patience`, `with_blow`; the user's choice, 2026-12-30): his speech sets the call to 4
+and notes the clock (saved long number 4). At 4, script 136 at 17Dh sounds the alarm (GPL 137 at FA5h) once 60 game seconds have
+passed, 120 with the Loader, whether he lives or not. It asks only while flag 497 is clear: the tiles west of Dinos's doorway set it, those
+east of it clear it, so time that ran out by the fountain brings the alarm at the doorway. A full round of a fight takes 60 seconds. The pens'
+script for somebody attacked (137 at 14A7h) sets the one attacked on the party at 14C4h: that command becomes a jump to code after the script's
+end that first does what the speech does, if he is Legcrusher and the call is still at 3. Verified:
+[log](../playtest/logs/2026-12-30-kurzak-alarm-after-legcrusher.md). Tests: `PatienceTests`.
+
 **Kurzak's weapons** (`dsloader/kurzakweapons.py`, always; the user's design, 2026-12-22): his menu (script 141 at
 A98h, copied after the script's end by `pensasks.with_asks`) has one more reply while flag 535 (he has been bribed)
 is set and the party carries a broken weapon. The sale follows the flask's (1765h): the price, a haggle on a d20 under
@@ -759,9 +769,12 @@ with jumps, as above. What to know before a change there:
 - His walk's script (1525h) runs whenever he has no order. Its last case (1591h) clears it with 62h, but went on to a walk to (0, 0), whose end
   ran it again. A 62h must be the last order given.
 - Flag 498, that he leads the party, stays set: the guards raise the alarm at a party that isn't following him (script 137, F1Eh).
-- Two bits of long number 19 are kept: 29, he knows; 30, the gem was asked for. Bit 28 is Semyon's, 31 is free.
+- Two bits of long number 19 are kept: 29, he knows; 30, he has given the gem back (or never had it). Bit 28 is Semyon's, 31 is free.
 - He learns of the death only in the room or from the party (`TELL`, in his two menus and, while he leads, after his one line). The others in the
   pens can't know and keep the game's words (Daaki, 2026-12-30: "can the NPC know what they say?").
+- The gem back: a new one goes to the first member with room, the talker first, and only then his is taken away. With every pack full nothing is
+  touched, bit 30 stays clear and the party can ask again (#1951).
+- **A script's local of kind 14 (`_Script.set`) keeps one bit**: a 2 or an object's number put there reads as 1 (seen in play).
 - A 14h (a routine of another script) inside a talk loses the talk's locals: its menu came back with only the goodbye.
 
 **Leftover items** (`dsloader/leftovers.py`, always; the user's picks, 2026-12-23): items no script of the game asks for. The

@@ -124,6 +124,8 @@ class PartyTracker:
         self.members: Optional[List[Optional[Member]]] = None
         self.fallen: Dict[int, Tuple[str, int, Optional[float]]] = {}  # member -> (name, status, when seen if not said yet)
         self.monsters: Dict[int, Tuple[int, str, int]] = {}  # combatant -> (creature, name, HP)
+        self.foes: Dict[int, str] = {}  # creature -> its name, seen on the foes' side in this area (charmed since, or not)
+        self.allies: List[str] = []  # (the last look's dead who never were)
         self.region: Optional[int] = None
         self.kills: List[Kill] = []
         self.xp_before: Optional[List[Optional[Member]]] = None
@@ -138,6 +140,7 @@ class PartyTracker:
         self.fallen = {}
         self.monsters = {}
         self.held = {}
+        self.foes, self.allies = {}, []
         self.region = None
         self.kills = []
         self.xp_before = None
@@ -294,7 +297,7 @@ class PartyTracker:
         return any(changes) and all(c <= 0 for c in changes)
 
     def _check_monsters(self, now: float) -> List[str]:
-        out = []
+        out, self.allies = [], []
         combatants = {c: i for c, i in self.game.combatants().items()
                       if c >= game.PARTY_SIZE and i >= game.PARTY_SIZE and not self.game.illusion(i)}
         count = max(list(combatants.values()) + [i for i, _, _ in self.monsters.values()] + list(self.held) + [0]) + 1
@@ -315,11 +318,13 @@ class PartyTracker:
         seen = {c: (i, named(c, i), hp(i)) for c, i in combatants.items() if hp(i) is not None}
         region, self.region = self.region, self.game.region()
         if region != self.region:  # a new area: its people, not deaths (but a death seen, waiting on its HP line)
-            out = [self._killed(name, xp, now) for name, xp, _ in self.held.values()]
+            out = [self._killed(index, name, xp, now) for index, (name, xp, _) in self.held.items()]
             self.held.clear()
+            self.foes.clear()
             # (its people by their own names: a combatant slot the old area had may now be someone else's,
             # issue #565; the old names were for the held deaths above)
             self.monsters = {c: (i, self.game.creature_name(i), h) for c, (i, _, h) in seen.items()}
+            self._note_foes(table)
             return out
         def unsaid(index: int) -> bool:
             """Whether the log's last word on creature INDEX's HP still has it up."""
@@ -335,7 +340,7 @@ class PartyTracker:
                 if unsaid(index) and now - since < KILL_WAIT:  # (looked at again next pass)
                     continue
             del self.held[index]  # (its line said, the wait over, or its record another's: issue #558)
-            out.append(self._killed(name, xp, now))
+            out.append(self._killed(index, name, xp, now))
         gone = [c for c, (i, _, _) in self.monsters.items() if seen.get(c, (None,))[0] != i]
         area_change = len(gone) >= MASS_VANISH and len(gone) == len(self.monsters)
         for combatant, (index, name, old_hp) in self.monsters.items():
@@ -349,17 +354,34 @@ class PartyTracker:
                 if unsaid(index):
                     self.held[index] = (name, self._xp_value(index), now)
                 else:
-                    out.append(self._killed(name, self._xp_value(index), now))
+                    out.append(self._killed(index, name, self._xp_value(index), now))
         self.monsters = seen
+        self._note_foes(table)
         return out
+
+    def _note_foes(self, table: bytes) -> None:
+        """Those up now on the foes' side, by their records in TABLE. One charmed later is a foe's death all the same."""
+        for index, name, hp in self.monsters.values():
+            if (hp or 0) > 0 and self.game.is_foe(table[index * game.CREATURE_SIZE:][:game.CREATURE_SIZE]):
+                self.foes[index] = name
 
     def _xp_value(self, index: int) -> int:
         """Creature INDEX's XP value, from its sheet as it is now."""
         sheet = self.game.sheet(index)
         return struct.unpack_from("<I", sheet, game.SHEET_XP_VALUE)[0] if len(sheet) >= 8 else 0
 
-    def _killed(self, name: str, xp: int, now: float) -> str:
-        self.kills.append(Kill(name, xp, now))
+    def ally_fell(self, name: str) -> bool:
+        """Whether one of the last look's dead called NAME was never a foe (each told once): the fight's tally asks."""
+        if name not in self.allies:
+            return False
+        self.allies.remove(name)
+        return True
+
+    def _killed(self, index: int, name: str, xp: int, now: float) -> str:
+        if self.foes.get(index) == name:
+            self.kills.append(Kill(name, xp, now))
+        else:  # (one who fought beside the party: no kill of the party's, and no XP come for it)
+            self.allies.append(name)
         return f"{name} is killed"  # (its XP only with the party's gain: not every kill gives any)
 
     def _level_changes(self, old: Member, new: Member) -> List[str]:
