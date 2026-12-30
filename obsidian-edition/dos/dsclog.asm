@@ -26975,6 +26975,7 @@ KEY_SHIFT_O equ 0x184F
 KEY_NONE    equ 0xFFFF            ; (MAP_KEY's O on the map: taken by OUR_KEY, the game never sees it)
 KEY_ESCAPE  equ 0x011B
         SHARED_key_clock
+        SHARED_map_open
         SHARED_map_key
 mk_read db 0                    ; (1 when MAP_KEY's key is being read, 0 when peeked at)
 overhead db 0                   ; ('m', 'u' or 'i': the screen its key opened, 0 none)
@@ -27030,8 +27031,8 @@ our_key:                                ; AX a key: CF set (and counted) if it i
 ; run within the last tick or two): FL_SNAP, and CF set (taken from the game); else CF clear. Keeps all.
         SHARED_fl_space
 
-; QS_KEY: (OUR_KEY's) the Loader's quick save key or quick load key (QS_KEYS) with the map's main
-; loop run within the last BIOS tick or two and the map still on show (ON_MAP), or standing still for
+; QS_KEY: (OUR_KEY's) the Loader's quick save key or quick load key (QS_KEYS) with the map on show and
+; no window, talk or menu over it (MAP_OPEN), or the map's main loop standing still for
 ; a save the Loader asked for (QS_SAVING), and the Loader there: counted in its word of QS_SEQ, and CF set
 ; (taken from the game); else CF clear. Registers kept.
 qs_key:
@@ -27049,9 +27050,7 @@ qs_key:
         jae .late               ; (the Loader gone: the key is the game's again)
         cmp byte [cs:qs_saving], 0
         jne .take
-        call map_fresh
-        ja .late
-        call on_map
+        call map_open
         jne .late
 .take:  pop ax
         inc word [cs:qs_seq + bx]

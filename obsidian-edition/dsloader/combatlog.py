@@ -155,7 +155,7 @@ BIRTHDAY = re.compile(r"\d+ \w+ is .+'s birthday: ")  # (aging.birthdays: kept o
 FESTIVAL = re.compile(r"Today is .+, the (?:\w+ day of the festival|first day of the Year of .+|middle of the Year of .+)\.$")  # (tyrcalendar.festival_line: kept too)
 HOURS = re.compile(r"The party (?:traveled|waited|rested) \d+ (?:minute|hour|day)s?\b.*\.$")  # (camp.py: kept too)
 RAISED = re.compile(r".+ is (?:raised with 1 less CON\b.*|gone for good)$")  # (deathrules.py: kept too)
-SALE = re.compile(r".+ sells .+ for [\d,]+ ceramic pieces\b")  # (itemwatch.py, sell.py: kept too)
+SALE = re.compile(r".+ sells .+ for [\d,]+ ceramic pieces?\b")  # (itemwatch.py, sell.py: kept too)
 KEPT = (BIRTHDAY, FESTIVAL, HOURS, RAISED, SALE)
 NOT_A_FIGHT_ROLL = ("Character creation",)  # (rolls out of the game: not the panel's)
 

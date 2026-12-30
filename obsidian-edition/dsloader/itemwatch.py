@@ -31,7 +31,7 @@ import struct
 import time
 from typing import Deque, Dict, List, NamedTuple, Optional, Tuple
 
-from . import game as game_mod, sell
+from . import game as game_mod, restrict, sell
 from .game import ItemSeen
 
 # GPL 8 drops this object on the ground. It may be picked up long after
@@ -121,22 +121,22 @@ class ItemWatch:
         """S sold gear, and its own line says what for how much."""
         self._s_sold = True
 
-    def _sale(self, was: ItemSeen, gains: set, now: float) -> List[str]:
+    def _sale(self, was: ItemSeen, gains: set, now: float, data) -> List[str]:
         """The line for one thing sold in a shop (the money went up by what it pays), or none."""
-        paid = gains & sale_prices(was.record)
+        paid = gains & sale_prices(was.record, was.kind, data)
         if not paid or now < self._quiet_until:
             return []
-        return [f"{was.owner} sells {was.label} for {max(paid)} ceramic pieces"]
+        return [f"{was.owner} sells {was.label} for {max(paid)} ceramic piece{'s' * (max(paid) != 1)}"]
 
-    def _late_sale(self, current: Dict[int, ItemSeen], gain: int, now: float) -> List[str]:
+    def _late_sale(self, current: Dict[int, ItemSeen], gain: int, now: float, data) -> List[str]:
         """The line for a thing held on the pointer in a shop for longer than GONE_WAIT, then sold with SELL for GAIN
         (#1916), or none."""
         for downs in self._put_down.values():
             for down in reversed(downs):
                 if down.in_shop and down.stay == self._stay and down.was.index not in current and \
-                        gain in sale_prices(down.was.record):
+                        gain in sale_prices(down.was.record, down.was.kind, data):
                     downs.remove(down)
-                    return self._sale(down.was, {gain}, now)
+                    return self._sale(down.was, {gain}, now, data)
         return []
 
     def remember(self, lines: List[str]) -> None:
@@ -192,7 +192,7 @@ class ItemWatch:
         gifts = [i for i in arrivals if (i.index, i.member, _same(i.record)) not in looted]
         out = self._received_items(data, current, gifts, now, talking) if gifts and not bought else []
         if gain > 0:
-            out += self._late_sale(current, gain, now)
+            out += self._late_sale(current, gain, now, data)
         for i in arrivals:
             self._arrived.setdefault(_same(i.record), []).append(now)
             if i.type in BROKEN:
@@ -227,16 +227,16 @@ class ItemWatch:
             except Exception:
                 record = b""
             if outside(was, record):
-                out += self._sale(was, gains, now)
-                if was.index not in current and not gains & sale_prices(was.record):
+                out += self._sale(was, gains, now, data)
+                if was.index not in current and not gains & sale_prices(was.record, was.kind, data):
                     # (dropped, or held on the pointer: no gift if it comes back)
                     self._left_behind(was, stands=True, in_shop=bool(_read(lambda: sell.shop_open(data))))
                 continue              # (not lost: and it leaves any arrival for a copy that was, Codex's review of #959)
             if self._handed_over(was, since):
                 continue              # (handed over: the same item with another member, a new number, come
                 # as or after this one went; its own pickup before it went is no hand-over, Codex's #883)
-            out += self._sale(was, gains, now)
-            out += self._gone(data, was, current, now, settings, bool(gains & sale_prices(was.record)), was.member in broke,
+            out += self._sale(was, gains, now, data)
+            out += self._gone(data, was, current, now, settings, bool(gains & sale_prices(was.record, was.kind, data)), was.member in broke,
                               record)
         self._seen = current              # (what the next look compares with; the rest wait in _missing)
         return out
@@ -375,14 +375,20 @@ def _being_freed(was: ItemSeen, now: ItemSeen) -> bool:
     return now.member == was.member and freed(was, now.record) and _same(now.record)[1:] == _same(was.record)[1:]
 
 
-def sale_prices(record: bytes) -> set:
+def sale_prices(record: bytes, kind: bytes = b"", data=None) -> set:
     """What the party's money goes up by when a shop buys the item: its price (the game's), or
-    60% of it (the CHA rule's: prices.sell_price)."""
+    60% of it (the CHA rule's: prices.sell_price), at the rate of the merchant DATA's game has in the shop
+    (sell.merchant_pays), times its count where its KIND is one that comes in stacks."""
     from . import prices
     if len(record) < ITEM_VALUE + 2:
         return set()
     value = struct.unpack_from("<H", record, ITEM_VALUE)[0]
-    return {value, prices.sell_price(value)} - {0}
+    paid = {value, prices.sell_price(value)} - {0}
+    if data is not None:
+        paid = _read(lambda: {sell.merchant_pays(data, n) for n in paid}) or paid
+    if len(kind) > restrict.TYPE_KIND_FLAGS and kind[restrict.TYPE_KIND_FLAGS] & sell.STACKS:
+        paid = {n * struct.unpack_from("<H", record, sell.COUNT)[0] for n in paid}
+    return paid
 
 
 def _same(record: bytes) -> Tuple[int, ...]:

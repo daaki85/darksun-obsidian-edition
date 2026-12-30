@@ -465,6 +465,31 @@ class MoneyTest(ItemWatchTest):
         """Without the CHA rule a shop pays the whole price."""
         self.assertEqual(itemwatch.sale_prices(self.sword.record), {100, 60})
 
+    def test_a_merchants_rate_and_a_stack(self):
+        """Tyr's stalls pay 90% of what they would (a ring of 750 for 405), and a stack sells for each of its things."""
+        kind = bytearray(game.ITEM_TYPE_SIZE)
+        self.assertEqual(itemwatch.sale_prices(self.sword.record, bytes(kind), self.rate(-110)), {90, 54})
+        record = bytearray(self.sword.record)
+        struct.pack_into("<H", record, 2, 3)
+        kind[0x0F] = 2
+        self.assertEqual(itemwatch.sale_prices(bytes(record), bytes(kind), self.rate(0)), {300, 180})
+
+    def rate(self, word):
+        from unittest import mock
+        from dsloader import sell
+        patch = mock.patch.object(sell, "SELL_RATE", (0x10, 0x34))
+        patch.start()
+        self.addCleanup(patch.stop)
+        return SimpleNamespace(load_seg=0x20, guest=SimpleNamespace(
+            read=lambda at, n: struct.pack("<h", word) if (at, n) == (0x334, 2) else b"\0" * n))
+
+    def test_the_games_own_sums(self):
+        """915B8h: a rate from -100 to 100 is so many pieces more, any other a percentage (200 less it below 0)."""
+        from dsloader import sell
+        for word, pays in ((0, 450), (-110, 405), (-150, 225), (5, 455), (-5, 455), (120, 540), (-200, 1), (-300, 1)):
+            with self.subTest(word):
+                self.assertEqual(sell.merchant_pays(self.rate(word), 450), pays)
+
 
 class AreaChangeTest(ItemWatchTest):
     """An area change gives every item a new number: the items are matched through it, and one

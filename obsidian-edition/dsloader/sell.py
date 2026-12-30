@@ -18,7 +18,7 @@ as the game frees what it buys (ring.unlink). SB_DONE then says so, and the shop
 again. The dice log says what went and for how much, with the purse's sound."""
 
 import struct
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from . import game, guestmem, pickpocket, prices, restrict, ring
 from .game import GameData
@@ -45,6 +45,24 @@ AMMUNITION = 11  # (a type's worn place, +09h: the quiver's; arrows, bolts, slin
 def shop_open(gd: GameData) -> bool:
     """A shop has the floor, whether its own window or its question about a thing on the pointer is on top."""
     return int.from_bytes(gd.guest.read(gd.ds * 16 + SHOP_FLAG, FLAG_SIZE), "little") == 1
+
+
+# The merchant's own rate on what the party sells, a word the shop's script sets (Wake of the Ravager alone, 915B8h: its segment
+# from the load segment and its place there): Tyr's stalls pay 90%, -110.
+SELL_RATE: Optional[Tuple[int, int]] = None
+
+
+def merchant_pays(gd: GameData, value: int) -> int:
+    """What an item sold at VALUE brings at this merchant's rate, as the game works it out."""
+    if SELL_RATE is None:
+        return value
+    seg, off = SELL_RATE
+    rate, = struct.unpack("<h", gd.guest.read((gd.load_seg + seg) * 16 + off, 2))
+    if rate == 0:
+        return value
+    if -100 <= rate <= 100:
+        return max(1, value + abs(rate))  # (either sign adds: the game's own)
+    return max(1, value * (rate if rate > 0 else 200 + rate) // 100)
 
 
 def pending(gd: GameData, hdr: int, seq: int, member: int) -> bool:
@@ -97,8 +115,8 @@ def plain_gear(gd: GameData, rec: bytes) -> bool:
 
 
 def price(gd: GameData, rec: bytes) -> int:
-    """What the shop pays for REC, as DSCLOG's SELL_PRICE works it out (Shops as in AD&D: 60%)."""
-    value = prices.sell_price(struct.unpack_from("<H", rec, VALUE)[0])
+    """What the shop pays for REC, as DSCLOG's SELL_PRICE works it out (Shops as in AD&D: 60%), at the merchant's rate."""
+    value = merchant_pays(gd, prices.sell_price(struct.unpack_from("<H", rec, VALUE)[0]))
     typ = gd.item_type_record(rec)
     if len(typ) > restrict.TYPE_KIND_FLAGS and typ[restrict.TYPE_KIND_FLAGS] & STACKS:
         value *= struct.unpack_from("<H", rec, COUNT)[0]  # (as stored, as the game's 83D6Bh)

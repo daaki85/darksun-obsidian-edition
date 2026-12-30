@@ -734,7 +734,7 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     `teleport.py 1576 744 1416 640`, `walkto.py 1576 760`, the look pointer and a slow press on him (176,72), **Talk is
     the look box's first diamond (200,101)**; the pointer parked at (170,170). `route.py` from the save's spot walks
     into an Arena Guard's fight.
-  - `ravager-save-pages.png`: a second F5 can reach the game instead of the dice log ("SOUND EFFECTS ON", no save);
+  - `ravager-save-pages.png`: up to 3.0.4 an F5 could reach the game instead of the dice log ("SOUND EFFECTS ON", no save: #1915);
     close any window and press it again. The grab made exact: every second column, rows `int(r*2.4)`.
   - `whirlwind.gif`: the arena's second wave ("Yell something back?", No). `camera.py` alone doesn't redraw: use
     `scroll.py` to bring the foes into view before aiming. Window grabs tear now and then: drop those whose slab
