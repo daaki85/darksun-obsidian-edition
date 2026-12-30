@@ -33,3 +33,18 @@ Wake (+1) and in Shattered Lands (+3), both (85, 255, 85), and Wake's damage in 
 
 Seen in the first of these films and mended in Recompiled: a spell's name, pushed up by a number, dropped back as the number ended. The number now stays as long.
 A cure cast out of a fight floats nothing over a member who isn't the leader: only the leader is on the map then.
+
+## The combat log and the standing names in full color (Daaki's next ask)
+
+On Recompiled the log and the names, foes' names and chances to hit that stand over things have their full color too, the same in both games.
+
+| Case | Shattered Lands | Wake of the Ravager |
+|---|---|---|
+| The log, 1920x1080, in a fight | Slave pens' fountain: its grey-blue stone, the lines as designed | Tyr: the same colors. Before, the well was near black, the green and red dull |
+| The chance to hit under the pointer | "11+ (50%)" in (255, 236, 170) | Not looked at |
+| Names while Alt is held | Not looked at | "Scroll", "Sandals", "Body" in (255, 236, 170) |
+| The program without the colors' file (its mark wiped in a running game) | Not looked at | The palette's colors come back at the next pass, and the full ones when the mark is back |
+
+Found in Wake and mended before it went anywhere: the first try showed the log in bright pink and blue. The Loader's writes to the sequel's memory are dropped unless
+a feature has asked for the place (`ReadOnlyGuest.allow`), and the byte that says the log is in the new numbers hadn't. A new write needs its look in both games.
+`hoverlabel.py` read the color in a label's first row as ink; it leaves that row out now.

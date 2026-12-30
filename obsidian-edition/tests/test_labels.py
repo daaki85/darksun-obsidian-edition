@@ -221,6 +221,20 @@ class LabelTests(unittest.TestCase):
         dac[120 * 3:120 * 3 + 3] = bytes(3)
         self.assertEqual(labels.ink(bytes(dac), labels.HEAL_INK, 32), 100)
 
+    def test_standing_names_in_full_color(self):
+        """A program that takes it gets a standing name's full color and the palette's nearest, where its ink never has any; others don't."""
+        guest = Guest()
+        lab = labels.Labels()
+        lab.font = Font()
+        lab.names(guest, HDR, [(5, "Chest", (255, 236, 170), labels.UP)], 10.0)
+        self.assertEqual(slot(guest, 0)[labels.STANDS:labels.STANDS + labels.ROW], bytes(labels.ROW))
+        with mock.patch.object(combatlog, "takes_colors", return_value=True):
+            lab.names(guest, HDR, [(5, "Chest", (255, 236, 170), labels.UP + 3)], 10.1)
+        s = slot(guest, 0)
+        near = combatlog.dac_rgb(guest.read(DAC, 768), s[4])
+        self.assertEqual(s[labels.STANDS:labels.STANDS + labels.ROW], bytes((1, 255, 236, 170, *near)) + bytes(labels.ROW - 7))
+        self.assertFalse(any(labels.masks(lab.font, "Wq|")[2][:labels.ROW]))
+
     def test_a_program_that_takes_none(self):
         """An older Recompiled, or its window with another screen up: the labels stand in their slots as in DOSBox."""
         guest, lab, take = self.recompiled()

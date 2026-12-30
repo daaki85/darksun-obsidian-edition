@@ -69,6 +69,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a text could be over before it was seen, when the Loader's pass was long (the first spell after a start).
 - **Fixed**: the texts have the same colors in both games on Dark Sun Recompiled. The sequel's palette has no bright green, so healing's number was
   grey there; in DOSBox it now takes the palette's nearest green.
+- **Changed**: the combat log, and the names and chances to hit that stand over things, are in full color on Dark Sun Recompiled, the same in both
+  games. In the sequel the log's stone was purple in some areas. The log's numbers there are `LOGCOLOR.DAT`'s (`combatlog.write_colors`).
 - **Changed**: the Loader's box "Names over figures" is a choice of three: none, in short, all. An unticked box reads as none.
 
 **A reward for telling Semyon about Thornwall** (Shattered Lands, branch `claude/semyon-thornwall-reward`; Daaki's ask)

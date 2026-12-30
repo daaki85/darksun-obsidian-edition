@@ -56,6 +56,7 @@ FULL = {SPELL_INK: (255, 203, 81), MISS_INK: (215, 215, 227), CHARGE_INK: (158, 
 EDGE = (12, 8, 4)
 MARK = 8 + ROW * (HEIGHT_MOST - 1) + 14  # a passing label's mark in its slot, for Recompiled: its kind, its tenths of a second
 MARK_FULL = MARK - 2 * ROW  # ... its ink in full color, in the two rows above: red and green, then blue and a 1
+STANDS = 8              # a standing label's ink in the ink mask's first row, which never has any: a 1, its full color, the palette's nearest
 MARKED_MOST = (ROW - 2) * 8  # (its width at most: the mark is past it)
 WORD, NUMBER, COUNT, NONE = 1, 2, 3, 255  # (its kinds; a COUNT takes the last one's place over its figure, NONE takes all of them off)
 TAKEN = 0x80            # (in the tenths: Recompiled has it, and the slot is free)
@@ -291,6 +292,9 @@ class Labels:
                 r, g, b = FULL.get(colour, colour)
                 for at_mask, pair in ((MARK_FULL, (r, g)), (MARK_FULL + ROW, (b, 1))):
                     data = data[:at_mask] + bytes(pair) + data[at_mask + 2:]
+        elif blank is None and data[2] == HEIGHT_MOST and combatlog.takes_colors(guest):
+            stands = bytes((1, *colour, *combatlog.dac_rgb(dac, data[4])))
+            data = data[:STANDS] + stands + data[STANDS + len(stands):]
         guest.write(at + 1, data[1:])
         guest.write(at, data[:1])
         self._slots[n] = (until, thing, text, priority)

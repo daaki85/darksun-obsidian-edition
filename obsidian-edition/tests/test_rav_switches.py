@@ -394,6 +394,18 @@ class SwitchTests(unittest.TestCase):
         return Sequel(self).start(**settings)
 
 
+class FullColorTests(SwitchTests):
+    def test_recompiled_is_told_of_the_log_s_numbers(self):
+        """The byte after Recompiled's mark is among the sequel's writable places: without it the log's numbers were shown in the
+        palette's colors, bright pink and blue (2026-12-30)."""
+        wotr = self.start()
+        guest = wotr.log.guest
+        with mock.patch.object(combatlog, "takes_colors", return_value=True):
+            self.assertTrue(wotr.log._panel_ranges())
+            guest.write(combatlog.COLORS_AT + len(combatlog.COLORS_READ), b"\1")
+        self.assertEqual(guest.guest.read(combatlog.COLORS_AT + len(combatlog.COLORS_READ), 1), b"\1")
+
+
 class HitChanceTests(SwitchTests):
     """The Options tab's "The chance to hit" (hit_chance): what the one whose turn it is needs to hit the enemy
     chosen with Tab, in the line the choice gets in the dice log and in the combat log's header."""

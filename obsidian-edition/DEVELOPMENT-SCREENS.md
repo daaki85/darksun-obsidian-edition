@@ -753,7 +753,8 @@ right, bottom, target, key), and a target of 8000h + n asks for the view `ask(n)
   tenths; the Loader then frees the slot (`Labels._pump`). A mark not taken in half a second means an older program or another screen: the
   labels then stand in their slots as in DOSBox until one is taken again. The two rows above have its ink in full color (`labels.MARK_FULL`),
   so that both games show the same: the sequel's palette has no bright green, and its nearest to healing's was grey. In DOSBox healing takes
-  the nearest of the palette's greens (`labels.ink`). A cure's number, cast from the USE screen, waits so for the map.
+  the nearest of the palette's greens (`labels.ink`). A standing one (a name, the chance to hit) has its full color in the mask's first row, which
+  never has ink (`labels.STANDS`), where the program takes it (`combatlog.takes_colors`). A cure's number, cast from the USE screen, waits so for the map.
 - **The Loader's side** (`labels.py`). Each label is drawn in the game's font,
   its ink with a dark edge a pixel round it (the colours nearest gold or
   light grey and near black in the palette DSCLOG last read), as a one-bit
@@ -2551,7 +2552,9 @@ level AA:
   its background (the game's lighter stone is kept for bevels, not behind
   text). The combat log in the game draws in the game's own palette: each
   line takes the nearest of its colours that reads at 4.5:1 on the panel (5:1
-  in Wake of the Ravager).
+  in Wake of the Ravager). On Dark Sun Recompiled the log has its colors in full in both games: the
+  picture's numbers are then those of `LOGCOLOR.DAT`, which each start writes on drive D:, and the program
+  says at `combatlog.COLORS_AT` that it has read it.
 - **Colour is never the only signal:** log lines say `HIT`, `miss`, `saves`
   and so on in words, and changed bytes in the record view are underlined as
   well as highlighted.

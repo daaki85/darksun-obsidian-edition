@@ -29,8 +29,8 @@ def text_of(slot: bytes) -> str:
     if not known:
         for t in texts():
             w, h, ink, _ = labels.masks(font, t)
-            known[(w, ink)] = t
-    return known.get((slot[1], slot[8:8 + labels.MASK]), "?")
+            known[(w, ink[labels.ROW:])] = t  # (the first row never has ink: Recompiled gets the color there)
+    return known.get((slot[1], slot[8 + labels.ROW:8 + labels.MASK]), "?")
 def name(thing: int) -> str:
     c = gd.combatant_creature(thing) if thing < 520 else None
     return gd.creature_name(c) if c is not None else "-"

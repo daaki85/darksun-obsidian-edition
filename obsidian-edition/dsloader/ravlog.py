@@ -2081,6 +2081,8 @@ class RavDiceLog(dicelog.DiceLog):
         want = [(seg * 16 + off, combatlog.PANEL_W * PANEL_H_MOST),
                 (self.tsr_hdr + dicelog.TSR_STATS_STAMP, 2),
                 (self.tsr_hdr + combatlog.TSR_PANEL_ON, combatlog.TSR_KEYS + 2 - combatlog.TSR_PANEL_ON)]
+        if combatlog.takes_colors(self.guest):  # (Recompiled's word that the picture has the full colors' numbers)
+            want.append((combatlog.COLORS_AT + len(combatlog.COLORS_READ), 1))
         self.guest.allow(want)
         return True
 
