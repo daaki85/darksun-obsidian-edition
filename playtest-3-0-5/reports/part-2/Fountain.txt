@@ -1,0 +1,290 @@
+  >> [Pehtucl] We've reached the end. Did you truly believe I would help you? You're more gullible than I imagined. I should have known that with brute force comes feeble brains! 
+
+Guards!
+Seneca's saving throws worked out again: PPD 9 to 13, RSW 11 to 14, PP 10 to 12, BW 12 to 16, SP 12 to 15. These numbers no longer include a halfling's bonus. The game adds it when they roll against poison, rods, staves, wands and wizard spells.
+    Lex regains 179 PSP (21 -> 200)
+    Jenna regains 153 PSP (47 -> 200)
+    Ester regains 151 PSP (49 -> 200)
+    Seneca regains 145 PSP (55 -> 200)
+Round 1: Lex 33, Arena Guard 31, Arena Guard 28, Arena Guard 28, Arena Guard 27, Seneca 26, Ester 26, Templar 24, Jenna 23, Guard 20
+    Lex 33 = 20 + 9 (0-9 roll) +4 DEX
+    Arena Guard 31 = 20 + 9 (0-9 roll) +2 DEX
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 189 (0-199 roll)
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 10 (0-199 roll)
+    Arena Guard 27 = 20 + 5 (0-9 roll) +2 DEX
+    Seneca 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 99 (0-199 roll)
+    Ester 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 47 (0-199 roll)
+    Templar 24 = 20 + 4 (0-9 roll)
+    Jenna 23 = 20 + 0 (0-9 roll) +3 DEX
+    Guard 20 = 20 + 0 (0-9 roll)
+Ester dances: d20 = 3, needs 18 or less (DEX 22 -4) -> +1 to hit and damage, AC 1 better for 15 rounds
+Lex's turn
+  Lex now 200/28 HP (+172)
+  Jenna now 200/24 HP (+176)
+  Ester now 200/25 HP (+175)
+  Seneca now 200/21 HP (+179)
+Lex uses Graft Weapon: power check d20 = 7, needs 14 or less -> it works
+    power score 14 = 19 CON - 5 Graft Weapon
+    Lex spends 10 PSP (200 -> 190)
+Graft Weapon on Lex: +1 to hit and damage
+Arena Guard's turn
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 19, needs 13+ (40%), hits AC -3, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Lex for 3: 1d8 = [3]
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 15, needs 13+ (40%), hits AC 1, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Lex for 8: 1d8 = [8]
+  Lex now 197/28 HP (-3)
+  Lex now 189/28 HP (-8)
+Arena Guard's turn
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 3, needs 13+ (40%), hits AC 13, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 15, needs 13+ (40%), hits AC 1, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Jenna for 5: 1d8 = [5]
+  Jenna now 195/24 HP (-5)
+Arena Guard's turn
+Arena Guard attacks Seneca with Wooden Bow (1d8): d20 = 11, needs 14+ (35%), hits AC 5, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Seneca with Wooden Bow (1d8): d20 = 8, needs 14+ (35%), hits AC 8, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard's turn
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 18, needs 15+ (30%), hits AC -2, target AC 1 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Ester for 8: 1d8 = [8]
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 14, needs 15+ (30%), hits AC 2, target AC 1 -> miss
+    THAC0 18, +2 DEX = 16
+  Ester now 192/25 HP (-8)
+Seneca's turn
+Seneca hides in shadows: d100 = 82, needs 33 or less (57 +10 cloak = 67, halved in daylight) -> seen
+Seneca uses Inertial Barrier: power check d20 = 2, needs 16 or less -> it works
+    power score 16 = 19 CON - 3 Inertial Barrier
+    Seneca spends 7 PSP (200 -> 193)
+Inertial Barrier on Seneca: missiles, fire, acid, gas and some breath weapons lose a roll of their own dice, for everyone within 3 yards
+Ester's turn
+Templar's turn
+Templar attacks Ester with Obsidian Bloodwrath +1 (1d8+1): d20 = 11, needs 16+ (25%), hits AC 6, target AC 1 -> miss
+    THAC0 18, +1 weapon = 17
+Jenna's turn
+Jenna hides in shadows: d100 = 44, needs 52 or less (52, not halved away from the wilds for a Stalker) -> hidden
+  Jenna moves silently: d100 = 31, needs 62 or less -> unheard: their next attack this turn is from behind
+Guard's turn
+    Lex spends 1 PSP (190 -> 189)
+    Seneca spends 5 PSP (193 -> 188)
+Round 2: Jenna 31, Lex 31, Arena Guard 31, Seneca 30, Ester 27, Arena Guard 27, Arena Guard 26, Templar 25, Arena Guard 22, Guard 20
+    Jenna 31 = 20 + 8 (0-9 roll) +3 DEX, tie broken by 142 (0-199 roll)
+    Lex 31 = 20 + 7 (0-9 roll) +4 DEX, tie broken by 109 (0-199 roll)
+    Arena Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 104 (0-199 roll)
+    Seneca 30 = 20 + 6 (0-9 roll) +4 DEX
+    Ester 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 171 (0-199 roll)
+    Arena Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 168 (0-199 roll)
+    Arena Guard 26 = 20 + 4 (0-9 roll) +2 DEX
+    Templar 25 = 20 + 5 (0-9 roll)
+    Arena Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+    Guard 20 = 20 + 0 (0-9 roll)
+Jenna's turn
+Jenna hides in shadows: d100 = 27, needs 52 or less (52, not halved away from the wilds for a Stalker) -> hidden
+  Jenna moves silently: d100 = 46, needs 62 or less -> unheard: their next attack this turn is from behind
+Jenna uses Mind Bar: power check d20 = 2, needs 13 or less -> it works
+    power score 13 = 15 INT - 2 Mind Bar
+    Jenna spends 6 PSP (200 -> 194)
+Mind Bar on Jenna: +75% magic resistance against mind-affecting spells (charms, holds, fear, confusion...) and Domination
+Lex's turn
+Chosen with Tab: Templar (41 HP), Bone Short Sword needs 11+ (50%); Wooden Bow needs 8+ (65%) - Enter attacks it
+Lex attacks Templar with Bone Short Sword (1d6): d20 = 16, needs 11+ (50%), hits AC -1, target AC 4 -> HIT
+    THAC0 18, +1 Graft Weapon, +3 STR, -1 bone = 15
+  Lex hits Templar for 10: 1d6 = [1] -1 bone (raised to the minimum of 1) +8 STR 20 +1 Graft Weapon
+  Templar now 31/41 HP (-10)
+Arena Guard's turn
+Arena Guard uses Mass Domination: power check d20 = 2, needs 10 or less -> it works
+    power score 10 = 16 WIS - 6 Mass Domination
+    Mass Domination lasts 10 rounds (at any caster level)
+Lex's saving throw vs Mass Domination from Arena Guard (spell): d20 = 6 +1 Ring of Protection -1 WIS 6 = 6, needs 12 (45% to save) -> failed
+Message: Lex is charmed
+Arena Guard gives Charmed to Lex: joins the caster's side, the computer controlling it
+Seneca's turn
+Seneca hides in shadows: d100 = 60, needs 33 or less (57 +10 cloak = 67, halved in daylight) -> seen
+Seneca uses Ballistic Attack: power check d20 = 6, needs 17 or less -> it works
+    power score 17 = 19 CON - 2 Ballistic Attack
+    Seneca spends 5 PSP (188 -> 183)
+Ballistic Attack damage: 1d6 = [2] = 2
+Seneca's Ballistic Attack at Guard: attack d20 = 6, needs 5+ (80%) (THAC0 19, +4 DEX; target AC 10) -> HIT
+  Guard takes 2 from Ballistic Attack, now 48/50 HP
+Ester's turn
+Ester uses Project Force: power check d20 = 4, needs 16 or less -> it works
+    power score 16 = 18 CON - 2 Project Force
+    Ester spends 10 PSP (200 -> 190)
+Project Force damage: 1d6 = [4] = 4, plus the target's AC
+Guard's saving throw vs Project Force from Ester (breath weapon): d20 = 14, needs 16 (25% to save) -> failed: full damage, 4
+  Guard takes 14 from Project Force, now 34/50 HP
+Arena Guard's turn
+Arena Guard uses Mass Domination: power check d20 = 2, needs 10 or less -> it works
+    power score 10 = 16 WIS - 6 Mass Domination
+Arena Guard's turn
+    Mass Domination lasts 10 rounds (at any caster level)
+  Jenna's psionic defence (WIS - 7): d13 = 12 and 3, both need over 2 (the attacker's power check d20) -> resisted
+Arena Guard uses Mass Domination: power check d20 = 8, needs 10 or less -> it works
+    power score 10 = 16 WIS - 6 Mass Domination
+    Mass Domination lasts 10 rounds (at any caster level)
+  Seneca's psionic defence (WIS - 7): d15 = 12 and 15, both need over 8 (the attacker's power check d20) -> resisted
+Templar's turn
+Templar attacks Lex with Obsidian Bloodwrath +1 (1d8+1): d20 = 1 (natural 1), needs 14+ (35%), hits AC 16, target AC 3 -> miss
+    THAC0 18, +1 weapon = 17
+Arena Guard's turn
+Arena Guard uses Mass Domination: power check d20 = 7, needs 10 or less -> it works
+    power score 10 = 16 WIS - 6 Mass Domination
+    Mass Domination lasts 10 rounds (at any caster level)
+  Ester's psionic defence (WIS - 7): d12 = 5, needs over 7 (the attacker's power check d20) -> not resisted
+Ester's saving throw vs Mass Domination from Arena Guard (spell): d20 = 18 +4 WIS 19 = 22, needs 15 (50% to save) -> saved
+Guard's turn
+Guard attacks Seneca with Wooden Club (1d6): d20 = 9, needs 14+ (35%), hits AC 7, target AC 2 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14 = 16
+Guard attacks Seneca with Wooden Club (1d6): d20 = 17, needs 16+ (25%), hits AC 1, target AC 2 -> HIT
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14 = 18
+  Guard hits Seneca for 13: 1d6 = [5] +8 STR 20
+  Seneca now 187/21 HP (-13)
+    Lex spends 1 PSP (189 -> 188)
+    Jenna spends 4 PSP (194 -> 190)
+    Seneca spends 5 PSP (183 -> 178)
+Round 3: Arena Guard 29, Arena Guard 29, Seneca 28, Lex 28, Guard 27, Arena Guard 27, Ester 25, Jenna 25, Templar 25, Arena Guard 23
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 64 (0-199 roll)
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 24 (0-199 roll)
+    Seneca 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 162 (0-199 roll)
+    Lex 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 16 (0-199 roll)
+    Guard 27 = 20 + 7 (0-9 roll), tie broken by 162 (0-199 roll)
+    Arena Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 72 (0-199 roll)
+    Ester 25 = 20 + 1 (0-9 roll) +4 DEX, tie broken by 139 (0-199 roll)
+    Jenna 25 = 20 + 2 (0-9 roll) +3 DEX, tie broken by 96 (0-199 roll)
+    Templar 25 = 20 + 5 (0-9 roll), tie broken by 89 (0-199 roll)
+    Arena Guard 23 = 20 + 1 (0-9 roll) +2 DEX
+Arena Guard uses Mass Domination: power check d20 = 9, needs 10 or less -> it works
+    power score 10 = 16 WIS - 6 Mass Domination
+Arena Guard's turn
+    Mass Domination lasts 10 rounds (at any caster level)
+  Seneca's psionic defence (WIS - 7): d15 = 9, needs over 9 (the attacker's power check d20) -> not resisted
+Seneca's saving throw vs Mass Domination from Arena Guard (spell): d20 = 10 +4 WIS 22 = 14, needs 15 (50% to save) -> failed
+Message: Seneca is charmed
+Arena Guard gives Charmed to Seneca: joins the caster's side, the computer controlling it
+Arena Guard's turn
+Arena Guard uses Mass Domination: power check d20 = 16, needs 10 or less -> it fails
+    power score 10 = 16 WIS - 6 Mass Domination
+Seneca's turn
+Seneca hides in shadows: d100 = 34, needs 33 or less (57 +10 cloak = 67, halved in daylight) -> seen
+Seneca attacks Ester with Shadowseeker +1 (1d6+1): d20 = 10, needs 14+ (35%), hits AC 5, target AC 1 -> miss
+    THAC0 19, +2 STR, +1 weapon, +1 specialized = 15
+Seneca attacks Ester with Shadowseeker +1 (1d6+1): d20 = 17, needs 14+ (35%), hits AC -2, target AC 1 -> HIT
+    THAC0 19, +2 STR, +1 weapon, +1 specialized = 15
+  Seneca hits Ester for 13: 1d6 = [6] +1 weapon +2 specialized +4 STR 18
+Ester's saving throw vs Poison (10 damage) from Seneca (paralysis/poison/death): d20 = 4, needs 10 (55% to save) -> failed
+Seneca attacks Ester with Bone Hayneedle +1 (1d4+1): d20 = 14, needs 15+ (30%), hits AC 2, target AC 1 -> miss
+    THAC0 19, +2 STR, +1 weapon = 16
+  Ester now 179/25 HP (-13)
+Lex's turn
+Lex walks out of Ester's reach: an attack of opportunity (2 more this round)
+Ester attacks Lex with Bone Long Sword (1d8): d20 = 18, needs 11+ (50%), hits AC -4, target AC 3 -> HIT
+    THAC0 19, +3 STR, -1 bone, +1 specialized, +1 Battle Dancer, +1 elf = 14
+  Ester hits Lex for 11: 1d8 = [1] -1 bone +2 specialized +1 Battle Dancer +8 STR 20
+    Ester's Bone Long Sword nearly broke: rolled 0 on 0-7, then 5 on 0-19 (two 0s break it)
+  Lex now 178/28 HP (-11)
+Lex attacks Jenna with Bone Short Sword (1d6): d20 = 6, needs 12+ (45%), hits AC 9, target AC 3 -> miss
+    THAC0 18, +1 Graft Weapon, +3 STR, -1 bone = 15
+Guard's turn
+Guard uses Mass Domination: power check d20 = 5, needs 9 or less -> it works
+    power score 9 = 15 WIS - 6 Mass Domination
+    Mass Domination lasts 10 rounds (at any caster level)
+  Seneca's psionic defence (WIS - 7): d15 = 14 and 5, both need over 5 (the attacker's power check d20) -> not resisted
+Seneca's saving throw vs Mass Domination from Guard (spell): d20 = 17 +4 WIS 22 = 21, needs 15 (50% to save) -> saved
+Arena Guard's turn
+Arena Guard uses Mass Domination: power check d20 = 10, needs 10 or less -> it works
+    power score 10 = 16 WIS - 6 Mass Domination
+    Mass Domination lasts 10 rounds (at any caster level)
+  Jenna's psionic defence (WIS - 7): d13 = 13 and 5, both need over 10 (the attacker's power check d20) -> not resisted
+Jenna's Mind Bar stops 75 in 100 against Mass Domination: d100 = 79 -> not stopped
+Jenna's saving throw vs Mass Domination from Arena Guard (spell): d20 = 16 +4 WIS 20 = 20, needs 16 (45% to save) -> saved
+Jenna's turn
+Jenna can't hide in shadows: Lex is right beside them
+Jenna uses Synaptic Static: power check d20 = 19, needs 11 or less -> it fails
+    power score 11 = 15 INT - 4 Synaptic Static
+    Jenna spends 7 PSP (190 -> 183)
+Message: psionic power check fails
+Templar's turn
+Templar walks out of Ester's reach: an attack of opportunity (1 more this round)
+Ester attacks Templar with Bone Long Sword (1d8): d20 = 18, needs 10+ (55%), hits AC -4, target AC 4 -> HIT
+    THAC0 19, +3 STR, -1 bone, +1 specialized, +1 Battle Dancer, +1 elf = 14
+  Ester hits Templar for 14: 1d8 = [4] -1 bone +2 specialized +1 Battle Dancer +8 STR 20
+    Ester's Bone Long Sword nearly broke: rolled 0 on 0-7, then 15 on 0-19 (two 0s break it)
+  Templar now 17/41 HP (-14)
+Templar attacks Ester with Obsidian Bloodwrath +1 (1d8+1): d20 = 18, needs 16+ (25%), hits AC -1, target AC 1 -> HIT
+    THAC0 18, +1 weapon = 17
+  Templar hits Ester for 8: 1d8 = [7] +1 weapon
+  Ester now 171/25 HP (-8)
+Arena Guard's turn
+Arena Guard uses Mass Domination: power check d20 = 6, needs 10 or less -> it works
+    power score 10 = 16 WIS - 6 Mass Domination
+    Mass Domination lasts 10 rounds (at any caster level)
+  Jenna's psionic defence (WIS - 7): d13 = 12 and 2, both need over 6 (the attacker's power check d20) -> not resisted
+Jenna's Mind Bar stops 75 in 100 against Mass Domination: d100 = 87 -> not stopped
+Jenna's saving throw vs Mass Domination from Arena Guard (spell): d20 = 10 +4 WIS 20 = 14, needs 16 (45% to save) -> failed
+Message: Jenna is charmed
+Arena Guard gives Charmed to Jenna: joins the caster's side, the computer controlling it
+    Lex spends 1 PSP (188 -> 187)
+    Jenna spends 4 PSP (183 -> 179)
+    Seneca spends 5 PSP (178 -> 173)
+Round 4: Seneca 30, Templar 29, Arena Guard 28, Arena Guard 28, Arena Guard 26, Lex 26, Jenna 25, Ester 24, Arena Guard 23, Guard 22
+    Seneca 30 = 20 + 6 (0-9 roll) +4 DEX
+    Templar 29 = 20 + 9 (0-9 roll)
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 141 (0-199 roll)
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 114 (0-199 roll)
+    Arena Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 117 (0-199 roll)
+    Lex 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 111 (0-199 roll)
+    Jenna 25 = 20 + 2 (0-9 roll) +3 DEX
+    Ester 24 = 20 + 0 (0-9 roll) +4 DEX
+    Arena Guard 23 = 20 + 1 (0-9 roll) +2 DEX
+    Guard 22 = 20 + 2 (0-9 roll)
+Seneca walks out of Ester's reach: an attack of opportunity (no more this round)
+Ester attacks Seneca with Bone Long Sword (1d8): d20 = 17, needs 12+ (45%), hits AC -3, target AC 2 -> HIT
+    THAC0 19, +3 STR, -1 bone, +1 specialized, +1 Battle Dancer, +1 elf = 14
+  Ester hits Seneca for 14: 1d8 = [4] -1 bone +2 specialized +1 Battle Dancer +8 STR 20
+Seneca's turn
+Seneca hides in shadows: d100 = 71, needs 33 or less (57 +10 cloak = 67, halved in daylight) -> seen
+  Seneca now 173/21 HP (-14)
+Seneca attacks Ester with Shadowseeker +1 (1d6+1): d20 = 14, needs 14+ (35%), hits AC 1, target AC 1 -> HIT
+    THAC0 19, +2 STR, +1 weapon, +1 specialized = 15
+  Seneca hits Ester for 13: 1d6 = [6] +1 weapon +2 specialized +4 STR 18
+Seneca attacks Ester with Bone Hayneedle +1 (1d4+1): d20 = 12, needs 15+ (30%), hits AC 4, target AC 1 -> miss
+    THAC0 19, +2 STR, +1 weapon = 16
+  Ester now 158/25 HP (-13)
+Templar's turn
+  Seneca now 171/21 HP (-2)
+    Cause Fear lasts 3 rounds (caster level 8: 3 from the dice; dice 1d4 = [3])
+Ester's saving throw vs Cause Fear from Templar (spell): d20 = 19 +4 WIS 19 = 23, needs 15 (50% to save) -> saved
+Arena Guard's turn
+Arena Guard uses Mass Domination: power check d20 = 8, needs 10 or less -> it works
+    power score 10 = 16 WIS - 6 Mass Domination
+    Mass Domination lasts 10 rounds (at any caster level)
+  Ester's psionic defence (WIS - 7): d12 = 9 and 2, both need over 8 (the attacker's power check d20) -> not resisted
+Ester's saving throw vs Mass Domination from Arena Guard (spell): d20 = 6 +4 WIS 19 = 10, needs 15 (50% to save) -> failed
+Message: Ester is charmed
+Arena Guard gives Charmed to Ester: joins the caster's side, the computer controlling it
+Round 5: Lex 26
+    Lex 26 = 20 + 2 (0-9 roll) +4 DEX
+    Lex spends 1 PSP (187 -> 186)
+    Jenna spends 4 PSP (179 -> 175)
+    Seneca spends 5 PSP (173 -> 168)
+Charmed ends on Lex, Jenna, Ester, Seneca
+Graft Weapon ends on Lex
+Mind Bar ends on Jenna
+Inertial Barrier ends on Seneca
+    Ester 27 = 20 + 3 (0-9 roll) +4 DEX
+    Seneca 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 155 (0-199 roll)
+    Jenna 25 = 20 + 2 (0-9 roll) +3 DEX
+Fight lost, with the whole party down: 5 rounds, 0 kills; the party dealt 40 damage and took 98
+    Lex: 1 of 2 attacks hit, 10 dealt, took 22
+    Jenna: took 5
+    Ester: 3 of 3 attacks hit, 28 dealt, took 42
+    Seneca: 2 of 5 attacks hit, 2 dealt, took 29
+    Lex spends 165 PSP (186 -> 21)
+    Jenna spends 128 PSP (175 -> 47)
+    Ester spends 141 PSP (190 -> 49)
+    Seneca spends 113 PSP (168 -> 55)
+Detect Invis on Seneca

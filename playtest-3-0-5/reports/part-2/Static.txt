@@ -1,0 +1,148 @@
+Ester uses Synaptic Static: power check d20 = 4, needs 17 or less -> it works
+    power score 17 = 21 INT - 4 Synaptic Static
+    Ester spends 15 PSP (200 -> 185)
+Synaptic Static on Ester: whoever has it can use no psionic powers. Anyone else within 90 yards must beat the static to use one
+Lex's turn
+Lex uses Control Body within Ester's Synaptic Static: d20 = 13, needs 17 or less; Ester's d20 = 19, needs 13 or more, but no more than 17 -> not disrupted: the power check follows
+Lex uses Control Body: power check d20 = 2, needs 17 or less -> it works
+    power score 17 = 19 CON - 2 Control Body
+    Lex spends 8 PSP (200 -> 192)
+    Control Body lasts 5 rounds (at any caster level)
+Templar's saving throw vs Control Body from Lex (paralysis/poison/death): d20 = 5 +1 Ring of Protection = 6, needs 7 (75% to save) -> failed
+Lex gives Charmed to Templar: joins the caster's side, the computer controlling it, at -6 to hit
+Arena Guard's turn
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 1 (natural 1), needs 15+ (30%), hits AC 15, target AC 1 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 5, needs 15+ (30%), hits AC 11, target AC 1 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard's turn
+Arena Guard attacks Templar with Wooden Bow (1d8): d20 = 2, needs 12+ (45%), hits AC 14, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Templar with Wooden Bow (1d8): d20 = 8, needs 12+ (45%), hits AC 8, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Jenna's turn
+Jenna hides in shadows: d100 = 52, needs 52 or less (52, not halved away from the wilds for a Stalker) -> hidden
+  Jenna moves silently: d100 = 21, needs 62 or less -> unheard: their next attack this turn is from behind
+Jenna uses Inertial Barrier within Ester's Synaptic Static: d20 = 17, needs 17 or less; Ester's d20 = 13, needs 17 or more, but no more than 17 -> not disrupted: the power check follows
+Jenna uses Inertial Barrier: power check d20 = 7, needs 17 or less -> it works
+    power score 17 = 20 CON - 3 Inertial Barrier
+    Jenna spends 7 PSP (200 -> 193)
+Inertial Barrier on Jenna: missiles, fire, acid, gas and some breath weapons lose a roll of their own dice, for everyone within 3 yards
+Seneca's turn
+Seneca hides in shadows: d100 = 32, needs 33 or less (57 +10 cloak = 67, halved in daylight) -> hidden
+  Seneca moves silently: d100 = 3, needs 77 (67 +10 boots) or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Seneca uses Project Force within Ester's Synaptic Static: d20 = 2, needs 17 or less; Ester's d20 = 17, needs 2 or more, but no more than 17 -> disrupted by the static
+Message: psionics disrupted by static
+Arena Guard's turn
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 4, needs 13+ (40%), hits AC 12, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+    Seneca spends 5 PSP (200 -> 195)
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 15, needs 13+ (40%), hits AC 1, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Lex for 3: 1d8 = [3]
+    Inertial Barrier around Lex: 1d8 = [1] = 1 off the damage
+  Lex now 26/28 HP (-2: 2 of the 3 rolled)
+Templar's turn
+Guard's saving throw vs Hold Person from Templar (spell): Guard is too big for Hold Person -> unaffected
+Arena Guard's turn
+Arena Guard attacks Templar with Wooden Bow (1d8): d20 = 2, needs 12+ (45%), hits AC 14, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Templar with Wooden Bow (1d8): d20 = 14, needs 12+ (45%), hits AC 2, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Templar for 7: 1d8 = [7]
+  Templar now 34/41 HP (-7)
+Guard's turn
+    Jenna spends 5 PSP (193 -> 188)
+    Ester spends 10 PSP (185 -> 175)
+Round 2: Lex 33, Seneca 33, Arena Guard 31, Arena Guard 30, Guard 29, Templar 27, Arena Guard 26, Ester 25, Arena Guard 25, Jenna 23
+    Lex 33 = 20 + 9 (0-9 roll) +4 DEX, tie broken by 134 (0-199 roll)
+    Seneca 33 = 20 + 9 (0-9 roll) +4 DEX, tie broken by 37 (0-199 roll)
+    Arena Guard 31 = 20 + 9 (0-9 roll) +2 DEX
+    Arena Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Guard 29 = 20 + 9 (0-9 roll)
+    Templar 27 = 20 + 7 (0-9 roll)
+    Arena Guard 26 = 20 + 4 (0-9 roll) +2 DEX
+    Ester 25 = 20 + 1 (0-9 roll) +4 DEX, tie broken by 56 (0-199 roll)
+    Arena Guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 44 (0-199 roll)
+    Jenna 23 = 20 + 0 (0-9 roll) +3 DEX
+Lex's turn
+Lex uses Project Force within Ester's Synaptic Static: d20 = 11, needs 17 or less; Ester's d20 = 15, needs 11 or more, but no more than 17 -> disrupted by the static
+Message: psionics disrupted by static
+    Lex spends 5 PSP (192 -> 187)
+Seneca's turn
+Seneca hides in shadows: d100 = 22, needs 33 or less (57 +10 cloak = 67, halved in daylight) -> hidden
+  Seneca moves silently: d100 = 98, needs 77 (67 +10 boots) or less -> heard
+Seneca uses Project Force within Ester's Synaptic Static: d20 = 11, needs 17 or less; Ester's d20 = 2, needs 11 or more, but no more than 17 -> not disrupted: the power check follows
+Seneca uses Project Force: power check d20 = 2, needs 17 or less -> it works
+    power score 17 = 19 CON - 2 Project Force
+    Seneca spends 10 PSP (195 -> 185)
+Project Force damage: 1d6 = [5] = 5, plus the target's AC
+Guard's saving throw vs Project Force from Seneca (breath weapon): d20 = 20 (natural 20) -> saved: half damage, 2 of 5
+  Guard takes 7 from Project Force, now 43/50 HP
+Arena Guard's turn
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 3, needs 15+ (30%), hits AC 13, target AC 1 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 7, needs 15+ (30%), hits AC 9, target AC 1 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard's turn
+Arena Guard attacks Templar with Wooden Bow (1d8): d20 = 10, needs 12+ (45%), hits AC 6, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Templar with Wooden Bow (1d8): d20 = 14, needs 12+ (45%), hits AC 2, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Templar for 4: 1d8 = [4]
+  Templar now 30/41 HP (-4)
+Guard's turn
+Guard attacks Templar with Wooden Club (1d6): d20 = 11, needs 12+ (45%), hits AC 5, target AC 4 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14 = 16
+Guard attacks Templar with Wooden Club (1d6): d20 = 1 (natural 1), needs 14+ (35%), hits AC 17, target AC 4 -> miss
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14 = 18
+Templar's turn
+Templar attacks Guard with Obsidian Bloodwrath +1 (1d8+1): d20 = 16, needs 13+ (40%), hits AC 7, target AC 10 -> HIT
+    THAC0 18, -6 Control Body, +1 weapon = 23
+  Templar hits Guard for 11: 1d12 = [10] +1 weapon (1d12 instead of 1d8: a large target)
+  Guard now 32/50 HP (-11)
+Arena Guard's turn
+Arena Guard attacks Templar with Wooden Bow (1d8): d20 = 13, needs 12+ (45%), hits AC 3, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Templar for 7: 1d8 = [7]
+Arena Guard attacks Templar with Wooden Bow (1d8): d20 = 20 (natural 20), needs 12+ (45%), hits AC -4, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Templar for 1: 1d8 = [1]
+  Templar now 23/41 HP (-7)
+  Templar now 22/41 HP (-1)
+Ester's turn
+Arena Guard's turn
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 9, needs 13+ (40%), hits AC 7, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 13, needs 13+ (40%), hits AC 3, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Lex for 4: 1d8 = [4]
+    Inertial Barrier around Lex: 1d8 = [1] = 1 off the damage
+  Lex now 23/28 HP (-3: 3 of the 4 rolled)
+Jenna's turn
+Jenna hides in shadows: d100 = 46, needs 52 or less (52, not halved away from the wilds for a Stalker) -> hidden
+  Jenna moves silently: d100 = 18, needs 62 or less -> unheard: their next attack this turn is from behind
+Jenna uses Project Force within Ester's Synaptic Static: d20 = 18, needs 18 or less; Ester's d20 = 7, needs 18 or more, but no more than 17 -> not disrupted: the power check follows
+Jenna uses Project Force: power check d20 = 3, needs 18 or less -> it works
+    power score 18 = 20 CON - 2 Project Force
+    Jenna spends 10 PSP (188 -> 178)
+Project Force damage: 1d6 = [4] = 4, plus the target's AC
+Guard's saving throw vs Project Force from Jenna (breath weapon): d20 = 3, needs 16 (25% to save) -> failed: full damage, 4
+  Guard takes 14 from Project Force, now 18/50 HP
+    Jenna spends 5 PSP (178 -> 173)
+Round 3: Jenna 29, Lex 26, Ester 26
+    Jenna 29 = 20 + 6 (0-9 roll) +3 DEX
+    Lex 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 175 (0-199 roll)
+    Ester 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 42 (0-199 roll)
+Jenna's turn
+Jenna hides in shadows: d100 = 59, needs 52 or less (52, not halved away from the wilds for a Stalker) -> seen
+    Ester spends 10 PSP (175 -> 165)
+    Seneca 33 = 20 + 9 (0-9 roll) +4 DEX
+    Arena Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Arena Guard 27 = 20 + 5 (0-9 roll) +2 DEX
+    Arena Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 161 (0-199 roll)
+    Templar 25 = 20 + 5 (0-9 roll)
+    Guard 23 = 20 + 3 (0-9 roll)
+    Arena Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+Seneca's turn
+Seneca hides in shadows: d100 = 62, needs 33 or less (57 +10 cloak = 67, halved in daylight) -> seen
