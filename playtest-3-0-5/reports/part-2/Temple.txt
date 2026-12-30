@@ -1,0 +1,785 @@
+~ Ar'Anda is an Elven Shadow-walker who casts in light armour.
+~ Terrannus specializes in the long sword.
+~ Terrannus is a Crusader.
+~ Thy'rokh specializes in the gythka.
+~ Thy'rokh has a Grove Warden's AC: 1 better for every 3 druid levels.
+~ Gerakis specializes in the long sword and the gythka and the trikal.
+~ Gerakis uses Wild Fighting when a fight starts.
+~ Notaku stocks 5 of the mod's new items (no room for 5 more)
+~ Ar'Anda has Shadowseeker in place of the Longsword +1: a psionicist may not use a long sword
+~ Terrannus's Longsword goes to the right hand, the weapon hand, and the Shield to the left
+~ Detect Invisible on Ar'Anda
+~ Ar'Anda's saving throws worked out again: PP 11 to 9.
+~ Terrannus's saving throws worked out again: PPD 8 to 7, RSW 12 to 11, PP 11 to 10, BW 14 to 13, SP 13 to 12.
+~ Thy'rokh's saving throws worked out again: PPD 8 to 7, RSW 12 to 11, PP 11 to 10, SP 13 to 12.
+~ Gerakis's saving throws worked out again: PPD 11 to 10, BW 13 to 12.
+~ Terrannus is now a 12th level Cleric (earth)
+~ XP gained:
+~   Terrannus +1,137,400 XP (+103,400 bonus: Cleric, WIS 19)
+~   Ar'Anda now 240/48 HP (+192)
+~   Terrannus now 240/64 HP (+239)
+~   Thy'rokh now 240/75 HP (+165)
+~   Gerakis now 240/165 HP (+97)
+T[10159] Intruders!
+T[0] While you distract the yuan-ti, the halfling prisoners escape!
+T[0] Each party member receives 10000 experience points!
+~ Message: Terrannus gains a level
+~   Terrannus now 246/70 HP, was 240/64
+~ Terrannus is now a 13th level Cleric (earth)
+~     max HP 64 -> 70 (+6)
+~     Terrannus regains 9 PSP (59 -> 68)
+XP gained:
+  Ar'Anda +3,666 XP (+333 bonus: Preserver, INT 18; Psionicist, CON 17 WIS 18; Thief, DEX 21)
+  Terrannus +11,000 XP (+1,000 bonus: Cleric, WIS 19)
+  Thy'rokh +5,250 XP (+250 bonus, Fighter: STR 19)
+  Gerakis +11,000 XP (+1,000 bonus: Gladiator, STR 24)
+T[10159] Intruders!
+Round 1: Thy'rokh 32, Yuan-ti 31, Yuan-ti 31, Terrannus 31, Yuan-ti 29, Gerakis 29, Yuan-ti 29, Yuan-ti 28, Yuan-ti 27, Ar'Anda 25, Yuan-ti 24, Yuan-ti 24
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX
+    Yuan-ti 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 151 (0-199 roll)
+    Yuan-ti 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 33 (0-199 roll)
+    Terrannus 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 10 (0-199 roll)
+    Yuan-ti 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 190 (0-199 roll)
+    Gerakis 29 = 20 + 9 (0-9 roll), tie broken by 35 (0-199 roll)
+    Yuan-ti 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 29 (0-199 roll)
+    Yuan-ti 28 = 20 + 8 (0-9 roll)
+    Yuan-ti 27 = 20 + 5 (0-9 roll) +2 DEX
+    Ar'Anda 25 = 20 + 1 (0-9 roll) +4 DEX
+    Yuan-ti 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 58 (0-199 roll)
+    Yuan-ti 24 = 20 + 4 (0-9 roll), tie broken by 36 (0-199 roll)
+Gerakis fights wild: d20 = 11, needs 18 or less (CON 22 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Thy'rokh's turn
+Round 2: Tantris 30, Yuan-ti 29, Yuan-ti 24
+    Tantris 30 = 20 + 8 (0-9 roll) +2 DEX
+    Yuan-ti 29 = 20 + 7 (0-9 roll) +2 DEX
+    Yuan-ti 24 = 20 + 2 (0-9 roll) +2 DEX
+Blessed on Thy'rokh: +1 to hit, +1 on saves
+    Bless lasts 6 rounds (at any caster level)
+Thy'rokh gives Blessed to Terrannus: +1 to hit, +1 on saves
+Thy'rokh gives Blessed to Ar'Anda: +1 to hit, +1 on saves
+Thy'rokh gives Blessed to Gerakis: +1 to hit, +1 on saves
+Yuan-ti's turn
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 19, needs 11+ (50%), hits AC -10, target AC -2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 6: 1d10 = [1] +1 weapon +4 STR 18
+Yuan-ti attacks Thy'rokh: d20 = 15, needs 11+ (50%), hits AC -6, target AC -2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 8: 1d10 = [3] +1 weapon +4 STR 18
+  Thy'rokh now 234/75 HP (-6)
+  Thy'rokh now 226/75 HP (-8)
+Terrannus's turn
+Tantris's turn
+Yuan-ti's turn
+Yuan-ti attacks Earth Elemental: d20 = 15, needs 7+ (70%), hits AC -6, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Earth Elemental for 12: 1d10 = [7] +1 weapon +4 STR 18
+Yuan-ti attacks Earth Elemental: d20 = 16, needs 7+ (70%), hits AC -7, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Earth Elemental for 13: 1d10 = [8] +1 weapon +4 STR 18
+  Earth Elemental now 48/60 HP (-12)
+  Earth Elemental now 35/60 HP (-13)
+Yuan-ti's turn
+Yuan-ti attacks Earth Elemental: d20 = 6, needs 7+ (70%), hits AC 3, target AC 2 -> miss
+    THAC0 11, +2 STR = 9
+Yuan-ti attacks Earth Elemental: d20 = 13, needs 7+ (70%), hits AC -4, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Earth Elemental for 11: 1d10 = [6] +1 weapon +4 STR 18
+  Earth Elemental now 24/60 HP (-11)
+Gerakis's turn
+Chosen with Tab: Yuan-ti (70 HP), Obsidian Dragonsbane +4 needs 11+ (50%); Metal Longsword +1 needs 16+ (25%) - Enter attacks it
+Gerakis attacks Yuan-ti with Obsidian Dragonsbane +4 (1d8+4): d20 = 5, needs 11+ (50%), hits AC 2, target AC -4 -> miss
+    THAC0 14, +1 Blessed, +6 STR, +4 weapon, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 7
+Gerakis attacks Yuan-ti with Obsidian Dragonsbane +4 (1d8+4): d20 = 15, needs 11+ (50%), hits AC -8, target AC -4 -> HIT
+    THAC0 14, +1 Blessed, +6 STR, +4 weapon, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 7
+  Gerakis hits Yuan-ti for 28: 1d8 = [7] +4 weapon +2 specialized +3 Wild Fighting +12 STR 24
+Gerakis attacks Yuan-ti with Obsidian Dragonsbane +4 (1d8+4): d20 = 10, needs 11+ (50%), hits AC -3, target AC -4 -> miss
+    THAC0 14, +1 Blessed, +6 STR, +4 weapon, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 7
+  Yuan-ti now 42/70 HP (-28)
+Gerakis attacks Yuan-ti with Longsword +1 (1d8+1): d20 = 7, needs 16+ (25%), hits AC 5, target AC -4 -> miss
+    THAC0 14, +1 Blessed, +6 STR, +1 weapon, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 12
+Chosen with Tab: Tantris (70 HP), Obsidian Dragonsbane +4 needs 17+ (20%); Metal Longsword +1 only a 20 hits (5%) - Enter attacks it
+Yuan-ti's turn
+Yuan-ti attacks Earth Elemental: d20 = 15, needs 7+ (70%), hits AC -6, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Earth Elemental for 9: 1d10 = [4] +1 weapon +4 STR 18
+Yuan-ti attacks Earth Elemental: d20 = 7, needs 7+ (70%), hits AC 2, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Earth Elemental for 13: 1d10 = [8] +1 weapon +4 STR 18
+  Earth Elemental now 15/60 HP (-9)
+  Earth Elemental now 2/60 HP (-13)
+Yuan-ti's turn
+Magic Missile damage: 5d4 = [4 + 4 + 4 + 1 + 2] +5 = 20 (1d4+1 for each 2 caster levels (the level counted 1 higher): 5 at caster level 10)
+  Terrannus takes 20 from Magic Missile, now 226/70 HP
+Yuan-ti's turn
+Yuan-ti attacks Earth Elemental: d20 = 8, needs 7+ (70%), hits AC 1, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Earth Elemental for 8: 1d10 = [3] +1 weapon +4 STR 18
+  Earth Elemental now 0/60 HP (-2)
+Earth Elemental is killed
+Yuan-ti attacks Thy'rokh: d20 = 15, needs 11+ (50%), hits AC -6, target AC -2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 11: 1d10 = [6] +1 weapon +4 STR 18
+  Thy'rokh now 215/75 HP (-11)
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 34, needs 73 or less (73, out of the sun) -> hidden
+  Ar'Anda moves silently: d100 = 41, needs 85 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Yuan-ti (42 HP), Metal Shadowseeker +1 needs 8+ (65%) a backstab; Obsidian Dagger needs 20+ (5%), from behind 14+ (35%); Leather Sling needs 10+ (55%) unseen - Enter attacks it
+Ar'Anda attacks Yuan-ti BACKSTAB with Shadowseeker +1 (1d6+1): d20 = 9, needs 8+ (65%), hits AC -1, target AC 0 -> HIT
+    THAC0 17, +2 from behind, +2 backstab, +1 Blessed, +2 STR, +1 weapon, +1 elf = 8
+  Ar'Anda hits Yuan-ti for 17: 1d6 = [4] +1 weapon +4 STR 18 +8 backstab (the dice 4 x3 = 12)
+Ar'Anda attacks Yuan-ti with Obsidian Dagger (1d4): d20 = 8, needs 20+ (5%), hits AC 8, target AC -4 -> miss
+    THAC0 17, +1 Blessed, +2 STR, -2 obsidian = 16
+  Yuan-ti now 25/70 HP (-17)
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 10, needs 11+ (50%), hits AC -1, target AC -2 -> miss
+    THAC0 11, +2 STR = 9
+Yuan-ti attacks Thy'rokh: d20 = 16, needs 11+ (50%), hits AC -7, target AC -2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 11: 1d10 = [6] +1 weapon +4 STR 18
+  Thy'rokh now 204/75 HP (-11)
+Yuan-ti's turn
+Yuan-ti's turn
+Yuan-ti gives Slowed to Ar'Anda: -4 to hit, AC 4 worse, half movement and attacks, loses every other turn; ends Haste (Free Action and Protection from Paralysis prevent it)
+    Slow lasts 15 rounds (caster level 12: 1 for each caster level = 12 + 3)
+Ar'Anda's saving throw vs Slow from Yuan-ti (spell): d20 = 1 (natural 1) -> failed
+Yuan-ti gives Slowed to Gerakis: -4 to hit, AC 4 worse, half movement and attacks, loses every other turn; ends Haste (Free Action and Protection from Paralysis prevent it)
+Gerakis's saving throw vs Slow from Yuan-ti (spell): d20 = 10 -4 spell +1 Blessed = 7, needs 13 (25% to save) -> failed
+Yuan-ti gives Slowed to Thy'rokh: -4 to hit, AC 4 worse, half movement and attacks, loses every other turn; ends Haste (Free Action and Protection from Paralysis prevent it)
+Thy'rokh's saving throw vs Slow from Yuan-ti (spell): d20 = 10 -4 spell +1 Blessed = 7, needs 12 (30% to save) -> failed
+Terrannus's saving throw vs Slow from Yuan-ti (spell): d20 = 10 -4 spell +1 Blessed = 7, needs 10 (40% to save) -> failed
+Yuan-ti gives Slowed to Terrannus: -4 to hit, AC 4 worse, half movement and attacks, loses every other turn; ends Haste (Free Action and Protection from Paralysis prevent it)
+T[10159] Intruders!
+Round 3: Yuan-ti 29, Yuan-ti 27, Yuan-ti 26, Thy'rokh 22, Yuan-ti 22, Yuan-ti 22, Ar'Anda 22, Terrannus 20, Gerakis 18
+    Yuan-ti 29 = 20 + 7 (0-9 roll) +2 DEX
+    Yuan-ti 27 = 20 + 5 (0-9 roll) +2 DEX
+    Yuan-ti 26 = 20 + 4 (0-9 roll) +2 DEX
+    Thy'rokh 22 = 20 + 0 (0-9 roll) +4 DEX -2 Slowed, tie broken by 116 (0-199 roll)
+    Yuan-ti 22 = 20 + 2 (0-9 roll), tie broken by 35 (0-199 roll)
+    Yuan-ti 22 = 20 + 2 (0-9 roll), tie broken by 30 (0-199 roll)
+    Ar'Anda 22 = 20 + 0 (0-9 roll) +4 DEX -2 Slowed, tie broken by 5 (0-199 roll)
+    Terrannus 20 = 20 + 0 (0-9 roll) +2 DEX -2 Slowed
+    Gerakis 18 = 20 + 0 (0-9 roll) -2 Slowed
+T[10159] Intruders!
+Round 4: Yuan-ti 28
+    Yuan-ti 28 = 20 + 6 (0-9 roll) +2 DEX
+Yuan-ti's turn
+Yuan-ti's turn
+Round 5: Yuan-ti 30, Yuan-ti 28, Yuan-ti 28, Yuan-ti 27, Tantris 25
+    Yuan-ti 30 = 20 + 8 (0-9 roll) +2 DEX
+    Yuan-ti 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 53 (0-199 roll)
+    Yuan-ti 28 = 20 + 2 (0-9 roll) +2 DEX +4 other, tie broken by 9 (0-199 roll)
+    Yuan-ti 27 = 20 + 5 (0-9 roll) +2 DEX
+    Tantris 25 = 20 + 3 (0-9 roll) +2 DEX
+Yuan-ti's turn
+Yuan-ti attacks Terrannus: d20 = 3, needs 3+ (90%), hits AC 6, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 15: 1d10 = [10] +1 weapon +4 STR 18
+Yuan-ti attacks Terrannus: d20 = 17, needs 3+ (90%), hits AC -8, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 10: 1d10 = [5] +1 weapon +4 STR 18
+  Terrannus now 211/70 HP (-15)
+  Terrannus now 201/70 HP (-10)
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 7, needs 7+ (70%), hits AC 2, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 12: 1d10 = [7] +1 weapon +4 STR 18
+Yuan-ti attacks Thy'rokh: d20 = 18, needs 7+ (70%), hits AC -9, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 11: 1d10 = [6] +1 weapon +4 STR 18
+  Thy'rokh now 192/75 HP (-12)
+  Thy'rokh now 181/75 HP (-11)
+Yuan-ti's turn
+Yuan-ti attacks Terrannus: d20 = 19, needs 3+ (90%), hits AC -10, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 8: 1d10 = [3] +1 weapon +4 STR 18
+Yuan-ti attacks Terrannus: d20 = 8, needs 3+ (90%), hits AC 1, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 7: 1d10 = [2] +1 weapon +4 STR 18
+  Terrannus now 193/70 HP (-8)
+  Terrannus now 186/70 HP (-7)
+Yuan-ti's turn
+Yuan-ti attacks Gerakis: d20 = 4, hits on anything but a 1 (95%), hits AC 5, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 7: 1d10 = [2] +1 weapon +4 STR 18
+Yuan-ti attacks Gerakis: d20 = 19, hits on anything but a 1 (95%), hits AC -10, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 13: 1d10 = [8] +1 weapon +4 STR 18
+  Gerakis now 233/165 HP (-7)
+  Gerakis now 220/165 HP (-13)
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 5, needs 7+ (70%), hits AC 4, target AC 2 -> miss
+    THAC0 11, +2 STR = 9
+Yuan-ti attacks Thy'rokh: d20 = 12, needs 7+ (70%), hits AC -3, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 6: 1d10 = [1] +1 weapon +4 STR 18
+  Thy'rokh now 175/75 HP (-6)
+Yuan-ti's turn
+Yuan-ti attacks Terrannus: d20 = 14, needs 3+ (90%), hits AC -5, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 12: 1d10 = [7] +1 weapon +4 STR 18
+Yuan-ti attacks Terrannus: d20 = 1 (natural 1), needs 3+ (90%), hits AC 8, target AC 6 -> miss
+    THAC0 11, +2 STR = 9
+  Terrannus now 174/70 HP (-12)
+Yuan-ti's turn
+Yuan-ti attacks Terrannus: d20 = 14, needs 3+ (90%), hits AC -5, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 6: 1d10 = [1] +1 weapon +4 STR 18
+Yuan-ti attacks Terrannus: d20 = 12, needs 3+ (90%), hits AC -3, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 7: 1d10 = [2] +1 weapon +4 STR 18
+  Terrannus now 168/70 HP (-6)
+  Terrannus now 161/70 HP (-7)
+Tantris's turn
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 5, hits on anything but a 1 (95%), hits AC 1, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon = 6
+  Tantris hits Ar'Anda for 9: 1d6 = [2] +3 weapon +4 STR 18
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 6, needs 9+ -> tangled: loses its next turn
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 5, hits on anything but a 1 (95%), hits AC 1, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon = 6
+  Tantris hits Ar'Anda for 8: 1d6 = [1] +3 weapon +4 STR 18
+  Ar'Anda now 231/48 HP (-9)
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 5, needs 9+ -> tangled: loses its next turn
+  Ar'Anda now 223/48 HP (-8)
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 19, hits on anything but a 1 (95%), hits AC -11, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon, -2 cahulaks, off head at DEX 18 = 8
+  Tantris hits Ar'Anda for 9: 1d6 = [2] +3 weapon +4 STR 18
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 9, needs 9+ -> saved
+  Ar'Anda now 214/48 HP (-9)
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 13, needs 7+ (70%), hits AC -4, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 11: 1d10 = [6] +1 weapon +4 STR 18
+Yuan-ti attacks Thy'rokh: d20 = 4, needs 7+ (70%), hits AC 5, target AC 2 -> miss
+    THAC0 11, +2 STR = 9
+  Thy'rokh now 164/75 HP (-11)
+Yuan-ti's turn
+    Slow lasts 15 rounds (caster level 12: 1 for each caster level = 12 + 3)
+Terrannus's saving throw vs Slow from Yuan-ti (spell): d20 = 15 -4 spell +1 Blessed = 12, needs 10 (40% to save) -> saved
+Thy'rokh's saving throw vs Slow from Yuan-ti (spell): d20 = 1 (natural 1) -> failed
+Yuan-ti gives Slowed to Thy'rokh, in place of the one it had: -4 to hit, AC 4 worse, half movement and attacks, loses every other turn; ends Haste (Free Action and Protection from Paralysis prevent it)
+Gerakis's saving throw vs Slow from Yuan-ti (spell): d20 = 13 -4 spell +1 Blessed = 10, needs 13 (25% to save) -> failed
+Yuan-ti gives Slowed to Gerakis, in place of the one it had: -4 to hit, AC 4 worse, half movement and attacks, loses every other turn; ends Haste (Free Action and Protection from Paralysis prevent it)
+Ar'Anda's saving throw vs Slow from Yuan-ti (spell): d20 = 2 -4 spell +1 Blessed = -1, needs 10 (40% to save) -> failed
+Yuan-ti gives Slowed to Ar'Anda, in place of the one it had: -4 to hit, AC 4 worse, half movement and attacks, loses every other turn; ends Haste (Free Action and Protection from Paralysis prevent it)
+Yuan-ti's turn
+    Slow lasts 15 rounds (caster level 12: 1 for each caster level = 12 + 3)
+Ar'Anda's saving throw vs Slow from Yuan-ti (spell): d20 = 18 -4 spell +1 Blessed = 15, needs 10 (40% to save) -> saved
+Gerakis's saving throw vs Slow from Yuan-ti (spell): d20 = 7 -4 spell +1 Blessed = 4, needs 13 (25% to save) -> failed
+Yuan-ti gives Slowed to Thy'rokh, Gerakis, in place of the ones they had: -4 to hit, AC 4 worse, half movement and attacks, loses every other turn; ends Haste (Free Action and Protection from Paralysis prevent it)
+Thy'rokh's saving throw vs Slow from Yuan-ti (spell): d20 = 12 -4 spell +1 Blessed = 9, needs 12 (30% to save) -> failed
+Terrannus's saving throw vs Slow from Yuan-ti (spell): d20 = 2 -4 spell +1 Blessed = -1, needs 10 (40% to save) -> failed
+Yuan-ti gives Slowed to Terrannus, in place of the one it had: -4 to hit, AC 4 worse, half movement and attacks, loses every other turn; ends Haste (Free Action and Protection from Paralysis prevent it)
+Yuan-ti's turn
+Round 6: Yuan-ti 31, Yuan-ti 31, Ar'Anda 31, Tantris 30, Yuan-ti 28, Yuan-ti 27, Yuan-ti 26, Yuan-ti 25, Yuan-ti 25, Yuan-ti 25, Yuan-ti 24, Yuan-ti 22, Thy'rokh 22, Terrannus 20, Gerakis 18
+    Yuan-ti 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 193 (0-199 roll)
+    Yuan-ti 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 77 (0-199 roll)
+    Ar'Anda 31 = 20 + 9 (0-9 roll) +4 DEX -2 Slowed, tie broken by 45 (0-199 roll)
+    Tantris 30 = 20 + 8 (0-9 roll) +2 DEX
+    Yuan-ti 28 = 20 + 6 (0-9 roll) +2 DEX
+    Yuan-ti 27 = 20 + 5 (0-9 roll) +2 DEX
+    Yuan-ti 26 = 20 + 4 (0-9 roll) +2 DEX
+    Yuan-ti 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 174 (0-199 roll)
+    Yuan-ti 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 25 (0-199 roll)
+    Yuan-ti 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 20 (0-199 roll)
+    Yuan-ti 24 = 20 + 4 (0-9 roll)
+    Yuan-ti 22 = 20 + 2 (0-9 roll), tie broken by 85 (0-199 roll)
+    Thy'rokh 22 = 20 + 0 (0-9 roll) +4 DEX -2 Slowed, tie broken by 52 (0-199 roll)
+    Terrannus 20 = 20 + 0 (0-9 roll) +2 DEX -2 Slowed
+    Gerakis 18 = 20 + 0 (0-9 roll) -2 Slowed
+Yuan-ti attacks Terrannus: d20 = 4, needs 3+ (90%), hits AC 5, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 10: 1d10 = [5] +1 weapon +4 STR 18
+Yuan-ti's turn
+Yuan-ti attacks Terrannus: d20 = 10, needs 3+ (90%), hits AC -1, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 15: 1d10 = [10] +1 weapon +4 STR 18
+  Terrannus now 151/70 HP (-10)
+  Terrannus now 136/70 HP (-15)
+Yuan-ti's turn
+Yuan-ti attacks Terrannus: d20 = 13, needs 3+ (90%), hits AC -4, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 8: 1d10 = [3] +1 weapon +4 STR 18
+Yuan-ti attacks Terrannus: d20 = 13, needs 3+ (90%), hits AC -4, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 7: 1d10 = [2] +1 weapon +4 STR 18
+  Terrannus now 128/70 HP (-8)
+  Terrannus now 121/70 HP (-7)
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 20 (natural 20), hits on anything but a 1 (95%), hits AC -14, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon = 6
+  Tantris hits Ar'Anda for 8: 1d6 = [1] +3 weapon +4 STR 18
+Tantris's turn
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 9, needs 9+ -> saved
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 20 (natural 20), hits on anything but a 1 (95%), hits AC -14, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon = 6
+  Tantris hits Ar'Anda for 9: 1d6 = [2] +3 weapon +4 STR 18
+  Ar'Anda now 206/48 HP (-8)
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 7, needs 9+ -> tangled: loses its next turn
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 14, hits on anything but a 1 (95%), hits AC -6, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon, -2 cahulaks, off head at DEX 18 = 8
+  Tantris hits Ar'Anda for 8: 1d6 = [1] +3 weapon +4 STR 18
+  Ar'Anda now 197/48 HP (-9)
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 20, needs 9+ -> saved
+  Ar'Anda now 189/48 HP (-8)
+Yuan-ti attacks Thy'rokh: d20 = 4, needs 7+ (70%), hits AC 5, target AC 2 -> miss
+    THAC0 11, +2 STR = 9
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 12, needs 7+ (70%), hits AC -3, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 12: 1d10 = [7] +1 weapon +4 STR 18
+  Thy'rokh now 152/75 HP (-12)
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 15, needs 7+ (70%), hits AC -6, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 8: 1d10 = [3] +1 weapon +4 STR 18
+Yuan-ti attacks Thy'rokh: d20 = 5, needs 7+ (70%), hits AC 4, target AC 2 -> miss
+    THAC0 11, +2 STR = 9
+  Thy'rokh now 144/75 HP (-8)
+Yuan-ti attacks Gerakis: d20 = 13, hits on anything but a 1 (95%), hits AC -4, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 14: 1d10 = [9] +1 weapon +4 STR 18
+Yuan-ti's turn
+Yuan-ti attacks Gerakis: d20 = 15, hits on anything but a 1 (95%), hits AC -6, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 13: 1d10 = [8] +1 weapon +4 STR 18
+  Gerakis now 206/165 HP (-14)
+Yuan-ti attacks Thy'rokh: d20 = 20 (natural 20), needs 7+ (70%), hits AC -11, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 7: 1d10 = [2] +1 weapon +4 STR 18
+  Gerakis now 193/165 HP (-13)
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 17, needs 7+ (70%), hits AC -8, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 8: 1d10 = [3] +1 weapon +4 STR 18
+  Thy'rokh now 137/75 HP (-7)
+Yuan-ti attacks Terrannus: d20 = 1 (natural 1), needs 3+ (90%), hits AC 8, target AC 6 -> miss
+    THAC0 11, +2 STR = 9
+  Thy'rokh now 129/75 HP (-8)
+Yuan-ti's turn
+Yuan-ti attacks Terrannus: d20 = 17, needs 3+ (90%), hits AC -8, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 8: 1d10 = [3] +1 weapon +4 STR 18
+  Terrannus now 113/70 HP (-8)
+Yuan-ti's turn
+Yuan-ti attacks Terrannus: d20 = 18, needs 3+ (90%), hits AC -9, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 14: 1d10 = [9] +1 weapon +4 STR 18
+Yuan-ti attacks Terrannus: d20 = 20 (natural 20), needs 3+ (90%), hits AC -11, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 12: 1d10 = [7] +1 weapon +4 STR 18
+  Terrannus now 99/70 HP (-14)
+  Terrannus now 87/70 HP (-12)
+Yuan-ti's turn
+Magic Missile damage: 5d4 = [1 + 1 + 4 + 2 + 1] +5 = 14 (1d4+1 for each 2 caster levels (the level counted 1 higher): 5 at caster level 10)
+  Gerakis takes 14 from Magic Missile, now 179/165 HP
+Yuan-ti's turn
+Magic Missile damage: 5d4 = [2 + 4 + 1 + 2 + 3] +5 = 17 (1d4+1 for each 2 caster levels (the level counted 1 higher): 5 at caster level 10)
+  Ar'Anda takes 17 from Magic Missile, now 172/48 HP
+Thy'rokh's turn
+Chosen with Tab: Yuan-ti (70 HP), needs 19+ (10%) - Enter attacks it
+Thy'rokh attacks Yuan-ti with Bone Gythka +1 (2d4+1): d20 = 2, needs 19+ (10%), hits AC 13, target AC -4 -> miss
+    THAC0 15, +1 Blessed, -4 Slowed, +3 STR, +1 weapon, +3 mastery, -4 Piercing Strike = 15
+Thy'rokh attacks Yuan-ti with its bite (1d4+1): d20 = 11, needs 18+ (15%), hits AC 3, target AC -4 -> miss
+    THAC0 15, +1 Blessed, -4 Slowed, +3 STR, +1 off-hand and other = 14
+Terrannus's turn
+Chosen with Tab: Yuan-ti (70 HP), needs 11+ (50%) - Enter attacks it
+Terrannus attacks Yuan-ti with Longsword +1 (1d8+1): d20 = 14, needs 11+ (50%), hits AC -7, target AC -4 -> HIT
+    THAC0 12, +1 Blessed, -4 Slowed, +3 STR, +1 weapon, +4 Crusader (a warrior's THAC0) = 7
+  Terrannus hits Yuan-ti for 10: 1d8 = [2] +1 weapon +7 STR 19
+Terrannus attacks Yuan-ti: d20 = 5, needs 15+ (30%), hits AC 6, target AC -4 -> miss
+    THAC0 12, +1 Blessed, -4 Slowed, +3 STR, +1 off-hand and other = 11
+  Yuan-ti now 60/70 HP (-10)
+Gerakis's turn
+Chosen with Tab: Yuan-ti (25 HP), Obsidian Dragonsbane +4 needs 15+ (30%); Metal Longsword +1 needs 20+ (5%) - Enter attacks it
+Gerakis attacks Yuan-ti with Obsidian Dragonsbane +4 (1d8+4): d20 = 14, needs 15+ (30%), hits AC -3, target AC -4 -> miss
+    THAC0 14, +1 Blessed, -4 Slowed, +6 STR, +4 weapon, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 11
+Gerakis attacks Yuan-ti with Obsidian Dragonsbane +4 (1d8+4): d20 = 20 (natural 20), needs 15+ (30%), hits AC -9, target AC -4 -> HIT
+    THAC0 14, +1 Blessed, -4 Slowed, +6 STR, +4 weapon, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 11
+  Gerakis hits Yuan-ti for 29: 1d8 = [8] +4 weapon +2 specialized +3 Wild Fighting +12 STR 24
+  Yuan-ti now 0/70 HP (-25)
+Yuan-ti is killed
+XP for Yuan-ti (worth 3,000):
+  Ar'Anda +275 XP (+25 bonus: Preserver, INT 18; Psionicist, CON 17 WIS 18; Thief, DEX 21)
+  Terrannus +825 XP (+75 bonus: Cleric, WIS 19)
+  Thy'rokh +393 XP (+18 bonus, Fighter: STR 19)
+  Gerakis +825 XP (+75 bonus: Gladiator, STR 24)
+Chosen with Tab: Yuan-ti (70 HP), Obsidian Dragonsbane +4 needs 15+ (30%); Metal Longsword +1 needs 20+ (5%) - Enter attacks it
+Gerakis attacks Yuan-ti with Longsword +1 (1d8+1): d20 = 19, needs 20+ (5%), hits AC -3, target AC -4 -> miss
+    THAC0 14, +1 Blessed, -4 Slowed, +6 STR, +1 weapon, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+Round 7: Yuan-ti 31, Ar'Anda 31, Yuan-ti 29, Tantris 29, Yuan-ti 29, Yuan-ti 28, Yuan-ti 28, Yuan-ti 28, Yuan-ti 27, Yuan-ti 26, Yuan-ti 24, Thy'rokh 23, Terrannus 21, Gerakis 19
+    Yuan-ti 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 84 (0-199 roll)
+    Ar'Anda 31 = 20 + 9 (0-9 roll) +4 DEX -2 Slowed, tie broken by 57 (0-199 roll)
+    Yuan-ti 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 138 (0-199 roll)
+    Tantris 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 129 (0-199 roll)
+    Yuan-ti 29 = 20 + 9 (0-9 roll), tie broken by 100 (0-199 roll)
+    Yuan-ti 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 174 (0-199 roll)
+    Yuan-ti 28 = 20 + 8 (0-9 roll), tie broken by 105 (0-199 roll)
+    Yuan-ti 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 12 (0-199 roll)
+    Yuan-ti 27 = 20 + 5 (0-9 roll) +2 DEX
+    Yuan-ti 26 = 20 + 4 (0-9 roll) +2 DEX
+    Yuan-ti 24 = 20 + 2 (0-9 roll) +2 DEX
+    Thy'rokh 23 = 20 + 1 (0-9 roll) +4 DEX -2 Slowed
+    Terrannus 21 = 20 + 1 (0-9 roll) +2 DEX -2 Slowed
+    Gerakis 19 = 20 + 1 (0-9 roll) -2 Slowed
+Yuan-ti attacks Terrannus: d20 = 4, needs 3+ (90%), hits AC 5, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 15: 1d10 = [10] +1 weapon +4 STR 18
+Yuan-ti's turn
+Yuan-ti attacks Terrannus: d20 = 10, needs 3+ (90%), hits AC -1, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 10: 1d10 = [5] +1 weapon +4 STR 18
+  Terrannus now 72/70 HP (-15)
+  Terrannus now 62/70 HP (-10)
+Yuan-ti attacks Terrannus: d20 = 16, needs 3+ (90%), hits AC -7, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 15: 1d10 = [10] +1 weapon +4 STR 18
+Yuan-ti's turn
+Yuan-ti attacks Terrannus: d20 = 1 (natural 1), needs 3+ (90%), hits AC 8, target AC 6 -> miss
+    THAC0 11, +2 STR = 9
+  Terrannus now 47/70 HP (-15)
+Tantris's turn
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 7, hits on anything but a 1 (95%), hits AC -1, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon = 6
+  Tantris hits Ar'Anda for 12: 1d6 = [5] +3 weapon +4 STR 18
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 2, needs 9+ -> tangled: loses its next turn
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 16, hits on anything but a 1 (95%), hits AC -10, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon = 6
+  Tantris hits Ar'Anda for 11: 1d6 = [4] +3 weapon +4 STR 18
+  Ar'Anda now 160/48 HP (-12)
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 2, needs 9+ -> tangled: loses its next turn
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 5, hits on anything but a 1 (95%), hits AC 3, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon, -2 cahulaks, off head at DEX 18 = 8
+  Tantris hits Ar'Anda for 12: 1d6 = [5] +3 weapon +4 STR 18
+  Ar'Anda now 149/48 HP (-11)
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 13, needs 9+ -> saved
+  Ar'Anda now 137/48 HP (-12)
+Yuan-ti's turn
+Flaming Arrow damage: 5d6 = [5 + 2 + 1 + 5 + 4] = 17
+Yuan-ti attacks Terrannus: d20 = 2, needs 3+ (90%), hits AC 7, target AC 6 -> miss
+    THAC0 11, +2 STR = 9
+  Gerakis takes 17 from Flaming Arrow, now 162/165 HP
+Yuan-ti's turn
+Yuan-ti attacks Terrannus: d20 = 1 (natural 1), needs 3+ (90%), hits AC 8, target AC 6 -> miss
+    THAC0 11, +2 STR = 9
+Yuan-ti's turn
+Flaming Arrow damage: 5d6 = [3 + 4 + 3 + 3 + 6] = 19
+  Gerakis takes 19 from Flaming Arrow, now 143/165 HP
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 18, needs 7+ (70%), hits AC -9, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 7: 1d10 = [2] +1 weapon +4 STR 18
+Yuan-ti attacks Thy'rokh: d20 = 19, needs 7+ (70%), hits AC -10, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 12: 1d10 = [7] +1 weapon +4 STR 18
+  Thy'rokh now 122/75 HP (-7)
+  Thy'rokh now 110/75 HP (-12)
+Yuan-ti's turn
+Yuan-ti attacks Terrannus: d20 = 17, needs 3+ (90%), hits AC -8, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 10: 1d10 = [5] +1 weapon +4 STR 18
+Yuan-ti attacks Terrannus: d20 = 12, needs 3+ (90%), hits AC -3, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 11: 1d10 = [6] +1 weapon +4 STR 18
+  Terrannus now 37/70 HP (-10)
+  Terrannus now 26/70 HP (-11)
+Yuan-ti's turn
+Yuan-ti attacks Gerakis: d20 = 17, hits on anything but a 1 (95%), hits AC -8, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 14: 1d10 = [9] +1 weapon +4 STR 18
+Yuan-ti attacks Gerakis: d20 = 8, hits on anything but a 1 (95%), hits AC 1, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 6: 1d10 = [1] +1 weapon +4 STR 18
+  Gerakis now 129/165 HP (-14)
+  Gerakis now 123/165 HP (-6)
+Yuan-ti attacks Thy'rokh: d20 = 16, needs 7+ (70%), hits AC -7, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 8: 1d10 = [3] +1 weapon +4 STR 18
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 19, needs 7+ (70%), hits AC -10, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 6: 1d10 = [1] +1 weapon +4 STR 18
+  Thy'rokh now 102/75 HP (-8)
+  Thy'rokh now 96/75 HP (-6)
+Round 8: Yuan-ti 30, Terrannus 28, Yuan-ti 28, Yuan-ti 28, Ar'Anda 27, Yuan-ti 26, Yuan-ti 25, Yuan-ti 25, Thy'rokh 23, Yuan-ti 23, Tantris 22, Yuan-ti 22, Gerakis 20, Yuan-ti 20
+    Yuan-ti 30 = 20 + 8 (0-9 roll) +2 DEX
+    Terrannus 28 = 20 + 8 (0-9 roll) +2 DEX -2 Slowed, tie broken by 94 (0-199 roll)
+    Yuan-ti 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 93 (0-199 roll)
+    Yuan-ti 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 79 (0-199 roll)
+    Ar'Anda 27 = 20 + 5 (0-9 roll) +4 DEX -2 Slowed
+    Yuan-ti 26 = 20 + 6 (0-9 roll)
+    Yuan-ti 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 117 (0-199 roll)
+    Yuan-ti 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 112 (0-199 roll)
+    Thy'rokh 23 = 20 + 1 (0-9 roll) +4 DEX -2 Slowed, tie broken by 138 (0-199 roll)
+    Yuan-ti 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 25 (0-199 roll)
+    Tantris 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 195 (0-199 roll)
+    Yuan-ti 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 171 (0-199 roll)
+    Gerakis 20 = 20 + 2 (0-9 roll) -2 Slowed, tie broken by 187 (0-199 roll)
+    Yuan-ti 20 = 20 + 0 (0-9 roll), tie broken by 37 (0-199 roll)
+Yuan-ti attacks Gerakis: d20 = 15, hits on anything but a 1 (95%), hits AC -6, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 11: 1d10 = [6] +1 weapon +4 STR 18
+Yuan-ti's turn
+Yuan-ti attacks Gerakis: d20 = 19, hits on anything but a 1 (95%), hits AC -10, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 11: 1d10 = [6] +1 weapon +4 STR 18
+  Gerakis now 112/165 HP (-11)
+  Gerakis now 101/165 HP (-11)
+Terrannus's turn
+Chosen with Tab: Yuan-ti (60 HP), needs 11+ (50%) - Enter attacks it
+Terrannus attacks Yuan-ti with Longsword +1 (1d8+1): d20 = 16, needs 11+ (50%), hits AC -9, target AC -4 -> HIT
+    THAC0 12, +1 Blessed, -4 Slowed, +3 STR, +1 weapon, +4 Crusader (a warrior's THAC0) = 7
+  Terrannus hits Yuan-ti for 9: 1d8 = [1] +1 weapon +7 STR 19
+Terrannus attacks Yuan-ti: d20 = 2, needs 15+ (30%), hits AC 9, target AC -4 -> miss
+    THAC0 12, +1 Blessed, -4 Slowed, +3 STR, +1 off-hand and other = 11
+  Yuan-ti now 51/70 HP (-9)
+Yuan-ti attacks Terrannus: d20 = 1 (natural 1), needs 3+ (90%), hits AC 8, target AC 6 -> miss
+    THAC0 11, +2 STR = 9
+Yuan-ti's turn
+Yuan-ti attacks Terrannus: d20 = 2, needs 3+ (90%), hits AC 7, target AC 6 -> miss
+    THAC0 11, +2 STR = 9
+Yuan-ti attacks Thy'rokh: d20 = 8, needs 7+ (70%), hits AC 1, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 9: 1d10 = [4] +1 weapon +4 STR 18
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 1 (natural 1), needs 7+ (70%), hits AC 8, target AC 2 -> miss
+    THAC0 11, +2 STR = 9
+  Thy'rokh now 87/75 HP (-9)
+Yuan-ti's turn
+Magic Missile damage: 5d4 = [1 + 2 + 4 + 2 + 4] +5 = 18 (1d4+1 for each 2 caster levels (the level counted 1 higher): 5 at caster level 10)
+Yuan-ti attacks Terrannus: d20 = 13, needs 3+ (90%), hits AC -4, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 12: 1d10 = [7] +1 weapon +4 STR 18
+  Ar'Anda takes 18 from Magic Missile, now 119/48 HP
+Yuan-ti's turn
+Yuan-ti attacks Terrannus: d20 = 19, needs 3+ (90%), hits AC -10, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 6: 1d10 = [1] +1 weapon +4 STR 18
+  Terrannus now 14/70 HP (-12)
+  Terrannus now 8/70 HP (-6)
+Yuan-ti's turn
+Yuan-ti attacks Terrannus: d20 = 9, needs 3+ (90%), hits AC 0, target AC 6 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Terrannus for 8: 1d10 = [3] +1 weapon +4 STR 18
+  Terrannus now 0/70 HP (-8)
+Yuan-ti attacks Thy'rokh: d20 = 1 (natural 1), needs 7+ (70%), hits AC 8, target AC 2 -> miss
+    THAC0 11, +2 STR = 9
+Terrannus falls Out Cold, bleeding at 0 HP (dies at -10)
+Thy'rokh's turn
+Chosen with Tab: Yuan-ti (70 HP), needs 19+ (10%) - Enter attacks it
+Thy'rokh attacks Yuan-ti with Bone Gythka +1 (2d4+1): d20 = 1 (natural 1), needs 19+ (10%), hits AC 14, target AC -4 -> miss
+    THAC0 15, +1 Blessed, -4 Slowed, +3 STR, +1 weapon, +3 mastery, -4 Piercing Strike = 15
+Thy'rokh attacks Yuan-ti with its bite (1d4+1): d20 = 5, needs 18+ (15%), hits AC 9, target AC -4 -> miss
+    THAC0 15, +1 Blessed, -4 Slowed, +3 STR, +1 off-hand and other = 14
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 5, needs 7+ (70%), hits AC 4, target AC 2 -> miss
+    THAC0 11, +2 STR = 9
+Yuan-ti attacks Thy'rokh: d20 = 5, needs 7+ (70%), hits AC 4, target AC 2 -> miss
+    THAC0 11, +2 STR = 9
+Tantris's turn
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 19, hits on anything but a 1 (95%), hits AC -13, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon = 6
+  Tantris hits Ar'Anda for 11: 1d6 = [4] +3 weapon +4 STR 18
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 9, needs 9+ -> saved
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 8, hits on anything but a 1 (95%), hits AC -2, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon = 6
+  Tantris hits Ar'Anda for 12: 1d6 = [5] +3 weapon +4 STR 18
+  Ar'Anda now 108/48 HP (-11)
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 15, needs 9+ -> saved
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 8, hits on anything but a 1 (95%), hits AC 0, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon, -2 cahulaks, off head at DEX 18 = 8
+  Tantris hits Ar'Anda for 8: 1d6 = [1] +3 weapon +4 STR 18
+  Ar'Anda now 96/48 HP (-12)
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 19, needs 9+ -> saved
+  Ar'Anda now 88/48 HP (-8)
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 8, needs 7+ (70%), hits AC 1, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 13: 1d10 = [8] +1 weapon +4 STR 18
+Yuan-ti attacks Thy'rokh: d20 = 19, needs 7+ (70%), hits AC -10, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 15: 1d10 = [10] +1 weapon +4 STR 18
+  Thy'rokh now 74/75 HP (-13)
+  Thy'rokh now 59/75 HP (-15)
+Gerakis's turn
+Chosen with Tab: Yuan-ti (70 HP), Obsidian Dragonsbane +4 needs 15+ (30%); Metal Longsword +1 needs 20+ (5%) - Enter attacks it
+Gerakis attacks Yuan-ti with Obsidian Dragonsbane +4 (1d8+4): d20 = 11, needs 15+ (30%), hits AC 0, target AC -4 -> miss
+    THAC0 14, +1 Blessed, -4 Slowed, +6 STR, +4 weapon, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 11
+Gerakis attacks Yuan-ti with Obsidian Dragonsbane +4 (1d8+4): d20 = 16, needs 15+ (30%), hits AC -5, target AC -4 -> HIT
+    THAC0 14, +1 Blessed, -4 Slowed, +6 STR, +4 weapon, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 11
+  Gerakis hits Yuan-ti for 22: 1d8 = [1] +4 weapon +2 specialized +3 Wild Fighting +12 STR 24
+Gerakis attacks Yuan-ti with Longsword +1 (1d8+1): d20 = 3, needs 20+ (5%), hits AC 13, target AC -4 -> miss
+    THAC0 14, +1 Blessed, -4 Slowed, +6 STR, +1 weapon, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+  Yuan-ti now 48/70 HP (-22)
+Yuan-ti's turn
+Yuan-ti gives Slowed to Terrannus, in place of the one it had: -4 to hit, AC 4 worse, half movement and attacks, loses every other turn; ends Haste (Free Action and Protection from Paralysis prevent it)
+    Slow lasts 15 rounds (caster level 12: 1 for each caster level = 12 + 3)
+Yuan-ti gives Slowed to Thy'rokh, in place of the one it had: -4 to hit, AC 4 worse, half movement and attacks, loses every other turn; ends Haste (Free Action and Protection from Paralysis prevent it)
+Thy'rokh's saving throw vs Slow from Yuan-ti (spell): d20 = 8 -4 spell +1 Blessed = 5, needs 12 (30% to save) -> failed
+Gerakis's saving throw vs Slow from Yuan-ti (spell): d20 = 6 -4 spell +1 Blessed = 3, needs 13 (25% to save) -> failed
+Yuan-ti gives Slowed to Gerakis, in place of the one it had: -4 to hit, AC 4 worse, half movement and attacks, loses every other turn; ends Haste (Free Action and Protection from Paralysis prevent it)
+Ar'Anda's saving throw vs Slow from Yuan-ti (spell): d20 = 1 (natural 1) -> failed
+Yuan-ti gives Slowed to Ar'Anda, in place of the one it had: -4 to hit, AC 4 worse, half movement and attacks, loses every other turn; ends Haste (Free Action and Protection from Paralysis prevent it)
+Round 9: Yuan-ti 31, Yuan-ti 30, Yuan-ti 30, Yuan-ti 30, Yuan-ti 29, Thy'rokh 28, Ar'Anda 28, Tantris 26, Yuan-ti 26, Yuan-ti 25, Yuan-ti 24, Yuan-ti 22, Gerakis 19
+    Yuan-ti 31 = 20 + 9 (0-9 roll) +2 DEX
+    Yuan-ti 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 192 (0-199 roll)
+    Yuan-ti 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 189 (0-199 roll)
+    Yuan-ti 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 177 (0-199 roll)
+    Yuan-ti 29 = 20 + 7 (0-9 roll) +2 DEX
+    Thy'rokh 28 = 20 + 6 (0-9 roll) +4 DEX -2 Slowed, tie broken by 121 (0-199 roll)
+    Ar'Anda 28 = 20 + 6 (0-9 roll) +4 DEX -2 Slowed, tie broken by 17 (0-199 roll)
+    Tantris 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 128 (0-199 roll)
+    Yuan-ti 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 18 (0-199 roll)
+    Yuan-ti 25 = 20 + 5 (0-9 roll)
+    Yuan-ti 24 = 20 + 4 (0-9 roll)
+    Yuan-ti 22 = 20 + 0 (0-9 roll) +2 DEX
+    Gerakis 19 = 20 + 1 (0-9 roll) -2 Slowed
+Terrannus bleeds, now at -1
+Yuan-ti attacks Gerakis: d20 = 10, hits on anything but a 1 (95%), hits AC -1, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 14: 1d10 = [9] +1 weapon +4 STR 18
+Yuan-ti's turn
+Yuan-ti attacks Gerakis: d20 = 9, hits on anything but a 1 (95%), hits AC 0, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 6: 1d10 = [1] +1 weapon +4 STR 18
+  Gerakis now 87/165 HP (-14)
+Yuan-ti attacks Thy'rokh: d20 = 2, needs 7+ (70%), hits AC 7, target AC 2 -> miss
+    THAC0 11, +2 STR = 9
+  Gerakis now 81/165 HP (-6)
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 3, needs 7+ (70%), hits AC 6, target AC 2 -> miss
+    THAC0 11, +2 STR = 9
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 3, needs 7+ (70%), hits AC 6, target AC 2 -> miss
+    THAC0 11, +2 STR = 9
+Yuan-ti attacks Thy'rokh: d20 = 7, needs 7+ (70%), hits AC 2, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 14: 1d10 = [9] +1 weapon +4 STR 18
+  Thy'rokh now 45/75 HP (-14)
+Yuan-ti attacks Thy'rokh: d20 = 19, needs 7+ (70%), hits AC -10, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 10: 1d10 = [5] +1 weapon +4 STR 18
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 11, needs 7+ (70%), hits AC -2, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 8: 1d10 = [3] +1 weapon +4 STR 18
+  Thy'rokh now 35/75 HP (-10)
+Yuan-ti attacks Thy'rokh: d20 = 9, needs 7+ (70%), hits AC 0, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 7: 1d10 = [2] +1 weapon +4 STR 18
+  Thy'rokh now 27/75 HP (-8)
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 19, needs 7+ (70%), hits AC -10, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 15: 1d10 = [10] +1 weapon +4 STR 18
+  Thy'rokh now 20/75 HP (-7)
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 13, hits on anything but a 1 (95%), hits AC -7, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon = 6
+  Tantris hits Ar'Anda for 12: 1d6 = [5] +3 weapon +4 STR 18
+  Thy'rokh now 5/75 HP (-15)
+Tantris's turn
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 4, needs 9+ -> tangled: loses its next turn
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 12, hits on anything but a 1 (95%), hits AC -6, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon = 6
+  Tantris hits Ar'Anda for 10: 1d6 = [3] +3 weapon +4 STR 18
+  Ar'Anda now 76/48 HP (-12)
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 16, needs 9+ -> saved
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 10, hits on anything but a 1 (95%), hits AC -2, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon, -2 cahulaks, off head at DEX 18 = 8
+  Tantris hits Ar'Anda for 10: 1d6 = [3] +3 weapon +4 STR 18
+  Ar'Anda now 66/48 HP (-10)
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 20, needs 9+ -> saved
+  Ar'Anda now 56/48 HP (-10)
+Yuan-ti's turn
+Yuan-ti attacks Thy'rokh: d20 = 9, needs 7+ (70%), hits AC 0, target AC 2 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Thy'rokh for 6: 1d10 = [1] +1 weapon +4 STR 18
+  Thy'rokh now 0/75 HP (-5)
+Yuan-ti attacks Gerakis: d20 = 9, hits on anything but a 1 (95%), hits AC 0, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 9: 1d10 = [4] +1 weapon +4 STR 18
+Thy'rokh falls Out Cold, bleeding at -1 HP (dies at -10)
+  Gerakis now 72/165 HP (-9)
+Yuan-ti's turn
+Yuan-ti's turn
+Flaming Arrow damage: 5d6 = [2 + 1 + 3 + 2 + 3] = 11
+  Gerakis takes 11 from Flaming Arrow, now 61/165 HP
+Yuan-ti's turn
+Yuan-ti attacks Gerakis: d20 = 15, hits on anything but a 1 (95%), hits AC -6, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 8: 1d10 = [3] +1 weapon +4 STR 18
+Yuan-ti attacks Gerakis: d20 = 4, hits on anything but a 1 (95%), hits AC 5, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 13: 1d10 = [8] +1 weapon +4 STR 18
+  Gerakis now 53/165 HP (-8)
+  Gerakis now 40/165 HP (-13)
+Blessed ends on Ar'Anda, Terrannus, Thy'rokh, Gerakis
+Round 10: Yuan-ti 31, Ar'Anda 30, Tantris 30, Yuan-ti 29, Yuan-ti 28, Yuan-ti 26, Yuan-ti 25, Yuan-ti 25, Yuan-ti 22, Yuan-ti 21, Yuan-ti 20, Gerakis 18
+    Yuan-ti 31 = 20 + 9 (0-9 roll) +2 DEX
+    Ar'Anda 30 = 20 + 8 (0-9 roll) +4 DEX -2 Slowed, tie broken by 158 (0-199 roll)
+    Tantris 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 34 (0-199 roll)
+    Yuan-ti 29 = 20 + 7 (0-9 roll) +2 DEX
+    Yuan-ti 28 = 20 + 6 (0-9 roll) +2 DEX
+    Yuan-ti 26 = 20 + 4 (0-9 roll) +2 DEX
+    Yuan-ti 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 179 (0-199 roll)
+    Yuan-ti 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 87 (0-199 roll)
+    Yuan-ti 22 = 20 + 0 (0-9 roll) +2 DEX
+    Yuan-ti 21 = 20 + 1 (0-9 roll)
+    Yuan-ti 20 = 20 + 0 (0-9 roll)
+    Gerakis 18 = 20 + 0 (0-9 roll) -2 Slowed
+Terrannus bleeds, now at -2
+Thy'rokh bleeds, now at -2
+Yuan-ti attacks Gerakis: d20 = 9, hits on anything but a 1 (95%), hits AC 0, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 8: 1d10 = [3] +1 weapon +4 STR 18
+Yuan-ti's turn
+Yuan-ti attacks Gerakis: d20 = 2, hits on anything but a 1 (95%), hits AC 7, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 15: 1d10 = [10] +1 weapon +4 STR 18
+  Gerakis now 32/165 HP (-8)
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 4, hits on anything but a 1 (95%), hits AC 2, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon = 6
+  Tantris hits Ar'Anda for 12: 1d6 = [5] +3 weapon +4 STR 18
+  Gerakis now 17/165 HP (-15)
+Tantris's turn
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 8, needs 9+ -> tangled: loses its next turn
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 14, hits on anything but a 1 (95%), hits AC -8, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon = 6
+  Tantris hits Ar'Anda for 13: 1d6 = [6] +3 weapon +4 STR 18
+  Ar'Anda now 44/48 HP (-12)
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 1, needs 9+ -> tangled: loses its next turn
+Tantris attacks Ar'Anda with Bone Cahulaks +3 (1d6+3): d20 = 8, hits on anything but a 1 (95%), hits AC 0, target AC 8 -> HIT
+    THAC0 11, +2 STR, +3 weapon, -2 cahulaks, off head at DEX 18 = 8
+  Tantris hits Ar'Anda for 10: 1d6 = [3] +3 weapon +4 STR 18
+  Ar'Anda now 31/48 HP (-13)
+    Tantris's cahulaks tangle Ar'Anda? Save against petrification: d20 = 17, needs 9+ -> saved
+  Ar'Anda now 21/48 HP (-10)
+Yuan-ti's turn
+Yuan-ti attacks Gerakis: d20 = 7, hits on anything but a 1 (95%), hits AC 2, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 9: 1d10 = [4] +1 weapon +4 STR 18
+Yuan-ti attacks Gerakis: d20 = 16, hits on anything but a 1 (95%), hits AC -7, target AC 10 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Gerakis for 12: 1d10 = [7] +1 weapon +4 STR 18
+  Gerakis now 8/165 HP (-9)
+  Gerakis now 0/165 HP (-8)
+Yuan-ti attacks Ar'Anda: d20 = 17, hits on anything but a 1 (95%), hits AC -8, target AC 8 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Ar'Anda for 11: 1d10 = [6] +1 weapon +4 STR 18
+Yuan-ti's turn
+Gerakis falls Out Cold, bleeding at -4 HP (dies at -10)
+Yuan-ti attacks Ar'Anda: d20 = 2, hits on anything but a 1 (95%), hits AC 7, target AC 8 -> HIT
+    THAC0 11, +2 STR = 9
+  Yuan-ti hits Ar'Anda for 6: 1d10 = [1] +1 weapon +4 STR 18
+  Ar'Anda now 10/48 HP (-11)
+  Ar'Anda now 4/48 HP (-6)
+Yuan-ti's turn
+Yuan-ti attacks Ar'Anda from behind: d20 = 7, hits on anything but a 1 (95%), hits AC 0, target AC 13 -> HIT
+    THAC0 11, +2 from behind, +2 STR = 7
+  Yuan-ti hits Ar'Anda for 7: 1d10 = [2] +1 weapon +4 STR 18
+  Ar'Anda now 0/48 HP (-4)
+Ar'Anda falls Out Cold, bleeding at -3 HP (dies at -10)
+Fight lost, with the whole party down: 10 rounds, 1 kill; the party dealt 111 damage and took 966
+    Thy'rokh: 0 of 4 attacks hit, took 240
+    Gerakis: 3 of 10 attacks hit, 75 dealt, 1 kill, took 240
+    Terrannus: 2 of 4 attacks hit, 19 dealt, took 246
+    Ar'Anda: 1 of 2 attacks hit, 17 dealt, took 240
