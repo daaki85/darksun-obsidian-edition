@@ -23,7 +23,7 @@ from typing import Dict, Sequence, Tuple
 
 from . import areastory, arms, game, gpl, icons, itemgate, messengers, quests, worldgear
 from .kalzith import _Script
-from .pensasks import FILLER, GIVE_XP, GOTO, LONGEST, NARRATES, PARTY, PORTRAIT, QUEST_SOUND, SOUND, TAKE, Ask, with_asks
+from .pensasks import FILLER, GOTO, LONGEST, NARRATES, PARTY, PORTRAIT, TAKE, Ask, reward, with_asks
 
 BLANK, SKULLS, TEAR = 1334, (2634, 2050), 1603
 SWORD_2_VALUE = arms.SWORD_VALUE + worldgear.PLUS_VALUE
@@ -79,13 +79,6 @@ def _yes() -> tuple:
 
 def _take(s: _Script, obj: int) -> None:
     s.op(TAKE, ("n", 1), ("n", -obj), ("n", PARTY), ("n", 9999))
-
-
-def reward(s: _Script, xp: int) -> None:
-    s.say(f"Each party member receives {xp:,} experience points!", NARRATES)
-    s.op(SOUND, ("n", QUEST_SOUND))
-    s.page()
-    s.op(GIVE_XP, ("n", PARTY), ("n", xp))
 
 
 # (a query's last value runs on to the next bracket: nothing may follow it inside the bracket)

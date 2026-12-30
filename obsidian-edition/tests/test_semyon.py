@@ -57,6 +57,10 @@ class AskedOnceTests(unittest.TestCase):
         self.assertEqual(ops[award].args, [("n", 32766), ("n", semyon.FOUND_XP)])
         start = max(i for i in range(award) if ops[i].code == 0x15)  # (the reply's own subroutine)
         before = ops[start:award]
+        codes = [op.code for op in before]
+        box = codes.index(0x2A)  # (the narration's box, with no portrait: nobody's words)
+        self.assertNotIn(0x54, codes[box:])
+        self.assertIn("Each party member receives 250", "".join(gpl.strings(before[box:])))
         self.assertIn((0x5D, [("n", 53)]), [(op.code, op.args) for op in before])
         self.assertIn(("var", 0x0A, messengers.LONG), [op.args[1] for op in before if op.code == 0x16])
         self.assertEqual((ops[award + 1].code, ops[award + 1].args), (0x54, [("n", semyon.PORTRAIT)]))

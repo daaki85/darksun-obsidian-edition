@@ -64,6 +64,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **New**: once a party member carries Thornwall, telling Semyon in the slave pens pays each member 250 experience points, with the sound of a
   finished quest. It pays once, also in a save where he was told before, and the reply is gone after.
 - **Changed**: the Journal's quest "The guards' crate" stays open until Semyon has been told.
+- **Fixed**: the words of a reward in the middle of a talk stood under the speaker's portrait. They have the game's stone sun, as its own quests'
+  do: Dinos's vulture and the Tari Guardian's skull as well (`pensasks.reward`).
 
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
 
