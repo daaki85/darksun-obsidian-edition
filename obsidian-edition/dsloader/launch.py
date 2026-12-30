@@ -1201,7 +1201,7 @@ def _make_copies(game_dir: str, source: str, made_from: tuple, chosen: dict, on:
         except (gamepatch.PatchError, OSError) as e:
             return str(e), None
     begin()  # (a build's own files are all there now: nothing below writes the program again)
-    from . import areas, combatlog, isles, kraxis, owncolors, paints, shines
+    from . import areas, colors, combatlog, isles, kraxis, owncolors, paints, shines
     pair = None
     objects_ok, new_objects, kalzith_object = False, (), False
     try:
@@ -1315,6 +1315,7 @@ def _make_copies(game_dir: str, source: str, made_from: tuple, chosen: dict, on:
     sunshade.write("sl", game_dir, DOS_DIR)
     paints.write(DOS_DIR, game_dir)
     combatlog.write_colors(DOS_DIR)
+    colors.write(DOS_DIR, game_dir, False)
     LEFT_OUT.extend(areas.LEFT_OUT)
     return None, bool(lantern_slot)
 
