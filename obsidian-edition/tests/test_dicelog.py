@@ -929,6 +929,14 @@ class SaveTests(unittest.TestCase):
                 log._float_hp(0, 5, False, 1.0)  # (rest, a druid's change of shape)
             self.assertEqual(out, expect)
 
+    def test_a_last_blow_floats_whole(self):
+        """The game's burst said 16 and the number after it 6, the hit points the Templar had left."""
+        log = make_game()
+        log._hits = {STALKER: {"hits": [9, 7]}}
+        self.assertEqual(log._last_blow(STALKER, 6), 16)
+        log._hits, log._last_damage = {}, (FIREBALL, 22)
+        self.assertEqual((log._last_blow(STALKER, 6), log._last_blow(STALKER, 22)), (0, 22))
+
     def test_a_trap_s_spell_is_from_a_trap(self):
         line = make_game()._save_line(0x29, 0x3F, FIREBALL, 5, 13, 15, 14)
         self.assertTrue(line.startswith("Mountain Stalker's saving throw vs Fireball from a trap (spell): d20 = 13"), line)

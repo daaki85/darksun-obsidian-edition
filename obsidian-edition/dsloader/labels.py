@@ -53,7 +53,7 @@ RESULT_INK = (200, 170, 255)  # (what came of a spell: "Slow: saved", "Paralyzed
 EDGE = (12, 8, 4)
 MARK = 8 + ROW * (HEIGHT_MOST - 1) + 14  # a passing label's mark in its slot, for Recompiled: its kind, its tenths of a second
 MARKED_MOST = (ROW - 2) * 8  # (its width at most: the mark is past it)
-WORD, NUMBER, NONE = 1, 2, 255  # (its kinds; NONE takes all of them off)
+WORD, NUMBER, COUNT, NONE = 1, 2, 3, 255  # (its kinds; a COUNT takes the last one's place over its figure, NONE takes all of them off)
 TAKEN = 0x80            # (in the tenths: Recompiled has it, and the slot is free)
 TAKEN_WITHIN = 0.5      # seconds a marked label waits to be taken: past it, the program doesn't
 NUMBER_LATE = 0.3       # ... a number starts after its blow there (NUMBER_AFTER_US)
@@ -209,7 +209,7 @@ class Labels:
         if not self.on or self.font is None or tsr_hdr is None or thing is None or thing < 0 or not text:
             return
         seconds = MOVING_FOR["charge" if priority else "number" if number else "miss" if text == MISS else "word"]
-        mark = (NUMBER if number else WORD, seconds) if self.recompiled else None
+        mark = (NUMBER if number else COUNT if priority else WORD, seconds) if self.recompiled else None
         if self.recompiled and self.moves is not False:
             self._waiting.append((now, thing, text, colour, mark[0], seconds, priority))
             self._pump(guest, tsr_hdr, now)

@@ -751,7 +751,7 @@ right, bottom, target, key), and a target of 8000h + n asks for the view `ask(n)
 - **On Dark Sun Recompiled** a passing label has a mark in its mask's last row (`labels.MARK`: its kind, its tenths of a second). The program
   keeps it from then on (`runtime/fight_text.c`: up to 12, rising, pushed up by newer ones over the same figure, fading) and sets 80h in the
   tenths; the Loader then frees the slot (`Labels._pump`). A mark not taken in half a second means an older program or another screen: the
-  labels then stand in their slots as in DOSBox, and no damage is sent until one is taken again.
+  labels then stand in their slots as in DOSBox until one is taken again. A cure's number, cast from the USE screen, waits so for the map.
 - **The Loader's side** (`labels.py`). Each label is drawn in the game's font,
   its ink with a dark edge a pixel round it (the colours nearest gold or
   light grey and near black in the palette DSCLOG last read), as a one-bit

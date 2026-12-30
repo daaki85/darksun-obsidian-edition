@@ -2012,6 +2012,7 @@ class DiceLog:
                                 menuwindow.WORLD_MAP: worldmapscreen, menuwindow.KEYS: keysscreen}[button])
 
     def _lines(self, show_all: bool, now: Optional[float]) -> List[str]:
+        self._by_the_clock = now is None
         now = time.monotonic() if now is None else now
         out: List[str] = []
         missed = self.missed
@@ -3268,7 +3269,10 @@ class DiceLog:
                 out.append(f"  {who} {left}, was {before}/{most_was}")
                 self._hits.pop(index, None)  # (hits waiting on the old record's HP: none of the new one's)
                 continue
-            self._float_hp(combatant, hp - before, not changed and not up and not self._rest_cures.get(combatant)
+            changed_by = hp - before
+            if hp <= 0 < before:  # (a last blow is the whole of what it did, as the game's burst has it, not what was left)
+                changed_by = -self._last_blow(index, before - hp)
+            self._float_hp(combatant, changed_by, not changed and not up and not self._rest_cures.get(combatant)
                            and (spell_on or hp - before > 1 and g.in_combat()), now)
             poison = self._poison_taken(index, max(before - hp, 0), now)
             if poison:  # (a Poisoner's poison on a helpless target, alone or with hits after it)
@@ -3318,6 +3322,14 @@ class DiceLog:
                 out.append(f"  {who} {left} (+{hp - before})")
         self._hp, self._hp_who = current, seen_who
         return out + self.unhurt(now)
+
+    def _last_blow(self, index: int, lost: int) -> int:
+        """What the blow that took creature INDEX's last LOST hit points did: its weapon hits still waiting for the fall, in all;
+        a spell's only when it was no more than that, else 0 (its save and protections aren't known here)."""
+        hits = (self._hits.get(index) or {}).get("hits") or []
+        if hits:
+            return max(sum(hits), lost)
+        return 0 if self._last_damage is not None and self._last_damage[1] > lost else lost
 
     def _forget_destroyed(self, index: Optional[int] = None) -> None:
         """A creature destroyed outright no longer waited on (INDEX), or none (a fight over, a game loaded)."""
@@ -4875,6 +4887,7 @@ class DiceLog:
         """How much floats over figures: one of FLOATING."""
         self.floating_names, self.floating_results = level != FLOATING_OFF, level == FLOATING_ALL
 
+    _by_the_clock = False  # (_lines' time is the clock's, not a test's)
     _told_at = 0.0  # (the time of the pass whose rolls are being told: describe, flush)
     floating_results = False  # (__init__ and the settings set it)
 
@@ -4902,6 +4915,8 @@ class DiceLog:
         if not self.floating_names or self.tsr_hdr is None or self.quicksave.load_up:
             return
         self._float_font()
+        if self._by_the_clock:  # (a pass that reads much for the first time can last longer than the text: from now on, not from its start)
+            now = time.monotonic()
         try:
             self._labels.recompiled = recompiled(self.game.guest)
             self._labels.show(self.game.guest, self.tsr_hdr, thing, text, colour, now, priority, number)

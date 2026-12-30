@@ -86,6 +86,20 @@ class LabelTests(unittest.TestCase):
         self.assertEqual(guest.writes, [])
         log._big.update.assert_called_once()  # (the rules' tables go on)
 
+    def test_a_slow_pass_does_not_eat_a_text(self):
+        """The first spell after a start: the pass took longer than its texts last, and they were off before they were seen."""
+        guest = Guest()
+        log = object.__new__(dicelog.DiceLog)
+        log.__dict__.update(tsr_hdr=HDR, floating_names=True, game=mock.Mock(guest=guest), _labels=labels.Labels(), _labels_font_tried=True,
+                            quicksave=mock.Mock(load_up=False), _by_the_clock=True)
+        log._labels.font = Font()
+        with mock.patch.object(dicelog.time, "monotonic", return_value=13.0):
+            log._float(5, "Slow", labels.RESULT_INK, 10.0)
+        log._labels.tick(guest, HDR, 13.1)
+        self.assertTrue(slot(guest, 0)[0])
+        log._labels.tick(guest, HDR, 13.0 + labels.SHOW_FOR)
+        self.assertFalse(slot(guest, 0)[0])
+
     def test_show_and_tick(self):
         """A label's slot: its number written last (DSCLOG never puts a half-written one); the same
         text over the same figure kept longer; a full set's oldest taken; gone when its time is up."""
