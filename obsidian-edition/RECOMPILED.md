@@ -220,6 +220,10 @@ leave a switch alone, the program goes by its own settings file, `dsun.ini`.
   their colours. It needs **Full color light**.
 - **Richer map colors**: lava and fires glow, deep water is darker, cliffs look taller, and sand and stone vary a little in colour. Nothing
   changes its shape or place. It needs **Full color light**.
+- **Moving shadows**: outdoors, shadows follow the clock. They are long and point left in the morning, short at noon, and long and to the
+  right by evening. One moon casts soft shadows until midnight, and another from 3:00 until dawn. Shadows drawn as part of a picture, such as
+  a wagon's, stay as they are. Switched off, every shadow stays where the games put it. It needs **Full color light** and
+  [**Day and night**](FEATURES.md#day-and-night).
 - **Map zoom at the start** (the last one used): 2x, 3x, 4x or 5x. The wheel still zooms while you play.
 - **Wake of the Ravager's map edge** (every frame): how often the outer part of the sequel's map is drawn. If the map runs slowly on your
   computer, choose 20 or 15 times a second.

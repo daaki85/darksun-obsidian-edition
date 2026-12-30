@@ -314,6 +314,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `ravportraits.py` | the sequel's talk portraits at Shattered Lands' size: the touched-up 32×32 faces bundled in `ravager-talk-faces.zip` (a picture chunk a PORT, named by its number, as `inventory-garments.zip`'s layers; `python -m dsloader.ravportraits import PICTURES` puts 32×32 indexed PNGs in; a face not in it made smaller at the start) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravshine.py` | the sequel's magic items' shine | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
 | `ravicons.py` | the sequel's item pictures made to match Shattered Lands' (`ravager-item-icons.txt`, its redraws) | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
+| `sunshade.py` | what lets Dark Sun Recompiled's shadows follow the clock: `SUNSHADE.DAT` (the sequel's `SUNSHAD2.DAT`) and the hour's record | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `ravglow.py` | magic items glowing alike in both games | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
 
 **The area editor and the Grey Isles**

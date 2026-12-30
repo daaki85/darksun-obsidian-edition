@@ -64,6 +64,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Moving shadows** (branch `claude/moving-shadows`; for the release after 3.0.5)
+
+- **New: outdoor shadows follow the clock on Dark Sun Recompiled** (both games): the sun's by day, one moon's in the evening and one's before dawn.
+  An Options switch, **Moving shadows**, turns them off. DOSBox keeps the shadows it had.
+- **Dev**: `sunshade.py` writes `SUNSHADE.DAT` (Wake: `SUNSHAD2.DAT`) at each start and tells the hour at FFFE8h; `tests/test_sunshade.py`.
+
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
 **Five Loader faults** (both games, branch `claude/loader-tab-text-faults`; issues 1969, 1971, 1972, 1973 and the first point of 1974, from Codex)
