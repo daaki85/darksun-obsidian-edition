@@ -171,8 +171,10 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Slig is killed` | The XP come on a line below. Some kills give none. |
 | `Fight over: 3 rounds, 4 kills; the party dealt 61 damage and took 19` | What the whole fight came to, spells too. Only hit points that were really lost count. The lines below it have each member's part. In the arena every wave has a summary of its own. |
 | `    Seneca: 2 of 2 attacks hit, 30 dealt, 1 kill` | One member's part of the fight: hits, damage and kills. |
-| `XP: Gerakis +67, K'ratchek +22, ... (for Slig 270)` | Each member's share of the award. |
-| `XP: Dag +137 (+12 for Fighter, STR 17) (for Mountain Stalker 500)` | 12 of the points are the bonus for a high score, which goes to one of Dag's classes. |
+| `XP for Slig (worth 270):` | The kills the XP is for, and what they are worth. `Slig x2 (worth 540)` is two of them. For a quest or a find the line is `XP gained:`. |
+| `  Gerakis +67 XP` | Each member's share, on a line of its own. |
+| `  Dag +137 XP (+12 bonus: Fighter, STR 17)` | 12 of the 137 are the bonus for a high score, which goes to one of Dag's classes. The combat log in the game shows only `Dag +137 (+12 bonus)`. |
+| `  Mirch +105 XP (+5 bonus, Fighter: STR 18)` | Mirch is a Fighter/Thief, and only the Fighter earned the bonus. The combat log names the class at its Detail setting. A character has one XP total, so both classes still get the 105. |
 | `Lex's XP held at the cap: 374,999 (749,999 shared by 2 classes); 15 not counted` | Lex has reached the most XP that count. The last number is what was lost. |
 | `Cilla is now a 3rd level Ranger` | Cilla has gained a level in this class. |
 | `Dag changes class from Gladiator to Preserver (1st level)` | Dag learns the new class from its 1st level on. |

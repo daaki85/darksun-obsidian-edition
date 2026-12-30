@@ -1999,6 +1999,9 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   `openshop.sh`. In `selling-junk-user` Gerakis (CHA 14) leads, prices as the game's; Cermak (CHA
   18, 7,108) 5% off. **Escape on Kalzith's shop goes back into his talk and says Farewell**; his
   talk after that differs and `openshop.sh` then fails (the eye left up): load the save again.
+- **What a trader says after the shop** (logs/2026-12-30-words-after-a-shop.md): look at the talk's box once the shop closes, in DOSBox and on
+  Recompiled's wide view. The shop wipes the box, so a script silent after it leaves it empty. The log has the ways to Kel sold out, Wake's
+  road traders and the jann's leader from any save.
 - **A stack in a shop, both games** (logs/2026-12-02-shop-stack-price.md): a stack is an item whose type
   stacks (SL's type +0Fh bit 2, arrows type 62; the sequel's +0Bh bit 2, type 6 one of them), its count at
   +2. To sell one, a party item made one in memory (count and price written; `setitem.py ITEM 62` in SL);

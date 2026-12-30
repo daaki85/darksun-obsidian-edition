@@ -3812,7 +3812,7 @@ class DiceLog:
         title, self._at_title = self._at_title, self.game._word(quicksave.SCREEN_IS) == quicksave.AT_TITLE
         if title and not self._at_title:
             # A game loaded from the title menu, after a lost fight or RESTART: the clock is 0 there, so it never went back, and the
-            # party's names are the same (the loss of XP was told as "XP: Tezral -550", and the area autosaved again)
+            # party's names are the same (the loss of XP was told as Tezral's own, 550, and the area autosaved again)
             back = True
         if clock is not None:  # (its own: _forget_undone_picks has read the clock this pass already)
             self._party_clock = clock
