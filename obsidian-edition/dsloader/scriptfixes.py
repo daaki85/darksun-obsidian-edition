@@ -11,6 +11,8 @@ as it is).
   portcullis guard no longer fights back when attacked.
 - The Lava Rifts: the ranger's re-armed sight trigger points at the hermit's handler (endless
   hermit talk, and a second Iron Necklace).
+- Kalinin, when the party struck both groups of his travellers, asked what happened and left no reply to
+  give, so the game had to be closed; now the two written for the dead come up.
 - Gedron: once the extract is delivered, Linara's talk ends with no menu, so Jasmine's spellbook
   can't come up.
 - Checks of the active member's race or sex, or a ranger's flag, read from its combat record,
@@ -559,6 +561,10 @@ MORE_ANSWERS = (
     _answers(189, 0x1902, (13, 0), "Dominy: caravans at the well", 19),
     _new_ruler(),
     _answers(208, 0xCEB, (16, 1), "Kalinin: missing women", 17),
+    # Both groups of his travellers struck by the party and all dead: the only opening of his that turned no reply on, so
+    # the talk stood there for ever (played 2026-12-30). SSI's two replies for the dead, as the opening after it has.
+    _after(208, 0xC87, bytes.fromhex("4f00739205afa30f441a30f0e197765c883465e595fa0060"), _flag(15) + _flag(16),
+           "Kalinin: what happened to everyone"),
     _answers(214, 0xA86, (11, 1), "Demothi: the wagon train", 15),
     _answers(216, 0x48A, (4, 1), "Slave: offer help after seeing the whip", 6),
 )
