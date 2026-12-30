@@ -23,7 +23,7 @@ from .areaeditwalls import Walls
 from .areaeditpiece import Pieces
 from .areaeditplace import DrawDoor, DrawTrigger
 from .areaeditview import View, HINT
-from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
+from .editormenu import Menu, Page, NIGHT, WELL, INK, GOLD, AMBER, EDGE
 from .areas import COLS, ROWS, SQ, OBJECT, anchor
 
 CROSS = "#78e7ff"
@@ -556,10 +556,11 @@ class Editor:
             issues.append(areacheck.Finding(f"Cannot measure area  {error}"))
         def visit(issue):
             self.visit(issue, layout, dialog)
-        window, panel = self.findings("Check area", issues, visit, usage)
-        self.menu.button(panel, "Close", window.destroy).pack(pady=6)
+        window, foot, page = self.findings("Check area", issues, visit, usage)
         if not dialog:
-            self.menu.button(panel, "Check all maps", lambda: (window.destroy(), self.check_all())).pack(pady=6)
+            self.menu.button(foot, "Check all maps", lambda: (window.destroy(), self.check_all())).pack(side="left", padx=10)
+        self.menu.button(foot, "Close", window.destroy).pack(side="left", padx=10)
+        page.fit()
         self.menu.show(window)
         return window
 
@@ -567,22 +568,23 @@ class Editor:
         """Every map of this game together, shipped and staged, with this one as it stands."""
         paths = areaset.files(self.stock.game)
         try:
-            layouts = {name: json.loads(path.read_text(encoding="utf-8")) for name, path in paths.items()}
+            layouts, damaged = areaset.read(paths)
             here = self.path.name if self.path and self.path.name in paths else None
             if here:
                 layouts[here] = self.layout
+                damaged.pop(here, None)
             elif self.layout["area"] in areas.FREE[self.stock.game]:
                 layouts["(this map)"] = self.layout
 
             def progress(name):
                 self.status.set(f"Checking {name}")
                 self.root.update_idletasks()
-            rows = areaset.check(self.stock, layouts, progress)
+            rows = areaset.unread(damaged) + areaset.check(self.stock, layouts, progress)
         except ERRORS as error:
             messagebox.showerror("Check all maps", str(error))
             return
         used, total = areaset.words(self.stock, layouts)
-        self.status.set(f"{len(layouts)} maps checked")
+        self.status.set(f"{len(layouts)} maps checked" + (f", {len(damaged)} not read" if damaged else ""))
 
         def visit(row):
             if row.file in paths and row.file != here:
@@ -591,10 +593,11 @@ class Editor:
                     return
             if row.file:
                 self.visit(row.finding, self.layout)
-        window, panel = self.findings("Check all maps", rows, visit)
-        self.menu.label(panel, f"{len(layouts)} maps together    {total - used} of {total} saved numbers free",
+        window, foot, page = self.findings("Check all maps", rows, visit)
+        self.menu.label(foot, f"{len(layouts)} maps together    {total - used} of {total} saved numbers free",
                         GOLD).pack()
-        self.menu.button(panel, "Close", window.destroy).pack(pady=6)
+        self.menu.button(foot, "Close", window.destroy).pack(pady=6)
+        page.fit()
         self.menu.show(window)
         return window
 
@@ -658,9 +661,12 @@ class Editor:
         """Write the plan and start the game on it (areatest.py), in a Loader of its own."""
         if self.testing_game and self.testing_game.poll() is None:
             raise ValueError("Close the game of the last test first")
-        layouts = {name: json.loads(path.read_text(encoding="utf-8"))
-                   for name, path in areaset.files(self.stock.game).items()}
-        file = self.path.name if self.path and self.path.name in layouts else "this-map.json"
+        paths = areaset.files(self.stock.game)
+        layouts, damaged = areaset.read(paths)
+        file = self.path.name if self.path and self.path.name in paths else "this-map.json"
+        damaged.pop(file, None)
+        for name, why in damaged.items():
+            raise ValueError(f"{name} can't be read ({why}). Mend it, or move it out of {paths[name].parent}")
         self.compiled(self.path, *self.built())
         layouts[file] = self.layout
         plan = areatest.write(Path(tempfile.gettempdir(), "dsun-area-test"), self.stock.game, layouts, file, square, **self.test)
@@ -670,7 +676,12 @@ class Editor:
         self.status.set("The game is starting. Load any save and take one step.")
 
     def findings(self, title, issues, visit, usage=()):
+        """The window of a check, not shown yet: it, the frame for its buttons and the page to fit once they are in."""
         window, panel = self.menu.dialog(self.root, title)
+        foot = tk.Frame(panel, bg=NIGHT)
+        foot.pack(side="bottom")
+        page = Page(window, panel)
+        panel = page.body
         for row in usage:
             self.menu.label(panel, str(row), AMBER if row.level else INK).pack(anchor="w", padx=12)
         if usage:
@@ -693,7 +704,7 @@ class Editor:
                 visit(issue)
         self.map.delete("finding")
         listing.bind("<ButtonRelease-1>", clicked)
-        return window, panel
+        return window, foot, page
 
     def visit(self, issue, layout, dialog=None):
         if not issue.square:
@@ -1099,7 +1110,7 @@ class Editor:
             if len(name.encode("cp437")) > most or self.menu.rav and not name:
                 raise ValueError
         except ValueError:  # (a letter the game doesn't have is one, too)
-            return messagebox.showerror("Map name", f"Use up to {most} plain letters, numbers and spaces.")
+            return messagebox.showerror("Map name", f"Use {'1 to' if self.menu.rav else 'up to'} {most} plain letters, numbers and spaces.")
         self.before()
         self.layout.pop("name", None)
         if name:

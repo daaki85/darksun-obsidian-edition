@@ -4,7 +4,7 @@ import tkinter as tk
 import webbrowser
 
 from .areas import ERRORS
-from .editormenu import AMBER, EDGE, GOLD, INK, NIGHT, WELL
+from .editormenu import AMBER, EDGE, GOLD, INK, NIGHT, Page, WELL
 
 GUIDE = Path(__file__).resolve().parents[1] / "area-editor.html"
 FONT = ("Helvetica", -16)
@@ -129,13 +129,17 @@ def guide():
 
 
 def keys_window(ed):
-    window, body = ed.menu.dialog(ed.root, "Keys")
+    window, panel = ed.menu.dialog(ed.root, "Keys")
+    ed.menu.button(panel, "Close", window.destroy).pack(side="bottom", pady=(10, 0))
+    page = Page(window, panel)
+    body = page.body
     rows = [(c.key, c.tip) for lines in ed.commands.values() for c in lines if c and c.key]
     for i, (key, what) in enumerate((*rows, *HANDS)):
         tk.Label(body, text=key, bg=NIGHT, fg=GOLD, font=FONT).grid(row=i, column=0, sticky="w", padx=(10, 24), pady=1)
         tk.Label(body, text=what, bg=NIGHT, fg=INK, font=FONT).grid(row=i, column=1, sticky="w", padx=(0, 10))
-    ed.menu.button(body, "Close", window.destroy).grid(row=i+1, column=0, columnspan=2, pady=(10, 0))
+    page.fit()
     ed.menu.show(window)
+    return window
 
 
 class Bar(tk.Frame):
