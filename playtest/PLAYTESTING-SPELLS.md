@@ -187,6 +187,11 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   `setmem.py power=M:P` (P = the power's number - 138: Psychic Crush 22, Flesh Armor 16), then on the member's turn U
   and the discipline button (197,171): the USE screen opens on the first discipline (Metabolic) every
   time, so click it again before each cast and hover the icon to check its name.
+- **The USE screen remembers PSIONIC** for a member who used a power last: the kind button (150,171) then turns it back to
+  CLERIC or MAGE. Take a picture before pressing it (2026-12-30, [log](logs/2026-12-30-psionic-powers.md)).
+- **A power given in memory**: `setmem.py power=M:P` in Shattered Lands; in the sequel `ravkits.py power M P 2`. Its byte 8 gives
+  a rank of 4, which adds 3 to every score the dice log shows and spoils a test of Synaptic Static.
+- **Superior Invisibility takes 15 blows to end** (15 charges, one a blow), and Energy Containment has no end: load again to be rid of it.
 - **A caster under a Storm of Vengeance can't aim** (Wake, NO LINE OF SIGHT at every spot tried, 2026-12-29): cast the next spell first, or load again.
 - **Dust Cloud and Wall of Fog block only under their pieces**: the squares under each copy of the
   cloud's picture get bit 80h on the live walk map (DS:0556h); a line of sight crossing one is refused

@@ -20,7 +20,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import areanumbers, areas, dataitems, game, gamepatch, gff, gpl, icons, itemtables, launch, lightart, lightslot, prepcache, ravager, ravitems, spelltexts  # noqa: E402
+from dsloader import areanumbers, areas, dataitems, game, gamepatch, gff, gpl, icons, itemtables, launch, lightart, lightslot, paints, prepcache, ravager, ravitems, spelltexts  # noqa: E402
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "playtest" / "areas"
 SL = os.environ.get("DSUN_SL")
@@ -114,6 +114,7 @@ class ShatteredLandsStartTests(unittest.TestCase):
             self.assertIsNone(problem)
             self.assertIsNone(launch.left_out_line())
             self.assertTrue(os.path.isfile(os.path.join(dos, launch.PATCHED_EXE)))
+            self.assertGreaterEqual(paints.write(dos, SL), 400)  # (of 181 talk faces and 305 paintings, those known in the copies)
             copy = gff.read_gff(Path(dos, "RESOURCE.GFF").read_bytes())
             objects = gff.read_gff(Path(dos, icons.OBJECTS_FILE).read_bytes())
             eye = dataitems.records(objects["RDFF", 11])[0][0].data
@@ -217,6 +218,7 @@ class RavagerStartTests(unittest.TestCase):
             with empty_areas(self, dos, "wotr"):
                 problem = ravager.prepare(WOTR, dos, dict(launch.SWITCH_DEFAULTS), SL)
             self.assertIsNone(problem)
+            self.assertGreaterEqual(paints.write(dos, SL, WOTR), 400)  # (178 and 305)
             copy = gff.read_gff(Path(dos, ravager.RESOURCE_COPY).read_bytes())
             for number, sl in ((9, 9), (18, 18), (20, 20), (121, 75), (261, 164), (263, 166)):
                 self.assertEqual(copy["SPIN", number], spelltexts.TEXTS[sl].encode("ascii") + b"\r\n")

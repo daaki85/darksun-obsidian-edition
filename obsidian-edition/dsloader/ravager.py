@@ -4527,7 +4527,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
     from . import areas
     areas.install(game_dir, dos_dir, "wotr", sl_dir)  # (what can't be built goes in areas.LEFT_OUT: the start goes on)
     shines.write(dos_dir, os.path.join(dos_dir, OBJECTS_COPY), game_dir, True)  # (with the areas' items)
-    paints.write(dos_dir, sl_dir, os.path.join(dos_dir, RESOURCE_COPY))
+    paints.write(dos_dir, sl_dir, game_dir)
     write_pointer(dos_dir, sl_dir)
     return None
 
