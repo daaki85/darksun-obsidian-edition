@@ -1,0 +1,16 @@
+  >> [Narration] The grate leads down to the sewers. Do you climb down?
+      1. Yes
+      2. No
+      > No
+  >> [Narration] The grate leads down to the sewers. Do you climb down?
+      1. Yes
+      2. No
+      > No
+  >> [Narration] The grate leads down to the sewers. Do you climb down?
+      1. Yes
+      2. No
+      > No
+  >> [Narration] The grate leads down to the sewers. Do you climb down?
+      1. Yes
+      2. No
+      > No
