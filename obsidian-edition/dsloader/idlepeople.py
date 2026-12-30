@@ -9,13 +9,14 @@ from collections import Counter
 from itertools import product, zip_longest
 from typing import Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
+from . import facing
 from .idlebreath import chin
 from .idlerounds import LONGEST, Rounds, held
 from .idlewhole import Places, around, places, together, whole
 
 Rows = List[List[Optional[int]]]
 
-POSES = 4  # (the frames of each side made here: the head one way and the other, and the weight shifted so and so)
+POSES = 6  # (the frames of each side made here: the head one way and the other, and the weight shifted so and so)
 FEWER = 3  # (without the last of them, for a picture with less room)
 LOOK = 1  # (the first of them alone, for whom more would make the picture too large to be drawn: picturelimit.py)
 MARGIN = 1  # dots of room at the left and the right of them, for what goes aside
@@ -303,15 +304,25 @@ def carrying(pose: Places, rows: Rows, bare: Rows, right: int) -> Places:
     return out
 
 
+def wide_places(rows):
+    return wider(places(rows))
+
+
 def stirring(sides: Sequence[Rows], side: int, bare: Sequence[Optional[Rows]] = ()) -> List[List[Rows]]:
     """The new frames for each of SIDES, a person's standing frames; the one numbered SIDE is seen from the side. BARE: them without
     what the figure carries, where it carries anything. Someone whose head isn't found stands still in them."""
     bodies = [body or rows for rows, body in zip_longest(sides, bare)]
     try:
-        made = [poses(rows, one, n == side) for n, (rows, one) in enumerate(zip(bodies, builds(bodies)))]
+        found = builds(bodies)
+        made = [[*poses(rows, one, n == side), wide_places(rows), wide_places(rows)] for n, (rows, one) in enumerate(zip(bodies, found))]
+        head = facing.known(bodies[2], found[2]) if len(bodies) == 3 else None
+        if head:
+            for n in range(3):
+                one, other, *halves = facing.looks(bodies, found, head, n)
+                made[n] = [one, other, *made[n][2:4], *halves]
     except ValueError:
         return [[wider(rows)] * POSES for rows in sides]
-    return [[whole(rows, pose if rows is body else carrying(pose, rows, body, right)) for pose, right in zip(frames, (0, 0, -1, 1) if n == side else (0, 0, 1, -1))]
+    return [[whole(rows, pose if rows is body else carrying(pose, rows, body, right)) for pose, right in zip(frames, (0, 0, -1, 1, 0, 0) if n == side else (0, 0, 1, -1, 0, 0))]
             for n, (frames, rows, body) in enumerate(zip(made, sides, bodies))]
 
 
@@ -350,7 +361,7 @@ def manner(picture: int, wake: bool) -> Tuple[Pace, int]:
 def party_poses(obj: int, wake: bool) -> int:
     """The poses of a side that the party's figure OBJ has: one for the sequel's half-giants, who may hold a great weapon in each
     hand. With all of them they would not be drawn then."""
-    return LOOK if wake and obj in (308, 309) else POSES
+    return LOOK if wake and obj in (308, 309) else 4 if wake and obj == 313 else POSES
 
 
 def rounds(stand: int, half: int, full: int, poses: Sequence[int], own: int, pace: Pace = ALERT) -> Rounds:
@@ -360,7 +371,14 @@ def rounds(stand: int, half: int, full: int, poses: Sequence[int], own: int, pac
     OWN: the picture's number, for a pace of its own. With one of the POSES alone it is a look one way, for a moment or longer."""
     breath = [(half, pace.rise), (full, pace.full + own % 17), (half, pace.rise)]
     rest = held(stand, pace.rest + own % 14)
-    one, other, shifted, back = (*poses, stand)[:POSES] if len(poses) >= FEWER else (poses[0], stand, poses[0], stand)
+    if len(poses) == POSES:
+        one, other, shifted, back, half_one, half_other = poses
+        return Rounds(stand, (
+            [(half, 2 * pace.rise), (stand, 80), *breath, *rest],
+            [(half_one, 14), (one, LONGEST), (one, 20 + own % 50), (half_one, 14), (stand, 80 + own % 19), (half, 2 * pace.rise), (stand, 60)],
+            [(stand, LONGEST), (half_one, 14), (shifted, LONGEST), (stand, 80 + own % 19), (half_other, 14), (back, LONGEST), (stand, LONGEST)],
+            [*held(stand, 60 + own % 39), (half_other, 14), (other, LONGEST), (other, 20 + own % 40), (half_other, 14), (stand, 80)]), late=True)
+    one, other, shifted, back = (*poses, stand)[:4] if len(poses) >= FEWER else (poses[0], stand, poses[0], stand)
     return Rounds(stand, (
         [(half, 2 * pace.rise), (stand, 80), *breath, *rest],
         [*held(one, 110 + own % 50), (stand, 80 + own % 19), *breath],

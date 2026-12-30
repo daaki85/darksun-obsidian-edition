@@ -525,7 +525,7 @@ def dressed(picture: bytes, script: bytes, pace: idlepeople.Pace = idlepeople.AL
     the outfits' sources it is the game's own still: made here then, as anybody's."""
     slots, made = struct.unpack_from(f"<{SLOTS}H", script), steps(script)
     stand = [made[slots[slot]][0] for slot in SIDES]
-    for poses in (idlepeople.POSES, idlepeople.FEWER, idlepeople.LOOK):  # (idlepeople.party_poses)
+    for poses in (idlepeople.POSES, 4, idlepeople.FEWER, idlepeople.LOOK):  # (idlepeople.party_poses)
         each = 2 + poses
         first = frame_count(picture) - each * len(SIDES)
         if max(stand) < first and all(frame_size(picture, first + each * n + more) == (width, height + more)
@@ -809,7 +809,7 @@ def tries(figure: Figure) -> Sequence[Callable[[bytes, bytes], tuple]]:
     """The ways FIGURE can move, the one with the most drawings first: it has the first whose picture its game can draw. (A
     person without room for the poses has one of them, or breathes all the same.)"""
     if isinstance(figure.move, partial) and figure.move.keywords.get("poses"):
-        return figure.move, *(partial(figure.move, poses=fewer) for fewer in (idlepeople.FEWER, idlepeople.LOOK, 0))
+        return figure.move, *(partial(figure.move, poses=fewer) for fewer in (4, idlepeople.FEWER, idlepeople.LOOK, 0))
     if figure.move is scorpion:
         return scorpion, partial(scorpion, alone=False)
     return (figure.move,)
