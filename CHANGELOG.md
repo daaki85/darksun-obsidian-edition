@@ -79,6 +79,20 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
+**Experience the party could walk past** (Shattered Lands, branch `claude/tunnel-fall-xp`; from Codex's 3.0.5 playtest, no issue)
+
+- **Fixed**: the 3,000 experience for reaching the fall in the Collapsed Tunnel was paid on column 112 alone, and the way out opens at 108,24. It is paid now
+  where the road comes to the fall, whichever way the party goes on. The crawlway pays a party that hasn't had it, because a save made in the tunnel
+  keeps the map's old triggers. One saved past the tunnel gets it on the way back. Nobody gets it twice.
+- **Checked**: the other experience paid on a square in the Isles and Draj can't be walked past. [Played](playtest/logs/2026-12-30-tunnel-fall-xp.md).
+
+**The party stays put after a load, and surprise in the log** (branch `claude/stand-still-after-load`; issues 1992 and 1993, from Codex)
+
+- **Fixed: the game** (both games, #1993): after a load the party's members walked to other squares by themselves, in Wake of the Ravager's pyramid through a wall of fire. A save
+  doesn't keep the way the leader last walked, which their places follow. The Loader works it out from where they stand (`formation.py`). The original games do it too.
+- **Fixed: the combat log** (Wake of the Ravager, #1992): enemies who surprise the party were missing from the first round's order. They roll nothing: 30 + DEX, and they win ties (`GameData.surprisers`).
+- **Checked**: [both played](playtest/logs/2026-12-30-still-after-a-load.md), the original Wake too.
+
 **An empty page, a plus written twice and a name in one word** (branch `claude/use-window-keys`; issues 1985, 1986, 1987 and 1989, from Codex)
 
 - **Fixed: the game** (both games, #1986): a right-click on an item's open page showed an empty page called UNKNOWN when the item's magic has no text: the
@@ -89,6 +103,15 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   for 15 letters, so the whole one doesn't fit (`skeleton_warrior`). Those already on the map in a save keep the old name.
 - **Checked** (#1985): U closes the Use window after Tab too since the mend for I (#1975). A test has Tab now.
   [All four played](playtest/logs/2026-12-30-unknown-page-and-names.md).
+
+**A standing figure's face moves in one piece, and calmer standing figures** (both games on Dark Sun Recompiled, branch `claude/idle-heads-whole`; Ward's report, Codex's review #1982, Daaki's card)
+
+- **Fixed**: as somebody looked aside while standing, the forehead and eyes went a dot to the side and the mouth stayed, worst on half-giants.
+  The breath also pressed some faces together, dwarves' most of all. The head now moves whole, the party's too.
+- **Changed**: people stand still between their movements, never take two deep breaths in a row, and lean to either side, where it was
+  always the right.
+- **Changed**: a mastyrial's tail also moves by itself, and Wake's giant snakes flick the tongue once or twice, with pauses of different lengths and a lighter tip.
+- [Played](playtest/logs/2026-12-30-idle-heads-whole.md). No helper change.
 
 **The old class rests, and Computer Control stays on** (both games, branch `claude/computer-control-stays`; Daaki's cards, 2026-12-30)
 
@@ -112,6 +135,10 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Fixed: Options**: **Lighter map in Wake of the Ravager** and **Richer map colors** are greyed out while **Full color light** is off. Recompiled uses neither without it.
 - **Fixed: Options, Docs**: when **New spells** counts in Wake. Off counts at once; on waits for the next start only if the game was started without them.
 - **Dev**: `theme.Flow` (a row that goes on in another line), `theme.LogHead` (the rows that fold), `ScrollArea.see`; `tests/test_viewer_large_text.py` measures every control at three window and text sizes.
+
+**Ended games in the Loader** (Linux and macOS, branch `claude/ended-games-linux`; from Codex's playtest)
+
+- **Fixed: a game that had ended counted as running** until the program that started it collected it (`<defunct>` in `ps`), so the Loader could take it for the game to connect to. `process.list_processes` leaves such processes out.
 
 **Clearer texts in the Loader** (both games, branch `claude/loader-clearer-texts`; issue 1974, from Codex)
 

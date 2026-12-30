@@ -1202,6 +1202,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-red-burst-by-night.md) | A blow's red burst whole by night on Recompiled, both games: the fountain, the arena and the Draxans' ambush |
 | [2026-12-30](2026-12-30-five-playtest-faults.md) | The five faults of the 3.0.4 playtest: F5 on a slow computer, a sale's line, 21/10 HP, the Announcer's ward, a smaller Aid |
 | [2026-12-30](2026-12-30-test-from-here-reload.md) | A save made in Test from here loaded again, both games, before and after the mend, and the guide's first map in Wake |
+| [2026-12-30](2026-12-30-idle-heads-whole.md) | A standing figure's face moves in one piece: both games, before and after |
 | [2026-12-30](2026-12-30-mirlon-after-pehtucl.md) | Mirlon after Semyon's rescue and Pehtucl's death, the gem back, the others in the pens, and a walk the party blocks |
 | [2026-12-30](2026-12-30-log-press-sphere-prayer.md) | A press on the combat log, Prismatic Sphere's name on the resistance roll, and Prayer on a summoned elemental |
 | [2026-12-30](2026-12-30-sage-mastyrial.md) | Algernon's goodbye and his list of items, a mastyrial's healing in the logs: Codex's saves on Recompiled's wide view |
@@ -1214,7 +1215,9 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-magic-resistance-at-its-number.md) | Magic resistance, both games: a d100 equal to the number resists, one over it does not |
 | [2026-12-30](2026-12-30-voice-click-dosbox.md) | A click ends a voice in Wake's spoken scenes in DOSBox too, with one arrow; the same scenes, a fight and a rest on Recompiled |
 | [2026-12-30](2026-12-30-look-magic-resistance.md) | Look shows the magic resistance that spells meet, both games: the amulet and Lower Resistance counted |
+| [2026-12-30](2026-12-30-still-after-a-load.md) | Loading beside a wall of fire in the original and the mod, both games' parties still after a load, and round one's order when enemies surprise the party |
 | [2026-12-30](2026-12-30-unknown-page-and-names.md) | U after Tab, no empty UNKNOWN page from an item's page, a weapon's plus once in the log, and Wake's Skel. Warrior |
 | [2026-12-30](2026-12-30-raise-dead-limits.md) | Raise Dead's limits after a won fight, the XP of the arena's opening in the original and the mod, and the I key after another key |
 | [2026-12-30](2026-12-30-project-force.md) | Project Force, both games: the log's damage has the AC in it, and the AC counts DEX and shield |
 | [2026-12-30](2026-12-30-old-class-and-computer-control.md) | A human's old class rests, and Computer Control stays on when an effect ends, both games on DOSBox and Recompiled |
+| [2026-12-30](2026-12-30-tunnel-fall-xp.md) | The experience for reaching the fall in the Collapsed Tunnel, whichever way the party walks, and saves made before |
