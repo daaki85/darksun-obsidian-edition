@@ -620,7 +620,9 @@ class Viewer:
                         variable=self.death_rules, command=self._options_changed).pack(anchor="w", pady=(4, 0))
 
         self.species_enemy = tk.BooleanVar(value=speciesenemy.on(settings))
-        ttk.Checkbutton(rules, text="Species enemies: each ranger picks one kind of foe for life and has +4 to hit it",
+        ttk.Checkbutton(rules, text="Species enemies: each ranger picks one kind of foe for life and has +4 to hit it. "
+                                    "If the choice opens after you load a game, click EXIT twice to put it off until "
+                                    "the next load.",
                         variable=self.species_enemy, command=self._options_changed).pack(anchor="w", pady=(4, 0))
 
         self.content_vars: Dict[str, tk.BooleanVar] = {}
@@ -784,7 +786,8 @@ class Viewer:
         glide.pack(anchor="w", pady=(4, 0))
         self.recompiled_light = tk.BooleanVar(value=settings.get(launch.LIGHT_SETTING) is not False)
         light = ttk.Checkbutton(part, text="Full color light: night, rooms, torches and lanterns in more than the game's "
-                                "256 colors", variable=self.recompiled_light, command=self._recompiled_light_chosen)
+                                "256 colors. At night lights also reach farther than in DOSBox, and whoever stands in one is "
+                                "easier to hit, friend or foe.", variable=self.recompiled_light, command=self._recompiled_light_chosen)
         light.pack(anchor="w", pady=(4, 0))
         self.recompiled_lift = tk.BooleanVar(value=settings.get(launch.LIFT_SETTING) is not False)
         lift = ttk.Checkbutton(part, text="Lighter map in Wake of the Ravager: ground, walls and objects closer to "
@@ -1216,7 +1219,10 @@ class Viewer:
     def restore_defaults(self) -> None:
         """Every switch on the Options tab back as it comes (after asking)."""
         if not messagebox.askyesno("Restore defaults", "Set the options back to their defaults? The programs, folders and "
-                                                       "sound files you chose are kept, and so are the developer tabs.",
+                                                       "sound files you chose are kept, and so are the developer tabs.\n\n"
+                                                       "Your choice under What runs the game is cleared. The next start uses the "
+                                                       "first of these the Loader finds: Dark Sun Recompiled, DOSBox-X, GOG's "
+                                                       "DOSBox.",
                                    parent=self.root):
             return
         for var in list(self.rule_vars.values()) + list(self.content_vars.values()):
