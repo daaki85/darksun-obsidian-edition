@@ -751,7 +751,7 @@ def beasts(objects: gff.Chunks, wake: bool) -> List[Figure]:
 # elementals: some are drawn as living people are, #1712, #1713), and by their pictures (Shattered Lands', Wake's) the
 # outlines of the unseen, which have no name, and what only a map's own numbers or a spell show: a golem, an earth elemental,
 # three of the dead, Mordenkainen's sword and Bigby's fist.
-STILL_NAMES = ("zombie", "skelet", "golem", "earth elem", "court guard")
+STILL_NAMES = ("zombie", "skel", "golem", "earth elem", "court guard")  # ("skel": Skel. Warrior too)
 STILL = (frozenset((2195, 2197, 2199, 2206, 2403, 2405, 2407, 2409, 2411)), frozenset((2022, 2394, 2536, 2539, 3238, 3954, 3957, 3958, 3959, 4000)))
 PERSON = ((36, 36), (52, 62))  # (Shattered Lands, Wake: the widest and the tallest)
 # The larger ones who breathe (a size that beasts have too): half-giants, giants, slaadi, braxat, erdlus, and people whose
