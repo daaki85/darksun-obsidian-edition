@@ -4140,6 +4140,20 @@ class InitiativeTests(unittest.TestCase):
         self.assertEqual(out[:2], ["Initiative: Dag 27",
                                    "    Dag 27 = 20 + 3 (0-9 roll) +2 DEX +2 Hasted"])
 
+    def test_a_side_that_surprises_rolls_nothing(self):
+        """Wake's fights begun by surprise (#1992): 30 and DEX, before the rolls that tie."""
+        surprise = (LOAD_SEG + game.INITIATIVE_SEG) * 16 + 6
+        with mock.patch.object(game, "SURPRISE_OFF", 6):
+            struct.pack_into("<hh", self.log.guest.mem, self.table + STALKER * 4, 31, 200)
+            self.log.guest.mem[surprise] = 0xFF  # (no side did: an old fight's numbers)
+            self.assertEqual(self.log.game.surprisers(self.log.game.combatants(), self.log.game.initiative(32)), [])
+            self.log.guest.mem[surprise] = 1
+            self.roll(0, 7, 50, 31)
+            self.assertEqual(self.log.lines(now=2.0)[:3], [
+                "Initiative: Mountain Stalker 31, Dag 31",
+                "    Mountain Stalker 31 = 30 for surprise, no roll +1 DEX",
+                "    Dag 31 = 20 + 7 (0-9 roll) +2 DEX +2 Hasted, tie broken by 50 (0-199 roll)"])
+
 
 CLOCK = 0x6F000  # where the fake game keeps its clock
 
