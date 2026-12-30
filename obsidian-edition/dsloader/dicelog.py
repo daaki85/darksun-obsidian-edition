@@ -6546,10 +6546,10 @@ class DiceLog:
         # the game's rules (its routine at 7A4A1h): Mind Bar +75 against mind-affecting spells,
         # then Lower Resistance halves it
         on = {x.id for x in g.effects() if x.owner == target}
-        if game.MIND_BAR_EFFECT in on and spell in game.DOMINATIONS:  # (a power: no other resistance to it)
-            return [f"{g.combatant_name(target)}'s Mind Bar stops {MIND_BAR_RESISTANCE} in 100 against "
-                    f"{g.spell_name(spell)}: d100 = {roll} -> {'stopped' if roll < MIND_BAR_RESISTANCE else 'not stopped'}"]
-        if game.MIND_BAR_EFFECT in on and g.mind_affecting(spell):
+        barred = game.MIND_BAR_EFFECT in on and spell in game.DOMINATIONS
+        if barred:  # (a power: the creature's own resistance doesn't meet it, an amulet's does)
+            resistance += MIND_BAR_RESISTANCE - (g.magic_resistance(target) or 0)
+        elif game.MIND_BAR_EFFECT in on and g.mind_affecting(spell):
             resistance += MIND_BAR_RESISTANCE
             how.append(f"+{MIND_BAR_RESISTANCE} Mind Bar")
         cast = (level or 0) & 0xFF
@@ -6574,6 +6574,9 @@ class DiceLog:
         if not resistance:  # the roll can't matter
             return []
         detail = f" ({', '.join(how)})" if how else ""
+        if barred:  # (psionicbook: stopped at the chance too, where a resistance's roll must be under it)
+            return [f"{g.combatant_name(target)}'s Mind Bar stops {resistance} in 100{detail} against "
+                    f"{g.spell_name(spell)}: d100 = {roll} -> {'stopped' if roll <= resistance else 'not stopped'}"]
         return [f"{g.combatant_name(target)} magic resistance {resistance}%{detail} vs "
                 f"{g.spell_name(spell)}: d100 = {roll} -> {'resisted' if roll < resistance else 'not resisted'}"]
 

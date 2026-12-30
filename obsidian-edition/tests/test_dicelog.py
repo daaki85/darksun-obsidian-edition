@@ -683,7 +683,7 @@ class PsionicBookTests(unittest.TestCase):
         self.assertEqual(log.effect_changes(60.0), ["Inertial Barrier ends on Dag"])
 
     def test_mind_bar_against_domination(self):
-        for face, end in ((20, "stopped"), (80, "not stopped")):
+        for face, end in ((20, "stopped"), (75, "stopped"), (76, "not stopped"), (80, "not stopped")):
             log = make_game()
             set_effects(log, [(0x29, 0x29, game.MIND_BAR_EFFECT, 167)])
             log.game.spell_name = lambda spell: "Domination"
@@ -692,6 +692,17 @@ class PsionicBookTests(unittest.TestCase):
             line = log.describe(e)[0]
             self.assertTrue(line.startswith("Mountain Stalker's Mind Bar stops 75 in 100 against Domination: d100 = "), line)
             self.assertTrue(line.endswith("-> " + end), line)
+
+    def test_mind_bar_with_an_amulet(self):
+        """Against Domination the Amulet of Magic Resistance's 15 adds to Mind Bar's 75, as in the games."""
+        for roll, end in ((90, "stopped"), (91, "not stopped")):
+            log = make_game()
+            set_effects(log, [(0x29, 0x29, game.MIND_BAR_EFFECT, 167)])
+            log.game.spell_name = lambda spell: "Domination"
+            log.game.wears_type = lambda creature, item_type, slot: item_type == game.MR_AMULET_TYPE
+            self.assertEqual(log._magic_resistance(0x29, 158, roll, 9),
+                             ["Mountain Stalker's Mind Bar stops 90 in 100 (+15 Amulet of Magic Resistance) against "
+                              f"Domination: d100 = {roll} -> {end}"])
 
     def test_energy_containment(self):
         log = make_game()
