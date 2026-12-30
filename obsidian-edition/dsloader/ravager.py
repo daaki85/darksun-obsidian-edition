@@ -878,8 +878,12 @@ PATCHES: Tuple[Patch, ...] = (
                         "1ec11903d8268b07"),
           bytes.fromhex("8b36622e4674f24e6bc617c41ec11903d8268b070bc07d02f7d8eb1c9090909090909090909090909090909090909090"
                         "9090909090909090")),
-    # SL's: a thing that only a script uses has no spell to show either
-    Patch("script_item_page", 0x996B4, bytes.fromhex("81ff17797e03e99307"), bytes.fromhex("81ff17797e00e99307")),
+    # SL's: a thing whose power has no text only closes its page. Here +2 is a word: no text for 0 and for 10Eh to 140h, and the numbers of
+    # the mod's spells (141h to 156h) are such only on a scroll or a book (type 77), and else the game's effects with no text (NS_INFO)
+    Patch("script_item_page", 0x99693, bytes.fromhex(
+        "8bc66bc017c41ec11903d826837f10007406ff76fce99f0781ff30757d03e99c0781ff17797e03e99307ebe6"),
+        bytes.fromhex(
+        "26837f1000741b483d0d01720f2d400183f816730d26837f0a4d7506ff76fce99507e9980790909090909090")),
     # SL's: LEVEL and EXIT keep their colour when the page shuts (the page's pointer is 0E0h past the window's)
     Patch("spell_page_colours", 0x9954E, bytes.fromhex("e8048ec06626c706000000000000c706622effff66833e31140074156a04"),
           bytes.fromhex("c8048ec06633c06626a3e00048a3622e26833e0200011bc0d1e083c00650")),
@@ -3999,7 +4003,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     from .ravobjects import OBJECT_MENDS
     for name, mend in OBJECT_MENDS:  # (the objects' own fixes, each named in DONE where it changed something)
         # (from the objects as mended so far: one can need two, as 516, with misnamed coins and bone cahulaks)
-        made = {} if name in skip else mend({**chunks, **{k: v for k, v in new.items() if k[0] == "RDFF" and k in chunks}})
+        made = {} if name in skip else mend({**chunks, **{k: v for k, v in new.items() if k in chunks and (k[0] == "RDFF" or k == ("ALL ", 2))}})
         if made:
             new.update(made)
             done.append(name)

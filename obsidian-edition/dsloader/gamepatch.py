@@ -1578,9 +1578,17 @@ PATCHES = (
                         "1e5d1603d8268b07"),
           bytes.fromhex("8b36bc334674f24e6bc615c41e5d1603d8268b070bc07d02f7d8eb1c9090909090909090909090909090909090909090"
                         "9090909090909090")),
-    # Nor has a thing that only a script uses (objects 30029 to 30999: the Staff of Parting, the Elder's Bowl) a spell of its own. A click
-    # on its page went to the spell whose number stands in its record, 0: UNKNOWN again. It closes the page too now.
-    Patch("script_item_page", 0x8B3B8, bytes.fromhex("81ff17797e03e93d07"), bytes.fromhex("81ff17797e00e93d07")),
+    # Nor has a thing that only a script uses (objects 30029 to 30999: the Staff of Parting, the Elder's Bowl) a spell with a page. A
+    # click on its page went to the spell whose number stands in its record (+2, one past it), 0: UNKNOWN again. So did one on the page of
+    # a thing whose power has no text (a ring's or a weapon's, 0 there too, and the Tome of Understanding's and the Manual of Quickness
+    # in Action's, 0B1h and 0B2h; issue 1986). The page only closes now where +2 is 0 or 0ADh to 0C4h, as with no power (+0Fh) at all.
+    # ES:BX is the item already, and AL its +2.
+    Patch("script_item_page", 0x8B394, bytes.fromhex(
+        "8bc66bc015c41e5d1603d826807f0f0074098a46fdb40050e9490781ff4d757d03e9460781ff17797e03e93d07eb"
+        "e3"),
+        bytes.fromhex(
+        "26807f0f007416fec83cac72083cc4720c3cff7408fec0b40050e94707e94a079090909090909090909090909090"
+        "90")),
     # ... and closing the page over CHOOSE A SPELL (creation, a new level) wrote LEVEL and EXIT in the other windows' blue (colour set 4, where this window
     # has 6). The set now goes by CHOOSE A SPELL's window (selector 418h:0, nothing while it is shut); the page's
     # own pointer (438h:0) is reached from there, 2F0h on. The redraw it calls passes over an empty pointer itself.

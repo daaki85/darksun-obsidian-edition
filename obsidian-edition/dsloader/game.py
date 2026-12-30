@@ -3548,4 +3548,5 @@ class GameData:
 
     def weapon_name(self, w: Weapon) -> str:
         material = MATERIALS[w.material] + " " if w.material < len(MATERIALS) and w.material != 4 else ""
-        return f"{material}{w.name}" + (f" {w.plus:+d}" if w.plus else "")
+        # (a name such as "Bone Gythka +3" has its plus already, as item_label's)
+        return f"{material}{w.name}" + (f" {w.plus:+d}" if w.plus and not w.name.endswith(f"{w.plus:+d}") else "")

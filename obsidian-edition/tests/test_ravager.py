@@ -1307,7 +1307,7 @@ class GameFileTests(unittest.TestCase):
                              | set(ravobjects.stand_in_picture(own))  # (the Underdark cells' stand-in)
                              | set(ravobjects.cloud_mounds(own))  # (the mounds too large to be drawn)
                              | set(ravobjects.coin_heap_name(own))  # (the coins named Fountain)
-                             | {("ALL ", 2)}  # Great Feyr, also in object 494
+                             | {("ALL ", 2)}  # Great Feyr, also in object 494, and the Skeleton Warrior
                              | set(ravobjects.item_prices(own))  # (the prices out of line)
                              | set(ravobjects.key_names(own))  # (each key its own name)
                              | {k for k in figures if k in own})  # (GFFI: the index)
@@ -1346,6 +1346,8 @@ class GameFileTests(unittest.TestCase):
                 old = [r._replace(data=ravobjects.key_named(ravobjects.named(r.data))) if r.kind == dataitems.ITEM else r for r in old]
                 if k == ("RDFF", 494):
                     old[0] = old[0]._replace(data=old[0].data.replace(b"Greater Feyr", b"Great Feyr\0\0"))
+                if k in {("RDFF", 406), ("RDFF", 407), ("RDFF", 548)}:
+                    old[0] = old[0]._replace(data=old[0].data.replace(b"SkeletonWarrior", b"Skel. Warrior\0\0"))
                 if k in {("RDFF", 231), ("RDFF", 232), ("RDFF", 233)}:
                     # The zero-XP copies have their own sheet numbers.
                     number = 107 if k[1] == 233 else 106

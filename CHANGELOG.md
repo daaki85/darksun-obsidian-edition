@@ -66,6 +66,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
+**An empty page, a plus written twice and a name in one word** (branch `claude/use-window-keys`; issues 1985, 1986, 1987 and 1989, from Codex)
+
+- **Fixed: the game** (both games, #1986): a right-click on an item's open page showed an empty page called UNKNOWN when the item's magic has no text: the
+  Manual of Quickness in Action, the Tome of Understanding, the Storm Ring, El's Drinker, the Belt of Might. It closes the page (`script_item_page`, which did so
+  for things used by a script). Items with a written spell still turn to it.
+- **Fixed: the combat log** (Shattered Lands, #1987): an attack with a weapon whose name has its plus in it wrote it twice, "Bone Gythka +3 +3". No name in Wake of the Ravager has one.
+- **Fixed: a name of the original game** (Wake of the Ravager, #1989): "SkeletonWarrior" is "Skel. Warrior" in the turn box, the Look box and the log. A name has room
+  for 15 letters, so the whole one doesn't fit (`skeleton_warrior`). Those already on the map in a save keep the old name.
+- **Checked** (#1985): U closes the Use window after Tab too since the mend for I (#1975). A test has Tab now.
+  [All four played](playtest/logs/2026-12-30-unknown-page-and-names.md).
+
 **A standing figure's face moves in one piece, and calmer standing figures** (both games on Dark Sun Recompiled, branch `claude/idle-heads-whole`; Ward's report, Codex's review #1982, Daaki's card)
 
 - **Fixed**: as somebody looked aside while standing, the forehead and eyes went a dot to the side and the mouth stayed, worst on half-giants.
