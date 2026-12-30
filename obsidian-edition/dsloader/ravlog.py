@@ -26,7 +26,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import clicknear, foeways, resistance, aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import clicknear, foeways, formation, resistance, aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ravpriest, ravview, ring, rings, \
     gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, unreached, usable, wallshade, weaponchoice
 
@@ -160,7 +160,7 @@ ADDRESSES: Dict[str, object] = {
     "COMBATANTS_SEG": 0x3F49, "COMBATANTS_OFF": 0xC33,
     # each creature's initiative (score, tie-break: words), selector 308h at DCh in the sequel's code
     # (its 5B7F6h: SL's 37BDh:D9h), selector 308h being the load segment + 3C4Fh
-    "INITIATIVE_SEG": 0x3C4F, "INITIATIVE_OFF": 0xDC,
+    "INITIATIVE_SEG": 0x3C4F, "INITIATIVE_OFF": 0xDC, "SURPRISE_OFF": 0x06,
     # ... and each creature's facing, a byte at +5Eh there (the attack set-up's "cmp byte es:[bx+5Eh],0"
     # with selector 308h, 5CA36h; SL's +5Bh): an attack from behind (hitchance.predict)
     "FACING_OFF": 0x5E,
@@ -375,6 +375,7 @@ RAV_TARGETING = {
     # the map up (SL's DS:0BC9h word; hover's ON_MAP here): the combat log's panel is drawn only while it is
     # 1 (DiceLog._map_up), and SL's address read 0A2Eh in the sequel, so L never showed the panel
     quicksave: {"SCREEN_IS": 0x0DAB},
+    formation: {"FACING": 0x19BF, "KINDS_SEG": 0x3F49, "KINDS_OFF": 0x0C33, "THING_FLAGS": -10},
     unreached: {"BLESS": 115, "AID": 127},  # (its own numbers for the two)
 }
 # The ring's colours: the sequel cycles 1-31 (water, flame, a turn's marker) and its street's floor has
@@ -3463,6 +3464,11 @@ class RavDiceLog(dicelog.DiceLog):
         with self._writable([(base, stuckwalk.PEOPLE * stuckwalk.ENTRY)]):
             self._step(lambda: self.walkers.check(gd))
         return []
+
+    def _stand_still(self) -> None:
+        if self.game is not None:
+            self.guest.allow([(self.game.ds * 16 + formation.FACING, 2)])
+        super()._stand_still()
 
     def _hp_pass(self, now: float) -> List[str]:
         """The hit points' lines, as SL's _changes: none while a map is read or a game loads (another save's hit points

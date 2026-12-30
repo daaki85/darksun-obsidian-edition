@@ -525,7 +525,7 @@ def dressed(picture: bytes, script: bytes, pace: idlepeople.Pace = idlepeople.AL
     the outfits' sources it is the game's own still: made here then, as anybody's."""
     slots, made = struct.unpack_from(f"<{SLOTS}H", script), steps(script)
     stand = [made[slots[slot]][0] for slot in SIDES]
-    for poses in (idlepeople.POSES, idlepeople.LOOK):  # (idlepeople.party_poses)
+    for poses in (idlepeople.POSES, idlepeople.FEWER, idlepeople.LOOK):  # (idlepeople.party_poses)
         each = 2 + poses
         first = frame_count(picture) - each * len(SIDES)
         if max(stand) < first and all(frame_size(picture, first + each * n + more) == (width, height + more)
@@ -631,26 +631,30 @@ def level(rows: Rows, x: int, off: int) -> Tuple[Rows, int]:
     return [[None] * left + list(row) + [None] * right for row in rows], x + left
 
 
-def scorpion(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Loops]:
-    """The mastyrial: the tail leans over, one way and the other, and the claws work. (Its standing frames: 0 toward,
+def scorpion(picture: bytes, script: bytes, alone: bool = True) -> Tuple[bytes, Dict[int, Point], Loops]:
+    """The mastyrial: the tail leans over, one way and the other, and now and then the claws work after it. ALONE: with
+    drawings of the tail alone; Wake's picture has no room for them. (Its standing frames: 0 toward,
     1 away, 2 from the side, 49x53, 49x52 and 58x54 in both games.)"""
     if [frame_size(picture, n) for n in range(3)] != [(49, 53), (49, 52), (58, 54)]:
         raise ValueError("not the mastyrial's own frames")
     e = 2  # the room round them
     toward, away, side = (room(owncolors.restored(art.decode_frame(picture, n)[2]), e) for n in range(3))
-    made = []
+    made, tails = [], []
     for way in (-1, 1):  # the tail back and the claws open, the tail over and the claws shut
         rows = moved(toward, lambda x, y: y < 20 + e and x < 38 + e, lambda x, y: (way * (2 if y < 9 + e else 1), 0))
+        tails.append(rows)
         rows = moved(rows, lambda x, y: x < 13 + e and y > 40 + e, lambda x, y: (0, -1) if way < 0 else (-1, 0))
         made.append(moved(rows, lambda x, y: x > 35 + e and y > 40 + e, lambda x, y: (1, 0) if way < 0 else (0, -1)))
     for way in (-1, 1):
         rows = moved(away, lambda x, y: y < 10 + e, lambda x, y: (way, 0))
+        tails.append(rows)
         rows = moved(rows, lambda x, y: x < 14 + e and y > 8 + e and y < 24 + e, lambda x, y: (-1, 0) if way < 0 else (0, -1))
         made.append(moved(rows, lambda x, y: x > 34 + e and y > 8 + e and y < 24 + e,
                           lambda x, y: (0, -1) if way < 0 else (1, 0)))
     for way in (-1, 1):
         rows = moved(side, lambda x, y: y < 24 + e and x < 24 + e or y < 6 + e and x < 41 + e,
                      lambda x, y: (way * (2 if y < 9 + e else 1), 0))
+        tails.append(rows)
         rows = moved(rows, lambda x, y: x > 45 + e and 11 + e < y < 19 + e, lambda x, y: (0, 1 if way < 0 else 0))
         made.append(moved(rows, lambda x, y: x > 38 + e and y > 40 + e, lambda x, y: (0, 1 if way < 0 else -1)))
     places, first = feet(script, picture), frame_count(picture)
@@ -659,9 +663,20 @@ def scorpion(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Lo
         back, over = first + 2 * i, first + 2 * i + 1
         x, y = places[frame]
         places[back] = places[over] = (x + e, y + e)
-        loops[slot] = [(frame, 24), (back, 40), (frame, 24), (over, 40)]
+        if alone:
+            left, right = back + len(made), over + len(made)
+            places[left] = places[right] = (x + e, y + e)
+            loops[slot] = idlerounds.Rounds(frame, (
+                [(frame, 90), (left, 45), (frame, 60), (right, 45)],
+                [(frame, 70), (right, 32), (over, 19), (right, 38), (frame, 80)],
+                [(frame, 60), (left, 40), (frame, 99)],
+                [(frame, 40), (left, 32), (back, 19), (left, 38), (frame, 50), (right, 40), (frame, 60)]), late=True)
+        else:
+            loops[slot] = idlerounds.Rounds(frame, (
+                [(frame, 80), (back, 32), (frame, 99)], [(frame, 60), (over, 32), (frame, 30), (over, 19), (frame, 90)],
+                [(frame, 70), (back, 40), (frame, 40), (over, 40), (frame, 60)], [(frame, 99), (over, 30), (frame, 70)]), late=True)
     loops[WEST] = loops[EAST]
-    return with_frames(picture, made), places, loops
+    return with_frames(picture, made + tails if alone else made), places, loops
 
 
 # How long each drawing of the jaguar's tail is shown as it swings, once round: longest where the tip turns (Shattered
@@ -736,7 +751,7 @@ def beasts(objects: gff.Chunks, wake: bool) -> List[Figure]:
 # elementals: some are drawn as living people are, #1712, #1713), and by their pictures (Shattered Lands', Wake's) the
 # outlines of the unseen, which have no name, and what only a map's own numbers or a spell show: a golem, an earth elemental,
 # three of the dead, Mordenkainen's sword and Bigby's fist.
-STILL_NAMES = ("zombie", "skelet", "golem", "earth elem", "court guard")
+STILL_NAMES = ("zombie", "skelet", "skel.", "golem", "earth elem", "court guard")
 STILL = (frozenset((2195, 2197, 2199, 2206, 2403, 2405, 2407, 2409, 2411)), frozenset((2022, 2394, 2536, 2539, 3238, 3954, 3957, 3958, 3959, 4000)))
 PERSON = ((36, 36), (52, 62))  # (Shattered Lands, Wake: the widest and the tallest)
 # The larger ones who breathe (a size that beasts have too): half-giants, giants, slaadi, braxat, erdlus, and people whose
@@ -794,7 +809,9 @@ def tries(figure: Figure) -> Sequence[Callable[[bytes, bytes], tuple]]:
     """The ways FIGURE can move, the one with the most drawings first: it has the first whose picture its game can draw. (A
     person without room for the poses has one of them, or breathes all the same.)"""
     if isinstance(figure.move, partial) and figure.move.keywords.get("poses"):
-        return figure.move, *(partial(figure.move, poses=fewer) for fewer in (idlepeople.LOOK, 0))
+        return figure.move, *(partial(figure.move, poses=fewer) for fewer in (idlepeople.FEWER, idlepeople.LOOK, 0))
+    if figure.move is scorpion:
+        return scorpion, partial(scorpion, alone=False)
     return (figure.move,)
 
 

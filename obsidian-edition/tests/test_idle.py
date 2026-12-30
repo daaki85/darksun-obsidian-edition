@@ -466,8 +466,8 @@ class Copies(unittest.TestCase):
                         self.assertLess(len(picture), picturelimit.LIMIT[True], (obj, role))
 
     def test_a_half_giant_of_the_party_looks_about_too(self):
-        """One pose a side in the sequel (idlepeople.party_poses), three in Shattered Lands, and the script shows them all."""
-        for wake, obj, poses in ((True, 308, 1), (True, 309, 1), (True, 300, 3), (False, 308, 3)):
+        """One pose a side in the sequel (idlepeople.party_poses), all of them in Shattered Lands, and the script shows them all."""
+        for wake, obj, poses in ((True, 308, 1), (True, 309, 1), (True, 300, idlepeople.POSES), (False, 308, idlepeople.POSES)):
             copy = self.copies[wake, True]
             number = ravdress.party_pictures(copy)[obj] if wake else sprites.picture_ids(obj)[0]
             script = copy["SCMD", number if wake else struct.unpack_from("<H", copy["OJFF", obj], 14)[0]]

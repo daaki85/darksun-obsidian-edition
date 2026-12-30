@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
-from . import clicknear, foeways, nightvision, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest, wards
+from . import clicknear, foeways, formation, nightvision, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest, wards
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from . import resistance as resistance_rules
@@ -1642,6 +1642,7 @@ class DiceLog:
                 if self._same_game():  # (not through the header of a game since restarted)
                     self._beat()
             self._watch_reply()
+            self._stand_still()
             req = self.guest.read(self.tsr_hdr + TSR_STATS_REQ, 2)
             if req != self.guest.read(self.tsr_hdr + TSR_STATS_REPLY, 2) and self._same_game():
                 self._write_stats_now()
@@ -3923,6 +3924,15 @@ class DiceLog:
         talking = self._talk is not None or (last > 0 and now - last <= 2.0)
         return self.itemwatch.check(self.game, now, self._settings, talking=talking)
 
+    def _stand_still(self) -> None:
+        """A loaded game's party left where it was saved (formation.py). In the stats thread: a load in play leaves a
+        fifth of a second from the party's places read to the map, less than some of the main loop's passes take."""
+        try:
+            if self.game is not None and formation.reading(self.game) and self._same_game():
+                formation.keep(self.game)
+        except (struct.error, IndexError, ValueError, game.TableGone):  # (half read: the next look)
+            pass
+
     def _map_loads(self) -> bool:
         """The game is reading a map in, for a way out or a saved game: the party's records hold an older
         copy of it for a while, which is no news."""
@@ -4424,7 +4434,8 @@ class DiceLog:
                 pairs = pairs[-(len(pairs) // (passed + 1)):]
         effects = g.effects()
         rows, used, path = [], set(), None
-        for roll, tie, combatant, _, _ in pairs:
+        first_strike = {(None, game.SURPRISE_TIE, thing, 0, 0) for thing in g.surprisers(combatants, table)}  # (no rolls of theirs came: #1992)
+        for roll, tie, combatant, _, _ in (*pairs, *sorted(first_strike, key=lambda pair: pair[2])):
             if combatant is None:
                 combatant = next((c for c, i in sorted(combatants.items())
                                   if i not in used and i < len(table) and table[i][1] == tie), None)
@@ -4438,21 +4449,22 @@ class DiceLog:
                 parts.append((dex, "DEX"))
             ids = {x.id for x in effects if x.owner == combatant and x.id in game.INITIATIVE_EFFECTS}
             parts += [(game.INITIATIVE_EFFECTS[eid], EFFECT_NAMES[eid]) for eid in sorted(ids)]
+            surprise = roll is None  # (the kits' part of the routine is the roll's)
             outdoors = index < game.PARTY_SIZE and g.outdoors(index)
-            for kid in g.kit_ids(index):
+            for kid in () if surprise else g.kit_ids(index):
                 if kits.initiative(kid, outdoors):
                     parts.append((kits.initiative(kid, outdoors), kits.name(kid) + (
                         " under the open sky" if kid == kits.SCOUT else "")))
-            if index < game.PARTY_SIZE and path is None:  # (the same for the whole party: once a round)
+            if index < game.PARTY_SIZE and path is None and not surprise:  # (the same for the whole party: once a round)
                 path = (kits.PATH_INITIATIVE, "Wayfinder's Path-finder") if g.path_finder() else ()
-            if index < game.PARTY_SIZE and path:
+            if index < game.PARTY_SIZE and path and not surprise:
                 parts.append(path)
-            score = INITIATIVE_BASE + roll + sum(v for v, _ in parts)
+            score = (game.SURPRISE_SCORE if surprise else INITIATIVE_BASE + roll) + sum(v for v, _ in parts)
             stored = table[index][0] if index < len(table) and table[index][1] == tie else -1
             if stored >= 0 and stored != score:  # not acted yet, and something else counted
                 parts.append((stored - score, "other"))
                 score = stored
-            steps = f"{roll} (0-9 roll)" + "".join(f" {signed(v)} {name}" for v, name in parts)
+            steps = (f"{game.SURPRISE_SCORE} for surprise, no roll" if surprise else f"{INITIATIVE_BASE} + {roll} (0-9 roll)") + "".join(f" {signed(v)} {name}" for v, name in parts)
             rows.append((score, tie, f"{g.creature_name(index)} {score}", steps, combatant, g.creature_name(index)))
         # the rest of the round shown last (the game finds each foe's way to the party before its roll: on a busy
         # computer the rolls come one by one, INITIATIVE_WAIT apart): added to its order, with no heading again
@@ -4507,8 +4519,8 @@ class DiceLog:
             if id(row) not in shown:
                 continue
             score, tie, who, steps, _, _ = row
-            tied = f", tie broken by {tie} (0-199 roll)" if scores[score] > 1 else ""
-            out.append(f"    {who} = {INITIATIVE_BASE} + {steps}{tied}")
+            tied = f", tie broken by {tie} (0-199 roll)" if scores[score] > 1 and tie != game.SURPRISE_TIE else ""
+            out.append(f"    {who} = {steps}{tied}")
         return unhurt + out + danced
 
     def _describe_entry(self, e: Entry, show_all: bool, now: float) -> List[str]:
