@@ -59,7 +59,6 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-<<<<<<< HEAD
 **Flesh Armor for characters without psionicist levels** (both games, branch `claude/flesh-armor-roll`; Daaki's choice, "Roll the armor by the book")
 
 - **Fixed**: Flesh Armor makes AC 10 minus the psionicist level, so anyone without that class paid 8 PSP for AC 10. Now their power check picks the armor
@@ -68,7 +67,7 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed**: the power's description gives both rules. The Effects screen and the dice log give the AC that was rolled.
 - **Docs**: only Flesh Armor grows with the psionicist level; HOW-THE-GAME-WORKS.md said other characters use every power at level 1.
 - **Dev**: `SHARED_flesh_armor` in both helpers, `tests/test_flesh_armor.py`. [Played](playtest/logs/2026-12-30-flesh-armor.md).
-=======
+
 **Every talk face and inventory painting in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings-all`; Daaki's
 choice, "and paint more")
 
@@ -77,7 +76,6 @@ choice, "and paint more")
   dot, and DOSBox looks as before.
 - **Dev**: `paints.zip` has a file for each of three groups (`faces`, `wake-faces`, `figures`); `python -m dsloader.paints` has `export` and
   `import`. A dot whose number shimmers or changes from area to area stays the game's. [Played](playtest/logs/2026-12-30-all-paintings.md).
->>>>>>> origin/obsidian-edition
 
 **Nine pictures in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings`; Daaki's choice, "those nine first")
 

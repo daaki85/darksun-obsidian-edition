@@ -1189,3 +1189,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-richer-paintings.md) | Nine pictures in richer colors on Recompiled, both games: talk faces and inventory paintings, compared dot by dot |
 | [2026-12-30](2026-12-30-flesh-armor.md) | Flesh Armor by the power check, both games on DOSBox and Recompiled: rolls, upkeep, a saved game, a psionicist |
 | [2026-12-30](2026-12-30-psionic-powers.md) | Psionic powers beside the book, both games: Synaptic Static, Superior Invisibility, Energy Containment, Disintegrate |
+| [2026-12-30](2026-12-30-flesh-armor.md) | Flesh Armor by the power check, both games on DOSBox and Recompiled: rolls, upkeep, a saved game, a psionicist |
