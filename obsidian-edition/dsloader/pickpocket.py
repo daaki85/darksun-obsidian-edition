@@ -538,7 +538,7 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
     thief = gd.creature_name(leader)
     chance = _skill(gd, leader, "pick pockets")
     if chance is None:
-        if gd.class_level(leader, game.THIEF):  # (a human's old thief class, asleep: issue #568)
+        if gd.class_asleep(leader, game.THIEF):  # (a human's old thief class, asleep: issue #568)
             return Attempt(f"{thief} can't use thief skills until the new class has a higher level than the thief class.", [])
         return Attempt(f"{thief} is no thief.", [])
     if npc in OWN_POCKETS:

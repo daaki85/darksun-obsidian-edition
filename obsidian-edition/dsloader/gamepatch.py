@@ -3081,8 +3081,9 @@ MENU_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith(
     ("menu_corner", "menu_frame", "menu_click", "menu_button_", "menu_map_")))
 
 
-from . import idle, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
-PATCHES = psionicbook.laid_over(PATCHES + idle.patches(False) + speciesenemy.patches(False), psionicbook.SL)
+from . import computercontrol, idle, oldclass, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
+PATCHES = psionicbook.laid_over(PATCHES + idle.patches(False) + speciesenemy.patches(False) + oldclass.patches(False)
+                                + computercontrol.patches(False), psionicbook.SL)
 
 
 class PatchError(Exception):

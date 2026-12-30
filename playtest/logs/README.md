@@ -1216,3 +1216,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-look-magic-resistance.md) | Look shows the magic resistance that spells meet, both games: the amulet and Lower Resistance counted |
 | [2026-12-30](2026-12-30-raise-dead-limits.md) | Raise Dead's limits after a won fight, the XP of the arena's opening in the original and the mod, and the I key after another key |
 | [2026-12-30](2026-12-30-project-force.md) | Project Force, both games: the log's damage has the AC in it, and the AC counts DEX and shield |
+| [2026-12-30](2026-12-30-old-class-and-computer-control.md) | A human's old class rests, and Computer Control stays on when an effect ends, both games on DOSBox and Recompiled |

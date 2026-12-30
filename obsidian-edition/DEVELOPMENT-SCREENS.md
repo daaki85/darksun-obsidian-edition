@@ -1933,6 +1933,12 @@ stood still until the player put the arrow back. `MAP_TURN_FAR` (DSCLOG's tail, 
 loop) and DSCLOG2's `SPREAD_CALL` put it back in such a turn by the game's own routine (`0AC0:D597h`; `18C9:2535h`,
 1 the mode asked). An item held (3) or an aim (5) is left, and the turn waits for it (Daaki's pick, 2026-12-24).
 
+**It stays as the player set it** (`computercontrol.py`, both games, always on). In the same byte 40h locks the setting while Berserk, Charmed,
+Confused or Afraid holds the member (the sequel's 7 and 102, 20, 21 and 35). The end of one cleared 20h and 40h, and in the sequel the end of
+any effect did. Now bit 10h, which neither game uses, keeps the player's setting from the start of the hold (SL `7867Ch`, `788FEh`; the
+sequel `826C9h`, `82AF2h`) to its end (SL `788C3h` on, `7895Bh`; the sequel `82A6Eh` on, `82B21h`). With another holding effect still there the
+member stays held. The code fits in the games' bytes, written shorter. Tests: `tests/test_oldclass_control.py`.
+
 ## The pointer in scenes, and where it starts
 
 ([In the features page](FEATURES.md#the-pointer-in-scenes-and-where-it-starts).)
