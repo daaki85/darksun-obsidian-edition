@@ -1,5 +1,5 @@
-# soundheard.py RAW START END N...: which of Shattered Lands' own sounds N are in a recording of Recompiled (PT_AUDIO=RAW,
-# 16-bit stereo at 49,716 Hz), between two byte offsets. Music plays over them, so a sound that is there reads
+# soundheard.py [--rav] [--dosbox] RAW START END N...: which of Shattered Lands' own sounds N (--rav: Wake of the Ravager's) are in a
+# recording of Recompiled (PT_AUDIO=RAW, 16-bit stereo at 49,716 Hz; --dosbox: DOSBox's, at 44,100), between two byte offsets. Music plays over them, so a sound that is there reads
 # r 0.15 to 0.25 and one that isn't 0.03 or less: always give one or two others to compare. Needs numpy.
 import os
 import sys
@@ -11,8 +11,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "obsidian-edition"))
 from dsloader import areas, areasounds  # noqa: E402
 
-RATE = 49716
-stock = areas.Stock(Path(os.environ.get("DSUN_SL", "/tmp/playtest/inst")), "sl")
+RATE = 44100 if "--dosbox" in sys.argv else 49716
+RAV = "--rav" in sys.argv
+sys.argv = [a for a in sys.argv if a not in ("--rav", "--dosbox")]
+stock = (areas.Stock(Path(os.environ.get("DSUN_WOTR", "/tmp/playtest/rav")), "wotr") if RAV
+         else areas.Stock(Path(os.environ.get("DSUN_SL", "/tmp/playtest/inst")), "sl"))
 clips = areasounds.recorded(stock)
 raw = np.memmap(sys.argv[1], dtype="<i2", mode="r")
 start, end = int(sys.argv[2]) // 4 * 2, min(int(sys.argv[3]) // 4 * 2, len(raw) // 2 * 2)
