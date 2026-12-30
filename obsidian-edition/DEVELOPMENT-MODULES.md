@@ -188,6 +188,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `kurzak.py` | Kurzak notices Legcrusher is gone; Legcrusher at the fountain, and his way home | [CONTENT: script bugs](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
 | `kurzakdoor.py` | Kurzak's door, open but barring the way, opened on the walk map too | [GAME-BUGS](GAME-BUGS.md#scripts-that-stuck-or-ran-twice) (its docstring) |
 | `kurzakweapons.py` | Kurzak, once bribed, sells a party with a broken weapon another | [CONTENT: Kurzak's weapons](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
+| `mirlon.py` | Mirlon once Pehtucl is dead or Semyon free | [CONTENT: Mirlon](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
 | `leftovers.py` | uses for the Sword Blank, a skull and Degula's Tear | [CONTENT: leftover items](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
 | `stuckwalk.py` | people whose scripted walk stopped for good set walking again | [GAME-BUGS](GAME-BUGS.md#scripts-that-stuck-or-ran-twice) (its docstring) |
 | `psionicbook.py` | nine psionic powers by *The Complete Psionics Handbook*, both programs' patches | [RULES: nine psionic powers by the book](DEVELOPMENT-RULES.md#nine-psionic-powers-by-the-book) |

@@ -145,6 +145,15 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - 1925, a Look window with 21/10 HP, was Dark Sun Recompiled's and is fixed there.
 - **Dev**: `wards.py`, `itemwatch.PutDown.in_shop`, `sell.shop_open`. [Played](playtest/logs/2026-12-30-five-playtest-faults.md).
 
+**Mirlon after Semyon's rescue and Pehtucl's death** (branch `claude/mirlon-after-pehtucl`; Daaki's report)
+
+- **Fixed** (Shattered Lands): with Pehtucl dead, Mirlon led the party to the empty room and wandered off. He now finds him gone there, with the
+  scene the game has for it, and stays; or the party tells him first ("Pehtucl is dead."). A party that gave him the gem can then have it back.
+  Asked whose the gem was, he says that Semyon is back in the pens or dead, as Dinos does, or that he last saw him chained in the arena.
+- **Fixed** (both games): a person whose walk the party has blocked goes on after 4 game seconds, not 30.
+- **Fixed** (Shattered Lands): the gem given to Mirlon in his talk went into Merzol's pack.
+- **Dev**: `mirlon.py`, `stuckwalk.WAY_SHUT`. [Played](playtest/logs/2026-12-30-mirlon-after-pehtucl.md).
+
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
 
 - **Fixed**: Celgor's shop in the slave pens left the talk's box empty unless a scroll was sold (since 3.0.1). Three of the games' own talks did the same:
