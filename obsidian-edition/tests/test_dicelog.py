@@ -2706,6 +2706,25 @@ class ManualGroup3Tests(unittest.TestCase):
         self.assertEqual(look(40, False, 6.0), ["  Mountain Stalker's 4 extra HP from Aid are gone, now 48/48 HP",
                                                 "  Mountain Stalker now 40/48 HP (-8)"])  # (a wound with its end)
 
+    def test_a_second_aid_with_a_lower_roll(self):
+        """It takes the first one's place: fewer hit points, and no damage (issue 1931)."""
+        from unittest import mock
+        log = self.make()
+        g = log.game
+        combatant = next(c for c, i in g.combatants().items() if i == STALKER)
+        sheet = bytearray(game.SHEET_SIZE)
+        struct.pack_into("<h", sheet, game.SHEET_MAX_HP, 37)
+        def look(hp, now):
+            struct.pack_into("<h", log.guest.mem, CREATURES + STALKER * game.CREATURE_SIZE, hp)
+            with mock.patch.object(g, "effect_records", lambda: [(game.Effect(combatant, 1, 69), 80, 4)]), \
+                    mock.patch.object(g, "sheet", lambda index: bytes(sheet)):
+                return log.hp_changes(now)
+        look(45, 0.5)
+        log._spell_cast(g.AID[1], 1.0)
+        name = g.spell_name(g.AID[1])
+        self.assertEqual(look(42, 1.2), [f"  The new {name} gives Mountain Stalker 5 extra HP in place of 8, now 42/37 HP"])
+        self.assertEqual(look(30, 60.0), ["  Mountain Stalker now 30/37 HP (-12)"])  # (a wound is a wound)
+
     def test_ravager_weapon_lines(self):
         """The trikal's trip and the lotulis' and double spear's second foe (KIND_MANUAL 13, 14)."""
         log = self.make()

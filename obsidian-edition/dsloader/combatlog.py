@@ -155,7 +155,8 @@ BIRTHDAY = re.compile(r"\d+ \w+ is .+'s birthday: ")  # (aging.birthdays: kept o
 FESTIVAL = re.compile(r"Today is .+, the (?:\w+ day of the festival|first day of the Year of .+|middle of the Year of .+)\.$")  # (tyrcalendar.festival_line: kept too)
 HOURS = re.compile(r"The party (?:traveled|waited|rested) \d+ (?:minute|hour|day)s?\b.*\.$")  # (camp.py: kept too)
 RAISED = re.compile(r".+ is (?:raised with 1 less CON\b.*|gone for good)$")  # (deathrules.py: kept too)
-KEPT = (BIRTHDAY, FESTIVAL, HOURS, RAISED)
+SALE = re.compile(r".+ sells .+ for [\d,]+ ceramic pieces?\b")  # (itemwatch.py, sell.py: kept too)
+KEPT = (BIRTHDAY, FESTIVAL, HOURS, RAISED, SALE)
 NOT_A_FIGHT_ROLL = ("Character creation",)  # (rolls out of the game: not the panel's)
 
 
@@ -259,7 +260,7 @@ class Log:
     def add(self, lines: Sequence[str], rolls_only: bool = False) -> None:
         """LINES into the log; ROLLS_ONLY (out of a fight), only those with a roll in them (a
         thief's skill, a save, a scroll learned), a birthday, a festival's day, what came
-        of a Raise Dead, and the lines under them."""
+        of a Raise Dead, a sale, and the lines under them."""
         keep = self._keep  # (lines under a line in an earlier batch go with it)
         for line in lines:
             if not line.strip() or line.startswith(NOT_THE_FIGHT):

@@ -1020,6 +1020,23 @@ bios_now:
         ret
 %endmacro
 
+; MAP_OPEN: ZF set while the map is on show with no window, talk or menu over it, by the game's own words, not by how long
+; ago its main loop ran: on a slow computer one pass lasts longer than L_FRESH, and F5 went to the game (#1915). Keeps all.
+%macro SHARED_map_open 0
+map_open:
+        call on_map
+        jne .out
+        push es
+        push ax
+        mov es, [cs:pointer_ds]
+        xor ax, ax
+        cmp ax, [es:LOOP_ON]            ; (0: a window up. CF set, ZF clear, for the 1 of the map)
+        sbb ax, -1                      ; (0 with CF, and ZF set; else 1)
+        pop ax
+        pop es
+.out:   ret
+%endmacro
+
 %macro SHARED_map_key 0
 map_key:
         push bx

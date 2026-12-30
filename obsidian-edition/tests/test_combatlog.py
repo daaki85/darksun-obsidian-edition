@@ -88,11 +88,14 @@ class LinesTests(unittest.TestCase):
         """Out of a fight, only lines with a roll, and those under them."""
         log = c.Log()
         log.add(["Cilla starts with more gear: Belt, Boots", "Cilla hides in shadows: d100 = 81, needs 25 or "
-                 "less -> seen", "  (her cloak's +10)", "Character creation: STR 3d6 = 12", "Gerakis HP: 1d12 = 7"],
+                 "less -> seen", "  (her cloak's +10)", "Character creation: STR 3d6 = 12", "Gerakis HP: 1d12 = 7",
+                 "Gerakis sells Wooden Club for 1 ceramic piece",
+                 "Cilla sells 2 things for 90 ceramic pieces: Belt 30, Boots 60"],
                 rolls_only=True)
         self.assertEqual([line for _, line in log.lines], [
             "Cilla hides in shadows: d100 = 81, needs 25 or less -> seen", "  (her cloak's +10)",
-            "Gerakis HP: 1d12 = 7"])
+            "Gerakis HP: 1d12 = 7", "Gerakis sells Wooden Club for 1 ceramic piece",
+            "Cilla sells 2 things for 90 ceramic pieces: Belt 30, Boots 60"])
 
     def test_short(self):
         texts = [line.text for line in self.log.at(c.SHORT, NAMES)]

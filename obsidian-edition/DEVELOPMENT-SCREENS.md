@@ -2161,10 +2161,11 @@ showed anything on the map in the pens. So F5 and F9 are the two keys, and while
 
 **The keys.** The Loader writes the two keys into DSCLOG's header (`QS_KEYS`, +1878; FFFFh with
 the switch off, so they stay the game's). `QS_KEY` (from `OUR_KEY`, the INT 16h hook) takes one
-and counts it (`QS_SEQ`, +1882, a word each) only if the map's main loop ran within the last two
-BIOS ticks. That loop (`main()`'s, the one caller of the routine `PROBE_SCROLL` is in) doesn't
-run while a window, a talk, a screen or a menu is up (the game's DS:0BC9h is 2 then), nor on an
-enemy's turn. It stands still while the game writes a save too, for up to half a second: there the helper takes the keys all the same
+and counts it (`QS_SEQ`, +1882, a word each) only while the map is up: its label is on (`on_map`) and the game's `LOOP_ON` isn't 0
+(`SHARED_map_open`; DS:0BB6h, the sequel's 0D9Ch: 0 under a window, a talk, a screen or a menu). Up to 3.0.4 it asked instead whether
+the map's main loop had run within the last two BIOS ticks. On a slow computer a pass takes longer than that, so the key was left to the
+game, and the sequel's own F5 switched the sound effects with no save made (#1915). In a fight the keys are taken on everybody's
+turn now, and the log says that the game can't save there. While the game writes a save, for up to half a second, the helper takes the keys too
 (`QS_SAVING`, from the call to the loop's next pass), as the sequel's own F5 would switch the sound effects off. With the Loader
 silent for five seconds (`STATS_FRESH`) both are the game's again.
 

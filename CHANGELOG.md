@@ -102,6 +102,20 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Changed**: the logs say what their numbers are (`fails to save vs Fireball (rolled 11, needed 16+)`), and why a helpless target is hit whatever
   the roll (`-> HIT (Paralyzed)`). A fallen member's line says at how many hit points they die. No rule or number of the games changed.
 - **Docs**: about 200 passages of the manual, the Loader and the creation screen's boxes in clearer words.
+**Five faults from the playtest of 3.0.4** (both games, branch `claude/three-playtest-faults`; issues 1915, 1916, 1925, 1930, 1931)
+
+- **Fixed: DSCLOG and DSCLOG2**: on a slow computer F5 could switch the sound effects ("SOUND EFFECTS ON") and make no quick save. The helper took
+  F5 and F9 only when the map had been drawn within the last tenth of a second, and otherwise left them to the game. It now asks the game whether
+  a window is up (`LOOP_ON`, `SHARED_map_open`), so on the map they are always the Loader's, and in a window or a talk always the game's.
+- **Fixed: the combat log**: a sale told nothing when the item was held, or the merchant's question left open, for more than about 3 seconds. The
+  Loader now keeps the item in mind while the shop is open. The panel in the game shows sales too, and one piece is a `ceramic piece`.
+  In Wake of the Ravager a sale to a merchant who pays less than others (Tyr's pay 90%) was never told. S paid the full price there; now it pays what SELL does.
+- **Fixed: the combat log**: damage rolled against a thing whose script turns the attack away (the arena's Announcer, Dagolar's mirror, Wake's iron
+  gate and Elder Brain) stood without a word. Now: `Announcer takes none of the 6 damage: a magical ward blocked the attack`.
+- **Fixed: the combat log**: a second Aid that rolled lower read as damage ("takes 3 from Aid"). Now: `The new Aid gives Finster 5 extra HP in place of
+  8, now 42/37 HP`.
+- 1925, a Look window with 21/10 HP, was Dark Sun Recompiled's and is fixed there.
+- **Dev**: `wards.py`, `itemwatch.PutDown.in_shop`, `sell.shop_open`. [Played](playtest/logs/2026-12-30-five-playtest-faults.md).
 
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
 

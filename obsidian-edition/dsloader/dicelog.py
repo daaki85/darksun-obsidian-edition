@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
-from . import clicknear, nightvision, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest
+from . import clicknear, nightvision, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest, wards
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused, recompiled
@@ -910,6 +910,7 @@ class DiceLog:
         self._fixed_time: Optional[Tuple[int, int]] = None  # (a cast's duration with no dice, said: its spell and level)
         self._cast: Tuple[Optional[int], Optional[int]] = (None, None)  # (the last spell cast: its caster, the spell)
         self._sun_said: Optional[tuple] = None  # (the last cast in the sun: its caster, spell and turn, and when)
+        self._wards = wards.Wards()  # (a blow a script turned away)
         self._unreached = unreached.Unreached()  # (a spell that did nothing to anyone, or left somebody out)
         self._destroyed: Dict[int, str] = {}  # creature index -> what destroyed it outright (its HP fall said so)
         self._destroyed_at: Dict[int, float] = {}  # ... and when a pass first looked for its fall (DESTROYED_WAIT)
@@ -2270,6 +2271,7 @@ class DiceLog:
                     messages.append(" ".join(rec.text.split()))
                     out.append(f"Message: {messages[-1]}")
             else:
+                out += self._wards.said(rec.text, now)
                 self._follow_talk(rec)
                 self._say(self.dialogue.add(rec, now))
                 if answers and self._asked:  # (a list answered in the pass that showed it: keys pressed ahead)
@@ -3261,6 +3263,10 @@ class DiceLog:
                 reason = self._weapon_reason(index) or "a protection or resistance took it"
                 out.append(f"  {who} takes none of the {rolled} damage: {reason}")
             if spell_on and before - hp > hit:
+                if not hit and self._spell_id == g.AID[1] and most is not None and before > most and hp > most and g.aided(combatant):
+                    # (a second Aid takes the first one's place, a lower roll of it too: no damage, issue 1931)
+                    out.append(f"  The new {self._spell_name} gives {who} {hp - most} extra HP in place of {before - most}, {left}")
+                    continue
                 # the game's damage code gives a helpless creature (Out Cold before the blow, or
                 # Paralyzed) the most the dice can do (up to 2.17 said only for one Out Cold: a held
                 # foe's 15 from Magic Missile read as the 9 rolled)
@@ -5440,7 +5446,7 @@ class DiceLog:
         if target is not None:  # so the HP it takes isn't put down to a spell being cast
             self._hit(target, total, now)
         line = f"{g.creature_name(attacker)} hits {self._struck(e.glob[0])} for {total}: {steps}"
-        out = ["  " + line]
+        out = ["  " + line] + self._wards.hit(e.glob[0], self._struck(e.glob[0]), total, now)
         # (a Poisoner's melee hit uses that hand's dose whatever the target: DSCLOG's PROBE_POISON;
         # up to 2.17 only a helpless target's hit was counted, so a held foe's later hit with the
         # same weapon was logged as poisoned)
