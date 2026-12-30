@@ -70,6 +70,13 @@ Releases, newest first (2.20.0 and older in the archive):
   An Options switch, **Moving shadows**, turns them off. DOSBox keeps the shadows it had.
 - **Dev**: `sunshade.py` writes `SUNSHADE.DAT` (Wake: `SUNSHAD2.DAT`) at each start and tells the hour at FFFE8h; `tests/test_sunshade.py`.
 
+**Lifelike light** (branch `claude/ground-catches-light`; for the release after 3.0.5)
+
+- **New: walls and shut doors stop the light of torches, fires and carried lights on Dark Sun Recompiled** (both games). At night, whoever stands
+  behind a wall counts as standing in the dark, friend or foe. People, trees, tents and pillars throw soft shadows, uneven ground catches the light,
+  wet ground glints and lava glows. An Options switch, **Lifelike light**, turns it off. DOSBox keeps the light it had.
+- **Dev**: `lit_things(walls=)` asks for a clear line while the program writes `WALL` at FFFD4h (`nighttint.WALLS_AT`); `DS_WIDE_RELIEF=0`.
+
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
 **An empty page, a plus written twice and a name in one word** (branch `claude/use-window-keys`; issues 1985, 1986, 1987 and 1989, from Codex)

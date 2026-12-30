@@ -885,6 +885,10 @@ top bit of a thing's kind byte (`LIT`) says it stands in a light, for the shot r
 **Recompiled's wider light** (2026-12-29): while its wide map draws the *Player's Handbook*'s reaches (p. 118, Table 63) it writes `BOOK` at FFFE4h
 (`nighttint.BOOK_AT`), and `lit_things` and `dark_things` take `worldlights.BOOK` for the radii, with campfires and bonfires told by picture
 (`BOOK_FIRES`; keep it the same as `fire_kind` in Recompiled's `runtime/wide_glow.h`). No mark, as in DOSBox: the helper's `light_sizes.inc`.
+**Walls stop Recompiled's light** (2026-12-30): while they do, the program writes `WALL` at FFFD4h (`nighttint.WALLS_AT`), and `lit_things` gets the
+game's map of ways (`squares.walk_map`). A light then counts for a combatant only if at least two of five places in their square have a clear line
+to it (`worldlights.sees`): a wall or a shut door is C0h there, and a window open to sight is not. A flame on a wall counts from the ground before
+it, as the program draws it (`runtime/wide_walls.c`); keep the two the same. The shadows of things and people are the look alone.
 **Recompiled's moving shadows** (2026-12-30, `sunshade.py`): each start writes `SUNSHADE.DAT` (the sequel's `SUNSHAD2.DAT`) beside the copies, and
 `_tell_hour` the hour at FFFE8h where the program has put `SUN1`. The file says, for each map under the open sky, where its sky is, what ground its
 walls stand on, and which colors are the shade painted beside them (`LIFTS`, SL's seven walled maps); and for all, which pictures cast (`CASTS`).

@@ -2,7 +2,7 @@
 in a light (LIT: the profile byte's top bit, the helpers' NIGHT_HIT reads it)."""
 import struct
 from typing import Dict, Set, Tuple
-from . import game, npclights, rings, ssiart
+from . import game, npclights, rings, squares, ssiart
 
 # A profile and the distance below the top of the sprite to its flame, wick or coals.
 # Profiles 1 and 2 share the carried torch and lantern. 4 is a wick, 5 is banked coal.
@@ -171,9 +171,45 @@ def reach(radii=RADII) -> Dict[int, int]:
     return {**dict(enumerate(radii, 1)), DARKNESS: DARK_RADIUS, COOL_TORCH: radii[0], COOL_LANTERN: radii[1]}
 
 
+SHUT = 0xC0  # (a square of the walk map nobody walks or sees through: a wall, a shut door. Tyr's windows are open to sight)
+FLAME = ((0, 0), (4, 0), (-4, 0), (0, 4), (0, -4))  # (a flame has a size)
+
+
+def shut(walls: bytes, col: int, row: int) -> bool:
+    return 0 <= col < squares.MAP_W and 0 <= row < squares.MAP_H and walls[row * squares.MAP_W + col] & SHUT == SHUT
+
+
+def clear(walls: bytes, start, end) -> bool:
+    """No wall on the squares between two points of the ground, as Dark Sun Recompiled's runtime/wide_walls.c goes over them."""
+    (x, y), (ex, ey) = ((v + .5) / 16 for v in start), ((v + .5) / 16 for v in end)
+    dx, dy, col, row, last = ex - x, ey - y, int(x // 1), int(y // 1), (int(ex // 1), int(ey // 1))
+    across, down = abs(1 / dx) if dx else 1e9, abs(1 / dy) if dy else 1e9
+    tx = (col + 1 - x if dx > 0 else x - col) * across if dx else 1e9
+    ty = (row + 1 - y if dy > 0 else y - row) * down if dy else 1e9
+    while (col, row) != last and min(tx, ty) <= 1:
+        if tx < ty:
+            tx, col = tx + across, col + (1 if dx > 0 else -1)
+        else:
+            ty, row = ty + down, row + (1 if dy > 0 else -1)
+        if shut(walls, col, row):
+            return False
+    return True
+
+
+def sees(walls: bytes, foot, point) -> bool:
+    """Whether a light standing at FOOT shines on POINT, past the WALLS of the walk map: from two of FLAME's five places or more."""
+    x, y = foot
+    for _ in range(6):  # (a torch on a wall burns before it)
+        if not shut(walls, x >> 4, y >> 4):
+            break
+        y = ((y >> 4) + 1) * 16 + 1
+    places = [(x + dx, y + dy) if not shut(walls, (x + dx) >> 4, (y + dy) >> 4) else (x, y) for dx, dy in FLAME]
+    return sum(clear(walls, place, point) for place in places) >= 2
+
+
 def _scene(gd, ravager: bool, world: bytes, equipped: bytes, radii, book=False):
-    """(the lights' [(kind, (x, y, radius))], a map thing's point): a party member's light at its feet 8 above,
-    as the helpers centre it, a map light's or a bearer's own. BOOK: the reaches BOOK's, not RADII's."""
+    """(the lights' [(kind, (x, y, radius), where it stands on the ground)], a map thing's point): a party member's light at its
+    feet 8 above, as the helpers centre it, a map light's or a bearer's own. BOOK: the reaches BOOK's, not RADII's."""
     layout = npclights.RAV_THING if ravager else npclights.SL_THING
     size = layout.size
     data = gd.guest.read(gd.ds * 16 + layout.things, COUNT * size)
@@ -182,29 +218,34 @@ def _scene(gd, ravager: bool, world: bytes, equipped: bytes, radii, book=False):
         x, y = struct.unpack_from("<hh", data, thing * size + layout.feet)
         return x, y - 8
     sizes = BOOK if book else reach(radii)
-    out = [(equipped[t], place(t) + (sizes[equipped[t]],)) for t in range(4) if equipped[t] in CARRIED]
+    out = [(equipped[t], (x, y, sizes[equipped[t]]), (x, y + 8)) for t in range(4) if equipped[t] in CARRIED for x, y in (place(t),)]
     for t in range(COUNT):
         kind = world[2 * t] & ~MARKS
         if kind in sizes:
             size_ = sizes[kind]
             if book and kind in (1, 2):
                 size_ = BOOK_FIRES[bool(ravager)].get(struct.unpack_from("<H", data, t * size + layout.picture)[0], size_)
-            out.append((kind, centre(data, t, (kind, world[2 * t + 1]), ravager) + (size_,)))
+            x, y = centre(data, t, (kind, world[2 * t + 1]), ravager)
+            top, = struct.unpack_from("<h", data, t * size + 5)
+            out.append((kind, (x, y, size_), (x, max(y, top + data[t * size + layout.height] - 1))))
     return out, place
 
 
-def lit_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII, book=False) -> Set[int]:
+def lit_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII, book=False, walls=b"") -> Set[int]:
     """The map things (combatants) standing in a light: inside the outer band of a party member's light, a map
     light's or a bearer's own, the same octagon the helpers draw (BOOK: as wide as Dark Sun Recompiled draws it),
     and not of a continual darkness lantern's (no light shines there). An attack at a lit target has no moonlight or starlight penalty, and by
-    starlight may be a shot (NIGHT_HIT, UNSEEN: Combat & Tactics' Limited Visibility, 2026-12-09)."""
+    starlight may be a shot (NIGHT_HIT, UNSEEN: Combat & Tactics' Limited Visibility, 2026-12-09).
+    WALLS, the live walk map: a light shines on nobody behind a wall or a shut door (Daaki's, 2026-12-30)."""
     lights, place = _scene(gd, ravager, world, equipped, radii, book)
-    if not any(kind != DARKNESS for kind, _ in lights):
+    if not any(kind != DARKNESS for kind, *_ in lights):
         return set()
     out = set()
     for thing in gd.combatants():
         if thing < COUNT:
-            kinds = {kind for kind, at in lights if reaches(at, place(thing))}
+            x, y = place(thing)
+            kinds = {kind for kind, at, foot in lights if reaches(at, (x, y)) and (
+                kind == DARKNESS or not walls or sees(walls, foot, (x, y + 8)))}
             if kinds and DARKNESS not in kinds:
                 out.add(thing)
     return out
@@ -217,7 +258,7 @@ def dark_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII, b
     out = set()
     for thing in gd.combatants():
         if thing < COUNT:
-            kinds = {kind for kind, at in lights if reaches(at, place(thing))}
+            kinds = {kind for kind, at, _ in lights if reaches(at, place(thing))}
             if DARKNESS in kinds and CONTINUAL not in kinds:
                 out.add(thing)
     return out

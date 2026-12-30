@@ -22,7 +22,7 @@ import struct
 from typing import Callable, Dict, FrozenSet, List, Optional, Tuple
 
 from . import (arealights, areapalette, combatlog, gearlight, game, lightart, lightslot, moonlight, npclights,
-               ravshine, rings, shadows, stealth, torchfuel, worldlights, sunshade)
+               ravshine, rings, shadows, squares, stealth, torchfuel, worldlights, sunshade)
 
 TSR_NIGHT_OFF = 1901  # DSCLOG's header: NIGHT_ON's offset in the tail (NIGHT_TAB right after it)
 TSR_TAIL_SEG = 1834  # (the tail's segment)
@@ -85,6 +85,7 @@ DARK_BANDS = (0.6, 0.46, 0.36)
 # The tables below go on as they are: the game's own 320x200 picture is drawn with them.
 EXACT_AT, EXACT_MARK = 0xFFFD8, b"LIT1"
 EXACT_SIZE = 12
+WALLS_AT, WALLS_MARK = EXACT_AT - 4, b"WALL"  # (it stops lights at walls and shut doors: worldlights.sees)
 BOOK_AT, BOOK_MARK = EXACT_AT + EXACT_SIZE, b"BOOK"  # (it draws lights as far as the Player's Handbook says: worldlights.BOOK)
 TAIL_SPAN = 1 + 256 * (DARK_PAGE + len(DARK_BANDS))  # (NIGHT_ON to the last of them)
 
@@ -415,7 +416,9 @@ class NightTint:
                         # (who stands in a light, for NIGHT_HIT's shot in the dark: at night only)
                         book = guest.read(BOOK_AT, len(BOOK_MARK)) == BOOK_MARK
                         if night:
-                            self.lit = worldlights.lit_things(gd, rv, world, equipped, self._radii(guest, at), book)
+                            stops = book and guest.read(WALLS_AT, len(WALLS_MARK)) == WALLS_MARK
+                            self.lit = worldlights.lit_things(gd, rv, world, equipped, self._radii(guest, at), book,
+                                                              squares.walk_map(gd) if stops else b"")
                         self.dark = worldlights.dark_things(gd, rv, world, equipped, book=book) if shroud else set()
                     self._poll_equipment_at = now + 0.25
                 else:
