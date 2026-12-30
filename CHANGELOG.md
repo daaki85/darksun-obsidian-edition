@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Every talk face and inventory painting in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings-all`; Daaki's
+choice, "and paint more")
+
+- **New**: after the nine pictures below, the other 177 talk faces of Shattered Lands, the 178 of Wake of the Ravager and the other 300 inventory
+  paintings are painted in Recompiled's wide view in many more colors than the game's 256, in the same style. The drawings are the same dot for
+  dot, and DOSBox looks as before.
+- **Dev**: `paints.zip` has a file for each of three groups (`faces`, `wake-faces`, `figures`); `python -m dsloader.paints` has `export` and
+  `import`. A dot whose number shimmers or changes from area to area stays the game's. [Played](playtest/logs/2026-12-30-all-paintings.md).
+
 **Nine pictures in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings`; Daaki's choice, "those nine first")
 
 - **New**: in Recompiled's wide view four of Shattered Lands' talk faces (the old man in a turban, the red-haired woman, the green reptile, the skull) and
