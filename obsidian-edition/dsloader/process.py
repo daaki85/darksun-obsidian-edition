@@ -227,6 +227,7 @@ if sys.platform == "win32":
 else:
 
     def list_processes() -> List[Tuple[int, str]]:
+        """The processes that run: not those that have ended and wait for their parent to collect them (zombies)."""
         result = []
         try:
             entries = os.listdir("/proc")
@@ -236,7 +237,9 @@ else:
             if entry.isdigit():
                 try:
                     with open(f"/proc/{entry}/comm", "rb") as f:  # (bytes: a name outside the locale's
-                        result.append((int(entry), os.fsdecode(f.read()).strip()))  # encoding stops nothing, #748)
+                        name = os.fsdecode(f.read()).strip()  # encoding stops nothing, #748)
+                    if proc_state(f"/proc/{entry}/stat") not in ENDED:
+                        result.append((int(entry), name))
                 except OSError:
                     pass
         return result or _ps_processes()
@@ -245,13 +248,13 @@ else:
         """The processes as `ps` lists them (a system without /proc: macOS). UNTESTED on macOS."""
         import subprocess
         try:
-            out = os.fsdecode(subprocess.run(["ps", "-axo", "pid=,comm="], capture_output=True, timeout=10).stdout)
+            out = os.fsdecode(subprocess.run(["ps", "-axo", "pid=,state=,comm="], capture_output=True, timeout=10).stdout)
         except (OSError, subprocess.SubprocessError):
             return []
         result = []
         for line in out.splitlines():
-            pid, _, name = line.strip().partition(" ")
-            if pid.isdigit() and name.strip():
+            pid, state, name = (line.split(None, 2) + ["", "", ""])[:3]
+            if pid.isdigit() and name.strip() and not state.startswith("Z"):
                 result.append((int(pid), os.path.basename(name.strip())))
         return result
 
@@ -304,7 +307,7 @@ else:
         def is_alive(self) -> bool:
             """Running still: not gone, and not a zombie (ended, not yet reaped by its parent)."""
             state = proc_state(f"/proc/{self.pid}/stat")
-            return state is not None and state not in (b"Z", b"X")
+            return state is not None and state not in ENDED
 
         def close(self) -> None:
             self._mem.close()
@@ -334,6 +337,9 @@ def _let_go_of(pid: int) -> None:
         os.kill(pid, signal.SIGCONT)
     except OSError:
         pass
+
+
+ENDED = (b"Z", b"X")  # (proc_state's letters for a process that has ended)
 
 
 def proc_state(path: str) -> Optional[bytes]:
@@ -424,7 +430,7 @@ def process_running(pid: int) -> bool:
             return True  # (someone else's: there)
         state = proc_state(f"/proc/{pid}/stat")
         if state is not None:
-            return state != b"Z"
+            return state not in ENDED
     return True  # (no /proc: the signal's answer stands)
 
 

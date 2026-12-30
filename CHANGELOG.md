@@ -109,6 +109,10 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Fixed: Options, Docs**: when **New spells** counts in Wake. Off counts at once; on waits for the next start only if the game was started without them.
 - **Dev**: `theme.Flow` (a row that goes on in another line), `theme.LogHead` (the rows that fold), `ScrollArea.see`; `tests/test_viewer_large_text.py` measures every control at three window and text sizes.
 
+**Ended games in the Loader** (Linux and macOS, branch `claude/ended-games-linux`; from Codex's playtest)
+
+- **Fixed: a game that had ended counted as running** until the program that started it collected it (`<defunct>` in `ps`), so the Loader could take it for the game to connect to. `process.list_processes` leaves such processes out.
+
 **Clearer texts in the Loader** (both games, branch `claude/loader-clearer-texts`; issue 1974, from Codex)
 
 - **Options**: **Full color light** says that lights reach farther at night, and that whoever stands in one is easier to hit. **Species enemies** says how to put off the choice.
