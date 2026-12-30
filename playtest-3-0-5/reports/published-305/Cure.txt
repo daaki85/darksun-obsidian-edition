@@ -1,0 +1,17 @@
+Cermak's saving throws worked out again: PPD 13 to 14.
+    K'ratchek casts in the sun: a fire priest's spell 1 level higher
+Cure Light Wounds: 1d8 = [1] = 1
+  Gerakis regenerates 1 HP (CON 22), now 22/54 HP
+Cure Light Wounds: 1d8 = [3] = 3
+  Cermak regains 3 HP from Cure Light Wounds, now 23/45 HP
+    K'ratchek casts in the sun: a fire priest's spell 1 level higher
+Cure Light Wounds: 1d8 = [3] = 3
+  Gerakis regains 3 HP from Cure Light Wounds, now 24/54 HP
+Cure Light Wounds: 1d8 = [1] = 1
+  Gerakis regenerates 1 HP (CON 22), now 25/54 HP
+Cure Light Wounds: 1d8 = [7] = 7
+  Gerakis regains 7 HP from Cure Light Wounds, now 32/54 HP
+Cure Light Wounds: 1d8 = [5] = 5
+  Gerakis regains 5 HP from Cure Light Wounds, now 37/54 HP
+Cure Light Wounds: 1d8 = [7] = 7
+  Gerakis regains 7 HP from Cure Light Wounds, now 44/54 HP
