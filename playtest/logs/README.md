@@ -1230,3 +1230,5 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-log-purchases.md) | The combat log's line for a purchase, both games on DOSBox and Recompiled |
 | [2026-12-30](2026-12-30-small-log-finds.md) | Small faults in the combat log: cones on empty ground, Prayer in a spell's damage, saves of the dead, a blow on a very slow computer, both games |
 | [2026-12-30](2026-12-30-floating-texts.md) | A text for every blow, and what came of a spell, over the figures: both games, on Recompiled and in DOSBox |
+| [2026-12-30](2026-12-30-lifelike-light.md) | Walls stop the light, and the ground has slopes: both games on Recompiled |
+| [2026-12-30](2026-12-30-joined-3-0-6.md) | The joined 3.0.6 build: a fight in each game, then the new light by night |

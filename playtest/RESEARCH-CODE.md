@@ -586,6 +586,9 @@ Loader's Tk windows take typed text only after `xdotool windowfocus --sync W` an
 key left down in Xvfb** (by an xdotool run) makes the picker choose its lit button as it opens (a KEYDOWN among
 its first events, a print of them showed): `xdotool keyup Return` before starting it again.
 
+**The wide kit with `startat.py`** (2026-12-30, [the joined 3.0.6 build](logs/2026-12-30-joined-3-0-6.md)): start with `JUMPS=1 sh go.sh`
+and set `PT_TARGET=recomp`. Wait until the title's four lines stand, or the first click is lost. A jump can't step while a window is open.
+
 ### Wake of the Ravager on the recompiled program, beside DOSBox
 
 A save copied into the folder by hand needs its sheets widened first (`ravager.widen_files(FOLDER)`, as `ravload_recomp.sh` does): without it the party
