@@ -66,6 +66,12 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **New**: once a party member carries Thornwall, telling Semyon in the slave pens pays each member 250 experience points, with the sound of a
   finished quest. It pays once, also in a save where he was told before, and the reply is gone after.
 - **Changed**: the Journal's quest "The guards' crate" stays open until Semyon has been told.
+**S keeps the Chitinward** (both games, branch `claude/s-keeps-named-gear`; Daaki's report, "S at a vendor sells the chitenward")
+
+- **Fixed**: the Chitinward has had no plus since 3.0.0, so S in a shop took it for plain gear and offered it. S now keeps everything with a name of
+  its own: also Koeatl's Cloak, the Serpent Ring, Seeker, Dapartea's Helm, the Fine Bow, the Eternal Light Coin and the two Lanterns of Continual
+  Light and Darkness. You can still sell them by hand.
+- Every item of both games was put through S's rule: nothing of metal is offered.
 
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
 

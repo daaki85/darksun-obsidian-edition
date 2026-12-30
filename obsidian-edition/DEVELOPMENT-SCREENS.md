@@ -1214,7 +1214,8 @@ goes on to the shop, which does nothing with it (not Escape, which shuts the sho
 shop's offer in `SELL_BOX` (the tail's, right after `SAVE_TEXT`, which the header's
 `save_off` +1888 points to; DSCLOG2's +1914): `sell.offer` totals that member's
 plain gear (`plain_gear`: no plus or power, not worn or held, not ammunition,
-metal, keys, nor what the shop won't buy; the cooked vulture, item type 60, is no
+metal, keys, a thing with a name of its own (`special`: the stories of
+`shines.story`, and `SPECIAL_OBJECTS`), nor what the shop won't buy; the cooked vulture, item type 60, is no
 gear) at the game's price (SELL_PRICE's 60% with **Shops as in AD&D**), and
 `write_offer` writes the words (`sb_text`, 24 bytes), the kind (`sb_kind`: 1 an
 offer, 0 nothing) and last `sb_offer`, the count it answers. `SHOP_LOOP`'s next

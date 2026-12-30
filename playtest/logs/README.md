@@ -1200,3 +1200,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-flesh-armor.md) | Flesh Armor by the power check, both games on DOSBox and Recompiled: rolls, upkeep, a saved game, a psionicist |
 | [2026-12-30](2026-12-30-red-burst-by-night.md) | A blow's red burst whole by night on Recompiled, both games: the fountain, the arena and the Draxans' ambush |
 | [2026-12-30](2026-12-30-xp-lines.md) | XP gains, a line for each member: both games, before and after |
+| [2026-12-30](2026-12-30-s-keeps-named-gear.md) | S in a shop keeps the Chitinward and other named things: both games, every item checked |
