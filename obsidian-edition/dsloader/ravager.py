@@ -4560,6 +4560,8 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
     shines.write(dos_dir, os.path.join(dos_dir, OBJECTS_COPY), game_dir, True)  # (with the areas' items)
     paints.write(dos_dir, sl_dir, game_dir)
     write_pointer(dos_dir, sl_dir)
+    from . import sunshade
+    sunshade.write("wotr", game_dir, dos_dir)
     return None
 
 

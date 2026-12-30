@@ -26,7 +26,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import clicknear, foeways, resistance, aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import clicknear, foeways, resistance, aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, sunshade, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ravpriest, ravview, ring, rings, \
     gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, unreached, usable, wallshade, weaponchoice
 
@@ -2135,7 +2135,8 @@ class RavDiceLog(dicelog.DiceLog):
             span += 5 + len(nighttint.worldlights.EMPTY)
         if self._rav_night.dark_capable:
             span = nighttint.TAIL_SPAN
-        with self._writable([(at, span), (self.tsr_hdr + FK_VIEW_REDRAW, 2), (nighttint.EXACT_AT, nighttint.EXACT_SIZE)]):
+        with self._writable([(at, span), (self.tsr_hdr + FK_VIEW_REDRAW, 2), (nighttint.EXACT_AT, nighttint.EXACT_SIZE),
+                             (sunshade.RECORD_AT, sunshade.RECORD_SIZE)]):
             self._rav_night.update(self.game, self.tsr_hdr, self.night_tint, self._dac_changes(), now)
     _rav_night: Optional[nighttint.NightTint] = None
 
