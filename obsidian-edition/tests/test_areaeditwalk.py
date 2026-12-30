@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areaeditsteps, areaeditstory, areas, areastory, dataitems  # noqa: E402
+from dsloader import areaeditsteps, areaeditstory, areas, areastory, dataitems, editormenu  # noqa: E402
 from tests.test_areaeditor import COPY, GAMES  # noqa: E402
 
 SAVED = [(Path("east.json"), {"area": 200, "flags": {"Bridge": 1, "Gate": 2}}), (Path("west.json"), {"area": 201, "flags": {"Well": 3}})]
@@ -82,7 +82,7 @@ class Walk(unittest.TestCase):
             self.addCleanup(box.stop)
         # (the window's size and its memory bar have no part in this, and take most of the time)
         for part in (patch.object(areas, "saved_layouts", return_value=SAVED),
-                     *(patch.object(areaeditstory.StoryDialog, name) for name in ("fit", "measure")),
+                     patch.object(areaeditstory.StoryDialog, "measure"), patch.object(editormenu.Page, "fit"),
                      patch.object(self.editor.Menu, "show")):
             part.start()
             self.addCleanup(part.stop)

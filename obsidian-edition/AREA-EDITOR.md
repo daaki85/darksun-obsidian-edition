@@ -17,16 +17,21 @@ of the one your map is for. The steps are for Shattered Lands.
 
 *In Wake of the Ravager* they are the same, but choose that game's folder in
 step 1. In step 2 the first map is **Forest**, and the last free number is 91.
-In step 3 pick a person you like, and in step 6 load a Wake save.
+In step 3 place **Aravinda**, who is on the first page of **Objects**, on the
+path just below the stone doorway, at square 33, 22. The bottom bar shows the
+square under the pointer. In step 6 start at 35, 22 and load a Wake save.
 
 1. Double-click **Area Editor.bat** beside the Loader and choose the original
-   game folder. Close the **Map numbers** list.
+   game folder. The first time, it needs the internet for a minute or two to
+   install Pillow, the picture library it draws with. Close the **Map numbers**
+   list.
 2. Choose **File → New map**. Leave **Silt Sea north** selected and press
    **Choose**, then **Create**. Your copy gets the last free number: 98, or a
    lower one if you have maps of your own already.
 3. Click **Objects** above the pictures. Click the **Wind Druid**, then click
-   open sand between the tents.
-4. Press **Scripts**, then **Talk**. Replace the sample with this:
+   open sand between the tents. The druid stays chosen, and the talk goes to
+   whoever is chosen.
+4. Press **Scripts**. On its first page, **Placement**, press **Talk**. Replace the sample with this:
 
    ```
    Line Good, a new face. What do you want?
@@ -47,8 +52,10 @@ In step 3 pick a person you like, and in step 6 load a Wake save.
    one, and **Answer end** closes the talk. Press **Apply**.
 5. Press **Save** and keep the name and the folder it offers.
 6. Press **Test from here**, click the sand beside the druid, and press
-   **Start the game**. Load any save and take one step. The party arrives on
-   your map. Click the druid with the eye, then press the lips.
+   **Start the game**. Load any save that isn't in the middle of a fight and take
+   one step. The party arrives on your map. Right-click open ground twice, and
+   the pointer becomes an eye. Point it at the druid. When the druid turns grey,
+   click, then press the lips at the lower left of the box.
 
 ![The druid of the first map in the game, with both questions and Goodbye to choose from](docs/area-editor/first-map.png)
 
@@ -59,10 +66,8 @@ has every tool, and you can read it as you need it.
 
 ## Choose a free number
 
-1. Double-click **Area Editor.bat** beside the Loader. The first time, it
-   installs Pillow, the picture library the editor needs, which takes a
-   minute and needs the internet. If that fails, it shows a command to run
-   yourself.
+1. Double-click **Area Editor.bat** beside the Loader. If it can't install
+   Pillow the first time, it shows a command to run yourself.
 2. Choose the original game folder, the one with the files that start with
    `RGN`. The editor opens **Map numbers**. You can bring this list back from
    the **File** menu. **Change game**, in the same menu, opens the other game.
@@ -147,8 +152,9 @@ tool, a tile or **What's here** puts it down too.
   Ctrl+Shift+Z to put it back. Each stroke, click or window is one step, and
   the editor remembers the last 500. The bottom bar counts them. A new
   change clears what you could redo.
-- **Edit → Map name** names your map, in up to 30 characters, or 15 in
-  Wake of the Ravager. The Journal uses the name for talks and quests there.
+- **Edit → Map name** names your map, in up to 30 characters. In Wake of the
+  Ravager it takes 1 to 15, and the **Rename** button does the same. The Journal uses the name for talks and
+  quests there.
 - In Wake of the Ravager, **Palette** changes one of the map's colours.
 
 ![Selecting a Preserver at double size in a copy of Tyr on area 53, Wake of the Ravager](docs/area-editor/wotr-objects-2x.png)
@@ -1100,7 +1106,8 @@ The hour of the night (**Set at night** on **This map**) takes none.
 **Check all maps**, in the same window, looks at every area of the game
 together. It names areas the game would start without, moves that put the
 party inside a wall or on a map that isn't there, and flags that one area
-waits for and none sets, or that one sets and none tests.
+waits for and none sets, or that one sets and none tests. A file it can't read
+is named, and the other maps are checked without it.
 
 ## Try it from any square
 
@@ -1112,10 +1119,13 @@ You don't have to save the map first.
 2. Press **Start the game**. It opens as the Loader opens it, with every map
    in place, those still being made too.
 3. Load any save and take one step. The party arrives on your square.
-4. To start over, load the save again and take a step. After you change the
+4. To start over, load the save again and take a step. A save you made during the
+   test takes the party to your square once too, and then you can walk on. After you change the
    map or a flag, close the game and press **Test from here** again.
 
-When the game closes, your own saves come back as they were. Saves you made
+When the game closes, your own saves come back as they were when it started.
+In Wake, that is after the Loader has [made room in them](RAVAGER.md#your-sequel-saves-are-converted),
+as it does at every start. Saves you made
 in the test move to `area-test-saves/made-in-test`, beside the Loader; delete
 them there when you like. Quick saves and autosaves are off meanwhile. If the
 computer or the Loader stops in the middle of a test, open the Loader again:

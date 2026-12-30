@@ -1248,8 +1248,8 @@ class Window(unittest.TestCase):
             apply = next(w for w in self.widgets(dialog.window) if isinstance(w, tk.Button) and w["text"] == "Apply")
             self.assertLessEqual(apply.winfo_rooty() + apply.winfo_height(),
                                  dialog.window.winfo_rooty() + dialog.window.winfo_height())
-            self.assertTrue(dialog.scrollbar.winfo_ismapped())
-            dialog.canvas.yview_moveto(1)
+            self.assertTrue(dialog.page.scrollbar.winfo_ismapped())
+            dialog.page.canvas.yview_moveto(1)
             window.root.update()
             give = next(w for w in self.widgets(dialog.body) if isinstance(w, tk.Button) and w["text"] == "Give item")
             self.assertLessEqual(give.winfo_rooty() + give.winfo_height(), apply.winfo_rooty())
@@ -1257,7 +1257,45 @@ class Window(unittest.TestCase):
         with patch.object(type(window.menu), "available_height", staticmethod(lambda w: 2000)):
             dialog.open_tab(dialog.placement)
             window.root.update()
-            self.assertFalse(dialog.scrollbar.winfo_ismapped())
+            self.assertFalse(dialog.page.scrollbar.winfo_ismapped())
+
+    def test_the_checks_and_keys_keep_their_buttons_on_a_low_screen(self):
+        """At 1280x720 Check area hid Close and Check all maps (#1938)."""
+        import tkinter as tk
+        from dsloader import areacheck, areaeditmenus, areaset
+        for game in self.stocks:
+            window = self.open(game)
+            row = areaset.Row("one.json", areacheck.Finding("Here " * 40, (5, 5)))
+            for name, last, opened in (("Check area", "Check all maps", window.check_area),
+                                       ("Walls", "Draw", lambda: window.draw_with(window.walls)),
+                                       ("Check all maps", "Close", window.check_all),
+                                       ("Keys", "Close", lambda: areaeditmenus.keys_window(window))):
+                with (self.subTest(game, window=name), patch.object(areaset, "check", return_value=[row] * 12),
+                      patch.object(type(window.menu), "available_height", staticmethod(lambda w: 400))):
+                    dialog = opened()
+                    window.root.update()
+                    self.assertLessEqual(dialog.winfo_height(), 400)
+                    for text in {last, "Cancel" if name == "Walls" else "Close"}:
+                        button = next(w for w in self.widgets(dialog) if isinstance(w, tk.Button) and w["text"] == text)
+                        self.assertLessEqual(button.winfo_rooty() + button.winfo_height(), dialog.winfo_rooty() + dialog.winfo_height())
+                    self.assertTrue([w for w in self.widgets(dialog) if w.winfo_class() == "TScrollbar" and w.winfo_ismapped()])
+                    dialog.destroy()
+
+    def test_a_broken_map_beside_this_one_is_named(self):
+        import tempfile
+        from dsloader import areaset, editor
+        window = self.open("sl")
+        with tempfile.TemporaryDirectory() as folder:
+            cut = Path(folder, "cut.json")
+            cut.write_text('{"area":')
+            with (patch.object(areaset, "files", return_value={"cut.json": cut}), patch.object(areaset, "check", return_value=[]),
+                  patch.object(editor.messagebox, "showerror") as told):
+                dialog = window.check_all()
+                told.assert_not_called()
+                self.assertIn("1 not read", window.status.get())
+                dialog.destroy()
+                with self.assertRaisesRegex(ValueError, "cut.json can't be read"):
+                    window.start_test((5, 5))
 
     def test_the_scripts_window_marks_the_page_that_is_open(self):
         from dsloader.editormenu import AMBER

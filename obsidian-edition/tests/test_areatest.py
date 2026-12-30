@@ -88,7 +88,7 @@ class Plan(unittest.TestCase):
         guest.write(ds * 16 + game.GAME_TIME_SCALE, b"\x02")
         guest.write(ds * 16 + game.GAME_TIME_PTR, struct.pack("<HH", 0, 0x8000))
         clock = [3600]
-        gd = SimpleNamespace(guest=guest, ds=ds, load_seg=load, game_time=lambda: clock[0], region=lambda: 10,
+        gd = SimpleNamespace(guest=guest, ds=ds, load_seg=load, game_time=lambda: clock[0], region=lambda: 10, number=lambda n: 0,
                              leader_square=lambda: (5, 0xFFF), in_combat=lambda: False)
         log = SimpleNamespace(game=gd)
         test.watch(log)
@@ -119,6 +119,71 @@ class Plan(unittest.TestCase):
         clock[0] = 3600  # a save loaded again
         test.watch(log)
         self.assertEqual(len(test._boxes(gd, records, heads)), 8)
+
+    def test_a_save_made_on_the_map(self):
+        """The boxes go once the script has run, though the party is on the same map (#1937)."""
+        test = areatest.Test(self.plan())
+        test.number, test.ran = 300, 180
+        guest, ds, load = Guest(), 0x5000, 0x1000
+        records, heads = 0x70000, (load + areatest.HEADS["sl"]) * 16
+        numbers = 0x60000
+        guest.write((load + game.MONEY_SEG) * 16 + game.LIVE_NUMBERS, struct.pack("<HH", 0, 0x6000))
+        guest.write(ds * 16 + areatest.RECORDS["sl"], struct.pack("<HH", 0, 0x7000))
+        for n in range(20):
+            guest.write(records + n * areatest.SIZE + areatest.NEXT, struct.pack("<H", n + 1 if n < 19 else 0xFFFF))
+        # (record 0 is a box of the map's own)
+        guest.write(records, struct.pack("<hhhhBBBH", 1, 77, 40, 40, 1, 1, 0, 0xFFFF))
+        guest.write(heads + areatest.FREE, struct.pack("<H", 1))
+        guest.write(heads + areatest.BOXES, struct.pack("<H", 0))
+        guest.write(ds * 16 + game.GAME_TIME_SCALE, b"\x02")
+        guest.write(ds * 16 + game.GAME_TIME_PTR, struct.pack("<HH", 0, 0x8000))
+        clock, square = [3600], [(20, 20)]
+        gd = SimpleNamespace(guest=guest, ds=ds, load_seg=load, game_time=lambda: clock[0], region=lambda: 12,
+                             leader_square=lambda: square[0], in_combat=lambda: False,
+                             number=lambda n: struct.unpack("<h", guest.read(numbers + 2 * n, 2))[0])
+        log = SimpleNamespace(game=gd)
+
+        def listed(head):
+            out, n = [], struct.unpack("<H", guest.read(heads + head, 2))[0]
+            while n != 0xFFFF:
+                out.append(n)
+                n = struct.unpack("<H", guest.read(records + n * areatest.SIZE + areatest.NEXT, 2))[0]
+            return out
+        for _ in range(2):  # (loaded twice)
+            test.watch(log)
+            self.assertEqual(len(listed(areatest.BOXES)), 9)
+            guest.write(numbers + 2 * 180, struct.pack("<H", areatest.RUN))  # a step: the script runs, and moves the party
+            clock[0], square[0] = 60000, (10, 11)
+            test.watch(log)
+            self.assertEqual(listed(areatest.BOXES), [0])
+            self.assertEqual(sorted(listed(areatest.FREE)), list(range(1, 20)))
+            self.assertEqual(gd.number(180), 0)
+            for row in range(11, 4, -1):  # and it walks on
+                square[0] = (10, row)
+                for _ in range(3):
+                    clock[0] += 1
+                    test.watch(log)
+                    self.assertEqual(listed(areatest.BOXES), [0])
+            clock[0], square[0] = 5000, (10, 5)
+        test.watch(log)
+        self.assertEqual(len(listed(areatest.BOXES)), 9)
+        test.ran = None  # (no number free: a party on the map already is left where it is)
+        guest.write(heads + areatest.BOXES, struct.pack("<H", 0))
+        clock[0] = 100
+        test.watch(log)
+        self.assertEqual(listed(areatest.BOXES), [0])
+
+    def test_the_number_that_tells(self):
+        """No script and no map has it."""
+        first = max(areastory.POOLS["sl"] - set(areastory.CLOCK_WORDS["sl"].values()))
+        self.plan()
+        areas.LAYOUTS = Path(self.folder.name, "areas")
+        found = areatest.unused({}, "sl", ())
+        self.assertLessEqual(found, first)
+        used = gpl.encode_op((0x16, [("n", 1), ("var", areastory.NUMBER, found)])) + b"\x31"
+        self.assertLess(areatest.unused({("GPL ", 5): used}, "sl", ()), found)
+        self.assertLess(areatest.unused({}, "sl", {found: 0}), found)
+        self.assertIsNone(areatest.unused({}, "sl", areastory.POOLS["sl"]))
 
     def test_saves_put_back(self):
         test = areatest.Test(self.plan())
@@ -243,7 +308,9 @@ class Installed(unittest.TestCase):
                 finally:
                     areas.LAYOUTS, areatest.CURRENT = shipped, None
                 chunks = gff.read_gff((dos / next(iter(copies.values()))).read_bytes())
-                self.assertEqual(chunks["GPL ", test.number], areatest.script(area, (20, 20), test.values))
+                self.assertEqual(chunks["GPL ", test.number],
+                                 areatest.script(area, (20, 20), {**test.values, test.ran: areatest.RUN}))
+                self.assertNotIn(test.ran, test.values)
 
     def test_from_the_editor(self):
         """The button, a click on open ground, a flag ticked, and the plan the game is started with."""
