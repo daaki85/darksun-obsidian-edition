@@ -9,8 +9,9 @@
 **Seen**: shadows long and to the left in the morning, short at noon, to the right by evening, soft at night; none in rooms. A fight by the pens'
 fountain kept them right into round 1. The same walk with and without them: median 4.27 and 4.77 ms a picture. Casting an area anew took 0.4 to 28 ms.
 
-In Tyr the thieves' fight (16:30) began and stood in round 1 with the walls' and people's shadows right. Neither fight was played to its end, and no door was
-opened.
+In Tyr the thieves' fight (16:30) began and stood in round 1 with the walls' and people's shadows right. Neither fight was played to its end.
+The party walked out by the pens' open main gate (`pens-kurzak-door`, 8:30): the sun falls through the gap, and the shadows of the party and the walls are
+right. No door was seen opening or shutting: the pole door of Kurzak's room (click 103,24 at zoom 3, then the box's 173,69) is locked.
 
 **Learned**:
 
