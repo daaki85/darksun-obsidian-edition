@@ -67,6 +67,14 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   but spells met 40%, since it wears an Amulet of Magic Resistance. Look now counts the amulet, and Lower Resistance too. The dice log and
   Look take the number from the same place (`resistance.py`).
 
+**A strike from a foe's corner, and Tyr's streets by night** (branch `claude/small-finds-3-0-5`; left from the playtests)
+
+- **Fixed: the game** (Wake of the Ravager): told to strike a foe further off, a party member stood still when the four squares straight beside
+  it were taken or barred, though a corner was free and a blow lands from there. The game tries the corners too now, as Shattered Lands does
+  (`foe_corners`, 25F53h). It does so for the party alone; a foe's walk is as it was. [Played](playtest/logs/2026-12-30-small-finds.md).
+- **Fixed: the night** (Wake of the Ravager): by night the whole street in Tyr turned to a room's amber light as the party walked behind a house.
+  The two rows of squares behind each house are street, and were counted as indoors (`ravlog.TYR_BUILDINGS`).
+
 **Magic resistance by the book** (branch `claude/magic-resistance-by-the-book`)
 
 - **Fixed: the game** (both games): a d100 equal to a creature's magic resistance stops the spell, as in the Player's Handbook. It used to take a

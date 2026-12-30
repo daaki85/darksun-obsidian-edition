@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 try:
-    from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, x86_const as reg
+    from unicorn import Uc, UC_ARCH_X86, UC_HOOK_CODE, UC_MODE_16, x86_const as reg
 except ImportError:  # (the emulator is optional: these cases skip without it)
     Uc = None
 
@@ -120,6 +120,68 @@ class Helpers(unittest.TestCase):
         gd.in_combat.return_value = False
         foeways.FoeWays().update(gd, 0x1000, [FOE])
         gd.guest.write.assert_not_called()
+
+
+@unittest.skipIf(Uc is None, "needs unicorn")
+class Corners(unittest.TestCase):
+    """The sequel's search for the square to strike from (25EE2h), its part for one square of the foe's: the four straight sides
+    first, then the corners, for one of the party alone."""
+    CS, SS, BP, STOP = 0x1000, 0x9000, 0x600, 0x39D3
+    FREE, FAR = 0x4000, 0x4100  # (stubs for the game's two routines: is the square barred, and how far is it)
+
+    def looked_at(self, mover, open_squares):
+        cpu = Uc(UC_ARCH_X86, UC_MODE_16)
+        cpu.mem_map(0, 0x100000)
+        code = self.CS * 16
+        by_name = {p.name: p for p in ravager.PATCHES}
+        cpu.mem_write(code + 0x3953, by_name["foe_corners"].replacement)
+        # from 25F8Eh, the game's own: push [bp-2], di / call / ... / keep the square when it is free and the nearest
+        cpu.mem_write(code + 0x398E, bytes.fromhex("ff76fe579a") + struct.pack("<HH", self.FREE, self.CS) + bytes.fromhex(
+            "83c404b4000bc0752dff76f4ff76f6ff76fe579a") + struct.pack("<HH", self.FAR, self.CS) + bytes.fromhex(
+            "83c4088bd03b56f87d148b5e08893f8b5e0a8b46fe89078956f8c646e901"))
+        cpu.mem_write(code + 0x39CD, by_name["foe_corners_count"].replacement)
+        for at in (self.FREE, self.FAR):
+            cpu.mem_write(code + at, b"\xcb")
+        asked = []
+
+        def stub(cpu, address, size, data):
+            sp = self.SS * 16 + cpu.reg_read(reg.UC_X86_REG_SP)
+            col, row = struct.unpack("<hh", cpu.mem_read(sp + 4, 4))
+            if address == code + self.FREE:
+                asked.append((col, row))
+                cpu.reg_write(reg.UC_X86_REG_AX, 0 if (col, row) in open_squares else 1)
+            else:
+                cpu.reg_write(reg.UC_X86_REG_AX, 10 * abs(col) + abs(row))  # (from the map's corner)
+        cpu.hook_add(UC_HOOK_CODE, stub, begin=code + self.FREE, end=code + self.FAR)
+        frame = self.SS * 16 + self.BP
+        for off, value in {-0x16: 20, -0x14: 30, 0x0C: mover, 8: 0x700, 0x0A: 0x702, -8: 999, -0x18: 0}.items():
+            cpu.mem_write(frame + off, struct.pack("<H", value))
+        for name, value in dict(CS=self.CS, SS=self.SS, DS=self.SS, SP=0x500, BP=self.BP, EFLAGS=2).items():
+            cpu.reg_write(getattr(reg, f"UC_X86_REG_{name}"), value)
+        cpu.emu_start(code + 0x3953, code + self.STOP, count=2000)
+        self.assertEqual(cpu.reg_read(reg.UC_X86_REG_SP), 0x500)
+        found = cpu.mem_read(frame - 0x17, 1)[0]
+        return asked, struct.unpack("<HH", cpu.mem_read(self.SS * 16 + 0x700, 4)) if found else None
+
+    SIDES = [(29, 20), (31, 20), (30, 19), (30, 21)]  # (in the game's order)
+    ALL = SIDES + [(29, 19), (31, 21), (29, 21), (31, 19)]
+
+    def test_a_side_comes_first(self):
+        self.assertEqual(self.looked_at(2, {(31, 20), (29, 19)}), (self.SIDES, (31, 20)))
+        self.assertEqual(self.looked_at(2, {(31, 20), (29, 20)}), (self.SIDES, (29, 20)))  # (the nearer)
+
+    def test_a_corner_for_the_party(self):
+        for corner in self.ALL[4:]:
+            with self.subTest(corner):
+                asked, found = self.looked_at(3, {corner})
+                self.assertEqual(found, corner)
+                self.assertEqual(asked, self.ALL[:self.ALL.index(corner) + 1])
+
+    def test_nowhere(self):
+        self.assertEqual(self.looked_at(0, set()), (self.ALL, None))
+
+    def test_a_foe_keeps_to_the_sides(self):
+        self.assertEqual(self.looked_at(4, {(29, 19)}), (self.SIDES, None))
 
 
 class Patches(unittest.TestCase):

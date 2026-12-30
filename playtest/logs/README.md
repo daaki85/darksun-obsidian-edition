@@ -1209,6 +1209,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-fight-summary-defeats.md) | The summary of a lost fight, and fallen allies, both games |
 | [2026-12-30](2026-12-30-prayer-damage-tally.md) | Prayer's damage in the hits' lines and the fight's tally, both games |
 | [2026-12-30](2026-12-30-kurzak-alarm-after-legcrusher.md) | Why Kurzak sounds the alarm after Legcrusher dies at the fountain, and the 120 seconds he gives now |
+| [2026-12-30](2026-12-30-small-finds.md) | The small finds left from the playtests: a strike from a foe's corner in Wake, Tyr's streets by night, a trader's goods |
 | [2026-12-30](2026-12-30-magic-resistance-at-its-number.md) | Magic resistance, both games: a d100 equal to the number resists, one over it does not |
 | [2026-12-30](2026-12-30-voice-click-dosbox.md) | A click ends a voice in Wake's spoken scenes in DOSBox too, with one arrow; the same scenes, a fight and a rest on Recompiled |
 | [2026-12-30](2026-12-30-look-magic-resistance.md) | Look shows the magic resistance that spells meet, both games: the amulet and Lower Resistance counted |
