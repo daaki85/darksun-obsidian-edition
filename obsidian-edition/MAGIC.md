@@ -179,8 +179,8 @@ less from it.
 - **Missiles:** Acid Arrow, Turn Pebble to Boulder, Magical Stone, Condense and Minute Meteors. Your DEX counts for them. Acid Arrow hits as well as
   a fighter of your level would. Minute Meteors are five globes of 1d4, and each rolls for itself at +2.
 - **Hostile touches:** Chill Touch, Shocking Grasp, Vampiric Touch, the Cause Wounds spells, Cause Disease and Poison. Your STR counts for them.
-- **No attack roll** is needed for Magic Missile, Flame Arrow, a spell over an area or in a cone, a touch on your own side or a psionic power.
-  There can still be a saving throw, and a psionic power needs [a power check](PLAYER-GUIDE.md#psionics).
+- **No attack roll** is needed for Magic Missile, Flame Arrow, a spell over an area or in a cone, a touch on your own side or a psionic power
+  other than Ballistic Attack. There can still be a saving throw, and a psionic power needs [a power check](PLAYER-GUIDE.md#psionics).
 
 **Some creatures are immune to a spell.** It then does nothing, and no saving throw is rolled. The dice log tells why.
 
@@ -242,7 +242,9 @@ A monster's level, for these spells, is its [hit dice (HD)](PLAYER-GUIDE.md#glos
 - **Armor** loses one charge for each hit that does damage. If a hit brings a power with it, such as acid, the two together use one charge. That goes for
   Stoneskin, Ironskin and the images too.
 - **Protection from Normal Missiles** (by touch, ten rounds per caster level) stops missiles and breath, but not spells. So do **Deflection** (on
-  the caster, for the caster level plus 5d3 rounds) and the power **Inertial Barrier** (as long as you keep it up).
+  the caster, for the caster level plus 5d3 rounds).
+- **Inertial Barrier**, a psionic power, weakens missiles, fire, acid, gas and some breath weapons for everyone within 3 yards of you, as long as
+  you keep it up. Each loses a roll of its own damage dice, so an arrow of 1d6 loses 1d6.
 
 **For better scores**
 

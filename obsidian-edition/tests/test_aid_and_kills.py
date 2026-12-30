@@ -231,6 +231,16 @@ class Rules(unittest.TestCase):
                 self.assertEqual(self.aid_ends(name, 52, 48, one, 4, effect=extra + 1), 52)  # (another effect's end)
                 self.assertEqual(self.aid_ends(name, 52, 48, one[:1], 9), 52)  # (someone else's)
 
+    def test_life_draining(self):
+        """Life Draining's hour over (The Complete Psionics Handbook, p. 52): what is over the most goes, Aid's stays."""
+        for (name, game), drain in zip(GAMES.items(), (146, 243)):
+            extra, aid, touch = game.aid
+            with self.subTest(name):
+                one = [(2, drain, extra, 3, 6)]
+                self.assertEqual(self.aid_ends(name, 54, 48, one, 3), 48)
+                self.assertEqual(self.aid_ends(name, 40, 48, one, 3), 40)
+                self.assertEqual(self.aid_ends(name, 60, 48, one + [(2, aid, extra, 4, 8)], 3), 56)
+
     def test_aid_beside_another(self):
         """What a second Extra Hit Points gave stays until its own end; Vampiric Touch's end is as it was."""
         for name, game in GAMES.items():

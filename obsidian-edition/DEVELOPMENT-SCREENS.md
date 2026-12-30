@@ -1016,9 +1016,9 @@ user's own number for the power, less 1: for a party member bits 3-7 of the byte
 at selector 2F0h, `+77h + member * 22h + power` (0 not known; 1 known, all a new
 character has), for anyone else 1 (5C9E7h). The game has routines to raise and
 lower that number (5CF35h, 5CFA9h, 1 to 30) that nothing found calls. With a
-Synaptic Static (effect 1Eh) kept up by someone else, the user's d20 over
-`[BP-8]` disrupts the power; that was to be the power's score, but the ability
-read for it is dropped and only the user's own number kept. Else the keeper's
+Synaptic Static (effect 1Eh) kept up by someone else within 90 yards, the user's
+d20 over `[BP-8]`, the power's score, disrupts the power (the game dropped the
+ability read for it: [psionicbook](DEVELOPMENT-RULES.md#nine-psionic-powers-by-the-book)). Else the keeper's
 d20 at or under its own Static score (`[BP-6]`), and no lower than the user's,
 does.
 

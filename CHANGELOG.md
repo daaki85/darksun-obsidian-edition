@@ -94,6 +94,23 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Fix**: the rewritten texts were too tall for their panels, which would have dropped their last sentence, on weapons. The races they need are now
   written shorter ("not dwarf or mul"), and `test_creation_panel_fit` measures the classes too.
 
+**Nine psionic powers by the book** (both games, branch `claude/psionic-powers-by-the-book`; Daaki's choice, from a study of every power against
+*The Complete Psionics Handbook*)
+
+- **Fixed**: Synaptic Static stopped 95 powers in 100 at any distance, because the game dropped the user's score. Now both sides roll their scores,
+  and it reaches 90 yards. It gets weaker past 20 yards and again past 50.
+- **Fixed**: Energy Containment never ended. It lasts ten rounds. A save against fire, cold or electricity rolls a doubled d20: no damage if it's
+  made, half if it fails.
+- **Fixed**: Mind Bar stops Domination and Mass Domination three times in four, as it does other spells on the mind.
+- **Changed**: Life Draining heals your wounds first. What is left over is extra health for an hour, up to 10 above full.
+- **Changed**: Inertial Barrier takes a roll of the attacker's own dice off missiles, fire, acid, gas and some breath weapons, for everyone within
+  3 yards. It stopped every missile before, for its user alone.
+- **Changed**: Control Body's victim fights at -6 to hit, Graft Weapon gives +1 damage too, a save against breath halves Project Force, and Ballistic
+  Attack must roll to hit.
+- **Changed**: the powers' descriptions, the Effects screen and the dice log say all this.
+- **Docs**: Superior Invisibility lasts through 15 blows, not one.
+- **Dev**: `psionicbook.py`, `dos/psionic_*.asm`, `dos/rav_psionic_*.asm`, `tests/test_psionic_book.py`.
+
 **Each class's levels in the manual** (both games, branch `claude/class-level-tables`; Daaki's ask, "it should show the classes leveling progression")
 
 - **Docs**: every class on the characters page has a table of its levels: XP, THAC0, attacks, better saves, weapon specs, spell levels and what else is
@@ -103,8 +120,7 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
 **The text review for 3.0.5** (both games, branch `claude/text-review-1929`; Codex's review, #1929, of the text a first-time player reads)
 
-- **Fixed**: lines that told the wrong thing. The Living Cloak's Inertial Barrier stops missiles and breath weapons outright (its box said half damage).
-  An Elementalist gets new spell levels on time, and has fewer slots. Leaving an enemy's reach gives that enemy the free attack. F9 works in a fight.
+- **Fixed**: lines that told the wrong thing. An Elementalist gets new spell levels on time, and has fewer slots. Leaving an enemy's reach gives that enemy the free attack. F9 works in a fight.
   Heal in Wake leaves 1 to 4 hit points missing. An item report that couldn't be saved no longer says that it was.
 - **Changed**: the logs say what their numbers are (`fails to save vs Fireball (rolled 11, needed 16+)`), and why a helpless target is hit whatever
   the roll (`-> HIT (Paralyzed)`). A fallen member's line says at how many hit points they die. No rule or number of the games changed.

@@ -14473,8 +14473,8 @@ th_cast:
         pop ax
         ret
 
-th_missiles db 18, 53, 75, 111, 180, 33          ; Acid Arrow, Turn Pebble to Boulder, Magical Stone, Condense, spines,
-                                                 ;   Minute Meteors
+th_missiles db 18, 53, 75, 111, 180, 33, 141     ; Acid Arrow, Turn Pebble to Boulder, Magical Stone, Condense, spines,
+                                                 ;   Minute Meteors, Ballistic Attack
 th_touches  db 3, 10, 39, 72, 97, 113, 119, 128  ; Chill Touch, Shocking Grasp, Vampiric Touch, Cause
 TH_SPELLS equ $ - th_missiles                    ;   Light Wounds, Cause Disease, Cause Serious, Poison, Cause Critical
 th_armed  db 0
@@ -32056,7 +32056,7 @@ con_share_t:
         pop bx
         ret
 aid_ends_far:                     ; (NS_SIDE's, through TAIL_GO)
-        SHARED_aid_ends -EFFECTS_FROM_DS, EFFECTS_OFF, EFFECTS_COUNT, 69, 80, THINGS_SEG, 0xC36, CREATURES, CREATURE_SIZE, LC_SHEETS, LC_SHEET_SIZE, aid_ended
+        SHARED_aid_ends -EFFECTS_FROM_DS, EFFECTS_OFF, EFFECTS_COUNT, 69, 80, THINGS_SEG, 0xC36, CREATURES, CREATURE_SIZE, LC_SHEETS, LC_SHEET_SIZE, aid_ended, 146
         retf
 aid_ended  dw 0                   ; (a count, for a look in play)
 kill_share_far:

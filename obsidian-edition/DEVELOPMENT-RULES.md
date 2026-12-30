@@ -49,6 +49,7 @@
   - [The spell records, Stinking Cloud, Chaos and Free Action](#the-spell-records-stinking-cloud-chaos-and-free-action)
   - [Turn Undead, Minute Meteors and Flame Arrow](#turn-undead-minute-meteors-and-flame-arrow)
   - [The saves, and the other spells and psionics](#the-saves-and-the-other-spells-and-psionics)
+  - [Nine psionic powers by the book](#nine-psionic-powers-by-the-book)
   - [The monsters](#the-monsters)
   - [The braxat's acid breath](#the-braxats-acid-breath)
 
@@ -496,7 +497,7 @@ The user's choice of 2026-12-29, both games, as the *Player's Handbook* has them
   status is under 5 and gives AX, a part, and SI, 4 x the rounds - 1: a part is a signed word, so more than 32,767 is paid in
   several rounds. The mark `KILL_MARK` at [BP-2] of the kill's frame tells `kill_living` that a kill pays. The scripts' calls
   have no mark and keep the old test.
-- **Aid's end** (`SHARED_aid_ends`): as an Extra Hit Points record of Aid's (spell 80; 127 in the sequel) ends, hit points above
+- **Aid's end** (`SHARED_aid_ends`): as an Extra Hit Points record of Aid's (spell 80; 127 in the sequel) or Life Draining's (146; 243) ends, hit points above
   the most, plus what other such records gave, go. It runs before the record is taken off.
 - No interrupt was free for them: both share the site of an effect's end (`NS_SIDE` in Shattered Lands, `BERSERK_END`, 246, in the
   sequel), and the way back tells the kill's call apart. `tests/test_aid_and_kills.py` runs them with the games' own code.
@@ -1421,7 +1422,7 @@ skips the damage and the effect). The stub is the game's unfinished to-hit test.
   spell arrows and magical weapons) came just before. The armed cast's spell at
   its target rolls once, unless an Acid burn is under way (`acid_burning`: the
   burn passes Acid Arrow's 12h through the same routine each round). Missile
-  spells (`th_missiles`: 18, 53, 75, 111, 180, 33) roll as missiles (to-hit kind 2,
+  spells (`th_missiles`: 18, 53, 75, 111, 180, 33, and Ballistic Attack, 141) roll as missiles (to-hit kind 2,
   DEX), touch spells (`th_touches`: 3, 10, 39, 72, 97, 113, 119, 128) as melee
   (kind 1, STR) and only at a creature of another side (creature +1Dh's low 3 bits,
   the side as 809A2h passes it to the cast). THAC0:
@@ -1835,6 +1836,36 @@ creature and three words; dicelog's `_manual`).
 Tests: tests/test_manual_group3.py (each site in Unicorn at the game's bytes,
 the patches, `ACID_ROUNDS`, `ACID_ONCE`, `GR_SHADOWED`, Heal's cure,
 `CHILL_UNDEAD`), test_dicelog's `ManualGroup3Tests`. Verified: [log](../playtest/logs/2026-11-09-group-3.md).
+
+### Nine psionic powers by the book
+
+Always on, both games (`psionicbook.py`, Daaki's choice 2026-12-30; the pages are *The Complete Psionics Handbook*'s).
+The code sits in the programs' own bytes: routines of the game's written shorter, and bytes other patches left as NOPs.
+`psionicbook.laid_over` makes one patch of two that share bytes, under the older one's name. The sources:
+`dos/psionic_static.asm` and `dos/psionic_powers.asm`, for the sequel `dos/rav_psionic_static.asm`,
+`rav_psionic_cast.asm` and `rav_psionic_powers.asm`. `test_psionic_book.py` builds them again and compares.
+
+- **Synaptic Static** (p. 91): the user's own score is added to the ability again. The reach is 90 yards, at 12 map units
+  to the yard, with -2 past 20 yards and -5 past 50 on the static's score.
+- **Energy Containment** (p. 52): the save's d20 is doubled against fire, cold and electricity, for whoever has the power
+  alone (all others: [DEX](#fire-cold-and-electricity-dex-instead-of-a-doubled-d20)). Made, no damage; failed, half. Ten rounds, by the
+  spell's record (`energy_containment_time`; the book gives no length for its price, the ten are ours).
+- **Mind Bar** (p. 88): its 75% also meets Domination and Mass Domination, which the test for powers skipped.
+- **Control Body** (p. 43): -6 to hit for a creature under effect 10 (the sequel's 20) from this power, not from a charm.
+- **Life Draining** (p. 52): the user's wounds first, then extra hit points for an hour, 10 at most. The new effect takes the old
+  one's place, so its amount holds what was over already. The game's own way gives the amounts of all the target's Extra Hit Points
+  after a drain, new ones or not: `drain_adds` asks for it only when this drain gave some. `SHARED_aid_ends` takes them off after the
+  hour, as Aid's. Vampiric Touch shares the routine and stays as it was.
+- **Graft Weapon** (p. 60): +1 damage after Enlarge.
+- **Project Force** (p. 41): the record's save (`project_force_save` and `breath_save_kind`: no kind of Shattered Lands' gave the breath save; the sequel's `project_force_breath`), breath weapon for half.
+- **Ballistic Attack** (p. 42): rolls to hit by the helpers' `th_missiles`, with the
+  [spells that do](#spells-roll-to-hit).
+- **Inertial Barrier** (p. 46): rolls the attacker's own dice, without pluses, and takes them off missiles, Ballistic
+  Attack, fire, acid, gas and some breath, for anyone within 3 yards of its user. The game's effect is Protection from
+  Normal Missiles' (28, the sequel's 47), so the effect's spell tells the two apart. `BARRIER_SHOT_RETURN` and
+  `BARRIER_BACK` are how the dice log knows its rolls.
+
+Superior Invisibility (15 charges, one a blow) and Detonate stay the game's (Daaki's choice).
 
 ### The monsters
 

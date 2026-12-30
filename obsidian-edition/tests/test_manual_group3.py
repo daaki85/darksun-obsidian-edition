@@ -176,7 +176,13 @@ class Group3Tests(unittest.TestCase):
             p = patch(name)
             self.assertIn(name, gamepatch.SPELLS_MANUAL)
             self.assertEqual((p.offset, p.original.hex()), (offset, original))
-            self.assertEqual(p.replacement, bytes((0xCD, gamepatch.VEC_CR_SPELLS, site)) + b"\x90" * (len(original) // 2 - 3))
+            spare = len(original) // 2 - 3
+            self.assertEqual((p.replacement[:3], len(p.replacement)),
+                             (bytes((0xCD, gamepatch.VEC_CR_SPELLS, site)), spare + 3))
+            if name == "lower_resistance_manual":  # (a jump past the rest, where a power's code sits: psionicbook)
+                self.assertEqual(p.replacement[3:5], bytes((0xEB, spare - 2)))
+            else:
+                self.assertEqual(p.replacement[3:], b"\x90" * spare)
         signed = patch("save_signed")  # (the saving throw's compare: "jae" made "jge")
         self.assertEqual((signed.offset, signed.original.hex(), signed.replacement.hex()), (0x79BBD, "73a6", "7da6"))
         self.assertNotIn("save_signed", gamepatch.SPELLS_MANUAL)  # (always applied: in no switch)

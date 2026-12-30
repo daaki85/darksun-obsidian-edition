@@ -558,9 +558,10 @@ NEW_SPELL_ICON = 21000  # + the spell
 # for each save. Kind 5, what almost every spell is marked with, is petrification/polymorph
 # (3); RULE_SPELL_SAVE makes it the spell save (5). Kind 1 (paralysis/poison/death: the
 # clouds, Poison, Slay Living, the psionic attacks) and kind 4 (petrification/polymorph:
-# three monsters' powers) stay as they are.
+# three monsters' powers) stay as they are. Kind 2 is Project Force's alone, the breath weapon save (4): the game's 1
+# there, which nothing used, is gamepatch's breath_save_kind.
 SAVE_KINDS = 0x1E75
-KIND_TO_SAVE = (1, 1, 1, 2, 3, 3, 4, 5, 5, 5)
+KIND_TO_SAVE = (1, 1, 4, 2, 3, 3, 4, 5, 5, 5)
 SPELL_KIND, SPELL_SAVE = 5, 5
 # AD&D's two weapons: -2 with the main (right) hand, -4 with the off (left) hand, the DEX
 # reaction adjustment (the game's initiative table, the same numbers) added and no better than
@@ -609,6 +610,12 @@ def duration_bonus(spell: int, rec: bytes) -> int:
 # blow; Cloudkill's bands; Cell Adjustment's 1d4
 FIRE_SHIELD_EFFECT, BLUR_EFFECT, BIOFEEDBACK_EFFECT, LOW_RESISTANCE_EFFECT = 20, 55, 4, 31
 FIRE_SHIELD_SAVE, BLUR_SAVE, BIOFEEDBACK_LESS, LOWER_RESISTANCE_BASE = 2, 1, 2, 30
+CONTROLLED_EFFECT, GRAFT_EFFECT, GRAFT_SPELL = 10, 49, 155  # (Control Body's, Domination's and Charm's; Graft Weapon's)
+CONTROL_BODY_SPELL, DOMINATIONS = 142, (158, 159)  # (Domination and Mass Domination)
+CONTROL_BODY_TO_HIT, GRAFT_DAMAGE = -6, 1  # (psionicbook's to_hit and graft)
+ENERGY_EFFECT, NOT_ENERGY = 37, 0xFD79  # (Energy Containment, and the kinds of harm that share a spell with none of its)
+BARRIER_SPELL, MISSILES_EFFECT = 143, 28  # (Inertial Barrier's effect is Protection from Normal Missiles')
+BARRIER_RULE = "missiles, fire, acid, gas and some breath weapons lose a roll of their own dice, for everyone within 3 yards"
 MIND_BAR_EFFECT = 32  # (Mind Bar's +75% magic resistance against mind-affecting spells)
 CLOUD_DIES, CLOUD_SAVES = 4, 5  # (under 4 levels no save; to 5 a failed save kills)
 MANUAL_DICE = {**{c: (6, 4) for c in range(1, 9)}, 9: (8, 6), 10: (8, 6), 11: (4, 6), 12: (6, 6),
@@ -837,7 +844,7 @@ EFFECT_RULES = {
     38: "AC -2 and +2 on saves against evil",
     40: "+3 on saves against fire spells, half damage from them",
     41: "+4 on saves against lightning spells, half damage from them",
-    45: "-1 on saves", 46: "AC 4 except from behind", 47: "-4 to hit, AC 4 worse", 49: "+1 to hit",
+    45: "-1 on saves", 46: "AC 4 except from behind", 47: "-4 to hit, AC 4 worse", 49: "+1 to hit and damage",
     52: "AC -7 against evil", 55: "attackers -2 to hit", 56: "AC 4, unless the armour is better, and +3 on saves",
     57: "AC 6, and 1 better per 4 caster levels, unless the armour is better; +1 on saves", 58: "AC -2",
     59: "AC 10, and 1 better per psionicist level (without any, as the power check rolls), unless the armour is better",
@@ -852,8 +859,9 @@ EFFECT_RULES = {
     STINK_EFFECT: "-2 to hit (a staff sling's stinkpot)",
     73: "+1 to hit and saves for the caster's side, -1 for the other",
     # what the game's turn, movement, casting and damage code does with the rest
-    28: "missile attacks miss it", 37: "no damage from fire, cold, electricity or magic alone",
-    30: "whoever has it can use no psionic powers. Anyone else must beat the static to use one",
+    28: "missile attacks miss it",
+    37: "saves against fire, cold and electricity roll a doubled d20: no damage if made, half if failed",
+    30: "whoever has it can use no psionic powers. Anyone else within 90 yards must beat the static to use one",
     1: "2d4 acid damage each round",
     3: "fights for a side picked at random each turn; can't cast spells",
     9: "ends fear; the next fear effect fails and uses this up; +4 on saves against fear spells",
@@ -888,7 +896,8 @@ EFFECT_RULES = {
         "takes 2d6",
     # psionic powers' effects
     31: "magic resistance halved",
-    32: "+75% magic resistance against mind-affecting spells (charms, holds, fear, confusion...)",
+    32: "+75% magic resistance against mind-affecting spells (charms, holds, fear, confusion...) and "
+        "Domination",
     61: "unarmed attacks do at least 1d10",
     62: "unarmed attacks do 2d4 cutting damage, or 1d6+1 on a large target (the arm becomes a broadsword)",
 }
@@ -1864,6 +1873,15 @@ class GameData:
         data = self.guest.read((self.load_seg + EFFECTS_SEG) * 16 + EFFECTS_OFF, count * 10)
         return [Effect(*struct.unpack_from("<hh", data, i * 10), data[i * 10 + 6]) for i in range(count)]
 
+    def effect_from(self, combatant: int, effect: int, spell: int) -> bool:
+        """Whether COMBATANT has the effect EFFECT from the spell or power SPELL (its record's +4)."""
+        count = self._word(EFFECT_COUNT)
+        if not 0 <= count <= 400:
+            return False
+        data = self.guest.read((self.load_seg + EFFECTS_SEG) * 16 + EFFECTS_OFF, count * 10)
+        return any(struct.unpack_from("<h", data, at)[0] == combatant and data[at + 6] == effect
+                   and struct.unpack_from("<h", data, at + 4)[0] == spell for at in range(0, count * 10, 10))
+
     def helpless(self, combatant: int) -> Optional[str]:
         """Why COMBATANT is helpless to the game, or None: Paralyzed (its effects' bitset, 76944h,
         bit 34) or Out Cold (its creature's +1Ch 3), the test of the save routine (79B0Ch: no roll,
@@ -1983,6 +2001,15 @@ class GameData:
                 if text:
                     return title(text)
         return f"spell {spell}"
+
+    def energy_contained(self, combatant: int, spell: int) -> Tuple[bool, bool]:
+        """What Energy Containment on COMBATANT does against SPELL (psionicbook): (the save's d20 doubled, no damage if
+        made and half if failed)."""
+        if not (0 <= spell < 256 and any(e.owner == combatant and e.id == ENERGY_EFFECT for e in self.effects())):
+            return False, False
+        rec = self.guest.read((self.load_seg + SPELLS_SEG) * 16 + SPELLS_OFF + spell * SPELL_SIZE, SPELL_SIZE)
+        kinds, = struct.unpack_from("<H", rec, 0x0A)
+        return bool(kinds & DOUBLED_FLAGS), bool(kinds & DOUBLED_FLAGS) and not kinds & NOT_ENERGY
 
     def spell_rules(self, spell: int) -> Optional[SpellRules]:
         if not 0 <= spell < 256:
@@ -2849,6 +2876,8 @@ class GameData:
         mine = self._mine(creature, self.effects())
         ids = {e.id for e in mine}
         common = [(EFFECT_NAMES[eid], n) for eid, n in HIT_EFFECTS if eid in ids]
+        if any(self.effect_from(e.owner, CONTROLLED_EFFECT, CONTROL_BODY_SPELL) for e in mine if e.id == CONTROLLED_EFFECT):
+            common.append(("Control Body", CONTROL_BODY_TO_HIT))
         prayer = self._prayer(creature, mine)
         if prayer is not None:
             common.append(("Prayer", prayer))

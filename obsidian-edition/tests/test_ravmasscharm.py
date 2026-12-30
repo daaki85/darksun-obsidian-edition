@@ -95,6 +95,9 @@ class Game:
     def barrier(self, spell, target):
         return spell
 
+    def energy_contained(self, combatant, spell):
+        return False, False
+
     def spell_name(self, spell):
         return {MASS_CHARM: "Mass Charm"}.get(spell, "Charm Person")
 
