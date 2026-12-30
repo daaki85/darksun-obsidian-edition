@@ -27,6 +27,12 @@ scripts' faults. Both were mended the same day (below).
   turn and then Gerakis's. Shattered Lands: a line said from a test script, then Kalinin's menu entered with every reply off (script 208 at 3373):
   the line waits, a click closes it, and the next talk works.
 
+**Recompiled, the wide view** (a build of `darksun-recompiled` 2c609e5 with this branch, 1920x1080, both games), no "no function" line in the log:
+
+- Kalinin's two replies stand and the second ends in "Vile villains! Die!". ![](img/2026-12-30-kalinin-mended-wide.png)
+- Asim Drac's four questions stand; "Goodbye." gets "Please, any time." and the fight goes on. ![](img/2026-12-30-asim-drac-mended-wide.png)
+- The safety net alone, in both games: the line waits with no reply box and a click closes it.
+
 A first build pushed the print command's window after the text, not before: the talk closed, but its last words came up at the start of the next
 talk. The unit test had the same mistake in it, and only the play showed it.
 
@@ -39,3 +45,5 @@ Learned:
 - `ravager-roost` has Computer Control on for all four, and they killed Asim Drac within two turns. Turn it off first (the top-left icon, then each
   portrait's lower small icon) for any test that needs the foe alive.
 - Water: none seen in the part of the tents or at the wagons the view showed.
+- A control without one script fix in Recompiled: a copy of the mod's `dos` folder with that fix's bytes put back in `GPLDAT2.GFF`, `KEEP_COPIES=1
+  RAV_DOS=COPY`. `startat.py` writes its jump into the mod's `dos` folder, so link that `GPLDAT2.GFF` to the copy's while it runs.
