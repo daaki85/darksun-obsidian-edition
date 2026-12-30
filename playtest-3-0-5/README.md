@@ -56,6 +56,11 @@ Nobody but us has seen these mended, and we saw each only in the one place where
 - **Mind Bar**, in both games: it stops Domination and Mass Domination three times in four.
 - **The log in a melee** (1954, 1955, 1956): no "can't reach" between two hits that land, no "takes none" for a hit that did damage, and the
   summary counts every point, also under Prayer.
+- **A lost fight's summary**, in both games. It was missing, or said "Fight over", when members were Out Cold at the end: the game stands them up
+  with 1 HP before the defeat card. Now it should say "Fight lost, with the whole party down" every time. Lose a fight twice: close the card at
+  once, then wait five seconds. Look for this one once the CHANGELOG.md of the mod you take names it.
+- **The kills in a summary**, in both games: only foes count now. Butler and your elemental at House Gazit no longer do, and they are not named
+  in the XP line. Fight beside a summoned creature that dies, and count. We saw it with elementals, not with Butler. Also once the CHANGELOG.md names it.
 - **500 to 503** in Recompiled's repository: these may be mended in the build you take. Its `CHANGELOG.md` says so if they are. Repeat your
   steps for each one it lists.
 
@@ -63,9 +68,6 @@ Nobody but us has seen these mended, and we saw each only in the one place where
 
 You wrote these down but did not open an issue. If you see one twice in 3.0.5, open one.
 
-- **A lost fight's summary.** It was missing after the first defeat in White Sands, after the one in Tyr in DOSBox and after the one on the
-  pyramid's east stairs. At House Gazit it said "Fight over" for a defeat. Lose a fight twice: close the defeat card at once, then wait five seconds.
-- **The kills in a summary** counted Butler and your own elemental at House Gazit. Fight beside a summoned creature that dies, and count.
 - **A talk after you pick a reply.** For a moment the next lines showed early (Chahl, Algernon), or both boxes were gone (Hadra). Film it in both games.
 - **El's temple**: "Intruders!" came up three times, 125,000 experience came before Tantris died, and Jestris's death was put down to a
   "Paralyzing attack". Play it without lowering anyone's hit points.
