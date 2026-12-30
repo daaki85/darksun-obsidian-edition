@@ -3968,7 +3968,7 @@ class DiceLog:
             if side is None:
                 return None
             sides.append(side)
-        return ("+1" if sides[0] == sides[1] else "-1") + " to hit and saves"
+        return ("+1" if sides[0] == sides[1] else "-1") + " to hit, damage and saves"
 
     @staticmethod
     def _no_giver(eff: game.Effect, spell: int) -> game.Effect:
@@ -5482,6 +5482,10 @@ class DiceLog:
             if less:
                 total -= less
                 steps += f" -{less} Biofeedback"
+        prayer = g._prayer(attacker, [x for x in g.effects() if x.owner == e.parent_arg(0x18)]) if total > 0 else None
+        if prayer:  # (as the blow lands, after the rest: 79C8Ah, the sequel's 83492h. Without it 18 HP went at a hit "for 17": #1955)
+            total += prayer
+            steps += f" {signed(prayer)} Prayer"
         if self._second_head is not None \
                 and specialize.kind_of(e.parent_arg(0x14)) == specialize.KINDS.index("double spear"):
             # (the double spear's second head, at a specialist's second foe: 1 less, at least 1;

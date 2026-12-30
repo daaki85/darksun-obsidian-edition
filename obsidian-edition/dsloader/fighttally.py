@@ -174,6 +174,13 @@ class FightTally:
                 self._hurt(by, target, took)
             lost -= took
             rolled_total -= rolled
+        if hits and lost > 0 and not down:
+            # Only the blows this loss comes nearest to: a point more than the first roll is not the start of the next (#1955)
+            sums = [sum(n for _, n in hits[:i + 1]) for i in range(len(hits))]
+            near = min(range(len(hits)), key=lambda i: abs(sums[i] - lost))
+            later, hits = hits[near + 1:], hits[:near + 1]
+        else:
+            later = []
         while hits and lost > 0:
             by, rolled = hits.pop(0)
             took = min(rolled, lost) if hits else lost
@@ -181,8 +188,11 @@ class FightTally:
             lost -= took
         if lost > 0:  # (no hit was told: a wall, a fall)
             self._hurt(None, target, lost)
+        hits += later
         if down or not hits:
             self._hits.pop(target, None)
+        else:
+            self._hits[target] = hits
 
     def drop(self) -> None:
         """The fight forgotten, with nothing said: a game was loaded in the middle of it."""

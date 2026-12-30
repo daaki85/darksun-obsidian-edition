@@ -1206,3 +1206,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-log-press-sphere-prayer.md) | A press on the combat log, Prismatic Sphere's name on the resistance roll, and Prayer on a summoned elemental |
 | [2026-12-30](2026-12-30-sage-mastyrial.md) | Algernon's goodbye and his list of items, a mastyrial's healing in the logs: Codex's saves on Recompiled's wide view |
 | [2026-12-30](2026-12-30-enter-on-a-chosen-foe.md) | Enter on a foe chosen with Tab, both games: a busy computer, the nearest square shut in, and the M, U, I, O and L keys |
+| [2026-12-30](2026-12-30-prayer-damage-tally.md) | Prayer's damage in the hits' lines and the fight's tally, both games |

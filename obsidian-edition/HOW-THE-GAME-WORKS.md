@@ -596,7 +596,7 @@ For the mod's rules see [spell effects](MAGIC.md#spell-effects) and [psionic pow
 | Dispel Magic | removes spells | rolls a d100 for each effect. The effect ends on a roll of no more than 50 + 5 x the dispeller's level − 5 x the effect's caster level. (If the target has several effects of one kind, their levels are added.) It can't end Biofeedback, Diseased, Feeblemind, Synaptic Static, Mind Bar, Poisoned, Graft Weapon, No spell use or Stuck, nor the mod's Friends and a stinkpot's Nauseated. With the manual's spells it can't end Cursed either: only Remove Curse does. The log: each d100 |
 | Magical Vestments | AC 5, 1 better per 3 levels above 5; 5 rounds a level | the same |
 | Negative Plane Protection | stops one draining attack by undead | the game's own never worked; the patched game: a save against paralysis/poison/death stops one, and the undead takes 2d6 |
-| Prayer | +1 to hit and saves for friends, −1 for foes; 1 round a level | the same; the log: the effect, and each save's ±1 |
+| Prayer | +1 to hit, damage and saves for friends, −1 for foes; 1 round a level | the same; the log: the effect, and the ±1 of each attack, hit and save |
 | Protection from Fire | +3 on saves, half damage | as Resist Fire, lasting 1 turn a level; the log: as Resist Fire |
 | Remove Curse | ends Bestow Curse; unreadies cursed items | ends Cursed (Bestow Curse's or Curse's), and puts a lowered STR back to the score (the game's own ended no curse); the log: the curse's end and the STR change |
 | Remove Paralysis | ends paralysis and slow | ends Paralyzed and Slowed |

@@ -579,7 +579,7 @@ The spells of [level 6](#new-priest-spells) and of [levels 8 to 10](#other-high-
 | Magical Vestments | Gives AC 5, and 1 better for every three levels above 5. |
 | Negative Plane Protection | Works once, against the draining touch of an undead. If you save against death, it drains nothing, and the undead takes 2d6 damage. |
 | Poison, Neutralize Poison | Poison is [deadly](PLAYER-GUIDE.md#getting-started) to a target that fails its save. Neutralize Poison cures it. |
-| Prayer | Your side's attacks and saves are 1 better, and the enemies' 1 worse. |
+| Prayer | Your side's attacks, damage and saves are 1 better, and the enemies' 1 worse. |
 | Produce Fire | Does 1d6 in a small area. The fire burns for one round in Shattered Lands, and for one round per level in Wake. |
 | Protection from Evil | Makes AC and saves 2 better against evil creatures. The 10' Radius spell does it for friends close by as well. |
 | Protection from Lightning | Makes saves against lightning 4 better, and halves damage that is lightning alone. |

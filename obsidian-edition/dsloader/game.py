@@ -857,7 +857,7 @@ EFFECT_RULES = {
     FOG_EFFECT: "-3 to hit, and enemies have +2 to hit it (as if its AC were 2 worse)",
     FRIENDS_EFFECT: f"CHA + 2d4, at most {FRIENDS_MOST}",
     STINK_EFFECT: "-2 to hit (a staff sling's stinkpot)",
-    73: "+1 to hit and saves for the caster's side, -1 for the other",
+    73: "+1 to hit, damage and saves for the caster's side, -1 for the other",
     # what the game's turn, movement, casting and damage code does with the rest
     28: "missile attacks miss it",
     37: "saves against fire, cold and electricity roll a doubled d20: no damage if made, half if failed",
@@ -2748,7 +2748,7 @@ class GameData:
         if prayer is None:
             return None
         source = self.combatant_creature(prayer.caster)
-        same = source is not None and self.creature(source)[CREATURE_SIDE] == self.creature(creature)[CREATURE_SIDE]
+        same = source is not None and self.side_of(self.creature(source)) == self.side_of(self.creature(creature))
         return 1 if same else -1
 
     def effect_level(self, creature: int, effect_id: int) -> Optional[int]:

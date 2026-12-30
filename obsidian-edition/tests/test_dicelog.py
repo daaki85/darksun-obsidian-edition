@@ -653,6 +653,16 @@ class PsionicBookTests(unittest.TestCase):
                   parent_code=dicelog.WEAPON_DAMAGE_RETURN, parent_locals=locals_at(0x28, ma=1))
         self.assertEqual(log.describe(e), ["  Dag hits Mountain Stalker for 18: 1d8 = [5] +12 STR 24 +1 Graft Weapon"])
 
+    def test_prayer_adds_to_a_blow(self):
+        """The games add a Prayer's 1 to a blow's damage as it lands, or take 1 off: 18 HP went at a hit "for 17" (#1955)."""
+        log = make_game()
+        parent = words(0, 0, 0, 0, 10, 4, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+        e = entry(raw_for(5, 8), dicelog.DICE_SITE, words(0, 0, 1, 8, 0), parent, (0x29, 0, 0, 0),
+                  parent_code=dicelog.WEAPON_DAMAGE_RETURN, parent_locals=locals_at(0x28, ma=1))
+        for caster, line in ((0, "for 18: 1d8 = [5] +12 STR 24 +1 Prayer"), (0x29, "for 16: 1d8 = [5] +12 STR 24 -1 Prayer")):
+            set_effects(log, [(0, caster, game.EFFECT_PRAYER)])
+            self.assertEqual(log.describe(e), ["  Dag hits Mountain Stalker " + line])
+
     def test_inertial_barrier(self):
         """The barrier's roll of the attacker's dice, against a shot and against a spell; the spell's own roll as ever."""
         log = make_game()

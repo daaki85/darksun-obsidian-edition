@@ -14,6 +14,9 @@ in, the free squares round it were barred on the live walk map for the length of
 | Every square shut in | the reason sometimes missing | the reason each time: 12 in Shattered Lands, 3 in Wake |
 | M, U, I, O and L on the map and over their screens, as they are and in bursts | lost in bursts | each opened and closed its screen |
 
+Issue 1954, "can't reach" between blows that land: Tab and Enter pressed all through the blows, Wake of the Ravager, in bursts. 3.0.4's way wrote it
+before a blow 3 times in 64 blows, the new way 0 times in 44. At full speed 3.0.4's way didn't write it in 43.
+
 What was learned:
 
 - **The game finds a way nearly always, but asks late**: it picks the free square nearest in a straight line (22339h, Wake 25EE2h) and only then looks

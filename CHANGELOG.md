@@ -61,7 +61,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
-**Enter on a foe chosen with Tab** (branch `claude/enter-attacks-target`; issue 1946)
+**Prayer's damage in the combat log and the fight's tally** (branch `claude/prayer-damage-tally`; issue 1955)
+
+- **Fixed: the logs** (both games): a hit's line now names Prayer's 1 damage, "+1 Prayer" or "-1 Prayer". Both games add it as the blow lands
+  (79C8Ah, the sequel's 83492h), so 18 HP went at a hit "for 17". The line for the spell itself says "to hit, damage and saves".
+- **Fixed: the fight's tally** (both games): a loss a point above the hit's roll was taken as the start of the next hit, and that hit's damage was
+  then nobody's: 33 dealt where the foe lost 40 (`fighttally._hits_land`).
+- **Docs**: the magic page says that Prayer changes damage too.
+
+**Enter on a foe chosen with Tab** (branch `claude/enter-attacks-target`; issues 1946 and 1954)
 
 - **Fixed: DSCLOG** (Shattered Lands): with the computer busy for a moment, Enter on a foe chosen with Tab went to the game, which does nothing
   with it, and the fighter stood idle. The helper took Tab and Enter only when the map had been drawn within the last tenth of a second. It now
@@ -70,7 +78,7 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   line, and wrote NO PATH FROM HERE if nobody could get to that one. It now takes the nearest square there is a way to (`foeways.py`,
   `SHARED_foe_ways`).
 - **Fixed: the combat log** (both games): the line that tells why Enter did nothing was sometimes missing after NO PATH FROM HERE, and on a
-  busy computer it could come before a blow that then landed. It now waits until the map's loop has run a few times too (`targeting.PASSES`).
+  busy computer it could come before a blow that then landed (1954). It now waits until the map's loop has run a few times too (`targeting.PASSES`).
 - **Fixed: both helpers**: M, U and I always close the screen they opened. The map's loop can run once more before that screen comes up, and the
   helper had then forgotten which key it was (`overhead_next`).
 
