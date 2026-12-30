@@ -1832,7 +1832,9 @@ PATCHES = (
     # charmed and the fallen too, and the dead's go to the others (the user's choice, 2026-12-29, as the book). DSCLOG's
     # KILL_SHARE, by NS_SIDE's site, counts the living and gives a part and how often to pay it round (a part is a signed
     # word: the 42,500 of two foes was a loss for one member alone). KILL_MARK in the frame tells the award, whose other
-    # callers are the scripts', that a kill pays: then only a creature's being alive (its status under 5) counts.
+    # callers are the scripts', that a kill pays: then a member has a part while alive (its status under 5), unless on no
+    # side (4): the arena's script (81094h) puts the party there for the opening's show, and whoever only watches a
+    # fight gets nothing from it, as in the original game (issue 1970).
     # (the relocated segments of both far calls stay in their places: the first call is jumped over)
     Patch("kill_share", 0x592CE, bytes.fromhex("8bc26bc03a8b1e651603d8268b47048946fe"),
           bytes.fromhex("268b4704" "6bc047" "c4366116" "03f0")  # ES:SI the foe's sheet
@@ -1847,9 +1849,9 @@ PATCHES = (
                                                 "268a471d98a90100767c"),
           bytes.fromhex("6b46fc3a" "c41e6516" "03d8" "268b471c" # AX the creature's status, and its side
                         "8b5e00" "36817ffe") + KILL_MARK        # mov bx,[bp] / cmp word ss:[bx-2],KILL_MARK
-          + bytes.fromhex("7407" "80e401" "3c03" "eb04"         # / je / and ah,1 / cmp al,3 (the scripts': as it was)
-                          "b401" "3c05"                         # / mov ah,1 / cmp al,5 (a kill's)
-                          "1ac0" "9090" "22c4" "767c")),        # / sbb al,al / and al,ah / jbe 6B8EBh: none
+          + bytes.fromhex("7407" "80e401" "3c03" "eb05"         # / je / and ah,1 / cmp al,3 (the scripts': as it was)
+                          "80e403" "3c05"                       # / and ah,3 / cmp al,5 (a kill's)
+                          "1ac0" "90" "22c4" "767c")),          # / sbb al,al / and al,ah / jbe 6B8EBh: none
     # ... and the computer's casting gave a spell's two points both the chosen cell's middle, so its
     # walls were a single point: the four pushes (DSCLOG's NS_WALL: a wall across the line of fire)
     Patch("ai_wall", 0x5A38C, bytes.fromhex("8b46fcc1e004050800508b46fec1e004050800508b46fcc1e00405080050"

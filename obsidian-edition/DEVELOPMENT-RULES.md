@@ -496,7 +496,8 @@ The user's choice of 2026-12-29, both games, as the *Player's Handbook* has them
   6B817h (744A4h), which passed over a status above 2 or a side that isn't the party's. The helper now counts the members whose
   status is under 5 and gives AX, a part, and SI, 4 x the rounds - 1: a part is a signed word, so more than 32,767 is paid in
   several rounds. The mark `KILL_MARK` at [BP-2] of the kill's frame tells `kill_living` that a kill pays. The scripts' calls
-  have no mark and keep the old test.
+  have no mark and keep the old test. In Shattered Lands a member on side 4, no side, gets nothing (issue 1970): the arena's script puts the
+  party there for the opening's show (81094h) and back on side 1 after it (81100h). No script of the sequel changes a member's side.
 - **Aid's end** (`SHARED_aid_ends`): as an Extra Hit Points record of Aid's (spell 80; 127 in the sequel) or Life Draining's (146; 243) ends, hit points above
   the most, plus what other such records gave, go. It runs before the record is taken off.
 - No interrupt was free for them: both share the site of an effect's end (`NS_SIDE` in Shattered Lands, `BERSERK_END`, 246, in the
@@ -967,6 +968,11 @@ for each other (`ROLL_PASSES`). A failure is status 8, Gone, in both games. The 
 at once (`_lose_hp`); the games' next level works the total out from CON again. Shattered Lands' raised one gets
 four effects of its own (`WEAK`: No Attack, No spell use, Stuck, Mind Bar) with no timer, for Wake's 41h to 44h; a rest or
 Free Action takes them off. They are the game's records, so a save keeps them.
+
+The games' code at a fight's end takes effects off everybody: 41h to 44h in Wake (85DE0h), Stuck in Shattered Lands (789D4h). `Weakness`
+notes the raised members' records on each pass of a fight and writes back those that are gone after it. A record gone for 2 seconds while the
+fight still goes on was cured, and so was one gone after the member was the target of Heal or Free Action: it stays off, and the log says
+that the member can act again.
 
 Verified in play in both games, 2026-12-27 ([log](../playtest/logs/2026-12-27-death-rules.md)).
 

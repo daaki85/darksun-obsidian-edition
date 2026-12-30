@@ -470,8 +470,10 @@ in the game ends a charm early except the end of a fight. Byte patches in the pr
   `dos/web_time.asm`. **`area_holds_*`** (760C4h to 76166h; 7F5DBh to 7F6C9h): the four areas that hold (Grease, Web, Solid Fog,
   Entangle) do nothing while no fight is on. Test: `test_web_time.py`.
 
-What a fight's end takes off the party (59D20h, 789D4h; 5E5FAh, 85DE0h): Paralyzed, Stuck and Charmed. Whoever is Out
-Cold gets up with 1 hit point and summoned creatures leave. Every other effect, Bless among them, keeps its time and runs down on the map.
+What a fight's end takes off the party (59D20h, 789D4h; 5E5FAh, 85DE0h): Paralyzed, Stuck and Charmed, and in Wake the
+limits after Raise Dead (41h to 44h). The Loader puts Raise Dead's back ([Weakness](DEVELOPMENT-RULES.md#bleeding-and-raise-dead)). Whoever
+is Out Cold gets up with 1 hit point and summoned creatures leave. Every other effect, Bless among them, keeps its time and runs down on the
+map.
 
 A web's squares, like a cloud's, block sight for spells, slings and bows (80h), so two sides on either side of one can't shoot.
 

@@ -240,6 +240,7 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Raising Cenna from the dead: d100 = 88, needs 98 or less (CON 17) -> survives` | Raise Dead worked, because the roll was 98 or less. A 99 or 100 would have lost Cenna for good. |
 | `Cenna is gone for good` | The roll was too high. Nothing can bring Cenna back now. |
 | `Cenna is raised with 1 less CON and 3 hit points less at full health, and can't act until a rest, Heal or Free Action` | This is what coming back costs. |
+| `Cenna can't attack until a rest, Heal or Free Action` | Cenna was raised from the dead and is still too weak. `Cenna can act again` tells you when that is over. |
 
 ## Everything else
 
