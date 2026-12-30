@@ -73,6 +73,13 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   keeps the map's old triggers. One saved past the tunnel gets it on the way back. Nobody gets it twice.
 - **Checked**: the other experience paid on a square in the Isles and Draj can't be walked past. [Played](playtest/logs/2026-12-30-tunnel-fall-xp.md).
 
+**The party stays put after a load, and surprise in the log** (branch `claude/stand-still-after-load`; issues 1992 and 1993, from Codex)
+
+- **Fixed: the game** (both games, #1993): after a load the party's members walked to other squares by themselves, in Wake of the Ravager's pyramid through a wall of fire. A save
+  doesn't keep the way the leader last walked, which their places follow. The Loader works it out from where they stand (`formation.py`). The original games do it too.
+- **Fixed: the combat log** (Wake of the Ravager, #1992): enemies who surprise the party were missing from the first round's order. They roll nothing: 30 + DEX, and they win ties (`GameData.surprisers`).
+- **Checked**: [both played](playtest/logs/2026-12-30-still-after-a-load.md), the original Wake too.
+
 **An empty page, a plus written twice and a name in one word** (branch `claude/use-window-keys`; issues 1985, 1986, 1987 and 1989, from Codex)
 
 - **Fixed: the game** (both games, #1986): a right-click on an item's open page showed an empty page called UNKNOWN when the item's magic has no text: the
