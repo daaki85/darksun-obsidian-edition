@@ -1004,6 +1004,8 @@ CONTENT = ("kalzith", "semyon", "vulture", "pens_gear", "magic_arms", "world_gea
 # the new items' parts (worldgear.data_chunks', and the arena's ring, ring.py), all switched by
 # one box: NEW_ITEMS
 ITEM_PARTS, NEW_ITEMS = ("pens_gear", "magic_arms", "world_gear", "world_magic", "arena_ring"), "new_items"
+# (the settings of these on the Options tab: written into the game's copies, so they wait for its next start)
+WAITING = tuple(key for key in CONTENT if key not in ITEM_PARTS) + (NEW_ITEMS,)
 
 
 def content(settings: dict) -> dict:

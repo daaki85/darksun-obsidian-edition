@@ -23,7 +23,7 @@ The light at the top tells you how things stand:
 - **Amber**: Dark Sun Recompiled is building the game. The line beside the light shows how far it is and the time left. If the build stops, the window of Dark Sun Recompiled says why.
 - **Green**: the Loader is connected to the game. If the light stays dark while you play, click **Reconnect**.
 
-The top bar also sets the size of the game window and of the text. **Help** opens this manual, and **Freeze report** makes a [report](README.md#crash-freeze-and-item-reports) of a game that hangs.
+The top bar also sets the size of the game window and of the text. **Help** opens this manual at the section on the tab you are in, and **Freeze report** makes a [report](README.md#crash-freeze-and-item-reports) of a game that hangs.
 
 **Alt+O** opens the **Options** tab. Click a heading to open or close its section: ▸ is closed and ▾ is open. The Loader remembers which ones you left open. The section **For developers** can show two more tabs, All fields and Memory tools. You don't need them to play.
 
@@ -96,7 +96,8 @@ For example, open **Saves** and clear **Quick save and quick load**. You can lea
 The options apply to games you start from the Loader or with one of its batch files. In the tables below, a slash stands between the choices.
 **Restore defaults** asks first. Then it sets everything back except [these settings](#settings-restore-defaults-leaves-alone).
 
-**Takes effect** tells when a change shows:
+In the Loader each option starts with **[Now]** or **[Next start]**. **[Now]** changes the game you are playing, and **[Next start]** waits
+until you start the game again. **Takes effect** in the tables tells you more:
 
 - **At once**: in the game you are playing.
 - **Next start**: when you start the game again.
@@ -105,7 +106,9 @@ The options apply to games you start from the Loader or with one of its batch fi
 
 Some features are [always on](FEATURES.md#always-on), even if you had switched them off in an older version.
 
-**What runs the game (from the next start)**. In a Loader window opened from Dark Sun Recompiled it is greyed out: that
+#### What runs the game
+
+In a Loader window opened from Dark Sun Recompiled it is greyed out: that
 program runs the games started there.
 
 | Loader label | Default | Takes effect | More |
@@ -114,7 +117,7 @@ program runs the games started there.
 | Choose the DOSBox-X program... | (a button) |  | your own DOSBox-X (2025.01.01 or later): [Engine](ENGINES.md) |
 | Tell me when a new version is out. The Loader asks GitHub for the newest version number each time this window opens, unless Dark Sun Recompiled or its launcher has already told you. It sends nothing about you or your games. | on | at once | [New versions](#new-versions) |
 
-**In fights**
+#### In fights
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
@@ -130,14 +133,16 @@ program runs the games started there.
 The [squares in reach](FEATURES.md#squares-in-reach) (**R** in a fight) and [showing what can be used](FEATURES.md#showing-what-can-be-used-alt)
 (**Alt** on the map) have no box. Press **R** to show or hide the squares, and hold **Alt** to see what can be used.
 
-**On the map**
+#### On the map
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
 | Day and night: outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map | on | at once (which wandering foes come at which hour: next start) | [Day and night](FEATURES.md#day-and-night) |
-| Steady pace: the party walks at full speed on a busy map, because the game leaves out some pictures instead of slowing down (from the next start) | on | next start | [Game speed](FEATURES.md#game-speed) |
+| Steady pace: the party walks at full speed on a busy map, because the game leaves out some pictures instead of slowing down | on | next start | [Game speed](FEATURES.md#game-speed) |
 
-**Rules and characters** *(spoilers: from here on, the names of some options give away people, places and events in both games)*
+#### Rules and characters
+
+*Spoilers: from here on, the names of some options give away people, places and events in both games.*
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
@@ -151,7 +156,7 @@ The [squares in reach](FEATURES.md#squares-in-reach) (**R** in a fight) and [sho
 | Fuller starting gear: new characters, and the game's own party, also get the melee weapon, missile weapon and leather armour that they lack, if their class may use them. Thri-kreen get nothing more. | on | new characters (the game's own party: in a new game) | [Starting gear](FEATURES.md#fuller-starting-gear) |
 | Enemies cast their strongest spells. The original games never let them. In Shattered Lands, druids cast Flame Strike. In Wake of the Ravager, strong wizards cast Chain Lightning, high templars cast Blade Barrier and Firestorm, and the Lord Warrior casts spells up to Meteor Swarm. | on | at once. In Wake of the Ravager, it starts with the next spell an enemy picks. In Shattered Lands, an enemy that has already had a turn changes in its next fight | [Strongest spells](FEATURES.md#the-enemies-strongest-spells) |
 
-**New content**
+#### New content
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
@@ -162,7 +167,9 @@ The [squares in reach](FEATURES.md#squares-in-reach) (**R** in a fight) and [sho
 | Defilers' scrolls: each defiler in a fight has a 1 in 20 chance to carry a random preserver spell. In Shattered Lands it is on a scroll, and in Wake in a spellbook. It drops where the defiler dies. | on | at once | [Scrolls](FEATURES.md#defilers-scrolls) (spoilers) |
 | New items, magical and mundane: the game's people, shops and chests have new weapons, armour and other gear. The champions' arena bout after Scar's death comes with them. | on | first visit (each item's area) | [New items](FEATURES.md#new-items) (spoilers), [player guide](PLAYER-GUIDE.md#new-items) and [Wake's starting weapons](WEAPON-SPECS.md#in-wake-of-the-ravager) |
 
-**DOSBox: speed, picture and music (from the next start)**. Dark Sun Recompiled uses none of these, so in a
+#### DOSBox: speed, picture and music
+
+Dark Sun Recompiled uses none of these, so in a
 Loader window opened from it they are greyed out.
 
 | Loader label | Default | Takes effect | More |
@@ -172,7 +179,7 @@ Loader window opened from it they are greyed out.
 | Music device | Windows' default | next start | [Music](ENGINES.md#the-music-device) |
 | Choose a soundfont file... | (a button) |  | DOSBox-X only; **No soundfont** forgets it: [Why DOSBox-X](ENGINES.md#why-dosbox-x) |
 
-**Dark Sun Recompiled: wide view and music (from the next start)**
+#### Dark Sun Recompiled: wide view and music
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
@@ -193,20 +200,25 @@ and which music plays. On Windows `dsun.log` is beside `dsun.exe`
 (or in the `TEMP` folder, if the program can't write there). The log of the run before is kept as
 `dsun-previous.log`. On Linux, the lines appear in the terminal you started the Loader from.
 
-**Wake of the Ravager** and **Saves**
+#### Wake of the Ravager
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
 | Choose its folder... | the Loader looks for it by itself | next start | The Loader refuses a folder without Wake of the Ravager's RESOURCE.GFF. A line above the button says whether Wake can start from there, or only its pictures can be used. If the folder isn't found, the Loader asks for it when you start either game: [Requirements](README.md#requirements) |
-| Shattered Lands' screens and icons in Wake of the Ravager: the USE screen, the inventory, the menus, and the spell and psionic icons (from its next start) | on | next start (of the sequel) | [Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
+| Shattered Lands' screens and icons in Wake of the Ravager: the USE screen, the inventory, the menus, and the spell and psionic icons | on | next start (of the sequel) | [Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | Take the party to Wake of the Ravager... | (a button) |  | [Taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
+
+#### Saves
+
+| Loader label | Default | Takes effect | More |
+|---|---|---|---|
 | Quick save and quick load: on the map, F5 saves at once and F9 opens the load window. Both use the QUICK page. They work in Wake of the Ravager too, where F5 is otherwise the key for sound effects. | on | at once | [Quick save](FEATURES.md#quick-save-quick-load-and-autosave) |
 | Autosave: the game saves by itself on the QUICK page when you enter another area and after a fight | on | at once | [Autosave](FEATURES.md#quick-save-quick-load-and-autosave) |
 | Open Shattered Lands' saves | (a button) |  | the Named saves folder: [Named saves](#named-saves) |
 | Open Wake of the Ravager's saves | (a button) |  | the Named saves (Wake of the Ravager) folder: [Saves in the sequel](RAVAGER.md#saves-in-the-sequel) |
 | Put a save in a slot... | (a button) |  | [Named saves](#named-saves) |
 
-**For developers**
+#### For developers
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|

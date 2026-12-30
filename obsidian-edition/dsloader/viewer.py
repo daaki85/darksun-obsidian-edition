@@ -83,6 +83,12 @@ HEX_PREFIX = 17  # width of "+0040  0012a3f0  "
 MAX_HITS = 500
 # what Help opens: the manual's start page, manual/index.html beside the Loader (dsloader.manual)
 HELP_PAGE = manual.START
+# when an option counts, before its text on the Options tab (LOADER.md's "Takes effect")
+NOW, NEXT_START = "Now", "Next start"
+
+
+def marked(when: str, text: str) -> str:
+    return f"[{when}] {text}"
 # Dark Sun Recompiled's section of the Options tab: the lists' lines and the settings' values
 # (launch.ZOOM_SETTING, launch.RIM_SETTING; "": nothing passed, the program's own choice)
 ZOOM_CHOICES = {"The last one used (the default)": "", "2x": "2", "3x": "3", "4x": "4", "5x": "5"}
@@ -464,6 +470,7 @@ class Viewer:
         except launch.SettingsUnreadable as e:
             settings, self._options_unread = {}, e.strerror
         self.sections: Dict[str, theme.Section] = {}
+        self.options_area, self._last_section = area, ""  # (_where: the section opened last)
         opened = settings.get("options_open", [])
         opened = opened if isinstance(opened, list) else []
         # (sections merged 2026-12-19: one remembered open opens the one it went into)
@@ -472,18 +479,19 @@ class Viewer:
         def section(key: str, title: str) -> ttk.Frame:
             """A section that opens and closes (closed until opened; remembered)."""
             part = theme.Section(options, title, open_=key in opened,
-                                 on_toggle=lambda _open: self._sections_changed())
+                                 on_toggle=lambda is_open: self._section_toggled(key, is_open))
             part.pack(fill="x", pady=(8 if self.sections else 0, 0))
             self.sections[key] = part
             return part.body
 
-        note = ttk.Label(options, text="Everything here applies in games started from the Loader or its .bat files. A switch that "
-                         "says \"from the next start\" waits until the game is started again.", wraplength=460)
+        note = ttk.Label(options, text="Everything here applies in games started from the Loader or its .bat files. An option marked "
+                         "[Now] changes the game you are playing. One marked [Next start] waits until you start the "
+                         "game again.", wraplength=460)
         note.pack(anchor="w", pady=(0, 8))
         options.bind("<Configure>", lambda e: note.configure(wraplength=max(200, e.width - 60)), add="+")
         # what the next start runs on, first: the one choice here that everything else waits for (its
         # place under DOSBox hid it from a player of Dark Sun Recompiled)
-        motor = section("runs", "What runs the game (from the next start)")
+        motor = section("runs", "What runs the game")
         in_game = section("in_game", "In fights")
         # long lines wrap to the window (as with larger text) instead of running out of it
         # (only once the tab is on the screen: before that its width is what the wrapped lines ask for, and each
@@ -493,7 +501,7 @@ class Viewer:
             if area.canvas.winfo_width() > 1 else None, add="+")
         # the combat log's panel over the map, shown and hidden with L (combatlog.py), at a level of its own
         # (always there: its switch gone, game.ALWAYS_ON)
-        about_log = ttk.Label(in_game, text="The combat log in the game (L on the map shows and hides it):", justify="left")
+        about_log = ttk.Label(in_game, text=marked(NOW, "The combat log in the game (L on the map shows and hides it):"), justify="left")
         about_log.pack(anchor="w")
         in_game.bind("<Configure>", lambda e: about_log.configure(wraplength=max(200, e.width - 20)), add="+")
         self.combat_log_level = tk.StringVar(value=dicelog.combat_log_level(settings))
@@ -554,7 +562,7 @@ class Viewer:
                         variable=self.night_tint, command=self._options_changed).pack(anchor="w")
         self.steady_pace = tk.BooleanVar(value=settings.get("steady_pace", True) is not False)
         ttk.Checkbutton(on_map, text="Steady pace: the party walks at full speed on a busy map, because the game "
-                                     "leaves out some pictures instead of slowing down (from the next start)", variable=self.steady_pace,
+                                     "leaves out some pictures instead of slowing down", variable=self.steady_pace,
                         command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # the rule changes that keep a switch (game.RULE_SETTINGS; the rest are always on: game.ALWAYS_ON),
         # with the character creation's kits and starting gear
@@ -690,11 +698,11 @@ class Viewer:
         motor.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20))
                                              for label in (*wrapped, about_x)], add="+")
         # the game's speed (DOSBox's CPU)
-        pace = section("engine", "DOSBox: speed, picture and music (from the next start)")
+        pace = section("engine", "DOSBox: speed, picture and music")
         if launch.RECOMPILED_NOW is not None:
             ttk.Label(pace, text="The games you start here run on Dark Sun Recompiled, which uses none of these.",
                       style="Status.TLabel").pack(anchor="w", pady=(0, 6))
-        ttk.Label(pace, text="Game speed", font="LedgerHeading").pack(anchor="w")
+        ttk.Label(pace, text=marked(NEXT_START, "Game speed"), font="LedgerHeading").pack(anchor="w")
         speed = settings.get("cycles", launch.DEFAULT_SPEED)
         speed = launch.SPEEDS[-1] if speed == launch.FASTEST_BEFORE else speed
         self.game_speed = tk.StringVar(value=str(speed if speed in launch.SPEEDS or speed == launch.GOG_SPEED
@@ -709,7 +717,7 @@ class Viewer:
             engine_controls.append(radio)
         # how DOSBox draws the game larger, and where it sends the music (launch.display_lines, midiout.py)
         look = pace
-        ttk.Label(look, text="Picture", font="LedgerHeading").pack(anchor="w", pady=(10, 0))
+        ttk.Label(look, text=marked(NEXT_START, "Picture"), font="LedgerHeading").pack(anchor="w", pady=(10, 0))
         chosen = settings.get("picture", launch.DEFAULT_PICTURE)
         self.picture = tk.StringVar(value=chosen if chosen in launch.PICTURES else launch.DEFAULT_PICTURE)
         for value, text in ((launch.PLAIN, "Plain: every pixel of the game as a block (the default)"),
@@ -728,7 +736,7 @@ class Viewer:
         ttk.Label(look, text="Music", font="LedgerHeading").pack(anchor="w", pady=(10, 0))
         music = theme.Flow(look)
         music.pack(anchor="w", fill="x", pady=(2, 0))
-        music.add(ttk.Label(music, text="Music device"))
+        music.add(ttk.Label(music, text=marked(NEXT_START, "Music device")))
         device = midiout.setting(settings)
         self.midi_names = midiout.devices()  # (Windows' MIDI outputs by name; None where they can't be read)
         if self.midi_names is None:
@@ -755,7 +763,7 @@ class Viewer:
             settings.get(dosboxx.SOUNDFONT_SETTING), str) else ""
         font = theme.Flow(look)
         font.pack(anchor="w", fill="x", pady=(8, 0))
-        font.add(ttk.Label(font, text="Soundfont file (DOSBox-X only)"))
+        font.add(ttk.Label(font, text=marked(NEXT_START, "Soundfont file (DOSBox-X only)")))
         for text, command in (("Choose a soundfont file...", self.choose_soundfont), ("No soundfont", self.no_soundfont)):
             button = font.add(ttk.Button(font, text=text, command=command), 6)
             engine_controls.append(button)
@@ -771,7 +779,7 @@ class Viewer:
         # the switches only Dark Sun Recompiled reads, either game (launch.recompiled_switches_env): its
         # wide view, the wide map's glide, light and zoom, Ravager's rim rate, the frames a second, the MT-32's ROMs, the GUS patches
         # and the full log
-        part = section("recompiled", "Dark Sun Recompiled: wide view and music (from the next start)")
+        part = section("recompiled", "Dark Sun Recompiled: wide view and music")
         self.recompiled_status = tk.StringVar(value=self._recompiled_line(settings))
         on_found = ttk.Label(part, textvariable=self.recompiled_status, style="Status.TLabel", wraplength=460,
                           justify="left")
@@ -819,7 +827,7 @@ class Viewer:
         # music, from the player's own files
         self.mt32_roms = settings.get(launch.MT32_SETTING) if isinstance(
             settings.get(launch.MT32_SETTING), str) else ""
-        ttk.Label(part, text="MT-32 ROMs").pack(anchor="w", pady=(8, 0))
+        ttk.Label(part, text=marked(NEXT_START, "MT-32 ROMs")).pack(anchor="w", pady=(8, 0))
         mt32 = theme.Flow(part)
         mt32.pack(anchor="w", fill="x", pady=(2, 0))
         mt32.add(ttk.Button(mt32, text="Choose a folder...", command=self.choose_mt32))
@@ -831,7 +839,7 @@ class Viewer:
         self.gus_patches = settings.get(launch.GUS_SETTING) if isinstance(
             settings.get(launch.GUS_SETTING), str) else ""
         # (its name on a line of its own: beside three buttons it pushed No patches off the pane's edge)
-        ttk.Label(part, text="GUS patches").pack(anchor="w", pady=(8, 0))
+        ttk.Label(part, text=marked(NEXT_START, "GUS patches")).pack(anchor="w", pady=(8, 0))
         gus = theme.Flow(part)
         gus.pack(anchor="w", fill="x", pady=(2, 0))
         gus.add(ttk.Button(gus, text="Choose a folder...", command=self.choose_gus_folder))
@@ -859,8 +867,7 @@ class Viewer:
         # Shattered Lands' screens and icons in the sequel (ravui: RESOURC2.GFF, from the sequel's next start)
         self.sl_interface = tk.BooleanVar(value=settings.get("sl_interface", True) is not False)
         ttk.Checkbutton(ravager, text="Shattered Lands' screens and icons in Wake of the Ravager: the USE screen, "
-                                      "the inventory, the menus, and the spell and psionic icons (from its next "
-                                      "start)",
+                                      "the inventory, the menus, and the spell and psionic icons",
                         variable=self.sl_interface, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # the party into the sequel (ravtransfer.transfer): every item, the ages and the months between
         about_party = ttk.Label(ravager, text="This adds a saved party to Wake of the Ravager's list of "
@@ -904,6 +911,7 @@ class Viewer:
         self.developer_tabs = tk.BooleanVar(value=settings.get(DEVELOPER_TABS) is True)
         ttk.Checkbutton(dev, text="Show the tabs for mapping the game's memory (All fields and Memory tools)",
                         variable=self.developer_tabs, command=self._developer_switched).pack(anchor="w")
+        self._mark_options()
         ttk.Button(options, text="Restore defaults", command=self.restore_defaults).pack(anchor="w", pady=(12, 0))
         self._options_shown = self._option_values()  # (as read: only what changes from it is saved)
 
@@ -986,6 +994,22 @@ class Viewer:
         return dosboxx.music_line({dosboxx.SOUNDFONT_SETTING: self.soundfont,
                                    midiout.SETTING: getattr(self, "_options_shown", {}).get(midiout.SETTING)})
 
+    def _mark_options(self) -> None:
+        """[Now] or [Next start] before the text of each box, and of the choices that have no heading to carry it (the
+        rest have theirs above). The game's copies, made at its start, hold what waits (launch.CONTENT, ravui), and a
+        program reads its own switches as it starts."""
+        waits = {str(var) for var in (self.engine, self.steady_pace, self.sl_interface, self.recompiled_wide,
+                                      self.recompiled_glide, self.recompiled_light, self.recompiled_lift,
+                                      self.recompiled_rich, self.recompiled_fps, self.recompiled_full_log,
+                                      *(var for key, var in self.content_vars.items() if key in launch.WAITING))}
+        under_a_heading = {str(var) for var in (self.combat_log_level, self.game_speed, self.picture)}
+        for part in self.sections.values():
+            for control in part.body.winfo_children():
+                if control.winfo_class() in ("TCheckbutton", "TRadiobutton"):
+                    var = str(control.cget("variable"))
+                    if var not in under_a_heading:
+                        control.configure(text=marked(NEXT_START if var in waits else NOW, control.cget("text")))
+
     @staticmethod
     def _labelled(choices: Dict[str, str], value: str) -> str:
         """The line of CHOICES ({line: value}) for VALUE."""
@@ -996,7 +1020,7 @@ class Viewer:
         default's, "", if CHOSEN is none of the values); a choice saves the options. Its variable."""
         row = theme.Flow(part)
         row.pack(anchor="w", fill="x", pady=(6, 0))
-        row.add(ttk.Label(row, text=text))
+        row.add(ttk.Label(row, text=marked(NEXT_START, text)))
         var = tk.StringVar(value=self._labelled(choices, chosen if chosen in choices.values() else ""))
         box = ttk.Combobox(row, textvariable=var, state="readonly", width=26, values=list(choices))
         row.add(box, 6)
@@ -1119,14 +1143,32 @@ class Viewer:
                                 parent=self.root)
         return game_dir
 
+    def _where(self) -> str:
+        """The part of the window the player is in, as manual.HELP names it: the tab on the right, and on the Options tab
+        its open section in view (the one opened last, else the topmost). "" for the manual's start page: before a
+        game runs the Dice log is empty, and Start here is what the window shows."""
+        tab = self.tabs.nametowidget(self.tabs.select())
+        if tab is self.options_area:
+            view = self.options_area.canvas
+            top, bottom = view.winfo_rooty(), view.winfo_rooty() + view.winfo_height()
+            seen = [key for key, part in self.sections.items() if part.is_open
+                    and part.winfo_rooty() < bottom and part.winfo_rooty() + part.winfo_height() > top]
+            return self._last_section if self._last_section in seen else seen[0] if seen else "options"
+        name = self.tabs.tab(tab, "text")
+        return "journal" if name == "Journal" else "dice" if name == "Dice log" and self.guest is not None else ""
+
     def open_guide(self) -> None:
         """The manual, made from the player's pages (README.md, PLAYER-GUIDE.md, CHARACTERS.md, ...) and shipped beside
-        the Loader in manual/, at its start page, in the browser."""
-        if not os.path.exists(HELP_PAGE):
+        the Loader in manual/, in the browser: at the section on the part of the window the player is in (_where), else
+        at its start page."""
+        page = manual.help_page(self._where())
+        if not os.path.exists(page):
+            page = HELP_PAGE
+        if not os.path.exists(page):
             self.status.set(f"The manual isn't there: {HELP_PAGE}")
             return
         try:
-            opened = webbrowser.open(Path(HELP_PAGE).as_uri())
+            opened = webbrowser.open(Path(page).as_uri())
         except webbrowser.Error:
             opened = False
         # (said either way: an opener can report success and still find no browser, as gio did)
@@ -1252,8 +1294,12 @@ class Viewer:
         self._refresh_window_choices()  # (no engine chosen: Recompiled's 16:9 list when it is found)
         self.recompiled_status.set(self._recompiled_line(launch.load_settings()))
         self._start_here()
-        self.status.set("The options are set back to their defaults. A switch marked \"from the next start\" changes "
-                        "from the next start.")
+        self.status.set("The options are set back to their defaults. Those marked [Next start] change when you "
+                        "start the game again.")
+
+    def _section_toggled(self, key: str, is_open: bool) -> None:
+        self._last_section = key if is_open else ""
+        self._sections_changed()
 
     def _sections_changed(self) -> None:
         """Remember which of the Options tab's sections are open."""
