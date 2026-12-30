@@ -1,0 +1,26 @@
+# Talks with no reply left (2026-12-30)
+
+Under test: `obsidian-edition` 13a9e980 with the Loader's copies of both games, in DOSBox. The question: can a talk menu with every line
+off be reached in play? DEVELOPMENT-INTERNALS.md said only the endgame talk out of story order could. Two can. Both are the original
+scripts' faults, and neither is mended yet.
+
+- **Wake of the Ravager, Asim Drac** (object 469, region 3Bh, the tents; script 57). `ravager-roost`, `startat.py --rav 0x3B 31 26`, Computer
+  Control off, the sword on him, then the eye on him on the next party turn and the Talk button: "Please, don't hurt me. I beg mercy!" with three
+  replies. "I've got some questions." brings "I'll tell you anything you want to know, just ask!" and WHAT DO YOU SAY? with nothing under it.
+  The script loops at 1581 to 1594 on a menu that has no lines at all. Escape, Return, Space, 1, F1, left clicks in both boxes and on the map,
+  and a right click did nothing. ![](img/2026-12-30-asim-drac-stuck.png)
+- **Shattered Lands, Kalinin** (object 314, region 8, the magera's wagons; script 208 at 2528). `pens-after-arena`, `startat.py 8 48 67 --run
+  1600014d013c1600018d091409e000d031` (flags 316 and 9 set to 1, then the script): "Well, the magera are dead -- but so is everybody else. What
+  happened here?" and no replies. Escape, Space, Return, 1, F1, F3, Q and clicks did nothing. The branch for both flags (3133 to 3207) never turns on
+  its replies (locals 15 and 16), as the branches beside it do. The flags were set by hand here: in play the scripts set them when the party
+  strikes the two groups of travellers (script 210 at 579), read in the script and not played. ![](img/2026-12-30-kalinin-stuck.png)
+
+How the others were ruled out: a random walk through every script's talk, following calls into other scripts, looked for a menu with every line off.
+
+Learned:
+
+- **Talk to a foe in a fight** (Wake of the Ravager): on a party member's turn two right clicks turn the sword into the eye; a click on the foe
+  opens its Look box, and the first of its three buttons (the mouth) talks.
+- `ravager-roost` has Computer Control on for all four, and they killed Asim Drac within two turns. Turn it off first (the top-left icon, then each
+  portrait's lower small icon) for any test that needs the foe alive.
+- Water: none seen in the part of the tents or at the wagons the view showed.
