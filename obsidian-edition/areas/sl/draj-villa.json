@@ -6685,7 +6685,11 @@
         {
           "id": "asks",
           "text": "I'll say I was asleep. He'll believe that.",
-          "answers": [{"text": "  When does your father come back?", "next": "when"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Are you a good liar?", "next": "liar"},
+            {"text": "  When does your father come back?", "next": "when"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "blame",
@@ -6696,6 +6700,11 @@
           "id": "now",
           "text": "Nobody's told me. I just keep counting, and I hope they don't ask whose son I am.",
           "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "id": "liar",
+          "text": "I ought to be! When I was six, my father put a thorn through my lip for lying. After that I was more careful.",
+          "answers": [{"text": "  When does your father come back?", "next": "when"}, {"text": "Goodbye."}]
         }
       ],
       "caught": {"actions": [{"say": "I counted that this morning! Put it back!"}]}

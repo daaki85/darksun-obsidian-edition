@@ -61,6 +61,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.6 ([release notes](release-notes/v3.0.6.md)).
 
+**Seven more talks** (Shattered Lands, the Grey Isles and Draj; Daaki's pick, 2026-12-30; from two athas.org fan books)
+
+- **New**: the shaman of the tribe tells where the first ssurrans came from. A party that heard it can ask Dirssa the same question in front of the
+  tribe, a second way to show him up beside the hunting songs.
+- **New**: the ssurran hatchling on its father, Hadra on House Tsalaxa and the silt runners, the old pilot on what lies past the isles, and in Draj
+  Xicotencatl on the gate guards, the potter on the ball game and Cuetzal on lying.
+
 **The Loader: when an option counts, and Help for where you are** (branch `claude/loader-marks-and-help`; Codex's #1974, Daaki's card, 2026-12-30)
 
 - **New**: each option starts with **[Now]** or **[Next start]** (`viewer._mark_options`), and LOADER.md explains the two. A test compares them
