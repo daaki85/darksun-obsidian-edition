@@ -302,9 +302,7 @@ From level 11, clerics and druids can cast [spells of level 6](MAGIC.md#new-prie
 
 ### Semyon
 
-[Semyon](PEOPLE.md#semyon), a prisoner in the arena, can be rescued. He joins you when you break out with Scar. **Shattered Lands only.**
-
-- Once he has told you his story, Thornwall is on the weapon rack. **Shattered Lands only.**
+You can rescue [Semyon](PEOPLE.md#semyon), a prisoner in the arena, and recruit him for the escape with Scar. With **New items** on, ask him about the shipment of weapons. **Shattered Lands only.**
 
 ### The cooked vulture
 
@@ -347,7 +345,7 @@ There are new [magic weapons](ITEMS.md#every-magic-item), armour and lights in s
 
 ### Life in the slave pens
 
-- [Kurzak sells you a new weapon](PEOPLE.md#kurzak-sells-weapons) when yours breaks, if he has taken a bribe from you before. **Shattered Lands only.**
+- [Kurzak sells you a new weapon](PEOPLE.md#kurzak-sells-weapons) when yours breaks. **Shattered Lands only.**
 - [Legcrusher may come for you alone](PEOPLE.md#legcrusher-at-the-fountain), by the fountain. **Shattered Lands only.**
 
 ### Festivals
@@ -412,7 +410,7 @@ You can choose [the window's size and a filter for the picture](ENGINES.md#the-p
 [Dark Sun Recompiled](RECOMPILED.md) runs both games in widescreen, with smooth scrolling and a zoom.
 
 - People and creatures move while they stand.
-- In a fight the map moves only when whoever is moving walks off the screen.
+- The map stays where you put it. Press **H** to centre it on the leader.
 - The wide creation screen has room for your kit, spells and powers, and explains each choice.
 - The wide item box gives an item's full name and powers.
 - You can set the zoom at the start and how the map scrolls.
@@ -455,7 +453,7 @@ There is room for [40 saves, on four pages](PLAYING-WITH-THE-MOD.md#saving-and-l
 
 Outside a fight [**F5** saves at once](PLAYING-WITH-THE-MOD.md#saving-and-loading), and **F9** offers the newest quick save or autosave to load.
 
-- The game also saves by itself when you enter another area, and after most fights.
+- The game also saves by itself.
 - If the disk is full, the game says [NO ROOM ON DISK](PLAYING-WITH-THE-MOD.md#saving-and-loading) and your older save stays as it was.
 
 ### Saves under their names
@@ -505,7 +503,7 @@ From level 7, [a druid can turn into a beast](PLAYER-GUIDE.md#shapeshift) three 
 
 #### Picking pockets
 
-The button **Pick Pockets** on the USE screen [lets a thief steal](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) from somebody in sight. Whoever is caught may have to fight.
+The button **Pick Pockets** on the USE screen [lets a thief steal](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) from somebody in sight. Whoever is caught may have to fight. In Wake, a cleric who is also a thief can't.
 
 - If a thief fails to open a lock, or is caught picking a pocket, that thief must gain a level before trying it again.
 - Some cloaks, boots and belts make a thief better.
@@ -558,7 +556,7 @@ A companion who is hidden or invisible [stays on the map as a see-through figure
 
 ### The view in fights
 
-In a fight [the view stays where it is](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer) until whoever moves walks off the screen.
+In the original view [the map stays where it is](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer) in a fight until whoever moves walks off the screen. In the wide view it stays where you put it.
 
 ### Looking round in the enemies' turns
 

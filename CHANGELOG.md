@@ -119,6 +119,15 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   Light and Darkness. You can still sell them by hand.
 - Every item of both games was put through S's rule: nothing of metal is offered.
 
+**The manual, shorter** (both games, branch `claude/manual-review-rest`; Daaki's card, "Shorten it for 3.0.5", on Codex's two reviews in #1933)
+
+- **Docs**: repeated rules, old item places, the history of charges and lists that stood on two pages are cut. No number used in a fight went. Wake's
+  gear is told on its items page alone, **Choosing a kit** stands before the kits, and the slot tables end at the highest level of each class.
+- **Docs**: a fighter's second weapon spec (5/2 attacks at 13th level, 7/2 at 21st), who gives Wake's deck, powerstone and Chatchka +1, where the other
+  four bracelet powers are, and how a fighter can have grand mastery with a double spear.
+- **Docs**: the README's wide picture shows the opening arena, no longer a late temple. Five creation pictures have the current words.
+- **Dev**: tests hold the second weapon's attacks and the levels at which the slot columns end. The Loader page no longer quotes the New content note, so its test is gone.
+
 **The manual review for 3.0.5** (both games, branch `claude/manual-review-3-0-5`; Codex's review, #1933, each finding checked against the code first)
 
 - **Docs**: facts put right: when the game saves by itself, resting at Wake's inn, 39 places on Wake's ADD list, 45 quests and deeds in Wake's Journal,

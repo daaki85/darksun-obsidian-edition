@@ -86,14 +86,6 @@ class OptionsTableTests(unittest.TestCase):
         for text in switch_texts():  # (a choice under a heading: the heading, then it)
             self.assertTrue(any(label == text or label.endswith(" " + text) for label in labels), text)
 
-    def test_the_new_content_note_is_the_tabs(self):
-        """The page quotes the New content section's note (when its switches take effect): the tab's own
-        words, so the two can't come to say different things."""
-        with open(os.path.join(HERE, "LOADER.md"), encoding="utf-8") as f:
-            part = f.read().split("\n## The Options tab at a glance\n", 1)[1]
-        quoted = part.split('**New content** (the tab\'s note: "', 1)[1].split('")', 1)[0]
-        self.assertIn(" ".join(quoted.split()), viewer_texts())
-
     def test_takes_effect_given(self):
         with open(os.path.join(HERE, "LOADER.md"), encoding="utf-8") as f:
             part = f.read().split("\n## The Options tab at a glance\n", 1)[1]

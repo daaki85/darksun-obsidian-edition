@@ -70,7 +70,7 @@ Two prisoners are tied up in the arena. The one beside the vulture dies whatever
 
 If he lives through that fight, he goes off to find more members. On your next visit to the slave pens he is in a pen of his own, above Celgor's. Some of your answers among the bones send him away before the fight, and then he never comes to the pens.
 
-In the pens he tells you who carries keys, which grain pots hide his gem and what the Alliance is planning. If you attack him, he fights back. With **New items** on, he also tells you about a shipment of weapons. From then on the pens' weapon rack holds **Thornwall**, a bone polearm +1. Tell him once you carry it, and everyone gets **250 XP**. This works only once.
+In the pens he tells you who carries keys, which grain pots hide his gem and what the Alliance is planning. If you attack him, he fights back. With **New items** on, he also tells you about a shipment of weapons. Ask him **“Seen anything useful?”** From then on the pens' weapon rack holds **Thornwall**, a bone polearm +1. Once you have it, and before you leave the pens for good, tell him **“We found what was in that crate.”** Each member gets **250 XP**, once.
 
 [Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#semyon).
 
@@ -84,7 +84,7 @@ Recruit Semyon just before the fight with Scar, then take Scar's offer to break 
 
 Both can tell you about Celgor and Semyon. Ask Dinos **“Who else is in here?”** or the Trustee **“Who else is in the slavepens?”** You can ask each question once in a talk, and again in the next one.
 
-The questions come up once the man is in his pen. The answers change if he is dead. You can ask about Celgor even if he fell in the opening fight, but not in a game begun before 2.21.5. After the escape both men are gone.
+The questions come up once the man is in his pen. The answers change if he is dead. You can ask about Celgor even if he fell in the opening fight. After the escape both men are gone.
 
 [Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them).
 
@@ -145,7 +145,7 @@ If you are slow to answer Kurzak's call, he sends Legcrusher to fetch you. Wait 
 
 ## Kurzak sells weapons
 
-Weapons of bone, stone and obsidian can break, and nobody in the pens sells weapons. Once Kurzak has taken a bribe from you, or has thanked you for Mirlon's death, let somebody with a Broken Weapon tell him **“My weapon broke. I need a new one.”** Choose the weapon you want and what it is made of. He takes the broken one.
+Weapons of bone, stone and obsidian can break. Kurzak can replace one after he has taken a bribe from you, or has thanked you for Mirlon's death. If the party has a Broken Weapon, let anyone tell him **“My weapon broke. I need a new one.”** Choose the weapon you want and what it is made of. He takes the broken one.
 
 He asks twice [the usual price](ITEMS.md#prices), and never less than 40 ceramic pieces. You can haggle. If a d20 comes up lower than the speaker's Charisma, you pay half. If it doesn't, he sells you nothing until you talk to him again.
 
