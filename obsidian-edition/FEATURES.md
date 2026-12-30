@@ -311,7 +311,7 @@ From level 11, clerics and druids can cast [Heal, Harm and other spells of level
 
 ### House Gazit's quest
 
-[Bohumir of House Gazit](RAVAGER.md#house-gazit) waits for you in Tyr and asks for help. The original game has this quest in its files but never starts it. **Wake of the Ravager only.**
+[Bohumir of House Gazit](RAVAGER.md#house-gazit) waits for you in Tyr and asks for help. The original game has this quest in its files but never starts it, and has no way to its second half. **Wake of the Ravager only.**
 
 ### Defilers' scrolls
 

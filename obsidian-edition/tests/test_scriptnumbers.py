@@ -9,8 +9,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import (alagorn, camp, carried, elvenevenings, festivals, gpl, kalzith, messengers, pehtuclchest, semyon,
-                      travel, tyrfeyrs)
+from dsloader import (alagorn, camp, carried, elvenevenings, festivals, gpl, housegazit, kalzith, messengers, pehtuclchest,
+                      semyon, travel, tyrfeyrs)
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
 CALL = 0x14  # (place, script): a call into another script
@@ -36,7 +36,7 @@ class NumbersTests(unittest.TestCase):
 
     def test_wake_none_shared(self):
         """Wake's scripts of the Loader's own, a number each (the roads once took the letters')."""
-        made = {"letters": carried.SCRIPTS.values(), "camp": [camp.SCRIPT["wotr"]], "feyrs": [tyrfeyrs.SCRIPT],
+        made = {"letters": carried.SCRIPTS.values(), "camp": [camp.SCRIPT["wotr"]], "feyrs": [tyrfeyrs.SCRIPT], "gazit": [housegazit.SCRIPT],
                 "evenings": elvenevenings.scripts(elvenevenings.WAKE),
                 "roads": [travel.number(road, True) for road in travel.WAKE_ROADS]}
         numbers = [n for own in made.values() for n in own]
