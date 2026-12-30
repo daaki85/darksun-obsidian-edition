@@ -1,0 +1,205 @@
+Cermak's saving throws worked out again: PPD 11 to 14, RSW 13 to 11, PP 12 to 13, BW 13 to 15, SP 14 to 12.
+Gerakis specializes in the long sword and the gythka.
+Gerakis carries a bone gythka in place of the club.
+Gerakis's gythka goes to the right hand, the weapon hand, and the Long Sword to the left.
+Gerakis uses Wild Fighting when a fight starts.
+Gerakis starts with more gear: Sling, Chest Armor, Leg Armor
+K'ratchek specializes in the chatkcha.
+K'ratchek's spells and powers work like a Wasteland Seer's.
+Cermak specializes in the long sword and the axe.
+Cermak is an Arcanist.
+Cilla is an Elven Shadow-walker: her hiding is never halved in daylight.
+Cilla has no armour: a druid wears none.
+Cilla knows Armor.
+  >> [The Announcer] This day the mage Celgor will battle a fearsome rampager. Watch and enjoy! 
+
+Do not worry, Gerakis. Your turn will come soon. Stand back and watch the battle.
+  Defiler now 45/45 HP, was 18/18
+Erdlu Claw on Defiler: talons: unarmed attacks do 1d6+1 if that is better, with +1 to hit, and count as a +1 magical edged weapon (a thri-kreen's claws too, but not its bite)
+Spirit Armor on Defiler: AC 4, unless the armour is better, and +3 on saves
+Stoneskin on Defiler: no damage from weapons; any damage uses up one charge
+Mirror Images on Defiler: a hit, or a foe's spell aimed at this creature alone, has a 75% chance (50% with Reflected Image) to strike an image instead; that image vanishes
+Blur on Defiler: attackers -2 to hit, +1 on saves
+Round 1: Defiler 29, Slig 27, Slig 24, Rampager 22
+    Defiler 29 = 20 + 4 (0-9 roll) +5 DEX
+    Slig 27 = 20 + 7 (0-9 roll)
+    Slig 24 = 20 + 4 (0-9 roll)
+    Rampager 22 = 20 + 2 (0-9 roll)
+Gerakis fights wild: d20 = 15, needs 18 or less (CON 22 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Defiler's turn
+Ice Storm damage: 3d10 = [6 + 4 + 6] = 16
+Ice Storm damage: 3d10 = [10 + 5 + 5] = 20
+Rampager magic resistance 25% vs Ice Storm: d100 = 6 -> resisted
+Ice Storm damage: 3d10 = [1 + 3 + 8] = 12
+  Slig takes 16 from Ice Storm, now 2/18 HP
+  Slig takes 12 from Ice Storm, now 6/18 HP
+Message: CAN'T SAVE DURING COMBAT
+Slig's turn
+Slig attacks Defiler: d20 = 9, only a 20 hits (5%), hits AC 10, target AC -3 -> miss
+    THAC0 17, -2 target's Blur = 19
+Slig attacks Defiler: d20 = 19, only a 20 hits (5%), hits AC 0, target AC -3 -> miss
+    THAC0 17, -2 target's Blur = 19
+Slig's turn
+Slig attacks Defiler: d20 = 8, only a 20 hits (5%), hits AC 11, target AC -3 -> miss
+    THAC0 17, -2 target's Blur = 19
+Slig attacks Defiler: d20 = 13, only a 20 hits (5%), hits AC 6, target AC -3 -> miss
+    THAC0 17, -2 target's Blur = 19
+Rampager's turn
+Rampager attacks Defiler: d20 = 20 (natural 20), needs 12+ (45%), hits AC -11, target AC -3 -> HIT
+    THAC0 7, -2 target's Blur = 9
+    Mirror Images on Defiler: d100 = 42, 75 or less strikes an image -> an image is struck instead and the blow is lost
+    Mirror Images on Defiler: an image vanishes, 4 left
+Rampager attacks Defiler: d20 = 5, needs 12+ (45%), hits AC 4, target AC -3 -> miss
+    THAC0 7, -2 target's Blur = 9
+Round 2: Defiler 27, Slig 26, Slig 24, Rampager 23
+    Defiler 27 = 20 + 2 (0-9 roll) +5 DEX
+    Slig 26 = 20 + 6 (0-9 roll)
+    Slig 24 = 20 + 4 (0-9 roll)
+    Rampager 23 = 20 + 3 (0-9 roll)
+Defiler's turn
+Defiler walks out of Rampager's reach: an attack of opportunity (4 more this round)
+Rampager attacks Defiler: d20 = 18, needs 12+ (45%), hits AC -9, target AC -3 -> HIT
+    THAC0 7, -2 target's Blur = 9
+    Mirror Images on Defiler: d100 = 27, 75 or less strikes an image -> an image is struck instead and the blow is lost
+    Mirror Images on Defiler: an image vanishes, 3 left
+Rampager attacks Defiler: d20 = 15, needs 12+ (45%), hits AC -6, target AC -3 -> HIT
+    THAC0 7, -2 target's Blur = 9
+    Mirror Images on Defiler: d100 = 96, 75 or less strikes an image -> the blow gets through
+  Rampager hits Defiler for 6: 2d6 = [5 + 1]
+    Stoneskin on Defiler: the blow stopped, one charge used, 8 left
+Defiler walks out of Slig's reach: an attack of opportunity (2 more this round)
+Slig attacks Defiler: d20 = 4, only a 20 hits (5%), hits AC 15, target AC -3 -> miss
+    THAC0 17, -2 target's Blur = 19
+Slig attacks Defiler: d20 = 17, only a 20 hits (5%), hits AC 2, target AC -3 -> miss
+    THAC0 17, -2 target's Blur = 19
+Defiler walks out of Slig's reach: an attack of opportunity (2 more this round)
+Slig attacks Defiler: d20 = 11, only a 20 hits (5%), hits AC 8, target AC -3 -> miss
+    THAC0 17, -2 target's Blur = 19
+Slig attacks Defiler: d20 = 3, only a 20 hits (5%), hits AC 16, target AC -3 -> miss
+    THAC0 17, -2 target's Blur = 19
+Fireball damage: 10d6 = [2 + 4 + 3 + 1 + 2 + 2 + 3 + 6 + 3 + 2] = 28 (1d6 for each caster level: 10 at caster level 10)
+Slig's saving throw vs Fireball from Defiler (spell): d20 = 17, needs 16 (25% to save) -> saved: half damage, 14 of 28
+Fireball damage: 10d6 = [2 + 2 + 4 + 1 + 1 + 2 + 4 + 2 + 4 + 4] = 26 (1d6 for each caster level: 10 at caster level 10)
+Slig's saving throw vs Fireball from Defiler (spell): d20 = 4, needs 16 (25% to save) -> failed: full damage, 26
+  Slig takes 6 from Fireball (all it had: 26 rolled), now 0/18 HP
+Slig is killed
+Fireball damage: 10d6 = [3 + 4 + 3 + 2 + 1 + 4 + 5 + 2 + 2 + 1] = 27 (1d6 for each caster level: 10 at caster level 10)
+Rampager magic resistance 25% vs Fireball: d100 = 56 -> not resisted
+Rampager's saving throw vs Fireball from Defiler (spell): d20 = 9, needs 8 (65% to save) -> saved: half damage, 13 of 27
+  Slig takes 2 from Fireball (all it had: 27 rolled), now 0/18 HP
+Slig is killed
+  Rampager takes 13 from Fireball, now 59/72 HP
+XP for Slig x2 (worth 540):
+  Gerakis +147 XP (+13 bonus: Gladiator, STR 24)
+  K'ratchek +46 XP (+2 bonus, Fighter and Psionicist: STR 19; CON 19 WIS 19)
+  Cermak +147 XP (+13 bonus: Preserver, INT 18)
+  Cilla +48 XP (+4 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+Round 3: Defiler 32, Rampager 26
+    Defiler 32 = 20 + 7 (0-9 roll) +5 DEX
+    Rampager 26 = 20 + 6 (0-9 roll)
+Defiler's turn
+Cone of Cold damage: 10d6 = [5 + 2 + 2 + 2 + 1 + 3 + 4 + 1 + 2 + 2] = 24 (1d6 for each caster level: 10 at caster level 10)
+Rampager magic resistance 25% vs Cone of Cold: d100 = 48 -> not resisted
+Rampager's saving throw vs Cone of Cold from Defiler (spell): d20 = 17, needs 8 (65% to save) -> saved: half damage, 12 of 24
+  Rampager takes 12 from Cone of Cold, now 47/72 HP
+Rampager's turn
+Rampager attacks Defiler: d20 = 19, needs 12+ (45%), hits AC -10, target AC -3 -> HIT
+    THAC0 7, -2 target's Blur = 9
+    Mirror Images on Defiler: d100 = 91, 75 or less strikes an image -> the blow gets through
+  Rampager hits Defiler for 8: 2d6 = [5 + 3]
+    Stoneskin on Defiler: the blow stopped, one charge used, 7 left
+    Mirror Images on Defiler: d100 = 65, but the caster is on the same side -> the images don't stop the spell
+Defiler's saving throw vs Acid from Rampager (paralysis/poison/death): d20 = 10 +1 Blur = 11, needs 10 (60% to save) -> saved
+  Rampager's acid on Defiler's Ashen Robe +1: d20 = 9, needs 11 (AD&D's rule: 11 (12 for cloth, -1 for its plus); the game's rule: destroyed without a roll) -> CORRODED
+  Defiler takes 10 from Acid, now 35/45 HP
+Message: Armor is corroded
+Rampager attacks Defiler: d20 = 5, needs 12+ (45%), hits AC 4, target AC -3 -> miss
+    THAC0 7, -2 target's Blur = 9
+Round 4: Defiler 29, Rampager 21
+    Defiler 29 = 20 + 4 (0-9 roll) +5 DEX
+    Rampager 21 = 20 + 1 (0-9 roll)
+Defiler's turn
+Cone of Cold damage: 10d6 = [1 + 5 + 5 + 2 + 6 + 6 + 2 + 6 + 3 + 6] = 42 (1d6 for each caster level: 10 at caster level 10)
+Rampager magic resistance 25% vs Cone of Cold: d100 = 82 -> not resisted
+Rampager's saving throw vs Cone of Cold from Defiler (spell): d20 = 16, needs 8 (65% to save) -> saved: half damage, 21 of 42
+  Rampager takes 21 from Cone of Cold, now 26/72 HP
+Rampager's turn
+Rampager attacks Defiler: d20 = 20 (natural 20), needs 11+ (50%), hits AC -11, target AC -2 -> HIT
+    THAC0 7, -2 target's Blur = 9
+    Mirror Images on Defiler: d100 = 26, 75 or less strikes an image -> an image is struck instead and the blow is lost
+    Mirror Images on Defiler: an image vanishes, 2 left
+Rampager attacks Defiler: d20 = 5, needs 11+ (50%), hits AC 4, target AC -2 -> miss
+    THAC0 7, -2 target's Blur = 9
+Round 5: Defiler 31, Rampager 28
+    Defiler 31 = 20 + 6 (0-9 roll) +5 DEX
+    Rampager 28 = 20 + 8 (0-9 roll)
+Defiler attacks Rampager: d20 = 1 (natural 1), needs 15+ (30%), hits AC 10, target AC -4 -> miss
+    THAC0 14, +2 STR, +1 Erdlu Claw = 11
+Defiler's turn
+Rampager's turn
+Rampager attacks Defiler: d20 = 3, needs 11+ (50%), hits AC 6, target AC -2 -> miss
+    THAC0 7, -2 target's Blur = 9
+Rampager attacks Defiler: d20 = 18, needs 11+ (50%), hits AC -9, target AC -2 -> HIT
+    THAC0 7, -2 target's Blur = 9
+    Mirror Images on Defiler: d100 = 29, 75 or less strikes an image -> an image is struck instead and the blow is lost
+    Mirror Images on Defiler: an image vanishes, 1 left
+Round 6: Defiler 25, Rampager 20
+    Defiler 25 = 20 + 0 (0-9 roll) +5 DEX
+    Rampager 20 = 20 + 0 (0-9 roll)
+Defiler attacks Rampager: d20 = 4, needs 15+ (30%), hits AC 7, target AC -4 -> miss
+    THAC0 14, +2 STR, +1 Erdlu Claw = 11
+Defiler's turn
+Rampager's turn
+Rampager attacks Defiler: d20 = 14, needs 11+ (50%), hits AC -5, target AC -2 -> HIT
+    THAC0 7, -2 target's Blur = 9
+    Mirror Images on Defiler: d100 = 40, 75 or less strikes an image -> an image is struck instead and the blow is lost
+    Mirror Images on Defiler: an image vanishes, none left: it ends
+Mirror Images ends on Defiler
+Rampager attacks Defiler: d20 = 10, needs 11+ (50%), hits AC -1, target AC -2 -> miss
+    THAC0 7, -2 target's Blur = 9
+Round 7: Defiler 34, Rampager 21
+    Defiler 34 = 20 + 9 (0-9 roll) +5 DEX
+    Rampager 21 = 20 + 1 (0-9 roll)
+Defiler's turn
+Defiler attacks Rampager: d20 = 17, needs 15+ (30%), hits AC -6, target AC -4 -> HIT
+    THAC0 14, +2 STR, +1 Erdlu Claw = 11
+  Defiler hits Rampager for 7: 1d6 = [2] +1 weapon +4 STR 18
+  Rampager now 19/72 HP (-7)
+Rampager's turn
+Rampager attacks Defiler: d20 = 2, needs 11+ (50%), hits AC 7, target AC -2 -> miss
+    THAC0 7, -2 target's Blur = 9
+Rampager attacks Defiler: d20 = 20 (natural 20), needs 11+ (50%), hits AC -11, target AC -2 -> HIT
+    THAC0 7, -2 target's Blur = 9
+  Rampager hits Defiler for 12: 2d6 = [6 + 6]
+    Stoneskin on Defiler: the blow stopped, one charge used, 6 left
+Defiler's saving throw vs Acid from Rampager (paralysis/poison/death): d20 = 11 +1 Blur = 12, needs 10 (60% to save) -> saved
+  Defiler takes 10 from Acid, now 25/45 HP
+Round 8: Defiler 29, Rampager 29
+    Defiler 29 = 20 + 4 (0-9 roll) +5 DEX, tie broken by 83 (0-199 roll)
+    Rampager 29 = 20 + 9 (0-9 roll), tie broken by 16 (0-199 roll)
+Defiler attacks Rampager: d20 = 2, needs 15+ (30%), hits AC 9, target AC -4 -> miss
+    THAC0 14, +2 STR, +1 Erdlu Claw = 11
+Defiler's turn
+Rampager's turn
+Rampager attacks Defiler: d20 = 15, needs 11+ (50%), hits AC -6, target AC -2 -> HIT
+    THAC0 7, -2 target's Blur = 9
+  Rampager hits Defiler for 8: 2d6 = [3 + 5]
+    Stoneskin on Defiler: the blow stopped, one charge used, 5 left
+Defiler's saving throw vs Acid from Rampager (paralysis/poison/death): d20 = 13 +1 Blur = 14, needs 10 (60% to save) -> saved
+Rampager attacks Defiler: d20 = 11, needs 11+ (50%), hits AC -2, target AC -2 -> HIT
+    THAC0 7, -2 target's Blur = 9
+  Rampager hits Defiler for 10: 2d6 = [6 + 4]
+  Defiler now 15/45 HP (-10)
+    Stoneskin on Defiler: one charge used, 4 left
+Defiler's saving throw vs Acid from Rampager (paralysis/poison/death): d20 = 4 +1 Blur = 5, needs 10 (60% to save) -> failed
+  Defiler takes 15 from Acid, now 0/45 HP
+Erdlu Claw ends on Defiler
+Spirit Armor ends on Defiler
+Stoneskin ends on Defiler
+Blur ends on Defiler
+Defiler is killed
+    Gerakis regains 12 PSP (27 -> 39)
+    Cermak regains 15 PSP (20 -> 35)
+    Cilla regains 13 PSP (30 -> 43)
+  >> [The Announcer] Gladiators: Step forward, into the arena!
+Fight over: 8 rounds, 2 kills; the party dealt 0 damage and took 0
