@@ -734,6 +734,14 @@ them; 4, warned, he walks home (3Ch to 112, 16). Kurzak meeting the party himsel
 gateway (99, 33) in one play. The case for 4 becomes a jump to code after the script's end that walks him home for any
 number over 3. Verified: [log](../playtest/logs/2026-12-29-legcrusher-in-gate.md). Tests: `WayHomeTests`.
 
+**Kurzak's time after Legcrusher** (`kurzak.with_patience`, `with_blow`; the user's choice, 2026-12-30): his speech sets the call to 4
+and notes the clock (saved long number 4). At 4, script 136 at 17Dh sounds the alarm (GPL 137 at FA5h) once 60 game seconds have
+passed, 120 with the Loader, whether he lives or not. It asks only while flag 497 is clear: the tiles west of Dinos's doorway set it, those
+east of it clear it, so time that ran out by the fountain brings the alarm at the doorway. A full round of a fight takes 60 seconds. The pens'
+script for somebody attacked (137 at 14A7h) sets the one attacked on the party at 14C4h: that command becomes a jump to code after the script's
+end that first does what the speech does, if he is Legcrusher and the call is still at 3. Verified:
+[log](../playtest/logs/2026-12-30-kurzak-alarm-after-legcrusher.md). Tests: `PatienceTests`.
+
 **Kurzak's weapons** (`dsloader/kurzakweapons.py`, always; the user's design, 2026-12-22): his menu (script 141 at
 A98h, copied after the script's end by `pensasks.with_asks`) has one more reply while flag 535 (he has been bribed)
 is set and the party carries a broken weapon. The sale follows the flask's (1765h): the price, a haggle on a d20 under

@@ -141,7 +141,11 @@ Hit the arena's vulture and its feathers come off. Cook it at the campfire in th
 
 ## Legcrusher at the fountain
 
-If you are slow to answer Kurzak's call, he sends Legcrusher to fetch you. Wait for him in the fountain's room or in the passage before it. He yells for the guards, but the water drowns him out, and he attacks you alone with no alarm. Anywhere else he only warns you. With **New items** on he fights with a bone polearm. Once he is dead, Kurzak misses him, and Dinos can tell you who comes down instead.
+If you are slow to answer Kurzak's call, he sends Legcrusher to fetch you. Wait for him in the fountain's room or in the passage before it. He yells for the guards, but the water drowns him out, and he attacks you alone. Anywhere else he only warns you.
+
+Either way, Kurzak is still waiting. From the moment Legcrusher speaks, or you strike him first by the fountain, you have two minutes of game time to get to Kurzak before he sounds the alarm. Killing Legcrusher doesn't stop the clock, and each round of the fight takes one minute.
+
+With **New items** on he fights with a bone polearm. Once he is dead, Kurzak misses him, and Dinos can tell you who comes down instead.
 
 ## Kurzak sells weapons
 

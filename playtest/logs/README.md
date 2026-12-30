@@ -1207,3 +1207,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-sage-mastyrial.md) | Algernon's goodbye and his list of items, a mastyrial's healing in the logs: Codex's saves on Recompiled's wide view |
 | [2026-12-30](2026-12-30-enter-on-a-chosen-foe.md) | Enter on a foe chosen with Tab, both games: a busy computer, the nearest square shut in, and the M, U, I, O and L keys |
 | [2026-12-30](2026-12-30-prayer-damage-tally.md) | Prayer's damage in the hits' lines and the fight's tally, both games |
+| [2026-12-30](2026-12-30-kurzak-alarm-after-legcrusher.md) | Why Kurzak sounds the alarm after Legcrusher dies at the fountain, and the 120 seconds he gives now |

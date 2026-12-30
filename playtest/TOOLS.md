@@ -105,6 +105,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `kitsweep.py [N...]` | Shattered Lands' creation screen driven for each character of kitspecs.SPECS (or those numbered N): from VIEW CHARACTER with a member in slot 1 and slot 2 empty, NEW in slot 2, the race by the portrait, the classes,... |
 | `known.py MEMBER` | the spells party member MEMBER knows (the known table, low four bits), by number and name |
 | `knownbyte.py MEMBER SPELL [VALUE]` | the raw known byte of a Shattered Lands party member's spell (the game's known table, 138 bytes a member; |
+| `kurzakcall.py SECONDS` | Kurzak's call to the arena, printed at each change (every quarter second): the game's clock, the call's number (136), the seconds since the script last noted the time (its big number 4), the flags 20 (the alarm),... |
 | `leasts.sh (on the creation screen; ROWS="y ..." to pick rows)` | for each score's square, a right click (lower) then the least the game worked out, then a left click back |
 | `leavearena.sh` | takes the party from the arena to the pens, right after "Go back to the pens" (arenawaves.sh), before the arena's patience runs out (a few actions). |
 | `leftdefilers.py [--rav]` | the defilers' creature records and where each one's scroll would go: for every record of a defiler's object, whether it is on the map or left behind by an earlier area, its hit points, its three item lists and who on... |

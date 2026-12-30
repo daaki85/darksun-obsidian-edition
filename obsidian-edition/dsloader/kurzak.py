@@ -27,6 +27,12 @@ you"), which that script has no case for: Legcrusher stood where he was for good
 gateway (a play of 2026-12-28: NO PATH FROM HERE, and Kurzak's alarm for a party that could not come).
 With the Loader he walks home then too (HOMEWARD).
 
+Kurzak's patience (the user's choice, 2026-12-30): from Legcrusher's speech on (WARNED) Kurzak gives the party
+60 game seconds to come, then sounds the alarm, whatever became of Legcrusher. A full round of a fight takes 60, so
+a party he attacked at the fountain came back too late. They have PATIENCE now. And Legcrusher struck before he spoke
+left the call at SENT, where nobody counts: the blow starts the time now (with_blow, in the pens' script for
+somebody attacked, 137 at 14A7h).
+
 As pensasks.py does, nothing of the game's scripts moves: the first of the lines becomes a jump
 (64h) to code put after the script's end (the rest of that command filler never reached), which
 says one or the other and jumps back to what follows the game's lines.
@@ -81,6 +87,11 @@ CALL, SENT, WARNED = ("var", 135, 136), 3, 4
 CASE, CASES_END, WALK = 0x27, 0x61, 0x3C
 HOME = (112, 16)  # the square the game sends him back to
 HOMEWARD = ("expr", [CALL, ">", ("n", SENT)])
+GIVEN, PATIENCE = 60, 120  # the game seconds from there to his alarm: the game's, the Loader's
+CLOCK, SINCE, SINCE_SET, CALL_SET = ("var", 137, 41), ("var", 138, 4), ("var", 10, 4), ("var", 7, 136)
+PENS_SCRIPT, STRUCK, ATTACKED, IF, SET = 137, 5287, ("var", 137, 39), 0x18, 0x16
+UNFETCHED = ("expr", ["(", ("field", 0x8027, [72]), "==", ("n", -LEGCRUSHER), ")", "and",
+                      "(", CALL, "==", ("n", SENT), ")"])
 
 # (Legcrusher alive: DEAD clear, read as the game's scripts read a flag)
 HERE = ("expr", ["(", ("var", 0x8D, DEAD), "==", ("n", 0), ")"])
@@ -234,10 +245,56 @@ def with_way_home(script: bytes, field_types: bytes, original: Optional[bytes] =
     return bytes(out)
 
 
+def _overdue(seconds: int) -> list:
+    """The test: more than SECONDS since the call last noted the clock."""
+    return [("expr", [CLOCK, ">", "(", SINCE, "+", ("n", seconds), ")"])]
+
+
+def with_patience(script: bytes, field_types: bytes, original: Optional[bytes] = None) -> bytes:
+    """Script 136 with PATIENCE seconds from Legcrusher's speech to Kurzak's alarm (unchanged if that test isn't as
+    the game has it, or done already). The number takes the same room, so nothing moves."""
+    try:
+        ops = gpl.decode(original or script, field_types)
+    except gpl.ScriptError:
+        return script
+    found = next(((b, c) for a, b, c in zip(ops, ops[1:], ops[2:]) if a.code == CASE and a.args[0] == ("n", WARNED)
+                  and b.code == IF and b.args == _overdue(GIVEN)), None)
+    if found is None:
+        return script
+    start, end = found[0].at, found[1].at
+    now = gpl.encode_op((IF, _overdue(PATIENCE)))
+    if script[start:end] != (original or script)[start:end] or len(now) != end - start:
+        return script
+    return script[:start] + now + script[end:]
+
+
+def with_blow(script: bytes, field_types: bytes, original: Optional[bytes] = None) -> bytes:
+    """Script 137 (PENS_SCRIPT) with Kurzak's time started by a blow at Legcrusher who hasn't spoken yet, just before
+    the one attacked is set on the party (unchanged if that isn't as the game has it, or done already)."""
+    from .scriptfixes import HUNT
+    try:
+        ops = gpl.decode(original or script, field_types)
+    except gpl.ScriptError:
+        return script
+    hunt = next((o for o in ops if o.at > STRUCK and o.code == HUNT), None)
+    jump = gpl.encode_op((GOTO, [("n", len(script))]))
+    if hunt is None or hunt.args != [ATTACKED]:
+        return script
+    was = gpl.encode_op((HUNT, hunt.args))
+    if script[hunt.at:hunt.at + len(was)] != was or len(jump) != len(was):
+        return script
+    s = _Script()
+    s.when(UNFETCHED, lambda: (s.op(SET, CLOCK, SINCE_SET), s.op(SET, ("n", WARNED), CALL_SET)))
+    s.op(HUNT, ATTACKED)
+    s.op(GOTO, ("n", hunt.at + len(was)))
+    out = script[:hunt.at] + jump + script[hunt.at + len(was):] + s.bytes(base=len(script), end=False)
+    return out if len(out) <= LONGEST else script
+
+
 def script_chunks(chunks, field_types: bytes, out: Dict[Tuple[str, int], bytes]) -> Dict[Tuple[str, int], bytes]:
     """The changed scripts, each from OUT (the Loader's changes so far) or else CHUNKS (the game's)."""
     changed = {}
-    for number in sorted({where for where, _, _ in LINES}):
+    for number in sorted({where for where, _, _ in LINES} | {PENS_SCRIPT}):
         key = ("GPL ", number)
         script = out.get(key, chunks.get(key))
         if script is None:
@@ -246,6 +303,9 @@ def script_chunks(chunks, field_types: bytes, out: Dict[Tuple[str, int], bytes])
         if number == CALL_SCRIPT:
             new = with_fountain(new, field_types, chunks.get(key))
             new = with_way_home(new, field_types, chunks.get(key))
+            new = with_patience(new, field_types, chunks.get(key))
+        elif number == PENS_SCRIPT:
+            new = with_blow(new, field_types, chunks.get(key))
         if new != script:
             changed[key] = new
     return changed
