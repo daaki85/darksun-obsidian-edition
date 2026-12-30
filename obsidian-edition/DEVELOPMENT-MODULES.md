@@ -252,6 +252,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 |---|---|---|
 | `targeting.py` | Tab and Enter: choosing an enemy and attacking it | [SCREENS: choosing an enemy](DEVELOPMENT-SCREENS.md#choosing-an-enemy-tab-enter-and-the-rings) |
 | `foeways.py` | the squares beside a foe that whoever's turn it is can't get to, which a walk to strike it passes over | [SCREENS: choosing an enemy](DEVELOPMENT-SCREENS.md#choosing-an-enemy-tab-enter-and-the-rings) |
+| `formation.py` | the party standing still after a saved game is loaded: the way the leader faces worked out from where the party stands (both games) | [SCREENS: the whole party in view](DEVELOPMENT-SCREENS.md#the-whole-party-in-view) |
 | `hitchance.py` | the chance to hit shown before the swing, worked out as the game's attack does | [SCREENS: the chance to hit](DEVELOPMENT-SCREENS.md#the-chance-to-hit-before-the-attack) |
 | `hover.py` | the chance to hit floating over the enemy under the game's pointer, on a party member's turn | [SCREENS: under the pointer](DEVELOPMENT-SCREENS.md#under-the-pointer) |
 | `squares.py` | squares in reach: in a fight, a mark on each square the party member whose turn it is can still walk to, counted by the game's rules | [SCREENS: squares in reach](DEVELOPMENT-SCREENS.md#squares-in-reach) |

@@ -1812,6 +1812,12 @@ gathering routine (6A823h, overlay stub 46BD:0025); its caller ([BP+2], [BP+4]) 
 stub, 46BD:002Ah, with the fight state's +19h (segment 3C10h) 0, and centres the view as SL's does (`1C5F:01F3h`).
 There the game often centres by itself, as the next turn or a walker's first step comes.
 
+**The party still after a load** (`formation.py`, both games, #1993). The squares come from the leader's and the way the
+leader last stepped: SL `DS:165Bh`, the sequel `DS:19BFh`, 0 north and on clockwise. It is written as the leader steps and is in no
+save, so after a load the members walked to other squares. While a game is read in (the screen's word 0 or 4) the
+Loader's stats thread puts there the way most members' places fit. The main loop is too slow for it: a load in play has the
+map up a fifth of a second after the places are read.
+
 **Members kept off a creature's feet** (both games; [the bug](GAME-BUGS.md#pictures-and-memory)). Out of a
 fight the routine moving the map's creatures (in SL's DSUN.EXE file, 206C5h and 20CDFh: its start's
 `mov di,[bp+6]` and its loop's end, `cmp si,4 / jge`) walks each member to a square worked out from the

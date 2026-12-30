@@ -1215,6 +1215,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-magic-resistance-at-its-number.md) | Magic resistance, both games: a d100 equal to the number resists, one over it does not |
 | [2026-12-30](2026-12-30-voice-click-dosbox.md) | A click ends a voice in Wake's spoken scenes in DOSBox too, with one arrow; the same scenes, a fight and a rest on Recompiled |
 | [2026-12-30](2026-12-30-look-magic-resistance.md) | Look shows the magic resistance that spells meet, both games: the amulet and Lower Resistance counted |
+| [2026-12-30](2026-12-30-still-after-a-load.md) | Loading beside a wall of fire in the original and the mod, both games' parties still after a load, and round one's order when enemies surprise the party |
 | [2026-12-30](2026-12-30-unknown-page-and-names.md) | U after Tab, no empty UNKNOWN page from an item's page, a weapon's plus once in the log, and Wake's Skel. Warrior |
 | [2026-12-30](2026-12-30-raise-dead-limits.md) | Raise Dead's limits after a won fight, the XP of the arena's opening in the original and the mod, and the I key after another key |
 | [2026-12-30](2026-12-30-project-force.md) | Project Force, both games: the log's damage has the AC in it, and the AC counts DEX and shield |
