@@ -245,7 +245,10 @@ class TheEggStory(unittest.TestCase):
             party = Party(("Tribe gathered", "Kivssan spoke", *(("Heard of the egg",) if told else ())), (), ())
             asked = "Where did the first ssurrans come from?"
             self.assertEqual(asked in party.replies(talk, party.greeting(talk)), told)
-        ends = [talk[party.answer(talk, party.greeting(talk), reply)]["actions"] for reply in ("Sing us one of your hunting songs, Dirssa.", asked)]
+        ends = []
+        for reply in ("Sing us one of your hunting songs, Dirssa.", asked):
+            party = Party(("Tribe gathered", "Kivssan spoke", "Heard of the egg"), (), ())
+            ends.append(talk[party.answer(talk, party.greeting(talk), reply)]["actions"])
         self.assertEqual(ends[0], ends[1][-len(ends[0]):])
 
     def test_the_shaman_tells_it_before_the_tribe_is_called(self):

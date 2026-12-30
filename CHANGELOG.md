@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Seven more talks** (Shattered Lands, the Grey Isles and Draj; Daaki's pick, 2026-12-30; from two athas.org fan books)
+
+- **New**: the shaman of the tribe tells where the first ssurrans came from. A party that heard it can ask Dirssa the same question in front of the
+  tribe, a second way to show him up beside the hunting songs.
+- **New**: the ssurran hatchling on its father, Hadra on House Tsalaxa and the silt runners, the old pilot on what lies past the isles, and in Draj
+  Xicotencatl on the gate guards, the potter on the ball game and Cuetzal on lying.
+
 ## Pull request #2005 ([merged 2026-12-30](https://github.com/daaki85/darksun-obsidian-edition/pull/2005))
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
