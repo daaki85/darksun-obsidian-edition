@@ -1192,4 +1192,5 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-words-after-a-shop.md) | What a trader says once the shop closes: Celgor, Kel, Wake's road traders and jann, in DOSBox and on Recompiled |
 | [2026-12-30](2026-12-30-psionic-powers.md) | Psionic powers beside the book, both games: Synaptic Static, Superior Invisibility, Energy Containment, Disintegrate |
 | [2026-12-30](2026-12-30-semyon-thornwall-reward.md) | Semyon's reward for Thornwall |
+| [2026-12-30](2026-12-30-talk-letters.md) | One letter size in a talk on Recompiled, both games: long speeches, replies, the box after a pick |
 | [2026-12-30](2026-12-30-xp-lines.md) | XP gains, a line for each member: both games, before and after |
