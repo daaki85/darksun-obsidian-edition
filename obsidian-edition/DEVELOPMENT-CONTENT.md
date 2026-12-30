@@ -1962,7 +1962,7 @@ in that crate." (shown with 756 and 758 set, and the reward not paid). It pays e
 (`FOUND_XP`, as much as the game gives for letting him into the Alliance), with the reward's sound (53) just before
 it, once: bit 12 of word 239 (`semyon.PAID`, beside the [leftover items](#the-games-script-bugs)' bits, since all
 808 flags are taken) is set first, and the reply is gone after. A save where he had his word before still pays once.
-The journal's quest is open until he is told, and over if he is dead or the party has left the pens with the weapon.
+The journal's quest is open until he is told, and over once he is dead or the party has left the pens, with the weapon or without it.
 Verified: [log](../playtest/logs/2026-12-30-semyon-thornwall-reward.md). Tests: `test_semyon`, `test_quests`.
 
 ## What Dinos and the Trustee say about them

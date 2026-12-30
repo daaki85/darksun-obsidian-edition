@@ -129,9 +129,10 @@ QUESTS: Tuple[Quest, ...] = (
           "Semyon was told about the weapon that came in the guards' crate.",
           "Semyon saw the guards fuss over a crate. The weapon from it went to a rack in the pens.",
           given=(F(756),), done=(B(239, 12),), ours=True,
-          stages=((F(758), "A party member carries the weapon from the guards' crate. Semyon doesn't know yet."),),
+          stages=((F(758), "The party found the weapon from the guards' crate. Semyon doesn't know yet."),),
           # (Semyon dead, or the party out of the pens: there is nobody left to tell)
-          ends=tuple((All(F(758), F(gone)), "A party member carries the weapon that came in the guards' crate.") for gone in (771, 503))),
+          ends=((All(F(756), F(771)), "Semyon died before anyone told him what was in the guards' crate."),
+                (All(F(756), F(503)), "The party left the pens before Semyon heard what was in the guards' crate."))),
     Quest("proper-meal", "A proper meal", PENS,
           "Dinos cooked the arena's vulture as it should be cooked and shared it with the party.",
           done=(F(781),), ours=True),

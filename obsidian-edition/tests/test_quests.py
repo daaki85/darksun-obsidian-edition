@@ -309,7 +309,7 @@ class TableTests(unittest.TestCase):
         self.assertEqual((by["shipment"].given, by["shipment"].done), ((F(semyon.TOLD),), (B(*semyon.PAID),)))
         self.assertEqual([cond for cond, _ in by["shipment"].stages], [F(semyon.FOUND)])
         self.assertEqual([cond for cond, _ in by["shipment"].ends],
-                         [All(F(semyon.FOUND), F(semyon.DIED)), All(F(semyon.FOUND), F(semyon.ESCAPED))])
+                         [All(F(semyon.TOLD), F(semyon.DIED)), All(F(semyon.TOLD), F(semyon.ESCAPED))])
         self.assertEqual((by["champions"].given, by["champions"].done), ((F(champions.KING),), (F(champions.FOUGHT),)))
         self.assertEqual(by["proper-meal"].done, (F(vulture.EATEN),))
         self.assertEqual(by["arena-ring"].done, (F(ring.XP_GIVEN),))
@@ -328,9 +328,14 @@ class LogicTests(unittest.TestCase):
         self.assertEqual(quests.status(crate, state(semyon.TOLD)), OPEN)
         self.assertEqual(quests.status(crate, state(semyon.TOLD, semyon.FOUND)), OPEN)
         self.assertIn("Semyon doesn't know", quests.listing(state(semyon.TOLD, semyon.FOUND))[0][0].told)
-        for gone in (semyon.DIED, semyon.ESCAPED):
-            self.assertEqual(quests.status(crate, state(semyon.TOLD, gone)), OPEN)
-            self.assertEqual(quests.status(crate, state(semyon.TOLD, semyon.FOUND, gone)), FINISHED)
+        for gone, words in ((semyon.DIED, "Semyon died"), (semyon.ESCAPED, "left the pens")):
+            self.assertIsNone(quests.status(crate, state(gone)))  # (his tip never heard)
+            for found in ((), (semyon.FOUND,)):
+                self.assertEqual(quests.status(crate, state(semyon.TOLD, gone, *found)), FINISHED)
+                self.assertIn(words, quests.ended(crate, state(semyon.TOLD, gone, *found)))
+        word, bit = semyon.PAID
+        paid = state(semyon.TOLD, semyon.FOUND, semyon.DIED, numbers={word: 1 << bit})  # (told, and dead after)
+        self.assertIn("Semyon was told", quests.ended(crate, paid))
 
     def test_given_then_done(self):
         gilal = quests.BY_KEY["gilal"]
