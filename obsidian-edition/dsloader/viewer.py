@@ -587,7 +587,7 @@ class Viewer:
                                 "is two to six hours across the desert, and ten days with the caravan to the Jann."),
                 ("new_spells", "New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, "
                                "Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...). "
-                               "Wake of the Ravager also gets nine wizard spells of 8th and 9th level, and four "
+                               "Wake of the Ravager also gets Mislead (6th level), nine wizard spells of 8th and 9th level, and four "
                                "cleric spells of 9th and 10th level.")):
             var = self.rule_vars[key] = tk.BooleanVar(value=game.setting_on(settings, key))
             parent = where.get(key, rules)

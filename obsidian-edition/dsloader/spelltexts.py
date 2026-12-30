@@ -26,8 +26,8 @@ TEXTS: Dict[int, str] = {
     197: "CAT'S GRACE:  Raises the target's dexterity by 1 to 6 pts. Maximum dexterity is 24.",
     # (seven lines fill the box: an eighth spills over its bottom edge)
     # (Body Weaponry's or Animal Affinity's dice: "a psionic power's")
-    198: "ERDLU CLAW:  Gives talons. Unarmed attacks do at least 1d6+1 and hit as a +1 weapon. With psionic claws "
-         "or blades, the first hit does 1 more. No help to a thri-kreen's bite. Lasts 5 rounds per level.",
+    198: "ERDLU CLAW:  For 5 rounds per level, unarmed attacks do 1d6+1 or more and hit as a +1 weapon. Psionic "
+         "claws and blades do 1 more. No help to a thri-kreen's bite.",
     199: "FOGBOLT:  A bolt of fog clings to one creature: -3 to hit and Armor Class 2 worse for "
          "2 to 8 rounds. A saving throw negates it.",
     200: "REFLECTED IMAGE:  An image of the caster moves with it: an attack may strike the "
