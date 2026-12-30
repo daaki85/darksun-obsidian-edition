@@ -15,7 +15,8 @@ finds and fights no one asks for. Every reward of script 27's routines is in a q
 with its cause. tests/test_ravquests.py holds the table to the game's scripts (DSUN_WOTR).
 """
 
-from typing import Dict, Tuple
+import os
+from typing import Dict, Optional, Tuple
 
 from .quests import B, F, MEDIUM, N, All, Quest, Reward
 
@@ -45,6 +46,20 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("elemental-wards", "The elemental wards", "Tyr",
           "The wards keyed to the elements were passed.",
           done=(F(360),), sites=((137, 319),)),
+    # (SSI's quest, its second half finished by the Loader: housegazit.py. Number 78 is SSI's step, 1 once the party has
+    # said yes and 2 with the psurlons dead; 792 to 796 are Garzak's place in it, none cleared; 330: Oredon shut their way; 790: Acar paid)
+    Quest("house-gazit", "House Gazit's psurlons", "Tyr",
+          "The psurlons' way into Athas is shut for good, and Acar paid for it.",
+          "Psurlons broke into House Gazit, and Acar's servant Bohumir came running for help.",
+          given=(N(78, 1),), done=(F(790),), ours=True,
+          stages=((F(330), "The jann in the cage shut the psurlons' way into Athas. Acar should hear of it."),
+                  (F(796), "Garzak is dead. His people can still cross into Athas through the tapestries."),
+                  (F(795), "Garzak led psurlons into House Gazit. He carries the magic tapestry."),
+                  (F(794), "Garzak left with the magic tapestry. He says his ritual will save Athas."),
+                  (F(793), "The tapestry in the north wall behind Acar's leads to Garzak's people, in the dark among the "
+                              "stars."),
+                  (F(792), "The psurlon Garzak wants a magic tapestry. He waits behind the tapestry in Acar's house."),
+                  (N(78, 2), "The psurlons in House Gazit are dead. More could come through Acar's tapestry."))),
     Quest("tavern-chest", "The chest in Zhur's tavern", "Tyr",
           "A trap door was found inside the locked chest in Zhur's tavern.",
           done=(F(362),), sites=((137, 2535),)),
@@ -282,3 +297,33 @@ LEFT_OUT: Dict[Tuple[int, int], str] = {
 }
 
 BY_KEY: Dict[str, Quest] = {quest.key: quest for quest in QUESTS}
+
+GAZIT = "house-gazit"
+_whole: Dict[str, Tuple[Tuple[int, int], bool]] = {}  # {the scripts' copy: (its time and size, it has the quest's second half)}
+
+
+def _gazit_ends(path: str) -> bool:
+    """House Gazit's quest can end: the Loader's copy of the scripts, PATH, has its second half (housegazit.py). With
+    another mod in its script's place the copy is made without it, and nothing in the game ends the quest then. True for
+    a copy not made yet."""
+    from . import housegazit
+    try:
+        info = os.stat(path)
+        stamp = info.st_mtime_ns, info.st_size
+        if _whole.get(path, (None,))[0] != stamp:
+            with open(path, "rb") as f:
+                _whole[path] = stamp, housegazit.CODE in f.read()
+    except OSError:
+        return True
+    return _whole[path][1]
+
+
+def table(path: Optional[str] = None) -> Tuple[Quest, ...]:
+    """QUESTS for the scripts the game runs (PATH, default the Loader's copy): House Gazit's is never open where nothing
+    can end it. One finished before still shows."""
+    if path is None:
+        from . import launch, ravager
+        path = os.path.join(launch.DOS_DIR, ravager.SCRIPT_COPY)
+    if _gazit_ends(path):
+        return QUESTS
+    return tuple(q._replace(given=()) if q.key == GAZIT else q for q in QUESTS)

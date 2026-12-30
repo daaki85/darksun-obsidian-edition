@@ -103,6 +103,13 @@ Releases, newest first (2.20.0 and older in the archive):
   freed) and twenty-one in Wake of the Ravager (the air drakes' nest, the Jann saved, El destroyed), and the two the mod had added itself
   (Gedron's alliance, the Lava Rift hermit). Small ones to one person for a skill stay silent.
 
+**S keeps the Chitinward** (both games, branch `claude/s-keeps-named-gear`; Daaki's report, "S at a vendor sells the chitenward")
+
+- **Fixed**: the Chitinward has had no plus since 3.0.0, so S in a shop took it for plain gear and offered it. S now keeps everything with a name of
+  its own: also Koeatl's Cloak, the Serpent Ring, Seeker, Dapartea's Helm, the Fine Bow, the Eternal Light Coin and the two Lanterns of Continual
+  Light and Darkness. You can still sell them by hand.
+- Every item of both games was put through S's rule: nothing of metal is offered.
+
 **The arena's Announcer moves in his box** (Shattered Lands, branch `claude/announcer-moves`; Daaki's film, "the announcer doesn't animate, but the others do")
 
 - **Fixed**: the game painted him into the stone box as one still picture without a script, so he stood like a statue between the two
@@ -110,12 +117,30 @@ Releases, newest first (2.20.0 and older in the archive):
   from the player's own picture). Papan, who has the box after the war, breathes and turns her face to both sides too.
 - They move in DOSBox as well, as the crowd does. A game saved before this has them at rest for good, so the Loader begins their round (`idle.Waker`).
 
+**House Gazit's second half** (Wake of the Ravager, branch `claude/house-gazit-second-half`; Daaki's three choices of 2026-12-29)
+
+- **New**: the quest goes on after the fight in Acar's house, to an ending. SSI wrote its people and drew its place, and left no way to them. Garzak
+  waits behind Acar's tapestry and asks for a magic tapestry. The one in the north wall there leads to his people's place among the stars, where Oredon
+  sits caged. Given the tapestry, Garzak betrays the party. Oredon can shut the psurlons' way for good, and Acar pays for it once. The Journal follows
+  the quest.
+- **New**: Oredon takes the jann home (200,000 experience points, as SSI had it) once the torn tapestry hangs again and the Sultan's business is
+  settled. Their camp vanishes as the party comes back to it.
+- **Fixed**: an artist's note ("Mosaic pbpsur") lay on the ground in the psurlons' place; two slips in Acar's and Oredon's words.
+- **Dev**: `housegazit.py`, `tests/test_housegazit.py`. [Played](playtest/logs/2026-12-30-house-gazit-second-half.md).
+
 **XP gains easier to read** (both games, branch `claude/clearer-xp-lines`; Daaki's ask, "Can XP gains be shown a bit clearer")
 
 - **Changed**: an XP gain was one long line with every member, bonus and kill in it. Now the first line names the kill and what it is worth (`XP for Arena
   Guard (worth 120):`), and each member has a line below it (`Zulak +16 (+1 bonus)`). Two kills of one name are `x2`. A quest's is `XP gained:`.
   The Loader's dice log says after the bonus which class and scores earned it; the combat log in the game leaves that out. The XP is the same.
 - **New**: where only one of a multiclass character's classes earned the bonus, the line names it: `Mirch +105 (+5 bonus, Fighter)` (at Detail).
+
+**A guava that didn't look like poison** (Shattered Lands, branch `claude/guava-poison-icon`; Daaki's report)
+
+- **Fixed: the game**: Pehtucl's deal took 4 off the number of the spell that the first guava in his pack shows, so its box had Dust Cloud's
+  icon, or Chill Touch's when the pack of the one talking was full. Eaten, it was poison all along. His four guavas are new ones now.
+- **Fixed**: a fruit or scroll in a saved game whose box shows another spell than its own is put right as the game is played.
+  [Played](playtest/logs/2026-12-30-guava-icon.md).
 
 **Every talk face and inventory painting in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings-all`; Daaki's
 choice, "and paint more")

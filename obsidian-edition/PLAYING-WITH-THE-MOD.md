@@ -161,8 +161,8 @@ In Recompiled they reach over the whole wide picture.
 | M | Opens and closes the area map. The game's own O key does nothing here. |
 | U, I | Open the USE window and the inventory. Press the same key again to close, or the other key to switch. |
 
-**S** never offers what you wear or hold, metal, magic, ammunition, keys, scrolls, food and drink, gems, quest items
-or anything the shop won't buy.
+**S** never offers what you wear or hold, metal, magic, named things such as the Chitinward, ammunition, keys, scrolls,
+food and drink, gems, quest items or anything the shop won't buy.
 
 ## Shops
 
