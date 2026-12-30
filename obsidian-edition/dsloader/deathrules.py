@@ -167,6 +167,10 @@ class Bleeding:
         past = self._past_zero(gd, tsr_hdr)
         for member in list(self.below):
             if member not in party or party[member].status != game.OUT_COLD:  # (cured, woken, killed outright)
+                if (member in party and past[member] and self.below[member] >= 0
+                        and party[member].status == kalzith.DEAD_STATUS[1]):
+                    out.append(f"{party[member].name} takes {past[member]} more damage, "
+                               f"now at {-self.below[member] - past[member]} HP")  # (a blow's poison: what killed it)
                 self._forget(member)
         for member, who in party.items():
             if who.status != game.OUT_COLD:
