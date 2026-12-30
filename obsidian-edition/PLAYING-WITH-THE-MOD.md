@@ -179,7 +179,7 @@ T14 beside a weapon means THAC0 14 with that weapon, and in this number your wea
 - REAC is what Dexterity adds to initiative and to fighting with two weapons. DEF is what it adds to AC, which already counts it.
 - [Thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) are percentages: PICK (pockets), LOCK, TRAP, SLNT (moving silently), HIDE and CLMB (climbing).
   Your gear is counted in, but not the things that change from case to case, such as a hard lock or bright daylight.
-  At 0 you can't use the skill now, and at 100 it can't fail. Rangers have only SLNT and HIDE.
+  The dice log shows the chance of each attempt. At 0 you can't use the skill now. Rangers have only SLNT and HIDE.
 - AGE is your character's [age](CHARACTERS.md#ages).
 
 ![Inventory numbers and thief skills](docs/inventory.png)
@@ -238,7 +238,7 @@ If that one is damaged too, start the game again and load your last good save.
 - QUICK holds your last five quick saves and your last five autosaves. A new one replaces the oldest of its kind.
   To keep one, load it, press **F1** and save it on a numbered page.
   The Loader also keeps a [copy under the name you give it](LOADER.md#named-saves).
-- Both keys work only on the map, outside combat, with no menu, window or conversation open.
+- Both keys work only on the map, with no menu, window or conversation open. In a fight you can load with F9, but you can't save with F5.
 - **NO ROOM ON DISK** means that nothing was saved, and that your older save is as it was. Make room and save again.
 - If a quick save or an autosave couldn't be made, the dice log tells you. The disk needs at least 4 MB free.
   If the log says that the Loader doesn't know the save folder, use F1 and F2 for now, and next time start the game with a Play button.
@@ -388,7 +388,7 @@ Outside combat, click a fire ring with the Look pointer (the eye) and choose:
 - **Wait until dusk** (18:00) or **until dawn** (06:00). A wait of eight hours or more counts as one rest.
 - **Wait a few hours**: one, two or four. This brings back PSP but no spells, and no health unless Constitution is 20 or higher.
 
-In Wake, paying for a room at an inn starts your rest at once.
+In Wake you can also pay for a room at an inn. Click the fire in the room with the look pointer, and your rest starts at once.
 Read [the volcano warning](RAVAGER.md#the-volcano) before you rest there (story spoilers).
 
 ![Rest and wait choices](docs/fire-ring-menu.png)

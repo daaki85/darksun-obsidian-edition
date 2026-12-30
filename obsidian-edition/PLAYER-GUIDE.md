@@ -88,7 +88,7 @@ Choose **GUARD** (**G**) to finish and [strike an enemy that steps beside you](#
 - Four characters can do every job a party needs. See [how to make a party](CHARACTERS.md#making-a-party).
 - Give everyone a missile weapon as well as a melee weapon. The game uses the one that fits the distance.
   If the arrows run out during your turn, you can still move or fight up close.
-- Fight with [a weapon you have a weapon spec for](WEAPON-SPECS.md#attacks-a-round), because it gives you more attacks.
+- Fight with [a weapon you have a weapon spec for](WEAPON-SPECS.md#attacks-a-round). Most of them give you more attacks.
 - [Cast](MAGIC.md#magic) early in the round, before [a hit stops you](#initiative). Fireballs and clouds hurt your friends and yourself too.
 - At night, you hit better if [your target stands in a light](#hitting). A [thief](#hiding-in-shadows) needs some room to hide.
 - In Shattered Lands, search the junk piles and the haystacks. In the whole game you can find six things in junk piles and six in haystacks.
@@ -153,7 +153,7 @@ If something hits you before your turn, you can't cast a spell or use a psionic 
 ### Moving in a fight
 
 Each point of Move gives you 10 movement points a round. A straight step costs 10 and a diagonal one 14.
-You can cut corners, but you can't walk through people, not even your own.
+You can cut corners, but you can't walk through anybody, not even party members.
 
 Press **R** to mark every square you can reach with a small cross. Press it again to hide them. The game remembers your choice.
 A square under a rug has no cross, but you can walk there. If a click on a far cross behind a wall does nothing, click a nearer one first.
@@ -185,12 +185,12 @@ Once you have attacked, you can't walk again this way. It can't move someone who
 ### Hitting
 
 The game rolls a twenty-sided die (d20) for each attack. It hits if the roll is at least the attacker's [THAC0 minus the target's AC](#glossary).
-A 20 always hits, for normal damage, and a 1 always misses.
+A 20 hits, for normal damage, and a 1 misses. Only a Cloak of Displacement or the winds of Storm of Vengeance can make a 20 miss.
 A paralysed or unconscious target is hit whatever the roll, unless a mirror image is hit instead. See [spells against helpless targets](MAGIC.md#how-spells-work).
 
 Strength (STR) helps your attacks in melee, and DEX your shots. [Race and material](CHARACTERS.md#what-each-class-may-use),
 the weapon's bonus, your weapon spec and [active effects](MAGIC.md#status-effects) count as well.
-Damage is the weapon's dice with its own bonus and your weapon spec's, and in melee STR's too. It is always at least 1.
+Damage is the weapon's dice, plus the bonuses of the weapon and of your weapon spec. In melee your STR adjustment counts too. The damage is always at least 1.
 
 **In the dark** both sides fight worse. Outdoors at night, an attacker needs the target to stand in a light,
 such as [one you carry](ITEMS.md#carried-lights) or a fire. Without it:
@@ -218,7 +218,7 @@ The right hand attacks first and makes all your other attacks. Two HEAVY weapons
 
 The right hand has −2 to hit and the left hand −4. A good [DEX adjustment](#initiative) lowers these, but never below 0. A bad one raises them.
 Rangers, Twin-blades and Battle Dancers have no penalty in light armour or none. A Justifier never has one.
-A Ghetto Fighter has 0 and −2.
+With two daggers, a Ghetto Fighter starts from 0 and −2 instead.
 
 ### From behind, and backstabs
 
@@ -253,14 +253,15 @@ An enemy's magic cloak or special defence may count only after your first attack
 ### Hiding in shadows
 
 Thieves and rangers hide by themselves. At the start of their turn in a fight, the game rolls for hiding and then for moving silently.
-No enemy may stand in the eight squares around them. If both rolls succeed, you hear a soft breath and the figure turns see-through.
+Only a Shadowblade can do this with an enemy in one of the eight squares around them. If both rolls succeed, you hear a soft breath and the figure turns see-through.
 The next attack then counts as [one from behind](#from-behind-and-backstabs), wherever the hider stands.
 
-An attack, the end of the turn or the end of the fight gives a hider away. After WAIT they stay hidden until somebody attacks or hurts them.
+An attack, the end of the turn or the end of the fight gives a hider away. After WAIT they stay hidden until they act again, unless somebody attacks or hurts them first.
 There is one try a round. These things change it:
 
 - **Daylight**: outdoors by day, a thief has half the chance. This doesn't go for Assassins, Military Scouts and Cilla. With Day and night off, it is always day.
-- **A roof**: a ranger has the full chance outdoors and half of it indoors. Rangers hide as well as a thief of their level.
+- **A roof**: a ranger has only half the chance indoors, but a Stalker keeps the full one. Rangers hide as well as a thief of their level.
+  A ranger who is also a thief hides as a thief does.
 - **A light**: at night, carrying a [lit light](ITEMS.md#carried-lights) halves the chance, indoors too.
 - **Cloaks and boots**: a cloak adds 10 to hiding, and boots add 10 to moving silently.
   A Cloak of Elvenkind gives at least 95 outdoors and 90 indoors, in any light. Boots of Elvenkind give at least 95.
@@ -325,7 +326,7 @@ Priests are clerics and druids. Warriors are fighters, gladiators and rangers. P
 
 Most spells use SP. Poison clouds, Slay Living and a few others use PPD. The dice log names the save it rolled.
 Against Scare, everyone of level 6 or higher succeeds. Below that, only elf and half-elf priests may roll.
-[Cloudkill and Chaos](MAGIC.md#spell-effects) have rules of their own.
+[Cloudkill](MAGIC.md#spell-effects) allows no save below level 4. Against [Chaos](MAGIC.md#spell-effects) only warriors get one, and creatures with INT below 5 or above 20.
 
 The game adds these adjustments for you. **Dexterity** counts against fire, cold and electricity, and some monsters' attacks.
 
@@ -359,8 +360,8 @@ Some [spells](MAGIC.md#spell-effects), [rings and cloaks](#protection) add more.
 
 ### Falling, dying and raising the dead
 
-A companion at 0 hit points (HP) isn't dead yet. They are **Out Cold** and bleeding: they lose 1 HP each round, and at −10 they die.
-Until then you can save them in two ways:
+A companion who falls to 0 hit points (HP) isn't dead yet. They are **Out Cold** and bleeding: they lose 1 HP each round, and at −10 they die.
+The game shows 0, but a hard hit can take them well below it. The dice log tells you how far. Until they die, you can save them in two ways:
 
 - **Heal them.** Any healing stops the bleeding and wakes them.
 - **Bind their wounds.** Let someone end a turn beside them without attacking, casting or using a power.
@@ -382,7 +383,8 @@ The spell is a risk, because if it fails, the character is gone for good. The ch
 If it works, they come back with 1 HP and have lost a point of Constitution for good, which can also lower their maximum HP.
 They can't attack, cast or move in a fight until you rest, or cast Heal or Free Action on them.
 
-One switch in the Loader's [options](LOADER.md#the-options-tab-at-a-glance) brings back each game's own rules. Nobody bleeds then.
+To play by each game's original rules, turn off **Falling, dying and Raise Dead by the book** in the Loader's [options](LOADER.md#the-options-tab-at-a-glance).
+Nobody bleeds then.
 In Shattered Lands, Raise Dead always works. In Wake it can still fail, but less often with a Constitution of 14 or more.
 
 **In Wake** there is also Reincarnation, a [level 6 wizard spell](MAGIC.md#wake-of-the-ravager). It works even on elves,
@@ -457,13 +459,13 @@ You can take a torch or a lantern only by day, because at night its owner sees t
 When there is nothing left to take, you get 2–5 ceramic pieces for each thief level. That is the last try on this person.
 
 If the roll fails, the game rolls for moving silently. If that succeeds, nobody has noticed and you can try again at once.
-If it fails too, you are caught, and your thief tries to [talk the way out](#fast-talking). If nobody believes the thief,
+If it fails too, you are caught, and your thief tries to [talk their way out of it](#fast-talking). If nobody believes the thief,
 the victim and their friends attack, and the story remembers it.
 A thief who was caught must gain a level before trying that person again, but another thief can try now.
 Loading a save from before the try undoes all of it.
 
-- **At night** you have +10 to the pick and to slipping away. If no light reaches your thief, the game also rolls for hiding.
-  If that succeeds, the pick gets another +20.
+- **At night** you have +10 to pick the pocket and +10 to get away unnoticed. If no light reaches your thief, the game also rolls for hiding.
+  If that succeeds, picking the pocket gets another +20.
 - **Who can't**: a cleric/thief in Wake, and anyone under Slow or Fire Shield.
 - **The Trustee** in Shattered Lands is different: you pick his pocket while you talk to him. Night and hiding don't help, and if you fail, he blames your leader.
 
@@ -642,8 +644,8 @@ Domination costs more against a target of a higher level, and USE shows the leas
 | Synaptic Static | INT − 4 | 15 | 10 | Powers used near you may fail, a friend's or a foe's. You can't use your others. |
 
 A thri-kreen's Animal Affinity and Body Weaponry change its claws, not its bite.
-Psionic Blast's wounds are only imagined. A party member gets the HP back when the fight ends.
-Until then, a blow that would kill them only knocks them out.
+Psionic Blast's wounds are only imagined. When the fight ends, party members who are Okay or Out Cold get the HP back.
+Until then, a blow that would kill them only knocks them out. Disintegrate still kills.
 
 **Telepathic defences** work by themselves against the four powers marked "attack". You don't have to use them.
 For each attack the game takes the best one that guards the victim and can be paid for. If two are equally good, it takes the cheaper.
@@ -722,8 +724,8 @@ for 1d3+1 rounds. The undead and anything immune to poison don't mind it. Dispel
 
 ### Polearm reach
 
-A polearm or a trikal also strikes an enemy two squares away, if there is no other weapon in your hands. A shield is fine, and so is a bow in its own place.
-It reaches two squares straight, or two across and one along. It strikes over people's heads, but not through walls.
+A polearm or a trikal also strikes an enemy two squares away, if there is no other weapon in your hands. A shield is fine, and so is a bow in the missile slot.
+It reaches two squares straight ahead, or two ahead and one to the side, but not two diagonally. It strikes over people's heads, but not through walls.
 Against an enemy farther away, you shoot the bow. Enemies with polearms have the same reach.
 
 ### Magic weapons by class

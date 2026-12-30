@@ -107,10 +107,10 @@ def make(gd: GameData, member: int, row: int) -> pickpocket.Attempt:
     stack = next(((index, item) for index, item, _ in gd._worn(member) if is_arrows_of(item, row)), None)
     had = struct.unpack_from("<H", stack[1], weaponchoice.ITEM_COUNT)[0] if stack is not None else 0
     if had + spellarrows.ARROWS_A_SLOT > most:
-        return pickpocket.Attempt(f"{who}'s {name} are a full stack ({most}).", [])
+        return pickpocket.Attempt(f"{who} already has {most} {name}, and there can't be more.", [])
     if spellarrows.slots_left(gd, member, sl.level) <= 0:
-        return pickpocket.Attempt(f"{who} has no {spellarrows._nth(sl.level)}-level spell left for "
-                                  f"{sl.spell_name}'s arrows.", [])
+        return pickpocket.Attempt(f"{who} has no {spellarrows._nth(sl.level)}-level spell slot left "
+                                  f"to make {name}.", [])
     from . import npcitems
     where = ""
     if stack is not None:
@@ -120,7 +120,7 @@ def make(gd: GameData, member: int, row: int) -> pickpocket.Attempt:
         empty = not any(item[game.ITEM_SLOT] == weaponchoice.AMMO_SLOT for _, item, _ in gd._worn(member))
         if not npcitems.add_to(gd, member, arrows_item(row, spellarrows.ARROWS_A_SLOT),
                                weaponchoice.AMMO_SLOT if empty else None):
-            return pickpocket.Attempt("No spell arrows can be made now.", [])
+            return pickpocket.Attempt(spellarrows.NO_PLACE.format(name), [])
         if empty:
             weaponchoice.bow_ahead(gd, member)
         where = " in the quiver" if empty else " in the pack"
@@ -128,7 +128,7 @@ def make(gd: GameData, member: int, row: int) -> pickpocket.Attempt:
     gd.guest.write(at, bytes((spellarrows.slots_left(gd, member, sl.level) - 1,)))
     total = had + spellarrows.ARROWS_A_SLOT
     log = f"{who} adds one to the {name}{where} ({total} of {most} now): {game.an_ordinal(sl.level)}-level " \
-          f"slot used; it casts {sl.spell_name} on what it hits, at {who}'s preserver level, and lasts until shot"
+          f"slot used. The arrow casts {sl.spell_name} on what it hits, at {who}'s preserver level, and lasts until it is shot"
     return pickpocket.Attempt("", [log])
 
 

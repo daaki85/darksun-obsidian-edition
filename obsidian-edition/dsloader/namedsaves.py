@@ -404,7 +404,7 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
 
     def led_there_yet():
         if look.real(path) != real:
-            raise Changed(f"{path} leads to another place since")
+            raise Changed(f"{path} now leads to another file, so the save wasn't put there")
     # (the folder a linked slot is really in has a lock of its own, which TO's stands for only where TO can be listed)
     with folderlock.asked(to, what), folderlock.asked(os.path.dirname(real), what):
         from . import areatest

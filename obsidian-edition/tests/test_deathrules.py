@@ -93,7 +93,7 @@ class BleedingTests(Case):
     def test_seven_rounds_from_minus_three(self):
         """The plan's own case: a member with 6 hit points hit for 9 falls at -3 and dies seven rounds on."""
         self.tick()
-        self.assertEqual(self.fall(0, 3), ["Dag falls, bleeding at -3: dead at -10"])
+        self.assertEqual(self.fall(0, 3), ["Dag falls Out Cold, bleeding at -3 HP (dies at -10)"])
         for points in range(4, 10):
             self.assertEqual(self.round(), [f"Dag bleeds, now at -{points}"])
             self.assertEqual(self.tick(), [])
@@ -107,7 +107,7 @@ class BleedingTests(Case):
         self.tick()
         self.fall(0, 0)
         self.past_zero(0, 4)
-        self.assertEqual(self.tick(), ["Dag takes 4 more, bleeding at -4"])
+        self.assertEqual(self.tick(), ["Dag takes 4 more damage, bleeding at -4 HP"])
         self.past_zero(0, 6)
         self.assertEqual(self.tick(), ["Dag is at -10: Dag dies"])
         self.assertEqual(self.state(0), (0, 5))
@@ -118,7 +118,7 @@ class BleedingTests(Case):
         self.put(0, hp=5, status=game.STATUS_OKAY)
         self.assertEqual((self.tick(), self.round(3)), ([], []))
         self.assertEqual(self.state(0), (5, game.STATUS_OKAY))
-        self.assertEqual(self.fall(0, 1), ["Dag falls, bleeding at -1: dead at -10"])  # (a new fall, from the start)
+        self.assertEqual(self.fall(0, 1), ["Dag falls Out Cold, bleeding at -1 HP (dies at -10)"])  # (a new fall, from the start)
 
     def test_healed_and_down_between_two_looks_is_one_fall(self):
         self.tick()
@@ -140,7 +140,7 @@ class BleedingTests(Case):
         self.assertEqual((self.round(), self.round(5)), ([], []))
         self.turn = 0x29
         self.past_zero(0, 1)  # (hurt again: bleeding again)
-        self.assertEqual(self.tick(), ["Dag takes 1 more, bleeding at -3"])
+        self.assertEqual(self.tick(), ["Dag takes 1 more damage, bleeding at -3 HP"])
         self.assertEqual(self.round(), ["Dag bleeds, now at -4"])
 
     def test_bound_from_the_fallen_ones_own_square(self):
@@ -187,7 +187,7 @@ class BleedingTests(Case):
         self.clock = 100
         self.assertEqual(self.tick(), [])
         self.past_zero(0, 3)  # (the words of the game left)
-        self.assertEqual(self.tick(), ["Dag falls, bleeding at 0: dead at -10"])
+        self.assertEqual(self.tick(), ["Dag falls Out Cold, bleeding at 0 HP (dies at -10)"])
 
     def test_switched_off(self):
         self.tick()
@@ -207,7 +207,7 @@ class BleedingTests(Case):
         """The hit points Psionic Blast took are imagined: they don't put the member below 0."""
         self.tick()
         struct.pack_into("<h", self.m, HDR + psiblast.TSR_BLAST, 12)
-        self.assertEqual(self.fall(0, 14), ["Dag falls, bleeding at -2: dead at -10"])
+        self.assertEqual(self.fall(0, 14), ["Dag falls Out Cold, bleeding at -2 HP (dies at -10)"])
 
     def test_put_down_by_psionic_blast_alone(self):
         """Imagined wounds put them down with hit points of their own left: no bleeding, till real ones run out."""
@@ -216,7 +216,7 @@ class BleedingTests(Case):
         self.assertEqual(self.fall(0, 2), [])
         self.assertEqual(self.round(20), [])
         self.assertEqual(self.state(0), (0, game.OUT_COLD))
-        self.assertEqual(self.fall(0, 13), ["Dag falls, bleeding at -3: dead at -10"])
+        self.assertEqual(self.fall(0, 13), ["Dag falls Out Cold, bleeding at -3 HP (dies at -10)"])
 
     def test_foes_and_followers_are_the_games(self):
         self.tick()
@@ -250,8 +250,8 @@ class RaisingTests(Case):
 
     def test_survives(self):
         self.assertEqual(self.raise_up(96), [
-            "Dag's resurrection survival: d100 = 96, needs 96 or less (CON 16) -> survives",
-            "Dag is raised with 1 less CON and 4 hit points less at full health, and can't act before a rest"])
+            "Raising Dag from the dead: d100 = 96, needs 96 or less (CON 16) -> survives",
+            "Dag is raised with 1 less CON and 4 hit points less at full health, and can't act until a rest, Heal or Free Action"])
         self.assertEqual((self.state(0), self.most(0)), ((1, game.STATUS_OKAY), 36))
         self.assertEqual(self.weak, [(0, effect, RAISE) for effect in deathrules.WEAK])
         self.assertEqual(self.tick(), [])  # (once)
@@ -267,7 +267,7 @@ class RaisingTests(Case):
 
     def test_fails(self):
         self.assertEqual(self.raise_up(97), [
-            "Dag's resurrection survival: d100 = 97, needs 96 or less (CON 16) -> fails", "Dag is gone for good"])
+            "Raising Dag from the dead: d100 = 97, needs 96 or less (CON 16) -> fails", "Dag is gone for good"])
         self.assertEqual((self.state(0), self.most(0), self.weak), ((0, deathrules.GONE), 40, []))
         self.assertEqual(self.tick(), [])
 
@@ -317,7 +317,7 @@ class RaisingTests(Case):
         with mock.patch.object(type(self.gd), "sequel", True):
             self.rules.raising.rolled = 100
             self.put(0, status=deathrules.GONE)
-            self.assertEqual(self.tick(), ["Dag's resurrection survival: d100 = 100, needs 96 or less (CON 16) "
+            self.assertEqual(self.tick(), ["Raising Dag from the dead: d100 = 100, needs 96 or less (CON 16) "
                                            "-> fails", "Dag is gone for good"])
 
     def test_the_sequels_roll_read_a_pass_late(self):

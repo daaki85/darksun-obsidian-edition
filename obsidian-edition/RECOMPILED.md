@@ -60,7 +60,7 @@ py -3-64 -m dsloader launch --dosbox
 On Linux, type `python3` in place of `py -3-64`, here and in these pages' other commands.
 
 **Updating.** Keep your old folder until you have checked the new one. If the program finds an older copy of the mod, choose **New
-version**. It first copies your options, named saves, Journal and own maps from there. If it doesn't ask, [copy them
+version**. It first copies your options, named saves, Journal and the maps you made from there. If it doesn't ask, [copy them
 yourself](README.md#updating) (step 3). [The program's own
 guide](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#the-obsidian-edition-that-comes-with-it) has every case.
 

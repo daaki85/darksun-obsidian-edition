@@ -791,7 +791,7 @@ cahulaks' sites:
 - In SL `PIERCE_SWING` and the table search (`PIERCE_FIND`) are in the tail (`TAIL_GO`); the variables
   and `PIERCE_HIT` in the segment (SL's far block has no room for a byte a combatant).
 
-The dice log's breakdown names the piercing swing's −4 (`piercing attack`, `dicelog.PIERCE_TO_HIT`) when the
+The dice log's breakdown names the piercing swing's −4 (`Piercing Strike`, `dicelog.PIERCE_TO_HIT`) when the
 THAC0 is 4 over the set-up's. Tests: `test_piercing_attack` (`test_cahulaks`, `test_ravtraits`),
 `test_no_piercing`, `test_piercing_line`.
 

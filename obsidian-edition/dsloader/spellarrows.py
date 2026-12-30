@@ -64,6 +64,7 @@ FINE_BOW = b"Fine Bow"  # the Spellarcher's bow (game.FINE_BOW_NAME: +1 to hit, 
 PICTURES = {0x16C: 0x10000 - 2614, 0x16D: 0x10000 - 2616, 0x16E: 0x10000 - 2618, 0x16F: 0x10000 - 2620}
 ARROWS_A_SLOT = 1     # an arrow for each slot used
 STACK_MOST = 24       # a spell's stack, at most
+NO_PLACE = "The {} couldn't be added. Make room in the pack, then try again."  # (its name)
 ARROWS_TYPE = weaponchoice.ARROWS[1]  # (the game's Arrows)
 TEMPLATE = npcitems._item("0cfc000000002d000000510000000000" "04ff1c0000")  # (worldgear's)
 ARROWS_BY = 0xFE00      # USE_ITEM for an arrow button's click (DSCLOG's ARROWS_BY): the member its low byte
@@ -205,10 +206,10 @@ class SpellArrows:
                       if struct.unpack_from("<H", item, game.ITEM_NAME)[0] == arrow.name), None)
         had = struct.unpack_from("<H", stack[1], weaponchoice.ITEM_COUNT)[0] if stack is not None else 0
         if had + ARROWS_A_SLOT > STACK_MOST:
-            return pickpocket.Attempt(f"{who}'s {name} are a full stack ({STACK_MOST}).", [])
+            return pickpocket.Attempt(f"{who} already has {STACK_MOST} {name}, and there can't be more.", [])
         if slots_left(gd, member, arrow.level) <= 0:
-            return pickpocket.Attempt(f"{who} has no {_nth(arrow.level)}-level spell left for "
-                                      f"{arrow.spell_name}'s arrows.", [])
+            return pickpocket.Attempt(f"{who} has no {_nth(arrow.level)}-level spell slot left "
+                                      f"to make {name}.", [])
         where = ""
         if stack is not None:  # (the spell's own stack, wherever it is)
             gd.guest.write(item_address(gd, stack[0]) + weaponchoice.ITEM_COUNT,
@@ -217,7 +218,7 @@ class SpellArrows:
             empty = not any(item[game.ITEM_SLOT] == weaponchoice.AMMO_SLOT for _, item, _ in gd._worn(member))
             if not npcitems.add_to(gd, member, arrows_item(arrow, ARROWS_A_SLOT),
                                    weaponchoice.AMMO_SLOT if empty else None):
-                return pickpocket.Attempt("No spell arrows can be made now.", [])
+                return pickpocket.Attempt(NO_PLACE.format(name), [])
             if empty:
                 weaponchoice.bow_ahead(gd, member)
             where = " in the quiver" if empty else " in the pack"
@@ -225,8 +226,8 @@ class SpellArrows:
         gd.guest.write(at, bytes((slots_left(gd, member, arrow.level) - 1,)))
         total = had + ARROWS_A_SLOT
         log = f"{who} adds one to the {name}{where} ({total} of {STACK_MOST} now): " \
-              f"{game.an_ordinal(arrow.level)}-level slot used; it casts {arrow.spell_name} on what it hits, " \
-              f"and lasts until shot"
+              f"{game.an_ordinal(arrow.level)}-level slot used. The arrow casts {arrow.spell_name} on what it hits, " \
+              f"and lasts until it is shot"
         return pickpocket.Attempt("", [log])  # (no window: only a refusal is shown)
 
 

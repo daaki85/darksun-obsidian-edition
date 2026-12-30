@@ -2418,7 +2418,7 @@ class DiceLog:
         new = total - self._refused_told  # (how many; the record holds only the last 200 of them)
         if new > 0 and refused:
             fresh = list(refused)[-min(new, len(refused)):]
-            out += [f"(The Loader stopped one of its own writes over the game's memory: {r}. "
+            out += [f"(The Loader blocked a faulty change to the game's memory: {r}. "
                     "Please send this line.)" for r in fresh[:REFUSED_SAID]]
             if new > REFUSED_SAID:
                 out.append(f"(... and {new - REFUSED_SAID} more like it: all in a crash report.)")
@@ -4628,9 +4628,8 @@ class DiceLog:
         if e.raw == MANUAL_DRAIN:
             return [f"{self._name(a)} drains 1 STR from {name}: Weakened for 2d4 = {b} turns (no save)"]
         if e.raw == MANUAL_TARI:
-            then = ("the disease comes, if a save against poison fails" if b == 1 else "no disease")
-            return [f"{self._name(a)}'s bite on {name}: a d2 brings the disease on a 1, so that the game's 1 in 10 is the "
-                    f"manual's 1 in 20: {b} -> {then}"]
+            then = ("a save against poison comes next" if b == 1 else "no disease")
+            return [f"{self._name(a)}'s bite on {name}, second roll for the disease: d2 = {b}, works on a 1 -> {then}"]
         if e.raw == MANUAL_DJINN:
             if not b:  # (a Grey Isles greater doppelganger: images only)
                 return [f"{name} makes {a} mirror images of itself"]
@@ -4755,7 +4754,7 @@ class DiceLog:
         what = "spell" if spell else "blow"
         head = f"    {EFFECT_NAMES[game.MIRROR_EFFECT]} on {self._name(target)}: d100 = {roll}"
         if not chance:
-            return f"{head}, a spell from its own side -> no image takes it"
+            return f"{head}, but the caster is on the same side -> the images don't stop the spell"
         took = (f"an image is struck instead and the {what} is lost" if roll <= chance else f"the {what} gets through")
         return f"{head}, {chance} or less strikes an image -> {took}"
 
@@ -4880,7 +4879,9 @@ class DiceLog:
         held = self._helpless(e)
         spoiled = self._spoiled(attacker_combatant, target_combatant, mode)
         why = "Cloak of Displacement" if e.displaced else spoiled
-        hit = (hit or bool(held)) and not why
+        if held and not hit and not why:  # (what let a d20 too low hit)
+            hit, why = True, held
+        hit = hit and (not why or why == held)
         note = " (natural 20)" if d20 == 20 else " (natural 1)" if d20 == 1 else ""
 
         self._last_attacker = g.creature_name(attacker)
@@ -5004,7 +5005,7 @@ class DiceLog:
             and g.rules & game.RULE_CAHULAKS and expected is not None and thac0 == expected + PIERCE_TO_HIT
         if piercing:
             expected += PIERCE_TO_HIT
-            kit = tuple(kit) + (("piercing attack", -PIERCE_TO_HIT),)
+            kit = tuple(kit) + (("Piercing Strike", -PIERCE_TO_HIT),)
         if expected is None or thac0 != expected and not off_head:
             named = f", {signed(skill[1])} {skill[0]}" if skill[1] else ""  # (DSCLOG's, taken off last)
             return f"THAC0 {base} base, {signed(base - thac0 - skill[1])} in bonuses{named} = {thac0}"
@@ -5433,7 +5434,7 @@ class DiceLog:
             foe, wielder = self._second_head[:2]
             if foe == e.glob[0] and wielder in (attacker, e.parent_arg(0x18)) and total > 1:
                 total -= 1
-                steps += " -1 second head"
+                steps += " -1 second foe"
             self._second_head = None
         target = g.combatant_creature(e.glob[0])
         if target is not None:  # so the HP it takes isn't put down to a spell being cast

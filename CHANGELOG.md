@@ -72,6 +72,14 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   its own: also Koeatl's Cloak, the Serpent Ring, Seeker, Dapartea's Helm, the Fine Bow, the Eternal Light Coin and the two Lanterns of Continual
   Light and Darkness. You can still sell them by hand.
 - Every item of both games was put through S's rule: nothing of metal is offered.
+**The text review for 3.0.5** (both games, branch `claude/text-review-1929`; Codex's review, #1929, of the text a first-time player reads)
+
+- **Fixed**: lines that told the wrong thing. The Living Cloak's Inertial Barrier stops missiles and breath weapons outright (its box said half damage).
+  An Elementalist gets new spell levels on time, and has fewer slots. Leaving an enemy's reach gives that enemy the free attack. F9 works in a fight.
+  Heal in Wake leaves 1 to 4 hit points missing. An item report that couldn't be saved no longer says that it was.
+- **Changed**: the logs say what their numbers are (`fails to save vs Fireball (rolled 11, needed 16+)`), and why a helpless target is hit whatever
+  the roll (`-> HIT (Paralyzed)`). A fallen member's line says at how many hit points they die. No rule or number of the games changed.
+- **Docs**: about 200 passages of the manual, the Loader and the creation screen's boxes in clearer words.
 
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
 

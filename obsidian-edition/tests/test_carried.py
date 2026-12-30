@@ -325,7 +325,7 @@ class MapItemTests(unittest.TestCase):
                 report = rt.player_report(moved, None, failed, lambda e: "Long Sword")
                 if number == 614:
                     self.assertEqual(failed, [(1013, rt.NO_NUMBER)])
-                    self.assertIn(f"in place of a changed one ({rt.NO_NUMBER}): Long Sword", report)
+                    self.assertIn(f"replaced by the same plain item from Wake ({rt.NO_NUMBER}): Long Sword", report)
                 else:
                     self.assertEqual(failed, [])
                     self.assertGreater(struct.unpack_from("<H", record, ravitems.ITEM_POWER)[0], 0)

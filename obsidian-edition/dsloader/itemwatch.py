@@ -322,10 +322,12 @@ class ItemWatch:
         try:
             from . import gamereports
             path = gamereports.write_crash_report(text, time.time(), self.folder or gamereports.CRASH_DIR, "item")
+            saved = f"An item report is saved in {path}."
         except OSError as e:
             path = f"(could not be saved: {e})"
+            saved = f"The Loader couldn't save an item report: {e}."
         self.reports.append(path)
-        return [f"{was.label} is gone from {where}: {fate}. An item report is saved in {path}."]
+        return [f"{was.label} is gone from {where}: {fate}. {saved}"]
 
     def _gone(self, data, was: ItemSeen, current: Dict[int, ItemSeen], now: float,
               settings: Optional[dict], sold: bool = False, broke: bool = False,

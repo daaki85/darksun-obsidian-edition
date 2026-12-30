@@ -19,7 +19,7 @@
 
 ## Every magic item
 
-These are the magic items in a game with [New items](FEATURES.md#new-items) on. ***Bold italics*** mark the mod's own. A dash under **Where** means that nobody has the item.
+These are the magic items in a game with [New items](FEATURES.md#new-items) on. ***Bold italics*** mark the items that the mod adds. A dash under **Where** means that nobody has the item.
 
 **Bonus / power** tells what an item really does. The stories you hear about an item can be wrong. The Golden Torque, for example, has no power.
 
@@ -54,7 +54,7 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/dags-dagger.png) | Metal | Dag's Dagger | +3, CHA +1 | Dagolar |
 | ![](docs/items/galefang.png) | Metal | ***Galefang*** | a metal dagger +2 an **air cleric** can wield | carried by the **Rogue Shaman**, with his Shaman Followers |
 | ![](docs/items/greenbright.png) | Metal | ***Greenbright*** | a metal short sword +2 | in the Grey Isles' **ruins of the curse**: search the skeleton in the old grave that the wind has opened, in the burial court beside the tomb |
-| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | a short sword +1 (1d6+1); you see invisible enemies while you hold it, in either hand | wielded by **Kurzak**, the pens' guard leader. A thief can steal it (200 XP, once in a game). **Elliam** in Korbnor's palace can make it +2 ([with the Sword Blank](PEOPLE.md#uses-for-leftover-items)). In Wake of the Ravager, **Ar'Anda** starts with one in a new game, and a party that you bring across keeps its own, the +2 one too ([the sequel's items](ITEMS-RAVAGER.md#magic-weapons-in-the-sequel)) |
+| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | a short sword +1 (1d6+1); you see invisible enemies while you hold it, in either hand | wielded by **Kurzak**, the pens' guard leader. A thief can steal it (200 XP, once in a game). **Elliam** in Korbnor's palace can make it +2 ([with the Sword Blank](PEOPLE.md#uses-for-leftover-items)). In Wake of the Ravager, **Ar'Anda** starts with one in a new game, and a party that you bring across keeps the one it has, also when it is +2 ([the sequel's items](ITEMS-RAVAGER.md#magic-weapons-in-the-sequel)) |
 | ![](docs/items/soulcrusher.png) | Metal | Soulcrusher | +1 | Kel |
 | ![](docs/items/axe-plus1.png) | Metal | Axe +1 | +1 | hidden in a sewer hole in the Tari's warrens; or made at Teaquetzl's forge from the Meteor Metal and the Metal Rod |
 | ![](docs/items/great-axe-plus3.png) | Metal | Great Axe +3 | +3 (metal with the mod; the original game gave it no material) | Kraxis, the Army Commander, wields it in his left hand. Another is Cragg's reward at the mausoleum |
@@ -155,7 +155,7 @@ or changes ([new items](PLAYER-GUIDE.md#new-items) tells what they are).
 | Class | Magic weapons | Its kits |
 |---|---|---|
 | Fighter | all except the double spears and trikals, which are for gladiators only | **Ravager:** nothing that you shoot or throw: no bows, slings, Windlash\*, chatkchas, Dag's Dagger, Javelin\* +1 or Darts\* +1 |
-| Gladiator | every one | **Twin-blade:** no two-handed weapons (great axes, gythkas, polearms, quarterstaffs, two-handed swords, lotulises, double spears, trikals, bows or the staff sling). The cahulaks are allowed, because they are a blade in each hand. **Brute:** in melee only Great Axe +3, Headsman\*, the gythkas, the polearms, the quarterstaffs and Wake of the Ravager's two-handed swords, lotulises, double spears and trikals (not the cahulaks); any missile weapon |
+| Gladiator | every one | **Twin-blade:** no two-handed weapons (great axes, gythkas, polearms, quarterstaffs, two-handed swords, lotulises, double spears, trikals, bows or the staff sling). The cahulaks are allowed, because they are a blade in each hand, and a half-giant may use a two-handed weapon that it can hold in one hand. **Brute:** in melee only Great Axe +3, Headsman\*, the gythkas, the polearms, the quarterstaffs and Wake of the Ravager's two-handed swords, lotulises, double spears and trikals (not the cahulaks); any missile weapon |
 | Ranger | all except the double spears and trikals, which are for gladiators only | **Seeker:** only the weapons of its sphere, and that goes for bows too. *Air:* the daggers, the cahulaks, bows, slings, Windlash\*, the chatkchas, Javelin\* +1 and Darts\* +1. *Earth:* the ones of metal, obsidian, stone and wood, also wooden bows, but not bone or slings. *Fire:* only the obsidian ones, so no bow. *Water:* the ones of bone and wood. A Seeker doesn't have a ranger's expertise with the bow, unless they choose the bow as a weapon spec |
 | Thief | all except the double spears, trikals and Javelin\* +1 | **Shinobi:** only Greenbright\*, Searing Blade\*, Shadowseeker\*, Mindshard\*, Stillwater\*, Dag's Dagger, Smoking Mirror\*, Terror Blade, Galefang\*, Nightsliver\*, Hayneedle\*, the quarterstaffs, bows, slings, Windlash\*, the chatkchas and Darts\* +1 |
 | Preserver | Hornblade +1 (a bone long sword, but the game lets preservers use it), Dag's Dagger +3, Smoking Mirror\* +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Last Word\* +3, Quarterstaff +2, Balk's Staff +1, Parting Staff +1, Sling +2, Sling +1, Windlash\* +1, Darts\* +1 | **Battle Mage:** also the weapons of the kind they chose as a weapon spec |
@@ -271,7 +271,7 @@ In this game you wear gloves in a hand, as you do a shield.
 | ![](docs/items/wildwynd-wand.png) | Wildwynd Wand | Confusion (70 charges) | dropped by Queen Cheee-smak-tunk! of the dark spiders in Undermountain (Darkhold) when she is defeated |
 | ![](docs/items/wand-of-metal-detection.png) | Wand of Metal Detection ("Metal Detection" in the game) | detects metal (25 charges) | the sage's gift in the Red Sands Plateau, after he identifies the party's magic items (with an obelisk gem) |
 | ![](docs/items/llods-rod.png) | Llod's Rod | travel between the obelisks | the Visionary |
-| ![](docs/items/golems-heart.png) | ***Golem's Heart*** (carried) | none of its own: the **Obsidian Smith** in the market of Draj makes ***Stoneheart*** out of it | left by the obsidian golem in the Crystal Garden of Draj's great pyramid |
+| ![](docs/items/golems-heart.png) | ***Golem's Heart*** (carried) | no power. The **Obsidian Smith** in the market of Draj makes ***Stoneheart*** out of it | left by the obsidian golem in the Crystal Garden of Draj's great pyramid |
 | ![](docs/items/tome-of-understanding.png) | ***Tome of Understanding*** | anyone can read it, like a scroll: right-click it in the inventory, then click its icon. Whoever carries it gains 1 point of WIS for good (up to 25), and the tome is gone. You can't read it in a fight. In Wake of the Ravager it is the other way round: you can read it [only in a fight](RAVAGER.md#the-mods-gear-in-the-sequel) | **Father Garyn**'s gift, in Teaquetzl, when the party brings him the ranike pith from Notaku |
 | ![](docs/items/manual-of-quickness.png) | ***Manual of Quickness in Action*** | a book of exercises that you read like the tome. The reader gains 1 point of DEX for good (up to 25), and the manual is gone | sold by the **relic trader** in the market of the Grey Isles' merchants' isle |
 | ![](docs/items/apple.png) ![](docs/items/scroll.png) ![](docs/items/celgor-scroll.png) | Magic fruit (15 kinds), spell scrolls (19), psionic scrolls (11), ***Celgor's six scrolls*** | used once | many places. Celgor sells his in [his shop](FEATURES.md#celgor) in the slave pens; the original game has no scrolls of those spells. A defiler's body can have a scroll of any preserver spell ([defilers' scrolls](FEATURES.md#defilers-scrolls)) |
@@ -330,7 +330,7 @@ The Weapon Merchant and the Bowyer are in Teaquetzl, and Jark and Kel are in the
 
 ## Every mundane armour piece
 
-Ring, brigandine and scale armour are made of bone. Your armour class (AC) starts at 10, and each piece lowers it by the number in the table. Lower is better.
+Ring, brigandine and scale armour are made of bone. Without armour, most characters have an armour class (AC) of 10, and each piece lowers it by the number in the table. Lower is better.
 
 | Worn on | Material | Item | AC better by | Sold by | Carried by, or found in | Notes |
 |---|---|---|---|---|---|---|
@@ -368,7 +368,7 @@ The game's makers meant to give you these three things, but the game never did. 
 
 A new game has everything. In a game you have already begun, people carry the new gear only in areas you haven't entered yet. The arena's ring and Thornwall come from the Loader itself, so keep it running. A thief can [steal](FEATURES.md#picking-pockets) Shadowseeker, Gutterknot and Mindshard.
 
-The shops of Teaquetzl and of the Grey Isles' merchants' isle sell six kinds of weapon from Wake: two-handed swords, lotulis, double spears, trikals, javelins and darts. The merchants' isle has a metal two-handed sword and a metal lotulis. A metal javelin lies on the weapon rack in the slave pens. Melkor in Gedron sells an obsidian lotulis and a bone great sword.
+The shops of Teaquetzl and of the Grey Isles' merchants' isle sell six kinds of weapon from Wake: two-handed swords, lotulis, double spears, trikals, javelins and darts. The merchants' isle has a metal two-handed sword and a metal lotulis. A metal javelin lies on the weapon rack in the slave pens. Melkor in Gedron sells an obsidian lotulis and a bone Great Sword, which is a two-handed sword.
 
 **Grey Isles loot**
 
@@ -404,12 +404,12 @@ The defilers are Balkazar, Wyrmias, Tara, the Troop Leader, the arena's Defiler,
 
 | Item | Worn | Shattered Lands | Wake of the Ravager |
 |---|---|---|---|
-| ![](docs/items/torch.png) Torch | A hand (either) | Melkor in Gedron, the Bowyer and the Armor Merchant in Teaquetzl, the relic trader on the Grey Isles' merchants' isle, 1 base coin; one in the slave pens' chest, one in a crate in the Grey Isles' Collapsed Tunnel | Notaku and the Salespersons in Tyr and the mines' Receptionist, 1 base coin; one on the Urik team's dead in the Crypt |
-| ![](docs/items/lantern.png) Hooded Lantern | Lantern square below the waist | Melkor, the Bowyer, the Armor Merchant and the relic trader, 10 base coins; one in the crate at the camp in the Grey Isles' Far Sands | Notaku, the Salespersons and the Receptionist, 10 base coins; one in the crate in the deepest mine |
-| ![](docs/items/eternal-light-coin-necklace.png) Eternal Light Coin | Neck | Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)) and a skeleton in the cove on the Grey Isles' giants' isle, 500 base coins | the crate in the deepest mine, 500 base coins |
-| ![](docs/items/lantern-of-continual-light.png) Lantern of Continual Light | Lantern square below the waist | the lamp keeper's trapped box near the way into the Grey Isles' Collapsed Tunnel, 500 base coins | on the dead team from Urik in the Crypt, 500 base coins |
-| ![](docs/items/moonlight.png) Moonlight | A hand, wielded | **Maxtlixoco**, the high templar in Draj's great pyramid, 62,400 base coins | comes with a party that has it |
-| ![](docs/items/lantern-of-continual-darkness.png) Lantern of Continual Darkness | Lantern square below the waist | the false patriarch of House Tsalaxa: his true form wears it, 2,500 base coins | worn by **Solurnis**, the yuan-ti's senior mage in El's temple, 2,500 base coins |
+| ![](docs/items/torch.png) Torch | A hand (either) | Melkor in Gedron, the Bowyer and the Armor Merchant in Teaquetzl, the relic trader on the Grey Isles' merchants' isle, base price 1 ceramic; one in the slave pens' chest, one in a crate in the Grey Isles' Collapsed Tunnel | Notaku and the Salespersons in Tyr and the mines' Receptionist, base price 1 ceramic; one on the Urik team's dead in the Crypt |
+| ![](docs/items/lantern.png) Hooded Lantern | Lantern square below the waist | Melkor, the Bowyer, the Armor Merchant and the relic trader, base price 10 ceramic; one in the crate at the camp in the Grey Isles' Far Sands | Notaku, the Salespersons and the Receptionist, base price 10 ceramic; one in the crate in the deepest mine |
+| ![](docs/items/eternal-light-coin-necklace.png) Eternal Light Coin | Neck | Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)) and a skeleton in the cove on the Grey Isles' giants' isle, base price 500 ceramic | the crate in the deepest mine, base price 500 ceramic |
+| ![](docs/items/lantern-of-continual-light.png) Lantern of Continual Light | Lantern square below the waist | the lamp keeper's trapped box near the way into the Grey Isles' Collapsed Tunnel, base price 500 ceramic | on the dead team from Urik in the Crypt, base price 500 ceramic |
+| ![](docs/items/moonlight.png) Moonlight | A hand, wielded | **Maxtlixoco**, the high templar in Draj's great pyramid, base price 62,400 ceramic | comes with a party that has it |
+| ![](docs/items/lantern-of-continual-darkness.png) Lantern of Continual Darkness | Lantern square below the waist | the false patriarch of House Tsalaxa: his true form wears it, base price 2,500 ceramic | worn by **Solurnis**, the yuan-ti's senior mage in El's temple, base price 2,500 ceramic |
 
 ![The Far Sands at night: a wide ring of white light around the party, one of them wearing the Lantern of Continual Light, and two salt traders in the dark beyond it](docs/lantern-continual-light.png)
 
@@ -516,7 +516,7 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 In the game these are called **BRACERS/DEFNS**, and you wear them on the arms. Any class can. They give you a fixed AC: 10 less their plus, so a +4 pair gives AC 6. A preserver can cast in them.
 
-They work only while you wear no armour on chest, arms or legs, and no helm. A shield, rings, cloaks, a circlet and a crown are fine. [Wake has pairs](ITEMS-RAVAGER.md#arm-and-leg-armour-in-the-sequel) of its own.
+They work only while you wear no armour on chest, arms or legs, and no helm. A shield, rings, cloaks, a circlet and a crown are fine. [Wake has other pairs](ITEMS-RAVAGER.md#arm-and-leg-armour-in-the-sequel).
 
 | AC 8 · Celgor | AC 6 · Arena defiler | AC 5 · Dagolar, Highest Sun's prize | AC 4 · Balkazar, Wyrmias | AC 2 · Wake of the Ravager |
 |---|---|---|---|---|

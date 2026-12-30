@@ -142,7 +142,7 @@ The first attack with [a gythka](PLAYER-GUIDE.md#gythka) each round can make the
 
 ##### Lotulis and double spear
 
-If the weapon is your weapon spec, [the last attack](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal) of the round goes to a second enemy.
+If the weapon is your weapon spec and you attack at least twice in a round, [the last attack](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal) goes to a second enemy next to you.
 
 ##### Trikal
 
@@ -177,7 +177,7 @@ Many weapons [roll other dice against large creatures](PLAYER-GUIDE.md#size). Th
 
 #### Attacks of opportunity
 
-Whoever walks out of an enemy's reach [can make a free attack](PLAYER-GUIDE.md#moving-in-a-fight) on the way.
+Anyone who walks out of an enemy's reach gives that enemy [a free attack](PLAYER-GUIDE.md#moving-in-a-fight).
 
 #### Rings and cloaks of protection
 
@@ -199,7 +199,7 @@ Acid no longer destroys your gear outright. [Each piece gets a saving throw](PLA
 
 #### Rangers' casting level
 
-[Rangers cast their spells](MAGIC.md#how-spells-work) at seven levels less than their own.
+[Rangers cast their spells](MAGIC.md#how-spells-work) at seven levels less than their own, up to level 9. Seekers and Justifiers have other limits.
 
 #### Preservers' INT
 
@@ -249,11 +249,11 @@ Before the party sleeps, [the healers use up their cures](MAGIC.md#resting). Sle
 
 ### Weapon specialization
 
-[Warriors choose the weapons they specialise in](WEAPON-SPECS.md). With those they attack more often, hit better and do more damage.
+[Warriors choose the weapons they specialise in](WEAPON-SPECS.md). Fighters and gladiators hit better with those, do more damage and often attack more. Rangers get only the extra attacks.
 
 - There are 22 kinds of weapon to choose from.
 - With any other weapon, a warrior attacks at the normal rate.
-- Characters get more weapon specs past level 13, and so do the kits. **Wake of the Ravager only.**
+- Fighters and gladiators get [another weapon spec at level 13](WEAPON-SPECS.md#in-wake-of-the-ravager), and gladiators get more after it. **Wake of the Ravager only.**
 
 ### Kits
 
@@ -293,7 +293,7 @@ There are [six new wizard spells](MAGIC.md#the-mods-new-spells) of levels 1 and 
 
 ### 6th-level priest spells
 
-From level 11, clerics and druids can cast [Heal, Harm and other spells of level 6](MAGIC.md#new-priest-spells).
+From level 11, clerics and druids can cast [spells of level 6](MAGIC.md#new-priest-spells). Druids and Healers get Heal among them.
 
 ### Celgor
 
@@ -327,7 +327,7 @@ There are new [magic weapons](ITEMS.md#every-magic-item), armour and lights in s
 - Six kinds of weapon come over from Wake, the two-handed sword among them. **Shattered Lands only.**
 - Shops sell plain weapons in more materials. **Shattered Lands only.**
 - The missing pieces of bone scale and leather armour are there to be found. **Shattered Lands only.**
-- Some books raise a score for good. **Shattered Lands only.**
+- The Tome of Understanding raises Wisdom for good, and the Manual of Quickness in Action raises Dexterity.
 - The head templar has a locked chest. Look for a trap before you open it. **Shattered Lands only.**
 
 ### The champions' bout
@@ -394,7 +394,7 @@ There are [three speeds](PLAYING-WITH-THE-MOD.md#game-speed). **Steady pace** ke
 
 ## Travel by the world map
 
-[The world map](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map) takes you by road to any place you have already been.
+[The world map](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map) takes you along the roads to places where you have already been. You walk into caves, castles and temples yourself.
 
 ## The Merchants' Calendar
 
@@ -428,7 +428,7 @@ You can choose [the window's size and a filter for the picture](ENGINES.md#the-p
 
 - Your characters and saves there are converted in place, after a backup. [Keep a copy of your own too](RAVAGER.md#your-sequel-saves-are-converted).
 - Maps that players make can remember what you did in Shattered Lands.
-- Spellbooks teach the new wizard spells.
+- Spellbooks teach the six new wizard spells of levels 1 and 2.
 - [Nineteen of the game's own items and seven psionic bracelets](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) that nobody had can now be found, on enemies, in shops and on bodies.
 - The four pieces of the Warden's Plate are there too.
 - New finds include a Ring of Protection +3, a Cloak of Protection +2, a Robe +3 and several Bracers of Defense.
@@ -452,14 +452,14 @@ There is room for [40 saves, on four pages](PLAYING-WITH-THE-MOD.md#saving-and-l
 
 ### Quick save, quick load and autosave
 
-[**F5** saves at once](PLAYING-WITH-THE-MOD.md#saving-and-loading), and **F9** offers the newest quick save to load.
+[**F5** saves at once](PLAYING-WITH-THE-MOD.md#saving-and-loading), and **F9** offers the newest quick save or autosave to load.
 
 - The game also saves by itself when you enter a new area or finish a fight.
 - If the disk is full, the game says [NO ROOM ON DISK](PLAYING-WITH-THE-MOD.md#saving-and-loading) and your older save stays as it was.
 
 ### Saves under their names
 
-The Loader [keeps a copy of every save](LOADER.md#named-saves) that you make yourself, under the name you gave it.
+The Loader [keeps a copy of every save](LOADER.md#named-saves) on pages 1 to 4, under the name you gave it.
 
 ### The ADD list shows the character
 
@@ -504,7 +504,7 @@ From level 7, [a druid can turn into a beast](PLAYER-GUIDE.md#shapeshift) three 
 
 #### Picking pockets
 
-The button **Pick Pockets** on the USE screen [lets a thief steal](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) from anyone in sight. Whoever is caught may have to fight.
+The button **Pick Pockets** on the USE screen [lets a thief steal](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) from somebody in sight. Whoever is caught may have to fight.
 
 - If a thief fails to open a lock, or is caught picking a pocket, that thief must gain a level before trying it again.
 - Some cloaks, boots and belts make a thief better.

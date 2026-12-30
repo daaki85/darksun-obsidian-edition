@@ -91,8 +91,8 @@ another try.
 4. Go through the gate and east along the hall, then south. The door you want is on the east side. Click it with the eye to open it.
 5. Walk in. There is a ring of stones on the floor. Click it with the eye and choose **Rest for eight hours**. Your healers use the spells
    they have left on the wounded, and then everyone has all their spells back.
-6. Press **F5** to save. **F9** and **Enter** load that save again. The game also saves by itself after each fight and in each new
-   place.
+6. Press **F5** to save. **F9** and **Enter** load the newest save again. The game also saves by itself after each fight and in each new
+   place, so the newest save can be one of those.
 
 ## What comes next
 
@@ -112,7 +112,7 @@ On the title menu choose **CREATE CHARACTERS**. The party has four empty places.
 2. Click the painting until you like who you see. That sets the race and the sex. A right-click goes back.
 3. Click a class. To take it back, click it again.
 4. The list under the classes has several pages, and its last line turns to the next. Pick a discipline there, which is what the character's
-   mind can do. A cleric or a druid also picks an element.
+   mind can do. A cleric, a druid or a ranger also picks an element.
 5. Click the die for other scores, as often as you like.
 6. Click the name and type your own.
 7. Click **DONE**. It stays dim while a pick is missing. Windows then open for what is left to choose, such as spells. A right-click on a
@@ -120,7 +120,7 @@ On the title menu choose **CREATE CHARACTERS**. The party has four empty places.
 
 ![A druid in the making: the painting, the die, the classes with the elements below them, and on the right what a druid is](docs/first-evening-create.png)
 
-The large parchment on the right always explains your last pick. Any four will do, but these make a good first party:
+In the wide view, the large parchment on the right explains your last pick. Any four will do, but these make a good first party:
 
 | Who | Why |
 |---|---|

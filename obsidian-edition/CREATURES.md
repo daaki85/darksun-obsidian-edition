@@ -19,8 +19,8 @@ next turn. They can't tangle a half-giant, anything of size L or more, anyone En
 hold.
 
 **Carries** is what each has in a new game with the mod's standard options. A merchant's list is what they sell. Where
-several people share a name, such as the Guards, the list starts with what all of them carry. After **some** comes
-what only one or a few of them have. A number after × is how many, and arrows are counted one by one. The list leaves
+several people share a name, such as the Guards, the list starts with what all of them carry. The word **some** stands
+before the things that only one or a few of them have. A number after × is how many, and arrows are counted one by one. The list leaves
 out [a scroll that a defiler may have](FEATURES.md#defilers-scrolls) in a fight, and the
 [torches and lanterns](ITEMS.md#carried-lights) that some people carry at night. The magic items are explained in
 [Shattered Lands' items](ITEMS.md) and [Wake of the Ravager's items](ITEMS-RAVAGER.md).
@@ -378,7 +378,7 @@ elemental.
 **Size** and the cahulaks work as in Shattered Lands. A size with a **?** is the mod's own guess.
 
 **Drawn** tells you whose figure you see. *Redrawn* ones have
-[Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel). *The game's* are as the original has them.
+[Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel). *The game's* are the original game's figures.
 *The game's (kept)* are originals that already fitted the style.
 
 Some of them turn up late, or only for a while:

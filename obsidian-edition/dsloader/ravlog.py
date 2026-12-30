@@ -3136,7 +3136,7 @@ class RavDiceLog(dicelog.DiceLog):
         if joining and not paid and money == RAV_START_MONEY:
             # (a transferred party brings its own money in place of the new game's 5,000: Daaki, 2026-12-12)
             money = 0
-            out.append(f"The new game's {RAV_START_MONEY:,} ceramic pieces aren't added: the party brings its own")
+            out.append(f"The party keeps the ceramic pieces it brought from Shattered Lands, and doesn't get a new game's {RAV_START_MONEY:,}")
         joined: List[Tuple[bytes, int]] = []  # (the members paid now, and their roster places)
         for name, (place, _, _, share) in joining:
             bit = ravtransfer.place_bit(place)

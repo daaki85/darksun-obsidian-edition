@@ -438,7 +438,7 @@ class StealthTests(unittest.TestCase):
         self.assertEqual(self.hidden(), 1)
         self.assertEqual(self.log.turn_lines(), [])
         self.assertEqual(self.passes(0), ["Dag's turn", "Dag is still hidden: their next attack this turn is from "
-                                                        "behind (a backstab with a weapon that can)"])
+                                                        "behind (a backstab, if the weapon can do one)"])
         self.assertEqual(self.hidden(), 1)
         self.assertEqual(struct.unpack_from("<H", self.m, HDR + dicelog.TSR_SOUND_REQ)[0], 0xFFFF)
         self.score(0, -1)
