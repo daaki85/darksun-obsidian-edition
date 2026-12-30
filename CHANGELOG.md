@@ -61,12 +61,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
-**Prayer's damage in the combat log and the fight's tally** (branch `claude/prayer-damage-tally`; issue 1955)
+**Prayer's damage in the combat log and the fight's tally** (branch `claude/prayer-damage-tally`; issues 1955 and 1956)
 
 - **Fixed: the logs** (both games): a hit's line now names Prayer's 1 damage, "+1 Prayer" or "-1 Prayer". Both games add it as the blow lands
   (79C8Ah, the sequel's 83492h), so 18 HP went at a hit "for 17". The line for the spell itself says "to hit, damage and saves".
 - **Fixed: the fight's tally** (both games): a loss a point above the hit's roll was taken as the start of the next hit, and that hit's damage was
   then nobody's: 33 dealt where the foe lost 40 (`fighttally._hits_land`).
+- **Fixed: "takes none of the damage"** (both games; 1956): two hits rolled 15 and 16 took 16 and 15 HP under Prayer. The first loss was read as the
+  second hit's, so the log said that the first was resisted. The rolls now have Prayer's 1 in them, and each loss finds its hit.
 - **Docs**: the magic page says that Prayer changes damage too.
 
 **Enter on a foe chosen with Tab** (branch `claude/enter-attacks-target`; issues 1946 and 1954)

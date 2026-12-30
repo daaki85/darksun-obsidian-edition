@@ -663,6 +663,29 @@ class PsionicBookTests(unittest.TestCase):
             set_effects(log, [(0, caster, game.EFFECT_PRAYER)])
             self.assertEqual(log.describe(e), ["  Dag hits Mountain Stalker " + line])
 
+    def test_two_blows_under_prayer_none_resisted(self):
+        """Issue 1956: both swords' damage is rolled before the first blow's HP is seen gone. Without Prayer's 1 in the
+        rolls the first blow's loss was the second's roll exactly, and the first was "none of the 15 damage"."""
+        for start, dice, losses in ((31, (2, 3), (16, 15)), (25, (4, 5), (18, 7))):
+            with self.subTest(start=start):
+                log = make_game()
+                set_effects(log, [(0, 0, game.EFFECT_PRAYER)])
+                stalker = CREATURES + STALKER * game.CREATURE_SIZE
+                struct.pack_into("<h", log.guest.mem, stalker, start)
+                log.hp_changes(0.0)
+                parent = words(0, 0, 0, 0, 10, 4, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+                for i, die in enumerate(dice):
+                    # (+12 STR, +1 Prayer: the first roll comes to the first loss)
+                    e = entry(raw_for(die + 1, 8), dicelog.DICE_SITE, words(0, 0, 1, 8, 0), parent, (0x29, 0, 0, 0),
+                              parent_code=dicelog.WEAPON_DAMAGE_RETURN, parent_locals=locals_at(0x28, ma=1))
+                    self.assertIn(f"for {losses[0] + i}: ", log.describe(e, now=1.0 + i / 10)[0])
+                said, hp = [], start
+                for i, loss in enumerate(losses):
+                    hp -= loss
+                    struct.pack_into("<h", log.guest.mem, stalker, hp)
+                    said += log.hp_changes(1.2 + i / 10)
+                self.assertEqual([line.split(" HP ")[-1] for line in said], [f"(-{loss})" for loss in losses])
+
     def test_inertial_barrier(self):
         """The barrier's roll of the attacker's dice, against a shot and against a spell; the spell's own roll as ever."""
         log = make_game()
