@@ -1,0 +1,334 @@
+~ Cure Critical Wounds: 3d8 = [3 + 1 + 6] +3 = 13
+~   Lanthazla regains 13 HP from Cure Critical Wounds, now 14/57 HP
+~ Cure Critical Wounds: 3d8 = [2 + 2 + 5] +3 = 12
+~   Lanthazla regains 12 HP from Cure Critical Wounds, now 26/57 HP
+~ Cure Light Wounds: 1d8 = [8] = 8
+~   Lanthazla regains 8 HP from Cure Light Wounds, now 34/57 HP
+~ Cure Light Wounds: 1d8 = [7] = 7
+~   Lanthazla regains 7 HP from Cure Light Wounds, now 41/57 HP
+~ Cure Light Wounds: 1d8 = [5] = 5
+~   Lanthazla regains 5 HP from Cure Light Wounds, now 46/57 HP
+~ Cure Light Wounds: 1d8 = [4] = 4
+~   Lanthazla regains 4 HP from Cure Light Wounds, now 50/57 HP
+~ Cure Light Wounds: 1d8 = [8] = 8
+~   Lanthazla regains 7 HP from Cure Light Wounds, now 57/57 HP
+~ Cure Light Wounds: 1d8 = [3] = 3
+~   Khamarr regains 3 HP from Cure Light Wounds, now 57/73 HP
+~ Cure Light Wounds: 1d8 = [2] = 2
+~   Khamarr regains 2 HP from Cure Light Wounds, now 59/73 HP
+~ Cure Light Wounds: 1d8 = [8] = 8
+~   Khamarr regains 8 HP from Cure Light Wounds, now 67/73 HP
+~ Fireball damage: 10d6 = [3 + 2 + 3 + 6 + 6 + 5 + 4 + 1 + 3 + 1] = 34 (1d6 for each caster level: 10 at caster level 10)
+~ Draxan's saving throw vs Fireball from a trap (spell): d20 = 17, needs 11 (50% to save) -> saved: half damage, 17 of 34
+~   Draxan takes 17 from Fireball, now 13/30 HP
+~ Zontorra gives Blinking to Matthias
+~ Zontorra gives Immune to Missiles to Matthias: missile attacks miss it
+T[10008] Help me, Pethius! The Draxans have broken into the secret archives! The entrance is in the north wall of my bedroom. They must be stopped before the Lord Warrior destroys all of our work!
+~ Ice Storm damage: 3d10 = [2 + 1 + 5] = 8
+~ Ice Storm damage: 3d10 = [10 + 10 + 8] = 28
+~   Draxan takes 8 from Ice Storm, now 22/30 HP
+~ Ice Storm damage: 3d10 = [10 + 10 + 4] = 24
+~   Draxan takes 28 from Ice Storm, now 2/30 HP
+~   Draxan takes 24 from Ice Storm, now 6/30 HP
+Round 1: Pethius 31, VA Member 31, Draxan 29, Draxan 29, Draxan 29, Khamarr 29, Lanthazla 29, Draxan 28, Draxan 27, Draxan 27, Draxan 27, Romila 26, Matthias 25, Draxan 25, Draxan 25, Draxan 24, Zontorra 24, Draxan 24, Draxan 24, Draxan 22, VA Member 22
+    Pethius 31 = 20 + 8 (0-9 roll) +3 DEX, tie broken by 170 (0-199 roll)
+    VA Member 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 19 (0-199 roll)
+    Draxan 29 = 20 + 9 (0-9 roll), tie broken by 181 (0-199 roll)
+    Draxan 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 160 (0-199 roll)
+    Draxan 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 75 (0-199 roll)
+    Khamarr 29 = 20 + 6 (0-9 roll) +3 DEX, tie broken by 69 (0-199 roll)
+    Lanthazla 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 47 (0-199 roll)
+    Draxan 28 = 20 + 8 (0-9 roll)
+    Draxan 27 = 20 + 7 (0-9 roll), tie broken by 171 (0-199 roll)
+    Draxan 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 124 (0-199 roll)
+    Draxan 27 = 20 + 4 (0-9 roll) +3 DEX, tie broken by 76 (0-199 roll)
+    Romila 26 = 20 + 4 (0-9 roll) +2 DEX
+    Matthias 25 = 20 + 5 (0-9 roll), tie broken by 36 (0-199 roll)
+    Draxan 25 = 20 + 2 (0-9 roll) +3 DEX, tie broken by 14 (0-199 roll)
+    Draxan 25 = 20 + 2 (0-9 roll) +3 DEX, tie broken by 7 (0-199 roll)
+    Draxan 24 = 20 + 4 (0-9 roll), tie broken by 177 (0-199 roll)
+    Zontorra 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 133 (0-199 roll)
+    Draxan 24 = 20 + 4 (0-9 roll), tie broken by 129 (0-199 roll)
+    Draxan 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 68 (0-199 roll)
+    Draxan 22 = 20 + 2 (0-9 roll), tie broken by 104 (0-199 roll)
+    VA Member 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 50 (0-199 roll)
+Pethius's turn
+VA Member's turn
+Pebble to Boulder damage: 3d6 = [2 + 6 + 1] +8 = 17
+  Draxan takes 17 from Pebble to Boulder, now 5/30 HP
+Draxan's turn
+Draxan attacks Romila with Bone Mace (1d6+1): d20 = 5, needs 15+ (30%), hits AC 11, target AC 1 -> miss
+    THAC0 14, -1 bone, -1 difficulty = 16
+Draxan's turn
+Draxan attacks Zontorra with Longsword (1d8): d20 = 8, needs 8+ (65%), hits AC 2, target AC 2 -> HIT
+    THAC0 13, +4 STR, -1 difficulty = 10
+  Draxan hits Zontorra for 11: 1d8 = [1] +10 STR 22
+Draxan attacks Zontorra with Longsword (1d8): d20 = 20 (natural 20), needs 8+ (65%), hits AC -10, target AC 2 -> HIT
+    THAC0 13, +4 STR, -1 difficulty = 10
+  Draxan hits Zontorra for 16: 1d8 = [6] +10 STR 22
+  Zontorra now 85/119 HP (-11)
+  Zontorra now 69/119 HP (-16)
+Draxan's turn
+Draxan attacks Pethius with Longsword (1d8): d20 = 6, needs 10+ (55%), hits AC 4, target AC 0 -> miss
+    THAC0 13, +4 STR, -1 difficulty = 10
+Draxan attacks Pethius with Longsword (1d8): d20 = 18, needs 10+ (55%), hits AC -8, target AC 0 -> HIT
+    THAC0 13, +4 STR, -1 difficulty = 10
+  Draxan hits Pethius for 17: 1d8 = [7] +10 STR 22
+  Pethius now 97/117 HP (-17)
+Khamarr's turn
+Chosen with Tab: Draxan (35 HP), Metal Longsword +1 needs 12+ (45%); Leather Sling +1 needs 9+ (60%) - Enter attacks it
+Khamarr attacks Draxan with Longsword +1 (1d8+1): d20 = 2, needs 12+ (45%), hits AC 11, target AC 1 -> miss
+    THAC0 14, +1 weapon = 13
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 33, needs 95 or less (95, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 8, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Draxan (35 HP), Metal Longsword +1 needs 5+ (80%) a backstab; Leather Sling needs 4+ (85%) unseen - Enter attacks it
+Lanthazla attacks Draxan BACKSTAB with Longsword +1 (1d8+1): d20 = 17, needs 5+ (80%), hits AC -7, target AC 5 -> HIT
+    THAC0 15, +2 from behind, +2 backstab, +1 weapon = 10
+  Lanthazla hits Draxan for 5: 1d8 = [1] +1 weapon +3 backstab (the dice 1 x4 = 4)
+  Draxan now 30/35 HP (-5)
+Draxan's turn
+Draxan attacks Pethius with Obsidian Short Sword +2 (1d6+2): d20 = 16, needs 15+ (30%), hits AC -1, target AC 0 -> HIT
+    THAC0 14, +2 weapon, -2 two weapons, main hand at DEX 14, -1 difficulty = 15
+  Draxan hits Pethius for 5: 1d6 = [3] +2 weapon
+Draxan attacks Pethius with Axe (1d8): d20 = 1 (natural 1), needs 19+ (10%), hits AC 18, target AC 0 -> miss
+    THAC0 14, -4 two weapons, off hand at DEX 14, -1 difficulty = 19
+  Pethius now 92/117 HP (-5)
+Draxan's turn
+Draxan attacks Lanthazla with Obsidian Short Sword +2 (1d6+2): d20 = 18, needs 10+ (55%), hits AC -3, target AC 5 -> HIT
+    THAC0 14, +2 weapon, -2 two weapons, main hand at DEX 14, -1 difficulty = 15
+  Draxan hits Lanthazla for 3: 1d6 = [1] +2 weapon
+Draxan attacks Lanthazla with Axe (1d8): d20 = 2, needs 14+ (35%), hits AC 17, target AC 5 -> miss
+    THAC0 14, -4 two weapons, off hand at DEX 14, -1 difficulty = 19
+  Lanthazla now 54/57 HP (-3)
+Draxan's turn
+Draxan attacks Pethius with Longsword (1d8): d20 = 1 (natural 1), needs 10+ (55%), hits AC 9, target AC 0 -> miss
+    THAC0 13, +4 STR, -1 difficulty = 10
+Draxan attacks Pethius with Longsword (1d8): d20 = 11, needs 10+ (55%), hits AC -1, target AC 0 -> HIT
+    THAC0 13, +4 STR, -1 difficulty = 10
+  Draxan hits Pethius for 13: 1d8 = [3] +10 STR 22
+  Pethius now 79/117 HP (-13)
+Draxan's turn
+Draxan attacks Romila with Stone Lotulis (2d4): d20 = 10, needs 12+ (45%), hits AC 3, target AC 1 -> miss
+    THAC0 13, +3 STR, -2 stone, -1 difficulty = 13
+Draxan attacks Romila with Stone Lotulis (2d4): d20 = 11, needs 12+ (45%), hits AC 2, target AC 1 -> miss
+    THAC0 13, +3 STR, -2 stone, -1 difficulty = 13
+Romila's turn
+Romila walks out of Draxan's reach: an attack of opportunity (3 more this round)
+Draxan attacks Romila with Stone Lotulis (2d4): d20 = 1 (natural 1), needs 12+ (45%), hits AC 12, target AC 1 -> miss
+    THAC0 13, +3 STR, -2 stone, -1 difficulty = 13
+Romila walks out of Draxan's reach: an attack of opportunity (2 more this round)
+Draxan attacks Romila with Bone Mace (1d6+1): d20 = 2, needs 15+ (30%), hits AC 14, target AC 1 -> miss
+    THAC0 14, -1 bone, -1 difficulty = 16
+Fireball damage: 10d6 = [5 + 3 + 1 + 1 + 1 + 3 + 6 + 6 + 2 + 1] = 29 (1d6 for each caster level: 10 at caster level 10)
+Draxan's saving throw vs Fireball from Romila (spell): d20 = 17, needs 11 (50% to save) -> saved: half damage, 14 of 29
+  Draxan takes 13 from Fireball (all it had: 29 rolled), now 0/30 HP
+Draxan is killed
+Fireball damage: 10d6 = [5 + 4 + 3 + 6 + 2 + 1 + 6 + 4 + 1 + 3] = 35 (1d6 for each caster level: 10 at caster level 10)
+Draxan's saving throw vs Fireball from Romila (spell): d20 = 11 +4 DEX 20 dodging = 15, needs 13 (60% to save) -> saved: half damage, 17 of 35
+XP for Draxan (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Fireball damage: 10d6 = [3 + 3 + 6 + 6 + 2 + 5 + 2 + 6 + 2 + 5] = 40 (1d6 for each caster level: 10 at caster level 10)
+Draxan's saving throw vs Fireball from Romila (spell): d20 = 8 +4 DEX 20 dodging = 12, needs 13 (60% to save) -> failed: full damage, 40
+  Draxan takes 17 from Fireball, now 18/35 HP
+  Draxan takes 35 from Fireball (all it had: 40 rolled), now 0/35 HP
+Draxan is killed
+Fireball damage: 10d6 = [4 + 2 + 6 + 4 + 4 + 3 + 4 + 1 + 6 + 6] = 40 (1d6 for each caster level: 10 at caster level 10)
+Draxan's saving throw vs Fireball from Romila (spell): d20 = 5, needs 11 (50% to save) -> failed: full damage, 40
+XP for Draxan (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+  Draxan takes 30 from Fireball (all it had: 40 rolled), now 0/30 HP
+Draxan is killed
+XP for Draxan (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Matthias's turn
+Cone of Cold damage: 10d6 = [5 + 3 + 1 + 5 + 5 + 4 + 1 + 2 + 1 + 1] = 28 (1d6 for each caster level: 10 at caster level 10)
+Draxan's saving throw vs Cone of Cold from Matthias (spell): d20 = 10 +4 DEX 20 dodging = 14, needs 13 (60% to save) -> saved: half damage, 14 of 28
+Cone of Cold damage: 10d6 = [1 + 3 + 2 + 6 + 3 + 6 + 5 + 6 + 1 + 2] = 35 (1d6 for each caster level: 10 at caster level 10)
+Draxan's saving throw vs Cone of Cold from Matthias (spell): d20 = 16 +4 DEX 20 dodging = 20, needs 13 (60% to save) -> saved: half damage, 17 of 35
+  Draxan takes 14 from Cone of Cold, now 21/35 HP
+Cone of Cold damage: 10d6 = [6 + 5 + 6 + 3 + 2 + 1 + 2 + 1 + 5 + 5] = 36 (1d6 for each caster level: 10 at caster level 10)
+Draxan's saving throw vs Cone of Cold from Matthias (spell): d20 = 16, needs 11 (50% to save) -> saved: half damage, 18 of 36
+  Draxan takes 17 from Cone of Cold, now 18/35 HP
+  Draxan takes 5 from Cone of Cold (all it had: 36 rolled), now 0/30 HP
+Draxan is killed
+Cone of Cold damage: 10d6 = [2 + 4 + 3 + 1 + 3 + 1 + 4 + 3 + 3 + 2] = 26 (1d6 for each caster level: 10 at caster level 10)
+Draxan's saving throw vs Cone of Cold from Matthias (spell): d20 = 17, needs 11 (50% to save) -> saved: half damage, 13 of 26
+  Draxan takes 6 from Cone of Cold (all it had: 26 rolled), now 0/30 HP
+Draxan is killed
+XP for Draxan x2 (worth 8,000):
+  Pethius +2,200 XP (+200 bonus: Gladiator, STR 21)
+  Zontorra +2,200 XP (+200 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +2,000 XP
+  Lanthazla +1,100 XP (+100 bonus: Preserver, INT 19; Thief, DEX 21)
+Draxan's turn
+Draxan attacks VA Member with Wooden Bow (1d8): d20 = 2, needs 10+ (55%), hits AC 9, target AC 1 -> miss
+    THAC0 13, +3 DEX, -1 difficulty = 11
+Draxan attacks VA Member with Wooden Bow (1d8): d20 = 3, needs 10+ (55%), hits AC 8, target AC 1 -> miss
+    THAC0 13, +3 DEX, -1 difficulty = 11
+Zontorra's turn
+Zontorra can't hide in shadows: Draxan is right beside them
+Chosen with Tab: Draxan (30 HP), Metal Dragonsbane +4 needs 3+ (90%); Metal Short Sword +1 needs 7+ (70%) - Enter attacks it
+Zontorra attacks Draxan with Dragonsbane +4 (1d8+4): d20 = 14, needs 3+ (90%), hits AC -10, target AC 1 -> HIT
+    THAC0 11, +3 STR, +4 weapon = 4
+  Zontorra hits Draxan for 20: 1d8 = [8] +4 weapon +8 STR 20
+Zontorra attacks Draxan with Dragonsbane +4 (1d8+4): d20 = 15, needs 3+ (90%), hits AC -11, target AC 1 -> HIT
+    THAC0 11, +3 STR, +4 weapon = 4
+  Zontorra hits Draxan for 13: 1d8 = [1] +4 weapon +8 STR 20
+  Draxan now 10/35 HP (-20)
+  Draxan now 0/35 HP (-10)
+Draxan is killed
+XP for Draxan (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Chosen with Tab: Draxan (2 HP), hits on anything but a 1 (95%) - Enter attacks it
+Zontorra attacks Draxan with Short Sword +1 (1d6+1): d20 = 10, hits on anything but a 1 (95%), hits AC -2, target AC 7 -> HIT
+    THAC0 11, +3 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 8
+  Zontorra hits Draxan for 14: 1d6 = [5] +1 weapon +8 STR 20
+  Draxan now 0/30 HP (-2)
+Draxan is killed
+XP for Draxan (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Draxan's turn
+Draxan attacks VA Member with Wooden Bow (1d8): d20 = 8, needs 10+ (55%), hits AC 3, target AC 1 -> miss
+    THAC0 13, +3 DEX, -1 difficulty = 11
+Draxan attacks VA Member with Wooden Bow (1d8): d20 = 16, needs 10+ (55%), hits AC -5, target AC 1 -> HIT
+    THAC0 13, +3 DEX, -1 difficulty = 11
+  Draxan hits VA Member for 3: 1d8 = [3]
+  VA Member now 9/12 HP (-3)
+Draxan's turn
+VA Member's turn
+VA Member attacks Draxan with Wooden Quarterstaff (1d6): d20 = 14, only a 20 hits (5%), hits AC 8, target AC 1 -> miss
+    THAC0 18, -3 wooden, -1 difficulty = 22
+Round 2: Draxan 32, Khamarr 30, Romila 29, VA Member 28, Lanthazla 26, Draxan 25, Zontorra 25, VA Member 24, Draxan 24, Pethius 24, Matthias 23, Draxan 23, Draxan 23, Draxan 20
+    Draxan 32 = 20 + 9 (0-9 roll) +3 DEX
+    Khamarr 30 = 20 + 7 (0-9 roll) +3 DEX
+    Romila 29 = 20 + 7 (0-9 roll) +2 DEX
+    VA Member 28 = 20 + 6 (0-9 roll) +2 DEX
+    Lanthazla 26 = 20 + 2 (0-9 roll) +4 DEX
+    Draxan 25 = 20 + 2 (0-9 roll) +3 DEX, tie broken by 171 (0-199 roll)
+    Zontorra 25 = 20 + 2 (0-9 roll) +3 DEX, tie broken by 32 (0-199 roll)
+    VA Member 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 151 (0-199 roll)
+    Draxan 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 112 (0-199 roll)
+    Pethius 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 110 (0-199 roll)
+    Matthias 23 = 20 + 3 (0-9 roll), tie broken by 167 (0-199 roll)
+    Draxan 23 = 20 + 0 (0-9 roll) +3 DEX, tie broken by 155 (0-199 roll)
+    Draxan 23 = 20 + 0 (0-9 roll) +3 DEX, tie broken by 74 (0-199 roll)
+    Draxan 20 = 20 + 0 (0-9 roll)
+Draxan's turn
+Draxan attacks VA Member with Wooden Bow (1d8): d20 = 15, needs 10+ (55%), hits AC -4, target AC 1 -> HIT
+    THAC0 13, +3 DEX, -1 difficulty = 11
+  Draxan hits VA Member for 7: 1d8 = [7]
+Draxan attacks VA Member with Wooden Bow (1d8): d20 = 7, needs 10+ (55%), hits AC 4, target AC 1 -> miss
+    THAC0 13, +3 DEX, -1 difficulty = 11
+  VA Member now 2/12 HP (-7)
+Khamarr's turn
+Chosen with Tab: Draxan (18 HP), Metal Longsword +1 needs 12+ (45%); Leather Sling +1 needs 9+ (60%) - Enter attacks it
+Khamarr attacks Draxan with Longsword +1 (1d8+1): d20 = 20 (natural 20), needs 12+ (45%), hits AC -7, target AC 1 -> HIT
+    THAC0 14, +1 weapon = 13
+  Khamarr hits Draxan for 5: 1d8 = [3] +1 weapon +1 STR 16
+  Draxan now 13/35 HP (-5)
+Romila's turn
+Romila attacks Draxan with Obsidian Longsword +2 (1d8+2): d20 = 12, needs 15+ (30%), hits AC 4, target AC 1 -> miss
+    THAC0 17, +2 weapon, -1 difficulty = 16
+VA Member attacks Draxan with Wooden Quarterstaff (1d6): d20 = 8, only a 20 hits (5%), hits AC 14, target AC 1 -> miss
+    THAC0 18, -3 wooden, -1 difficulty = 22
+VA Member's turn
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 24, needs 95 or less (95, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 86, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Draxan (13 HP), Metal Longsword +1 needs 5+ (80%) a backstab; Leather Sling needs 4+ (85%) unseen - Enter attacks it
+Lanthazla attacks Draxan BACKSTAB with Longsword +1 (1d8+1): d20 = 13, needs 5+ (80%), hits AC -3, target AC 5 -> HIT
+    THAC0 15, +2 from behind, +2 backstab, +1 weapon = 10
+  Lanthazla hits Draxan for 5: 1d8 = [1] +1 weapon +3 backstab (the dice 1 x4 = 4)
+  Draxan now 8/35 HP (-5)
+Draxan's turn
+Draxan attacks Pethius with Longsword (1d8): d20 = 9, needs 11+ (50%), hits AC 2, target AC 0 -> miss
+    THAC0 13, +3 STR, -1 difficulty = 11
+Draxan attacks Pethius with Longsword (1d8): d20 = 5, needs 11+ (50%), hits AC 6, target AC 0 -> miss
+    THAC0 13, +3 STR, -1 difficulty = 11
+Zontorra's turn
+Zontorra hides in shadows: d100 = 10, needs 40 or less (80, halved indoors for a ranger) -> hidden
+  Zontorra moves silently: d100 = 77, needs 95 or less -> unheard: their next attack this turn is from behind
+Chosen with Tab: Draxan (8 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%) from behind; Metal Short Sword +1 needs 7+ (70%), from behind 2+ (95%); Wooden Bow hits on anything but a 1 (95%) unseen - Enter attacks it
+Zontorra attacks Draxan from behind with Dragonsbane +4 (1d8+4): d20 = 12, hits on anything but a 1 (95%), hits AC -10, target AC 5 -> HIT
+    THAC0 11, +2 from behind, +3 STR, +4 weapon = 2
+  Zontorra hits Draxan for 14: 1d8 = [2] +4 weapon +8 STR 20
+  Draxan now 0/35 HP (-8)
+Draxan is killed
+XP for Draxan (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Chosen with Tab: Draxan (21 HP), Metal Dragonsbane +4 needs 3+ (90%); Metal Short Sword +1 needs 7+ (70%) - Enter attacks it
+Zontorra attacks Draxan with Dragonsbane +4 (1d8+4): d20 = 17, needs 3+ (90%), hits AC -13, target AC 1 -> HIT
+    THAC0 11, +3 STR, +4 weapon = 4
+  Zontorra hits Draxan for 17: 1d8 = [5] +4 weapon +8 STR 20
+Zontorra attacks Draxan with Short Sword +1 (1d6+1): d20 = 11, needs 7+ (70%), hits AC -3, target AC 1 -> HIT
+    THAC0 11, +3 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 8
+  Zontorra hits Draxan for 10: 1d6 = [1] +1 weapon +8 STR 20
+  Draxan now 4/35 HP (-17)
+  Draxan now 0/35 HP (-4)
+Draxan is killed
+VA Member's turn
+XP for Draxan (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Draxan's turn
+Draxan attacks Romila with Stone Lotulis (2d4): d20 = 13, needs 12+ (45%), hits AC 0, target AC 1 -> HIT
+    THAC0 13, +3 STR, -2 stone, -1 difficulty = 13
+  Draxan hits Romila for 12: 2d4 = [2 + 3] -1 stone +8 STR 20
+Draxan attacks Romila with Stone Lotulis (2d4): d20 = 15, needs 12+ (45%), hits AC -2, target AC 1 -> HIT
+    THAC0 13, +3 STR, -2 stone, -1 difficulty = 13
+  Draxan hits Romila for 9: 2d4 = [1 + 1] -1 stone +8 STR 20
+  Romila now 8/20 HP (-12)
+  Romila now 0/20 HP (-8)
+Romila is killed
+Pethius's turn
+Chosen with Tab: Draxan (18 HP), Metal Longsword +1 needs 4+ (85%), from behind 2+ (95%); Metal Longsword +1 needs 5+ (80%), from behind 2+ (95%)
+Pethius can only reach Draxan the long way round, and not this turn. Press Enter again to set out
+Chosen with Tab: Draxan (35 HP), Metal Longsword +1 needs 4+ (85%); Metal Longsword +1 needs 5+ (80%) - Enter attacks it
+Pethius can only reach Draxan the long way round, and not this turn. Press Enter again to set out
+Chosen with Tab: Draxan (30 HP), hits on anything but a 1 (95%) - Enter attacks it
+Pethius can only reach Draxan the long way round, and not this turn. Press Enter again to set out
+Chosen with Tab: Draxan (35 HP), Metal Longsword +1 needs 4+ (85%); Metal Longsword +1 needs 5+ (80%) - Enter attacks it
+Pethius can only reach Draxan the long way round, and not this turn. Press Enter again to set out
+Draxan's turn
+Draxan attacks VA Member with Stone Lotulis (2d4): d20 = 3, needs 12+ (45%), hits AC 10, target AC 1 -> miss
+    THAC0 13, +3 STR, -2 stone, -1 difficulty = 13
+Draxan attacks VA Member with Stone Lotulis (2d4): d20 = 3, needs 12+ (45%), hits AC 10, target AC 1 -> miss
+    THAC0 13, +3 STR, -2 stone, -1 difficulty = 13
+Draxan's turn
+Draxan attacks VA Member with Bone Mace (1d6+1): d20 = 16, needs 15+ (30%), hits AC 0, target AC 1 -> HIT
+    THAC0 14, -1 bone, -1 difficulty = 16
+  Draxan hits VA Member for 4: 1d6 = [4] +1 weapon -1 bone
+  VA Member now 0/12 HP (-2)
+VA Member is killed
+Round 3: Lanthazla 32, Khamarr 32, Pethius 29, Zontorra 25
+    Lanthazla 32 = 20 + 8 (0-9 roll) +4 DEX, tie broken by 144 (0-199 roll)
+    Khamarr 32 = 20 + 9 (0-9 roll) +3 DEX, tie broken by 115 (0-199 roll)
+    Pethius 29 = 20 + 6 (0-9 roll) +3 DEX
+    Zontorra 25 = 20 + 2 (0-9 roll) +3 DEX
+Fight over: 3 rounds, 9 kills; the party dealt 76 damage and took 65
+    Zontorra: 6 of 6 attacks hit, 61 dealt, 4 kills, took 27
+    Pethius: took 35
+    Khamarr: 1 of 2 attacks hit, 5 dealt
+    Lanthazla: 2 of 2 attacks hit, 10 dealt, took 3
+~ Autosave: "Auto 18 Octavus, 04:42 fight" (the QUICK page, slot 7)

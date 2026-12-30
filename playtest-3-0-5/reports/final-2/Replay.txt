@@ -1,0 +1,17 @@
+~ Autosave: "Auto 18 Octavus, 04:42 fight" (the QUICK page, slot 7)
+~ Fireball damage: 10d6 = [2 + 2 + 5 + 1 + 1 + 3 + 1 + 5 + 3 + 1] = 24 (1d6 for each caster level: 10 at caster level 10)
+~ Draxan's saving throw vs Fireball from a trap (spell): d20 = 19, needs 11 (50% to save) -> saved: half damage, 12 of 24
+~ Fireball damage: 10d6 = [2 + 2 + 6 + 2 + 5 + 6 + 5 + 2 + 2 + 3] = 35 (1d6 for each caster level: 10 at caster level 10)
+~ Draxan's saving throw vs Fireball from a trap (spell): d20 = 18, needs 11 (50% to save) -> saved: half damage, 17 of 35
+~   Draxan takes 12 from Fireball, now 18/30 HP
+~   Draxan takes 17 from Fireball, now 13/30 HP
+~ Zontorra gives Blinking to Matthias
+~ Zontorra gives Immune to Missiles to Matthias: missile attacks miss it
+T[10008] Help me, Pethius! The Draxans have broken into the secret archives! The entrance is in the north wall of my bedroom. They must be stopped before the Lord Warrior destroys all of our work!
+~ Ice Storm damage: 3d10 = [9 + 1 + 1] = 11
+~ Ice Storm damage: 3d10 = [7 + 4 + 4] = 15
+~   Draxan takes 11 from Ice Storm, now 19/30 HP
+Ice Storm damage: 3d10 = [7 + 5 + 4] = 16
+  Draxan takes 15 from Ice Storm, now 15/30 HP
+Round 1: Draxan 31, Draxan 31, Zontorra 30, Matthias 29, Draxan 29, Draxan 29, Draxan 27, VA Member 27, Draxan 27, Draxan 26, Draxan 26, Khamarr 25, Draxan 25, Draxan 24, Lanthazla 24, Draxan 24, Romila 23, VA Member 23, Pethius 23, Draxan 21, Draxan 20
+    Draxan 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 86 (0-199 roll)
