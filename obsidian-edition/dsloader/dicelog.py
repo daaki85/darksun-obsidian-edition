@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
-from . import clicknear, nightvision, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest, wards
+from . import clicknear, foeways, nightvision, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest, wards
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused, recompiled
@@ -775,6 +775,7 @@ class DiceLog:
         self._usable = usable.Usable()
         self._covered = covered.Covered()
         self._click_near = clicknear.ClickNear()
+        self._foe_ways = foeways.FoeWays()  # (the squares beside a foe nobody can get to: foeways.py)
         self.hit_hover = True  # the chance to hit over the enemy under the pointer (hover.py)
         self._hover = hover.Hover()
         self._paused = hover.Paused()
@@ -995,6 +996,7 @@ class DiceLog:
         self._usable = usable.Usable()
         self._covered = covered.Covered()
         self._click_near = clicknear.ClickNear()
+        self._foe_ways = foeways.FoeWays()  # (the squares beside a foe nobody can get to: foeways.py)
         self._hover = hover.Hover()
         self._paused = hover.Paused()
         self._aoo_count = aoo.Count()
@@ -2646,6 +2648,7 @@ class DiceLog:
                                          self._shoots)
             self._marks(now)
             self._click_near.update(self.game, self._click_near_at(), now)
+            self._foe_ways.update(self.game, self._click_near_at(), self._near_foes(foes))
             self._dust.update(self.game, self.tsr_hdr, True, self._shadows.palettes)
             self._squares.update(self.game, self.tsr_hdr, self.show_squares and self.squares_shown,
                                  self._shadows.palettes)
@@ -2656,6 +2659,11 @@ class DiceLog:
         except (struct.error, IndexError, ValueError):
             return []
         return out
+
+    def _near_foes(self, foes: List[int]) -> List[int]:
+        """Those of FOES in this fight, the nearest to whoever's turn it is first."""
+        turn = self.game.whose_turn() if self.game.in_combat() else None
+        return targeting.by_distance(self.game, turn, targeting.in_the_fight(self.game, foes)) if turn is not None else []
 
     def _marks(self, now: float) -> None:
         """The rings: under what can be used while Alt is held out of a fight (usable.py, with the

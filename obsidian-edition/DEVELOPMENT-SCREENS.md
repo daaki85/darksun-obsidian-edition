@@ -1248,6 +1248,14 @@ click there, from the main loop, while the routine that finds what is under the
 pointer (`DSUN.EXE` 25B52h, `INT DBh`) answers with the chosen enemy for half a
 second, whatever stands in front of it.
 
+The keys are taken while the game's own word (`LOOP_ON`) has no window over the map (`MAP_OPEN`), not by how
+long ago the map's loop ran: a busy computer made a pass longer than that, and the game got the Enter (#1946).
+
+**The square to strike from.** The game (`DSUN.EXE` 22339h, the sequel's 25EE2h) walks to the free square beside
+the foe that is nearest in a straight line, way or no way. The Loader lists those the member whose turn it is can't get to, where
+another beside the same foe can be got to (`dsloader/foeways.py`), and the helper has them count as out of reach
+(`FOE_WAY`, 22409h and 25FB2h). The list lies in `CLICK_NEAR`, which is empty in a fight.
+
 ## The chance to hit before the attack
 
 ([In the features page](FEATURES.md#the-chance-to-hit-before-the-attack).)
@@ -1766,7 +1774,7 @@ A window's routine gets a key as an event of kind 6.
 - **A name being typed** ends with Escape, except on the creation screen, where Escape would leave without the character.
 
 **Clicks and Enters that do nothing** get a line in the log (`targeting.py`). It comes `QUIET` seconds after Enter, or after the attack pointer
-became the walk arrow, if there has been no step, blow or window since.
+became the walk arrow, if there has been no step or blow since and no window is up. (A window gone by then is the game's NO PATH FROM HERE.)
 
 **Spells that reached nobody** (Aid, Bless, a cone) get theirs from `unreached.py`.
 

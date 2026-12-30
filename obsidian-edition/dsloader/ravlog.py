@@ -26,7 +26,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import clicknear, aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import clicknear, foeways, aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ravpriest, ravview, ring, rings, \
     gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, unreached, usable, wallshade, weaponchoice
 
@@ -1918,6 +1918,7 @@ class RavDiceLog(dicelog.DiceLog):
         # never set in the new one: no ring for Tab or Alt after a restart. SL's attach makes its Rings anew)
         self._rings_on = self._red_at = self._gold = self._ring_tab = None
         self._click_near = clicknear.ClickNear()
+        self._foe_ways = foeways.FoeWays()
         # (and the dust's LIGHT: made for the old helper's count of palette changes, which the new one's may match,
         # so its DUST_ON was never set. The combat log's panel forgets its own in the base attach)
         self._dust_light = None
@@ -2350,6 +2351,7 @@ class RavDiceLog(dicelog.DiceLog):
         at = self._click_near_at()
         with self._writable([(at, clicknear.SIZE)]):
             self._click_near.update(self.game, at, now)
+            self._foe_ways.update(self.game, at, self._near_foes(self._foes))
 
     def _click_near_at(self) -> int:
         """Where DSCLOG2's CLICK_NEAR is (clicknear.py): in its far block, in RING_TAB's bytes past the things it reads."""

@@ -1004,13 +1004,6 @@ shop_front:
 ; Read the clock without disturbing the game's ES. MAP_FRESH gives the
 ; unsigned comparison used by the map keys, keeping AX for the key itself.
 %macro SHARED_key_clock 0
-map_fresh:
-        push ax
-        call bios_now
-        sub ax, [cs:map_tick]
-        cmp ax, L_FRESH
-        pop ax
-        ret
 bios_now:
         push es
         xor ax, ax
@@ -1021,7 +1014,8 @@ bios_now:
 %endmacro
 
 ; MAP_OPEN: ZF set while the map is on show with no window, talk or menu over it, by the game's own words, not by how long
-; ago its main loop ran: on a slow computer one pass lasts longer than L_FRESH, and F5 went to the game (#1915). Keeps all.
+; ago its main loop ran: with the computer busy one pass lasts longer than any few ticks, and F5 went to the game (#1915), and so
+; did Enter on a foe chosen with Tab, which then did nothing (#1946). Keeps all.
 %macro SHARED_map_open 0
 map_open:
         call on_map
@@ -1056,10 +1050,8 @@ map_key:
         je .ret
         mov byte [cs:overhead], 0
         jmp .ret
-.key:   call map_fresh
-        ja .up
-        call on_map
-        jne .ret
+.key:   call map_open
+        jne .up
         cmp bl, 'o'
         je .drop
         cmp byte [cs:mk_read], 0
@@ -4857,6 +4849,41 @@ KILL_DEAD equ 5                         ; (a creature's status from Dead on: nei
 ;   none the strength kept.
 FLESH_POWER equ 16                      ; (Flesh Armor among the powers, both games)
 FLESH_TABLE equ 7                       ; (the table's best: plate mail, AC 3)
+%macro SHARED_foe_ways 3
+; FOE_WAY_T: whoever is told to strike a foe further off walks to the free square beside it that is nearest in a straight line
+; (Shattered Lands 22339h, the sequel 25EE2h), whether or not there is a way to it: with that one shut in, the walk came to nothing
+; (NO PATH FROM HERE) though another square was open (#1946). The Loader lists the shut-in ones (foeways.py), and here they are as
+; good as out of reach. The list is in CLICK_NEAR (%3, in ES), which holds nothing else in a fight, past its count (0 then): whose
+; turn it is, then a foe, a column and a row each, four bytes, to a foe of FFFFh. In: AX how far the square (%1 its column, %2 its
+; row) is from the walker, [bp+6] the foe, [bp+0Ch] the walker, as map things. Out: AX the same, or FOE_WAY_NONE. All else kept.
+FOE_WAY_NONE  equ 0x7FFF
+foe_way_t:
+        push bx
+        mov bx, [es:%3 + 2]
+        cmp [bp + 0x0C], bx
+        jne %%kept
+        push cx
+        push dx
+        mov dx, %1
+        mov cx, %2
+        mov dh, cl
+        mov cx, [bp + 6]
+        mov bx, %3 + 4
+%%each: cmp word [es:bx], 0xFFFF
+        je %%done
+        cmp [es:bx], cx
+        jne %%next
+        cmp [es:bx + 2], dx
+        je %%shut
+%%next: add bx, 4
+        jmp %%each
+%%shut: mov ax, FOE_WAY_NONE
+%%done: pop dx
+        pop cx
+%%kept: pop bx
+        ret
+%endmacro
+
 %macro SHARED_flesh_armor 5
 flesh_next db 0                         ; (the strength for the next Flesh Armor put on)
 flesh_roll_t:

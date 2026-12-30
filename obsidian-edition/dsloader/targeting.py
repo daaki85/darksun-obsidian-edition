@@ -175,7 +175,7 @@ class Targeting:
     def _nothing_came(self, gd, tsr_hdr: int, turn: Optional[int], enemies: List[int], now: float,
                       shoots: Optional[Callable[[int, int], bool]]) -> List[str]:
         """The line for a blow that did nothing: Enter on the chosen enemy, or a click with the attack pointer on an enemy with no
-        way to it (the game then puts the walk arrow up, and nothing else), QUIET seconds with no step, blow or window since."""
+        way to it (the game then puts the walk arrow up, and nothing else), with no step or blow QUIET seconds later, and no window up then."""
         from . import hover
         seq, = struct.unpack("<H", gd.guest.read(tsr_hdr + TSR_ATTACK, 2))
         entered, self._attacks = self._attacks is not None and seq != self._attacks, seq
@@ -196,16 +196,18 @@ class Targeting:
             foe = self._under
         else:
             foe = None
-        if foe is not None and seen.on_map and (entered or self._struck is None):
+        if foe is not None and (entered or seen.on_map and self._struck is None):
             self._struck = now, turn, foe, self._mode or seen.mode, as_it_stands(gd, turn, foe)
         self._mode, self._under = seen.mode, hover.target(gd, seen, enemies)
         if self._struck is None:
             return []
         at, me, foe, mode, before = self._struck
-        if not seen.on_map or seen.mode == hover.LOOK or as_it_stands(gd, me, foe) != before:
+        if seen.mode == hover.LOOK or as_it_stands(gd, me, foe) != before:
             self._struck = None
         elif now - at > QUIET:
             self._struck = None
+            if not seen.on_map:  # (a window came. One gone by now is the game's NO PATH FROM HERE, up for a moment: issue 1946)
+                return []
             line = silent(gd, me, foe, mode, shoots is not None and shoots(me, foe))
             return [line] if line else []
         return []

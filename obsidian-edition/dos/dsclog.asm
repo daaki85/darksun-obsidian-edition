@@ -2300,6 +2300,7 @@ PICK_NEXT_SITE equ NS_IMAGE + 169 ; 85BEDh: CHOOSE A SPELL's LEVEL button, the p
 FLESH_ROLL_SITE equ NS_IMAGE + 170 ; 5D6F1h: a power check that worked, its d20 taken (FLESH_ROLL)
 FLESH_KEEP_SITE equ NS_IMAGE + 171 ; 5CE2Dh: a kept-up power put on again for a round (FLESH_KEEP)
 FLESH_LEVEL_SITE equ NS_IMAGE + 172 ; 7C650h: the AC routine, Flesh Armor's level (FLESH_LEVEL)
+FOE_WAY_SITE equ NS_IMAGE + 173 ; 22409h: a square beside a foe and how far it is, for the walk to strike the foe (FOE_WAY)
 DUAL_GEAR_SITE equ NS_IMAGE + 168 ; 86E8Ah: DUAL gave a character not yet played its new gear (DUAL_GEAR)
 probe_save_page:
         push bp
@@ -20659,6 +20660,7 @@ site_tab:
         site FLESH_ROLL_SITE, flesh_roll
         site FLESH_KEEP_SITE, flesh_keep
         site FLESH_LEVEL_SITE, flesh_level
+        site FOE_WAY_SITE, foe_way
 SITE_COUNT equ ($ - site_tab) / 2
 
 flesh_roll:                     ; (FLESH ARMOR's, the tail's: SHARED_flesh_armor)
@@ -20672,6 +20674,11 @@ flesh_keep:
 flesh_level:
         call tail_go
         dw flesh_level_far
+        iret
+foe_way:                        ; (22409h, over "mov [bp-8],ax"; the tail's: SHARED_foe_ways)
+        call tail_go
+        dw foe_way_far
+        mov [bp - 8], ax
         iret
 own_spells:                     ; (OWN SPELLS, the tail's)
         call tail_go
@@ -26928,18 +26935,16 @@ int16:
         add sp, 2
         iret
 
-; L_ON_MAP: ZF set if L is the Loader's, to hide or open the panel: the panel there and the map's
-; main loop run within the last BIOS tick or two (no game window, save name or menu waiting on keys:
-; the game menu's save name box keeps the map the screen on show, and its L was taken while the panel
-; was up, 2026-12-06); then the panel on screen (PANEL_LIVE), or off and the Loader there; registers
+; L_ON_MAP: ZF set if L is the Loader's, to hide or open the panel: the panel there and the map with
+; nothing over it (MAP_OPEN: no game window, save name or menu waiting on keys: the game menu's save
+; name box keeps the map the screen on show, and its L was taken while the panel was up, 2026-12-06); then the panel on screen (PANEL_LIVE), or off and the Loader there; registers
 ; kept
-L_FRESH    equ 2
 l_on_map:
         push ax
         cmp word [cs:panel_seg], 0
         je .no
-        call map_fresh
-        ja .no
+        call map_open
+        jne .no
         cmp byte [cs:panel_shown], 0
         je .off
         call panel_live
@@ -26955,11 +26960,11 @@ l_on_map:
         ret
 map_tick   dw 0
 
-; MAP_KEY: M on the map (its main loop run within the last tick or two, the map the screen on
+; MAP_KEY: M on the map (nothing over it: MAP_OPEN, the map the screen on
 ; show) made O, the game's key for its overhead map, and O there dropped (KEY_NONE, taken by OUR_KEY: M
 ; alone opens it); U and I there left as they are, the game's keys
 ; for the USE and inventory screens (each switches to the other on its own too); OVERHEAD then the
-; key's letter. The same key again with the map's loop not run since (that screen up; PANEL_TICK
+; key's letter. The same key again with that screen up (MAP_OPEN no more; PANEL_TICK
 ; clears OVERHEAD) made Escape, the key that closes it; U or I on the other screen of the two, left
 ; as it is, moves OVERHEAD to it, and any other key there clears it (V's screen, typing...): AX the
 ; key, changed or kept; others kept. (A peek and the read after it give the same: OVERHEAD changes
@@ -27000,8 +27005,8 @@ our_key:                                ; AX a key: CF set (and counted) if it i
         ret
 .tabs:  cmp word [cs:target_on], 0
         je .no
-        call map_fresh                  ; (not behind the game menu or a window: the map's loop stands still there)
-        ja .no
+        call map_open                   ; (not behind the game menu or a window)
+        jne .no
         cmp ax, KEY_TAB
         jne .back
         inc word [cs:tab_seq]
@@ -31646,6 +31651,14 @@ flesh_level_far:                        ; (FLESH_LEVEL, through TAIL_GO)
         call flesh_level_t
         retf
         SHARED_flesh_armor EFFECTS_FROM_DS, EFFECTS_OFF, EFFECTS_COUNT, FLESH_ARMOR_EFFECT, 138
+foe_way_far:                            ; (FOE_WAY, through TAIL_GO)
+        push es
+        push cs
+        pop es
+        call foe_way_t
+        pop es
+        retf
+        SHARED_foe_ways si, di, click_near
 ns_find_far:                      ; (NS_FIND, through TAIL_GO)
         call ns_find_t
         retf

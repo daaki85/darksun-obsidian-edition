@@ -226,6 +226,18 @@ class SilentTests(unittest.TestCase):
         self.assertEqual(self.tick(2), ["Jenna can't reach Guard 42 this turn"])
         self.assertEqual(self.tick(2), [])  # (once)
 
+    def test_the_games_own_words_come_and_go(self):
+        """NO PATH FROM HERE is up for a moment, and the map isn't the screen on show meanwhile: the reason still comes (#1946)."""
+        for before, after in ((2, 1), (1, 2)):
+            self.setUp()
+            self.gd.enter()
+            self.gd.pointer(on_map=before)
+            self.assertEqual(self.tick(), [])
+            self.gd.pointer(on_map=after)
+            self.assertEqual(self.tick(), [])
+            self.gd.pointer()
+            self.assertEqual(self.tick(2), ["Jenna can't reach Guard 42 this turn"])
+
     def test_the_long_way_round(self):
         """A foe down a corridor, a friend before it: Enter tells of the way round, and once more goes (2026-12-28)."""
         def told():

@@ -81,6 +81,7 @@ VEC_UNSEEN    equ 0xF6  ; UNSEEN (103EAh: the line test's clear line: no shot at
 VEC_FLESH_ROLL equ 0xF7 ; FLESH_ROLL (61E84h: a power check that worked: its d20 chooses Flesh Armor's armour)
 VEC_FLESH_KEEP equ 0xF8 ; FLESH_KEEP (619C0h: a kept-up power put on again for a round)
 VEC_FLESH_LEVEL equ 0xF9 ; FLESH_LEVEL (85CA6h: the AC routine, Flesh Armor's level)
+VEC_FOE_WAY   equ 0xFA  ; FOE_WAY (25FB2h: a square beside a foe and how far it is, for the walk to strike the foe)
 VEC_PICK_LIST equ 0xF1  ; PICK_LIST (93246h: CHOOSE A SPELL's page: none of a level the reader's INT has full)
 VEC_TWO_HANDED equ 0xE4 ; TWO_HANDED (77976h, 77A0Dh: an item type's two-handed bit in the inventory: not a half-giant's with RULE_HALF_GIANT)
 VEC_OFF_HAND  equ 0xE2  ; OFF_HAND (5CEE8h: the attacks a round stored: one in the off hand with RULE_TWO_WEAPONS)
@@ -25798,7 +25799,6 @@ PANEL_BYTES equ PANEL_W * PANEL_H_MOST
 PAGES_SEG  equ 0x0BF3           ; the page routines' segment (less the load segment: SL's 0980h)
 SHOWN_PAGE equ 0x118E           ; (in it) 1: A400h shown
 STATS_FRESH equ 91              ; BIOS ticks (5 seconds) the Loader may be silent
-L_FRESH    equ 2
 panel_shown db 0
 panel_pseg  dw 0
 panel_page  dw 0
@@ -26162,7 +26162,7 @@ panel_event:
 .ret:   ret
 
 ; PANEL_HERE: ZF set if the panel is on screen over the map (PANEL_SHOWN, MAP_OPEN), for a press on it. Not by how long ago the
-; map's loop ran: with the computer busy a pass takes longer than L_FRESH, and the press walked the party (Recompiled's #497).
+; map's loop ran: with the computer busy a pass takes longer than a few ticks, and the press walked the party (Recompiled's #497).
 ; Not SL's PANEL_LIVE page test (the page on show the one the panel was last drawn into): with a window ON_MAP is already
 ; clear, and on the map the test could only keep L and a click from a panel on screen (the owner's report in DOSBox-X: L
 ; didn't hide it, clicks went to the game). Registers kept.
@@ -26583,17 +26583,14 @@ our_key:                                ; AX a key: CF set (and counted) if it i
 .no:    clc
         ret
 
-; L_ON_MAP: ZF set if L is the Loader's, to hide or open the panel: the panel there, the map's main loop
-; run within the last BIOS tick or two (no window, save name or menu waiting on keys: the game menu's
-; save name box keeps the map the screen on show, and its L was taken while the panel was up,
-; 2026-12-06) and on the map; then the panel on screen, or off and the Loader there; registers kept
+; L_ON_MAP: ZF set if L is the Loader's, to hide or open the panel: the panel there and the map with
+; nothing over it (MAP_OPEN: no window, save name or menu waiting on keys: the game menu's save name
+; box keeps the map the screen on show, and its L was taken while the panel was up, 2026-12-06); then the panel on screen, or off and the Loader there; registers kept
 l_on_map:
         push ax
         cmp word [cs:panel_seg], 0
         je .no
-        call map_fresh
-        ja .no
-        call on_map
+        call map_open
         jne .no
         cmp byte [cs:panel_shown], 1    ; (0 or 1)
         je .out                         ; (on screen: ZF set)
@@ -30352,11 +30349,11 @@ shine_turn:
 sell_tick  dw 0                         ; tick of the S awaiting the next pass
 sell_asked dw 0                 ; (the SELL_SEQ shown or discarded)
 
-; MAP_KEY: (DSCLOG's) M on the map (its main loop run within the last tick or two, the map the screen on
+; MAP_KEY: (DSCLOG's) M on the map (nothing over it: MAP_OPEN, the map the screen on
 ; show) made O, the game's key for its overhead map, and O there dropped (KEY_NONE, taken by OUR_KEY: M
 ; alone opens it); U and I there left as they are, the game's keys for
 ; the USE and inventory screens (each switches to the other on its own too); OVERHEAD then the key's
-; letter. The same key again with the map's loop not run since (that screen up; PANEL_TICK clears
+; letter. The same key again with that screen up (MAP_OPEN no more; PANEL_TICK clears
 ; OVERHEAD) made Escape, the key that closes it; U or I on the other screen of the two, left as it is,
 ; moves OVERHEAD to it, and any other key there clears it (V's screen, typing...): AX the key, changed or
 ; kept; others kept. (A peek and the read after it give the same: OVERHEAD changes only on the read,
@@ -35011,7 +35008,20 @@ flesh_keep:
 flesh_level:
         push word flesh_level_far
         jmp tail_site
+foe_way:                                ; (25FB2h, over "mov dx,ax": SHARED_foe_ways)
+        push es
+        mov es, [cs:far_seg]
+        push word foe_way_far
+        jmp tail_site
 section tail
+foe_way_far:
+        push ax
+        call foe_way_t
+        mov dx, ax
+        pop ax
+        pop es
+        iret
+        SHARED_foe_ways di, [bp - 2], FAR_CLICK_NEAR
 flesh_roll_far:
         call flesh_roll_t
         iret
@@ -36640,6 +36650,7 @@ all_vectors:
         vector VEC_FLESH_ROLL, flesh_roll
         vector VEC_FLESH_KEEP, flesh_keep
         vector VEC_FLESH_LEVEL, flesh_level
+        vector VEC_FOE_WAY, foe_way
 VECTORS equ ($ - all_vectors) / 3
 
 ; ---- THE IMAGE'S PARTS: the segment (to IMAGE_END), the tail, the install; each a whole number of

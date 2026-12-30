@@ -1873,6 +1873,23 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, 0)
         self.assertEqual(struct.unpack("<HH", self.field(q.TSR_QS_SEQ, 4)), (1, 0))
 
+    def test_tab_and_enter_however_slow_the_map(self):
+        """Tab and Enter in a fight are the Loader's by the game's own word that nothing is over the map, not by how long ago
+        its loop ran: with the computer busy Enter went to the game, which does nothing with it (#1946)."""
+        scene, seqs = self.scene, []
+        scene.word("pointer_ds", GAME_DS)
+        scene.word("target_on", 1)
+        scene.word("hit_target", 9)
+        for age, loop, taken in ((0, 1, 1), (2, 1, 1), (3, 1, 1), (40, 1, 1), (0, 0, 0), (40, 0, 0)):
+            scene.word("map_tick", TICK - age)
+            scene.mu.mem_write(GAME_DS * 16 + 0x0BB6, struct.pack("<H", loop))  # (LOOP_ON)
+            for key, count in ((0x0F09, "tab_seq"), (0x0F00, "back_seq"), (0x1C0D, "attack_seq"), (0xE00D, "attack_seq")):
+                with self.subTest(age=age, loop=loop, key=hex(key)):
+                    scene.word(count, 0)
+                    scene.call("our_key", eax=key)
+                    self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, taken)
+                    self.assertEqual(struct.unpack("<H", scene.mu.mem_read(TSR * 16 + scene.sym[count], 2))[0], taken)
+
     def test_our_key_takes_all_while_spells_are_picked(self):
         """The mod's CHOOSE A SPELL at DONE (PICK_CAP set): Escape lost the new character."""
         scene = self.scene

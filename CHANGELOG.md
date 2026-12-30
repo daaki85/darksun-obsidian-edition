@@ -61,6 +61,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
+**Enter on a foe chosen with Tab** (branch `claude/enter-attacks-target`; issue 1946)
+
+- **Fixed: DSCLOG** (Shattered Lands): with the computer busy for a moment, Enter on a foe chosen with Tab went to the game, which does nothing
+  with it, and the fighter stood idle. The helper took Tab and Enter only when the map had been drawn within the last tenth of a second. It now
+  asks the game whether a window is up (`SHARED_map_open`). L, M, O, U and I are read the same way now, in both games.
+- **Fixed: the game** (both games): told to strike a foe further off, the game walks to the free square beside it that is nearest in a straight
+  line, and wrote NO PATH FROM HERE if nobody could get to that one. It now takes the nearest square there is a way to (`foeways.py`,
+  `SHARED_foe_ways`).
+- **Fixed: the combat log** (both games): the line that tells why Enter did nothing was sometimes missing after NO PATH FROM HERE.
+
 **A press on the combat log, and Prismatic Sphere's name** (branch `claude/log-press-and-sphere`; Recompiled's issue 497, issues 1939 and 1943)
 
 - **Fixed: DSCLOG2** (Wake of the Ravager): on a slow computer a press on the combat log could walk the party there, or spend movement in a fight. The
