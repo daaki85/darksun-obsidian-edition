@@ -119,7 +119,7 @@ class MirlonTests(unittest.TestCase):
 
     def test_every_change_is_in_and_fits(self):
         ops = {o.at: o.code for o in gpl.decode(self.made["GPL ", m.SCRIPT], self.fields)}
-        self.assertEqual({ops[at] for at in (*m.MENUS, *(at for at, _, _ in m.CHANGES))}, {m.GOTO})
+        self.assertEqual({ops[at] for at in (*m.MENUS, *m.LEADING_ENDS, *(at for at, _, _ in m.CHANGES))}, {m.GOTO})
 
     def test_told_of_the_death(self):
         """On the way or in his cell; he says nothing of it by himself."""
@@ -209,7 +209,8 @@ class MirlonTests(unittest.TestCase):
 
     def test_whose_gem(self):
         for flags, words in (((), "It was owned by a slave named Semyon -- he's chained up in the arena. It's probably still on his body."),
-                             *(((flag,), m.SEMYON_WAS) for flag in m.SEMYON_LOOSE)):
+                             ((semyon.PLACED, semyon.LEFT), m.SEMYON_BACK), ((semyon.PLACED, semyon.LEFT, semyon.DIED), m.SEMYON_GONE),
+                             *(((flag,), m.SEMYON_WAS) for flag in m.SEMYON_LOOSE if flag != semyon.PLACED)):
             with self.subTest(flags=flags):
                 run = self.run_(0x1219, flags=flags, dead=False)
                 self.assertEqual(" ".join(run.text.split()), words)
@@ -220,7 +221,7 @@ class MirlonTests(unittest.TestCase):
         self.assertFalse({m.MOURNED, m.GEM_BACK} & theirs)
 
     def test_lines_fit(self):
-        for line in (m.AFTER, m.GIVES_IT, m.HASNT_IT, m.NO_BRIBE, m.SEMYON_WAS):
+        for line in (m.AFTER, m.GIVES_IT, m.HASNT_IT, m.NO_BRIBE, m.SEMYON_WAS, m.SEMYON_BACK, m.SEMYON_GONE):
             self.assertLessEqual(len(line), 170)
             self.assertTrue(line.isascii())
         self.assertRegex(m.ASK_GEM, r"^  \S.{0,45}$")

@@ -70,7 +70,7 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **Fixed** (Shattered Lands): with Pehtucl dead, Mirlon led the party to the empty room and wandered off. He now finds him gone there, with the
   scene the game has for it, and stays; or the party tells him first ("Pehtucl is dead."). A party that gave him the gem can then have it back.
-  Asked whose the gem was, he no longer says that Semyon is chained in the arena once he isn't, only that he last saw him there.
+  Asked whose the gem was, he says that Semyon is back in the pens or dead, as Dinos does, or that he last saw him chained in the arena.
 - **Fixed** (both games): a person whose walk the party has blocked goes on after 4 game seconds, not 30.
 - **Fixed** (Shattered Lands): the gem given to Mirlon in his talk went into Merzol's pack.
 - **Dev**: `mirlon.py`, `stuckwalk.WAY_SHUT`. [Played](playtest/logs/2026-12-30-mirlon-after-pehtucl.md).

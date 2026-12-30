@@ -14,7 +14,9 @@ arena:
 
 He knows only what he has seen or been told (the writing guide's check 13; Daaki's, 2026-12-30): he learns of the death
 in the room, or from the party, whose menus with him have a reply for it, and till then he talks as the game has him.
-Of Semyon he says where he last saw him. The others in the pens have no way to know of either, and keep the game's words.
+Of Semyon he has heard what Dinos and the Trustee have (pensasks.py): that he is back in the pens, or died after it;
+otherwise he says where he last saw him. The others in the pens have no way to know of Pehtucl, and keep the
+game's words.
 
 The talk's own menu hands the gem to Merzol (object 180) instead of Mirlon (88); a slip, mended here.
 
@@ -27,7 +29,7 @@ from typing import Callable, Dict, Optional, Tuple
 
 from . import areastory, gpl, messengers
 from .kalzith import SPEAKS, _Script
-from .pensasks import FILLER, GIVE, GOTO, LONGEST, PARTY, PORTRAIT, TAKE
+from .pensasks import FILLER, GIVE, GOTO, LONGEST, PARTY, PORTRAIT, SEMYON_ALIVE, SEMYON_DEAD, TAKE
 from . import semyon
 
 SCRIPT = 143
@@ -57,6 +59,8 @@ ASK_GEM, LEAVE = "  You set us up! Give the gem back.", "Goodbye."
 GIVES_IT = "Take it! Take it! Just don't hurt me, please!"
 HASNT_IT = "I don't have it any more! I swear!"
 NO_BRIBE = "Keep it. There's nobody left to bribe."
+SEMYON_BACK = "It was owned by a slave named Semyon. They threw him back in the pens, so go ask him."
+SEMYON_GONE = "It was owned by a slave named Semyon. He's dead, from what I hear. Maybe he hid it somewhere."
 SEMYON_WAS = ("It was owned by a slave named Semyon. Last I saw him, he was chained up in the arena. "
               "He may still have it on him.")
 # (Semyon out of his chains: gone to the pens, in the party, off on his own, put in his pen; or dead)
@@ -183,30 +187,34 @@ def _talk(s: _Script, stock) -> None:
 CAN_TELL = [*gone(), "and", *_flag(OFFERED), "and", *_any(_flag(GEM_GIVEN), _flag(LEADS))]
 
 
-def _tells(s: _Script, menu: dict) -> None:
-    """MENU with the party's news of Pehtucl first, once he is dead: for a party that knows his name (OFFERED) and
-    that Mirlon has made his plan with."""
-    def news():
-        _finds_out(s)
-        _ends(s)
-    s.sub("reply told", news)
-    s.op(MENU, dict(menu, replies=[{"text": ("str", TELL), "goto": ("label", "reply told"), "if": ("expr", CAN_TELL),
+def _news(script: bytes) -> bytes:
+    """What the party's news of Pehtucl does, put after SCRIPT's end once for every menu that has the reply."""
+    s = _Script()
+    _finds_out(s)
+    _ends(s)
+    return script + s.bytes(base=len(script), end=False)
+
+
+def _tells(s: _Script, menu: dict, news: int) -> None:
+    """MENU with the party's news of Pehtucl first (done at NEWS), once he is dead: for a party that knows his name
+    (OFFERED) and that Mirlon has made his plan with."""
+    s.op(MENU, dict(menu, replies=[{"text": ("str", TELL), "goto": ("n", news), "if": ("expr", CAN_TELL),
                                     "before": [], "after": []}, *menu["replies"]]))
 
 
-def _told(script: bytes, ops, original: bytes, at: int) -> bytes:
+def _told(script: bytes, ops, original: bytes, at: int, news: int) -> bytes:
     """His menu AT with that reply."""
     menu = next((o.args[0] for o in ops if o.at == at and o.code == MENU), None)
-    return script if menu is None else _replaced(script, ops, original, at, 1, lambda s, stock: _tells(s, menu))
+    return script if menu is None else _replaced(script, ops, original, at, 1, lambda s, stock: _tells(s, menu, news))
 
 
-def _leading(s: _Script, stock) -> None:
+def _leading(s: _Script, stock, news: int) -> None:
     """Asked on the way, he says one line and the talk is over: with that news to give, a menu first."""
     def ours():
         s.op(SAY, ("n", SPEAKS), ("var", 134, 2))
         s.sub("reply bye", lambda: None)
         _tells(s, {"before": [], "title": ("var", 134, 1), "replies": [
-            {"text": ("str", LEAVE), "goto": ("label", "reply bye"), "if": ("n", 1), "before": [], "after": []}]})
+            {"text": ("str", LEAVE), "goto": ("label", "reply bye"), "if": ("n", 1), "before": [], "after": []}]}, news)
         s.clear()
         s.op(END)
     _branch(s, CAN_TELL, ours)
@@ -262,7 +270,10 @@ def _gem_dropped(s: _Script, stock) -> None:
 
 
 def _whose_gem(s: _Script, stock) -> None:
-    s.when(("expr", _any(*(_flag(f) for f in SEMYON_LOOSE))), lambda: s.say(SEMYON_WAS), stock)
+    def loose():
+        s.when(("expr", _any(*(_flag(f) for f in SEMYON_LOOSE))), lambda: s.say(SEMYON_WAS), stock)
+
+    s.when(SEMYON_ALIVE, lambda: s.say(SEMYON_BACK), lambda: s.when(SEMYON_DEAD, lambda: s.say(SEMYON_GONE), loose))
 
 
 def _to_mirlon(gem: int) -> Callable:
@@ -274,8 +285,9 @@ def _to_mirlon(gem: int) -> Callable:
 
 
 MENUS = (0x0571, 0x0797)  # his menus: before Kurzak's door, and in his cell
+LEADING_ENDS = (0x04EB, 0x051B)  # where his one line on the way ends the talk
 CHANGES = (  # (where in script 143, how many commands, what does them)
-    (0x0001, 1, _gem_dropped), (0x04A8, 1, _talk), (0x04EB, 1, _leading), (0x051B, 1, _leading),
+    (0x0001, 1, _gem_dropped), (0x04A8, 1, _talk),
     (0x102E, 1, _to_mirlon(GEMS[0])), (0x105D, 1, _to_mirlon(GEMS[1])), (0x121E, 2, _whose_gem),
     (0x1525, 1, _leads_on), (0x1599, 1, _stays), (0x1602, 1, _arrives), (0x1717, 1, _alarm))
 
@@ -287,8 +299,14 @@ def with_mirlon(script: bytes, field_types: bytes, original: bytes) -> bytes:
         return script
     for at, count, body in CHANGES:
         script = _replaced(script, ops, original, at, count, body)
+    if script == original:  # (not the game's script)
+        return script
+    news = len(script)
+    script = _news(script)
+    for at in LEADING_ENDS:
+        script = _replaced(script, ops, original, at, 1, lambda s, stock: _leading(s, stock, news))
     for at in MENUS:
-        script = _told(script, ops, original, at)
+        script = _told(script, ops, original, at, news)
     return script
 
 

@@ -24,7 +24,7 @@ alarm, Semyon back in the pens) and `pens-after-arena`. Flags and numbers were s
 **Recompiled**, 1920x1080, Daaki's save: the scene, the gem asked for and given back, and the line after it, all as in DOSBox. The way shut for 3
 seconds: on again 6.0 seconds after he stopped, with the 4 game seconds.
 
-**The lines again** (Daaki: "can the NPC know what they say?"). Nobody in the pens is told of Pehtucl's death or Semyon's fate by any script, so Dinos,
+**The lines again** (Daaki: "can the NPC know what they say?"). Nobody in the pens is told of Pehtucl's death by any script, so Dinos,
 Merzol, the Trustee and Semyon have the game's words back, and Mirlon learns of the death from his eyes or the party. The lines above that
 differ are gone. Recompiled, 1920x1080, Daaki's save, with the helper the program was built from (the scripts are this branch's):
 
@@ -33,7 +33,11 @@ differ are gone. Recompiled, 1920x1080, Daaki's save, with the helper the progra
 - Talked to again: "The templar owed me for saving his life. That's all it was!"
 - "Where's the gem?" with 512, 498 and 548 cleared and number 136 at 1: "... Last I saw him, he was chained up in the arena. He may still have it on him."
 
-Not played: the gem dropped on him once he knows (run in `test_mirlon.py`), and a person of Wake of the Ravager shut in by the party.
+- Daaki again: "He may know Semyon is back in the pens, no?" He may: Dinos and the Trustee do. Asked on the same save: "They threw him back in the pens, so
+  go ask him." The news, the scene and the gem played again after it, as
+  the scripts were put together anew: one copy of the news for all four menus, as four didn't fit.
+
+Not played: "He's dead, from what I hear." (Semyon dead after his return) and the gem dropped on him once he knows (run in `test_mirlon.py`), and a person of Wake of the Ravager shut in by the party.
 
 Learned: for a talk with somebody who walks, put the eye pointer up first (the game stands still), then read their square, then click.
 - After the scene his order is 17 (the stop): a trial of his walk needs the save loaded again. d.py's `load p1` left the game as it was here; F2, then
