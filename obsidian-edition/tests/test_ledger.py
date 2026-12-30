@@ -140,7 +140,8 @@ class LedgerTests(unittest.TestCase):
         ops = run(["Round 2: Jenna 32, Seneca 30", "Seneca's turn",
                    "Seneca hides in shadows: d100 = 56, needs 67 or less (57 +10 cloak) -> hidden",
                    "  Seneca moves silently: d100 = 21, needs 77 (67 +10 boots) or less -> unheard",
-                   "Arena Guard is killed", "XP: Seneca +120 (for Arena Guard 120)"])
+                   "Arena Guard is killed", "XP for Arena Guard (worth 120):",
+                   "  Seneca +132 XP (+12 bonus: Fighter, STR 18)"])
         self.assertTrue(text(ops[0]).startswith("── Round 2 · Jenna 32, Seneca 30 ─"))
         self.assertEqual(text(ops[1]), "▸ Seneca")
         self.assertEqual(text(ops[2]), "● Seneca hides in shadows — hidden\t\td100 56 vs 67 or less")
@@ -149,7 +150,9 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(text(ops[4]), "  Seneca moves silently — unheard\t\td100 21 vs 77 or less")
         self.assertIn("(67 +10 boots)", text(ops[5]))
         self.assertEqual(text(ops[6]), "  Arena Guard is killed")
-        self.assertEqual(ops[7].kind, ledger.PLAIN)
+        self.assertEqual(text(ops[7]), "  XP for Arena Guard (worth 120):")
+        self.assertEqual(text(ops[8]), "    Seneca +132 XP (+12 bonus: Fighter, STR 18)")
+        self.assertEqual((roles(ops[8])[" +132 XP"], roles(ops[8])[" (+12 bonus: Fighter, STR 18)"]), (ledger.NOTE, ledger.DIM))
 
     def test_dispel_magic_by_whose_effect_went(self):
         """Dispel Magic's "dispelled" by the party's side of it, not as a monster's success whoever lost
@@ -191,8 +194,8 @@ class LedgerTests(unittest.TestCase):
     def test_fight_summary(self):
         """The fight's summary: its head, and its members' lines with it (not hidden as working)."""
         ops = run(["Fight over: 2 rounds, 1 kill; the party dealt 28 damage and took 6",
-                   "    Seneca: 1 of 1 attacks hit, 21 dealt, 1 kill", "XP: Seneca +120", "    THAC0 19 = 12"])
-        self.assertEqual([o.kind for o in ops], [ledger.SUMMARY, ledger.SUMMARY, ledger.PLAIN, ledger.DETAIL])
+                   "    Seneca: 1 of 1 attacks hit, 21 dealt, 1 kill", "XP gained:", "  Seneca +120 XP", "    THAC0 19 = 12"])
+        self.assertEqual([o.kind for o in ops], [ledger.SUMMARY, ledger.SUMMARY, ledger.EVENT, ledger.EVENT, ledger.DETAIL])
         self.assertEqual(ops[0].pieces[0].role, ledger.NOTE)
         self.assertEqual(text(ops[1]), "  Seneca: 1 of 1 attacks hit, 21 dealt, 1 kill")
 

@@ -10,7 +10,7 @@ WORK=${PLAYTEST_WORK:-/tmp/playtest}; GAME=${DS_GAME:-$WORK/inst}
 # RECOMP_W x RECOMP_H and the grab cuts the frame off.
 TARGET=${PT_TARGET:-dosbox}; DSUN=${DSUN:-/home/user/darksun-recompiled/build/cmake/dsun}
 if [ "$TARGET" = recomp ]; then WINQ="--name Recompiled"; else WINQ="--class dosbox"; fi
-RECOMP_W=330; RECOMP_H=273
+RECOMP_W=${RECOMP_W:-330}; RECOMP_H=${RECOMP_H:-273}
 unframe() { if [ "$TARGET" = recomp ]; then convert png:- -gravity northwest -chop 5x28 -gravity southeast -chop 5x5 +repage png:-; else cat; fi; }
 grab320() { timeout 10 import -window "$1" png:- | unframe > "$2"; }
 # INSTALL: the owner's private repository of the installers and the walkthrough, checked out beside
