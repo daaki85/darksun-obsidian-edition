@@ -2697,8 +2697,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("question_left", 0x67FF4, bytes.fromhex("66ff3631149a0d06400183c4046a05660fb7"),
           bytes.fromhex("666a006a019a9107b80083c406" "e99c00" "ebee")),
 )
-from . import idle, speciesenemy  # noqa: E402  (their patches are made with Patch)
-PATCHES += idle.patches(True) + speciesenemy.patches(True)
+from . import idle, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
+PATCHES = psionicbook.laid_over(PATCHES + idle.patches(True) + speciesenemy.patches(True), psionicbook.WAKE)
 
 # The spell records' fixes: gamepatch's patch name -> (the sequel's DATA chunk, the field's offset).
 # Found by Shattered Lands' spell names (Ironskin is "Iron Skin" in the sequel, Turn Pebble into
@@ -2713,7 +2713,7 @@ SPELL_FIXES: Dict[str, Tuple[int, int]] = {
     "spell_turning_time": (46, 0x04), "spell_turning_rounds": (46, 0x07),
     "cause_fear_time": (124, 0x04), "quicksand_no_save": (202, 0x1F),
     "ironskin_per_level": (200, 0x1D), "pebble_damage": (53, 0x1C),
-    "psychic_crush_negates": (257, 0x12), "entangle_turn": (119, 0x04),
+    "psychic_crush_negates": (257, 0x12), "energy_containment_time": (242, 0x07), "entangle_turn": (119, 0x04),
     "meteors_count": (33, 0x00), "meteors_damage": (33, 0x1C), "flame_arrow_damage": (28, 0x1C),
     "hold_undead_three": (31, 0x00),
     "chill_touch_time": (3, 0x04), "rainbow_pattern_time": (49, 0x04), "stinking_cloud_dice": (22, 0x04),
@@ -2726,6 +2726,8 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # ... and one round of it, as there and in the book (+5h, the rounds a level): 1 a level and 1 more in the sequel, so a
     # 9th level druid's fire stood in the way for some six minutes after a fight (playtest 2026-12-27)
     "produce_fire_round": (180, 0x05, b"\x01", b"\x00"),
+    # Project Force: a save against breath weapon halves it (Shattered Lands' project_force_save; there was none here)
+    "project_force_breath": (237, 0x1F, b"\x00", b"\x81"),
     # Six spells cast beside the book (Daaki's choices of 2026-12-27; playtest/logs/2026-12-27-wake-spells-against-the-book.md).
     # Control Undead (wizard 7th): the undead were immune to it (+11h's 4), and it lasted for ever. Up to three undead (+0's
     # count, as Hold Undead's), 3d4 rounds + 1 a level, and only the undead (400h: PATCHES' undead_only)

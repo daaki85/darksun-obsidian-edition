@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, dataitems, game, gamepatch, gff, icons, idle, itemprices, launch, menuwindow, npcitems, picturelimit, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+from dsloader import art, dataitems, game, gamepatch, gff, icons, idle, itemprices, launch, menuwindow, npcitems, picturelimit, psionicbook, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -88,7 +88,7 @@ class TableTests(unittest.TestCase):
         self.assertEqual(own - {p.name for p in idle.patches(True)}, {"dual_spells", "view_dam_plus", "list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
                                "purchase_refused", "prayer_side", "strength_of_one_sheet", "strength_of_one_read", "strength_of_one_take", "fight_member_record", "hold_ends", "script_save_sign",
                                "sunray_saved", "magma_golem_fire",
-                               "suffocating_ends", "cr_thac0_clean", "discipline_own", "discipline_first", "discipline_down", "area_holds_ask", "area_holds_kind_2", "area_holds_which", "area_holds_kind_3", "area_holds_fight", "area_holds_done", "area_holds_state", "web_time", "web_time_entry", "power_on_self", "power_on_self_far", "charm_kept", "charm_asked", "charm_noted", "charmed_defeat", "fight_in_cloud_from", "weapon_cast_mark", "weapon_cast_script", "undead_hurt", "undead_only", "dust_case", "dust_ends", "script_harm_kept", "save_always_closed", "save_needs_room", "body_used", "bodies_kept", "one_reply_keys", "spell_words_frame", "spell_words_stay", "reply_numbers", "reply_number_keys", "look_box_keys", "look_box_hears", "field_escape", "field_escape_key", "field_escape_on", "defeat_keys", "swap_place", "roster_scroll", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "end_move_waits", "script_item_page", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
+                               "suffocating_ends", "cr_thac0_clean", "discipline_own", "discipline_first", "discipline_down", "area_holds_ask", "area_holds_kind_2", "area_holds_which", "area_holds_kind_3", "area_holds_fight", "area_holds_done", "area_holds_state", "web_time", "web_time_entry", "power_on_self", "power_on_self_far", *({p.name for p in psionicbook.WAKE} & {p.name for p in ravager.PATCHES} - {"psi_graft_jump"}), "charm_kept", "charm_asked", "charm_noted", "charmed_defeat", "fight_in_cloud_from", "weapon_cast_mark", "weapon_cast_script", "undead_hurt", "undead_only", "dust_case", "dust_ends", "script_harm_kept", "save_always_closed", "save_needs_room", "body_used", "bodies_kept", "one_reply_keys", "spell_words_frame", "spell_words_stay", "reply_numbers", "reply_number_keys", "look_box_keys", "look_box_hears", "field_escape", "field_escape_key", "field_escape_on", "defeat_keys", "swap_place", "roster_scroll", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "end_move_waits", "script_item_page", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
                                "light_swap_effect", "light_clear", "light_load", "light_draw", "light_draw_next",
@@ -135,7 +135,7 @@ class TableTests(unittest.TestCase):
                             "berserk_add", "berserk_end", "kill_share", "kill_paid", "kill_living", "mislead_no_effect", "cannot_move_name", "raise_fails_spelling", "ef_charges", "ef_icon", "size_pre", "box_picture_item", "box_picture_object",
                             "inventory_figure", "inventory_figure_load",
                             "creation_portrait", "creation_portrait_open", "small_figure"}
-                         | {"sheet_stride_%x" % at for at in ravager.SHEET_STRIDES}  # (the 48h sheet)
+                         | {"sheet_stride_%x" % at for at in ravager.SHEET_STRIDES if at not in (0x8614D, 0x86199)}  # (the 48h sheet; two in psionicbook's heal)
                          | {"sheet4_%x" % f[0] for f in ravager.SHEET4_FIELDS}  # (the summoned ally's sheet)
                          | {"xp_need_%x" % at for at in ravager.XP_READS}  # (DSCLOG2's own interrupts)
                          | {"item_name_%x" % at for at in ravager.NAME_READS}
@@ -2323,8 +2323,8 @@ class GameFileTests(unittest.TestCase):
         self.assertTrue({27, 58, 32, 1} <= marked)  # Fireball, Cone of Cold, Lightning Bolt, Burning Hands
         self.assertNotIn(30, marked)  # Hold Person
         self.assertEqual(ravager.spell_fixed(data, {ravager.DODGE_FIX})[0][places[27][1] + 0x11], 0)
-        p = next(p for p in ravager.PATCHES if p.name == "no_double")
-        self.assertEqual(open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()[p.offset - 0x0A:p.offset + 2],
+        # (the game's doubling, where Energy Containment's own is now: psionicbook, test_psionic_book.py)
+        self.assertEqual(open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()[0x66E59:0x66E65],
                          bytes.fromhex("f746f48600" "7408" "8a46fe" "d0e0"))
 
 

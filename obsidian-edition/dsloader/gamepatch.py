@@ -1473,6 +1473,10 @@ PATCHES = (
     Patch("ironskin_per_level", 0x4302D, bytes.fromhex("02"), bytes.fromhex("01")),
     # Psychic Crush (160): a save stops all its 1d8, as the Complete Psionics Handbook (p.76) has it, not half
     Patch("psychic_crush_negates", 0x43382, bytes.fromhex("40"), bytes.fromhex("c0")),
+    # Project Force (140): a save against breath weapon halves its harm (p. 41), where a save against spell
+    # stopped it all. Energy Containment (145): 10 rounds (its time's dice, 10 of 1 already, x a round), not for ever
+    Patch("project_force_save", 0x41F70 + 140 * 32 + 0x1F, bytes.fromhex("c0"), bytes.fromhex("81")),
+    Patch("energy_containment_time", 0x41F70 + 145 * 32 + 7, bytes.fromhex("f1d8"), bytes.fromhex("3c00")),
     # Entangle (73): the plants hold a creature that fails its save for 1 turn (10 rounds), the Player's
     # Handbook's (p.200), not 1 round: its time's dice 1d1 made 10d1
     Patch("entangle_turn", 0x42894, bytes.fromhex("11"), bytes.fromhex("1a")),
@@ -3059,8 +3063,8 @@ MENU_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith(
     ("menu_corner", "menu_frame", "menu_click", "menu_button_", "menu_map_")))
 
 
-from . import idle, speciesenemy  # noqa: E402  (their patches are made with Patch)
-PATCHES += idle.patches(False) + speciesenemy.patches(False)
+from . import idle, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
+PATCHES = psionicbook.laid_over(PATCHES + idle.patches(False) + speciesenemy.patches(False), psionicbook.SL)
 
 
 class PatchError(Exception):
@@ -3079,7 +3083,8 @@ SPELLS_MANUAL = ("bestow_curse_save", "bestow_curse_until_removed", "remove_curs
                  "bless_keeps_curse",
                  "flaming_sphere_negates", "grease_time", "grease_rounds", "solid_fog_time",
                  "solid_fog_rounds", "spell_turning_time", "spell_turning_rounds", "cause_fear_time",
-                 "quicksand_no_save", "psychic_crush_negates", "entangle_turn", "pebble_damage", "ironskin_charges", "ironskin_per_level",
+                 "quicksand_no_save", "psychic_crush_negates", "project_force_save",
+                 "energy_containment_time", "entangle_turn", "pebble_damage", "ironskin_charges", "ironskin_per_level",
                  "stinking_cloud_dice", "stinking_cloud_round", "chaos_int",
                  "classless_save_level", "color_spray_level", "hold_undead_level", "hold_undead_three",
                  "free_action_stuck", "free_action_loop", "free_action_word", "remove_paralysis_word",

@@ -43,6 +43,7 @@ NO_EFFECT = 240
 EFFECTS: Dict[str, object] = {
     "PARALYZED_EFFECT": 69, "PETRIFIED_EFFECT": 70, "MIRROR_EFFECT": 46, "AFRAID_EFFECT": 35, "ENLARGE_EFFECT": 32,
     "HASTED_EFFECT": 42, "SLOWED_EFFECT": 91, "FIRE_SHIELD_EFFECT": 38, "BLUR_EFFECT": 13,
+    "CONTROLLED_EFFECT": 20, "GRAFT_EFFECT": 106, "CONTROL_BODY_SPELL": 239, "DOMINATIONS": (255, 256),
     "BIOFEEDBACK_EFFECT": 8, "LOW_RESISTANCE_EFFECT": 61, "MIND_BAR_EFFECT": 64, "AFFINITY_EFFECT": 3, "BODY_WEAPONRY_EFFECT": 14,
     "EFFECT_BLESSED": 9, "EFFECT_BLIND": 10, "EFFECT_DETECT_INVIS": 25, "EFFECT_INVISIBLE": 53,
     "EFFECT_INVIS_UNDEAD": 54, "EFFECT_PROT_EVIL": 75, "EFFECT_PROT_COLD": 73, "EFFECT_PROT_FIRE": 77,
@@ -2535,6 +2536,8 @@ class RavDiceLog(dicelog.DiceLog):
         mine, theirs = g._effect_ids(attacker_combatant), g._effect_ids(target_combatant)
         parts = self._routine_parts(attacker_combatant, target_combatant, mode is not None and mode <= 1)
         parts += [(name, value) for eid, value, name in HIT_EFFECTS_RAV if eid in mine]
+        if g.effect_from(attacker_combatant, game.CONTROLLED_EFFECT, game.CONTROL_BODY_SPELL):
+            parts.append(("Control Body", game.CONTROL_BODY_TO_HIT))
         if BLURRY in theirs:
             parts.append(("target's Blurry", -2))
         if PRAYER in mine:

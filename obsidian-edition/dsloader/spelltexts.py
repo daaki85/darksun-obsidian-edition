@@ -134,8 +134,22 @@ MANUAL_TEXTS: Dict[int, str] = {
          "fail their save take 1 point and flee in fear for 2 rounds per level.",
     # (what the game does, and the Complete Psionics Handbook's: the maker uses no other power, anyone
     # else in it must beat the static)
-    171: "SYNAPTIC STATIC:  Others nearby must beat the psionicist in a contest to use psionics. The "
-         "psionicist can use no other power while it lasts.",
+    171: "SYNAPTIC STATIC:  Anyone within 90 yards, friends too, must beat the psionicist in a contest to use "
+         "psionics. The psionicist can use no other power.",
+    # (psionicbook: these powers by the Complete Psionics Handbook)
+    141: "PROJECT FORCE:  This ranged psychokinetic \"punch\" does 1 to 6 pts of damage, plus the AC of the "
+         "targeted creature. A save halves it.",
+    142: "BALLISTIC ATTACK:  Hurls a small object at one creature. It must roll to hit, and does 1 to 6 pts of "
+         "damage.",
+    144: "INERTIAL BARRIER:  Springy air guards all within 3 yards. Missiles, fire, acid, gas and some breath "
+         "weapons lose a roll of their own damage dice.",
+    146: "ENERGY CONTAINMENT:  For 10 rounds a save stops all damage from fire, cold and electricity, with the "
+         "roll doubled. A failed save halves it.",
+    147: "LIFE DRAINING:  Drains up to 6 hit points from another creature and heals the psionicist. Points left "
+         "over stay for an hour, up to 10 above full health.",
+    156: "GRAFT WEAPON:  Makes the weapon in the psionicist's hand part of the body: +1 to hit and +1 damage.",
+    168: "MIND BAR:  Stops 3 in 4 spells and powers on the psionicist's mind, such as charm, feeblemind and "
+         "domination.",
 }
 
 # Creature size as in AD&D (game.RULE_SIZE): the person spells don't take on a large target. And the

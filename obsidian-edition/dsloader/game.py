@@ -609,6 +609,9 @@ def duration_bonus(spell: int, rec: bytes) -> int:
 # blow; Cloudkill's bands; Cell Adjustment's 1d4
 FIRE_SHIELD_EFFECT, BLUR_EFFECT, BIOFEEDBACK_EFFECT, LOW_RESISTANCE_EFFECT = 20, 55, 4, 31
 FIRE_SHIELD_SAVE, BLUR_SAVE, BIOFEEDBACK_LESS, LOWER_RESISTANCE_BASE = 2, 1, 2, 30
+CONTROLLED_EFFECT, GRAFT_EFFECT = 10, 49  # (Control Body's, Domination's and Charm's; Graft Weapon's)
+CONTROL_BODY_SPELL, DOMINATIONS = 142, (158, 159)  # (Domination and Mass Domination)
+CONTROL_BODY_TO_HIT, GRAFT_DAMAGE = -6, 1  # (psionicbook's to_hit and graft)
 MIND_BAR_EFFECT = 32  # (Mind Bar's +75% magic resistance against mind-affecting spells)
 CLOUD_DIES, CLOUD_SAVES = 4, 5  # (under 4 levels no save; to 5 a failed save kills)
 MANUAL_DICE = {**{c: (6, 4) for c in range(1, 9)}, 9: (8, 6), 10: (8, 6), 11: (4, 6), 12: (6, 6),
@@ -837,7 +840,7 @@ EFFECT_RULES = {
     38: "AC -2 and +2 on saves against evil",
     40: "+3 on saves against fire spells, half damage from them",
     41: "+4 on saves against lightning spells, half damage from them",
-    45: "-1 on saves", 46: "AC 4 except from behind", 47: "-4 to hit, AC 4 worse", 49: "+1 to hit",
+    45: "-1 on saves", 46: "AC 4 except from behind", 47: "-4 to hit, AC 4 worse", 49: "+1 to hit and damage",
     52: "AC -7 against evil", 55: "attackers -2 to hit", 56: "armour AC at most 4, +3 on saves",
     57: "AC at most 6 - level/4, +1 on saves", 58: "AC -2", 59: "AC at most 10 - level, or by the power check without psionicist levels",
     60: "AC 5, 1 better per 3 caster levels above 5", 63: "STR 24 (higher kept)",
@@ -850,12 +853,14 @@ EFFECT_RULES = {
     STINK_EFFECT: "-2 to hit (a staff sling's stinkpot)",
     73: "+1 to hit and saves for the caster's side, -1 for the other",
     # what the game's turn, movement, casting and damage code does with the rest
-    28: "missile attacks miss it", 37: "no damage from fire, cold, electricity or magic alone",
-    30: "its keeper can use no psionic powers; anyone else must beat the static to use one",
+    28: "missile attacks miss it (Inertial Barrier: missiles, fire, acid, gas and some breath weapons lose a roll of "
+        "their own dice, for everyone within 3 yards)",
+    37: "saves against fire, cold and electricity roll a doubled d20: no damage if made, half if failed",
+    30: "its keeper can use no psionic powers; anyone else within 90 yards must beat the static to use one",
     1: "2d4 acid damage each round",
     3: "fights for a side picked at random each turn; can't cast spells",
     9: "ends fear, and the next fear fails (which ends it); +4 on saves against fear spells",
-    10: "joins the caster's side, the computer controlling it",
+    10: "joins the caster's side, the computer controlling it (-6 to hit under Control Body)",
     11: "each turn a d10: 1 runs off, 2-6 does nothing, 7-9 fights for a random side, 10 acts normally",
     17: "the computer controls it; can't attack or cast spells (undead are immune; Bravery stops it)",
     18: "whoever hits the wearer has Cause Fear cast on them (once)",
@@ -885,7 +890,8 @@ EFFECT_RULES = {
     42: "one undead's draining touch: a save against paralysis/poison/death stops it (and the undead takes 2d6)",
     # psionic powers' effects
     31: "magic resistance halved",
-    32: "+75% magic resistance against mind-affecting spells (charms, holds, fear, confusion...)",
+    32: "+75% magic resistance against mind-affecting spells (charms, holds, fear, confusion...) and "
+        "Domination",
     61: "unarmed attacks do at least 1d10",
     62: "unarmed attacks cut for 2d4, 1d6+1 on a large target (the arm a broadsword)",
 }
@@ -1860,6 +1866,15 @@ class GameData:
             return []
         data = self.guest.read((self.load_seg + EFFECTS_SEG) * 16 + EFFECTS_OFF, count * 10)
         return [Effect(*struct.unpack_from("<hh", data, i * 10), data[i * 10 + 6]) for i in range(count)]
+
+    def effect_from(self, combatant: int, effect: int, spell: int) -> bool:
+        """Whether COMBATANT has the effect EFFECT from the spell or power SPELL (its record's +4)."""
+        count = self._word(EFFECT_COUNT)
+        if not 0 <= count <= 400:
+            return False
+        data = self.guest.read((self.load_seg + EFFECTS_SEG) * 16 + EFFECTS_OFF, count * 10)
+        return any(struct.unpack_from("<h", data, at)[0] == combatant and data[at + 6] == effect
+                   and struct.unpack_from("<h", data, at + 4)[0] == spell for at in range(0, count * 10, 10))
 
     def helpless(self, combatant: int) -> Optional[str]:
         """Why COMBATANT is helpless to the game, or None: Paralyzed (its effects' bitset, 76944h,
@@ -2846,6 +2861,8 @@ class GameData:
         mine = self._mine(creature, self.effects())
         ids = {e.id for e in mine}
         common = [(EFFECT_NAMES[eid], n) for eid, n in HIT_EFFECTS if eid in ids]
+        if any(self.effect_from(e.owner, CONTROLLED_EFFECT, CONTROL_BODY_SPELL) for e in mine if e.id == CONTROLLED_EFFECT):
+            common.append(("Control Body", CONTROL_BODY_TO_HIT))
         prayer = self._prayer(creature, mine)
         if prayer is not None:
             common.append(("Prayer", prayer))

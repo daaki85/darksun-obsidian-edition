@@ -12165,7 +12165,8 @@ th_cast:
         pop bx
         pop ax
         ret
-th_missiles db 18, 53, 121, 169, 33              ; Acid Arrow, Pebble to Boulder, Magic Stone, Condense, Minute Meteors
+th_missiles db 18, 53, 121, 169, 33, 238         ; Acid Arrow, Pebble to Boulder, Magic Stone, Condense, Minute Meteors,
+                                                 ;   Ballistic Attack
 th_touches  db 3, 10, 38, 118, 149, 171, 179, 195 ; Chill Touch, Shocking Grasp, Vampiric Touch, Cause Light
 TH_SPELLS equ $ - th_missiles                     ;   Wounds, Cause Disease, Cause Serious, Poison, Cause Critical
 th_call   dw 0, 0

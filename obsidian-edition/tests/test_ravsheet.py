@@ -105,6 +105,9 @@ def run_code(code: bytes, **regs):
     return mu
 
 
+REWRITTEN = {0x8614D, 0x86199}  # (in the healing routine, shorter now: psionicbook's heal reads 48h another way)
+
+
 @unittest.skipIf(Uc is None, "needs unicorn")
 class SheetPatchShapeTests(unittest.TestCase):
     """Each kind of the 48h sheet's patches, its replacement run: the stride, the party's loop, the
@@ -112,7 +115,7 @@ class SheetPatchShapeTests(unittest.TestCase):
 
     def test_strides(self):
         """imul ax,ax,48h and imul dx,dx,48h: sheet N's offset, each register its own."""
-        kinds = {PATCHES["sheet_stride_%x" % at].replacement for at in ravager.SHEET_STRIDES}
+        kinds = {PATCHES["sheet_stride_%x" % at].replacement for at in ravager.SHEET_STRIDES if at not in REWRITTEN}
         self.assertEqual(kinds, {bytes.fromhex("6bc048"), bytes.fromhex("6bd248")})
         for n in (0, 1, 4, 16):
             mu = run_code(bytes.fromhex("6bc048"), ax=n, dx=0x1234)
@@ -188,7 +191,7 @@ class StrideScanTests(unittest.TestCase):
     def test_no_42h_stride_left(self):
         self.assertEqual(self.strides(self.exe, 0x42), list(ravager.SHEET_STRIDES))
         self.assertEqual(self.strides(self.patched, 0x42), [])
-        self.assertEqual(self.strides(self.patched, 0x48), list(ravager.SHEET_STRIDES))
+        self.assertEqual(self.strides(self.patched, 0x48), [at for at in ravager.SHEET_STRIDES if at not in REWRITTEN])
         self.assertEqual(self.strides(self.exe, 0x48), [])  # (none of the game's own)
         # (nor any imul of 42h at all, register or memory, byte or word immediate)
         self.assertEqual(len(re.findall(rb"\x6b[\x00-\xff]\x42", self.patched[0x5200:])) -

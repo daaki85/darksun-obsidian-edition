@@ -137,6 +137,10 @@ DEFENCE_SECOND_RETURN = (bytes.fromhex("83c4045a3bd07d05"), bytes.fromhex("83c40
 DEFENCE_MODE_LOCAL, DEFENCE_COST_LOCAL, DEFENCE_NONE = -2, -4, 0xFFFF
 # ... and in the routine that adds up a spell's damage dice
 SPELL_DAMAGE_RETURN = bytes.fromhex("83c4045a03d0")
+# ... Inertial Barrier's own roll of the attacker's dice (psionicbook): a shot's in the damage routine's frame (the
+# target its +0Ah), a spell's in the dice routine's, whose stack then holds the target and barrier_call's return IP
+BARRIER_SHOT_RETURN = bytes.fromhex("83c40629c67902")
+BARRIER_BACK = (0x79D33 - 0x78BA0, 0x835FD - 0x83400)
 # ... and in the routine that works out a spell's duration (its arguments: spell, caster level);
 # the dice are often NdS with S = 1, a fixed number
 SPELL_DURATION_RETURN = bytes.fromhex("83c406660fbfc0665a66")
@@ -5083,6 +5087,8 @@ class DiceLog:
         for eid, value in ((7, 1), (12, -1), (47, -4), (49, 1)):  # (Fogbolt's below, with Blur)
             if on(attacker_combatant, eid):
                 parts.append((EFFECT_NAMES[eid], value))
+        if g.effect_from(attacker_combatant, game.CONTROLLED_EFFECT, game.CONTROL_BODY_SPELL):
+            parts.append(("Control Body", game.CONTROL_BODY_TO_HIT))
         if on(target_combatant, 55):
             parts.append(("target's Blur", -2))
         if self._halfling_shot(attacker, mode, item_type, e):
@@ -5168,6 +5174,12 @@ class DiceLog:
         self._dice_at.pop(key, None)
         faces_text = "[" + " + ".join(map(str, faces)) + "]"
         if not weapon:
+            shot = e.parent_code.startswith(BARRIER_SHOT_RETURN)
+            if shot or e.parent_code.startswith(SPELL_DAMAGE_RETURN) and e.parent_arg(0x0E) in BARRIER_BACK:
+                target = e.parent_arg(0x0A if shot else 0x0C)
+                return self.flush(now, force=True) + [
+                    f"    Inertial Barrier around {self._name(target)}: {count}d{sides} = {faces_text} = {sum(faces)} "
+                    "off the damage"]
             if count == 1 and sides == 20 and (e.parent_code.startswith(TURN_ROLL_RETURN) or self._overlay_turn(e)):
                 return self._turn_undead(e, faces[0], now)
             if count == 1 and sides == 20 and self._is_save_roll(e):
@@ -5391,6 +5403,9 @@ class DiceLog:
                 else:  # (32-bit idiv: toward 0)
                     total = int(total * percent / 100)
                     steps = f"({steps}) x{percent}% Enlarge (level {level})"
+            if any(x.owner == e.parent_arg(0x18) and x.id == game.GRAFT_EFFECT for x in g.effects()):
+                total += game.GRAFT_DAMAGE
+                steps += f" {signed(game.GRAFT_DAMAGE)} Graft Weapon"
         # a backstab (a thief attacking from right behind, see the THAC0 line) multiplies the
         # weapon's dice, the rest added once, on the attacker's first attack of the round: x2, x3
         # from thief level 5, x4 from 9, x5 from 13 (RULE_BACKSTAB, DSCLOG's STAB_TIMES; the game
@@ -6253,11 +6268,10 @@ class DiceLog:
         return [f"{head}{rolls}, both need {need} -> {'resisted' if roll > attack else 'not resisted'}"]
 
     def _static_check(self, e: Entry, second: int) -> List[str]:
-        """Someone else's Synaptic Static against a power: the user's d20 (the first) over its
-        number ([BP-8]: the game means the power's score, but its ability is read and dropped, so
-        it is the user's own number for the power, 1 for a monster) disrupts it; else the Static's
-        keeper ([BP-4]) rolls at or under its own Static score ([BP-6]) and no lower than the first
-        to disrupt it. Otherwise the power check follows."""
+        """A Synaptic Static against a power: the user's d20 (the first) over its power's score ([BP-8]) disrupts
+        it; else the Static's keeper ([BP-4]) rolls at or under its own Static score ([BP-6], 2 or 5 less
+        past 20 or 50 yards: psionicbook's static) and no lower than the first to disrupt it. Otherwise the
+        power check follows."""
         first = self._static_rolls.pop((e.ss, e.parent_bp), None)
         who, power = e.parent_arg(6), e.parent_arg(8)
         keeper, against, holds = e.parent_local(-4), e.parent_local(-6), e.parent_local(-8)
@@ -6515,6 +6529,9 @@ class DiceLog:
         # the game's rules (its routine at 7A4A1h): Mind Bar +75 against mind-affecting spells,
         # then Lower Resistance halves it
         on = {x.id for x in g.effects() if x.owner == target}
+        if game.MIND_BAR_EFFECT in on and spell in game.DOMINATIONS:  # (a power: no other resistance to it)
+            return [f"{g.combatant_name(target)}'s Mind Bar stops {MIND_BAR_RESISTANCE} in 100 against "
+                    f"{g.spell_name(spell)}: d100 = {roll} -> {'stopped' if roll < MIND_BAR_RESISTANCE else 'not stopped'}"]
         if game.MIND_BAR_EFFECT in on and g.mind_affecting(spell):
             resistance += MIND_BAR_RESISTANCE
             how.append(f"+{MIND_BAR_RESISTANCE} Mind Bar")
