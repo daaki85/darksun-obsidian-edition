@@ -30,6 +30,7 @@ DOT = " · "
 ARROW = "→"
 MINUS = "−"
 RULE_TAIL = 24  # (the round's rule after its text, in characters)
+FIGHT_HEADS = "Fight over", "Fight lost, with the whole party down"  # (a fight's summary, fighttally.py: its first words, by lost)
 KEEP = 40  # rows a slot waits for its fill before it is given up
 
 
@@ -188,10 +189,11 @@ class Ledger:
 
     def _line(self, line: str) -> List[Op]:
         text = line.strip()
-        if line.startswith("Fight over: "):
+        head = next((h for h in FIGHT_HEADS if line.startswith(h + ": ")), None)
+        if head:
             self._summary = True
             self._slots.clear()
-            return [Row(SUMMARY, (Piece("Fight over", NOTE), Piece(": " + line[len("Fight over: "):], BODY)))]
+            return [Row(SUMMARY, (Piece(head, NOTE), Piece(line[len(head):], BODY)))]
         if self._summary and line.startswith("    "):
             return [Row(SUMMARY, (Piece("  " + text, BODY),))]
         self._summary = False

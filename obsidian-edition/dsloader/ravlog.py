@@ -167,7 +167,7 @@ ADDRESSES: Dict[str, object] = {
     # a fight on: the game's flag, a byte at DS:13FAh in the sequel (16 uses of SL's word at 1168h matched by
     # their code: "cmp byte [13FAh],0"; RavGameData reads the byte), and the fight's state at 3C10h:19h
     # (the main loop's "mov ax,3C10h / mov es,ax / cmp word es:[19h],0", SL's 377Eh)
-    "IN_COMBAT": 0x13FA, "FIGHT_STATE_FROM_DS": ravager.DGROUP - 0x3C10,
+    "IN_COMBAT": 0x13FA, "PARTY_LOST": 0x13FB, "FIGHT_STATE_FROM_DS": ravager.DGROUP - 0x3C10,
     # a creature's status (+14h) by name: the sequel's names, in its own order (the far pointers at
     # DS:1463h to "New" ... "Gone", 2026-11-25): Animated and Petrified before Dead (SL's Dead 5, Animated 6,
     # Petrified 7); the dice log's and psiblast's words for one
@@ -1175,6 +1175,10 @@ class RavGameData(game.GameData):
         """SL's, the game's flag read as the byte it is in the sequel (DS:13FAh, IN_COMBAT)."""
         return self.guest.read(self.ds * 16 + game.IN_COMBAT, 1)[0] != 0 and self.fight_on()
 
+    def party_lost(self) -> bool:
+        """SL's, a byte in the sequel (DS:13FBh)."""
+        return self.guest.read(self.ds * 16 + game.PARTY_LOST, 1)[0] != 0
+
     @rules.setter
     def rules(self, value: int) -> None:  # (the Loader's settings name SL's rules: the sequel's ported ones)
         self._rules = value & ravager.RULES_PORTED
@@ -1402,6 +1406,9 @@ class RavGameData(game.GameData):
     def side_of(self, rec: bytes) -> Optional[int]:
         side = super().side_of(rec)
         return 0 if side == MC_SUMMONS else side
+
+    def is_foe(self, rec: bytes) -> bool:
+        return len(rec) > game.CREATURE_SIDE and rec[game.CREATURE_SIDE] in SIDES_FOES
 
     def _ability(self, creature: int, n: int) -> int:
         rec = self.creature(creature)
@@ -1796,6 +1803,7 @@ PANEL_H_MOST = 130  # (DSCLOG2's PANEL_H_MOST: the picture's rows at most)
 
 
 MISLEAD_DOUBLE = 4  # (its creature, as every wizard's summons: DSCLOG2's HS_SUMMONED)
+SIDES_FOES = range(7, 12)  # (as the game's test for a fight's end: dos/rav_charmed_defeat.asm)
 MASS_CHARM, MC_SUMMONS = 94, 4  # (Mass Charm's spell; the party's summons' side: DSCLOG2's MC_FRIEND)
 
 
