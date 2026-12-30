@@ -462,12 +462,13 @@ their hands, and they treat it like one.
 
 ### Ranger
 
-*d10 · STR, DEX, WIS · not dwarf or mul · good alignment*
+*d10 · STR, DEX, WIS · elf, half-elf, half-giant, halfling, human, thri-kreen · good
+alignment*
 
-**How it plays.** A warrior of the wastes, expert with the bow and one other weapon. In light armour they can fight with
-two weapons at no penalty. They hide, move silently and strike from behind, but hide only half as well indoors. They
-have +4 to hit one kind of foe, and priest spells from 8th level. Any armour. Any weapon but the double spear and
-trikal.
+**How it plays.** A warrior of the wastes, expert with the bow and with one other weapon you choose. Rangers
+can fight with two weapons at no penalty in light armour. They hide, move silently and strike from behind,
+but indoors they hide only half as well. They learn priest spells from 8th level and have +4 to hit one kind of foe. Any armour,
+and any weapon but the double spear and trikal.
 
 **As you gain levels.** With one class, a ranger can reach level 10 in Shattered Lands and level 26 in Wake of the Ravager. You [hide and move
 silently](PLAYER-GUIDE.md#hiding-in-shadows) better at every level up to 17, as well as a thief of the same level.
@@ -747,12 +748,12 @@ deadly with a weapon as any soldier. Their prayers are fewer for it.
 
 ### Druid
 
-*d8 · WIS, CHA · not dwarf, elf or half-giant · true neutral*
+*d8 · WIS, CHA · half-elf, halfling, human, mul, thri-kreen · true neutral*
 
-**How it plays.** A priest of the land and one element, with more common priest spells than a cleric. They have +2 on
-saves against fire and electricity. They reach 7th level first, and can then [change into a
-beast](PLAYER-GUIDE.md#shapeshift) three times a day. No shield, and no armour but magic robes. Any weapon but the
-double spear, trikal, great axe and two-handed sword.
+**How it plays.** A priest of the land and one element, with more of the common priest spells than a cleric
+has. Druids reach 7th level before any other class. They have +2 on saves against fire and electricity.
+From 7th level they can [change into a beast](PLAYER-GUIDE.md#shapeshift) in a fight, three times a day. No
+shield, and no armour except magic robes. Any weapon but the double spear, trikal, great axe and two-handed sword.
 
 **As you gain levels.** With one class, a druid can reach level 12 in Shattered Lands and level 20 in Wake of the Ravager. At nearly every new
 level up to 15 you can [cast more often](MAGIC.md#spell-slots).

@@ -67,13 +67,6 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Docs**: the uninstall steps name the files that hold custom items. Spoiler warnings stand before the pictures and lists they are about. The table of
   where the mod's weapons are in Wake is on the items page, and DOSBox-X's link goes to its downloads.
 
-**Each class's highest level on the creation screen** (both games, wide view, branch `claude/manual-review-3-0-5`)
-
-- **New**: the panel beside the class list ends with the highest level a character of that class alone can reach, such as "Highest level: 10, or 30 in Wake
-  of the Ravager." It is worked out from the XP tables and the two games' limits (`creationinfo.highest_level`).
-- **Fix**: the druid's and the ranger's panels had grown too tall, and would have lost their last sentence. Their texts are shorter, and
-  `test_creation_panel_fit` now measures the classes too.
-
 **Each class's levels in the manual** (both games, branch `claude/class-level-tables`; Daaki's ask, "it should show the classes leveling progression")
 
 - **Docs**: every class on the characters page has a table of its levels: XP, THAC0, attacks, better saves, weapon specs, spell levels and what else is

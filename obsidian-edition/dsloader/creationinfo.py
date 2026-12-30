@@ -32,7 +32,7 @@ import os
 import re
 from typing import Dict, List, Optional, Tuple
 
-from . import game, kitpages, ravager, tables
+from . import game, kitpages
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # What the game's letters lack, in the panel's ASCII
@@ -85,13 +85,6 @@ def _rows(lines: List[str]) -> Dict[str, List[str]]:
     return rows
 
 
-def highest_level(name: str) -> str:
-    """The highest level a character of the class NAME alone reaches in each game, by its limit of XP. (In "need", which
-    the panel keeps whole: a long "text" gives up its last sentences there.)"""
-    sl, wake = (sum(xp <= cap for xp in tables.RAV_XP[name.lower()]) for cap in (game.XP_CAP, ravager.RAV_XP_CAP))
-    return f"Highest level: {sl}, or {wake} in Wake of the Ravager."
-
-
 def entries(characters: Optional[str] = None, kits_md: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
     """[(key, {title, text, need, gives, costs}), ...] for every creation class and every kit."""
     with open(characters or os.path.join(HERE, "CHARACTERS.md"), encoding="utf-8") as f:
@@ -109,7 +102,7 @@ def entries(characters: Optional[str] = None, kits_md: Optional[str] = None) -> 
         plays = next(p for p in paras if p.startswith("**How it plays.**"))
         out.append(("class %d" % cls, {
             "title": name, "text": plain(plays[len("**How it plays.**"):]),
-            "need": plain("; ".join(need) + "; hit die " + fields[0]) + ". " + highest_level(name)}))
+            "need": plain("; ".join(need) + "; hit die " + fields[0])}))
         if "**Kits.**" in body:
             for p in _paragraphs(body[body.index("**Kits.**") + 1:]):
                 m = re.match(r"\*([^*]+)\.\* (.*)", p)
