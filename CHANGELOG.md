@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+## Unreleased (branch `obsidian-edition`)
+
+**The manual's pictures of the weapon window** (branch `claude/weapon-window-pictures`; Daaki's question, 2026-12-30)
+
+- **Docs:** `weapon-of-choice.png`, `weapon-picker-options.png` and `creation-weapons.png` taken again. The old ones, of 2026-12-27, had the words
+  three rows lower, close to the buttons, as the window was before 3.0.4. No change to the games.
+
 ## Pull request #2005 ([merged 2026-12-30](https://github.com/daaki85/darksun-obsidian-edition/pull/2005))
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
