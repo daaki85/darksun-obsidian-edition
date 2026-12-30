@@ -21,7 +21,8 @@ class CreationInfo(unittest.TestCase):
         for cls, name in game.CREATION_CLASS_NAMES.items():
             entry = self.entries["class %d" % cls]
             self.assertEqual(entry["title"], name)
-            self.assertTrue(entry["text"] and entry["need"].endswith(("d4", "d6", "d8", "d10")))
+            self.assertTrue(entry["text"] and re.search(r"hit die d(4|6|8|10)\. Highest level: \d+, or \d+ in Wake of the Ravager\.$",
+                                                             entry["need"]))
         kits = [e for k, e in self.entries.items() if k.startswith("kit ")]
         self.assertEqual(len(kits), sum(len(n) for n in kitpages.KITS.values()))
         for e in kits:
