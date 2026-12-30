@@ -49,3 +49,8 @@ the soldiers' house (`ravager-after-ambush`, then `startat.py --rav 0x32 94 8`).
 - Left as it is: a drain of 1 by someone with CON 20 or more reads "regenerates 1 HP" in the log.
 - **A watch on a value**: `gdb -p PID`, `watch *(short*)ADDRESS` (the memory's base from `live.py`'s `g.base` plus the linear address), with `bt`
   in its commands. The program's functions carry their addresses in their names.
+- **Mind Bar at 75** (Codex's review of PR 1941): both games resist on a d100 under the number, so 75 stopped 74 in 100. The code asks for 76 now.
+  Played again: Shattered Lands in DOSBox stopped Domination on 47, 29, 4 and 43, and 81 got through. Wake of the Ravager on Recompiled stopped
+  it on 14, 48, 44, 43, 47, 57 and 12, and 92 got through. Rolls of 75 and 76 were run through both programs' code in the emulator (`test_mind_bar_rolls`).
+- The wide view no longer moves by itself: a target off the screen needs H, or Center in the game menu, before the aim. A tool that reads the
+  program's symbols needs a new `nm` listing after each build ("target off screen 1 1" was an old one).
