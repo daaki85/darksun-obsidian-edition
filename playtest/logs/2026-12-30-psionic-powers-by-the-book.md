@@ -25,6 +25,10 @@ the soldiers' house (`ravager-after-ambush`, then `startat.py --rav 0x32 94 8`).
 - The dice log missed the barrier's roll when the call back crossed two overlays (the overlay manager's stub, `CD 3F`).
 - Project Force's save used the column for petrification in Shattered Lands. That game turns the spell's save kind into a column with a table at
   DS:1E75h, and none of its kinds gave breath: kind 2 does now.
+- An older drain's extra hit points came again with each later one: 230 of 250 and a 4 gave 237 (the 3 of the drain before). After a
+  spell's case the game gives what every Extra Hit Points effect on the target is worth, new or not. A watch on the hit points' word in
+  gdb, on Recompiled, named the routine. Now it is asked for only when a drain gave some.
+- The extra hit points stayed after the hour: only Aid's went. The helper takes Life Draining's off too.
 - A second drain put a new effect in the old one's place, so 256 hit points became 252: adding this effect makes the hit points the most plus its
   amount. The amount holds what was over already now, up to 10.
 - The sequel's names for these effects are different, so its log said nothing about what they do (`ravlog.SAME_EFFECTS`).
@@ -38,3 +42,7 @@ the soldiers' house (`ravager-after-ambush`, then `startat.py --rav 0x32 94 8`).
 - Shattered Lands on Recompiled, 1920x1080, with the last build: Energy Containment lasts 10 rounds, and Seneca at 19 of 21 drained 6 from an
   Arena Guard: 25 of 21 (2 heal, 4 are extra). After a second drain in DOSBox: 26 of 28 and a 4 gave 30, then a 1 gave 31.
 - A click on an effect's picture on the Effects screen ends that effect.
+- After both changes, Shattered Lands on Recompiled, Jenna with 24 hit points: 22 and a 3 is 25 (1 extra). 15 and a 5 is 20 with that effect on.
+  25 and a 4 is 29 (5 extra). The clock past the hour: 24, "Extra Hitpoints ends on Jenna".
+- **A watch on a value**: `gdb -p PID`, `watch *(short*)ADDRESS` (the memory's base from `live.py`'s `g.base` plus the linear address), with `bt`
+  in its commands. The program's functions carry their addresses in their names.
