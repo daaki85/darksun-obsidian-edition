@@ -66,6 +66,15 @@ Releases, newest first (2.20.0 and older in the archive):
   The page also says how PSP grow. Magic page: a fire cleric's immunity to fire is in Shattered Lands only.
 - **Dev**: `test_class_levels` holds the tables against `tables.py`, `specialize.py` and the two caps.
 
+**Mirlon after Semyon's rescue and Pehtucl's death** (branch `claude/mirlon-after-pehtucl`; Daaki's report)
+
+- **Fixed** (Shattered Lands): with Pehtucl dead, Mirlon still spoke of his patron, led the party to the empty room and wandered off. He now
+  finds out, with the scene the game has for it, and stays there; a party that gave him the gem can have it back. He knows when Semyon is out
+  of his chains, back in the pens or dead. Merzol, the Trustee, Semyon and Dinos no longer speak of the head templar as if he lived.
+- **Fixed** (both games): a person whose walk the party has blocked goes on after 4 game seconds, not 30.
+- **Fixed** (Shattered Lands): the gem given to Mirlon in his talk went into Merzol's pack.
+- **Dev**: `mirlon.py`, `stuckwalk.WAY_SHUT`. [Played](playtest/logs/2026-12-30-mirlon-after-pehtucl.md).
+
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
 
 - **Fixed**: Celgor's shop in the slave pens left the talk's box empty unless a scroll was sold (since 3.0.1). Three of the games' own talks did the same:

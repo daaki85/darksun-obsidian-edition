@@ -1195,3 +1195,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-talk-letters.md) | One letter size in a talk on Recompiled, both games: long speeches, replies, the box after a pick |
 | [2026-12-30](2026-12-30-xp-lines.md) | XP gains, a line for each member: both games, before and after |
 | [2026-12-30](2026-12-30-red-burst-by-night.md) | A blow's red burst whole by night on Recompiled, both games: the fountain, the arena and the Draxans' ambush |
+| [2026-12-30](2026-12-30-mirlon-after-pehtucl.md) | Mirlon after Semyon's rescue and Pehtucl's death, the gem back, the others in the pens, and a walk the party blocks |

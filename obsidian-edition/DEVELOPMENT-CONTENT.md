@@ -751,6 +751,18 @@ eleventh on can't be reached, so his kinds are two lists. **A query answers yes 
 runs on to the next bracket (`value == 0 > 0`), so close the bracket right after it. The script is 10,369 bytes with every
 change of ours. Verified: [log](../playtest/logs/2026-12-22-kurzak-weapons.md). Tests: `test_kurzakweapons`.
 
+**Mirlon after Pehtucl** (`dsloader/mirlon.py`, always; Daaki's report, 2026-12-30). Script 143 is his; everything goes after its end
+with jumps, as above. What to know before a change there:
+
+- **Is Pehtucl dead?** The distance command (80h) to object 37 gives 999 when he is nowhere on the map. Its first argument must be a
+  variable that holds someone (`137, 37` the party's talker, `137, 38` whose trigger it is). With an object's number there the answer is always 999.
+- His walk's script (1525h) runs whenever he has no order. Its last case (1591h) clears it with 62h, but went on to a walk to (0, 0), whose end
+  ran it again. A 62h must be the last order given.
+- Flag 498, that he leads the party, stays set: the guards raise the alarm at a party that isn't following him (script 137, F1Eh).
+- Two bits of long number 19 are kept: 29, he knows; 30, the gem was asked for. Bit 28 is Semyon's, 31 is free.
+- A 14h (a routine of another script) inside a talk loses the talk's locals: its menu came back with only the goodbye. Scripts 139 and 146 have
+  about 10 and 45 bytes left, so their lines are written over the game's, and only what doesn't fit goes after the end.
+
 **Leftover items** (`dsloader/leftovers.py`, always; the user's picks, 2026-12-23): items no script of the game asks for. The
 Tari's Guardian (GPL 121, menu at 444h) and Elliam (GPL 101, menu at CCCh) get replies through `pensasks.with_asks`; the well
 (GPL 38 at 2F1h, called by MAS 31's box at 79-84, 82-85) and the villagers (GPL 42: the greeting's call at 28h, the bad water's line at

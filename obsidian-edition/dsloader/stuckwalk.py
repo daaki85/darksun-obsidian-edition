@@ -10,6 +10,9 @@ the person has stood still for STILL_FOR game seconds with it, out of fights; th
 sends them on, as it would have. The count is that person's, with that script, in that place: anyone else
 there, or a new script, starts it again.
 
+The party stops a walk for good the same way (Daaki's, 2026-12-30: Mirlon, leading the party to Pehtucl, shut in
+by the four who followed him). With one of the party that close (BESIDE) nobody waits so long: WAY_SHUT game seconds.
+
 The table (DSUN's 3972:08AAh, a 13h-byte entry for each of the first 48 objects: +00h the order,
 +04h the script's address, +08h its file) is the game's per-creature scripts'. Wake of the Ravager's is
 at 3F49:08A7h, the same entries (its walk order stored at 1E194h as SL's at 1B047h; ravlog.rav_items
@@ -26,6 +29,8 @@ WALK = 15  # the order a walk is
 PARTY = 4  # (objects 0-3: the party, never theirs)
 THING_CREATURE = 2  # (a thing's kind: a creature)
 STILL_FOR = 30  # game seconds (about 20 s): a walk not moved on in that long has stopped
+WAY_SHUT = 4  # and with the party beside them: it is they who stopped it
+BESIDE = 3 * 16  # (how near one of the party is then, across and down: 3 squares)
 STEP_MOST = 10  # game seconds between two looks: more is a rest or a trip, in which nobody walks, not standing still
 POSITIONS, POSITION_SIZE = ring.POSITIONS, ring.POSITION_SIZE  # (DS: each map thing's x, y first)
 
@@ -51,6 +56,8 @@ class StuckWalkers:
         table = gd.guest.read(base, PEOPLE * ENTRY)
         places = gd.guest.read(gd.ds * 16 + POSITIONS, PEOPLE * POSITION_SIZE)
         it = ring.Items(gd)
+        place = lambda thing: struct.unpack_from("<HH", places, thing * POSITION_SIZE)
+        party = [place(thing) for thing in range(PARTY) if it.thing(thing)[0] == THING_CREATURE]
         out = []
         for thing in range(PARTY, PEOPLE):
             entry = table[thing * ENTRY:(thing + 1) * ENTRY]
@@ -61,12 +68,14 @@ class StuckWalkers:
                 self._still.pop(thing, None)
                 continue
             # (another creature in the object's place, or another script, has a walk of its own: counted afresh)
-            walk = (who, entry[ADDRESS:FILE + 2], struct.unpack_from("<HH", places, thing * POSITION_SIZE))
+            walk = (who, entry[ADDRESS:FILE + 2], place(thing))
             was = self._still.get(thing)
             if was is None or was[0] != walk or now < was[1]:
                 self._still[thing] = (walk, now)
                 continue
-            if now - was[1] >= STILL_FOR:
+            x, y = place(thing)
+            beside = any(abs(x - px) <= BESIDE and abs(y - py) <= BESIDE for px, py in party)
+            if now - was[1] >= (WAY_SHUT if beside else STILL_FOR):
                 gd.guest.write(base + thing * ENTRY + ORDER, struct.pack("<H", 0))
                 del self._still[thing]
                 out.append(gd.creature_name(who) or f"object {thing}")

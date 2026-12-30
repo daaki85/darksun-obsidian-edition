@@ -93,6 +93,20 @@ class StuckWalkerTests(unittest.TestCase):
         self.assertEqual(self.later(1), ["Trustee"])
         self.assertEqual(self.gd.order(TRUSTEE), 0)
 
+    def test_the_party_in_the_way(self):
+        """Shut in by the party (Mirlon leading them, 2026-12-30): sent on after WAY_SHUT, not STILL_FOR."""
+        for member, square, wait in ((1, (1464 + 48, 1400 - 48), stuckwalk.WAY_SHUT), (1, (1464 + 49, 1400), stuckwalk.STILL_FOR),
+                                     (2, (1464, 1400 + 16), stuckwalk.STILL_FOR)):  # (nobody in the third's place)
+            with self.subTest(member=member, square=square):
+                self.gd.entry(TRUSTEE, stuckwalk.WALK, 8)
+                self.gd.place(1, 0, 0)
+                self.gd.place(member, *square)
+                self.w.forget()
+                with mock.patch.object(Items, "thing", lambda it, t: (2, 20) if t in (1, TRUSTEE) else (0, 0)):
+                    self.w.check(self.gd)
+                    self.assertEqual(self.later(wait - 1), [])
+                    self.assertEqual(self.later(1), ["Trustee"])
+
     def test_walking_left_alone(self):
         self.w.check(self.gd)
         for step in range(1, 6):
