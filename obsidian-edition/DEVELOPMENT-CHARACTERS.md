@@ -1026,6 +1026,8 @@ and two master scripts call its parts.
   14 seconds.
 - The quest goes into the copies whole or not at all. Without it Acar's thanks end before his hint of a larger reward, as in 3.0.4
   (`ravscripts.NO_HINT`), so he never promises what can't be earned.
+- Where the second half is left out nothing in the game ends the quest, so the Journal doesn't list it as open
+  (`ravquests.table` looks for the script in the Loader's copy).
 - `RAV_SKIP` name `gazit_second_half`. A script's own flags (0Eh and 8Eh) hold one bit each, and a call into another
   script clears them. Tests: `tests/test_housegazit.py`.
 
