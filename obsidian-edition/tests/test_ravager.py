@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, dataitems, game, gamepatch, gff, icons, idle, itemprices, launch, menuwindow, npcitems, picturelimit, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+from dsloader import art, dataitems, game, gamepatch, gff, housegazit, icons, idle, itemprices, launch, menuwindow, npcitems, picturelimit, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -897,7 +897,7 @@ class PrepareTests(unittest.TestCase):
     PARTS = ["light_slot", ravportraits.SKIP, ravager.PICK_POINTER, ravarrows.SKIP,
              ravspells.SUNSTROKE_SKIP, ravager.KEYS_SKIP, menuwindow.SKIP]  # (the parts prepare looks for: all made)
 
-    PEOPLE = ["tyr_feyrs", "elven_evenings"]  # (those of the OBJEX.GFF copy)
+    PEOPLE = ["tyr_feyrs", "elven_evenings", housegazit.SKIP]  # (those of the OBJEX.GFF copy)
 
     def skips(self, resource_parts, people=PEOPLE):
         """ravager.prepare with a RESOURCE.GFF copy that holds RESOURCE_PARTS (write_resources' answer) and an
@@ -927,7 +927,7 @@ class PrepareTests(unittest.TestCase):
 
     def test_no_people_no_scripts_for_them(self):
         """An OBJEX.GFF that has our numbers already (another mod's) gets no feyrs or elves, so the scripts that
-        make them stay out too (Codex's review of #1306)."""
+        make them stay out too, and House Gazit's quest without Garzak's sheet (Codex's review of #1306)."""
         for missing in self.PEOPLE:
             made = self.skips(self.PARTS, [who for who in self.PEOPLE if who != missing])
             self.assertEqual(made["scripts"], {missing})
@@ -1228,7 +1228,7 @@ class GameFileTests(unittest.TestCase):
             for number in {r.script for r in ravscripts.SCRIPT_DETOURS} | {t[0] for t in ravscripts.TEXT_FIXES}:
                 key = ("GPL ", number)
                 fixed[key] = scriptfixes.repaired(number, fixed.get(key, own[key]), [
-                    r for r in ravscripts.SCRIPT_DETOURS if r.script == number] + ravscripts.text_repairs(number, own[key]),
+                    r for r in ravscripts.SCRIPT_DETOURS if r.script == number and r.what != ravscripts.NO_HINT] + ravscripts.text_repairs(number, own[key]),
                     ravscripts.SEQUEL_LONGEST)
             for r in ravscripts.MASTER_DETOURS:
                 key = ("MAS ", r.script)
@@ -1240,6 +1240,7 @@ class GameFileTests(unittest.TestCase):
             fixed.update(tyrfeyrs.script_chunks({**own, **fixed}))
             from dsloader import elvenevenings  # (Shadow Square's evenings: eight more)
             fixed.update(elvenevenings.script_chunks(own, fixed, True))
+            fixed.update(housegazit.script_chunks({**own, **fixed}, ravscripts.SEQUEL_LONGEST))  # (the last of ravscripts'))
             from dsloader import camp  # (the fire ring's menu)
             fixed.update(camp.script_chunks("wotr"))
             from dsloader import travel  # (the world map's roads)
@@ -1248,11 +1249,11 @@ class GameFileTests(unittest.TestCase):
             from dsloader.gpl import load_scripts
             types = load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())[1]
             fixed.update(gifts.script_chunks(own, fixed, types, True))
-            ours = {camp.SCRIPT["wotr"], *(travel.number(road, True) for road in travel.WAKE_ROADS), tyrfeyrs.SCRIPT, *elvenevenings.scripts(elvenevenings.WAKE)}
+            ours = {housegazit.SCRIPT, camp.SCRIPT["wotr"], *(travel.number(road, True) for road in travel.WAKE_ROADS), tyrfeyrs.SCRIPT, *elvenevenings.scripts(elvenevenings.WAKE)}
             self.assertEqual(set(gpl), set(own) | {("GPL ", n) for n in ours})
             self.assertEqual({k for k in gpl if own.get(k) != gpl[k] and k[0] != "GFFI"}, set(fixed) | faces)
             for key, script in fixed.items():
-                self.assertEqual(gpl[key], script)
+                self.assertEqual(gpl[key], script, key)
             self.assertTrue(all(struct.unpack_from("<HH", gpl[k], struct.unpack_from("<I", gpl[k], 6)[0])
                                 == (ravportraits.WIDTH, ravportraits.HEIGHT) for k in faces))
             objs = gff.read_gff(open(os.path.join(d, ravager.OBJECTS_COPY), "rb").read())
@@ -1336,7 +1337,9 @@ class GameFileTests(unittest.TestCase):
                     if r.kind == ravager.TYPE_KIND_RECORD and r.number < ravager.GAME_TYPES:
                         self.assertEqual(r.data, types[r.number * 15:(r.number + 1) * 15], (k, r.number))
             for k in sheets:
-                old, new = dataitems.records(weighed.get(k, own[k]))[0], dataitems.records(objs[k])[0]
+                was = {k: weighed.get(k, own[k])}
+                was.update(housegazit.object_chunks(was))  # (Garzak, with a sheet of his own)
+                old, new = dataitems.records(was[k])[0], dataitems.records(objs[k])[0]
                 old = [ravobjects._coins_named(r) if r.kind == dataitems.ITEM else r for r in old]
                 old = [r._replace(data=itemprices.repriced(r.data, itemprices.sequel_price(r.data))) if r.kind == dataitems.ITEM
                        and itemprices.sequel_price(r.data) is not None else r for r in old]
@@ -1392,7 +1395,8 @@ class GameFileTests(unittest.TestCase):
             with self.subTest(name):
                 key = ravscripts.script_key(chunk)
                 self.assertEqual(len(original), len(replacement))
-                if key not in {("GPL ", n) for n in {r.script for r in ravscripts.SCRIPT_DETOURS} | {t[0] for t in ravscripts.TEXT_FIXES}}:
+                if key not in {("GPL ", n) for n in {r.script for r in ravscripts.SCRIPT_DETOURS + housegazit.DETOURS}
+                               | {t[0] for t in ravscripts.TEXT_FIXES}}:
                     self.assertEqual(len(scripts[key]), len(own[key]))
                 self.assertLessEqual(len(scripts[key]), ravscripts.SEQUEL_LONGEST)
                 ops = gpl.decode(scripts[key], types)
@@ -1728,12 +1732,12 @@ class GameFileTests(unittest.TestCase):
     def test_house_gazit(self):
         """House Gazit's psurlons (Tyr), a quest SSI wrote and switched off: Tyr's master places Bohumir on the road and
         watches him with his own call (GPL 146 at 7A0h), all three ways to say yes set the quest's step, Acar's thanks
-        stay for a party that beat them and left, and end without the reward the game has no way to pay. Without the
-        fixes nothing sets the step to 1."""
+        stay for a party that beat them and left. Without the fixes nothing sets the step to 1. (The quest's second half:
+        test_housegazit.py; left out here.)"""
         from dsloader import gpl
         data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
         own, _ = gpl.load_scripts(data)
-        fixed, done = ravscripts.script_fixed(data)
+        fixed, done = ravscripts.script_fixed(data, skip={housegazit.SKIP})
         scripts, types = gpl.load_scripts(fixed)
         starts = gpl.encode_op((0x16, [("n", 1), ("var", 7, ravscripts.GAZIT_STEP)]))
         places = lambda chunks: {k: code.count(starts) for k, code in chunks.items() if starts in code}

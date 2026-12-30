@@ -891,6 +891,12 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   segment's Borland signature (DS:4), the BIOS clock (0:46Ch) and DOSBox's pid every 2 s: "SIG MOVED",
   "CLOCK STOPPED" or "GONE" tell the kind of fault and when. Then leave the dice log's steps out until the
   fault goes (ravdice.py's `RavDiceLog.PASS`): there it was the labels, i.e. the helper's timer work.
+- **Quest scripts, found on House Gazit's second half** (2026-12-30, [log](logs/2026-12-30-house-gazit-second-half.md)): a
+  pixel of a 640x480 grab is `ravclick.py`'s x / 2 and y * 200 / 480, not y / 2. A script's own flags (0Eh, 8Eh) hold one
+  bit: 2 reads as 1. "This person" (802Ch) changes in the middle of a talk, so a mark kept in a person's record is
+  tested only near its start; a saved flag is safe. A screen black for over ten seconds after a move may be a script moving many things
+  (5Eh takes DOSBox about 0.2 seconds each while faded out), not a hang: wait 20 seconds. Before calling something part of
+  the floor, look for it in the region's `ETAB`: "Mosaic pbpsur" was an object. `startat.py --run HEX` sets a quest's step.
 - **The sequel's ravclick.py coordinates in the 640x480 window** (2026-11-27): the game's x is the screen's / 2,
   its y the screen's / 2.4 (USE's spell icons at y 58, the portraits at 47/98, 53/112). A killed creature
   leaves the combatants' table at once: a watcher of that table misses its last hit points.

@@ -1525,6 +1525,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
 - **An item of a layout, for a talk that wants it**: object 4600 plus its number in `areas/sl-numbers.json` ("bloom": 73 is 4673; the numbers
   changed on 2026-12-26, so a save or log from before has others), so `giveobj.py 0 4673`. Free a cell first (`dropcell.py`); its list shows what a talk gave or took.
 - **A picture of the replies**: a pointer left on one turns it red. `click.py 10 104 none` before `shot.sh`.
+- **The eye crossed out on somebody**: point at the body, about 24 above the thing's map position (Semyon in his pen,
+  [seen](logs/2026-12-30-semyon-thornwall-reward.md)).
 - **Clicks meant for a talk that never opened** land on the party and bring up the USE screen: Escape closes it.
   [The portraits](logs/2026-12-23-portraits-draj-isles.md)
 - **A probe talk needs a portrait and a line before its menu** (`54`, `4F`), or the menu's picture stays up after a pick and the
@@ -1853,6 +1855,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   it. [Items in the editor](logs/2026-12-23-items-in-the-editor.md)
 - **Using an item that has a use** (a Seedpod, a scroll): its box (a right-click, below) has an icon at the top right; a click on it uses
   the item ([the seed's question](logs/2026-12-27-seed-question.md)).
+  In Shattered Lands the icon is the item's word at +02h, what it does the byte at +0Fh: read both
+  ([the guava](logs/2026-12-30-guava-icon.md)).
 - **An item's box on the inventory screen**: a right-click on the item opens it (lower for a lower
   backpack cell), a left-click on the box closes it. Escape closes the whole inventory, and
   right-clicks after that cycle the map's pointer (`pointer.py walk` puts the arrow back). Click
@@ -1976,7 +1980,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
 - **Selling with S** (logs/2026-11-11-selling.md): Kalzith's shop (his look box's first button Talk
   at 163,86; 1, then 1 "Show us what you have"); S on the shop shows the sell box with the total for the
   plain gear of the member on show (the game's 3931h:25Bh; a portrait click changes it): TAKE IT
-  at 120,92 (game pixels), LEAVE IT at 145,104, in both games (logs/2026-12-06-shop-s-sell-offer.md). Kalzith moves: zoom a shot to find him.
+  at 120,92 (game pixels), LEAVE IT at 145,104, in both games (logs/2026-12-06-shop-s-sell-offer.md).
+  A shop in Wake in under two minutes, and packs for it: logs/2026-12-30-s-keeps-named-gear.md. Kalzith moves: zoom a shot to find him.
   The game's SELL: an item on the pointer, SELL 265,63, TAKE IT 140,91. Backpack cells on the shop
   screen run down two columns (193,26 and 211,26, 18 apart).
 - [Checking a merchant price](logs/2026-12-18-shop-merge.md) in both games.

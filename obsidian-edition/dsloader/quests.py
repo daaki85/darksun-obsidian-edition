@@ -126,9 +126,13 @@ QUESTS: Tuple[Quest, ...] = (
           "The party's water pot was filled.",
           done=(F(522),), sites=((137, 7885), (137, 8229))),
     Quest("shipment", "The guards' crate", PENS,
-          "A party member carries the weapon that came in the guards' crate.",
+          "Semyon was told about the weapon that came in the guards' crate.",
           "Semyon saw the guards fuss over a crate. The weapon from it went to a rack in the pens.",
-          given=(F(756),), done=(F(758),), ours=True),
+          given=(F(756),), done=(B(239, 12),), ours=True,
+          stages=((F(758), "The party found the weapon from the guards' crate. Semyon doesn't know yet."),),
+          # (Semyon dead, or the party out of the pens: there is nobody left to tell)
+          ends=((All(F(756), F(771)), "Semyon died before anyone told him what was in the guards' crate."),
+                (All(F(756), F(503)), "The party left the pens before Semyon heard what was in the guards' crate."))),
     Quest("proper-meal", "A proper meal", PENS,
           "Dinos cooked the arena's vulture as it should be cooked and shared it with the party.",
           done=(F(781),), ours=True),
@@ -502,9 +506,9 @@ def table(game: Optional[str] = None) -> Tuple[Quest, ...]:
     """GAME's quests (SL or WOTR); None: the table of the game the Loader has the layout of (QUESTS)."""
     from . import areaquests  # (here: it imports this module)
     added = areaquests.table(game or GAME)  # (the area editor's maps')
-    if game == WOTR:
+    if (game or GAME) == WOTR:
         from . import ravquests
-        return ravquests.QUESTS + added
+        return ravquests.table() + added
     return (SL_QUESTS if game == SL else QUESTS) + added
 
 

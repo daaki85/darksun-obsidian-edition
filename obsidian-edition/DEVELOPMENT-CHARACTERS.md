@@ -1005,6 +1005,32 @@ as the party arrives:
 A shift in a map layout (`areahooks.shift`) moves everyone of a number, which is why the watch is made again here.
 Tests: `tests/test_arantnight.py`.
 
+**House Gazit's second half** (Wake of the Ravager, `housegazit.py`; Daaki's three choices, 2026-12-29). SSI wrote and drew
+it (Garzak's talk in GPL 112 and 111, Oredon's in 110, the psurlons' place in region 60 from column 55, Acar's last reward in
+128) and left no way to it. GPL 349 is ours; detours in the Loader's copies of 74, 97, 110, 111, 112, 128, 137, 146 and 163
+and two master scripts call its parts.
+
+- **Flags 791 to 796** are Garzak's place in it, one for each step: waiting in Ikibod's room, met, home among his people, gone with
+  the tapestry, in House Gazit, dead. A step taken sets those before it, and none is ever cleared. (They were one saved number
+  at first, 168. The area editor gave out every number the game leaves free, so a player's own map may count in it, and a save
+  from before the quest could have started it at any step: a review's find.) Flag 330 (the psurlons stopped) and 178 (the jann gone) are SSI's, set by nothing before. Flag 790
+  is ours: Acar's last reward given. SSI's test for it reads a mark in Acar's record at a point where the script's "this
+  person" is no longer him, so he would pay every time.
+- **The psurlons** in the dark stand on side 1 and turn on the party one by one as it comes near or strikes one. On their own
+  side all eight and Garzak came at once and fought Oredon and each other. `ADEPT` is Garzak's sheet (*Terrors Beyond Tyr*,
+  p. 82).
+- **The betrayal** (the tapestry given, flag 794): Garzak comes out in the west wing with one psurlon on Easy, two on
+  Balanced, three on Hard and four on Hideous. The tapestry is on his body.
+- **Oredon** takes the jann home only with number 46 at 7 (the Sultan's business) and bit 64 of 85 (the torn tapestry hung
+  again). The camp's emptying is SSI's (GPL 74 at 1058h), run before the party's eyes: behind the black screen it took DOSBox
+  14 seconds.
+- The quest goes into the copies whole or not at all. Without it Acar's thanks end before his hint of a larger reward, as in 3.0.4
+  (`ravscripts.NO_HINT`), so he never promises what can't be earned.
+- Where the second half is left out nothing in the game ends the quest, so the Journal doesn't list it as open
+  (`ravquests.table` looks for the script in the Loader's copy).
+- `RAV_SKIP` name `gazit_second_half`. A script's own flags (0Eh and 8Eh) hold one bit each, and a call into another
+  script clears them. Tests: `tests/test_housegazit.py`.
+
 **Feyrs in Tyr's streets** (Wake of the Ravager, `tyrfeyrs.py`; Daaki's pick, 2026-12-22). The game has only great
 feyrs, in Kalak's Pyramid and the Crypt. The *Monstrous Manual* has common ones stalk a city's streets at night, 1-4
 together. The Loader's copy adds them:
