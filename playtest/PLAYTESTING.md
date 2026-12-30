@@ -1872,6 +1872,9 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   is put on, not against the AC before the edit.
   Or give a member another's whole worn list: swap the two creature records' words at +8 (both games;
   logs/2026-12-22-chitinward-lower-plus.md).
+- **A half-giant Brute and great weapons for a test** ([log](logs/2026-12-30-brute-two-greatweapons.md)): `pens-after-arena`, `kitset.py 0 10 9 3`,
+  `giveobj.py 0 2659 229` (a metal and a bone great axe). Give items with the inventory shut: it loses one given while open. In Wake Gerakis is
+  sheet 3 of `ravager-after-ambush`, the kit byte at +3Dh. The sword pointer on Legcrusher starts a fight beside the party.
 - **Which hand holds what** without opening the screen (logs/2026-11-29-gerakis-gythka-hand.md):
   `itemlists.py` prints each member's lists as (item, slot, type); slot 3 is the right hand (the weapon hand,
   where the inventory's DAM line shows the 1.5x of a gladiator's attacks), 10 the left, 2 the missile. In the

@@ -1,0 +1,67 @@
+The four fights' lines from the dice log: Gerakis (Ester in the first) with two greatweapons.
+
+== Shattered Lands, DOSBox
+Ester's turn
+Chosen with Tab: Templar (41 HP), Metal Great Axe needs 15+ (30%); Bone Great Sword needs 16+ (25%); Wooden Bow needs 11+ (50%) - Enter attacks it
+Ester attacks Templar with Great Axe (1d10): d20 = 14, needs 15+ (30%), hits AC 5, target AC 4 -> miss
+    THAC0 19, +3 STR, -3 two weapons, main hand, Brute at DEX 22 = 19
+Ester attacks Templar with Bone Great Sword (1d10): d20 = 9, needs 16+ (25%), hits AC 11, target AC 4 -> miss
+    THAC0 19, +3 STR, -1 bone, -3 two weapons, off hand, Brute at DEX 22 = 20
+Templar's turn
+Templar attacks Ester with Obsidian Bloodwrath +1 (1d8+1): d20 = 16, needs 15+ (30%), hits AC 1, target AC 2 -> HIT
+    THAC0 18, +1 weapon = 17
+  Templar hits Ester for 5: 1d12 = [4] +1 weapon (1d12 instead of 1d8: a large target)
+  Ester now 20/25 HP (-5)
+Arena Guard's turn
+Arena Guard attacks Seneca with Wooden Bow (1d8): d20 = 8, needs 14+ (35%), hits AC 8, target AC 2 -> miss
+--
+Ester's turn
+Chosen with Tab: Templar (41 HP), Metal Great Axe needs 15+ (30%); Bone Great Sword needs 16+ (25%) - Enter attacks it
+Ester attacks Templar with Great Axe (1d10): d20 = 2, needs 15+ (30%), hits AC 17, target AC 4 -> miss
+    THAC0 19, +3 STR, -3 two weapons, main hand, Brute at DEX 22 = 19
+Ester attacks Templar with Bone Great Sword (1d10): d20 = 18, needs 16+ (25%), hits AC 2, target AC 4 -> HIT
+    THAC0 19, +3 STR, -1 bone, -3 two weapons, off hand, Brute at DEX 22 = 20
+  Ester hits Templar for 11: 1d10 = [4] -1 bone +8 STR 20
+  Templar now 30/41 HP (-11)
+
+== Shattered Lands, Recompiled
+Gerakis's turn
+Chosen with Tab: Legcrusher (50 HP), Metal Great Axe needs 9+ (60%); Bone Great Sword needs 12+ (45%); Leather Sling needs 10+ (55%) - Enter attacks it
+Gerakis attacks Legcrusher with Great Axe (1d10): d20 = 10, needs 9+ (60%), hits AC 6, target AC 7 -> HIT
+    THAC0 17, +6 STR, -5 two weapons, main hand, Brute at DEX 15 = 16
+  Gerakis hits Legcrusher for 19: 2d8 = [5 + 2] (2d8 instead of 1d10: a large target) +12 STR 24
+Gerakis attacks Legcrusher with Bone Great Sword (1d10): d20 = 20 (natural 20), needs 12+ (45%), hits AC -1, target AC 7 -> HIT
+    THAC0 17, +6 STR, -1 bone, -7 two weapons, off hand, Brute at DEX 15 = 19
+  Gerakis hits Legcrusher for 21: 3d6 = [2 + 3 + 5] -1 bone (3d6 instead of 1d10: a large target) +12 STR 24
+  Legcrusher now 31/50 HP (-19)
+  Legcrusher now 10/50 HP (-21)
+
+== Wake of the Ravager, DOSBox
+Gerakis's turn
+Chosen with Tab: Miner (57 HP), Metal Great Axe needs 4+ (85%), from behind 2+ (95%); Bone Great Axe needs 7+ (70%), from behind 5+ (80%) - Enter attacks it
+Gerakis attacks Miner with Great Axe (1d10): d20 = 7, needs 4+ (85%), hits AC 6, target AC 9 -> HIT
+    THAC0 14, +6 STR, -5 two weapons, main hand, Brute at DEX 15 = 13
+  Gerakis hits Miner for 22: 1d10 = [10] +12 STR 24
+Gerakis attacks Miner with Great Axe (1d10): d20 = 15, needs 4+ (85%), hits AC -2, target AC 9 -> HIT
+    THAC0 14, +6 STR, -5 two weapons, main hand, Brute at DEX 15 = 13
+  Gerakis hits Miner for 17: 1d10 = [5] +12 STR 24
+  Miner now 35/80 HP (-22)
+Gerakis attacks Miner with Bone Great Axe (1d10): d20 = 19, needs 7+ (70%), hits AC -3, target AC 9 -> HIT
+    THAC0 14, +6 STR, -1 bone, -7 two weapons, off hand, Brute at DEX 15 = 16
+  Gerakis hits Miner for 17: 1d10 = [6] -1 bone +12 STR 24
+  Miner now 18/80 HP (-17)
+
+== Wake of the Ravager, Recompiled
+Gerakis's turn
+Chosen with Tab: Miner (64 HP), Metal Great Axe needs 4+ (85%); Bone Great Axe needs 7+ (70%) - Enter attacks it
+Gerakis attacks Miner with Great Axe (1d10): d20 = 18, needs 4+ (85%), hits AC -5, target AC 9 -> HIT
+    THAC0 14, +6 STR, -5 two weapons, main hand, Brute at DEX 15 = 13
+  Gerakis hits Miner for 22: 1d10 = [10] +12 STR 24
+Gerakis attacks Miner with Great Axe (1d10): d20 = 11, needs 4+ (85%), hits AC 2, target AC 9 -> HIT
+    THAC0 14, +6 STR, -5 two weapons, main hand, Brute at DEX 15 = 13
+  Gerakis hits Miner for 19: 1d10 = [7] +12 STR 24
+  Miner now 42/80 HP (-22)
+Gerakis attacks Miner with Bone Great Axe (1d10): d20 = 11, needs 7+ (70%), hits AC 5, target AC 9 -> HIT
+    THAC0 14, +6 STR, -1 bone, -7 two weapons, off hand, Brute at DEX 15 = 16
+  Gerakis hits Miner for 21: 1d10 = [10] -1 bone +12 STR 24
+  Miner now 23/80 HP (-19)
