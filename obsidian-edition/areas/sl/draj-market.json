@@ -4290,7 +4290,7 @@
         },
         {
           "id": "f-asked",
-          "text": "I heard about my father. I asked you not to, if you could help it. I know there's bread today. I'm trying to think about that.",
+          "text": "I heard about my father. I asked you not to kill him, if you could help it. I know there's bread today. I'm trying to think about that.",
           "if": ["Father known", "Balint dead", "Spare asked"],
           "answers": [
             {
@@ -12670,7 +12670,7 @@
       "caught": {"actions": [{"say": "The belts are for sale. My purse isn't! Thief!"}]},
       "talk": [
         {
-          "text": "You let those braxat out, and they ate my caravan! Every cloak's a fifth dearer for you till they're dead. The best ones stay folded.",
+          "text": "You let those braxat out, and they ate my caravan! Every cloak costs you a fifth more till they're dead. And I'm not selling you the best ones.",
           "if": "Braxat gone",
           "actions": [{"set": "Dear told"}],
           "answers": [
@@ -12682,7 +12682,7 @@
           ]
         },
         {
-          "text": "I bet a good cloak on you, and you ran! Every cloak's a fifth dearer for you till you win it back. The best ones stay folded.",
+          "text": "I bet a good cloak on you, and you ran! Every cloak costs you a fifth more till you win it back. And I'm not selling you the best ones.",
           "actions": [{"set": "Dear told"}],
           "answers": [
             {"text": "  Show me your goods.", "next": "goods"},

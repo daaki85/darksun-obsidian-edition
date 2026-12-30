@@ -148,7 +148,7 @@ class PartyTests(unittest.TestCase):
         self.m[SHEETS + game.SPEC_SLOTS:SHEETS + game.SPEC_SLOTS + 4] = game.packed_specs((), aging.stored(HUMAN, 21), 5)
         self.assertEqual(aging.give_ages(self.g), [])  # (none made: nothing told)
         self.g.making = index
-        line = "Dag is 21 (a human: 15 + 1d8 = 6, as the creation screen rolled); middle-aged at 40."
+        line = "Dag is 21 (a human: 15 + 6 from 1d8, as the creation screen rolled); middle-aged at 40."
         self.assertEqual(aging.give_ages(self.g), [line])
         self.assertEqual(aging.give_ages(self.g), [])  # (once)
         self.g.making = index + 1  # (another sheet's: not this member)

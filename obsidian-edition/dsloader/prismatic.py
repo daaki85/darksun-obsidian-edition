@@ -59,7 +59,7 @@ def line(name: str, number: Optional[int], which: Optional[int], dice: Optional[
     if struck is None:
         return []
     if number >= COLOURS and immune:
-        return [f"Prismatic Spray can't blind {name}: {dice} hit dice, under {BLIND_BELOW}"]
+        return [f"Prismatic Spray can't blind {name}: {dice} hit dice, under {BLIND_BELOW}, but immune to it"]
     if number >= COLOURS:
         return [f"Prismatic Spray blinds {name} too, 2d4 rounds: {dice} hit dice, under {BLIND_BELOW} (no save)"]
     a = f"{'an' if struck.name[0] in 'aeiou' else 'a'} {struck.name} ray: {struck.does}"

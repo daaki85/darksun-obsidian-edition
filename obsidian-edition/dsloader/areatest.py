@@ -565,8 +565,9 @@ def leave_alone(path):
     try:
         players(path, unlisted=True)
     except Waiting as e:
-        raise OSError(str(e) or "An area test has this folder's saves now. What you put there would go when your own come back. "
-                                "If the test still runs, end it first. If it was cut short, start the game once") from None
+        raise OSError(str(e) or "An area test is using this folder now. Anything you put there is removed when "
+                                "your own saves come back. If the test still runs, end it first. If it was cut "
+                                "short, start the game once") from None
 
 
 class Doubt(ValueError):

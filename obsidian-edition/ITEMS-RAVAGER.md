@@ -29,19 +29,19 @@ Some item boxes say **UNKNOWN**. Such an item changes an ability score or your m
 |---|---|---|---|---|
 | ![](docs/items/wotr-stone-dagger-plus1.png) | Stone | Dagger +1 | +1 | carried by **Magnolia**, the prisoner chained in Humbleton forest (with the Metal Dagger +2) |
 | ![](docs/items/wotr-stone-dagger-plus2.png) | Stone | Dagger +2 | +2 | sold by **Notaku** in Tyr; carried by the **Runner** in the yuan-ti tunnels (with the tunnels' map); on a body in the Mosaic (the Chandelier of Ancestry) |
-| ![](docs/items/wotr-metal-dagger-plus1.png) | Metal | Dagger +1 | +1 | sold by **Notaku** in Tyr (the mod: no one had it) |
+| ![](docs/items/wotr-metal-dagger-plus1.png) | Metal | Dagger +1 | +1 | sold by **Notaku** in Tyr. Nobody had it in the original game |
 | ![](docs/items/wotr-metal-dagger-plus2.png) | Metal | Dagger +2 | +2 | carried by **Magnolia** (above) |
-| ![](docs/items/wotr-stone-dagger-plus3.png) | Stone | ***Sandstrider***, Dagger +3 (the game's plain name: the mod's) | +3, movement +1 while held (what SSI's own transfer, CHARTRAN, made of Dag's Dagger; the Loader's keeps Dag's Dagger a metal one) | carried by the **Runner** in the yuan-ti tunnels (the mod: only SSI's transfer gave it) |
+| ![](docs/items/wotr-stone-dagger-plus3.png) | Stone | ***Sandstrider***, called Dagger +3 in the original game | +3; movement +1 while you hold it | carried by the **Runner** in the yuan-ti tunnels. In the original game you got it only if SSI's own transfer brought Dag's Dagger across. The Loader's transfer keeps Dag's Dagger as it is, of metal |
 | ![](docs/items/wotr-quarterstaff-plus1.png) | Wooden | Quarterstaff +1 | +1 | sold by **Notaku** in Tyr |
 | ![](docs/items/wotr-quarterstaff-plus2.png) | Wooden | Quarterstaff +2 | +2 | carried by **Matthias** at the Veiled Alliance's headquarters, and by **Fermin**, the old defiler at the Crypt's door in Tyr (with the Helm of Domination) |
 | ![](docs/items/wotr-quarterstaff-plus3.png) | Wooden | Quarterstaff +3 | +3 | in the west sarcophagus of the crypt *(story)* |
-| ![](docs/items/wotr-staff-paralysis.png) | Wooden | Staff Paralysis | +2, Hold Monster on what it hits (13 charges in its data, which the sequel spent a hit; the clue book's Staff of Paralysis) | carried by **Solurnis** in El's temple |
+| ![](docs/items/wotr-staff-paralysis.png) | Wooden | Staff Paralysis | +2; casts Hold Monster on what it hits. (The original game used up one of its 13 charges with each hit. The clue book calls it the Staff of Paralysis) | carried by **Solurnis** in El's temple |
 | ![](docs/items/wotr-metal-longsword-plus1.png) | Metal | Longsword +1 | +1 | carried by the **VA Guards** of the Veiled Alliance's headquarters (with Arrows +1), a **Guard** and **Draxans** (those of the volcano's third level among them); sold by two **Salespersons** |
-| ![](docs/items/wotr-wooden-longsword-plus1.png) | Wooden | ***Agafari Sage***, Longsword +1 (the game's plain name: the mod's) | +1, INT +3 while held (what SSI's own transfer, CHARTRAN, made of Draketooth; the Loader's keeps Draketooth a bone one) | carried by **Solurnis**, the yuan-ti's senior mage, in El's temple (the mod: only SSI's transfer gave it) |
+| ![](docs/items/wotr-wooden-longsword-plus1.png) | Wooden | ***Agafari Sage***, called Longsword +1 in the original game | +1; INT +3 while you hold it | carried by **Solurnis**, the yuan-ti's senior mage, in El's temple. In the original game you got it only if SSI's own transfer brought Draketooth across. The Loader's transfer keeps Draketooth as it is, of bone |
 | ![](docs/items/wotr-metal-longsword-plus2.png) | Metal | Longsword +2 | +2 | sold by **Notaku** from the party's second visit to Tyr *(story)* |
 | ![](docs/items/wotr-obsidian-longsword-plus2.png) | Obsidian | Longsword +2 | +2 | carried by **Surrakina** in El's temple, **Romila** at the Veiled Alliance's headquarters, **Firegazer** in Humbleton forest, **Donno** in the yuan-ti tunnels, **Draxans** in the volcano and the **Skeleton Warriors**; on a body by the fire ring in Kalak's pyramid; Promere's forge's reward in the Underdark *(story)* |
-| ![](docs/items/wotr-els-drinker.png) | Metal | El's Drinker | +2, Vampiric Touch on what it hits | carried by **El** in El's temple |
-| ![](docs/items/wotr-life-stealer.png) | Metal | Life Stealer | +2, Disintegrate on what it hits (9 charges in its data, which the sequel spent a hit) | carried by **Raenika** in Kalak's pyramid (with the Bracers of Defense AC 2) |
+| ![](docs/items/wotr-els-drinker.png) | Metal | El's Drinker | +2; casts Vampiric Touch on what it hits | carried by **El** in El's temple |
+| ![](docs/items/wotr-life-stealer.png) | Metal | Life Stealer | +2; casts Disintegrate on what it hits. (The original game used up one of its 9 charges with each hit) | carried by **Raenika** in Kalak's pyramid (with the Bracers of Defense AC 2) |
 | ![](docs/items/wotr-jasmine.png) | Metal | Jasmine | +3, Cloak of Bravery | Promere's forge in the Underdark, once El's Drinker is destroyed on it *(story)* |
 | ![](docs/items/wotr-mace-plus1.png) | Bone | Mace +1 | +1 | carried by **Templars** in Tyr and Kalak's pyramid; sold by a **Salesperson** |
 | ![](docs/items/wotr-mace-plus2.png) | Bone | Mace +2 | +2 | carried by a **Draxan** in the volcano's third level (with the Sling +2) |
@@ -50,21 +50,21 @@ Some item boxes say **UNKNOWN**. Such an item changes an ability score or your m
 | ![](docs/items/wotr-lotulis-plus1.png) | Stone | Lotulis +1 | +1 | carried by **Boric** in Tyr |
 | ![](docs/items/wotr-lotulis-plus2.png) | Stone | Lotulis +2 | +2 | carried by a **Draxan**; on a body in the crypt; given by **Quelles** in the mosaic |
 | ![](docs/items/wotr-double-spear-plus1.png) | Wooden | Double Spear +1 | +1 | carried by a **Draxan** |
-| ![](docs/items/wotr-double-spear-plus3.png) | Wooden | Double Spear +3 | +3 | carried by **Raenika** in Kalak's pyramid (the mod: no one had it) |
-| ![](docs/items/wotr-trikal-plus2.png) | Wooden | Trikal +2 | +2 | carried by **Raenika** in Kalak's pyramid (the mod: no one had it) |
-| ![](docs/items/wotr-gythka-plus1.png) | Bone | Gythka +1 | +1 | the sequel's own opening party, in a game begun without a party from Shattered Lands; random treasure *(story)* |
+| ![](docs/items/wotr-double-spear-plus3.png) | Wooden | Double Spear +3 | +3 | carried by **Raenika** in Kalak's pyramid. Nobody had it in the original game |
+| ![](docs/items/wotr-trikal-plus2.png) | Wooden | Trikal +2 | +2 | carried by **Raenika** in Kalak's pyramid. Nobody had it in the original game |
+| ![](docs/items/wotr-gythka-plus1.png) | Bone | Gythka +1 | +1 | the sequel's own four heroes have one, if you begin a game without a party from Shattered Lands; also random treasure *(story)* |
 | ![](docs/items/wotr-gythka-plus3.png) | Bone | Gythka +3 | +3 | **Matthias**'s reward in Tyr, late in the story *(story)* |
 | ![](docs/items/wotr-great-axe-plus3.png) | Obsidian | Great Axe +3 | +3 | carried by a **Miner** |
 | ![](docs/items/wotr-cahulaks-plus3.png) | Bone | Cahulaks +3 | +3 | carried by **Tantris** in El's temple |
 | ![](docs/items/wotr-twohand-sword-plus3.png) | Obsidian | Twohand Sword +3 | +3 | the Jann Sultan's treasure room, on the second visit *(story)* |
-| ![](docs/items/wotr-polearm-plus3.png) | Bone | Polearm +3 | +3 | on the dead team from Urik in the Crypt (the mod: no one had it) |
+| ![](docs/items/wotr-polearm-plus3.png) | Bone | Polearm +3 | +3 | on the dead team from Urik in the Crypt. Nobody had it in the original game |
 | ![](docs/items/wotr-toothed-club.png) | Wooden | Toothed Club | +2, Shocking Grasp | carried by **Kalaobuta** in Tyr |
-| ![](docs/items/wotr-beast-club.png) | Wooden | Beast Club | +2, Charm Mammal on what it hits (12 charges in its data, which the sequel spent a hit) | carried by **Ptar** in Humbleton forest |
+| ![](docs/items/wotr-beast-club.png) | Wooden | Beast Club | +2; casts Charm Mammal on what it hits. (The original game used up one of its 12 charges with each hit) | carried by **Ptar** in Humbleton forest |
 | ![](docs/items/wotr-crystal-sword.png) | Obsidian | Crystal Sword | +3, Cause Blindness; shines blue-white in the hand, as far as a torch ([carried lights](ITEMS.md#carried-lights)) | the volcano's temple *(story)* |
 | ![](docs/items/wotr-promere-hammer.png) | Metal | Promere Hammer | +3, Strength of One | the Underdark *(story)* |
-| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | +1, Detect Invisibility on its wielder while it is readied | **Ar'Anda**'s from the start, in a game begun without a party from Shattered Lands, in place of her Longsword +1 (the mod: [the sequel's own party](RAVAGER.md#the-sequels-own-party)); a party that comes from Shattered Lands with it keeps it, +2 if [Elliam](PEOPLE.md#uses-for-leftover-items) worked on it |
-| ![](docs/items/wotr-bloodletter.png) | Metal | Bloodletter | +4; cursed: its wielder's AC 4 worse while it is in a hand (no worse than 10), as the clue book has it (the mod) | the coffer at the north of Under Tyr, opened with the yellow key *(story)* |
-| ***[Short Sword +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** to ***+3***, ***Pick +1*** to ***+3***, ***Great Axe +1*** and ***+2***, ***Cahulaks +1*** and ***+2***, ***Polearm +1*** and ***+2*** | | | +1 to +3 | the mod's: [the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel) has each one's place |
+| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | +1; gives you Detect Invisibility while you hold it | **Ar'Anda** has it from the start instead of her Longsword +1, if you play with [the sequel's own party](RAVAGER.md#the-sequels-own-party). A party that brings it from Shattered Lands keeps it, and it is +2 there if [Elliam](PEOPLE.md#uses-for-leftover-items) worked on it |
+| ![](docs/items/wotr-bloodletter.png) | Metal | Bloodletter | +4, but cursed: your AC is 4 worse while you hold it, though never worse than 10. The curse is in the clue book, but only the mod gives it to the sword | the coffer at the north of Under Tyr, opened with the yellow key *(story)* |
+| ***[Short Sword +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** to ***+3***, ***Pick +1*** to ***+3***, ***Great Axe +1*** and ***+2***, ***Cahulaks +1*** and ***+2***, ***Polearm +1*** and ***+2*** | | | +1 to +3 | the mod adds these; [the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel) tells where each one is |
 
 Some priest spells make a weapon that lasts until the spell ends: Shillelagh +1, Bramble Staff +2, Magma Blade +3, Rainbow (a bow +2) and Heartseeker (an arrow). Magma Blade gives as much [light](ITEMS.md#carried-lights) as a torch.
 
@@ -74,21 +74,21 @@ For the Staff Sling +2 look for Sureshot in Humbleton forest.
 
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/wotr-chatchka-focus-heat.png) | Obsidian | Chatchka +1 | +1, Focus Heat | **Notaku**'s reward for the Feyr's teeth, Under Tyr's quest *(story)* |
+| ![](docs/items/wotr-chatchka-focus-heat.png) | Obsidian | Chatchka +1 | +1, Focus Heat | **Notaku**'s reward if you bring him the Feyr's teeth, a quest in Under Tyr *(story)* |
 | ![](docs/items/wotr-sling-plus2.png) | Leather | Sling +2 | +2 | carried by a **Draxan** in the volcano's third level (with the Mace +2) |
-| — | Leather | Sling +1 | +1 | — (only [a new character's first weapon](WEAPON-SPECS.md#in-wake-of-the-ravager), with the sling its weapon spec) |
-| ![](docs/items/wotr-darts-plus1.png) | Wooden | Darts +1 | +1 | sold by **Sureshot** in Humbleton forest (the mod: no one had them) |
-| ![](docs/items/wotr-javelin-plus2.png) | Obsidian | Javelin +2 | +2 | carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands (the mod: no one had it) |
-| ![](docs/items/wotr-javelin-lightning.png) | Obsidian | Javelin Lightning | Lightning Bolt on what it hits (1 charge in its data, which the sequel's first hit used up, the javelin with it; with the mod no hit spends one) | carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands (the mod: no one had it) |
+| — | Leather | Sling +1 | +1 | — (only as [a new character's first weapon](WEAPON-SPECS.md#in-wake-of-the-ravager), if they are trained in the sling) |
+| ![](docs/items/wotr-darts-plus1.png) | Wooden | Darts +1 | +1 | sold by **Sureshot** in Humbleton forest. Nobody had them in the original game |
+| ![](docs/items/wotr-javelin-plus2.png) | Obsidian | Javelin +2 | +2 | carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands. Nobody had it in the original game |
+| ![](docs/items/wotr-javelin-lightning.png) | Obsidian | Javelin Lightning | casts Lightning Bolt on what it hits, every time. (In the original game the first hit used up its one charge, and the javelin was gone) | carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands. Nobody had it in the original game |
 | ![](docs/items/wotr-staff-sling-plus3.png) | Leather | Staff Sling +3 | +3 | **Shandel**'s reward in Under Tyr, for the captives *(story)* |
 | ![](docs/items/wotr-bow-of-accuracy.png) | Wooden | Bow/Accuracy | +3 | sold by **Sureshot** in Humbleton forest (50,000); the Jann Sultan's treasure room *(story)* |
 | ![](docs/items/wotr-arrows-plus1.png) | Wooden | Arrows +1 | +1 | carried by the **VA Guards**, a **Templar** and a **Draxan**; sold by the ranged weapons' stall and two **Salespersons** |
 | ![](docs/items/wotr-arrows-plus2.png) | Wooden | Arrows +2 | +2 | sold by **Notaku** and **Sureshot**; carried by a **Draxan** |
 | ![](docs/items/wotr-arrows-plus3.png) | Wooden | Arrows +3 | +3 | sold by **Sureshot**; on two bodies in the crypt; lying in the Jann's camp and three times in Under Tyr |
-| ![](docs/items/wotr-arrow-of-harm.png) | Wooden | Arrow of Harm | Harm | carried by **Tantris**, the yuan-ti's leader in El's temple (the mod: no one had it) |
-| ![](docs/items/wotr-arrow-of-binding.png) | Wooden | Arrow of Binding | Thorns of Binding | sold by **Sureshot** in Humbleton forest (the mod: no one had it) |
+| ![](docs/items/wotr-arrow-of-harm.png) | Wooden | Arrow of Harm | Harm | carried by **Tantris**, the yuan-ti's leader in El's temple. Nobody had it in the original game |
+| ![](docs/items/wotr-arrow-of-binding.png) | Wooden | Arrow of Binding | Thorns of Binding | sold by **Sureshot** in Humbleton forest. Nobody had it in the original game |
 | ![](docs/items/wotr-net-plus1.png) | none | Net +1 | It does only 1 damage, but a hit casts Hold Person, which the target can save against. Ready it in the bow's place and throw it, though not at an enemy right beside you. You never run out | **Helmine** has two. Free her from the air drakes' nest in the Clouds, and she gives you one with the Stalker Cloak. In the original game she kept both |
-| ***[Staff Sling +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** and ***+2*** | Leather | | +1, +2 | the mod's: the ranged weapons' stall in Tyr, and **Sureshot** |
+| ***[Staff Sling +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** and ***+2*** | Leather | | +1, +2 | the mod adds these; the ranged weapons' stall in Tyr and **Sureshot** sell them |
 
 ### By weapon spec in the sequel
 
@@ -125,62 +125,62 @@ These are the [rules for classes and kits](ITEMS.md#magic-weapons-by-class) in S
 
 | Class | The sequel's magic weapons |
 |---|---|
-| Fighter | every one but the double spears and the trikal (gladiators' alone) |
+| Fighter | all except the double spears and the trikal, which are for gladiators only |
 | Gladiator | every one |
-| Ranger | every one but the double spears and the trikal |
-| Thief | every one but the double spears, the trikal and the javelins |
+| Ranger | all except the double spears and the trikal |
+| Thief | all except the double spears, the trikal and the javelins |
 | Preserver | the daggers (Sandstrider, the Stone and Metal Daggers), the quarterstaffs and Staff Paralysis, the slings, the staff slings, Darts +1 |
 | Cleric of air | the daggers, the cahulaks, Chatchka +1, Bow/Accuracy, the slings, the staff slings, the javelins, Darts +1 |
 | Cleric of earth | the long swords, the clubs, the daggers, the short swords, Promere Hammer, Jasmine, the Metal Axes, Obsidian Great Axe +3, Great Axe\* +1, the picks, the quarterstaffs and Staff Paralysis, Polearm\* +1, Cahulaks\* +2, Chatchka +1, Bow/Accuracy, the two-handed swords, the lotulises, the javelins, Darts +1, Net +1 |
 | Cleric of fire | Obsidian Longsword +2, Short Sword\* +2, Obsidian Great Axe +3, Cahulaks\* +2, Chatchka +1, the two-handed swords, the javelins |
 | Cleric of water | Agafari Sage, the clubs, the Bone Maces, Great Axe\* +2, the quarterstaffs and Staff Paralysis, Bone Polearm +3, Polearm\* +2, the gythkas, Bone Cahulaks +3, Cahulaks\* +1, Bow/Accuracy, Darts +1, Net +1 |
-| Druid | every one but the great axes, the two-handed swords, the double spears and the trikal |
+| Druid | all except the great axes, the two-handed swords, the double spears and the trikal |
 | Psionicist | the daggers, Short Sword\* +2, the clubs, Chatchka +1, Bow/Accuracy, Darts +1; with another class, also those its other class's lists allow, as in Shattered Lands |
 
 ### Body armour in the sequel
 
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/wotr-promeres-armor.png) | Metal | Promere's Armor | +3, slowing its wearer while worn: movement 3 less (a human's 12 is 5 with its [arm and leg pieces](#arm-and-leg-armour-in-the-sequel) on too; the Boots win back 6) | the chest north-east of the earth drakes in the Underdark, with its arm and leg pieces *(story)* |
-| ![](docs/items/wotr-scale-armor-plus1.png) | Metal | Scale Armor +1 | +1 (chain armour's type), STR +1 while worn | carried by **Tantris**, the yuan-ti's leader in El's temple, with its arm and leg pieces (the mod: no one had them) |
-| ![](docs/items/wardens-chest.png) | Metal | ***Warden's Chest*** | plate +1, 4 better, Resist Fire on its wearer while worn ([the Warden's Plate](ITEMS.md#the-wardens-plate)) | carried by the **Templar** who breaks the bridge in the volcano's core (the mod) |
-| ![](docs/items/wotr-chitinward-chest-plus1.png) | none (chitin) | ***Chitinward*** | a thri-kreen's alone ([the Chitinward](ITEMS.md#the-chitinward)): +1, 2 better, Free Action on its wearer while worn | carried by **Gamemaster Yiss**, the mind flayers' arena master in the Underdark, killed for his piece of the tri-key (the mod) |
-| ![](docs/items/wotr-leather-armor-plus3.png) | Leather | Armor +3 | +3 (another +3, with Free Action, and a +1 with Resist Cold) | the plain one the silt giants' (the clue book's Leathers +3 of the Silt Sea Islands) *(story)*; the one of Free Action on the dead team from Urik in the Crypt (the mod: no one had it); the +1 no one has: SSI's transfer meant it for Shattered Lands' Drake Armor, but its pair names an object the sequel lacks (the Loader's transfer brings the Drake Armor itself, leather armour of Resist Cold) |
+| ![](docs/items/wotr-promeres-armor.png) | Metal | Promere's Armor | +3, but your movement is 3 less while you wear it. With the [arm and leg pieces](#arm-and-leg-armour-in-the-sequel) on too, a human's 12 becomes 5. The Boots give you 6 back | the chest north-east of the earth drakes in the Underdark, with its arm and leg pieces *(story)* |
+| ![](docs/items/wotr-scale-armor-plus1.png) | Metal | Scale Armor +1 | +1; protects like chain armour; STR +1 while you wear it | carried by **Tantris**, the yuan-ti's leader in El's temple, with its arm and leg pieces. Nobody had them in the original game |
+| ![](docs/items/wardens-chest.png) | Metal | ***Warden's Chest*** | plate +1, AC 4 better; gives you Resist Fire while you wear it ([the Warden's Plate](ITEMS.md#the-wardens-plate)) | carried by the **Templar** who breaks the bridge in the volcano's core |
+| ![](docs/items/wotr-chitinward-chest-plus1.png) | none (chitin) | ***Chitinward*** | for a thri-kreen only ([the Chitinward](ITEMS.md#the-chitinward)): +1, AC 2 better; gives you Free Action while you wear it | carried by **Gamemaster Yiss**, the mind flayers' arena master in the Underdark. You have to kill him for his piece of the tri-key |
+| ![](docs/items/wotr-leather-armor-plus3.png) | Leather | Armor +3 | +3. There is another +3 with Free Action, and a +1 with Resist Cold | The plain +3 comes from the silt giants *(story)*; the clue book calls it the Leathers +3 of the Silt Sea Islands. The one with Free Action is on the dead team from Urik in the Crypt; nobody had it in the original game. Nobody has the +1. SSI meant it for Shattered Lands' Drake Armor, but its transfer has a mistake. The Loader's transfer brings the Drake Armor itself: leather armour with Resist Cold |
 
 ### Arm and leg armour in the sequel
 
 | Icon | Slot | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|---|
-| ![](docs/items/wotr-promeres-arms.png) | Arms | Metal | Promere's Armor | +3, movement 2 less while worn | with the [chest piece](#body-armour-in-the-sequel): north-east of the earth drakes in the Underdark *(story)* |
-| ![](docs/items/wotr-scale-arms-plus1.png) | Arms | Metal | Scale Armor +1 | +1 (chain armour's type); it carries CON +0, which changes nothing | carried by **Tantris** in El's temple, with the [chest piece](#body-armour-in-the-sequel) (the mod: no one had them) |
-| ![](docs/items/wardens-arms.png) | Arms | Metal | ***Warden's Arms*** | plate +1, 3 better ([the Warden's Plate](ITEMS.md#the-wardens-plate)) | the crate in the Underdark's kitchen, with the Pick +2 (the mod) |
-| ![](docs/items/wotr-chitinward-arms-plus1.png) | Arms | none (chitin) | ***Chitinward Arms*** | a thri-kreen's alone: +1, 2 better | carried by **Gamemaster Yiss**, the mind flayers' arena master in the Underdark, killed for his piece of the tri-key (the mod), with the [chest piece](#body-armour-in-the-sequel) |
-| ![](docs/items/wotr-promeres-legs.png) | Legs | Metal | Promere's Armor ("Chain Armor" in the game's data) | +3, movement 2 less while worn | with the [chest piece](#body-armour-in-the-sequel): north-east of the earth drakes in the Underdark *(story)* |
-| ![](docs/items/wotr-scale-legs-plus1.png) | Legs | Metal | Scale Armor +1 | +1 (chain armour's type); it carries CON +0, which changes nothing | carried by **Tantris** in El's temple, with the [chest piece](#body-armour-in-the-sequel) (the mod: no one had them) |
-| ![](docs/items/wardens-legs.png) | Legs | Metal | ***Warden's Legs*** | plate +1, 3 better ([the Warden's Plate](ITEMS.md#the-wardens-plate)) | carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands (the mod) |
-| ![](docs/items/wotr-chitinward-legs-plus1.png) | Legs | none (chitin) | ***Chitinward Legs*** | a thri-kreen's alone: +1, 2 better | carried by **Gamemaster Yiss**, the mind flayers' arena master in the Underdark, killed for his piece of the tri-key (the mod), with the [chest piece](#body-armour-in-the-sequel) |
+| ![](docs/items/wotr-promeres-arms.png) | Arms | Metal | Promere's Armor | +3, but your movement is 2 less while you wear it | with the [chest piece](#body-armour-in-the-sequel): north-east of the earth drakes in the Underdark *(story)* |
+| ![](docs/items/wotr-scale-arms-plus1.png) | Arms | Metal | Scale Armor +1 | +1; protects like chain armour | carried by **Tantris** in El's temple, with the [chest piece](#body-armour-in-the-sequel). Nobody had them in the original game |
+| ![](docs/items/wardens-arms.png) | Arms | Metal | ***Warden's Arms*** | plate +1, AC 3 better ([the Warden's Plate](ITEMS.md#the-wardens-plate)) | the crate in the Underdark's kitchen, with the Pick +2 |
+| ![](docs/items/wotr-chitinward-arms-plus1.png) | Arms | none (chitin) | ***Chitinward Arms*** | for a thri-kreen only: +1, AC 2 better | carried by **Gamemaster Yiss** in the Underdark, with the [chest piece](#body-armour-in-the-sequel) |
+| ![](docs/items/wotr-promeres-legs.png) | Legs | Metal | Promere's Armor ("Chain Armor" in the game's data) | +3, but your movement is 2 less while you wear it | with the [chest piece](#body-armour-in-the-sequel): north-east of the earth drakes in the Underdark *(story)* |
+| ![](docs/items/wotr-scale-legs-plus1.png) | Legs | Metal | Scale Armor +1 | +1; protects like chain armour | carried by **Tantris** in El's temple, with the [chest piece](#body-armour-in-the-sequel). Nobody had them in the original game |
+| ![](docs/items/wardens-legs.png) | Legs | Metal | ***Warden's Legs*** | plate +1, AC 3 better ([the Warden's Plate](ITEMS.md#the-wardens-plate)) | carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands |
+| ![](docs/items/wotr-chitinward-legs-plus1.png) | Legs | none (chitin) | ***Chitinward Legs*** | for a thri-kreen only: +1, AC 2 better | carried by **Gamemaster Yiss** in the Underdark, with the [chest piece](#body-armour-in-the-sequel) |
 
 ### Head in the sequel
 
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/wotr-helm-plus1.png) | Leather | Helm +1 | +1 (another +1 with STR +1 while worn) | carried by **Helmine** in the Clouds |
-| ![](docs/items/wotr-helm-plus3.png) | Leather | ***Cloud Helm***, Helm +3 (the clue book's "Cloud"; the game's plain name: the mod's) | +3 | in the air drakes' nest in the Clouds, beside the Lyre of the Winds (the clue book's place; the mod: no script dropped it) *(story)* |
+| ![](docs/items/wotr-helm-plus1.png) | Leather | Helm +1 | +1 (there is another +1 that also gives STR +1 while you wear it) | carried by **Helmine** in the Clouds |
+| ![](docs/items/wotr-helm-plus3.png) | Leather | ***Cloud Helm***, called Helm +3 in the original game and "Cloud" in the clue book | +3 | in the air drakes' nest in the Clouds, beside the Lyre of the Winds, where the clue book says it is. The original game never put it there *(story)* |
 | ![](docs/items/wotr-helm-of-domination.png) | Metal | Helm of Domination | Dominate, cast from the USE screen (12 charges) | carried by **Fermin**, the old defiler at the Crypt's door in Tyr |
-| ![](docs/items/wotr-helm-gaze-reflection.png) | Metal | Helm | Gaze Reflection on its wearer while worn | only with a party from Shattered Lands: its Helm of Contemplation |
-| ![](docs/items/wardens-helm.png) | Metal | ***Warden's Helm*** | the metal helm +1, 2 better: Cloak of Bravery on its wearer while worn ([the Warden's Plate](ITEMS.md#the-wardens-plate)) | carried by **Raenika** in Kalak's pyramid (the mod) |
-| ![](docs/items/bone-helm.png) | Bone | ***Bone Helm*** | AC 1 | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): sold by the armourers |
-| ![](docs/items/wotr-circlet-of-clarity.png) | none (not armour) | Circlet of Clarity | Synaptic Static; worn on the head, not armour | carried by **Raenika** in Kalak's pyramid (the mod: no one had it) |
+| ![](docs/items/wotr-helm-gaze-reflection.png) | Metal | Helm | gives you Gaze Reflection while you wear it | only if your party brings its Helm of Contemplation from Shattered Lands |
+| ![](docs/items/wardens-helm.png) | Metal | ***Warden's Helm*** | a metal helm +1, AC 2 better; gives you Cloak of Bravery while you wear it ([the Warden's Plate](ITEMS.md#the-wardens-plate)) | carried by **Raenika** in Kalak's pyramid |
+| ![](docs/items/bone-helm.png) | Bone | ***Bone Helm*** | AC 1 better | the armourers sell it ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)) |
+| ![](docs/items/wotr-circlet-of-clarity.png) | none (not armour) | Circlet of Clarity | Synaptic Static; you wear it on the head, but it isn't armour | carried by **Raenika** in Kalak's pyramid. Nobody had it in the original game |
 
 ### Shields and gloves in the sequel
 
-Worn in a hand, as in Shattered Lands.
+You wear gloves in a hand, as you do a shield. It is the same in Shattered Lands.
 
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/wotr-shield-plus1.png) | Leather | Shield +1 | +1 (another with Resist Fire) | carried by **Ptar** in Humbleton forest, a **Draxan** in the volcano's third level; on the body by the fire ring in Kalak's pyramid; the Jann Sultan's treasure room *(story)* |
-| ![](docs/items/wotr-shield-plus3.png) | Leather | Shield +3 | +3 | carried by **Senturnis**, leader of the yuan-ti hunting party in the yuan-ti tunnels (the mod: no one had it) |
-| ![](docs/items/wotr-gloves-plus3.png) | Leather | ***Drakeclaw Glove***, Gloves +3 (the game's plain name: the mod's) | +3; held in a hand, +10 to climbing walls (the mod's) | **Elovan**'s work in the volcano's temple, from the drake claws *(story)* |
+| ![](docs/items/wotr-shield-plus1.png) | Leather | Shield +1 | +1 (there is another that also gives Resist Fire) | carried by **Ptar** in Humbleton forest, a **Draxan** in the volcano's third level; on the body by the fire ring in Kalak's pyramid; the Jann Sultan's treasure room *(story)* |
+| ![](docs/items/wotr-shield-plus3.png) | Leather | Shield +3 | +3 | carried by **Senturnis**, leader of the yuan-ti hunting party in the yuan-ti tunnels. Nobody had it in the original game |
+| ![](docs/items/wotr-gloves-plus3.png) | Leather | ***Drakeclaw Glove***, called Gloves +3 in the original game | +3; with the mod, also +10 to climbing walls while it is in a hand | **Elovan** makes it from the drake claws in the volcano's temple *(story)* |
 
 ### Other worn items in the sequel
 
@@ -188,20 +188,20 @@ The Cloak of Protection +2 is worth 30,000 ceramic pieces, the Ring of Protectio
 
 | Icon | Slot | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/wotr-ioun-stone.png) | Head | Ioun Stone | two: one CON +1 while worn; the other WIS +1 while worn (the game's power was movement +0, which changed nothing; the mod's is the AD&D incandescent blue stone's) | the CON +1 one on the dead team from Urik in the Crypt, the WIS +1 one on Tantris, the yuan-ti's leader (the mod: no one had either) |
-| ![](docs/items/wotr-bracers.png) | Arms | ***Bracers of Defense*** AC 9 (the sequel's plain Bracer) | AC 9 with no armour worn: [Bracers of Defense](ITEMS.md#bracers-of-defense) | carried by the **Runner** in the yuan-ti tunnels, **VA Members** and a **Guard**; the Armorer and a Salesperson sell the AC 8 pair in its place |
-| ![](docs/items/bracers-of-defense-ac-8.png) | Arms | ***Bracers of Defense*** AC 8 | AC 8 with no armour worn: [Bracers of Defense](ITEMS.md#bracers-of-defense) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): sold by the Armorer and a Salesperson, in place of their plain pair |
+| ![](docs/items/wotr-ioun-stone.png) | Head | Ioun Stone | There are two. One gives CON +1 while you wear it, the other WIS +1, like AD&D's incandescent blue stone (in the original game the second did nothing) | The one with CON +1 is on the dead team from Urik in the Crypt. Tantris, the yuan-ti's leader, has the one with WIS +1. Nobody had either in the original game |
+| ![](docs/items/wotr-bracers.png) | Arms | ***Bracers of Defense*** AC 9 (the sequel's plain Bracer) | AC 9 with no armour worn: [Bracers of Defense](ITEMS.md#bracers-of-defense) | carried by the **Runner** in the yuan-ti tunnels, **VA Members** and a **Guard**. The Armorer and a Salesperson used to sell this pair, and now sell the AC 8 pair instead |
+| ![](docs/items/bracers-of-defense-ac-8.png) | Arms | ***Bracers of Defense*** AC 8 | AC 8 with no armour worn: [Bracers of Defense](ITEMS.md#bracers-of-defense) | sold by the Armorer and a Salesperson, instead of a plain pair ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)) |
 | ![](docs/items/wotr-bracers-plus1.png) | Arms | ***Bracers of Defense*** AC 4 (the sequel's Bracers +1) | AC 4 with no armour worn: [Bracers of Defense](ITEMS.md#bracers-of-defense) | carried by **Fermin** at the Crypt's door in Tyr and **Matthias** at the Veiled Alliance's headquarters |
 | ![](docs/items/wotr-bracers-plus3.png) | Arms | ***Bracers of Defense*** AC 2 (the sequel's Bracers +3) | AC 2 with no armour worn: [Bracers of Defense](ITEMS.md#bracers-of-defense) | carried by **Raenika** in Kalak's pyramid; in the Underdark's chest past the Elder Brain, with the rod of Magic Missile *(story)* |
-| ![](docs/items/wotr-belt.png) | Waist | Belt | STR at least 24 while worn (as Shattered Lands' Belt of Might) | only with a party from Shattered Lands: its Belt of Might |
-| ![](docs/items/wotr-boots.png) | Feet | ***Ranger Boots*** (the clue book's name; the game's "Boots": the mod's) | movement +6 while worn (a human's 12 is 18; the clue book's Ranger Boots); +20 to moving silently, where other boots add 10 (the mod's) | under the middle barrel in the tunnel north-east of Ptar's cave, Humbleton forest *(story)* |
-| ![](docs/items/wotr-stalker-cloak.png) | Cloak | Stalker Cloak | Invisibility on its wearer while worn | carried by **Helmine**; the reward for freeing her in the Clouds *(story)* |
-| ![](docs/items/cloak-of-protection-plus2.png) | Cloak | ***Cloak of Protection +2*** | +2 AC and +2 on every saving throw, as Shattered Lands' Cloak of Protection +1 with a bigger plus (only without magical or metal armour and without a shield) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands |
-| ![](docs/items/wotr-dusk-robe.png) | Chest | ***Dusk Robe***, a Robe +3 | +3 AC; +1 on every save; a wizard slot more at each of spell levels 1-3 you can cast, as the [Veiled Robe](ITEMS.md#robes) (for those who go without armour) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Fermin**, the old defiler at the Crypt's door in Tyr |
-| ![](docs/items/wotr-scarab.png) | Neck | ***Scarab/Protectn***, the Scarab of Protection (the game's "Amulet": the mod's) | +1 AC, Protection from Evil 10' on its wearer while worn | the Scarab of Protection, at the Veiled Alliance's headquarters *(story)* |
-| ![](docs/items/wotr-fire-ruby.png) | Neck | Fire Ruby | +1, Protection from Fire on its wearer while worn; gives a lantern's light at the neck ([carried lights](ITEMS.md#carried-lights)) | the volcano: the story's key to its core *(story)* |
-| ![](docs/items/wotr-ring.png) | Finger | ***Ring/Strength***, the clue book's Ring of Strength (the game's "Ring": the mod's) | STR +1 while worn. Four more Rings come only with a party from Shattered Lands ([below](#shattered-lands-items-in-the-sequel)), with the Loader their Shattered Lands names: the Steadfast Ring (CON +3), Ring of Insight (WIS +2), El's Ring (DEX +3) and Wind Ring (Protection from Normal Missiles) | a ring of +1 STR lies in the drain of the room west of Romila's, at the Veiled Alliance's headquarters *(story)* |
-| ![](docs/items/wotr-ring-of-protection-plus3.png) | Finger | ***Ring of Protection +3*** | +3 AC and +3 on every saving throw, as Shattered Lands' Ring of Protection +1 with a bigger plus (AC only without magical armour; of two rings the better) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Raenika** in Kalak's pyramid |
+| ![](docs/items/wotr-belt.png) | Waist | Belt | STR at least 24 while you wear it | only if your party brings its Belt of Might from Shattered Lands |
+| ![](docs/items/wotr-boots.png) | Feet | ***Ranger Boots*** (their name in the clue book; the original game calls them "Boots") | movement +6 while you wear them, so a human's 12 becomes 18. With the mod, also +20 to moving silently, where other boots add 10 | under the middle barrel in the tunnel north-east of Ptar's cave, Humbleton forest *(story)* |
+| ![](docs/items/wotr-stalker-cloak.png) | Cloak | Stalker Cloak | makes you invisible while you wear it | carried by **Helmine**; the reward for freeing her in the Clouds *(story)* |
+| ![](docs/items/cloak-of-protection-plus2.png) | Cloak | ***Cloak of Protection +2*** | +2 AC and +2 on every saving throw. It does nothing with magical armour, metal armour or a shield | carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)) |
+| ![](docs/items/wotr-dusk-robe.png) | Chest | ***Dusk Robe***, a Robe +3 | +3 AC; +1 on every save; like the [Veiled Robe](ITEMS.md#robes), one more wizard spell slot at each of spell levels 1 to 3 that you can cast. It works only without armour | carried by **Fermin**, the old defiler at the Crypt's door in Tyr ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)) |
+| ![](docs/items/wotr-scarab.png) | Neck | ***Scarab/Protectn***, the Scarab of Protection (called "Amulet" in the original game) | +1 AC; gives you Protection from Evil 10' while you wear it | at the Veiled Alliance's headquarters *(story)* |
+| ![](docs/items/wotr-fire-ruby.png) | Neck | Fire Ruby | +1; gives you Protection from Fire while you wear it, and shines as far as a lantern ([carried lights](ITEMS.md#carried-lights)) | in the volcano, where it is the key to the core *(story)* |
+| ![](docs/items/wotr-ring.png) | Finger | ***Ring/Strength***, the Ring of Strength (its name in the clue book; the original game calls it "Ring") | STR +1 while you wear it. Four more rings come only with a party from Shattered Lands ([below](#shattered-lands-items-in-the-sequel)), and keep their names: the Steadfast Ring (CON +3), the Ring of Insight (WIS +2), El's Ring (DEX +3) and the Wind Ring (Protection from Normal Missiles) | in the drain of the room west of Romila's, at the Veiled Alliance's headquarters *(story)* |
+| ![](docs/items/wotr-ring-of-protection-plus3.png) | Finger | ***Ring of Protection +3*** | +3 AC and +3 on every saving throw. With magical armour on, you get only the saves, and of two rings only the better counts | carried by **Raenika** in Kalak's pyramid ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)) |
 
 ### Held, or used from the pack, in the sequel
 
@@ -210,19 +210,19 @@ The Cloak of Protection +2 is worth 30,000 ceramic pieces, the Ring of Protectio
 | ![](docs/items/wotr-rod.png) | Rod (four) | cast from the USE screen: Fireball (25 charges), Magic Missile (50), Lightning Bolt (1) and Power Word Blind (12) | the **Mind Flayers** of the Underdark (Fireball) and its chest past the Elder Brain (Magic Missile); **Matthias**'s reward late in the story *(story)* |
 | ![](docs/items/wotr-lyre-of-the-winds.png) | Lyre of the Winds | Charm Monster | the air drakes' nest in the Clouds *(story)* |
 | ![](docs/items/wotr-deck-of-illusions.png) | Deck of Illusions | Monster Summoning VII (6 charges) | **Notaku**'s reward for the air drakes' hides *(story)* |
-| ![](docs/items/wotr-gem.png) | Gem | Sunray | on the dead team from Urik in the Crypt (the mod: no one had it) |
-| ![](docs/items/wotr-powerstone.png) | Psionic Powerstone | Psionic Restore (the clue book's name): used from its item box, its user's psionic strength is full again, a charge spent (4 charges; in play: PSP 50 to 98 of 98, charges 4 to 3) | **Notaku**'s last reward *(story)* |
+| ![](docs/items/wotr-gem.png) | Gem | Sunray | on the dead team from Urik in the Crypt. Nobody had it in the original game |
+| ![](docs/items/wotr-powerstone.png) | Psionic Powerstone | Psionic Restore, as the clue book calls it. Use it from its item box, and it gives you back all your psionic strength (PSP). It has 4 charges, and each use takes one | **Notaku**'s last reward *(story)* |
 | ![](docs/items/wotr-crystal-rod.png) | Crystal Rod | — | carried by **Melantha** and **Drisha** |
 
 ### Scrolls, spellbooks, bracelets, potions and fruit in the sequel
 
 | Icon | Kind | What there is |
 |---|---|---|
-| ![](docs/items/wotr-scroll.png) | One-use scroll (a wizard spell, cast once) | 39 spells of the 1st to 9th level, from 300 (a 1st-level spell) to 1,800 (Dome of Invulnerability); a few are carried (Notaku's Magic Missile, Melantha's Spell Immunity, Solurnis' Death Spell, Raenika's Finger of Death, Fermin's Control Undead, a body's Chain Lightning in the crypt) and two Salespersons sell Stinking Cloud and Ice Storm; the **Night Trader** in Tyr's Shadow Square, after dark ([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)), sells Web, Dispel Magic, Haste, Stone Skin, Wall of Fire and Cone of Cold (the mod) |
-| ![](docs/items/wotr-spellbook.png) | Spellbook (teaches a wizard spell) | 30 spells of the 1st to 8th level, 3,000 a level: Notaku sells Slow (and, with the mod's [new wizard spells](FEATURES.md#new-wizard-spells), ***Cat's Grace***, ***Erdlu Claw***, ***Fogbolt***, ***Reflected Image***, ***Spook*** and ***Friends***); Kalaobuta carries Pebble to Boulder, Solurnis Cloud Kill, Raenika Mordenkainen's Sword, Fermin Feeble Mind; and with the new spells Kalaobuta carries ***Spook***, Raenika ***Fogbolt*** and Fermin ***Reflected Image***. The sequel prices one Lightning Bolt book as an 8th-level spell's, 24,000 |
+| ![](docs/items/wotr-scroll.png) | One-use scroll (a wizard spell, cast once) | There are scrolls of 39 spells, from 1st to 9th level. They cost from 300 for a 1st-level spell to 1,800 for Dome of Invulnerability. Some people carry one: Notaku has Magic Missile, Melantha Spell Immunity, Solurnis Death Spell, Raenika Finger of Death and Fermin Control Undead. A body in the crypt has Chain Lightning. Two Salespersons sell Stinking Cloud and Ice Storm. The mod's **Night Trader**, in Tyr's Shadow Square after dark ([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)), sells Web, Dispel Magic, Haste, Stone Skin, Wall of Fire and Cone of Cold |
+| ![](docs/items/wotr-spellbook.png) | Spellbook (teaches a wizard spell) | There are books of 30 spells, from 1st to 8th level, and they cost 3,000 for each spell level. (One Lightning Bolt book costs 24,000, as if the spell were of 8th level.) Notaku sells Slow. Kalaobuta carries Pebble to Boulder, Solurnis Cloud Kill, Raenika Mordenkainen's Sword and Fermin Feeble Mind. With the mod's [new wizard spells](FEATURES.md#new-wizard-spells) on, Notaku also sells ***Cat's Grace***, ***Erdlu Claw***, ***Fogbolt***, ***Reflected Image***, ***Spook*** and ***Friends***. Then Kalaobuta also carries ***Spook***, Raenika ***Fogbolt*** and Fermin ***Reflected Image*** |
 | ![](docs/items/wotr-bracelet.png) | Psionic bracelet (a psionic power) | There are bracelets for 16 powers, worth 6,000 each. Notaku sells Biofeedback, Melantha carries Project Force and Raenika Graft Weapon. In the crypt, Inertial Barrier is on a body, and Mind Bar in one of the niches, where the original game had Mental Barrier by mistake. Nobody had the other seven in the original game. Now **Kalaobuta** in Tyr has Life Drain, **Ptar** in Humbleton Forest Animal Affinity, and **Senturnis** in the yuan-ti's tunnels Flesh Armor. Energy Containment is on a body of the Urik team in the crypt. In the Underdark, the mind flayers' **chef** has Intellect Fortress, the **mind flayer who has the laboratory's key** Psionic Blast, and the **Primarch** Synaptic Static. In an older save, people in areas you have already visited don't have one |
-| ![](docs/items/wotr-potion.png) | Potion | Cure Light, Serious and Critical Wounds, Heal, Invisible to Undead, Magic Vestment, Protection from Fire, Cloak of Bravery, Creeping Doom, Free Action; the **Night Trader** sells Invisible to Undead, Protection from Fire and Cure Serious Wounds (the mod) |
-| ![](docs/items/wotr-fruit.png) | Fruit (a priest spell, eaten) | Bless, the Cure spells, Remove Fear, Aid, Barkskin, Find Traps, Cure Blindness, Cure Disease, Remove Paralysis, Free Action, Neutralize Poison, Protection from Lightning, Iron Skin, and the lemon, Psionic Restore (psionic strength full again, as the Psionic Powerstone; in play: PSP 30 to 98, the lemon eaten); the **Night Trader** sells Barkskin, Free Action and Neutralize Poison (the mod) |
+| ![](docs/items/wotr-potion.png) | Potion | Cure Light, Serious and Critical Wounds, Heal, Invisible to Undead, Magic Vestment, Protection from Fire, Cloak of Bravery, Creeping Doom, Free Action. The mod's **Night Trader** sells Invisible to Undead, Protection from Fire and Cure Serious Wounds |
+| ![](docs/items/wotr-fruit.png) | Fruit (a priest spell, eaten) | Bless, the Cure spells, Remove Fear, Aid, Barkskin, Find Traps, Cure Blindness, Cure Disease, Remove Paralysis, Free Action, Neutralize Poison, Protection from Lightning and Iron Skin. The lemon has Psionic Restore, which gives you back all your psionic strength (PSP), like the Psionic Powerstone. The mod's **Night Trader** sells Barkskin, Free Action and Neutralize Poison |
 
 ### Plain weapons and armour in the sequel
 
@@ -258,7 +258,7 @@ A weapon's material decides who can use it, and a weak material makes a plain we
 | ![](docs/items/wotr-trikal.png) | trikal | wooden | — | a Draxan, a Gladiator |
 | ![](docs/items/chatkcha.png) | chatchka | obsidian | the ranged weapons' stall, a Salesperson | — |
 | ![](docs/items/wotr-javelin.png) | javelin | obsidian | a Salesperson | — |
-| ![](docs/items/darts.png) | darts | wooden | — | — (in the sequel's data one body holds 24, and its story never brings that body out of Limbo; a party from Shattered Lands brings its own) |
+| ![](docs/items/darts.png) | darts | wooden | — | nobody. The game has a body with 24 darts, but never puts it where you can find it. A party from Shattered Lands brings its own |
 | ![](docs/items/wotr-bow.png) | bow | wooden | the ranged weapons' stall, Sureshot | Dhukkar, Jann, VA Guards, Draxans, Templars, Gladiators |
 | ![](docs/items/wotr-arrows.png) | arrows | wooden | the ranged weapons' stall, Sureshot | the bows' carriers |
 | ![](docs/items/wotr-sling.png) | sling | leather | the ranged weapons' stall | a Templar |
@@ -271,7 +271,7 @@ A weapon's material decides who can use it, and a weak material makes a plain we
 | ![](docs/items/wotr-leather-shield.png) | shield | leather | Armorers | — |
 | ![](docs/items/wotr-wooden-shield.png) | shield | wooden | — | a Templar in Kalak's pyramid |
 | ![](docs/items/wotr-helm.png) | helm | leather | Armorers, Receptionist | a Fighter |
-| ![](docs/items/bone-helm.png) | helm | bone | Armorers | ***new*** (AC 1, as the sequel's Helm: [helms give AC 1](FEATURES.md#helms-give-ac-1)) |
+| ![](docs/items/bone-helm.png) | helm | bone | Armorers | ***new*** (makes AC 1 better, like the leather helm: [helms give AC 1](FEATURES.md#helms-give-ac-1)) |
 
 Your AC starts at 10. Each piece of armour lowers it by the number in the table, and its magical bonus lowers it further.
 

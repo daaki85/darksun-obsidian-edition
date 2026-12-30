@@ -230,6 +230,7 @@ A monster's level, for these spells, is its [hit dice (HD)](PLAYER-GUIDE.md#glos
 - **Feeblemind** brings INT and WIS down to 3. The victim can't cast spells, and psionic powers fail and still cost half their PSP. Heal cures it.
   Dispel Magic doesn't.
 - **Lower Resistance** takes 30% off a creature's magic resistance, and 1% more for each caster level. A second one counts only if it is stronger.
+
 **Protecting the party**
 
 - **Mirror Image** makes copies of the caster. Three times in four, a hit or an enemy's spell aimed at the caster alone strikes a copy instead, and
@@ -247,6 +248,7 @@ A monster's level, for these spells, is its [hit dice (HD)](PLAYER-GUIDE.md#glos
 - **Strength** rolls a die that goes by the class of the person you cast it on. With several classes, the best die counts. A second casting
   replaces the first. It adds 1d8 STR to a warrior, 1d4 to a wizard and 1d6 to anyone else, up to 24. The power Adrenalin Control adds 1d6. With both, only the
   higher one counts. The mod's new [Cat's Grace](#new-wizard-spells) does the same for DEX, and Friends for CHA.
+
 **For a weapon in the hand**
 
 These three need an empty hand, and end when a druid changes shape.
@@ -405,7 +407,7 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
   it can cast, and no missile shot into or out of it hits. Aim your other spells before you call it: the storm can hide the target.
 - **Elemental Swarm** calls one great elemental of the caster's own element, with 100 hit points or more. It leaves when the fight ends. You can
   only have one summoned creature at a time.
-- **Rift** is for monsters only. It gives the undead nine times their hit points on top.
+- **Rift** is for monsters only. It gives the undead nine times their hit points as extra health.
 
 ### The mod's new spells
 

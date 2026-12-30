@@ -92,21 +92,21 @@ OPENING = {  # (what the Announcer says first on a festival day, by KINDS' value
     # Moon Priests' yearly fertility rites (Veiled Alliance p.40), the king tearing out captives' hearts at
     # rites (Earth, Air, Fire and Water p.54); his titles Father of Life, Master of the Two Moons (1991 set p.68))
     1: "Citizens of Draj! Today is Highest Sun, and this morning the Flowery Wars were fought outside the "
-       "Golden Moon Gate. Let our new-feathered warriors see how gladiators fight!",
+       "Golden Moon Gate. Let the warriors who won their feathers there see how gladiators fight!",
     2: "Citizens of Draj! Today is Dessalia, and the captives wait in their pens along the red-brick road. "
        "Judge them well, and feast your eyes on our gladiators!",
     3: "Citizens of Draj! Today is Lowest Sun, and the Flowery Wars were fought again at the Golden Moon Gate. "
-       "Those who lost their feathers, watch our gladiators and learn!",
+       "If you lost your feathers there, watch our gladiators and learn!",
     4: "Citizens of Draj! Today is Assalia! Beat the war drums, for our gladiators fight before the Jaguar "
        "Warriors, the champions of this arena!",
     5: "Citizens of Draj! Today is Zenalia, and the Moon Priests keep the rite for the fields. Hearts for the "
        "Father of Life, and blood on the sand for us!",
 }
-FESTIVAL_CROWD = "It is a festival day, and the crowd throws down twice the money it would. "
+FESTIVAL_CROWD = "It is a festival day, and the crowd throws down twice the usual money. "
 THOUSAND = ("This day is very special. Let's have a round of applause for the one thousandth fight of our "
             "gladiators. King Tectuktitlay himself will honour these brave souls at the city's next festival!")
-KING_GIFTS = ("And on this festival day, as he promised for their thousandth fight, King Tectuktitlay, Father "
-              "of Life and Master of the Two Moons, has sent gifts for these brave souls.")
+KING_GIFTS = ("And the king keeps his promise! For their thousandth fight, King Tectuktitlay, Father of Life "
+              "and Master of the Two Moons, has sent gifts for these brave souls on this festival day.")
 
 
 def _is(kind: int) -> Tuple:
@@ -338,14 +338,14 @@ WELCOME = "Welcome back, honorable heroes. "
 HUT_PLACE = 0x32A  # (the script's routine placing an alliance reward in the party's hut: checked, not used)
 HUT_TILES = ((107, 61), (108, 61), (109, 61))  # (the chest's tiles the routine tries; 25h gives 0 when it can't)
 VILLAGE_WORDS = {  # (Chahl's words on a festival day, by KINDS' value)
-    1: "Today is Highest Sun, the first day of the year, and all Teaquetzl keeps the festival. ",
-    2: "Today is Dessalia, and all Teaquetzl keeps the festival. ",
-    3: "Today is Lowest Sun, the middle of the year, and all Teaquetzl keeps the festival. ",
-    4: "Today is Assalia, and all Teaquetzl keeps the festival. ",
-    5: "Today is Zenalia, the year's last festival, and all Teaquetzl keeps it. ",
+    1: "Today is Highest Sun, the first day of the year, and all Teaquetzl is celebrating. ",
+    2: "Today is Dessalia, and all Teaquetzl is celebrating. ",
+    3: "Today is Lowest Sun, the middle of the year, and all Teaquetzl is celebrating. ",
+    4: "Today is Assalia, and all Teaquetzl is celebrating. ",
+    5: "Today is Zenalia, the year's last festival, and all Teaquetzl is celebrating. ",
 }
 VILLAGE_GIFTS = {  # (and when the festival's prizes are due; unnamed, as the arena's)
-    kind: "The village has left you gifts for it in your hut." for kind in (1, 2, 3, 4, 5)
+    kind: "The village has left festival gifts for you in your hut." for kind in (1, 2, 3, 4, 5)
 }
 
 
@@ -394,7 +394,7 @@ def village_script(script: bytes, field_types: bytes = b"", places: Optional[Dic
 # --- The greetings: three merchants in each game, before their welcome (the scripts' own words kept) --------
 
 SHOP_WORDS = "A happy festival to you! All my prices are a tenth lower today! "
-CITY_WORDS = "A happy festival to you! The whole city keeps it, and the shops sell a tenth cheaper today. "
+CITY_WORDS = "A happy festival to you! The whole city is celebrating, and the shops sell a tenth cheaper today. "
 TAVERN_WORDS = "A happy festival to you! Drink to it with us. "
 # {sequel: ((script, the welcome's place, its words: the command checked before the jump), the greeting)}; a
 # script with more than one welcome (a first talk's and a later one's) has an entry for each

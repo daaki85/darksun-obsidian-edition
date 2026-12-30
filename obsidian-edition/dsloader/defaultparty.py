@@ -232,8 +232,8 @@ def _add_slots(gd: GameData, member: int, before: Dict[str, List[int]]) -> None:
             gd.guest.write(at, new)
 
 
-OWN_LINES = {"Gerakis": "Gerakis fights wild: Wild Fighting, as a fight starts.",
-             "K'ratchek": "K'ratchek is a Wasteland Seer, spells and psionics.",
+OWN_LINES = {"Gerakis": "Gerakis uses Wild Fighting when a fight starts.",
+             "K'ratchek": "K'ratchek's spells and powers work like a Wasteland Seer's.",
              "Cilla": "Cilla is an Elven Shadow-walker: her hiding is never halved in daylight."}
 
 
@@ -310,7 +310,7 @@ RAV_PARTY: Dict[str, Member] = {
     "Terrannus": Member(1, (2, 0, 0), ("long sword",)),  # human cleric (earth): his Crusader's weapon spec
     "Ar'Anda": Member(3, (11, 12, 17), ()),  # elf preserver, psionicist, thief
 }
-RAV_LINES = {"Gerakis": "Gerakis fights wild: Wild Fighting, as a fight starts.",
+RAV_LINES = {"Gerakis": "Gerakis uses Wild Fighting when a fight starts.",
              "Thy'rokh": "Thy'rokh has a Grove Warden's AC: 1 better for every 3 druid levels.",
              "Terrannus": "Terrannus is a Crusader.",
              "Ar'Anda": "Ar'Anda is an Elven Shadow-walker who casts in light armour."}

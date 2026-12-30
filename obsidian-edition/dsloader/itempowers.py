@@ -32,7 +32,7 @@ KEPT: Dict[str, Tuple[str, str]] = {
     "protection from fire": ("+3 against fire", "half damage from fire"),
     "resist cold": ("+3 against cold", "half damage from cold"),
     "protection from evil": ("+2 against evil foes", "AC 2 better against evil foes"),
-    "protection from evil, 10' radius": ("+2 against evil foes", "AC 2 better against evil foes, for friends beside you too"),
+    "protection from evil, 10' radius": ("+2 against evil foes", "AC 2 better against evil foes for you and friends beside you"),
     "cloak of bravery": ("+4 against fear", ""),
     "blur": ("+1", "harder to hit"),
     "free action": ("", "Slow, holds and webs don't work"),
@@ -47,8 +47,8 @@ KEPT: Dict[str, Tuple[str, str]] = {
 }
 # Unseen by the caster, a target saves better from a spell at one creature, from any distance, in both games (the sequel's
 # test is ravlog.UNSEEN_RANGE).
-UNSEEN = "+4 when a foe who can't see you casts at you alone"
-UNSEEN_UNDEAD = "+4 when an undead foe who can't see you casts at you alone"
+UNSEEN = "+4 if a foe who can't see you casts a spell only at you"
+UNSEEN_UNDEAD = "+4 if an undead foe who can't see you casts a spell only at you"
 HIDES = {"invisibility": UNSEEN, "invisibility to undead": UNSEEN_UNDEAD, "invisible to undead": UNSEEN_UNDEAD}
 # The names the games cut short, whole; and a Roman number (game.title gives "Iii").
 WHOLE = {"prot'n from normal missiles": "Protection from Normal Missiles",
@@ -120,7 +120,7 @@ def _own(rec: bytes, item_type: int, plus: int, mod) -> Tuple[int, str, List[Row
     if plus > 0 and item_type == mod(game.BRACERS_TYPE):
         return 0, "", [UNARMORED]
     # (the first three are the sequel's own by now in its games: ravlog.layout)
-    does = {game.BACK_GIRDLE_TYPE: ("While worn", "No bonus to hit you from behind, and no backstab"),
+    does = {game.BACK_GIRDLE_TYPE: ("While worn", "Foes behind you get no bonus to hit and can't backstab you"),
             game.URNST_GIRDLE_TYPE: ("While worn", f"AC {worldgear.URNST_AC} better against swords"),
             game.MR_AMULET_TYPE: ("While worn", f"+{worldgear.AMULET_PERCENT}% magic resistance"),
             mod(game.SPEED_BOOTS_TYPE): ("In a fight", "Twice the movement, and AC 2 better"),
@@ -180,7 +180,7 @@ def rows(gd, rec: bytes, typ: bytes, name: str, blurb: str = "") -> List[Row]:
             elif spell.lower() in HIDES:
                 save = HIDES[spell.lower()]
             if spell.lower() == "displacement" and slot == CLOAK:  # (the Cloak of Displacement: game.displaced)
-                every, does = game.DISPLACED_SAVE, "the first attack in a fight misses, then AC 2 better"
+                every, does = game.DISPLACED_SAVE, "the first attack on you in a fight misses, and AC is 2 better after that"
             elif spell.lower() == "free action" and slot == CLOAK:  # (the Cloak of Arachnida: game.arachnida)
                 save = f"+{game.ARACHNIDA_SAVE} against paralysis, poison and death magic"
             if save and " " not in save:
@@ -199,7 +199,7 @@ def rows(gd, rec: bytes, typ: bytes, name: str, blurb: str = "") -> List[Row]:
         out.append(("Light", light))
     if _is(rec, sequel, lightart.DARK_LANTERN):
         out += [("While worn", "Magical darkness around you, by day too"),
-                ("In the dark", "All are 4 worse to hit and 4 easier to hit, and can't shoot or backstab")]
+                ("In the dark", "Everyone has -4 to hit and AC 4 worse. No one can shoot or backstab")]
     elif _is(rec, sequel, METAL_WAND):
         out.append(("Using it", "Detects metal"))
     return out[:ROWS]

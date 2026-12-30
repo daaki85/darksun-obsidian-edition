@@ -49,12 +49,12 @@ def closed_line(code: int) -> str:
             " (killed)." if code in (-9, -15) else f". That is {name} itself failing, not the game stopping "
             "with an error.")
     if code & 0xFFFFFFFF == HUNG_CODE:
-        return (f"{name} closed: it stopped responding and Windows closed it (code {HUNG_CODE:08X}h). "
-                f"That is {name} itself freezing, not the game stopping with an error.")
+        return (f"{name} closed: it stopped responding and Windows closed it (code {HUNG_CODE:08X}h). {name} itself "
+                "froze. The game didn't stop with an error.")
     known = CRASH_CODES.get(code & 0xFFFFFFFF)
     if known:
-        return (f"{name} closed: it crashed ({known}, code {code & 0xFFFFFFFF:08X}h). That is {name} "
-                "itself failing, not the game stopping with an error.")
+        return (f"{name} closed: it crashed ({known}, code {code & 0xFFFFFFFF:08X}h). {name} itself failed. The "
+                "game didn't stop with an error.")
     return f"{name} closed with exit code {code}."
 
 
@@ -63,8 +63,8 @@ def closed_line(code: int) -> str:
 GAME_END = os.path.join(launch.DOS_DIR, "GAMEEND.TXT")
 # and in GAMEOK.TXT that it ended as usual: without either, DOSBox closed while the game still ran
 GAME_OK = os.path.join(launch.DOS_DIR, "GAMEOK.TXT")
-CUT_OFF = ("The game didn't end on its own: DOSBox closed while it was still running (closed with its "
-           "window's button, or after the game froze, or DOSBox stopped with an error of its own).")
+CUT_OFF = ("DOSBox closed while the game was still running. Its window may have been closed, the game may have "
+           "frozen, or DOSBox may have stopped with an error of its own.")
 CRASH_DIR = os.path.join(launch.HERE, "crash-logs")
 DOSBOX_OUTPUT = ("stdout.txt", "stderr.txt")  # DOSBox's own messages with -noconsole (its folder)
 

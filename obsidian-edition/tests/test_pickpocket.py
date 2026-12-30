@@ -271,7 +271,7 @@ class PickTests(unittest.TestCase):
         self.assertFalse(barred.caught)
         self.assertEqual(barred.text, "Guard remembers Dag, and keeps a close hand on their purse.")
         self.assertNotIn("level", barred.text)
-        self.assertIn("another try once a level is gained", barred.log[0])
+        self.assertIn("can try again after gaining a", barred.log[0])
         self.m[SHEETS + game.SHEET_LEVELS + 1] = 5  # (a thief level gained)
         self.assertEqual(self.attempt(5).text, "Dag lifts Bag from Guard unnoticed.")
 

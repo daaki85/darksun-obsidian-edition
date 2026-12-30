@@ -99,8 +99,8 @@ def mend(gd: "game.GameData") -> List[str]:
         said = ", ".join(f"{name} {a} to {b}" for name, a, b in zip(SAVE_NAMES, have, want) if a != b)
         race = sheet[game.SHEET_RACE]
         # (numbers that look worse, with nothing said of why: an old halfling's PPD 6 to 11, 2026-12-27)
-        why = (f" A {game.RACE_NAMES[race]}'s bonus is no longer in them. It counts at the roll: against poison, rods, "
-               "staves, wands and wizard spells.") \
+        why = (f" These numbers no longer include a {game.RACE_NAMES[race]}'s bonus. The game adds it when they "
+               "roll against poison, rods, staves, wands and wizard spells.") \
             if race in BONUS_RACES and any(a < b for a, b in zip(have, want)) else ""
         out.append(f"{gd.creature_name(member)}'s saving throws worked out again: {said}.{why}")
     return out

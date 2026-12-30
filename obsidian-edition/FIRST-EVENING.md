@@ -130,7 +130,7 @@ The large parchment on the right always explains your last pick. Any four will d
 | a **half-elf preserver and thief** (a preserver is a wizard) | casts at a distance, picks locks and finds traps, but dies easily, so keep them behind the others |
 
 For the wizard's first spells take **Magic Missile**, which never misses. For the druid take the discipline **P-METAB** (psychometabolism,
-mind over body) and its power **Cell Adjustment**, which heals too. A **kit** is a special kind of a class, and you can do without one tonight. The
+mind over body) and its power **Cell Adjustment**, which heals too. A **kit** is a special version of a class, and you can do without one tonight. The
 [characters page](CHARACTERS.md#making-a-party) tells more of all this.
 
 When all four stand there, close the window with the arch at its lower right, and press **START GAME**.

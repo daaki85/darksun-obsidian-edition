@@ -60,7 +60,7 @@ Press **Esc** on the map and choose **Keys** to see the controls in either game.
 | T or Shift+T | [Loot a body or chest](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i). Shift leaves plain weapons behind. |
 | S | Offer to sell plain gear at a shop. |
 | F1 or F2 | Save or load. You can't save in a fight. |
-| F5 or F9 | [Quick save or choose a quick save to load](PLAYING-WITH-THE-MOD.md#saving-and-loading) if enabled. F9 breaks camp while resting. |
+| F5 or F9 | [Quick save or choose a quick save to load](PLAYING-WITH-THE-MOD.md#saving-and-loading) if enabled. While the party camps, F9 ends the rest. |
 | F3, Alt+X or Ctrl+C | Quit the game. |
 | F4 | Turn music on or off. |
 | A or F6 | Turn animations on or off. |
@@ -91,8 +91,8 @@ Choose **GUARD** (**G**) to finish and [strike an enemy that steps beside you](#
 - Fight with [a weapon you've trained in](WEAPON-SPECS.md#attacks-a-round), because it gives you more attacks.
 - [Cast](MAGIC.md#magic) early in the round, before [a hit stops you](#initiative). Fireballs and clouds hurt your friends and yourself too.
 - At night, you hit better if [your target stands in a light](#hitting). A [thief](#hiding-in-shadows) needs some room to hide.
-- In Shattered Lands, search the junk piles and the haystacks. In the whole game, each of the two kinds holds six finds.
-  You can search six wardrobes, and the empty ones count. Something may bite you or fall on your head.
+- In Shattered Lands, search the junk piles and the haystacks. In the whole game you can find six things in junk piles and six in haystacks.
+  After six searches of wardrobes, the rest are empty. A search that finds nothing counts too. Something may bite you or fall on your head.
 
 ## Common questions
 
@@ -346,7 +346,7 @@ The game adds these adjustments for you. **Dexterity** counts against fire, cold
 | Adjustment | −2 | −1 | 0 | +1 | +2 | +3 | +4 |
 
 **Dwarves and halflings** have a better Constitution bonus instead, against poison, wizard spells, rods, staves and wands.
-In Wake it also counts for PPD when no spell is named.
+In Wake it also counts for a PPD save that isn't against a spell.
 
 | CON | 1–3 | 4–6 | 7–10 | 11–14 | 15–18 | 19–21 | 22+ |
 |---|---|---|---|---|---|---|---|
@@ -601,7 +601,7 @@ Domination costs more against a target of a higher level, and USE shows the leas
 
 | Power | Score | PSP | Per round | Effect |
 |---|---|---|---|---|
-| Detonate | CON − 3 | 18 | | Does 1d10 to one target. The most fragile thing it wears may break: a plain one does 70% of the time. |
+| Detonate | CON − 3 | 18 | | Does 1d10 to one target. The most fragile thing the target wears may break. A plain item breaks 70% of the time. |
 | Disintegrate | WIS − 4 | 40 | | The target takes 10,000 damage, unless it saves against death. |
 | Project Force | CON − 2 | 10 | | Does 1d6 plus the target's AC. |
 | Ballistic Attack | CON − 2 | 5 | | Does 1d6, and always hits. |
@@ -682,9 +682,9 @@ A half-giant can hold a two-handed weapon in one hand, with a shield or a light 
 | Double spear (two-handed; gladiators only) | 1d8 | 1d8 | no |
 | Trikal (two-handed; gladiators only) | 1d10 | 1d10 | no |
 | Chatkcha | 1d6+2 | 1d4+2 | no: missiles never backstab |
-| Bow (two-handed) | 1d8: the bow's own dice, whatever the arrows | the same | no |
-| Sling | 1d4: the sling's own | the same | no |
-| Staff sling (two-handed) | 1d3: a stinkpot | the same | no |
+| Bow (two-handed) | 1d8, whatever arrows it shoots | 1d8 | no |
+| Sling | 1d4 | 1d4 | no |
+| Staff sling (two-handed) | 1d3, from its [stinkpot](#stinkpots) | 1d3 | no |
 | Javelin | 1d6 | 1d6 | no |
 | Darts | 1d3 | 1d2 | no |
 

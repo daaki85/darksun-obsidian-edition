@@ -43,7 +43,7 @@ The game pauses while you read. Close a page with **Done** or Esc.
 
 In Dark Sun Recompiled, press **Start** and choose **Keys** to see what each button does.
 The first two pages show an Xbox controller's buttons: on the map, in a fight, in a window, and with the right trigger held.
-The last one has the keyboard's keys. The D-pad or the right stick turns the pages, and **B** closes them.
+The last page has the keyboard's keys. The D-pad or the right stick turns the pages, and **B** closes them.
 This works from the mod's 3.0.1 and Recompiled's 0.3.1 on. In DOSBox you play with the mouse and keyboard.
 
 ![Controller buttons](docs/game-keys-controller.png)
@@ -329,7 +329,7 @@ With **Day and night** on, the light outside follows the clock, warm at dusk and
 Under a roof it dims at 18:00 and brightens again at 06:00. The place where your leader stands sets the light for the whole view.
 With the option off it is always day. A change works at once.
 
-Your party's lights show the ground around them. The strongest [light a character carries](ITEMS.md#carried-lights) counts.
+Your party's lights show the ground around them. If you carry more than one, only the [strongest light](ITEMS.md#carried-lights) counts.
 
 In Dark Sun Recompiled's wide view, with **Full color light** on, lights reach as far as the *Player's Handbook* says.
 
@@ -377,7 +377,8 @@ Doors, stairs, caves, city streets and magical shortcuts take no time. With **Tr
 | over the plateau and through the badlands | 6 |
 | the Grey Isles on foot | 2 or 4 |
 | the merchants' isle and the ssurrans', on foot or by skimmer | 2 |
-| the skimmer: between the other isles, and to the ruins | 4, and 6 |
+| the skimmer, from one of the other isles to another | 4 |
+| the skimmer to the ruins | 6 |
 | Wake of the Ravager: Tyr and Humbleton forest | 2 |
 | the caravan between Tyr and the Jann Oasis | 10 days |
 

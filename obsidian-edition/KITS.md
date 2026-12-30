@@ -156,7 +156,7 @@ A thief starts with a bone long sword, sling, leather chest armour.
 After **DONE** you pick your weapon of choice: the long sword, the dagger or the short sword. **EXIT** picks the long
 sword. You start with a plain one. It gives you a warrior's THAC0, but no specialist's bonus and no extra attacks.
 
-![A new Swashbuckler's weapon window: only the long sword's, dagger's and short sword's pictures, over the window's crossed swords, the pointer on the long sword's, and WEAPON OF CHOICE / LONG SWORD under them](docs/weapon-of-choice.png)
+![A new Swashbuckler's weapon window. It shows only the long sword, the dagger and the short sword. The pointer is on the long sword, and the words under the pictures are WEAPON OF CHOICE / LONG SWORD](docs/weapon-of-choice.png)
 
 The bad luck is rolled anew for every attempt. Your sheet shows the skills without it, and the dice log shows what it cost
 you.
@@ -437,8 +437,8 @@ and the spells you can cast stay the same.
 #### Wasteland Seer
 
 Your spells follow the [Spirit Caller's](#spirit-caller) rule and your powers the [Mind Bender's](#mind-bender). All your changes
-of the day count together. Under the open sky you can change while you have changed fewer than four times, and under a roof
-fewer than two.
+of the day count together. Under the open sky you can change up to four times
+a day. Under a roof you can't change if you have already changed twice that day, wherever it was.
 
 #### Wild Fury
 
@@ -561,16 +561,16 @@ Only Wake of the Ravager has [these levels](CHARACTERS.md#in-wake-of-the-ravager
 |---|---|
 | [Ravager](#ravager) | base AC 2 at 11th and 12th level, 1 at 13th and 14th, and 0 from 15th |
 | [Grove Warden](#grove-warden) | AC still improves by 1 every 3 druid levels: by 5 in all at 15th, 6 at 18th, and so on |
-| Battle Mage, Crusader, Mind Warrior | an expert's 5/2 attacks a round from the kit's class's 13th level ([Weapon specs](WEAPON-SPECS.md#attacks-a-round)) |
+| Battle Mage, Crusader, Mind Warrior | from 13th level in the kit's class, 5/2 attacks a round with the chosen weapon ([Weapon specs](WEAPON-SPECS.md#attacks-a-round)) |
 | [Seeker](#seeker), [Shinobi](#shinobi) | spell slots 3 3 3 1 at 14th level, 4 4 3 1 at 15th and 4 4 3 2 from 16th. The casting level stops at 11 |
 | [Shinobi](#shinobi) | from 21st level, slots for spells up to 7th level (7 7 7 7 6 5 3 from 26th). The casting level is then the thief level less 5, with no limit ([Kits' spell slots](#kits-spell-slots)) |
 | Any thief | from 21st, a thief's illusions ([Magic: spell slots](MAGIC.md#spell-slots)) |
 | [Justifier](#justifier) | more slots, up to 3 2 2 from 16th level. The casting level stops at 7 |
 | [Spellarcher](#spellarcher) | spell arrows +3 from its 13th preserver level |
-| [Elementalist](#elementalist) | a 7th-level slot at 14th, as a cleric's |
+| [Elementalist](#elementalist) | a slot for 7th-level spells at 14th level, as any cleric gets |
 | Battle Mage, Crusader, Elementalist | more slots at every level to 30th, from their class's tables ([Kits' spell slots](#kits-spell-slots)) |
-| Battle Mage, Arcanist | past 10th level, a fixed number of hit points each level: 2 for a Battle Mage and 1 for an Arcanist, as for any preserver. In Shattered Lands both get 1 at 11th |
-| Gladiator, fighter (and Myrmidon) | one more weapon spec every 4 gladiator levels past 9th, and a fighter's second one at 13th ([Weapon specs](WEAPON-SPECS.md#past-13th-level)) |
+| Battle Mage, Arcanist | past 10th level, a fixed number of hit points at each level: 2 for a Battle Mage, and 1 for an Arcanist, the same as any preserver. In Shattered Lands both get 1 at 11th level |
+| Gladiator, fighter (and Myrmidon) | a gladiator gets one more weapon spec every 4 levels past 9th. A fighter gets a second one at 13th level, and a Myrmidon a third ([Weapon specs](WEAPON-SPECS.md#past-13th-level)) |
 
 The rest goes on as before: a warrior's THAC0 (1 at best), the Assassin's backstab, a thief's skills (95 at most) and a Mind
 Warrior's PSP.

@@ -179,7 +179,7 @@ class LinesTests(unittest.TestCase):
         its roll ("Lex's Magic Missile misses Guard (9 vs 10+)"), its "takes" line joined to a hit as a
         weapon's damage, the HP after it its own line; at the least only what came of it."""
         miss = ("Lex's Magic Missile at Guard: attack d20 = 9, needs 10+ (55%) (THAC0 13, +3 DEX; target AC 4) "
-                "-> MISS: the spell does nothing, the 2 damage rolled lost")
+                "-> MISS: the spell does nothing and the 2 damage rolled is lost")
         hit = ("Lex's Acid Arrow at Templar: attack d20 = 12, needs 4+ (85%) (THAC0 12 (a fighter's of the "
                "caster's level), +4 DEX; target AC 4) -> HIT")
         touch = ("Guard's Chill Touch at Lex: touch attack d20 = 20 (natural 20), only a 20 hits (5%) (THAC0 18, "
@@ -213,7 +213,7 @@ class LinesTests(unittest.TestCase):
                  "3d4 = 7 rounds (Afraid)", "hit"),
                 ("Ester can't turn Skeleton again: failed against it this fight", "miss"),
                 ("Ester turns Skeleton: destroyed automatically (D) (priest level 6 vs 1 HD, AD&D's table)", "hit"),
-                ("Ester turns Skeleton: destroyed, one of the D*'s more of its kind (2 left)", "hit"),
+                ("Ester turns Skeleton: destroyed, along with the first of its kind (up to 2 more can be)", "hit"),
                 ("Ester turns Skeleton: turned: flees 3d4 = 6 rounds (Afraid), automatically (T) (priest level 4 vs "
                  "1 HD, AD&D's table)", "hit"),
                 ("Ester turns Skeleton: no chance (priest level 2 vs 6 HD, AD&D's table)", "miss"),
@@ -222,7 +222,7 @@ class LinesTests(unittest.TestCase):
                 ("At rest: Ester casts Cure Light Wounds on Lex (1st-level slots: 2 left)", "other"),
                 ("Lex rests 8 hours: +3, +2 (CON 16) = +5, now 25/40 HP", "damage"),
                 ("Cell Adjustment: 1d4 = 3 -> Lex healed 3 HP, and Lex is cured of disease", "damage"),
-                ("Cloudkill: Guard dies (under 4 HD: no save; its level for saves 3)", "damage"),
+                ("Cloudkill: Guard dies (under 4 HD: no save; it counts as level 3 for saves)", "damage"),
                 ("Shadow drains 1 STR from Lex: Weakened for 2d4 = 5 turns (no save)", "damage"),
                 ("    Guard takes 4 damage: Rainbow Pattern's hold on it ends", "detail"),
                 ("Djinni turns invisible (14 rounds) and makes 5 mirror images of itself", "other"),

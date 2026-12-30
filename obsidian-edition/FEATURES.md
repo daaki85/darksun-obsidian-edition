@@ -207,7 +207,7 @@ Acid no longer destroys your gear outright. [Each piece gets a saving throw](PLA
 
 #### Spells saved against with the spell save
 
-Most spells now ask for [the save against spells](PLAYER-GUIDE.md#saving-throws). The original game took another one.
+Most spells now use [the save against spells](PLAYER-GUIDE.md#saving-throws). The original game used one of the other four.
 
 #### Fire, cold and electricity
 
@@ -467,7 +467,7 @@ The list of characters [shows you each of them](PLAYING-WITH-THE-MOD.md#saving-a
 
 ### More characters
 
-The game keeps [29 characters](PLAYING-WITH-THE-MOD.md#saving-and-loading), where it showed 19. **Shattered Lands only.**
+The game can keep [29 characters](PLAYING-WITH-THE-MOD.md#saving-and-loading). The original showed only 19. **Shattered Lands only.**
 
 ## Expanded features
 
@@ -506,7 +506,7 @@ From level 7, [a druid can turn into a beast](PLAYER-GUIDE.md#shapeshift) three 
 
 The button **Pick Pockets** on the USE screen [lets a thief steal](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) from anyone in sight. Whoever is caught may have to fight.
 
-- After a failed lock, or a pocket where you were caught, you need a new thief level to try again.
+- If a thief fails to open a lock, or is caught picking a pocket, that thief must gain a level before trying it again.
 - Some cloaks, boots and belts make a thief better.
 
 #### Reading old writing
@@ -645,7 +645,7 @@ In a shop, **S** [offers the plain gear](PLAYING-WITH-THE-MOD.md#keys-on-the-scr
 
 [Magic items glow](ITEMS.md#icons-and-names) in the same colours in both games.
 
-- Magic scrolls, magic fruits and a few other items shine too. In the original games they were still.
+- Magic scrolls, magic fruits and a few other items shine too. In the original games their icons didn't move.
 
 ### Spells on the ground
 

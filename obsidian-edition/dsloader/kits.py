@@ -875,7 +875,7 @@ def cosmos_spells(gd, member: int) -> List[str]:
         learnt.append(gd.spell_name(spell))
     if not learnt:
         return []
-    return [f"{gd.creature_name(member)}, a Healer, knows the sphere of the cosmos's spells: {', '.join(learnt)}"]
+    return [f"{gd.creature_name(member)}, a Healer, knows the spells of the sphere of the cosmos: {', '.join(learnt)}"]
 
 
 def avenger_heals(gd, member: int) -> List[str]:
@@ -903,7 +903,7 @@ def avenger_heals(gd, member: int) -> List[str]:
     if not gone:
         return []
     return [f"{gd.creature_name(member)}, {'a Wilderness Avenger' if kid == AVENGER else 'a ' + name(kid)}, "
-            f"knows no {what} spells: {', '.join(gone)} taken away"]
+            f"can't know {what} spells. Taken away: {', '.join(gone)}"]
 
 
 def allows(kid: int, typ: bytes, kind: Optional[int], chosen: Optional[int], specialize: bool) -> bool:

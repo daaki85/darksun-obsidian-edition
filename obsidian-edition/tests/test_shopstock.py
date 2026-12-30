@@ -87,7 +87,7 @@ class StockTests(unittest.TestCase):
         ss1 = ravgear.picture_object("short sword +1")
         with mock.patch.object(shopstock, "held_pictures", return_value=set()):
             lines = shopstock.top_up(FakeGD(58), 5, {58: [item(ss1)]}, lambda c: None, add=lambda *a: False)
-        self.assertEqual(lines, ["Notaku stocks 0 of the mod's new items (1 with no room)"])
+        self.assertEqual(lines, ["Notaku stocks 0 of the mod's new items (no room for 1 more)"])
 
     def test_short_free_list_waits_unmarked(self):
         """Too few item records for the batch: nothing given, the seller not marked, so a later look with

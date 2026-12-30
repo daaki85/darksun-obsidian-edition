@@ -89,10 +89,10 @@ def cap_why(sheet: bytes) -> str:
         return ""
     if sheet[game.SHEET_RACE] != game.HUMAN:
         count = sum(1 for c in sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3] if c)
-        return f", {cap:,} shared by {count} classes"
+        return f" ({cap:,} shared by {count} classes)"
     old = sum(1 for c, level in zip(sheet[game.SHEET_CLASSES + 1:game.SHEET_CLASSES + 3],
                                     sheet[game.SHEET_LEVELS + 1:game.SHEET_LEVELS + 3]) if c and level)
-    return f", {cap:,} less the {cap - share:,} the old class{'es' if old > 1 else ''} needed"
+    return f" ({cap:,} less the {cap - share:,} that the old class{'es' if old > 1 else ''} needed)"
 
 
 class Member(NamedTuple):
@@ -242,7 +242,7 @@ class PartyTracker:
                 continue
             self.game.guest.write(at + game.SHEET_XP, struct.pack("<I", share))
             members[i] = member._replace(xp=share)
-            out.append(f"{member.name}'s XP held at the cap: {share:,}{cap_why(sheet)} ({xp - share:,} not counted)")
+            out.append(f"{member.name}'s XP held at the cap: {share:,}{cap_why(sheet)}; {xp - share:,} not counted")
         return out
 
     def regrant(self, members: List[Optional[Member]], now: float) -> None:

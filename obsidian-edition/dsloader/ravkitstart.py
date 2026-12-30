@@ -228,7 +228,7 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
         out += _in_hand(gd, member, sheet, read, kits.DAGGER, new_items, "a Ghetto Fighter fights best with one")
     if kid == kits.BATTLE_MAGE and chosen \
             and not any(specialize.kind_of(_type(i)) == chosen[0] for _, i, _ in worn()):
-        out += _in_hand(gd, member, sheet, read, chosen[0], new_items, "the Battle Mage's weapon spec")
+        out += _in_hand(gd, member, sheet, read, chosen[0], new_items, "the Battle Mage's weapon specialization")
     return out
 
 
@@ -293,13 +293,13 @@ def _myrmidon_polearm(gd, member: int, sheet: bytes, read, chosen: List[int]) ->
         if not any(i[game.ITEM_SLOT] == left for _, i, _ in gd._worn(member)) \
                 and npcitems.add_to(gd, member, weapon.record, left):
             instead = f", in place of the {shield}" if shield else ""
-            return [f"{who} starts with a plain {what} in the left hand{instead}: a Myrmidon's second weapon spec"]
+            return [f"{who} starts with a plain {what} in the left hand{instead}: a Myrmidon's second weapon specialization"]
     slot = weaponchoice.MISSILE_SLOT if chosen[1] in ravfirstweapon.MISSILE_KINDS \
         and not any(i[game.ITEM_SLOT] == weaponchoice.MISSILE_SLOT for _, i, _ in gd._worn(member)) else None
     if not npcitems.add_to(gd, member, weapon.record, slot):
         return []
     where = "" if slot is not None else " in the backpack"
-    return [f"{who} starts with a plain {what}{where} too: a Myrmidon's second weapon spec"]
+    return [f"{who} starts with a plain {what}{where} too: a Myrmidon's second weapon specialization"]
 
 
 def _poisoner_blades(gd, member: int, sheet: bytes, read, chosen: List[int], new_items: bool) -> List[str]:
@@ -313,7 +313,7 @@ def _poisoner_blades(gd, member: int, sheet: bytes, read, chosen: List[int], new
     kind_of = lambda item: specialize.kind_of(_type(item))
     if any(i[game.ITEM_SLOT] == left and kind_of(i) == kind for _, i, _ in gd._worn(member)):
         return []
-    out = _in_hand(gd, member, sheet, read, kind, new_items, "a Poisoner fights with two of its weapon spec")
+    out = _in_hand(gd, member, sheet, read, kind, new_items, "a Poisoner fights with two of the weapon it specializes in")
     blade = next((i for _, i, _ in gd._worn(member) if i[game.ITEM_SLOT] == right), None)
     if blade is None or kind_of(blade) != kind:
         return out
@@ -323,7 +323,7 @@ def _poisoner_blades(gd, member: int, sheet: bytes, read, chosen: List[int], new
         if item[game.ITEM_SLOT] == left and kind_of(item) in kits.POISONER_KINDS:
             gd.guest.write(items + item_index * game.ITEM_SIZE, ravfirstweapon.made_over(item, Weapon(_type(blade), blade)))
             return out + [f"{who} starts with a second {name(blade)} in the left hand in place of the {name(item)}: a "
-                          f"Poisoner fights with two of its weapon spec"]
+                          f"Poisoner fights with two of the weapon it specializes in"]
     shield = None
     for item_index, item, _ in list(gd._worn(member)):
         if item[game.ITEM_SLOT] == left and read(_type(item))[0] & kits.SHIELD \
@@ -333,4 +333,4 @@ def _poisoner_blades(gd, member: int, sheet: bytes, read, chosen: List[int], new
         return out
     instead = f", in place of the {shield}" if shield else ""
     return out + [f"{who} starts with a second {name(blade)} in the left hand{instead}: a Poisoner fights with two "
-                  f"of its weapon spec"]
+                  f"of the weapon it specializes in"]

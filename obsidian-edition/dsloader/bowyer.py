@@ -61,7 +61,7 @@ def describe(roll: int, dex: int, target: int, bowyer: Optional[int], given: boo
     how = f"DEX {dex} under {target}: 2" if dex < target else f"DEX {dex} - {target} / 2"
     where = f"{target} squares from the target" + (f", {bowyer} from the Bowyer" if bowyer is not None else "")
     head = f"{who} shoots at the archery target ({where}): 0-{MOST} = {roll}, needs under {needed} ({how}), " \
-           f"the centre {needed - CENTRE} or less"
+           f"or {needed - CENTRE} or less for the centre"
     if roll >= needed:
         return [f"{head} -> miss"]
     under = needed - roll
@@ -70,11 +70,11 @@ def describe(roll: int, dex: int, target: int, bowyer: Optional[int], given: boo
     if under < CENTRE:
         return [f"{head} -> the inner ring"]
     if target <= FAR:
-        return [f"{head} -> the centre, no reward: {FAR} squares or closer"]
+        return [f"{head} -> the centre, no reward: the target is {FAR} squares away or closer"]
     if given:
         return [f"{head} -> the centre, no reward: the Bowyer gives his arrows once"]
     if bowyer is None or bowyer >= BOWYER_NEAR:
-        return [f"{head} -> the centre, no reward: the Bowyer {BOWYER_NEAR} squares or more away"]
+        return [f"{head} -> the centre, no reward: the Bowyer is {BOWYER_NEAR} squares away or farther"]
     return [f"{head} -> the centre: the Bowyer's reward, 6 Arrows +2"]
 
 

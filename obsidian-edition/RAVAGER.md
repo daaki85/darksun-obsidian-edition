@@ -54,9 +54,9 @@ Press **START GAME** with no characters made and you get these four. The mod giv
 | Character | Weapon specialization | With kits |
 |---|---|---|
 | **Gerakis**, half-giant gladiator | the long sword, the gythka and the trikal | **Wild Fighting**, as in Shattered Lands |
-| **Thy'rokh**, thri-kreen fighter and fire druid | the gythka (mastery at once: he is a 6th-level fighter) | a **Grove Warden's AC**: 1 better for every 3 druid levels |
-| **Terrannus**, human earth cleric | the long sword, his kit's chosen weapon spec | a **Crusader** (a warrior's THAC0, expertise with the long sword, a warrior's extra attacks), at the kit's full cost: one fewer spell slot at each spell level |
-| **Ar'Anda**, elf preserver, psionicist and thief | | the **Elven Shadow-walker's** hiding (never halved in daylight), and she **casts in light armour** (leather, or of no material), though a multiclass preserver |
+| **Thy'rokh**, thri-kreen fighter and fire druid | the gythka, with mastery from the start, because he is a 6th-level fighter | a **Grove Warden's AC**: 1 better for every 3 druid levels |
+| **Terrannus**, human earth cleric | the long sword, which he chose for his kit | he is a **Crusader**, with a warrior's THAC0 and extra attacks with the long sword. It costs him what it costs any Crusader: one spell slot fewer at each spell level |
+| **Ar'Anda**, elf preserver, psionicist and thief | | she hides like an **Elven Shadow-walker**: daylight never halves her chance. She also **casts in light armour** (leather, or armour of no material), which other preservers with several classes can't do |
 
 The **Effects** screen lists what each of them has. Ar'Anda holds **Shadowseeker**, a short sword +1 that lets her see invisible enemies. With **New items** off she has a long sword +1 instead. Don't put that one down: she can't take it up again.
 
@@ -158,5 +158,5 @@ This table has the places of the weapons that the item list groups together:
 - **Plain weapons.** Tyr's Weaponer sells them all but the picks. The Receptionist and two other stalls have those. The Armorers sell the Bone Helm.
 - **[New spells](FEATURES.md#new-wizard-spells).** Notaku in Tyr sells a spellbook for each of the six, on the second and third pages of his list. Cat's Grace costs 6,000 ceramic pieces and the others 3,000 each. Three of Wake's wizards carry one too. In an older save Notaku has room for only four.
 - **Bracers of Defense.** An Armorer and a Salesperson in Tyr sell a pair of [AC 8](ITEMS.md#bracers-of-defense) for 6,000.
-- **Warden's Plate** is the best metal armour in Wake but for Promere's, and it doesn't slow you down. The Templar who breaks the bridge in the volcano's core wears its chest piece, and looks like a Draxan. [The item list](ITEMS-RAVAGER.md#body-armour-in-the-sequel) has the places of the other three.
+- **Warden's Plate** is the best metal armour in Wake except Promere's, and it doesn't slow you down as that does. The Templar who breaks the bridge in the volcano's core wears its chest piece, and looks like a Draxan. [The item list](ITEMS-RAVAGER.md#body-armour-in-the-sequel) has the places of the other three.
 - **Kalaobuta**, in the templars' meeting room, leaves her things on the floor if you win her over with a charm: a spellbook of Pebble to Boulder, the Toothed Club +2, a Bracelet of Life Drain and her note.

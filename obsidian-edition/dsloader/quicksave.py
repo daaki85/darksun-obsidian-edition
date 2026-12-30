@@ -152,18 +152,20 @@ def slot_path(game_dir: str, slot: int, wotr: bool = False, overlay: bool = True
 
 
 UNKNOWN_AGE, UNWRITABLE = -1, -2  # (next_slot: a save's date unread; no slot that can be written)
-UNREAD_DATE = "{}: not made (a save in its slots couldn't be read, so the oldest isn't known; none written over)"
-UNREAD_ORDER = ("{}: not made, for {} can't be read. It has the order of your quick saves. Save again, or delete that file if "
-                "that doesn't help")
-DAMAGED_ORDER = "{} is damaged. It has the order of your quick saves. Delete that file, then start the game again"
+UNREAD_DATE = ("{}: not made. The Loader couldn't read one of its slots, so it can't tell which save is the "
+               "oldest. No save was written over")
+UNREAD_ORDER = ("{}: not made, because {} can't be read. That file keeps the order of your quick saves. Save "
+                "again, or delete that file if that doesn't help")
+DAMAGED_ORDER = ("{} is damaged. That file keeps the order of your quick saves. Delete it, then start the game "
+                 "again")
 NO_FOLDER = ("{} off: the Loader can't find this game's saves folder. Save with F1 and load with F2. To turn them on, start the "
              "game with a Play button")
 UNSEEN = "{}: the game's new save isn't in {}. Save with F1 to be sure"
-FOLDER_GONE = ("{}, for the folder of your saves, {}, isn't there now. If it is on another drive or a network, connect that. "
-               "Then {} again")
-NO_SLOT = ("{}: not made, for none of its slots in {} can be written. Check that the disk isn't full and nothing there is "
-           "read-only. Then save again")
-BUSY = "Quick save: not made, the game was busy"
+FOLDER_GONE = ("{}, because the folder of your saves, {}, isn't there now. If it is on another drive or a network, "
+               "connect that. Then {} again")
+NO_SLOT = ("{}: not made, because the Loader can't write to any of its slots in {}. Check that the disk isn't full "
+           "and nothing there is read-only. Then save again")
+BUSY = "Quick save: not made, because the game was busy"
 
 Stamp = Tuple[Optional[float], Optional[str]]  # a save as it is: its date and its bytes' SHA-256 (None: couldn't be read)
 
@@ -784,7 +786,7 @@ class QuickSave:
                 self._unseen[self._game_dir, kind] = slot, self._before[1]
                 return [UNSEEN.format(WHAT[kind], namedsaves.saves_dir(self._game_dir, self.wotr, self.overlay))]
             if made is None:
-                return [f"{WHAT[kind]}: {slot_file(slot)} can't be read to see that it is there. {again}"]
+                return [f"{WHAT[kind]}: {slot_file(slot)} can't be read, so the Loader can't tell if it was made. {again}"]
         self._asked = None
         if request == REQ_LOAD:
             self.load_up = False  # (shut since _look_at_load: with the answer taken here, it never learned)
@@ -799,13 +801,13 @@ class QuickSave:
             self.label = WHAT[kind]
             return [f"{self.label}: \"{name}\" (the QUICK page, slot {slot})"] + self._edges_kept(gd, slot)
         self._not_made(slot)
-        return [f"{WHAT[kind]}: not made, for the game could not write {slot_file(slot)}. Check that the disk isn't full and "
-                "the file isn't read-only. Then save again"]
+        return [f"{WHAT[kind]}: not made, because the game could not write {slot_file(slot)}. Check that the disk "
+                "isn't full and the file isn't read-only. Then save again"]
 
     def _no_fight_save(self) -> str:
         """F5 in a fight: a word over the leader, the log being shut as often as not, and the log's line."""
         self.label = NOT_IN_A_FIGHT
-        return "Quick save: not in a fight (the game saves none there)"
+        return "Quick save: not made. The game can't save in a fight"
 
     def _preferences_kept(self, gd) -> None:
         """The game's difficulty, volumes and switches into its roster file, as its SAVE window writes them with a save:
@@ -828,8 +830,8 @@ class QuickSave:
             kept = b""
         if self._word(gd, lay.greq_saves) != self._greq_before and kept == gd.guest.read(gd.ds * 16 + lay.limits, LIMITS_SIZE):
             return []
-        return [f"But the map's edges couldn't be saved with it in {ownsaves.CHARACTERS}: loaded, the view may stop "
-                "short of them, or run past them, until you go to another area"]
+        return [f"But the map's edges couldn't be saved with it in {ownsaves.CHARACTERS}. After you load it, the "
+                "view may stop short of the edges or run past them until you go to another area"]
 
     # ---- the policy --------------------------------------------------------------------------
 

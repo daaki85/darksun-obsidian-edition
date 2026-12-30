@@ -148,7 +148,7 @@ class CosmosSpellTests(unittest.TestCase):
     def test_water_healer(self):
         lines, written = self.make(kits.HEALER, 4)
         self.assertEqual(written, {1000 + 112: bytes((0x21,))})  # (Cure Serious; Blood Flow known, Focus Heat and Bless not the cosmos's)
-        self.assertEqual(lines, ["Garyn, a Healer, knows the sphere of the cosmos's spells: spell 112"])
+        self.assertEqual(lines, ["Garyn, a Healer, knows the spells of the sphere of the cosmos: spell 112"])
 
     def test_not_a_healer(self):
         self.assertEqual(self.make(kits.CRUSADER, 4), ([], {}))
@@ -188,7 +188,7 @@ class AvengerHealTests(unittest.TestCase):
     def test_avenger(self):
         lines, written = self.make(kits.AVENGER)
         self.assertEqual(written, {1071: bytes((0,)), 1112: bytes((0x20,))})  # (Cause Light Wounds, 72, kept)
-        self.assertEqual(lines, ["Asha, a Wilderness Avenger, knows no healing spells: spell 71, spell 112 taken away"])
+        self.assertEqual(lines, ["Asha, a Wilderness Avenger, can't know healing spells. Taken away: spell 71, spell 112"])
 
     def test_healer_and_lifebinder(self):
         """A Healer or Lifebinder (one made with 2.17 or earlier) has the harming spells it knows
@@ -196,7 +196,7 @@ class AvengerHealTests(unittest.TestCase):
         for kid, name in ((kits.HEALER, "Healer"), (kits.LIFEBINDER, "Lifebinder")):
             lines, written = self.make(kid)
             self.assertEqual(written, {1072: bytes((0,))})  # (Cause Light Wounds; Cure Light, 71, kept)
-            self.assertEqual(lines, [f"Asha, a {name}, knows no harming spells: spell 72 taken away"])
+            self.assertEqual(lines, [f"Asha, a {name}, can't know harming spells. Taken away: spell 72"])
 
     def test_not_an_avenger(self):
         self.assertEqual(self.make(kits.GROVE_WARDEN), ([], {}))

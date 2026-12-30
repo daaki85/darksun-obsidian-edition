@@ -157,11 +157,11 @@ class HaySneak:
             member, hide, why, quiet, note = self.told
             who = gd.creature_name(member)
             if 0 <= hide_roll <= 99:
-                out.append(f"{who} sneaks to Merzol's hay, past him: hides in shadows: d100 = {hide_roll + 1}, "
+                out.append(f"{who} sneaks past Merzol to his hay, hiding in shadows: d100 = {hide_roll + 1}, "
                            f"needs {hide} or less ({why}) -> " + ("hidden" if hide_roll < hide else "seen"))
             if 0 <= quiet_roll <= 99:
                 out.append(f"  {who} moves silently: d100 = {quiet_roll + 1}, needs {quiet}{note} or less -> "
-                           + ("unheard: the hay searched unseen" if quiet_roll < quiet else "heard"))
+                           + ("unheard, and searches the hay unseen" if quiet_roll < quiet else "heard"))
         if hide_roll != NONE:
             write(HIDE_ROLL, NONE)
         if quiet_roll != NONE:

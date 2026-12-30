@@ -395,7 +395,7 @@ def place(stock, layout, piece, col, row, clear=True):
     standing = sum((x//SQ, y//SQ) in squares for x, y, *_ in
                    OBJECT.iter_unpack(stock.build({**layout, "rims": []})[0]["ETAB", layout["area"]]))
     if standing > len(piece.things):
-        notes.append(f"{standing - len(piece.things)} things of the old map stand among it")
+        notes.append(f"{standing - len(piece.things)} things already on your map stand in the same squares")
     if piece.left_out:
         notes.append(f"Stayed behind: {piece.left_out} (people, chests, loose items)")
     return Placed(layout, sorted(squares), sorted((k[0], k[1]) for k in after - before), MOST - len(after),
