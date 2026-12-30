@@ -1,8 +1,8 @@
-"""TRIAL: turned faces for a few heads (HEADS, by the outline of the front view), each frame made of the player's own dots."""
+"""TRIAL: whole heads turned. A figure is drawn from the front, the side and behind; a head that turns right round to one side is
+the head of another of those drawings on this one's shoulders, and the half-turned one between them is made of both. HEADS: a few head
+shapes, known by the outline of the front view."""
 import json
 from pathlib import Path
-from .idlebreath import chin
-MARGIN = 1
 HEADS = json.loads((Path(__file__).parent / 'facing.json').read_text())
 
 
@@ -22,71 +22,104 @@ def known(rows, one):
     return next((h for h in HEADS if h['outline'] == mine), None)
 
 
-def wide(rows, moves, source):
-    """ROWS as places with a margin, with the dots of MOVES {(x, y): colour}."""
-    out = [[None] + [None if d is None else (x, y, d) for x, d in enumerate(row)] + [None] for y, row in enumerate(rows)]
-    for (x, y), dot in moves.items():
-        if 0 <= y < len(rows) and -1 <= x <= len(rows[0]): out[y][x + 1] = None if dot is None else (max(0, min(x, len(rows[0]) - 1)), y, dot)
+def middle(spans):
+    """Twice the column the skull is round: the crown's rows alone, for hair and a chin reach out."""
+    rows = spans[1:4]
+    return round(sum(a + b for a, b in rows) / len(rows))
+
+
+def cut(rows, at, spans):
+    """The head as [row][dots from left to right], each (column from the skull's middle, colour)."""
+    X, Y = at; m = middle(spans) // 2
+    return [{x - m: rows[Y + y][X + x] for x in range(a, b + 1) if rows[Y + y][X + x] is not None} for y, (a, b) in enumerate(spans)]
+
+
+def faces(spans, face):
+    m = middle(spans) // 2
+    return {int(y): (a - m, b - m) for y, (a, b) in face.items()}
+
+
+def between(near, far, share=.5):
+    """The outline halfway from one head to the other, by row."""
+    out = []
+    for y in range(max(len(near), len(far))):
+        one, two = (h[y] if y < len(h) and h[y] else None for h in (near, far))
+        if not one or not two: one = two = one or two
+        if not one: break
+        mid = lambda pick: round(pick(one) * (1 - share) + pick(two) * share)
+        out.append((mid(min), mid(max)))
     return out
 
 
-def ints(d): return {int(k): v for k, v in d.items()}
+def three_quarter(front, side, front_face, side_face):
+    """Half turned from the front to the right: the front's face gone to the edge without its far side, the side's hair behind it."""
+    out = []
+    for y, (left, right) in enumerate(between(front, side)):
+        f = front[y] if y < len(front) else {}; e = side[y] if y < len(side) else {}; row = {}
+        if y in front_face:
+            a, b = front_face[y]; face = [f[x] for x in range(a, b) if x in f]; edge = right - (1 if y in side_face and side_face[y][1] < max(e or {0: 0}) else 0)
+            for k, dot in enumerate(reversed(face)):
+                if edge - k >= left: row[edge - k] = dot
+            start = edge - len(face)
+            hair = [e[x] for x in sorted(e) if not (y in side_face and side_face[y][0] <= x <= side_face[y][1])] or [f[min(f)]]
+            near = [f[x] for x in sorted(f) if x < a]
+            if len(near) > 3: row.update(stretched(dict(enumerate(near)), left, start))  # (long hair round the face: its near side)
+            else: row.update({x: hair[min(k, len(hair) - 1)] for k, x in enumerate(range(left, start + 1))})
+            for x in range(edge + 1, right + 1): row[x] = f[max(f)]
+        else: row = stretched(e if y > max(front_face) else f, left, right)
+        out.append(row)
+    return out
 
 
-def front(rows, h, at, way, step):
-    X, Y = at; got, s = {}, 1 if step == 1 else h['full']; L, R = (n + X for n in h['edge']); face_rows = ints(h['front']); last = max(face_rows)
-    def dot(x, y): return rows[y][x] if 0 <= x < len(rows[0]) else None
-    for y, (a, b) in face_rows.items():
-        a, b = a + X, b + X; chinrow = y == last; y0 = y; y += Y; hy = y - 1 if chinrow else y
-        face = list(range(a, b + 1)) if way > 0 else list(range(b, a - 1, -1)); start = face[0]
-        if step == 2: face = face[:-1]
-        near = start - way; hair = dot(near, hy)
-        if hair is None: hair = dot(start, hy)
-        far = R if way > 0 else L
-        for k in range(s):
-            d = dot(near - way * (k % 2), hy); got[start + way * k, y] = hair if d is None else d
-        end = None
-        for k, x in enumerate(face):
-            to = start + way * (s + k)
-            if (to - far) * way > (1 if step == 2 and y0 == h['nose'] else 0): break
-            got[to, y] = dot(x, y); end = to
-        if step == 2 and y0 == h['nose'] and end is not None: got[end, y] = dot((a + b) // 2, y)
-    return got
+def stretched(row, left, right):
+    xs = sorted(row); n = right - left + 1
+    if not xs: return {}
+    return {left + k: row[xs[min(len(xs) - 1, k * len(xs) // n)]] for k in range(n)}
 
 
-def side(rows, front_rows, h, at, fat, step):
-    got = {}; fr = ints(h['front'])
-    for y, (a, b) in ints(h['side']).items():
-        if y + h['dy'] not in fr: continue
-        fa, fb = (n + fat[0] for n in fr[y + h['dy']]); a, b = a + at[0], b + at[0]
-        x0 = a - (0 if step == 1 else 1 if h['full'] == 2 else 2); n = b - x0 + 1
-        for k, x in enumerate(list(range(fa, fb + 1))[:n - 1 if step == 1 else n]): got[x0 + k, y + at[1]] = front_rows[y + h['dy'] + fat[1]][x]
-    return got
+def past(side, behind, side_face):
+    """Half turned from the side to behind: hair but for one dot of cheek at the edge."""
+    out = []
+    for y, (left, right) in enumerate(between(side, behind)):
+        b = behind[y] if y < len(behind) else {}; e = side[y] if y < len(side) else {}; row = stretched(b or e, left, right)
+        if y in side_face:
+            first, last = side_face[y]; cheek = [e[x] for x in range(first, last + 1) if x in e]; keep = cheek[:2]
+            for k, dot in enumerate(reversed(keep)): row[right - k] = dot
+        out.append(row)
+    return out
 
 
-def hidden(rows, h, at, step):
-    got = {}
-    for y, (a, b) in ints(h['side']).items():
-        a, b, y = a + at[0], b + at[0], y + at[1]; hair = [x for x in (a - 1, a - 2) if rows[y][x] is not None]
-        for x in range(b, a - 1, -1): got[x, y] = rows[y][x - step] if x - step >= a else rows[y][hair[(a - (x - step) - 1) % len(hair)]]
-    return got
+def flipped(head):
+    return [{-x: d for x, d in row.items()} for row in head]
 
 
-def back(rows, one, front_rows, h, at, fat, way, step):
-    """From behind a cheek comes round at the edge."""
-    got = {}
-    for y, (a, b) in ints(h['front']).items():
-        if step == 1 and y != h['nose'] or y + at[1] not in one.body or y - min(ints(h['front'])) > 3: continue
-        l, r = one.body[y + at[1]]
-        if r - l > h['edge'][1] - h['edge'][0] + 1: continue
-        got[r if way > 0 else l, y + at[1]] = front_rows[y + fat[1]][a + fat[0] + 1 if way < 0 else b + fat[0] - 1]
-    return got
+def on(rows, at, spans, head):
+    """ROWS (as places, with room round them) with HEAD where its own was. Where the shoulders were behind the old one and not behind the
+    new one, the shoulder goes on."""
+    X, Y = at; m = middle(spans) // 2; wide = len(rows[0])
+    out = [[None] + [None if d is None else (x, y, d) for x, d in enumerate(row)] + [None] for y, row in enumerate(rows)]
+    def put(x, y, d):
+        if 0 <= y < len(rows) and -1 <= x <= wide: out[y][x + 1] = None if d is None else (max(0, min(wide - 1, x)), y, d)
+    for y, (a, b) in enumerate(spans):
+        new = head[y] if y < len(head) else {}; new = {x + X + m: d for x, d in new.items()}
+        row = rows[Y + y]; under = Y + y + 1
+        for x in range(X + a, X + b + 1):
+            if x in new: continue
+            left = next((q for q in range(X + a - 1, X + a - 3, -1) if 0 <= q and row[q] is not None), None)
+            right = next((q for q in range(X + b + 1, X + b + 3) if q < wide and row[q] is not None), None)
+            if y < len(spans) - 4 or left is None and right is None: put(x, Y + y, None); continue
+            low = rows[Y + len(spans)][x] if Y + len(spans) < len(rows) else None  # (the shoulder under the chin, dot by dot)
+            near = min(abs(x - q) for q in (left, right) if q is not None)
+            put(x, Y + y, low if near <= 2 or left is not None and right is not None else None)
+        for x, d in new.items(): put(x, Y + y, d)
+    return out
 
 
 def looks(bodies, builds, h, n):
     """For the side numbered N (0 away, 1 east, 2 toward): [look, the other, half of each]."""
-    ats = [corner(r, b) for r, b in zip(bodies, builds)]; rows = bodies[n]
-    if n == 2: made = [front(rows, h, ats[2], w, s) for s in (2, 1) for w in (1, -1)]
-    elif n == 1: made = [m for s in (2, 1) for m in (side(rows, bodies[2], h, ats[1], ats[2], s), hidden(rows, h, ats[1], s))]
-    else: made = [back(rows, builds[0], bodies[2], h, ats[0], ats[2], w, s) for s in (2, 1) for w in (1, -1)]
-    return [wide(rows, m, None) for m in made]
+    ats = [corner(r, b) for r, b in zip(bodies, builds)]
+    spans = [h['b'], h['e'], h['f']]; B, E, F = (cut(bodies[k], ats[k], spans[k]) for k in range(3))
+    ff, ef = faces(h['f'], h['ff']), faces(h['e'], h['ef'])
+    T, K = three_quarter(F, E, ff, ef), past(E, B, ef)
+    heads = {2: (E, flipped(E), T, flipped(T)), 1: (T, K, T, K), 0: (E, flipped(E), K, flipped(K))}[n]
+    return [on(bodies[n], ats[n], spans[n], head) for head in heads]
