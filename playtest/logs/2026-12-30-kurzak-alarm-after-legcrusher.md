@@ -2,7 +2,7 @@
 
 Daaki: "Sometimes when I kill legcrusher at the fountain, Kurzak signals an alarm when i return to the pens (head back to where Dinos
 is, happens almost immediately at the doorway)". Shattered Lands, `legcrusher-fountain-user`, watched with `kurzakcall.py`, in DOSBox
-and on Dark Sun Recompiled at 1920x1080. No change made yet.
+and on Dark Sun Recompiled at 1920x1080. First the cause, then the change Daaki chose.
 
 **The cause, all in the original's scripts:**
 
@@ -25,6 +25,19 @@ original's warning, the only sign of the countdown, is not said, and the fight i
 | Killed in round 2 (1920x1080) | 62 as the fight ended | too late already; an earlier play like it had the alarm at the doorway |
 | Struck before he spoke, two rounds, waited (1920x1080) | no countdown, over two minutes | no alarm: "I sent Legcrusher after you, and he never came back." |
 | The original's words (`kurzak.py` switched off for the play), killed after his warning | 121 as the fight ended | the alarm at the same doorway |
+
+## The change, played (the same day)
+
+Daaki: "Increase the time to 120 seconds. Fix bug that attacking legcrusher before his dialogue never started it." `kurzak.with_patience`
+makes the time 120 seconds; `kurzak.with_blow` starts it when he is struck before he speaks. All on Dark Sun Recompiled at 1920x1080,
+`legcrusher-fountain-user`.
+
+| Play | Seconds | What came |
+|---|---|---|
+| Struck before he spoke, killed, then waited in Dinos's room | the call went from 3 to 4 with the clock noted at the blow; 121 | the alarm |
+| His speech, killed in round 1, straight to Kurzak | 44 at Kurzak | no alarm: "So Legcrusher found you. Then where's he got to?" |
+| His speech, killed in round 2 (1 HP for it, a memory edit), straight to Kurzak | 66 as the walk began, 76 past Dinos's doorway | no alarm, the same greeting |
+| His speech, killed in round 3 | 120 as the fight ended, 133 at the doorway | the alarm: a third round still uses the time up |
 
 Wake of the Ravager has no such scene. Water: the fountain, known.
 

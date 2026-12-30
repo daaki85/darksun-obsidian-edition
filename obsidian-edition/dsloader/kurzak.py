@@ -257,14 +257,15 @@ def with_patience(script: bytes, field_types: bytes, original: Optional[bytes] =
         ops = gpl.decode(original or script, field_types)
     except gpl.ScriptError:
         return script
-    test = next((b for a, b in zip(ops, ops[1:]) if a.code == CASE and a.args[0] == ("n", WARNED)
-                 and b.code == IF and b.args == _overdue(GIVEN)), None)
-    if test is None:
+    found = next(((b, c) for a, b, c in zip(ops, ops[1:], ops[2:]) if a.code == CASE and a.args[0] == ("n", WARNED)
+                  and b.code == IF and b.args == _overdue(GIVEN)), None)
+    if found is None:
         return script
-    was, now = (gpl.encode_op((IF, _overdue(n))) for n in (GIVEN, PATIENCE))
-    if script[test.at:test.at + len(was)] != was or len(now) != len(was):
+    start, end = found[0].at, found[1].at
+    now = gpl.encode_op((IF, _overdue(PATIENCE)))
+    if script[start:end] != (original or script)[start:end] or len(now) != end - start:
         return script
-    return script[:test.at] + now + script[test.at + len(was):]
+    return script[:start] + now + script[end:]
 
 
 def with_blow(script: bytes, field_types: bytes, original: Optional[bytes] = None) -> bytes:
