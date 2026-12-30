@@ -57,6 +57,11 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.1.0](CHANGELOG-archive.md#pull-request-18-merged-2026-10-06) (#18),
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
+**The map stays where you put it, on Dark Sun Recompiled** (both games, branch `claude/map-never-moves`; Daaki's choice, "Never move by itself")
+
+- **Docs**: Recompiled's wide view no longer moves to the party or to whoever acts out of sight ([Recompiled's
+  #486](https://github.com/daaki85/darksun-recompiled/pull/486)). The manual says so, and that **H** brings the map back.
+
 ## Unreleased (branch `obsidian-edition`)
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
