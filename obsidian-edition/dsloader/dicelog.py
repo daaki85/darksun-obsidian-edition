@@ -6607,11 +6607,11 @@ class DiceLog:
         if not resistance:  # the roll can't matter
             return []
         detail = f" ({', '.join(how)})" if how else ""
-        if barred:  # (psionicbook: stopped at the chance too, where a resistance's roll must be under it)
+        if barred:
             return [f"{g.combatant_name(target)}'s Mind Bar stops {resistance} in 100{detail} against "
                     f"{g.spell_name(spell)}: d100 = {roll} -> {'stopped' if roll <= resistance else 'not stopped'}"]
         return [f"{g.combatant_name(target)} magic resistance {resistance}%{detail} vs "
-                f"{g.spell_name(spell)}: d100 = {roll} -> {'resisted' if roll < resistance else 'not resisted'}"]
+                f"{g.spell_name(spell)}: d100 = {roll} -> {'resisted' if roll <= resistance else 'not resisted'}"]
 
     def _flush_spell(self, spell: int) -> List[str]:
         """Dice rolled just before a spell's saving throws belong to that spell."""

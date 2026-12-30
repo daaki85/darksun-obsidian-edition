@@ -61,6 +61,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
+**Magic resistance by the book** (branch `claude/magic-resistance-by-the-book`)
+
+- **Fixed: the game** (both games): a d100 equal to a creature's magic resistance stops the spell, as in the Player's Handbook. It used to take a
+  roll under the number, so 75% stopped 74 in 100 and 100% missed one (`resist_equal`). Mind Bar against Domination goes by the same rule.
+- **Fixed: the dice log**: its line for the roll follows.
+
 **Prayer's damage in the combat log and the fight's tally** (branch `claude/prayer-damage-tally`; issues 1955 and 1956)
 
 - **Fixed: the logs** (both games): a hit's line now names Prayer's 1 damage, "+1 Prayer" or "-1 Prayer". Both games add it as the blow lands

@@ -374,6 +374,7 @@ The [rule changes](FEATURES.md#rule-changes) list the games each change affects.
 | Warriors' attacks | 3/2 with any weapon | [Weapon specialization](FEATURES.md#weapon-specialization) |
 | Held and Out Cold targets | A roll to hit as ever, and double damage | [Held targets](FEATURES.md#held-targets) |
 | Psionic powers | Synaptic Static stopped 95 powers in 100 at any distance, Energy Containment never ended, Life Draining healed no wounds, Mind Bar let Domination through | [Spells and psionics as the manual describes them](FEATURES.md#spells-and-psionics-as-the-manual-describes-them) |
+| Magic resistance | One in 100 too little: a roll equal to the number let the spell through, so 100% missed one in 100 | [Spells and psionics as the manual describes them](FEATURES.md#spells-and-psionics-as-the-manual-describes-them) |
 | Acid on armour | The item destroyed outright | [Items saving against acid](FEATURES.md#items-saving-against-acid) |
 | Thief skills and backstabs | Skills too high (a 3rd-level elf with move silently 66); a backstab multiplied STR's bonus too | [Thieves as in AD&D](FEATURES.md#thief-skills-from-adds-table) |
 

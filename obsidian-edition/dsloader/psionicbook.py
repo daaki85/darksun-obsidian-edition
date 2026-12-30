@@ -118,7 +118,7 @@ SL = (
     Patch("psi_mind_bar_chance", 0x7A4EE, bytes.fromhex(
         "56900ee82c0c590bc07604"),
         bytes.fromhex(
-        "eb1cc746f44c00eb069090")),
+        "eb1cc746f44b00eb069090")),
     Patch("psi_mind_bar", 0x7A50A, bytes.fromhex(
         "909090909090909090909090909090909090909090909090909090909090"),
         bytes.fromhex(
@@ -219,7 +219,7 @@ WAKE = (
         "26f6470601750726f6470502744283feff7412569a0300b800598bd88ec2268a471998eb0233c03d45007503"
         "e912fe83feff7412569a0300b800598bd88ec2268a471998eb0233c03d5b007503e9f1fd"),
         bytes.fromhex(
-        "26f747050201744883feff7443eb04e9100490569a0300b8005989c38ec2268a47193c4574063c5b7402eb24"
+        "26f747050201744883feff7443eb04e90f0490569a0300b8005989c38ec2268a47193c4574063c5b7402eb24"
         "e912feff76145657909a7a00980583c40608c075ebebba75b826f647080175e3ebaf9090")),
     Patch("psi_mind_bar_chance", 0x84AFC, bytes.fromhex(
         "f646f6017422"),
@@ -228,7 +228,7 @@ WAKE = (
     Patch("psi_mind_bar", 0x84B31, bytes.fromhex(
         "909090909090909090909090909090909090909090909090909090909090"),
         bytes.fromhex(
-        "eb1c74ef8d8401ffd1e875c5408946feebdd8d8401ffd1e8c45e08e915fc")),
+        "eb1c74ef8d8401ffd1e875c58946feebde8d8401ffd1e8c45e08e916fc90")),
     Patch("psi_energy_half", 0x85189, bytes.fromhex(
         "8bc6992bc28bf0d1fe8b460ca979fd750b85c0740726f64709047519"),
         bytes.fromhex(

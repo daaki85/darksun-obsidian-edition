@@ -230,6 +230,7 @@ Many [spells and powers](MAGIC.md#spell-effects) have a new damage, duration or 
 - Spiritual Hammer gets better every six caster levels.
 - Entangle holds its victims for ten rounds.
 - A successful save stops Psychic Crush.
+- Magic resistance also stops a spell when the roll equals its number, so 50% stops 50 in 100.
 - Insect Plague hurts whoever fails a save, every round. **Wake of the Ravager only.**
 - Fireball and the other damage spells hurt the undead, as they do in Shattered Lands. **Wake of the Ravager only.**
 - Control Undead, Return to Earth and Restore do what their names promise. **Wake of the Ravager only.**

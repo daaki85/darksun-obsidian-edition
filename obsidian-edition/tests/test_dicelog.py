@@ -2320,6 +2320,13 @@ class SaveTests(unittest.TestCase):
         self.assertIn("magic resistance 25% vs Prismatic Sphere: d100 = 51 -> not resisted", log._magic_resistance(0x29, 100, 51)[0])
         self.assertIn("vs Prismatic Wall:", log._magic_resistance(0x2A, 100, 51)[0])
 
+    def test_magic_resistance_at_its_number(self):
+        """A roll equal to the number resists, as in the games (gamepatch and ravager "resist_equal")."""
+        for percent, roll, end in ((50, 50, "resisted"), (50, 51, "not resisted"), (100, 100, "resisted")):
+            log = make_game()
+            log.game.magic_resistance = lambda target: percent
+            self.assertIn(f": d100 = {roll} -> {end}", log._magic_resistance(0x29, FIREBALL, roll)[0])
+
     def test_amulet_of_magic_resistance(self):
         """The Amulet of Magic Resistance at the target's neck: its 15% in the line (AMULET_MR)."""
         log = make_game()

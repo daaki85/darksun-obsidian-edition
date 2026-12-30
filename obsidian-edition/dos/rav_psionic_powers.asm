@@ -105,7 +105,6 @@ mind_bar:
         lea ax, [si - 255]
         shr ax, 1
         jne short bar_read
-        inc ax                  ; (1 + 75: the game stops it on a d100 under this, 75 in 100)
         mov [bp - 2], ax
         jmp short bar_add
 mind_bar_on:                    ; Mind Bar's own roll for Domination and Mass Domination

@@ -1474,6 +1474,9 @@ PATCHES = (
     Patch("ironskin_per_level", 0x4302D, bytes.fromhex("02"), bytes.fromhex("01")),
     # Psychic Crush (160): a save stops all its 1d8, as the Complete Psionics Handbook (p.76) has it, not half
     Patch("psychic_crush_negates", 0x43382, bytes.fromhex("40"), bytes.fromhex("c0")),
+    # Magic resistance (79BC5h: 1d100, then the target's number from 7A4A1h): a roll equal to the number resists too, as the
+    # Player's Handbook has it (premium, p. 136), so 75% is 75 in 100, not 74, and 100% all. "jge" (no) made "jg"
+    Patch("resist_equal", 0x79BEE, bytes.fromhex("7d"), bytes.fromhex("7f")),
     # Project Force (140): a save against breath weapon halves its harm (p. 41), where a save against spell
     # stopped it all: its kind of save made 2, which no spell has, and that kind's place in the game's table (DS:1E75h)
     # the breath save, 4, for 1 (the breath's own kind, 6, gets no save at all: 79AE2h). Energy Containment (145): 10 rounds (its time's dice, 10 of 1 already, x a round), not for ever
