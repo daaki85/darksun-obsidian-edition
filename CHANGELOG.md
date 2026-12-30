@@ -65,10 +65,11 @@ Releases, newest first (2.20.0 and older in the archive):
   groups of the crowd. He breathes now, turns his face to both sides of the gallery and lifts a hand to it (`arenabox.py`, frames made
   from the player's own picture). Papan, who has the box after the war, breathes and turns her face to both sides too.
 - They move in DOSBox as well, as the crowd does. A game saved before this has them at rest for good, so the Loader begins their round (`idle.Waker`).
+
 **XP gains easier to read** (both games, branch `claude/clearer-xp-lines`; Daaki's ask, "Can XP gains be shown a bit clearer")
 
 - **Changed**: an XP gain was one long line with every member, bonus and kill in it. Now the first line names the kill and what it is worth (`XP for Arena
-  Guard (worth 120):`), and each member has a line below it (`Zulak +16 XP (+1 bonus)`). Two kills of one name are `x2`. A quest's is `XP gained:`.
+  Guard (worth 120):`), and each member has a line below it (`Zulak +16 (+1 bonus)`). Two kills of one name are `x2`. A quest's is `XP gained:`.
   The Loader's dice log says after the bonus which class and scores earned it; the combat log in the game leaves that out. The XP is the same.
 
 **Every talk face and inventory painting in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings-all`; Daaki's

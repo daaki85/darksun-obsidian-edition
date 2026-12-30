@@ -166,9 +166,9 @@ def shorten(line: str, level: str) -> Optional[str]:
     working; at the least, only what came of it ("Rampager hits Defiler")."""
     text = line.strip()
     m = ledger.XP_ROW.match(line)
-    if m:  # (one row a member: what earned the bonus is in the Loader's log, whose lines have the room)
+    if m:  # (one row a member, under a head that says XP: what earned the bonus is in the Loader's log, whose lines have the room)
         bonus = m.group("bonus") if level != MINIMAL else None
-        return f"{m.group('who')} {m.group('n')} XP" + (f" ({bonus.split(':')[0]})" if bonus else "")
+        return f"{m.group('who')} {m.group('n')}" + (f" ({bonus.split(':')[0]})" if bonus else "")
     if level == DETAIL:
         return text
     if line.startswith("    ") or text.startswith("Initiative"):

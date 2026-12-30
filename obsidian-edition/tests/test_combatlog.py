@@ -51,9 +51,9 @@ class XpTests(unittest.TestCase):
         bonus (the Loader's log has it); at the least without the bonus."""
         for level in (c.DETAIL, c.SHORT):
             self.assertEqual([(ln.text, ln.depth, ln.side) for ln in self.lines(level)],
-                             [(self.AWARD[0], 0, None), ("Gerakis +1,216 XP (+101 bonus)", 1, "party"),
-                              ("K'ratchek +16 XP", 1, "party"), ("Dag +0 XP (no bonus)", 1, "party")], level)
-        self.assertEqual([ln.text for ln in self.lines(c.MINIMAL)][1:], ["Gerakis +1,216 XP", "K'ratchek +16 XP", "Dag +0 XP"])
+                             [(self.AWARD[0], 0, None), ("Gerakis +1,216 (+101 bonus)", 1, "party"),
+                              ("K'ratchek +16", 1, "party"), ("Dag +0 (no bonus)", 1, "party")], level)
+        self.assertEqual([ln.text for ln in self.lines(c.MINIMAL)][1:], ["Gerakis +1,216", "K'ratchek +16", "Dag +0"])
         self.assertEqual({ln.kind for ln in self.lines(c.SHORT)}, {"other"})
         self.assertEqual(c.line_kind("  Slig now 0/18 HP (-18)"), "damage")
 
