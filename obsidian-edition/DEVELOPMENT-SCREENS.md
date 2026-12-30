@@ -742,6 +742,16 @@ right, bottom, target, key), and a target of 8000h + n asks for the view `ask(n)
   (`dicelog._float`), and "Miss" over the target of an attack whose roll
   missed. A combatant's number is its map thing's (the game's table of
   combatants, `3972:0C36h`, has one entry a thing).
+- **What came of a spell** (2026-12-30). `_save_line` and `_magic_resistance`, and the cast's own immunity tests, float "Slow: saved",
+  "Slow: resisted" or "Slow: unaffected" over the target (`_float_result`); `effect_changes` floats what a creature suffers (`SUFFERED`,
+  the names of both games) as it starts in a fight; `hp_changes` floats a spell's healing, and on Recompiled the damage (`_float_hp`; in DOSBox
+  the game's red burst has it, and one slot a figure is too few). A failed save floats nothing: the damage or the effect does. The sequel's
+  second save (`_other_save`) floats nothing either, since its log doesn't know the result. The setting is `floating_text` (off, short, all); an
+  older `floating_names` false reads as off.
+- **On Dark Sun Recompiled** a passing label has a mark in its mask's last row (`labels.MARK`: its kind, its tenths of a second). The program
+  keeps it from then on (`runtime/fight_text.c`: up to 12, rising, pushed up by newer ones over the same figure, fading) and sets 80h in the
+  tenths; the Loader then frees the slot (`Labels._pump`). A mark not taken in half a second means an older program or another screen: the
+  labels then stand in their slots as in DOSBox, and no damage is sent until one is taken again.
 - **The Loader's side** (`labels.py`). Each label is drawn in the game's font,
   its ink with a dark edge a pixel round it (the colours nearest gold or
   light grey and near black in the palette DSCLOG last read), as a one-bit

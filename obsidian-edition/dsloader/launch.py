@@ -2350,7 +2350,7 @@ UMB_PLUS_COM = "UMBPLUS.COM"  # (dos/umbplus.asm)
 # the Options tab's box for the attacks of opportunity a walk draws (aoo.Count; until 2026-12-19 under hit_hover)
 AOO_COUNT = "aoo_count"
 # The Options tab's switches and their defaults (what a key missing from settings.json means)
-SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear": True, "rings": "chosen",
+SWITCH_DEFAULTS = {"monster_info": True, "floating_text": "all", "starting_gear": True, "rings": "chosen",
                    "hit_chance": True, "hit_hover": True, AOO_COUNT: True, "night_tint": True, "move_back": True, "quick_save": True, "autosave": True,
                    "cycles": DEFAULT_SPEED, "picture": DEFAULT_PICTURE, midiout.SETTING: midiout.DEFAULT,
                    dosboxx.SETTING: None,  # (none chosen: Dark Sun Recompiled where it is set up, else DOSBox-X when one is found, else GOG's)
@@ -2403,6 +2403,7 @@ def effective_switches(settings: dict) -> Dict[str, object]:
     from . import dicelog, rings
     out["rings"] = rings.mode(settings)  # (an older "all" is the chosen enemy's now)
     out["combat_log_level"] = dicelog.combat_log_level(settings)
+    out["floating_text"] = dicelog.floating_text(settings)
     out["picture"] = picture(settings)  # (as DOSBox is asked for it: plain where the window has no other)
     out[midiout.SETTING] = midiout.setting(settings)
     out[dosboxx.SETTING] = dosboxx.engine(settings)

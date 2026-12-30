@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Floating text: what came of a spell, and every blow** (both games, branch `claude/floating-text-results`; Daaki's choice; with Recompiled's
+`claude/floating-text-motion`)
+
+- **New**: "Slow: saved", "Slow: resisted" and "Slow: unaffected" float over a spell's target, effects such as "Paralyzed" as they start, and a
+  spell's healing as a green number.
+- **New**: on Dark Sun Recompiled each miss and each wound has a text of its own, larger when zoomed out, that rises and fades. No helper change: a mark
+  in the label's slot (DEVELOPMENT-SCREENS.md, "Names over figures").
+- **Changed**: the Loader's box "Names over figures" is a choice of three: none, in short, all. An unticked box reads as none.
+
 **A reward for telling Semyon about Thornwall** (Shattered Lands, branch `claude/semyon-thornwall-reward`; Daaki's ask)
 
 - **New**: once a party member carries Thornwall, telling Semyon in the slave pens pays each member 250 experience points, with the sound of a

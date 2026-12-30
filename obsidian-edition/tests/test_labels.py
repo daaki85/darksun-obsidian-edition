@@ -162,6 +162,64 @@ class LabelTests(unittest.TestCase):
         lab.tick(guest, HDR, 1.0)
         self.assertEqual(guest.read(TAIL * 16 + SLOTS_OFF + labels.CLICK, 1), b"\0")
 
+    def recompiled(self):
+        """The labels with Recompiled as the program, and what it does with a label it takes."""
+        guest, lab = Guest(), labels.Labels()
+        lab.font, lab.recompiled = Font(), True
+
+        def take():
+            out = []
+            for n in range(labels.SLOTS):
+                s = slot(guest, n)
+                if s[0] and s[labels.MARK] and not s[labels.MARK + 1] & labels.TAKEN:
+                    guest.mem[TAIL * 16 + SLOTS_OFF + n * labels.SIZE + labels.MARK + 1] |= labels.TAKEN
+                    out.append((struct.unpack_from("<H", s, 6)[0], s[labels.MARK], s[labels.MARK + 1]))
+            return out
+        return guest, lab, take
+
+    def test_recompiled_takes_every_blow(self):
+        """Six misses at one figure, and a number: each written with its mark, its slot free once it is taken."""
+        guest, lab, take = self.recompiled()
+        for i in range(6):
+            lab.show(guest, HDR, 5, "Miss", labels.MISS_INK, 10.0 + i / 100)
+        self.assertEqual(take(), [(5, labels.WORD, 12)] * 4)
+        lab.show(guest, HDR, 6, "17", labels.DAMAGE_INK, 10.1, number=True)
+        self.assertEqual(take(), [(5, labels.WORD, 12)] * 2 + [(6, labels.NUMBER, 12)])
+        lab.tick(guest, HDR, 10.2)
+        self.assertEqual([slot(guest, n)[0] for n in range(labels.SLOTS)], [0] * 4)
+        lab.hover(guest, HDR, 5, "65%", labels.MISS_INK, 10.3)  # (the pointer's chance waits for them)
+        self.assertFalse(slot(guest, 0)[0])
+        lab.hover(guest, HDR, 5, "65%", labels.MISS_INK, 11.4)
+        self.assertEqual((slot(guest, 0)[0] != 0, slot(guest, 0)[labels.MARK]), (True, 0))
+        lab.clear(guest, HDR)  # (a window: those the program keeps go too)
+        self.assertEqual(take(), [(0, labels.NONE, 1)])
+
+    def test_a_program_that_takes_none(self):
+        """An older Recompiled, or its window with another screen up: the labels stand in their slots as in DOSBox."""
+        guest, lab, take = self.recompiled()
+        lab.show(guest, HDR, 5, "Miss", labels.MISS_INK, 10.0)
+        lab.tick(guest, HDR, 10.6)
+        self.assertIs(lab.moves, False)
+        lab.show(guest, HDR, 5, "Miss", labels.MISS_INK, 10.7)
+        lab.show(guest, HDR, 5, "Bless", labels.SPELL_INK, 10.8)
+        self.assertEqual([slot(guest, n)[0] != 0 for n in range(2)], [True, False])
+        self.assertEqual(len(take()), 1)  # (the map's screen back)
+        lab.tick(guest, HDR, 10.9)
+        self.assertIs(lab.moves, True)
+
+    def test_dosbox_gets_no_mark(self):
+        guest, lab = Guest(), labels.Labels()
+        lab.font = Font()
+        lab.show(guest, HDR, 5, "Miss", labels.MISS_INK, 10.0)
+        self.assertEqual(slot(guest, 0)[labels.MARK:labels.MARK + 2], b"\0\0")
+
+    def test_what_came_of_a_spell_is_never_cut(self):
+        font = Font()
+        self.assertEqual(labels.about(font, "Slow", "saved"), "Slow: saved")
+        text = labels.about(font, "Conjure Lesser Water Elemental From Everything", "unaffected")
+        self.assertTrue(text.endswith(".: unaffected"), text)
+        self.assertLessEqual(labels.width(font, text), labels.MARKED_MOST)
+
     def test_place(self):
         """As DSCLOG's LABEL_WHERE: over the feet, kept on the screen; under the feet near the view's top."""
         self.assertEqual(labels.place((100, 150), (40, 11), 34), (80, 105))

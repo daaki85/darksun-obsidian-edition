@@ -102,6 +102,12 @@ You can read all this again in the dice log. In the [wide view](RECOMPILED.md#th
 A spell's name appears over its caster, or over the owner of a weapon that casts it. **Miss** appears over the target.
 Light blue text tells how many charges a protection has left, or that it is over.
 
+Over a spell's target you see what came of it: **Slow: saved**, **Slow: resisted** (by magic resistance) or **Slow: unaffected**.
+An effect such as **Paralyzed** shows as it starts, and healing as a green number.
+
+On Dark Sun Recompiled each miss and each wound has text of its own, which rises and fades. The damage stays in sight after the game's red burst.
+In the Loader's Options you choose how much shows: none, in short or all.
+
 After a shot, the arrows or sling stones left appear above the archer.
 When a character under computer control has none left, they walk up to an enemy and fight, or end the turn if they can't reach one.
 

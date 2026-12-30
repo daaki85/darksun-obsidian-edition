@@ -2204,10 +2204,10 @@ class RavDiceLog(dicelog.DiceLog):
         self.guest.write(self.tsr_hdr + dicelog.TSR_LOOK_REPLY, struct.pack("<H", seq))
         return [f"Look: {full[0]}"] + [f"    {line}" for line in full[1:]] if full else []
 
-    def _float(self, thing, text, colour, now, priority=0) -> None:
+    def _float(self, thing, text, colour, now, priority=0, number=False) -> None:
         """Shattered Lands' names over figures (labels.py), into DSCLOG2's slots once it has them."""
         if self._label_slots() is not None:
-            super()._float(thing, text, colour, now, priority)
+            super()._float(thing, text, colour, now, priority, number)
 
     def _kit_tick(self, now: float) -> None:
         """SL's (KIT_OUTDOORS with the day and the night's bits, the dances and Wild Fighting ended with a

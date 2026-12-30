@@ -364,10 +364,29 @@ FIGHT_LINES_AFTER = 5.0  # seconds after a fight its lines still go into the com
 REGENERATES = 20  # CON from which a creature regains a hit point now and then by itself
 
 
+FLOATING_OFF, FLOATING_SHORT, FLOATING_ALL = FLOATING = ("off", "short", "all")  # how much floats over figures (floating_text)
+# What a creature may suffer, by both games' names for their effects: floats over it as it starts (effect_changes)
+SUFFERED = frozenset((
+    "Blind", "Charmed", "Confused", "Cursed", "Diseased", "Afraid", "Feeblemind", "Paralyzed", "Poisoned", "Slowed", "Stuck",
+    "Weakened", "Nauseated", "No Attack", "No spell use", "Low Resistance",
+    # Wake of the Ravager's
+    "Bitten", "Bound By Thorns", "Burning", "Cannot Move", "Cannot Use Psionics", "Can't Cast", "Controlled", "Dancing", "Engulfed",
+    "Entranced", "Feebleminded", "Heat Exhaustion", "Hesitating", "Impeded", "In Pain", "Life Drained", "Low Magic Res.",
+    "Magic Plague", "No Attacks", "Petrified", "Suffocating", "Sunstroke", "Time Stopped", "Weak", "Wounded"))
+
+
 def combat_log_level(settings: dict) -> str:
     """The combat log panel's level as saved: in short unless chosen."""
     level = settings.get("combat_log_level")
     return level if level in combatlog.LEVEL_ORDER else combatlog.SHORT
+
+
+def floating_text(settings: dict) -> str:
+    """How much floats over figures, as saved: all of it unless chosen (the older box "Names over figures" unticked: none)."""
+    chosen = settings.get("floating_text")
+    if chosen in FLOATING:
+        return chosen
+    return FLOATING_OFF if settings.get("floating_names") in (False, 0) else FLOATING_ALL
 
 
 def _remember(values: dict) -> None:
@@ -719,6 +738,7 @@ class DiceLog:
         self.starting_gear = True  # new characters' starting gear filled out (startgear.py)
         self._shadows = shadows.Shadows()  # shadows under the figures on the map (shadows.py)
         self.floating_names = True  # spells' names over their casters, "Miss" over the missed (labels.py)
+        self.floating_results = True  # ... saving throws, resistance, what a creature suffers, healing too
         self._panel = combatlog.Panel()  # the combat log's panel in the game (combatlog.py)
         self._labels = labels.Labels()  # names floating over figures: a spell's, a miss (labels.py)
         self._poison_doses: Set[int] = set()  # (a Poisoner's weapons that poisoned this fight: member, + 4 the off hand)
@@ -1331,7 +1351,7 @@ class DiceLog:
         # nothing here for them)
         self.arena_ring = settings.get("new_items", True) is not False  # (with the new items)
         self.starting_gear = bool(settings.get("starting_gear", True))
-        self.floating_names = bool(settings.get("floating_names", True))
+        self.set_floating_text(floating_text(settings))
         if settings.get("journal", True) is False:  # (the Journal tab's switch)
             self.journal = None
         elif self.journal is None:
@@ -3248,6 +3268,8 @@ class DiceLog:
                 out.append(f"  {who} {left}, was {before}/{most_was}")
                 self._hits.pop(index, None)  # (hits waiting on the old record's HP: none of the new one's)
                 continue
+            self._float_hp(combatant, hp - before, not changed and not up and not self._rest_cures.get(combatant)
+                           and (spell_on or hp - before > 1 and g.in_combat()), now)
             poison = self._poison_taken(index, max(before - hp, 0), now)
             if poison:  # (a Poisoner's poison on a helpless target, alone or with hits after it)
                 hit, resisted, unhurt = self._hits_seen(index, before - hp - poison, hp) \
@@ -4003,6 +4025,9 @@ class DiceLog:
         new_hastes = {(e.owner, e.caster) for e in started if e.id == game.HASTED_EFFECT}
         for (caster, eid, instead, own_rule), owners in by_cast.items():
             name = EFFECT_NAMES.get(eid, f"effect {eid}")
+            if name in SUFFERED and self.floating_results and self.game.in_combat():
+                for owner in owners:
+                    self._float(owner, name, labels.RESULT_INK, now)
             targets = ", ".join(self._name(o) for o in owners)
             rule = own_rule or game.effect_rule(eid, self.game.spells_manual())
             if eid == game.EFFECT_FLESH_ARMOR:  # (on its user alone: the level or the power check has set it)
@@ -4063,6 +4088,7 @@ class DiceLog:
 
     def describe(self, e: Entry, show_all: bool = False, now: float = 0.0) -> List[str]:
         """Log lines for `e` (none if it isn't worth showing, or completes later)."""
+        self._told_at = now
         out = self._finish_cure(e)
         if e.kind == KIND_CURE:
             return out
@@ -4075,6 +4101,7 @@ class DiceLog:
 
     def flush(self, now: float, force: bool = False) -> List[str]:
         """Dice that waited long enough without a spell turning up."""
+        self._told_at = now
         out = []
         while self._pending and (force or now - self._pending[0].at >= PENDING_SECONDS):
             p = self._pending.pop(0)
@@ -4470,6 +4497,8 @@ class DiceLog:
             out += self.deaths.cast(self.game, name, e.arg(6), e.arg(8))
             what = sizes.not_person(self.game, e.raw, e.arg(8))
             why = None if what else immunity.reason(self.game, e.raw, e.arg(8))
+            if what or why:
+                self._float_result(e.arg(8), name, "unaffected")
             if what:  # (the game's own rule: no save rolled, nothing else would say so)
                 out.append(f"{name}: {self.game.combatant_name(e.arg(8))} is {what}, not a person -> "
                            f"unaffected (no saving throw)")
@@ -4842,15 +4871,40 @@ class DiceLog:
         leader = self.game.whose_turn()
         self._float(leader if leader is not None and leader < game.PARTY_SIZE else 0, text, colour, now, priority)
 
-    def _float(self, thing: Optional[int], text: str, colour, now: float, priority: int = 0) -> None:
-        """TEXT floating over combatant THING for a moment (labels.py), with the switch on."""
-        if not self.floating_names or self.tsr_hdr is None or self.quicksave.load_up:
-            return
+    def set_floating_text(self, level: str) -> None:
+        """How much floats over figures: one of FLOATING."""
+        self.floating_names, self.floating_results = level != FLOATING_OFF, level == FLOATING_ALL
+
+    _told_at = 0.0  # (the time of the pass whose rolls are being told: describe, flush)
+    floating_results = False  # (__init__ and the settings set it)
+
+    def _float_result(self, thing: Optional[int], name: str, what: str) -> None:
+        """What came of a spell or a power over whom it was aimed at: "Slow: saved"."""
+        if self.floating_results and thing is not None:
+            self._float_font()
+            if self._labels.font is not None:
+                self._float(thing, labels.about(self._labels.font, name, what), labels.RESULT_INK, self._told_at)
+
+    def _float_hp(self, thing: int, gained: int, healed: bool, now: float) -> None:
+        """Hit points lost (on Recompiled alone, where the number stays past the game's red burst), or HEALED."""
+        if gained < 0 and recompiled(self.game.guest):
+            self._float(thing, str(-gained), labels.DAMAGE_INK, now, number=True)
+        elif gained > 0 and healed and self.floating_results:
+            self._float(thing, f"+{gained}", labels.HEAL_INK, now, number=True)
+
+    def _float_font(self) -> None:
         if not self._labels_font_tried:
             self._labels_font_tried = True
             self._labels.font = _game_font(self.game_dir)
+
+    def _float(self, thing: Optional[int], text: str, colour, now: float, priority: int = 0, number: bool = False) -> None:
+        """TEXT floating over combatant THING for a moment (labels.py), with the switch on."""
+        if not self.floating_names or self.tsr_hdr is None or self.quicksave.load_up:
+            return
+        self._float_font()
         try:
-            self._labels.show(self.game.guest, self.tsr_hdr, thing, text, colour, now, priority)
+            self._labels.recompiled = recompiled(self.game.guest)
+            self._labels.show(self.game.guest, self.tsr_hdr, thing, text, colour, now, priority, number)
         except (struct.error, IndexError, ValueError):
             pass
 
@@ -6541,6 +6595,8 @@ class DiceLog:
                 how.append(f"-{game.LOWER_RESISTANCE_BASE + cast} this Lower Resistance, level {cast}")
         if not resistance:  # the roll can't matter
             return []
+        if roll < resistance:
+            self._float_result(target, g.spell_name(spell), "resisted")
         detail = f" ({', '.join(how)})" if how else ""
         return [f"{g.combatant_name(target)} magic resistance {resistance}%{detail} vs "
                 f"{g.spell_name(spell)}: d100 = {roll} -> {'resisted' if roll < resistance else 'not resisted'}"]
@@ -6579,9 +6635,12 @@ class DiceLog:
         source = f" from {caster_name if caster_name != '?' else 'a trap'}" if caster != target else ""
         stink = self._stink_save(target, spell)
         what = "a stinkpot" if stink else g.spell_name(g.barrier(spell, target))
+        said = lambda word: self._float_result(target, "Stinkpot" if stink else what, word)
         who = f"{self._struck(target)}'s saving throw vs {what}{source} ({kind})"
         result = (lambda _, saved: "saved" if saved else "failed: nauseated") if stink else self._save_result
         if total is None:
+            if natural == 20:
+                said("saved")
             return f"{who}: d20 = {natural} (natural {natural}) -> {result(spell, natural == 20)}"
         if total >= 0x80:  # the game adds -100 / +100 for "can't save" / "always saves"
             total -= 0x100
@@ -6589,11 +6648,14 @@ class DiceLog:
             note = ", even on a natural 20" if natural == 20 else ""
             return f"{who}: none allowed (cannot save{note}) -> failed"
         if natural == 20:  # (DSCLOG's SAVE_SUM: made at least the number needed)
+            said("saved")
             return f"{who}: d20 = 20 (natural 20) -> {result(spell, True)}"
         if total > 100:
-            if sizes.spared(g, spell, target):
+            spared, friend = sizes.spared(g, spell, target), self.charm_friend(spell, caster, target)
+            said("unaffected" if spared or friend else "saved")
+            if spared:
                 return f"{who}: {g.combatant_name(target)} is too big for {g.spell_name(spell)} -> unaffected"
-            if self.charm_friend(spell, caster, target):
+            if friend:
                 return f"{who}: on {g.combatant_name(caster)}'s side -> unaffected"
             return f"{who}: not needed (saves automatically) -> saved"
         rules = g.spell_rules(spell)
@@ -6620,6 +6682,8 @@ class DiceLog:
         chance = ""
         if natural is not None:
             chance = f" ({save_chance(needed - (total - (rolled or 0)))}% to save)"
+        if total >= needed:
+            said("saved")
         return f"{who}: {steps}, needs {needed}{chance} -> {result(spell, total >= needed)}"
 
     def charm_friend(self, spell: int, caster, target) -> bool:

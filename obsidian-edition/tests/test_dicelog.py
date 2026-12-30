@@ -901,6 +901,34 @@ class SaveTests(unittest.TestCase):
                          ["Mountain Stalker's saving throw vs Hold Person from Dag (spell): d20 = 13 +2 other = 15, "
                           "needs 14 (45% to save) -> saved"])
 
+    def test_a_result_floats_with_its_spells_name(self):
+        """What came of a spell floats over its target, named: saved, resisted; nothing for a failed save."""
+        def floated(entries, results=True):
+            log, out = make_game(), []
+            log.floating_results = results
+            log._labels.font, log._labels_font_tried = mock.Mock(glyph=lambda c: (3, b"")), True
+            log._float = lambda thing, text, colour, now, *more, **kind: out.append((thing, text, now))
+            for e in entries:
+                log.describe(e, now=1.0)
+            return out
+        log = make_game()
+        self.assertEqual(floated([self.save_roll(log, 13), self.probe(15)]), [(0x29, "Hold Person: saved", 1.0)])
+        self.assertEqual(floated([self.save_roll(log, 13), self.probe(15)], results=False), [])
+        self.assertEqual(floated([self.save_roll(log, 2), self.probe(4)]), [])
+        self.assertEqual(floated([self.save_roll(log, 1)]), [])
+
+    def test_hit_points_float(self):
+        """Damage on Recompiled alone, where the number outlasts the game's burst; a spell's healing in both."""
+        for recomp, results, expect in ((True, True, ["7", "+5"]), (False, True, ["+5"]), (True, False, ["7"])):
+            log, out = make_game(), []
+            log.floating_results = results
+            log._float = lambda thing, text, *more, **kind: out.append(text)
+            with mock.patch.object(dicelog, "recompiled", return_value=recomp):
+                log._float_hp(0x29, -7, False, 1.0)
+                log._float_hp(0, 5, True, 1.0)
+                log._float_hp(0, 5, False, 1.0)  # (rest, a druid's change of shape)
+            self.assertEqual(out, expect)
+
     def test_a_trap_s_spell_is_from_a_trap(self):
         line = make_game()._save_line(0x29, 0x3F, FIREBALL, 5, 13, 15, 14)
         self.assertTrue(line.startswith("Mountain Stalker's saving throw vs Fireball from a trap (spell): d20 = 13"), line)
