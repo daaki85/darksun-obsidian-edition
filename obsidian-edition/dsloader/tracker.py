@@ -1,8 +1,8 @@
 """Watches the party and the monsters for kills, experience and level-ups.
 
 The log notes each kill and, when the party's XP goes up (right after a kill the party makes),
-lists what each character gained and for which kills, with each one's XP value from its
-character sheet. A kill alone shows no XP: not every one gives the party any (the opening
+lists what each character gained, a row each under a line that names the kills and what they are
+worth (the XP value on the creature's character sheet). A kill alone shows no XP: not every one gives the party any (the opening
 fight in the arena gives none, whoever dies).
 
 The game gives no bonus for high prime requisites, which the manual promises: 10% more XP for a
@@ -279,13 +279,13 @@ class PartyTracker:
             most = min(XP_MOST, SHARE(self.game.sheet(i)))
             given = min(xp + bonus, max(xp, most)) - xp
             if not given:
-                notes[i] = f"the {bonus:+d} for {'; '.join(why)} held at the cap"
+                notes[i] = f"no bonus: {bonus:,} for {'; '.join(why)} held at the cap"
                 continue
-            held = f", {bonus - given:,} of it held at the cap" if given < bonus else ""
+            held = f"; {bonus - given:,} more held at the cap" if given < bonus else ""
             self.game.guest.write(at + game.SHEET_XP, struct.pack("<I", xp + given))
             after[i] = new._replace(xp=new.xp + given)
             self.granted[i] = (new.name, xp + given, given, now)
-            notes[i] = f"{given:+d} for {'; '.join(why)}{held}"
+            notes[i] = f"{given:+,d} bonus: {'; '.join(why)}{held}"
         return notes
 
     @staticmethod
@@ -388,18 +388,27 @@ class PartyTracker:
 
     def _xp_line(self, before: List[Optional[Member]], after: List[Optional[Member]],
                  bonuses: Optional[Dict[int, str]] = None) -> List[str]:
+        """The lines of an award or a loss: its head (ledger.XP_HEAD), then a row for each member (XP_ROW)."""
         bonuses = bonuses or {}
-        gains = [f"{new.name} {new.xp - old.xp:+d}" + (f" ({bonuses[i]})" if i in bonuses else "")
-                 for i, (old, new) in enumerate(zip(before, after))
-                 if old and new and old.name == new.name and new.xp != old.xp
-                 and not (new.xp < old.xp and new.classes != old.classes)]  # (a change of class starts at no XP)
-        if not gains:
+        changes = [(i, new.name, new.xp - old.xp) for i, (old, new) in enumerate(zip(before, after))
+                   if old and new and old.name == new.name and new.xp != old.xp
+                   and not (new.xp < old.xp and new.classes != old.classes)]  # (a change of class starts at no XP)
+        if not changes:
             return []
         kills = [k for k in self.kills if self.xp_started_at - KILL_WINDOW <= k.at]
         self.kills = []
-        line = "XP: " + ", ".join(gains)
         if kills:
-            total = sum(k.xp for k in kills)
-            line += f" (for {', '.join(f'{k.name} {k.xp}' for k in kills)}" + \
-                (f": {total} XP)" if len(kills) > 1 else ")")
-        return [line]
+            head = f"XP for {', '.join(_worth(kills))}:"
+        else:
+            head = "XP gained:" if all(n > 0 for _, _, n in changes) else \
+                "XP lost:" if all(n < 0 for _, _, n in changes) else "XP gained and lost:"
+        return [head] + [f"  {name} {n:+,d} XP" + (f" ({bonuses[i]})" if i in bonuses else "")
+                         for i, name, n in changes]
+
+
+def _worth(kills: List[Kill]) -> List[str]:
+    """The kills by name, those of one name together: "Slig x2 (worth 540)"."""
+    by_name: Dict[str, List[int]] = {}
+    for kill in kills:
+        by_name.setdefault(kill.name, []).append(kill.xp)
+    return [f"{name}{f' x{len(xp)}' if len(xp) > 1 else ''} (worth {sum(xp):,})" for name, xp in by_name.items()]

@@ -35,6 +35,32 @@ class FakeFont:
         return 5, bytes([c.FONT_INK] * 5 + [c.FONT_SHADOW] * 5 + [0] * 35)
 
 
+class XpTests(unittest.TestCase):
+    AWARD = ["XP for Arena Guard x2 (worth 240), Slig (worth 270):",
+             "  Gerakis +1,216 XP (+101 bonus: Fighter, STR 16; Preserver, INT 19)", "  K'ratchek +16 XP",
+             "  Dag +0 XP (no bonus: 9 for Fighter, STR 17 held at the cap)"]
+    NAMES = {"Gerakis": "member0", "K'ratchek": "member1", "Dag": "member2", "Slig": "monster"}
+
+    def lines(self, level):
+        log = c.Log()
+        log.add(self.AWARD)
+        return log.at(level, self.NAMES)
+
+    def test_a_row_for_each_member(self):
+        """An award in the panel: its head, then each member on a row of their own, set in, without what earned the
+        bonus (the Loader's log has it); at the least without the bonus."""
+        for level in (c.DETAIL, c.SHORT):
+            self.assertEqual([(ln.text, ln.depth, ln.side) for ln in self.lines(level)],
+                             [(self.AWARD[0], 0, None), ("Gerakis +1,216 XP (+101 bonus)", 1, "party"),
+                              ("K'ratchek +16 XP", 1, "party"), ("Dag +0 XP (no bonus)", 1, "party")], level)
+        self.assertEqual([ln.text for ln in self.lines(c.MINIMAL)][1:], ["Gerakis +1,216 XP", "K'ratchek +16 XP", "Dag +0 XP"])
+        self.assertEqual({ln.kind for ln in self.lines(c.SHORT)}, {"other"})
+        self.assertEqual(c.line_kind("  Slig now 0/18 HP (-18)"), "damage")
+
+    def test_the_party_filter_keeps_the_head(self):
+        self.assertEqual(len(c.filtered(self.lines(c.SHORT), "party")), 4)
+
+
 class LinesTests(unittest.TestCase):
     def setUp(self):
         self.log = c.Log()
