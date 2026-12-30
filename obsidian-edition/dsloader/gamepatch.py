@@ -1483,6 +1483,9 @@ PATCHES = (
     Patch("project_force_save", 0x41F70 + 140 * 32 + 0x1F, bytes.fromhex("c0"), bytes.fromhex("41")),
     Patch("breath_save_kind", 0x4A7D9, bytes.fromhex("0100"), bytes.fromhex("0400")),
     Patch("energy_containment_time", 0x41F70 + 145 * 32 + 7, bytes.fromhex("f1d8"), bytes.fromhex("3c00")),
+    # ... and it asks for the target's AC (4E0:7Fh, 58DD3h) as from the front, where it was from behind (its last argument),
+    # without DEX and shield: the book adds the armor class whole (Daaki's choice, 2026-12-30). "push 1" made "push 0"
+    Patch("project_force_front", 0x79D0D, bytes.fromhex("01"), bytes.fromhex("00")),
     # Entangle (73): the plants hold a creature that fails its save for 1 turn (10 rounds), the Player's
     # Handbook's (p.200), not 1 round: its time's dice 1d1 made 10d1
     Patch("entangle_turn", 0x42894, bytes.fromhex("11"), bytes.fromhex("1a")),

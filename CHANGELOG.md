@@ -87,6 +87,14 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   but spells met 40%, since it wears an Amulet of Magic Resistance. Look now counts the amulet, and Lower Resistance too. The dice log and
   Look take the number from the same place (`resistance.py`).
 
+**Project Force's damage and its log line** (branch `claude/project-force-log`; #1976)
+
+- **Fixed: the dice log** (both games): the line for the save left out the target's AC. A roll of 4 against AC 10 read "full damage, 4", but 14 HP
+  were lost. Now it reads "full damage, 14 (4 rolled, AC 10)", or "half damage, 7 of 14" with a save. The HP lost were right.
+- **Changed: the game** (both games): the AC in Project Force's damage counts the target's DEX and shield, as in *The Complete Psionics Handbook*
+  (p. 41; Daaki's choice). The games counted it as from behind, without them (`project_force_front`).
+- [Played](playtest/logs/2026-12-30-project-force.md).
+
 **A strike from a foe's corner, and Tyr's streets by night** (branch `claude/small-finds-3-0-5`; left from the playtests)
 
 - **Fixed: the game** (Wake of the Ravager): told to strike a foe further off, a party member stood still when the four squares straight beside
