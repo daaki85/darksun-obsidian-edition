@@ -61,6 +61,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.6 ([release notes](release-notes/v3.0.6.md)).
 
+**The manual's pictures of the weapon window** (branch `claude/weapon-window-pictures`; Daaki's question, 2026-12-30)
+
+- **Docs:** `weapon-of-choice.png`, `weapon-picker-options.png` and `creation-weapons.png` taken again. The old ones, of 2026-12-27, had the words
+  three rows lower, close to the buttons, as the window was before 3.0.4. No change to the games.
+
 **Questions asked twice, and two log faults** (branch `claude/last-3-0-5-finds`; issues 2004 and 2007, from Codex's playtest of 3.0.5)
 
 - **Fixed: Draj and the Isles** (Shattered Lands, #2007): the market's grate asked "Do you climb down?" again after No, at the party's next step on it. The game runs
