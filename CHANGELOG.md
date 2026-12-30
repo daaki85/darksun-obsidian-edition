@@ -61,6 +61,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.6 ([release notes](release-notes/v3.0.6.md)).
 
+**Moving shadows** (branch `claude/moving-shadows`; for the release after 3.0.5)
+
+- **New: outdoor shadows follow the clock on Dark Sun Recompiled** (both games): the sun's by day, one moon's in the evening and one's before dawn.
+  An Options switch, **Moving shadows**, turns them off. DOSBox keeps the shadows it had.
+- **Dev**: `sunshade.py` writes `SUNSHADE.DAT` (Wake: `SUNSHAD2.DAT`) at each start and tells the hour at FFFE8h; `tests/test_sunshade.py`.
+
 **Standing figures look to the side with the whole head** (both games on Dark Sun Recompiled, branch `claude/idle-head-turns`; Daaki's cards, 2026-12-30; for the release after 3.0.5)
 
 - **Changed**: now and then a standing figure turns its head, hair, hood or helmet with it, about halfway to one side and back, with a smaller step between; the eyes, the chin and the beard go with it. Before, only the face slid a dot aside. 265 pictures in 35 head shapes have it (`dsloader/facing.py`, `facing.json`); heads that fit none, such as the lizard people's, move as before.

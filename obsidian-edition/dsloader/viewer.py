@@ -801,8 +801,12 @@ class Viewer:
         rich = ttk.Checkbutton(part, text="Richer map colors: glowing lava and fires, deeper water, taller cliffs, "
                                           "varied sand and stone (needs Full color light)", variable=self.recompiled_rich, command=self._options_changed)
         rich.pack(anchor="w", pady=(4, 0))
-        self.wide_controls: List[tk.Widget] = [glide, light, lift, rich]  # (greyed out with the wide view off: _wide_controls_state)
-        self.light_controls: List[tk.Widget] = [lift, rich]  # (and with the full color light off)
+        self.recompiled_sun = tk.BooleanVar(value=settings.get(launch.SUN_SETTING) is not False)
+        sun = ttk.Checkbutton(part, text="Moving shadows: outdoors, they follow the sun by day and a moon by night "
+                                         "(needs Full color light, and Day and night)", variable=self.recompiled_sun, command=self._options_changed)
+        sun.pack(anchor="w", pady=(4, 0))
+        self.wide_controls: List[tk.Widget] = [glide, light, lift, rich, sun]  # (greyed out with the wide view off: _wide_controls_state)
+        self.light_controls: List[tk.Widget] = [lift, rich, sun]  # (and with the full color light off)
         self.recompiled_zoom = self._choice_row(part, "Map zoom at the start", ZOOM_CHOICES,
                                                 settings.get(launch.ZOOM_SETTING))
         about_zoom = ttk.Label(part, text="The mouse wheel still zooms the wide map from 2x to 5x while playing.",
@@ -1233,7 +1237,7 @@ class Viewer:
             var.set(True)
         for var in (self.monster_info, self.starting_gear, self.strong_spells, self.death_rules, self.species_enemy, self.steady_pace,
                     self.hit_chance, self.hit_hover, self.aoo_count, self.night_tint, self.move_back, self.quick_save, self.autosave,
-                    self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.recompiled_light, self.recompiled_lift, self.recompiled_rich,
+                    self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.recompiled_light, self.recompiled_lift, self.recompiled_rich, self.recompiled_sun,
                     self.tell_new_release):
             var.set(True)
         self.recompiled_fps.set(False)
@@ -2282,7 +2286,7 @@ class Viewer:
                   dosboxx.SETTING: self.engine.get(),
                   launch.WIDE_VIEW_SETTING: self.recompiled_wide.get(), launch.GLIDE_SETTING: self.recompiled_glide.get(),
                   launch.LIGHT_SETTING: self.recompiled_light.get(), launch.LIFT_SETTING: self.recompiled_lift.get(),
-                  launch.RICH_SETTING: self.recompiled_rich.get(),
+                  launch.RICH_SETTING: self.recompiled_rich.get(), launch.SUN_SETTING: self.recompiled_sun.get(),
                   launch.ZOOM_SETTING: ZOOM_CHOICES.get(self.recompiled_zoom.get(), ""),
                   launch.RIM_SETTING: RIM_CHOICES.get(self.recompiled_rim.get(), ""),
                   launch.FPS_SETTING: self.recompiled_fps.get(), launch.FULL_LOG_SETTING: self.recompiled_full_log.get(),

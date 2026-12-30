@@ -172,17 +172,17 @@ class LargeTextTests(unittest.TestCase):
     def test_map_colors_greyed_without_the_light(self):
         v = self.viewer
         greyed = lambda: [w.instate(["disabled"]) for w in v.light_controls]  # noqa: E731
-        self.assertEqual(greyed(), [False, False])
+        self.assertEqual(greyed(), [False] * 3)
         v.recompiled_light.set(False)
         v._recompiled_light_chosen()
-        self.assertEqual(greyed(), [True, True])
-        self.assertEqual(sum(w.instate(["disabled"]) for w in v.wide_controls), 2)
+        self.assertEqual(greyed(), [True] * 3)
+        self.assertEqual(sum(w.instate(["disabled"]) for w in v.wide_controls), 3)
         self.assertTrue(v.recompiled_lift.get() and v.recompiled_rich.get())  # (the choices stay)
         v.recompiled_wide.set(False)
         v._recompiled_wide_chosen()
         v.recompiled_wide.set(True)
         v._recompiled_wide_chosen()
-        self.assertEqual(greyed(), [True, True])  # (the wide view back, the light still off)
+        self.assertEqual(greyed(), [True] * 3)  # (the wide view back, the light still off)
         with open(launch.SETTINGS, encoding="utf-8") as f:
             self.assertIs(json.load(f)[launch.LIGHT_SETTING], False)
         other = tk.Toplevel(self.root)  # (a window opened with the light off)
@@ -194,7 +194,7 @@ class LargeTextTests(unittest.TestCase):
         self.assertTrue(all(c.instate(["disabled"]) for c in w.light_controls))
         with mock.patch.object(viewer.messagebox, "askyesno", return_value=True):
             v.restore_defaults()
-        self.assertEqual(greyed(), [False, False])
+        self.assertEqual(greyed(), [False] * 3)
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ sys.path.insert(0, TESTS)
 sys.path.insert(0, os.path.dirname(TESTS))
 
 import test_dsclog_drawing as drawing  # noqa: E402
-from dsloader import areapalette, nighttint  # noqa: E402
+from dsloader import areapalette, nighttint, sunshade  # noqa: E402
 
 FLOOR_ON = 0x2F44
 UNTIL = 0x1234
@@ -513,6 +513,22 @@ class LoaderTests(unittest.TestCase):
         self.assertEqual(told[0][11], sum(told[0][:11]) & 255)
         nt.update(gd, HDR, False, 1, 4.0)  # (the option off: the colours as they are)
         self.assertEqual(gd.guest.read(at, size), nighttint.exact_record(None))
+
+    def test_recompiled_told_the_hour(self):
+        """The hour for its shadows, by day too, only where the program asks; none with Day and night off."""
+        at = sunshade.RECORD_AT
+        for marked in (False, True):
+            gd = game(MIDNIGHT)
+            if marked:
+                gd.guest.write(at, sunshade.RECORD_MARK)
+            gd.guest.writes.clear()
+            nt = nighttint.NightTint()
+            for tick in range(3):
+                nt.update(gd, HDR, True, 1, float(tick))
+            told = [data for where, data in gd.guest.writes if where == at]
+            self.assertEqual(told, [sunshade.record(gd.game_time())] if marked else [])
+        nt.update(gd, HDR, False, 1, 4.0)
+        self.assertEqual(gd.guest.read(at, sunshade.RECORD_SIZE), sunshade.record(None))
 
     def test_the_rules_follow_recompiled_s_wider_light(self):
         """Who stands in a light goes by the Player's Handbook's reaches only while the program says it draws them."""

@@ -4574,6 +4574,8 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
     paints.write(dos_dir, sl_dir, game_dir)
     combatlog.write_colors(dos_dir)
     write_pointer(dos_dir, sl_dir)
+    from . import sunshade
+    sunshade.write("wotr", game_dir, dos_dir)
     return None
 
 

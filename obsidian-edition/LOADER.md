@@ -176,11 +176,12 @@ Loader window opened from it they are greyed out.
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Wide view: shows the map around the game's own view, in a 16:9 window. When it is off, you see only the game's own 4:3 picture. | on. When it is off, the next six settings are greyed out | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| Wide view: shows the map around the game's own view, in a 16:9 window. When it is off, you see only the game's own 4:3 picture. | on. When it is off, the next seven settings are greyed out | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Smooth scrolling: the wide map glides between the game's scroll steps | on | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
-| Full color light: night, rooms, torches and lanterns in more than the game's 256 colors. At night lights also reach farther than in DOSBox, and whoever stands in one is easier to hit, friend or foe. | on. When it is off, the next two settings are greyed out | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| Full color light: night, rooms, torches and lanterns in more than the game's 256 colors. At night lights also reach farther than in DOSBox, and whoever stands in one is easier to hit, friend or foe. | on. When it is off, the next three settings are greyed out | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Lighter map in Wake of the Ravager: ground, walls and objects closer to Shattered Lands (needs Full color light) | on | next start (of the sequel) | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Richer map colors: glowing lava and fires, deeper water, taller cliffs, varied sand and stone (needs Full color light) | on | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| Moving shadows: outdoors, they follow the sun by day and a moon by night (needs Full color light, and Day and night) | on | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Map zoom at the start | the last one used | next start | 2x, 3x, 4x or 5x: [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Wake of the Ravager's map edge | every frame | next start (of the sequel) | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Show FPS: shows the frames per second in the corner of the picture. F12 turns it on or off while you play. | off | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
