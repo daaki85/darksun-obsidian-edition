@@ -37,7 +37,7 @@ know of its level. With two slots left you can cast the same spell twice. The US
 all again. Psionic powers have no slots. They use mental energy (PSP).
 
 In the tables below, find the level of your class on the left and read across to your class. **4 2 1** means four slots of spell level 1,
-two of level 2 and one of level 3, and a dash means none. With several classes, add their slots together.
+two of level 2 and one of level 3, and a dash means none. With several classes you have the slots of each. Priest spells and wizard spells are counted separately.
 [Some kits](KITS.md#kits-spell-slots) have more or fewer.
 
 This is the table for Shattered Lands. Its levels 1 to 10 are right for Wake of the Ravager too:
@@ -82,7 +82,7 @@ In Wake of the Ravager it goes on like this from level 11. [How high a class can
 | 29 | 9 9 9 9 9 9 7 4 3 2 | the same | 7 7 7 7 6 6 6 6 6 4 | the same |
 | 30 | 9 9 9 9 9 9 8 4 3 3 | the same | 7 7 7 7 7 7 7 6 6 4 | the same |
 
-**A thief in Wake of the Ravager** learns illusions from level 21, one at each new level. Scrolls teach more, if the thief can read them,
+**A thief in Wake of the Ravager** learns illusions from level 21, one at each new level. Spellbooks teach more, if the thief can read them,
 [as with a Shinobi](KITS.md#shinobi). The spells are on the MAGE page, and a thief casts them at 14 levels less than their own. A thief who is also
 a preserver casts as a preserver instead.
 
@@ -129,8 +129,8 @@ In Wake of the Ravager, WIS 25 also gives a slot of level 7.
 A preserver [picks the first spells](CHARACTERS.md#on-the-creation-screen) when you make the character, and one more at every new level.
 A [Scholar](KITS.md#scholar) picks more.
 
-Scrolls teach spells too. Right-click the scroll in the inventory and click the spell's icon. In Wake of the Ravager a spellbook works in the same
-way, but not in a fight or while a shop is open. You can learn a spell of a higher level than you can cast yet. It waits until you reach
+In Shattered Lands scrolls teach spells too. Right-click the scroll in the inventory and click the spell's icon. In Wake of the Ravager you learn
+from a spellbook in the same way, but not in a fight or while a shop is open. A scroll there casts its spell once, and teaches nothing. You can learn a spell of a higher level than you can cast yet. It waits until you reach
 that level. The line below the character's picture shows what came of the try:
 
 - **YOU FAIL TO LEARN THE SPELL:** the scroll is used up for nothing.
@@ -167,7 +167,7 @@ If someone can't cast, look at the slots left, at the [armour](CHARACTERS.md#wha
 
 - A ranger casts at 7 levels less, and never above level 9. A Seeker casts at 5 less, up to level 11, and a Justifier at 9 less, up to level 7.
 - A priest of fire casts [1 level higher by day](CHARACTERS.md#cleric) under the open sky.
-- Damage dice stop growing at level 10. A Fireball or a Lightning Bolt does 10d6 at most. ([What 10d6 means](PLAYER-GUIDE.md#glossary).)
+- A Fireball or a Lightning Bolt does 1d6 for each caster level, 10d6 at most. ([What 10d6 means](PLAYER-GUIDE.md#glossary).)
 - How long a spell lasts often grows with the level too. A round is one minute.
 
 Anyone who is Out Cold or Paralyzed gets no saving throw, and takes the most damage that the dice can do.
@@ -189,7 +189,7 @@ less from it.
 - **Free Action and Protection from Paralysis** keep holds and slowing away. **Minor Globe of Invulnerability** keeps spells of levels 1 to 3 away.
 - **A high WIS** keeps spells on the mind away. WIS 19 does it for those of level 1, WIS 20 for level 2 as well, and so on. **A high INT** does the same
   with illusions.
-- **A fire cleric** of level 5 or more takes no harm from fire. The undead have [immunities of their own](PLAYER-GUIDE.md#monsters).
+- **A fire cleric** of level 5 or more takes no harm from fire in Shattered Lands. The undead have [immunities of their own](PLAYER-GUIDE.md#monsters).
 
 ### Spell effects
 
@@ -463,10 +463,10 @@ The eight that are new in Shattered Lands were already in the original Wake of t
 
 **How you learn them.** Priests know their new spells as soon as they have a slot for them. Preservers and Shinobi
 [pick theirs](#learning-preserver-spells), at creation or at a new level. A thief in Wake learns [one at each level](#spell-slots) from 21.
-The first six in the table can be learnt from scrolls as well:
+You can also learn the first six in the table from a scroll in Shattered Lands, or a spellbook in Wake:
 
 - **In Shattered Lands**, [defilers' bodies](ITEMS.md#the-mods-new-items) may hold one, and [Celgor](PEOPLE.md#celgor-in-the-slave-pens) sells Cat's Grace.
-- **In Wake of the Ravager**, [Notaku in Tyr](RAVAGER.md#every-feature-in-the-sequel) sells a spellbook of each.
+- **In Wake of the Ravager**, [Notaku in Tyr](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel) sells a spellbook of each.
 
 The new spells come with the **New spells** box on [the Loader's Options tab](LOADER.md#the-options-tab-at-a-glance), which is ticked at first.
 
@@ -643,7 +643,7 @@ The spells of [level 6](#new-priest-spells) and of [levels 8 to 10](#other-high-
 | Slowed | Half the movement and attacks, and every other turn is lost. −4 to hit, AC 4 worse, −2 initiative. |
 | Paralyzed | Loses every turn and fails every save. Every attack hits. |
 | Petrified (in Wake of the Ravager) | Is made of stone and loses every turn [until freed](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead). |
-| Stuck, in a Web for example | Can't move until the fight is over. Free Action helps. In a Web, STR 18 or more gets you free after 3 rounds, and 13 to 17 after 5. |
+| Stuck, in a Web for example | Can't move while the spell holds. Free Action helps. In a Web, STR 18 or more gets you free after 3 rounds, and 13 to 17 after 5. |
 | Tangled by [cahulaks](PLAYER-GUIDE.md#cahulaks) | Loses the next turn. |
 | Nauseated by a [stinkpot](PLAYER-GUIDE.md#stinkpots) | −2 to hit. |
 | Afraid | Runs away, and can't attack or cast. |

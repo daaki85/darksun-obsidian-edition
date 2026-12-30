@@ -25,6 +25,7 @@ In the examples, X acts on Y. What comes after an arrow is the result.
 - [Hit points, kills and levels](#hit-points-kills-and-levels)
 - [Character creation](#character-creation), [starting gear and kits](#starting-gear-and-kits)
 - [Ages](#ages)
+- [Falling and raising the dead](#falling-and-raising-the-dead)
 - [Everything else](#everything-else)
 - [In Wake of the Ravager](#in-wake-of-the-ravager)
 
@@ -50,7 +51,7 @@ In the examples, X acts on Y. What comes after an arrow is the result.
 | `Y's saving throw vs a stinkpot from X (paralysis/poison/death): d20 = 7, needs 14 (35% to save) -> failed: nauseated` | A [stinkpot](PLAYER-GUIDE.md#stinkpots) makes its target sick unless it saves. A helpless target gets no save. |
 | `    X's stinkpot bursts on Y: undead, unaffected` | Undead and creatures immune to poison don't feel it. |
 | `    X's stinkpot: Y is nauseated, -2 to hit for 1d3+1 = 2 + 1 = 3 rounds` | Y's attacks are 2 worse for three rounds. |
-| `    Draxan (a thri-kreen of the 7th level or higher) tries to dodge a missile: d20 = 11, needs 9+ -> dodged: no damage` | The missile would have hit. Thri-kreen of level 7 or higher dodge one on a 9 or more. |
+| `    K'ratchek (a thri-kreen of the 7th level or higher) tries to dodge a missile: d20 = 11, needs 9+ -> dodged: no damage` | The missile would have hit. Thri-kreen of level 7 or higher dodge one on a 9 or more. |
 | `    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)` | The target can't move, so the attack hits whatever the roll. It gets no save against poison either, and the poison's damage can come a little later. |
 | `  Y takes 10 from Poison (10 damage) and 6 from the hit, now 9/30 HP` | The poison and the blow both did damage, and one line tells what is left. |
 | `Mistra dances: d20 = 3, needs 18 or less (DEX 22 -4) -> +1 to hit and damage, AC 1 better for 15 rounds` | The dance worked. The line shows its bonuses and how long they last. |
@@ -93,7 +94,7 @@ A bonus from a [kit](KITS.md) has the kit's name, such as `+1 Healer`. An Arcani
 | `At rest: Seneca casts Cure Serious Wounds on Gerakis (4th-level slots: 1 left)` | A spell cast before the party sleeps, and how many of that level are left. |
 | `Gerakis rests 8 hours: +3, +2 (CON 16) = +5, now 35/40 HP` | The hit points that sleep gives back. The second number is for a high Constitution. |
 | `The party traveled 4 hours.` | The time a journey took. Resting and waiting have lines like it. |
-| `    Dispel Magic on Slig's Blessed: d100 = 60, needs 85 or less (50 + 5 x caster level 7 - 5 x the effect's caster level 0) -> dispelled` | The spell tries each effect on the target separately. This roll was low enough to end it. |
+| `    Dispel Magic on Slig's Blessed: d100 = 60, needs 85 or less (50 + 5 x caster level 7) -> dispelled` | The spell tries each effect on the target separately. This roll was low enough to end it. |
 | `Cilla can't cast Fireball there: no line of sight` | The game refused the spot, and this is why. Choose one that Cilla can see. |
 | `Script: random monsters come (request 8: 32766, 1, 0)` | The story called for an encounter. The numbers in brackets are only for reports. Such lines show only with **Show unlabelled rolls** on. |
 | `Cilla's STR 12 -> 16` | The score before and after. |
@@ -157,7 +158,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Plain weapons left: Wooden Club` | **Shift+T** left the ordinary weapons behind. |
 | `No room in the backpacks for: Leather Chest Armour` | These didn't fit. Make room and try again. |
 | `Into the purse: 2,350 ceramic pieces` | Coins go straight to the party's money. |
-| `Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 4, ...` | What was sold, piece by piece, and the total price. |
+| `Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 9, ...` | What was sold, piece by piece, and the total price. |
 
 ## Hit points, kills and levels
 
@@ -176,10 +177,10 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `  Dag +137 XP (+12 bonus: Fighter, STR 17)` | 12 of the 137 are the bonus for a high score, which goes to one of Dag's classes. The combat log in the game shows only `Dag +137 (+12 bonus)`. |
 | `  Mirch +105 XP (+5 bonus, Fighter: STR 18)` | Mirch is a Fighter/Thief, and only the Fighter earned the bonus. The combat log names the class at its Detail setting. The 105 goes into Mirch's one XP total, which the two classes share. |
 | `Lex's XP held at the cap: 374,999 (749,999 shared by 2 classes); 15 not counted` | Lex has reached the most XP that count. The last number is what was lost. |
-| `Cilla is now a 3rd level Ranger` | Cilla has gained a level in this class. |
+| `Jenna is now a 3rd level Ranger` | Jenna has gained a level in this class. |
 | `Dag changes class from Gladiator to Preserver (1st level)` | Dag learns the new class from its 1st level on. |
 | `    max HP unchanged: the game divides the hit point total by the classes, ...` | Hit points are shared between the classes, so a low roll can leave no gain. |
-| `Cilla's 3rd Ranger level: hit points d10 = 2, raised to 3 for CON 21` | The die for the new level came up 2, and a Constitution of 21 makes it at least a 3. |
+| `Jenna's 3rd Ranger level: hit points d10 = 2, raised to 3 for CON 21` | The die for the new level came up 2, and a Constitution of 21 makes it at least a 3. |
 | `Kel's saving throws worked out again: PPD 11 to 10, BW 13 to 12` | Kel now needs lower rolls, so saves succeed more often. PPD is the save against paralysis, poison and death, and BW the one against breath weapons. |
 
 ## Character creation
@@ -188,7 +189,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 |---|---|
 | `Character creation, DEX 9: best of four 4d4 (4, 4, 4, 4) = 4, +4, -1 dwarf = 7, raised to 9 (the Thief's minimum)` | How a score was made: the best of four rolls, the game's +4, the race's change and the class's minimum. |
 | `Character creation: the six scores add up to 101` | The total, to compare one roll with another. |
-| `Character creation, hit points 15: Fighter d10 per level: 7 + 9; Thief d6 per level: 5 + 1 = 22, / 2 classes = 11, +4 CON 16 = 15` | The dice of every class, divided by the number of classes, plus the bonus for Constitution. |
+| `Character creation, hit points 15: Fighter d10 per level: 7 + 9; Thief d6 per level: 5 + 1 = 22, +2 CON 16 on each of 4 dice = 30, / 2 classes = 15` | The dice of every class with Constitution's bonus on each, divided by the number of classes. |
 | `Character creation: RECALL puts back the stored roll, as it was rolled:` | RECALL restored a stored roll. |
 | `Character creation: a name picked at random, 1d33 = 6` | The game picked a name from its list. |
 
@@ -295,7 +296,7 @@ If an item vanishes in either game, the log warns you: `Obsidian Dagger is gone 
 | `    Death Spell on Int. Devourer, an intellect devourer: d100 = 12, works on 25 or less -> it works` | The spell kills an intellect devourer only one time in four. |
 | `Y's saving throw vs Mass Charm from X (...): on X's side -> unaffected` | The spell leaves the caster's own side alone. |
 | `    Int. Devourer can't touch Terrannus: Protection from Evil keeps an intellect devourer at bay` | The protection stops the creature's blow. |
-| `    Slig's saving throw vs paralysis/poison/death: d20 = 7, needs 13 with the game's adjustments` | The log can't tell what this save is against. It shows the number on the sheet, so only a 1 or a 20 is certain. |
+| `    Draxan's saving throw vs paralysis/poison/death: d20 = 7, needs 13 with the game's adjustments` | The log can't tell what this save is against. It shows the number on the sheet, so only a 1 or a 20 is certain. |
 | `    Power Word Stun: 2d4 = [3 + 3] = 6 rounds stunned (by its target's hit points: ...)` | The fewer hit points the target has, the longer it is stunned. |
 
 Heal and Harm roll for what is left. After `Heal: 1d4 = 3: healed to all but 3 of its hit points`, the target is 3 short of full health. After `Harm: 1d4 = 2: left with 2 hit points`, it has 2. Reincarnation can roll twice, as in `Reincarnation: 1d8 = 6 picks the new race: halfling` and `Reincarnation: 1d2 = 1 picks the sex`.

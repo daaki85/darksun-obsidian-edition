@@ -1,10 +1,10 @@
 # Features and changes
 
-This is the list of everything that the mod adds or changes, and each entry links to the page that tells more. **What it says holds for both games,
+This is the list of what the mod adds or changes. Most entries link to the page that tells more. **What it says holds for both games,
 unless the entry names one.** Many of the changes can be turned off, in [the Loader's options](LOADER.md#the-options-tab-at-a-glance).
 [Every feature in the sequel](RAVAGER.md#every-feature-in-the-sequel) tells what works differently in Wake of the Ravager (Wake).
 
-**Spoilers:** [New content](#new-content) gives away parts of the story.
+**Story spoilers** start at [New content](#new-content) and go on to the end of the page.
 
 ## Contents
 
@@ -193,7 +193,7 @@ Acid no longer destroys your gear outright. [Each piece gets a saving throw](PLA
 
 #### Wyverns in flight
 
-[Wyverns](CREATURES.md#monsters-in-shattered-lands) can fly 24 squares in a round. **Shattered Lands only.**
+Wyverns can fly 24 squares in a round. **Shattered Lands only.**
 
 ### Magic
 
@@ -289,7 +289,7 @@ There are [six new wizard spells](MAGIC.md#the-mods-new-spells) of levels 1 and 
 
 ### Four great cleric spells (Wake of the Ravager)
 
-[Mountainous Barrier, Shooting Stars and Storm of Vengeance](MAGIC.md#cleric-spells-only-in-wake) are of level 9 and Elemental Swarm of level 10. **Wake of the Ravager only.**
+[Mountainous Barrier, Shooting Stars and Storm of Vengeance](MAGIC.md#other-high-spells-in-wake) are of level 9 and Elemental Swarm of level 10. **Wake of the Ravager only.**
 
 ### 6th-level priest spells
 
@@ -315,7 +315,7 @@ From level 11, clerics and druids can cast [spells of level 6](MAGIC.md#new-prie
 
 ### Defilers' scrolls
 
-[A defiler may carry a spell scroll](ITEMS.md#the-mods-new-items), which you find on the body.
+[A defiler may carry a spell scroll](ITEMS.md#the-mods-new-items), or a spellbook in Wake, which you find on the body.
 
 ### New items
 
@@ -351,7 +351,7 @@ There are new [magic weapons](ITEMS.md#every-magic-item), armour and lights in s
 
 ### Festivals
 
-[On a festival day](PLAYING-WITH-THE-MOD.md#festivals) shops ask 10% less.
+[On a festival day](PLAYING-WITH-THE-MOD.md#festivals) shops take off another 10%, up to 40% in all.
 
 - The arena's crowd throws more coins, and there are prizes to win. **Shattered Lands only.**
 
@@ -371,7 +371,7 @@ There are new [magic weapons](ITEMS.md#every-magic-item), armour and lights in s
 
 ## The engine: GOG's DOSBox or DOSBox-X
 
-You can choose [which version of DOSBox](ENGINES.md) runs the game.
+You can choose [what runs the game](ENGINES.md): one of two versions of DOSBox, or Dark Sun Recompiled.
 
 ## Game speed
 
@@ -411,7 +411,7 @@ You can choose [the window's size and a filter for the picture](ENGINES.md#the-p
 [Dark Sun Recompiled](RECOMPILED.md) runs both games in widescreen, with smooth scrolling and a zoom.
 
 - People and creatures move while they stand.
-- The map stays still in a fight, whoever's turn it is.
+- In a fight the map moves only when whoever is moving walks off the screen.
 - The wide creation screen has room for your kit, spells and powers, and explains each choice.
 - The wide item box gives an item's full name and powers.
 - You can set the zoom at the start and how the map scrolls.
@@ -452,9 +452,9 @@ There is room for [40 saves, on four pages](PLAYING-WITH-THE-MOD.md#saving-and-l
 
 ### Quick save, quick load and autosave
 
-[**F5** saves at once](PLAYING-WITH-THE-MOD.md#saving-and-loading), and **F9** offers the newest quick save or autosave to load.
+Outside a fight [**F5** saves at once](PLAYING-WITH-THE-MOD.md#saving-and-loading), and **F9** offers the newest quick save or autosave to load.
 
-- The game also saves by itself when you enter a new area or finish a fight.
+- The game also saves by itself when you enter another area, and after most fights.
 - If the disk is full, the game says [NO ROOM ON DISK](PLAYING-WITH-THE-MOD.md#saving-and-loading) and your older save stays as it was.
 
 ### Saves under their names
@@ -499,8 +499,8 @@ From level 7, [a druid can turn into a beast](PLAYER-GUIDE.md#shapeshift) three 
 [A thief can hide in a fight](PLAYER-GUIDE.md#hiding-in-shadows) and then strike as if from behind.
 
 - To hide, keep clear of enemies. A large one takes up more than one square, and each of them counts.
-- Only the first backstab in a round multiplies the weapon's dice.
-- Later attacks keep the bonus to hit if you stand behind the enemy.
+- Only your first attack in a round can be a backstab, which multiplies the weapon's dice.
+- Later attacks still have +2 to hit if you stand behind the enemy.
 
 #### Picking pockets
 
@@ -603,7 +603,7 @@ When you start or load a game, [you see the whole party](PLAYING-WITH-THE-MOD.md
 
 ### What a scroll says
 
-After you use a scroll, [the game tells you](PLAYING-WITH-THE-MOD.md#what-the-screens-show) whether you learnt the spell and, if not, why.
+After you try to learn a spell from a scroll or, in Wake, a spellbook, [the game tells you](PLAYING-WITH-THE-MOD.md#what-the-screens-show) whether you learnt the spell and, if not, why.
 
 ### No manual check
 
@@ -654,7 +654,7 @@ In a shop, **S** [offers the plain gear](PLAYING-WITH-THE-MOD.md#keys-on-the-scr
 ## The Loader
 
 - [The Loader](LOADER.md#the-loaders-window) starts either game with your options.
-- [The dice log](DICE-LOG.md) tells each roll and what came of it.
+- [The dice log](DICE-LOG.md) shows the rolls and what came of them. A few finds stay secret.
 - [The Characters tab](LOADER.md#the-characters-tab) has everyone's full sheet.
 - [The Journal tab](LOADER.md#the-journal-tab) keeps your conversations, with portraits.
 - **Ctrl+F** finds a word in the Journal or the dice log.

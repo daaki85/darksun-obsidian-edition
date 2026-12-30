@@ -72,6 +72,21 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   its own: also Koeatl's Cloak, the Serpent Ring, Seeker, Dapartea's Helm, the Fine Bow, the Eternal Light Coin and the two Lanterns of Continual
   Light and Darkness. You can still sell them by hand.
 - Every item of both games was put through S's rule: nothing of metal is offered.
+**The manual review for 3.0.5** (both games, branch `claude/manual-review-3-0-5`; Codex's review, #1933, each finding checked against the code first)
+
+- **Docs**: facts put right: when the game saves by itself, resting at Wake's inn, 39 places on Wake's ADD list, 45 quests and deeds in Wake's Journal,
+  what a defiler's scroll sells for, Kurzak's prices (now a rule in place of an old table), which Cahulaks and Chatchka carry a spell, backstabs, the
+  95% limit on thief skills, the Elvenkind gear by night, rangers' weapon specs and the dice log's examples. The whole Raise Dead table is there.
+- **Docs**: the uninstall steps name the files that hold custom items. Spoiler warnings stand before the pictures and lists they are about. The table of
+  where the mod's weapons are in Wake is on the items page, and DOSBox-X's link goes to its downloads.
+
+**Each class's levels in the manual** (both games, branch `claude/class-level-tables`; Daaki's ask, "it should show the classes leveling progression")
+
+- **Docs**: every class on the characters page has a table of its levels: XP, THAC0, attacks, better saves, weapon specs, spell levels and what else is
+  new, up to the highest level in each game, with links to the rest. The two big XP and THAC0 tables are gone, because the class tables hold them.
+  The page also says how PSP grow. Magic page: a fire cleric's immunity to fire is in Shattered Lands only.
+- **Dev**: `test_class_levels` holds the tables against `tables.py`, `specialize.py` and the two caps.
+
 **The text review for 3.0.5** (both games, branch `claude/text-review-1929`; Codex's review, #1929, of the text a first-time player reads)
 
 - **Fixed**: lines that told the wrong thing. The Living Cloak's Inertial Barrier stops missiles and breath weapons outright (its box said half damage).

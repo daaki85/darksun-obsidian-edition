@@ -284,6 +284,12 @@ Wake of the Ravager gives you [four other adventurers](RAVAGER.md#the-sequels-ow
 
 Under each class's name stand its [hit die](#hit-points), its [prime requisites](#ability-scores) and the races that can take it.
 
+Each class has a table of its levels. **XP** is the total you need to reach the level, and [THAC0](#thac0-by-level) is before STR, DEX,
+weapons and magic. **Attacks** are those in one round, and 3/2 means three attacks in two rounds. A **chosen weapon** is one that you have
+as a weapon spec. **Better saves** means that you [resist](PLAYER-GUIDE.md#saving-throws) some or all dangers more often. The highest levels
+are for a character with one class. With two or three classes [they are lower](#xp-stops-at-the-cap), and each class goes by the level it
+has reached.
+
 ### What each class may use
 
 The game must allow an item to at least one of the character's classes. After that the limits below count for every class, and the
@@ -342,7 +348,44 @@ to cast. A thri-kreen gets nothing more. [A kit can change the gear](KITS.md#sta
 specializes in one kind of weapon and gets better with it at 5th and 9th level, so choose it with care. Any
 weapon but the double spear and trikal.
 
-More: [fighter kits](KITS.md#fighter-kits), [fighting with two weapons](PLAYER-GUIDE.md#two-weapons).
+**As you gain levels.** With one class, a fighter can reach level 10 in Shattered Lands and level 30 in Wake of the Ravager.
+
+| Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
+|---|---|---|---|---|---|
+| 1 | 0 | 20 | 3/2 | 1 | One weapon spec. You are **specialized** in it: +1 to hit and +2 damage |
+| 2 | 2,000 | 19 | 3/2 | 1 | |
+| 3 | 4,000 | 18 | 3/2 | 1 | Better saves |
+| 4 | 8,000 | 17 | 3/2 | 1 | |
+| 5 | 16,000 | 16 | 3/2 | 1 | **Mastery** of the chosen weapon: +3 to hit and +3 damage, in place of +1 and +2. Better saves |
+| 6 | 32,000 | 15 | 3/2 | 1 | |
+| 7 | 64,000 | 14 | 2 | 3/2 | Better saves |
+| 8 | 125,000 | 13 | 2 | 3/2 | |
+| 9 | 250,000 | 12 | 3 | 3/2 | **Grand mastery** of the chosen weapon: [larger damage dice](WEAPON-SPECS.md#grand-masterys-damage) and one more attack a round. Better saves |
+| 10 | 500,000 | 11 | 3 | 3/2 | |
+
+Only Wake of the Ravager has these levels:
+
+| Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
+|---|---|---|---|---|---|
+| 11 | 750,000 | 10 | 3 | 3/2 | Better saves |
+| 12 | 1,000,000 | 9 | 3 | 3/2 | |
+| 13 | 1,250,000 | 8 | 7/2 | 2 | A second weapon spec, specialized. Better saves |
+| 14 | 1,500,000 | 7 | 7/2 | 2 | |
+| 15 | 1,750,000 | 6 | 7/2 | 2 | Better saves |
+| 16 | 2,000,000 | 5 | 7/2 | 2 | |
+| 17 | 2,250,000 | 4 | 7/2 | 2 | Mastery of the second weapon. Better saves |
+| 18 | 2,500,000 | 3 | 7/2 | 2 | |
+| 19 | 2,750,000 | 2 | 7/2 | 2 | |
+| 20 | 3,000,000 | 1 | 7/2 | 2 | |
+| 21 | 3,250,000 | 1 | 7/2 | 2 | Grand mastery of the second weapon |
+| 22–30 | 250,000 more for each | 1 | 7/2 | 2 | |
+
+A fighter in Shattered Lands never gets a second weapon spec, because levels stop there before 13. Only a [Myrmidon](KITS.md#myrmidon) has
+two, from the start. The attacks in the table are those in melee. [Bows and other missile weapons](WEAPON-SPECS.md#attacks-a-round) have
+different rates.
+
+More: [weapon specs](WEAPON-SPECS.md#who-picks-what), [attacks a round](WEAPON-SPECS.md#attacks-a-round),
+[fighting with two weapons](PLAYER-GUIDE.md#two-weapons), [fighter kits](KITS.md#fighter-kits).
 
 **Kits.**
 
@@ -362,9 +405,46 @@ every season.
 **How it plays.** The arena's finest, trained in many weapons rather than one. From 5th level, any armour
 protects them better. A gladiator is **always a single class**, but a human may change class later.
 
-Any armour a gladiator wears counts 1 AC better from level 5, and 1 more every five levels after that.
+**As you gain levels.** With one class, a gladiator can reach level 10 in Shattered Lands and level 26 in Wake of the Ravager.
 
-More: [gladiator kits](KITS.md#gladiator-kits).
+| Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
+|---|---|---|---|---|---|
+| 1 | 0 | 20 | 3/2 | 1 | Two weapon specs. You are specialized in both: +1 to hit and +2 damage |
+| 2 | 2,250 | 19 | 3/2 | 1 | |
+| 3 | 4,500 | 18 | 3/2 | 1 | Better saves |
+| 4 | 9,000 | 17 | 3/2 | 1 | |
+| 5 | 18,000 | 16 | 3/2 | 1 | AC 1 better in armour. Better saves |
+| 6 | 36,000 | 15 | 3/2 | 1 | A third weapon spec |
+| 7 | 75,000 | 14 | 2 | 3/2 | Better saves |
+| 8 | 150,000 | 13 | 2 | 3/2 | |
+| 9 | 300,000 | 12 | 2 | 3/2 | A fourth weapon spec. Better saves |
+| 10 | 600,000 | 11 | 2 | 3/2 | AC 2 better in armour, instead of 1 |
+
+Only Wake of the Ravager has these levels:
+
+| Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
+|---|---|---|---|---|---|
+| 11 | 900,000 | 10 | 2 | 3/2 | Better saves |
+| 12 | 1,200,000 | 9 | 2 | 3/2 | |
+| 13 | 1,500,000 | 8 | 5/2 | 2 | A fifth weapon spec. Better saves |
+| 14 | 1,800,000 | 7 | 5/2 | 2 | |
+| 15 | 2,100,000 | 6 | 5/2 | 2 | AC 3 better in armour, instead of 2. Better saves |
+| 16 | 2,400,000 | 5 | 5/2 | 2 | |
+| 17 | 2,700,000 | 4 | 5/2 | 2 | A sixth weapon spec. Better saves |
+| 18 | 3,000,000 | 3 | 5/2 | 2 | |
+| 19 | 3,300,000 | 2 | 5/2 | 2 | |
+| 20 | 3,600,000 | 1 | 5/2 | 2 | AC 4 better in armour, instead of 3 |
+| 21 | 3,900,000 | 1 | 5/2 | 2 | A seventh weapon spec |
+| 22–24 | 300,000 more for each | 1 | 5/2 | 2 | |
+| 25 | 5,100,000 | 1 | 5/2 | 2 | An eighth weapon spec. AC 5 better in armour, instead of 4 |
+| 26 | 5,400,000 | 1 | 5/2 | 2 | |
+
+The AC bonus counts while you wear armour on your chest, arms, legs or head. A shield, bracers or a robe alone doesn't bring it. It is 2 at
+most in Shattered Lands and 5 at most in Wake. Gladiators never reach mastery, which only fighters have. The attacks in the table are those in
+melee. [Bows and other missile weapons](WEAPON-SPECS.md#attacks-a-round) have different rates.
+
+More: [weapon specs](WEAPON-SPECS.md#who-picks-what), [attacks a round](WEAPON-SPECS.md#attacks-a-round),
+[lotulis, double spear and trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal), [gladiator kits](KITS.md#gladiator-kits).
 
 **Kits.**
 
@@ -390,7 +470,44 @@ can fight with two weapons at no penalty in light armour. They hide, move silent
 but indoors they hide only half as well. They learn priest spells from 8th level and have +4 to hit one kind of foe. Any armour,
 and any weapon but the double spear and trikal.
 
-More: [species enemies](#species-enemies), [ranger kits](KITS.md#ranger-kits), [hiding indoors and outside](PLAYER-GUIDE.md#hiding-in-shadows), [priest spells](MAGIC.md#spell-slots).
+**As you gain levels.** With one class, a ranger can reach level 10 in Shattered Lands and level 26 in Wake of the Ravager. You [hide and move
+silently](PLAYER-GUIDE.md#hiding-in-shadows) better at every level up to 17, as well as a thief of the same level.
+
+| Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
+|---|---|---|---|---|---|
+| 1 | 0 | 20 | 3/2 | 1 | One weapon spec, and the bow as well. +4 to hit your [species enemy](#species-enemies). Hiding and moving silently |
+| 2 | 2,250 | 19 | 3/2 | 1 | |
+| 3 | 4,500 | 18 | 3/2 | 1 | Better saves |
+| 4 | 9,000 | 17 | 3/2 | 1 | |
+| 5 | 18,000 | 16 | 3/2 | 1 | Better saves |
+| 6 | 36,000 | 15 | 3/2 | 1 | |
+| 7 | 75,000 | 14 | 2 | 3/2 | Better saves |
+| 8 | 150,000 | 13 | 2 | 3/2 | Spells of level 1 |
+| 9 | 300,000 | 12 | 2 | 3/2 | Better saves |
+| 10 | 600,000 | 11 | 2 | 3/2 | Spells of level 2 |
+
+Only Wake of the Ravager has these levels:
+
+| Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
+|---|---|---|---|---|---|
+| 11 | 900,000 | 10 | 2 | 3/2 | Better saves |
+| 12 | 1,200,000 | 9 | 2 | 3/2 | Spells of level 3 |
+| 13 | 1,500,000 | 8 | 5/2 | 2 | Better saves |
+| 14 | 1,800,000 | 7 | 5/2 | 2 | |
+| 15 | 2,100,000 | 6 | 5/2 | 2 | Better saves |
+| 16 | 2,400,000 | 5 | 5/2 | 2 | The last new spell slots |
+| 17 | 2,700,000 | 4 | 5/2 | 2 | Better saves |
+| 18 | 3,000,000 | 3 | 5/2 | 2 | |
+| 19 | 3,300,000 | 2 | 5/2 | 2 | |
+| 20 | 3,600,000 | 1 | 5/2 | 2 | |
+| 21 | 3,900,000 | 1 | 5/2 | 2 | |
+| 22–26 | 300,000 more for each | 1 | 5/2 | 2 | |
+
+The chosen weapon gives a ranger more attacks, but no bonus to hit or damage. The attacks in the table are those in melee. With a bow a ranger
+shoots 2 a round, 3 from level 7 and 4 from level 13. A ranger [casts as a priest](MAGIC.md#how-spells-work) 7 levels lower, and never above level 9.
+
+More: [species enemies](#species-enemies), [weapon specs](WEAPON-SPECS.md#who-picks-what), [hiding indoors and outside](PLAYER-GUIDE.md#hiding-in-shadows),
+[seeing in the dark](PLAYER-GUIDE.md#hitting), [spell slots](MAGIC.md#spell-slots), [priest spells](MAGIC.md#spell-lists), [ranger kits](KITS.md#ranger-kits).
 
 **Kits.**
 
@@ -435,7 +552,50 @@ the window opens on the map after you load a game. Click **EXIT** twice to put i
 backstab their enemies. Light armour only (leather, hide or silk), with a leather shield. Any weapon but the
 double spear, trikal and javelin.
 
-More: [thief kits](KITS.md#thief-kits), [pockets, traps and locks](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), [backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs), [a thief's illusions in Wake of the Ravager](MAGIC.md#spell-slots).
+**As you gain levels.** With one class, a thief can reach level 13 in Shattered Lands and level 28 in Wake of the Ravager. Your
+[thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) get better at every level up to 17.
+
+| Level | XP | THAC0 | Backstab | What is new |
+|---|---|---|---|---|
+| 1 | 0 | 20 | ×2 | All [the thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) but reading languages |
+| 2 | 1,250 | 20 | ×2 | |
+| 3 | 2,500 | 19 | ×2 | |
+| 4 | 5,000 | 19 | ×2 | Reading languages |
+| 5 | 10,000 | 18 | ×3 | Better saves |
+| 6 | 20,000 | 18 | ×3 | |
+| 7 | 40,000 | 17 | ×3 | |
+| 8 | 70,000 | 17 | ×3 | |
+| 9 | 110,000 | 16 | ×4 | Better saves |
+| 10 | 160,000 | 16 | ×4 | |
+| 11 | 220,000 | 15 | ×4 | |
+| 12 | 440,000 | 15 | ×4 | |
+| 13 | 660,000 | 14 | ×5 | Better saves |
+
+Only Wake of the Ravager has these levels:
+
+| Level | XP | THAC0 | Backstab | What is new |
+|---|---|---|---|---|
+| 14 | 880,000 | 14 | ×5 | |
+| 15 | 1,100,000 | 13 | ×5 | |
+| 16 | 1,320,000 | 13 | ×5 | |
+| 17 | 1,540,000 | 12 | ×5 | The last rise of the thief skills. Better saves |
+| 18 | 1,760,000 | 12 | ×5 | |
+| 19 | 1,980,000 | 11 | ×5 | |
+| 20 | 2,200,000 | 11 | ×5 | |
+| 21 | 2,500,000 | 11 | ×5 | Illusions of levels 1 and 2. Better saves |
+| 22 | 2,800,000 | 11 | ×5 | Illusions of level 3 |
+| 23 | 3,150,000 | 11 | ×5 | Illusions of level 4 |
+| 24 | 3,500,000 | 11 | ×5 | |
+| 25 | 3,900,000 | 11 | ×5 | Illusions of level 5 |
+| 26 | 4,300,000 | 11 | ×5 | |
+| 27 | 4,750,000 | 11 | ×5 | Illusions of level 6 |
+| 28 | 5,200,000 | 11 | ×5 | |
+
+Backstab shows how many times [the weapon's dice](PLAYER-GUIDE.md#from-behind-and-backstabs) count. The [illusions](MAGIC.md#spell-slots) of level 21
+and up are wizard spells, and you learn one at each new level.
+
+More: [pockets, traps and locks](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), [backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs),
+[hiding](PLAYER-GUIDE.md#hiding-in-shadows), [seeing in the dark](PLAYER-GUIDE.md#hitting), [a thief's illusions in Wake of the Ravager](MAGIC.md#spell-slots), [thief kits](KITS.md#thief-kits).
 
 **Kits.**
 
@@ -459,7 +619,41 @@ again at every level up. Preservers also learn spells from scrolls found around 
 [can't cast](PLAYER-GUIDE.md#initiative) for the rest of the round. No armour or shield. Daggers, darts,
 quarterstaffs, slings and staff slings only.
 
-More: [preserver kits](KITS.md#preserver-kits), [learning spells](MAGIC.md#learning-preserver-spells).
+**As you gain levels.** With one class, a preserver can reach level 11 in Shattered Lands and level 25 in Wake of the Ravager. At every new level you
+learn one more spell of your choice and [cast more often](MAGIC.md#spell-slots).
+
+| Level | XP | THAC0 | What is new |
+|---|---|---|---|
+| 1 | 0 | 20 | Spells of level 1 |
+| 2 | 2,500 | 20 | |
+| 3 | 5,000 | 20 | Spells of level 2 |
+| 4 | 10,000 | 19 | |
+| 5 | 20,000 | 19 | Spells of level 3 |
+| 6 | 40,000 | 19 | Better saves |
+| 7 | 60,000 | 18 | Spells of level 4 |
+| 8 | 90,000 | 18 | |
+| 9 | 135,000 | 18 | Spells of level 5 |
+| 10 | 250,000 | 17 | |
+| 11 | 375,000 | 17 | Better saves |
+
+Only Wake of the Ravager has these levels:
+
+| Level | XP | THAC0 | What is new |
+|---|---|---|---|
+| 12 | 750,000 | 17 | Spells of level 6 |
+| 13 | 1,125,000 | 16 | |
+| 14 | 1,500,000 | 16 | Spells of level 7 |
+| 15 | 1,875,000 | 16 | |
+| 16 | 2,250,000 | 15 | Spells of level 8. Better saves |
+| 17 | 2,625,000 | 15 | |
+| 18 | 3,000,000 | 15 | Spells of level 9 |
+| 19 | 3,375,000 | 14 | |
+| 20 | 3,750,000 | 14 | Spells of level 10 |
+| 21 | 4,125,000 | 14 | Better saves |
+| 22–25 | 375,000 more for each | 14 | |
+
+More: [learning spells](MAGIC.md#learning-preserver-spells), [spell slots](MAGIC.md#spell-slots), [the spells of each level](MAGIC.md#spell-lists),
+[how spells work](MAGIC.md#how-spells-work), [preserver kits](KITS.md#preserver-kits).
 
 **Kits.**
 
@@ -502,7 +696,44 @@ water's elementals.
 | Fire | obsidian | obsidian long sword, dagger, short sword, mace, axe, great axe and cahulaks; chatkcha; obsidian two-handed sword, lotulis and javelin |
 | Water | bone, wood | bone long sword, dagger, short sword, mace, axe, great axe, polearm, gythka and cahulaks; club; quarterstaff; bow; bone two-handed sword; darts |
 
-More: [cleric kits](KITS.md#cleric-kits), [spells by sphere](MAGIC.md#spell-lists).
+**As you gain levels.** With one class, a cleric can reach level 11 in Shattered Lands and level 30 in Wake of the Ravager. At nearly every new
+level you can [cast more often](MAGIC.md#spell-slots), and you [turn the undead](MAGIC.md#adds-turning-table) more easily up to level 14.
+
+| Level | XP | THAC0 | What is new |
+|---|---|---|---|
+| 1 | 0 | 20 | Spells of level 1. Turn Undead |
+| 2 | 1,500 | 20 | |
+| 3 | 3,000 | 20 | Spells of level 2 |
+| 4 | 6,000 | 18 | Better saves |
+| 5 | 13,000 | 18 | Spells of level 3. When the party [rests](MAGIC.md#resting), disease, curses and paralysis are cured without a spell. In Shattered Lands, fire no longer hurts a fire cleric |
+| 6 | 27,500 | 18 | |
+| 7 | 55,000 | 16 | Spells of level 4. Better saves |
+| 8 | 110,000 | 16 | |
+| 9 | 225,000 | 16 | Spells of level 5 |
+| 10 | 450,000 | 14 | Better saves |
+| 11 | 675,000 | 14 | Spells of level 6 |
+
+Only Wake of the Ravager has these levels:
+
+| Level | XP | THAC0 | What is new |
+|---|---|---|---|
+| 12 | 900,000 | 14 | |
+| 13 | 1,125,000 | 12 | Better saves |
+| 14 | 1,350,000 | 12 | Spells of level 7. The last improvement of Turn Undead |
+| 15 | 1,575,000 | 12 | |
+| 16 | 1,800,000 | 10 | Better saves |
+| 17 | 2,025,000 | 10 | |
+| 18 | 2,250,000 | 10 | |
+| 19 | 2,475,000 | 8 | Better saves |
+| 20 | 2,700,000 | 8 | Spells of level 8 |
+| 21 | 2,925,000 | 8 | |
+| 22 | 3,150,000 | 8 | |
+| 23 | 3,375,000 | 8 | Spells of level 9 |
+| 24–25 | 225,000 more for each | 8 | |
+| 26 | 4,050,000 | 8 | Spells of level 10 |
+| 27–30 | 225,000 more for each | 8 | |
+
+More: [spell slots](MAGIC.md#spell-slots), [spells by sphere](MAGIC.md#spell-lists), [turning the undead](MAGIC.md#adds-turning-table), [cleric kits](KITS.md#cleric-kits).
 
 **Kits.**
 
@@ -524,7 +755,38 @@ has. Druids reach 7th level before any other class. They have +2 on saves agains
 From 7th level they can [change into a beast](PLAYER-GUIDE.md#shapeshift) in a fight, three times a day. No
 shield, and no armour except magic robes. Any weapon but the double spear, trikal, great axe and two-handed sword.
 
-More: [druid kits](KITS.md#druid-kits), [priest spells](MAGIC.md#spell-slots).
+**As you gain levels.** With one class, a druid can reach level 12 in Shattered Lands and level 20 in Wake of the Ravager. At nearly every new
+level up to 15 you can [cast more often](MAGIC.md#spell-slots).
+
+| Level | XP | THAC0 | What is new |
+|---|---|---|---|
+| 1 | 0 | 20 | Spells of level 1 |
+| 2 | 2,000 | 20 | |
+| 3 | 4,000 | 20 | Spells of level 2 |
+| 4 | 7,500 | 18 | Better saves |
+| 5 | 12,500 | 18 | Spells of level 3. When the party [rests](MAGIC.md#resting), disease, curses and paralysis are cured without a spell |
+| 6 | 20,000 | 18 | |
+| 7 | 35,000 | 16 | Spells of level 4. [Shapeshift](PLAYER-GUIDE.md#shapeshift) into a wyvern. A rest cures poison as well. Better saves |
+| 8 | 60,000 | 16 | |
+| 9 | 90,000 | 16 | Spells of level 5 |
+| 10 | 125,000 | 14 | Better saves |
+| 11 | 200,000 | 14 | Spells of level 6 |
+| 12 | 300,000 | 14 | Shapeshift into a mastyrial |
+
+Only Wake of the Ravager has these levels:
+
+| Level | XP | THAC0 | What is new |
+|---|---|---|---|
+| 13 | 750,000 | 12 | Better saves |
+| 14 | 1,500,000 | 12 | Spells of level 7 |
+| 15 | 3,000,000 | 12 | The last new spell slots |
+| 16 | 3,500,000 | 10 | Better saves |
+| 17 | 4,000,000 | 10 | Shapeshift into a fire drake |
+| 18 | 4,500,000 | 10 | |
+| 19 | 5,000,000 | 8 | Better saves |
+| 20 | 5,500,000 | 8 | |
+
+More: [shapeshift](PLAYER-GUIDE.md#shapeshift), [spell slots](MAGIC.md#spell-slots), [priest spells](MAGIC.md#spell-lists), [druid kits](KITS.md#druid-kits).
 
 **Kits.**
 
@@ -549,7 +811,48 @@ chatkchas and bows.
 At a new level you can raise a power you know in place of learning another. Once you know all 34, every pick does that. All other classes
 have one discipline, and use it as a psionicist of level 1 would.
 
-More: [psionicist kits](KITS.md#psionicist-kits), [psionics](PLAYER-GUIDE.md#psionics).
+**As you gain levels.** With one class, a psionicist can reach level 11 in Shattered Lands and level 27 in Wake of the Ravager. The table shows how
+many [powers](PLAYER-GUIDE.md#psionics) you pick at each level.
+
+| Level | XP | THAC0 | New powers | What is new |
+|---|---|---|---|---|
+| 1 | 0 | 20 | 4 | |
+| 2 | 2,200 | 20 | 1 | |
+| 3 | 4,400 | 19 | 2 | |
+| 4 | 8,800 | 19 | 2 | |
+| 5 | 16,500 | 18 | 2 | Better saves |
+| 6 | 30,000 | 18 | 1 | |
+| 7 | 55,000 | 17 | 2 | |
+| 8 | 100,000 | 17 | 1 | |
+| 9 | 200,000 | 16 | 2 | Better saves |
+| 10 | 400,000 | 16 | 1 | |
+| 11 | 600,000 | 15 | 2 | |
+
+Only Wake of the Ravager has these levels:
+
+| Level | XP | THAC0 | New powers | What is new |
+|---|---|---|---|---|
+| 12 | 800,000 | 15 | 1 | |
+| 13 | 1,000,000 | 14 | 2 | Better saves |
+| 14 | 1,200,000 | 14 | 1 | |
+| 15 | 1,500,000 | 13 | 2 | |
+| 16 | 1,800,000 | 13 | 1 | |
+| 17 | 2,100,000 | 12 | 2 | Better saves |
+| 18 | 2,400,000 | 12 | 1 | |
+| 19 | 2,700,000 | 11 | 2 | |
+| 20 | 3,000,000 | 11 | 1 | |
+| 21 | 3,300,000 | 11 | 2 | Better saves |
+| 22 | 3,600,000 | 11 | 1 | |
+| 23 | 4,000,000 | 11 | 2 | |
+| 24 | 4,400,000 | 11 | 1 | |
+| 25 | 4,800,000 | 11 | 2 | |
+| 26 | 5,200,000 | 11 | 1 | |
+| 27 | 5,600,000 | 11 | 2 | |
+
+The first four are what you know at level 1. A psionicist who starts at a higher level [picks a few more](#on-the-creation-screen). At every
+new level you also get 10 PSP, and 1 more for each point of WIS above 15.
+
+More: [what each power does](PLAYER-GUIDE.md#psionics), [psionicist kits](KITS.md#psionicist-kits).
 
 **Kits.**
 
@@ -639,20 +942,11 @@ how much the next one needs.
 A class whose [prime requisites](#ability-scores) are all 16 or more earns 10% more XP. Gear and spells don't count for it. With several
 classes, each one adds its part of the 10%. If only the extra XP takes you past a new level, that level comes with your next award.
 
-| To reach level | Fighter | Gladiator, ranger | Thief | Preserver | Cleric | Druid | Psionicist |
-|---|---|---|---|---|---|---|---|
-| 2 | 2,000 | 2,250 | 1,250 | 2,500 | 1,500 | 2,000 | 2,200 |
-| 3 | 4,000 | 4,500 | 2,500 | 5,000 | 3,000 | 4,000 | 4,400 |
-| 4 | 8,000 | 9,000 | 5,000 | 10,000 | 6,000 | 7,500 | 8,800 |
-| 5 | 16,000 | 18,000 | 10,000 | 20,000 | 13,000 | 12,500 | 16,500 |
-| 6 | 32,000 | 36,000 | 20,000 | 40,000 | 27,500 | 20,000 | 30,000 |
-| 7 | 64,000 | 75,000 | 40,000 | 60,000 | 55,000 | 35,000 | 55,000 |
-| 8 | 125,000 | 150,000 | 70,000 | 90,000 | 110,000 | 60,000 | 100,000 |
-| 9 | 250,000 | 300,000 | 110,000 | 135,000 | 225,000 | 90,000 | 200,000 |
-| 10 | 500,000 | 600,000 | 160,000 | 250,000 | 450,000 | 125,000 | 400,000 |
-| 11 | 750,000 | 900,000 | 220,000 | 375,000 | 675,000 | 200,000 | 600,000 |
-| 12 | 1,000,000 | 1,200,000 | 440,000 | 750,000 | 900,000 | 300,000 | 800,000 |
-| 13 | 1,250,000 | 1,500,000 | 660,000 | 1,125,000 | 1,125,000 | 750,000 | 1,000,000 |
+The [table of each class](#the-classes) shows the XP for every level and what it brings. Besides that, a new level gives everyone:
+
+- **Hit points**, by [a roll of the hit die](#hit-points) up to a certain level and a fixed number after that.
+- **PSP** for [mental powers](PLAYER-GUIDE.md#psionics). A psionicist gets 10 or more at each psionicist level. Everyone else gets 4 each time their highest class goes up.
+- **A better THAC0 and better saves**, at the levels that the class's table shows.
 
 ### XP stops at the cap
 
@@ -676,21 +970,16 @@ The cap is **5,625,000 XP** here, shared in the same way. One award can raise a 
 classes, **View Character** names the one that rises next. [What carries over](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) from Shattered
 Lands is on another page.
 
-| Class | One class | Two classes | Three classes | XP for level 20 | Each further level |
-|---|---|---|---|---|---|
-| Cleric | 30 | 20 | 16 | 2,700,000 | +225,000 |
-| Druid | 20 | 14 | 14 | 5,500,000 | – |
-| Fighter | 30 | 19 | 15 | 3,000,000 | +250,000 |
-| Gladiator | 26 | – | – | 3,600,000 | +300,000 |
-| Preserver | 25 | 17 | 15 | 3,750,000 | +375,000 |
-| Psionicist | 27 | 19 | 16 | 3,000,000 | see below |
-| Ranger | 26 | 17 | 14 | 3,600,000 | +300,000 |
-| Thief | 28 | 22 | 18 | 2,200,000 | see below |
-
-Two classes need this much from level 21 on, in millions of XP:
-
-- **Psionicist:** 3.3, 3.6, 4, 4.4, 4.8, 5.2, 5.6
-- **Thief:** 2.5, 2.8, 3.15, 3.5, 3.9, 4.3, 4.75, 5.2
+| Class | One class | Two classes | Three classes |
+|---|---|---|---|
+| Fighter | 30 | 19 | 15 |
+| Gladiator | 26 | – | – |
+| Ranger | 26 | 17 | 14 |
+| Thief | 28 | 22 | 18 |
+| Preserver | 25 | 17 | 15 |
+| Cleric | 30 | 20 | 16 |
+| Druid | 20 | 14 | 14 |
+| Psionicist | 27 | 19 | 16 |
 
 ### Hit points
 
@@ -725,19 +1014,11 @@ them rolled twice. **Only the last total counts.**
 THAC0 is the roll you need to [hit armour class 0](PLAYER-GUIDE.md#hitting), so lower is better. With several classes, the best one counts.
 The creation screen shows it twice: **M** for melee, with your STR in it, and **R** for missiles, with your DEX. The inventory adds the weapon too.
 
-| Level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Fighter, gladiator, ranger | 20 | 19 | 18 | 17 | 16 | 15 | 14 | 13 | 12 | 11 | 10 | 9 | 8 |
-| Cleric, druid | 20 | 20 | 20 | 18 | 18 | 18 | 16 | 16 | 16 | 14 | 14 | 14 | 12 |
-| Thief | 20 | 20 | 19 | 19 | 18 | 18 | 17 | 17 | 16 | 16 | 15 | 15 | 14 |
-| Psionicist | 20 | 20 | 19 | 19 | 18 | 18 | 17 | 17 | 16 | 16 | 15 | 15 | 14 |
-| Preserver | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 17 | 17 | 17 | 16 |
+Every class starts at 20. [The class tables](#the-classes) show it for each level.
 
-Only Wake of the Ravager has these levels:
-
-| Level | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21-30 |
-|---|---|---|---|---|---|---|---|---|
-| Fighter, gladiator, ranger | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 1 |
-| Cleric, druid | 12 | 12 | 10 | 10 | 10 | 8 | 8 | 8 |
-| Thief, psionicist | 14 | 13 | 13 | 12 | 12 | 11 | 11 | 11 |
-| Preserver | 16 | 16 | 15 | 15 | 15 | 14 | 14 | 14 |
+| Class | How it gets better | Best THAC0 |
+|---|---|---|
+| Fighter, gladiator, ranger | by 1 at every level | 1, at level 20 |
+| Cleric, druid | by 2 at every third level, from level 4 | 8, at level 19 |
+| Thief, psionicist | by 1 at every second level, from level 3 | 11, at level 19 |
+| Preserver | by 1 at every third level, from level 4 | 14, at level 19 |

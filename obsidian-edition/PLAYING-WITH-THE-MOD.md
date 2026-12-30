@@ -37,7 +37,7 @@ In the window that opens, click the shield beside the arch at the bottom right.
 ![The same game menu in Wake of the Ravager, with the same three columns and Return at the bottom right](docs/game-menu-ravager.png)
 
 The game pauses while you read. Close a page with **Done** or Esc.
-**Keys** lists every key. It leaves out F5 and F9 when quick saves are off.
+**Keys** shows the main keys, and [the player guide](PLAYER-GUIDE.md#the-games-keys) has them all. F5 and F9 aren't there when quick saves are off.
 
 ### The controller's buttons
 
@@ -59,6 +59,8 @@ Choose **Journal** in the menu. **Quests** lists your unfinished tasks first.
 - Talks are recorded only while **Keep a journal** is on. The [Loader's Journal tab](LOADER.md#the-journal-tab)
   also has a search, your rewards and messages, and the journals of your other games.
 
+**Story spoilers:** these two pictures show pages of the Journal.
+
 ![Browsing quests and conversations](docs/journal-tour.gif)
 
 ![Reading a conversation in Wake](docs/game-journal-talks.png)
@@ -74,7 +76,7 @@ If the panel is folded to one message, click **+** to open it.
 |---|---|
 | Least | Shows only the result of each attack and spell. |
 | Short (default) | Shows each roll and the number it needed. "20 vs 16+" means a roll of 20 where 16 or more would hit. |
-| Detail | Shows every line of the [dice log](DICE-LOG.md), with the bonuses of each attack. |
+| Detail | Shows the lines of the [dice log](DICE-LOG.md), with the bonuses of each attack. Only the Loader's dice log tells which score earned you more XP. |
 | − and + | Make the panel 1, 7 or 12 lines high. At 12 lines you can also choose what it shows: everything, your party, damage and deaths, or saves and magic resistance. |
 | Scrollbar | Goes back through the last 200 lines. Drag it, or click above or below its handle. The wheel works here too on Windows. |
 | Latest | Shows how many new lines have come since you scrolled back. Click it to follow the fight again. |
@@ -166,7 +168,7 @@ food and drink, gems, quest items or anything the shop won't buy.
 
 Shops ask less when your leader has a high [Charisma](CHARACTERS.md#ability-scores), so put that character in front.
 A [festival](#festivals) takes off another 10%, up to 40% in all.
-When you sell, you get 60% of an item's price, whether you sell one or many. A shop keeps the magic items you sell, so you can buy them back.
+When you sell, you get 60% of an item's price, whether you sell one or many. A shop keeps the magic items and the Eternal Light Coin that you sell, so you can buy them back.
 
 ## What the screens show
 
@@ -191,8 +193,8 @@ If two are due together, it shows both. A class at its highest level is left out
 ![Which class gains a level next](docs/xp-next.png)
 
 **USE** shows how many [spells you can still cast](MAGIC.md#spell-slots) from the list and level on show.
-PRI 3/5 means that you can still cast three priest spells out of five, counting the extra ones for Wisdom. WIZ is the wizard's list.
-A preserver in armour sees NO SPELLS IN ARMOUR on the wizard's list. Two spells have new icons: a mirrored eye for Gaze Reflection
+PRI 5/5 means that you can still cast all five of your priest spells of that level, counting the extra ones for Wisdom. WIZ is the wizard's list.
+If your armour stops you from casting, the wizard's list says NO SPELLS IN ARMOUR. Two spells have new icons: a mirrored eye for Gaze Reflection
 and, in Wake, a blue shield for Serten's Spell Immunity.
 
 ![Spells left at this level](docs/use-slots.png)
@@ -200,7 +202,7 @@ and, in Wake, a blue shield for Serten's Spell Immunity.
 **Right-click an item** in the inventory to see its charges, what it adds to thief skills, its [material's penalty](CHARACTERS.md#what-each-class-may-use)
 and its [dice](PLAYER-GUIDE.md#size) against large targets.
 To eat a fruit or use a scroll, click the spell icon at the top right of the item's page.
-After you [use a scroll](MAGIC.md#learning-preserver-spells), the line under the figure tells you if you learned the spell.
+After you try to learn a spell from [a scroll or, in Wake, a spellbook](MAGIC.md#learning-preserver-spells), the line under the figure tells you if you learned the spell.
 In Wake the message flashes over the inventory. Raise MESSAGE DELAY in the game's options to keep it up longer.
 
 ![Checking wand charges](docs/wand-charges.png)
@@ -233,7 +235,8 @@ If that one is damaged too, start the game again and load your last good save.
 
 - **F5** saves at once. **F9** opens the QUICK page with the newest save selected.
   That can be an autosave, so read its name before you press Enter or LOAD.
-- The game saves by itself a few seconds after you enter another area or end a fight, at most once a minute.
+- The game saves by itself a few seconds after you enter another area. It also saves after a fight, unless the last autosave was
+  less than a minute ago.
   If a fight starts as you arrive, the save comes after it.
 - QUICK holds your last five quick saves and your last five autosaves. A new one replaces the oldest of its kind.
   To keep one, load it, press **F1** and save it on a numbered page.
@@ -252,7 +255,7 @@ If that one is damaged too, start the game again and load your last good save.
 
 Right-click an empty place on View Character and choose ADD.
 Click a name to see that character's portrait, race, sex, levels and scores. The list goes on when you scroll.
-It holds the characters that you made or dropped from the party: up to 29 in Shattered Lands (19 without the Loader) and 40 in Wake.
+It holds the characters that you made or dropped from the party: up to 29 in Shattered Lands (19 without the Loader) and 39 in Wake.
 
 ![Preview before adding a character](docs/add-list.png)
 
@@ -300,6 +303,8 @@ From your 1,000th arena fight on, your first visit on a festival day brings the 
 Choose **World map** in the menu. The game pauses while the map shows the places you have been to and the roads you know.
 The blue arrow is your party. Dust covers the land you haven't seen, but the great cities have their names from the start.
 Shattered Lands has two pages, Draj and the Tablelands, and the buttons or the arrow keys turn them. Wake has only the Tablelands.
+
+**Spoilers:** these two maps show places that you may not have found yet.
 
 ![Choosing a destination and travelling](docs/world-map-tour.gif)
 
