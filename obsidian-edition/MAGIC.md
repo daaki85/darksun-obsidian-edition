@@ -188,7 +188,7 @@ less from it.
 - **Free Action and Protection from Paralysis** keep holds and slowing away. **Minor Globe of Invulnerability** keeps spells of levels 1 to 3 away.
 - **A high WIS** keeps spells on the mind away. WIS 19 does it for those of level 1, WIS 20 for level 2 as well, and so on. **A high INT** does the same
   with illusions.
-- **A fire cleric** of level 5 or more takes no harm from fire. The undead have [immunities of their own](PLAYER-GUIDE.md#monsters).
+- **A fire cleric** of level 5 or more takes no harm from fire in Shattered Lands. The undead have [immunities of their own](PLAYER-GUIDE.md#monsters).
 
 ### Spell effects
 

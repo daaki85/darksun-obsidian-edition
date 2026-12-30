@@ -76,11 +76,27 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Docs**: Superior Invisibility lasts through 15 blows, not one.
 - **Dev**: `psionicbook.py`, `dos/psionic_*.asm`, `dos/rav_psionic_*.asm`, `tests/test_psionic_book.py`.
 
+**Each class's levels in the manual** (both games, branch `claude/class-level-tables`; Daaki's ask, "it should show the classes leveling progression")
+
+- **Docs**: every class on the characters page has a table of its levels: XP, THAC0, attacks, better saves, weapon specs, spell levels and what else is
+  new, up to the highest level in each game, with links to the rest. The two big XP and THAC0 tables are gone, because the class tables hold them.
+  The page also says how PSP grow. Magic page: a fire cleric's immunity to fire is in Shattered Lands only.
+- **Dev**: `test_class_levels` holds the tables against `tables.py`, `specialize.py` and the two caps.
+
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
 
 - **Fixed**: Celgor's shop in the slave pens left the talk's box empty unless a scroll was sold (since 3.0.1). Three of the games' own talks did the same:
   Kel's in the Elven Caravan once he has sold out, and in Wake of the Ravager the road traders' and the jann leader's when given nothing. Each has a line now.
 - **Dev**: `kalzith.shop`, a repair of GPL 25 (`scriptfixes`), detours in the sequel's GPL 43 and 54 (`ravscripts`). [Played](playtest/logs/2026-12-30-words-after-a-shop.md).
+
+**The sound of a quest's experience, whenever a quest pays** (both games, branch `claude/quest-reward-sound`; Daaki's find)
+
+- **Fixed**: water for Semyon paid 750 experience without the reward's sound. The game skips a sound while one of a higher priority plays, and
+  the arena crowd's noise outranked it. The reward's sound now ranks with the highest (`quest_sound`, one byte of DSUN.EXE). Wake of the
+  Ravager's sounds all rank the same, so nothing changes there. [Played](playtest/logs/2026-12-30-quest-reward-sound.md).
+- **Fixed**: awards that never asked for the sound play it now, thirteen in Shattered Lands (Draj's army beaten, the oasis cleared, Karas's men
+  freed) and twenty-one in Wake of the Ravager (the air drakes' nest, the Jann saved, El destroyed), and the two the mod had added itself
+  (Gedron's alliance, the Lava Rift hermit). Small ones to one person for a skill stay silent.
 
 **The arena's Announcer moves in his box** (Shattered Lands, branch `claude/announcer-moves`; Daaki's film, "the announcer doesn't animate, but the others do")
 

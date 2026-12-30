@@ -1188,8 +1188,11 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-29](2026-12-29-book-light-reach.md) | Lights as far as the Player's Handbook says on Recompiled, both games: two night fights and the elves' evening fires |
 | [2026-12-30](2026-12-30-flesh-armor.md) | Flesh Armor by the power check, both games on DOSBox and Recompiled: rolls, upkeep, a saved game, a psionicist |
 | [2026-12-30](2026-12-30-announcer-moves.md) | The arena's Announcer and Papan move in their box, from old saves too: DOSBox and Recompiled's wide view |
+| [2026-12-30](2026-12-30-quest-reward-sound.md) | The sound of a quest's experience, silent under the arena crowd's noise, and the awards of both games that never asked for it |
 | [2026-12-30](2026-12-30-richer-paintings.md) | Nine pictures in richer colors on Recompiled, both games: talk faces and inventory paintings, compared dot by dot |
 | [2026-12-30](2026-12-30-words-after-a-shop.md) | What a trader says once the shop closes: Celgor, Kel, Wake's road traders and jann, in DOSBox and on Recompiled |
 | [2026-12-30](2026-12-30-psionic-powers.md) | Psionic powers beside the book, both games: Synaptic Static, Superior Invisibility, Energy Containment, Disintegrate |
 | [2026-12-30](2026-12-30-psionic-powers-by-the-book.md) | Nine psionic powers by the book, both games, DOSBox and Recompiled: rolls, hit points, four faults found |
+| [2026-12-30](2026-12-30-talk-letters.md) | One letter size in a talk on Recompiled, both games: long speeches, replies, the box after a pick |
 | [2026-12-30](2026-12-30-xp-lines.md) | XP gains, a line for each member: both games, before and after |
+| [2026-12-30](2026-12-30-red-burst-by-night.md) | A blow's red burst whole by night on Recompiled, both games: the fountain, the arena and the Draxans' ambush |

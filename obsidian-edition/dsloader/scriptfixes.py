@@ -143,6 +143,10 @@ WAITS = b"".join(gpl.encode_op((PRINT, [("n", 98), ("var", 0x86, n)])) for n in 
 TRUE, FALSE = gpl.encode_op((TEST, [("n", 1)])), gpl.encode_op((TEST, [("n", 0)]))
 
 
+# The sound of a quest's experience, which script 74's reward routine plays just before it pays (the sequel's is 221)
+QUEST_SOUND = gpl.encode_op((0x5D, [("n", 53)]))
+
+
 def _slime_book_thief() -> Tuple[bytes, Tuple[int, ...]]:
     """Dagolar's slime book (GPL 56 at 125h): with no magical training, a thief who reads languages reads it
     too, its own words in place of "with his magical training" (on at 1A7h, the passage); else the game's
@@ -407,8 +411,10 @@ SLIPS = (
     # Thanking the Skull Elder ends the submenu. The caller at 432 already asks the next question.
     Repair(122, 0x105C, bytes.fromhex("1318d0"), bytes.fromhex("64105f"), "the Skull Elder asks once"),
     # Insert the awards just after the print, retaining the following command.
-    Repair(69, 0xF94, bytes.fromhex("168f018d89"), bytes.fromhex("217ffe0fa0 168f018d89"), "Gedron alliance XP"),
-    Repair(79, 0x940, bytes.fromhex("4f00628602"), bytes.fromhex("217ffe0fa0 4f00628602"), "Lava Rift hermit XP"),
+    Repair(69, 0xF94, bytes.fromhex("168f018d89"), QUEST_SOUND + bytes.fromhex("217ffe0fa0 168f018d89"),
+           "Gedron alliance XP"),
+    Repair(79, 0x940, bytes.fromhex("4f00628602"), QUEST_SOUND + bytes.fromhex("217ffe0fa0 4f00628602"),
+           "Lava Rift hermit XP"),
     Repair(84, 0x19A9, bytes.fromhex("18e28c528f09da8f03e1"), bytes.fromhex("18e28c528f09e1da8f03"),
            "Arant: accept 7,000 three times in ten"),
     Repair(138, 0x56B, bytes.fromhex("188c528f1eda8203"), bytes.fromhex("18e28c528f1ee1da8203"),
@@ -713,12 +719,33 @@ def _gate_stays_shut() -> Repair:
     return Repair(3, 0x73E, was, now, "the arena's gate says why it stays shut", relocate)
 
 
+def _heard_awards() -> Tuple[Repair, ...]:
+    """The quests whose own award (21h: the party, the amount) paid without the sound, unlike the reward routine's
+    (GPL 74 at 87h) and the other awards of their kind: it plays just before the experience
+    (the user's, 2026-12-30), so that the windows of a new level don't hold it back."""
+    awards = tuple(
+        Repair(script, at, was, QUEST_SOUND + was, f"the reward's sound: {what}")
+        for script, at, amount, what in (
+            (62, 0x16DC, 20000, "Draj's army beaten"), (66, 0x12B0, 4000, "Cragg laid to rest"), (68, 0xB6F, 1000, "Linara's book"),
+            (75, 0x3BD, 2000, "the magera's healing"), (76, 0x1449, 2000, "the captive in Wyrmias' house"), (91, 0xAA, 4000, "the oasis cleared"),
+            (97, 0x11E, 2000, "Karas's men go home"), (97, 0x1DF1, 1000, "Arant gives up"),
+            (97, 0x1EEB, 2000, "Karas's men go home, Arant gone"), (100, 0x888, 4000, "the fire elementals' summoner beaten"),
+            (101, 0x4C0, 4000, "the genie's keeper"))
+        for was in [gpl.encode_op((0x21, [("n", 32766), ("n", amount)]))])
+    pause = bytes.fromhex("4f00628602")
+    return awards + (
+        # The oasis cleared the other way asks for 52, which no other script plays: a slip for 53
+        Repair(92, 0x110B, bytes.fromhex("5d8f34"), bytes.fromhex("5d8f35"), "the reward's sound: the oasis cleared, its slip"),
+        # The flames' own sounds follow the award at once, so here it comes with the words
+        Repair(47, 0x102A, pause, pause + QUEST_SOUND, "the reward's sound: the flames put out"))
+
+
 # A shop clears the talk's box when it closes, so a script that says nothing after it leaves the menu under an
 # empty one. Of the game's traders only Kel, in the Elven Caravan, was left so: sold out, he buys (GPL 25).
 KEL_BUYS = "Bring me anything strange you find. I'll always have a buyer for it."
 _KEL_SHOP = bytes.fromhex("2491006b15")  # (his shop, object 107, and the reply's return)
 
-REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
+REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + _heard_awards() + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
     Repair(25, 0x590, _KEL_SHOP, _KEL_SHOP[:-1] + gpl.encode_op((PRINT, [("n", TALK), ("str", KEL_BUYS)])) + _KEL_SHOP[-1:],
            "Elven Caravan: Kel speaks after buying"),
     # GPL 5 sets global 29 on admission, before he agrees to fight (6).
