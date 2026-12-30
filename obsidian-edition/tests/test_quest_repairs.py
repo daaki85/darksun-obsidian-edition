@@ -321,6 +321,52 @@ class SpringsAndWarrens(unittest.TestCase):
         self.assertEqual(game.xp, [(32766, 5000)])
 
 
+class AfterAShop(unittest.TestCase):
+    """The shop's screen clears the talk's box: words have to follow it, or the menu comes back under an empty one."""
+
+    def spoken(self, code, script, shop):
+        """The first words from SHOP on, straight through the script's jumps, or None at its return."""
+        at = shop
+        for _ in range(40):
+            op, at = code[script][at]
+            if op.code in (21, 25, 49):
+                return None
+            if op.code == 100:
+                at = op.args[0][1]
+            if op.code == 79 and op.args[1][0] == "str":
+                return op.args[1][1]
+        return None
+
+    @unittest.skipUnless(os.environ.get("DSUN_SL"), "requires Shattered Lands")
+    def test_kel(self):
+        code = scripts(os.environ["DSUN_SL"], (25,))
+        self.assertEqual(self.spoken(code, 25, 0x590), scriptfixes.KEL_BUYS)
+
+    @unittest.skipUnless(os.environ.get("DSUN_WOTR"), "requires Wake of the Ravager")
+    def test_road_traders_and_jann(self):
+        code = scripts(os.environ["DSUN_WOTR"], (43, 54), True)
+        self.assertEqual(self.spoken(code, 43, 0x647), ravscripts.TRADER_ASKS)
+        repair = next(r for r in ravscripts.SCRIPT_DETOURS if r.what == "jann_no_gift")
+        spoken = next(op.at for op, _ in code[54].values() if op.code == 79 and op.args[1] == ("str", ravscripts.JANN_ASKS))
+        thanks = 0x1F82
+        # what the gifts are worth now, what they were worth before, and whether he turned one down
+        for now, before, refused, asks, thanked in ((0, 0, 0, 1, 0), (5, 5, 0, 1, 0), (0, 0, 1, 0, 0), (9, 5, 0, 0, 1)):
+            with self.subTest(now=now, before=before, refused=refused):
+                game = Talk(code)
+                game.numbers.update({18: now, 26: before})
+                bank = {10: {}, 5: {}, 1: {}, 6: {}, 2: {}, 7: game.numbers, 9: {}, 13: game.flags, 14: {43: refused}}
+                seen, at = [], repair.at
+                game.bank, test = bank, 0
+                while at != 0x1FC7 and at != thanks:
+                    seen.append(at)
+                    op, at = code[54][at]
+                    if op.code == 24:
+                        test = game.value(op.args[0])
+                    elif (op.code == 62 and not test) or op.code == 100:
+                        at = op.args[0][1]
+                self.assertEqual((spoken in seen, at == thanks), (bool(asks), bool(thanked)))
+
+
 @unittest.skipUnless(os.environ.get("DSUN_WOTR"), "requires Wake of the Ravager")
 class Wake(unittest.TestCase):
     @classmethod
