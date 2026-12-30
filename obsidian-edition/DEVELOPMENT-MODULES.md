@@ -225,6 +225,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `idlerounds.py` | what a standing figure does next, left to chance, so that two of a kind don't move as one | [GRAPHICS: what comes next](DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance) |
 | `idlebeasts.py` | creatures with a movement of their own while they stand: a beetle's jaws, a floater's hover, flames that burn | [GRAPHICS: creatures with a movement of their own](DEVELOPMENT-GRAPHICS.md#creatures-with-a-movement-of-their-own) |
 | `idlecrowds.py` | creatures that come in numbers, each in its own time: a silt spawn's arms, a soldier kank's feelers, a Sand Howler's eyes | [GRAPHICS: what comes next](DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance) |
+| `arenabox.py` | the arena's callers move in their stone box: the old Announcer, whom the game painted into it, and Papan | [the arena's box](art/grey-isles/README.md#papan-in-the-arenas-box) |
 | `picturelimit.py` | no picture larger than its game draws: frames nobody sees left out, or the figure as it was | [GRAPHICS: how large a picture may be](DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand) |
 | `halfelf.py` | half-elves' own colours on the map | [GRAPHICS: elves and half-elves](DEVELOPMENT-GRAPHICS.md#elves-and-half-elves) |
 | `shadows.py` | shadows under the figures | [GRAPHICS: shadows](DEVELOPMENT-GRAPHICS.md#shadows) |

@@ -321,6 +321,14 @@ east and one south of 1203, on a map made from area 42. She covers him to the pi
 rows hold only the fingers of her two hands) and comes out in front of the balcony. Where he stood and she doesn't, the picture holds the box's own black and its dark red (80), a
 colour only that palette has; all her own are the same on every map. It blocks no square and has no Wake version. Her talk face is `papan`.
 
+**Both of them move**, in DOSBox too, as the crowd beside them does (`dsloader/arenabox.py`). The chunk here has one frame, and so has the
+game's box. The Loader makes the rest: the chest rises a dot, the head goes a dot to one side and the other, and the Announcer lifts his hand.
+His frames are the whole box each (2.8 KB, 17 KB for the six), since the game draws one picture for it, and the stone in them never changes.
+He goes on moving under Papan, so every frame of hers covers wherever he ever is (`COVER`; `tests/test_arenabox.py` holds the two
+together): after a change of his poses, make `COVERS` again. Both play from slot 0, round and round.
+A saved game keeps a thing's flags and its step, so one saved while the box had no script has it at rest on step 255 for good.
+`idle.Waker` begins it, within a second of the load.
+
 Both were drawn again on 2026-12-25. In the box she has the old Announcer's measures: a small head, the body cut by the rim, light
 from the upper left and cloth in narrow folds from light to nearly black. She leans on the rail with both hands. Each arm is two
 straight pieces with the elbow out at the waist's height, 13 or 14 pixels from shoulder to hand, in a sleeve that ends in a yellow

@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The arena's Announcer moves in his box** (Shattered Lands, branch `claude/announcer-moves`; Daaki's film, "the announcer doesn't animate, but the others do")
+
+- **Fixed**: the game painted him into the stone box as one still picture without a script, so he stood like a statue between the two
+  groups of the crowd. He breathes now, looks to both sides of the gallery and lifts a hand to it (`arenabox.py`, frames made from the
+  player's own picture). Papan, who has the box after the war, breathes and looks about too.
+- They move in DOSBox as well, as the crowd does. A game saved before this has them at rest for good, so the Loader begins their round (`idle.Waker`).
+
 **Nine pictures in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings`; Daaki's choice, "those nine first")
 
 - **New**: in Recompiled's wide view four of Shattered Lands' talk faces (the old man in a turban, the red-haired woman, the green reptile, the skull) and
