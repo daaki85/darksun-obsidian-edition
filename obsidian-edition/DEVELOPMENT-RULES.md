@@ -437,6 +437,13 @@ first class's level and primes, the game's way). Checked by the emulator
 menu after CLERIC, DRUID or RANGER, are the kits' ([Where each effect goes](DEVELOPMENT-KITS.md#where-each-effect-goes):
 `PROBE_DUAL_BAN`, `DUAL_SPHERES`, `PROBE_SPHERE` and its `SPHERE_BARRED`).
 
+**The old class rests** (`oldclass.py`, both games, always on). The games ask one routine for a member's level in a class (SL `5D504h`,
+the sequel's `61CACh`): the thief skills, the psionic power check's level, a druid's +2 on saves, the best healer at a rest. It had no
+test for a human's old class. Now places 1 and 2 of a human's sheet count only with a level below place 0's. Without the class it
+returns 0, and 1 for a psionicist, so a resting one's powers work at level 1. `game.class_level` is the same rule, and
+`game.class_asleep` tells it from having no such class. The helpers show the thief skills of anyone with the class, so `stats_head` sends
+six zeros for a resting thief. Tests: `tests/test_oldclass_control.py`, which runs the patched routines in Unicorn.
+
 In Wake of the Ravager (`RULE_DUAL_CLASS` in `RULES_PORTED`) the code is SL's with the sequel's records
 and unsigned jumps: the two portrait menus' test (7926Ch, 7948Bh) and the DUAL window's (94BCCh) are
 `cmp byte [es:bx+1Eh],2`, the primes `cmp byte [es:bx+19h],0Fh` and `...,11h` (94B70h, 94BA5h; the

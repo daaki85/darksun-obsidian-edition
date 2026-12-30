@@ -105,7 +105,9 @@ def run_code(code: bytes, **regs):
     return mu
 
 
-REWRITTEN = {0x8614D, 0x86199}  # (in the healing routine, shorter now: psionicbook's heal reads 48h another way)
+# In the healing routine, shorter now (psionicbook's heal reads 48h another way), and in the level routine, where
+# oldclass.py jumps over it (61D07h: the bytes stay, the table's address after them doesn't)
+REWRITTEN = {0x8614D, 0x86199, 0x61D07}
 
 
 @unittest.skipIf(Uc is None, "needs unicorn")

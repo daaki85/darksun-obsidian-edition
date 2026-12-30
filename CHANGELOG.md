@@ -72,6 +72,25 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
+**An empty page, a plus written twice and a name in one word** (branch `claude/use-window-keys`; issues 1985, 1986, 1987 and 1989, from Codex)
+
+- **Fixed: the game** (both games, #1986): a right-click on an item's open page showed an empty page called UNKNOWN when the item's magic has no text: the
+  Manual of Quickness in Action, the Tome of Understanding, the Storm Ring, El's Drinker, the Belt of Might. It closes the page (`script_item_page`, which did so
+  for things used by a script). Items with a written spell still turn to it.
+- **Fixed: the combat log** (Shattered Lands, #1987): an attack with a weapon whose name has its plus in it wrote it twice, "Bone Gythka +3 +3". No name in Wake of the Ravager has one.
+- **Fixed: a name of the original game** (Wake of the Ravager, #1989): "SkeletonWarrior" is "Skel. Warrior" in the turn box, the Look box and the log. A name has room
+  for 15 letters, so the whole one doesn't fit (`skeleton_warrior`). Those already on the map in a save keep the old name.
+- **Checked** (#1985): U closes the Use window after Tab too since the mend for I (#1975). A test has Tab now.
+  [All four played](playtest/logs/2026-12-30-unknown-page-and-names.md).
+
+**The old class rests, and Computer Control stays on** (both games, branch `claude/computer-control-stays`; Daaki's cards, 2026-12-30)
+
+- **Fixed: a fault of the original games**: a human's old class went on working after a change of class: thief skills, psionic strength, a druid's
+  bonus against fire and lightning, healing at a rest. The games' "level in a class" routine now leaves it out until the new class's level is higher (`oldclass.py`).
+- **Fixed: a fault of the original games**: Computer Control went off when fear, charm, confusion or berserk ended, and in Wake when any effect did.
+  It stays as the player set it (`computercontrol.py`). [Both played in both games](playtest/logs/2026-12-30-old-class-and-computer-control.md). No helper change.
+- Found by reading the findings of [dark-sun-wake-redux](https://github.com/kibertoad/dark-sun-wake-redux), a rebuild of Wake of the Ravager.
+
 **One "Intruders!" at El's temple** (Wake of the Ravager, branch `claude/one-alarm-at-els-temple`; issue 1978, from Codex)
 
 - **Fixed: a fault of the original game**: on the temple's steps the yuan-ti guards shouted "Intruders!" one after another, and every shout

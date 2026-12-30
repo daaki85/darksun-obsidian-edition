@@ -195,12 +195,23 @@ class MirlonTests(unittest.TestCase):
                 with self.subTest(gem=gem, owner=owner):
                     run = self.run_(TALK, **told, has={(-gem, -owner): 1}, full=(0, 1))
                     self.assertEqual((run.has, run.bit(m.GEM_BACK)), ({(-m.GEMS[0], 2): 1}, 1))
-                    self.assertNotIn(m.KEEPS_IT, run.text)
+                    self.assertNotIn(m.TOO_FULL, run.text)
                     run = self.run_(TALK, **told, has={(-gem, -owner): 1}, full=range(4))
                     self.assertEqual((run.has, run.bit(m.GEM_BACK)), ({(-gem, -owner): 1}, 0))
-                    self.assertIn(m.KEEPS_IT, run.text)
+                    self.assertIn(m.TOO_FULL, run.text)
+                    self.assertNotIn(m.GIVES_IT, run.text)
                     again = self.run_(TALK, flags=told["flags"], picks=(m.ASK_GEM,), has=run.has, long=run.vars[10, messengers.LONG])
                     self.assertEqual((again.has, again.bit(m.GEM_BACK)), ({(-m.GEMS[0], 0): 1}, 1))
+
+    def test_the_gem_stolen_and_full_packs(self):
+        """(Codex's, of #1927.) With full packs nothing is said of whether he has it; with room, he says he hasn't."""
+        told = dict(flags=(m.GEM_GIVEN, m.OFFERED), picks=(m.TELL, m.ASK_GEM))
+        run = self.run_(TALK, **told, full=range(4))
+        self.assertTrue(run.text.strip().endswith(m.TOO_FULL))
+        self.assertNotIn(m.GIVES_IT, run.text)
+        self.assertNotIn(m.HASNT_IT, run.text)
+        self.assertEqual((run.has, run.bit(m.GEM_BACK)), ({}, 0))
+        self.assertIn(m.HASNT_IT, self.run_(TALK, **told).text)
 
     def test_once_he_knows(self):
         knows = dict(long=1 << 16 + m.MOURNED[1])
@@ -250,7 +261,7 @@ class MirlonTests(unittest.TestCase):
         self.assertFalse({m.MOURNED, m.GEM_BACK} & theirs)
 
     def test_lines_fit(self):
-        for line in (m.AFTER, m.GIVES_IT, m.KEEPS_IT, m.HASNT_IT, m.NO_BRIBE, m.SEMYON_WAS, m.SEMYON_BACK, m.SEMYON_GONE):
+        for line in (m.AFTER, m.GIVES_IT, m.TOO_FULL, m.HASNT_IT, m.NO_BRIBE, m.SEMYON_WAS, m.SEMYON_BACK, m.SEMYON_GONE):
             self.assertLessEqual(len(line), 170)
             self.assertTrue(line.isascii())
         self.assertRegex(m.ASK_GEM, r"^  \S.{0,45}$")

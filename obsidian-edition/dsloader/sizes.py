@@ -65,14 +65,14 @@ RAV_NAMES: Dict[str, str] = {
     "Giant Skeleton": "L", "Giant Snake": "L", "Great Feyr": "L", "Psurlon": "L", "Feyr": "S",
     "Female Hlfgnt": "L", "Int. Devourer": "T", "Int.Devourer": "T", "Aurumvorax": "S",
     # (man-sized as the books have them, the table's default made sure: CREATURES.md marks the rest "?")
-    "Yuan-ti": "M", "Mind Flayer": "M", "Mindflayer": "M", "SkeletonWarrior": "M", "Revenant": "M", "Shadow": "M",
+    "Yuan-ti": "M", "Mind Flayer": "M", "Mindflayer": "M", "Skel. Warrior": "M", "Revenant": "M", "Shadow": "M",
 }
 RAV_UNSURE = frozenset(("Air Drake", "Earth Drake", "Fire Drake", "Gr. Fire Elem", "Grt Air Elem", "Grt Earth Elem",
                         "Grt Fire Elem", "Grtr Water Elem", "Beasthead Giant", "Giant Snake", "Great Feyr"))
 RAV_SPELLS = {2: "Charm Person", 30: "Hold Person", 136: "Hold Person"}  # (the sequel's numbers: no Charm Person or Mammal)
 RAV_SHILLELAGH_TYPE, RAV_HAMMER_TYPE = 90, 95  # (the sequel's item types: Shillelagh, Spirit hammer)
-# what an older save still calls a creature the Loader has renamed since (icons.mended_names, ravobjects.great_feyr)
-EARLIER = {"Greater Feyr": "Great Feyr", "Wagon Guard": "Magera Guard"}
+# what an older save still calls a creature the Loader has renamed since (icons.mended_names, ravobjects.great_feyr, skeleton_warrior)
+EARLIER = {"Greater Feyr": "Great Feyr", "Wagon Guard": "Magera Guard", "SkeletonWarrior": "Skel. Warrior"}
 TABLE = NAMES  # (the names' table in force: RAV_NAMES while the sequel's dice log is attached)
 
 

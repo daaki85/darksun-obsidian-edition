@@ -571,7 +571,7 @@ Some of them turn up late, or only for a while:
 | ![](docs/creatures/ravager/shadow-undead.png) | Shadow | M | no: nothing to tangle | redrawn | nothing |
 | ![](docs/creatures/ravager/shambling-mound-monster.png) | Shambling Mound | L | no: too big | redrawn | nothing |
 | ![](docs/creatures/ravager/silvan-monster.png) | Silvan | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/skeletonwarrior-undead.png) | SkeletonWarrior | M | yes | redrawn | Chain Armor (chest); some also: Metal Long Sword, Obsidian Long Sword +2 |
+| ![](docs/creatures/ravager/skel-warrior-undead.png) | Skel. Warrior | M | yes | redrawn | Chain Armor (chest); some also: Metal Long Sword, Obsidian Long Sword +2 |
 | ![](docs/creatures/ravager/snappersaw-monster.png) | Snappersaw | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/solurnis-yuan-ti.png) | Solurnis | M ? | yes | redrawn | Staff of Paralysis +2, Agafari Sage +1, Lantern of Continual Darkness, One-use Scroll (Death Spell), Spellbook (Cloud Kill), Book |
 | ![](docs/creatures/ravager/soulshard-undead.png) | Soulshard | M ? | yes | redrawn | nothing |

@@ -1575,6 +1575,12 @@ class SaveTests(unittest.TestCase):
         log.guest.mem[at + 2] = 15  # (back before it held: nothing)
         self.assertEqual(log.ability_changes(), [])
 
+    def test_a_name_with_its_plus_has_it_once(self):  # (#1987)
+        for name, plus, want in (("Gythka +3", 3, "Bone Gythka +3"), ("Gythka", 3, "Bone Gythka +3"), ("Gythka", 0, "Bone Gythka"),
+                                 ("Gythka +3", 1, "Bone Gythka +3 +1"), ("Gythka", -1, "Bone Gythka -1")):
+            weapon = game.Weapon(name, 2, 4, 0, plus, game.MATERIALS.index("Bone"), False)
+            self.assertEqual(game.GameData.weapon_name(None, weapon), want)
+
     def test_psionic_names(self):
         log = make_game()
         m = log.guest.mem

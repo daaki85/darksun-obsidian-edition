@@ -240,6 +240,7 @@ def rav_creatures(chunks, mod=None) -> List[RavCreature]:
     without; the sequel's party left out; people first, then by name."""
     from . import dataitems, ravager, ravobjects
     chunks = {**chunks, **ravobjects.great_feyr(chunks)}
+    chunks.update(ravobjects.skeleton_warrior(chunks))
     mod = mod if mod is not None else chunks
     name_at = ravager.creature_field(game.CREATURE_NAME)
     race_at = ravager.sheet_field(game.SHEET_RACE)
