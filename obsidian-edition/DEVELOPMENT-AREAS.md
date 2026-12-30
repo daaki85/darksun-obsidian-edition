@@ -1350,6 +1350,11 @@ game does at a way out (SL GPL 60 at 0A0Eh: the words, then command 38h). The
 rows inside run on yes, and those after `else` on no. In JSON the question is
 the branch's `"ask"`, in place of `if` and `unless`.
 
+On a walked place, the game runs the script at **every square** the leader steps on inside its box (SL caller 20087h), so a No was followed by the same
+question a step later (issue 2007). For a question with no `else`, `areastory.py` lays the box out empty once it is asked (command 6Ah with size 0) and
+puts boxes of one square around it, whose script lays the whole box again: the question comes once a visit (`asks_again`, `Story.round`).
+Of two boxes on a square, the first found wins. A save keeps the boxes as they stand. Each such question takes up to 4 more boxes (`arealimits.py`).
+
 In JSON, a flag condition uses its name as the value of `if` or `unless`.
 Actions run in order. Each is an object with one key, such as
 `{"set":"The watch"}`, `{"leave":true}` or `{"move":[2,61,60]}`.

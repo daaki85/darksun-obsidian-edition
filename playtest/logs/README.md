@@ -1233,3 +1233,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-lifelike-light.md) | Walls stop the light, and the ground has slopes: both games on Recompiled |
 | [2026-12-30](2026-12-30-joined-3-0-6.md) | The joined 3.0.6 build: a fight in each game, then the new light by night |
 | [2026-12-30](2026-12-30-fan-book-talks.md) | Seven more talks on the Isles and in Draj, and the second way to unmask Dirssa |
+| [2026-12-30](2026-12-30-questions-once.md) | Questions asked twice after No (Draj), Wake's log and a caster who cast nothing, hit points back over a rest, and a lost fight's fade |

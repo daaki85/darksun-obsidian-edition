@@ -799,6 +799,13 @@ def stops_party(node):
     return once or any("ask" in n or any("rest" in a for a in n.get("actions", []) if isinstance(a, dict)) for n in nodes)
 
 
+def asks_again(node):
+    """Whether NODE, a walk trigger, puts a question on more than one square, a No to which changes nothing: it would
+    come again at the next step (Story.walked)."""
+    w, h = node["rect"][2:]
+    return w * h > 1 and any("ask" in n and not n.get("else") for n in branches(node))
+
+
 def spends_fight(node):
     """Whether NODE starts a fight on a way through it that sets a flag, or one that a flag set anywhere in it stops the next time."""
     acts = [a for n in (node, *branches(node)) for a in n.get("actions", []) if isinstance(a, dict)]
@@ -1023,6 +1030,7 @@ class Story:
         self.bound = {}  # ... and the stats laid over those when the face-binder holds it (reveal-bound)
         self.forms = {}  # (figure or form, disguise) -> the object made for it, shared by every reveal
         self.talk_face = None  # the speaker's portrait while a talk is built (messages restore it)
+        self.asked = None  # ... the boxes that a walk trigger's question lays out, and their script (walked)
         self.dying = None  # whose "killed" is being built: a fight it starts is the others'
         self.under_attack = None  # whose "attacked" or "killed" is being built: a reveal there changes at once
         self.members = []  # member tests waiting for condition() to walk the party
@@ -1135,6 +1143,54 @@ class Story:
             obj, reach = args
             self.sights.setdefault(-obj, []).append((kind, 1, index, obj, reach))
         self.append(hook)
+        return index
+
+    def walked(self, trigger):
+        """A trigger's box and its script. The game runs a box at every square of it that the leader steps on, so a
+        question on more than one square came again at the next step after a No (Draj's market grate, issue 2007; the
+        sequel's Alliance stairs did it too). Now it is asked once a visit: the script that asks lays the box out empty
+        (0 by 0 squares), and sets boxes on the squares round it that lay it out whole again. A box laid at another's
+        corner takes its place in the game's list (SL CEC0h), so nothing piles up, the state is in the game's saves,
+        and a save made here before has it too, from the first question on."""
+        x, y, w, h = rect = trigger["rect"]
+        script, self.asked = kalzith._Script(), None
+        if asks_again(trigger):
+            whole = kalzith._Script()
+            command(whole, 0x6a, *rect, 1, 0, 0)  # (the number of the script that asks is put in below)
+            again = self.routine(whole, f"6a {x} {y} {w} {h} again")
+            self.asked = [(x, y, 0, 0), *self.round(rect)], again
+        try:
+            self.walk(script, trigger)
+        finally:
+            asked, self.asked = self.asked, None
+        index = self.register(script, 0x6a, *rect)
+        if asked:
+            whole = kalzith._Script()
+            command(whole, 0x6a, *rect, 1, index, 0)
+            self.chunks["GPL ", again] = b"\x19" + whole.bytes(base=1)
+
+    def round(self, rect):
+        """The squares round RECT, as boxes one square wide, but for those of the map's other boxes: the game runs the
+        first box it finds on a square, so one of these must not hide another trigger or a way out."""
+        x, y, w, h = rect
+        others = [t["rect"] for t in self.layout.get("triggers", []) if t["rect"] != rect]
+        others += [door["outside" if door["from"] == self.layout["area"] else "inside"] for door in areas.doors(self.layout)]
+        ops = gpl.decode(self.chunks[self.master], b"") if self.master in self.chunks else []
+        others += [[a[1] for a in op.args[:4]] for op in gpl.walk(ops) if op.code == 0x6a and all(a[0] == "n" for a in op.args[:4])]
+        taken = lambda c, r: any(a <= c < a + m and b <= r < b + n for a, b, m, n in others)
+        boxes = []
+        for line in ([(c, y - 1) for c in range(x - 1, x + w + 1)], [(c, y + h) for c in range(x - 1, x + w + 1)],
+                     [(x - 1, r) for r in range(y, y + h)], [(x + w, r) for r in range(y, y + h)]):
+            run = None
+            for c, r in line:
+                if not (0 <= c < areas.COLS and 0 <= r < areas.ROWS) or taken(c, r):
+                    run = None
+                elif run is None:
+                    run = [c, r, 1, 1]
+                    boxes.append(run)
+                else:
+                    run[2], run[3] = c - run[0] + 1, r - run[1] + 1
+        return boxes
 
     def append(self, hook):
         """A command for the area's own script, put there once the whole story is built."""
@@ -1718,6 +1774,10 @@ class Story:
                 test = (self.question(script, value["ask"], "rect" in node) if "ask" in value else
                         self.condition(value, "rect" in node, script))
                 otherwise = value.get("else")
+                if "ask" in value and not otherwise and self.asked:
+                    boxes, again = self.asked
+                    for box in boxes:
+                        command(script, 0x6a, *box, 1, again, 0)
                 # A branch of a walk trigger is still a walk trigger: its message clears the face too.
                 walk = {"rect": node["rect"]} if "rect" in node else {}
                 script.when(test, lambda: self.actions(script, {**value, **walk}, actor, search=search),
@@ -2927,9 +2987,7 @@ class Story:
             areas.square(x, y)
             areas.number(w, 1, areas.COLS-x)
             areas.number(h, 1, areas.ROWS-y)
-            script = kalzith._Script()
-            self.walk(script, trigger)
-            self.register(script, 0x6a, x, y, w, h)
+            self.walked(trigger)
         for actor, obj in events:
             if "sight" in actor:
                 self.sight(actor, obj)
