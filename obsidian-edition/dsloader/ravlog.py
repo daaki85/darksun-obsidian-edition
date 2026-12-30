@@ -1521,7 +1521,7 @@ class RavGameData(game.GameData):
                       and caster_sheet[game.SHEET_CLASSES + p] in SPOOK_CLASSES]
             penalty = -min(game.SPOOK_MOST, max(levels, default=0) // 2)
             if penalty:
-                out.append((penalty, "Spook, the caster's levels"))
+                out.append((penalty, "Spook (the caster's levels)"))
         if spell == ravpriest.STARS and self.rules & game.RULE_NEW_SPELLS:  # (the same)
             out.append((ravpriest.STARS_SAVE, "Shooting Stars"))
         drained = self._first_effect(target, LIFE_DRAINED)
@@ -1547,7 +1547,7 @@ class RavGameData(game.GameData):
         if BLESSED in mine:
             out.append((1, "Blessed"))
         if PROT_EVIL in mine and len(caster_sheet) > 0x14 and caster_sheet[0x14] in game.EVIL_ALIGNMENTS:
-            out.append((2, "Protected vs Evil, an evil caster"))
+            out.append((2, "Protected vs Evil (an evil caster)"))
         for bit, eid, amount, why in PROT_KINDS:
             if kinds & bit and eid in mine:
                 out.append((amount, why))
@@ -1556,7 +1556,7 @@ class RavGameData(game.GameData):
         if PRAYER in mine:
             prayer = self._first_effect(target, PRAYER)
             same = prayer is not None and self._side(struct.unpack_from("<h", prayer, 2)[0]) == self._side(target)
-            out.append((1 if same else -1, "Prayer, " + ("its caster's side" if same else "the other side's")))
+            out.append((1 if same else -1, "Prayer"))
         if caster is not None and 0 <= caster < 0x30 and self.spell_range(spell) <= UNSEEN_RANGE:
             undead = len(caster_sheet) > 0x12 and caster_sheet[0x12] == UNDEAD_RACE
             if BLIND in theirs:

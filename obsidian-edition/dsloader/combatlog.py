@@ -140,7 +140,7 @@ SAVE = re.compile(r"(?P<who>.+?)'s saving throw vs (?P<what>.+?): d20 = (?P<d20>
                   r"(?:, needs (?P<need>-?\d+))?(?: \([^)]*\))? -> (?P<result>\w+)")
 RESIST = re.compile(r"(?P<who>.+?) magic resistance (?P<pct>\d+)% vs (?P<what>.+?): d100 = (?P<roll>\d+) -> "
                     r"(?P<result>.+)")
-DAMAGE_ROLL = re.compile(r"(?P<what>.+?) damage: (?P<dice>\S+) = (?:\[[^\]]*\](?: [+-]\s?\d+)? = )?(?P<total>\d+)")
+DAMAGE_ROLL = re.compile(r"(?P<what>.+?) damage: (?P<dice>\S+) = (?:\[[^\]]*\][^=]*= )?(?P<total>\d+)")
 PERCENT = re.compile(r"(?P<what>.+?): (?:d100|(?<=uses Night Vision: )d20) = (?P<roll>\d+), needs (?P<need>-?\d+) or less.*-> (?P<result>.+)")
 ROUND = re.compile(r"Round (?P<n>\d+)")
 ROUND_PASSED = re.compile(r"(?P<rounds>Rounds? \d+(?:-\d+)?) (?:go|goes) by at once: (?P<reason>.+)")
@@ -174,8 +174,8 @@ def shorten(line: str, level: str) -> Optional[str]:
         return f"{m.group('who')} {m.group('n')}" + (f" ({said})" if said else "")
     if level == DETAIL:
         return text
-    if line.startswith("    ") or text.startswith("Initiative"):
-        return None
+    if line.startswith("    ") or text.startswith("Initiative") or text.endswith(" is already dead -> unaffected"):
+        return None  # (the last a save rolled for the dead: nothing came of it)
     spray = prismatic.short(text)
     if spray:
         return spray

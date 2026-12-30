@@ -1113,6 +1113,23 @@ class SaveTests(unittest.TestCase):
                               parent_code=dicelog.SPELL_DAMAGE_RETURN) for f in (3, 5)]
                 self.assertEqual(sum((log.describe(d) for d in dice), []), [want])
 
+    def test_prayer_on_a_spells_caster(self):
+        """A Prayer on the caster is in a spell's damage, before a save halves it (a Fireball "27" took 14 saved, a
+        Lightning Bolt "22" took 23): the caster's, not the target's; none known without the cast seen."""
+        log = make_game()
+        self.damage_formula(log, FIREBALL, 0x01, 0x17, 0x08)
+        dice = [entry(raw_for(f, 8), dicelog.DICE_SITE, words(0, 0, 2, 8), words(0, 0, FIREBALL, 9),
+                      parent_code=dicelog.SPELL_DAMAGE_RETURN) for f in (3, 5)]
+        cast = entry(FIREBALL, frame=words(0, 0, 0, 0x29, FIREBALL), kind=dicelog.KIND_CAST)
+        for seen, owner, caster, want in ((True, 0, 0, "+1 +1 Prayer = 10"), (True, 0, 0x29, "+1 -1 Prayer = 8"),
+                                          (True, 0x29, 0, "+1 = 9"), (False, 0, 0, "+1 = 9")):
+            with self.subTest(seen=seen, owner=owner, caster=caster):
+                set_effects(log, [(owner, caster, game.EFFECT_PRAYER)])
+                log._cast = (None, None)
+                if seen:
+                    log.describe(cast)
+                self.assertEqual(sum((log.describe(d) for d in dice), []), [f"Fireball damage: 2d8 = [3 + 5] {want}"])
+
     def test_missile_damage(self):
         """Flame Arrow, Minute Meteors, Magic Missile: rolled behind the overlay manager, with
         the spell in the dice routine's own arguments; the steps come from the dice."""
@@ -1788,7 +1805,7 @@ class SaveTests(unittest.TestCase):
     def test_a_hits_hp_taken_late(self):
         """A busy machine: the game takes a hit's HP off later than HIT_WAIT, the turn still the
         attacker's. No "takes none of the 17 damage" before its "(-17)" (seen twice, 2026-12-24). One
-        that never takes any is said once the turn has passed, or after HIT_WAIT_MOST."""
+        that never takes any is said once the turn has passed, or after HIT_WAIT_UNKNOWN (HIT_WAIT_MOST when it is known why)."""
         log = make_game()
         m = log.guest.mem
         stalker = CREATURES + STALKER * game.CREATURE_SIZE
@@ -1804,8 +1821,16 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.hp_changes(60.0), [])
         none = ["  Mountain Stalker takes none of the 9 damage: a protection or resistance took it"]
         log._hit(STALKER, 9, 70.0)
-        self.assertEqual(log.hp_changes(69.9 + dicelog.HIT_WAIT_MOST), [])
-        self.assertEqual(log.hp_changes(70.0 + dicelog.HIT_WAIT_MOST), none)
+        self.assertEqual(log.hp_changes(69.9 + dicelog.HIT_WAIT_UNKNOWN), [])
+        self.assertEqual(log.hp_changes(70.0 + dicelog.HIT_WAIT_UNKNOWN), none)
+        log._hit(STALKER, 9, 170.0)  # (the turn passed)
+        turn[0] = 3
+        self.assertEqual(log.hp_changes(170.0 + dicelog.HIT_WAIT), none)
+        log._weapon_reason = lambda index: "immune to crushing"
+        log._hit(STALKER, 9, 270.0)
+        self.assertEqual(log.hp_changes(269.9 + dicelog.HIT_WAIT_MOST), [])
+        self.assertEqual(log.hp_changes(270.0 + dicelog.HIT_WAIT_MOST),
+                         ["  Mountain Stalker takes none of the 9 damage: immune to crushing"])
 
     def test_charges(self):
         """A negative duration unit: the effect lasts that many uses (Stoneskin: 1 a level + 1d4)."""

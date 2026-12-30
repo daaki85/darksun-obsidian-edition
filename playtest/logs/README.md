@@ -1227,3 +1227,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-stuck-talks.md) | Two talks with no reply left that lock the game: Asim Drac, Kalinin |
 | [2026-12-30](2026-12-30-gifts-leave-the-pack.md) | Abelard's orange leaves the pack, a saved one gets its icon back, and gifts laid down in Shattered Lands without a copy |
 | [2026-12-30](2026-12-30-log-purchases.md) | The combat log's line for a purchase, both games on DOSBox and Recompiled |
+| [2026-12-30](2026-12-30-small-log-finds.md) | Small faults in the combat log: cones on empty ground, Prayer in a spell's damage, saves of the dead, a blow on a very slow computer, both games |

@@ -10,7 +10,7 @@ from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import aoo, combatlog, deathrules, game, psiblast
+from dsloader import aoo, combatlog, deathrules, game, kalzith, psiblast
 from test_dicelog import CREATURES, HDR, SHEETS, make_game
 
 OVER = 1900  # (a free place in the stand-in's header)
@@ -374,6 +374,24 @@ class RaisingTests(Case):
             self.rules.raising.rolled = 5
             self.raise_up(hp=40)
             self.assertEqual((self.state(0)[0], self.most(0), self.weak), (36, 36, []))
+
+
+class DeadSavesTests(Case):
+    def test_a_save_rolled_for_the_dead(self):
+        """A trap's Fireball over a dead member: "failed: full damage, 29", and no HP to lose (Codex, 2026-12-30)."""
+        for sequel in (False, True):
+            with self.subTest(sequel=sequel), mock.patch.object(type(self.gd), "sequel", sequel), \
+                    mock.patch.object(kalzith, "DEAD_STATUS", (4, 7) if sequel else (4, 5)):
+                line = lambda: self.log._save_line(0, 0x3F, 27, 5, 3, 9, 11)
+                self.log.deaths = self.rules
+                self.assertIn("-> failed", line())
+                self.put(0, hp=0, status=kalzith.DEAD_STATUS[1])
+                self.assertIn("-> failed", line())  # (this very spell may be what killed: not known dead before it)
+                self.tick()
+                self.assertTrue(line().endswith(": Dag is already dead -> unaffected"), line())
+                self.put(0, hp=5, status=game.STATUS_OKAY)
+                self.tick()
+                self.assertIn("-> failed", line())
 
 
 class WeaknessTests(Case):

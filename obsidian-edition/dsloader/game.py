@@ -2219,7 +2219,7 @@ class GameData:
             rogue = not shinobi and kits.rogue_casts(thief, bool(self.rules & RULE_ADND_TABLES), wizard)
             penalty = kits.spook_penalty(preserver, thief if shinobi else 0, thief if rogue else 0)
             if penalty:
-                out.append((penalty, "Spook, the caster's levels"))
+                out.append((penalty, "Spook (the caster's levels)"))
         if EFFECT_SPIRIT_ARMOR in mine and save != PPD_SAVE:
             out.append((3, EFFECT_NAMES[EFFECT_SPIRIT_ARMOR]))
         if EFFECT_BARKSKIN in mine:
@@ -2243,7 +2243,7 @@ class GameData:
         if prayer is not None:
             source = self.combatant_creature(prayer.caster)
             same = source is not None and self.creature(source)[CREATURE_SIDE] == creature[CREATURE_SIDE]
-            out.append((1 if same else -1, "Prayer, " + ("its caster's side" if same else "the other side's")))
+            out.append((1 if same else -1, "Prayer"))
         if not area and caster != target:
             undead_caster = len(caster_sheet) >= SHEET_SIZE and caster_sheet[SHEET_RACE] == UNDEAD
             if EFFECT_BLIND in theirs:

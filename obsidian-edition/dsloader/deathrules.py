@@ -538,12 +538,14 @@ class Rules:
         self.bleeding = Bleeding(float_)
         self.raising = Raising(rng)
         self.weakness = Weakness()
+        self.dead: Set[int] = set()  # members dead at the last pass
         self._clock: Optional[int] = None
 
     def clear(self) -> None:
         self.bleeding.clear()
         self.raising.clear()
         self.weakness.clear()
+        self.dead.clear()
 
     def tick(self, gd, tsr_hdr: Optional[int], loading: bool, spell: Optional[int]) -> List[str]:
         if gd is None or tsr_hdr is None:
@@ -555,6 +557,7 @@ class Rules:
             self.clear()
             return []
         party = members(gd)
+        self.dead = {member for member, who in party.items() if who.status == kalzith.DEAD_STATUS[1]}
         out = self.raising.tick(gd, party, spell) + self.weakness.tick(gd, party)
         if gd.in_combat():
             out += self.bleeding.tick(gd, tsr_hdr, party)
