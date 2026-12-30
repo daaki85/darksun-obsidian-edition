@@ -131,16 +131,17 @@ def target(area: str, col, row, sequel: bool):
 def add_script(gm: Game) -> bool:
     """The tool's own scripts (GPL OWN: 19h, exit and room for a jump) put in the Loader's script copy, as start.sh
     and ravstart.sh do once the copy is made: the game reads the copy's index once, at its start, so a script added
-    later isn't found. False if they are there already."""
+    later isn't found. False if they are there already, with all their room."""
     path = os.path.join(MOD, 'dos', gm.copy)
     if not os.path.exists(path):
         return False
     data = open(path, 'rb').read()
     chunks = gff.read_gff(data)
-    if all(('GPL ', n) in chunks for n in OWN):
+    blank = bytes([BEGIN]) + EXIT + bytes(ROOM - 2)
+    if all(len(chunks.get(('GPL ', n), b'')) >= len(blank) for n in OWN):     # (an older copy's had room for 32 bytes)
         return False
     for n in OWN:
-        chunks[('GPL ', n)] = bytes([BEGIN]) + EXIT + bytes(ROOM - 2)
+        chunks[('GPL ', n)] = blank
     gff.write_atomic(path, gff.write_gff(data, chunks))
     open(turn_file(gm), 'w').write(str(len(OWN) - 1))
     return True
