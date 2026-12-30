@@ -817,8 +817,13 @@ within two seconds of its last text. Only a new record in the party's lists
 counts. In Shattered Lands, GPL 8 leaves the small gem (object 1500) on the
 ground. Its search line names the searcher. The watch recognises this gem
 even outside dialogue, so whoever takes it later gets the receipt.
-The watch ignores purchases when the purse falls, replacements for broken weapons, items made by spells and transfers
-it can match. A stack growing in place or an item gone before the next look
+Replacements for broken weapons, items made by spells and transfers it can match get no line.
+
+A purchase gets its line from `purchases.py`, run on every pass just before the watch. With the shop's screen in front (`sell.shop_in_front`: the
+shop's flag is 1 in a talk too), it reads the thing on the pointer (thing 523's item: `covered.held_item`), then the money. The game takes
+the money first, then hands the thing over. The money down and a new thing on the pointer, or in the packs if it was put down at once, is a
+purchase. The price is what the money fell by. The money it was told by is the watch's too, so a sale in the same second keeps its line.
+A stack growing in place or an item gone before the next look
 cannot be seen this way.
 
 Every place the game deletes an item goes through A0:1CD6h. Its ten callers:

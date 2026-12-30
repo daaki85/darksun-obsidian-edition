@@ -66,6 +66,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
+**The combat log tells what you buy** (both games, branch `claude/log-purchases`; Daaki's card, 2026-12-30; for the release after 3.0.5)
+
+- **New**: a line for each purchase beside the one for a sale: "Gerakis buys Leather Cloak for 24 ceramic pieces". The price is what was paid. Prices, goods and money
+  don't change.
+- **Dev**: `purchases.py`, `tests/test_purchases.py`; no helper changes. [Played in both games](playtest/logs/2026-12-30-log-purchases.md).
+
 **A click in a shop buys what it shows** (both games, branch `claude/shop-shelf-order`; found in play, no issue)
 
 - **Fixed: the game's shops**: a click could pay for the thing shown and hand over another: 24 for a scroll worth 3,000, or 1,512 for a staff sling worth 2. An open

@@ -3909,6 +3909,10 @@ class DiceLog:
         except (struct.error, IndexError, ValueError, game.TableGone):  # (half read: the next look)
             pass
 
+    def _buy_pass(self, now: float) -> List[str]:
+        """A purchase told as it is made (purchases.py): every pass, for the price is what the money falls by."""
+        return self.itemwatch.bought(self.game, now) if self.game is not None else []
+
     def _map_loads(self) -> bool:
         """The game is reading a map in, for a way out or a saved game: the party's records hold an older
         copy of it for a while, which is no news."""
@@ -6857,6 +6861,7 @@ DiceLog.PASS = (
     #  nothing at the gate: dressed late, Gerakis stood there stock till "Step forward". The sequel's
     #  dressing never waited: ravlog's "dress")
     PassStep("dress", lambda log, now, loading: log._dress_now(now), says=False),
+    PassStep("purchases", lambda log, now, loading: log._buy_pass(now), LOADED),
     PassStep("itemwatch", lambda log, now, loading: log._items_pass(now), LOADED),
     PassStep("scroll", lambda log, now, loading: log._scroll(), says=False),
     PassStep("usable_key", lambda log, now, loading: log._usable_key(now), says=False, quiet=True),
