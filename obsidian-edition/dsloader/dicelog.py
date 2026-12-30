@@ -6318,7 +6318,7 @@ class DiceLog:
             self._spell_cast(self.game.barrier(spell, target), now)
         needed = e.parent_locals[0x28 - 1]
         index = e.parent_local(-6)
-        pending = self._flush_spell(spell)
+        pending = self._flush_spell(self.game.barrier(spell, target))
         if natural == 1:
             return pending + [self._save_line(target, caster, spell, index, natural, None, needed)]
         self._save_rolls[(e.ss, e.parent_bp)] = natural
@@ -6339,7 +6339,7 @@ class DiceLog:
         spell, target, caster = e.arg(0x0A), e.arg(6), e.arg(8)
         spell = self._npp_save(spell, e.frame)
         self._unreached.rolled(spell)
-        return self._flush_spell(spell) + [
+        return self._flush_spell(self.game.barrier(spell, target)) + [
             self._save_line(target, caster, spell, e.local(-6), natural, total, needed)]
 
     def _dispel(self, e: Entry, roll: int) -> List[str]:
@@ -6545,6 +6545,7 @@ class DiceLog:
         """The d100 the game rolls against a target's magic resistance before its saving throw (LEVEL
         the cast's)."""
         g = self.game
+        spell = g.barrier(spell, target)
         resistance = g.magic_resistance(target) or 0
         how = []
         if g.wears_type(g.combatant_creature(target), game.MR_AMULET_TYPE, NECK_SLOT):  # (DSCLOG's AMULET_MR)

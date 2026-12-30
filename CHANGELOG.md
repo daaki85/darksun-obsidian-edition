@@ -61,6 +61,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
+**A press on the combat log, and Prismatic Sphere's name** (branch `claude/log-press-and-sphere`; Recompiled's issue 497 and issue 1939)
+
+- **Fixed: DSCLOG2** (Wake of the Ravager): on a slow computer a press on the combat log could walk the party there, or spend movement in a fight. The
+  helper kept the press from the game only when the map had been drawn within the last tenth of a second. It now asks the game whether a window
+  is up (`SHARED_map_open`, as F5 since 1915). A press while a saved game loads still changes nothing (908). In Shattered Lands the log
+  kept every press before too.
+- **Fixed: the combat log** (Wake of the Ravager): the magic resistance roll against Prismatic Sphere said Prismatic Wall, whose spell the sphere casts.
+
 **A reward for telling Semyon about Thornwall** (Shattered Lands, branch `claude/semyon-thornwall-reward`; Daaki's ask)
 
 - **New**: once a party member carries Thornwall, telling Semyon in the slave pens pays each member 250 experience points, with the sound of a

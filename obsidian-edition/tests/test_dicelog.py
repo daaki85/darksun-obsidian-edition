@@ -2267,6 +2267,15 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.flush(2.5),
                          ["Mountain Stalker magic resistance 50% vs Fireball: d100 = 40 -> resisted"])
 
+    def test_magic_resistance_names_the_barrier(self):
+        """Prismatic Sphere casts Prismatic Wall's spell: the resistance line said Wall and the save after it Sphere (#1939)."""
+        log = make_game()
+        log.game.magic_resistance = lambda target: 25
+        log.game.barrier = lambda spell, target: 109 if (spell, target) == (100, 0x29) else spell
+        log.game.spell_name = {100: "Prismatic Wall", 109: "Prismatic Sphere"}.get
+        self.assertIn("magic resistance 25% vs Prismatic Sphere: d100 = 51 -> not resisted", log._magic_resistance(0x29, 100, 51)[0])
+        self.assertIn("vs Prismatic Wall:", log._magic_resistance(0x2A, 100, 51)[0])
+
     def test_amulet_of_magic_resistance(self):
         """The Amulet of Magic Resistance at the target's neck: its 15% in the line (AMULET_MR)."""
         log = make_game()

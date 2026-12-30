@@ -26145,6 +26145,12 @@ panel_event:
         pop cx
         jae .ret
         mov word [cs:panel_held], 1
+        push ax                         ; (a saved game loading: its picture is up, the panel unseen, though the game's words
+        call bios_now                   ;   are the map's. A press there changed the panel's size (#908): kept from the game
+        sub ax, [cs:map_tick]           ;   alone, not told to the Loader. No pass of the map takes a second)
+        cmp ax, 18
+        pop ax
+        ja .held
         mov [cs:panel_hx], cx
         mov [cs:panel_hy], dx
         inc word [cs:panel_hits]
@@ -26155,29 +26161,16 @@ panel_event:
         and bx, ~1
 .ret:   ret
 
-; PANEL_HERE: ZF set if the panel is on screen over the map (PANEL_SHOWN, ON_MAP) and the map's main loop
-; has run in the last L_FRESH ticks (MAP_TICK, as L_ON_MAP's), for a press on it: a saved game loading keeps
-; SCREEN_IS the map's and PANEL_SHOWN set while its picture is up and the panel unseen, and a click there on
-; + or - changed the panel's size (issue #908). Not SL's PANEL_LIVE page test (the page on show the one the
-; panel was last drawn into): with a window ON_MAP is already clear, and on the map the test could only keep
-; L and a click from a panel on screen (the owner's report in DOSBox-X: L didn't hide it, clicks went to the
-; game). Registers kept.
+; PANEL_HERE: ZF set if the panel is on screen over the map (PANEL_SHOWN, MAP_OPEN), for a press on it. Not by how long ago the
+; map's loop ran: with the computer busy a pass takes longer than L_FRESH, and the press walked the party (Recompiled's #497).
+; Not SL's PANEL_LIVE page test (the page on show the one the panel was last drawn into): with a window ON_MAP is already
+; clear, and on the map the test could only keep L and a click from a panel on screen (the owner's report in DOSBox-X: L
+; didn't hide it, clicks went to the game). Registers kept.
 panel_here:
-        cmp byte [cs:panel_shown], 0
-        je .no
-        push ax
-        push es
-        xor ax, ax
-        mov es, ax
-        mov ax, [es:0x46C]
-        sub ax, [cs:map_tick]
-        pop es
-        cmp ax, L_FRESH
-        pop ax
-        ja .no
-        jmp on_map
-.no:    cmp sp, 0                       ; (ZF clear)
-        ret
+        cmp byte [cs:panel_shown], 1    ; (0 or 1)
+        jne .ret
+        call map_open
+.ret:   ret
 
 ; PANEL_DRAW: the picture into the page on show, a plane at a time (DS the game's; registers kept)
 panel_draw:
