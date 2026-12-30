@@ -6,7 +6,7 @@ import struct
 import unittest
 import wave
 
-from dsloader import gff, gpl, sounds
+from dsloader import gamepatch, gff, gpl, sounds
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
 RESOURCE = os.path.join(os.path.dirname(GPLDATA), "RESOURCE.GFF") if GPLDATA else None
@@ -40,6 +40,34 @@ class ChunkTests(unittest.TestCase):
                 w.setnchannels(2), w.setsampwidth(1), w.setframerate(8000), w.writeframes(b"\x80" * 8)
             with self.assertRaises(ValueError):
                 sounds.read_wav(os.path.join(folder, "x.wav"))
+
+
+def priorities(program: bytes, header: int, table: int, count: int, at: int) -> list:
+    """Each digital sound's priority in PROGRAM: the byte AT of the descriptor its entry of TABLE (kind, far pointer) names."""
+    found = []
+    for n in range(count):
+        kind, offset, segment = struct.unpack_from("<HHH", program, table + 6 * n)
+        assert kind >> 8 == 5, n
+        found.append(program[header + segment * 16 + offset + at])
+    return found
+
+
+@unittest.skipUnless(GPLDATA, "DSUN_GPLDATA (the game's files) not given")
+class QuestSoundTests(unittest.TestCase):
+    """The sound of a quest's experience is never skipped for one already playing (the arena's crowd)."""
+
+    def test_nothing_outranks_it(self):
+        with open(os.path.join(os.path.dirname(GPLDATA), "DSUN.EXE"), "rb") as f:
+            stock = f.read()
+        before, after = (priorities(program, 0x5400, 0x40622, 131, 6) for program in (stock, gamepatch.patched(stock)))
+        self.assertLess(before[53], before[58])  # (58: the crowd's loop)
+        self.assertEqual(after[53], max(after))
+        self.assertEqual([n for n in range(131) if before[n] != after[n]], [53])
+
+    @unittest.skipUnless(WOTR, "DSUN_WOTR (the sequel's folder) not given")
+    def test_the_sequel_ranks_none(self):
+        with open(os.path.join(WOTR, "DSUN.EXE"), "rb") as f:
+            self.assertEqual(set(priorities(f.read(), 0x5200, sounds.RAV_SOUND_TABLE - 1, sounds.RAV_SOUNDS, 8)), {1})
 
 
 @unittest.skipUnless(RESOURCE and os.path.exists(RESOURCE), "DSUN_GPLDATA (the game's files) not given")

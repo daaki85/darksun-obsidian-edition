@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The sound of a quest's experience in the arena** (Shattered Lands, branch `claude/quest-reward-sound`; Daaki's find)
+
+- **Fixed**: water for Semyon paid 750 experience without the reward's sound. The game skips a sound while one of a higher priority plays, and
+  the arena crowd's noise outranked it. The reward's sound now ranks with the highest (`quest_sound`, one byte of DSUN.EXE). Wake of the
+  Ravager's sounds all rank the same, so nothing changes there. [Played](playtest/logs/2026-12-30-quest-reward-sound.md).
+
 **The arena's Announcer moves in his box** (Shattered Lands, branch `claude/announcer-moves`; Daaki's film, "the announcer doesn't animate, but the others do")
 
 - **Fixed**: the game painted him into the stone box as one still picture without a script, so he stood like a statue between the two
