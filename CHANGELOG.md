@@ -79,6 +79,10 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: awards that never asked for the sound play it now, thirteen in Shattered Lands (Draj's army beaten, the oasis cleared, Karas's men
   freed) and twenty-one in Wake of the Ravager (the air drakes' nest, the Jann saved, El destroyed), and the two the mod had added itself
   (Gedron's alliance, the Lava Rift hermit). Small ones to one person for a skill stay silent.
+**The map stays where you put it, on Dark Sun Recompiled** (both games, branch `claude/map-never-moves`; Daaki's choice, "Never move by itself")
+
+- **Docs**: Recompiled's wide view no longer moves to the party or to whoever acts out of sight ([Recompiled's
+  #486](https://github.com/daaki85/darksun-recompiled/pull/486)). The manual says so, and that **H** brings the map back.
 
 **The arena's Announcer moves in his box** (Shattered Lands, branch `claude/announcer-moves`; Daaki's film, "the announcer doesn't animate, but the others do")
 
