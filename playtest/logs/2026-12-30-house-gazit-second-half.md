@@ -25,6 +25,10 @@ rounds, 182 dealt and 193 taken, one member standing. With three psurlons it was
   talk isn't Acar's. A saved flag of ours keeps it now.
 - All eight psurlons and Garzak came at once, and fought Oredon and each other (sides 3 and 4 against 7).
 - The jann camp's emptying ran behind a black screen for 14 seconds, as if the game hung. In view it takes 5.
+- In Recompiled's wide view that line stood on a black map till it was clicked away: the wide view draws a map from the game's
+  first redraw of it. The court now goes before the line, which makes the game redraw. A line said straight after an arrival's
+  fade needs a redraw before it.
+- Recompiled left the tents' shade on the sand (its own pull request).
 - "Mosaic pbpsur", an artist's note, lay on the ground at (81, 23): object 6441, not floor.
 - The view stayed on the old room after a step between rooms, and the arrival square was off the rock.
 

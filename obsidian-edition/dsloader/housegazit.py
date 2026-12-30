@@ -554,9 +554,12 @@ def detours() -> Iterator[scriptfixes.Repair]:
     shown = _op(0x09, LEADER) + _op(0x22, 38, ("var", 137, 39), ("var", 137, 33), ("var", 137, 34)) + bytes.fromhex(
         "228f2589278f008f01")
     anyone = ("expr", [x for who in (-478, -147, -235) for x in ("(", *here(who)[1], ")", "or")][:-1])
+    # (The court goes before the line: Recompiled's wide view draws a map from the game's first redraw of it, and the
+    # line stood on black till it was clicked away.)
+    going = [part for who in CAMP for part in _if(here(who), _op(0x5E, who, NOWHERE, 20, 20, 0))]
     camp = "188d9cd78f01"
     yield _at(74, 0xF8F, camp, "camp_empties", *_if(_flag(JANN_GONE), *_if(
-        anyone, shown, _tells(THEY_GO), bytes.fromhex("131058"), *[part for who in CAMP for part in _if(here(who), _op(0x5E, who, NOWHERE, 20, 20, 0))])),
+        anyone, shown, *going, _tells(THEY_GO), bytes.fromhex("131058"))),
         bytes.fromhex(camp))
 
 
