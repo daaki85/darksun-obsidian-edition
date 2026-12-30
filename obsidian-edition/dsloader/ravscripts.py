@@ -1747,6 +1747,9 @@ SCRIPT_DETOURS += (
                        "xarax_order_afresh"))
 
 
+NO_HINT = "gazit_no_larger_reward"  # (Acar hints at no reward: for a copy without the quest's second half)
+
+
 def script_fix_names() -> List[str]:
     """Every script fix's name (SCRIPT_FIXES', SCRIPT_DETOURS' and TEXT_FIXES'), as a copy's SKIP takes them."""
     from . import elvenevenings, festivals, housegazit, tyrfeyrs
@@ -1764,7 +1767,18 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
     applied; anything not as a fix expects raises (a GPLDATA.GFF this module doesn't know), and so does a fix
     not as long as what it replaces (it would move the file after it: the table's slip). The talk
     portraits made Shattered Lands' size too (ravportraits, PALETTE the sequel's interface colours to make
-    them smaller in) unless ravportraits.SKIP is in SKIP."""
+    them smaller in) unless ravportraits.SKIP is in SKIP.
+
+    House Gazit's second half goes in whole or not at all, and Acar's hint of its reward with it."""
+    from . import housegazit
+    if housegazit.SKIP not in skip:
+        whole, done = _script_fixed(data, frozenset(skip) | {NO_HINT}, palette)
+        if housegazit.SKIP in done:
+            return whole, done + [NO_HINT]  # (nothing left for it to mend)
+    return _script_fixed(data, frozenset(skip) | {housegazit.SKIP}, palette)
+
+
+def _script_fixed(data: bytes, skip: frozenset, palette) -> Tuple[bytes, List[str]]:
     places = {kind: gff.index_places(data, kind) for kind in {script_key(f[0])[0] for f in SCRIPT_FIXES.values()}}
     out, done = bytearray(data), []
     for name, (chunk, offset, original, replacement) in SCRIPT_FIXES.items():
@@ -1911,9 +1925,15 @@ def _house_gazit() -> Iterator[scriptfixes.Repair]:
     lost = bytes.fromhex("168f03874e")
     now, places = _code(_test(*_here(-441)), "if", lost, "endif")
     yield scriptfixes.Repair(137, 0xFCD, lost, now, "gazit_thanks_kept", places)
-    # The chest stands there as he says "take this". (His hint of a larger reward after it: housegazit.)
+    # Acar's thanks end by offering more for a tapestry nothing comes through, which the game has no way to do. The chest
+    # stands there as he says "take this", and his thanks end with it (15h returns to the talk's start). Where the quest's
+    # second half is in the copy he hints as SSI wrote it (NO_HINT left out: script_fixed).
     waits = bytes.fromhex("4f007386024f00738603")
     yield scriptfixes.Repair(128, 0x174, waits, b"\x64\x01\x7e" + bytes((scriptfixes.ENDIF,)) * 7, "gazit_chest_at_once")
+    small, coins = bytes.fromhex("188200da8f03"), bytes.fromhex("098925259103888f01892189228f068f00")
+    was, _ = _code(small, "if", coins, "endif")
+    now, places = _code(small, "if", coins, "endif", b"\x15")
+    yield scriptfixes.Repair(128, 0x1CF, was[:7] + b"\x01\xe9" + was[9:], now, NO_HINT, places)
 
 
 SCRIPT_DETOURS += tuple(_house_gazit())

@@ -897,7 +897,7 @@ class PrepareTests(unittest.TestCase):
     PARTS = ["light_slot", ravportraits.SKIP, ravager.PICK_POINTER, ravarrows.SKIP,
              ravspells.SUNSTROKE_SKIP, ravager.KEYS_SKIP, menuwindow.SKIP]  # (the parts prepare looks for: all made)
 
-    PEOPLE = ["tyr_feyrs", "elven_evenings"]  # (those of the OBJEX.GFF copy)
+    PEOPLE = ["tyr_feyrs", "elven_evenings", housegazit.SKIP]  # (those of the OBJEX.GFF copy)
 
     def skips(self, resource_parts, people=PEOPLE):
         """ravager.prepare with a RESOURCE.GFF copy that holds RESOURCE_PARTS (write_resources' answer) and an
@@ -927,7 +927,7 @@ class PrepareTests(unittest.TestCase):
 
     def test_no_people_no_scripts_for_them(self):
         """An OBJEX.GFF that has our numbers already (another mod's) gets no feyrs or elves, so the scripts that
-        make them stay out too (Codex's review of #1306)."""
+        make them stay out too, and House Gazit's quest without Garzak's sheet (Codex's review of #1306)."""
         for missing in self.PEOPLE:
             made = self.skips(self.PARTS, [who for who in self.PEOPLE if who != missing])
             self.assertEqual(made["scripts"], {missing})
@@ -1228,7 +1228,7 @@ class GameFileTests(unittest.TestCase):
             for number in {r.script for r in ravscripts.SCRIPT_DETOURS} | {t[0] for t in ravscripts.TEXT_FIXES}:
                 key = ("GPL ", number)
                 fixed[key] = scriptfixes.repaired(number, fixed.get(key, own[key]), [
-                    r for r in ravscripts.SCRIPT_DETOURS if r.script == number] + ravscripts.text_repairs(number, own[key]),
+                    r for r in ravscripts.SCRIPT_DETOURS if r.script == number and r.what != ravscripts.NO_HINT] + ravscripts.text_repairs(number, own[key]),
                     ravscripts.SEQUEL_LONGEST)
             for r in ravscripts.MASTER_DETOURS:
                 key = ("MAS ", r.script)
@@ -1743,7 +1743,7 @@ class GameFileTests(unittest.TestCase):
         places = lambda chunks: {k: code.count(starts) for k, code in chunks.items() if starts in code}
         self.assertEqual(places(own), {})
         self.assertEqual(places(scripts), {("GPL ", 146): 2, ("GPL ", 134): 1})
-        self.assertEqual(sum("gazit" in name for name in done), 7)
+        self.assertEqual(sum("gazit" in name for name in done), 8)
         ops = gpl.decode(scripts[("MAS ", 50)], types)
         call = [op.args for op in ops if op.code in (0x5E, 0x1B, 0x6E) and ("n", -121) in op.args]
         self.assertEqual(call[-6:], [[("n", n) for n in numbers] for road in ravscripts.GAZIT_ROADS.values() for numbers in (

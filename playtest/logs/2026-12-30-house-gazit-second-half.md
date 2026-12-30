@@ -32,6 +32,17 @@ rounds, 182 dealt and 193 taken, one member standing. With three psurlons it was
 - "Mosaic pbpsur", an artist's note, lay on the ground at (81, 23): object 6441, not floor.
 - The view stayed on the old room after a step between rooms, and the arrival square was off the rock.
 
+## After the review: the steps in six flags
+
+Garzak's step is in flags 791 to 796 now, one for each step, and no longer in a number that a player's own map could have
+counted in. Seen again in Recompiled's wide view, from saves of the first play with the flags set to match:
+
+- A save with 4 in the old number walks into Tyr: no Garzak, no fight, and the quest starts as it should.
+- Garzak at the rock's edge, his talk, and the north wall's tapestry into the dark (791, 792, 793).
+- With the tapestry given, the way home to Tyr finds him and two psurlons in the west wing; his death sets 796. (Hit points
+  were changed for this fight, so it tells nothing about balance.)
+- Oredon knows that he is dead.
+
 ## Not played
 
 Acar's hint for a party that had his first thanks before this build. Hard and Hideous. Shattered Lands isn't touched.
