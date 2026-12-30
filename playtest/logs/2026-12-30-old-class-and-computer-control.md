@@ -1,6 +1,6 @@
 # A human's old class, and Computer Control when an effect ends (2026-12-30)
 
-Both games in DOSBox, with test edits in memory. Nothing was saved. Shattered Lands: `fountain-user`. Wake of the Ravager: `ravager-after-ambush`.
+Both games in DOSBox and on Dark Sun Recompiled, with test edits in memory. Nothing was saved. Shattered Lands: `pens-after-arena`. Wake of the Ravager: `ravager-after-ambush`.
 
 ## The old class
 
@@ -11,7 +11,7 @@ A human's sheet was made a thief of level 9 with another class now, and the inve
 | Shattered Lands | 3 | the skills of a level 9 thief | every skill 0 |
 | The same | 10 | not tried | pick pockets 80, locks 77, traps 65 |
 | Wake of the Ravager | 3 | the skills of a level 9 thief | every skill 0 |
-| The same | 10 | not tried | pick pockets 75, locks 73, traps 60 |
+| The same | 10 | not tried | pick pockets 75, locks 72, traps 60 |
 
 - The psionic power check, the druid's saves and the other users of the same routine were run in an emulator, not played.
 - The helper shows the thief skills of anyone with the class from the numbers the Loader sends. With the Loader's log not attached it works them
@@ -30,3 +30,12 @@ The creature's byte (+21h in Shattered Lands, +18h in Wake): 20h the computer pl
 | The same | an effect made to hold the member (below), on and off | not tried | 70h and 60h, then 20h and 0 |
 
 - **To hold a member in Wake without a foe who casts fear**, a poke in the program makes Protection from Evil do it: `RAV_POKE=0x826A3=4b`.
+
+## Dark Sun Recompiled
+
+Both games built from this change (`fountain-user` starts in a fight: use `pens-after-arena`), with the entry lists of the helpers as they were. Every row
+of the two tables above came out the same with the fix. For the holding effect, Protection from Evil's number was changed to Afraid's in memory
+(38 to 17 with `effects.py`; 122 to 35 in Wake) and the byte set to 60h or 70h, as a poke in the program does nothing there. "no function" came
+up in neither log.
+
+- `ravdice.py` looks for `$WORK/rav.pid`. On Recompiled, copy `dsun.pid` there first, or the inventory shows the helper's figures.
