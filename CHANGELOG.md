@@ -66,7 +66,6 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
-<<<<<<< HEAD
 **The log tells the fall before the death** (both games, branch `claude/playtest-log-and-grates`; from Codex's playtest of 3.0.5)
 
 - **Fixed: the combat log**: a member whom the poison of the same blow killed "has died" first and "falls Out Cold, bleeding at -4 HP" after it, and no
@@ -74,7 +73,7 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   `Bleeding.tick` in `deathrules.py`). The death was right: only the lines were wrong. [Played in both games](playtest/logs/2026-12-30-log-order-and-look.md).
 - **Checked, nothing changed**: Look on the grates and the cabinet of Wake's Garden shows an empty picture in the original game too. Both games leave out
   the picture of a thing with buttons that is wider than 85 or taller than 43 dots.
-=======
+
 **Experience the party could walk past** (Shattered Lands, branch `claude/tunnel-fall-xp`; from Codex's 3.0.5 playtest, no issue)
 
 - **Fixed**: the 3,000 experience for reaching the fall in the Collapsed Tunnel was paid on column 112 alone, and the way out opens at 108,24. It is paid now
@@ -88,7 +87,6 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   doesn't keep the way the leader last walked, which their places follow. The Loader works it out from where they stand (`formation.py`). The original games do it too.
 - **Fixed: the combat log** (Wake of the Ravager, #1992): enemies who surprise the party were missing from the first round's order. They roll nothing: 30 + DEX, and they win ties (`GameData.surprisers`).
 - **Checked**: [both played](playtest/logs/2026-12-30-still-after-a-load.md), the original Wake too.
->>>>>>> origin/claude/release-3-0-5
 
 **An empty page, a plus written twice and a name in one word** (branch `claude/use-window-keys`; issues 1985, 1986, 1987 and 1989, from Codex)
 
