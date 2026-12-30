@@ -110,6 +110,9 @@ He asks you to help against psurlons, who have found a way into the house.
 - **Follow Bohumir.** He walks ahead, and comes back if you fall behind. If you say no, you can still say yes to him at the house.
 - **The fight.** On Easy you face two psurlons, on Balanced three, on Hard four and on Hideous five. A rested party of level 6 or 7 can win on Balanced or Hard. On Hideous, come back later with more levels.
 - **Finish it before you leave Tyr.** If you leave while a psurlon lives, the quest is over. If you have beaten them all, Acar's thanks and his chest wait for you.
+- **Stop the rest.** Psurlons can come again until someone shuts their way. Look behind Acar's tapestry, in the room that opens once you have solved its puzzle.
+- **The magic tapestry.** It is your only road to Magnolia's kidnappers. Think twice before you give it away.
+- **The jann.** Someone you can meet there can take the whole jann camp home, but only once the camp's own troubles are settled. Do all you want to do in the camp first.
 
 ### The volcano
 

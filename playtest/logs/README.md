@@ -1192,8 +1192,10 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-quest-reward-sound.md) | The sound of a quest's experience, silent under the arena crowd's noise, and the awards of both games that never asked for it |
 | [2026-12-30](2026-12-30-richer-paintings.md) | Nine pictures in richer colors on Recompiled, both games: talk faces and inventory paintings, compared dot by dot |
 | [2026-12-30](2026-12-30-words-after-a-shop.md) | What a trader says once the shop closes: Celgor, Kel, Wake's road traders and jann, in DOSBox and on Recompiled |
+| [2026-12-30](2026-12-30-s-keeps-named-gear.md) | S in a shop keeps the Chitinward and other named things: both games, every item checked |
 | [2026-12-30](2026-12-30-psionic-powers.md) | Psionic powers beside the book, both games: Synaptic Static, Superior Invisibility, Energy Containment, Disintegrate |
 | [2026-12-30](2026-12-30-psionic-powers-by-the-book.md) | Nine psionic powers by the book, both games, DOSBox and Recompiled: rolls, hit points, four faults found |
+| [2026-12-30](2026-12-30-house-gazit-second-half.md) | House Gazit's second half in Wake: Garzak, the psurlons' place, the betrayal, Oredon, the jann camp gone, Acar's last reward |
 | [2026-12-30](2026-12-30-talk-letters.md) | One letter size in a talk on Recompiled, both games: long speeches, replies, the box after a pick |
 | [2026-12-30](2026-12-30-xp-lines.md) | XP gains, a line for each member: both games, before and after |
 | [2026-12-30](2026-12-30-red-burst-by-night.md) | A blow's red burst whole by night on Recompiled, both games: the fountain, the arena and the Draxans' ambush |

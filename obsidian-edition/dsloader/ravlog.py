@@ -566,7 +566,7 @@ def rav_items() -> Dict[object, Dict[str, object]]:
             # sequel's others)
             pickpocket: {"LIFTABLE_TYPES": (), "LIFTABLE_NAMES": {}, "OWN_POCKETS": (),
                          "pocket_sized": rav_pocket_sized},
-            sell: {"QUEST_OBJECTS": frozenset({608, 628, 841, 30050}),
+            sell: {"QUEST_OBJECTS": frozenset({608, 628, 841, 30050}), "SEQUEL": True,
                    "SHOP_FLAG": 0x143D, "FLAG_SIZE": 1, "WINDOWS": 0xA105, "MERCHANT": 0x1A30},
             loot: {"OPEN": RAV_LOOT_OPEN, "STATUS_GONE": RAV_DEAD_STATUS + (8,), "COINS": RAV_COINS},
             icons: {"fit": lambda gd, item: None},

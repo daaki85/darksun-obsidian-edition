@@ -1978,7 +1978,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
 - **Selling with S** (logs/2026-11-11-selling.md): Kalzith's shop (his look box's first button Talk
   at 163,86; 1, then 1 "Show us what you have"); S on the shop shows the sell box with the total for the
   plain gear of the member on show (the game's 3931h:25Bh; a portrait click changes it): TAKE IT
-  at 120,92 (game pixels), LEAVE IT at 145,104, in both games (logs/2026-12-06-shop-s-sell-offer.md). Kalzith moves: zoom a shot to find him.
+  at 120,92 (game pixels), LEAVE IT at 145,104, in both games (logs/2026-12-06-shop-s-sell-offer.md).
+  A shop in Wake in under two minutes, and packs for it: logs/2026-12-30-s-keeps-named-gear.md. Kalzith moves: zoom a shot to find him.
   The game's SELL: an item on the pointer, SELL 265,63, TAKE IT 140,91. Backpack cells on the shop
   screen run down two columns (193,26 and 211,26, 18 apart).
 - [Checking a merchant price](logs/2026-12-18-shop-merge.md) in both games.
