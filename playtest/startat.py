@@ -38,7 +38,7 @@ from dsloader import game, gff
 MOD = os.path.join(PT, '..', 'obsidian-edition')
 LAYOUTS = (os.path.join(MOD, 'areas'), os.path.join(MOD, 'grey-isles', 'areas'),
            os.path.join(MOD, 'draj', 'areas'))  # (built; staged, kept out)
-OWN, ROOM = tuple(range(4000, 4064)), 32  # (the tool's own scripts' numbers, far past the game's 217 and the Loader's,
+OWN, ROOM = tuple(range(4000, 4064)), 1000  # (the tool's own scripts' numbers, far past the game's 217 and the Loader's,
 # and their size: one after another, a new one each jump, because the game keeps scripts it has run and runs one again
 # from memory, not the file: a jump to an area run before went to the old place, 2026-12-21)
 MOVE, CALL, PARTY, ZERO = 0x5E, 0x14, 0x7FFE, bytes([0x8F, 0x00])  # (move; call a script; the party; a small number, 0)
