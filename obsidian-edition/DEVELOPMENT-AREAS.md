@@ -1745,7 +1745,11 @@ party (5Eh). Once a save is loaded, the dice log moves the clock on to the
 hour and puts a box trigger that runs the script on the eight squares round
 the leader, once for each load (a clock that goes back). Only the leader's
 own step sets off such a box (its byte +0Ah is 0), and any member can lead,
-so they stand round `leader_square()` and follow it. The records'
+so they stand round `leader_square()` and follow it. A move to another map
+drops the boxes, but one within the same map leaves them. So the script also
+sets a saved number that nothing else uses (`Test.ran`, chosen from the finished
+copy), and once it is set the log takes the boxes off the list. With no number
+free, a party already on the map stays where it was saved. The records'
 addresses are `playtest/startat.py`'s. The saves are copied to `area-test-saves` just before the game's
 program starts, or the test doesn't start, and put back with their dates when it closes, or at the
 Loader's next start if the test was cut short (`areatest.recover`). What the test left in the slots

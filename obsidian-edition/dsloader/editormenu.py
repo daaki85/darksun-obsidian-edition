@@ -26,6 +26,47 @@ def stretch(image, width, height, x, y):
     return result
 
 
+class Page:
+    """The middle of a dialog, between its title and its buttons. It scrolls where the screen is too low for the whole
+    window, so that the buttons are always in sight: pack those first, at the bottom of PANEL."""
+
+    def __init__(self, window, panel):
+        self.window = window
+        frame = tk.Frame(panel, bg=NIGHT)
+        frame.pack(fill="both", expand=True, pady=8)
+        self.canvas = canvas = tk.Canvas(frame, bg=NIGHT, highlightthickness=0, yscrollincrement=2)
+        self.scrollbar = ttk.Scrollbar(frame, command=canvas.yview)
+        canvas.configure(yscrollcommand=self.scrollbar.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        self.body = tk.Frame(canvas, bg=NIGHT)
+        inside = canvas.create_window(0, 0, anchor="nw", window=self.body)
+        self.body.bind("<Configure>", lambda e: self.measured())
+        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(inside, width=e.width))
+        window.bind("<MouseWheel>", lambda e: self.wheel(e, -24 if e.delta > 0 else 24))
+        if window.tk.call("tk", "windowingsystem") == "x11":
+            window.bind("<Button-4>", lambda e: self.wheel(e, -24))
+            window.bind("<Button-5>", lambda e: self.wheel(e, 24))
+
+    def measured(self):
+        width, height = self.body.winfo_reqwidth(), self.body.winfo_reqheight()
+        self.canvas.configure(width=width, height=height, scrollregion=(0, 0, width, height))
+
+    def wheel(self, event, step):
+        # (a list or a text under the pointer turns by itself)
+        if self.scrollbar.winfo_manager() and event.widget.winfo_class() not in ("Listbox", "Text", "TCombobox"):
+            self.canvas.yview_scroll(step, "units")
+
+    def fit(self):
+        """Give the page a scrollbar where the window with all of it is higher than the screen."""
+        self.scrollbar.pack_forget()
+        self.window.update_idletasks()
+        self.measured()
+        self.window.update_idletasks()
+        if self.window.winfo_reqheight() > Menu.available_height(self.window):
+            self.scrollbar.pack(side="right", fill="y", before=self.canvas)
+        self.canvas.yview_moveto(0)
+
+
 class Lettering(art.Font):
     """The game's FONT 100, with the two signs it draws as something else: its @ is a second % and its | a rune."""
     OWN = {"@": (".......", ".###...", "#-..#..", "#-##-#.", "#-##-#-", "#--.##-", ".###--.", "..---..", "......."),
