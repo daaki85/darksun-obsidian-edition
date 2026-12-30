@@ -23,12 +23,26 @@ def changed(a, b):
 
 class Rounds(unittest.TestCase):
     def test_every_frame_is_shown_and_the_round_begins_again(self):
-        for round_, count in ((arenabox.ROUND, 6), (arenabox.PAPAN_ROUND, 4)):
+        for round_, count in ((arenabox.ROUND, 10), (arenabox.PAPAN_ROUND, 6)):
             self.assertEqual({frame for frame, _ in round_}, set(range(count)))
             self.assertTrue(all(0 < wait <= 99 for _, wait in round_))  # (over 99 the game waits ten times as long)
             steps = idle.steps(arenabox.script(round_, (10, 95)))
             self.assertEqual((steps[-1][0], steps[-1][2]), (0, idle.JUMP))
             self.assertTrue(all(step[2] == 0 and tuple(step[5:7]) == (10, 95) for step in steps[:-1]))
+
+
+class Faces(unittest.TestCase):
+    def test_each_is_as_wide_all_the_way_down_and_turns_by_way_of_the_half_turned_one(self):
+        for faces, columns in ((arenabox.FACES, 8), (arenabox.PAPAN_FACES, 10)):
+            self.assertEqual(len(faces), 4)
+            for face in faces:
+                rows = [row.split() for row in face.split("\n")[1:]]
+                self.assertEqual([len(row) for row in rows], [columns] * 8)
+        for round_ in (arenabox.ROUND, arenabox.PAPAN_ROUND):
+            order = [frame for frame, _ in round_]
+            for full, half in ((arenabox.LEFT, arenabox.HALF_LEFT), (arenabox.RIGHT, arenabox.HALF_RIGHT)):
+                at = order.index(full)
+                self.assertEqual((order[at - 1], order[at + 1]), (half, half))
 
 
 class Papan(unittest.TestCase):
@@ -41,7 +55,7 @@ class Papan(unittest.TestCase):
     def test_she_has_a_round_of_her_own(self):
         self.assertEqual(struct.unpack_from("<HH", self.chunks["OJFF", 20001], 12), (20002, 20002))
         self.assertEqual(self.chunks["SCMD", 20002], arenabox.script(arenabox.PAPAN_ROUND, islesart.BOX["papan-box"]))
-        self.assertEqual(len(self.frames), 4)
+        self.assertEqual(len(self.frames), 6)
 
     def test_at_rest_she_is_as_drawn(self):
         for x, y in changed(self.drawn, self.frames[0]):

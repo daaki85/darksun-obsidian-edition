@@ -22,6 +22,13 @@ the "running" bit: the save keeps a thing's flags and step, and takes the script
 
 - Saved with it (`qsave.py 1`) and loaded again: he goes on moving.
 
+**The faces drawn again** (Daaki on the first film: the head's movement "doesn't quite look like head turning"): the first look moved the
+whole head a dot aside with the face still to the front. The game's own figures (picture 151) have the features at one edge of the head and hair
+over the rest, so both heads are drawn that way now, by way of a half-turned one, and the raised hand has two more drawings on its way. Seen again:
+
+- Recompiled, wide view: both turn to both sides, the hand goes up and down through its new drawings; no green dot under Papan in 60 frames.
+- DOSBox, `arena-celgor-user`: the same; 14.3 frames a second, 13.7 KB of picture memory free (the box's picture is 28 KB now, 17 before).
+
 **Not played**: a bout to its end.
 
 **For the kit**: `loadsave.sh` on Recompiled at its small window stopped at the title here (its clicks were missed). With the window made

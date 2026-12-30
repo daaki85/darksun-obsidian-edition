@@ -2,9 +2,10 @@
 Announcer, whom the game painted into the box itself as one still picture without a script, and Papan, who has the box after the
 war (art/grey-isles/scenery/sl/papan-box.chunk), one still picture too.
 
-Each new frame is made here from the player's own picture: the chest rises, the head turns to one side of the gallery and the other,
-and the Announcer lifts a hand to the crowd. Nothing of the stone is touched, for he stands behind the rim and in front of
-the dark. Like the crowd (islesart.CROWD), and unlike the figures on the sand (idle.py), they move in DOSBox too: scenery with a round
+Each new frame is made here from the player's own picture: the chest rises, the face turns to one side of the gallery and the
+other, and the Announcer lifts a hand to the crowd. The turned faces are drawn dot by dot (FACES, PAPAN_FACES), since a head only
+moved aside doesn't look turned. Nothing of the stone is touched, for he stands behind the rim and in front of the dark.
+Like the crowd (islesart.CROWD), and unlike the figures on the sand (idle.py), they move in DOSBox too: scenery with a round
 of its own, played again and again."""
 
 import struct
@@ -20,24 +21,99 @@ DOORWAY = 26  # (the doorway's last row; the wall is under it)
 MAN = 35, 21, 57, 41  # (left, top, right, bottom: the rim begins under him)
 WALL = frozenset((0x50, 0x51, 0x52, 0x53, BLACK))
 ROBE = frozenset((0x35, 0xBC, 0xBD, 0xBE, 0xBF, 0xC0, 0xC1, 0xCF))
-CHIN, WAIST = 28, 32  # (his)
+WAIST = 32  # (his)
 HAND = 53, 33, 57, 38  # his left hand, from the cuff down
-# His arm raised, from the shoulder to the cuff, over what is left of him: (first column, row, colours)
+# His arm on its way up, from the shoulder to the cuff, over what is left of him: (first column, row, colours)
+LOWERED = ((54, 30, (0x35,)), (52, 31, (0xBE, 0xC0, 0xBE, 0x35)), (51, 32, (0x35, 0xBD)), (51, 33, (0x35, 0x81, 0xCF)))
 LIFTED = ((52, 31, (0xBE, 0xC0, 0x35)), (51, 32, (0xBD, 0xBE, 0xBF, 0xC0, 0x35)), (51, 33, (0x81, 0xCF, 0xBD, 0xBE, 0xBF)),
           (52, 34, (0x81, 0xCF, 0x35)))
+# (held out to the side the hand is seen from its end: drawn here too, its cuff first)
+HELD_OUT = ((52, 29, (0xBE, 0xBF, 0x35)), (52, 30, (0xBE, 0xC0, 0xBE, 0x35)), (51, 31, (0xBD, 0xBE, 0xBF, 0xBE, 0x35)),
+            (51, 32, (0x35, 0xCF, 0xBD, 0x35)), (51, 33, (0x35, 0x81, 0xCF)),
+            (55, 27, (0x93, 0x92)), (54, 28, (0xF9, 0x96, 0x98, 0x85)), (54, 29, (0xFA, 0x92, 0x96, 0x93)), (55, 30, (0x83, 0x85)))
 RAISED = ((53, 28, (0xBE, 0xBF, 0xC0, 0x35)), (52, 29, (0xBF, 0xC0, 0xBE, 0xBF, 0x35)), (52, 30, (0xBD, 0xBF, 0xBE, 0x35)),
           (51, 31, (0xCF, 0xBD, 0xBE, 0x35)), (51, 32, (0x81, 0xCF, 0xBD, 0x35)), (51, 33, (0x35, 0x81, 0xCF)))
+# The heads turned: half to the left, to the left, half to the right, to the right. ".." is nothing, "--" the dot of the head at rest.
+# The face goes round inside the head: the far eye and cheek narrow away, the nose comes to the edge, and hair or hood fills the near side.
+FACE_AT, FACES = (41, 21), ("""
+    .. .. d5 ab aa d5 .. ..
+    .. d5 9c aa d5 d5 18 ..
+    d5 ab aa 90 d5 aa 3c d2
+    3a c5 90 3d c2 d5 d2 d2
+    .. 81 fe 82 fe 85 3c d2
+    -- 92 97 92 92 85 81 18
+    -- 84 90 d2 c2 84 81 fe
+    -- -- 82 92 86 86 fe 81""", """
+    .. .. d5 ab aa d5 .. ..
+    .. d5 9c aa aa d5 18 ..
+    d5 ab aa d5 aa 18 d5 d2
+    3a 90 d2 3d d5 aa 3c d2
+    .. fe 82 fe 85 90 d5 d2
+    97 94 92 92 85 84 3c 18
+    -- 90 d2 c2 84 85 81 fe
+    -- 82 92 82 86 81 fe 81""", """
+    .. .. d5 ab aa d5 .. ..
+    .. d5 9c ab aa d5 d2 ..
+    d5 ab aa d5 90 aa 3c d2
+    d5 aa c5 90 d2 3d c2 d2
+    .. 3c 85 82 fe 82 fe 18
+    -- 81 85 92 94 97 92 fe
+    -- -- 84 85 90 d2 c2 fe
+    -- -- 81 86 82 92 86 81""", """
+    .. .. d5 ab aa d5 .. ..
+    .. d5 9c ab aa d5 d2 ..
+    d5 ab 9c aa d5 aa 3c d2
+    d5 aa d5 aa 90 d2 3d c2
+    3c d5 90 85 92 fe 82 fe
+    -- 3c 84 85 92 94 94 97
+    -- -- 81 84 85 90 d2 c2
+    -- -- -- 81 86 82 92 82""")
+PAPAN_FACE_AT, PAPAN_FACES = (7, 3), ("""
+    48 44 43 43 48 48 47 46 .. ..
+    43 8b 8d 8b 89 42 47 47 46 ..
+    81 84 8d 81 84 87 46 46 47 46
+    8d 94 97 94 8b 87 46 45 47 46
+    46 94 96 93 89 86 46 45 47 46
+    50 85 4c 85 89 11 46 46 47 46
+    50 94 8d 89 86 42 46 46 47 47
+    50 50 89 89 87 86 11 46 47 47""", """
+    49 44 43 43 48 48 47 46 .. ..
+    43 8d 8b 89 42 48 47 47 46 ..
+    8d 81 84 8b 87 42 47 46 47 46
+    97 94 8d 8b 89 87 46 45 47 46
+    96 94 93 8b 89 86 46 45 47 46
+    50 4c 85 8d 89 11 46 46 47 46
+    50 94 8d 89 86 42 46 46 47 47
+    50 89 89 87 86 11 46 46 47 47""", """
+    48 49 49 44 43 43 47 46 .. ..
+    48 49 43 8b 8d 8b 89 42 46 ..
+    47 48 81 84 8d 81 84 87 46 46
+    47 47 8d 94 97 94 8b 87 46 46
+    46 47 8d 94 96 93 89 86 46 46
+    50 46 8d 85 4c 85 89 45 47 46
+    50 46 89 94 8d 89 86 46 47 47
+    50 50 45 89 89 87 86 46 47 47""", """
+    48 49 49 48 44 43 43 46 .. ..
+    48 49 48 43 89 8b 8d 43 46 ..
+    47 49 47 46 87 81 84 8d 81 46
+    47 48 47 45 89 8b 94 97 94 46
+    46 48 47 45 89 8d 94 96 8d 46
+    50 47 47 46 86 89 85 4c 85 46
+    50 46 47 42 86 89 8d 94 46 47
+    50 50 46 45 11 87 89 89 46 47""")
 
-STAND, BREATH, LEFT, RIGHT, LIFT, RAISE = range(6)
+STAND, BREATH, HALF_LEFT, LEFT, HALF_RIGHT, RIGHT, LOW, LIFT, OUT, RAISE = range(10)
 # (frame, how long it stands, in 96ths of a second). Lengths unlike the crowd's rounds, so they drift apart.
-ROUND = ((STAND, 70), (BREATH, 60), (STAND, 60), (LEFT, 80), (STAND, 50), (BREATH, 60), (STAND, 40),
-         (LIFT, 9), (RAISE, 45), (LIFT, 9), (RAISE, 45), (LIFT, 9), (STAND, 60), (RIGHT, 80))
-PAPAN_ROUND = ((STAND, 80), (BREATH, 65), (STAND, 55), (RIGHT, 85), (STAND, 60), (BREATH, 65), (STAND, 70), (LEFT, 75))
-# Papan's picture lies over the Announcer's, its corner here in that one's. In hers: the head, and the waist.
-PAPAN_AT, PAPAN_HEAD, PAPAN_WAIST = (35, 20), (6, 1, 17, 8), 15
+LOOK_LEFT = (HALF_LEFT, 10), (LEFT, 80), (HALF_LEFT, 10)
+LOOK_RIGHT = (HALF_RIGHT, 10), (RIGHT, 80), (HALF_RIGHT, 10)
+ROUND = ((STAND, 70), (BREATH, 60), (STAND, 60), *LOOK_LEFT, (STAND, 50), (BREATH, 60), (STAND, 40),
+         (LOW, 8), (LIFT, 8), (OUT, 8), (RAISE, 45), (OUT, 9), (RAISE, 45), (OUT, 8), (LIFT, 8), (LOW, 8), (STAND, 60), *LOOK_RIGHT)
+PAPAN_ROUND = ((STAND, 80), (BREATH, 65), (STAND, 55), *LOOK_RIGHT, (STAND, 60), (BREATH, 65), (STAND, 70), *LOOK_LEFT)
+# Papan's picture lies over the Announcer's, its corner here in that one's. In hers: the waist.
+PAPAN_AT, PAPAN_WAIST = (35, 20), 15
 # Where the Announcer ever is under her: the first column and the last by row (a hand in the air is a stretch of its own)
-COVERS = (((8, 11),), ((7, 12),), ((6, 13), (21, 21)), ((5, 14), (20, 22)), ((5, 13), (20, 22)), ((5, 15), (19, 22)), ((3, 17), (19, 22)),
-          ((2, 21),), ((1, 21),), ((1, 21),), ((0, 20),), *(((0, 21),),) * 6, ((1, 21),), ((2, 20),), ((2, 19),), ((2, 22),), ((2, 17),))
+COVERS = (((8, 11),), ((7, 12),), ((6, 13), (21, 21)), *(((6, 13), (20, 22)),) * 2, ((5, 15), (19, 22)), ((3, 17), (19, 22)), ((2, 21),),
+          *(((1, 22),),) * 2, *(((0, 21),),) * 7, ((1, 21),), ((2, 20),), ((2, 19),), ((2, 22),), ((2, 17),))
 COVER = frozenset((x, y) for y, runs in enumerate(COVERS) for first, last in runs for x in range(first, last + 1))
 Rows = List[List[Optional[int]]]
 Point = Tuple[int, int]
@@ -70,35 +146,40 @@ def risen(figure: Dots, waist: int) -> Dots:
     return {**{(x, y - 1): dot for (x, y), dot in figure.items() if y <= waist}, **{(x, y): dot for (x, y), dot in figure.items() if y >= waist}}
 
 
-def turned(figure: Dots, head: Set[Point], way: int) -> Dots:
-    """FIGURE with its HEAD a dot aside. What it leaves is filled from beside it where there is cloth."""
-    out = {at: dot for at, dot in figure.items() if at not in head}
-    for x, y in head:
-        if (x - way, y) not in head and (x - way, y) in out:
-            out[x, y] = out[x - way, y]
-    out.update({(x + way, y): figure[x, y] for x, y in head})
+def turned(figure: Dots, at: Point, face: str) -> Dots:
+    """FIGURE with the FACE drawn over its head, that one's corner AT."""
+    out = dict(figure)
+    for y, row in enumerate(face.split("\n")[1:], at[1]):
+        for x, dot in enumerate(row.split(), at[0]):
+            if dot == "..":
+                out.pop((x, y), None)
+            elif dot != "--":
+                out[x, y] = int(dot, 16)
     return out
 
 
-def armed(figure: Dots, sleeve: Sequence[Tuple[int, int, Sequence[int]]], wrist: Point, up: bool) -> Dots:
-    """The Announcer with his hand at WRIST (its cuff's first dot), fingers UP or down, and the SLEEVE that reaches it."""
+def armed(figure: Dots, sleeve: Sequence[Tuple[int, int, Sequence[int]]], wrist: Optional[Point] = None, up: bool = False) -> Dots:
+    """The Announcer with his hand at WRIST (its cuff's first dot), fingers UP or down, and the SLEEVE that reaches it.
+    Without a WRIST the hand is in SLEEVE."""
     left, top, right, bottom = HAND
     hand = {at: dot for at, dot in figure.items() if left <= at[0] <= right and top <= at[1] <= bottom}
     out = {at: dot for at, dot in figure.items() if at not in hand and not (at[0] >= 54 and at[1] >= 30)}
     out.update({(x + n, y): dot for x, y, row in sleeve for n, dot in enumerate(row)})
+    if wrist is None:
+        return out
     out.update({(wrist[0] + x - left, wrist[1] + (top - y if up else y - top)): dot for (x, y), dot in hand.items()
                 if dot not in WALL and dot not in ROBE and dot != 0x81})
     return out
 
 
-def poses(figure: Dots, head: Set[Point], waist: int) -> List[Dots]:
-    return [risen(figure, waist), turned(figure, head, -1), turned(figure, head, 1)]
+def poses(figure: Dots, waist: int, at: Point, faces: Sequence[str]) -> List[Dots]:
+    return [figure, risen(figure, waist), *(turned(figure, at, face) for face in faces)]
 
 
 def announcer_poses(rows: Rows) -> List[Dots]:
     figure = man(rows)
-    head = {(x, y) for (x, y), dot in figure.items() if y <= CHIN and 41 <= x <= 48 and dot not in ROBE}
-    return [figure, *poses(figure, head, WAIST), armed(figure, LIFTED, (53, 30), False), armed(figure, RAISED, (54, 27), True)]
+    return [*poses(figure, WAIST, FACE_AT, FACES), armed(figure, LOWERED, (53, 32)), armed(figure, LIFTED, (53, 30)),
+            armed(figure, HELD_OUT), armed(figure, RAISED, (54, 27), True)]
 
 
 def behind(y: int) -> int:
@@ -150,11 +231,9 @@ def papan(picture: bytes) -> bytes:
     or the Announcer under her ever is (COVER), for he goes on moving there."""
     from .sprites import encode_frames
     _, _, rows = art.decode_frame(picture, 0)[:3]
-    left, top, right, bottom = PAPAN_HEAD
     figure = {(x, y): dot for y, row in enumerate(rows) for x, dot in enumerate(row) if dot is not None and dot not in WALL}
-    head = {(x, y) for x, y in figure if left <= x <= right and top <= y <= bottom}
     ground: Rows = [list(row) for row in rows]
-    shown = [figure, *poses(figure, head, PAPAN_WAIST)]
+    shown = poses(figure, PAPAN_WAIST, PAPAN_FACE_AT, PAPAN_FACES)
     for x, y in {*COVER, *(at for pose in shown for at in pose)}:
         if ground[y][x] is None or (x, y) in figure:
             ground[y][x] = behind(PAPAN_AT[1] + y)

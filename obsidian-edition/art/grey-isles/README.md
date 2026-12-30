@@ -322,8 +322,10 @@ rows hold only the fingers of her two hands) and comes out in front of the balco
 colour only that palette has; all her own are the same on every map. It blocks no square and has no Wake version. Her talk face is `papan`.
 
 **Both of them move**, in DOSBox too, as the crowd beside them does (`dsloader/arenabox.py`). The chunk here has one frame, and so has the
-game's box. The Loader makes the rest: the chest rises a dot, the head goes a dot to one side and the other, and the Announcer lifts his hand.
-His frames are the whole box each (2.8 KB, 17 KB for the six), since the game draws one picture for it, and the stone in them never changes.
+game's box. The Loader makes the rest: the chest rises a dot, the face turns to one side and the other by way of a half-turned one, and the Announcer
+lifts his hand. The turned faces are drawn dot by dot (`FACES`, `PAPAN_FACES`): the far eye and cheek narrow away, the nose comes to the
+edge, and hair or hood fills the near side. A head only moved a dot aside, the first try, did not look turned (Daaki, 2026-12-30).
+His frames are the whole box each (2.8 KB, 28 KB for the ten), since the game draws one picture for it, and the stone in them never changes.
 He goes on moving under Papan, so every frame of hers covers wherever he ever is (`COVER`; `tests/test_arenabox.py` holds the two
 together): after a change of his poses, make `COVERS` again. Both play from slot 0, round and round.
 A saved game keeps a thing's flags and its step, so one saved while the box had no script has it at rest on step 255 for good.
@@ -335,7 +337,7 @@ straight pieces with the elbow out at the waist's height, 13 or 14 pixels from s
 hem at the elbow. (A hand raised to the mouth came out as a tube, then as a curve with no elbow; one arm stretched along the rail
 looked like a raised knee in a tub, since the box has that shape, and a bare shoulder made it more of a tub.) Her eyes are the game's:
 no dots, but a line of brown shade across the face, lighter over the nose, and lit cheeks right below it. Her mouth is three warm
-pixels. The old Announcer never moves, so she has one frame too.
+pixels.
 
 The portrait was modelled in three dimensions, lit from the upper left, brought down to 32 by 32 in the game's portrait colours, and
 its eyes, nose, mouth and hair finished by hand. Both pupils look the same way with a white of the same shade on each side, and the
