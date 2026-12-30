@@ -386,6 +386,8 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
 
 **Quick saves in odd places** ([2026-12-27](logs/2026-12-27-quick-saves-and-old-map-names.md)):
 
+- **A walk box runs its script at every square** the leader steps on inside it, not only on the way in. Test a question on a map with No, then one
+  more step inside the box, then a walk out and back ([log](logs/2026-12-30-questions-once.md)).
 - `startat.py` switches quick saves and autosaves off in `settings.json`: turn both on again before you press F5.
 - Saves that are only in the cloud: [2026-12-27-cloud-only-saves.c](logs/files/2026-12-27-cloud-only-saves.c), built with
   `gcc -shared -fPIC -o cloudoff.so FILE -ldl`, in the Loader's `LD_PRELOAD`, with `CLOUD_OFF` naming a list of the files. For the

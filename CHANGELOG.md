@@ -61,6 +61,18 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 3.0.6 ([release notes](release-notes/v3.0.6.md)).
 
+**Questions asked twice, and two log faults** (branch `claude/last-3-0-5-finds`; issues 2004 and 2007, from Codex's playtest of 3.0.5)
+
+- **Fixed: Draj and the Isles** (Shattered Lands, #2007): the market's grate asked "Do you climb down?" again after No, at the party's next step on it. The game runs
+  a place's script at each step inside it. A question now comes once, and again when the party has left the place and come back. 14 more
+  questions had the fault: Draj's fields, hemp fields, market, pyramid, sewers and villa, and the pilot's chart on the Merchants' Isle.
+- **Fixed: the area editor's maps** (both games): the same for a question ("ask" with no "else") on a map a player makes. A map already in a save needs nothing.
+- **Fixed: the combat log** (Wake of the Ravager, #2004): protections that a creature starts a fight with read "Zontorra gives Blinking to Matthias", and Zontorra had cast
+  nothing. A script's effect has a number where a spell has its caster. The line is "Blinking on Matthias" now. Shattered Lands has no such script.
+- **Fixed: the combat log** (both games): after a rest or a journey, a member with CON 20 or more read "+8" with no reason. It is now "Ulf regenerates 8 HP (CON 20)".
+- **Dev**: `areastory.asks_again` and `Story.round`; `dicelog._regained`. No helper changes.
+  [Played](playtest/logs/2026-12-30-questions-once.md).
+
 **The Loader: when an option counts, and Help for where you are** (branch `claude/loader-marks-and-help`; Codex's #1974, Daaki's card, 2026-12-30)
 
 - **New**: each option starts with **[Now]** or **[Next start]** (`viewer._mark_options`), and LOADER.md explains the two. A test compares them

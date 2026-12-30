@@ -2195,6 +2195,24 @@ class SaveTests(unittest.TestCase):
         struct.pack_into("<h", m, stalker, 2)
         self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker regains 1 HP from Cure Light Wounds, now 2 HP"])
 
+    def test_regeneration_over_a_rest(self):
+        """The hours of a rest give a CON of 20 its hit points at once, after the sleep's: said as regeneration, and no
+        more of them than those hours give (Ulf's "+8", 2026-12-30)."""
+        log = make_game()
+        m, stalker, clock = log.guest.mem, CREATURES + STALKER * game.CREATURE_SIZE, [600]
+        log.game.game_time = lambda: clock[0]
+        struct.pack_into("<h", m, stalker, 12)
+        m[stalker + game.CREATURE_ABILITIES + 2] = 20
+        log.hp_changes(0.5)
+        clock[0] += 8 * 3600
+        log.hp_changes(1.0)
+        struct.pack_into("<h", m, stalker, 20)
+        self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker regenerates 8 HP (CON 20), now 20 HP"])
+        struct.pack_into("<h", m, stalker, 32)
+        self.assertEqual(log.hp_changes(2.0), ["  Mountain Stalker now 32 HP (+12)"])
+        struct.pack_into("<h", m, stalker, 36)
+        self.assertEqual(log.hp_changes(60.0), ["  Mountain Stalker now 36 HP (+4)"])
+
     def test_regeneration(self):
         """A hit point back by itself, CON 20 or more (the game's own rule): said so."""
         log = make_game()
@@ -2523,6 +2541,16 @@ class OtherTests(unittest.TestCase):
         set_effects(log, [(1, 0, 34, -1, 0), (2, 0, 34, HOLD_PERSON, 0)])
         rule = ": loses its turns, can't move, fails every saving throw"
         self.assertEqual(log.effect_changes(20.0), [f"Paralyzed on Daaki{rule}", f"Dag gives Paralyzed to Jellybelly{rule}"])
+
+    def test_a_scripts_other_number_is_no_giver(self):
+        """The scripts also hand the number 1 (Matthias's Blinking and his missile immunity in Wake), the second
+        member's; that member's own spell still names them (issue 2004)."""
+        log = make_game()
+        set_effects(log, [])
+        log.effect_changes(10.0)
+        set_effects(log, [(2, 1, 34, -1, 0), (0, 1, 34, HOLD_PERSON, 0)])
+        rule = ": loses its turns, can't move, fails every saving throw"
+        self.assertEqual(log.effect_changes(20.0), [f"Paralyzed on Jellybelly{rule}", f"Daaki gives Paralyzed to Dag{rule}"])
 
     def test_healing_at_rest_named_by_whom_it_was_cast_on(self):
         """Several cures cast at a rest before the hit points are read: each one's healing by the spells cast on
