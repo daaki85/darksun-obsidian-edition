@@ -60,8 +60,8 @@ class WildTests(unittest.TestCase):
         attack, 3 more damage) set, for the fight; cleared as it ends."""
         gd, w = FakeGd(), wild.WildFights()
         out = w.round(gd, HDR, 1, lambda a, b: 12)
-        self.assertEqual(out, ["Mul fights wild: d20 = 12, needs 14 or less (CON 18 -4) -> 1 more attack a round "
-                               "and +3 damage, -3 to hit and AC 3 worse for the fight"])
+        self.assertEqual(out, ["Mul fights wild: d20 = 12, needs 14 or less (CON 18 -4) -> 1 more melee attack a round "
+                               "and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight"])
         self.assertEqual((gd.wild, gd.bits()), ({2: True}, 0x44))
         self.assertEqual(w.round(gd, HDR, 2), [])
         self.assertEqual(gd.bits(), 0x44)
@@ -74,7 +74,7 @@ class WildTests(unittest.TestCase):
         gd, w = FakeGd(), wild.WildFights()
         out = w.round(gd, HDR, 1, lambda a, b: 15)
         self.assertEqual(out, ["Mul fights wild: d20 = 15, needs 14 or less (CON 18 -4) -> fails: -3 to hit and AC "
-                               "3 worse for the fight"])
+                               "3 worse (10 at worst) for the fight"])
         self.assertEqual((gd.wild, gd.bits()), ({2: False}, 0x04))
 
     def test_dropped_from_the_party(self):

@@ -548,7 +548,7 @@ class SpellRollTests(unittest.TestCase):
                          ["    Mirror Images on Slig: d100 = 60, 75 or less strikes an image -> an image is struck "
                           "instead and the spell is lost"])
         self.assertEqual(log.describe(self.image_roll(0, 1)),
-                         ["    Mirror Images on Slig: d100 = 60, a spell from its own side -> no image takes it"])
+                         ["    Mirror Images on Slig: d100 = 60, but the caster is on the same side -> the images don't stop the spell"])
         self.assertEqual(log.describe(self.image_roll(0, 0, spell=0x133)), [])
         self.assertEqual(log.flush(60.0, force=True), [])
 
@@ -639,7 +639,7 @@ class BreakCheckTests(unittest.TestCase):
 
 
 class SecondHeadTests(unittest.TestCase):
-    """The double spear's second head in the sequel (DiceLog's "-1 second head" on a hit's line, DSCLOG2's
+    """The double spear's second head in the sequel (DiceLog's "-1 second foe" on a hit's line, DSCLOG2's
     SF_LESS): the helper knows the weapon by its kind (the sequel's Double Spear is type 39, not Shattered
     Lands' 150) and writes the wielder's combatant, the attack's [BP+18h], in its MN_SECOND line (DSCLOG the
     creature, [BP+0Eh])."""
@@ -697,12 +697,12 @@ class SecondHeadTests(unittest.TestCase):
                                        target=target))
 
     def test_the_double_spears_hit_on_the_second_foe_is_1_less(self):
-        self.assertEqual(self.hit(self.make(), self.DOUBLE_SPEAR, 1), ["  Gerakis hits Slig for 4: 1d8 = [5] -1 second head"])
+        self.assertEqual(self.hit(self.make(), self.DOUBLE_SPEAR, 1), ["  Gerakis hits Slig for 4: 1d8 = [5] -1 second foe"])
 
     def test_the_wielder_by_its_combatant(self):
         """DSCLOG2's line has the wielder's combatant, which need not be its creature's number."""
         self.assertEqual(self.hit(self.make(), self.DOUBLE_SPEAR, 1, creature=2, combatant=3),
-                         ["  Tamar hits Slig for 4: 1d8 = [5] -1 second head"])
+                         ["  Tamar hits Slig for 4: 1d8 = [5] -1 second foe"])
 
     def test_no_less_for_the_lotulis_or_another_foe(self):
         self.assertEqual(self.hit(self.make(), self.LOTULIS, 0), ["  Gerakis hits Slig for 5: 1d8 = [5]"])
@@ -1546,7 +1546,7 @@ class CeramicsPassTests(unittest.TestCase):
     def test_paid_once(self):
         self.addCleanup(self.dir.cleanup)
         out = self.run_pass()
-        self.assertEqual(out, ["The new game's 5,000 ceramic pieces aren't added: the party brings its own",
+        self.assertEqual(out, ["The party keeps the ceramic pieces it brought from Shattered Lands, and doesn't get a new game's 5,000",
                                "Lex brings 501 ceramic pieces from Shattered Lands (the party's money: 501)",
                                "Jenna brings 500 ceramic pieces from Shattered Lands (the party's money: 1,001)"])
         self.assertEqual(self.money(), 1001)
@@ -1573,7 +1573,7 @@ class CeramicsPassTests(unittest.TestCase):
         self.addCleanup(self.dir.cleanup)
         self.write_roster(((38, b"Lex", 0), (32, b"Jenna", 0)))
         out = self.run_pass()
-        self.assertEqual(out[0], "The new game's 5,000 ceramic pieces aren't added: the party brings its own")
+        self.assertEqual(out[0], "The party keeps the ceramic pieces it brought from Shattered Lands, and doesn't get a new game's 5,000")
         self.assertEqual(self.money(), 0)
         paid = struct.unpack_from("<H", self.log.guest.mem, self.numbers + ravlog.CERAMICS_PAID * 2)[0]
         self.assertEqual(paid, (1 << 6) | 1)

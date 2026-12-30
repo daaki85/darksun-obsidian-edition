@@ -92,7 +92,7 @@ For the Staff Sling +2 look for Sureshot in Humbleton forest.
 
 ### By weapon spec in the sequel
 
-The kinds stand in the same order as in the [weapon window](WEAPON-SPECS.md#in-wake-of-the-ravager). A weapon that has no kind of its own there counts as the closest one.
+The kinds stand in the same order as in the [weapon window](WEAPON-SPECS.md#in-wake-of-the-ravager). Each weapon below counts as the weapon spec in whose row it stands, whatever its name is.
 
 | Weapon spec | Magic weapons |
 |---|---|
@@ -234,7 +234,7 @@ A weapon's material decides who can use it, and a weak material makes a plain we
 |---|---|---|---|---|
 | ![](docs/items/wotr-obsidian-dagger.png) | dagger | obsidian | Weaponer | Fayina in Tyr, Thieves, Pedestrians |
 | ![](docs/items/bone-dagger.png) | dagger | bone, metal | Weaponer | ***new*** |
-| ![](docs/items/bone-short-sword.png) | short sword | bone, metal, obsidian | Weaponer, Salespersons | ***new*** (the sequel has none of its own) |
+| ![](docs/items/bone-short-sword.png) | short sword | bone, metal, obsidian | Weaponer, Salespersons | ***new*** (the original Wake has no plain short swords) |
 | ![](docs/items/wotr-obsidian-longsword.png) | longsword | obsidian | Weaponer, Salespersons | Caravan Master, Thieves, Villagers, the halflings of Humbleton forest (Ash, Branch, Leaftop, Halla), Irma and Greshard in El's temple, Draxans, Dhukkar, Butler, a Templar |
 | ![](docs/items/wotr-metal-longsword.png) | longsword | metal | Weaponer, Salesperson, Sureshot | Alhena and Jann, Cleave, Snaggle, Soothsurg, Dodger and Strongrip in Humbleton forest, Acar, Warriors, Draxans in the crypt, Jumah, Skeleton Warriors, a Templar |
 | ![](docs/items/wotr-club.png) | club | wooden | Weaponer | Thugs, Fighters and a Templar in Kalak's pyramid |
@@ -258,7 +258,7 @@ A weapon's material decides who can use it, and a weak material makes a plain we
 | ![](docs/items/wotr-trikal.png) | trikal | wooden | — | a Draxan, a Gladiator |
 | ![](docs/items/chatkcha.png) | chatchka | obsidian | the ranged weapons' stall, a Salesperson | — |
 | ![](docs/items/wotr-javelin.png) | javelin | obsidian | a Salesperson | — |
-| ![](docs/items/darts.png) | darts | wooden | — | nobody. The game has a body with 24 darts, but never puts it where you can find it. A party from Shattered Lands brings its own |
+| ![](docs/items/darts.png) | darts | wooden | — | nobody. The game has a body with 24 darts, but never puts it where you can find it. A party from Shattered Lands can bring darts along |
 | ![](docs/items/wotr-bow.png) | bow | wooden | the ranged weapons' stall, Sureshot | Dhukkar, Jann, VA Guards, Draxans, Templars, Gladiators |
 | ![](docs/items/wotr-arrows.png) | arrows | wooden | the ranged weapons' stall, Sureshot | the bows' carriers |
 | ![](docs/items/wotr-sling.png) | sling | leather | the ranged weapons' stall | a Templar |
@@ -273,7 +273,7 @@ A weapon's material decides who can use it, and a weak material makes a plain we
 | ![](docs/items/wotr-helm.png) | helm | leather | Armorers, Receptionist | a Fighter |
 | ![](docs/items/bone-helm.png) | helm | bone | Armorers | ***new*** (makes AC 1 better, like the leather helm: [helms give AC 1](FEATURES.md#helms-give-ac-1)) |
 
-Your AC starts at 10. Each piece of armour lowers it by the number in the table, and its magical bonus lowers it further.
+Without armour, most characters have AC 10. Each piece of armour lowers it by the number in the table, and its magical bonus lowers it further.
 
 | Armour | Material | Chest | Arms | Legs |
 |---|---|---|---|---|
@@ -289,7 +289,7 @@ A shield, leather or wooden, lowers it by 1. So does a helm, with [helms give AC
 
 **This list gives away some finds in Shattered Lands.**
 
-A party that you [take to Wake](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) keeps its gear, and the items keep their powers.
+A party that you [take to Wake](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) keeps most of its gear, and the items keep their powers. Weapons made by a spell stay behind, and a few items change, as told below.
 See [every magic item of Shattered Lands](ITEMS.md#every-magic-item) for what each one does.
 If you took your party across with a mod older than 3.0.0, take it across again to get the items below as they are now.
 

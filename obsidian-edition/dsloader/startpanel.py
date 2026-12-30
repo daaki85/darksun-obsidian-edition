@@ -9,15 +9,15 @@ from . import bothgames, dosboxx, launch, theme
 
 FIRST = "Press Play Shattered Lands or Play Wake of the Ravager, top left. The game opens in a window of its own."
 SLOW_FIRST = "The first start can take up to a minute, while the game's files are made ready."
-BUILDS_FIRST = ("The first start of each game builds it from your own copy: press Build it and wait a few minutes. The line "
-                "at the top right says how far it is.")
+BUILDS_FIRST = ("The first time you start each game, Dark Sun Recompiled builds it from your copy of the game. Press Build it "
+                "and wait a few minutes. The line at the top right says how far it is.")
 WHILE_YOU_PLAY = (
     "Characters, here: your party, with hit points, spells and effects as they change.",
     "Dice log: every roll in a fight, and the sums behind it.",
     "Journal: your quests, and what people told you.",
     "Options: the fights, the rules, the new content, the picture and the music.")
 KEYS = ("Esc: the game's menu. Its Keys page lists every key.",
-        "F5: a quick save. F9: load it.",
+        "F5: a quick save. F9: load the newest quick save or autosave.",
         "Tab: choose an enemy in a fight. Enter: attack.",
         "L: show or hide the combat log.")
 

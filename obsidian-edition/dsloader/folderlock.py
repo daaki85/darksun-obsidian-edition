@@ -506,8 +506,9 @@ def _part_once(folder: str) -> bool:
             except OSError as e:
                 raise launch.LaunchError(
                     f"The save {path} is the same file as another one, under a second name (a hard link), so the game would "
-                    f"write over both. The Loader couldn't make it a file of its own ({e.strerror or e}). Copy it to another "
-                    "place, delete it here and put the copy back, then start the game again.") from None
+                    f"write over both. The Loader couldn't separate the two ({e.strerror or e}). Copy the save to another "
+                    "folder and check that the copy is there. Then delete the save here, put the copy in its place and "
+                    "start the game again.") from None
     return parted
 
 

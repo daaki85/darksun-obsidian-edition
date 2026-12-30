@@ -56,7 +56,7 @@ class DanceTests(unittest.TestCase):
         gd, d = FakeGd(), dance.Dances()
         rolls = iter([8, 3])
         out = d.round(gd, 0x100, 1, lambda a, b: next(rolls))
-        self.assertEqual(out, ["Dancer dances: d20 = 8, needs 13 or less (DEX 17 -4) -> +1 to hit, damage and AC "
+        self.assertEqual(out, ["Dancer dances: d20 = 8, needs 13 or less (DEX 17 -4) -> +1 to hit and damage, AC 1 better "
                                "for 5 rounds"])
         self.assertEqual((gd.dance, gd.written[0x100 + dance.TSR_DANCE + 1]), ({1: 1}, b"\x01"))
         for number in range(2, 6):
@@ -69,7 +69,7 @@ class DanceTests(unittest.TestCase):
         gd, d = FakeGd(), dance.Dances()
         rolls = iter([14, 2])
         out = d.round(gd, 0x100, 1, lambda a, b: next(rolls))
-        self.assertIn("stumbles: -1 to hit, damage and AC for 2 rounds (d8 = 2)", out[0])
+        self.assertIn("stumbles: -1 to hit and damage, AC 1 worse for 2 rounds (d8 = 2)", out[0])
         self.assertEqual(gd.dance, {1: -1})
         d.stop(gd, 0x100)
         self.assertEqual((gd.dance, d.left), ({}, {}))

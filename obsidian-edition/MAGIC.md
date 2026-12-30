@@ -23,7 +23,7 @@ This page tells how to cast spells, who can learn which, and what they do. It ho
 4. Left-click the icon to cast. What comes next depends on the spell:
    - A spell on yourself takes effect at once.
    - If the window stays open, click the portrait of the person it is for. Cure Light Wounds works like this.
-   - If the map comes back, click a creature inside the ring, or put the box over the place you want. An area spell hits friends too, and
+   - If the map comes back, click a creature inside the ring, or put the box over the place you want. Most area spells hit friends too, and
      the caster.
    - For a spell that works by touch, stand next to the creature first.
    - In Wake of the Ravager a wall needs two clicks, one for each end.
@@ -32,8 +32,8 @@ Look up [cleric spells](#cleric-spells) or [psionic powers](PLAYER-GUIDE.md#psio
 
 ### Spell slots
 
-Each spell you cast uses up one **slot** of its spell level. You don't have to prepare spells: with a slot of a level left, you can cast any
-spell you know of that level, even the same one twice. The USE window shows how many are left, and a [rest](#resting) fills them
+Each spell you cast uses up one **slot** of its spell level. You don't have to prepare spells: a slot casts any spell you
+know of its level. With two slots left you can cast the same spell twice. The USE window shows how many are left, and a [rest](#resting) fills them
 all again. Psionic powers have no slots. They use mental energy (PSP).
 
 In the tables below, find the level of your class on the left and read across to your class. **4 2 1** means four slots of spell level 1,
@@ -165,7 +165,7 @@ If someone can't cast, look at the slots left, at the [armour](CHARACTERS.md#wha
 
 **Caster level.** Many spells get stronger with the caster's level. This is your level in the class that the spell belongs to.
 
-- A ranger casts at 7 levels less, and never above level 9. A Seeker casts at 5 less and a Justifier at 9 less.
+- A ranger casts at 7 levels less, and never above level 9. A Seeker casts at 5 less, up to level 11, and a Justifier at 9 less, up to level 7.
 - A priest of fire casts [1 level higher by day](CHARACTERS.md#cleric) under the open sky.
 - Damage dice stop growing at level 10. A Fireball or a Lightning Bolt does 10d6 at most. ([What 10d6 means](PLAYER-GUIDE.md#glossary).)
 - How long a spell lasts often grows with the level too. A round is one minute.
@@ -179,7 +179,8 @@ less from it.
 - **Missiles:** Acid Arrow, Turn Pebble to Boulder, Magical Stone, Condense and Minute Meteors. Your DEX counts for them. Acid Arrow hits as well as
   a fighter of your level would. Minute Meteors are five globes of 1d4, and each rolls for itself at +2.
 - **Hostile touches:** Chill Touch, Shocking Grasp, Vampiric Touch, the Cause Wounds spells, Cause Disease and Poison. Your STR counts for them.
-- **No roll** is needed for Magic Missile, Flame Arrow, a spell over an area or in a cone, a touch on your own side or a psionic power.
+- **No attack roll** is needed for Magic Missile, Flame Arrow, a spell over an area or in a cone, a touch on your own side or a psionic power.
+  There can still be a saving throw, and a psionic power needs [a power check](PLAYER-GUIDE.md#psionics).
 
 **Some creatures are immune to a spell.** It then does nothing, and no saving throw is rolled. The dice log tells why.
 
@@ -247,7 +248,8 @@ A monster's level, for these spells, is its [hit dice (HD)](PLAYER-GUIDE.md#glos
 
 - **Strength** rolls a die that goes by the class of the person you cast it on. With several classes, the best die counts. A second casting
   replaces the first. It adds 1d8 STR to a warrior, 1d4 to a wizard and 1d6 to anyone else, up to 24. The power Adrenalin Control adds 1d6. With both, only the
-  higher one counts. The mod's new [Cat's Grace](#new-wizard-spells) does the same for DEX, and Friends for CHA.
+  higher one counts. The mod's new [Cat's Grace](#new-wizard-spells) works the same way for DEX: 1d8 for a thief, 1d4 for a priest and 1d6
+  for anyone else. Friends adds 2d4 CHA.
 
 **For a weapon in the hand**
 
@@ -296,7 +298,7 @@ The lists hold every spell, the games' own and the mod's. [The mod's new spells]
 
 **Priests** are the clerics, druids and rangers. They get the common spells in the first table, and those of their own element in the second. An
 Elementalist gets two elements. A cleric with the [Healer](KITS.md#healer) kit gets the druids' column as well. A Healer and a
-[Lifebinder](KITS.md#lifebinder) never learn the spells that harm. [What the spells do](#cleric-spells) is further down.
+[Lifebinder](KITS.md#lifebinder) never learn [Cause Wounds, Poison and spells like them](KITS.md#healer). [What the spells do](#cleric-spells) is further down.
 
 | Level | Every priest | Druids only |
 |---|---|---|
@@ -382,11 +384,11 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
 - **Death Fog** does 1d8 each round to everyone in it, with no save. Keep your party out of it.
 - **Delayed Blast Fireball** goes off at once, in spite of its name. It does 1d6+1 for each caster level, 10 dice at most, or half with a save.
 - **Incendiary Cloud** burns for 1d2 each round for every two caster levels, 5d2 at most, or half with a save.
-- **Monster Summoning IV to VII** each call creatures of their own.
+- **Monster Summoning IV to VII** each call different creatures.
 - **Prismatic Wall** hurts every enemy that crosses it, but not your party. It does 20, 40 and 80 damage. Then comes a poison that kills, or does
   10 with a save, and last the enemy may turn to stone. There is a save against each.
 - **Prismatic Sphere** works like the wall, and also does 10d8 to everyone in it at the start of each round, with no save. That includes your party.
-- **Level Drain** takes two levels from a creature, which then has −4 on its saves.
+- **Level Drain** takes two levels from a creature, which then has −4 on its saves. A creature of level 1 dies.
 - **Mordenkainen's Disjunction** dispels magic on everyone in a wide area, your friends too.
 
 **Spells of levels 8 to 10 from class level 20**
@@ -512,12 +514,13 @@ No scroll or spellbook teaches these ten. You pick them at a new level.
 
 ![Sixth-level priest spell descriptions](docs/new-priest-spells.png)
 
-These ten are of level 6, and work alike in both games. The four [above level 6](#other-high-spells-in-wake) stand with Wake's other high spells.
+These ten are of level 6. Except for Heal, they work alike in both games. The four [above level 6](#other-high-spells-in-wake) stand with Wake's other high spells.
 
-- **Heal** (by touch) restores all hit points, and cures disease, blindness and Feeblemind.
+- **Heal** (by touch) restores all hit points, and cures disease and blindness. In Shattered Lands it cures Feeblemind too. In Wake it leaves the
+  target 1 to 4 hit points short of full health.
 - **Harm** (by touch) leaves the victim with 1d4 hit points and a disease. There is no save. [Healers](KITS.md#healer) and
   [Lifebinders](KITS.md#lifebinder) never learn it.
-- **Restore Youth** (by touch) takes back a year that magic added, for each caster level. [It has the same risk as Haste](CHARACTERS.md#ages).
+- **Restore Youth** (by touch) takes back up to one year that magic added for each caster level. [It can kill, as Haste can](CHARACTERS.md#ages).
 - **Blade Barrier** does 8d8 damage to everyone in it or going through it, unless they save. It hurts your own party too, and
   stays for 3 rounds per caster level.
 - **Whirlwind** stays in one place for a round per caster level, and nothing can be shot or cast through it. When it appears, and at the start of
@@ -579,7 +582,7 @@ The spells of [level 6](#new-priest-spells) and of [levels 8 to 10](#other-high-
 | Protection from Evil | Makes AC and saves 2 better against evil creatures. The 10' Radius spell does it for friends close by as well. |
 | Protection from Lightning | Makes saves against lightning 4 better, and halves damage that is lightning alone. |
 | Quicksand | Lasts 5d3 rounds. Whoever is inside is caught each round, with no save. |
-| Raise Dead | Brings [a dead companion](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead) back to life, if it works. |
+| Raise Dead | Brings [a dead companion](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead) back to life, but not an elf. They come back with 1 less CON. If the roll fails, they are lost for good. |
 | Remove Curse | Ends Curse and Bestow Curse. |
 | Remove Fear | Ends fear. |
 | Remove Paralysis | Ends paralysis and slowing. |
@@ -660,9 +663,10 @@ A rest brings back your spells, your mental energy and some hit points. You can 
 
 1. Right-click the ground until the pointer is an eye, the look pointer.
 2. Click a **fire ring**, a ring of stones for a campfire.
-3. Choose **Rest for eight hours**. The other choices [only pass the time](PLAYING-WITH-THE-MOD.md#travel-and-waiting).
+3. Choose **Rest for eight hours**. Waiting until dawn or dusk is a rest too, if it takes at least eight hours.
+   [A shorter wait](PLAYING-WITH-THE-MOD.md#travel-and-waiting) only passes the time.
 
-In Wake of the Ravager you can also pay for a room at an inn.
+In Wake of the Ravager you can also pay for a room at an inn and click the fire in it.
 
 **[Cure poison](PLAYER-GUIDE.md#getting-started) before you rest.** Whoever is still poisoned at the end of the rest dies. Your priests try to cure
 it during the rest, but that takes a slot of level 4 for Neutralize Poison, or a druid of level 7.

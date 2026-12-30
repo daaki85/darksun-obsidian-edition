@@ -26,8 +26,8 @@ TEXTS: Dict[int, str] = {
     197: "CAT'S GRACE:  Raises the target's dexterity by 1 to 6 pts. Maximum dexterity is 24.",
     # (seven lines fill the box: an eighth spills over its bottom edge)
     # (Body Weaponry's or Animal Affinity's dice: "a psionic power's")
-    198: "ERDLU CLAW:  Gives talons. Unarmed attacks do 1d6+1 and hit as a +1 weapon. Psionic claws and blades "
-         "do 1 more. No help to a thri-kreen's bite. Lasts 5 rounds per level.",
+    198: "ERDLU CLAW:  Gives talons. Unarmed attacks do at least 1d6+1 and hit as a +1 weapon. With psionic claws "
+         "or blades, the first hit does 1 more. No help to a thri-kreen's bite. Lasts 5 rounds per level.",
     199: "FOGBOLT:  A bolt of fog clings to one creature: -3 to hit and Armor Class 2 worse for "
          "2 to 8 rounds. A saving throw negates it.",
     200: "REFLECTED IMAGE:  An image of the caster moves with it: an attack may strike the "
@@ -39,8 +39,8 @@ TEXTS: Dict[int, str] = {
     # Slay Living's own text says 3 to 17 (the book's 2d8+1): the game does half of 4d8
     137: "SLAY LIVING:  Kills one target. If the target makes its save it suffers 2 to 16 pts of "
          "damage.",
-    203: "HEAL:  Cures all damage, disease and blindness of one target.",
-    204: "HARM:  Leaves one target with only 1 to 4 hit points. No saving throw.",
+    203: "HEAL:  Restores all hit points of one target. Cures disease, blindness and Feeblemind.",
+    204: "HARM:  Leaves one target diseased and with only 1 to 4 hit points. No saving throw.",
     205: "BLADE BARRIER:  Creates a wall of whirling blades. Inflicts 8 to 64 pts of damage on "
          "creatures in or passing through it, unless they save.",
     206: "WALL OF THORNS:  Creates a wall of thorns. Inflicts 8 pts plus the target's AC in damage "
