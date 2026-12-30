@@ -44,8 +44,9 @@ class Purchases:
         self._handled: Set[int] = set()   # (items that were on the pointer in this shop: none of them newly bought)
         self._owed: Optional[Tuple[int, float]] = None  # (paid for a thing not seen yet: how much, and when)
 
-    def look(self, gd: GameData, now: float, packs: Dict[int, ItemSeen]) -> Optional[Bought]:
-        """What was bought since the last look, or None. PACKS: the party's items as last seen, by number."""
+    def look(self, gd: GameData, now: float, packs: Optional[Dict[int, ItemSeen]]) -> Optional[Bought]:
+        """What was bought since the last look, or None. PACKS: the party's items as last seen, by number; None: not
+        looked at yet (empty: a party that carries nothing)."""
         if not sell.shop_in_front(gd):  # (in a talk that takes money and gives a thing, nothing is bought here)
             self.reset()
             return None
@@ -71,11 +72,12 @@ class Purchases:
             self._owed = None
         return None
 
-    def _new_things(self, gd: GameData, held: Optional[int], packs: Dict[int, ItemSeen]) -> List[ItemSeen]:
+    def _new_things(self, gd: GameData, held: Optional[int],
+                    packs: Optional[Dict[int, ItemSeen]]) -> List[ItemSeen]:
         member = sell.on_show(gd)
         who = gd.creature_name(member)
         out = [i._replace(member=member, owner=who) for i in gd.party_items()
-               if packs and i.index not in packs and i.index not in self._handled and i.index != held]
+               if packs is not None and i.index not in packs and i.index not in self._handled and i.index != held]
         if held is not None and held not in self._handled:
             record = gd.item_record(held)
             kind = gd.item_type_record(record)

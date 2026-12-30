@@ -99,6 +99,26 @@ class PurchaseTests(unittest.TestCase):
         self.game.sell(self.guava, 5)
         self.assertEqual(self.run_for(4), ["Nira buys 2 things for 25 ceramic pieces: Bone Axe, Guava"])
 
+    def test_a_party_that_carries_nothing(self):
+        """Empty packs are known packs (Codex's review of #2002): what is put down unseen is still new in them."""
+        for things in ([self.axe], [self.axe, self.guava]):
+            with self.subTest(len(things)):
+                self.watch, self.game = itemwatch.ItemWatch(folder=tempfile.mkdtemp()), Shop([])
+                self.run_for(2)
+                self.game.sell(self.axe, 20)
+                self.game.put_down(self.axe)
+                if len(things) == 2:
+                    self.game.sell(self.guava, 5)
+                self.assertEqual(self.run_for(4), [["Nira buys Bone Axe for 20 ceramic pieces"],
+                                                   ["Nira buys 2 things for 25 ceramic pieces: Bone Axe, Guava"]][len(things) - 1])
+
+    def test_packs_not_looked_at_yet(self):
+        """Before the first look at the packs, what lies in them is not taken for the thing bought."""
+        self.watch = itemwatch.ItemWatch(folder=tempfile.mkdtemp())
+        self.watch.bought(self.game, self.now)
+        self.game.purse -= 20
+        self.assertEqual(self.watch.bought(self.game, self.now + 0.2), [])
+
     def test_one_after_another(self):
         out = []
         for thing, price in ((self.axe, 20), (self.guava, 5)):
