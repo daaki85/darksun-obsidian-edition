@@ -1,7 +1,7 @@
 # Obsidian Edition: your first evening
 
 The game is installed and its title menu is on the screen. This page goes with you from there, click by click: your first
-fight, your first rest and your first save. It takes about an hour and gives away only the opening arena.
+fight, your first rest and your first save. It takes about an hour. It gives away the opening of each game.
 
 - **Not installed yet?** Install the mod first, on [Windows](README.md#running-it-windows) or [Linux](README.md#linux).
 - **Which game first?** Shattered Lands. Wake of the Ravager is its sequel and starts far harder, and your party can go
@@ -91,8 +91,7 @@ another try.
 4. Go through the gate and east along the hall, then south. The door you want is on the east side. Click it with the eye to open it.
 5. Walk in. There is a ring of stones on the floor. Click it with the eye and choose **Rest for eight hours**. Your healers use the spells
    they have left on the wounded, and then everyone has all their spells back.
-6. Press **F5** to save. **F9** and **Enter** load the newest save again. The game also saves by itself in each new
-   place and after most fights, so the newest save can be one of those. Read its name before you press Enter.
+6. Press **F5** to save now. **F9** opens QUICK, the page of quick saves. Check the name before you press **Enter** to load one.
 
 ## What comes next
 
@@ -120,7 +119,7 @@ On the title menu choose **CREATE CHARACTERS**. The party has four empty places.
 
 ![A druid in the making: the painting, the die, the classes with the elements below them, and on the right what a druid is](docs/first-evening-create.png)
 
-In the wide view, the large parchment on the right explains your last pick. Any four will do, but these make a good first party:
+In the wide view, the parchment on the right explains your last choice. Any four will do, but these make a good first party:
 
 | Who | Why |
 |---|---|

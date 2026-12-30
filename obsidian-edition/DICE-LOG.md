@@ -36,7 +36,6 @@ In the examples, X acts on Y. What comes after an arrow is the result.
 | `Round 2: K'ratchek 32, Cermak 31, Cilla 30, Gerakis 26, Slig 26` | A new round, and the order everybody acts in, highest first. Above the log, the same names stand under Now, Still to act, Done and Down. The details show each [initiative](PLAYER-GUIDE.md#initiative), such as `Gerakis 26 = 20 + 6 (0-9 roll), tie broken by 38 (0-199 roll)`. If logging begins in the middle of a fight, some rolls are missing. |
 | `Initiative: K'ratchek 32, Cermak 31, ...` | The same order, when the log doesn't know which round it is. |
 | `Rounds 4-5 go by at once: no one in the fight can act` | Nobody could act, so the game played these rounds at once. The next list shows the order now. |
-| `Gerakis's turn` | It is Gerakis's turn to act. |
 | `X attacks Y with Long Sword +1 (1d8+1): d20 = 14, needs 12+ (45%), hits AC 1, target AC 3 -> HIT` | The sword does one eight-sided die plus 1. The roll of 14 is more than the 12 needed, so it hits. It would have hit even armour class (AC) 1, which is harder than the target's 3. |
 | `    THAC0 19, +1 Blessed, +2 STR, +1 weapon = 15` | How the attacker got to a THAC0 of 15, the roll needed to hit AC 0. Every bonus lowers it. Take the target's AC off it, and you have the roll needed here. See [hitting](PLAYER-GUIDE.md#hitting). |
 | `    THAC0 19 base, +4 in bonuses = 15` | The same, when the log can't tell the bonuses apart. The bonus of [a weapon spec](WEAPON-SPECS.md) is still shown apart. |
@@ -128,7 +127,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Zulak uses Graft Weapon within Terrannus's Synaptic Static: d20 = 4, needs 11 or less; Terrannus's d20 = 9, needs 4 or more, but no more than 12 -> disrupted by the static` | Synaptic Static disturbs other people's powers. Both sides roll, and here the static won. |
 | `Inertial Barrier around Zulak: 1d6 = [4] = 4 off the damage` | The barrier rolls the attacker's own dice and takes them off. |
 | `    K'ratchek spends 16 PSP (52 -> 36)` | Powers cost psionic strength points (PSP). The brackets show the points before and after. |
-| `    Cyrus regains 8 PSP (20 -> 28)` | Points came back. |
+| `    Flesh Armor gives AC 6 by the roll (no psionicist levels)` | A roll of 5 gave AC 6. If your armour is better, you keep its AC. |
 | `  Terrannus's psionic defence (Intellect Fortress from Gerakis, 4 PSP): d19 = 13, needs over 17 (the attacker's power check d20) -> not resisted` | The defender's roll must be higher than the attacker's. Here it wasn't. Gerakis lent the defence and paid 4 PSP for it. |
 | `Cilla picks Tobrian's pocket: d100 = 23, needs 45 or less -> success` | The [pickpocket](FEATURES.md#picking-pockets) succeeded. |
 | `  Cilla lifts Stone Dagger from Tobrian unnoticed.` | What the thief took. Nobody noticed. |
@@ -172,9 +171,8 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Cilla shakes off Psionic Blast's imagined wounds as the fight ends: +23 HP, now 30/38` | The wounds from Psionic Blast were only imagined, and end with the fight. |
 | `Khamarr's 4 extra HP from Aid are gone, now 48/48 HP` | Aid has ended, and Khamarr lost the hit points above the normal maximum. |
 | `Slig is killed` | The XP come on a line below. Some kills give none. |
-| `Fight over: 3 rounds, 4 kills; the party dealt 61 damage and took 19` | What the whole fight came to, spells too. Only hit points that were really lost count, and only foes count as kills. The lines below it have each member's part. In the arena every wave has a summary of its own. |
+| `Fight over: 3 rounds, 4 kills; the party dealt 61 damage and took 19` | What the whole fight came to, spells too. Only hit points that were really lost count, and only foes count as kills. Lines such as `Seneca: 2 of 2 attacks hit, 30 dealt, 1 kill` tell each member's part. In the arena every wave has a summary. |
 | `Fight lost, with the whole party down: 2 rounds, 1 kill; the party dealt 12 damage and took 88` | The same for a fight the party lost. |
-| `    Seneca: 2 of 2 attacks hit, 30 dealt, 1 kill` | One member's part of the fight: hits, damage and kills. |
 | `XP for Slig (worth 270):` | The kills the XP is for, and what they are worth. `Slig x2 (worth 540)` is two of them. For a quest or a find the line is `XP gained:`. |
 | `  Gerakis +67 XP` | Each member's share, on a line of its own. |
 | `  Dag +137 XP (+12 bonus: Fighter, STR 17)` | 12 of the 137 are the bonus for a high score, which goes to one of Dag's classes. The combat log in the game shows only `Dag +137 (+12 bonus)`. |
@@ -254,7 +252,6 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Cilla's torch burns out.` | The light is gone. Take another if you need it. |
 | `Cilla takes the Ring of Protection +1 (+1 AC, +1 on saves) from the dead prisoner's body.` | Who has the ring now, and what it does. |
 | `Message: Long Sword is broken !` | A message of the game's own. |
-| `Dinos cooks the vulture and the party eats with him: ... are restored as after a full rest (HP, PSP and spell slots). The game gives each 100 XP` | The meal with Dinos, which works like a full rest. The XP come on a line of their own. |
 | `Dreamwalker reads the scroll of Magic Missile: d100 = 37, needs 60 or less (INT 14) -> learnt` | A roll of 60 or less learns the spell. When a spell can't be learned at all, the line gives the reason. |
 | `Xan can't learn Armor from the scroll: not one of a Shinobi's spells (the scroll is kept)` | The spell isn't one for Xan's kit. The scroll stays. |
 | `Xan reads the scroll of Shield: read languages d100 = 70, needs 35 or less -> can't read it (the scroll is used up)` | Xan failed to read it, and the scroll is gone. |
@@ -266,7 +263,6 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Cermak is an Arcanist.` | The kit of one of that party. |
 | `Cilla knows Armor.` | A spell that one of that party starts with. |
 | `Gerakis's Leg Armor is now counted as worn (it had been counted as held, and gave no AC)` | An older version of the mod had stored it wrongly. Now it protects Gerakis. |
-| `Cilla's Thieves' Tools is put away in the backpack (it had been counted as held)`; `Lex's Bow is now held, ready to use (it had been counted as worn)` | Two more items that an older version had stored wrongly. |
 | `Tamar, a Healer, knows the spells of the sphere of the cosmos: Abjure, Cloak of Bravery, ...` | The spells that the kit adds to an older character. |
 | `Memory is running low: 23 KB spare with the map open. When it runs out, the game stops with "Out of memory". Save and restart the game soon, and all of it is free again.` | Save and restart soon. See [troubleshooting](README.md#when-something-goes-wrong). |
 | `Memory is in pieces: 40 KB spare with the map open, but the largest piece is 20,000 bytes. ...` | There is enough memory, but only in small pieces. Save and restart soon. |
@@ -275,8 +271,7 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Dice: 1d8 = [3] = 3` | Dice that the log couldn't match to anything. |
 | `Script roll: 0-9 = 4 (script position 1234)` | A roll in the story. It starts at 0. |
 | `    X's Bone Club can't break` | Clubs and quarterstaffs never break. |
-| `rand() = 12345  (at 1234:5678)` | An unlabelled random number. |
-| `Check: d20 = 7` | An unlabelled check. |
+| `Check: d20 = 7`; `rand() = 12345  (at 1234:5678)` | A check and a random number that the log couldn't match to anything. |
 | `(The Loader blocked a faulty change to the game's memory: ...)` | The Loader refused to make an unsafe change. Please put this line in a report. |
 | `Loader error in the dice log: ...; it carries on` | The log may have a gap here. Please report it if it comes back. `(12 rolls came too fast to record)` is a gap too. |
 

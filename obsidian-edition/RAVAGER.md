@@ -109,8 +109,8 @@ He asks you to help against psurlons, who have found a way into the house.
 
 - **Follow Bohumir.** He walks ahead, and comes back if you fall behind. If you say no, you can still say yes to him at the house.
 - **The fight.** On Easy you face two psurlons, on Balanced three, on Hard four and on Hideous five. A rested party of level 6 or 7 can win on Balanced or Hard. On Hideous, come back later with more levels.
-- **Finish it before you leave Tyr.** If you leave while a psurlon lives, the quest is over. If you have beaten them all, Acar's thanks and his chest wait for you.
-- **Stop the rest.** Psurlons can come again until someone shuts their way. Look behind Acar's tapestry, in the room that opens once you have solved its puzzle.
+- **Defeat the first attackers before you leave Tyr.** If you leave while one of them lives, the quest is over. If you have beaten them all, Acar's thanks and his chest wait for you.
+- **Stop more psurlons coming through.** Look behind Acar's tapestry, in the room that opens once you have solved its puzzle. Once their way is shut, go back to Acar for your reward.
 - **The magic tapestry.** It is your only road to Magnolia's kidnappers. Think twice before you give it away.
 - **The jann.** Someone you can meet there can take the whole jann camp home, but only once the camp's own troubles are settled. Do all you want to do in the camp first.
 
@@ -144,12 +144,6 @@ The menus and icons are Shattered Lands' too. If you want Wake's menus and icons
 
 ## The mod's gear in the sequel
 
-[Wake's items](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) lists everything and where it is. The mod adds weapons of kinds that Wake hardly had, and armour, rings and robes. Nineteen of Wake's own items and seven psionic bracelets were in the game's files but nobody had them. Now somebody does.
+The mod adds weapons, armour, rings and robes to Wake. It also puts in people's hands what lay unused in the game's files. [Wake's items](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) lists everything and where it is.
 
 **Start a new game to find it all.** In an older save the shops get the new stock once, but people and chests keep what they had.
-
-- **Plain weapons.** Tyr's Weaponer sells them all but the picks. The Receptionist and two other stalls have those. The Armorers sell the Bone Helm.
-- **[New spells](FEATURES.md#new-wizard-spells).** Notaku in Tyr sells a spellbook for each of the six, on the second and third pages of his list. Cat's Grace costs 6,000 ceramic pieces and the others 3,000 each. Three of Wake's wizards carry one too. In an older save Notaku has room for only four.
-- **Bracers of Defense.** An Armorer and a Salesperson in Tyr sell a pair of [AC 8](ITEMS.md#bracers-of-defense) for 6,000.
-- **Warden's Plate** is the best metal armour in Wake except Promere's, and it doesn't slow you down as that does. The Templar who breaks the bridge in the volcano's core wears its chest piece, and looks like a Draxan. The item list has the places of the [arms and legs](ITEMS-RAVAGER.md#arm-and-leg-armour-in-the-sequel) and the [helm](ITEMS-RAVAGER.md#head-in-the-sequel).
-- **Kalaobuta**, in the templars' meeting room, leaves her things on the floor if you win her over with a charm: a spellbook of Pebble to Boulder, the Toothed Club +2, a Bracelet of Life Drain and her note.

@@ -57,11 +57,11 @@ Press **Esc** on the map and choose **Keys** to see the controls in either game.
 | I, V, E | Open the inventory, view a character or check active effects. |
 | U or C | Choose a spell or psionic power. Press U again to close the screen. |
 | L | Show or hide the combat log. |
-| T or Shift+T | [Loot a body or chest](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i). Shift leaves plain weapons behind. |
+| T or Shift+T | [Take items from an open body or chest](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i). Shift leaves plain weapons behind. |
 | S | Offer to sell plain gear at a shop. |
 | F1 or F2 | Save or load. You can't save in a fight. |
 | F5 or F9 | [Quick save or choose a quick save to load](PLAYING-WITH-THE-MOD.md#saving-and-loading) if enabled. While the party camps, F9 ends the rest. |
-| F3, Alt+X or Ctrl+C | Quit the game. |
+| F3, Alt+X or Ctrl+C | Quit the game. In Shattered Lands, **SAVE** there saves and quits. To save and play on, press F1. |
 | F4 | Turn music on or off. |
 | A or F6 | Turn animations on or off. |
 | Y or N | Answer yes or no. |
@@ -376,15 +376,8 @@ and [earn no experience](CHARACTERS.md#experience-and-levels).
 There is no hurry: the dead can wait until one of you learns it. It doesn't work on elves.
 A healer in the story who restores the whole party can revive companions too.
 
-The spell is a risk, because if it fails, the character is gone for good. The chance that it works depends on Constitution (CON):
-
-| CON | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
-|---|---|---|---|---|---|---|---|---|---|
-| Chance | 30% | 35% | 40% | 45% | 50% | 55% | 60% | 65% | 70% |
-
-| CON | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18+ |
-|---|---|---|---|---|---|---|---|---|---|
-| Chance | 75% | 80% | 85% | 90% | 92% | 94% | 96% | 98% | 100% |
+The spell is a risk, because if it fails, the character is gone for good. The chance that it works depends on Constitution (CON). At CON 1 it is 30%.
+Each point after that adds 5%, up to 90% at CON 13. From there each point adds 2%, up to 100% at CON 18.
 
 If it works, they come back with 1 HP and have lost a point of Constitution for good, which can also lower their maximum HP.
 They can't attack, cast or move in a fight until you rest, or cast Heal or Free Action on them.
@@ -424,7 +417,7 @@ If enemy casters are too strong for you, [an option](FEATURES.md#the-enemies-str
 
 #### Monster attacks in Shattered Lands
 
-These creatures have special attacks. HD means [hit dice](#glossary).
+**Spoilers:** these creatures have special attacks. HD means [hit dice](#glossary).
 
 - **Shadows** ignore cold, and only a weapon of +1 or better hurts them. Each of their hits drains 1 STR for 2d4 turns, with no save.
   The losses add up, but STR never falls below 3. A Shadow does 1d4+1. A Greater Shadow (6 HD, AC 4, THAC0 15) attacks twice for 2d6.
@@ -461,8 +454,8 @@ hiding certain.
 2. Click the purse, then click someone in sight. Right-click to give up the try.
 
 If the roll succeeds, you get one thing of up to 1 lb, such as a dagger, a ring or a gem. You never get keys, or clothes and armour that are worn.
-You can take a torch or a lantern only by day, because at night its owner sees the light go.
-[Three special weapons](ITEMS.md#every-magic-item) can be taken whatever they weigh. Each brings 200 XP, once in a game.
+You can take a torch or a lantern by day, whatever it weighs. At night its owner sees the light go.
+[Three special weapons](ITEMS.md#the-mods-new-items) (spoilers) can be taken whatever they weigh. Each brings 200 XP, once in a game.
 When there is nothing left to take, you get 2–5 ceramic pieces for each thief level. That is the last try on this person.
 
 If the roll fails, the game rolls for moving silently. If that succeeds, nobody has noticed and you can try again at once.
@@ -474,7 +467,7 @@ Loading a save from before the try undoes all of it.
 - **At night** you have +10 to pick the pocket and +10 to get away unnoticed. If no light reaches your thief, the game also rolls for hiding.
   If that succeeds, picking the pocket gets another +20.
 - **Who can't**: a cleric/thief in Wake, and anyone under Slow or Fire Shield.
-- **The Trustee** in Shattered Lands is different: you pick his pocket while you talk to him. Night and hiding don't help, and if you fail, he blames your leader.
+- **The Trustee** (a spoiler for Shattered Lands) is different: you pick his pocket while you talk to him. Night and hiding don't help, and if you fail, he blames your leader.
 
 | Thief level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -631,7 +624,7 @@ Domination costs more against a target of a higher level, and USE shows the leas
 | Cell Adjustment | CON − 3 | 5 | | Heals 1d4 and cures disease. |
 | Displacement | CON − 3 | 6 | 3 | Your AC is 2 better. |
 | Enhanced Strength | WIS − 3 | (24 − STR) × 2 | 8 | Raises your STR to 24. A higher score stays as it is. |
-| Flesh Armor | CON − 3 | 8 | 4 | If it is better than the armor you wear, it is your AC. A psionicist gets 10 minus the psionicist level. For anyone else the power check decides: 1 gives AC 9, 2 AC 8, 3 or 4 AC 7, 5 or 6 AC 6, 7 or 8 AC 5, 9 or 10 AC 4, and 11 or more AC 3. Rolling your power score exactly makes it 1 better. |
+| Flesh Armor | CON − 3 | 8 | 4 | If it is better than the armor you wear, it is your AC. A psionicist gets 10 minus the psionicist level. For anyone else the power check decides: 1 gives AC 9, 2 AC 8, 3 or 4 AC 7, 5 or 6 AC 6, 7 or 8 AC 5, 9 or 10 AC 4, and 11 or more AC 3. For them, rolling the power score exactly makes it 1 better. |
 | Graft Weapon | CON − 5 | 10 | 1 | Your weapon has +1 to hit and +1 damage. Meanwhile you can't pick pockets or locks, or climb. |
 | Lend Health | CON − 1 | 4 | | Heals somebody with your own HP. You keep at least 5. |
 | Share Strength | CON − 4 | 6 | 2 | Until it ends, you give up 2 STR for each point somebody else gains. You keep at least 3, and they can't pass 24. |
@@ -767,5 +760,5 @@ Its plus lowers the number, and a magic power lowers it by 1 more. If the origin
 ### New items
 
 The lists of [plain weapons](ITEMS.md#every-mundane-weapon), [armour](ITEMS.md#every-mundane-armour-piece),
-[magic items](ITEMS.md#every-magic-item), [the mod's new items](ITEMS.md#the-mods-new-items) and [the mod's gear in Wake](RAVAGER.md#the-mods-gear-in-the-sequel)
+[magic items](ITEMS.md#every-magic-item), [the mod's new items](ITEMS.md#the-mods-new-items) and [the items in Wake](ITEMS-RAVAGER.md)
 tell you where everything is. They give the places away.

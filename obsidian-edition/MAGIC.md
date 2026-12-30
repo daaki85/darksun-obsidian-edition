@@ -57,7 +57,8 @@ This is the table for Shattered Lands. Its levels 1 to 10 are right for Wake of 
 | 11 | 5 4 4 3 2 1 | 4 4 4 3 3 | – |
 | 12 (druid) | 6 5 5 3 2 2 | – | – |
 
-In Wake of the Ravager it goes on like this from level 11. [How high a class can go](CHARACTERS.md#in-wake-of-the-ravager) is on another page.
+In Wake of the Ravager it goes on like this from level 11. Each column ends at the [highest level](CHARACTERS.md#in-wake-of-the-ravager) of that class.
+A druid gets no more slots after level 15, and a ranger none after 16.
 
 | Level | Cleric | Druid | Preserver | Ranger |
 |---|---|---|---|---|
@@ -71,16 +72,16 @@ In Wake of the Ravager it goes on like this from level 11. [How high a class can
 | 18 | 8 8 8 8 6 4 2 | the same | 5 5 5 5 5 3 3 2 1 | the same |
 | 19 | 9 9 8 8 6 4 2 | the same | 5 5 5 5 5 3 3 3 1 | the same |
 | 20 | 9 9 9 8 7 5 2 1 | the same | 5 5 5 5 5 4 3 3 2 1 | the same |
-| 21 | 9 9 9 9 8 6 2 1 | the same | 5 5 5 5 5 4 4 4 2 1 | the same |
-| 22 | 9 9 9 9 9 6 3 2 | the same | 5 5 5 5 5 5 4 4 3 1 | the same |
-| 23 | 9 9 9 9 9 7 3 2 1 | the same | 5 5 5 5 5 5 5 5 3 2 | the same |
-| 24 | 9 9 9 9 9 8 3 2 2 | the same | 5 5 5 5 5 5 5 5 4 2 | the same |
-| 25 | 9 9 9 9 9 8 4 3 2 | the same | 5 5 5 5 5 5 5 5 5 2 | the same |
-| 26 | 9 9 9 9 9 9 4 3 2 1 | the same | 6 6 6 6 5 5 5 5 5 3 | the same |
-| 27 | 9 9 9 9 9 9 5 4 2 1 | the same | 6 6 6 6 6 6 6 5 5 3 | the same |
-| 28 | 9 9 9 9 9 9 6 4 3 1 | the same | 6 6 6 6 6 6 6 6 6 3 | the same |
-| 29 | 9 9 9 9 9 9 7 4 3 2 | the same | 7 7 7 7 6 6 6 6 6 4 | the same |
-| 30 | 9 9 9 9 9 9 8 4 3 3 | the same | 7 7 7 7 7 7 7 6 6 4 | the same |
+| 21 | 9 9 9 9 8 6 2 1 | – | 5 5 5 5 5 4 4 4 2 1 | the same |
+| 22 | 9 9 9 9 9 6 3 2 | – | 5 5 5 5 5 5 4 4 3 1 | the same |
+| 23 | 9 9 9 9 9 7 3 2 1 | – | 5 5 5 5 5 5 5 5 3 2 | the same |
+| 24 | 9 9 9 9 9 8 3 2 2 | – | 5 5 5 5 5 5 5 5 4 2 | the same |
+| 25 | 9 9 9 9 9 8 4 3 2 | – | 5 5 5 5 5 5 5 5 5 2 | the same |
+| 26 | 9 9 9 9 9 9 4 3 2 1 | – | – | the same |
+| 27 | 9 9 9 9 9 9 5 4 2 1 | – | – | – |
+| 28 | 9 9 9 9 9 9 6 4 3 1 | – | – | – |
+| 29 | 9 9 9 9 9 9 7 4 3 2 | – | – | – |
+| 30 | 9 9 9 9 9 9 8 4 3 3 | – | – | – |
 
 **A thief in Wake of the Ravager** learns illusions from level 21, one at each new level. Spellbooks teach more, if the thief can read them,
 [as with a Shinobi](KITS.md#shinobi). The spells are on the MAGE page, and a thief casts them at 14 levels less than their own. A thief who is also
@@ -103,7 +104,8 @@ a preserver casts as a preserver instead.
 - **Level 4:** Improved Invisibility, Fear, Rainbow Pattern
 - **Level 5:** Summon Shadow
 - **Level 6:** Mislead
-- **Level 7:** Mass Invisibility (only [a Shinobi](KITS.md#shinobi) has a slot for it)
+
+A [Shinobi](KITS.md#shinobi) also learns Mass Invisibility, of level 7.
 
 **Wisdom (WIS)** gives clerics and druids more slots, but only of spell levels that they can already cast. Rangers get none.
 In Wake of the Ravager, WIS 25 also gives a slot of level 7.
@@ -129,8 +131,8 @@ In Wake of the Ravager, WIS 25 also gives a slot of level 7.
 A preserver [picks the first spells](CHARACTERS.md#on-the-creation-screen) when you make the character, and one more at every new level.
 A [Scholar](KITS.md#scholar) picks more.
 
-In Shattered Lands scrolls teach spells too. Right-click the scroll in the inventory and click the spell's icon. In Wake of the Ravager you learn
-from a spellbook in the same way, but not in a fight or while a shop is open. A scroll there casts its spell once, and teaches nothing. You can learn a spell of a higher level than you can cast yet. It waits until you reach
+You can also learn from scrolls in Shattered Lands and from spellbooks in Wake of the Ravager. Right-click one in the inventory and click the spell's
+icon. In Wake you can't do it in a fight or while a shop is open. A scroll there casts its spell once, and teaches nothing. You can learn a spell of a higher level than you can cast yet. It waits until you reach
 that level. The line below the character's picture shows what came of the try:
 
 - **YOU FAIL TO LEARN THE SPELL:** the scroll is used up for nothing.
@@ -386,7 +388,6 @@ Resilient Sphere, Psionic Dampener and Spider Strand. Above level 5 they have th
 - **Death Fog** does 1d8 each round to everyone in it, with no save. Keep your party out of it.
 - **Delayed Blast Fireball** goes off at once, in spite of its name. It does 1d6+1 for each caster level, 10 dice at most, or half with a save.
 - **Incendiary Cloud** burns for 1d2 each round for every two caster levels, 5d2 at most, or half with a save.
-- **Monster Summoning IV to VII** each call different creatures.
 - **Prismatic Wall** hurts every enemy that crosses it, but not your party. It does 20, 40 and 80 damage. Then comes a poison that kills, or does
   10 with a save, and last the enemy may turn to stone. There is a save against each.
 - **Prismatic Sphere** works like the wall, and also does 10d8 to everyone in it at the start of each round, with no save. That includes your party.
@@ -465,7 +466,7 @@ The eight that are new in Shattered Lands were already in the original Wake of t
 
 **How you learn them.** Priests know their new spells as soon as they have a slot for them. Preservers and Shinobi
 [pick theirs](#learning-preserver-spells), at creation or at a new level. A thief in Wake learns [one at each level](#spell-slots) from 21.
-You can also learn the first six in the table from a scroll in Shattered Lands, or a spellbook in Wake:
+You can also learn the first six in the table from a scroll in Shattered Lands, or a spellbook in Wake (story spoilers):
 
 - **In Shattered Lands**, [defilers' bodies](ITEMS.md#the-mods-new-items) may hold one, and [Celgor](PEOPLE.md#celgor-in-the-slave-pens) sells Cat's Grace.
 - **In Wake of the Ravager**, [Notaku in Tyr](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel) sells a spellbook of each.

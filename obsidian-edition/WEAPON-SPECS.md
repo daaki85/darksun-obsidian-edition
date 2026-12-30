@@ -68,7 +68,7 @@ rate only with a weapon spec they have chosen. With other weapons they have half
 
 **With missiles**, the original game has one rate for each weapon, whoever shoots it: 2 a round for a bow, 1 for a sling, staff sling or
 chatkcha. With the mod, a weapon spec makes you faster. Fighters and gladiators shoot more often with a weapon they have chosen as a
-weapon spec. So do rangers, and they shoot faster with a bow too, without choosing it. (A Seeker has to choose the bow.) Mastery's bonuses count for missiles too, and a grand master shoots once more a round.
+weapon spec. So do rangers, and they shoot faster with a bow too, without choosing it. Mastery's bonuses count for missiles too, and a grand master shoots once more a round.
 
 Every missile weapon shoots or throws **at least once a turn**, in both games. In the original Wake, darts, nets and throwing daggers flew only
 every other round. Its darts now fly twice a round, as in Shattered Lands.
@@ -127,7 +127,8 @@ At 9th level a fighter becomes a grand master of the chosen weapon spec. Each of
 this order: d2, d3, d4, d6, d8, d10, d12, d20. The same happens to the dice for a [large target](PLAYER-GUIDE.md#size). The weapon's plus, a
 weak material's penalty, Strength and mastery's +3 damage are added as before.
 
-The table shows a plain weapon of each kind.
+The table shows a plain weapon of each kind. A fighter can't choose the double spear or the trikal. But a human gladiator who picked one of them first
+keeps it after changing class to fighter, and becomes a grand master of it at 9th fighter level, once that level is higher than the gladiator level.
 
 | Weapon spec | Man-sized or smaller | Large | Grand mastery, man-sized or smaller | Grand mastery, large |
 |---|---|---|---|---|
@@ -178,7 +179,6 @@ DONE then asks only for the picks that are left.
 | …with water cleric (bone, wood) | long sword, club, dagger, short sword, mace, axe, great axe, quarterstaff, polearm, gythka, cahulaks, bow, two-handed sword, darts. A gladiator can also choose the double spear and the trikal. The mod adds the bone two-handed sword | the game's bone long sword |
 
 The last column shows the weapon you start with if you pick the first kind in the list. [Starting weapons](#starting-weapons) has the others.
-Of the rangers, only a Seeker has to choose the bow.
 
 **EXIT** doesn't go back to the creation screen, because DONE has already made your character. The Loader makes
 the picks that are left: the kit's weapon if it has one, a thri-kreen's chatkcha, or else the long sword. A
@@ -255,6 +255,8 @@ can use those weapons again, even if the new class or its kit forbids them. A ki
 A ranger's expertise with the bow stands last in both lists.
 
 ![The Effects screen: Gerakis made a 9th-level fighter for the picture, WILD FIGHTING, GRAND MASTER OF LONG SWORD and SPECIALIZED IN GYTHKA](docs/effects-weapons.png)
+
+*Gerakis was made a 9th-level fighter for this picture. In your game a fighter picks a second weapon spec at 13th level.*
 
 ## In Wake of the Ravager
 
