@@ -72,7 +72,11 @@ SL = (
     Patch("psi_drained", 0x79472, bytes.fromhex(
         "9090909090909090909090909090909090"),
         bytes.fromhex(
-        "eb0f09c0740501d0e9390ec39090909090")),
+        "eb0f39d07e06b90400e9380e31c9c39090")),
+    Patch("psi_drain_adds", 0x796C1, bytes.fromhex(
+        "804eeb04"),
+        bytes.fromhex(
+        "0846eb90")),
     Patch("psi_energy_save", 0x79B6A, bytes.fromhex(
         "f746e0860074088a46fecdf08846fe"),
         bytes.fromhex(
@@ -109,7 +113,7 @@ SL = (
         "8ec0268a87490098eb0233c03d22007503e937ff83feff74128bdec1e305b8b0038ec0268a87490098eb0233"
         "c03d2f007503e916ff"),
         bytes.fromhex(
-        "8ec0268a47493c2274043c2f7527e93aff83f80a7e02b00aba100e09c0c3b890038ec08b0e241e41bbfc0083"
+        "8ec0268a47493c2274043c2f7527e93affba100ec3909090909090909090b890038ec08b0e241e41bbfc0083"
         "c30ae201c3e9b92190")),
     Patch("psi_mind_bar_chance", 0x7A4EE, bytes.fromhex(
         "56900ee82c0c590bc07604"),
@@ -138,7 +142,11 @@ SL = (
     Patch("psi_drain", 0x7BD28, bytes.fromhex(
         "8a460a506668580200006a45ff760c5656"),
         bytes.fromhex(
-        "e83ed17414506a00526a45ff760c565690")),
+        "e83ed1517413506a00526a45ff760c5656")),
+    Patch("psi_drain_up", 0x7BD41, bytes.fromhex(
+        "56900ee88604595e5dcb"),
+        bytes.fromhex(
+        "560ee8870459585e5dcb")),
     Patch("psi_graft_jump", 0x7C23A, bytes.fromhex(
         "2b"),
         bytes.fromhex(
@@ -146,7 +154,7 @@ SL = (
     Patch("psi_graft", 0x7C249, bytes.fromhex(
         "9090909090909090909090909090909090909090909090909090909090"),
         bytes.fromhex(
-        "f646fc02741746eb147e0231d2f7da83fa0a7c0231c0e912d290909090")),
+        "f646fc02741746eb147e0231d2f7da01d083f80a7e02b00ae910d29090")),
     Patch("psi_to_hit", 0x7C439, bytes.fromhex(
         "6a49579abb00980583c4048bd08bda6bdb0ab890038ec02639bf060175573b16241e7d518bda6bdb0ab89003"
         "8ec0268b9f08016bdb03b860038ec0268b87370c8946fe8bdf6bdb03b860038ec0268b87370c6bc03ac41e65"
@@ -178,6 +186,10 @@ WAKE = (
         "740a66c746fa00000000eb3766b901000000668b46fa66d3e8668946faeb24"),
         bytes.fromhex(
         "7512f646e90474118b460ca979fd7509a8867405668366fa0066d16efaeb24")),
+    Patch("psi_drain_adds", 0x665FD, bytes.fromhex(
+        "804eed04"),
+        bytes.fromhex(
+        "0846ed90")),
     Patch("psi_energy_save", 0x66E59, bytes.fromhex(
         "f746f4860074088a46fe90908846fe"),
         bytes.fromhex(
@@ -245,18 +257,18 @@ WAKE = (
         "002141bb430283c30ae201c326817f04f00074f226393f75ed2638570675e7c39090b870038ec08b0e002141"
         "bb430283c30ae201c326817f04f00075f25357266b1f25ba88036bff258b87c5678b97c7672b85c567669866"
         "0fafc0909090bb88032b95c767660fbfd2660fafd26601d0663d1105000090909090909090bb88035f5b73ab"
-        "8b5e00c301d083f80a7e02b00aba100e09c0c39090909090bb880309d27e0231d2f7da83fa0a7c0231c009c0"
-        "75d6c390")),
+        "8b5e00c339d07e07b90400ba100ec331c9c3909090909090bb880309d27e0231d2f7da01d083f80a7e02b00a"
+        "ebd69090")),
     Patch("psi_drain", 0x862DB, bytes.fromhex(
         "8a460a506668580200006a22ff760c5656"),
         bytes.fromhex(
-        "e815017414506a00526a22ff760c565690")),
+        "e81501517413506a00526a22ff760c5656")),
     Patch("psi_drain_up", 0x862F4, bytes.fromhex(
         "8bde6bdb03b888038ec0268b87340c6bc031c41ec91903d826807f1402741f8bde6bdb03b888038ec0268b87"
         "340c6bc031c41ec91903d826807f1403751d8bde6bdb03b888038ec0268b87340c6bc031c41ec91903d826c6"
         "4714015e5dcb"),
         bytes.fromhex(
-        "6a00569090b888030ee805fe83c4045e5dcb6a00368b1f368b1f36ff77ee36ff77f09a66006805eb1ee88bfe"
+        "5690909090b888030ee805fe83c4045e5dcb6a00368b1f368b1f36ff77ee36ff77f09a66006805eb1ee88bfe"
         "732236807f140075dd576a0036ff771cff761490909a700008065983c40629c6790231f6c350560ee8bafd59"
         "59e9d8fe9090")),
     Patch("psi_graft_jump", 0x863DB, bytes.fromhex(
@@ -266,5 +278,5 @@ WAKE = (
     Patch("psi_graft", 0x863EA, bytes.fromhex(
         "9090909090909090909090909090909090909090909090909090909090"),
         bytes.fromhex(
-        "f646fd04741746eb148b460aba5802817e0cf3000f8443ffc390909090")),
+        "f646fd04741746eb148b460aba580231c9817e0cf3000f8441ffc39090")),
 )

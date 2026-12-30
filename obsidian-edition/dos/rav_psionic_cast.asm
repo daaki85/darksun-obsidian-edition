@@ -23,6 +23,9 @@ BASE equ 0x642E0
 .half:  shr dword [bp - 6], 1
         jmp short G(0x65222)
         to 0x651FE
+        place 0x665FD           ; --- drain_adds
+        or [bp - 0x13], al      ; (the game adds what the target's Extra Hit Points give: only if some were given now,
+        nop                     ; or an older drain's came again)
         place 0x66E59           ; --- energy_save
         test byte [bp - 0x0C], 0x86
         je short G(0x66E68)

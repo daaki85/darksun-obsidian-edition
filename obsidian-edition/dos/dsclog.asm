@@ -32057,7 +32057,7 @@ con_share_t:
         pop bx
         ret
 aid_ends_far:                     ; (NS_SIDE's, through TAIL_GO)
-        SHARED_aid_ends -EFFECTS_FROM_DS, EFFECTS_OFF, EFFECTS_COUNT, 69, 80, THINGS_SEG, 0xC36, CREATURES, CREATURE_SIZE, LC_SHEETS, LC_SHEET_SIZE, aid_ended
+        SHARED_aid_ends -EFFECTS_FROM_DS, EFFECTS_OFF, EFFECTS_COUNT, 69, 80, THINGS_SEG, 0xC36, CREATURES, CREATURE_SIZE, LC_SHEETS, LC_SHEET_SIZE, aid_ended, 146
         retf
 aid_ended  dw 0                   ; (a count, for a look in play)
 kill_share_far:

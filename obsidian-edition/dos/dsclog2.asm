@@ -35097,7 +35097,7 @@ berserk_end:
         cmp word [bp + 2], BZ_KILL_BACK
         pop bp
         je .kill
-        SHARED_aid_ends -EFFECTS_GAP, EFFECTS_BASE, EFFECTS_COUNT, 34, 127, FIGHTERS_SEG, FIGHTERS_OFF, CREATURES_PTR, CREATURE_SIZE, SHEETS_PTR, SHEET_SIZE, aid_ended
+        SHARED_aid_ends -EFFECTS_GAP, EFFECTS_BASE, EFFECTS_COUNT, 34, 127, FIGHTERS_SEG, FIGHTERS_OFF, CREATURES_PTR, CREATURE_SIZE, SHEETS_PTR, SHEET_SIZE, aid_ended, 243
         push bx
         mov bx, BZ_END_TAIL
         cmp word [bp + 8], BZ_BERSERK

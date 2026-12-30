@@ -497,7 +497,7 @@ The user's choice of 2026-12-29, both games, as the *Player's Handbook* has them
   status is under 5 and gives AX, a part, and SI, 4 x the rounds - 1: a part is a signed word, so more than 32,767 is paid in
   several rounds. The mark `KILL_MARK` at [BP-2] of the kill's frame tells `kill_living` that a kill pays. The scripts' calls
   have no mark and keep the old test.
-- **Aid's end** (`SHARED_aid_ends`): as an Extra Hit Points record of Aid's (spell 80; 127 in the sequel) ends, hit points above
+- **Aid's end** (`SHARED_aid_ends`): as an Extra Hit Points record of Aid's (spell 80; 127 in the sequel) or Life Draining's (146; 243) ends, hit points above
   the most, plus what other such records gave, go. It runs before the record is taken off.
 - No interrupt was free for them: both share the site of an effect's end (`NS_SIDE` in Shattered Lands, `BERSERK_END`, 246, in the
   sequel), and the way back tells the kill's call apart. `tests/test_aid_and_kills.py` runs them with the games' own code.
@@ -1852,8 +1852,10 @@ The code sits in the programs' own bytes: routines of the game's written shorter
   spell's record (`energy_containment_time`; the book gives no length for its price, the ten are ours).
 - **Mind Bar** (p. 88): its 75% also meets Domination and Mass Domination, which the test for powers skipped.
 - **Control Body** (p. 43): -6 to hit for a creature under effect 10 (the sequel's 20) from this power, not from a charm.
-- **Life Draining** (p. 52): the user's wounds first, then extra hit points for an hour, 10 at most. Vampiric Touch shares
-  the routine and stays as it was.
+- **Life Draining** (p. 52): the user's wounds first, then extra hit points for an hour, 10 at most. The new effect takes the old
+  one's place, so its amount holds what was over already. The game's own way gives the amounts of all the target's Extra Hit Points
+  after a drain, new ones or not: `drain_adds` asks for it only when this drain gave some. `SHARED_aid_ends` takes them off after the
+  hour, as Aid's. Vampiric Touch shares the routine and stays as it was.
 - **Graft Weapon** (p. 60): +1 damage after Enlarge.
 - **Project Force** (p. 41): the record's save (`project_force_save` and `breath_save_kind`: no kind of Shattered Lands' gave the breath save; the sequel's `project_force_breath`), breath weapon for half.
 - **Ballistic Attack** (p. 42): rolls to hit by the helpers' `th_missiles`, with the

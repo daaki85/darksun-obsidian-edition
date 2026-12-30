@@ -282,8 +282,11 @@ class PowerTests(unittest.TestCase):
 
     @each_game
     def test_life_draining(self, which):
-        """Wounds first, the rest extra hit points for an hour, never more than 10 over the healthy total. Adding the effect makes the hit
-        points the most + its amount, so the amount holds what was over already: a second drain adds to the first."""
+        """Wounds first, the rest extra hit points for an hour, never more than 10 over the healthy total. After the spell's case the
+        game gives what all the target's Extra Hit Points are worth (the most + their amounts, or as many more for one below
+        it), once "or byte [bp-n],4" has asked for it. The new effect takes the old one's place, so its amount holds what was
+        over already. With nothing left over there is no new one, and the game mustn't ask: an older drain's came again (a 4
+        healed 7)."""
         for hp, gain, healed, extra in ((10, 6, 16, 0), (17, 6, 20, 3), (20, 6, 20, 6), (26, 6, 26, 10), (26, 2, 26, 8), (30, 5, 30, 0),
                                         (35, 5, 35, 0)):
             m = Machine(which, which.drain)
@@ -292,6 +295,10 @@ class PowerTests(unittest.TestCase):
             self.assertEqual(m.read(0x6000, 0x100 + which.combat_size * ME), healed, (hp, gain))
             self.assertEqual([c for c in calls if c[0] == "add"],
                              [("add", ME, ME, which.power["drain"], which.bit["extra"], 3600, 0, extra)] if extra else [])
+            self.assertEqual(m.get("AX") & 0xFF, 4 if extra else 0, (hp, gain))
+        asks, = (p for p in which.bytes_of if p.name == "psi_drain_adds")  # (or [bp-n],al / nop)
+        self.assertEqual((asks.original[:1], asks.original[3:]), (b"\x80", b"\x04"))
+        self.assertEqual(asks.replacement, bytes((8, 0x46, asks.original[2], 0x90)))
 
     def drained(self, m, which, spell, gain):
         if which is Sl:  # (the harm's own routine, called first, does nothing here)

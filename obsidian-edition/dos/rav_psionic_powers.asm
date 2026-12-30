@@ -267,13 +267,13 @@ under_barrier:                  ; CF: thing DI in reach of someone's Inertial Ba
         jnc short .step
         mov bx, [bp]            ; (the damage's caller's frame, for barrier_in)
         ret
-drained_most:                   ; (DX the hit points over the most before: adding the effect makes them the most + its amount)
-        add ax, dx
-        cmp ax, byte 10
-        jle short .most
-        mov al, 10
-.most:  mov dx, 3600
-        or ax, ax
+drained_most:
+        cmp ax, dx
+        jle short .none         ; (nothing left over, or 10 over already)
+        mov cx, 4               ; (some are given: drain_adds)
+        mov dx, 3600
+        ret
+.none:  xor cx, cx
         ret
         to 0x86225
         db 0xBB, 0x88, 3
@@ -281,16 +281,16 @@ drained_2:
         or dx, dx
         jle short .over
         xor dx, dx
-.over:  neg dx
-        cmp dx, byte 10
-        jl short .room
-        xor ax, ax
-.room:  or ax, ax
-        jne short drained_most
-        ret
+.over:  neg dx                  ; (DX the hit points over the most before)
+        add ax, dx              ; (AX the effect's amount: all this power has given, 10 at most)
+        cmp ax, byte 10
+        jle short .most
+        mov al, 10
+.most:  jmp short drained_most
         to 0x8623D
         place 0x862DB           ; --- drain
         call drained
+        push cx
         je short G(0x862F4)
         push ax
         push byte 0
@@ -301,7 +301,6 @@ drained_2:
         push si
         to 0x862EC
         place 0x862F4           ; --- drain_up
-        push byte 0
         push si
         to 0x862F9
         db 0xB8, 0x88, 3
@@ -354,9 +353,10 @@ graft:  test byte [bp - 3], 4
         je short G(0x86407)
         inc si
         jmp short G(0x86407)
-drained:                        ; what Life Draining gives: AX the extra hit points, DX their seconds, ZF none
+drained:                        ; what Life Draining gives: AX the extra hit points, DX their seconds, ZF none, CX 4 for drain_adds
         mov ax, [bp + 0x0A]
         mov dx, 600
+        xor cx, cx              ; (Vampiric Touch heals nobody)
         cmp word [bp + 0x0C], 243
         je near drained_own
         ret

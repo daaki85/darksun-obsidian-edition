@@ -4763,8 +4763,9 @@ KILL_DEAD equ 5                         ; (a creature's status from Dead on: nei
 ; the handle its caller was given ([BP]'s +8), else, for one taken off by its number, the first. What another Extra Hit
 ; Points (Vampiric Touch's, a second Aid's) gave stays until its own end. All kept. %1 the effects' segment less DS's, %2
 ; their start, %3 their count, %4 Extra Hit Points' number, %5 Aid's, %6 the fighters' segment less DS's, %7 their start,
-; %8 the creatures' pointer, %9 one's size, %10 the sheets' pointer, %11 one's size, %12 the word that counts them (CS:).
-%macro SHARED_aid_ends 12
+; %8 the creatures' pointer, %9 one's size, %10 the sheets' pointer, %11 one's size, %12 the word that counts them (CS:), %13 Life Draining's
+; number: the hit points it gave last an hour (The Complete Psionics Handbook, p. 52; 2026-12-30).
+%macro SHARED_aid_ends 13
         cmp word [bp + 8], %4
         jne %%out
         pushad
@@ -4797,8 +4798,10 @@ KILL_DEAD equ 5                         ; (a creature's status from Dead on: nei
         or di, di
         jz %%kept
         cmp word [es:di + 4], %5
+        je %%goes
+        cmp word [es:di + 4], %13
         jne %%kept
-        sub al, [es:di + 9]
+%%goes: sub al, [es:di + 9]
         sbb ah, 0
         mov dx, ds
         add dx, %6
