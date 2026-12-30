@@ -36,6 +36,29 @@ def files(game):
     return found
 
 
+def read(paths):
+    """({file name: its layout}, {file name: why it can't be read}) of PATHS, {file name: its path}."""
+    layouts, damaged = {}, {}
+    for name, path in paths.items():
+        try:
+            layout = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(layout, dict) or type(layout.get("area")) is not int:
+                raise ValueError("it holds no area")
+            layouts[name] = layout
+        except (OSError, ValueError, RecursionError) as error:
+            damaged[name] = str(error)
+    return layouts, damaged
+
+
+def unread(damaged):
+    """The rows for maps that `read` couldn't, and one that says what their absence does to the others' findings."""
+    rows = [Row(file, areacheck.Finding(f"This file can't be read, so it wasn't checked ({why})")) for file, why in damaged.items()]
+    if rows:
+        rows.append(Row("", areacheck.Finding("Findings about flags and moves between maps may be wrong until "
+                                              + ("that file is" if len(rows) == 1 else "those files are") + " mended")))
+    return rows
+
+
 def walk(value):
     """Every object in a layout's JSON."""
     if isinstance(value, dict):
@@ -246,8 +269,8 @@ def main(argv=None):
     parser.add_argument("--other", help="the other game's folder, for borrowed pictures")
     args = parser.parse_args(argv)
     stock = areas.Stock(args.folder, args.game, args.other)
-    layouts = {name: json.loads(path.read_text(encoding="utf-8")) for name, path in files(args.game).items()}
-    rows = check(stock, layouts, lambda file: print(f"Checking {file}", file=sys.stderr))
+    layouts, damaged = read(files(args.game))
+    rows = unread(damaged) + check(stock, layouts, lambda file: print(f"Checking {file}", file=sys.stderr))
     for row in rows:
         print(row.text)
     used, total = words(stock, layouts)
