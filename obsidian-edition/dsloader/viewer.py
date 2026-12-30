@@ -497,7 +497,8 @@ class Viewer:
         # (only once the tab is on the screen: before that its width is what the wrapped lines ask for, and each
         # wrapping would make the next one narrower, for the dice log's boxes too, which have the same style)
         options.bind("<Configure>", lambda e: [ttk.Style().configure(
-            kind, wraplength=max(200, e.width - 60)) for kind in ("TCheckbutton", "TRadiobutton", "Section.TButton")]
+            kind, wraplength=max(200, e.width - room)) for kind, room in (
+                ("TCheckbutton", 60), ("TRadiobutton", 84), ("Section.TButton", 60))]  # (some choices stand 20 further in)
             if area.canvas.winfo_width() > 1 else None, add="+")
         # the combat log's panel over the map, shown and hidden with L (combatlog.py), at a level of its own
         # (always there: its switch gone, game.ALWAYS_ON)
