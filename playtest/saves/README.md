@@ -180,3 +180,7 @@ Only the user's `SAVE01.SAV` came with each of these: its `CHARSAVE.GFF` and `DA
   item 9999): with a Loader before 2026-12-07, `walkto.py 1112 1512` stops the game for good there
   (`qsave.py state`'s main_ticks still); with the fix the list is given back as it loads and the party
   walks on (logs/2026-12-07-freeze-empty-item-list.md).
+- `mirlon-stuck-user`: the user's save "Milron stuck" (2026-12-30, 3.0.4; its `CHARSAVE.GFF` and `DARKSAVE.GFF` are `pens-after-arena`'s): the
+  slave pens, party at (632, 856), Mirlon beside them on the way to Pehtucl, who is dead. The gem is given (512), Pehtucl's offer heard (551),
+  Semyon back in his pen. Kurzak's call is open (number 136 at 11: most talks only speak of it; set it to 1)
+  ([log](../logs/2026-12-30-mirlon-after-pehtucl.md)).
