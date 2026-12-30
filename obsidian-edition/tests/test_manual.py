@@ -43,7 +43,8 @@ class ManualPagesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.made = manual.outputs()
-        cls.pages = {os.path.basename(p): t for p, t in cls.made.items() if p.endswith(".html")}
+        cls.pages = {os.path.basename(p): t for p, t in cls.made.items()
+                     if p.endswith(".html") and not os.path.basename(p).startswith("help-")}  # (HelpPagesTests)
 
     def test_wake_starting_weapons_explain_new_items(self):
         with open(os.path.join(HERE, "WEAPON-SPECS.md"), encoding="utf-8") as f:
@@ -268,6 +269,16 @@ class HelpButtonTests(unittest.TestCase):
         self.assertIsInstance(value, ast.Attribute)
         self.assertEqual((value.value.id, value.attr), ("manual", "START"))
         self.assertFalse(os.path.exists(os.path.join(HERE, "player-guide.html")))  # (now in manual/)
+
+
+class HelpPagesTests(unittest.TestCase):
+    def test_each_leads_to_a_section_there_is(self):
+        for where, target in manual.HELP.items():
+            with self.subTest(where):
+                page, anchor = target.split("#")
+                self.assertIn(f'id="{anchor}"', read(os.path.join(manual.MANUAL, page)))
+                self.assertIn(f"url={target}", read(manual.help_page(where)))
+        self.assertEqual(manual.help_page("somewhere else"), manual.START)
 
 
 class MarkdownTests(unittest.TestCase):
