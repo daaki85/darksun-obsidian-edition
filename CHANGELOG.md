@@ -70,6 +70,13 @@ Releases, newest first (2.20.0 and older in the archive):
   An Options switch, **Moving shadows**, turns them off. DOSBox keeps the shadows it had.
 - **Dev**: `sunshade.py` writes `SUNSHADE.DAT` (Wake: `SUNSHAD2.DAT`) at each start and tells the hour at FFFE8h; `tests/test_sunshade.py`.
 
+**Every picture can have more colors** (branch `claude/open-extra-colors`; for the release after 3.0.5)
+
+- **New, nothing to see yet** (both games on Dark Sun Recompiled): figures, monsters, things, spells, icons, windows, faces, the pointer, the story scenes and
+  Wake's films can be painted in more colors than the games' 256. No picture is painted yet, so the games look as they did. DOSBox keeps their 256.
+- **Dev**: `colors.py` writes `COLORS.DAT` (Wake: `COLORS2.DAT`) at each start; `python -m dsloader.colors` with `export` or `import` gives any picture as PNGs and
+  takes it back painted; `playtest/colortest.py` paints everything in test colors; `tests/test_colors.py`.
+
 Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
 **An empty page, a plus written twice and a name in one word** (branch `claude/use-window-keys`; issues 1985, 1986, 1987 and 1989, from Codex)
