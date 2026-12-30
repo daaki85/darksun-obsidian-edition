@@ -9,12 +9,14 @@ import glob
 import os
 import struct
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
-from dsloader import game, gff, gpl, housegazit, journal, questdraft, quests, ravager, ravlog, ravquests, ravscripts
+from dsloader import game, gff, gpl, housegazit, journal, launch, questdraft, quests, ravager, ravlog, ravquests, ravscripts
 from dsloader.quests import FINISHED, HIGH, MEDIUM
 
 WOTR = os.environ.get("DSUN_WOTR")
@@ -227,6 +229,26 @@ class ScriptTests(unittest.TestCase):
         for step in housegazit.STEPS:
             self.assertTrue(flags.set_in(step))
             self.assertEqual(flags.cleared_in(step), [])
+
+    def test_house_gazit_is_not_left_open_without_its_ending(self):
+        """A copy of the scripts without the quest's second half: his job isn't listed at any step, a finished one still
+        is, and an old save's job is open as before once the copy has it."""
+        with open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb") as f:
+            data = f.read()
+        steps = [quests.State(bytes(101), struct.pack("<100h", *[0] * 78, step, *[0] * 21)) for step in (1, 2, 3)]
+        bits = bytearray(101)
+        bits[housegazit.PAID >> 3] |= 1 << (housegazit.PAID & 7)
+        paid = quests.State(bytes(bits), struct.pack("<100h", *[0] * 78, 2, *[0] * 21))
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(launch, "DOS_DIR", folder):
+            listed = lambda s: [[q.key for q in part] for part in quests.listing(s, game=quests.WOTR)]  # noqa: E731
+            path = os.path.join(folder, ravager.SCRIPT_COPY)
+            self.assertIs(ravquests.table(), ravquests.QUESTS)  # (no copy made yet)
+            for skip, open_ in ((frozenset({housegazit.SKIP}), []), (frozenset(), [OURS])):
+                with open(path, "wb") as f:
+                    f.write(ravscripts.script_fixed(data, skip)[0])
+                for state in steps:
+                    self.assertEqual(listed(state), [open_, []])
+                self.assertEqual(listed(paid), [[], [OURS]])
 
     def test_the_storys_quests_open_and_go_on(self):
         """The main task and the torn tapestry, from their first word to their last."""

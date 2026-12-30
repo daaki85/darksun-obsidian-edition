@@ -15,7 +15,8 @@ finds and fights no one asks for. Every reward of script 27's routines is in a q
 with its cause. tests/test_ravquests.py holds the table to the game's scripts (DSUN_WOTR).
 """
 
-from typing import Dict, Tuple
+import os
+from typing import Dict, Optional, Tuple
 
 from .quests import B, F, MEDIUM, N, All, Quest, Reward
 
@@ -296,3 +297,33 @@ LEFT_OUT: Dict[Tuple[int, int], str] = {
 }
 
 BY_KEY: Dict[str, Quest] = {quest.key: quest for quest in QUESTS}
+
+GAZIT = "house-gazit"
+_whole: Dict[str, Tuple[Tuple[int, int], bool]] = {}  # {the scripts' copy: (its time and size, it has the quest's second half)}
+
+
+def _gazit_ends(path: str) -> bool:
+    """House Gazit's quest can end: the Loader's copy of the scripts, PATH, has its second half (housegazit.py). With
+    another mod in its script's place the copy is made without it, and nothing in the game ends the quest then. True for
+    a copy not made yet."""
+    from . import housegazit
+    try:
+        info = os.stat(path)
+        stamp = info.st_mtime_ns, info.st_size
+        if _whole.get(path, (None,))[0] != stamp:
+            with open(path, "rb") as f:
+                _whole[path] = stamp, housegazit.CODE in f.read()
+    except OSError:
+        return True
+    return _whole[path][1]
+
+
+def table(path: Optional[str] = None) -> Tuple[Quest, ...]:
+    """QUESTS for the scripts the game runs (PATH, default the Loader's copy): House Gazit's is never open where nothing
+    can end it. One finished before still shows."""
+    if path is None:
+        from . import launch, ravager
+        path = os.path.join(launch.DOS_DIR, ravager.SCRIPT_COPY)
+    if _gazit_ends(path):
+        return QUESTS
+    return tuple(q._replace(given=()) if q.key == GAZIT else q for q in QUESTS)
