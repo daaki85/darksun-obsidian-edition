@@ -4940,6 +4940,7 @@ class NewSpellTests(RuleTests):
                 mu.mem_write(SS * 16 + BP - 0x12, struct.pack("<h", bonus))
                 mu.mem_write(SS * 16 + BP + 0x16, struct.pack("<H", 1))
                 run("stab_roll", dict(eax=rolled))
+            mu.mem_write(SS * 16 + BP - 4, struct.pack("<H", 0))  # (no Graft Weapon: psionicbook's graft follows here)
             run("enlarge_dice", dict(eax=levels, esi=damage))
             si = mu.reg_read(r.UC_X86_REG_SI)
             mu.mem_write(SS * 16 + BP - 0x14, struct.pack("<h", 0))

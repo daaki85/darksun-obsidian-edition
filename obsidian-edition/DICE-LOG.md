@@ -124,7 +124,8 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Cilla tries to open locks: d100 = 35, needs 42 or less -> success` | A roll of 42 or less opens the lock, so the chance is 42%. The details show what it's made of. |
 | `Cilla tries to climb walls: d100 = 40 -> failure (an effect stops it)` | An effect on Cilla rules the skill out, whatever the roll. |
 | `Zulak uses Graft Weapon: power check d20 = 14, needs 11 or less -> it fails` | The power works on an 11 or less. A failure still costs half the points. The details show where the number comes from. |
-| `Zulak uses Graft Weapon within Terrannus's Synaptic Static: d20 = 4, needs 1 or less; Terrannus's d20 = 9, needs 4 or more, but no more than 11 -> disrupted by the static` | Synaptic Static disturbs other people's powers. Both sides roll, and here the static won. |
+| `Zulak uses Graft Weapon within Terrannus's Synaptic Static: d20 = 4, needs 11 or less; Terrannus's d20 = 9, needs 4 or more, but no more than 12 -> disrupted by the static` | Synaptic Static disturbs other people's powers. Both sides roll, and here the static won. |
+| `Inertial Barrier around Zulak: 1d6 = [4] = 4 off the damage` | The barrier rolls the attacker's own dice and takes them off. |
 | `    K'ratchek spends 16 PSP (52 -> 36)` | Powers cost psionic strength points (PSP). The brackets show the points before and after. |
 | `    Cyrus regains 8 PSP (20 -> 28)` | Points came back. |
 | `  Terrannus's psionic defence (Intellect Fortress from Gerakis, 4 PSP): d19 = 13, needs over 17 (the attacker's power check d20) -> not resisted` | The defender's roll must be higher than the attacker's. Here it wasn't. Gerakis lent the defence and paid 4 PSP for it. |

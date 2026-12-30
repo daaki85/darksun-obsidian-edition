@@ -603,18 +603,18 @@ Domination costs more against a target of a higher level, and USE shows the leas
 |---|---|---|---|---|
 | Detonate | CON − 3 | 18 | | Does 1d10 to one target. The most fragile thing the target wears may break. A plain item breaks 70% of the time. |
 | Disintegrate | WIS − 4 | 40 | | The target takes 10,000 damage, unless it saves against death. |
-| Project Force | CON − 2 | 10 | | Does 1d6 plus the target's AC. |
-| Ballistic Attack | CON − 2 | 5 | | Does 1d6, and always hits. |
-| Control Body | CON − 2 | 8 | | The target fights for you for five rounds, unless it saves against paralysis. |
-| Inertial Barrier | CON − 3 | 7 | 5 | [Stops missiles and breath](MAGIC.md#choosing-a-spell-in-combat). |
+| Project Force | CON − 2 | 10 | | Does 1d6 plus the target's AC, or half if it saves against breath. |
+| Ballistic Attack | CON − 2 | 5 | | Does 1d6 if you hit. |
+| Control Body | CON − 2 | 8 | | The target fights for you for five rounds at −6 to hit, unless it saves against paralysis. |
+| Inertial Barrier | CON − 3 | 7 | 5 | [Weakens missiles, fire, acid, gas and some breath](MAGIC.md#choosing-a-spell-in-combat) for everyone within 3 yards. |
 
 **Psychometabolism**
 
 | Power | Score | PSP | Per round | Effect |
 |---|---|---|---|---|
 | Animal Affinity | CON − 4 | 15 | 4 | Your claws cut for at least 1d10. |
-| Energy Containment | CON − 2 | 10 | | Damage that is purely fire, cold, electricity or magic doesn't hurt you. |
-| Life Draining | CON − 3 | 11 | | Takes 1d6 HP from a victim and gives them to you as extra health. |
+| Energy Containment | CON − 2 | 10 | | For ten rounds, a save stops all damage from fire, cold and electricity. Your save's d20 counts double, and a failed save still halves the damage. |
+| Life Draining | CON − 3 | 11 | | Takes 1d6 HP from a victim and heals you. What is left over is extra health for an hour, up to 10 above full. |
 | Absorb Disease | CON − 3 | 12 | | Moves somebody's disease to you. |
 | Adrenalin Control | CON − 3 | 8 | 4 | [Raises your STR](MAGIC.md#choosing-a-spell-in-combat). |
 | Biofeedback | CON − 2 | 6 | 3 | Your AC is 1 better, and each blow does you 2 less damage, but at least 1. |
@@ -623,7 +623,7 @@ Domination costs more against a target of a higher level, and USE shows the leas
 | Displacement | CON − 3 | 6 | 3 | Your AC is 2 better. |
 | Enhanced Strength | WIS − 3 | (24 − STR) × 2 | 8 | Raises your STR to 24. |
 | Flesh Armor | CON − 3 | 8 | 4 | A psionicist's AC becomes 10 minus the psionicist level. For anyone else the power check decides: 1 gives AC 9, 2 AC 8, 3 or 4 AC 7, 5 or 6 AC 6, 7 or 8 AC 5, 9 or 10 AC 4, and 11 or more AC 3. Rolling your power score exactly makes it 1 better. |
-| Graft Weapon | CON − 5 | 10 | 1 | Your weapon has +1 to hit. Meanwhile you can't pick pockets or locks, or climb. |
+| Graft Weapon | CON − 5 | 10 | 1 | Your weapon has +1 to hit and +1 damage. Meanwhile you can't pick pockets or locks, or climb. |
 | Lend Health | CON − 1 | 4 | | Heals somebody with your own HP. You keep at least 5. |
 | Share Strength | CON − 4 | 6 | 2 | Until it ends, you give up 2 STR for each point somebody else gains. You keep at least 3, and they can't pass 24. |
 
@@ -634,12 +634,12 @@ Domination costs more against a target of a higher level, and USE shows the leas
 | Domination | WIS − 4 | 3, 8, 13 or 18 | | In a fight, charms the target for five rounds unless it saves. |
 | Mass Domination | WIS − 6 | 3, 8, 13 or 18 | | Up to five targets fight for you for ten rounds. Each can save. You pay once. |
 | Psychic Crush (attack) | WIS − 4 | 7 | | The target takes 1d8, unless it saves. |
-| Superior Invisibility | INT − 5 | 5 | 5 | Nobody sees you until you attack or cast at an enemy. |
+| Superior Invisibility | INT − 5 | 5 | 5 | Nobody sees you until you have struck 15 blows. |
 | Ego Whip (attack) | WIS − 3 | 4 | | The target can't attack or cast harmful spells for 1d4 rounds. |
 | Id Insinuation (attack) | WIS − 4 | 5 | | Paralyses the target for 1d4 rounds of a fight. |
-| Mind Bar | INT − 2 | 6 | 4 | Three in four spells on your mind do nothing. |
+| Mind Bar | INT − 2 | 6 | 4 | Three in four spells and powers on your mind do nothing. |
 | Psionic Blast (attack) | WIS − 5 | 10 | | The target falls to one fifth of its maximum HP, unless it saves. See below. |
-| Synaptic Static | INT − 4 | 15 | 10 | Powers used near you may fail, a friend's or a foe's. You can't use your others. |
+| Synaptic Static | INT − 4 | 15 | 10 | Powers used within 90 yards may fail, a friend's or a foe's. You can't use your others. |
 
 A thri-kreen's Animal Affinity and Body Weaponry change its claws, not its bite.
 Psionic Blast's wounds are only imagined. A party member gets the HP back when the fight ends.

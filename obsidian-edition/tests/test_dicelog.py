@@ -642,6 +642,52 @@ class BackstabTests(unittest.TestCase):
         self.assertIn("+20 backstab (the dice 5 x5 = 25)", self.backstab(14)[0])
 
 
+class PsionicBookTests(unittest.TestCase):
+    """The powers by the Complete Psionics Handbook (psionicbook)."""
+
+    def test_graft_weapon(self):
+        log = make_game()
+        set_effects(log, [(0, 0, game.GRAFT_EFFECT, 155), (0x29, 0, game.GRAFT_EFFECT, 155)])
+        parent = words(0, 0, 0, 0, 10, 4, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+        e = entry(raw_for(5, 8), dicelog.DICE_SITE, words(0, 0, 1, 8, 0), parent, (0x29, 0, 0, 0),
+                  parent_code=dicelog.WEAPON_DAMAGE_RETURN, parent_locals=locals_at(0x28, ma=1))
+        self.assertEqual(log.describe(e), ["  Dag hits Mountain Stalker for 18: 1d8 = [5] +12 STR 24 +1 Graft Weapon"])
+
+    def test_inertial_barrier(self):
+        """The barrier's roll of the attacker's dice, against a shot and against a spell; the spell's own roll as ever."""
+        log = make_game()
+        line = ["    Inertial Barrier around Dag: 1d6 = [4] = 4 off the damage"]
+        shot = words(0, 0, 0, 0, 0, 0, 0, 0)
+        self.assertEqual(log.describe(entry(raw_for(4, 6), dicelog.DICE_SITE, words(0, 0, 1, 6, 0), shot,
+                                            parent_code=dicelog.BARRIER_SHOT_RETURN)), line)
+        for back in dicelog.BARRIER_BACK:
+            spell = words(0, 0, FIREBALL, 5, 0, 0, back)
+            self.assertEqual(log.describe(entry(raw_for(4, 6), dicelog.DICE_SITE, words(0, 0, 1, 6, 0), spell,
+                                                parent_code=dicelog.SPELL_DAMAGE_RETURN)), line)
+        own = log.describe(entry(raw_for(4, 6), dicelog.DICE_SITE, words(0, 0, 1, 6, 0),
+                                 words(0, 0, FIREBALL, 5, 0, 0, 0), parent_code=dicelog.SPELL_DAMAGE_RETURN))
+        self.assertNotIn("Inertial", " ".join(own))
+
+    def test_mind_bar_against_domination(self):
+        for face, end in ((20, "stopped"), (80, "not stopped")):
+            log = make_game()
+            set_effects(log, [(0x29, 0x29, game.MIND_BAR_EFFECT, 167)])
+            log.game.spell_name = lambda spell: "Domination"
+            e = entry(raw_for(face, 100), dicelog.DICE_SITE, words(0, 0, 1, 100), words(0, 0, 0x29, 158, 9),
+                      parent_code=dicelog.RESISTANCE_ROLL_RETURN)
+            line = log.describe(e)[0]
+            self.assertTrue(line.startswith("Mountain Stalker's Mind Bar stops 75 in 100 against Domination: d100 = "), line)
+            self.assertTrue(line.endswith("-> " + end), line)
+
+    def test_control_body(self):
+        """-6 for a creature under Control Body, none for one charmed by a spell."""
+        for spell, want in ((game.CONTROL_BODY_SPELL, True), (HOLD_PERSON, False)):
+            log = make_game()
+            set_effects(log, [(0, 1, game.CONTROLLED_EFFECT, spell)])
+            self.assertEqual(log.game.effect_from(0, game.CONTROLLED_EFFECT, game.CONTROL_BODY_SPELL), want)
+            self.assertFalse(log.game.effect_from(1, game.CONTROLLED_EFFECT, game.CONTROL_BODY_SPELL))
+
+
 class HelplessTests(unittest.TestCase):
     """A weapon's blow on a held (Paralyzed) or Out Cold target (the effects' bitset's bit 34, or the
     creature's +1Ch 3): hit whatever the d20, for normal damage, AD&D's held target (RULE_HELD,

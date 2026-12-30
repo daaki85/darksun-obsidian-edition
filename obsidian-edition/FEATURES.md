@@ -225,6 +225,7 @@ Many [spells and powers](MAGIC.md#spell-effects) have a new damage, duration or 
 - Monsters without a class save by their hit dice.
 - Aid's extra hit points go when the spell ends.
 - With Body Weaponry your bare arm cuts like a broadsword, and with Animal Affinity you have claws.
+- Nine [psionic powers](PLAYER-GUIDE.md#psionics) follow *The Complete Psionics Handbook*, among them Synaptic Static, Inertial Barrier and Life Draining.
 - Flame Blade does more damage to the undead.
 - Spiritual Hammer gets better every six caster levels.
 - Entangle holds its victims for ten rounds.

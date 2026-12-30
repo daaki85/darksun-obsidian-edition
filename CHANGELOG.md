@@ -59,6 +59,23 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Nine psionic powers by the book** (both games, branch `claude/psionic-powers-by-the-book`; Daaki's choice, from a study of every power against
+*The Complete Psionics Handbook*)
+
+- **Fixed**: Synaptic Static stopped 95 powers in 100 at any distance, because the game dropped the user's score. Now both sides roll their scores,
+  and it reaches 90 yards. It gets weaker past 20 yards and again past 50.
+- **Fixed**: Energy Containment never ended. It lasts ten rounds. A save against fire, cold or electricity rolls a doubled d20: no damage if it's
+  made, half if it fails.
+- **Fixed**: Mind Bar stops Domination and Mass Domination three times in four, as it does other spells on the mind.
+- **Changed**: Life Draining heals your wounds first. What is left over is extra health for an hour, up to 10 above full.
+- **Changed**: Inertial Barrier takes a roll of the attacker's own dice off missiles, fire, acid, gas and some breath weapons, for everyone within
+  3 yards. It stopped every missile before, for its user alone.
+- **Changed**: Control Body's victim fights at -6 to hit, Graft Weapon gives +1 damage too, a save against breath halves Project Force, and Ballistic
+  Attack must roll to hit.
+- **Changed**: the powers' descriptions, the Effects screen and the dice log say all this.
+- **Docs**: Superior Invisibility lasts through 15 blows, not one.
+- **Dev**: `psionicbook.py`, `dos/psionic_*.asm`, `dos/rav_psionic_*.asm`, `tests/test_psionic_book.py`.
+
 **Flesh Armor for characters without psionicist levels** (both games, branch `claude/flesh-armor-roll`; Daaki's choice, "Roll the armor by the book")
 
 - **Fixed**: Flesh Armor makes AC 10 minus the psionicist level, so anyone without that class paid 8 PSP for AC 10. Now their power check picks the armor

@@ -241,7 +241,9 @@ A monster's level, for these spells, is its [hit dice (HD)](PLAYER-GUIDE.md#glos
 - **Armor** loses one charge for each hit that does damage. If a hit brings a power with it, such as acid, the two together use one charge. That goes for
   Stoneskin, Ironskin and the images too.
 - **Protection from Normal Missiles** (by touch, ten rounds per caster level) stops missiles and breath, but not spells. So do **Deflection** (on
-  the caster, for the caster level plus 5d3 rounds) and the power **Inertial Barrier** (as long as you keep it up).
+  the caster, for the caster level plus 5d3 rounds).
+- **Inertial Barrier**, a psionic power, weakens missiles, fire, acid, gas and some breath weapons for everyone within 3 yards of you, as long as
+  you keep it up. Each loses a roll of its own damage dice, so an arrow of 1d6 loses 1d6.
 
 **For better scores**
 
