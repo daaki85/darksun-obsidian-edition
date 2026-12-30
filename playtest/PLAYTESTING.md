@@ -900,6 +900,8 @@ who stands there, the ground and the doors.
   Dariya's fruit, `140ac50057` its safe in Mines 3 (logs/2026-12-27-log-lines-and-shop-key.md).
 - **A talk run that way** starts at the script's first line after its checks. Begun inside a part that is called and returns, the game stays
   busy after a reply and shows nothing more ([the Skull Elder](logs/2026-12-29-full-disk-and-clouds.md)).
+- **See any talk page in the talk box** (both games, [log](logs/2026-12-30-talk-letters.md)): `stagetalk.py` makes the words of a game's own
+  script, with a face and replies, into the hex for `startat.py --run`. The party need not find the person.
 - **A talk face on the screen without its person** ([log](logs/2026-12-30-richer-paintings.md)): `--run` of the script that sets it (command 54h),
   begun at that command. Escape closes the inventory; **I** opens it but doesn't always close it. A `54h` followed by `4Fh` shows the face with a
   line; one that asks for a reply stays up, so end the run with it ([log](logs/2026-12-30-all-paintings.md)).
@@ -1851,6 +1853,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   it. [Items in the editor](logs/2026-12-23-items-in-the-editor.md)
 - **Using an item that has a use** (a Seedpod, a scroll): its box (a right-click, below) has an icon at the top right; a click on it uses
   the item ([the seed's question](logs/2026-12-27-seed-question.md)).
+  In Shattered Lands the icon is the item's word at +02h, what it does the byte at +0Fh: read both
+  ([the guava](logs/2026-12-30-guava-icon.md)).
 - **An item's box on the inventory screen**: a right-click on the item opens it (lower for a lower
   backpack cell), a left-click on the box closes it. Escape closes the whole inventory, and
   right-clicks after that cycle the map's pointer (`pointer.py walk` puts the arrow back). Click

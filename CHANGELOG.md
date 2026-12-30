@@ -64,6 +64,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Each class's levels in the manual** (both games, branch `claude/class-level-tables`; Daaki's ask, "it should show the classes leveling progression")
+
+- **Docs**: every class on the characters page has a table of its levels: XP, THAC0, attacks, better saves, weapon specs, spell levels and what else is
+  new, up to the highest level in each game, with links to the rest. The two big XP and THAC0 tables are gone, because the class tables hold them.
+  The page also says how PSP grow. Magic page: a fire cleric's immunity to fire is in Shattered Lands only.
+- **Dev**: `test_class_levels` holds the tables against `tables.py`, `specialize.py` and the two caps.
+
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
 
 - **Fixed**: Celgor's shop in the slave pens left the talk's box empty unless a scroll was sold (since 3.0.1). Three of the games' own talks did the same:
@@ -93,6 +100,13 @@ Releases, newest first (2.20.0 and older in the archive):
   The Loader's dice log says after the bonus which class and scores earned it; the combat log in the game leaves that out. The XP is the same.
 - **New**: where only one of a multiclass character's classes earned the bonus, the line names it: `Mirch +105 (+5 bonus, Fighter)` (at Detail).
 
+**A guava that didn't look like poison** (Shattered Lands, branch `claude/guava-poison-icon`; Daaki's report)
+
+- **Fixed: the game**: Pehtucl's deal took 4 off the number of the spell that the first guava in his pack shows, so its box had Dust Cloud's
+  icon, or Chill Touch's when the pack of the one talking was full. Eaten, it was poison all along. His four guavas are new ones now.
+- **Fixed**: a fruit or scroll in a saved game whose box shows another spell than its own is put right as the game is played.
+  [Played](playtest/logs/2026-12-30-guava-icon.md).
+
 **Every talk face and inventory painting in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings-all`; Daaki's
 choice, "and paint more")
 
@@ -107,6 +121,15 @@ choice, "and paint more")
 - **Changed**: the text of the kits, classes and races on the creation screen, the item box, the messages, the logs, the mod's own talk, the Loader and the
   manual now use short, plain sentences: about 1,200 passages. No rule changed. The original games' lines are as they were.
 - **Docs**: a journey with Tyr's caravan takes 10 days; two pages said 2.
+
+**Flesh Armor for characters without psionicist levels** (both games, branch `claude/flesh-armor-roll`; Daaki's choice, "Roll the armor by the book")
+
+- **Fixed**: Flesh Armor makes AC 10 minus the psionicist level, so anyone without that class paid 8 PSP for AC 10. Now their power check picks the armor
+  by the book's table (The Complete Psionics Handbook, p. 60): a 1 gives AC 9, 11 or more AC 3, and the power score itself is 1 better. It stays the
+  same while the power is kept up, and in a saved game. Psionicists keep the old rule.
+- **Changed**: the power's description gives both rules. The Effects screen and the dice log give the AC that was rolled.
+- **Docs**: only Flesh Armor grows with the psionicist level; HOW-THE-GAME-WORKS.md said other characters use every power at level 1.
+- **Dev**: `SHARED_flesh_armor` in both helpers, `tests/test_flesh_armor.py`. [Played](playtest/logs/2026-12-30-flesh-armor.md).
 
 **Nine pictures in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings`; Daaki's choice, "those nine first")
 

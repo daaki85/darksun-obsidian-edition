@@ -78,6 +78,9 @@ VEC_BLUR_SAVE equ 0xF3  ; BLUR_SAVE (8373Ah: Barkskin's +1 on saves, and Blur's)
 VEC_FSHIELD_SAVE equ 0xF4 ; FSHIELD_SAVE (837F7h: Protection from Cold's +3, and Fire Shield's +2)
 VEC_SITE      equ 0xF5  ; SITE: INT F5h + a byte, the site's number (SITE_TABLE)
 VEC_UNSEEN    equ 0xF6  ; UNSEEN (103EAh: the line test's clear line: no shot at an unseen target in starlight; the sites full)
+VEC_FLESH_ROLL equ 0xF7 ; FLESH_ROLL (61E84h: a power check that worked: its d20 chooses Flesh Armor's armour)
+VEC_FLESH_KEEP equ 0xF8 ; FLESH_KEEP (619C0h: a kept-up power put on again for a round)
+VEC_FLESH_LEVEL equ 0xF9 ; FLESH_LEVEL (85CA6h: the AC routine, Flesh Armor's level)
 VEC_PICK_LIST equ 0xF1  ; PICK_LIST (93246h: CHOOSE A SPELL's page: none of a level the reader's INT has full)
 VEC_TWO_HANDED equ 0xE4 ; TWO_HANDED (77976h, 77A0Dh: an item type's two-handed bit in the inventory: not a half-giant's with RULE_HALF_GIANT)
 VEC_OFF_HAND  equ 0xE2  ; OFF_HAND (5CEE8h: the attacks a round stored: one in the off hand with RULE_TWO_WEAPONS)
@@ -1704,8 +1707,8 @@ acid_flags:
 ; ACID_ROUNDS: "cmp dword [bp+0Eh],-9999" (7FAA6h; 8 bytes) in the routine adding an effect ([BP+0Ch]
 ; the effect, [BP+0Eh] its time, a dword; less than 0 charges, kept in the entry's +8): an Acid's time
 ; in seconds made rounds as charges (at least 1, at most 127); Low Resistance's (61) amount (+9, ES:BX
-; the entry less 24Dh) Lower Resistance's cast's level (CAST_LEVEL, LOWRES_SITE's); then the compare
-; made, its flags returned.
+; the entry less 24Dh) Lower Resistance's cast's level (CAST_LEVEL, LOWRES_SITE's), Flesh Armor's the
+; strength its power check chose (FLESH_NEXT, the tail's); then the compare made, its flags returned.
 acid_rounds:
         pushad
         push es
@@ -1715,7 +1718,15 @@ acid_rounds:
         jne .acid
         mov al, [cs:cast_level]
         mov [es:bx + EFFECTS_BASE + 9], al
-.acid:  cmp byte [bp + 0x0C], ACID_EFFECT
+.acid:  cmp byte [bp + 0x0C], EC_FLESH
+        jne .burn
+        mov al, 0
+        push fs
+        call tail_fs
+        xchg al, [fs:flesh_next]
+        pop fs
+        mov [es:bx + EFFECTS_BASE + 9], al
+.burn:  cmp byte [bp + 0x0C], ACID_EFFECT
         jne .test
         mov eax, [bp + 0x0E]
         or eax, eax
@@ -34997,7 +35008,27 @@ berserk_add_s:
 berserk_end_s:
         push word berserk_end
         jmp tail_site
+; FLESH ARMOR (shared_routines.inc's: the power check's d20 chooses the armour of one with no psionicist level).
+flesh_roll:
+        push word flesh_roll_far
+        jmp tail_site
+flesh_keep:
+        push word flesh_keep_far
+        jmp tail_site
+flesh_level:
+        push word flesh_level_far
+        jmp tail_site
 section tail
+flesh_roll_far:
+        call flesh_roll_t
+        iret
+flesh_keep_far:
+        call flesh_keep_t
+        iret
+flesh_level_far:
+        call flesh_level_t
+        iret
+        SHARED_flesh_armor EFFECTS_GAP, EFFECTS_BASE, EFFECTS_COUNT, EC_FLESH, PRIEST_END
 berserk_add:
         push bp
         mov bp, sp
@@ -36613,6 +36644,9 @@ all_vectors:
         vector VEC_FSHIELD_SAVE, fshield_save
         vector VEC_SITE, site_int
         vector VEC_UNSEEN, unseen
+        vector VEC_FLESH_ROLL, flesh_roll
+        vector VEC_FLESH_KEEP, flesh_keep
+        vector VEC_FLESH_LEVEL, flesh_level
 VECTORS equ ($ - all_vectors) / 3
 
 ; ---- THE IMAGE'S PARTS: the segment (to IMAGE_END), the tail, the install; each a whole number of
