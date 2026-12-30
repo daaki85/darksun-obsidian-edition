@@ -7,6 +7,7 @@ Everything Codex needs beside the two repositories, 30 December 2026. The prompt
 | `wide/` | tools that drive both games in Recompiled's wide view, 1920x1080 |
 | `saves/` | two honest playthroughs to go on from |
 | `known/` | our finds of 28 December, on 3.0.2. Most are mended in 3.0.4: its part of `CHANGELOG.md` says which. The pictures and saves they name are not here |
+| `examples/` | four faults found on the evening of 29 December, as examples of what to look for. All four are being fixed: don't report them again |
 | `reports/` | your logs, pictures and saves |
 
 ## Set up (Linux)
@@ -15,7 +16,7 @@ Beside each other: `darksun-obsidian-edition` at tag `v3.0.4`, `darksun-recompil
 `--recursive`) and the private `darksun-installation-files`. The games come only from that private repository.
 
 ```sh
-apt-get install -y dosbox xvfb xdotool imagemagick innoextract nasm cmake ninja-build libsdl2-dev p7zip-full python3-tk
+apt-get install -y ffmpeg dosbox xvfb xdotool imagemagick innoextract nasm cmake ninja-build libsdl2-dev p7zip-full python3-tk
 python3 -m pip install numpy pillow opencv-python-headless capstone unicorn   # for a Python that has tkinter
 export MOD=$PWD/darksun-obsidian-edition DSUN=$PWD/darksun-recompiled/build/cmake/dsun
 export PT_INSTALL_FILES=$PWD/darksun-installation-files PLAYTEST_WORK=/tmp/playtest
@@ -45,7 +46,18 @@ python3 wide/wake.py state shot a            # the same in Wake
   (walks to somebody and talks), `chat`, `things`, `try NAME`, `lootall`, `rest X Y`, `save ROW NAME`, `dice`. The talk and the dice are in `$PLAYTEST_WORK/dice.txt`.
 - **`wake.py`**, words in a row: `state`, `shot NAME`, `full NAME`, `c X Y`, `r X Y`, `key K`, `goto COL ROW`, `foes`, `obj N`, `talk N`, `say 1,2`,
   `fight SECS` (Tab and Enter each turn), `new` (new log lines). The log is `$PLAYTEST_WORK/log.txt`.
+- **`film.sh NAME SECONDS COMMAND`** films the screen while the command runs and lays out every frame that changed in `$PLAYTEST_WORK/shots/NAME.jpg`:
+  `sh wide/film.sh spells 4 xdotool mousemove 960 506 click 1`. Use it when a window opens or closes: some faults last one or two frames.
 - `tk` and `chat` pick replies by themselves. Where a choice matters, read the talk and press the number.
 - These are our own scratch tools. When a click does nothing, look at a picture and click there yourself before you call it a fault.
 - For DOSBox, follow `playtest/PLAYTESTING.md` in the mod's repository.
 - Tried on 30 December: this setup, both start commands, both loads and a walk in each game.
+
+## The example pictures
+
+| Picture | What is wrong |
+|---|---|
+| `1-hard-to-read-text.png` | the Spellarcher's "Costs": a player can't tell what the kit gives up |
+| `2-leftover-pieces.png` | two frames as the WEAPONS window closes: pieces of the creation screen on top of the window, then a bright block in a dark screen |
+| `3-notice-over-panels.png` | "Learning spell 4 of 4" lies over other panels and doesn't match the screen |
+| `4-old-narrow-view.png` | the inventory opened from CREATE CHARACTERS at the main menu, in 4:3 with empty sides |
