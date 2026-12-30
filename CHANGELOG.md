@@ -71,12 +71,16 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **New**: once a party member carries Thornwall, telling Semyon in the slave pens pays each member 250 experience points, with the sound of a
   finished quest. It pays once, also in a save where he was told before, and the reply is gone after.
 - **Changed**: the Journal's quest "The guards' crate" stays open until Semyon has been told.
+- **Fixed**: the words of a reward in the middle of a talk stood under the speaker's portrait. They have the game's stone sun, as its own quests'
+  do: Dinos's vulture and the Tari Guardian's skull as well (`pensasks.reward`).
+
 **S keeps the Chitinward** (both games, branch `claude/s-keeps-named-gear`; Daaki's report, "S at a vendor sells the chitenward")
 
 - **Fixed**: the Chitinward has had no plus since 3.0.0, so S in a shop took it for plain gear and offered it. S now keeps everything with a name of
   its own: also Koeatl's Cloak, the Serpent Ring, Seeker, Dapartea's Helm, the Fine Bow, the Eternal Light Coin and the two Lanterns of Continual
   Light and Darkness. You can still sell them by hand.
 - Every item of both games was put through S's rule: nothing of metal is offered.
+
 **The manual review for 3.0.5** (both games, branch `claude/manual-review-3-0-5`; Codex's review, #1933, each finding checked against the code first)
 
 - **Docs**: facts put right: when the game saves by itself, resting at Wake's inn, 39 places on Wake's ADD list, 45 quests and deeds in Wake's Journal,
@@ -89,8 +93,6 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 
 - **Fix**: the rewritten texts were too tall for their panels, which would have dropped their last sentence, on weapons. The races they need are now
   written shorter ("not dwarf or mul"), and `test_creation_panel_fit` measures the classes too.
-- **Fixed**: the words of a reward in the middle of a talk stood under the speaker's portrait. They have the game's stone sun, as its own quests'
-  do: Dinos's vulture and the Tari Guardian's skull as well (`pensasks.reward`).
 
 **Each class's levels in the manual** (both games, branch `claude/class-level-tables`; Daaki's ask, "it should show the classes leveling progression")
 
@@ -107,6 +109,7 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Changed**: the logs say what their numbers are (`fails to save vs Fireball (rolled 11, needed 16+)`), and why a helpless target is hit whatever
   the roll (`-> HIT (Paralyzed)`). A fallen member's line says at how many hit points they die. No rule or number of the games changed.
 - **Docs**: about 200 passages of the manual, the Loader and the creation screen's boxes in clearer words.
+
 **Five faults from the playtest of 3.0.4** (both games, branch `claude/three-playtest-faults`; issues 1915, 1916, 1925, 1930, 1931)
 
 - **Fixed: DSCLOG and DSCLOG2**: on a slow computer F5 could switch the sound effects ("SOUND EFFECTS ON") and make no quick save. The helper took
@@ -136,10 +139,7 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
 - **Fixed**: awards that never asked for the sound play it now, thirteen in Shattered Lands (Draj's army beaten, the oasis cleared, Karas's men
   freed) and twenty-one in Wake of the Ravager (the air drakes' nest, the Jann saved, El destroyed), and the two the mod had added itself
   (Gedron's alliance, the Lava Rift hermit). Small ones to one person for a skill stay silent.
-**The map stays where you put it, on Dark Sun Recompiled** (both games, branch `claude/map-never-moves`; Daaki's choice, "Never move by itself")
 
-- **Docs**: Recompiled's wide view no longer moves to the party or to whoever acts out of sight ([Recompiled's
-  #486](https://github.com/daaki85/darksun-recompiled/pull/486)). The manual says so, and that **H** brings the map back.
 **Flesh Armor for characters without psionicist levels** (both games, branch `claude/flesh-armor-roll`; Daaki's choice, "Roll the armor by the book")
 
 - **Fixed**: Flesh Armor makes AC 10 minus the psionicist level, so anyone without that class paid 8 PSP for AC 10. Now their power check picks the armor
@@ -195,15 +195,6 @@ choice, "and paint more")
 - **Changed**: the text of the kits, classes and races on the creation screen, the item box, the messages, the logs, the mod's own talk, the Loader and the
   manual now use short, plain sentences: about 1,200 passages. No rule changed. The original games' lines are as they were.
 - **Docs**: a journey with Tyr's caravan takes 10 days; two pages said 2.
-
-**Flesh Armor for characters without psionicist levels** (both games, branch `claude/flesh-armor-roll`; Daaki's choice, "Roll the armor by the book")
-
-- **Fixed**: Flesh Armor makes AC 10 minus the psionicist level, so anyone without that class paid 8 PSP for AC 10. Now their power check picks the armor
-  by the book's table (The Complete Psionics Handbook, p. 60): a 1 gives AC 9, 11 or more AC 3, and the power score itself is 1 better. It stays the
-  same while the power is kept up, and in a saved game. Psionicists keep the old rule.
-- **Changed**: the power's description gives both rules. The Effects screen and the dice log give the AC that was rolled.
-- **Docs**: only Flesh Armor grows with the psionicist level; HOW-THE-GAME-WORKS.md said other characters use every power at level 1.
-- **Dev**: `SHARED_flesh_armor` in both helpers, `tests/test_flesh_armor.py`. [Played](playtest/logs/2026-12-30-flesh-armor.md).
 
 **Nine pictures in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings`; Daaki's choice, "those nine first")
 
@@ -869,7 +860,6 @@ Obsidian Edition 3.0.1 ([release notes](release-notes/v3.0.1.md)).
 - **The manual on scrolls above the caster's level.** MAGIC.md said a preserver learns from scrolls "of a level it can cast". The game
   lets it learn any, and the 2nd edition rules do too: the spell waits until its level is reached. The creation playtest's last finds, played again:
   [play log](playtest/logs/2026-12-27-creation-leftovers.md).
-
 
 **Six small finds in Draj and the Grey Isles** (Shattered Lands, branch `codex/draj-isles-small-finds`, the playtests' finds)
 
