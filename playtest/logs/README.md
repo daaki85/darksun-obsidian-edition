@@ -1201,3 +1201,5 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-red-burst-by-night.md) | A blow's red burst whole by night on Recompiled, both games: the fountain, the arena and the Draxans' ambush |
 | [2026-12-30](2026-12-30-s-keeps-named-gear.md) | S in a shop keeps the Chitinward and other named things: both games, every item checked |
 | [2026-12-30](2026-12-30-five-playtest-faults.md) | The five faults of the 3.0.4 playtest: F5 on a slow computer, a sale's line, 21/10 HP, the Announcer's ward, a smaller Aid |
+| [2026-12-30](2026-12-30-five-playtest-faults.md) | The five faults of the 3.0.4 playtest: F5 on a slow computer, a sale's line, 21/10 HP, the Announcer's ward, a smaller Aid |
+| [2026-12-30](2026-12-30-red-burst-by-night.md) | A blow's red burst whole by night on Recompiled, both games: the fountain, the arena and the Draxans' ambush |
