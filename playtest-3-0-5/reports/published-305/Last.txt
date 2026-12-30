@@ -1,0 +1,137 @@
+Cermak's saving throws worked out again: PPD 13 to 14.
+    K'ratchek casts in the sun: a fire priest's spell 1 level higher
+Cure Light Wounds: 1d8 = [1] = 1
+  Gerakis regenerates 1 HP (CON 22), now 22/54 HP
+Cure Light Wounds: 1d8 = [3] = 3
+  Cermak regains 3 HP from Cure Light Wounds, now 23/45 HP
+    K'ratchek casts in the sun: a fire priest's spell 1 level higher
+Cure Light Wounds: 1d8 = [3] = 3
+  Gerakis regains 3 HP from Cure Light Wounds, now 24/54 HP
+Cure Light Wounds: 1d8 = [1] = 1
+  Gerakis regenerates 1 HP (CON 22), now 25/54 HP
+Cure Light Wounds: 1d8 = [7] = 7
+  Gerakis regains 7 HP from Cure Light Wounds, now 32/54 HP
+Cure Light Wounds: 1d8 = [5] = 5
+  Gerakis regains 5 HP from Cure Light Wounds, now 37/54 HP
+Cure Light Wounds: 1d8 = [7] = 7
+  Gerakis regains 7 HP from Cure Light Wounds, now 44/54 HP
+  >> [Algernon] You must be the ones who escaped from the arena! I've heard of you, my name is Algernon. I've always wanted to meet a member of the Veiled Alliance.
+      1.   I'm not from the Veiled Alliance.
+      2.   Do I know you? 
+      3.   Do you know anything about this area?
+      4. Goodbye.
+      > Goodbye.
+  >> [Algernon] I am a scribe. My knowledge of magical devices is great -- ask about any item and I will elucidate. Are you interested?
+      1. Yes
+      2. No
+      > No
+  >> [Algernon] Well, what now?
+      1. Wait here until I return. 
+      2. You can leave if you wish. 
+      > Wait here until I return.
+  >> [Algernon] Fine. I'll be here. I myself only possess one magic item. I would like to donate it to the Veiled Alliance to help them save Athas. I hope it helps. It's a wand that can detect metals up to 60 paces away. It's very easy to use.
+  >> [Algernon] Well, I also found this gem on the obelisk to the north. You are welcome to it, as I have no need for such things.
+Gerakis receives Gem
+Gerakis receives Metal Detection
+  >> [Narration] Do you wish to leave this area?
+      1. Yes
+      2. No
+      > Yes
+The party traveled 6 hours.
+  >> [Narration] Something slithers out from behind the commander's men. It rises to its full height, towering over the troops, and looks down on you.
+  >> [Wyrmias] Behold mortals! I am Wyrmias, your destroyer! Prepare to feel my wrath!
+  >> [Narration] Without another word, the final battle begins....
+Round 1: Elite Guard 31, Army Commander 31, Elite Guard 31, Black Mastyrial 30, Black Mastyrial 30, Elite Guard 29, Elite Guard 29, Elite Guard 29, Elite Guard 28, Elite Guard 28, Elite Guard 28, Defiler 27, Defiler 27, Elite Guard 27, Elite Guard 26, Cilla 26, Gerakis 25, K'ratchek 24, Cermak 24, Elite Guard 22, Elite Guard 22, Black Mastyrial 21, Animated Statue 21, Defiler 20
+    Elite Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 168 (0-199 roll)
+    Army Commander 31 = 20 + 8 (0-9 roll) +3 DEX, tie broken by 151 (0-199 roll)
+    Elite Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 77 (0-199 roll)
+    Black Mastyrial 30 = 20 + 9 (0-9 roll) +1 DEX, tie broken by 194 (0-199 roll)
+    Black Mastyrial 30 = 20 + 9 (0-9 roll) +1 DEX, tie broken by 85 (0-199 roll)
+    Elite Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 181 (0-199 roll)
+    Elite Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 166 (0-199 roll)
+    Elite Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 75 (0-199 roll)
+    Elite Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 198 (0-199 roll)
+    Elite Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 72 (0-199 roll)
+    Elite Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 58 (0-199 roll)
+    Defiler 27 = 20 + 7 (0-9 roll), tie broken by 122 (0-199 roll)
+    Defiler 27 = 20 + 7 (0-9 roll), tie broken by 86 (0-199 roll)
+    Elite Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 59 (0-199 roll)
+    Elite Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 83 (0-199 roll)
+    Cilla 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 78 (0-199 roll)
+    Gerakis 25 = 20 + 5 (0-9 roll)
+    K'ratchek 24 = 20 + 0 (0-9 roll) +4 DEX, tie broken by 125 (0-199 roll)
+    Cermak 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 19 (0-199 roll)
+    Elite Guard 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 135 (0-199 roll)
+    Elite Guard 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 40 (0-199 roll)
+    Black Mastyrial 21 = 20 + 0 (0-9 roll) +1 DEX, tie broken by 190 (0-199 roll)
+    Animated Statue 21 = 20 + 1 (0-9 roll), tie broken by 3 (0-199 roll)
+    Defiler 20 = 20 + 0 (0-9 roll)
+Gerakis fights wild: d20 = 12, needs 18 or less (CON 22 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Elite Guard's turn
+Elite Guard attacks Cermak with Long Sword (1d8): d20 = 18, hits on anything but a 1 (95%), hits AC -12, target AC 6 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits Cermak for 8: 1d8 = [1] +7 STR 19
+Elite Guard attacks Cermak with Long Sword (1d8): d20 = 9, hits on anything but a 1 (95%), hits AC -3, target AC 6 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits Cermak for 12: 1d8 = [5] +7 STR 19
+  Cermak now 12/45 HP (-8)
+  Cermak now 0/45 HP (-12)
+Cermak falls Out Cold, bleeding at 0 HP (dies at -10)
+Elite Guard attacks Gerakis with Long Sword (1d8): d20 = 13, hits on anything but a 1 (95%), hits AC -7, target AC 9 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits Gerakis for 17: 1d12 = [10] (1d12 instead of 1d8: a large target) +7 STR 19
+  Gerakis now 27/54 HP (-17)
+Army Commander's turn
+Army Commander attacks K'ratchek with Wooden Bow (1d8): d20 = 13, hits on anything but a 1 (95%), hits AC -11, target AC 0 -> HIT
+    THAC0 5, +3 DEX = 2
+  Army Commander hits K'ratchek for 5: 1d8 = [5]
+Army Commander attacks K'ratchek with Wooden Bow (1d8): d20 = 14, hits on anything but a 1 (95%), hits AC -12, target AC 0 -> HIT
+    THAC0 5, +3 DEX = 2
+  Army Commander hits K'ratchek for 6: 1d8 = [6]
+  K'ratchek now 7/19 HP (-5)
+  K'ratchek now 1/19 HP (-6)
+Elite Guard's turn
+Elite Guard attacks Gerakis with Long Sword (1d8): d20 = 9, hits on anything but a 1 (95%), hits AC -3, target AC 9 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits Gerakis for 9: 1d12 = [2] (1d12 instead of 1d8: a large target) +7 STR 19
+Elite Guard attacks Gerakis with Long Sword (1d8): d20 = 14, hits on anything but a 1 (95%), hits AC -8, target AC 9 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits Gerakis for 17: 1d12 = [10] (1d12 instead of 1d8: a large target) +7 STR 19
+  Gerakis now 18/54 HP (-9)
+Elite Guard attacks Gerakis with Long Sword (1d8): d20 = 12, hits on anything but a 1 (95%), hits AC -6, target AC 9 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits Gerakis for 14: 1d12 = [7] (1d12 instead of 1d8: a large target) +7 STR 19
+  Gerakis now 1/54 HP (-17)
+  Gerakis now 0/54 HP (-1)
+Gerakis has died
+Black Mastyrial's turn
+Black Mastyrial's turn
+Elite Guard's turn
+Elite Guard attacks K'ratchek with Obsidian Javelin (1d6): d20 = 19, needs 7+ (70%), hits AC -12, target AC 0 -> HIT
+    THAC0 9, +2 DEX = 7
+  Elite Guard hits K'ratchek for 6: 1d6 = [6]
+  K'ratchek now 0/19 HP (-1)
+Elite Guard's turn
+K'ratchek falls Out Cold, bleeding at -5 HP (dies at -10)
+Elite Guard attacks Cilla with Obsidian Javelin (1d6): d20 = 12, hits on anything but a 1 (95%), hits AC -5, target AC 5 -> HIT
+    THAC0 9, +2 DEX = 7
+  Elite Guard hits Cilla for 6: 1d6 = [6]
+  Cilla now 9/15 HP (-6)
+Elite Guard's turn
+Elite Guard attacks Cilla with Obsidian Javelin (1d6): d20 = 16, hits on anything but a 1 (95%), hits AC -9, target AC 5 -> HIT
+    THAC0 9, +2 DEX = 7
+  Elite Guard hits Cilla for 5: 1d6 = [5]
+  Cilla now 4/15 HP (-5)
+Elite Guard's turn
+Elite Guard attacks Cilla with Long Sword (1d8): d20 = 4, hits on anything but a 1 (95%), hits AC 2, target AC 5 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits Cilla for 15: 1d8 = [8] +7 STR 19
+  K'ratchek now 1/19 HP (+1)
+  Cermak now 1/45 HP (+1)
+  Cilla now 0/15 HP (-4)
+Cilla has died
+Fight lost, with the whole party down: 1 round, 0 kills; the party dealt 0 damage and took 91
+    Cermak: took 20
+    Gerakis: took 44
+    K'ratchek: took 12
+    Cilla: took 15

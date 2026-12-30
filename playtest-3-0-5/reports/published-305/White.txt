@@ -1,0 +1,561 @@
+  >> [Narration] You can rest here.
+      1.   Rest for eight hours.
+      2.   Wait until dusk.
+      3.   Wait until dawn.
+      4.   Wait a few hours.
+      5. Move on.
+      > Rest for eight hours.
+At rest: SeanBoy casts Heal on C'lex'at (6th-level slots: 0 left)
+Heal: 3d8 = [3 + 1 + 5] +3 = 12
+  C'lex'at regains 76 HP from Heal, now 79/79 HP
+At rest: SeanBoy casts Cure Critical Wounds on Swat (5th-level slots: 1 left)
+Cure Critical Wounds: 3d8 = [4 + 8 + 2] +3 = 17
+  Swat regains 17 HP from Cure Critical Wounds, now 88/95 HP
+At rest: SeanBoy casts Cure Serious Wounds on SeanBoy (4th-level slots: 2 left)
+Cure Serious Wounds: 2d8 = [5 + 3] +1 = 9
+  SeanBoy regains 9 HP from Cure Serious Wounds, now 71/83 HP
+At rest: SeanBoy casts Cure Serious Wounds on Jaardoon (4th-level slots: 1 left)
+Cure Serious Wounds: 2d8 = [5 + 3] +1 = 9
+  Jaardoon regains 9 HP from Cure Serious Wounds, now 33/37 HP
+At rest: SeanBoy casts Cure Light Wounds on SeanBoy (1st-level slots: 6 left)
+Cure Light Wounds: 1d8 = [7] = 7
+  SeanBoy regains 7 HP from Cure Light Wounds, now 78/83 HP
+At rest: SeanBoy casts Cure Light Wounds on Swat (1st-level slots: 5 left)
+Cure Light Wounds: 1d8 = [1] = 1
+  Swat regains 1 HP from Cure Light Wounds, now 89/95 HP
+At rest: SeanBoy casts Cure Light Wounds on Jaardoon (1st-level slots: 4 left)
+Cure Light Wounds: 1d8 = [3] = 3
+  Jaardoon regains 3 HP from Cure Light Wounds, now 36/37 HP
+At rest: SeanBoy casts Cure Light Wounds on Swat (1st-level slots: 3 left)
+Cure Light Wounds: 1d8 = [3] = 3
+  Swat regains 3 HP from Cure Light Wounds, now 92/95 HP
+Message: THE PARTY RESTS
+SeanBoy rests 8 hours: +3, +3 (CON 17) = +6 (+5 was enough for full health), now 83/83 HP
+Jaardoon rests 8 hours: +3, +0 (CON 14) = +3 (+1 was enough for full health), now 37/37 HP
+Swat rests 8 hours: +3, +2 (CON 18) = +5 (+3 was enough for full health), now 95/95 HP
+C'lex'at rests 8 hours: already at full health, now 79/79 HP
+The party rested 8 hours.
+C'lex'at uses Night Vision: d20 = 13, needs 14 or less (WIS 16 - 2) -> sees in the dark this fight
+Round 1: C'lex'at 31, Jaardoon 30, SeanBoy 29, Blue Slaad 27, Blue Slaad 26, Swat 25, Blue Slaad 21, Blue Slaad 20, Blue Slaad 20
+    C'lex'at 31 = 20 + 8 (0-9 roll) +3 DEX
+    Jaardoon 30 = 20 + 7 (0-9 roll) +3 DEX
+    SeanBoy 29 = 20 + 9 (0-9 roll)
+    Blue Slaad 27 = 20 + 7 (0-9 roll)
+    Blue Slaad 26 = 20 + 6 (0-9 roll)
+    Swat 25 = 20 + 5 (0-9 roll)
+    Blue Slaad 21 = 20 + 1 (0-9 roll)
+    Blue Slaad 20 = 20 + 0 (0-9 roll), tie broken by 27 (0-199 roll)
+    Blue Slaad 20 = 20 + 0 (0-9 roll), tie broken by 1 (0-199 roll)
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 11, needs 36 or less (73, a ranger under the open sky; halved, a lit fire weapon in the dark) -> hidden
+  C'lex'at moves silently: d100 = 27, needs 90 or less -> unheard: their next attack this turn is from behind
+Chosen with Tab: Blue Slaad (44 HP), Bone Gythka +3 needs 9+ (60%) from behind; Obsidian Chatkcha +1 needs 4+ (85%) unseen - Enter attacks it
+C'lex'at attacks Blue Slaad from behind with Bone Gythka +3 (2d4+3): d20 = 7, needs 9+ (60%), hits AC 4, target AC 2 -> miss
+    THAC0 12, +2 from behind, +3 weapon, -4 Piercing Strike = 11
+C'lex'at attacks Blue Slaad from behind with Bone Gythka +3 (2d4+3): d20 = 16, needs 5+ (80%), hits AC -9, target AC 2 -> HIT
+    THAC0 12, +2 from behind, +3 weapon = 7
+  C'lex'at hits Blue Slaad for 12: 1d10 = [9] +3 weapon (1d10 instead of 2d4: a large target)
+C'lex'at attacks Blue Slaad with its bite (1d4+1): d20 = 15, needs 10+ (55%), hits AC -3, target AC 2 -> HIT
+    THAC0 12 = 12
+  C'lex'at hits Blue Slaad for 2: 1d4 = [1] +1 bite
+  Blue Slaad now 32/44 HP (-12)
+    Paralyzing attack lasts 10 rounds (dice 2d8 = [7 + 3])
+Blue Slaad's saving throw vs Paralyzing attack from C'lex'at (paralysis/poison/death): d20 = 2, needs 10 (55% to save) -> failed
+C'lex'at gives Paralyzed to Blue Slaad: loses its turns, can't move, fails every saving throw
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 40, needs 95 or less (90 +10 cloak = 95, in the dark of night) -> hidden
+  Jaardoon moves silently: d100 = 99, needs 95 or less -> heard
+  Blue Slaad takes none of the 2 damage: only +1 or better weapons hurt it
+SeanBoy's turn
+SeanBoy attacks Blue Slaad with Bone Swiftbite +2 (1d8+2): d20 = 3, needs 3+ (90%), hits AC 2, target AC 2 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Blue Slaad for 18: 1d12 = [5] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+SeanBoy attacks Blue Slaad with Bone Swiftbite +2 (1d8+2): d20 = 1 (natural 1), needs 3+ (90%), hits AC 4, target AC 2 -> miss
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  Blue Slaad now 26/44 HP (-18)
+Blue Slaad's turn
+Blue Slaad attacks C'lex'at: d20 = 6, needs 12+ (45%), hits AC 7, target AC 1 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks C'lex'at: d20 = 12, needs 12+ (45%), hits AC 1, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits C'lex'at for 9: 2d6 = [4 + 5]
+    Blue Slaad's special effect on C'lex'at: d10 = 1, works on a 1 -> it works
+C'lex'at's saving throw vs Disease attack from Blue Slaad (paralysis/poison/death): d20 = 5, needs 8 (65% to save) -> failed
+  C'lex'at now 70/79 HP (-9)
+Blue Slaad gives Diseased to C'lex'at: lost STR doesn't come back until the disease is cured (the spell itself lowers no STR)
+Blue Slaad attacks C'lex'at: d20 = 8, needs 12+ (45%), hits AC 5, target AC 1 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks C'lex'at: d20 = 20 (natural 20), needs 12+ (45%), hits AC -7, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits C'lex'at for 6: 2d6 = [2 + 4]
+    Blue Slaad's special effect on C'lex'at: d10 = 9, works on a 1 -> no effect
+Blue Slaad attacks C'lex'at: d20 = 10, needs 12+ (45%), hits AC 3, target AC 1 -> miss
+    THAC0 13 = 13
+  C'lex'at now 64/79 HP (-6)
+Blue Slaad's turn
+Blue Slaad attacks C'lex'at: d20 = 14, needs 12+ (45%), hits AC -1, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits C'lex'at for 6: 2d6 = [3 + 3]
+    Blue Slaad's special effect on C'lex'at: d10 = 4, works on a 1 -> no effect
+Blue Slaad attacks C'lex'at: d20 = 16, needs 12+ (45%), hits AC -3, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits C'lex'at for 11: 2d6 = [5 + 6]
+  C'lex'at now 58/79 HP (-6)
+    Blue Slaad's special effect on C'lex'at: d10 = 1, works on a 1 -> it works
+C'lex'at's saving throw vs Disease attack from Blue Slaad (paralysis/poison/death): d20 = 12, needs 8 (65% to save) -> saved
+Blue Slaad attacks C'lex'at: d20 = 19, needs 12+ (45%), hits AC -6, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits C'lex'at for 7: 2d6 = [6 + 1]
+  C'lex'at now 47/79 HP (-11)
+    Blue Slaad's special effect on C'lex'at: d10 = 7, works on a 1 -> no effect
+Blue Slaad attacks C'lex'at: d20 = 7, needs 12+ (45%), hits AC 6, target AC 1 -> miss
+    THAC0 13 = 13
+  C'lex'at now 40/79 HP (-7)
+Blue Slaad attacks C'lex'at: d20 = 12, needs 12+ (45%), hits AC 1, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits C'lex'at for 12: 2d8 = [7 + 5]
+  C'lex'at now 28/79 HP (-12)
+Swat's turn
+Swat attacks Blue Slaad with Obsidian Blackmace +1 (1d6+2): d20 = 4, needs 9+ (60%), hits AC 7, target AC 2 -> miss
+    THAC0 16, +4 STR, +1 weapon = 11
+Blue Slaad's turn
+Blue Slaad attacks SeanBoy: d20 = 16, needs 16+ (25%), hits AC -3, target AC -3 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits SeanBoy for 10: 2d6 = [6 + 4]
+    Blue Slaad's special effect on SeanBoy: d10 = 5, works on a 1 -> no effect
+Blue Slaad attacks SeanBoy: d20 = 18, needs 16+ (25%), hits AC -5, target AC -3 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits SeanBoy for 9: 2d6 = [5 + 4]
+  SeanBoy now 73/83 HP (-10)
+    Blue Slaad's special effect on SeanBoy: d10 = 10, works on a 1 -> no effect
+Blue Slaad attacks SeanBoy: d20 = 11, needs 16+ (25%), hits AC 2, target AC -3 -> miss
+    THAC0 13 = 13
+  SeanBoy now 64/83 HP (-9)
+Blue Slaad attacks SeanBoy: d20 = 11, needs 16+ (25%), hits AC 2, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks SeanBoy: d20 = 14, needs 16+ (25%), hits AC -1, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad's turn
+Blue Slaad attacks C'lex'at: d20 = 15, needs 12+ (45%), hits AC -2, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits C'lex'at for 7: 2d6 = [5 + 2]
+    Blue Slaad's special effect on C'lex'at: d10 = 5, works on a 1 -> no effect
+Blue Slaad attacks C'lex'at: d20 = 10, needs 12+ (45%), hits AC 3, target AC 1 -> miss
+    THAC0 13 = 13
+  C'lex'at now 21/79 HP (-7)
+Blue Slaad attacks C'lex'at: d20 = 13, needs 12+ (45%), hits AC 0, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits C'lex'at for 10: 2d6 = [6 + 4]
+    Blue Slaad's special effect on C'lex'at: d10 = 8, works on a 1 -> no effect
+Blue Slaad attacks C'lex'at: d20 = 3, needs 12+ (45%), hits AC 10, target AC 1 -> miss
+    THAC0 13 = 13
+  C'lex'at now 11/79 HP (-10)
+Blue Slaad attacks C'lex'at: d20 = 11, needs 12+ (45%), hits AC 2, target AC 1 -> miss
+    THAC0 13 = 13
+Round 2: Blue Slaad 28, Blue Slaad 28, Jaardoon 25, Blue Slaad 25, SeanBoy 23, C'lex'at 23, Blue Slaad 22, Swat 21, Blue Slaad 20
+    Blue Slaad 28 = 20 + 8 (0-9 roll), tie broken by 127 (0-199 roll)
+    Blue Slaad 28 = 20 + 8 (0-9 roll), tie broken by 43 (0-199 roll)
+    Jaardoon 25 = 20 + 2 (0-9 roll) +3 DEX, tie broken by 113 (0-199 roll)
+    Blue Slaad 25 = 20 + 5 (0-9 roll), tie broken by 77 (0-199 roll)
+    SeanBoy 23 = 20 + 3 (0-9 roll), tie broken by 95 (0-199 roll)
+    C'lex'at 23 = 20 + 0 (0-9 roll) +3 DEX, tie broken by 52 (0-199 roll)
+    Blue Slaad 22 = 20 + 2 (0-9 roll)
+    Swat 21 = 20 + 1 (0-9 roll)
+    Blue Slaad 20 = 20 + 0 (0-9 roll)
+Blue Slaad's turn
+Blue Slaad attacks C'lex'at: d20 = 8, needs 12+ (45%), hits AC 5, target AC 1 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks C'lex'at: d20 = 12, needs 12+ (45%), hits AC 1, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits C'lex'at for 5: 2d6 = [1 + 4]
+    Blue Slaad's special effect on C'lex'at: d10 = 10, works on a 1 -> no effect
+Blue Slaad attacks C'lex'at: d20 = 6, needs 12+ (45%), hits AC 7, target AC 1 -> miss
+    THAC0 13 = 13
+  C'lex'at now 6/79 HP (-5)
+Blue Slaad attacks C'lex'at: d20 = 18, needs 12+ (45%), hits AC -5, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits C'lex'at for 11: 2d6 = [6 + 5]
+    Blue Slaad's special effect on C'lex'at: d10 = 5, works on a 1 -> no effect
+  C'lex'at now 0/79 HP (-6)
+Blue Slaad attacks SeanBoy: d20 = 14, needs 16+ (25%), hits AC -1, target AC -3 -> miss
+    THAC0 13 = 13
+C'lex'at falls Out Cold, bleeding at -5 HP (dies at -10)
+Blue Slaad's turn
+Blue Slaad attacks SeanBoy: d20 = 18, needs 16+ (25%), hits AC -5, target AC -3 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits SeanBoy for 5: 2d6 = [4 + 1]
+    Blue Slaad's special effect on SeanBoy: d10 = 6, works on a 1 -> no effect
+Blue Slaad attacks SeanBoy: d20 = 3, needs 16+ (25%), hits AC 10, target AC -3 -> miss
+    THAC0 13 = 13
+  SeanBoy now 59/83 HP (-5)
+Blue Slaad attacks SeanBoy: d20 = 14, needs 16+ (25%), hits AC -1, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks SeanBoy: d20 = 10, needs 16+ (25%), hits AC 3, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks SeanBoy: d20 = 16, needs 16+ (25%), hits AC -3, target AC -3 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits SeanBoy for 10: 2d8 = [6 + 4]
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 6, needs 95 or less (90 +10 cloak = 95, in the dark of night) -> hidden
+  Jaardoon moves silently: d100 = 39, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+  SeanBoy now 49/83 HP (-10)
+Jaardoon attacks Blue Slaad BACKSTAB with Wooden Quarterstaff +2 (1d6+2): d20 = 17, needs 6+ (75%), hits AC -9, target AC 2 -> HIT
+    THAC0 16, +2 from behind, +2 backstab, +2 STR, +2 weapon = 8
+  Jaardoon hits Blue Slaad for 14: 1d6 = [2] +2 weapon +4 STR 18 +6 backstab (the dice 2 x4 = 8)
+  Blue Slaad now 30/44 HP (-14)
+SeanBoy's turn
+SeanBoy attacks Blue Slaad with Bone Swiftbite +2 (1d8+2): d20 = 3, needs 3+ (90%), hits AC 2, target AC 2 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Blue Slaad for 17: 1d12 = [4] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+  Blue Slaad now 27/44 HP (-17)
+SeanBoy attacks Blue Slaad with Bone Swiftbite +2 (1d8+2): d20 = 16, needs 3+ (90%), hits AC -11, target AC 2 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Blue Slaad for 18: 1d12 = [5] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+  Blue Slaad now 9/44 HP (-18)
+Blue Slaad's turn
+Blue Slaad attacks Jaardoon: d20 = 14, needs 15+ (30%), hits AC -1, target AC -2 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks Jaardoon: d20 = 14, needs 15+ (30%), hits AC -1, target AC -2 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks Jaardoon: d20 = 12, needs 15+ (30%), hits AC 1, target AC -2 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks Jaardoon: d20 = 18, needs 15+ (30%), hits AC -5, target AC -2 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits Jaardoon for 12: 2d6 = [6 + 6]
+    Blue Slaad's special effect on Jaardoon: d10 = 8, works on a 1 -> no effect
+Blue Slaad attacks Jaardoon: d20 = 10, needs 15+ (30%), hits AC 3, target AC -2 -> miss
+    THAC0 13 = 13
+  Jaardoon now 25/37 HP (-12)
+Swat's turn
+Swat walks out of Blue Slaad's reach: an attack of opportunity (3 more this round)
+Blue Slaad attacks Swat: d20 = 6, needs 12+ (45%), hits AC 7, target AC 1 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks Swat: d20 = 17, needs 12+ (45%), hits AC -4, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits Swat for 6: 2d6 = [4 + 2]
+Blue Slaad attacks Swat: d20 = 10, needs 12+ (45%), hits AC 3, target AC 1 -> miss
+    THAC0 13 = 13
+  Swat now 89/95 HP (-6)
+Blue Slaad attacks Swat: d20 = 19, needs 12+ (45%), hits AC -6, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits Swat for 7: 2d6 = [5 + 2]
+Blue Slaad attacks Swat: d20 = 9, needs 12+ (45%), hits AC 4, target AC 1 -> miss
+    THAC0 13 = 13
+  Swat now 82/95 HP (-7)
+Swat attacks Blue Slaad with Obsidian Blackmace +1 (1d6+2): d20 = 17, needs 9+ (60%), hits AC -6, target AC 2 -> HIT
+    THAC0 16, +4 STR, +1 weapon = 11
+  Swat hits Blue Slaad for 15: 1d6 = [5] +1 weapon +9 STR 21
+Shocking Grasp damage: 1d8 = [1] +6 = 7 (1d8 + 1 for each caster level: 6 at caster level 6)
+Blue Slaad magic resistance 40% vs Shocking Grasp: d100 = 90 -> not resisted
+  Blue Slaad now 29/44 HP (-15)
+  Blue Slaad takes 7 from Shocking Grasp, now 22/44 HP
+Round 3: Jaardoon 30, Swat 25, Blue Slaad 25, Blue Slaad 24, Blue Slaad 23, Blue Slaad 23, SeanBoy 22, Blue Slaad 21
+    Jaardoon 30 = 20 + 7 (0-9 roll) +3 DEX
+    Swat 25 = 20 + 5 (0-9 roll), tie broken by 182 (0-199 roll)
+    Blue Slaad 25 = 20 + 5 (0-9 roll), tie broken by 99 (0-199 roll)
+    Blue Slaad 24 = 20 + 4 (0-9 roll)
+    Blue Slaad 23 = 20 + 3 (0-9 roll), tie broken by 79 (0-199 roll)
+    Blue Slaad 23 = 20 + 3 (0-9 roll), tie broken by 77 (0-199 roll)
+    SeanBoy 22 = 20 + 2 (0-9 roll)
+    Blue Slaad 21 = 20 + 1 (0-9 roll)
+C'lex'at bleeds, now at -6
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 1, needs 95 or less (90 +10 cloak = 95, in the dark of night) -> hidden
+  Jaardoon moves silently: d100 = 90, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Jaardoon walks out of Blue Slaad's reach: an attack of opportunity (3 more this round)
+Blue Slaad attacks Jaardoon: d20 = 7, needs 15+ (30%), hits AC 6, target AC -2 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks Jaardoon: d20 = 9, needs 15+ (30%), hits AC 4, target AC -2 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks Jaardoon: d20 = 18, needs 15+ (30%), hits AC -5, target AC -2 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits Jaardoon for 8: 2d6 = [5 + 3]
+Blue Slaad attacks Jaardoon: d20 = 19, needs 15+ (30%), hits AC -6, target AC -2 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits Jaardoon for 10: 2d6 = [5 + 5]
+  Jaardoon now 17/37 HP (-8)
+Blue Slaad attacks Jaardoon: d20 = 2, needs 15+ (30%), hits AC 11, target AC -2 -> miss
+    THAC0 13 = 13
+  Jaardoon now 7/37 HP (-10)
+Jaardoon walks out of Blue Slaad's reach: an attack of opportunity (3 more this round)
+Blue Slaad attacks Jaardoon: d20 = 10, needs 15+ (30%), hits AC 3, target AC -2 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks Jaardoon: d20 = 2, needs 15+ (30%), hits AC 11, target AC -2 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks Jaardoon: d20 = 11, needs 15+ (30%), hits AC 2, target AC -2 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks Jaardoon: d20 = 16, needs 15+ (30%), hits AC -3, target AC -2 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits Jaardoon for 10: 2d6 = [5 + 5]
+  Jaardoon now 0/37 HP (-7)
+Swat's turn
+Jaardoon falls Out Cold, bleeding at -3 HP (dies at -10)
+Swat attacks Blue Slaad with Obsidian Blackmace +1 (1d6+2): d20 = 2, needs 9+ (60%), hits AC 9, target AC 2 -> miss
+    THAC0 16, +4 STR, +1 weapon = 11
+Blue Slaad's turn
+Blue Slaad attacks SeanBoy: d20 = 20 (natural 20), needs 16+ (25%), hits AC -7, target AC -3 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits SeanBoy for 6: 2d6 = [5 + 1]
+    Blue Slaad's special effect on SeanBoy: d10 = 2, works on a 1 -> no effect
+Blue Slaad attacks SeanBoy: d20 = 12, needs 16+ (25%), hits AC 1, target AC -3 -> miss
+    THAC0 13 = 13
+  SeanBoy now 43/83 HP (-6)
+Blue Slaad attacks SeanBoy: d20 = 16, needs 16+ (25%), hits AC -3, target AC -3 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits SeanBoy for 9: 2d6 = [5 + 4]
+    Blue Slaad's special effect on SeanBoy: d10 = 2, works on a 1 -> no effect
+Blue Slaad attacks SeanBoy: d20 = 7, needs 16+ (25%), hits AC 6, target AC -3 -> miss
+    THAC0 13 = 13
+  SeanBoy now 34/83 HP (-9)
+Blue Slaad attacks SeanBoy: d20 = 14, needs 16+ (25%), hits AC -1, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks Swat: d20 = 6, needs 12+ (45%), hits AC 7, target AC 1 -> miss
+    THAC0 13 = 13
+Blue Slaad's turn
+Blue Slaad attacks Swat: d20 = 13, needs 12+ (45%), hits AC 0, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits Swat for 6: 2d6 = [4 + 2]
+    Blue Slaad's special effect on Swat: d10 = 1, works on a 1 -> it works
+Swat's saving throw vs Disease attack from Blue Slaad (paralysis/poison/death): d20 = 4, needs 7 (70% to save) -> failed
+  Swat now 76/95 HP (-6)
+Blue Slaad gives Diseased to Swat: lost STR doesn't come back until the disease is cured (the spell itself lowers no STR)
+Blue Slaad attacks Swat: d20 = 5, needs 12+ (45%), hits AC 8, target AC 1 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks Swat: d20 = 17, needs 12+ (45%), hits AC -4, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits Swat for 11: 2d6 = [5 + 6]
+    Blue Slaad's special effect on Swat: d10 = 4, works on a 1 -> no effect
+Blue Slaad attacks Swat: d20 = 10, needs 12+ (45%), hits AC 3, target AC 1 -> miss
+    THAC0 13 = 13
+  Swat now 65/95 HP (-11)
+SeanBoy attacks Blue Slaad with Bone Swiftbite +2 (1d8+2): d20 = 19, needs 3+ (90%), hits AC -14, target AC 2 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Blue Slaad for 23: 1d12 = [10] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+SeanBoy's turn
+  Blue Slaad now 0/44 HP (-9)
+Blue Slaad is killed
+SeanBoy attacks Blue Slaad with Bone Swiftbite +2 (1d8+2): d20 = 5, needs 3+ (90%), hits AC 0, target AC 2 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Blue Slaad for 23: 1d12 = [10] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+XP for Blue Slaad (worth 16,500):
+  SeanBoy +2,165 XP (+103 bonus, Fighter: STR 20)
+  Jaardoon +2,268 XP (+206 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +2,062 XP
+  C'lex'at +4,125 XP
+  Blue Slaad now 3/44 HP (-23)
+Blue Slaad's turn
+Blue Slaad attacks SeanBoy: d20 = 11, needs 16+ (25%), hits AC 2, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks SeanBoy: d20 = 11, needs 16+ (25%), hits AC 2, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks SeanBoy: d20 = 7, needs 16+ (25%), hits AC 6, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks SeanBoy: d20 = 14, needs 16+ (25%), hits AC -1, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks SeanBoy: d20 = 19, needs 16+ (25%), hits AC -6, target AC -3 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits SeanBoy for 13: 2d8 = [8 + 5]
+  SeanBoy now 21/83 HP (-13)
+Round 4: Blue Slaad 29, SeanBoy 26, Blue Slaad 24, Blue Slaad 24, Blue Slaad 23, Swat 23
+    Blue Slaad 29 = 20 + 9 (0-9 roll)
+    SeanBoy 26 = 20 + 6 (0-9 roll)
+    Blue Slaad 24 = 20 + 4 (0-9 roll), tie broken by 196 (0-199 roll)
+    Blue Slaad 24 = 20 + 4 (0-9 roll), tie broken by 19 (0-199 roll)
+    Blue Slaad 23 = 20 + 3 (0-9 roll), tie broken by 111 (0-199 roll)
+    Swat 23 = 20 + 3 (0-9 roll), tie broken by 87 (0-199 roll)
+Jaardoon bleeds, now at -4
+C'lex'at bleeds, now at -7
+Blue Slaad attacks Swat: d20 = 17, needs 12+ (45%), hits AC -4, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits Swat for 4: 2d6 = [3 + 1]
+Blue Slaad's turn
+    Blue Slaad's special effect on Swat: d10 = 4, works on a 1 -> no effect
+Blue Slaad attacks Swat: d20 = 1 (natural 1), needs 12+ (45%), hits AC 12, target AC 1 -> miss
+    THAC0 13 = 13
+  Swat now 61/95 HP (-4)
+Blue Slaad attacks Swat: d20 = 15, needs 12+ (45%), hits AC -2, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits Swat for 5: 2d6 = [3 + 2]
+    Blue Slaad's special effect on Swat: d10 = 6, works on a 1 -> no effect
+Blue Slaad attacks Swat: d20 = 9, needs 12+ (45%), hits AC 4, target AC 1 -> miss
+    THAC0 13 = 13
+  Swat now 56/95 HP (-5)
+Blue Slaad attacks Swat: d20 = 9, needs 12+ (45%), hits AC 4, target AC 1 -> miss
+    THAC0 13 = 13
+SeanBoy's turn
+SeanBoy walks out of Blue Slaad's reach: an attack of opportunity (3 more this round)
+Blue Slaad attacks SeanBoy: d20 = 17, needs 16+ (25%), hits AC -4, target AC -3 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits SeanBoy for 5: 2d6 = [2 + 3]
+  SeanBoy now 16/83 HP (-5)
+Blue Slaad attacks SeanBoy: d20 = 11, needs 16+ (25%), hits AC 2, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks SeanBoy: d20 = 6, needs 16+ (25%), hits AC 7, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks SeanBoy: d20 = 13, needs 16+ (25%), hits AC 0, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks SeanBoy: d20 = 2, needs 16+ (25%), hits AC 11, target AC -3 -> miss
+    THAC0 13 = 13
+SeanBoy walks out of Blue Slaad's reach: an attack of opportunity (3 more this round)
+Blue Slaad attacks SeanBoy: d20 = 1 (natural 1), needs 16+ (25%), hits AC 12, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks SeanBoy: d20 = 11, needs 16+ (25%), hits AC 2, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks SeanBoy: d20 = 15, needs 16+ (25%), hits AC -2, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks SeanBoy: d20 = 14, needs 16+ (25%), hits AC -1, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks SeanBoy: d20 = 16, needs 16+ (25%), hits AC -3, target AC -3 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits SeanBoy for 10: 2d8 = [2 + 8]
+  SeanBoy now 6/83 HP (-10)
+SeanBoy attacks Blue Slaad with Bone Swiftbite +2 (1d8+2): d20 = 3, needs 3+ (90%), hits AC 2, target AC 2 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Blue Slaad for 17: 1d12 = [4] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+  Blue Slaad now 0/44 HP (-3)
+Blue Slaad is killed
+SeanBoy attacks Blue Slaad with Bone Swiftbite +2 (1d8+2): d20 = 13, needs 3+ (90%), hits AC -8, target AC 2 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Blue Slaad for 21: 1d12 = [8] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+XP for Blue Slaad (worth 16,500):
+  SeanBoy +2,165 XP (+103 bonus, Fighter: STR 20)
+  Jaardoon +2,268 XP (+206 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +2,062 XP
+  C'lex'at +4,125 XP
+  Blue Slaad now 9/44 HP (-21)
+Swat's turn
+Swat attacks Blue Slaad with Obsidian Blackmace +1 (1d6+2): d20 = 17, needs 9+ (60%), hits AC -6, target AC 2 -> HIT
+    THAC0 16, +4 STR, +1 weapon = 11
+  Swat hits Blue Slaad for 12: 1d6 = [2] +1 weapon +9 STR 21
+Shocking Grasp damage: 1d8 = [8] +6 = 14 (1d8 + 1 for each caster level: 6 at caster level 6)
+Blue Slaad magic resistance 40% vs Shocking Grasp: d100 = 57 -> not resisted
+  Blue Slaad now 10/44 HP (-12)
+  Blue Slaad takes 10 from Shocking Grasp (all it had: 14 rolled), now 0/44 HP
+Blue Slaad is killed
+Round 5: Blue Slaad 26, Blue Slaad 24, SeanBoy 23, Swat 21
+    Blue Slaad 26 = 20 + 6 (0-9 roll)
+    Blue Slaad 24 = 20 + 4 (0-9 roll)
+    SeanBoy 23 = 20 + 3 (0-9 roll)
+    Swat 21 = 20 + 1 (0-9 roll)
+Jaardoon bleeds, now at -5
+C'lex'at bleeds, now at -8
+Blue Slaad attacks SeanBoy: d20 = 6, needs 16+ (25%), hits AC 7, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad's turn
+XP for Blue Slaad (worth 16,500):
+  SeanBoy +2,165 XP (+103 bonus, Fighter: STR 20)
+  Jaardoon +2,268 XP (+206 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +2,062 XP
+  C'lex'at +4,125 XP
+Blue Slaad attacks SeanBoy: d20 = 7, needs 16+ (25%), hits AC 6, target AC -3 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks SeanBoy: d20 = 18, needs 16+ (25%), hits AC -5, target AC -3 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits SeanBoy for 7: 2d6 = [1 + 6]
+    Blue Slaad's special effect on SeanBoy: d10 = 3, works on a 1 -> no effect
+  SeanBoy now 0/83 HP (-6)
+SeanBoy falls Out Cold, bleeding at -1 HP (dies at -10)
+Blue Slaad attacks Swat: d20 = 5, needs 12+ (45%), hits AC 8, target AC 1 -> miss
+    THAC0 13 = 13
+Blue Slaad attacks Swat: d20 = 15, needs 12+ (45%), hits AC -2, target AC 1 -> HIT
+    THAC0 13 = 13
+  Blue Slaad hits Swat for 10: 2d8 = [7 + 3]
+  Swat now 46/95 HP (-10)
+Swat's turn
+Swat attacks Blue Slaad with Obsidian Blackmace +1 (1d6+2): d20 = 19, needs 9+ (60%), hits AC -8, target AC 2 -> HIT
+    THAC0 16, +4 STR, +1 weapon = 11
+  Swat hits Blue Slaad for 11: 1d6 = [1] +1 weapon +9 STR 21
+Shocking Grasp damage: 1d8 = [7] +6 = 13 (1d8 + 1 for each caster level: 6 at caster level 6)
+Blue Slaad magic resistance 40% vs Shocking Grasp: d100 = 73 -> not resisted
+  Blue Slaad now 0/44 HP (-9)
+Blue Slaad is killed
+XP for Blue Slaad (worth 16,500):
+  SeanBoy +2,165 XP (+103 bonus, Fighter: STR 20)
+  Jaardoon +2,268 XP (+206 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +2,062 XP
+  C'lex'at +4,125 XP
+Round 6: Swat 25, Blue Slaad 24
+    Swat 25 = 20 + 5 (0-9 roll)
+    Blue Slaad 24 = 20 + 4 (0-9 roll)
+SeanBoy bleeds, now at -2
+Jaardoon bleeds, now at -6
+C'lex'at bleeds, now at -9
+Swat's turn
+Swat attacks Blue Slaad with Obsidian Blackmace +1 (1d6+2): d20 = 18, needs 9+ (60%), hits AC -7, target AC 2 -> HIT
+    THAC0 16, +4 STR, +1 weapon = 11
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Swat hits Blue Slaad for 16: 1d6 = [6] +1 weapon +9 STR 21
+Shocking Grasp damage: 1d8 = [8] +6 = 14 (1d8 + 1 for each caster level: 6 at caster level 6)
+Blue Slaad magic resistance 40% vs Shocking Grasp: d100 = 91 -> not resisted
+  Blue Slaad now 16/44 HP (-16)
+  Blue Slaad takes 14 from Shocking Grasp (Paralyzed: the most the dice can do), now 2/44 HP
+Round 7: Blue Slaad 29, Swat 28
+    Blue Slaad 29 = 20 + 9 (0-9 roll)
+    Swat 28 = 20 + 8 (0-9 roll)
+SeanBoy bleeds, now at -3
+Jaardoon bleeds, now at -7
+C'lex'at is at -10: C'lex'at dies
+C'lex'at has died
+Swat attacks Blue Slaad with Obsidian Blackmace +1 (1d6+2): d20 = 14, needs 10+ (55%), hits AC -2, target AC 2 -> HIT
+    THAC0 16, +4 STR, +1 weapon, -1 moonlight = 12
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Swat hits Blue Slaad for 13: 1d6 = [3] +1 weapon +9 STR 21
+Shocking Grasp damage: 1d8 = [3] +6 = 9 (1d8 + 1 for each caster level: 6 at caster level 6)
+Blue Slaad magic resistance 40% vs Shocking Grasp: d100 = 86 -> not resisted
+  Blue Slaad now 0/44 HP (-2)
+Swat's turn
+Blue Slaad is killed
+Paralyzed ends on Blue Slaad
+XP for Blue Slaad (worth 16,500):
+  SeanBoy +2,887 XP (+137 bonus, Fighter: STR 20)
+  Jaardoon +3,025 XP (+275 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +2,750 XP
+  SeanBoy now 1/83 HP (+1)
+  Jaardoon now 1/37 HP (+1)
+Message: Swat is 9th level Psionic
+Round 8: Swat 20
+    Swat 20 = 20 + 0 (0-9 roll)
+Swat's 9th Psionicist level: hit points d6 = 3 and 1, the better 3, doubled for a half-giant = 6, +2 CON 18, into the total shared by 2 classes
+  Swat now 50/99 HP, was 46/95
+SeanBoy's turn
+Swat is now a 9th level Psionicist
+    max HP 95 -> 99 (+4)
+    Swat regains 10 PSP (93 -> 103)
+Fight over: 8 rounds, 5 kills; the party dealt 220 damage and took 248
+    C'lex'at: 2 of 3 attacks hit, 12 dealt, took 79
+    SeanBoy: 7 of 8 attacks hit, 109 dealt, 2 kills, took 83
+    Swat: 5 of 7 attacks hit, 85 dealt, 3 kills, took 49
+    Jaardoon: 1 of 1 attacks hit, 14 dealt, took 37
+Autosave: "Auto 17 Macro, 23:45 fight" (the QUICK page, slot 8)
+  >> [Narration] Do you wish to leave this area?
+      1. Yes
+      2. No
+      > Yes
+The party traveled 4 hours.
+C'lex'at's species enemy: Templars and defilers. +4 to hit them from now on.
+  >> [Warrior] Hello, Jaardoon. Amazing what you did! Don't think Athas ever saw heroes like you. I guess that prophecy was right, eh? Well, I'm honored to serve under your command!
+
+Good luck.
+  >> [Serf] Is it true? They say everybody in Draj woke up, all at once!
+      1.   It's true. The sickness is over.
+      2. Goodbye.
+      > It's true. The sickness is over.
+  >> [Serf] My brother! I have to go. He'll be hungry. He's always hungry!
+  >> [Narration] The bowl lies cracked in the Crystal Garden. Nobody dares to tell Tectuktitlay that it can't be mended.
+  >> [Narration] Two cells in Draj stand open. Every night a few more people walk in from the sand.
+  >> [Narration] Balint still hands out the grain by the fistful. People still kneel for it.
+  >> [Narration] Queen Tionaca tells the court that she drove the thieves out herself. Tectuktitlay thanks her for it.
+  >> [Narration] The villages are safe tonight. The sorcerer-king is too weak to leave his pyramid.
+  >> [Narration] But he is awake, and he is hungry. And he has seen your faces.
+  >> [Narration] The party gains 10,000 experience points!
+Message: Jaardoon is 11th level Thief
+    Jaardoon regains 4 PSP (61 -> 65)
+  Jaardoon now 2/38 HP (+1)
+Jaardoon is now an 11th level Thief
+    max HP 37 -> 38 (+1)
+XP gained:
+  SeanBoy +5,250 XP (+250 bonus, Fighter: STR 20)
+  Jaardoon +5,500 XP (+500 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +5,000 XP
+Autosave: "Auto 18 Macro, 03:47 Teaquetzl" (the QUICK page, slot 9)
+Message: GAME SAVED

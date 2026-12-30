@@ -1,0 +1,467 @@
+  >> [House Guard] Halt! Nobody goes down there. House orders.
+      1.   What's down there?
+      2.   We'll pay you for the way in.
+      3.   Tell us the way in, or else.
+      4. Goodbye.
+      > We'll pay you for the way in.
+  >> [House Guard] A hundred ceramic. And you never heard it from me.
+      1.   Here's your hundred.
+      2. That's too much. Goodbye.
+      > Here's your hundred.
+  >> [House Guard] Say 'salt road' at the door, and the glyph won't touch you. I left the lock open.
+      1. Goodbye.
+      > Goodbye.
+Message: GAME SAVED
+  >> [Narration] You say 'salt road', and the glyph goes dark. The door swings open!
+Look: Ssurran Young: HP 9/9, AC 4, THAC0 19, 1 attack a round, lawful neutral.
+    Half damage from fire.
+Look: Ssurran Young: HP 9/9, AC 4, THAC0 19, 1 attack a round, lawful neutral.
+    Half damage from fire.
+Look: Ssurran Young: HP 9/9, AC 4, THAC0 19, 1 attack a round, lawful neutral.
+    Half damage from fire.
+Look: Ssurran Young: HP 9/9, AC 4, THAC0 19, 1 attack a round, lawful neutral.
+    Half damage from fire.
+  >> [Ssurran Young] Unscaled ones. Have you come to take more of us to the arena?
+      1.   No. We came to get you out.
+      2.   Who are you?
+      3. Goodbye.
+      > No. We came to get you out.
+  >> [Ssurran Young] Then let us go. We know the way home across the silt.
+      1.   Go. You're free.
+      2. Not yet. Goodbye.
+      > Not yet. Goodbye.
+Look: Ssurran Young: HP 9/9, AC 4, THAC0 19, 1 attack a round, lawful neutral.
+    Half damage from fire.
+Look: Ssurran Young: HP 9/9, AC 4, THAC0 19, 1 attack a round, lawful neutral.
+    Half damage from fire.
+  >> [Ssurran Young] Unscaled ones. Have you come to take more of us to the arena?
+      1.   No. We came to get you out.
+      2.   Who are you?
+      3. Goodbye.
+      > No. We came to get you out.
+  >> [Ssurran Young] Then let us go. We know the way home across the silt.
+      1.   Go. You're free.
+      2. Not yet. Goodbye.
+      > Go. You're free.
+  >> [Narration] The young slip past you and up the stair, without a sound.
+T'Sharr uses Cell Adjustment: power check d20 = 2, needs 16 or less -> it works
+    power score 16 = 19 CON - 3 Cell Adjustment
+Cell Adjustment: 1d4 = 3 -> T'Sharr healed 3 HP
+  T'Sharr now 16/73 HP (+3)
+    T'Sharr spends 5 PSP (53 -> 48)
+T'Sharr uses Cell Adjustment: power check d20 = 10, needs 16 or less -> it works
+    power score 16 = 19 CON - 3 Cell Adjustment
+Cell Adjustment: 1d4 = 3 -> T'Sharr healed 3 HP
+  T'Sharr now 19/73 HP (+3)
+    T'Sharr spends 5 PSP (48 -> 43)
+T'Sharr uses Cell Adjustment: power check d20 = 20, needs 16 or less (a 20 always fails) -> it fails
+    power score 16 = 19 CON - 3 Cell Adjustment
+    T'Sharr spends 2 PSP (43 -> 41)
+Message: psionic power check fails
+T'Sharr uses Cell Adjustment: power check d20 = 10, needs 16 or less -> it works
+    power score 16 = 19 CON - 3 Cell Adjustment
+Cell Adjustment: 1d4 = 2 -> T'Sharr healed 2 HP
+  T'Sharr now 21/73 HP (+2)
+    T'Sharr spends 5 PSP (41 -> 36)
+T'Sharr uses Cell Adjustment: power check d20 = 1, needs 16 or less (a 1 always works) -> it works
+    power score 16 = 19 CON - 3 Cell Adjustment
+Cell Adjustment: 1d4 = 2 -> T'Sharr healed 2 HP
+  T'Sharr now 23/73 HP (+2)
+    T'Sharr spends 5 PSP (36 -> 31)
+T'Sharr uses Cell Adjustment: power check d20 = 5, needs 16 or less -> it works
+    power score 16 = 19 CON - 3 Cell Adjustment
+Cell Adjustment: 1d4 = 3 -> T'Sharr healed 3 HP
+  T'Sharr now 26/73 HP (+3)
+    T'Sharr spends 5 PSP (31 -> 26)
+T'Sharr uses Cell Adjustment: power check d20 = 20, needs 16 or less (a 20 always fails) -> it fails
+    power score 16 = 19 CON - 3 Cell Adjustment
+Message: psionic power check fails
+    T'Sharr spends 2 PSP (26 -> 24)
+T'Sharr uses Cell Adjustment: power check d20 = 1, needs 16 or less (a 1 always works) -> it works
+    power score 16 = 19 CON - 3 Cell Adjustment
+Cell Adjustment: 1d4 = 2 -> T'Sharr healed 2 HP
+  T'Sharr now 28/73 HP (+2)
+    T'Sharr spends 5 PSP (24 -> 19)
+T'Sharr uses Cell Adjustment: power check d20 = 4, needs 16 or less -> it works
+    power score 16 = 19 CON - 3 Cell Adjustment
+Cell Adjustment: 1d4 = 3 -> T'Sharr healed 3 HP
+  T'Sharr now 31/73 HP (+3)
+    T'Sharr spends 5 PSP (19 -> 14)
+T'Sharr uses Cell Adjustment: power check d20 = 20, needs 16 or less (a 20 always fails) -> it fails
+    power score 16 = 19 CON - 3 Cell Adjustment
+Message: psionic power check fails
+    T'Sharr spends 2 PSP (14 -> 12)
+Message: GAME SAVED
+  >> [Narration] Torches fill the warehouse. The captain shouts, 'Thieves in the pens! Kill them!'
+Round 1: Railune 29, House Guard 28, House Guard 26, House Guard 25, Ulf 24, T'Sharr 23, House Guard 23, Captain 22
+    Railune 29 = 20 + 8 (0-9 roll) +1 DEX
+    House Guard 28 = 20 + 6 (0-9 roll) +2 DEX
+    House Guard 26 = 20 + 4 (0-9 roll) +2 DEX
+    House Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Ulf 24 = 20 + 3 (0-9 roll) +1 DEX
+    T'Sharr 23 = 20 + 0 (0-9 roll) +3 DEX, tie broken by 81 (0-199 roll)
+    House Guard 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 63 (0-199 roll)
+    Captain 22 = 20 + 0 (0-9 roll) +2 DEX
+Railune's turn
+Railune hides in shadows: d100 = 15, needs 52 or less (42 +10 cloak = 52, out of the sun) -> hidden
+  Railune moves silently: d100 = 87, needs 47 or less -> heard
+House Guard's saving throw vs Web (spell): d20 = 20 (natural 20) -> saved
+Captain's saving throw vs Web (spell): d20 = 7 -2 spell = 5, needs 13 (30% to save) -> failed
+Stuck on Captain: can't move (Free Action prevents it; some creatures are immune)
+House Guard's saving throw vs Web (spell): d20 = 11 -2 spell = 9, needs 14 (25% to save) -> failed
+Stuck on House Guard: can't move (Free Action prevents it; some creatures are immune)
+House Guard's saving throw vs Web (spell): d20 = 12 -2 spell = 10, needs 14 (25% to save) -> failed
+Stuck on House Guard: can't move (Free Action prevents it; some creatures are immune)
+House Guard's turn
+House Guard's turn
+House Guard's saving throw vs Web (spell): d20 = 4 -2 spell = 2, needs 14 (25% to save) -> failed
+Stuck on House Guard: can't move (Free Action prevents it; some creatures are immune)
+House Guard's turn
+House Guard's saving throw vs Web (spell): d20 = 7 -2 spell = 5, needs 14 (25% to save) -> failed
+Stuck on House Guard: can't move (Free Action prevents it; some creatures are immune)
+Ulf's turn
+T'Sharr's turn
+House Guard's turn
+Captain's turn
+T'Sharr's turn
+Round 2: T'Sharr 32, Captain 29, House Guard 28, House Guard 27, House Guard 25, Ulf 24, Railune 23, House Guard 22
+    T'Sharr 32 = 20 + 9 (0-9 roll) +3 DEX
+    Captain 29 = 20 + 7 (0-9 roll) +2 DEX
+    House Guard 28 = 20 + 6 (0-9 roll) +2 DEX
+    House Guard 27 = 20 + 5 (0-9 roll) +2 DEX
+    House Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Ulf 24 = 20 + 3 (0-9 roll) +1 DEX
+    Railune 23 = 20 + 2 (0-9 roll) +1 DEX
+    House Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+T'Sharr's turn
+T'Sharr's saving throw vs Web (spell): d20 = 13 -2 spell = 11, needs 14 (25% to save) -> failed
+Stuck on T'Sharr: can't move (Free Action prevents it; some creatures are immune)
+House Guard, on Guard, strikes T'Sharr as it steps into reach
+House Guard attacks T'Sharr with Bone Polearm (1d10): d20 = 8, needs 15+ (30%), hits AC 8, target AC 1 -> miss
+    THAC0 16, +1 STR, -1 bone = 16
+T'Sharr attacks House Guard with Bone Swiftbite +2 (1d8+2): d20 = 18, needs 7+ (70%), hits AC -8, target AC 3 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+  T'Sharr hits House Guard for 13: 1d8 = [5] +2 weapon +2 specialized +4 STR 18
+T'Sharr attacks House Guard with Obsidian Bloodwrath +1 (1d8+1): d20 = 6, needs 9+ (60%), hits AC 6, target AC 3 -> miss
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 12
+  House Guard now 17/30 HP (-13)
+Captain's turn
+House Guard's turn
+House Guard's turn
+Ulf's turn
+Ulf's saving throw vs Web (spell): d20 = 1 (natural 1) -> failed
+Stuck on Ulf: can't move (Free Action prevents it; some creatures are immune)
+Railune's turn
+Railune hides in shadows: d100 = 32, needs 52 or less (42 +10 cloak = 52, out of the sun) -> hidden
+  Railune moves silently: d100 = 96, needs 47 or less -> heard
+House Guard's turn
+Round 3: House Guard 31, House Guard 31, House Guard 30, T'Sharr 30, Railune 29, Captain 28, House Guard 23, Ulf 22
+    House Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 181 (0-199 roll)
+    House Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 173 (0-199 roll)
+    House Guard 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 161 (0-199 roll)
+    T'Sharr 30 = 20 + 7 (0-9 roll) +3 DEX, tie broken by 150 (0-199 roll)
+    Railune 29 = 20 + 8 (0-9 roll) +1 DEX
+    Captain 28 = 20 + 6 (0-9 roll) +2 DEX
+    House Guard 23 = 20 + 1 (0-9 roll) +2 DEX
+    Ulf 22 = 20 + 1 (0-9 roll) +1 DEX
+House Guard's turn
+House Guard's turn
+House Guard's turn
+House Guard attacks T'Sharr with Bone Polearm (1d10): d20 = 9, needs 15+ (30%), hits AC 7, target AC 1 -> miss
+    THAC0 16, +1 STR, -1 bone = 16
+T'Sharr's turn
+T'Sharr attacks House Guard with Bone Swiftbite +2 (1d8+2): d20 = 3, needs 7+ (70%), hits AC 7, target AC 3 -> miss
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+T'Sharr attacks House Guard with Bone Swiftbite +2 (1d8+2): d20 = 9, needs 7+ (70%), hits AC 1, target AC 3 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+  T'Sharr hits House Guard for 10: 1d8 = [2] +2 weapon +2 specialized +4 STR 18
+T'Sharr attacks House Guard with Obsidian Bloodwrath +1 (1d8+1): d20 = 13, needs 9+ (60%), hits AC -1, target AC 3 -> HIT
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 12
+  T'Sharr hits House Guard for 9: 1d8 = [2] +1 weapon +2 specialized +4 STR 18
+  House Guard now 7/30 HP (-10)
+  House Guard now 0/30 HP (-7)
+Stuck ends on House Guard
+House Guard is killed
+XP for House Guard (worth 175):
+  T'Sharr +63 XP (+5 bonus: Gladiator, STR 18)
+  Ulf +63 XP (+5 bonus: Fighter, STR 19)
+  Railune +31 XP (+2 bonus: Preserver, INT 18; Thief, DEX 16)
+Railune's turn
+Railune hides in shadows: d100 = 38, needs 52 or less (42 +10 cloak = 52, out of the sun) -> hidden
+  Railune moves silently: d100 = 44, needs 47 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Railune's saving throw vs Web (spell): d20 = 1 (natural 1) -> failed
+Stuck on Railune: can't move (Free Action prevents it; some creatures are immune)
+Captain's turn
+House Guard's turn
+Ulf's turn
+Round 4: Captain 31, House Guard 31, Ulf 30, House Guard 30, House Guard 24, Railune 24, T'Sharr 23
+    Captain 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 106 (0-199 roll)
+    House Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 27 (0-199 roll)
+    Ulf 30 = 20 + 9 (0-9 roll) +1 DEX, tie broken by 132 (0-199 roll)
+    House Guard 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 64 (0-199 roll)
+    House Guard 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 117 (0-199 roll)
+    Railune 24 = 20 + 3 (0-9 roll) +1 DEX, tie broken by 60 (0-199 roll)
+    T'Sharr 23 = 20 + 0 (0-9 roll) +3 DEX
+Captain's turn
+House Guard's turn
+Ulf's turn
+House Guard's turn
+House Guard's turn
+Railune's turn
+Railune hides in shadows: d100 = 42, needs 52 or less (42 +10 cloak = 52, out of the sun) -> hidden
+  Railune moves silently: d100 = 52, needs 47 or less -> heard
+T'Sharr's turn
+Stuck ends on T'Sharr, Ulf
+Round 5: T'Sharr 32, House Guard 31, House Guard 28, Ulf 26, House Guard 26, Railune 24, Captain 23
+    T'Sharr 32 = 20 + 9 (0-9 roll) +3 DEX
+    House Guard 31 = 20 + 9 (0-9 roll) +2 DEX
+    House Guard 28 = 20 + 6 (0-9 roll) +2 DEX
+    Ulf 26 = 20 + 5 (0-9 roll) +1 DEX, tie broken by 183 (0-199 roll)
+    House Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 169 (0-199 roll)
+    Railune 24 = 20 + 3 (0-9 roll) +1 DEX
+    Captain 23 = 20 + 1 (0-9 roll) +2 DEX
+T'Sharr's turn
+T'Sharr's saving throw vs Web (spell): d20 = 2 -2 spell = 0, needs 14 (25% to save) -> failed
+Stuck on T'Sharr: can't move (Free Action prevents it; some creatures are immune)
+House Guard's turn
+House Guard's turn
+Ulf's turn
+Ulf's saving throw vs Web (spell): d20 = 11 -2 spell +5 dwarf CON 20 = 14, needs 14 (50% to save) -> saved
+Ulf's saving throw vs Web (spell): d20 = 4 -2 spell +5 dwarf CON 20 = 7, needs 14 (50% to save) -> failed
+Stuck on Ulf: can't move (Free Action prevents it; some creatures are immune)
+House Guard's turn
+Railune's turn
+Railune hides in shadows: d100 = 71, needs 52 or less (42 +10 cloak = 52, out of the sun) -> seen
+Captain's turn
+Stuck ends on Captain, House Guard, House Guard, House Guard
+Round 6: T'Sharr 30, Captain 30, Railune 29, House Guard 29, House Guard 26, Ulf 24, House Guard 22
+    T'Sharr 30 = 20 + 7 (0-9 roll) +3 DEX, tie broken by 151 (0-199 roll)
+    Captain 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 58 (0-199 roll)
+    Railune 29 = 20 + 8 (0-9 roll) +1 DEX, tie broken by 72 (0-199 roll)
+    House Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 20 (0-199 roll)
+    House Guard 26 = 20 + 4 (0-9 roll) +2 DEX
+    Ulf 24 = 20 + 3 (0-9 roll) +1 DEX
+    House Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+T'Sharr's turn
+    T'Sharr regains 1 PSP (12 -> 13)
+Captain's turn
+Captain's saving throw vs Web (spell): d20 = 14 -2 spell = 12, needs 13 (30% to save) -> failed
+Stuck on Captain: can't move (Free Action prevents it; some creatures are immune)
+T'Sharr, on Guard, strikes Captain as it steps into reach
+T'Sharr attacks Captain with Bone Swiftbite +2 (1d8+2): d20 = 9, needs 8+ (65%), hits AC 1, target AC 2 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+  T'Sharr hits Captain for 15: 1d8 = [7] +2 weapon +2 specialized +4 STR 18
+T'Sharr attacks Captain with Obsidian Bloodwrath +1 (1d8+1): d20 = 11, needs 10+ (55%), hits AC 1, target AC 2 -> HIT
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 12
+  T'Sharr hits Captain for 10: 1d8 = [3] +1 weapon +2 specialized +4 STR 18
+  Captain now 30/45 HP (-15)
+Captain attacks Ulf with Headsman +2 (1d10+2): d20 = 19, needs 9+ (60%), hits AC -8, target AC 2 -> HIT
+    THAC0 14, +1 STR, +2 weapon = 11
+  Captain hits Ulf for 6: 1d10 = [3] +2 weapon +1 STR 17
+  Captain now 20/45 HP (-10)
+  Ulf now 34/76 HP (-6)
+Railune's turn
+Railune hides in shadows: d100 = 6, needs 52 or less (42 +10 cloak = 52, out of the sun) -> hidden
+  Railune moves silently: d100 = 78, needs 47 or less -> heard
+House Guard's turn
+House Guard's saving throw vs Web (spell): d20 = 4 -2 spell = 2, needs 14 (25% to save) -> failed
+Stuck on House Guard: can't move (Free Action prevents it; some creatures are immune)
+House Guard's turn
+House Guard's saving throw vs Web (spell): d20 = 1 (natural 1) -> failed
+Stuck on House Guard: can't move (Free Action prevents it; some creatures are immune)
+Ulf's turn
+Ulf attacks Captain with Bone Axe (1d8): d20 = 9, needs 8+ (65%), hits AC 1, target AC 2 -> HIT
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+  Ulf hits Captain for 10: 1d8 = [1] -1 bone +3 mastery +7 STR 19
+  Captain now 10/45 HP (-10)
+House Guard's turn
+House Guard's saving throw vs Web (spell): d20 = 20 (natural 20) -> saved
+House Guard's saving throw vs Web (spell): d20 = 14 -2 spell = 12, needs 14 (25% to save) -> failed
+Stuck on House Guard: can't move (Free Action prevents it; some creatures are immune)
+House Guard attacks T'Sharr with Bone Polearm (1d10): d20 = 9, needs 15+ (30%), hits AC 7, target AC 1 -> miss
+    THAC0 16, +1 STR, -1 bone = 16
+T'Sharr's turn
+Round 7: T'Sharr 32, House Guard 31, House Guard 30, Captain 29, Ulf 26, House Guard 22, Railune 21
+    T'Sharr 32 = 20 + 9 (0-9 roll) +3 DEX
+    House Guard 31 = 20 + 9 (0-9 roll) +2 DEX
+    House Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Captain 29 = 20 + 7 (0-9 roll) +2 DEX
+    Ulf 26 = 20 + 5 (0-9 roll) +1 DEX
+    House Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+    Railune 21 = 20 + 0 (0-9 roll) +1 DEX
+T'Sharr attacks Captain with Bone Swiftbite +2 (1d8+2): d20 = 6, needs 8+ (65%), hits AC 4, target AC 2 -> miss
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+T'Sharr's turn
+T'Sharr attacks Captain with Bone Swiftbite +2 (1d8+2): d20 = 11, needs 8+ (65%), hits AC -1, target AC 2 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+  T'Sharr hits Captain for 12: 1d8 = [4] +2 weapon +2 specialized +4 STR 18
+  Captain now 0/45 HP (-10)
+Stuck ends on Captain
+Captain is killed
+T'Sharr attacks House Guard with Obsidian Bloodwrath +1 (1d8+1): d20 = 4, needs 9+ (60%), hits AC 8, target AC 3 -> miss
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 12
+XP for Captain (worth 650):
+  T'Sharr +237 XP (+21 bonus: Gladiator, STR 18)
+  Ulf +237 XP (+21 bonus: Fighter, STR 19)
+  Railune +118 XP (+10 bonus: Preserver, INT 18; Thief, DEX 16)
+House Guard's turn
+House Guard's turn
+House Guard attacks T'Sharr with Bone Polearm (1d10): d20 = 2, needs 15+ (30%), hits AC 14, target AC 1 -> miss
+    THAC0 16, +1 STR, -1 bone = 16
+Ulf's turn
+House Guard's turn
+Railune's turn
+Railune hides in shadows: d100 = 55, needs 52 or less (42 +10 cloak = 52, out of the sun) -> seen
+Round 8: T'Sharr 30, House Guard 27, House Guard 27, Railune 23, House Guard 22, Ulf 21
+    T'Sharr 30 = 20 + 7 (0-9 roll) +3 DEX
+    House Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 70 (0-199 roll)
+    House Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 24 (0-199 roll)
+    Railune 23 = 20 + 2 (0-9 roll) +1 DEX
+    House Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+    Ulf 21 = 20 + 0 (0-9 roll) +1 DEX
+T'Sharr attacks House Guard with Bone Swiftbite +2 (1d8+2): d20 = 13, needs 7+ (70%), hits AC -3, target AC 3 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+  T'Sharr hits House Guard for 14: 1d8 = [6] +2 weapon +2 specialized +4 STR 18
+T'Sharr's turn
+Stuck ends on T'Sharr, Ulf, Railune
+T'Sharr attacks House Guard with Obsidian Bloodwrath +1 (1d8+1): d20 = 15, needs 9+ (60%), hits AC -3, target AC 3 -> HIT
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 12
+  T'Sharr hits House Guard for 9: 1d8 = [2] +1 weapon +2 specialized +4 STR 18
+  House Guard now 16/30 HP (-14)
+  House Guard now 7/30 HP (-9)
+House Guard's turn
+House Guard's turn
+House Guard attacks T'Sharr with Bone Polearm (1d10): d20 = 6, needs 15+ (30%), hits AC 10, target AC 1 -> miss
+    THAC0 16, +1 STR, -1 bone = 16
+Railune's turn
+Railune hides in shadows: d100 = 23, needs 52 or less (42 +10 cloak = 52, out of the sun) -> hidden
+  Railune moves silently: d100 = 79, needs 47 or less -> heard
+Railune's saving throw vs Web (spell): d20 = 17 -2 spell +1 Cloak of Protection = 16, needs 12 (40% to save) -> saved
+Railune's saving throw vs Web (spell): d20 = 2 -2 spell +1 Cloak of Protection = 1, needs 12 (40% to save) -> failed
+Stuck on Railune: can't move (Free Action prevents it; some creatures are immune)
+Railune attacks House Guard with Wooden Darts (1d3): d20 = 5, needs 14+ (35%), hits AC 12, target AC 3 -> miss
+    THAC0 18, +1 DEX = 17
+Railune attacks House Guard with Wooden Darts (1d3): d20 = 12, needs 14+ (35%), hits AC 5, target AC 3 -> miss
+    THAC0 18, +1 DEX = 17
+House Guard's turn
+Ulf's turn
+Ulf's saving throw vs Web (spell): d20 = 10 -2 spell +5 dwarf CON 20 = 13, needs 14 (50% to save) -> failed
+Stuck on Ulf: can't move (Free Action prevents it; some creatures are immune)
+House Guard, on Guard, strikes Ulf as it steps into reach
+House Guard attacks Ulf with Bone Polearm (1d10): d20 = 14, needs 14+ (35%), hits AC 2, target AC 2 -> HIT
+    THAC0 16, +1 STR, -1 bone = 16
+  House Guard hits Ulf for 5: 1d10 = [5] -1 bone +1 STR 17
+  Ulf now 29/76 HP (-5)
+Ulf attacks House Guard with Bone Axe (1d8): d20 = 10, needs 7+ (70%), hits AC 0, target AC 3 -> HIT
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+  Ulf hits House Guard for 10: 1d8 = [1] -1 bone +3 mastery +7 STR 19
+  House Guard now 20/30 HP (-10)
+Round 9: House Guard 31, House Guard 28, Railune 28, House Guard 27, T'Sharr 26, Ulf 25
+    House Guard 31 = 20 + 9 (0-9 roll) +2 DEX
+    House Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 199 (0-199 roll)
+    Railune 28 = 20 + 7 (0-9 roll) +1 DEX, tie broken by 79 (0-199 roll)
+    House Guard 27 = 20 + 5 (0-9 roll) +2 DEX
+    T'Sharr 26 = 20 + 3 (0-9 roll) +3 DEX
+    Ulf 25 = 20 + 4 (0-9 roll) +1 DEX
+House Guard attacks Ulf with Bone Polearm (1d10): d20 = 15, needs 14+ (35%), hits AC 1, target AC 2 -> HIT
+    THAC0 16, +1 STR, -1 bone = 16
+  House Guard hits Ulf for 9: 1d10 = [9] -1 bone +1 STR 17
+House Guard's turn
+  Ulf now 20/76 HP (-9)
+House Guard's turn
+House Guard attacks Ulf with Bone Polearm (1d10): d20 = 1 (natural 1), needs 14+ (35%), hits AC 15, target AC 2 -> miss
+    THAC0 16, +1 STR, -1 bone = 16
+Railune's turn
+Railune hides in shadows: d100 = 66, needs 52 or less (42 +10 cloak = 52, out of the sun) -> seen
+Railune attacks House Guard with Wooden Darts (1d3): d20 = 1 (natural 1), needs 14+ (35%), hits AC 16, target AC 3 -> miss
+    THAC0 18, +1 DEX = 17
+Railune attacks House Guard with Wooden Darts (1d3): d20 = 11, needs 14+ (35%), hits AC 6, target AC 3 -> miss
+    THAC0 18, +1 DEX = 17
+House Guard's turn
+House Guard attacks T'Sharr with Bone Polearm (1d10): d20 = 2, needs 15+ (30%), hits AC 14, target AC 1 -> miss
+    THAC0 16, +1 STR, -1 bone = 16
+T'Sharr's turn
+T'Sharr attacks House Guard with Bone Swiftbite +2 (1d8+2): d20 = 6, needs 7+ (70%), hits AC 4, target AC 3 -> miss
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+T'Sharr attacks House Guard with Bone Swiftbite +2 (1d8+2): d20 = 16, needs 7+ (70%), hits AC -6, target AC 3 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+  T'Sharr hits House Guard for 16: 1d8 = [8] +2 weapon +2 specialized +4 STR 18
+  House Guard now 0/30 HP (-7)
+Stuck ends on House Guard
+House Guard is killed
+XP for House Guard (worth 175):
+  T'Sharr +63 XP (+5 bonus: Gladiator, STR 18)
+  Ulf +63 XP (+5 bonus: Fighter, STR 19)
+  Railune +31 XP (+2 bonus: Preserver, INT 18; Thief, DEX 16)
+T'Sharr's saving throw vs Web (spell): d20 = 8 -2 spell = 6, needs 14 (25% to save) -> failed
+Stuck on T'Sharr: can't move (Free Action prevents it; some creatures are immune)
+T'Sharr attacks House Guard with Obsidian Bloodwrath +1 (1d8+1): d20 = 1 (natural 1), needs 9+ (60%), hits AC 11, target AC 3 -> miss
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 12
+Ulf's turn
+Ulf attacks House Guard with Bone Axe (1d8): d20 = 11, needs 7+ (70%), hits AC -1, target AC 3 -> HIT
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+  Ulf hits House Guard for 16: 1d8 = [7] -1 bone +3 mastery +7 STR 19
+Ulf attacks House Guard with Bone Axe (1d8): d20 = 13, needs 7+ (70%), hits AC -3, target AC 3 -> HIT
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+  Ulf hits House Guard for 15: 1d8 = [6] -1 bone +3 mastery +7 STR 19
+  House Guard now 4/30 HP (-16)
+  House Guard now 0/30 HP (-4)
+Stuck ends on House Guard
+House Guard is killed
+XP for House Guard (worth 175):
+  T'Sharr +63 XP (+5 bonus: Gladiator, STR 18)
+  Ulf +63 XP (+5 bonus: Fighter, STR 19)
+  Railune +31 XP (+2 bonus: Preserver, INT 18; Thief, DEX 16)
+Round 10: House Guard 30, Railune 28, T'Sharr 28, Ulf 24
+    House Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Railune 28 = 20 + 7 (0-9 roll) +1 DEX, tie broken by 67 (0-199 roll)
+    T'Sharr 28 = 20 + 5 (0-9 roll) +3 DEX, tie broken by 32 (0-199 roll)
+    Ulf 24 = 20 + 3 (0-9 roll) +1 DEX
+House Guard attacks Ulf with Bone Polearm (1d10): d20 = 7, needs 14+ (35%), hits AC 9, target AC 2 -> miss
+    THAC0 16, +1 STR, -1 bone = 16
+House Guard's turn
+Railune's turn
+Railune hides in shadows: d100 = 32, needs 52 or less (42 +10 cloak = 52, out of the sun) -> hidden
+  Railune moves silently: d100 = 43, needs 47 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+T'Sharr's turn
+T'Sharr attacks House Guard with Bone Swiftbite +2 (1d8+2): d20 = 12, needs 7+ (70%), hits AC -2, target AC 3 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+  T'Sharr hits House Guard for 10: 1d8 = [2] +2 weapon +2 specialized +4 STR 18
+T'Sharr attacks House Guard with Obsidian Bloodwrath +1 (1d8+1): d20 = 16, needs 9+ (60%), hits AC -4, target AC 3 -> HIT
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 12
+  T'Sharr hits House Guard for 15: 1d8 = [8] +1 weapon +2 specialized +4 STR 18
+  House Guard now 20/30 HP (-10)
+  House Guard now 5/30 HP (-15)
+Ulf's turn
+Ulf attacks House Guard with Leather Sling (1d4): d20 = 17, needs 11+ (50%), hits AC -3, target AC 3 -> HIT
+    THAC0 15, +1 DEX = 14
+  Ulf hits House Guard for 3: 1d4 = [3]
+  House Guard now 2/30 HP (-3)
+Stuck ends on Ulf, House Guard
+Round 11: House Guard 29, Ulf 27, T'Sharr 26, Railune 22
+    House Guard 29 = 20 + 7 (0-9 roll) +2 DEX
+    Ulf 27 = 20 + 6 (0-9 roll) +1 DEX
+    T'Sharr 26 = 20 + 3 (0-9 roll) +3 DEX
+    Railune 22 = 20 + 1 (0-9 roll) +1 DEX
+House Guard's turn
+House Guard attacks Ulf with Bone Polearm (1d10): d20 = 1 (natural 1), needs 14+ (35%), hits AC 15, target AC 2 -> miss
+    THAC0 16, +1 STR, -1 bone = 16
+Ulf's turn
+T'Sharr's turn
+T'Sharr attacks House Guard with Bone Swiftbite +2 (1d8+2): d20 = 9, needs 7+ (70%), hits AC 1, target AC 3 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+  T'Sharr hits House Guard for 9: 1d8 = [1] +2 weapon +2 specialized +4 STR 18
+  Ulf regenerates 1 HP (CON 20), now 21/76 HP
+  House Guard now 0/30 HP (-2)
+House Guard is killed
+XP for House Guard (worth 175):
+  T'Sharr +63 XP (+5 bonus: Gladiator, STR 18)
+  Ulf +63 XP (+5 bonus: Fighter, STR 19)
+  Railune +31 XP (+2 bonus: Preserver, INT 18; Thief, DEX 16)
+Stuck ends on T'Sharr, Railune
+    T'Sharr regains 1 PSP (13 -> 14)
+Fight over: 11 rounds, 5 kills; the party dealt 165 damage and took 20
+    T'Sharr: 12 of 18 attacks hit, 122 dealt, 4 kills
+    Ulf: 5 of 5 attacks hit, 43 dealt, 1 kill, took 20
+    Railune: 0 of 4 attacks hit
+Autosave: "Auto 21 Macro, 14:21 fight" (the QUICK page, slot 9)

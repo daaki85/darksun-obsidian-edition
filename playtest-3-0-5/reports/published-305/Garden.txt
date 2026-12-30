@@ -1,0 +1,692 @@
+Round 1: Zontorra 31, Khamarr 30, Pethius 29, Lanthazla 24, Great Feyr 24
+    Zontorra 31 = 20 + 8 (0-9 roll) +3 DEX
+    Khamarr 30 = 20 + 7 (0-9 roll) +3 DEX
+    Pethius 29 = 20 + 6 (0-9 roll) +3 DEX
+    Lanthazla 24 = 20 + 0 (0-9 roll) +4 DEX, tie broken by 137 (0-199 roll)
+    Great Feyr 24 = 20 + 4 (0-9 roll), tie broken by 133 (0-199 roll)
+Zontorra's turn
+Zontorra hides in shadows: d100 = 63, needs 36 or less (73, halved indoors for a ranger) -> seen
+Khamarr's turn
+Chosen with Tab: Great Feyr (50 HP), Metal Longsword +1 needs 15+ (30%); Leather Sling +1 needs 12+ (45%) - Enter attacks it
+Khamarr attacks Great Feyr with Longsword +1 (1d8+1): d20 = 18, needs 15+ (30%), hits AC -5, target AC -2 -> HIT
+    THAC0 14, +1 weapon = 13
+  Khamarr hits Great Feyr for 11: 1d12 = [9] +1 weapon (1d12 instead of 1d8: a large target) +1 STR 16
+  Great Feyr now 39/50 HP (-11)
+Pethius's turn
+Chosen with Tab: Great Feyr (39 HP), Metal Longsword +1 needs 8+ (65%), from behind 6+ (75%); Metal Longsword +1 needs 9+ (60%), from behind 7+ (70%); Wooden Bow needs 10+ (55%) - Enter attacks it
+Pethius attacks Great Feyr with Longsword +1 (1d8+1): d20 = 7, needs 8+ (65%), hits AC -1, target AC -2 -> miss
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+Pethius attacks Great Feyr with Longsword +1 (1d8+1): d20 = 17, needs 8+ (65%), hits AC -11, target AC -2 -> HIT
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+  Pethius hits Great Feyr for 22: 1d12 = [10] +1 weapon +2 specialized (1d12 instead of 1d8: a large target) +9 STR 21
+Pethius attacks Great Feyr with Longsword +1 (1d8+1): d20 = 4, needs 9+ (60%), hits AC 3, target AC -2 -> miss
+    THAC0 12, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 7
+  Great Feyr now 17/50 HP (-22)
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 26, needs 88 or less (88, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 77, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Great Feyr (17 HP), Metal Longsword +1 needs 13+ (40%) a backstab; Leather Sling needs 12+ (45%) unseen - Enter attacks it
+Lanthazla attacks Great Feyr BACKSTAB with Longsword +1 (1d8+1): d20 = 18, needs 13+ (40%), hits AC -7, target AC -2 -> HIT
+    THAC0 16, +2 from behind, +2 backstab, +1 weapon = 11
+  Lanthazla hits Great Feyr for 37: 1d12 = [9] +1 weapon (1d12 instead of 1d8: a large target) +27 backstab (the dice 9 x4 = 36)
+  Great Feyr now 0/50 HP (-17)
+Great Feyr is killed
+XP for Great Feyr (worth 13,000):
+  Pethius +3,575 XP (+325 bonus: Gladiator, STR 21)
+  Zontorra +3,575 XP (+325 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +3,250 XP
+  Lanthazla +1,787 XP (+162 bonus: Preserver, INT 19; Thief, DEX 21)
+Fight over: 1 round, 1 kill; the party dealt 50 damage and took 0
+    Khamarr: 1 of 1 attacks hit, 11 dealt
+    Pethius: 1 of 3 attacks hit, 22 dealt
+    Lanthazla: 1 of 1 attacks hit, 17 dealt, 1 kill
+Autosave: "Auto 18 Octavus, 04:04 fight" (the QUICK page, slot 9)
+Round 1: Khamarr 31, Lanthazla 26, Zontorra 25, Great Feyr 25, Pethius 24
+    Khamarr 31 = 20 + 8 (0-9 roll) +3 DEX
+    Lanthazla 26 = 20 + 2 (0-9 roll) +4 DEX
+    Zontorra 25 = 20 + 2 (0-9 roll) +3 DEX, tie broken by 197 (0-199 roll)
+    Great Feyr 25 = 20 + 5 (0-9 roll), tie broken by 34 (0-199 roll)
+    Pethius 24 = 20 + 1 (0-9 roll) +3 DEX
+Khamarr's turn
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 68, needs 88 or less (88, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 100, needs 95 or less -> heard
+Chosen with Tab: Great Feyr (50 HP), Metal Longsword +1 needs 17+ (20%); Leather Sling needs 14+ (35%) - Enter attacks it
+Lanthazla attacks Great Feyr with Longsword +1 (1d8+1): d20 = 12, needs 17+ (20%), hits AC 3, target AC -2 -> miss
+    THAC0 16, +1 weapon = 15
+Zontorra's turn
+Zontorra hides in shadows: d100 = 1, needs 36 or less (73, halved indoors for a ranger) -> hidden
+  Zontorra moves silently: d100 = 6, needs 90 or less -> unheard: their next attack this turn is from behind
+Chosen with Tab: Great Feyr (50 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%) from behind; Metal Short Sword +1 needs 7+ (70%), from behind 5+ (80%); Wooden Bow needs 5+ (80%) unseen - Enter attacks it
+Zontorra attacks Great Feyr from behind with Dragonsbane +4 (1d8+4): d20 = 6, hits on anything but a 1 (95%), hits AC -7, target AC -2 -> HIT
+    THAC0 12, +2 from behind, +3 STR, +4 weapon, +4 species enemy = -1
+  Zontorra hits Great Feyr for 13: 1d12 = [1] +4 weapon (1d12 instead of 1d8: a large target) +8 STR 20
+Zontorra attacks Great Feyr from behind with Dragonsbane +4 (1d8+4): d20 = 15, hits on anything but a 1 (95%), hits AC -16, target AC -2 -> HIT
+    THAC0 12, +2 from behind, +3 STR, +4 weapon, +4 species enemy = -1
+  Zontorra hits Great Feyr for 24: 1d12 = [12] +4 weapon (1d12 instead of 1d8: a large target) +8 STR 20
+  Great Feyr now 37/50 HP (-13)
+Zontorra attacks Great Feyr with Short Sword +1 (1d6+1): d20 = 14, needs 7+ (70%), hits AC -9, target AC -2 -> HIT
+    THAC0 12, +3 STR, +1 weapon, -1 two weapons, off hand at DEX 20, +4 species enemy = 5
+  Zontorra hits Great Feyr for 14: 1d8 = [5] +1 weapon (1d8 instead of 1d6: a large target) +8 STR 20
+  Great Feyr now 13/50 HP (-24)
+Chosen with Tab: Great Feyr (13 HP), Metal Dragonsbane +4 needs 3+ (90%); Metal Short Sword +1 needs 7+ (70%) - Enter attacks it
+  Great Feyr now 0/50 HP (-13)
+Great Feyr is killed
+XP for Great Feyr (worth 13,000):
+  Pethius +3,575 XP (+325 bonus: Gladiator, STR 21)
+  Zontorra +3,575 XP (+325 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +3,250 XP
+  Lanthazla +1,787 XP (+162 bonus: Preserver, INT 19; Thief, DEX 21)
+Fight over: 1 round, 1 kill; the party dealt 50 damage and took 0
+    Lanthazla: 0 of 1 attacks hit
+    Zontorra: 3 of 3 attacks hit, 50 dealt, 1 kill
+T[0] A fiery wraith rises up from the floor.
+T[0] The flames gather into a woman's form. A voice speaks from a fiery mouth.
+T[10168] You there. Go back to the sewer that spawned you. You cannot pass.
+    1. I'm Pethius.
+    2.   Who are you?
+    3.   Try to stop me.
+    4.   Don't worry. I don't WANT to go further.
+    5. Nice chatting with you. Goodbye.
+T[10168] I care not what you call yourself. We shall not put it on your tombstone.
+T[10168] Indeed, we will bury your broken body in my Garden, and the roots shall feast on your forgotten bones.
+    1.   Why do you keep a Garden?
+    2.   Who are you?
+    3. Nice chatting with you. Goodbye.
+T[10168] I enjoy the peaceful silence, which you have boorishly destroyed.
+T[10168] I tell you again, go back. You cannot pass.
+    1.   Who are you?
+    2.   You cannot stop me.
+    3. Nice chatting with you. Goodbye.
+~ Wall of Fire damage: 2d6 = [6 + 2] +10 = 18 (2d6 + 1 for each caster level: 10 at caster level 10)
+~ Wall of Fire damage: 2d6 = [1 + 6] +10 = 17 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Pethius takes 18 from Wall of Fire, now 96/114 HP
+~ Wall of Fire damage: 2d6 = [2 + 3] +10 = 15 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Khamarr takes 17 from Wall of Fire, now 27/73 HP
+~ Wall of Fire damage: 2d6 = [2 + 1] +10 = 13 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Zontorra takes 15 from Wall of Fire, now 101/116 HP
+~   Lanthazla takes 13 from Wall of Fire, now 40/53 HP
+~ Wall of Fire damage: 2d6 = [4 + 1] +10 = 15 (2d6 + 1 for each caster level: 10 at caster level 10)
+~   Lanthazla takes 15 from Wall of Fire, now 25/53 HP
+T[0] Again a fiery shape leaps up from the floor.
+T[10168] You there. I have warned you once. You cannot pass.
+    1.   Why do you keep a Garden?
+    2.   Why are you blocking me from the Garden?
+    3.   Who are you?
+    4.   Don't worry. I don't WANT to go further.
+    5. I have nothing else to say. Goodbye.
+T[10168] I do it for your own good. You might get hurt in there.
+    1.   Why do you keep a Garden?
+    2.   Who are you?
+    3.   Don't worry. I don't WANT to go further.
+    4. I have nothing else to say. Goodbye.
+T[10168] And good riddance.
+T[0] The grate is firmly set into the wall. Will Pethius try to bend the bars apart?
+    1. Yes
+    2. No
+T[0] With a grunt Pethius shatters the bars in the center of the grate.
+T[0] Beyond the grate, there is a room. Enter it?
+    1. Yes
+    2. No
+~   Pethius now 95/114 HP (-1)
+T[10044] Come no closer, I warn you!
+T[0] Will Pethius try to bend the bars apart?
+    1. Yes
+    2. No
+T[0] As Pethius snaps a bar out of the grate, he hears people talking in the next room!
+T[10052] I'm not going to go up. You've seen what kind of mood she's in.
+T[10052] The Lord Warrior is going to flay her alive when he returns, and she knows it.
+T[10062] But those assassins are loose! Who knows where they might strike now.
+T[10062] Better to go up into the Garden with her! It's the safest place.
+    1.   Keep quiet and listen.
+    2.   Quietly try to snap off another bar.
+    3.   Break through the grate as fast as I can.
+T[10052] You go up to the witch, if you want.
+T[10052] What if the Lord Warrior should return? Ever seen a kaisharga when he's REALLY mad?
+T[10052] I once saw him take the skins off five defilers who didn't grovel quickly enough.
+T[10052] Do what you want. The other boys and I will stay right here.
+    1.   Keep quiet and listen.
+    2.   Quietly try to snap off another bar.
+    3.   Break through the grate as fast as I can.
+T[10052] Hush! Did you hear something?
+T[10062] It's the cursed assassins! I told you we should have gone up into the Garden!
+T[10052] Too late for that now. Prepare yourselves! They're coming in!
+T[0] Beyond the grate, there is a room. Enter it?
+    1. Yes
+    2. No
+Round 1: Pethius 32, Templar 31, Templar 31, Templar 31, Templar 31, Templar 31, Khamarr 27, Lanthazla 24, Zontorra 23
+    Pethius 32 = 20 + 9 (0-9 roll) +3 DEX
+    Templar 31 = 30 for surprise, no roll +1 DEX
+    Templar 31 = 30 for surprise, no roll +1 DEX
+    Templar 31 = 30 for surprise, no roll +1 DEX
+    Templar 31 = 30 for surprise, no roll +1 DEX
+    Templar 31 = 30 for surprise, no roll +1 DEX
+    Khamarr 27 = 20 + 4 (0-9 roll) +3 DEX
+    Lanthazla 24 = 20 + 0 (0-9 roll) +4 DEX
+    Zontorra 23 = 20 + 0 (0-9 roll) +3 DEX
+Pethius's turn
+Chosen with Tab: Templar (30 HP), Metal Longsword +1 needs 3+ (90%); Metal Longsword +1 needs 4+ (85%); Wooden Bow needs 5+ (80%) - Enter attacks it
+Pethius attacks Templar with Longsword +1 (1d8+1): d20 = 12, needs 3+ (90%), hits AC -6, target AC 3 -> HIT
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+  Pethius hits Templar for 14: 1d8 = [2] +1 weapon +2 specialized +9 STR 21
+Pethius attacks Templar with Longsword +1 (1d8+1): d20 = 4, needs 3+ (90%), hits AC 2, target AC 3 -> HIT
+    THAC0 12, +4 STR, +1 weapon, +1 specialized = 6
+  Pethius hits Templar for 13: 1d8 = [1] +1 weapon +2 specialized +9 STR 21
+  Templar now 16/30 HP (-14)
+Pethius attacks Templar with Longsword +1 (1d8+1): d20 = 6, needs 4+ (85%), hits AC 1, target AC 3 -> HIT
+    THAC0 12, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 7
+  Pethius hits Templar for 13: 1d8 = [1] +1 weapon +2 specialized +9 STR 21
+  Templar now 3/30 HP (-13)
+  Templar now 0/30 HP (-3)
+Templar is killed
+Templar's turn
+XP for Templar (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Templar attacks Zontorra with Bone Mace +1 (1d6+2): d20 = 2, needs 12+ (45%), hits AC 12, target AC 2 -> miss
+    THAC0 14, +1 weapon, -1 difficulty = 14
+Templar's turn
+Templar attacks Pethius with Bone Mace +1 (1d6+2): d20 = 9, needs 13+ (40%), hits AC 5, target AC 1 -> miss
+    THAC0 14, +1 weapon, -1 difficulty = 14
+Templar's turn
+Templar attacks Zontorra with Bone Mace +1 (1d6+2): d20 = 15, needs 12+ (45%), hits AC -1, target AC 2 -> HIT
+    THAC0 14, +1 weapon, -1 difficulty = 14
+  Templar hits Zontorra for 5: 1d6 = [2] +2 weapon +1 STR 16
+  Zontorra now 96/116 HP (-5)
+Templar's turn
+Templar attacks Pethius with Bone Mace +1 (1d6+2): d20 = 7, needs 13+ (40%), hits AC 7, target AC 1 -> miss
+    THAC0 14, +1 weapon, -1 difficulty = 14
+Khamarr's turn
+Chosen with Tab: Templar (30 HP), needs 7+ (70%) - Enter attacks it
+Khamarr attacks Templar with Longsword +1 (1d8+1): d20 = 17, needs 8+ (65%), hits AC -4, target AC 5 -> HIT
+    THAC0 14, +1 weapon = 13
+  Khamarr hits Templar for 7: 1d8 = [5] +1 weapon +1 STR 16
+  Templar now 23/30 HP (-7)
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 49, needs 88 or less (88, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 81, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Templar (23 HP), Metal Longsword +1 needs 6+ (75%) a backstab; Leather Sling needs 5+ (80%) unseen - Enter attacks it
+Lanthazla attacks Templar BACKSTAB with Longsword +1 (1d8+1): d20 = 15, needs 5+ (80%), hits AC -4, target AC 6 -> HIT
+    THAC0 16, +2 from behind, +2 backstab, +1 weapon = 11
+  Lanthazla hits Templar for 25: 1d8 = [6] +1 weapon +18 backstab (the dice 6 x4 = 24)
+  Templar now 0/30 HP (-23)
+Templar is killed
+XP for Templar (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Zontorra's turn
+Zontorra can't hide in shadows: Templar is right beside them
+Chosen with Tab: Templar (30 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%); Metal Short Sword +1 needs 3+ (90%) - Enter attacks it
+Zontorra attacks Templar with Dragonsbane +4 (1d8+4): d20 = 17, hits on anything but a 1 (95%), hits AC -12, target AC 5 -> HIT
+    THAC0 12, +3 STR, +4 weapon = 5
+  Zontorra hits Templar for 17: 1d8 = [5] +4 weapon +8 STR 20
+Zontorra attacks Templar with Dragonsbane +4 (1d8+4): d20 = 6, hits on anything but a 1 (95%), hits AC -1, target AC 5 -> HIT
+    THAC0 12, +3 STR, +4 weapon = 5
+  Zontorra hits Templar for 17: 1d8 = [5] +4 weapon +8 STR 20
+  Templar now 13/30 HP (-17)
+  Templar now 0/30 HP (-13)
+Templar is killed
+XP for Templar (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Chosen with Tab: Templar (30 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%); Metal Short Sword +1 needs 3+ (90%); Wooden Bow needs 3+ (90%) - Enter attacks it
+Zontorra attacks Templar with Short Sword +1 (1d6+1): d20 = 10, needs 4+ (85%), hits AC -1, target AC 5 -> HIT
+    THAC0 12, +3 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 9
+  Zontorra hits Templar for 14: 1d6 = [5] +1 weapon +8 STR 20
+Round 2: Templar 29, Lanthazla 28, Zontorra 26, Khamarr 25, Templar 25, Pethius 23
+    Templar 29 = 20 + 9 (0-9 roll)
+    Lanthazla 28 = 20 + 4 (0-9 roll) +4 DEX
+    Zontorra 26 = 20 + 3 (0-9 roll) +3 DEX
+    Khamarr 25 = 20 + 2 (0-9 roll) +3 DEX, tie broken by 180 (0-199 roll)
+    Templar 25 = 20 + 5 (0-9 roll), tie broken by 18 (0-199 roll)
+    Pethius 23 = 20 + 0 (0-9 roll) +3 DEX
+Templar attacks Pethius with Bone Mace +1 (1d6+2): d20 = 9, needs 13+ (40%), hits AC 5, target AC 1 -> miss
+    THAC0 14, +1 weapon, -1 difficulty = 14
+  Templar now 16/30 HP (-14)
+Templar's turn
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 44, needs 88 or less (88, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 51, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Templar (16 HP), Metal Longsword +1 needs 6+ (75%) a backstab; Leather Sling needs 5+ (80%) unseen - Enter attacks it
+Lanthazla attacks Templar BACKSTAB with Longsword +1 (1d8+1): d20 = 6, needs 5+ (80%), hits AC 5, target AC 6 -> HIT
+    THAC0 16, +2 from behind, +2 backstab, +1 weapon = 11
+  Lanthazla hits Templar for 25: 1d8 = [6] +1 weapon +18 backstab (the dice 6 x4 = 24)
+  Templar now 0/30 HP (-16)
+Templar is killed
+XP for Templar (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Zontorra's turn
+Zontorra hides in shadows: d100 = 3, needs 36 or less (73, halved indoors for a ranger) -> hidden
+  Zontorra moves silently: d100 = 76, needs 90 or less -> unheard: their next attack this turn is from behind
+Chosen with Tab: Templar (30 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%) from behind; Metal Short Sword +1 needs 3+ (90%); Wooden Bow hits on anything but a 1 (95%) unseen - Enter attacks it
+Zontorra attacks Templar from behind with Dragonsbane +4 (1d8+4): d20 = 14, hits on anything but a 1 (95%), hits AC -11, target AC 6 -> HIT
+    THAC0 12, +2 from behind, +3 STR, +4 weapon = 3
+  Zontorra hits Templar for 13: 1d8 = [1] +4 weapon +8 STR 20
+Zontorra attacks Templar from behind with Dragonsbane +4 (1d8+4): d20 = 16, hits on anything but a 1 (95%), hits AC -13, target AC 6 -> HIT
+    THAC0 12, +2 from behind, +3 STR, +4 weapon = 3
+  Zontorra hits Templar for 15: 1d8 = [3] +4 weapon +8 STR 20
+  Templar now 17/30 HP (-13)
+Zontorra attacks Templar with Short Sword +1 (1d6+1): d20 = 1 (natural 1), needs 4+ (85%), hits AC 8, target AC 5 -> miss
+    THAC0 12, +3 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 9
+  Templar now 2/30 HP (-15)
+Khamarr's turn
+Chosen with Tab: Templar (2 HP), Metal Longsword +1 needs 8+ (65%), from behind 6+ (75%); Leather Sling +1 needs 5+ (80%) - Enter attacks it
+Khamarr attacks Templar with Longsword +1 (1d8+1): d20 = 13, needs 8+ (65%), hits AC 0, target AC 5 -> HIT
+    THAC0 14, +1 weapon = 13
+  Khamarr hits Templar for 4: 1d8 = [2] +1 weapon +1 STR 16
+  Templar now 0/30 HP (-2)
+Templar is killed
+XP for Templar (worth 4,000):
+  Pethius +1,100 XP (+100 bonus: Gladiator, STR 21)
+  Zontorra +1,100 XP (+100 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +1,000 XP
+  Lanthazla +550 XP (+50 bonus: Preserver, INT 19; Thief, DEX 21)
+Fight over: 2 rounds, 5 kills; the party dealt 150 damage and took 5
+    Pethius: 3 of 3 attacks hit, 30 dealt, 1 kill
+    Zontorra: 5 of 6 attacks hit, 72 dealt, 1 kill, took 5
+    Khamarr: 2 of 2 attacks hit, 9 dealt, 1 kill
+    Lanthazla: 2 of 2 attacks hit, 39 dealt, 2 kills
+Autosave: "Auto 18 Octavus, 04:11 fight" (the QUICK page, slot 10)
+~ Pethius attacks Cabinet with Wooden Bow (1d8): d20 = 3, needs 3+ (90%), hits AC 5, target AC 5 -> HIT
+~     THAC0 12, +3 DEX, +1 specialized = 8
+~   Pethius hits Cabinet for 9: 1d8 = [7] +2 specialized
+~ Pethius attacks Cabinet with Wooden Bow (1d8): d20 = 19, needs 3+ (90%), hits AC -11, target AC 5 -> HIT
+~     THAC0 12, +3 DEX, +1 specialized = 8
+~   Pethius hits Cabinet for 10: 1d8 = [8] +2 specialized
+~ Pethius attacks Cabinet with Wooden Bow (1d8): d20 = 4, needs 3+ (90%), hits AC 4, target AC 5 -> HIT
+~     THAC0 12, +3 DEX, +1 specialized = 8
+~   Pethius hits Cabinet for 6: 1d8 = [4] +2 specialized
+~ Cure Serious Wounds: 2d8 = [5 + 3] +1 = 9
+~   Khamarr regains 9 HP from Cure Serious Wounds, now 36/73 HP
+~ Cure Serious Wounds: 2d8 = [5 + 6] +1 = 12
+~   Lanthazla regains 12 HP from Cure Serious Wounds, now 37/53 HP
+~ Cure Serious Wounds: 2d8 = [6 + 2] +1 = 9
+~   Khamarr regains 9 HP from Cure Serious Wounds, now 45/73 HP
+~ Cure Serious Wounds: 2d8 = [7 + 1] +1 = 9
+~   Lanthazla regains 9 HP from Cure Serious Wounds, now 46/53 HP
+~ Cure Serious Wounds: 2d8 = [1 + 7] +1 = 9
+~   Khamarr regains 9 HP from Cure Serious Wounds, now 54/73 HP
+~ Message: GAME SAVED
+T[0] There is barely room in the cabinet for all of you. Get in the cabinet?
+    1. Yes
+    2. No
+T[10061] The woman in white speaks.
+T[10061] So at last we meet. My Lord Kaisharga will be most displeased to learn you have invaded his private garden. But when I present him your heads arranged most prettily on a platter, he will forgive me. GUARDS! To me! Kill these verminous creatures -- or face wrath that will boil your blood: the exquisite malevolence of the Dragon!
+~ Wall of Fire damage: 2d6 = [5 + 4] +10 = 19 (2d6 + 1 for each caster level: 10 at caster level 10)
+~ Wall of Fire damage: 2d6 = [4 + 4] +10 = 18 (2d6 + 1 for each caster level: 10 at caster level 10)
+Wall of Fire damage: 2d6 = [3 + 3] +10 = 16 (2d6 + 1 for each caster level: 10 at caster level 10)
+Wall of Fire damage: 2d6 = [2 + 2] +10 = 14 (2d6 + 1 for each caster level: 10 at caster level 10)
+Round 1: Lanthazla 33, Defiler 30, Zontorra 30, Defiler 29, Templar 28, Draxan 27, Draxan 27, Pethius 27, Defiler 24, Khamarr 23, Defiler 23, Raenika 22, Draxan 22
+    Lanthazla 33 = 20 + 9 (0-9 roll) +4 DEX
+    Defiler 30 = 20 + 9 (0-9 roll) +1 DEX, tie broken by 105 (0-199 roll)
+    Zontorra 30 = 20 + 7 (0-9 roll) +3 DEX, tie broken by 38 (0-199 roll)
+    Defiler 29 = 20 + 8 (0-9 roll) +1 DEX
+    Templar 28 = 20 + 7 (0-9 roll) +1 DEX
+    Draxan 27 = 20 + 4 (0-9 roll) +3 DEX, tie broken by 116 (0-199 roll)
+    Draxan 27 = 20 + 4 (0-9 roll) +3 DEX, tie broken by 41 (0-199 roll)
+    Pethius 27 = 20 + 4 (0-9 roll) +3 DEX, tie broken by 35 (0-199 roll)
+    Defiler 24 = 20 + 3 (0-9 roll) +1 DEX
+    Khamarr 23 = 20 + 0 (0-9 roll) +3 DEX, tie broken by 134 (0-199 roll)
+    Defiler 23 = 20 + 2 (0-9 roll) +1 DEX, tie broken by 78 (0-199 roll)
+    Raenika 22 = 20 + 1 (0-9 roll) +1 DEX, tie broken by 161 (0-199 roll)
+    Draxan 22 = 20 + 2 (0-9 roll), tie broken by 62 (0-199 roll)
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 53, needs 88 or less (88, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 60, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Raenika (21 HP), Metal Longsword +1 needs 11+ (50%) a backstab; Leather Sling needs 10+ (55%) unseen - Enter attacks it
+Lanthazla attacks Raenika BACKSTAB with Longsword +1 (1d8+1): d20 = 20 (natural 20), needs 11+ (50%), hits AC -9, target AC 0 -> HIT
+    THAC0 16, +2 from behind, +2 backstab, +1 weapon = 11
+  Lanthazla hits Raenika for 13: 1d8 = [3] +1 weapon +9 backstab (the dice 3 x4 = 12)
+  Raenika now 8/21 HP (-13)
+Defiler's turn
+    Chain Lightning hurts nobody
+Chain Lightning damage: 10d6 = [5 + 2 + 1 + 3 + 5 + 2 + 2 + 2 + 4 + 3] = 29 (1d6 for each caster level: 10 at caster level 10)
+Khamarr's saving throw vs Chain Lightning from Defiler (spell): d20 = 19 +2 druid against fire and electricity +4 DEX 19 dodging = 25, needs 11 (80% to save) -> saved: half damage, 14 of 29
+  Khamarr takes 14 from Chain Lightning, now 40/73 HP
+Zontorra's turn
+Zontorra hides in shadows: d100 = 50, needs 36 or less (73, halved indoors for a ranger) -> seen
+Chosen with Tab: Raenika (8 HP), Metal Dragonsbane +4 needs 7+ (70%), from behind 3+ (90%); Metal Short Sword +1 needs 11+ (50%), from behind 7+ (70%); Wooden Bow needs 11+ (50%) - Enter attacks it
+Zontorra attacks Raenika with Dragonsbane +4 (1d8+4): d20 = 6, needs 7+ (70%), hits AC -1, target AC -2 -> miss
+    THAC0 12, +3 STR, +4 weapon = 5
+Zontorra attacks Raenika with Dragonsbane +4 (1d8+4): d20 = 8, needs 7+ (70%), hits AC -3, target AC -2 -> HIT
+    THAC0 12, +3 STR, +4 weapon = 5
+  Zontorra hits Raenika for 13: 1d8 = [1] +4 weapon +8 STR 20
+  Raenika now 0/21 HP (-8)
+Raenika is killed
+T[0] Everyone in the party gains 200,000 experience points!
+XP for Raenika (worth 8,000):
+  Pethius +2,200 XP (+200 bonus: Gladiator, STR 21)
+  Zontorra +2,200 XP (+200 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +2,000 XP
+  Lanthazla +1,100 XP (+100 bonus: Preserver, INT 19; Thief, DEX 21)
+T[10050] The Mistress is dead! The Garden's magic is loose! Run for your lives!
+XP gained:
+  Pethius +220,000 XP (+20,000 bonus: Gladiator, STR 21)
+  Zontorra +220,000 XP (+20,000 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +200,000 XP
+  Lanthazla +110,000 XP (+10,000 bonus: Preserver, INT 19; Thief, DEX 21)
+Dice: 5d2 = [1 + 1 + 1 + 1 + 2] = 6
+Incendiary Cloud damage: 5d2 = [1 + 1 + 2 + 2 + 2] = 8 (1d2 for each 2 caster levels: 5 at caster level 10)
+    Incendiary Cloud lasts 8 rounds (caster level 13: 8 from the dice; dice 5d2 = [2 + 1 + 2 + 2 + 1])
+Defiler's saving throw vs Incendiary Cloud (spell): d20 = 3 +2 DEX 16 dodging = 5, needs 8 (75% to save) -> failed: full damage, 8
+Incendiary Cloud damage: 5d2 = [1 + 2 + 1 + 1 + 2] = 7 (1d2 for each 2 caster levels: 5 at caster level 10)
+    Incendiary Cloud lasts 7 rounds (caster level 13: 7 from the dice; dice 5d2 = [1 + 1 + 2 + 2 + 1])
+  Defiler takes 8 from Incendiary Cloud, now 13/21 HP
+Defiler's saving throw vs Incendiary Cloud (spell): d20 = 20 (natural 20) -> saved: half damage, 3 of 7
+  Defiler takes 3 from Incendiary Cloud, now 18/21 HP
+Afraid on Defiler: the computer controls it; can't attack or cast spells (undead are immune; Bravery stops it)
+Afraid on Defiler: the computer controls it; can't attack or cast spells (undead are immune; Bravery stops it)
+Afraid on Defiler: the computer controls it; can't attack or cast spells (undead are immune; Bravery stops it)
+Afraid on Defiler: the computer controls it; can't attack or cast spells (undead are immune; Bravery stops it)
+Afraid on Defiler: the computer controls it; can't attack or cast spells (undead are immune; Bravery stops it)
+Message: Zontorra GUARDS
+Incendiary Cloud damage: 5d2 = [2 + 1 + 1 + 1 + 2] = 7 (1d2 for each 2 caster levels: 5 at caster level 10)
+    Incendiary Cloud lasts 6 rounds (caster level 13: 6 from the dice; dice 5d2 = [2 + 1 + 1 + 1 + 1])
+Defiler's saving throw vs Incendiary Cloud (spell): d20 = 7 +2 DEX 16 dodging = 9, needs 8 (75% to save) -> saved: half damage, 3 of 7
+  Defiler takes 3 from Incendiary Cloud, now 10/21 HP
+Defiler's turn
+Ice Storm damage: 3d10 = [3 + 5 + 3] = 11
+  Defiler takes 10 from Ice Storm (all it had: 11 rolled), now 0/21 HP
+Defiler is killed
+Afraid ends on Defiler
+XP for Defiler (worth 8,000):
+  Pethius +2,200 XP (+200 bonus: Gladiator, STR 21)
+  Zontorra +2,200 XP (+200 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +2,000 XP
+  Lanthazla +1,100 XP (+100 bonus: Preserver, INT 19; Thief, DEX 21)
+Templar's turn
+Draxan's turn
+Draxan's turn
+Pethius's turn
+Message: Pethius GUARDS
+Defiler's turn
+Khamarr's turn
+Message: Khamarr GUARDS
+Draxan's turn
+Round 2: Lanthazla 32, Pethius 31, Templar 28, Khamarr 27, Defiler 26, Zontorra 25, Draxan 24, Defiler 21
+    Lanthazla 32 = 20 + 8 (0-9 roll) +4 DEX
+    Pethius 31 = 20 + 8 (0-9 roll) +3 DEX
+    Templar 28 = 20 + 7 (0-9 roll) +1 DEX
+    Khamarr 27 = 20 + 4 (0-9 roll) +3 DEX
+    Defiler 26 = 20 + 5 (0-9 roll) +1 DEX
+    Zontorra 25 = 20 + 2 (0-9 roll) +3 DEX
+    Draxan 24 = 20 + 4 (0-9 roll)
+    Defiler 21 = 20 + 0 (0-9 roll) +1 DEX
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 53, needs 88 or less (88, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 49, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Message: Lanthazla GUARDS
+Pethius's turn
+Message: Pethius GUARDS
+Templar's turn
+Khamarr's turn
+Message: Khamarr GUARDS
+Defiler's turn
+Zontorra's turn
+Zontorra hides in shadows: d100 = 78, needs 36 or less (73, halved indoors for a ranger) -> seen
+Message: Zontorra GUARDS
+Incendiary Cloud damage: 5d2 = [2 + 1 + 1 + 2 + 1] = 7 (1d2 for each 2 caster levels: 5 at caster level 10)
+    Incendiary Cloud lasts 8 rounds (caster level 13: 8 from the dice; dice 5d2 = [2 + 2 + 1 + 2 + 1])
+Defiler's saving throw vs Incendiary Cloud (spell): d20 = 10 +2 DEX 16 dodging = 12, needs 8 (75% to save) -> saved: half damage, 3 of 7
+  Defiler takes 3 from Incendiary Cloud, now 15/21 HP
+Defiler's turn
+Flaming Arrow damage: 5d6 = [2 + 5 + 4 + 1 + 4] = 16
+  Defiler takes 15 from Flaming Arrow (all it had: 16 rolled), now 0/21 HP
+Defiler is killed
+Afraid ends on Defiler
+Afraid ends on Defiler, Defiler, Defiler
+Message: Pethius gains a level
+Pethius's turn
+XP for Defiler (worth 8,000):
+  Pethius +2,200 XP (+200 bonus: Gladiator, STR 21)
+  Zontorra +2,200 XP (+200 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +2,000 XP
+  Lanthazla +1,100 XP (+100 bonus: Preserver, INT 19; Thief, DEX 21)
+  Pethius now 98/117 HP, was 95/114
+Pethius is now a 10th level Gladiator
+    max HP 114 -> 117 (+3)
+    Pethius regains 4 PSP (59 -> 63)
+Message: Zontorra is 10th level Ranger
+  Zontorra now 99/119 HP, was 96/116
+Zontorra is now a 10th level Ranger (water)
+    max HP 116 -> 119 (+3)
+    Zontorra regains 3 PSP (68 -> 71)
+Message: Lanthazla gains a level
+Lanthazla's 10th Preserver level: hit points d4 = 1 and 1, the better 1, +2 CON 18, into the total shared by 2 classes
+  Lanthazla now 47/54 HP, was 46/53
+Lanthazla is now a 10th level Preserver
+    max HP 53 -> 54 (+1)
+Message: Lanthazla is 11th level Thief
+  Lanthazla now 48/55 HP, was 47/54
+Lanthazla is now an 11th level Thief
+    max HP 54 -> 55 (+1)
+    Lanthazla regains 4 PSP (69 -> 73)
+Flaming Arrow damage: 5d6 = [5 + 1 + 1 + 1 + 6] = 14
+Fight over: 2 rounds, 3 kills; the party dealt 21 damage and took 14
+    Lanthazla: 1 of 1 attacks hit, 13 dealt
+    Khamarr: took 14
+    Zontorra: 1 of 2 attacks hit, 8 dealt, 1 kill
+  Defiler takes 3 from Flaming Arrow (all it had: 14 rolled), now 0/21 HP
+Defiler is killed
+XP for Defiler (worth 8,000):
+  Pethius +2,200 XP (+200 bonus: Gladiator, STR 21)
+  Zontorra +2,200 XP (+200 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +2,000 XP
+  Lanthazla +1,100 XP (+100 bonus: Preserver, INT 19; Thief, DEX 21)
+Flaming Arrow damage: 5d6 = [6 + 2 + 5 + 3 + 6] = 22
+  Draxan takes 22 from Flaming Arrow, now 18/40 HP
+Flaming Arrow damage: 5d6 = [4 + 2 + 3 + 4 + 5] = 18
+  Draxan takes 18 from Flaming Arrow, now 0/40 HP
+Draxan is killed
+~ XP for Draxan (worth 10,000):
+~   Pethius +2,750 XP (+250 bonus: Gladiator, STR 21)
+~   Zontorra +2,750 XP (+250 bonus: Ranger, STR 20 DEX 20 WIS 18)
+~   Khamarr +2,500 XP
+~   Lanthazla +1,375 XP (+125 bonus: Preserver, INT 19; Thief, DEX 21)
+~ Flaming Arrow damage: 5d6 = [2 + 3 + 1 + 3 + 1] = 10
+~   Draxan takes 10 from Flaming Arrow, now 35/45 HP
+~ Flaming Arrow damage: 5d6 = [1 + 5 + 6 + 4 + 5] = 21
+~   Draxan takes 21 from Flaming Arrow, now 14/45 HP
+~ Dice: 5d2 = [1 + 2 + 1 + 2 + 1] = 7
+~ Incendiary Cloud damage: 5d2 = [1 + 2 + 1 + 1 + 2] = 7 (1d2 for each 2 caster levels: 5 at caster level 10)
+~     Incendiary Cloud lasts 8 rounds (caster level 13: 8 from the dice; dice 5d2 = [2 + 1 + 1 + 2 + 2])
+~ Draxan's saving throw vs Incendiary Cloud (spell): d20 = 5, needs 8 (65% to save) -> failed: full damage, 7
+~   Draxan takes 7 from Incendiary Cloud, now 7/45 HP
+~ Flaming Arrow damage: 5d6 = [4 + 2 + 5 + 5 + 1] = 17
+~ Incendiary Cloud damage: 5d2 = [1 + 1 + 1 + 2 + 1] = 6 (1d2 for each 2 caster levels: 5 at caster level 10)
+~     Incendiary Cloud lasts 8 rounds (caster level 13: 8 from the dice; dice 5d2 = [1 + 2 + 2 + 2 + 1])
+~ Templar's saving throw vs Incendiary Cloud (spell): d20 = 4 +2 DEX 16 dodging = 6, needs 10 (65% to save) -> failed: full damage, 6
+~   Draxan takes 7 from Flaming Arrow (all it had: 17 rolled), now 0/45 HP
+~ Draxan is killed
+~   Templar takes 6 from Incendiary Cloud, now 24/30 HP
+~ Pebble to Boulder damage: 3d6 = [2 + 2 + 5] +8 = 17
+~ XP for Draxan (worth 8,000):
+~   Pethius +2,200 XP (+200 bonus: Gladiator, STR 21)
+~   Zontorra +2,200 XP (+200 bonus: Ranger, STR 20 DEX 20 WIS 18)
+~   Khamarr +2,000 XP
+~   Lanthazla +1,100 XP (+100 bonus: Preserver, INT 19; Thief, DEX 21)
+~   Templar takes 17 from Pebble to Boulder, now 7/30 HP
+~ Flaming Arrow damage: 5d6 = [3 + 1 + 6 + 4 + 4] = 18
+~   Templar takes 7 from Flaming Arrow (all it had: 18 rolled), now 0/30 HP
+~ Templar is killed
+~ XP for Templar (worth 8,000):
+~   Pethius +2,200 XP (+200 bonus: Gladiator, STR 21)
+~   Zontorra +2,200 XP (+200 bonus: Ranger, STR 20 DEX 20 WIS 18)
+~   Khamarr +2,000 XP
+~   Lanthazla +1,100 XP (+100 bonus: Preserver, INT 19; Thief, DEX 21)
+~ Flaming Arrow damage: 5d6 = [2 + 3 + 5 + 1 + 2] = 13
+~   Draxan takes 13 from Flaming Arrow, now 18/45 HP
+~ Flaming Arrow damage: 5d6 = [4 + 1 + 1 + 3 + 2] = 11
+~   Draxan takes 11 from Flaming Arrow, now 7/45 HP
+~ Fireball damage: 10d6 = [3 + 5 + 1 + 6 + 4 + 3 + 6 + 1 + 1 + 2] = 32 (1d6 for each caster level: 10 at caster level 10)
+~ Draxan's saving throw vs Fireball from a trap (spell): d20 = 3, needs 8 (65% to save) -> failed: full damage, 32
+~   Draxan takes 7 from Fireball (all it had: 32 rolled), now 0/45 HP
+~ Draxan is killed
+~ XP for Draxan (worth 8,000):
+~   Pethius +2,200 XP (+200 bonus: Gladiator, STR 21)
+~   Zontorra +2,200 XP (+200 bonus: Ranger, STR 20 DEX 20 WIS 18)
+~   Khamarr +2,000 XP
+~   Lanthazla +1,100 XP (+100 bonus: Preserver, INT 19; Thief, DEX 21)
+~ Pebble to Boulder damage: 3d6 = [3 + 6 + 5] +8 = 22
+~   Draxan takes 22 from Pebble to Boulder, now 18/40 HP
+~ Flaming Arrow damage: 5d6 = [2 + 2 + 3 + 6 + 3] = 16
+~   Draxan takes 16 from Flaming Arrow, now 2/40 HP
+~ Lightning Bolt damage: 10d6 = [4 + 5 + 2 + 2 + 5 + 4 + 4 + 1 + 6 + 6] = 39 (1d6 for each caster level: 10 at caster level 10)
+~ Draxan's saving throw vs Lightning Bolt from a trap (spell): d20 = 19 +4 DEX 20 dodging = 23, needs 8 (85% to save) -> saved: half damage, 19 of 39
+~   Draxan takes 2 from Lightning Bolt (all it had: 39 rolled), now 0/40 HP
+~ Draxan is killed
+~ XP for Draxan (worth 11,000):
+~   Pethius +3,025 XP (+275 bonus: Gladiator, STR 21)
+~   Zontorra +3,025 XP (+275 bonus: Ranger, STR 20 DEX 20 WIS 18)
+~   Khamarr +2,750 XP
+~   Lanthazla +1,512 XP (+137 bonus: Preserver, INT 19; Thief, DEX 21)
+~ Flaming Arrow damage: 5d6 = [5 + 6 + 6 + 3 + 2] = 22
+~   Defiler takes 2 from Flaming Arrow (all it had: 22 rolled), now 0/21 HP
+~ Defiler is killed
+~ XP for Defiler (worth 8,000):
+~   Pethius +2,200 XP (+200 bonus: Gladiator, STR 21)
+~   Zontorra +2,200 XP (+200 bonus: Ranger, STR 20 DEX 20 WIS 18)
+~   Khamarr +2,000 XP
+~   Lanthazla +1,100 XP (+100 bonus: Preserver, INT 19; Thief, DEX 21)
+~ Lightning Bolt damage: 10d6 = [1 + 1 + 2 + 5 + 4 + 6 + 1 + 1 + 5 + 2] = 28 (1d6 for each caster level: 10 at caster level 10)
+~ Draxan's saving throw vs Lightning Bolt from a trap (spell): d20 = 17 +4 DEX 20 dodging = 21, needs 8 (85% to save) -> saved: half damage, 14 of 28
+~   Draxan takes 14 from Lightning Bolt, now 26/40 HP
+~ Fireball damage: 10d6 = [1 + 3 + 6 + 1 + 4 + 6 + 1 + 4 + 2 + 3] = 31 (1d6 for each caster level: 10 at caster level 10)
+~ Draxan's saving throw vs Fireball from a trap (spell): d20 = 15 +4 DEX 20 dodging = 19, needs 8 (85% to save) -> saved: half damage, 15 of 31
+~   Draxan takes 15 from Fireball, now 11/40 HP
+~ Fireball damage: 10d6 = [2 + 5 + 1 + 2 + 2 + 4 + 5 + 3 + 3 + 4] = 31 (1d6 for each caster level: 10 at caster level 10)
+~ Templar's saving throw vs Fireball from a trap (spell): d20 = 9 +2 DEX 16 dodging = 11, needs 10 (65% to save) -> saved: half damage, 15 of 31
+~   Templar takes 14 from Fireball (all it had: 31 rolled), now 0/30 HP
+~ Templar is killed
+~ XP for Templar (worth 8,000):
+~   Pethius +2,200 XP (+200 bonus: Gladiator, STR 21)
+~   Zontorra +2,200 XP (+200 bonus: Ranger, STR 20 DEX 20 WIS 18)
+~   Khamarr +2,000 XP
+~   Lanthazla +1,100 XP (+100 bonus: Preserver, INT 19; Thief, DEX 21)
+~ Fireball damage: 10d6 = [2 + 4 + 5 + 5 + 3 + 6 + 6 + 5 + 4 + 3] = 43 (1d6 for each caster level: 10 at caster level 10)
+~ Draxan's saving throw vs Fireball from a trap (spell): d20 = 18 +4 DEX 20 dodging = 22, needs 8 (85% to save) -> saved: half damage, 21 of 43
+~   Draxan takes 11 from Fireball (all it had: 43 rolled), now 0/40 HP
+~ Draxan is killed
+~ Incendiary Cloud damage: 5d2 = [1 + 2 + 2 + 2 + 1] = 8 (1d2 for each 2 caster levels: 5 at caster level 10)
+~     Incendiary Cloud lasts 6 rounds (caster level 13: 6 from the dice; dice 5d2 = [1 + 2 + 1 + 1 + 1])
+~ Draxan's saving throw vs Incendiary Cloud (spell): d20 = 9 +4 DEX 20 dodging = 13, needs 8 (85% to save) -> saved: half damage, 4 of 8
+~   Draxan takes 4 from Incendiary Cloud, now 36/40 HP
+~ XP for Draxan (worth 10,000):
+~   Pethius +2,750 XP (+250 bonus: Gladiator, STR 21)
+~   Zontorra +2,750 XP (+250 bonus: Ranger, STR 20 DEX 20 WIS 18)
+~   Khamarr +2,500 XP
+~   Lanthazla +1,375 XP (+125 bonus: Preserver, INT 19; Thief, DEX 21)
+~ Lightning Bolt damage: 10d6 = [5 + 6 + 4 + 3 + 3 + 1 + 5 + 1 + 1 + 2] = 31 (1d6 for each caster level: 10 at caster level 10)
+~ Draxan's saving throw vs Lightning Bolt from a trap (spell): d20 = 8 +4 DEX 20 dodging = 12, needs 8 (85% to save) -> saved: half damage, 15 of 31
+~   Draxan takes 15 from Lightning Bolt, now 21/40 HP
+~ Delayed Blast Fireball damage: 10d6 = [3 + 2 + 5 + 4 + 5 + 1 + 1 + 1 + 1 + 4] +10 = 37 (1d6+1 for each caster level: 10 at caster level 10)
+~ Draxan's saving throw vs Delayed Blast Fireball from a trap (spell): d20 = 5 +4 DEX 20 dodging = 9, needs 8 (85% to save) -> saved: half damage, 18 of 37
+~   Draxan takes 18 from Delayed Blast Fireball, now 3/40 HP
+~ Incendiary Cloud damage: 5d2 = [1 + 2 + 2 + 2 + 1] = 8 (1d2 for each 2 caster levels: 5 at caster level 10)
+~     Incendiary Cloud lasts 6 rounds (caster level 13: 6 from the dice; dice 5d2 = [1 + 1 + 1 + 2 + 1])
+~ Draxan's saving throw vs Incendiary Cloud (spell): d20 = 20 (natural 20) -> saved: half damage, 4 of 8
+~   Draxan takes 3 from Incendiary Cloud (all it had: 8 rolled), now 0/40 HP
+~ Draxan is killed
+~ XP for Draxan (worth 11,000):
+~   Pethius +3,025 XP (+275 bonus: Gladiator, STR 21)
+~   Zontorra +3,025 XP (+275 bonus: Ranger, STR 20 DEX 20 WIS 18)
+~   Khamarr +2,750 XP
+~   Lanthazla +1,512 XP (+137 bonus: Preserver, INT 19; Thief, DEX 21)
+~ Autosave: "Auto 18 Octavus, 04:16 fight" (the QUICK page, slot 6)
+~ Message: GAME SAVED
+T[0] There is barely room in the cabinet for all of you. Get in the cabinet?
+    1. Yes
+    2. No
+T[0] In front of you is a passage. Go through it?
+    1. Yes
+    2. No
+~   Pethius now 97/117 HP (-1)
+T[0] In front of you is a passage. Go through it?
+    1. Yes
+    2. No
+~ Fireball damage: 10d6 = [6 + 1 + 2 + 5 + 1 + 2 + 5 + 6 + 4 + 3] = 35 (1d6 for each caster level: 10 at caster level 10)
+~ Defiler's saving throw vs Fireball from a trap (spell): d20 = 17 +2 DEX 16 dodging = 19, needs 8 (75% to save) -> saved: half damage, 17 of 35
+~   Defiler takes 17 from Fireball, now 4/21 HP
+~ Delayed Blast Fireball damage: 10d6 = [6 + 4 + 4 + 1 + 6 + 3 + 2 + 1 + 2 + 6] +10 = 45 (1d6+1 for each caster level: 10 at caster level 10)
+~ Defiler's saving throw vs Delayed Blast Fireball from a trap (spell): d20 = 7 +2 DEX 16 dodging = 9, needs 8 (75% to save) -> saved: half damage, 22 of 45
+~   Defiler takes 21 from Delayed Blast Fireball (all it had: 45 rolled), now 0/21 HP
+~ Defiler is killed
+XP for Defiler (worth 8,000):
+  Pethius +2,200 XP (+200 bonus: Gladiator, STR 21)
+  Zontorra +2,200 XP (+200 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +2,000 XP
+  Lanthazla +1,100 XP (+100 bonus: Preserver, INT 19; Thief, DEX 21)
+Round 1: Khamarr 30, Defiler 29, Lanthazla 29, Defiler 27, Zontorra 24, Pethius 23
+    Khamarr 30 = 20 + 7 (0-9 roll) +3 DEX
+    Defiler 29 = 20 + 8 (0-9 roll) +1 DEX, tie broken by 148 (0-199 roll)
+    Lanthazla 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 133 (0-199 roll)
+    Defiler 27 = 20 + 6 (0-9 roll) +1 DEX
+    Zontorra 24 = 20 + 1 (0-9 roll) +3 DEX
+    Pethius 23 = 20 + 0 (0-9 roll) +3 DEX
+Khamarr's turn
+Chosen with Tab: Defiler (4 HP), Metal Longsword +1 needs 7+ (70%); Leather Sling +1 needs 4+ (85%) - Enter attacks it
+Khamarr attacks Defiler with Longsword +1 (1d8+1): d20 = 1 (natural 1), needs 7+ (70%), hits AC 12, target AC 6 -> miss
+    THAC0 14, +1 weapon = 13
+Defiler's turn
+Defiler attacks Khamarr with Bone Dagger (1d4): d20 = 5, needs 12+ (45%), hits AC 13, target AC 6 -> miss
+    THAC0 16, -1 bone, -1 difficulty = 18
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 8, needs 95 or less (95, out of the sun) -> hidden
+  Lanthazla moves silently: d100 = 69, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Defiler (4 HP), Metal Longsword +1 hits on anything but a 1 (95%) a backstab; Leather Sling hits on anything but a 1 (95%) unseen - Enter attacks it
+Lanthazla attacks Defiler BACKSTAB with Longsword +1 (1d8+1): d20 = 7, hits on anything but a 1 (95%), hits AC 3, target AC 8 -> HIT
+    THAC0 15, +2 from behind, +2 backstab, +1 weapon = 10
+  Lanthazla hits Defiler for 13: 1d8 = [3] +1 weapon +9 backstab (the dice 3 x4 = 12)
+  Defiler now 0/21 HP (-4)
+Defiler is killed
+Defiler's turn
+XP for Defiler (worth 8,000):
+  Pethius +2,200 XP (+200 bonus: Gladiator, STR 21)
+  Zontorra +2,200 XP (+200 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +2,000 XP
+  Lanthazla +1,100 XP (+100 bonus: Preserver, INT 19; Thief, DEX 21)
+Cone of Cold damage: 10d6 = [2 + 2 + 1 + 1 + 6 + 2 + 3 + 1 + 5 + 2] = 25 (1d6 for each caster level: 10 at caster level 10)
+Khamarr's saving throw vs Cone of Cold from Defiler (spell): d20 = 3 +4 DEX 19 dodging = 7, needs 11 (70% to save) -> failed: full damage, 25
+Cone of Cold damage: 10d6 = [1 + 2 + 6 + 6 + 4 + 2 + 1 + 1 + 2 + 3] = 28 (1d6 for each caster level: 10 at caster level 10)
+Lanthazla's saving throw vs Cone of Cold from Defiler (spell): d20 = 12 +5 DEX 21 dodging = 17, needs 10 (80% to save) -> saved: half damage, 14 of 28
+  Khamarr takes 25 from Cone of Cold, now 15/73 HP
+Cone of Cold damage: 10d6 = [5 + 3 + 4 + 2 + 1 + 2 + 1 + 5 + 4 + 4] = 31 (1d6 for each caster level: 10 at caster level 10)
+Pethius's saving throw vs Cone of Cold from Defiler (spell): d20 = 6 +4 DEX 19 dodging = 10, needs 11 (70% to save) -> failed: full damage, 31
+  Lanthazla takes 14 from Cone of Cold, now 34/55 HP
+Cone of Cold damage: 10d6 = [1 + 6 + 1 + 6 + 1 + 1 + 5 + 1 + 2 + 3] = 27 (1d6 for each caster level: 10 at caster level 10)
+Zontorra's saving throw vs Cone of Cold from Defiler (spell): d20 = 1 (natural 1) -> failed: full damage, 27
+  Pethius takes 31 from Cone of Cold, now 66/117 HP
+  Zontorra takes 27 from Cone of Cold, now 72/119 HP
+Zontorra's turn
+Zontorra hides in shadows: d100 = 74, needs 40 or less (80, halved indoors for a ranger) -> seen
+Chosen with Tab: Defiler (21 HP), hits on anything but a 1 (95%) - Enter attacks it
+Zontorra attacks Defiler with Dragonsbane +4 (1d8+4): d20 = 3, hits on anything but a 1 (95%), hits AC 1, target AC 6 -> HIT
+    THAC0 11, +3 STR, +4 weapon = 4
+  Zontorra hits Defiler for 14: 1d8 = [2] +4 weapon +8 STR 20
+Zontorra attacks Defiler with Dragonsbane +4 (1d8+4): d20 = 8, hits on anything but a 1 (95%), hits AC -4, target AC 6 -> HIT
+    THAC0 11, +3 STR, +4 weapon = 4
+  Zontorra hits Defiler for 18: 1d8 = [6] +4 weapon +8 STR 20
+  Defiler now 7/21 HP (-14)
+  Defiler now 0/21 HP (-7)
+Defiler is killed
+Pethius's turn
+XP for Defiler (worth 8,000):
+  Pethius +2,200 XP (+200 bonus: Gladiator, STR 21)
+  Zontorra +2,200 XP (+200 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +2,000 XP
+  Lanthazla +1,100 XP (+100 bonus: Preserver, INT 19; Thief, DEX 21)
+Fight over: 1 round, 2 kills; the party dealt 25 damage and took 97
+    Khamarr: 0 of 1 attacks hit, took 25
+    Lanthazla: 1 of 1 attacks hit, 4 dealt, 1 kill, took 14
+    Pethius: took 31
+    Zontorra: 2 of 2 attacks hit, 21 dealt, 1 kill, took 27
+Autosave: "Auto 18 Octavus, 04:18 fight" (the QUICK page, slot 7)

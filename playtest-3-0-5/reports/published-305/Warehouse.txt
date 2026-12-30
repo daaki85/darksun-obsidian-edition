@@ -1,0 +1,46 @@
+  >> [House Guard] Halt! Nobody goes down there. House orders.
+      1.   What's down there?
+      2.   We'll pay you for the way in.
+      3.   Tell us the way in, or else.
+      4. Goodbye.
+      > We'll pay you for the way in.
+  >> [House Guard] A hundred ceramic. And you never heard it from me.
+      1.   Here's your hundred.
+      2. That's too much. Goodbye.
+      > Here's your hundred.
+  >> [House Guard] Say 'salt road' at the door, and the glyph won't touch you. I left the lock open.
+      1. Goodbye.
+      > Goodbye.
+Message: GAME SAVED
+  >> [Narration] You say 'salt road', and the glyph goes dark. The door swings open!
+Look: Ssurran Young: HP 9/9, AC 4, THAC0 19, 1 attack a round, lawful neutral.
+    Half damage from fire.
+Look: Ssurran Young: HP 9/9, AC 4, THAC0 19, 1 attack a round, lawful neutral.
+    Half damage from fire.
+Look: Ssurran Young: HP 9/9, AC 4, THAC0 19, 1 attack a round, lawful neutral.
+    Half damage from fire.
+Look: Ssurran Young: HP 9/9, AC 4, THAC0 19, 1 attack a round, lawful neutral.
+    Half damage from fire.
+  >> [Ssurran Young] Unscaled ones. Have you come to take more of us to the arena?
+      1.   No. We came to get you out.
+      2.   Who are you?
+      3. Goodbye.
+      > No. We came to get you out.
+  >> [Ssurran Young] Then let us go. We know the way home across the silt.
+      1.   Go. You're free.
+      2. Not yet. Goodbye.
+      > Not yet. Goodbye.
+Look: Ssurran Young: HP 9/9, AC 4, THAC0 19, 1 attack a round, lawful neutral.
+    Half damage from fire.
+Look: Ssurran Young: HP 9/9, AC 4, THAC0 19, 1 attack a round, lawful neutral.
+    Half damage from fire.
+  >> [Ssurran Young] Unscaled ones. Have you come to take more of us to the arena?
+      1.   No. We came to get you out.
+      2.   Who are you?
+      3. Goodbye.
+      > No. We came to get you out.
+  >> [Ssurran Young] Then let us go. We know the way home across the silt.
+      1.   Go. You're free.
+      2. Not yet. Goodbye.
+      > Go. You're free.
+  >> [Narration] The young slip past you and up the stair, without a sound.

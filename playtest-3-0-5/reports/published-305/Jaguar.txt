@@ -1,0 +1,734 @@
+Look: Fruit Seller: HP 5/5, AC 10, THAC0 20, 1 attack a round.
+  >> [Fruit Seller] Look at the fruit, but don't squeeze it! If you bruise it, you've bought it.
+      1.   Show me your goods.
+      2.   Who buys all this fruit?
+      3.   Can you lower the price?
+      4. Goodbye.
+      > Who buys all this fruit?
+  >> [Fruit Seller] The templars. They send a slave, and I can hear his stomach growl while he pays.
+      1.   Show me your goods.
+      2.   Can you lower the price?
+      3. Goodbye.
+      > Show me your goods.
+  >> [Jaguar Warrior] There they are! Tectuktitlay wants their hearts!
+Round 1: Jaguar Warrior 31, Jaguar Warrior 31, Jaguar Warrior 30, Drajian Guard 30, C'lex'at 27, Moon Priest 26, Drajian Guard 25, Jaardoon 24, Elite Guard 23, Jaguar Warrior 22, SeanBoy 21, Swat 21
+    Jaguar Warrior 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 111 (0-199 roll)
+    Jaguar Warrior 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 111 (0-199 roll)
+    Jaguar Warrior 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 83 (0-199 roll)
+    Drajian Guard 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 78 (0-199 roll)
+    C'lex'at 27 = 20 + 4 (0-9 roll) +3 DEX
+    Moon Priest 26 = 20 + 6 (0-9 roll)
+    Drajian Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Jaardoon 24 = 20 + 1 (0-9 roll) +3 DEX
+    Elite Guard 23 = 20 + 1 (0-9 roll) +2 DEX
+    Jaguar Warrior 22 = 20 + 0 (0-9 roll) +2 DEX
+    SeanBoy 21 = 20 + 1 (0-9 roll), tie broken by 185 (0-199 roll)
+    Swat 21 = 20 + 1 (0-9 roll), tie broken by 91 (0-199 roll)
+Jaguar Warrior's turn
+Jaguar Warrior attacks Jaardoon with Obsidian Long Sword (1d8): d20 = 17, needs 17+ (20%), hits AC -2, target AC -2 -> HIT
+    THAC0 14, +1 STR, -2 obsidian = 15
+  Jaguar Warrior hits Jaardoon for 8: 1d8 = [8] -1 obsidian +1 STR 17
+Jaguar Warrior attacks Jaardoon with Obsidian Long Sword (1d8): d20 = 13, needs 17+ (20%), hits AC 2, target AC -2 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+  Jaardoon now 29/37 HP (-8)
+Jaguar Warrior's turn
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 11, needs 18+ (15%), hits AC 4, target AC -3 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 5, needs 18+ (15%), hits AC 10, target AC -3 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaguar Warrior's turn
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 9, needs 18+ (15%), hits AC 6, target AC -3 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 1 (natural 1), needs 18+ (15%), hits AC 14, target AC -3 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Drajian Guard's turn
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 6, needs 17+ (20%), hits AC 9, target AC -2 -> miss
+    THAC0 17, +2 DEX = 15
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 3, needs 17+ (20%), hits AC 12, target AC -2 -> miss
+    THAC0 17, +2 DEX = 15
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 14, needs 73 or less (73, a ranger under the open sky) -> hidden
+  C'lex'at moves silently: d100 = 5, needs 90 or less -> unheard: their next attack this turn is from behind
+C'lex'at attacks Jaguar Warrior from behind with Bone Gythka +3 (2d4+3): d20 = 6, needs 4+ (85%), hits AC 5, target AC 7 -> HIT
+    THAC0 12, +2 from behind, +3 weapon, -4 Piercing Strike = 11
+  C'lex'at hits Jaguar Warrior for 10: 2d4 = [3 + 4] +3 weapon
+    C'lex'at's gythka makes Jaguar Warrior's AC worse: AC 8 until the fight ends (1 hit so far)
+C'lex'at attacks Jaguar Warrior from behind with Bone Gythka +3 (2d4+3): d20 = 2, hits on anything but a 1 (95%), hits AC 5, target AC 8 -> HIT
+    THAC0 12, +2 from behind, +3 weapon = 7
+  C'lex'at hits Jaguar Warrior for 7: 2d4 = [2 + 2] +3 weapon
+  Jaguar Warrior now 38/48 HP (-10)
+  Jaguar Warrior now 31/48 HP (-7)
+C'lex'at attacks Jaguar Warrior with its bite (1d4+1): d20 = 7, needs 8+ (65%), hits AC 5, target AC 4 -> miss
+    THAC0 12 = 12
+Moon Priest's turn
+Drajian Guard's turn
+Drajian Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 14, needs 14+ (35%), hits AC 1, target AC 1 -> HIT
+    THAC0 17, +2 DEX = 15
+  Drajian Guard hits C'lex'at for 6: 1d8 = [6]
+    C'lex'at (a thri-kreen of the 7th level or higher) tries to dodge a missile: d20 = 16, needs 9+ -> dodged: no damage
+Drajian Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 4, needs 14+ (35%), hits AC 11, target AC 1 -> miss
+    THAC0 17, +2 DEX = 15
+Jaardoon's turn
+Jaardoon can't hide in shadows: Jaguar Warrior is right beside them
+Jaardoon attacks Jaguar Warrior with Wooden Quarterstaff +2 (1d6+2): d20 = 15, needs 8+ (65%), hits AC -3, target AC 4 -> HIT
+    THAC0 16, +2 STR, +2 weapon = 12
+  Jaardoon hits Jaguar Warrior for 12: 1d6 = [6] +2 weapon +4 STR 18
+  Jaguar Warrior now 19/48 HP (-12)
+Elite Guard's turn
+Elite Guard attacks SeanBoy with Long Sword (1d8): d20 = 3, needs 9+ (60%), hits AC 3, target AC -3 -> miss
+    THAC0 9, +3 STR = 6
+Elite Guard attacks SeanBoy with Long Sword (1d8): d20 = 8, needs 9+ (60%), hits AC -2, target AC -3 -> miss
+    THAC0 9, +3 STR = 6
+Elite Guard attacks SeanBoy with Long Sword (1d8): d20 = 7, needs 9+ (60%), hits AC -1, target AC -3 -> miss
+    THAC0 9, +3 STR = 6
+Jaguar Warrior's turn
+Jaguar Warrior attacks C'lex'at with Obsidian Long Sword (1d8): d20 = 5, needs 14+ (35%), hits AC 10, target AC 1 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaguar Warrior attacks C'lex'at with Obsidian Long Sword (1d8): d20 = 20 (natural 20), needs 14+ (35%), hits AC -5, target AC 1 -> HIT
+    THAC0 14, +1 STR, -2 obsidian = 15
+  Jaguar Warrior hits C'lex'at for 2: 1d8 = [2] -1 obsidian +1 STR 17
+  C'lex'at now 77/79 HP (-2)
+SeanBoy's turn
+SeanBoy walks out of Jaguar Warrior's reach: an attack of opportunity (3 more this round)
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 8, needs 18+ (15%), hits AC 7, target AC -3 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+SeanBoy walks out of Jaguar Warrior's reach: an attack of opportunity (3 more this round)
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 4, needs 18+ (15%), hits AC 11, target AC -3 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+SeanBoy walks out of Jaguar Warrior's reach: an attack of opportunity (3 more this round)
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 1 (natural 1), needs 18+ (15%), hits AC 14, target AC -3 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+SeanBoy walks out of Elite Guard's reach: an attack of opportunity (4 more this round)
+Elite Guard attacks SeanBoy with Long Sword (1d8): d20 = 17, needs 9+ (60%), hits AC -11, target AC -3 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits SeanBoy for 10: 1d8 = [3] +7 STR 19
+  SeanBoy now 73/83 HP (-10)
+SeanBoy attacks Elite Guard with Bone Swiftbite +2 (1d8+2): d20 = 2, needs 3+ (90%), hits AC 3, target AC 2 -> miss
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+SeanBoy attacks Elite Guard with Bone Swiftbite +2 (1d8+2): d20 = 11, needs 3+ (90%), hits AC -6, target AC 2 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Elite Guard for 14: 1d8 = [1] +2 weapon +3 mastery +8 STR 20
+  Elite Guard now 76/90 HP (-14)
+Swat's turn
+Swat walks out of Jaguar Warrior's reach: an attack of opportunity (2 more this round)
+Jaguar Warrior attacks Swat with Obsidian Long Sword (1d8): d20 = 19, needs 14+ (35%), hits AC -4, target AC 1 -> HIT
+    THAC0 14, +1 STR, -2 obsidian = 15
+  Jaguar Warrior hits Swat for 2: 1d12 = [1] -1 obsidian (1d12 instead of 1d8: a large target) (raised to the minimum of 1) +1 STR 17
+  Swat now 93/95 HP (-2)
+Swat attacks Jaguar Warrior with Obsidian Blackmace +1 (1d6+2): d20 = 18, needs 8+ (65%), hits AC -7, target AC 3 -> HIT
+    THAC0 16, +4 STR, +1 weapon = 11
+  Swat hits Jaguar Warrior for 12: 1d6 = [1] +2 weapon +9 STR 21
+  Jaguar Warrior now 36/48 HP (-12)
+Shocking Grasp damage: 1d8 = [3] +6 = 9 (1d8 + 1 for each caster level: 6 at caster level 6)
+  Jaguar Warrior takes 9 from Shocking Grasp, now 27/48 HP
+Elite Guard's turn
+Round 2: Elite Guard 31, Moon Priest 29, Drajian Guard 29, SeanBoy 27, C'lex'at 27, Jaguar Warrior 26, Jaguar Warrior 26, Jaguar Warrior 24, Jaardoon 23, Jaguar Warrior 23, Drajian Guard 22, Swat 21
+    Elite Guard 31 = 20 + 9 (0-9 roll) +2 DEX
+    Moon Priest 29 = 20 + 9 (0-9 roll), tie broken by 136 (0-199 roll)
+    Drajian Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 99 (0-199 roll)
+    SeanBoy 27 = 20 + 7 (0-9 roll), tie broken by 48 (0-199 roll)
+    C'lex'at 27 = 20 + 4 (0-9 roll) +3 DEX, tie broken by 14 (0-199 roll)
+    Jaguar Warrior 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 131 (0-199 roll)
+    Jaguar Warrior 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 0 (0-199 roll)
+    Jaguar Warrior 24 = 20 + 2 (0-9 roll) +2 DEX
+    Jaardoon 23 = 20 + 0 (0-9 roll) +3 DEX, tie broken by 176 (0-199 roll)
+    Jaguar Warrior 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 3 (0-199 roll)
+    Drajian Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+    Swat 21 = 20 + 1 (0-9 roll)
+Elite Guard attacks SeanBoy with Long Sword (1d8): d20 = 4, needs 9+ (60%), hits AC 2, target AC -3 -> miss
+    THAC0 9, +3 STR = 6
+Elite Guard's turn
+Elite Guard attacks SeanBoy with Long Sword (1d8): d20 = 16, needs 9+ (60%), hits AC -10, target AC -3 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits SeanBoy for 13: 1d8 = [6] +7 STR 19
+  SeanBoy now 60/83 HP (-13)
+Moon Priest's turn
+Moon Priest attacks SeanBoy with Stone Lotulis (1d10): d20 = 4, only a 20 hits (5%), hits AC 14, target AC -3 -> miss
+    THAC0 16, -2 stone = 18
+Drajian Guard's turn
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 7, needs 17+ (20%), hits AC 8, target AC -2 -> miss
+    THAC0 17, +2 DEX = 15
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 5, needs 17+ (20%), hits AC 10, target AC -2 -> miss
+    THAC0 17, +2 DEX = 15
+SeanBoy's turn
+SeanBoy attacks Elite Guard with Bone Swiftbite +2 (1d8+2): d20 = 4, needs 3+ (90%), hits AC 1, target AC 2 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Elite Guard for 14: 1d8 = [1] +2 weapon +3 mastery +8 STR 20
+SeanBoy attacks Elite Guard with Bone Swiftbite +2 (1d8+2): d20 = 20 (natural 20), needs 3+ (90%), hits AC -15, target AC 2 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Elite Guard for 19: 1d8 = [6] +2 weapon +3 mastery +8 STR 20
+  Elite Guard now 62/90 HP (-14)
+  Elite Guard now 43/90 HP (-19)
+C'lex'at's turn
+C'lex'at can't hide in shadows: Jaguar Warrior is right beside them
+C'lex'at walks out of Jaguar Warrior's reach: an attack of opportunity (1 more this round)
+Jaguar Warrior attacks C'lex'at with Obsidian Long Sword (1d8): d20 = 14, needs 14+ (35%), hits AC 1, target AC 1 -> HIT
+    THAC0 14, +1 STR, -2 obsidian = 15
+  Jaguar Warrior hits C'lex'at for 5: 1d8 = [5] -1 obsidian +1 STR 17
+C'lex'at walks out of Jaguar Warrior's reach: an attack of opportunity (3 more this round)
+Jaguar Warrior attacks C'lex'at with Obsidian Long Sword (1d8): d20 = 18, needs 14+ (35%), hits AC -3, target AC 1 -> HIT
+    THAC0 14, +1 STR, -2 obsidian = 15
+  Jaguar Warrior hits C'lex'at for 2: 1d8 = [1] -1 obsidian (raised to the minimum of 1) +1 STR 17
+  C'lex'at now 72/79 HP (-5)
+  C'lex'at now 70/79 HP (-2)
+C'lex'at attacks Moon Priest with Bone Gythka +3 (2d4+3): d20 = 7, needs 3+ (90%), hits AC 2, target AC 6 -> HIT
+    THAC0 12, +3 weapon, +4 species enemy, -4 Piercing Strike = 9
+  C'lex'at hits Moon Priest for 10: 2d4 = [3 + 4] +3 weapon
+    C'lex'at's gythka makes Moon Priest's AC worse: AC 7 until the fight ends (1 hit so far)
+C'lex'at attacks Moon Priest with Bone Gythka +3 (2d4+3): d20 = 1 (natural 1), hits on anything but a 1 (95%), hits AC 4, target AC 7 -> miss
+    THAC0 12, +3 weapon, +4 species enemy = 5
+  Moon Priest now 30/40 HP (-10)
+C'lex'at attacks Moon Priest with its bite (1d4+1): d20 = 10, hits on anything but a 1 (95%), hits AC -2, target AC 7 -> HIT
+    THAC0 12, +4 species enemy = 8
+  C'lex'at hits Moon Priest for 4: 1d4 = [3] +1 bite
+    Paralyzing attack lasts 9 rounds (dice 2d8 = [5 + 4])
+Moon Priest's saving throw vs Paralyzing attack from C'lex'at (paralysis/poison/death): d20 = 15, needs 7 (70% to save) -> saved
+  Moon Priest now 26/40 HP (-4)
+Jaguar Warrior's turn
+Jaguar Warrior attacks C'lex'at with Obsidian Long Sword (1d8): d20 = 12, needs 14+ (35%), hits AC 3, target AC 1 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaguar Warrior attacks C'lex'at with Obsidian Long Sword (1d8): d20 = 1 (natural 1), needs 14+ (35%), hits AC 14, target AC 1 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaardoon's turn
+Jaardoon can't hide in shadows: Jaguar Warrior is right beside them
+Jaardoon walks out of Jaguar Warrior's reach: an attack of opportunity (no more this round)
+Jaguar Warrior attacks Jaardoon with Obsidian Long Sword (1d8): d20 = 11, needs 17+ (20%), hits AC 4, target AC -2 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaardoon walks out of Jaguar Warrior's reach: an attack of opportunity (2 more this round)
+Jaguar Warrior attacks Jaardoon with Obsidian Long Sword (1d8): d20 = 19, needs 17+ (20%), hits AC -4, target AC -2 -> HIT
+    THAC0 14, +1 STR, -2 obsidian = 15
+  Jaguar Warrior hits Jaardoon for 6: 1d8 = [6] -1 obsidian +1 STR 17
+  Jaardoon now 23/37 HP (-6)
+Jaardoon attacks Jaguar Warrior with Wooden Quarterstaff +2 (1d6+2): d20 = 15, needs 9+ (60%), hits AC -3, target AC 3 -> HIT
+    THAC0 16, +2 STR, +2 weapon = 12
+  Jaardoon hits Jaguar Warrior for 7: 1d6 = [1] +2 weapon +4 STR 18
+  Jaguar Warrior now 41/48 HP (-7)
+Jaguar Warrior's turn
+Drajian Guard's turn
+Drajian Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 14, needs 14+ (35%), hits AC 1, target AC 1 -> HIT
+    THAC0 17, +2 DEX = 15
+  Drajian Guard hits C'lex'at for 4: 1d8 = [4]
+    C'lex'at (a thri-kreen of the 7th level or higher) tries to dodge a missile: d20 = 6, needs 9+ -> not dodged
+Drajian Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 1 (natural 1), needs 14+ (35%), hits AC 14, target AC 1 -> miss
+    THAC0 17, +2 DEX = 15
+  C'lex'at now 66/79 HP (-4)
+Swat's turn
+Jaguar Warrior's turn
+Round 3: Jaguar Warrior 31, Drajian Guard 31, Elite Guard 30, SeanBoy 28, Jaguar Warrior 27, Jaguar Warrior 27, C'lex'at 25, Moon Priest 23, Jaardoon 23, Drajian Guard 23, Jaguar Warrior 22, Swat 21
+    Jaguar Warrior 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 184 (0-199 roll)
+    Drajian Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 101 (0-199 roll)
+    Elite Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    SeanBoy 28 = 20 + 8 (0-9 roll)
+    Jaguar Warrior 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 169 (0-199 roll)
+    Jaguar Warrior 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 68 (0-199 roll)
+    C'lex'at 25 = 20 + 2 (0-9 roll) +3 DEX
+    Moon Priest 23 = 20 + 3 (0-9 roll), tie broken by 172 (0-199 roll)
+    Jaardoon 23 = 20 + 0 (0-9 roll) +3 DEX, tie broken by 155 (0-199 roll)
+    Drajian Guard 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 56 (0-199 roll)
+    Jaguar Warrior 22 = 20 + 0 (0-9 roll) +2 DEX
+    Swat 21 = 20 + 1 (0-9 roll)
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 9, needs 18+ (15%), hits AC 6, target AC -3 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaguar Warrior's turn
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 10, needs 18+ (15%), hits AC 5, target AC -3 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Drajian Guard's turn
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 6, needs 17+ (20%), hits AC 9, target AC -2 -> miss
+    THAC0 17, +2 DEX = 15
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 6, needs 17+ (20%), hits AC 9, target AC -2 -> miss
+    THAC0 17, +2 DEX = 15
+Elite Guard's turn
+Elite Guard attacks SeanBoy with Long Sword (1d8): d20 = 19, needs 9+ (60%), hits AC -13, target AC -3 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits SeanBoy for 10: 1d8 = [3] +7 STR 19
+Elite Guard attacks SeanBoy with Long Sword (1d8): d20 = 18, needs 9+ (60%), hits AC -12, target AC -3 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits SeanBoy for 10: 1d8 = [3] +7 STR 19
+  SeanBoy now 50/83 HP (-10)
+  SeanBoy now 40/83 HP (-10)
+Elite Guard attacks SeanBoy with Long Sword (1d8): d20 = 18, needs 9+ (60%), hits AC -12, target AC -3 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits SeanBoy for 8: 1d8 = [1] +7 STR 19
+  SeanBoy now 32/83 HP (-8)
+SeanBoy's turn
+SeanBoy attacks Elite Guard with Bone Swiftbite +2 (1d8+2): d20 = 2, needs 3+ (90%), hits AC 3, target AC 2 -> miss
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+SeanBoy attacks Elite Guard with Bone Swiftbite +2 (1d8+2): d20 = 20 (natural 20), needs 3+ (90%), hits AC -15, target AC 2 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Elite Guard for 21: 1d8 = [8] +2 weapon +3 mastery +8 STR 20
+  Elite Guard now 22/90 HP (-21)
+Jaguar Warrior's turn
+Jaguar Warrior attacks C'lex'at with Obsidian Long Sword (1d8): d20 = 12, needs 14+ (35%), hits AC 3, target AC 1 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaguar Warrior attacks C'lex'at with Obsidian Long Sword (1d8): d20 = 1 (natural 1), needs 14+ (35%), hits AC 14, target AC 1 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaguar Warrior's turn
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 18, needs 18+ (15%), hits AC -3, target AC -3 -> HIT
+    THAC0 14, +1 STR, -2 obsidian = 15
+  Jaguar Warrior hits SeanBoy for 2: 1d8 = [2] -1 obsidian +1 STR 17
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 9, needs 18+ (15%), hits AC 6, target AC -3 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+  SeanBoy now 30/83 HP (-2)
+C'lex'at's turn
+C'lex'at can't hide in shadows: Moon Priest is right beside them
+C'lex'at attacks Moon Priest with Bone Gythka +3 (2d4+3): d20 = 15, hits on anything but a 1 (95%), hits AC -6, target AC 7 -> HIT
+    THAC0 12, +3 weapon, +4 species enemy, -4 Piercing Strike = 9
+  C'lex'at hits Moon Priest for 7: 2d4 = [3 + 1] +3 weapon
+    C'lex'at's gythka makes Moon Priest's AC worse: AC 8 until the fight ends (2 hits so far)
+C'lex'at attacks Moon Priest with Bone Gythka +3 (2d4+3): d20 = 1 (natural 1), hits on anything but a 1 (95%), hits AC 4, target AC 8 -> miss
+    THAC0 12, +3 weapon, +4 species enemy = 5
+  Moon Priest now 19/40 HP (-7)
+C'lex'at attacks Moon Priest with its bite (1d4+1): d20 = 3, hits on anything but a 1 (95%), hits AC 5, target AC 8 -> HIT
+    THAC0 12, +4 species enemy = 8
+  C'lex'at hits Moon Priest for 5: 1d4 = [4] +1 bite
+    Paralyzing attack lasts 14 rounds (dice 2d8 = [8 + 6])
+Moon Priest's saving throw vs Paralyzing attack from C'lex'at (paralysis/poison/death): d20 = 12, needs 7 (70% to save) -> saved
+  Moon Priest now 14/40 HP (-5)
+Moon Priest attacks SeanBoy with Stone Lotulis (1d10): d20 = 7, only a 20 hits (5%), hits AC 11, target AC -3 -> miss
+    THAC0 16, -2 stone = 18
+Moon Priest's turn
+Jaardoon's turn
+Jaardoon can't hide in shadows: Jaguar Warrior is right beside them
+Jaardoon walks out of Jaguar Warrior's reach: an attack of opportunity (3 more this round)
+Jaguar Warrior attacks Jaardoon with Obsidian Long Sword (1d8): d20 = 1 (natural 1), needs 17+ (20%), hits AC 14, target AC -2 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaardoon attacks Jaguar Warrior with Wooden Quarterstaff +2 (1d6+2): d20 = 19, needs 8+ (65%), hits AC -7, target AC 4 -> HIT
+    THAC0 16, +2 STR, +2 weapon = 12
+  Jaardoon hits Jaguar Warrior for 9: 1d6 = [3] +2 weapon +4 STR 18
+  Jaguar Warrior now 10/48 HP (-9)
+Drajian Guard's turn
+Drajian Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 13, needs 14+ (35%), hits AC 2, target AC 1 -> miss
+    THAC0 17, +2 DEX = 15
+Drajian Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 4, needs 14+ (35%), hits AC 11, target AC 1 -> miss
+    THAC0 17, +2 DEX = 15
+Jaguar Warrior's turn
+Swat's turn
+Swat attacks Jaguar Warrior with Obsidian Blackmace +1 (1d6+2): d20 = 13, needs 7+ (70%), hits AC -2, target AC 4 -> HIT
+    THAC0 16, +4 STR, +1 weapon = 11
+  Swat hits Jaguar Warrior for 12: 1d6 = [1] +2 weapon +9 STR 21
+  Jaguar Warrior now 0/48 HP (-10)
+Shocking Grasp damage: 1d8 = [5] +6 = 11 (1d8 + 1 for each caster level: 6 at caster level 6)
+Jaguar Warrior is killed
+XP for Jaguar Warrior (worth 420):
+  SeanBoy +54 XP (+2 bonus, Fighter: STR 20)
+  Jaardoon +57 XP (+5 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +52 XP
+  C'lex'at +105 XP
+Jaguar Warrior's turn
+Round 4: Jaguar Warrior 31, Jaardoon 31, Drajian Guard 30, Elite Guard 28, C'lex'at 27, Jaguar Warrior 25, Drajian Guard 24, SeanBoy 24, Jaguar Warrior 22, Swat 21, Moon Priest 20
+    Jaguar Warrior 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 136 (0-199 roll)
+    Jaardoon 31 = 20 + 8 (0-9 roll) +3 DEX, tie broken by 46 (0-199 roll)
+    Drajian Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Elite Guard 28 = 20 + 6 (0-9 roll) +2 DEX
+    C'lex'at 27 = 20 + 4 (0-9 roll) +3 DEX
+    Jaguar Warrior 25 = 20 + 3 (0-9 roll) +2 DEX
+    Drajian Guard 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 96 (0-199 roll)
+    SeanBoy 24 = 20 + 4 (0-9 roll), tie broken by 9 (0-199 roll)
+    Jaguar Warrior 22 = 20 + 0 (0-9 roll) +2 DEX
+    Swat 21 = 20 + 1 (0-9 roll)
+    Moon Priest 20 = 20 + 0 (0-9 roll)
+Jaguar Warrior's turn
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 13, needs 18+ (15%), hits AC 2, target AC -3 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 17, needs 18+ (15%), hits AC -2, target AC -3 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaardoon's turn
+Jaardoon can't hide in shadows: Jaguar Warrior is right beside them
+Jaardoon walks out of Jaguar Warrior's reach: an attack of opportunity (3 more this round)
+Jaguar Warrior attacks Jaardoon with Obsidian Long Sword (1d8): d20 = 13, needs 17+ (20%), hits AC 2, target AC -2 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaardoon attacks Jaguar Warrior with Wooden Quarterstaff +2 (1d6+2): d20 = 7, needs 9+ (60%), hits AC 5, target AC 3 -> miss
+    THAC0 16, +2 STR, +2 weapon = 12
+Drajian Guard's turn
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 16, needs 17+ (20%), hits AC -1, target AC -2 -> miss
+    THAC0 17, +2 DEX = 15
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 14, needs 17+ (20%), hits AC 1, target AC -2 -> miss
+    THAC0 17, +2 DEX = 15
+Elite Guard's turn
+Elite Guard attacks SeanBoy with Long Sword (1d8): d20 = 1 (natural 1), needs 9+ (60%), hits AC 5, target AC -3 -> miss
+    THAC0 9, +3 STR = 6
+Elite Guard attacks SeanBoy with Long Sword (1d8): d20 = 17, needs 9+ (60%), hits AC -11, target AC -3 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits SeanBoy for 14: 1d8 = [7] +7 STR 19
+  SeanBoy now 16/83 HP (-14)
+C'lex'at's turn
+C'lex'at can't hide in shadows: Moon Priest is right beside them
+C'lex'at walks out of Moon Priest's reach: an attack of opportunity (1 more this round)
+Moon Priest attacks C'lex'at with Stone Lotulis (1d10): d20 = 15, needs 17+ (20%), hits AC 3, target AC 1 -> miss
+    THAC0 16, -2 stone = 18
+C'lex'at walks out of Jaguar Warrior's reach: an attack of opportunity (2 more this round)
+Jaguar Warrior attacks C'lex'at with Obsidian Long Sword (1d8): d20 = 6, needs 14+ (35%), hits AC 9, target AC 1 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+C'lex'at attacks Jaguar Warrior with Bone Gythka +3 (2d4+3): d20 = 9, needs 10+ (55%), hits AC 4, target AC 3 -> miss
+    THAC0 12, +3 weapon, -4 Piercing Strike = 13
+C'lex'at attacks Jaguar Warrior with Bone Gythka +3 (2d4+3): d20 = 18, needs 6+ (75%), hits AC -9, target AC 3 -> HIT
+    THAC0 12, +3 weapon = 9
+  C'lex'at hits Jaguar Warrior for 5: 2d4 = [1 + 1] +3 weapon
+C'lex'at attacks Jaguar Warrior with its bite (1d4+1): d20 = 2, needs 9+ (60%), hits AC 10, target AC 3 -> miss
+    THAC0 12 = 12
+  Jaguar Warrior now 36/48 HP (-5)
+Drajian Guard's turn
+Drajian Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 12, needs 14+ (35%), hits AC 3, target AC 1 -> miss
+    THAC0 17, +2 DEX = 15
+Drajian Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 8, needs 14+ (35%), hits AC 7, target AC 1 -> miss
+    THAC0 17, +2 DEX = 15
+SeanBoy's turn
+SeanBoy attacks Jaguar Warrior with Bone Swiftbite +2 (1d8+2): d20 = 16, hits on anything but a 1 (95%), hits AC -11, target AC 3 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Jaguar Warrior for 18: 1d8 = [5] +2 weapon +3 mastery +8 STR 20
+SeanBoy attacks Jaguar Warrior with Bone Swiftbite +2 (1d8+2): d20 = 5, hits on anything but a 1 (95%), hits AC 0, target AC 3 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Jaguar Warrior for 18: 1d8 = [5] +2 weapon +3 mastery +8 STR 20
+  Jaguar Warrior now 30/48 HP (-18)
+  Jaguar Warrior now 12/48 HP (-18)
+Jaguar Warrior's turn
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 2, needs 18+ (15%), hits AC 13, target AC -3 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 9, needs 18+ (15%), hits AC 6, target AC -3 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Swat's turn
+Swat walks out of Jaguar Warrior's reach: an attack of opportunity (2 more this round)
+Jaguar Warrior attacks Swat with Obsidian Long Sword (1d8): d20 = 14, needs 14+ (35%), hits AC 1, target AC 1 -> HIT
+    THAC0 14, +1 STR, -2 obsidian = 15
+  Jaguar Warrior hits Swat for 6: 1d12 = [6] -1 obsidian (1d12 instead of 1d8: a large target) +1 STR 17
+  Swat now 87/95 HP (-6)
+Swat attacks Jaguar Warrior with Obsidian Blackmace +1 (1d6+2): d20 = 10, needs 8+ (65%), hits AC 1, target AC 3 -> HIT
+    THAC0 16, +4 STR, +1 weapon = 11
+  Swat hits Jaguar Warrior for 15: 1d6 = [4] +2 weapon +9 STR 21
+  Jaguar Warrior now 12/48 HP (-15)
+Shocking Grasp damage: 1d8 = [5] +6 = 11 (1d8 + 1 for each caster level: 6 at caster level 6)
+  Jaguar Warrior takes 11 from Shocking Grasp, now 1/48 HP
+Round 5: Jaardoon 30, Drajian Guard 28, C'lex'at 28, Moon Priest 28, Drajian Guard 28, Jaguar Warrior 27, Elite Guard 27, SeanBoy 27, Swat 25, Jaguar Warrior 25, Jaguar Warrior 22
+    Jaardoon 30 = 20 + 7 (0-9 roll) +3 DEX
+    Drajian Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 140 (0-199 roll)
+    C'lex'at 28 = 20 + 5 (0-9 roll) +3 DEX, tie broken by 135 (0-199 roll)
+    Moon Priest 28 = 20 + 8 (0-9 roll), tie broken by 18 (0-199 roll)
+    Drajian Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 3 (0-199 roll)
+    Jaguar Warrior 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 171 (0-199 roll)
+    Elite Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 89 (0-199 roll)
+    SeanBoy 27 = 20 + 7 (0-9 roll), tie broken by 77 (0-199 roll)
+    Swat 25 = 20 + 5 (0-9 roll), tie broken by 193 (0-199 roll)
+    Jaguar Warrior 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 46 (0-199 roll)
+    Jaguar Warrior 22 = 20 + 0 (0-9 roll) +2 DEX
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 55, needs 47 or less (90 +10 cloak = 95, halved in daylight) -> seen
+Jaardoon attacks Jaguar Warrior with Wooden Quarterstaff +2 (1d6+2): d20 = 4, needs 9+ (60%), hits AC 8, target AC 3 -> miss
+    THAC0 16, +2 STR, +2 weapon = 12
+Drajian Guard's turn
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 6, needs 17+ (20%), hits AC 9, target AC -2 -> miss
+    THAC0 17, +2 DEX = 15
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 13, needs 17+ (20%), hits AC 2, target AC -2 -> miss
+    THAC0 17, +2 DEX = 15
+C'lex'at's turn
+C'lex'at can't hide in shadows: Jaguar Warrior is right beside them
+C'lex'at attacks Jaguar Warrior with Bone Gythka +3 (2d4+3): d20 = 14, needs 10+ (55%), hits AC -1, target AC 3 -> HIT
+    THAC0 12, +3 weapon, -4 Piercing Strike = 13
+  C'lex'at hits Jaguar Warrior for 9: 2d4 = [4 + 2] +3 weapon
+    C'lex'at's gythka makes Jaguar Warrior's AC worse: AC 4 until the fight ends (1 hit so far)
+C'lex'at attacks Jaguar Warrior with Bone Gythka +3 (2d4+3): d20 = 15, needs 5+ (80%), hits AC -6, target AC 4 -> HIT
+    THAC0 12, +3 weapon = 9
+  C'lex'at hits Jaguar Warrior for 8: 2d4 = [3 + 2] +3 weapon
+  Jaguar Warrior now 27/48 HP (-9)
+  Jaguar Warrior now 19/48 HP (-8)
+C'lex'at attacks Jaguar Warrior with its bite (1d4+1): d20 = 15, needs 8+ (65%), hits AC -3, target AC 4 -> HIT
+    THAC0 12 = 12
+  C'lex'at hits Jaguar Warrior for 5: 1d4 = [4] +1 bite
+    Paralyzing attack lasts 12 rounds (dice 2d8 = [7 + 5])
+Jaguar Warrior's saving throw vs Paralyzing attack from C'lex'at (paralysis/poison/death): d20 = 14, needs 10 (55% to save) -> saved
+  Jaguar Warrior now 14/48 HP (-5)
+Moon Priest's turn
+Moon Priest walks out of SeanBoy's reach: an attack of opportunity (3 more this round)
+SeanBoy attacks Moon Priest with Bone Swiftbite +2 (1d8+2): d20 = 14, hits on anything but a 1 (95%), hits AC -9, target AC 8 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Moon Priest for 15: 1d8 = [2] +2 weapon +3 mastery +8 STR 20
+  Moon Priest now 0/40 HP (-14)
+Moon Priest is killed
+Drajian Guard's turn
+XP for Moon Priest (worth 1,400):
+  SeanBoy +183 XP (+8 bonus, Fighter: STR 20)
+  Jaardoon +192 XP (+17 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +175 XP
+  C'lex'at +350 XP
+Drajian Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 3, needs 14+ (35%), hits AC 12, target AC 1 -> miss
+    THAC0 17, +2 DEX = 15
+Drajian Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 15, needs 14+ (35%), hits AC 0, target AC 1 -> HIT
+    THAC0 17, +2 DEX = 15
+  Drajian Guard hits C'lex'at for 6: 1d8 = [6]
+    C'lex'at (a thri-kreen of the 7th level or higher) tries to dodge a missile: d20 = 10, needs 9+ -> dodged: no damage
+Jaguar Warrior's turn
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 5, needs 18+ (15%), hits AC 10, target AC -3 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaguar Warrior attacks SeanBoy with Obsidian Long Sword (1d8): d20 = 13, needs 18+ (15%), hits AC 2, target AC -3 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Elite Guard's turn
+Elite Guard attacks SeanBoy with Long Sword (1d8): d20 = 20 (natural 20), needs 9+ (60%), hits AC -14, target AC -3 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits SeanBoy for 15: 1d8 = [8] +7 STR 19
+Elite Guard attacks SeanBoy with Long Sword (1d8): d20 = 6, needs 9+ (60%), hits AC 0, target AC -3 -> miss
+    THAC0 9, +3 STR = 6
+  SeanBoy now 1/83 HP (-15)
+Elite Guard attacks SeanBoy with Long Sword (1d8): d20 = 16, needs 9+ (60%), hits AC -10, target AC -3 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits SeanBoy for 8: 1d8 = [1] +7 STR 19
+  SeanBoy now 0/83 HP (-1)
+SeanBoy falls Out Cold, bleeding at -7 HP (dies at -10)
+Swat's turn
+Jaguar Warrior's turn
+Jaguar Warrior attacks Swat with Obsidian Long Sword (1d8): d20 = 11, needs 14+ (35%), hits AC 4, target AC 1 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaguar Warrior attacks Swat with Obsidian Long Sword (1d8): d20 = 9, needs 14+ (35%), hits AC 6, target AC 1 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaguar Warrior's turn
+Jaguar Warrior attacks C'lex'at with Obsidian Long Sword (1d8): d20 = 14, needs 14+ (35%), hits AC 1, target AC 1 -> HIT
+    THAC0 14, +1 STR, -2 obsidian = 15
+  Jaguar Warrior hits C'lex'at for 8: 1d8 = [8] -1 obsidian +1 STR 17
+Jaguar Warrior attacks C'lex'at with Obsidian Long Sword (1d8): d20 = 9, needs 14+ (35%), hits AC 6, target AC 1 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+  C'lex'at now 58/79 HP (-8)
+Round 6: Drajian Guard 31, Jaguar Warrior 31, Jaardoon 30, C'lex'at 29, Jaguar Warrior 29, Jaguar Warrior 25, Elite Guard 24, Drajian Guard 22, Swat 20
+    Drajian Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 152 (0-199 roll)
+    Jaguar Warrior 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 91 (0-199 roll)
+    Jaardoon 30 = 20 + 7 (0-9 roll) +3 DEX
+    C'lex'at 29 = 20 + 6 (0-9 roll) +3 DEX, tie broken by 73 (0-199 roll)
+    Jaguar Warrior 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 8 (0-199 roll)
+    Jaguar Warrior 25 = 20 + 3 (0-9 roll) +2 DEX
+    Elite Guard 24 = 20 + 2 (0-9 roll) +2 DEX
+    Drajian Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+    Swat 20 = 20 + 0 (0-9 roll)
+SeanBoy bleeds, now at -8
+Drajian Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 12, needs 14+ (35%), hits AC 3, target AC 1 -> miss
+    THAC0 17, +2 DEX = 15
+Drajian Guard's turn
+Drajian Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 8, needs 14+ (35%), hits AC 7, target AC 1 -> miss
+    THAC0 17, +2 DEX = 15
+Jaguar Warrior's turn
+Jaguar Warrior attacks Jaardoon with Obsidian Long Sword (1d8): d20 = 7, needs 17+ (20%), hits AC 8, target AC -2 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+Jaguar Warrior attacks Jaardoon with Obsidian Long Sword (1d8): d20 = 17, needs 17+ (20%), hits AC -2, target AC -2 -> HIT
+    THAC0 14, +1 STR, -2 obsidian = 15
+  Jaguar Warrior hits Jaardoon for 2: 1d8 = [1] -1 obsidian (raised to the minimum of 1) +1 STR 17
+  Jaardoon now 21/37 HP (-2)
+Jaardoon's turn
+Jaardoon can't hide in shadows: Jaguar Warrior is right beside them
+Jaardoon attacks Jaguar Warrior with Wooden Quarterstaff +2 (1d6+2): d20 = 5, needs 9+ (60%), hits AC 7, target AC 3 -> miss
+    THAC0 16, +2 STR, +2 weapon = 12
+C'lex'at's turn
+C'lex'at can't hide in shadows: Jaguar Warrior is right beside them
+C'lex'at walks out of Jaguar Warrior's reach: an attack of opportunity (3 more this round)
+Jaguar Warrior attacks C'lex'at with Obsidian Long Sword (1d8): d20 = 8, needs 14+ (35%), hits AC 7, target AC 1 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+C'lex'at attacks Jaguar Warrior with Bone Gythka +3 (2d4+3): d20 = 15, needs 10+ (55%), hits AC -2, target AC 3 -> HIT
+    THAC0 12, +3 weapon, -4 Piercing Strike = 13
+  C'lex'at hits Jaguar Warrior for 10: 2d4 = [4 + 3] +3 weapon
+    C'lex'at's gythka makes Jaguar Warrior's AC worse: AC 4 until the fight ends (1 hit so far)
+C'lex'at attacks Jaguar Warrior with Bone Gythka +3 (2d4+3): d20 = 16, needs 5+ (80%), hits AC -7, target AC 4 -> HIT
+    THAC0 12, +3 weapon = 9
+  C'lex'at hits Jaguar Warrior for 7: 2d4 = [1 + 3] +3 weapon
+  Jaguar Warrior now 2/48 HP (-10)
+  Jaguar Warrior now 0/48 HP (-2)
+Jaguar Warrior is killed
+Jaguar Warrior's turn
+Jaguar Warrior attacks C'lex'at with Obsidian Long Sword (1d8): d20 = 15, needs 14+ (35%), hits AC 0, target AC 1 -> HIT
+    THAC0 14, +1 STR, -2 obsidian = 15
+  Jaguar Warrior hits C'lex'at for 2: 1d8 = [2] -1 obsidian +1 STR 17
+XP for Jaguar Warrior (worth 420):
+  SeanBoy +54 XP (+2 bonus, Fighter: STR 20)
+  Jaardoon +57 XP (+5 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +52 XP
+  C'lex'at +105 XP
+Jaguar Warrior attacks C'lex'at with Obsidian Long Sword (1d8): d20 = 8, needs 14+ (35%), hits AC 7, target AC 1 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+  C'lex'at now 56/79 HP (-2)
+Elite Guard attacks Swat with Long Sword (1d8): d20 = 17, needs 5+ (80%), hits AC -11, target AC 1 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits Swat for 19: 1d12 = [12] (1d12 instead of 1d8: a large target) +7 STR 19
+Elite Guard's turn
+Elite Guard attacks Swat with Long Sword (1d8): d20 = 19, needs 5+ (80%), hits AC -13, target AC 1 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits Swat for 15: 1d12 = [8] (1d12 instead of 1d8: a large target) +7 STR 19
+  Swat now 68/95 HP (-19)
+  Swat now 53/95 HP (-15)
+Drajian Guard's turn
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 7, needs 17+ (20%), hits AC 8, target AC -2 -> miss
+    THAC0 17, +2 DEX = 15
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 20 (natural 20), needs 17+ (20%), hits AC -5, target AC -2 -> HIT
+    THAC0 17, +2 DEX = 15
+  Drajian Guard hits Jaardoon for 2: 1d8 = [2]
+  Jaardoon now 19/37 HP (-2)
+Swat attacks Jaguar Warrior with Obsidian Blackmace +1 (1d6+2): d20 = 2, needs 8+ (65%), hits AC 9, target AC 3 -> miss
+    THAC0 16, +4 STR, +1 weapon = 11
+Swat's turn
+Round 7: Jaguar Warrior 31, Elite Guard 29, Drajian Guard 29, Jaardoon 28, C'lex'at 27, Jaguar Warrior 25, Drajian Guard 25, Swat 24
+    Jaguar Warrior 31 = 20 + 9 (0-9 roll) +2 DEX
+    Elite Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 102 (0-199 roll)
+    Drajian Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 99 (0-199 roll)
+    Jaardoon 28 = 20 + 5 (0-9 roll) +3 DEX
+    C'lex'at 27 = 20 + 4 (0-9 roll) +3 DEX
+    Jaguar Warrior 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 67 (0-199 roll)
+    Drajian Guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 43 (0-199 roll)
+    Swat 24 = 20 + 4 (0-9 roll)
+SeanBoy bleeds, now at -9
+Jaguar Warrior's turn
+Jaguar Warrior attacks C'lex'at with Obsidian Long Sword (1d8): d20 = 20 (natural 20), needs 14+ (35%), hits AC -5, target AC 1 -> HIT
+    THAC0 14, +1 STR, -2 obsidian = 15
+  Jaguar Warrior hits C'lex'at for 8: 1d8 = [8] -1 obsidian +1 STR 17
+Jaguar Warrior attacks C'lex'at with Obsidian Long Sword (1d8): d20 = 13, needs 14+ (35%), hits AC 2, target AC 1 -> miss
+    THAC0 14, +1 STR, -2 obsidian = 15
+  C'lex'at now 48/79 HP (-8)
+Elite Guard's turn
+Elite Guard attacks Swat with Long Sword (1d8): d20 = 1 (natural 1), needs 5+ (80%), hits AC 5, target AC 1 -> miss
+    THAC0 9, +3 STR = 6
+Elite Guard attacks Swat with Long Sword (1d8): d20 = 4, needs 5+ (80%), hits AC 2, target AC 1 -> miss
+    THAC0 9, +3 STR = 6
+Elite Guard attacks Swat with Long Sword (1d8): d20 = 15, needs 5+ (80%), hits AC -9, target AC 1 -> HIT
+    THAC0 9, +3 STR = 6
+  Elite Guard hits Swat for 16: 1d12 = [9] (1d12 instead of 1d8: a large target) +7 STR 19
+  Swat now 37/95 HP (-16)
+Drajian Guard's turn
+Drajian Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 10, needs 14+ (35%), hits AC 5, target AC 1 -> miss
+    THAC0 17, +2 DEX = 15
+Drajian Guard attacks C'lex'at with Wooden Bow (1d8): d20 = 9, needs 14+ (35%), hits AC 6, target AC 1 -> miss
+    THAC0 17, +2 DEX = 15
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 97, needs 47 or less (90 +10 cloak = 95, halved in daylight) -> seen
+Jaardoon attacks Jaguar Warrior with Wooden Quarterstaff +2 (1d6+2): d20 = 15, needs 9+ (60%), hits AC -3, target AC 3 -> HIT
+    THAC0 16, +2 STR, +2 weapon = 12
+  Jaardoon hits Jaguar Warrior for 10: 1d6 = [4] +2 weapon +4 STR 18
+  Jaguar Warrior now 0/48 HP (-1)
+Jaguar Warrior is killed
+C'lex'at's turn
+C'lex'at can't hide in shadows: Jaguar Warrior is right beside them
+C'lex'at attacks Jaguar Warrior with Bone Gythka +3 (2d4+3): d20 = 17, needs 9+ (60%), hits AC -4, target AC 4 -> HIT
+    THAC0 12, +3 weapon, -4 Piercing Strike = 13
+  C'lex'at hits Jaguar Warrior for 11: 2d4 = [4 + 4] +3 weapon
+XP for Jaguar Warrior (worth 420):
+  SeanBoy +54 XP (+2 bonus, Fighter: STR 20)
+  Jaardoon +57 XP (+5 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +52 XP
+  C'lex'at +105 XP
+    C'lex'at's gythka makes Jaguar Warrior's AC worse: AC 5 until the fight ends (2 hits so far)
+C'lex'at attacks Jaguar Warrior with Bone Gythka +3 (2d4+3): d20 = 12, needs 4+ (85%), hits AC -3, target AC 5 -> HIT
+    THAC0 12, +3 weapon = 9
+  C'lex'at hits Jaguar Warrior for 6: 2d4 = [2 + 1] +3 weapon
+  Jaguar Warrior now 3/48 HP (-11)
+  Jaguar Warrior now 0/48 HP (-3)
+Jaguar Warrior is killed
+Drajian Guard's turn
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 17, needs 17+ (20%), hits AC -2, target AC -2 -> HIT
+    THAC0 17, +2 DEX = 15
+  Drajian Guard hits Jaardoon for 5: 1d8 = [5]
+XP for Jaguar Warrior (worth 420):
+  SeanBoy +54 XP (+2 bonus, Fighter: STR 20)
+  Jaardoon +57 XP (+5 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +52 XP
+  C'lex'at +105 XP
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 19, needs 17+ (20%), hits AC -4, target AC -2 -> HIT
+    THAC0 17, +2 DEX = 15
+  Drajian Guard hits Jaardoon for 3: 1d8 = [3]
+  Jaardoon now 14/37 HP (-5)
+  Jaardoon now 11/37 HP (-3)
+Swat's turn
+Swat attacks Elite Guard with Obsidian Blackmace +1 (1d6+2): d20 = 15, needs 9+ (60%), hits AC -4, target AC 2 -> HIT
+    THAC0 16, +4 STR, +1 weapon = 11
+  Swat hits Elite Guard for 15: 1d6 = [4] +2 weapon +9 STR 21
+Shocking Grasp damage: 1d8 = [3] +6 = 9 (1d8 + 1 for each caster level: 6 at caster level 6)
+  Elite Guard now 7/90 HP (-15)
+  Elite Guard takes 7 from Shocking Grasp (all it had: 9 rolled), now 0/90 HP
+Elite Guard is killed
+Jaardoon's turn
+Jaardoon can't try to hide again this round
+Round 8: Jaardoon 31, C'lex'at 31, Drajian Guard 25, Drajian Guard 24, Swat 21
+    Jaardoon 31 = 20 + 8 (0-9 roll) +3 DEX, tie broken by 180 (0-199 roll)
+    C'lex'at 31 = 20 + 8 (0-9 roll) +3 DEX, tie broken by 101 (0-199 roll)
+    Drajian Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Drajian Guard 24 = 20 + 2 (0-9 roll) +2 DEX
+    Swat 21 = 20 + 1 (0-9 roll)
+SeanBoy is at -10: SeanBoy dies
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 30, needs 47 or less (90 +10 cloak = 95, halved in daylight) -> hidden
+  Jaardoon moves silently: d100 = 89, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+SeanBoy has died
+XP for Elite Guard (worth 2,000):
+  SeanBoy +262 XP (+12 bonus, Fighter: STR 20)
+  Jaardoon +275 XP (+25 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +250 XP
+  C'lex'at +500 XP
+Jaardoon attacks Drajian Guard BACKSTAB with Wooden Quarterstaff +2 (1d6+2): d20 = 18, hits on anything but a 1 (95%), hits AC -10, target AC 7 -> HIT
+    THAC0 16, +2 from behind, +2 backstab, +2 STR, +2 weapon = 8
+  Jaardoon hits Drajian Guard for 22: 1d6 = [4] +2 weapon +4 STR 18 +12 backstab (the dice 4 x4 = 16)
+  Drajian Guard now 8/30 HP (-22)
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 26, needs 73 or less (73, a ranger under the open sky) -> hidden
+  C'lex'at moves silently: d100 = 89, needs 90 or less -> unheard: their next attack this turn is from behind
+C'lex'at attacks Drajian Guard from behind with Bone Gythka +3 (2d4+3): d20 = 13, needs 4+ (85%), hits AC -2, target AC 7 -> HIT
+    THAC0 12, +2 from behind, +3 weapon, -4 Piercing Strike = 11
+  C'lex'at hits Drajian Guard for 7: 2d4 = [2 + 2] +3 weapon
+    C'lex'at's gythka makes Drajian Guard's AC worse: AC 8 until the fight ends (1 hit so far)
+C'lex'at attacks Drajian Guard from behind with Bone Gythka +3 (2d4+3): d20 = 9, hits on anything but a 1 (95%), hits AC -2, target AC 8 -> HIT
+    THAC0 12, +2 from behind, +3 weapon = 7
+  C'lex'at hits Drajian Guard for 8: 2d4 = [4 + 1] +3 weapon
+  Drajian Guard now 1/30 HP (-7)
+  Drajian Guard now 0/30 HP (-1)
+Drajian Guard is killed
+Drajian Guard's turn
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 13, needs 17+ (20%), hits AC 2, target AC -2 -> miss
+    THAC0 17, +2 DEX = 15
+XP for Drajian Guard (worth 120):
+  Jaardoon +22 XP (+2 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +20 XP
+  C'lex'at +40 XP
+Drajian Guard attacks Jaardoon with Wooden Bow (1d8): d20 = 1 (natural 1), needs 17+ (20%), hits AC 14, target AC -2 -> miss
+    THAC0 17, +2 DEX = 15
+Swat's turn
+Swat attacks Drajian Guard with Obsidian Blackmace +1 (1d6+2): d20 = 1 (natural 1), needs 8+ (65%), hits AC 10, target AC 3 -> miss
+    THAC0 16, +4 STR, +1 weapon = 11
+Round 9: C'lex'at 29, Jaardoon 28, Drajian Guard 26, Swat 23
+    C'lex'at 29 = 20 + 6 (0-9 roll) +3 DEX
+    Jaardoon 28 = 20 + 5 (0-9 roll) +3 DEX
+    Drajian Guard 26 = 20 + 4 (0-9 roll) +2 DEX
+    Swat 23 = 20 + 3 (0-9 roll)
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 5, needs 73 or less (73, a ranger under the open sky) -> hidden
+  C'lex'at moves silently: d100 = 82, needs 90 or less -> unheard: their next attack this turn is from behind
+C'lex'at attacks Drajian Guard from behind with Bone Gythka +3 (2d4+3): d20 = 1 (natural 1), needs 4+ (85%), hits AC 10, target AC 7 -> miss
+    THAC0 12, +2 from behind, +3 weapon, -4 Piercing Strike = 11
+C'lex'at attacks Drajian Guard from behind with Bone Gythka +3 (2d4+3): d20 = 9, hits on anything but a 1 (95%), hits AC -2, target AC 7 -> HIT
+    THAC0 12, +2 from behind, +3 weapon = 7
+  C'lex'at hits Drajian Guard for 6: 2d4 = [1 + 2] +3 weapon
+C'lex'at attacks Drajian Guard with its bite (1d4+1): d20 = 1 (natural 1), needs 9+ (60%), hits AC 11, target AC 3 -> miss
+    THAC0 12 = 12
+  Drajian Guard now 24/30 HP (-6)
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 75, needs 47 or less (90 +10 cloak = 95, halved in daylight) -> seen
+Jaardoon attacks Drajian Guard with Wooden Quarterstaff +2 (1d6+2): d20 = 19, needs 9+ (60%), hits AC -7, target AC 3 -> HIT
+    THAC0 16, +2 STR, +2 weapon = 12
+  Jaardoon hits Drajian Guard for 9: 1d6 = [3] +2 weapon +4 STR 18
+  Drajian Guard now 15/30 HP (-9)
+Drajian Guard attacks Jaardoon with Stone Lotulis (1d10): d20 = 10, needs 20+ (5%), hits AC 8, target AC -2 -> miss
+    THAC0 17, +1 STR, -2 stone = 18
+Drajian Guard's turn
+Swat's turn
+Swat walks out of Drajian Guard's reach: an attack of opportunity (2 more this round)
+Drajian Guard attacks Swat with Stone Lotulis (1d10): d20 = 14, needs 17+ (20%), hits AC 4, target AC 1 -> miss
+    THAC0 17, +1 STR, -2 stone = 18
+Swat attacks Drajian Guard with Obsidian Blackmace +1 (1d6+2): d20 = 20 (natural 20), needs 8+ (65%), hits AC -9, target AC 3 -> HIT
+    THAC0 16, +4 STR, +1 weapon = 11
+  Swat hits Drajian Guard for 12: 1d6 = [1] +2 weapon +9 STR 21
+Shocking Grasp damage: 1d8 = [7] +6 = 13 (1d8 + 1 for each caster level: 6 at caster level 6)
+  Drajian Guard now 3/30 HP (-12)
+  Drajian Guard takes 3 from Shocking Grasp (all it had: 13 rolled), now 0/30 HP
+Drajian Guard is killed
+XP for Drajian Guard (worth 120):
+  Jaardoon +22 XP (+2 bonus: Preserver, INT 16; Thief, DEX 20)
+  Swat +20 XP
+  C'lex'at +40 XP
+Round 10: Swat 29, C'lex'at 24, Jaardoon 24
+    Swat 29 = 20 + 9 (0-9 roll)
+    C'lex'at 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 168 (0-199 roll)
+    Jaardoon 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 165 (0-199 roll)
+Fight over: 10 rounds, 8 kills; the party dealt 382 damage and took 198
+    Jaardoon: 6 of 9 attacks hit, 60 dealt, 1 kill, took 26
+    C'lex'at: 17 of 24 attacks hit, 110 dealt, 3 kills, took 31
+    SeanBoy: 7 of 9 attacks hit, 118 dealt, 1 kill, took 83
+    Swat: 5 of 7 attacks hit, 94 dealt, 3 kills, took 58
+Autosave: "Auto 17 Macro, 13:13 fight" (the QUICK page, slot 7)

@@ -1,0 +1,60 @@
+C'lex'at's species enemy: Templars and defilers. +4 to hit them from now on.
+  >> [Obsidian Smith] Wait! What's in your pack? I can hear it from here!
+Look: Obsidian Smith: HP 15/15, AC 6, THAC0 18, 1 attack a round.
+  >> [Obsidian Smith] That's obsidian humming in there, isn't it? Let me see!
+      1.   It came out of a golem.
+      2.   Show me your goods.
+      3.   Why don't you work in metal?
+      4. Goodbye.
+      > It came out of a golem.
+  >> [Obsidian Smith] A golem? I've cut obsidian for thirty years, and I never held a piece like this!
+      1.   Can you make a weapon out of it?
+      2.   Show me your goods.
+      3. Goodbye.
+      > Can you make a weapon out of it?
+  >> [Obsidian Smith] Only a mace. It's too thick for a blade. But this one won't break!
+      1.   Make it.
+      2.   What will it cost?
+      3.   Show me your goods.
+      4. I need to think about it. Goodbye.
+      > What will it cost?
+  >> [Obsidian Smith] Nothing! I keep the chips. People will pay for those.
+      1.   Make it.
+      2.   Show me your goods.
+      3. I need to think about it. Goodbye.
+      > Make it.
+  >> [Obsidian Smith] SeanBoy can't carry any more!
+Message: GAME SAVED
+Look: Obsidian Smith: HP 15/15, AC 6, THAC0 18, 1 attack a round.
+  >> [Obsidian Smith] That's obsidian humming in there, isn't it? Let me see!
+      1.   It came out of a golem.
+      2.   Show me your goods.
+      3.   Why don't you work in metal?
+      4. Goodbye.
+      > It came out of a golem.
+  >> [Obsidian Smith] A golem? I've cut obsidian for thirty years, and I never held a piece like this!
+      1.   Can you make a weapon out of it?
+      2.   Show me your goods.
+      3. Goodbye.
+      > Can you make a weapon out of it?
+  >> [Obsidian Smith] Only a mace. It's too thick for a blade. But this one won't break!
+      1.   Make it.
+      2.   What will it cost?
+      3.   Show me your goods.
+      4. I need to think about it. Goodbye.
+      > Make it.
+  >> [Obsidian Smith] Then stand back. This gets loud.
+SeanBoy receives Obsidian Stoneheart +4
+  >> [Narration] The smith goes to work. He breaks eleven chisels, and he swears at every one.
+  >> [Obsidian Smith] There's your mace! It's the best thing I ever made, and I can't even sell it.
+Look: Obsidian Smith: HP 15/15, AC 6, THAC0 18, 1 attack a round.
+  >> [Obsidian Smith] Have you broken that mace yet? No? I tried, too, before I gave it to you.
+      1.   Show me your goods.
+      2.   Why don't you work in metal?
+      3. Goodbye.
+      > Why don't you work in metal?
+  >> [Obsidian Smith] With what? One iron nail costs more than this whole shop. Before the war, obsidian came from Urik by the cartload.
+      1.   Show me your goods.
+      2. Goodbye.
+      > Show me your goods.
+Message: GAME SAVED

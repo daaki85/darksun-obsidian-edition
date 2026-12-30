@@ -1,0 +1,28 @@
+The party traveled 2 hours.
+Autosave: "Auto 21, 16:25 Tribe's Village" (the QUICK page, slot 6)
+Message: NO PATH FROM HERE
+Look: Shaman: HP 30/30, AC 4, THAC0 15, 1 attack a round, lawful neutral.
+    Half damage from fire.
+  >> [Shaman] Our young came home over the silt. They say unscaled ones opened the cages. Was it you?
+      1.   It was us.
+      2.   What do the young say about us?
+      3. Goodbye.
+      > It was us.
+  >> [Narration] The party gains 1,000 experience points!
+  >> [Shaman] Then the tribe owes you. Eat with us, and sleep by my fire.
+      1.   Who leads the tribe?
+      2. Goodbye.
+XP gained:
+  T'Sharr +1,100 XP (+100 bonus: Gladiator, STR 18)
+  Ulf +1,100 XP (+100 bonus: Fighter, STR 19)
+  Railune +550 XP (+50 bonus: Preserver, INT 18; Thief, DEX 16)
+      > Goodbye.
+Look: Shaman: HP 30/30, AC 4, THAC0 15, 1 attack a round, lawful neutral.
+    Half damage from fire.
+Look: Shaman: HP 30/30, AC 4, THAC0 15, 1 attack a round, lawful neutral.
+    Half damage from fire.
+  >> [Shaman] Sit at the fire, friends. What do you need?
+      1.   Who leads the tribe?
+      2. Goodbye.
+      > Goodbye.
+Message: GAME SAVED
