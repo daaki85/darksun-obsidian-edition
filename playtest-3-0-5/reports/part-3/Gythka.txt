@@ -1,0 +1,33 @@
+  Jaguar Warrior hits C'lex'at for 8: 1d8 = [8] -1 obsidian +1 STR 17
+  C'lex'at now 71/79 HP (-8)
+C'lex'at's turn
+C'lex'at can't hide in shadows: Jaguar Warrior is right beside them
+Chosen with Tab: Jaguar Warrior (48 HP), needs 10+ (55%) - Enter attacks it
+C'lex'at attacks Jaguar Warrior with Bone Gythka +3 +3 (2d4+3): d20 = 4, needs 10+ (55%), hits AC 9, target AC 3 -> miss
+    THAC0 12, +3 weapon, -4 Piercing Strike = 13
+C'lex'at attacks Jaguar Warrior with Bone Gythka +3 +3 (2d4+3): d20 = 10, needs 6+ (75%), hits AC -1, target AC 3 -> HIT
+    THAC0 12, +3 weapon = 9
+  C'lex'at hits Jaguar Warrior for 7: 2d4 = [3 + 1] +3 weapon
+C'lex'at attacks Jaguar Warrior with its bite (1d4+1): d20 = 7, needs 9+ (60%), hits AC 5, target AC 3 -> miss
+    THAC0 12 = 12
+  Jaguar Warrior now 41/48 HP (-7)
+Swat's turn
+Chosen with Tab: Elite Guard (90 HP), needs 9+ (60%) - Enter attacks it
+Swat attacks Elite Guard with Obsidian Blackmace +1 (1d6+2): d20 = 13, needs 9+ (60%), hits AC -2, target AC 2 -> HIT
+    THAC0 16, +4 STR, +1 weapon = 11
+    SeanBoy 20 = 20 + 0 (0-9 roll)
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 97, needs 73 or less (73, a ranger under the open sky) -> seen
+Chosen with Tab: Jaguar Warrior (48 HP), Bone Gythka +3 needs 10+ (55%); Obsidian Chatkcha +1 needs 5+ (80%) - Enter attacks it
+C'lex'at attacks Jaguar Warrior with Bone Gythka +3 +3 (2d4+3): d20 = 17, needs 10+ (55%), hits AC -4, target AC 3 -> HIT
+    THAC0 12, +3 weapon, -4 Piercing Strike = 13
+  C'lex'at hits Jaguar Warrior for 6: 2d4 = [2 + 1] +3 weapon
+    C'lex'at's gythka makes Jaguar Warrior's AC worse: AC 4 until the fight ends (1 hit so far)
+C'lex'at attacks Jaguar Warrior with Bone Gythka +3 +3 (2d4+3): d20 = 11, needs 5+ (80%), hits AC -2, target AC 4 -> HIT
+    THAC0 12, +3 weapon = 9
+  C'lex'at hits Jaguar Warrior for 8: 2d4 = [1 + 4] +3 weapon
+  Jaguar Warrior now 42/48 HP (-6)
+C'lex'at attacks Jaguar Warrior with its bite (1d4+1): d20 = 20 (natural 20), needs 8+ (65%), hits AC -8, target AC 4 -> HIT
+    THAC0 12 = 12
+  C'lex'at hits Jaguar Warrior for 5: 1d4 = [4] +1 bite
+  Jaguar Warrior now 34/48 HP (-8)
