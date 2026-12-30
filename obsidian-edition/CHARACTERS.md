@@ -88,23 +88,23 @@ magic items you sell and the Eternal Light Coin, so you can buy those back. Anyt
 
 ### Races
 
-*Human.* The most common people of Athas, of every build and colour, many subtly marked by
-centuries of magic. Tolerant of other races, they often stand between them.
+*Human.* The most common people of Athas, of every build and colour, many subtly marked by centuries of magic.
+They get on with other races and often make peace between them.
 
-*Dwarf.* Short, broad toilers who give themselves wholly to one great task, their focus, and set
-it aside only grudgingly. Hardy and stubborn, and no wizards.
+*Dwarf.* Short, broad folk who give their lives to one great task at a time, which they call their focus. They
+are hardy and stubborn, and never become wizards.
 
-*Elf.* Tall, long-limbed desert nomads who cross the wastes running and scorn to ride. Anyone
+*Elf.* Tall, long-limbed desert nomads who run across the wastes and look down on anyone who rides. Anyone
 outside the tribe is a stranger, and trust comes slowly.
 
-*Half-elf.* Children of elves and humans, accepted by neither and fiercely self-reliant for it.
+*Half-elf.* Children of elves and humans. Neither people accepts them, so they learn to rely on themselves.
 They may follow any calling.
 
 *Half-giant.* Ten to twelve feet tall, made long ago by magic from giants and humans. Slow of wit
 but eager to please, they take on the ways of those around them.
 
-*Halfling.* Small, quick folk of the jungles beyond the Ringing Mountains, with the faces of wise
-children. Close to their own kind and their land, and puzzled by outsiders' ways.
+*Halfling.* Small, quick folk of the jungles beyond the Ringing Mountains, with the faces of wise children.
+They keep to their own kind, and outsiders puzzle them.
 
 *Mul.* The tough, sterile children of a human and a dwarf, bred in the slave pits as gladiators
 and labourers. A mul can work for days without rest.
@@ -114,14 +114,14 @@ is their armour.
 
 | Race | STR | DEX | CON | INT | WIS | CHA | Notes |
 |---|---|---|---|---|---|---|---|
-| Human | | | | | | | can dual class |
+| Human | | | | | | | can change class later |
 | Dwarf | +1 | −1 | +2 | | | −2 | CON save bonus against poison, wizard spells and wands; infravision |
 | Elf | | +2 | −2 | +1 | −1 | | +1 to hit with a bow, long sword or short sword; infravision |
 | Half-elf | | +1 | −1 | | | | infravision |
-| Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | double hit dice; can wield a two-handed weapon in one hand; large (below) |
+| Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | double hit dice; can wield a two-handed weapon in one hand; a large target (below) |
 | Halfling | −2 | +2 | −1 | | +2 | −1 | CON save bonus against poison, wizard spells and wands; +1 to hit with a sling or staff sling |
 | Mul | +2 | | +1 | −1 | | −2 | |
-| Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5; moves 15; four claws and a bite; paralysing bite at 5th level (below); dodge missiles at 7th level; immune to Hold Person and Charm Person |
+| Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5; movement 15; four claws and a bite; paralysing bite at 5th level (below); dodge missiles at 7th level; immune to Hold Person and Charm Person |
 
 **AC** means armour class. Lower makes you harder to hit. Infravision helps you [see in the dark](PLAYER-GUIDE.md#hitting).
 A save is a [roll to resist harm](PLAYER-GUIDE.md#saving-throws).
@@ -187,45 +187,45 @@ A character who isn't human can take two or three classes at once, but never the
 
 | Classes | What it gives | What it may use | Races |
 |---|---|---|---|
-| cleric/fighter | A cleric's spells of its sphere; a fighter's THAC0 and weapon spec. | Any armour and shield; its sphere's weapons. | dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen |
+| cleric/fighter | A cleric's spells of its sphere; a fighter's THAC0 and weapon specialty. | Any armour and shield; its sphere's weapons. | dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen |
 | cleric/preserver | A cleric's spells of its sphere; a preserver's spells. | Any armour and shield; its sphere's weapons. No preserver spells in armour. | elf, half-elf |
 | cleric/psionicist | A cleric's spells of its sphere; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. | dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen |
 | cleric/ranger | A cleric's spells of its sphere; a ranger's bow, two weapons and hiding outdoors. | Any armour and shield; its sphere's weapons (and a bow). | elf, half-elf, half-giant, halfling, thri-kreen |
 | cleric/thief | A cleric's spells of its sphere; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons. No thief skills or backstab in armour heavier than light. | elf, half-elf, halfling, mul |
-| druid/fighter | A druid's spells; a fighter's THAC0 and weapon spec. | No armour or shield; any non-gladiator weapon. | half-elf, halfling, mul, thri-kreen |
+| druid/fighter | A druid's spells; a fighter's THAC0 and weapon specialty. | No armour or shield; any weapon but a gladiator's. | half-elf, halfling, mul, thri-kreen |
 | druid/preserver | A druid's spells; a preserver's spells. | No armour or shield; a druid's weapons. | half-elf |
 | druid/psionicist | A druid's spells; a psionicist's powers. | No armour or shield; a psionicist's weapons. | half-elf, halfling, mul, thri-kreen |
-| druid/thief | A druid's spells; a thief's skills and backstab. | No armour or shield; any non-gladiator weapon. | half-elf, halfling, mul |
-| fighter/preserver | A fighter's THAC0 and weapon spec; a preserver's spells. | Any armour and shield; any non-gladiator weapon. No preserver spells in armour. | elf, half-elf |
-| fighter/psionicist | A fighter's THAC0 and weapon spec; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons. | dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen |
-| fighter/thief | A fighter's THAC0 and weapon spec; a thief's skills and backstab. | Any armour; leather shields only; any non-gladiator weapon. No thief skills or backstab in armour heavier than light. | dwarf, elf, half-elf, halfling, mul |
+| druid/thief | A druid's spells; a thief's skills and backstab. | No armour or shield; any weapon but a gladiator's. | half-elf, halfling, mul |
+| fighter/preserver | A fighter's THAC0 and weapon specialty; a preserver's spells. | Any armour and shield; any weapon but a gladiator's. No preserver spells in armour. | elf, half-elf |
+| fighter/psionicist | A fighter's THAC0 and weapon specialty; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons. | dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen |
+| fighter/thief | A fighter's THAC0 and weapon specialty; a thief's skills and backstab. | Any armour; leather shields only; any weapon but a gladiator's. No thief skills or backstab in armour heavier than light. | dwarf, elf, half-elf, halfling, mul |
 | preserver/psionicist | A preserver's spells; a psionicist's powers. | Light armour only; no shield; a psionicist's weapons. No preserver spells in armour. | elf, half-elf |
-| preserver/ranger | A preserver's spells; a ranger's bow, two weapons and hiding outdoors. | Any armour and shield; any non-gladiator weapon. No preserver spells in armour. | elf, half-elf |
-| preserver/thief | A preserver's spells; a thief's skills and backstab. | Light armour only; no shield; any non-gladiator weapon but a javelin. No preserver spells in armour. | elf, half-elf |
+| preserver/ranger | A preserver's spells; a ranger's bow, two weapons and hiding outdoors. | Any armour and shield; any weapon but a gladiator's. No preserver spells in armour. | elf, half-elf |
+| preserver/thief | A preserver's spells; a thief's skills and backstab. | Light armour only; no shield; any weapon but a gladiator's or a javelin. No preserver spells in armour. | elf, half-elf |
 | psionicist/ranger | A psionicist's powers; a ranger's bow, two weapons and hiding outdoors. | Light armour only; a leather shield; a psionicist's weapons. | elf, half-elf, half-giant, halfling, thri-kreen |
 | psionicist/thief | A psionicist's powers; a thief's skills and backstab. | Light armour only; no shield; a psionicist's weapons. | dwarf, elf, half-elf, halfling, mul |
-| ranger/thief | A ranger's bow, two weapons and hiding outdoors; a thief's skills and backstab. | Any armour; leather shields only; any non-gladiator weapon. No thief skills or backstab in armour heavier than light. | elf, half-elf, halfling |
-| cleric/fighter/preserver | A cleric's spells of its sphere; a fighter's THAC0 and weapon spec; a preserver's spells. | Any armour and shield; its sphere's weapons. No preserver spells in armour. | elf, half-elf |
-| cleric/fighter/psionicist | A cleric's spells of its sphere; a fighter's THAC0 and weapon spec; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. | dwarf, elf, half-elf, thri-kreen |
-| cleric/fighter/thief | A cleric's spells of its sphere; a fighter's THAC0 and weapon spec; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons. No thief skills or backstab in armour heavier than light. | elf, half-elf, mul |
+| ranger/thief | A ranger's bow, two weapons and hiding outdoors; a thief's skills and backstab. | Any armour; leather shields only; any weapon but a gladiator's. No thief skills or backstab in armour heavier than light. | elf, half-elf, halfling |
+| cleric/fighter/preserver | A cleric's spells of its sphere; a fighter's THAC0 and weapon specialty; a preserver's spells. | Any armour and shield; its sphere's weapons. No preserver spells in armour. | elf, half-elf |
+| cleric/fighter/psionicist | A cleric's spells of its sphere; a fighter's THAC0 and weapon specialty; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. | dwarf, elf, half-elf, thri-kreen |
+| cleric/fighter/thief | A cleric's spells of its sphere; a fighter's THAC0 and weapon specialty; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons. No thief skills or backstab in armour heavier than light. | elf, half-elf, mul |
 | cleric/preserver/psionicist | A cleric's spells of its sphere; a preserver's spells; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. No preserver spells in armour. | elf, half-elf |
 | cleric/preserver/ranger | A cleric's spells of its sphere; a preserver's spells; a ranger's bow, two weapons and hiding outdoors. | Any armour and shield; its sphere's weapons (and a bow). No preserver spells in armour. | elf, half-elf |
 | cleric/preserver/thief | A cleric's spells of its sphere; a preserver's spells; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons. No preserver spells in armour; no thief skills or backstab in armour heavier than light. | elf, half-elf |
 | cleric/psionicist/ranger | A cleric's spells of its sphere; a psionicist's powers; a ranger's bow, two weapons and hiding outdoors. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. | elf, half-elf, thri-kreen |
 | cleric/psionicist/thief | A cleric's spells of its sphere; a psionicist's powers; a thief's skills and backstab. | Light armour only; a leather shield; a psionicist's weapons, of its sphere's materials. | elf, half-elf |
 | cleric/ranger/thief | A cleric's spells of its sphere; a ranger's bow, two weapons and hiding outdoors; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons (and a bow). No thief skills or backstab in armour heavier than light. | elf, half-elf |
-| druid/fighter/preserver | A druid's spells; a fighter's THAC0 and weapon spec; a preserver's spells. | No armour or shield; any non-gladiator weapon. | half-elf |
-| druid/fighter/psionicist | A druid's spells; a fighter's THAC0 and weapon spec; a psionicist's powers. | No armour or shield; a psionicist's weapons. | half-elf, thri-kreen |
-| druid/fighter/thief | A druid's spells; a fighter's THAC0 and weapon spec; a thief's skills and backstab. | No armour or shield; any non-gladiator weapon. | half-elf, mul |
+| druid/fighter/preserver | A druid's spells; a fighter's THAC0 and weapon specialty; a preserver's spells. | No armour or shield; any weapon but a gladiator's. | half-elf |
+| druid/fighter/psionicist | A druid's spells; a fighter's THAC0 and weapon specialty; a psionicist's powers. | No armour or shield; a psionicist's weapons. | half-elf, thri-kreen |
+| druid/fighter/thief | A druid's spells; a fighter's THAC0 and weapon specialty; a thief's skills and backstab. | No armour or shield; any weapon but a gladiator's. | half-elf, mul |
 | druid/preserver/psionicist | A druid's spells; a preserver's spells; a psionicist's powers. | No armour or shield; a psionicist's weapons. | half-elf |
-| druid/preserver/thief | A druid's spells; a preserver's spells; a thief's skills and backstab. | No armour or shield; any non-gladiator weapon. | half-elf |
+| druid/preserver/thief | A druid's spells; a preserver's spells; a thief's skills and backstab. | No armour or shield; any weapon but a gladiator's. | half-elf |
 | druid/psionicist/thief | A druid's spells; a psionicist's powers; a thief's skills and backstab. | No armour or shield; a psionicist's weapons. | half-elf |
-| fighter/preserver/psionicist | A fighter's THAC0 and weapon spec; a preserver's spells; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons. No preserver spells in armour. | elf, half-elf |
-| fighter/preserver/thief | A fighter's THAC0 and weapon spec; a preserver's spells; a thief's skills and backstab. | Any armour; leather shields only; any non-gladiator weapon. No preserver spells in armour; no thief skills or backstab in armour heavier than light. | elf, half-elf |
-| fighter/psionicist/thief | A fighter's THAC0 and weapon spec; a psionicist's powers; a thief's skills and backstab. | Light armour only; a leather shield; a psionicist's weapons. | dwarf, elf, half-elf, halfling, mul |
+| fighter/preserver/psionicist | A fighter's THAC0 and weapon specialty; a preserver's spells; a psionicist's powers. | Light armour only; a leather shield; a psionicist's weapons. No preserver spells in armour. | elf, half-elf |
+| fighter/preserver/thief | A fighter's THAC0 and weapon specialty; a preserver's spells; a thief's skills and backstab. | Any armour; leather shields only; any weapon but a gladiator's. No preserver spells in armour; no thief skills or backstab in armour heavier than light. | elf, half-elf |
+| fighter/psionicist/thief | A fighter's THAC0 and weapon specialty; a psionicist's powers; a thief's skills and backstab. | Light armour only; a leather shield; a psionicist's weapons. | dwarf, elf, half-elf, halfling, mul |
 | preserver/psionicist/ranger | A preserver's spells; a psionicist's powers; a ranger's bow, two weapons and hiding outdoors. | Light armour only; a leather shield; a psionicist's weapons. No preserver spells in armour. | elf, half-elf |
 | preserver/psionicist/thief | A preserver's spells; a psionicist's powers; a thief's skills and backstab. | Light armour only; no shield; a psionicist's weapons. No preserver spells in armour. | elf, half-elf |
-| preserver/ranger/thief | A preserver's spells; a ranger's bow, two weapons and hiding outdoors; a thief's skills and backstab. | Any armour; leather shields only; any non-gladiator weapon. No preserver spells in armour; no thief skills or backstab in armour heavier than light. | elf, half-elf |
+| preserver/ranger/thief | A preserver's spells; a ranger's bow, two weapons and hiding outdoors; a thief's skills and backstab. | Any armour; leather shields only; any weapon but a gladiator's. No preserver spells in armour; no thief skills or backstab in armour heavier than light. | elf, half-elf |
 | psionicist/ranger/thief | A psionicist's powers; a ranger's bow, two weapons and hiding outdoors; a thief's skills and backstab. | Light armour only; a leather shield; a psionicist's weapons. | elf, half-elf, halfling |
 
 **Humans** have one class at a time, but they can change it twice. From level 3, right-click the portrait and choose **DUAL**.
@@ -336,9 +336,9 @@ to cast. A thri-kreen gets nothing more. [A kit can change the gear](KITS.md#sta
 
 *d10 · STR · any race*
 
-**How it plays.** The steadiest front-liner: any armour, any shield, any non-gladiator weapon, the
-best THAC0, and it masters its weapon spec. Choose your weapon specialization with care: fighters
-increase in skill with their weapon as they level.
+**How it plays.** The steadiest front-line warrior, with any armour, any shield and the best THAC0. A fighter
+specializes in one kind of weapon and gets better with it at 5th and 9th level, so choose it with care. Any
+weapon but a gladiator's.
 
 More: [fighter kits](KITS.md#fighter-kits), [fighting with two weapons](PLAYER-GUIDE.md#two-weapons).
 
@@ -347,20 +347,18 @@ More: [fighter kits](KITS.md#fighter-kits), [fighting with two weapons](PLAYER-G
 *Myrmidon.* Drilled in a sorcerer-king's legions, where a soldier who falls out of step is left for
 the kanks. Years of orders have left their minds open to any voice that commands.
 
-*Sentinel.* Caravan guards and city-gate wardens who live behind their shields
-and are lost without one, last to give ground. They trust bone and
-obsidian over sorcery, and spells bite them harder for it.
+*Sentinel.* Caravan guards and gate wardens who live behind their shields and are lost without one. They trust
+bone and obsidian over sorcery, and spells hit them harder for it.
 
-*Ravager.* Raiders of the wastes who fight half-naked under the crimson sun, scarred hide hardening
-with every season. They prefer to stay in melee, and have adapted to such combat.
+*Ravager.* Raiders of the wastes who fight half-naked under the crimson sun. Their scarred hides harden with
+every season.
 
 ### Gladiator
 
 *d10 · STR · any race*
 
-**How it plays.** The arena's finest: trained in many weapons rather than one, and they learn to
-adjust their armour for better AC. A gladiator is **always a single class** (a human may still change
-class).
+**How it plays.** The arena's finest, trained in many weapons rather than one. From 5th level, any armour
+protects them better. A gladiator is **always a single class**, but a human may change class later.
 
 Any armour a gladiator wears counts 1 AC better from level 5, and 1 more every five levels after that.
 
@@ -385,10 +383,10 @@ their hands, and they treat it like one.
 *d10 · STR, DEX, WIS · elf, half-elf, half-giant, halfling, human, thri-kreen · good
 alignment*
 
-**How it plays.** A warrior of the wastes: expert with the bow and their selected weapon. Rangers
-can wield two weapons with no penalty in light armour. They hide and move silently under the open sky
-to strike from behind, and learn priest spells later on. Each has +4 to hit one kind of foe. Any non-gladiator weapon
-and any armour.
+**How it plays.** A warrior of the wastes, expert with the bow and with one other weapon you choose. Rangers
+can fight with two weapons at no penalty in light armour. Under the open sky they hide, move silently and
+strike from behind. They learn priest spells from 8th level and have +4 to hit one kind of foe. Any armour,
+and any weapon but a gladiator's.
 
 More: [species enemies](#species-enemies), [ranger kits](KITS.md#ranger-kits), [hiding indoors and outside](PLAYER-GUIDE.md#hiding-in-shadows), [priest spells](MAGIC.md#spell-slots).
 
@@ -398,14 +396,11 @@ More: [species enemies](#species-enemies), [ranger kits](KITS.md#ranger-kits), [
 where no one is watching and striking before anyone knows they are there. Heavy
 armour would only slow them down and give them away.
 
-*Justifier.* Hunters hired to deal with whatever is too dangerous for anyone else: a tribe's
-chieftain, a defiler's lair, a beast that has emptied a village. They train their weapons to a
-killer's edge and leave prayers last.
+*Justifier.* Hunters hired to deal with whatever is too dangerous for anyone else: a tribe's chieftain, a
+defiler's lair, a beast that has emptied a village. They learn to kill first, and their prayers come late.
 
-*Seeker.* Wanderers on a lifelong pilgrimage through the wastes, looking for
-the spirit that still lives in Athas's broken land. As they come to understand
-it, the elements begin to answer them, though only through the arms a priest
-would carry.
+*Seeker.* Wanderers on a lifelong pilgrimage through the wastes, looking for the spirit that still lives in
+Athas's broken land. As they come to understand it, the elements begin to answer them.
 
 #### Species enemies
 
@@ -434,17 +429,16 @@ the window opens on the map after you load a game. Click **EXIT** twice to put i
 
 *d6 · DEX · not half-giant or thri-kreen*
 
-**How it plays.** Thieves are able to pick locks, disarm traps and pick pockets; in combat, thieves
-will attempt to remain unnoticed to backstab their enemies. Any non-gladiator weapon but a javelin; light armour only (leather,
-hide or silk) and leather shields.
+**How it plays.** Thieves pick locks, disarm traps and pick pockets. In a fight they stay out of sight and
+backstab their enemies. Light armour only (leather, hide or silk), with a leather shield. Any weapon but a
+gladiator's or a javelin.
 
 More: [thief kits](KITS.md#thief-kits), [pockets, traps and locks](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), [backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs), [a thief's illusions in Wake of the Ravager](MAGIC.md#spell-slots).
 
 **Kits.**
 
-*Swashbuckler.* Swaggering rogues of the merchant houses and the elven markets, as handy with a
-blade as any soldier. Their luck is another matter: a lock that opens for them one day sticks the
-next, and every try at a thief's craft may go a little or a lot worse.
+*Swashbuckler.* Swaggering rogues of the merchant houses and the elven markets, as handy with a blade as any
+soldier. Their luck comes and goes: a lock that opens for them one day sticks the next.
 
 *Assassin.* Knives for hire in the templars' cities, where a noble house pays
 well to see a rival fall. They leave locks and purses to lesser thieves.
@@ -458,10 +452,10 @@ under its kit ([the Effects screen's kit line](KITS.md#the-kits-in-play)).
 
 *d4 · INT · elf, half-elf, human*
 
-**How it plays.** The strongest magic and the weakest body: no armour, few weapons, a d4 hit die. If
-hit in a round, the preserver is [unable to cast](PLAYER-GUIDE.md#initiative) that round. Its spells are chosen at
-character creation, and at every level up. Preservers may also learn new spells from scrolls found
-around Athas. No armour or shield; daggers, darts, quarterstaffs, slings and staff slings.
+**How it plays.** The strongest magic and the weakest body. You choose spells when you make a preserver and
+again at every level up. Preservers also learn spells from scrolls found around Athas. A preserver who is hit
+[can't cast](PLAYER-GUIDE.md#initiative) for the rest of the round. No armour or shield. Daggers, darts,
+quarterstaffs, slings and staff slings only.
 
 More: [preserver kits](KITS.md#preserver-kits), [learning spells](MAGIC.md#learning-preserver-spells).
 
@@ -473,18 +467,16 @@ hold a weapon.
 *Battle Mage.* Preservers of the arena and the legions, where a spell is no use if you are dead before
 you finish it. They keep casting even while bleeding.
 
-*Arcanist.* Scholars of the Veiled Alliance who live for the Art, hoarding
-spells while their bodies wither from years of study in hiding. Their spells
-strike and last as a preserver's a level beyond them.
+*Arcanist.* Scholars of the Veiled Alliance who live for the Art, hoarding spells while their bodies wither
+from years of study in hiding. Their spells are as strong as those of a preserver one level higher.
 
 ### Cleric
 
 *d8 · WIS · any race*
 
-**How it plays.** A priest who follows an elemental sphere (air, earth, fire or water) and is able to
-wear any armour. They have greater access to their elemental sphere and minor access to the Sphere
-of the Cosmos. They receive bonus spell slots based on their WIS score. Each elemental sphere has
-its own limitation for the weapons the priest is able to use.
+**How it plays.** A priest of one element: air, earth, fire or water. Clerics cast that element's spells and
+the common priest spells. A high WIS gives them more spell slots. They can wear any armour, but their element
+limits the weapons they can use.
 
 Every cleric has the common priest spells, called the **Cosmos**. The **sphere** you pick adds the spells of one element:
 
@@ -512,9 +504,8 @@ More: [cleric kits](KITS.md#cleric-kits), [spells by sphere](MAGIC.md#spell-list
 
 **Kits.**
 
-*Elementalist.* Priests who have bargained with two of the elemental lords at
-once and wield both powers. Divided worship comes slowly, and their spells lag
-a level behind.
+*Elementalist.* Priests who have bargained with two of the elemental lords at once and wield both powers.
+Serving two lords takes time, so new spells come to them late.
 
 *Healer.* Water priests who walk the caravan roads and city gates, tending the dying. They pray to
 the cosmos as well as to water. They keep a free hand for the work and won't fill it with a weapon.
@@ -526,9 +517,10 @@ deadly with a weapon as any soldier. Their prayers are fewer for it.
 
 *d8 · WIS, CHA · half-elf, halfling, human, mul, thri-kreen · true neutral*
 
-**How it plays.** A priest of the land and its element: no armour, but any non-gladiator weapon save great axes and two-handed swords, the cheapest
-levels in the game, and greater access to the Sphere of the Cosmos. Druids have +2 to saves against
-fire and electricity. From 7th level they can [take a beast's shape](PLAYER-GUIDE.md#shapeshift) in a fight, three times a day ([the kits differ](KITS.md#druid-kits)).
+**How it plays.** A priest of the land and one element, with more of the common priest spells than a cleric
+has. Druids need the least experience to go up a level. They have +2 on saves against fire and electricity.
+From 7th level they can [change into a beast](PLAYER-GUIDE.md#shapeshift) in a fight, three times a day. No
+armour or shield. Any weapon but a gladiator's, a great axe or a two-handed sword.
 
 More: [druid kits](KITS.md#druid-kits), [priest spells](MAGIC.md#spell-slots).
 
@@ -537,7 +529,7 @@ More: [druid kits](KITS.md#druid-kits), [priest spells](MAGIC.md#spell-slots).
 *Grove Warden.* Guardians of an oasis or a hidden grove, whose skin toughens like bark the longer
 they keep watch. They take up only the weapons their element allows.
 
-*Lifebinder.* Druids devoted to the life in what defilers have left behind, mending wounds as they
+*Lifebinder.* Druids who care for the little life that defilers have left behind. They mend wounds as they
 would mend a dying field.
 
 *Shapeshifter.* Druids more at home in a beast's skin than in their own. They change so often that
@@ -547,9 +539,10 @@ sometimes the beast won't let go.
 
 *d6 · CON, WIS · any race*
 
-**How it plays.** The master of the mind's three disciplines, with a new power at each level (two at
-odd levels and at 4th) paid for in PSP. +2 on saves against mind-affecting spells and charms. Light
-armour or a robe; daggers, darts, bone and obsidian short swords, clubs, chatkchas and bows.
+**How it plays.** A master of all three disciplines of the mind. Psionicists learn a new power at each level,
+and two at odd levels and at 4th. Using a power costs PSP. They have +2 on saves against charms and other
+spells that work on the mind. Light armour or a robe. Daggers, darts, bone and obsidian short swords, clubs,
+chatkchas and bows.
 
 At a new level you can raise a power you know in place of learning another. Once you know all 34, every pick does that. All other classes
 have one discipline, and use it as a psionicist of level 1 would.
@@ -583,35 +576,31 @@ roofless slave pens, the Gemfields and the serfs' trading field count as under a
 dance, to a rhythm only they hear. A good start lifts the whole fight; a stumble
 costs them dearly.
 
-*Shadowblade* (half-elf fighter/thief). Shadowblades are half-elves who learnt
-that no one notices someone who belongs nowhere.
+*Shadowblade* (half-elf fighter/thief). Half-elves who learned that nobody notices someone who belongs
+nowhere.
 
-*Military Scout* (half-elf fighter/thief). Scouts range ahead of armies and
-caravans: in the open they are at home, under a roof less so.
+*Military Scout* (half-elf fighter/thief). Scouts who range ahead of armies and caravans. They are at home in
+the open, and less so under a roof.
 
-*Wilderness Avenger* (half-elf druid/fighter). Sworn to the land, they hunt
-whoever profanes it, as quiet in the wild as any ranger. No healing spells, but
-their wounding spells cut deeper.
+*Wilderness Avenger* (half-elf druid/fighter). Sworn to the land, they hunt down anyone who harms it, as quiet
+in the wild as any ranger. They can't heal with spells, but their wounding spells cut deeper.
 
-*Rescuer* (half-elf cleric/ranger). They bring the lost back from the wastes
-alive: their healing runs strong, and they cover ground quickly in a fight,
-with no shield to slow them.
+*Rescuer* (half-elf cleric/ranger). Priests who bring the lost back from the wastes alive. They heal well and
+move quickly in a fight, with no shield to slow them.
 
-*Ghetto Fighter* (dwarf fighter/thief). Ghetto Fighters grew up in the cities'
-poorest quarters, where a dagger in each hand settles most arguments.
+*Ghetto Fighter* (dwarf fighter/thief). Dwarves who grew up in the cities' poorest quarters, where a dagger in
+each hand settles most arguments.
 
-*Wayfinder* (dwarf fighter/thief). Wayfinders are dwarves whose focus is the
-hidden road: they slip past unseen, but have little use for other people's
-purses, and a party they guide acts that little bit quicker, the guide quickest
-of all.
+*Wayfinder* (dwarf fighter/thief). Dwarves who have made finding hidden roads their focus. They slip past
+unseen, and a party with one to guide it acts sooner in a fight.
 
 *Spellarcher* (half-elf fighter/preserver). Half-elf freedom fighters who weave a little magic into
 their arrows. The bow is all they train with, and they wear no armour. Out of a fight a spell slot
 weaves one of its touch spells into an arrow, and it starts with a Fine Bow and arrows of the touch
 spells it picked ([spell arrows](KITS.md#spellarcher)).
 
-*Titan Mind* (half-giant fighter/psionicist). Half-giants who turned the Way
-inward, to their own great bodies; other minds remain a puzzle to them.
+*Titan Mind* (half-giant fighter/psionicist). Half-giants who turned the Way inward, to their own great
+bodies. Other minds remain a puzzle to them.
 
 *Poisoner* (halfling fighter/thief). Halfling hunters of the Forest Ridge whose blades carry its
 venoms.
@@ -624,9 +613,8 @@ loudly; behind walls, hardly at all.
 others read books. The open land lends their spells and their minds its strength; walls
 dull both.
 
-*Wild Fury* (mul druid/fighter). Muls who broke out of the fighting pits for
-the wastes, and found the land's own fury waiting there. When the blood starts
-to flow they call on it: some days it answers; some days it only makes them
+*Wild Fury* (mul druid/fighter). Muls who broke out of the fighting pits for the wastes, and found the land's
+own fury waiting there. They call on it when the blood starts to flow, and some days it only makes them
 reckless.
 
 What each gives and costs is under [multiclass kits](KITS.md#multiclass-kits).
