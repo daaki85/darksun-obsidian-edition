@@ -70,7 +70,7 @@ Two prisoners are tied up in the arena. The one beside the vulture dies whatever
 
 If he lives through that fight, he goes off to find more members. On your next visit to the slave pens he is in a pen of his own, above Celgor's. Some of your answers among the bones send him away before the fight, and then he never comes to the pens.
 
-In the pens he tells you who carries keys, which grain pots hide his gem and what the Alliance is planning. If you attack him, he fights back. With **New items** on, he also tells you about a shipment of weapons. From then on the pens' weapon rack holds **Thornwall**, a bone polearm +1. Talk to him again once you carry it.
+In the pens he tells you who carries keys, which grain pots hide his gem and what the Alliance is planning. If you attack him, he fights back. With **New items** on, he also tells you about a shipment of weapons. From then on the pens' weapon rack holds **Thornwall**, a bone polearm +1. Tell him once you carry it, and everyone gets **250 XP**. This works only once.
 
 [Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#semyon).
 

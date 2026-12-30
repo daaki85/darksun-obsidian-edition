@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A reward for telling Semyon about Thornwall** (Shattered Lands, branch `claude/semyon-thornwall-reward`; Daaki's ask)
+
+- **New**: once a party member carries Thornwall, telling Semyon in the slave pens pays each member 250 experience points, with the sound of a
+  finished quest. It pays once, also in a save where he was told before, and the reply is gone after.
+- **Changed**: the Journal's quest "The guards' crate" stays open until Semyon has been told.
+
 **The arena's Announcer moves in his box** (Shattered Lands, branch `claude/announcer-moves`; Daaki's film, "the announcer doesn't animate, but the others do")
 
 - **Fixed**: the game painted him into the stone box as one still picture without a script, so he stood like a statue between the two

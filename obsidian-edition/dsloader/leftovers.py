@@ -14,7 +14,8 @@
 
 The scripts know an item by its picture (its +0), so the two Shadowseekers, which look the same, are told apart by
 their price. As pensasks.py does, nothing of the game's scripts moves. What is done once is kept in bits of the
-messengers' saved long number that they leave free (messengers.LONG), all 808 flags being taken.
+messengers' saved long number that they leave free (messengers.LONG), all 808 flags being taken
+(bit 12 there is semyon.PAID).
 """
 
 import struct
@@ -80,7 +81,7 @@ def _take(s: _Script, obj: int) -> None:
     s.op(TAKE, ("n", 1), ("n", -obj), ("n", PARTY), ("n", 9999))
 
 
-def _reward(s: _Script, xp: int) -> None:
+def reward(s: _Script, xp: int) -> None:
     s.say(f"Each party member receives {xp:,} experience points!", NARRATES)
     s.op(SOUND, ("n", QUEST_SOUND))
     s.page()
@@ -116,7 +117,7 @@ def _shelve(s: _Script) -> None:
     s.page()
     s.say(SKULL_TURNED, NARRATES)
     s.page()
-    _reward(s, SKULL_XP)
+    reward(s, SKULL_XP)
     s.op(PORTRAIT, ("n", GUARDIAN_FACE))
     s.say(SKULL_TAKEN)
 
@@ -165,7 +166,7 @@ def _well(s: _Script, stock) -> None:
             s.clear()
             s.say(CLEANED)
             s.page()
-            _reward(s, WELL_XP)
+            reward(s, WELL_XP)
         s.when(_yes(), cleaned)
         s.clear()
     s.when(("expr", [*_is(WELL_CLEAN, False), "and", "(", _has(TEAR), ")"]), drop)
