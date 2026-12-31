@@ -28,3 +28,7 @@ Recompiled missed no function in either game.
 then 2 and Space start the thieves' fight).
 
 Water: nothing new, all places are known.
+
+**After the merge: a quick second tap** (Codex's finding; branch `claude/page-key-second-tap`, Shattered Lands in DOSBox, `pens-after-arena`). Each key tapped to
+open its page and again 0.2 s after the page came: J, C, O and K three times each, 12 of 12 closed. The first try of the mend left O's open each
+time: the world map takes longer to draw, so the tap came before the first look at the key. J held for 2.5 s still leaves the Journal open.
