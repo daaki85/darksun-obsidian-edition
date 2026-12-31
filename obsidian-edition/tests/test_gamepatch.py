@@ -71,6 +71,9 @@ class GamePatchTests(unittest.TestCase):
         self.assertEqual(0x79446 + 2 + by["absorb_no_strength"].replacement[1], 0x794AC)
         self.assertEqual(0x7946D + 2 + by["absorb_end"].replacement[1], 0x794AC)
         self.assertEqual(by["bless_from_cell"].replacement, bytes((0x9F,)))
+        # A pile's two counts: the item, the field, then the number as a long (pushed last first)
+        self.assertEqual(by["pile_laid"].replacement, bytes.fromhex("66ff760c6a5256"))
+        self.assertEqual(by["pile_left"].replacement, bytes.fromhex("8b460e2b460c66506a52ff367853"))
         self.assertEqual(by["fire_elemental"].replacement, bytes((15, 14)))
         self.assertEqual(sorted(p.offset for p in gamepatch.PATCHES if p.name.startswith("brave_fear")),
                          [0x5400 + 0x3CB4 * 16 + 0x30 + n * 0x20 + 0x12 for n in (21, 43, 78, 132)])
