@@ -153,10 +153,9 @@ You cast as a priest of your ranger level minus 5, and no higher than level 11. 
 | 3rd-level slots | – | – | – | – | 1 | 1 | 2 | 2 | 3 | 3 | 3 |
 | 4th-level slots | – | – | – | – | – | – | – | 1 | 1 | 1 | 2 |
 
-You choose from [your sphere's weapons](#sphere-weapon-limits). You don't have a ranger's skill with the bow unless you
-choose the bow. Your starting long sword is of a material that your sphere allows, which is obsidian for fire and earth.
-In Wake, an earth Seeker's chosen weapon is made of obsidian too, if the game has it in obsidian.
-If your sphere forbids the bow, it goes into your pack.
+You choose from [your sphere's weapons](#sphere-weapon-limits). You start with a weapon of the kind you choose, in a material
+that your sphere allows ([Starting weapons](WEAPON-SPECS.md#starting-weapons)). You don't have a ranger's skill with the bow
+unless you choose the bow. If your sphere forbids the bow, your starting bow goes into your pack.
 
 ## Thief kits
 
