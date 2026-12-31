@@ -32,4 +32,8 @@ the party. Wake: `ravager-after-ambush`, Gerakis's sheet 3 with the kit byte 3 (
 
 **Seen.** In the wide view the message's last letter is cut off ("WEAPON:"), in both games: the bar is too narrow for 28 letters.
 
+**Once more on the joined build** (2026-12-31, with 3.0.6, the night light and the small finds; Shattered Lands on Recompiled at 1920x1080): metal
+right and bone left taken, THAC0 16 and 19; metal in the left hand refused, and the message now stands whole (Recompiled's `message_bar.h`). No
+missing function. The title came up late once and `loadsave.sh`'s first click was lost: click LOAD SAVED GAME again.
+
 Water: nothing new, both places are known.
