@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import art, idle, idledrawn, idlerounds, isles, picturelimit
+from dsloader import art, idle, idledrawn, idlerounds, idlewhole, isles, picturelimit
 
 GAMES = (False, True)
 SIDES = {idle.TOWARD: 0, idle.AWAY: 1, idle.EAST: 2}  # (each stance's standing frame)
@@ -43,6 +43,16 @@ def shown(script, slot):
 class Standing(unittest.TestCase):
     def test_each_has_a_way(self):
         self.assertEqual(set(idledrawn.WAYS), set(isles.BLOWS))
+
+    def test_every_drawing_is_in_one_piece(self):
+        """A wall-walker's feeler lost its end in one drawing of its walk and one of its idle movement."""
+        for name in idledrawn.WAYS:
+            for kind in ("base", "combat", "idle"):
+                picture = isles.picture(name, kind, False)
+                for frame in range(idle.frame_count(picture)):
+                    rows = art.decode_frame(picture, frame)[2]
+                    dots = {(x, y) for y, row in enumerate(rows) for x, dot in enumerate(row) if dot is not None}
+                    self.assertEqual(len(idlewhole.parts(dots)), 1, (name, kind, frame))
 
     def test_they_move_in_both_games(self):
         """All their drawings in Shattered Lands; in Wake as many as a picture has room for."""
