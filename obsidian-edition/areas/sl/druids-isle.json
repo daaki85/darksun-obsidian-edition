@@ -3810,7 +3810,7 @@
     [null,[1160,607,0,8,{"art":"grey-isles/low-thicket-2"}]],
     [null,[1255,607,0,8,{"art":"grey-isles/low-thicket-1"}]],
     [null,[1299,612,0,8,{"art":"grey-isles/conifer"}]], [null,[859,616,0,8,{"art":"grey-isles/conifer"}]],
-    [null,[1347,616,0,8,{"art":"grey-isles/conifer"}]], [null,[1016,616,0,0,{"art":"grey-isles/bone-heap"}]],
+    [null,[1347,616,0,8,{"art":"grey-isles/conifer"}]], [null,[1064,616,0,0,{"art":"grey-isles/bone-heap"}]],
     [null,[881,619,0,8,{"art":"grey-isles/wide-thicket-3"}]],
     [null,[1294,620,0,8,{"art":"grey-isles/low-thicket-3"}]],
     [null,[937,621,0,8,{"art":"grey-isles/wide-thicket-1"}]],
@@ -7948,7 +7948,7 @@
       "killed": {"actions": [{"set": "Boy dead"}]}
     },
     {
-      "at": [1016, 616, {"art": "grey-isles/bone-heap"}],
+      "at": [1064, 616, {"art": "grey-isles/bone-heap"}],
       "use": {
         "flag": "First body",
         "actions": [

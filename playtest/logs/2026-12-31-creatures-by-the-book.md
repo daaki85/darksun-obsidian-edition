@@ -61,6 +61,9 @@ filmed on Recompiled at 1920x1080 on its map, in a copy of the mod whose creatur
   out of them, and out of 0 to 15 and 240 to 248, which move. `test_isles_act_one_art` checks it now. Wake's maps differ in nearly all
   the others; `isles.chunk` picks only from the ones they share.
 - **Look at a figure on its map's ground**, not on a plain sheet: the wall-walker's brown body was lost on the tunnel's cobbles.
+- **What stands behind a figure can read as part of it**: on Druid's Isle the heap of bones in the thorns lay right over the taller wood
+  golem and looked like its head, a dragon's skull on a trunk. The heap lies three squares further east now (same number, so older saves
+  keep it).
 - **Film a fight, don't grab it**: at 1920x1080 a PNG grab takes over a second. `ffmpeg -f x11grab` at 5 pictures a second keeps up.
 - **Don't leave the pointer at the window's edge**: the map scrolls away.
 - **Night fights by daylight**: `gameclock.py 11` once the fight has begun.
