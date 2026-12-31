@@ -30,19 +30,9 @@ their anchors in `anchors.json`.
 Layouts refer to a figure by name. The Loader chooses picture numbers and
 reads the base creature's rules from the local game when building a map.
 
-The wall-walker has its own 15 base and 11 combat frames. Four feet
-plant while the other four swing forward. The front legs lift and
-reach as the head strikes. The scales use stable colours in both games.
-Stone-grey highlights catch the joints. Dark brown and grey shadows
-reach the edges of the limbs. Overlapping grey and brown scales and
-an articulated sting appear in both banks in each game. The sting rises
-above its back, and the front stance is 33 by 28 including the claws.
-It has no talk portrait. The front,
-rear and side views share the same ground contact across cropped frames.
-Each walk pose moves four pixels per active axis, including on diagonals.
-The planted feet move back by the same amount in the side view. The
-knees fold on the return swing. The attack raises the forelegs, extends
-the head and claws, then lowers them before returning to stance.
+The wall-walker has its own 15 base and 11 combat frames, drawn after the book's picture (below).
+It has no talk portrait. The front, rear and side views share the same ground contact across cropped frames.
+A foot on the ground goes back four pixels a frame as the body goes on, and the others swing forward in the air.
 
 The ruler uses the common doppelganger’s grey ramp. Its front stance is
 29 × 36 pixels beside the common 22 × 28. Pale raised scars cross the
@@ -119,19 +109,25 @@ head. The number before the slash is the body's walking picture, the one after i
 | 48 / 49, Blind One | `ruler` |
 | Gilad, Wake of the Ravager 2469 | `giant`, `chief-giant` |
 | 563 / 564, bald man with an axe | `salt-guard` |
-| 1131 / 1132, boulder walker | `wood-golem`, `obsidian-golem` |
-| 2224 / 2225, tentacled beast | `silt-spawn` |
 | 162, sick patient in his bed | `heir` |
 | 987 / 988, woman in straps | `ular-lael` |
 | 154 / 155, robed woman | `citlali` |
 | 150 / 151, man in hides | `tochtli` |
 | 195 / 196, man in hides, with `npcgear`'s quarterstaff | `cipac` |
 
-Four stand on no body of the games'. They are built as solid shapes, lit from above and the left, after the books' pictures:
-`red-horror` (*Terrors Beyond Tyr*, p. 95) is a ridged body in three parts with eyes on stalks, a clawed tail and pale arms, four to
-walk on and four to grab with. `black-horror` (the same book, p. 93) is a smooth black dome with a skirt, yellow eyes and eight
-barbed arms. `white-horror` (*Terrors of the Desert*, "Silt Horror") shows only a thick pale arm blotched black at its root.
-`razorwing` (the same book) has a toothed beak, a swept crest, wings edged with bone and a paddle at the end of its tail.
+Eight stand on no body of the games'. The book's picture gives each its shape, and the games' own monsters of its size how much
+detail, shade and texture it carries. They are built as solid shapes, lit from above and the left:
+
+| Figure | Book | What the picture shows |
+| --- | --- | --- |
+| `red-horror` | *Terrors Beyond Tyr*, p. 95 | A ragged red shell slashed with black, held high on a jointed body, two pairs of eyes on stalks, pale arms all from the narrow end |
+| `black-horror` | the same, p. 93 | A smooth black dome, a low wrinkled violet head with dull yellow eyes, eight thin barbed arms |
+| `white-horror` | *Terrors of the Desert*, "Silt Horror" | One tall pale arm each, blotched black at the root and dotted above: the body stays under the silt |
+| `razorwing` | the same, "Razorwing" | A long toothed jaw, a ribbed body, wide wings edged with bone, a paddle at the end of the tail |
+| `silt-spawn` | *City by the Silt Sea*, monster pages, p. 27 | A pitted head that is mostly a round toothed mouth, a ringed neck, a sheaf of arms behind |
+| `wall-walker` | the same, p. 31 | A narrow body slung between eight great thin legs, a ringed belly, feelers; the sting is from the text |
+| `wood-golem` | *Terrors of the Desert*, "Golems, Sand/Wood" | A tree trunk with bare boughs for a head, its limbs logs bound on with cords |
+| `obsidian-golem` | the same, "Golems, Obsidian/Rock" | A heavy man of black glass, a bright line where two planes meet |
 
 `kalkin` is Draj's: Count Kalkin, a frightened noble in a turquoise cloak, a gold headcloth with the one feather a Draji who is no
 warrior may wear (*Veiled Alliance*, p. 40), and a silver necklace with one blue stone. His dagger shows only in
@@ -169,8 +165,6 @@ with the lit cheeks right under it (146 148 151 146 133). Two single dark dots s
 eyes too low. From the side there is no eye at all: three rows (133 144 147, the same a pixel further back, then 134 132 144), so the
 face slants back from the nose to the chin.
 
-`obsidian-golem` (Draj's) is the wood golem in black glass: each shade of its bark and moss is one of the greys of the
-game's own obsidian weapons (208 to 217), with their blade blue (162) for the glints, and the twigs at its edge are gone.
 `kank` is drawn from nothing, as the Campaign Setting (Revised) describes it: a giant black ant with a head, a waist
 and a hanging abdomen, six long legs and pincers. Its shell has the greys of the game's spider and scorpion (1312, 2159),
 and its legs are the spider's: black, with a thin light along the top. `heir` and `survivor` toss and turn with the sick
@@ -179,8 +173,7 @@ legs pass each other and the arms swing against them, as in the game's half-gian
 larger, with the crown and string of teeth of his portrait. `survivor` tosses as the patient does,
 but on a hide on the ground: one knee up under a grey blanket, his old head on his pack, a bandaged forearm. The two who lie
 down throw no shadow, like the patient (`isles.no_shadow`): a standing figure's would leave a gap and they would float. `erdlu` keeps its first shape under new scales and a yellow neck.
-`wall-walker` and `floater` keep their first shapes and poses to the pixel under new light: ringed tail and rows of
-scales on the one, a round ribbed dome and whole arms on the other.
+`floater` keeps its first shape and poses to the pixel under new light: a round ribbed dome and whole arms.
 
 `jaguar` is Draj's, drawn from nothing: a body in rounded parts, posed for each frame, lit from above and slightly left and
 brought down to the coat's own eight shades (170 to 208). The rosettes sit at fixed points of the body, whole pixels, dimmer in

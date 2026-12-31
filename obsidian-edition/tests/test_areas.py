@@ -635,14 +635,16 @@ class AreaChecks:
                                     (name, part, i))  # (a razorwing flies: its feet's square is under it)
                     colours = {p for row in pixels for p in row if p is not None}
                     # The game's own animated bodies go down to 9 colours a frame, its people to 12 (1610).
-                    # (the white horror's tentacle going under is a stub in a small pool; the red and black ones and
+                    # (the white horror's tentacle going under is a stub in a small pool; the red and black ones, the spawn and
                     # the razorwing are shades of one colour, fewer in the sequel's palette)
-                    least = {"white-horror": 6, "red-horror": 8, "black-horror": 6, "razorwing": 6}.get(name, 10)
+                    least = {"white-horror": 6, "red-horror": 8, "black-horror": 6, "razorwing": 6, "silt-spawn": 8}.get(name, 10)
                     self.assertGreaterEqual(len(colours), least, (name, part, i))
                     if name == "survivor":  # (he tosses in 1, 2, 4 and 5; every other slot lies as the first)
                         same = (w, h, pixels) == art.decode_frame(bank, 0)
                         self.assertEqual(same, part == "combat" or i not in (1, 2, 4, 5), (part, i))
                     self.assertFalse(any(p in cycled for row in pixels for p in row))
+                    if not rav:  # (these colours are each map's: a figure drawn with them turns magenta on the next one)
+                        self.assertFalse(colours & {*range(80, 128), *range(224, 240)}, (name, part, i))
             ports = dict(self.stock.scripts) if rav else imports.chunks  # (Wake's faces take the frame of one of its own)
             face = isles.portrait(self.stock, ports, name)
             if name in isles.FACES or name == "heir":
@@ -724,7 +726,7 @@ class AreaChecks:
         walker = isles.picture("wall-walker", "base", rav)
         for i in range(3):
             w, h, _ = art.decode_frame(walker, i)
-            self.assertLessEqual(max(w, h), 34)
+            self.assertLessEqual(max(w, h), 44)  # (its legs' span: the book's are longer than its body)
 
     def test_isles_motion_advances_only_during_walks(self):
         import struct

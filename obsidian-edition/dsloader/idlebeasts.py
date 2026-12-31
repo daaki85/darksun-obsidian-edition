@@ -157,29 +157,25 @@ BEETLE = own({idle.TOWARD: Side((27, 27), beetle_toward, CLICKS), idle.AWAY: Sid
               idle.EAST: Side((34, 17), beetle_side, CLICKS)})
 
 
-# ---- the Isles' wall-walker: the sting is held ready, curls and settles, and a foreleg shifts -------------------------
+# ---- the Isles' wall-walker: the sting is held ready and curls, the feelers stir, and a foreclaw shifts ----------------
 def walker_toward(dots: Dots) -> List[Dots]:
-    curled = moved(dots, (either(box(20, 4, 26, 7), box(22, 8, 25, 8)), -1, 0))
-    raised = moved(dots, up(either(box(8, 0, 26, 3), box(21, 4, 26, 7), box(22, 8, 25, 8))))
-    raised = painted(raised, {(x, 8): None for x in range(22, 26)})
-    return [curled, raised, moved(dots, (box(7, 20, 10, 27), -1, -1))]
+    sting = box(16, 0, 19, 4)
+    return [moved(dots, (sting, -1, 0)), moved(dots, up(sting)), moved(dots, (box(27, 21, 28, 27), 1, -1))]
 
 
 def walker_away(dots: Dots) -> List[Dots]:
-    tail = box(10, 0, 18, 3)
-    return [moved(dots, (tail, 1, 0)), moved(dots, up(tail)), moved(dots, (box(7, 16, 10, 21), -1, -1))]
+    left, right = box(14, 0, 17, 5), box(27, 0, 32, 5)
+    return [moved(dots, (left, -1, 0)), moved(dots, (left, 1, 0), (right, 1, 0)), moved(dots, (right, -1, 0))]
 
 
 def walker_side(dots: Dots) -> List[Dots]:
-    curled = moved(dots, (box(12, 4, 17, 7), 1, 0))
-    raised = moved(dots, up(either(box(1, 0, 17, 4), box(12, 5, 17, 7))))
-    raised = painted(raised, {(x, 7): None for x in range(14, 18)})
-    return [curled, raised, moved(dots, up(box(25, 19, 28, 24)))]
+    sting, high, low = box(5, 7, 10, 10), box(34, 1, 40, 4), box(35, 9, 40, 10)
+    return [moved(dots, (sting, 1, 0)), moved(dots, up(high), (low, 0, 1)), moved(dots, up(box(32, 19, 34, 22)))]
 
 
 STING = seconds((0, 1.5), (2, .45), (1, .14), (2, .5), (0, 1.9), (3, .25), (0, 1.1), (1, .16), (0, .2), (1, .3))
-WALKER = own({idle.TOWARD: Side((33, 28), walker_toward, STING), idle.AWAY: Side((33, 22), walker_away, STING),
-              idle.EAST: Side((31, 26), walker_side, STING)})
+WALKER = own({idle.TOWARD: Side((42, 36), walker_toward, STING), idle.AWAY: Side((42, 42), walker_away, STING),
+              idle.EAST: Side((41, 37), walker_side, STING)})
 
 
 # ---- the Isles' floater: it rises a dot and sinks, whole, and what hangs from it follows ------------------------------

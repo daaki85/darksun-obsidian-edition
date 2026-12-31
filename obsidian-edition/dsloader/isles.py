@@ -23,7 +23,7 @@ ART_BASES = {"silt-runner": (114, 432), "silt-spearman": (114, 432), "silt-leade
             "captain": (55, 54), "heir": (78, 131), "shaman": (84, 432), "young": (84, 432), "relic-trader": (284, 131)}
 OUTER_FIGURES = {"wood-golem": (35, 540), "silt-spawn": (157, 523)}
 MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-giant": (308, 370),
-                "obsidian-golem": (35, 540),  # (Draj's: the wood golem's shape in black glass)
+                "obsidian-golem": (35, 540),  # (Draj's, of black glass)
                 "kalkin": (26, 131),  # (Draj's Count Kalkin; the game's own 26 wears a cloak too)
                 "kalkin-unarmed": (26, 131),  # (in his cell: the same without the dagger in his strikes)
                 # Draj's people, each on the record of the one whose figure they wore before.

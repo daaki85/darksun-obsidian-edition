@@ -59,32 +59,35 @@ def ways(sides: Dict[int, Tuple[Point, Callable[[Dots], Sequence[Dots]], Sequenc
     return move
 
 
-# ---- the silt spawn: the body is in the silt; the arms writhe, each at its own time -----------------------------------
+# ---- the silt spawn: the head is in the silt; the arms behind it writhe, each at its own time -------------------------
+STILL, OUT, IN, RISE, SINK = (0, 0), (1, 0), (-1, 0), (0, -1), (0, 1)
+
+
 def spawn_toward(dots: Dots) -> List[Dots]:
-    right, left, low = but(box(24, 0, 36, 12), box(24, 0, 24, 8)), box(0, 0, 11, 12), box(30, 12, 37, 20)
-    def pose(r, l, w):
-        return bent(dots, (right, (25, 10), r), (left, (11, 3), l), (low, (35, 20), w))
-    return [pose([(0, 0), (1, 0), (1, 1), (0, 1), (-1, 1)], [(0, 0), (0, 0), (-1, 0), (-1, 0), (-1, 0)], [(0, 0), (0, 0), (-1, 0)]),
-            pose([(0, 0), (1, 0), (1, 0), (0, 0), (0, -1)], [(0, 0), (0, 0), (0, 0), (0, 0), (1, 0)], [(0, 0), (0, 0), (0, -1)]),
-            pose([(0, 0), (0, 0), (-1, 0), (-1, 0), (-1, -1)], [(0, 0), (0, 0), (0, 0), (0, 1), (1, 1)], [(0, 0), (0, 0), (1, 0)])]
+    left, high, tall, right = box(0, 9, 11, 14), box(10, 1, 17, 7), box(20, 0, 29, 7), box(28, 7, 40, 9)
+    def pose(a, b, c, d):
+        return bent(dots, (left, (11, 13), a), (high, (15, 7), b), (tall, (21, 7), c), (right, (28, 9), d))
+    return [pose([STILL, RISE, RISE], [STILL, IN, IN], [STILL, OUT, OUT], [STILL, STILL, SINK]),
+            pose([STILL, SINK, SINK], [STILL, STILL, OUT], [STILL, IN, IN], [STILL, RISE, RISE]),
+            pose([STILL, STILL, RISE], [STILL, OUT, OUT], [STILL, STILL, RISE], [STILL, SINK, SINK])]
 
 
 def spawn_away(dots: Dots) -> List[Dots]:
-    left, right, low = box(2, 0, 11, 12), box(27, 0, 37, 12), box(0, 12, 6, 20)
-    def pose(l, r, w):
-        return bent(dots, (left, (11, 10), l), (right, (27, 3), r), (low, (2, 20), w))
-    return [pose([(0, 0), (-1, 0), (-1, 1), (0, 1), (1, 1)], [(0, 0), (0, 0), (1, 0), (1, 0), (1, 0)], [(0, 0), (0, 0), (1, 0)]),
-            pose([(0, 0), (-1, 0), (-1, 0), (0, 0), (0, -1)], [(0, 0), (0, 0), (0, 0), (0, 0), (-1, 0)], [(0, 0), (0, 0), (0, -1)]),
-            pose([(0, 0), (0, 0), (1, 0), (1, 0), (1, -1)], [(0, 0), (0, 0), (0, 0), (0, 1), (-1, 1)], [(0, 0), (0, 0), (-1, 0)])]
+    left, high, tall, right = box(0, 13, 13, 19), box(11, 4, 19, 10), box(21, 0, 30, 8), box(32, 6, 41, 11)
+    def pose(a, b, c, d):
+        return bent(dots, (left, (13, 18), a), (high, (19, 10), b), (tall, (28, 8), c), (right, (32, 10), d))
+    return [pose([STILL, RISE, RISE], [STILL, IN, IN], [STILL, OUT, OUT], [STILL, STILL, SINK]),
+            pose([STILL, SINK, SINK], [STILL, STILL, OUT], [STILL, IN, IN], [STILL, RISE, RISE]),
+            pose([STILL, STILL, RISE], [STILL, OUT, OUT], [STILL, STILL, RISE], [STILL, SINK, SINK])]
 
 
 def spawn_side(dots: Dots) -> List[Dots]:
-    left, right = box(0, 0, 10, 10), but(box(14, 0, 25, 12), box(14, 7, 21, 12), box(12, 0, 16, 12))
-    def pose(l, r):
-        return bent(dots, (left, (5, 10), l), (right, (17, 3), r))
-    return [pose([(0, 0), (-1, 0), (-1, 0), (0, 0), (1, 0)], [(0, 0), (0, 0), (1, 0), (1, 0), (1, 1)]),
-            pose([(0, 0), (-1, 0), (-1, -1), (0, -1), (0, -1)], [(0, 0), (0, 0), (0, 1), (0, 1), (0, 1)]),
-            pose([(0, 0), (0, 0), (0, 1), (0, 1), (-1, 1)], [(0, 0), (0, 0), (0, 0), (0, 0), (-1, 1)])]
+    tall, hook, low = box(0, 0, 4, 8), box(8, 3, 15, 14), box(11, 17, 15, 19)
+    def pose(a, b, c):
+        return bent(dots, (tall, (2, 8), a), (hook, (9, 14), b), (low, (11, 17), c))
+    return [pose([STILL, OUT, OUT], [STILL, IN, IN, IN], [STILL, RISE]),
+            pose([STILL, STILL, OUT], [STILL, OUT, OUT, OUT], [STILL, SINK]),
+            pose([STILL, RISE, RISE], [STILL, STILL, RISE, RISE], [STILL, OUT])]
 
 
 # ---- the soldier kank: the feelers sound the air, one and then the other, and the jaws open and shut ------------------
@@ -215,8 +218,8 @@ def flayer_side(dots: Dots) -> List[Dots]:
 # ---- the rounds, (pose, seconds), and which creature is which ---------------------------------------------------------
 WRITHES = (((0, .4), (1, .35), (2, .35), (1, .3), (0, .3)), ((0, .3), (3, .4), (0, .25), (2, .4), (0, .3)),
            ((2, .35), (1, .4), (0, .3), (3, .45), (0, .5)), ((0, .9), (1, .5), (0, .45), (3, .4)))
-SPAWN = ways({idle.TOWARD: ((38, 23), spawn_toward, WRITHES), idle.AWAY: ((38, 23), spawn_away, WRITHES),
-              idle.EAST: ((26, 26), spawn_side, WRITHES)})
+SPAWN = ways({idle.TOWARD: ((41, 44), spawn_toward, WRITHES), idle.AWAY: ((42, 34), spawn_away, WRITHES),
+              idle.EAST: ((31, 39), spawn_side, WRITHES)})
 SOUNDS = (((0, .8), (1, .35), (2, .35), (1, .3), (0, .5)), ((0, .5), (3, .3), (4, .14), (3, .2), (4, .14), (0, .7)),
           ((2, .4), (0, .2), (1, .3), (0, 1.0)), ((0, 1.9), (3, .4), (0, .4)))
 KANK = ways({idle.TOWARD: ((40, 41), kank_toward, SOUNDS), idle.AWAY: ((40, 44), kank_away, SOUNDS), idle.EAST: ((55, 37), kank_side, SOUNDS)})
