@@ -45,8 +45,8 @@ class SharedRoutines(unittest.TestCase):
         for helper in ("dsclog.asm", "dsclog2.asm"):
             src = open(os.path.join(DOS, helper), encoding="latin-1").read()
             for name in shared:
-                with self.subTest(helper=helper, routine=name):
-                    self.assertEqual(len(re.findall(rf"^\s+{name}(\s+[^;\n]*)?\s*(;.*)?$", src, re.M)), 1)
+                with self.subTest(helper=helper, routine=name):  # (or put in light_sizes.inc's spare room)
+                    self.assertEqual(len(re.findall(rf"^\s+(?:LIGHT_SIZE_TABLES )?{name}(\s+[^;\n]*)?\s*(;.*)?$", src, re.M)), 1)
 
 
 if __name__ == "__main__":

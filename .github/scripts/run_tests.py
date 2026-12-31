@@ -55,15 +55,14 @@ def parts(files, count):
 def screens(count):
     """COUNT environments, one for each file running at a time: each with an Xvfb screen for itself, or all the same
     where there is no Xvfb (Windows). test_viewer_settings' windows took the keyboard from test_viewer_large_text's.
-    -noreset: a screen otherwise starts over as its last window closes, and turns the next one away while it does
-    (test_pagescreen, 2026-12-31)."""
+    -noreset: without it a screen starts over when its last program leaves, and turns the next one away for a moment."""
     free, servers = queue.Queue(), []
     try:
         for _ in range(count):
             env = dict(os.environ)
             if shutil.which("Xvfb"):
                 told, tell = os.pipe()
-                servers.append(subprocess.Popen(["Xvfb", "-displayfd", str(tell), "-screen", "0", "1280x1024x24", "-noreset"],
+                servers.append(subprocess.Popen(["Xvfb", "-noreset", "-displayfd", str(tell), "-screen", "0", "1280x1024x24"],
                                                 pass_fds=(tell,), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
                 os.close(tell)
                 with open(told, encoding="ascii") as f:

@@ -2252,6 +2252,8 @@ prof_damage_w:
         call prof_damage_t
         pop gs
         ret
+        SHARED_prof_focus
+        SHARED_prof_manip 0xEB, 311, CREATURES_PTR, CREATURE_SIZE
         SHARED_prof_far 0x14, 0x16, 0x0C, 0x0E, FIGHTERS_SEG, FIGHTERS_OFF, ITEMS_PTR, ITEM_SIZE, ITEM_SLOT, {byte [FIRST_ROUND]}
         SHARED_prof_rear 0x19, 0x21, 0x1E, byte, TYPES_PTR, TYPE_SIZE, byte, 2
 ; COPY_FIND (PROBE_DOS_OPEN's, by TAIL_CALL): DS:DX the path a file is opened by. Each of COPIES' names (its length
@@ -7520,6 +7522,11 @@ dv_deaths dw 0                          ; (Death Spells rolled on a devourer; bl
 dv_bays  dw 0
 dv_dice:
         add di, ax
+        push ax
+        mov ax, [bp + 6]                ; (the spell)
+        call prof_more_t                ; (Power Manipulation: PSIONICISTS' PROFICIENCIES)
+        add di, ax
+        pop ax
         mov [cs:dv_count], di
         or si, si
         jmp ms_flags
@@ -11478,7 +11485,7 @@ strength_dice:
         je .class
         mov bp, GRACE_SIDES             ; (Cat's Grace, a new spell, by class too: NS_EFFECT)
         cmp word [ss:si + 0x0E], NS_FIRST
-        jne .put
+        jne .drain
         test byte [cs:rules], RULE_NEW_SPELLS
         jz .put
 .class:
@@ -11507,7 +11514,15 @@ strength_dice:
         jz .put
         movzx cx, dl
         inc word [cs:manual_count]
-.put:   mov bp, sp                      ; (BP back: PUSHA's and ES under it)
+        jmp short .put
+.drain: mov ax, [ss:si + 0x0E]          ; (Life Draining's 1d6, 665E2h, and what Power Manipulation adds)
+        push word prof_more_t
+        call tail_call
+        inc ax
+        jmp short .count
+.put:   mov ax, 1
+.count: xchg ax, bx                     ; (BX the count)
+        mov bp, sp                      ; (BP back: PUSHA's and ES under it)
         add bp, 18
         mov ax, [bp + 6]
         mov [bp + 2], ax
@@ -11515,7 +11530,7 @@ strength_dice:
         mov [bp + 4], ax
         mov ax, [bp + 10]
         mov [bp + 6], ax
-        mov word [bp + 8], 1            ; (the count, then the sides)
+        mov [bp + 8], bx                ; (the count, then the sides)
         mov [bp + 10], cx
         pop es
         popa
@@ -11567,6 +11582,8 @@ FEEBLE_EFFECT  equ 37
 PSI_ON  equ 0x61D50 - (0x61D47 + 3)
 PSI_NO  equ 0x61D4D - (0x61D47 + 3)
 psi_feeble:
+        push word prof_focus_t          ; (Meditative Focus: PSIONICISTS' PROFICIENCIES)
+        call tail_call
         push bx
         push cx
         mov bx, PSI_NO
@@ -19469,6 +19486,9 @@ pd_score:
         jz .not
         add dx, si
         dec dx
+        mov si, [cs:pd_member]
+        push word prof_shield_t         ; (Meditative Focus)
+        call tail_call
         mov ax, ds
         sub ax, PSI_COSTS_SEG
         mov es, ax

@@ -267,11 +267,12 @@ Tests: `tests/test_speciesenemy.py`.
 ## Proficiencies
 
 ([On the Characters page](CHARACTERS.md#proficiencies).) Daaki's plan, 2026-12-31; the books and pages are in `proficiencies.py`. Nothing is kept in a
-save: `learned` works out what a character knows from class, level and kits. The psionicist's are not built.
+save but Meditative Focus: `learned` works out what a character knows from class, level and kits.
 
 - **The rolls are made ahead**. The first round's initiative comes before the Loader could answer, so the Loader rolls the next fight's checks early
   and writes what they do to `PROF_NEXT`, 16 bytes a member. `prof_round_t`, at a fight's first round, copies them to `PROF_ROWS` and counts the fight in
-  `PROF_FIGHTS`. The Loader then writes the log's lines and rolls again. An arena wave is a first round too.
+  `PROF_FIGHTS`. The Loader then writes the log's lines and rolls again. An arena wave is a fight too: the one before it ends with
+  its Tend Wounds and Rejuvenation, however short the pause.
 - **Taunting** and its save are rolled when the log reads the gladiator's first attack, so they count from the next blow on. `PROF_TAUNT` holds the
   foe of each gladiator.
 - **Tumbling** has eight rolls ready, one a round, as bits of the row. A roll two rounds old is made anew for the round eight after it. `prof_swing_t` lowers the attacker's chance for that one swing and
@@ -288,6 +289,25 @@ save: `learned` works out what a character knows from class, level and kits. The
 - The log and `hitchance.predict` add the same numbers from `Proficiencies.to_hit` and `damage`; `test_proficiencies.py` runs the helpers' against them.
 
 Tests: `tests/test_proficiencies.py`.
+
+### The psionicist's proficiencies
+
+`mindskills.py` has them (*The Complete Psionics Handbook* pp. 18-19, *The Will and the Way* pp. 30-31).
+
+- **After a rest** both checks are rolled, once for each member the helper's rest record names (not the dead, nor the stunned, whose focus ends). The games
+  set that member's PSP to the most a few instructions after the record (SL 808AFh, the sequel's 8CF79h), so the rolls wait `REST_QUIET`. Quick saves and the
+  autosave wait for them too. A load in between drops them.
+- **Meditative Focus** lasts through a save as bit 27 of the sheet's +4, beside the ranger's [species enemy](#species-enemies), and counts only with
+  that field's mark. The Loader writes what it adds for each discipline to the row's `PR_FOCUS`; `prof_focus_t` adds it in the power check and `prof_shield_t`
+  in the defence modes.
+- **Harness Subconscious** changes the creature's PSP alone, never the most in the sheet, so nothing lasts past a rest. The games cut the PSP to the most each
+  hour that passes; `psp_over_most` writes that code again so that it leaves what is over. Rejuvenation stops at the most.
+- **With the switch off** `Mind.off` ends the focus and cuts the PSP to the most, also in a save loaded with it off.
+- **Power Manipulation** is rolled ahead into `PR_MANIP`: the dice, with bit 7 for a failed check. `prof_manip_t` takes it when a power of `DAMAGES` works and
+  the caster has 5 PSP more than its cost. `prof_more_t` then adds the dice where that spell's are rolled. Detonate's blast is a spell of its own and rolls once a
+  target, so its dice stay until the next power check. Life Draining rolls in its handler (`prof_drain`).
+
+Tests: `tests/test_mindskills.py`.
 
 ## Kits
 

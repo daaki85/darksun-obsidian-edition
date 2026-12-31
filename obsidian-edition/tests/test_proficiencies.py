@@ -31,7 +31,7 @@ class LearningTests(unittest.TestCase):
         self.assertEqual(p.learned({RANGER: 18}, []), {p.ALERTNESS: 3, p.CAMOUFLAGE: 5, p.HUNTING: 7, p.DRAW: 9, p.BLIND: 12,
                                                        p.SEASONED: 15, p.OFF_HAND: 18})
         self.assertEqual(p.learned({FIGHTER: 11, THIEF: 12}, []), {p.TUMBLING: 1, p.BLIND: 12})
-        self.assertEqual(p.learned({PSIONICIST: 20, 1: 20}, []), {})
+        self.assertEqual(p.learned({1: 20, PSIONICIST: 2}, []), {})
 
     def test_the_kits(self):
         self.assertIn(p.BACKSTAB, p.learned({RANGER: 7}, [kits.STALKER]))
@@ -92,9 +92,8 @@ class Side(Party):
     combatant_name = property(lambda self: self.creature_name)
     in_combat = property(lambda self: lambda: self.fight)
     is_foe = staticmethod(lambda rec: rec[game.CREATURE_SIDE] == 2)
-    sides, statuses, sky, area = {}, {}, True, 0x29
+    sides, statuses, sky = {}, {}, True
     outdoors = property(lambda self: lambda i: self.sky)
-    region = property(lambda self: lambda: self.area)
     helpless = staticmethod(lambda i: None)
     holds_shield = staticmethod(lambda i: False)
     str_damage = staticmethod(lambda n: 2)
@@ -241,14 +240,12 @@ class RowTests(unittest.TestCase):
         self.assertEqual(helped.tumbled(gd, 0, 4, 1), [])  # (the last fight's: the thief has acted in this one's first round)
 
     def test_wounds_tended_before_the_next_fight(self):
-        for area, healed in ((0x29, 36), (0x2A, 30)):
-            gd, helped = self.started("Jenna", 1, [RANGER], kit=[kits.SEEKER], level=6)
-            gd.area, gd.hp = area, {1: 30}
-            gd.fight = False
-            helped.go(gd, 0.1)
-            said = helped.begin(gd)
-            self.assertEqual(any(p.WOUNDS in line for line in said), healed == 36)
-            self.assertEqual(struct.unpack("<h", gd.guest.read(0x30000 + game.CREATURE_SIZE, 2))[0], healed if healed == 36 else 0)
+        gd, helped = self.started("Jenna", 1, [RANGER], kit=[kits.SEEKER], level=6)
+        gd.hp, gd.fight = {1: 30}, False
+        helped.go(gd, 0.1)
+        said = helped.begin(gd)
+        self.assertTrue(any(p.WOUNDS in line for line in said))
+        self.assertEqual(struct.unpack("<h", gd.guest.read(0x30000 + game.CREATURE_SIZE, 2))[0], 36)
 
     def test_the_stunned_are_tended_too(self):
         gd = four("Jenna", 1, [RANGER], kit=[kits.SEEKER], level=6)

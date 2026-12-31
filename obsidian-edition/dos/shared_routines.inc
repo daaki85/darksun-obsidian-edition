@@ -4343,7 +4343,7 @@ SHAPE_PIECES equ 36
 SHAPE_OWN    equ 77                     ; (in the pieces: the druid's own STR and DEX, its sheet's; the creature's piece
 SHAPE_SCORES equ 79                     ;  is the next: Shape._written's order)
 SHAPE_SCORE  equ 12                     ; (a beast's STR and DEX)
-SHAPE_ROW    equ 192
+SHAPE_ROW    equ 148                    ; (the longest a beast's takes is 143, and four bytes at its end are the Loader's)
 SHAPE_ANIMATIONS equ 8610               ; (the first of the pictures that show a change, and how many: dsloader/shapeanim.py's OWN)
 SHAPE_ANIMATED   equ 80
 SHAPE_PLAY_MOST  equ 4                  ; (the clock's seconds may change this often: 3 to 4 seconds)
@@ -4951,7 +4951,7 @@ flesh_roll_t:
 %%put:  mov [cs:flesh_next], al
         pop ax
 %%rolled:
-        ret
+        jmp prof_manip_t                ; (PSIONICISTS' PROFICIENCIES)
 flesh_keep_t:
         cmp di, FLESH_POWER
         jne %%kept
@@ -5042,6 +5042,110 @@ prof_tum   db 0                 ; (1 while the swing under way is one a thief tu
 prof_bows  db 0                 ; (the Loader's: 1 while a Seeker of SEEKER_BOW may use any bow, the proficiencies on)
 prof_level db 0                 ; (KIT_FORBIDS_ONE's: the level of the kit's class)
 prof_skill db 0                 ; (the skill with the weapon of the attack under way: PROF_ATTACKS')
+prof_dice  db 0                 ; (the dice Power Manipulation adds to the power that worked last ...
+prof_power db 0                 ;   ... and that power)
+%endmacro
+; PSIONICISTS' PROFICIENCIES (proficiencies.py; Daaki's, 2026-12-31), the last four bytes of each member's row of PROF_NEXT,
+; good in a fight and out of one: what Meditative Focus adds to the scores of the powers of psychokinesis, of
+; psychometabolism and of telepathy until the next rest, then the check of Power Manipulation the Loader has rolled ahead:
+; the dice it adds, bit 7 set for a failed one, 0 for none ready. The helper takes it (0) as a power that does damage works;
+; the Loader then says it and rolls the next one.
+PR_FOCUS     equ 12
+PR_MANIP     equ 15
+PSI_PM_FIRST equ 6              ; (the powers in the games' order: psychokinesis, psychometabolism from here ...
+PSI_TP_FIRST equ 20             ;   ... and telepathy from here)
+MANIP_COST   equ 5              ; (PSP more)
+PSI_DETONATE equ 0              ; (its damage is a spell of its own: %2 of SHARED_prof_manip)
+PSI_DAMAGES  equ 1 << PSI_DETONATE | 1 << 2 | 1 << 3 | 1 << 8 | 1 << 22 ; (Project Force, Ballistic Attack, Life Draining,
+                                ;   Psychic Crush: all under 32)
+; The routines, in the tail. The power check's: SI the user (a combatant), DI the power, [BP+0Ah] what is added to its
+; score, [BP-0Ch] the PSP it costs, which its caller takes as it works.
+%macro SHARED_prof_focus 0
+; PROF_FOCUS_T: a power check begins. All kept.
+prof_focus_t:
+        mov byte [cs:prof_dice], 0
+        cmp si, 4
+        jae .ret
+        push ax
+        push bx
+        imul bx, si, PROF_ROW
+        cmp di, PSI_PM_FIRST
+        jb .add
+        inc bx
+        cmp di, PSI_TP_FIRST
+        jb .add
+        inc bx
+.add:   mov al, [cs:prof_next + PR_FOCUS + bx]
+        add [bp + 0x0A], al
+        pop bx
+        pop ax
+.ret:   ret
+; PROF_SHIELD_T: DX (member SI's score with a defence mode) with the telepathy's. SI lost, others kept.
+prof_shield_t:
+        push ax
+        shl si, 4               ; (PROF_ROW)
+        movzx ax, byte [cs:prof_next + PR_FOCUS + 2 + si]
+        add dx, ax
+        pop ax
+        ret
+%endmacro
+; ... and Power Manipulation's. %1 the first power's number as a spell, %2 Detonate's blast's, %3 the creatures' pointer, %4 a
+; creature's size.
+%macro SHARED_prof_manip 4
+; PROF_MANIP_T: a power's check worked: Power Manipulation, with the PSP for it. DS the game's; all kept.
+prof_manip_t:
+        cmp si, 4
+        jae .ret
+        cmp di, 32
+        jae .ret
+        push eax
+        push bx
+        push es
+        mov eax, PSI_DAMAGES
+        bt eax, edi             ; (its low five bits)
+        jnc .out
+        imul bx, si, %4
+        les ax, [%3]
+        add bx, ax
+        mov ax, [bp - 0x0C]
+        add ax, MANIP_COST
+        cmp [es:bx + 2], ax
+        jl .out
+        imul bx, si, PROF_ROW
+        xor al, al
+        xchg al, [cs:prof_next + PR_MANIP + bx]
+        cmp al, 0
+        jle .out                ; (none ready, or it failed)
+        mov [cs:prof_dice], al
+        mov ax, di
+        mov [cs:prof_power], al
+        add word [bp - 0x0C], MANIP_COST
+.out:   pop es
+        pop bx
+        pop eax
+.ret:   ret
+; PROF_MORE_T: AX the dice Power Manipulation adds to spell AX's damage; each time for Detonate, whose blast hits whoever is
+; near, once for the others. Others kept.
+prof_more_t:
+        push bx
+        movzx bx, byte [cs:prof_power]
+        or bx, bx
+        jnz .one
+        cmp ax, %2
+        jne .none
+        mov al, [cs:prof_dice]
+        jmp .more
+.one:   add bx, %1
+        cmp ax, bx
+        jne .none
+        xor al, al
+        xchg al, [cs:prof_dice]
+.more:  xor ah, ah
+        pop bx
+        ret
+.none:  xor ax, ax
+        pop bx
+        ret
 %endmacro
 ; The routines, in the tail (their data CS's, the segment's GS). %1 the attack routine's damage bonus, %2 its swing, %3
 ; its first swing, %4 the one its damage is about to go to (all below BP); %5 and %6 the combatants' table, its segment

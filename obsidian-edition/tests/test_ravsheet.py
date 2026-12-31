@@ -107,7 +107,9 @@ def run_code(code: bytes, **regs):
 
 # In the healing routine, shorter now (psionicbook's heal reads 48h another way), and in the level routine, where
 # oldclass.py jumps over it (61D07h: the bytes stay, the table's address after them doesn't)
+REGEN = (0x2653F, 0x26550)  # (in mindskills' psp_over_most, which has the PSP by the hour's code replaced)
 REWRITTEN = {0x8614D, 0x86199, 0x61D07}
+PSP_OVER_MOST = 0x26522  # (that patch's stride, written new for the 48h sheet)
 
 
 @unittest.skipIf(Uc is None, "needs unicorn")
@@ -170,7 +172,7 @@ class SheetPatchShapeTests(unittest.TestCase):
         for p in ravager.PATCHES:
             if p.name.startswith("sheet_"):
                 self.assertEqual(len(p.original), len(p.replacement), p.name)
-        self.assertEqual(len(ravager.SHEET_STRIDES), 386)
+        self.assertEqual(len(ravager.SHEET_STRIDES), 386 - len(REGEN))
         self.assertEqual(PATCHES["sheet_new_tail"].replacement, bytes((0xCD, ravager.VEC_SITE, 50)))
 
 
@@ -191,9 +193,9 @@ class StrideScanTests(unittest.TestCase):
                 if m.start() >= 0x5200 and re.search(rb"\xc5\x19|\xc7\x19", data[m.start() + 3:m.start() + 16])]
 
     def test_no_42h_stride_left(self):
-        self.assertEqual(self.strides(self.exe, 0x42), list(ravager.SHEET_STRIDES))
+        self.assertEqual(self.strides(self.exe, 0x42), sorted((*ravager.SHEET_STRIDES, *REGEN)))
         self.assertEqual(self.strides(self.patched, 0x42), [])
-        self.assertEqual(self.strides(self.patched, 0x48), [at for at in ravager.SHEET_STRIDES if at not in REWRITTEN])
+        self.assertEqual(self.strides(self.patched, 0x48), sorted([at for at in ravager.SHEET_STRIDES if at not in REWRITTEN] + [PSP_OVER_MOST]))
         self.assertEqual(self.strides(self.exe, 0x48), [])  # (none of the game's own)
         # (nor any imul of 42h at all, register or memory, byte or word immediate)
         self.assertEqual(len(re.findall(rb"\x6b[\x00-\xff]\x42", self.patched[0x5200:])) -

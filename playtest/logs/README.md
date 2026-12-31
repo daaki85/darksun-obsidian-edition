@@ -1249,3 +1249,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-31](2026-12-31-night-light-playtest.md) | An hour walking in Teaquetzl and Tyr, measuring frame rates, moving shadows and lanterns |
 | [2026-12-31](2026-12-31-class-proficiencies.md) | What gladiators, rangers, thieves and fighters learn by level: nine whole fights in both games, then Codex's nine finds mended and played |
 | [2026-12-31](2026-12-31-trustee-rounds.md) | The Trustee's rounds with and without the Loader's two corners, and what leaves him standing |
+| [2026-12-31](2026-12-31-psionicist-proficiencies.md) | What psionicists learn by level: rests, PSP over the most, five powers with more dice, saves and loads, both games |

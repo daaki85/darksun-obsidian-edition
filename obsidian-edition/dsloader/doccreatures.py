@@ -100,7 +100,7 @@ def race_name(race: int) -> str:
 def size_text(c: Creature) -> str:
     """The size's letter (the intro gives their words), and " ?" for the mod's guess."""
     letter = sizes.size(c.name, c.race)
-    unsure = c.race in sizes.UNSURE_RACES if is_person(c) else c.name in sizes.UNSURE
+    unsure = not is_person(c) and c.name in sizes.UNSURE
     return f"{letter}{' ?' if unsure else ''}"
 
 
@@ -128,8 +128,8 @@ slave pens and the arena are on [the page on people](PEOPLE.md).
 **Size** is T for tiny, S for small, M for man-sized, L for large, H for huge or G for gargantuan. It matters in a
 fight. A creature of size L or more takes [the damage weapons do to large foes](PLAYER-GUIDE.md#size), and Hold Person
 and Charm Person do nothing to it. In Shattered Lands, Charm Person or Mammal doesn't charm large people either. The
-sizes come from AD&D's and Dark Sun's monster books, but the Xorn, the Psurlon and both mastyrials are large here to
-fit their figures. A **?** marks a guess, for a creature that no book describes.
+sizes come from the monster books of AD&D and Dark Sun and from both games' manuals, but the Xorn, the Psurlon and both
+mastyrials are large here to fit their figures. A **?** marks a guess, for a creature that no book describes.
 
 **Cahulaks** tangle a creature with a hit that does damage, which it can save against
 (petrification). If the creature fails its save, it loses its next turn. They can't tangle a half-giant, anything of size L or more, anyone Enlarged, or anything that a rope can't
@@ -319,13 +319,12 @@ def rav_slugs(rows: List[RavCreature]) -> Dict[int, str]:
 
 def rav_size_text(c: RavCreature) -> str:
     """The size's letter by the sequel's table (sizes.RAV_NAMES: people by race, the rest by name, else
-    man-sized), and " ?" for the mod's guess (sizes.RAV_UNSURE, a thri-kreen, and any name the table lacks)."""
+    man-sized), and " ?" for the mod's guess (any name the table lacks)."""
     from . import sizes
     people = 1 <= c.race <= 8
     if not people and c.name in sizes.RAV_NAMES:
-        return sizes.RAV_NAMES[c.name] + (" ?" if c.name in sizes.RAV_UNSURE else "")
-    letter = sizes.RACES.get(c.race, "M")
-    return letter + (" ?" if (c.race in sizes.UNSURE_RACES if people else True) else "")
+        return sizes.RAV_NAMES[c.name]
+    return sizes.RACES[c.race] if people else "M ?"
 
 
 def rav_tangle(c: RavCreature) -> str:
