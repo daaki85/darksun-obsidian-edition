@@ -7,7 +7,7 @@ at the start of each fight. The target: 10 to 25% of them lost in a wandering fi
 | Fight | With the book's hit dice | As merged |
 |---|---|---|
 | Cove: the white horror's ten tentacles | 2 rounds, 41 and 53 (11 to 15%) | 3 to 4 rounds, 106 and 83 (23 to 29%) |
-| Curse Ruins, east yard: the red horror (four black ones joined in) | 2 rounds, 0 | 3 to 4 rounds, 22 and 105 (6 to 29%) |
+| Curse Ruins, east yard: the red horror (four black ones joined in) | 2 rounds, 0 | 3 to 4 rounds, 22 and 105 (6 to 29%); on Recompiled once with the red horror alone, 1 round, 0 |
 | Curse Ruins, street: black horrors | four: 2 rounds, 0 to 4 | six: 2 to 4 rounds, 15 and 60 (4 to 16%) |
 | Far Sands: the mastyrial | 1 round, 0 and 7 | 2 rounds, 50 and 29 (8 to 14%) |
 | Far Sands: three dune reapers | not played | 2 rounds, 76 (21%) |
@@ -18,11 +18,20 @@ at the start of each fight. The target: 10 to 25% of them lost in a wandering fi
 | Merchants' Isle: the raiders | not played | 37 (10%) |
 | Druid's Isle: the wood golem | 47 hit points: 1 round, 0 | 133: 2 rounds, 0 (it falls before its first turn; its hide took only +1 weapons) |
 | Collapsed Tunnel: two wall-walkers | not played | 1 round, 0 |
-| Draj's pyramid: the obsidian golem and two Elite Guards | 3 to 4 rounds, 20 to 40% (2026-12-23, other parties) | 3 rounds, 194 (54%), one out cold |
+| Draj's pyramid: the obsidian golem and two Elite Guards | 3 to 4 rounds, 20 to 40% (2026-12-23, other parties) | three plays, 2 to 3 rounds: 81, 95 and 194 (22 to 54%; one out cold in the last) |
 | Tyr: the Great Feyr, against `ravager-roost`'s party | the game's | 8 rounds, 64; one dead |
 | Tyr: the same, against `ravstage.py pyramid`'s party | the game's | 2 rounds, 53 |
 
 - **Paralysis**: the black horror's bite held Cromwell (needed 10, rolled 4) for the fight. One save a round, as meant.
+
+## Saves from 3.0.6
+
+Fifteen saves made with 3.0.6 on the eight changed maps, loaded in this build: all load, and the party walks on. No number that a save
+holds changed (`areanumbers`: every part of 3.0.6 keeps its own, the new ones got new numbers).
+
+- **The old silt spawn alive** (Curse Ruins, three of them): they are gone after the load, and everybody else stands where they stood.
+- **The cove after the old fight**: loads, and stays cleared. **The cove before it**: the white horror comes up on the way in.
+- The Curse Ruins and the cove saves were loaded on Recompiled at 1920x1080 too, with no function missed.
 
 ## Learned
 
