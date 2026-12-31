@@ -7,10 +7,11 @@ check is rolled and who has learned what).
 - Harness Subconscious, rolled after every rest: a fifth of the most PSP more than the rest gave. It is only written into the
   PSP the creature has now, which the games save, never into the most the sheet says: once spent it is gone, and the next rest
   sets the PSP to the most. The games' PSP by the hour cut whatever was over the most (REGEN: patches), and no longer does.
-- Rejuvenation, rolled after a fight: twice the psionicist's level of PSP back, never past the most.
+- Rejuvenation, rolled after a fight by one who is awake: twice the psionicist's level of PSP back, never past the most.
 - Power Manipulation, rolled for each power that does damage once its check has worked: a die more for every three levels, and
-  5 PSP more. The helpers know only as they work out a power's score and its dice, so the Loader rolls ahead for each member
-  and leaves what comes of it in PROF_NEXT's row; the helper takes it, and the Loader says so and rolls the next one.
+  5 PSP more. The games go from the check to the damage in one call, with no other power's check between. The helpers know
+  only as they work out a power's score and its dice, so the Loader rolls ahead for each member and leaves what comes of it in
+  PROF_NEXT's row; the helper takes it, and the Loader says so and rolls the next one.
 
 Books (AD&D 2nd edition): The Complete Psionics Handbook pp. 18-19 (Rejuvenation, Harness Subconscious, Meditative Focus with
 Crystal Focus), The Will and the Way pp. 30-31 (Power Manipulation). The levels, the dice and what the kits change are ours."""
@@ -30,9 +31,7 @@ MORE_PSP = 5  # (a fifth of the most, Harness Subconscious)
 BACK = 2  # (PSP a level, Rejuvenation)
 DICE_LEVELS, MANIP_COST = 3, 5
 FAILED = 0x80  # (the row's last byte: a check that failed)
-REST_SETTLES = 2.0  # (seconds for a rest to have set the PSP)
-REST_QUIET = 0.3  # (... with no other member's healing told, before its rolls are made)
-REST_FORGOTTEN = 10.0  # (... after which any member's healing is a new rest's)
+REST_QUIET = 0.1  # (seconds with no other member's healing told, before a rest's rolls are made)
 
 
 def focus_of(kids: Sequence[int]) -> tuple:
@@ -75,21 +74,25 @@ class Mind:
         self.start()
 
     def start(self) -> None:
-        self._rested: Optional[float] = None  # (when a rest was seen, till its rolls are made)
-        self._last, self._last_at = ROWS, 0.0  # (the member whose healing was told last in the last rest, and when)
+        self._rested: Set[int] = set()  # (those who have rested, till the rolls are made ...)
+        self._rested_at: Optional[float] = None  # (... and when the last of them was seen)
         self._next = [self._d20() for _ in range(ROWS)]  # (Power Manipulation's, rolled ahead)
         self._left: Dict[int, int] = {}  # {member: the byte the helper was given for it}
 
     def rest(self, member: int) -> None:
-        """The party has rested: the helper says so for every member that can heal, from the first place to the last, and not
-        always in one pass. One no later than the last one told begins a new rest; the others are the same rest's, whose
-        rolls are made once."""
-        if member <= self._last or self._rested is not None:
-            self._rested = -1.0
-        self._last, self._last_at = member, -1.0
+        """MEMBER has rested: the helper says so for each one a rest heals (not the dead, nor the stunned), even at full hit
+        points, and the games set that one's PSP to the most a few instructions later. Told again before the rolls are made,
+        it is a later rest, whose PSP and rolls take the place of the earlier one's."""
+        self._rested.add(member)
+        self._rested_at = None
+
+    @property
+    def pending(self) -> bool:
+        """Whether a rest's rolls are still to be made: a game saved now would lose them."""
+        return bool(self._rested)
 
     def loaded(self) -> None:
-        self._rested, self._last = None, ROWS
+        self._rested, self._rested_at = set(), None
 
     @staticmethod
     def _knows(gd, member: int) -> Set[str]:
@@ -130,36 +133,25 @@ class Mind:
 
     def after_rest(self, gd, now: float, on: bool, allow) -> List[str]:
         """The rolls of a rest, once it has set the PSP."""
-        if self._last_at < 0:
-            self._last_at = now
-        elif now - self._last_at > REST_FORGOTTEN:
-            self._last = ROWS
-        if self._rested is None:
+        if not self._rested:
             return []
-        if self._rested < 0:
-            self._rested = now
-        if now - self._rested < REST_QUIET:
+        if self._rested_at is None:
+            self._rested_at = now
+        if now - self._rested_at < REST_QUIET:
             return []
+        rested = self._rested
+        self.loaded()
         who = [m for m in range(ROWS) if gd.in_party(m) and len(gd.sheet(m)) >= game.SHEET_SIZE]
-        wake = [m for m in who if HARNESS in self._knows(gd, m) and _able(gd, m)]
-        if now - self._rested < REST_SETTLES and any(_psp(gd, m) < _most(gd, m) for m in wake):
-            return []
-        self._rested = None
         out = []
         for m in who:
-            knows = self._knows(gd, m) if on and _able(gd, m) else set()
+            knows = self._knows(gd, m) if on and m in rested else set()
             lasts = False
             if FOCUS in knows:
                 c = self._check(gd, m, FOCUS, self._d20())
                 lasts = c.made
                 out.append(f"{gd.creature_name(m)} uses {FOCUS}: {c.text()} -> "
                            + (f"{focus_text(gd.kit_ids(m))} until the next rest" if lasts else "fails"))
-            old = speciesenemy.value_of(gd, m)
-            if (new := with_focus(old, lasts)) != old:
-                index, = struct.unpack_from("<H", gd.creature(m), game.CREATURE_SHEET_INDEX)
-                at = game.table_pointer(gd.guest, gd.ds, game.SHEETS_PTR) + index * game.SHEET_SIZE + speciesenemy.SHEET_VALUE
-                allow([(at, 4)])
-                gd.guest.write(at, struct.pack("<I", new))
+            self._set_focus(gd, m, lasts, allow)
             if HARNESS in knows and _most(gd, m) > 0:
                 c = self._check(gd, m, HARNESS, self._d20())
                 line = f"{gd.creature_name(m)} uses {HARNESS}: {c.text()} -> "
@@ -172,6 +164,24 @@ class Mind:
                     line += "fails"
                 out.append(line)
         return out
+
+    def off(self, gd, allow) -> None:
+        """The switch is off: nobody has a focus or PSP over the most, from a rest before it or from a save."""
+        for m in range(ROWS):
+            if not gd.in_party(m) or len(gd.sheet(m)) < game.SHEET_SIZE:
+                continue
+            self._set_focus(gd, m, False, allow)
+            if _psp(gd, m) > _most(gd, m):
+                self._give(gd, m, _most(gd, m), allow)
+
+    @staticmethod
+    def _set_focus(gd, member: int, lasts: bool, allow) -> None:
+        old = speciesenemy.value_of(gd, member)
+        if (new := with_focus(old, lasts)) != old:
+            index, = struct.unpack_from("<H", gd.creature(member), game.CREATURE_SHEET_INDEX)
+            at = game.table_pointer(gd.guest, gd.ds, game.SHEETS_PTR) + index * game.SHEET_SIZE + speciesenemy.SHEET_VALUE
+            allow([(at, 4)])
+            gd.guest.write(at, struct.pack("<I", new))
 
     def after_fight(self, gd, allow) -> List[str]:
         """Rejuvenation, for whoever has spent PSP."""

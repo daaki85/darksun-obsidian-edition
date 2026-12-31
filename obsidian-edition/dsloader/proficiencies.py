@@ -87,7 +87,6 @@ PARALYZATION = 0  # (the first of a creature's five saves)
 
 FIGHT_OVER = 2.0  # (seconds with no fight on before it is over, as nightvision's)
 LOOK_EVERY = 0.25
-ARENAS = (0x2A,)  # (Draj's arena: its waves are one fight)
 LIVING = (*game.STATUS_ABLE, 2, game.OUT_COLD)  # (stunned and out cold too)
 
 
@@ -400,6 +399,8 @@ class Proficiencies:
         if now < self._look_at and not said or loading:
             return said
         self._look_at = now + LOOK_EVERY
+        if not self.on:
+            self.mind.off(gd, allow)
         self._write(gd, at + BOWS, bytes([self.on]), allow)
         said += self._learned(gd)
         for fight_, where in ((self.next, 0), (self.now, NOW)):
@@ -472,8 +473,8 @@ class Proficiencies:
 
     def _begins(self, gd, at: int, allow) -> List[str]:
         """The helper has begun a fight: its rolls are the ones that were ready."""
-        # (the last one over, its wounds not tended yet: the next came within FIGHT_OVER. An arena's next wave is the same fight)
-        out = self._ends(gd, allow) if self.now is not None and self._over_since is not None and gd.region() not in ARENAS else []
+        # (the last one over, its wounds not tended yet: the next came within FIGHT_OVER, an arena's next wave too)
+        out = self._ends(gd, allow) if self.now is not None else []
         self.now, self.next = self.next, Fight(Dice.rolled(self._d20))
         self.enraged, self._taunted, self._reroll, self._over_since = {}, set(), 1, None
         self._wrote.pop(at + TAUNT, None)

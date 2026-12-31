@@ -18,6 +18,9 @@ Under test: branch `claude/psionicist-proficiencies`, on top of [the other class
 | Rejuvenation at level 9 | 18 PSP back, and no more than the most | The same |
 | Two rests one after the other, the second with all PSP full (after Codex's review) | One roll of each kind a rest | Not played again: the same code |
 | A level 9 gladiator dropped at VIEW CHARACTER, then a fight | No line of its checks | Not played again: the same code |
+| A rest, a quick save, then the switch off (after Codex's full review) | 60 of 50 PSP and the focus become 50 and none; on again gives nothing back | The same |
+| That save loaded with the switch off, then with it on | Off: 50 PSP, no focus. On: 60 PSP and the focus | The same |
+| Rejuvenation after a fight, with the changed end of a fight | 18 PSP back | Not played again: the same code |
 
 A most of 60 PSP on the sheet for a member given scores of 25 is the game's sum at its level-up check, not this.
 
@@ -29,6 +32,10 @@ A most of 60 PSP on the sheet for a member given scores of 25 is the game's sum 
 - `ravkeys.py effect OBJECT 69` holds a foe in the sequel. It takes the object's number, not the creature's.
 - VIEW CHARACTER in a 320x240 window: DROP is at 120,69 and its YES at 120,57 for the first place. In `fountain-user` the species enemy
   window has to be answered first, or I doesn't open the inventory.
+
+- The sequel's Alliance house (`startat.py --rav 51 8 63`) has a fire pit to rest at: the look pointer on it at game 150,96, then key 1. A 480-row
+  picture has 2.4 rows for each of the game's, so a y read off it is divided by 2.4, not 2.
+- `profdice.py` keeps quick saves when `quick_save` is on, so the switch (`$WORK/profoff`) can be tried across a real save and load.
 
 ## Dark Sun Recompiled, before its lists were made
 

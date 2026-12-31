@@ -2430,6 +2430,8 @@ class DiceLog:
     def _quick_pass(self, loading: bool, now: float) -> List[str]:
         """The quick save and quick load keys and the autosave (quicksave.py): its lines, and a word
         floating over the leader when a save is made."""
+        if self.proficient.mind.pending and not loading:
+            return []  # (a rest's rolls are made in a moment: a game saved before them would lose them)
         if self._trip is not None and self._trip.asked is not None:
             if loading:
                 self.quicksave.loaded()
