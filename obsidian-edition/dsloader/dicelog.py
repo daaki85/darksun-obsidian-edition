@@ -4237,6 +4237,9 @@ class DiceLog:
                 and (e.ss, e.bp) == (roll.ss, roll.parent_bp)
                 and e.arg(8) == roll.parent_arg(8) and e.arg(0x0E) == roll.parent_arg(0x0E)
                 and 1 <= e.raw <= p.sides):
+            if self._cure_due is not None:  # (counted as 1 until it was known: issue 2025)
+                healed, at = self._cure_due
+                self._cure_due = healed + e.raw - 1, at
             return [f"{p.line} = [{e.raw}]"]
         return [p.line + " (the kit's die)"]
 

@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Regeneration after a Lifebinder's cure** (both games, branch `claude/lifebinder-cure-regeneration`; Codex's issue #2025, 2026-12-31)
+
+- **Fixed: the dice log**: the last point that a high CON regenerated soon after a Lifebinder's cure read as the spell's again. The log had counted the
+  kit's extra die as 1, so it never matched the hit points gained with the cure (`_finish_cure`).
+
 **Keys for the pages, and W, A, S and D to walk** (both games, branch `claude/journal-and-wasd-keys`; Daaki's idea and card, 2026-12-31)
 
 - **New**: on the map **J** opens the Journal, **C** the calendar, **O** the world map and **K** the Keys page, and the same key closes it. **W**, **A**, **S** and
