@@ -905,7 +905,7 @@ who stands there, the ground and the doors.
 - **See any talk page in the talk box** (both games, [log](logs/2026-12-30-talk-letters.md)): `stagetalk.py` makes the words of a game's own
   script, with a face and replies, into the hex for `startat.py --run`. The party need not find the person.
 - **A talk face on the screen without its person** ([log](logs/2026-12-30-richer-paintings.md)): `--run` of the script that sets it (command 54h),
-  begun at that command. Escape closes the inventory; **I** opens it but doesn't always close it. A `54h` followed by `4Fh` shows the face with a
+  begun at that command. Escape closes the inventory; **I** opens and closes it. A `54h` followed by `4Fh` shows the face with a
   line; one that asks for a reply stays up, so end the run with it ([log](logs/2026-12-30-all-paintings.md)).
 - **An inventory painting of another class**: `sheetbyte.py` on the classes. The race and sex stay as loaded, and a Ranger brings the species
   enemy window at the next step (the same log).

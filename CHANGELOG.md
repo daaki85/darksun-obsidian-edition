@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**I during a load, and a cure of one point** (branch `claude/finds-after-3-0-6`; issues 2010 and 2015, from Codex's playtest of 3.0.5)
+
+- **Fixed: DSCLOG, DSCLOG2** (both games, #2010): I or U pressed while a map loads opens its screen once the map is there, but the same key didn't close it. The
+  helper went by the key it had seen on the map. It now also looks at the window in front, so I closes the inventory and U closes Use however they
+  were opened, by a click too (`MAP_KEY`). A shop is as it was.
+- **Fixed: the combat log** (both games, #2015): a cure that gave exactly 1 HP to someone with a Constitution of 20 or more read "Gerakis regenerates 1 HP (CON 22)".
+  The log now looks for what the cure's dice gave, once a cure (`DiceLog._cured`).
+
 ## Pull request #2016 ([merged 2026-12-30](https://github.com/daaki85/darksun-obsidian-edition/pull/2016))
 
 Obsidian Edition 3.0.6 ([release notes](release-notes/v3.0.6.md)).

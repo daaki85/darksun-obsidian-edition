@@ -2113,6 +2113,7 @@ class SaveTests(unittest.TestCase):
         e = [entry(raw_for(f, 8), dicelog.DICE_SITE, words(0, 0, 2, 8), words(0, 0, 0, 0x29, 0, 0, HOLD_PERSON),
                    parent_code=dicelog.SPELL_HANDLER_RETURNS[0][0]) for f in (3, 5)]
         self.assertEqual(log.describe(e[0]) + log.describe(e[1]), ["Hold Person: 2d8 = [3 + 5] +1 = 9"])
+        self.assertEqual(log._cure_due, (9, 0.0))  # (what someone's HP should now show)
 
     def test_the_partys_summons_are_not_foes(self):
         """A creature on the party's side, or the sequel's summons' (4), isn't coloured as a foe (2026-12-28)."""
@@ -2212,6 +2213,32 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.hp_changes(2.0), ["  Mountain Stalker now 32 HP (+12)"])
         struct.pack_into("<h", m, stalker, 36)
         self.assertEqual(log.hp_changes(60.0), ["  Mountain Stalker now 36 HP (+4)"])
+
+    def test_a_cure_of_one_point_is_the_cure_s(self):
+        """A Cure Light Wounds that rolls 1, or mends the last point missing, on a CON of 20 or more: the cure's, not
+        "regenerates 1 HP (CON 22)" (issue 2015); a tick right after it is the CON's still."""
+        log = make_game()
+        m, hp = log.guest.mem, 20
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        m[stalker + game.CREATURE_ABILITIES + 2] = 22
+        struct.pack_into("<h", m, stalker, hp)
+        most = 60
+        struct.pack_into("<h", m, SHEETS + STALKER * game.SHEET_SIZE + game.SHEET_MAX_HP, most)
+        log.hp_changes(0.5)
+
+        def heals(rolled, now, to):
+            if rolled:
+                log._cure_due = rolled, now
+                log._spell_until, log._spell_name = now + dicelog.SPELL_WINDOW, "Cure Light Wounds"
+            struct.pack_into("<h", m, stalker, to)
+            return log.hp_changes(now)
+
+        mends, ticks = "regains 1 HP from Cure Light Wounds", "regenerates 1 HP (CON 22)"
+        self.assertIn(mends, heals(1, 1.0, 21)[0])
+        self.assertIn(ticks, heals(None, 1.5, 22)[0])  # (the cure seen already)
+        self.assertIn(ticks, heals(5, 10.0, 23)[0])  # (a cure of 5 not there yet)
+        heals(None, 10.5, most - 1)
+        self.assertIn(mends, heals(7, 30.0, most)[0])  # (all that was missing)
 
     def test_regeneration(self):
         """A hit point back by itself, CON 20 or more (the game's own rule): said so."""

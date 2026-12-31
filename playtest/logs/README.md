@@ -1236,3 +1236,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-questions-once.md) | Questions asked twice after No (Draj), Wake's log and a caster who cast nothing, hit points back over a rest, and a lost fight's fade |
 | [2026-12-30](2026-12-30-weapon-window-pictures.md) | Where the weapon window's words stand in 3.0.5, both games, and the manual's three pictures of it taken again |
 | [2026-12-30](2026-12-30-dark-rest-and-long-messages.md) | A paid night in Wake that goes fully dark, and the inventory's long messages whole, both games on Recompiled |
+| [2026-12-31](2026-12-31-i-key-and-one-point-cures.md) | I and U pressed while a saved game loads, in both games, and a cure of one point on a Constitution of 22 |

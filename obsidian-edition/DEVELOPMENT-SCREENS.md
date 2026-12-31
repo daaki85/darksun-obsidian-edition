@@ -1769,7 +1769,9 @@ the key's letter. The same key again, the loop not run since (the screen pauses
 it), turns into Escape, which closes the screen. U on the inventory or I on USE
 goes through (the game switches screens) and moves `OVERHEAD` to it. Any other
 letter there clears it, because V, E and C lead to other screens. Escape, a digit and
-the like leave it: they shut an item's box or pick a member, with the inventory still up (#1975). The game reads a key in its keyboard interrupt (35600h:
+the like leave it: they shut an item's box or pick a member, with the inventory still up (#1975). The window in front counts too: with the
+inventory's (`WIN_INVENTORY`, 13500, but no shop's, which has the same window) I is Escape, and with USE's (`WIN_USE`, 11500) U is, however the
+screen came up. A key pressed while a map loads is kept by the game and opens its screen seconds after `OVERHEAD` was cleared (#2010). The game reads a key in its keyboard interrupt (35600h:
 a peek, `AH=1`, then the read, `AH=0`; `keys_once` mends its guard, without which a
 second key's interrupt between the two took the key and the read waited for ever), so `OVERHEAD` changes only on the read
 (`MK_READ`), and both give the same key. `PANEL_TICK` clears `OVERHEAD` when the
