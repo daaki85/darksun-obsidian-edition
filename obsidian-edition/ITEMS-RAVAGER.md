@@ -85,7 +85,7 @@ For the Staff Sling +2 look for Sureshot in Humbleton forest.
 |---|---|---|---|---|
 | ![](docs/items/wotr-chatchka-focus-heat.png) | Obsidian | Chatchka +1 | +1, Focus Heat | **Notaku** gives one for the feyr's teeth, a quest in Under Tyr. **Acar** gives one when you tell him that the psurlons' way is shut *(story)* |
 | ![](docs/items/wotr-sling-plus2.png) | Leather | Sling +2 | +2 | carried by a **Draxan** in the volcano's third level (with the Mace +2) |
-| — | Leather | Sling +1 | +1 | — (only as [a new character's first weapon](WEAPON-SPECS.md#in-wake-of-the-ravager), if the sling is their weapon spec) |
+| — | Leather | Sling +1 | +1 | — (only as [a new character's first weapon](WEAPON-SPECS.md#in-wake-of-the-ravager), if they chose the sling) |
 | ![](docs/items/wotr-darts-plus1.png) | Wooden | Darts +1 | +1 | sold by **Sureshot** in Humbleton forest |
 | ![](docs/items/wotr-javelin-plus2.png) | Obsidian | Javelin +2 | +2 | carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands |
 | ![](docs/items/wotr-javelin-lightning.png) | Obsidian | Javelin Lightning | casts Lightning Bolt on what it hits, every time. | carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands |
@@ -101,9 +101,9 @@ For the Staff Sling +2 look for Sureshot in Humbleton forest.
 
 ### By weapon spec in the sequel
 
-The kinds stand in the same order as in the [weapon window](WEAPON-SPECS.md#in-wake-of-the-ravager). Each weapon below counts as the weapon spec in whose row it stands, whatever its name is.
+The kinds stand in the same order as in the [weapon window](WEAPON-SPECS.md#in-wake-of-the-ravager). Each weapon below counts as the kind in whose row it stands, whatever its name is.
 
-| Weapon spec | Magic weapons |
+| Kind of weapon | Magic weapons |
 |---|---|
 | Long sword | Bloodletter +4 (counts as one), Metal Longsword +2, Obsidian Longsword +2, El's Drinker +2, Life Stealer +2, Metal Longsword +1, ***Agafari Sage*** +1 |
 | Club | Toothed Club +2, Beast Club +2 |
@@ -130,7 +130,7 @@ The kinds stand in the same order as in the [weapon window](WEAPON-SPECS.md#in-w
 
 ### Magic weapons by class in the sequel
 
-These are the [rules for classes and kits](ITEMS.md#magic-weapons-by-class) in Shattered Lands too. An asterisk marks the mod's own items. The Agafari Sage counts as wood, and nobody can specialise in the Net +1. For a weapon's material, see the [weapon list](#magic-weapons-in-the-sequel).
+These are the [rules for classes and kits](ITEMS.md#magic-weapons-by-class) in Shattered Lands too. An asterisk marks the mod's own items. The Agafari Sage counts as wood, and nobody can choose the Net +1 as a weapon spec. For a weapon's material, see the [weapon list](#magic-weapons-in-the-sequel).
 
 | Class | The sequel's magic weapons |
 |---|---|

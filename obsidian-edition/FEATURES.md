@@ -142,11 +142,11 @@ The first attack with [a gythka](PLAYER-GUIDE.md#gythka) each round can make the
 
 ##### Lotulis and double spear
 
-If the weapon is your weapon spec and you attack at least twice in a round, [the last attack](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal) goes to a second enemy next to you.
+If you are specialized in the weapon and attack at least twice in a round, [the last attack](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal) goes to a second enemy next to you.
 
 ##### Trikal
 
-If the trikal is your weapon spec, you can [trip an enemy](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal), who then loses a turn.
+If you are specialized in the trikal, you can [trip an enemy](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal), who then loses a turn.
 
 ##### Staff sling stinkpots
 
@@ -251,11 +251,11 @@ Before the party sleeps, [the healers use up their cures](MAGIC.md#resting). Sle
 
 ### Weapon specialization
 
-[Warriors choose the weapons they specialise in](WEAPON-SPECS.md). Fighters and gladiators hit better with those, do more damage and often attack more. Rangers get only the extra attacks.
+[Every warrior chooses a kind of weapon](WEAPON-SPECS.md). For fighters and gladiators it is a weapon spec: they hit more easily with that weapon, do more damage and often attack more. For rangers it is weapon expertise, which gives only the extra attacks. A few kits of other classes choose a weapon too.
 
 - There are 22 kinds of weapon to choose from.
 - With any other weapon, a warrior attacks at the normal rate.
-- Fighters and gladiators get [another weapon spec at level 13](WEAPON-SPECS.md#in-wake-of-the-ravager), and gladiators get more after it. **Wake of the Ravager only.**
+- Fighters and gladiators get [another weapon spec at level 13](WEAPON-SPECS.md#in-wake-of-the-ravager), and gladiators get one more every four levels after that. **Wake of the Ravager only.**
 
 ### Kits
 
@@ -599,7 +599,7 @@ When you start or load a game, [you see the whole party](PLAYING-WITH-THE-MOD.md
 
 ### The Effects screen
 
-[The Effects screen](PLAYING-WITH-THE-MOD.md#what-the-screens-show) also has your kit, your weapon specs and the charges that are left.
+[The Effects screen](PLAYING-WITH-THE-MOD.md#what-the-screens-show) also has your kit, your weapon spec or weapon expertise, and the charges that your spells have left.
 
 ### What a scroll says
 
