@@ -66,6 +66,14 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed** (Wake): its first great axe and two-handed swords weigh so little that any half-giant could hold two. Only a Brute can now, as in Shattered Lands.
 - **Dev**: `heavy_other` in both programs (DEVELOPMENT-KITS.md). DSCLOG gained shared lookups in place of repeated code, so it is 16 bytes smaller; Dark Sun Recompiled needs its lists made again.
 
+**The shadows of the arena's bone fence** (branch `claude/bone-wall-shadows`; Daaki's find, 2026-12-31)
+
+- **Fixed: moving shadows on Dark Sun Recompiled** (Shattered Lands): the arena's bone fence and rocks threw the shadow of a solid wall, and the shade drawn into
+  their pictures stayed beside it, as did some at the foot of the gallery. Light now falls between the bones, and the old shade is gone, there and on the other maps outdoors with bone fences, rocks,
+  crystals and cacti. Wake of the Ravager's pictures have no such shade.
+- **Dev**: `sunshade.py`: `THINGS_SHUT` (shut squares with a thing on them, no wall), `SHADES` (the shade in pictures, at the end of `SUNSHADE.DAT`) and
+  `PALES`, `MOVED`, `WALL_ALSO`, `THINGS_ALSO`; `tests/test_sunshade.py`. No helper changes.
+
 **A missed magic arrow, and part of a pile** (branch `claude/wake-leads-from-ward`; found by ElWardoLoco, Preserver Engine)
 
 - **Fixed** (Wake of the Ravager): a magic arrow or bolt that missed left its power ready, and the next thrown weapon or sling stone that hit cast it
