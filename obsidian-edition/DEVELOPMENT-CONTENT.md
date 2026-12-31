@@ -1983,6 +1983,9 @@ party, and only guards near him join the fight; in a fight in the pens he isn't
 on the party's side. Like the pens' defiler's, his commands come after everything of the
 game's, which keeps its place.
 
+His gem: "Where was that gem again?" is in his menu until the game's flag 32, set by script 8 as a grain pot gives the gem up. The arena's
+script 5 hides his own talk of it by the same flag.
+
 The weapon shipment: his answer to "Seen anything useful?"
 sets flag 756 (the game's flags run to 755; the Loader's 756-759 are Semyon's shipment and the champions'). Each pass in
 the pens with it set and flag 757 not, `semyon.ship` puts Thornwall on the

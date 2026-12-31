@@ -60,6 +60,7 @@ SETTLED = 779
 # word about it, and the tip is no longer asked for. (Three of the flags between the game's 755 and the Loader's 760.) Told of it, he pays
 # the party FOUND_XP, once (PAID, a free bit of the messengers' saved number, as leftovers.py's are: all
 # 808 flags are taken), and the reply is gone. A save where he has had his word before still pays once.
+GEM_FOUND = 32  # the game's flag: a grain pot has given up his gem (script 8; his arena talk stops telling of it by the same flag)
 TOLD, SHIPPED, FOUND = 756, 757, 758
 FOUND_XP = 250  # (each; what the game gives for letting him into the Alliance)
 PAID = (quests.NUMBER_COUNT + 2 * 19 + 1, 12)  # (messengers.WORD + 1; not imported: it imports this one)
@@ -242,7 +243,7 @@ def conversation(thornwall: bool = True) -> bytes:
                     "his on his belt."), ALWAYS)] + tip + [
                 ("Where was that gem again?", reply(
                     "In one of the grain pots -- the kitchen, the storage room, or near the "
-                    "fountain. I can't remember which, so check them all."), ALWAYS),
+                    "fountain. I can't remember which, so check them all."), ("expr", _flag(GEM_FOUND, 0))),
                 ("Tell me about the Alliance.", reply(
                     "One village alone can't stand against an army. Bring them together, and Draj "
                     "will learn to fear the desert. But first, you have to get out of these pens."), ALWAYS),

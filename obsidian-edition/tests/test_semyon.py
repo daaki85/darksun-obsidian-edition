@@ -37,6 +37,9 @@ class AskedOnceTests(unittest.TestCase):
         self.assertEqual(replies["Seen anything useful?"],  # (gone for good once the crate's weapon is found)
                          ("expr", ["(", "(", ("var", 0x8D, semyon.FOUND), "==", ("n", 0), ")", ")", "and",
                                    "(", ("var", 0x8E, 4), "==", ("n", 0), ")"]))
+        self.assertEqual(replies["Where was that gem again?"],  # (gone once a pot has given it up)
+                         ("expr", ["(", "(", ("var", 0x8D, semyon.GEM_FOUND), "==", ("n", 0), ")", ")", "and",
+                                   "(", ("var", 0x8E, 6), "==", ("n", 0), ")"]))
         self.assertEqual(replies["Farewell."], ("n", 1))
         plain = menu_replies(semyon.conversation(thornwall=False))  # (no Thornwall: no tip)
         self.assertNotIn("Seen anything useful?", plain)
