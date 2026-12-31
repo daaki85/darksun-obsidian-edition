@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[3.0.6](#pull-request-2016-merged-2026-12-30) (#2016), [3.0.5](#pull-request-2005-merged-2026-12-30) (#2005), [3.0.4](#pull-request-1907-merged-2026-12-29) (#1907), [3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[3.0.7](#pull-request-2026-merged-2026-12-31) (#2026), [3.0.6](#pull-request-2016-merged-2026-12-30) (#2016), [3.0.5](#pull-request-2005-merged-2026-12-30) (#2005), [3.0.4](#pull-request-1907-merged-2026-12-29) (#1907), [3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -114,6 +114,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: "Seen anything useful?" stayed in Semyon's talk in the slave pens after the quest, and he told of the weapon shipment again. The question
   goes once a party member has carried Thornwall, in a saved game too.
 - **Fixed**: "Where was that gem again?" stayed too. It goes once the gem has come out of its grain pot (Daaki's choice). [Played](playtest/logs/2026-12-31-semyon-shipment-talk.md).
+
+## Pull request #2026 ([merged 2026-12-31](https://github.com/daaki85/darksun-obsidian-edition/pull/2026))
+
+Obsidian Edition 3.0.7 ([release notes](release-notes/v3.0.7.md)).
+
+- **Fixed: Dark Sun Recompiled** (Recompiled #528, a player's report, 2026-12-30): Shattered Lands' build stopped at "unresolved reference to 'cpu_lar'" when 3.0.5 or
+  3.0.6 was put over the folder of 3.0.1 to 3.0.4. 3.0.7 is 3.0.6 with Recompiled 0.3.7 alpha, and changes nothing in the mod.
 
 ## Pull request #2016 ([merged 2026-12-30](https://github.com/daaki85/darksun-obsidian-edition/pull/2016))
 
