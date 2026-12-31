@@ -1983,6 +1983,9 @@ party, and only guards near him join the fight; in a fight in the pens he isn't
 on the party's side. Like the pens' defiler's, his commands come after everything of the
 game's, which keeps its place.
 
+His gem: "Where was that gem again?" is in his menu until the game's flag 32, set by script 8 as a grain pot gives the gem up. The arena's
+script 5 hides his own talk of it by the same flag.
+
 The weapon shipment: his answer to "Seen anything useful?"
 sets flag 756 (the game's flags run to 755; the Loader's 756-759 are Semyon's shipment and the champions'). Each pass in
 the pens with it set and flag 757 not, `semyon.ship` puts Thornwall on the
@@ -1994,14 +1997,14 @@ list (the object its +8 names), then flag 757. A Thornwall somewhere already
 (the rack's data had it from 1.2.0 to 2.13.4, so a save from then that has been
 to the pens) sets 757 with none made. Once on the rack it is the game's own,
 kept and saved as any item. Once a party member carries it (any of its three
-item lists, or a bag in one), `semyon.found` sets flag 758, and his menu has "We found what was
+item lists, or a bag in one), `semyon.found` sets flag 758: "Seen anything useful?" goes from his menu for good, and it has "We found what was
 in that crate." (shown with 756 and 758 set, and the reward not paid). It pays each member 250 XP
 (`FOUND_XP`, as much as the game gives for letting him into the Alliance), in the narration's own box (2Ah: the stone sun for
 a portrait, as the game's reward routine and the Tari chief's talk have it, `pensasks.reward`), with the reward's sound (53) just before
 it, once: bit 12 of word 239 (`semyon.PAID`, beside the [leftover items](#the-games-script-bugs)' bits, since all
 808 flags are taken) is set first, and the reply is gone after. A save where he had his word before still pays once.
 The journal's quest is open until he is told, and over once he is dead or the party has left the pens, with the weapon or without it.
-Verified: [log](../playtest/logs/2026-12-30-semyon-thornwall-reward.md). Tests: `test_semyon`, `test_quests`.
+Verified: [log](../playtest/logs/2026-12-30-semyon-thornwall-reward.md), and [the question gone after it](../playtest/logs/2026-12-31-semyon-shipment-talk.md). Tests: `test_semyon`, `test_quests`.
 
 ## What Dinos and the Trustee say about them
 

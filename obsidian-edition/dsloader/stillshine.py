@@ -8,20 +8,23 @@ areas' own items (areaitems.prepare). Each gets a few cycled dots (icons.glint's
 livelier shine of Recompiled from them.
 
 An item is told by its records: every one of its object's must be magic (a plus or a power), so the Loader's items that
-borrow a plain thing's object are left to icons.which. A picture a plain thing shows too (Shattered Lands' messages look as its
+borrow a plain thing's object are left to icons.which. Celgor's scrolls have an object each and no record in the file
+(kalzith.scroll makes them when he sells), so they are named here (CELGORS). A picture a plain thing shows too (Shattered Lands' messages look as its
 spell scrolls, a plain Helm as the Helm +1) stays still, and the magic ones get a copy of it (OWN)."""
 
 import collections
 import struct
 from typing import Dict, List, Optional, Sequence, Set
 
-from . import dataitems, gff, icons
+from . import dataitems, gff, icons, kalzith
 
 LEAST = 3  # (dots: fewer is a glint too small to see, as ravicons.SHINE_LEAST)
 FIRE, GREEN, VIOLET, BLUE = range(4)  # (spritegear.GLOWS' order)
 SCROLLS = {False: 96, True: 77}  # (the item types)
 SCROLL_ENDS = {False: frozenset((53, 57)), True: frozenset((157, 244))}  # (of its rods: teal and pale)
 PSIONIC_RINGS = 99
+CELGORS = tuple(first + k for first in (kalzith.SCROLL_OBJECT, kalzith.OLD_SCROLL_OBJECT)
+                for k in range(len(kalzith.SCROLLS)))  # (Shattered Lands' alone)
 # doors, walls and other scenery, whose "power" is a lock's or a trap's
 LEFT = {False: frozenset((23, 103, 114, 9999)), True: frozenset((41, 50))}
 MUNDANE = {False: frozenset(), True: frozenset((30042,))}  # (the Grappling hook: its power is only that it can be used)
@@ -97,6 +100,8 @@ def magic_objects(objects: gff.Chunks, sequel: bool) -> Dict[int, int]:
                 out[obj] = item
             else:
                 plain.add(obj)
+    if not sequel:
+        out.update((obj, SCROLLS[False]) for obj in CELGORS if ("OJFF", obj) in objects)
     return {obj: item for obj, item in out.items() if obj not in plain | MUNDANE[sequel]}
 
 
