@@ -120,7 +120,7 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed**: floaters, wall-walkers and the horrors' bites paralyse, giants throw rocks, the wood golem casts and only magic
   weapons hurt it, obsidian golems smash their fists, Ssurran leaders and the shaman cast. Silt runners come twelve strong.
 - **Changed**: the three silt horrors, the silt spawn, the razorwing, the wall-walker and the wood and obsidian golems are drawn new after the books'
-  pictures, with 27 to 60 colors each (10 to 28 before) and six pictures to a blow. On Dark Sun Recompiled they go on moving while they stand.
+  pictures, with 27 to 60 colors each (11 to 29 before) and six pictures to a blow. On Dark Sun Recompiled they go on moving while they stand.
 
 **At night the street stays dark round a lit house** (branch `claude/street-dark-from-indoors`)
 

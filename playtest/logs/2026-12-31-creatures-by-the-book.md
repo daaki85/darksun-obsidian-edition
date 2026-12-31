@@ -76,7 +76,7 @@ at 1920x1080, 15 pictures a second, 45 seconds each, on their maps (230 hit poin
 
 - **The red horror lies low and long**: the great gilled shell with its eyes on stalks behind, two joints, a long snout with the beak in
   front, the arms under it. From the side its arms first hid the joints and the snout; they start lower now.
-- **Colours in a standing picture**: 27 to 60 (10 to 28 before). Shattered Lands' monsters have 8 (Dark Spider) to 47 (Dune Reaper).
+- **Colours in a standing picture**: 27 to 60 (11 to 29 before). Shattered Lands' monsters have 8 (Dark Spider) to 47 (Dune Reaper).
 - **A blow has six pictures** (three before): gather, highest, on the way, hit, past the foe, back. The waits differ by creature (`isles.BLOWS`): a
   golem gathers long, a razorwing hardly.
 - **Idle movements are drawn** (`idledrawn.py`), six or seven pictures a side, not made by moving a standing picture's dots.
@@ -84,8 +84,11 @@ at 1920x1080, 15 pictures a second, 45 seconds each, on their maps (230 hit poin
   like a fault (half of it black, when the picture was taken between two draws). Check a stock foe in the same film first.
 - **A straight edge reads as a cut picture**: the razorwing's wings ended in a straight line from finger to finger and looked cropped. The
   web hangs in bows now.
-- **Thin legs all in one colour hide the body**: the wall-walker's far legs are dark now, the near ones pale.
-- **Where to film**: silt spawn, Curse Ruins from (47, 60) with a walk west; red horror, there from (80, 60), east; black horrors, there from
+- **Thin legs all in one colour hide the body**: the wall-walker's far legs are dark now, the near ones pale, and its body is dark with a rust red
+  belly, or it was lost on the tunnel's grey stones.
+- **The red horror's shadow jumped** in its first seconds on Recompiled: the program lent it the shadow of the known picture nearest in number,
+  a front view's under a creature standing sideways. It lends the one nearest in size now (`runtime/wide_shadows.h` there).
+- **Where to film**: silt spawn, Curse Ruins from (47, 60) with a walk west; red horror, there from (88, 65), east, with a click at 780, 400; black horrors, there from
   (60, 65); white horror, Giants' Isle from (101, 38), east; razorwing, Cliff from (62, 46), east, by night (`gameclock.py 11` once the
   fight has begun); obsidian golem, Draj's pyramid from (58, 44), south; wall-walkers, Collapsed Tunnel from (33, 52).
 - **Stand the party some way off**: beside the pack, everybody stands on one heap, and nobody can see a crawl or a walk.
