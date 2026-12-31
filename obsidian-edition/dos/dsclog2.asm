@@ -5619,8 +5619,6 @@ kit_cast_level:
         mov ax, [bp + 6]
         call fighter_creature
         jc .out
-        cmp ax, 3
-        ja .out                     ; (not a party member)
         mov bx, [bp + 8]
         cmp bx, PRIEST_FIRST
         jb .wizard
@@ -5639,6 +5637,8 @@ kit_cast_level:
         cmp bx, PRIEST_END
         jae .out
 .new_priest:
+        cmp ax, 3
+        ja .out                     ; (not a party member: a wizard's Arcanist only, npckits.py)
         call fire_sun               ; (a fire cleric's 1 more in the sun, whatever the kits rule: DAY AND NIGHT)
         test word [cs:rules_hi], RULE_HI_KITS
         jz .out
@@ -5861,7 +5861,7 @@ cell_more:
 ;   the rule, the dice's sum (ENL_DICE, ENL_ROLL's, Enlarge's after ENL_SITE) added again for each time
 ;   past the first, only on the round's first attack ([BP-16h] the attacks so far, SL's [BP-14h]; a miss,
 ;   [BP-4] 0, none); else the game's. Either way, with the kits (RULE_HI_KITS), an Assassin's multiplier
-;   one more (x3 to x6: SL's STAB_TIMES, kits.backstab_times; the attacker [BP+0Eh], a party member).
+;   one more (x3 to x6: SL's STAB_TIMES, kits.backstab_times; the attacker [BP+0Eh], a foe too).
 RULE_HI_ENLARGE equ 512
 enl_dice  dw 0
 enl_known db 0
@@ -5923,11 +5923,9 @@ stab_times:
         call tail_call
         test word [cs:rules_hi], RULE_HI_KITS
         jz .rule
-        cmp word [bp + 0x0E], 3
-        ja .rule                        ; (not a party member)
         push ax
         mov ax, [bp + 0x0E]
-        call cr_is
+        call cr_is                      ; (anybody's sheet: npckits.py's people too)
         db KIT_ASSASSIN
         pop ax
         jne .rule
@@ -18207,9 +18205,9 @@ kit_at:
         cmp ch, [cs:di + multi_count - MULTI_FIRST]
         jae .none
         jmp .kit
-.class: movzx di, byte [es:bx + di + SH_CLASSES]  ; (its class, 1-17)
+.class: movzx di, byte [es:bx + di + SH_CLASSES]  ; (its class, 1-19: KIT_CLASS_OF)
         dec di
-        cmp di, 16
+        cmp di, 18
         ja .none
         mov cl, [cs:di + kit_class_of]
 .kit:   shl cl, 2
@@ -18344,7 +18342,8 @@ multi_table db 3
             dw (1 << 2) | (1 << 3)      ; mul druid/fighter: Wild Fury
             db 0
 multi_count  db 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1
-kit_class_of db 1, 1, 1, 1, 2, 2, 2, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8   ; (a sheet's class, 1-17: the creation screen's)
+kit_class_of db 1, 1, 1, 1, 2, 2, 2, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8, 5, 1 ; (a sheet's class, 1-17: the creation screen's;
+        ; the foes' defiler, 18, has a preserver's kits and the templar, 19, a cleric's: npckits.py)
 multi_same   db 1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0   ; (the sheet being made's classes, 1-8)
 
 ; KIT_SHEET: ES:BX the sheet of creature AX (its record's +4). KIT_SHEET_AX: of sheet number AX.
@@ -34150,7 +34149,7 @@ pick_text times PICK_SIZE db 0          ; (PICK_OFF's)
 ;   5D1FEh before it), where the attack asks whether the weapon (item [BP+12h], ES:BX) casts a spell (its
 ;   +10h, the spell + 1) and, with none and nothing in the quiver's (308h:[7]), leaves (5D2F5h). A
 ;   Poisoner's (KIT_POISONER awake, RULE_HI_KITS) first melee hit in a fight ([BP+16h] 1: not a shot or a
-;   throw) with each hand's weapon (POISON_USED: bit N party member N's main hand, N + 4 its off hand, the
+;   throw) with each hand's weapon (POISON_USED: bit N party member N's main hand, N + 4 its off hand, a foe's 8 more, the
 ;   item's slot +13h POISON_OFF_SLOT; cleared at a fight's first round, ACID_ROUND, as a dose is used up)
 ;   is answered "a spell" (ZF clear) and PZ_ARMED set: PLAIN_ARROW (5D248h) then makes the hit's spell the
 ;   monsters' poison, RAV_POISON_POWER (273, the sequel's "poison (10 damage)", SL's power 176 by its
@@ -34191,12 +34190,15 @@ poison_hit:
         cmp word [bp + 0x16], 1
         jne .none                       ; (a shot or a throw)
         mov ax, [bp + 0x0E]
-        cmp ax, 3
-        ja .none                        ; (not a party member)
         call cr_is
         db KIT_POISONER
         jne .none
         mov cx, ax
+        cmp ax, 3
+        jbe .party
+        and cx, 3                       ; (anybody else, npckits.py's Runner: bits 8-11, the off hand's 12-15)
+        or cl, 8
+.party:
         cmp byte [es:bx + ITEM_SLOT], POISON_OFF_SLOT
         jne .hand
         add cx, 4

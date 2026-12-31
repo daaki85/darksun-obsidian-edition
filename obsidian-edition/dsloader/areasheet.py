@@ -152,13 +152,27 @@ def like(records, rav, changes, stock):
 
 def has_own(changes):
     """Whether CHANGES make a character sheet of their own, not just another name or other current values."""
-    return "like" in changes or any(k != "name" and FIELDS[k].sheet for k in changes)
+    return bool(changes.keys() & {"like", "specs"}) or any(k != "name" and FIELDS[k].sheet for k in changes if k in FIELDS)
+
+
+def with_specs(records, rav, names):
+    """The records with the weapon specs NAMES (specialize.KINDS'), none with a fighter's mastery (npckits.py)."""
+    from . import npckits, specialize
+    if not isinstance(names, list) or len(set(map(str, names))) != len(names) or any(n not in specialize.KINDS for n in names):
+        raise ValueError("Weapon specs are a list of different weapon kinds")
+    if rav:
+        raise ValueError("Only Shattered Lands' maps give their people weapon specs")
+    sheet = bytearray(records[1].data)
+    new = npckits.spec_bytes(names, 9 in classes(read(records, rav)), rav)
+    sheet[game.SPEC_SLOTS:game.SPEC_SLOTS+len(new)] = new
+    return [records[0], records[1]._replace(data=bytes(sheet)), *records[2:]]
 
 
 def apply(records, rav, changes, stock=None):
-    if not isinstance(changes, dict) or changes.keys() - FIELDS.keys() - {"name", "like"}:
+    if not isinstance(changes, dict) or changes.keys() - FIELDS.keys() - {"name", "like", "specs"}:
         raise ValueError("Unknown sheet field")
     records[:], changes = like(records, rav, changes, stock)
+    specs = changes.pop("specs", None)
     values = read(records, rav)
     if changes.keys() - values.keys():
         raise ValueError("Separate resistance classes are only available in Wake")
@@ -187,7 +201,7 @@ def apply(records, rav, changes, stock=None):
                 if changes[name]:
                     raise ValueError(f"No separate {name} for these classes")
                 continue
-            group = kitpages.sheet_group(sheet) or kitpages.CREATION_CLASS.get(values[f"class {i+1}"])
+            group = kitpages.sheet_group(sheet) or kitpages.KIT_CLASS.get(values[f"class {i+1}"])
             choices = kitpages.KITS.get(group, ())
             if changes[name] > len(choices):
                 raise ValueError(f"{name} {changes[name]} is unavailable for these classes. "
@@ -203,6 +217,8 @@ def apply(records, rav, changes, stock=None):
             raise ValueError(f"{key} exceeds its maximum")
     for i, buf in enumerate(buffers):
         records[i] = records[i]._replace(data=bytes(buf))
+    if specs is not None:
+        records[:] = with_specs(records, rav, specs)
 
 
 def derived(values):
@@ -234,7 +250,7 @@ def dialog(editor, actor, chunk):
     from . import areacasts, areaeditspells, editormenu
     records, _ = dataitems.records(chunk)
     rav = editor.stock.game == "wotr"
-    lent = {k: v for k, v in actor.get("sheet", {}).items() if k == "like"}
+    lent = {k: v for k, v in actor.get("sheet", {}).items() if k in ("like", "specs")}
     records, _ = like(records, rav, lent, editor.stock)
     original = read(records, rav)
     menu = editor.menu

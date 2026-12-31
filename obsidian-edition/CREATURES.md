@@ -39,7 +39,7 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | Figure | Creature | Race | Size | Cahulaks can tangle it | Carries |
 |---|---|---|---|---|---|
 | ![](docs/creatures/announcer-human.png) | Announcer | human | M | yes | Bone Dagger, Ring ×2, Scroll (Stoneskin), Gem ×3 |
-| ![](docs/creatures/arant-human.png) | Arant | human | M | yes | Obsidian Long Sword, Bow, Arrows ×48, Bone Cahulaks +1, Brigandine Armor (chest), Grey's Scale +2 (arms, legs) |
+| ![](docs/creatures/arant-human.png) | Arant | human | M | yes | Obsidian Long Sword, Bow, Arrows ×48, Greenbright +2, Bone Cahulaks +1, Brigandine Armor (chest), Wooden Shield, Grey's Scale +2 (arms, legs) |
 | ![](docs/creatures/arants-guard-human.png) | Arant's Guard | human | M | yes | Bone Long Sword, Bow, Arrows ×48, Leather Armor (chest, arms); some also: Double Spear +2 |
 | ![](docs/creatures/arena-guard-human.png) | Arena Guard | human | M | yes | Obsidian Long Sword, Bow, Arrows ×24, Leather Armor (chest, arms) |
 | ![](docs/creatures/armor-merchant-human.png) | Armor Merchant | human | M | yes | Leather Armor (chest ×2, arms ×2, legs ×2), Ring Armor (chest ×2, arms ×2, legs), Leather Helm ×2, Chain Armor (legs), Brigandine Armor (chest, arms, legs), Cloak ×2, Hooded Lantern, Torch |
@@ -47,9 +47,9 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | ![](docs/creatures/balkazar-human.png) | Balkazar | human | M | yes | Balk's Staff +1, Stone Dagger, Bracers of Defense (AC 4), Banana ×2, Lemon |
 | ![](docs/creatures/balkazars-image-human.png) | Balkazar's Image | human | M | yes | Quarterstaff |
 | ![](docs/creatures/bowyer-human.png) | Bowyer | human | M | yes | Bow ×2, Staff Sling ×2, Arrows ×48, Sling ×2, Chatkcha ×2, Javelin, Darts, Dunesong +1, Hooded Lantern, Torch |
-| ![](docs/creatures/caravan-guard-elf.png) | Caravan Guard | elf | M | yes | Bone Long Sword, Arrows ×24, Bow, Leather Armor (chest, arms); some also: another Leather Armor (chest) |
+| ![](docs/creatures/caravan-guard-elf.png) | Caravan Guard | elf | M | yes | Bone Long Sword, Arrows ×24, Bow, Leather Armor (chest, arms), Leather Shield; some also: another Leather Armor (chest) |
 | ![](docs/creatures/caravan-master-elf.png) | Caravan Master | elf | M | yes | Obsidian Long Sword, Brigandine Armor (chest, arms, legs), Leather Shield |
-| ![](docs/creatures/castle-guard-human.png) | Castle Guard | human | M | yes | Bone Long Sword, Bow, Arrows ×24, Leather Armor (chest, arms) |
+| ![](docs/creatures/castle-guard-human.png) | Castle Guard | human | M | yes | Bone Long Sword, Bow, Arrows ×24, Leather Armor (chest, arms), Leather Shield |
 | ![](docs/creatures/chaero-human.png) | Chaero | human | M | yes | Bone Long Sword, Obsidian Short Sword, Leather Armor (chest, arms) |
 | ![](docs/creatures/chahl-mul.png) | Chahl | mul | M | yes | Obsidian Long Sword ×2, Brigandine Armor (chest, arms, legs) |
 | ![](docs/creatures/chaya-human.png) | Chaya | human | M | yes | Obsidian Long Sword, Sling +2, Brigandine Armor (chest, arms, legs), Wooden Shield, Psionic scroll (Animal Affinity), Lime |
@@ -57,7 +57,7 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | ![](docs/creatures/churrr-human.png) | Churrr | human | M | yes | Club, Gutterknot +1, Leather Armor (chest, arms, legs) |
 | ![](docs/creatures/council-member-human.png) | Council Member | human | M | yes | Obsidian Long Sword, Leather Armor (chest, legs) |
 | ![](docs/creatures/dag-prisoner-human.png) | Dag Prisoner | human | M | yes | nothing |
-| ![](docs/creatures/dagger-human.png) | Dagger | human | M | yes | Obsidian Lotulis +1, Leather Armor (chest, arms) |
+| ![](docs/creatures/dagger-human.png) | Dagger | human | M | yes | Obsidian Lotulis +1, Leather Armor (chest, arms), Boots of Speed |
 | ![](docs/creatures/dagolar-human.png) | Dagolar | human | M | yes | Quarterstaff, Lemon; some also: Dag's Dagger +3, Stone Dagger, Bracers of Defense (AC 5), Living Cloak, Hound Necklace, Dagolar's Wand, Grapes, another Lemon |
 | ![](docs/creatures/dagolar-guard-human.png) | Dagolar Guard | human | M | yes | Bone Long Sword, Leather Armor (chest, arms), Boots, Hound Necklace |
 | ![](docs/creatures/dakaren-human.png) | Dakaren | human | M | yes | Quarterstaff, Bone Great Sword +1, Shimmer Armor +3, Pear, Banana, Statue Piece |
@@ -74,7 +74,7 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | ![](docs/creatures/father-garyn-human.png) | Father Garyn | human | M | yes | Quarterstaff, Brigandine Armor (chest) |
 | ![](docs/creatures/gilal-human.png) | Gilal | human | M | yes | nothing |
 | ![](docs/creatures/gladiator-human.png) | Gladiator | human | M | yes | some: Bone Axe, Double Spear, Trikal, Brigandine Armor (arms), Leather Armor (chest) |
-| ![](docs/creatures/guard-human.png) | Guard (the towns' and camps' guards) | human | M | yes | Leather Armor (chest); some also: Obsidian Long Sword, Arrows ×24, Bow, Bone Long Sword, Double Spear +1, Metal Lotulis +2, Leather Armor (arms) |
+| ![](docs/creatures/guard-human.png) | Guard (the towns' and camps' guards) | human | M | yes | Leather Armor (chest); some also: Obsidian Long Sword, Arrows ×24, Bow, Bone Long Sword, Double Spear +1, Metal Lotulis +2, Leather Armor (arms), Leather Shield |
 | ![](docs/creatures/guard-half-giant.png) | Guard (the slave pens' half-giants) | half-giant | H | no: too big (a half-giant) | Club ×2 |
 | ![](docs/creatures/guardian-thri-kreen.png) | Guardian | thri-kreen | L | no: too big | Chatkcha +1, Gythka, Chitinward Arms |
 | ![](docs/creatures/hermit-human.png) | Hermit | human | M | yes | Quarterstaff, Nightsliver +2, Iron Necklace |
@@ -92,7 +92,7 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | ![](docs/creatures/kurzak-human.png) | Kurzak | human | M | yes | Obsidian Long Sword, Shadowseeker +1, Leather Armor (chest, arms), Leather Helm, Slave pen key |
 | ![](docs/creatures/larissa-elf.png) | Larissa | elf | M | yes | nothing |
 | ![](docs/creatures/lazy-guard-human.png) | Lazy guard | human | M | yes | Bone Long Sword, Bow, Arrows ×48, Leather Armor (chest, arms) |
-| ![](docs/creatures/legcrusher-half-giant.png) | Legcrusher | half-giant | H | no: too big (a half-giant) | Bone Polearm, Inixhide +1 |
+| ![](docs/creatures/legcrusher-half-giant.png) | Legcrusher | half-giant | H | no: too big (a half-giant) | Bone Polearm, Inixhide +1, Leather Shield |
 | ![](docs/creatures/linara-human.png) | Linara | human | M | yes | Stone Dagger |
 | ![](docs/creatures/low-warren-thug-human.png) | Low Warren Thug | human | M | yes | Club, Leather Armor (chest) |
 | ![](docs/creatures/loweman-human.png) | Loweman | human | M | yes | nothing |
@@ -124,17 +124,17 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | ![](docs/creatures/serf-human.png) | Serf | human | M | yes | some: Pear, Grapes ×2, Lemon, Corn, Gem |
 | ![](docs/creatures/skull-guardian-human.png) | Skull Guardian | human | M | yes | Club, Leather Armor (chest, legs), Bone Crank |
 | ![](docs/creatures/slave-human.png) | Slave (the elven slavers' captives, and others) | human | M | yes | nothing |
-| ![](docs/creatures/slave-hunter-human.png) | Slave Hunter | human | M | yes | Darts, Bone Long Sword, Leather Armor (chest) |
+| ![](docs/creatures/slave-hunter-human.png) | Slave Hunter | human | M | yes | Bone Long Sword, Leather Armor (chest) |
 | ![](docs/creatures/slaver-guard-human.png) | Slaver Guard | human | M | yes | Arrows ×24, Bow, Leather Armor (chest, arms); some also: Metal Axe, Bone Long Sword, Trikal +1 |
 | ![](docs/creatures/tara-human.png) | Tara | human | M | yes | nothing |
 | ![](docs/creatures/tari-human.png) | Tari | human | S | yes | Club, Leather Armor (chest); some also: Obsidian Mace, Bone Axe |
-| ![](docs/creatures/templar-human.png) | Templar | human | M | yes | some: Bone Long Sword, Searing Blade +2, Bloodwrath +1, Bone Mace, Metal Mace, Glasshewer +2, Stone Lotulis, Drake Shield +1, Scale Armor (chest), Brigandine Armor (chest, arms, legs), Leather Shield, Wooden Shield, Chain Armor (arms), Guava ×4, Grapes, Slave pen key, Pear |
+| ![](docs/creatures/templar-human.png) | Templar | human | M | yes | some: Bone Long Sword, Searing Blade +2, Bloodwrath +1, Bone Mace, Metal Mace, Glasshewer +2, Stone Lotulis, Drake Shield +1, Scale Armor (chest), Brigandine Armor (chest, arms, legs), Leather Shield, Wooden Shield, Chain Armor (arms), Ring of Protection +1, Guava ×4, Grapes, Slave pen key, Pear |
 | ![](docs/creatures/thrikreen-thri-kreen.png) | Thrikreen | thri-kreen | L | no: too big | some: Skycutter +2, Chitinward Legs |
 | ![](docs/creatures/tied-up-prisoner-human.png) | Tied-up Prisoner | human | M | yes | nothing |
 | ![](docs/creatures/tobrian-elf.png) | Tobrian | elf | M | yes | Stone Dagger, Metal Dagger, Leather Armor (chest, arms) |
 | ![](docs/creatures/tohr-kreen-thri-kreen.png) | Tohr-kreen | thri-kreen | L | no: too big | Gythka |
 | ![](docs/creatures/toonuu-human.png) | Toonuu | human | M | yes | nothing |
-| ![](docs/creatures/troop-leader-human.png) | Troop Leader | human | M | yes | Quarterstaff, Necklace, Girdle of Back Defense, Guava, Lemon |
+| ![](docs/creatures/troop-leader-human.png) | Troop Leader | human | M | yes | Quarterstaff, Linebreaker +2, Necklace, Girdle of Back Defense, Guava, Lemon |
 | ![](docs/creatures/trustee-human.png) | Trustee | human | M | yes | Club, Slave pen key |
 | ![](docs/creatures/uskuye-human.png) | Uskuye | human | M | yes | Metal Long Sword, Obsidian Long Sword, Scale Armor (chest, arms, legs), Boots |
 | ![](docs/creatures/uzoma-human.png) | Uzoma | human | M | yes | Bow, Arrows ×24, Metal Axe, Emberlash +1, Brigandine Armor (arms), Ring Armor (chest) |
@@ -493,7 +493,7 @@ Some of them turn up late, or only for a while:
 | ![](docs/creatures/ravager/thug-human.png) | Thug | human | M | yes | redrawn | Club ×2, Leather Armor (chest, arms, legs), Coins |
 | ![](docs/creatures/ravager/tyrian-soldier-mul.png) | Tyrian Soldier | mul | M | yes | redrawn | Metal Axe; some also: another Metal Axe, Scale Armor (chest, arms, legs), Brigandine Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/ulbin-halfling.png) | Ulbin | halfling | S | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/va-guard-human.png) | VA Guard | human | M | yes | redrawn | Bow, Arrows +1 ×12, Metal Long Sword +1, Ring Armor (chest, arms, legs) |
+| ![](docs/creatures/ravager/va-guard-human.png) | VA Guard | human | M | yes | redrawn | Bow, Arrows +1 ×12, Metal Long Sword +1, Ring Armor (chest, arms, legs), Leather Shield |
 | ![](docs/creatures/ravager/va-member-human.png) | VA Member | human | M | yes | redrawn | Quarterstaff, Bracers of Defense (AC 9) |
 | ![](docs/creatures/ravager/va-member-elf.png) | VA Member | elf | M | yes | redrawn | Quarterstaff, Bracers of Defense (AC 9) |
 | ![](docs/creatures/ravager/victim-human.png) | Victim | human | M | yes | redrawn | nothing |

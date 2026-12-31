@@ -31,6 +31,7 @@ kits by class, see [Characters](CHARACTERS.md#kits).
 - [Past 13th level](#past-13th-level)
 - [In Wake of the Ravager](#in-wake-of-the-ravager)
 - [Changing class](#changing-class)
+- [The people you meet](#the-people-you-meet)
 - [Kits that rule out classes and each
   other](#kits-that-rule-out-classes-and-each-other)
 
@@ -609,6 +610,27 @@ time. Once the old class is back, you can use the weapons it chose, even if the 
 count.
 
 ![The KIT menu after DUAL for a human with no kit yet: a preserver turned thief, offered Swashbuckler and Assassin (not the Shinobi)](docs/dual-kit-menu.png)
+
+## The people you meet
+
+With **Kits** on, many of the people you meet have kits, weapon specs and weapon expertise by the same rules as you. A templar
+takes a cleric's kit and a defiler a preserver's. The table names some of them.
+
+| Kit | In Shattered Lands | In Wake of the Ravager |
+|---|---|---|
+| Myrmidon | Legcrusher and the pens' half-giant Guards, Drajian Guards, Jaguar Warriors, Elite Guards, the Army Commander | |
+| Sentinel | the guards of the caravan, the castle and Teaquetzl, the Elven Leader, the Wyvern Master | the Veiled Alliance's guards |
+| Ravager | Kurzak, Slave Hunters, Hototo, Dagger, Wild Muls | |
+| Arena Champion, Twin-blade | Chaya; Scar and Merzol | |
+| Brute | | the half-giant Draxan, gladiators with a lotulis |
+| Swashbuckler, Assassin, Poisoner | Lt. Kwerin, Ydris; Hired Knives | thieves; the Runner |
+| Crusader | templars, the Rogue Shaman | templars who carry a weapon |
+| Arcanist | defilers | defilers, the Veiled Alliance's mages |
+
+Only fighters who stand out as leaders, such as Kurzak or El, have mastery. Everyone else stops at the weapon spec.
+
+- In Shattered Lands, leaders, soldiers, guards and other armed bands also have higher STR, DEX and CON than before, and more hit points.
+- In a saved game, the people of a place you have already visited stay as they were.
 
 ## Kits that rule out classes and each other
 

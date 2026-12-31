@@ -7089,13 +7089,13 @@ class KitTests(unittest.TestCase):
 
     def test_assassin_backstab(self):
         """STAB_TIMES (an INT handler, AX the game's multiplier, [BP-4] the damage, [BP+0Eh] the
-        attacker): an Assassin's (a thief, its second kit) one more; another kit's, a creature not of
-        the party, or the kits off, the game's (kits.backstab_times)."""
+        attacker): an Assassin's (a thief, its second kit) one more, a foe's too; another kit's, or the
+        kits off, the game's (kits.backstab_times)."""
         import re
         from dsloader import kits
-        at = re.search(rb"\x83\x7e\x0e\x03\x77.\x50\x8b\x46\x0e\xe8", self.image, re.S).start()
+        at = re.search(rb"\x50\x8b\x46\x0e\xe8.." + bytes([kits.ASSASSIN]) + rb"\x58\x75", self.image, re.S).start()
         handler = self.image[at:at + 12].hex()
-        for rules, kit, index, want in ((game.RULE_KITS, 2, 2, 4), (game.RULE_KITS, 1, 2, 3), (game.RULE_KITS, 2, 5, 3),
+        for rules, kit, index, want in ((game.RULE_KITS, 2, 2, 4), (game.RULE_KITS, 1, 2, 3), (game.RULE_KITS, 2, 5, 4),
                                         (0, 2, 2, 3)):
             with self.subTest(rules=rules, kit=kit, index=index):
                 self.rules(rules)
@@ -8143,14 +8143,13 @@ class KitTests(unittest.TestCase):
                     self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), 0x1111)
 
     def test_arc_level(self):
-        """PROBE_SPELL_LEVEL's ARC_LEVEL: an Arcanist's (preserver kit 3, a party member) wizard
+        """PROBE_SPELL_LEVEL's ARC_LEVEL: an Arcanist's (preserver kit 3, a foe's too) wizard
         spells a level higher for their duration and damage, the new wizard spells (196-201) too
-        (kits.arc_level); priest spells, another preserver's and anyone's not in the party as they
-        are."""
+        (kits.arc_level); priest spells and another preserver's as they are."""
         from dsloader import kits
         from dsloader.gamepatch import VEC_SPELL_LEVEL
         self.rules(game.RULE_KITS)
-        for kit, index, kid in ((3, 2, kits.ARCANIST), (1, 2, 0), (0, 2, 0), (3, 5, 0)):
+        for kit, index, kid in ((3, 2, kits.ARCANIST), (1, 2, 0), (0, 2, 0), (3, 5, kits.ARCANIST)):
             self.creature(11, kit, index=index, level=5)
             things = ((self.DS + 0x3972 - 0x4356) & 0xFFFF) * 16 + 0xC36
             self.mu.mem_write(things + 7 * 3, struct.pack("<Bh", 2, index))

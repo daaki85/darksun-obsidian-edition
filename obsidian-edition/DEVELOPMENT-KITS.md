@@ -13,6 +13,7 @@ DSCLOG and what the Loader reads and writes. The player's page is [Kits](KITS.md
 - [Shapeshift and the druid kits](#shapeshift-and-the-druid-kits)
 - [Spell arrows](#spell-arrows)
 - [Kits in Wake of the Ravager](#kits-in-wake-of-the-ravager)
+- [The people's kits](#the-peoples-kits)
 - [How they're checked](#how-theyre-checked)
 
 ## The kits
@@ -314,7 +315,7 @@ emulated tests hold DSCLOG to it. Each effect, the kits that have it, and where 
   57621h), and a marked character can't choose a spell on the USE screen (892F3h, 55898h) and has a
   queued one dropped (8991Bh): `PROBE_HIT_ROUND` (`INT ADh`, new) doesn't mark a Battle Mage.
 - **A wizard spell cast a level higher.** Arcanist (its preserver spells' duration and damage, the
-  new wizard spells too; not the spell levels it may cast). Where: `PROBE_SPELL_LEVEL`'s `ARC_LEVEL`
+  new wizard spells too; not the spell levels it may cast; anybody's sheet, a defiler's too). Where: `PROBE_SPELL_LEVEL`'s `ARC_LEVEL`
   (`kits.arc_level`), as the Spirit Caller's `SKY_LEVEL`. (Vectors 93h-96h are free.)
 - **THAC0.** Scholar (1 worse). Swashbuckler, Crusader, Battle Mage, Mind Warrior: a warrior's (21
   less the kit's level, where better) with the kit's chosen weapon spec alone (without weapon
@@ -909,6 +910,24 @@ for its own cleric class). The new spells' bits at `+3Fh` (3-7; the kit byte's t
 are bits a member (selector 320h:39Ch) that 6260Ah reads for spells below 73h, and the six are
 numbered past the game's records (320-325), so DSCLOG2's NEW SPELLS answers for them from those bits
 ([the new spells in the sequel](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)).
+
+## The people's kits
+
+([In the manual](KITS.md#the-people-you-meet).) `npckits.py` gives the people of both games their classes, weapon specs, kits, scores and hit points
+(Daaki's, 2026-12-31), in the Loader's copies of SEGOBJEX.GFF (`icons.new_chunks`) and OBJEX.GFF (`ravager.objects_fixed`), after all else that
+changes a person's record. The helpers read a kit and a spec from the sheet of whoever attacks or is attacked, so the bytes are enough for most.
+
+- **Bytes alone:** Myrmidon, Sentinel, Ravager, Arena Champion, Twin-blade, Brute, Swashbuckler, Crusader, and mastery.
+- **Opened to anybody's sheet in the helpers:** Assassin (`STAB_TIMES`), Arcanist (`ARC_LEVEL`, `KIT_CAST_LEVEL`) and the sequel's Poisoner
+  (`POISON_HIT`: a person's bits in `POISON_USED` are 8 + the creature's number's low two bits, + 4 for the off hand).
+- **Classes 18 and 19**, the foes' defiler and templar, take a preserver's and a cleric's kits: `KIT_CLASS_OF`, `kitpages.KIT_CLASS`.
+- **The party's alone still:** the priest kits' casting levels, Battle Dancer, Wild Fighting, the proficiencies.
+- **Sheets are few**: a map has twelve for everybody outside the party ([Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show)), so people share
+  one in groups. `test_npckits.py` counts them on every map.
+  Whoever comes first gives them all its sheet, so `npckits._apart` compares the finished ones and gives a word to those who no longer match.
+- **Wake's lists**: a person there wears what is in the list with header flags 16 (`ravgear.WORN`), a shield last; `people.py` takes nothing out of the pack in Wake.
+- **The mod's maps** start from the game's people without all this (`npckits.without`), and their layouts name it in an actor's `sheet`: `"kit"`, a number, and
+  `"specs"`, a list of weapon kinds (`areasheet.with_specs`), never with mastery.
 
 ## How they're checked
 

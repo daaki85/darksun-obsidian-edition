@@ -352,7 +352,7 @@ Ring, brigandine and scale armour are made of bone. Without armour, most charact
 | Head | leather | Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | Armor Merchant, Kel (who sells it as Dapartea's Helm) | Kurzak, a chest in the Upper Castle, a chest in the slave pens, a bag in the slave pens, the arena's champions (the halfling, the elf), Scar (the mod's), Count's Guard, a chest in House Tsalaxa's villa and one in the great pyramid (Draj) | it was in the game's files, but nobody had one |
 | Head | bone | Bone Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | — | a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf) | **new**: the helm of the bone scale set, for anyone who can wear that armour, so not for thieves |
 | Hand | wood | Shield | 1 | the Obsidian Smith (Draj) | Wyvern Master, Chaya, Elven Leader, Templar, a chest in the slave pens, Runner Leader and Court Guard (the Grey Isles), Count's Guard, Pehtucl, Balint and Maxtlixoco (Draj) | — |
-| Hand | leather | Shield | 1 | — | Keldar, Templar, Caravan Master, the arena's champions (the half-giant, the halfling, the elf) | — |
+| Hand | leather | Shield | 1 | — | Keldar, Templar, Caravan Master, the arena's champions (the half-giant, the halfling, the elf); Legcrusher and the guards of the caravan, the castle and Teaquetzl (the mod's) | — |
 
 In the slave pens, a chest holds bone scale for the chest, the arms ![](docs/items/bone-scale-arm-armor.png) and the legs ![](docs/items/bone-scale-leg-armor.png), a Bone Helm ![](docs/items/bone-helm.png) and Arrows +3. Kurzak wears a leather helm ![](docs/items/leather-helm.png).
 

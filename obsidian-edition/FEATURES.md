@@ -259,6 +259,10 @@ Before the party sleeps, [the healers use up their cures](MAGIC.md#resting). Sle
 
 [A kit](KITS.md) makes a new character better at one thing. Each one gives something and costs something.
 
+### The people's kits
+
+[Guards, templars, defilers and many others](KITS.md#the-people-you-meet) fight with kits and weapon specs too, by the same rules as you.
+
 ### Species enemies
 
 [Each ranger picks one kind of foe](CHARACTERS.md#species-enemies), such as the undead or giants, and has +4 to hit it for life.

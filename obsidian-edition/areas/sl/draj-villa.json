@@ -3238,6 +3238,8 @@
       "group": "Court",
       "sheet": {
         "name": "Ydris",
+        "kit": 1,
+        "specs": ["dagger"],
         "class 1": 17,
         "level 1": 8,
         "hp": 36,
@@ -4348,6 +4350,8 @@
       "group": "Study",
       "sheet": {
         "name": "Ydris",
+        "kit": 1,
+        "specs": ["dagger"],
         "class 1": 17,
         "level 1": 8,
         "hp": 36,
@@ -6185,6 +6189,9 @@
       "group": "Count",
       "sheet": {
         "name": "Count's Guard",
+        "kit": 2,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "like": 272,
         "class 1": 9,
         "level 1": 10,
@@ -6225,6 +6232,9 @@
       "group": "Count",
       "sheet": {
         "name": "Count's Guard",
+        "kit": 2,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "like": 272,
         "class 1": 9,
         "level 1": 10,
@@ -6261,6 +6271,8 @@
       "group": "Stores",
       "sheet": {
         "name": "Balint",
+        "kit": 3,
+        "specs": ["long sword"],
         "like": 34,
         "class 1": 19,
         "level 1": 8,
@@ -6380,6 +6392,9 @@
       "face": 90,
       "sheet": {
         "name": "Temple Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -6409,6 +6424,9 @@
       "face": 90,
       "sheet": {
         "name": "Temple Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -6437,6 +6455,8 @@
       "group": "Night office",
       "sheet": {
         "name": "Balint",
+        "kit": 3,
+        "specs": ["long sword"],
         "like": 34,
         "class 1": 19,
         "level 1": 8,
@@ -6556,6 +6576,9 @@
       "face": 90,
       "sheet": {
         "name": "Temple Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -6584,6 +6607,8 @@
       "group": "Office",
       "sheet": {
         "name": "Cuetzal",
+        "kit": 3,
+        "specs": ["lotulis"],
         "class 1": 19,
         "level 1": 2,
         "hp": 9,
@@ -6744,6 +6769,9 @@
       "group": "Store watch",
       "sheet": {
         "name": "Temple Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -6801,6 +6829,9 @@
       "face": 90,
       "sheet": {
         "name": "Temple Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,

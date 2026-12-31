@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Classes, weapon specs and kits for the people you meet** (both games, branch `claude/npc-kits`; Daaki's cards, 2026-12-31)
+
+- **New**: guards, soldiers, raiders, thieves, templars and defilers have the kits that fit them, and gladiators and stand-out fighters weapon specs, by the party's rules
+  ([the people you meet](obsidian-edition/KITS.md#the-people-you-meet)). Boss fighters have mastery. Assassin, Arcanist and the sequel's Poisoner work for anybody.
+- **Changed**: in Shattered Lands, leaders, soldiers and guards have higher STR, DEX and CON, and more hit points. Legcrusher holds a shield beside the polearm.
+- **Changed after Codex's review**: the Dagolar Guards no longer share the Dag Prisoners' sheet, nor Scar's henchmen half of the Gladiators'; the Veiled Alliance's
+  guards wear the shield (they had none); Elite Guards attack 2 times a round, as level 12 has it; an Arcanist foe has the kit's d3 hit points; no score falls.
+- **Fixed**: people with the wrong class, saves or THAC0 on their sheets, such as Kurzak, Legcrusher, Scar and the Rogue Shaman.
+- **Dev**: `npckits.py`, `test_npckits.py`; `npcnow.py` in the playtest kit. [How it works](obsidian-edition/DEVELOPMENT-KITS.md#the-peoples-kits).
+
 **The Trustee's rounds as the game has them** (Shattered Lands, branch `claude/trustee-rounds-as-the-game`, 2026-12-31)
 
 - **Fixed: the mod**: since 2.5.0 the Loader changed two corners of the Trustee's rounds, on a wrong reading of his script. He left a corner

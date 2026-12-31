@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, computercontrol, dataitems, game, gamepatch, gff, housegazit, icons, idle, itemprices, launch, menuwindow, npcitems, oldclass, picturelimit, psionicbook, ravager, ravarrows, ravicons, ravitems, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+from dsloader import art, computercontrol, dataitems, game, gamepatch, gff, housegazit, icons, idle, itemprices, launch, menuwindow, npcitems, npckits, oldclass, picturelimit, psionicbook, ravager, ravarrows, ravicons, ravitems, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -1338,6 +1338,8 @@ class GameFileTests(unittest.TestCase):
                     if r.kind == ravager.TYPE_KIND_RECORD and r.number < ravager.GAME_TYPES:
                         self.assertEqual(r.data, types[r.number * 15:(r.number + 1) * 15], (k, r.number))
             for k in sheets:
+                if k[1] in {obj for change in npckits.WAKE for obj in change.objects}:
+                    continue  # (their classes, specs, kits: test_npckits.py)
                 was = {k: weighed.get(k, own[k])}
                 was.update(housegazit.object_chunks(was))  # (Garzak, with a sheet of his own)
                 old, new = dataitems.records(was[k])[0], dataitems.records(objs[k])[0]

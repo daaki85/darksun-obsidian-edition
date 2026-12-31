@@ -4059,7 +4059,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     ravglow's) unless ravglow.SKIP is; and the beasts a druid turns into (BEASTS(the copy's chunks so far):
     beastforms') unless beastforms.SKIP is; and always the item box's small copies of the tall weapon pictures
     (box_copies; BOX_DONE in DONE) and Wall of Ash (ashart), even without the new spells."""
-    from . import ashart, beastforms, elvenevenings, housegazit, icons, itemart, priestart, ravitems, ravscripts, shapeanim, tyrfeyrs
+    from . import ashart, beastforms, elvenevenings, housegazit, icons, itemart, npckits, priestart, ravitems, ravscripts, shapeanim, tyrfeyrs
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
     if types is None or len(types) != GAME_TYPES * TYPE_SIZE:
@@ -4231,6 +4231,11 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     if wide:  # (the monsters' sheets 48h, as the copy of the game reads them: sheet_record_load)
         new.update(wide)
         done.append("wide_sheets")
+    if npckits.SKIP not in skip:  # (people's classes, weapon specs and kits: the specs in the wide sheets' new bytes)
+        made = npckits.object_chunks({**chunks, **new}, wake=True)
+        if made:
+            new.update(made)
+            done.append(npckits.SKIP)
     return (icons.with_chunks(data, new, room) if new else data), done
 
 

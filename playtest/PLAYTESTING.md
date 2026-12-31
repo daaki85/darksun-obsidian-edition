@@ -939,6 +939,8 @@ who stands there, the ground and the doors.
   every click gives the red sign, and a party member in the way is struck instead. A giant's trunk is 25 to 30 pixels above the
   foot, a person's 14 (logs/2026-12-24-playthrough-isles.md). An arrival near a guard opens his talk, and a jump then "did not step".
   Never run it with a talk open: the jump waits and fires when the talk ends.
+- **Fresh people on a map**: a save keeps the people of every map it has been to, with the sheets and gear of that day. Jump (`startat.py`) to an area the save
+  hasn't been to, as `arena-celgor-user`'s pens (`startat.py 0x29 104 25`), or put today's sheets in memory with `npcnow.py` (logs/2026-12-31-npc-kits.md).
 - **A new map's doors, walked** (logs/2026-12-29-editor-doors.md): a save made on a map keeps the triggers it had, so a door
   added there isn't in it. Jump to another map and back (`startat.py`) before you walk to the door. Jump to the square four
   below the door and press Up four times with the window's keys. In the sequel read the place with `startat.py`'s `attach`
