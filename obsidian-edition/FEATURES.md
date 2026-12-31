@@ -42,7 +42,7 @@ The eye shows [a monster's health and defences](PLAYING-WITH-THE-MOD.md#looking-
 
 ### Names over figures
 
-[The name of a spell](PLAYING-WITH-THE-MOD.md#names-over-figures) appears over whoever casts it. Misses, charges and the arrows you have left show there too.
+[The name of a spell](PLAYING-WITH-THE-MOD.md#names-over-figures) appears over whoever casts it. Misses, saving throws, healing, charges and the arrows you have left show there too.
 
 ### The chance to hit before the attack
 

@@ -31,7 +31,7 @@ import struct
 import time
 from typing import Deque, Dict, List, NamedTuple, Optional, Tuple
 
-from . import game as game_mod, restrict, sell
+from . import game as game_mod, purchases, restrict, sell
 from .game import ItemSeen
 
 # GPL 8 drops this object on the ground. It may be picked up long after
@@ -83,6 +83,7 @@ class ItemWatch:
         self._place: Optional[tuple] = None  # (the region and the party's leader's spot at the last look)
         self._money: Optional[int] = None  # (the party's money at the last look)
         self._gains: List[Tuple[float, int]] = []  # (each rise in the party's money: when, by how much)
+        self._purchases = purchases.Purchases()
         self._s_sold = False              # (S sold what goes next: its own line names it all)
         self._quiet_until = 0.0           # (... till when)
         self._broke_at: Dict[int, float] = {}  # (member: when a Broken Weapon last came to them)
@@ -112,6 +113,18 @@ class ItemWatch:
         self._members.clear()
         self._bulk = self._bulk_last = None
         self._started = False
+        self._purchases = purchases.Purchases()
+
+    def bought(self, data, now: float) -> List[str]:
+        """Every pass, before check: the line for what the party has just bought in a shop, if anything."""
+        # (no packs is not the same as packs not looked at yet: a party may carry nothing)
+        known = self._seen or (self._started and self._bulk is None)
+        got = self._purchases.look(data, now, self._seen if known else None)
+        if got is None:
+            return []
+        for item in got.items:  # (theirs, though still on the pointer: no gift once put down, and SELL may take it)
+            self._left_behind(item, stands=True, in_shop=True)
+        return [purchases.line(got)]
 
     def looted(self, index: int, member: int, record: bytes) -> None:
         """T already announced this arrival. A recent talk can still be in the gift window."""
@@ -163,7 +176,9 @@ class ItemWatch:
                    for i in items}
         if self._s_sold:
             self._s_sold, self._quiet_until = False, now + GONE_WAIT + 2 * CHECK_INTERVAL
-        clock, money = _read(data.game_time), _read(getattr(data, "money", None))
+        clock, money = _read(data.game_time), self._purchases.purse  # (in a shop, the money its purchases were told by)
+        if money is None:
+            money = _read(getattr(data, "money", None))
         place = (_read(data.region), _read(getattr(data, "party_position", None)))
         if clock is not None and self._clock is not None:
             rested = clock > self._clock and place == self._place and None not in place
@@ -177,10 +192,11 @@ class ItemWatch:
             self._bulk = (dict(self._seen), now)  # (most renumbered at once: an area change, or a load)
             self._seen, self._bulk_last = {}, None
             self._missing.clear()
-        gain = money - self._money if money is not None and self._money is not None else 0
+        spent = self._purchases.take_spent()
+        gain = money - self._money + spent if money is not None and self._money is not None else 0
         if gain > 0:
             self._gains.append((now, gain))
-        bought = money is not None and self._money is not None and money < self._money
+        bought = spent > 0 or money is not None and self._money is not None and money < self._money
         self._clock, self._money, self._place = clock, money, place
         looted, self._looted = self._looted, set()
         if self._bulk is not None:
@@ -190,7 +206,12 @@ class ItemWatch:
             return []
         arrivals = [i for n, i in current.items() if n not in self._seen]
         gifts = [i for i in arrivals if (i.index, i.member, _same(i.record)) not in looted]
-        out = self._received_items(data, current, gifts, now, talking) if gifts and not bought else []
+        out = []
+        if bought:
+            for item in gifts:
+                self._taken_up(data, item)
+        elif gifts:
+            out = self._received_items(data, current, gifts, now, talking)
         if gain > 0:
             out += self._late_sale(current, gain, now, data)
         for i in arrivals:

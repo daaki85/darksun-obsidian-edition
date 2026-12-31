@@ -80,17 +80,23 @@ class Unreached:
         cast = self._cast
         if cast is None:
             return []
-        if not gd.in_combat():
-            return self._over([])
         if cast.spell == AID and self._took(gd, cast, cast.target):
             return self._over(self._held)
-        if not force and now - cast.at < (SOONEST if gd.whose_turn() != cast.caster else LONGEST):
+        cone = cast.spell not in (BLESS, AID)
+        if cone and not burns(gd, cast.spell) and self._took_anyone(gd, cast):
+            return self._over([])  # (seen now: a fight's end takes the effects off)
+        if not gd.in_combat():
+            # A spell on empty ground can end the fight, nobody near: a cone still says that it reached no one
+            # (Codex, 2026-12-30: Color Spray took its slot with no line at all).
+            if not cone:
+                return self._over([])
+            if now - cast.at < SOONEST:
+                return []
+        elif not force and now - cast.at < (SOONEST if gd.whose_turn() != cast.caster else LONGEST):
             return []
         name = gd.spell_name(cast.spell)
-        if cast.spell not in (BLESS, AID):
-            if burns(gd, cast.spell):
-                return self._over([f"    {name} hurts nobody"])
-            return self._over([] if self._took_anyone(gd, cast) else [f"    {name} affects nobody"])
+        if cone:
+            return self._over([f"    {name} {'hurts' if burns(gd, cast.spell) else 'affects'} nobody"])
         left = self._left_out(gd, cast)
         if cast.spell == AID:
             return self._over([f"    {name} does nothing for {left[0]}: an enemy is too close"] if left else self._held)

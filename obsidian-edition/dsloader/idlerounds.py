@@ -20,10 +20,12 @@ PLACES = 4  # the fewest steps of a round: as many places to begin at
 
 class Rounds(NamedTuple):
     """Several things a figure does as it stands, one after another as chance has it. FIRST: the frame it comes to rest on.
-    LATE: a round may begin at its second step too, so that twins who pick the same one part all the same half of the time."""
+    LATE: a round may begin at its second step too, so that twins who pick the same one part all the same half of the time.
+    LOOKS: the head turns in the second half of the rounds, and those are left out in a fight."""
     first: int
     rounds: Tuple[Loop, ...]  # (two, or four of fewer than ROOM steps)
     late: bool = False
+    looks: bool = False
 
 
 def held(frame: int, ticks: float) -> Loop:
@@ -60,20 +62,25 @@ def parted(loop: Loop) -> Loop:
     return loop
 
 
-def laid(loop: Union[Loop, Rounds], at: int, step: Callable[[int, int], bytes], jump: Callable[[int, int, bool], bytes],
+def laid(loop: Union[Loop, Rounds], at: int, step: Callable[[int, int], bytes], jump: Callable[[int, int, bool, int], bytes],
          most: int = 4) -> List[bytes]:
     """The steps of a stance that goes on with LOOP, the first of them at AT. STEP makes the step of a frame and its wait, JUMP
-    the record that goes to a step (the bits left to chance, whether it is the stance's last). MOST: how many of its rounds there
+    the record that goes to a step (the bits left to chance, whether it is the stance's last, the bits left to it in a fight). MOST: how many of its rounds there
     is room for."""
+    calm = 0xFF
+
     def choose(bits: int, last: bool = False) -> bytes:
-        return jump(at + 2, bits, last)
+        return jump(at + 2, bits, last, bits & calm)
     if not isinstance(loop, Rounds):
         if max(wait for _, wait in loop) < REST or len(loop) > 2 * ROOM - 3:  # (always the same round: only where it begins varies)
             return [step(loop[0][0], ARRIVED), choose(places(loop)), *(step(*one) for one in loop), choose(0, last=True)]
         loop = varied(loop)
-    rounds = [parted(one) for one in loop.rounds[:most]]
+    chosen = loop.rounds[::2] if loop.looks and most < len(loop.rounds) else loop.rounds[:most]  # (of two, one that looks)
+    rounds = [parted(one) for one in chosen]
     room = ROOM if max(map(len, rounds)) < ROOM else 2 * ROOM
     starts = (len(rounds) - 1) * room
+    if loop.looks:
+        calm ^= len(rounds) // 2 * room
     again = choose(starts + loop.late)
     out = [step(loop.first, SETTLED), choose(starts + places(min(rounds, key=len)))]
     for one in rounds:

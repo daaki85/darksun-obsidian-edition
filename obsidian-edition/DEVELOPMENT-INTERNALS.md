@@ -817,8 +817,13 @@ within two seconds of its last text. Only a new record in the party's lists
 counts. In Shattered Lands, GPL 8 leaves the small gem (object 1500) on the
 ground. Its search line names the searcher. The watch recognises this gem
 even outside dialogue, so whoever takes it later gets the receipt.
-The watch ignores purchases when the purse falls, replacements for broken weapons, items made by spells and transfers
-it can match. A stack growing in place or an item gone before the next look
+Replacements for broken weapons, items made by spells and transfers it can match get no line.
+
+A purchase gets its line from `purchases.py`, run on every pass just before the watch. With the shop's screen in front (`sell.shop_in_front`: the
+shop's flag is 1 in a talk too), it reads the thing on the pointer (thing 523's item: `covered.held_item`), then the money. The game takes
+the money first, then hands the thing over. The money down and a new thing on the pointer, or in the packs if it was put down at once, is a
+purchase. The price is what the money fell by. The money it was told by is the watch's too, so a sale in the same second keeps its line.
+A stack growing in place or an item gone before the next look
 cannot be seen this way.
 
 Every place the game deletes an item goes through A0:1CD6h. Its ten callers:
@@ -1071,7 +1076,7 @@ DOSBox-X are not given it.
 *The Dark Sun Recompiled section* (the Options tab, both games; `launch.recompiled_switches_env`, its settings
 `launch.WIDE_VIEW_SETTING` and the rest): the switches only the recompiled program reads, passed as its
 environment: Wide view off `DS_WIDE=0`, Smooth scrolling off `DS_WIDE_GLIDE=0`, Full color light off `DS_WIDE_LIGHT=0`,
-Lighter map in Wake of the Ravager off `DS_WIDE_LIFT=0`, Richer map colors off `DS_WIDE_RICH=0`, Map zoom at the start
+Lighter map in Wake of the Ravager off `DS_WIDE_LIFT=0`, Richer map colors off `DS_WIDE_RICH=0`, Moving shadows off `DS_WIDE_SUN=0`, Lifelike light off `DS_WIDE_RELIEF=0`, Map zoom at the start
 `DS_WIDE_ZOOM` (2-5), Wake of the Ravager's map edge `DS_RAV_RIM_HZ` (20 or 15), Show FPS `DS_FPS=1 since T`
 (T the time its box was last clicked, `launch.FPS_SINCE`: F12's choice in the game goes over it until the next click, and a box
 clicked off again passes `0 since T`), MT-32 ROMs `DS_MT32_ROMS` (a
@@ -1844,7 +1849,6 @@ The addresses are Shattered Lands'. The sequel is likely alike where nothing say
 | The area rectangle's corners swapped wrongly when x1 is past x2 | 59969h (its call at 75C44h) | called it with corners in either order (its one caller passes a place minus and plus a width) |
 | A window list lookup given no window | 2BEF6h | used its other answers (it always answers 1 now) |
 | The script text decoder shifting, not rotating | C50Bh | added scripts with that encoding (the installed ones don't use it) |
-| A menu with no line enabled asked forever | the script menu (B265h, CB5Bh) | let a talk menu run with every line off (only the endgame talk out of story order) |
 | A script context's stubs recursing until 16 contexts overflow | A744h | ran script contexts out of story order |
 | A GIVE to a handle past the item catalog | script 62 at 5749 (decimal: the script is 8,288 bytes long) | made a script give to a bad handle (the original's own case is out of story order) |
 | The sound driver's three paths for a sound of type 4, 6 or 7, behind a test nothing passes (2 entries: the paths and the test), and a balance sent as controller 7 | the start routine 37093h (the test at 371A9h, 373C7h and 374A1h: one word asked whether it is 0, then whether it is 3); the balance routine 37793h (`push 7` at 37842h; its one caller, 37463h, is inside the second path) | made the game play those sounds (none gets past the test, and SSI never shipped them working) |

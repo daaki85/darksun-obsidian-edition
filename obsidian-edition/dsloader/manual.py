@@ -36,6 +36,23 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # obsidian-e
 ROOT = os.path.dirname(HERE)  # the repository
 MANUAL = os.path.join(HERE, "manual")
 START = os.path.join(MANUAL, "index.html")  # (what the Loader's Help button opens)
+# ... and from a tab or a section of its Options tab (viewer._where), the section on it, through a page that only leads
+# there (help_page): Windows opens a file's address without the #part, so the Loader can't name it itself
+HELP = {
+    "dice": "loader.html#the-dice-log",
+    "journal": "loader.html#the-journal-tab",
+    "options": "loader.html#the-options-tab-at-a-glance",
+    "runs": "loader.html#what-runs-the-game",
+    "in_game": "loader.html#in-fights",
+    "map": "loader.html#on-the-map",
+    "rules": "loader.html#rules-and-characters",
+    "new_content": "loader.html#new-content",
+    "engine": "loader.html#dosbox-speed-picture-and-music",
+    "recompiled": "loader.html#dark-sun-recompiled-wide-view-and-music",
+    "ravager": "loader.html#wake-of-the-ravager",
+    "saves": "loader.html#saves",
+    "developer": "loader.html#for-developers",
+}
 CSS = "manual.css"  # (the pages' shared style and fonts, beside them)
 STYLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pagestyle.css")
 REPO = "https://github.com/daaki85/darksun-obsidian-edition"
@@ -574,9 +591,22 @@ def build(page: str) -> str:
                  parsed.body, "On this page")
 
 
+def help_page(where: str) -> str:
+    """The page the Loader's Help opens from WHERE (HELP), START from anywhere else."""
+    return os.path.join(MANUAL, f"help-{where}.html") if where in HELP else START
+
+
+def _leads_to(target: str) -> str:
+    """A page that goes on to TARGET at once, with a link for a browser that doesn't."""
+    return (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Obsidian Edition manual</title>\n'
+            f'<meta http-equiv="refresh" content="0; url={target}"></head>\n'
+            f'<body><p><a href="{target}">Open the manual</a></p></body></html>\n')
+
+
 def outputs() -> Dict[str, str]:
     """Every file of the manual (each page, the search's index and script, and the shared style), by its path, with its text."""
     out = {os.path.join(MANUAL, page): build(page) for page, _, _, _ in PAGES}
+    out.update({help_page(where): _leads_to(target) for where, target in HELP.items()})
     out[os.path.join(MANUAL, manualsearch.FILE)] = manualsearch.script(
         [(page, name, out[os.path.join(MANUAL, page)]) for page, _, name, _ in PAGES])
     out[os.path.join(MANUAL, CSS)] = ("/* Made by obsidian-edition/dsloader/manual.py from pagestyle.css and the fonts "

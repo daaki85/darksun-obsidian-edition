@@ -52,6 +52,19 @@ class VultureTests(unittest.TestCase):
             self.assertIs(alone(settings).vulture_on, on, repr(value))
 
 
+class FloatingTextTests(unittest.TestCase):
+    def test_the_older_box(self):
+        """How much floats over figures: its own setting first, then the older box's "Names over figures"."""
+        off, short, every = dicelog.FLOATING
+        for settings, level in (({}, every), ({"floating_names": False}, off), ({"floating_names": 0}, off), ({"floating_names": None}, every),
+                                ({"floating_names": True}, every), ({"floating_text": short, "floating_names": False}, short),
+                                ({"floating_text": "?"}, every)):
+            self.assertEqual(dicelog.floating_text(settings), level, settings)
+            self.assertEqual(launch.effective_switches(settings)["floating_text"], level)
+            log = alone(settings)
+            self.assertEqual((log.floating_names, log.floating_results), (level != off, level == every))
+
+
 class PlainValueTests(unittest.TestCase):
     """A hand-edited null reads as the switch's default and a 0 or 1 as off or on, for every switch: before,
     null and 0 were off for What hurts a monster, Names over figures, Fuller starting gear and the rule
@@ -76,7 +89,7 @@ class PlainValueTests(unittest.TestCase):
         for key in ("monster_info", "vulture", "new_items", "steady_pace", "journal", "new_spells", "kits",
                     ravui.SETTING, launch.WIDE_VIEW_SETTING, launch.FULL_LOG_SETTING):
             self.assertIn(key, launch.SWITCH_KEYS)
-        for key in ("rings", "cycles", "picture", "combat_log_level"):
+        for key in ("rings", "cycles", "picture", "combat_log_level", "floating_text"):
             self.assertNotIn(key, launch.SWITCH_KEYS)
 
     def test_null_is_the_default(self):
@@ -146,8 +159,7 @@ class BoxTests(unittest.TestCase):
         log = alone(settings)
         copy, skip = launch.content(settings), ravager.skipped(settings)
         env = launch.recompiled_switches_env(settings, {})
-        log_reads = {"monster_info": log.monster_info, "floating_names": log.floating_names,
-                     "starting_gear": log.starting_gear, "hit_chance": log.hit_chance, "hit_hover": log.hit_hover,
+        log_reads = {"monster_info": log.monster_info, "starting_gear": log.starting_gear, "hit_chance": log.hit_chance, "hit_hover": log.hit_hover,
                      "aoo_count": log.aoo_count, "night_tint": log.night_tint, "move_back": log.move_back,
                      "strong_spells": log.strong_spells, "death_rules": log.deaths.on, "species_enemy": log.species.on,
                      "quick_save": log.quicksave.keys,
@@ -167,6 +179,8 @@ class BoxTests(unittest.TestCase):
                     (launch.LIGHT_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_LIGHT") != "0",
                     (launch.LIFT_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_LIFT") != "0",
                     (launch.RICH_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_RICH") != "0",
+                    (launch.SUN_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_SUN") != "0",
+                    (launch.RELIEF_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_RELIEF") != "0",
                     (launch.FPS_SETTING, "Dark Sun Recompiled"): env.get("DS_FPS", "").startswith("1"),
                     (launch.FULL_LOG_SETTING, "Dark Sun Recompiled"): env.get("DS_LOG") == "full"})
         with mock.patch.object(launch, "recompiled_now", return_value=None), mock.patch.dict(os.environ):

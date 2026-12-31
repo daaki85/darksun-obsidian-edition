@@ -283,6 +283,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `talkpick.py WHAT...` | works an open talk of Shattered Lands by its words. |
 | `teleport.py X Y CX CY` | the party (map objects 0-3) put at map X, Y and the camera at CX, CY, in memory (DS:669Dh + 32n, DS:1178h); |
 | `textfilm.py` | film a fight on Dark Sun Recompiled's wide view and count, frame by frame, how much of each name over a figure ("Miss", a spell's name, a charge, the chance to hit) is on the screen. |
+| `colortest.py sl\|wotr GAME_DIR DOS_DIR [KIND ...]` | every picture of a game in a rainbow, in the Loader's copies' `COLORS.DAT`, to see on Dark Sun Recompiled which kinds of picture can take more colors than 256 and which stay plain. Never commit the file. |
 | `thief.py MEMBER LEVEL \| MEMBER off` | a party member made a thief of LEVEL in memory (class 17 in a free class place of the sheet, its level, the thief flag 400h), or no thief (off). |
 | `thingkinds.py [--rav] [X Y RADIUS]` | the map's things drawn like figures (their draw entry's flag 4) with their kind in the game's things table (3 bytes a thing: kind, index; |
 | `thingsfree.py [LABEL]` | the game's dynamic things (objects 320-519, handed out from a free list). |
@@ -308,4 +309,5 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `wallshade.py` | Work out the walls' shade for the Wake of the Ravager areas that have none, and write it where DSCLOG2's WALL SHADOWS and the area editor read it (obsidian-edition/dos/wall_shade.inc). |
 | `whereis.py [NAME]` | every creature on the map now with its thing number, creature number, map position (x, y in map units, as route.py and viewto.py take them) and object number, NAME keeping only the names that hold it (any case). |
 | `whoinfront.py SECONDS [--rav]` | the running game's draw list read again and again: do two figures on one spot (the same row, column and height) ever change places in it while they stay there? Prints each pair and how often it did. |
+| `wearlight.py MEMBER [OBJECT [SLOT]]` | a party member wears a lantern, light coin or torch, in memory, so the night rules count its light (Shattered Lands) |
 | `widedice.py` | the dice log, publishing the Loader's wide sheet files (widesheet.py: the party file, with the class lines and the bite/claw THAC0, and the item file) for a program the kit started, as the Loader's launch does. |

@@ -1,0 +1,221 @@
+[
+{
+"key": [
+"tribe-village.json",
+"Shaman",
+null
+],
+"who": "Shaman",
+"name": "shaman",
+"flags": [],
+"items": [],
+"gone": [],
+"path": [
+"Who are you?",
+"Where did the first ssurrans come from?",
+"And where did we come from?"
+],
+"at": [
+1328,
+720
+],
+"area": 16,
+"hour": 10
+},
+{
+"key": [
+"tribe-village.json",
+"Dirssa",
+null
+],
+"who": "Dirssa",
+"name": "dirssa",
+"flags": [
+"Tribe gathered",
+"Kivssan spoke",
+"Heard of the egg",
+"Met the shaman"
+],
+"items": [],
+"gone": [],
+"path": [
+"Where did the first ssurrans come from?"
+],
+"at": [
+1024,
+656
+],
+"area": 16,
+"hour": 10
+},
+{
+"key": [
+"tribe-village.json",
+"Hatchling",
+7
+],
+"who": "Hatchling 7",
+"name": "hatchling",
+"flags": [],
+"items": [],
+"gone": [],
+"path": [
+"Where's your father?",
+"In his mouth? Weren't you scared?"
+],
+"at": [
+992,
+880
+],
+"area": 16,
+"hour": 10
+},
+{
+"key": [
+"far-sands.json",
+"Hadra",
+null
+],
+"who": "Hadra",
+"name": "hadra",
+"flags": [],
+"items": [],
+"gone": [],
+"path": [
+"What lives out here?",
+"Do they attack everybody?",
+"Why would it like that?"
+],
+"at": [
+464,
+528
+],
+"area": 19,
+"hour": 10
+},
+{
+"key": [
+"merchants-isle.json",
+"Old Pilot",
+"Pilot"
+],
+"who": "Old Pilot Pilot",
+"name": "pilot",
+"flags": [
+"Plea heard",
+"Signet given",
+"Flower wanted"
+],
+"items": [],
+"gone": [],
+"path": [
+"Tell us about the isles.",
+"What's past the isles?",
+"Did he ever come back?"
+],
+"at": [
+1088,
+1296
+],
+"area": 36,
+"hour": 10
+},
+{
+"key": [
+"merchants-isle.json",
+"Old Pilot",
+"Pilot"
+],
+"who": "Old Pilot Pilot",
+"name": "pilot2",
+"flags": [
+"Plea heard"
+],
+"items": [],
+"gone": [],
+"path": [
+"Tell us about the isles.",
+"What's on the giants' isle?",
+"What's past the isles?"
+],
+"at": [
+1088,
+1296
+],
+"area": 36,
+"hour": 10
+},
+{
+"key": [
+"draj-market.json",
+"Xicotencatl",
+"Keeper"
+],
+"who": "Xicotencatl Keeper",
+"name": "keeper",
+"flags": [],
+"items": [],
+"gone": [],
+"path": [
+"What's the meat for?",
+"Where are the gate guards?",
+"What happened to him?"
+],
+"at": [
+1216,
+224
+],
+"area": 46,
+"hour": 22
+},
+{
+"key": [
+"draj-market.json",
+"Potter",
+"Folk"
+],
+"who": "Potter Folk",
+"name": "potter",
+"flags": [
+"Basin done"
+],
+"items": [],
+"gone": [],
+"path": [
+"You sold your neighbor's pot?",
+"Give him a new one.",
+"What will you do about it?"
+],
+"at": [
+208,
+896
+],
+"area": 46,
+"hour": 10
+},
+{
+"key": [
+"draj-villa.json",
+"Cuetzal",
+"Office"
+],
+"who": "Cuetzal Office",
+"name": "cuetzal",
+"flags": [
+"Cuetzal told",
+"Brother known"
+],
+"items": [],
+"gone": [],
+"path": [
+"What if he asks you about it?",
+"Are you a good liar?"
+],
+"at": [
+1232,
+1152
+],
+"area": 47,
+"hour": 10
+}
+]

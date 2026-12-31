@@ -30,13 +30,17 @@ class Cover(NamedTuple):
     up: int  # rows from its feet to the label's bottom
 
 
-def held_id(gd) -> Optional[int]:
-    """The id (its record's first word, as the triggers have it) of the item on the pointer, or None."""
+def held_item(gd) -> Optional[int]:
+    """The number of the item on the pointer in the game's items, or None (HELD says only whether there is one)."""
     guest, ds = gd.guest, gd.ds * 16
     if struct.unpack("<h", guest.read(ds + HELD, 2))[0] < 0:
         return None
-    thing, = struct.unpack("<H", guest.read(ds + HELD_THING, 2))
-    index = _item_of(gd, thing)
+    return _item_of(gd, struct.unpack("<H", guest.read(ds + HELD_THING, 2))[0])
+
+
+def held_id(gd) -> Optional[int]:
+    """The id (its record's first word, as the triggers have it) of the item on the pointer, or None."""
+    guest, index = gd.guest, held_item(gd)
     if index is None:
         return None
     return struct.unpack("<h", guest.read(game.far_pointer(guest, gd.ds, game.ITEMS_PTR) + index * game.ITEM_SIZE, 2))[0]

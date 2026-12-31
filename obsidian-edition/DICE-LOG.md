@@ -106,7 +106,7 @@ A bonus from a [kit](KITS.md) has the kit's name, such as `+1 Healer`. An Arcani
 | `X is confused: d10 = 4 -> does nothing` | The die decides what X does this turn. |
 | `Paralyzing attack: lasts 7 rounds unless saved against (2d4 = [4 + 3] = 7)` | How long the effect will last if the target fails its save. |
 | `Y's saving throw vs Fireball from X (spell): d20 = 12 +1 Blessed = 13, needs 11 (55% to save) -> saved: half damage, 19 of 38` | A [saving throw](PLAYER-GUIDE.md#saving-throws) to resist an effect. With the bonus, the roll reaches the number needed, so Y takes half the damage. |
-| `Y's saving throw vs Spook from X (...): d20 = 9 -1 Spook, the caster's levels = 8, needs 16 (...) -> failed` | Spook is harder to resist when a strong caster uses it. |
+| `Y's saving throw vs Spook from X (...): d20 = 9 -1 Spook (the caster's levels) = 8, needs 16 (...) -> failed` | Spook is harder to resist when a strong caster uses it. |
 | `Guard's saving throw vs Hold Person from Seneca (...): Guard is too big for Hold Person -> unaffected` | Hold Person doesn't work on large people. |
 | `Hold Person: Champion is a thri-kreen, not a person -> unaffected (no saving throw)` | Hold Person works only on people, and thri-kreen don't count as people here. |
 | `Hold Person: Templar has Free Action: can't be Paralyzed -> unaffected (no saving throw)` | Something else already protects the target. |
@@ -160,6 +160,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `No room in the backpacks for: Leather Chest Armour` | These didn't fit. Make room and try again. |
 | `Into the purse: 2,350 ceramic pieces` | Coins go straight to the party's money. |
 | `Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 9, ...` | What was sold, piece by piece, and the total price. |
+| `Gerakis buys Leather Cloak for 24 ceramic pieces` | What was bought, and what was paid for it. |
 
 ## Hit points, kills and levels
 
@@ -167,6 +168,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 |---|---|
 | `  Slig now 8/18 HP (-10)` | Current HP, maximum HP and change. |
 | `  Gerrard regenerates 1 HP (CON 22), now 16/35 HP` | A high Constitution gave Gerrard a point back. |
+| `  Ulf regenerates 8 HP (CON 20), now 72/76 HP` | The same after a rest or a journey: all the hours' points at once. |
 | `  Mastyrial regenerates 3 HP, now 13/60 HP` | A mastyrial's body heals 3 HP twice a round. |
 | `  Rampager now 69/72 HP (-3: 3 of the 7 rolled, non-magical weapons do half)` | The monster's own defence took part of the damage. The line gives the reason. |
 | `Cilla shakes off Psionic Blast's imagined wounds as the fight ends: +23 HP, now 30/38` | The wounds from Psionic Blast were only imagined, and end with the fight. |

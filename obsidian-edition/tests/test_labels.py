@@ -86,6 +86,20 @@ class LabelTests(unittest.TestCase):
         self.assertEqual(guest.writes, [])
         log._big.update.assert_called_once()  # (the rules' tables go on)
 
+    def test_a_slow_pass_does_not_eat_a_text(self):
+        """The first spell after a start: the pass took longer than its texts last, and they were off before they were seen."""
+        guest = Guest()
+        log = object.__new__(dicelog.DiceLog)
+        log.__dict__.update(tsr_hdr=HDR, floating_names=True, game=mock.Mock(guest=guest), _labels=labels.Labels(), _labels_font_tried=True,
+                            quicksave=mock.Mock(load_up=False), _by_the_clock=True)
+        log._labels.font = Font()
+        with mock.patch.object(dicelog.time, "monotonic", return_value=13.0):
+            log._float(5, "Slow", labels.RESULT_INK, 10.0)
+        log._labels.tick(guest, HDR, 13.1)
+        self.assertTrue(slot(guest, 0)[0])
+        log._labels.tick(guest, HDR, 13.0 + labels.SHOW_FOR)
+        self.assertFalse(slot(guest, 0)[0])
+
     def test_show_and_tick(self):
         """A label's slot: its number written last (DSCLOG never puts a half-written one); the same
         text over the same figure kept longer; a full set's oldest taken; gone when its time is up."""
@@ -161,6 +175,91 @@ class LabelTests(unittest.TestCase):
         guest.mem[TAIL * 16 + SLOTS_OFF + labels.CLICK] = 0b1010
         lab.tick(guest, HDR, 1.0)
         self.assertEqual(guest.read(TAIL * 16 + SLOTS_OFF + labels.CLICK, 1), b"\0")
+
+    def recompiled(self):
+        """The labels with Recompiled as the program, and what it does with a label it takes."""
+        guest, lab = Guest(), labels.Labels()
+        lab.font, lab.recompiled = Font(), True
+
+        def take():
+            out = []
+            for n in range(labels.SLOTS):
+                s = slot(guest, n)
+                if s[0] and s[labels.MARK] and not s[labels.MARK + 1] & labels.TAKEN:
+                    guest.mem[TAIL * 16 + SLOTS_OFF + n * labels.SIZE + labels.MARK + 1] |= labels.TAKEN
+                    out.append((struct.unpack_from("<H", s, 6)[0], s[labels.MARK], s[labels.MARK + 1]))
+            return out
+        return guest, lab, take
+
+    def test_recompiled_takes_every_blow(self):
+        """Six misses at one figure, and a number: each written with its mark, its slot free once it is taken."""
+        guest, lab, take = self.recompiled()
+        for i in range(6):
+            lab.show(guest, HDR, 5, "Miss", labels.MISS_INK, 10.0 + i / 100)
+        self.assertEqual(take(), [(5, labels.WORD, 12)] * 4)
+        lab.show(guest, HDR, 6, "17", labels.DAMAGE_INK, 10.1, number=True)
+        self.assertEqual(take(), [(5, labels.WORD, 12)] * 2 + [(6, labels.NUMBER, 12)])
+        lab.tick(guest, HDR, 10.2)
+        self.assertEqual([slot(guest, n)[0] for n in range(labels.SLOTS)], [0] * 4)
+        lab.hover(guest, HDR, 5, "65%", labels.MISS_INK, 10.3)  # (the pointer's chance waits for them)
+        self.assertFalse(slot(guest, 0)[0])
+        lab.hover(guest, HDR, 5, "65%", labels.MISS_INK, 11.4)
+        self.assertEqual((slot(guest, 0)[0] != 0, slot(guest, 0)[labels.MARK]), (True, 0))
+        lab.clear(guest, HDR)  # (a window: those the program keeps go too)
+        self.assertEqual(take(), [(0, labels.NONE, 1)])
+
+    def test_the_same_colors_in_both_games(self):
+        """Recompiled gets the ink in full color, whatever the palette has; DOSBox gets a green of the palette's for healing."""
+        guest, lab, _ = self.recompiled()
+        lab.show(guest, HDR, 5, "+4", labels.HEAL_INK, 10.0, number=True)
+        s, at = slot(guest, 0), labels.MARK_FULL
+        self.assertEqual((s[at:at + 2], s[at + labels.ROW:at + labels.ROW + 2]), (bytes((85, 255)), bytes((85, 1))))
+        dac = bytearray(768)
+        dac[100 * 3:100 * 3 + 3] = bytes((43, 42, 35))  # (the grey that was nearest in Tyr)
+        dac[120 * 3:120 * 3 + 3] = bytes((1, 50, 0))
+        self.assertEqual(labels.ink(bytes(dac), labels.HEAL_INK, 32), 120)
+        dac[120 * 3:120 * 3 + 3] = bytes(3)
+        self.assertEqual(labels.ink(bytes(dac), labels.HEAL_INK, 32), 100)
+
+    def test_standing_names_in_full_color(self):
+        """A program that takes it gets a standing name's full color and the palette's nearest, where its ink never has any; others don't."""
+        guest = Guest()
+        lab = labels.Labels()
+        lab.font = Font()
+        lab.names(guest, HDR, [(5, "Chest", (255, 236, 170), labels.UP)], 10.0)
+        self.assertEqual(slot(guest, 0)[labels.STANDS:labels.STANDS + labels.ROW], bytes(labels.ROW))
+        with mock.patch.object(combatlog, "takes_colors", return_value=True):
+            lab.names(guest, HDR, [(5, "Chest", (255, 236, 170), labels.UP + 3)], 10.1)
+        s = slot(guest, 0)
+        near = combatlog.dac_rgb(guest.read(DAC, 768), s[4])
+        self.assertEqual(s[labels.STANDS:labels.STANDS + labels.ROW], bytes((1, 255, 236, 170, *near)) + bytes(labels.ROW - 7))
+        self.assertFalse(any(labels.masks(lab.font, "Wq|")[2][:labels.ROW]))
+
+    def test_a_program_that_takes_none(self):
+        """An older Recompiled, or its window with another screen up: the labels stand in their slots as in DOSBox."""
+        guest, lab, take = self.recompiled()
+        lab.show(guest, HDR, 5, "Miss", labels.MISS_INK, 10.0)
+        lab.tick(guest, HDR, 10.6)
+        self.assertIs(lab.moves, False)
+        lab.show(guest, HDR, 5, "Miss", labels.MISS_INK, 10.7)
+        lab.show(guest, HDR, 5, "Bless", labels.SPELL_INK, 10.8)
+        self.assertEqual([slot(guest, n)[0] != 0 for n in range(2)], [True, False])
+        self.assertEqual(len(take()), 1)  # (the map's screen back)
+        lab.tick(guest, HDR, 10.9)
+        self.assertIs(lab.moves, True)
+
+    def test_dosbox_gets_no_mark(self):
+        guest, lab = Guest(), labels.Labels()
+        lab.font = Font()
+        lab.show(guest, HDR, 5, "Miss", labels.MISS_INK, 10.0)
+        self.assertEqual(slot(guest, 0)[labels.MARK:labels.MARK + 2], b"\0\0")
+
+    def test_what_came_of_a_spell_is_never_cut(self):
+        font = Font()
+        self.assertEqual(labels.about(font, "Slow", "saved"), "Slow: saved")
+        text = labels.about(font, "Conjure Lesser Water Elemental From Everything", "unaffected")
+        self.assertTrue(text.endswith(".: unaffected"), text)
+        self.assertLessEqual(labels.width(font, text), labels.MARKED_MOST)
 
     def test_place(self):
         """As DSCLOG's LABEL_WHERE: over the feet, kept on the screen; under the feet near the view's top."""

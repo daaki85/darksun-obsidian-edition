@@ -760,9 +760,15 @@ PATCHES: Tuple[Patch, ...] = (
           bytes.fromhex("a02163b4002d05007d0233c0a34c04a22163909090909090")),
     Patch("menu_page_down", 0x88C30, bytes.fromhex("83064c0405a02263b40005fbff3b064c047d18a02263b40005fbffa34c04833e4c04007d06c7064c040000a04c04a22163"),
           bytes.fromhex("a02163b4000505008a0e2263b50083e9053bc17e028bc185c07d0233c0a34c04a221639090909090909090909090909090")),
-    # A talk menu of 14 lines or more wrote over the running scripts' own return places: SL's menu_places
-    # (gamepatch's comment), the sequel's menu command at F1B8h
-    gamepatch.menu_places(0xF1EC, bytes.fromhex("133c")),
+    # A talk menu of 14 lines or more wrote over the running scripts' own return places, and one with no line on
+    # stood there for ever: SL's menu_command (gamepatch's comment), the sequel's menu command at F1B8h
+    gamepatch.menu_command(0xF1DD, (
+        "e8ded3e846098956fc8946fae84c05508a46ff98d1e0ba133c8bd88ec2582689877d028a46ff98ba133c5052e82c05075b26"
+        "8887f9028a46ff98ba133c8bd88ec22680bff90201751566ff76fa8a46fffec0509a4800024783c406fe46ffe880d3e89afa"
+        "3c4a7406807eff187e92e877fa9a25000247b400488bd00bd27cf28a46ff983bc27eea8bdad1e3b8133c8ec026ffb77d02e8"
+        "0cd459"),
+        skip=0xC5BE, text=0xFB29, value=0xF738, peek=0xECDB, step=0xECC5, enter=0xC681, show=0xDB98,
+        stop=0xD5E7, scripts=0x3C13, screens=0x4702, end=0x25D4, close=0x25C8),
     # The spell sign on an item's box by the item's own plus, the seventh waiting spell left out and a full list of
     # timed events: SL's use_sign_own_plus, spell_queue_full and timed_events_full (gamepatch's comments), the
     # sequel's code at 9943Fh, 65591h (the jump to 655E2h; its stand-in spell is 307) and 2C5C9h (the same routine at other
@@ -4521,7 +4527,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
     ones, are kept from the last start when nothing they are made from has changed (prepcache). BEGIN is
     called once DSUNLOG2.EXE is as it stays and one of the other two is next to be made (earlystart.py). Returns why
     the game can't be patched, or None."""
-    from . import elvenevenings, housegazit, menuwindow, owncolors, paints, prepcache, ravitems, ravlog, shines, tyrfeyrs
+    from . import colors, combatlog, elvenevenings, housegazit, menuwindow, owncolors, paints, prepcache, ravitems, ravlog, shines, tyrfeyrs
     # (Shattered Lands' layout back first, as launch.prepare_patched_game does: the writers work out the sequel's
     # offsets from Shattered Lands', and a game of the sequel played from this Loader leaves game.py's names the
     # sequel's own. Its next start then stopped at the objects' copy, and the Play button did nothing, 2026-12-22)
@@ -4566,7 +4572,11 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
     areas.install(game_dir, dos_dir, "wotr", sl_dir)  # (what can't be built goes in areas.LEFT_OUT: the start goes on)
     shines.write(dos_dir, os.path.join(dos_dir, OBJECTS_COPY), game_dir, True)  # (with the areas' items)
     paints.write(dos_dir, sl_dir, game_dir)
+    combatlog.write_colors(dos_dir)
+    colors.write(dos_dir, game_dir, True)
     write_pointer(dos_dir, sl_dir)
+    from . import sunshade
+    sunshade.write("wotr", game_dir, dos_dir)
     return None
 
 
