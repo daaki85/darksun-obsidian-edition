@@ -47,7 +47,7 @@ Press **/** to search. Search results can give away parts of the story. The [onl
 The **Loader** is the program that starts either game with the mod and your settings. It changes only copies of the games'
 programs and data. Your saves are still the games' own files, so **back up both game folders before your first start.**
 
-- Choose a [kit](KITS.md) to specialise in your class. Learn [weapons](WEAPON-SPECS.md) and [magic](MAGIC.md).
+- Give a new character a [kit](KITS.md), a special version of their class. Read about [weapons](WEAPON-SPECS.md) and [magic](MAGIC.md).
 - See your [party](LOADER.md), read [dice rolls](DICE-LOG.md) and follow quests in the [Journal](LOADER.md#the-journal-tab).
 - Explore by day or night. See [Playing with the mod](PLAYING-WITH-THE-MOD.md), [outfits](OUTFITS.md) and [changes by game](FEATURES.md).
 - **Spoilers** follow in [People](PEOPLE.md), [Creatures](CREATURES.md) and the item lists for [Shattered Lands](ITEMS.md) and [Wake](ITEMS-RAVAGER.md).
@@ -177,7 +177,7 @@ Shattered Lands' game folder and, if it has one, its `cloud_saves` folder, and t
 from Wake of the Ravager's. If you started Wake of the Ravager from the Loader, keep playing it with the Loader,
 on any engine. To play the sequel without the Loader again, [convert its saves
 back](RAVAGER.md#your-sequel-saves-are-converted) while the Loader is still there. Converting back
-removes your characters' [weapon specs](WEAPON-SPECS.md).
+removes your characters' [weapon specs and weapon expertise](WEAPON-SPECS.md).
 
 ### Where your saves are
 
@@ -281,7 +281,7 @@ pens, leave that map and come back first.
    your saves are](#where-your-saves-are).
 3. If you played Wake of the Ravager from the Loader and want to play it without the mod, **convert
    its saves back now**, while the Loader is there to do it ([your sequel saves are
-   converted](RAVAGER.md#your-sequel-saves-are-converted)). This removes your characters' [weapon specs](WEAPON-SPECS.md).
+   converted](RAVAGER.md#your-sequel-saves-are-converted)). This removes your characters' [weapon specs and weapon expertise](WEAPON-SPECS.md).
    The Loader first copies each file as `NAME.48H`. (The `NAME.42H` copies are older: they were made before the files were converted for the mod.)
    Then start the sequel without the mod, and check that the party and the save you want are there.
 4. Keep your own copy of the saves as well: a later start from the Loader converts them again, and

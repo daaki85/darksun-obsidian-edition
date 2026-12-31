@@ -12,11 +12,11 @@ On Windows you can also double-click `Play Wake of the Ravager (no Loader window
 
 ### Your sequel saves are converted
 
-A saved character in Wake has no room for the mod's weapon specs. So the Loader makes that room at every start. It changes the list of characters (`CHARSAVE.GFF`), `DARKRUN.GFF`, `DARKSAVE.GFF` and every save, quick saves too. **From then on play Wake only from the Loader.** On its own, the game shows the mod's items as money bags and can stop in the middle of a fight.
+A saved character in Wake has no room for the weapons that the mod lets you [choose](WEAPON-SPECS.md). So the Loader makes that room at every start. It changes the list of characters (`CHARSAVE.GFF`), `DARKRUN.GFF`, `DARKSAVE.GFF` and every save, quick saves too. **From then on play Wake only from the Loader.** On its own, the game shows the mod's items as money bags and can stop in the middle of a fight.
 
 The Loader copies each file before it changes it. The copy has `.42H` at the end of its name, and the next one replaces it, so keep a backup of your own too.
 
-**To play Wake without the Loader again**, put your backup back or have the Loader change the files back. Do that before you delete the Loader. When the files change back, your characters lose their weapon specs. Open a command prompt in the Loader's folder and type this, with the path of Wake's folder in place of FOLDER:
+**To play Wake without the Loader again**, put your backup back or have the Loader change the files back. Do that before you delete the Loader. When the files change back, your characters lose their weapon specs and weapon expertise. Open a command prompt in the Loader's folder and type this, with the path of Wake's folder in place of FOLDER:
 
 - Windows: `py -3-64 -m dsloader.ravager narrow "FOLDER"`
 - Linux: `python3 -m dsloader.ravager narrow "FOLDER"`
@@ -37,7 +37,7 @@ The Loader can use 16 places of Wake's list for a transfer, and the four charact
 
 ### What comes with you
 
-- **Your characters**, with their spells, powers, [kits](KITS.md#in-wake-of-the-ravager) and [weapon specs](WEAPON-SPECS.md#in-wake-of-the-ravager). Three to twelve months pass between the games, so some of them may be [a year older](CHARACTERS.md#ages). The dead stay dead.
+- **Your characters**, with their spells, powers, [kits](KITS.md#in-wake-of-the-ravager) and [chosen weapons](WEAPON-SPECS.md#in-wake-of-the-ravager). Three to twelve months pass between the games, so some of them may be [a year older](CHARACTERS.md#ages). The dead stay dead.
 - **Experience**, up to Shattered Lands' limit: 749,999 points for one class, 374,999 in each of two or 249,999 in each of three. A human who changed class brings that limit less what the old class's levels cost. The list at the end tells you what stayed behind.
 - **Money.** The party's coins are divided equally among you, and the first of you takes any left over. Add everyone before you press START GAME: whoever joins after the first day brings no money. Your coins replace the 5,000 that a new game starts with.
 - **Gear.** Weapons, armour and magic items keep their powers. A scroll becomes Wake's scroll or spellbook of the same spell. Quest items, and scrolls of spells that Wake hasn't got, become keepsakes, which you can only carry and sell. You can still read letters: right-click one and press **USE**. Only weapons made by a spell stay behind. [What becomes of each item](ITEMS-RAVAGER.md#shattered-lands-items-in-the-sequel) (spoilers).
@@ -49,14 +49,14 @@ The Loader can use 16 places of Wake's list for a transfer, and the four charact
 
 ## The sequel's own party
 
-Press **START GAME** with no characters made and you get these four. The mod gives each of them weapon specs and, with **Kits** on, something of a kit.
+Press **START GAME** with no characters made and you get these four. The mod gives them weapon specs or weapon expertise. With **Kits** on, each of them also has a kit or part of one.
 
-| Character | Weapon specialization | With kits |
+| Character | Chosen weapons | With kits |
 |---|---|---|
-| **Gerakis**, half-giant gladiator | the long sword, the gythka and the trikal | **Wild Fighting**, as in Shattered Lands |
-| **Thy'rokh**, thri-kreen fighter and fire druid | the gythka, with mastery from the start, because he is a 6th-level fighter | a **Grove Warden's AC**: 1 better for every 3 druid levels |
-| **Terrannus**, human earth cleric | the long sword, which he chose for his kit | he is a **Crusader**, with a warrior's THAC0 and extra attacks with the long sword. It costs him what it costs any Crusader: one spell slot fewer at each spell level |
-| **Ar'Anda**, elf preserver, psionicist and thief | | she hides like an **Elven Shadow-walker**: daylight never halves her chance. She also **casts in light armour** (leather, or armour of no material), which other preservers with several classes can't do |
+| **Gerakis**, half-giant gladiator | He has a weapon spec in the long sword, the gythka and the trikal. | He has **Wild Fighting**, as in Shattered Lands. |
+| **Thy'rokh**, thri-kreen fighter and fire druid | He has a weapon spec in the gythka. It is already mastery, because he is a 6th-level fighter. | He has a **Grove Warden's AC**, which is 1 better for every 3 druid levels. |
+| **Terrannus**, human earth cleric | He has weapon expertise with the long sword, from his kit. | He is a **Crusader**, so he has a warrior's THAC0 and extra attacks with the long sword. Like any Crusader, he has one spell slot fewer at each spell level. |
+| **Ar'Anda**, elf preserver, psionicist and thief | She has none. | She hides like an **Elven Shadow-walker**, so daylight never halves her chance. She can also **cast in light armour** (leather, or armour of no material). Other preservers with several classes can't. |
 
 The **Effects** screen lists what each of them has. Ar'Anda holds **Shadowseeker**, a short sword +1 that lets her see invisible enemies. With **New items** off she has a long sword +1 instead. Don't put that one down: she can't take it up again.
 

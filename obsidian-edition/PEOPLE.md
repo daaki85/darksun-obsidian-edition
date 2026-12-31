@@ -42,7 +42,7 @@ He was a gladiator before he turned to defiling: a level 7 fighter who became a 
 - Spirit Armor.
 - Stoneskin, which stops 6 to 9 blows.
 - Mirror Image, with 4 to 7 images.
-- Blur, which makes him harder to hit by 2 and betters his saves by 1.
+- Blur, which gives attackers −2 to hit him and gives him +1 on saves.
 
 ![Celgor's own figure: against the rampager in the opening show (left), and back in the slave pens (right)](docs/celgor-own-figure.png)
 
@@ -108,7 +108,7 @@ Kill Scar **in the arena**, and champions from a distant arena come to test the 
 | Dwarf | a metal great axe | full bone scale, a bone helm |
 | Defiler | a bone dagger, **Darts +1** and one scroll: Fogbolt, Spook or Reflected Image. If the new spells are switched off, it is a scroll of one of the game's own spells | **Bracers of Defense** AC 6, and no armour, because bracers don't work with it |
 
-The halfling and the elf have Dexterity 22. That gives them 5 better AC, and +4 with missiles and to initiative. The half-giant has 15 and the others have 18, which gives 4 better AC and +2. The halfling's staff sling needs no ammunition and leaves both hands free for sword and shield. The Tohr-kreen throws its chatkcha twice a round.
+The halfling and the elf have Dexterity 22. It makes their AC 5 better, and gives them +4 to initiative and to hit with missiles. The half-giant has Dexterity 15. The others have 18, which makes their AC 4 better and gives them +2 to initiative and to hit with missiles. The halfling's staff sling needs no ammunition and leaves both hands free for sword and shield. The Tohr-kreen throws its chatkcha twice a round.
 
 **Loot the bodies before you leave the arena**, because they don't wait for you. The leftover Chill Arrows are only for a [Spellarcher](KITS.md#spellarcher), and the Tohr-kreen's chest piece only for a thri-kreen.
 
