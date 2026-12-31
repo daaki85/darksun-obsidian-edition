@@ -44,7 +44,7 @@ He was a gladiator before he turned to defiling: a level 7 fighter who became a 
 - Mirror Image, with 4 to 7 images.
 - Blur, which gives attackers −2 to hit him and gives him +1 on saves.
 
-![Celgor's own figure: against the rampager in the opening show (left), and back in the slave pens (right)](docs/celgor-own-figure.png)
+![Celgor's figure: against the rampager in the opening show (left), and back in the slave pens (right)](docs/celgor-own-figure.png)
 
 ### Celgor in the slave pens
 
@@ -68,7 +68,7 @@ If you attack him, the guards near him join in. He has no spells up there, but h
 
 Two prisoners are tied up in the arena. The one beside the vulture dies whatever you do. Give the other one water, then untie him. He is **Semyon**, a scout whom the templars tied up for asking about the Veiled Alliance. You meet him again among the arena's bones, where he takes you for the Alliance. Let him join, and ask him to fight beside you.
 
-If he lives through that fight, he goes off to find more members. On your next visit to the slave pens he is in a pen of his own, above Celgor's. Some of your answers among the bones send him away before the fight, and then he never comes to the pens.
+If he lives through that fight, he goes off to find more members. On your next visit to the slave pens he is in a pen above Celgor's. Some of your answers among the bones send him away before the fight, and then he never comes to the pens.
 
 In the pens he tells you who carries keys, which grain pots hide his gem and what the Alliance is planning. If you attack him, he fights back. With **New items** on, he also tells you about a shipment of weapons. Ask him **“Seen anything useful?”** From then on the pens' weapon rack holds **Thornwall**, a bone polearm +1. Once you have it, and before you leave the pens for good, tell him **“We found what was in that crate.”** Each member gets **250 XP**, once.
 
@@ -100,13 +100,13 @@ Kill Scar **in the arena**, and champions from a distant arena come to test the 
 
 | Champion | Weapons | Armour |
 |---|---|---|
-| Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward**'s chest ([the thri-kreen's own armour](ITEMS.md#the-chitinward); its arms and legs are on other thri-kreen) |
+| Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward**'s chest ([armour that only thri-kreen can wear](ITEMS.md#the-chitinward); its arms and legs are on other thri-kreen) |
 | Half-giant | a metal two-handed sword (a kind of weapon from Wake of the Ravager) | full scale, a bone helm, a leather shield |
 | Mul gladiator | metal cahulaks | full scale, a bone helm |
 | Halfling | a staff sling, a bone short sword | full leather, a leather helm, a leather shield |
 | Elf | a **Fine Bow** and 24 **Chill Arrows**, which are a Spellarcher's ([items](ITEMS.md#missile-weapons-and-ammunition)) and cast Chill Touch at the elf's level, 7; an obsidian long sword | full leather, a leather helm, a leather shield |
 | Dwarf | a metal great axe | full bone scale, a bone helm |
-| Defiler | a bone dagger, **Darts +1** and one scroll: Fogbolt, Spook or Reflected Image. If the new spells are switched off, it is a scroll of one of the game's own spells | **Bracers of Defense** AC 6, and no armour, because bracers don't work with it |
+| Defiler | a bone dagger, **Darts +1** and one scroll: Fogbolt, Spook or Reflected Image. If the new spells are switched off, it is a scroll of one of the original game's spells | **Bracers of Defense** AC 6, and no armour, because bracers don't work with it |
 
 The halfling and the elf have Dexterity 22. It makes their AC 5 better, and gives them +4 to initiative and to hit with missiles. The half-giant has Dexterity 15. The others have 18, which makes their AC 4 better and gives them +2 to initiative and to hit with missiles. The halfling's staff sling needs no ammunition and leaves both hands free for sword and shield. The Tohr-kreen throws its chatkcha twice a round.
 
@@ -252,7 +252,7 @@ His body holds **Last Word**, which is his staff, and the Judge's Collar, worth 
 
 ## The City of Draj
 
-Win the game's last battle, and the Journal opens **The city of Draj**. Most of the chapter can be done in any order. Many people have an answer of their own for a race or a class, so try different leaders. [The way through Draj](#the-way-through-draj) tells the whole route. These are the people you meet:
+Win the game's last battle, and the Journal opens **The city of Draj**. Most of the chapter can be done in any order. Many people answer a certain race or class differently, so try different leaders. [The way through Draj](#the-way-through-draj) tells the whole route. These are the people you meet:
 
 - **In Teaquetzl.** A serf has walked five days to find you. His brother is one of the many who won't wake up.
 - **In the market.** The Obsidian Smith sells obsidian weapons, a bow, leather armour, a wooden shield, the Smoking Mirror and the Maca. The Cloak Seller has a Cloak of Arachnida and a Cloak of Protection +2. The Fruit Seller and Citlali, who sells silk for House Voyan, trade by day too. The potter knows where the obelisk's gem went. Izel keeps the templars' post on the east side by day.

@@ -377,7 +377,7 @@ def mt32_line(settings: dict) -> str:
     named = settings.get(MT32_SETTING)
     if isinstance(named, str) and named:
         return f"The MT-32 ROMs' folder isn't there any more ({named})."
-    return ("No MT-32 ROMs chosen. Dark Sun Recompiled uses the folder on the mt32roms= line of its own dsun.ini, "
+    return ("No MT-32 ROMs chosen. Dark Sun Recompiled uses the folder on the mt32roms= line of its dsun.ini, "
             "if it has one. Neither program comes with the ROMs, so choose the folder where you keep yours.")
 
 

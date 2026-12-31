@@ -128,28 +128,28 @@ TRAITS = {
                game.RULE_WEAPON_TRAITS),
     "cahulaks": ("TANGLE", "One more attack a round, for the same damage. That attack is at -4 to hit and the others at -2. "
                  "A man-sized or smaller foe that takes damage must save against petrification or lose its next turn.",
-                 "Low DEX makes both penalties worse. Rangers and Twin-blades in light armour have none, nor do "
-                 "Justifiers in any armour. Half-giants, large monsters and Enlarged or bodiless creatures can't "
+                 "Low DEX makes both penalties worse. Rangers and Twin-blades have none in light armour, "
+                 "and Justifiers have none in any armour. Half-giants, large monsters and Enlarged or bodiless creatures can't "
                  "be tangled.", game.RULE_WEAPON_TRAITS),
-    "staff sling": ("STINKPOTS", "Throws stinkpots for 1D3 damage to a foe of any size. A foe that is hit saves against "
-                    "poison or is nauseated: -2 to hit for 1D3+1 rounds.",
+    "staff sling": ("STINKPOTS", "Throws stinkpots for 1D3 damage to a foe of any size. A foe that is hit must save against "
+                    "poison or be nauseated, with -2 to hit for 1D3+1 rounds.",
                     "Undead, and anything immune to poison, are never nauseated.", game.RULE_WEAPON_TRAITS),
     "polearm": ("REACH", "Attacks a foe beside you or two squares away. The two squares can be straight ahead, or two "
                 "ahead and one to the side, but not two diagonally.",
                 "It works only with no other weapon in hand. A shield is fine, and so is a bow in the missile slot. "
-                "It reaches over a creature in between, but not through a wall. Foes with polearms have it too.", 0),
+                "It reaches over a creature in between, but not through a wall. Foes with polearms can do the same.", 0),
     "lotulis": ("SECOND FOE", "If you specialize in the lotulis and attack two or more times in a round, the last attack goes "
                 "to a second foe beside you, if there is one.",
                 "The second foe must be on the first one's side, standing and next to you. That attack is "
                 "rolled against the second foe's AC.", 0),
     "double spear": ("SECOND FOE", "If you specialize in the double spear and attack two or more times in a round, the last "
                      "attack goes to a second foe beside you, if there is one, for 1 less damage.",
-                     "The second foe must be on the first one's side, standing and next to you. The attack is against "
-                     "its own AC. Gladiators only.", 0),
+                     "The second foe must be on the first one's side, standing and next to you. That attack is "
+                     "rolled against the second foe's AC. Only gladiators can use it.", 0),
     "trikal": ("TRIP", "Attacks from two squares away, like a polearm. If you specialize in the trikal and damage a "
                "man-sized or smaller foe, it must save against paralysis or trip and lose its next turn.",
                "You can reach two squares only with no other weapon in hand. Half-giants, large monsters and Enlarged or bodiless "
-               "creatures can't be tripped. Gladiators only.", 0),
+               "creatures can't be tripped. Only gladiators can use it.", 0),
 }
 # What each item is, a line under its rows (Daaki's ask, 2026-12-06), in our own words: the Athasian
 # weapons from the Dark Sun weapons guide he gave (https://www.geocities.ws/danach.geo/guide_1.html), the

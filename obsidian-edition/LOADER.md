@@ -1,6 +1,6 @@
 # Obsidian Edition: the Loader
 
-The Loader is the mod's own window. It starts either game and stays open while you play. Your party is on the left. The rolls, the conversations and the settings are on the right. To set it up, see [the start page](README.md).
+The Loader is the window that the mod adds. It starts either game and stays open while you play. Your party is on the left. The rolls, the conversations and the settings are on the right. To set it up, see [the start page](README.md).
 
 ## Contents
 
@@ -29,7 +29,7 @@ The top bar also sets the size of the game window and of the text. **Help** open
 
 ### New versions
 
-A line under the title tells you when a newer version is out. Click **Open its page** to go to the download page. [Updating](README.md#updating) has the steps. The Loader never installs anything by itself. If you use Dark Sun Recompiled, the mod comes with it, and its own start screen may show the line instead.
+A line under the title tells you when a newer version is out. Click **Open its page** to go to the download page. [Updating](README.md#updating) has the steps. The Loader never installs anything by itself. If you use Dark Sun Recompiled, the mod comes with it, and its start screen may show the line instead.
 
 **Stop telling me** hides the line. Turn it back on under **Options → What runs the game**.
 
@@ -53,7 +53,7 @@ The sheet also shows your [kit](KITS.md), [chosen weapons](WEAPON-SPECS.md), exp
 
 **Alt+J** opens the journal. It keeps every conversation with your answers, every reward and every message, by day and area. In the game itself, **Journal** in the [game menu](PLAYING-WITH-THE-MOD.md#the-journal-in-the-game) shows your quests and conversations too.
 
-The journal follows your saves. Load an earlier save and it goes back to that point of the story. If you play on from there, the later save still keeps its own journal. A new game starts an empty one, and so does an older save that has none.
+The journal follows your saves. Load an earlier save and it goes back to that point of the story. If you play on from there, the later save still keeps the journal it had. A new game starts with an empty journal, and so does an older save that has none.
 
 - **Show** chooses what you see: everything, talk, rewards, rewards and messages, or **Quests**.
 - **Only entries with** shows only the entries that have your word or name in them. **Find** marks a word in what is left.
@@ -114,7 +114,7 @@ program runs the games started there.
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
 | Dark Sun Recompiled (the default when it is found) / DOSBox-X (the default when Dark Sun Recompiled isn't found). It comes with the mod on Windows. On Linux and macOS, install it and choose its program below. / DOSBox 0.74, which comes with the game | none chosen. The Loader takes the first it finds: Dark Sun Recompiled, DOSBox-X, GOG's DOSBox. Dark Sun Recompiled is in the list only when it is found | next start | [Engine](ENGINES.md); [which engine starts](ENGINES.md#which-engine-starts) |
-| Choose the DOSBox-X program... | (a button) |  | your own DOSBox-X (2025.01.01 or later): [Engine](ENGINES.md) |
+| Choose the DOSBox-X program... | (a button) |  | the DOSBox-X you installed (2025.01.01 or later): [Engine](ENGINES.md) |
 | Tell me when a new version is out. The Loader asks GitHub for the newest version number each time this window opens, unless Dark Sun Recompiled or its launcher has already told you. It sends nothing about you or your games. | on | at once | [New versions](#new-versions) |
 
 #### In fights
@@ -127,7 +127,7 @@ program runs the games started there.
 | A red ring on the ground under the enemy chosen with Tab | on | at once | [Rings](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings) |
 | The chance to hit: choose an enemy with Tab, and you see what the d20 must show to hit it and your chance. It is in the dice log and at the top of the combat log. | on | at once | [Chance to hit](FEATURES.md#the-chance-to-hit-before-the-attack) |
 | The chance to hit under the pointer: in a fight, point at an enemy, and what the d20 must show and your chance to hit float over it. | on | at once | [Chance to hit](FEATURES.md#the-chance-to-hit-before-the-attack) |
-| Attacks of opportunity before a walk: in a fight, point the walk arrow at a square to see how many attacks of opportunity the walk there would draw. The number floats over the party member whose turn it is. | on | at once | [Attacks of opportunity](FEATURES.md#attacks-of-opportunity) |
+| Attacks of opportunity before a walk: in a fight, point the walk arrow at a square to see how many attacks of opportunity you would face if you walked there. The number floats over the party member whose turn it is. | on | at once | [Attacks of opportunity](FEATURES.md#attacks-of-opportunity) |
 | F10 takes a whole move back: the party member can walk again, even after the last step. In the original game, F10 then puts them back but they can't walk any more. | on | at once | [F10](FEATURES.md#f10-takes-a-whole-move-back) |
 
 The [squares in reach](FEATURES.md#squares-in-reach) (**R** in a fight) and [showing what can be used](FEATURES.md#showing-what-can-be-used-alt)
@@ -153,7 +153,7 @@ The [squares in reach](FEATURES.md#squares-in-reach) (**R** in a fight) and [sho
 | Helms make AC 1 better (in the original game they do nothing) | on | at once | [Helms](FEATURES.md#helms-give-ac-1) |
 | Kits: each class has three, and some multiclass characters have kits too. A character can have one. Each kit gives something and costs something. Choose it on the KIT page when you create a character. A human without a kit can choose one after DUAL. | on | new characters, and a human's DUAL | [Kits](FEATURES.md#kits); [every kit](KITS.md) |
 | Travel time: going from one region to another takes hours of the game's day. It is two to six hours across the desert, and ten days with the caravan to the Jann. | on | at once | [Travel time and waiting](FEATURES.md#travel-time-and-waiting) |
-| Fuller starting gear: new characters, and the game's own party, also get the melee weapon, missile weapon and leather armour that they lack, if their class may use them. Thri-kreen get nothing more. | on | new characters (the game's own party: in a new game) | [Starting gear](FEATURES.md#fuller-starting-gear) |
+| Fuller starting gear: new characters, and the ready-made party, also get the melee weapon, missile weapon and leather armour that they lack, if their class may use them. Thri-kreen get nothing more. | on | new characters (the ready-made party: in a new game) | [Starting gear](FEATURES.md#fuller-starting-gear) |
 | Enemies cast their strongest spells. The original games never let them. In Shattered Lands, druids cast Flame Strike. In Wake of the Ravager, strong wizards cast Chain Lightning, high templars cast Blade Barrier and Firestorm, and the Lord Warrior casts spells up to Meteor Swarm. | on | at once. In Wake of the Ravager, it starts with the next spell an enemy picks. In Shattered Lands, an enemy that has already had a turn changes in its next fight | [Strongest spells](FEATURES.md#the-enemies-strongest-spells) |
 
 #### New content
@@ -183,7 +183,7 @@ Loader window opened from it they are greyed out.
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Wide view: shows the map around the game's own view, in a 16:9 window. When it is off, you see only the game's own 4:3 picture. | on. When it is off, the next eight settings are greyed out | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| Wide view: shows more of the map, in a 16:9 window. When it is off, you see only the original 4:3 picture. | on. When it is off, the next eight settings are greyed out | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Smooth scrolling: the wide map glides between the game's scroll steps | on | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Full color light: night, rooms, torches and lanterns in more than the game's 256 colors. At night lights also reach farther than in DOSBox, and whoever stands in one is easier to hit, friend or foe. | on. When it is off, the next four settings are greyed out | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Lighter map in Wake of the Ravager: ground, walls and objects closer to Shattered Lands (needs Full color light) | on | next start (of the sequel) | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
@@ -193,8 +193,8 @@ Loader window opened from it they are greyed out.
 | Map zoom at the start | the last one used | next start | 2x, 3x, 4x or 5x: [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Wake of the Ravager's map edge | every frame | next start (of the sequel) | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Show FPS: shows the frames per second in the corner of the picture. F12 turns it on or off while you play. | off | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
-| MT-32 ROMs | none (then the `mt32roms=` line of the program's own `dsun.ini` decides) | next start | **Choose a folder...**, **No ROMs**: [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
-| GUS patches | none (then the `guspatches=` line of the program's own `dsun.ini` decides). This is for Shattered Lands only, because Wake of the Ravager's music is on its CD | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| MT-32 ROMs | none (then the `mt32roms=` line of the program's `dsun.ini` decides) | next start | **Choose a folder...**, **No ROMs**: [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| GUS patches | none (then the `guspatches=` line of the program's `dsun.ini` decides). This is for Shattered Lands only, because Wake of the Ravager's music is on its CD | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 | Full log: writes every line to dsun.log, for a bug report. The file grows large. | off | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 
 [The Recompiled page](RECOMPILED.md#its-switches-on-the-options-tab) tells what each switch does, what happens if you leave it alone,
@@ -244,7 +244,7 @@ and which music plays. On Windows `dsun.log` is beside `dsun.exe`
 | **The squares in reach**: shown or hidden (**R**) | on the game's map, in a fight ([squares in reach](FEATURES.md#squares-in-reach)) | hidden | remembered (`settings.json`) |
 | **Wake of the Ravager's folder** | the Options tab (**Choose its folder...**) | the Loader looks for it by itself | remembered (`settings.json`) |
 | **MT-32 ROMs** and **GUS patches** | the Options tab's **Dark Sun Recompiled** section (**No ROMs** and **No patches** take them away) | none | remembered (`settings.json`) |
-| **Speakers' names** | the Journal tab (**Name speaker...**, or a right-click on a name) | learned from the talk | remembered (`settings.json`) |
+| **Speakers' names** | the Journal tab (**Name speaker...**, or a right-click on a name) | the names that people give in their talk | remembered (`settings.json`) |
 | **Which Options sections are open** | the Options tab (a section's header) | all closed | remembered (`settings.json`) |
 | **For developers**: the All fields and Memory tools tabs shown | the Options tab, its last section | off (hidden) | remembered (`settings.json`) |
 | **Keep a journal** | the Journal tab | on | remembered (`settings.json`) |
@@ -253,7 +253,7 @@ and which music plays. On Windows `dsun.log` is beside `dsun.exe`
 
 ## Accessibility
 
-- **Larger text**: **A+** and **A−**, or **Ctrl +** and **Ctrl -**, change the Loader's text, up to 2.5 times. **Ctrl 0** resets it. If a log has too little room left, its search box and filters fold away under one button. Click it to see them. If the game's own messages are too small, read them in the dice log. Results are always in words too, not only in colour.
+- **Larger text**: **A+** and **A−**, or **Ctrl +** and **Ctrl -**, change the Loader's text, up to 2.5 times. **Ctrl 0** resets it. If a log has too little room left, its search box and filters fold away under one button. Click it to see them. If the messages in the game are too small, read them in the dice log. Results are always in words too, not only in colour.
 - **Keys instead of the mouse**: **Tab** and **Shift+Tab** move the yellow outline from one control to the next, and Options scrolls to it. Arrow keys and Page Up and Page Down scroll. **Space** or **Enter** opens a section of Options.
 - **Tabs**: **Ctrl+Tab** changes tabs. **Alt+C** opens Characters, **Alt+L** the Dice log, **Alt+J** the Journal and **Alt+O** Options. If the developer tabs show, **Alt+M** opens Memory tools and **Alt+A** All fields.
 - **In combat**, [**Tab** chooses an enemy and **Enter** attacks](PLAYING-WITH-THE-MOD.md#choosing-an-enemy-tab-and-enter).

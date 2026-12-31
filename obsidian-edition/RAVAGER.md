@@ -1,6 +1,6 @@
 # Wake of the Ravager
 
-Wake of the Ravager (Wake) is the second game, and a harder one from its first fight on. New characters start it at level 7, or at level 6 or 7 in each of several classes. So finish Shattered Lands first if you can. Play it with [its own four](#the-sequels-own-party), with a party you make, or with [your party from Shattered Lands](#taking-the-party-to-wake-of-the-ravager). The [quick start guide](FIRST-EVENING.md#if-you-start-with-wake-of-the-ravager) shows how to win that first fight.
+Wake of the Ravager (Wake) is the second game, and a harder one from its first fight on. New characters start it at level 7, or at level 6 or 7 in each of several classes. So finish Shattered Lands first if you can. Play it with [the four ready-made characters](#the-sequels-ready-made-party), with a party you make, or with [your party from Shattered Lands](#taking-the-party-to-wake-of-the-ravager). The [quick start guide](FIRST-EVENING.md#if-you-start-with-wake-of-the-ravager) shows how to win that first fight.
 
 **Back up Wake's folder before the first start.** The mod changes Wake's save files, and after that the game can't read them without the Loader. You can [change them back](#your-sequel-saves-are-converted).
 
@@ -12,9 +12,9 @@ On Windows you can also double-click `Play Wake of the Ravager (no Loader window
 
 ### Your sequel saves are converted
 
-A saved character in Wake has no room for the weapons that the mod lets you [choose](WEAPON-SPECS.md). So the Loader makes that room at every start. It changes the list of characters (`CHARSAVE.GFF`), `DARKRUN.GFF`, `DARKSAVE.GFF` and every save, quick saves too. **From then on play Wake only from the Loader.** On its own, the game shows the mod's items as money bags and can stop in the middle of a fight.
+A saved character in Wake has no room for the weapons that the mod lets you [choose](WEAPON-SPECS.md). So the Loader makes that room at every start. It changes the list of characters (`CHARSAVE.GFF`), `DARKRUN.GFF`, `DARKSAVE.GFF` and every save, quick saves too. **From then on play Wake only from the Loader.** Started any other way, the game shows the mod's items as money bags and can stop in the middle of a fight.
 
-The Loader copies each file before it changes it. The copy has `.42H` at the end of its name, and the next one replaces it, so keep a backup of your own too.
+The Loader copies each file before it changes it. The copy has `.42H` at the end of its name, and the next one replaces it, so make a backup yourself too.
 
 **To play Wake without the Loader again**, put your backup back or have the Loader change the files back. Do that before you delete the Loader. When the files change back, your characters lose their weapon specs and weapon expertise. Open a command prompt in the Loader's folder and type this, with the path of Wake's folder in place of FOLDER:
 
@@ -38,25 +38,25 @@ The Loader can use 16 places of Wake's list for a transfer, and the four charact
 ### What comes with you
 
 - **Your characters**, with their spells, powers, [kits](KITS.md#in-wake-of-the-ravager) and [chosen weapons](WEAPON-SPECS.md#in-wake-of-the-ravager). Three to twelve months pass between the games, so some of them may be [a year older](CHARACTERS.md#ages). The dead stay dead.
-- **Experience**, up to Shattered Lands' limit: 749,999 points for one class, 374,999 in each of two or 249,999 in each of three. A human who changed class brings that limit less what the old class's levels cost. The list at the end tells you what stayed behind.
+- **Experience**, up to Shattered Lands' limit: 749,999 points for one class, 374,999 in each of two or 249,999 in each of three. A human who changed class can bring that much in both classes together, so what the old class's levels cost is taken off the limit. The list at the end tells you what stayed behind.
 - **Money.** The party's coins are divided equally among you, and the first of you takes any left over. Add everyone before you press START GAME: whoever joins after the first day brings no money. Your coins replace the 5,000 that a new game starts with.
 - **Gear.** Weapons, armour and magic items keep their powers. A scroll becomes Wake's scroll or spellbook of the same spell. Quest items, and scrolls of spells that Wake hasn't got, become keepsakes, which you can only carry and sell. You can still read letters: right-click one and press **USE**. Only weapons made by a spell stay behind. [What becomes of each item](ITEMS-RAVAGER.md#shattered-lands-items-in-the-sequel) (spoilers).
-- **Your story.** Wake's own people don't speak of what you did in Shattered Lands. Maps that players make for Wake can.
+- **Your story.** The people in Wake don't speak of what you did in Shattered Lands. Maps that players make for Wake can.
 
 **Don't delete `RAVITEMS.GFF`.** It holds the items that the Loader made for Wake, and it lies beside Wake's saves. Without it your party would lose them. If it's missing, the Loader names the characters and saves that need it. [Updating from 2.21.7 or older?](README.md#updating) Copy it from the old Loader's `dos` folder.
 
 **Did your party cross before 3.0.0?** Their letters can be read now. For their money, their story and items that a map maker changed, take them across again and start a new game. If a dead member shows as **Animated** there, load the game once. That makes them Dead, and then you can try Raise Dead.
 
-## The sequel's own party
+## The sequel's ready-made party
 
-Press **START GAME** with no characters made and you get these four. The mod gives them weapon specs or weapon expertise. With **Kits** on, each of them also has a kit or part of one.
+If you press **START GAME** before you have made any characters, you play these four. The mod gives them weapon specs or weapon expertise. With **Kits** on, each of them also has a kit or part of one.
 
 | Character | Chosen weapons | With kits |
 |---|---|---|
 | **Gerakis**, half-giant gladiator | He has a weapon spec in the long sword, the gythka and the trikal. | He has **Wild Fighting**, as in Shattered Lands. |
 | **Thy'rokh**, thri-kreen fighter and fire druid | He has a weapon spec in the gythka. It is already mastery, because he is a 6th-level fighter. | He has a **Grove Warden's AC**, which is 1 better for every 3 druid levels. |
 | **Terrannus**, human earth cleric | He has weapon expertise with the long sword, from his kit. | He is a **Crusader**, so he has a warrior's THAC0 and extra attacks with the long sword. Like any Crusader, he has one spell slot fewer at each spell level. |
-| **Ar'Anda**, elf preserver, psionicist and thief | She has none. | She hides like an **Elven Shadow-walker**, so daylight never halves her chance. She can also **cast in light armour** (leather, or armour of no material). Other preservers with several classes can't. |
+| **Ar'Anda**, elf preserver, psionicist and thief | She has none. | She hides like an **Elven Shadow-walker**, so daylight never halves her chance. She can also **cast in light armour** (leather, hide or silk). Other preservers with several classes can't. |
 
 The **Effects** screen lists what each of them has. Ar'Anda holds **Shadowseeker**, a short sword +1 that lets her see invisible enemies. With **New items** off she has a long sword +1 instead. Don't put that one down: she can't take it up again.
 
@@ -65,7 +65,7 @@ The **Effects** screen lists what each of them has. Ar'Anda holds **Shadowseeker
 Saving and loading work [as in Shattered Lands](PLAYING-WITH-THE-MOD.md#saving-and-loading), quick saves and autosaves too. Two things differ:
 
 - **F5** is the quick save. In the original game it turned the sound effects on and off. That switch is in the game menu now.
-- The Loader keeps [copies of your saves under their names](LOADER.md#named-saves) in a folder of Wake's own, **Named saves (Wake of the Ravager)**. If you put one back while Wake is running, start the game again to see it.
+- The Loader keeps [copies of your saves under their names](LOADER.md#named-saves) in a separate folder for Wake, **Named saves (Wake of the Ravager)**. If you put one back while Wake is running, start the game again to see it.
 
 ![Wake of the Ravager's load window opened with F9 on the QUICK page (its button greyed): two quick saves named by the date and time, Quick - 15 Octavus, 08:04 and 08:06, the newest chosen, and the PAGE 1 to PAGE 4 and QUICK buttons under LOAD and EXIT](docs/ravager-save-pages.png)
 
@@ -100,7 +100,7 @@ Everything in [Features and changes](FEATURES.md) works in both games, unless an
 - For the forest, take the road to Humbleton, which is two hours from Tyr. For the Jann Oasis, ask the caravan master at Tyr's main gate. The caravan takes ten days, and ten more to come back.
 - After dark, feyrs hunt in the streets of Tyr. In Shadow Square elves trade and gamble until morning.
 - You can rest at a fire ring, or in a room that you have paid for [at an inn](MAGIC.md#resting).
-- Shops take 10% off on festival days. A shopkeeper's own discount, such as Tasarla's for friends of the Veiled Alliance, is added to the one for your leader's Charisma.
+- Shops take 10% off on festival days. Some shopkeepers have another reason to lower the price: Tasarla does it for friends of the Veiled Alliance. That comes on top of the discount for your leader's Charisma.
 
 ### House Gazit
 
@@ -118,7 +118,7 @@ He asks you to help against psurlons, who have found a way into the house.
 
 **Resting at the temple's fire ring sets off the eruption**, so do your resting before you go there. If you leave by the tapestry during the eruption, you can never come back to the temple. [How to get there](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map).
 
-You have two deadlines, by the game's own clock, and both depend on the [difficulty](PLAYER-GUIDE.md#difficulty).
+You have two deadlines on the game's clock, and both depend on the [difficulty](PLAYER-GUIDE.md#difficulty).
 
 | | Easy | Balanced | Hard | Hideous |
 |---|---|---|---|---|
@@ -138,7 +138,7 @@ The screen flashes red after each quarter of the time. Every second left at the 
 
 ## Shattered Lands' look in the sequel
 
-Wake's people, monsters and furniture are redrawn in the style of Shattered Lands, and your party wears the same [class outfits](OUTFITS.md#in-wake-of-the-ravager). [The list of monsters](CREATURES.md#monsters-in-wake-of-the-ravager) marks the redrawn ones. In DOSBox the colours are still Wake's own, so a picture from Shattered Lands can look a little different. On [Dark Sun Recompiled](RECOMPILED.md#colours-and-light), your party, the windows and the item pictures have the colours of Shattered Lands, and the map is lighter.
+Wake's people, monsters and furniture are redrawn in the style of Shattered Lands, and your party wears the same [class outfits](OUTFITS.md#in-wake-of-the-ravager). [The list of monsters](CREATURES.md#monsters-in-wake-of-the-ravager) marks the redrawn ones. In DOSBox the colours are still Wake's, so a picture from Shattered Lands can look a little different. On [Dark Sun Recompiled](RECOMPILED.md#colours-and-light), your party, the windows and the item pictures have the colours of Shattered Lands, and the map is lighter.
 
 The menus and icons are Shattered Lands' too. If you want Wake's menus and icons back, clear **Shattered Lands' screens and icons in Wake of the Ravager** in Options and start the game again.
 

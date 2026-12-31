@@ -205,14 +205,14 @@ def _recompiled(read) -> bool:
         return False
 
 
-OVERLAY_LOW_LINE = ("Memory: the game's overlay buffer didn't fit in upper memory, so it takes about 33 KB of the "
-                    "game's own 640 KB. That makes \"Out of memory\" more likely in long sessions. DOSBox needs "
-                    "umb=true and ems=false, which the Loader's config sets.")
+OVERLAY_LOW_LINE = ("Memory: in a long session the game may stop with \"Out of memory\". Its overlay buffer didn't fit in "
+                    "upper memory, so it takes about 33 KB of the game's 640 KB. DOSBox needs umb=true and "
+                    "ems=false, which the Loader's config sets.")
 
 
 # (the block is ghost.py's: without it the hidden and the invisible are drawn as the game draws them, solid)
 GHOST_LOW_LINE = ("Memory: upper memory had too little room for everything the mod keeps there. Hidden and invisible "
-                  "figures are drawn solid, not see-through, and the music may use the game's own memory. GOG's "
+                  "figures are drawn solid, not see-through, and the music may use the game's memory. GOG's "
                   "DOSBox 0.74 and DOSBox-X have enough room when the Loader starts them. This engine didn't. It "
                   "is another DOSBox, whose upper memory UMBPLUS.COM can't move, or Dark Sun Recompiled.")
 # (Wake of the Ravager's: DSCLOG2 keeps nothing else there)
@@ -229,10 +229,10 @@ def a20_line(lost: int) -> str:
     """What A20_LOST (DSCLOG's header) says: told the first time, and again if it then wouldn't
     come on."""
     if lost & A20_STUCK:
-        return ("Memory: the A20 line went off and wouldn't come on again, so DSCLOG can't reach its buffers above "
+        return ("Memory: the A20 line went off and wouldn't come on again, so the mod can't use the memory above "
                 "1 MB. The dice log's rolls, the shadows, the dust and the combat log's panel stop working. Save "
                 "and restart the game.")
-    return ("Memory: the A20 line was off, and DSCLOG turned it on again before using its buffers above 1 MB. "
+    return ("Memory: the A20 line was off, and the mod turned it on again before it used the memory above 1 MB. "
             "Something other than the game turned it off. If anything looks wrong, save and restart the game.")
 
 

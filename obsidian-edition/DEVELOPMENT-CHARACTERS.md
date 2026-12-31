@@ -20,7 +20,7 @@ what the Loader reads and writes. The other rule changes are on [the rules page]
 - [STORE and RECALL on the creation screen](#store-and-recall-on-the-creation-screen)
 - [New characters and the roster write](#new-characters-and-the-roster-write)
 - [Fuller starting gear](#fuller-starting-gear)
-- [The game's own party](#the-games-own-party)
+- [The ready-made party](#the-ready-made-party)
 - [The leader's CHA at shops](#the-leaders-cha-at-shops)
 - [Buying back magical items](#buying-back-magical-items)
 - [Thief skills from AD&D's table](#thief-skills-from-adds-table)
@@ -617,9 +617,9 @@ gave. `fill_member` gives a thri-kreen (race 8, `THRI_KREEN`) nothing, and
 does one character whatever its status: the game's own party (already Okay)
 gets it through `defaultparty.ready`'s last step, `gear`.
 
-## The game's own party
+## The ready-made party
 
-([In the features page](FEATURES.md#the-games-own-party).)
+([In the features page](FEATURES.md#the-ready-made-party).)
 
 How: the four are objects in `SEGOBJEX.GFF` (32000 to 32003, and 300, 307, 308
 and 313 for their figures), a creature record and a sheet each, already Okay
@@ -651,7 +651,7 @@ Scout's). The Effects screen's lines are `OWN_LINES` (after the kits', in
 `EF_LINES_OF`); the Characters tab's `GameData.kit` adds `kits.OWN_FEATURES`.
 Verified in play (no log kept).
 
-**The sequel's own party** ([in RAVAGER](RAVAGER.md#the-sequels-own-party)). `defaultparty.RAV_PARTY` knows
+**The sequel's ready-made party** ([in RAVAGER](RAVAGER.md#the-sequels-ready-made-party)). `defaultparty.RAV_PARTY` knows
 Gerakis, Thy'rokh, Terrannus and Ar'Anda by name, race and classes together (`rav_who`), and the dice log's
 `own_party` pass (`RavDiceLog._party_pass`) fits them, the bytes it writes made writable for the pass
 (`rav_ranges`). With weapon specialization or kits on, `rav_ready` does a member once, by what its sheet lacks

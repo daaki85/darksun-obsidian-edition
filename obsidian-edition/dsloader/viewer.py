@@ -51,7 +51,7 @@ RECOMPILED_ENGINE = "recompiled"
 # the Options tab's engine, in a window Dark Sun Recompiled's picker opened (launch.RECOMPILED_NOW)
 RECOMPILED_ENGINE_NOTE = ("You opened this window from Dark Sun Recompiled, so both Shattered Lands and Wake of "
                           "the Ravager start on Dark Sun Recompiled here. To play in DOSBox-X or GOG's DOSBox, "
-                          "start the Loader on its own.")
+                          "start the Loader by itself.")
 RAVAGER_MUSIC = " This is for Shattered Lands only. Wake of the Ravager plays its music from the CD."
 # settings.json's key for the Options tab's developer switch (All fields and Memory tools shown)
 DEVELOPER_TABS = "developer_tabs"
@@ -547,7 +547,8 @@ class Viewer:
         # ... and the attacks of opportunity a walk draws, over the walker (aoo.Count)
         self.aoo_count = tk.BooleanVar(value=settings.get(AOO_COUNT, True) is not False)
         ttk.Checkbutton(in_game, text="Attacks of opportunity before a walk: in a fight, point the walk arrow at a "
-                                      "square to see how many attacks of opportunity the walk there would draw. "
+                                      "square to see how many attacks of opportunity you would face if you walked "
+                                      "there. "
                                       "The number floats over the party member whose turn it is.",
                         variable=self.aoo_count, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # F10 after the last step: the move taken back can be walked again (moveback.py)
@@ -613,7 +614,7 @@ class Viewer:
                             command=self._options_changed).pack(anchor="w", pady=(4 if parent.winfo_children()[:-1] else 0, 0))
 
         self.starting_gear = tk.BooleanVar(value=bool(settings.get("starting_gear", True)))
-        ttk.Checkbutton(rules, text="Fuller starting gear: new characters, and the game's own party, also get "
+        ttk.Checkbutton(rules, text="Fuller starting gear: new characters, and the ready-made party, also get "
                                     "the melee weapon, missile weapon and leather armour that they lack, if their "
                                     "class may use them. Thri-kreen get nothing more.",
                         variable=self.starting_gear, command=self._options_changed).pack(anchor="w", pady=(4, 0))
@@ -689,7 +690,7 @@ class Viewer:
         about_x = ttk.Label(motor, text="DOSBox-X gives the mod more memory to work with than GOG's DOSBox. On "
                                         "Windows it comes with the mod, in the dosbox-x folder, with its licence. "
                                         "On Linux and macOS, install version 2025.01.01 or later yourself and "
-                                        "choose its program here. The Loader starts it with its own configuration "
+                                        "choose its program here. The Loader starts it with a separate configuration "
                                         "and follows the game through DOSBox-X's memory file. So on Linux it needs "
                                         "neither root nor a ptrace setting. Your saves work on both engines.", style="Status.TLabel",
                             wraplength=460, justify="left")
@@ -790,8 +791,8 @@ class Viewer:
                           justify="left")
         on_found.pack(anchor="w")
         self.recompiled_wide = tk.BooleanVar(value=settings.get(launch.WIDE_VIEW_SETTING) is not False)
-        ttk.Checkbutton(part, text="Wide view: shows the map around the game's own view, in a 16:9 window. When it "
-                                   "is off, you see only the game's own 4:3 picture.", variable=self.recompiled_wide,
+        ttk.Checkbutton(part, text="Wide view: shows more of the map, in a 16:9 window. When it is off, you see "
+                                   "only the original 4:3 picture.", variable=self.recompiled_wide,
                         command=self._recompiled_wide_chosen).pack(anchor="w", pady=(6, 0))
         self.recompiled_glide = tk.BooleanVar(value=settings.get(launch.GLIDE_SETTING) is not False)
         glide = ttk.Checkbutton(part, text="Smooth scrolling: the wide map glides between the game's scroll steps",

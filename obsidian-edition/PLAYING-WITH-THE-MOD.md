@@ -91,7 +91,7 @@ If it covers the damage numbers over the figures, make it smaller.
 
 In combat, right-click until the pointer is the eye, then click the enemy.
 A box shows its level, [HP, AC, THAC0 and magic resistance](PLAYER-GUIDE.md#glossary), alignment, main defence and condition.
-The AC is the one that counted in the last attack against it. Until somebody attacks it, the box goes by its armour.
+The AC is the one that counted in the last attack against it. Until somebody attacks it, the box works the AC out from its armour.
 The magic resistance is the number your spells face, with an Amulet of Magic Resistance and Lower Resistance counted.
 
 When you close the box, the rest appears: its other [defences](PLAYER-GUIDE.md#monsters), the weapons that can hurt it and its special attacks.
@@ -366,7 +366,7 @@ The hour also changes [attacks](PLAYER-GUIDE.md#hitting), [a fire priest's spell
 
 - **Shattered Lands**: Between 18:00 and 06:00 you are twice as likely to meet wandering foes in the wilderness,
   and only then does the wild rampager hunt. Fights in the arena and the story stay as they are.
-  If you switch Day and night on or off, this changes from the next start.
+  If you switch Day and night on or off, this changes the next time you start the game.
   In Arant's camp ten of the twelve guards sleep at night, so a raid is easier, but you get no XP for the sleepers.
   Once you have attacked the camp, the hour no longer matters there.
 - **Wake**: Once a night one to four feyrs hunt in Tyr, near the Pyramid, in the middle street or on the south road.
@@ -412,7 +412,7 @@ Read [the volcano warning](RAVAGER.md#the-volcano) before you rest there (story 
 
 ## Game speed
 
-Choose a speed under **Options → DOSBox**. It counts from the next start.
+Choose a speed under **Options → DOSBox**. It takes effect the next time you start the game.
 See [system requirements](README.md#suggested-system-requirements).
 
 ### Speed presets by engine
@@ -436,7 +436,7 @@ If you change this setting, Recompiled asks to build the game again.
 
 Change the race, sex or class on the creation screen to see each [outfit and portrait](OUTFITS.md).
 Humans wear the outfit of their active class. Other races have one for each combination of classes, but thri-kreen have a single look.
-Elves have pointed ears, and half-elves have figures of their own.
+Elves have pointed ears, and half-elves look different from both humans and elves.
 
 ![Humans, elves and half-elves](docs/half-elves.png)
 

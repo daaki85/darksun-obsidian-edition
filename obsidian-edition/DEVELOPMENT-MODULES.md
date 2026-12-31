@@ -104,7 +104,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `computercontrol.py` | Computer Control kept as the player set it when an effect ends | [SCREENS: the computer's turn](DEVELOPMENT-SCREENS.md#the-computers-turn-and-the-pointer) |
 | `specieswindow.py` | the window a ranger picks it on, in both games' copies of RESOURCE.GFF | [CHARACTERS: species enemies](DEVELOPMENT-CHARACTERS.md#species-enemies) |
 | `startgear.py` | new characters' starting gear filled out | [CHARACTERS: fuller starting gear](DEVELOPMENT-CHARACTERS.md#fuller-starting-gear) |
-| `defaultparty.py` | the games' own parties made ready for the rules (Shattered Lands' four, and the sequel's: `RAV_PARTY`) | [CHARACTERS: the game's own party](DEVELOPMENT-CHARACTERS.md#the-games-own-party) |
+| `defaultparty.py` | the games' own parties made ready for the rules (Shattered Lands' four, and the sequel's: `RAV_PARTY`) | [CHARACTERS: the ready-made party](DEVELOPMENT-CHARACTERS.md#the-ready-made-party) |
 | `rollstore.py` | STORE and RECALL on the creation screen | [CHARACTERS: STORE and RECALL](DEVELOPMENT-CHARACTERS.md#store-and-recall-on-the-creation-screen) |
 | `prices.py` | the leader's CHA and shop prices | [CHARACTERS: CHA at shops](DEVELOPMENT-CHARACTERS.md#the-leaders-cha-at-shops) |
 | `buyback.py` | magical items sold kept, to buy back | [CHARACTERS: buying back](DEVELOPMENT-CHARACTERS.md#buying-back-magical-items) |
