@@ -1109,4 +1109,6 @@ All wide, on Dark Sun Recompiled with the window at 1930x1113 and the picture at
 - **`combat-log-detail`**: the + at (1874,728) gives the 12 lines with their tabs.
 - **`backstab-see-through.gif`**: `ravager-after-ambush`, START GAME from the title, Ar'Anda's turn: Tab and Return.
 - **`magic-glint.gif`**: `pens-after-arena`, `setitem.py 15 63`, `itemplus.py` on 15, 18, 20 and 21, a look at the inventory, then the map.
-- A change of the wheel's zoom stays for the next start: set it back.
+- A change of the wheel's zoom stays for the next start: set it back. The pictures are at the program's
+  normal zoom (`zoom=3` in `dsun.ini` beside the program); at 2.5 the figures and labels come out too small.
+- **The arena with the mended shadows**: `gameclock.py 23` in the middle of a fight turns it to night, and the shadows follow at the next step of the map.
