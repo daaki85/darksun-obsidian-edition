@@ -84,6 +84,7 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   "does nothing" until one is clicked, and through a portrait even Blood Flow lands on the party.
   Self spells (Minor Spell Turning) cast at the icon's click.
   In Wake of the Ravager Blood Flow closes the screen instead and is aimed at a creature on the map.
+  Its Spike Growth is aimed at two points, like a wall: a click shows its line as a row of dots, the next one casts it.
 - **A cast that leaves the aiming pointer up holds the turn** (logs/2026-12-15-dwarf-halfling-saves.md): after a
   cast, G on that member said "Ester GUARDS" again and again and the turn stayed; `pointer.py walk` first, then G.
   **A foe's race for a saving-throw test**: `foeset.py C race=2 con=17` (the sheet's race is shared by its kind);
