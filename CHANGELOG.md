@@ -109,6 +109,12 @@ Releases, newest first (2.20.0 and older in the archive):
   goes once a party member has carried Thornwall, in a saved game too.
 - **Fixed**: "Where was that gem again?" stayed too. It goes once the gem has come out of its grain pot (Daaki's choice). [Played](playtest/logs/2026-12-31-semyon-shipment-talk.md).
 
+**The manual's pictures, compared with 3.0.6** (branch `claude/retake-pictures-3-0-6`; Daaki's ask, 2026-12-31)
+
+- **Docs:** every picture and film was opened, and 32 of them taken again: the new light and shadows, the stone pointer on the Journal and the
+  world map, words and Options rows that had changed, and four item icons. Ten that were 4:3 are now Dark Sun Recompiled's wide view.
+- **Dev:** `playtest/logs/2026-12-31-pictures-for-3-0-6.md` has the list.
+
 ## Pull request #2026 ([merged 2026-12-31](https://github.com/daaki85/darksun-obsidian-edition/pull/2026))
 
 Obsidian Edition 3.0.7 ([release notes](release-notes/v3.0.7.md)).

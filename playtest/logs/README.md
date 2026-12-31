@@ -1242,3 +1242,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-dark-rest-and-long-messages.md) | A paid night in Wake that goes fully dark, and the inventory's long messages whole, both games on Recompiled |
 | [2026-12-31](2026-12-31-i-key-and-one-point-cures.md) | I and U pressed while a saved game loads, in both games, and a cure of one point on a Constitution of 22 |
 | [2026-12-31](2026-12-31-bone-fence-shadows.md) | The shadows of the arena's bone fence, and of other maps' fences, rocks, cacti and crystals |
+| [2026-12-31](2026-12-31-pictures-for-3-0-6.md) | Every picture players see beside 3.0.6 and Recompiled 0.3.6: 34 taken again |

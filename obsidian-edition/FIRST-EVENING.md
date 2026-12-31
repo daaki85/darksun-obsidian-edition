@@ -39,7 +39,7 @@ A fight goes in rounds, and everyone has one turn in each.
 ![Your first turn](docs/first-evening-turn.png)
 
 1. **Whose turn it is**, and how far they can still walk.
-2. **The enemy under your pointer**, with your chance to hit. "12+ (45%)" means a roll of 12 or more on a twenty-sided die.
+2. **The enemy under your pointer**, with your chance to hit. "14+ (35%)" means a roll of 14 or more on a twenty-sided die.
 3. **The combat log**, with everything rolled so far.
 
 | To do this | Press or click |
