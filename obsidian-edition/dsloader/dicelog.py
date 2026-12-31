@@ -5785,6 +5785,8 @@ class DiceLog:
                 hand = 4 if len(rec) > game.ITEM_SLOT and rec[game.ITEM_SLOT] == POISON_OFF_SLOT else 0
             except (struct.error, IndexError, ValueError):
                 pass
+        if member >= game.PARTY_SIZE:  # (a foe's bit in the helper's POISON_USED: 8 + the number's low two bits)
+            member = game.PARTY_SIZE + (member & 3)
         if (member, hand) in self._poison_doses:
             return False
         self._poison_doses.add((member, hand))

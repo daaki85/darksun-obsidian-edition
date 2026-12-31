@@ -22,6 +22,10 @@ written with it. The mod's own maps give theirs in the layouts (areasheet.py: "k
   hardly more. So a Change is one sheet with one word (WORDS on) for all its people, with the specs for whatever any of
   them carries, and nobody is on it whom it would change by the way. The pens have ten of the twelve then: that is
   why the half-giant Guards are on Legcrusher's, and Scar's henchmen on the Gladiators', without a kit.
+- **Who shares what is worked out from the finished sheets** (_apart): whoever's is no longer that of the others of their
+  word gets a word, and so a sheet, to themselves (the Dagolar Guard, who shared the Dag Prisoner's). Where a map has no
+  room for that, all start from one person's sheet (a Change's `sheet_of`: the pens' Gladiators and Scar's henchmen).
+- **All or nothing**: a record that isn't as expected (another class, a level with other attacks) stays as it was.
 - A shield for the Sentinels who had none, plain leather, friendly people though they are (Daaki's exception), and for Legcrusher,
   whose polearm takes one hand, as a half-giant's does. The Slave Hunters lose their darts: a Ravager throws nothing.
 
@@ -37,6 +41,7 @@ FIGHTER, GLADIATOR, AIR_CLERIC = 9, 10, 1
 FLAGS = {FIGHTER: 0x20, GLADIATOR: 0x40, AIR_CLERIC: 0x01}  # (the sheet's class flags)
 FILLER = "chatkcha"  # (a Wake fighter's first kind)
 WORDS = -1101  # the first sheet word of these, and down: one a Change
+APART = -1201  # ... and of those who can't stay on the sheet they shared (_apart)
 SHIELD, DARTS = 4, 153  # item types: SL's leather shield, the mod's darts
 SKIP = "npc_kits"  # the name of Wake's part in ravager.objects_fixed's SKIP and DONE
 WAKE_SHIELD = 91  # ... and the sequel's plain Shield
@@ -54,6 +59,7 @@ class Change(NamedTuple):
     shield: Tuple[int, ...] = ()
     drop: Tuple[int, ...] = ()
     boss: bool = False  # a fighter with mastery, from the first of SPECS (a Myrmidon's second too)
+    sheet_of: Optional[int] = None  # whose sheet they all start from, where theirs differ and a map has no room for each
 
 
 SL: Tuple[Change, ...] = (
@@ -61,7 +67,7 @@ SL: Tuple[Change, ...] = (
     # gladiators, those the cluebook or their own talk calls so
     Change((87, 180), ("cahulaks", "long sword", "axe"), "Twin-blade", cls=GLADIATOR, halves=4),  # Scar, Merzol
     Change((83, 181, 229, 2610, 2611), ("axe", "double spear", "trikal", "great axe"), cls=GLADIATOR,
-           halves=3),  # the Gladiators, Karas's and the arena's, and Scar's henchmen
+           halves=3, sheet_of=181),  # the Gladiators, Karas's and the arena's, and Scar's henchmen
     Change((23, 75), ("axe", "long sword"), halves=3),  # Karas, Uskuye
     Change((22,), ("long sword", "cahulaks"), cls=GLADIATOR, halves=4),  # Arant ("an 8th-level gladiator and slave trader")
     Change((74,), ("long sword",), "Arena Champion", cls=GLADIATOR, halves=4),  # Chaya ("a gladiator in Draj's arena")
@@ -76,7 +82,7 @@ SL: Tuple[Change, ...] = (
     Change((11,), cls=FIGHTER),  # Old One-Eye ("a 4th-level fighter")
     # the sorcerer-king's soldiers
     Change((195, 213, 214), ("lotulis",), "Myrmidon", halves=3),  # Drajian Guards
-    Change((272,), ("long sword", "javelin"), "Myrmidon"),  # Elite Guards; 5 halves already
+    Change((272,), ("long sword", "javelin"), "Myrmidon", halves=4),  # Elite Guards, level 12; 5 halves before
     Change((271,), ("great axe",), "Myrmidon", halves=5, boss=True),  # the Army Commander
     # the other fighters who stand as bosses, by the weapon they strike with
     Change((29,), ("long sword",), "Ravager", halves=4, boss=True),  # Kurzak, a sword in each hand and leather armour
@@ -137,31 +143,41 @@ SL_SCORES = {**dict.fromkeys((5, 7, 9, 22, 23, 29, 87, 124, 180, 196, 200, 202, 
                               263, 267, 281, 289, 290, 292, 2560, 2610, 2611, 2622, 2623, 2626, 2628), SOLDIER),
              **dict.fromkeys((113, 2663), THIEF),
              **dict.fromkeys((10, 28, 34, 37, 77, 131, 321), PRIEST),
-             **dict.fromkeys((14, 18, 25, 26, 27, 32, 258, 296, 2665), WIZARD)}
+             **dict.fromkeys((14, 18, 25, 26, 27, 32, 72, 258, 296, 2665), WIZARD)}
 # by class: a hit die, the last level it is rolled at, the points a level after it
 HIT_DICE = {**dict.fromkeys((FIGHTER, GLADIATOR, 13, 14, 15, 16), (10, 9, 3)), **dict.fromkeys((*range(1, 9), 19), (8, 9, 2)),
             11: (4, 10, 1), 18: (4, 10, 1), 12: (6, 9, 2), 17: (6, 10, 2)}
 
 
-def hit_points(cls: int, level: int, con: int) -> int:
-    """A person's average hit points by the Player's Handbook: CLS's dice, and CON's bonus for each die."""
-    die, last, after = HIT_DICE[cls]
+def con_points(cls: int, level: int, con: int) -> int:
+    """What CON adds to a person's hit points: its bonus for each die."""
     warrior = cls in (FIGHTER, GLADIATOR, 13, 14, 15, 16)
-    bonus = min(max(con - 14, 0), 5 if warrior else 2)
+    bonus = min(max(con - 14, 0), 2) if not warrior else max(con - 14, 0) if con < 19 else 5 + (con > 20) + (con > 23)
+    return min(level, HIT_DICE[cls][1]) * bonus
+
+
+def dice_points(cls: int, level: int, arcanist: bool = False) -> int:
+    """The average of CLS's hit dice by the Player's Handbook; an ARCANIST's are d3s."""
+    die, last, after = HIT_DICE[cls]
     rolled = min(level, last)
-    return int(rolled * ((die + 1) / 2 + bonus)) + (level - rolled) * after
+    return rolled * ((3 if arcanist else die) + 1) // 2 + (level - rolled) * after
 
 
-def with_scores(rdff: bytes, scores) -> bytes:
-    """A person's record with STR, DEX and CON at least SCORES, and hit points to match; none lowered."""
+def with_scores(rdff: bytes, scores, arcanist: bool = False) -> bytes:
+    """A person's record with STR, DEX and CON at least SCORES, in the creature and on the sheet, and hit points to match;
+    none lowered. The sheet's rolled hit points are the dice's alone."""
     from . import areasheet
     recs, end = dataitems.records(rdff)
     recs = list(recs)
     now = areasheet.read(recs, False)
-    new = {key: max(now[key], score) for key, score in zip(("STR", "DEX", "CON"), scores)}
-    hp = max(now["max hp"], hit_points(now["class 1"], now["level 1"], new["CON"]))
+    if now["class 2"] or now["class 1"] not in HIT_DICE:
+        raise ValueError("hit points for one class only")
+    cls, level = now["class 1"], now["level 1"]
+    new = {key: max(now[key], now["base " + key], score) for key, score in zip(("STR", "DEX", "CON"), scores)}
+    more = con_points(cls, level, new["CON"])
+    hp = max(dice_points(cls, level, arcanist) + more, now["max hp"], now["hp"])
     areasheet.apply(recs, False, {**new, **{f"base {key}": score for key, score in new.items()},
-                                  "hp": hp, "max hp": hp, "rolled hp": hp})
+                                  "hp": hp, "max hp": hp, "rolled hp": hp - more})
     return dataitems.chunk(recs, end)
 
 
@@ -186,9 +202,6 @@ def _spec_at(wake: bool) -> int:
     return ravager.GAME_SHEET_SIZE
 
 
-def _people(chunks, change: Change):
-    return [obj for obj in change.objects if ("RDFF", obj) in chunks]
-
 
 def changed(rdff: bytes, change: Change, word: int, wake: bool) -> bytes:
     """A person's record with CHANGE, on the sheet whose word is WORD; their things aside."""
@@ -199,8 +212,13 @@ def changed(rdff: bytes, change: Change, word: int, wake: bool) -> bytes:
                                             ("attacks x2", change.halves)) if value is not None}
     if change.cls is not None:
         fields["class flags"] = FLAGS[change.cls]
+    before = areasheet.read(recs, wake)
+    if change.cls is not None and before["class 2"]:
+        raise ValueError("a class to change, and there are more")
     areasheet.apply(recs, wake, fields)
     values = areasheet.read(recs, wake)
+    if change.halves is not None and change.halves != warrior_halves(values["level 1"]):
+        raise ValueError("not the level whose attacks these are")
     if change.kit is not None:
         areasheet.apply(recs, wake, {"kit": kit_number(values, change.kit)})
     sheet = bytearray(recs[1].data)
@@ -213,6 +231,11 @@ def changed(rdff: bytes, change: Change, word: int, wake: bool) -> bytes:
     struct.pack_into("<h", sheet, 14 if wake else 16, word)
     recs[1] = recs[1]._replace(data=bytes(sheet))
     return dataitems.chunk(recs, end)
+
+
+def warrior_halves(level: int) -> int:
+    """The half attacks a round of a warrior of LEVEL with a chosen weapon."""
+    return 3 + (level >= 7) + (level >= 13)
 
 
 def kit_number(values, name: str) -> int:
@@ -229,34 +252,93 @@ def item_type(rec: bytes) -> int:
     return struct.unpack_from("<H", rec, game.ITEM_TYPE)[0]
 
 
+def all_items(rdff: bytes) -> list:
+    """The item records of a person's every list (Wake's have one for what is in hand, one for the quiver and one for the pack)."""
+    return [r.data for r in dataitems.records(rdff)[0] if r.kind == dataitems.ITEM]
+
+
 def object_chunks(chunks, wake: bool = False) -> Dict[Tuple[str, int], bytes]:
     """The people's records of CHUNKS (the Loader's copy so far, Wake's sheets widened) with SL's or WAKE's changes. A
-    person whose record is not as expected stays as they are."""
-    out: Dict[Tuple[str, int], bytes] = {}
+    person whose record is not as expected stays as they are, in everything."""
     shield = _shield(chunks, wake)
-    for n, change in enumerate(WAKE if wake else SL):
-        for obj in _people(chunks, change):
-            try:
-                rdff = changed(chunks["RDFF", obj], change, WORDS - n, wake)
-                if change.drop:
-                    rdff = dataitems.with_items_removed(rdff, lambda r: item_type(r) in change.drop)
-                if obj in change.shield and shield is not None:
-                    rdff = _given(rdff, shield, chunks, wake)
-            except (ValueError, struct.error, IndexError):
-                continue
-            out["RDFF", obj] = rdff
-    if not wake:
-        for obj, thac0 in SL_THAC0.items():
-            key = "RDFF", obj
-            if key in chunks:
-                out[key] = with_thac0(out.get(key, chunks[key]), thac0)
-        for obj, scores in SL_SCORES.items():
-            key = "RDFF", obj
-            if key in chunks:
-                try:
-                    out[key] = with_scores(out.get(key, chunks[key]), scores)
-                except (ValueError, struct.error, KeyError):
-                    continue
+    changes = {obj: (n, change) for n, change in enumerate(WAKE if wake else SL) for obj in change.objects}
+    out: Dict[Tuple[str, int], bytes] = {}
+    for obj in sorted({*changes, *(() if wake else (*SL_THAC0, *SL_SCORES))}):
+        if ("RDFF", obj) not in chunks:
+            continue
+        try:
+            out["RDFF", obj] = _person(chunks, obj, *changes.get(obj, (0, None)), shield, wake)
+        except (ValueError, struct.error, IndexError, KeyError):
+            continue
+    return _apart(chunks, out, wake)
+
+
+def _person(chunks, obj: int, n: int, change: Optional[Change], shield: Optional[bytes], wake: bool) -> bytes:
+    """OBJ's record with all that the tables have for them (CHANGE is the Nth of its table)."""
+    rdff = chunks["RDFF", obj]
+    if change is not None:
+        if change.sheet_of is not None:
+            rdff = _on_sheet_of(rdff, chunks["RDFF", change.sheet_of])
+        rdff = changed(rdff, change, WORDS - n, wake)
+        if change.drop:
+            rdff = dataitems.with_items_removed(rdff, lambda r: item_type(r) in change.drop)
+        if obj in change.shield and shield is not None:
+            rdff = _given(rdff, shield, chunks, wake)
+    if not wake and obj in SL_THAC0:
+        rdff = with_thac0(rdff, SL_THAC0[obj])
+    if not wake and obj in SL_SCORES:
+        rdff = with_scores(rdff, SL_SCORES[obj], change is not None and change.kit == "Arcanist")
+    return rdff
+
+
+def _on_sheet_of(rdff: bytes, other: bytes) -> bytes:
+    from . import areasheet
+    recs, end = dataitems.records(rdff)
+    lent, _ = dataitems.records(other)
+    mine, theirs = areasheet.read(list(recs), False), areasheet.read(list(lent), False)
+    if any(values["class 1"] not in (FIGHTER, GLADIATOR) or values["class 2"] for values in (mine, theirs)) \
+            or mine["level 1"] != theirs["level 1"] or mine["race"] != theirs["race"]:
+        raise ValueError("not a warrior like the sheet's owner")
+    recs = list(recs)
+    recs[1] = recs[1]._replace(data=lent[1].data)
+    return dataitems.chunk(recs, end)
+
+
+def _sheet(rdff: bytes, at: int) -> Optional[Tuple[int, bytes]]:
+    """A record's sheet: its word, which is at AT, and all the rest of it."""
+    try:
+        recs, _ = dataitems.records(rdff)
+        if len(recs) < 2 or recs[1].kind not in (3, 4):
+            return None
+        data = recs[1].data
+        return struct.unpack_from("<h", data, at)[0], data[:at] + data[at + 2:]
+    except (ValueError, struct.error, IndexError):
+        return None
+
+
+def _apart(chunks, out: Dict[Tuple[str, int], bytes], wake: bool) -> Dict[Tuple[str, int], bytes]:
+    """OUT with a word of their own for those whose sheet is no longer that of the others of its word: the game takes the
+    sheet of whoever of a word comes first for them all. The others' people keep the word, else the lowest object's."""
+    at = 14 if wake else 16
+    words: Dict[int, Dict[bytes, list]] = {}
+    for key in sorted(key for key in chunks if key[0] == "RDFF"):
+        found = _sheet(out.get(key, chunks[key]), at)
+        if found is not None and found[0]:
+            words.setdefault(found[0], {}).setdefault(found[1], []).append(key)
+    free = APART
+    for word in sorted(words, reverse=True):
+        groups = sorted(words[word].values(), key=lambda keys: (all(key in out for key in keys), keys[0]))
+        for keys in groups[1:]:
+            if not all(key in out for key in keys):
+                continue  # (two of the game's own sheets on one word, or people like them)
+            for key in keys:
+                recs, end = dataitems.records(out[key])
+                recs = list(recs)
+                sheet = bytearray(recs[1].data)
+                struct.pack_into("<h", sheet, at, free)
+                recs[1] = recs[1]._replace(data=bytes(sheet))
+                out[key] = dataitems.chunk(recs, end)
+            free -= 1
     return out
 
 
@@ -264,10 +346,7 @@ def with_thac0(rdff: bytes, thac0: int) -> bytes:
     from . import areasheet
     recs, end = dataitems.records(rdff)
     recs = list(recs)
-    try:
-        areasheet.apply(recs, False, {"thac0": thac0})
-    except (ValueError, struct.error):
-        return rdff
+    areasheet.apply(recs, False, {"thac0": thac0})
     return dataitems.chunk(recs, end)
 
 
@@ -276,23 +355,24 @@ def _shield(chunks, wake: bool) -> Optional[bytes]:
     if not wake:
         from . import champions
         return champions.game_item(chunks, SHIELD)
+    from . import ravgear
     for key in sorted(k for k in chunks if k[0] == "RDFF"):
         try:
-            items = dataitems.items_of(chunks[key])
+            items = all_items(chunks[key])
         except (ValueError, struct.error):
             continue
         for rec in items:
-            if len(rec) == 0x17 and item_type(rec) == WAKE_SHIELD and not rec[game.ITEM_PLUS]:
+            if len(rec) == 0x17 and item_type(rec) == WAKE_SHIELD and not rec[ravgear.ITEM_PLUS]:
                 return rec
     return None
 
 
 def _given(rdff: bytes, shield: bytes, chunks, wake: bool) -> bytes:
-    if any(item_type(rec) == item_type(shield) for rec in dataitems.items_of(rdff)):
+    if any(item_type(rec) == item_type(shield) for rec in all_items(rdff)):
         return rdff
     if wake:
         from . import ravgear
-        return ravgear.with_pack_items(rdff, [shield])
+        return ravgear.with_pack_items(rdff, [shield], ravgear.WORN)  # (nobody there takes one out of the pack: people.py is SL's)
     from . import worldgear
     return dataitems.with_items(rdff, [shield], worldgear.header_numbers(chunks))
 

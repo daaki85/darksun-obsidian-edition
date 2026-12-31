@@ -47,7 +47,7 @@ def plan(items: Sequence[Tuple[int, bytes, bytes]], taken: Set[int], both_held: 
     """(item, slot) for each of a person's backpack ITEMS ((item, record, its type's record)) that
     goes on, into slots not in TAKEN, as the game would put them. BOTH_HELD: what is in the right
     hand already takes both hands (nothing then goes in the left). HALF_GIANT: a two-handed weapon but cahulaks
-    leaves the left hand free for a shield."""
+    leaves the left hand free for a shield, one already held (which the caller has looked at) too."""
     free = lambda slot: slot not in taken and slot not in [s for _, s in out]
     out: List[Tuple[int, int]] = []
     melee, shields = [], []
@@ -98,7 +98,7 @@ def plan(items: Sequence[Tuple[int, bytes, bytes]], taken: Set[int], both_held: 
                 data = next(d for i, d, _ in items if i == best)
                 if struct.unpack_from("<H", data, game.ITEM_TYPE)[0] not in game.CAHULAKS_TYPES:
                     both = False
-    if both:
+    if both and not (both_held and half_giant and shields and free(LEFT)):
         return out
     if shields and free(LEFT):
         out.append((shields[0], LEFT))
@@ -188,4 +188,7 @@ class People:
         sheet = gd.sheet(index)
         half_giant = len(sheet) > game.SHEET_RACE and sheet[game.SHEET_RACE] == game.RACE_HALF_GIANT \
             and bool(game.RULES_IN_FORCE & game.RULE_HALF_GIANT)
+        if any(struct.unpack_from("<H", data, game.ITEM_TYPE)[0] in game.CAHULAKS_TYPES for data in on
+               if data[game.ITEM_SLOT] == RIGHT):
+            half_giant = False  # (what they hold takes both of a half-giant's hands too)
         return plan(pack, taken, both_held, commander, half_giant)

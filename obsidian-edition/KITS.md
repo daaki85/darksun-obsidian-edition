@@ -614,7 +614,7 @@ count.
 ## The people you meet
 
 With **Kits** on, many of the people you meet have kits, weapon specs and weapon expertise by the same rules as you. A templar
-takes a cleric's kit and a defiler a preserver's.
+takes a cleric's kit and a defiler a preserver's. The table names some of them.
 
 | Kit | In Shattered Lands | In Wake of the Ravager |
 |---|---|---|

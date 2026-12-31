@@ -12172,7 +12172,8 @@
         "base ac": 10,
         "name": "Elite Guard",
         "kit": 1,
-        "specs": ["long sword"]
+        "specs": ["long sword"],
+        "attacks x2": 4
       },
       "gear": {},
       "loot": [1014, 1033, 1034, 1035]

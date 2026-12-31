@@ -12,7 +12,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import areasheet, dataitems, game, gff, kitpages, npckits, ownsheet, ravager, specialize, worldgear  # noqa: E402
+from dsloader import areasheet, dataitems, game, gff, kitpages, npckits, ownsheet, ravager, ravgear, specialize, worldgear  # noqa: E402
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
 PENS = "RGN29.GFF"
@@ -61,9 +61,17 @@ class TableTests(unittest.TestCase):
             self.assertEqual([int(n) for n in row.split(",")], [kitpages.KIT_CLASS[c] for c in range(1, 20)], name)
 
     def test_hit_points(self):
-        self.assertEqual(npckits.hit_points(9, 7, 17), 59)   # (7d10 + 21)
-        self.assertEqual(npckits.hit_points(18, 9, 15), 31)  # (9d4 + 9)
-        self.assertEqual(npckits.hit_points(12, 20, 20), 71)  # (9d6 + 18, and 2 a level after the 9th)
+        def points(cls, level, con, arcanist=False):
+            return npckits.dice_points(cls, level, arcanist) + npckits.con_points(cls, level, con)
+        self.assertEqual(points(9, 7, 17), 59)  # (7d10 + 21)
+        self.assertEqual(points(18, 9, 15), 31)  # (9d4 + 9)
+        self.assertEqual(points(18, 9, 15, arcanist=True), 27)  # (9d3 + 9: the kit's hit die)
+        self.assertEqual(points(12, 20, 20), 71)  # (9d6 + 18, and 2 a level after the 9th)
+        self.assertEqual([npckits.con_points(9, 1, con) for con in range(14, 26)], [0, 1, 2, 3, 4, 5, 5, 6, 6, 6, 7, 7])
+        self.assertEqual([npckits.con_points(1, 1, con) for con in (14, 15, 16, 25)], [0, 1, 2, 2])
+
+    def test_a_warriors_attacks(self):
+        self.assertEqual([npckits.warrior_halves(n) for n in (1, 6, 7, 12, 13, 20)], [3, 3, 4, 4, 5, 5])
 
     def test_a_layouts_specs(self):
         with self.assertRaises(ValueError):
@@ -75,6 +83,27 @@ class TableTests(unittest.TestCase):
 def read(rdff, wake):
     recs, _ = dataitems.records(rdff)
     return recs, areasheet.read(recs, wake)
+
+
+def altered(rdff, wake, **fields):
+    recs, end = dataitems.records(rdff)
+    recs = list(recs)
+    areasheet.apply(recs, wake, {key.replace("_", " "): value for key, value in fields.items()})
+    return dataitems.chunk(recs, end)
+
+
+def strangers(chunks, path, sign, wake):
+    """The pairs of people of a map's own placements who share a sheet's word with other numbers on the sheet, and how
+    many sheets the map's people take."""
+    words = defaultdict(lambda: defaultdict(set))
+    for (kind, _), etab in gff.read_gff(path.read_bytes()).items():
+        for at in range(0, len(etab) - 7, 8) if kind == "ETAB" else ():
+            obj = sign * struct.unpack_from("<h", etab, at + 6)[0]
+            if ("RDFF", obj) in chunks:
+                found = npckits._sheet(chunks["RDFF", obj], 14 if wake else 16)
+                if found is not None:
+                    words[found[0]][found[1]].add(obj)
+    return {obj for sheets in words.values() if len(sheets) > 1 for people in sheets.values() for obj in people}, len(words)
 
 
 @kits_on
@@ -118,9 +147,43 @@ class ShatteredLandsTests(unittest.TestCase):
         for obj, scores in npckits.SL_SCORES.items():
             now, was = read(self.after["RDFF", obj], False)[1], read(self.before["RDFF", obj], False)[1]
             for key, least in zip(("STR", "DEX", "CON"), scores):
-                self.assertGreaterEqual(now[key], max(least, was[key]), (obj, key))
-            self.assertGreaterEqual(now["max hp"], was["max hp"])
+                self.assertGreaterEqual(now[key], max(least, was[key], was["base " + key]), (obj, key))
+                self.assertEqual(now["base " + key], now[key], (obj, key))
+            self.assertGreaterEqual(now["hp"], max(was["max hp"], was["hp"]))
             self.assertEqual(now["hp"], now["max hp"])
+            self.assertEqual(now["rolled hp"], now["max hp"] - npckits.con_points(now["class 1"], now["level 1"], now["CON"]))
+
+    def test_nobody_gets_anothers_sheet(self):
+        """The first of a word's people on a map gives all of them its sheet: only the game's own villagers differ."""
+        for path in Path(SL).glob("RGN*.GFF"):
+            if path.name != "RGNFF.GFF":  # (no map)
+                self.assertEqual(strangers(self.after, path, -1, False)[0] & {obj for _, obj in self.made}, set(), path.name)
+        word = {obj: npckits._sheet(self.after["RDFF", obj], 16)[0] for obj in (85, 100, 181, 229, 14, 72)}
+        self.assertNotEqual(word[85], word[100])  # (the Dag Prisoner and the Dagolar Guard)
+        self.assertEqual((word[181], word[14]), (word[229], word[72]))
+        self.assertEqual(npckits._sheet(self.after["RDFF", 85], 16), npckits._sheet(self.before["RDFF", 85], 16))
+
+    def test_the_words_are_nobody_elses(self):
+        stock = {npckits._sheet(rdff, 16)[0] for (kind, _), rdff in self.before.items() if kind == "RDFF" and npckits._sheet(rdff, 16)}
+        self.assertFalse(stock & set(range(npckits.APART - 100, npckits.WORDS + 1)))
+        self.assertLess(len(npckits.SL), npckits.WORDS - npckits.APART)
+
+    def test_attacks_by_the_rule(self):
+        for change in npckits.SL:
+            for obj in change.objects if change.specs and change.halves else ():
+                now = read(self.after["RDFF", obj], False)[1]
+                self.assertEqual(now["attacks x2"], npckits.warrior_halves(now["level 1"]), (obj, now["name"]))
+        self.assertEqual(read(self.after["RDFF", 272], False)[1]["attacks x2"], 4)  # (Elite Guards, level 12)
+
+    def test_an_unexpected_record_stays_whole(self):
+        """Another class than the kit's, another level than the attacks', a record cut short: as they were, and no others changed."""
+        odd = {200: altered(self.before["RDFF", 200], False, **{"class 1": 17}),
+               195: altered(self.before["RDFF", 195], False, **{"level 1": 13}),
+               77: self.before["RDFF", 77][:40]}
+        made = npckits.object_chunks({**self.before, **{("RDFF", obj): rdff for obj, rdff in odd.items()}})
+        for obj, rdff in odd.items():
+            self.assertEqual(made.get(("RDFF", obj), rdff), rdff, obj)
+        self.assertEqual(made["RDFF", 29], self.made["RDFF", 29])
 
     def sheets(self, chunks, path):
         words = defaultdict(set)
@@ -165,13 +228,34 @@ class RavagerTests(unittest.TestCase):
             for obj in change.objects:
                 recs, now = read(made["RDFF", obj], True)
                 with self.subTest(obj=obj, name=now["name"]):
-                    if change.kit:
-                        self.assertEqual(now["kit"], npckits.kit_number(now, change.kit))
+                    self.assertEqual(now["kit"], npckits.kit_number(now, change.kit) if change.kit else 0)
                     kinds = game.specs_of(recs[1].data[ravager.GAME_SHEET_SIZE:ravager.GAME_SHEET_SIZE + 4])[0]
                     names = [specialize.KINDS[k - 1] for k in kinds if k]
                     self.assertEqual(set(names) - {npckits.FILLER}, set(change.specs))
                     if change.specs and now["class 1"] == npckits.FIGHTER:
                         self.assertEqual(names[0] == npckits.FILLER, not change.boss)
+                        if not change.boss:  # (the later places' mastery begins at 17, and the filler's is for nothing)
+                            self.assertLess(now["level 1"], 17)
+                            carried = {specialize.kind_of(npckits.item_type(r)) for r in npckits.all_items(made["RDFF", obj])}
+                            self.assertNotIn(specialize.KINDS.index(npckits.FILLER), carried)
+                    if obj in change.shield:
+                        self.assertEqual(sum(npckits.item_type(r) == npckits.WAKE_SHIELD
+                                             for r in npckits.all_items(made["RDFF", obj])), 1)
+                        shield = next(r for r in recs if r.kind == dataitems.ITEM and npckits.item_type(r.data) == npckits.WAKE_SHIELD)
+                        first = shield
+                        while first.level == dataitems.NEXT:
+                            first = recs[first.of]
+                        self.assertEqual(first.flags, ravgear.WORN)  # (in the pack it would be for nothing)
+
+    def test_nobody_gets_anothers_sheet(self):
+        chunks = gff.read_gff(Path(WOTR, "OBJEX.GFF").read_bytes())
+        chunks.update(ravager.resized_chunks(chunks, game.SHEET_SIZE + 1))
+        after = {**chunks, **npckits.object_chunks(chunks, wake=True)}
+        for path in Path(WOTR).glob("RGN*.GFF"):
+            if path.name != "RGN0FF.GFF":
+                people, count = strangers(after, path, 1, True)
+                self.assertEqual(people, set(), path.name)
+                self.assertLessEqual(count, 9, path.name)
 
 
 if __name__ == "__main__":

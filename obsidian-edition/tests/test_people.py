@@ -91,6 +91,10 @@ class PlanTests(unittest.TestCase):
         shield stays in the pack."""
         self.assertEqual(people.plan([(2, item(), SHIELD)], {people.RIGHT}, both_held=True), [])
         self.assertEqual(people.plan([(2, item(), SHIELD)], {people.RIGHT}), [(2, people.LEFT)])
+        # (a half-giant's shield all the same, when its first move into the hand found no room; never a second weapon)
+        self.assertEqual(people.plan([(2, item(), SHIELD), (3, item(), CLUB)], {people.RIGHT}, both_held=True, half_giant=True),
+                         [(2, people.LEFT)])
+        self.assertEqual(people.plan([(3, item(), CLUB)], {people.RIGHT}, both_held=True, half_giant=True), [])
 
     def test_two_hander_never_second(self):
         """A +1 one-hander and a two-hander: the one-hander in the right hand, the two-hander not in

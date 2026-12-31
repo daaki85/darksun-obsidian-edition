@@ -924,6 +924,8 @@ changes a person's record. The helpers read a kit and a spec from the sheet of w
 - **The party's alone still:** the priest kits' casting levels, Battle Dancer, Wild Fighting, the proficiencies.
 - **Sheets are few**: a map has twelve for everybody outside the party ([Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show)), so people share
   one in groups. `test_npckits.py` counts them on every map.
+  Whoever comes first gives them all its sheet, so `npckits._apart` compares the finished ones and gives a word to those who no longer match.
+- **Wake's lists**: a person there wears what is in the list with header flags 16 (`ravgear.WORN`), a shield last; `people.py` takes nothing out of the pack in Wake.
 - **The mod's maps** start from the game's people without all this (`npckits.without`), and their layouts name it in an actor's `sheet`: `"kit"`, a number, and
   `"specs"`, a list of weapon kinds (`areasheet.with_specs`), never with mastery.
 
