@@ -1,5 +1,6 @@
 """The pages shown over the paused game: the packet Recompiled reads, the calendar's buttons and the asks."""
 from pathlib import Path
+import ctypes
 import struct
 import tempfile
 import threading
@@ -133,6 +134,13 @@ class PagesTests(unittest.TestCase):
 
     def test_a_key_counts_by_its_letter_or_its_place(self):
         """A Dvorak keyboard has the letter h at J's place. Nobody holds a key as this runs."""
+        try:  # (one connection left open, as the page's window is: a test's X server with no client left starts anew, and refuses the next)
+            x = ctypes.CDLL("libX11.so.6")
+            x.XOpenDisplay.restype, x.XCloseDisplay.argtypes = ctypes.c_void_p, [ctypes.c_void_p]
+            if display := x.XOpenDisplay(None):
+                self.addCleanup(x.XCloseDisplay, display)
+        except (AttributeError, OSError):
+            pass
         for name in pagescreen.SCANS:
             ours, down, up = pagescreen.key_state(name)
             self.assertTrue(ours(Mock(keysym=name, keycode=0)) and ours(Mock(keysym=name.upper(), keycode=0)))
