@@ -64,7 +64,7 @@ class CreaturesTableTests(unittest.TestCase):
         self.assertNotIn("Greater Feyr", names)
         self.assertEqual((names.count("Skel. Warrior"), names.count("SkeletonWarrior")), (1, 0))
         with patch.object(sizes, "TABLE", sizes.RAV_NAMES):
-            for name, letter in (("Great Feyr", "L"), ("Greater Feyr", "L"), ("Skel. Warrior", "M"), ("SkeletonWarrior", "M")):
+            for name, letter in (("Great Feyr", "M"), ("Greater Feyr", "M"), ("Skel. Warrior", "M"), ("SkeletonWarrior", "M")):
                 self.assertEqual(sizes.size(name, 12), letter)
 
     def test_figures_there(self):
@@ -159,7 +159,7 @@ class RavagerCreaturesTests(unittest.TestCase):
                 self.assertEqual(answer, "no: too big", name)
             else:
                 self.assertEqual(answer, "no: can't be tangled" if name in cahulaks.UNTANGLED else "yes", name)
-        self.assertLessEqual(set(sizes.RAV_NAMES) - {"Feyr"}, names)  # (no slip of a name in the table; tyrfeyrs' own)
+        self.assertLessEqual(set(sizes.RAV_NAMES) - {"Feyr", "Danya"}, names)  # (no slip of a name in the table; tyrfeyrs' own, and one no map places)
 
     def test_redrawn_marked(self):
         """The redrawn figures are marked so, and most of the sequel's figures are; the Tarrasque has its fight's

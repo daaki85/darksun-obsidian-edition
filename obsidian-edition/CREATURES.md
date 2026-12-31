@@ -11,8 +11,8 @@ slave pens and the arena are on [the page on people](PEOPLE.md).
 **Size** is T for tiny, S for small, M for man-sized, L for large, H for huge or G for gargantuan. It matters in a
 fight. A creature of size L or more takes [the damage weapons do to large foes](PLAYER-GUIDE.md#size), and Hold Person
 and Charm Person do nothing to it. In Shattered Lands, Charm Person or Mammal doesn't charm large people either. The
-sizes come from AD&D's and Dark Sun's monster books, but the Xorn, the Psurlon and both mastyrials are large here to
-fit their figures. A **?** marks a guess, for a creature that no book describes.
+sizes come from the monster books of AD&D and Dark Sun and from both games' manuals, but the Xorn, the Psurlon and both
+mastyrials are large here to fit their figures. A **?** marks a guess, for a creature that no book describes.
 
 **Cahulaks** tangle a creature with a hit that does damage, which it can save against
 (petrification). If the creature fails its save, it loses its next turn. They can't tangle a half-giant, anything of size L or more, anyone Enlarged, or anything that a rope can't
@@ -75,8 +75,8 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | ![](docs/creatures/gilal-human.png) | Gilal | human | M | yes | nothing |
 | ![](docs/creatures/gladiator-human.png) | Gladiator | human | M | yes | some: Bone Axe, Double Spear, Trikal, Brigandine Armor (arms), Leather Armor (chest) |
 | ![](docs/creatures/guard-human.png) | Guard (the towns' and camps' guards) | human | M | yes | Leather Armor (chest); some also: Obsidian Long Sword, Arrows ×24, Bow, Bone Long Sword, Double Spear +1, Metal Lotulis +2, Leather Armor (arms), Leather Shield |
-| ![](docs/creatures/guard-half-giant.png) | Guard (the slave pens' half-giants) | half-giant | L | no: too big (a half-giant) | Club ×2 |
-| ![](docs/creatures/guardian-thri-kreen.png) | Guardian | thri-kreen | M ? | yes | Chatkcha +1, Gythka, Chitinward Arms |
+| ![](docs/creatures/guard-half-giant.png) | Guard (the slave pens' half-giants) | half-giant | H | no: too big (a half-giant) | Club ×2 |
+| ![](docs/creatures/guardian-thri-kreen.png) | Guardian | thri-kreen | L | no: too big | Chatkcha +1, Gythka, Chitinward Arms |
 | ![](docs/creatures/hermit-human.png) | Hermit | human | M | yes | Quarterstaff, Nightsliver +2, Iron Necklace |
 | ![](docs/creatures/hototo-human.png) | Hototo | human | M | yes | Gythka +3, Leather Armor (chest, arms) |
 | ![](docs/creatures/jake-human.png) | Jake | human | M | yes | nothing |
@@ -92,14 +92,14 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | ![](docs/creatures/kurzak-human.png) | Kurzak | human | M | yes | Obsidian Long Sword, Shadowseeker +1, Leather Armor (chest, arms), Leather Helm, Slave pen key |
 | ![](docs/creatures/larissa-elf.png) | Larissa | elf | M | yes | nothing |
 | ![](docs/creatures/lazy-guard-human.png) | Lazy guard | human | M | yes | Bone Long Sword, Bow, Arrows ×48, Leather Armor (chest, arms) |
-| ![](docs/creatures/legcrusher-half-giant.png) | Legcrusher | half-giant | L | no: too big (a half-giant) | Bone Polearm, Inixhide +1, Leather Shield |
+| ![](docs/creatures/legcrusher-half-giant.png) | Legcrusher | half-giant | H | no: too big (a half-giant) | Bone Polearm, Inixhide +1, Leather Shield |
 | ![](docs/creatures/linara-human.png) | Linara | human | M | yes | Stone Dagger |
 | ![](docs/creatures/low-warren-thug-human.png) | Low Warren Thug | human | M | yes | Club, Leather Armor (chest) |
 | ![](docs/creatures/loweman-human.png) | Loweman | human | M | yes | nothing |
 | ![](docs/creatures/lt-kwerin-human.png) | Lt. Kwerin | human | M | yes | Bone Long Sword, Leather Armor (chest, arms) |
 | ![](docs/creatures/maris-human.png) | Maris | human | M | yes | Quarterstaff +2, Stone Dagger, Mindshard +1, Psionic scroll (Ego Whip), Lemon, Psionic scroll (Synaptic Static), Psionic scroll (Intellect Fortress), Psionic scroll (Psionic Blast) |
 | ![](docs/creatures/mayor-of-gedron-human.png) | Mayor of Gedron | human | M | yes | Obsidian Long Sword, Leather Armor (chest, arms, legs), Boots |
-| ![](docs/creatures/mehtar-thri-kreen.png) | Mehtar | thri-kreen | M ? | yes | Sling |
+| ![](docs/creatures/mehtar-thri-kreen.png) | Mehtar | thri-kreen | L | no: too big | Sling |
 | ![](docs/creatures/melkor-human.png) | Melkor | human | M | yes | Obsidian Lotulis, Bone Great Sword, Hooded Lantern, Junk ×7, Torch |
 | ![](docs/creatures/merzol-human.png) | Merzol | human | M | yes | Obsidian Long Sword, Obsidian Axe, Leather Armor (chest, arms) |
 | ![](docs/creatures/messenger-human.png) | Messenger | human | M | yes | Bone Long Sword, Leather Armor (chest, arms), Messenger's Scroll, Scroll (Fire Shield) |
@@ -127,12 +127,12 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | ![](docs/creatures/slave-hunter-human.png) | Slave Hunter | human | M | yes | Bone Long Sword, Leather Armor (chest) |
 | ![](docs/creatures/slaver-guard-human.png) | Slaver Guard | human | M | yes | Arrows ×24, Bow, Leather Armor (chest, arms); some also: Metal Axe, Bone Long Sword, Trikal +1 |
 | ![](docs/creatures/tara-human.png) | Tara | human | M | yes | nothing |
-| ![](docs/creatures/tari-human.png) | Tari | human | M | yes | Club, Leather Armor (chest); some also: Obsidian Mace, Bone Axe |
+| ![](docs/creatures/tari-human.png) | Tari | human | S | yes | Club, Leather Armor (chest); some also: Obsidian Mace, Bone Axe |
 | ![](docs/creatures/templar-human.png) | Templar | human | M | yes | some: Bone Long Sword, Searing Blade +2, Bloodwrath +1, Bone Mace, Metal Mace, Glasshewer +2, Stone Lotulis, Drake Shield +1, Scale Armor (chest), Brigandine Armor (chest, arms, legs), Leather Shield, Wooden Shield, Chain Armor (arms), Ring of Protection +1, Guava ×4, Grapes, Slave pen key, Pear |
-| ![](docs/creatures/thrikreen-thri-kreen.png) | Thrikreen | thri-kreen | M ? | yes | some: Skycutter +2, Chitinward Legs |
+| ![](docs/creatures/thrikreen-thri-kreen.png) | Thrikreen | thri-kreen | L | no: too big | some: Skycutter +2, Chitinward Legs |
 | ![](docs/creatures/tied-up-prisoner-human.png) | Tied-up Prisoner | human | M | yes | nothing |
 | ![](docs/creatures/tobrian-elf.png) | Tobrian | elf | M | yes | Stone Dagger, Metal Dagger, Leather Armor (chest, arms) |
-| ![](docs/creatures/tohr-kreen-thri-kreen.png) | Tohr-kreen | thri-kreen | M ? | yes | Gythka |
+| ![](docs/creatures/tohr-kreen-thri-kreen.png) | Tohr-kreen | thri-kreen | L | no: too big | Gythka |
 | ![](docs/creatures/toonuu-human.png) | Toonuu | human | M | yes | nothing |
 | ![](docs/creatures/troop-leader-human.png) | Troop Leader | human | M | yes | Quarterstaff, Linebreaker +2, Necklace, Girdle of Back Defense, Guava, Lemon |
 | ![](docs/creatures/trustee-human.png) | Trustee | human | M | yes | Club, Slave pen key |
@@ -158,7 +158,7 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | Figure | Creature | Size | Cahulaks can tangle it | Carries |
 |---|---|---|---|---|
 | ![](docs/creatures/air-elemental-elemental.png) | Air Elemental | L | no: nothing to tangle | nothing |
-| ![](docs/creatures/alita-monster.png) | Alita | L ? | no: too big | nothing |
+| ![](docs/creatures/alita-monster.png) | Alita | L | no: too big | nothing |
 | ![](docs/creatures/animated-statue-monster.png) | Animated Statue | L ? | no: too big | nothing |
 | ![](docs/creatures/aposs-undead.png) | Aposs | M | yes | nothing |
 | ![](docs/creatures/babau-monster.png) | Babau | M | yes | nothing |
@@ -166,42 +166,42 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | ![](docs/creatures/blind-one-monster.png) | Blind One | L | no: too big | nothing |
 | ![](docs/creatures/blue-slaad-monster.png) | Blue Slaad | L | no: too big | nothing |
 | ![](docs/creatures/bulette-monster.png) | Bulette | L | no: too big | nothing |
-| ![](docs/creatures/cheee-smak-tunk-monster.png) | Cheee-smak-tunk! | L ? | no: too big | nothing |
-| ![](docs/creatures/churr-te-tunk-monster.png) | Churr-te-tunk! | L ? | no: too big | nothing |
-| ![](docs/creatures/click-tunk-monster.png) | Click-tunk! | L ? | no: too big | nothing |
+| ![](docs/creatures/cheee-smak-tunk-monster.png) | Cheee-smak-tunk! | M | no: can't be tangled | nothing |
+| ![](docs/creatures/churr-te-tunk-monster.png) | Churr-te-tunk! | M | no: can't be tangled | nothing |
+| ![](docs/creatures/click-tunk-monster.png) | Click-tunk! | M | no: can't be tangled | nothing |
 | ![](docs/creatures/convert-undead.png) | Convert | M | yes | nothing |
 | ![](docs/creatures/cragg-undead.png) | Cragg | M | no: nothing to tangle | Genie Bottle |
-| ![](docs/creatures/daggoran-monster.png) | Daggoran | L ? | no: too big | nothing |
+| ![](docs/creatures/daggoran-monster.png) | Daggoran | M | no: can't be tangled | nothing |
 | ![](docs/creatures/dagolar-slime-monster.png) | Dagolar Slime | M | no: nothing to tangle | nothing |
-| ![](docs/creatures/dark-spider-monster.png) | Dark Spider | L | no: too big | nothing |
+| ![](docs/creatures/dark-spider-monster.png) | Dark Spider | M | no: can't be tangled | nothing |
 | ![](docs/creatures/djinn-monster.png) | Djinn | L | no: too big | nothing |
 | ![](docs/creatures/drummer-monster.png) | Drummer | L | no: too big | nothing |
 | ![](docs/creatures/dune-reaper-monster.png) | Dune Reaper | L | no: too big | nothing |
-| ![](docs/creatures/dust-devil-monster.png) | Dust Devil | M ? | no: nothing to tangle | nothing |
+| ![](docs/creatures/dust-devil-monster.png) | Dust Devil | M | no: nothing to tangle | nothing |
 | ![](docs/creatures/earth-elemental-monster.png) | Earth Elemental | L | no: nothing to tangle | nothing |
 | ![](docs/creatures/evards-tentacle-monster.png) | Evard's Tentacle | L ? | no: nothing to tangle | nothing |
-| ![](docs/creatures/fire-eel-monster.png) | Fire Eel | L ? | no: too big | nothing |
+| ![](docs/creatures/fire-eel-monster.png) | Fire Eel | M | yes | nothing |
 | ![](docs/creatures/fire-elemental-monster.png) | Fire Elemental | L | no: nothing to tangle | nothing |
-| ![](docs/creatures/first-folk-monster.png) | First Folk | S ? | yes | nothing |
+| ![](docs/creatures/first-folk-monster.png) | First Folk | S | yes | nothing |
 | ![](docs/creatures/guard-monster.png) | Guard (a magera, at the Silt Sea Summoning) | L | no: too big | nothing |
 | ![](docs/creatures/insect-swarm-monster.png) | Insect Swarm | L ? | no: nothing to tangle | nothing |
-| ![](docs/creatures/laussa-monster.png) | Laussa | M ? | yes | nothing |
-| ![](docs/creatures/lesser-air-eleme-monster.png) | Lesser Air Eleme | M ? | no: nothing to tangle | nothing |
-| ![](docs/creatures/lesser-water-ele-monster.png) | Lesser Water Ele | M ? | no: nothing to tangle | nothing |
-| ![](docs/creatures/lsr-earth-elem-monster.png) | Lsr Earth Elem | M ? | no: nothing to tangle | nothing |
-| ![](docs/creatures/lsr-fire-elem-monster.png) | Lsr Fire Elem | M ? | no: nothing to tangle | nothing |
+| ![](docs/creatures/laussa-monster.png) | Laussa | M | yes | nothing |
+| ![](docs/creatures/lesser-air-eleme-monster.png) | Lesser Air Eleme | M | no: nothing to tangle | nothing |
+| ![](docs/creatures/lesser-water-ele-monster.png) | Lesser Water Ele | M | no: nothing to tangle | nothing |
+| ![](docs/creatures/lsr-earth-elem-monster.png) | Lsr Earth Elem | M | no: nothing to tangle | nothing |
+| ![](docs/creatures/lsr-fire-elem-monster.png) | Lsr Fire Elem | M | no: nothing to tangle | nothing |
 | ![](docs/creatures/magera-monster.png) | Magera | L | no: too big | some: Drakejaw +1, Trikal +2 |
 | ![](docs/creatures/magera-guard-monster.png) | Magera Guard | L | no: too big | nothing |
 | ![](docs/creatures/mastyrial-monster.png) | Mastyrial | L | no: too big | nothing |
-| ![](docs/creatures/mountain-stalker-monster.png) | Mountain Stalker | L ? | no: too big | nothing |
+| ![](docs/creatures/mountain-stalker-monster.png) | Mountain Stalker | L | no: too big | nothing |
 | ![](docs/creatures/otyugh-monster.png) | Otyugh | L | no: too big | nothing |
-| ![](docs/creatures/outcast-monster.png) | Outcast | M | yes | Rope |
+| ![](docs/creatures/outcast-monster.png) | Outcast | S | yes | Rope |
 | ![](docs/creatures/psurlon-monster.png) | Psurlon | L | no: too big | nothing |
 | ![](docs/creatures/psurlon-adept-monster.png) | Psurlon Adept | L | no: too big | nothing |
-| ![](docs/creatures/rampager-monster.png) | Rampager | L ? | no: too big | nothing |
+| ![](docs/creatures/rampager-monster.png) | Rampager | L | no: too big | nothing |
 | ![](docs/creatures/red-slaad-monster.png) | Red Slaad | L | no: too big | nothing |
-| ![](docs/creatures/sand-howler-monster.png) | Sand Howler | M ? | no: can't be tangled | nothing |
-| ![](docs/creatures/screamer-beetle-monster.png) | Screamer Beetle | L ? | no: too big | nothing |
+| ![](docs/creatures/sand-howler-monster.png) | Sand Howler | M | no: can't be tangled | nothing |
+| ![](docs/creatures/screamer-beetle-monster.png) | Screamer Beetle | S | no: can't be tangled | nothing |
 | ![](docs/creatures/shadow-undead.png) | Shadow | M | no: nothing to tangle | nothing |
 | ![](docs/creatures/shadow-guard-undead.png) | Shadow Guard | M | no: nothing to tangle | nothing |
 | ![](docs/creatures/shadow-king-undead.png) | Shadow King | M | no: nothing to tangle | Blackmace +1, Chain Armor (chest), Boots |
@@ -214,22 +214,22 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | ![](docs/creatures/slave-monster.png) | Slave (a magera, in the Wyrm Belly) | L | no: too big | nothing |
 | ![](docs/creatures/slave-leaders-monster.png) | Slave Leaders | L | no: too big | nothing |
 | ![](docs/creatures/slig-monster.png) | Slig | L | no: too big | nothing |
-| ![](docs/creatures/spider-mage-monster.png) | Spider Mage | L ? | no: too big | nothing |
+| ![](docs/creatures/spider-mage-monster.png) | Spider Mage | M | no: can't be tangled | nothing |
 | ![](docs/creatures/ssovan-monster.png) | Ssovan | M | yes | nothing |
 | ![](docs/creatures/ssurran-monster.png) | Ssurran | M | yes | some: Javelin +1 |
-| ![](docs/creatures/strine-monster.png) | Strine | M ? | no: can't be tangled | nothing |
-| ![](docs/creatures/styr-monster.png) | Styr | L ? | no: too big | nothing |
+| ![](docs/creatures/strine-monster.png) | Strine | M | no: can't be tangled | nothing |
+| ![](docs/creatures/styr-monster.png) | Styr | L | no: too big | nothing |
 | ![](docs/creatures/tanelyv-undead.png) | Tanelyv | M | no: nothing to tangle | nothing |
 | ![](docs/creatures/taras-follower-undead.png) | Tara's Follower | M | yes | nothing |
 | ![](docs/creatures/tribesman-monster.png) | Tribesman | M | yes | nothing |
 | ![](docs/creatures/tristram-undead.png) | Tristram | M | no: nothing to tangle | Tristram-heart |
 | ![](docs/creatures/tynan-undead.png) | Tynan | M | no: nothing to tangle | nothing |
 | ![](docs/creatures/tyrian-slime-monster.png) | Tyrian Slime | M | no: nothing to tangle | nothing |
-| ![](docs/creatures/undermt-folk-monster.png) | Undermt Folk | S ? | yes | Grapes; some also: Deepbiter +1 |
+| ![](docs/creatures/undermt-folk-monster.png) | Undermt Folk | S | yes | Grapes; some also: Deepbiter +1 |
 | ![](docs/creatures/vrock-monster.png) | Vrock | L | no: too big | nothing |
 | ![](docs/creatures/water-elemental-monster.png) | Water Elemental | L | no: nothing to tangle | nothing |
 | ![](docs/creatures/worker-monster.png) | Worker (a magera, in the Wyrm Belly) | L | no: too big | nothing |
-| ![](docs/creatures/wyvern-monster.png) | Wyvern | L ? | no: too big | nothing |
+| ![](docs/creatures/wyvern-monster.png) | Wyvern | G | no: too big | nothing |
 | ![](docs/creatures/xorn-monster.png) | Xorn | L | no: too big | nothing |
 | ![](docs/creatures/zombie-undead.png) | Zombie | M | yes | nothing |
 
@@ -293,7 +293,7 @@ the [Isles' creature ledger](https://github.com/daaki85/darksun-obsidian-edition
 | ![](docs/creatures/isles/ruler-monster.png) | Ruler | L | no: too big | Cloak of Displacement |
 | ![](docs/creatures/isles/runner-guard-monster.png) | Runner Guard | S | yes | Bone Short Sword, Wooden Shield |
 | ![](docs/creatures/isles/runner-leader-monster.png) | Runner Leader | S | yes | Bone Short Sword, Wooden Shield; some also: Grapes |
-| ![](docs/creatures/isles/sand-howler-monster.png) | Sand Howler | M ? | no: can't be tangled | nothing |
+| ![](docs/creatures/isles/sand-howler-monster.png) | Sand Howler | M | no: can't be tangled | nothing |
 | ![](docs/creatures/isles/shaman-monster.png) | Shaman | M | yes | nothing; gives: Black Relic |
 | ![](docs/creatures/isles/silt-horror-monster.png) | Silt Horror | G | no: too big | nothing |
 | ![](docs/creatures/isles/silt-runner-monster.png) | Silt Runner | S | yes | some: Bone Polearm, Javelin, Guava |
@@ -304,7 +304,7 @@ the [Isles' creature ledger](https://github.com/daaki85/darksun-obsidian-edition
 | ![](docs/creatures/isles/ssurran-young-monster.png) | Ssurran Young | M | yes | nothing |
 | ![](docs/creatures/isles/wall-walker-monster.png) | Wall-Walker | M | yes | nothing |
 | ![](docs/creatures/isles/wood-golem-monster.png) | Wood Golem | L | no: too big | nothing |
-| ![](docs/creatures/isles/wyvern-monster.png) | Wyvern | L ? | no: too big | nothing |
+| ![](docs/creatures/isles/wyvern-monster.png) | Wyvern | G | no: too big | nothing |
 
 ## The City of Draj
 
@@ -335,7 +335,7 @@ These are the people and creatures that the mod adds in [Draj](PEOPLE.md#the-cit
 | ![](docs/creatures/draj/fruit-seller-human.png) | Fruit Seller | human | M | yes | Pear ×3, Grapes, Lime, Corn |
 | ![](docs/creatures/draj/hired-defiler-human.png) | Hired Defiler | human | M | yes | Obsidian Dagger, Belt, Cloak, Gem |
 | ![](docs/creatures/draj/hired-knife-human.png) | Hired Knife | human | M | yes | Bone Long Sword, Leather Armor (chest, arms); some also: Stone Dagger, Pear, Grapes |
-| ![](docs/creatures/draj/house-giant-half-giant.png) | House Giant | half-giant | L | no: too big (a half-giant) | Obsidian Long Sword ×2, Brigandine Armor (chest, arms, legs) |
+| ![](docs/creatures/draj/house-giant-half-giant.png) | House Giant | half-giant | H | no: too big (a half-giant) | Obsidian Long Sword ×2, Brigandine Armor (chest, arms, legs) |
 | ![](docs/creatures/draj/house-guard-human.png) | House Guard | human | M | yes | Bone Long Sword, Leather Armor (chest, arms, legs), Boots; some also: Grapes |
 | ![](docs/creatures/draj/hungry-woman-human.png) | Hungry Woman | human | M | yes | nothing |
 | ![](docs/creatures/draj/izel-human.png) | Izel | human | M | yes | Stone Lotulis, Brigandine Armor (chest, arms, legs) |
@@ -370,7 +370,7 @@ These are the people and creatures that the mod adds in [Draj](PEOPLE.md#the-cit
 | Figure | Creature | Size | Cahulaks can tangle it | Carries |
 |---|---|---|---|---|
 | ![](docs/creatures/draj/braxat-monster.png) | Braxat | H | no: too big | Spiked Club; some also: Braxat Shield +2, Gem ×2 |
-| ![](docs/creatures/draj/daggoran-monster.png) | Daggoran | L ? | no: too big | nothing |
+| ![](docs/creatures/draj/daggoran-monster.png) | Daggoran | M | no: can't be tangled | nothing |
 | ![](docs/creatures/draj/jaguar-monster.png) | Jaguar | L | no: too big | nothing |
 | ![](docs/creatures/draj/obsidian-golem-monster.png) | Obsidian Golem | L | no: too big | Golem's Heart |
 | ![](docs/creatures/draj/spotted-cat-monster.png) | Spotted Cat | M | yes | nothing |
@@ -428,7 +428,7 @@ Some of them turn up late, or only for a while:
 | ![](docs/creatures/ravager/dodger-halfling.png) | Dodger | halfling | S | yes | redrawn | Metal Long Sword, Ring Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/donno-halfling.png) | Donno | halfling | S | yes | redrawn | Obsidian Long Sword +2, Ring Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/draxan-human.png) | Draxan | human | M | yes | redrawn | some: Obsidian Long Sword, Metal Great Axe +1, Bone Mace ×2, Metal Long Sword, Bow, Arrows ×24, Obsidian Short Sword, Metal Axe, Obsidian Short Sword +2, Bone Cahulaks, Obsidian Cahulaks, Bone Cahulaks +1, Metal Long Sword +1, Bone Mace +2, Sling +2, Bone Polearm +2, Obsidian Long Sword +2, Trikal, Obsidian Great Axe, Bone Great Axe +2, Two-handed Sword, Ring Armor (chest, arms, legs), Bone Helm, Scale Armor (chest, arms, legs), Chain Armor (chest, arms, legs), Leather Shield +1, Warden's Plate +1 (chest), Leather Armor (chest, arms, legs), Brigandine Armor (arms), Ring, Coins |
-| ![](docs/creatures/ravager/draxan-half-giant.png) | Draxan | half-giant | L | no: too big (a half-giant) | redrawn | Lotulis +2, Bow, Arrows +1 ×12, Ring Armor (chest, arms, legs) |
+| ![](docs/creatures/ravager/draxan-half-giant.png) | Draxan | half-giant | H | no: too big (a half-giant) | redrawn | Lotulis +2, Bow, Arrows +1 ×12, Ring Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/draxan-mul.png) | Draxan | mul | M | yes | redrawn | some: Lotulis, Bow, Arrows ×24, Metal Long Sword, Bone Polearm, Metal Polearm +1, Metal Axe +1, Metal Long Sword +1, Obsidian Long Sword +2, Arrows +2 ×6, Double Spear +1, Brigandine Armor (chest, arms, legs), Ring Armor (chest, arms, legs), Scale Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/dream-human.png) | Dream | human | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/drisha-elf.png) | Drisha | elf | M | yes | redrawn | Crystal Rod ×2 |
@@ -459,7 +459,7 @@ Some of them turn up late, or only for a while:
 | ![](docs/creatures/ravager/leaftop-halfling.png) | Leaftop | halfling | S | yes | redrawn | Obsidian Long Sword, Leather Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/magnolia-halfling.png) | Magnolia | halfling | S | yes | redrawn | Stone Dagger +1, Metal Dagger +2, Leather Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/matthias-human.png) | Matthias | human | M | yes | redrawn | Quarterstaff +2, Bracers of Defense (AC 4), Robes |
-| ![](docs/creatures/ravager/melody-half-giant.png) | Melody | half-giant | L | no: too big (a half-giant) | redrawn | nothing |
+| ![](docs/creatures/ravager/melody-half-giant.png) | Melody | half-giant | H | no: too big (a half-giant) | redrawn | nothing |
 | ![](docs/creatures/ravager/mercenary-human.png) | Mercenary | human | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/merchant-human.png) | Merchant | human | M | yes | redrawn | Quarterstaff, Leather Armor (chest, arms, legs), Coins |
 | ![](docs/creatures/ravager/miner-human.png) | Miner | human | M | yes | redrawn | some: Stone Pick, Obsidian Great Axe +3, Leather Armor (chest), Ring Armor (chest, arms, legs), Coins |
@@ -515,88 +515,88 @@ Some of them turn up late, or only for a while:
 
 | Figure | Creature | Size | Cahulaks can tangle it | Drawn | Carries |
 |---|---|---|---|---|---|
-| ![](docs/creatures/ravager/air-drake-monster.png) | Air Drake | G ? | no: too big | redrawn | nothing |
+| ![](docs/creatures/ravager/air-drake-monster.png) | Air Drake | G | no: too big | redrawn | nothing |
 | ![](docs/creatures/ravager/air-elemental-elemental.png) | Air Elemental | L | no: nothing to tangle | redrawn | nothing |
-| ![](docs/creatures/ravager/alhena-monster.png) | Alhena | M ? | yes | redrawn | Metal Long Sword, Chain Armor (chest, arms, legs) |
-| ![](docs/creatures/ravager/aravinda-monster.png) | Aravinda | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/asim-drac-monster.png) | Asim Drac | M ? | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/alhena-monster.png) | Alhena | M | yes | redrawn | Metal Long Sword, Chain Armor (chest, arms, legs) |
+| ![](docs/creatures/ravager/aravinda-monster.png) | Aravinda | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/asim-drac-monster.png) | Asim Drac | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/aurumvorax-monster.png) | Aurumvorax | S | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/beasthead-giant-monster.png) | Beasthead Giant | H ? | no: too big | redrawn | some: Rock |
-| ![](docs/creatures/ravager/brotel-monster.png) | Brotel | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/davin-monster.png) | Davin | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/dust-devil-monster.png) | Dust devil | M ? | no: nothing to tangle | the game's (kept) | nothing |
-| ![](docs/creatures/ravager/earth-drake-monster.png) | Earth Drake | G ? | no: too big | redrawn | nothing |
+| ![](docs/creatures/ravager/beasthead-giant-monster.png) | Beasthead Giant | H | no: too big | redrawn | some: Rock |
+| ![](docs/creatures/ravager/brotel-monster.png) | Brotel | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/davin-monster.png) | Davin | H | no: too big | redrawn | nothing |
+| ![](docs/creatures/ravager/dust-devil-monster.png) | Dust devil | M | no: nothing to tangle | the game's (kept) | nothing |
+| ![](docs/creatures/ravager/earth-drake-monster.png) | Earth Drake | G | no: too big | redrawn | nothing |
 | ![](docs/creatures/ravager/earth-elemental-elemental.png) | Earth Elemental | L | no: nothing to tangle | redrawn | nothing |
-| ![](docs/creatures/ravager/elovan-monster.png) | Elovan | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/farmer-monster.png) | Farmer | M ? | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/elovan-monster.png) | Elovan | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/farmer-monster.png) | Farmer | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/female-hlfgnt-monster.png) | Female Hlfgnt | L | no: too big | redrawn | nothing |
-| ![](docs/creatures/ravager/fire-drake-monster.png) | Fire Drake | G ? | no: too big | redrawn | nothing |
+| ![](docs/creatures/ravager/fire-drake-monster.png) | Fire Drake | G | no: too big | redrawn | nothing |
 | ![](docs/creatures/ravager/fire-elemental-elemental.png) | Fire Elemental | L | no: nothing to tangle | redrawn | nothing |
-| ![](docs/creatures/ravager/fori-monster.png) | Fori | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/galinix-monster.png) | Galinix | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/garzak-monster.png) | Garzak | M ? | yes | the game's (kept) | nothing |
+| ![](docs/creatures/ravager/fori-monster.png) | Fori | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/galinix-monster.png) | Galinix | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/garzak-monster.png) | Garzak | L | no: too big | the game's (kept) | nothing |
 | ![](docs/creatures/ravager/giant-skeleton-undead.png) | Giant Skeleton | L | no: too big | redrawn | nothing |
-| ![](docs/creatures/ravager/giant-snake-monster.png) | Giant Snake | L ? | no: too big | redrawn | nothing |
-| ![](docs/creatures/ravager/gilad-monster.png) | Gilad | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/gr-fire-elem-elemental.png) | Gr. Fire Elem | H ? | no: nothing to tangle | redrawn | nothing |
-| ![](docs/creatures/ravager/great-feyr-monster.png) | Great Feyr | L ? | no: too big | redrawn | nothing |
-| ![](docs/creatures/ravager/grt-air-elem-elemental.png) | Grt Air Elem | H ? | no: nothing to tangle | redrawn | nothing |
-| ![](docs/creatures/ravager/grt-earth-elem-elemental.png) | Grt Earth Elem | H ? | no: nothing to tangle | redrawn | nothing |
-| ![](docs/creatures/ravager/grt-fire-elem-elemental.png) | Grt Fire Elem | H ? | no: nothing to tangle | redrawn | nothing |
-| ![](docs/creatures/ravager/grtr-water-elem-elemental.png) | Grtr Water Elem | H ? | no: nothing to tangle | redrawn | nothing |
-| ![](docs/creatures/ravager/guard-monster.png) | Guard | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/guard-monster-54.png) | Guard | M ? | yes | redrawn | some: Metal Long Sword +1, Bracers of Defense (AC 9) |
-| ![](docs/creatures/ravager/helmine-monster.png) | Helmine | M ? | yes | redrawn | Net +1 ×2, Leather Helm +1, Stalker Cloak |
+| ![](docs/creatures/ravager/giant-snake-monster.png) | Giant Snake | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/gilad-monster.png) | Gilad | H | no: too big | redrawn | nothing |
+| ![](docs/creatures/ravager/gr-fire-elem-elemental.png) | Gr. Fire Elem | H | no: nothing to tangle | redrawn | nothing |
+| ![](docs/creatures/ravager/great-feyr-monster.png) | Great Feyr | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/grt-air-elem-elemental.png) | Grt Air Elem | H | no: nothing to tangle | redrawn | nothing |
+| ![](docs/creatures/ravager/grt-earth-elem-elemental.png) | Grt Earth Elem | H | no: nothing to tangle | redrawn | nothing |
+| ![](docs/creatures/ravager/grt-fire-elem-elemental.png) | Grt Fire Elem | H | no: nothing to tangle | redrawn | nothing |
+| ![](docs/creatures/ravager/grtr-water-elem-elemental.png) | Grtr Water Elem | H | no: nothing to tangle | redrawn | nothing |
+| ![](docs/creatures/ravager/guard-monster.png) | Guard | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/guard-monster-54.png) | Guard | M | yes | redrawn | some: Metal Long Sword +1, Bracers of Defense (AC 9) |
+| ![](docs/creatures/ravager/helmine-monster.png) | Helmine | H | no: too big | redrawn | Net +1 ×2, Leather Helm +1, Stalker Cloak |
 | ![](docs/creatures/ravager/int-devourer-monster.png) | Int. Devourer | T | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/int-devourer-monster-444.png) | Int.Devourer | T | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/jakath-monster.png) | Jakath | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/jann-monster.png) | Jann | M ? | yes | redrawn | some: Metal Long Sword, Bow, Arrows ×24, Leather Armor (chest, arms, legs), Gem |
-| ![](docs/creatures/ravager/jerrid-monster.png) | Jerrid | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/jestris-yuan-ti.png) | Jestris | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/kartang-monster.png) | Kartang | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/kartang-yuan-ti.png) | Kartang | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/kell-monster.png) | Kell | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/kiril-monster.png) | Kiril | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/lord-warrior-monster.png) | Lord Warrior | M ? | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/jakath-monster.png) | Jakath | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/jann-monster.png) | Jann | M | yes | redrawn | some: Metal Long Sword, Bow, Arrows ×24, Leather Armor (chest, arms, legs), Gem |
+| ![](docs/creatures/ravager/jerrid-monster.png) | Jerrid | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/jestris-yuan-ti.png) | Jestris | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/kartang-monster.png) | Kartang | L | no: too big | redrawn | nothing |
+| ![](docs/creatures/ravager/kartang-yuan-ti.png) | Kartang | L | no: too big | redrawn | nothing |
+| ![](docs/creatures/ravager/kell-monster.png) | Kell | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/kiril-monster.png) | Kiril | H | no: too big | redrawn | nothing |
+| ![](docs/creatures/ravager/lord-warrior-monster.png) | Lord Warrior | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/magma-golem-monster.png) | Magma Golem | L | no: too big | redrawn | nothing |
-| ![](docs/creatures/ravager/masina-monster.png) | Masina | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/melantha-monster.png) | Melantha | M ? | yes | redrawn | One-use Scroll (Spell Immunity), Bracelet (Project Force), Potion (Cure Light Wounds), Fruit (Psionic Restore), Crystal Rod |
+| ![](docs/creatures/ravager/masina-monster.png) | Masina | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/melantha-monster.png) | Melantha | H | no: too big | redrawn | One-use Scroll (Spell Immunity), Bracelet (Project Force), Potion (Cure Light Wounds), Fruit (Psionic Restore), Crystal Rod |
 | ![](docs/creatures/ravager/mind-flayer-illithid.png) | Mind Flayer | M | yes | redrawn | some: Chitinward +1, Chitinward Arms +1, Chitinward Legs +1, Triangular Key, Inquisitor's Key, Bracelet (Intellect Fortress) |
 | ![](docs/creatures/ravager/mindflayer-illithid.png) | Mindflayer | M | yes | redrawn | some: Chef's Key, Bracelet (Psionic Blast) |
 | ![](docs/creatures/ravager/mordenks-sword-monster.png) | Mordenk's Sword | M ? | no: nothing to tangle | the game's (kept) | nothing |
-| ![](docs/creatures/ravager/nortemus-monster.png) | Nortemus | M ? | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/nortemus-monster.png) | Nortemus | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/obsidian-golem-monster.png) | Obsidian Golem | L | no: too big | redrawn | nothing |
-| ![](docs/creatures/ravager/prim-marakian-illithid.png) | Prim. Marakian | M ? | yes | redrawn | Primarch's Key, Bracelet (Synaptic Static) |
-| ![](docs/creatures/ravager/prosser-monster.png) | Prosser | M ? | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/prim-marakian-illithid.png) | Prim. Marakian | M | yes | redrawn | Primarch's Key, Bracelet (Synaptic Static) |
+| ![](docs/creatures/ravager/prosser-monster.png) | Prosser | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/psurlon-monster.png) | Psurlon | L | no: too big | the game's (kept) | nothing |
-| ![](docs/creatures/ravager/ptar-monster.png) | Ptar | M ? | yes | redrawn | Beast Club +2, Chain Armor (chest, arms, legs), Leather Shield +1, Bracelet (Animal Affinity) |
-| ![](docs/creatures/ravager/ptars-friend-monster.png) | Ptar's Friend | M ? | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/ptar-monster.png) | Ptar | H | no: too big | redrawn | Beast Club +2, Chain Armor (chest, arms, legs), Leather Shield +1, Bracelet (Animal Affinity) |
+| ![](docs/creatures/ravager/ptars-friend-monster.png) | Ptar's Friend | H | no: too big | redrawn | nothing |
 | ![](docs/creatures/ravager/revenant-undead.png) | Revenant | M | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/rhone-monster.png) | Rhone | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/scout-monster.png) | Scout | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/senturnis-yuan-ti.png) | Senturnis | M ? | yes | redrawn | Leather Shield +3, Bracelet (Flesh Armor) |
+| ![](docs/creatures/ravager/rhone-monster.png) | Rhone | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/scout-monster.png) | Scout | S | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/senturnis-yuan-ti.png) | Senturnis | M | yes | redrawn | Leather Shield +3, Bracelet (Flesh Armor) |
 | ![](docs/creatures/ravager/shadow-undead.png) | Shadow | M | no: nothing to tangle | redrawn | nothing |
 | ![](docs/creatures/ravager/shambling-mound-monster.png) | Shambling Mound | L | no: too big | redrawn | nothing |
-| ![](docs/creatures/ravager/silvan-monster.png) | Silvan | M ? | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/silvan-monster.png) | Silvan | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/skel-warrior-undead.png) | Skel. Warrior | M | yes | redrawn | Chain Armor (chest); some also: Metal Long Sword, Obsidian Long Sword +2 |
-| ![](docs/creatures/ravager/snappersaw-monster.png) | Snappersaw | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/solurnis-yuan-ti.png) | Solurnis | M ? | yes | redrawn | Staff of Paralysis +2, Agafari Sage +1, Lantern of Continual Darkness, One-use Scroll (Death Spell), Spellbook (Cloud Kill), Book |
-| ![](docs/creatures/ravager/soulshard-undead.png) | Soulshard | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/speaker-monster.png) | Speaker | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/sundew-monster.png) | Sundew | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/talo-monster.png) | Talo | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/tantris-yuan-ti.png) | Tantris | M ? | yes | redrawn | Bone Cahulaks +3, Arrows of Harm, Chain Armor (chest, arms), Scale Armor +1 (chest, arms, legs), Ioun Stone |
+| ![](docs/creatures/ravager/snappersaw-monster.png) | Snappersaw | H | no: too big | redrawn | nothing |
+| ![](docs/creatures/ravager/solurnis-yuan-ti.png) | Solurnis | M | yes | redrawn | Staff of Paralysis +2, Agafari Sage +1, Lantern of Continual Darkness, One-use Scroll (Death Spell), Spellbook (Cloud Kill), Book |
+| ![](docs/creatures/ravager/soulshard-undead.png) | Soulshard | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/speaker-monster.png) | Speaker | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/sundew-monster.png) | Sundew | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/talo-monster.png) | Talo | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/tantris-yuan-ti.png) | Tantris | M | yes | redrawn | Bone Cahulaks +3, Arrows of Harm, Chain Armor (chest, arms), Scale Armor +1 (chest, arms, legs), Ioun Stone |
 | ![](docs/creatures/ravager/tarrasque-monster.png) | Tarrasque | G | no: too big | redrawn (you see it only in its fight, where the game draws it in two halves; this is the front one) | nothing |
-| ![](docs/creatures/ravager/traxiss-yuan-ti.png) | Traxiss | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/treasure-guard-monster.png) | Treasure Guard | M ? | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/traxiss-yuan-ti.png) | Traxiss | L | no: too big | redrawn | nothing |
+| ![](docs/creatures/ravager/treasure-guard-monster.png) | Treasure Guard | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/umber-hulk-monster.png) | Umber Hulk | L | no: too big | redrawn | nothing |
-| ![](docs/creatures/ravager/va-member-monster.png) | VA Member | M ? | yes | redrawn | Quarterstaff, Bracers of Defense (AC 9); some also: Robes, Ring, Sandals |
-| ![](docs/creatures/ravager/velden-monster.png) | Velden | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/verini-monster.png) | Verini | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/verini-child-monster.png) | Verini Child | M ? | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/va-member-monster.png) | VA Member | M | yes | redrawn | Quarterstaff, Bracers of Defense (AC 9); some also: Robes, Ring, Sandals |
+| ![](docs/creatures/ravager/velden-monster.png) | Velden | H | no: too big | redrawn | nothing |
+| ![](docs/creatures/ravager/verini-monster.png) | Verini | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/verini-child-monster.png) | Verini Child | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/water-elemental-elemental.png) | Water Elemental | L | no: nothing to tangle | redrawn | nothing |
-| ![](docs/creatures/ravager/winter-monster.png) | Winter | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/xarax-monster.png) | Xarax | M ? | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/yerath-monster.png) | Yerath | M ? | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/winter-monster.png) | Winter | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/xarax-monster.png) | Xarax | M | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/yerath-monster.png) | Yerath | M | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/yuan-ti-yuan-ti.png) | Yuan-ti | M | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/zydeko-monster.png) | Zydeko | M ? | yes | redrawn | nothing |
+| ![](docs/creatures/ravager/zydeko-monster.png) | Zydeko | M | yes | redrawn | nothing |

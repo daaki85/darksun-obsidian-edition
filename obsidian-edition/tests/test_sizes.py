@@ -6,6 +6,7 @@ import os
 import struct
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -101,14 +102,25 @@ class LoaderTests(unittest.TestCase):
         self.assertEqual(bits, {1, 2, 4, 5, 6})  # (the monster Guard, not the human one; the half-giant; the Slig)
 
     def test_a_member_named_as_a_kank(self):
-        """The Isles' kanks have the thri-kreen's race and are large beasts; a thri-kreen isn't for its name:
-        not one of the party's named Kank or Jaguar, nor another creature named Jaguar (Codex's review of #1651)."""
+        """The Isles' kanks have the thri-kreen's race and are beasts by name; a thri-kreen is a thri-kreen
+        whatever its name: one of the party's named Kank or Jaguar, or another creature named Jaguar (Codex's
+        review of #1651). All are large (the user's call on the thri-kreen, 2026-12-31)."""
         gd = Gd(["Kank", "Jaguar", "Soldier Kank", "Zik", "Kank", "Soldier Kank", "Jaguar"], [8] * 7)
         table = sizes.large_table(gd)
-        self.assertEqual([n for n in range(7) if table[0] >> n & 1], [4, 5])
-        self.assertEqual([n for n in range(7) if sizes.is_large(gd, n)], [4, 5])
+        self.assertEqual([n for n in range(7) if table[0] >> n & 1], list(range(7)))
+        self.assertEqual([n for n in range(7) if sizes.is_large(gd, n)], list(range(7)))
         self.assertEqual([sizes.not_person(gd, 30, n) for n in range(7)],
                          ["a thri-kreen"] * 4 + ["a creature"] * 2 + ["a thri-kreen"])
+
+    def test_the_books_sizes_that_change_a_fight(self):
+        """The user's calls of 2026-12-31: some no longer large, others of the sequel's large now."""
+        for name in ("Dark Spider", "Spider Mage", "Click-tunk!", "Daggoran", "Fire Eel", "Screamer Beetle"):
+            self.assertFalse(sizes.large_by_table(name, 12), name)
+        with mock.patch.object(sizes, "TABLE", sizes.RAV_NAMES):
+            for name in ("Great Feyr", "Giant Snake"):
+                self.assertFalse(sizes.large_by_table(name, 12), name)
+            for name in ("Kartang", "Traxiss", "Garzak", "Ptar", "Ptar's Friend", "Gilad", "Danya", "Snappersaw"):
+                self.assertTrue(sizes.large_by_table(name, 12), name)
 
     def test_spared(self):
         """Hold Person and Charm Person on a large one (or an Enlarged); Charm Person or Mammal only
