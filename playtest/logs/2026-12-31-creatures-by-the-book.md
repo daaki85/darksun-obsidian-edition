@@ -26,7 +26,7 @@ at the start of each fight. The target: 10 to 25% of them lost in a wandering fi
 
 ## Saves from 3.0.6
 
-Fifteen saves made with 3.0.6 on the eight changed maps, loaded in this build: all load, and the party walks on. No number that a save
+Sixteen saves made with 3.0.6 on the eight changed maps, loaded in this build: all load, and the party walks on. No number that a save
 holds changed (`areanumbers`: every part of 3.0.6 keeps its own, the new ones got new numbers).
 
 - **The old silt spawn alive** (Curse Ruins, three of them): they are gone after the load, and everybody else stands where they stood.
