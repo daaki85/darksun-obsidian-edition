@@ -1614,6 +1614,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   (311, 187), and the last visible line is about y 189. Five replies show at once; a click on the arrow moves five rows, or to the last five. The dice log lists every choice with a
   number, which helps find the one wanted; but once the menu is scrolled (its down arrow, about 313,190) a
   number key counts the lines on screen, not the dice log's numbers (5 picked Goodbye, 2026-12-15).
+- **Where somebody on rounds is going**: 19 bytes an object at (load + 3972h):8A6h: the goal's square x and y, then the order (15 a walk);
+  the way is 28 bytes an object at :366h, the direction at +11h (FFh none). [The Trustee's](logs/2026-12-31-trustee-rounds.md).
 - **Talking to someone who walks** (the Trustee): wait where his rounds pass (his thing from
   `gd.combatants()`, his place at DS:669Dh + 32n), and when he is on screen and near, `pointer.py
   look`: the eye pauses the game, so he stops. A slow press on his figure (about 12 pixels above
