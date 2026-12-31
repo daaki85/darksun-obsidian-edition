@@ -295,7 +295,7 @@ DSUN_SL=$G DSUN_EXE=$G/DSUN.EXE DSUN_GPLDATA=$G/GPLDATA.GFF DSUN_OBJECTS=$G/SEGO
 ```
 
 `python ../.github/scripts/run_tests.py`, with the same variables, runs the same tests faster: each file in a
-process of its own, one a core. Read its last line: without the games' files over a thousand tests are skipped,
+process of its own, one a core, each on a screen for itself where Xvfb is installed. Read its last line: without the games' files over a thousand tests are skipped,
 and the run still passes.
 
 Some tests need more, and are skipped without it (each skip says what it needs, which is the list

@@ -120,6 +120,37 @@ class SpecializationsTests(unittest.TestCase):
         self.assertEqual(self.gd(sheet((), classes=(1, 0, 0))).specializations(0), [])   # none chosen: no bow line
         self.assertEqual(self.gd(sheet((), classes=(9, 0, 0))).specializations(0), [])
 
+    def test_each_kit_in_the_manual_s_words(self):
+        """WEAPON-SPECS.md's first table, on the Characters tab and in the dice log's starting gear lines (term,
+        weaponchoice.chosen_as): a Swashbuckler's weapon is its weapon of choice, not one that doesn't count yet."""
+        from dsloader import weaponchoice
+        spec, expert, choice = ("the weapon spec chosen", "the weapon expertise chosen", "the weapon of choice")
+        for name, classes, kit, tab, log in (
+                ("fighter", (9, 0, 0), 0, "specialized", spec), ("gladiator", (10, 0, 0), 0, "specialized", spec),
+                ("ranger", (13, 0, 0), 0, "expertise", expert), ("Seeker", (14, 0, 0), 3, "expertise", expert),
+                ("Justifier", (13, 0, 0), 2, "specialized", spec), ("Battle Mage", (11, 0, 0), 2, "expertise", expert),
+                ("Crusader", (1, 0, 0), 3, "expertise", expert), ("Mind Warrior", (12, 0, 0), 2, "expertise", expert),
+                ("Swashbuckler", (17, 0, 0), 1, "weapon of choice", choice)):
+            with self.subTest(name=name), mock.patch.object(game, "RULES_IN_FORCE", game.RULE_KITS | game.RULE_SPECIALIZE):
+                s = bytearray(sheet((0,), classes=classes))
+                s[0x43] = kit
+                self.assertEqual(self.gd(bytes(s)).specializations(0)[0], ("long sword", tab))
+                self.assertEqual(weaponchoice.chosen_as(bytes(s), 0), log)
+
+    def test_a_class_not_back_yet(self):
+        """"Not yet" is for what doesn't count now: a human's fighter levels, or its Swashbuckler kit, until the new
+        class's level has passed them."""
+        from dsloader import kitpages
+        for old, kit in ((9, 0), (17, 1)):
+            for levels, there in (((3, 5, 0), False), ((6, 5, 0), True)):
+                with self.subTest(old=old, there=there), \
+                        mock.patch.object(game, "RULES_IN_FORCE", game.RULE_KITS | game.RULE_SPECIALIZE):
+                    s = bytearray(sheet((0,), classes=(11, old, 0), levels=levels))
+                    s[game.SHEET_RACE] = game.HUMAN
+                    s[kitpages.KIT_BYTE] = kitpages.kit_byte(bytes(s), 1, kit)
+                    want = "not yet" if not there else "weapon of choice" if kit else "mastery"
+                    self.assertEqual(self.gd(bytes(s)).specializations(0), [("long sword", want)])
+
 
 class SequelSpecializationsTests(unittest.TestCase):
     """The party card's Weapons line in Wake of the Ravager: each kind's rank by the kind, not by a Shattered
@@ -448,6 +479,13 @@ class FinishNewTests(unittest.TestCase):
         self.assertEqual(self.item(0), (weaponchoice.PLAIN[specialize.KINDS.index("great axe")][0], right))
         self.assertEqual(self.item(1), (36, 30))  # (into a backpack cell)
         self.assertIn("goes into the backpack", out[0])
+        self.assertIn("for the weapon spec chosen, in place of the bone long sword", out[1])
+
+    def test_a_ranger_s_line_says_expertise(self):
+        """The line names what the pick is (weaponchoice.chosen_as)."""
+        from dsloader import weaponchoice
+        self.setup_character("great axe", classes=(13, 0, 0))
+        self.assertIn("for the weapon expertise chosen, in place", weaponchoice.finish_new(self.gd)[1])
 
     def test_shield_that_cant_move_keeps_the_long_sword(self):
         """The shield can't go into the backpack (no list to be had past the game's reserve): the
@@ -684,7 +722,7 @@ class KitGearTests(FinishNewTests):
                         self.assertEqual(weaponchoice.kit_gear(self.gd), [])
                     self.assertEqual(self.item(0 if held else 1),
                                      (weaponchoice.PLAIN[specialize.KINDS.index(kind)][0], right))
-                    self.assertIn(f"{kind} for the {kit}'s weapon spec", out[0])
+                    self.assertIn(f"{kind} for the {kit}'s weapon expertise", out[0])
 
     def kit_name(self, cls, number):
         from dsloader import kitpages
