@@ -164,7 +164,7 @@ A thief starts with a bone long sword, sling, leather chest armour.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Swashbuckler](#swashbuckler) | A [warrior's THAC0](#a-warriors-thac0) with its chosen weapon. +2 fast-talking. | Bad luck takes 0 to 25 off its chance each time it uses a thief skill. |
+| [Swashbuckler](#swashbuckler) | A [warrior's THAC0](#a-warriors-thac0) with its chosen weapon. +2 fast-talking. | Bad luck with thief skills. Each try has a random 0 to 25 points taken off its chance. |
 | [Assassin](#assassin) | Daylight does not halve its hiding. [Sees in the dark](PLAYER-GUIDE.md#hitting). Backstab multiplies the weapon's dice by 3 at first and by 6 from level 13. | −15 pick pockets and open locks. Light armour only. |
 | [Shinobi](#shinobi) | A few preserver spells from 6th level. [Sees in the dark](PLAYER-GUIDE.md#hitting). | No other spells. Only daggers, short swords, quarterstaffs, chatkchas, slings, bows and darts. No shield. Light armour only. |
 
@@ -175,8 +175,9 @@ sword. You start with a plain one. It gives you a warrior's THAC0, but no bonus 
 
 ![A new Swashbuckler's weapon window. It shows only the long sword, the dagger and the short sword. The pointer is on the long sword, and the words under the pictures are WEAPON OF CHOICE / LONG SWORD](docs/weapon-of-choice.png)
 
-The bad luck is rolled anew for every attempt. Your sheet shows the skills without it, and the dice log shows what it cost
-you.
+A Swashbuckler has bad luck with thief skills. Each time you pick a pocket, open a lock or use any other thief skill, the
+game takes a random 0 to 25 points off your chance, for that try only. A chance of 60 becomes anything from 35 to 60.
+Your sheet shows the chance before bad luck, and the dice log shows how much each try lost.
 
 #### Assassin
 
