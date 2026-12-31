@@ -14,7 +14,7 @@ import string
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import acidbreath
+from . import acidbreath, bookpowers
 from .guestmem import GuestMemory
 
 CONVENTIONAL_AND_UPPER = 0x110000  # real-mode programs live below this
@@ -2005,6 +2005,8 @@ class GameData:
             return f"Detonate's blast{self._power_dice(spell)}"
         if spell == acidbreath.POWER:  # (the braxat's)
             return f"Acid Breath{self._power_dice(spell)}"
+        if spell in (bookpowers.ROCK, bookpowers.SMASH):  # (the giants' and the obsidian golems')
+            return ("Thrown Rock" if spell == bookpowers.ROCK else "Stone Splinters") + self._power_dice(spell)
         if spell > SPELL_COUNT:  # monsters' powers, such as a paralysing touch: the game names none
             return self._power_name(spell)
         if SPELL_FIRST <= spell <= SPELL_COUNT:

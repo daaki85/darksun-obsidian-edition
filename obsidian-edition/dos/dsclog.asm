@@ -5292,6 +5292,7 @@ BRAXAT_BODY equ 5796                    ; (champions.BRAXAT_BODY)
 CREATURE_KIND equ 0x16                  ; (a creature record's monster kind)
 GOLEM_KIND  equ 23                      ; (the golems' and the game's psurlons')
 GOLEM_INT   equ 3                       ; (a golem's INT, no psurlon's)
+OBSIDIAN_KIND equ 35                    ; (bookpowers.OBSIDIAN: Draj's golems of obsidian, no creature of the game's)
 BRAXAT_KIND equ 18                      ; (acidbreath.KIND: no creature of the game's is of it)
 BRAXAT_INT  equ 14                      ; (a braxat's INT)
 MAP_OBJECT  equ 0x66AE                  ; (a map object's object number: DS:66AEh + 32 each)
@@ -31985,6 +31986,8 @@ body_of_far:                      ; (PROBE_WORN's .body, through TAIL_GO) AX the
         mov dh, [es:bx + CREATURE_KIND]
         mov ax, RUBBLE
         cmp dx, GOLEM_KIND << 8 | GOLEM_INT
+        je .out
+        cmp dh, OBSIDIAN_KIND
         je .out
         mov ax, BRAXAT_BODY
         cmp dx, BRAXAT_KIND << 8 | BRAXAT_INT

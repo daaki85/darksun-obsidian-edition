@@ -1046,6 +1046,10 @@ together. The Loader's copy adds them:
 - **Once a night**: saved number 197 keeps the night of the last pack, counted from 1 at 18:00. No pack comes while it is
   tonight's, by day, with one still about, or with flag 188 set (the Mistress of the Garden dead), which thins the
   Pyramid's own feyrs too.
+- **Every third night a Great Feyr** (`GREAT_NIGHTS`; Daaki's yes, 2026-12-31): the game's own, object 401, in the pack's place,
+  never as the first pack. It has a hook of its own in the script (`great`). By day it is taken off without a word, as the book has
+  it hide from the day but not die of it. The part that sends a pack moved to the script's end, so the streets' parts keep the
+  places a saved game calls.
 - **Sunlight**: "Common feyrs are slain by direct sunlight." Any still about are taken off as the party arrives by day,
   or as it comes near one.
 - With Day and night off, GPL 340 stays, each part ending at once, as a game saved in Tyr still holds the hooks to it.

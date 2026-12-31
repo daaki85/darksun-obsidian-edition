@@ -44,7 +44,7 @@ _PEOPLE: Dict[int, Tuple[str, ...]] = {  # by name, whatever the race on the she
     MINDS: ("Psurlon", "Psurlon Adept", "Mind Flayer", "Mindflayer", "Prim. Marakian", "Int. Devourer", "Int.Devourer",
             "Great Feyr", "Feyr"),
     LIZARDS: ("Ssurran", "Ssurran Raider", "Ssurran Young", "Ssovan", "Laussa", "Dirssa", "Silt Runner",
-              "Runner Leader", "Yuan-ti", "Kartang", "Giant Snake"),
+              "Runner Leader", "Runner Guard", "Raider Leader", "Yuan-ti", "Kartang", "Giant Snake"),
     SLAVERS: ("Slaver Guard", "Slave Hunter", "Slave Leaders", "Scar", "Scar's henchman", "Low Warren Thug",
               "Warren Chief", "Thief", "Thug", "Mercenary", "Hired Knife"),
     TEMPLARS: ("Templar", "Defiler", "Hired Defiler", "Dagolar", "Balkazar", "Balkazar's Image", "Wyrmias",

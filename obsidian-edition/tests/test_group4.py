@@ -232,7 +232,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual((d.weapon_plus, d.immune), (1, ["poison", "cold", "draining"]))
         self.assertEqual(d.special, [monsters.DRAIN_TEXT])
         self.assertEqual(monsters.defences(rules, 0x624, True, 15, True).special, [monsters.DRAIN_TEXT])
-        self.assertEqual(monsters.defences(rules, 0x624, True, 15, False).special, ["2d6 cold"])
+        self.assertEqual(monsters.defences(rules, 0x624, True, 15, False).special, ["paralysis (1d6 rounds)"])
         self.assertEqual(monsters.defences([], 0x02000000, False, 40, True).special, ["disease (1 bite in 20)"])
         self.assertIn(monsters.DJINN_NOTE, monsters.defences([], 0, False, 39, True).notes)
         self.assertIn("Breathes fire for 3d6", " ".join(monsters.describe(monsters.defences([], 0x80000400, False, 38, True))))

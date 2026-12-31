@@ -26,7 +26,7 @@ wyvern's movement goes the same way, whatever that switch says.
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
-from . import acidbreath, game, ownsheet
+from . import acidbreath, bookpowers, game, ownsheet
 
 CREATURE_KIND = 0x16  # word: the monster's kind (0 for people)
 MOVE, BASE_MOVE = 0x1B, 0x28  # a creature record's movement, and its sheet's
@@ -63,11 +63,13 @@ PROPERTY_TEXT = {
 # its turns: one in four, its power at a foe (5A90Fh's table, for the bits shown)
 PROPERTY_TEXT[31] = "breathes fire for 3d6 one turn in four (a save halves)"
 PROPERTY_TEXT[acidbreath.SPECIAL_BIT] = "breathes acid for 2d10 one turn in four (a save halves)"  # (the braxat's)
+PROPERTY_TEXT[bookpowers.ROCK_BIT] = "throws a rock for 2d10 one turn in four"
+PROPERTY_TEXT[bookpowers.SMASH_BIT] = "smashes its fists together for 4d8 one turn in four (a save halves)"
 # its hits cast one of the monsters' powers on the target as well
 DISEASE_BIT = 25
 MENDS_BIT = 17  # (3 HP back, twice a round: the mastyrials' among others)
 SPECIAL_ATTACKS = {
-    2: "2d6 cold", 3: "paralysis", 4: "2d6 acid", 13: "poison (10 damage)", 14: "poison (30 damage)",
+    2: "paralysis (1d6 rounds)", 3: "paralysis (2d6 rounds)", 4: "2d6 acid", 13: "poison (10 damage)", 14: "poison (30 damage)",
     15: "deadly poison", 16: "20 acid, which can eat a worn piece of armour", DISEASE_BIT: "disease (1 hit in 10)",
     24: "a corroding touch, which can eat a worn piece of armour and the weapon held",
 }
@@ -167,7 +169,8 @@ def defences(rules: List[Rule], properties: int, undead: bool, kind: int = 0, ma
             immune.append(name)
         elif pct < 100:
             halved.append(name)
-    notes = []
+    notes = [f"takes {pct / 100:g} times the damage from {name}" for kinds, name in OTHER_KINDS
+             if (pct := damage_percent(rules, kinds)) > 100]
     for bit, text in sorted(PROPERTY_TEXT.items()):
         if properties & (1 << bit) and text not in notes:
             notes.append(text)

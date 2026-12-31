@@ -52,6 +52,7 @@
   - [Nine psionic powers by the book](#nine-psionic-powers-by-the-book)
   - [The monsters](#the-monsters)
   - [The braxat's acid breath](#the-braxats-acid-breath)
+  - [The attacks of the Isles' creatures](#the-attacks-of-the-isles-creatures)
 
 ## The switches always on
 
@@ -1971,3 +1972,31 @@ is data, always on, and DSCLOG has no part in it.
   `GameData.spell_name` ("Acid Breath", the dice log and the words over the fight).
 
 Tests: tests/test_acidbreath.py (with `DSUN_SL`, on the game's files).
+
+### The attacks of the Isles' creatures
+`dsloader/bookpowers.py`: what the 2nd edition books give the floater, the wall-walker, the desert giant, the silt horrors and the
+obsidian golem, each by a monster kind that no creature of the game's has.
+
+| Kind | Who | Properties | What it does |
+| --- | --- | --- | --- |
+| 28 | wall-walker | the old kind 27's and bit 2 | its first claw paralyses for 1d6 rounds, save against paralysis |
+| 29 | floater | bit 3; class 12, 250% from fire | its first tentacle paralyses for 2d6 rounds, the same save |
+| 34 | giant | bit 30 | throws a rock for 2d10 one turn in four |
+| 36 | red and black silt horror | bit 3 | its bite paralyses for 2d6 rounds, the same save |
+| 35 | obsidian golem | kind 23's and bit 8 | smashes its fists one turn in four: 4d8 in a cone, a save against poison halves |
+
+- **One save a round.** A hit's powers come with the first set of natural attacks (7A6BAh), so all of them have a first set of a
+  single blow (`islesrules.FLOATER`, `WALL_WALKER`, `RED_HORROR`, `BLACK_HORROR`). At most four floaters stand in one place (Daaki, 2026-12-31).
+- **Special actions** (5A90Fh): the routine is written shorter, with both tables inside it, to make room for a twelfth.
+  Bit 26 gives the braxat's acid there, bit 30 the rock (it was Hold Person, on no creature) and bit 8 the smash.
+- Powers 172 and 173 were the shadows' cold and paralysis, which `SHADOW_DRAIN` replaces. It only reads their numbers.
+- The arena's floaters, wall-walkers and giants (`arenafoes.py`) keep their old kinds: they come in numbers there, for young parties.
+- `body_of_far` leaves a dead golem of kind 35 as rubble, as it does kind 23.
+- **More hit dice than the page**: with the book's numbers a party of level 8 killed the horrors, the mastyrial and the silt
+  runners in a round or two and lost next to nothing. As with the braxat, more hit points come from more hit dice and a
+  higher CON, with the THAC0, saves and XP of the dice (`islesrules.py`, and the `sheet` and `stats` of the layouts): a
+  tentacle of the white horror 4 dice, the red horror 12, the black one 7, a razorwing 6, the mastyrial and the wood golem 14, the dune reaper 8, the runners 4, 5 and 6.
+- **Not kept**: the smash's round at -4, fire at four times the damage (the byte holds 255%), and the doppelgangers'
+  bite that drains Constitution (no effect of the game's lowers it, and hit points don't follow it in play).
+
+Tests: tests/test_bookpowers.py runs the new routine beside the game's (unicorn, with `DSUN_SL`).

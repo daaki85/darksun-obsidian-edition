@@ -692,7 +692,7 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   foot point than the figure has. The jaguar's third frame from the front named the point the second had been given, so it hung five dots
   low for a moment, once a round. The steps name the true point now (`grounded`).
   With the flag it stands on the step's own point. Facing west the picture is turned round and the point isn't: the step names it from the
-  turned picture's left edge (its width less the point's column), as those with a spear or a staff do (`isles.BEARERS`; `aside` here).
+  turned picture's left edge (its width less the point's column), as those with a spear or a staff do (`isles.PLACED`; `aside` here).
 - **How large a picture may be** (`picturelimit.py`): Wake of the Ravager draws no picture over 37,600 bytes and Shattered Lands none over
   60,000, and neither says so: the figure can be talked to and can't be seen. Each compares the chunk's length as it loads it (`LIMIT`).
   Of a picture of the sequel's over it, the frames its script never comes to are emptied (`lean`): a figure redrawn with its weapon in hand
@@ -787,7 +787,7 @@ both stood. The game has no chance in a script, so the step routine got one:
 
 ### Creatures with a movement of their own
 
-`idlebeasts.py` has the beetle, the wall-walker, the floater, the erdlu, the braxat, the giant snake and the sequel's two like it, Rybochka, the greater water
+`idlebeasts.py` has the beetle, the floater, the erdlu, the braxat, the giant snake and the sequel's two like it, Rybochka, the greater water
 elemental, both games' fire elemental, and the yuan-ti (whose breath leaves the lower coils alone). Every new frame is the player's own standing
 frame with parts of it moved a dot or two, so nothing of the games is in the code.
 
@@ -802,7 +802,14 @@ frame with parts of it moved a dot or two, so nothing of the games is in the cod
   1.2), so `seconds` makes a longer pause of several steps with the same frame.
 - **Colours the game itself has run** (Shattered Lands' fire, 240 to 248; the sequel's foam) shimmer in the game and not on a sheet.
 
-Played: [log](../playtest/logs/2026-12-26-creature-idle-movements.md). Tests: `tests/test_idlebeasts.py` (the parts that should stay still do, the original
+- **Creatures with drawings for it** (`idledrawn.py`): the eight drawn after the books (`isles.BLOWS`) have six or seven pictures a side, once round a
+  movement that comes back to the standing frame. Each picture stands on its step's foot point (flag 40h). In Shattered Lands all are shown; Wake's
+  picture has room for two to seven of them (`idle.tries`), picked evenly round the movement (`picked`). They move whatever their name is: `STILL_NAMES` holds the other
+  golems still. `balanced` gives a picture room on one side, so that the step's point is right when the picture is turned round to the west.
+- **A blow in six pictures**: the games' own monsters strike in three, each shown for one pass of the main loop. Those eight gather, swing and draw back in six,
+  each for its own time (`isles.BLOWS`, 96ths of a second; the fourth is the shortest: the arm comes down). The fight waits for the blow's end as it does for a short one.
+
+Played: [log](../playtest/logs/2026-12-26-creature-idle-movements.md). Tests: `tests/test_idledrawn.py`; `tests/test_idlebeasts.py` (the parts that should stay still do, the original
 frames are unchanged, no wait over 99).
 
 ## Day and night, and lights

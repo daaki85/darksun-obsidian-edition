@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import acidbreath, art, game, gamepatch, gff, icons, monsters, wotrart  # noqa: E402
+from dsloader import acidbreath, art, bookpowers, game, gamepatch, gff, icons, monsters, wotrart  # noqa: E402
 
 RECORDS, STYR_BREATH = 0x41F70, 185
 PICTURES, FIRE_PICTURE = 0x5400 + 0x3C81 * 16, 0x28
@@ -28,8 +28,10 @@ class PatchTests(unittest.TestCase):
         self.assertEqual(struct.unpack("<I", p.replacement)[0], 1 << 10 | 1 << acidbreath.SPECIAL_BIT)
 
     def test_special_action(self):
-        p = patch("special_action_acid")
-        self.assertEqual((p.offset, p.original, p.replacement), (0x48F3B, b"\x1b", bytes((acidbreath.POWER,))))
+        """The kind's bit gives the breath's power (test_bookpowers.py runs the routine itself)."""
+        self.assertEqual(bookpowers.BITS[0], acidbreath.SPECIAL_BIT)
+        # (the routine's table runs from the last bit's power to the first's)
+        self.assertIn(bytes(reversed((acidbreath.POWER,) + bookpowers.ACTIONS[1:])), patch("special_actions").replacement)
 
     def test_record(self):
         """The record: the dice, acid, its own picture; the save bits the game's breaths have (kind 4, half)."""
@@ -49,7 +51,7 @@ class PatchTests(unittest.TestCase):
 
     def test_always_on(self):
         """No switch turns them off, so a creature given the kind always has its breath."""
-        for name in ("braxat_kind", "special_action_acid", "acid_breath", "acid_breath_picture"):
+        for name in ("braxat_kind", "special_actions", "acid_breath", "acid_breath_picture"):
             self.assertNotIn(name, gamepatch.SPELLS_MANUAL)
 
 
@@ -90,7 +92,7 @@ class GameTests(unittest.TestCase):
         return self.exe[RECORDS + 32 * spell:RECORDS + 32 * spell + 32]
 
     def test_originals(self):
-        for name in ("braxat_kind", "special_action_acid", "acid_breath", "acid_breath_picture"):
+        for name in ("braxat_kind", "special_actions", "acid_breath", "acid_breath_picture"):
             p = patch(name)
             self.assertEqual(self.exe[p.offset:p.offset + len(p.original)], p.original, name)
 

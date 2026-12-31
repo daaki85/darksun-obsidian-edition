@@ -149,7 +149,7 @@ class PowerNameTests(unittest.TestCase):
     def test_dice_and_kinds(self):
         gd = self.gd(SpellDamage(1, 0, 0, 1, 0, 10), 0x08)
         self.assertEqual(gd.spell_name(195), "Detonate's blast (1d10 crushing)")
-        self.assertEqual(gd.spell_name(194), "Crushing attack (1d10)")
+        self.assertEqual(gd.spell_name(194), "Stone Splinters (1d10 crushing)")
         gd = self.gd(SpellDamage(1, 0, 0, 1, 0, 6), 0x20)
         self.assertEqual(gd.spell_name(180), "Piercing attack (1d6)")
         gd = self.gd(SpellDamage(1, 0, 0, 1, 0, 6), 0x28)  # (of two kinds: both said)

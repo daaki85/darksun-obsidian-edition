@@ -115,6 +115,15 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: the combat log** (both games, #2015): a cure that gave exactly 1 HP to someone with a Constitution of 20 or more read "Gerakis regenerates 1 HP (CON 22)".
   The log now looks for what the cure's dice gave, once a cure (`DiceLog._cured`).
 
+**Harder creatures on the Isles, by the 2nd edition books** (both games; branch `claude/creatures-by-the-book`; Daaki's plan of 2026-12-31)
+- **New**: a white silt horror in the giants' cove, a red one in the Curse Ruins, packs of black ones, razorwings with the
+  Cliff's floaters, a mastyrial on the Far Sands and, in Tyr every third night, a Great Feyr.
+- **Changed**: floaters, wall-walkers and the horrors' bites paralyse, giants throw rocks, the wood golem casts and only magic
+  weapons hurt it, obsidian golems smash their fists, Ssurran leaders and the shaman cast. Silt runners come twelve strong.
+- **Changed**: the three silt horrors, the silt spawn, the razorwing, the wall-walker and the wood and obsidian golems are drawn new after the books'
+  pictures, with 23 to 73 colors each (11 to 29 before) and six pictures to a blow. On Dark Sun Recompiled they go on moving while they stand.
+- **Changed**: the red horror casts no shadow (`shadows.SUNK`): it lies half under the silt, and its shadow fell clear of it.
+
 **At night the street stays dark round a lit house** (branch `claude/street-dark-from-indoors`)
 
 - **Fixed** (both games on Dark Sun Recompiled): from inside a house the street was as bright at night as the room, and from the street the rooms were as dark as the
