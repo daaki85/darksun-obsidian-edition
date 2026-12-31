@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A new pass over the manual's wording** (both games, branch `claude/clearer-manual`; Daaki's ask, 2026-12-31)
+
+- **Docs**: each class and kit now has the right word for the weapon it chooses, checked in the code: a weapon spec (fighters, gladiators, the Justifier), weapon
+  expertise (other rangers, Battle Mage, Crusader, Mind Warrior) or a weapon of choice (Swashbuckler). WEAPON-SPECS.md opens with the three.
+- **Docs**: clipped phrases became whole sentences, with examples, on the pages about kits, classes, races, fighting, spells, status effects and weapon specs. The creation
+  screen shows the same words for races, classes and kits, and they still fit there.
+- **Fixed: docs**: a thri-kreen Mind Warrior who chose the chatkcha throws it 3 times a round at every level. The attacks table gave 3, 4 and 5, for a case that can't happen. Color Spray, Confusion
+  and Chaos now say what they do.
+- **Dev**: `test_specialize.py` and `test_class_levels.py` read the tables' new wording.
+
 **Regeneration after a Lifebinder's cure** (both games, branch `claude/lifebinder-cure-regeneration`; Codex's issue #2025, 2026-12-31)
 
 - **Fixed: the dice log**: the last point that a high CON regenerated soon after a Lifebinder's cure read as the spell's again. The log had counted the

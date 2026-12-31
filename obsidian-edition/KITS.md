@@ -3,9 +3,9 @@
 A kit changes how your class plays: it gives you something, and it costs you something. Each character can take one kit
 or play without one. **Kits** is on by default in [Options](LOADER.md#the-options-tab-at-a-glance).
 
-The rules are the same in both games. A kit goes by the level of the class that took it. A **weapon spec** in the tables
-is the kind of weapon a character specialises in ([weapon specs](WEAPON-SPECS.md)). The starting gear on this page is
-Shattered Lands'. New characters in Wake of the Ravager [get other gear](#in-wake-of-the-ravager). For a list of the
+The rules are the same in both games. What a kit does depends on your level in the class that took it. Some kits let you choose a weapon that you
+fight better with. It is a **weapon spec**, **weapon expertise** or a **weapon of choice**, and [Weapon specs](WEAPON-SPECS.md) tells what
+each one gives. The starting gear on this page is Shattered Lands'. New characters in Wake of the Ravager [get other gear](#in-wake-of-the-ravager). For a list of the
 kits by class, see [Characters](CHARACTERS.md#kits).
 
 [Developer notes on kits](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md).
@@ -55,27 +55,26 @@ Read the gains and costs in your class's table below.
 3. Look at the hit points and psionic points. They change when you take or drop the Battle Mage, the Arcanist or the Mind
    Warrior. Then click **DONE**, and choose a weapon if the game asks for one.
 
-A new roll of the dice keeps the kit, and another class clears it. **EDIT** on a finished character keeps the weapon specs
-as long as the class and the kit stay the same. If you change either, the game asks for it again.
+A new roll of the dice keeps the kit, and another class clears it. **EDIT** on a finished character keeps the chosen weapons
+as long as the class and the kit stay the same. If you change either, you choose the weapons again.
 
 ## Fighter kits
 
-A fighter starts with a bone long sword, shield, leather chest, arm and leg
-armour.
+A fighter starts with the chosen weapon, a shield, and leather armour for the chest, arms and legs.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Myrmidon](#myrmidon) | Specializes in two weapons: the polearm, and one you pick. | −4 on saves against charms. −2 initiative. |
+| [Myrmidon](#myrmidon) | You have two weapon specs: the polearm, and one you pick. | −4 on saves against charms. −2 initiative. |
 | [Sentinel](#sentinel) | AC 2 better with a shield. | −1 on saves against spells. −1 to hit in melee without a shield. |
-| [Ravager](#ravager) | +1 to hit and damage in melee. Base AC 7 at level 1, down to 0 at level 15. | No shield, missile weapons or thrown weapons. Leather armour or none. |
+| [Ravager](#ravager) | +1 to hit and damage in melee. Base AC 7 at level 1, down to 0 at level 15. | You can't use a shield, missile weapons or thrown weapons. You can wear only light armour. |
 
 #### Myrmidon
 
-After **DONE** you pick any fighter weapon except the polearm. You get the polearm on top of it, with a plain one in your
-pack. You reach mastery with both at level 5 and grand mastery at level 9. A Myrmidon in an older save keeps the second
-weapon it chose.
+After **DONE** you pick any weapon spec that a fighter can have, except the polearm. The kit gives you the polearm as a second weapon
+spec, and a plain polearm in your backpack. You have mastery with both weapons from level 5 and grand mastery from level 9. A Myrmidon in an
+older save keeps the second weapon it chose.
 
-The charms that you save at −4 against are Charm Person, Charm Monster, Charm Person or Mammal, Domination (the spell and
+You have −4 on saves against Charm Person, Charm Monster, Charm Person or Mammal, Domination (the spell and
 the power) and Mass Domination. In Wake, Mass Charm is one of them too.
 
 #### Sentinel
@@ -85,13 +84,14 @@ The better AC counts from level 1, as long as you hold a shield. You start with 
 #### Ravager
 
 Your base AC is 7 at level 1. It gets 1 better at every odd level, until it is 0 at level 15, and your armour still
-improves it. You may use cahulaks. If your chosen weapon takes one hand, you start with a second
-one in place of the shield.
+improves it. You may use cahulaks. You start without a shield. If you can hold your chosen weapon in one hand, you start with
+two of them, one in each hand.
 
 ## Gladiator kits
 
-A gladiator starts with a bone long sword, a club in the off hand, leather arm
-armour. The kits change some of the gladiator's [proficiencies](CHARACTERS.md#proficiencies), the skills it learns as it gains levels. Most of them take a roll of a d20, and a low roll succeeds.
+A gladiator starts with the first chosen weapon in the right hand, a club in the left, and leather armour for the arms.
+The kits change some of the gladiator's [proficiencies](CHARACTERS.md#proficiencies), the skills it learns as it gains levels.
+Most of them take a roll of a d20, and a low roll succeeds.
 
 | Kit | Gives | Costs |
 |---|---|---|
@@ -101,27 +101,29 @@ armour. The kits change some of the gladiator's [proficiencies](CHARACTERS.md#pr
 
 #### Arena Champion
 
-You start with a shield in place of the club, and the gains count from level 1.
+You start with a shield in place of the club. The bonuses count from level 1.
 
 #### Twin-blade
 
 In light armour or none, you have no penalty for fighting with two weapons, or with the two heads of the cahulaks. In heavier
-armour the usual penalties are back. Bows and staff slings take two hands, so you can't use them. A half-giant may still
-use a two-handed weapon that it can hold in one hand. You start with the long sword and the club.
+armour you have the usual penalties. Bows and staff slings take two hands, so you can't use them. A half-giant may still
+use a two-handed weapon that it can hold in one hand.
 
 #### Brute
 
-You start with a two-handed melee weapon of the kind you choose, and the club stays behind. Cahulaks don't count, because
-they are two blades. You may use bows and staff slings, but they get no bonus. A half-giant can carry a shield as well.
+All your weapon specs are for two-handed melee weapons, and you start with a plain weapon of the first one you pick. You get no club. Cahulaks
+don't count as a two-handed weapon, because they are two blades. You may use bows and staff slings, but you have no bonus with them. A half-giant
+can carry a shield as well.
 
 A half-giant Brute can also hold a great axe or great sword in each hand. The one in the left hand must be bone or obsidian.
-While you hold two, you lose the +2 to hit and damage, and both hands have −3 to hit on top of [the usual penalties](PLAYER-GUIDE.md#two-weapons):
-−5 with the right hand and −7 with the left. A good DEX adjustment can't take away the −3.
+While you hold two, you don't have the +2 to hit and damage. You have −5 to hit with the right hand and −7 with the left. That is 3 worse than
+with [any other two weapons](PLAYER-GUIDE.md#two-weapons), and a high DEX can't take those 3 away.
 
 ## Ranger kits
 
-A ranger starts with a bone long sword, bow and arrows, leather chest and arm
-armour. The kits change some of the ranger's [proficiencies](CHARACTERS.md#proficiencies), the skills it learns as it gains levels. Most of them take a roll of a d20, and a low roll succeeds.
+A ranger starts with the chosen weapon, a bow with arrows, and leather armour for the chest and arms.
+The kits change some of the ranger's [proficiencies](CHARACTERS.md#proficiencies), the skills it learns as it gains levels.
+Most of them take a roll of a d20, and a low roll succeeds.
 
 | Kit | Gives | Costs |
 |---|---|---|
@@ -139,8 +141,9 @@ by 2, and by 3 from level 13. The weapon must weigh 4 lb or less.
 
 #### Justifier
 
-You get +1 to hit and +2 damage with the weapon you choose. With the bow you stay as good as any ranger. You cast as a
-priest of your ranger level minus 9, and no higher than level 7. [The table of spell slots](#kits-spell-slots) shows how
+You choose a weapon spec, where other rangers choose weapon expertise. So you also have +1 to hit and +2 damage with that weapon. With the
+bow you have the same expertise as any ranger. You cast as a priest of your ranger level minus 9, and no higher than level 7. At ranger level 12
+you cast as a level 3 priest. [The table of spell slots](#kits-spell-slots) shows how
 many spells you get.
 
 #### Seeker
@@ -156,9 +159,9 @@ You cast as a priest of your ranger level minus 5, and no higher than level 11. 
 | 3rd-level slots | – | – | – | – | 1 | 1 | 2 | 2 | 3 | 3 | 3 |
 | 4th-level slots | – | – | – | – | – | – | – | 1 | 1 | 1 | 2 |
 
-You choose from [your sphere's weapons](#sphere-weapon-limits). You start with a weapon of the kind you choose, in a material
-that your sphere allows ([Starting weapons](WEAPON-SPECS.md#starting-weapons)). You don't have a ranger's skill with the bow
-unless you choose the bow. If your sphere forbids the bow, your starting bow goes into your pack
+You choose one weapon to have [weapon expertise](WEAPON-SPECS.md#who-picks-what) with, from [your sphere's weapons](#sphere-weapon-limits). You
+start with a plain one, of a material that your sphere allows ([Starting weapons](WEAPON-SPECS.md#starting-weapons)). Other rangers have expertise
+with the bow as well, without choosing it. You have it only if you choose the bow. If your sphere forbids the bow, your starting bow goes into your pack
 until ranger level 9.
 
 From ranger level 6 you know **Tend Wounds**. After a fight you make a check against your WIS −2. If it succeeds, each wounded party member
@@ -166,18 +169,18 @@ who is alive gets back 1d3 hit points for every three ranger levels, so 2d3 at l
 
 ## Thief kits
 
-A thief starts with a bone long sword, sling, leather chest armour.
+A thief starts with a bone long sword, a sling, and leather armour for the chest.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Swashbuckler](#swashbuckler) | A [warrior's THAC0](#a-warriors-thac0) with its chosen weapon. +2 fast-talking. | Bad luck with thief skills. Each try has a random 0 to 25 points taken off its chance. |
-| [Assassin](#assassin) | Daylight does not halve its hiding. [Sees in the dark](PLAYER-GUIDE.md#hitting). Backstab multiplies the weapon's dice by 3 at first and by 6 from level 13. | −15 pick pockets and open locks. Light armour only. |
-| [Shinobi](#shinobi) | A few preserver spells from 6th level. [Sees in the dark](PLAYER-GUIDE.md#hitting). | No other spells. Only daggers, short swords, quarterstaffs, chatkchas, slings, bows and darts. No shield. Light armour only. |
+| [Swashbuckler](#swashbuckler) | You have a [warrior's THAC0](#a-warriors-thac0) with your weapon of choice. +2 fast-talking. | You have bad luck with thief skills. Each time you use one, the game takes a random 0 to 25 points off your chance. |
+| [Assassin](#assassin) | Daylight doesn't halve your chance to hide. You [see in the dark](PLAYER-GUIDE.md#hitting). Your backstab multiplies the weapon's dice by 3 at first and by 6 from level 13. | −15 pick pockets and open locks. You can wear only light armour. |
+| [Shinobi](#shinobi) | You learn a few preserver spells from 6th level. You [see in the dark](PLAYER-GUIDE.md#hitting). | You can use only daggers, short swords, quarterstaffs, chatkchas, slings, bows and darts. You can't use a shield, and you can wear only light armour. |
 
 #### Swashbuckler
 
 After **DONE** you pick your weapon of choice: the long sword, the dagger or the short sword. **EXIT** picks the long
-sword. You start with a plain one. It gives you a warrior's THAC0, but no bonus to hit or damage and no extra attacks.
+sword. You start with a plain one. You have a warrior's THAC0 with it, but no bonus to hit or damage and no extra attacks.
 
 ![A new Swashbuckler's weapon window. It shows only the long sword, the dagger and the short sword. The pointer is on the long sword, and the words under the pictures are WEAPON OF CHOICE / LONG SWORD](docs/weapon-of-choice.png)
 
@@ -189,13 +192,13 @@ Your sheet shows the chance before bad luck, and the dice log shows how much eac
 
 Your backstab multiplies the weapon's dice by 3 at levels 1 to 4, by 4 at 5 to 8, by 5 at 9 to 12 and by 6 from level 13.
 With fuller starting gear you also get a cloak. If you were a warrior or a cleric before, you must still keep to light
-armour while the kit is awake.
+armour while the kit is [awake](#changing-class).
 
 #### Shinobi
 
 From thief level 6 you learn one spell from [the Shinobi's list](#kits-spell-slots) at each level. You cast them as a preserver
-of your thief level minus 5, in light armour too. That is at most level 11, but in Wake of the Ravager the limit ends at
-thief level 21.
+5 levels lower than your thief level. A Shinobi of level 8 casts them as a level 3 preserver. You can cast them in light armour. You never cast as
+more than a level 11 preserver, until you reach thief level 21 in Wake of the Ravager.
 
 A scroll of one of these spells, or a spellbook in Wake, can teach it to you sooner. You must first pass a Read Languages roll, and then the usual
 roll to learn a spell. If either fails, it is used up. You can't learn any other spell. You still need a slot of the spell's level to cast it.
@@ -206,14 +209,13 @@ before, you must still keep to light armour while the kit is awake.
 
 ## Preserver kits
 
-A preserver starts with a quarterstaff and sling, and [the spells it
-picks](CHARACTERS.md#preserver).
+A preserver starts with a quarterstaff, a sling and [the spells you pick](CHARACTERS.md#preserver).
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Scholar](#scholar) | Learns two spells a level instead of one. | −1 to hit, with spells too. |
-| [Battle Mage](#battle-mage) | A [warrior's THAC0](#a-warriors-thac0) and extra attacks with its chosen weapon. A hit doesn't stop its spells. d6 hit die. Light armour. | One fewer spell slot at each spell level. Nothing in the off hand. |
-| [Arcanist](#arcanist) | Casts its spells one level higher. | d3 hit die. |
+| [Scholar](#scholar) | You learn two spells a level instead of one. | −1 to hit, with spells too. |
+| [Battle Mage](#battle-mage) | You have a [warrior's THAC0](#a-warriors-thac0) and extra attacks with your chosen weapon. You can still cast a spell after you are hit. Your hit die is a d6. You can cast in light armour. | You have one fewer spell slot at each spell level. You can't hold anything in the off hand. |
+| [Arcanist](#arcanist) | You cast your spells as if you were one level higher. | Your hit die is only a d3. |
 
 #### Scholar
 
@@ -223,9 +225,9 @@ too: Chill Touch, Shocking Grasp, Vampiric Touch, Minute Meteors, Turn Pebble to
 
 #### Battle Mage
 
-After **DONE** you choose the long sword, club, dagger, short sword, mace, axe or pick. **EXIT** chooses the long sword. You
-start with that weapon in place of the staff, and you may still use a preserver's other weapons. Only the chosen kind has
-the better THAC0 and [an expert's extra attacks](WEAPON-SPECS.md#attacks-a-round). You can cast in light armour.
+After **DONE** you choose the weapon that you have weapon expertise with: the long sword, club, dagger, short sword, mace, axe or pick. **EXIT**
+chooses the long sword. You start with that weapon in place of the staff, and you may still use a preserver's other weapons. You have a warrior's
+THAC0 and [the extra attacks](WEAPON-SPECS.md#attacks-a-round) only with the weapon you chose.
 
 #### Arcanist
 
@@ -234,14 +236,13 @@ when any preserver does.
 
 ## Cleric kits
 
-A cleric starts with a shield, leather chest and arm armour, a club in the
-backpack.
+A cleric starts with a shield, and leather armour for the chest and arms. A cleric of earth or water also has a club in the backpack.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Elementalist](#elementalist) | A second sphere's spells and weapons. | Spell slots of a cleric one level lower. |
-| [Healer](#healer) | Can cast the druids' spells that other clerics can't. Cures heal 1 more a die. | Water sphere only. Can't cast Cause Wounds, Poison or spells like them. No weapon in the off hand. |
-| [Crusader](#crusader) | A [warrior's THAC0](#a-warriors-thac0) and extra attacks with its chosen weapon. | One fewer spell slot at each spell level. |
+| [Elementalist](#elementalist) | You have a second sphere's spells and weapons. | You have the spell slots of a cleric one level lower. |
+| [Healer](#healer) | You can cast the druids' spells that other clerics can't. Your cures heal 1 more for each die. | You must be a cleric of water. You can't cast Cause Wounds, Poison or spells like them. You can't hold a weapon in the off hand. |
+| [Crusader](#crusader) | You have a [warrior's THAC0](#a-warriors-thac0) and extra attacks with your chosen weapon. | You have one fewer spell slot at each spell level. |
 
 #### Elementalist
 
@@ -251,7 +252,7 @@ second sphere.
 
 #### Healer
 
-Mark **WATER** before you choose Healer. If you clear WATER, the kit goes too. You can carry a shield. With fuller starting
+Mark **WATER** before you choose Healer. If you clear WATER, you lose the kit too. You can carry a shield. With fuller starting
 gear you begin with the club in hand.
 
 Cure Light Wounds heals 1 more, Cure Serious Wounds 2 more and Cure Critical Wounds 3 more. The power Cell Adjustment heals
@@ -272,19 +273,19 @@ use the elements, fear and curses against your enemies.
 
 #### Crusader
 
-After **DONE** you pick a melee weapon that your sphere allows. **EXIT** picks the long sword, or the first weapon on your
-sphere's list if it forbids the long sword. You start with that weapon in place of the club. Only the chosen kind has the
-better THAC0 and [the extra attacks](WEAPON-SPECS.md#attacks-a-round).
+After **DONE** you pick the weapon that you have weapon expertise with. It must be a melee weapon that your sphere allows. **EXIT** picks the
+long sword, or the first weapon on your sphere's list if the sphere forbids the long sword. You start with that weapon in place of the club. You have a
+warrior's THAC0 and [the extra attacks](WEAPON-SPECS.md#attacks-a-round) only with the weapon you picked.
 
 ## Druid kits
 
-A druid starts with a club and sling.
+A druid starts with a club and a sling.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Grove Warden](#grove-warden) | AC 1 better for every 3 druid levels, in beast shape too. | Only its sphere's weapons. Changes shape only twice a day, and only under the open sky. |
-| [Lifebinder](#lifebinder) | Cures heal a die more. Changing shape heals 20 to 70% of its lost hit points, and so does changing back. | Blunt weapons only. Can't cast Cause Wounds, Poison or spells like them. −1 damage in beast shape. |
-| [Shapeshifter](#shapeshifter) | Jaguar shape from 2nd level. Six changes a day. Can change and act in the same turn. | From the 4th change each day, a failed save leaves it a beast until the fight ends. |
+| [Grove Warden](#grove-warden) | Your AC is 1 better for every 3 druid levels, in beast shape too. | You can use only your sphere's weapons. You can change shape only twice a day, and only under the open sky. |
+| [Lifebinder](#lifebinder) | Your cures heal one die more. Changing shape heals 20 to 70% of the hit points you have lost, and so does changing back. | You can use only blunt weapons. You can't cast Cause Wounds, Poison or spells like them. −1 damage in beast shape. |
+| [Shapeshifter](#shapeshifter) | You can become a jaguar from 2nd level. You can change shape six times a day, and act in the same turn. | From the 4th change each day you must save, or you stay a beast until the fight ends. |
 
 The guide's part on [changing shape](PLAYER-GUIDE.md#shapeshift) has the beasts and the healing. The Wyrm Silk Robe gives any
 druid one more change a day. A [Wasteland Seer](#wasteland-seer) can change more often under the open sky than under a roof, and
@@ -292,36 +293,35 @@ a [Wilderness Avenger](#wilderness-avenger) heals only half as much by changing.
 
 #### Grove Warden
 
-Your AC is 1 better at level 3, 2 at level 6, 3 at level 9 and so on, as yourself and as a beast. You can't change shape
-under a roof ([what counts as one](#multiclass-kits)). Your sphere limits [the weapons you can use](#sphere-weapon-limits).
+Your AC is 1 better from level 3, 2 better from level 6, 3 better from level 9 and so on, as yourself and as a beast. You can't change shape
+under a roof ([what counts as a roof](#multiclass-kits)). Your sphere limits [the weapons you can use](#sphere-weapon-limits).
 
 #### Lifebinder
 
 Cure Light, Serious and Critical Wounds heal 1d8 more, Blood Flow 1d6 and Cell Adjustment 1d4. The harming spells you give up
 are [the same as the Healer's](#healer). You may use a club, mace, quarterstaff, sling or staff sling. Changing shape heals
-(1d6 + 1) × 10% of the hit points you have lost, and so does changing back. As a beast, your hits always do at least 1
-damage.
+(1d6 + 1) × 10% of the hit points you have lost, and so does changing back. If you have lost 40 hit points and roll a 3, you get 16 back. As a
+beast, your hits always do at least 1 damage.
 
 #### Shapeshifter
 
 The jaguar has AC 6, two claws of 1d3 and a bite of 1d8. The other beasts come at level 7, as for any druid. Once a round you
 can change, or change back, and still act.
 
-From the fourth change of the day on, you must save against spells each time you become a beast. Every such save that has
-failed that day makes the next one 1 harder. If you fail, you stay a beast until the fight ends, and you can't use spells,
-powers or items.
+From the fourth change of the day on, you must save against spells each time you become a beast. If you fail, you stay a beast until the fight
+ends, and you can't use spells, powers or items. Each save that you fail also makes the next ones that day 1 harder.
 
 A Wanderer in an older save becomes a Shapeshifter.
 
 ## Psionicist kits
 
-A psionicist starts with a club, bow and arrows, leather chest armour. The kits change some of the psionicist's
+A psionicist starts with a club, a bow with arrows, and leather armour for the chest. The kits change some of the psionicist's
 [proficiencies](CHARACTERS.md#proficiencies), the skills it learns as it gains levels. Most of them take a roll of a d20, and a low roll succeeds.
 
 | Kit | Gives | Costs |
 |---|---|---|
 | [Mind Bender](#mind-bender) | Telepathy powers cost 2 PSP less, and Meditative Focus makes their scores 2 better, not 1. | Psychokinesis powers cost 2 PSP more, and Meditative Focus does nothing for them. |
-| [Mind Warrior](#mind-warrior) | A [warrior's THAC0](#a-warriors-thac0) and extra attacks with its chosen weapon. You can roll 2 higher and still succeed at Harness Subconscious. | 20% fewer PSP. You never learn Power Manipulation. |
+| [Mind Warrior](#mind-warrior) | You have a [warrior's THAC0](#a-warriors-thac0) and extra attacks with your chosen weapon. You can roll 2 higher and still succeed at Harness Subconscious. | You have 20% fewer PSP. You never learn Power Manipulation. |
 | [Kineticist](#kineticist) | Psychokinesis powers cost 2 PSP less, and Meditative Focus makes their scores 2 better, not 1. | Telepathy powers cost 2 PSP more, and Meditative Focus does nothing for them. |
 
 The USE screen's line under the pointer shows each power's cost with the kit's change, in both games.
@@ -333,10 +333,9 @@ that is free to keep up stays free. The defence modes count as telepathy powers 
 
 #### Mind Warrior
 
-After **DONE** you pick a melee weapon that a psionicist can use. **EXIT** picks the club, or the chatkcha for a thri-kreen.
-You start with that weapon. Only this kind has the better THAC0 and
-[the extra attacks](WEAPON-SPECS.md#attacks-a-round). A thri-kreen who takes the chatkcha throws it once more a round, as
-every thri-kreen does.
+After **DONE** you pick the weapon that you have weapon expertise with. It must be a melee weapon that a psionicist can use, or the chatkcha if you
+are a thri-kreen. **EXIT** picks the club, or the chatkcha for a thri-kreen. You start with that weapon. You have a warrior's THAC0 and
+[the extra attacks](WEAPON-SPECS.md#attacks-a-round) only with the weapon you picked. A thri-kreen who picks the chatkcha throws it 3 times a round.
 
 You lose a fifth of your psionic strength points (PSP), so 25 becomes 20. The loss stays even while the kit is asleep.
 
@@ -352,18 +351,18 @@ under one.
 
 | Kit | Race and classes | Gives | Costs |
 |---|---|---|---|
-| [Battle Dancer](#battle-dancer) | elf cleric/fighter | A dance in every fight. If it goes well, +1 to hit and damage, and AC 1 better. No penalty for two weapons in light armour. | Long swords and bows only. No shield. If the dance fails, −1 to hit and damage, and AC 1 worse. |
-| [Shadowblade](#shadowblade) | half-elf fighter/thief | +10 hide in shadows. +5 move silently. Can hide right beside an enemy. [Sees in the dark](PLAYER-GUIDE.md#hitting). +1 fast-talking. | −10 pick pockets. No shield. Light armour only. |
-| [Military Scout](#military-scout) | half-elf fighter/thief | Under the open sky, +10 to find/remove traps, move silently, hide in shadows and climb walls, +2 initiative, and +1 to hit with bows and slings. | Under a roof, −5 to those four skills. No backstab. |
-| [Wilderness Avenger](#wilderness-avenger) | half-elf druid/fighter | +1 to hit and damage, in beast shape too. Cause Wounds spells do 1 more a die. Can hide and move silently. | No healing spells. Changing shape heals only half as much. |
-| [Rescuer](#rescuer) | half-elf cleric/ranger | Cures heal 1 more a die. +2 movement in a fight. | Only +1 to hit from behind, not +2. No shield. |
-| [Ghetto Fighter](#ghetto-fighter) | dwarf fighter/thief | +1 to hit and damage with a dagger. With two daggers, 0 and −2 to hit, not −2 and −4. +5 pick pockets and hide in shadows. | −1 to hit with anything but a dagger. −5 find/remove traps. No shield. −3 fast-talking with guards, templars and soldiers. |
+| [Battle Dancer](#battle-dancer) | elf cleric/fighter | You dance in every fight. If it works, +1 to hit and damage, and AC 1 better. No penalty for two weapons in light armour. | You can use only long swords and bows, and no shield. If the dance fails, −1 to hit and damage, and AC 1 worse. |
+| [Shadowblade](#shadowblade) | half-elf fighter/thief | +10 hide in shadows. +5 move silently. You can hide right beside an enemy. You [see in the dark](PLAYER-GUIDE.md#hitting). +1 fast-talking. | −10 pick pockets. You can't use a shield. You can wear only light armour. |
+| [Military Scout](#military-scout) | half-elf fighter/thief | Under the open sky, +10 to find/remove traps, move silently, hide in shadows and climb walls, +2 initiative, and +1 to hit with bows and slings. | Under a roof, −5 to those four skills. You can't backstab. |
+| [Wilderness Avenger](#wilderness-avenger) | half-elf druid/fighter | +1 to hit and damage, in beast shape too. Your Cause Wounds spells do 1 more a die. You can hide and move silently. | You can't cast healing spells. Changing shape heals half as much. |
+| [Rescuer](#rescuer) | half-elf cleric/ranger | Your cures heal 1 more for each die. +2 movement in a fight. | You have only +1 to hit from behind, not +2. You can't use a shield. |
+| [Ghetto Fighter](#ghetto-fighter) | dwarf fighter/thief | +1 to hit and damage with a dagger. With two daggers you have 0 and −2 to hit, not −2 and −4. +5 pick pockets and hide in shadows. | −1 to hit with anything but a dagger. −5 find/remove traps. You can't use a shield. −3 fast-talking with guards, templars and soldiers. |
 | [Wayfinder](#wayfinder) | dwarf fighter/thief | +10 hide in shadows and move silently. +3 initiative, and +1 for the rest of the party. | −10 pick pockets. −2 fast-talking with other dwarves. |
-| [Spellarcher](#spellarcher) | half-elf fighter/preserver | Can put touch spells on arrows. A hit casts the spell. | Can specialize only in the bow. No armour, helm or shield. |
+| [Spellarcher](#spellarcher) | half-elf fighter/preserver | You can put touch spells on arrows. A hit casts the spell. | You can specialize only in the bow. You can't use armour, helms or shields. |
 | [Titan Mind](#titan-mind) | half-giant fighter/psionicist | Psychometabolism powers cost 2 PSP less, and Meditative Focus makes their scores 2 better, not 1. | Telepathy powers cost 2 PSP more, and Meditative Focus does nothing for them. |
-| [Poisoner](#poisoner) | halfling fighter/thief | In a fight, the first melee hit with each hand is poisoned. The target must save or take 10 damage. | Can specialize only in the dagger or short sword. Light armour only. −2 fast-talking, except with halflings. |
-| [Spirit Caller](#spirit-caller) | halfling cleric/psionicist | Under the open sky, casts cleric spells 2 levels higher. | Under a roof, casts them 1 level lower. |
-| [Wasteland Seer](#wasteland-seer) | thri-kreen druid/fighter/psionicist | Under the open sky, druid spells cast 2 levels higher, powers cost 2 PSP less, and four changes of shape a day. | Under a roof, spells cast 1 level lower, powers cost 1 PSP more, and only two changes. |
+| [Poisoner](#poisoner) | halfling fighter/thief | In a fight, your first melee hit with each hand is poisoned. The target must save or take 10 damage. | You can specialize only in the dagger or short sword. You can wear only light armour. −2 fast-talking, except with halflings. |
+| [Spirit Caller](#spirit-caller) | halfling cleric/psionicist | Under the open sky you cast cleric spells 2 levels higher. | Under a roof you cast them 1 level lower. |
+| [Wasteland Seer](#wasteland-seer) | thri-kreen druid/fighter/psionicist | Under the open sky you cast druid spells 2 levels higher, your powers cost 2 PSP less, and you can change shape four times a day. | Under a roof you cast spells 1 level lower, your powers cost 1 PSP more, and you can change shape only twice a day. |
 | [Wild Fury](#wild-fury) | mul druid/fighter | Wild Fighting, in beast shape too. If it works, one more melee attack a round and +3 damage. | In every fight, −3 to hit and AC 3 worse, even if Wild Fighting fails. |
 
 You start with your classes' usual gear unless your kit's description tells you otherwise. A kit never brings a thief's skill
@@ -374,10 +373,11 @@ below 0. A character with several classes can't change class.
 
 The dance begins by itself at the start of every fight, and of every wave in the arena. The game rolls a twenty-sided die
 (d20) against your Dexterity minus 4. If the roll is that or lower, you have the bonuses for as many rounds as it was lower,
-and at least for one. If it is higher, you stumble: −1 to hit and damage, and AC 1 worse, for 1d8 rounds. A 20 always stumbles.
+and at least for one. With Dexterity 18 you need 14 or less, and a roll of 10 gives you the bonuses for 4 rounds. If the roll is higher, you
+stumble. You then have −1 to hit and damage, and AC 1 worse, for 1d8 rounds. A roll of 20 always makes you stumble.
 
-Your cleric's sphere doesn't limit your long swords and bows, and in light armour two weapons bring no penalty. You start with
-two long swords and no shield, and your weapon spec is the long sword unless you choose the bow. With fuller starting gear you also
+You can use any long sword and any bow, even if your sphere forbids the material. In light armour you have no penalty for fighting with two
+weapons. You start with two long swords and no shield. You pick the long sword or the bow as your weapon spec, and **EXIT** picks the long sword. With fuller starting gear you also
 get a bow and arrows if you have nothing to shoot with.
 
 #### Shadowblade
@@ -392,14 +392,14 @@ halve your hiding. The +1 to hit counts for a bow, a sling and a staff sling. At
 
 #### Wilderness Avenger
 
-The table shows your hiding and moving silently by the higher of your two levels. Your race and Dexterity change the numbers.
-An attack out of hiding gets +2 to hit, but not a backstab's damage. The +1 to hit and damage counts for melee and for
+The table shows your chance to hide and to move silently, by the higher of your two levels. Your race and Dexterity change it.
+When you attack out of hiding, you have +2 to hit, but you don't do a backstab's damage. The +1 to hit and damage counts for melee and for
 missiles.
 
 The healing spells you give up are Cure Light, Serious and Critical Wounds, Blood Flow, Heal and Water of Life. Changing shape
 heals 1d6 × 5% of the hit points you have lost.
 
-| Level (its best class's) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+| Level (the higher one) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Hide in shadows, move silently | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 |
 
@@ -410,16 +410,17 @@ Adjustment 1 more.
 
 #### Ghetto Fighter
 
-You start with a dagger, whatever weapon spec you choose. If you choose none, you get the dagger as your weapon spec. The bonus
-counts in melee. The −1 to hit counts for missiles and bare hands too. Dexterity still changes the numbers of both hands.
+You start with a dagger, whatever weapon spec you choose. **EXIT** picks the dagger. The +1 to hit and damage counts only in melee, and the −1 to
+hit counts for missiles and bare hands too. Your Dexterity can still change the penalties for two daggers.
 
 #### Wayfinder
 
-Your bonus to initiative is called Path-finder. It works while the Wayfinder is on their feet (Okay). The +3 already has the party's +1 in it.
+The bonus to initiative is called Path-finder. It counts while the Wayfinder's status is Okay. The party's +1 is already part of the
+Wayfinder's +3.
 
 #### Spellarcher
 
-You never learn a second weapon, not even at 13th level in Wake of the Ravager, where other fighters do.
+You never get a second weapon spec, not even at 13th level in Wake of the Ravager, where other fighters pick one.
 
 You start with a Fine Bow. It has +1 to hit, but it isn't magic, and any archer can use it. Pick Chill Touch, Shocking Grasp
 or both as spells, and you also start with 24 arrows of each. With neither, you get 24 plain arrows. You may wear Bracers of
@@ -445,13 +446,13 @@ It works the same way there. The arrows use Shattered Lands' pictures, so make a
 
 #### Titan Mind
 
-The limits are the [Mind Bender's](#mind-bender): a power never costs less than 1, and one that is free to keep up stays
-free.
+As for a [Mind Bender](#mind-bender), a power never costs less than 1 PSP, and one that is free to keep up stays free.
 
 #### Poisoner
 
-Being a fighter as well doesn't let you wear heavier armour. You start with one of your weapons in each hand. It's the dagger unless you choose the short sword. Each hand has one
-dose for every fight. Changing the weapon brings no new dose, and shots and throws have none. The target saves against paralysis, poison or death, or takes 10
+Being a fighter as well doesn't let you wear heavier armour. You pick the dagger or the short sword as your weapon spec, and **EXIT** picks the
+dagger. You start with two of them, one in each hand. Each hand has one dose of poison for every fight. You get no new dose by changing the
+weapon, and missiles are never poisoned. The target must save against paralysis, poison or death, or it takes 10
 damage. A weapon's own magic works as well, so the Terror Blade's first hit can ask for two saves.
 
 #### Spirit Caller
@@ -461,14 +462,15 @@ and the spells you can cast stay the same.
 
 #### Wasteland Seer
 
-[The higher or lower level](#spirit-caller) of your spells works as the Spirit Caller's does, and [the cheaper powers](#mind-bender)
-as the Mind Bender's. All your changes of the day count together. Under the open sky you can change up to four times a day. Under a roof you can't change if you have already changed twice that day, wherever it was.
+The level counts [as it does for a Spirit Caller](#spirit-caller), and the cost of powers [as it does for a Mind Bender](#mind-bender). All
+your changes of the day count together. If you have changed shape twice under the open sky, you can't change under a roof until the next day, but
+you can still change twice more outdoors.
 
 #### Wild Fury
 
 Wild Fighting begins by itself at the start of every fight, and of every wave in the arena. The game rolls a d20 against your
-Constitution minus 4. If the roll is that or lower, you get the extra attack and the damage, which counts for missiles too. A
-20 always fails. The penalties come either way, but they never make your AC worse than 10.
+Constitution minus 4. If the roll is that or lower, you have the extra attack and the +3 damage, which counts for missiles too. With Constitution
+18 you need 14 or less. A 20 always fails. You have the penalties even if it fails, but they never make your AC worse than 10.
 
 ## Starting gear
 
@@ -491,7 +493,7 @@ what a kit adds to each roll.
 
 THAC0 is the roll you need to hit armour class 0, so lower is better. A Swashbuckler, Battle Mage, Crusader or Mind Warrior
 fights as well as a warrior, but only with the chosen weapon. The THAC0 with it is 21 minus the class's level, and 1 at
-best. The sheet still shows the class's own THAC0. You see the better one on the weapon's line in the inventory and in the
+best. A 5th-level Crusader has THAC0 16 with it, and 18 with other weapons. The sheet still shows the class's own THAC0. You see the better one on the weapon's line in the inventory and in the
 dice log.
 
 ### Sphere weapon limits
@@ -570,18 +572,18 @@ Only Wake of the Ravager has [these levels](CHARACTERS.md#in-wake-of-the-ravager
 
 | Kit | Past Shattered Lands' levels |
 |---|---|
-| [Ravager](#ravager) | base AC 2 at 11th and 12th level, 1 at 13th and 14th, and 0 from 15th |
-| [Grove Warden](#grove-warden) | AC still improves by 1 every 3 druid levels: by 5 in all at 15th, 6 at 18th, and so on |
-| Battle Mage, Crusader, Mind Warrior | from 13th level in the kit's class, 5/2 attacks a round with the chosen weapon ([Weapon specs](WEAPON-SPECS.md#attacks-a-round)) |
-| [Seeker](#seeker) | the casting level stops at 11 |
-| [Shinobi](#shinobi) | until 21st level the casting level stops at 11. From then on it is the thief level less 5. Spells of level 5 come at 21st, level 6 at 23rd and level 7 at 25th |
-| Any other thief who isn't also a preserver | from 21st, a thief's illusions ([Magic: spell slots](MAGIC.md#spell-slots)) |
-| [Justifier](#justifier) | the casting level stops at 7 |
-| [Spellarcher](#spellarcher) | spell arrows +3 from its 13th preserver level |
-| Battle Mage, Arcanist | past 10th level, a fixed number of hit points at each level: 2 for a Battle Mage, and 1 for an Arcanist, the same as any preserver. In Shattered Lands both get 1 at 11th level |
-| Gladiator, fighter (and Myrmidon) | a gladiator gets one more weapon spec every 4 levels past 9th. A fighter gets a second one at 13th level, and a Myrmidon a third ([Weapon specs](WEAPON-SPECS.md#past-13th-level)) |
+| [Ravager](#ravager) | Your base AC is 2 at 11th and 12th level, 1 at 13th and 14th, and 0 from 15th. |
+| [Grove Warden](#grove-warden) | Your AC still gets 1 better every 3 druid levels. It is 5 better at 15th level, 6 better at 18th, and so on. |
+| Battle Mage, Crusader, Mind Warrior | From 13th level in the kit's class you attack 5 times in two rounds with the chosen weapon ([Weapon specs](WEAPON-SPECS.md#attacks-a-round)). |
+| [Seeker](#seeker) | You never cast as more than a level 11 priest. |
+| [Shinobi](#shinobi) | You cast as a level 11 preserver at most until 21st level. From then on you cast at your thief level minus 5. You learn spells of level 5 from 21st level, of level 6 from 23rd and of level 7 from 25th. |
+| Any other thief who isn't also a preserver | From 21st level you learn a thief's illusions ([Magic: spell slots](MAGIC.md#spell-slots)). |
+| [Justifier](#justifier) | You never cast as more than a level 7 priest. |
+| [Spellarcher](#spellarcher) | Your spell arrows are +3 from 13th preserver level. |
+| Battle Mage, Arcanist | After 10th level you get a fixed number of hit points at each level. A Battle Mage gets 2. An Arcanist gets 1, like other preservers. In Shattered Lands both get 1 at 11th level. |
+| Myrmidon | You pick a third weapon spec at 13th level, where other fighters pick a second. Gladiators also get more ([Weapon specs](WEAPON-SPECS.md#past-13th-level)). |
 
-The rest goes on as before: a warrior's THAC0 (1 at best), the Assassin's backstab, a thief's skills (95 at most) and a Mind
+The other gains go on as before. These are a warrior's THAC0 (1 at best), the Assassin's backstab, a thief's skills (95 at most) and a Mind
 Warrior's PSP.
 
 ## In Wake of the Ravager
@@ -597,13 +599,13 @@ no armour. A Twin-blade and a Battle Dancer start in leather too.
 ## Changing class
 
 A human of level 3 or higher can change class, with [high enough scores](CHARACTERS.md#ability-scores). Right-click the portrait and choose **DUAL**. A character with no kit is then
-asked for one. Click **KIT: NONE** to go on without. An Elementalist also picks **SPHERE 2**, and some classes and kits choose
-[a weapon spec](WEAPON-SPECS.md#changing-class).
+asked for one. Click **KIT: NONE** to go on without. An Elementalist also picks **SPHERE 2**. Warriors and some kits then
+[choose a weapon](WEAPON-SPECS.md#changing-class).
 
 A character has one kit at most, and it stays with the class that took it. **(ASLEEP)** after its name means that its gains and
-costs wait until the new class's level is higher than the old one's. Only the Mind Warrior's loss of PSP stays. When the old
-class wakes, you can use the weapons it has weapon specs for, even if the new class forbids them. A kit's limits for the off hand still
-hold.
+costs wait until the new class's level is higher than the old one's. Then the kit is awake again. Only the Mind Warrior's loss of PSP stays all the
+time. Once the old class is back, you can use the weapons it chose, even if the new class forbids them. A kit's limits for the off hand still
+count.
 
 ![The KIT menu after DUAL for a human with no kit yet: a preserver turned thief, offered Swashbuckler and Assassin (not the Shinobi)](docs/dual-kit-menu.png)
 
@@ -615,14 +617,14 @@ neutral and a ranger good.
 
 | Kit | Can't dual to | Why |
 |---|---|---|
-| Seeker, Justifier | cleric | the kit sets the number of priest spell slots, and that would replace the cleric's |
-| Shinobi | preserver | the kit sets the number of wizard spell slots, and that would replace the preserver's |
-| Swashbuckler, Crusader, Battle Mage, Mind Warrior | fighter, gladiator, ranger | the kit already gives them [a warrior's THAC0](#a-warriors-thac0) |
-| Arena Champion, Sentinel | druid, preserver | their gift needs a shield, which those classes can't hold |
-| Brute | psionicist, air cleric | it needs a two-handed melee weapon. A psionicist can use none, and an air cleric only the cahulaks, which a Brute can't use |
-| Stalker | thief | its +15 to hiding would come on top of a thief's own skills |
-| Grove Warden | gladiator | its AC would come on top of a gladiator's, which also improves with level |
-| Healer | ranger of air, earth or fire | a Healer has the sphere of water and no other, so the menu for a ranger's sphere offers WATER ONLY |
+| Seeker, Justifier | cleric | The kit sets the number of priest spell slots, and that would replace the cleric's. |
+| Shinobi | preserver | The kit sets the number of wizard spell slots, and that would replace the preserver's. |
+| Swashbuckler, Crusader, Battle Mage, Mind Warrior | fighter, gladiator, ranger | The kit already gives them [a warrior's THAC0](#a-warriors-thac0). |
+| Arena Champion, Sentinel | druid, preserver | The kit's bonuses need a shield, which those classes can't use. |
+| Brute | psionicist, air cleric | The kit needs a two-handed melee weapon. A psionicist can use none, and an air cleric only the cahulaks, which a Brute can't use. |
+| Stalker | thief | The kit's +15 to hiding would be added to a thief's skills. |
+| Grove Warden | gladiator | The kit's AC bonus would be added to a gladiator's, which also gets better with level. |
+| Healer | ranger of air, earth or fire | A Healer has the sphere of water and no other, so the menu for a ranger's sphere offers WATER ONLY. |
 
 A Brute can still become a cleric of earth, fire or water. A character in an older save can have several kits, and the Effects
 screen lists the oldest first.

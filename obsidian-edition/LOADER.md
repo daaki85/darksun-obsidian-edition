@@ -47,7 +47,7 @@ A line under the title tells you when a newer version is out. Click **Open its p
 - **Equipment**: **Carried** means in the pack. Everything else is worn or held.
 - **Spells left**: `2nd 3/3` means you can still cast all three of your second-level [spells](MAGIC.md#spell-slots).
 
-The sheet also has your [kit](KITS.md), weapon specs, experience and birthday, a thief's skills, and a ranger's chances to hide and move silently.
+The sheet also shows your [kit](KITS.md), [chosen weapons](WEAPON-SPECS.md), experience and birthday. For a thief it shows the thieves' skills, and for a ranger the chances to hide and move silently.
 
 ### The Journal tab
 
