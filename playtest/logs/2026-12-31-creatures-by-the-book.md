@@ -15,6 +15,10 @@ at the start of each fight. The target: 10 to 25% of them lost in a wandering fi
 | Cliff at night: four floaters and four razorwings | 2 rounds, 13 | 2 rounds, 21 (6%) |
 | Giants' Isle: the four giants of the causeway | not played | 3 rounds, 59 (16%) |
 | The village's champion, the shaman and two ssurrans | not played | 2 rounds, 5 (1%) |
+| Merchants' Isle: the raiders | not played | 37 (10%) |
+| Druid's Isle: the wood golem | 47 hit points: 1 round, 0 | 133: 2 rounds, 0 (it falls before its first turn; its hide took only +1 weapons) |
+| Collapsed Tunnel: two wall-walkers | not played | 1 round, 0 |
+| Draj's pyramid: the obsidian golem and two Elite Guards | 3 to 4 rounds, 20 to 40% (2026-12-23, other parties) | 3 rounds, 194 (54%), one out cold |
 | Tyr: the Great Feyr, against `ravager-roost`'s party | the game's | 8 rounds, 64; one dead |
 | Tyr: the same, against `ravstage.py pyramid`'s party | the game's | 2 rounds, 53 |
 
@@ -30,5 +34,11 @@ at the start of each fight. The target: 10 to 25% of them lost in a wandering fi
 - **An `ambush` group isn't on the map before its scene**: go in over the scene's square with its flags clear.
 - **Tyr's master script doesn't set its street boxes on a jump straight from the Roost**: `startat.py --rav 0x01 73 86` first,
   Space through the two talks, then `0x32 89 79` and walk east.
+
+- **A layout changed for a test and left out**: `startat.py` "arrives" at 65535, 65535 and the game has stopped. The region's file
+  (`RGN30.GFF`) isn't in the copy's `dos`. A golem's guards that no longer fight count as friendly, and friendly people can't
+  carry loot, so the whole map was left out. Ask `areas.install` on a fresh copy: `areas.LEFT_OUT` has the reason.
+- **The pyramid's golem** comes only after the basin's end. For a test, a copy whose trigger over the garden's west end does
+  `{"ambush": "Golem"}` at once.
 
 Water: none new.
