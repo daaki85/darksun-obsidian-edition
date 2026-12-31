@@ -95,4 +95,27 @@ at 1920x1080, 15 pictures a second, 45 seconds each, on their maps (230 hit poin
   fight has begun); obsidian golem, Draj's pyramid from (58, 44), south; wall-walkers, Collapsed Tunnel from (33, 52).
 - **Stand the party some way off**: beside the pack, everybody stands on one heap, and nobody can see a crawl or a walk.
 
+## Four drawn a fourth time: up out of the silt, black glass, lashed trunks
+
+The user on the third drawings: the red horror doesn't look as if it comes out of the silt, as the black horror and the silt spawn do, and the
+obsidian golem's face looked like a cartoon's. The wood golem and the spawn's tentacles were weak beside the books' drawings too.
+
+- **Silt**: nothing below the ground's line is drawn (`floor=0` in the drawing scripts), silt is heaped along that line and clings to the hide
+  just over it, and a pool of it lies round the whole body, moving with the picture. The red horror's shell breaks the surface, its joints are a low
+  ridge half under, and the neck comes up again before it with the beak and four arms. The other four arms come up beside it and dip in again.
+- **A long low creature's shadow falls clear of it**: the helper lays the outline down from the picture's lowest dot, so of a body that lies along the
+  ground towards the viewer the shadow stands some 20 dots below, and the red horror seemed to hang over the yard. It casts none now
+  (`shadows.SUNK`). Its silt has the yard's red as well as grey, so the pool runs into the ground.
+- **A creature that points at the viewer hides its head**: the red horror's front view is turned 40 degrees now (32 before), and the neck is lifted,
+  so the beak shows against the silt.
+- **Glass is flat faces**, one tone a face, dark, with a thin light line where two meet. Round shapes with many shades look like stone or leather, and
+  small teeth or big eyes in a dark face look like a cartoon at this size: two small glints under a brow are enough.
+- **A colour patch on a big flat face reads as a stain**: teal and plum faces on the golem were tried and taken out again.
+- **A mirror gleam on a flat face lights the whole face**: as the golem shifted its weight one arm went from black to pale and back. Keep the gleam
+  weak and hold back the brightest tone (`cap` in glass.py), and look at the idle pictures side by side, not only at the standing one.
+- **A tree has no neck or shoulders**: the wood golem's boughs fork three times to twigs one dot thick, from a fan of 100 degrees. The ropes need two
+  dots between strands, or they run together to a belt.
+- **Tentacles need gaps**: six that bow out, cross and part show as six; eight side by side show as one sheaf.
+- **Colours in a standing picture**: 15 (obsidian golem) to 69 (red horror) over the eight.
+
 Water: none new.
