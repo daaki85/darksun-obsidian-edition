@@ -365,6 +365,7 @@ The hour also changes [attacks](PLAYER-GUIDE.md#hitting), [a fire priest's spell
   Once you have attacked the camp, the hour no longer matters there.
 - **Wake**: Once a night one to four feyrs hunt in Tyr, near the Pyramid, in the middle street or on the south road.
   Each has 18 HP and AC 2, bites for 1d4 and is worth 975 XP. If you fail a save against spells, you flee from them for 2d6 rounds.
+  Every third night one Great Feyr comes instead (100 HP, AC -2, four bites for 2d6, 13,000 XP), but never the first time.
   At dawn those that are left disappear, and give no XP. Once the Mistress of the Garden is dead, no more come.
 - **Both games**: After dark elves dance, at the Elven Caravan in Shattered Lands and in Shadow Square in Tyr,
   while the usual shops and quests go on. The Elven Gambler bets you 5, 20 or 50 ceramic pieces on two dice each, and wins a tie.

@@ -120,7 +120,9 @@ head. The number before the slash is the body's walking picture, the one after i
 | Gilad, Wake of the Ravager 2469 | `giant`, `chief-giant` |
 | 563 / 564, bald man with an axe | `salt-guard` |
 | 1131 / 1132, boulder walker | `wood-golem`, `obsidian-golem` |
-| 2224 / 2225, tentacled beast | `silt-spawn` |
+| 2224 / 2225, tentacled beast | `silt-spawn`, `red-horror`, `black-horror` (at three quarters of the size) |
+| 2170, silt horror's tentacle | `white-horror` (its pool in the greys of the silt) |
+| 1204 / 1205, wyvern | `razorwing` (at two thirds, slate with edges of bone) |
 | 162, sick patient in his bed | `heir` |
 | 987 / 988, woman in straps | `ular-lael` |
 | 154 / 155, robed woman | `citlali` |

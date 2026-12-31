@@ -391,7 +391,7 @@ Some of them turn up late, or only for a while:
 - **Garzak** carries nothing at first. If you gave him the magic tapestry, it is on his body.
 - **The Bit o'Tarrasque** is only a speck in the game's files. For the creature in the fight, see the Tarrasque.
 - **Feyrs** come out in Tyr's streets [at night](PLAYING-WITH-THE-MOD.md#day-and-night), one to four together. The mod
-  made them from the Great Feyr, but small, so cahulaks can tangle them.
+  made them from the Great Feyr, but small, so cahulaks can tangle them. Every third night one Great Feyr comes in their place.
 
 ### People in Wake of the Ravager
 

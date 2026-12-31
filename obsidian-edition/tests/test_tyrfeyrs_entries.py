@@ -20,7 +20,7 @@ class StreetEntries(unittest.TestCase):
                 self.assertEqual(chunks, before)
 
     def test_saved_street_numbers_survive_the_switch(self):
-        _, streets = tf.script()
+        _, streets, great = tf.script()
         # An existing street hook must retain its number even if it isn't first.
         original = self.source[kalzith.ENTRIES] + kalzith.ENTRY.pack(42, streets[-1], tf.SCRIPT)
         source = {**self.source, kalzith.ENTRIES: original}
@@ -32,7 +32,7 @@ class StreetEntries(unittest.TestCase):
         entries = list(kalzith.ENTRY.iter_unpack(table))
         self.assertEqual(len({number for number, _, _ in entries}), len(entries))
         places = [at for _, at, script in entries if script == tf.SCRIPT]
-        self.assertCountEqual(places, [tf.NEAR_PART, *streets])
+        self.assertCountEqual(places, [tf.NEAR_PART, *streets, great])
         for at in places:
             self.assertEqual(disabled[self.script][at], tf.EXIT)
             self.assertNotEqual(enabled[self.script][at], tf.EXIT)

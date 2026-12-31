@@ -5584,6 +5584,8 @@
     [null,[1794,1024,0,8,-10160]],
     [null,[960,1024,0,0,{"art":"grey-isles/black-horror","base":157,"stats":{"name":"Black Horror"}}]],
     [null,[1040,1024,0,0,{"art":"grey-isles/black-horror","base":157,"stats":{"name":"Black Horror"}}]],
+    [null,[992,928,0,0,{"art":"grey-isles/black-horror","base":157,"stats":{"name":"Black Horror"}}]],
+    [null,[1008,1056,0,0,{"art":"grey-isles/black-horror","base":157,"stats":{"name":"Black Horror"}}]],
     [null,[1161,1027,0,8,{"art":"grey-isles/fallen-column-earth"}]], [null,[104,1027,0,8,-9894]],
     [null,[2002,1028,0,8,-10112]], [null,[40,1033,0,8,-9895]], [null,[575,1033,0,8,-10162]],
     [null,[544,1033,0,8,-9942]], [null,[1387,1035,0,8,-10042]], [null,[1431,1038,0,8,-10116]],
@@ -7708,6 +7710,8 @@
     {"at": [1056, 960, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Street horrors"},
     {"at": [960, 1024, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Street horrors"},
     {"at": [1040, 1024, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Street horrors"},
+    {"at": [992, 928, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Street horrors"},
+    {"at": [1008, 1056, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Street horrors"},
     {
       "at": [944, 928, {"art": "grey-isles/floater", "base": 177, "stats": {"name": "Floater"}}],
       "mood": "hostile",

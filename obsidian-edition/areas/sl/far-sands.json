@@ -2626,18 +2626,18 @@
     [null,[496,464,0,0,{"art":"grey-isles/salt-stack"}]],
     [null,[464,528,0,0,{"art":"grey-isles/salt-trader","base":118,"stats":{"name":"Hadra"}}]],
     [null,[544,528,0,0,{"art":"grey-isles/salt-guard","base":105,"stats":{"name":"Garr"}}]],
-    [null,[1424,600,0,0,{"art":"grey-isles/silt-leader","base":84,"stats":{"name":"Runner Leader","hp":26}}]],
-    [null,[1392,568,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
-    [null,[1472,576,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
-    [null,[1456,640,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
-    [null,[1376,632,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
-    [null,[1504,616,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
-    [null,[1408,680,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
-    [null,[1488,688,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
-    [null,[1392,536,0,0,{"art":"grey-isles/silt-leader","base":84,"stats":{"name":"Runner Guard","level":3,"hp":13,"ac":7,"thac0":17,"xp":65}}]],
-    [null,[1456,536,0,0,{"art":"grey-isles/silt-leader","base":84,"stats":{"name":"Runner Guard","level":3,"hp":13,"ac":7,"thac0":17,"xp":65}}]],
-    [null,[1360,600,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
-    [null,[1520,664,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
+    [null,[1424,600,0,0,{"art":"grey-isles/silt-leader","base":84,"stats":{"name":"Runner Leader","level":6,"hp":27,"thac0":15,"xp":270}}]],
+    [null,[1392,568,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","level":4,"hp":18,"thac0":17,"xp":120}}]],
+    [null,[1472,576,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","level":4,"hp":18,"thac0":17,"xp":120}}]],
+    [null,[1456,640,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","level":4,"hp":18,"thac0":17,"xp":120}}]],
+    [null,[1376,632,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","level":4,"hp":18,"thac0":17,"xp":120}}]],
+    [null,[1504,616,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","level":4,"hp":18,"thac0":17,"xp":120}}]],
+    [null,[1408,680,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","level":4,"hp":18,"thac0":17,"xp":120}}]],
+    [null,[1488,688,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","level":4,"hp":18,"thac0":17,"xp":120}}]],
+    [null,[1392,536,0,0,{"art":"grey-isles/silt-leader","base":84,"stats":{"name":"Runner Guard","level":5,"hp":22,"ac":6,"thac0":15,"xp":175}}]],
+    [null,[1456,536,0,0,{"art":"grey-isles/silt-leader","base":84,"stats":{"name":"Runner Guard","level":5,"hp":22,"ac":6,"thac0":15,"xp":175}}]],
+    [null,[1360,600,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","level":4,"hp":18,"thac0":17,"xp":120}}]],
+    [null,[1520,664,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","level":4,"hp":18,"thac0":17,"xp":120}}]],
     [null,[1440,608,0,0,-162]],
     [null,[1392,592,0,0,-149]], [null,[1440,592,0,0,-149]], [null,[1408,640,0,0,-149]],
     [null,[1376,576,0,0,-166]], [null,[1424,544,0,0,-166]], [null,[1472,576,0,0,-166]],
@@ -3578,7 +3578,7 @@
       "caught": {"actions": [{"say": "The silt runners are faster than you, thief!"}]}
     },
     {
-      "at": [1424, 600, {"art": "grey-isles/silt-leader", "base": 84, "stats": {"name": "Runner Leader", "hp": 26}}],
+      "at": [1424, 600, {"art": "grey-isles/silt-leader", "base": 84, "stats": {"name": "Runner Leader", "level": 6, "hp": 27, "thac0": 15, "xp": 270}}],
       "mood": "hostile",
       "group": "Runners",
       "loot": [{"item": "short-sword"}, 1189, 31018]
@@ -3587,7 +3587,7 @@
       "at": [
         1392,
         568,
-        {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}
+        {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}
       ],
       "mood": "hostile",
       "group": "Runners",
@@ -3597,7 +3597,7 @@
       "at": [
         1472,
         576,
-        {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}
+        {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}
       ],
       "mood": "hostile",
       "group": "Runners",
@@ -3607,54 +3607,54 @@
       "at": [
         1456,
         640,
-        {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}
+        {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}
       ],
       "mood": "hostile",
       "group": "Runners",
       "loot": [1186, {"item": "javelin"}]
     },
     {
-      "at": [1376, 632, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}],
+      "at": [1376, 632, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
       "mood": "hostile",
       "group": "Runners",
       "loot": [31031]
     },
     {
-      "at": [1504, 616, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}],
+      "at": [1504, 616, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
       "mood": "hostile",
       "group": "Runners"
     },
     {
-      "at": [1408, 680, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}],
+      "at": [1408, 680, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
       "mood": "hostile",
       "group": "Runners",
       "loot": [31031]
     },
     {
-      "at": [1488, 688, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}],
+      "at": [1488, 688, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
       "mood": "hostile",
       "group": "Runners"
     },
     {
-      "at": [1392, 536, {"art": "grey-isles/silt-leader", "base": 84, "stats": {"name": "Runner Guard", "level": 3, "hp": 13, "ac": 7, "thac0": 17, "xp": 65}}],
+      "at": [1392, 536, {"art": "grey-isles/silt-leader", "base": 84, "stats": {"name": "Runner Guard", "level": 5, "hp": 22, "ac": 6, "thac0": 15, "xp": 175}}],
       "mood": "hostile",
       "group": "Runners",
       "loot": [{"item": "short-sword"}, 1189]
     },
     {
-      "at": [1456, 536, {"art": "grey-isles/silt-leader", "base": 84, "stats": {"name": "Runner Guard", "level": 3, "hp": 13, "ac": 7, "thac0": 17, "xp": 65}}],
+      "at": [1456, 536, {"art": "grey-isles/silt-leader", "base": 84, "stats": {"name": "Runner Guard", "level": 5, "hp": 22, "ac": 6, "thac0": 15, "xp": 175}}],
       "mood": "hostile",
       "group": "Runners",
       "loot": [{"item": "short-sword"}, 1189]
     },
     {
-      "at": [1360, 600, {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}],
+      "at": [1360, 600, {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
       "mood": "hostile",
       "group": "Runners",
       "loot": [1186, {"item": "javelin"}]
     },
     {
-      "at": [1520, 664, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}],
+      "at": [1520, 664, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
       "mood": "hostile",
       "group": "Runners"
     },
@@ -3720,7 +3720,26 @@
         "save spell": 13
       }
     },
-    {"at": [1440, 608, 162], "mood": "hostile", "group": "Mastyrial"},
+    {
+      "at": [1440, 608, 162],
+      "mood": "hostile",
+      "group": "Mastyrial",
+      "sheet": {
+        "level 1": 14,
+        "prior 1": 14,
+        "hp": 133,
+        "max hp": 133,
+        "rolled hp": 133,
+        "thac0": 7,
+        "CON": 20,
+        "base CON": 20,
+        "save death": 5,
+        "save wand": 7,
+        "save petrify": 6,
+        "save breath": 5,
+        "save spell": 8
+      }
+    },
     {"at": [1376, 576, 166], "mood": "hostile", "group": "Howlers"},
     {"at": [1424, 544, 166], "mood": "hostile", "group": "Howlers"},
     {"at": [1472, 576, 166], "mood": "hostile", "group": "Howlers"},

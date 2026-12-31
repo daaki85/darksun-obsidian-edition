@@ -634,7 +634,8 @@ class AreaChecks:
                     self.assertTrue(0 <= x < w and 0 <= y < h + (name in isles.BEARERS), (name, part, i))
                     colours = {p for row in pixels for p in row if p is not None}
                     # The game's own animated bodies go down to 9 colours a frame, its people to 12 (1610).
-                    self.assertGreaterEqual(len(colours), 10, (name, part, i))
+                    # (the white horror's tentacle going under is a stub in a small pool)
+                    self.assertGreaterEqual(len(colours), 6 if name == "white-horror" else 10, (name, part, i))
                     if name == "survivor":  # (he tosses in 1, 2, 4 and 5; every other slot lies as the first)
                         same = (w, h, pixels) == art.decode_frame(bank, 0)
                         self.assertEqual(same, part == "combat" or i not in (1, 2, 4, 5), (part, i))
@@ -680,7 +681,8 @@ class AreaChecks:
         self.assertEqual(set(isles.BASES), set(islesrules.PROFILES) -
                          {"silt-spawn", "silt-runner", "silt-spearman", "silt-leader", "wood-golem", "chief-giant",
                           "captain", "obsidian-golem", "jaguar", "white-jaguar", "braxat", "salt-trader", "survivor", "heir",
-                          "heir-well", "survivor-well", "salt-guard", "cell-guard", "meorty", "court-guard"})
+                          "heir-well", "survivor-well", "salt-guard", "cell-guard", "meorty", "court-guard",
+                          "white-horror", "red-horror", "black-horror", "razorwing"})
         for n, ref in imports.refs.items():
             name = isles.key(ref)
             rules = isles.profile(ref)

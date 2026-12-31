@@ -64,8 +64,8 @@ From the mod directory, check a disposable build of the Isles with
   Once Hadra knows where he is she waits by him and asks the party to find
   a cure for his bite (the Druid's).
   Slot 1 keeps its shore music. Four floaters hunt in the narrows
-  (columns 64–73, rows 38–63) on a crossing after dark. They come
-  back on a later night, once the party has left the Cliff.
+  (columns 64–73, rows 38–63) on a crossing after dark, with four
+  razorwings over them. They come back on a later night, once the party has left the Cliff.
 * Head north through the arch at (103,21). In the tunnel follow the
   lamp fragments past the fork, through the broken hall and south.
   The greater earth elemental at the bend attacks once at (63,59).
@@ -216,7 +216,7 @@ layout let Check area inspect each locked room.
 | --- | --- | --- |
 | 12 | Sand bar | Skimmer's deck (52,90), arrive (64,86), travel (64,89,2,1). |
 | 12 | Street | Center (63,70), side paths (58,59) and (69,59). South of row 65 the houses and rubble shut both sides, so everybody from the shore crosses (54,65,20,1). |
-| 12 | Silt yards | The silt spawn stand scattered: west (39,56), (36,58), (41,58), (37,60), (42,61), (39,62), east (87,56), (84,58), (89,58), (85,60), (89,60), (86,62). The floaters in the street are at (56,59), (58,62), (69,57) and (70,61). In from the street only by the gaps in the walls: (45,56,3,7), strip (44,55,1,12), and (79,56,3,7), strip (82,55,1,12). |
+| 12 | Silt yards | The silt spawn stand scattered: west (39,56), (36,58), (41,58), (37,60), (42,61), (39,62), and one red horror in the east yard at (87,56). The floaters in the street are at (56,59), (58,62), (69,57) and (70,61). In from the street only by the gaps in the walls: (45,56,3,7), strip (44,55,1,12), and (79,56,3,7), strip (82,55,1,12). |
 | 12 | Square | Court (51,28,26,18), open except for the obelisk at (63,36). Its base straddles two columns. Approach (63,37). |
 | 12 | Tomb | Fork (45,41), doorway (36,39,2,2). Tomb (37,35), approach (37,36). |
 | 12 | The judge's court | The tomb's first search gives the plain helm. Every later one runs its `again`: the judge under the small man, the warning on the lid, and the question about the staff. Yes brings the judge in at (36,37), below the talk box and opens his talk. Eight Court Guards come up when he fights: (35,33), (38,32), (41,34), (33,34), (33,37), (41,37), (34,42), (39,42). He carries Last Word and the Judge's Collar, each guard an obsidian long sword and a wooden shield. No other scene needs him. |
@@ -271,9 +271,9 @@ the actual placements in pixels.
 | 16 | Burial ground | Kivssan's marker (43,24), approach (43,25). |
 | 37 | Outer shoal | Arrive (60,85), travel (57,86) at the board to the skimmer, deck (51,90). Pyre (68,81), light it from (68,82). |
 | 37 | Causeway | Cross (62,66,4,1) between the markers (61,66) and (65,66). Clear ground (53,49,20,14). |
-| 37 | Camp | Huts: the chief's (67,29), west (34,38), fallen (87,37). Main fire (65,39). Seat (65,32). Five places (65,33), (61,36), (68,36), (60,42), (70,41). The vent the chief warns of (71,38). Killed, the chief drops the 800 ceramic pieces he pays for the silt spawn, if he hasn't paid them. Struck, he calls the camp's three giants and the four from the causeway, who come in at (56,53), (61,50), (66,51) and (71,52) unless they have been fought. The herder and two of the four carry a fruit. |
+| 37 | Camp | Huts: the chief's (67,29), west (34,38), fallen (87,37). Main fire (65,39). Seat (65,32). Five places (65,33), (61,36), (68,36), (60,42), (70,41). The vent the chief warns of (71,38). Killed, the chief drops the 800 ceramic pieces he pays for the silt horror, if he hasn't paid them. Struck, he calls the camp's three giants and the four from the causeway, who come in at (56,53), (61,50), (66,51) and (71,52) unless they have been fought. The herder and two of the four carry a fruit. |
 | 37 | Pen | A ring of boulders. Gap (41,48,1,4), trough (32,48). Herd at (31,51), (36,50), (38,52), (33,54), (35,52), (37,54). |
-| 37 | East cove | A bay of silt cut into the shore. Approach (100,38), strip (103,36,1,8), the whole way out. Eight silt spawn at (105,37), (110,37), (107,39), (112,39), (109,40), (105,41), (107,42), (111,42). The skeleton at (112,43) holds an Eternal Light Coin. |
+| 37 | East cove | A bay of silt cut into the shore. Approach (100,38), strip (103,36,1,8), the whole way out. The white horror's ten tentacles at (105,37), (108,37), (106,39), (110,39), (107,40), (105,41), (107,42), (110,41), (108,38), (109,42), each a foe. The skeleton at (112,43) holds an Eternal Light Coin. |
 | 37 | Terrace | Steps (48,27,4,6), strips (48,29,4,1) and (38,25,20,1). Stones (45,23) and (55,23), bloom (50,22). Approach (50,23). |
 | 37 | Wind ledge | Steps (78,14,4,6). Stone (74,6), stand at (75,6). |
 | 37 | Great crater | (94,65). Reach it from the north-west, between the crag and the cliff. |
@@ -287,17 +287,18 @@ runs at it ([wandering foes](../../DEVELOPMENT-AREAS.md#encounters-and-linked-re
 | Area | When | Chance | Foes | One of these places |
 | --- | --- | --- | --- | --- |
 | 19 | By day | 20% | Two dune reapers, and a third a quarter of the time | (34,10), (36,73), (45,33), (70,22), (78,79), (82,56), (95,26), (103,53) |
-| 19 | By day, without the reapers | 50% | The silt runners: a leader, two guards, four spearmen, five runners | the same eight |
+| 19 | By day, without the reapers | 20% | A mastyrial (the game's desert one, object 162, with 14 hit dice and a CON of 20: 133 hit points) | the same eight |
+| 19 | By day, without either | 50% | The silt runners: a leader, two guards, four spearmen, five runners | the same eight |
 | 19 | By night | 35% | Eight sand howlers | the same eight |
-| 12 | By day | 35% | Four silt spawn | (62,62), (50,50), (65,73), (71,45), (25,66), (111,61) |
+| 12 | By day | 35% | Six black horrors | (62,62), (50,50), (65,73), (71,45), (25,66), (111,61) |
 | 12 | By night, once the street's own floaters have been met | 35% | Three floaters | the same six |
 | 12 | At dusk (17 to 20) and dawn (5 to 8) | 35% | A wyvern, and half the time a second (*Valley of Dust and Fire*, PDF pp. 12 and 91; *Monstrous Manual*, PDF p. 369) | (26,39), (25,55), (40,23), (93,15), (94,79), (122,63), (117,26) |
 | 16 | By day | 35% | Silt runners | (50,66), (61,69), (51,75), (25,81), (84,69), (88,66) |
 | 25 | By night | 35% | Four floaters | (21,63), (27,83), (17,85), (104,66), (104,79), (109,34) |
 | 36 | By night | 35% | Four floaters | (104,54), (14,56), (22,71), (105,64), (104,39), (104,26) |
 
-One stays where it always was: on area 37, at any time, a 35% chance of four silt spawn on the shoal, at (75,83), (77,82), (75,80) and
-(73,81).
+One stays where it always was: on area 37, at any time, a 35% chance of six black horrors on the shoal, at (75,83), (77,82), (75,80),
+(73,81), (77,80) and (73,83).
 
 For the lamp hooks use the existing two actor anchors and the new
 `lamp-switch-1`, `lamp-switch-2` and `lamp-switch-3` at pixel positions

@@ -672,7 +672,7 @@ class CampaignTests(unittest.TestCase):
                                                  "move", "psp", "monster kind", "alignment", "footprint")],
                              ["Wall-Walker", 6, 27, 3, 14, 1500, 9, 80, 28, 3, 0])
             self.assertEqual([[sheet[f"{k} {i}"] for k in ("halves", "dice", "sides", "bonus")]
-                              for i in (1, 2)], [[4, 2, 6, 0], [2, 2, 4, 0]])
+                              for i in (1, 2, 3)], [[2, 2, 6, 0], [2, 2, 6, 0], [2, 2, 4, 0]])
             self.assertEqual([sheet["save " + k] for k in ("death", "wand", "petrify", "breath", "spell")],
                              [11, 13, 12, 13, 14])
 
@@ -713,7 +713,7 @@ class CampaignTests(unittest.TestCase):
         areas.doorway(chunks, layout)
         areastory.compile_story(imports, region, chunks)
         created = {abs(row[-1]) for row in imports.ambush_rows}
-        self.assertEqual(len(created), 5)  # Four floaters, and Hadra once she has the cord.
+        self.assertEqual(len(created), 9)  # Four floaters, four razorwings, and Hadra once she has the cord.
         for row in areas.OBJECT.iter_unpack(region["ETAB", 1]):
             self.assertNotIn(abs(row[-1]), created)
         ops = [op for (kind, n), data in chunks.items() if kind == "GPL " and (kind, n) not in stock.scripts
@@ -742,7 +742,7 @@ class CampaignTests(unittest.TestCase):
         areas.doorway(chunks, layout)
         made = areastory.compile_story(imports, region, chunks)
         master = gpl.decode(chunks["MAS ", 19], b"")
-        call, reaper_call, raid_call, howler_call = [op for op in master if op.code == 0x14]
+        call, reaper_call, mastyrial_call, raid_call, howler_call = [op for op in master if op.code == 0x14]
         body = gpl.decode(chunks["GPL ", call.args[1][1]], b"")
         # 31h here would end MAS before it registered the east crossing.
         self.assertEqual(body[-1].code, 0x19)
@@ -770,9 +770,9 @@ class CampaignTests(unittest.TestCase):
             hook, = [o for o in master if o.code == 0x6a and o.args[0] == ("n", x)]
             off, script = (a[1] for a in hook.args[4:6])
             ops = gpl.decode(chunks["GPL ", script][off:], b"")
-            self.assertEqual([op.args for op in ops[:4]], [written(layout["flags"][name], False)
-                                                           for name in ("On watch", "Reaper roll", "Raid roll", "Howler roll")])
-            self.assertEqual(ops[4].code, 0x5e)
+            self.assertEqual([op.args for op in ops[:5]], [written(layout["flags"][name], False)
+                                                           for name in ("On watch", "Reaper roll", "Mastyrial roll", "Raid roll", "Howler roll")])
+            self.assertEqual(ops[5].code, 0x5e)
         # The silt runners' raid rolls on every daytime visit: no permanent flag, the night
         # word tested before the roll, and its twelve runners created only behind both gates.
         raid = gpl.decode(chunks["GPL ", raid_call.args[1][1]], b"")
@@ -796,15 +796,17 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual({name: {areasheet.read(dataitems.records(made["RDFF", n])[0], False)["name"] for n in found}
                           for name, found in wild.items()},
                          {"reapers": {"Dune Reaper"}, "howlers": {"Sand Howler"}})
+        mastyrial = {abs(op.args[0][1]) for op in gpl.decode(chunks["GPL ", mastyrial_call.args[1][1]], b"") if op.code == 0x25}
+        self.assertEqual([areasheet.read(dataitems.records(made["RDFF", n])[0], False)["name"] for n in mastyrial], ["Mastyrial"])
         rolls = {e["visit"]: e for e in layout["encounter"]}
-        self.assertEqual(rolls["Raid roll"]["if"], {"gone": "Reapers"})
+        self.assertEqual(rolls["Raid roll"]["if"], [{"gone": "Reapers"}, {"gone": "Mastyrial"}])
         self.assertEqual(rolls["Reaper roll"]["more"], {"Third reaper": 25})
         self.assertEqual(rolls["Howler roll"]["if"], "Night")
         # They hunt as the game's own packs do (GPL 98): sight from 18 squares, and then its script 74.
         packs = [op for op in master if op.code == 0x1b and op.args[:2] == [("n", 22), ("n", 74)]]
-        self.assertEqual({-op.args[2][1] for op in packs}, set(runners).union(*wild.values()))
+        self.assertEqual({-op.args[2][1] for op in packs}, set(runners).union(mastyrial, *wild.values()))
         self.assertEqual({op.args[3] for op in packs}, {("n", 18)})
-        self.assertEqual(set(created).union(runners, *wild.values()), ambush)
+        self.assertEqual(set(created).union(runners, mastyrial, *wild.values()), ambush)
         self.assertEqual(ambush, sighted)
 
     def test_rewards_follow_the_complete_route_and_new_items_switch(self):

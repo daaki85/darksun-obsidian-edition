@@ -38,7 +38,7 @@ MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-gian
                 "ular-lael": (208, 131), "citlali": (118, 131), "ohtli": (87, 131), "tochtli": (95, 131),
                 "cipac": (32, 131), "white-jaguar": (166, 521)}  # (the house guard with empty hands: the maze's prisoner)
 # Horrors of the silt and what hunts the floaters: on the records of the silt spawn's and the floater's.
-SILT_FIGURES = {"red-horror": (157, 523), "black-horror": (157, 523), "razorwing": (177, 422)}
+SILT_FIGURES = {"white-horror": (119, 523), "red-horror": (157, 523), "black-horror": (157, 523), "razorwing": (177, 422)}
 ART_BASES.update(OUTER_FIGURES)
 ART_BASES.update(SILT_FIGURES)
 ART_BASES.update(MORE_FIGURES)

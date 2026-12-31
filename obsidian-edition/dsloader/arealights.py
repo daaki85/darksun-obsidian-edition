@@ -16,7 +16,7 @@ HANDS = {
     "Scout", "Skel. Warrior", "SkeletonWarrior"}
 TOWNSFOLK = 12, 15  # the race and kind of Wake's farmers and guards, Kell and Nortemus among them
 BEASTS = {"silt-spawn", "floater", "kank", "erdlu", "wall-walker", "jaguar", "white-jaguar", "braxat",
-          "red-horror", "black-horror", "razorwing"}  # of our own figures
+          "white-horror", "red-horror", "black-horror", "razorwing"}  # of our own figures
 
 
 def check(actor):

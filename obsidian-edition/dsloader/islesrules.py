@@ -144,14 +144,27 @@ WHITE_JAGUAR = Profile(9, average(9) + 9 * 5, 6, 11, 15, "L", 2000, JAGUAR.strik
 BRAXAT = Profile(14, average(14) + 14 * 6, 0, 11, 15, "H", 9000, ((2, 2, 4, 0),), alignment=6,
                  abilities=(22, 16, 22, 14, 19, 12), armed=True, psp=80, sl_kind=18)
 
-# Terrors Beyond Tyr, PDF pages 96 and 94: the red silt horror (eight tentacles in two sets of the game's, six attacks being
-# the most one holds; the land's move) and the black one (one attack for all its tentacles). The bite comes first, since the
-# paralysis goes with the first set's hits. Terrors of the Desert, PDF page 71: the razorwing, two wings and a bite; it flies
-# at the pace of the game's wyverns (24), not the page's 30.
-RED_HORROR = Profile(8, average(8), 6, 13, 6, "L", 2000, ((1, 1, 6, 0), (4, 1, 8, 0), (4, 1, 8, 0)),
-                     sl_kind=bookpowers.HORROR)
-BLACK_HORROR = Profile(5, average(5), 7, 15, 9, "M", 650, ((1, 1, 4, 0), (1, 1, 8, 0)), sl_kind=bookpowers.HORROR)
-RAZORWING = Profile(4, average(4), 3, 17, 24, "M", 420, ((2, 2, 4, 0), (1, 1, 4, 0)))
+# The silt horrors, with more hit dice and CON than their pages give, by the user's rule (2026-12-25, the braxat above): with
+# the pages' a party of 8th level killed each in a round and took 0 to 15% of its hit points (played 2026-12-31).
+# One of the white horror's ten tentacles (Terrors of the Desert, PDF page 80), each its own foe as in the game's own silt
+# horror (object 119, ten of them). It hits and saves as the 14 HD beast. The second blow is the grip's, which squeezes a
+# held victim for 1d8 more each round. The page severs one with 10 hit points; here each has 4 dice and a CON of 16 (+2 a
+# die), so it takes two good blows. The page moves the beast at 3 and gives its tentacles a reach of 50
+# feet: as each is a foe by itself, it moves at 12 to reach as far. A tenth of the page's 7,000 XP.
+WHITE_HORROR = Profile(4, average(4) + 4 * 2, 8, 7, 12, "G", 700, ((2, 1, 8, 0),), abilities=(12, 12, 16, 3, 12, 12), save_as=14)
+# The red one (Terrors Beyond Tyr, PDF page 96), old and grown: 12 dice for the page's 8, a CON of 18 (+4 a die), a DEX of 16
+# (2 better than the page's AC), and what goes with the dice (THAC0 9, 6,000 XP for 2,000: DMG p. 47). Its eight tentacles are
+# two sets of the game's, six attacks being the most one holds; the land's move. The bite comes first, since the paralysis
+# goes with the first set's hits.
+RED_HORROR = Profile(12, average(12) + 12 * 4, 6, 9, 6, "L", 6000, ((1, 1, 6, 0), (4, 1, 8, 0), (4, 1, 8, 0)),
+                     abilities=(12, 16, 18, 6, 12, 12), sl_kind=bookpowers.HORROR)
+# The black one (PDF page 94), one attack for all its tentacles: 7 dice for the page's 5, a CON of 16, a DEX of 16, THAC0 13
+# and 1,400 XP for 650.
+BLACK_HORROR = Profile(7, average(7) + 7 * 2, 7, 13, 9, "M", 1400, ((1, 1, 4, 0), (1, 1, 8, 0)),
+                       abilities=(12, 16, 16, 6, 12, 12), sl_kind=bookpowers.HORROR)
+# Terrors of the Desert, PDF page 71: the razorwing, two wings and a bite; it flies at the pace of the game's wyverns (24),
+# not the page's 30. 6 dice for the page's 4 and a CON of 16, THAC0 15 and 975 XP for 420: four of the page's fell in two rounds.
+RAZORWING = Profile(6, average(6) + 6 * 2, 3, 15, 24, "M", 975, ((2, 2, 4, 0), (1, 1, 4, 0)), abilities=(12, 12, 16, 7, 12, 12))
 
 # People drawn on a body of the game's own that kept that body's sheet: its numbers stay, but not its class,
 # race or spells (the Sage's and Linara's preserver lists, the halfling's cleric list). Fighters, as the
@@ -171,5 +184,5 @@ PROFILES = {
     "obsidian-golem": OBSIDIAN_GOLEM, "jaguar": JAGUAR, "white-jaguar": WHITE_JAGUAR, "braxat": BRAXAT, "salt-trader": SALT_TRADER,
     "survivor": SURVIVOR, "heir": SURVIVOR, "heir-well": SURVIVOR, "survivor-well": HAULER, "salt-guard": SALT_GUARD,
     "meorty": MEORTY, "court-guard": COURT_GUARD,
-    "red-horror": RED_HORROR, "black-horror": BLACK_HORROR, "razorwing": RAZORWING,
+    "white-horror": WHITE_HORROR, "red-horror": RED_HORROR, "black-horror": BLACK_HORROR, "razorwing": RAZORWING,
 }
