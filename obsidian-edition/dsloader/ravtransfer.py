@@ -1232,10 +1232,11 @@ def player_report(moved: List[Moved], months: Optional[int], failed: List[Tuple[
     money bag (ITEM_NAME: an SL name entry's text)."""
     lines = [f"{months} months have passed since Shattered Lands." if months else "",
              "From now on, start Wake of the Ravager only from the Loader. The Loader keeps a copy of Wake's "
-             "files with your party's items in it. It also makes each character's sheet bigger, to keep the weapon "
-             "specialization. Started without the Loader after that, the game shows the items as money bags, and "
-             "it can't read the roster or the saves. To undo this, run python -m dsloader.ravager narrow FOLDER. "
-             "It makes the sheets the game's own size again, and the weapon specialization is lost.", ""]
+             "files with your party's items in it. It also makes each character's sheet bigger, so that their weapon "
+             "specs and weapon expertise fit in it. If you then start Wake without the Loader, the items show as "
+             "money bags, and it can't read the list of characters or the saves. To undo this, run python -m "
+             "dsloader.ravager narrow FOLDER. The sheets get their original size back, and the characters lose "
+             "their weapon specs and weapon expertise.", ""]
     why = dict(failed)
     total = sum(m.ceramics for m in moved)
     if total:

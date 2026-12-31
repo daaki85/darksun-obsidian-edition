@@ -74,12 +74,12 @@ OWN: Dict[int, str] = {
         "fight for the caster.",
     95: "MIND BLANK:  The creature touched is Mind Barred: spells on the mind (charm, hold, fear) fail "
         "three times in four. Lasts until dispelled.",  # (no "%": the game's box drops it; 7 lines at most)
-    97: "OTILUKE'S TELEKINETIC SPHERE:  Traps one creature in a globe of force: it can't move or attack. A "
-        "save negates it. 2 rounds a level.",
-    98: "OTTO'S IRRESISTIBLE DANCE:  The creature touched dances wildly: it cannot attack, move, cast spells "
-        "or use psionics. No save. Lasts 1d4 rounds +1 a level.",
-    99: "POWER WORD, BLIND:  Blinds one creature, which is then easier to hit. No saving throw. Lasts until "
-        "cured.",
+    97: "OTILUKE'S TELEKINETIC SPHERE:  For 2 rounds per level one creature is trapped in a globe of force "
+        "and can't move or attack. A save negates it.",
+    98: "OTTO'S IRRESISTIBLE DANCE:  For 1d4 rounds +1 per level the creature touched dances and cannot attack, "
+        "move, cast spells or use psionics. There is no save.",
+    99: "POWER WORD, BLIND:  Blinds one creature until it is cured. A blind creature is easier to hit. "
+        "There is no saving throw.",
     100: "PRISMATIC WALL:  A wall of seven colors stands where aimed. One crossing it saves against each "
          "color or is hurt, turned to stone or slain.",
     101: "SERTEN'S SPELL IMMUNITY:  The creature touched gains Spell Immunity, protection against hostile "
@@ -90,24 +90,24 @@ OWN: Dict[int, str] = {
          "Kills a creature with only 1 level left.",
     109: "PRISMATIC SPHERE:  A barrier of seven colors rises where aimed. Foes caught in it may be "
          "turned to stone or slain. All in it take 10 to 80 pts a round.",
-    105: "METEOR SWARM:  Four fiery meteors, each aimed on its own. Each creature where one bursts takes 10 to 40 "
+    105: "METEOR SWARM:  Four fiery meteors, each aimed separately. Each creature where one bursts takes 10 to 40 "
          "pts of fire damage, half on a saving throw.",
-    107: "MORDENKAINEN'S DISJUNCTION:  Dispel Magic over a wide area: spells on every creature in it, "
-         "friend or foe, may end. Higher levels end more.",
-    108: "POWER WORD, KILL:  Strikes one creature for 28 pts of damage a level of the caster (280 at most), "
-         "enough to slay all but the mightiest. No save.",
+    107: "MORDENKAINEN'S DISJUNCTION:  Works as Dispel Magic over a wide area, on friend and foe. "
+         "Higher levels end more spells.",
+    108: "POWER WORD, KILL:  Does one creature 28 pts of damage per caster level (280 at most), with no "
+         "save: enough to slay all but the mightiest.",
     110: "TIME STOP:  Time stands still for all but the caster, who acts again at once for 1 to 3 rounds.",
     112: "MAGICAL PLAGUE:  A magical sickness spreads through the area: each creature in it that fails a "
          "saving throw cannot cast spells for 1 round per level.",
     113: "RIFT:  A rift to the Negative Plane: each undead creature in the area at once gains nine times its "
          "hit points.",
     114: "WALL OF ASH:  A long wall of grey ash rises where aimed. Creatures in it or crossing it must save against "
-         "death at +6 or die. A save means no harm.",
+         "death at +6 or die. Those who save are unharmed.",
     # The priests' 8th to 10th (Dragon Kings' slots, the plan's phase 2; played 2026-12-17)
-    231: "REVERSE WINDS:  Wild, shifting winds swirl over the area for 10 turns a level: every missile shot into, "
+    231: "REVERSE WINDS:  Wild, shifting winds swirl over the area for 10 turns per level: every missile shot into, "
          "out of or within them is at -5 to hit.",
     232: "DISRUPTION:  A wave of magic sweeps the area: every foe it reaches can't cast spells for the rest of the "
-         "fight. No save. The caster's side is spared.",
+         "fight, with no save. The caster's side is spared.",
     233: "INSECT HOST:  A swarm of stinging insects fills the area: each creature in it takes 5 pts of damage a "
          "round and cannot cast spells that round.",
 }
@@ -120,16 +120,16 @@ FIXED: Dict[int, str] = {
     130: 'CHANNEL STENCH:  A cone of noxious stench gags those in it who fail a saving throw: they cannot cast spells for 1 to 6 rounds.',
     151: 'HEAT EXHAUSTION:  The target is overcome by the heat, with no saving throw: -2 to its attacks and saving throws for 1 turn per caster level.',
     82: "CONTROL UNDEAD:  Up to 3 undead that fail a saving throw change sides and fight for the caster for "
-        "3 to 12 rounds + 1 a level.",
+        "3 to 12 rounds +1 per level.",
     83: "DELAYED BLAST FIREBALL:  Goes off at once, stronger than Fireball: 2 to 7 pts of fire damage per level of "
-        "caster, 70 at most. Half on a saving throw.",
+        "caster, 70 at most. A saving throw halves it.",
     160: "SAND SPRAY:  Anything sprayed by the slivers must make a saving throw or be blinded for 1 to 6 rounds, and lose "
          "1 to 10 hit points.",
-    193: "CRUMBLE:  Dries out one undead creature: 1 to 6 pts of damage for every 3 levels of caster, 18 at most. No saving throw.",
+    193: "CRUMBLE:  Dries out one undead creature: 1 to 6 pts of damage for every 3 levels of caster, 18 at most, with no saving throw.",
     186: "RETURN TO THE EARTH:  Turns one undead creature to dust after 3 rounds. A saving throw negates it.",
     84: "FINGER OF DEATH:  Kills one creature unless it saves against death. A save still costs it half of (2d8 + 1 per caster level) hit points.",
     68: 'ANTI-MAGIC SHELL:  Places an invisible barrier that is totally impervious to all magic, magic spell effects, and magic items within the shell.',
-    74: "IMPROVED HASTE:  Doubles one creature's movement and attacks and adds 4 to its DEX for 1 round a level. It acts first each round. Negates slow.",
+    74: "IMPROVED HASTE:  Doubles one creature's movement and attacks and adds 4 to its DEX for 1 round per level. It acts first each round. Slow ends.",
     217: 'CONJURE GREATER AIR ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater air elemental to fight for the caster in battle.',
     218: 'CONJURE GREATER FIRE ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater fire elemental to fight for the caster in battle.',
     219: 'CONJURE GREATER EARTH ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater earth elemental to fight for the caster in battle.',

@@ -4755,8 +4755,8 @@ if __name__ == "__main__":
     import sys
     if len(sys.argv) != 3 or sys.argv[1] not in ("widen", "narrow"):
         sys.exit("usage: python -m dsloader.ravager widen|narrow RAVAGER_FOLDER\n  narrow: gives the roster and the "
-                 "saves the game's own 42-byte sheets again, so that the game runs without\n  the Loader. The "
-                 "weapon specialization is lost.\n  widen: gives them the Loader's 48-byte sheets. The Loader does "
+                 "saves the game's 42-byte sheets again, so that the game runs without\n  the Loader. The "
+                 "characters lose their weapon specs and weapon expertise.\n  widen: gives them the Loader's 48-byte sheets. The Loader does "
                  "this at each start.")
     from . import folderlock
     with folderlock.asked(sys.argv[2], "a command changing the sheets"):

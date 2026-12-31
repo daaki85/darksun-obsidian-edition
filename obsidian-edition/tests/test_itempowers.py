@@ -144,7 +144,7 @@ class Ravager(BothGames, unittest.TestCase):
         self.assertEqual(rows(item(77, power=itempowers.RAV_RESTORE, obj=31195), kind(0)),
                          [("Teaches", "Friends")])
         self.assertEqual(rows(item(77, power=itempowers.RAV_RESTORE), kind(0)),
-                         [("Casts", "Psionic Restore: all psionic strength back")])
+                         [("Casts", "Psionic Restore: you get all your psionic strength back")])
 
 
 class Words(unittest.TestCase):

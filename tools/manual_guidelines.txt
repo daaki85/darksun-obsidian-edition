@@ -105,7 +105,7 @@ characters.html#races 549
 characters.html#ages 337
 characters.html#more-than-one-class 1377
 characters.html#on-the-creation-screen 250
-characters.html#the-games-own-party 160
+characters.html#the-ready-made-party 160
 characters.html#the-classes 112
 characters.html#what-each-class-may-use 633
 characters.html#fighter 485
@@ -226,7 +226,7 @@ features.html#weapon-specialization 55
 features.html#kits 15
 features.html#store-and-recall-on-the-creation-screen 17
 features.html#fuller-starting-gear 13
-features.html#the-games-own-party 16
+features.html#the-ready-made-party 16
 features.html#new-content 20
 features.html#new-wizard-spells 16
 features.html#nine-high-level-wizard-spells-wake-of-the-ravager 31
@@ -381,7 +381,7 @@ ravager.html#starting-the-sequel 57
 ravager.html#your-sequel-saves-are-converted 200
 ravager.html#taking-the-party-to-wake-of-the-ravager 265
 ravager.html#what-comes-with-you 316
-ravager.html#the-sequels-own-party 189
+ravager.html#the-sequels-ready-made-party 189
 ravager.html#saves-in-the-sequel 79
 ravager.html#the-mod-in-the-sequel 172
 ravager.html#every-feature-in-the-sequel 148

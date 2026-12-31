@@ -1753,7 +1753,7 @@ sheet at `+0x4E`, then its items. The game's own party, which START GAME uses
 when no party has been made (Cermak, Cilla, Gerakis and K'ratchek), is objects
 300, 307, 308 and 313 in `SEGOBJEX.GFF`: a creature record and a sheet each,
 already Okay, with no items. The game gives them their gear as the game
-starts (see [the game's own party](DEVELOPMENT-CHARACTERS.md#the-games-own-party)).
+starts (see [the ready-made party](DEVELOPMENT-CHARACTERS.md#the-ready-made-party)).
 
 **Resting.** The rest is the routine at DSUN.EXE 8066Dh (REST, and a
 script's request 1): each member's slots are refilled in turn there
