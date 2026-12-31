@@ -411,7 +411,7 @@ The defilers are Balkazar, Wyrmias, Tara, the Troop Leader, the arena's Defiler,
 | ![](docs/items/moonlight.png) Moonlight | A hand, wielded | **Maxtlixoco**, the high templar in Draj's great pyramid, base price 62,400 ceramic | comes with a party that has it |
 | ![](docs/items/lantern-of-continual-darkness.png) Lantern of Continual Darkness | Lantern square below the waist | the false patriarch of House Tsalaxa: his true form wears it, base price 2,500 ceramic | worn by **Solurnis**, the yuan-ti's senior mage in El's temple, base price 2,500 ceramic |
 
-![The Far Sands at night: a wide ring of white light around the party, one of them wearing the Lantern of Continual Light, and two salt traders in the dark beyond it](docs/lantern-continual-light.png)
+![The Far Sands at night: a wide ring of white light around the party, one of them wearing the Lantern of Continual Light, and two salt traders where it fades](docs/lantern-continual-light.png)
 
 [How far each light reaches](PLAYING-WITH-THE-MOD.md#day-and-night) is on another page. If you carry more than one, the widest counts. The prices are before your leader's Charisma.
 At night about one in three raiders, slavers, guards and Draxans carries a light. So does Celgor. You can take it from an enemy's body.

@@ -139,7 +139,7 @@ original game's dots, on a screen 1080 dots high. You start at 3. At 5 you see l
 
 With the mod, the wide view shows both games in far more colours than their own 256.
 
-![The slave pens in Shattered Lands at midnight: without Full color light each brazier lights a small hard-edged ring, and with it a wide, soft pool of orange light](docs/wide-night-light.png)
+![The slave pens in Shattered Lands at midnight: without Full color light each brazier lights a small hard-edged ring, and with it a wide, soft pool of light on the floor and the wall behind it](docs/wide-night-light.png)
 
 - **Night and firelight** are worked out in full colour. A flame's light fades out softly and tints the ground around it.
 - **Lights reach further** than in DOSBox, as far as the *Player's Handbook* says. [The table](PLAYING-WITH-THE-MOD.md#day-and-night) has every
