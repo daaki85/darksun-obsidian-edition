@@ -13,6 +13,7 @@ and for **Wake of the Ravager**, and says where the two differ.
   - [On the creation screen](#on-the-creation-screen), [the game's own party](#the-games-own-party)
 - [The classes](#the-classes)
   - [What each class may use](#what-each-class-may-use)
+  - [Proficiencies](#proficiencies)
   - [Fighter](#fighter), [Gladiator](#gladiator), [Ranger](#ranger),
     [Thief](#thief), [Preserver](#preserver), [Cleric](#cleric),
     [Druid](#druid), [Psionicist](#psionicist)
@@ -308,7 +309,7 @@ must keep to the limits of all of them.
 | Druid | none but the mod's magic robes | none | every one but great axes, two-handed swords, double spears and trikals |
 | Cleric | any | any | those that its sphere allows ([weapons by sphere](#cleric)) |
 
-- A **ranger** can always use a bow, except a Seeker whose sphere forbids it.
+- A **ranger** can always use a bow, except a Seeker below 9th level whose sphere forbids it.
 - A **preserver** with another class can wear the armour that class allows, but can't cast preserver spells in it. A helm counts as
   armour, but shields, robes and Bracers of Defense don't. Armour never stops priest spells, so a preserver who is also a cleric or
   a ranger still casts those. A human who changed class to or from preserver follows the same rules.
@@ -342,6 +343,44 @@ wear it. A Stalker, an Assassin and a Shinobi get a cloak too. An air cleric's w
 Clerics of fire and earth can't use a sling, so they get a chatkcha to throw. Clerics of water can use neither. A preserver with other classes starts without armour, to be able
 to cast. A thri-kreen gets nothing more. [A kit can change the gear](KITS.md#starting-gear), and Wake of the Ravager gives some other items.
 
+### Proficiencies
+
+Gladiators, rangers, thieves and fighters learn **proficiencies**, special skills, by themselves as they gain levels. You choose nothing. A party
+from an older save has those of its levels at once.
+
+Most of them begin with a **check** in every fight, and in every wave of the arena. The game rolls a d20 for you. The check succeeds if the roll is no
+higher than the ability score with the change in the table, so WIS −2 with Wisdom 15 means 13 or less. A 20 always fails. The [dice log](DICE-LOG.md#checks-thief-skills-and-searches) shows every
+roll. With two or three classes, the level of the class that teaches a proficiency counts. Some [kits](KITS.md) change a proficiency or its check.
+
+**Gladiators**
+
+| Level | Proficiency | Check | What it does |
+|---|---|---|---|
+| 3 | Taunting | WIS | The first foe you attack must save against paralysis, or it is enraged for the fight. It has −2 to hit, AC 1 worse and +1 damage. Foes with WIS 14 or more, or 5 levels above you, are immune. |
+| 5 | Armor Skill | DEX −2 | AC 1 better for the fight, if you wear armour or hold a shield. |
+| 7 | Arena Acting | CHA −1 | +3 to hit and damage in round 2. |
+| 9 | Weakness Identification | WIS −2 | Double damage in round 1, but −4 to hit in it. |
+| 12 | Blind-fighting | none | [The dark](PLAYER-GUIDE.md#hitting) hinders you half as much. |
+| 15 | Tactics | INT −1 | +1 to hit and damage for the fight. |
+| 18 | Exploit Weakness | WIS −2 | Double damage in rounds 1 and 2, but −4 to hit in both. |
+| 21 | Relentless Attack | CON −8 | One more attack in every round of the fight, with a weapon that you have a weapon spec for. |
+
+**Rangers**
+
+| Level | Proficiency | Check | What it does |
+|---|---|---|---|
+| 3 | Alertness | WIS +1 | +2 [initiative](PLAYER-GUIDE.md#initiative) in round 1. |
+| 5 | Camouflage | WIS | +10 to your chance to [hide](PLAYER-GUIDE.md#hiding-in-shadows) for the fight, outdoors only. |
+| 7 | Hunting | WIS −1 | +4 damage with every hit on your [species enemy](#species-enemies) for the fight, by hand or bow. |
+| 9 | Strong Draw | DEX −1 | The bonuses of your STR count with a bow for the fight. |
+| 12 | Blind-fighting | none | The dark hinders you half as much when [Night Vision](PLAYER-GUIDE.md#hitting) fails. |
+| 15 | Seasoned Hunter | Hunting's | When Hunting succeeds, you also have +2 damage against all other foes. |
+| 18 | Off-hand Expertise | DEX −2 | Your left hand attacks 3 times in 2 rounds for the fight, not 2, if it holds your chosen weapon. |
+
+**Thieves** know **Tumbling** from the start. When somebody attacks you in melee and you haven't acted yet in the round, you roll against your DEX.
+If it succeeds, your AC is 4 better against that attack. You roll for the first such attack in a round only. **WAIT** doesn't count as acting. You need
+light armour or none. **Fighters** and thieves learn **Blind-fighting** at level 12.
+
 ### Fighter
 
 *d10 · STR · any race*
@@ -370,7 +409,7 @@ Only Wake of the Ravager has these levels:
 | Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
 |---|---|---|---|---|---|
 | 11 | 750,000 | 10 | 3 | 3/2 | Your saves get better. |
-| 12 | 1,000,000 | 9 | 3 | 3/2 | |
+| 12 | 1,000,000 | 9 | 3 | 3/2 | You learn [Blind-fighting](#proficiencies). |
 | 13 | 1,250,000 | 8 | 7/2 | 2 | You choose a second weapon spec and are specialized in it: +1 to hit and +2 damage with that weapon. Your saves get better. |
 | 14 | 1,500,000 | 7 | 7/2 | 2 | |
 | 15 | 1,750,000 | 6 | 7/2 | 2 | Your saves get better. |
@@ -414,13 +453,13 @@ any armour protects them better. A gladiator is **always a single class**, but a
 |---|---|---|---|---|---|
 | 1 | 0 | 20 | 3/2 | 1 | You choose two weapon specs and are **specialized** in both: +1 to hit and +2 damage with those weapons. |
 | 2 | 2,250 | 19 | 3/2 | 1 | |
-| 3 | 4,500 | 18 | 3/2 | 1 | Your saves get better. |
+| 3 | 4,500 | 18 | 3/2 | 1 | Your saves get better. You learn [Taunting](#proficiencies). |
 | 4 | 9,000 | 17 | 3/2 | 1 | |
-| 5 | 18,000 | 16 | 3/2 | 1 | While you wear armour, your AC is 1 better. Your saves get better. |
+| 5 | 18,000 | 16 | 3/2 | 1 | While you wear armour, your AC is 1 better. Your saves get better. You learn [Armor Skill](#proficiencies). |
 | 6 | 36,000 | 15 | 3/2 | 1 | You choose a third weapon spec. |
-| 7 | 75,000 | 14 | 2 | 3/2 | Your saves get better. |
+| 7 | 75,000 | 14 | 2 | 3/2 | Your saves get better. You learn [Arena Acting](#proficiencies). |
 | 8 | 150,000 | 13 | 2 | 3/2 | |
-| 9 | 300,000 | 12 | 2 | 3/2 | You choose a fourth weapon spec. Your saves get better. |
+| 9 | 300,000 | 12 | 2 | 3/2 | You choose a fourth weapon spec. Your saves get better. You learn [Weakness Identification](#proficiencies). |
 | 10 | 600,000 | 11 | 2 | 3/2 | While you wear armour, your AC is 2 better, instead of 1. |
 
 Only Wake of the Ravager has these levels:
@@ -428,16 +467,16 @@ Only Wake of the Ravager has these levels:
 | Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
 |---|---|---|---|---|---|
 | 11 | 900,000 | 10 | 2 | 3/2 | Your saves get better. |
-| 12 | 1,200,000 | 9 | 2 | 3/2 | |
+| 12 | 1,200,000 | 9 | 2 | 3/2 | You learn [Blind-fighting](#proficiencies). |
 | 13 | 1,500,000 | 8 | 5/2 | 2 | You choose a fifth weapon spec. Your saves get better. |
 | 14 | 1,800,000 | 7 | 5/2 | 2 | |
-| 15 | 2,100,000 | 6 | 5/2 | 2 | While you wear armour, your AC is 3 better, instead of 2. Your saves get better. |
+| 15 | 2,100,000 | 6 | 5/2 | 2 | While you wear armour, your AC is 3 better, instead of 2. Your saves get better. You learn [Tactics](#proficiencies). |
 | 16 | 2,400,000 | 5 | 5/2 | 2 | |
 | 17 | 2,700,000 | 4 | 5/2 | 2 | You choose a sixth weapon spec. Your saves get better. |
-| 18 | 3,000,000 | 3 | 5/2 | 2 | |
+| 18 | 3,000,000 | 3 | 5/2 | 2 | You learn [Exploit Weakness](#proficiencies), which replaces Weakness Identification. |
 | 19 | 3,300,000 | 2 | 5/2 | 2 | |
 | 20 | 3,600,000 | 1 | 5/2 | 2 | While you wear armour, your AC is 4 better, instead of 3. |
-| 21 | 3,900,000 | 1 | 5/2 | 2 | You choose a seventh weapon spec. |
+| 21 | 3,900,000 | 1 | 5/2 | 2 | You choose a seventh weapon spec. You learn [Relentless Attack](#proficiencies). |
 | 22–24 | 300,000 more for each | 1 | 5/2 | 2 | |
 | 25 | 5,100,000 | 1 | 5/2 | 2 | You choose an eighth weapon spec. While you wear armour, your AC is 5 better, instead of 4. |
 | 26 | 5,400,000 | 1 | 5/2 | 2 | |
@@ -478,13 +517,13 @@ silently](PLAYER-GUIDE.md#hiding-in-shadows) as well as a thief of the same leve
 |---|---|---|---|---|---|
 | 1 | 0 | 20 | 3/2 | 1 | You choose one weapon to have [weapon expertise](WEAPON-SPECS.md) with. You attack more often with it, but you have no bonus to hit or damage. You also have weapon expertise with the bow, which lets you shoot faster from level 7. You have +4 to hit your [species enemy](#species-enemies). You can hide and move silently. |
 | 2 | 2,250 | 19 | 3/2 | 1 | |
-| 3 | 4,500 | 18 | 3/2 | 1 | Your saves get better. |
+| 3 | 4,500 | 18 | 3/2 | 1 | Your saves get better. You learn [Alertness](#proficiencies). |
 | 4 | 9,000 | 17 | 3/2 | 1 | |
-| 5 | 18,000 | 16 | 3/2 | 1 | Your saves get better. |
+| 5 | 18,000 | 16 | 3/2 | 1 | Your saves get better. You learn [Camouflage](#proficiencies). |
 | 6 | 36,000 | 15 | 3/2 | 1 | |
-| 7 | 75,000 | 14 | 2 | 3/2 | You shoot a bow 3 times a round, instead of 2. Your saves get better. |
+| 7 | 75,000 | 14 | 2 | 3/2 | You shoot a bow 3 times a round, instead of 2. Your saves get better. You learn [Hunting](#proficiencies). |
 | 8 | 150,000 | 13 | 2 | 3/2 | You can cast priest spells of level 1. |
-| 9 | 300,000 | 12 | 2 | 3/2 | Your saves get better. |
+| 9 | 300,000 | 12 | 2 | 3/2 | Your saves get better. You learn [Strong Draw](#proficiencies). |
 | 10 | 600,000 | 11 | 2 | 3/2 | You can cast priest spells of level 2. |
 
 Only Wake of the Ravager has these levels:
@@ -492,13 +531,13 @@ Only Wake of the Ravager has these levels:
 | Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
 |---|---|---|---|---|---|
 | 11 | 900,000 | 10 | 2 | 3/2 | Your saves get better. |
-| 12 | 1,200,000 | 9 | 2 | 3/2 | You can cast priest spells of level 3. |
+| 12 | 1,200,000 | 9 | 2 | 3/2 | You can cast priest spells of level 3. You learn [Blind-fighting](#proficiencies). |
 | 13 | 1,500,000 | 8 | 5/2 | 2 | You shoot a bow 4 times a round, instead of 3. Your saves get better. |
 | 14 | 1,800,000 | 7 | 5/2 | 2 | |
-| 15 | 2,100,000 | 6 | 5/2 | 2 | Your saves get better. |
+| 15 | 2,100,000 | 6 | 5/2 | 2 | Your saves get better. You learn [Seasoned Hunter](#proficiencies). |
 | 16 | 2,400,000 | 5 | 5/2 | 2 | You get new spell slots for the last time. |
 | 17 | 2,700,000 | 4 | 5/2 | 2 | Your saves get better. |
-| 18 | 3,000,000 | 3 | 5/2 | 2 | |
+| 18 | 3,000,000 | 3 | 5/2 | 2 | You learn [Off-hand Expertise](#proficiencies). |
 | 19 | 3,300,000 | 2 | 5/2 | 2 | |
 | 20 | 3,600,000 | 1 | 5/2 | 2 | |
 | 21 | 3,900,000 | 1 | 5/2 | 2 | |
@@ -559,7 +598,7 @@ any weapon but the double spear, trikal and javelin.
 
 | Level | XP | THAC0 | Backstab | What is new |
 |---|---|---|---|---|
-| 1 | 0 | 20 | ×2 | You have all [the thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) except reading languages. |
+| 1 | 0 | 20 | ×2 | You have all [the thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) except reading languages. You know [Tumbling](#proficiencies). |
 | 2 | 1,250 | 20 | ×2 | |
 | 3 | 2,500 | 19 | ×2 | |
 | 4 | 5,000 | 19 | ×2 | You can try to read languages. |
@@ -570,7 +609,7 @@ any weapon but the double spear, trikal and javelin.
 | 9 | 110,000 | 16 | ×4 | Your saves get better. |
 | 10 | 160,000 | 16 | ×4 | |
 | 11 | 220,000 | 15 | ×4 | |
-| 12 | 440,000 | 15 | ×4 | |
+| 12 | 440,000 | 15 | ×4 | You learn [Blind-fighting](#proficiencies). |
 | 13 | 660,000 | 14 | ×5 | Your saves get better. |
 
 Only Wake of the Ravager has these levels:
