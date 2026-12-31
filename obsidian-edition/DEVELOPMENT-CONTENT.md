@@ -2115,7 +2115,7 @@ type's kind (+00h: melee, missile, shield, thrown) and where it is worn (+09h: 1
 arm, 4 feet, 5 a hand, 6 head, 7 neck, 8 cloak, 9 a finger, 10 legs, 11 ammunition, 12 a missile
 weapon: the game's item types, read in the running game), the best melee weapon (its plus) to the
 right hand (not one that takes both hands when the left holds something already), a shield to the
-left or else a second melee weapon (neither beside a two-hander), rings to the two fingers in turn,
+left or else a second melee weapon (neither beside a two-hander, but a half-giant takes a shield there: Legcrusher), rings to the two fingers in turn,
 into slots nothing fills yet. The game itself wasn't seen to put on rings, cloaks, belts, boots or
 amulets; worn here, they count as the party's do (Pehtucl's Templar: his Ring of Protection +1 worn,
 AC 4 to the other Templar's 5 and +1 on saves, though with the Isles on Dirssa has the ring; his Cloak of Protection +1 is in his chest now, as it

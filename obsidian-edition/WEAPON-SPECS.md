@@ -67,6 +67,8 @@ kind. You can't choose gloves or nets.
 | [Poisoner](KITS.md#poisoner) (fighter/thief) | You pick the dagger or the short sword as your weapon spec. | You get what any fighter gets. |
 | [Brute](KITS.md#brute) (gladiator) | You pick as many weapon specs as any gladiator, but only two-handed melee weapons. | You are specialized in each of them. |
 
+Many of [the people you meet](KITS.md#the-people-you-meet) have weapon specs and weapon expertise by the same rules.
+
 If you have a cleric or psionicist class too, you can pick only from the weapons that it allows ([Choosing at creation](#choosing-at-creation)).
 
 ## Attacks a round

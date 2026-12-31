@@ -2124,6 +2124,9 @@ MONR is a creature table and is left alone.
 On a placement use `"sheet": {"spell set": 1, "psionic set": 2, "psp": 30, "max psp": 30}`.
 SL selects resistance through `monster kind`. Wake has a separate
 `damage resistance class`. Empty sets stay readable on donors.
+
+A sheet takes a `"kit"` (its number on the KIT page, 1 to 3 or more, of its first class) and `"specs"` (weapon kinds, as `["long sword"]`) too:
+[the people's kits](DEVELOPMENT-KITS.md#the-peoples-kits). Raise `"attacks x2"` with a weapon spec.
 SL floaters use psionic set 9 for Psychic Crush. Other book templates
 clear inherited lists. See [book profiles](../reports/grey-isles-stats/README.md)
 for abilities that the shared lists cannot match.
