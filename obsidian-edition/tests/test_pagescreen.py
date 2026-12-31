@@ -96,7 +96,7 @@ class PagesTests(unittest.TestCase):
                              ((), 0)):
             clock, timers, shut = [0.0], {}, Mock()
             key = pagescreen.OwnKey(shut, lambda ms, call: timers.setdefault(object(), (clock[0] + ms / 1000, call)) and next(reversed(timers)),
-                                    timers.pop, lambda: clock[0])
+                                    timers.pop, now=lambda: clock[0])
             for step in steps:
                 if step == "P":
                     key.pressed()
@@ -109,6 +109,41 @@ class PagesTests(unittest.TestCase):
                             del timers[timer]
                             call()
             self.assertEqual(shut.call_count, shuts, steps)
+
+    def test_a_quick_second_tap_shuts_it(self):
+        """The key let go before the window had the keyboard: the next press is a new one, however soon."""
+        for let_go, press, shuts in ((0, .25, 1), (.1, .3, 1), (9, .25, 0), (None, .25, 0)):  # (None: it can't be told)
+            clock, timers, shut = [0.0], [], Mock()
+            key = pagescreen.OwnKey(shut, lambda ms, call: timers.append((clock[0] + ms / 1000, call)), lambda timer: None,
+                                    lambda: None if let_go is None else clock[0] < let_go, lambda: clock[0])
+
+            def wait(until):
+                while clock[0] < until:
+                    clock[0] = round(clock[0] + .01, 2)
+                    for timer in [t for t in timers if t[0] <= clock[0]]:
+                        timers.remove(timer)
+                        timer[1]()
+            wait(press)
+            key.pressed()
+            wait(press + .1)
+            key.released()
+            wait(press + .3)
+            self.assertEqual(shut.call_count, shuts, (let_go, press))
+            self.assertFalse(timers)  # (no look is left once the window has heard of the key)
+
+    def test_a_key_counts_by_its_letter_or_its_place(self):
+        """A Dvorak keyboard has the letter h at J's place. Nobody holds a key as this runs."""
+        for name in pagescreen.SCANS:
+            ours, down = pagescreen.key_state(name)
+            self.assertTrue(ours(Mock(keysym=name, keycode=0)) and ours(Mock(keysym=name.upper(), keycode=0)))
+            self.assertFalse(ours(Mock(keysym="Escape", keycode=9)))
+            self.assertIn(down(), (False, None))
+        with patch.object(pagescreen.os, "name", "nt"), patch("ctypes.windll", create=True) as windll:
+            windll.user32.MapVirtualKeyW.side_effect = lambda scan, way: {0x24: ord("H")}[scan]  # (Dvorak)
+            windll.user32.GetAsyncKeyState.side_effect = lambda code: -0x8000 if code == ord("H") else 0
+            ours, down = pagescreen.key_state("j")
+            self.assertTrue(ours(Mock(keysym="h", keycode=ord("H"))) and down())
+            self.assertFalse(ours(Mock(keysym="k", keycode=ord("K"))))
 
     def test_asks_are_answered_until_the_pages_close(self):
         with tempfile.TemporaryDirectory() as folder:

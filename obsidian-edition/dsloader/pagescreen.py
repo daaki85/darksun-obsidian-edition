@@ -391,15 +391,29 @@ class OwnKey:
     window, it does nothing: X11 repeats a held key as pairs of let go and press, Windows as presses alone. And it is up
     again before the game has the keyboard back, which would open the page once more.
 
-    AFTER and CANCEL are Tk's; NOW a clock."""
+    AFTER and CANCEL are Tk's; DOWN says if the key is down (None: can't tell), for one let go before the window had the
+    keyboard, which gets no word of it; NOW a clock."""
     REPEAT, HELD = 60, .7  # (milliseconds between a repeat's two; seconds, the longest wait for the first repeat)
 
-    def __init__(self, shut, after, cancel, now=time.monotonic):
+    def __init__(self, shut, after, cancel, down=lambda: None, now=time.monotonic):
         self.shut, self.after, self.cancel, self.now = shut, after, cancel, now
         self.up = self.fresh = False
         self.last, self.waiting = now(), None
+        self.down, self.heard = down, False
+        self.look()
+
+    def look(self, ups=0):
+        """Until the window hears of the key: up at two looks in a row, it was let go before."""
+        down = self.down()
+        if self.heard or down is None:
+            return
+        if not down and ups:
+            self.up = True
+        else:
+            self.after(self.REPEAT, lambda: self.look(int(not down)))
 
     def pressed(self, event=None):
+        self.heard = True
         if self.waiting is not None:  # (a repeat)
             self.cancel(self.waiting)
             self.waiting = None
@@ -408,6 +422,7 @@ class OwnKey:
         self.up, self.last = False, self.now()
 
     def released(self, event=None):
+        self.heard = True
         if self.waiting is None:
             self.last, self.waiting = self.now(), self.after(self.REPEAT, self.let_go)
 
@@ -415,6 +430,44 @@ class OwnKey:
         self.up, self.waiting = True, None
         if self.fresh:
             self.shut()
+
+
+SCANS = {"j": 0x24, "c": 0x2E, "o": 0x18, "k": 0x25}  # the places of the pages' keys, as the game reads them (MAP_KEYS)
+
+
+def key_state(name):
+    """(whether a Tk key event is of the key NAME, whether that key is down now or None). DOSBox goes by a key's place and Tk by
+    its letter, which another keyboard layout has elsewhere: either counts."""
+    import ctypes
+    scan = SCANS[name]
+    try:
+        if os.name == "nt":
+            user = ctypes.windll.user32
+            codes = {user.MapVirtualKeyW(scan, 1), ord(name.upper())} - {0}
+
+            def down():
+                return any(user.GetAsyncKeyState(code) & 0x8000 for code in codes)
+        else:
+            x = ctypes.CDLL("libX11.so.6")
+            x.XOpenDisplay.restype = ctypes.c_void_p
+            x.XKeysymToKeycode.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+            x.XKeysymToKeycode.restype = ctypes.c_ubyte
+            x.XQueryKeymap.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+            x.XCloseDisplay.argtypes = [ctypes.c_void_p]
+
+            def down():
+                display = x.XOpenDisplay(None)
+                if not display:
+                    return None
+                keys = ctypes.create_string_buffer(32)
+                x.XQueryKeymap(display, keys)
+                now = any(keys.raw[code >> 3] >> (code & 7) & 1 for code in {scan + 8, x.XKeysymToKeycode(display, ord(name))} - {0})
+                x.XCloseDisplay(display)
+                return now
+            codes = {scan + 8}  # (X11's code is the place's and 8; its letter Tk tells)
+    except (AttributeError, OSError):
+        return lambda event: event.keysym.lower() == name, lambda: None
+    return lambda event: event.keysym.lower() == name or event.keycode in codes, down
 
 
 def interact(window, view, scale, pages, own=None):
@@ -513,8 +566,8 @@ def interact(window, view, scale, pages, own=None):
         window.bind(f"<Button-{number}>", lambda event, key=key: press(key))
     window.bind("<Escape>", lambda event: turn(CLOSE))
     if own:
-        key = OwnKey(lambda: turn(CLOSE), window.after, window.after_cancel)
-        for name in (own, own.upper()):
-            window.bind(f"<KeyPress-{name}>", key.pressed)
-            window.bind(f"<KeyRelease-{name}>", key.released)
+        ours, down = key_state(own)
+        key = OwnKey(lambda: turn(CLOSE), window.after, window.after_cancel, down)
+        window.bind("<KeyPress>", lambda event: key.pressed() if ours(event) else None)  # (the keys above have their bindings)
+        window.bind("<KeyRelease>", lambda event: key.released() if ours(event) else None)
     window.wait_window()
