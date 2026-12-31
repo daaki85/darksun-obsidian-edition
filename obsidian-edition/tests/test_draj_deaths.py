@@ -274,7 +274,7 @@ class SmallThings(unittest.TestCase):
         """Their sheets had the monsters' race (12), so they counted as man-sized against weapons and cahulaks."""
         giants = people("House Giant")
         self.assertEqual(len(giants), 9)
-        self.assertEqual({sizes.size("House Giant", giant["sheet"]["race"]) for giant in giants}, {"L"})
+        self.assertEqual({sizes.size("House Giant", giant["sheet"]["race"]) for giant in giants}, {"H"})
         self.assertEqual({giant["sheet"]["race"] for giant in giants}, {5})
 
 

@@ -122,7 +122,7 @@ is their armour.
 | Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | Your hit dice count double. You can hold any two-handed melee weapon but cahulaks in one hand. You are a large target (below). |
 | Halfling | −2 | +2 | −1 | | +2 | −1 | A high CON helps your saves against poison and wizard spells. You have +1 to hit with all slings. |
 | Mul | +2 | | +1 | −1 | | −2 | |
-| Thri-kreen | | +2 | | −1 | +1 | −2 | Your base AC is 5 and you move 15. You have four claws and a bite that can paralyse from 5th level (below). You dodge missiles from 7th level. Hold and Charm Person don't affect you. |
+| Thri-kreen | | +2 | | −1 | +1 | −2 | Your base AC is 5 and you move 15. You have four claws and a bite that can paralyse from 5th level (below). You dodge missiles from 7th level. You are a large target (below). |
 
 **AC** means armour class. Lower makes you harder to hit. Infravision helps you [see in the dark](PLAYER-GUIDE.md#hitting).
 A save is a [roll to resist harm](PLAYER-GUIDE.md#saving-throws).
@@ -131,6 +131,7 @@ A save is a [roll to resist harm](PLAYER-GUIDE.md#saving-throws).
 - An **elf** can't be brought back by [Raise Dead](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead). In Wake of the Ravager, Bloodletter counts as a long sword for an elf's bonus.
 - A **thri-kreen** has four claws of 1d4 and a bite of 1d4+1 each round. The claws and the bite all cut, as a blade does. A weapon in hand takes the claws' place.
   From level 5 the bite paralyses for 2d8 rounds unless the victim saves. From level 7 a thri-kreen dodges 60% of the missiles that would hit.
+  It is [a large target](PLAYER-GUIDE.md#size) too, so many weapons do more damage to it. Hold Person, Charm Person and cahulaks don't work on it.
   With a chatkcha it attacks once more a round. It can't wear cloaks, belts, boots, rings or any armour except the [Chitinward](ITEMS.md#the-chitinward).
 
 A tick shows a class that the race can take.
