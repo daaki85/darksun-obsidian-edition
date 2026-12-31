@@ -67,6 +67,16 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: people with the wrong class, saves or THAC0 on their sheets, such as Kurzak, Legcrusher, Scar and the Rogue Shaman.
 - **Dev**: `npckits.py`, `test_npckits.py`; `npcnow.py` in the playtest kit. [How it works](obsidian-edition/DEVELOPMENT-KITS.md#the-peoples-kits).
 
+**The other texts read against the same corrections** (both games, branch `claude/plainer-text`; Daaki's ask, 2026-12-31)
+
+- **Docs**: the manual's other pages, 23 in all, had the faults that Daaki pointed out before. "Own" as a shorthand is gone ("the game's own party" is **the ready-made
+  party**, and its sections are named so), and clipped phrases are whole sentences: a spell's target "is blinded unless it saves", a mastyrial's sting "does 30 damage more,
+  unless the target saves against poison". A Kineticist's limits stand in the kit's entry, and the three psionic disciplines are described in sentences, on the creation screen too.
+- **Changed: the USE and spell boxes, the item boxes, the Effects and Options tabs**: the same for the texts that the mod wrote, such as Flesh Armor, the spell arrows, Body Weaponry,
+  Hold Person, the cahulaks and Inertial Barrier. No rule changed.
+- **Fixed**: the report after a party is taken to Wake said "weapon specialization" for every class. It says weapon specs and weapon expertise.
+- **Dev**: `test_manual.py`, `test_itempowers.py` and `itemsweep.py` read the new words.
+
 **The right word for the weapon you chose, in the Loader too** (both games, branch `claude/weapon-terms`; Daaki's card, 2026-12-31)
 
 - **Fixed: the Characters tab**: a Swashbuckler's weapon read "not yet", as if it didn't count. It now reads "weapon of choice".

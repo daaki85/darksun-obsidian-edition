@@ -445,7 +445,7 @@ Each skill has a percentage, which is your chance that it works. The game rolls 
 for example at a lock, a trap or a wall. The roll must be no higher than your percentage.
 
 The percentage comes from your thief level, with the changes for race and DEX below. Reading languages uses Intelligence (INT) instead of DEX.
-For a score outside a table, take the nearest one. Race, DEX, kits and gear can't bring a chance above 95%. Only a spell can: Detect Traps makes finding traps certain, and Invisibility makes
+For a score outside a table, take the nearest one. Race, DEX, kits and gear can't bring a chance above 95%. Only a spell can: Find Traps makes finding traps certain, and Invisibility makes
 hiding certain.
 
 - **Armour**: a thief with another class loses every skill in armour heavier than leather, hide or silk. A helmet counts too.
@@ -453,8 +453,8 @@ hiding certain.
 - **Condition**: a thief must be Okay. Fear, confusion, berserk rage and paralysis stop every skill. A blind thief can only hear noise.
 - **Chests** that the mod adds can have a trap and a lock. Let a thief look for the trap first, then pick the lock.
   A thief who fails must gain a thief level before trying that lock again, but another thief can try at once.
-  Anyone else can bash the chest open, but that sets off a trap that is still in it. Your best trap finder may avoid it.
-  With the spell Find Traps on you, you always do.
+  Anyone else can bash the chest open, but that sets off a trap that is still in it. Your best trap finder may avoid it,
+  and always does with the spell Find Traps on them.
 - **Reading languages** is for old writing, and for a Shinobi with a scroll. Effects shows your chance.
 - **A belt** adds 5 to opening locks and picking pockets. [Boots and cloaks](#hiding-in-shadows) help with moving silently and hiding.
 
@@ -564,8 +564,8 @@ These are the rules for a druid without a kit. Each [druid kit](KITS.md#druid-ki
 | Druid level | Beast | AC | Movement | Attacks a round | Its poison |
 |---|---|---|---|---|---|
 | 2nd, a [Shapeshifter](KITS.md#shapeshifter) only | jaguar | 6 | 15 | two claws 1d3, a bite 1d8 | |
-| 7th | wyvern | 3 | 24, on the ground | a bite 2d8, a sting 1d6 | the sting: a save against poison or death |
-| 12th | mastyrial | 0 | 15 | two pincers 1d10, a bite 2d6, a sting 1d6 | the sting: a save against poison or 30 damage |
+| 7th | wyvern | 3 | 24, on the ground | a bite 2d8, a sting 1d6 | the sting kills its target, unless the target saves against poison |
+| 12th | mastyrial | 0 | 15 | two pincers 1d10, a bite 2d6, a sting 1d6 | the sting does 30 damage more, unless the target saves against poison |
 | 17th, in Wake of the Ravager | fire drake | −3 | 12 | two claws 1d10+10, a bite 3d8, a tail 4d8 | |
 
 - **How often**: you can become a beast three times a day, or four with a Wyrm Silk Robe. The paw's name shows how many changes are left.
@@ -597,14 +597,14 @@ You get back 1 PSP every five minutes of game time, also when you travel or wait
 
 The powers come in three disciplines:
 
-*Psychokinesis.* Mind over matter: force thrown at a foe, things hurled or torn apart, a body
-held still, a barrier against blows.
+*Psychokinesis.* Mind over matter. The psionicist throws force at a foe, hurls things or tears
+them apart, holds a body still, and raises a barrier against blows.
 
-*Psychometabolism.* Mind over body: the psionicist's own flesh made armour or a weapon, its
-strength and speed raised, wounds and disease healed, life drawn from others or lent to them.
+*Psychometabolism.* Mind over body. The psionicist turns flesh into armour or a weapon, grows
+stronger and faster, heals wounds and disease, and draws life from others or lends it to them.
 
-*Telepathy.* Mind against mind: foes dominated or struck by psychic attacks, the mind's own
-defences against them, and the psionicist hidden from sight.
+*Telepathy.* Mind against mind. The psionicist dominates foes or strikes at their minds, defends
+against such attacks, and hides from sight.
 
 The costs are the same in both games. Some [psionicist kits](KITS.md#psionicist-kits) change them.
 Domination costs more against a target of a higher level, and USE shows the least it can cost.

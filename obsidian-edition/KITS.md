@@ -342,7 +342,8 @@ You lose a fifth of your psionic strength points (PSP), so 25 becomes 20. The lo
 
 #### Kineticist
 
-This is the [Mind Bender](#mind-bender) the other way round, with the same limits.
+As with the [Mind Bender](#mind-bender), the 2 points count when you use a power and again each round that you keep it up. A power never costs
+less than 1, and a power that is free to keep up stays free. The defence modes count as telepathy powers here too.
 
 ## Multiclass kits
 
@@ -494,7 +495,7 @@ what a kit adds to each roll.
 
 THAC0 is the roll you need to hit armour class 0, so lower is better. A Swashbuckler, Battle Mage, Crusader or Mind Warrior
 fights as well as a warrior, but only with the chosen weapon. The THAC0 with it is 21 minus the class's level, and 1 at
-best. A 5th-level Crusader has THAC0 16 with it, and 18 with other weapons. The sheet still shows the class's own THAC0. You see the better one on the weapon's line in the inventory and in the
+best. A 5th-level Crusader has THAC0 16 with it, and 18 with other weapons. The sheet still shows the THAC0 of the class. You see the better one on the weapon's line in the inventory and in the
 dice log.
 
 ### Sphere weapon limits
@@ -590,7 +591,7 @@ Warrior's PSP.
 ## In Wake of the Ravager
 
 [The party you bring over](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) keeps its kits, hit points, PSP and gear. The
-four adventurers that Wake gives you have [special bonuses](RAVAGER.md#the-sequels-own-party), such as Wild Fighting for Gerakis.
+four adventurers that Wake gives you have [special bonuses](RAVAGER.md#the-sequels-ready-made-party), such as Wild Fighting for Gerakis.
 
 New characters start with Wake's gear, which is mostly +1. A weapon that a kit swaps stays as good as it was, and one that a
 kit adds, such as the Myrmidon's polearm, is plain. An Arena Champion gets a Shield +1. A Ravager and a Battle Dancer get a
@@ -634,7 +635,7 @@ Only fighters who stand out as leaders, such as Kurzak or El, have mastery. Ever
 ## Kits that rule out classes and each other
 
 Some kits don't go with some classes, whichever came first. The **DUAL** window greys out those classes, and the menu of kits
-leaves out those kits. The game has limits of its own too: a cleric and a druid can't become each other, a druid must be true
+leaves out those kits. The original game's limits count too: a cleric and a druid can't become each other, a druid must be true
 neutral and a ranger good.
 
 | Kit | Can't dual to | Why |

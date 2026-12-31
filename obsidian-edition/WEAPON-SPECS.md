@@ -314,7 +314,7 @@ You can't choose the Net or the Rock. The plain Net does no damage. A hit with t
 **The double spear is a melee weapon in Wake too.** The original game treats it as a missile weapon, with one attack a round and
 no bonus for Strength. With the mod you attack with it as with any melee weapon.
 
-[The sequel's own party](RAVAGER.md#the-sequels-own-party) has chosen weapons too. Gerakis has weapon specs for the long sword, the gythka and the
+[The sequel's ready-made party](RAVAGER.md#the-sequels-ready-made-party) has chosen weapons too. Gerakis has weapon specs for the long sword, the gythka and the
 trikal, and Thy'rokh for the gythka. Terrannus has weapon expertise with the long sword.
 
 ### Past 13th level

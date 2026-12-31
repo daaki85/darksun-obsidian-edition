@@ -62,6 +62,7 @@ class LabelTests(unittest.TestCase):
         """F9 soon after F5: "Quick save" over the leader came off with the LOAD window up, and the map was drawn over it."""
         guest = Guest()
         log = object.__new__(dicelog.DiceLog)
+        log.proficient = mock.Mock(**{"mind.pending": False})
         log.__dict__.update(_trip=None, _quick_dir="there", game_dir="there", tsr_hdr=HDR, guest=guest, floating_names=True,
                             game=mock.Mock(guest=guest), _labels=labels.Labels(), _labels_font_tried=True, _panel=mock.Mock(),
                             _shadows=mock.Mock(), _big=mock.Mock(), _large=mock.Mock(), species=mock.Mock(), _casts=mock.Mock(), hit_hover=True)

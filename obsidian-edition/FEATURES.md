@@ -1,6 +1,6 @@
 # Features and changes
 
-This is the list of what the mod adds or changes. Most entries link to the page that tells more. **What it says holds for both games,
+This is the list of what the mod adds or changes. Most entries link to the page that tells more. **Everything on it is in both games,
 unless the entry names one.** Many of the changes can be turned off, in [the Loader's options](LOADER.md#the-options-tab-at-a-glance).
 [Every feature in the sequel](RAVAGER.md#every-feature-in-the-sequel) tells what works differently in Wake of the Ravager (Wake).
 
@@ -70,11 +70,11 @@ While you hold **Alt**, [gold rings mark](PLAYING-WITH-THE-MOD.md#showing-what-c
 
 #### Class restrictions
 
-With several classes, [the strictest one decides](CHARACTERS.md#what-each-class-may-use) what you can wear and wield.
+A character with several classes [keeps to the limits of all of them](CHARACTERS.md#what-each-class-may-use) on armour, shields and weapons.
 
 #### Multiclass hit points
 
-[The bonus for CON](CHARACTERS.md#hit-points) goes on every hit die. Only then is the total divided between your classes.
+A character with several classes gets [the bonus for CON](CHARACTERS.md#hit-points) on every hit die. The game adds up the dice and the bonuses first, and then divides the total by the number of classes.
 
 #### Hit dice: the better of two
 
@@ -163,9 +163,7 @@ A staff sling throws [pots of burning sulphur](PLAYER-GUIDE.md#stinkpots). An en
 
 #### Creature size
 
-Many weapons [roll other dice against large creatures](PLAYER-GUIDE.md#size). The item box shows both.
-
-- Picks and axes are among them.
+Many weapons, picks and axes among them, [do different damage to large creatures](PLAYER-GUIDE.md#size). The item box shows both.
 
 #### Held targets
 
@@ -199,7 +197,7 @@ Wyverns can fly 24 squares in a round. **Shattered Lands only.**
 
 #### Rangers' casting level
 
-[Rangers cast their spells](MAGIC.md#how-spells-work) at seven levels less than their own, up to level 9. Seekers and Justifiers have other limits.
+[Rangers cast their spells](MAGIC.md#how-spells-work) as a priest seven levels lower than they are, up to level 9. Seekers and Justifiers have other limits.
 
 #### Preservers' INT
 
@@ -219,7 +217,7 @@ Most spells now use [the save against spells](PLAYER-GUIDE.md#saving-throws). Th
 
 #### Spells and psionics as the manual describes them
 
-Many [spells and powers](MAGIC.md#spell-effects) have a new damage, duration or saving throw, so that they do what the games' own manual says.
+Many [spells and powers](MAGIC.md#spell-effects) have a new damage, duration or saving throw, so that they do what the games' printed manuals say.
 
 - Turn Undead drives the undead away, or destroys them if the priest is strong enough.
 - Monsters without a class save by their hit dice.
@@ -281,9 +279,9 @@ Before the party sleeps, [the healers use up their cures](MAGIC.md#resting). Sle
 
 New characters start with [weapons and armour that suit their class and kit](CHARACTERS.md#the-classes).
 
-### The game's own party
+### The ready-made party
 
-The four adventurers you get when you make no party of your own [have specialities too](CHARACTERS.md#the-games-own-party).
+The four adventurers you get if you don't make a party [have weapon specs and kits too](CHARACTERS.md#the-ready-made-party).
 
 ## New content
 
@@ -334,7 +332,7 @@ There are new [magic weapons](ITEMS.md#every-magic-item), armour and lights in s
 - The elven leader has a Gythka +2, and the caravan a pair of Cahulaks +2. **Shattered Lands only.**
 - Six kinds of weapon come over from Wake, the two-handed sword among them. **Shattered Lands only.**
 - Shops sell plain weapons in more materials. **Shattered Lands only.**
-- The missing pieces of bone scale and leather armour are there to be found. **Shattered Lands only.**
+- You can find a leather helm, and bone scale armour for the arms, legs and head. Nobody had these in the original game. **Shattered Lands only.**
 - The Tome of Understanding raises Wisdom for good, and the Manual of Quickness in Action raises Dexterity.
 - The head templar has a locked chest. Look for a trap before you open it. **Shattered Lands only.**
 
@@ -365,7 +363,7 @@ There are new [magic weapons](ITEMS.md#every-magic-item), armour and lights in s
 
 ### Make your own area
 
-`Area Editor.bat` opens an editor in which you draw a map of your own and connect it to the game.
+`Area Editor.bat` opens an editor in which you draw a map and connect it to the game.
 
 - A map can have several doors, and a door can lead to another map of yours.
 
@@ -426,7 +424,7 @@ You can choose [the window's size and a filter for the picture](ENGINES.md#the-p
 - [Night, dusk and firelight](RECOMPILED.md#colours-and-light) use far more colours than the games' 256. Shadows and dust are soft.
 - [A light reaches as far](PLAYING-WITH-THE-MOD.md#day-and-night) as the *Player's Handbook* says.
 - Lava and fires glow, water gets deeper away from its shore, and sand and stone vary in colour.
-- Magic weapons and armour gleam, and items with a name of their own flicker, ripple, swell or spark.
+- Magic weapons and armour gleam, and named items flicker, ripple, swell or spark.
 - The map is lighter, and your party looks as it does in Shattered Lands, colours included. **Wake of the Ravager only.**
 - If a new save comes out damaged, [you can keep the older one](PLAYING-WITH-THE-MOD.md#saving-and-loading).
 
@@ -434,21 +432,21 @@ You can choose [the window's size and a filter for the picture](ENGINES.md#the-p
 
 [Your party can go on into Wake](RAVAGER.md) with its gear and its story. **Everything in this part is in Wake of the Ravager only.**
 
-- Your characters and saves there are converted in place, after a backup. [Keep a copy of your own too](RAVAGER.md#your-sequel-saves-are-converted).
+- Your characters and saves there are converted in place, after a backup. [Make a copy yourself too](RAVAGER.md#your-sequel-saves-are-converted).
 - Maps that players make can remember what you did in Shattered Lands.
 - Spellbooks teach the six new wizard spells of levels 1 and 2.
-- [Nineteen of the game's own items and seven psionic bracelets](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) that nobody had can now be found, on enemies, in shops and on bodies.
-- The four pieces of the Warden's Plate are there too.
+- Nineteen of the game's items and seven psionic bracelets were in its files, but nobody had them. [You can find them now](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) on enemies, in shops and on bodies.
+- You can also find the four pieces of the Warden's Plate.
 - New finds include a Ring of Protection +3, a Cloak of Protection +2, a Robe +3 and several Bracers of Defense.
 - Helmine gives you a Net +1 when you rescue her.
-- Special items have names of their own, such as Sandstrider and Drakeclaw.
-- Each key has a name of its own, such as Mine Key or Crypt Key.
+- Special items have names, such as Sandstrider and Drakeclaw.
+- You can tell the keys apart by their names, such as Mine Key and Crypt Key.
 - Weapons weigh what they do in Shattered Lands.
-- The story's deadlines go by the game's clock.
+- The story's deadlines count hours on the game's clock.
 
 ### Shattered Lands' screens and icons in the sequel
 
-[The menus and icons of Shattered Lands](RAVAGER.md#shattered-lands-look-in-the-sequel) take the place of Wake's own. **Wake of the Ravager only.**
+[The menus and icons of Shattered Lands](RAVAGER.md#shattered-lands-look-in-the-sequel) take the place of Wake's. **Wake of the Ravager only.**
 
 - Items that are in both games have the same picture. **Wake of the Ravager only.**
 
@@ -525,7 +523,7 @@ The button **Pick Pockets** on the USE screen [lets a thief steal](PLAYER-GUIDE.
 
 ### Elves and half-elves
 
-[Elves have pointed ears](PLAYING-WITH-THE-MOD.md#how-the-party-looks), and half-elves have faces and figures of their own.
+[Elves have pointed ears](PLAYING-WITH-THE-MOD.md#how-the-party-looks), and half-elves have faces and figures different from humans' and elves'.
 
 ### What the party wears
 
@@ -569,7 +567,7 @@ In the original view [the map stays where it is](PLAYING-WITH-THE-MOD.md#the-map
 
 ### Looking round in the enemies' turns
 
-[You can scroll the map](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer) while the enemies act, and plan your own turn.
+[You can scroll the map](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer) while the enemies act, and plan your next turn.
 
 ### The pointer in scenes, and where it starts
 
@@ -595,7 +593,7 @@ When you start or load a game, [you see the whole party](PLAYING-WITH-THE-MOD.md
 
 [The creation screen shows](CHARACTERS.md#on-the-creation-screen) how your scores change your aim while you build a character.
 
-- Nothing is chosen for you at first, so class and discipline are your own choice.
+- No class or discipline is marked when the screen opens, so you choose both yourself.
 
 ### Spell slots on the USE screen
 

@@ -109,8 +109,8 @@ TEXTS: Dict[int, str] = {
     STORM: "STORM OF VENGEANCE:  A storm rages for 10 rounds. Acid falls, then lightning on enemies, then hail. "
            "Last come winds that stop all spells and missiles.",
     BARRIER: "MOUNTAINOUS BARRIER:  A wall of rock bursts from the ground. Anyone there takes 10 to 60 pts of damage, "
-             "or none with a saving throw. Lasts 1 day.",
-    SWARM: "ELEMENTAL SWARM:  Calls a mighty elemental of the caster's own element to fight for the party. It has at "
+             "or none with a saving throw. The wall lasts 1 day.",
+    SWARM: "ELEMENTAL SWARM:  Calls a mighty elemental of the caster's element to fight for the party. It has at "
            "least 100 hit points. It leaves when the fight ends.",
 }
 # Their icons: Codex's drawings in priestart.GRAPHICS, Daaki's picks of three ideas each (2026-12-28)

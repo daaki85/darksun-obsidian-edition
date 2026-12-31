@@ -16,10 +16,10 @@
 
 ## Wake of the Ravager's items
 
-***Bold italics*** mark the mod's own items. *(Story)* means that a quest, a reward or a change in a shop's stock brings the item. A dash means that nobody has found a fixed place for it. Some treasure is random. To look for a weapon on this page, search for its name without the material or the bonus.
+***Bold italics*** mark the items that the mod adds. *(Story)* means that a quest, a reward or a change in a shop's stock brings the item. A dash means that nobody has found a fixed place for it. Some treasure is random. To look for a weapon on this page, search for its name without the material or the bonus.
 
 A weapon with an attack spell [casts it on every hit](ITEMS.md#every-magic-item) without using a charge, in both games.
-[Right-click the item in your inventory](PLAYING-WITH-THE-MOD.md#what-the-screens-show) to check how many charges you have left for **USE** or the item's own button.
+[Right-click the item in your inventory](PLAYING-WITH-THE-MOD.md#what-the-screens-show) to check how many charges you have left for **USE** or the item's button.
 
 Some item boxes say **UNKNOWN**. Such an item changes an ability score or your movement, or gives back psionic strength. A score or movement changes only while you wear the item, or hold it if it is a weapon. The number of a score item says how: below 16 it is added to the score, and from 16 to 31 the score becomes at least that high.
 
@@ -52,7 +52,7 @@ Some item boxes say **UNKNOWN**. Such an item changes an ability score or your m
 | ![](docs/items/wotr-double-spear-plus1.png) | Wooden | Double Spear +1 | +1 | carried by a **Draxan** |
 | ![](docs/items/wotr-double-spear-plus3.png) | Wooden | Double Spear +3 | +3 | carried by **Raenika** in Kalak's pyramid |
 | ![](docs/items/wotr-trikal-plus2.png) | Wooden | Trikal +2 | +2 | carried by **Raenika** in Kalak's pyramid |
-| ![](docs/items/wotr-gythka-plus1.png) | Bone | Gythka +1 | +1 | the sequel's own four heroes have one, if you begin a game without a party from Shattered Lands; also random treasure *(story)* |
+| ![](docs/items/wotr-gythka-plus1.png) | Bone | Gythka +1 | +1 | the four ready-made characters have one, if you begin a game without a party from Shattered Lands; also random treasure *(story)* |
 | ![](docs/items/wotr-gythka-plus3.png) | Bone | Gythka +3 | +3 | **Matthias**'s reward in Tyr, late in the story *(story)* |
 | ![](docs/items/wotr-great-axe-plus3.png) | Obsidian | Great Axe +3 | +3 | carried by a **Miner** |
 | ![](docs/items/wotr-cahulaks-plus3.png) | Bone | Cahulaks +3 | +3 | carried by **Tantris** in El's temple |
@@ -62,7 +62,7 @@ Some item boxes say **UNKNOWN**. Such an item changes an ability score or your m
 | ![](docs/items/wotr-beast-club.png) | Wooden | Beast Club | +2; casts Charm Mammal on what it hits. | carried by **Ptar** in Humbleton forest |
 | ![](docs/items/wotr-crystal-sword.png) | Obsidian | Crystal Sword | +3, Cause Blindness; shines blue-white in the hand, as far as a torch ([carried lights](ITEMS.md#carried-lights)) | the volcano's temple *(story)* |
 | ![](docs/items/wotr-promere-hammer.png) | Metal | Promere Hammer | +3, Strength of One | the Underdark *(story)* |
-| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | +1; gives you Detect Invisibility while you hold it | **Ar'Anda** has it from the start instead of her Longsword +1, if you play with [the sequel's own party](RAVAGER.md#the-sequels-own-party). A party that brings it from Shattered Lands keeps it, and it is +2 there if [Elliam](PEOPLE.md#uses-for-leftover-items) worked on it |
+| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | +1; gives you Detect Invisibility while you hold it | **Ar'Anda** has it from the start instead of her Longsword +1, if you play with [the sequel's ready-made party](RAVAGER.md#the-sequels-ready-made-party). A party that brings it from Shattered Lands keeps it, and it is +2 there if [Elliam](PEOPLE.md#uses-for-leftover-items) worked on it |
 | ![](docs/items/wotr-bloodletter.png) | Metal | Bloodletter | +4, but cursed: your AC is 4 worse while you hold it, though never worse than 10. The curse is in the clue book, but only the mod gives it to the sword | the coffer at the north of Under Tyr, opened with the yellow key *(story)* |
 
 The mod adds these. Great Axe +3, Cahulaks +3 and Polearm +3 are the original game's:
@@ -130,7 +130,7 @@ The kinds stand in the same order as in the [weapon window](WEAPON-SPECS.md#in-w
 
 ### Magic weapons by class in the sequel
 
-These are the [rules for classes and kits](ITEMS.md#magic-weapons-by-class) in Shattered Lands too. An asterisk marks the mod's own items. The Agafari Sage counts as wood, and nobody can choose the Net +1 as a weapon spec. For a weapon's material, see the [weapon list](#magic-weapons-in-the-sequel).
+These are the [rules for classes and kits](ITEMS.md#magic-weapons-by-class) in Shattered Lands too. An asterisk marks the items that the mod adds. The Agafari Sage counts as wood, and nobody can choose the Net +1 as a weapon spec. For a weapon's material, see the [weapon list](#magic-weapons-in-the-sequel).
 
 | Class | The sequel's magic weapons |
 |---|---|

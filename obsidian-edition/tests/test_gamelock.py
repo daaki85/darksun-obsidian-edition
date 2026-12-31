@@ -218,6 +218,7 @@ class GameLockTests(unittest.TestCase):
     @staticmethod
     def log(sequel, game_dir):
         log = object.__new__(ravlog.RavDiceLog if sequel else dicelog.DiceLog)
+        log.proficient = mock.Mock(**{"mind.pending": False})
         log.__dict__.update(_trip=None, _quick_dir=None, _quick_look=(None, 0.0), game_dir=game_dir, game=None, tsr_hdr=0, guest=mock.Mock())
         log.quicksave = mock.Mock(log_going=False, label=None)
         log.quicksave.tick.return_value = []

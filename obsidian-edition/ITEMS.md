@@ -107,7 +107,7 @@ Stand at least 14 squares from the target, and within 25 squares of the Bowyer.
 | ![](docs/items/darts-plus1.png) | Wooden | ***Darts +1*** | +1 | carried by the **defiler** among the arena's champions, who throws them |
 | ![](docs/items/bow-plus2.png) | Wooden | Bow +2 | +2 | a skeleton in the Upper Castle |
 | ![](docs/items/phrains-bow.png) | Wooden | Phrain's Bow | +1, Acid Arrow | a reward in the party's hut in Teaquetzl, once Gedron joins the alliance (with Arrows +2, a scroll and an orange) |
-| ![](docs/items/dunesong.png) | Wooden | ***Dunesong*** | a bow +1; you can win the prize at the Bowyer's archery target with it, as with the game's own bows | sold by the **Bowyer**. Another is Dessalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
+| ![](docs/items/dunesong.png) | Wooden | ***Dunesong*** | a bow +1; you can win the prize at the Bowyer's archery target with it, as with the original game's bows | sold by the **Bowyer**. Another is Dessalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/arrows-plus3.png) | Wooden | Arrows +3, +2, +1 | +3, +2, +1 | +3 in two chests in the slave pens (one with the Scale Chest Armor) and with the Helm of Might; +2 from the Bowyer's archery target and Teaquetzl's rewards; +1 Kel, the Elven Leader and a bag in the slave pens |
 | ![](docs/items/chill-arrows.png) | Wooden | ***Chill Arrows*** | cast Chill Touch on what they hit (a save stops it, as with the spell) | made by a [Spellarcher](KITS.md#spellarcher) with the arrow buttons, each time for one spell slot. A Spellarcher who picked this spell at creation starts with 24. The elf champion in the arena shoots them too ([the champions' bout](PEOPLE.md#the-champions-bout)) |
 | ![](docs/items/shocking-arrows.png) | Wooden | ***Shocking Arrows*** | cast Shocking Grasp on what they hit (no save, as with the spell) | made by a Spellarcher, like the Chill Arrows. A Spellarcher who picked this spell starts with 24 |
@@ -342,14 +342,14 @@ Ring, brigandine and scale armour are made of bone. Without armour, most charact
 | Arms | leather | Leather Arm Armor | 1 | Armor Merchant, the Obsidian Smith (Draj) | Churrr, Krikor, Ranger, Kurzak, Chaero, Castle Guard, Guard, Arant's Guard, Scar, Scar's henchmen (the mod's), Arena Guard, Warrior, Dagolar Guard, Tobrian, Caravan Guard, Lt. Kwerin, Mayor of Gedron, Slaver Guard, Merzol, Messenger, Visitor, Notaku, Village Hero, Kalinin, Seref (the mod's), the arena's champions (the halfling, the elf), Hototo, Dagger, Arant's lazy guard (the mod's), House Guard and Captain (the Grey Isles), Drajian Guard, Temple Guard, Jaguar Warrior, House Guard, Hired Knife, Ydris, Ylakez and Kurzak (Draj) | — |
 | Arms | bone | Ring Arm Armor | 1 | Armor Merchant | Wyvern Master, Mikquetzl | — |
 | Arms | bone | Brigandine Arm Armor | 1 | Armor Merchant | Keldar, Templar, Chaya, Caravan Master, Chahl, Elven Leader, Gladiator, Uzoma, Moon Priest, Izel, Cuetzal and House Giant (Draj) | — |
-| Arms | bone | Scale Arm Armor | 1 | Jark | Uskuye, Elite Guard (Draj's too), a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf), Count's Guard, Pehtucl and Balint (Draj) | **new** placement |
+| Arms | bone | Scale Arm Armor | 1 | Jark | Uskuye, Elite Guard (Draj's too), a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf), Count's Guard, Pehtucl and Balint (Draj) | it was in the game's files, but nobody had one |
 | Arms | metal | Chain Arm Armor | 2 | — | Templar, Army Commander, a chest in the Undermountain | — |
 | Legs | leather | Leather Leg Armor | 1 | Armor Merchant, the Obsidian Smith (Draj) | Warren Chief, Churrr, Ranger, Skull Guardian, Worshipper, Mayor of Gedron, Council Member, Notaku, Village Hero, a chest in the Upper Castle, the arena's champions (the halfling, the elf), Scar (the mod's), House Guard and Captain (the Grey Isles), Drajian Guard, Temple Guard, Jaguar Warrior and House Guard (Draj) | — |
 | Legs | bone | Ring Leg Armor | 1 | Jark, Armor Merchant | Mikquetzl | — |
 | Legs | bone | Brigandine Leg Armor | 1 | Jark, Armor Merchant | Keldar, Templar, Chaya, Caravan Master, Chahl, Elven Leader, Moon Priest, Izel, Cuetzal and House Giant (Draj) | — |
-| Legs | bone | Scale Leg Armor | 1 | Jark | Uskuye, Elite Guard (Draj's too), a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf), Count's Guard, Pehtucl and Balint (Draj) | **new** placement |
+| Legs | bone | Scale Leg Armor | 1 | Jark | Uskuye, Elite Guard (Draj's too), a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf), Count's Guard, Pehtucl and Balint (Draj) | it was in the game's files, but nobody had one |
 | Legs | metal | Chain Leg Armor | 1 | Armor Merchant | Army Commander, a skeleton in the Upper Castle | — |
-| Head | leather | Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | Armor Merchant, Kel (who sells it as Dapartea's Helm) | Kurzak, a chest in the Upper Castle, a chest in the slave pens, a bag in the slave pens, the arena's champions (the halfling, the elf), Scar (the mod's), Count's Guard, a chest in House Tsalaxa's villa and one in the great pyramid (Draj) | **new** placement |
+| Head | leather | Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | Armor Merchant, Kel (who sells it as Dapartea's Helm) | Kurzak, a chest in the Upper Castle, a chest in the slave pens, a bag in the slave pens, the arena's champions (the halfling, the elf), Scar (the mod's), Count's Guard, a chest in House Tsalaxa's villa and one in the great pyramid (Draj) | it was in the game's files, but nobody had one |
 | Head | bone | Bone Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | — | a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf) | **new**: the helm of the bone scale set, for anyone who can wear that armour, so not for thieves |
 | Hand | wood | Shield | 1 | the Obsidian Smith (Draj) | Wyvern Master, Chaya, Elven Leader, Templar, a chest in the slave pens, Runner Leader and Court Guard (the Grey Isles), Count's Guard, Pehtucl, Balint and Maxtlixoco (Draj) | — |
 | Hand | leather | Shield | 1 | — | Keldar, Templar, Caravan Master, the arena's champions (the half-giant, the halfling, the elf); Legcrusher and the guards of the caravan, the castle and Teaquetzl (the mod's) | — |
@@ -398,7 +398,7 @@ The golem leaves its heart. Some people have a piece of fruit. The chests in the
 **Containers.** On the Isles and in Draj you can search 97 chests, jars, skeletons and heaps of junk. Nobody minds. Some are empty. The others hold a few coins or plain gear, and sometimes a gem or a ring.
 
 **Defilers' scrolls.** With [this option](FEATURES.md#defilers-scrolls) on, each defiler in a fight has a 1 in 20 chance of carrying a scroll of a preserver spell. Look for it on the body. If you load a save from before the fight, the chance is new. A scroll is worth 3,000 ceramic pieces for each level of its spell, and shops pay you 1,800 of that.
-The defilers are Balkazar, Wyrmias, Tara, the Troop Leader, the arena's Defiler, the Dark Spiders, the Spider Mother, the Hermit, and the thri-kreen Click-tunk!, Churr-te-tunk! and Cheee-smak-tunk!. Celgor in the pens has a scroll of his own.
+The defilers are Balkazar, Wyrmias, Tara, the Troop Leader, the arena's Defiler, the Dark Spiders, the Spider Mother, the Hermit, and the thri-kreen Click-tunk!, Churr-te-tunk! and Cheee-smak-tunk!. Celgor in the pens has another scroll.
 
 ### Carried lights
 
@@ -436,7 +436,7 @@ These items shine too, while you wear or hold them:
 
 They need no fuel, but in the pack they give no light. Like a torch, they halve their bearer's chance to hide at night, and magical darkness puts them out.
 
-A lantern has its own place below the waist, so you can wear a belt too. In an older save, a lantern in the belt's place still works.
+You wear a lantern below the waist, so you can wear a belt too. In an older save, a lantern in the belt's place still works.
 
 ### Prices
 
@@ -593,7 +593,7 @@ The tables show how often an item [survives acid](PLAYER-GUIDE.md#acid), by its 
 
 ### Arms and legs
 
-Each piece is checked on its own.
+The mod checks each piece separately.
 
 | Item | Saved in the game | Saved with the mod |
 |---|---|---|

@@ -616,7 +616,7 @@ CONTROL_BODY_SPELL, DOMINATIONS = 142, (158, 159)  # (Domination and Mass Domina
 CONTROL_BODY_TO_HIT, GRAFT_DAMAGE = -6, 1  # (psionicbook's to_hit and graft)
 ENERGY_EFFECT, NOT_ENERGY = 37, 0xFD79  # (Energy Containment, and the kinds of harm that share a spell with none of its)
 BARRIER_SPELL, MISSILES_EFFECT = 143, 28  # (Inertial Barrier's effect is Protection from Normal Missiles')
-BARRIER_RULE = "missiles, fire, acid, gas and some breath weapons lose a roll of their own dice, for everyone within 3 yards"
+BARRIER_RULE = "missiles, fire, acid, gas and some breath weapons do less damage to everyone within 3 yards: a second roll of their dice is taken off"
 MIND_BAR_EFFECT = 32  # (Mind Bar's +75% magic resistance against mind-affecting spells)
 CLOUD_DIES, CLOUD_SAVES = 4, 5  # (under 4 levels no save; to 5 a failed save kills)
 MANUAL_DICE = {**{c: (6, 4) for c in range(1, 9)}, 9: (8, 6), 10: (8, 6), 11: (4, 6), 12: (6, 6),
@@ -846,15 +846,15 @@ EFFECT_NAMES = {
 
 # What effects do, where the game's own code shows it (to-hit, AC and saving throws)
 EFFECT_RULES = {
-    2: "AC 6, unless the armour is better", 4: "AC -1; each blow and any other crushing, edged or pointed damage does 2 less", 7: "+1 to hit, +1 on saves", 8: "AC 4 worse",
+    2: "AC 6, unless the armour is better", 4: "AC 1 better; each blow and any other crushing, edged or pointed damage does 2 less", 7: "+1 to hit, +1 on saves", 8: "AC 4 worse",
     12: "-1 to hit", 16: "+10% melee damage per level of the spell",
     36: "+3 on saves against cold spells, half damage from them",
-    38: "AC -2 and +2 on saves against evil",
+    38: "AC 2 better and +2 on saves against evil",
     40: "+3 on saves against fire spells, half damage from them",
     41: "+4 on saves against lightning spells, half damage from them",
-    45: "-1 on saves", 46: "AC 4 except from behind", 47: "-4 to hit, AC 4 worse", 49: "+1 to hit and damage",
-    52: "AC -7 against evil", 55: "attackers -2 to hit", 56: "AC 4, unless the armour is better, and +3 on saves",
-    57: "AC 6, and 1 better per 4 caster levels, unless the armour is better; +1 on saves", 58: "AC -2",
+    45: "-1 on saves", 46: "AC 4, but not against attacks from behind", 47: "-4 to hit, AC 4 worse", 49: "+1 to hit and damage",
+    52: "AC 7 better against evil", 55: "attackers -2 to hit", 56: "AC 4, unless the armour is better, and +3 on saves",
+    57: "AC 6, and 1 better per 4 caster levels, unless the armour is better; +1 on saves", 58: "AC 2 better",
     59: "AC 10, and 1 better per psionicist level (without any, as the power check rolls), unless the armour is better",
     60: "AC 5, 1 better per 3 caster levels above 5", 63: "STR 24 (a higher STR stays)",
     64: "STR + the amount borrowed, at most 24", 65: "STR - twice the amount lent, at least 3",
@@ -899,7 +899,7 @@ EFFECT_RULES = {
     14: "finds traps for certain, thief or not",
     20: "half damage from spells that are all fire or cold",
     # (the effect routine, 78223h: each round Protection from Evil, for a round, on its keeper's side near it)
-    39: "each round gives Prot Evil (AC -2, +2 on saves against evil) to allies close by",
+    39: "each round gives Prot Evil (AC 2 better and +2 on saves against evil) to allies close by",
     42: "stops one undead's draining touch, if a save against paralysis/poison/death succeeds. The undead then "
         "takes 2d6",
     # psionic powers' effects
@@ -917,7 +917,7 @@ EFFECT_RULES[22] = "double movement and attacks; ends Slow"
 # ... and as they are with the spells and psionics as the manual has them (gamepatch.SPELLS_MANUAL,
 # group 3: DSCLOG's BLUR_SITE ... CELL_SITE, GR_SHADOWED, PSI_SITE)
 MANUAL_EFFECT_RULES = {
-    4: "AC -1; each blow and any other crushing, edged or pointed damage does 2 less (at least 1)",
+    4: "AC 1 better; each blow and any other crushing, edged or pointed damage does 2 less (at least 1)",
     19: "INT and WIS 3 while it lasts; can't cast spells or use psionic powers; Heal cures it",
     20: EFFECT_RULES[20] + ", +2 on saves against fire and cold",
     31: "lowers magic resistance by 30%, plus 1% for each level of the casting",
