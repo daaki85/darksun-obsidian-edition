@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The right word for the weapon you chose, in the Loader too** (both games, branch `claude/weapon-terms`; Daaki's card, 2026-12-31)
+
+- **Fixed: the Characters tab**: a Swashbuckler's weapon read "not yet", as if it didn't count. It now reads "weapon of choice".
+- **Fixed: the dice log**: the starting weapon's line said "weapon specialization" for every class. It now says weapon spec, weapon expertise or weapon of choice, by the
+  class and kit. In Wake, Terrannus has weapon expertise with the long sword, where the log said he specializes in it.
+- **Dev**: `specialize.term` and `weaponchoice.chosen_as` give the word. No rule changed.
+
 **A new pass over the manual's wording** (both games, branch `claude/clearer-manual`; Daaki's ask, 2026-12-31)
 
 - **Docs**: each class and kit now has the right word for the weapon it chooses, checked in the code: a weapon spec (fighters, gladiators, the Justifier), weapon

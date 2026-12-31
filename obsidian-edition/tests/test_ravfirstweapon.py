@@ -259,7 +259,7 @@ class FillTests(FinishNewTests):
         self.assertEqual(self.item(0), (61, right))
         self.assertEqual(self.plus(0), 1)
         self.assertEqual(self.item(1), (SHIELD, 30))  # (into a backpack cell)
-        self.assertIn("lotulis +1", out[0])
+        self.assertIn("lotulis +1 for the weapon spec chosen, in place of the ", out[0])
         self.assertIn("goes into the backpack", out[1])
         self.assertEqual(W.fill(self.gd), [])  # (once)
 
@@ -442,6 +442,7 @@ class FillTests(FinishNewTests):
                     out = W.fill(self.gd)
                 self.assertEqual((self.item(0), self.plus(0)), ((73 if obsidian else 97, right), 1))
                 self.assertNotIn("can't use", out[0])
+                self.assertIn("for the weapon expertise chosen", out[0])  # (a ranger's: specialize.term)
 
 
 class WeaponFirstTests(unittest.TestCase):

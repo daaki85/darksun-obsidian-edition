@@ -4863,7 +4863,7 @@ class DiceLog:
             weapon, less = ("double spear", ", for 1 less damage") if c else ("lotulis", "")
             self._second_head = (who, a, False) if c else None
             return [f"    {self._name(a)}'s last attack with the {weapon} goes to {name}, beside {self._name(b)} "
-                    f"(weapon specialization: the last attack goes to a second enemy{less})"]
+                    f"(weapon spec: the last attack goes to a second enemy{less})"]
         if e.raw == MANUAL_STINK:
             if b == STINK_SAVES:  # (the game's save line next, named for it: _save_line)
                 self._stink = (who, a, False)

@@ -354,7 +354,8 @@ def rav_ready(gd: GameData, rules: int) -> List[str]:
         if want.kinds and rules & game.RULE_SPECIALIZE and not any(game.spec_kinds(sheet)):
             new = game.respecced(sheet, [KIND[k] + 1 for k in want.kinds])
             gd.guest.write(at + game.SPEC_SLOTS, new[:3])
-            out.append(f"{name} specializes in the {' and the '.join(want.kinds)}.")
+            has = "has weapon expertise with" if name == "Terrannus" else "specializes in"  # (his Crusader's)
+            out.append(f"{name} {has} the {' and the '.join(want.kinds)}.")
             fresh = True
         byte = sheet[kitpages.KIT_BYTE]
         if rules & game.RULE_KITS and (byte == 0 or game.kit_open(sheet)):
