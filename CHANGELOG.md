@@ -69,6 +69,14 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: people with the wrong class, saves or THAC0 on their sheets, such as Kurzak, Legcrusher, Scar and the Rogue Shaman.
 - **Dev**: `npckits.py`, `test_npckits.py`; `npcnow.py` in the playtest kit. [How it works](obsidian-edition/DEVELOPMENT-KITS.md#the-peoples-kits).
 
+**The Trustee's rounds as the game has them** (Shattered Lands, branch `claude/trustee-rounds-as-the-game`, 2026-12-31)
+
+- **Fixed: the mod**: since 2.5.0 the Loader changed two corners of the Trustee's rounds, on a wrong reading of his script. He left a corner
+  out, wandered between the others, and opened Dinos's door with the party still at the far end of the pens. The rounds are the game's again:
+  he waits by the door until the party comes. Arkana (Shattered Lands Enhanced) found the mistake.
+- **Docs**: the Trustee's row in [the game's bugs](obsidian-edition/GAME-BUGS.md) gave that wrong cause. What leaves him standing is a lost way,
+  which the Loader already mends; what loses it isn't known.
+
 **The other texts read against the same corrections** (both games, branch `claude/plainer-text`; Daaki's ask, 2026-12-31)
 
 - **Docs**: the manual's other pages, 23 in all, had the faults that Daaki pointed out before. "Own" as a shorthand is gone ("the game's own party" is **the ready-made

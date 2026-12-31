@@ -2,10 +2,12 @@
 
 A person the region's script gives a "no orders" script (CREATE_NOORDERS_TRIGGER, 6Fh: the
 Trustee's rounds of the slave pens, GPL 8 at 3767) runs it whenever they have no order; a walk
-is an order (15) that ends when they get there, and the script then sends them on. A save made
-while one walks keeps the order but not the way: loaded, they stand with it for good, and the
-script never runs again (the game's own way too: the Trustee of one save stood at a corner of
-his rounds, busy for good after a talk). The Loader takes such an order back (0, no order) once
+is an order (15) that ends when they get there, and the script then sends them on. One who loses
+their way with the order and its goal kept is never given a new way: the game looks for one only for a
+new order or a walk with no goal kept. They stand for good, the script never runs again, and a save made
+then holds them so (the game's own way too: the Trustee of one save stood at a corner of his rounds, busy
+for good after a talk). A save made while one walks well keeps the way too, and they walk on once it is
+loaded (seen 2026-12-31). The Loader takes such an order back (0, no order) once
 the person has stood still for STILL_FOR game seconds with it, out of fights; their script then
 sends them on, as it would have. The count is that person's, with that script, in that place: anyone else
 there, or a new script, starts it again.

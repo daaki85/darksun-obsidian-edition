@@ -806,16 +806,22 @@ jumps to code after the script's end that clears flag 51, says it and jumps
 back (`busy_once`); it also starts his rounds again (a call to 8 at 3767, as
 the game's door script 147 does), so rounds that stopped walk on.
 
-His rounds pick a corner by their step (word variable 20, 0 to 5, a case each:
-27h), but steps 1 and 5 have none: a pause at the corner he has, its x and y
-left in word variables 2 and 3. Those are every script's, and a run of another
-in between (the door's 147, Kurzak's 141, the escape's 137) leaves other
-numbers there: one save had him making for x −4943. He never arrives, and the
-rounds go on only when he does, so he stood still, busy for good. The game's
-steps never reach 6 and 7 (past 5 is 0), so in the Loader's copy their cases
-are 1's and 5's (`rounds_pauses`): each case's value changed in place, its first
-command a jump to code after the script's end that sets the corner before it
-(0's for 1, 4's for 5) and goes on to the next case. Verified in play (no log kept).
+His rounds go by their step (word variable 20). Steps 0, 2, 3 and 4 have a case each (27h); steps 1 and 5 have none and get
+the switch's "else" (29h at 1020h), the corner 111, 87. So he walks 111,42 - 111,87 - 91,87 - 91,42 - 91,87 - 111,87 and round
+again. With flag 52 set (the way to Dinos asked) the steps go on to 6 (111, 87 again), 7 (he stands there until the party is
+within 4 squares: 1Bh to script 147) and 8 (the door opened, 200 XP). The Loader leaves all of them alone. Until 2026-12-31 it
+gave steps 1 and 5 the cases of 6 and 7 (`rounds_pauses`), on two wrong readings: that the two steps kept whatever another
+script had left in the word variables 2 and 3, and that 6 and 7 are never reached. Arkana (Shattered Lands Enhanced) found the
+first, by way of OpenDS. In play that change made him leave a corner out and wander between the others, and open Dinos's door
+with the party at the other end of the pens.
+
+The change was made for a save said to have him making for x -4943. No cause for such a goal was found: no script of the
+pens writes that number, word variables 2 and 3 read 0 between scripts, and in the kit's saves with him on his rounds his
+goal is always a corner. That save isn't kept, so the number may have been misread. What does leave him standing is a lost
+way: his direction FFh (the walk record's +11h) with the walk order and the walk record's goal still there, which the game
+never plans anew. The save `legcrusher-fountain-user` holds him so. What loses the way isn't known. `stuckwalk.py`
+takes the order back, and his busy line gives him a new one. Verified in play:
+[log](../playtest/logs/2026-12-31-trustee-rounds.md). Tests: `RoundsStepsTests`.
 
 The key picked in his talk (script 146: the roll, "You find a key!", flag 55 and the talk's local 14
 set) changes hands only after the talk's menus return (the call at 94h): the window's two lines, then

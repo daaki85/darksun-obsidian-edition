@@ -1,8 +1,11 @@
+import os
 import unittest
 from unittest import mock
 
 from dsloader import celgor, gamepatch, gpl, kalzith, pensasks, semyon, vulture
 from dsloader.kalzith import _Script
+
+GPLDATA = os.path.join(os.environ.get("DSUN_SL") or "", "GPLDATA.GFF")
 
 
 def _game_like() -> bytes:
@@ -332,74 +335,43 @@ class KeyChaseTests(unittest.TestCase):
         self.assertIn(("GPL ", pensasks.ROUNDS_SCRIPT), pensasks.script_chunks(chunks, b""))
 
 
-def _steps_like() -> bytes:
-    """The Trustee's rounds' corners as the game has them: a case per step (27h: the step, then
-    where the next case is), steps 1 and 5 none, 6 and 7 never reached."""
-    s = _Script()
-    s.op(0x17, pensasks.STEP)
-    for step, corner in ((0, (111, 42)), (2, (91, 87)), (3, (91, 42)), (4, (91, 87)), (6, (111, 87)),
-                         (7, None), (8, None)):
-        s.op(pensasks.CASE, ("n", step), ("label", f"after {step}"))
-        if corner:
-            s.op(0x16, ("n", corner[0]), pensasks.CORNER[0])
-            s.op(0x16, ("n", corner[1]), pensasks.CORNER[1])
-        else:
-            s.op(0x62, ("n", -89))
-            s.op(0x16, ("n", 1), ("var", 14, 15))
-        s.label(f"after {step}")
-    s.op(0x31)
-    return s.bytes(end=False)
+@unittest.skipUnless(os.path.isfile(GPLDATA), "needs the game (DSUN_SL)")
+class RoundsStepsTests(unittest.TestCase):
+    """The Trustee's rounds in the game's file and in the Loader's copy: every step goes where the game sends it."""
 
-
-class RoundsPausesTests(unittest.TestCase):
-
-    def corners(self, script: bytes) -> dict:
-        """{step: (x, y)} as the script runs it, the step's case followed through its jumps."""
-        ops = gpl.decode(script, b"")
+    def steps(self, script: bytes, field_types: bytes) -> dict:
+        """{step: the corner set, None for one that sets none}, the switch run as the game runs it: a case
+        taken marks the switch, and its "else" (29h) is jumped over only when it is marked."""
+        ops = gpl.decode(script, field_types)
         at = {o.at: i for i, o in enumerate(ops)}
+        first = next(i for i, o in enumerate(ops) if o.code == 0x17 and o.args == [("var", 0x87, 20)])
         out = {}
         for step in range(9):
-            i, x, y = at[ops[0].at] + 1, None, None
-            for _ in range(200):
-                o = ops[i]
-                if o.code == pensasks.CASE:
-                    i = i + 1 if o.args[0] == ("n", step) else at[o.args[1][1]]
-                    continue
-                if o.code == 0x16 and o.args[1] == pensasks.CORNER[0]:
-                    x = o.args[0][1]
-                elif o.code == 0x16 and o.args[1] == pensasks.CORNER[1]:
-                    y = o.args[0][1]
-                elif o.code == 0x64:
+            i, taken, corner = first + 1, False, {}
+            while ops[i].code != 0x61:
+                o, i = ops[i], i + 1
+                if o.code == 0x27:
+                    if o.args[0] == ("n", step):
+                        taken = True
+                    else:
+                        i = at[o.args[1][1]]
+                elif o.code == 0x29 and taken or o.code == 0x64:
                     i = at[o.args[0][1]]
-                    continue
-                elif o.code == 0x31:
-                    break
-                i += 1
-            if x is not None:
-                out[step] = (x, y)
+                elif o.code == 0x16 and o.args[1] in (("var", 2, 2), ("var", 2, 3)):
+                    corner[o.args[1][2]] = o.args[0][1]
+            out[step] = (corner[2], corner[3]) if corner else None
         return out
 
-    def test_pauses_have_corners(self):
-        """Steps 1 and 5 stay at the corner before them (0's, and 4's), of their own: nothing
-        another script leaves in the shared words sends him off; the others go where they did."""
-        script = _steps_like()
-        before = self.corners(script)
-        self.assertNotIn(1, before)
-        self.assertNotIn(5, before)
-        out = pensasks.rounds_pauses(script, b"")
-        self.assertNotEqual(out, script)
-        after = self.corners(out)
-        self.assertEqual(after[1], before[0])
-        self.assertEqual(after[5], before[4])
-        for step in (0, 2, 3, 4):
-            self.assertEqual(after[step], before[step])
-        self.assertEqual(pensasks.rounds_pauses(out, b"", script), out)  # (done once)
-        self.assertEqual(pensasks.rounds_pauses(_game_like(), b""), _game_like())
-
-    def test_script_chunks(self):
-        chunks = {("GPL ", pensasks.ROUNDS_SCRIPT): _steps_like()}
-        out = pensasks.script_chunks(chunks, b"")[("GPL ", pensasks.ROUNDS_SCRIPT)]
-        self.assertEqual(self.corners(out)[1], (111, 42))
+    def test_as_the_game(self):
+        with open(GPLDATA, "rb") as f:
+            scripts, field_types = gpl.load_scripts(f.read())
+        key = ("GPL ", pensasks.ROUNDS_SCRIPT)
+        game = self.steps(scripts[key], field_types)
+        self.assertEqual(game, {0: (111, 42), 1: (111, 87), 2: (91, 87), 3: (91, 42), 4: (91, 87), 5: (111, 87),
+                                6: (111, 87), 7: None, 8: (111, 42)})  # (7: he waits for the party by Dinos's door)
+        copy = pensasks.script_chunks({key: scripts[key]}, field_types)[key]
+        self.assertNotEqual(copy, scripts[key])  # (no_key_chase)
+        self.assertEqual(self.steps(copy, field_types), game)
 
 
 if __name__ == "__main__":
