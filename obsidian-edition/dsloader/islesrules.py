@@ -117,7 +117,9 @@ SILT_LEADER = Profile(4, average(4), 6, 17, 48, "S", 120, ((1, 1, 8, 0), (1, 1, 
 # Kind 23 is what the books give every golem: only +1 weapons, no poison, charm or hold (Terrors Beyond Tyr).
 # The Druid's wood golem: Terrors of the Desert, PDF p. 51, two fists of 2d8 and 3 more. It casts from the Sphere of the
 # Cosmos; its layout gives the spells and the INT of 10 without which the game's creatures never think of one (the page's is 2-4).
-WOOD_GOLEM = Profile(8, 47, 6, 13, 6, "L", 3000, ((2, 2, 8, 3),), race=14, sl_kind=23)
+# 14 dice for the page's 8 and a CON of 20, THAC0 7 and 9,000 XP for 3,000: with 47 hit points it fell to one round before it moved.
+WOOD_GOLEM = Profile(14, average(14) + 14 * 5, 6, 7, 6, "L", 9000, ((2, 2, 8, 3),), race=14, sl_kind=23,
+                     abilities=(12, 12, 20, 3, 12, 12))
 # Draj's golem of obsidian: as strong as Wake of the Ravager's own golem (object 540), one blow of 4d10.
 # Its kind is the golems' with the smash of its two fists (bookpowers.OBSIDIAN).
 OBSIDIAN_GOLEM = Profile(12, 96, 4, 9, 6, "L", 9000, ((1, 4, 10, 0),), race=14, sl_kind=bookpowers.OBSIDIAN)

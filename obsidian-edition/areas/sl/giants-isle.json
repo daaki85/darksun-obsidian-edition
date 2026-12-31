@@ -6471,7 +6471,7 @@
           ]
         },
         {
-          "text": "Arms! Long gray arms come up out of the silt and pull an erdlu under. Then there's only a beak.",
+          "text": "Arms! Long pale arms come up out of the silt and pull an erdlu under. Then there's only a beak.",
           "answers": [
             {"text": "  Who's the little gardener?", "next": 10, "if": "Cove asked"},
             {"text": "  Do the shapechangers ever come here?", "next": 9},
@@ -7169,7 +7169,7 @@
       "actions": [
         {"set": "Cove fight"},
         {"sound": 103},
-        {"message": "The silt boils! Long gray tentacles burst up all around you!"},
+        {"message": "The silt boils! Long pale tentacles burst up all around you!"},
         {"ambush": "Horror"}
       ]
     },

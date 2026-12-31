@@ -1995,7 +1995,7 @@ obsidian golem, each by a monster kind that no creature of the game's has.
 - **More hit dice than the page**: with the book's numbers a party of level 8 killed the horrors, the mastyrial and the silt
   runners in a round or two and lost next to nothing. As with the braxat, more hit points come from more hit dice and a
   higher CON, with the THAC0, saves and XP of the dice (`islesrules.py`, and the `sheet` and `stats` of the layouts): a
-  tentacle of the white horror 4 dice, the red horror 12, the black one 7, a razorwing 6, the mastyrial 14, the dune reaper 8, the runners 4, 5 and 6.
+  tentacle of the white horror 4 dice, the red horror 12, the black one 7, a razorwing 6, the mastyrial and the wood golem 14, the dune reaper 8, the runners 4, 5 and 6.
 - **Not kept**: the smash's round at -4, fire at four times the damage (the byte holds 255%), and the doppelgangers'
   bite that drains Constitution (no effect of the game's lowers it, and hit points don't follow it in play).
 

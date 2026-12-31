@@ -631,11 +631,14 @@ class AreaChecks:
                 for i, (x, y) in enumerate(anchors):
                     w, h, pixels = art.decode_frame(bank, i)
                     # (a bearer stands where the game stands the body it is drawn on: just under its last row)
-                    self.assertTrue(0 <= x < w and 0 <= y < h + (name in isles.BEARERS), (name, part, i))
+                    self.assertTrue(0 <= x < w and 0 <= y < h + (name in isles.BEARERS) + 14 * (name == "razorwing"),
+                                    (name, part, i))  # (a razorwing flies: its feet's square is under it)
                     colours = {p for row in pixels for p in row if p is not None}
                     # The game's own animated bodies go down to 9 colours a frame, its people to 12 (1610).
-                    # (the white horror's tentacle going under is a stub in a small pool)
-                    self.assertGreaterEqual(len(colours), 6 if name == "white-horror" else 10, (name, part, i))
+                    # (the white horror's tentacle going under is a stub in a small pool; the red and black ones and
+                    # the razorwing are shades of one colour, fewer in the sequel's palette)
+                    least = {"white-horror": 6, "red-horror": 8, "black-horror": 6, "razorwing": 6}.get(name, 10)
+                    self.assertGreaterEqual(len(colours), least, (name, part, i))
                     if name == "survivor":  # (he tosses in 1, 2, 4 and 5; every other slot lies as the first)
                         same = (w, h, pixels) == art.decode_frame(bank, 0)
                         self.assertEqual(same, part == "combat" or i not in (1, 2, 4, 5), (part, i))

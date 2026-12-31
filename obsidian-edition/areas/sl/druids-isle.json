@@ -3854,7 +3854,7 @@
     [null,[1030,671,0,8,{"art":"grey-isles/low-thicket-3"}]],
     [null,[1002,671,0,8,{"art":"grey-isles/low-thicket-2"}]],
     [null,[937,671,0,8,{"art":"grey-isles/low-thicket-3"}]],
-    [null,[1008,672,0,0,{"art":"grey-isles/wood-golem","base":35,"stats":{"name":"Wood Golem","level":8,"hp":47,"ac":6,"thac0":13,"attacks":4,"dice":2,"sides":8,"bonus":3,"xp":3000}}]],
+    [null,[1008,672,0,0,{"art":"grey-isles/wood-golem","base":35,"stats":{"name":"Wood Golem","level":14,"hp":133,"ac":6,"thac0":7,"attacks":4,"dice":2,"sides":8,"bonus":3,"xp":9000}}]],
     [null,[1583,673,0,8,-9371]], [null,[1432,676,0,8,-9291]],
     [null,[1541,678,0,8,{"art":"grey-isles/conifer"}]], [null,[1943,678,0,8,-9778]],
     [null,[1974,679,0,8,-9778]], [null,[759,683,0,8,{"art":"grey-isles/wide-thicket-1"}]],
@@ -6077,15 +6077,15 @@
           "base": 35,
           "stats": {
             "name": "Wood Golem",
-            "level": 8,
-            "hp": 47,
+            "level": 14,
+            "hp": 133,
             "ac": 6,
-            "thac0": 13,
+            "thac0": 7,
             "attacks": 4,
             "dice": 2,
             "sides": 8,
             "bonus": 3,
-            "xp": 3000
+            "xp": 9000
           }
         }
       ],
