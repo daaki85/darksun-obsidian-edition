@@ -643,7 +643,7 @@ These notes follow the [player list](FEATURES.md) in order.
 - [Proficiencies](DEVELOPMENT-CHARACTERS.md#proficiencies)
 - [STORE and RECALL on the creation screen](DEVELOPMENT-CHARACTERS.md#store-and-recall-on-the-creation-screen)
 - [Fuller starting gear](DEVELOPMENT-CHARACTERS.md#fuller-starting-gear)
-- [The game's own party](DEVELOPMENT-CHARACTERS.md#the-games-own-party)
+- [The ready-made party](DEVELOPMENT-CHARACTERS.md#the-ready-made-party)
 - [New wizard spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)
 - [Nine high-level wizard spells (Wake of the Ravager)](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)
 - [6th-level priest spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)

@@ -12,7 +12,7 @@ slave pens and the arena are on [the page on people](PEOPLE.md).
 fight. A creature of size L or more takes [the damage weapons do to large foes](PLAYER-GUIDE.md#size), and Hold Person
 and Charm Person do nothing to it. In Shattered Lands, Charm Person or Mammal doesn't charm large people either. The
 sizes come from the monster books of AD&D and Dark Sun and from both games' manuals, but the Xorn, the Psurlon and both
-mastyrials are large here to fit their figures. A **?** marks a size that the mod guessed.
+mastyrials are large here to fit their figures. A **?** marks a guess, for a creature that no book describes.
 
 **Cahulaks** tangle a creature with a hit that does damage, which it can save against
 (petrification). If the creature fails its save, it loses its next turn. They can't tangle a half-giant, anything of size L or more, anyone Enlarged, or anything that a rope can't
@@ -28,7 +28,7 @@ out [a scroll that a defiler may have](FEATURES.md#defilers-scrolls) in a fight,
 
 ## Shattered Lands
 
-The names are the game's own, and it cuts the long ones short: a "Lsr Fire Elem" is a lesser fire elemental. Where one
+The names are as the game shows them. It cuts the long ones short: a "Lsr Fire Elem" is a lesser fire elemental. Where one
 name belongs to several kinds of creature, the brackets tell you where each is met.
 
 **Alhena** isn't in the tables. She visits the Elven Caravan after the victory, and she has Katura's figure. After his
@@ -378,12 +378,12 @@ These are the people and creatures that the mod adds in [Draj](PEOPLE.md#the-cit
 
 ## Wake of the Ravager
 
-These are the creatures that [Wake of the Ravager](RAVAGER.md) puts on its maps. The game's own four heroes, Terrannus,
+These are the creatures that [Wake of the Ravager](RAVAGER.md) puts on its maps. The four ready-made characters, Terrannus,
 Thy'rokh, Gerakis and Ar'Anda, aren't among them. A name in two rows is two kinds of creature. A name that is in both
 games is a different creature in each. The game cuts long names short here too: a "Grt Air Elem" is a greater air
 elemental.
 
-**Size** and the cahulaks work as in Shattered Lands. A size with a **?** is the mod's own guess.
+**Size** and the cahulaks work as in Shattered Lands. A size with a **?** is a guess.
 
 **Drawn** tells you whose figure you see. *Redrawn* ones have
 [Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel). *The game's* are the original game's figures.

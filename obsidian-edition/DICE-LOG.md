@@ -126,7 +126,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Cilla tries to climb walls: d100 = 40 -> failure (an effect stops it)` | An effect on Cilla rules the skill out, whatever the roll. |
 | `Zulak uses Graft Weapon: power check d20 = 14, needs 11 or less -> it fails` | The power works on an 11 or less. A failure still costs half the points. The details show where the number comes from. |
 | `Zulak uses Graft Weapon within Terrannus's Synaptic Static: d20 = 4, needs 11 or less; Terrannus's d20 = 9, needs 4 or more, but no more than 12 -> disrupted by the static` | Synaptic Static disturbs other people's powers. Both sides roll, and here the static won. |
-| `Inertial Barrier around Zulak: 1d6 = [4] = 4 off the damage` | The barrier rolls the attacker's own dice and takes them off. |
+| `Inertial Barrier around Zulak: 1d6 = [4] = 4 off the damage` | The game rolls the attacker's damage dice a second time, and the barrier takes that roll off the damage. |
 | `    K'ratchek spends 16 PSP (52 -> 36)` | Powers cost psionic strength points (PSP). The brackets show the points before and after. |
 | `    Flesh Armor gives AC 6 by the roll (no psionicist levels)` | A roll of 5 gave AC 6. If your armour is better, you keep its AC. |
 | `  Terrannus's psionic defence (Intellect Fortress from Gerakis, 4 PSP): d19 = 13, needs over 17 (the attacker's power check d20) -> not resisted` | The defender's roll must be higher than the attacker's. Here it wasn't. Gerakis lent the defence and paid 4 PSP for it. |
@@ -175,14 +175,14 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `  Gerrard regenerates 1 HP (CON 22), now 16/35 HP` | A high Constitution gave Gerrard a point back. |
 | `  Ulf regenerates 8 HP (CON 20), now 72/76 HP` | The same after a rest or a journey: all the hours' points at once. |
 | `  Mastyrial regenerates 3 HP, now 13/60 HP` | A mastyrial's body heals 3 HP twice a round. |
-| `  Rampager now 69/72 HP (-3: 3 of the 7 rolled, non-magical weapons do half)` | The monster's own defence took part of the damage. The line gives the reason. |
+| `  Rampager now 69/72 HP (-3: 3 of the 7 rolled, non-magical weapons do half)` | Something about the monster stopped part of the damage. The line gives the reason. |
 | `Cilla shakes off Psionic Blast's imagined wounds as the fight ends: +23 HP, now 30/38` | The wounds from Psionic Blast were only imagined, and end with the fight. |
 | `Khamarr's 4 extra HP from Aid are gone, now 48/48 HP` | Aid has ended, and Khamarr lost the hit points above the normal maximum. |
 | `Slig is killed` | The XP come on a line below. Some kills give none. |
 | `Fight over: 3 rounds, 4 kills; the party dealt 61 damage and took 19` | What the whole fight came to, spells too. Only hit points that were really lost count, and only foes count as kills. Lines such as `Seneca: 2 of 2 attacks hit, 30 dealt, 1 kill` tell each member's part. In the arena every wave has a summary. |
 | `Fight lost, with the whole party down: 2 rounds, 1 kill; the party dealt 12 damage and took 88` | The same for a fight the party lost. |
 | `XP for Slig (worth 270):` | The kills the XP is for, and what they are worth. `Slig x2 (worth 540)` is two of them. For a quest or a find the line is `XP gained:`. |
-| `  Gerakis +67 XP` | Each member's share, on a line of its own. |
+| `  Gerakis +67 XP` | The member's share of the experience points. Each member has a line. |
 | `  Dag +137 XP (+12 bonus: Fighter, STR 17)` | 12 of the 137 are the bonus for a high score, which goes to one of Dag's classes. The combat log in the game shows only `Dag +137 (+12 bonus)`. |
 | `  Mirch +105 XP (+5 bonus, Fighter: STR 18)` | Mirch is a Fighter/Thief, and only the Fighter earned the bonus. The combat log names the class at its Detail setting. The 105 goes into Mirch's one XP total, which the two classes share. |
 | `Lex's XP held at the cap: 374,999 (749,999 shared by 2 classes); 15 not counted` | Lex has reached the most XP that count. The last number is what was lost. |
@@ -261,7 +261,7 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Dice log attached.` | The log has begun. |
 | `Cilla's torch burns out.` | The light is gone. Take another if you need it. |
 | `Cilla takes the Ring of Protection +1 (+1 AC, +1 on saves) from the dead prisoner's body.` | Who has the ring now, and what it does. |
-| `Message: Long Sword is broken !` | A message of the game's own. |
+| `Message: Long Sword is broken !` | A message that the game shows. |
 | `Dreamwalker reads the scroll of Magic Missile: d100 = 37, needs 60 or less (INT 14) -> learnt` | A roll of 60 or less learns the spell. When a spell can't be learned at all, the line gives the reason. |
 | `Xan can't learn Armor from the scroll: not one of a Shinobi's spells (the scroll is kept)` | The spell isn't one for Xan's kit. The scroll stays. |
 | `Xan reads the scroll of Shield: read languages d100 = 70, needs 35 or less -> can't read it (the scroll is used up)` | Xan failed to read it, and the scroll is gone. |
@@ -269,7 +269,7 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Gerakis's chill arrows are put away in the backpack: only a Spellarcher readies them (24 arrows)` | Only a Spellarcher can use these arrows, so they are in the pack now. |
 | `Daaki adds one to the chill arrows in the quiver (1 of 24 now): a 1st-level slot used; ...` | A Spellarcher made an arrow. The line shows how many are in the stack and which slot it cost. |
 | `Daaki can't weave spell arrows in armour.` | Take the armour off first. |
-| `Gerakis specializes in the long sword and the gythka.` | The game's own party gets the mod's weapon specs, gear and kits. This is one of its lines. |
+| `Gerakis specializes in the long sword and the gythka.` | The ready-made party gets the mod's weapon specs, gear and kits. This line tells one of those changes. |
 | `Cermak is an Arcanist.` | The kit of one of that party. |
 | `Cilla knows Armor.` | A spell that one of that party starts with. |
 | `Gerakis's Leg Armor is now counted as worn (it had been counted as held, and gave no AC)` | An older version of the mod had stored it wrongly. Now it protects Gerakis. |
@@ -289,11 +289,11 @@ If an item vanishes in either game, the log warns you: `Obsidian Dagger is gone 
 
 ## In Wake of the Ravager
 
-[Wake of the Ravager](RAVAGER.md) has these lines of its own. The ones about Shattered Lands' story don't come there.
+These lines come only in [Wake of the Ravager](RAVAGER.md). The ones about Shattered Lands' story don't come there.
 
 | Line | Meaning |
 |---|---|
-| `Thy'rokh has a Grove Warden's AC: 1 better for every 3 druid levels.` | A kit's bonus for one of the game's own party. |
+| `Thy'rokh has a Grove Warden's AC: 1 better for every 3 druid levels.` | A kit's bonus for one of the ready-made party. |
 | `X starts with a gythka +1 for the weapon spec chosen, in place of the Longsword` | The first weapon is of the kind you [chose](WEAPON-SPECS.md) for this character. In Wake it is a +1. |
 | `X starts with leather armour in place of the Ring Armor: a Ravager wears light armour only` | The kit can't wear the usual armour, so X gets another. |
 | `Lex brings 454 ceramic pieces from Shattered Lands (the party's money: 1,810)` | Lex came from Shattered Lands with a share of the party's money. The brackets show the total. |
@@ -302,7 +302,7 @@ If an item vanishes in either game, the log warns you: `Obsidian Dagger is gone 
 | `Prismatic Spray strikes Draxan: 1d8 = 5, a blue ray: turned to stone, unless it saves` | The colour of the ray that hits, and what it does. One target can be hit by two rays. |
 | `Prismatic Spray blinds Terrannus too, 2d4 rounds: 7 hit dice, under 8 (no save)` | The spray also blinds creatures with fewer than 8 hit dice. |
 | `    Death Spell on Int. Devourer, an intellect devourer: d100 = 12, works on 25 or less -> it works` | The spell kills an intellect devourer only one time in four. |
-| `Y's saving throw vs Mass Charm from X (...): on X's side -> unaffected` | The spell leaves the caster's own side alone. |
+| `Y's saving throw vs Mass Charm from X (...): on X's side -> unaffected` | The spell leaves the caster's side alone. |
 | `    Int. Devourer can't touch Terrannus: Protection from Evil keeps an intellect devourer at bay` | The protection stops the creature's blow. |
 | `    Draxan's saving throw vs paralysis/poison/death: d20 = 7, needs 13 with the game's adjustments` | The log can't tell what this save is against. It shows the number on the sheet, so only a 1 or a 20 is certain. |
 | `    Power Word Stun: 2d4 = [3 + 3] = 6 rounds stunned (by its target's hit points: ...)` | The fewer hit points the target has, the longer it is stunned. |

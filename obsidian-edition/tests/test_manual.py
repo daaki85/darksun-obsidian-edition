@@ -247,7 +247,7 @@ class ManualPagesTests(unittest.TestCase):
         entries = re.findall(r"<(?:li|p)>(.*?)</(?:li|p)>", body, re.S)
         self.assertTrue(entries)
         # An entry holds for both games unless it names one, and it names it at its end.
-        self.assertIn("What it says holds for both games, unless the entry names one.", " ".join(page.split()))
+        self.assertIn("Everything on it is in both games, unless the entry names one.", " ".join(page.split()))
         self.assertTrue([line for line in entries if "only.</strong>" in line])
         for line in entries:
             self.assertNotIn("<strong>Both games.</strong>", line)
