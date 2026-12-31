@@ -1242,3 +1242,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-dark-rest-and-long-messages.md) | A paid night in Wake that goes fully dark, and the inventory's long messages whole, both games on Recompiled |
 | [2026-12-31](2026-12-31-i-key-and-one-point-cures.md) | I and U pressed while a saved game loads, in both games, and a cure of one point on a Constitution of 22 |
 | [2026-12-31](2026-12-31-creatures-by-the-book.md) | The Isles' harder creatures and Tyr's Great Feyr: how much of a level 8 party's hit points each fight takes, before and after tuning |
+| [2026-12-31](2026-12-31-bone-fence-shadows.md) | The shadows of the arena's bone fence, and of other maps' fences, rocks, cacti and crystals |

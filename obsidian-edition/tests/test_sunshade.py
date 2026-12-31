@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from dsloader import game, nighttint, sunshade  # noqa: E402
+from dsloader import game, icons, kalzith, nighttint, sunshade, tome  # noqa: E402
 
 CELLS = sunshade.COLS * sunshade.ROWS
 
@@ -63,9 +63,55 @@ class Sunshade(unittest.TestCase):
         self.assertIn(900, squares)
         self.assertNotIn(500, squares)
 
+    def test_things_on_plain_floor(self):
+        """A rock or a fence shuts its squares and is no wall: its floor lies open elsewhere. A shaded tile there is a wall's, and stays."""
+        region = 0x2A
+        dark = next(iter(sunshade.LIFTS[region]))
+        ways, tiles = bytearray(CELLS), bytearray([1]) * CELLS
+        ways[500], ways[900] = 192, 192
+        tiles[900:903] = bytes([2]) * 3
+        chunks = {("GMAP", region): bytes(ways), ("RMAP", region): bytes(tiles),
+                  **{("TILE", n): icons.encode([[dot] * 16 for _ in range(16)]) for n, dot in ((1, 7), (2, dark))}}
+        self.assertEqual(sunshade._things(region, chunks), {500})
+        end = sunshade.THINGS_ALSO[region][0]  # (a fence's end on a shaded floor)
+        tiles[end], ways[end] = 2, 192
+        self.assertEqual(sunshade._things(region, {**chunks, ("GMAP", region): bytes(ways), ("RMAP", region): bytes(tiles)}), {500, end})
+        self.assertEqual(sunshade._things(0x0D, chunks), frozenset())
+        part = parts(sunshade.table("sl", {region: chunks}, {region}, {}, {}))[2][region]
+        count, = struct.unpack_from("<H", part, CELLS // 8 + 512)
+        feet = {struct.unpack_from("<H", part, at)[0]: part[at + 2:at + 36] for at in range(CELLS // 8 + 514, CELLS // 8 + 514 + 36 * count, 36)}
+        self.assertTrue(any(feet[900]))
+        self.assertEqual(feet[500], bytes(34))  # (named, with no foot: the program else takes it for a wall's top)
+
+    def test_moved_pictures(self):
+        """The crystals' pictures under the numbers the Loader's copy has them by."""
+        moved = {**{kalzith.SCROLL_OBJECT + k: kalzith.MOVED_ICONS + k for k in range(6)}, **{book.object: book.moved for book in tome.BOOKS}}
+        self.assertLessEqual(sunshade.MOVED.items(), moved.items())
+        named = {*sunshade.CASTS["sl"], *(picture for of, _ in sunshade.SHADES for picture in of)}
+        self.assertEqual(named & moved.keys(), sunshade.MOVED.keys())
+        self.assertFalse(sunshade.CASTS["sl"].keys() & moved.keys())
+
+    def test_shade_in_pictures(self):
+        """The end of Shattered Lands' file: each picture with shade drawn in, and the shade's numbers. The sequel's has none."""
+        data = sunshade.table("sl", {}, (), {}, {})
+        self.assertEqual(data[-8:-4], b"BARE")
+        at, = struct.unpack("<I", data[-4:])
+        sets, = struct.unpack_from("<H", data, at)
+        numbers = [int.from_bytes(data[at + 2 + 32 * i:at + 34 + 32 * i], "little") for i in range(sets)]
+        at += 2 + 32 * sets
+        count, = struct.unpack_from("<H", data, at)
+        self.assertEqual(at + 2 + 3 * count, len(data) - 8)
+        found = dict(struct.unpack_from("<HB", data, at + 2 + 3 * i) for i in range(count))
+        self.assertEqual(len(found), sum(len(pictures) for pictures, _ in sunshade.SHADES))  # (no picture twice)
+        for pictures, shade in sunshade.SHADES:
+            for picture in pictures:
+                self.assertEqual({n for n in range(256) if numbers[found[sunshade.MOVED.get(picture, picture)]] >> n & 1}, shade)
+        self.assertNotIn(b"BARE", sunshade.table("wotr", {}, (), {}, {}))
+
     def test_no_picture_twice(self):
         for stands, bulky in ((sunshade.SL_STANDS, sunshade.SL_BULKY), (sunshade.WOTR_STANDS, sunshade.WOTR_BULKY)):
             self.assertFalse(stands & bulky)
+        self.assertFalse(sunshade.SL_PALES & (sunshade.SL_STANDS | sunshade.SL_BULKY))
 
     def test_written_or_taken_away(self):
         """No maps to read: a file with none. One that can't be read: no file, not a stopped start."""

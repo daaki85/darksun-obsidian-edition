@@ -7,6 +7,7 @@ maps, which pictures cast a shadow. The program takes the painted shade off and 
 import json
 import os
 import struct
+from collections import Counter
 from typing import Dict, FrozenSet, Iterable, Optional, Tuple
 
 from . import files, game, gff, stealth
@@ -14,9 +15,9 @@ from . import files, game, gff, stealth
 FILES = {"sl": "SUNSHADE.DAT", "wotr": "SUNSHAD2.DAT"}
 MAGIC = b"SUNSHD1\0"
 COLS, ROWS, SQ = stealth.MAP_WIDTH, stealth.MAP_HEIGHT, 16
-STANDS, BULKY = 1, 2  # a thing on one foot (a tree, a pillar), or one as deep as it is wide (a tent, a boulder)
+STANDS, BULKY, PALES = 1, 2, 3  # a thing on one foot (a tree, a pillar), one as deep as it is wide (a tent, a boulder), a fence up the screen
 FACE, SIDE = 1, 2  # a wall seen from the front, or one that runs up the screen
-ANYWHERE, WITHIN = 1, 2  # where a color is shade: wherever it is, or only where the walls shade the ground at 15:00
+ANYWHERE, WITHIN, SQUARE = 1, 2, 3  # where a color is shade: wherever it is, only where the walls shade the ground at 15:00, or there and in squares full of it
 
 
 def span(*parts) -> FrozenSet[int]:
@@ -25,18 +26,40 @@ def span(*parts) -> FrozenSet[int]:
 
 
 # The pictures (BMP) that cast a shadow, by game. Left out: what lies flat (rugs, pools, corpses), what hangs on a wall, cliffs, the wagons
-# and all whose shade is part of the picture, and Shattered Lands' own shadows (467, 11, 1439, 452, 982).
+# and Shattered Lands' own shadows (SHADES).
 SL_STANDS = span(12, 15, 23, 42, 116, 205, 238, (241, 245), (248, 254), 332, 336, (340, 342), 353, 356, 451, 466, (468, 470), 496, 497, 915,
                  933, 937, 959, (963, 968), 979, 983, 990, 1001, 1025, 1061, 1076, 1414, 1441, 1442, 1452, 1463, 1500, 1514, (1516, 1518), 1520,
-                 1529, 1533, 1535, 1833, 1865, 1869, 1871, 1872, (1874, 1876))
+                 1529, 1533, 1535, 1833, (1872, 1876))
 SL_BULKY = span(13, 25, 26, 36, 45, 50, 52, 117, 174, 215, 219, 224, 235, 236, 256, 257, 262, 264, 278, 333, 334, 367, 373, 386, 396, 455,
                 457, 607, 618, 625, 626, 629, 634, 647, 672, 674, 1074, 1416, 1418, 1419, 1422, 1444, 1446, 1450, 1454, 1457, 1458, (1465, 1467),
-                1534, 2418)
+                1382, 1389, 1390, 1393, 1534, 1864, (1878, 1880), 1895, 1897, 1902, 2418)
+SL_PALES = span(1865, 1869, 1871)
 WOTR_STANDS = span(149, 150, (219, 227), 234, 235, 450, 612, 614, 616, (2372, 2374), 2745, 2746, 2750, 2751, 2753, 2754, 2757, 2898)
 WOTR_BULKY = span(455, 532, 533, 563, 564, 623, 916, (2348, 2350), 2353, (2355, 2358), (2363, 2367), 2609, (2935, 2937), (2939, 2947), (2949, 2959),
                   (3193, 3202), (3554, 3559))
-CASTS = {"sl": {**dict.fromkeys(SL_STANDS, STANDS), **dict.fromkeys(SL_BULKY, BULKY)},
+# Pictures the Loader's items took the numbers of, and where its copy of the games' files has them now (kalzith.MOVED_ICONS, tome.BOOKS).
+MOVED = {1441: 2441, 1442: 2442, 1444: 2444, 1445: 2445, 1446: 2552, 1447: 2766}
+CASTS = {"sl": {**dict.fromkeys(SL_STANDS, STANDS), **dict.fromkeys(SL_BULKY, BULKY), **dict.fromkeys(SL_PALES, PALES)},
          "wotr": {**dict.fromkeys(WOTR_STANDS, STANDS), **dict.fromkeys(WOTR_BULKY, BULKY)}}
+CASTS["sl"] = {MOVED.get(picture, picture): how for picture, how in CASTS["sl"].items()}
+
+# Shade its artists drew into Shattered Lands' pictures, or as a picture of its own, by the numbers of the ground it has: (pictures, numbers).
+# The program takes these dots out and shows the ground. The sequel's pictures have none. (The pale tree's, 1452, stays: its crown has the same.)
+SHADES = (
+    (span(11, 115), span((88, 97))),
+    (span((241, 245), (248, 254)), span((88, 97))),
+    (span(332, 333, 334, 336, (340, 342)), span((97, 101))),
+    (span(337, 451, 455, 457, (466, 470), 960, 991), span((96, 108))),
+    (span(915, 933, 937, 1382, 1389, 1390, 1393, 1414, 1416, 1418, 1422), span((80, 84))),
+    (span(916, 934, 1405, 1415), span((80, 85), 207)),
+    (span((962, 969), 979, (982, 985), 1001, 1025, 1061, 1076), span((88, 106), 194, 233)),
+    (span(959), span((97, 107))),
+    (span(452, 1439, 1441, 1442, (1444, 1447), 1450, 1454, 1455, 1457, 1458), span((96, 108))),
+    (span(1463, (1465, 1467)), span((102, 108))),
+    (span((1514, 1520), 1533, 1535), span((80, 92), 138)),
+    (span(1861, 1864, 1865, 1869, (1871, 1874), 1876, (1878, 1880), 1895, 1897, 1900, 1902), span((103, 107), 130, 131)),
+    (span(1875), span((103, 107), 130, 131, 144)),
+)
 
 # The sequel's walls are pictures: the objects of its maps under the sky (playtest/wallshade.py works its helper's shade out from them).
 WALL_FACES = {0x01: span((9161, 9164), 9189, (9194, 9197), 9199, (9202, 9207)),
@@ -59,10 +82,16 @@ LIFTS: Dict[int, Dict[int, Tuple[int, int]]] = {
            101: (104, WITHIN), 102: (105, WITHIN)},
     0x1F: {209: (58, WITHIN), 58: (59, WITHIN), 194: (60, WITHIN), 206: (61, WITHIN)},
     0x29: {97: (101, WITHIN), 98: (102, WITHIN), 99: (103, WITHIN), 100: (105, WITHIN)},
-    0x2A: {130: (106, WITHIN), 103: (107, WITHIN), 104: (108, WITHIN), 105: (109, WITHIN), 88: (91, WITHIN), 81: (83, WITHIN)},
+    0x2A: {130: (106, SQUARE), 103: (107, SQUARE), 104: (108, SQUARE), 105: (109, SQUARE), 88: (91, WITHIN), 81: (83, WITHIN)},
 }
 # Squares its map of ways shuts that no wall stands on: the edge of the void, by its ground pictures.
 NO_WALL = {0x0D: {1, 3, 5, 7, 12, 15, 17, 32, 141, 142, 143}}
+# Maps where a shut square of plain, lit floor has a thing on it (a rock, the arena's bones, furniture) and no wall; but for these squares, a wall's picture.
+THINGS_SHUT = {0x0B: (), 0x1F: (), 0x29: tuple(y * COLS + x for y in range(50, 54) for x in (6, 7)), 0x2A: ()}
+# Squares more of the same, whose floor is shaded: the ends of the arena's bone fences, beside its gallery.
+THINGS_ALSO = {0x2A: tuple(11 * COLS + x for x in (20, 40, 41))}
+# Squares a wall stands on that the map of ways has as something to be shot over: the foot of the arena's gallery, on both sides of its gate.
+WALL_ALSO = {0x2A: tuple(10 * COLS + x for x in (*range(20, 29), *range(32, 41)))}
 NO_MAP = 0xFF  # (a store of pictures in both games, not a place)
 
 RECORD_AT, RECORD_SIZE, RECORD_MARK = 0xFFFE8, 8, b"SUN1"
@@ -89,6 +118,26 @@ def sky(region: int, tiles: bytes, outdoors: Iterable[int], indoor_tiles: Dict[i
     return out
 
 
+def _things(region: int, chunks) -> FrozenSet[int]:
+    """The squares THINGS_SHUT speaks of: their tile lies on open ground more than twice as often, and is not shaded."""
+    if region not in THINGS_SHUT:
+        return frozenset()
+    from . import areashadows
+    ways, tiles = chunks["GMAP", region], chunks["RMAP", region]
+    is_open, shut = (Counter(tile for way, tile in zip(ways, tiles) if (way < 192) == want) for want in (True, False))
+    plain = {tile for tile in shut if is_open[tile] > 2 * shut[tile] and ("TILE", tile) in chunks
+             and sum(dot in LIFTS[region] for row in areashadows.pixels(chunks["TILE", tile]) for dot in row) < .3 * SQ * SQ}
+    also = THINGS_ALSO.get(region, ())
+    return frozenset(i for i, (way, tile) in enumerate(zip(ways, tiles)) if way >= 192 and (tile in plain or i in also)) - {*THINGS_SHUT[region]}
+
+
+def _shades() -> bytes:
+    """SHADES as the end of the file has it, but for where it begins."""
+    sets = [sum(1 << n for n in numbers).to_bytes(32, "little") for _, numbers in SHADES]
+    pictures = sorted((MOVED.get(picture, picture), i) for i, (of, _) in enumerate(SHADES) for picture in of)
+    return struct.pack("<H", len(sets)) + b"".join(sets) + struct.pack("<H", len(pictures)) + b"".join(struct.pack("<HB", *p) for p in pictures)
+
+
 def _area(region: int, chunks, open_sky: bytearray) -> bytes:
     bits = bytes(sum(open_sky[i + k] << k for k in range(8)) for i in range(0, COLS * ROWS, 8))
     to, where, feet = bytearray(256), bytearray(256), b""
@@ -98,9 +147,13 @@ def _area(region: int, chunks, open_sky: bytearray) -> bytes:
             to[dark], where[dark] = lit, how
         height = 4 * SQ if region in areashadows.TALL else 2 * SQ
         shut = NO_WALL.get(region, ())
-        ways = [0 if tile in shut else way for way, tile in zip(chunks["GMAP", region], chunks["RMAP", region])]
+        things = _things(region, chunks)
+        ways = [0 if tile in shut or i in things else way for i, (way, tile) in enumerate(zip(chunks["GMAP", region], chunks["RMAP", region]))]
+        for i in WALL_ALSO.get(region, ()):
+            ways[i] = 192
         feet = b"".join(struct.pack("<HBx", i, height) + mask.to_bytes(32, "little")
                         for i, mask in areashadows.feet(ways, {}, region)[0].items())
+        feet += b"".join(struct.pack("<HBx", i, 0) + bytes(32) for i in sorted(things))  # (no foot: else the program has the square for a wall's top, out of all shade)
     return bits + to + where + struct.pack("<H", len(feet) // 36) + feet
 
 
@@ -130,7 +183,8 @@ def table(kind: str, regions: Dict[int, dict], outdoors, indoor_tiles, buildings
     for region, part in sorted(areas.items()):
         out += struct.pack("<HxxI", region, at)
         at += len(part)
-    return out + b"".join(areas[region] for region in sorted(areas))
+    out += b"".join(areas[region] for region in sorted(areas))
+    return out + _shades() + b"BARE" + struct.pack("<I", len(out)) if kind == "sl" else out
 
 
 def write(kind: str, game_dir: str, folder: str) -> None:
