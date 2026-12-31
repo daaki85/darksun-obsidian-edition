@@ -100,7 +100,7 @@ def race_name(race: int) -> str:
 def size_text(c: Creature) -> str:
     """The size's letter (the intro gives their words), and " ?" for the mod's guess."""
     letter = sizes.size(c.name, c.race)
-    unsure = c.race in sizes.UNSURE_RACES if is_person(c) else c.name in sizes.UNSURE
+    unsure = not is_person(c) and c.name in sizes.UNSURE
     return f"{letter}{' ?' if unsure else ''}"
 
 
@@ -319,13 +319,12 @@ def rav_slugs(rows: List[RavCreature]) -> Dict[int, str]:
 
 def rav_size_text(c: RavCreature) -> str:
     """The size's letter by the sequel's table (sizes.RAV_NAMES: people by race, the rest by name, else
-    man-sized), and " ?" for the mod's guess (sizes.RAV_UNSURE, a thri-kreen, and any name the table lacks)."""
+    man-sized), and " ?" for the mod's guess (any name the table lacks)."""
     from . import sizes
     people = 1 <= c.race <= 8
     if not people and c.name in sizes.RAV_NAMES:
-        return sizes.RAV_NAMES[c.name] + (" ?" if c.name in sizes.RAV_UNSURE else "")
-    letter = sizes.RACES.get(c.race, "M")
-    return letter + (" ?" if (c.race in sizes.UNSURE_RACES if people else True) else "")
+        return sizes.RAV_NAMES[c.name]
+    return sizes.RACES[c.race] if people else "M ?"
 
 
 def rav_tangle(c: RavCreature) -> str:
