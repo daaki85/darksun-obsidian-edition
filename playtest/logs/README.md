@@ -1246,5 +1246,6 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-31](2026-12-31-bone-fence-shadows.md) | The shadows of the arena's bone fence, and of other maps' fences, rocks, cacti and crystals |
 | [2026-12-31](2026-12-31-pictures-for-3-0-6.md) | Every picture players see beside 3.0.6 and Recompiled 0.3.6: 34 taken again |
 | [2026-12-31](2026-12-31-page-keys-and-wasd.md) | J, C, O and K for the pages of the mod, and W, A, S and D to walk, both games on both programs |
+| [2026-12-31](2026-12-31-night-light-playtest.md) | An hour walking in Teaquetzl and Tyr, measuring frame rates, moving shadows and lanterns |
 | [2026-12-31](2026-12-31-class-proficiencies.md) | What gladiators, rangers, thieves and fighters learn by level: nine whole fights in both games, then Codex's nine finds mended and played |
 | [2026-12-31](2026-12-31-psionicist-proficiencies.md) | What psionicists learn by level: rests, PSP over the most, five powers with more dice, saves and loads, both games |

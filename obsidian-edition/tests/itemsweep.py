@@ -121,7 +121,7 @@ def wanted(games, rec, typ, name):
     if first <= power < first + 6:
         return out + ([(("STR", "DEX", "CON", "INT", "WIS", "CHA")[power - first], str(charges))] if charges else [])
     if power == (0x146 if sequel else 249):
-        return out + [(None, "all psionic strength back")]
+        return out + [(None, "all your psionic strength back")]
     if sequel and power == 0x147:
         return out + ([("Movement", "")] if charges else [])
     if sequel and typ[9] == 0 and power in (317, 318):

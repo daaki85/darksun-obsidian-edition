@@ -20,7 +20,8 @@ Under test: branch `claude/psionicist-proficiencies`, on top of [the other class
 | A level 9 gladiator dropped at VIEW CHARACTER, then a fight | No line of its checks | Not played again: the same code |
 | A rest, a quick save, then the switch off (after Codex's full review) | 60 of 50 PSP and the focus become 50 and none; on again gives nothing back | The same |
 | That save loaded with the switch off, then with it on | Off: 50 PSP, no focus. On: 60 PSP and the focus | The same |
-| Rejuvenation after a fight, with the changed end of a fight | 18 PSP back | Not played again: the same code |
+| Rejuvenation after a fight, with the changed end of a fight | 18 PSP back | 18 PSP back; a failed roll gives none |
+| Two arena waves one after the other (`arena-celgor-user`) | One roll and 18 PSP back for each of two psionicists after each wave | Has no arena of this kind |
 
 A most of 60 PSP on the sheet for a member given scores of 25 is the game's sum at its level-up check, not this.
 
@@ -35,6 +36,8 @@ A most of 60 PSP on the sheet for a member given scores of 25 is the game's sum 
 
 - The sequel's Alliance house (`startat.py --rav 51 8 63`) has a fire pit to rest at: the look pointer on it at game 150,96, then key 1. A 480-row
   picture has 2.4 rows for each of the game's, so a y read off it is divided by 2.4, not 2.
+- `arena-celgor-user`: its first bout began after about two minutes of clicks south at 160,165 with the panel hidden and the leader alone (6).
+  With the panel up those clicks land on it. A first try, made with the party remade before the walk, didn't start the bout in four minutes.
 - `profdice.py` keeps quick saves when `quick_save` is on, so the switch (`$WORK/profoff`) can be tried across a real save and load.
 
 ## Dark Sun Recompiled, before its lists were made

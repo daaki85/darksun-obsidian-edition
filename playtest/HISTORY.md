@@ -288,6 +288,13 @@ apart (2026-11-18, logs/2026-11-18-item-glows.md).
 
 ## Frame rate measurements
 
+- 2026-12-31, [wide view and lanterns](logs/2026-12-31-night-light-playtest.md). Both helpers matched
+  fresh assemblies. On Wake, `ravtail.py` marked two ranges DIFFERENT. On the first Tyr pass the changes
+  between `ns_cmp_table` and `rav_slots` were the live night coordinates, light count, centres and stamp kind.
+  Those between `rav_xp` and `tail_mid` were in `shape_rows`. Compare the changed bytes with the symbol
+  map before concluding that the game has the wrong helper. On Shattered Lands the live data after
+  `label_put` and the expanded item tables gave the known warnings.
+
 Before 2026-11-08 `framerate.py` averaged the walking speed over the whole run (the waits at a
 target included), so every setting read 64 to 66 map units a second; it counts only while walking
 since.

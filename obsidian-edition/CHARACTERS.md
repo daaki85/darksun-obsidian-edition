@@ -1,7 +1,7 @@
 # Obsidian Edition: characters
 
-This page is about the people you play: how to make them, what each class can do, and how they grow. It holds for **Shattered Lands**
-and for **Wake of the Ravager**, and says where the two differ.
+This page is about the people you play: how to make them, what each class can do, and how they grow. It covers **Shattered Lands**
+and **Wake of the Ravager**, and says where the two differ.
 
 ## Contents
 
@@ -10,7 +10,7 @@ and for **Wake of the Ravager**, and says where the two differ.
   - [Races](#races)
   - [Ages](#ages)
   - [More than one class](#more-than-one-class)
-  - [On the creation screen](#on-the-creation-screen), [the game's own party](#the-games-own-party)
+  - [On the creation screen](#on-the-creation-screen), [the ready-made party](#the-ready-made-party)
 - [The classes](#the-classes)
   - [What each class may use](#what-each-class-may-use)
   - [Proficiencies](#proficiencies)
@@ -28,7 +28,7 @@ and for **Wake of the Ravager**, and says where the two differ.
 
 ## Making a party
 
-For a quick start, choose **START GAME** with no characters. You'll get [four ready-made adventurers](#the-games-own-party).
+For a quick start, choose **START GAME** with no characters. You'll get [four ready-made adventurers](#the-ready-made-party).
 
 To make your own, choose **CREATE CHARACTERS**. Right-click an empty slot and choose **NEW**.
 You have room for one to four people. A **class** is a job. Here's one way to cover five jobs with four people:
@@ -82,9 +82,9 @@ again, and press **RECALL** if you liked the stored one better. Changing the rac
 
 ![Store and recall a roll](docs/creation-store-recall.png)
 
-**Shops** go by your leader's CHA, so put somebody with charm in front. They take 5% off at CHA 18 and 5% more for each point
-above it. On a [festival day](PLAYING-WITH-THE-MOD.md#festivals) they take off 10% more. The most is 40%. In Wake of the
-Ravager some shopkeepers have a discount of their own on top. When you sell, you get 60% of an item's price. A shop keeps the
+**A shop's prices** depend on your leader's CHA, so put somebody with charm in front. You pay 5% less at CHA 18, and another 5% less for
+each point above it. A [festival day](PLAYING-WITH-THE-MOD.md#festivals) takes off another 10%. The most that a shop takes off is 40%. In Wake of the
+Ravager some shopkeepers also lower the price for people they have a reason to like. When you sell, you get 60% of an item's price. A shop keeps the
 magic items you sell and the Eternal Light Coin, so you can buy those back. Anything else you sell is gone.
 
 ### Races
@@ -267,12 +267,12 @@ A ranger's species enemy always comes after it. A diamond on a button means that
 made, and another click starts them over. **EDIT** on a finished character keeps the powers if race, classes, kit and discipline
 stay the same.
 
-![The screen for making characters, in the game's own picture and in Dark Sun Recompiled's wide view](docs/wide-creation-sl.png)
+![The screen for making characters, in the original 4:3 picture and in Dark Sun Recompiled's wide view](docs/wide-creation-sl.png)
 
-### The game's own party
+### The ready-made party
 
-**START GAME** with no party of your own gives you Shattered Lands' four adventurers. The mod adds weapon specs, gear and kits to them.
-Wake of the Ravager gives you [four other adventurers](RAVAGER.md#the-sequels-own-party).
+If you choose **START GAME** before you have made a party, you play Shattered Lands' four ready-made adventurers. The mod adds weapon specs, gear and kits to them.
+In Wake of the Ravager you get [four other adventurers](RAVAGER.md#the-sequels-ready-made-party).
 
 - **Gerakis** is a half-giant gladiator. He holds a bone gythka in his right hand and a long sword in his left, and he has weapon specs for both. He also gets leather armour for the chest and legs, a sling, and Wild Fighting, as [a Wild Fury](KITS.md#wild-fury) has it.
 - **K'ratchek** is a thri-kreen fighter, druid and psionicist, with a weapon spec for the chatkcha. Her spells and powers work like [a Wasteland Seer's](KITS.md#wasteland-seer).
@@ -290,7 +290,7 @@ Under each class's name stand its [hit die](#hit-points), its [prime requisites]
 Each class has a table of its levels. **XP** is the total you need to reach the level, and [THAC0](#thac0-by-level) is before STR, DEX,
 weapons and magic. **Attacks** are those in one round, and 3/2 means three attacks in two rounds. A **chosen weapon** is one that you have
 [a weapon spec or weapon expertise](WEAPON-SPECS.md) for. When your saves get better, you [resist](PLAYER-GUIDE.md#saving-throws) some or all dangers more often. The highest levels
-are for a character with one class. With two or three classes [they are lower](#xp-stops-at-the-cap), and each class goes by the level it
+are for a character with one class. With two or three classes [they are lower](#xp-stops-at-the-cap), and each class has the abilities of the level that it
 has reached.
 
 ### What each class may use
@@ -645,7 +645,7 @@ Only Wake of the Ravager has these levels:
 | 28 | 5,200,000 | 11 | ×5 | |
 
 Backstab shows how many times [the weapon's dice](PLAYER-GUIDE.md#from-behind-and-backstabs) count. From thief level 21 you learn one
-[illusion](MAGIC.md#spell-slots), a wizard spell, at each new level. A Shinobi, and a thief who is also a preserver, have rules of their own there.
+[illusion](MAGIC.md#spell-slots), a wizard spell, at each new level. For a Shinobi, and for a thief who is also a preserver, the rules are different.
 
 More: [pockets, traps and locks](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), [backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs),
 [hiding](PLAYER-GUIDE.md#hiding-in-shadows), [seeing in the dark](PLAYER-GUIDE.md#hitting), [thief kits](KITS.md#thief-kits).

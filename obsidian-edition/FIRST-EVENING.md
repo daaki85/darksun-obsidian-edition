@@ -11,7 +11,7 @@ fight, your first rest and your first save. It takes about an hour. It gives awa
 
 ## 1. Press START GAME
 
-With no party made, **START GAME** gives you the game's own four. They will do for a first game.
+If you haven't made a party, **START GAME** gives you four ready-made characters. They will do for a first game.
 
 | | Who they are | What they do best |
 |---|---|---|
@@ -20,7 +20,7 @@ With no party made, **START GAME** gives you the game's own four. They will do f
 | **K'ratchek** | a thri-kreen, a mantis as tall as a man | throws her weapon from a distance |
 | **Cilla** | an elf: wizard, druid and thief | heals the others; keep her at the back |
 
-To play people of your own, see [making your own four](#making-your-own-four).
+To play characters that you make yourself, see [making your own four](#making-your-own-four).
 
 ## 2. Walk into the arena
 
@@ -98,7 +98,7 @@ another try.
 - **Kurzak calls you up again** soon after a rest. That fight is harder, so go up healed.
 - **The people you beat leave their gear.** Click a body with the eye, and press **T** to take everything.
 - **To put something on**, press **I** and click the thing. Then click the face of whoever is to wear it, and a place that lights up. If only
-  the backpack lights up, they can't wear it. The game's own four can wear little.
+  the backpack lights up, they can't wear it. The four ready-made characters can wear little.
 - **Talk to everyone in the pens.** Click somebody with the eye, then the lips in the box that opens. Somebody there knows a way out.
 - **A word you don't know?** Look in the [glossary](PLAYER-GUIDE.md#glossary). There are answers to
   [common questions](PLAYER-GUIDE.md#common-questions) too.
@@ -113,7 +113,7 @@ On the title menu choose **CREATE CHARACTERS**. The party has four empty places.
 4. The list under the classes has several pages, and its last line turns to the next. Pick a discipline there, which is what the character's
    mind can do. A cleric, a druid or a ranger also picks an element.
 5. Click the die for other scores, as often as you like.
-6. Click the name and type your own.
+6. Click the name and type another.
 7. Click **DONE**. It stays dim while a pick is missing. Windows then open for what is left to choose, such as spells. A right-click on a
    picture tells what it is.
 
@@ -136,11 +136,11 @@ When all four stand there, close the window with the arch at its lower right, an
 
 ## If you start with Wake of the Ravager
 
-**Spoilers** for the opening of Wake follow. Its first fight comes within a minute, against four Draxans, who can kill the game's own four. Win it with spells:
+**Spoilers** for the opening of Wake follow. Its first fight comes within a minute, against four Draxans, who can kill the four ready-made characters. Win it with spells:
 
 1. Press **START GAME**. A click skips the story. A girl talks to you, and any answer will do.
 2. Four enemies come out of the house on the left. On **Ar'Anda's** turn press **U**, press **LEVEL** twice for the 3rd
-   level, and click **Fireball**. A ring of dots shows how far the fire reaches. Put the enemies inside it and your own
+   level, and click **Fireball**. A ring of dots shows how far the fire reaches. Put the enemies inside it and your
    people outside, then click.
 
    ![Fireball: the ring of dots round the enemies, with the party outside it](docs/first-evening-fireball.png)

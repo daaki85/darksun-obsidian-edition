@@ -222,6 +222,26 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
 
 ## Frame rate and cycles (framerate.py)
 
+**Wide view on Recompiled** ([hour of walking, both games](logs/2026-12-31-night-light-playtest.md)).
+Read both counts on F12. The window can show the pointer and camera again without a new game picture.
+For timings take a timestamp after each `game_present` in `runtime/host.c`, with `pictures`, `g_game_pictures`,
+`showing_wide` and `wide_zoom_get()` (12 means 3×). Take differences within the walk only. Near the end of
+`redraw` in `runtime/wide.c` record the elapsed time, the part around `light_world`, the number of sources at
+`shed_lights`, and the time in `cast_sun` since the previous draw. The lighting time is already in the redraw.
+`DS_WIDE_LIGHT=0` also drops moving shadows and relief. For the separate checks set only `DS_WIDE_SUN=0`
+or only `DS_WIDE_RELIEF=0`. Check `sun.on` and `sheet->has_relief` in play. With moving shadows off,
+`sun.minute` stays at zero. Read the game's clock instead.
+
+- Teaquetzl from `selling-junk-celgor`, `startat.py 0x0B 22 33`. Walk north and south at x 360, reversing at
+  y 552 and 744. The two wall torches are in reach of the wide view by night. In Tyr from
+  `ravager-after-ambush` walk at x 1240, reversing at y 1240 and 1448. Use held arrow keys, release before
+  reversing and allow for another step. Read the leader's feet as `startat.py` does. In Tyr the leader is
+  member 2, so give that member the single lantern (`lightprobe.py 0 0 2 0`). In Teaquetzl use `2 0 0 0`.
+  For the four together use `2 2 2 2`. Those light the picture alone. Disable both kinds of save first.
+- After setting the time allow about 20 s for a new hour, check the picture, then measure. Keep any
+  screenshot outside the walk. A test across sunset can start the clock at 17:59:16, walk 15 s, then
+  measure another 65 s. Check for the actual quarter change before attributing a hitch to it.
+
 `python3 framerate.py 20` walks the party back and forth (screen 40,104 to 280,104, a click every
 3 s) for 20 s, out of a fight, and prints: the frames shown a second (DSCLOG's flip_count); those
 steady pace left undrawn (pace_skipped); the steps run and lost (pace_ran, pace_lost: steady pace on
