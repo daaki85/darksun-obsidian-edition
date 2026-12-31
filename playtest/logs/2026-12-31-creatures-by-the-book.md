@@ -88,6 +88,8 @@ at 1920x1080, 15 pictures a second, 45 seconds each, on their maps (230 hit poin
   belly, or it was lost on the tunnel's grey stones.
 - **The red horror's shadow jumped** in its first seconds on Recompiled: the program lent it the shadow of the known picture nearest in number,
   a front view's under a creature standing sideways. It lends the one nearest in size now (`runtime/wide_shadows.h` there).
+- **The yard's red horror comes only with `n185=0`** and a walk west over column 82: from (88, 65), clicks at 700 and then 560, 420. With its
+  bit set nobody is there.
 - **Where to film**: silt spawn, Curse Ruins from (47, 60) with a walk west; red horror, there from (88, 65), east, with a click at 780, 400; black horrors, there from
   (60, 65); white horror, Giants' Isle from (101, 38), east; razorwing, Cliff from (62, 46), east, by night (`gameclock.py 11` once the
   fight has begun); obsidian golem, Draj's pyramid from (58, 44), south; wall-walkers, Collapsed Tunnel from (33, 52).
