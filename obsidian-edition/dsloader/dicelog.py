@@ -717,6 +717,7 @@ class DiceLog:
         self._dice_at: Dict[Tuple[int, ...], float] = {}  # (when each was last added to: DICE_GAP)
         self._pending: List[PendingDice] = []
         self._held_cure: Optional[PendingCure] = None
+        self._cure_due: Optional[Tuple[int, float]] = None  # (what a cure's dice gave, and when: not yet seen in anyone's HP)
         self._held_force: Optional[HeldForce] = None  # (a Project Force's save, waiting for the target's AC)
         self._out_cold: Dict[int, bool] = {}  # creature index -> Out Cold when last looked at
         self._psp: Dict[int, int] = {}  # party member -> PSP when last looked at
@@ -1069,7 +1070,7 @@ class DiceLog:
 
     def _forget_partial_rolls(self) -> None:
         """Drop partial dice, saves and initiative when attaching or losing entries from the ring."""
-        self._held_cure = self._held_force = None
+        self._held_cure = self._held_force = self._cure_due = None
         self._dice.clear()
         self._dice_at.clear()
         self._save_rolls.clear()
@@ -3218,6 +3219,18 @@ class DiceLog:
         seconds, at = self._jump
         return seconds // ((26 - min(con, 25)) * 600) + 1 if con >= REGENERATES and now - at <= JUMP_TOLD else 0
 
+    def _cured(self, gained: int, short: Optional[int], now: float) -> bool:
+        """Whether a gain of GAINED HP by someone who was SHORT of the most (None: not known) is the cure just cast: its
+        dice's sum, or all that was missing (a Cure Light Wounds that rolled 1 read "regenerates 1 HP (CON 22)", issue
+        2015). Each cure is seen once: the next hit point is the CON's."""
+        if self._cure_due is None:
+            return False
+        healed, at = self._cure_due
+        if now - at > SPELL_WINDOW or gained != (healed if short is None else min(healed, short)):
+            return False
+        self._cure_due = None
+        return True
+
     def hp_changes(self, now: float) -> List[str]:
         """Every combatant's HP going down or up, with what's left (the game never shows a
         monster's HP). Put down to a spell while one is being cast (the damage after saves,
@@ -3355,6 +3368,7 @@ class DiceLog:
                 self._hits.pop(index, None)  # (hits waiting on the old record's HP: none of the new one's)
                 continue
             changed_by = hp - before
+            cured = self._cured(changed_by, most - before if most and most > 0 else None, now)
             if hp <= 0 < before:  # (a last blow is the whole of what it did, as the game's burst has it, not what was left)
                 changed_by = -self._last_blow(index, before - hp)
             self._float_hp(combatant, changed_by, not changed and not up and not self._rest_cures.get(combatant)
@@ -3398,7 +3412,7 @@ class DiceLog:
                 by = self._thing_casts(spell_id)
                 out.append(f"  {who} takes {before - hp - hit} from {by}{spell_name}{halved}{rest}{out_cold}{also}, {left}")
             elif before > 0 and hp - before == 1 and rec[game.CREATURE_ABILITIES + 2] >= REGENERATES \
-                    and not self._rest_cures.get(combatant):  # (from 0: raised or woken; at rest: a cure's 1)
+                    and not self._rest_cures.get(combatant) and not cured:  # (from 0: raised or woken; at rest: a cure's 1)
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
                 out.append(f"  {who} regenerates 1 HP (CON {con}), {left}")
@@ -5519,6 +5533,7 @@ class DiceLog:
                             or kits.cure_die(k, spell)), 0) if caster is not None else 0
                 out = self.flush(now, force=True)
                 extra = kits.cure_die(kid, spell)
+                self._cure_due = sum(faces) + handler + (1 if extra else kits.cure_bonus(kid, spell, outdoors)), now
                 if extra:
                     self._held_cure = PendingCure(e, f"{line} + 1d{extra} {kits.name(kid)}", extra, now)
                     return out

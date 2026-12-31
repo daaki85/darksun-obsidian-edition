@@ -139,7 +139,7 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   item that still has fewer than three: Shattered Lands' spell scrolls, 15 magic fruits, six psionic rings and two Helms +1, the sequel's one-use
   scrolls, 15 fruits and a potion, and six of the areas' own items (`areaitems.shining`). Scrolls shine blue at the ends of their rods, as the
   sequel's spell scrolls do; psionic rings violet; the rest in the color nearest their own, and a fruit both games have alike in both. Nothing a plain item shows changes: the spell scrolls and the Helm +1, whose pictures plain letters and
-  a plain Helm share, get copies (pictures 2970 and 2971). An area's item shines only if it is magic, so the Old Metal Helm keeps its secret, though it is drawn as Grey's Scale's
+  a plain Helm share, get copies (pictures 2970 and 2971). Celgor's six scrolls have no record in the objects file, so `stillshine.CELGORS` names their objects. An area's item shines only if it is magic, so the Old Metal Helm keeps its secret, though it is drawn as Grey's Scale's
   helm. Doors, walls, traps and the Grappling hook stay still. Tests: `tests/test_stillshine.py`.
 - **No magic item fire by default** (the user's ask, 2026-11-29: an earlier audit found too many of SL's in fire;
   the user: SL's colour wins, but an item SL has from the sequel keeps the sequel's). A survey of the stock

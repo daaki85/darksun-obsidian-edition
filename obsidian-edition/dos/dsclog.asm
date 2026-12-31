@@ -988,7 +988,8 @@ record:
         mov cx, 16
         rep movsw               ; +16..+47
         mov si, [bp]
-        add si, 2
+        inc si
+        inc si
         mov cx, 16
         rep movsw               ; +48..+79
         pop si
@@ -1637,7 +1638,7 @@ c_thief:
         imul cx, cx, 3
         sub ax, cx
 .notop: pop dx
-        cmp ax, 0
+        test ax, ax
         jge .pos
         xor ax, ax              ; below 0: shown as 0
 .pos:   cmp ax, 255
@@ -3858,7 +3859,8 @@ probe_attacks:
         jmp .hit
 .grand: cmp dl, SPEC_GRAND
         jne .hit
-        add ax, 2
+        inc ax
+        inc ax
 .hit:   cmp dl, SPEC_SPECIAL
         jb .done
         ja .three
@@ -5341,7 +5343,7 @@ probe_worn:
         jle .ko_cmp
         push ax
         mov ax, 1
-        cmp ax, 0                       ; "greater": knocked out, not killed
+        test ax, ax                     ; "greater": knocked out, not killed
         pop ax
         retf 2
 .ko_cmp: cmp ax, dx                     ; (the game's)
@@ -9361,7 +9363,8 @@ cr_pair_draw:
         mov ax, dx
         call w_itoa
         mov ax, [si + 2]
-        sub ax, 2
+        dec ax
+        dec ax
         push ax
         sub di, cr_age_text     ; (centred on the game's x, as it draws it: 6 pixels a character)
         imul di, di, 3
@@ -9422,7 +9425,8 @@ cr_thac0_draw:
         call cr_thac0_less
         call cr_text_routine
         mov ax, [CR_HP_BOX + 2]
-        sub ax, 2
+        dec ax
+        dec ax
         push ax
         push word CR_AGE_X
         push cs
@@ -9707,7 +9711,7 @@ probe_pick_list:
 ; one alone while PICK_UPTO is 0) that
 ; isn't full (LEVEL_FULL). DS the game's; others kept.
 pick_int_any:
-        cmp ax, 0
+        test ax, ax
         jle .ret
         call is_preserver
         jnc .ret
@@ -10372,7 +10376,7 @@ ef_line:
         jae .out
         cmp word [cs:ef_used], 0        ; (the page's first line: a kind's, its skill's line over it)
         jne .put
-        cmp ax, 0
+        test ax, ax
         je .put
         cmp byte [cs:ef_is_head], 0
         jne .put
@@ -25296,7 +25300,7 @@ a20_on:                                 ; ZF set if A20 is on; AX, DS, ES change
         ret
 
 pan_to:                                 ; the view's top left to (AX, SI) as far as the map goes;
-        cmp ax, 0                       ;   keeps CX, DX
+        test ax, ax                     ;   keeps CX, DX
         jge .x1
         xor ax, ax
 .x1:    cmp ax, CAM_X_MOST
@@ -26212,9 +26216,9 @@ centre_busy db 0
 ; REDRAW_CLIPPED: REDRAW_RECT, the rectangle kept on the screen and widened to whole bytes of the
 ; planes; nothing if it is all off it. AX to DX not kept.
 redraw_clipped:
-        cmp cx, 0
+        test cx, cx
         jl .out
-        cmp dx, 0
+        test dx, dx
         jl .out
         cmp ax, 319
         jg .out
@@ -26627,7 +26631,7 @@ pb_mid  dw 0
 
 ; PB_CLAMP: AX kept within 0 to PB_W4
 pb_clamp:
-        cmp ax, 0
+        test ax, ax
         jge .lo
         xor ax, ax
 .lo:    cmp ax, [cs:pb_w4]
@@ -27010,7 +27014,8 @@ map_tick   dw 0
 ; clears OVERHEAD) made Escape, the key that closes it; U or I on the other screen of the two, left
 ; as it is, moves OVERHEAD to it, and any other key there clears it (V's screen, typing...): AX the
 ; key, changed or kept; others kept. (A peek and the read after it give the same: OVERHEAD changes
-; only on the read, MK_READ 1.)
+; only on the read, MK_READ 1.) I with the inventory's window in front and U with USE's are Escape whatever
+; OVERHEAD says (#2010).
 KEY_M       equ 0x326D
 KEY_SHIFT_M equ 0x324D
 KEY_U       equ 0x1675
@@ -27023,7 +27028,7 @@ KEY_NONE    equ 0xFFFF            ; (MAP_KEY's O on the map: taken by OUR_KEY, t
 KEY_ESCAPE  equ 0x011B
         SHARED_key_clock
         SHARED_map_open
-        SHARED_map_key
+        SHARED_map_key word, SHINE_SCREEN
 mk_read db 0                    ; (1 when MAP_KEY's key is being read, 0 when peeked at)
 overhead db 0                   ; ('m', 'u' or 'i': the screen its key opened, 0 none)
 overhead_next db 0             ; (what OVERHEAD is after one more pass of the map's main loop)
@@ -29823,15 +29828,15 @@ dust_union_far:                     ; (DUST_UNION, through TAIL_GO)
         sub dx, [CAM_Y]
         mov bx, [gs:d_y1]
         sub bx, [CAM_Y]
-        cmp cx, 0                       ; (off screen: nothing)
+        test cx, cx                     ; (off screen: nothing)
         jl .ret
         cmp ax, 0x13F
         jg .ret
-        cmp bx, 0
+        test bx, bx
         jl .ret
         cmp dx, 0xC7
         jg .ret
-        cmp ax, 0
+        test ax, ax
         jge .ax
         xor ax, ax
 .ax:    and ax, 0xFFFC

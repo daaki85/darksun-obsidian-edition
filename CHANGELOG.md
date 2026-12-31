@@ -66,6 +66,32 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed** (Wake): its first great axe and two-handed swords weigh so little that any half-giant could hold two. Only a Brute can now, as in Shattered Lands.
 - **Dev**: `heavy_other` in both programs (DEVELOPMENT-KITS.md). DSCLOG gained shared lookups in place of repeated code, so it is 16 bytes smaller; Dark Sun Recompiled needs its lists made again.
 
+**Celgor's scrolls shine** (branch `claude/all-scrolls-shine`; Daaki's film, 2026-12-31)
+
+- **Fixed** (Shattered Lands): the six scrolls Celgor sells in the slave pens (Shield, Burning Hands, Blur, Cat's Grace, Lightning Bolt and Haste) lay still beside
+  the game's scrolls, bought or not. They shine blue now as the rest do, in older saves too. They are the mod's, with no record in the objects file, so
+  `stillshine.magic_objects` had passed them over; it names them now (`CELGORS`). Wake of the Ravager has none like them.
+
+**I during a load, and a cure of one point** (branch `claude/finds-after-3-0-6`; issues 2010 and 2015, from Codex's playtest of 3.0.5)
+
+- **Fixed: DSCLOG, DSCLOG2** (both games, #2010): I or U pressed while a map loads opens its screen once the map is there, but the same key didn't close it. The
+  helper went by the key it had seen on the map. It now also looks at the window in front, so I closes the inventory and U closes Use however they
+  were opened, by a click too (`MAP_KEY`). A shop is as it was.
+- **Fixed: the combat log** (both games, #2015): a cure that gave exactly 1 HP to someone with a Constitution of 20 or more read "Gerakis regenerates 1 HP (CON 22)".
+  The log now looks for what the cure's dice gave, once a cure (`DiceLog._cured`).
+
+**At night the street stays dark round a lit house** (branch `claude/street-dark-from-indoors`)
+
+- **Fixed** (both games on Dark Sun Recompiled): from inside a house the street was as bright at night as the room, and from the street the rooms were as dark as the
+  night. Each now keeps its light, wherever the party stands.
+- **Dev**: `nighttint._other_light` and `other_record` (`LIT2`, 12 bytes at FFF10h, written only where the program asks); `tests/test_nighttint.py`.
+
+**Semyon's hints after their quests** (Shattered Lands, branch `claude/semyon-shipment-talk`; Daaki's report)
+
+- **Fixed**: "Seen anything useful?" stayed in Semyon's talk in the slave pens after the quest, and he told of the weapon shipment again. The question
+  goes once a party member has carried Thornwall, in a saved game too.
+- **Fixed**: "Where was that gem again?" stayed too. It goes once the gem has come out of its grain pot (Daaki's choice). [Played](playtest/logs/2026-12-31-semyon-shipment-talk.md).
+
 ## Pull request #2016 ([merged 2026-12-30](https://github.com/daaki85/darksun-obsidian-edition/pull/2016))
 
 Obsidian Edition 3.0.6 ([release notes](release-notes/v3.0.6.md)).
