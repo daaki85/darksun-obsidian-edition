@@ -628,7 +628,7 @@ takes a cleric's kit and a defiler a preserver's.
 
 Only fighters who stand out as leaders, such as Kurzak or El, have mastery. Everyone else stops at the weapon spec.
 
-- The leaders in Shattered Lands also have higher scores and hit points than before.
+- In Shattered Lands, leaders, soldiers, guards and other armed bands also have higher STR, DEX and CON than before, and more hit points.
 - In a saved game, the people of a place you have already visited stay as they were.
 
 ## Kits that rule out classes and each other

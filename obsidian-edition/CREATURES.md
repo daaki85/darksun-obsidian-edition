@@ -92,7 +92,7 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | ![](docs/creatures/kurzak-human.png) | Kurzak | human | M | yes | Obsidian Long Sword, Shadowseeker +1, Leather Armor (chest, arms), Leather Helm, Slave pen key |
 | ![](docs/creatures/larissa-elf.png) | Larissa | elf | M | yes | nothing |
 | ![](docs/creatures/lazy-guard-human.png) | Lazy guard | human | M | yes | Bone Long Sword, Bow, Arrows ×48, Leather Armor (chest, arms) |
-| ![](docs/creatures/legcrusher-half-giant.png) | Legcrusher | half-giant | L | no: too big (a half-giant) | Bone Polearm, Inixhide +1 |
+| ![](docs/creatures/legcrusher-half-giant.png) | Legcrusher | half-giant | L | no: too big (a half-giant) | Bone Polearm, Inixhide +1, Leather Shield |
 | ![](docs/creatures/linara-human.png) | Linara | human | M | yes | Stone Dagger |
 | ![](docs/creatures/low-warren-thug-human.png) | Low Warren Thug | human | M | yes | Club, Leather Armor (chest) |
 | ![](docs/creatures/loweman-human.png) | Loweman | human | M | yes | nothing |

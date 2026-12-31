@@ -639,6 +639,7 @@ These notes follow the [player list](FEATURES.md) in order.
 - [Resting as in AD&D](DEVELOPMENT-RULES.md#resting-as-in-add)
 - [Weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization)
 - [Kits](DEVELOPMENT-KITS.md)
+- [The people's kits](DEVELOPMENT-KITS.md#the-peoples-kits)
 - [Species enemies](DEVELOPMENT-CHARACTERS.md#species-enemies)
 - [Proficiencies](DEVELOPMENT-CHARACTERS.md#proficiencies)
 - [STORE and RECALL on the creation screen](DEVELOPMENT-CHARACTERS.md#store-and-recall-on-the-creation-screen)

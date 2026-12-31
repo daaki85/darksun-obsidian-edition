@@ -105,6 +105,15 @@ class ShatteredLandsTests(unittest.TestCase):
                         elif change.kit != "Swashbuckler":
                             self.assertEqual(have, want, name)
 
+    def test_the_shields(self):
+        """Legcrusher's, whose polearm takes one of a half-giant's hands, but not the Guards' on the same sheet."""
+        def shields(obj):
+            return sum(npckits.item_type(r) == npckits.SHIELD for r in dataitems.items_of(self.after["RDFF", obj]))
+        for change in npckits.SL:
+            for obj in change.shield:
+                self.assertEqual(shields(obj), 1, obj)
+        self.assertEqual((shields(326), shields(293)), (1, 0))
+
     def test_the_named_foes_are_stronger_never_weaker(self):
         for obj, scores in npckits.SL_SCORES.items():
             now, was = read(self.after["RDFF", obj], False)[1], read(self.before["RDFF", obj], False)[1]

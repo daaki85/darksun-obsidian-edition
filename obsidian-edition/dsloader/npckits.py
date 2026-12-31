@@ -22,8 +22,8 @@ written with it. The mod's own maps give theirs in the layouts (areasheet.py: "k
   hardly more. So a Change is one sheet with one word (WORDS on) for all its people, with the specs for whatever any of
   them carries, and nobody is on it whom it would change by the way. The pens have ten of the twelve then: that is
   why the half-giant Guards are on Legcrusher's, and Scar's henchmen on the Gladiators', without a kit.
-- A shield for the Sentinels who had none, plain leather, friendly people though they are (Daaki's exception). The
-  Slave Hunters lose their darts: a Ravager throws nothing.
+- A shield for the Sentinels who had none, plain leather, friendly people though they are (Daaki's exception), and for Legcrusher,
+  whose polearm takes one hand, as a half-giant's does. The Slave Hunters lose their darts: a Ravager throws nothing.
 
 In a saved game the people of a map the party has been to stay as they are; the rest come with these.
 """
@@ -44,14 +44,14 @@ WAKE_SHIELD = 91  # ... and the sequel's plain Shield
 
 class Change(NamedTuple):
     """OBJECTS' people on one sheet of their own: KIT (kitpages.KITS' name), SPECS (specialize.KINDS' names), CLASS and
-    LEVEL of their first class in place of theirs, HALVES of attacks a round. SHIELD: given one; DROP: item types taken."""
+    LEVEL of their first class in place of theirs, HALVES of attacks a round. SHIELD: those given one; DROP: item types taken."""
     objects: Tuple[int, ...]
     specs: Tuple[str, ...] = ()
     kit: Optional[str] = None
     cls: Optional[int] = None
     level: Optional[int] = None
     halves: Optional[int] = None
-    shield: bool = False
+    shield: Tuple[int, ...] = ()
     drop: Tuple[int, ...] = ()
     boss: bool = False  # a fighter with mastery, from the first of SPECS (a Myrmidon's second too)
 
@@ -69,8 +69,8 @@ SL: Tuple[Change, ...] = (
     Change((294,), ("long sword",), halves=4),  # the Village Hero
     Change((2661,), ("two-handed sword",)),  # the arena's half-giant champion
     # fighters whom the game has as gladiators
-    Change((293, 326), ("polearm", "club"), "Myrmidon", cls=FIGHTER),  # Legcrusher, who trains the pens' monsters, and its
-    # half-giant Guards; 3 halves already
+    Change((293, 326), ("polearm", "club"), "Myrmidon", cls=FIGHTER, shield=(326,)),  # Legcrusher, who trains the pens' monsters,
+    # and its half-giant Guards; 3 halves already
     Change((124,), ("long sword",), "Sentinel", cls=FIGHTER, halves=4, boss=True),  # the Elven Leader ("an 8th-level fighter")
     Change((5,), ("long sword",), "Sentinel", cls=FIGHTER, halves=4, boss=True),  # the Wyvern Master, a bandit
     Change((11,), cls=FIGHTER),  # Old One-Eye ("a 4th-level fighter")
@@ -85,8 +85,8 @@ SL: Tuple[Change, ...] = (
     Change((2664,), ("bow", "long sword"), halves=4, boss=True),  # the elf, the race's weapons both
     Change((2660,), ("gythka", "chatkcha"), halves=4, boss=True),  # the Tohr-kreen
     # shields, slavers and thieves
-    Change((105, 204), kit="Sentinel", shield=True),  # the elven caravan's guards
-    Change((55, 115, 197, 2560), kit="Sentinel", shield=True),  # the castle's and Teaquetzl's
+    Change((105, 204), kit="Sentinel", shield=(105, 204)),  # the elven caravan's guards
+    Change((55, 115, 197, 2560), kit="Sentinel", shield=(55, 115, 197, 2560)),  # the castle's and Teaquetzl's
     Change((199, 200, 201, 202), kit="Ravager", drop=(DARTS,)),  # the Slave Hunters, Hototo, Dagger
     Change((290,), kit="Ravager"),  # the Wild Muls
     Change((113,), ("long sword",), "Swashbuckler"),  # Lt. Kwerin
@@ -113,7 +113,7 @@ WAKE: Tuple[Change, ...] = (
     Change((502, 503, 509, 510), ("great axe", "two-handed sword", "double spear")),
     Change((511,), ("club",)),
     # the rest: the whole of each sheet's people, so no word more
-    Change((165, 166), kit="Sentinel", shield=True),  # the Veiled Alliance's guards
+    Change((165, 166), kit="Sentinel", shield=(165, 166)),  # the Veiled Alliance's guards
     Change((59, 60, 107, 246), ("long sword",), "Swashbuckler"),  # the Thief
     Change((7, 72, 450), kit="Poisoner"),  # the Runner
     Change((11, 164, 168), kit="Arcanist"), Change((12, 58, 169), kit="Arcanist"),  # the Alliance's mages
@@ -127,13 +127,16 @@ WAKE: Tuple[Change, ...] = (
 # THAC0s that the class and level make better (creature records: no sheet of their own needed)
 SL_THAC0 = {85: 16, 100: 16, 228: 16, 257: 16, 37: 16, 77: 18}  # (77: a level 4 cleric's, a fighter's before)
 
-# The named foes of SL who had a plain 12 in every score: at least these STR, DEX and CON, and the hit points that their
-# class's dice and the CON make (hit_points). The ready-made party averages 20, 19 and 19. (Creature records too.)
-WARRIOR, THIEF, PRIEST, WIZARD = (17, 17, 17), (15, 17, 15), (15, 16, 16), (12, 16, 15)
+# The named foes, soldiers, guards and other armed bands of SL, most with a plain 12 in every score before: at least these
+# STR, DEX and CON, and the hit points that their class's dice and the CON make (hit_points). The ready-made party
+# averages 20, 19 and 19; a SOLDIER's are the Arena Guards'. (Daaki's pick, the same day. Creature records too.)
+WARRIOR, SOLDIER, THIEF, PRIEST, WIZARD = (17, 17, 17), (17, 18, 18), (15, 17, 15), (15, 16, 16), (12, 16, 15)
 SL_SCORES = {**dict.fromkeys((5, 7, 9, 22, 23, 29, 87, 124, 180, 196, 200, 202, 2659, 2660, 2662, 2664), WARRIOR),
+             **dict.fromkeys((55, 59, 61, 79, 82, 83, 100, 105, 108, 115, 123, 128, 181, 195, 197, 199, 201, 204, 213, 214, 229,
+                              263, 267, 281, 289, 290, 292, 2560, 2610, 2611, 2622, 2623, 2626, 2628), SOLDIER),
              **dict.fromkeys((113, 2663), THIEF),
-             **dict.fromkeys((10, 28, 34, 37, 77, 131), PRIEST),
-             **dict.fromkeys((14, 18, 25, 26, 27, 32, 2665), WIZARD)}
+             **dict.fromkeys((10, 28, 34, 37, 77, 131, 321), PRIEST),
+             **dict.fromkeys((14, 18, 25, 26, 27, 32, 258, 296, 2665), WIZARD)}
 # by class: a hit die, the last level it is rolled at, the points a level after it
 HIT_DICE = {**dict.fromkeys((FIGHTER, GLADIATOR, 13, 14, 15, 16), (10, 9, 3)), **dict.fromkeys((*range(1, 9), 19), (8, 9, 2)),
             11: (4, 10, 1), 18: (4, 10, 1), 12: (6, 9, 2), 17: (6, 10, 2)}
@@ -236,7 +239,7 @@ def object_chunks(chunks, wake: bool = False) -> Dict[Tuple[str, int], bytes]:
                 rdff = changed(chunks["RDFF", obj], change, WORDS - n, wake)
                 if change.drop:
                     rdff = dataitems.with_items_removed(rdff, lambda r: item_type(r) in change.drop)
-                if change.shield and shield is not None:
+                if obj in change.shield and shield is not None:
                     rdff = _given(rdff, shield, chunks, wake)
             except (ValueError, struct.error, IndexError):
                 continue
@@ -297,7 +300,7 @@ def without(objects, stock) -> Dict[Tuple[str, int], bytes]:
     """OBJECTS' (the Loader's finished copy of SEGOBJEX) people of SL with their creature and sheet as STOCK has them, and
     no shield given: what the mod's maps make their people from, whose own sheets say what kit and specs they have."""
     out = {}
-    given = {obj for change in SL for obj in change.objects if change.shield}
+    given = {obj for change in SL for obj in change.shield}
     for obj in sorted({obj for change in SL for obj in change.objects} | set(SL_THAC0) | set(SL_SCORES)):
         if ("RDFF", obj) in objects:
             key = "RDFF", obj
