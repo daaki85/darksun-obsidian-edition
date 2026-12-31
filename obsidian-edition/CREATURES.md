@@ -493,7 +493,7 @@ Some of them turn up late, or only for a while:
 | ![](docs/creatures/ravager/thug-human.png) | Thug | human | M | yes | redrawn | Club ×2, Leather Armor (chest, arms, legs), Coins |
 | ![](docs/creatures/ravager/tyrian-soldier-mul.png) | Tyrian Soldier | mul | M | yes | redrawn | Metal Axe; some also: another Metal Axe, Scale Armor (chest, arms, legs), Brigandine Armor (chest, arms, legs) |
 | ![](docs/creatures/ravager/ulbin-halfling.png) | Ulbin | halfling | S | yes | redrawn | nothing |
-| ![](docs/creatures/ravager/va-guard-human.png) | VA Guard | human | M | yes | redrawn | Bow, Arrows +1 ×12, Metal Long Sword +1, Ring Armor (chest, arms, legs) |
+| ![](docs/creatures/ravager/va-guard-human.png) | VA Guard | human | M | yes | redrawn | Bow, Arrows +1 ×12, Metal Long Sword +1, Ring Armor (chest, arms, legs), Leather Shield |
 | ![](docs/creatures/ravager/va-member-human.png) | VA Member | human | M | yes | redrawn | Quarterstaff, Bracers of Defense (AC 9) |
 | ![](docs/creatures/ravager/va-member-elf.png) | VA Member | elf | M | yes | redrawn | Quarterstaff, Bracers of Defense (AC 9) |
 | ![](docs/creatures/ravager/victim-human.png) | Victim | human | M | yes | redrawn | nothing |
