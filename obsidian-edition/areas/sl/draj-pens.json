@@ -974,6 +974,8 @@
       "group": "Old master",
       "sheet": {
         "name": "Pehtucl",
+        "kit": 3,
+        "specs": ["long sword"],
         "class 1": 19,
         "level 1": 8,
         "hp": 40,
@@ -1432,6 +1434,8 @@
       "group": "Cell",
       "sheet": {
         "name": "Pehtucl",
+        "kit": 3,
+        "specs": ["long sword"],
         "class 1": 19,
         "level 1": 8,
         "hp": 40,

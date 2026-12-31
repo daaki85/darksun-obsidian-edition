@@ -161,6 +161,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `worldgear.py` | new weapons and bracers in merchants' stock and people's packs | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `npcgear.py`, `npcloadouts.py` | weapon and shield pictures by creature and pack in both games (`npcgear.zip`), and empty hands for a new area's people (`npcunarmed.zip`) | [CONTENT: the game's people's gear](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) |
 | `kraxis.py` | Kraxis' new pack paired with the ending that leaves his sword on the body (flag 396) | [CONTENT: the game's people's gear](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) |
+| `npckits.py` | classes, weapon specs, kits, scores and hit points of the people of both games, by object | [KITS: the people's kits](DEVELOPMENT-KITS.md#the-peoples-kits) |
 | `npcitems.py` | the Loader's items on people in the slave pens | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `arms.py` | two plain weapons made magic | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `ring.py` | the Ring +1 on the arena's prisoner; the item-list helpers the other modules use (`Items`, `unlink`, `free`, a list emptied given back: `release_list`, `mend_empty_lists`) | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items); [INTERNALS: the save and records](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |

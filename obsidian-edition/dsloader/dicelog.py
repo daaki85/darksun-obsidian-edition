@@ -758,7 +758,7 @@ class DiceLog:
         self.floating_results = True  # ... saving throws, resistance, what a creature suffers, healing too
         self._panel = combatlog.Panel()  # the combat log's panel in the game (combatlog.py)
         self._labels = labels.Labels()  # names floating over figures: a spell's, a miss (labels.py)
-        self._poison_doses: Set[int] = set()  # (a Poisoner's weapons that poisoned this fight: member, + 4 the off hand)
+        self._poison_doses: Set[Tuple[int, int]] = set()  # (a Poisoner's weapons that poisoned this fight: creature, hand)
         self._quiver_kind: Dict[int, bytes] = {}  # each party archer's last quiver stack (quiver.py: "Out of arrows")
         self._labels_font_tried = False
         self.combat_log_level = combatlog.SHORT  # ... its lines in short, in detail or the results only
@@ -5709,8 +5709,9 @@ class DiceLog:
             sheet = g.sheet(attacker)
             thief = [sheet[game.SHEET_LEVELS + i] for i in range(3) if sheet[game.SHEET_CLASSES + i] == THIEF]
             times = min(2 + (max(thief[0], 1) - 1) // 4, 5) if thief else 2
-            if attacker < game.PARTY_SIZE:  # (an Assassin's one more: DSCLOG's STAB_TIMES)
-                times = max(kits.backstab_times(k, times) for k in g.kit_ids(attacker) or [0])
+            times = max(kits.backstab_times(k, times) for k in g.kit_ids(attacker) or [0])  # (an Assassin's one more, a
+            # foe's too: DSCLOG's STAB_TIMES)
+            if attacker < game.PARTY_SIZE:
                 times = max(times, self.proficient.of(attacker).stab)  # (a Stalker's: PROF_STAB_T)
             if adnd:
                 more = (times - 1) * dice
@@ -5757,8 +5758,8 @@ class DiceLog:
         out = ["  " + line] + self._wards.hit(e.glob[0], self._struck(e.glob[0]), total, now)
         # (a Poisoner's melee hit uses that hand's dose whatever the target: DSCLOG's PROBE_POISON;
         # up to 2.17 only a helpless target's hit was counted, so a held foe's later hit with the
-        # same weapon was logged as poisoned)
-        dosed = mode is not None and mode <= 1 and attacker < game.PARTY_SIZE \
+        # same weapon was logged as poisoned). A foe's too in the sequel (npckits.py's Runner: POISON_HIT)
+        dosed = mode is not None and mode <= 1 and (attacker < game.PARTY_SIZE or game.SPEC_MORE) \
             and kits.POISONER in g.kit_ids(attacker) and self._poison_dose(attacker, e.parent_arg(0x12))
         if helpless and dosed:
             # a Poisoner's melee hit queues the monsters' poison (DSCLOG's PROBE_POISON: each hand's
@@ -5782,9 +5783,9 @@ class DiceLog:
                 hand = 4 if len(rec) > game.ITEM_SLOT and rec[game.ITEM_SLOT] == POISON_OFF_SLOT else 0
             except (struct.error, IndexError, ValueError):
                 pass
-        if member + hand in self._poison_doses:
+        if (member, hand) in self._poison_doses:
             return False
-        self._poison_doses.add(member + hand)
+        self._poison_doses.add((member, hand))
         return True
 
     def _enlarge_level(self, combatant: Optional[int]) -> int:

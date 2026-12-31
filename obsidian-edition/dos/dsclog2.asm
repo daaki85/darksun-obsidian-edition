@@ -5619,8 +5619,6 @@ kit_cast_level:
         mov ax, [bp + 6]
         call fighter_creature
         jc .out
-        cmp ax, 3
-        ja .out                     ; (not a party member)
         mov bx, [bp + 8]
         cmp bx, PRIEST_FIRST
         jb .wizard
@@ -5639,6 +5637,8 @@ kit_cast_level:
         cmp bx, PRIEST_END
         jae .out
 .new_priest:
+        cmp ax, 3
+        ja .out                     ; (not a party member: a wizard's Arcanist only, npckits.py)
         call fire_sun               ; (a fire cleric's 1 more in the sun, whatever the kits rule: DAY AND NIGHT)
         test word [cs:rules_hi], RULE_HI_KITS
         jz .out
@@ -5923,11 +5923,9 @@ stab_times:
         call tail_call
         test word [cs:rules_hi], RULE_HI_KITS
         jz .rule
-        cmp word [bp + 0x0E], 3
-        ja .rule                        ; (not a party member)
         push ax
         mov ax, [bp + 0x0E]
-        call cr_is
+        call cr_is                      ; (anybody's sheet: npckits.py's people too)
         db KIT_ASSASSIN
         pop ax
         jne .rule
@@ -18207,9 +18205,9 @@ kit_at:
         cmp ch, [cs:di + multi_count - MULTI_FIRST]
         jae .none
         jmp .kit
-.class: movzx di, byte [es:bx + di + SH_CLASSES]  ; (its class, 1-17)
+.class: movzx di, byte [es:bx + di + SH_CLASSES]  ; (its class, 1-19: KIT_CLASS_OF)
         dec di
-        cmp di, 16
+        cmp di, 18
         ja .none
         mov cl, [cs:di + kit_class_of]
 .kit:   shl cl, 2
@@ -18344,7 +18342,8 @@ multi_table db 3
             dw (1 << 2) | (1 << 3)      ; mul druid/fighter: Wild Fury
             db 0
 multi_count  db 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1
-kit_class_of db 1, 1, 1, 1, 2, 2, 2, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8   ; (a sheet's class, 1-17: the creation screen's)
+kit_class_of db 1, 1, 1, 1, 2, 2, 2, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8, 5, 1 ; (a sheet's class, 1-17: the creation screen's;
+        ; the foes' defiler, 18, has a preserver's kits and the templar, 19, a cleric's: npckits.py)
 multi_same   db 1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0   ; (the sheet being made's classes, 1-8)
 
 ; KIT_SHEET: ES:BX the sheet of creature AX (its record's +4). KIT_SHEET_AX: of sheet number AX.
@@ -34191,12 +34190,15 @@ poison_hit:
         cmp word [bp + 0x16], 1
         jne .none                       ; (a shot or a throw)
         mov ax, [bp + 0x0E]
-        cmp ax, 3
-        ja .none                        ; (not a party member)
         call cr_is
         db KIT_POISONER
         jne .none
         mov cx, ax
+        cmp ax, 3
+        jbe .party
+        and cx, 3                       ; (anybody else, npckits.py's Runner: bits 8-11, the off hand's 12-15)
+        or cl, 8
+.party:
         cmp byte [es:bx + ITEM_SLOT], POISON_OFF_SLOT
         jne .hand
         add cx, 4

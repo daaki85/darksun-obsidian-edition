@@ -6633,9 +6633,9 @@ kit_at:
         cmp ch, [cs:di + multi_count - MULTI_FIRST]
         jae .none
         jmp .kit
-.class: movzx di, byte [es:bx + di + 0x21]  ; (its class, 1-17: the creation screen's)
+.class: movzx di, byte [es:bx + di + 0x21]  ; (its class, 1-19: KIT_CLASS_OF)
         dec di
-        cmp di, 16
+        cmp di, 18
         ja .none
         mov cl, [cs:di + kit_class_of]
 .kit:   shl cl, 2
@@ -7918,7 +7918,7 @@ probe_spell_level:
         jmp shinobi_wizard
 
 ; ARC_LEVEL: AX (the level wizard spell [BP+8] is cast at by combatant [BP+6], for its duration and
-; damage) 1 more for an Arcanist (a party member): its preserver spells cast a level higher. A new
+; damage) 1 more for an Arcanist (anybody's sheet, npckits.py's too): its preserver spells cast a level higher. A new
 ; wizard spell (NS_FIRST to NS_FIRST + PRIEST6 - 1, with RULE_NEW_SPELLS) too. DS the game's; others kept.
 ARC_MORE equ 1
 arc_level:
@@ -7936,8 +7936,6 @@ arc_level:
         call es_things
         imul bx, [bp + 6], 3
         mov ax, [es:bx + COMBATANT_CREATURE]
-        cmp ax, 3
-        ja .out                 ; (not a party member)
         call cr_is
         db KIT_ARCANIST
         jne .out
@@ -10426,7 +10424,8 @@ ef_line:
 ; EF_PUT: CS:SI on the panel's next line (all registers kept: the game's text routine changes ES)
         SHARED_ef_put
 
-kit_class_of db 1, 1, 1, 1, 2, 2, 2, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8   ; (a sheet's class, 1-17: the screen's)
+kit_class_of db 1, 1, 1, 1, 2, 2, 2, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8, 5, 1 ; (a sheet's class, 1-17: the screen's;
+        ; the foes' defiler, 18, has a preserver's kits and the templar, 19, a cleric's: npckits.py)
 kit_asleep   db ' (ASLEEP)', 0
 dk_seg       dw 0                         ; (DK_ASK: a row's segment)
 ef_more      db 'MORE: CLICK HERE', 0
@@ -13969,15 +13968,13 @@ stab_roll:
 stab_times:
         call tail_go            ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
         dw prof_stab_far
-        cmp word [bp + 0x0E], 3
-        ja .rule                        ; (not a party member)
         push ax
         mov ax, [bp + 0x0E]
         call cr_is
         db KIT_ASSASSIN
         pop ax
         jne .rule
-        inc ax                          ; (an Assassin: one more)
+        inc ax                          ; (an Assassin, a foe too: one more)
 .rule:  cmp word [bp - 0x14], 0            ; (Thieves as in AD&D: the backstab's dice too)
         je .first
         mov ax, 1                       ; (the round's second attack: no backstab, as in AD&D)

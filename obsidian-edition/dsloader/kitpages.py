@@ -57,6 +57,8 @@ ROW_WIDTH = 88
 # a sheet's class (game.CLASS_NAMES, 1-17) as the creation screen numbers them
 CREATION_CLASS = {**{c: 1 for c in range(1, 5)}, **{c: 2 for c in range(5, 9)}, 9: 3, 10: 4, 11: 5, 12: 6,
                   **{c: 7 for c in range(13, 17)}, 17: 8}
+# ... and whose kits it takes, as DSCLOG's KIT_CLASS_OF: the foes' defiler the preserver's, their templar the cleric's
+KIT_CLASS = {**CREATION_CLASS, 18: 5, 19: 1}
 
 KIT_DISCIPLINES, KIT_SPHERES = 3022, 3023  # (3020 and 3024 are the game's)
 KIT_BACK = 0x851  # a kit page's VIEW PSIONICS (DSCLOG's WP_BACK)
@@ -134,7 +136,7 @@ def kit_at(sheet: bytes, place: int) -> int:
     oldest = kit_place(sheet)
     if oldest is None or not 0 <= place <= oldest or game.kit_open(sheet):
         return 0
-    kit, cls = sheet[KIT_BYTE] >> 2 * (oldest - place) & 3, sheet_group(sheet) or CREATION_CLASS.get(sheet[game.SHEET_CLASSES + place])
+    kit, cls = sheet[KIT_BYTE] >> 2 * (oldest - place) & 3, sheet_group(sheet) or KIT_CLASS.get(sheet[game.SHEET_CLASSES + place])
     if cls in KITS and kit > len(KITS[cls]):
         return 0  # (a group's kit it hasn't)
     return cls * 4 + kit if cls is not None and kit else 0
