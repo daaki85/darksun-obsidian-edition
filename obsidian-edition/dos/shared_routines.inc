@@ -4998,3 +4998,422 @@ flesh_strength:                         ; (AX the strength of thing AX's Flesh A
         pop bx
         ret
 %endmacro
+
+; PROFICIENCIES THAT CLASSES LEARN (proficiencies.py; Daaki's, 2026-12-31): the Loader rolls every check ahead, before a
+; fight, and leaves what a success does in PROF_NEXT, a row for each party member, all zeros where nothing works; a fight's
+; first round makes them PROF_ROWS, which the helpers read (so it has them however late a pass of the Loader's comes, an
+; arena's next wave too), and the Loader empties PROF_ROWS once the fight is over. A byte of rounds has bit 0 for a fight's
+; first round, bit 7 for its eighth.
+PROF_ROW     equ 16
+PR_DOUBLE    equ 0              ; the rounds of double damage (Weakness Identification, Exploit Weakness) ...
+PR_ACT       equ 1              ; ... of Arena Acting ...
+PR_ALERT     equ 2              ; ... and of Alertness
+PR_BONUS     equ 3              ; to hit and to damage, the whole fight (Tactics)
+PR_HUNT      equ 4              ; to damage against the member's species enemy (Hunting) ...
+PR_OTHERS    equ 5              ;   ... and against every other foe (Seasoned Hunter)
+PR_DRAW_HIT  equ 6              ; with a bow, to hit and ...
+PR_DRAW_DAM  equ 7              ;   ... to damage (Strong Draw: what STR adds in melee)
+PR_AC        equ 8              ; AC that much better (Armor Skill)
+PR_TUMBLE    equ 9              ; bit N: the check for the fight's round N + 1 (and every eighth after) made (Tumbling)
+PR_STAB      equ 10             ; a Stalker's backstab: the dice times this, 0 none
+PR_FLAGS     equ 11
+PF_MORE      equ 1              ; one more attack a round with a weapon spec's weapon (Relentless Attack)
+PF_OFF_HAND  equ 2              ; the off hand 3/2 with a chosen weapon (Off-hand Expertise)
+PF_BLIND     equ 4              ; half the dark's penalty (Blind-fighting)
+PF_TUMBLER   equ 8              ; able to tumble now (a thief in light armor, on their feet)
+WEAK_TO_HIT  equ 4              ; (worse to hit in a round of double damage)
+ACT_BONUS    equ 3
+ALERT_BONUS  equ 2
+TUMBLE_AC    equ 4
+SEEKER_BOW   equ 9              ; (the level from which a Seeker's sphere keeps it from no bow: Strong Draw's)
+TAUNT_HIT    equ 2              ; (an enraged foe: this much worse to hit; its AC and its damage 1 worse and better)
+%macro SHARED_prof_table 0
+           db 'PROFS'
+prof_next  times 4 * PROF_ROW db 0      ; (the Loader's: the next fight's)
+prof_rows  times 4 * PROF_ROW db 0      ; (this fight's; the Loader empties them after it)
+prof_fights db 0                ; (fights begun, counted, for the Loader)
+prof_taunt times 4 dw 0xFFFF    ; (the Loader's: the foe each gladiator enraged, a combatant; emptied as a fight starts)
+prof_tried times 4 db 0         ; (each member's tumbles, counted, for the dice log ...
+prof_by    times 4 dw 0         ;   ... who attacked at the last, a combatant ...
+prof_at    times 4 db 0         ;   ... and the round it was in)
+prof_round db 0                 ; (the fight's round, from 1)
+prof_seen  times 4 db 0         ; (the round each member was last attacked in melee)
+prof_tum   db 0                 ; (1 while the swing under way is one a thief tumbles from)
+prof_bows  db 0                 ; (the Loader's: 1 while a Seeker of SEEKER_BOW may use any bow, the proficiencies on)
+prof_level db 0                 ; (KIT_FORBIDS_ONE's: the level of the kit's class)
+prof_skill db 0                 ; (the skill with the weapon of the attack under way: PROF_ATTACKS')
+%endmacro
+; The routines, in the tail (their data CS's, the segment's GS). %1 the attack routine's damage bonus, %2 its swing, %3
+; its first swing, %4 the one its damage is about to go to (all below BP); %5 and %6 the combatants' table, its segment
+; past DS's and its offset; %7 the items' pointer, %8 an item's size, %9 its slot; %10 not 0 in a fight's first round. Each
+; is run through the helper's way into its tail.
+%macro SHARED_prof_far 10
+; PROF_ROUND_T: a round starts. DS the game's; all kept.
+prof_round_t:
+        push eax
+        push si
+        cmp %10, 0
+        je .next
+        mov si, 4 * PROF_ROW - 4
+.row:   mov eax, [cs:prof_next + si]
+        mov [cs:prof_rows + si], eax
+        sub si, 4
+        jns .row
+        inc byte [cs:prof_fights]
+        xor eax, eax
+        mov [cs:prof_round], al
+        mov [cs:prof_seen], eax
+        dec eax
+        mov [cs:prof_taunt], eax
+        mov [cs:prof_taunt + 4], eax
+.next:  cmp byte [cs:prof_round], 255
+        je .out
+        inc byte [cs:prof_round]
+.out:   pop si
+        pop eax
+        ret
+; PROF_MEMBER: SI creature SI's row, CF set if it is no party member's. PROF_NOW: ZF clear when the byte of rounds at
+; PROF_ROWS + BX + SI has this round's bit. Others kept.
+prof_member:
+        cmp si, 4
+        cmc
+        jc .ret
+        shl si, 4               ; (PROF_ROW)
+        clc
+.ret:   ret
+prof_now:
+        push ax
+        push cx
+        xor ax, ax
+        mov cl, [cs:prof_round]
+        dec cl
+        cmp cl, 8
+        jae .none
+        mov al, [cs:prof_rows + bx + si]
+        shr al, cl
+.none:  test al, 1
+        pop cx
+        pop ax
+        ret
+; PROF_BOW: ZF set when the attack is a shot with a bow (its item's type [BP+14h]). All kept.
+prof_bow:
+        push si
+        mov si, KIND_TYPES
+        cmp word [bp + 0x16], 1
+        jle .no
+        mov si, [bp + 0x14]
+.no:    cmp si, KIND_TYPES
+        jae .none
+        cmp byte [gs:si + kind_of_type], BOW_KIND
+        pop si
+        ret
+.none:  or bp, bp               ; (ZF clear)
+        pop si
+        ret
+; PROF_HIT_T: AX, what the dark adds to hit for the attack routine's attacker (NIGHT_HIT's, before the species enemy's),
+; with the proficiencies': half the dark's penalty (the night's rounded the attacker's way; its half of magical darkness,
+; which has no night's besides), the rounds' and the fight's, and an enraged foe's at either end of the blow. DS the
+; game's; others kept.
+prof_hit_t:
+        push bx
+        push cx
+        push si
+        mov si, [bp + 0x0E]
+        call prof_member
+        jc .taunt
+        test byte [cs:prof_rows + PR_FLAGS + si], PF_BLIND
+        jz .rounds
+        mov bx, [bp + 0x18]     ; (in magical darkness? IN_THE_DARK's)
+        cmp bx, 320
+        jae .night
+        shl bx, 1
+        test byte [cs:world_profiles + bx], IN_DARK
+        jz .night
+        add ax, DARK_BLIND / 2
+        jmp .rounds
+.night: or ax, ax
+        jns .rounds
+        neg ax
+        shr ax, 1
+        neg ax
+.rounds:
+        mov bx, PR_DOUBLE
+        call prof_now
+        jz .act
+        sub ax, WEAK_TO_HIT
+.act:   mov bx, PR_ACT
+        call prof_now
+        jz .fight
+        add ax, ACT_BONUS
+.fight: movzx cx, byte [cs:prof_rows + PR_BONUS + si]
+        add ax, cx
+        call prof_bow
+        jne .taunt
+        movzx cx, byte [cs:prof_rows + PR_DRAW_HIT + si]
+        add ax, cx
+.taunt: mov bx, [bp + 0x18]
+        call prof_enraged
+        jne .target
+        sub ax, TAUNT_HIT
+.target:
+        mov bx, [TARGET]
+        call prof_enraged
+        jne .out
+        inc ax
+.out:   pop si
+        pop cx
+        pop bx
+        ret
+; PROF_ENRAGED: ZF set when combatant BX (0xFFFF none) is a foe a gladiator has enraged. SI changed.
+prof_enraged:
+        mov si, prof_taunt
+        cmp bx, -1              ; (nobody: an empty word of the table)
+        je .no
+.each:  cmp bx, [cs:si]
+        je .ret
+        add si, 2
+        cmp si, prof_taunt + 8
+        jb .each
+.no:    or si, si               ; (ZF clear)
+.ret:   ret
+; PROF_DAMAGE_T: the attack routine's damage bonus with the proficiencies' and an enraged attacker's 1. DS the game's;
+; all registers kept.
+prof_damage_t:
+        push ax
+        push bx
+        push cx
+        push si
+        mov si, [bp + 0x0E]
+        call prof_member
+        jc .taunt
+        movzx ax, byte [cs:prof_rows + PR_BONUS + si]
+        mov bx, PR_ACT
+        call prof_now
+        jz .foe
+        add ax, ACT_BONUS
+.foe:   push si
+        mov si, [TARGET]        ; (the member's species enemy? ENEMY_HIT's table)
+        mov cx, [bp + 0x0E]
+        shr si, 1
+        jnc .low
+        add cl, 4
+.low:   cmp si, ENEMY_MOST / 2
+        jae .kind               ; (CF clear: no one's)
+        bt word [cs:enemy_bits + si], cx
+.kind:  pop si
+        mov bx, PR_HUNT
+        jc .hunt
+        mov bx, PR_OTHERS
+.hunt:  movzx cx, byte [cs:prof_rows + bx + si]
+        add ax, cx
+        call prof_bow
+        jne .add
+        movzx cx, byte [cs:prof_rows + PR_DRAW_DAM + si]
+        add ax, cx
+.add:   add [bp - %1], ax
+.taunt: mov bx, [bp + 0x18]
+        call prof_enraged
+        jne .out
+        inc word [bp - %1]
+.out:   pop si
+        pop cx
+        pop bx
+        pop ax
+        ret
+; PROF_DOUBLE_T: a hit's whole damage ([BP-4]) twice in a round of it, as it is about to be taken by the target (not by
+; the attacker, whose own blow a spell gives back: the routine comes here again for it). DS the game's; all kept.
+prof_double_t:
+        push ax
+        push bx
+        push si
+        mov ax, [TARGET]
+        cmp ax, [bp - %4]
+        jne .out
+        mov si, [bp + 0x0E]
+        call prof_member
+        jc .out
+        mov bx, PR_DOUBLE
+        call prof_now
+        jz .out
+        shl word [bp - 4], 1
+.out:   pop si
+        pop bx
+        pop ax
+        ret
+; PROF_ATTACKS_T: AX (the attacks a round, halves) one a round more with Relentless Attack, DL the skill with the weapon
+; (kept for PROF_OFF_T). Others kept.
+prof_attacks_t:
+        push si
+        mov [cs:prof_skill], dl
+        mov si, [bp + 0x0E]
+        call prof_member
+        jc .out
+        test byte [cs:prof_rows + PR_FLAGS + si], PF_MORE
+        jz .out
+        cmp dl, SPEC_SPECIAL
+        jb .out
+        add ax, 2
+.out:   pop si
+        ret
+; PROF_OFF_T: AX the attacks a round (halves) as they go to the attack: the off hand's one a round (2) made 3/2 with
+; Off-hand Expertise and a chosen weapon. DS the game's; others kept.
+prof_off_t:
+        push si
+        push es
+        push bx
+        cmp ax, 2
+        jne .out
+        cmp word [bp + 0x16], 1
+        jg .out
+        mov si, [bp + 0x0E]
+        call prof_member
+        jc .out
+        test byte [cs:prof_rows + PR_FLAGS + si], PF_OFF_HAND
+        jz .out
+        cmp byte [cs:prof_skill], SPEC_EXPERT
+        jb .out
+        cmp word [bp + 0x12], 9999
+        jae .out
+        imul bx, [bp + 0x12], %8
+        les si, [%7]
+        cmp byte [es:bx + si + %9], LEFT_HAND
+        jne .out
+        inc ax
+.out:   pop bx
+        pop es
+        pop si
+        ret
+; PROF_AC_T: AX (combatant [BP+6]'s AC as the game works it out, less is better) with a party member's Armor Skill.
+; Others kept.
+prof_ac_t:
+        push cx
+        push si
+        mov si, [bp + 6]
+        call prof_member
+        jc .out
+        movzx cx, byte [cs:prof_rows + PR_AC + si]
+        sub ax, cx
+.out:   pop si
+        pop cx
+        ret
+; PROF_INIT_T: DX (creature SI's initiative as it is rolled) with Alertness in its rounds. Others kept.
+prof_init_t:
+        push bx
+        push si
+        call prof_member
+        jc .out
+        mov bx, PR_ALERT
+        call prof_now
+        jz .out
+        add dx, ALERT_BONUS
+.out:   pop si
+        pop bx
+        ret
+; PROF_STAB_T: AX (what the game's backstab multiplies by, 2 for one with no thief levels) at least the attacker's own
+; as a Stalker. Others kept.
+prof_stab_t:
+        push cx
+        push si
+        mov si, [bp + 0x0E]
+        call prof_member
+        jc .out
+        movzx cx, byte [cs:prof_rows + PR_STAB + si]
+        cmp ax, cx
+        jge .out
+        mov ax, cx
+.out:   pop si
+        pop cx
+        ret
+; PROF_SWING_T: before each swing's roll: a swing a thief tumbled from had its THAC0 ([BP+0Ah]) TUMBLE_AC worse, given
+; back for the next of the same call; and the first melee swing of the round at a party member who can tumble and hasn't
+; acted (initiative not -1, nor their own turn: a WAIT leaves it) has it, the check made (PR_TUMBLE). DS the game's; all kept.
+prof_swing_t:
+        pusha
+        push es
+        xor ax, ax
+        xchg al, [cs:prof_tum]
+        or al, al
+        jz .fresh
+        mov ax, [bp - %2]
+        cmp ax, [bp - %3]
+        je .fresh               ; (another call: its THAC0 its own)
+        sub word [bp + 0x0A], TUMBLE_AC
+.fresh: cmp word [bp + 0x16], 1
+        jg .out
+        mov bx, [TARGET]
+        cmp bx, [WHOSE_TURN]
+        je .out
+        cmp bx, ENEMY_MOST
+        jae .out
+        imul bx, bx, 3
+        mov ax, ds
+        add ax, %5
+        mov es, ax
+        cmp byte [es:bx + %6], 2
+        jne .out
+        mov si, [es:bx + %6 + 1]
+        mov di, si
+        call prof_member
+        jc .out
+        mov cl, [cs:prof_round]
+        cmp cl, [cs:prof_seen + di]
+        je .out                 ; (not the round's first)
+        mov [cs:prof_seen + di], cl
+        test byte [cs:prof_rows + PR_FLAGS + si], PF_TUMBLER
+        jz .out
+        mov bx, di
+        shl bx, 2
+        mov ax, ds
+        sub ax, INIT_FROM_DS
+        mov es, ax
+        cmp word [es:bx + INIT_OFF], -1
+        je .out                 ; (they have acted)
+        shr bx, 1
+        mov ax, [bp + 0x18]
+        mov [cs:prof_by + bx], ax
+        mov [cs:prof_at + di], cl
+        inc byte [cs:prof_tried + di]
+        dec cl
+        and cl, 7
+        mov al, [cs:prof_rows + PR_TUMBLE + si]
+        shr al, cl
+        test al, 1
+        jz .out
+        add word [bp + 0x0A], TUMBLE_AC
+        mov byte [cs:prof_tum], 1
+.out:   pop es
+        popa
+        ret
+%endmacro
+; PROF_REAR_T (the helper's rear flags, after its own): SI the attacker, a creature: a Stalker's attack from behind is a
+; backstab too, with a weapon of 4 lb or less, as a thief's. %1 from behind, %2 a backstab, %3 the THAC0 (all below BP);
+; %4 the size of those two (byte or word), %5 the types' pointer, %6 a type's size, %7 its weight's size and %8 its place.
+; Run as SHARED_PROF_FAR's. All kept.
+%macro SHARED_prof_rear 8
+prof_rear_t:
+        push ax
+        push bx
+        push si
+        push es
+        cmp %4 [bp - %1], 0
+        je .out
+        cmp %4 [bp - %2], 0
+        jne .out
+        cmp word [bp + 0x0E], 1
+        jne .out
+        call prof_member
+        jc .out
+        cmp byte [cs:prof_rows + PR_STAB + si], 0
+        je .out
+        imul bx, [bp - 4], %6
+        les si, [%5]
+        cmp %7 [es:bx + si + %8], 0x28
+        ja .out
+        sub word [bp - %3], 2
+        mov %4 [bp - %2], 1
+.out:   pop es
+        pop si
+        pop bx
+        pop ax
+        ret
+%endmacro
