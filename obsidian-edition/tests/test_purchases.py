@@ -99,6 +99,16 @@ class PurchaseTests(unittest.TestCase):
         self.game.sell(self.guava, 5)
         self.assertEqual(self.run_for(4), ["Nira buys 2 things for 25 ceramic pieces: Bone Axe, Guava"])
 
+    def test_put_down_before_the_loader_looks_by_a_party_with_nothing(self):
+        """Empty packs are known to be empty: the first thing bought is told too. Not before they were looked at."""
+        self.game, self.watch = Shop([]), itemwatch.ItemWatch(folder=tempfile.mkdtemp())
+        self.run_for(2)
+        self.test_put_down_before_the_loader_looks()
+        self.game, self.watch = Shop([item(12, 0, "Boots")]), itemwatch.ItemWatch(folder=tempfile.mkdtemp())
+        self.watch.bought(self.game, self.now)
+        self.game.sell(self.axe, 20)
+        self.assertEqual(self.watch.bought(self.game, self.now + 0.2), ["Nira buys Bone Axe for 20 ceramic pieces"])
+
     def test_one_after_another(self):
         out = []
         for thing, price in ((self.axe, 20), (self.guava, 5)):
