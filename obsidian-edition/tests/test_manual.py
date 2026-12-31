@@ -195,7 +195,8 @@ class ManualPagesTests(unittest.TestCase):
         for spell in ("Cure Light Wounds", "Summon Insects", "Protection from Fire", "Symbol of Pain"):
             self.assertIn(spell, priests)
         powers = guide.split('id="psionics"')[1].split('id="equipment"')[0]
-        rows = re.findall(r"<tr><td>(.*?)</td></tr>", powers)
+        # (every row but the one of Flesh Armor's small table, its AC by the roll)
+        rows = [row for row in re.findall(r"<tr><td>(.*?)</td></tr>", powers) if not row.startswith("AC</td>")]
         self.assertEqual(len(rows), game.PSIONIC_COUNT)
         self.assertEqual(len({row.split("</td>")[0] for row in rows}), game.PSIONIC_COUNT)
         for row in rows:

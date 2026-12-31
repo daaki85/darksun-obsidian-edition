@@ -41,14 +41,14 @@ In the examples, X acts on Y. What comes after an arrow is the result.
 | `    THAC0 19, +1 Blessed, +2 STR, +1 weapon = 15` | How the attacker got to a THAC0 of 15, the roll needed to hit AC 0. Every bonus lowers it. Take the target's AC off it, and you have the roll needed here. See [hitting](PLAYER-GUIDE.md#hitting). |
 | `    THAC0 19 base, +4 in bonuses = 15` | The same, when the log can't tell the bonuses apart. The bonus of [a weapon spec](WEAPON-SPECS.md) is still shown apart. |
 | `  X hits Y for 11: 1d8 = [6] +1 weapon +4 STR 18` | The brackets show what the die rolled. The bonuses of the weapon and of Strength bring the 6 up to 11. |
-| `  X hits Y for 27: 1d8 = [5] +12 STR 24 +10 backstab (the dice 5 x3 = 15)` | The [backstab](PLAYER-GUIDE.md#from-behind-and-backstabs) makes the 5 three times as much. Strength is added after that. |
+| `  X hits Y for 27: 1d8 = [5] +12 STR 24 +10 backstab (the dice 5 x3 = 15)` | The [backstab](PLAYER-GUIDE.md#from-behind-and-backstabs) multiplies the roll of 5 by three, and that makes 15. The 12 of Strength are added after that. |
 | `  X hits Bulette for 10: 1d12 = [11] -1 bone (1d12 instead of 1d8: a large target)` | Against a [large target](PLAYER-GUIDE.md#size) this weapon rolls a twelve-sided die, not its usual eight-sided one. Bone does 1 less damage. |
-| `  X hits Y for 17: 1d8 = [4] +12 STR 24 +1 Enlarge (the dice 4 x110% = 5, level 1)` | Enlarge makes only the dice count for more. Here it adds 1. |
+| `  X hits Y for 17: 1d8 = [4] +12 STR 24 +1 Enlarge (the dice 4 x110% = 5, level 1)` | Enlarge adds only to the roll of the dice. Here it adds 1. |
 | `    X's cahulaks tangle Y? Save against petrification: d20 = 2, needs 19+ -> tangled: loses its next turn` | A failed save costs a turn. See [cahulaks](PLAYER-GUIDE.md#cahulaks). |
 | `    X's gythka makes Y's AC worse: AC 5 until the fight ends (2 hits so far)` | Y is easier to hit for the rest of the fight. Each such hit makes the AC 1 worse. |
 | `    X's trikal trips Y? Save against paralysis: d20 = 12, needs 13+ -> tripped: loses its next turn` | The target falls and misses a turn. |
 | `    X's last attack with the double spear goes to Z, beside Y (weapon specialization: the last attack goes to a second enemy, for 1 less damage)` | The round's last attack goes to a second enemy beside the first. It does 1 less damage. |
-| `Y's saving throw vs a stinkpot from X (paralysis/poison/death): d20 = 7, needs 14 (35% to save) -> failed: nauseated` | A [stinkpot](PLAYER-GUIDE.md#stinkpots) makes its target sick unless it saves. A helpless target gets no save. |
+| `Y's saving throw vs a stinkpot from X (paralysis/poison/death): d20 = 7, needs 14 (35% to save) -> failed: nauseated` | Whoever is hit by a [stinkpot](PLAYER-GUIDE.md#stinkpots) is nauseated, unless they save. A helpless target gets no save. |
 | `    X's stinkpot bursts on Y: undead, unaffected` | Undead and creatures immune to poison don't feel it. |
 | `    X's stinkpot: Y is nauseated, -2 to hit for 1d3+1 = 2 + 1 = 3 rounds` | Y's attacks are 2 worse for three rounds. |
 | `    K'ratchek (a thri-kreen of the 7th level or higher) tries to dodge a missile: d20 = 11, needs 9+ -> dodged: no damage` | The missile would have hit. Thri-kreen of level 7 or higher dodge one on a 9 or more. |
@@ -208,7 +208,7 @@ If a character starts with other equipment than you expected, the reason is ofte
 
 | Line | Meaning |
 |---|---|
-| `Grog starts with a plain obsidian long sword for the weapon specialization chosen, in place of the bone long sword` | The first weapon matches the weapon spec you chose. |
+| `Grog starts with a plain obsidian long sword for the weapon specialization chosen, in place of the bone long sword` | The first weapon is of the kind you [chose](WEAPON-SPECS.md) for this character. |
 | `Swat starts with more gear: Short Sword (in hand), Arm Armor, Leg Armor` | Extra starting gear, and what Swat already holds. |
 | `Halton starts with a Fine Bow (+1 to hit): a Spellarcher's` | This weapon comes from the kit. |
 | `Yilballa's Chest Armor is left behind: their classes can't use it` | Yilballa's classes can't use it, so it is taken away. |
@@ -294,7 +294,7 @@ If an item vanishes in either game, the log warns you: `Obsidian Dagger is gone 
 | Line | Meaning |
 |---|---|
 | `Thy'rokh has a Grove Warden's AC: 1 better for every 3 druid levels.` | A kit's bonus for one of the game's own party. |
-| `X starts with a gythka +1 for the weapon specialization chosen, in place of the Longsword` | The first weapon matches the weapon spec you chose. In Wake it is a +1. |
+| `X starts with a gythka +1 for the weapon specialization chosen, in place of the Longsword` | The first weapon is of the kind you [chose](WEAPON-SPECS.md) for this character. In Wake it is a +1. |
 | `X starts with leather armour in place of the Ring Armor: a Ravager wears light armour only` | The kit can't wear the usual armour, so X gets another. |
 | `Lex brings 454 ceramic pieces from Shattered Lands (the party's money: 1,810)` | Lex came from Shattered Lands with a share of the party's money. The brackets show the total. |
 | `Lex brings the story so far from Shattered Lands` | The new game now remembers what the party did in Shattered Lands. |
