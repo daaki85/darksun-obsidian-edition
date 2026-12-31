@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A missed magic arrow, and part of a pile** (branch `claude/wake-leads-from-ward`; found by ElWardoLoco, Preserver Engine)
+
+- **Fixed** (Wake of the Ravager): a magic arrow or bolt that missed left its power ready, and the next thrown weapon or sling stone that hit cast it
+  (in the original game any blow did). `ammo_power`, 30 bytes in place. Shattered Lands keeps no such power.
+- **Fixed** (both games): part of a pile laid down in a talk set the wrong counts (`pile_laid`, `pile_left`). In Wake one of three gems turned down left three and
+  lost the rest of that pack from the list. In Shattered Lands Pehtucl's guavas that the talker had no room for were lost: the others take them now, or they lie
+  on the ground, with a line (`scriptfixes._guavas_left`).
+- **Fixed** (Wake of the Ravager): the mines' sea-blue gem, turned down, fell as a red one. [Played](playtest/logs/2026-12-31-ward-wake-leads.md).
+
 **Celgor's scrolls shine** (branch `claude/all-scrolls-shine`; Daaki's film, 2026-12-31)
 
 - **Fixed** (Shattered Lands): the six scrolls Celgor sells in the slave pens (Shield, Burning Hands, Blur, Cat's Grace, Lightning Bolt and Haste) lay still beside

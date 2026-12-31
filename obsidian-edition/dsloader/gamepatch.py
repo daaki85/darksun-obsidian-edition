@@ -1162,6 +1162,11 @@ PATCHES = (
     # ... Bless and Aid leave out those of the caster's side with an enemy within 28 sixteenths, but
     # the routine (7B03Dh) measured from (x, x) of where each stands: its first push the y (+669Fh)
     Patch("bless_from_cell", 0x7B086, bytes((0x9D,)), bytes((0x9F,))),
+    # Part of a pile laid down by a script (2Fh, 6A894h): the item's field (52h, how many) and the number the wrong way
+    # round in both calls that set them (6A981h the ones on the ground, 6A9B3h the ones left), as the sequel's
+    # pile_laid. Of Pehtucl's guavas (their number is a spell's) four asked for made field 4, the type, 52h
+    Patch("pile_laid", 0x6A981, bytes.fromhex("666a52" "ff760c" "56"), bytes.fromhex("66ff760c" "6a52" "56")),
+    Patch("pile_left", 0x6A9B3, bytes.fromhex("666a52" "8b460e" "2b460c" "50" "ff367853"), bytes.fromhex("8b460e" "2b460c" "6650" "6a52" "ff367853")),
     # ... the fire elementals' resistance classes (the monster kinds' table, 3E45h:00A8h + the
     # kind) were the wrong way round: the fire elemental (kind 32) hurt by +1 weapons (class 14) and
     # the lesser one (33) only by +2 and by fire (13). The fire elemental now class 15, which the

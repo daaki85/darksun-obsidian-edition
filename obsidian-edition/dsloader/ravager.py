@@ -1682,6 +1682,19 @@ PATCHES: Tuple[Patch, ...] = (
     # is DSCLOG2's FINE_HIT, from OFF_HAND (no site of its own).
     Patch("poison_hit", 0x5D20D, bytes.fromhex("26837f1000"), _site(214, 5)),
     Patch("arrow_plus", 0x5D456, bytes.fromhex("26a20900"), _site(215, 4)),
+    # ... and no power left over from ammunition that missed (ElWardoLoco's find, played 2026-12-31). The ammunition routine
+    # (5D3BAh) cleared the last ammunition's plus as it began, but not its power (308h:[7], the spell + 1), and a
+    # weapon that needs none ends it there. So once an Arrow of Binding had missed, the next hit cast its power. In the
+    # game's own that was any hit; with PLAIN_ARROW above, a thrown weapon's or a sling's still did. Both are cleared now, the
+    # tests after them written shorter for the room (the 0308h at 5D3C6h, which the overlay manager sets, stays)
+    Patch("ammo_power", 0x5D3CA, bytes.fromhex("26c606090000" "817e0a0f27" "7203" "e9c800" "81fa0f27" "7203" "e9bf00" "8bc2" "6bc00f"),
+          bytes.fromhex("33c0" "26a30700" "26a20900" "817e0a0f27" "0f83c500" "81fa0f27" "0f83bd00" "6bc20f")),
+    # Part of a pile laid down by a script (2Fh, 7350Eh; ElWardoLoco's find, played 2026-12-31): the two calls that set
+    # how many are on the ground (735FDh) and how many stay (7362Fh) gave the item's field and the number the wrong way round
+    # (38h:12Ah: the item, the field, the number as a long). One of three gems: a gem fell, all three stayed, and
+    # field 2, the next item in the pack, was made item 1, so the rest of that pack was another member's. SL's pile_laid
+    Patch("pile_laid", 0x735FD, bytes.fromhex("666a01" "ff760c" "56"), bytes.fromhex("66ff760c" "6a01" "56")),
+    Patch("pile_left", 0x7362F, bytes.fromhex("666a01" "8b460e" "2b460c" "50" "ff36eb60"), bytes.fromhex("8b460e" "2b460c" "6650" "6a01" "ff36eb60")),
     # The DAM lines (SL's PROBE_DAM_LINE, PROBE_MISSILE_LINE, PROBE_VIEW_DAM): the inventory's line routine
     # (7AF9Eh, SL's 7286Ah) where it reads a melee weapon's attacks a round from the sheet (+24h, 7B19Eh)
     # and a missile weapon's from its type (+7, 7B124h), and View Character's where it stores the damage

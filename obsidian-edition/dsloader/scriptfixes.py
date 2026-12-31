@@ -232,6 +232,27 @@ def _ambush() -> Tuple[bytes, bytes]:
 
 _AMBUSH_WAS, _AMBUSH_NOW = _ambush()
 
+
+def _guavas_left() -> Tuple[bytes, Tuple[int, ...]]:
+    """What Pehtucl does with the guavas the talker had no room for (his script's own number 0 counts them): each other
+    pack takes what it can, and any still left are laid at the talker's feet, new ones, with a line of the narrator's."""
+    left, guava, new = ("var", 0x82, 0), ("n", -31031), ("n", 9999)
+    any_left = gpl.encode_op((TEST, [("expr", [left, ">", ("n", 0)])]))
+    parts: list = []
+    for member in range(4):  # (things 0 to 3 of the map: the party. The talker's full pack takes none again)
+        given = ("op", gpl.Op(0, 0x39, [left, guava, ("n", member), new]))
+        parts += [any_left, (IF, f"none {member}"), gpl.encode_op((0x16, [("expr", ["(", left, "-", given, ")"]), ("var", 2, 0)])),
+                  ("label", f"none {member}"), bytes((ENDIF,))]
+    parts += [any_left, (IF, "done"), bytes((0x2A,)),
+              say("Your packs are full, so the guavas you can't carry stay on the ground. ", ("var", 0x86, 2), ("var", 0x86, 3)),
+              gpl.encode_op((0x09, [ACTOR])),  # (where the talker stands, for the DROP)
+              gpl.encode_op((0x25, [guava, left, ("var", 0x89, 0x21), ("var", 0x89, 0x22), ("n", 6), ("n", 0)])),
+              ("label", "done"), bytes((ENDIF,))]
+    return flow(*parts)
+
+
+_GUAVAS_NOW, _GUAVAS_AT = _guavas_left()
+
 # GPL 137 at FB5h: a guard (or Pehtucl) attacked within the fountain's room (x 54-80, y over 73)
 # doesn't raise the alarm, "the roar of the fountain masks his voice"; the ambush is at its south
 # edge (Pehtucl stops at 60,94), and the party, following him, stands in the passage west of the
@@ -930,6 +951,10 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + _heard_awards() + RESTO
     # count, so its box showed Dust Cloud where it still poisons. The four are new ones either way: from no one (9999) now
     Repair(145, 0x5EE, bytes.fromhex("398f049179378925910025"), bytes.fromhex("398f04917937892590270f"),
            "Pehtucl's four guavas: none in his own pack changed"),
+    # What didn't fit in the talker's pack he laid down himself (2Fh: the 4 less those given), taken off one guava as off a
+    # pile: one fell, of another item's type, or none. Now the others' packs are tried, and what is left are new ones
+    Repair(145, 0x60F, bytes.fromhex("2f8200917937910025"), _GUAVAS_NOW, "Pehtucl's guavas that don't fit in the first pack",
+           relocate=_GUAVAS_AT),
     # With every pack full, Mehtar and the Warren Chief lay their gift down themselves (2Fh), 1 of it. That is counted off the
     # same word, so they kept the thing and a copy lay on the floor. As many as the word says is the thing itself
     Repair(37, 0x7F0, bytes.fromhex("2f8f0191792d8927"), bytes.fromhex("2f8f7191792d8927"), "the whole fruit laid down"),

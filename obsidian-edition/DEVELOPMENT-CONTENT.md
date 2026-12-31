@@ -188,6 +188,9 @@ after the `ns_list_` patches):
   its target), and jumped there too when the target had no disease.
   `absorb_no_strength` and `absorb_end` send both ways to the end of
   Strength's case (794ACh: the flags it sets, then the handlers' end).
+- **A missed magic arrow's power** (Wake alone): the shot's word 308h:7 holds the ammunition's spell + 1, which the hit casts and clears. The
+  ammunition routine (5D3BAh) cleared only the plus (308h:9) as it began, so after a miss the next hit cast it: anyone's in the game,
+  a thrown weapon's or a sling's with `plain_arrow`. `ammo_power` clears both there.
 - **Bless and Aid's filter** (7B03Dh, 80F5:249Dh): whether one of the caster's
   side has an enemy within 28 sixteenths, measured from a point given by the
   creature's place (DS:669Dh + 20h a thing: x, then y at +669Fh), but the
@@ -2363,6 +2366,10 @@ Loader's copy has it by then.
   word: the item stays, showing another spell's icon, and 2Fh lays a copy on the floor. Ask for as many as the spell's number and the
   item itself goes (`ravscripts.abelard_fruit`, `helmine_net`, `scriptfixes.py` for GPL 37 and 125). GIVE (39h) of 1 moves it whole, of
   more it doesn't (Pehtucl's guavas). [Played](../playtest/logs/2026-12-30-gifts-leave-the-pack.md).
+- **Part of a pile** laid down by 2Fh (file 6A894h, Wake's 7350Eh): both calls that set the two counts had the item's field and the number
+  the wrong way round, so the number's field was set to the count field's own number (52h; Wake's 1). `pile_laid` and `pile_left`, both
+  games. `scriptfixes._guavas_left` gives the guavas left over to the other packs (39h returns how many went in) and lays down new ones
+  (25h), not a pile's part. [Played](../playtest/logs/2026-12-31-ward-wake-leads.md).
 - `UNSEEN` lists the gifts that vanished with every pack full, `MIS_LAID` those that fell as another item. The narrator's line opens a
   box of its own (2Ah): text printed after the scripts' CLEAR and before a new box is never drawn.
 - A place that finds no room in its script (GPL 146, one of two in the Loader's copy) stays as it was.
