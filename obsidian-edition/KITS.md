@@ -91,13 +91,13 @@ one in place of the shield.
 ## Gladiator kits
 
 A gladiator starts with a bone long sword, a club in the off hand, leather arm
-armour. The kits change some of the gladiator's [proficiencies](CHARACTERS.md#proficiencies).
+armour. The kits change some of the gladiator's [proficiencies](CHARACTERS.md#proficiencies), the skills it learns as it gains levels. Most of them take a roll of a d20, and a low roll succeeds.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Arena Champion](#arena-champion) | With a shield, +1 to hit and damage in melee and AC 1 better. Armor Skill makes AC 2 better, not 1. | −1 to hit in melee without a shield. Checks for Weakness Identification and Exploit Weakness are 2 harder. |
-| [Twin-blade](#twin-blade) | No penalty for two weapons in light armour. Arena Acting counts in rounds 2 and 3. | No shield. Only weapons held in one hand, and cahulaks. Armor Skill's check is 2 harder. |
-| [Brute](#brute) | +2 to hit and damage with two-handed melee weapons. A half-giant can hold two great axes or great swords. Checks for Weakness Identification and Exploit Weakness are 2 easier. | Only two-handed weapons in melee, and no cahulaks. Can't specialize in missile weapons. Taunting's check is 2 harder. |
+| [Arena Champion](#arena-champion) | With a shield, +1 to hit and damage in melee and AC 1 better. Armor Skill makes your AC 2 better, not 1. | −1 to hit in melee without a shield. You must roll 2 lower to succeed at Weakness Identification and Exploit Weakness. |
+| [Twin-blade](#twin-blade) | No penalty for two weapons in light armour. Arena Acting helps you in rounds 2 and 3, not only in round 2. | No shield. Only weapons held in one hand, and cahulaks. You must roll 2 lower to succeed at Armor Skill. |
+| [Brute](#brute) | +2 to hit and damage with two-handed melee weapons. A half-giant can hold two great axes or great swords. You can roll 2 higher and still succeed at Weakness Identification and Exploit Weakness. | Only two-handed weapons in melee, and no cahulaks. Can't specialize in missile weapons. You must roll 2 lower to succeed at Taunting. |
 
 #### Arena Champion
 
@@ -121,13 +121,13 @@ While you hold two, you lose the +2 to hit and damage, and both hands have −3 
 ## Ranger kits
 
 A ranger starts with a bone long sword, bow and arrows, leather chest and arm
-armour. The kits change some of the ranger's [proficiencies](CHARACTERS.md#proficiencies).
+armour. The kits change some of the ranger's [proficiencies](CHARACTERS.md#proficiencies), the skills it learns as it gains levels. Most of them take a roll of a d20, and a low roll succeeds.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Stalker](#stalker) | +2 movement in a fight. +15 hide in shadows and move silently. Being indoors does not halve its hiding. [Sees in the dark](PLAYER-GUIDE.md#hitting). Backstabs from 7th level. | Light armour only (leather, hide or silk). Hunting's check is 2 harder. |
-| [Justifier](#justifier) | Specializes in its chosen weapon. No penalty for two weapons in any armour. Alertness counts in rounds 1 and 2. | Fewer priest spells, and none before 10th level. Strong Draw's check is 2 harder. |
-| [Seeker](#seeker) | More priest spells, from 6th level. Tends the party's wounds after a fight. Any bow from 9th level. | Only its sphere's weapons. No extra attacks with the bow unless it is your chosen weapon. Hunting gives +2 damage, not +4, and Seasoned Hunter +1, not +2. |
+| [Stalker](#stalker) | +2 movement in a fight. +15 hide in shadows and move silently. Being indoors does not halve its hiding. [Sees in the dark](PLAYER-GUIDE.md#hitting). You backstab from 7th level. | Light armour only (leather, hide or silk). You must roll 2 lower to succeed at Hunting. |
+| [Justifier](#justifier) | Specializes in its chosen weapon. No penalty for two weapons in any armour. Alertness helps you in rounds 1 and 2, not only in round 1. | Fewer priest spells, and none before 10th level. You must roll 2 lower to succeed at Strong Draw. |
+| [Seeker](#seeker) | More priest spells, from 6th level. You tend the party's wounds after a fight. You can use any bow from 9th level. | Only its sphere's weapons. No extra attacks with the bow unless it is your chosen weapon. Hunting gives you +2 damage, not +4, and Seasoned Hunter gives you +1, not +2. |
 
 #### Stalker
 

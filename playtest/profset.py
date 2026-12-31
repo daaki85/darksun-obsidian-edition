@@ -2,7 +2,7 @@
 # memory for a test of what its class learns by level (dsloader/proficiencies.py): its classes, levels, kit byte (+43h, kitset.py's),
 # the game's attacks a round in halves (+2Ah), hit points (most and now), the weapon specs
 # (specialize.KINDS' names, _ for a space, the chosen one first), a ranger's species enemy (speciesenemy.KINDS) and the six scores, in the sheet and in the creature
-# record. With `rav`, the running sequel ($WORK/rav.pid). With no more words, it only lists. A score of 25 makes a check at 19 or less, one of 3
+# record. With `rav`, the running sequel ($WORK/rav.pid). With no more words, it only lists; with `rows`, it shows what the helper holds for the fight: its number and round, the foe each has taunted, and each member's row. A score of 25 makes a check at 19 or less, one of 3
 # hardly ever: a way to see each outcome. Memory only: never save after.
 import os, struct, sys  # noqa: E401
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +20,13 @@ if 'rav' in args:
     gd = game.GameData(g, ds, game.rules_from_settings({}))
 else:
     exec(open(os.path.join(HERE, 'live.py')).read())
+if 'rows' in args:  # (what the helper holds of this fight's proficiencies)
+    from dsloader import proficiencies as P
+    magic = next(m for m in (b'DSCLOGvf', b'DSCLOGR1') if any(g.read(i, 8) == m for i in range(0xA0000, 0x100000, 16)))
+    at = P.place(g, next(i for i in range(0xA0000, 0x100000, 16) if g.read(i, 8) == magic))
+    print('fight', g.read(at + P.FIGHTS, 1)[0], 'round', g.read(at + P.ROUND, 1)[0], 'taunts', struct.unpack('<4H', g.read(at + P.TAUNT, 8)))
+    for m in range(4): print(m, *g.read(at + P.NOW + m * P.ROW, P.ROW))
+    sys.exit()
 from dsloader import game, kitpages, proficiencies as P, speciesenemy, specialize, vulture
 sheets, creatures = game.table_pointer(g, ds, game.SHEETS_PTR), game.table_pointer(g, ds, game.CREATURES_PTR)
 if args:
