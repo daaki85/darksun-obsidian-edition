@@ -646,14 +646,15 @@ class DataTests(unittest.TestCase):
 
     def test_regions_opened(self):
         r"""Every region file the Loader copies for a clone is one DSCLOG opens in the game's place
-        (named in its table of copies, its length first; the D:\ path is made from the name): else
+        (one row for them all in its table of copies, its length first; the D:\ path is made from the name): else
         the game reads its own."""
         exe = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos", "DSCLOG.EXE")
         with open(exe, "rb") as f:
             data = f.read()
         for region in worldgear.regions(worldgear.GIFTS + worldgear.MAGIC):
             name = worldgear.region_file(region).encode()
-            self.assertIn(bytes((len(name),)) + name, data, hex(region))
+            self.assertRegex(name, rb"^RGN[0-9A-F]{2}\.GFF$")
+        self.assertIn(b"\x09RGN??.GFF", data)  # (any region's: a "?" stands for any letter)
 
     def test_in_place_of_one(self):
         """Thornwall on the pens' weapon rack (a thing, its number first in its record): a new

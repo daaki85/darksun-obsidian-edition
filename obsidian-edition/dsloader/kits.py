@@ -963,7 +963,7 @@ def light_only(kid: int, typ: bytes) -> bool:
 
 
 def forbids(kid: int, typ: bytes, kind: Optional[int], half_giant: bool, spec: bool = False,
-            off_hand: bool = False, sphere: int = 0, cahulaks: bool = False) -> bool:
+            off_hand: bool = False, sphere: int = 0, cahulaks: bool = False, level: int = 0) -> bool:
     """Whether the kit keeps a character from an item type (TYP its record; KIND its weapon kind,
     or None), as DSCLOG's KIT_FORBIDS: a Ravager a shield, a missile or thrown weapon and armour that isn't
     light; a Twin-blade a shield, and a two-handed weapon (but a
@@ -973,7 +973,7 @@ def forbids(kid: int, typ: bytes, kind: Optional[int], half_giant: bool, spec: b
     as a cleric's (the bow too); a Lifebinder a weapon of a kind not
     blunt; a Shinobi a shield, armour that isn't light, a weapon not of SHINOBI_KINDS; a Seeker a
     weapon (of a kind) its SPHERE (0 air to 3 water) doesn't allow, as a cleric's
-    (restrict.sphere_allows), the bow too (kept whatever the sphere up to 2.18's first changes); a Battle Dancer a shield, and a weapon not of
+    (restrict.sphere_allows), the bow too until its LEVEL is proficiencies.SEEKER_BOW; a Battle Dancer a shield, and a weapon not of
     DANCER_KINDS; a Shadowblade, a Ghetto Fighter and a Rescuer a shield. Going to the off hand (OFF_HAND): nothing for a Battle
     Mage, no weapon for a Healer."""
     flags, kinds, mat = typ[0], typ[0x0F], typ[8] & 0x4F
@@ -999,7 +999,9 @@ def forbids(kid: int, typ: bytes, kind: Optional[int], half_giant: bool, spec: b
     if kid == LIFEBINDER:
         return kind is not None and kind not in BLUNT
     if kid == SEEKER:
-        from . import restrict
+        from . import proficiencies, restrict
+        if kind == BOW and proficiencies.any_bow(level):
+            return False
         return weapon and kind is not None and not restrict.sphere_allows(sphere, typ, kind)
     if kid == SHINOBI:
         if flags & SHIELD:

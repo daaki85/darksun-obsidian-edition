@@ -12,7 +12,7 @@ numbers; the real ones are given here.
 import re
 import string
 import struct
-from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Callable, Collection, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import acidbreath, bookpowers
 from .guestmem import GuestMemory
@@ -1512,6 +1512,8 @@ class GameData:
         self.dance: Dict[int, int] = {}  # each party member's Battle Dancer's dance now (+1, -1: dance.py)
         self.beasts: Dict[int, str] = {}  # each druid in a beast's shape now: which (shapeshift.py) ...
         self.sting_saves: Sequence[int] = (0,) * PARTY_SIZE  # ... and what a foe adds to its save against each one's sting
+        self.proficient = None  # (what each member's proficiencies do in this fight: proficiencies.Proficiencies ...
+        self.camouflaged: Collection[int] = ()  #   ... and those hidden the better for theirs)
         self.wild: Dict[int, bool] = {}  # each Wild Fury (or Gerakis) fighting wild this fight: whether its check passed (wild.py)
 
     def _word(self, offset: int) -> int:
@@ -2959,6 +2961,8 @@ class GameData:
                 parts.append((f"{kits.name(war_kid)} (a warrior's THAC0)", war))
             if creature in self.wild:  # (DSCLOG's WILD_TO_HIT: a Wild Fury, or Gerakis, whatever the check)
                 parts.append(("Wild Fighting", kits.WILD_TO_HIT_MOD))
+            if self.proficient is not None:  # (Tactics and the like: DSCLOG's PROF_HIT_T)
+                parts += self.proficient.to_hit(creature, None, None, missile and kind == kits.BOW, self.proficient.number)
             if missile and halfling_shot(self.sheet(creature), struct.unpack_from("<H", item, ITEM_TYPE)[0]):
                 parts.append(("halfling", 1))
             if struct.unpack_from("<H", item, ITEM_NAME)[0] == FINE_BOW_NAME:  # (DSCLOG's FINE_HIT)
@@ -2968,7 +2972,7 @@ class GameData:
             from . import sizes
             blade, blade_name = sizes.blade_bonus(struct.unpack_from("<H", item, ITEM_TYPE)[0], self.sheet(creature), b"")
             parts.append((blade_name, blade))  # (the Spiritual Hammer's level: DSCLOG's SPELL_BLADES)
-            from . import specialize  # (weapon specialization: DSCLOG's PROBE_ATTACKS)
+            from . import proficiencies, specialize  # (weapon specialization: DSCLOG's PROBE_ATTACKS)
             item_type = struct.unpack_from("<H", item, ITEM_TYPE)[0]  # (KIND stays the weapon kind)
             skill = specialize.skill(self.sheet(creature), item_type)
             parts.append((specialize.SKILL_NAMES.get(skill, ""), specialize.to_hit(skill)))
@@ -2991,12 +2995,18 @@ class GameData:
             if not missile and self.wild.get(creature):
                 # (Wild Fighting, its check passed: 1 more attack a round in melee; DSCLOG's WILD_HALVES)
                 halves = (self.sheet(creature)[SHEET_ATTACKS] if halves is None else halves) + kits.WILD_HALVES
+            works = 0 if self.proficient is None else self.proficient.of(creature).flags
+            if works & proficiencies.PF_MORE and skill >= specialize.SPECIAL:  # (PROF_ATTACKS_T)
+                halves = (typ[0x0B] if missile else self.sheet(creature)[SHEET_ATTACKS]) if halves is None else halves
+                halves += proficiencies.RELENTLESS_HALVES
             if not missile and slot == WEAPON_HANDS[1]:
                 # (AD&D's two weapons: the off hand one a round, the extra attacks the main hand's;
                 # DSCLOG's OFF_HAND_HALVES)
                 have = self.sheet(creature)[SHEET_ATTACKS] if halves is None else halves
                 if have > 2:
                     halves = 2
+                if have >= 2 and works & proficiencies.PF_OFF_HAND and skill >= specialize.EXPERT:
+                    halves = 3  # (Off-hand Expertise: PROF_OFF_T)
             speed = next((how for these, how in SPEED_EFFECTS if ids.intersection(these)), None)
             if speed:
                 # (the game's attack, after all the rest: Hasted twice the attacks, Slowed half,
@@ -3019,6 +3029,8 @@ class GameData:
                         parts.append((kits.name(kid), kit))
                 if creature in self.wild:
                     parts.append(("Wild Fighting", kits.WILD_TO_HIT_MOD))
+                if self.proficient is not None:
+                    parts += self.proficient.to_hit(creature, None, None, False, self.proficient.number)
             parts = [(why, n) for why, n in parts if n]
             out.append(WeaponHit(-1, -1, "unarmed", base - sum(n for _, n in parts), parts))
         return out

@@ -12,6 +12,7 @@ what the Loader reads and writes. The other rule changes are on [the rules page]
 - [Weapon specialization](#weapon-specialization)
   - [Weapon specialization in Wake of the Ravager](#weapon-specialization-in-wake-of-the-ravager)
 - [Species enemies](#species-enemies)
+- [Proficiencies](#proficiencies)
 - [Kits](#kits)
 - [Preservers' first spells](#preservers-first-spells)
 - [Psionic powers at creation](#psionic-powers-at-creation)
@@ -262,6 +263,31 @@ each turns up in both games, and a Seeker has four of them (Daaki's pick, 2026-1
 - On Dark Sun Recompiled's wide screen the window is cut out whole, as the weapon window is (`pick_window` in `runtime/wide_creation.c`).
 
 Tests: `tests/test_speciesenemy.py`.
+
+## Proficiencies
+
+([On the Characters page](CHARACTERS.md#proficiencies).) Daaki's plan, 2026-12-31; the books and pages are in `proficiencies.py`. Nothing is kept in a
+save: `learned` works out what a character knows from class, level and kits. The psionicist's are not built.
+
+- **The rolls are made ahead**. The first round's initiative comes before the Loader could answer, so the Loader rolls the next fight's checks early
+  and writes what they do to `PROF_NEXT`, 16 bytes a member. `prof_round_t`, at a fight's first round, copies them to `PROF_ROWS` and counts the fight in
+  `PROF_FIGHTS`. The Loader then writes the log's lines and rolls again. An arena wave is a first round too.
+- **Taunting** and its save are rolled when the log reads the gladiator's first attack, so they count from the next blow on. `PROF_TAUNT` holds the
+  foe of each gladiator.
+- **Tumbling** has eight rolls ready, one a round, as bits of the row. A roll two rounds old is made anew for the round eight after it. `prof_swing_t` lowers the attacker's chance for that one swing and
+  puts it back at the call's next; the later swings of the same call don't tumble.
+- **The helpers' part** is `SHARED_prof_table`, `SHARED_prof_far` and `SHARED_prof_rear`, all in the tail. The hooks are where the kits' are: to hit after the dark's,
+  damage, `HELD_DAMAGE` (the doubling, of the whole blow after its bonuses), attacks, AC, initiative, the rear's bonus.
+- **A fight goes on through what happens to the Loader** (Codex's review, 2026-12-31). `sync` takes up a new fight before its attacks are told. A saved game read in ends the
+  fight and clears the helper's rows; somebody who joins or leaves doesn't. A Loader that attaches in a fight takes the rows over (`_adopt`).
+- **The THAC0 of both swings of an attack** is worked out before the first, so the taunt it brings counts from the next one; `_rage_counted` keeps the log to the game's number.
+- **Relentless Attack** comes before the off hand's limit of one attack a round and before Haste, as every other extra attack does.
+- **Weakness Identification's −4** counts only in the rounds of double damage, so a failed check costs nothing.
+- **Blind-fighting** halves toward 0: −1 to 0, −3 to −1, magical darkness's −4 to −2.
+- **The Stalker's backstab** uses the thief's code. **A Seeker's bow** is allowed by `PROF_BOWS` (the switch) and the level, in `kit_forbids_one` and `kits.forbids`.
+- The log and `hitchance.predict` add the same numbers from `Proficiencies.to_hit` and `damage`; `test_proficiencies.py` runs the helpers' against them.
+
+Tests: `tests/test_proficiencies.py`.
 
 ## Kits
 

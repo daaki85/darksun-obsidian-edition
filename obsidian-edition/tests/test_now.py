@@ -79,6 +79,25 @@ class HitTests(unittest.TestCase):
         set_effects(log, [(1, 1, game.HASTED_EFFECT)])  # (someone else's)
         self.assertEqual([h.halves for h in g.weapon_hits(0)], [None, 2])
 
+    def test_relentless_attack(self):
+        """One attack a round more with a weapon it specializes in (proficiencies.py), Haste after it; the off hand
+        stays at one a round (its limit comes after), 3/2 with Off-hand Expertise."""
+        from unittest import mock
+        from dsloader import proficiencies, specialize
+        works = proficiencies.PF_MORE
+        for hand, skill, flags, hasted, want in (
+                (0, specialize.SPECIAL, works, False, 5), (0, specialize.SPECIAL, works, True, 10),
+                (0, specialize.PLAIN, works, False, None), (1, specialize.SPECIAL, works, False, 2),
+                (1, specialize.SPECIAL, works, True, 4), (1, specialize.EXPERT, proficiencies.PF_OFF_HAND, False, 3)):
+            log = dag()
+            log.guest.mem[SHEETS + game.SHEET_ATTACKS] = 3
+            log.guest.mem[ITEMS + 5 * game.ITEM_SIZE + game.ITEM_SLOT] = game.WEAPON_HANDS[hand]
+            log.game.proficient = log.proficient
+            set_effects(log, [(0, 0, game.HASTED_EFFECT)] if hasted else [])
+            with mock.patch.object(log.proficient, "of", lambda member: proficiencies.Effects(flags=flags)), \
+                    mock.patch.object(specialize, "skill", lambda *a: skill), self.subTest(hand=hand, skill=skill, hasted=hasted):
+                self.assertEqual(log.game.weapon_hits(0)[0].halves, want)
+
     def test_a_missile_at_least_one_a_round(self):
         """A missile weapon of half a shot a round (the sequel's darts: its type's 1) shoots once a round,
         as DSCLOG's MISSILE_LEAST makes it (the game's (halves + an odd round) / 2 gave none in even

@@ -42,14 +42,15 @@ class PreviewTests(unittest.TestCase):
 
 class NumberTests(unittest.TestCase):
     def test_the_helpers_open_every_area(self):
-        """A region file missing from a helper's list is looked for among the game's own, and the game quits."""
-        import re
+        """A region file missing from a helper's list is looked for among the game's own, and the game quits: one row
+        with a "?" for each letter stands for them all."""
         dos = Path(areas.__file__).parents[1] / "dos"
         for game, helper in (("sl", "DSCLOG.EXE"), ("wotr", "DSCLOG2.EXE")):
             with self.subTest(game):
                 data = (dos / helper).read_bytes()
-                named = {int(n, 16) for n in re.findall(rb"RGN([0-9A-F]{2,3})\.GFF", data)}
-                self.assertLessEqual(areas.SLOTS[game], named)
+                row = {"sl": b"\x09RGN??.GFF", "wotr": b"RGN0??.GFF"}[game]
+                self.assertIn(row, data)
+                self.assertTrue(all(0 < n < 256 for n in areas.SLOTS[game]))
 
 
 class LevelTests(unittest.TestCase):
