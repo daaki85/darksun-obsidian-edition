@@ -308,7 +308,7 @@ strictest wins.
 | Druid | none but the mod's magic robes | none | every one but great axes, two-handed swords, double spears and trikals |
 | Cleric | any | any | those that its sphere allows ([weapons by sphere](#cleric)) |
 
-- A **ranger** can always use a bow, except a Seeker whose sphere forbids it.
+- A **ranger** can always use a bow, except a Seeker below 9th level whose sphere forbids it.
 - A **preserver** with another class can wear the armour that class allows, but can't cast preserver spells in it. A helm counts as
   armour, but shields, robes and Bracers of Defense don't. Armour never stops priest spells, so a preserver who is also a cleric or
   a ranger still casts those. A human who changed class to or from preserver follows the same rules.
