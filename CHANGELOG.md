@@ -71,6 +71,12 @@ Releases, newest first (2.20.0 and older in the archive):
   night. Each now keeps its light, wherever the party stands.
 - **Dev**: `nighttint._other_light` and `other_record` (`LIT2`, 12 bytes at FFF10h, written only where the program asks); `tests/test_nighttint.py`.
 
+**Semyon's hints after their quests** (Shattered Lands, branch `claude/semyon-shipment-talk`; Daaki's report)
+
+- **Fixed**: "Seen anything useful?" stayed in Semyon's talk in the slave pens after the quest, and he told of the weapon shipment again. The question
+  goes once a party member has carried Thornwall, in a saved game too.
+- **Fixed**: "Where was that gem again?" stayed too. It goes once the gem has come out of its grain pot (Daaki's choice). [Played](playtest/logs/2026-12-31-semyon-shipment-talk.md).
+
 ## Pull request #2016 ([merged 2026-12-30](https://github.com/daaki85/darksun-obsidian-edition/pull/2016))
 
 Obsidian Edition 3.0.6 ([release notes](release-notes/v3.0.6.md)).

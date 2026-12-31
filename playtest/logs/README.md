@@ -1236,3 +1236,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-questions-once.md) | Questions asked twice after No (Draj), Wake's log and a caster who cast nothing, hit points back over a rest, and a lost fight's fade |
 | [2026-12-30](2026-12-30-weapon-window-pictures.md) | Where the weapon window's words stand in 3.0.5, both games, and the manual's three pictures of it taken again |
 | [2026-12-31](2026-12-31-celgor-scrolls-shine.md) | The six scrolls Celgor sells shine as the game's do; his shop by the program's `--input` on the wide view |
+| [2026-12-31](2026-12-31-semyon-shipment-talk.md) | Semyon no longer tells of the weapon shipment or his gem once they are found |
