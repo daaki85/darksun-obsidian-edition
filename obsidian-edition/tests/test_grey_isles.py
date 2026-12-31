@@ -766,6 +766,7 @@ class CampaignTests(unittest.TestCase):
         sighted = {-o.args[2][1] for o in master if o.code == 0x1b}
         travel = chunks["GPL ", 80][len(stock.scripts["GPL ", 80]):]
         self.assertTrue(travel.startswith(areas._command(0x14, 1, 99)))
+        flags = {**json.loads((STAGED / "cliff.json").read_bytes())["flags"], **layout["flags"]}  # (the mastyrial's is a bit of the Cliff's word)
         for x in (1, 126):
             hook, = [o for o in master if o.code == 0x6a and o.args[0] == ("n", x)]
             off, script = (a[1] for a in hook.args[4:6])
@@ -928,4 +929,3 @@ class CampaignTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse(list(Path(tmp).iterdir()))
         self.assertEqual(files(), before)
-        flags = {**json.loads((STAGED / "cliff.json").read_bytes())["flags"], **layout["flags"]}  # (the mastyrial's is a bit of the Cliff's word)
