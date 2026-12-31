@@ -1,0 +1,27 @@
+# What psionicists learn by level
+
+Under test: branch `claude/psionicist-proficiencies`, on top of [the other classes'](2026-12-31-class-proficiencies.md), both games on DOSBox at
+320x240. Party members were made psionicists in memory with `profset.py`; the saves made after that were in throwaway copies.
+
+| Tried | Shattered Lands | Wake of the Ravager |
+|---|---|---|
+| The rolls after a rest, made and failed, one line each | Right | Right |
+| Harness Subconscious | 60 of 50 PSP | The same |
+| Rest again and again | 60 each time, it doesn't add up | The same |
+| Waiting hours with 55 or 60 of 50 PSP | Stays 55 or 60; the others stop at 50 | The same |
+| Quick save, then load, with Meditative Focus on and 60 PSP | Both kept | Both kept |
+| Saves made before all this | Load and play | Load and play |
+| Power Manipulation at level 9, each for 5 PSP more | Detonate 4d10, Project Force, Ballistic Attack and Life Draining 4d6, Psychic Crush 4d8 | The same |
+| Power Manipulation's check failed | The plain power at its plain cost | The same |
+| Mind Bender | Telepathy 2 better, psychokinesis nothing | The same |
+| Mind Warrior | No Power Manipulation, Harness 2 easier | The same |
+| Rejuvenation at level 9 | 18 PSP back, and no more than the most | The same |
+
+A most of 60 PSP on the sheet for a member given scores of 25 is the game's sum at its level-up check, not this.
+
+## Learned
+
+- Quick saves work in a test of the sequel without `RAV_NO_SAVES=1`: F5, then F9 opens the LOAD window, and LOAD is at 252,47 for `ravclick.py`.
+- The ring in `rest-no-call-user` is clicked at 208,116: at 205,120 the click falls on the log's panel.
+- Class 12 is the psionicist and 13 the ranger: a member made 13 by mistake opens the species enemy window.
+- `ravkeys.py effect OBJECT 69` holds a foe in the sequel. It takes the object's number, not the creature's.

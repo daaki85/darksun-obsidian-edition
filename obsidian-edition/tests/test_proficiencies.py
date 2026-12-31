@@ -31,7 +31,7 @@ class LearningTests(unittest.TestCase):
         self.assertEqual(p.learned({RANGER: 18}, []), {p.ALERTNESS: 3, p.CAMOUFLAGE: 5, p.HUNTING: 7, p.DRAW: 9, p.BLIND: 12,
                                                        p.SEASONED: 15, p.OFF_HAND: 18})
         self.assertEqual(p.learned({FIGHTER: 11, THIEF: 12}, []), {p.TUMBLING: 1, p.BLIND: 12})
-        self.assertEqual(p.learned({PSIONICIST: 20, 1: 20}, []), {})
+        self.assertEqual(p.learned({1: 20, PSIONICIST: 2}, []), {})
 
     def test_the_kits(self):
         self.assertIn(p.BACKSTAB, p.learned({RANGER: 7}, [kits.STALKER]))

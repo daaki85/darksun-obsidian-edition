@@ -2304,6 +2304,7 @@ FLESH_ROLL_SITE equ NS_IMAGE + 170 ; 5D6F1h: a power check that worked, its d20 
 FLESH_KEEP_SITE equ NS_IMAGE + 171 ; 5CE2Dh: a kept-up power put on again for a round (FLESH_KEEP)
 FLESH_LEVEL_SITE equ NS_IMAGE + 172 ; 7C650h: the AC routine, Flesh Armor's level (FLESH_LEVEL)
 FOE_WAY_SITE equ NS_IMAGE + 173 ; 22409h: a square beside a foe and how far it is, for the walk to strike the foe (FOE_WAY)
+MANIP_DICE_SITE equ NS_IMAGE + 174 ; 76E70h: a spell's damage dice counted, the ones a caster's level adds in AX (MANIP_DICE)
 DUAL_GEAR_SITE equ NS_IMAGE + 168 ; 86E8Ah: DUAL gave a character not yet played its new gear (DUAL_GEAR)
 probe_save_page:
         push bp
@@ -7692,6 +7693,9 @@ pd_score:
         jz .not
         add dx, si
         dec dx
+        mov si, [cs:pd_member]
+        call tail_go                    ; (Meditative Focus)
+        dw prof_shield_far
         mov ax, ds
         add ax, PD_POWERS
         mov es, ax
@@ -14955,7 +14959,8 @@ lowres_site:
 ; Friends', PROBE_GRACE_EFFECT's): Strength's by the target's classes, AD&D's (warriors 1d8, priests,
 ; rogues and psionicists 1d6, wizards 1d4), Cat's Grace's by the Tome of Magic's (rogues 1d8,
 ; wizards, warriors and psionicists 1d6, priests 1d4), a multiclass character's best; Adrenalin
-; Control's, and a creature with no class's, 1d6. Pushed under the INT's frame.
+; Control's, and a creature with no class's, 1d6. Life Draining's too ("prof_drain", the same code at 796A6h), with
+; the dice Power Manipulation adds. Pushed under the INT's frame.
 STR_SIDES:              ; classes 1-17: Strength's sides, low; Cat's Grace's, high
         db 0x46, 0x46, 0x46, 0x46, 0x46, 0x46, 0x46, 0x46 ; (clerics, druids)
         db 0x68, 0x68, 0x64, 0x66, 0x68, 0x68, 0x68, 0x68 ; (fighter, gladiator, preserver, psionicist, rangers)
@@ -14975,7 +14980,7 @@ strength_dice:
         je .classes
         mov dl, 4
         cmp ax, GRACE_SPELL
-        jne .put
+        jne .drain
 .classes:
         mov ax, di
         call combatant_creature
@@ -15001,7 +15006,13 @@ strength_dice:
         or cx, cx
         jnz .put
         mov cx, 6
-.put:   mov word [bp + 8], 1            ; (the count, then the sides)
+        jmp short .put
+.drain: call tail_go                    ; (Life Draining's 1d6, 796A6h, and what Power Manipulation adds)
+        dw prof_more_far
+        inc ax
+        jmp short .count
+.put:   mov ax, 1
+.count: mov [bp + 8], ax                ; (the count, then the sides)
         mov [bp + 10], cx
         pop es
         popa
@@ -15064,6 +15075,8 @@ rainbow_hurt:
 PSI_ON     equ 0x5D5BD - (0x5D5B4 + 3)
 PSI_NO     equ 0x5D5BA - (0x5D5B4 + 3)
 psi_feeble:
+        call tail_go                    ; (Meditative Focus: PSIONICISTS' PROFICIENCIES)
+        dw prof_focus_far
         push bx
         push cx
         mov bx, PSI_NO
@@ -20662,6 +20675,7 @@ site_tab:
         site FLESH_KEEP_SITE, flesh_keep
         site FLESH_LEVEL_SITE, flesh_level
         site FOE_WAY_SITE, foe_way
+        site MANIP_DICE_SITE, manip_dice
 SITE_COUNT equ ($ - site_tab) / 2
 
 flesh_roll:                     ; (FLESH ARMOR's, the tail's: SHARED_flesh_armor)
@@ -20675,6 +20689,10 @@ flesh_keep:
 flesh_level:
         call tail_go
         dw flesh_level_far
+        iret
+manip_dice:                     ; (76E74h, over "add di,ax", which it does: PSIONICISTS' PROFICIENCIES)
+        call tail_go
+        dw manip_dice_far
         iret
 foe_way:                        ; (22409h, over "mov [bp-8],ax"; the tail's: SHARED_foe_ways)
         call tail_go
@@ -28724,7 +28742,7 @@ world_mark db 'WLD1'
 world_on db 0
 world_profiles times 320*2 db 0
 %include "light_sizes.inc"
-           LIGHT_SIZE_TABLES
+           LIGHT_SIZE_TABLES SHARED_prof_focus
 n_x0       dw 0                         ; (NIGHT_FAR's: the part's first and last pixel on the screen,
 n_x1       dw 0                         ;   its first byte in a row of the plane in hand and the bytes,
 n_b0       dw 0                         ;   its first row, the rows, and the VGA's registers
@@ -31613,6 +31631,15 @@ flesh_level_far:                        ; (FLESH_LEVEL, through TAIL_GO)
         call flesh_level_t
         retf
         SHARED_flesh_armor EFFECTS_FROM_DS, EFFECTS_OFF, EFFECTS_COUNT, FLESH_ARMOR_EFFECT, 138
+manip_dice_far:                         ; (MANIP_DICE: DI the dice, AX the ones the level adds, [BP+6] the spell)
+        add di, ax
+        push ax
+        mov ax, [bp + 6]
+        call prof_more_t
+        add di, ax
+        pop ax
+        retf
+        SHARED_prof_manip 138, 195, CREATURES, CREATURE_SIZE
 foe_way_far:                            ; (FOE_WAY, through TAIL_GO)
         push es
         push cs
@@ -31816,7 +31843,7 @@ av_heal_t:
 %rotate 1
 %endrep
 %endmacro
-        PROF_FAR prof_round, prof_hit, prof_damage, prof_double, prof_attacks, prof_off, prof_ac, prof_init
+        PROF_FAR prof_focus, prof_shield, prof_more, prof_round, prof_hit, prof_damage, prof_double, prof_attacks, prof_off, prof_ac, prof_init
         PROF_FAR prof_stab, prof_swing, prof_rear
         SHARED_prof_far 0x12, 0x14, 0x0A, 0x0C, THINGS_SEG, THINGS, ITEMS, 0x15, 0x11, {word [0x55A]}
         SHARED_prof_rear 0x1A, 0x24, 0x20, word, TYPES_PTR, TYPE_SIZE, word, 4

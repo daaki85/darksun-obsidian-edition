@@ -138,7 +138,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | Module | What it does | Section |
 |---|---|---|
 | `daynight.py` | the day and the night's rules: undead at night, attacks in the dark (moonlight, starlight), fire priests in the sun | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
-| `proficiencies.py` | what gladiators, rangers, thieves and fighters learn by level: the checks, their rolls, the helpers' rows and the log's parts | [CHARACTERS: proficiencies](DEVELOPMENT-CHARACTERS.md#proficiencies) |
+| `proficiencies.py` | what each class learns by level: the checks, their rolls, the helpers' rows and the log's parts | [CHARACTERS: proficiencies](DEVELOPMENT-CHARACTERS.md#proficiencies) |
+| `mindskills.py` | the psionicist's proficiencies: the rolls after a rest and a fight, the focus kept in the sheet, the games' code they change | [CHARACTERS: the psionicist's](DEVELOPMENT-CHARACTERS.md#the-psionicists-proficiencies) |
 | `nightvision.py` | the party's thieves and rangers who see in the dark: the Shinobi, the Assassin, the Shadowblade and the Stalker always, the others by a roll as a fight starts | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
 | `housegazit.py` | Wake of the Ravager: the second half of House Gazit's quest: Garzak, the psurlons' place, Oredon, the betrayal and Acar's last reward | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
 | `tyrfeyrs.py` | Wake of the Ravager: the common feyr, and its packs in three of Tyr's streets at night | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |

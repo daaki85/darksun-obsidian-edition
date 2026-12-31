@@ -4959,6 +4959,7 @@ class DiceLog:
         if e.raw == REST_HEAL:
             self._rest_goes_on = True
             self.deaths.rested(self.game)
+            self.proficient.mind.rest()
             self._rest_from = self._rest_from if self._rest_from is not None else self._clock_seen
             # Both helpers emit this in the normal rest recovery pass, even at full HP.
             self._torch_rest_pending = True
@@ -5940,6 +5941,9 @@ class DiceLog:
         if rule is None or rule.sides != sides:
             return f"{text}{kit_text} = {sum(faces) + kit}{more}"
         steps = rule.steps(level) if missile_steps is None else missile_steps
+        more_dice = count - rule.base_dice if game.PSIONIC_FIRST <= spell and not rule.step_dice else 0
+        if more_dice > 0:
+            more = f", {more_dice} of the dice {proficiencies.MANIPULATION}'s{more}"
         bonus = rule.step_bonus * steps
         self._last_damage = (spell, sum(faces) + bonus + kit)
         self._recent_damage[-1] = self._last_damage
@@ -6520,7 +6524,7 @@ class DiceLog:
         """A psionic power's check: a d20 at or under the power's score, a 1 always and a 20
         never; the score is the ability the power uses (as the game reads it now) + the power's
         adjustment + the user's own for it (the game keeps one a power, 1 and up, from 1) - 1 +
-        the call's bonus (none so far)."""
+        the call's bonus (Meditative Focus's: the helpers' PROF_FOCUS)."""
         who, power, bonus = e.parent_arg(6), e.parent_arg(8), e.parent_arg(0x0A) or 0
         if who is None or power is None:
             return []
@@ -6538,8 +6542,8 @@ class DiceLog:
             steps = [f"{level} {ability}", f"{signed(adjustment)} {name}"]
             if own:
                 steps.append(f"{signed(own)} practised")
-            if bonus:
-                steps.append(f"{signed(bonus)} this use")
+            if bonus:  # (Meditative Focus's is the only one there is)
+                steps.append(f"{signed(bonus)} {proficiencies.FOCUS}")
             out.append(f"    power score {score} = " + " ".join(steps).replace(" +", " + ").replace(" -", " - "))
         user = self.game.combatant_creature(who) if power == game.FLESH_ARMOR_POWER and works else None
         if user is not None and not self.game.class_level(user, game.PSIONICIST):

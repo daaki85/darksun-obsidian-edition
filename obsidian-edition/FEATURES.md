@@ -267,7 +267,7 @@ Before the party sleeps, [the healers use up their cures](MAGIC.md#resting). Sle
 
 ### Proficiencies
 
-[Gladiators, rangers, thieves and fighters learn new skills](CHARACTERS.md#proficiencies) as they gain levels, and roll for them in every fight.
+[Gladiators, rangers, psionicists, thieves and fighters learn new skills](CHARACTERS.md#proficiencies) as they gain levels, and roll for them by themselves.
 
 ### STORE and RECALL on the creation screen
 

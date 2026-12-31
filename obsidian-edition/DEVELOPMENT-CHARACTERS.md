@@ -267,7 +267,7 @@ Tests: `tests/test_speciesenemy.py`.
 ## Proficiencies
 
 ([On the Characters page](CHARACTERS.md#proficiencies).) Daaki's plan, 2026-12-31; the books and pages are in `proficiencies.py`. Nothing is kept in a
-save: `learned` works out what a character knows from class, level and kits. The psionicist's are not built.
+save but Meditative Focus: `learned` works out what a character knows from class, level and kits.
 
 - **The rolls are made ahead**. The first round's initiative comes before the Loader could answer, so the Loader rolls the next fight's checks early
   and writes what they do to `PROF_NEXT`, 16 bytes a member. `prof_round_t`, at a fight's first round, copies them to `PROF_ROWS` and counts the fight in
@@ -288,6 +288,23 @@ save: `learned` works out what a character knows from class, level and kits. The
 - The log and `hitchance.predict` add the same numbers from `Proficiencies.to_hit` and `damage`; `test_proficiencies.py` runs the helpers' against them.
 
 Tests: `tests/test_proficiencies.py`.
+
+### The psionicist's proficiencies
+
+`mindskills.py` has them (*The Complete Psionics Handbook* pp. 18-19, *The Will and the Way* pp. 30-31).
+
+- **After a rest** both checks are rolled. The games fill the PSP just after the log's rest record, so the rolls wait until everyone has the most,
+  two seconds at the longest. A load in between drops them.
+- **Meditative Focus** lasts through a save as bit 27 of the sheet's +4, beside the ranger's [species enemy](#species-enemies), and counts only with
+  that field's mark. The Loader writes what it adds for each discipline to the row's `PR_FOCUS`; `prof_focus_t` adds it in the power check and `prof_shield_t`
+  in the defence modes.
+- **Harness Subconscious** changes the creature's PSP alone, never the most in the sheet, so nothing lasts past a rest. The games cut the PSP to the most each
+  hour that passes; `psp_over_most` writes that code again so that it leaves what is over. Rejuvenation stops at the most.
+- **Power Manipulation** is rolled ahead into `PR_MANIP`: the dice, with bit 7 for a failed check. `prof_manip_t` takes it when a power of `DAMAGES` works and
+  the caster has 5 PSP more than its cost. `prof_more_t` then adds the dice where that spell's are rolled. Detonate's blast is a spell of its own and rolls once a
+  target, so its dice stay until the next power check. Life Draining rolls in its handler (`prof_drain`).
+
+Tests: `tests/test_mindskills.py`.
 
 ## Kits
 

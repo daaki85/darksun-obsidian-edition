@@ -1,0 +1,247 @@
+"""The psionicist's proficiencies (mindskills.py): the rolls after a rest and a fight, what a save keeps, and both helpers'
+part of the power check and the damage dice, run in an emulator."""
+import struct
+import unittest
+from pathlib import Path
+
+try:
+    from unicorn import UC_ARCH_X86, UC_MODE_16, Uc, x86_const as reg
+except ImportError:  # (the emulator is optional: these cases skip without it)
+    Uc = None
+
+from dsloader import game, kits, mindskills as ms, proficiencies as p, speciesenemy, vulture
+from test_dsclog_drawing import DOS
+from test_proficiencies import AT, FIGHTER, PSIONICIST, Attack, Helped, four
+
+BALLISTIC, LIFE_DRAINING, CRUSH, DETONATE = 3, 8, 22, 0
+
+
+class LearningTests(unittest.TestCase):
+    def test_the_levels_and_kits(self):
+        self.assertEqual(p.learned({PSIONICIST: 9}, []), {p.FOCUS: 3, p.REJUVENATION: 5, p.HARNESS: 7, p.MANIPULATION: 9})
+        self.assertEqual(p.learned({PSIONICIST: 4}, []), {p.FOCUS: 3})
+        self.assertNotIn(p.MANIPULATION, p.learned({PSIONICIST: 20}, [kits.MIND_WARRIOR]))
+        self.assertEqual([p.change(p.HARNESS, k) for k in ([], [kits.MIND_WARRIOR])], [-1, 1])
+        self.assertEqual([p.change(what, []) for what in (p.FOCUS, p.REJUVENATION, p.MANIPULATION)], [1, -1, -4])
+
+    def test_the_focus_by_kit(self):
+        self.assertEqual([ms.focus_of(k) for k in ([], [kits.MIND_BENDER], [kits.KINETICIST], [kits.TITAN_MIND], [kits.MIND_WARRIOR])],
+                         [(1, 1, 1), (0, 1, 2), (2, 1, 0), (1, 2, 0), (1, 1, 1)])
+        self.assertEqual([ms.discipline(n) for n in (0, 5, 6, 19, 20, 33)], [0, 0, 1, 1, 2, 2])
+        self.assertEqual(ms.focus_text([]), "power scores 1 better")
+        self.assertEqual(ms.focus_text([kits.KINETICIST]), "power scores 2 better in psychokinesis, 1 better in psychometabolism")
+
+    def test_the_bit_leaves_the_species_enemy(self):
+        value = speciesenemy.with_enemy(123456, speciesenemy.GIANTS)
+        on = ms.with_focus(value, True)
+        self.assertTrue(ms.focused(on))
+        self.assertEqual((speciesenemy.enemy_of(on), ms.with_focus(on, False)), (speciesenemy.GIANTS, value))
+        self.assertTrue(ms.focused(speciesenemy.with_enemy(on, speciesenemy.UNDEAD)))
+        self.assertEqual(ms.with_focus(123456, False), 123456)  # (the game's own number, a copy of the experience)
+        self.assertFalse(ms.focused(ms.FOCUS_BIT | 5))
+
+
+class MindTests(unittest.TestCase):
+    """Whole rests and fights, the party's psionicist first; scores: INT 12, WIS 14."""
+
+    def setUp(self):
+        old, p.place = p.place, lambda guest, tsr_hdr: AT
+        self.addCleanup(setattr, p, "place", old)
+
+    def party(self, level=9, kit=(), psp=30, most=50, scores=(18, 16, 15, 12, 14, 12)):
+        gd = four("Yath", 1, [PSIONICIST], level=level, kit=kit, scores=scores)
+        gd.put(0, vulture.SHEET_MAX_PSP, struct.pack("<h", most))
+        gd.guest.write(0x30000 + game.CREATURE_PSP, struct.pack("<h", psp))
+        creature = gd.creature
+        gd.creature = lambda i: creature(i)[:2] + (gd.guest.read(0x30000 + 2, 2) if i == 0 else b"\0\0") + creature(i)[4:]
+        return gd
+
+    @staticmethod
+    def psp(gd):
+        return struct.unpack("<h", gd.guest.read(0x30000 + game.CREATURE_PSP, 2))[0]
+
+    @staticmethod
+    def focus(gd):
+        return tuple(gd.guest.read(AT + p.PR_FOCUS, 3))
+
+    def rest(self, gd, helped, full=True):
+        """What the games' rest does with the PSP: the most the sheet says."""
+        helped.mind.rest()
+        if full:
+            most, = struct.unpack_from("<h", gd.sheet(0), vulture.SHEET_MAX_PSP)
+            gd.guest.write(0x30000 + game.CREATURE_PSP, struct.pack("<h", most))
+        return helped.go(gd)
+
+    def test_a_rest(self):
+        gd, helped = self.party(), Helped(lambda a, b: 10)
+        self.assertEqual((helped.go(gd), self.focus(gd)), ([], (0, 0, 0)))
+        self.assertEqual(self.rest(gd, helped), [
+            "Yath uses Meditative Focus: d20 = 10, needs 15 or less (WIS 14 + 1) -> power scores 1 better until the next rest",
+            "Yath uses Harness Subconscious: d20 = 10, needs 13 or less (WIS 14 - 1) -> wakes with 60 PSP, 10 more than a rest gives"])
+        self.assertEqual((self.psp(gd), self.focus(gd)), (60, (1, 1, 1)))
+        self.assertEqual(struct.unpack_from("<h", gd.sheet(0), vulture.SHEET_MAX_PSP)[0], 50)  # (never the most)
+        self.assertEqual(helped.go(gd), [])
+        self.assertEqual(self.rest(gd, helped)[1].rsplit("-> ")[1], "wakes with 60 PSP, 10 more than a rest gives")  # (it doesn't add up)
+
+    def test_a_rest_that_fails(self):
+        gd, rolls = self.party(), [10]
+        helped = Helped(lambda a, b: rolls[0])
+        helped.go(gd)
+        self.rest(gd, helped)
+        rolls[0] = 20
+        said = self.rest(gd, helped)
+        self.assertEqual([line.rsplit(" -> ")[1] for line in said], ["fails", "fails"])
+        self.assertEqual((self.psp(gd), self.focus(gd)), (50, (0, 0, 0)))
+
+    def test_the_focus_after_a_load(self):
+        gd, helped = self.party(), Helped(lambda a, b: 10)
+        helped.go(gd)
+        self.rest(gd, helped)
+        gd.guest.write(AT, bytes(p.TABLE))
+        another = Helped(lambda a, b: 20)  # (the game quit, and its save loaded by a new Loader)
+        self.assertEqual(another.go(gd), [])
+        self.assertEqual((self.focus(gd), self.psp(gd)), ((1, 1, 1), 60))
+
+    def test_the_rolls_wait_for_the_rest(self):
+        gd, helped = self.party(), Helped(lambda a, b: 10)
+        helped.go(gd)
+        helped.mind.rest()
+        self.assertEqual(helped.go(gd, 0.1), [])  # (30 of 50 PSP: the game is still at it)
+        gd.guest.write(0x30000 + 2, struct.pack("<h", 50))
+        self.assertEqual(len(helped.go(gd, 0.1)), 2)
+        helped.mind.rest()
+        helped.update(gd, 0, "another load", 99.0)
+        self.assertIsNone(helped.mind._rested)  # (a game loaded in between)
+
+    def test_no_psionicist_no_rolls(self):
+        gd, helped = self.party(level=2), Helped(lambda a, b: 10)
+        self.assertEqual((self.rest(gd, helped), self.psp(gd)), ([], 50))
+        gd = four("Lara", 1, [FIGHTER], level=12)
+        self.assertEqual(self.rest(gd, Helped(lambda a, b: 10), full=False), [])
+
+    def test_the_switch_off(self):
+        gd, helped = self.party(), Helped(lambda a, b: 10)
+        helped.go(gd)
+        self.rest(gd, helped)
+        helped.on = False
+        self.assertEqual((helped.go(gd), self.focus(gd)), ([], (0, 0, 0)))
+        self.assertEqual((self.rest(gd, helped), self.psp(gd)), ([], 50))
+        self.assertFalse(ms.focused(speciesenemy.value_of(gd, 0)))
+
+    def test_rejuvenation(self):
+        for psp, line, after in ((10, "18 PSP back", 28), (45, "5 PSP back", 50), (50, None, 50), (60, None, 60)):
+            gd, helped = self.party(psp=psp), Helped(lambda a, b: 10)
+            helped.go(gd)
+            helped.begin(gd)
+            gd.fight = False
+            helped.go(gd)
+            said = helped.go(gd, 3.0)
+            self.assertEqual(said, [f"Yath uses Rejuvenation: d20 = 10, needs 13 or less (WIS 14 - 1) -> {line}"] if line else [])
+            self.assertEqual(self.psp(gd), after)
+
+    def test_power_manipulation_rolled_ahead(self):
+        gd, rolls = self.party(level=15, scores=(18, 16, 15, 18, 14, 12)), [10]
+        helped = Helped(lambda a, b: rolls[0])
+        helped.go(gd)
+        self.assertEqual(gd.guest.read(AT + p.PR_MANIP, 1)[0], 5)
+        rolls[0] = 17
+        gd.guest.write(AT + p.PR_MANIP, b"\0")  # (the helper takes it)
+        self.assertEqual(helped.go(gd), ["Yath uses Power Manipulation: d20 = 10, needs 14 or less (INT 18 - 4) -> "
+                                         "5 more damage dice for 5 more PSP"])
+        self.assertEqual(gd.guest.read(AT + p.PR_MANIP, 1)[0], ms.FAILED)
+        gd.guest.write(AT + p.PR_MANIP, b"\0")
+        self.assertEqual(helped.go(gd), ["Yath uses Power Manipulation: d20 = 17, needs 14 or less (INT 18 - 4) -> fails"])
+        self.assertEqual(helped.go(gd), [])
+        gd.kits = [kits.MIND_WARRIOR]
+        helped.go(gd)
+        self.assertEqual(gd.guest.read(AT + p.PR_MANIP, 1)[0], 0)
+
+
+@unittest.skipUnless(Uc, "needs unicorn")
+class HelperTests(unittest.TestCase):
+    #        the first power's spell, Detonate's blast, the creatures' pointer, a creature's size
+    GAMES = {"dsclog.asm": (138, 195, 0x1665, 0x3A), "dsclog2.asm": (0xEB, 311, 0x19C9, 0x31)}
+
+    def setUp(self):
+        self.helpers = [(Attack(asm), *self.GAMES[asm]) for asm in Attack.SLOTS]
+
+    def give(self, a, member, *row):
+        a.cpu.mem_write(a.label("prof_next") + member * p.ROW + p.PR_FOCUS, bytes(row))
+
+    def test_the_focus_in_a_power_check(self):
+        for a, *_ in self.helpers:
+            self.give(a, 1, 2, 1, 3, 0)
+            for user, power, want in ((1, 5, 2), (1, 6, 1), (1, 19, 1), (1, 20, 3), (1, 33, 3), (0, 5, 0), (9, 5, 0)):
+                a.frame(0x0A, 0)
+                a.cpu.mem_write(a.label("prof_dice"), b"\7")
+                after, before = a.call("prof_focus_t", si=user, di=power)
+                self.assertEqual((after, a.frame(0x0A)), (before, want), (user, power))
+                self.assertEqual(a.cpu.mem_read(a.label("prof_dice"), 1), b"\0")
+            after, before = a.call("prof_shield_t", si=1, dx=9)
+            self.assertEqual((after["dx"], after["ax"]), (12, before["ax"]))
+
+    def test_power_manipulation(self):
+        for a, first, blast, creatures, size in self.helpers:
+            a.cpu.mem_write(a.DS * 16 + creatures, struct.pack("<HH", 0x40, 0x9000))
+            for member, power, ready, psp, cost, dice in (
+                    (1, BALLISTIC, 3, 10, 5, 3), (1, BALLISTIC, 3, 9, 5, None), (1, BALLISTIC, ms.FAILED, 10, 5, 0),
+                    (1, CRUSH, 3, 50, 7, 3), (1, LIFE_DRAINING, 4, 50, 7, 4), (1, DETONATE, 4, 50, 7, 4), (1, 1, 3, 50, 7, None),
+                    (1, 16, 3, 50, 7, None), (1, 19, 3, 50, 7, None), (1, 32, 3, 50, 7, None), (6, BALLISTIC, 3, 50, 7, None),
+                    (1, BALLISTIC, 0, 50, 7, 0)):
+                case = (a.wake, member, power, ready, psp)
+                for i in (1, 6):
+                    self.give(a, i, 0, 0, 0, ready)
+                a.cpu.mem_write(0x90000 + 0x40 + member * size + 2, struct.pack("<H", psp))
+                a.frame(-0x0C, cost)
+                a.cpu.mem_write(a.label("prof_dice"), b"\0")
+                after, before = a.call("prof_manip_t", si=member, di=power)
+                self.assertEqual(after, before, case)
+                left = a.cpu.mem_read(a.label("prof_next") + member * p.ROW + p.PR_MANIP, 1)[0]
+                self.assertEqual(left, ready if dice is None else 0, case)
+                self.assertEqual(a.frame(-0x0C), cost + (ms.MANIP_COST if dice else 0), case)
+                spell = blast if power == DETONATE else first + power
+                self.assertEqual(a.call("prof_more_t", ax=first + 1)[0]["ax"], 0, case)
+                self.assertEqual(a.call("prof_more_t", ax=spell)[0]["ax"], dice or 0, case)
+                again = a.call("prof_more_t", ax=spell)[0]["ax"]
+                self.assertEqual(again, (dice or 0) if power == DETONATE else 0, case)
+
+    def test_the_damages_are_the_loaders(self):
+        for a, first, *_ in self.helpers:
+            taken = set()
+            for power in range(34):
+                self.give(a, 0, 0, 0, 0, 1)
+                a.cpu.mem_write(0x90000, bytes([255, 0x7F]) * 0x40)
+                a.cpu.mem_write(a.DS * 16 + self.GAMES["dsclog2.asm" if a.wake else "dsclog.asm"][2], struct.pack("<HH", 0, 0x9000))
+                a.frame(-0x0C, 1)
+                a.call("prof_manip_t", si=0, di=power)
+                if not a.cpu.mem_read(a.label("prof_next") + p.PR_MANIP, 1)[0]:
+                    taken.add(power)
+            self.assertEqual(taken, ms.DAMAGES)
+
+    def test_the_psp_by_the_hour(self):
+        """psp_over_most: N PSP more, no more than the most, but what is over the most already is left."""
+        for wake in (False, True):
+            patch = next(x for x in ms.patches(wake) if x.name == "psp_over_most")
+            self.assertEqual(len(patch.original), len(patch.replacement))
+            sheets, size = (0x19C5, 0x48) if wake else (0x1661, 0x47)
+            for old, more, want in ((10, 5, 15), (48, 5, 50), (50, 5, 50), (60, 5, 60), (51, 96, 51)):
+                cpu = Uc(UC_ARCH_X86, UC_MODE_16)
+                cpu.mem_map(0, 0x100000)
+                cpu.mem_write(0x10000, patch.replacement)
+                cpu.mem_write(0x60000 + sheets, struct.pack("<HH", 0x10, 0x8000))
+                cpu.mem_write(0x80010 + 2 * size + vulture.SHEET_MAX_PSP, struct.pack("<H", 50))
+                for name, value in dict(CS=0x1000, DS=0x6000, ES=0x9000, BX=0x74, AX=more, DX=old, CX=2, SS=0x7000, SP=0x800).items():
+                    cpu.reg_write(getattr(reg, "UC_X86_REG_" + name), value)
+                cpu.emu_start(0x10000, 0x10000 + len(patch.replacement), count=100)
+                self.assertEqual(struct.unpack("<H", cpu.mem_read(0x90074 + 2, 2))[0], want, (wake, old, more))
+                self.assertEqual([cpu.reg_read(getattr(reg, "UC_X86_REG_" + r)) for r in ("SP", "CX", "ES", "BX")], [0x800, 2, 0x9000, 0x74])
+
+    def test_the_numbers(self):
+        inc = (Path(DOS) / "shared_routines.inc").read_text(encoding="latin-1")
+        for name, value in (("PR_FOCUS", p.PR_FOCUS), ("PR_MANIP", p.PR_MANIP), ("MANIP_COST", ms.MANIP_COST),
+                            ("PSI_PM_FIRST", kits.PK_LAST + 1), ("PSI_TP_FIRST", kits.TP_FIRST)):
+            self.assertRegex(inc, rf"(?m)^{name}\s+equ\s+{value}\b")
+
+
+if __name__ == "__main__":
+    unittest.main()
