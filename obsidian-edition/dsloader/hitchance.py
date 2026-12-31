@@ -141,7 +141,12 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
     guarded = gd.wears_type(it, game.BACK_GIRDLE_TYPE, WAIST_SLOT)  # (a Girdle of Back Defense)
     facing = gd.facing(it)
     held = gd.helpless(target)
-    blind = -night - hated - sum(n for _, n in daynight.dark_to_hit(*dark))
+    unseen, raged, stalks = [("night", night), *daynight.dark_to_hit(*dark)], [], False
+    learned = getattr(gd, "proficient", None)
+    if learned is not None:  # (Blind-fighting, a foe enraged by Taunting, a Stalker's backstab: proficiencies.py)
+        unseen, raged = learned.blind(me, unseen), learned.to_hit(None, attacker, target, False, None)
+        stalks = bool(learned.of(me).stab)
+    blind = -hated - sum(n for _, n in (*unseen, *raged))
     out = []
     for n, h in enumerate(swings):
         missile = h.slot == game.MISSILE_SLOT
@@ -157,7 +162,7 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
         # a backstab by the game's conditions (58314h: a thief, in melee, the weapon's weight) and
         # DSCLOG's (THIEF_REAR: not in heavy armour; KIT_REAR: not a Military Scout; STAB_FIRST:
         # Thieves as in AD&D, always on, only the round's first attack)
-        stab = bool(thief) and not missile and h.type >= 0 and h.weight <= STAB_WEIGHT \
+        stab = (bool(thief) or stalks) and not missile and h.type >= 0 and h.weight <= STAB_WEIGHT \
             and not gd.thief_heavy(me) and all(kits.backstabs(k) for k in kids) and not n and not any(dark)
         rear_thac0 = thac0 - rear_hit - (BACKSTAB if stab else 0)
         behind_how = "a backstab" if stab else "unseen" if missile else "from behind"

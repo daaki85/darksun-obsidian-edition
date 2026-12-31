@@ -1,8 +1,8 @@
-# ravfight.py [state|end|wait N|until N|cast X Y LEVELS|attack|fight [S]|tabfight [S]]: Wake of the Ravager's fight by
+# ravfight.py [state|begin|end|wait N|until N|cast X Y LEVELS|attack|fight [S]|tabfight [S]]: Wake of the Ravager's fight by
 # its memory. state: whose turn (DS:426Dh: 0-3 the party), the camera (DS:1408h) and each map object's
 # place (the records 25h bytes apart from DS:67BBh, map x +3, y +5; on screen x - camera x, y -
-# camera y, in game pixels; 0-3 the party; a figure's body about 12 right and 18 down of it). end: the
-# member whose turn it is ends it (Q, the manual's key). wait N: until a party member's turn, at most N s.
+# camera y, in game pixels; 0-3 the party; a figure's body about 12 right and 18 down of it). begin: a fight started, the crossed swords on the
+# nearest thing on screen (before a fight nobody is on the foes' side yet). end: the member whose turn it is ends it (Q, the manual's key). wait N: until a party member's turn, at most N s.
 # cast X Y LEVELS [OBJECT]: USE, LEVEL pressed LEVELS times, the spell's icon at X,Y, then aimed at the nearest
 # object that isn't the party's (or at OBJECT, 0-3 a party member: a spell on oneself) and pressed. attack: the member whose turn it is attacks the nearest foe (side
 # FOE_SIDE, standing) with the Walk pointer, the plain arrow (the manual: in a fight it walks to the foe and
@@ -47,7 +47,7 @@ elif cmd == 'until':        # until member N's turn, ending the others' (at most
         if turn() < 4: print('ending turn of', turn()); key('q'); time.sleep(1.5); key('e'); time.sleep(3)
         else: time.sleep(1)
     print('turn', turn())
-elif cmd in ('attack', 'fight', 'tabfight'):
+elif cmd in ('attack', 'fight', 'tabfight', 'begin'):
     # the manual's way: in a fight the Walk pointer (the plain arrow) on a foe walks to it and attacks
     def foes():
         load = ds - 0x47E0
@@ -73,7 +73,19 @@ elif cmd in ('attack', 'fight', 'tabfight'):
         me = turn(); key('Tab'); time.sleep(1); key('Return'); time.sleep(6)
         print('Tab + Return by', me, flush=True)
         if turn() == me: key('q'); time.sleep(1.5); key('e'); time.sleep(3)   # (its moves left: the turn ended)
-    if cmd == 'attack':
+    if cmd == 'begin':  # (a fight started: the sword pointer, DS:1440h 4, on the nearest foe on screen)
+        for _ in range(6):
+            if w(0x1440) == 4: break
+            click(160, 170, 'right'); time.sleep(0.6)
+        mx, my = figure(0)
+        for d, i, x, y in sorted((abs(x - mx) + abs(y - my), i, x, y) for i, x, y in objects() if i > 3 and 0 <= x < 300 and 10 <= y < 120)[:6]:
+            for dx, dy in ((19, 9), (12, 18), (24, 4)):
+                click(x + dx, y + dy); time.sleep(2)
+                if foes(): break
+            print('clicked thing', i, x, y, 'foes', len(foes()))
+            if foes(): break
+        print('pointer', w(0x1440), 'turn', turn(), 'foes', foes())
+    elif cmd == 'attack':
         strike()
     elif cmd == 'tabfight':  # tabfight [SECONDS]: Tab + Return on every party turn, as fight
         end = time.time() + (int(sys.argv[2]) if len(sys.argv) > 2 else 600)

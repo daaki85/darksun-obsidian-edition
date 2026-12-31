@@ -32,7 +32,7 @@ import time
 from typing import Callable, Dict, Iterable, Iterator, List, Optional, Tuple
 
 from . import (arenafoes, champions, deathrules, dosboxx, earlystart, elvenevenings, enemyspells, folderlock, gamepatch, gff, gpl, icons,
-               itemtables, kalzith, look, messengers, midiout, ownfiles, ownsaves, scenepointer, sfxvolume, speciesenemy, tome, worldgear, sunshade)
+               itemtables, kalzith, look, messengers, midiout, ownfiles, ownsaves, proficiencies, scenepointer, sfxvolume, speciesenemy, tome, worldgear, sunshade)
 from .files import find_file, temporary_beside, unread
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -2369,6 +2369,7 @@ SWITCH_DEFAULTS = {"monster_info": True, "floating_text": "all", "starting_gear"
                    enemyspells.SETTING: True,  # (the games' own enemies' strongest spells)
                    deathrules.SETTING: True,  # (falling, dying and Raise Dead by the book)
                    speciesenemy.SETTING: True,  # (a ranger's +4 to hit one kind of foe)
+                   proficiencies.SETTING: True,  # (what gladiators, rangers, thieves and fighters learn by level)
                    "sl_interface": True,  # (the sequel drawn with Shattered Lands' screens and icons, ravui)
                    # (Dark Sun Recompiled's section: recompiled_switches_env)
                    WIDE_VIEW_SETTING: True, GLIDE_SETTING: True, LIGHT_SETTING: True, LIFT_SETTING: True, RICH_SETTING: True, SUN_SETTING: True,

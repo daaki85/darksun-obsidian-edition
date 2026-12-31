@@ -161,7 +161,7 @@ class BoxTests(unittest.TestCase):
         env = launch.recompiled_switches_env(settings, {})
         log_reads = {"monster_info": log.monster_info, "starting_gear": log.starting_gear, "hit_chance": log.hit_chance, "hit_hover": log.hit_hover,
                      "aoo_count": log.aoo_count, "night_tint": log.night_tint, "move_back": log.move_back,
-                     "strong_spells": log.strong_spells, "death_rules": log.deaths.on, "species_enemy": log.species.on,
+                     "strong_spells": log.strong_spells, "death_rules": log.deaths.on, "species_enemy": log.species.on, "proficiencies": log.proficient.on,
                      "quick_save": log.quicksave.keys,
                      "autosave": log.quicksave.auto, "vulture": log.vulture_on,
                      "defiler_scrolls": log.defiler_scrolls, launch.NEW_ITEMS: log.arena_ring,

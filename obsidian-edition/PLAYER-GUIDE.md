@@ -208,13 +208,16 @@ A [Shinobi, an Assassin](KITS.md#thief-kits), a [Shadowblade](KITS.md#shadowblad
 Any other thief or ranger rolls a d20 when a fight starts in the dark. If the roll is no higher than their Wisdom minus 2,
 their eyes adjust and they see until the fight ends. With Wisdom 15, that means 13 or less. A 20 always fails.
 
+**Blind-fighting**, which [some classes learn](CHARACTERS.md#proficiencies), halves what the dark takes off your attacks: −1 becomes 0 and −3 becomes −1. You still can't shoot,
+throw or reach two squares when it is too dark.
+
 Undead get +1 to hit at night, even indoors.
 
 #### Magical darkness
 
 The [Lantern of Continual Darkness](ITEMS.md#carried-lights) darkens almost four squares around its bearer, even by day,
 and nobody's eyes see through it. If you stand in it, you have −4 to hit. If your target does, it is 4 easier to hit.
-If you both do, the two cancel out. While either of you is inside, nobody can shoot, throw or backstab.
+If you both do, the two cancel out. With Blind-fighting, your −4 is −2. While either of you is inside, nobody can shoot, throw or backstab.
 
 ### Two weapons
 

@@ -263,6 +263,10 @@ Before the party sleeps, [the healers use up their cures](MAGIC.md#resting). Sle
 
 [Each ranger picks one kind of foe](CHARACTERS.md#species-enemies), such as the undead or giants, and has +4 to hit it for life.
 
+### Proficiencies
+
+[Gladiators, rangers, thieves and fighters learn new skills](CHARACTERS.md#proficiencies) as they gain levels, and roll for them in every fight.
+
 ### STORE and RECALL on the creation screen
 
 [**STORE** keeps a good roll](CHARACTERS.md#on-the-creation-screen) while you try for a better one, and **RECALL** brings it back.

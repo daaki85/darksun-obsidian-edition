@@ -640,6 +640,7 @@ These notes follow the [player list](FEATURES.md) in order.
 - [Weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization)
 - [Kits](DEVELOPMENT-KITS.md)
 - [Species enemies](DEVELOPMENT-CHARACTERS.md#species-enemies)
+- [Proficiencies](DEVELOPMENT-CHARACTERS.md#proficiencies)
 - [STORE and RECALL on the creation screen](DEVELOPMENT-CHARACTERS.md#store-and-recall-on-the-creation-screen)
 - [Fuller starting gear](DEVELOPMENT-CHARACTERS.md#fuller-starting-gear)
 - [The ready-made party](DEVELOPMENT-CHARACTERS.md#the-ready-made-party)

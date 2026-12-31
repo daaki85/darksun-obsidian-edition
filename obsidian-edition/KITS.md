@@ -90,12 +90,14 @@ two of them, one in each hand.
 ## Gladiator kits
 
 A gladiator starts with the first chosen weapon in the right hand, a club in the left, and leather armour for the arms.
+The kits change some of the gladiator's [proficiencies](CHARACTERS.md#proficiencies), the skills it learns as it gains levels.
+Most of them take a roll of a d20, and a low roll succeeds.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Arena Champion](#arena-champion) | With a shield, +1 to hit and damage in melee and AC 1 better. | −1 to hit in melee without a shield. |
-| [Twin-blade](#twin-blade) | No penalty for two weapons in light armour. | No shield. Only weapons held in one hand, and cahulaks. |
-| [Brute](#brute) | +2 to hit and damage with two-handed melee weapons. A half-giant can hold two great axes or great swords. | Only two-handed weapons in melee, and no cahulaks. Can't specialize in missile weapons. |
+| [Arena Champion](#arena-champion) | With a shield, +1 to hit and damage in melee and AC 1 better. Armor Skill makes your AC 2 better, not 1. | −1 to hit in melee without a shield. You must roll 2 lower to succeed at Weakness Identification and Exploit Weakness. |
+| [Twin-blade](#twin-blade) | You have no penalty for two weapons in light armour. Arena Acting helps you in rounds 2 and 3, not only in round 2. | You can use only one-handed weapons and cahulaks, and no shield. You must roll 2 lower to succeed at Armor Skill. |
+| [Brute](#brute) | +2 to hit and damage with two-handed melee weapons. A half-giant can hold two great axes or great swords. You can roll 2 higher and still succeed at Weakness Identification and Exploit Weakness. | You can use only two-handed weapons in melee, and no cahulaks. You can't specialize in missile weapons. You must roll 2 lower to succeed at Taunting. |
 
 #### Arena Champion
 
@@ -120,17 +122,22 @@ with [any other two weapons](PLAYER-GUIDE.md#two-weapons), and a high DEX can't 
 ## Ranger kits
 
 A ranger starts with the chosen weapon, a bow with arrows, and leather armour for the chest and arms.
+The kits change some of the ranger's [proficiencies](CHARACTERS.md#proficiencies), the skills it learns as it gains levels.
+Most of them take a roll of a d20, and a low roll succeeds.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Stalker](#stalker) | +2 movement in a fight. +15 hide in shadows and move silently. Being indoors does not halve its hiding. [Sees in the dark](PLAYER-GUIDE.md#hitting). | Light armour only (leather, hide or silk). |
-| [Justifier](#justifier) | Specializes in its chosen weapon. No penalty for two weapons in any armour. | Fewer priest spells, and none before 10th level. |
-| [Seeker](#seeker) | More priest spells, from 6th level. | Only its sphere's weapons. No extra attacks with the bow unless it is your chosen weapon. |
+| [Stalker](#stalker) | +2 movement in a fight. +15 hide in shadows and move silently. A roof doesn't halve your chance to hide. You [see in the dark](PLAYER-GUIDE.md#hitting). You backstab from 7th level. | You can wear only light armour (leather, hide or silk). You must roll 2 lower to succeed at Hunting. |
+| [Justifier](#justifier) | You are specialized in the weapon you choose. You have no penalty for two weapons in any armour. Alertness helps you in rounds 1 and 2, not only in round 1. | You get fewer priest spells, and none before 10th level. You must roll 2 lower to succeed at Strong Draw. |
+| [Seeker](#seeker) | You get more priest spells, from 6th level. You tend the party's wounds after a fight. You can use any bow from 9th level. | You can use only your sphere's weapons. You have weapon expertise with the bow only if you choose the bow. Hunting gives you +2 damage, not +4, and Seasoned Hunter gives you +1, not +2. |
 
 #### Stalker
 
 With [fuller starting gear](FEATURES.md#fuller-starting-gear) you also start with a cloak. The guide explains
 [how to hide in a fight](PLAYER-GUIDE.md#hiding-in-shadows).
+
+From ranger level 7 you backstab as a thief does. Your first melee attack of a round, from behind or from hiding, multiplies the weapon's dice
+by 2, and by 3 from level 13. The weapon must weigh 4 lb or less.
 
 #### Justifier
 
@@ -154,7 +161,11 @@ You cast as a priest of your ranger level minus 5, and no higher than level 11. 
 
 You choose one weapon to have [weapon expertise](WEAPON-SPECS.md#who-picks-what) with, from [your sphere's weapons](#sphere-weapon-limits). You
 start with a plain one, of a material that your sphere allows ([Starting weapons](WEAPON-SPECS.md#starting-weapons)). Other rangers have expertise
-with the bow as well, without choosing it. You have it only if you choose the bow. If your sphere forbids the bow, your starting bow goes into your pack.
+with the bow as well, without choosing it. You have it only if you choose the bow. If your sphere forbids the bow, your starting bow goes into your pack
+until ranger level 9.
+
+From ranger level 6 you know **Tend Wounds**. After a fight you make a check against your WIS −2. If it succeeds, each wounded party member
+who is alive gets back 1d3 hit points for every three ranger levels, so 2d3 at level 6 and 3d3 at level 9.
 
 ## Thief kits
 
