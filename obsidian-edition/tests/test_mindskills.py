@@ -47,6 +47,7 @@ class MindTests(unittest.TestCase):
     def setUp(self):
         old, p.place = p.place, lambda guest, tsr_hdr: AT
         self.addCleanup(setattr, p, "place", old)
+        self.addCleanup(setattr, p, "ON", p.ON)
 
     def party(self, level=9, kit=(), psp=30, most=50, scores=(18, 16, 15, 12, 14, 12)):
         gd = four("Yath", 1, [PSIONICIST], level=level, kit=kit, scores=scores)
@@ -66,11 +67,36 @@ class MindTests(unittest.TestCase):
 
     def rest(self, gd, helped, full=True):
         """What the games' rest does with the PSP: the most the sheet says."""
-        helped.mind.rest()
+        for member in range(3):
+            helped.mind.rest(member)
         if full:
             most, = struct.unpack_from("<h", gd.sheet(0), vulture.SHEET_MAX_PSP)
             gd.guest.write(0x30000 + game.CREATURE_PSP, struct.pack("<h", most))
-        return helped.go(gd)
+        return helped.go(gd, 0.05) + helped.go(gd)
+
+    def test_a_rest_told_in_two_passes(self):
+        """Its members' healing read bit by bit, close together or not: one roll of each, however long the next takes."""
+        for wait in (0.05, 0.5, 4.0):
+            gd, rolls = self.party(psp=50), [1]
+            helped = Helped(lambda a, b: rolls[0])
+            helped.go(gd)
+            helped.mind.rest(0)
+            said = helped.go(gd, wait) + helped.go(gd, wait)
+            rolls[0] = 1 if wait < ms.REST_QUIET else 20
+            helped.mind.rest(1)
+            said += helped.go(gd, wait) + helped.go(gd, 1.0) + helped.go(gd, 1.0)
+            self.assertEqual((len(said), self.psp(gd), self.focus(gd)), (2, 60, (1, 1, 1)), wait)
+            helped.mind.rest(0)  # (and the next rest rolls again)
+            self.assertEqual(len(helped.go(gd, 0.05) + helped.go(gd)), 2, wait)
+
+    def test_a_rest_of_others_later(self):
+        gd, helped = self.party(psp=50), Helped(lambda a, b: 10)
+        helped.go(gd)
+        helped.mind.rest(1)
+        self.assertEqual(len(helped.go(gd) + helped.go(gd)), 2)
+        helped.go(gd, ms.REST_FORGOTTEN + 1)
+        helped.mind.rest(2)  # (the second place's member can't heal any more)
+        self.assertEqual(len(helped.go(gd) + helped.go(gd)), 2)
 
     def test_a_rest(self):
         gd, helped = self.party(), Helped(lambda a, b: 10)
@@ -105,11 +131,11 @@ class MindTests(unittest.TestCase):
     def test_the_rolls_wait_for_the_rest(self):
         gd, helped = self.party(), Helped(lambda a, b: 10)
         helped.go(gd)
-        helped.mind.rest()
-        self.assertEqual(helped.go(gd, 0.1), [])  # (30 of 50 PSP: the game is still at it)
+        helped.mind.rest(0)
+        self.assertEqual(helped.go(gd, 0.1) + helped.go(gd, 0.5), [])  # (30 of 50 PSP: the game is still at it)
         gd.guest.write(0x30000 + 2, struct.pack("<h", 50))
         self.assertEqual(len(helped.go(gd, 0.1)), 2)
-        helped.mind.rest()
+        helped.mind.rest(0)
         helped.update(gd, 0, "another load", 99.0)
         self.assertIsNone(helped.mind._rested)  # (a game loaded in between)
 

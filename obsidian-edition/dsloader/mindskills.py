@@ -31,6 +31,8 @@ BACK = 2  # (PSP a level, Rejuvenation)
 DICE_LEVELS, MANIP_COST = 3, 5
 FAILED = 0x80  # (the row's last byte: a check that failed)
 REST_SETTLES = 2.0  # (seconds for a rest to have set the PSP)
+REST_QUIET = 0.3  # (... with no other member's healing told, before its rolls are made)
+REST_FORGOTTEN = 10.0  # (... after which any member's healing is a new rest's)
 
 
 def focus_of(kids: Sequence[int]) -> tuple:
@@ -74,15 +76,20 @@ class Mind:
 
     def start(self) -> None:
         self._rested: Optional[float] = None  # (when a rest was seen, till its rolls are made)
+        self._last, self._last_at = ROWS, 0.0  # (the member whose healing was told last in the last rest, and when)
         self._next = [self._d20() for _ in range(ROWS)]  # (Power Manipulation's, rolled ahead)
         self._left: Dict[int, int] = {}  # {member: the byte the helper was given for it}
 
-    def rest(self) -> None:
-        """The party has rested: the helper says so for every member, so the first time counts."""
-        self._rested = -1.0
+    def rest(self, member: int) -> None:
+        """The party has rested: the helper says so for every member that can heal, from the first place to the last, and not
+        always in one pass. One no later than the last one told begins a new rest; the others are the same rest's, whose
+        rolls are made once."""
+        if member <= self._last or self._rested is not None:
+            self._rested = -1.0
+        self._last, self._last_at = member, -1.0
 
     def loaded(self) -> None:
-        self._rested = None
+        self._rested, self._last = None, ROWS
 
     @staticmethod
     def _knows(gd, member: int) -> Set[str]:
@@ -123,10 +130,16 @@ class Mind:
 
     def after_rest(self, gd, now: float, on: bool, allow) -> List[str]:
         """The rolls of a rest, once it has set the PSP."""
+        if self._last_at < 0:
+            self._last_at = now
+        elif now - self._last_at > REST_FORGOTTEN:
+            self._last = ROWS
         if self._rested is None:
             return []
         if self._rested < 0:
             self._rested = now
+        if now - self._rested < REST_QUIET:
+            return []
         who = [m for m in range(ROWS) if gd.in_party(m) and len(gd.sheet(m)) >= game.SHEET_SIZE]
         wake = [m for m in who if HARNESS in self._knows(gd, m) and _able(gd, m)]
         if now - self._rested < REST_SETTLES and any(_psp(gd, m) < _most(gd, m) for m in wake):

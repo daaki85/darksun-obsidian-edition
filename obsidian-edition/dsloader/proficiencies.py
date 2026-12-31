@@ -409,6 +409,9 @@ class Proficiencies:
                     table += bytes(ROW)
                     if fight_ is not None:
                         fight_.effects.pop(member, None)
+                        if where == 0 and not gd.in_party(member):  # (one dropped from the party rolls nothing in the next)
+                            fight_.checks.pop(member, None)
+                            fight_.owners.pop(member, None)
                     if where == 0:
                         self.mind.none(member)
                     continue
@@ -479,7 +482,8 @@ class Proficiencies:
         if not self.on:
             return out
         for member, rolls in self.now.checks.items():
-            for c in rolls:
+            here = gd.in_party(member) and self.now.owners.get(member) == gd.creature_name(member)
+            for c in rolls if here else ():  # (dropped or changed since the last look: the rolls were another's)
                 now = effects(gd, member, frozenset((c.what,)), self.now.dice)
                 out.append(f"{gd.creature_name(member)} uses {c.what}: {c.text()} -> " + (outcome(c.what, now) if c.made else "fails"))
         return out
