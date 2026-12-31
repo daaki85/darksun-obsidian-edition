@@ -45,3 +45,9 @@ A most of 60 PSP on the sheet for a member given scores of 25 is the game's sum 
 Recompiled's trial runs of the arena fight ended with "Stack overflow!" as the first damage spell rolled its dice in Shattered Lands. The patch
 at 76E70h had the helper's INT in its middle, and Recompiled looks for one only where a patch starts, so it ran the byte after the INT as code. The
 patch is now two, `prof_dice_room` and `prof_dice`, with the same bytes in the game as before. DOSBox never had the fault.
+
+## Dark Sun Recompiled, with its lists
+
+Shattered Lands at 1920x1080 (`rest-no-call-user`, the party remade as four psionicists): a rest at the ring rolled Meditative Focus for all four and
+Harness Subconscious for the three who know it. Two woke with 60 of 50 PSP, and the third, whose roll was a 20, with 50. In the wide view the ring takes
+a real click with the look pointer at 1556,608 of the picture.
