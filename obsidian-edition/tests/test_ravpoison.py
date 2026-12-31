@@ -107,8 +107,8 @@ class PoisonArrowTests(unittest.TestCase):
 
     def test_poison_hit(self):
         """A Poisoner's first melee hit of a fight with each hand's weapon is a spell (its dose used, marked in
-        POISON_USED's bit N and N + 4); a second, a shot, a weapon of its own spell, another kit, a creature
-        outside the party, the kits off: as the game has it."""
+        POISON_USED's bit N and N + 4); a second, a shot, a weapon of its own spell, another kit, the
+        kits off: as the game has it. A foe's too: its bit 8 + its number's low two, + 4 for the off hand."""
         self.member(0, POISONER)
         self.member(1, PLAIN)
         self.member(5, POISONER)
@@ -132,11 +132,17 @@ class PoisonArrowTests(unittest.TestCase):
         self.mu.mem_write(TSR * 16 + self.sym["pz_armed"], b"\0")
         self.mu.mem_write(TSR * 16 + self.sym["poison_used"], b"\0\0")
         self.assertFalse(self.hit(1, 1))  # (a plain fighter/thief)
-        self.assertFalse(self.hit(5, 1))  # (not in the party)
+        self.assertTrue(self.hit(5, 1))  # (a foe)
+        self.assertEqual(self.word("poison_used"), 1 << 9)
+        self.assertFalse(self.hit(5, 1))
+        self.assertTrue(self.hit(5, 2))
+        self.assertEqual(self.word("poison_used"), 1 << 9 | 1 << 13)
+        self.mu.mem_write(TSR * 16 + self.sym["pz_armed"], b"\0")
+        self.mu.mem_write(TSR * 16 + self.sym["poison_used"], b"\0\0")
         self.rules(0)
         self.assertFalse(self.hit(0, 1))
         self.assertEqual(self.word("poison_used"), 0)
-        self.assertEqual(self.word("poison_doses"), 3)
+        self.assertEqual(self.word("poison_doses"), 5)
 
     def quiver(self, value=None) -> int:
         """308h:[7] as DSCLOG2 reaches it (the game's DS less AOO_TURN_GAP), set to VALUE first if given."""

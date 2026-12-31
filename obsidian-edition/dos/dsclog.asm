@@ -13944,7 +13944,7 @@ burn_pass:
 ; mov [bp-4],ax" (58A80h; 10 bytes, AX the multiplier): with the rule, the dice's sum added again
 ; for each time past the first, and only on the round's first attack (the game's test, 58A71h, lets
 ; the first two through: the round's attacks so far, [BP-14h], at most 1); else the game's. An
-; Assassin's multiplier one more (the attacker [BP+0Eh], a party member; kits.backstab_times).
+; Assassin's multiplier one more (the attacker [BP+0Eh], a foe too; kits.backstab_times).
 stab_dice  dw 0
 stab_known db 0                 ; (1 from STAB_ROLL to STAB_TIMES: a hit's dice kept)
 stab_roll:

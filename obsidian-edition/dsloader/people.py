@@ -16,7 +16,8 @@ So each person on the map (not the party; not the champions, put in place by cha
 its gear put where the game would put it, as soon as it is there (People.watch, from the dice
 log's pass): by its type's kind (TYPE_FLAGS) and where it is worn (TYPE_WORN), into a slot that
 is free: the best melee weapon (its plus) in the right hand, a shield in the left, or else a
-second melee weapon there (neither with a weapon that takes both hands); a missile weapon in the missile slot, its ammunition in the ammunition
+second melee weapon there (neither with a weapon that takes both hands, but that a half-giant,
+who holds it in one, takes a shield too: Legcrusher's); a missile weapon in the missile slot, its ammunition in the ammunition
 slot; chest, arm, leg armour and a helm in theirs, and a cloak, a belt, boots, an amulet and up to
 two rings, and a lantern of continual light or darkness (the game wasn't seen to put those on: they are worn as the party's are, and count by
 the same rules, a cloak of protection with a shield none under AD&D's). Keys, food, scrolls and
@@ -42,10 +43,11 @@ SEEN = 128  # (creature records looked at: as champions.SEEN)
 
 
 def plan(items: Sequence[Tuple[int, bytes, bytes]], taken: Set[int], both_held: bool = False,
-         commander: bool = False) -> List[Tuple[int, int]]:
+         commander: bool = False, half_giant: bool = False) -> List[Tuple[int, int]]:
     """(item, slot) for each of a person's backpack ITEMS ((item, record, its type's record)) that
     goes on, into slots not in TAKEN, as the game would put them. BOTH_HELD: what is in the right
-    hand already takes both hands (nothing then goes in the left)."""
+    hand already takes both hands (nothing then goes in the left). HALF_GIANT: a two-handed weapon but cahulaks
+    leaves the left hand free for a shield."""
     free = lambda slot: slot not in taken and slot not in [s for _, s in out]
     out: List[Tuple[int, int]] = []
     melee, shields = [], []
@@ -92,6 +94,10 @@ def plan(items: Sequence[Tuple[int, bytes, bytes]], taken: Set[int], both_held: 
             melee = [m for m in melee if m[2] != best]
             out.append((best, RIGHT))
             both = two(best)
+            if both and half_giant and shields and free(LEFT):
+                data = next(d for i, d, _ in items if i == best)
+                if struct.unpack_from("<H", data, game.ITEM_TYPE)[0] not in game.CAHULAKS_TYPES:
+                    both = False
     if both:
         return out
     if shields and free(LEFT):
@@ -179,4 +185,7 @@ class People:
         from .kraxis import OBJECT
         commander = (struct.unpack_from("<h", rec, CREATURE_OBJECT)[0] == -OBJECT
                      and rec[game.CREATURE_NAME:game.CREATURE_NAME + 16].split(b"\0", 1)[0] == b"Army Commander")
-        return plan(pack, taken, both_held, commander)
+        sheet = gd.sheet(index)
+        half_giant = len(sheet) > game.SHEET_RACE and sheet[game.SHEET_RACE] == game.RACE_HALF_GIANT \
+            and bool(game.RULES_IN_FORCE & game.RULE_HALF_GIANT)
+        return plan(pack, taken, both_held, commander, half_giant)

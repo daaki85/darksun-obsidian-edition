@@ -10289,7 +10289,10 @@
         "base DEX": 18,
         "CON": 18,
         "base CON": 18,
-        "ac": 10
+        "ac": 10,
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3
       },
       "face": "deserter",
       "talk": [
@@ -12162,7 +12165,15 @@
       "at": [384, 928, 272],
       "mood": "peaceful",
       "group": "Last patrol",
-      "sheet": {"award": 2000, "class flags": 32, "ac": 10, "base ac": 10, "name": "Elite Guard", "kit": 1, "specs": ["long sword"]},
+      "sheet": {
+        "award": 2000,
+        "class flags": 32,
+        "ac": 10,
+        "base ac": 10,
+        "name": "Elite Guard",
+        "kit": 1,
+        "specs": ["long sword"]
+      },
       "gear": {},
       "loot": [1014, 1033, 1034, 1035]
     },
@@ -12876,7 +12887,8 @@
         "base DEX": 17,
         "dice 1": 1,
         "sides 1": 4,
-        "like": 206
+        "like": 206,
+        "kit": 2
       },
       "face": "citlali",
       "gear": {},
@@ -13372,7 +13384,8 @@
         "base DEX": 17,
         "dice 1": 1,
         "sides 1": 4,
-        "like": 206
+        "like": 206,
+        "kit": 2
       },
       "face": "citlali",
       "gear": {},

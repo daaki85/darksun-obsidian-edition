@@ -5903,7 +5903,15 @@
       "at": [992, 784, 272],
       "mood": "peaceful",
       "group": "Basin guards",
-      "sheet": {"name": "Elite Guard", "kit": 1, "specs": ["long sword"], "award": 2000, "class flags": 32, "ac": 10, "base ac": 10},
+      "sheet": {
+        "name": "Elite Guard",
+        "kit": 1,
+        "specs": ["long sword"],
+        "award": 2000,
+        "class flags": 32,
+        "ac": 10,
+        "base ac": 10
+      },
       "loot": [1014, 1033, 1034, 1035, 31030],
       "gear": {},
       "attacked": {
@@ -6558,7 +6566,15 @@
       "at": [880, 720, 272],
       "mood": "peaceful",
       "group": "Golem",
-      "sheet": {"name": "Elite Guard", "kit": 1, "specs": ["long sword"], "award": 2000, "class flags": 32, "ac": 10, "base ac": 10},
+      "sheet": {
+        "name": "Elite Guard",
+        "kit": 1,
+        "specs": ["long sword"],
+        "award": 2000,
+        "class flags": 32,
+        "ac": 10,
+        "base ac": 10
+      },
       "loot": [1014, 1033, 1034, 1035],
       "gear": {}
     },
@@ -6566,7 +6582,15 @@
       "at": [944, 736, 272],
       "mood": "peaceful",
       "group": "Golem",
-      "sheet": {"name": "Elite Guard", "kit": 1, "specs": ["long sword"], "award": 2000, "class flags": 32, "ac": 10, "base ac": 10},
+      "sheet": {
+        "name": "Elite Guard",
+        "kit": 1,
+        "specs": ["long sword"],
+        "award": 2000,
+        "class flags": 32,
+        "ac": 10,
+        "base ac": 10
+      },
       "loot": [1014, 1033, 1034, 1035],
       "gear": {}
     },
@@ -6574,7 +6598,15 @@
       "at": [896, 752, 272],
       "mood": "peaceful",
       "group": "Golem behind",
-      "sheet": {"name": "Elite Guard", "kit": 1, "specs": ["long sword"], "award": 2000, "class flags": 32, "ac": 10, "base ac": 10},
+      "sheet": {
+        "name": "Elite Guard",
+        "kit": 1,
+        "specs": ["long sword"],
+        "award": 2000,
+        "class flags": 32,
+        "ac": 10,
+        "base ac": 10
+      },
       "loot": [1014, 1033, 1034, 1035],
       "gear": {}
     },
@@ -6582,7 +6614,15 @@
       "at": [960, 688, 272],
       "mood": "peaceful",
       "group": "Golem behind",
-      "sheet": {"name": "Elite Guard", "kit": 1, "specs": ["long sword"], "award": 2000, "class flags": 32, "ac": 10, "base ac": 10},
+      "sheet": {
+        "name": "Elite Guard",
+        "kit": 1,
+        "specs": ["long sword"],
+        "award": 2000,
+        "class flags": 32,
+        "ac": 10,
+        "base ac": 10
+      },
       "loot": [1014, 1033, 1034, 1035],
       "gear": {}
     },

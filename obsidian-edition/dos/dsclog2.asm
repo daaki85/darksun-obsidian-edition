@@ -5861,7 +5861,7 @@ cell_more:
 ;   the rule, the dice's sum (ENL_DICE, ENL_ROLL's, Enlarge's after ENL_SITE) added again for each time
 ;   past the first, only on the round's first attack ([BP-16h] the attacks so far, SL's [BP-14h]; a miss,
 ;   [BP-4] 0, none); else the game's. Either way, with the kits (RULE_HI_KITS), an Assassin's multiplier
-;   one more (x3 to x6: SL's STAB_TIMES, kits.backstab_times; the attacker [BP+0Eh], a party member).
+;   one more (x3 to x6: SL's STAB_TIMES, kits.backstab_times; the attacker [BP+0Eh], a foe too).
 RULE_HI_ENLARGE equ 512
 enl_dice  dw 0
 enl_known db 0
@@ -34149,7 +34149,7 @@ pick_text times PICK_SIZE db 0          ; (PICK_OFF's)
 ;   5D1FEh before it), where the attack asks whether the weapon (item [BP+12h], ES:BX) casts a spell (its
 ;   +10h, the spell + 1) and, with none and nothing in the quiver's (308h:[7]), leaves (5D2F5h). A
 ;   Poisoner's (KIT_POISONER awake, RULE_HI_KITS) first melee hit in a fight ([BP+16h] 1: not a shot or a
-;   throw) with each hand's weapon (POISON_USED: bit N party member N's main hand, N + 4 its off hand, the
+;   throw) with each hand's weapon (POISON_USED: bit N party member N's main hand, N + 4 its off hand, a foe's 8 more, the
 ;   item's slot +13h POISON_OFF_SLOT; cleared at a fight's first round, ACID_ROUND, as a dose is used up)
 ;   is answered "a spell" (ZF clear) and PZ_ARMED set: PLAIN_ARROW (5D248h) then makes the hit's spell the
 ;   monsters' poison, RAV_POISON_POWER (273, the sequel's "poison (10 damage)", SL's power 176 by its
