@@ -382,7 +382,7 @@ roll. With two or three classes, the level of the class that teaches a proficien
 | Level | Proficiency | Check | What it does |
 |---|---|---|---|
 | 3 | Meditative Focus | WIS +1, after each rest | The scores of all your powers are 1 better until the next rest. |
-| 5 | Rejuvenation | WIS −1, after a fight | You get PSP back, twice your psionicist level. |
+| 5 | Rejuvenation | WIS −1, after a fight | You get PSP back, twice your psionicist level, unless you are stunned or unconscious. |
 | 7 | Harness Subconscious | WIS −1, after each rest | You wake with 20% more PSP. Once you have spent them, they don't come back before the next rest. |
 | 9 | Power Manipulation | INT −4, when a power works | The power does one more damage die for every 3 psionicist levels, and costs 5 PSP more. |
 

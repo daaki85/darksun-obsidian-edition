@@ -3,13 +3,14 @@ part of the power check and the damage dice, run in an emulator."""
 import struct
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 try:
     from unicorn import UC_ARCH_X86, UC_MODE_16, Uc, x86_const as reg
 except ImportError:  # (the emulator is optional: these cases skip without it)
     Uc = None
 
-from dsloader import game, kits, mindskills as ms, proficiencies as p, speciesenemy, vulture
+from dsloader import dicelog, game, kits, mindskills as ms, proficiencies as p, speciesenemy, vulture
 from test_dsclog_drawing import DOS
 from test_proficiencies import AT, FIGHTER, PSIONICIST, Attack, Helped, four
 
@@ -21,6 +22,7 @@ class LearningTests(unittest.TestCase):
         self.assertEqual(p.learned({PSIONICIST: 9}, []), {p.FOCUS: 3, p.REJUVENATION: 5, p.HARNESS: 7, p.MANIPULATION: 9})
         self.assertEqual(p.learned({PSIONICIST: 4}, []), {p.FOCUS: 3})
         self.assertNotIn(p.MANIPULATION, p.learned({PSIONICIST: 20}, [kits.MIND_WARRIOR]))
+        self.assertEqual(p.learned({PSIONICIST: 4, FIGHTER: 12}, []), {p.FOCUS: 3, p.BLIND: 12})  # (each by its class's level)
         self.assertEqual([p.change(p.HARNESS, k) for k in ([], [kits.MIND_WARRIOR])], [-1, 1])
         self.assertEqual([p.change(what, []) for what in (p.FOCUS, p.REJUVENATION, p.MANIPULATION)], [1, -1, -4])
 
@@ -75,28 +77,53 @@ class MindTests(unittest.TestCase):
         return helped.go(gd, 0.05) + helped.go(gd)
 
     def test_a_rest_told_in_two_passes(self):
-        """Its members' healing read bit by bit, close together or not: one roll of each, however long the next takes."""
-        for wait in (0.05, 0.5, 4.0):
+        """Its members' healing read bit by bit: one roll of each, and those not told yet rolled once they are."""
+        for wait in (0.01, 0.5):
             gd, rolls = self.party(psp=50), [1]
             helped = Helped(lambda a, b: rolls[0])
             helped.go(gd)
             helped.mind.rest(0)
             said = helped.go(gd, wait) + helped.go(gd, wait)
-            rolls[0] = 1 if wait < ms.REST_QUIET else 20
             helped.mind.rest(1)
             said += helped.go(gd, wait) + helped.go(gd, 1.0) + helped.go(gd, 1.0)
-            self.assertEqual((len(said), self.psp(gd), self.focus(gd)), (2, 60, (1, 1, 1)), wait)
-            helped.mind.rest(0)  # (and the next rest rolls again)
-            self.assertEqual(len(helped.go(gd, 0.05) + helped.go(gd)), 2, wait)
+            self.assertEqual((len(said), self.psp(gd), self.focus(gd)), (2, 60, (1, 1, 1) if wait < ms.REST_QUIET else (0, 0, 0)), wait)
 
-    def test_a_rest_of_others_later(self):
-        gd, helped = self.party(psp=50), Helped(lambda a, b: 10)
+    def test_two_rests_before_a_look(self):
+        """The later one's PSP and rolls are the ones that stand."""
+        gd, rolls = self.party(psp=50), [1]
+        helped = Helped(lambda a, b: rolls[0])
         helped.go(gd)
+        self.assertEqual(len(self.rest(gd, helped)), 2)
+        rolls[0] = 20
+        for member in (0, 1, 0, 1):
+            helped.mind.rest(member)
+        gd.guest.write(0x30000 + game.CREATURE_PSP, struct.pack("<h", 50))
+        self.assertEqual(len(helped.go(gd, 0.05) + helped.go(gd)), 2)
+        self.assertEqual((self.psp(gd), self.focus(gd)), (50, (0, 0, 0)))
+
+    def test_one_who_did_not_rest(self):
+        """The stunned: no rolls, and the last rest's focus is over."""
+        gd, helped = self.party(), Helped(lambda a, b: 10)
+        helped.go(gd)
+        self.rest(gd, helped)
+        gd.guest.write(0x30000 + game.CREATURE_PSP, struct.pack("<h", 30))
         helped.mind.rest(1)
-        self.assertEqual(len(helped.go(gd) + helped.go(gd)), 2)
-        helped.go(gd, ms.REST_FORGOTTEN + 1)
-        helped.mind.rest(2)  # (the second place's member can't heal any more)
-        self.assertEqual(len(helped.go(gd) + helped.go(gd)), 2)
+        self.assertEqual((helped.go(gd, 0.05) + helped.go(gd), self.psp(gd), self.focus(gd)), ([], 30, (0, 0, 0)))
+
+    def test_no_save_before_the_rolls(self):
+        """A game saved between a rest and its rolls would lose them: F5 and the autosave wait."""
+        gd, helped = self.party(), Helped(lambda a, b: 10)
+        helped.go(gd)
+        asked = []
+        log = SimpleNamespace(proficient=helped, _trip=None, _quick_dir="", _quick_look=(0, 0), game=gd, tsr_hdr=0,
+                              quicksave=SimpleNamespace(tick=lambda *a: asked.append(1) or [], log_going=False, label=None))
+        helped.mind.rest(0)
+        self.assertEqual((dicelog.DiceLog._quick_pass(log, False, 1.0), asked), ([], []))
+        helped.go(gd, 0.05)
+        helped.go(gd)
+        self.assertFalse(helped.mind.pending)
+        dicelog.DiceLog._quick_pass(log, False, 2.0)
+        self.assertEqual(asked, [1])
 
     def test_a_rest(self):
         gd, helped = self.party(), Helped(lambda a, b: 10)
@@ -132,12 +159,12 @@ class MindTests(unittest.TestCase):
         gd, helped = self.party(), Helped(lambda a, b: 10)
         helped.go(gd)
         helped.mind.rest(0)
-        self.assertEqual(helped.go(gd, 0.1) + helped.go(gd, 0.5), [])  # (30 of 50 PSP: the game is still at it)
-        gd.guest.write(0x30000 + 2, struct.pack("<h", 50))
+        self.assertEqual(helped.go(gd, 0.01), [])  # (the game sets the PSP a few instructions after the healing)
+        gd.guest.write(0x30000 + game.CREATURE_PSP, struct.pack("<h", 50))
         self.assertEqual(len(helped.go(gd, 0.1)), 2)
         helped.mind.rest(0)
         helped.update(gd, 0, "another load", 99.0)
-        self.assertIsNone(helped.mind._rested)  # (a game loaded in between)
+        self.assertFalse(helped.mind.pending)  # (a game loaded in between)
 
     def test_no_psionicist_no_rolls(self):
         gd, helped = self.party(level=2), Helped(lambda a, b: 10)
@@ -150,20 +177,45 @@ class MindTests(unittest.TestCase):
         helped.go(gd)
         self.rest(gd, helped)
         helped.on = False
-        self.assertEqual((helped.go(gd), self.focus(gd)), ([], (0, 0, 0)))
-        self.assertEqual((self.rest(gd, helped), self.psp(gd)), ([], 50))
+        self.assertEqual((helped.go(gd), self.focus(gd), self.psp(gd)), ([], (0, 0, 0), 50))
         self.assertFalse(ms.focused(speciesenemy.value_of(gd, 0)))
+        helped.on = True
+        self.assertEqual((helped.go(gd), self.focus(gd), self.psp(gd)), ([], (0, 0, 0), 50))  # (nothing before the next rest)
+        helped.on = False
+        self.assertEqual((self.rest(gd, helped), self.psp(gd)), ([], 50))
 
-    def test_rejuvenation(self):
-        for psp, line, after in ((10, "18 PSP back", 28), (45, "5 PSP back", 50), (50, None, 50), (60, None, 60)):
-            gd, helped = self.party(psp=psp), Helped(lambda a, b: 10)
+    def test_a_save_loaded_with_the_switch_off(self):
+        gd, helped = self.party(), Helped(lambda a, b: 10)
+        helped.go(gd)
+        self.rest(gd, helped)
+        value = speciesenemy.value_of(gd, 0)
+        gd.guest.write(AT, bytes(p.TABLE))
+        another = Helped(lambda a, b: 10)
+        another.on = False
+        self.assertEqual((another.go(gd), self.psp(gd)), ([], 50))
+        self.assertEqual(speciesenemy.value_of(gd, 0), value & ~ms.FOCUS_BIT)
+
+    def test_rejuvenation_wants_one_awake(self):
+        for status, rolls in ((0, 1), (1, 1), (2, 0), (3, 0), (4, 0), (5, 0)):
+            gd, helped = self.party(psp=10), Helped(lambda a, b: 10)
+            gd.statuses = {0: status}
+            self.assertEqual(len(helped.mind.after_fight(gd, lambda ranges: None)), rolls, status)
+
+    def test_rejuvenation_after_every_fight(self):
+        """One begun with no look between or soon after, as an arena's next wave, too."""
+        for gap in (None, 0.5, 3.0):
+            gd, helped = self.party(psp=10), Helped(lambda a, b: 10)
             helped.go(gd)
+            helped.begin(gd)
+            if gap is not None:
+                gd.fight = False
+                helped.go(gd, 0.1)
+                helped.go(gd, gap)
             helped.begin(gd)
             gd.fight = False
             helped.go(gd)
-            said = helped.go(gd, 3.0)
-            self.assertEqual(said, [f"Yath uses Rejuvenation: d20 = 10, needs 13 or less (WIS 14 - 1) -> {line}"] if line else [])
-            self.assertEqual(self.psp(gd), after)
+            helped.go(gd, 3.0)
+            self.assertEqual(self.psp(gd), 46, gap)
 
     def test_power_manipulation_rolled_ahead(self):
         gd, rolls = self.party(level=15, scores=(18, 16, 15, 18, 14, 12)), [10]
@@ -230,6 +282,22 @@ class HelperTests(unittest.TestCase):
                 self.assertEqual(a.call("prof_more_t", ax=spell)[0]["ax"], dice or 0, case)
                 again = a.call("prof_more_t", ax=spell)[0]["ax"]
                 self.assertEqual(again, (dice or 0) if power == DETONATE else 0, case)
+
+    def test_two_casters(self):
+        """One's row only: the second's power has the second's dice, and the next check forgets the first's."""
+        for a, first, _, creatures, size in self.helpers:
+            a.cpu.mem_write(a.DS * 16 + creatures, struct.pack("<HH", 0x40, 0x9000))
+            a.cpu.mem_write(0x90040, bytes((50, 0) * (2 * size)))
+            self.give(a, 0, 0, 0, 0, 3)
+            self.give(a, 1, 0, 0, 0, 5)
+            for member, dice in ((0, 3), (1, 5), (0, 0)):
+                a.frame(0x0A, 0)
+                a.frame(-0x0C, 5)
+                a.call("prof_focus_t", si=member, di=BALLISTIC)
+                a.call("prof_manip_t", si=member, di=BALLISTIC)
+                self.assertEqual(a.frame(-0x0C), 5 + (ms.MANIP_COST if dice else 0))
+                if member == 0:  # (the second's: never rolled for damage)
+                    self.assertEqual(a.call("prof_more_t", ax=first + BALLISTIC)[0]["ax"], dice)
 
     def test_the_damages_are_the_loaders(self):
         for a, first, *_ in self.helpers:
