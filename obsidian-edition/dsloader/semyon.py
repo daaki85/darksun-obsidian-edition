@@ -57,7 +57,7 @@ SETTLED = 779
 # over, its weapon racked (his script sets TOLD); then, in the pens, the Loader puts Thornwall
 # on the pens' weapon rack, once (SHIPPED), unless a Thornwall is somewhere already (a save from
 # when the rack's data had it). Once a party member carries it (FOUND, set by found()), he has a
-# word about it. (Three of the flags between the game's 755 and the Loader's 760.) Told of it, he pays
+# word about it, and the tip is no longer asked for. (Three of the flags between the game's 755 and the Loader's 760.) Told of it, he pays
 # the party FOUND_XP, once (PAID, a free bit of the messengers' saved number, as leftovers.py's are: all
 # 808 flags are taken), and the reply is gone. A save where he has had his word before still pays once.
 TOLD, SHIPPED, FOUND = 756, 757, 758
@@ -229,7 +229,7 @@ def conversation(thornwall: bool = True) -> bytes:
                 "When they marched me in, I passed a weapon shipment coming the other way. "
                 "Guards were fussing over one crate like it held something special. I didn't "
                 "see where they took it, but it can't have gone far."),
-                s.flag(TOLD, 1)), ALWAYS),
+                s.flag(TOLD, 1)), ("expr", _flag(FOUND, 0))),  # (the crate's weapon found: the tip is past)
             ("We found what was in that crate.", crate_found,
                 ("expr", _flag(TOLD) + ["and"] + _flag(FOUND) + ["and", "(", *areastory.bit_is(*PAID, on=False), ")"])),
         ] if thornwall else []
