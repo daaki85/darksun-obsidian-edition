@@ -3729,6 +3729,7 @@ RavDiceLog.PASS = (
     _take("area_test"),  # (the area editor's "Test from here")
     _take("trip"),  # (travel by the world map: travel.py)
     _take("night_vision_load"),
+    _take("proficiencies_load"),
     _own("view", lambda log, now, loading: log._view_pass(loading), dicelog.AFTER_CHECK, says=False),  # (ravview.py)
     _take("quick_saves"),  # (F5, F9, the autosaves: DSCLOG2's QUICK SAVES)
     _take("quest_look"),  # (the Journal tab's quests: the sequel's flags and numbers, ravquests' table)

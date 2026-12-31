@@ -896,6 +896,7 @@ class DiceLog:
         self.journal: Optional[journal.Journal] = None  # (the Loader's journal, if it keeps one: journal.py)
         self.quest_state: Optional[quests.State] = None  # (the game's flags and numbers as last read: _quest_look)
         self._party_changed_at = 0.0
+        self._game_read_at = 0.0  # (... by a saved game read in, not by someone who came or left)
         self._at_title = False  # (the title menu was up at _party_check's last look)
         self._saves_mended_at: Optional[float] = None  # (the load whose party's saves _mend_saves has put)
         self._empty_lists_at: Optional[float] = None  # (the load whose empty item lists _empty_lists has given back)
@@ -1906,8 +1907,14 @@ class DiceLog:
         if self.game is None or self.tsr_hdr is None:
             return []
         self.proficient.species = self.species.on
-        return self.proficient.update(self.game, self.tsr_hdr, self._party_changed_at, now, loading,
+        return self.proficient.update(self.game, self.tsr_hdr, self._game_read_at, now, loading,
                                       getattr(self.guest, "allow", lambda ranges: None))
+
+    def _proficiency_sync(self, entries: Sequence[Entry]) -> List[str]:
+        """A fight begun since the last pass is the proficiencies' before its attacks are told."""
+        if self.game is None or not entries:
+            return []
+        return self.proficient.sync(self.game, getattr(self.guest, "allow", lambda ranges: None))
 
     def _prof_round(self) -> Optional[int]:
         """The fight's round for the proficiencies: the log's, or the helper's with none shown yet."""
@@ -2087,6 +2094,7 @@ class DiceLog:
             self.count_charges(entries)
         except Exception as e:
             out += self._error_once(e)
+        out += self._step(lambda: self._proficiency_sync(entries))
         for e in entries:
             out += self.describe(e, show_all, now)
         try:  # (what fails after this is said once; the rolls already read are never lost with it)
@@ -3992,6 +4000,7 @@ class DiceLog:
             if back or not joined:
                 self._panel.log.clear()  # (the last game's lines are none of this one's)
                 self._panel.first = self._fight_at = None
+                self._game_read_at = now
             self._party, self._party_changed_at = party, now
             self.game._light_region = None
             self._forget_destroyed()  # (a game loaded: its creatures aren't the ones destroyed)
@@ -4707,9 +4716,11 @@ class DiceLog:
             # said at the pass's end; once "Defiler now 15/45 HP (-20)", its second claw read first)
             self._spell_in_snapshot |= getattr(self, "_snapshot", None) is not None and now <= self._spell_until
             self._spell_until = 0.0
-            out = self.flush(now, force=True) + self._attack(e)
+            out = self.flush(now, force=True)
+            attack = self._attack(e)
+            out += attack
             self.deaths.bleeding.acted(e.arg(0x18))
-            if len(out) >= 2 and out[-2].endswith(("-> miss", "-> miss (Cloak of Displacement)", "-> miss (Storm of Vengeance)")):
+            if attack and attack[0].endswith(("-> miss", "-> miss (Cloak of Displacement)", "-> miss (Storm of Vengeance)")):
                 self._float(e.glob[0], labels.MISS, labels.MISS_INK, now)
             self._arrows_left(e, now)
             return out
@@ -5182,13 +5193,14 @@ class DiceLog:
             dark.append(night)
         kit_parts += self.proficient.blind(attacker, dark)
         number = self._prof_round()  # (the proficiencies': PROF_HIT_T, and PROF_SWING_T's tumble)
-        kit_parts += self.proficient.to_hit(attacker, attacker_combatant, target_combatant,
+        prof_parts = self.proficient.to_hit(attacker, attacker_combatant, target_combatant,
                                             self._bow_shot(item, item_type, mode), number)
         if mode is not None and mode <= 1:
             kit_parts += self.proficient.tumbled(g, target_combatant, attacker_combatant, number)
         hated = self._enemy_hit(attacker, target_combatant)
         if hated:  # (ENEMY_HIT, with the night's)
             kit_parts.append(hated)
+        kit_parts += self._rage_counted(e, thac0, specialize.to_hit(skill), kit_parts, prof_parts)
         breakdown = self._thac0_breakdown(e, thac0, attacker, attacker_combatant, target_combatant, weapon, mode, item_type,
                                           (specialize.SKILL_NAMES.get(skill, ""), specialize.to_hit(skill)),
                                           kit_parts)
@@ -5227,6 +5239,17 @@ class DiceLog:
             return specialize.NONE
         sheet = self.game.sheet(attacker)
         return specialize.skill(sheet, item_type) if len(sheet) >= game.SHEET_SIZE else specialize.NONE
+
+    @staticmethod
+    def _rage_counted(e: Entry, thac0: int, skill: int, others: Sequence[Tuple[str, int]],
+                      parts: List[Tuple[str, int]]) -> List[Tuple[str, int]]:
+        """The proficiencies' PARTS of a THAC0, without a foe's rage where the game had worked it out before the taunt: the
+        gladiator's other swings of the same attack."""
+        rage = sum(n for why, n in parts if why in proficiencies.RAGES)
+        after, bonus = e.parent_local(game.SETUP_THAC0_LOCAL), e.parent_local(game.SETUP_BONUS_LOCAL)
+        if rage and None not in (after, bonus) and thac0 == after - bonus - skill - sum(n for _, n in (*others, *parts)) + rage:
+            return [(why, n) for why, n in parts if why not in proficiencies.RAGES]
+        return parts
 
     def _thac0_breakdown(self, e: Entry, thac0: int, attacker: int, attacker_combatant: int,
                          target_combatant: int, weapon, mode: int, item_type: Optional[int] = None,
@@ -5696,6 +5719,7 @@ class DiceLog:
                 total *= times
                 steps = f"({steps}) x{times} backstab"
         doubles = self.proficient.doubles(attacker, number)
+        single = total
         if doubles:  # (all of it: PROF_DOUBLE_T)
             total *= 2
             steps = f"({steps}) x2 {doubles}"
@@ -5720,7 +5744,7 @@ class DiceLog:
             # knows the sequel's double spear, a type of its own; the wielder DSCLOG's line has by
             # its creature, DSCLOG2's by its combatant, the attack's [BP+18h])
             foe, wielder = self._second_head[:2]
-            if foe == e.glob[0] and wielder in (attacker, e.parent_arg(0x18)) and total > 1:
+            if foe == e.glob[0] and wielder in (attacker, e.parent_arg(0x18)) and (single if doubles else total) > 1:
                 less = 2 if doubles else 1  # (taken off before the doubling)
                 total -= less
                 steps += f" -{less} second foe"
@@ -7040,6 +7064,7 @@ DiceLog.PASS = (
     PassStep("write_stats", lambda log, now, loading: log._write_stats(), EFFECTS, says=False),
     PassStep("loading", lambda log, now, loading: None, CHECK),
     PassStep("night_vision_load", lambda log, now, loading: log.night_vision.loading(loading), AFTER_CHECK, says=False),
+    PassStep("proficiencies_load", lambda log, now, loading: log.proficient.loading(loading), AFTER_CHECK, says=False),
     PassStep("torch_fuel", lambda log, now, loading: log._torch_pass(loading), AFTER_CHECK),
     PassStep("rest_time", lambda log, now, loading: log._rest_pass(loading), AFTER_CHECK),
     PassStep("ride", lambda log, now, loading: log._ride_pass(), AFTER_CHECK, says=False),  # (camp.py)

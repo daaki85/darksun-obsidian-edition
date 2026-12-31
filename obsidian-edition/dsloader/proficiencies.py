@@ -61,12 +61,14 @@ KIT_CHECKS: Dict[Tuple[int, str], int] = {  # and what a kit changes it by
 MARK, ROW, ROWS = b"PROFS", 16, 4
 PR_DOUBLE, PR_ACT, PR_ALERT, PR_BONUS, PR_HUNT, PR_OTHERS, PR_DRAW_HIT, PR_DRAW_DAM, PR_AC, PR_TUMBLE, PR_STAB, PR_FLAGS = range(12)
 PF_MORE, PF_OFF_HAND, PF_BLIND, PF_TUMBLER = 1, 2, 4, 8
+PF_CAMOUFLAGE = 16  # (the Loader's alone, for one that attaches in the middle of a fight: Proficiencies._adopt)
 TABLE = ROW * ROWS
 NOW, FIGHTS, TAUNT = TABLE, 2 * TABLE, 2 * TABLE + 1  # (after PROF_NEXT: PROF_ROWS, PROF_FIGHTS, PROF_TAUNT)
 TRIED, BY, AT = TAUNT + 8, TAUNT + 12, TAUNT + 20
 ROUND, SEEN, BOWS = TAUNT + 24, TAUNT + 25, TAUNT + 30
 SIZE = BOWS + 1
 NOBODY = 0xFFFF
+RAGES = ("enraged", "target enraged")  # (what the log calls a taunted foe, attacking and attacked)
 WEAK_TO_HIT, ACT_BONUS, ALERT_BONUS, TUMBLE_AC, TAUNT_HIT = 4, 3, 2, 4, 2
 RELENTLESS_HALVES = 2  # (one more attack a round)
 SEEKER_BOW = 9  # (the level a Seeker may use any bow from, whatever its sphere)
@@ -77,6 +79,8 @@ PARALYZATION = 0  # (the first of a creature's five saves)
 
 FIGHT_OVER = 2.0  # (seconds with no fight on before it is over, as nightvision's)
 LOOK_EVERY = 0.25
+ARENAS = (0x2A,)  # (Draj's arena: its waves are one fight)
+LIVING = (*game.STATUS_ABLE, 2, game.OUT_COLD)  # (stunned and out cold too)
 
 
 def on(settings: dict) -> bool:
@@ -146,6 +150,18 @@ class Effects:
     stab: int = 0
     flags: int = 0
 
+    @classmethod
+    def of_row(cls, row: bytes) -> "Effects":
+        return cls(*row[:PR_FLAGS + 1])
+
+    def makers(self) -> FrozenSet[str]:
+        """The checks made that a row like this comes from."""
+        flags = ((PF_MORE, RELENTLESS), (PF_OFF_HAND, OFF_HAND), (PF_CAMOUFLAGE, CAMOUFLAGE))
+        return frozenset(what for has, what in (
+            (self.double & 2, EXPLOIT), (self.double == 1, WEAKNESS), (self.act, ACTING), (self.alert, ALERTNESS), (self.bonus, TACTICS),
+            (self.hunt, HUNTING), (self.draw_hit or self.draw_damage, DRAW), (self.ac, ARMOR),
+            *((self.flags & bit, what) for bit, what in flags)) if has)
+
     def row(self) -> bytes:
         return bytes((self.double, self.act, self.alert, self.bonus, self.hunt, self.others, self.draw_hit,
                       self.draw_damage, self.ac, self.tumble, self.stab, self.flags)).ljust(ROW, b"\0")
@@ -171,10 +187,12 @@ class Fight:
     """A fight's rolls and what they do, by member."""
     dice: Dice
     checks: Dict[int, List[Check]] = field(default_factory=dict)
+    owners: Dict[int, str] = field(default_factory=dict)  # (whose rolls they are: another in that place later has none of them)
+    adopted: Dict[int, FrozenSet[str]] = field(default_factory=dict)  # (the checks made before the Loader came: _adopt)
     effects: Dict[int, Effects] = field(default_factory=dict)
 
     def made(self, member: int) -> FrozenSet[str]:
-        return frozenset(c.what for c in self.checks.get(member, ()) if c.made)
+        return self.adopted.get(member) or frozenset(c.what for c in self.checks.get(member, ()) if c.made)
 
 
 def classes_of(gd, member: int) -> Dict[int, int]:
@@ -229,6 +247,7 @@ def effects(gd, member: int, made: FrozenSet[str], dice: Dice) -> Effects:
     kids = gd.kit_ids(member)
     classes = classes_of(gd, member)
     known = learned(classes, kids)
+    made = made & known.keys()  # (a class lost since the check takes what it taught with it)
     ranger = max((n for c, n in classes.items() if c in game.RANGER_CLASSES), default=0)
     if EXPLOIT in made:
         out.double = 0b11
@@ -248,7 +267,8 @@ def effects(gd, member: int, made: FrozenSet[str], dice: Dice) -> Effects:
         out.draw_hit, out.draw_damage = strength(gd, member)
     if ARMOR in made and (gd.armour_worn(member) or gd.holds_shield(member)):
         out.ac = 2 if kits.CHAMPION in kids else 1
-    out.flags = PF_MORE * (RELENTLESS in made) | PF_OFF_HAND * (OFF_HAND in made) | PF_BLIND * (BLIND in known)
+    out.flags = PF_MORE * (RELENTLESS in made) | PF_OFF_HAND * (OFF_HAND in made) | PF_BLIND * (BLIND in known) \
+        | PF_CAMOUFLAGE * (CAMOUFLAGE in made)
     light = not gd.heavy_armour_worn(member)
     if TUMBLING in known:
         out.tumble = sum(1 << n for n, d20 in enumerate(dice.tumbles[member]) if tumble_check(gd, member, d20).made)
@@ -310,11 +330,13 @@ class Proficiencies:
         self._taunted: Set[int] = set()  # (those whose Taunting was rolled this fight)
         self._fights: Optional[int] = None
         self._tried: Optional[bytes] = None
-        self._tumbled: Set[Tuple[int, int]] = set()  # ((member, round) already matched with its attack line)
+        self._matched: Optional[bytearray] = None  # (each one's tries already matched with their attack's line)
+        self._reroll = 1  # (the round whose tumble roll is the next to be made anew)
         self._wrote: Dict[int, bytes] = {}
         self._over_since: Optional[float] = None
         self._look_at = 0.0
         self._load = None
+        self._loading = False
         self._had: Dict[Tuple[int, str], Dict[str, int]] = {}
         self._at: Optional[int] = None
 
@@ -335,28 +357,25 @@ class Proficiencies:
         at = self._at = place(gd.guest, tsr_hdr)
         if at is None:
             return []
+        loading = loading or self._loading
         if load != self._load:
             self._load, self._had, self.now, self._over_since = load, {}, None, None
             self.enraged, self._taunted, self._look_at = {}, set(), 0.0
-        said: List[str] = []
-        fights = gd.guest.read(at + FIGHTS, 1)[0]
-        self.number = gd.guest.read(at + ROUND, 1)[0] or None
-        if self._fights is None:
-            self._fights = fights
-        elif fights != self._fights and not loading:
-            self._fights = fights
-            said += self._begins(gd, at)
         fight = gd.in_combat()
+        if self._fights is None:
+            self._adopt(gd, at, fight)
+        said = self.sync(gd, allow)
         if fight:
             self._over_since = None
             said += self._tumbles(gd, at)
+            self._fresh_tumbles()
         elif self.now is not None:
             if self._over_since is None:
                 self._over_since = now
             if now - self._over_since >= FIGHT_OVER and not loading:
                 said += self._ends(gd, allow)
-        if self.now is not None:
-            gd.camouflaged = frozenset(m for m in range(ROWS) if CAMOUFLAGE in self.now.made(m))
+        if self.now is not None and self.on:  # (under the open sky as they stand now)
+            gd.camouflaged = frozenset(m for m in range(ROWS) if self.of(m).flags & PF_CAMOUFLAGE and gd.outdoors(m))
         if now < self._look_at and not said or loading:
             return said
         self._look_at = now + LOOK_EVERY
@@ -367,26 +386,74 @@ class Proficiencies:
             for member in range(ROWS):
                 if fight_ is None or not self.on or not gd.in_party(member) or len(gd.sheet(member)) < game.SHEET_SIZE:
                     table += bytes(ROW)
+                    if fight_ is not None:
+                        fight_.effects.pop(member, None)
                     continue
                 if where == 0:  # (this one's checks stay as they were rolled)
                     fight_.checks[member] = [c for c in checks(gd, member, fight_.dice) if self.species or c.what != HUNTING]
-                fight_.effects[member] = effects(gd, member, fight_.made(member), fight_.dice)
+                    fight_.owners[member] = gd.creature_name(member)
+                made = fight_.made(member) if fight_.owners.get(member) == gd.creature_name(member) else frozenset()
+                fight_.effects[member] = effects(gd, member, made, fight_.dice)
                 table += fight_.effects[member].row()
             if where == NOW and self.now is None and gd.in_combat():
                 continue  # (a fight the Loader came into the middle of: as it is)
             self._write(gd, at + where, table, allow)
+        foes = self.enraged if self.on else {}
+        self._write(gd, at + TAUNT, struct.pack("<4H", *(foes.get(m, NOBODY) for m in range(ROWS))), allow)
         return said
 
-    def _begins(self, gd, at: int) -> List[str]:
-        """The helper has begun a fight: its rolls are the ones that were ready."""
-        self.now, self.next = self.next, Fight(Dice.rolled(self._d20))
-        self.enraged, self._taunted, self._tumbled = {}, set(), set()
+    def loading(self, loading: bool) -> None:
+        """Whether a game is being read in, as the pass's check has it: its records are half filled."""
+        self._loading = loading
+
+    def sync(self, gd, allow=lambda ranges: None) -> List[str]:
+        """The fight and the round as the helper has them, before the attacks made in them are told: a fight begun since the
+        last look is this one from here on."""
+        if self._at is None or self._fights is None:
+            return []
+        fights = gd.guest.read(self._at + FIGHTS, 1)[0]
+        self.number = gd.guest.read(self._at + ROUND, 1)[0] or None
+        if fights == self._fights:
+            return []
+        self._fights = fights
+        return self._begins(gd, self._at, allow)
+
+    def _adopt(self, gd, at: int, fight: bool) -> None:
+        """A game attached: the fight it is in, if any, goes on with what the helper has of it."""
+        self._fights = gd.guest.read(at + FIGHTS, 1)[0]
         self._tried = gd.guest.read(at + TRIED, 4)
+        self._matched = bytearray(self._tried)
+        rows, number = gd.guest.read(at + NOW, TABLE), gd.guest.read(at + ROUND, 1)[0]
+        if not fight or not number or not self.on:
+            return
+        self._reroll = max(1, number - 1)
+        members = [m for m in range(ROWS) if gd.in_party(m)]
+        self.now = Fight(Dice.rolled(self._d20), owners={m: gd.creature_name(m) for m in members},
+                         adopted={m: Effects.of_row(rows[m * ROW:][:ROW]).makers() for m in members})
+        foes = struct.unpack("<4H", gd.guest.read(at + TAUNT, 8))
+        self.enraged = {m: foe for m, foe in enumerate(foes) if foe != NOBODY}
+        self._taunted = set(range(ROWS))  # (whether another had tried is not known: nobody tries twice)
+
+    def _fresh_tumbles(self) -> None:
+        """A tumble roll for each round, never one again: the row holds eight, and one two rounds old makes way for the
+        round eight after it."""
+        while self.now is not None and self.number is not None and self._reroll <= self.number - 2:
+            for rolls in self.now.dice.tumbles:
+                rolls[self._reroll - 1 & 7] = self._d20()
+            self._reroll += 1
+            self._look_at = 0.0
+
+    def _begins(self, gd, at: int, allow) -> List[str]:
+        """The helper has begun a fight: its rolls are the ones that were ready."""
+        # (the last one over, its wounds not tended yet: the next came within FIGHT_OVER. An arena's next wave is the same fight)
+        out = self._ends(gd, allow) if self.now is not None and self._over_since is not None and gd.region() not in ARENAS else []
+        self.now, self.next = self.next, Fight(Dice.rolled(self._d20))
+        self.enraged, self._taunted, self._reroll, self._over_since = {}, set(), 1, None
+        self._wrote.pop(at + TAUNT, None)
         self._wrote.pop(at + NOW, None)
         self._look_at = 0.0
         if not self.on:
-            return []
-        out = []
+            return out
         for member, rolls in self.now.checks.items():
             for c in rolls:
                 now = effects(gd, member, frozenset((c.what,)), self.now.dice)
@@ -428,7 +495,7 @@ class Proficiencies:
         """The hit points MEMBER is short of, 0 for one fallen or gone."""
         rec, sheet = gd.creature(member), gd.sheet(member)
         if not gd.in_party(member) or len(rec) < game.CREATURE_SIZE or len(sheet) < game.SHEET_SIZE \
-                or rec[game.CREATURE_STATUS] not in game.STATUS_ABLE:
+                or rec[game.CREATURE_STATUS] not in LIVING:
             return 0
         hp, most = struct.unpack_from("<h", rec)[0], struct.unpack_from("<h", sheet, game.SHEET_MAX_HP)[0]
         return max(0, most - hp) if hp > 0 else 0
@@ -479,7 +546,7 @@ class Proficiencies:
         if TAUNTING not in learned(classes, kids) or foe is None:
             return []
         rec, sheet = gd.creature(foe), gd.sheet(foe)
-        if len(rec) < game.CREATURE_SIZE or rec[game.CREATURE_SIDE] == gd.creature(member)[game.CREATURE_SIDE]:
+        if len(rec) < game.CREATURE_SIZE or not gd.is_foe(rec) or not gd.in_party(member):  # (a friend's summons is none)
             return []
         self._taunted.add(member)
         who, whom = gd.creature_name(member), gd.combatant_name(target)
@@ -501,6 +568,7 @@ class Proficiencies:
         at = self._at + TAUNT + 2 * member
         allow([(at, 2)])
         gd.guest.write(at, struct.pack("<H", target))
+        self._wrote.pop(self._at + TAUNT, None)
         return [line + "works", save + f"failed, enraged this fight: {TAUNT_HIT} worse to hit, AC 1 worse, +1 damage"]
 
     def blind(self, member: Optional[int], parts: List[Tuple[str, int]]) -> List[Tuple[str, int]]:
@@ -531,8 +599,8 @@ class Proficiencies:
 
     def _rage(self, attacker: Optional[int], target: Optional[int], mine: int, theirs: int) -> List[Tuple[str, int]]:
         foes = self.enraged.values() if self.on else ()
-        return ([("enraged", mine)] if attacker is not None and attacker in foes else []) \
-            + ([("target enraged", theirs)] if target is not None and target in foes else [])
+        return ([(RAGES[0], mine)] if attacker is not None and attacker in foes else []) \
+            + ([(RAGES[1], theirs)] if target is not None and target in foes else [])
 
     def _weakness(self, member: Optional[int]) -> str:
         return EXPLOIT if self.of(member).double & 2 else WEAKNESS
@@ -548,12 +616,14 @@ class Proficiencies:
 
     def tumbled(self, gd, target: Optional[int], attacker: Optional[int], number: Optional[int]) -> List[Tuple[str, int]]:
         """The to hit a melee attack by combatant ATTACKER at party member TARGET lost to a tumble: the round's first."""
-        if not self.on or self.now is None or self._at is None or target is None or not 0 <= target < ROWS or not number \
-                or (target, number) in self._tumbled:
+        if not self.on or self.now is None or self._at is None or target is None or not 0 <= target < ROWS or not number:
+            return []
+        tried = gd.guest.read(self._at + TRIED + target, 1)[0]
+        if self._matched is None or tried == self._matched[target]:  # (no try but those told already)
             return []
         if gd.guest.read(self._at + AT + target, 1)[0] != number & 0xFF \
                 or struct.unpack("<H", gd.guest.read(self._at + BY + 2 * target, 2))[0] != attacker:
             return []
-        self._tumbled.add((target, number))
+        self._matched[target] = tried
         made = tumble_check(gd, target, self.now.dice.tumbles[target][number - 1 & 7]).made
         return [("target tumbles", -TUMBLE_AC)] if made else []

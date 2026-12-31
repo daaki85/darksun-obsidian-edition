@@ -2,6 +2,7 @@
 rolls and what they do, and both helpers' part of them, run in an emulator."""
 import re
 import struct
+import types
 import unittest
 from pathlib import Path
 
@@ -10,7 +11,7 @@ try:
 except ImportError:  # (the emulator is optional: these cases skip without it)
     Uc = None
 
-from dsloader import game, kits, launch, proficiencies as p, specialize, speciesenemy, worldlights
+from dsloader import dicelog, game, kits, launch, proficiencies as p, specialize, speciesenemy, worldlights
 from test_dsclog_drawing import DOS, build
 from test_speciesenemy import Guest, Party
 
@@ -80,7 +81,8 @@ class Side(Party):
         out = bytearray(super().creature(i))
         struct.pack_into("<h", out, 0, self.hp.get(i, 50))
         out[game.CREATURE_ABILITIES:game.CREATURE_ABILITIES + 6] = bytes(self.scores)
-        out[game.CREATURE_SIDE] = i >= 4
+        out[game.CREATURE_SIDE] = self.sides.get(i, 2 if i >= 4 else 0)
+        out[game.CREATURE_STATUS] = self.statuses.get(i, 1)
         return bytes(out)
 
     def kit_ids(self, i):
@@ -89,7 +91,10 @@ class Side(Party):
     combatant_creature = staticmethod(lambda c: c)
     combatant_name = property(lambda self: self.creature_name)
     in_combat = property(lambda self: lambda: self.fight)
-    outdoors = staticmethod(lambda i: True)
+    is_foe = staticmethod(lambda rec: rec[game.CREATURE_SIDE] == 2)
+    sides, statuses, sky, area = {}, {}, True, 0x29
+    outdoors = property(lambda self: lambda i: self.sky)
+    region = property(lambda self: lambda: self.area)
     helpless = staticmethod(lambda i: None)
     holds_shield = staticmethod(lambda i: False)
     str_damage = staticmethod(lambda n: 2)
@@ -157,12 +162,150 @@ class RowTests(unittest.TestCase):
         self.assertEqual(e, p.Effects())
         self.assertEqual([line.rsplit(" -> ")[1] for line in said], ["fails", "fails"])  # (no armor: no Armor Skill)
 
+    # what Codex's review of 2026-12-31 found
+    def started(self, *who, rolls=lambda a, b: 3, **kw):
+        gd, helped = four(*who, **kw), Helped(rolls)
+        helped.go(gd)
+        helped.begin(gd)
+        return gd, helped
+
+    def test_the_switch_off_ends_a_taunt_and_camouflage(self):
+        gd, helped = self.started("Darok", 1, [GLADIATOR], rolls=lambda a, b: 1, scores=(18, 16, 15, 12, 12, 12))
+        helped.attacked(gd, 0, 4)
+        self.assertEqual(helped.enraged, {0: 4})
+        helped.on = False
+        helped.go(gd)
+        self.assertEqual(gd.guest.read(AT + p.TAUNT, 8), b"\xff" * 8)
+        helped.on = True
+        helped.go(gd)
+        self.assertEqual(gd.guest.read(AT + p.TAUNT, 8), b"\4\0" + b"\xff" * 6)
+        gd, helped = self.started("Jenna", 1, [RANGER])
+        self.assertEqual(gd.camouflaged, {0})
+        helped.on = False
+        helped.go(gd)
+        self.assertEqual(gd.camouflaged, frozenset())
+
+    def test_a_fight_begun_with_its_attacks_read(self):
+        gd, helped = four("Darok", 1, [GLADIATOR], scores=(18, 16, 15, 12, 12, 12)), Helped(lambda a, b: 1)
+        helped.go(gd)
+        b = gd.guest.bytes
+        b[AT + p.FIGHTS] += 1
+        b[AT + p.ROUND] = 1
+        gd.fight = True
+        self.assertEqual(len(helped.sync(gd)), 3)
+        self.assertEqual((helped.doubles(0, 1), helped.number), (p.WEAKNESS, 1))
+        self.assertEqual(len(helped.attacked(gd, 0, 4)), 2)
+        self.assertEqual(helped.sync(gd), [])
+
+    def test_a_load_and_a_companion_who_joins(self):
+        gd, helped = self.started("Darok", 1, [GLADIATOR])
+        helped.update(gd, 0, "a load", helped.time + 1, True)  # (the pass's own check: somebody came)
+        self.assertEqual(helped.of(0).double, 1)
+        gd.fight = False
+        helped.update(gd, 0, "another load", helped.time + 2)
+        self.assertEqual((helped.of(0), any(gd.guest.read(AT + p.NOW, p.TABLE))), (p.Effects(), False))
+
+    def test_attached_in_a_fight(self):
+        gd, helped = self.started("Jenna", 1, [RANGER], level=18, rolls=lambda a, b: 1)
+        gd.guest.write(AT + p.TAUNT, b"\4\0")
+        row = gd.guest.read(AT + p.NOW, p.PR_TUMBLE)
+        late = Helped()
+        self.assertEqual(late.go(gd) + late.go(gd), [])
+        self.assertEqual((late.of(0), late.enraged), (helped.of(0), {0: 4}))
+        self.assertEqual((gd.guest.read(AT + p.NOW, p.PR_TUMBLE), gd.camouflaged), (row, {0}))
+        gd, _ = self.started("Darok", 1, [GLADIATOR], level=21, rolls=lambda a, b: 1)
+        late = Helped()
+        late.go(gd)
+        self.assertEqual((late.of(0).double, late.of(0).act, late.of(0).bonus, late.of(0).flags & p.PF_MORE), (3, 2, 1, p.PF_MORE))
+        self.assertEqual(late.attacked(gd, 0, 4), [])
+
+    def test_a_tumble_roll_for_each_round(self):
+        rolled = [3]
+        gd, helped = self.started("Fayna", 1, [THIEF], rolls=lambda a, b: rolled[0])
+        rolled[0] = 19
+        for number in range(1, 10):
+            gd.guest.bytes[AT + p.ROUND] = number
+            helped.go(gd)
+            bit = gd.guest.read(AT + p.NOW + p.PR_TUMBLE, 1)[0] >> (number - 1 & 7) & 1
+            self.assertEqual(bit, number < 9, number)
+
+    def test_a_tumble_is_told_once(self):
+        gd, helped = self.started("Fayna", 1, [THIEF])
+        b = gd.guest.bytes
+        b[AT + p.TRIED], b[AT + p.BY], b[AT + p.AT] = 1, 4, 1
+        self.assertEqual(helped.tumbled(gd, 0, 4, 1), [("target tumbles", -4)])
+        self.assertEqual(helped.tumbled(gd, 0, 4, 1), [])
+        self.assertEqual(len(helped.go(gd)), 1)
+        helped.begin(gd)
+        self.assertEqual(helped.tumbled(gd, 0, 4, 1), [])  # (the last fight's: the thief has acted in this one's first round)
+
+    def test_wounds_tended_before_the_next_fight(self):
+        for area, healed in ((0x29, 36), (0x2A, 30)):
+            gd, helped = self.started("Jenna", 1, [RANGER], kit=[kits.SEEKER], level=6)
+            gd.area, gd.hp = area, {1: 30}
+            gd.fight = False
+            helped.go(gd, 0.1)
+            said = helped.begin(gd)
+            self.assertEqual(any(p.WOUNDS in line for line in said), healed == 36)
+            self.assertEqual(struct.unpack("<h", gd.guest.read(0x30000 + game.CREATURE_SIZE, 2))[0], healed if healed == 36 else 0)
+
+    def test_the_stunned_are_tended_too(self):
+        gd = four("Jenna", 1, [RANGER], kit=[kits.SEEKER], level=6)
+        gd.hp = {1: 30}
+        for status, short in ((1, 20), (2, 20), (3, 20), (4, 0), (5, 0), (8, 0)):
+            gd.statuses = {1: status}
+            self.assertEqual(p.Proficiencies._wounds(gd, 1), short, status)
+
+    def test_camouflage_under_a_roof(self):
+        gd, helped = self.started("Jenna", 1, [RANGER])
+        gd.sky = False
+        helped.go(gd)
+        self.assertEqual(gd.camouflaged, frozenset())
+        gd.sky = True
+        helped.go(gd)
+        self.assertEqual(gd.camouflaged, {0})
+
+    def test_both_games_say_when_a_game_is_read_in(self):
+        from dsloader import ravlog
+        for log in (dicelog.DiceLog, ravlog.RavDiceLog):
+            self.assertLessEqual({"proficiencies", "proficiencies_load"}, {step.name for step in log.PASS}, log)
+
+    def test_a_taunt_after_the_swing_was_worked_out(self):
+        """Both swings of one attack have the THAC0 from before the taunt: the log goes by the game's number."""
+        locals_ = {game.SETUP_THAC0_LOCAL: 12, game.SETUP_BONUS_LOCAL: 1}
+        e = types.SimpleNamespace(parent_local=locals_.get)
+        parts = [(p.TACTICS, 1), ("target enraged", 1)]
+        self.assertEqual(dicelog.DiceLog._rage_counted(e, 8, 1, [("elf", 1)], parts), [(p.TACTICS, 1)])
+        self.assertEqual(dicelog.DiceLog._rage_counted(e, 7, 1, [("elf", 1)], parts), parts)
+        self.assertEqual(dicelog.DiceLog._rage_counted(e, 5, 1, [("elf", 1)], parts), parts)
+
+    def test_a_class_lost_or_a_place_left(self):
+        gd, helped = self.started("Darok", 1, [GLADIATOR])
+        gd.levels = (2, 5, 5, 5, 5)
+        helped.go(gd)
+        self.assertEqual(helped.of(0), p.Effects())
+        gd, helped = self.started("Darok", 1, [GLADIATOR])
+        gd.creature_name = lambda i: "Another"
+        helped.go(gd)
+        self.assertEqual((helped.of(0), gd.guest.read(AT + p.NOW, 3)), (p.Effects(), bytes(3)))
+        gd, helped = self.started("Darok", 1, [GLADIATOR])
+        gd.in_party = lambda i: i != 0
+        helped.go(gd)
+        self.assertEqual(helped.of(0), p.Effects())
+
+    def test_a_taunt_waits_for_a_foe(self):
+        gd, helped = self.started("Darok", 1, [GLADIATOR], rolls=lambda a, b: 1, scores=(18, 16, 15, 12, 12, 12))
+        gd.sides = {4: 4}
+        self.assertEqual(helped.attacked(gd, 0, 4), [])
+        gd.sides = {}
+        self.assertEqual(len(helped.attacked(gd, 0, 4)), 2)
+
     def test_a_rangers(self):
         gd = four("Jenna", 1, [RANGER], level=18)
         gd.give(0, speciesenemy.UNDEAD)
         gd.guest.bytes[gd.ds * 16 + game.STR_TO_HIT + 18] = 1
         e, _ = self.effects(gd)
-        self.assertEqual((e.alert, e.hunt, e.others, e.draw_hit, e.draw_damage, e.flags), (1, 4, 2, 1, 2, p.PF_OFF_HAND | p.PF_BLIND))
+        self.assertEqual((e.alert, e.hunt, e.others, e.draw_hit, e.draw_damage, e.flags), (1, 4, 2, 1, 2, p.PF_OFF_HAND | p.PF_BLIND | p.PF_CAMOUFLAGE))
         for kit, alert, hunt, others, stab in ((kits.JUSTIFIER, 3, 4, 2, 0), (kits.SEEKER, 1, 2, 1, 0), (kits.STALKER, 1, 4, 2, 3)):
             gd.kits, gd.fight = [kit], False
             e, _ = self.effects(gd)

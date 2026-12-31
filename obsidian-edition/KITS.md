@@ -162,7 +162,7 @@ unless you choose the bow. If your sphere forbids the bow, your starting bow goe
 until ranger level 9.
 
 From ranger level 6 you know **Tend Wounds**. After a fight you make a check against your WIS −2. If it succeeds, each wounded party member
-who is still standing gets back 1d3 hit points for every three ranger levels, so 2d3 at level 6 and 3d3 at level 9.
+who is alive gets back 1d3 hit points for every three ranger levels, so 2d3 at level 6 and 3d3 at level 9.
 
 ## Thief kits
 

@@ -281,6 +281,15 @@ class AttackTests(unittest.TestCase):
         log.describe(self.attack(18, 8, 4, 5, 9, after_f1=9, hit_bonus=1))
         self.assertEqual(floated, [(0x29, "Miss")])
 
+    def test_a_miss_told_with_a_doubled_blow_floats(self):
+        """The line on the check it brings comes after the attack's two: the miss floats all the same."""
+        log, floated = make_game(), []
+        log._float = lambda thing, text, colour, now: floated.append((thing, text))
+        attack = log._attack
+        log._attack = lambda e: attack(e) + ["Dag's Weakness Identification"]
+        log.describe(self.attack(5, 11, 2, 6, 10, after_f1=8, hit_bonus=-3, m1a=1))
+        self.assertEqual(floated, [(0x29, "Miss")])
+
     def test_backstab_is_named(self):
         log = make_game()
         lines = log.describe(self.attack(12, 11, 4, 6, 10, after_f1=8, hit_bonus=-3, m1a=1, m24=1))
@@ -3160,6 +3169,21 @@ class ManualGroup3Tests(unittest.TestCase):
                       parent_code=dicelog.WEAPON_DAMAGE_RETURN)
             with self.subTest(spear=spear, target=target):
                 self.assertTrue(log.describe(e)[0].endswith(want), log.describe(e))
+
+    def test_second_head_doubled(self):
+        """A gladiator's double damage (proficiencies.py) doubles the blow with the 1 already off it, of 1 at the least."""
+        for face, strength, want in ((5, 24, "for 34: (1d8 = [5] +1 weapon +12 STR 24) x2 Weakness Identification -2 second foe"),
+                                     (1, 3, "for 2: ")):
+            log = self.make()
+            log.guest.mem[CREATURES + game.CREATURE_ABILITIES] = strength
+            log.proficient.doubles = lambda member, number: "Weakness Identification"
+            log.describe(entry(dicelog.MANUAL_SECOND, frame=words(0, 0, 0x29, 0, 1, 1), kind=dicelog.KIND_MANUAL))
+            parent = words(0, 0, 0, 0, 10, 4, 0, 0, 5, game.DOUBLE_SPEAR_TYPE, 1)
+            line = log.describe(entry(raw_for(face, 8), dicelog.DICE_SITE, words(0, 0, 1, 8, 1), parent, (0x29, 0, 0, 0),
+                                      parent_code=dicelog.WEAPON_DAMAGE_RETURN))[0]
+            with self.subTest(strength=strength):
+                self.assertIn(want, line)
+                self.assertEqual("second foe" in line, strength == 24)
 
     def test_second_head_ends_with_its_swing(self):
         """The swing turned to a second foe misses, and DSCLOG's 1 less ends with that round (SF_BACK): the

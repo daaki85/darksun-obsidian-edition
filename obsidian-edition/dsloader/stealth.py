@@ -296,7 +296,7 @@ def hide_chance(gd: GameData, creature: int, combatant: int, gear: bool = True,
             why = f"{shown}, " + ("in the dark of night" if night(gd) and (sky or gd.region() in SUN_ONLY)
                                   else "out of the sun")
     elven = ELVEN_HIDE_OUT if sky else ELVEN_HIDE_IN
-    if ranger and creature in getattr(gd, "camouflaged", ()):  # (its check made as the fight began: proficiencies.py)
+    if sky and creature in getattr(gd, "camouflaged", ()):  # (its check made as the fight began, whatever it hides with: proficiencies.py)
         better = min(MOST, need + proficiencies.HIDE_BONUS)
         if better > need:
             need, why = better, f"{why}; +{proficiencies.HIDE_BONUS} {proficiencies.CAMOUFLAGE}"
