@@ -2217,6 +2217,9 @@ PATCHES = (
     # two-handed" for a half-giant with the rule on)
     Patch("two_handed_other", 0x6F33F, bytes.fromhex("26f6470f40"), _interrupt(VEC_TWO_HANDED, 5)),
     Patch("two_handed_new", 0x6F3CC, bytes.fromhex("26f6470f40"), _interrupt(VEC_TWO_HANDED, 5)),
+    # ... and of the same routine's "Cannot use two heavy weapons", "cmp word es:[bx+4],1Eh", the other hand's
+    # weight (DSCLOG answers "not heavy" for the two greatweapons a half-giant Brute may hold: kits.brute_pair)
+    Patch("heavy_other", 0x6F3A1, bytes.fromhex("26837f041e"), _interrupt(VEC_TWO_HANDED, 5)),
     # a spell's description read in (RESOURCE.GFF's SPIN chunk) for its box: "add sp,0Ch" after the
     # read (DSCLOG makes Flaming Sphere's Cat's Grace's with that rule)
     # the two routines that load a GFF chunk (type, number): their stack check "cmp [9Ch],sp"

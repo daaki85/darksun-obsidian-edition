@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Half-giant Brutes can hold two great axes or great swords** (both games, branch `claude/brute-two-greatweapons`; Daaki's idea and cards, 2026-12-30)
+
+- **New**: one in each hand, the left one bone or obsidian. The kit's +2 to hit and damage is off meanwhile, and both hands have −3 to hit past the
+  usual −2 and −4. View Character, the chance to hit and the dice log count it.
+- **Changed** (Wake): its first great axe and two-handed swords weigh so little that any half-giant could hold two. Only a Brute can now, as in Shattered Lands.
+- **Dev**: `heavy_other` in both programs (DEVELOPMENT-KITS.md). DSCLOG gained shared lookups in place of repeated code, so it is 16 bytes smaller; Dark Sun Recompiled needs its lists made again.
+
 **A missed magic arrow, and part of a pile** (branch `claude/wake-leads-from-ward`; found by ElWardoLoco, Preserver Engine)
 
 - **Fixed** (Wake of the Ravager): a magic arrow or bolt that missed left its power ready, and the next thrown weapon or sling stone that hit cast it

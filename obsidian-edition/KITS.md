@@ -97,7 +97,7 @@ armour.
 |---|---|---|
 | [Arena Champion](#arena-champion) | With a shield, +1 to hit and damage in melee and AC 1 better. | −1 to hit in melee without a shield. |
 | [Twin-blade](#twin-blade) | No penalty for two weapons in light armour. | No shield. Only weapons held in one hand, and cahulaks. |
-| [Brute](#brute) | +2 to hit and damage with two-handed melee weapons. | Only two-handed weapons in melee, and no cahulaks. Can't specialize in missile weapons. |
+| [Brute](#brute) | +2 to hit and damage with two-handed melee weapons. A half-giant can hold two great axes or great swords. | Only two-handed weapons in melee, and no cahulaks. Can't specialize in missile weapons. |
 
 #### Arena Champion
 
@@ -113,6 +113,10 @@ use a two-handed weapon that it can hold in one hand. You start with the long sw
 
 You start with a two-handed melee weapon of the kind you choose, and the club stays behind. Cahulaks don't count, because
 they are two blades. You may use bows and staff slings, but they get no bonus. A half-giant can carry a shield as well.
+
+A half-giant Brute can also hold a great axe or great sword in each hand. The one in the left hand must be bone or obsidian.
+While you hold two, you lose the +2 to hit and damage, and both hands have −3 to hit on top of [the usual penalties](PLAYER-GUIDE.md#two-weapons):
+−5 with the right hand and −7 with the left. A good DEX adjustment can't take away the −3.
 
 ## Ranger kits
 

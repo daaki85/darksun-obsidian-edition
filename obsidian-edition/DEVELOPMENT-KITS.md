@@ -387,6 +387,15 @@ emulated tests hold DSCLOG to it. Each effect, the kits that have it, and where 
   `GameData.ranger_skill_parts`).
 - **The two-weapon penalty.** Twin-blade, Battle Dancer (in light armour: `HEAVY_WORN`); Justifier
   (in any armour); Ghetto Fighter (2 less in each hand). Where: `PROBE_TWO`; `RG_TWO`.
+- **A half-giant Brute's two greatweapons** (Daaki's cards, 2026-12-30). The inventory refuses two melee weapons over 3 lb each,
+  so its last weight compare (`heavy_other`: SL 6F3A1h, Wake 779E0h) goes to `VEC_TWO_HANDED` too, which knows it by the jump after
+  it and answers "not heavy" for `BRUTE_PAIR` (`kits.brute_pair`): a Brute, a great axe or two-handed sword in each hand, the left
+  one not metal. (Player's Handbook p. 127: the second weapon is the lighter; Combat & Tactics pp. 49-50: a weapon of your size
+  fits one hand. Bone ones weigh less than metal, obsidian ones the same, so the rule goes by the material.) The kit keeps a Brute
+  to two-handed weapons, so a melee weapon in each hand is always this pair: `KIT_MELEE` then gives no +2 (`BOTH_ARMED`), and
+  `PROBE_TWO` takes 3 more after DEX (`BRUTE_TWO`). Wake's first great axe and two-handed swords (types 51, 101, 35) weigh 2 lb or
+  less and pass the weight test, so there the new weapon's two-handed test refuses a pair `BRUTE_PAIR` doesn't allow. EDIT needs
+  nothing: both games offer it only for a new character and give a whole new starting set at DONE.
 - **Gear forbidden or allowed.** Forbidden: Ravager, Twin-blade, Brute, Stalker, Grove Warden, Lifebinder, Shinobi, Battle
   Dancer (no shield; `kit_dancer`: long sword and bow kinds), Shadowblade, Ghetto Fighter and
   Rescuer (no shield), Seeker and Grove Warden (its sphere's weapons, as a cleric's: `SPHERE_ALLOWS`

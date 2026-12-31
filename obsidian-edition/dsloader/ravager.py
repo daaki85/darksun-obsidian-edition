@@ -955,6 +955,8 @@ PATCHES: Tuple[Patch, ...] = (
     # 6F33Fh, 6F3CCh).
     Patch("two_handed_other", 0x77976, bytes.fromhex("26f6470b40"), gamepatch._interrupt(VEC_TWO_HANDED, 5)),
     Patch("two_handed_new", 0x77A0D, bytes.fromhex("26f6470b40"), gamepatch._interrupt(VEC_TWO_HANDED, 5)),
+    # A half-giant Brute's two greatweapons (SL's heavy_other): the other hand's weight, "cmp byte es:[bx+2],1Eh".
+    Patch("heavy_other", 0x779E0, bytes.fromhex("26807f021e"), gamepatch._interrupt(VEC_TWO_HANDED, 5)),
     # The cahulaks' two heads (SL's cahulaks_two, cahulaks_swing; Weapon traits, always on): DSCLOG2's
     # CAH_TWO at the two-weapon routine's "two weapons ready?" (5DE6Fh, SL's 59627h: on for the cahulaks
     # too) and CAH_SWING at each swing's start (5D052h, SL's 589B6h: the off head's -4 on the round's
