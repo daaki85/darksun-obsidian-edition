@@ -17,7 +17,7 @@ TITLE = "The Keys"
 QUICK = ("F5, F9", "quick save, load")
 COLUMNS = (
     (("SCREENS", (("Esc", "the game menu"), ("I", "inventory"), ("V", "view character"), ("U", "spells and psionics"),
-                  ("E", "effects"), ("M", "area map"), ("O", "world map"), ("J", "Journal"), ("C", "calendar"),
+                  ("E", "effects"), ("M", "area map"), ("O", "world map"), ("J", "journal"), ("C", "calendar"),
                   ("K", "this page"), ("L", "combat log on or off"))),
      ("SAVING", (QUICK, ("F1, F2", "save, load")))),
     (("PARTY", (("WASD", "walk (arrows too)"), ("1-4", "choose the leader"), ("5, 6", "show all or just one"),
@@ -37,7 +37,7 @@ CONTROLLER = (
                       ("LT", "find what to click"), ("R stick", "scroll the map"), PRESSED,
                       ("Start", "the game menu"), ("Back", "area map"))),),
      (("HOLD RT AND PRESS", (("A, B", "yes, no"), ("X", "loot a body or chest"), ("Y", "sell plain gear"), SAVE,
-                             ("RB", "load a save"), ("Up", "spells and psionics"), ("Right", "Journal"), ("Left", "view character"),
+                             ("RB", "load a save"), ("Up", "spells and psionics"), ("Right", "journal"), ("Left", "view character"),
                              ("Down", "combat log on or off"), FRAMES, ("Start", "Enter"))),)),
     ((("IN A FIGHT", (("LB, RB", "choose an enemy"), ("Y", "attack that enemy"), ("A", "click: move, attack"),
                       ("D-pad", "nudge the pointer"), ("Others", "as on the map"))),
