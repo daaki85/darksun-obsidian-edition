@@ -116,11 +116,11 @@ obsidian golem's face looked like a cartoon's. The wood golem and the spawn's te
 - **A colour patch on a big flat face reads as a stain**: teal and plum faces on the golem were tried and taken out again.
 - **A mirror gleam on a flat face lights the whole face**: as the golem shifted its weight one arm went from black to pale and back. Keep the gleam
   weak and hold back the brightest tone (`cap` in glass.py), and look at the idle pictures side by side, not only at the standing one.
-- **A dark body bent forward is an ape**: from the side the golem's sunk head and round back were a gorilla's. It leans back three degrees now, head up,
-  and the side view is turned 52 degrees, so the chest, the narrow waist and both arms show.
+- **A dark body bent forward is an ape**: from the side the golem's sunk head and round back were a gorilla's. It leans back three degrees now, on a neck,
+  with square shoulders and shorter arms, and the side view is turned 52 degrees, so the chest, the narrow waist and both arms show.
 - **A tree has no neck or shoulders**: the wood golem's boughs fork three times to twigs one dot thick, from a fan of 100 degrees. The ropes need two
   dots between strands, or they run together to a belt.
 - **Tentacles need gaps**: six that bow out, cross and part show as six; eight side by side show as one sheaf.
-- **Colours in a standing picture**: 23 (the two golems) to 73 (red horror) over the eight.
+- **Colours in a standing picture**: 23 (wood golem) to 73 (red horror) over the eight.
 
 Water: none new.
