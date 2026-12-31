@@ -59,6 +59,20 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Creature sizes checked against the 2nd edition books** (both games, #2042; Daaki's cards, 2026-12-31)
+
+- **Changed**: thri-kreen are large in both games, the party's too. No longer large: the five spiders, the Daggoran, the Fire Eel and the Screamer Beetle in Shattered Lands, and
+  the Great Feyr and the Giant Snake in Wake. Large or huge now in Wake: the kartang, Traxiss, Ptar and his friend, the silt giants, the Snappersaw and Garzak.
+- **Fixed: docs**: the sizes shown for half-giants, the Wyvern, the Tari and the Outcast. No fight changes by it.
+
+**Proficiencies** (both games, #2035 and #2037; Daaki's plan and cards, 2026-12-31)
+
+- **New**: gladiators, rangers, psionicists, thieves and fighters learn skills by themselves as they gain levels, and the game rolls for them
+  ([the lists](obsidian-edition/CHARACTERS.md#proficiencies)). Some kits change them. **Proficiencies** on the Options tab switches them off.
+- **Changed**: a psionicist's PSP above the most, from Harness Subconscious, stay until they are spent. The games cut them back each hour.
+- **Dev**: `proficiencies.py`, `mindskills.py`; `profset.py`, `profcheck.py`, `proffight.sh` and `ravproffight.sh` in the playtest kit. Dark Sun Recompiled needs its lists
+  made again. Played: [the classes](playtest/logs/2026-12-31-class-proficiencies.md), [the psionicist](playtest/logs/2026-12-31-psionicist-proficiencies.md).
+
 **Classes, weapon specs and kits for the people you meet** (both games, branch `claude/npc-kits`; Daaki's cards, 2026-12-31)
 
 - **New**: guards, soldiers, raiders, thieves, templars and defilers have the kits that fit them, and gladiators and stand-out fighters weapon specs, by the party's rules
