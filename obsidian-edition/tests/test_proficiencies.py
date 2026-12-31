@@ -136,6 +136,7 @@ class RowTests(unittest.TestCase):
     def setUp(self):
         old, p.place = p.place, lambda guest, tsr_hdr: AT
         self.addCleanup(setattr, p, "place", old)
+        self.addCleanup(setattr, p, "ON", p.ON)
 
     def effects(self, gd, rolls=lambda a, b: 3):
         helped = Helped(rolls)
