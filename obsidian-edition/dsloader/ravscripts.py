@@ -169,6 +169,10 @@ SCRIPT_DETOURS = tuple(
 SCRIPT_FIXES.update({f"vouchers_{script}_take": (script, at, bytes.fromhex("5c7fff910b90"), bytes.fromhex("5c8200910b90"))
                      for script, at in ((143, 0xD5A), (144, 0xC84))})
 
+# The mines' dig (GPL 267): of the blue gem (956) turned down, a red one (955, the case above it) was laid on the ground, or
+# nothing when he had none (found and played 2026-12-31)
+SCRIPT_FIXES["blue_gem_laid"] = (267, 0xA76, bytes.fromhex("2f8f019103bb8925"), bytes.fromhex("2f8f019103bc8925"))
+
 # Quelles (GPL 109) thanks the party with "Please take my weapon as a token" and drops object 652, a Lotulis
 # (2Fh at 134h: from her own pack), which she never carries, so nothing came (played 2026-12-26). One is
 # made and handed over by the game's own way (GPL 27 at 491: the leader's pack, or the ground if it is full).

@@ -1237,5 +1237,6 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-weapon-window-pictures.md) | Where the weapon window's words stand in 3.0.5, both games, and the manual's three pictures of it taken again |
 | [2026-12-31](2026-12-31-celgor-scrolls-shine.md) | The six scrolls Celgor sells shine as the game's do; his shop by the program's `--input` on the wide view |
 | [2026-12-31](2026-12-31-semyon-shipment-talk.md) | Semyon no longer tells of the weapon shipment or his gem once they are found |
+| [2026-12-31](2026-12-31-ward-wake-leads.md) | Four faults of Wake's from ElWardoLoco's lists: a missed magic arrow's power and part of a pile are real and mended, both games |
 | [2026-12-30](2026-12-30-dark-rest-and-long-messages.md) | A paid night in Wake that goes fully dark, and the inventory's long messages whole, both games on Recompiled |
 | [2026-12-31](2026-12-31-i-key-and-one-point-cures.md) | I and U pressed while a saved game loads, in both games, and a cure of one point on a Constitution of 22 |
