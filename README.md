@@ -49,7 +49,7 @@ about the old folder. **New version** first copies your options, Journal, named 
 ask, or you play in DOSBox, [copy them yourself](obsidian-edition/README.md#updating). From 3.0.0 the mod needs Dark
 Sun Recompiled 0.3.0 or newer. The Loader's title bar shows which version you are playing.
 
-![Round 4 of the ambush at the slave pens' fountain: Lex hits an Arena Guard for 9; on Jenna's turn the combat log, small at the map's lower right, says she can't hide in shadows with an Arena Guard right beside her. The party wears its class outfits, its weapons in hand.](obsidian-edition/docs/combat-log.png)
+![Round 1 of a fight in the arena, in the wide view: a slig misses Cilla once and hits her for 1. The combat log at the bottom right shows both rolls, and that it is Gerakis's turn.](obsidian-edition/docs/combat-log.png)
 
 ## Documentation
 

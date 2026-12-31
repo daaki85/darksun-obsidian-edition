@@ -1090,3 +1090,23 @@ All on Dark Sun Recompiled at 1920x1080 (window 1930x1113, the grab cropped at 5
 - `wide-rich-map.png`: parts of the richer maps' own pictures: the lava of Shattered Lands' volcano and the pond near Humbleton, `DS_WIDE_RICH=0` on the left.
 - `species-enemy.png`: a whole grab of the window at half size.
 - `widedice.py` and Shattered Lands' dice log can't both run from one mod folder: stop one before the other.
+
+## Retakes of 2026-12-31
+
+All wide, on Dark Sun Recompiled with the window at 1930x1113 and the picture at (5,28); positions are the picture's.
+
+- **The stone pointer on the Journal and the world map** needs the program's page mailbox: start it with `DS_CALENDAR=DIR/calendar`, a file holding `?`, and
+  give the dice log the same folder (`pagescreen._session`, `pagescreen._pid`, as `pagedice.py` does). Without it the pages open in a Tk window, with the
+  system's white arrow. `widedice.py` alone sets only the sheets.
+- **The Journal's place** after a load: `gameflags.py n198=LOW n199=HIGH`, the last entry's id cut into two signed 16-bit numbers. `n178=4 n175=2 n189=16384`
+  opens three quests of the Isles.
+- **The world map film**: `pens-after-scar`, `startat.py 7 60 50`, `teleport.py 1000 1000 840 890` (the arrival square is shut in), `startat.py 8 64 60`,
+  `startat.py 10 64 12`, `gameclock.py 6`.
+- **`wide-tyr-day-night`**: `lightprobe.py 3 0 0 0` only before the night half. By day a real coin adds nothing, but the probe's does. `ravclock.py` 12 and 23.
+- **`wide-arena-night-fight`**: `arena-celgor-user`, `gameclock.py 23`, out through the gap in the bones, the pointer at the bottom edge for a second so
+  the platform is in view, then a click on it. A round fought with Tab and Return, G when a member can't reach.
+- **`wide-night-light`**: `gameclock.py 0`, the wheel down until the room's right wall shows, once with `DS_WIDE_LIGHT=0`.
+- **`combat-log-detail`**: the + at (1874,728) gives the 12 lines with their tabs.
+- **`backstab-see-through.gif`**: `ravager-after-ambush`, START GAME from the title, Ar'Anda's turn: Tab and Return.
+- **`magic-glint.gif`**: `pens-after-arena`, `setitem.py 15 63`, `itemplus.py` on 15, 18, 20 and 21, a look at the inventory, then the map.
+- A change of the wheel's zoom stays for the next start: set it back.
