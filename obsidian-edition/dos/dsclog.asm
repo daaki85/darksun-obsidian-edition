@@ -17849,12 +17849,8 @@ aoo_near:
         pushad
         push es
         mov si, ax
-        mov ax, ds
-        sub ax, FIGHT_FROM_DS
-        mov es, ax
-        cmp word [es:0x19], 0
+        call pp_fighting
         je .done                        ; (no fight)
-        mov ax, si
         call combatant_creature
         jc .done
         mov dx, ax                      ; (DL the target's creature)
@@ -24928,15 +24924,7 @@ ghost_draw:
         call vga_save
         mov es, [cs:v_seg]
         xor cx, cx                      ; the plane
-.plane: mov dx, 0x3C4                   ; write to this plane, read from it
-        mov al, 2
-        mov ah, 1
-        shl ah, cl
-        out dx, ax
-        mov dx, 0x3CE
-        mov al, 4
-        mov ah, cl
-        out dx, ax
+.plane: call vga_plane                  ; write to this plane, read from it
         mov si, GH_SPANS
 .gspan: cmp si, [bp + GD_SPANS - 10]
         jae .nplane
@@ -25386,14 +25374,7 @@ fl_wait:
 ; is left 1 out of a fight, so the creation screen's waits once looked round) and a foe acts
 ; (WHOSE_TURN 4 on). DS the game's; keeps all but flags.
 fl_foe:
-        push ax
-        push es
-        mov ax, ds
-        sub ax, FIGHT_FROM_DS
-        mov es, ax
-        cmp word [es:0x19], 0
-        pop es
-        pop ax
+        call pp_fighting
         je .no
         cmp word [WHOSE_TURN], 4
         jb .no
@@ -26862,9 +26843,7 @@ ring_dot:                               ; the point (R_QX, R_QY) round (R_FX, R_
         pop si
 .skip:  ret
 
-ring_px:                                ; redden screen x BX on the row at ROW_AT (twice for the chosen)
-        mov cx, bx
-        and cx, 3
+vga_plane:                              ; write to the screen's plane CL, and read from it. Changes AX and DX
         mov dx, 0x3C4
         mov al, 2
         mov ah, 1
@@ -26874,6 +26853,12 @@ ring_px:                                ; redden screen x BX on the row at ROW_A
         mov al, 4
         mov ah, cl
         out dx, ax
+        ret
+
+ring_px:                                ; redden screen x BX on the row at ROW_AT (twice for the chosen)
+        mov cx, bx
+        and cx, 3
+        call vga_plane
         shr bx, 2
         add bx, [cs:row_at]
         mov es, [cs:v_seg]
@@ -27007,10 +26992,10 @@ l_on_map:
 map_tick   dw 0
 
 ; MAP_KEY: M on the map (nothing over it: MAP_OPEN, the map the screen on
-; show) made O, the game's key for its overhead map, and O there dropped (KEY_NONE, taken by OUR_KEY: M
-; alone opens it); U and I there left as they are, the game's keys
-; for the USE and inventory screens (each switches to the other on its own too); OVERHEAD then the
-; key's letter. The same key again with that screen up (MAP_OPEN no more; PANEL_TICK
+; show) made O, the game's key for its overhead map. MAP_KEYS there: J, C, O and K open the Journal, the calendar, the
+; world map and the Keys page (KEY_NONE then, taken by OUR_KEY), and W, A, S and D are the arrow keys out of a fight.
+; U and I there left as they are, the game's keys for the USE and inventory screens (each switches to the other on its
+; own too); OVERHEAD then the key's letter. The same key again with that screen up (MAP_OPEN no more; PANEL_TICK
 ; clears OVERHEAD) made Escape, the key that closes it; U or I on the other screen of the two, left
 ; as it is, moves OVERHEAD to it, and any other key there clears it (V's screen, typing...): AX the
 ; key, changed or kept; others kept. (A peek and the read after it give the same: OVERHEAD changes
@@ -27023,12 +27008,18 @@ KEY_SHIFT_U equ 0x1655
 KEY_I       equ 0x1769
 KEY_SHIFT_I equ 0x1749
 KEY_O       equ 0x186F
-KEY_SHIFT_O equ 0x184F
-KEY_NONE    equ 0xFFFF            ; (MAP_KEY's O on the map: taken by OUR_KEY, the game never sees it)
+KEY_NONE    equ 0xFFFF            ; (a page's key on the map, MAP_KEY's: taken by OUR_KEY, the game never sees it)
+MENU_WORD   equ 0x1CF3            ; (the game's DS, gamepatch.MENU_WORD)
+%macro LOADER_OR_MADE 0
+        push ax
+        call stats_age
+        pop ax
+        jae .made
+%endmacro
 KEY_ESCAPE  equ 0x011B
         SHARED_key_clock
         SHARED_map_open
-        SHARED_map_key word, SHINE_SCREEN
+        SHARED_map_key word, SHINE_SCREEN, LOADER_OR_MADE
 mk_read db 0                    ; (1 when MAP_KEY's key is being read, 0 when peeked at)
 overhead db 0                   ; ('m', 'u' or 'i': the screen its key opened, 0 none)
 overhead_next db 0             ; (what OVERHEAD is after one more pass of the map's main loop)
@@ -27037,7 +27028,7 @@ our_key:                                ; AX a key: CF set (and counted) if it i
         call fl_space
         jc .took
         call loot_key
-        cmp ax, KEY_NONE                ; (MAP_KEY's O, or any key while a pick window is up: PICK_KEY)
+        cmp ax, KEY_NONE                ; (a page's key, or any key while a pick window is up: PICK_KEY)
         je .took
         call sell_key
         call qs_key
@@ -27180,33 +27171,29 @@ target_click:
         pushf                           ; (the game's handler as the driver calls it: interrupts
         cli                             ;   off, so no event of the mouse's own comes between)
         pusha                           ; and a click
-        push ds
-        push es
         mov ax, EVENT_LEFT_PRESS
         mov bx, LEFT
-        mov cx, [cs:t_x]
-        mov dx, [cs:t_y]
-        xor si, si
-        xor di, di
-        call far [cs:game_handler]
-        pop es
-        pop ds
-        popa
-        pusha
-        push ds
-        push es
+        call t_event
         mov ax, EVENT_LEFT_LEAVE
         xor bx, bx
-        mov cx, [cs:t_x]
-        mov dx, [cs:t_y]
-        xor si, si
-        xor di, di
-        call far [cs:game_handler]
-        pop es
-        pop ds
+        call t_event
         popa
         popf
 .ret:   ret
+
+t_event:                                ; the game's mouse handler told of the event AX, buttons BX, at T_X, T_Y. Registers kept
+        pusha
+        push ds
+        push es
+        mov cx, [cs:t_x]
+        mov dx, [cs:t_y]
+        xor si, si
+        xor di, di
+        call far [cs:game_handler]
+        pop es
+        pop ds
+        popa
+        ret
 
 ; PROBE_HIT: INT VEC_HIT replaces "push bp / mov bp,sp / sub sp,10h" (6 bytes: INT + 4 NOPs) at the
 ; start of the routine that finds the thing under the pointer (camera x, y, x, y on screen; the
@@ -28056,13 +28043,7 @@ probe_pace_pass:
         pop word [cs:pace_back]
         pop word [cs:pace_back + 2]
         popf                            ; (the caller's flags: interrupts as they were)
-        push es
-        push bx
-        les bx, [cs:pace_back]
-        mov bx, [es:bx + 1]             ; (the call's segment, as relocated)
-        mov [cs:pace_call + 2], bx
-        pop bx
-        pop es
+        call pace_seg
         mov word [cs:pace_call], 0x26DC
         add word [cs:pace_back], 3
         cmp word [PACE_STEP], 0
@@ -28085,6 +28066,16 @@ probe_pace_pass:
         pop bx
 .back:  jmp far [cs:pace_back]
 
+pace_seg:                               ; PACE_CALL's segment: the replaced call's, as relocated. Registers kept
+        push es
+        push bx
+        les bx, [cs:pace_back]
+        mov bx, [es:bx + 1]             ; (the call's segment, as relocated)
+        mov [cs:pace_call + 2], bx
+        pop bx
+        pop es
+        ret
+
 ; PROBE_PACE_DRAW: INT VEC_PACE_DRAW replaces the start of "call far 1DF3:15EA" as PROBE_PACE_PASS
 ; its call: the drawing of what moved, and the flip (its arguments: the view's x and y, 1, how
 ; many moved, 1; AX nonzero back if drawn). At each frame here PACE_DEBT gains the steps lost since
@@ -28094,13 +28085,7 @@ probe_pace_draw:
         pop word [cs:pace_back]
         pop word [cs:pace_back + 2]
         popf
-        push es
-        push bx
-        les bx, [cs:pace_back]
-        mov bx, [es:bx + 1]
-        mov [cs:pace_call + 2], bx
-        pop bx
-        pop es
+        call pace_seg
         mov word [cs:pace_call], 0x15EA
         add word [cs:pace_back], 3
         pusha

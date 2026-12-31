@@ -1035,28 +1035,58 @@ map_open:
 ; the loop may run again before that screen comes up, on a busy computer above all, and M then didn't close the map it had opened.
 WIN_INVENTORY equ 13500
 WIN_USE       equ 11500
-%macro SHARED_map_key 2
+; %1, %2 the size and place of a word that is 1 in a shop; %3 what leaves a page's key to the game with the Loader gone
+; (to .made). map_keys: a letter of the map's and what it is made: an arrow's scan code, or the last digit of the number
+; of a page's button in the game menu (menuwindow.CLICKED), 8001h and on.
+%macro SHARED_map_key 3
+map_keys:
+        db 'w', 0x48, 'a', 0x4B, 's', 0x50, 'd', 0x4D, 'j', 1, 'c', 2, 'o', 4, 'k', 5
+MAP_KEYS_LEN equ $ - map_keys
 map_key:
         push bx
         mov bx, ax
         or bl, 0x20                     ; either case, still check the scan code
-        cmp bx, KEY_O
-        je .o
         cmp bx, KEY_M
         je .key
         cmp bx, KEY_U
         je .key
         cmp bx, KEY_I
         je .key
+        push si
+        push ds
+        mov ds, [cs:pointer_ds]
+        xor si, si
+.look:  cmp bl, [cs:map_keys + si]
+        je .ours
+        inc si
+        inc si
+        cmp si, MAP_KEYS_LEN
+        jb .look
+        pop ds
+        pop si
         cmp bl, 'a'                     ; another key: none but a letter leads to another screen (Escape shuts the box
         jb .ret                         ;  of an item looked at, digits pick a member: I then still closes, #1975)
         cmp byte [cs:overhead], 'm'     ; (the overhead map's are its own)
         je .ret
         mov bl, 0
         jmp .move
-.o:     call map_open
-        jne .ret                        ; (O over a screen: the game's)
-        mov ax, KEY_NONE                ; (OUR_KEY takes it)
+.ours:  call map_open                   ; (over a screen, a talk or a typed name they are the game's)
+        jne .made
+        mov bh, [cs:map_keys + 1 + si]
+        test bh, 0x40
+        jz .page
+        call pp_fighting                ; (W is Wait in a fight, and A the animations)
+        jne .made
+        mov ah, bh
+        mov al, 0
+        jmp .made
+.page:  %3                              ; a page's: its button's number where the game menu leaves it, which the Loader
+        shr bx, 8                       ;  sees and Dark Sun Recompiled waits on; the key is OUR_KEY's to take
+        or bh, 0x80
+        mov [MENU_WORD], bx
+        mov ax, KEY_NONE
+.made:  pop ds
+        pop si
         jmp .ret
 .key:   call map_open
         jne .up

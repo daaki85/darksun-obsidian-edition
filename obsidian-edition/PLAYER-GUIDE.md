@@ -35,7 +35,7 @@ Right-click on the map to switch between **Walk**, **Attack** and **Look**. Left
 - **Pick something up** by clicking it with the eye. If it's hidden behind someone, [hold Alt and click its name](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt).
   If the item stays on your pointer, press **I** to open the inventory and click an empty space in the pack.
 - **Open a body** by standing beside it and clicking it with the eye. If your party covers it, step aside.
-  Click one item and then a party member to give it to them. For everything at once, [press T to take what fits](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i).
+  Click one item and then a party member to give it to them. For everything at once, [press T to take what fits](PLAYING-WITH-THE-MOD.md#the-mods-keys).
 - **Put on armour** outside a fight. Press **I**, click the wearer's portrait, then click the armour in the pack.
   Click the matching place beside the figure. For example, put a breastplate in the chest slot.
   If the game refuses it, check [what that character can wear](CHARACTERS.md#what-each-class-may-use).
@@ -48,22 +48,23 @@ Press **Esc** on the map and choose **Keys** to see the controls in either game.
 
 | Key | What it does |
 |---|---|
-| Arrows | Walk outside combat. Home, End, PgUp and PgDn move diagonally. |
+| Arrows, or W, A, S, D | Walk outside combat. Home, End, PgUp and PgDn move diagonally. |
 | 1 to 4 | Choose who leads the party. |
 | 5 or 6 | Show everyone or just the leader. |
 | H | Centre the view on the leader. |
 | Hold Alt | Highlight things you can use outside combat. |
 | M | Open or close the area map. |
 | I, V, E | Open the inventory, view a character or check active effects. |
-| U or C | Choose a spell or psionic power. Press U again to close the screen. |
+| U | Choose a spell or psionic power. Press U again to close the screen. |
+| J, C, O, K | Open or close the Journal, the calendar, the world map or the page of the keys. |
 | L | Show or hide the combat log. |
-| T or Shift+T | [Take items from an open body or chest](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i). Shift leaves plain weapons behind. |
+| T or Shift+T | [Take items from an open body or chest](PLAYING-WITH-THE-MOD.md#the-mods-keys). Shift leaves plain weapons behind. |
 | S | Offer to sell plain gear at a shop. |
 | F1 or F2 | Save or load. You can't save in a fight. |
 | F5 or F9 | [Quick save or choose a quick save to load](PLAYING-WITH-THE-MOD.md#saving-and-loading) if enabled. While the party camps, F9 ends the rest. |
 | F3, Alt+X or Ctrl+C | Quit the game. In Shattered Lands, **SAVE** there saves and quits. To save and play on, press F1. |
 | F4 | Turn music on or off. |
-| A or F6 | Turn animations on or off. |
+| F6, or A in a fight | Turn animations on or off. |
 | Y or N | Answer yes or no. |
 
 ### How to end a turn

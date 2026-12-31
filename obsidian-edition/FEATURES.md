@@ -631,15 +631,19 @@ Against an attack on the mind, a character [uses the best defence](PLAYER-GUIDE.
 
 ### Looting a body: T and Shift+T
 
-**T** [takes everything](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i) from a body or a chest. **Shift+T** leaves the plain weapons.
+**T** [takes everything](PLAYING-WITH-THE-MOD.md#the-mods-keys) from a body or a chest. **Shift+T** leaves the plain weapons.
 
 ### Selling plain gear: S
 
-In a shop, **S** [offers the plain gear](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i) in the open backpack and shows what you would get for it.
+In a shop, **S** [offers the plain gear](PLAYING-WITH-THE-MOD.md#the-mods-keys) in the open backpack and shows what you would get for it.
 
-### M, U and I: open a screen, close it again
+### A key opens a screen and closes it again
 
-**M**, **U** and **I** [open the overhead map, USE and the inventory](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i). The same key closes them.
+**M**, **U** and **I** [open the overhead map, USE and the inventory](PLAYING-WITH-THE-MOD.md#the-mods-keys), and **J**, **C**, **O** and **K** the Journal, the calendar, the world map and the Keys page. The same key closes them.
+
+### W, A, S and D walk
+
+**W**, **A**, **S** and **D** [walk](PLAYING-WITH-THE-MOD.md#the-mods-keys) as the arrow keys do. In a fight they keep their old uses.
 
 ### Magic items' icons
 

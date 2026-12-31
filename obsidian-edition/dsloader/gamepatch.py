@@ -760,6 +760,13 @@ def menu_key(at: int, ask: int, menu: int, table: int, tab: int, end: int) -> Tu
     )
 
 
+def spell_key(at: int, screen: int, end: int) -> "Patch":
+    """C opens the spells no more: it is the calendar's key on the map (DSCLOG's MAP_KEYS), and U alone the spells'
+    (Daaki, 2026-12-31). AT: C's place, the first, in the table of what the letters do on the map and its screens. It held
+    SCREEN, which opens the four screens, and is END now, the routine's end."""
+    return Patch("spell_key_c", at, struct.pack("<H", screen), struct.pack("<H", end))
+
+
 def menu_map_button(at: int, call: bytes, off: bytes) -> "Patch":
     """The map's own menu button (28 by 16 at 10, 10) taken off the picture as the bigger menu opens: a part of it showed
     between the points of the menu's corner. The menu's opening drew it lit by the CALL at AT, its words the picture (1),
@@ -2356,6 +2363,7 @@ PATCHES = (
     Patch("page_free_none", 0x248F4, bytes.fromhex("7409"), bytes.fromhex("7418")),
     *big_menu(0x61B20, 0x61B46, 0x580, 0x98, 0x616C3, 0x46F, 0x61AAB, 0x61A57, 0x61ABF, MENU_WORD),
     *menu_key(0x71669, 0x716DF, 0x712D5, 0x71C69, 0x14FB, 0x1DD0),
+    spell_key(0x71BE3, 0x19D5, 0x1DD0),
     menu_map_button(0x61B05, bytes.fromhex("666a016a019a7e03"), bytes.fromhex("666a006a019add07")),
     # Exit's or Saves' question left for the menu: closing it had drawn the map's button under the menu's corner again.
     # Both end in the same code, written twice (61794h, 61867h): the menu's window drawn, then its buttons. The second is now

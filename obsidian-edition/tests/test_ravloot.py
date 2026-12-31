@@ -360,7 +360,7 @@ class HelperTests(KeyRig, unittest.TestCase):
         self.assertEqual(mk(0x1675), 0x1675)  # (U there: the game switches; OVERHEAD 'u')
         self.assertEqual(mk(0x1675), 0x011B)
         self.game(0x0D9C, 1)  # (the map again)
-        self.assertEqual(mk(0x186F, read=0), 0xFFFF)  # (O on the map: dropped, OUR_KEY takes it; M is the map's key)
+        self.assertEqual(mk(0x186F, read=0), 0xFFFF)  # (O on the map: the world map's key, OUR_KEY takes it; M is the area map's)
         self.assertEqual((mk(0x184F), self.mu.mem_read(self.TSR * 16 + self.sym["overhead"], 1)), (0xFFFF, b"u"))
         self.assertEqual(mk(0x1769), 0x1769)
         self.game(0x0D9C, 0)  # (O over the inventory: the game's, OVERHEAD kept)
@@ -403,7 +403,7 @@ class PatchTests(unittest.TestCase):
         int16 = src[src.index("\nint16:"):]
         self.assertEqual(int16[:int16.index("\nour_key:")].count("call map_key"), 2)  # (a peek and a read)
         ours = src[src.index("\nour_key:"):]
-        self.assertIn("cmp ax, KEY_NONE", ours[:ours.index("call loot_key")])  # (MAP_KEY's dropped O, taken first)
+        self.assertIn("cmp ax, KEY_NONE", ours[:ours.index("call loot_key")])  # (MAP_KEY's pages' keys, taken first)
         self.assertLess(ours.index("call loot_key"), ours.index("call qs_key"))
         tick = src[src.index("\npanel_tick:"):]
         self.assertIn("shr word [cs:overhead], 8", tick[:300])

@@ -96,9 +96,8 @@ class KeysScreenTests(unittest.TestCase):
         """F5 and F9 are the game's own keys then (HOW-THE-GAME-WORKS.md)."""
         for wide in (0, 1):
             words = [t[4] for t in blank(wide, False)[1]]
-            for line in k.QUICK:
-                for word in line:
-                    self.assertNotIn(word, words)
+            for word in k.QUICK:
+                self.assertNotIn(word, words)
             self.assertIn("F1, F2", words)
 
     def test_installed_pages(self):

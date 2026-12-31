@@ -37,7 +37,7 @@
 - [F10 takes a whole move back](#f10-takes-a-whole-move-back)
 - [Showing what can be used: Alt](#showing-what-can-be-used-alt)
 - [Scrolling the map](#scrolling-the-map)
-- [M, U and I: open a screen, close it again](#m-u-and-i-open-a-screen-close-it-again)
+- [A key opens a screen and closes it again](#a-key-opens-a-screen-and-closes-it-again)
 - [Keys that close a box, and replies by number](#keys-that-close-a-box-and-replies-by-number)
 - [The whole party in view](#the-whole-party-in-view)
 - [The view in fights](#the-view-in-fights)
@@ -1177,7 +1177,7 @@ puts the text's letters back and opens the button's screen, in a fight too.
 stone with two parchments (`calendarboard.background`), and its one button. `COLUMNS` holds the lines. A line goes in only
 if it is true in both games: check the key in the program's tables ([the game's
 keys](HOW-THE-GAME-WORKS.md#the-games-keys), `playtest/gamekeys.py`) and in DSCLOG's and DSCLOG2's `OUR_KEY` and
-`MAP_KEY`, not in the manual alone, which is wrong about Q. The page has room for 12 lines a side at 320 by 200, each
+`MAP_KEY`, not in the manual alone, which is wrong about Q. The page has room for 14 lines and two headings a side at 320 by 200, each
 meaning 20 letters at most. F5 and F9 show only while quick save is on (`log.quicksave.keys`).
 
 With a game controller on Dark Sun Recompiled, `CONTROLLER`'s two pages come first. `pagescreen.controller()` tells of one: the
@@ -1754,21 +1754,18 @@ pointer box and the panel already are), centring the view with the sequel's own
 routine (1C5F:01F3, the camera at DS:1408h) while the map is up and no label or
 picture is being drawn.
 
-## M, U and I: open a screen, close it again
+## A key opens a screen and closes it again
 
-([In the features page](FEATURES.md#m-u-and-i-open-a-screen-close-it-again).)
+([In the features page](FEATURES.md#a-key-opens-a-screen-and-closes-it-again).)
 
 `MAP_KEY`, in DSCLOG's `INT 16h` handler for both reads and
 peeks, turns M into O (the game's key for its overhead map) while the map's
 main loop has run within the last tick or two (`MAP_TICK`, set in
-`PANEL_TICK`), drops O and Shift+O there (made `KEY_NONE`, FFFFh, which
-`OUR_KEY` takes first: the game opened its overhead map on O and never closed
-it, so M is the one map key; O over a screen or a typed name is the game's),
-and lets U and I (USE, inventory) through; `OVERHEAD` then holds
+`PANEL_TICK`), and lets U and I (USE, inventory) through; `OVERHEAD` then holds
 the key's letter. The same key again, the loop not run since (the screen pauses
 it), turns into Escape, which closes the screen. U on the inventory or I on USE
 goes through (the game switches screens) and moves `OVERHEAD` to it. Any other
-letter there clears it, because V, E and C lead to other screens. Escape, a digit and
+letter there clears it, because V and E lead to other screens. Escape, a digit and
 the like leave it: they shut an item's box or pick a member, with the inventory still up (#1975). The window in front counts too: with the
 inventory's (`WIN_INVENTORY`, 13500, but no shop's, which has the same window) I is Escape, and with USE's (`WIN_USE`, 11500) U is, however the
 screen came up. A key pressed while a map loads is kept by the game and opens its screen seconds after `OVERHEAD` was cleared (#2010). The game reads a key in its keyboard interrupt (35600h:
@@ -1776,6 +1773,22 @@ a peek, `AH=1`, then the read, `AH=0`; `keys_once` mends its guard, without whic
 second key's interrupt between the two took the key and the read waited for ever), so `OVERHEAD` changes only on the read
 (`MK_READ`), and both give the same key. `PANEL_TICK` clears `OVERHEAD` when the
 map runs again.
+
+**`MAP_KEYS`**, a table in `SHARED_map_key`, holds the map's other letters (Daaki, 2026-12-31), matched by the letter alone in either case.
+Over a screen, a talk or a typed name (`MAP_OPEN`) they are the game's.
+
+- **J, C, O and K** put the number of their page's button (8001h, 8002h, 8004h, 8005h) into the [game menu's
+  word](#the-game-menu), so the Loader opens the page as after a click, and are made `KEY_NONE` (FFFFh), which `OUR_KEY` takes. With the
+  Loader silent for 5 seconds they are the game's again: O opens the overhead map.
+- **W, A, S and D** are made the arrow keys, but in a fight (`PP_FIGHTING`), where W is Wait and A the animations. The game takes a step for
+  each key it reads and knows no keys held together, so two of them make no diagonal, as two arrows make none. Dark Sun Recompiled gives the
+  game a held walk key every 220 ms (`walks_on` in its `runtime/host.c`), as DOS repeats it.
+- **The same key closes the page**: `pagescreen.OwnKey` in DOSBox's window, `own_key` in Recompiled's `runtime/calendar.c`. A key held since
+  it opened the page closes nothing.
+- **C opens the spells no more**: its place in the game's table of letters leads to the routine's end (`gamepatch.spell_key`), so C on the
+  inventory does nothing either.
+
+Tests: `test_map_keys.py`, `test_pagescreen.py`.
 
 ## Keys that close a box, and replies by number
 

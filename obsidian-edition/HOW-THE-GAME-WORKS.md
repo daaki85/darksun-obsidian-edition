@@ -149,12 +149,12 @@ hot keys, unless this page says otherwise. Letters work the same with Shift or C
 
 | Key | What the game does |
 |---|---|
-| **A**, **F6** | animations on and off (a message says which); on Dark Sun Recompiled the beasts' and people's [moving while they stand](RECOMPILED.md#figures-that-move-while-they-stand) too |
-| **C**, **U** | the Cast Spells / Use Psionics screen |
+| **F6**; **A** in a fight | animations on and off (a message says which); on Dark Sun Recompiled the beasts' and people's [moving while they stand](RECOMPILED.md#figures-that-move-while-they-stand) too |
+| **C**, **U** | the Cast Spells / Use Psionics screen (with the Loader, **U** alone; **C** opens the calendar) |
 | **E** | the Effects screen |
 | **I** | the inventory |
 | **V** | the View Character screen |
-| **O** | the overhead map (with the Loader, **M** is its key and **O** does nothing on the map) |
+| **O** | the overhead map (with the Loader, **M** is its key and **O** opens the world map) |
 | **G** | in a fight: the member on Guard |
 | **W** | in a fight: the member Waits |
 | **Q** | in a fight: opens the member's END MOVE menu (GUARD, WAIT, END TURN); the manual says that it ends the turn |
@@ -174,7 +174,8 @@ hot keys, unless this page says otherwise. Letters work the same with Shift or C
 | **S**, **T**, **M**, **?** | in the game's tables too, but they do nothing. They seem to be keys for the game's developers, and nothing in play switches them on |
 
 The other letters (**B**, **D**, **F**, **J**, **K**, **L**, **R**, **X**, **Z**) do nothing in the
-game. The mod uses **L** (the combat log) and **R** (the squares in reach) on the map; it uses **T** only with a
+game. The mod uses **L** (the combat log), **R** (the squares in reach), **J** (the Journal) and **K** (the Keys page) on the map, and
+outside a fight **W**, **A**, **S** and **D** walk there as the arrows do. It uses **T** only with a
 body's window open, and **S** only in a shop. **M** (in place of **O**), **U** and **I** open and close screens, as
 [the features page](FEATURES.md#always-on) tells. **Tab**, **Shift+Tab** and **Enter** choose and attack an enemy in
 a fight, so the menu has moved from Tab to **Esc**. **F5** and **F9** are for quick saves.

@@ -478,4 +478,4 @@ def make(log, folder: str, wide: bool) -> View:
 
 
 def show(log):
-    return pagescreen.show(log, TITLE, lambda folder, wide: make(log, folder, wide))
+    return pagescreen.show(log, TITLE, lambda folder, wide: make(log, folder, wide), key="j")

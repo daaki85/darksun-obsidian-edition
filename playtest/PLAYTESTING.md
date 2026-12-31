@@ -2109,6 +2109,10 @@ tools, and where each is described:
   --recompiled PROGRAM` (`--ravager FOLDER` for the sequel) in a copy of `obsidian-edition`, with `game_dir`, `wotr_dir` and
   `"autosave": false` in its `settings.json`, needs no `pagedice.py`. PROGRAM's folder must hold `build/ds1o` and `build/ds2o` (links do). The first
   start of a copy takes a minute or two before the window comes; wait for `xdotool search --name Recompiled`.
+- **The pages by key** (2026-12-31, [log](logs/2026-12-31-page-keys-and-wasd.md)): J, C, O and K on the map open and close them, with `pagedice.py`
+  running. Its panel takes about 8 seconds to come; a key before that does nothing. Stop `pagedice.py` BEFORE a new Recompiled starts: a left-over one
+  writes the mailbox file, and the program then takes it for an old one and opens no page. In a wide view `loadsave.sh`'s clicks miss:
+  click LOAD SAVED GAME at (960, 588) and LOAD at (1424, 276) of 1920x1080. For a held key use `xdotool keydown` and `keyup`.
 - **A pretend controller** there: `DS_PAD_PLAY="110:start 113:go=940,765 116:a"` in the environment. Its seconds count from the
   window's opening and run on through the title, so put the first step after the load (110 for Shattered Lands, 85 for Wake).
   It is plugged in at its first step: before that the game has no controller. To try one button in many places, give it the same press
