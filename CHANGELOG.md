@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Celgor's scrolls shine** (branch `claude/all-scrolls-shine`; Daaki's film, 2026-12-31)
+
+- **Fixed** (Shattered Lands): the six scrolls Celgor sells in the slave pens (Shield, Burning Hands, Blur, Cat's Grace, Lightning Bolt and Haste) lay still beside
+  the game's scrolls, bought or not. They shine blue now as the rest do, in older saves too. They are the mod's, with no record in the objects file, so
+  `stillshine.magic_objects` had passed them over; it names them now (`CELGORS`). Wake of the Ravager has none like them.
+
 **At night the street stays dark round a lit house** (branch `claude/street-dark-from-indoors`)
 
 - **Fixed** (both games on Dark Sun Recompiled): from inside a house the street was as bright at night as the room, and from the street the rooms were as dark as the
