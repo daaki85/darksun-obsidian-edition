@@ -25,3 +25,9 @@ A most of 60 PSP on the sheet for a member given scores of 25 is the game's sum 
 - The ring in `rest-no-call-user` is clicked at 208,116: at 205,120 the click falls on the log's panel.
 - Class 12 is the psionicist and 13 the ranger: a member made 13 by mistake opens the species enemy window.
 - `ravkeys.py effect OBJECT 69` holds a foe in the sequel. It takes the object's number, not the creature's.
+
+## Dark Sun Recompiled, before its lists were made
+
+Recompiled's trial runs of the arena fight ended with "Stack overflow!" as the first damage spell rolled its dice in Shattered Lands. The patch
+at 76E70h had the helper's INT in its middle, and Recompiled looks for one only where a patch starts, so it ran the byte after the INT as code. The
+patch is now two, `prof_dice_room` and `prof_dice`, with the same bytes in the game as before. DOSBox never had the fault.

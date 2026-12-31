@@ -214,7 +214,9 @@ def regen(size: int, sheets: int) -> bytes:
 def patches(wake: bool) -> tuple:
     """The games' patches (WAKE: the sequel's): the PSP by the hour; Life Draining's 1d6 through STRENGTH_DICE, which has the
     same code replaced; and Shattered Lands' damage dice as they are counted ("mov ax,dx / imul cx / pop di / add di,ax /
-    or si,si", the dice the caster's level adds in AX), which the sequel's DV_DICE already has."""
+    or si,si", the dice the caster's level adds in AX), which the sequel's DV_DICE already has.
+    Two patches for the dice: Recompiled finds a helper's INT only where a patch starts, and in the middle of one it
+    ran the site's number as code and lost the stack in the first spell that rolled dice (2026-12-31)."""
     from .gamepatch import MANIP_DICE_SITE, STRENGTH_SITE, Patch, _site
     six = bytes.fromhex("666801000600")
     if wake:
@@ -226,6 +228,6 @@ def patches(wake: bool) -> tuple:
     return (Patch("psp_over_most", 0x22843, bytes.fromhex(
             "03d08bc16bc03a8b1e651603d8268957028bc16bc03a8b1e651603d8268b47028bd16bd247c41e611603da263b470c7e"
             "1e8bc16bc0478b1e611603d8268b470c8bd16bd23ac41e651603da26894702"), regen(0x47, 0x1661)),
-            Patch("prof_dice", 0x76E70, bytes.fromhex("8bc2f7e95f03f80bf6"),
-                  bytes.fromhex("92f7e95f") + _site(MANIP_DICE_SITE, 3) + bytes.fromhex("0bf6")),
+            Patch("prof_dice_room", 0x76E70, bytes.fromhex("8bc2f7e9"), bytes.fromhex("92f7e95f")),
+            Patch("prof_dice", 0x76E74, bytes.fromhex("5f03f8"), _site(MANIP_DICE_SITE, 3)),
             Patch("prof_drain", 0x796A6, six, _site(STRENGTH_SITE, 6)))
