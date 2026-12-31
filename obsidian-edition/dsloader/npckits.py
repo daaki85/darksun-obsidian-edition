@@ -103,7 +103,8 @@ WAKE: Tuple[Change, ...] = (
     Change((294,), halves=4),
     # gladiators
     Change((123, 135, 136, 205, 206, 207, 514, 516), ("long sword", "axe", "polearm", "cahulaks")),
-    Change((204, 515, 518), ("lotulis", "trikal"), "Brute"),
+    Change((204,), ("lotulis", "trikal")),  # the Draxans of the opening's ambush: no Brute against a new party (Daaki's pick, 2026-12-31)
+    Change((515, 518), ("lotulis", "trikal"), "Brute"),
     Change((211, 212, 213, 371), ("axe", "long sword", "double spear")),
     Change((6,), ("long sword",), boss=True),  # El
     Change((10, 195), ("long sword", "axe")),  # Surrakina, Keign

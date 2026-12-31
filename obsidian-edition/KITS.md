@@ -621,7 +621,7 @@ takes a cleric's kit and a defiler a preserver's.
 | Sentinel | the guards of the caravan, the castle and Teaquetzl, the Elven Leader, the Wyvern Master | the Veiled Alliance's guards |
 | Ravager | Kurzak, Slave Hunters, Hototo, Dagger, Wild Muls | |
 | Arena Champion, Twin-blade | Chaya; Scar and Merzol | |
-| Brute | | Draxans and gladiators with a lotulis |
+| Brute | | the half-giant Draxan, gladiators with a lotulis |
 | Swashbuckler, Assassin, Poisoner | Lt. Kwerin, Ydris; Hired Knives | thieves; the Runner |
 | Crusader | templars, the Rogue Shaman | templars who carry a weapon |
 | Arcanist | defilers | defilers, the Veiled Alliance's mages |
