@@ -25,8 +25,7 @@
     "Raid roll": {"number": 178, "bit": 12},
     "Hadra dead": {"number": 178, "bit": 13},
     "Reaper roll": {"number": 178, "bit": 14},
-    "Howler roll": {"number": 178, "bit": 15},
-    "Mastyrial roll": {"number": 163, "bit": 0}
+    "Howler roll": {"number": 178, "bit": 15}
   },
   "external": ["Night"],
   "night flag": "Night",
@@ -2638,11 +2637,10 @@
     [null,[1456,536,0,0,{"art":"grey-isles/silt-leader","base":84,"stats":{"name":"Runner Guard","level":5,"hp":22,"ac":6,"thac0":15,"xp":175}}]],
     [null,[1360,600,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","level":4,"hp":18,"thac0":17,"xp":120}}]],
     [null,[1520,664,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","level":4,"hp":18,"thac0":17,"xp":120}}]],
-    [null,[1440,608,0,0,-162]],
-    [null,[1392,592,0,0,-149]], [null,[1440,592,0,0,-149]], [null,[1408,640,0,0,-149]],
-    [null,[1376,576,0,0,-166]], [null,[1424,544,0,0,-166]], [null,[1472,576,0,0,-166]],
-    [null,[1504,608,0,0,-166]], [null,[1456,640,0,0,-166]], [null,[1408,656,0,0,-166]],
-    [null,[1360,624,0,0,-166]], [null,[1424,608,0,0,-166]]
+    [null,[1440,608,0,0,-162]], [null,[1392,592,0,0,-149]], [null,[1440,592,0,0,-149]],
+    [null,[1408,640,0,0,-149]], [null,[1376,576,0,0,-166]], [null,[1424,544,0,0,-166]],
+    [null,[1472,576,0,0,-166]], [null,[1504,608,0,0,-166]], [null,[1456,640,0,0,-166]],
+    [null,[1408,656,0,0,-166]], [null,[1360,624,0,0,-166]], [null,[1424,608,0,0,-166]]
   ],
   "without gifts": {"Hooded Lantern": {"a hooded lantern and a key": "a torch and a key"}},
   "actors": [
@@ -3578,7 +3576,15 @@
       "caught": {"actions": [{"say": "The silt runners are faster than you, thief!"}]}
     },
     {
-      "at": [1424, 600, {"art": "grey-isles/silt-leader", "base": 84, "stats": {"name": "Runner Leader", "level": 6, "hp": 27, "thac0": 15, "xp": 270}}],
+      "at": [
+        1424,
+        600,
+        {
+          "art": "grey-isles/silt-leader",
+          "base": 84,
+          "stats": {"name": "Runner Leader", "level": 6, "hp": 27, "thac0": 15, "xp": 270}
+        }
+      ],
       "mood": "hostile",
       "group": "Runners",
       "loot": [{"item": "short-sword"}, 1189, 31018]
@@ -3587,7 +3593,11 @@
       "at": [
         1392,
         568,
-        {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}
+        {
+          "art": "grey-isles/silt-spearman",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
       ],
       "mood": "hostile",
       "group": "Runners",
@@ -3597,7 +3607,11 @@
       "at": [
         1472,
         576,
-        {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}
+        {
+          "art": "grey-isles/silt-spearman",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
       ],
       "mood": "hostile",
       "group": "Runners",
@@ -3607,54 +3621,122 @@
       "at": [
         1456,
         640,
-        {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}
+        {
+          "art": "grey-isles/silt-spearman",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
       ],
       "mood": "hostile",
       "group": "Runners",
       "loot": [1186, {"item": "javelin"}]
     },
     {
-      "at": [1376, 632, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
+      "at": [
+        1376,
+        632,
+        {
+          "art": "grey-isles/silt-runner",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
+      ],
       "mood": "hostile",
       "group": "Runners",
       "loot": [31031]
     },
     {
-      "at": [1504, 616, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
+      "at": [
+        1504,
+        616,
+        {
+          "art": "grey-isles/silt-runner",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
+      ],
       "mood": "hostile",
       "group": "Runners"
     },
     {
-      "at": [1408, 680, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
+      "at": [
+        1408,
+        680,
+        {
+          "art": "grey-isles/silt-runner",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
+      ],
       "mood": "hostile",
       "group": "Runners",
       "loot": [31031]
     },
     {
-      "at": [1488, 688, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
+      "at": [
+        1488,
+        688,
+        {
+          "art": "grey-isles/silt-runner",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
+      ],
       "mood": "hostile",
       "group": "Runners"
     },
     {
-      "at": [1392, 536, {"art": "grey-isles/silt-leader", "base": 84, "stats": {"name": "Runner Guard", "level": 5, "hp": 22, "ac": 6, "thac0": 15, "xp": 175}}],
+      "at": [
+        1392,
+        536,
+        {
+          "art": "grey-isles/silt-leader",
+          "base": 84,
+          "stats": {"name": "Runner Guard", "level": 5, "hp": 22, "ac": 6, "thac0": 15, "xp": 175}
+        }
+      ],
       "mood": "hostile",
       "group": "Runners",
       "loot": [{"item": "short-sword"}, 1189]
     },
     {
-      "at": [1456, 536, {"art": "grey-isles/silt-leader", "base": 84, "stats": {"name": "Runner Guard", "level": 5, "hp": 22, "ac": 6, "thac0": 15, "xp": 175}}],
+      "at": [
+        1456,
+        536,
+        {
+          "art": "grey-isles/silt-leader",
+          "base": 84,
+          "stats": {"name": "Runner Guard", "level": 5, "hp": 22, "ac": 6, "thac0": 15, "xp": 175}
+        }
+      ],
       "mood": "hostile",
       "group": "Runners",
       "loot": [{"item": "short-sword"}, 1189]
     },
     {
-      "at": [1360, 600, {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
+      "at": [
+        1360,
+        600,
+        {
+          "art": "grey-isles/silt-spearman",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
+      ],
       "mood": "hostile",
       "group": "Runners",
       "loot": [1186, {"item": "javelin"}]
     },
     {
-      "at": [1520, 664, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
+      "at": [
+        1520,
+        664,
+        {
+          "art": "grey-isles/silt-runner",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
+      ],
       "mood": "hostile",
       "group": "Runners"
     },
@@ -3806,7 +3888,8 @@
     "Met Toma": "cliff.json",
     "Toma dead": "cliff.json",
     "Toma cured": "druids-isle.json",
-    "Told of the tunnel": "collapsed-tunnel.json"
+    "Told of the tunnel": "collapsed-tunnel.json",
+    "Mastyrial roll": "cliff.json"
   },
   "items": {
     "skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true, "icon": "skimmer-key"},

@@ -770,7 +770,7 @@ class CampaignTests(unittest.TestCase):
             hook, = [o for o in master if o.code == 0x6a and o.args[0] == ("n", x)]
             off, script = (a[1] for a in hook.args[4:6])
             ops = gpl.decode(chunks["GPL ", script][off:], b"")
-            self.assertEqual([op.args for op in ops[:5]], [written(layout["flags"][name], False)
+            self.assertEqual([op.args for op in ops[:5]], [written(flags[name], False)
                                                            for name in ("On watch", "Reaper roll", "Mastyrial roll", "Raid roll", "Howler roll")])
             self.assertEqual(ops[5].code, 0x5e)
         # The silt runners' raid rolls on every daytime visit: no permanent flag, the night
@@ -928,3 +928,4 @@ class CampaignTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse(list(Path(tmp).iterdir()))
         self.assertEqual(files(), before)
+        flags = {**json.loads((STAGED / "cliff.json").read_bytes())["flags"], **layout["flags"]}  # (the mastyrial's is a bit of the Cliff's word)

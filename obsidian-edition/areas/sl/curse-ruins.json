@@ -7631,7 +7631,11 @@
       "mood": "peaceful",
       "group": "West spawn"
     },
-    {"at": [1392, 896, {"art": "grey-isles/red-horror", "base": 157, "stats": {"name": "Red Horror"}}], "mood": "peaceful", "group": "East horror"},
+    {
+      "at": [1392, 896, {"art": "grey-isles/red-horror", "base": 157, "stats": {"name": "Red Horror"}}],
+      "mood": "peaceful",
+      "group": "East horror"
+    },
     {
       "at": [896, 944, {"art": "grey-isles/floater", "base": 177, "stats": {"name": "Floater"}}],
       "mood": "peaceful",
@@ -7706,12 +7710,36 @@
       "mood": "peaceful",
       "group": "Masks"
     },
-    {"at": [928, 960, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Street horrors"},
-    {"at": [1056, 960, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Street horrors"},
-    {"at": [960, 1024, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Street horrors"},
-    {"at": [1040, 1024, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Street horrors"},
-    {"at": [992, 928, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Street horrors"},
-    {"at": [1008, 1056, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Street horrors"},
+    {
+      "at": [928, 960, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}],
+      "mood": "hostile",
+      "group": "Street horrors"
+    },
+    {
+      "at": [1056, 960, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}],
+      "mood": "hostile",
+      "group": "Street horrors"
+    },
+    {
+      "at": [960, 1024, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}],
+      "mood": "hostile",
+      "group": "Street horrors"
+    },
+    {
+      "at": [1040, 1024, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}],
+      "mood": "hostile",
+      "group": "Street horrors"
+    },
+    {
+      "at": [992, 928, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}],
+      "mood": "hostile",
+      "group": "Street horrors"
+    },
+    {
+      "at": [1008, 1056, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}],
+      "mood": "hostile",
+      "group": "Street horrors"
+    },
     {
       "at": [944, 928, {"art": "grey-isles/floater", "base": 177, "stats": {"name": "Floater"}}],
       "mood": "hostile",

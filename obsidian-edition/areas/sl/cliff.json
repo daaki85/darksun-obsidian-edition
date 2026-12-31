@@ -18,7 +18,8 @@
     "Saw the bite": {"number": 175, "bit": 6},
     "Heard of the docks": {"number": 175, "bit": 7},
     "Sent by Hadra": {"number": 175, "bit": 8},
-    "Heard of the bite": {"number": 175, "bit": 9}
+    "Heard of the bite": {"number": 175, "bit": 9},
+    "Mastyrial roll": {"number": 175, "bit": 10}
   },
   "external": ["Night"],
   "night flag": "Night",
@@ -3433,8 +3434,7 @@
     [null,[1064,712,0,0,{"art":"grey-isles/razorwing","base":177}]],
     [null,[1112,744,0,0,{"art":"grey-isles/razorwing","base":177}]],
     [null,[1176,728,0,0,{"art":"grey-isles/razorwing","base":177}]],
-    [null,[1080,856,0,0,{"art":"grey-isles/razorwing","base":177}]],
-    [null,[415,1089,32,14,-9015]],
+    [null,[1080,856,0,0,{"art":"grey-isles/razorwing","base":177}]], [null,[415,1089,32,14,-9015]],
     [null,[500,1095,0,14,-9016]], [null,[384,1101,0,14,-9017]], [null,[504,1114,32,14,-9018]],
     [null,[412,1115,32,14,-9019]], [null,[510,1139,0,14,-9022]],
     [null,[784,880,0,0,{"art":"grey-isles/survivor","base":78,"stats":{"name":"Toma"}}]],

@@ -6707,16 +6707,56 @@
       "mood": "peaceful",
       "group": "Herd"
     },
-    {"at": [1680, 592, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}], "mood": "peaceful", "group": "Horror"},
-    {"at": [1696, 624, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}], "mood": "peaceful", "group": "Horror"},
-    {"at": [1728, 592, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}], "mood": "peaceful", "group": "Horror"},
-    {"at": [1728, 608, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}], "mood": "peaceful", "group": "Horror"},
-    {"at": [1760, 624, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}], "mood": "peaceful", "group": "Horror"},
-    {"at": [1680, 656, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}], "mood": "peaceful", "group": "Horror"},
-    {"at": [1744, 672, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}], "mood": "peaceful", "group": "Horror"},
-    {"at": [1712, 672, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}], "mood": "peaceful", "group": "Horror"},
-    {"at": [1712, 640, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}], "mood": "peaceful", "group": "Horror"},
-    {"at": [1760, 656, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}], "mood": "peaceful", "group": "Horror"},
+    {
+      "at": [1680, 592, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}],
+      "mood": "peaceful",
+      "group": "Horror"
+    },
+    {
+      "at": [1696, 624, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}],
+      "mood": "peaceful",
+      "group": "Horror"
+    },
+    {
+      "at": [1728, 592, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}],
+      "mood": "peaceful",
+      "group": "Horror"
+    },
+    {
+      "at": [1728, 608, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}],
+      "mood": "peaceful",
+      "group": "Horror"
+    },
+    {
+      "at": [1760, 624, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}],
+      "mood": "peaceful",
+      "group": "Horror"
+    },
+    {
+      "at": [1680, 656, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}],
+      "mood": "peaceful",
+      "group": "Horror"
+    },
+    {
+      "at": [1744, 672, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}],
+      "mood": "peaceful",
+      "group": "Horror"
+    },
+    {
+      "at": [1712, 672, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}],
+      "mood": "peaceful",
+      "group": "Horror"
+    },
+    {
+      "at": [1712, 640, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}],
+      "mood": "peaceful",
+      "group": "Horror"
+    },
+    {
+      "at": [1760, 656, {"art": "grey-isles/white-horror", "base": 119, "stats": {"name": "Silt Horror"}}],
+      "mood": "peaceful",
+      "group": "Horror"
+    },
     {
       "at": [816, 384, {"art": "grey-isles/watcher", "base": 114, "stats": {"name": "Old Gardener"}}],
       "mood": "talk",
@@ -7091,12 +7131,36 @@
         ]
       }
     },
-    {"at": [1200, 1328, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Shoal horrors"},
-    {"at": [1232, 1312, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Shoal horrors"},
-    {"at": [1200, 1280, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Shoal horrors"},
-    {"at": [1168, 1296, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Shoal horrors"},
-    {"at": [1232, 1280, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Shoal horrors"},
-    {"at": [1168, 1328, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Shoal horrors"},
+    {
+      "at": [1200, 1328, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}],
+      "mood": "hostile",
+      "group": "Shoal horrors"
+    },
+    {
+      "at": [1232, 1312, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}],
+      "mood": "hostile",
+      "group": "Shoal horrors"
+    },
+    {
+      "at": [1200, 1280, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}],
+      "mood": "hostile",
+      "group": "Shoal horrors"
+    },
+    {
+      "at": [1168, 1296, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}],
+      "mood": "hostile",
+      "group": "Shoal horrors"
+    },
+    {
+      "at": [1232, 1280, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}],
+      "mood": "hostile",
+      "group": "Shoal horrors"
+    },
+    {
+      "at": [1168, 1328, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}],
+      "mood": "hostile",
+      "group": "Shoal horrors"
+    },
     {"at": [1626, 289, 9232], "loot": [1189, 1384]},
     {"at": [1180, 500, 9948], "loot": [1187, 1502]},
     {"at": [620, 770, 9232], "loot": [1051, 1388]}

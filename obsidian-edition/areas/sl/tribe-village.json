@@ -6325,7 +6325,11 @@
       "at": [
         1056,
         672,
-        {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Champion", "level": 5, "hp": 30, "thac0": 15, "attacks": 4, "xp": 975}}
+        {
+          "art": "grey-isles/warrior",
+          "base": 84,
+          "stats": {"name": "Champion", "level": 5, "hp": 30, "thac0": 15, "attacks": 4, "xp": 975}
+        }
       ],
       "mood": "peaceful",
       "group": "Champion",
@@ -7585,70 +7589,166 @@
       "group": "Chief's guard"
     },
     {
-      "at": [352, 896, {"art": "grey-isles/silt-leader", "base": 84, "stats": {"name": "Runner Leader", "level": 6, "hp": 27, "thac0": 15, "xp": 270}}],
+      "at": [
+        352,
+        896,
+        {
+          "art": "grey-isles/silt-leader",
+          "base": 84,
+          "stats": {"name": "Runner Leader", "level": 6, "hp": 27, "thac0": 15, "xp": 270}
+        }
+      ],
       "mood": "hostile",
       "group": "Lane runners",
       "loot": [{"item": "short-sword"}, 1189]
     },
     {
-      "at": [320, 864, {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
+      "at": [
+        320,
+        864,
+        {
+          "art": "grey-isles/silt-spearman",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
+      ],
       "mood": "hostile",
       "group": "Lane runners",
       "loot": [1186, {"item": "javelin"}]
     },
     {
-      "at": [304, 928, {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
+      "at": [
+        304,
+        928,
+        {
+          "art": "grey-isles/silt-spearman",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
+      ],
       "mood": "hostile",
       "group": "Lane runners",
       "loot": [1186, {"item": "javelin"}]
     },
     {
-      "at": [400, 864, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
+      "at": [
+        400,
+        864,
+        {
+          "art": "grey-isles/silt-runner",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
+      ],
       "mood": "hostile",
       "group": "Lane runners"
     },
     {
-      "at": [416, 928, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
+      "at": [
+        416,
+        928,
+        {
+          "art": "grey-isles/silt-runner",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
+      ],
       "mood": "hostile",
       "group": "Lane runners",
       "loot": [31031]
     },
     {
-      "at": [384, 832, {"art": "grey-isles/silt-leader", "base": 84, "stats": {"name": "Runner Guard", "level": 5, "hp": 22, "ac": 6, "thac0": 15, "xp": 175}}],
+      "at": [
+        384,
+        832,
+        {
+          "art": "grey-isles/silt-leader",
+          "base": 84,
+          "stats": {"name": "Runner Guard", "level": 5, "hp": 22, "ac": 6, "thac0": 15, "xp": 175}
+        }
+      ],
       "mood": "hostile",
       "group": "Lane runners",
       "loot": [{"item": "short-sword"}, 1189]
     },
     {
-      "at": [336, 832, {"art": "grey-isles/silt-leader", "base": 84, "stats": {"name": "Runner Guard", "level": 5, "hp": 22, "ac": 6, "thac0": 15, "xp": 175}}],
+      "at": [
+        336,
+        832,
+        {
+          "art": "grey-isles/silt-leader",
+          "base": 84,
+          "stats": {"name": "Runner Guard", "level": 5, "hp": 22, "ac": 6, "thac0": 15, "xp": 175}
+        }
+      ],
       "mood": "hostile",
       "group": "Lane runners",
       "loot": [{"item": "short-sword"}, 1189]
     },
     {
-      "at": [288, 896, {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
+      "at": [
+        288,
+        896,
+        {
+          "art": "grey-isles/silt-spearman",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
+      ],
       "mood": "hostile",
       "group": "Lane runners",
       "loot": [1186, {"item": "javelin"}]
     },
     {
-      "at": [448, 896, {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
+      "at": [
+        448,
+        896,
+        {
+          "art": "grey-isles/silt-spearman",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
+      ],
       "mood": "hostile",
       "group": "Lane runners",
       "loot": [1186, {"item": "javelin"}]
     },
     {
-      "at": [272, 864, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
+      "at": [
+        272,
+        864,
+        {
+          "art": "grey-isles/silt-runner",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
+      ],
       "mood": "hostile",
       "group": "Lane runners"
     },
     {
-      "at": [384, 928, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
+      "at": [
+        384,
+        928,
+        {
+          "art": "grey-isles/silt-runner",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
+      ],
       "mood": "hostile",
       "group": "Lane runners"
     },
     {
-      "at": [336, 960, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}}],
+      "at": [
+        336,
+        960,
+        {
+          "art": "grey-isles/silt-runner",
+          "base": 114,
+          "stats": {"name": "Silt Runner", "level": 4, "hp": 18, "thac0": 17, "xp": 120}
+        }
+      ],
       "mood": "hostile",
       "group": "Lane runners"
     },

@@ -411,7 +411,7 @@ class Catalogue:
     def __init__(self, stock):
         self.names, self.objects, self.refs, self.ids = {}, {}, {}, {}
         for name in BASES if stock.game == "wotr" else FIGURES:  # (Wake's others come after its scenery: islesart.catalogue)
-            if name not in OUTER_FIGURES and name not in MORE_FIGURES:
+            if name not in OUTER_FIGURES and name not in MORE_FIGURES and name not in SILT_FIGURES:
                 self.add_figure(stock, name)
 
     def add_figure(self, stock, name):

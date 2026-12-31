@@ -6152,7 +6152,11 @@
       "at": [
         1008,
         1376,
-        {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Raider Leader", "level": 5, "hp": 27, "thac0": 15, "attacks": 4, "xp": 975}}
+        {
+          "art": "grey-isles/warrior",
+          "base": 84,
+          "stats": {"name": "Raider Leader", "level": 5, "hp": 27, "thac0": 15, "attacks": 4, "xp": 975}
+        }
       ],
       "mood": "peaceful",
       "group": "Raiders",
